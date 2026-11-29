@@ -71,7 +71,7 @@ class Reactions(unittest.TestCase):
                     (site / "config.json").write_text(json.dumps({"domain": "example.org"} | off))
                     self.assertEqual(build.add_reactions(str(out_root)), 0)
                     self.assertNotIn("react", page.read_text(encoding="utf-8"))
-                (site / "config.json").write_text(json.dumps({"reactions": "gamesexplained-reactions"}))
+                (site / "config.json").write_text(json.dumps({"reactions": "reactions"}))
                 with self.assertRaises(SystemExit, msg="a name that is not an address stops the build"):
                     build.add_reactions(str(out_root))
                 (site / "config.json").write_text(json.dumps({"reactions": API}))

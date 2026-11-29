@@ -19,9 +19,10 @@
 //
 //   const errors = watchErrors(page, base);   // or watchErrors(page, base, errors) to add a page
 //     the page's uncaught errors and the errors the console logs for the site's own files, as they
-//     come. A file from elsewhere (web fonts, analytics) may not load where a check runs, and
-//     Chromium logs each as "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED", which
-//     says nothing about the page, so those are left out (#1021). Assert it is empty at the end.
+//     come. A file from elsewhere (web fonts, analytics, the reactions counter) may not load where
+//     a check runs, and Chromium logs each as "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+//     or as a CORS refusal, which says nothing about the page, so those are left out (#1021).
+//     Assert it is empty at the end.
 const fs = require('fs'), http = require('http'), path = require('path');
 const { playwright, launchOptions, NO_CLIENT, NO_BROWSER } = require('./chromium.js');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -60,10 +61,14 @@ async function start(argv) {
   };
 }
 
-// Whether a console message is about a file from another site than the page at `base`: a web font
-// or analytics, which may not load where a check runs (shoot.js leaves those out of its count too)
+// Whether a console message is about a file from another site than the page at `base`: a web font,
+// analytics or the reactions counter, which may not load where a check runs (shoot.js leaves those
+// out of its count too). Chromium files a request that another site refused under CORS at the page
+// itself, so the address the message names is the one that counts.
+const REFUSED = /^Access to [\w ]+ at '([^']+)' from origin '[^']*' has been blocked by CORS policy/;
 function elsewhere(m, base) {
-  const at = ((m.location && m.location()) || {}).url || '';
+  const refused = REFUSED.exec((m.text && m.text()) || '');
+  const at = refused ? refused[1] : ((m.location && m.location()) || {}).url || '';
   if (!/^https?:\/\//.test(at)) return false;
   try { return new URL(at).origin !== new URL(base).origin; } catch (e) { return true; }
 }
