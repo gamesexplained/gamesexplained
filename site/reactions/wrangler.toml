@@ -1,0 +1,22 @@
+# The Worker that counts readers' reactions on Discoveries pages (worker.mjs says how).
+# .github/workflows/reactions.yml deploys it from this folder when it changes on main, with the
+# repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. It answers at
+# https://gamesexplained-reactions.<the account's subdomain>.workers.dev, the address that goes
+# in site/config.json's "reactions".
+name = "gamesexplained-reactions"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# the pages a press may come from; counts are public to any page
+ORIGINS = "https://gamesexplained.com,https://www.gamesexplained.com"
+
+[[durable_objects.bindings]]
+name = "PAGES"
+class_name = "Page"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Page"]

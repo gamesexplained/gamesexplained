@@ -134,6 +134,27 @@ html:has(.pagenav) h2[id]{scroll-margin-top:calc(var(--tabs-h,48px) + 16px)}
 @media (prefers-reduced-motion:reduce){.pagenav,.pagenav ol a{transition:none}}
 @media print{.pagenav,.pagenav-btn,.pagenav-scrim{display:none!important}body:has(.pagenav){margin:0 auto}}
 
+/* Discoveries: the reactions closing each discovery (build.py add_reactions, lib/reactions.js). The
+   buttons take the site's button look; these rules lay them out and animate a press. A row keeps its
+   space from the first paint and shows once the counts have come (.ready), so nothing moves and an
+   unreachable counter leaves no buttons. A held button grows while its count climbs (.charging). */
+.react{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;visibility:hidden}
+.react.ready{visibility:visible}
+.react button{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:34px;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s ease}
+.react .rx-e{font-size:16px;line-height:1}
+.react .rx-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* for a screen reader; the button's title shows it on hover */
+.react .rx-n{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.react .rx-n:empty{display:none}
+.react .pop .rx-e{animation:rx-pop .26s cubic-bezier(.2,.9,.2,1)}
+@keyframes rx-pop{35%{transform:scale(1.3)}}
+.react button.charging{z-index:5;transform:scale(1.3);border-color:var(--accent);transition:transform 3.5s linear}
+.react .rx-b{position:absolute;left:50%;bottom:100%;transform:translate(-50%,0);padding:3px 7px;border-radius:999px;background:var(--ink);color:#fff;
+  font-family:var(--fm);font-size:11px;line-height:1;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s ease,transform .2s ease}
+.react .rx-b.on{opacity:1;transform:translate(-50%,-6px)}
+@media (prefers-reduced-motion:reduce){.react button,.react .rx-b{transition:none}.react .pop .rx-e{animation:none}.react button.charging{transform:none}}
+@media print{.react{display:none}}
+
 /* under the game's title: who curated it, or how to take it further */
 .gamebanner{display:inline-block;margin:2px 0 14px;padding:5px 12px;text-align:left;
  background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;

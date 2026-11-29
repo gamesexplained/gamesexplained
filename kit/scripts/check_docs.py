@@ -605,7 +605,7 @@ def main():
     published = [os.path.join(ROOT, f) for f in ("AGENTS.md", "README.md")]
     for top in ("games", "kit", "site"):
         for d, dirs, files in os.walk(os.path.join(ROOT, top)):
-            dirs[:] = [x for x in dirs if x != "work"]   # gitignored, but for its README
+            dirs[:] = [x for x in dirs if x not in ("work", ".wrangler")]   # gitignored (work/ but for its README; .wrangler/ is wrangler dev's state)
             published += [os.path.join(d, f) for f in files if f.endswith((".md", ".json", ".html", ".js", ".css"))]
         published += glob.glob(os.path.join(ROOT, top, "*", "*", "work", "README.md"))
     for f in sorted(set(published)):

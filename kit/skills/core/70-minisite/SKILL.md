@@ -321,6 +321,11 @@ its music or its maps can put that first instead.
   section a box its contents stay inside: nothing in it can be
   `position: fixed`, and nothing it shows, a tooltip or a pop-up, can
   reach more than 200px past its edges.
+- Give each section on the Discoveries page an `id` of its own, and keep
+  it when the section is reworded: readers' reactions to a discovery are
+  counted by that id, and a section without one is given an id made
+  from its label line (or its heading), so rewording that starts its
+  count again.
 - Embed the data a widget needs in the page: extracted character set,
   level data, tables, tune bytes, the pictures a viewer shows. That is
   not what "No binaries" (`AGENTS.md`) forbids, which is files holding
