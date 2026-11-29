@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Each discovery on a Discoveries page closes with a row of reactions when site/config.json names
-the counter: one row for each top-level section with an id and a heading, keyed by that id, and the
-script that draws them added once, told the counter's address and the page's path. A page with
-nothing to react to is left as it was, and with no counter named no page changes."""
+"""Each section of a game's tabs but Source code and About closes with a row of reactions when
+site/config.json names the counter: one row for each top-level section with an id and a heading,
+keyed by that id, and the script that draws them added once, told the counter's address and the
+page's path. A page with nothing to react to is left as it was, and with no counter named no page
+changes."""
 from pathlib import Path
 import json
 import sys
@@ -61,25 +62,31 @@ class Reactions(unittest.TestCase):
             site.mkdir()
             page = out_root / "c64" / "game" / "discoveries.html"
             page.parent.mkdir(parents=True)
-            other = out_root / "c64" / "game" / "index.html"
-            page.write_text(section("clock"), encoding="utf-8")
-            other.write_text(section("how"), encoding="utf-8")
+            how = out_root / "c64" / "game" / "index.html"
+            left = [out_root / "c64" / "game" / f for f in ("about.html", "source.html", "source-intro.html")]
+            deeper = out_root / "c64" / "game" / "reference" / "a.html"
+            deeper.parent.mkdir()
+            for f in [page, how, deeper] + left:
+                f.write_text(section("clock"), encoding="utf-8")
             saved = build.SITE
             build.SITE = str(site)
             try:
                 for off in ({}, {"reactions": ""}, {"reactions": None}):
                     (site / "config.json").write_text(json.dumps({"domain": "example.org"} | off))
                     self.assertEqual(build.add_reactions(str(out_root)), 0)
-                    self.assertNotIn("react", page.read_text(encoding="utf-8"))
+                    self.assertNotIn("react", page.read_text(encoding="utf-8") + how.read_text(encoding="utf-8"))
                 (site / "config.json").write_text(json.dumps({"reactions": "reactions"}))
                 with self.assertRaises(SystemExit, msg="a name that is not an address stops the build"):
                     build.add_reactions(str(out_root))
                 (site / "config.json").write_text(json.dumps({"reactions": API}))
-                self.assertEqual(build.add_reactions(str(out_root)), 1)
+                self.assertEqual(build.add_reactions(str(out_root)), 2)
             finally:
                 build.SITE = saved
             self.assertIn(f'data-api="{API}" data-page="{PATH}"', page.read_text(encoding="utf-8"))
-            self.assertNotIn("react", other.read_text(encoding="utf-8"), "only Discoveries pages get them")
+            self.assertIn(f'data-api="{API}" data-page="/c64/game/index.html"', how.read_text(encoding="utf-8"),
+                          "How it works counts under its file's name, as the folder is served")
+            for f in left + [deeper]:
+                self.assertNotIn("react", f.read_text(encoding="utf-8"), f"{f.name} gets none")
 
     def test_the_counter_in_site_config_is_an_address_or_empty(self):
         api = json.loads(Path(build.SITE, "config.json").read_text(encoding="utf-8")).get("reactions") or ""

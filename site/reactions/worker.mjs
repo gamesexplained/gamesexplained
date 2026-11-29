@@ -1,5 +1,5 @@
-// Readers' reactions on gamesexplained.com: the count behind each button that closes a discovery on
-// a Discoveries page. site/lib/reactions.js asks for a page's counts once (GET /counts?page=) and
+// Readers' reactions on gamesexplained.com: the count behind each button that closes a section of a
+// game's tabs. site/lib/reactions.js asks for a page's counts once (GET /counts?page=) and
 // sends each press as one number (POST /react, {page, key, n}, as text/plain so that no preflight is
 // needed). The build adds the buttons when site/config.json's "reactions" holds this Worker's address.
 //
@@ -11,7 +11,7 @@
 // wrangler.toml beside this file names the Worker and its storage; .github/workflows/reactions.yml
 // deploys it when this folder changes on main. kit/scripts/test_reactions_worker.js tests it.
 
-const PAGE = /^\/[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}\/discoveries\.html$/;   // a game's Discoveries page
+const PAGE = /^\/[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\.html$/;   // a game's tab
 const KEY = /^[A-Za-z0-9_.-]{1,80}:[a-z]{1,20}$/;   // a section's id, then the reaction (build.py REACTIONS)
 const MAX_PRESS = 100;   // the most one press adds (reactions.js stops a hold there)
 const DAILY = 300;       // the most one reader adds to one page in a day

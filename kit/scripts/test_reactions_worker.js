@@ -76,7 +76,8 @@ class Storage {
   assert.strictEqual(c.status, 200);
   assert.deepStrictEqual(c.body, { counts: {} });
   assert.strictEqual(c.cors, '*');
-  assert.strictEqual((await counts('/c64/wizball/index.html')).status, 400, 'only Discoveries pages have counts');
+  assert.strictEqual((await counts('/c64/wizball/../index.html')).status, 400, 'only a game\'s tabs have counts');
+  assert.strictEqual((await counts('/c64/wizball/index.html')).status, 200, 'How it works has counts too');
 
   // a press from the site counts, and the page's counts show it
   let p = await press({ page: PAGE, key: 'clock:new', n: 5 });
@@ -94,7 +95,8 @@ class Storage {
     ['n past a press', { page: PAGE, key: 'clock:new', n: MAX_PRESS + 1 }, {}, 400],
     ['n not whole', { page: PAGE, key: 'clock:new', n: 1.5 }, {}, 400],
     ['n as text', { page: PAGE, key: 'clock:new', n: '5' }, {}, 400],
-    ['not a Discoveries page', { page: '/c64/wizball/index.html', key: 'clock:new', n: 1 }, {}, 400],
+    ['not a game\'s tab', { page: '/c64/wizball/', key: 'clock:new', n: 1 }, {}, 400],
+    ['a page in a deeper folder', { page: '/c64/wizball/reference/a.html', key: 'clock:new', n: 1 }, {}, 400],
     ['a key with no reaction', { page: PAGE, key: 'clock', n: 1 }, {}, 400],
     ['a key with a space', { page: PAGE, key: 'clo ck:new', n: 1 }, {}, 400],
     ['not JSON', 'clock:new', {}, 400],

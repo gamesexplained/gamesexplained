@@ -54,10 +54,11 @@ and ends with Source code and About; the game's other tabs sit between them in
 the order it lists them (tab_order).
 Every tab but Source lists its sections in the left margin (pagenav), and every
 tab but the last ends with a link to the one after it (next_tab).
-With the counter's address in site/config.json's "reactions", each discovery
-on a Discoveries page (a top-level section with an id and a heading) closes
-with a row of reaction buttons, one count per section id (add_reactions); the
-counter is the Worker in site/reactions/, and lib/reactions.js draws them.
+With the counter's address in site/config.json's "reactions", each section
+of a game's tabs but Source code and About (a top-level section with an id
+and a heading) closes with a row of reaction buttons, one count per page and
+section id (add_reactions); the counter is the Worker in site/reactions/, and
+lib/reactions.js draws them.
 Plus a home page with the catalogue and the games most recently added or changed
 (from git history), a page for each platform with games, <platform>/index.html
 (from site/platform.html: its catalogue alone, the page the platform in a game's
@@ -1882,16 +1883,16 @@ def add_analytics(out_root):
     return n
 
 
-# --- Discoveries: a row of reactions closing each discovery -------------------------------
+# --- Reactions: a row of buttons closing each section of a game's tabs ----------------------
 # (key, emoji, label): the key names the count, so changing an emoji or a label keeps it and changing
 # a key starts again. A button shows its emoji and count; the label is what a screen reader says and
 # a pointer's tooltip. The counter is site/reactions/worker.mjs; lib/reactions.js draws the counts.
 REACTIONS = (("love", "❤️", "Love it"), ("wow", "🤯", "Mind blown"))
 
 
-class Discoveries(html.parser.HTMLParser):
-    """Where each discovery on a built Discoveries page ends: (id, where its </section> starts) for
-    every top-level <section> with an id and a heading, in page order. pagenav has given every
+class Sections(html.parser.HTMLParser):
+    """Where each section of a built tab ends: (id, where its </section> starts) for every
+    top-level <section> with an id and a heading, in page order. pagenav has given every
     listed section an id by then. Nothing inside a block hidden with the page editor (data-cut)
     counts, as in Outline: a reader never sees it."""
 
@@ -1929,22 +1930,22 @@ class Discoveries(html.parser.HTMLParser):
 
 
 def reaction_row(sid):
-    """The reactions closing one discovery: a button for each of REACTIONS, in a row keyed by the
-    section's id so each discovery counts on its own."""
+    """The reactions closing one section: a button for each of REACTIONS, in a row keyed by the
+    section's id so each section counts on its own."""
     buttons = "".join(f'<button type="button" data-r="{k}" title="{html.escape(label, quote=True)}">'
                       f'<span class="rx-e" aria-hidden="true">{e}</span><span class="rx-l">{html.escape(label)}</span>'
                       f'<span class="rx-n"></span><span class="rx-b" aria-hidden="true"></span></button>'
                       for k, e, label in REACTIONS)
     return (f'<div class="react" data-key="{html.escape(sid, quote=True)}" role="group" '
-            f'aria-label="Reactions to this discovery">{buttons}</div>\n')
+            f'aria-label="Reactions to this section">{buttons}</div>\n')
 
 
 def with_reactions(page, api, path):
-    """(page, how many discoveries): a built Discoveries page with a row of reactions closing each
-    discovery, and the script that draws them, told the counter's address (api) and the page's
-    path on the site (GitHub Pages serves discoveries.html at discoveries too, and the two must
-    share one count)."""
-    scan = Discoveries()
+    """(page, how many sections): a built tab with a row of reactions closing each section, and
+    the script that draws them, told the counter's address (api) and the page's path on the site
+    (GitHub Pages serves discoveries.html at discoveries too, and index.html at the folder, and each
+    pair must share one count)."""
+    scan = Sections()
     scan.feed(page); scan.close()
     if not scan.found:
         return page, 0
@@ -1958,18 +1959,21 @@ def with_reactions(page, api, path):
 
 
 def add_reactions(out_root):
-    """Close each discovery on every Discoveries page with reactions, when site/config.json's
-    "reactions" holds the address of the counter (site/reactions/worker.mjs, as deployed); the
-    number of discoveries that got them. An empty "reactions" leaves every page as it was."""
+    """Close each section of every game's tabs with reactions, when site/config.json's "reactions"
+    holds the address of the counter (site/reactions/worker.mjs, as deployed); the number of
+    sections that got them. Source code is a listing and About the credits, so neither has any. An
+    empty "reactions" leaves every page as it was."""
     api = (json.load(open(os.path.join(SITE, "config.json"))).get("reactions") or "").strip()
     if not api:
         return 0
     if not re.fullmatch(r"https://[a-z0-9.-]+(?::\d+)?/?", api) and not re.fullmatch(r"http://(?:localhost|127\.0\.0\.1):\d+/?", api):
         sys.exit(f'site/config.json: "reactions" {api!r} is not the counter\'s address (https://<name>.<subdomain>.workers.dev)')
     n = 0
-    for p in sorted(glob.glob(os.path.join(out_root, "*", "*", "discoveries.html"))):
-        plat, slug = os.path.normpath(p).split(os.sep)[-3:-1]
-        page, k = with_reactions(open(p, encoding="utf-8").read(), api, f"/{plat}/{slug}/discoveries.html")
+    for p in sorted(glob.glob(os.path.join(out_root, "*", "*", "*.html"))):
+        plat, slug, name = os.path.normpath(p).split(os.sep)[-3:]
+        if name == "about.html" or name.startswith("source"):
+            continue
+        page, k = with_reactions(open(p, encoding="utf-8").read(), api, f"/{plat}/{slug}/{name}")
         if k:
             open(p, "w", encoding="utf-8").write(page)
             n += k
@@ -2910,7 +2914,7 @@ def main():
     if unlinked:
         print(f"{unlinked} link(s) to a hidden game became plain text")
     print(f"built {len(games)} game(s) into {os.path.relpath(out_root, ROOT)}/" + (f"; analytics on {tagged} pages" if tagged else "; analytics off (no id in site/config.json)")
-          + (f"; reactions on {reacted} discoveries" if reacted else "; reactions off (no counter's address in site/config.json)"))
+          + (f"; reactions on {reacted} sections" if reacted else "; reactions off (no counter's address in site/config.json)"))
 
 
 if __name__ == "__main__":

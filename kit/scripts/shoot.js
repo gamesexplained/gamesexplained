@@ -15,7 +15,8 @@
 // - An element in main with the hidden attribute that shows all the same, because the page's CSS
 //   gives it a display, counts as an error too: the picture has it, and the console says nothing.
 // - --click first clicks every button in main and steps every select through its options, then
-//   sets each select back: a smoke test, since a widget that throws does so on the console.
+//   sets each select back: a smoke test, since a widget that throws does so on the console. The
+//   readers' reaction buttons are left alone: a click would be a press sent to the counter.
 // - Opened with ?listing-reads (site/lib/listing-reads.js), the page's ListingReads.report() is
 //   printed last, after the clicks, since a byte only a click reads is read only then.
 // - --width 390 takes the narrow-screen layout.
@@ -61,10 +62,11 @@ function file(prefix, n, s) {
 }
 
 const sameDoc = (a, b) => a.split('#')[0] === b.split('#')[0];
+const WIDGETS = 'main button:not(.react button)';   // every button in main but a reaction
 
 async function exercise(page, o, say) {
   const start = page.url();
-  const buttons = page.locator('main button');
+  const buttons = page.locator(WIDGETS);
   const nb = await buttons.count();
   let clicked = 0;
   for (let i = 0; i < nb; i++) {

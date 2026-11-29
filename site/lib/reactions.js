@@ -1,4 +1,4 @@
-/* Readers' reactions closing each discovery on a Discoveries page (kit/scripts/build.py add_reactions
+/* Readers' reactions closing each section of a game's tabs (kit/scripts/build.py add_reactions
    writes the rows and this script's tag, with the counter's address in data-api and the page's path in
    data-page). One request brings the page's counts; a press shows at once; holding a button adds one
    every STEP ms after HOLD ms, up to MAX in one press; letting go sends the press's total in one
