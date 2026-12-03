@@ -31,28 +31,28 @@ Sources:
 
 | Feature | Status | Where |
 |---|---|---|
-| F1 starts a new game, at any time | live | the keyboard is read backwards (port B driven, port A read) at `$858A`: `$DC00` = `$FE` with `$DC01` = `$EF` is F1 |
-| RUN/STOP pauses and resumes | open | a read of row 7 (`$DC01` = `$7F`) at `$85DC`, compared with `$7F` and `$7D` |
-| RESTORE abandons the game | open | the NMI vector `$0318` is the KERNAL's reset `$FCE2`; the KERNAL's reset finds `CBM80` at `$8004` and starts the game again |
-| Joystick in control port 1: left and right walk, up and down climb ladders, fire jumps | open | `$852D` reads `$DC01`. C64-Wiki's icon says port 2; the code reads port 1 |
-| Balloon: left and right steer, up speeds it, down slows it; a bat bursts it and drops Harry | open | |
-| Swimming in the rivers | open | |
-| Falling: an unintended fall costs 100 points; left or right while falling down a ladder shaft drifts Harry sideways | open | |
-| Touching a creature sends Harry back to the last red cross touched, with points draining while he floats there; Harry never dies | open | |
-| Red crosses are checkpoints ("healing sites") | open | |
-| Creatures: bats, condors (vultures), frogs, scorpions, electric eels, the cave rat | open | |
-| The rat only pushes Harry aside, and can only be caught from behind | open | |
-| Score starts at 4,000 | live | the play snapshot shows 4000 after F1 |
-| 28 gold bars, 5,000 each | open | |
-| Cave rat 15,000; Raj Diamond 20,000; Rhonda 10,000; Quickclaw 10,000 | open | |
-| Perfect score 199,000 | open | 4,000 + 28 x 5,000 + 15,000 + 20,000 + 10,000 + 10,000 = 199,000: the figures agree |
-| The game ends when Rhonda, Quickclaw and the diamond are found | open | |
-| The game ends if the score reaches zero (one second-hand source) | open | |
-| No time limit | open | |
-| The caverns are eight screens wide and about 27 screens deep; columns change screen by screen, rows scroll | open | C64-Wiki's map |
-| Music: a repeating tune that stops only while Harry flies the balloon; the balloon plays its own tune ("Sobre las olas" on the 2600) | open | |
-| Sound effects for jumping and for a gold bar | open | |
-| Attract screen cycling credits ("Pitfall II", "Lost Caverns", "Designed by ...") over the first screen | live | |
+| F1 starts a new game, at any time | live | `read_stick`: the keyboard read backwards, `$DC00` = `$FE` with `$DC01` = `$EF` |
+| RUN/STOP pauses and resumes | live | `read_stick` sets `pause`; the creature clock stopped while it was set, and a push of the stick unpaused the game (`work/live_keys.py`) |
+| RESTORE abandons the game | live | the NMI vector is the KERNAL's reset `$FCE2`, which finds `CBM80` at `$8004` and starts `$8009` again (`work/live_keys.py`) |
+| Joystick in control port 1: left and right walk, up and down climb ladders, fire jumps | confirmed | `read_stick` reads `$DC01`, port 1; C64-Wiki's icon says port 2. The states: `st_stand_r`, `st_walk_r`, `st_jump_r`, `st_ladder` |
+| Balloon: left and right steer, up speeds it, down slows it; a bat bursts it and drops Harry | confirmed | `st_balloon_r`: up a pixel a frame with up, every second frame with nothing, every fourth with down; `check_hits` bursts it on any creature's touch; it also bursts at the top of the shaft |
+| Swimming in the rivers | confirmed | `st_swim_r`, `st_swim_l`: Harry floats up to the surface and bobs, down sinks him |
+| Falling: an unintended fall costs 100 points; left or right while falling down a ladder shaft drifts Harry sideways | differs | a fall that lands on a floor (flag bit 7) costs 100 (`st_fall_r`, `lose_100`) and shakes the view; a fall after a running jump drifts forward (`st_drop_r`), but a straight fall moves sideways only once every 128 frames |
+| Touching a creature sends Harry back to the last red cross touched, with points draining while he floats there; Harry never dies | live | `st_hit`: 128 frames still, then 7 points a frame while he floats back (`work/live_hit.py`) |
+| Red crosses are checkpoints ("healing sites") | confirmed | item 6; `check_hits` stores its column and row (`check_col`, `check_row`) |
+| Creatures: bats, condors (vultures), frogs, scorpions, electric eels, the cave rat | confirmed | creature types 2, 5, 6, 1, 7, 4 in `map_things`; type 3 is a balloon |
+| The rat only pushes Harry aside, and can only be caught from behind | confirmed | `move_creatures` pushes; `check_hits` catches it only when the last change of screen was to the right (`change_dir`), that is when Harry came onto its screen from the left, behind it |
+| Score starts at 4,000 | live | `start_values` |
+| 28 gold bars, 5,000 each | confirmed | item types 3 (17) and 4 (11) in `map_things`; `item_points` |
+| Cave rat 15,000; Raj Diamond 20,000; Rhonda 10,000; Quickclaw 10,000 | confirmed | `item_points`, `check_hits` |
+| Perfect score 199,000 | confirmed | 4,000 + 28 x 5,000 + 15,000 + 20,000 + 10,000 + 10,000 |
+| The game ends when Rhonda, Quickclaw and the diamond are found | live | `check_won`; Harry jumps through the opening tune, then the game stops (`work/live_win.py`) |
+| The game ends if the score reaches zero (one second-hand source) | differs | `lose_7` and `lose_100` stop at 0 and nothing tests the score; at 0 the game went on (live) |
+| No time limit | confirmed | no timer in the code; the score drains only while Harry floats back |
+| The caverns are eight screens wide and about 27 screens deep; columns change screen by screen, rows scroll | confirmed | 8 columns by 29 rows of bands, four or five bands on screen (`map_things`, `draw_row`) |
+| Music: a repeating tune that stops only while Harry flies the balloon; the balloon plays its own tune ("Sobre las olas" on the 2600) | confirmed | tune 1 loops; tune 3 for the balloon (`check_hits`); whether tune 3 is "Sobre las olas" was not checked |
+| Sound effects for jumping and for a gold bar | confirmed | `play_sfx`: five effects, also a burst balloon, a hard landing and a checkpoint |
+| Attract screen cycling credits ("Pitfall II", "Lost Caverns", "Designed by ...") over the first screen | live | `roll_credits` |
 
 ## Beyond the documentation
 
@@ -62,10 +62,10 @@ Found in the code, not in the manual.
   its own `CBM80` header, encrypted, behind a disk protection
   (`orientation.md`).
 
+- After 128 periods of 256 frames without input the music stops, and
+  `idle_hi` reaching 4 blanks the screen (`read_stick`, `irq_band`).
+- Bats in the balloon shaft turn into balloons (`move_creatures`).
+
 ## Open questions
 
-- Is the map one table with a byte per screen, or built from pieces?
-- How are four rows of creatures drawn with eight sprites (the frame
-  shows the sprites re-used in bands)?
-- What does the ending look like?
-- Is there a game over at a score of zero on the C64?
+- Is tune 3 "Sobre las olas", as on the 2600?

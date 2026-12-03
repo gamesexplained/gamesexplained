@@ -17,6 +17,11 @@
     "I/O and colour RAM"
    ],
    [
+    31744,
+    32767,
+    "screen RAM"
+   ],
+   [
     4096,
     6895,
     "runtime: the five base rows and the 64 row strips that build_rows writes at start, from the rows in the cartridge"
@@ -35,9 +40,30 @@
     48065,
     49015,
     "unused: $FF fill, an empty stretch of the 16 KB cartridge image between the character set and the digits"
+   ],
+   [
+    1024,
+    4095,
+    "not the game's: the BASIC screen and RAM that the boot and the disk loader wrote; no instruction of the game reads or writes $0400-$0FFF"
+   ],
+   [
+    6896,
+    16383,
+    "not the game's: bytes the disk loader left behind (they are the same at the hand-over and in play, and RAM straight after a hard reset holds VICE's fill pattern there instead); no instruction of the game reads or writes them, and the video chip reads bank 1 only"
+   ],
+   [
+    64816,
+    64847,
+    "not the game's: RAM under the KERNAL ROM that the boot wrote; the game never banks the KERNAL out"
    ]
   ],
-  "extra": [],
+  "extra": [
+   [
+    28672,
+    30719,
+    "character set"
+   ]
+  ],
   "edges": [
    0,
    256,
@@ -5679,7 +5705,7 @@
   {
    "address": 19,
    "type": "line",
-   "text": "Scratch counter for the sprite mirroring in unpack_sprites."
+   "text": "Scratch: in unpack_sprites first the record's length + 2, which is added to the record pointer to reach the next record, then a counter for the mirroring."
   },
   {
    "address": 20,
@@ -6034,7 +6060,7 @@
   {
    "address": 116,
    "type": "line",
-   "text": "One byte per map row (map row + 3, $77-$93), a bit per column, set when the item there is taken. Bit 1 of $77 (row 0, column 1, which holds no item) marks the rat as caught."
+   "text": "One byte per map row (map row + 3, $77-$93, the same numbering as map_template's rows), a bit per column, set when the item there is taken. Bit 1 of $77 (row 0, column 1, which holds no item) marks the rat as caught."
   },
   {
    "address": 119,
@@ -6079,7 +6105,7 @@
   {
    "address": 154,
    "type": "line",
-   "text": "Each band's map flags ($9A-$9E). Bit 0 a wall at the right edge, bit 1 at the left, bits 2-3 which holes the floor has, bit 4 the balloons' shaft, bit 5 water, bit 6 a ladder down to the next band, bit 7 a shaft (holes are read from hole_zones_ladder, a fall straight down is drawn upright, and landing costs 100 points)."
+   "text": "Each band's map flags ($9A-$9E). Bit 0 a wall at the right edge, bit 1 at the left; bits 2-3 which holes or ledges; bit 4 the balloons' shaft; bit 5 water; bit 6 a ladder down to the next band; bit 7 the band has a floor (holes from hole_zones_ladder; without it only the ledges of hole_zones). A fall that lands on a floor costs 100 points."
   },
   {
    "address": 155,
@@ -6229,12 +6255,12 @@
   {
    "address": 34063,
    "type": "line",
-   "text": "High bytes of the five credit sprites roll_credits copies from into the bottom-left sprite ($5A80); the low byte is $80."
+   "text": "High bytes of the five credit sources roll_credits copies from, 256 bytes each, into the slots from $5A80: sprite 0's shape $6A, the bottom-right sprite (x $60). The low byte is $80."
   },
   {
    "address": 34068,
    "type": "line",
-   "text": "High bytes of the five credit sprites copied into the bottom-right sprite ($5B80); the low byte is $00."
+   "text": "High bytes of the five credit sources copied, 256 bytes each, into the slots from $5B80: sprite 1's shape $6E, the bottom-left sprite (x $30). The low byte is $00."
   },
   {
    "address": 34073,
@@ -6259,12 +6285,12 @@
   {
    "address": 34805,
    "type": "line",
-   "text": "Animates the river: while no screen change is under way and a water row is on screen (water_row is not negative), copies a run of characters from one of eight phases of the water pattern into that screen row, choosing the phase from water_step and the run's length from water_kind."
+   "text": "Animates the river: while no screen change is under way and a river surface row is on screen (water_row not negative), copies a run of characters of the water pattern into that screen row every frame. water_step chooses the phase: its eight entries in water_phase_off and water_phase_page repeat after four, so the water cycles through four phases, each held 8 frames. water_kind chooses the run's length."
   },
   {
    "address": 34896,
    "type": "line",
-   "text": "Offsets into the water pattern for the eight phases of animate_water."
+   "text": "Offsets into the water pattern for animate_water's phases: eight entries that repeat after four."
   },
   {
    "address": 34904,
@@ -6314,7 +6340,7 @@
   {
    "address": 35023,
    "type": "line",
-   "text": "Called when an item is taken. Ends the game when three bits of the taken bits are all set: column 0 of row 4, column 3 of row 8 and column 1 of row 17, which hold the three items the game needs (Rhonda, Quickclaw and the Raj diamond). Then stick reads as nothing, Harry goes into a standing jump (state 2 or 3, by facing) and won goes negative, which makes every jump end in another."
+   "text": "Called when an item is taken. Ends the game when three of the taken bits are all set: column 0 of map row 1, column 3 of row 5 and column 1 of row 14 (taken_bits is indexed by map row + 3), the cells of item types 1, 2 and 5, the three the game needs (Quickclaw, Rhonda and the Raj diamond). Then stick reads as nothing, Harry goes into a standing jump (state 2 or 3, by facing) and won goes negative, which makes every jump end in another while the opening tune plays."
   },
   {
    "address": 35062,
@@ -6339,7 +6365,7 @@
   {
    "address": 35325,
    "type": "line",
-   "text": "State 2, a standing jump facing right (shape $38). On its first frame takes the first step of the arc (jump_len; the high arc in column 4 below view row 7), then moves Harry by one step of the arc every second frame. At the end he stands (0); once the game is won he jumps again, facing the other way (3), while the main tune plays, and when another tune has taken over game_mode goes to 0 and he stands. Left or right held during the first two steps (not on the high arc) turns it into a running jump (6 or 7)."
+   "text": "State 2, a standing jump facing right (shape $38). On its first frame it takes the first step of the arc (jump_len; the high arc in column 4 once the view's top row is 7 or more), then moves Harry by one step of the arc every second frame. At the end he stands (0); once the game is won he jumps again facing the other way (3) while tune_no is 0, the opening tune, and when the opening has run on into tune 1 game_mode goes to 0 and he stands. Left or right held in the jump's first two frames (jump_step 14 or more; not on the high arc) turns it into a running jump (6 or 7)."
   },
   {
    "address": 35439,
@@ -6359,7 +6385,7 @@
   {
    "address": 35831,
    "type": "line",
-   "text": "State 6, a running jump to the right (shape $38): the jump arc with a pixel right every second frame. A wall at the right edge bounces him into state 7; the edge without one changes screen. Landing on floor he walks on (4); with none under him he falls, straight down (14) in a band whose flags have bit 7 set, else drifting forward (16)."
+   "text": "State 6, a running jump to the right (shape $38): the jump arc with a pixel right every second frame. A wall at the right edge bounces him into state 7; the edge without one changes screen. Landing on floor he walks on (4); with none under him he falls, straight down (14) through a hole in a band with a floor (bit 7), or drifting forward (16) in a band without one."
   },
   {
    "address": 35935,
@@ -6374,7 +6400,7 @@
   {
    "address": 36252,
    "type": "line",
-   "text": "State 9, swimming left, the mirror of state 8 (bank at x $2B, state 23; ladder 21)."
+   "text": "State 9, swimming left (shapes from $49). Unlike state 8 it does not test for water: it swims on wherever it is. Right turns (8); left moves a pixel every fourth frame, climbing out onto the bank (23) at x $2B when the band above has flags $08 without bit 7 and he is at the surface; at x $12 he stops at a wall (bit 1) or else changes screen (go_left), at any depth. Floating, bobbing and sinking as in state 8; up at the surface under a ladder, in zone bit 4, climbs onto it (21)."
   },
   {
    "address": 36446,
@@ -6399,7 +6425,7 @@
   {
    "address": 36584,
    "type": "line",
-   "text": "State 14, falling straight down, a pixel a frame (shape $38, or $42 in a band whose flags have bit 7 set). Passing his band's floor with no floor there he goes on into the band below. Into water (bit 5) he swims (8). Landing on floor he stands (0); a landing in a band with bit 7 set also costs 100 points, shakes the view for 16 frames (shake) and plays sound 4. In such a band left or right can move him a pixel once every 128 frames, left turning him (15)."
+   "text": "State 14, falling straight down, a pixel a frame (shape $38, or $42 in a band with a floor, flags bit 7). Passing his band's floor where there is none he goes on into the band below. Into water (bit 5) he swims (8). Landing on floor he stands (0); a landing in a band with a floor costs 100 points, shakes the view for 16 frames (shake) and plays sound 4. In such a band left or right can move him a pixel once every 128 frames, left turning him (15)."
   },
   {
    "address": 36702,
@@ -6409,7 +6435,7 @@
   {
    "address": 36820,
    "type": "line",
-   "text": "State 16, falling after a running jump: down a pixel a frame and a pixel right every second frame (shape $38). Lands standing (0); in a band with flags bit 7 set it becomes a straight fall (14); at the right edge a wall turns it into 17, else the screen changes."
+   "text": "State 16, falling after a running jump: down a pixel a frame and a pixel right every second frame (shape $38). Lands standing (0); in a band with a floor (flags bit 7), over one of its holes, it becomes a straight fall (14); at the right edge a wall turns it into 17, else the screen changes."
   },
   {
    "address": 36893,
@@ -6419,7 +6445,7 @@
   {
    "address": 36966,
    "type": "line",
-   "text": "State 18, hanging from a balloon facing right (shape $50, the balloon above him on sprite 5, shape $0C). He rises a pixel every frame with up held, every second frame with nothing held, every fourth with down. Once he is more than 12 pixels up his band and the band above is not flagged $10 (the top of the balloons' shaft) the balloon bursts: falling (14), the falling tune and sound 3. Right moves him a pixel every second frame up to x $9A; left turns him (19)."
+   "text": "State 18, hanging from a balloon facing right (shape $50, the balloon above him on sprite 5, shape $0C). He rises a pixel every frame with up held, every second frame with nothing held, every fourth with down. Once he is more than 12 pixels up his band and the band above is not flagged $10 (the top of the balloons' shaft) the balloon bursts: he falls (14), tune 1, the tune of play, starts again and sound 3 plays. Right moves him a pixel every second frame up to x $9A; left turns him (19)."
   },
   {
    "address": 37079,
@@ -6509,7 +6535,7 @@
   {
    "address": 37917,
    "type": "line",
-   "text": "Draws screen row X. screen_row_part gives the row's band (bits 0-2) and its character row within the band (bits 3-5); with the fine scroll added, that names a map row (view_row plus the band) and a character row of it. The map cell (map row times 8 plus next_col) picks a template from map_template; the template's six pointers (templates, 12 bytes each) name the 40-character strip for each of the cell's six character rows, and the strip is copied to the screen row. A strip whose address is odd is a river surface row: draw_row notes the screen row in water_row and the cell in water_kind, for animate_water."
+   "text": "Draws screen row X. screen_row_part gives the row's band (bits 0-2) and its character row within the band (bits 3-5); with the fine scroll added, that names a row of map_template (view_row plus the band, three more than the map row of map_things) and a character row of it. The cell (that row times 8 plus next_col) picks a template from map_template; the template's six pointers (templates, 12 bytes each) name the 40-character strip for each of its six character rows, and the strip is copied to the screen row. A strip whose address is odd is a river surface row: draw_row notes the screen row in water_row and the cell in water_kind, for animate_water."
   },
   {
    "address": 38038,
@@ -6689,7 +6715,7 @@
   {
    "address": 39322,
    "type": "line",
-   "text": "Moves each band's creature, band 4 to 0. The rat (type 4) runs right and pushes Harry ahead of it; if it pushes him past x $8D he changes screen to the right. The frog (type 6) is placed by fly_heights. Others move every second tick, the scorpion (type 1) every fourth, turning to face Harry when he is in its band and not too high. A creature leaving the right edge comes back at the left; a bat (type 2) that does so in a band flagged $10 above Harry's turns into a balloon (type 3) unless he already rides one. Then sets each creature's shape (creature_shape plus the flap from creature_flap and its direction) and each item's shape (item_shape plus item_flap)."
+   "text": "Moves each band's creature, band 4 to 0. The rat (type 4) moves only in Harry's band, a pixel every tick, toward x $8D, where it stops; in any other band, or once caught, it sits still. When it reaches Harry it pushes him ahead of it, and when it passes x $8D (while Harry is right of it, touching or not) Harry goes into a running jump to the right (state 6) and the screen changes. The frog (type 6) is placed by fly_heights. Others move every second tick, the scorpion (type 1) every fourth, turning to face Harry when he is in its band and not too high. A creature leaving the right edge comes back at the left; a bat (type 2) that does so in a band flagged $10 above Harry's turns into a balloon (type 3) unless he already rides one. Then sets each creature's shape (creature_shape plus the flap from creature_flap and its direction) and each item's shape (item_shape plus item_flap)."
   },
   {
    "address": 39598,
@@ -6709,12 +6735,12 @@
   {
    "address": 39978,
    "type": "line",
-   "text": "Turns harry_x into the bitmask floor_bits: bit 7 for x below $27, bit 6 for $3B-$45, bit 5 for $4D-$52, bit 4 for $53-$59, bit 3 for $5A-$5F, bit 2 for $67-$71, bit 1 for $86 and above. Bits 5 to 3 are the ladder in the middle of every band; the others are where a floor can have a hole."
+   "text": "Turns harry_x into the bitmask floor_bits: bit 7 for x below $27, bit 6 for $3B-$45, bit 5 for $4D-$52, bit 4 for $53-$59, bit 3 for $5A-$5F, bit 2 for $67-$71, bit 1 for $86 and above. Bits 5 to 3 are the ladder in the middle of every band, bits 7 and 1 the ends of the screen, where a band without a floor can have ledges, and bits 6, 4 and 2 where a floor can have holes."
   },
   {
    "address": 40006,
    "type": "line",
-   "text": "Says whether the floor of Harry's band holds him where he stands: reads the band's flags, takes the hole type (bits 2-3) and tests the zones of the holes of that type (hole_zones, or hole_zones_ladder when bit 7 says a ladder shaft) against floor_bits. Returns non-zero when he stands on floor."
+   "text": "Says whether Harry stands on floor where he is. In a band with a floor (flags bit 7) he does unless he is over one of its holes: hole_zones_ladder by the band's bits 2-3. In a band without one he stands only on its ledges: hole_zones by bits 2-3. Returns non-zero when he stands on floor."
   },
   {
    "address": 40045,
@@ -6739,7 +6765,7 @@
   {
    "address": 40201,
    "type": "line",
-   "text": "Low byte of each digit's shape (0-9) at $BFxx, 13 bytes apart."
+   "text": "Low byte of each digit's last byte, its bottom row ($BF8A for 0 to $BFFF for 9, 13 apart); draw_score reads the 13 bytes from there down."
   },
   {
    "address": 40211,
@@ -7004,12 +7030,12 @@
   {
    "address": 41935,
    "type": "line",
-   "text": "Which zones are holes, for the four hole types of a band without a ladder shaft: none, the right edge, the left edge, both."
+   "text": "The ledges of a band without a floor of its own (flags bit 7 clear), by the band's bits 2-3: none, zone bit 1 (the right end of the screen), bit 7 (the left end), or both. A zone listed here is floor."
   },
   {
    "address": 41939,
    "type": "line",
-   "text": "Which zones are solid for the four hole types of a band with a ladder shaft."
+   "text": "The holes in a band with a floor (flags bit 7), by the band's bits 2-3: none, zone bit 4 ($53-$59, the ladder's opening), bits 6 and 2 ($3B-$45 and $67-$71), or all three. A zone listed here is a hole."
   },
   {
    "address": 41943,
@@ -7059,12 +7085,12 @@
   {
    "address": 42134,
    "type": "line",
-   "text": "The lowest leaves of the jungle's trees, 44 characters."
+   "text": "A row of leaves, 44 characters, drawn at the top of the trunks' band (templates 17 and 18), above the row at $A56E."
   },
   {
    "address": 42138,
    "type": "line",
-   "text": "The lowest leaves from its character 4 (starting $A496): the 40 characters shown on the alternate screens."
+   "text": "row_leaves from its character 4, which templates 19 and 20 draw above $A572."
   },
   {
    "address": 42178,
@@ -7089,62 +7115,62 @@
   {
    "address": 42306,
    "type": "line",
-   "text": "The jungle's canopy of leaves, six rows of 44 characters (to $A649), the 40 shown starting 0 or 4 characters in, so the trees alternate between neighbouring screens."
+   "text": "The jungle's canopy, five rows of 44 characters at $A542, $A59A, $A5C6, $A5F2 and $A61E (to $A649), the 40 shown starting 0 or 4 characters in, so the trees alternate between neighbouring screens. The row at $A56E between the first two belongs to the trunks' band."
   },
   {
    "address": 42310,
    "type": "line",
-   "text": "Canopy row 1 from its character 4 (starting $A542): the 40 characters shown on the alternate screens."
+   "text": "Canopy row 1 from its character 4, for the alternate screens."
   },
   {
    "address": 42350,
    "type": "line",
-   "text": "Canopy row 2 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
+   "text": "A second row of leaves, 44 characters, drawn under row_leaves at the top of the trunks' band (templates 17 and 18)."
   },
   {
    "address": 42354,
    "type": "line",
-   "text": "Canopy row 2 from its character 4 (starting $A56E): the 40 characters shown on the alternate screens."
+   "text": "The leaves at $A56E from their character 4, which templates 19 and 20 draw under $A49A."
   },
   {
    "address": 42394,
    "type": "line",
-   "text": "Canopy row 3 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
+   "text": "Canopy row 2 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
   },
   {
    "address": 42398,
    "type": "line",
-   "text": "Canopy row 3 from its character 4 (starting $A59A): the 40 characters shown on the alternate screens."
+   "text": "Canopy row 2 from its character 4, for the alternate screens."
   },
   {
    "address": 42438,
    "type": "line",
-   "text": "Canopy row 4 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
+   "text": "Canopy row 3 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
   },
   {
    "address": 42442,
    "type": "line",
-   "text": "Canopy row 4 from its character 4 (starting $A5C6): the 40 characters shown on the alternate screens."
+   "text": "Canopy row 3 from its character 4, for the alternate screens."
   },
   {
    "address": 42482,
    "type": "line",
-   "text": "Canopy row 5 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
+   "text": "Canopy row 4 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
   },
   {
    "address": 42486,
    "type": "line",
-   "text": "Canopy row 5 from its character 4 (starting $A5F2): the 40 characters shown on the alternate screens."
+   "text": "Canopy row 4 from its character 4, for the alternate screens."
   },
   {
    "address": 42526,
    "type": "line",
-   "text": "Canopy row 6 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
+   "text": "Canopy row 5 of 44 characters, the first 40 shown on one screen and the last 40 on the next."
   },
   {
    "address": 42530,
    "type": "line",
-   "text": "Canopy row 6 from its character 4 (starting $A61E): the 40 characters shown on the alternate screens."
+   "text": "Canopy row 5 from its character 4, for the alternate screens."
   },
   {
    "address": 42570,
@@ -7209,7 +7235,7 @@
   {
    "address": 42835,
    "type": "line",
-   "text": "Where the water pattern animate_water copies (water_src) and two templates' river surface start."
+   "text": "Three templates (33, 34 and 35) draw a river surface row from here, and animate_water copies the moving water from here and from $A78B."
   },
   {
    "address": 42851,
@@ -7224,7 +7250,7 @@
   {
    "address": 42939,
    "type": "line",
-   "text": "46 templates of a map cell, 12 bytes each: the addresses of the strips or rows drawn in its six character rows, top first. An odd address marks the river surface. Templates 26, 27, 28 and 37 are never placed in the map."
+   "text": "46 templates of a map cell, 12 bytes each: the addresses of the strips or rows drawn in its six character rows, top first. An odd address marks the river surface. Templates 26, 27, 28 and 37 are never placed in map_template."
   },
   {
    "address": 42999,
@@ -7274,7 +7300,7 @@
   {
    "address": 43491,
    "type": "line",
-   "text": "The template drawn in each map cell (row times 8 plus column), 32 rows: the 29 rows of the map and three below it that show under the bottom river."
+   "text": "The template drawn in each band of the map (row times 8 plus column), 32 rows. They sit three rows above the map's other tables: rows 0-2 are the jungle above the surface (the sky, the canopy, the trunks), and row 3 is map row 0, the surface, so template row N is map row N - 3. draw_row indexes it by view_row plus the band; load_band takes 3 off for map_things and map_flags."
   },
   {
    "address": 43619,
@@ -7284,7 +7310,7 @@
   {
    "address": 43747,
    "type": "line",
-   "text": "The floor flags of each map cell, 29 rows of 8 (see band_flags): walls at the screen edges, holes, the balloon shaft, water, ladders and shafts."
+   "text": "The floor flags of each map cell, 29 rows of 8 (see band_flags): walls at the screen edges, whether the band has a floor, its holes or ledges, the balloons' shaft, water and ladders."
   },
   {
    "address": 43875,
@@ -7569,7 +7595,7 @@
   {
    "address": 49022,
    "type": "line",
-   "text": "The ten digit shapes of the score, 13 bytes each, one column of a sprite, read upward from each digit's last byte (digit_shape)."
+   "text": "The ten digit shapes of the score, 13 bytes each, one column of a sprite, top row first: 0 at $BF7E-$BF8A to 9 at $BFF3-$BFFF. draw_score reads each from its last byte back to its first."
   }
  ]
 }
