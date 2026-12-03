@@ -5074,7 +5074,7 @@
   },
   {
    "address": 10136,
-   "name": "star_bonus_slow",
+   "name": "star_frozen_slow",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -14075,7 +14075,7 @@
   {
    "address": 58,
    "type": "line",
-   "text": "The star system, 0 to 15: set at the cold start from a key held (2, 3, 4), raised as each system is cleared, and system 10 or more at the game's end brings the end sequence."
+   "text": "The star system, 0 to 15: set as a game starts from the title from a key or port-1 direction held (cold_start), raised as each system is cleared; system 10 or more at the game's end brings the end sequence."
   },
   {
    "address": 59,
@@ -15410,7 +15410,7 @@
   {
    "address": 6412,
    "type": "line",
-   "text": "The game's cold start, where the packed file's unpacker returns and where Q in the pause menu, the end of the game and a lost game come back to (jumps from $1A2B, $3920, $3C57, $43FF, $8743, $9402 and the end sequence). Stops interrupts, blanks the screen, sets the colours to black, chooses video bank 1 ($4000), stops CIA 1's interrupts, points the NMI vector at an RTI ($1AF8) so RESTORE does nothing, banks the ROMs out ($01 = $35), initialises the game (init_tables, $42B4, and title_init, $4DDF) and the game's flags. It then reads three keys held at power-on into the starting star system ($3A): 2 for system 1, 3 for 2, 4 for 3, none for 0. Last it sets the raster interrupt (irq_play, $1AF9, at line $FA) and goes to the main loop."
+   "text": "The game's cold start, where the packed file's unpacker returns and where Q in the pause menu, the end of the game and a lost game come back to (jumps from $1A2B, $3920, $3C57, $43FF, $8743, $9402 and the end sequence). Stops interrupts, blanks the screen, sets the colours to black, chooses video bank 1 ($4000), stops CIA 1's interrupts, points the NMI vector at an RTI ($1AF8) so RESTORE does nothing, banks the ROMs out ($01 = $35) and initialises the game (init_tables, $42B4, which runs the whole title and returns when fire starts a game; then sfx_init, $4DDF) and the game's flags. As the title returns it reads the keyboard for the starting star system ($3A): 2 held gives system 1, 3 gives 2, 4 gives 3, none 0. Joystick port 1 shares those lines, so right on port 1 reads as 2 and up as 3. Last it sets the raster interrupt (irq_play, $1AF9, at line $FA) and goes to the main loop."
   },
   {
    "address": 6679,
@@ -15605,12 +15605,12 @@
   {
    "address": 8275,
    "type": "line",
-   "text": "The world column under the ship, for starcell_hit."
+   "text": "The world column checked for a starcell: two steps ago's corner plus 18 (prev2_x + $12), wrapped at 128."
   },
   {
    "address": 8276,
    "type": "line",
-   "text": "The world row under the ship, for starcell_hit."
+   "text": "The world row checked for a starcell: two steps ago's corner plus 13 (prev2_y + $0D), wrapped at 64."
   },
   {
    "address": 8277,
@@ -15745,7 +15745,7 @@
   {
    "address": 8955,
    "type": "line",
-   "text": "The steering command from the joystick, relative to the heading (steer_read): $0E thrust, $0F none, $0D/$05/$09 stop, $0A/$0B and $06/$07 turn (bit 3 and bit 2 say which way). It also decides sprite 3's frames (ship_layer_anim)."
+   "text": "The steering command from the joystick (steer_read): relative to the heading, $0E thrust, $0F none, $0D/$05/$09 stop, $0A/$0B and $06/$07 turn (bit 3 and bit 2 say which way). steer_turn also writes the stick's own direction here from stick_dirs (0 to 7, $0F, or $FF for opposite directions held together) as a turn starts. It also decides sprite 3's frames (ship_layer_anim)."
   },
   {
    "address": 8956,
@@ -15795,7 +15795,7 @@
   {
    "address": 9277,
    "type": "line",
-   "text": "The starfield behind the play area, every frame from the interrupt (and once from $1900's caller). Clears the four star characters 3 to 6 ($7818-$7837), draws their pixels for the fine scroll (stars_pixels, $252D), then on each coarse step stamps the star characters into the ten star cells of each page of the hidden screen ($9A1D; $7000 or $7400) wherever the cell is empty, in one of two patterns ($9A09, $9A13) that alternate on the bonus game. In the screen at $7000 it also wipes the last twinkle (character 7) and puts a new one at a random empty cell (SID voice 3's noise, $D41B), through the pointer at $31."
+   "text": "The starfield behind the play area, every frame from the interrupt (and from the title through $1900). Clears the four star characters 3 to 6 ($7818-$7837), draws their pixels for the fine scroll (stars_pixels, $252D), then on each coarse step (or every fourth frame while the play is frozen, $3BB8) stamps the star characters into the ten star cells of each page of the hidden screen ($9A1D; $7000 or $7400) wherever the cell is empty, in one of two patterns ($9A09, $9A13) that alternate while frozen. In the screen at $7000 it also wipes the last twinkle (character 7) and puts a new one at a random empty cell (SID voice 3's noise, $D41B), through the pointer at $31."
   },
   {
    "address": 9517,
@@ -15835,12 +15835,12 @@
   {
    "address": 10136,
    "type": "line",
-   "text": "On the bonus game, counts to 4 between redraws of the star cells."
+   "text": "While the play is frozen ($3BB8: between levels, in Off-Duty, at the cold start), counts frames to 4 between redraws of the star cells."
   },
   {
    "address": 10137,
    "type": "line",
-   "text": "Which of the two star patterns the cells get this time, $00 or $FF (alternated on the bonus game)."
+   "text": "Which of the two star patterns the cells get, $00 or $FF; it alternates while the play is frozen ($3BB8)."
   },
   {
    "address": 10138,
@@ -16140,7 +16140,7 @@
   {
    "address": 12068,
    "type": "line",
-   "text": "Steps to the next change of the builders' type."
+   "text": "Groups of three steps to the next change of the builders' type: workers_flash counts it down every third call."
   },
   {
    "address": 12069,
@@ -16680,7 +16680,7 @@
   {
    "address": 16299,
    "type": "line",
-   "text": "The slot the next crumbling brick takes, 0 to 7."
+   "text": "The slot the last crumbling brick took, 0 to 7; bricks_crumble moves it on by one before each new brick."
   },
   {
    "address": 16300,
@@ -17135,7 +17135,7 @@
   {
    "address": 23040,
    "type": "line",
-   "text": "The explosion's frames $68 to $77 (frames 5 to 8)."
+   "text": "The explosion's sprite frames $68 to $77: frames 4 to 7 of its ten."
   },
   {
    "address": 24064,
@@ -17255,7 +17255,7 @@
   {
    "address": 31296,
    "type": "line",
-   "text": "Characters $48 to $B6: more frame pieces and the bricks."
+   "text": "Characters $48 to $B6: more of the boxes' frame pieces, the starmap's links ($4B, $4C) and node marker ($4F), and the bricks of the worker types from $66."
   },
   {
    "address": 32184,
@@ -17375,7 +17375,7 @@
   {
    "address": 33404,
    "type": "line",
-   "text": "The line naming each star system's new enemy, as offsets from $839F: none for systems 0 and 1, then ATTACKERS, HOMING IN, PUZZLES, WORMCELLS, DARKCELLS, STARGATES, SWITCHERS, and ALL TYPES from system 9 on."
+   "text": "The line naming each star system's new enemy, as offsets from $839F: none for system 0, then ATTACKERS for system 1, HOMING IN, PUZZLES, WORMCELLS, DARKCELLS, STARGATES, SWITCHERS, and ALL TYPES from system 8 on, read from the bytes after the table."
   },
   {
    "address": 33420,
@@ -17420,7 +17420,7 @@
   {
    "address": 33832,
    "type": "line",
-   "text": "The starmap, after each won level. Marks the level's node cleared ($8921, bit 6), draws the system's map (starmap_draw, $86F1) and counts its unknown and cleared nodes. If no unknown node is left, or all four loopspace co-ordinates are earned ($62 = 3), it plays the subgame's sounds and sets the bonus round ($5C, $56). It then draws the frame, STARMAP with the system's name ($89F2 by $89B1), UNKNOWN and CLEARED with their counts, THE HUNTER and its level, and waits for fire. In the bonus case it goes straight on (starmap_choose, $8769)."
+   "text": "The starmap, after each won level. Marks the level's node cleared ($8921, bit 6), draws the system's map (starmap_draw, $86F1) and counts its unknown and cleared nodes. If no unknown node is left, or all four loopspace co-ordinates are earned ($62 = 3), it plays the subgame's sounds and sets the bonus round ($5C, $56). It then draws the frame, STARMAP with the system's name ($89F2 by $89B1) and number, a legend (UNKNOWN beside $1C, CLEARED beside $1D, each with its count, and THE HUNTER beside the node marker $4F), and waits for fire. In the bonus case it goes straight on (starmap_choose, $8769)."
   },
   {
    "address": 34083,
@@ -17455,7 +17455,7 @@
   {
    "address": 34203,
    "type": "line",
-   "text": "'THE HUNTER', beside the current level's number."
+   "text": "'THE HUNTER', a legend entry beside the node marker ($4F, written at $7293), as UNKNOWN and CLEARED stand beside $1C and $1D."
   },
   {
    "address": 34215,
@@ -17990,7 +17990,7 @@
   {
    "address": 37669,
    "type": "line",
-   "text": "Copies the score ($4C-$4E) into the table at place $5D."
+   "text": "Copies four bytes from the score ($4C-$4F: the three BCD bytes and the byte after) into the table at place $5D."
   },
   {
    "address": 37686,
@@ -18785,7 +18785,7 @@
   {
    "address": 40597,
    "type": "line",
-   "text": "Joystick bits to direction: 15 for no push, else 0 to 7 as the headings."
+   "text": "Joystick bits to direction: 15 for no push, 0 to 7 as the headings, and $FF where opposite directions are pressed together (indices 0 to 4, 8 and 12)."
   },
   {
    "address": 40613,

@@ -1,0 +1,217 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter's Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hm-shots{display:flex;flex-wrap:wrap;gap:16px}
+.hm-shots figure{margin:0;flex:1 1 300px}
+.hm-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.hm-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.hm-cv{max-width:100%;height:auto;image-rendering:pixelated;display:block;background:#000}
+.hm-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.hm-tab{border-collapse:collapse;font-size:15px;width:100%}
+.hm-tab th,.hm-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.hm-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.hm-steer{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.hm-steer button{height:44px;padding:0}
+.hm-twocol{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.hm-out{font-family:var(--fm);font-size:15px;min-height:3em}
+.hm-sl label{display:flex;gap:10px;align-items:center;font-family:var(--fm);font-size:14px;margin:4px 0}
+.hm-sl input{width:160px}
+.hm-note{font-size:14px;color:var(--ink-mute)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Thalamus</p>
+  <h1>Hunter's Moon</h1>
+  <p class="sub">The 128 levels, each built by the game's own code from its 64-byte record, and the 8 bonus rounds.</p>
+</header>
+<main class="wrap">
+
+<section id="levels">
+  <p class="fig">01 · The levels</p>
+  <h2 class="t">Every level, as the ship finds it</h2>
+  <p class="lede">Pick a level from the list, click a node on its system's map, or step through all 128.</p>
+  <div class="plate">
+    <div class="pick"><button class="step" id="hm-prev">&lsaquo;</button><select id="hm-sel"></select><button class="step" id="hm-next">&rsaquo;</button></div>
+    <div class="hm-twocol" style="margin-top:14px">
+      <div><canvas id="hm-map" class="hm-cv" width="160" height="120"></canvas><p class="hm-note" id="hm-mapcap"></p></div>
+      <div style="flex:1 1 300px"><table class="hm-tab" id="hm-rec"></table></div>
+    </div>
+    <canvas id="hm-world" class="hm-cv" width="1024" height="512" style="margin-top:14px;width:100%;height:auto"></canvas>
+    <p class="cap">The whole world of the chosen level, 128 characters across and 64 down, as it stands when the ship arrives. The game's own code builds it, on the site's 6502 over the listing's memory: the record from <code>$E000</code> + 64 &times; level copied to <code>$9D10</code>, the workers' counters set as the level's set-up sets them (<code>$378D</code>), the map cleared (<code>$3E60</code>), then the steps the record asks for of the loop at <code>$3A84</code>, which moves the workers and lays their bricks. Its colours are the level's. The game's random numbers come from SID voice 3; here they come from the browser, so a city whose workers turn at random comes out a little different each time, as it does in the game. The <b>yellow squares</b> mark where the record puts the starcells. The <b>blue frame</b> is the screen as the level starts, the ship at its centre; a level with flag bit 0 starts at one of four places at random, all four drawn. A city keeps growing after the ship arrives: level 1's first diamond is half built here, and closed in the screenshot on the How it works page, taken a few seconds into play.</p>
+  </div>
+  <p>A level's record is copied to <code>$9D10</code> as it starts (<code>$3993</code>). Its first eight bytes set the level's character: the shared colours, the number of workers and starcells, the level type, the flags and the steps the workers build before the ship arrives. Then come the four starcells' places and the eight workers' types, directions, places, turn periods and turn amounts. The <a href="index.html#cities">How it works page</a> says how a worker's turns trace its city.</p>
+</section>
+
+<section id="bonus">
+  <p class="fig">02 · The bonus rounds</p>
+  <h2 class="t">Eight bonus rounds of eight circling workers</h2>
+  <p class="lede">The bonus rounds use the same 64-byte layout, at <code>$5080</code>, and the game picks one at random as a system ends.</p>
+  <div class="plate"><div class="pick"><button class="step" id="hm-bprev">&lsaquo;</button><select id="hm-bsel"></select><button class="step" id="hm-bnext">&rsaquo;</button></div>
+  <canvas id="hm-bworld" class="hm-cv" width="512" height="256" style="margin-top:14px"></canvas>
+  <p class="cap">The chosen round's eight workers at their starting cells, each a dot with a tail pointing the way it heads: orange for builders, white for single cells. On the bonus round the ship cannot move, and each worker waits its own delay before it starts (<code>$9D18</code>).</p></div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('hm-world').replaceWith(Object.assign(document.createElement('p'), { className: 'hm-note', textContent: 'The levels are drawn by the site\'s shared scripts; they work in the built site.' })); return; }
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    const font = (b) => (b >= 0x2A && b <= 0x43) ? String.fromCharCode(b - 0x2A + 65) : ' ';
+    const sysName = (s) => Array.from(r.subarray(0x89F2 + r[0x89B1 + s], 0x89F2 + r[0x89B1 + s] + 5), font).join('').trim();
+    const first = (s) => r[0x89E1 + s];
+    const sysOf = (lv) => { let s = 0; while (s < 15 && first(s + 1) <= lv) s++; return s; };
+    const FLAGS = [[0, 'random start'], [2, 'cells home in'], [3, 'reverse'], [4, 'speed swing'], [5, 'flashing city'], [6, 'darkcells'], [7, 'trails']];
+    const P = (n) => C64.PAL[n & 15];
+    const DX = [-1, 0, 1, 1, 1, 0, -1, -1], DY = [-1, -1, -1, 0, 1, 1, 1, 0];
+    function worldFrame(ctx, sc, base, R) {
+      ctx.strokeStyle = '#4a7bd6'; ctx.lineWidth = 2;
+      const nstart = R(5) & 1 ? 4 : 1;
+      for (let i = 0; i < nstart; i++) {
+        const cx = r[0x9F92 + i], cy = r[0x9F96 + i];
+        for (const ox of [0, -128]) for (const oy of [0, -64]) ctx.strokeRect((cx + ox) * sc, (cy + oy) * sc, 40 * sc, 25 * sc);
+      }
+    }
+    // The level as the ship meets it: the game's own routines on the kit's 6502 (C64Cpu).
+    function built(lv) {
+      const m = r.slice();
+      const io = { read(a) { if (a === 0xD41B) return Math.random() * 256 | 0; throw new Error('read $' + a.toString(16)); }, write() {} };
+      const cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      m.set(r.subarray(0xE000 + 64 * lv, 0xE000 + 64 * lv + 64), 0x9D10);
+      m[L.sym('bonus')] = 0;
+      // the workers' own counters, as the level's set-up clears them ($378D)
+      for (let y = 0; y < 8; y++) {
+        for (const n of ['crumble_live', 'gates', 'flyers', 'flyer_under', 'flyer_age', 'worker_under', 'worker_halfstep', 'reverse_count', 'bonus_workers_hit']) m[L.sym(n) + y] = 0;
+        for (const n of ['worker_turn1', 'worker_turn2', 'pen_count1', 'pen_count2', 'spore_delay']) m[L.sym(n) + y] = 0xFF;
+        m[L.sym('worker_slow') + y] = 2;
+      }
+      m[L.sym('home_delay')] = m[0x9D14];
+      cpu.call(L.sym('map_clear'), {}, { maxSteps: 1e6 });
+      for (let n = m[0x9D16]; n > 0; n--) {
+        m[L.sym('erase_done')] = 0;
+        for (const f of ['cells_erase', 'workers', 'cells_place']) cpu.call(L.sym(f), {}, { maxSteps: 1e6 });
+      }
+      return m;
+    }
+    function world(cv, lv) {
+      const ctx = C64.canvas(cv, 1024, 512), b = 0xE000 + 64 * lv, R = (o) => r[b + o];
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1024, 512);
+      if (typeof C64Cpu === 'undefined') return;
+      const m = built(lv), cs = m.subarray(0x7800, 0x8000);
+      const cols = [null, P(R(1) >> 4), P(R(1) & 15), P(R(5) & 0x40 ? 1 : 4)];
+      for (let x = 0; x < 128; x++) for (let y = 0; y < 64; y++) {
+        const c = m[0xA000 + 64 * x + y];
+        if (c) C64.drawGlyphMC(ctx, cs, c, x * 8, y * 8, 1, cols);
+      }
+      ctx.strokeStyle = C64.PAL[7]; ctx.lineWidth = 2;
+      for (let k = 0; k <= R(7) && k < 4; k++) ctx.strokeRect((R(8 + k) - 1) * 8 - 2, (R(12 + k) - 1) * 8 - 2, 28, 28);
+      worldFrame(ctx, 8, b, R);
+    }
+    function starts(cv, base) {
+      const ctx = C64.canvas(cv, 512, 256);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 512, 256);
+      ctx.strokeStyle = '#1a1a1a'; for (let x = 0; x <= 128; x += 8) { ctx.beginPath(); ctx.moveTo(x * 4, 0); ctx.lineTo(x * 4, 256); ctx.stroke(); }
+      for (let y = 0; y <= 64; y += 8) { ctx.beginPath(); ctx.moveTo(0, y * 4); ctx.lineTo(512, y * 4); ctx.stroke(); }
+      const R = (o) => r[base + o];
+      for (let w = 0; w <= R(2) && w < 8; w++) {
+        const t = R(16 + w), d = R(24 + w) & 7, x = R(32 + w) * 4 + 2, y = R(40 + w) * 4 + 2;
+        ctx.strokeStyle = ctx.fillStyle = t >= 0x10 ? '#ffffff' : C64.PAL[8];
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + DX[d] * 12, y + DY[d] * 12); ctx.stroke();
+      }
+    }
+    function record(lv) {
+      const b = 0xE000 + 64 * lv, R = (o) => r[b + o];
+      const fl = FLAGS.filter(([bit]) => R(5) & (1 << bit)).map(([, n]) => n).join(', ') || 'none';
+      const workers = [];
+      for (let w = 0; w <= R(2) && w < 8; w++) workers.push((R(16 + w) >= 0x10 ? 'cell ' : 'builder ') + R(16 + w));
+      $('hm-rec').innerHTML = [
+        ['Level', `${lv + 1} (record at <code>$${b.toString(16).toUpperCase()}</code>)`],
+        ['Star system', `${sysOf(lv) + 1}, ${sysName(sysOf(lv))}`],
+        ['Level type', R(3)],
+        ['Flags', fl],
+        ['Workers', workers.join(', ')],
+        ['Starcells', R(7) + 1],
+        ['Steps built before the ship arrives', R(6)],
+        ['Shared colours', `${R(1) >> 4} and ${R(1) & 15}`],
+      ].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+      world($('hm-world'), lv);
+      starmap(sysOf(lv), lv);
+    }
+    const pos = (n) => { const a = (r[0x8933 + n] | r[0x8940 + n] << 8) - 0x7000; return [(a % 40 - 8) * 15 + 20, (Math.floor(a / 40) - 9) * 12 + 12]; };
+    function starmap(s, lv) {
+      const ctx = C64.canvas($('hm-map'), 160, 120);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 160, 120);
+      const nodes = r.subarray(0x8A42 + 16 * s, 0x8A42 + 16 * s + 16);
+      const LINKS = [0x897D, 0x898A, 0x8997, 0x89A4];
+      ctx.strokeStyle = '#4a7bd6';
+      for (let n = 0; n < 13; n++) {
+        if (!(nodes[n] & 0x80)) continue;
+        for (const t of LINKS) { const o = r[t + n]; if (o < 13 && (nodes[o] & 0x80)) { const [x1, y1] = pos(n), [x2, y2] = pos(o); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } }
+      }
+      ctx.font = '9px monospace'; ctx.textAlign = 'center';
+      for (let n = 0; n < 13; n++) {
+        if (!(nodes[n] & 0x80)) continue;
+        const [x, y] = pos(n), l = first(s) + (nodes[n] & 15);
+        ctx.fillStyle = l === lv ? C64.PAL[7] : C64.PAL[14]; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.fillText(String(l + 1), x, y + 3);
+      }
+      $('hm-mapcap').textContent = `${sysName(s)}, system ${s + 1}: its map's nodes and links (at $${(0x8A42 + 16 * s).toString(16).toUpperCase()}), numbered by level. Click a node to show its level.`;
+    }
+    const sel = $('hm-sel');
+    for (let lv = 0; lv < 128; lv++) sel.add(new Option(`Level ${lv + 1}, ${sysName(sysOf(lv))}`, lv));
+    const go = (v) => { sel.value = String((v + 128) % 128); record(+sel.value); };
+    sel.onchange = () => record(+sel.value);
+    $('hm-prev').onclick = () => go(+sel.value - 1); $('hm-next').onclick = () => go(+sel.value + 1);
+    $('hm-map').onclick = (e) => {
+      const s = sysOf(+sel.value), nodes = r.subarray(0x8A42 + 16 * s, 0x8A42 + 16 * s + 16), rect = e.target.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * 160 / rect.width, my = (e.clientY - rect.top) * 120 / rect.height;
+      for (let n = 0; n < 13; n++) { if (!(nodes[n] & 0x80)) continue; const [x, y] = pos(n); if (Math.hypot(mx - x, my - y) < 8) go(first(s) + (nodes[n] & 15)); }
+    };
+    go(0);
+    const bsel = $('hm-bsel');
+    for (let k = 0; k < 8; k++) bsel.add(new Option(`Bonus round ${k + 1} (record at $${(0x5080 + 64 * k).toString(16).toUpperCase()})`, k));
+    const bgo = (v) => { bsel.value = String((v + 8) % 8); starts($('hm-bworld'), 0x5080 + 64 * +bsel.value); };
+    bsel.onchange = () => bgo(+bsel.value);
+    $('hm-bprev').onclick = () => bgo(+bsel.value - 1); $('hm-bnext').onclick = () => bgo(+bsel.value + 1);
+    bgo(0);
+  }).catch((e) => console.error(e));
+})();
+</script>

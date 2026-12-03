@@ -1,4 +1,4 @@
-# Hunters Moon — verified technical facts
+# Hunter's Moon — verified technical facts
 
 Current truth for this game. The workflow lives in `kit/skills/`; how this
 understanding developed lives in `agent-history.md`. Every fact names
@@ -7,23 +7,191 @@ from reading the code in the snapshot named in `orientation.md`.
 
 ## Build
 
+Thalamus's own disk: the game is one file, packed with Trilogic's V2.9
+packer, which rebuilds all of memory and returns to the cold start at
+`$190C` (`orientation.md`). No build identifier is stored. Two
+`(C)1987 MATT GRAY` signatures sit after the music driver (`$0DAE`,
+`$124A`), and the default text screen at `$0400` still holds the
+programmer's assembler session: `* PASS (2) *`, `COMPLETE ***`,
+`START ADDRESS = $0500`, `END ADDRESS = $05C2`, `READY.` and the cursor
+(`dev_screen_pass`, `dev_screen_report`). `$0500` is the end sequence's
+`end_shimmer_main`, assembled into that screen memory.
+
 ## Memory layout
 
 | Thing | Where |
 |---|---|
+| End sequence's helpers and message, in the old text screen | `$0400`-`$07FF` |
+| Music driver, its tables, three tunes | `$0800`-`$125A` (`music_voice`, `music_play`) |
+| End sequence and its multiplexer | `$125B`-`$184D` |
+| The play engine | `$1900`-`$4426` |
+| Title character set | `$4800`-`$4BFF` |
+| Sound-effect tables and driver | `$4C00`-`$505D` |
+| Bonus rounds, 8 of 64 bytes | `$5080`-`$527F` |
+| Sprite frames (panels, explosion, ship, icons, radar) | `$5280`-`$6F7F` (bank 1: frame n at `$4000` + 64n) |
+| Two play screens | `$7000`, `$7400` (swapped every step by `steer_flip`) |
+| Play character set, panel font at `$7900` | `$7800`-`$7FFF` |
+| Messages, starmap, title, game over, pause menu, renderer | `$8000`-`$98EC` |
+| Tables and the live level record (`$9D10`-`$9D4F`) | `$9A00`-`$9FFF` |
+| World map, 128 columns by 64 rows, column by column | `$A000`-`$BFFF` (`map_put`) |
+| Starcell and gate animations | `$C000`-`$CFFF` |
+| End-sequence shapes, under the I/O chips | `$D000`-`$DFFF` (`end_prepare`) |
+| 128 levels of 64 bytes, under the KERNAL | `$E000`-`$FFFF` (`level_load`) |
+
+The processor port is `$35` in play: ROMs out, I/O in. Video bank 1
+(`$4000`-`$7FFF`) in play; the end sequence uses bank 2.
 
 ## Timing
 
+- The play interrupt `irq_play` runs four times a frame (`$19` counts 3
+  to 0, lines from `irq_lines`: `$F9`, `$F0`, `$37`, `$00`). The joystick
+  is read once a frame (`read_input`).
+- The world moves on a coarse step of four frames (`step_frame`, `$0A`):
+  the fine scroll moves a pixel or two each frame (`scroll_fine`), and
+  every fourth frame the map is drawn into the hidden screen (`render`)
+  and the screens swap (`steer_flip`).
+- The main loop's routines run once a step, each guarded by its own
+  done-flag (`$14`, `$2B`, `$2C`, `$2D`, `$2E`, `$33`, `$20`, `$0C`),
+  cleared together by `cells_erase`.
+
 ## Controls
+
+- Joystick in either port: both are ANDed together (`read_input`).
+  Pushing the way the ship points speeds it up, against it stops it, to
+  either side turns it half a heading (`steer`, `steer_read`,
+  `steer_turn`). Fire shoots, at most three shots and one every six
+  frames (`shots`).
+- RUN/STOP pauses (`pause_check`); in the pause the stick opens the menu
+  (ENGINES, RESPRAY, SHIELDS, OFFDUTY, `pause_menu`), fire resumes, Q
+  quits to the cold start.
+- In Off-Duty mode the stick edits the four loopspace co-ordinates, C=
+  returns, RUN/STOP freezes (`offduty`).
+- At the title: left one player, right two, up and down the music's
+  volume, fire starts (`title_controls`).
+- Held as fire starts a game at the title (the cold start reads them as the
+  title returns, `$19BA`): 2, 3 or 4 starts the game in star system 1, 2 or
+  3 instead of 0, at levels 5, 10 or 16. Joystick port 1's lines are the
+  same as those keys' columns, so right on port 1 reads as 2 and up as 3:
+  up and fire on port 1 starts at level 10 (*live*: up gave level 10,
+  right level 5, none level 1).
 
 ## Graphics
 
+- Multicolour characters on two double-buffered screens; the world map
+  is drawn into the hidden one each step (`render`).
+- Both panels are eight X-expanded sprites each, reused by the raster
+  interrupt below the upper panel and for the lower (`sprites_top`,
+  `sprites_bottom`); their text is drawn into the sprites' pixels from
+  the font at `$7900` (`panel_char`).
+- The ship is four sprites at the screen's centre: three for its heading
+  (16 half-steps, `heading_frames`) and a top layer (`ship_layer_anim`).
+- Stars are four characters (3 to 6) whose pixels are redrawn every
+  frame to drift against the scroll, in ten cells a page (`stars`,
+  `stars_pixels`).
+- Spores are characters `$11`-`$18` filled with random bits every pass
+  (`spore_noise`).
+
 ## Mechanics
+
+- **Workers** (`workers`, `cells_place`): eight per level at most, from
+  the level record. A type below `$10` is a builder that lays 3 by 3
+  bricks of its type's characters (`type_bricks`, `map_brick`) behind
+  it; `$10` and up is a single cell that launches spores (`cell_spores`).
+- **Shots** (`shot_hit`): spores die for 25 points; ordinary bricks
+  crumble (`bricks_crumble`); `$81`-`$89` and `$9C`-`$A4` need two hits
+  in a row from the same heading, `$8A`-`$92` six; `$1B`, `$5D`-`$77`
+  never break; on a flag-bit-5 level nothing breaks.
+- **Collisions** (`ship_collide`): five cells round the centre. Starcell
+  characters are taken; spores (`$11`-`$18`) kill unless the ship glows
+  or is shielded; any other character from `$19` to `$BF` kills.
+- **Starcells** (`starcells`): 250 points each, 500 more for the last,
+  which wins the level. A glow follows each (`glowing`).
+- **Loopspace**: one starcell flashes for a countdown of 8 (12 steps a
+  digit, `countdown`); taking it in time earns a co-ordinate
+  (`loopspace_gain`). Four earned, or a system with no unknown node left,
+  sends the player to the bonus round (`starmap`).
+- **Lives**: six at the start (`game_new`), one more every 10,000
+  points (`score_add`), and one for clearing a bonus round
+  (`level_over`). A bonus round also gives a Perma-shield.
+- **Star systems**: 16, holding 4 to 11 levels each, 128 in all
+  (`system_first_level`); each system's map is 16 node bytes
+  (`system_maps`), and the player chooses the next level on it
+  (`starmap_choose`).
+- **The end**: the last level done (`level` reaching 128), or a game
+  over after reaching system 10, runs the end sequence (`game_over_check`,
+  `end_prepare`).
+- **The loopspace pattern** (`pattern_step`): eight pens turn by
+  co-ordinates 2 and 4 every co-ordinates 1 and 3 steps, a Spirograph;
+  it is drawn between levels, in Off-Duty and behind the title.
 
 ## Data tables
 
+- The level record, 64 bytes (`levels`, copied to `$9D10`): worker
+  types for switching, colours, workers, type, timer, flags, pre-build
+  steps, starcells and their places, then eight workers' types,
+  directions, columns, rows, speeds and turns.
+- Level 127's record ends at `$FFFF`: its last six bytes are the
+  processor's NMI, reset and IRQ vectors, which the game writes. The
+  level has three workers, so its third worker turns by `$F8`, the NMI
+  vector's low byte (`levels_112`).
+- The 16 star systems' names (`system_names`): CUBIC, CROSS, HOMER, MAZE,
+  WORM, CUTTA, HEART, LANDA, ARROW, ANKAR, LUDO, TWIST, STEER, FISH,
+  UMBRA, ARIEL; the enemies they announce (`system_enemy`): ATTACKERS
+  in system 2, then HOMING IN, PUZZLES, WORMCELLS, DARKCELLS, STARGATES,
+  SWITCHERS and from system 9 ALL TYPES.
+
 ## Sound
+
+- Music: Matt Gray's driver, three voices, three tunes (`music_tune1`,
+  `music_tune2`, `music_tune3`): tune 1 on the title, 2 in the end
+  sequence, 3 at game over. 19 instruments of two 8-byte tables, 26
+  patterns.
+- Effects: 32 effects described by 13 tables at `$4C00`
+  (`sfx_start`); the interrupt plays them whenever no music plays
+  (`music_on`).
+- Voice 3 runs as a noise generator at its top pitch from the cold start
+  (`$D40F` = `$FF`, `$D412` = `$80`); `$D41B` is read 22 times as the
+  game's random numbers. The filter registers are never written.
+
+## Register census
+
+From `kit/cpu/census.py` on `work/play-level1.vsf`: 368 instructions name
+61 registers. The video chip: every sprite register, the raster and its
+interrupt, `$D016`/`$D011` for the fine scroll, `$D018` for the screen
+swap, `$D022`/`$D023` for the level's colours (38 writes). The SID: the
+three voices through `sta $D400,x` in both drivers, the volume, voice 3's
+oscillator as above. CIA 1 for the keyboard and sticks, its interrupt
+switched off; CIA 2 for the video bank. Never named: the SID's filter,
+`$D41C`, the CIAs' timers.
 
 ## The listing's error rate
 
+Sample, seed 31203: 60 of the listing's 1,039 comments drawn at random
+(`kit/scripts/sample.py`) and checked by an agent on claude-opus-5-5
+that wrote none of them. A checker on claude-fable-5-2 was tried first
+and could not run. 7 of the 60 were wrong in a detail, none wrong
+throughout: 11.7 %, 95 % interval 5.8 % to 22.2 %, over the mark of 2.
+They said a value counted in steps where it counts in groups of three, a
+slot was the next where it was the last, a counter ran on the bonus game
+where it runs while the play is frozen, and left out values a table or
+byte also takes. All 7 were corrected, with the comments that repeated
+the same beliefs and four more the checker noticed outside the sample.
+The checker ran on the model that wrote the comments and may have
+missed errors that model cannot see. An audit of every comment is
+recommended.
+
 ## Live tests
+
+- The rebuilt frame (`work/frame-city.json`, level 1 a few seconds in):
+  104,424 of 104,448 pixels match the emulator's picture; the 24 that
+  differ are in the lower panel, lines 261-263 (`kit/c64/frame.py compare`).
+
+- Booted from the disk through the menu, and from the game file put
+  straight into memory; both reach the title (*live*, 3 December 2026).
+- The end sequence, started by setting the program counter to `$125B`
+  from a play snapshot, shows WELL DONE THE HUNTER! / THE DARK SIDE WILL
+  AWAIT / ..UNTIL WE MEET AGAIN ! and fire returns to the title (*live*).
+  Its sprites need `end_prepare` first, which that start skipped.
+- Random play with fire: the ship shoots twin bolts, the status digit
+  counts 8 down to 0, and the game ends after the lives run out and goes
+  back to the title's pattern (*live*).

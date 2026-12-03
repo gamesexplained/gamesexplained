@@ -1,4 +1,4 @@
-# Hunters Moon — kit feedback
+# Hunter's Moon — kit feedback
 
 Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
 changed what the run did, what the skills and kit got wrong or left out,
@@ -7,35 +7,41 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "A shape the game paints into the screen itself is drawn by the game's own routine on the kit's processor": the Levels tab first drew only the workers' starting cells; this sent me to run the game's `workers` and `cells_place` on C64Cpu, which builds every level's city as the ship finds it.
+- `70-minisite`: "A shape the game animates plays at the game's rate": the Graphics tab's ship layer, explosion, starcell and gates were stills on a sheet; they now play at the rates their counters give (every fourth or sixth frame).
+- `60-verify`: "The emulator is a second opinion, not an oracle": the start-level trick was described as read at power-on until a live test showed it read as the title returns; the comments and facts were fixed.
+- `70-minisite`: "The game's own driver run on the kit's processor counts as a port": the sound buttons run both of the game's drivers on C64Cpu, with `test_sound.js` checking every write.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **Game code run on the kit's processor over a mid-play snapshot.** The
+  Levels tab ran the game's worker routines over the listing's memory,
+  which is a snapshot taken during level 1. The cities came out plausible
+  and wrong: the workers' own counters (`$9C65`-`$9C84`) held their
+  mid-play values, which the level's set-up resets elsewhere. It was
+  caught only by printing the snapshot's real map beside the simulated
+  one. The skill would say: when you run a game routine on the kit's
+  processor for a picture, list the addresses it reads and writes
+  (`cpu.call` takes `reads` and `writes`), find which of them carry state
+  between calls, and set them as the game's own set-up does before
+  trusting the picture; compare one case with the emulator.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- **Give `kit/c64/snapshot.py` a reader for the VIC and SID registers.** The run needed the ship's sprite colours and multicolour flags; the snapshot reader returns RAM only, so they came from the writes recorded in a frame capture (`work/frame-*.json`), which took a detour of about twenty minutes. A `snapshot.io(path)` returning `$D000`-`$D02E` and the SID's registers from the VSF's VIC-II and SID modules would answer it directly; it goes in `kit/c64/snapshot.py`, with a line in `kit/c64/README.md`.
+- **Say in `shoot.js`'s usage that built pages live at `_site/<platform>/<slug>/`, not `_site/games/...`.** The first browser check of this run shot three 404 pages without an error. A non-200 response should fail the script (`kit/scripts/shoot.js`).
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A note in `70-minisite` that game code run over a snapshot carries the snapshot's mid-play state would have saved the most: the wrong cities looked right.
+
+## Operating system and tools
+
+Ubuntu 24.04.5 LTS on x86_64, in a cloud session. VICE vice-mcp v4.0.0
+(`v4.0.0-linux-x86_64-gui.zip`, 57 of 57 checks), its runtime libraries
+in `tools/vice-libs`; regenerator2000 0.9.20 built with cargo into
+`tools/cargo`. Node and Python as the container gave them.
