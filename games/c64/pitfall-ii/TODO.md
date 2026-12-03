@@ -2,3 +2,43 @@
 
 Current tier and what is missing for the next one. Coverage gaps from
 `coverage.py`. Article ideas.
+
+## Tier
+
+Silver: coverage 100 % (15,410 bytes, code and data), one sample of the
+listing checked (65 comments, 13 wrong, all corrected), the minisite
+built and its reader review settled.
+
+**Recommended: a full audit of the listing.** The sample (seed 20261203)
+found 13 of 65 comments wrong in a detail, 20 % (95 % interval 12 % to
+31 %), well over the mark of 2 in 60. The wrong ones were corrected with
+every comment that shared their belief, but at that rate the rest of the
+397 comments likely hold more. An audit, then a fresh sample, is the next
+step (`kit/skills/core/60-verify`).
+
+Gold needs a human to curate the copy, section by section.
+
+## Leads not on a page
+
+- The rat throws Harry onto the next screen when it passes x $8D even
+  when it is not touching him (`move_creatures`): read from the code,
+  not tried in the emulator.
+- The higher jump (`jump_arc_high`, 33 pixels) in column 4 below view
+  row 7: not tried in the emulator.
+- `latch_hits` stores the first band's collisions in `$93`, which is also
+  `taken_bits` for map row 28; row 28 holds no item, so nothing shows.
+- A straight fall in a band with a floor moves sideways only once every
+  128 frames, where the manual promises drift (`features.md`, differs).
+
+## Questions for a person
+
+- Is tune 3, the balloon's, "Sobre las olas", as on the 2600?
+
+## Ideas
+
+- A replay of a route from the start to Quickclaw, one band below the
+  start screen (`kit/skills/core/65-inputs`).
+- A Play tab: the map, Harry's 30 states and the creatures are all
+  understood; the state machine is the bulk of a port.
+- A stepper for Harry's jump and fall over a piece of the map, showing
+  the arc table and the 100-point landing.

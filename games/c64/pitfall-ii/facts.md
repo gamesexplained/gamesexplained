@@ -96,6 +96,16 @@ through `$0314`.
 
 ## Data tables
 
+- `check_won` tests the taken bits of three map cells (map row 1
+  column 0, row 5 column 3, row 14 column 1), not the items' types: those
+  cells hold Quickclaw, Rhonda and the diamond.
+- Templates 26, 27, 28 and 37 are never placed in `map_template`; the
+  map uses the other 42.
+- The waterfall in the upper river is item 7 (map row 2, column 4), a
+  sprite stretched to double height; `check_hits` ignores it.
+- Creatures heading right wrap from the right edge to the left; one
+  heading left turns at the left edge (`move_creatures`).
+
 - `taken_bits` (`$74` + map row + 3, a bit per column) remembers taken
   items; bit 1 of `$77` is reused as the rat's caught flag.
 - Item points (`item_points`): Quickclaw and Rhonda 10,000, gold bars
@@ -145,7 +155,7 @@ All from `work/play.vsf` in VICE v4.0.0 (PAL), 3 December 2026.
 - A creature's touch (`work/live_hit.py`): a scorpion put in Harry's
   band; state 24 for 128 frames without moving, then a pixel a frame
   back to the cross's screen and x $31, the score falling exactly 7 every
-  frame (191 frames, 1,372 points), state 1 at the end. *live*
+  frame (196 frames, 1,372 points), state 1 at the end. *live*
 - RUN/STOP sets `pause` to $80 and the creature clock stops; a push of
   the stick clears it. RESTORE ends at `$8009` (`work/live_keys.py`). *live*
 - Idle (`work/live_idle.py`): `idle_lo` counts up once every 256 frames;

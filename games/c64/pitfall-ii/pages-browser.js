@@ -26,7 +26,7 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       await page.locator('#pf-frame-bar button', {hasText: 'Show where'}).click();
       assert(!same(await pixels(page, '#pf-frame'), fr), 'the band lines show on the frame');
       // the band picker: Quickclaw in column 0 of map row 1, the surface in row 0
-      assert.match(await page.locator('#pf-band-info').textContent(), /^Template 10: .*Quickclaw here\./);
+      assert.match(await page.locator('#pf-band-info').textContent(), /^Template 10\. .*Quickclaw here\./);
       const b1 = await pixels(page, '#pf-band');
       assert(lit(b1) > 2000, 'the band drew');
       await page.locator('#pf-row').selectOption('3');
@@ -37,8 +37,8 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       assert.match(await page.locator('#pf-state-info').textContent(), /^State 18: Rises every frame/);
       assert(lit(await pixels(page, '#pf-harry')) > 100, 'Harry is drawn');
       // the score: 191 frames cost 1,337 points
-      await page.locator('#pf-dist').fill('191'); await page.locator('#pf-dist').dispatchEvent('input');
-      assert.match(await page.locator('#pf-cost').textContent(), /191 frames floating .*: 1,337 points\./);
+      await page.locator('#pf-dist').fill('196'); await page.locator('#pf-dist').dispatchEvent('input');
+      assert.match(await page.locator('#pf-cost').textContent(), /196 frames floating .*: 1,372 points\./);
       // the music: tune 1 sets a voice going
       await page.locator('#pf-sid button', {hasText: 'Tune 1: the tune that repeats'}).click();
       await page.waitForTimeout(900);

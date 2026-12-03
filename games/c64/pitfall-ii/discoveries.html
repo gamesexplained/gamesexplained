@@ -56,41 +56,45 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">01 · The disk</p>
   <h2 class="t">Secret: the disk version is the cartridge, so RESTORE restarts it</h2>
   <p>The disk's main file, <code>ACTIVISION</code>, is a 16 KB cartridge image. Once the loader has decrypted it, <code>$8000</code> holds a cartridge header: the start address <code>$8009</code> twice, then the letters CBM80 that the KERNAL looks for when the machine is reset. The game runs from RAM exactly as the cartridge release would run from ROM, and never writes a byte of its own program.</p>
-  <p>The first thing <code>cold_start</code> does is point the NMI vector, which the RESTORE key triggers, at the KERNAL's reset routine. That routine checks <code>$8004</code> for CBM80, finds the game's own header there and jumps to <code>$8009</code>. So RESTORE starts the game again from scratch, as a reset button would. In the emulator, RESTORE in the middle of a game ended with the processor at <code>$8009</code>.</p>
+  <p>The first thing <code>cold_start</code> does is point the NMI vector, which the RESTORE key triggers, at the KERNAL's reset routine. That routine checks <code>$8004</code> for CBM80, finds the game's own header there and jumps to <code>$8009</code>. So RESTORE starts the game again from scratch, as a reset button would.</p>
 </section>
 <section>
   <p class="fig">02 · The ending</p>
   <h2 class="t">Secret: winning has no end screen</h2>
   <p>Taking the last of Rhonda, Quickclaw and the Raj diamond calls <code>check_won</code> at <code>$88CF</code>, which tests three bits: the cells of the three treasures in the map. When all three are set, it puts Harry into a jump on the spot and sets <code>won</code>. Each jump then ends in another, facing the other way, for as long as the opening tune plays, the tune every pick-up starts. When the opening tune runs on into the play tune, the jump handler sets <code>game_mode</code> to 0 and Harry stands still. The joystick does nothing from then on, and no message appears.</p>
-  <p>In the emulator, with the other two treasures' bits set, Harry jumped for about 760 frames, 15 seconds, then stopped. With <code>game_mode</code> 0 the main loop counts eight wraps of its frame counter (<code>attract_wait</code>), and 1,851 frames (37 seconds) later the attract screen came back, ready for F1.</p>
+  <p>The opening tune runs for about 760 frames, so Harry celebrates for 15 seconds. With <code>game_mode</code> 0 the main loop then counts eight wraps of its frame counter (<code>attract_wait</code>), 37 to 41 seconds, and the attract screen comes back, ready for F1.</p>
 </section>
 <section>
   <p class="fig">03 · The score</p>
   <h2 class="t">Secret: the game goes on at a score of zero</h2>
-  <p>The score is the only thing Pitfall II takes away: 7 points every frame Harry floats back to a cross (<code>lose_7</code>), 100 for a fall onto a floor (<code>lose_100</code>). Both stop at zero, and no instruction in the game compares the score with anything. In the emulator, four minutes of a joystick pushed at random brought the score to 0, and the game went on as before. Only the end of the game stops play (<a href="index.html">How it works</a>, "The score").</p>
+  <p>The score is the only thing Pitfall II takes away: 7 points every frame Harry floats back to a cross (<code>lose_7</code>), 100 for a fall onto a floor (<code>lose_100</code>). Both stop at zero, and no instruction in the game compares the score with anything. Only the end of the game stops play (<a href="index.html">How it works</a>, "The score").</p>
 </section>
 <section>
   <p class="fig">04 · Left alone</p>
   <h2 class="t">Secret: after 11 idle minutes the music stops, after 87 the screen goes dark</h2>
   <p>Every 256 frames without a joystick move, <code>read_stick</code> adds 1 to <code>idle_lo</code>, and every 256 of those to <code>idle_hi</code>. Once <code>idle_lo</code> reaches 128, <code>music_tick</code> plays nothing: 32,768 frames, about 11 minutes on a PAL machine. When <code>idle_hi</code> reaches 4, after 262,144 frames, about 87 minutes, it becomes $80, and the raster interrupt turns the display off (<code>irq_band</code>). It is a screen saver, from a time when a picture left on a television could burn into it. Any push of the joystick brings everything back.</p>
-  <p>Both were measured in the emulator from a game in play: at 35,000 idle frames all three voices were silent, and at 262,000 the display was off (<code>$D011</code> read $07).</p>
-</section>
+  </section>
 <section>
   <p class="fig">05 · Cut content</p>
   <h2 class="t">Four templates the map never places</h2>
   <div class="plate"><canvas id="pf-cut" class="pf-cv"></canvas>
   <p class="cap">Templates 26, 27, 28 and 37, drawn by this page from <code>templates</code> (<code>$A7BB</code>) in the cavern's colours. No cell of <code>map_template</code> names them.</p></div>
-  <p>The cavern is drawn from 46 templates, and the map uses 42 of them. The other four are complete bands that the map never places: a ledge of floor at the left or the right edge of the screen with the rock wall beside it, like the bands at the edges of the deep shafts. Whether an earlier map used them is unknown.</p>
+  <p>The cavern is drawn from 46 templates, and the map uses 42 of them. The other four are complete bands that the map never places: a ledge of floor at the left or the right edge of the screen with the rock wall beside it, like the bands at the edges of the deep shafts.</p>
 </section>
 <section>
-  <p class="fig">06 · The waterfall</p>
-  <h2 class="t">The waterfall is a treasure that cannot be taken</h2>
+  <p class="fig">06 · Falling</p>
+  <h2 class="t">A straight fall does not drift as the manual says</h2>
+  <p>The manual promises that holding left or right while Harry falls down a shaft moves him sideways. Two of his states fall. After a running jump he falls forward, a pixel down every frame and a pixel on every second frame (<code>st_drop_r</code>), and the joystick plays no part in it. A fall straight down (<code>st_fall_r</code>, from walking or standing over a hole) reads left and right only while he is in a band that has a floor, and only on the frames when the frame counter's low seven bits are all zero, once every 128 frames; then it moves him one pixel. In the open bands of a shaft it never moves him, and a fall lasts a pixel a frame, so even a drop through several bands takes a sideways step at most once or twice: a straight fall goes straight down.</p>
+</section>
+<section>
+  <p class="fig">07 · The waterfall</p>
+  <h2 class="t">The waterfall is an item that cannot be taken</h2>
   <p>The water pouring into the upper river is not part of the cavern's picture. It is item 7 in the map (<code>map_things</code>, column 4 of row 2), drawn as a sprite stretched to twice its height (<code>band_sprites</code>), animated like the gold bars, between two frames. <code>check_hits</code> passes over an item of type 7, so Harry can walk through it.</p>
 </section>
 <section>
-  <p class="fig">07 · The rat</p>
-  <h2 class="t">The rat's capture is recorded in an empty band</h2>
-  <p>The game remembers every treasure taken with one bit per band (<code>taken_bits</code>). The rat is a creature, not an item, so it has no bit of its own. Catching it sets bit 1 of <code>$77</code>, which is the taken bit of column 1 of map row 0, a band of the surface that holds no item, and <code>load_band</code> leaves the rat out once it is set.</p>
+  <p class="fig">08 · The rat</p>
+  <h2 class="t">A caught rat never comes back, marked in another band's slot</h2>
+  <p>Once caught, the rat is gone for the rest of the game: <code>load_band</code> leaves it out of its band. The game remembers each item taken with one bit per band (<code>taken_bits</code>), and the rat, a creature rather than an item, has no bit of its own. So catching it sets bit 1 of <code>$77</code>, the bit of column 1 of map row 0, a band of the surface that holds no item.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -137,10 +141,12 @@ function pfBand(ctx, m, trow, col, ox, oy, s) {
     const m = pfBuild(L.ram, C64Cpu);
     const ctx = C64.canvas($('pf-cut'), 640, 4 * 104);
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 640, 416);
+    ctx.font = 'bold 14px sans-serif';
     [26, 27, 28, 37].forEach((t, i) => {
       // draw template t by pointing a scratch cell of map_template at it, in the cavern's colours (row 10)
       const mm = m.slice(); mm[0xA9E3 + 10 * 8] = t;
       pfBand(ctx, mm, 10, 0, 0, i * 104 + 4, 2);
+      ctx.fillStyle = '#ffeb3b'; ctx.fillText('Template ' + t, 4, i * 104 + 18);
     });
   }).catch((e) => console.error(e));
 })();
