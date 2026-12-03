@@ -1,0 +1,403 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitfall II: Lost Caverns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pf-two img{width:100%;image-rendering:pixelated;display:block}
+.pf-cv{max-width:100%;image-rendering:pixelated;display:block}
+.pf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.pf-tab{border-collapse:collapse;width:100%;font-size:14px}
+.pf-tab td,.pf-tab th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.pf-tab tr.pf-sel{background:var(--hl)}
+.pf-out{font-family:var(--fm);font-size:14px;margin-top:10px}
+.pf-cast{display:flex;flex-wrap:wrap;gap:14px}
+.pf-cast figure{margin:0;text-align:center;font-size:13px;width:96px}
+@media (max-width:700px){.pf-two{grid-template-columns:1fr}:root{--gx:18px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Activision</p>
+  <h1>Pitfall II: Lost Caverns</h1>
+  <p class="sub">Harry never dies in the C64's Lost Caverns: a creature's touch carries him back to the last cross he touched, and the trip costs 7 points a frame. His score is his only health, and it can reach zero without ending the game.</p>
+</header>
+<main class="wrap">
+
+<section>
+  <p class="fig">01 · The game</p>
+  <h2 class="t">Harry searches a cavern of 232 bands for three things</h2>
+  <p class="lede">You play Pitfall Harry, who climbs down from the jungle of Peru into a cavern eight screens wide and 29 bands deep to find his niece Rhonda, their cat Quickclaw and the Raj diamond.</p>
+  <div class="pf-two">
+    <figure style="margin:0"><img src="reference/title.png" alt="The attract screen: the jungle with Harry standing, the credits at the bottom"><p class="cap">The attract screen, the first screen of the jungle with the credits rolling at the bottom. F1 starts a game.</p></figure>
+    <figure style="margin:0"><img src="reference/river-top.png" alt="Harry's screen in the river under the jungle"><p class="cap">The upper river, a band below the surface. The waterfall at the left is a stretched sprite.</p></figure>
+  </div>
+  <p>The cavern is a grid of 8 columns and 29 rows of bands. Each band is 48 lines tall, a floor with the space above it. Moving sideways changes the whole screen, and moving up or down scrolls the view smoothly through the bands. Along the way lie 28 gold bars and a cave rat, each worth points. Bats, condors, frogs, scorpions and electric eels guard the way. Red crosses on the floors are checkpoints.</p>
+  <p>Harry cannot die. A creature's touch freezes him, then floats him back to the last cross he touched while his score drains away; a fall onto a floor costs 100 points. The score starts at 4,000 and is the only measure of how well a player is doing, since there are no lives and no clock. The game ends the moment the third of Rhonda, Quickclaw and the diamond is taken.</p>
+</section>
+
+<section>
+  <p class="fig">02 · One frame, rebuilt from memory</p>
+  <h2 class="t">Eight sprites drawn four times down the screen</h2>
+  <p class="lede">The picture below is drawn by this page from one frame of the game's memory and video registers, recorded in the emulator, not a screenshot.</p>
+  <div class="plate">
+    <div class="pf-bar" id="pf-frame-bar"><button type="button" data-v="all" aria-pressed="true">The frame</button><button type="button" data-v="lines" aria-pressed="false">Show where each band's sprites are set</button></div>
+    <canvas id="pf-frame" class="pf-cv"></canvas>
+    <p class="cap">The first screen of a game, from a frame recorded with <code>frame.py</code>: memory as the frame began and every write the game made to the video chip and the sprite pointers during it, drawn by the site's renderer.</p>
+  </div>
+  <p>The video chip has eight sprites, and the screen needs more than eight moving things: Harry, his balloon, and a creature and an item in each of the four or five bands on show, plus the score at the top and the Activision logo at the bottom. So the game re-uses them. A raster interrupt, <code>irq_band</code> at <code>$9DBC</code>, runs once every 48 lines, just before each band is drawn, and <code>band_sprites</code> at <code>$97D9</code> moves sprite 6 to that band's creature and sprite 7 to its item, with their shapes and colours, and sets the band's background colours. Sprites 0 and 1 show the score at the top and then the logo at the bottom; sprite 3 draws a slab of floor where a band needs one.</p>
+  <p>The bands follow the scroll: the first boundary's line comes from the fine scroll (<code>first_band_line</code>), and each next one is 48 lines further down. A creature and the item of its band share the band's two sprites, so no band ever holds more than one creature.</p>
+</section>
+
+<section>
+  <p class="fig">03 · Music</p>
+  <h2 class="t">Music: four tunes, all on the triangle wave</h2>
+  <p class="lede">The player runs the game's own music routine on this page, its code and tune data taken from the listing, and plays what it writes to the SID through the site's model of the chip.</p>
+  <div class="plate"><div id="pf-sid"></div>
+    <p class="cap">Each button sets the machine up as the game does when it starts that tune (<code>start_tune</code> at <code>$958E</code>), then calls <code>music_tick</code> at <code>$95D2</code> once a frame, as the main loop does. The tunes play at the PAL machine's pace, one frame per step faster than on NTSC (<code>tune_tempo</code>).</p></div>
+  <p>Each tune has three voices, each a list of two-byte notes from <code>$9E89</code> to <code>$A27E</code>: a length with two flags, then a pitch, the voice's frequency being the pitch byte times 64. Every voice plays the triangle wave with the same soft envelope. A note can be tied to the next, so the voice is not released between them, or be a rest. A byte with its top bit set ends a voice and names the tune to play next.</p>
+  <p>Tune 0, 192 steps, plays when a game starts and again whenever Harry picks something up. It then runs on into tune 1, 128 steps, which repeats until another tune replaces it. Tune 2 plays while Harry floats back to a checkpoint and tune 3 while he rides a balloon. There is a fifth number, 4, which plays nothing: the game sets it at the moment Harry is hit.</p>
+</section>
+
+<section>
+  <p class="fig">04 · Sound effects</p>
+  <h2 class="t">Sound: five effects on the third voice</h2>
+  <div class="plate"><div id="pf-sfx"></div>
+    <p class="cap">Each button starts an effect with the game's <code>play_sfx</code> at <code>$9697</code> and runs <code>sfx_tick</code> at <code>$96D3</code> once a frame, as the music routine does at its end. The music is off, as when Harry is hit.</p></div>
+  <p>The effects borrow voice 3 from the music: while one plays, <code>music_tick</code> leaves that voice alone (<code>sfx_owns_v3</code>). The jump is a sawtooth whose pitch steps up three times; the others hold one pitch, the burst balloon and the hard landing on the noise waveform. A jump cannot cut another effect short, while every other effect can.</p>
+</section>
+
+<section>
+  <p class="fig">05 · The map</p>
+  <h2 class="t">Every band is drawn from a template of six rows</h2>
+  <p class="lede">Pick a band of the cavern: the page draws it the way the game does, from its template, and shows what the map says about it.</p>
+  <div class="plate">
+    <div class="pf-bar"><label>Column <select id="pf-col"></select></label><label>Row <select id="pf-row"></select></label></div>
+    <canvas id="pf-band" class="pf-cv"></canvas>
+    <div id="pf-band-info" class="pf-out"></div>
+    <p class="cap">The band drawn from the cartridge's data, with the rows the game builds at start (the page runs the game's own start-up code for them). The picker's first three rows, the sky, the canopy and the trunks, are the jungle above map row 0, which <code>map_template</code> holds and the other tables do not. The whole cavern is on the <a href="levels.html">Map</a> tab.</p>
+  </div>
+  <p>The map is three tables of one byte a cell, 8 columns by 29 rows: <code>map_template</code> at <code>$A9E3</code> names the picture, <code>map_flags</code> at <code>$AAE3</code> the floor, and <code>map_things</code> at <code>$A27F</code> the creature and the item. The template table has three extra rows at the top for the trees and the sky above the surface.</p>
+  <p>A template is six addresses, one for each character row of the band (<code>templates</code>, <code>$A7BB</code>). They point at rows of 40 characters: a few drawn by hand in the cartridge, and 64 that the game assembles at start from blank rows and pieces of rock wall stamped at either end (<code>build_rows</code>, <code>$8170</code>). The map's 232 bands use 42 different templates; four more templates are stored but never placed (<a href="discoveries.html">Discoveries</a>).</p>
+  <p>The flags decide what Harry can do in the band: whether he can walk off either edge of the screen into the next column, whether the band has a floor and where its holes are, a ladder down to the band below, water, and the shaft the balloons rise through.</p>
+</section>
+
+<section>
+  <p class="fig">06 · Scrolling</p>
+  <h2 class="t">Two screens, one drawn a row ahead</h2>
+  <p class="lede">Moving down or up the cavern scrolls the picture a line at a time without the screen ever being redrawn in one go.</p>
+  <p>The video chip can shift the text screen by up to seven lines (<code>$D011</code>). Past that the characters must move a whole row, and rewriting 1,000 characters takes most of a frame. Pitfall II keeps two screens in memory, at <code>$7800</code> and <code>$7C00</code>. Every frame, <code>copy_block</code> at <code>$9545</code> copies a block of six character rows from the screen on show into the other, one row higher or lower. By the time the fine scroll passes eight lines, the hidden screen holds the picture one row on, and the game shows it with one write to <code>$D018</code> (<code>buffer_of</code>). Only the new row at the top or bottom is drawn from the map (<code>draw_top_row</code>, <code>draw_bottom_row</code>).</p>
+  <p>A change of screen sideways is different, since the whole picture changes. The game draws the next column into the hidden screen over two frames, the top 13 rows and then the bottom 12, and shows it on the next (<code>main_loop</code>, <code>screen_change_phase</code>). Harry reappears at the other edge.</p>
+  <p>The view itself follows Harry: it scrolls a line a frame while his sprite is above line 104 or below line 179 (<code>camera</code>, <code>$9BCA</code>). On a ladder a scroll, once begun, runs on for a whole band of 48 lines.</p>
+</section>
+
+<section>
+  <p class="fig">07 · Harry</p>
+  <h2 class="t">Harry is a machine of 30 states</h2>
+  <p class="lede">Each state is a routine that reads the joystick and the floor under Harry and either keeps him in it or names the next state. Pick one to see where it leads.</p>
+  <div class="plate">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
+      <div style="max-height:420px;overflow:auto"><table class="pf-tab" id="pf-states"></table></div>
+      <div><canvas id="pf-harry" class="pf-cv"></canvas><div id="pf-state-info" style="font-size:14px;margin-top:10px"></div></div>
+    </div>
+    <p class="cap">The shapes are the game's own sprites, unpacked by its start-up code. <code>harry_update</code> at <code>$88FD</code> jumps through the tables at <code>$A401</code> and <code>$A41F</code> to the handler of the state in <code>harry_state</code>.</p>
+  </div>
+  <p>Apart from 24 and 25, the states come in pairs, facing right and facing left, and the low bit of the number is the direction. Bit 7 of the state marks the state's first frame, so a handler can set itself up once: a jump takes the first step of its arc, a step onto a ladder moves Harry onto the ladder's middle.</p>
+  <p>A jump is 16 steps of a table, <code>jump_arc</code> at <code>$A3D7</code>: up 2 pixels four times, up 1 three times, level twice, then down the same way, one step every second frame, 32 frames in all and 11 pixels high. Pushing left or right in the first two frames of a standing jump turns it into a running one. In column 4, once the view is seven rows down the cavern, a second table, <code>jump_arc_high</code>, gives a jump of 24 steps and 33 pixels.</p>
+</section>
+
+<section>
+  <p class="fig">08 · The score</p>
+  <h2 class="t">A trip back to the cross costs 7 points a frame</h2>
+  <p class="lede">A creature's touch does not end anything. It costs points, and how many depends on how far Harry is from his last checkpoint.</p>
+  <div class="plate">
+    <div class="pf-bar"><label>Harry is hit <input type="range" id="pf-dist" min="0" max="900" value="196"> <span id="pf-dist-v"></span> pixels from the cross, counting the longer of the distances across and up or down</label></div>
+    <div id="pf-cost" class="pf-out"></div>
+    <p class="cap">The cost of a touch, worked out as <code>st_hit</code> at <code>$9198</code> does it: Harry floats a pixel a frame both across and up or down, so the float lasts as many frames as the longer of the two distances, and each frame costs 7.</p>
+  </div>
+  <p>When a creature touches Harry, <code>check_hits</code> puts him in state 24. The music stops and he stands flashing for 128 frames, which cost nothing. Then tune 2 plays and he floats back, a pixel a frame across and up or down at once, through as many screen changes as it takes, to the cross's screen at x 49 and its band. Every frame of the float <code>lose_7</code> takes 7 from the score. On arrival he stands, and play goes on.</p>
+  <p>The points come back from treasure: 5,000 for each of the 28 gold bars, 10,000 each for Rhonda and Quickclaw, 20,000 for the Raj diamond and 15,000 for the rat (<code>item_points</code>). Falling onto a floor costs 100 (<code>lose_100</code>). Both losses stop at zero, and no instruction compares the score with anything, so a player at zero goes on playing.</p>
+</section>
+
+<section>
+  <p class="fig">09 · The creatures</p>
+  <h2 class="t">Six kinds of creature, each in one band</h2>
+  <div class="plate"><div class="pf-cast" id="pf-cast"></div>
+    <p class="cap">Each creature animated by the game's own clock bits (<code>creature_flap</code>), in its own colour (<code>creature_colour</code>). The eel flickers because the game takes its colour from the SID's third oscillator, a random source.</p></div>
+  <p>Every band's creature comes from <code>map_things</code>: 51 bats, 26 condors, 12 scorpions, 6 frogs, 6 eels and one rat. <code>move_creatures</code> at <code>$999A</code> moves them on a shared clock. Bats, condors and eels cross the screen: one heading right comes back in at the left, one heading left turns round at the left edge. They bob up and down on a triangle wave of the clock (<code>fly_heights</code>). The scorpion crawls slower and turns to face Harry whenever he is in its band and near the floor. The frog's place and pose come straight from the clock, so it leaps the same arc for ever.</p>
+  <p>The rat behaves like no other creature. It runs only while Harry is in its band, pushes him ahead of it when it reaches him, and when it gets near the right edge of the screen (x 141) it throws him into a running jump onto the next screen, whenever Harry is to its right, touching it or not. Touching it catches it only if Harry's last change of screen was to the right, that is if he came onto the rat's screen from the left, behind it; touched otherwise it does nothing to him.</p>
+  <p>The map places no balloons at all. Every balloon is a bat: in the shaft where the balloons rise, a bat that crosses the screen's edge in the band above Harry turns into one (<code>move_creatures</code>), and Harry grabs it by touching it. It carries him up until a creature touches him or the balloon reaches the top of the shaft, where it bursts and drops him.</p>
+</section>
+
+<section>
+  <p class="fig">10 · Controls</p>
+  <h2 class="t">The joystick goes in port 1</h2>
+  <p>The game reads the joystick in control port 1 (<code>$DC01</code>, <code>read_stick</code> at <code>$8521</code>), though most C64 games use port 2. Fire jumps; up and down use a ladder; left and right walk, swim and steer the balloon.</p>
+  <p>F1 starts a new game at any time and RUN/STOP pauses it; any push of the joystick ends the pause. The game reads both keys by driving the keyboard's rows and reading its columns, the reverse of the usual way. RESTORE restarts the game, because the game points the machine's NMI vector at the KERNAL's reset routine. That routine looks for a cartridge, finds the game's own header at <code>$8000</code>, and starts it again (<a href="discoveries.html">Discoveries</a>).</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+const PF_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[96,223,48,223,100,62,172,37,158,127,0,0,52,11,0,244,64,23,0,65,46,255,216,0,253,126,241,0,252,7,0,223,240,248,249,246,240,248,249,241,241,240,240,245,246,251,240],"cia2":[194,63],"cpu":[47,22],"writes":[[39,19,53283,245,5],[39,31,53281,253,13],[39,41,53249,62,62],[39,45,53251,62,62],[39,55,31736,128,128],[39,59,32760,128,128],[40,7,31737,129,129],[40,11,32761,129,129],[40,21,53276,255,255],[40,45,53261,52,52],[40,55,53260,0,0],[41,12,53264,0,0],[41,31,53293,240,0],[41,39,31742,0,0],[41,43,32766,0,0],[43,19,53263,52,52],[43,50,53255,101,101],[101,16,31739,0,0],[101,20,32763,0,0],[101,56,53281,248,8],[102,29,53261,100,100],[105,18,53262,96,96],[105,46,53263,129,129],[105,54,53294,242,2],[106,4,31743,46,46],[106,8,32767,46,46],[106,19,53255,149,149],[149,57,53283,246,6],[150,34,53276,252,252],[150,40,53249,223,223],[150,44,53251,223,223],[150,59,31736,84,84],[151,5,32760,84,84],[151,9,31737,82,82],[151,56,32761,82,82],[152,22,53261,148,148],[154,54,53263,173,173],[155,4,53294,249,9],[155,12,31743,30,30],[155,16,32767,30,30],[155,27,53255,197,197],[197,16,31739,54,54],[197,20,32763,54,54],[198,29,53261,222,222],[198,39,53260,154,154],[199,58,53293,245,5],[200,8,31742,23,23],[200,12,32766,23,23],[201,18,53262,0,0],[201,46,53263,196,196],[201,54,53294,240,0],[202,4,31743,0,0],[202,8,32767,0,0],[202,19,53255,245,245],[246,29,53261,11,11],[246,39,53260,54,54],[246,52,53264,64,64],[247,56,53293,251,11],[248,6,31742,6,6],[248,10,32766,6,6],[249,44,53263,244,244],[250,17,53255,37,37]],"colour":"CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":16384,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":16768,"b":"AIgAACAAAAAAAKgAAqoACiKACgKACACAAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":17856,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAACqoACqqAAIqAAIKAAgoA"},{"a":18304,"b":"AARAAA/AMA80PA/8DA/8Dw8wAz8MAz8MAz/8DD/wDP8ADP8AA/8AAP8AAPPAA8DwA8DwAPPAADMAADMAA/Pw"},{"a":19328,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACoAACIAAqKgAgAgAqKgACIAACoA"},{"a":19840,"b":"VVVVVVVV/////7/2x+/1AXxQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":20608,"b":"ADwAADQAABQAABAAACgAACgAAChAACqAACoAACgAADwAACgAACgAACgAACgAACgAACgAACwAAC8AADAAADwA"},{"a":21632,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG/4AOCIAaCIAy6oBiipD+irGCiuMC6s"},{"a":21760,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/AAMAAAYAAAy9ekihS0C9S8CFSsC9ek"},{"a":22912,"b":"////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":24576,"b":"////////6urq7u7u7u7u7u7u7u7u7u7u7u7u7u7u6urq////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":24640,"b":"AAD/AAD/AADuAADuAADuAADuAADqAAD+AAD+AAD+AAD+AAD/AAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":28672,"b":"//////////8AAAAAAAAAAA=="},{"a":28712,"b":"AAD//////wD18P//9fD//18P//9fD///AFVdV/3///8AVVVVQ////wBVVT3/////AFXVdcX9//8AVVVXFEP//wBV1F//////AFU1Bf////8AVVXX/////wBVXRfB////AFVVVXD////VVVU1X1RUVPVVVVXVXVRVVVVVV1xRBVc/319fBxdVdVFXV1ddVVVVVVVVVdU1dV1dXU1TU1NUVHV1d3d319/XRXVfdVVVVVVR9V1dXV1dXVdXV1dXVFFR11cXFxNTU1NVVVVVVXVdV0dHRUU1NdXfU1PRRcXF1VVTT09/f39//w=="},{"a":29008,"b":"/////f39///k1VFFR0dXX1RXfPQV1RVVD8A8QVVVVVX//f39/f3//xxRUX11XVxUVVVVBcB9VVRRVUVFdXFdXf////z89fX1ERxfV1RRUVFUVBRXV1dVVVdXV1VVFdXF8fH8/P////9cXVVVdXHV9VVFUdFd3xVVfVVNT1NV9VU="},{"a":29192,"b":"AFVVVVV1XVUAVVVUVE8fPwBVVVVVVfX/APHFRVVFUVEAXVVVVVVFxQBVTU1NNVVVu+qqoIooIiCuqoAAAAAAAAuCAAAIKqAIzPDAAoiKqqAACqqqpKWpKTAqihJCQEBA/y8roAAAAAD/////AwcDAAIqKlmUlJSoIggoIIioAgABAQAAAAAAAAAAAAACAgIC///KCqqqqqAqqqr7u6oqgLi4+KiooAoAAKKAgACAiAoiKKCggAAAAAAAAgICAgoCEhZYWlpaWVmgIAAAAIAAQkABAAUFBhqgiioAAAApKhaAAACCmlqVpQqqKggoqqqqqKqqJoYGKCBSlpbUVFJAAKCgiACCKAgCgAAAKIAAAAAlioqKAMjooFWmqqqqqqqqZVVVlZWVWlqoqKalpaWllQAAAoiqqaZaAAAAIiAoaFogACICAAAAEAAAAAAgooAApaWlpZWV1VVaamppqalVVZVWVlZaWlpqqpmZqa3t/fVqampqaWVXV5mVlVVWWurrWmpqqqqqq++qqquvv7/////88/D8sqCgjoACAAAgAPb/PwMDAAAAAP/7AAAAAAAAv/+vKg8qAgL25aWllZZWWqrq9fVVVqqqAAL+oKCoqKiAAIAAAAAMPgAAAAAAAACqAAAAAARGZmYAAAAAAKCiqv8DAgIAAABq////v7ujr4+wAwAAAAA9/SoKAgICWHxwqICAAAAAAQEAAwAAAABgaKqq+v31AACAqemlaloAAACqqqqvqyoCAg=="},{"a":29792,"b":"AS3//+qqqqpqWlpVlZaWpqCWWGigoJCQAAAAAAAAAAAAAAACAgAAAKAKCqqqAAAA5aWpAgAAAABWVValpaUpBqqqqmpaWlZVpaWlpaWlpaWQUAAACipqagAAAACAoKCgAAAAAAAAAIIAAAAAAACgqAAAAAAAAAEW9dXq6urq2uqmpqf1lr6l+pWkpeqpqmpWZVVVVVVVVZVqampaqmpqV6Cqqqqqqv//Wpqalqal5fWoqamppaVVVxZqam7/////Xe/X9fW/r+tXV19fX1fV3dXV9fr29rZpa1dVVZVVVlal1WZqa666qlV9f5qqu6qqf1XVv+uqqq7/X////7+v7+m7/v//////V6Wu//////9ff7+//////1XV8fHV1cTAV1d3V1UVVdXv/v//////f6r7////////7v/////////U1NT19f39//X19TFFVVVVX19XVVVV1dX///////9/f/T1/f398fXEdRUdFRUVNXVfX1dXV1VVVf/8/PDxwcTEFRVXVVddVVXV1VVVVVVVV1VFUVFR1MRE/////39/f3+q6qqq7////6mqqqqqqqrqVaqqqratrb9VpaapqKZVVv99VVVV////1VVVXn7///9Xauqqqv//////r/+/////+vv///////9UVFVV1dfV1FdXHx9fX19X9PT18fHRwVVXV1dXV1dT8/////39/f31UVVTU1RVVVXT09MTE09PT////////f319fXV1VdXXFxVRUVFFRVVVB9fU1Q1DT11/////z9PQ1CthT766oAAAEFBUarVFRUlqKipqKioZOUlpSoCAAAAQP/+/vq6goCi"},{"a":30424,"b":"AAAAAAACCiqqqqqqqCoqCgAAAAAGFlZYqmpqqqqqquqqqqqqqqtqe6quq6r7+v77"},{"a":31744,"b":"2UdISXVKS0xNTgBzdEhpj3V2d4DZR0hJdUpLTE1OAHN0SGmPdXZ3gIRp209Qj1FSamrVZHh5ent8fX5/hGnbT1CPUVJqatVkeHl6e3x9fn/cU1RVVldYWVpbj4GCg4RNhZKGh9xTVFVWV1hZWluPgYKDhE2FkoaHYVxdXpdfl3RgYWLWW4yNjo+PkJFhXF1el1+XdGBhYtZbjI2Oj4+Qkd1jZGVmZ4RoaWrX2JOUlZaXmJma3WNkZWZnhGhpatfYk5SVlpeYmZre32tsbW5vcHFym2ScnZ6foKGio97fa2xtbm9wcXKbZJydnp+goaKj4KSlpqeoqaqrALLAwcLDEsTFxsfgpKWmp6ipqqsAssDBwsMSxMXGxxMUFa+wsbKzAAAAAMgAycoAAAAArK2ur7CxsrMAAAAAyADJygAAAAAXGBm0tba3AAAAAAAAAMvMAAAAAAAAALS1trcAAAAAAAAAy8wAAAAAGxwdALi5ugAAAAAAAM3OzwAAAAAAAAAAuLm6AAAAAAAAzc7PAAAAAB8gIbu8vb6/AAAAANDR0tPUAAAAAAAAu7y9vr8AAAAA0NHS09QAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBQUZEQggJCgsMDQ4PEBENCAkODxARDg8QEQ0ICQoLDA0ODxARCQoLDBITFBUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFxgZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhscHQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4fICEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBBQUBAQEBAQEBAQEBAQEBAQEBAQEBQUZEQggJCgsMDQ4PEBENCAkODxARDg8QEQ0ICQoLDA0ODxARQ0RFRhITFBUAAAAAAAAAAAAAAAAAAAAGBwAAAAAAAAAAAAAAAAAAACorLC0WFxgZAAAAAAAAAAAAAAAAAAAABgcAAAAAAAAAAAAAAAAAAAAuLzAxGhscHQAAAAAAAAAAAAAAAAAAAAYHAAAAAAAAAAAAAAAAAAAAMjM0NR4fICEAAAAAAAAAAAAAAAAAAAAGBwAAAAAAAAAAAAAAAAAAADY3ODkBAQEBAQEBAQEBAQEBAQEBAQEBBQUBAQEBAQEBAQEBAQEBAQEBAQEBQUZEQggJCgsMDQ4PEBENCAkODxARDg8QEQ0ICQoLDA0ODxARCQoLDA=="},{"a":32760,"b":"VFJmNkIABgA="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":4,"colour_cells_changed_during_frame":0}};
+/* pf-build */
+// The game's own start-up code run on the kit's 6502 (C64Cpu) over a copy of the listing's memory:
+// $80AC-$822D of cold_start copies the character set from $B3C1 to $7000, unpacks the sprite shapes
+// into $4000-$597F (unpack_sprites) and builds the base rows and the 64 row strips at $1000-$1AEF
+// (build_rows). None of those is in the listing, which holds the cartridge as the loader hands it over.
+function pfBuild(ram, C64Cpu) {
+  const m = ram.slice();
+  const stop = (a) => { throw new Error('chip $' + a.toString(16)); };
+  const cpu = new C64Cpu.CPU(m, { port: 0x06, io: { read: stop, write: stop } });
+  cpu.pc = 0x80AC;
+  cpu.run({ until: 0x822E, maxSteps: 3000000 });
+  return m;
+}
+// end of pfBuild
+/* pf-draw */
+// Draws one band of the cavern, 40 x 6 characters, as draw_row does: the template of map_template's
+// row trow and column col ($A9E3), the six strip addresses of the template ($A7BB, 12 bytes each; an
+// odd address is the river surface's, the same strip), each 40 characters of the character set at
+// $7000 in multicolour. The colours are the ones band_sprites sets for that row: $D021 light green
+// ($0D) for template rows 0-2, orange (8) below; $D022 brown (9); $D023 green (5) to row 3, blue (6)
+// below; colour RAM 8 everywhere (black, multicolour).
+function pfBand(ctx, m, trow, col, ox, oy, s) {
+  const P = C64.PAL, t = m[0xA9E3 + trow * 8 + col] & 0x3F;
+  const cols = [P[trow >= 3 ? 8 : 13], P[9], P[trow >= 4 ? 6 : 5], P[0]];
+  const cs = m.subarray(0x7000, 0x7800);
+  for (let r = 0; r < 6; r++) {
+    const a = (m[0xA7BB + t * 12 + r * 2] | m[0xA7BC + t * 12 + r * 2] << 8) & 0xFFFE;
+    for (let x = 0; x < 40; x++) C64.drawGlyphMC(ctx, cs, m[a + x], ox + x * 8 * s, oy + r * 8 * s, s, cols);
+  }
+  return t;
+}
+// end of pfBand
+
+/* pf-music */
+// createDriver for C64Sid: Pitfall II's music, the game's own code run on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver) over the listing's bytes in
+// PF_DRIVER_RANGES. A button sets the machine up as the game leaves it for play: the voices' envelopes
+// and the volume ($843B-$8455 of setup_sprites_and_irq), game_mode $80, pal_flag 1, and the tune in
+// tune_no; then start_tune ($958E). Each play() is music_tick ($95D2), which the game calls once a
+// frame from its main loop; it ends in sfx_tick. stop() is the game's silence ($9579).
+// A sound-effect button (data.sfx) sets the machine up the same way with tune_no 4, which the game sets
+// when Harry is hit and which keeps music_tick silent, starts the effect with play_sfx ($9697), and
+// each play() runs sfx_tick ($96D3), as music_tick does at its end while a tune plays.
+const PF_DRIVER_RANGES = [[0x843B, 0x8455], [0x9579, 0x9731], [0x9E6D, 0xA27E]];
+const PF_TUNES = [
+  { name: 'Tune 0: the opening, at the start of a game and after each pick-up; it runs on into tune 1', tune: 0 },
+  { name: 'Tune 1: the tune that repeats through play', tune: 1 },
+  { name: 'Tune 2: Harry floating back to a checkpoint', tune: 2 },
+  { name: 'Tune 3: the balloon\'s', tune: 3 },
+];
+const PF_SFX = [
+  { name: 'Sound 1: a jump', sfx: 1 },
+  { name: 'Sound 2: a pick-up', sfx: 2 },
+  { name: 'Sound 3: a balloon bursts', sfx: 3 },
+  { name: 'Sound 4: a hard landing', sfx: 4 },
+  { name: 'Sound 5: a new checkpoint', sfx: 5 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], times = [], start = 0, stopped = false, sfx = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { const r = ad - 0xD400; sid[r] = val; writes.push(r, val); times.push(cpu.cycles - start); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    init(t) {
+      const c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x06, io });
+      sid.fill(0); writes = []; times = []; stopped = false; sfx = !!c.sfx; start = cpu.cycles;
+      m[0x02] = 0x80; m[0x0C] = 1;                       // game_mode: a game played; pal_flag: PAL
+      cpu.pc = 0x843B; cpu.run({ until: 0x8456, maxSteps: 100 });   // the envelopes and the volume
+      m[0x70] = sfx ? 4 : c.tune;
+      cpu.call(0x958E, {}, { maxSteps: 1000 });         // start_tune
+      if (sfx) cpu.call(0x9697, { a: c.sfx }, { maxSteps: 1000 });   // play_sfx
+    },
+    stop() {
+      writes = []; times = []; start = cpu.cycles;
+      cpu.call(0x9579, {}, { maxSteps: 100 });          // silence: the three gates off
+      stopped = true;
+    },
+    play() {
+      writes = []; times = [];
+      if (stopped) return;
+      start = cpu.cycles;
+      cpu.call(sfx ? 0x96D3 : 0x95D2, {}, { maxSteps: 20000 });
+      if (sfx && !m[0x71]) stopped = true;              // sfx_no back to 0: the effect is over
+    },
+    playing() { return !stopped; },
+  };
+}
+// end of pf-music
+
+/* pf-states */
+// Harry's states, from the handlers state_lo and state_hi point at: [name, shapes, what leads where]
+const PF_STATES = [
+  ['standing', [0x42], 'Fire: jump (2). Right: walk (4). Left: turn (1). Up or down at a ladder: onto it (13, 10 or 11). No floor: fall (14).'],
+  ['standing', [0x43], 'Fire: jump (3). Left: walk (5). Right: turn (0). Up or down at a ladder: onto it (12, 10 or 11). No floor: fall (14).'],
+  ['jumping on the spot', [0x38], 'Lands standing (0). Left or right in the first two frames: a running jump (6 or 7). Once the game is won: jumps again (3).'],
+  ['jumping on the spot', [0x39], 'Lands standing (1), the mirror of 2.'],
+  ['walking', [0x3A, 0x3C, 0x3E, 0x40], 'A pixel every second frame. Fire: running jump (6). A hole: fall (14). The screen edge: a wall stops him, otherwise the next screen.'],
+  ['walking', [0x3B, 0x3D, 0x3F, 0x41], 'The mirror of 4: running jump 7, fall 15.'],
+  ['running jump', [0x38], 'The jump\'s arc with a pixel forward every second frame. Lands walking (4); over a hole falls (14 or 16). Bounces off a wall into 7.'],
+  ['running jump', [0x39], 'The mirror of 6.'],
+  ['swimming', [0x48, 0x4A, 0x4C, 0x4E], 'Floats up to the surface and bobs; down sinks him. At the bank: climbs out (22). At a ladder: onto it (20).'],
+  ['swimming', [0x49, 0x4B, 0x4D, 0x4F], 'The mirror of 8: bank 23, ladder 21.'],
+  ['stepping down onto a ladder', [0x44], 'Seven frames, then on the ladder (25) or at its head (28).'],
+  ['stepping down onto a ladder', [0x45], 'Seven frames, then on the ladder (25) or at its head (29).'],
+  ['stepping up onto a ladder', [0x46], 'Moves him onto the ladder\'s middle, then on the ladder (25).'],
+  ['stepping up onto a ladder', [0x46], 'The same as 12.'],
+  ['falling', [0x38, 0x42], 'Straight down, a pixel a frame, through bands with no floor. Into water: swimming (8). Onto a floor: standing (0), 100 points lost.'],
+  ['falling', [0x39, 0x43], 'The mirror of 14.'],
+  ['falling forward', [0x38], 'After a running jump: down a pixel a frame and forward every second. Lands standing (0); over a hole falls straight (14).'],
+  ['falling forward', [0x39], 'The mirror of 16.'],
+  ['riding a balloon', [0x50], 'Rises every frame with up held, every second with nothing, every fourth with down. A creature\'s touch or the top of the shaft bursts it: falling (14).'],
+  ['riding a balloon', [0x51], 'The mirror of 18.'],
+  ['climbing out of the water onto a ladder', [0x46], 'On the ladder (25).'],
+  ['climbing out of the water onto a ladder', [0x46], 'The same as 20.'],
+  ['climbing out of the river onto the bank', [0x38], 'Up to the floor above, into a running jump (6).'],
+  ['climbing out of the river onto the bank', [0x39], 'The mirror of 22, into 7.'],
+  ['hit by a creature', [0x42, 0x00], 'Still and flashing for 128 frames, then floating back to the last cross, 7 points a frame. Ends standing (0 or 1).'],
+  ['on a ladder', [0x46, 0x47], '4 pixels every eighth frame. At the top or bottom left or right steps off (26 or 27); onto a floor at the bottom: standing (0).'],
+  ['stepping off a ladder', [0x38], 'Up 4, then to the floor and a pixel right every second frame; walks on (4).'],
+  ['stepping off a ladder', [0x39], 'The mirror of 26; walks on (5).'],
+  ['at the head of a ladder', [0x42], 'Down: onto the ladder (25). Right: steps off (26). Left: turns (29).'],
+  ['at the head of a ladder', [0x43], 'Down: onto the ladder (25). Left: steps off (27). Right: turns (28).'],
+];
+// end of PF_STATES
+(function () {
+  const $ = (id) => document.getElementById(id);
+  // the frame
+  function frame(v) {
+    const r = C64.drawFrame($('pf-frame'), PF_FRAME, 2);
+    if (v === 'lines') {
+      const ctx = $('pf-frame').getContext('2d');
+      const lines = [...new Set(PF_FRAME.writes.filter((w) => w[2] === 0xD00D || w[2] === 0xD001).map((w) => w[0]))];
+      ctx.fillStyle = '#ffeb3b'; ctx.font = 'bold 18px sans-serif';
+      lines.forEach((l, i) => { const y = (l - r.line0) * 2; if (y >= 0) { ctx.fillRect(0, y, r.w * 2, 2); ctx.fillText('line ' + l + ': sprites set for the band below', 8, y - 4); } });
+    }
+  }
+  for (const b of document.querySelectorAll('#pf-frame-bar button')) b.onclick = () => {
+    for (const o of document.querySelectorAll('#pf-frame-bar button')) o.setAttribute('aria-pressed', String(o === b));
+    frame(b.dataset.v);
+  };
+  frame('all');
+  // the score
+  const cost = () => {
+    const d = +$('pf-dist').value; $('pf-dist-v').textContent = d;
+    $('pf-cost').textContent = '128 frames still, then ' + d + ' frames floating (' + (d / 50).toFixed(1) + ' s on PAL): ' + (7 * d).toLocaleString('en') + ' points.';
+  };
+  $('pf-dist').oninput = cost; cost();
+  if (typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') {
+    for (const id of ['pf-sid', 'pf-sfx', 'pf-band-info', 'pf-cast', 'pf-state-info']) $(id).textContent = 'This widget runs on the site\'s shared scripts; it works in the built site.';
+    return;
+  }
+  C64.load('listing.json').then((L) => {
+    const r = L.ram, m = pfBuild(r, C64Cpu), P = C64.PAL;
+    // music
+    const mem = PF_DRIVER_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+    C64Sid.mount($('pf-sid'), { driver: createDriver, data: { mem, list: PF_TUNES }, tunes: PF_TUNES.map((t) => t.name) });
+    C64Sid.mount($('pf-sfx'), { driver: createDriver, data: { mem, list: PF_SFX }, tunes: PF_SFX.map((t) => t.name), rows: [] });
+    // the band picker
+    const CR = ['', 'a scorpion', 'a bat', 'a balloon', 'the rat', 'a condor', 'a frog', 'an eel'];
+    const IT = ['', 'Quickclaw', 'Rhonda', 'a gold bar', 'a gold bar', 'the Raj diamond', 'a checkpoint cross', 'the waterfall'];
+    for (let c = 0; c < 8; c++) $('pf-col').add(new Option(String(c), c));
+    for (let t = 0; t < 32; t++) $('pf-row').add(new Option(t < 3 ? ['the sky', 'the canopy', 'the trunks'][t] : 'map row ' + (t - 3), t));
+    $('pf-row').value = 4;
+    const band = () => {
+      const col = +$('pf-col').value, t = +$('pf-row').value;
+      const ctx = C64.canvas($('pf-band'), 640, 96);
+      const tp = pfBand(ctx, m, t, col, 0, 0, 2);
+      const ptrs = [0, 1, 2, 3, 4, 5].map((i) => '$' + ((m[0xA7BB + tp * 12 + i * 2] | m[0xA7BC + tp * 12 + i * 2] << 8)).toString(16).toUpperCase());
+      let s = 'Template ' + tp + '.';
+      if (t >= 3) {
+        const i = (t - 3) * 8 + col, f = m[0xAAE3 + i], th = m[0xA27F + i], ft = [];
+        ft.push(f & 0x80 ? 'a floor' : 'no floor of its own');
+        if (f & 1) ft.push('Harry cannot leave by the right edge'); if (f & 2) ft.push('Harry cannot leave by the left edge');
+        if (f & 0x40) ft.push('a ladder down'); if (f & 0x20) ft.push('water'); if (f & 0x10) ft.push('the balloons\' shaft');
+        s += ' Flags $' + f.toString(16).toUpperCase().padStart(2, '0') + ': ' + ft.join(', ') + '.';
+        s += ' ' + ([CR[th & 15], IT[th >> 4]].filter(Boolean).join(' and ') || 'Nothing') + (th ? ' here.' : ' else here.');
+      }
+      $('pf-band-info').textContent = s;
+    };
+    $('pf-col').onchange = band; $('pf-row').onchange = band; band();
+    // shapes
+    const shape = (n) => m.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63);
+    const sprite = (ctx, n, x, y, s, col) => C64.drawSpriteMC(ctx, shape(n), x, y, s, P[col], P[8], P[9]);
+    // Harry's states
+    let sel = 0, tick = 0;
+    PF_STATES.forEach((st, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + i + '</td><td>' + st[0] + (i >= 24 && i <= 25 ? '' : i & 1 ? ', facing left' : ', facing right') + '</td>';
+      tr.onclick = () => { sel = i; for (const o of $('pf-states').rows) o.classList.toggle('pf-sel', o === tr); $('pf-state-info').textContent = 'State ' + i + ': ' + st[2]; };
+      $('pf-states').appendChild(tr);
+    });
+    $('pf-states').rows[0].onclick();
+    // the cast
+    const cast = [[1, 'scorpion'], [2, 'bat'], [5, 'condor'], [6, 'frog'], [7, 'eel'], [4, 'rat'], [3, 'balloon']];
+    const cvs = cast.map(([t, name]) => {
+      const f = document.createElement('figure'), cv = document.createElement('canvas'); cv.className = 'pf-cv';
+      f.append(cv, Object.assign(document.createElement('div'), { textContent: name + ' (type ' + t + ')' })); $('pf-cast').appendChild(f);
+      return [t, C64.canvas(cv, 96, 84)];
+    });
+    function anim() {
+      tick = (tick + 1) & 255;
+      const st = PF_STATES[sel], ctx = C64.canvas($('pf-harry'), 120, 126);
+      ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 120, 126);
+      const n = st[1][(tick >> 2) % st[1].length];
+      if (n) sprite(ctx, n, 12, 0, 4, 5);
+      if (sel === 18 || sel === 19) sprite(ctx, sel === 18 ? 0x0C : 0x0D, 12, -84 + 84, 4, 6);
+      for (const [t, ctx2] of cvs) {
+        ctx2.fillStyle = P[0]; ctx2.fillRect(0, 0, 96, 84);
+        const flap = (r[0xA36F + t] & tick) ? 2 : 0;
+        const col = t === 7 ? (Math.random() * 2 | 0) : r[0xA387 + t];
+        sprite(ctx2, r[0xA367 + t] + flap, 0, 0, 4, col);
+      }
+      setTimeout(() => requestAnimationFrame(anim), 80);
+    }
+    anim();
+  }).catch((e) => console.error(e));
+})();
+</script>

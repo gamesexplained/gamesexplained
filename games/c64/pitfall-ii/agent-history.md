@@ -1,0 +1,73 @@
+# Pitfall II — agent history
+
+Narrative of how the analysis went, including wrong turns, for the next
+agent's benefit. This is the only file that narrates; `facts.md` and
+`features.md` state current truth only.
+
+## 3 December 2026, claude-opus-5-5, for chunkypixel
+
+**Setup.** A Claude cloud container on Ubuntu 24.04.5. vice-mcp v4.0.0
+needed five runtime libraries (and libpcap's three) unpacked into
+`tools/vice-libs`; `apt-get download` found them only after an
+`apt-get update`. regenerator2000 0.9.20 compiled with the proxy's
+certificate. `check-emulator` passed 57 of 57.
+
+**The loader.** The G64 autostarted through its protection in about 60
+seconds with VICE's defaults. The first stop chosen, the entry of the
+`ACTIVISION` file at $86B2, was a second loader stage that talks to the
+drive; it returns into $8009, the start of a 16 KB cartridge image with
+its own CBM80 header, which became the hand-over (`entry.vsf`). The
+program never writes its own bytes, so the listing is built from the
+hand-over. RAM at $0400-$3FFF held bytes the loader left; a read straight
+after a hard reset showed VICE's fill pattern there, so they were
+excluded as not the game's.
+
+**Starting a game.** Fire on the joystick did nothing on the attract
+screen: the game reads the keyboard backwards and wants F1, found by
+reading the input routine at $8521. The joystick is port 1.
+
+**Annotation.** A code map from four minutes of random play seeded the
+disassembler; Harry's 30 state handlers, reached only through `jmp
+($00A2)`, were seeded from the tables at $A401 and $A41F. Their names
+came from a frame-by-frame trace of `harry_state` under scripted input
+(`work/trace.py`) as much as from reading them. The data was identified
+by rendering it: the 46 templates and the authored rows into the cavern's
+map (`work/map-full.png`), the 51 packed sprite records into 102 shapes,
+the tunes by parsing their streams. Coverage reached 100 % with the
+runtime buffers and the loader's leftovers excluded.
+
+**The sample.** The checker was started on claude-fable-5-2, which failed
+at its first call for lack of usage credit, then on claude-opus-5-5.
+It found 13 of 65 comments wrong in a detail. The two that mattered most:
+the two floor tables (one lists ledges, the other holes, and flag bit 7
+means "the band has a floor", which six comments had as "a shaft"), and
+the map's picture table being three rows ahead of its floor and contents
+tables, which the first comments missed. Both are in the run's lesson
+file. All 13 were corrected with their siblings.
+
+**Live tests.** The ending, a creature's touch, pause, RESTORE, idle
+silence and the 87-minute screen blank were each run in the emulator
+(`facts.md`, "Live tests"); the blank took 262,000 frames under warp,
+about 20 minutes of wall clock.
+
+**Pages.** The listing holds the cartridge as handed over, without the
+row strips and sprite slots the game builds at start, so every page runs
+the game's own start-up code ($80AC-$822D) on the kit's 6502 to make
+them. The music and sound-effect players run the game's own driver; the
+rebuilt frame matched the emulator in all but one pixel.
+
+**Reader review.** One reader on claude-opus-5-5 read the built pages
+(`work/reports/reader-review.md`). Fixed: the credit sprites were drawn
+left and right swapped; the score example quoted 191 frames for 1,372
+points, which is 196 (the slip was in `facts.md` too); the band picker's
+wall flags read as drawn walls, now "Harry cannot leave by that edge",
+which is what the code tests; the rat's capture rule, its throw without a
+push and the fact that every balloon is a bat now have their own
+paragraph; the frame's band lines are labelled; the unused templates are
+labelled; test reports moved off the pages into `facts.md`; a Discoveries
+section on the straight fall that does not drift (lead 17); the states
+table no longer pairs 24 with 25, and wraps on a phone. Answered without
+a change: the Map's counts and the band picker show no sprites because
+the map above draws each band's creature and item; the Discoveries on
+the ending, the waterfall and the rat have no picture of their own, the
+first two being on How it works and Graphics.
