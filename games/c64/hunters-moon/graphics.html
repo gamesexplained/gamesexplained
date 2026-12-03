@@ -1,0 +1,198 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter's Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hm-shots{display:flex;flex-wrap:wrap;gap:16px}
+.hm-shots figure{margin:0;flex:1 1 300px}
+.hm-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.hm-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.hm-cv{max-width:100%;height:auto;image-rendering:pixelated;display:block;background:#000}
+.hm-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.hm-tab{border-collapse:collapse;font-size:15px;width:100%}
+.hm-tab th,.hm-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.hm-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.hm-steer{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.hm-steer button{height:44px;padding:0}
+.hm-twocol{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.hm-out{font-family:var(--fm);font-size:15px;min-height:3em}
+.hm-sl label{display:flex;gap:10px;align-items:center;font-family:var(--fm);font-size:14px;margin:4px 0}
+.hm-sl input{width:160px}
+.hm-note{font-size:14px;color:var(--ink-mute)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Thalamus</p>
+  <h1>Hunter's Moon</h1>
+  <p class="sub">The game's pictures, drawn from the bytes in its memory: the ship in sixteen headings, its explosion, the two panels, the characters the cities are built from, and the ending's moon.</p>
+</header>
+<main class="wrap">
+
+<section id="ship">
+  <p class="fig">01 · The ship</p>
+  <h2 class="t">Sixteen headings from four layered sprites</h2>
+  <p class="lede">The ship is four hi-res sprites on top of each other, each a single colour, so together they give it four colours at the full width of a hi-res pixel, where one multicolour sprite would give four colours at twice the width.</p>
+  <div class="plate"><canvas id="g-ship" class="hm-cv"></canvas>
+  <div class="pick" style="margin-top:10px"><button class="hm-btn" id="g-layer">Show the stick centred</button></div>
+  <p class="cap">The sixteen headings, each from three frames picked by the table at <code>$9EF5</code>, in orange, white and brown. Behind them, since a lower sprite number is drawn in front, sprite 3 (the code's “top layer”) plays as the game plays it, a step every fourth frame (<code>$1E51</code>): frames <code>$B0</code>-<code>$B2</code> with its colour blinking between light blue and white, or, in the case the button shows, <code>$B3</code>-<code>$B5</code> in light grey.</p></div>
+</section>
+
+<section id="blast">
+  <p class="fig">02 · The explosion</p>
+  <h2 class="t">Ten frames of four sprites</h2>
+  <p class="lede">The explosion takes four multicolour sprites in a square around the ship, and each frame picks one of two colourings at random.</p>
+  <div class="plate"><canvas id="g-blast" class="hm-cv"></canvas>
+  <p class="cap">Sprite frames <code>$58</code>-<code>$7F</code> at <code>$5600</code>, four to a frame, played at the game's rate of one every sixth frame (<code>$1FB9</code>), then a pause before it starts again. Each frame is coloured purple with red and white, or orange with brown and yellow, by a bit of noise from SID voice 3 (<code>$1D2E</code>); here by a random number.</p></div>
+</section>
+
+<section id="panels">
+  <p class="fig">03 · The panels</p>
+  <h2 class="t">Two panels of eight wide sprites</h2>
+  <p class="lede">The score above and the status below are not text on the screen: they are two rows of eight x-expanded sprites, and the game draws its letters and digits into their pixels.</p>
+  <div class="plate"><canvas id="g-panels" class="hm-cv"></canvas>
+  <p class="cap">The upper panel (frames <code>$B6</code>, <code>$4A</code>-<code>$50</code>) and the lower (<code>$BC</code>, the radar, then <code>$51</code>-<code>$57</code>), as the listing holds them early in level 1, in the colours of the panels' first set. The letters come from the panel font at <code>$7900</code>, copied in pixel by pixel by <code>$3D2C</code>.</p></div>
+</section>
+
+<section id="chars">
+  <p class="fig">04 · The characters</p>
+  <h2 class="t">The play screen's 256 characters</h2>
+  <p class="lede">The world is drawn in multicolour characters: empty space, the bricks each worker type lays, the gate, the starcell, the nine-frame crumble and the shots.</p>
+  <div class="plate"><canvas id="g-chars" class="hm-cv"></canvas>
+  <p class="cap">The character set at <code>$7800</code>, 32 to a row, in level 1's colours: red and purple shared, and purple again from colour RAM, which the game fills with 12 (<code>$1A92</code>). Characters <code>$20</code>-<code>$5F</code> double as the panel font, which is read as hi-res letters and so looks garbled here; <code>$B7</code>-<code>$BF</code> and <code>$C0</code>-<code>$C8</code> are rewritten as the level runs.</p></div>
+</section>
+
+<section id="starcell">
+  <p class="fig">05 · The starcell</p>
+  <h2 class="t">Animated characters: the starcell and the gates</h2>
+  <p class="lede">A starcell is a block of three by three characters, and the game animates it by copying a new frame of nine characters over them. Each level type animates the nine characters of its gate the same way.</p>
+  <div class="plate"><canvas id="g-star" class="hm-cv"></canvas>
+  <p class="cap">On the left the starcell, from six frames at <code>$C000</code> copied in turn into characters <code>$C0</code>-<code>$C8</code>; then the gate's characters <code>$B7</code>-<code>$BF</code> for each of the eleven level types, from the frames the table at <code>$9F7C</code> picks, shown in a row of nine and numbered by level type. Types 0 and 1 have no animation, and 8 and 9 share one. Both step every fourth frame (<code>$1EB7</code>). Colours as above.</p></div>
+</section>
+
+<section id="end">
+  <p class="fig">06 · The ending</p>
+  <h2 class="t">The ending's 64 sprite shapes</h2>
+  <p class="lede">The ending's moon, its flying saucers and its stars are kept under the I/O chips until the ending copies them out.</p>
+  <div class="plate"><canvas id="g-end" class="hm-cv"></canvas>
+  <p class="cap">The 64 shapes at <code>$D000</code>, which become sprite frames <code>$80</code>-<code>$BF</code> once copied to <code>$A000</code>. On the left the first 16 put together, the moon's four rows of four; on the right the other 48. All are drawn in the moon's light blue with the ending's shared colours, light grey and blue (<code>$16B1</code>). The ending shows 23 sprites at a time with its multiplexer, 16 for the moon and 7 more chosen from the other shapes.</p></div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') return;
+  const P = (n) => C64.PAL[n & 15];
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    const spr = (f, base = 0x4000) => r.subarray(base + f * 64, base + f * 64 + 63);
+    // 01 ship
+    let centred = 0, step = 0;
+    const s1 = 2, cw1 = 28 * s1, ctx1 = C64.canvas($('g-ship'), 8 * cw1, 2 * 26 * s1);
+    const ship = () => {
+      ctx1.fillStyle = '#000'; ctx1.fillRect(0, 0, 8 * cw1, 52 * s1);
+      const COL = [8, 1, 9], lf = r[(centred ? 0x9E85 : 0x9E82) + step % 3], lc = centred ? 15 : (step & 1 ? 1 : 14);
+      for (let h = 0; h < 16; h++) {
+        const x = (h % 8) * cw1 + 2 * s1, y = Math.floor(h / 8) * 26 * s1 + 2 * s1;
+        C64.drawSprite(ctx1, spr(lf), x, y, s1, P(lc));
+        for (let k = 2; k >= 0; k--) C64.drawSprite(ctx1, spr(r[0x9EF5 + 4 * h + k]), x, y, s1, P(COL[k]));
+      }
+    };
+    $('g-layer').onclick = () => { centred ^= 1; $('g-layer').textContent = centred ? 'Show the stick pushed' : 'Show the stick centred'; ship(); };
+    setInterval(() => { step++; ship(); }, 80);
+    ship();
+    // 02 explosion
+    {
+      const s = 2, ctx = C64.canvas($('g-blast'), 52 * s, 46 * s);
+      let f = 0;
+      const draw = () => {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 52 * s, 46 * s);
+        if (f < 10) {
+          const c = Math.random() < 0.5 ? [8, 9, 7] : [4, 2, 1];
+          for (let k = 0; k < 4; k++) C64.drawSpriteMC(ctx, spr(0x58 + 4 * f + k), 2 * s + (k & 1) * 24 * s, 2 * s + (k >> 1) * 21 * s, s, P(c[0]), P(c[1]), P(c[2]));
+        }
+        f = (f + 1) % 12;
+      };
+      setInterval(draw, 120); draw();
+    }
+    // 03 panels
+    {
+      const s = 1, ctx = C64.canvas($('g-panels'), 8 * 48 * s, 2 * 25 * s);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 384 * s, 50 * s);
+      const set = 0, own0 = P(r[0x9E76 + set]), own = P(r[0x9E79 + set]), m1 = P(r[0x9E7C + set]), m2 = P(r[0x9E7F + set]);
+      [0x9E62, 0x9E6E].forEach((t, row) => {
+        for (let k = 0; k < 8; k++) C64.drawSpriteMC(ctx, spr(r[t + k]), k * 48 * s, row * 25 * s + 2, s, k ? own : own0, m1, m2, 2, 1);
+      });
+    }
+    // 04 characters
+    const MC = ['#000', P(2), P(4), P(4)];
+    {
+      const s = 2, ctx = C64.canvas($('g-chars'), 32 * 9 * s, 8 * 9 * s);
+      ctx.fillStyle = '#222'; ctx.fillRect(0, 0, 32 * 9 * s, 72 * s);
+      const cs = r.subarray(0x7800, 0x8000);
+      for (let i = 0; i < 256; i++) C64.drawGlyphMC(ctx, cs, i, (i % 32) * 9 * s, Math.floor(i / 32) * 9 * s, s, MC);
+    }
+    // 05 starcell and gates
+    {
+      const s = 2, left = 40 * s, ctx = C64.canvas($('g-star'), left + 92 * s, 11 * 10 * s + 2 * s);
+      const at = (lt) => r[0x9F7C + lt] | r[0x9F87 + lt] << 8;
+      ctx.font = (6 * s) + 'px monospace';
+      let t = 0;
+      const draw = () => {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        const st = r.subarray(0xC000 + 72 * t);
+        for (let k = 0; k < 9; k++) C64.drawGlyphMC(ctx, st, k, 4 * s + (k % 3) * 8 * s, 4 * s + Math.floor(k / 3) * 8 * s, s, MC);
+        for (let lt = 0; lt < 11; lt++) {
+          const g = r.subarray(at(lt) + 72 * t), y = s + lt * 10 * s;
+          ctx.fillStyle = '#888'; ctx.fillText(String(lt).padStart(2), left, y + 7 * s);
+          if (!at(lt)) { ctx.fillText('none', left + 16 * s, y + 7 * s); continue; }
+          for (let k = 0; k < 9; k++) C64.drawGlyphMC(ctx, g, k, left + 16 * s + k * 8 * s, y, s, MC);
+        }
+        t = (t + 1) % 6;
+      };
+      setInterval(draw, 80); draw();
+    }
+    // 06 ending
+    {
+      const s = 1, cw = 26 * s, mw = 4 * 24 * s + 8 * s, ctx = C64.canvas($('g-end'), mw + 12 * cw, 4 * 23 * s);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      const shape = (f) => r.subarray(0xD000 + 64 * f, 0xD000 + 64 * f + 63);
+      for (let f = 0; f < 16; f++) C64.drawSpriteMC(ctx, shape(f), (f % 4) * 24 * s + 2 * s, Math.floor(f / 4) * 21 * s + 2 * s, s, P(14), P(15), P(6));
+      for (let f = 16; f < 64; f++) { const i = f - 16; C64.drawSpriteMC(ctx, shape(f), mw + (i % 12) * cw, Math.floor(i / 12) * 23 * s + s, s, P(14), P(15), P(6)); }
+    }
+  }).catch((e) => console.error(e));
+})();
+</script>
