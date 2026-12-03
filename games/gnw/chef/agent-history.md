@@ -45,3 +45,24 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   both.
 - The kit's server now reads an unwired alpha or beta as 1, as MAME
   does, so Chef boots without a dummy button on beta.
+
+## 3 December 2026: the reader review
+
+The reader (claude-fable-5-2, `work/reports/reader-review.md`) found
+eleven weaknesses and four leads missing from the list. Fixed: the
+Discoveries tab now has figures from the replay for the landing, the
+start's three chefs and the held sausage, the coin flip's eight answers
+with what a yes and a no do, and the speed curve; the cat's rule (a no
+holds the fork out, five answers in eight) is on How it works 01 and 10;
+the captions name the fish, which is what falls in the recording; the
+replay's readout names food 1 where Game A passes food 4 over; the
+speed widget gives seconds; the alarm's kettle and steam are drawn and
+the steam's half second stated; the demo's fallen food is described in
+How it works 15; the heading counts seven buttons; routines are linked
+to the Source tab, and Discoveries sections have anchors; Graphics keeps
+its screen in view on a phone; the Play tab's sentence on the computer
+player is rewritten. Of the missing leads, the demo's cat at every step
+and the alarm's 12:00 PM are now on How it works, and the demo's catch
+without the extra wait is in `facts.md`. Left: How it works 07's food
+names stay "like a sausage" and "like a shrimp", since no source names
+them.

@@ -81,7 +81,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap"><b>Left:</b> Game A, 10 seconds in. <b>Right:</b> the clock. The kitchen plays by itself there, one move a second. Both pictures come from the program itself, run on a model of the chip and drawn with MAME's copy of the screen.</p></div>
   <p>There are four places where the chef can stand. Above each place, a piece of food goes up and down. In Game A there are three pieces of food. The first looks like a sausage, the second like a shrimp, and the third is a fish. In Game B there is a fourth, a chicken leg.</p>
   <p>Each time the food lands in the pan, it flies up again and you score one point. If it falls on the floor, a mouse takes it and runs away. That is a miss. The third miss ends the game.</p>
-  <p>A cat sits at the top left with a fork. Sometimes it holds the sausage on its fork for a while. Then it lets go.</p>
+  <p>A cat sits at the top left with a fork. Much of the time it holds its fork out, and a sausage that reaches the fork stays there for a while. Then the cat lets go.</p>
 </section>
 
 <section>
@@ -128,11 +128,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">This is a real game, recorded from the chip. Step through it and watch which food moves.</p>
   <div class="plate">
     <div id="replay"></div>
-    <div class="pp-bar"><button id="rp-prev">◀ step</button><button id="rp-play">play</button><button id="rp-next">step ▶</button><input id="rp-pos" type="range" min="0" value="0"><span id="rp-time" class="pp-mono"></span></div>
+    <div class="pp-bar"><button id="rp-prev">◀ back</button><button id="rp-play">play</button><button id="rp-next">next ▶</button><input id="rp-pos" type="range" min="0" value="0"><span id="rp-time" class="pp-mono"></span></div>
     <table class="pp-read"><tr><th>Next to move</th><td id="rp-col"></td><th>Score</th><td id="rp-score"></td></tr></table>
-    <p class="cap">Game A, played by a computer player for 25 seconds, and then by nobody until a sausage falls and a mouse runs off with it.</p>
+    <p class="cap">Game A, played by a computer player for 25 seconds, and then by nobody until the fish falls and a mouse runs off with it. Each step of the buttons is one change of the screen. The first picture shows three chefs: every game starts that way (<a href="discoveries.html#d04">Discoveries, section 04</a>).</p>
   </div>
-  <p>Only one piece of food moves at a time. The game keeps a counter for whose turn it is. Each step, that food moves one place, and the counter moves on.</p>
+  <p>Only one piece of food moves at a time. The game keeps a counter for whose turn it is (<a href="source.html#0580"><code>col_step</code></a>). Each step, that food moves one place, and the counter moves on.</p>
 </section>
 
 <section>
@@ -149,15 +149,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">07 · How the food moves</p>
   <h2 class="t">Five places, up and down</h2>
   <div class="plate"><div class="pp-two"><div id="pic-cols"></div><div><table class="pp-tab">
-    <tr><th>Colour</th><th>Food</th><th>Its places, top to pan</th></tr>
-    <tr><td><span class="pp-sw" style="background:var(--coral)"></span></td><td>1, like a sausage</td><td>5</td></tr>
-    <tr><td><span class="pp-sw" style="background:var(--accent)"></span></td><td>2, like a shrimp</td><td>5</td></tr>
-    <tr><td><span class="pp-sw" style="background:#3a8a3a"></span></td><td>3, the fish</td><td>5</td></tr>
-    <tr><td><span class="pp-sw" style="background:#a06a00"></span></td><td>4, the chicken leg</td><td>5</td></tr>
+    <tr><th>Colour</th><th>Food</th><th>Its turn in each round</th></tr>
+    <tr><td><span class="pp-sw" style="background:var(--coral)"></span></td><td>1, like a sausage</td><td>first</td></tr>
+    <tr><td><span class="pp-sw" style="background:var(--accent)"></span></td><td>2, like a shrimp</td><td>third</td></tr>
+    <tr><td><span class="pp-sw" style="background:#3a8a3a"></span></td><td>3, the fish</td><td>second</td></tr>
+    <tr><td><span class="pp-sw" style="background:#a06a00"></span></td><td>4, the chicken leg</td><td>fourth, in Game B only</td></tr>
   </table></div></div>
     <p class="cap">Each food's five places in its own colour. Food 4 only plays in Game B.</p></div>
   <p>Each piece of food has five places above its pan. The lowest place is in the pan itself. The game keeps one bit for each food that says "going up" or "going down".</p>
-  <p>Going up, the food moves one place higher at its turn. When it reaches the top, it turns around. It can also turn around lower down. Then the game asks its "random" number, and the answer is not really random (<a href="discoveries.html">Discoveries</a>, section 01).</p>
+  <p>Going up, the food moves one place higher at its turn. When it reaches the top, it turns around. It can also turn around lower down. Then the game asks its "random" routine for a yes or a no (<a href="source.html#0440"><code>random</code></a>): a yes turns it down. The answers are not really random (<a href="discoveries.html#d01">Discoveries, section 01</a>).</p>
   <p>Going down, the food moves one place lower. If it is in the pan when its turn comes, and the chef has not flipped it, it falls to the floor.</p>
 </section>
 
@@ -172,8 +172,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">09 · Catching</p>
   <h2 class="t">The pan flips the food back up</h2>
-  <p>Each time the chef moves, and after each step, the game looks under the chef. If his food is in his pan, it flips it: the pan goes up, the food jumps to the place above, its bit turns to "going up", and you score a point.</p>
-  <p>There is one small rule. If the food has only just landed in the pan in this very step, the game waits one more step before it flips it. You see the food sit in the pan for a moment.</p>
+  <p>Each time the chef moves, and after each step, the game looks under the chef (<a href="source.html#028C"><code>catch_check</code></a>). If his food is in his pan, it flips it: the pan goes up, the food jumps to the place above, its bit turns to "going up", and you score a point.</p>
+  <p>There is one small rule. If the food has only just landed in the pan in this very step, the game waits one more step before it flips it (<a href="source.html#03EF"><code>catch_ok</code></a>). So when the chef is already waiting under a food, every catch goes this way: the food sits in his pan for a step, about a quarter of a second at the start, and then flies up. He must stay there until it does (<a href="discoveries.html#d03">Discoveries, section 03</a>).</p>
   <p>The pan stays up for one step after a flip. Then the game puts it down again.</p>
 </section>
 
@@ -182,7 +182,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">The fork holds the sausage</h2>
   <div class="plate"><div class="pp-two"><div id="pic-cat1"></div><div id="pic-cat2"></div></div>
     <p class="cap"><b>Left:</b> the cat watching. <b>Right:</b> the cat holding out its fork, with the sausage on it.</p></div>
-  <p>Once each round, the cat picks: watch, or hold out the fork. While the fork is out, a sausage in the third place stays there. It does not go up and it does not come down.</p>
+  <p>Once each round in a game, and at every step in the clock's demo, the cat picks: watch, or hold out the fork (<a href="source.html#0698"><code>cat_step</code></a>). It asks the same yes-or-no routine as the food: a no holds the fork out, a yes shows the cat watching. Five answers in eight are no, so the fork is out most of the time. While the fork is out, a sausage in the third place stays there. It does not go up and it does not come down.</p>
   <p>While the cat holds it, the sausage is turned to fall. When the cat lets go, the sausage drops toward the pan. That gives you less time than you expect.</p>
 </section>
 
@@ -190,8 +190,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">11 · Misses</p>
   <h2 class="t">A mouse runs off with the food</h2>
   <div class="plate"><div id="miss"></div><div class="pp-bar"><button id="ms-play">play</button><span id="ms-n" class="pp-mono"></span></div>
-    <p class="cap">The end of the replay: the sausage falls, and its mouse runs to the right.</p></div>
-  <p>When food falls on the floor, a mouse below that pan picks it up. The game stops. After half a second, the mice run to the right, one place at a time, beeping. When the mouse reaches the far right, the miss counts, and a mouse head lights up at the top.</p>
+    <p class="cap">The end of the replay: the fish falls, and its mouse runs to the right.</p></div>
+  <p>When food falls on the floor, a mouse below that pan picks it up (<a href="source.html#0200"><code>miss_run</code></a>). The game stops. After half a second, the mice run to the right, one place at a time, beeping. When the mouse reaches the far right, the miss counts, and a mouse head lights up at the top.</p>
   <p>Then every chef comes back, with every food in its pan, and the game starts again. The score stays. After the third miss the game is over.</p>
 </section>
 
@@ -200,17 +200,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Faster every ten points, slower every hundred</h2>
   <div class="plate">
     <input id="sc" type="range" min="0" max="999" value="0" style="width:100%">
-    <table class="pp-read"><tr><th>Score</th><td id="sc-v" class="pp-mono"></td><th>Short waits before each step</th><td id="sc-wait"></td></tr></table>
+    <table class="pp-read"><tr><th>Score</th><td id="sc-v" class="pp-mono"></td><th>Short waits before each step</th><td id="sc-wait"></td><th>A step</th><td id="sc-sec"></td><th>A food moves, Game A</th><td id="sc-food"></td></tr></table>
     <canvas id="curve" width="900" height="150" style="width:100%;height:auto"></canvas>
-    <p class="cap">The number of short waits between two steps, for each score. A copy of the game's own rule, checked against the chip at every score from 0 to more than 600.</p></div>
-  <p>The game waits 23 short waits between two steps at the start. Every ten points, it waits one less, so the food moves faster. It never waits fewer than 7.</p>
-  <p>At every hundred, the game waits 7 more again, so it slows down for a while. 900 is different: there the game does not slow down (<a href="discoveries.html">Discoveries</a>, section 02).</p>
+    <p class="cap">The number of short waits between two steps for each score, and the time a step takes with no buttons pressed. A copy of the game's own rule (<a href="source.html#0500"><code>after_point</code></a>), checked against the chip at every score from 0 to 999.</p></div>
+  <p>A short wait is one pass of the game's loop, about a hundredth of a second. The game waits 23 of them between two steps at the start, a quarter of a second. Every ten points, it waits one less, so the food moves faster. It never waits fewer than 7.</p>
+  <p>At every hundred, the game waits 7 more again, so it slows down for a while. 900 is different: there the game does not slow down (<a href="discoveries.html#d02">Discoveries, section 02</a>).</p>
 </section>
 
 <section>
   <p class="fig">13 · The bonus</p>
   <h2 class="t">At 200 and 500 the misses go away</h2>
-  <p>When you reach 200 or 500 points, the game checks for a mouse head at the top. If there is one, the food stops in the air. The mouse heads blink on and off for eleven steps, and then they are gone. Your misses are back to zero.</p>
+  <p>When you reach 200 or 500 points, the game checks for a mouse head at the top (<a href="source.html#055F"><code>bonus_step</code></a>). If there is one, the food stops in the air. The mouse heads blink on and off for eleven steps, and then they are gone. Your misses are back to zero.</p>
   <p>If you have no misses, nothing happens at all, and you never see it.</p>
 </section>
 
@@ -231,7 +231,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section>
   <p class="fig">15 · The buttons, the clock and the alarm</p>
-  <h2 class="t">Six buttons</h2>
+  <h2 class="t">Seven buttons</h2>
   <table class="pp-tab">
     <tr><th>Button</th><th>In the clock</th><th>In a game</th></tr>
     <tr><td>Left, Right</td><td>nothing</td><td>move the chef</td></tr>
@@ -240,10 +240,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>ALARM</td><td>turn the alarm on or off, and set it</td><td>nothing</td></tr>
     <tr><td>ACL</td><td colspan="2">start everything again, as new batteries do</td></tr>
   </table>
-  <p>When the batteries go in, every shape lights up and the clock reads 12:00 AM. Left adds an hour and right adds a minute. Hold one down and it keeps going, four times a second. Press Time to start the clock.</p>
-  <p>Press ALARM to set the alarm the same way. Each press of ALARM also turns the alarm on or off. When it is on, a kettle shows on the stove. At the alarm's time the kettle whistles for one minute, with steam puffing out of it.</p>
+  <p>When the batteries go in, every shape lights up, the clock reads 12:00 AM and the alarm is set to 12:00 PM. Left adds an hour and right adds a minute. Hold one down and it keeps going, four times a second. Press Time to start the clock.</p>
+  <p>Press ALARM to set the alarm the same way (<a href="source.html#06CA"><code>alarm_key</code></a>). Each press of ALARM also turns the alarm on or off. When it is on, a kettle shows on the stove. At the alarm's time it rings for one minute: each second the buzzer sounds for the first quarter, and steam puffs from the kettle for the first half.</p>
+  <div class="plate"><div class="pp-two"><div id="pic-kettle"></div><div id="pic-steam"></div></div>
+    <p class="cap"><b>Left:</b> the alarm on, the kettle on the stove. <b>Right:</b> the alarm ringing, in the first half of a second.</p></div>
   <div class="plate"><div id="demo"></div><div class="pp-bar"><button id="dm-play">play</button><span id="dm-time" class="pp-mono"></span></div>
-    <p class="cap">The clock's demo, 20 seconds. Four foods, one move a second, and a chef who walks by himself.</p></div>
+    <p class="cap">The clock's demo, 20 seconds. Four foods, one move a second, and a chef who walks by himself (<a href="source.html#01C0"><code>clock_second</code></a>).</p>
+  <p>The demo's chef sometimes misses. Then the mouse keeps that food and its column stops, while the other foods go on. Only when all four foods have fallen does the demo start again (<a href="discoveries.html#d09">Discoveries, section 09</a>).</p></div>
 </section>
 
 <section>
@@ -361,7 +364,7 @@ gnwScreen(document.getElementById('pic-clock'), SEG).show(unmask(REC.clock[REC.c
 gnwScreen(document.getElementById('pic-all'), SEG).show(Object.keys(SEG.seg));
 
 // 05: the replay
-const COL = ['food 1', 'food 3, the fish', 'food 2', 'food 4 (not in Game A)'];
+const COL = ['food 1', 'food 3, the fish', 'food 2', 'food 1 (food 4 is passed over in Game A)'];
 const rp = gnwScreen(document.getElementById('replay'), SEG);
 const pos = document.getElementById('rp-pos'); pos.max = REC.game.length - 1;
 function showReplay(i) {
@@ -451,6 +454,8 @@ drawFrame();
   const draw = v => {
     document.getElementById('sc-v').textContent = v;
     document.getElementById('sc-wait').textContent = per[v];
+    document.getElementById('sc-sec').textContent = (per[v] * 0.25 / 23).toFixed(2) + ' s';
+    document.getElementById('sc-food').textContent = 'every ' + (per[v] * 0.75 / 23).toFixed(2) + ' s';
     const W = cv.width, Hh = cv.height, max = Math.max(...per);
     cx.clearRect(0, 0, W, Hh);
     cx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent') || '#1f5fa8'; cx.lineWidth = 2; cx.beginPath();
@@ -466,6 +471,12 @@ drawFrame();
   for (const [k, label] of [['click', 'the click'], ['catch', 'the catch'], ['miss', 'the beep'], ['buzz', 'the alarm']]) {
     const b = document.createElement('button'); b.textContent = '▶ ' + label; b.onclick = () => pcPlay(REC.sounds[k]); holder.appendChild(b);
   }
+}
+// 15: the kettle and its steam
+{
+  const base = unmask(REC.clock[REC.clock.length - 1][1]);
+  gnwScreen(document.getElementById('pic-kettle'), SEG).show(base.concat(['3.3.0']));
+  gnwScreen(document.getElementById('pic-steam'), SEG).show(base.concat(['3.3.0', '3.3.1']));
 }
 // 15: the demo
 {

@@ -63,7 +63,9 @@ December 2026, with the scripts in `work/tools/` (not committed).
   move and every column step. A food that has come down onto his pan in
   this very step is left there until the next step (catch_ok, $03EF).
   *Live*: column 2's food reached the pan at 3.90 s with the chef under
-  it and was flipped at the next step, 4.23 s.
+  it and was flipped at the next step, 4.23 s. In the clock's demo
+  catch_ok answers a catch before it compares, so the demo's chef
+  never waits the extra step.
 - The cat ($0698): in a game when column is 2, and in the demo at each
   step, random's C holds the fork out (clear) or draws the head alone
   (set). While the fork is out, column 1's food at place 3 stays there
