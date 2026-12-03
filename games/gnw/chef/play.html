@@ -94,7 +94,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <label class="pp-mono"><input type="checkbox" id="pad"> hold the test pad</label>
       <span id="status" class="pp-mono"></span>
     </div>
-    <p class="cap">Keys: <kbd>←</kbd> <kbd>→</kbd> move the chef; <kbd>A</kbd> Game A, <kbd>B</kbd> Game B, <kbd>T</kbd> Time, <kbd>L</kbd> Alarm. <b>Watch</b> starts a game of Game A or B, chosen at random, for the computer to play; <b>Computer plays</b> hands the game in progress to it. The computer tries pressing nothing, and left or right up to three times, on copies of this port run 2.6 seconds on, presses the first key of the plan that drops no food and scores most, and thinks again. A press of left or right takes the game back. <b>Hold the test pad</b> holds the pad MAME calls "Infinite Lives": the misses then stop counting.</p>
+    <p class="cap">Keys: <kbd>←</kbd> <kbd>→</kbd> move the chef; <kbd>A</kbd> Game A, <kbd>B</kbd> Game B, <kbd>T</kbd> Time, <kbd>L</kbd> Alarm. <b>Watch</b> starts a game of Game A or B, chosen at random, for the computer to play; <b>Computer plays</b> hands the game in progress to it. The computer tries pressing nothing, and left or right up to four times, on copies of this port run 2.6 seconds on, presses the first key of the plan that drops no food and scores most, and thinks again. A press of left or right takes the game back. <b>Hold the test pad</b> holds the pad MAME calls "Infinite Lives": the misses then stop counting.</p>
   </div>
   <p>Each press of left or right moves the chef one place. Food that lands in his pan flies up again and scores a point. Hold Time in the clock to see the alarm's time, and hold a game's button to see its best score.</p>
 </section>
@@ -1311,13 +1311,13 @@ function ChefPort(io) {
 <script>
 /* chef-auto */
 // The Play tab's computer player. It looks ahead on copies of the port (ChefPort): from the moment
-// it is asked, it tries no press, and one, two or three presses of left or of right, runs each copy
+// it is asked, it tries no press, and one to four presses of left or of right, runs each copy
 // 2.6 s on, and keeps the plan that lets no food reach a mouse and scores most, the fewest presses
 // winning a tie. ChefAuto() returns decide(P), which gives the plan as a list of R3 keys (8 left,
 // 4 right) for the caller to press, each held for PRESS cycles and let go for GAP.
 function ChefAuto() {
   const PRESS = 820, GAP = 660, HZ = 16384;
-  const PLANS = [[], [8], [4], [8, 8], [4, 4], [8, 8, 8], [4, 4, 4]];
+  const PLANS = [[], [8], [4], [8, 8], [4, 4], [8, 8, 8], [4, 4, 4], [8, 8, 8, 8], [4, 4, 4, 4]];
   const SCORE = M => (M[0x40] % 10) * 100 + (M[0x41] % 10) * 10 + M[0x42] % 10;
   const FELL = M => (M[0x1c] & 2) | (M[0x0c] & 8) | (M[0x1b] & 2) | (M[0x0b] & 8);
   function decide(P) {
