@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "platform": "c64",
+  "slug": "pitfall-ii",
+  "title": "Pitfall II: Lost Caverns",
+  "year": 1984,
+  "publisher": "Activision",
+  "developer": "Activision",
+  "title_image": "reference/title.png",
+  "build": "",
+  "tier": "none",
+  "coverage_percent": 100.0,
+  "copy": "agent-draft",
+  "steward": "",
+  "credits": [
+    {
+      "by": "David Crane",
+      "role": "designer (attract screen: \"David Crane's\"); designer of the Atari 2600 original"
+    },
+    {
+      "by": "Tim Shotter",
+      "role": "Commodore 64 version (attract screen); music (C64-Wiki)"
+    }
+  ],
+  "tools": {
+    "emulator": "release v4.0.0, v4.0.0-linux-x86_64-gui.zip (VICE x64sc, PAL)",
+    "disassembler": "regenerator2000 0.9.20",
+    "host": "Linux x86_64, Ubuntu 24.04.5 cloud container, no display",
+    "python": "3.13",
+    "node": "22"
+  },
+  "model": "claude-opus-5-5",
+  "step_models": {
+    "50-coverage": [
+      "claude-opus-5-5"
+    ]
+  },
+  "accuracy": [
+    {
+      "step": "research",
+      "web": true,
+      "models": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "step": "annotate",
+      "models": [
+        "claude-opus-5-5"
+      ]
+    }
+  ],
+  "kit_version": "0.0.364",
+  "created": "2026-12-03",
+  "video": {
+    "screen": "$7C00",
+    "charset": "$7000"
+  },
+  "coverage": {
+    "exclude": [
+      [
+        "$1000",
+        "$1AEF",
+        "runtime: the five base rows and the 64 row strips that build_rows writes at start, from the rows in the cartridge"
+      ],
+      [
+        "$4000",
+        "$7FFF",
+        "runtime: video bank 1, which cold_start clears and fills (the unpacked sprite shapes, the character set copied from $B3C1, the two screen buffers at $7800 and $7C00); at the hand-over it still holds the disk loader's leftovers"
+      ],
+      [
+        "$86B2",
+        "$87F4",
+        "the disk loader's second stage, carried inside the ACTIVISION file: it talks to the drive and decrypts $9000-$BFFF, then returns into cold_start. The game never runs or reads it"
+      ],
+      [
+        "$BBC1",
+        "$BF77",
+        "unused: $FF fill, an empty stretch of the 16 KB cartridge image between the character set and the digits"
+      ],
+      [
+        "$0400",
+        "$0FFF",
+        "not the game's: the BASIC screen and RAM that the boot and the disk loader wrote; no instruction of the game reads or writes $0400-$0FFF"
+      ],
+      [
+        "$1AF0",
+        "$3FFF",
+        "not the game's: bytes the disk loader left behind (they are the same at the hand-over and in play, and RAM straight after a hard reset holds VICE's fill pattern there instead); no instruction of the game reads or writes them, and the video chip reads bank 1 only"
+      ],
+      [
+        "$FD30",
+        "$FD4F",
+        "not the game's: RAM under the KERNAL ROM that the boot wrote; the game never banks the KERNAL out"
+      ]
+    ],
+    "extra": [],
+    "include": []
+  },
+  "io": [],
+  "regions": [
+    [
+      "$9E89",
+      "$A27E",
+      "sound",
+      "the four tunes, three voices each"
+    ],
+    [
+      "$A27F",
+      "$A366",
+      "levels",
+      "the map's creatures and items, 29 rows of 8"
+    ],
+    [
+      "$A43E",
+      "$A7BA",
+      "levels",
+      "the authored character rows the cavern is drawn from"
+    ],
+    [
+      "$A7BB",
+      "$A9E2",
+      "levels",
+      "46 templates of a map cell"
+    ],
+    [
+      "$A9E3",
+      "$ABCA",
+      "levels",
+      "the map: each cell's template and floor flags"
+    ],
+    [
+      "$ABCB",
+      "$B3C0",
+      "graphics",
+      "51 packed sprite shapes, mirrored at start into 102"
+    ],
+    [
+      "$B3C1",
+      "$BBC0",
+      "graphics",
+      "the character set"
+    ],
+    [
+      "$BF7E",
+      "$BFFF",
+      "graphics",
+      "the score's ten digits"
+    ]
+  ],
+  "links": {
+    "wiki": {
+      "title": "Pitfall II",
+      "url": "https://www.c64-wiki.com/wiki/Pitfall_II"
+    },
+    "manual": {
+      "title": "Pitfall II - Lost Caverns (Spectrum manual, Activision)",
+      "url": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0003741/PitfallII-LostCaverns(EN).pdf"
+    }
+  }
+}
