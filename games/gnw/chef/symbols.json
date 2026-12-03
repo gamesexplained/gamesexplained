@@ -503,13 +503,19 @@
   },
   {
    "address": 1068,
-   "name": "t_tone_hi",
+   "name": "t_tone_long",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 1069,
-   "name": "t_tone_lo",
+   "name": "t_tone_short",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 1070,
+   "name": "t_buzz",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -551,7 +557,7 @@
   },
   {
    "address": 1077,
-   "name": "t_skip_if_idle",
+   "name": "t_skip_if_clock",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -623,7 +629,7 @@
   },
   {
    "address": 1103,
-   "name": "skip_if_idle",
+   "name": "skip_if_clock",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -665,13 +671,13 @@
   },
   {
    "address": 1152,
-   "name": "tone_hi",
+   "name": "tone_long",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 1156,
-   "name": "tone_lo",
+   "name": "tone_short",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -684,6 +690,12 @@
   {
    "address": 1176,
    "name": "clear_down",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 1180,
+   "name": "buzz",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -750,6 +762,12 @@
   {
    "address": 1354,
    "name": "catch_sound",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 1375,
+   "name": "bonus_step",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1018,6 +1036,12 @@
    "kind": "user"
   },
   {
+   "address": 4147,
+   "name": "bonus_count",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 4148,
    "name": "alarm",
    "type": "UserDefined",
@@ -1101,12 +1125,12 @@
   {
    "address": 28,
    "type": "line",
-   "text": "miss_begins: a food has reached the floor (from the column steps, through $06BA with B on lcd_1C). Clears the mouse at the far left (lcd_1C bit 0). In a game the mice run (miss_run, $0200, through $003C); in the clock's demo the clock is shown instead ($001F)."
+   "text": "miss_begins: a food has reached the floor (from the column steps, through $06BA with B on lcd_1C). Clears the mouse at the far left (lcd_1C bit 0). In a game the mice run (miss_run, $0200, through $003C); in the clock's demo (skip_if_clock) the clock is shown instead ($001F)."
   },
   {
    "address": 31,
    "type": "line",
-   "text": "show_clock: show_time ($0115), which writes the hours and minutes into the digits and draws the screen. Then, unless flags_39 ($39) bit 1 is set ($0024-$002D, which never ran in a coverage run with no alarm ringing), sleep ($0030)."
+   "text": "show_clock: show_time ($0115), which writes the hours and minutes into the digits and draws the screen. While the alarm rings (flags_39 bit 1) it buzzes (t_buzz) until a quarter second into the second, waits until half a second (DTA, ADX 8), then shows the time again ($002B); otherwise straight on. Then sleep ($0030)."
   },
   {
    "address": 46,
@@ -1116,7 +1140,7 @@
   {
    "address": 48,
    "type": "line",
-   "text": "sleep: in a game (skip_if_idle returns plainly) another pass ($0000); this happens only in the clock's demo, where the column steps come back here. Out of a game: clears flags_3B ($3B) bit 2, flags_39 ($39) bit 3 and flags_38 ($38) bit 2, selects the R3 and R4 rows (A = 3 to ATR), and sleeps (CEND) until one of their buttons or the 1 Hz flag wakes the chip at $0000."
+   "text": "sleep: after a game over (skip_if_clock returns plainly) the chip does not sleep: another pass ($0000), until idle_mins runs out. In the clock: clears flags_3B ($3B) bit 2, flags_39 ($39) bit 3 and flags_38 ($38) bit 2, selects the R3 and R4 rows (A = 3 to ATR), and sleeps (CEND) until one of their buttons or the 1 Hz flag wakes the chip at $0000."
   },
   {
    "address": 60,
@@ -1161,7 +1185,7 @@
   {
    "address": 156,
    "type": "line",
-   "text": "step_due: compares the wait ($10, $11) with the period ($00, $01). With wait_lo equal to period_lo, period_hi's complement plus wait_hi plus C ($00A0); otherwise period_lo's complement plus wait_lo plus C ($00A3). A carry returns plainly, the sign that a step is due; no carry returns with a skip."
+   "text": "step_due: compares the wait ($10, $11) with the period ($00, $01). With wait_lo equal to period_lo, period_hi's complement plus wait_hi plus C ($00A0); otherwise period_lo's complement plus wait_lo plus C ($00A3). A carry returns plainly, the sign that a step is due; no carry returns with a skip. On the kit's model a step came after the period plus one counted passes: 23 at a game's start, period 1, 6, a quarter second apart (on 3 December 2026)."
   },
   {
    "address": 167,
@@ -1176,7 +1200,7 @@
   {
    "address": 192,
    "type": "line",
-   "text": "read_pad: reads the R3 row (A = $B to ATR), left on K4 and right on K3, and keeps what was down in flags_3B ($3B): bit 0 left, bit 1 right. A new press of left goes to move_left ($00E2) and a new press of right to move_right ($00EB), and returns plainly; with nothing new it returns with a skip. A press while the other button is held does not move the chef ($00E1, $00DD). With left held, right let go moves the chef left ($00CE, which ran only once in the coverage run); both held after left is $00CA, which never ran."
+   "text": "read_pad: reads the R3 row (A = $B to ATR), left on K4 and right on K3; flags_3B ($3B) bits 0 and 1 keep whether left and right were down at the last reading. A new press of left, with right not held, moves the chef left (move_left, $00E2), and a new press of right, with left not held, moves him right (move_right, $00EB). A press while the other button is held only sets its bit ($00CA, $00E1, $00DD); letting go of the held one then moves the chef toward the one still down ($00CE, $00D5). Returns plainly after a move and with a skip otherwise."
   },
   {
    "address": 226,
@@ -1206,7 +1230,7 @@
   {
    "address": 301,
    "type": "line",
-   "text": "delay: a wait of about half a second, which also keeps the time. wait_lo ($10) counts down from 15; for each count B's column runs down from 15 to 0, and for each column A counts from 0 to 16."
+   "text": "delay: a wait of about half a second (8,817 cycles on the kit's model). wait_lo ($10) counts down from 15; for each count B's column runs down from 15 to 0, and for each column A counts from 0 to 16."
   },
   {
    "address": 320,
@@ -1226,12 +1250,12 @@
   {
    "address": 413,
    "type": "line",
-   "text": "show_end: shared by show_time and show_score. With flags_39 ($39) bit 3 clear the screen is drawn at once ($01A0, which ran only while the time was being set). Otherwise, at a new minute (flags_39 bit 2, taken here) with the alarm on (bit 0) it compares the alarm ($34-$37) with the time ($01A6, which never ran in the coverage run); then the drawing (draw, $01BD)."
+   "text": "show_end: shared by show_time and show_score. With flags_39 ($39) bit 3 clear the screen is drawn at once ($01A0, in the power-on setting). Otherwise, at a new minute (flags_39 bit 2, taken here) with the alarm on (bit 0), it compares the alarm ($34-$37) with the time ($01A6): equal sets flags_39 bit 1, the alarm ringing ($01AD); different clears it ($01B0), so it rings for one minute. While it rings, the kettle stays lit and its steam (lcd_04 bit 3) shows in the first half of each second ($01B4). Then the drawing (draw, $01BD)."
   },
   {
    "address": 448,
    "type": "line",
-   "text": "clock_second: the clock, once a second, plays a step of its demo. With the far-right mouse shown (lcd_0A bit 1) the demo starts again ($01C5, $01C6: demo_reset, $030D). Otherwise flags_38 ($38) picks what this second does: bit 0 restarts the demo's food ($01CC, to $02D9); bit 3 a step of the food ($01D2, to step_body $0258); with neither, the demo's chef check ($01D5, to $028C)."
+   "text": "clock_second: the clock, once a second, plays a second of its demo. The first second after another mode is demo_start ($01C1). With the far-right mouse shown (lcd_0A bit 1) the demo starts again (new_screen, $01C5). Otherwise flags_38 ($38) picks the second: bit 0 flips every food up from its pan ($01CC, to $02D9) and sets bit 3; bit 3 a step of the food ($01D2, to step_body); with neither, catch_check ($01D5), which flips a food on the chef's pan or else walks him (demo_chef) and then runs a step."
   },
   {
    "address": 471,
@@ -1241,32 +1265,32 @@
   {
    "address": 473,
    "type": "line",
-   "text": "demo_chef: the demo's chef walks: toward column 4 when its pan place is lit (lcd_1B bit 2, $01DF), else toward the others (move_left $01E6, move_right $01E3); then he waits under a column whose food is falling. A mouse with a food (lcd_0C bit 3, lcd_1B bit 1) makes the demo's mice run ($01F4, to $0726). Then a step ($01D3)."
+   "text": "demo_chef: reached from catch_check when nothing was caught. In a game it goes back to the game's loop ($01DA, demo_to_loop). In the demo the chef walks one place: left from 4, right from 1, and from 2 or 3 where demo_pick says ($01FB). Then, unless all four mice with food are lit (lcd_0B bit 3, lcd_1B bit 1, lcd_1C bit 1, lcd_0C bit 3), a step ($01D3); with all four, demo_mice ($01F4)."
   },
   {
    "address": 503,
    "type": "line",
-   "text": "demo_start: flags_38 bit 1, out of a game, and flags_3B bit 3, four foods, then the demo's start ($01C6)."
+   "text": "demo_start: the clock's first second after another mode (skip_if_clock returned plainly): sets flags_38 bit 1, the clock shown, and flags_3B bit 3, four foods, then the demo's start ($01C6)."
   },
   {
    "address": 507,
    "type": "line",
-   "text": "demo_watch: on to $0710 on page $1C, which picks where the demo's chef goes."
+   "text": "demo_watch: on to demo_pick ($0710) on page $1C."
   },
   {
    "address": 512,
    "type": "line",
-   "text": "miss_run: the mouse that took the food runs to the right. Each round: show_score, tone_hi, delay (half a second), the time kept, and every mouse moves one place right ($020E-$021D: column 4's to the far right, column 3's to column 4's, column 2's to column 3's, column 1's to column 2's). When the far-right mouse is shown ($020A) it is cleared and, after another delay, the miss is counted ($0225) unless alpha reads low, the Infinite Lives pad held (TA at $0223). The third miss (LAX 3, TAM) ends the game ($022B): the marks, idle_mins 5, the score, a tone, and wake ($0000). Otherwise the food starts again ($0233, to $033C)."
+   "text": "miss_run: the mouse that took the food runs to the right. Each round: show_score, tone_long, delay (half a second), the time kept, and every mouse moves one place right ($020E-$021D: column 4's to the far right, column 3's to column 4's, column 2's to column 3's, column 1's to column 2's). When the far-right mouse is shown ($020A) it is cleared and, after another delay, the miss is counted ($0225) unless alpha reads low, the Infinite Lives pad held (TA at $0223). The third miss (LAX 3, TAM) ends the game ($022B): the marks, idle_mins 5, the score, a tone, and wake ($0000). Otherwise the food starts again ($0233, to $033C)."
   },
   {
    "address": 565,
    "type": "line",
-   "text": "click: a short burst on R1, A counting 0 to 15 written by ATR for B's columns 5 to 7: the step's sound."
+   "text": "click: the step's sound, a short burst: A counts 0 to 15 and is written to the R pins (ATR) at each count, R1 changing every 4 cycles, for B's columns 5 to 7: 48 changes in about 200 cycles."
   },
   {
    "address": 576,
    "type": "line",
-   "text": "catch_point: a catch. Sets flags_3A bit 3, so the pan stays up for the next step. Out of a game it goes back to the clock ($0244). In a game it counts a pass (count_wait) and adds 1 to the score in decimal: units first, a carry going on to the tens and then the hundreds ($024D); past 999 is $024F, which never ran. Then best_check ($0500) on page $14, with A = 1 and B's column saying which digit changed."
+   "text": "catch_point: a catch. Sets flags_3A bit 3, so the pan stays up for the next step. In the clock's demo it goes back to the clock ($0244). In a game it counts a pass (count_wait) and adds 1 to the score in decimal: units first, a carry going on to the tens and then the hundreds ($024D). Past 999 the score is 000 and it goes on as at a new hundred ($024F, to $051D). Otherwise after_point ($0500) on page $14, through $0732 with A = 1 and B's column saying which digit changed."
   },
   {
    "address": 599,
@@ -1276,7 +1300,7 @@
   {
    "address": 600,
    "type": "line",
-   "text": "step_body: with flags_3A ($3A) bit 3 set (a pan just went up) it clears it and leaves the pans; otherwise lower_pans ($0063). With the chef at both 1 and 3 (the start's picture of three or four chefs) it moves left three times and right once, which leaves one chef, at 2, with his pan up ($0265-$0270). In a game the click ($0235); then col_step ($0698) through $027C."
+   "text": "step_body: with flags_3A ($3A) bit 3 set (a pan just went up) it clears it and leaves the pans; otherwise lower_pans ($0063). With the chef at both 1 and 3 (the start's picture of three or four chefs) it moves left three times and right once, which leaves one chef, at 2, with his pan up ($0265-$0270). In the clock's demo, cat_step ($027C). In a game, during the bonus (flags_3A bit 0) bonus_step ($055F) instead; otherwise the click ($0235) and cat_step ($0698)."
   },
   {
    "address": 640,
@@ -1296,7 +1320,7 @@
   {
    "address": 704,
    "type": "line",
-   "text": "game_start: with flags_3A ($3A) bit 1 clear, a new game: it waits while the game's button is still down (read_r4, $02CB), sets flags_3A bit 1, clears the score ($02CF: clear_down from $42) and sets the period to 1, 6 ($02D2-$02D6). With bit 1 set (after a miss) it waits half a second instead ($02C2). Then tone_lo, timekeep, and every food on its pan is flipped up (flip1 to flip3, and flip4 in Game B), flags_3A bit 3 and flags_4A bit 0 set ($02E3), and in a game the click, the score, and the game's loop ($02EF)."
+   "text": "game_start: with flags_3A ($3A) bit 1 clear, a new game: it waits while the game's button is still down (read_r4, $02CB), sets flags_3A bit 1, clears the score ($02CF: clear_down from $42) and sets the period to 1, 6 ($02D2-$02D6). With bit 1 set (after a miss) it waits half a second instead ($02C2). Then tone_short, timekeep, and every food on its pan is flipped up (flip1 to flip3, and flip4 in Game B), flags_3A bit 3 and flags_4A bit 0 set ($02E3), and in a game the click, the score, and the game's loop ($02EF)."
   },
   {
    "address": 751,
@@ -1316,12 +1340,12 @@
   {
    "address": 828,
    "type": "line",
-   "text": "miss_end: after a miss that did not end the game: tone_hi, then the new screen from $0313 (screen and wait cleared, the chefs and foods back on their pans)."
+   "text": "miss_end: after a miss that did not end the game: tone_long, then the new screen from $0313 (screen and wait cleared, the chefs and foods back on their pans)."
   },
   {
    "address": 832,
    "type": "line",
-   "text": "set_digit: a press of left or right while the time or the alarm is being set: left (period_lo bit 3, where read_r3 left the buttons) adds an hour (hour_up), right a minute (minute_up). Then back to the setting's loop ($03ED). Its first instruction, set_idle, runs only when reached from the power-on setting; from the alarm's setting the jump lands at $0341."
+   "text": "set_digit: a press of left or right, or a repeat, while the time or the alarm is being set. Sets idle_mins to 5 (set_idle); then left (period_lo bit 3, where read_r3 left the buttons) adds an hour (hour_up), right a minute (minute_up), which as at a new minute also takes 1 from idle_mins (minute_flag). Then back to the setting's loop ($03ED)."
   },
   {
    "address": 841,
@@ -1331,7 +1355,7 @@
   {
    "address": 852,
    "type": "line",
-   "text": "mode_change: a button of R4 was pressed (read_r4 left them in period_lo). Time (bit 0) goes to $0373 and the others to $0360. Leaving the power-on setting ($0358, flags_39 bit 3 clear) also restarts the second (IDIV, and TG clears the 1 Hz flag)."
+   "text": "mode_change: from mode_key, a button of R4 pressed in the clock or after a game over (read_r4 left the buttons in period_lo): Time (bit 0) goes to time_mode ($0373), the others to key_mode ($0360). The setting's loop comes in at $0358 instead: leaving the power-on setting (flags_39 bit 3 clear) restarts the second (IDIV clears the divider's low bits and TG the 1 Hz flag) before key_mode; leaving the alarm's setting goes straight to key_mode."
   },
   {
    "address": 864,
@@ -1366,7 +1390,7 @@
   {
    "address": 1007,
    "type": "line",
-   "text": "catch_ok: called by catch_check with A naming a column's next value of column ($2A). Out of a game (flags_38 bit 1) it returns with a skip, a catch. In a game it returns with a skip, a catch, when column differs from A, and plainly when they are equal, which is when that column's food has come down onto the pan in this very step."
+   "text": "catch_ok: called by catch_check with A naming a column's next value of column ($2A). In the clock's demo (flags_38 bit 1) it returns with a skip, a catch. In a game it returns with a skip, a catch, when column differs from A, and plainly when they are equal, which is when that column's food has come down onto the pan in this very step."
   },
   {
    "address": 1016,
@@ -1376,7 +1400,7 @@
   {
    "address": 1024,
    "type": "line",
-   "text": "skip_if_b: returns with a skip when flags_3B ($3B) bit 3 is set, that is in Game B and out of a game; returns plainly in Game A."
+   "text": "skip_if_b: returns with a skip when flags_3B ($3B) bit 3 is set, that is in Game B and the clock's demo; returns plainly in Game A."
   },
   {
    "address": 1028,
@@ -1436,12 +1460,17 @@
   {
    "address": 1068,
    "type": "line",
-   "text": "t_tone_hi: the call table's entry for tone_hi ($0480)."
+   "text": "t_tone_long: the call table's entry for tone_long ($0480)."
   },
   {
    "address": 1069,
    "type": "line",
-   "text": "t_tone_lo: the call table's entry for tone_lo ($0484, through $04BC)."
+   "text": "t_tone_short: the call table's entry for tone_short ($0484, through $04BC)."
+  },
+  {
+   "address": 1070,
+   "type": "line",
+   "text": "t_buzz: the call table's entry for buzz ($049C, through $04BD)."
   },
   {
    "address": 1071,
@@ -1476,7 +1505,7 @@
   {
    "address": 1077,
    "type": "line",
-   "text": "t_skip_if_idle: the call table's entry for skip_if_idle ($044F, through $047E)."
+   "text": "t_skip_if_clock: the call table's entry for skip_if_clock ($044F, through $047E)."
   },
   {
    "address": 1078,
@@ -1536,7 +1565,7 @@
   {
    "address": 1103,
    "type": "line",
-   "text": "skip_if_idle: returns with a skip when flags_38 ($38) bit 1 is set, that is out of a game: in the clock and its settings, and while a game is over."
+   "text": "skip_if_clock: returns with a skip when flags_38 ($38) bit 1 is set, that is while the clock and its demo are shown; returns plainly in a game, after a game over and in the settings."
   },
   {
    "address": 1110,
@@ -1571,12 +1600,12 @@
   {
    "address": 1152,
    "type": "line",
-   "text": "tone_hi: a tone. Writes A to the R pins (ATR) while A counts from 0 to 15 and B's column from 8 round to 8 again, sixteen rounds; R1, the buzzer, follows A's bit 0, so it changes every round. With C clear ($0480) a round is 8 cycles: 1,024 Hz for 2,048 cycles, an eighth of a second. tone_lo ($0484) sets C and starts B at column 0: five SKIPs a round instead of three, 10 cycles, about 819 Hz, for eight rounds of A, 1,280 cycles, about 0.08 s."
+   "text": "tone_long: a tone. Writes A to the R pins (ATR) while A counts from 0 to 15, R1, the buzzer, following A's bit 0, so it changes every round; B's column runs from 8 round to 8 again, sixteen counts of A. With C clear, as here, TC lets five SKIPs run in each round: 10 cycles, about 819 Hz, for 2,598 cycles, about 0.16 s. The misses' and the mice's beep."
   },
   {
    "address": 1156,
    "type": "line",
-   "text": "tone_lo: sets C and starts B at column 0, then the loop of tone_hi: the lower, shorter tone (tone_hi)."
+   "text": "tone_short: sets C and starts B at column 0, then tone_long's loop: with C set the TR at $0489 jumps over two of the SKIPs, so a round is 8 cycles, 1,024 Hz, for eight counts of A, 1,044 cycles, about 0.06 s. The catch's beep."
   },
   {
    "address": 1174,
@@ -1587,6 +1616,11 @@
    "address": 1176,
    "type": "line",
    "text": "clear_down: writes 0 to the cell B points at and to each one to its left in the same row, down to column 0 (EXCD until BL wraps)."
+  },
+  {
+   "address": 1180,
+   "type": "line",
+   "text": "buzz: the alarm's sound. Writes 0 and then 1 to the R pins (ATR), R1 being the buzzer, in a loop of eight cycles, 2,048 times a second, until the divider's bits 11-14 (DTA) reach 4, a quarter second into the second."
   },
   {
    "address": 1189,
@@ -1631,7 +1665,7 @@
   {
    "address": 1280,
    "type": "line",
-   "text": "after_point: A is 1 and B's column says which digit of the score changed last. A new ten (column 1, TABL) takes 1 from period_hi ($01), so each ten points shortens the wait between steps by a pass ($0502-$050C); a new hundred (column 0) is $051B; both then best_check."
+   "text": "after_point: A is 1 and B's column says which digit of the score changed last. A new ten (column 1, TABL) takes 1 from the period, period_lo and period_hi read as one number ($0502-$050C), but never below 6: a period of 5 is set back to 6 ($0511-$0516). So each ten points shortens the wait between steps by one pass. A new hundred (column 0, $051B) adds 7 to the period (A = 7 through $0407, the add in count_wait) and slows the game again; at 900 the skipped LAX 7 lets the LAX 0 after it load, so the period stays as it is. At 200 and 500 ($0522-$052C) it sets flags_3A bit 0, the bonus. Then best_check."
   },
   {
    "address": 1325,
@@ -1641,7 +1675,12 @@
   {
    "address": 1354,
    "type": "line",
-   "text": "catch_sound: with flags_3A bit 0 clear, as it was all through the coverage run, clears it, draws the score (show_score), plays tone_lo, the catch's sound, and goes back to the game's loop ($02EF)."
+   "text": "catch_sound: the bonus (flags_3A bit 0, set at 200 and 500) goes on only while a miss is shown (the first mark, lcd_19 bit 3): then bonus_count ($33) is set to 11 and the flag kept ($0550); with no miss the flag is cleared ($0555). Then the score drawn (show_score), tone_short, the catch's sound, and back to the game's loop ($02EF)."
+  },
+  {
+   "address": 1375,
+   "type": "line",
+   "text": "bonus_step: a step of the bonus, run by step_body instead of the click, the cat and the food, so everything stands still. The miss marks are put out when the first is lit ($0562) and lit again (tone_long, show_misses, $0568) when it is not; bonus_count ($33) goes down by one (through $040C, the add in count_wait with A = 15), and when it reaches 0 the bonus ends and the misses are cleared ($0573). Eleven steps in all. Then moved_draw ($066A)."
   },
   {
    "address": 1408,
@@ -1671,7 +1710,7 @@
   {
    "address": 1637,
    "type": "line",
-   "text": "col_end: in a game, on to moved_draw ($03F8, through $0289): the screen drawn and the catch checked. In the demo, show_clock ($001F)."
+   "text": "col_end: except in the clock's demo, on to moved_draw ($03F8, through $0289): the screen drawn and the catch checked. In the demo, show_clock ($001F)."
   },
   {
    "address": 1688,
@@ -1706,12 +1745,12 @@
   {
    "address": 1808,
    "type": "line",
-   "text": "demo_pick: where the demo's chef goes. At 3 he goes right when column 4's food is on its pan; elsewhere right when column 3's food is on its pan ($0717), left when column 1's is ($071C); otherwise random's A decides ($0722: 9 or more right, less left)."
+   "text": "demo_pick: where the demo's chef goes from 2 or 3. At 3 he goes right when column 4's food is on its pan ($0713); at 2 right when column 3's food is on its pan ($0717) and left when column 1's is ($071C). Otherwise random's A decides ($0722): 9 or more right, less left."
   },
   {
    "address": 1830,
    "type": "line",
-   "text": "demo_mice: in the demo a food that falls is not followed by a run: the mice with food (lcd_0C bit 3, lcd_1B bit 1, lcd_1C bit 1, lcd_0B bit 3) are cleared and the far-right mouse (lcd_0A bit 1) is lit at once; the next second starts the demo again (clock_second). Then show_clock ($0667)."
+   "text": "demo_mice: in the demo a fallen food stays with its mouse, and its column is passed over, until all four have fallen; then this clears the four mice with food (lcd_0C bit 3, lcd_1B bit 1, lcd_1C bit 1, lcd_0B bit 3) and lights the far-right mouse (lcd_0A bit 1), and the next second starts the demo again (clock_second). Then show_clock ($0667)."
   },
   {
    "address": 1842,
@@ -1721,7 +1760,7 @@
   {
    "address": 4096,
    "type": "line",
-   "text": "period_lo ($00): with period_hi ($01), the number of passes of the game's wait between two steps (step_due compares it with wait_hi:wait_lo). Out of a game, read_r4 leaves the last buttons of the R4 row read here."
+   "text": "period_lo ($00): with period_hi ($01), the number of passes of the game's wait between two steps (step_due compares it with wait_hi:wait_lo). read_r4 and read_r3 also leave the buttons they read here, so game_start sets the period again for each game."
   },
   {
    "address": 4100,
@@ -1834,14 +1873,34 @@
    "text": "best_b ($30-$32): the best score of Game B, hundreds to units, kept until power on or ACL."
   },
   {
+   "address": 4147,
+   "type": "line",
+   "text": "bonus_count ($33): the steps left of the bonus at 200 and 500, set to 11 (catch_sound) and counted down by bonus_step."
+  },
+  {
    "address": 4148,
    "type": "line",
    "text": "alarm ($34-$37): the alarm's time, hours' tens to minutes' units, as time ($24-$27). It is swapped into time's place while the alarm is shown or set (swap_alarm)."
   },
   {
+   "address": 4152,
+   "type": "line",
+   "text": "flags_38 ($38): bit 0 the demo's food is to be flipped up next second (new_screen, clock_second); bit 1 the clock shown (skip_if_clock), set at the clock's first second (demo_start) and cleared when a button of R4 changes the mode; bit 2 set by Time (time_mode); bit 3 the demo's next second is a step."
+  },
+  {
+   "address": 4153,
+   "type": "line",
+   "text": "flags_39 ($39): bit 0 the alarm on, the kettle (alarm_key flips it); bit 1 the alarm ringing (show_end); bit 2 a new minute (minute_flag sets it, show_end takes it); bit 3 the alarm's setting (alarm_key)."
+  },
+  {
+   "address": 4154,
+   "type": "line",
+   "text": "flags_3A ($3A): bit 0 the bonus at 200 and 500; bit 1 a game is under way, so the start after a miss keeps the score (game_start); bit 2 the colon (show_time sets it, show_score clears it); bit 3 a pan has just gone up and stays up for one step (catch_point, step_body)."
+  },
+  {
    "address": 4155,
    "type": "line",
-   "text": "flags_3B ($3B): bit 3 set in Game B and out of a game, clear in Game A (skip_if_b)."
+   "text": "flags_3B ($3B): bit 0 left held, bit 1 right held (read_pad); bit 2 a button of the setting held (first_press, alarm_key); bit 3 four foods: set in Game B and the clock's demo, clear in Game A (skip_if_b)."
   },
   {
    "address": 4156,
@@ -1856,7 +1915,12 @@
   {
    "address": 4169,
    "type": "line",
-   "text": "idle_mins ($49): 0 out of a game. Set to 5 when a game starts (set_idle); once the game is over it drops by one at each new minute, and at 0 the unit goes back to the clock."
+   "text": "idle_mins ($49): 0 in the clock. Set to 5 by set_idle: when a button of R4 changes the mode (key_mode), when a game is over (miss_run), at the alarm's button and at each press of the setting (set_digit). It drops by one at each new minute (minute_flag), including a minute added by the setting, and while a game is over or the alarm is being set, 0 sends the unit back to the clock."
+  },
+  {
+   "address": 4170,
+   "type": "line",
+   "text": "flags_4A ($4A): bit 0 set at a game's start and after a miss (game_start), cleared at the next step: until then game_loop does not read left and right."
   }
  ]
 }
