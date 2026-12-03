@@ -22,3 +22,26 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   columns' order (column ($2A) 1 is column 3 and 2 is column 2), and
   which way the carry runs at timekeep's $04F8 (minute_flag runs once a
   minute, not once a second).
+
+## 3 December 2026: the coverage run, the sample, the port and the pages
+
+- A look-ahead player (`work/tools/auto.js`, on copies of the chip)
+  reached 999 in Game A with no miss, and with it every instruction but
+  the pages' last bytes, power on's two waits, a score equal to the best
+  and a few paths around Time held. Four notes still said "never ran"
+  from the first, random run; the sample's checker found one, and the
+  rest were found by checking every such phrase against the last run.
+- The sample (seed 20261203, claude-fable-5-2) found 6 of 60 wrong; all
+  are corrected, with the beliefs behind them searched for elsewhere.
+- The port was written routine by routine from the listing in three
+  files (`work/pages/port_head.js`, `port_p0.js`, `port_p1.js`). Its
+  first lockstep run agreed for 19,077 checkpoints, 143 s of the chip,
+  and parted at a TG: the port counted the instruction's cycle before
+  reading the 1 Hz flag. With TG, DTA, IDIV and ATR applied before their
+  cycle, every session has passed since. Writing it found show_end's test
+  of the alarm's setting read the wrong way round in the notes.
+- The segment extractor from Fire found 11 of 72 segments in Chef's SVG,
+  whose titles sit on paths and whose layers are translated; it now takes
+  both.
+- The kit's server now reads an unwired alpha or beta as 1, as MAME
+  does, so Chef boots without a dummy button on beta.

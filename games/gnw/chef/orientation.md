@@ -24,9 +24,9 @@ with nothing to work around.
 2. Load it and name the buttons, from MAME's driver block for FP-24
    (`work/boot.py` does steps 2 to 4). Chef has no left and right on
    alpha and beta: they are on the R3 row. Alpha is the Infinite Lives
-   test pad, active low, and beta is not wired. Both must read high, or
-   power-on waits for ever ($03CA and $03D0), so both are wired "low"
-   with no button pressed:
+   test pad, active low, and nothing is wired to beta. power_on waits
+   while either reads low ($03CA, $03D0); the kit's server reads a pin no
+   button names as 1, as MAME does, so only alpha is named:
 
    ```python
    import sys, os; sys.path.insert(0, "kit/gnw")
@@ -35,8 +35,7 @@ with nothing to work around.
    m.rom(os.path.abspath("games/gnw/chef/work/gnw_chef.zip"))
    m.wiring(buttons={"time": "R4.K1", "game_b": "R4.K2", "game_a": "R4.K3",
                      "alarm": "R4.K4", "right": "R3.K3", "left": "R3.K4",
-                     "cheat": "alpha", "b_pin": "beta", "acl": "acl"},
-            low=["alpha", "beta"])
+                     "cheat": "alpha", "acl": "acl"}, low=["alpha"])
    ```
 
 3. Power on lights every segment and starts the time's setting. Run 2 s,

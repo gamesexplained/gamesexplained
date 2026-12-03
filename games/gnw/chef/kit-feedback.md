@@ -7,35 +7,33 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `60-verify`: "A wrong comment is usually one belief written down more than once": after the sample found one stale "never ran", I checked every "never ran" in the notes against the last coverage run and corrected three more.
+- `steps`: "A branch that runs only when an input changes between two readings with no checkpoint between them cannot be reached": the play test lists read_r4's empty second reading ($0466) as unreachable and names the states the sessions do reach instead.
+- `gnw-reference`: "read the driver before taking a skip as": Chef's driver names no left and right on alpha and beta at all, and its BA port is the Infinite Lives pad, active low; the boot script and the port's pins follow the driver, not the earlier games.
+- `steps`: "Yield on every loop the program can stay in while a button is held": the port yields in the wait for a game's button to be let go, in Time held and in power on's two waits, as well as in the game's and the setting's loops.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/gnw/gnw_server.mjs`: a pin no button is wired to reads 1, as MAME reads a port the driver leaves out. Chef waits at power on while beta reads low and wires nothing to beta, so with the server reading 0 the unit never left its first screen.
+- `kit/skills/gnw/gnw-reference/SKILL.md`: under "The buttons", a pin the driver leaves out reads 1 in MAME, and a game may wait on one at power on; the kit's server does the same.
+- `kit/skills/gnw/steps/SKILL.md`: the `simulator` row says to clear `halt` as well as setting `pc`, `rsub`, `stack` and `skip` to run one routine alone, since a copy of a sleeping chip runs nothing until it wakes. It would have mattered for `games/gnw/fire`, whose `test_speed.js` clears it, as do Octopus's, Parachute's and Popeye's tests. Lesson: `kit/lessons/2026-12-03-chef.md`.
+- `kit/lessons/2026-12-03-chef.md`: the two lessons above.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **A "never ran" outlives the coverage run it was read from.** The notes were written after a first coverage run with random play; a later run with the look-ahead player reached the places four of them said never ran, and the sample's checker found one of them by reading `cover.json`. The comments read as right because they had been right. A skill could say, in `50-coverage`: "A 'never ran' names a coverage run: check each one against the last run before the sample is drawn." Fire's notes had such comments too ("which never ran in a coverage run of every mode"), but none was found wrong there, so this game is the only one the failure can be named for.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+The server reading an unwired alpha or beta as 1, which this branch makes it do, would have saved the first fifteen minutes; after that the port and its lockstep took the longest, as they should.
+
+## Notes for the next run
+
+- **TG, DTA, IDIV and ATR act before their cycle is counted.** A port that charges an instruction's cycle and then applies its effect parts from the chip whenever the divider wraps during that cycle. The lockstep found it at once (the 1 Hz flag set in the port and not in the chip, 143 s in), and Parachute's `agent-history.md` records the same; the port's `TG(a)` helper applies the effect first.
+- **MAME's SVG for Chef keeps its titles on paths, and two layers and eleven groups carry `translate` transforms.** The segment extractor copied from Fire (`work/tools/segs.py`, not committed) found 11 of 72 segments until it took titles from paths as well as groups and applied the translations.
+- **A sleeping copy.** See the lesson; the symptom was every routine timed at the same 10,132 cycles.
+- macOS 27.0.1 on Apple silicon, Python 3.9.6, Node 24.18.0, Google Chrome (the Mac's own) for the pictures; check-emulator 9 of 9 on 3 December 2026.

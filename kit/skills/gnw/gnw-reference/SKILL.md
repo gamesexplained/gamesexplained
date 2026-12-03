@@ -184,6 +184,10 @@ loads a different value; that is how a table of values is written.
 - **Alpha** and **beta**, two inputs of their own, are usually the left
   and right controls: `TA` skips when alpha is high, `TB` when beta is.
   A unit's driver block names them (`BA` for alpha, `B` for beta).
+- A pin the driver's ports leave out reads 1: MAME reads an alpha or a
+  beta with no port as high (`sm510base.cpp`, `m_read_ba(*this, 1)` and
+  `m_read_b(*this, 1)`), and a game may wait on one at power on. The
+  kit's server reads a pin no button is wired to the same way.
 - **ACL** is the reset button, wired to the chip's reset.
 - A row a unit never wires, or wires to a test pad, can still be read: it
   is how the units' hidden cheats work.
