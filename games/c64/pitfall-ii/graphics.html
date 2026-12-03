@@ -1,0 +1,178 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitfall II: Lost Caverns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pf-two img{width:100%;image-rendering:pixelated;display:block}
+.pf-cv{max-width:100%;image-rendering:pixelated;display:block}
+.pf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.pf-tab{border-collapse:collapse;width:100%;font-size:14px}
+.pf-tab td,.pf-tab th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.pf-tab tr.pf-sel{background:var(--hl)}
+.pf-out{font-family:var(--fm);font-size:14px;margin-top:10px}
+.pf-cast{display:flex;flex-wrap:wrap;gap:14px}
+.pf-cast figure{margin:0;text-align:center;font-size:13px;width:96px}
+@media (max-width:700px){.pf-two{grid-template-columns:1fr}:root{--gx:18px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Activision</p>
+  <h1>Pitfall II: Lost Caverns</h1>
+  <p class="sub">Every shape the game stores for the things that move, drawn from the cartridge's packed sprites, which the game stores facing right and mirrors at start.</p>
+</header>
+<main class="wrap">
+<section>
+  <p class="fig">01 · Harry</p>
+  <h2 class="t">Harry's 26 poses, as his states play them</h2>
+  <div class="plate"><div class="pf-cast" id="pf-harry"></div>
+  <p class="cap">Each group plays at the game's pace: the run changes pose every 4 frames (<code>st_walk_r</code>), the swim every 8 (<code>st_swim_r</code>), the climb every 8 frames as he moves (<code>st_ladder</code>). Shapes $38 to $51, the odd ones the left-facing mirror images the start-up made.</p></div>
+</section>
+<section>
+  <p class="fig">02 · The cast</p>
+  <h2 class="t">The creatures and the treasures</h2>
+  <div class="plate"><div class="pf-cast" id="pf-cast"></div>
+  <p class="cap">Each in its game colour, flipping between its two frames on the bit of the creatures' clock the game uses (<code>creature_flap</code>, <code>item_flap</code>). The frog's two poses come from its jump (<code>fly_heights</code>); the eel's colour is random each frame, as the game takes it from the SID's third oscillator.</p></div>
+  <p>The waterfall in the upper river is an item, type 7, drawn with the sprite stretched to twice its height (<code>band_sprites</code>). Harry cannot pick it up: <code>check_hits</code> ignores an item of type 7. The floor slab, shape $36, is the piece sprite 3 lays over a floor.</p>
+</section>
+<section>
+  <p class="fig">03 · Every shape</p>
+  <h2 class="t">All 102 sprite shapes in the video bank</h2>
+  <div class="plate"><canvas id="pf-sheet" class="pf-cv"></canvas>
+  <p class="cap">Shapes $00 to $65 as <code>unpack_sprites</code> leaves them at <code>$4000</code>, from 51 packed records at <code>$ABCB</code>: each record's shape and, after it, its mirror image. Shapes $52 to $65 are the credits and the Activision logo, hi-res sprites, here drawn in multicolour like the rest, and their mirror images are never shown. Shapes $00, $01, $24, $25, $2C, $2D, $30 and $31 are blank.</p></div>
+</section>
+<section>
+  <p class="fig">04 · The credits</p>
+  <h2 class="t">The attract screen's credits are sprites</h2>
+  <div class="plate"><canvas id="pf-credits" class="pf-cv"></canvas>
+  <p class="cap">The two bottom sprites as the attract screen shows them, hi-res and twice as wide, copied from the five credit sources a byte at a time by <code>roll_credits</code>. In play the same two sprites show the Activision logo (shapes $54 and $52).</p></div>
+</section>
+<section>
+  <p class="fig">05 · The screen</p>
+  <h2 class="t">One character set draws the jungle, the caves and the river</h2>
+  <div class="plate"><canvas id="pf-chars" class="pf-cv"></canvas>
+  <p class="cap">The 256 characters at <code>$B3C1</code>, copied to <code>$7000</code> at start, in the cavern's colours: orange, brown, blue, and black from colour RAM. The score's ten digits at <code>$BF7E</code> are below them, one byte wide and 13 lines tall, which <code>draw_score</code> copies into a column of the score's two sprites.</p></div>
+  <p>The screen is multicolour text, with its colours changed per band by the raster interrupt (<a href="index.html">How it works</a>). Every band of the cavern is built from 40-character rows of this set (<a href="levels.html">Map</a>).</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* pf-build */
+// The game's own start-up code run on the kit's 6502 (C64Cpu) over a copy of the listing's memory:
+// $80AC-$822D of cold_start copies the character set from $B3C1 to $7000, unpacks the sprite shapes
+// into $4000-$597F (unpack_sprites) and builds the base rows and the 64 row strips at $1000-$1AEF
+// (build_rows). None of those is in the listing, which holds the cartridge as the loader hands it over.
+function pfBuild(ram, C64Cpu) {
+  const m = ram.slice();
+  const stop = (a) => { throw new Error('chip $' + a.toString(16)); };
+  const cpu = new C64Cpu.CPU(m, { port: 0x06, io: { read: stop, write: stop } });
+  cpu.pc = 0x80AC;
+  cpu.run({ until: 0x822E, maxSteps: 3000000 });
+  return m;
+}
+// end of pfBuild
+/* pf-draw */
+// Draws one band of the cavern, 40 x 6 characters, as draw_row does: the template of map_template's
+// row trow and column col ($A9E3), the six strip addresses of the template ($A7BB, 12 bytes each; an
+// odd address is the river surface's, the same strip), each 40 characters of the character set at
+// $7000 in multicolour. The colours are the ones band_sprites sets for that row: $D021 light green
+// ($0D) for template rows 0-2, orange (8) below; $D022 brown (9); $D023 green (5) to row 3, blue (6)
+// below; colour RAM 8 everywhere (black, multicolour).
+function pfBand(ctx, m, trow, col, ox, oy, s) {
+  const P = C64.PAL, t = m[0xA9E3 + trow * 8 + col] & 0x3F;
+  const cols = [P[trow >= 3 ? 8 : 13], P[9], P[trow >= 4 ? 6 : 5], P[0]];
+  const cs = m.subarray(0x7000, 0x7800);
+  for (let r = 0; r < 6; r++) {
+    const a = (m[0xA7BB + t * 12 + r * 2] | m[0xA7BC + t * 12 + r * 2] << 8) & 0xFFFE;
+    for (let x = 0; x < 40; x++) C64.drawGlyphMC(ctx, cs, m[a + x], ox + x * 8 * s, oy + r * 8 * s, s, cols);
+  }
+  return t;
+}
+// end of pfBand
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64Cpu === 'undefined') { $('pf-harry').textContent = 'This page runs on the site\'s shared scripts; it works in the built site.'; return; }
+  C64.load('listing.json').then((L) => {
+    const r = L.ram, m = pfBuild(r, C64Cpu), P = C64.PAL;
+    const shape = (n) => m.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63);
+    const fig = (box, label) => { const f = document.createElement('figure'), cv = document.createElement('canvas'); cv.className = 'pf-cv'; f.append(cv, Object.assign(document.createElement('div'), { textContent: label })); box.appendChild(f); return C64.canvas(cv, 96, 84); };
+    // Harry: [label, shapes, frames per pose]
+    const H = [['standing', [0x42], 1], ['running', [0x3A, 0x3C, 0x3E, 0x40], 4], ['jumping, falling', [0x38], 1], ['stepping onto a ladder', [0x44], 1], ['climbing', [0x46, 0x47], 8], ['swimming', [0x48, 0x4A, 0x4C, 0x4E], 8], ['hanging from the balloon', [0x50], 1]];
+    const hs = H.map((h) => [h, fig($('pf-harry'), h[0]), fig($('pf-harry'), h[0] + ', left')]);
+    const C = [['scorpion', 1, 0], ['bat', 2, 0], ['balloon', 3, 0], ['rat', 4, 0], ['condor', 5, 0], ['frog', 6, 0], ['eel', 7, 0], ['Quickclaw', 1, 1], ['Rhonda', 2, 1], ['gold bar', 3, 1], ['Raj diamond', 5, 1], ['cross', 6, 1], ['waterfall', 7, 1], ['floor slab', -1, 2]];
+    const cs = C.map((c) => [c, fig($('pf-cast'), c[0])]);
+    let tick = 0;
+    (function anim() {
+      tick = (tick + 1) & 255;
+      for (const [h, a, b] of hs) for (const [ctx, d] of [[a, 0], [b, 1]]) {
+        ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 96, 84);
+        C64.drawSpriteMC(ctx, shape(h[1][((tick / h[2]) | 0) % h[1].length] + d), 0, 0, 4, P[5], P[8], P[9]);
+      }
+      for (const [c, ctx] of cs) {
+        ctx.fillStyle = c[1] === 7 && c[2] === 0 ? P[6] : P[0]; ctx.fillRect(0, 0, 96, 84);
+        let n, col, ey = 1;
+        if (c[2] === 0) { n = r[0xA367 + c[1]] + ((r[0xA36F + c[1]] & tick) ? 2 : 0); col = c[1] === 7 ? (Math.random() * 2 | 0) : r[0xA387 + c[1]]; if (c[1] === 6) n = r[0xA367 + 6] + ((tick >> 5) & 1) * 2; }
+        else if (c[2] === 1) { n = r[0xA38F + c[1]] + ((r[0xA39F + c[1]] & tick) ? 2 : 0); col = r[0xA397 + c[1]]; if (c[1] === 7) ey = 2; }
+        else { n = 0x36; col = 8; }
+        C64.drawSpriteMC(ctx, shape(n), 0, 0, ey === 2 ? 2 : 4, P[col], P[8], P[9], ey === 2 ? 2 : 1, ey);
+      }
+      setTimeout(() => requestAnimationFrame(anim), 20);
+    })();
+    // every shape
+    const sh = C64.canvas($('pf-sheet'), 16 * 52, 7 * 50);
+    sh.fillStyle = '#000'; sh.fillRect(0, 0, 16 * 52, 7 * 50); sh.font = '10px monospace';
+    for (let n = 0; n < 0x66; n++) {
+      const x = (n % 16) * 52, y = (n / 16 | 0) * 50;
+      C64.drawSpriteMC(sh, shape(n), x + 2, y, 2, P[n >= 0x52 ? 1 : 5], P[8], P[9]);
+      sh.fillStyle = '#ffeb3b'; sh.fillText('$' + n.toString(16).toUpperCase().padStart(2, '0'), x + 2, y + 48);
+    }
+    // the credits: the five sources, as the bottom sprites show them (sprite 1 left, sprite 0 right, x-expanded)
+    const srcL = [0x5600, 0x5800, 0x5900, 0x5700, 0x5500], srcR = [0x5580, 0x5780, 0x5880, 0x5680, 0x5480];
+    const cr = C64.canvas($('pf-credits'), 2 * 96 * 2, 5 * 50);
+    cr.fillStyle = '#000'; cr.fillRect(0, 0, 384, 250);
+    for (let i = 0; i < 5; i++) {
+      C64.drawSprite(cr, m.subarray(srcL[i], srcL[i] + 63), 0, i * 50 + 4, 2, P[1], 2, 1);
+      C64.drawSprite(cr, m.subarray(srcR[i], srcR[i] + 63), 192, i * 50 + 4, 2, P[1], 2, 1);
+    }
+    // characters and digits
+    const ch = C64.canvas($('pf-chars'), 32 * 18, 8 * 18 + 40);
+    ch.fillStyle = P[8]; ch.fillRect(0, 0, 32 * 18, 8 * 18);
+    for (let c = 0; c < 256; c++) C64.drawGlyphMC(ch, r.subarray(0xB3C1, 0xBBC1), c, (c % 32) * 18, (c >> 5) * 18, 2, [P[8], P[9], P[6], P[0]]);
+    ch.fillStyle = '#000'; ch.fillRect(0, 8 * 18, 32 * 18, 40);
+    for (let d = 0; d < 10; d++) for (let y = 0; y < 13; y++) { const b = r[0xBF7E + d * 13 + y]; for (let x = 0; x < 8; x++) if (b & (0x80 >> x)) { ch.fillStyle = P[1]; ch.fillRect(4 + d * 24 + x * 2, 8 * 18 + 6 + y * 2, 2, 2); } }
+  }).catch((e) => console.error(e));
+})();
+</script>

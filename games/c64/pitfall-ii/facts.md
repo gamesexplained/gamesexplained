@@ -150,6 +150,9 @@ All from `work/play.vsf` in VICE v4.0.0 (PAL), 3 December 2026.
   the stick clears it. RESTORE ends at `$8009` (`work/live_keys.py`). *live*
 - Idle (`work/live_idle.py`): `idle_lo` counts up once every 256 frames;
   at 35,000 frames without input all three voices' gates were off. *live*
+- Idle to the end (`work/live_blank.py`, warp): at 262,000 frames without
+  input `idle_hi` became $80 and `$D011` read $07, display off: the screen
+  blanks after 4 x 65,536 frames, about 87 minutes on PAL. *live*
 - A score of 0: four minutes of random play brought the score to 0, and
   the game went on with Harry standing (no game over). *live*
 - The rebuilt frame (`frame.py compare`, `work/frame-play.json`): 104,447
