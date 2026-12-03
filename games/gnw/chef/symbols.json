@@ -1170,7 +1170,7 @@
   {
    "address": 99,
    "type": "line",
-   "text": "lower_pans: puts down the first pan it finds up, from chef 1 to chef 4: the pan up cleared (lcd_08 bit 3, lcd_18 bit 2, lcd_0A bit 2, lcd_1A bit 0) and the pan down set (lcd_0C bit 1, lcd_1C bit 3, lcd_0B bit 1, lcd_1B bit 3), then returns. Chef 4's ($007C) never ran in the coverage run. With no pan up it returns at $007B."
+   "text": "lower_pans: puts down the first pan it finds up, from chef 1 to chef 4: the pan up cleared (lcd_08 bit 3, lcd_18 bit 2, lcd_0A bit 2, lcd_1A bit 0) and the pan down set (lcd_0C bit 1, lcd_1C bit 3, lcd_0B bit 1, lcd_1B bit 3), then returns. Chef 4's is at $007C. With no pan up it returns at $007B."
   },
   {
    "address": 128,
@@ -1200,7 +1200,7 @@
   {
    "address": 192,
    "type": "line",
-   "text": "read_pad: reads the R3 row (A = $B to ATR), left on K4 and right on K3; flags_3B ($3B) bits 0 and 1 keep whether left and right were down at the last reading. A new press of left, with right not held, moves the chef left (move_left, $00E2), and a new press of right, with left not held, moves him right (move_right, $00EB). A press while the other button is held only sets its bit ($00CA, $00E1, $00DD); letting go of the held one then moves the chef toward the one still down ($00CE, $00D5). Returns plainly after a move and with a skip otherwise."
+   "text": "read_pad: reads the R3 row (A = $B to ATR), left on K4 and right on K3; flags_3B ($3B) bits 0 and 1 keep whether left and right were down at the last reading. A new press of left, with right not held, moves the chef left (move_left, $00E2), and a new press of right, with left not held, moves him right (move_right, $00EB). A new press while the other button is held only sets its bit ($00CA for right, $00DE-$00E1 for left); letting go of the held one then moves the chef toward the one still down ($00CE, $00D5). Returns plainly after a move and with a skip otherwise."
   },
   {
    "address": 226,
@@ -1250,7 +1250,7 @@
   {
    "address": 413,
    "type": "line",
-   "text": "show_end: shared by show_time and show_score. With flags_39 ($39) bit 3 clear the screen is drawn at once ($01A0, in the power-on setting). Otherwise, at a new minute (flags_39 bit 2, taken here) with the alarm on (bit 0), it compares the alarm ($34-$37) with the time ($01A6): equal sets flags_39 bit 1, the alarm ringing ($01AD); different clears it ($01B0), so it rings for one minute. While it rings, the kettle stays lit and its steam (lcd_04 bit 3) shows in the first half of each second ($01B4). Then the drawing (draw, $01BD)."
+   "text": "show_end: shared by show_time and show_score. In the alarm's setting (flags_39 bit 3) the screen is drawn at once ($01A0). Otherwise, at a new minute (flags_39 bit 2, taken here) with the alarm on (bit 0), it compares the alarm ($34-$37) with the time ($01A6): equal sets flags_39 bit 1, the alarm ringing ($01AD); different clears it ($01B0), so it rings for one minute. While it rings the kettle and, in the first half of each second, its steam (lcd_04 bit 3) are lit ($01B4). Then the drawing (draw, $01BD)."
   },
   {
    "address": 448,
@@ -1280,7 +1280,7 @@
   {
    "address": 512,
    "type": "line",
-   "text": "miss_run: the mouse that took the food runs to the right. Each round: show_score, tone_long, delay (half a second), the time kept, and every mouse moves one place right ($020E-$021D: column 4's to the far right, column 3's to column 4's, column 2's to column 3's, column 1's to column 2's). When the far-right mouse is shown ($020A) it is cleared and, after another delay, the miss is counted ($0225) unless alpha reads low, the Infinite Lives pad held (TA at $0223). The third miss (LAX 3, TAM) ends the game ($022B): the marks, idle_mins 5, the score, a tone, and wake ($0000). Otherwise the food starts again ($0233, to $033C)."
+   "text": "miss_run: the mouse that took the food runs to the right. First show_score, tone_long and one delay (half a second, $0204). Then each round: the time kept; when the far-right mouse is not yet shown ($020A), every mouse moves one place right ($020E-$021D: column 4's to the far right, column 3's to column 4's, column 2's to column 3's, column 1's to column 2's), the time kept again, show_score and tone_long ($0206), a round of about 0.18 s. When the far-right mouse is shown it is cleared and, after another delay, the miss is counted ($0225) unless alpha reads low, the Infinite Lives pad held (TA at $0223). The third miss (LAX 3, TAM) ends the game ($022B): the marks, idle_mins 5, the score, a tone, and wake ($0000). Otherwise the food starts again ($0233, to $033C)."
   },
   {
    "address": 565,
@@ -1370,7 +1370,7 @@
   {
    "address": 896,
    "type": "line",
-   "text": "set_loop: the time's setting (after power on or ACL) and the alarm's (flags_39 bit 3). show_time draws the time. In the alarm's setting the alarm is swapped back out of time's place, the time kept, and once idle_mins has reached 0, five minutes on, the unit goes back to the clock ($0389, which never ran in the coverage run). In the power-on setting the steam and the kettle are lit ($038F). A button of R4 goes to mode_change ($03BD, $0358); left or right to $03A6; with neither, a held left or right is let go ($03A0)."
+   "text": "set_loop: the time's setting (after power on or ACL) and the alarm's (flags_39 bit 3). show_time draws the time. In the alarm's setting the alarm is swapped back out of time's place, the time kept, and once idle_mins has reached 0, five minutes on, the unit goes back to the clock ($0389). In the power-on setting the steam and the kettle are lit ($038F). A button of R4 goes to mode_change ($03BD, $0358); left or right to $03A6; with neither, a held left or right is let go ($03A0)."
   },
   {
    "address": 934,
@@ -1395,7 +1395,7 @@
   {
    "address": 1016,
    "type": "line",
-   "text": "moved_draw: after a move: show_score draws the screen, then catch_check ($028B, with a pass counted) unless flags_3A bit 0 is set ($03FE, which never ran)."
+   "text": "moved_draw: after a move, and after each column's step in a game: show_score draws the screen, then a pass is counted and catch_check runs ($028B). During the bonus (flags_3A bit 0) it goes straight back to the game's loop instead ($03FE, to $0285)."
   },
   {
    "address": 1024,
@@ -1570,12 +1570,12 @@
   {
    "address": 1110,
    "type": "line",
-   "text": "read_r4: selects the R4 row (A = 7 to ATR: R1 to R3 high, R4 low; R4 holds Time, Game B, Game A and Alarm) and reads the buttons (KTA). With none down it returns with a skip ($045D). With one down it waits (debounce, $045E: eleven rounds of a count from 6 to 16) and reads again: if they are all up by then it returns with a skip ($0466); otherwise it writes them to period_lo ($00) (store_a), returning the cell's old value in A."
+   "text": "read_r4: writes A = 7 to the R pins (ATR); the row whose bit of A is 0, R4, is selected, which holds Time, Game B, Game A and Alarm. Reads the buttons (KTA). With none down it returns with a skip ($045D). With one down it waits (debounce, $045E: twelve rounds, B's column from $B down past 0, each a count of A from 6 to 16) and reads again: if they are all up by then it returns with a skip ($0466); otherwise it writes them to period_lo ($00) (store_a), returning the cell's old value in A."
   },
   {
    "address": 1111,
    "type": "line",
-   "text": "read_r3: as read_r4, with the R3 row (A = $B), where left and right are (K4 and K3)."
+   "text": "read_r3: as read_r4 with A = $B, which selects the R3 row, where left and right are (K4 and K3)."
   },
   {
    "address": 1129,
@@ -1695,7 +1695,7 @@
   {
    "address": 1479,
    "type": "line",
-   "text": "col3_step: column 3, as col4_step: its mouse lcd_1B bit 1 ($05CA, passing the column over, never ran), going_up bit 1; its places from the top lcd_09 bit 3, lcd_18 bit 1, lcd_0A bit 3, lcd_1A bit 2 and the pan lcd_0B bit 2."
+   "text": "col3_step: column 3, as col4_step: its mouse lcd_1B bit 1 (shown, the column is passed over, $05CA), going_up bit 1; its places from the top lcd_09 bit 3, lcd_18 bit 1, lcd_0A bit 3, lcd_1A bit 2 and the pan lcd_0B bit 2."
   },
   {
    "address": 1541,
@@ -1770,7 +1770,7 @@
   {
    "address": 4101,
    "type": "line",
-   "text": "digit_4 ($05): the first digit of the clock or the score (latch 4), drawn by DTW; 10 and 11 draw nothing. Bit 0 of score_hi ($40) is not shown here: the score is copied in by show_digits."
+   "text": "digit_4 ($05): the first digit of the clock or the score (latch 4), drawn by DTW from the chip's digit table; 11 draws nothing (show_score blanks leading zeros with it). digit_5 ($06) and digit_6 ($07) are the next two."
   },
   {
    "address": 4104,
@@ -1800,7 +1800,7 @@
   {
    "address": 4112,
    "type": "line",
-   "text": "wait_lo ($10): with wait_hi ($11), the passes of the game's wait since the last step, counted up by count_wait and cleared by clear_wait."
+   "text": "wait_lo ($10): with wait_hi ($11), the passes of the game's wait since the last step, counted up by count_wait and cleared by clear_wait. delay counts down in it, and in the settings it keeps the moment a held button next repeats (first_press, held_pad)."
   },
   {
    "address": 4116,
@@ -1855,7 +1855,7 @@
   {
    "address": 4138,
    "type": "line",
-   "text": "column ($2A): which column the next step moves, 0 to 3, taken and counted on by col_step: 0 column 1, 1 column 2, 2 column 3, 3 column 4."
+   "text": "column ($2A): which column the next step moves, 0 to 3, taken and counted on by col_step: 0 column 1, 1 column 3, 2 column 2, 3 column 4."
   },
   {
    "address": 4139,

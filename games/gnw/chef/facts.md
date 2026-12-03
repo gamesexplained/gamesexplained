@@ -88,9 +88,10 @@ December 2026, with the scripts in `work/tools/` (not committed).
 - A point for each catch (catch_point, $0240), in decimal; the best of
   the game is copied from the score when the score passes it
   (best_check, $052D).
-- A miss: the mice run right one place each 0.54 s (miss_run $0200,
-  delay $012D, *live* 8,817 cycles), beeping, and the miss is counted
-  when the far-right mouse is reached; the third ends the game. The
+- A miss: after a wait of half a second (delay $012D, *live* 8,817
+  cycles) the mice run right one place a round, beeping, about 0.18 s
+  a round, and the miss is counted when the far-right mouse is reached
+  (miss_run, $0200); the third ends the game. The
   marks are lit from the right (show_misses, $00A7). *Live*.
 - At 200 and 500 with a miss shown, the bonus: eleven steps in which
   the food stands still and the marks blink, then the misses are
@@ -130,3 +131,18 @@ December 2026, with the scripts in `work/tools/` (not committed).
   202 cycles), the catch's beep (tone_short, $0484: 1,024 Hz, 1,044
   cycles), the misses' and mice's beep (tone_long, $0480: about 819 Hz,
   2,598 cycles) and the alarm's buzz (buzz, $049C, 2,048 Hz). *Live*.
+
+## The listing's error rate
+
+A sample of 60 of the listing's 165 comments, drawn with seed 20261203
+and checked by claude-fable-5-2 on 3 December 2026, found 6 wrong (10
+%, 95 % interval 4.7 % to 20.1 %): a "never ran" written before the
+last coverage run (lower_pans), a press while the other button is held
+placed at the wrong exit (read_pad), the miss's half-second wait put in
+every round of the mice's run when it comes once (miss_run), eleven
+rounds of the debounce for twelve and the R pins' sense (read_r4),
+digit 10 called blank and two names that do not exist (digit_4), and
+columns 2 and 3 swapped in column's values (column). All 6 are
+corrected, with three more "never ran" of the same kind ($03FE, $05CA,
+$0389) and the alarm's setting read the wrong way round in show_end.
+6 of 60 is over the mark, so an audit of every comment is recommended.
