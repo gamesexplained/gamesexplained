@@ -22,4 +22,6 @@ Tier: Silver. Coverage 100%, 1,039 comments; the sample over the mark
   circling; the music driver's test player run on the page; the SID
   filter, never written, on no page.
 - The `system_enemy` comment was corrected outside the disassembler;
-  re-apply `$827C` from the annotation batch before the next export.
+  re-apply `$827C` from the annotation batch before the next export. The
+  same goes for `$2B9D`, `$3CD3` and `$802E`, corrected after the PR's sound
+  check: effect `$16` cuts a voice off and plays nothing.

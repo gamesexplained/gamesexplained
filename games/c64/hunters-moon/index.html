@@ -84,7 +84,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Sound: 31 effects, asked for three voices at a time</h2>
   <p class="lede">A second driver plays the sound effects whenever the music is silent, from 13 tables of 32 entries at <code>$4C00</code>.</p>
   <div class="plate"><div id="hm-sfx"></div><p class="cap">Each button asks for the effects the game asks for at that moment, on the same voices, and runs the effects driver (<code>$4E15</code>) once a frame, as the play interrupt does. The game's code and tables run on the site's 6502.</p></div>
-  <p>Most events ask for an effect on each of two or three voices at once, by writing its number into a request byte per voice (<code>$4DA0</code>, <code>$4DA7</code>, <code>$4DAE</code>). An effect holds one waveform for a delay and then changes to a second, usually with the gate off so that the note dies away. On top of that it can sweep its pulse width, slide its pitch, or swap the frequency's two bytes every frame for a warble (<code>$500C</code>). The explosion and the starcell take two or three voices, and for 50 frames afterwards voices 2 and 3 refuse new requests, so the loud sounds are not cut short (<code>$4DDC</code>).</p>
+  <p>Most events ask for an effect on each of two or three voices at once, by writing its number into a request byte per voice (<code>$4DA0</code>, <code>$4DA7</code>, <code>$4DAE</code>). An effect holds one waveform for a delay and then changes to a second, usually with the gate off so that the note dies away. On top of that it can sweep its pulse width, slide its pitch, or swap the frequency's two bytes every frame for a warble (<code>$500C</code>). Effect <code>$16</code> plays nothing: noise with the gate off and an envelope of zeros. The game asks for it to cut a voice off, so a won level falls silent, and a new craft and the message boxes the pause menu clear voices 1 and 2 for the one sound on voice 3. The explosion and the starcell take two or three voices, and for 50 frames afterwards voices 2 and 3 refuse new requests, so the loud sounds are not cut short (<code>$4DDC</code>).</p>
   <p>Voice 3 has a second job. The cold start sets it to noise at its highest pitch (<code>$1971</code>), and 22 instructions read its oscillator, <code>$D41B</code>, as the game's random numbers: where a twinkling star appears, which way a spore flies, the spores' own pixels.</p>
 </section>
 
@@ -185,13 +185,12 @@ const HM_EFFECTS = [
   { name: 'A level starts', req: [0, 0x0A, 0x0B] },
   { name: 'A new craft launches', req: [0x16, 0x16, 0x09] },
   { name: 'A loopspace jump', req: [0x03, 0x09, 0x18] },
-  { name: 'The level is won', req: [0x16, 0, 0] },
   { name: 'An extra craft', req: [0x1D, 0, 0] },
-  { name: 'A message box', req: [0x16, 0, 0x17] },
+  { name: 'A message box', req: [0x16, 0x16, 0x17] },
   { name: 'The starmap: a move', req: [0x16, 0x15, 0x13] },
   { name: 'The starmap: the bonus round', req: [0x14, 0x13, 0x17] },
   { name: 'The bonus round ends', req: [0x09, 0x1F, 0x12] },
-  { name: 'The pause menu', req: [0x16, 0, 0x1C] },
+  { name: 'The pause menu', req: [0x16, 0x16, 0x1C] },
   { name: 'A shield switched on', req: [0, 0, 0x1E] },
   { name: 'The pattern\'s notes', req: [0x19, 0x1A, 0x1B] },
 ];

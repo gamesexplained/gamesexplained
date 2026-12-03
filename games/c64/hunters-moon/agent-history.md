@@ -54,3 +54,13 @@ image (`hunters_moonthalamus_1987pal.g64`).
   widget, the shot table, the enemies and the bonus rounds; labels on the
   character sheet; the gates drawn as their 3 by 3 block; the music
   driver's test player run on the page; the SID filter.
+
+## After the pull request
+
+The PR's sound check (`kit/c64/sid_check.js`) found the button "The level is
+won" silent. That was true to the game: a won level asks only for effect `$16`
+on voice 1 (`$3CD7`), and `$16` is noise with the gate off and an envelope of
+zeros, so it cuts the voice and plays nothing. The button was removed, and the
+page now says what `$16` does. The comments at `$2B9D`, `$3CD3` and `$802E`
+called it a sound and were corrected. The message-box and pause-menu buttons
+now ask for `$16` on voice 2 as well, as the game does (`$805A`, `$947D`).
