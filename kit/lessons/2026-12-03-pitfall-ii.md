@@ -1,4 +1,4 @@
-## next · 3 December 2026 · Pitfall II: Lost Caverns (Commodore 64) · chunkypixel with Claude
+## 0.0.365 · 3 December 2026 · Pitfall II: Lost Caverns (Commodore 64) · chunkypixel with Claude
 
 - Two tables that describe the same map need not share its rows. In
   Pitfall II the table of each cell's picture has three rows more than the
