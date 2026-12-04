@@ -1,0 +1,43 @@
+name: reactions
+# Deploys the Worker that counts readers' reactions on Discoveries pages (site/reactions/) to
+# Cloudflare when it changes on main, or when run by hand from the Actions tab. It needs two
+# repository secrets: CLOUDFLARE_API_TOKEN, a token made from Cloudflare's "Edit Cloudflare Workers"
+# template, and CLOUDFLARE_ACCOUNT_ID. Without them the job says so and deploys nothing. The
+# Worker's address, printed at the end of the deploy, is what goes in site/config.json's
+# "reactions".
+on:
+  push:
+    branches: [main]
+    paths: ["site/reactions/**", ".github/workflows/reactions.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reactions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the Worker
+        run: node kit/scripts/test_reactions_worker.js
+      - name: Deploy
+        working-directory: site/reactions
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::No CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret, so the reactions Worker was not deployed"
+            exit 0
+          fi
+          npx --yes wrangler@4.162.0 deploy

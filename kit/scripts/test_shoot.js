@@ -37,7 +37,7 @@ function fakePage({ sections, buttons = [], selects = [], report = null, shown =
       if (sel === 'main > section') return { nth: i => ({
         async evaluate() { calls.push(['scroll', i]); },
         async screenshot(o) { calls.push(['shot', i, path.basename(o.path)]); } }) };
-      if (sel === 'main button') return { count: async () => buttons.length, nth: i => ({
+      if (sel === 'main button:not(.react button)') return { count: async () => buttons.length, nth: i => ({
         isVisible: async () => buttons[i].visible !== false, isEnabled: async () => true,
         textContent: async () => buttons[i].label,
         async click() { calls.push(['click', i]); if (buttons[i].go) url = buttons[i].go; if (buttons[i].throws) throw new Error('covered\nby another'); } }) };
