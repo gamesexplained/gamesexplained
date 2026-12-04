@@ -226,7 +226,17 @@ record was cleared.
   and 8 gun with string (set on a door), 7 the gun before its string is
   tied (`button_objects` `$14C2`; `tie_string` `$97F5`). The time bomb is no
   object: choosing it lights a 200-pass fuse in the spy's room
-  (`trapulator` `$98E6`, `$0228`/`$022A`).
+  (`trapulator` `$98E6`, `$0228`/`$022A`). The fuse counts down on its
+  owner's passes; while it reads 1, a spy in its room is blown up (action
+  type 0, as the bomb: `$68CC`), and the next pass takes it to 0 with no
+  explosion (`spy_out_of_time_or_hit` `$687A`). *Live*, on the kit's model
+  (PAL raster, the NTSC check skipped): set on the white spy's turn, it went
+  off 198 of its turns later, in 10.4-11.1 million cycles (10.2-10.9 s at the
+  NTSC clock; 52,500-56,100 cycles a turn, idle, walking or with the
+  computer playing); set in a room neither spy was in, it never went off.
+  At 600 NTSC frames to 6 s of the spy's clock that is 6 or 7 clock seconds.
+  While a fuse burns in a spy's room the bomb ticks, effects 18 and 19 in
+  turn, when the fuse's low two bits are both set.
 - A trap's remedy is the trap number less 4 for furniture (bomb → fire
   bucket 0, spring → wire cutters 1) and 2 or 3 for doors (bucket →
   umbrella, gun → scissors).
@@ -276,7 +286,11 @@ At the airport the winner gets 7 points per second left (`final_score`
 `computer_player` (`$9A67`) plays the black spy in a one-player game by
 writing a joystick byte. It keeps a stack of tasks, chooses goals from what
 each spy holds and how many items the briefcase has (`cpu_choose_goal`
-`$A847`), and plans routes through the embassy with a breadth-first search
+`$A847`: entry `$1B3E`[the black spy's holding] + `$1B41`[the white's] +
+`$1B44`[items in the briefcase] of the 45-byte table `$1B49`, a holding
+being 0 for nothing or any other object, 1 the briefcase, 2 an item; the
+label `cpu_goal_other` is the table for the computer's own holding and
+`cpu_goal_own` the white spy's), and plans routes through the embassy with a breadth-first search
 over the rooms (`route_search` `$A9EF`, `route_to_waypoints` `$AB03`). It
 reads the item tables `$0210`/`$0215` and the trap bytes in the room
 records directly: it knows where every item and trap is. The IQ setting
@@ -316,7 +330,13 @@ scoring (`$1D23`), text (`$170D`), sound effects (`$20CB`), music
 - **Effects** on voice 1 (`play_sfx` `$9226`): 19 eight-byte records
   (`$2127`), each the voice's seven registers and a timing byte, with a
   priority (`$20F3`): a lower-priority effect is dropped, an equal or
-  higher one cuts off the one playing.
+  higher one cuts off the one playing and starts on that spy's next
+  interrupt. The timing byte's high nibble picks the gate time (`$2107`)
+  and its low nibble a length (`$2117`) that counts only once the gate has
+  dropped, both once a frame on the upper half's interrupt. No effect
+  changes its pitch. Each one's triggers are on `music.html`; nothing
+  starts effect 5 (every store to `$67`/`$68`, and the tables `$096D` and
+  `$B579`, were searched).
 - **Music** on voices 2 and 3 (`play_music` `$954E`), on the lower half's
   interrupt: three bytes per note (pitch and octave, length, instrument),
   16 instruments of eight bytes (`$240A`), slides and vibrato, the two tunes
@@ -394,9 +414,17 @@ comment against the code by an agent that wrote none of them
 
 ## Open questions
 
-- Slots 4 and 5 are the openings between floors (the "down" and "up"
-  links pair them, `rec_door_opposite` `$BBD4`); which is the hole under a
-  rug and which the ladder was not tested in a two-floor embassy.
+- Slots 4 and 5 are the openings between floors, paired by
+  `rec_door_opposite` `$BBD4`. Slot 4 is the ladder and slot 5 the hole: in
+  all 13 pairs of levels 3, 5, 6, 7 and 8, slot 4 is in a room whose map
+  code has bit 7 clear and leads to one where it is set, and slot 5 leads
+  back; `spy_climb_step` (`$6E51`) moves a spy on slot 4 up the screen
+  (height below `$F2`) into the linked room with `$0226` = 1, and one on
+  slot 5 down (height `$18` or more) with `$0226` = 0. `draw_room`
+  (`$8199`) marks slot 4 as a block 2 across and 1 deep, slot 5 as 8 by 6.
+  Not played on a two-floor level. The labels `rec_link_down` (`$BBC0`, slot
+  4's offset) and `rec_link_up` (`$BBC1`, slot 5's) name the directions the
+  wrong way round.
 - The bytes `$1BBF`-`$1BCE`, `$1430`-`$148A`, `$24B1`-`$24D1` and
   `$FBC4`-`$FBFF` are read by nothing found.
 
@@ -414,17 +442,24 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - 94,840 of its 94,848 pixels match the emulator's picture.
 - Checked against both routines in a 6502 simulator over 600,000 random events and 3,000 escapes, including scores below zero and above 9,900.
 - Measured in the emulator: in 600 frames the interrupt ran 600 × 2 times and a spy's clock lost 6 seconds.
+
+### discoveries.html
+
 - Tested in the emulator on level 1: with the trap count set to 10 the trapulator handed over a bomb; with 11 it refused.
 - Seen in the emulator: on PAL the load ends in that loop; on NTSC the same image plays.
+- The time bomb row: timed on the kit's model of the C64 (`kit/c64/machine.js`) from the listing, as the fuse note under "Searching, traps and remedies" says.
 
 ### levels.html
 
+- The goal table, ported from `cpu_choose_goal` (`$A847`): `test_goal.js` runs the game's routine in the kit's 6502 simulator for 13 objects in each spy's hand and 0-4 items in the briefcase, 845 states, and each jumps to the choice the page shows.
+- The ladders and holes: the level tables' links and map codes, read on the page; the climb's direction from `spy_climb_step` (`$6E51`).
 - The route search, ported from `route_search` (`$A9EF`): checked against the game's own routine in a 6502 simulator, with every level built by the game itself: all 6,667 pairs of start and goal give the same rounds and the same route.
 - The maps and the level table are drawn from the listing's own bytes on the page.
 
 ### music.html
 
 - The port of `play_music` (`$954E`) is held against the game's own driver in a 6502 simulator by `test_music.js`: 20,000 frames, with the music switched off and on again with S, every register write the same and in the same order.
+- The port of `play_sfx` (`$9226`) is held against the game's own routine by `test_sfx.js`: every effect alone, and every pair with the second asked for by either spy 1, 3 or 30 frames into the first, 2,185 runs of 400 frames, every register write and the player's five variables the same each frame. The table's figures are drawn on the page from the same bytes.
 
 ### controls.html
 

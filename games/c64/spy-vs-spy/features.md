@@ -47,7 +47,7 @@ Sources:
 | Carrying one thing at a time except inside the briefcase (manual) | confirmed | `take_item` `$73E8`, `add_to_briefcase` `$7425`, `follow_briefcase` `$74F4` |
 | Trapulator: clock, six buttons, inventory row (manual) | live | `trapulator` `$98E6`, `place_arrow` `$9142`; `reference/trapulator-arrow.png` |
 | Fire twice opens the trapulator; the stick moves the arrow; fire takes the trap (manual) | live | `$68E7`, `trapulator` `$98E6` (`t4.py`, `t5.py`) |
-| Traps: bomb and spring anywhere but a door; bucket and gun on a closed door; time bomb anywhere, 15 seconds, cannot be carried or defused (manual) | confirmed | `search_furniture`, `search_door`; the time bomb is a fuse of 200 of its owner's turns (`$022A`), about 12 seconds at the measured pace; not timed live |
+| Traps: bomb and spring anywhere but a door; bucket and gun on a closed door; time bomb anywhere, 15 seconds, cannot be carried or defused (manual) | differs | `search_furniture`, `search_door`; the time bomb is a fuse of 200 of its owner's turns (`$022A`, set at `$998F`): on the kit's model 198 turns from setting to the explosion, 10.2-10.9 s of NTSC cycles, 6-7 s on the spy's clock; it goes off only on a spy in its room at that moment (`spy_out_of_time_or_hit` `$687A`), and in an empty room comes to nothing (*Live*, kit model) |
 | Setting a trap costs time, with beeps (manual) | confirmed | scoring cause 1: −10 s, paid with effect `$11` (`score_event` `$8937`, `tick_clock` `$9362`) |
 | A trap victim loses 20 seconds of game time and lies out (manual: 7 + 20) | confirmed | cause 4 (−20 s); stun `$90` passes (`spy_falling` `$6959`) |
 | Number of traps limited ("total traps available..12" on level 1) | differs | the trapulator allows 2 × rooms − 1 = 11 on level 1 (it doubles `$0225`, rooms − 1, and refuses once the count is past it); the screen shows 2 × rooms = 12. *Live* (`t4.py`) |
@@ -63,7 +63,7 @@ Sources:
 | Exit: one marked door; the airport guard stops a spy without all four items (manual) | confirmed | `door_or_ladder` `$6F40`, guard cause 4 |
 | Airport: the spy who leaves with everything reaches the plane; a ranking is shown | live | `escape_to_airport` `$86BB`, `airport_scene` `$8722`; `reference/airport-ranking.png` |
 | Hide airport till end option (manual) | confirmed | the exit door is a wall until a briefcase is full (`build_embassy`, `check_full_briefcase` `$7494`) |
-| Split-level embassies: ladders and holes under rugs (manual) | traced | door slots 4 and 5 (`rec_door_opposite` `$BBD4`), `door_or_ladder` `$6F40`, `spy_climb_step` `$6E51`; not played on a two-floor level |
+| Split-level embassies: ladders and holes under rugs (manual) | traced | slot 4 is the ladder, in a room on the lower floor, and slot 5 the hole, in the room above: every slot 4 in the level tables leads from a room with map bit 7 clear to one with it set, and `spy_climb_step` `$6E51` takes a spy on slot 4 up the screen to floor 1 (`$0226`) and on slot 5 down to floor 0. Not played on a two-floor level |
 | "Bread crumbs": arrows back, up to 9 rooms, not on the higher levels (manual) | differs | `trail_step` `$8A93`, `draw_trail` `$8AC7`: ten places, levels 1-4 only |
 | Scoring: +80, −20, +30, −80, +60, −70, +40 (manual) | confirmed | `score_event` `$8937`, tables `$1D23`; the map's −70 *live* |
 | Rank at the end of each game (manual) | live | the thousands digit of the score picks one of ten ranks (`airport_scene`) |
@@ -71,7 +71,7 @@ Sources:
 | RUN/STOP pauses (manual) | live | `main_loop` (`t1.py`) |
 | S turns the music off and on (manual) | live | `read_controls`, `music_off` `$0263` (`t1.py`) |
 | Music by Nick Scarim (wiki) | confirmed | two-voice driver `play_music` `$954E`, tunes `$245A`, `$24D2`; the name is not in the image |
-| Spy sounds and the laugh when a trap goes off (manual) | traced | effects at `$2127`; which effect is the laugh was not identified |
+| Spy sounds and the laugh when a trap goes off (manual) | traced | 19 one-note effects at `$2127`, every one's trigger traced (`music.html`); no effect is more than one note, and the only run is effect 11, three times in the water bucket's ending. Which the manual calls the laugh needs a listener |
 | Computer IQ levels (manual) | confirmed | `cpu_check_route` `$9D01`, `cpu_flee` `$A30F`, `iq_swing_rate` `$1B1E` |
 | Difficulty levels change rooms, traps and minutes | confirmed | `level_rooms` `$BC91`, `level_minutes` `$1B0E` |
 | Copy protection: read errors 21 and 23 expected, the disk formatted on failure | traced | `S0` at `$6114` (`orientation.md`); not annotated, by policy |
@@ -95,7 +95,6 @@ Found in the code, not in the manual.
 
 ## Open questions
 
-- The time bomb's fuse is 200 of its owner's turns; at the measured 342
-  passes in 600 frames, one turn per spy every 3.5 frames, that is about
-  12 real seconds against the manual's 15. Not timed live.
-- Which sound effect is the laugh the manual describes was not identified.
+- Which sound effect is the laugh the manual describes: needs someone to
+  hear the game. Effect 11, played three times in the water bucket's ending,
+  is the only one the game plays as a run.

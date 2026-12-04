@@ -129,3 +129,39 @@ hero names the eight embassies (6 rooms on one floor up to 36 on two, read
 from `level_rooms` `$BC91` and `level_map_lo` `$BC71`). The Traps table on
 How it works was filled by the embassy code, so it now reads the room
 counts from the listing itself. How it works runs 01 to 07.
+
+## 4 December 2026: the Discoveries tab, the sound effects and the computer's goals
+
+The contributor asked for a Discoveries tab after How it works, with How
+it works' sections 04-07 moved there, and for four TODO items to be
+reviewed. `discoveries.html` carries the trapulator bug, the manual table,
+the PAL lock-up and the leftover symbol table, renumbered 01-04, with their
+scripts; the last section's heading gained `Secret:`. `game.json` forwards
+the four sections from `mechanics.html` and the older `index.html` links,
+and the Levels tab's link to Traps now points at Discoveries.
+
+The disk image was not in the container, so nothing ran in VICE. The kit's
+model of the C64 (`kit/c64/machine.js`) runs the game from the listing, so
+the time bomb was timed there: 198 of the owner's turns, 10.2-10.9 s of
+NTSC cycles, and a bomb set in an empty room never went off. The manual
+table on Discoveries gained the time bomb.
+
+The effects were read from `play_sfx` and every store to the two spies'
+effect slots. The first port counted the length alongside the gate time;
+`test_sfx.js` showed that the game counts the length only once the gate
+has dropped, and the port was corrected. The Music tab's Sound section
+plays all nineteen with a table of what starts each. No effect is more
+than one note, so the laugh stays a question for a listener.
+
+The level tables settle the ladder and the hole: every slot 4 leads from a
+room with map bit 7 clear to one with it set, and `spy_climb_step` takes a
+spy on slot 4 up the screen. The labels `rec_link_down` and `rec_link_up`
+say the opposite; renaming them needs the snapshot, so they are in
+`TODO.md`. The Levels tab now draws the upper floor above the lower, with
+▲ for a ladder and ▼ for a hole.
+
+`cpu_choose_goal` turned out to be a table lookup, so the Levels tab shows
+the whole table, with the states no game reaches greyed, and `test_goal.js`
+holds it to the routine. Reading the Graphics tab for the time bomb showed
+its card draws action type 5 where the game uses type 0; that is in
+`TODO.md` for a decision.
