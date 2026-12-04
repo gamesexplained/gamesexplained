@@ -1,0 +1,174 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter's Moon · Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hm-shots{display:flex;flex-wrap:wrap;gap:16px}
+.hm-shots figure{margin:0;flex:1 1 300px}
+.hm-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.hm-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.hm-cv{max-width:100%;height:auto;image-rendering:pixelated;display:block;background:#000}
+.hm-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.hm-tab{border-collapse:collapse;font-size:15px;width:100%}
+.hm-tab th,.hm-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.hm-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.hm-steer{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.hm-steer button{height:44px;padding:0}
+.hm-twocol{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.hm-out{font-family:var(--fm);font-size:15px;min-height:3em}
+.hm-sl label{display:flex;gap:10px;align-items:center;font-family:var(--fm);font-size:14px;margin:4px 0}
+.hm-sl input{width:160px}
+.hm-note{font-size:14px;color:var(--ink-mute)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Thalamus</p>
+  <h1>Hunter's Moon</h1>
+  <p class="sub">Matt Gray's three tunes and the game's 31 sound effects, played by the game's own two drivers running in this page.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: Matt Gray's three tunes, from his own driver</h2>
+  <p class="lede">The game stores three tunes: the title's, the ending's, and the one for game over.</p>
+  <div class="plate"><div id="hm-sid"></div><p class="cap">Each button runs the game's own music driver (<code>$0800</code>-<code>$125A</code>) on the site's 6502, once a frame as the interrupt does, and plays what it writes to the sound chip through a model of the SID. A button sets the tune's number in <code>$0C4E</code>, the request the game writes (<code>$8DBB</code>, <code>$1268</code>, <code>$91D9</code>).</p></div>
+  <p>The driver plays three voices from three order lists a tune, lists of the 26 patterns stored after them. A pattern is a run of notes with commands for the duration, the instrument and a pitch slide. Each of the 19 instruments takes two 8-byte records: one for the waveform, envelope and pulse sweep, one for vibrato, slides and a drum effect that alternates noise with a tone (<code>$0F79</code>). All three tunes repeat until something stops them.</p>
+  <p>The title's volume control works by rewriting the driver. Up and down on the joystick change the operand of the <code>lda #$0F</code> at <code>$081A</code>, the volume a tune starts at. The driver also keeps its composer's test player (<code>$0D6B</code>), the code he played the music with on its own, which the game never calls.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: 31 effects, asked for three voices at a time</h2>
+  <p class="lede">A second driver plays the sound effects whenever the music is silent, from 13 tables of 32 entries at <code>$4C00</code>.</p>
+  <div class="plate"><div id="hm-sfx"></div><p class="cap">Each button asks for the effects the game asks for at that moment, on the same voices, and runs the effects driver (<code>$4E15</code>) once a frame, as the play interrupt does. The game's code and tables run on the site's 6502.</p></div>
+  <p>Most events ask for an effect on each of two or three voices at once, by writing its number into a request byte per voice (<code>$4DA0</code>, <code>$4DA7</code>, <code>$4DAE</code>). An effect holds one waveform for a delay and then changes to a second, usually with the gate off so that the note dies away. On top of that it can sweep its pulse width, slide its pitch, or swap the frequency's two bytes every frame for a warble (<code>$500C</code>). Effect <code>$16</code> plays nothing: noise with the gate off and an envelope of zeros. The game asks for it to cut a voice off, so a won level falls silent, and a new craft, the message boxes, and the pause menu clear voices 1 and 2 for the one sound on voice 3. The explosion and the starcell take two or three voices, and for 50 frames afterwards voices 2 and 3 refuse new requests, so the loud sounds are not cut short (<code>$4DDC</code>).</p>
+  <p>Voice 3 has a second job. The cold start sets it to noise at its highest pitch (<code>$1971</code>), and 22 instructions read its oscillator, <code>$D41B</code>, as the game's random numbers: where a twinkling star appears, which way a spore flies, the spores' own pixels.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* hm-sound */
+// createDriver for C64Sid: runs the game's own music driver or effects driver, their code and
+// tables taken from the listing over HM_RANGES, on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver). A tune's button writes its number
+// to music_state ($0C4E), as the title, the end and the game over do, and calls music_play
+// ($0D9E) once a frame, as the interrupts do; it stops when the driver sets music_state to 0. An
+// effect's button clears the effects (sfx_init, $4DDF), writes the effect numbers the game writes
+// for that event into the request bytes of voices 1 to 3 ($4DA0, $4DA7, $4DAE) or sets the
+// explosion's or the starcell's flag ($4DDD, $4DDE), and calls sfx_play ($4E15) once a frame; it
+// stops 50 frames after every voice's delay ($4DBB, $4DC2, $4DC9) has run out. Reads of $D41B
+// (voice 3's oscillator) get the model's value, passed in readback.
+const HM_RANGES = [[0x00FB, 0x00FE], [0x0800, 0x125A], [0x4C00, 0x505D]];
+const HM_TUNES = [{ name: 'Tune 1: the title', tune: 1 }, { name: 'Tune 2: the ending', tune: 2 }, { name: 'Tune 3: game over', tune: 3 }];
+const HM_EFFECTS = [
+  { name: 'A shot', req: [0x12, 0, 0] },
+  { name: 'A brick breaks', req: [0, 0x0F, 0x10] },
+  { name: 'A starcell taken', flag: 0x4DDE },
+  { name: 'The ship explodes', flag: 0x4DDD },
+  { name: 'The glow runs out', req: [0, 0x07, 0x04] },
+  { name: 'The countdown ends', req: [0, 0x01, 0x17] },
+  { name: 'A level starts', req: [0, 0x0A, 0x0B] },
+  { name: 'A new craft launches', req: [0x16, 0x16, 0x09] },
+  { name: 'A loopspace jump', req: [0x03, 0x09, 0x18] },
+  { name: 'An extra craft', req: [0x1D, 0, 0] },
+  { name: 'A message box', req: [0x16, 0x16, 0x17] },
+  { name: 'The starmap: a move', req: [0x16, 0x15, 0x13] },
+  { name: 'The starmap: the bonus round', req: [0x14, 0x13, 0x17] },
+  { name: 'The bonus round ends', req: [0x09, 0x1F, 0x12] },
+  { name: 'The pause menu', req: [0x16, 0x16, 0x1C] },
+  { name: 'A shield switched on', req: [0, 0, 0x1E] },
+  { name: 'The pattern\'s notes', req: [0x19, 0x1A, 0x1B] },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, c, writes = [], times = [], over = false, start = 0, osc3 = 0, tail = 0;
+  const io = {
+    read(ad) { if (ad === 0xD41B) return osc3; throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); times.push(cpu.cycles - start); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => { start = cpu.cycles; cpu.call(ad, {}, { maxSteps: 200000 }); };
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    get mem() { return m; },
+    readback(env3, o) { osc3 = o & 0xFF; },
+    init(t) {
+      c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); over = false; writes = []; times = []; tail = 0;
+      if (c.tune) m[0x0C4E] = c.tune;
+      else {
+        run(0x4DDF); writes = []; times = [];
+        if (c.flag) m[c.flag] = 0xFF;
+        else { m[0x4DA0] = c.req[0]; m[0x4DA7] = c.req[1]; m[0x4DAE] = c.req[2]; }
+      }
+    },
+    stop() { over = true; writes = []; times = []; },
+    play() {
+      writes = []; times = [];
+      if (over) return;
+      if (c.tune) { run(0x0D9E); if (!m[0x0C4E]) over = true; }
+      else {
+        run(0x4E15);
+        if (!m[0x4DBB] && !m[0x4DC2] && !m[0x4DC9]) { if (++tail >= 50) over = true; } else tail = 0;
+      }
+    },
+    playing() { return !over; },
+  };
+}
+// end of hm-sound
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') return;
+  C64.load('listing.json').then((L) => {
+    const r = L.ram;
+    const mem = HM_RANGES.map(([a, b]) => [a, Array.from(r.subarray(a, b + 1))]);
+    C64Sid.mount($('hm-sid'), { driver: createDriver, data: { mem, list: HM_TUNES }, tunes: HM_TUNES.map((t) => t.name) });
+    C64Sid.mount($('hm-sfx'), { driver: createDriver, data: { mem, list: HM_EFFECTS }, tunes: HM_EFFECTS.map((t) => t.name), rows: [] });
+  }).catch((e) => { console.error(e); });
+})();
+</script>
