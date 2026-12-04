@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music and sound-effect players against the game's own code. index.html's
+// Hold the Sound page's music and sound-effect players against the game's own code. sound.html's
 // pf-music block (createDriver) runs the game's code over the bytes in PF_DRIVER_RANGES only. Here the
 // same path runs on the kit's simulator over the whole listing, with zero page cleared as cold_start
 // clears it: the voices' envelopes and volume ($843B-$8455), game_mode $80, pal_flag 1, tune_no, then
@@ -13,7 +13,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, PF_TUNES, PF_SFX, PF_DRIVER_RANGES } = g.run('index.html', 'pf-music', 'createDriver', 'PF_TUNES', 'PF_SFX', 'PF_DRIVER_RANGES');
+const { createDriver, PF_TUNES, PF_SFX, PF_DRIVER_RANGES } = g.run('sound.html', 'pf-music', 'createDriver', 'PF_TUNES', 'PF_SFX', 'PF_DRIVER_RANGES');
 const L = g.listing();
 const isolated = require('vm').runInNewContext('(' + createDriver + ')', {});
 const N = 3000;

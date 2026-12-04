@@ -1,0 +1,158 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitfall II: Lost Caverns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pf-two img{width:100%;image-rendering:pixelated;display:block}
+.pf-cv{max-width:100%;image-rendering:pixelated;display:block}
+.pf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.pf-tab{border-collapse:collapse;width:100%;font-size:14px}
+.pf-tab td,.pf-tab th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.pf-tab tr.pf-sel{background:var(--hl)}
+.pf-out{font-family:var(--fm);font-size:14px;margin-top:10px}
+.pf-cast{display:flex;flex-wrap:wrap;gap:14px}
+.pf-cast figure{margin:0;text-align:center;font-size:13px;width:96px}
+@media (max-width:700px){.pf-two{grid-template-columns:1fr}:root{--gx:18px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Four tunes and five sound effects, played here by the game's own sound code. All three of the SID's voices play the music, and every effect borrows the third.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · Music</p>
+  <h2 class="t">Music: four tunes, all on the triangle wave</h2>
+  <p class="lede">The player runs the game's own music routine on this page, its code and tune data taken from the listing, and plays what it writes to the SID through the site's model of the chip.</p>
+  <div class="plate"><div id="pf-sid"></div>
+    <p class="cap">Each button sets the machine up as the game does when it starts that tune (<code>start_tune</code> at <code>$958E</code>), then calls <code>music_tick</code> at <code>$95D2</code> once a frame, as the main loop does. The tunes play at the PAL machine's pace, one frame per step faster than on NTSC (<code>tune_tempo</code>).</p></div>
+  <p>Each tune has three voices, each a list of two-byte notes from <code>$9E89</code> to <code>$A27E</code>: a length with two flags, then a pitch, the voice's frequency being the pitch byte times 64. Every voice plays the triangle wave with the same soft envelope. A note can be tied to the next, so the voice is not released between them, or be a rest. A byte with its top bit set ends a voice and names the tune to play next.</p>
+  <p>Tune 0, 192 steps, plays when a game starts and again whenever Harry picks something up. It then runs on into tune 1, 128 steps, which repeats until another tune replaces it. Tune 2 plays while Harry floats back to a checkpoint and tune 3 while he rides a balloon. There is a fifth number, 4, which plays nothing: the game sets it at the moment Harry is hit.</p>
+</section>
+
+<section id="effects">
+  <p class="fig">02 · Sound effects</p>
+  <h2 class="t">Sound: five effects on the third voice</h2>
+  <div class="plate"><div id="pf-sfx"></div>
+    <p class="cap">Each button starts an effect with the game's <code>play_sfx</code> at <code>$9697</code> and runs <code>sfx_tick</code> at <code>$96D3</code> once a frame, as the music routine does at its end. The music is off, as when Harry is hit.</p></div>
+  <p>The effects borrow voice 3 from the music: while one plays, <code>music_tick</code> leaves that voice alone (<code>sfx_owns_v3</code>). The jump is a sawtooth whose pitch steps up three times; the others hold one pitch, the burst balloon and the hard landing on the noise waveform. A jump cannot cut another effect short, while every other effect can.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* pf-music */
+// createDriver for C64Sid: Pitfall II's music, the game's own code run on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver) over the listing's bytes in
+// PF_DRIVER_RANGES. A button sets the machine up as the game leaves it for play: the voices' envelopes
+// and the volume ($843B-$8455 of setup_sprites_and_irq), game_mode $80, pal_flag 1, and the tune in
+// tune_no; then start_tune ($958E). Each play() is music_tick ($95D2), which the game calls once a
+// frame from its main loop; it ends in sfx_tick. stop() is the game's silence ($9579).
+// A sound-effect button (data.sfx) sets the machine up the same way with tune_no 4, which the game sets
+// when Harry is hit and which keeps music_tick silent, starts the effect with play_sfx ($9697), and
+// each play() runs sfx_tick ($96D3), as music_tick does at its end while a tune plays.
+const PF_DRIVER_RANGES = [[0x843B, 0x8455], [0x9579, 0x9731], [0x9E6D, 0xA27E]];
+const PF_TUNES = [
+  { name: 'Tune 0: the opening, at the start of a game and after each pick-up; it runs on into tune 1', tune: 0 },
+  { name: 'Tune 1: the tune that repeats through play', tune: 1 },
+  { name: 'Tune 2: Harry floating back to a checkpoint', tune: 2 },
+  { name: 'Tune 3: the balloon\'s', tune: 3 },
+];
+const PF_SFX = [
+  { name: 'Sound 1: a jump', sfx: 1 },
+  { name: 'Sound 2: a pick-up', sfx: 2 },
+  { name: 'Sound 3: a balloon bursts', sfx: 3 },
+  { name: 'Sound 4: a hard landing', sfx: 4 },
+  { name: 'Sound 5: a new checkpoint', sfx: 5 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], times = [], start = 0, stopped = false, sfx = false;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD419) { const r = ad - 0xD400; sid[r] = val; writes.push(r, val); times.push(cpu.cycles - start); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    init(t) {
+      const c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x06, io });
+      sid.fill(0); writes = []; times = []; stopped = false; sfx = !!c.sfx; start = cpu.cycles;
+      m[0x02] = 0x80; m[0x0C] = 1;                       // game_mode: a game played; pal_flag: PAL
+      cpu.pc = 0x843B; cpu.run({ until: 0x8456, maxSteps: 100 });   // the envelopes and the volume
+      m[0x70] = sfx ? 4 : c.tune;
+      cpu.call(0x958E, {}, { maxSteps: 1000 });         // start_tune
+      if (sfx) cpu.call(0x9697, { a: c.sfx }, { maxSteps: 1000 });   // play_sfx
+    },
+    stop() {
+      writes = []; times = []; start = cpu.cycles;
+      cpu.call(0x9579, {}, { maxSteps: 100 });          // silence: the three gates off
+      stopped = true;
+    },
+    play() {
+      writes = []; times = [];
+      if (stopped) return;
+      start = cpu.cycles;
+      cpu.call(sfx ? 0x96D3 : 0x95D2, {}, { maxSteps: 20000 });
+      if (sfx && !m[0x71]) stopped = true;              // sfx_no back to 0: the effect is over
+    },
+    playing() { return !stopped; },
+  };
+}
+// end of pf-music
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') {
+    for (const id of ['pf-sid', 'pf-sfx']) $(id).textContent = 'This widget runs on the site\'s shared scripts; it works in the built site.';
+    return;
+  }
+  C64.load('listing.json').then((L) => {
+    const mem = PF_DRIVER_RANGES.map(([a, b]) => [a, Array.from(L.ram.subarray(a, b + 1))]);
+    C64Sid.mount($('pf-sid'), { driver: createDriver, data: { mem, list: PF_TUNES }, tunes: PF_TUNES.map((t) => t.name) });
+    C64Sid.mount($('pf-sfx'), { driver: createDriver, data: { mem, list: PF_SFX }, tunes: PF_SFX.map((t) => t.name), rows: [] });
+  });
+})();
+</script>
