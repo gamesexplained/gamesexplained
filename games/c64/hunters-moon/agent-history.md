@@ -64,3 +64,19 @@ zeros, so it cuts the voice and plays nothing. The button was removed, and the
 page now says what `$16` does. The comments at `$2B9D`, `$3CD3` and `$802E`
 called it a sound and were corrected. The message-box and pause-menu buttons
 now ask for `$16` on voice 2 as well, as the game does (`$805A`, `$947D`).
+
+The contributor then asked for four changes to the tabs. The How it works page
+moved from `index.html` to `mechanics.html`, and `index.html` became an
+Overview of the game, its release and its reception, researched on the web on
+4 December 2026 (sources listed on the page). The Music and Sound sections
+moved to a Music tab, `music.html`, and `test_sound.js` now reads the players
+from there. A Controls tab, `controls.html`, lays out the controls from the
+listing's comments on `read_input`, `steer`, `shots`, `title_controls`,
+`starmap_choose`, `pause_menu`, `offduty` and the game-over screen.
+`game.json` lists the tabs and sends the old `index.html#...` links on to the
+sections' new pages. On the Graphics tab, a survey of the 128 level records
+found that every level uses the one character set and a black background, and
+differs in its colours: 27 sets of the two shared colours and the colour RAM
+value, ten of the eleven level types (type 1 is never used), 11 flashing
+cities and 19 darkcell levels. The characters plate now has a level picker and
+a button for each colour set, and the gates plate marks the level's type.

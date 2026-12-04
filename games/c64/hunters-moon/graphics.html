@@ -85,10 +85,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="chars">
   <p class="fig">04 · The characters</p>
-  <h2 class="t">The play screen's 256 characters</h2>
-  <p class="lede">The world is drawn in multicolour characters: empty space, the bricks each worker type lays, the gate, the starcell, the nine-frame crumble and the shots.</p>
-  <div class="plate"><canvas id="g-chars" class="hm-cv"></canvas>
-  <p class="cap">The character set at <code>$7800</code>, 32 to a row, in level 1's colours: red and purple shared, and purple again from colour RAM, which the game fills with 12 (<code>$1A92</code>). Characters <code>$20</code>-<code>$5F</code> double as the panel font, which is read as hi-res letters and so looks garbled here; <code>$B7</code>-<code>$BF</code> and <code>$C0</code>-<code>$C8</code> are rewritten as the level runs.</p></div>
+  <h2 class="t">Every level redraws the same 256 characters in its own colours</h2>
+  <p class="lede">The world is drawn in multicolour characters: empty space, the bricks each worker type lays, the gate, the starcell, the nine-frame crumble and the shots. All 128 levels use this one character set; a level changes only the colours it is drawn in.</p>
+  <div class="plate"><div class="hm-bar"><label class="hm-note">Level <select id="g-lv"></select></label><span class="hm-out" id="g-lv-out"></span></div>
+  <div class="hm-bar" id="g-sets"></div>
+  <canvas id="g-chars" class="hm-cv"></canvas>
+  <p class="cap">The character set at <code>$7800</code>, 32 to a row, in the chosen level's colours. A button above picks the first level of each of the 27 colour sets, with the number of levels that use it. The two shared colours come from byte 1 of the level's record, and the third from colour RAM, which the game fills with 12 (purple) or, on a darkcell level, 9 (white) (<code>$1A92</code>). Characters <code>$20</code>-<code>$5F</code> double as the panel font, which is read as hi-res letters and so looks garbled here; <code>$B7</code>-<code>$BF</code> and <code>$C0</code>-<code>$C8</code> are rewritten as the level runs.</p></div>
+  <p>The background behind the characters is black on every level: the game sets it to black as it clears the screens (<code>$8D57</code>), and a level's record has no byte for it. What changes from level to level is the pair of shared colours (<code>$D022</code> and <code>$D023</code>) and the third colour from colour RAM. The 128 levels use 27 different sets of the three. The commonest, brown and orange, colours 16 levels; 12 sets appear on one or two levels only. Level 66 is the one level whose shared colours include black, the background's colour, so the pixels in that colour look like the empty space around the bricks.</p>
+  <p>Three more things change the look of a level. The level type (byte 3, 0 to 10) picks the bricks the builders lay and the gate's animation below; type 1 is never used by any of the 128 levels. On the 11 levels with a flashing city (flag bit 5: levels 36 to 43, 82, 103 and 126) the shared colours flash between light grey and grey and the level's own (<code>$2E84</code>). On the 19 darkcell levels (flag bit 6) the third colour is white instead of purple. The <a href="levels.html">Levels tab</a> draws every level's whole world in its own colours.</p>
 </section>
 
 <section id="starcell">
@@ -96,7 +100,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Animated characters: the starcell and the gates</h2>
   <p class="lede">A starcell is a block of three by three characters, and the game animates it by copying a new frame of nine characters over them. Each level type animates the nine characters of its gate the same way.</p>
   <div class="plate"><canvas id="g-star" class="hm-cv"></canvas>
-  <p class="cap">On the left the starcell, from six frames at <code>$C000</code> copied in turn into characters <code>$C0</code>-<code>$C8</code>; then the gate's characters <code>$B7</code>-<code>$BF</code> for each of the eleven level types, from the frames the table at <code>$9F7C</code> picks, shown in a row of nine and numbered by level type. Types 0 and 1 have no animation, and 8 and 9 share one. Both step every fourth frame (<code>$1EB7</code>). Colours as above.</p></div>
+  <p class="cap">On the left the starcell, from six frames at <code>$C000</code> copied in turn into characters <code>$C0</code>-<code>$C8</code>; then the gate's characters <code>$B7</code>-<code>$BF</code> for each of the eleven level types, from the frames the table at <code>$9F7C</code> picks, shown in a row of nine and numbered by level type, with a box round the chosen level's type. Types 0 and 1 have no animation, and 8 and 9 share one. Both step every fourth frame (<code>$1EB7</code>). Colours as above.</p></div>
 </section>
 
 <section id="end">
@@ -157,13 +161,46 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
         for (let k = 0; k < 8; k++) C64.drawSpriteMC(ctx, spr(r[t + k]), k * 48 * s, row * 25 * s + 2, s, k ? own : own0, m1, m2, 2, 1);
       });
     }
-    // 04 characters
+    // 04 characters, in the colours of the level picked: the record's byte 1 (shared colours, $D022 and
+    // $D023) and flag bit 6 of byte 5 (colour RAM 9, white, instead of 12, purple), as level_setup does ($1A92)
     const MC = ['#000', P(2), P(4), P(4)];
-    {
+    const rec = (lv, k) => r[0xE000 + 64 * lv + k];
+    const NAMES = ['black', 'white', 'red', 'cyan', 'purple', 'green', 'blue', 'yellow', 'orange', 'brown', 'light red', 'dark grey', 'grey', 'light green', 'light blue', 'light grey'];
+    const colours = (lv) => [rec(lv, 1) >> 4, rec(lv, 1) & 15, rec(lv, 5) & 0x40 ? 1 : 4];
+    let level = 0;
+    const drawChars = () => {
       const s = 2, ctx = C64.canvas($('g-chars'), 32 * 9 * s, 8 * 9 * s);
       ctx.fillStyle = '#222'; ctx.fillRect(0, 0, 32 * 9 * s, 72 * s);
       const cs = r.subarray(0x7800, 0x8000);
       for (let i = 0; i < 256; i++) C64.drawGlyphMC(ctx, cs, i, (i % 32) * 9 * s, Math.floor(i / 32) * 9 * s, s, MC);
+    };
+    const pick = (lv) => {
+      level = lv;
+      const c = colours(lv);
+      MC[1] = P(c[0]); MC[2] = P(c[1]); MC[3] = P(c[2]);
+      $('g-lv').value = String(lv);
+      const fl = rec(lv, 5), extra = [fl & 0x20 ? 'a flashing city' : '', fl & 0x40 ? 'darkcells' : ''].filter(Boolean).join(', ');
+      $('g-lv-out').textContent = `${NAMES[c[0]]}, ${NAMES[c[1]]} and ${NAMES[c[2]]}; level type ${rec(lv, 3)}${extra ? '; ' + extra : ''}`;
+      drawChars();
+    };
+    {
+      const sel = $('g-lv');
+      for (let lv = 0; lv < 128; lv++) sel.add(new Option(String(lv + 1), String(lv)));
+      sel.onchange = () => pick(+sel.value);
+      const sets = new Map();
+      for (let lv = 0; lv < 128; lv++) {
+        const k = colours(lv).join(',');
+        if (!sets.has(k)) sets.set(k, { first: lv, n: 0 });
+        sets.get(k).n++;
+      }
+      [...sets.entries()].sort((a, b) => b[1].n - a[1].n).forEach(([k, v]) => {
+        const b = document.createElement('button');
+        b.className = 'hm-btn'; b.title = 'Level ' + (v.first + 1) + ': ' + k.split(',').map((n) => NAMES[+n]).join(', ');
+        b.innerHTML = k.split(',').map((n) => `<span style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;background:${P(+n)}"></span>`).join('') + ' ' + v.n;
+        b.onclick = () => pick(v.first);
+        $('g-sets').appendChild(b);
+      });
+      pick(0);
     }
     // 05 starcell and gates
     {
@@ -178,6 +215,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
         for (let lt = 0; lt < 11; lt++) {
           const g = r.subarray(at(lt) + 72 * t), y = s + lt * 10 * s;
           ctx.fillStyle = '#888'; ctx.fillText(String(lt).padStart(2), left, y + 7 * s);
+          if (lt === rec(level, 3)) { ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = s; ctx.strokeRect(left - 2 * s, y - s, 92 * s + s, 10 * s); }
           if (!at(lt)) { ctx.fillText('none', left + 16 * s, y + 7 * s); continue; }
           for (let k = 0; k < 9; k++) C64.drawGlyphMC(ctx, g, k, left + 16 * s + k * 8 * s, y, s, MC);
         }
