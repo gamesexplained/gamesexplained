@@ -1,0 +1,163 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spy vs Spy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.svs-cv{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+.svs-stack{position:relative}
+.svs-stack canvas+canvas{position:absolute;left:0;top:0}
+.svs-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-family:var(--fm);font-size:12.5px}
+.svs-bar button{padding:6px 10px}
+.svs-bar button.svs-on{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.svs-bar label{color:var(--ink-mute)}
+.svs-read{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0;min-height:1.6em}
+.svs-tbl{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0 0}
+.svs-tbl th,.svs-tbl td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.svs-tbl th{font-family:var(--fm);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.svs-tbl td.svs-n{font-family:var(--fm);text-align:right;white-space:nowrap}
+.svs-scroll{overflow-x:auto}
+.svs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.svs-grid button{font-size:14px;text-align:left;padding:8px 10px}
+.svs-grid button small{display:block;font-family:var(--fm);font-size:11.5px;color:var(--ink-mute)}
+.svs-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 6px}
+.svs-panel div{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.svs-panel b{display:block;font-family:var(--fm);font-size:22px;font-weight:500;color:var(--ink)}
+.svs-panel span{font-family:var(--fm);font-size:11.5px;color:var(--ink-mute);letter-spacing:.04em;text-transform:uppercase}
+.svs-miss{font-size:14px;color:var(--coral)}
+@media (max-width:720px){:root{--gx:16px;--h1:36px;--pp:14px}.svs-grid,.svs-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · First Star Software</p>
+  <h1>Spy vs Spy</h1>
+  <p class="sub">What the code does that the game never tells the player: a trapulator that hands out one trap fewer than the options screen promises, a manual that describes a different game in six places, an American timing check that stops every PAL machine at the starting line, and the programmer's own names for the computer player's fighting code, left on the disk.</p>
+</header>
+<main class="wrap">
+<section>
+  <p class="fig">01 · Traps</p>
+  <h2 class="t">Bug: the trapulator gives one trap fewer than the options screen promises</h2>
+  <p class="lede">The options screen offers "TOTAL TRAPS AVAILABLE..12" on level 1. A spy can set 11.</p>
+  <div class="plate">
+    <div class="svs-scroll"><table class="svs-tbl"><thead><tr><th>Level</th><th>Rooms</th><th>Shown</th><th>Allowed</th></tr></thead><tbody id="svs-traps"></tbody></table></div>
+    <p class="cap"><b>Shown</b> is twice the room count, as the options screen draws it (<code>options_loop</code>, <code>$A0DD</code>). <b>Allowed</b> is what the trapulator hands out (<code>$9949</code>). On level 1, with the trap count at 10 the trapulator hands over a bomb; with 11 it refuses.</p>
+  </div>
+  <p>The two numbers come from different variables. The options screen doubles the level's room count. The trapulator doubles <code>$0225</code>, which holds the room count less one, and refuses a trap once the spy's count is past that, so the count can reach twice the rooms less one. Time bombs are not counted, but once the limit is passed the trapulator refuses them too.</p>
+  <p>Each trap has one remedy, carried from the furniture: the fire bucket for the bomb, the wire cutters for the spring, the umbrella for the bucket of water over a door, the scissors for the gun on a string. Bombs and springs go into furniture; the bucket and the gun go on a closed door. A spy who walks into a trap without its remedy loses 80 points and 20 seconds and lies stunned for a while; with the remedy, the trap is used up and the spy gains 40 points for 10 seconds. The <a href="graphics.html">Graphics</a> tab plays each trap going off, step by step, at the game's pace.</p>
+</section>
+
+<section>
+  <p class="fig">02 · The manual</p>
+  <h2 class="t">Where the manual and the code disagree</h2>
+  <p class="lede">The manual was written for three computers. On the Commodore, the code does these things differently.</p>
+  <div class="svs-scroll"><table class="svs-tbl">
+    <thead><tr><th>The manual says</th><th>The code does</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>The embassy is randomly generated</td><td>Each level has one fixed map; furniture, items, colours, door places and the exit are random</td><td><code>build_embassy</code> <code>$7EF8</code></td></tr>
+      <tr><td>About 7 blows of the club kill</td><td>Ten hits knock a spy out</td><td><code>spy_walk</code> <code>$6B3D</code></td></tr>
+      <tr><td>12 traps on level 1</td><td>11 (<a href="#traps">above</a>)</td><td><code>$9949</code></td></tr>
+      <tr><td>Bread crumbs show the way back up to 9 rooms</td><td>Ten places are kept, on levels 1-4 only</td><td><code>trail_step</code> <code>$8A93</code></td></tr>
+      <tr><td>The time bomb goes off after 15 seconds</td><td>After 200 of its owner's turns, about 12 seconds on an American machine, which the spy's clock counts as 7; and only on a spy who is in its room at that moment. In an empty room it comes to nothing</td><td><code>trapulator</code> <code>$998F</code>, <code>spy_out_of_time_or_hit</code> <code>$687A</code></td></tr>
+      <tr><td>Space or fire starts the game</td><td>Only fire starts it; space is not read</td><td><code>options_loop</code> <code>$A00B</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <p class="fig">03 · NTSC</p>
+  <h2 class="t">Secret: on a PAL machine the game never starts</h2>
+  <p class="lede">Outside North America, the disk loads and then the border keeps changing colour for ever.</p>
+  <p>Before play, <code>wait_ntsc_sync</code> (<code>$8E38</code>) turns interrupts off and waits for eleven raster interrupts in a row, each within 1,536 polls of the video chip's interrupt register, about 18,400 cycles. An American NTSC frame, 17,095 processor cycles, arrives in time. A PAL frame, 19,656 cycles, does not, and the routine starts again, changing the border colour each time. The game never reads the flag the Commodore's own ROM keeps for PAL or NTSC. On PAL the load ends in that loop; on NTSC the same image plays.</p>
+</section>
+
+<section>
+  <p class="fig">04 · Leftovers</p>
+  <h2 class="t">Secret: the assembler's symbol table is still on the disk</h2>
+  <p class="lede">The end of the main program file holds part of the symbol table from the computer that assembled it, with the original programmer's names for the computer player's fighting code.</p>
+  <div class="plate">
+    <div class="svs-scroll"><table class="svs-tbl"><thead><tr><th>Where</th><th>Name</th><th>Value</th><th>The listing's name</th></tr></thead><tbody id="svs-syms"></tbody></table></div>
+    <p class="cap"><b>Decoded on this page from the listing's bytes</b> at <code>$BEC4</code>-<code>$BFEF</code>: each entry a length byte (the length, mostly with <code>$80</code> added), the name and a two-byte value; the first and the last are cut off. Where a value is the address of a routine the listing names, its name is beside it.</p>
+  </div>
+  <p>The names fit the code they point at: <code>HOMECMBT</code> at <code>$A2B6</code> steers the computer's spy towards the other in a fight, <code>UNHOMCMB</code> at <code>$A30F</code> moves it away, and <code>UNHOMIQ1</code> and <code>UNHOMIQ2</code> are that routine's branches for IQ 1 and IQ 2. A second fragment at <code>$254D</code> holds names from an earlier build. The routine at <code>$BFF0</code> was written over the table's last entries, a late fix squeezed into spare room.</p>
+  <p>Three more things were left in. A switch at <code>$6603</code>, 0 on the disk, would make every game record both joysticks into the tables the attract demo replays, which is presumably how the demo's moves were made. The computer player writes the number of each step it reaches into <code>$D024</code>, a colour register that the screen mode in use never shows: a debug trace left switched on. And <code>$2DAC</code>-<code>$2DFF</code> is a byte-for-byte copy of code from <code>$8AAC</code>, saved into the end of a data file.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+'use strict';
+const HAS = typeof C64 !== 'undefined';
+const $ = id => document.getElementById(id);
+const say = (el, t) => { el.insertAdjacentHTML('afterend', '<p class="svs-miss">' + t + '</p>'); };
+const SHARED = 'This is drawn by the site\'s shared script, which the built site serves.';
+const hx = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 4, '0');
+
+// ---- 01 the traps each level allows
+if (!HAS) say($('svs-traps').closest('table'), SHARED);
+else C64.load('listing.json').then((D) => {
+  $('svs-traps').innerHTML = Array.from({ length: 8 }, (_, i) => {
+    const n = D.ram[0xBC91 + i];                            // level_rooms
+    return '<tr><td>' + (i + 1) + '</td><td class="svs-n">' + n + '</td><td class="svs-n">' + 2 * n +
+      '</td><td class="svs-n">' + (2 * n - 1) + '</td></tr>';
+  }).join('');
+}).catch((e) => say($('svs-traps').closest('table'), 'The listing did not load (' + e.message + ').'));
+
+// ---- 04 the leftovers
+(function leftovers() {
+  const tb = $('svs-syms');
+  if (!HAS) { say(tb.closest('table'), SHARED); return; }
+  C64.load('listing.json').then((D) => {
+    const rows = [];
+    let a = 0xBEC4;                                        // the first entry is cut: the end of a name, then its value
+    const entry = (p) => { const n = D.ram[p] & 0x7F; if (!(D.ram[p] & 0x80) || n < 1 || n > 12) return false;
+      for (let i = 1; i <= n; i++) if (D.ram[p + i] < 0x30 || D.ram[p + i] > 0x5A) return false; return true; };
+    while (!entry(a)) a++;
+    const tail = Array.from(D.bytes(0xBEC4, a - 0xBEC4 - 2), c => String.fromCharCode(c)).join('');
+    const tv = D.ram[a - 2] | D.ram[a - 1] << 8;
+    rows.push('<tr><td class="svs-n"><code>' + hx(0xBEC4) + '</code></td><td><b>\u2026' + tail + '</b> (cut)</td><td class="svs-n"><code>' + hx(tv) +
+      '</code></td><td>' + (D.names.get(tv) || '') + '</td></tr>');
+    const row = (at, name, v) => '<tr><td class="svs-n"><code>' + hx(at) + '</code></td><td><b>' + name + '</b></td><td class="svs-n"><code>' +
+      (v == null ? '-' : hx(v)) + '</code></td><td>' + (v == null ? '' : D.names.get(v) || '') + '</td></tr>';
+    while (a < 0xBFF0) {
+      const n = D.ram[a] & 0x7F, end = Math.min(a + 1 + n, 0xBFF0);
+      const name = Array.from(D.bytes(a + 1, end - a - 1), c => String.fromCharCode(c)).join('');
+      if (a + 3 + n > 0xBFF0) { rows.push(row(a, name + '\u2026 (cut)', null)); break; }
+      rows.push(row(a, name, D.ram[a + 1 + n] | D.ram[a + 2 + n] << 8));
+      a += 3 + n;
+    }
+    tb.innerHTML = rows.join('');
+  }).catch((e) => say(tb.closest('table'), 'The listing did not load (' + e.message + ').'));
+})();
+})();
+</script>

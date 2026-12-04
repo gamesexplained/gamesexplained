@@ -76,6 +76,24 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Pressing S switches the music off (<code>music_off</code> <code>$0263</code>). Switching it back on starts both voices from the top rather than where they stopped.</p>
 </section>
 
+<section>
+  <p class="fig">02 · Sound</p>
+  <h2 class="t">Sound: nineteen effects, one note each</h2>
+  <p class="lede">Every sound effect is a single note on the chip's first voice: a pitch, a waveform and an envelope, held for a set time and never bent.</p>
+  <div class="plate">
+    <div id="svs-sfx"></div>
+    <p class="cap"><b>The game's own effect player, ported</b> from <code>play_sfx</code> (<code>$9226</code>) and played through the site's model of the SID at the NTSC clock, from the effect bytes <code>$20CB</code>-<code>$21BE</code>. Each button starts its effect as the game does, by writing its number for the white spy (<code>$67</code>); the next interrupt plays it.</p>
+  </div>
+  <div class="svs-scroll"><table class="svs-tbl">
+    <thead><tr><th>No.</th><th>What plays it</th><th>Note</th><th>Held</th><th>Priority</th></tr></thead>
+    <tbody id="svs-sfx-table"></tbody>
+  </table></div>
+  <p class="cap"><b>Note</b> is the waveform and the pitch from the record's first five bytes; <b>held</b> is how many frames the gate stays on, then how many more the voice stays busy after it drops, from the two nibbles of its eighth byte (<code>$2107</code>, <code>$2117</code>). The last five bytes of effect 15 and all of effects 16-19 lie in the aeroplane's sprite block (<code>$219A</code>): the airport copies them into a sprite that the winner's own then covers.</p>
+  <p>An effect is eight bytes: seven go straight into voice 1's registers, frequency, pulse width, waveform and envelope, and the eighth picks two times from short tables. When the first runs out the gate drops and the note fades by its own release; the second then counts on, and when it runs out the voice is free again. Nothing changes the pitch while the note sounds, so every effect is one note. The music never touches voice 1.</p>
+  <p>Each spy has a slot for the effect it wants next, and the two spies' interrupts take turns at the one voice. An effect with a lower priority than the one sounding is dropped (<code>$20F3</code>). One with an equal or higher priority silences the voice, and starts on that spy's next interrupt, a frame later. So a footstep, priority 0, never interrupts anything, and the bomb, priority 7, cuts off everything below it.</p>
+  <p>The manual promises a laugh when a trap goes off. No effect is more than one note. The only one the game plays as a run is effect 11: three times, three steps apart, while the skeleton shows after the water bucket. It is also the trapulator's refusal. Nothing in the code starts effect 5: no store to either spy's slot loads it, and none of the tables the game reads effects from holds it.</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/sid.js"></script>
@@ -169,6 +187,62 @@ function createDriver(D) {
 }
 </script>
 <script>
+const SVS_SFX = {base: 8395, hex: "00272f373f474f575f676f777f878f979fa7afb700212121212121212121212121212121212121210000010204030605070706070707050604050606010204080c1014181c2024283038404801010304070a0c0e122d5a90b4ffffff7004c0081011f1113401000c8009092700fd0000809000500f43000010190927100ac00f40289808f07f0000100404220040b80b400707170004000c802bab0b000a000c801b0b2b000cc00f405505250006400740528252100c000080a9f999000a00001099595900c00000808808360006000080190926f0ff000010010111a01200001000f010102700001000f020204e00001000f020"};
+</script>
+<script>
+/* svs-sfx */
+// Spy vs Spy's sound effects for the SID player (../../lib/sid.js): a port of play_sfx ($9226), which
+// each half of the screen's interrupt calls once a frame for its spy ($35). D is { base, hex }: the
+// bytes of $20CB-$21BE as the game loads them (the records' addresses, the priorities, the two time
+// tables and the 19 records). init(n) starts effect n + 1 for the white spy, as a store to $67 does.
+// Refers to nothing outside itself. Checked against the game's own code by test_sfx.js.
+function createSfx(D) {
+  'use strict';
+  const m = new Uint8Array(0x10000);
+  for (let i = 0; i < D.hex.length / 2; i++) m[D.base + i] = parseInt(D.hex.substr(2 * i, 2), 16);
+  const RELEASE = [6, 24, 48, 72, 114, 168, 204, 240, 300, 750, 1500, 2400, 3000, 9000, 15000, 24000];
+  const sid = new Uint8Array(25);
+  let writes = [], held = [], tail = 0, now = 0;
+  const want = [0, 0];                                     // $67 and $68: each spy's effect, 0 none
+  let pri = 0, gate = 0, left = 0, ctrl = 0;               // $36 priority, $37 gate time, $38 length, $39 control
+  const put = (r, v) => { sid[r] = v; held.push(r, v); };
+  const at = (n) => m[0x20CB + n] | m[0x20DF + n] << 8;
+  function half(x) {                                       // play_sfx with $35 = x
+    if (x === 0 && !(gate && --gate)) {                    // the length counts once the gate is down
+      if (gate === 0 && sid[4] & 1) { put(4, ctrl & 0xFE); tail = Math.ceil(RELEASE[sid[6] & 15] * 0.06) + 2; }
+      if (left && !--left) pri = 0;
+    }
+    const n = want[x];
+    if (!n) return;
+    if (m[0x20F3 + n] < pri) { want[x] = 0; return; }       // lower priority: dropped
+    if (pri) {                                             // equal or higher: the voice cut off first
+      pri = gate = left = 0;
+      put(4, 0); put(5, 0); put(6, 0);
+      return;
+    }
+    want[x] = 0;
+    pri = m[0x20F3 + n];
+    const a = at(n), t = m[a + 7];
+    gate = m[0x2107 + (t >> 4)]; left = m[0x2117 + (t & 15)];
+    for (let r = 6; r >= 0; r--) put(r, m[a + r]);
+    ctrl = m[a + 4] | 1; put(4, ctrl);
+    now = n; tail = 0;
+  }
+  return {
+    init(tune) {                                           // the volume as reset_play_state leaves it
+      sid[0x18] = 0x0F; held.push(0x18, 0x0F); want[0] = tune + 1; tail = 1;
+    },
+    start(x, n) { want[x] = n; },                          // a spy asks for effect n
+    stop() { pri = gate = left = 0; want[0] = want[1] = 0; put(4, 0); put(5, 0); put(6, 0); tail = 0; },
+    play() { half(0); half(1); if (!gate && !left && tail) tail--; writes = held; held = []; },
+    sid, get writes() { return writes; },
+    playing: () => !!(want[0] || want[1] || gate || left || tail),
+    state: () => ({ pri, gate, left, ctrl, want: want.slice() }),
+    voice(x) { return x ? { music: true } : { effect: now, gate, left }; },
+  };
+}
+</script>
+<script>
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -182,6 +256,49 @@ const hx = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 4, '0');
       { k: 'Played by', f: (v) => v.fx ? 'the sound effects' : 'the music' },
       { k: 'Reading', f: (v) => v.fx ? '-' : hx(v.at) + ', note ' + v.note },
       { k: 'Instrument', f: (v) => v.fx ? '-' : v.instr ? v.instr + ' (' + hx(0x242A + 8 * (v.instr - 1)) + ')' : '-' },
+    ],
+  });
+})();
+(function sfx() {
+  const root = $('svs-sfx'), S = globalThis.C64Sid;
+  const WHAT = [
+    ['A footstep', 'each step that puts a foot down (<code>store_position</code> <code>$7022</code>)'],
+    ['A door', 'a door or a hole opened or closed (<code>search_door</code> <code>$725A</code>), and the exit door shutting behind the guard (<code>guard_done</code> <code>$988D</code>)'],
+    ['Nothing inside', 'furniture searched and empty, or closed again (<code>open_furniture</code> <code>$73A7</code>, <code>close_furniture</code> <code>$9867</code>)'],
+    ['Something found', 'an item or a remedy taken (<code>open_furniture</code>, <code>hold_item</code> <code>$7450</code>), and the options screen\'s cursor moving (<code>options_loop</code> <code>$A00B</code>)'],
+    ['Effect 5', 'nothing'],
+    ['Within reach', 'the spy close enough to search something, with the room\'s white flash (<code>search_target</code> <code>$70B7</code>)'],
+    ['Two minutes left', 'the red light blinking under two minutes (<code>tick_clock</code> <code>$9362</code>)'],
+    ['The bomb', 'the bomb going off, and the time bomb, which goes off as the same trap (<code>action_sounds</code> <code>$096D</code>)'],
+    ['The gun', 'the gun on its string going off, and again on every other step of it (<code>spy_action_step</code> <code>$6A4E</code>)'],
+    ['The string', 'every turn of a spy carrying the gun with its string tied, as the string is redrawn (<code>set_frame</code> <code>$7054</code>)'],
+    ['A refusal', 'the trapulator refusing a trap (<code>$9953</code>), and three times in the skeleton\'s sequence after the water bucket (<code>seq9_sound</code> <code>$B579</code>)'],
+    ['The water bucket', 'the bucket over a door tipping (<code>action_sounds</code>)'],
+    ['The spring', 'the spring, and the guard at the exit (<code>action_sounds</code>)'],
+    ['A swing', 'a swing of the club (<code>spy_move</code> <code>$6BEA</code>)'],
+    ['A hit', 'a club hit landing (<code>spy_move</code>), and the blow of the spring or the guard, as the screen shakes (<code>spy_action_step</code>)'],
+    ['The angel', 'each turn of a beaten spy rising out of the room (<code>spy_sinking</code> <code>$6959</code>)'],
+    ['A second paid', 'each second of a time penalty coming off the clock (<code>tick_clock</code>), and a press on the options screen that leaves the cursor where it was'],
+    ['Tick', 'a time bomb burning in the spy\'s room: every fourth count of its fuse, 18 and 19 in turn (<code>spy_out_of_time_or_hit</code> <code>$687A</code>)'],
+    ['Tock', 'the other half of the time bomb\'s tick'],
+  ];
+  const tb = $('svs-sfx-table'), m = new Uint8Array(0x10000);
+  for (let i = 0; i < SVS_SFX.hex.length / 2; i++) m[SVS_SFX.base + i] = parseInt(SVS_SFX.hex.substr(2 * i, 2), 16);
+  const WAVE = { 0x10: 'triangle', 0x20: 'sawtooth', 0x40: 'pulse', 0x80: 'noise' };
+  tb.innerHTML = WHAT.map(([, w], i) => {
+    const n = i + 1, a = m[0x20CB + n] | m[0x20DF + n] << 8, f = m[a] | m[a + 1] << 8, t = m[a + 7];
+    const hz = f * 1022727 / 16777216;
+    return '<tr><td class="svs-n">' + n + '</td><td>' + w + '</td><td>' + (WAVE[m[a + 4] & 0xF0] || '-') + ', ' +
+      (hz < 100 ? hz.toFixed(1) : Math.round(hz)) + ' Hz<br><code>' + hx(a) + '</code></td><td class="svs-n">' + m[0x2107 + (t >> 4)] + ', ' +
+      m[0x2117 + (t & 15)] + '</td><td class="svs-n">' + m[0x20F3 + n] + '</td></tr>';
+  }).join('');
+  if (!S) { root.innerHTML = '<p class="svs-miss">The player is built on the site\'s shared scripts, which the built site serves.</p>'; return; }
+  S.mount(root, {
+    driver: createSfx, data: SVS_SFX, tunes: WHAT.map(([k], i) => (i + 1) + ' ' + k), ntsc: true,
+    rows: [
+      { k: 'Played by', f: (v) => v.music ? 'the music' : 'the sound effects' },
+      { k: 'Effect', f: (v) => v.music || !v.effect ? '-' : v.effect + ' (' + hx(0x2127 + 8 * (v.effect - 1)) + ')' },
+      { k: 'Gate, length', f: (v) => v.music ? '-' : v.gate + ', ' + v.left },
     ],
   });
 })();
