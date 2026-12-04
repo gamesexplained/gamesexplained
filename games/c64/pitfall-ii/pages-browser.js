@@ -1,5 +1,5 @@
 'use strict';
-// Drives the four Pitfall II pages in Chromium and checks what each widget shows.
+// Drives the seven Pitfall II pages in Chromium and checks what each widget shows.
 const assert = require('assert');
 const {start, watchErrors} = require('../../../kit/scripts/play_browser.js');
 
@@ -19,7 +19,12 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       watchErrors(page, base, errors);
       const go = async (p) => { await page.goto(`${base}/c64/pitfall-ii/${p}`, {waitUntil: 'load'}); await page.waitForTimeout(1500); };
 
+      // Overview: the three sections and the screenshots
       await go('index.html');
+      for (const id of ['game', 'release', 'reception']) assert(await page.locator('#' + id).count(), 'the Overview has #' + id);
+      assert(await page.locator('#game img').first().evaluate((im) => im.complete && im.naturalWidth > 0), 'the screenshots load');
+
+      await go('how-it-works.html');
       // the rebuilt frame, and its band lines
       const fr = await pixels(page, '#pf-frame');
       assert(lit(fr) > 20000, 'the frame drew');
@@ -39,10 +44,20 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
       // the score: 191 frames cost 1,337 points
       await page.locator('#pf-dist').fill('196'); await page.locator('#pf-dist').dispatchEvent('input');
       assert.match(await page.locator('#pf-cost').textContent(), /196 frames floating .*: 1,372 points\./);
-      // the music: tune 1 sets a voice going
+      // Sound: tune 1 sets a voice going
+      await go('sound.html');
       await page.locator('#pf-sid button', {hasText: 'Tune 1: the tune that repeats'}).click();
       await page.waitForTimeout(900);
       assert.match(await page.locator('#pf-sid').innerText(), /Frequency\s*\$(?!0000)[0-9A-F]{4}/, 'a voice plays a note');
+
+      await page.locator('#pf-sfx button', {hasText: 'Sound 1: a jump'}).click();
+      await page.waitForTimeout(300);
+      assert.match(await page.locator('#pf-sfx').innerText(), /Frequency\s*\$(?!0000)[0-9A-F]{4}/, 'the jump sounds');
+
+      // Controls: the joystick and key tables
+      await go('controls.html');
+      assert.match(await page.locator('#joystick').innerText(), /port 1/);
+      assert.match(await page.locator('#keys').innerText(), /RUN\/STOP/);
 
       // Map: the whole cavern
       await go('levels.html');
