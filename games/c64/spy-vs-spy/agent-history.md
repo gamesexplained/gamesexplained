@@ -165,3 +165,24 @@ the whole table, with the states no game reaches greyed, and `test_goal.js`
 holds it to the routine. Reading the Graphics tab for the time bomb showed
 its card draws action type 5 where the game uses type 0; that is in
 `TODO.md` for a decision.
+
+Later the same day the contributor gave the disk image. `media.py scan`
+listed its eight files; four matched the listing whole, and the other four
+were answered by hand: `SPY` and `S0` the loader, `S1` the title picture
+(byte for byte the cassette's loading picture on the Graphics tab, its
+colours at `$4000` and `$4400`, not in `S2` as `orientation.md` had said,
+now corrected) and `S2` the play screen's picture, 4,321 of whose bytes
+play leaves in place. The vice-mcp v4.0.0 release passed 57 of 57 checks
+once five libraries it needs, and three they need, were unpacked from
+Ubuntu's packages into `tools/vice-libs/`, where the launcher looks; nothing
+was installed on the system. New `entry.vsf`, `options.vsf` and `play.vsf`
+were saved as `orientation.md` says.
+
+In VICE on NTSC the time bomb took 12,052,400 cycles, 11.8 s, and 7 s off
+both clocks, against 10.2-10.9 s on the kit's model, which runs a PAL
+raster; the Discoveries row now says about 12 and 7. On level 3 the
+computer's spy climbed the ladder in room 3 to room 13 and dropped through
+the rug there back to room 3, which settles the floors. The two pairs of
+swapped labels were renamed in `symbols.json` and the listing rebuilt with
+`listing.py --recomment`, which changes names and comments only; the
+listing's bytes are those of the October snapshot.

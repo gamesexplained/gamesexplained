@@ -13,14 +13,11 @@ For Gold, a human pass over every section of the Overview (`index.html`), How it
 - The Graphics tab's time bomb card draws action type 5 (`$099B`), but the
   time bomb goes off as type 0, the bomb (`$68CC` stores `$C0`). Find whether
   anything reaches type 5, and if nothing does, show the time bomb as the bomb.
-- Play a two-floor level in the emulator and see a spy climb the slot 4
-  ladder and drop through the slot 5 hole, as the code says they do.
-- Time the time bomb in the emulator on NTSC; the kit's model gives 10.2-10.9
-  seconds.
-- The labels `rec_link_down` (`$BBC0`) and `rec_link_up` (`$BBC1`) are the
-  wrong way round, and `cpu_goal_other` (`$1B3E`) and `cpu_goal_own`
-  (`$1B41`) swap the spies they weigh. Rename them with the snapshot in hand
-  and rebuild the listing.
+- Hand edits to `symbols.json` that a disassembler project made before 4
+  December 2026 still lacks, so its next export would undo them: the labels
+  at `$BBC0` and `$BBC1` swapped (`rec_link_up`, `rec_link_down`) with new
+  comments, and those at `$1B3E` and `$1B41` swapped (`cpu_goal_own`,
+  `cpu_goal_other`).
 - The 33 bytes between the two voices' tunes (`$24B1`-`$24D1`), laid out
   like notes and reached by neither voice: play them on the Music tab if
   they turn out to be a tune.

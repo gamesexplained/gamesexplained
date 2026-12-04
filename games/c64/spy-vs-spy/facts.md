@@ -234,7 +234,10 @@ record was cleared.
   off 198 of its turns later, in 10.4-11.1 million cycles (10.2-10.9 s at the
   NTSC clock; 52,500-56,100 cycles a turn, idle, walking or with the
   computer playing); set in a room neither spy was in, it never went off.
-  At 600 NTSC frames to 6 s of the spy's clock that is 6 or 7 clock seconds.
+  *Live* in VICE v4.0.0, NTSC, from `work/play.vsf` with the computer's
+  spy switched off (`$0288` = 0) and both sticks still: 12,052,400 cycles
+  from lighting to `$68CC`, 11.8 s at 1,022,727 Hz, while both clocks
+  lost 7 seconds (6:26 to 6:19, 6:53 to 6:46).
   While a fuse burns in a spy's room the bomb ticks, effects 18 and 19 in
   turn, when the fuse's low two bits are both set.
 - A trap's remedy is the trap number less 4 for furniture (bomb → fire
@@ -246,6 +249,23 @@ record was cleared.
   *Live*: with the count poked to 10 the trapulator handed over the bomb;
   with 11 it refused. Time bombs are not counted, but are refused too once
   the count is past the limit.
+
+### Floors
+
+- Slots 4 and 5 are the openings between floors, paired by
+  `rec_door_opposite` `$BBD4`. Slot 4 is the ladder and slot 5 the hole: in
+  all 13 pairs of levels 3, 5, 6, 7 and 8, slot 4 is in a room whose map
+  code has bit 7 clear and leads to one where it is set, and slot 5 leads
+  back; `spy_climb_step` (`$6E51`) moves a spy on slot 4 up the screen
+  (height below `$F2`) into the linked room with `$0226` = 1, and one on
+  slot 5 down (height `$18` or more) with `$0226` = 0. `draw_room`
+  (`$8199`) marks slot 4 as a block 2 across and 1 deep, slot 5 as 8 by 6.
+  *Live* in VICE, NTSC, level 3, the computer's spy: it stepped onto slot 4
+  in room 3 (floor 0, a ladder against the back wall), climbed to height
+  −14 and came out in room 13 on floor 1 (`$6EA6`); then onto slot 5 in
+  room 13 (a rug in the floor), sank to height 23 and came out at the top
+  of the ladder in room 3 on floor 0 (`$6ED2`). The labels are
+  `rec_link_up` (`$BBC0`, slot 4) and `rec_link_down` (`$BBC1`, slot 5).
 
 ### Scoring
 
@@ -288,9 +308,9 @@ writing a joystick byte. It keeps a stack of tasks, chooses goals from what
 each spy holds and how many items the briefcase has (`cpu_choose_goal`
 `$A847`: entry `$1B3E`[the black spy's holding] + `$1B41`[the white's] +
 `$1B44`[items in the briefcase] of the 45-byte table `$1B49`, a holding
-being 0 for nothing or any other object, 1 the briefcase, 2 an item; the
-label `cpu_goal_other` is the table for the computer's own holding and
-`cpu_goal_own` the white spy's), and plans routes through the embassy with a breadth-first search
+being 0 for nothing or any other object, 1 the briefcase, 2 an item:
+`cpu_goal_own` weighs the computer's own holding and `cpu_goal_other` the
+white spy's), and plans routes through the embassy with a breadth-first search
 over the rooms (`route_search` `$A9EF`, `route_to_waypoints` `$AB03`). It
 reads the item tables `$0210`/`$0215` and the trap bytes in the room
 records directly: it knows where every item and trap is. The IQ setting
@@ -414,17 +434,6 @@ comment against the code by an agent that wrote none of them
 
 ## Open questions
 
-- Slots 4 and 5 are the openings between floors, paired by
-  `rec_door_opposite` `$BBD4`. Slot 4 is the ladder and slot 5 the hole: in
-  all 13 pairs of levels 3, 5, 6, 7 and 8, slot 4 is in a room whose map
-  code has bit 7 clear and leads to one where it is set, and slot 5 leads
-  back; `spy_climb_step` (`$6E51`) moves a spy on slot 4 up the screen
-  (height below `$F2`) into the linked room with `$0226` = 1, and one on
-  slot 5 down (height `$18` or more) with `$0226` = 0. `draw_room`
-  (`$8199`) marks slot 4 as a block 2 across and 1 deep, slot 5 as 8 by 6.
-  Not played on a two-floor level. The labels `rec_link_down` (`$BBC0`, slot
-  4's offset) and `rec_link_up` (`$BBC1`, slot 5's) name the directions the
-  wrong way round.
 - The bytes `$1BBF`-`$1BCE`, `$1430`-`$148A`, `$24B1`-`$24D1` and
   `$FBC4`-`$FBFF` are read by nothing found.
 
@@ -447,12 +456,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Tested in the emulator on level 1: with the trap count set to 10 the trapulator handed over a bomb; with 11 it refused.
 - Seen in the emulator: on PAL the load ends in that loop; on NTSC the same image plays.
-- The time bomb row: timed on the kit's model of the C64 (`kit/c64/machine.js`) from the listing, as the fuse note under "Searching, traps and remedies" says.
+- The time bomb row: timed in VICE on NTSC, and on the kit's model of the C64 (`kit/c64/machine.js`) from the listing, as the fuse note under "Searching, traps and remedies" says.
 
 ### levels.html
 
 - The goal table, ported from `cpu_choose_goal` (`$A847`): `test_goal.js` runs the game's routine in the kit's 6502 simulator for 13 objects in each spy's hand and 0-4 items in the briefcase, 845 states, and each jumps to the choice the page shows.
-- The ladders and holes: the level tables' links and map codes, read on the page; the climb's direction from `spy_climb_step` (`$6E51`).
+- The ladders and holes: the level tables' links and map codes, read on the page; the climb's direction from `spy_climb_step` (`$6E51`), and seen in VICE on level 3 ("Floors", above).
 - The route search, ported from `route_search` (`$A9EF`): checked against the game's own routine in a 6502 simulator, with every level built by the game itself: all 6,667 pairs of start and goal give the same rounds and the same route.
 - The maps and the level table are drawn from the listing's own bytes on the page.
 
