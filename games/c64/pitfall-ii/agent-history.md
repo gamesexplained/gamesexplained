@@ -71,3 +71,18 @@ a change: the Map's counts and the band picker show no sprites because
 the map above draws each band's creature and item; the Discoveries on
 the ending, the waterfall and the rat have no picture of their own, the
 first two being on How it works and Graphics.
+
+**Tabs reorganised at the steward's request.** Following Uridium's
+layout, the pages now open on an Overview (`index.html`): the game,
+moved from How it works, then the release and the reception, researched
+on the web with sources under each section (Wikipedia, David Crane's
+interview at The Atari Compendium, C64-Wiki, Lemon64, Home Computing
+Weekly 90, Zzap!64 26). How it works moved to `how-it-works.html`, with
+section ids for linking. Music and Sound effects moved to a Sound tab
+(`sound.html`, after Graphics); `test_music.js` reads the driver from
+there. How it works' Controls section was folded into a Controls tab
+(`controls.html`, after Discoveries), which adds what each state does
+with the stick, the fire release, the keys and the idle counters, read
+from `read_stick` and the state handlers. Zzap!64's 1987 review says a
+score of zero kills Harry and restarts the mission; the Overview notes
+that the code has no such rule.
