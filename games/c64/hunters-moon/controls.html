@@ -1,0 +1,136 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter's Moon · Controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hm-shots{display:flex;flex-wrap:wrap;gap:16px}
+.hm-shots figure{margin:0;flex:1 1 300px}
+.hm-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.hm-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.hm-cv{max-width:100%;height:auto;image-rendering:pixelated;display:block;background:#000}
+.hm-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.hm-tab{border-collapse:collapse;font-size:15px;width:100%}
+.hm-tab th,.hm-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.hm-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.hm-steer{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.hm-steer button{height:44px;padding:0}
+.hm-twocol{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.hm-out{font-family:var(--fm);font-size:15px;min-height:3em}
+.hm-sl label{display:flex;gap:10px;align-items:center;font-family:var(--fm);font-size:14px;margin:4px 0}
+.hm-sl input{width:160px}
+.hm-note{font-size:14px;color:var(--ink-mute)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Thalamus</p>
+  <h1>Hunter's Moon</h1>
+  <p class="sub">One joystick flies the ship, steering relative to where the ship points. RUN/STOP opens a menu of engines, colours, shields and the Off-Duty pattern maker.</p>
+</header>
+<main class="wrap">
+
+<section id="joystick">
+  <p class="fig">01 · Flying the ship</p>
+  <h2 class="t">The stick steers relative to where the ship points</h2>
+  <p class="lede">A joystick in either port flies the ship. The game reads both ports together (<code>read_input</code>, <code>$1BA4</code>), so in a two-player game the players share whichever stick is plugged in. The ship stays at the centre of the screen, and the world scrolls past it.</p>
+  <div class="plate"><table class="hm-tab">
+    <tr><th>Input</th><th>What it does</th></tr>
+    <tr><td>Push the way the ship points</td><td>Speed up, one speed a step, up to full speed (<code>steer</code>, <code>$20E6</code>).</td></tr>
+    <tr><td>Push to either side</td><td>Turn half a heading at a time (<code>steer_turn</code>, <code>$22FE</code>). The ship has eight headings.</td></tr>
+    <tr><td>Push against the ship</td><td>Stop dead. Any of the three directions behind the ship stops it.</td></tr>
+    <tr><td>Let go</td><td>The engine chosen in the pause menu decides: Retros slow the ship to a halt, Cruise slows it to half speed, and Turbo keeps its speed.</td></tr>
+    <tr><td>Fire</td><td>Shoot. Each press fires one shot, at most one every six frames, and three can be in flight at once (<code>shots</code>, <code>$27A5</code>).</td></tr>
+    <tr><td>Hold fire, then push ahead</td><td>From a standstill, start at full speed. Without fire, the ship starts at its slowest speed.</td></tr>
+  </table></div>
+  <p>The commands depend on the ship's heading, not on the screen. A push up turns a ship that points right, and stops a ship that points down. The <a href="mechanics.html#steer">How it works</a> page has a widget that answers for any heading and any push.</p>
+</section>
+
+<section id="title">
+  <p class="fig">02 · The title screen</p>
+  <h2 class="t">Left and right pick the players, up and down set the volume</h2>
+  <p class="lede">The title screen reads the stick for its menu, and an icon shows each choice for a moment (<code>title_controls</code>, <code>$8EE6</code>).</p>
+  <div class="plate"><table class="hm-tab">
+    <tr><th>Input</th><th>What it does</th></tr>
+    <tr><td>Left</td><td>One player.</td></tr>
+    <tr><td>Right</td><td>Two players, who take turns.</td></tr>
+    <tr><td>Up / down</td><td>Raise or lower the music's volume, one step at a time.</td></tr>
+    <tr><td>Fire</td><td>Start the game.</td></tr>
+    <tr><td>2, 3 or 4, held as fire starts the game</td><td>Start in star system 2, 3 or 4, at level 5, 10 or 16, instead of at level 1. Up on joystick port 1 reads as the 3 key, so up and fire on port 1 starts at level 10. <a href="discoveries.html#level10">Discoveries</a> explains why.</td></tr>
+  </table></div>
+</section>
+
+<section id="starmap">
+  <p class="fig">03 · The starmap</p>
+  <h2 class="t">Diagonal pushes move along the starmap's links</h2>
+  <p class="lede">Between levels the player picks the next level on the star system's map (<code>starmap_choose</code>, <code>$8769</code>).</p>
+  <p>The node the player is on blinks. A diagonal push moves along one of the map's links to the next node, with a sound: up-left, up-right, down-right or down-left. The game passes through a node that has already been cleared. On a node that has not been cleared, the prompt asks for fire, and fire makes that node the next level.</p>
+</section>
+
+<section id="pause">
+  <p class="fig">04 · The pause menu</p>
+  <h2 class="t">RUN/STOP pauses the game and opens a menu of four choices</h2>
+  <p class="lede">RUN/STOP pauses play, except in a bonus round (<code>pause_check</code>, <code>$1AC3</code>). Once the stick moves, the menu appears under the pilot's name. Up and down move the cursor, with a sound (<code>pause_menu</code>, <code>$93D6</code>).</p>
+  <div class="plate"><table class="hm-tab">
+    <tr><th>Choice</th><th>What it does</th></tr>
+    <tr><td>The first row</td><td>Fire here ends the pause, and play goes on.</td></tr>
+    <tr><td>ENGINES</td><td>Left and right cycle through the three engines, Retros, Cruise and Turbo, until fire. The engine decides how the ship slows when the stick is let go.</td></tr>
+    <tr><td>RESPRAY</td><td>Left and right cycle through four colour schemes for the ship, until fire.</td></tr>
+    <tr><td>SHIELDS</td><td>Switch on a Perma-shield, if the player has one left and none is on. A shield protects the ship from spores. The game starts with one, and each bonus round won gives another.</td></tr>
+    <tr><td>OFFDUTY</td><td>Start Off-Duty mode (below).</td></tr>
+    <tr><td>Q</td><td>Quit the game and go back to the title.</td></tr>
+  </table></div>
+  <p>For four frames after the pause ends, the game ignores the stick (<code>$1BC3</code>). The RESTORE key does nothing: the game points its interrupt for that key at a lone return instruction (<code>$1AF8</code>).</p>
+</section>
+
+<section id="offduty">
+  <p class="fig">05 · Off-Duty mode</p>
+  <h2 class="t">Off-Duty mode draws the loopspace pattern from four co-ordinates the player sets</h2>
+  <p class="lede">Off-Duty mode clears the screen and draws the loopspace pattern, a figure like a Spirograph's, from the player's own four co-ordinates, shown in the lower panel (<code>offduty</code>, <code>$430D</code>).</p>
+  <div class="plate"><table class="hm-tab">
+    <tr><th>Input</th><th>What it does</th></tr>
+    <tr><td>The stick</td><td>Change the four co-ordinates, and set the pattern running again.</td></tr>
+    <tr><td>RUN/STOP</td><td>Freeze the pattern.</td></tr>
+    <tr><td>Q, while frozen</td><td>Quit the game and go back to the title.</td></tr>
+    <tr><td>C=</td><td>Go back to play.</td></tr>
+  </table></div>
+  <p>The <a href="mechanics.html#loopspace">How it works</a> page draws the same pattern with the game's own routine, from co-ordinates set with sliders.</p>
+</section>
+
+<section id="hiscore">
+  <p class="fig">06 · The high-score table</p>
+  <h2 class="t">Up and down choose each letter of a name</h2>
+  <p class="lede">A score good enough for the table asks for the pilot's name (<code>$91D7</code>).</p>
+  <p>Up and down change the letter, and fire moves on to the next. After eight letters, or after a long wait, the game puts the name and the score into the table. Fire then goes back to the title.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
