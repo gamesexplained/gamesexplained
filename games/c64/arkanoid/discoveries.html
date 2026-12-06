@@ -59,7 +59,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1987 · Imagine</p>
   <h1>Arkanoid: discoveries</h1>
-  <p class="sub">Two things the code shows and a player never sees: how the capsules are chosen, and a protection check the game scrambles before it can run.</p>
+  <p class="sub">What the code shows and a player never sees: how the capsules are chosen, a protection check the game scrambles before it can run, a collision bug, how extra lives pay out, and an older build of the game left in the file.</p>
 </header>
 <main class="wrap">
 
@@ -103,6 +103,36 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
   <p>The game starts at <code>$9400</code> and hides its first steps behind undocumented opcodes: a <code>NOP</code> with an operand at <code>$9404</code> and another at <code>$095A</code>, which a disassembler that knows only the documented set shows as data. The bytes after the <code>JSR $B9C3</code> at <code>$095D</code> look like the continuation and never run, because <code>$B9C3</code> leaves by <code>JMP $F000</code>.</p>
   <p>The start-up then sends a byte out through the first CIA's serial port and waits for the chip to report it sent (<code>$5F42</code>), a test of the hardware rather than the disk. Both routines erase themselves when they finish: <code>$5F42</code> fills itself with <code>$01</code>, and <code>$B9C3</code> overwrites its first 40 bytes with <code>$20</code>.</p>
   <p>On the way it XORs 97 bytes at <code>$BA0A</code> with a key at <code>$A71A</code>, which is live game code. The bytes at <code>$BA0A</code> are a longer serial-port check, and in the file they are plain code: the XOR turns them into noise. The game never calls that check in this build, and the flag it would set, <code>$0944</code>, is the trigger for a routine that wipes memory (<code>$A523</code>). The only other writer of the flag is a checksum over <code>$9500</code>-<code>$A5FF</code> at <code>$F9BC</code>, which the game never calls either, so the wipe never runs.</p>
+</section>
+
+<section>
+  <p class="fig">03 · Enemies</p>
+  <h2 class="t">Bug: a ball moving left cannot hit an enemy from the side</h2>
+  <p>The ball-against-enemy test has a horizontal check for each direction. The one for a ball moving left subtracts 24 where it should add (<code>$9E9B</code>-<code>$9EAB</code>), so it never matches; only the vertical test catches such a ball. This was read in the code and not tried in play.</p>
+</section>
+
+<section>
+  <p class="fig">04 · Extra lives</p>
+  <h2 class="t">Secret: an extra life every 20,000 points, all at once</h2>
+  <p>The threshold starts at 20,000 and rises by 20,000 with each life awarded (<code>check_extra_life</code>, <code>$FAA5</code>). A score set to 199,900 pays out ten lives in a row, taking the lives from 3 to 13 and the threshold to 220,000. The published cheat <code>POKE 39801,189</code> turns the store at <code>$9B79</code> that takes a life away into a load, so a lost ball costs nothing.</p>
+</section>
+
+<section>
+  <p class="fig">05 · Break exit</p>
+  <h2 class="t">Secret: the Break exit pays nothing</h2>
+  <p>In the arcade game, leaving through the Break exit is worth 10,000 points. Here the exit ends the round (<code>$A41F</code> to <code>round_cleared</code>, <code>$95CF</code>) and that path never adds to the score.</p>
+</section>
+
+<section>
+  <p class="fig">06 · Leftover code</p>
+  <h2 class="t">Secret: an older build of the game sits in the same file</h2>
+  <p>The 63 KB file carries an older build of much of the game beside the one that runs: an earlier assembly of <code>$A971</code>-<code>$B5FF</code> from <code>$096B</code>, of the interrupt and input code at <code>$BA6B</code>-<code>$BFFF</code> (with a 30-sprite multiplexer and a joystick reader for port 2 only), and of the sound driver at <code>$3B8B</code>, assembled <code>$1000</code> higher. The game never reads or runs any of it.</p>
+</section>
+
+<section>
+  <p class="fig">07 · Enemy gates</p>
+  <h2 class="t">Secret: the enemies' second gate is never used</h2>
+  <p>The code that brings an enemy in has a path for a second gate in the top wall, but it takes that path only when <code>$0246</code> is set (<code>$9F9E</code>), and nothing in the game writes <code>$0246</code>. Every enemy comes in through the one gate at X <code>$47</code>.</p>
 </section>
 
 </main>
