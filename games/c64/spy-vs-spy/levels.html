@@ -71,14 +71,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="pick"><a class="step" id="svs-map-prev" role="button" aria-label="Previous level">&lsaquo;</a><select id="svs-map-level" aria-label="Level"></select><a class="step" id="svs-map-next" role="button" aria-label="Next level">&rsaquo;</a></div>
     <canvas id="svs-map" class="svs-cv" width="800" height="300"></canvas>
     <p class="svs-read" id="svs-map-read"></p>
-    <p class="cap"><b>Each level's map, drawn from the level tables</b> in the listing: six door links for each room (<code>level_layout_lo</code> <code>$BC61</code>), and where the map button draws it (<code>level_map_lo</code> <code>$BC71</code>; the low four bits are the column, the next three the row, the top bit the floor). Rooms outlined in orange are the four that can hold the exit; &#8645; marks a ladder or a hole to the other floor. Click a room for its doors.</p>
+    <p class="cap"><b>Each level's map, drawn from the level tables</b> in the listing: six door links for each room (<code>level_layout_lo</code> <code>$BC61</code>), and where the map button draws it (<code>level_map_lo</code> <code>$BC71</code>; the low four bits are the column, the next three the row, the top bit the floor). Rooms outlined in orange are the four that can hold the exit; &#9650; marks a ladder up to the floor above, &#9660; a hole under a rug down to the floor below. Click a room for its doors.</p>
   </div>
   <p>Each new game, <code>build_embassy</code> (<code>$7EF8</code>) copies the level's door links into the room records and then rolls the rest: which of four rooms has the exit, each room's colour, where along its wall each door stands, up to three pieces of furniture, one per wall, and which pieces hide the five items. The remedies go with the furniture: every piece of two kinds on the left wall holds a fire bucket, two kinds on the right hold wire cutters, and one kind each on the back wall holds the scissors or the umbrella (<code>furniture_contents</code> <code>$0900</code>). A spy who knows the furniture knows where the remedies are.</p>
+  <p>Levels 3, 5, 6, 7 and 8 have two floors, joined by 2, 4, 1, 2 and 4 openings. Each opening is a pair: a ladder, door slot 4, in a room on the lower floor, and a hole under a rug, slot 5, in the room above it. Every slot 4 in the level tables leads from a room whose map code has bit 7 clear to one where it is set, and every slot 5 leads back. A spy climbing a ladder rises up the screen (its height goes below 0) until it passes into the room above, and the floor it is on (<code>$0226</code>) becomes 1; one who drops through a hole sinks below the floor line into the room under it, arriving at the top of the ladder, and the floor becomes 0 (<code>spy_climb_step</code> <code>$6E51</code>). The map button draws only the floor the spy is on.</p>
   <div class="svs-scroll"><table class="svs-tbl">
     <thead><tr><th>Level</th><th>Rooms</th><th>Minutes</th><th>Traps shown</th><th>Traps allowed</th><th>Item chance</th><th>Exit rooms</th><th>Floors</th></tr></thead>
     <tbody id="svs-levels"></tbody>
   </table></div>
-  <p class="cap">From <code>level_rooms</code> <code>$BC91</code>, <code>level_minutes</code> <code>$1B0E</code>, <code>item_chance</code> <code>$BCA9</code> (the chance that an empty piece of furniture gets an item as they are dealt out) and <code>exit_choices</code> <code>$BCC1</code>, from which one entry is picked at random: level 1 lists room 3 twice, so its exit is in room 3 half the time. "Traps allowed" is explained under <a href="mechanics.html#traps">Traps</a> on How it works.</p>
+  <p class="cap">From <code>level_rooms</code> <code>$BC91</code>, <code>level_minutes</code> <code>$1B0E</code>, <code>item_chance</code> <code>$BCA9</code> (the chance that an empty piece of furniture gets an item as they are dealt out) and <code>exit_choices</code> <code>$BCC1</code>, from which one entry is picked at random: level 1 lists room 3 twice, so its exit is in room 3 half the time. "Traps allowed" is explained under <a href="discoveries.html#traps">Traps</a> on Discoveries.</p>
 </section>
 
 <section>
@@ -93,6 +94,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap"><b>The search, ported from <code>route_search</code> (<code>$A9EF</code>).</b> Click a room to set the goal (red outline), then another for the start (green). Each round, the search looks through every door of every room it reached in the round before, highest room number first and the doors from the last to the first, and marks the rooms behind them; the darker the blue, the later the round.</p>
   </div>
   <p>The computer keeps a stack of tasks and picks its next goal from what each spy carries and what is already in the briefcase (<code>cpu_choose_goal</code> <code>$A847</code>). A goal can be a room, a room whose furniture holds a particular remedy, or a room where one of the items lies. The search runs until it reaches a room that passes the test, then walks back through the "came from" list to make the route (<code>route_to_waypoints</code> <code>$AB03</code>), one waypoint at each door.</p>
+  <div class="plate">
+    <div class="svs-bar"><label for="svs-goal-black">The computer holds</label><select id="svs-goal-black"></select>
+      <label for="svs-goal-white">the white spy holds</label><select id="svs-goal-white"></select>
+      <label for="svs-goal-count">in the briefcase</label><select id="svs-goal-count"></select></div>
+    <p class="svs-read" id="svs-goal-read"></p>
+    <div class="svs-scroll"><table class="svs-tbl"><thead><tr><th>The computer holds</th><th>The white spy holds</th><th>0 items</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody id="svs-goal-table"></tbody></table></div>
+    <p class="cap"><b>The goal choice, ported from <code>cpu_choose_goal</code> (<code>$A847</code>).</b> A weight for what the computer holds (<code>$1B3E</code>: 0, 15 or 30), one for what the white spy holds (<code>$1B41</code>: 0, 5 or 10) and the number of items in the briefcase (<code>$1B44</code>) add up to an entry of the 45-byte table at <code>$1B49</code>. "An item" is any of the four secret items; anything else a spy can hold counts as nothing. Greyed entries are states no game reaches: there are only four items and one briefcase.</p>
+  </div>
+  <p>The choice is a lookup, made again each time the computer's stack of tasks runs empty. Read across a row and the plan shows. Empty-handed, with nothing in the briefcase, the computer goes for an item; once the briefcase holds one, it goes for the briefcase, and carrying the briefcase it collects the rest. The next item is the first in the computer's own random order (<code>$F130</code>) that still lies in its furniture, skipping furniture with a trap in it, or failing that the first not yet in the briefcase (<code>cpu_goal_next_item</code> <code>$A8C1</code>). When the white spy holds the briefcase and the computer holds an item, it hunts the white spy down. When the white spy has the full briefcase, the computer compares the minutes on the two clocks: behind, it chases; level or ahead, it heads for the exit's room. And with three items in its briefcase while the white spy carries the fourth, it walks to the middle of the room it is in, and as long as nothing changes, every new choice sends it there again.</p>
   <p>The test reads the game's own tables of where the items are (<code>$0210</code>) and what each piece of furniture holds. The computer never has to search: it knows where every item, remedy and trap is from the start.</p>
   <p>The IQ setting decides what the computer does with that knowledge. It checks IQ − 1 rooms of its route ahead for traps, and below IQ 3 skips the check three times in four (<code>cpu_check_route</code> <code>$9D01</code>). The IQ also sets how often it thinks of running from a fight (<code>cpu_flee</code> <code>$A30F</code>) and how fast it swings the club, from every 13 turns at IQ 1 to every 2 at IQ 5 (<code>iq_swing_rate</code> <code>$1B1E</code>).</p>
 </section>
@@ -134,6 +144,19 @@ function svsRoute(links, exit, start, goal) {
 }
 </script>
 <script>
+/* svs-goal */
+// cpu_choose_goal ($A847) for the page: what the computer's spy sets out to do next. held(o) is the
+// class of an object a spy holds ($7B the white spy's, $7C the black's): 1 the briefcase ($0A),
+// 2 an item ($0B-$0E), 0 anything else or nothing. ram is the game's memory. Returns the table's
+// entry: 1 fetch the briefcase, 2 fetch the next item, 3 the middle of its own room, 4 the other
+// spy's room, 5 the other spy's room or the exit's room by the clocks, anything else the exit door.
+function svsHeld(o) { return o >= 0x0F || o < 0x0A ? 0 : o === 0x0A ? 1 : 2; }
+function svsGoal(ram, black, white, count) {
+  const i = ram[0x1B3E + black] + ram[0x1B41 + white] + ram[0x1B44 + count];
+  return { index: i, choice: ram[0x1B49 + i] };
+}
+</script>
+<script>
 (function () {
 'use strict';
 const HAS = typeof C64 !== 'undefined';
@@ -143,7 +166,7 @@ const SHARED = 'This is drawn by the site\'s shared script, which the built site
 const hx = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 4, '0');
 
 // ---- 01 and 02 the embassy and the route search
-const SLOTS = ['left', 'right', 'back', 'front', 'floor opening', 'floor opening'];
+const SLOTS = ['left', 'right', 'back', 'front', 'ladder up', 'hole down'];
 let LV = null;
 function levels(D) {
   const b = (a) => D.ram[a], out = [];
@@ -158,10 +181,10 @@ function levels(D) {
   return out;
 }
 const CW = 74, CH = 52, PAD = 18, GAP = 40;
-function geometry(L) {                                     // floor 2, when there is one, below floor 1
+function geometry(L) {                                     // the upper floor (map code bit 7), when there is one, above the lower
   const two = L.cells.some(c => c & 0x80), fh = 26 + L.rows * CH;
   const w = PAD * 2 + L.cols * CW, h = PAD * 2 + fh + (two ? GAP + fh : 0);
-  const at = (r) => { const c = L.cells[r]; return [PAD + (c & 15) * CW, PAD + 26 + ((c >> 4) & 7) * CH + (c & 0x80 ? fh + GAP : 0)]; };
+  const at = (r) => { const c = L.cells[r]; return [PAD + (c & 15) * CW, PAD + 26 + ((c >> 4) & 7) * CH + (two && !(c & 0x80) ? fh + GAP : 0)]; };
   return { two, w, h, at, fh };
 }
 const DCOL = ['#e9e7e1', '#cfe3f7', '#b4d2f0', '#98bfe8', '#7dabdf', '#6597d4', '#4f83c7', '#3d70b8', '#2f5fa6'];
@@ -172,8 +195,8 @@ function drawMap(cv, L, o) {
   const fm = getComputedStyle(document.body).getPropertyValue('--fm');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, g.w, g.h);
   ctx.font = '500 11px ' + fm; ctx.fillStyle = '#80838a';
-  ctx.fillText('FLOOR 1', PAD, PAD + 10);
-  if (g.two) ctx.fillText('FLOOR 2', PAD, PAD + g.fh + GAP + 10);
+  if (g.two) { ctx.fillText('UPPER FLOOR', PAD, PAD + 10); ctx.fillText('LOWER FLOOR', PAD, PAD + g.fh + GAP + 10); }
+  else ctx.fillText('ONE FLOOR', PAD, PAD + 10);
   const centre = (r) => { const [x, y] = g.at(r); return [x + CW / 2, y + CH / 2]; };
   ctx.lineWidth = 3;
   for (let r = 0; r < L.n; r++) for (let s = 0; s < 4; s++) {
@@ -193,8 +216,8 @@ function drawMap(cv, L, o) {
     ctx.font = '500 13px ' + fm; ctx.textAlign = 'center';
     ctx.fillText(String(r), x + CW / 2, y + CH / 2 + 4);
     if (r === o.goal) { ctx.strokeStyle = '#d04a3a'; ctx.lineWidth = 3; ctx.strokeRect(x + 4, y + 3, CW - 8, CH - 6); }
-    const up = L.links[r][4] !== 0xFF || L.links[r][5] !== 0xFF;
-    if (up) { ctx.fillStyle = '#4a5bd6'; ctx.font = '700 11px ' + fm; ctx.fillText('⇅', x + CW - 16, y + 18); }
+    const way = L.links[r][4] !== 0xFF ? '▲' : L.links[r][5] !== 0xFF ? '▼' : '';   // a ladder up, a hole down
+    if (way) { ctx.fillStyle = '#4a5bd6'; ctx.font = '700 11px ' + fm; ctx.fillText(way, x + CW - 16, y + 18); }
     ctx.textAlign = 'left';
   }
   return g;
@@ -271,8 +294,35 @@ function route() {
   goal = LV[0].exits[0];
   draw();
 }
-if (HAS) C64.load('listing.json').then((D) => { LV = levels(D); embassy(); route(); })
+function goals(D) {
+  const HOLD = ['nothing', 'the briefcase', 'an item'];
+  const DO = { 1: 'fetch the briefcase', 2: 'fetch the next item', 3: 'go to the middle of its own room', 4: 'go to the white spy\'s room',
+    5: 'chase the white spy if its own clock shows fewer minutes, else go to the exit\'s room' };
+  const what = (c) => DO[c] || 'go to the exit door';
+  const can = (b, w, n) => !(b === 1 && w === 1) && n + (b === 2) + (w === 2) <= 4;
+  const opts = (id, list) => { $(id).innerHTML = list.map((t, i) => '<option value="' + i + '">' + t + '</option>').join(''); };
+  opts('svs-goal-black', HOLD); opts('svs-goal-white', HOLD); opts('svs-goal-count', ['0 items', '1 item', '2 items', '3 items', '4 items']);
+  const show = () => {
+    const b = +$('svs-goal-black').value, w = +$('svs-goal-white').value, n = +$('svs-goal-count').value, g = svsGoal(D.ram, b, w, n);
+    $('svs-goal-read').textContent = (can(b, w, n) ? '' : 'No game gets here. ') + 'Entry ' + g.index + ' (' + hx(0x1B49 + g.index) + ') is ' + g.choice +
+      ': the computer will ' + what(g.choice) + '.';
+    document.querySelectorAll('#svs-goal-table td[data-i]').forEach((td) => { td.style.outline = +td.dataset.i === g.index ? '2px solid #d04a3a' : ''; });
+  };
+  const rows = [];
+  for (let b = 0; b < 3; b++) for (let w = 0; w < 3; w++) {
+    let r = '<tr><td>' + HOLD[b] + '</td><td>' + HOLD[w] + '</td>';
+    for (let n = 0; n < 5; n++) {
+      const g = svsGoal(D.ram, b, w, n);
+      r += '<td data-i="' + g.index + '" title="' + what(g.choice) + '" style="' + (can(b, w, n) ? '' : 'color:#b8b6b0') + '">' + (g.choice === 5 ? 'chase, or the exit\'s room' : what(g.choice)) + '</td>';
+    }
+    rows.push(r + '</tr>');
+  }
+  $('svs-goal-table').innerHTML = rows.join('');
+  ['svs-goal-black', 'svs-goal-white', 'svs-goal-count'].forEach((id) => { $(id).onchange = show; });
+  show();
+}
+if (HAS) C64.load('listing.json').then((D) => { LV = levels(D); embassy(); route(); goals(D); })
   .catch((e) => { say($('svs-map'), 'The listing did not load (' + e.message + ').'); });
-else { say($('svs-map'), SHARED); say($('svs-route'), SHARED); }
+else { say($('svs-map'), SHARED); say($('svs-route'), SHARED); say($('svs-goal-read'), SHARED); }
 })();
 </script>
