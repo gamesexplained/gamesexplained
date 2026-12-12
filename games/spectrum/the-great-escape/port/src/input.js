@@ -1,13 +1,16 @@
 /* port/src/input.js */
-// The controls. The menu copies one of five input routines ($FE00-$FEF3) to $F075, and the game
-// calls it there: the keys the player chose, a Protek (cursor) joystick, a Kempston, a Fuller or a
-// Sinclair. Each gives one number: 0 nothing, 1 up, 2 down, 3 left, 4 up and left, 5 down and
-// left, 6 right, 7 up and right, 8 down and right, and 9 more with fire.
+// The controls. The menu copies one of four input routines ($FE00-$FEF3) to $F075, and the game
+// calls it there: the keys the player chose, a Kempston, a Sinclair or a Protek (cursor) joystick.
+// A fifth, for a Fuller joystick, is never offered. Each gives one number: 0 nothing, 1 up, 2 down,
+// 3 left, 4 up and left, 5 down and left, 6 right, 7 up and right, 8 down and right, and 9 more
+// with fire.
 (function (G) {
   'use strict';
   const TGE = G.TGE;
   TGE.parts.push(function (P, M) {
-    // $F075: the input routine the menu put there, told apart by its first bytes.
+    // $F075: the input routine the menu copied there, told apart by its first bytes. (The menu's
+    // choice at $F445 cannot say: it lies in the window buffer, $F290-$FE8F, which the game
+    // draws over, as it does the four routines' own copies from $FE00.)
     P.read_input = function () {
       const a = M[0xF075], b = M[0xF076], c = M[0xF077];
       if (a === 0x21) return P.input_keys();

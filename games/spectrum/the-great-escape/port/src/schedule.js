@@ -264,7 +264,7 @@
     // $A50B: the screen put back after a message across it: the room or the map built and drawn,
     // the window copied to the screen and coloured white.
     P.clear_screen = function () {
-      P.wipe_tiles(); P.draw_room_tiles(); P.zoombox(); P.blit_window(); P.set_window_colour(0x07);
+      P.wipe_tiles(); P.draw_room_tiles(); P.zoombox(); P.blit_window(0xFFF9); P.set_window_colour(0x07);
     };
   });
 })(typeof window !== 'undefined' ? window : globalThis);

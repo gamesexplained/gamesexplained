@@ -205,6 +205,26 @@ module.exports = {
   indoor_bounds: [0xB29F, ['iy'], 'zf'],
   door_handling_interior: [0xB32D, ['iy'], null],
   nearest_door: [0xB4D0, [], ['zf', 'hl', 'c']],
-  // not yet written
+  // sprites.js
   reset_people: [0xB79B, [], null],
+  hero_in_light: [0xB83B, ['iy'], null],
+  next_drawable: [0xB89C, [], null],
+  mask_sprite: [0xB916, [], null],
+  sprite_visible: [0xBAF7, ['iy'], null],
+  setup_item_plotting: [0xDC41, ['iy', 'a'], null],
+  item_visible: [0xDD02, [], null],
+  setup_plotting: [0xE420, ['iy', 'hl'], null],
+  plot_sprite_24: [0xE102, ['iy'], null],
+  plot_sprite_16: [0xE2A2, ['iy'], null],
+  plot_item_sprite: [0xE29F, [], null],
+  // menu.js
+  start: [0xF163, [], null, true],
+  wipe_full_screen: [0xF257, [], null],
+  set_menu_attrs: [0xF408, ['a', 'e'], null],
+  plot_statics: [0xF1E0, [], null],
+  menu_keyscan: [0xF41C, [], 'a'],
+  check_menu_keys: [0xF271, [], null, true],
+  wipe_game_window: [0xF335, [], null],
+  choose_keys: [0xF350, [], null, true],
+  menu_screen: [0xF4B7, [], null, true],
 };

@@ -16,8 +16,9 @@ function port() {
   const M = new Uint8Array(65536);
   const P = TGE.create(M, null);
   const stood = [];
+  const force = (process.env.STAND || '').split(',');
   for (const [name, sig] of Object.entries(SIGS)) {
-    if (P[name]) continue;
+    if (P[name] && !force.includes(name)) continue;
     P[name] = adapter(P, name, sig);
     stood.push(name);
   }
