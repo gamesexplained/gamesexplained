@@ -135,6 +135,9 @@ module.exports = {
   add_item_bit: [0xA59C, ['hl', 'c'], 'c'],
   item_bit: [0xA5A3, ['a'], 'a'],
   plot_text: [0xA5BF, ['hl'], 'hl'],
+  // anim.js
+  choose_anim: [0xB6C2, ['iy'], null],
+  screen_pos: [0xB729, ['hl'], null],
   // not yet written
   solitary: [0xCB98, [], null],
   redraw_map: [0xA8A2, [], null],
@@ -172,9 +175,36 @@ module.exports = {
   stray_item: [0xCCFB, ['a'], ['zf', 'c']],
   item_discovered: [0xCD31, ['c'], null],
   times8: [0xB1C7, ['a'], 'bc'],
-  // not yet written
+  // map.js
+  copy_map_view: [0xA7C9, [], null],
+  draw_bottom_row: [0xA80A, [], null],
+  draw_top_row: [0xA819, [], null],
+  draw_right_column: [0xA8CF, [], null],
+  draw_left_column: [0xA8E7, [], null],
+  shift_left: [0xA9E4, [], null],
+  shift_right: [0xAA05, [], null],
+  shift_up_right: [0xAA26, ['hl'], null],
+  shift_up: [0xAA4B, [], null],
+  shift_down: [0xAA6C, [], null],
+  shift_down_left: [0xAA8D, ['hl'], null],
+  zoombox_fill: [0xABF9, [], null],
+  zoombox_border: [0xAC6F, [], null],
+  zoombox_tile: [0xACFC, ['hl', 'a'], null],
+  // night.js
+  searchlight_move: [0xAD59, ['hl'], null],
+  searchlight_caught: [0xAE78, ['hl'], null],
+  searchlight_plot: [0xAEB8, ['de'], null],
+  // doors.js
+  touch: [0xAF8F, ['iy', 'a_'], 'zf'],
   bump: [0xAFDF, ['iy'], 'zf'],
-  wall_check: [0xB14C, ['iy'], 'zf'],
   take_bribe: [0xB107, ['iy'], null],
+  wall_check: [0xB14C, ['iy'], 'zf'],
+  door_locked: [0xB1D4, [], 'zf'],
+  door_handling: [0xB1F5, ['iy'], null],
+  door_in_range: [0xB252, ['hl'], ['cf', 'zf']],
+  indoor_bounds: [0xB29F, ['iy'], 'zf'],
+  door_handling_interior: [0xB32D, ['iy'], null],
+  nearest_door: [0xB4D0, [], ['zf', 'hl', 'c']],
+  // not yet written
   reset_people: [0xB79B, [], null],
 };

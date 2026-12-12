@@ -26,6 +26,11 @@
       if (a === 0xFF) return;
       const h = word(0x7B16 + ((a * 2) & 0xFF));
       M.copyWithin(0x81A4, 0x800F, 0x8015);
+      // The flags the routine starts with, which the keys' routine pushes and queues its message
+      // with: sign and zero from doubling a, and bits 3 and 5 as the LDIR leaves them, from the
+      // routine's low byte plus the last byte copied.
+      const s = ((h & 0xFF) + M[0x8014]) & 0xFF, a2 = (a * 2) & 0xFF;
+      P.leak.f = (a2 & 0x80) | (a2 ? 0 : 0x40) | (s & 0x08) | ((s & 0x02) << 4);
       P.call_at(h, USES);
     };
     // $7B36: an item near enough picked up into a free hand.
@@ -65,7 +70,7 @@
     // $7BD0: an item's screen position outdoors, hl at its height.
     P.item_screen_pos_out = function (hl) {
       const x = M[hl - 2], y = M[hl - 1], h = M[hl];
-      M[hl + 1] = ((0x40 + y - x) * 2) & 0xFF;
+      M[hl + 1] = P.leak.c = ((0x40 + y - x) * 2) & 0xFF;
       M[hl + 2] = (0 - x - y - h) & 0xFF;
     };
     // $7BE4: indoors, at the low bytes of the hero's x and y, height 5.
@@ -80,6 +85,7 @@
       const first = P.div8_round(v & 0xFF, v >> 8).a;
       v = (0x800 - x - y - h) & 0xFFFF;
       M[hl + 2] = P.div8_round(v & 0xFF, v >> 8).a;
+      P.leak.c = (((v >> 8) + ((v & 0xFF) + 4 > 0xFF ? 1 : 0)) & 0xFF) >> 3;
       M[hl + 1] = first;
     };
     // $7C26: item a's record.

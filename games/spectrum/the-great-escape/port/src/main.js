@@ -49,7 +49,7 @@
 
     // Registers one routine leaves and a later one uses without setting: C after message_tick,
     // which the lock-picking message is queued with (queue_message keeps it beside the message).
-    P.leak = { c: 0 };
+    P.leak = { c: 0, f: 0 };
 
     // $9DCF: morale below 2 queues MORALE IS ZERO and takes the controls away for good.
     P.check_morale = function () {
