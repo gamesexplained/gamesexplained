@@ -1,6 +1,6 @@
 ---
 name: steps
-description: Which of the kit's tools each core step uses on the ZX Spectrum - the snapshot, the tape's files, the control file, the port census, the references search, the processor's idioms, the simulators, the whole machine, the lockstep, the frame, the sound, the checker's fixes and the page's scripts. Read it beside the core skill that names a row.
+description: Which of the kit's tools each core step uses on the ZX Spectrum - the snapshot, the tape's files, the control file, the port census, the references search, the processor's idioms, the simulators, the whole machine, the lockstep, the frame, the sound, the tape load, the checker's fixes and the page's scripts. Read it beside the core skill that names a row.
 ---
 
 # The core steps on the ZX Spectrum
@@ -26,7 +26,7 @@ its usage with `-h`, and every JavaScript file's header is its manual.
 | `frame` | `10-orient`, step 3; `70-minisite`, "One frame, rebuilt from memory" | the screen is one bitmap and its attributes at `$4000`, the same for the whole frame: `Spectrum.drawScreen` in `site/lib/spectrum.js` draws it from memory, and `python3 kit/spectrum/frame.py test` holds that drawing to ZEsarUX's picture, in both FLASH phases. A game that changes the border or the attributes as the beam passes has no frame recorder yet |
 | `sound` | `70-minisite`, "The sound" | `site/lib/ay.js` ("The sound", below); a Play tab hands it its game's writes with `SpectrumAY.host` and `push` |
 | `fixes` | `60-verify`, the checker's corrections | no live disassembler takes them: correct the control file by address, matched on the old text, then export it and build the listing again (`symbols_export.py --ctl`, `listing.py`) |
-| `page` | `70-minisite`, "Building it" | `site/lib/spectrum.js` (`Spectrum.load`, `drawScreen`, `drawCharset`), `site/lib/ay.js` |
+| `page` | `70-minisite`, "Building it" | `site/lib/spectrum.js` (`Spectrum.load`, `drawScreen`, `drawCharset`), `site/lib/ay.js`; a game on tape also loads live on How it works ("The tape load", below) |
 
 ## The machine
 
@@ -61,3 +61,37 @@ The model has no envelope yet (registers 11 to 13, and bit 4 of a
 volume): a recording that uses it plays wrong. The beeper is a level for
 each call, so a tune made by toggling the speaker inside a timing loop
 needs the times of its edges, which no shared script plays yet.
+
+## The tape load
+
+A game that came on tape loads live on How it works, in a section of
+its own after "The game": a 48K Spectrum switched on a moment before
+types `LOAD ""` and plays the start of the tape, with its sound and the
+border's stripes in step, because readers remember the noise and the
+stripes as much as the loading picture.
+
+The page carries the tape only up to a cut before the game's code,
+because the whole tape is the game (AGENTS.md, "No binaries, ever"):
+the end of the loading picture, or the end of the tone before the first
+block of code when the tape has no picture. Build it from the image in
+`work/`:
+
+```
+node kit/spectrum/tapeload.js work/<tape>.tzx --cut <block>[:<bytes>] \
+  --live 0x0556:0x053F [--live <loader>] [--after <seconds>] --out work/tape-load.json
+```
+
+`--cut 6:6912` cuts inside a block that starts with the picture and
+goes on into the code, and `--cut 4:0` keeps only a block's tone. Every
+loader that reads the tape runs live: the ROM's `LD-BYTES`, and each
+loader of the game's own from the address where it starts, which the
+builder's `NOTE` names. `--after` lets the picture reach the screen
+after the cut; keep it short of the moment a loader left waiting gives
+up and runs on into memory the excerpt does not hold, which shows as a
+ROM excerpt beyond `LD-BYTES`. The builder writes nothing unless the
+page's run matches the whole-ROM run. Put the JSON in the page as
+`<script type="application/json" id="tape-load-data">` and start it
+with `SpectrumTape.player`, as `games/spectrum/valhalla/index.html`
+does; `kit/spectrum/test_tapeload.js` finds the page and holds it to
+the hashes the builder stored. The builder boots a 48K Spectrum, so a
+tape that only loads on the 128 gets no section, and `TODO.md` says so.
