@@ -95,7 +95,7 @@ const SCENARIOS = {
 };
 
 function run(o) {
-  const SW = loadPort();
+  const SW = o.SW || loadPort();
   const sc = SCENARIOS[o.scenario || 'boot'];
   const m = lib.boot();
   const P = SW.makePort(new Uint8Array(65536), {});
