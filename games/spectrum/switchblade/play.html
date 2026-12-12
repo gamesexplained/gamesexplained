@@ -336,15 +336,12 @@ root.SBPort = { makePort, Banks };
     return {};
   }, false);
   // hide_cell ($8867): cell L with mask C (hide_cell_a, $8868, with the mask in A): a cell whose
-  // $6700 bits the mask holds is drawn (show_cell) if it has a tile in any of its four layers,
-  // else blacked (black_cell); one the mask does not hold is blacked unless $6DFF holds it.
+  // $6700 bits the mask holds is shown (show_cell); one the mask does not hold is blacked unless
+  // $6DFF holds it.
   P.def(0x8867, 'hide_cell', r => P.hide_cell_a({ a: r.c, c: r.c, l: r.l }));
   P.def(0x8868, 'hide_cell_a', r => {
     const l = r.l;
-    if (r.a & M[0x6700 + l]) {
-      if (M[0x6800 + l] | M[0x6900 + l] | M[0x6A00 + l] | M[0x6B00 + l]) return P.show_cell({ l, c: r.c });
-      return P.black_cell({ l });
-    }
+    if (r.a & M[0x6700 + l]) return P.show_cell({ l, c: r.c });
     if (M[0x6DFF] & M[0x6700 + l]) return {};
     return P.black_cell({ l });
   }, false);
@@ -370,11 +367,12 @@ root.SBPort = { makePort, Banks };
     }
     return {};
   }, false);
-  // show_cell ($889C): cell L drawn (draw_cell) and, in a room whose cells have colours of their
-  // own (the operand at $88AE), its attribute set from the table at $66F7 by the top bits of its
-  // $6C00 byte; then copied to the screen (copy_cell).
+  // show_cell ($889C): cell L with no tile in any of its four layers blacked out (black_cell);
+  // else drawn (draw_cell) and, unless the operand at $88AE is 0, its attribute set from the
+  // table at $66F7 by the top bits of its $6C00 byte; then copied to the screen (copy_cell).
   P.def(0x889C, 'show_cell', r => {
     const l = r.l;
+    if (!(M[0x6800 + l] | M[0x6900 + l] | M[0x6A00 + l] | M[0x6B00 + l])) return P.black_cell({ l });
     const de = P.draw_cell({ l }).de;
     if (M[0x88AE]) {
       const c = M[0x66F7 + (M[0x6C00 + l] >> 4 & 0x0F)];
@@ -1102,8 +1100,8 @@ root.SBPort = { makePort, Banks };
         // copy of its template at $64F0 made from the weapon's own ($A652 for type $3F + its
         // number), placed beside Hiro by his facing, made the object at $6600 with its power from
         // the meter: shuriken ($42) the meter x 4, $43 by eighths, $44 by the move; past column
-        // $9C it is spent at once; the weapon's ammunition ($6649) down one unless a bonus
-        // appears ($9A59), then Hiro's throw ($7AEF)
+        // $9C it is spent at once; the weapon's throws ($6649) down one, unless a Medusa-type is
+        // out in the room ($9A59), then Hiro's throw ($7AEF)
         case 0x926E:
           M[0x69E1] = r.a; r.l = r.a;
           r.a = M[0x664B];
@@ -1482,7 +1480,7 @@ root.SBPort = { makePort, Banks };
     [0x9CD5, 'fall_start_9cd5'], [0x9CD9, 'falling']].forEach(([a, n]) => entry(a, n));
 
   // object_step ($9A4B): which object moves. Every other call the message or weapon at $66 (when
-  // its status has bit 0) is due first, else the bonus at $60 when one is out ($9A59); then, unless
+  // its status has bit 0) is due first, else, while a Medusa-type is out ($9A59), the creature it made at $60; then, unless
   // a message holds play ($6602 bit 7), Hiro, then each of $5E-$65 that is solid (bit 2 of $02);
   // the first whose timer ($1D) has run out moves (run_due), in place of the slot's own, which
   // moves when its timer has run out. Returns the page of the object that ran (H, IY).
@@ -1971,7 +1969,7 @@ root.SBPort = { makePort, Banks };
   });
   // path_spawn ($947D): a path's step that names an object for a Medusa-type spawner ($25-$29):
   // the object of its list (at $11 on its $06 page: a count, then pairs) matching the step is made
-  // at $6002 (the bonus slot, the one there let finish first by running the objects), placed by the
+  // in slot $60 (one already there let finish first by running it), placed by the
   // step's offset from the spawner, effect 6, facing as the spawner.
   P.def(0x947D, 'path_spawn', function* (r) {
     const o = r.h << 8;
@@ -2033,8 +2031,8 @@ root.SBPort = { makePort, Banks };
 /* port/src/g-object.js */
 // The objects: the main loop's nine slots, the scheduler that picks which object moves, and the
 // code each object runs when it moves ($8DFE-$8F3A, $8F3B-$9559, $9A4B-$9EBA). An object is a page
-// of its own ($5D Hiro, $5E-$65 the rest, $66 a message or a thrown weapon, $60 a bonus); its
-// bytes are named in the listing's comments. Most of the movement code is one tangle of jumps
+// of its own ($5D Hiro, $5E-$65 the rest, $66 a message or a thrown weapon; $60 also holds what a
+// Medusa-type makes); its bytes are named in the listing's comments. Most of the movement code is one tangle of jumps
 // between handlers that share their ends, and it is ported here as it is: one generator, run, that
 // is entered at an address and goes on from case to case as the game's code goes from address to
 // address; a JP or JR is a change of pc, a CALL a call of a function of P, a RET a return.
@@ -4421,8 +4419,8 @@ root.SBPort = { makePort, Banks };
 
   // lose_energy ($9615): Hiro loses A of his energy ($6642), unless the shield is up ($6651);
   // his move is cancelled. At none, and not already won ($6652): the shield goes up for $AA
-  // frames (shield), energy and the rest of the start values from $5C00 come back (10 bytes, 7
-  // once the final fight has begun, $9A59), and a life goes ($664D, BCD): with none left the
+  // frames (shield), energy and the rest of the start values from $5C00 come back (10 bytes, or 7
+  // while a Medusa-type is out in the room, $9A59), and a life goes ($664D, BCD): with none left the
   // game is over (to $5C42); the lives are printed.
   P.def(0x9615, 'lose_energy', r => {
     r.c = r.a;
@@ -4556,7 +4554,7 @@ root.SBPort = { makePort, Banks };
     return P.kill_object(r);
   };
   // enemy_dies ($97A8): the enemy at D dies: one that was a Medusa-type (the note at $97B5)
-  // ends the final fight ($9A59 0) and, with another of type $2A about, that one dies and the
+  // clears $9A59 (no Medusa-type out) and, with another of type $2A about, that one dies and the
   // door opens (door_clear, effect 3); with none, Havok is beaten: the game is won ($6652 1),
   // $CA points for each life left, effect 4. Any other gives effect 2. Its points (its $0B) are
   // added (add_score) and printed.
@@ -4767,7 +4765,7 @@ root.SBPort = { makePort, Banks };
   // spawn ($A65D): an object of type A made at page H from the template at DE, at line C and
   // pixel B: its $1C-$41 cleared, the template's 18 bytes to $03-$14, the frame set its last
   // byte names (frame_set_copy), frame time and facing 1, status 1 ($81 for type $2A); a
-  // Medusa-type ($25-$29) starts the final fight ($9A59). DE the object's $1C.
+  // Medusa-type ($25-$29) is noted at $9A59 as out in the room. DE the object's $1C.
   P.def(0xA65D, 'spawn', r => {
     const o = r.h << 8;
     M[o] = r.c; M[o + 1] = r.b;

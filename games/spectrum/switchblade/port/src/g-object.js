@@ -1,7 +1,7 @@
 // The objects: the main loop's nine slots, the scheduler that picks which object moves, and the
 // code each object runs when it moves ($8DFE-$8F3A, $8F3B-$9559, $9A4B-$9EBA). An object is a page
-// of its own ($5D Hiro, $5E-$65 the rest, $66 a message or a thrown weapon, $60 a bonus); its
-// bytes are named in the listing's comments. Most of the movement code is one tangle of jumps
+// of its own ($5D Hiro, $5E-$65 the rest, $66 a message or a thrown weapon; $60 also holds what a
+// Medusa-type makes); its bytes are named in the listing's comments. Most of the movement code is one tangle of jumps
 // between handlers that share their ends, and it is ported here as it is: one generator, run, that
 // is entered at an address and goes on from case to case as the game's code goes from address to
 // address; a JP or JR is a change of pc, a CALL a call of a function of P, a RET a return.

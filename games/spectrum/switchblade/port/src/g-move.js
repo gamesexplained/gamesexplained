@@ -228,8 +228,8 @@
         // copy of its template at $64F0 made from the weapon's own ($A652 for type $3F + its
         // number), placed beside Hiro by his facing, made the object at $6600 with its power from
         // the meter: shuriken ($42) the meter x 4, $43 by eighths, $44 by the move; past column
-        // $9C it is spent at once; the weapon's ammunition ($6649) down one unless a bonus
-        // appears ($9A59), then Hiro's throw ($7AEF)
+        // $9C it is spent at once; the weapon's throws ($6649) down one, unless a Medusa-type is
+        // out in the room ($9A59), then Hiro's throw ($7AEF)
         case 0x926E:
           M[0x69E1] = r.a; r.l = r.a;
           r.a = M[0x664B];
@@ -608,7 +608,7 @@
     [0x9CD5, 'fall_start_9cd5'], [0x9CD9, 'falling']].forEach(([a, n]) => entry(a, n));
 
   // object_step ($9A4B): which object moves. Every other call the message or weapon at $66 (when
-  // its status has bit 0) is due first, else the bonus at $60 when one is out ($9A59); then, unless
+  // its status has bit 0) is due first, else, while a Medusa-type is out ($9A59), the creature it made at $60; then, unless
   // a message holds play ($6602 bit 7), Hiro, then each of $5E-$65 that is solid (bit 2 of $02);
   // the first whose timer ($1D) has run out moves (run_due), in place of the slot's own, which
   // moves when its timer has run out. Returns the page of the object that ran (H, IY).
@@ -1097,7 +1097,7 @@
   });
   // path_spawn ($947D): a path's step that names an object for a Medusa-type spawner ($25-$29):
   // the object of its list (at $11 on its $06 page: a count, then pairs) matching the step is made
-  // at $6002 (the bonus slot, the one there let finish first by running the objects), placed by the
+  // in slot $60 (one already there let finish first by running it), placed by the
   // step's offset from the spawner, effect 6, facing as the spawner.
   P.def(0x947D, 'path_spawn', function* (r) {
     const o = r.h << 8;

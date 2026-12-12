@@ -33,43 +33,45 @@ Sources:
 | Feature | Status | Where |
 |---|---|---|
 | Choice of controls at start: Joystick 1 (Interface 2 left), Joystick 2 (Interface 2 right), Kempston, Protek or Cursor | live | start-up menu `$6A7B`, patches `$84CA`, `$850C`-`$8528`, copies the reader to `$8529` |
-| 16 fragments of the Fireblade to find; the panel builds a picture of the blade as they are collected | open | panel `$FF01`; count `$664E` |
-| Self-mapping: only the parts of the Undercity Hiro has visited are drawn; hidden rooms and passages | open | visited bits `$6D00`-`$6EFF` |
-| Score (eight digits), lives (two digits), shown on the panel | live | `$6656` score, `$664D` lives |
-| Vitality meter; losing it loses a life, resets the power-ups and drops the weapon (not during a boss fight); 2 seconds of invulnerability after | open | |
-| Weapon indicator with a bullet meter beside it; out of bullets returns Hiro to his fists | open | `$664B` |
-| EXTRA and BONUS letters: EXTRA spelled gives a life, BONUS gives 10,000 points | open | |
-| Combat power meter: hold fire to charge; punch in the first quarter, high kick in the second and third, low sweeping kick in the last | open | `$6644`, `$6645` |
-| Seven weapons: Blade, Scorchball, Dart, Spinblade, Needle bolts, Trispike, Fireblade, each using the power meter differently | open | |
-| Bonuses: smashing a brick or flask 10; gems 50, 100, 200, 400, 700; flask 700; orbs 1,000, 2,000, 5,000 that break on the floor unless caught | open | |
-| Weapon shields (one per weapon and a fist shield); bullet shield (or 50 points when fighting by hand) | open | |
-| Power-up shield (up to 8), speed-up shield (up to 3); hitting either turns it into its reset shield; reset shields 400 points | open | |
-| Vitality replenish; invulnerability for sixteen seconds with an orbiting ball of energy | open | |
-| Fragment 10,000 points, 50,000 more for the whole blade; Hiro then switches to the Fireblade | open | |
-| Hazards worth nothing: flames, floor spikes that sense Hiro, blackballs | open | |
-| Enemies: Spikelice 50, Cybats 100, Mansnakes 100, Spidorbs 100, Crestheds 200, Reptilons 250, Scorpoids 250, Flamehogs 300, Kobras 300, Striders 300, Razorbs 350 | open | |
-| Bosses at 5,000: Giant Spikelouse, Giant Scorpoid, Giant Cybat, Giant Roborganism | open | |
-| Havok, 50,000, only the Fireblade defeats him; 20,000 for each life left at the end | open | ending text near `$8300` |
-| Run, jump (longer with a run-up), climb ladders up and down | open | |
-| P pauses; holding fire and pressing P quits | open | pause flag `$664C` |
-| Music or sound effects chosen with left and right on the title | live | title loop `$5C4D`, note icon |
-| High-score table, ten entries, with name entry | open | `$8100` table |
+| 16 fragments of the Fireblade to find; the panel builds a picture of the blade as they are collected | confirmed | `blade_piece` `$9908` counts them at `$664E`; `panel_fragments` `$FF3C` prints six characters for each count from `blade_strings` `$7F1D`; the sixteenth reached in lockstep (`port/test/forced.js`, last-blade) |
+| Self-mapping: only the parts of the Undercity Hiro has visited are drawn; hidden rooms and passages | confirmed | a room's cells belong to areas (`$6700` bits 2-7); `hide_unseen` `$8852` blacks out unlit areas, `area_visible` `$A569` lights the area ahead of Hiro; lit bits per room at `$6D00`-`$6EFF` |
+| Score (eight digits), lives (two digits), shown on the panel | live | `$6653`-`$6656` score (BCD), `$664D` lives |
+| Vitality meter; losing it loses a life, resets the power-ups and drops the weapon (not during a boss fight); 2 seconds of invulnerability after | confirmed | `lose_energy` `$9615`: the start values come back, ten bytes (energy, meter, throws and weapon), or seven while a Medusa-type is out in the room (`$9A59`), so the weapon stays in a boss fight; the shield lasts `$AA` frames, 3.4 seconds |
+| Weapon indicator with a bullet meter beside it; out of bullets returns Hiro to his fists | confirmed | `panel_weapon` `$FF01`: the bar from `$6649`; at none, `set_weapon` from `$5DF8` (the fists) |
+| EXTRA and BONUS letters: EXTRA spelled gives a life, BONUS gives 10,000 points | confirmed | `letter` `$9997`: EXTRA a life and message 1, BONUS `$C2` (10,000) and message 2; both reached in lockstep (forced.js, last-extra and last-bonus) |
+| Combat power meter: hold fire to charge; punch in the first quarter, high kick in the second and third, low sweeping kick in the last | confirmed | `frame_timers` `$8472`: the meter `$6645` charges by `$6644` to `$20`; let go, a punch below 9, a high kick below `$19`, a sweep above |
+| Seven weapons: Blade, Scorchball, Dart, Spinblade, Needle bolts, Trispike, Fireblade, each using the power meter differently | traced | seven thrown types `$40`-`$46` (`weapon_templates`); `hiro_attack` `$926E` gives the shuriken (`$42`) the meter x 4, `$43` the meter by eighths, `$44` the move; which name is which type is not checked |
+| Bonuses: smashing a brick or flask 10; gems 50, 100, 200, 400, 700; flask 700; orbs 1,000, 2,000, 5,000 that break on the floor unless caught | traced | `points_table` `$5D82`: `$CE` 10 for a block broken; the things' points from their templates (`reward` `$98B6`, types below 7); orbs are creature kinds `$20`-`$22` (tiles 151-153) |
+| Weapon shields (one per weapon and a fist shield); bullet shield (or 50 points when fighting by hand) | confirmed | `reward`: `$11`-`$17` a weapon; `$1B` 16 more throws, or 50 points (`$82`) with bare hands |
+| Power-up shield (up to 8), speed-up shield (up to 3); hitting either turns it into its reset shield; reset shields 400 points | confirmed | `reward`: `$19` the meter's least up 2 to `$10` (eight steps), `$1A` its rate up 1 to 3; `hit_one` `$970A` turns a struck `$19` or `$1A` into another type (`$5ED6`, `$5EDA`); `$1C` and `$1D` reset, `$8E` (400 points) |
+| Vitality replenish; invulnerability for sixteen seconds with an orbiting ball of energy | confirmed | `reward`: `$1E` energy to `$20`; `$1F` the shield (type `$48`) for `$355` frames, 17 seconds |
+| Fragment 10,000 points, 50,000 more for the whole blade; Hiro then switches to the Fireblade | confirmed | `blade_piece` `$9908`: `$C2` each, `$C6` at the sixteenth, then `set_weapon` |
+| Hazards worth nothing: flames, floor spikes that sense Hiro, blackballs | traced | `hiro_touch` `$9801`: types `$37`-`$3D` are crushers and traps that catch Hiro (`held_touch`); `trap` `$93A8`, `lurk` `$9390` wait for him to come near |
+| Enemies: Spikelice 50, Cybats 100, Mansnakes 100, Spidorbs 100, Crestheds 200, Reptilons 250, Scorpoids 250, Flamehogs 300, Kobras 300, Striders 300, Razorbs 350 | traced | the points are a creature template's `$0B`, an entry of `points_table` (50 to 350 among them); which name is which type is not checked |
+| Bosses at 5,000: Giant Spikelouse, Giant Scorpoid, Giant Cybat, Giant Roborganism | confirmed | the Medusa-types `$26`-`$29` (frame set 2), each `$BE` (5,000); three guard the doors of rooms `$27`, `$3A` and `$5D` (`enemy_dies` `$97A8`, `door_clear`) |
+| Havok, 50,000, only the Fireblade defeats him; 20,000 for each life left at the end | differs | Havok is type `$25`, energy `$2A`, worth `$C6` (50,000), and each life left `$CA` (20,000) (`enemy_dies`); `hit_one` takes no energy from a Medusa-type for Hiro's own blows, but any thrown weapon wears it down by its power, the Fireblade or another |
+| Run, jump (longer with a run-up), climb ladders up and down | confirmed | `jump_start` `$9023` (the jump by the run-up at `$24`), `climb_start` `$906C`, `climb_move` `$9C4A`; climbing in five rooms in lockstep (forced.js) |
+| P pauses; holding fire and pressing P quits | confirmed | `pause` `$6682` |
+| Music or sound effects chosen with left and right on the title | live | `title_music_toggle` `$859E`, `$8455` |
+| High-score table, ten entries, with name entry | confirmed | `score_table` `$8119`, `hiscore` `$A806`, `name_entry` `$A861`; reached in lockstep (forced.js, over-key) |
 
 ## Beyond the documentation
 
 Found in the code, not in the manual.
 
-- A name typed into the high-score table is compared with `SLOPPY` at the
-  next new game (`$5C68`); when it matches, holding 1, 2, 3 or 4 as the
-  game starts puts Hiro somewhere other than the first screen (`$5C93`).
-  **traced**
+- A name in the high-score table equal to `SLOPPY` (`$8214`) is looked
+  for at the next new game (`cheat_name_scan`, `$5C68`); when it is there,
+  holding 1, 2, 3 or 4 as the game starts puts Hiro in room 40, 66, 113
+  or 114 instead of room 4 (`$5C93`). **confirmed** (forced.js, over-key
+  with key 3, over-nokey)
 - The tape carries the 128's sound driver in bank 4; on a 48K the sound
-  comes from the beeper (`$853F` is the 128's interrupt sound). **traced**
+  comes from the beeper, and the story is shown once at the start rather
+  than before every game. **traced**
+- Six doors are listed (`$76D2`), one of them for room `$88`, which the
+  map does not have. **traced**
 
 ## Open questions
 
-- Does the Spectrum have all seven weapons and every bonus the booklet
-  lists? The booklet covers three machines.
-- What decides where a brick or flask hides a bonus, and what it is?
-- Which of the four bosses are on the Spectrum, and where?
-- What does the score table do with the SLOPPY entry once typed?
+- Which of the booklet's names belongs to which creature type, weapon
+  and bonus.
+- What a door in room `$08`, which no Medusa-type guards, does in play.

@@ -236,4 +236,4 @@ function check(o) {
   return { fails, cases: n };
 }
 
-module.exports = { check, entries, gather, prefetch, CaseIO, side };
+module.exports = { check, entries, gather, prefetch, CaseIO, side, PLAY };

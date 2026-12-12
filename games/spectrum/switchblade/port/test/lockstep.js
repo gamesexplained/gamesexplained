@@ -58,8 +58,9 @@ class BankedLockstep extends Lockstep {
 
 function run(o) {
   const SB = loadPort();
-  const start = o.state ? 0x8DFE : o.menu ? 0x5CFA : 0x5C4D;
-  const m = o.state ? lib.restore(lib.readState(o.state)) : o.menu ? lib.handover() : lib.boot();
+  // o.machine: a machine made ready by the caller (forced.js), at o.start (the main loop when not given)
+  const start = o.start || (o.state || o.machine ? 0x8DFE : o.menu ? 0x5CFA : 0x5C4D);
+  const m = o.machine || (o.state ? lib.restore(lib.readState(o.state)) : o.menu ? lib.handover() : lib.boot());
   if (o.menu) m.joyKeys = lib.JOYKEYS_BY_MENU[o.menu];
   // effects in place of the music, as the title's left and right choose ($8455 1), the tune
   // playing stopped ($8452 $FF): the game then sounds the effects it asks for at $8454
@@ -70,7 +71,7 @@ function run(o) {
   const ls = new BankedLockstep({ machine: m, port: P, program: P => P.program(start), checkpoints: P.CHECKPOINTS,
     halts: P.HALTS, irqs: { 0xFDFD: 'irq' }, irqBytes: IRQ_BYTES, chips: ['border', 'paging', 'ay'], stack: STACK,
     ignore: IGNORE.concat(o.ignore || []), maxFrames: o.maxFrames || 600, timing: o.timing,
-    entry: o.state ? undefined : start });
+    entry: start === 0x8DFE ? undefined : start });
   P.M.set(lib.ROM1.subarray(0, 0x4000), 0);
   const input = player(lib.makeRnd(o.seed || 1));
   let lastPass = -1, passFrame = 0;

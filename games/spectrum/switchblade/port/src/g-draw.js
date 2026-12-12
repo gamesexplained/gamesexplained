@@ -114,15 +114,12 @@
     return {};
   }, false);
   // hide_cell ($8867): cell L with mask C (hide_cell_a, $8868, with the mask in A): a cell whose
-  // $6700 bits the mask holds is drawn (show_cell) if it has a tile in any of its four layers,
-  // else blacked (black_cell); one the mask does not hold is blacked unless $6DFF holds it.
+  // $6700 bits the mask holds is shown (show_cell); one the mask does not hold is blacked unless
+  // $6DFF holds it.
   P.def(0x8867, 'hide_cell', r => P.hide_cell_a({ a: r.c, c: r.c, l: r.l }));
   P.def(0x8868, 'hide_cell_a', r => {
     const l = r.l;
-    if (r.a & M[0x6700 + l]) {
-      if (M[0x6800 + l] | M[0x6900 + l] | M[0x6A00 + l] | M[0x6B00 + l]) return P.show_cell({ l, c: r.c });
-      return P.black_cell({ l });
-    }
+    if (r.a & M[0x6700 + l]) return P.show_cell({ l, c: r.c });
     if (M[0x6DFF] & M[0x6700 + l]) return {};
     return P.black_cell({ l });
   }, false);
@@ -148,11 +145,12 @@
     }
     return {};
   }, false);
-  // show_cell ($889C): cell L drawn (draw_cell) and, in a room whose cells have colours of their
-  // own (the operand at $88AE), its attribute set from the table at $66F7 by the top bits of its
-  // $6C00 byte; then copied to the screen (copy_cell).
+  // show_cell ($889C): cell L with no tile in any of its four layers blacked out (black_cell);
+  // else drawn (draw_cell) and, unless the operand at $88AE is 0, its attribute set from the
+  // table at $66F7 by the top bits of its $6C00 byte; then copied to the screen (copy_cell).
   P.def(0x889C, 'show_cell', r => {
     const l = r.l;
+    if (!(M[0x6800 + l] | M[0x6900 + l] | M[0x6A00 + l] | M[0x6B00 + l])) return P.black_cell({ l });
     const de = P.draw_cell({ l }).de;
     if (M[0x88AE]) {
       const c = M[0x66F7 + (M[0x6C00 + l] >> 4 & 0x0F)];

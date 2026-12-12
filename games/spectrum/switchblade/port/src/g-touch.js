@@ -21,8 +21,8 @@
 
   // lose_energy ($9615): Hiro loses A of his energy ($6642), unless the shield is up ($6651);
   // his move is cancelled. At none, and not already won ($6652): the shield goes up for $AA
-  // frames (shield), energy and the rest of the start values from $5C00 come back (10 bytes, 7
-  // once the final fight has begun, $9A59), and a life goes ($664D, BCD): with none left the
+  // frames (shield), energy and the rest of the start values from $5C00 come back (10 bytes, or 7
+  // while a Medusa-type is out in the room, $9A59), and a life goes ($664D, BCD): with none left the
   // game is over (to $5C42); the lives are printed.
   P.def(0x9615, 'lose_energy', r => {
     r.c = r.a;
@@ -156,7 +156,7 @@
     return P.kill_object(r);
   };
   // enemy_dies ($97A8): the enemy at D dies: one that was a Medusa-type (the note at $97B5)
-  // ends the final fight ($9A59 0) and, with another of type $2A about, that one dies and the
+  // clears $9A59 (no Medusa-type out) and, with another of type $2A about, that one dies and the
   // door opens (door_clear, effect 3); with none, Havok is beaten: the game is won ($6652 1),
   // $CA points for each life left, effect 4. Any other gives effect 2. Its points (its $0B) are
   // added (add_score) and printed.
@@ -367,7 +367,7 @@
   // spawn ($A65D): an object of type A made at page H from the template at DE, at line C and
   // pixel B: its $1C-$41 cleared, the template's 18 bytes to $03-$14, the frame set its last
   // byte names (frame_set_copy), frame time and facing 1, status 1 ($81 for type $2A); a
-  // Medusa-type ($25-$29) starts the final fight ($9A59). DE the object's $1C.
+  // Medusa-type ($25-$29) is noted at $9A59 as out in the room. DE the object's $1C.
   P.def(0xA65D, 'spawn', r => {
     const o = r.h << 8;
     M[o] = r.c; M[o + 1] = r.b;
