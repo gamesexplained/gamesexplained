@@ -8030,7 +8030,7 @@
   {
    "address": 46164,
    "type": "line",
-   "text": "Six cycles at the pitch A, inverted and times four. Called by end_of_pass with the value a handler left in snd_request."
+   "text": "Six cycles at the pitch A, inverted and rotated left twice (RLCA, so the top bits come round to the bottom). end_of_pass calls it with the value a handler left in snd_request; snd_by_height runs on into it, and snd_by_x, snd_by_y and snd_by_xyz jump to it, each with its own pitch."
   },
   {
    "address": 46173,
@@ -8070,7 +8070,7 @@
   {
    "address": 46253,
    "type": "line",
-   "text": "The rolling sound of a ball: on even types only, a pitch from the height (+3) or $80, then the footstep counter below."
+   "text": "The footsteps of walking legs, the guards' and the wizard's (legs_walk is its one caller): on even types only, a pitch from the height (+3) or $80, then the footstep counter below."
   },
   {
    "address": 46267,
@@ -8610,7 +8610,7 @@
   {
    "address": 48831,
    "type": "line",
-   "text": "Prints B lines: their attributes from DE (in the other register set) and positions and strings from the table at HL."
+   "text": "Prints B lines: each one's attribute from DE in the other register set, its position (two bytes) from the table at HL, and its text from DE, which print_at leaves at the next line's."
   },
   {
    "address": 48868,
@@ -8675,7 +8675,7 @@
   {
    "address": 49147,
    "type": "line",
-   "text": "Zero flag clear when the pick-up control is held: input_bits bit 4, or bit 5 when a joystick is in directional mode (any letter key, since down is a direction there)."
+   "text": "Zero flag clear when the pick-up control is held: input_bits bit 4, or bit 5 when a joystick is in directional mode (any letter key, ENTER or SYMBOL SHIFT, since down is a direction there)."
   },
   {
    "address": 49166,
@@ -8730,12 +8730,12 @@
   {
    "address": 49579,
    "type": "line",
-   "text": "Handler for type 103, the little Sabreman that gives an extra life. When Sabreman, his half-sizes widened by one, is within reach (within_reach), it turns into a vanishing sparkle (type bit 3 set), empties its entry in the table of movable objects, adds a life, clears no_drop, blips and redraws the lives on the panel. Either way it is then moved and shown as a chest is (chest)."
+   "text": "Handler for type 103, the little Sabreman that gives an extra life. When Sabreman, his half-sizes widened by one, is within reach (within_reach), it turns into a vanishing sparkle (type bit 3 set), empties its entry in the table of movable objects, adds a life, clears no_drop, blips and redraws the lives on the panel. Either way it then goes on as anything pushable does (pushable, $C4C6): moved, its X and Y speeds stopped, and shown."
   },
   {
    "address": 49649,
    "type": "line",
-   "text": "Handler for types 104 to 110, a charm dropped over the cauldron: drifts 1 a pass towards the centre ($80, $80) on X and Y and down 1 (2 below height $98) with gravity. At the centre, above height $80 it falls straight; at $80 it is judged (charm_judged)."
+   "text": "Handler for types 104 to 110, a charm dropped over the cauldron: drifts 1 a pass towards the centre ($80, $80) on X and Y, and rises 1 a pass up to height $98, where it hovers: its Z speed is set to 2 below $98 and to 1 from there, and gravity takes one off. At the centre, above height $80 it falls with gravity; at $80 or below it is judged (charm_judged)."
   },
   {
    "address": 49711,
@@ -8980,7 +8980,7 @@
   {
    "address": 50782,
    "type": "line",
-   "text": "Handler for type 8, a portcullis that rises and falls. When none is moving (portcullis_moving) it waits: at the floor or at the top of its travel (floor + $1F), on one pass in 32 (random byte below $20) it starts down or up (type 9, portcullis_drop) with a speed of -1 or +1. In between it starts at once, unless it has already started four times this room (portcullis_count), after which it waits for a random pass too, and the count's top bit then stops it counting."
+   "text": "Handler for type 8, a portcullis that rises and falls. When none is moving (portcullis_moving): at the floor, or anywhere up to floor + $1F, it waits for one pass in 32 (random byte below $20) and starts up (portcullis_rest). Above that, at the top of its travel (floor + $20, where the rooms place it), it drops at once (type 9, portcullis_drop, speed -1), unless it has already started four times this room (portcullis_count), after which it waits for a random pass too, and the count's top bit then stops it counting."
   },
   {
    "address": 50821,
@@ -9010,7 +9010,7 @@
   {
    "address": 50877,
    "type": "line",
-   "text": "Handler for type 9, a moving portcullis, harmful to touch while it moves. Stops while Sabreman is leaving the room. Going down (speed negative) it falls under gravity, and on hitting the floor makes a noise (snd_noise) and stops (type 8). Going up it rises 1 a pass (2 less gravity), clicking, and stops at the top of its travel, floor + $1F."
+   "text": "Handler for type 9, a moving portcullis. It kills whatever it moves into (+$0D bit 7 only: walking into it is harmless). Stops while Sabreman is leaving the room. Going down (speed negative) it falls 2 faster each pass (its own step and gravity's), and on landing, on the floor or on anything else (+$0C bit 2), makes a crash (snd_noise) and stops (type 8). Going up it rises 1 a pass (2 less gravity), clicking, and stops once it is above floor + $1F, at floor + $20."
   },
   {
    "address": 50912,
@@ -9020,7 +9020,7 @@
   {
    "address": 50922,
    "type": "line",
-   "text": "A rising portcullis, 1 a pass, until floor + $1F."
+   "text": "A rising portcullis, 1 a pass, until it is above floor + $1F."
   },
   {
    "address": 50944,
@@ -9065,7 +9065,7 @@
   {
    "address": 51077,
    "type": "line",
-   "text": "For each of the first four records (Sabreman, and two more) that can use doors (+7 bit 3) and is within 15 of the doorway on X and Y and 4 on Z, chooses by its facing (door_guide_table) and pushes it one step towards the doorway's line: on Y when it walks along X, on X when along Y."
+   "text": "For each of the first four records (Sabreman's legs and head, and the next two) that can use doors (+7 bit 3) and is within 15 of the doorway on X and Y and 4 on Z, pushes it one step towards the middle of the doorway. The doorway's own facing (door_guide_table, on IX) says which way: on Y when the way through runs along X, on X when it runs along Y."
   },
   {
    "address": 51113,
@@ -9130,12 +9130,12 @@
   {
    "address": 51359,
    "type": "line",
-   "text": "Turning. With a joystick in \"directional\" mode (control_mode bits 1 and 2 set and bit 3), each direction pressed is a compass direction: while standing and not leaving the room, the facing (facing) is compared with the direction wanted and Sabreman either walks (C bit 2 set) or turns one quarter towards it. Otherwise (keyboard rotational mode) left and right turn him, a quarter turn only every eighth pass of holding (the count in +$0D's low three bits), with a footstep sound unless he is also walking."
+   "text": "Turning. With a joystick in \"directional\" mode (control_mode bit 1 or 2 set, and bit 3), each direction pressed is a compass direction: while standing and not leaving the room, the facing (facing) is compared with the direction wanted and Sabreman either walks (C bit 2 set) or turns one quarter towards it. Otherwise (rotational mode) left and right turn him a quarter, and the next two passes are waited out (the count in +$0D's low three bits), so a held key turns him on every third pass, with a footstep sound unless he is also walking."
   },
   {
    "address": 51442,
    "type": "line",
-   "text": "Rotational turning: waits out the count in +$0D's low three bits, then turns him left or right when he stands still on something."
+   "text": "Rotational turning: counts down +$0D's low three bits one a pass; at 0, unless he is jumping or leaving the room, left or right turns him a quarter and sets the count to 2, with a footstep sound when he is not walking."
   },
   {
    "address": 51487,
@@ -9265,7 +9265,7 @@
   {
    "address": 52122,
    "type": "line",
-   "text": "Checks the X move C against every other solid record: while the object moved by C would overlap one on all three axes, C steps towards 0 and +$0C bit 0 records the bump. Bumping passes on harm both ways (the bumper's +$0D bit 7 kills what it bumps; the other's bit 5 kills the bumper, both through bit 6), and an object that carries others (+7 bit 2) gives what it bumped its own X speed."
+   "text": "Checks the X move C against every other solid record: while the object moved by C would overlap one on all three axes, C steps towards 0 and +$0C bit 0 records the bump. Bumping passes on harm both ways (the bumper's +$0D bit 7 kills what it bumps; the other's bit 5 kills the bumper, both through bit 6), and a thing that can be pushed (+7 bit 2 of the one bumped) takes the bumper's X speed."
   },
   {
    "address": 52201,
@@ -9275,7 +9275,7 @@
   {
    "address": 52280,
    "type": "line",
-   "text": "As collide_x for the Z move H, with +$0C bit 2 (landed). The object landed on gets +$0D bit 3 (something stands on it), and an object that carries others takes the speeds of what it lands on when it has none of its own."
+   "text": "As collide_x for the Z move H, with +$0C bit 2 (landed). The object landed on gets +$0D bit 3 (something stands on it), and a thing that can be pushed (+7 bit 2 of the one landing) takes the speeds of what it lands on when it has none of its own, so it is carried along."
   },
   {
    "address": 52381,
@@ -9365,7 +9365,7 @@
   {
    "address": 53157,
    "type": "line",
-   "text": "Sort case: the other object must be drawn first. If it is already in the chain of objects waiting (sort_chain), the loop is broken by drawing the current one; otherwise it joins the chain and becomes the current one."
+   "text": "Sort case: the other object must be drawn first. If it is already in the chain of objects waiting (sort_chain), the loop is broken by drawing the other one (IY made the current one, at sort_draw), if it is still in the list to draw; otherwise it joins the chain and becomes the current one."
   },
   {
    "address": 53217,
@@ -9385,7 +9385,7 @@
   {
    "address": 53282,
    "type": "line",
-   "text": "Reads the controls chosen on the menu into input_bits: bit 0 left, 1 right, 2 forward (up), 3 jump, 4 pick up or drop (down, for a joystick), and 5 when any letter key or ENTER is held (the pick-up control in directional mode). Nothing is read while the quest is won or Sabreman stands on the cauldron. The keyboard: Z, C, B and M turn left; X, V, N and SYMBOL SHIFT turn right; A to G and H to ENTER walk; Q to T and Y to P jump; 1 to 0 pick up or drop. A Kempston joystick is read from port $1F; the cursor keys are 5 to 8 with 0 to jump; Interface 2 reads both its joysticks, 6 to 0 and 1 to 5."
+   "text": "Reads the controls chosen on the menu into input_bits: bit 0 left, 1 right, 2 forward (up), 3 jump, 4 pick up or drop (down, for a joystick), and 5 when any letter key, ENTER or SYMBOL SHIFT is held (the pick-up control in directional mode). While the quest is won, or a charm dropped on the cauldron waits to be judged (on_cauldron), only bit 5 is read. The keyboard: Z, C, B and M turn left; X, V, N and SYMBOL SHIFT turn right; A to G and H to ENTER walk; Q to T and Y to P jump; 1 to 0 pick up or drop. A Kempston joystick is read from port $1F; the cursor keys are 5 to 8 with 0 to jump; Interface 2 reads both its joysticks, 6 to 0 and 1 to 5."
   },
   {
    "address": 53367,

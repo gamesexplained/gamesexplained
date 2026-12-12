@@ -183,8 +183,8 @@ G.actions = function (P) {
     spend(10);
     return { bc: 0, d: 0, a: 0 };
   });
-  // quest_complete ($C2CC): the quest won: every record from the fourth on gone (all but Sabreman
-  // and the two carried), and from the fourteenth on, type 7 (the wizard's) made $83
+  // quest_complete ($C2CC): the quest won: the eleven records from $5C68 on gone, and every
+  // plain block (type 7) after them made a rising sparkle ($83)
   P.def(0xC2CC, 'quest_complete', () => {
     M[0x5BC3] = 1;
     let ix = 0x5C68;
