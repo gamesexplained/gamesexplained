@@ -71,7 +71,7 @@ section table{margin:6px 0 18px}
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}: play</h1>
-  <p class="sub">The whole game, playable in the browser: the manual's question, the title and its tune, the options, the archipelago of 64 islands, the carrier with its Walruses and Mantas, the enemy carrier, its drones and its supply ships, the map, the stores and the factory, the time and the sound, with saving and loading to a tape file. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+  <p class="sub">The whole game, playable in the browser: the manual's question, the title and its tune, the options, the archipelago of 32 islands, the carrier with its Walruses and Mantas, the enemy carrier, its drones and its supply ships, the map, the stores and the factory, the time and the sound, with saving and loading to a tape file. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
 </header>
 <main class="wrap">
 <section class="pl-first" id="game">
@@ -108,7 +108,7 @@ section table{margin:6px 0 18px}
   <h2 class="t">Every routine of the game, written again in JavaScript</h2>
 <p class="lede">The game is a Z80 program of about 47,500 bytes of code, spread over five of the Spectrum 128's eight banks of memory. The port is the same program written again in JavaScript, one function for each of the game's routines, about 630 of them, reading and writing the game's variables at the game's own addresses and paging its banks in and out as the game does. The page runs only the port.</p>
 <p>The manual's question and the title's options are printed in the Spectrum's own character set, read from the 48K BASIC ROM. The page carries those 768 bytes of the ROM and nothing else of it.</p>
-<p>Some of the game's code is read as data, and the page carries those bytes too. A damaged radar shows 200 bytes of the code at the start of bank 0 as its picture, and a damaged camera and a lost contact show static made from the same code. The routine that draws the screen's frame at the start runs from the 3D view's own buffer, so the title's first views show it as a band of noise until the buffer is cleared.</p>
+<p>Some of the game's code is read as data, and the page carries those bytes too. A damaged radar shows as its picture 200 bytes taken from a random place in the first kilobyte of the code paged in at <code>$C000</code>, and a damaged camera shows static made from the code there. The routine that draws the screen's frame at the start runs from the 3D view's own buffer, so the title's first views show it as a band of noise until the buffer is cleared.</p>
 </section>
 <section id="fast">
   <p class="fig">02 · Fast CPU</p>
@@ -118,11 +118,11 @@ section table{margin:6px 0 18px}
 <p>The game keeps its own speed. Before it starts a pass, it waits until at least seven frames have gone since the last pass began. On a Spectrum 128 the pass is always later than that: drawing the view takes longer, and the interrupt that copies the finished view to the screen takes most of a frame. So a pass takes nine frames. On a much faster processor the drawing would take no time, and the wait would make every pass exactly seven frames long. The world would then move once every seven frames, and the screen would show the same view seven times.</p>
 <p>With Fast CPU on, the page counts ticks, one for each frame of the 128, 50.02 a second, and runs the main loop once on each tick. The world takes its step on every seventh loop, as the game's wait would make it. That step is the game's own: every thing is moved, steered and checked from where the last step left it, exactly as on a 128. Then the page puts each moving thing back to a seventh of the way from where it was, and moves it on by another seventh on each of the next six loops. So the carrier, the Walruses, the Mantas and the enemy's craft glide across the view, and on every seventh loop each of them stands where the game's step put it. The view is drawn on every loop from the place that each thing has reached.</p>
 <p>The game draws each view into a buffer, and the next interrupt copies it to the screen. The page puts the tick one line of the screen before that interrupt. So a view drawn on one loop is on the screen a frame later, as on any 128.</p>
-<h3>The clock keeps absolute time</h3>
-<p>The interrupt runs in the 128's time with Fast CPU on or off. It reads the keys and the mouse, moves the pointer, plays the sound and counts the game's seconds: one second for every 49 interrupts it takes. A Spectrum 128 loses one interrupt in each pass, the one that falls due while the view is shown, so it takes 44 interrupts a second, and the game's clock runs at nine tenths of real time. A faster processor would lose almost none. With Fast CPU on, the game's clock keeps to real time: measured on the page, it counts 1.00 of its seconds in each second. So the countdowns the game keeps in seconds, such as the times its times screen lists for the islands, run out about a tenth sooner than on a 128.</p>
+<h3>The clock takes every interrupt</h3>
+<p>The interrupt runs in the 128's time with Fast CPU on or off. It reads the keys and the mouse, moves the pointer, plays the sound and counts the game's seconds: one second for every 49 interrupts it takes. A Spectrum 128 loses one interrupt in each pass, the one that falls due while the view is copied to the screen, so it takes about 44 interrupts a second, and the game's clock runs at nine tenths of real time. A faster processor would lose none. With Fast CPU on, the game takes all 50 interrupts a second, and because it counts a second every 49, its clock counts 1.02 of its seconds in each real second. So the countdowns the game keeps in seconds, such as the times its times screen lists for the islands, run out about an eighth sooner than on a 128.</p>
 <p>The title, the options, the manual's word, the strategy map, the end of a game and anything else outside the 3D view run at the 128's own speed.</p>
 <h3>How fast the world moves</h3>
-<p>A step every seven frames is 7.15 steps a second. On a Spectrum 128 the game makes 5.5 a second. So with Fast CPU on, the carrier, the craft and the enemy move about 1.3 times as fast as on a 128. That is the speed the game asks for, and the speed a faster 128 would reach. Measured on the page, the carrier covers 1.30 times the sea in each second.</p>
+<p>A step every seven frames is 7.15 steps a second. On a Spectrum 128 the game makes 5.5 a second. So with Fast CPU on, the carrier, the craft and the enemy move about 1.3 times as fast as on a 128. That is the speed the game asks for, and the speed a faster 128 would reach. The carrier covers 1.30 times the sea in each second.</p>
 <p>Fast CPU has one speed. The game keeps its own speed, so a faster processor would make it smoother, and no faster than the game's limiter allows.</p>
 <h3>What each loop does</h3>
 <table>
@@ -130,14 +130,14 @@ section table{margin:6px 0 18px}
   <tr><td>draws the view, the radar and the panel; moves every thing a seventh of its step; moves the pointer; takes a click on an icon</td><td>takes the world's step (each thing's orders, fuel, damage and fire, the enemy's plans, the islands); turns the rudder of the craft you control; moves the pattern on the sea; counts down the message line</td></tr>
 </table>
 <p>The keys that set the carrier's speed act at the press, and then once in each step while you hold them, as on a 128. A key that clicks an icon clicks once for each press.</p>
-<p>The game reads the rudder once in each step, so a turn starts sooner with Fast CPU on. Measured in the page's own code, from 21 moments when you hold the key for left, the view first turns after 240 milliseconds on average with Fast CPU on, and after 455 on a 128. The figures are the same on a display that refreshes 50, 60 or 144 times a second.</p>
+<p>The game reads the rudder once in each step, so a turn starts sooner with Fast CPU on. When you hold the key for left, the view first turns after about 240 milliseconds with Fast CPU on, and after about 455 on a 128, on a display that refreshes 50, 60 or 144 times a second.</p>
 <h3>Where it differs from a Spectrum 128</h3>
 <ul>
-  <li>The world moves about 1.3 times as fast, and the game's seconds are real seconds (above).</li>
+  <li>The world moves about 1.3 times as fast, and the game's clock about 1.14 times as fast (above).</li>
   <li>The panel shows one of its figures on each loop, in turn, so the figures change seven times as often.</li>
   <li>When you switch Fast CPU off in the middle of a step, each thing moves at once to where the step put it, and the game goes on at the 128's speed.</li>
 </ul>
-<p>Six moments of play were taken from the game. From each of them, after seven loops with Fast CPU on, all 43 things in the world stood exactly where one pass of the 128 puts them.</p>
+<p>After seven loops with Fast CPU on, every thing in the world stands exactly where one pass of the 128 puts it.</p>
 </section>
 <section id="differences">
   <p class="fig">03 · Differences</p>

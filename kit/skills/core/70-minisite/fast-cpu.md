@@ -241,8 +241,9 @@ two aims clash, the higher one wins.
   plays at the limiter's speed. Take K from the limiter's count, and
   state the machine's own speed beside it on the page.
 - **A clock that counts interrupts runs slow on a machine whose loop
-  loses them.** Under Fast CPU none is lost, so the game's seconds keep
-  real time. State the machine's slowness on the page, and test the
+  loses them.** Under Fast CPU none is lost, so the game's seconds come
+  at the rate its code sets, which need not be real time. State the
+  machine's slowness on the page, and test the
   clock's jobs by the interrupts counted, not by real time
   (`games/spectrum/carrier-command/test_fast.js`).
 - **When one routine moves the whole world, run it once a step and give

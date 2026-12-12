@@ -20,8 +20,10 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   routine checks found the target search's lost kind ($C631).
 - First timing of the Play tab ran at 7 passes a second, as the limiter
   plans; the game's own code made 5.5. The lost interrupt behind it
-  (clear_view's DI across a frame start, after the interrupt's copy of the
-  view) is on How it works and Discoveries, and became the basis of Fast
+  (the interrupt's copy of the view running past the next frame's start;
+  an early note blamed clear_view's DI, and a probe of the hooks on
+  12 Dec put the DI 19,000 T-states into the frame and the copy's return
+  4,900 in) is on How it works and Discoveries, and became the basis of Fast
   CPU's speed.
 - The listing sample (65 comments, seed 1212) found 19 wrong; the worst
   was bank 3's damage screen read as an island map. All were fixed. While
@@ -37,3 +39,28 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   with its JR opened; the lost-craft alarm from the sound code, seen once
   in 12,000 passes of seeded play. The Omega's stuck leave step and the
   target search were not reached in play and stay leads.
+- Reader review (75-review, claude-opus-5-5, a session that wrote none of
+  the pages, 12 Dec 2026, at 1280 and 390 pixels wide). It found the
+  Overview's tape player dead (the page never loaded spectrum.js), the
+  loading picture's copy put down to the tape (bank 4's block is zero
+  there; keep_picture, $D104, copies it off the screen at the start),
+  "a ninth of a second" for a pass where it is about a fifth, the view's
+  fill overstated on How it works and understated on Graphics, "64
+  islands" on the Play tab, and the Play tab's static put down to the
+  start of bank 0. It also caught the clock: the game counts a second
+  every 49 interrupts, so Fast CPU's clock runs at 1.02, and the first
+  check, counting whole seconds, had read 1.001. All of those were fixed,
+  with the Action game's heading, the Map's labels, a column that follows
+  the chosen start and the Omega's start, the repairs widget starting
+  damaged with the order of its repairs, the warnings that sound the
+  alarm named, and the test sentences stated as fact.
+- Left from the review, with reasons: the language widget showing the
+  word each question wants (it would publish the protection's answers,
+  and for French and German more of the ROM than the excerpt needs); the
+  slow clock's frame strip, the envelope's notes marked, recordings for
+  the Omega's retreat and the target search, the depth sort's frame, the
+  static, ramming and the time lapse's real speed-up (in TODO.md); the
+  speed keys and keys 1 to 3 (keyboard sections are left off the pages);
+  "a cartridge of 5 banks" on Source and About, which kit/scripts/build.py
+  writes for any game whose parts are banks (a maintainer ask in
+  kit-feedback.md).

@@ -200,12 +200,15 @@ if (part('clock')) {
   const wraps = fast => {
     const m = machine(2);
     if (fast) m.on();
-    let n = 0, was = m.M[0xA97D];
+    const v0 = m.M[0xA97D];
+    let n = 0, was = v0;
     const r0 = m.rt.input.reads;
     const each = () => { const v = m.M[0xA97D]; if (v > was) n++; was = v; };
     if (fast) { for (let i = 0; i < 1200; i++) FastCPU.run(m.fx, REFRESH, each); } else m.run(1000, [], each);
     const secs = (m.rt.t - MOMENTS[2].cpu.tstates) / HZ;
-    return { rate: n / secs, irqs: (m.rt.input.reads - r0) / secs };
+    // the whole seconds counted, and the part of one the countdown has gone through since the start
+    const counted = n + (v0 - m.M[0xA97D]) / 49;
+    return { rate: counted / secs, irqs: (m.rt.input.reads - r0) / secs };
   };
   const a = wraps(false), b = wraps(true);
   const frames = HZ / FRAME;

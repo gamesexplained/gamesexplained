@@ -30,12 +30,32 @@ section needs it shown in play from a start.
 - The near test in the depth sort ($C0BC, bank 0): render the lockstep's
   state c5-p0900 both ways and see whether a frame differs.
 - The drone landing clearing another thing's byte $0C ($F29B, bank 6).
+- For the Omega's retreat and the target search, record play
+  (`kit/skills/core/65-inputs`): from an Action start, attack the Omega
+  until its shields are under $C8, and fight its aircraft with a Manta.
+  Find what the Omega does once $BBBE stays at 3; that is the section.
+- Static drawn from the game's own code: the damaged radar's picture
+  ($B069, 200 bytes from $C000-$C3FF) and the camera's ($EB8A), shown
+  beside the instruction bytes they are made of. Check it live first.
+- Ramming: inside $3E8 the two carriers ram and both are lost
+  ($CB2F in bank 7, from the listing alone). Check it in play, and what
+  the manual says, before a page uses it.
 
 ## Pages
 
-- Map: draw each island's own shape (bank 6 `island_draw`, $C12E) beside
+- Map: draw each island's own shape (`island_draw`, $C12E in bank 0) beside
   its dot, and the islands' jobs in the Action game.
 - Graphics: the islands' 3D shapes and the defences on them.
 - How it works: the islands' economy once the audit settles bank 3.
 - Check the title tune's envelope against ZEsarUX's AY (site/lib/ay.js
-  follows the data manual, not a measurement).
+  follows the data manual, not a measurement), then mark the envelope's
+  notes on the piano roll and say in a sentence what it does to them.
+- Discoveries, the slow clock: a picture of one pass, 9 frames on the 128
+  (the 7 counted, the copy, the lost interrupt) beside 7 with Fast CPU,
+  and a two-minute countdown beside a real clock.
+- How it works, time lapse: measure on the port how many frames a
+  time-lapse turn takes, and whether a held click on the icon (the
+  interrupt repeats a held click every 5 frames after 30, $8585) sets the
+  25 again on every turn.
+- How it works, music: how much slower the busiest stretch of the tune
+  runs, in one figure.

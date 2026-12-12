@@ -52,7 +52,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">How the Spectrum 128 runs a war between two carriers: one turn of the world about every ninth of a second, a carrier that repairs itself one system at a time, and a time lapse that moves everything 26 times in one turn.</p>
+  <p class="sub">How the Spectrum 128 runs a war between two carriers: about five and a half turns of the world a second, a carrier that repairs itself one system at a time, and a time lapse that moves everything 26 times in one turn.</p>
 </header>
 <main class="wrap">
 <section id="repairs" data-part="bank-03">
@@ -62,7 +62,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <table class="cc-rep" id="cc-rep"><thead><tr><th>System</th><th>State</th><th>Repair setting</th></tr></thead><tbody></tbody></table>
     <div class="bar"><button type="button" id="cc-rep-one">Repair once</button><button type="button" id="cc-rep-run" aria-pressed="false">▶ Run</button><button type="button" id="cc-rep-dmg">Damage at random</button><button type="button" id="cc-rep-all">All high</button><button type="button" id="cc-rep-low">All low</button><button type="button" id="cc-rep-reset">Start again</button></div>
-    <p class="cap" id="cc-rep-stat" aria-live="polite">Click a bar to set that system's state.</p>
+    <p class="cap" id="cc-rep-stat" aria-live="polite">A damaged carrier with the game's own starting settings, radar and turret on low. Press Repair once, or click a bar to set that system's state.</p>
+    <p class="cap" id="cc-rep-order"></p>
     <p class="cap">The game's own rule, <code>$D8C6</code>, run on these eight states and settings. The carrier starts the game with all eight at 100 and the settings shown. On the Spectrum 128 a repair comes about every 9 seconds, because the game makes about 5.5 passes a second.</p>
   </div>
   <p>The routine starts from the system after the one it last repaired and goes round all eight looking for a damaged one set to high. When there is none, it goes round again for one set to medium, and then for one set to low. The first it finds gains 1 point, or 2 when the repair systems themselves are at 32 or more, or 3 when they are at 64 or more, up to 100. So the settings only rank the systems against each other: with every system on high, or every one on low, the routine simply takes them in turn. A system on low is mended only when nothing set higher needs it.</p>
@@ -72,23 +73,24 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="world">
   <p class="fig">02 · The world's turn</p>
   <h2 class="t">Everything in the world moves in passes, about five and a half a second</h2>
-  <p data-part="main">The world holds 24 things at once, in a table of 32 bytes each at <code>$BD00</code>: the island the carrier is nearest, the two carriers, the island's defences, and the Walruses, Mantas, drones, missiles, shells and debris in use. Each thing has a place, a height, a heading, a speed and a kind. Byte <code>$0D</code> of a thing is its kind, and the kind picks the routine that moves it from a table in bank 6.</p>
+  <p data-part="main">The world holds 24 things at once, in a table of 32 bytes each at <code>$BD00</code>: the island the carrier is nearest, the two carriers, the island's defences, and the Walruses, Mantas, drones, missiles, shells and debris in use. Each thing has a place, a height, a heading, a speed and a kind. Byte <code>$0D</code> of a thing is its kind. The game looks the kind up in a table in bank 6 to find the routine that moves the thing.</p>
   <p data-part="bank-06">Each pass of the main loop, the world's turn, <code>$C79C</code>, moves every thing in use by its kind's routine and checks it against the others. Then it runs the islands' turn in bank 3, which makes and ships goods, and the Omega's turn in bank 7, which plans the enemy's moves. Our carrier's own routine, <code>$CB9D</code>, calls the repairs once a pass.</p>
-  <p data-part="main">The main loop then waits for the frame limiter, <code>$AC9E</code>, which holds each pass to at least 7 frames of the screen, a seventh of a second. After it, <code>wait_frame</code> at <code>$A64F</code> asks the interrupt to copy the finished view from its buffer to the screen. The copy takes 65,000 to 77,000 of the processor's cycles, about a whole frame, and the interrupt that falls due meanwhile is lost. So a pass takes 9 frames on the Spectrum 128, sometimes 10 or 11 in a busy view: the game makes about 5.5 passes a second where its limiter allows 7.15.</p>
-  <p data-part="main">The game counts its seconds in interrupts: its clock, <code>$A967</code>, moves the timers on the times screen about every 50th interrupt. Because the 128 loses about six interrupts a second, the game's seconds there run at about 0.9 of real time. The <a href="play.html#fast">Fast CPU</a> on the Play tab runs the game as a 128 with a much faster processor would, where no interrupt is lost and the passes come at the speed the limiter asks for.</p>
+  <p data-part="main">The main loop then waits for the frame limiter, <code>$AC9E</code>, which holds each pass to at least 7 frames of the screen, a seventh of a second. The limiter counts the interrupts, one at the start of each frame, and lets the pass end when 7 have come since it began. After it, <code>wait_frame</code> at <code>$A64F</code> waits for the 8th interrupt, which copies the finished view from its buffer to the screen. The copy takes 65,000 to 77,000 of the processor's cycles, and a frame is 70,908, so with the rest of its work the interrupt routine usually runs past the start of the next frame. The processor takes no interrupt while it is in the interrupt routine, so the 9th interrupt falls due unseen and is lost. So a pass takes 9 frames on the Spectrum 128, 7 to count, 1 to wait for the copy and 1 lost, and sometimes 10 or 11 in a busy view. The game makes about 5.5 passes a second where its limiter allows 7.15.</p>
+  <p data-part="main">The game counts its seconds in interrupts: its clock, <code>$A967</code>, moves the timers on the times screen once every 49 interrupts. The 128 takes about 44 interrupts a second in play, because it loses one in every 9, so the game's seconds there run at about 0.9 of real time. The <a href="play.html#fast">Fast CPU</a> on the Play tab runs the game as a 128 with a much faster processor would, where no interrupt is lost and the passes come at the speed the limiter asks for. There the game's clock takes all 50 interrupts a second and counts a second every 49, so it runs about 2 per cent fast.</p>
 </section>
 
 <section id="time-lapse">
   <p class="fig">03 · Time lapse</p>
   <h2 class="t">A time lapse runs 25 extra passes, and the carriers move twice in each of them</h2>
-  <p data-part="main">The Time Lapse icon, <code>$9E41</code>, puts 25 in the byte at <code>$B98E</code>. The next world's turn sees it, runs 25 passes before its usual one, and then clears it. No view is drawn between those passes, so the world moves 26 times in the time it usually moves once.</p>
-  <p data-part="bank-06">The byte stays at 25 through the 25 extra passes, and three routines look at it. Our carrier, <code>$CB9D</code>, moves twice in each of those passes when it is clear of the island, and burns its fuel twice as fast, <code>$CA8C</code>. The Omega moves twice too, <code>$CEE0</code>. So in one turn of a time lapse the carriers cover 51 moves' worth of sea, and the Walruses, Mantas and everything else 26. The islands, their factories and their shipping make 26 passes' worth of goods, and the Omega's plans move on 26 times, which is what the instructions mean when they say the time lapse speeds up the enemy too.</p>
+  <p data-part="main">The Time Lapse icon, <code>$9E41</code>, puts 25 in the byte at <code>$B98E</code>. Each turn of the main loop usually runs one pass of the world and then draws the view. On the next turn after the click, the loop sees the 25, runs 25 extra passes before its usual one, and then clears the byte. No view is drawn between those passes, so the view jumps on 26 passes at once.</p>
+  <p data-part="main">The game's clock does not speed up. Its countdowns, on the times screen and in the two-minute warnings that sound the alarm, count interrupts, and the interrupts come at their usual rate however many passes the loop runs. So a time lapse moves the world on and leaves the countdowns as they were.</p>
+  <p data-part="bank-06">The byte stays at 25 through the 25 extra passes, and three routines look at it. Our carrier, <code>$CB9D</code>, moves twice in each of those passes when no island is close by, and burns its fuel twice as fast, <code>$CA8C</code>. The Omega moves twice too, <code>$CEE0</code>. So in one turn of a time lapse the carriers cover 51 moves' worth of sea, and the Walruses, Mantas and everything else 26. The islands, their factories and their shipping make 26 passes' worth of goods, and the Omega's plans move on 26 times, which is what the instructions mean when they say the time lapse speeds up the enemy too.</p>
 </section>
 
 <section id="view">
   <p class="fig">04 · The 3D view</p>
   <h2 class="t">The view is drawn into a buffer of its own and copied to the screen by the interrupt</h2>
-  <p data-part="main">The view in the middle of the screen is 192 pixels across and 96 down. The game draws it into a buffer at <code>$6000</code>, 24 bytes a row, and never into the screen itself. It draws the sky, then the sea, a row of dots on every fourth row that slide with the vehicle's speed and turn with its heading, <code>$E253</code>. Then it draws the things in view from the farthest to the nearest, each a set of filled faces in dither patterns, with lines for the thin parts. A tree of the things' distances at <code>$7900</code> gives the order. The interrupt copies the buffer to the screen when the view is complete, so the reader never sees one half drawn.</p>
+  <p data-part="main">The view in the middle of the screen is 192 pixels across and 96 down. The game draws it into a buffer at <code>$6000</code>, 24 bytes a row, and never into the screen itself. It draws the sky, then the sea, a row of dots on every fourth row that slide with the vehicle's speed and turn with its heading, <code>$E253</code>. Then it draws the things in view from the farthest to the nearest, the carriers and the islands as faces filled with dither patterns, the buildings on the islands as faces or lines, and every craft, weapon and piece of debris as a wire frame. A tree of the things' distances at <code>$7900</code> gives the order. The interrupt copies the buffer to the screen when the view is complete, so the player never sees one half drawn.</p>
   <p data-part="main">A thing's shape starts from a box round its middle, and a short program of corner commands builds its corners from the box's: take a corner, add another, or take the point halfway between two, <code>$F50D</code>. The <a href="graphics.html">Graphics</a> tab draws every shape the game keeps, with the game's own routines.</p>
 </section>
 
@@ -133,7 +135,10 @@ function ccRepair(st) {
   const $ = id => document.getElementById(id);
   const tbody = document.querySelector('#cc-rep tbody');
   let st, repairs, last, timer = null;
-  const fresh = () => { st = { state: [100, 100, 100, 100, 100, 100, 100, 100], set: START.slice(), next: 0 }; repairs = 0; last = -1; };
+  const DAMAGED = [80, 40, 55, 70, 90, 85, 60, 75];   // a damaged carrier to start from
+  let order = [];
+  const fresh = () => { st = { state: DAMAGED.slice(), set: START.slice(), next: 0 }; repairs = 0; last = -1; order = []; };
+  const showOrder = () => { $('cc-rep-order').textContent = order.length ? (order.length === 1 ? 'The repair so far: ' : 'The last ' + order.length + ' repairs, in order: ') + order.join(', ') + '.' : ''; };
   const rows = NAMES.map((name, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${name}</td><td><div class="cc-meter" role="slider" tabindex="0" aria-label="${name}'s state" aria-valuemin="0" aria-valuemax="100"><div class="cc-fill"></div><span class="cc-num"></span></div></td><td class="cc-set">${[2, 1, 0].map(v => `<button type="button" data-v="${v}">${LABELS[v]}</button>`).join('')}</td>`;
@@ -167,6 +172,8 @@ function ccRepair(st) {
     last = i;
     if (i < 0) { stop(); $('cc-rep-stat').textContent = repairs ? `All eight are at 100 after ${repairs} repairs, about ${secs(repairs)} of play on the 128.` : 'Nothing is damaged: click a bar to damage a system.'; draw(); return; }
     repairs++;
+    order.push(NAMES[i].toLowerCase()); if (order.length > 24) order.shift();
+    showOrder();
     $('cc-rep-stat').textContent = `Repair ${repairs}, about ${secs(repairs)} of play on the 128: ${NAMES[i].toLowerCase()} ${before[i]} to ${st.state[i]}, set to ${LABELS[st.set[i]].toLowerCase()}.`;
     draw();
   }
@@ -177,10 +184,10 @@ function ccRepair(st) {
     timer = setInterval(one, 150);
     $('cc-rep-run').setAttribute('aria-pressed', 'true'); $('cc-rep-run').textContent = '⏸ Stop';
   };
-  $('cc-rep-dmg').onclick = () => { for (let i = 0; i < 8; i++) st.state[i] = Math.floor(Math.random() * 90); repairs = 0; last = -1; $('cc-rep-stat').textContent = 'Damaged at random. Repair once, or run the repairs.'; draw(); };
+  $('cc-rep-dmg').onclick = () => { for (let i = 0; i < 8; i++) st.state[i] = Math.floor(Math.random() * 90); repairs = 0; last = -1; order = []; showOrder(); $('cc-rep-stat').textContent = 'Damaged at random. Repair once, or run the repairs.'; draw(); };
   $('cc-rep-all').onclick = () => { st.set.fill(2); draw(); };
   $('cc-rep-low').onclick = () => { st.set.fill(0); draw(); };
-  $('cc-rep-reset').onclick = () => { stop(); fresh(); $('cc-rep-stat').textContent = 'Click a bar to set that system\'s state.'; draw(); };
+  $('cc-rep-reset').onclick = () => { stop(); fresh(); showOrder(); $('cc-rep-stat').textContent = 'A damaged carrier with the game\'s own starting settings. Press Repair once, or click a bar to set that system\'s state.'; draw(); };
   fresh();
   draw();
 })();

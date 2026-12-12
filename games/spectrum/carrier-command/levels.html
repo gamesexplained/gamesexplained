@@ -38,6 +38,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 #cc-map{width:100%;height:auto;display:block;background:#0f3a5a;border-radius:6px}
 #cc-map text{font-family:var(--fm);font-size:1.9px;fill:#e9e7e1}
 #cc-map .n{font-size:1.5px;fill:#9fb7c9}
+@media (max-width:640px){#cc-map text.nm{display:none}#cc-map .n{font-size:3px;fill:#e9e7e1}}
 .cc-games{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .cc-games button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
 .cc-key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin-top:10px;color:var(--ink-soft)}
@@ -56,7 +57,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">The 32 islands run in a chain from Vulcan, your base, to Nemesis, the enemy's</h2>
   <p class="lede">Choose a game to see who holds each island when it starts. The Action game picks one of four islands at random to share the chain out, so it has four starts.</p>
   <div class="plate">
-    <svg id="cc-map" viewBox="-79 -38 172 74" role="img" aria-label="A map of the 32 islands"></svg>
+    <svg id="cc-map" viewBox="-79 -38 172 76" role="img" aria-label="A map of the 32 islands"></svg>
     <div class="cc-games" id="cc-games">
       <button type="button" data-g="s" aria-pressed="true">Strategy game</button>
       <span>Action game:</span>
@@ -65,7 +66,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <button type="button" data-g="15" aria-pressed="false">15</button>
       <button type="button" data-g="16" aria-pressed="false">16</button>
     </div>
-    <div class="cc-key"><span><i style="background:#5fb0ff"></i>yours</span><span><i style="background:#ff6b57"></i>the enemy's</span><span><i style="background:#62c370"></i>neutral</span><span><i style="border:1.5px solid #ffd84a;background:transparent"></i>where your carrier starts</span></div>
+    <div class="cc-key"><span><i style="background:#5fb0ff"></i>yours</span><span><i style="background:#ff6b57"></i>the enemy's</span><span><i style="background:#62c370"></i>neutral</span><span><i style="border:1.5px solid #ffd84a;background:transparent"></i>where your carrier starts</span><span><i style="border:1.5px dashed #ff6b57;background:transparent"></i>where the Omega can start</span></div>
     <p class="cap" id="cc-map-cap"></p>
   </div>
   <p>The map keeps the game's own colours, which the Spectrum version's instructions give: blue for your islands, red for the enemy's and green for neutral ones.</p>
@@ -73,7 +74,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The Strategy game starts from the table as the tape loads it. Vulcan, island 0, is yours and has its Command Centre, Nemesis, island 31, is the enemy's, and the 30 islands between them are neutral. Your carrier starts beside Vulcan, the base island, and the Omega beside Nemesis at the far end of the chain.</p>
   <p data-part="bank-03">The Action game, <code>$CA32</code>, picks a number from 13 to 16 at random. That island and every island before it become yours, and the rest become the enemy's, each with a job picked at random. Your carrier starts beside the first of the enemy's islands, on the front line, and the Omega one or two islands further along the chain. <a href="index.html#action-game">The Overview</a> has what the magazines said about the two games.</p>
   <table class="cc-isl" id="cc-isl"><thead><tr><th>No.</th><th>Island</th><th>Across, up</th><th>Strategy game</th></tr></thead><tbody></tbody></table>
-  <p class="cap">Source: the code and its tables, <code>$BC00</code> and <code>$7A00</code>; for the Action game, bank 3 <code data-part="bank-03">$CA32</code>, run on a model of the Spectrum 128 from the tape's hand-over to the first pass of play.</p>
+  <p class="cap">Source: the code and its tables, <code>$BC00</code> and <code>$7A00</code>; for the Action game, bank 3 <code data-part="bank-03">$CA32</code>.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -84,19 +85,29 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   const svg = document.getElementById('cc-map'), NS = 'http://www.w3.org/2000/svg';
   const col = { ours: '#5fb0ff', enemy: '#ff6b57', neutral: "#62c370" };
   const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; };
-  const ring = el('circle', { r: 3.2, fill: 'none', stroke: '#ffd84a', 'stroke-width': 0.6 });
+  const ring = el('circle', { r: 2.6, fill: 'none', stroke: '#ffd84a', 'stroke-width': 0.6 });
+  const omega = [0, 1].map(() => el('circle', { r: 2.6, fill: 'none', stroke: '#ff6b57', 'stroke-width': 0.5, 'stroke-dasharray': '1 0.7' }));
+  // where a name goes when the usual place, right of the dot or under it, would cover another
+  const PLACE = { 0: 'under', 12: 'left', 13: 'left', 17: 'left', 19: 'under', 21: 'left', 22: 'left', 24: 'left', 29: 'left' };
   const dots = I.map(i => {
     const g = el('g', {});
     const c = el('circle', { cx: i.x, cy: -i.z, r: 1.5 }, g);
     // the name to the right, or under the dot when another island sits close on its right
     const crowded = I.some(j => j !== i && j.x - i.x >= 0 && j.x - i.x < 13 && Math.abs(j.z - i.z) < 3);
-    const t = el('text', crowded ? { x: i.x, y: -i.z + 3.6, 'text-anchor': 'middle' } : { x: i.x + 2.1, y: -i.z + 0.7 }, g);
+    const at = PLACE[i.n] || (crowded ? 'below' : 'right');
+    const t = el('text', at === 'left' ? { x: i.x - 3, y: -i.z + 0.7, 'text-anchor': 'end', class: 'nm' }
+      : at === 'under' ? { x: i.x + (i.n === 19 ? 2.5 : 0), y: -i.z + (i.n === 19 ? 4.2 : 5.4), 'text-anchor': 'middle', class: 'nm' }
+      : at === 'below' ? { x: i.x, y: -i.z + 4.2, 'text-anchor': 'middle', class: 'nm' }
+      : { x: i.x + 3, y: -i.z + 0.7, class: 'nm' }, g);
     t.textContent = i.name.charAt(0) + i.name.slice(1).toLowerCase();
-    const n = el('text', { x: i.x, y: -i.z - 2.1, class: 'n', 'text-anchor': 'middle' }, g); n.textContent = i.n;
+    const n = el('text', { x: i.x, y: -i.z - 3, class: 'n', 'text-anchor': 'middle' }, g); n.textContent = i.n;
     el('title', {}, g).textContent = i.n + ' ' + i.name;
     return c;
   });
   const cap = document.getElementById('cc-map-cap');
+  const tb = document.querySelector('#cc-isl tbody'), head = document.querySelector('#cc-isl thead th:last-child');
+  const who = { ours: 'yours', enemy: 'the enemy\'s', neutral: 'neutral' };
+  const rows = I.map(i => { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + i.n + '</td><td>' + i.name.charAt(0) + i.name.slice(1).toLowerCase() + '</td><td>' + i.x + ', ' + i.z + '</td><td></td>'; tb.appendChild(tr); return tr.lastChild; });
   function show(g) {
     let start;
     I.forEach((i, k) => {
@@ -105,16 +116,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     });
     start = g === 's' ? 0 : +g + 1;
     ring.setAttribute('cx', I[start].x); ring.setAttribute('cy', -I[start].z);
+    const om = g === 's' ? [31] : [+g + 2, +g + 3];
+    omega.forEach((c, k) => { const o = om[k]; c.style.display = o === undefined ? 'none' : ''; if (o !== undefined) { c.setAttribute('cx', I[o].x); c.setAttribute('cy', -I[o].z); } });
+    head.textContent = g === 's' ? 'Strategy game' : 'Action game, ' + g;
+    rows.forEach((td, k) => { td.textContent = who[g === 's' ? I[k].start : (k <= +g ? 'ours' : 'enemy')]; });
     const nm = s => s.charAt(0) + s.slice(1).toLowerCase();
     cap.textContent = g === 's'
-      ? 'The Strategy game: Vulcan is yours and Nemesis the enemy\'s, the other 30 islands neutral. Your carrier starts beside Vulcan.'
-      : 'The Action game when the random number is ' + g + ': islands 0 to ' + g + ' are yours (' + (+g + 1) + ' islands), and ' + (+g + 1) + ' to 31 the enemy\'s (' + (31 - g) + '). Your carrier starts beside ' + nm(I[start].name) + ', island ' + start + '.';
+      ? 'The Strategy game: Vulcan is yours and Nemesis the enemy\'s, the other 30 islands neutral. Your carrier starts beside Vulcan, and the Omega beside Nemesis.'
+      : 'The Action game when the random number is ' + g + ': islands 0 to ' + g + ' are yours (' + (+g + 1) + ' islands), and ' + (+g + 1) + ' to 31 the enemy\'s (' + (31 - g) + '). Your carrier starts beside ' + nm(I[start].name) + ', island ' + start + ', and the Omega beside ' + nm(I[start + 1].name) + ' or ' + nm(I[start + 2].name) + ', at random.';
     for (const b of document.querySelectorAll('#cc-games button')) b.setAttribute('aria-pressed', String(b.dataset.g === g));
   }
   document.getElementById('cc-games').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.g); });
-  const tb = document.querySelector('#cc-isl tbody');
-  const who = { ours: 'yours', enemy: 'the enemy\'s', neutral: 'neutral' };
-  for (const i of I) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + i.n + '</td><td>' + i.name.charAt(0) + i.name.slice(1).toLowerCase() + '</td><td>' + i.x + ', ' + i.z + '</td><td>' + who[i.start] + '</td>'; tb.appendChild(tr); }
   show('s');
 })();
 </script>

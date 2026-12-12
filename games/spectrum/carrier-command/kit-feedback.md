@@ -16,7 +16,7 @@ time, operating system and tool versions.
 ## What was changed in the kit
 
 - `site/lib/ay.js`: plays the AY's envelope (shapes 0 to 15, a restart on every write to register 13, which `pack()` now keeps), from the GI data manual; `kit/spectrum/test_ay.js` tests it, and `kit/skills/spectrum/steps` says it is not measured against a real chip. Without it the title tune's 752 envelope writes played as silence or a flat tone.
-- `kit/skills/core/70-minisite/fast-cpu.md`: four rules from this game, told in `kit/lessons/2026-12-12-carrier-command.md`: tick just before an interrupt that shows the view; a wait for the interrupt's copy does not hold the loop; a frame limiter that counts interrupts gives the planned speed, and a clock that counts them runs slow on a machine that loses them; one routine that moves the whole world runs once a step, its moves given out in shares. Where it would have mattered too: games/spectrum/driller (its clock counts interrupts).
+- `kit/skills/core/70-minisite/fast-cpu.md`: four rules from this game, told in `kit/lessons/2026-12-12-carrier-command.md`: tick just before an interrupt that shows the view; a wait for the interrupt's copy does not hold the loop; a frame limiter that counts interrupts gives the planned speed, and a clock that counts them runs slow on a machine that loses them, and under Fast CPU runs at the rate its code sets; one routine that moves the whole world runs once a step, its moves given out in shares. Where it would have mattered too: games/spectrum/driller (its clock counts interrupts).
 
 ## Candidates
 
@@ -25,6 +25,7 @@ None.
 ## Maintainer asks
 
 - **Measure the AY envelope in site/lib/ay.js against ZEsarUX or a real chip.** The envelope follows the GI data manual's description; nobody has compared its timing or its shapes 8 to 15 with an emulator's AY or a 128's output. A Spectrum game whose music uses the envelope (Carrier Command's title tune) may play slightly off. Record the same writes through ZEsarUX's AY and compare.
+- **Stop the Source and About tabs calling a Spectrum 128's memory banks a cartridge.** What we did: built the site with `python3 kit/scripts/build.py` for a Spectrum 128 game whose parts are its memory banks (`"kind": "bank"`, made by `kit/spectrum/banks.py parts`). What we expected: wording about memory banks. What happened: both tabs say "This game is a cartridge of 5 banks and one part in RAM", and About says "The cartridge's banks, switched in at $C000-$FFFF one at a time, are not on this map, though the RAM beneath them is". Why: `made_of()` and the map's text in `kit/scripts/build.py` (around lines 1452 and 1591) take every bank part to be a cartridge's, and a part.json does not say whether its bank is ROM on a cartridge or RAM in the machine. How we checked: the built pages of games/spectrum/carrier-command, and games/spectrum/where-time-stood-still has the same text. A possible fix: a field in a bank's part.json, written by the platform's bank tool (for example `"memory": "ram"` from `kit/spectrum/banks.py`), that `build.py` reads to say "memory banks" and to leave out the RAM beneath.
 
 ## What cost the most time
 

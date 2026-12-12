@@ -71,8 +71,9 @@ centre, $14 a defence drone (`thing_new` $DA9A, its set-ups at $DAB2).
 - The seconds ($A967, called at the end of every interrupt the game
   takes) step the countdowns at $BB10 once in 49 calls ($A97D). The
   128 takes about 44 interrupts a second in play, so the game's seconds
-  run at 0.90 of real time there; with Fast CPU on the page they run at
-  1.00 (*live* on the page, `test_fast.js clock`).
+  run at 0.90 of real time there (0.898); with Fast CPU on the page the
+  game takes all 50.02 interrupts a second and its seconds run at 1.02
+  (*live* on the page, `test_fast.js clock`).
 - Regions with the interrupts off: $84D0-$84E4, $888A-$888E,
   $8A57-$8A70, $8A81-$8AAF, $90E7-$90F2, $A680-$A686 (`clear_view`'s
   PUSHes), parts of bank 0 between $E4CA and $F536, bank 3 $C31B-$C321,
