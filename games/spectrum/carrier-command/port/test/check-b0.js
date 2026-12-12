@@ -13,6 +13,11 @@ const outs = ['a', 'hl', 'de', 'cf'];
 const own = { bank: 0, per: 3, most: 25 };
 const OWN = ['view_angles', 'view_turn', 'view_turn_obj', 'view_turn16_obj', 'project', 'project_ix', 'clip', 'fill', 'draw_poly', 'fill_span', 'clipped_line', 'sea',
   'objects', 'sight_pick', 'figures_turn', 'figures', 'view_click', 'save_page', 'radar_draw', 'radar_clear_off_page'];
+// the drawers and what they build with
+const DRAW = ['vertices', 'facing', 'cut_near', 'translate', 'scale_basis', 'faces', 'faces_near', 'lines', 'shape', 'box_turned',
+  'box_upright', 'carrier_frame', 'island_frame', 'radar_island', 'view_static', 'island_draw', 'gun_sort', 'centre_sort',
+  'building_sort', 'carrier_sort', 'draw_one', 'draw_sorted'];
+OWN.push(...DRAW);
 {
   const { gatherMany } = require('./check.js');
   const probe = require('./port.js').loadPort().makePort(new Uint8Array(65536), {});
@@ -49,6 +54,10 @@ run(Object.assign({ name: 'sea' }, own));
 for (const name of ['objects', 'figures_turn', 'figures', 'view_click', 'save_page', 'radar_draw', 'radar_clear_off_page'])
   run(Object.assign({ name }, own));
 run(Object.assign({ name: 'sight_pick', outs: ['zf'] }, own));
+for (const name of DRAW) {
+  if (process.env.ONLY && !process.env.ONLY.split(',').includes(name)) continue;
+  run(Object.assign({ name, outs: { facing: ['cf'], vertices: ['de'] }[name] || [] }, own));
+}
 // lines with ends anywhere, cut and drawn
 const coord = (rnd, lim) => [rnd(lim + 1), (rnd(2) ? -1 : 1) * rnd(600) & 0xFFFF, lim + rnd(400), -rnd(400) & 0xFFFF, 0, lim][rnd(6)];
 run(Object.assign({}, far, { name: 'clipped_line', outs: [], setup: (S, rnd) => {

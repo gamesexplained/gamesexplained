@@ -65,7 +65,8 @@ G.bank0math = function (P) {
     const s = w(0xB94A), c = w(0xB94C);
     const m = (a, b) => P.mul16({ hl: a, de: b }).hl;
     const sh = m(s, r.hl), cd = m(c, r.de), sd = m(s, r.de), ch = m(c, r.hl);
-    return { hl: (ch + sd) & 0xFFFF, de: (cd - sh) & 0xFFFF };
+    // the carry the last ADD leaves, which a caller's SBC takes ($F3EE)
+    return { hl: (ch + sd) & 0xFFFF, de: (cd - sh) & 0xFFFF, cf: ch + sd > 0xFFFF };
   });
 
   // turn ($EB52, entered at $EB2A-$EB4E with the pair of angle bytes at $79C5, $79C9, $79CF,

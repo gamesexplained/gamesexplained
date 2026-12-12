@@ -10,7 +10,7 @@ const standin = require('./standin.js');
 const { loadPort } = require('./port.js');
 const { player } = require('./sessions.js');
 
-const IRQ_BYTES = [0xB756, 0xB93B, 0xB950, 0xB951, 0xB955];
+const IRQ_BYTES = [0xB756, 0xB93B, 0xB93C, 0xB950, 0xB951, 0xB955];
 // the main program's stack, $8000 down; the interrupt's own, $8585 down
 const STACK = [0x7E00, 0x7FFF];
 // bytes the port does not keep the game's way: the stack pointer the interrupt saves in its own
