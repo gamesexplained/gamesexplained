@@ -593,9 +593,10 @@ G.util = function (P) {
   // recip ($A802): H as a signed whole number, divided into $C00000 by restoring division over
   // 22 bits: the 24-bit result in C, D and E of the other register set, which it leaves in front;
   // negative when H was.
-  P.def(0xA802, 'recip', r => {
-    let hl = (r.h << 8) & 0xFFFF;
-    const neg = !!(r.h & 0x80);
+  // recip_hl ($A804) is the same with the whole of HL.
+  const recip = (h0, r) => {
+    let hl = h0 & 0xFFFF;
+    const neg = !!(hl & 0x8000);
     if (neg) hl = (-hl) & 0xFFFF;
     let num = hl << 8;                     // HL:A, A = 0
     let div = 0xC00000;                    // DE:C
@@ -606,10 +607,12 @@ G.util = function (P) {
       div >>>= 1;
     }
     if (neg) q = (-q) & 0xFFFFFF;
-    const a = neg ? (~(((-q) & 0xFFFFFF) & 255)) & 255 : ((r.h << 1) | (r.cf ? 1 : 0)) & 255;
+    const a = neg ? (~(((-q) & 0xFFFFFF) & 255)) & 255 : (((h0 >> 8) << 1) | (r.cf ? 1 : 0)) & 255;
     return { b: ((r.bc_ || 0) >> 8) & 255, c: q >> 16, de: q & 0xFFFF, hl: r.hl_, bc_: div & 255, de_: (div >> 8) & 0xFFFF,
       hl_: (num >> 8) & 0xFFFF, a };
-  });
+  };
+  P.def(0xA802, 'recip', r => recip((r.h << 8) & 0xFFFF, r));
+  P.def(0xA804, 'recip_hl', r => recip(P.pairs(Object.assign({}, r)).hl, r));
   // vehicle_slots ($A841): the list of the chosen vehicle's slots ($B89D for the carrier, $B8A4
   // or $B8B9 by the Walrus's or Manta's number) through bank 6 ($EDD3).
   P.def(0xA841, 'vehicle_slots', () => {
