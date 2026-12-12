@@ -1,0 +1,1438 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+/* the game */
+.mm-first{padding-top:22px}
+.mm-plate{padding:18px}
+.mm-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.mm-screen:focus-visible,.mm-screen.mm-focus{box-shadow:0 0 0 3px var(--accent)}
+.mm-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.mm-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.mm-over[hidden]{display:none}
+.mm-over button{font-size:16px;padding:7px 14px}
+.mm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.mm-bar button{font-size:14px;padding:7px 12px}
+.mm-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.mm-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.mm-keys li{margin:0}
+.mm-keys .mm-keys-tap{display:none}
+.mm-keys.pc-keys-touch .mm-keys-tap{display:list-item}
+.mm-list{margin:0 0 14px;padding-left:20px}
+.mm-list li{margin:0 0 6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The whole game in the browser: the title screen and its tune, all twenty caverns, the demo, the cheat and the ending. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+</header>
+<main class="wrap">
+<section class="mm-first" id="game">
+  <div class="plate mm-plate">
+    <div class="mm-screen" id="mm-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
+      <canvas id="mm-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum screen of Manic Miner"></canvas>
+      <div class="mm-over" id="mm-over"><span id="mm-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="mm-bar" id="mm-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span class="mm-status" id="mm-status" aria-live="polite"></span>
+    </div>
+    <div id="mm-keyset">
+    <ul class="mm-keys" id="mm-keys">
+<li class="mm-keys-tap">Tap a key in this list to press it in the game.</li>
+      <li><kbd data-key="ENTER">Enter</kbd> starts a game from the title screen</li>
+      <li><kbd data-key="O">O</kbd> walks left and <kbd data-key="P">P</kbd> right, as do the arrow keys</li>
+      <li><kbd data-key="SPACE">Space</kbd> jumps, as do the other keys of the bottom row, <kbd data-key="0">0</kbd> and <kbd data-key="7">7</kbd></li>
+      <li><kbd data-key="H">H</kbd> turns the tune off and on, as do <kbd data-key="J">J</kbd>, <kbd data-key="K">K</kbd>, <kbd data-key="L">L</kbd> and <kbd data-key="ENTER">Enter</kbd></li>
+      <li><kbd data-key="A">A</kbd> pauses the game, as does any key from A to G, and a key on another row carries on</li>
+      <li><kbd data-key="CAPS" data-mod>Shift</kbd> with <kbd data-key="SPACE">Space</kbd> is BREAK, which goes back to the title screen</li>
+      <li>The game also takes <kbd data-key="U">U</kbd> <kbd data-key="Q">Q</kbd> <kbd data-key="E">E</kbd> <kbd data-key="T">T</kbd> <kbd data-key="5">5</kbd> for left and <kbd data-key="I">I</kbd> <kbd data-key="Y">Y</kbd> <kbd data-key="W">W</kbd> <kbd data-key="R">R</kbd> <kbd data-key="8">8</kbd> for right</li>
+    </ul>
+    </div>
+<p class="cap">The game's own screen, drawn from the port's memory as a Spectrum shows it, at a Spectrum's speed. The sound is the port's writes to the beeper, each at the T-state the game's own loops give it, played through the site's model of the beeper.</p>
+  </div>
+</section>
+<section id="port">
+  <p class="fig">01 · The port</p>
+  <h2 class="t">Every routine of the game, written again in JavaScript</h2>
+  <p>The game is a Z80 program of 3,456 bytes of code. The port is the same program written again in JavaScript, routine by routine, and it reads and writes the game's variables at the game's own addresses. The page runs only the port. It carries the game's data (the caverns, the figures, the tunes and the title screen) and none of the game's code.</p>
+  <p>The game prints its text with the font in the Spectrum's ROM. The page carries the 768 bytes of the 48K ROM that hold the characters the game prints (<code>$3D00</code>-<code>$3FFF</code>), and nothing else of the ROM.</p>
+  <p>Everything in the game is here: the title screen and its tune, the demonstration, the twenty caverns, the end of the game and the cheat (<a href="discoveries.html">Discoveries</a>).</p>
+</section>
+<section id="differences">
+  <p class="fig">02 · Differences</p>
+  <h2 class="t">What differs from a Spectrum</h2>
+  <p class="lede">The game plays as it does on a 48K Spectrum, at the 48K's own speed. These are the places where the page cannot be the machine, and what it does instead.</p>
+  <table>
+    <tr><th>On a Spectrum</th><th>On this page</th></tr>
+    <tr><td>The game loads from tape, and starts when the loader hands over.</td><td>The page starts at the hand-over, with the white screen that the loader leaves. <a href="how-it-works.html">How it works</a> shows the tape loading.</td></tr>
+    <tr><td>Each instruction takes its T-states. The game has no clock, so a pass of its main loop takes as long as its work: about four frames of the Spectrum's 50 a second, a little more with the tune on.</td><td>The port executes no instructions. Each stretch of the main loop and each routine costs what it costs the game, as measured on the game's own code. Almost every pass takes within 3 % of its time on a Spectrum, and over a game the page is ahead or behind by less than half a percent.</td></tr>
+    <tr><td>The game copies its picture to the screen while the beam is drawing it. The copy takes longer than a frame, so for one frame a moving figure can be new at the top and old at the bottom.</td><td>The port copies the picture in one step. The page takes the screen whole at the moment the beam would reach its first line, so every frame shows one whole picture.</td></tr>
+    <tr><td>The game flips the speaker from its timing loops. While the picture is drawn, the Spectrum holds up some flips by a few T-states.</td><td>The site's model of the beeper plays the port's flips, each at the T-state that the game's loops give it, without those delays.</td></tr>
+    <tr><td>The game reads a Kempston joystick if it finds one when it starts, and the keys always.</td><td>The page's Spectrum has a Kempston interface. Its fire button also starts a game from the title screen, as on a Spectrum with the interface.</td></tr>
+  </table>
+</section>
+</main>
+<script src="../../lib/ay.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<script>
+/* port/src/mm.js */
+// Manic Miner's whole program, ported routine by routine from the listing ($8400-$934B), on the
+// game's own memory. One function per routine of the listing, named by its label, reading and
+// writing the game's variables where the game keeps them, the operand draw_cavern writes into its
+// own code ($8A9C) included. The game turns the interrupts off at its start and never turns them
+// on again, so nothing but its own loops keeps time: the main program is a generator that yields
+// where the game's program counter reaches a checkpoint (kit/spectrum/lockstep.js), and the loops
+// that time a sound or a wait count their own T-states, as the game's instructions take them on an
+// uncontended 48K, in P.T.
+//
+//   const P = MMPort.makePort(M, io)
+//     M    the game's 64 KB (a Uint8Array(65536)): the game as its loader hands over at $8400, and
+//          the ROM's font ($3D00-$3FFF), which print_char reads
+//     io   in(port): a read of an I/O port (the keyboard's half-rows low in the port's high byte,
+//          bits 0-4 a key each, 0 when held; port $1F the Kempston interface); out(port, v, T):
+//          a write, T the T-states the port has counted (P.T) when the OUT starts
+//   P.program(at)  the main program from at (default 'begin', $8400), a generator: it yields
+//          { cp: address } where the game's program counter reaches a checkpoint (CHECKPOINTS),
+//          and a bare yield for each turn of the pause's wait for a key
+//   P.T    the T-states counted by the loops that time a sound or a wait: each OUT to the beeper
+//          comes at its own T-state, and the page's clock moves on by them exactly
+//   P.N    the counts of work whose cost varies (the page's pacing fits a cost to each): cpir, the
+//          compares draw_cavern's CPIR makes; rows, the sprite rows DRWFIX draws; ldir, the bytes
+//          moved by the block copies whose length varies; loops, the turns of the guardian and
+//          item tables' loops; beam, the cells the solar beam crosses
+(function (root) {
+'use strict';
+
+// the places the main program yields, each the address of an instruction the game's program
+// counter reaches: LOOP's first (a pass starts there), and the CALLs of the main loop, the title
+// screen, a cavern's start, a death, the game over and the air bonus
+const CHECKPOINTS = [
+  0x8606, 0x8633, 0x864B, 0x865E,                         // the title screen
+  0x930F,                                                 // play_tune: each note's look at ENTER
+  0x86AD, 0x86C6, 0x86D2, 0x86F9,                         // a cavern's start (NEWSHT)
+  0x870E, 0x8727, 0x873C, 0x8755, 0x875C, 0x8763, 0x8766, 0x8769, 0x876C, 0x8774, 0x8784,
+  0x878C, 0x8794, 0x879C, 0x879F, 0x87DC, 0x87E8, 0x87EB, // the main loop
+  0x897C, 0x8987, 0x899E, 0x89DD, 0x89E9,                 // the game over (FEET)
+  0x90B4, 0x90BD, 0x90C9,                                 // the air bonus
+];
+const LOOP = 0x870E;
+
+// the game's variables
+const SHEET = 0x8407, NOMEN = 0x8457, LIFE_FLASH = 0x8458, KEMP = 0x8459, DEMO = 0x845A;
+const NOTE_COUNT = 0x845B, MUSIC = 0x845C, CHEAT = 0x845D, CHEATDT = 0x8460;
+const HGHSCOR = 0x841F, SCORBUF = 0x8429;
+const TILES = 0x8020, TILE_FLOOR = 0x8029, TILE_CRUMBLING = 0x8032, TILE_WALL = 0x803B;
+const TILE_CONVEYOR = 0x8044, TILE_NASTY = 0x804D, TILE_NASTY2 = 0x8056;
+const WILLY_Y = 0x8068, WILLY_FRAME = 0x8069, WILLY_DIR = 0x806A, WILLY_AIR = 0x806B;
+const WILLY_CELL = 0x806C, JUMP_COUNT = 0x806E, CONV_DIR = 0x806F, CONV_ADDR = 0x8070;
+const CONV_LEN = 0x8072, BORDER = 0x8073, ITEM_COLOUR = 0x8074, ITEMS = 0x8075;
+const PORTAL_COLOUR = 0x808F, PORTAL_GFX = 0x8090, PORTAL_CELL = 0x80B0, PORTAL_SCR = 0x80B2;
+const ITEM_GFX = 0x80B4, AIR = 0x80BC, CLOCK = 0x80BD, HGUARDIANS = 0x80BE, SPECIAL = 0x80DB;
+const EUGHGT = 0x80DC, VGUARDIANS = 0x80DD;
+
+const rotl = (v, n) => ((v << n) | (v >> (8 - n))) & 255;
+const rotr = (v, n) => ((v >> n) | (v << (8 - n))) & 255;
+
+// Willy is killed (kill_willy, $8D07): thrown from wherever the game drops its return addresses
+// and jumps to $87A2
+const KILL = { kill: true };
+
+function makePort(M, io) {
+  const P = { M, io, T: 0, N: { cpir: 0, rows: 0, ldir: 0, loops: 0, beam: 0 } };
+  const w = a => M[a & 0xFFFF] | M[(a + 1) & 0xFFFF] << 8;
+  const setw = (a, v) => { M[a & 0xFFFF] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  const inp = port => P.io.in(port & 0xFFFF) & 255;
+  // LDIR: BC bytes from HL to DE (0 is 65,536)
+  const ldir = (hl, de, bc) => { let n = bc & 0xFFFF || 0x10000; while (n--) { M[de] = M[hl]; hl = (hl + 1) & 0xFFFF; de = (de + 1) & 0xFFFF; } };
+  // the block fill the game writes as LD (HL),n then LDIR from HL to HL + 1: BC + 1 bytes
+  const fill = (hl, bc, v) => { M[hl] = v; ldir(hl, hl + 1, bc); };
+  // the loops that time a sound: each OUT to port $FE at the T-state it starts, 11 T-states
+  const out = v => { P.io.out(0xFE, v & 255, P.T); P.T += 11; };
+  // DJNZ $ with B = n (0 is 256): 13 T-states a turn, 8 for the last
+  const djnz = n => ((n & 255) || 256) * 13 - 5;
+
+  // ---- drawing
+
+  // DRWFIX ($8FF4): a 16 x 16 sprite, 32 bytes from DE, two a row, at the screen address HL, the
+  // rows found as the Spectrum's screen lays them out. With bit 0 of C set, each byte is tested
+  // against what is there first: any pixel in common stops the drawing and returns true (NZ);
+  // otherwise the sprite is ORed in. With it clear the bytes are written over what is there.
+  P.DRWFIX = function (hl, de, c) {
+    let h = (hl >> 8) & 255, l = hl & 255;
+    for (let b = 16; b; b--) {
+      P.N.rows++;
+      for (let k = 0; k < 2; k++) {
+        const s = M[de], at = h << 8 | l;
+        if (c & 1) { if (s & M[at]) return true; M[at] = s | M[at]; } else M[at] = s;
+        de = (de + 1) & 0xFFFF;
+        l = k ? (l - 1) & 255 : (l + 1) & 255;
+      }
+      h = (h + 1) & 255;
+      if (!(h & 7)) {
+        h = (h - 8) & 255; l = (l + 0x20) & 255;
+        if (!(l & 0xE0)) h = (h + 8) & 255;
+      }
+    }
+    return false;
+  };
+  // copy_rows ($92D5): B bytes from HL down a character cell at DE, one a pixel row
+  P.copy_rows = function (hl, de, b) {
+    let d = (de >> 8) & 255;
+    const e = de & 255;
+    for (let n = (b & 255) || 256; n; n--) { M[d << 8 | e] = M[hl]; hl = (hl + 1) & 0xFFFF; d = (d + 1) & 255; }
+  };
+  // print_char ($92CB): character A at DE, from the ROM's font: (A OR $80) x 8 + $3800
+  P.print_char = function (a, de) { P.copy_rows(((0x0700 | a | 0x80) << 3) & 0xFFFF, de, 8); };
+  // PMESS ($92BA): C characters from IX at DE, one a cell along (E alone counts on)
+  P.PMESS = function (ix, de, c) {
+    let d = (de >> 8) & 255, e = de & 255;
+    do {
+      P.print_char(M[ix], d << 8 | e);
+      ix = (ix + 1) & 0xFFFF; e = (e + 1) & 255;
+      c = (c - 1) & 255;
+    } while (c);
+  };
+  // colour_sprite ($8E5F): A ORed with the background's paper ($8020 AND $F8) into the six
+  // attribute cells from HL, two across and three down
+  P.colour_sprite = function (hl, a) {
+    M[hl] = a;
+    a = (M[TILES] & 0xF8) | M[hl];
+    M[hl] = a;
+    for (const step of [1, 0x1F, 1, 0x1F, 1]) { hl = (hl + step) & 0xFFFF; M[hl] = a; }
+  };
+
+  // ---- the title screen
+
+  // piano_key ($932B): the attribute address of the piano key for pitch A, on screen row 15
+  P.piano_key = function (a) { return 0x5900 | (((~rotr((a - 8) & 255, 3)) & 255) | 0xE0); };
+  // check_enter ($9337): true (NZ) when ENTER is pressed, or the Kempston fire when an interface
+  // was found
+  P.check_enter = function () {
+    const kemp = M[KEMP];
+    if (kemp && (inp(kemp << 8 | 0x1F) & 0x10)) return true;
+    return (inp(0xBFFE) & 1) !== 1;
+  };
+  // play_tune ($92DC): the title tune from IY, three bytes a note: its length, then the two pitch
+  // counts of the two square waves it mixes on the beeper. Each note lights its two piano keys,
+  // and after each the game looks at ENTER (and the fire button), which ends the tune at once:
+  // returns true (NZ) then, false (Z) at the tune's end ($FF)
+  P.play_tune = function* (iy) {
+    for (;;) {
+      const n = M[iy];
+      if (n === 0xFF) return false;
+      let c = n, b = 0;
+      let d = M[(iy + 1) & 0xFFFF];
+      let hl = P.piano_key(d); M[hl] = 0x50;
+      let e = M[(iy + 2) & 0xFFFF];
+      hl = P.piano_key(e); M[hl] = 0x28;
+      let a = hl & 255;                       // A is still the second key's address, low byte
+      P.T += 248;                             // from LD A,(IY+0) to the loop: its instructions' T-states
+      for (;;) {
+        out(a);
+        d = (d - 1) & 255; P.T += 4;
+        if (d) P.T += 12; else { P.T += 7; d = M[(iy + 1) & 0xFFFF]; P.T += 19; a ^= 0x18; P.T += 7; }
+        e = (e - 1) & 255; P.T += 4;
+        if (e) P.T += 12; else { P.T += 7; e = M[(iy + 2) & 0xFFFF]; P.T += 19; a ^= 0x18; P.T += 7; }
+        b = (b - 1) & 255;
+        if (b) { P.T += 13; continue; }
+        P.T += 8;
+        c = (c - 1) & 255; P.T += 4;
+        if (c) { P.T += 12; continue; }
+        P.T += 7;
+        break;
+      }
+      yield { cp: 0x930F };
+      if (P.check_enter()) return true;
+      // check_enter, RET NZ, the two keys put back and IY on: 333 T-states, 352 with a Kempston
+      // interface found
+      P.T += M[KEMP] ? 352 : 333;
+      M[P.piano_key(M[(iy + 1) & 0xFFFF])] = 0x38;
+      M[P.piano_key(M[(iy + 2) & 0xFFFF])] = 0x38;
+      iy = (iy + 3) & 0xFFFF;
+    }
+  };
+
+  // START ($85CC) to start_demo: the title screen, the tune, then the scrolling message; returns
+  // when the game starts, by ENTER, or when the message has scrolled past and the demo starts
+  P.START = function* () {
+    M[SHEET] = 0; M[KEMP] = 0; M[DEMO] = 0; M[NOTE_COUNT] = 0; M[LIFE_FLASH] = 0;
+    M[NOMEN] = 2;
+    M[MUSIC] |= 1;
+    fill(0x4000, 0x17FF, 0);
+    ldir(0xA000, 0x4000, 0x1000);
+    yield { cp: 0x8606 };
+    P.DRWFIX(0x483D, 0x8240, 0);
+    ldir(0xFC00, 0x5800, 0x0100);
+    ldir(0x9E00, 0x5900, 0x0200);
+    P.kempston_check();
+    yield { cp: 0x8633 };
+    if (yield* P.play_tune(0x846E)) return;
+    // title_scroll ($8639)
+    M[EUGHGT] = 0;
+    for (;;) {
+      yield { cp: 0x864B };
+      P.PMESS(0x9D00 | M[EUGHGT], 0x5060, 0x20);
+      yield { cp: 0x865E };
+      P.DRWFIX(0x483D, 0x8200 | rotr(M[EUGHGT] & 6, 3), 0);
+      P.T += 10 + 100 * (djnz(0) + 4 + 12) - 5;   // the wait: 100 x 256 turns of DJNZ
+      if ((inp(0xBFFE) & 1) !== 1) return;
+      const a = (M[EUGHGT] + 1) & 255;
+      M[EUGHGT] = a;
+      if (a === 0xE0) break;
+    }
+    M[DEMO] = 0x40;                                 // start_demo ($867F)
+  };
+  // kempston_check ($861C): port $1F read 256 times and the readings ORed; a Kempston interface
+  // leaves bit 5 at 0 every time, where nothing on the port reads $FF
+  P.kempston_check = function () {
+    let a = 0, b = 0;
+    do { a |= inp(b << 8 | 0x1F); b = (b - 1) & 255; } while (b);
+    if (!(a & 0x20)) M[KEMP] = 1;
+  };
+
+  // ---- a cavern's start
+
+  // new_game ($8684): the ten score digits set to '0'
+  P.new_game = function () { fill(0x8425, 9, 0x30); };
+  // NEWSHT ($8691): cavern SHEET from its 1 KB at $B000 + SHEET x $400: the colours to $5E00, the
+  // rest to the cavern buffer at $8000; the cavern drawn, its name, AIR and the air bar, the score
+  // line, the border
+  P.NEWSHT = function* () {
+    const src = ((M[SHEET] << 2) + 0xB0 & 255) << 8;
+    ldir(src, 0x5E00, 0x200);
+    ldir((src + 0x200) & 0xFFFF, 0x8000, 0x200);
+    yield { cp: 0x86AD };
+    P.draw_cavern();
+    fill(0x5000, 0x07FF, 0);
+    yield { cp: 0x86C6 };
+    P.PMESS(0x8000, 0x5000, 0x20);
+    yield { cp: 0x86D2 };
+    P.PMESS(0x8418, 0x5020, 3);
+    P.draw_air_bar();
+    yield { cp: 0x86F9 };
+    P.PMESS(0x842F, 0x5060, 0x20);
+    P.io.out(0xFE, M[BORDER]);
+    if (M[DEMO]) M[DEMO] = 0x40;
+  };
+  // draw_air_bar ($86D5): pixel rows 2 to 5 of screen row 17 filled with $FF from column 4 to the
+  // air byte
+  P.draw_air_bar = function () {
+    for (let a = 0x52; a !== 0x56; a++) {
+      const n = (M[AIR] - 0x24) & 255;
+      M[a << 8 | 0x24] = 0xFF;
+      ldir(a << 8 | 0x24, a << 8 | 0x25, n);
+      P.N.ldir += n || 0x10000;
+    }
+  };
+  // draw_cavern ($8A75): the cavern drawn into the background buffer at $7000 from the colours at
+  // $5E00, one half at a time (draw_half), the page each half goes to written into draw_half's own
+  // code ($8A9C)
+  P.draw_cavern = function () {
+    M[0x8A9C] = 0x70; P.draw_half(0x5E00);
+    M[0x8A9C] = 0x78; P.draw_half(0x5F00);
+  };
+  // draw_half ($8A8A): 256 cells from IX: each cell's colour found among the cavern's tiles by
+  // CPIR, which searches all 72 bytes from $8020, pictures and all; the 8 bytes after the byte it
+  // stops at are the cell's picture. In The Final Barrier the top half is then the title's picture
+  P.draw_half = function (ix) {
+    for (let e = 0; e < 256; e++) {
+      const a = M[(ix + e) & 0xFFFF];
+      let hl = TILES, bc = 0x48;
+      for (;;) { const hit = M[hl] === a; hl++; bc--; P.N.cpir++; if (hit || !bc) break; }
+      let d = M[0x8A9C];
+      for (let b = 0; b < 8; b++) { M[d << 8 | e] = M[hl]; hl++; d = (d + 1) & 255; }
+    }
+    if (M[SHEET] === 0x13) ldir(0xA000, 0x7000, 0x800);
+  };
+
+  // ---- the air
+
+  // decrease_air ($8A3C): one tick of air: the clock down by 4, and at each wrap from 0 the air
+  // byte down by one. Returns true (Z) when the air has run out; otherwise the bar's end is drawn
+  // with as many pixels as the clock's top three bits say
+  P.decrease_air = function () {
+    let a = (M[CLOCK] - 4) & 255;
+    M[CLOCK] = a;
+    if (a === 0xFC) {
+      a = M[AIR];
+      if (a === 0x24) return true;
+      M[AIR] = (a - 1) & 255;
+      a = M[CLOCK];
+    }
+    let n = rotl(a & 0xE0, 3), e = 0;
+    while (n) { e = rotr(e, 1) | 0x80; n--; }
+    let h = 0x52;
+    for (let b = 4; b; b--) { M[h << 8 | M[AIR]] = e; h++; }
+    return false;
+  };
+
+  // ---- Willy
+
+  // set_willy_cell ($8B82): Willy's top-left cell in the working attributes from his height A and the
+  // column kept in $806C, stored at $806C; returns it
+  P.set_willy_cell = function (a) {
+    let l = a & 0xF0;
+    const carry = l >> 7;
+    l = (l << 1) & 255;
+    const h = 0x5C + carry;
+    l = (M[WILLY_CELL] & 0x1F) | l;
+    setw(WILLY_CELL, h << 8 | l);
+    return h << 8 | l;
+  };
+  // move_willy ($8ABB) and the routines it jumps to: one frame of Willy's movement
+  P.move_willy = function () {
+    if (M[WILLY_AIR] === 1) {
+      // jumping: the height moves by (count AND $FE) - 8 half pixels
+      const y = (M[WILLY_Y] + ((M[JUMP_COUNT] & 0xFE) - 8)) & 255;
+      M[WILLY_Y] = y;
+      const hl = P.set_willy_cell(y);
+      const wall = M[TILE_WALL];
+      if (wall === M[hl] || wall === M[(hl + 1) & 0xFFFF]) return P.hit_head();
+      const jc = (M[JUMP_COUNT] + 1) & 255;
+      M[JUMP_COUNT] = jc;
+      let a = (jc - 8) & 255;
+      if (a & 0x80) a = (-a) & 255;
+      P.tone_jump(rotl((a + 1) & 255, 3));
+      if (jc === 0x12) { M[WILLY_AIR] = 6; return; }            // jump_over ($8B96)
+      if (jc !== 0x10 && jc !== 0x0D) return P.move_sideways();
+    }
+    return P.check_floor();
+  };
+  // the jump's note ($8AF0): 32 flips of the speaker, D turns of DJNZ apart
+  P.tone_jump = function (d) {
+    let a = M[BORDER];
+    P.T += 7 + 13;
+    for (let c = 0x20; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(d) + 4 + (c > 1 ? 12 : 7); }
+  };
+  // check_floor ($8B10): on a cell boundary, the two cells under his feet
+  P.check_floor = function () {
+    if (M[WILLY_Y] & 0x0F) return P.not_on_floor();
+    let hl = (w(WILLY_CELL) + 0x40) & 0xFFFF;
+    for (let k = 0; k < 2; k++) {
+      if (M[TILE_CRUMBLING] === M[hl]) P.crumble(hl);
+      if (M[TILE_NASTY] === M[hl] || M[TILE_NASTY2] === M[hl]) return P.not_on_floor();
+      if (!k) hl = (hl + 1) & 0xFFFF;
+    }
+    const bg = M[TILES];
+    const right = M[hl];
+    hl = (hl - 1) & 0xFFFF;
+    if (bg !== right || bg !== M[hl]) return P.on_floor(hl);
+    return P.not_on_floor();
+  };
+  // not_on_floor ($8B51): nothing under him
+  P.not_on_floor = function () {
+    let a = M[WILLY_AIR];
+    if (a === 1) return P.move_sideways();
+    M[WILLY_DIR] &= ~2;
+    if (a === 0) { M[WILLY_AIR] = 2; return; }                // start_fall ($8B9C)
+    a = (a + 1) & 255;
+    M[WILLY_AIR] = a;
+    P.tone_fall(rotl(a, 4));
+    const y = (M[WILLY_Y] + 8) & 255;
+    M[WILLY_Y] = y;
+    P.set_willy_cell(y);
+  };
+  // the fall's note ($8B6B): 32 flips, D turns of DJNZ apart
+  P.tone_fall = function (d) {
+    let a = M[BORDER];
+    P.T += 7 + 13;
+    for (let c = 0x20; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(d) + 4 + (c > 1 ? 12 : 7); }
+  };
+  // hit_head ($8BA2): down to the next cell boundary, falling (count 2), no longer walking
+  P.hit_head = function () {
+    const y = ((M[WILLY_Y] + 0x10) & 0xF0) & 255;
+    M[WILLY_Y] = y;
+    P.set_willy_cell(y);
+    M[WILLY_AIR] = 2;
+    M[WILLY_DIR] &= ~2;
+  };
+  // crumble ($8BBA): the crumbling floor cell at HL, its rows in the background buffer moved down
+  // one, the top row cleared; once its last row is empty it becomes background in the clean
+  // attributes
+  P.crumble = function (hl) {
+    const c = hl & 255;
+    let b = (((hl >> 8) + 0x1B) | 7) & 255;
+    do { b = (b - 1) & 255; const a = M[b << 8 | c]; M[((b + 1) & 255) << 8 | c] = a; } while (b & 7);
+    M[b << 8 | c] = 0;
+    b = (b + 7) & 255;
+    if (M[b << 8 | c]) return;
+    M[(hl + 0x200) & 0xFFFF] = M[TILES];
+  };
+  // on_floor ($8BDD): on the ground, HL his left foot's cell. A fall of 12 or more kills him. A
+  // conveyor under either foot acts as a held direction; then the keys and the joystick
+  P.on_floor = function (hl) {
+    if (M[WILLY_AIR] >= 0x0C) throw KILL;                      // kill_willy_1
+    let e = 0xFF;
+    M[WILLY_AIR] = 0;
+    const conv = M[TILE_CONVEYOR];
+    if (conv === M[hl] || conv === M[(hl + 1) & 0xFFFF]) e = (M[CONV_DIR] - 3) & 255;
+    e &= (inp(0xDFFE) & 0x1F) | 0x20;
+    e &= rotl(inp(0xFBFE) & 0x1F, 1) | 1;
+    e &= rotr(inp(0xF7FE), 1) | 0xF7;
+    e &= inp(0xEFFE) | 0xFB;
+    if (M[KEMP]) e &= (~(inp(0x001F) & 3)) & 255;
+    // pick_direction ($8C34): 4 for left, 8 for right, both 12, with $806A into the table at $8408
+    let c = 0;
+    if ((e & 0x2A) !== 0x2A) c = 4;
+    if ((e & 0x15) !== 0x15) c |= 8;
+    M[WILLY_DIR] = M[(0x8408 + ((M[WILLY_DIR] + c) & 255)) & 0xFFFF];
+    // check_jump ($8C57): the bottom row, 0 or 7, or the fire button
+    let jump = (inp(0x7EFE) & 0x1F) !== 0x1F || (inp(0xEFFE) & 0x09) !== 0x09;
+    if (!jump && M[KEMP]) jump = !!(inp(0x001F) & 0x10);
+    if (jump) { M[JUMP_COUNT] = 0; M[WILLY_AIR] = 1; }
+    return P.move_sideways();
+  };
+  // move_sideways ($8C83): a step of the walk, four frames inside a cell, then the next column
+  // unless a wall is beside his head or body (or the cell below, between two rows)
+  P.move_sideways = function () {
+    if (!(M[WILLY_DIR] & 2)) return;
+    if (!(M[WILLY_DIR] & 1)) return P.move_right();
+    if (M[WILLY_FRAME]) { M[WILLY_FRAME] = (M[WILLY_FRAME] - 1) & 255; return; }
+    let hl = (w(WILLY_CELL) - 1 + 0x20) & 0xFFFF;
+    const wall = M[TILE_WALL];
+    if (wall === M[hl]) return;
+    if (M[WILLY_Y] & 0x0F) {
+      if (wall === M[(hl + 0x20) & 0xFFFF]) return;
+    }
+    hl = (hl - 0x20) & 0xFFFF;
+    if (wall === M[hl]) return;
+    setw(WILLY_CELL, hl);
+    M[WILLY_FRAME] = 3;
+  };
+  // move_right ($8CCA)
+  P.move_right = function () {
+    if (M[WILLY_FRAME] !== 3) { M[WILLY_FRAME] = (M[WILLY_FRAME] + 1) & 255; return; }
+    let hl = (w(WILLY_CELL) + 2 + 0x20) & 0xFFFF;
+    const wall = M[TILE_WALL];
+    if (wall === M[hl]) return;
+    if (M[WILLY_Y] & 0x0F) {
+      if (wall === M[(hl + 0x20) & 0xFFFF]) return;
+    }
+    hl = (hl - 0x20) & 0xFFFF;
+    if (wall === M[hl]) return;
+    setw(WILLY_CELL, (hl - 1) & 0xFFFF);
+    M[WILLY_FRAME] = 0;
+  };
+  // check_cells ($923A): Willy's six cells, two across and three down, then draw_willy
+  P.check_cells = function () {
+    let hl = w(WILLY_CELL);
+    P.check_cell(hl, 0x0F);
+    hl = (hl + 1) & 0xFFFF; P.check_cell(hl, 0x0F);
+    hl = (hl + 0x1F) & 0xFFFF; P.check_cell(hl, 0x0F);
+    hl = (hl + 1) & 0xFFFF; P.check_cell(hl, 0x0F);
+    const c = M[WILLY_Y];
+    hl = (hl + 0x1F) & 0xFFFF; P.check_cell(hl, c);
+    hl = (hl + 1) & 0xFFFF; P.check_cell(hl, c);
+    P.draw_willy();
+  };
+  // check_cell ($925F): a background cell takes white ink, unless C (his height) says he does not
+  // reach it; a nasty kills him
+  P.check_cell = function (hl, c) {
+    if (M[TILES] === M[hl] && (c & 0x0F)) M[hl] = M[TILES] | 7;
+    if (M[TILE_NASTY] === M[hl] || M[TILE_NASTY2] === M[hl]) throw KILL;   // kill_willy_2
+  };
+  // draw_willy ($927F): his frame ORed into the working screen buffer, the rows through the row
+  // table at $8300 from his height
+  P.draw_willy = function () {
+    let ix = 0x8300 | M[WILLY_Y];
+    let de = 0x8200 | (rotr(M[WILLY_DIR] & 1, 1) | rotr(M[WILLY_FRAME] & 3, 3));
+    const c = M[WILLY_CELL] & 0x1F;
+    for (let b = 16; b; b--) {
+      let hl = M[(ix + 1) & 0xFFFF] << 8 | (M[ix] | c);
+      M[hl] |= M[de]; hl = (hl + 1) & 0xFFFF; de = (de + 1) & 0xFFFF;
+      M[hl] |= M[de];
+      ix = (ix + 2) & 0xFFFF; de = (de + 1) & 0xFFFF;
+    }
+  };
+
+  // ---- the guardians
+
+  // move_hguardians ($8D0F): the horizontal guardians, seven bytes each from $80BE: a slow one
+  // (bit 7 of its colour) moves on every other tick of the clock
+  P.move_hguardians = function () {
+    for (let iy = HGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      const a = M[iy];
+      if (a === 0xFF) return;
+      if (!a) continue;
+      if (rotr(M[CLOCK] & 4, 3) & a) continue;
+      const f = M[iy + 4];
+      if (f === 3) {
+        if (M[iy + 1] === M[iy + 6]) M[iy + 4] = 7;
+        else { M[iy + 4] = 0; M[iy + 1] = (M[iy + 1] + 1) & 255; }
+      } else if (f === 4) {
+        if (M[iy + 1] === M[iy + 5]) M[iy + 4] = 0;
+        else { M[iy + 4] = 7; M[iy + 1] = (M[iy + 1] - 1) & 255; }
+      } else if (f > 4) M[iy + 4] = f - 1;
+      else M[iy + 4] = f + 1;
+    }
+  };
+  // draw_hguardians ($8DAA): each one's colour into its four cells, its frame from $8100 drawn with
+  // the pixel test; touching Willy kills him. From The Menagerie on (but for Amoebatrons' Revenge
+  // and Ore Refinery... caverns 9 and 15) the frames come from the second half of the table
+  P.draw_hguardians = function () {
+    for (let iy = HGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      let a = M[iy];
+      if (a === 0xFF) return;
+      if (!a) continue;
+      let hl = M[iy + 2] << 8 | M[iy + 1];
+      a &= 0x7F;
+      M[hl] = a; hl = (hl + 1) & 0xFFFF; M[hl] = a; hl = (hl + 0x1F) & 0xFFFF; M[hl] = a;
+      hl = (hl + 1) & 0xFFFF; M[hl] = a;
+      let e = rotr(M[iy + 4], 3);
+      const s = M[SHEET];
+      if (s >= 7 && s !== 9 && s !== 0x0F) e |= 0x80;
+      if (P.DRWFIX(M[iy + 3] << 8 | M[iy + 1], 0x8100 | e, 1)) throw KILL;   // kill_willy_1
+    }
+  };
+  // move_vguardians ($8EF1): the vertical guardians, seven bytes each from $80DD: colour, frame,
+  // height, column, speed (signed), top and bottom; each drawn with the pixel test and coloured
+  P.move_vguardians = function () {
+    for (let iy = VGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      if (M[iy] === 0xFF) return;
+      M[iy + 1] = ((M[iy + 1] + 1) & 255) & ~4;
+      const a = (M[iy + 2] + M[iy + 4]) & 255;
+      if (a < M[iy + 5] || a >= M[iy + 6]) M[iy + 4] = (-M[iy + 4]) & 255;
+      else M[iy + 2] = a;
+      const y = M[iy + 2];
+      const row = rotl(y & 0x7F, 1);
+      const hl = M[0x8300 + row + 1] << 8 | (M[0x8300 + row] | M[iy + 3]);
+      if (P.DRWFIX(hl, 0x8100 | rotr(M[iy + 1], 3), 1)) throw KILL;            // kill_willy_1
+      P.colour_sprite((0x5C + (rotl(y & 0x40, 2))) << 8 | ((rotl(y, 2) & 0xE0) | M[iy + 3]), M[iy]);
+    }
+  };
+  // skylabs ($8E75): the Skylabs, in the vertical guardians' table: each falls by its speed to its
+  // landing height, then breaks up over eight frames and starts again eight columns on
+  P.skylabs = function () {
+    for (let iy = VGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      if (M[iy] === 0xFF) return;
+      const a = M[iy + 2];
+      if (a < M[iy + 6]) M[iy + 2] = (a + M[iy + 4]) & 255;
+      else {
+        M[iy + 1] = (M[iy + 1] + 1) & 255;
+        if (M[iy + 1] === 8) {
+          M[iy + 2] = M[iy + 5];
+          M[iy + 3] = (M[iy + 3] + 8) & 0x1F;
+          M[iy + 1] = 0;
+        }
+      }
+      const y = M[iy + 2];
+      const row = rotl(y, 1);
+      const hl = M[(0x8300 | row) + 1 & 0xFFFF] << 8 | ((M[0x8300 | row] + M[iy + 3]) & 255);
+      if (P.DRWFIX(hl, 0x8100 | rotr(M[iy + 1], 3), 1)) throw KILL;            // kill_willy
+      P.colour_sprite((0x5C + (rotl(y & 0x40, 2))) << 8 | ((rotl(y, 2) & 0xE0) | M[iy + 3]), M[iy]);
+    }
+  };
+  // eugene ($8DF8): Eugene at column 15, up and down while items are left; once they are all
+  // taken he comes down to the portal and stays, his colour changing with the clock
+  P.eugene = function () {
+    let flip = false;
+    if (M[ITEM_COLOUR] && M[SPECIAL]) {
+      const a = (M[EUGHGT] - 1) & 255;
+      if (!a) flip = true; else M[EUGHGT] = a;
+    } else {
+      const a = (M[EUGHGT] + 1) & 255;
+      if (a === 0x58) flip = true; else M[EUGHGT] = a;
+    }
+    if (flip) M[SPECIAL] ^= 1;
+    const row = rotl(M[EUGHGT] & 0x7F, 1);
+    const hl = M[0x8300 + row + 1] << 8 | (M[0x8300 + row] | 0x0F);
+    if (P.DRWFIX(hl, 0x80E0, 1)) throw KILL;                                   // kill_willy_1
+    const a = rotl(M[EUGHGT] & 0x78, 1) | 7;
+    const l = ((a << 1) | 1) & 255, h = 0x5C + (a >> 7);
+    P.colour_sprite(h << 8 | l, M[ITEM_COLOUR] ? 7 : rotr(M[CLOCK], 2) & 7);
+  };
+  // kong_beast ($9135): the Kong Beast caverns. The left switch first, then while the right switch
+  // is untouched the wall at the right opens a pixel row a frame; the right switch drops Kong
+  P.kong_beast = function () {
+    P.check_switch(0x5C06);
+    if (M[SPECIAL] === 2) return;
+    if (M[0x7506] === 0x10) return P.kong_standing();
+    if (M[0x5F71]) {
+      let hl = 0x7F71, found = false;
+      for (;;) {
+        if (M[hl]) { found = true; break; }
+        hl -= 0x100;
+        if ((hl >> 8) === 0x77) break;
+      }
+      if (found) {
+        M[hl] = 0;
+        hl = (((hl >> 8) ^ 7) << 8) | 0x91;
+        M[hl] = 0;
+      } else {
+        M[0x5F71] = M[TILES]; M[0x5F91] = M[TILES];
+        M[0x80CB] = 0x72;
+      }
+    }
+    // right_switch ($9176)
+    if (P.check_switch(0x5C12)) {
+      M[EUGHGT] = 0;
+      M[SPECIAL] = 1;
+      M[0x5E4F] = M[TILES]; M[0x5E50] = M[TILES];
+      for (let h = 0x70; h < 0x78; h++) { M[h << 8 | 0x4F] = 0; M[h << 8 | 0x50] = 0; }
+    }
+    // kong_falling ($919D)
+    if (!M[SPECIAL]) return P.kong_standing();
+    if (M[EUGHGT] === 0x64) { M[SPECIAL] = 2; return; }                        // kong_gone
+    const c = (M[EUGHGT] + 4) & 255;
+    M[EUGHGT] = c;
+    P.tone_kong(c);
+    const row = rotl(c, 1);
+    const hl = M[(0x8300 | row) + 1 & 0xFFFF] << 8 | (M[0x8300 | row] | 0x0F);
+    P.DRWFIX(hl, 0x8100 | ((M[CLOCK] & 0x20) | 0x40), 0);
+    P.add_point(0x842C);
+    const at = ((0x1700 | (M[EUGHGT] & 0x78)) << 2) & 0xFFFF;
+    P.colour_sprite(at | 0x0F, 6);
+  };
+  // Kong's fall's note ($91B0): 16 flips, C turns of DJNZ apart
+  P.tone_kong = function (c) {
+    let a = M[BORDER];
+    P.T += 7 + 13;
+    for (let d = 0x10; d; d--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(c) + 4 + (d > 1 ? 12 : 7); }
+  };
+  // kong_standing ($91F9): Kong at the top, one of two frames by the clock, with the pixel test
+  P.kong_standing = function () {
+    if (P.DRWFIX(0x600F, 0x8100 | (M[CLOCK] & 0x20), 1)) throw KILL;          // kill_willy_1
+    M[0x5C2F] = 0x44; M[0x5C30] = 0x44; M[0x5C0F] = 0x44; M[0x5C10] = 0x44;
+  };
+  // check_switch ($921B): the switch at cell HL flips when Willy's top-left cell is at it (his
+  // column plus one, rounded down to even) and it still shows its first picture: true (Z) then
+  P.check_switch = function (hl) {
+    if (((M[WILLY_CELL] + 1) & 0xFE) !== (hl & 255)) return false;
+    if (M[WILLY_CELL + 1] !== (hl >> 8)) return false;
+    let at = 0x7500 | (hl & 255);
+    if (M[0x8065] !== M[at]) return false;
+    M[at] = 8; at += 0x100; M[at] = 6; at += 0x100; M[at] = 6;
+    return true;
+  };
+  // solar_beam ($8D73): the beam from row 0, column 23, down until floor or wall; a cell that is
+  // not background turns it left (and back down again); on Willy (white ink, $27) it takes four
+  // ticks of air
+  P.solar_beam = function () {
+    let hl = 0x5C17, de = 0x20;
+    for (;;) {
+      P.N.beam++;
+      if (M[TILE_FLOOR] === M[hl] || M[TILE_WALL] === M[hl]) return;
+      if (M[hl] === 0x27) { P.decrease_air(); P.decrease_air(); P.decrease_air(); P.decrease_air(); }
+      else if (M[TILES] !== M[hl]) de = ((((de >> 8) ^ 0xFF) & 255) << 8) | ((de & 255) ^ 0xDF);
+      M[hl] = 0x77;
+      hl = (hl + de) & 0xFFFF;
+    }
+  };
+
+  // ---- the items, the conveyor, the portal, the score
+
+  // draw_items ($8F63): each item's colour stepped through four inks and its picture drawn; an item
+  // whose cell has white ink (Willy is on it) is taken, 100 points. With none left the portal
+  // flashes
+  P.draw_items = function () {
+    M[ITEM_COLOUR] = 0;
+    for (let iy = ITEMS; ; iy += 5) {
+      P.N.loops++;
+      let a = M[iy];
+      if (a === 0xFF) break;
+      if (!a) continue;
+      const de = M[iy + 2] << 8 | M[iy + 1];
+      if ((M[de] & 7) === 7) { P.add_point(0x842C); M[iy] = 0; continue; }
+      a = ((a & 0xF8) | 3) + (a & 3) & 255;
+      M[iy] = a; M[de] = a; M[ITEM_COLOUR] = a;
+      P.copy_rows(ITEM_GFX, M[iy + 3] << 8 | M[iy + 1], 8);
+    }
+    if (!M[ITEM_COLOUR]) M[PORTAL_COLOUR] |= 0x80;
+  };
+  // move_conveyor ($9105): the conveyor's top pixel row turned two bits one way and its third row
+  // two bits the other, each from its first byte
+  P.move_conveyor = function () {
+    let hl = w(CONV_ADDR), de = hl;
+    let b = M[CONV_LEN];
+    let a, c;
+    if (!M[CONV_DIR]) { a = rotl(M[hl], 2); hl = (hl + 0x200) & 0xFFFF; c = rotr(M[hl], 2); }
+    else { a = rotr(M[hl], 2); hl = (hl + 0x200) & 0xFFFF; c = rotl(M[hl], 2); }
+    let l = hl & 255, e = de & 255;
+    const h = hl >> 8, d = de >> 8;
+    for (let n = b || 256; n; n--) {
+      P.N.ldir++;
+      M[d << 8 | e] = a; M[h << 8 | l] = c;
+      l = (l + 1) & 255; e = (e + 1) & 255;
+    }
+  };
+  // check_portal ($8FC5): Willy's top-left cell on the portal's while it flashes: true, the next
+  // cavern. Otherwise the portal is coloured and drawn (DRWFIX, no test)
+  P.check_portal = function () {
+    let hl = w(PORTAL_CELL);
+    if (M[WILLY_CELL] === (hl & 255) && M[WILLY_CELL + 1] === (hl >> 8) && (M[PORTAL_COLOUR] & 0x80)) return true;
+    const a = M[PORTAL_COLOUR];
+    M[hl] = a; hl = (hl + 1) & 0xFFFF; M[hl] = a; hl = (hl + 0x1F) & 0xFFFF; M[hl] = a;
+    hl = (hl + 1) & 0xFFFF; M[hl] = a;
+    P.DRWFIX(w(PORTAL_SCR), PORTAL_GFX, 0);
+    return false;
+  };
+  // add_point ($90FE) and carry_digit ($90EA): one added to the score digit at HL, a '9' carrying
+  // to the digit before; a carry into the ten-thousands is an extra life, with the screen flash
+  P.add_point = function (hl) {
+    for (;;) {
+      if (M[hl] !== 0x39) { M[hl] = (M[hl] + 1) & 255; return; }
+      M[hl] = 0x30;
+      hl = (hl - 1) & 0xFFFF;
+      if ((hl & 255) === 0x2A) { M[LIFE_FLASH] = 8; M[NOMEN] = (M[NOMEN] + 1) & 255; }
+    }
+  };
+
+  // ---- the main loop
+
+  // one pass of LOOP ($870E): returns where the game goes next: 'LOOP', 'START', 'MANDEAD',
+  // 'NXSHEET' or 'NEWSHT'
+  P.pass = function* () {
+    yield { cp: LOOP };
+    let hl = 0x50A0;
+    for (let b = M[NOMEN]; b; b = (b - 1) & 255) {
+      yield { cp: 0x8727 };
+      P.DRWFIX(hl, 0x8200 | (rotl(M[NOTE_COUNT], 3) & 0x60), 0);
+      hl = (hl + 2) & 0xFFFF;
+    }
+    if (M[CHEAT] === 7) { yield { cp: 0x873C }; P.DRWFIX(hl, 0xBAE0, 0); }
+    ldir(0x5E00, 0x5C00, 0x200);
+    ldir(0x7000, 0x6000, 0x1000);
+    try {
+      yield { cp: 0x8755 }; P.move_hguardians();
+      yield { cp: 0x875C }; if (!M[DEMO]) P.move_willy();
+      yield { cp: 0x8763 }; if (!M[DEMO]) P.check_cells();
+      yield { cp: 0x8766 }; P.draw_hguardians();
+      yield { cp: 0x8769 }; P.move_conveyor();
+      yield { cp: 0x876C }; P.draw_items();
+      yield { cp: 0x8774 }; if (M[SHEET] === 4) P.eugene();
+      if (M[SHEET] === 0x0D) P.skylabs();
+      else {
+        yield { cp: 0x8784 }; if (M[SHEET] >= 8) P.move_vguardians();
+        yield { cp: 0x878C }; if (M[SHEET] === 7) P.kong_beast();
+        yield { cp: 0x8794 }; if (M[SHEET] === 0x0B) P.kong_beast();
+        yield { cp: 0x879C }; if (M[SHEET] === 0x12) P.solar_beam();
+      }
+      yield { cp: 0x879F }; if (P.check_portal()) return 'NXSHEET';
+    } catch (e) {
+      if (e !== KILL) throw e;
+      M[WILLY_AIR] = 0xFF;                       // kill_willy ($8D07), then on at $87A2
+    }
+    ldir(0x6000, 0x4000, 0x1000);
+    if (M[LIFE_FLASH]) {
+      const a = (M[LIFE_FLASH] - 1) & 255;
+      M[LIFE_FLASH] = a;
+      fill(0x5C00, 0x1FF, rotl(a, 3) & 0x38);
+    }
+    ldir(0x5C00, 0x5800, 0x200);                 // show_frame ($87C8)
+    yield { cp: 0x87DC }; P.PMESS(SCORBUF, 0x507A, 6);
+    yield { cp: 0x87E8 }; P.PMESS(HGHSCOR, 0x506B, 6);
+    yield { cp: 0x87EB }; if (P.decrease_air()) return 'MANDEAD';
+    // check_break ($87F1): CAPS SHIFT and SPACE
+    if (!((inp(0xFEFE) | inp(0x7FFE)) & 1)) return 'START';
+    // check_pause ($8801): any key from A to G, then a key on any other row
+    if ((inp(0xFDFE) & 0x1F) !== 0x1F) { while ((inp(0x02FE) & 0x1F) === 0x1F) yield; }
+    if (M[WILLY_AIR] === 0xFF) return 'MANDEAD';                // check_dead ($8815)
+    // check_music ($881D): H to ENTER switch the tune, a key held switching it once
+    if ((inp(0xBFFE) & 0x1F) === 0x1F) M[MUSIC] &= ~1;
+    else if (!(M[MUSIC] & 1)) M[MUSIC] ^= 3;
+    if (!(M[MUSIC] & 2)) P.play_note();
+    // NONOTE4 ($885F): in the demo, its count of frames, and any key or the fire button leaves it
+    if (M[DEMO]) {
+      const a = (M[DEMO] - 1) & 255;
+      if (!a) return 'MANDEAD';
+      M[DEMO] = a;
+      if ((inp(0x00FE) & 0x1F) !== 0x1F) return 'START';
+      if (M[KEMP] && inp(M[KEMP] << 8 | 0x1F)) return 'START';
+    }
+    // NODEM1 ($8884): with the cheat on, 6 and the binary keys 1 to 5 teleport
+    if (!(inp(0xEFFE) & 0x10) && M[CHEAT] === 7) {
+      const a = (~inp(0xF7FE)) & 0x1F;
+      if (a < 0x14) { M[SHEET] = a; return 'NEWSHT'; }
+    }
+    P.check_cheat();
+    return 'LOOP';
+  };
+  // play_note ($8836): the in-game tune's next note, counted by $845B, two passes a note, from the
+  // table at $858C: 768 turns of a loop that flips the speaker every so many turns
+  P.play_note = function () {
+    const a = (M[NOTE_COUNT] + 1) & 255;
+    M[NOTE_COUNT] = a;
+    const hl = 0x858C + ((a & 0x7E) >> 1);
+    let v = M[BORDER], e = M[hl];
+    P.T += 13 + 4 + 13 + 7 + 4 + 4 + 7 + 10 + 11 + 13 + 7 + 10;
+    for (let c = 3; c; c--) {
+      for (let b = 256; b; b--) {
+        out(v);
+        e = (e - 1) & 255; P.T += 4;
+        if (e) P.T += 12; else { P.T += 7 + 7 + 7; e = M[hl]; v ^= 0x18; }
+        P.T += b > 1 ? 13 : 8;
+      }
+      P.T += 4 + (c > 1 ? 12 : 7);
+    }
+  };
+  // CKCHEAT ($88A8): the next key of the cheat code 6031769, two rows a key from CHEATDT
+  P.check_cheat = function () {
+    const n = M[CHEAT];
+    if (n === 7) return;
+    const ix = CHEATDT + rotl(n, 1);
+    let a = inp(0xF7FE) & 0x1F;
+    if (a !== M[ix]) {
+      if (a === 0x1F || a === M[ix - 2]) return;
+      M[CHEAT] = 0; return;
+    }
+    a = inp(0xEFFE) & 0x1F;                       // CKNXCHT ($88D8)
+    if (a !== M[ix + 1]) {
+      if (a === 0x1F || a === M[ix - 1]) return;
+      M[CHEAT] = 0; return;
+    }
+    M[CHEAT] = (n + 1) & 255;                     // INCCHT ($88F5)
+  };
+
+  // ---- the end of a life, of a cavern and of a game
+
+  // MANDEAD ($88FF): in the demo the next cavern; otherwise the screen's colours step from white
+  // ink to black, a falling tone with each, then a life is lost or the game is over
+  P.MANDEAD = function* () {
+    if (M[DEMO]) return 'NXSHEET';
+    let a = 0x47;
+    do {
+      fill(0x5800, 0x1FF, a);
+      P.tone_death(a);
+      a = (a - 1) & 255;
+    } while (a !== 0x3F);
+    if (!M[NOMEN]) return yield* P.ENDGAM();
+    M[NOMEN] = (M[NOMEN] - 1) & 255;
+    return 'NEWSHT';
+  };
+  // the death's tone (TM21, $8928): C flips of the speaker (the colour rotated), D turns apart
+  P.tone_death = function (e) {
+    const d = (((~e) & 7) << 3) | 7;
+    let a = 0;
+    P.T += 21 + 4 + 4 + 7 + 8 + 8 + 4 + 8 + 8 + 8 + 7 + 4;
+    for (let c = rotr(e, 3) || 256; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(d) + 4 + (c > 1 ? 12 : 7); }
+    P.T += 4 + 4 + 7 + 12;
+  };
+  // ENDGAM ($8944) and FEET ($8963): the high score kept, then the boot comes down on Willy, and
+  // GAME OVER flashes; back to the title screen
+  P.ENDGAM = function* () {
+    let higher = true;
+    for (let k = 0; k < 6; k++) {
+      const s = M[SCORBUF + k], h = M[HGHSCOR + k];
+      if (s < h) { higher = false; break; }
+      if (s !== h) break;
+    }
+    if (higher) ldir(SCORBUF, HGHSCOR, 6);
+    fill(0x4000, 0x0FFF, 0);
+    M[EUGHGT] = 0;
+    yield { cp: 0x897C }; P.DRWFIX(0x488F, 0x8240, 0);
+    yield { cp: 0x8987 }; P.DRWFIX(0x48CF, 0xB6E0, 0);
+    do {
+      const y = M[EUGHGT];
+      const l = M[0x8300 | y] | 0x0F, h = (M[(0x8300 | y) + 1 & 0xFFFF] - 0x20) & 255;
+      yield { cp: 0x899E }; P.DRWFIX(h << 8 | l, 0xBAE0, 0);
+      P.tone_boot((~M[EUGHGT]) & 255);
+      fill(0x5800, 0x1FF, (rotl(M[EUGHGT] & 0x0C, 1) | 0x47) & 255);
+      M[EUGHGT] = (M[EUGHGT] + 4) & 255;
+    } while (M[EUGHGT] !== 0xC4);
+    yield { cp: 0x89DD }; P.PMESS(0x844F, 0x40CA, 4);
+    yield { cp: 0x89E9 }; P.PMESS(0x8453, 0x40D2, 4);
+    // game_over_flash ($89EC): 6 x 256 steps, each a wait of 256 turns and the eight letters'
+    // inks set from C
+    P.T += 10 + 7;
+    for (let d = 6; d; d--) {
+      for (let c = 256; c; c--) {
+        P.T += djnz(0);
+        let a = c & 255;
+        for (const at of [0x58CA, 0x58CB, 0x58CC, 0x58CD, 0x58D2, 0x58D3, 0x58D4, 0x58D5]) { M[at] = (a & 7) | 0x40; a = ((a & 7) | 0x40) + 1; }
+        P.T += 4 + 7 + 7 + 13 + 7 * (4 + 7 + 7 + 13) + 4 + (c > 1 ? 12 : 7);
+      }
+      P.T += 4 + (d > 1 ? 12 : 7);
+    }
+    return 'START';
+  };
+  // the boot's tone (TM111, $89AA): 64 flips, E turns apart
+  P.tone_boot = function (e) {
+    let a = 0;
+    P.T += 13 + 4 + 4 + 4 + 10;
+    for (let c = 0x40; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(e) + 4 + (c > 1 ? 12 : 7); }
+  };
+
+  // NXSHEET ($9028): the next cavern; after the twentieth, in a game (not the demo, not with the
+  // cheat on), the ending first. Then the cavern's colours flash and, in a game, the air left is
+  // counted into the score
+  P.NXSHEET = function* () {
+    let a = (M[SHEET] + 1) & 255;
+    if (a === 0x14) {
+      if (!M[DEMO] && M[CHEAT] !== 7) P.swordfish();
+      a = 0;
+    }
+    // cavern_flash ($9091)
+    M[SHEET] = a;
+    for (let v = 0x3F; v; v--) {
+      fill(0x5800, 0x1FF, v);
+      P.T += 10 + 4 * (djnz(0) + 4 + 12) - 5;
+    }
+    if (M[DEMO]) return 'NEWSHT';
+    // air_bonus ($90B4)
+    for (;;) {
+      yield { cp: 0x90B4 }; if (P.decrease_air()) return 'NEWSHT';
+      yield { cp: 0x90BD }; P.add_point(0x842E);
+      yield { cp: 0x90C9 }; P.PMESS(SCORBUF, 0x507A, 6);
+      P.tone_bonus(rotl((~M[AIR]) & 0x3F, 1));
+    }
+  };
+  // the air bonus's tone ($90CC): four cycles, D turns of DJNZ each half
+  P.tone_bonus = function (d) {
+    P.T += 7 + 13 + 4 + 7 + 8 + 4;
+    for (let c = 4; c; c--) {
+      P.T += 7; out(0); P.T += 4 + djnz(d) + 7; out(0x18); P.T += 4 + djnz(d) + 4 + (c > 1 ? 12 : 7);
+    }
+  };
+  // swordfish ($903E): the ending: Willy by the house, the swordfish over the portal, their colours,
+  // and the ending's tune
+  P.swordfish = function () {
+    P.DRWFIX(0x4053, 0x8260, 0);
+    P.DRWFIX(0x40B3, 0xB2E0, 0);
+    let hl = 0x5853;
+    const put = v => { M[hl] = v; };
+    put(0x2F); hl++; put(0x2F); hl += 0x1F; put(0x27); hl++; put(0x27);
+    hl += 0x1F; hl++; hl += 0x1F; put(0x45); hl++; put(0x45); hl += 0x1F; put(0x46); hl++; put(0x47);
+    hl += 0x1F; put(0); hl++; put(0);
+    let a = 0;
+    P.T += 10 + 7 + 4;
+    for (let d = 0x32; d; d--) {
+      for (let c = 256; c; c--) {
+        out(a); a ^= 0x18;
+        const b = ((c & 255) + 3 * d) & 255;
+        P.T += 7 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + djnz(b) + 4 + (c > 1 ? 12 : 7);
+      }
+      P.T += 4 + (d > 1 ? 12 : 7);
+    }
+  };
+
+  // ---- the whole program
+
+  // from $8400 (begin) or one of the places the game jumps back to: 'START', 'NEWSHT', 'LOOP'
+  P.program = function* (at = 'begin') {
+    let go = at === 'begin' ? 'START' : at;
+    for (;;) {
+      if (go === 'START') { yield* P.START(); P.new_game(); go = 'NEWSHT'; }
+      else if (go === 'NEWSHT') { yield* P.NEWSHT(); go = 'LOOP'; }
+      else if (go === 'LOOP') go = yield* P.pass();
+      else if (go === 'MANDEAD') go = yield* P.MANDEAD();
+      else if (go === 'NXSHEET') go = yield* P.NXSHEET();
+      else throw new Error('the port went to ' + go);
+    }
+  };
+  return P;
+}
+
+root.MMPort = { makePort, CHECKPOINTS, LOOP, KILL };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/runtime.js */
+// The Play page's machine: the port (src/mm.js) run as a 48K Spectrum runs the game, on chips of
+// its own. It runs in the browser and in node (../test_play.js), and refers to nothing but MMPort.
+//
+//   const rt = MMPage.create({ data, cost })
+//     data     the machine at the game's entry ($8400), as the BASIC loader hands over: ram, the 32 KB
+//              from $8000 (from) as base64, with the code and the remnant of its source blanked, since
+//              the game reads neither (scripts/pack-data.js); and rom, { from, hex }, the ROM's font (../rom-excerpt.json)
+//     cost     the pacing (scripts/fit-cost.js, cost.json): { seg: { 'from>to': T-states }, call:
+//              { routine: T-states, '#count': T-states } }, fitted on the game
+//   rt.runFrame()   one frame of time: the program runs until the clock reaches the frame's end;
+//                   returns the frame that ends there, { frame, screen (the 6,912 bytes shown),
+//                   border, flash }
+//   rt.input        { keys: Set of key names (kit/spectrum/machine.js's), joy: the Kempston
+//                   interface's bits (right, left, down, up and fire in bits 0 to 4, set when held),
+//                   reads: the game's reads of the half-row H to ENTER, once a pass and once a look
+//                   at ENTER on the title screen }
+//   rt.onBeep(f)    f(value, T-state) for each change of the beeper (bit 4 of the byte written to $FE)
+//   rt.missing      the stretches met that the cost model has no figure for, 'from>to' in hex
+//   rt.restore(state, entry)   a machine from a test, the program started at entry(P), a generator
+//   onCheckpoint(cp, t), an option: called once the clock has reached each checkpoint, the stretch
+//     that leads there paid, before the program goes on (a test sets a pass's keys there)
+//
+// The clock. A 48K: 312 lines of 224 T-states. The game turns the interrupts off at its entry and
+// never turns them on, so nothing but its own work keeps time: each stretch of the program between
+// two checkpoints moves the clock on by its cost, and the loops that time a sound or a wait (the
+// notes, the effects, the flashes) by the T-states the port counts for them (P.T), exactly, each
+// edge of the beeper at its own T-state. A stretch's cost is what it cost the game: its own T-states
+// (seg, by the checkpoints it runs between), each routine the port called in it at its own (call),
+// and each count of the work inside them (P.N: compares, sprite rows, bytes, table entries, cells
+// of the beam) at its own, fitted on the game's passes (scripts/fit-cost.js). A turn of the pause's
+// wait moves the clock to the next line. A frame's picture is the screen as it stands when the
+// clock passes the start of the paper's first line.
+(function (root) {
+'use strict';
+const LINE = 224, LINES = 312, FRAME = LINE * LINES;
+const PAPER = 64 * LINE;
+const KEY = {
+  CAPS: 0x00, Z: 0x01, X: 0x02, C: 0x03, V: 0x04,
+  A: 0x08, S: 0x09, D: 0x0A, F: 0x0B, G: 0x0C,
+  Q: 0x10, W: 0x11, E: 0x12, R: 0x13, T: 0x14,
+  '1': 0x18, '2': 0x19, '3': 0x1A, '4': 0x1B, '5': 0x1C,
+  '0': 0x20, '9': 0x21, '8': 0x22, '7': 0x23, '6': 0x24,
+  P: 0x28, O: 0x29, I: 0x2A, U: 0x2B, Y: 0x2C,
+  ENTER: 0x30, L: 0x31, K: 0x32, J: 0x33, H: 0x34,
+  SPACE: 0x38, SYMBOL: 0x39, M: 0x3A, N: 0x3B, B: 0x3C,
+};
+// frames kept ahead of the one shown, and the least a stretch between two checkpoints costs
+const AHEAD = 400, MIN_STRETCH = 10;
+const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hexBytes = h => { const u = new Uint8Array(h.length / 2); for (let i = 0; i < u.length; i++) u[i] = parseInt(h.substr(2 * i, 2), 16); return u; };
+
+function create(o) {
+  const D = root.MMPort;
+  const M = new Uint8Array(0x10000);
+  const input = { keys: new Set(), joy: 0, reads: 0 };
+  const beepers = [];
+  let border = 0, ear = 0;
+
+  // ---- the clock, and the frames as the beam shows them
+  let t = 0, frameIdx = 0, taken = false, cur = null, target = null;
+  const done = [];
+  const frameNow = () => ({ frame: frameIdx, screen: M.slice(0x4000, 0x4000 + 6912), border, flash: (frameIdx >> 4) & 1 });
+  function roll() {
+    for (;;) {
+      if (!taken && t >= frameIdx * FRAME + PAPER) { cur = frameNow(); taken = true; }
+      if (t < (frameIdx + 1) * FRAME) break;
+      if (!taken) cur = frameNow();
+      done.push(cur); if (done.length > AHEAD) done.shift();
+      frameIdx++; taken = false;
+    }
+  }
+  function advance(dt) { t += Math.max(0, dt); roll(); }
+
+  // ---- what the stretches cost: each routine as it is called, each count of work and the loops'
+  // own T-states (P.T) as the stretch ends; Tpaid is the part of P.T the clock has had
+  const model = o.cost || { seg: {}, call: {} };
+  let owed = 0, Tpaid = 0;
+
+  // ---- the chips: the keyboard, the Kempston interface (port $1F), the border and the beeper. A
+  // write a loop times (with P.T) lands that far into the stretch; any other, where it stands
+  const io = {
+    in(port) {
+      if ((port & 0xFF) === 0x1F) return input.joy & 0x1F;
+      if (port & 1) return 0xFF;
+      const high = port >> 8;
+      if (!(high & 0x40)) input.reads++;           // the half-row H to ENTER
+      let v = 0x1F;
+      for (const name of input.keys) {
+        const k = KEY[name];
+        if (k !== undefined && !(high & (1 << (k >> 3)))) v &= ~(1 << (k & 7));
+      }
+      return 0xA0 | v;
+    },
+    out(port, v, T) {
+      if (port & 1) return;
+      v &= 255;
+      border = v & 7;
+      const e = (v >> 4) & 1;
+      if (e !== ear) {
+        const at = t + owed + (T !== undefined ? T - Tpaid : P.T - Tpaid);
+        for (const f of beepers) f(e, at);
+      }
+      ear = e;
+    },
+  };
+  const P = D.makePort(M, io);
+  const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
+  for (const name of Object.keys(model.call)) {
+    if (name[0] === '#') continue;
+    const f = P[name];
+    if (typeof f !== 'function') continue;
+    const c = model.call[name];
+    P[name] = f instanceof GENERATOR
+      ? function* (...a) { owed += c; return yield* f.apply(this, a); }
+      : function (...a) { owed += c; return f.apply(this, a); };
+  }
+  function counts() {
+    let c = 0;
+    for (const k in P.N) { if (P.N[k]) c += (model.call['#' + k] || 0) * P.N[k]; P.N[k] = 0; }
+    return c;
+  }
+  // a stretch the fit never saw costs only its calls: the page's test fails on any it meets
+  const missing = new Set();
+  function seg(from, to) {
+    const k = from.toString(16) + '>' + to.toString(16);
+    if (!(k in model.seg)) { missing.add(k); return 0; }
+    return model.seg[k];
+  }
+
+  let it = null, lastCp = null;
+  function step() {
+    const r = it.next();
+    if (r.done) throw new Error('the program ended');
+    const y = r.value;
+    const loops = P.T - Tpaid;
+    if (y && y.cp !== undefined) {
+      const own = lastCp === null ? 0 : seg(lastCp, y.cp);
+      const dt = Math.round(own + owed + counts()) + loops;
+      owed = 0; Tpaid = P.T; lastCp = y.cp;
+      advance(Math.max(MIN_STRETCH, dt));
+      if (o.onCheckpoint) o.onCheckpoint(y.cp, t);
+    } else {
+      // a turn of the pause's wait: what the stretch has cost so far, then on to the next line
+      const dt = Math.round(owed + counts()) + loops;
+      owed = 0; Tpaid = P.T;
+      advance(dt);
+      advance(LINE - t % LINE);
+    }
+  }
+  function runUntil(until) {
+    let guard = 0;
+    while (t < until) {
+      step();
+      if (++guard > 2e6) throw new Error('runUntil: no progress');
+    }
+  }
+  function frameAt(n) {
+    if (!done.length) return frameNow();
+    const i = n - done[0].frame;
+    return done[Math.max(0, Math.min(done.length - 1, i))];
+  }
+  function runFrame() {
+    if (target === null) target = t;
+    target += FRAME;
+    if (t < target) runUntil(target);
+    return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  // a machine: the entry (data) or a test's moment, the program started at entry(P)
+  function restore(s, entry) {
+    M.fill(0);
+    M.set(b64(s.ram), s.from || 0);
+    if (s.screen) M.set(b64(s.screen), 0x4000);
+    if (o.data.rom) M.set(hexBytes(o.data.rom.hex), o.data.rom.from);
+    border = (s.border || 0) & 7; ear = 0;
+    t = s.tstates || 0; target = null; owed = 0; P.T = 0; Tpaid = 0;
+    frameIdx = Math.floor(t / FRAME); taken = t >= frameIdx * FRAME + PAPER;
+    if (taken) cur = frameNow();
+    done.length = 0;
+    for (const k in P.N) P.N[k] = 0;
+    it = entry(P); lastCp = null;
+  }
+  restore(o.data, p => p.program('begin'));
+  return {
+    M, P, input, KEY, missing,
+    get t() { return t; }, get frame() { return frameIdx; },
+    get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
+    get border() { return border; },
+    runFrame, runUntil, restore, onBeep: f => beepers.push(f),
+  };
+}
+root.MMPage = { create, LINE, LINES, FRAME, KEY };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+window.MM_COST = {"seg":{"8400>8606":467.2,"8606>8633":0,"8633>930f":0,"864b>865e":0,"865e>864b":0,"865e>86ad":0,"86ad>86c6":0,"86c6>86d2":0,"86d2>86f9":0,"86f9>870e":0,"870e>8727":110,"870e>873c":83,"870e>8755":122614.8,"8727>8727":0,"8727>873c":0,"8727>8755":121797,"873c>8755":121740.7,"8755>875c":0,"875c>8763":27,"875c>87dc":124527.5,"8763>8766":10,"8763>87dc":119129.5,"8766>8769":0,"8766>87dc":121831.4,"8769>876c":0,"876c>8774":0,"8774>8784":60,"8774>879f":0,"8784>878c":23.1,"8784>87dc":121637.3,"878c>8794":28.7,"8794>879c":28.7,"879c>879f":9.9,"879f>87dc":5240.7,"879f>90b4":0,"87dc>87e8":30.4,"87e8>87eb":4.9,"87eb>8606":0,"87eb>86ad":1897,"87eb>870e":0,"87eb>897c":0,"897c>8987":0,"8987>899e":0,"899e>899e":1661.5,"899e>89dd":0,"89dd>89e9":64.5,"89e9>8606":7299.6,"90b4>86ad":1073.5,"90b4>90bd":18.8,"90bd>90c9":97.2,"90c9>90b4":0,"930f>864b":0,"930f>86ad":1451.2,"930f>930f":474.9},"call":{"#beam":143.6,"#cpir":30.1,"#ldir":33.1,"#loops":181.5,"#rows":122.3,"DRWFIX":807.5,"ENDGAM":108185,"MANDEAD":116125.4,"NEWSHT":23604.4,"NXSHEET":758796.1,"START":273900.8,"check_cell":67.7,"check_cells":3047.8,"check_cheat":488,"check_portal":116671.8,"colour_sprite":607.6,"copy_rows":450.8,"crumble":429.8,"decrease_air":349.9,"draw_half":108513.8,"draw_hguardians":417.4,"eugene":16.6,"hit_head":227.4,"kempston_check":28520.1,"kong_standing":433.9,"move_conveyor":199.2,"move_right":109,"move_sideways":61.8,"move_willy":106.5,"not_on_floor":321.6,"on_floor":758.6,"pass":5.4,"piano_key":59.8,"play_note":31.3,"play_tune":357.9,"swordfish":12708.2,"tone_bonus":29,"tone_boot":11133.7,"tone_jump":264.4,"set_willy_cell":43.6}};
+</script>
+<script type="application/json" id="mm-data">{"from":32768,"ram":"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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAB8fHwQfHwQfHx8EHx8EHx8EHx8fBB8fBB8fHwQfHwQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYjjBMGZjMAABMmsYzMfg/wAAAA/8Qimm6JwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMz+/v4A/s4w/swAMP4A/jD+zDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfHx8EHx8EHx8fBB8fBB8fBB8fHwQfHwQfHx8EHx8EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQwwxhjYzAAAMJzGMbGIMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDG/nx8AP7GMP7GADB8AHwwxsYwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHx8fBB8fBB8fHwQfHwQfHwQfHx8EHx8EHx8fBB8fBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBFgAAAAAAAAAAAAAFAAAAAAUAAAAAAAAAAAAAAAAAABYWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEQAAABEAAAAFhZCQkJCQkJCQkJCQkJCAgICAkICAgICQkJCQkJCQkIWFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYWQkJCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhYAAAAAAAAAAAAAAAAAAAAAFhYWAEQAAAAAAAAAAAAWFkJCQkIAAAAEBAQEBAQEBAQEBAQEBAQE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43gaAQADelxg/wTKXGD/BTNdaP8GOl1o/wOLXWj//08DwAfgD/AJkAmQB+AFoAJAYYb4H/5/BeAHoP5/+B9gBqFdoWgYbkLbyWJ+GD/8QydcYAAnPcSQXGAAh51G9FxgB+r6wlJdaABHXf8AAEcACAUCCGT/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AMMBAIIARAAoABQAIgBNALLDRL0hJIAkAAAAAAAAADwAwwEAggBEAC+B9X6ivUEkgMMAPAAAAAAAQgBCASSEvSLDSTyaflRmKGYUfiI8QQCAwwA8AAAAAAAAAAAAAAA8AMMBJIKlRf+vZ/R+IjxBAIDDADwAAAAABhgLJAs8BhgAwA/8BSgBIAEgAeAAwADAAMAAwAHgA/ABhgJNA80BhgAwA/8BSgBIAEgAeAAwADAAeAD8AAAAAABhgNPA0kBhgAwA/8BSgBIAEgAeAB4APwAAAAAAAAAAABhgPLAksBhgAwA/8BSgBIAEgAeAAwADAAeAD8AAAAAGgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAhoaAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICGhoCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIaGgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAhoaAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICGhoCAgICAgICAgICAgICAhMDAgICAgICAgICAgICAgIaGgICEwMCAgICAgITAwICAgICAhMDAgICAgICEwMCAhoaAgICAgICEwMCAgICAgICAgICAgICAhMDAgICAgICGhoCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIaGgICAgITAwICAgICAhMDAgICAgICEwMCAgICAgITAxoaAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICGhoTAwICAgICAhMDAgICAhLS0tLS0sICAgITAwICAgIaGgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAhoaAgICAgICEwMCAgICAgICAgICAgICAgICAgICAgICGhoCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIaGhoaGhoaGhoaGhoaGhoaGhoaGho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FgAAAAAABgAABgAAAAYAAAYAAAAAAAYABgAAAAAAABYWBAREREREREREAABEREREREREAABEREQAREQAAAQEFhZERCFEREREREQAAEREREREREQAAERERERERAAAREQWFkRERERERERERAAAREREAERERAAAREREREQhAABERBYWREQAAEREREREAABERCAgICAgAABEREREREQAAEREFhYARAAAREREREQAAEREREREREQAAERERERERAAAREQWFkREAABERERERAAARERERERERABERCFEREREAABERBYWREQAAEREREQhAABERERERERERERERERERAAAAEREFhZERAAAREREREQAAERERERERERERERERERERAAAREQWFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEFhYEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQWICAgICAgICAgVGhlIFdhcmVob3VzZSAgICAgICAgICAAAAAAAAAAAAAE///bbsVAAABE/6pVqlWqVaoW/5m7//+Zu/8g8GbwZgAAAAAGRCiUUTXWWBAhQtf+ZaZ97tcAAAAAAAAAAAAwAwEAYVwAAQ54BQIAI7hcYP8k71xg/yUhXWj/JlNdaP8jel1o//9M//+AAb/9oAWlpaWlpaWlpaWlpaWv9aWlpaWlpaWl//89XD1gMEiIkGgECgQ/gMKlXWgApagFrF1oAKy5/wAAAAAAAAAAAAAAAAD/AABBAEADAkBmBgFACv0DYEcCMBMBAEBDAwAbBARg/wAAAAAAAFVV/////wgQCBAIEPgfVVX/////CBAIEAgQWBX/////AABVVf////8IEPgfCBA//jgeCBBf9f////8AAP//AAAAAAAA//9VVf////8IEDgeP/4IEPgfX/X/////AAAAAAAAVVX///gfCBBVVf////94Hfgf+B8IEFVV/////wAAfgCZAP8A2wDnAH4AJAAkACQAQgBCAEIAgQCBAMMAwwAAAB+AJkA/wDbAOcAfgBCAIEAgQEAgQCCAEIAwwDDAAAAAAAAAAAfgCZAP8A2wDnAH4AgQEAggBEACgAHAA8ADAAAB+AJkA/wDbAOcAfgBCAIEAgQEAgQCCAEMAQwDAAMWAAAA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","screen":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4","border":7,"rom":{"from":15616,"hex":"00000000000000000010101010001000002424000000000000247e24247e240000083e283e0a3e080062640810264600001028102a443a00000810000000000000040808080804000020101010102000000014083e081400000008083e0808000000000000080810000000003e00000000000000001818000000020408102000003c464a52623c000018280808083e00003c42023c407e00003c420c02423c0000081828487e0800007e407c02423c00003c407c42423c00007e020408101000003c423c42423c00003c42423e023c000000001000001000000010000010102000000408100804000000003e003e00000000100804081000003c420408000800003c4a565e403c00003c42427e424200007c427c42427c00003c424040423c000078444242447800007e407c40407e00007e407c40404000003c42404e423c000042427e42424200003e080808083e000002020242423c0000444870484442000040404040407e000042665a42424200004262524a464200003c424242423c00007c42427c404000003c4242524a3c00007c42427c444200003c403c02423c0000fe1010101010000042424242423c00004242424224180000424242425a240000422418182442000082442810101000007e040810207e00000e080808080e0000004020100804000070101010107000001038541010100000000000000000ff001c227820207e00000038043c443c000020203c22223c0000001c2020201c000004043c44443c000000384478403c00000c10181010100000003c44443c043800404078444444000010003010103800000400040404241800202830302824000010101010100c00000068545454540000007844444444000000384444443800000078444478404000003c44443c040600001c202020200000003840380478000010381010100c00000044444444380000004444282810000000445454542800000044281028440000004444443c043800007c0810207c00000e083008080e0000080808080808000070100c1010700000142800000000003c4299a1a199423c"}}</script>
+<script>
+/* the page: the port on a virtual 48K clock, drawn each frame, the keyboard and the joystick */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('mm-cv'), screen = $('mm-screen'), over = $('mm-over'), overMsg = $('mm-over-msg'), status = $('mm-status');
+const PAL = ['#000000', '#0000d7', '#d70000', '#d700d7', '#00d700', '#00d7d7', '#d7d700', '#d7d7d7',
+             '#000000', '#0000ff', '#ff0000', '#ff00ff', '#00ff00', '#00ffff', '#ffff00', '#ffffff'];
+const RGB = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+// a 48K's frame is 69,888 T-states of its 3.5 MHz clock
+const FRAME = MMPage.FRAME, FRAME_MS = 1000 * FRAME / 3500000;
+// the picture: the paper, 256 by 192, inside a border of 32 pixels
+const W = 320, H = 256, BX = 32, BY = 32;
+let data = null, rt = null, running = false;
+
+// --- drawing: the frame the clock finished last, the screen as the beam reached the paper
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+function draw(F) {
+  if (!F) return;
+  const d = img.data, s = F.screen, b = RGB[F.border & 7];
+  for (let o = 0; o < d.length; o += 4) { d[o] = b[0]; d[o + 1] = b[1]; d[o + 2] = b[2]; d[o + 3] = 255; }
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    let o = ((y + BY) * W + BX) * 4;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], bright = (a >> 3) & 8;
+      let bits = s[row + x];
+      if ((a & 0x80) && F.flash) bits ^= 0xFF;
+      const ink = RGB[(a & 7) | bright], paper = RGB[((a >> 3) & 7) | bright];
+      for (let k = 7; k >= 0; k--, o += 4) { const c = (bits >> k) & 1 ? ink : paper; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// --- sound: the beeper's edges in each frame of 48K time, streamed to the site's model of it
+// (site/lib/ay.js, register 16) as each frame is shown; its frames are the 128's 70,908 T-states,
+// so each edge's T-state in the 48K's frame is scaled to the same place in it
+const sound = (function () {
+  let host = null, on = false, pending = new Map(), sent = 0;
+  const SCALE = SpectrumAY.FRAME_T / FRAME;
+  function attach() {
+    if (!rt) return;
+    pending.clear(); sent = rt.shown + 1;
+    rt.onBeep((v, t) => {
+      if (!on) return;
+      const f = Math.max(sent, Math.floor(t / FRAME));
+      let w = pending.get(f); if (!w) pending.set(f, w = []);
+      w.push(Math.max(0, Math.round((t - f * FRAME) * SCALE)), 16, v);
+    });
+  }
+  async function set(want) {
+    if (want && !on) { pending.clear(); sent = rt ? rt.shown + 1 : 0; }
+    on = want;
+    if (on && !host) {
+      try { host = await SpectrumAY.host({ gain: 0.5 }); }
+      catch (e) { on = false; say('No sound: ' + e.message); }
+    }
+    if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }
+    return on;
+  }
+  function frame() {
+    if (!on || !host || !rt) return;
+    const frames = [];
+    for (; sent <= rt.shown; sent++) { frames.push(pending.get(sent) || []); pending.delete(sent); }
+    if (frames.length) host.push(frames);
+  }
+  return { attach, set, frame, get on() { return on; } };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+
+// --- the loop: one frame of 48K time per frame of real time. A key that has come up is let go
+// after each frame, and at each refresh by the key holder itself (site/lib/play-controls.js, hold)
+let acc = 0, last = 0;
+function boot() {
+  rt = MMPage.create({ data, cost: window.MM_COST });
+  sound.attach(); input();
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  let n = 0, F = null;
+  try {
+    const dt = Math.min(250, now - (last || now)); last = now;
+    acc += dt;
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; held.release(); }
+    if (n === 10) acc = 0;
+  } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
+  if (n) draw(F);
+}
+
+// --- input: every key is the Spectrum's own. The arrow keys are the game's own keys for left
+// and right (O and P) and for jump (Space); the touch joystick is a Kempston interface, which the
+// game looks for on its title screen and reads beside the keys
+const CODE = { Space: 'SPACE', Enter: 'ENTER', ShiftLeft: 'CAPS', ShiftRight: 'CAPS', AltRight: 'SYMBOL',
+  ArrowLeft: 'O', ArrowRight: 'P', ArrowUp: 'SPACE' };
+// the pad's bits (1 up, 2 down, 4 left, 8 right, 16 fire) as the Kempston interface's (1 right,
+// 2 left, 4 down, 8 up, 16 fire)
+const KEMPSTON = [[8, 1], [4, 2], [2, 4], [1, 8], [16, 16]];
+// A key is held for at least ten frames of the game's time: the game looks at the keys once a pass,
+// which is four or five frames, and a shorter tap could fall between two looks. A key tapped in the
+// list is held until the game has read the keys since it went down as well
+const HOLD = 10;
+const held = PlayControls.hold({ clock: () => (rt ? rt.shown : null), least: () => HOLD, reads: () => rt.input.reads, change: input });
+let padBits = 0;
+function input() {
+  if (!rt) return;
+  const keys = new Set();
+  for (const ks of held.values()) for (const k of ks) keys.add(k);
+  let joy = 0;
+  for (const [b, k] of KEMPSTON) if (padBits & b) joy |= k;
+  rt.input.joy = joy;
+  rt.input.keys = keys;
+}
+function zxKey(e) {
+  const c = e.code;
+  if (/^Key[A-Z]$/.test(c)) return [c.slice(3)];
+  if (/^Digit[0-9]$/.test(c)) return [c.slice(-1)];
+  const k = CODE[c];
+  return k ? [].concat(k) : null;
+}
+function onKey(e, down) {
+  if (!running || e.metaKey) return;
+  const z = zxKey(e);
+  if (!z) return;
+  e.preventDefault();
+  if (down) held.down(e.code, z); else held.up(e.code);
+}
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('mm-focus'); });
+screen.addEventListener('blur', () => {
+  active = false; screen.classList.remove('mm-focus');
+  held.clear(c => c.startsWith('tap:'));
+  input();
+});
+document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keyup', e => { if (active) onKey(e, false); });
+// keys tapped in the list under the picture (site/lib/play-controls.js, keys)
+function press(name, mods) {
+  if (!running || !rt) return;
+  held.tap('tap:' + name, [name].concat(mods));
+}
+function lift(name) { held.up('tap:' + name); }
+PlayControls.keys($('mm-keys'), { down: press, up: lift });
+// the row of switches over the screen, full screen, and the touch joystick (site/lib/play-controls.js)
+PlayControls.attach({ screen, canvas: cv, bar: $('mm-bar'), keys: $('mm-keyset'), pad: true,
+  onPad(bits) { padBits = bits; input(); } });
+
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+function start() {
+  over.hidden = true;
+  boot();
+  running = true; last = 0; acc = 0;
+  screen.focus();
+}
+screen.addEventListener('click', () => { if (!running && data) start(); });
+// the CRT screen (site/lib/crt.js), on until the viewer switches it off
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+try {
+  data = JSON.parse(document.getElementById('mm-data').textContent);
+  overMsg.textContent = 'Manic Miner from where its loader hands over: the title screen and its tune. Press Enter to start a game. Click, then use the keyboard.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+} catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
+window.MMPlay = { get rt() { return rt; }, start };
+})();
+</script>

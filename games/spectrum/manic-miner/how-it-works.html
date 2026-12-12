@@ -1,0 +1,1726 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:26px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.tape-load canvas,.mm-scr{display:block;width:100%;max-width:640px;height:auto;image-rendering:pixelated;background:#000;border-radius:6px;margin:0 auto}
+.tape-load .bar,.mm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-family:var(--fm);font-size:13px}
+.mm-bar button{font-size:14px;padding:7px 12px}
+.mm-bar input[type=range]{flex:1 1 200px;min-width:160px}
+.mm-stat{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.mm-ball{margin-top:14px;height:300px;border-radius:6px;overflow:hidden;background:#101216}
+.mm-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mm-pair figure{margin:0}
+.mm-pair figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-top:6px;text-align:center}
+.mm-read{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin-top:10px;min-height:1.6em}
+.mm-zoom{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}.mm-pair{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Manic Miner has no clock. It turns the Spectrum's interrupts off at its first instruction and never turns them on again, so the work of each pass sets the game's speed, and every sound stops the game while it plays.</p>
+</header>
+<main class="wrap">
+
+<section id="tape-load" class="tape-load">
+  <p class="fig">01 · Loading</p>
+  <h2 class="t">Loading: the only picture on the tape is a white screen</h2>
+  <p class="lede">Press Load, and a 48K Spectrum that was switched on a moment before loads Manic Miner from its own tape, with the tape's sound. A short BASIC program comes first. It makes the screen black and loads two blocks of code. The first block holds 768 bytes, and every one of them is <code>$38</code>, black ink on white paper. Those bytes land on the screen's colours, so the black screen turns white. The ROM's message <code>Bytes: mm1</code> was printed black on black, and now it shows. Then the ROM prints its next message, <code>Bytes: MM2</code>, in black ink on black paper again, which makes the black bar under it. The game itself, 32 KB, loads behind that white screen.</p>
+  <div class="plate"><canvas id="tl-cv" width="320" height="256" role="img" aria-label="A Spectrum screen that loads Manic Miner from tape, with striped borders, and turns white"></canvas>
+  <div class="bar"><button type="button" id="tl-go">Load</button><button type="button" id="tl-stop">Stop</button><button type="button" id="tl-snd" data-sound aria-pressed="true">🔊 Sound</button><button type="button" id="tl-crt" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button><span id="tl-stat" aria-live="polite"></span></div>
+  <p class="cap">The tape plays at its own speed, and the page stops it at the start of the game's own 32 KB. The stripes are the ROM's loader at work. It turns the border over at every edge of the tape's signal, so each stripe is one pulse. Red and cyan stripes are the steady tone before a block. Blue and yellow stripes are the block's bytes, a thin stripe for a 0 and a thick one for a 1. The 32 KB of the game take another 2 minutes 40 seconds to load.</p></div>
+  <p>To play the game itself, open the <a href="play.html">Play</a> tab.</p>
+</section>
+
+<section id="music">
+  <p class="fig">02 · Music</p>
+  <h2 class="t">Music: two pitches at once from a speaker that can only click</h2>
+  <p class="lede">The Spectrum's speaker has one bit. The game sets the bit or clears it, and the speaker clicks each time it changes. The title tune still plays two pitches at once, and the piano on the title screen lights a key for each of them.</p>
+  <div class="plate">
+    <div class="mm-bar"><button type="button" id="mu-title">▶ Title tune: The Blue Danube</button><button type="button" id="mu-game">▶ In-game tune: In the Hall of the Mountain King</button><button type="button" id="mu-stop">■ Stop</button><span class="mm-stat" id="mu-stat" aria-live="polite"></span></div>
+    <canvas class="mm-scr" id="mu-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The title screen, with the piano keys for the notes that play lit"></canvas>
+    <div class="mm-ball" id="mu-ball"></div>
+    <p class="cap">The game's own two tunes, played by the Play tab's port of its two music routines, <code>play_tune</code> at <code>$92DC</code> and <code>play_note</code> at <code>$8836</code>, from the notes in the game at <code>$846E</code> and <code>$858C</code>. Every click is at the moment the game's loop makes it. Each ball follows one note of the pair. The first count's key is lit red and the second count's cyan. When both counts fall on the same key, it shows cyan. The border takes its colour from the second key.</p>
+  </div>
+  <p>The title tune is The Blue Danube waltz. It has 95 notes, three bytes each: how long the note lasts, then two counts. <code>play_tune</code> runs a loop of 56 T-states, and a T-state is one tick of the processor's 3.5 MHz clock. The loop counts both numbers down on every turn. When either count reaches 0, the loop flips the speaker bit and reloads that count. So the bit changes at two rates at once, and the ear hears two square waves. A small count runs out often, which gives a high note. In 36 of the 95 notes, the two counts are one apart, such as 128 and 129. Both waves play almost the same pitch, they drift in and out of step, and the note wavers. In most of the other notes, the two counts are different notes, most often two to five semitones apart. The tune lasts about 20 seconds. ENTER starts the game between any two notes.</p>
+  <p>For each note, the routine finds a key on the piano with <code>piano_key</code> at <code>$932B</code>. The key's place is worked out from the count, so a higher note lights a key further right. The byte that the routine sends to the speaker port is the low byte of the second key's address in the colour map. The low three bits of any byte sent to that port set the border colour, so the border changes with every note.</p>
+  <p>The in-game tune is In the Hall of the Mountain King, 64 notes from the table at <code>$858C</code>. The game plays one short burst of a note on every pass of its main loop: 768 turns of a 40 T-state loop, about 9 milliseconds of a pass that lasts about 86. Each note lasts two passes, so the tune comes out as a row of short blips. Everything on the screen stands still for those 9 milliseconds. With the tune switched off by H, J, K, L or ENTER, a pass is about 9 % shorter, and everything moves about 9 % faster. The air is counted in passes, and it lasts at most 1,792 of them. With the tune on, that is about 2 minutes 34 seconds. With the tune off, it is about 2 minutes 21 seconds, for the same number of moves. A tune switched off stays off in the next game, because a new game leaves that switch as it is.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">03 · Sound</p>
+  <h2 class="t">Sound: each effect's pitch comes from a number in the game</h2>
+  <p class="lede">Every sound effect is a loop that flips the speaker bit and waits a number of turns between flips. The number of turns comes from the game's state: Willy's height in a jump, how long he has fallen, the air that is left.</p>
+  <div class="plate">
+    <div class="mm-bar" id="fx-bar"><button type="button" data-fx="jump">▶ Jump</button><button type="button" data-fx="fall">▶ Fall too far</button><button type="button" data-fx="over">▶ Game over</button><button type="button" data-fx="bonus">▶ Air bonus</button><button type="button" data-fx="ending">▶ The ending</button><button type="button" id="fx-stop">■ Stop</button><span class="mm-stat" id="fx-stat" aria-live="polite"></span></div>
+    <canvas class="mm-scr" id="fx-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The screen as the game draws it while the sound plays"></canvas>
+    <p class="cap">Each effect is played by the Play tab's port of the game in Central Cavern or The Final Barrier, with the screen drawn as the game draws it while the sound plays. Willy is put where the effect happens: on the floor for the jump, high up for the fall, on the portal with every item taken for the air bonus and the ending. While the jump, the fall and the air bonus play, the bar above the screen shows the number that sets each note.</p>
+  </div>
+  <p>A jump's note is played once on each of its 18 passes. Its wait comes from the jump's count, so the note is highest at the top of the jump and lowest at each end. A fall's note gets lower with every pass of the fall. When Willy dies, the game steps the colour of the whole screen from white ink to black, and plays a falling tone with each step. The air bonus counts the air that is left into the score, one point a tick, and the tone gets lower as the air bar empties.</p>
+  <p>The game over has the most sound. A boot comes down on Willy on a plinth with a falling tone, and then the words GAME OVER flash in turn. The ending is the longest effect. After the twentieth cavern, the game draws Willy in a garden beside a house and a swordfish where the portal stood, and plays a rising sound for about 8 seconds. Then the game goes on at the first cavern again.</p>
+</section>
+
+<section id="pass">
+  <p class="fig">04 · One pass</p>
+  <h2 class="t">Each picture is built out of sight, and the work alone sets the pace</h2>
+  <p class="lede">The game never draws on the screen while it builds a picture. It builds each picture in a copy of the screen, then copies the whole picture to the screen at once. Step through one pass of the main loop in Central Cavern.</p>
+  <div class="plate">
+    <div class="mm-pair">
+      <figure><canvas class="mm-scr" id="ps-work" width="288" height="224" role="img" aria-label="The working copy of the screen"></canvas><figcaption>The working copy, <code>$6000</code> and <code>$5C00</code></figcaption></figure>
+      <figure><canvas class="mm-scr" id="ps-scr" width="288" height="224" role="img" aria-label="The screen the player sees"></canvas><figcaption>The screen, <code>$4000</code> and <code>$5800</code></figcaption></figure>
+    </div>
+    <div class="mm-bar"><button type="button" id="ps-back">◀ Back</button><button type="button" id="ps-next">Next step ▶</button><input type="range" id="ps-step" min="0" max="0" value="0" aria-label="Step of the pass"><span class="mm-stat" id="ps-stat"></span></div>
+    <p class="mm-read" id="ps-read" aria-live="polite"></p>
+    <p class="cap">The port of the game's main loop at <code>$870E</code>, run for 20 passes in Central Cavern and then stopped after each step of the next pass. The left picture is the working copy, drawn as the screen would show it. The right picture is the screen, which changes only at the last step.</p>
+  </div>
+  <p>The game keeps two copies of the play area. The background copy at <code>$7000</code> holds the cavern as it was drawn at the start, and the colours at <code>$5E00</code> go with it. A pass starts by copying both into the working copy at <code>$6000</code> and <code>$5C00</code>. Then it moves and draws Willy, the guardians, the items and the conveyor into the working copy. Last, it copies the 4 KB of pixels and the 512 colours to the screen. The screen only ever shows a finished picture. The copy takes longer than one frame of the television picture, so a moving guardian can show a tear for a frame.</p>
+  <p>The first instruction of the game, at <code>$8400</code>, is <code>DI</code>. It turns off the 50 interrupts a second that most Spectrum games use as their clock, and no instruction turns them on again. So each pass starts as soon as the one before it ends. Each pass takes as long as its work. In Central Cavern a pass took 300,862 T-states on average with the tune on, about 11.6 passes a second, and 275,444 with the tune off. Solar Power Generator, with its beam to trace, took up to 328,745, so at its slowest that cavern moves about 9 % slower than Central Cavern.</p>
+</section>
+
+<section id="jump">
+  <p class="fig">05 · Jumping</p>
+  <h2 class="t">A jump has 18 steps, and only two of them can land on a ledge</h2>
+  <p class="lede">Willy jumps to the right from the floor of Central Cavern, and lands on the ledge two cells higher. Step through the passes and watch his height change.</p>
+  <div class="plate">
+    <canvas class="mm-scr" id="jp-cv" width="288" height="224" role="img" aria-label="Central Cavern with Willy part way through a jump, and a dot for each pass of the jump"></canvas>
+    <div class="mm-bar"><button type="button" id="jp-play">▶ Play</button><input type="range" id="jp-step" min="0" max="0" value="0" aria-label="Pass of the jump"><span class="mm-stat" id="jp-stat"></span></div>
+    <p class="mm-read" id="jp-read" aria-live="polite"></p>
+    <p class="cap">The port with the jump key and P held for the first pass and P for the rest. A dot marks the middle of the 16 by 16 square Willy is drawn in, at the end of each pass. A ringed dot is a pass at which the game looks for a floor under him.</p>
+  </div>
+  <p>Willy's height at <code>$8068</code> counts half pixels, 16 to a row of cells. On each pass of a jump, <code>move_willy</code> at <code>$8ABB</code> changes his height by the jump count, rounded down to an even number, minus 8. The count runs from 0 to 17, so the steps are −8, −8, −6, −6 and so on to +8 half pixels: he rises 20 pixels and comes back down to where he started. While he jumps, the game looks for a floor under him only when the count reaches 13 and 16. At those counts his feet are on a cell boundary 2 cells and 1 cell above the take-off. So of the ledges above the take-off, a jump can land only on one that is 1 or 2 cells higher. A wall cell above his head ends the jump at once, and he falls.</p>
+  <p>A fall moves him down 4 pixels a pass. The fall counter starts at 2 when he walks off an edge, but at 6 when a jump runs out, and he dies if it reaches 12. The <a href="discoveries.html#drops">Discoveries</a> tab shows what that does to a jump off a ledge.</p>
+  <p>A conveyor moves Willy as if its direction were held down: the game counts a conveyor under either of his feet as that key. When both directions are held, Willy keeps doing what he was doing, a rule from the table <code>dir_table</code>. So a player who pushes against a conveyor holds both directions, and the push does nothing.</p>
+</section>
+
+<section id="guardians">
+  <p class="fig">06 · Guardians</p>
+  <h2 class="t">A guardian kills only when one of its pixels touches</h2>
+  <p class="lede">Willy stands still in the path of a guardian in The Processing Plant. Step through the passes as it walks into him.</p>
+  <div class="plate">
+    <canvas class="mm-zoom" id="gd-cv" width="96" height="48" role="img" aria-label="A close-up of Willy and the guardian on the screen"></canvas>
+    <div class="mm-bar"><button type="button" id="gd-back">◀ Back</button><button type="button" id="gd-next">Next pass ▶</button><input type="range" id="gd-step" min="0" max="0" value="0" aria-label="Pass"><span class="mm-stat" id="gd-stat"></span></div>
+    <p class="mm-read" id="gd-read" aria-live="polite"></p>
+    <p class="cap">The port, with Willy put on the floor of The Processing Plant at row 13, column 29, standing still. The picture is the screen at the end of each pass, enlarged around the two of them, with Willy's pixels in white and the guardian's in orange, from the frames the game drew. A pixel of both is red. On the last pass, the picture is the one that pass built before he died.</p>
+  </div>
+  <p>Willy is drawn first, into the working copy, by <code>draw_willy</code> at <code>$927F</code>. The guardians are drawn after him by <code>DRWFIX</code> at <code>$8FF4</code>, with a test on every byte. If any pixel of the guardian falls on a pixel that is already set, the drawing stops and Willy dies. The test does not look at boxes or cells. A guardian can come into the same cells as Willy, and he lives as long as no pixel of the two meets. The test does not know whose pixel it found, either. A pixel of the cavern under a guardian would kill Willy anywhere in the cavern, so the caverns keep the guardians' paths clear.</p>
+</section>
+
+<section id="specials">
+  <p class="fig">07 · The special caverns</p>
+  <h2 class="t">Four caverns run code that no other cavern runs</h2>
+  <p class="lede">The main loop checks the cavern's number and calls a routine of that cavern's own. Pick one to watch it run.</p>
+  <div class="plate">
+    <div class="mm-bar" id="sp-bar"><button type="button" data-sp="4">Eugene's Lair</button><button type="button" data-sp="7">Miner Willy meets the Kong Beast</button><button type="button" data-sp="13">Skylab Landing Bay</button><button type="button" data-sp="18">Solar Power Generator</button></div>
+    <canvas class="mm-scr" id="sp-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The cavern as the port runs it"></canvas>
+    <p class="mm-read" id="sp-read" aria-live="polite"></p>
+    <p class="cap">The port runs the cavern from its start with nobody at the keys, at the game's own pace with the tune off, about 12.7 passes a second. In Eugene's Lair every item is taken first. In Miner Willy meets the Kong Beast, Willy is kept on the right switch for 12 passes, then on the left one for 12 passes from pass 20, then on the right one again from pass 40. In Solar Power Generator he is put in the beam for 40 passes. The rest of the time he stands out of every guardian's path.</p>
+  </div>
+  <p><b>Eugene's Lair</b> (cavern 5) calls <code>eugene</code> at <code>$8DF8</code>. Eugene moves up and down column 15. When the last item is taken, he goes down to the portal, stays over it and changes colour with the clock. Matthew Smith said the game started as a joke about Eugene Evans, a fellow programmer who wrote for Bug-Byte (see the <a href="index.html#making">Overview</a>).</p>
+  <p><b>The two Kong Beast caverns</b> (8 and 12) call <code>kong_beast</code> at <code>$9135</code>. Two switches sit at the top of the cavern. The routine tests the right switch only after the left one is flipped, so a player who goes to the right switch first finds that it does nothing. The left switch opens a gap in the wall, one pixel row a pass. It also moves the right end of one guardian's path three cells on, from <code>$6F</code> to <code>$72</code>, so that guardian walks through the gap. The right switch then makes Kong fall: 100 points a pass for 25 passes, then he is gone.</p>
+  <p><b>Skylab Landing Bay</b> (cavern 14) calls <code>skylabs</code> at <code>$8E75</code> in place of the vertical guardians. Each Skylab falls to its own height, breaks up over eight pictures, and starts again from the top in a new column.</p>
+  <p><b>Solar Power Generator</b> (cavern 19) calls <code>solar_beam</code> at <code>$8D73</code>. The beam starts at the top of column 23 and goes down until it meets a floor or a wall. A guardian in its path turns it to the side. Every cell of Willy's that the beam crosses takes 4 ticks of air, as well as the normal tick. Standing in the beam's column, he fills two of its cells, so a pass takes 9 ticks and the air goes 9 times as fast. As he falls through the beam he fills three cells between rows, and a pass takes 13. Smith said the special routines upset the programmers who converted the game to other computers, and that the people working on this cavern "become sick".</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script type="application/json" id="tape-load-data">{"about":"Blocks 1-7 of manic-miner.tzx (SHA-256 c2fc117354d15592a42b15826cc7933fa879fa27ae9454770fd71eecd59ba21d), to the end of block 7's pilot tone and sync, before its data, 41.72 s into the tape; the rest of the tape is not here. Made by kit/spectrum/tapeload.js","tape":[{"pilot":[2168,8063],"sync":[667,735],"bits":[855,1710],"last":8,"pause":999,"data":"AABNYW5pY01pbmVyRQAKAEUAHw=="},{"pilot":[2168,3223],"sync":[667,735],"bits":[855,1710],"last":8,"pause":7278,"data":"/wAKDQD9MzAwMDAOAAAwdQANABQeANowDgAAAAAAOtkwDgAAAAAAOvs67yIirzrvIiKvDQAeDgD5wDMzNzkyDgAAAIQADR0="},{"pilot":[2168,8063],"sync":[667,735],"bits":[855,1710],"last":8,"pause":987,"data":"AANtbTEgICAgICAgAAMAWACAyQ=="},{"pilot":[2168,3223],"sync":[667,735],"bits":[855,1710],"last":8,"pause":5700,"data":"/zg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OP8="},{"pilot":[2168,8063],"sync":[667,735],"bits":[855,1710],"last":8,"pause":991,"data":"AANNTTIgICAgICAgAIAAgACAkQ=="},{"pilot":[2168,3223],"sync":[667,735],"bits":[855,1710],"last":8,"pause":0,"data":""}],"cut":146002796,"start":10483222,"tapeAt":17192470,"end":163265266,"screen":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEIAGDw8PAA8EAAAEAAQAAB8AAAAAAAAQABAEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACZAChCQkIAQAB4HBA4ABwAQjg4ODgcHEAAQDgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoQAIQjwCADwwRCAQBDAgAEJEQEQEICB4AEAQPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKEACD5CPAACEEQgEDwQIAB8eDh4PCAgRABAEEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACZAAgCQkAAQhBEIBBEECAAREAEQEQgIEQAQBBEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQgA+PDx+ADw4RBwMPDggAEI8eDw8IBxEAH4MPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4","border":7,"events":[1050985,20704,0,1489,20960,0,42,20962,0,21,20963,0,21,20964,0,21,20965,0,42,20967,0,21,20968,0,63,20971,0,42,20973,0,63,20976,0,147,20983,0,42,20985,0,21,20986,0,21,20987,0,922,21216,0,42,21218,0,21,21219,0,21,21220,0,21,21221,0,42,21223,0,42,21225,0,21,21226,0,21,21227,0,21,21228,0,42,21230,0,42,21232,0,21,21233,0,21,21234,0,21,21235,0,21,21236,0,21,21237,0,21,21238,0,21,21239,0,42,21241,0,21,21242,0,21,21243,0,922,21472,0,42,21474,0,21,21475,0,21,21476,0,21,21477,0,42,21479,0,21,21480,0,21,21481,0,21,21482,0,21,21483,0,21,21484,0,21,21485,0,21,21486,0,42,21488,0,21,21489,0,21,21490,0,21,21491,0,21,21492,0,21,21493,0,21,21494,0,21,21495,0,42,21497,0,21,21498,0,21,21499,0,922,21728,0,42,21730,0,21,21731,0,21,21732,0,21,21733,0,42,21735,0,21,21736,0,21,21737,0,21,21738,0,21,21739,0,21,21740,0,21,21741,0,21,21742,0,42,21744,0,21,21745,0,21,21746,0,21,21747,0,21,21748,0,21,21749,0,21,21750,0,21,21751,0,42,21753,0,21,21754,0,21,21755,0,922,21984,0,42,21986,0,21,21987,0,21,21988,0,21,21989,0,42,21991,0,21,21992,0,21,21993,0,21,21994,0,21,21995,0,21,21996,0,21,21997,0,21,21998,0,42,22000,0,21,22001,0,21,22002,0,21,22003,0,21,22004,0,21,22005,0,21,22006,0,21,22007,0,42,22009,0,21,22010,0,21,22011,0,922,22240,0,42,22242,0,21,22243,0,21,22244,0,21,22245,0,42,22247,0,21,22248,0,21,22249,0,21,22250,0,21,22251,0,21,22252,0,21,22253,0,21,22254,0,42,22256,0,21,22257,0,21,22258,0,21,22259,0,21,22260,0,21,22261,0,21,22262,0,21,22263,0,42,22265,0,21,22266,0,21,22267,0,922,22496,0,4474,0,31,918,0,15,15349,20960,64,72,21216,64,72,21472,64,70,21728,64,74,21984,64,72,22240,126,1415,20961,60,73,21217,66,72,21473,66,70,21729,66,74,21985,66,72,22241,60,1407,20962,60,73,21218,66,72,21474,66,70,21730,126,74,21986,66,72,22242,66,1423,20963,120,73,21219,68,72,21475,66,72,21731,66,72,21987,68,72,22243,120,3816,20965,64,72,21221,64,72,21477,64,72,21733,64,72,21989,64,72,22245,126,315,23269,184,936380,0,31,918,0,15,24683,20965,36,72,21221,36,72,21477,0,70,21733,0,74,21989,0,72,22245,0,315,23269,56,1332,20966,64,73,21222,64,72,21478,64,70,21734,64,74,21990,64,72,22246,126,305,23270,184,950317,0,31,918,0,15,26828,20966,36,72,21222,36,70,21478,0,74,21734,0,72,21990,0,70,22246,0,309,23270,56,1333,20967,64,72,21223,64,70,21479,64,74,21735,64,72,21991,64,70,22247,126,317,23271,184,947835,0,31,918,0,15,12534,20960,0,21,20961,0,21,20962,0,50,20963,0,90,20965,0,21,20966,0,21,20967,0,1974,21216,0,21,21217,0,21,21218,0,21,21219,0,71,21221,0,48,21222,0,42,21223,0,1876,21472,0,50,21473,0,48,21474,0,42,21475,0,84,21479,0,1974,21728,0,21,21729,0,21,21730,0,50,21731,0,132,21735,0,1974,21984,0,21,21985,0,21,21986,0,21,21987,0,161,21991,0,1876,22240,0,50,22241,0,48,22242,0,42,22243,0,84,22247,0,4459,23271,56,20529244,0,7,3661,16672,124,70,16928,66,74,17184,66,72,17440,124,70,17696,64,74,17952,64,1400,16929,28,72,17185,32,72,17441,32,72,17697,32,72,17953,32,1406,16930,56,74,17186,68,72,17442,68,70,17698,68,74,17954,56,1408,16931,60,70,17187,68,74,17443,68,72,17699,60,70,17955,4,74,18211,56,1320,16932,28,72,17188,32,72,17444,32,72,17700,32,72,17956,32,1400,16933,56,70,17189,4,74,17445,60,72,17701,68,70,17957,60,1386,16934,104,72,17190,84,72,17446,84,72,17702,84,72,17958,84,1470,17191,16,216,17959,16,3161,16681,66,73,16937,102,72,17193,90,70,17449,66,74,17705,66,72,17961,66,1344,16938,56,70,17194,4,74,17450,60,72,17706,68,70,17962,60,1328,16939,120,74,17195,68,72,17451,68,72,17707,68,72,17963,68,1303,16684,16,145,17196,48,70,17452,16,74,17708,16,72,17964,56,1336,16941,28,70,17197,32,74,17453,32,72,17709,32,72,17965,28,1280,16686,66,70,16942,102,74,17198,90,72,17454,66,72,17710,66,72,17966,66,1303,16687,16,145,17199,48,70,17455,16,74,17711,16,72,17967,56,1336,16944,120,70,17200,68,74,17456,68,72,17712,68,72,17968,68,1350,16945,56,74,17201,68,72,17457,120,72,17713,64,72,17969,60,1376,16946,28,72,17202,32,70,17458,32,74,17714,32,72,17970,32,11726922,0,7,32404,16672,0,189,16681,0,63,16684,0,42,16686,0,21,16687,0,17051,16928,0,21,16929,0,21,16930,0,21,16931,0,21,16932,0,21,16933,0,21,16934,0,63,16937,0,21,16938,0,21,16939,0,42,16941,0,21,16942,0,42,16944,0,21,16945,0,21,16946,0,23740,17184,0,21,17185,0,21,17186,0,50,17187,0,48,17188,0,42,17189,0,21,17190,0,21,17191,0,42,17193,0,50,17194,0,48,17195,0,42,17196,0,21,17197,0,21,17198,0,21,17199,0,21,17200,0,50,17201,0,48,17202,0,22795,17440,0,21,17441,0,21,17442,0,21,17443,0,21,17444,0,21,17445,0,21,17446,0,63,17449,0,21,17450,0,21,17451,0,21,17452,0,21,17453,0,21,17454,0,21,17455,0,21,17456,0,21,17457,0,21,17458,0,16988,17696,0,21,17697,0,21,17698,0,21,17699,0,21,17700,0,21,17701,0,21,17702,0,63,17705,0,21,17706,0,21,17707,0,21,17708,0,21,17709,0,21,17710,0,21,17711,0,21,17712,0,21,17713,0,21,17714,0,21124,17952,0,21,17953,0,21,17954,0,21,17955,0,50,17956,0,48,17957,0,42,17958,0,21,17959,0,42,17961,0,21,17962,0,50,17963,0,48,17964,0,42,17965,0,21,17966,0,21,17967,0,21,17968,0,21,17969,0,50,17970,0,24416,18211,0,239885,22528,0,26,22529,0,49,22530,0,36,22531,0,21,22532,0,21,22533,0,21,22534,0,21,22535,0,48,22536,0,48,22537,0,42,22538,0,21,22539,0,21,22540,0,21,22541,0,21,22542,0,50,22543,0,48,22544,0,42,22545,0,21,22546,0,21,22547,0,21,22548,0,21,22549,0,50,22550,0,48,22551,0,42,22552,0,21,22553,0,21,22554,0,21,22555,0,21,22556,0,50,22557,0,48,22558,0,42,22559,0,21,22560,0,21,22561,0,21,22562,0,21,22563,0,50,22564,0,48,22565,0,42,22566,0,21,22567,0,21,22568,0,21,22569,0,21,22570,0,50,22571,0,48,22572,0,42,22573,0,21,22574,0,21,22575,0,21,22576,0,21,22577,0,50,22578,0,48,22579,0,42,22580,0,21,22581,0,21,22582,0,21,22583,0,21,22584,0,50,22585,0,48,22586,0,42,22587,0,21,22588,0,21,22589,0,21,22590,0,21,22591,0,50,22592,0,48,22593,0,42,22594,0,21,22595,0,21,22596,0,21,22597,0,21,22598,0,50,22599,0,48,22600,0,42,22601,0,21,22602,0,21,22603,0,21,22604,0,21,22605,0,50,22606,0,48,22607,0,42,22608,0,21,22609,0,21,22610,0,21,22611,0,21,22612,0,50,22613,0,48,22614,0,42,22615,0,21,22616,0,21,22617,0,21,22618,0,21,22619,0,50,22620,0,48,22621,0,42,22622,0,21,22623,0,21,22624,0,21,22625,0,21,22626,0,50,22627,0,48,22628,0,42,22629,0,21,22630,0,21,22631,0,21,22632,0,21,22633,0,50,22634,0,48,22635,0,42,22636,0,21,22637,0,21,22638,0,21,22639,0,21,22640,0,50,22641,0,48,22642,0,42,22643,0,21,22644,0,21,22645,0,21,22646,0,21,22647,0,50,22648,0,48,22649,0,42,22650,0,21,22651,0,21,22652,0,21,22653,0,21,22654,0,50,22655,0,48,22656,0,42,22657,0,21,22658,0,21,22659,0,21,22660,0,21,22661,0,50,22662,0,48,22663,0,42,22664,0,21,22665,0,21,22666,0,21,22667,0,21,22668,0,50,22669,0,48,22670,0,42,22671,0,21,22672,0,21,22673,0,21,22674,0,21,22675,0,50,22676,0,48,22677,0,42,22678,0,21,22679,0,21,22680,0,21,22681,0,21,22682,0,50,22683,0,48,22684,0,42,22685,0,21,22686,0,21,22687,0,21,22688,0,21,22689,0,50,22690,0,48,22691,0,42,22692,0,21,22693,0,21,22694,0,21,22695,0,21,22696,0,50,22697,0,48,22698,0,42,22699,0,21,22700,0,21,22701,0,21,22702,0,21,22703,0,50,22704,0,48,22705,0,42,22706,0,21,22707,0,21,22708,0,21,22709,0,21,22710,0,50,22711,0,48,22712,0,42,22713,0,21,22714,0,21,22715,0,21,22716,0,21,22717,0,50,22718,0,48,22719,0,42,22720,0,21,22721,0,21,22722,0,21,22723,0,21,22724,0,50,22725,0,48,22726,0,42,22727,0,21,22728,0,21,22729,0,21,22730,0,21,22731,0,50,22732,0,48,22733,0,42,22734,0,21,22735,0,21,22736,0,21,22737,0,21,22738,0,50,22739,0,48,22740,0,42,22741,0,21,22742,0,21,22743,0,21,22744,0,21,22745,0,50,22746,0,48,22747,0,42,22748,0,21,22749,0,21,22750,0,21,22751,0,21,22752,0,50,22753,0,48,22754,0,42,22755,0,21,22756,0,21,22757,0,21,22758,0,21,22759,0,50,22760,0,48,22761,0,42,22762,0,21,22763,0,21,22764,0,21,22765,0,21,22766,0,50,22767,0,48,22768,0,42,22769,0,21,22770,0,21,22771,0,21,22772,0,21,22773,0,50,22774,0,48,22775,0,42,22776,0,21,22777,0,21,22778,0,21,22779,0,21,22780,0,50,22781,0,48,22782,0,42,22783,0,21,22784,0,21,22785,0,21,22786,0,21,22787,0,50,22788,0,48,22789,0,42,22790,0,21,22791,0,21,22792,0,21,22793,0,21,22794,0,50,22795,0,48,22796,0,42,22797,0,21,22798,0,21,22799,0,21,22800,0,21,22801,0,50,22802,0,48,22803,0,42,22804,0,21,22805,0,21,22806,0,21,22807,0,21,22808,0,50,22809,0,48,22810,0,42,22811,0,21,22812,0,21,22813,0,21,22814,0,21,22815,0,50,22816,0,48,22817,0,42,22818,0,21,22819,0,21,22820,0,21,22821,0,21,22822,0,50,22823,0,48,22824,0,42,22825,0,21,22826,0,21,22827,0,21,22828,0,21,22829,0,50,22830,0,48,22831,0,42,22832,0,21,22833,0,21,22834,0,21,22835,0,21,22836,0,50,22837,0,48,22838,0,42,22839,0,21,22840,0,21,22841,0,21,22842,0,21,22843,0,50,22844,0,48,22845,0,42,22846,0,21,22847,0,21,22848,0,21,22849,0,21,22850,0,50,22851,0,48,22852,0,42,22853,0,21,22854,0,21,22855,0,21,22856,0,21,22857,0,50,22858,0,48,22859,0,42,22860,0,21,22861,0,21,22862,0,21,22863,0,21,22864,0,50,22865,0,48,22866,0,42,22867,0,21,22868,0,21,22869,0,21,22870,0,21,22871,0,50,22872,0,48,22873,0,42,22874,0,21,22875,0,21,22876,0,21,22877,0,21,22878,0,50,22879,0,48,22880,0,42,22881,0,21,22882,0,21,22883,0,21,22884,0,21,22885,0,50,22886,0,48,22887,0,42,22888,0,21,22889,0,21,22890,0,21,22891,0,21,22892,0,50,22893,0,48,22894,0,42,22895,0,21,22896,0,21,22897,0,21,22898,0,21,22899,0,50,22900,0,48,22901,0,42,22902,0,21,22903,0,21,22904,0,21,22905,0,21,22906,0,50,22907,0,48,22908,0,42,22909,0,21,22910,0,21,22911,0,21,22912,0,21,22913,0,50,22914,0,48,22915,0,42,22916,0,21,22917,0,21,22918,0,21,22919,0,21,22920,0,50,22921,0,48,22922,0,42,22923,0,21,22924,0,21,22925,0,21,22926,0,21,22927,0,50,22928,0,48,22929,0,42,22930,0,21,22931,0,21,22932,0,21,22933,0,21,22934,0,50,22935,0,48,22936,0,42,22937,0,21,22938,0,21,22939,0,21,22940,0,21,22941,0,50,22942,0,48,22943,0,42,22944,0,21,22945,0,21,22946,0,21,22947,0,21,22948,0,50,22949,0,48,22950,0,42,22951,0,21,22952,0,21,22953,0,21,22954,0,21,22955,0,50,22956,0,48,22957,0,42,22958,0,21,22959,0,21,22960,0,21,22961,0,21,22962,0,50,22963,0,48,22964,0,42,22965,0,21,22966,0,21,22967,0,21,22968,0,21,22969,0,50,22970,0,48,22971,0,42,22972,0,21,22973,0,21,22974,0,21,22975,0,21,22976,0,50,22977,0,48,22978,0,42,22979,0,21,22980,0,21,22981,0,21,22982,0,21,22983,0,50,22984,0,48,22985,0,42,22986,0,21,22987,0,21,22988,0,21,22989,0,21,22990,0,50,22991,0,48,22992,0,42,22993,0,21,22994,0,21,22995,0,21,22996,0,21,22997,0,50,22998,0,48,22999,0,42,23000,0,21,23001,0,21,23002,0,21,23003,0,21,23004,0,50,23005,0,48,23006,0,42,23007,0,21,23008,0,21,23009,0,21,23010,0,21,23011,0,50,23012,0,48,23013,0,42,23014,0,21,23015,0,21,23016,0,21,23017,0,21,23018,0,50,23019,0,48,23020,0,42,23021,0,21,23022,0,21,23023,0,21,23024,0,21,23025,0,50,23026,0,48,23027,0,42,23028,0,21,23029,0,21,23030,0,21,23031,0,21,23032,0,50,23033,0,48,23034,0,42,23035,0,21,23036,0,21,23037,0,21,23038,0,21,23039,0,50,23040,0,48,23041,0,42,23042,0,21,23043,0,21,23044,0,21,23045,0,21,23046,0,50,23047,0,48,23048,0,42,23049,0,21,23050,0,21,23051,0,21,23052,0,21,23053,0,50,23054,0,48,23055,0,42,23056,0,21,23057,0,21,23058,0,21,23059,0,21,23060,0,50,23061,0,48,23062,0,42,23063,0,21,23064,0,21,23065,0,21,23066,0,21,23067,0,50,23068,0,48,23069,0,42,23070,0,21,23071,0,21,23072,0,21,23073,0,21,23074,0,50,23075,0,48,23076,0,42,23077,0,21,23078,0,21,23079,0,21,23080,0,21,23081,0,50,23082,0,48,23083,0,42,23084,0,21,23085,0,21,23086,0,21,23087,0,21,23088,0,50,23089,0,48,23090,0,42,23091,0,21,23092,0,21,23093,0,21,23094,0,21,23095,0,50,23096,0,48,23097,0,42,23098,0,21,23099,0,21,23100,0,21,23101,0,21,23102,0,50,23103,0,48,23104,0,42,23105,0,21,23106,0,21,23107,0,21,23108,0,21,23109,0,50,23110,0,48,23111,0,42,23112,0,21,23113,0,21,23114,0,21,23115,0,21,23116,0,50,23117,0,48,23118,0,42,23119,0,21,23120,0,21,23121,0,21,23122,0,21,23123,0,50,23124,0,48,23125,0,42,23126,0,21,23127,0,21,23128,0,21,23129,0,21,23130,0,50,23131,0,48,23132,0,42,23133,0,21,23134,0,21,23135,0,21,23136,0,21,23137,0,50,23138,0,48,23139,0,42,23140,0,21,23141,0,21,23142,0,21,23143,0,21,23144,0,50,23145,0,48,23146,0,42,23147,0,21,23148,0,21,23149,0,21,23150,0,21,23151,0,50,23152,0,48,23153,0,42,23154,0,21,23155,0,21,23156,0,21,23157,0,21,23158,0,50,23159,0,48,23160,0,42,23161,0,21,23162,0,21,23163,0,21,23164,0,21,23165,0,50,23166,0,48,23167,0,42,23168,0,21,23169,0,21,23170,0,21,23171,0,21,23172,0,50,23173,0,48,23174,0,42,23175,0,21,23176,0,21,23177,0,21,23178,0,21,23179,0,50,23180,0,48,23181,0,42,23182,0,21,23183,0,21,23184,0,21,23185,0,21,23186,0,50,23187,0,48,23188,0,42,23189,0,21,23190,0,21,23191,0,21,23192,0,21,23193,0,50,23194,0,48,23195,0,42,23196,0,21,23197,0,21,23198,0,21,23199,0,21,23200,0,50,23201,0,48,23202,0,42,23203,0,21,23204,0,21,23205,0,21,23206,0,21,23207,0,50,23208,0,48,23209,0,42,23210,0,21,23211,0,21,23212,0,21,23213,0,21,23214,0,50,23215,0,48,23216,0,42,23217,0,21,23218,0,21,23219,0,21,23220,0,21,23221,0,50,23222,0,48,23223,0,42,23224,0,21,23225,0,21,23226,0,21,23227,0,21,23228,0,50,23229,0,48,23230,0,42,23231,0,21,23232,0,21,23233,0,21,23234,0,21,23235,0,50,23236,0,48,23237,0,42,23238,0,21,23239,0,21,23240,0,21,23241,0,21,23242,0,50,23243,0,48,23244,0,42,23245,0,21,23246,0,21,23247,0,21,23248,0,21,23249,0,50,23250,0,48,23251,0,42,23252,0,21,23253,0,21,23254,0,21,23255,0,21,23256,0,50,23257,0,48,23258,0,42,23259,0,21,23260,0,21,23261,0,21,23262,0,21,23263,0,50,23264,0,48,23265,0,42,23266,0,21,23267,0,21,23268,0,21,23269,0,21,23270,0,50,23271,0,48,23272,0,42,23273,0,21,23274,0,21,23275,0,21,23276,0,21,23277,0,50,23278,0,48,23279,0,42,23280,0,21,23281,0,21,23282,0,21,23283,0,21,23284,0,50,23285,0,48,23286,0,42,23287,0,21,23288,0,21,23289,0,21,23290,0,21,23291,0,50,23292,0,48,23293,0,42,23294,0,21,23295,0,18473,23232,56,20,23233,56,21,23234,56,21,23235,56,21,23236,56,21,23237,56,21,23238,56,21,23239,56,21,23240,56,21,23241,56,21,23242,56,21,23243,56,21,23244,56,21,23245,56,21,23246,56,21,23247,56,21,23248,56,21,23249,56,21,23250,56,21,23251,56,21,23252,56,21,23253,56,21,23254,56,21,23255,56,21,23256,56,21,23257,56,21,23258,56,21,23259,56,21,23260,56,21,23261,56,21,23262,56,21,23263,56,21,23264,56,21,23265,56,21,23266,56,21,23267,56,21,23268,56,21,23269,56,21,23270,56,21,23271,56,21,23272,56,21,23273,56,21,23274,56,21,23275,56,21,23276,56,21,23277,56,21,23278,56,21,23279,56,21,23280,56,21,23281,56,21,23282,56,21,23283,56,21,23284,56,21,23285,56,21,23286,56,21,23287,56,21,23288,56,21,23289,56,21,23290,56,21,23291,56,21,23292,56,21,23293,56,21,23294,56,21,23295,56,42824292,0,7,5268,16672,124,72,16928,66,72,17184,124,72,17440,66,72,17696,66,70,17952,124,1490,16929,68,70,17185,68,74,17441,68,72,17697,60,70,17953,4,74,18209,56,1352,16674,16,72,16930,56,70,17186,16,74,17442,16,72,17698,16,70,17954,12,1506,16931,56,70,17187,68,74,17443,120,72,17699,64,70,17955,60,1506,16932,56,70,17188,64,74,17444,56,72,17700,4,70,17956,120,1576,17189,16,216,17957,16,3194,16935,104,70,17191,84,70,17447,84,70,17703,84,70,17959,84,1280,16936,104,70,17192,84,70,17448,84,70,17704,84,70,17960,84,1210,16681,24,70,16937,40,70,17193,8,70,17449,8,70,17705,8,70,17961,62,24923020,0,7,37736384,0,7,5260,16736,124,72,16992,66,70,17248,124,74,17504,66,72,17760,66,70,18016,124,309,22624,0,1197,16993,68,70,17249,68,74,17505,68,72,17761,60,70,18017,4,74,18273,56,235,22625,0,1125,16738,16,72,16994,56,70,17250,16,74,17506,16,72,17762,16,70,18018,12,309,22626,0,1197,16995,56,70,17251,68,74,17507,120,72,17763,64,70,18019,60,309,22627,0,1197,16996,56,70,17252,64,74,17508,56,72,17764,4,70,18020,120,309,22628,0,1267,17253,16,216,18021,16,309,22629,0,1816,22630,0,1220,16743,66,73,16999,102,72,17255,90,72,17511,66,72,17767,66,72,18023,66,317,22631,0,1043,16744,66,70,17000,102,74,17256,90,72,17512,66,72,17768,66,72,18024,66,315,22632,0,1053,16745,60,72,17001,66,70,17257,2,74,17513,60,72,17769,64,70,18025,126,325,22633,0,1752,22634,0,1648,22635,0,1569,22636,0,1569,22637,0,1569,22638,0,1569,22639,0,1569,22640,0,10429104,0,7],"live":[{"at":14507069,"regs":{"a":0,"f":69,"b":0,"c":17,"d":0,"e":17,"h":92,"l":203,"af_":68,"bc_":5921,"de_":13979,"hl_":0,"ix":23778,"iy":23610,"sp":65356,"pc":1366,"i":63,"r":33,"wz":1366,"im":1,"iff1":1,"iff2":1,"ei":0,"p":0,"q":0,"halted":0,"tstates":14507069,"bus":65356,"intPending":0},"ram":[],"stop":1343},{"at":35071490,"regs":{"a":255,"f":69,"b":0,"c":69,"d":0,"e":69,"h":0,"l":10,"af_":68,"bc_":5665,"de_":0,"hl_":0,"ix":23755,"iy":23610,"sp":65360,"pc":1366,"i":63,"r":54,"wz":1366,"im":1,"iff1":1,"iff2":1,"ei":0,"p":0,"q":0,"halted":0,"tstates":35071490,"bus":65360,"intPending":0},"ram":[],"stop":1343},{"at":47247762,"regs":{"a":0,"f":69,"b":0,"c":17,"d":0,"e":17,"h":0,"l":0,"af_":325,"bc_":4096,"de_":13979,"hl_":0,"ix":23847,"iy":23610,"sp":29989,"pc":1366,"i":63,"r":51,"wz":1366,"im":1,"iff1":1,"iff2":1,"ei":0,"p":0,"q":0,"halted":0,"tstates":47247762,"bus":29989,"intPending":0},"ram":[],"stop":1343},{"at":90092741,"regs":{"a":255,"f":129,"b":0,"c":7,"d":3,"e":0,"h":88,"l":0,"af_":68,"bc_":5665,"de_":0,"hl_":0,"ix":22528,"iy":23610,"sp":29993,"pc":1366,"i":63,"r":23,"wz":1366,"im":1,"iff1":1,"iff2":1,"ei":0,"p":0,"q":0,"halted":0,"tstates":90092741,"bus":29993,"intPending":0},"ram":[],"stop":1343},{"at":115016216,"regs":{"a":0,"f":69,"b":0,"c":17,"d":0,"e":17,"h":0,"l":0,"af_":325,"bc_":5665,"de_":13979,"hl_":0,"ix":23847,"iy":23610,"sp":29989,"pc":1366,"i":63,"r":65,"wz":1366,"im":1,"iff1":1,"iff2":1,"ei":0,"p":0,"q":0,"halted":0,"tstates":115016216,"bus":29989,"intPending":0},"ram":[],"stop":1343},{"at":152773276,"regs":{"a":255,"f":129,"b":0,"c":7,"d":128,"e":0,"h":128,"l":0,"af_":68,"bc_":5153,"de_":0,"hl_":0,"ix":32768,"iy":23610,"sp":29993,"pc":1366,"i":63,"r":15,"wz":1366,"im":1,"iff1":1,"iff2":1,"ei":0,"p":0,"q":0,"halted":0,"tstates":152773276,"bus":29993,"intPending":0},"ram":[],"stop":1343}],"rom":{"about":"ZX Spectrum 48K ROM (© 1982 Sinclair Research Ltd), 48.rom SHA-1 5ea7c2b824672e914525d1d5c419d71b84a426a2: only the bytes the live stretches fetch or read, at $0556-$05BC, $05C2-$0604","excerpt":[[1366,"140815f33e0fd3fe213f05e5dbfe1fe620f6024fbfc0cde70530fa21150410fe2b7cb520f9cde30530eb069ccde30530e43ec6b830e02420f106c9cde70530d578fed430f4cde705d079ee034f260006b0181f082007300fdd7500180fcb11adc0791f4f131807"],[1474,"dd231b0806b22e01cde305d03ecbb8cb1506b0d2ca057cad677ab320ca7cfe01c9cde705d03e163d20fda704c83e7fdbfe1fd0a9e62028f3792f4fe607f608d3fe37c9"]]},"check":{"ula":"2da3cafc2d536d0c18737613789153db7acbdf792348d490a640afdb7949ffb3","frames":2187,"screens":"6b6ae33ab8c45df8b5192e353c66a8d2ecb41e47767ae35808d93b5d73d40c6b"}}</script>
+<script type="application/json" id="mm-rom">{"from":15616,"hex":"00000000000000000010101010001000002424000000000000247e24247e240000083e283e0a3e080062640810264600001028102a443a00000810000000000000040808080804000020101010102000000014083e081400000008083e0808000000000000080810000000003e00000000000000001818000000020408102000003c464a52623c000018280808083e00003c42023c407e00003c420c02423c0000081828487e0800007e407c02423c00003c407c42423c00007e020408101000003c423c42423c00003c42423e023c000000001000001000000010000010102000000408100804000000003e003e00000000100804081000003c420408000800003c4a565e403c00003c42427e424200007c427c42427c00003c424040423c000078444242447800007e407c40407e00007e407c40404000003c42404e423c000042427e42424200003e080808083e000002020242423c0000444870484442000040404040407e000042665a42424200004262524a464200003c424242423c00007c42427c404000003c4242524a3c00007c42427c444200003c403c02423c0000fe1010101010000042424242423c00004242424224180000424242425a240000422418182442000082442810101000007e040810207e00000e080808080e0000004020100804000070101010107000001038541010100000000000000000ff001c227820207e00000038043c443c000020203c22223c0000001c2020201c000004043c44443c000000384478403c00000c10181010100000003c44443c043800404078444444000010003010103800000400040404241800202830302824000010101010100c00000068545454540000007844444444000000384444443800000078444478404000003c44443c040600001c202020200000003840380478000010381010100c00000044444444380000004444282810000000445454542800000044281028440000004444443c043800007c0810207c00000e083008080e0000080808080808000070100c1010700000142800000000003c4299a1a199423c"}</script>
+<script src="../../lib/z80.js"></script>
+<script src="../../lib/spectrum-machine.js"></script>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/spectrum-tape.js"></script>
+<script src="../../lib/ay.js"></script>
+<script src="../../lib/bounce.js"></script>
+<script>
+/* port/src/mm.js */
+// Manic Miner's whole program, ported routine by routine from the listing ($8400-$934B), on the
+// game's own memory. One function per routine of the listing, named by its label, reading and
+// writing the game's variables where the game keeps them, the operand draw_cavern writes into its
+// own code ($8A9C) included. The game turns the interrupts off at its start and never turns them
+// on again, so nothing but its own loops keeps time: the main program is a generator that yields
+// where the game's program counter reaches a checkpoint (kit/spectrum/lockstep.js), and the loops
+// that time a sound or a wait count their own T-states, as the game's instructions take them on an
+// uncontended 48K, in P.T.
+//
+//   const P = MMPort.makePort(M, io)
+//     M    the game's 64 KB (a Uint8Array(65536)): the game as its loader hands over at $8400, and
+//          the ROM's font ($3D00-$3FFF), which print_char reads
+//     io   in(port): a read of an I/O port (the keyboard's half-rows low in the port's high byte,
+//          bits 0-4 a key each, 0 when held; port $1F the Kempston interface); out(port, v, T):
+//          a write, T the T-states the port has counted (P.T) when the OUT starts
+//   P.program(at)  the main program from at (default 'begin', $8400), a generator: it yields
+//          { cp: address } where the game's program counter reaches a checkpoint (CHECKPOINTS),
+//          and a bare yield for each turn of the pause's wait for a key
+//   P.T    the T-states counted by the loops that time a sound or a wait: each OUT to the beeper
+//          comes at its own T-state, and the page's clock moves on by them exactly
+//   P.N    the counts of work whose cost varies (the page's pacing fits a cost to each): cpir, the
+//          compares draw_cavern's CPIR makes; rows, the sprite rows DRWFIX draws; ldir, the bytes
+//          moved by the block copies whose length varies; loops, the turns of the guardian and
+//          item tables' loops; beam, the cells the solar beam crosses
+(function (root) {
+'use strict';
+
+// the places the main program yields, each the address of an instruction the game's program
+// counter reaches: LOOP's first (a pass starts there), and the CALLs of the main loop, the title
+// screen, a cavern's start, a death, the game over and the air bonus
+const CHECKPOINTS = [
+  0x8606, 0x8633, 0x864B, 0x865E,                         // the title screen
+  0x930F,                                                 // play_tune: each note's look at ENTER
+  0x86AD, 0x86C6, 0x86D2, 0x86F9,                         // a cavern's start (NEWSHT)
+  0x870E, 0x8727, 0x873C, 0x8755, 0x875C, 0x8763, 0x8766, 0x8769, 0x876C, 0x8774, 0x8784,
+  0x878C, 0x8794, 0x879C, 0x879F, 0x87DC, 0x87E8, 0x87EB, // the main loop
+  0x897C, 0x8987, 0x899E, 0x89DD, 0x89E9,                 // the game over (FEET)
+  0x90B4, 0x90BD, 0x90C9,                                 // the air bonus
+];
+const LOOP = 0x870E;
+
+// the game's variables
+const SHEET = 0x8407, NOMEN = 0x8457, LIFE_FLASH = 0x8458, KEMP = 0x8459, DEMO = 0x845A;
+const NOTE_COUNT = 0x845B, MUSIC = 0x845C, CHEAT = 0x845D, CHEATDT = 0x8460;
+const HGHSCOR = 0x841F, SCORBUF = 0x8429;
+const TILES = 0x8020, TILE_FLOOR = 0x8029, TILE_CRUMBLING = 0x8032, TILE_WALL = 0x803B;
+const TILE_CONVEYOR = 0x8044, TILE_NASTY = 0x804D, TILE_NASTY2 = 0x8056;
+const WILLY_Y = 0x8068, WILLY_FRAME = 0x8069, WILLY_DIR = 0x806A, WILLY_AIR = 0x806B;
+const WILLY_CELL = 0x806C, JUMP_COUNT = 0x806E, CONV_DIR = 0x806F, CONV_ADDR = 0x8070;
+const CONV_LEN = 0x8072, BORDER = 0x8073, ITEM_COLOUR = 0x8074, ITEMS = 0x8075;
+const PORTAL_COLOUR = 0x808F, PORTAL_GFX = 0x8090, PORTAL_CELL = 0x80B0, PORTAL_SCR = 0x80B2;
+const ITEM_GFX = 0x80B4, AIR = 0x80BC, CLOCK = 0x80BD, HGUARDIANS = 0x80BE, SPECIAL = 0x80DB;
+const EUGHGT = 0x80DC, VGUARDIANS = 0x80DD;
+
+const rotl = (v, n) => ((v << n) | (v >> (8 - n))) & 255;
+const rotr = (v, n) => ((v >> n) | (v << (8 - n))) & 255;
+
+// Willy is killed (kill_willy, $8D07): thrown from wherever the game drops its return addresses
+// and jumps to $87A2
+const KILL = { kill: true };
+
+function makePort(M, io) {
+  const P = { M, io, T: 0, N: { cpir: 0, rows: 0, ldir: 0, loops: 0, beam: 0 } };
+  const w = a => M[a & 0xFFFF] | M[(a + 1) & 0xFFFF] << 8;
+  const setw = (a, v) => { M[a & 0xFFFF] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  const inp = port => P.io.in(port & 0xFFFF) & 255;
+  // LDIR: BC bytes from HL to DE (0 is 65,536)
+  const ldir = (hl, de, bc) => { let n = bc & 0xFFFF || 0x10000; while (n--) { M[de] = M[hl]; hl = (hl + 1) & 0xFFFF; de = (de + 1) & 0xFFFF; } };
+  // the block fill the game writes as LD (HL),n then LDIR from HL to HL + 1: BC + 1 bytes
+  const fill = (hl, bc, v) => { M[hl] = v; ldir(hl, hl + 1, bc); };
+  // the loops that time a sound: each OUT to port $FE at the T-state it starts, 11 T-states
+  const out = v => { P.io.out(0xFE, v & 255, P.T); P.T += 11; };
+  // DJNZ $ with B = n (0 is 256): 13 T-states a turn, 8 for the last
+  const djnz = n => ((n & 255) || 256) * 13 - 5;
+
+  // ---- drawing
+
+  // DRWFIX ($8FF4): a 16 x 16 sprite, 32 bytes from DE, two a row, at the screen address HL, the
+  // rows found as the Spectrum's screen lays them out. With bit 0 of C set, each byte is tested
+  // against what is there first: any pixel in common stops the drawing and returns true (NZ);
+  // otherwise the sprite is ORed in. With it clear the bytes are written over what is there.
+  P.DRWFIX = function (hl, de, c) {
+    let h = (hl >> 8) & 255, l = hl & 255;
+    for (let b = 16; b; b--) {
+      P.N.rows++;
+      for (let k = 0; k < 2; k++) {
+        const s = M[de], at = h << 8 | l;
+        if (c & 1) { if (s & M[at]) return true; M[at] = s | M[at]; } else M[at] = s;
+        de = (de + 1) & 0xFFFF;
+        l = k ? (l - 1) & 255 : (l + 1) & 255;
+      }
+      h = (h + 1) & 255;
+      if (!(h & 7)) {
+        h = (h - 8) & 255; l = (l + 0x20) & 255;
+        if (!(l & 0xE0)) h = (h + 8) & 255;
+      }
+    }
+    return false;
+  };
+  // copy_rows ($92D5): B bytes from HL down a character cell at DE, one a pixel row
+  P.copy_rows = function (hl, de, b) {
+    let d = (de >> 8) & 255;
+    const e = de & 255;
+    for (let n = (b & 255) || 256; n; n--) { M[d << 8 | e] = M[hl]; hl = (hl + 1) & 0xFFFF; d = (d + 1) & 255; }
+  };
+  // print_char ($92CB): character A at DE, from the ROM's font: (A OR $80) x 8 + $3800
+  P.print_char = function (a, de) { P.copy_rows(((0x0700 | a | 0x80) << 3) & 0xFFFF, de, 8); };
+  // PMESS ($92BA): C characters from IX at DE, one a cell along (E alone counts on)
+  P.PMESS = function (ix, de, c) {
+    let d = (de >> 8) & 255, e = de & 255;
+    do {
+      P.print_char(M[ix], d << 8 | e);
+      ix = (ix + 1) & 0xFFFF; e = (e + 1) & 255;
+      c = (c - 1) & 255;
+    } while (c);
+  };
+  // colour_sprite ($8E5F): A ORed with the background's paper ($8020 AND $F8) into the six
+  // attribute cells from HL, two across and three down
+  P.colour_sprite = function (hl, a) {
+    M[hl] = a;
+    a = (M[TILES] & 0xF8) | M[hl];
+    M[hl] = a;
+    for (const step of [1, 0x1F, 1, 0x1F, 1]) { hl = (hl + step) & 0xFFFF; M[hl] = a; }
+  };
+
+  // ---- the title screen
+
+  // piano_key ($932B): the attribute address of the piano key for pitch A, on screen row 15
+  P.piano_key = function (a) { return 0x5900 | (((~rotr((a - 8) & 255, 3)) & 255) | 0xE0); };
+  // check_enter ($9337): true (NZ) when ENTER is pressed, or the Kempston fire when an interface
+  // was found
+  P.check_enter = function () {
+    const kemp = M[KEMP];
+    if (kemp && (inp(kemp << 8 | 0x1F) & 0x10)) return true;
+    return (inp(0xBFFE) & 1) !== 1;
+  };
+  // play_tune ($92DC): the title tune from IY, three bytes a note: its length, then the two pitch
+  // counts of the two square waves it mixes on the beeper. Each note lights its two piano keys,
+  // and after each the game looks at ENTER (and the fire button), which ends the tune at once:
+  // returns true (NZ) then, false (Z) at the tune's end ($FF)
+  P.play_tune = function* (iy) {
+    for (;;) {
+      const n = M[iy];
+      if (n === 0xFF) return false;
+      let c = n, b = 0;
+      let d = M[(iy + 1) & 0xFFFF];
+      let hl = P.piano_key(d); M[hl] = 0x50;
+      let e = M[(iy + 2) & 0xFFFF];
+      hl = P.piano_key(e); M[hl] = 0x28;
+      let a = hl & 255;                       // A is still the second key's address, low byte
+      P.T += 248;                             // from LD A,(IY+0) to the loop: its instructions' T-states
+      for (;;) {
+        out(a);
+        d = (d - 1) & 255; P.T += 4;
+        if (d) P.T += 12; else { P.T += 7; d = M[(iy + 1) & 0xFFFF]; P.T += 19; a ^= 0x18; P.T += 7; }
+        e = (e - 1) & 255; P.T += 4;
+        if (e) P.T += 12; else { P.T += 7; e = M[(iy + 2) & 0xFFFF]; P.T += 19; a ^= 0x18; P.T += 7; }
+        b = (b - 1) & 255;
+        if (b) { P.T += 13; continue; }
+        P.T += 8;
+        c = (c - 1) & 255; P.T += 4;
+        if (c) { P.T += 12; continue; }
+        P.T += 7;
+        break;
+      }
+      yield { cp: 0x930F };
+      if (P.check_enter()) return true;
+      // check_enter, RET NZ, the two keys put back and IY on: 333 T-states, 352 with a Kempston
+      // interface found
+      P.T += M[KEMP] ? 352 : 333;
+      M[P.piano_key(M[(iy + 1) & 0xFFFF])] = 0x38;
+      M[P.piano_key(M[(iy + 2) & 0xFFFF])] = 0x38;
+      iy = (iy + 3) & 0xFFFF;
+    }
+  };
+
+  // START ($85CC) to start_demo: the title screen, the tune, then the scrolling message; returns
+  // when the game starts, by ENTER, or when the message has scrolled past and the demo starts
+  P.START = function* () {
+    M[SHEET] = 0; M[KEMP] = 0; M[DEMO] = 0; M[NOTE_COUNT] = 0; M[LIFE_FLASH] = 0;
+    M[NOMEN] = 2;
+    M[MUSIC] |= 1;
+    fill(0x4000, 0x17FF, 0);
+    ldir(0xA000, 0x4000, 0x1000);
+    yield { cp: 0x8606 };
+    P.DRWFIX(0x483D, 0x8240, 0);
+    ldir(0xFC00, 0x5800, 0x0100);
+    ldir(0x9E00, 0x5900, 0x0200);
+    P.kempston_check();
+    yield { cp: 0x8633 };
+    if (yield* P.play_tune(0x846E)) return;
+    // title_scroll ($8639)
+    M[EUGHGT] = 0;
+    for (;;) {
+      yield { cp: 0x864B };
+      P.PMESS(0x9D00 | M[EUGHGT], 0x5060, 0x20);
+      yield { cp: 0x865E };
+      P.DRWFIX(0x483D, 0x8200 | rotr(M[EUGHGT] & 6, 3), 0);
+      P.T += 10 + 100 * (djnz(0) + 4 + 12) - 5;   // the wait: 100 x 256 turns of DJNZ
+      if ((inp(0xBFFE) & 1) !== 1) return;
+      const a = (M[EUGHGT] + 1) & 255;
+      M[EUGHGT] = a;
+      if (a === 0xE0) break;
+    }
+    M[DEMO] = 0x40;                                 // start_demo ($867F)
+  };
+  // kempston_check ($861C): port $1F read 256 times and the readings ORed; a Kempston interface
+  // leaves bit 5 at 0 every time, where nothing on the port reads $FF
+  P.kempston_check = function () {
+    let a = 0, b = 0;
+    do { a |= inp(b << 8 | 0x1F); b = (b - 1) & 255; } while (b);
+    if (!(a & 0x20)) M[KEMP] = 1;
+  };
+
+  // ---- a cavern's start
+
+  // new_game ($8684): the ten score digits set to '0'
+  P.new_game = function () { fill(0x8425, 9, 0x30); };
+  // NEWSHT ($8691): cavern SHEET from its 1 KB at $B000 + SHEET x $400: the colours to $5E00, the
+  // rest to the cavern buffer at $8000; the cavern drawn, its name, AIR and the air bar, the score
+  // line, the border
+  P.NEWSHT = function* () {
+    const src = ((M[SHEET] << 2) + 0xB0 & 255) << 8;
+    ldir(src, 0x5E00, 0x200);
+    ldir((src + 0x200) & 0xFFFF, 0x8000, 0x200);
+    yield { cp: 0x86AD };
+    P.draw_cavern();
+    fill(0x5000, 0x07FF, 0);
+    yield { cp: 0x86C6 };
+    P.PMESS(0x8000, 0x5000, 0x20);
+    yield { cp: 0x86D2 };
+    P.PMESS(0x8418, 0x5020, 3);
+    P.draw_air_bar();
+    yield { cp: 0x86F9 };
+    P.PMESS(0x842F, 0x5060, 0x20);
+    P.io.out(0xFE, M[BORDER]);
+    if (M[DEMO]) M[DEMO] = 0x40;
+  };
+  // draw_air_bar ($86D5): pixel rows 2 to 5 of screen row 17 filled with $FF from column 4 to the
+  // air byte
+  P.draw_air_bar = function () {
+    for (let a = 0x52; a !== 0x56; a++) {
+      const n = (M[AIR] - 0x24) & 255;
+      M[a << 8 | 0x24] = 0xFF;
+      ldir(a << 8 | 0x24, a << 8 | 0x25, n);
+      P.N.ldir += n || 0x10000;
+    }
+  };
+  // draw_cavern ($8A75): the cavern drawn into the background buffer at $7000 from the colours at
+  // $5E00, one half at a time (draw_half), the page each half goes to written into draw_half's own
+  // code ($8A9C)
+  P.draw_cavern = function () {
+    M[0x8A9C] = 0x70; P.draw_half(0x5E00);
+    M[0x8A9C] = 0x78; P.draw_half(0x5F00);
+  };
+  // draw_half ($8A8A): 256 cells from IX: each cell's colour found among the cavern's tiles by
+  // CPIR, which searches all 72 bytes from $8020, pictures and all; the 8 bytes after the byte it
+  // stops at are the cell's picture. In The Final Barrier the top half is then the title's picture
+  P.draw_half = function (ix) {
+    for (let e = 0; e < 256; e++) {
+      const a = M[(ix + e) & 0xFFFF];
+      let hl = TILES, bc = 0x48;
+      for (;;) { const hit = M[hl] === a; hl++; bc--; P.N.cpir++; if (hit || !bc) break; }
+      let d = M[0x8A9C];
+      for (let b = 0; b < 8; b++) { M[d << 8 | e] = M[hl]; hl++; d = (d + 1) & 255; }
+    }
+    if (M[SHEET] === 0x13) ldir(0xA000, 0x7000, 0x800);
+  };
+
+  // ---- the air
+
+  // decrease_air ($8A3C): one tick of air: the clock down by 4, and at each wrap from 0 the air
+  // byte down by one. Returns true (Z) when the air has run out; otherwise the bar's end is drawn
+  // with as many pixels as the clock's top three bits say
+  P.decrease_air = function () {
+    let a = (M[CLOCK] - 4) & 255;
+    M[CLOCK] = a;
+    if (a === 0xFC) {
+      a = M[AIR];
+      if (a === 0x24) return true;
+      M[AIR] = (a - 1) & 255;
+      a = M[CLOCK];
+    }
+    let n = rotl(a & 0xE0, 3), e = 0;
+    while (n) { e = rotr(e, 1) | 0x80; n--; }
+    let h = 0x52;
+    for (let b = 4; b; b--) { M[h << 8 | M[AIR]] = e; h++; }
+    return false;
+  };
+
+  // ---- Willy
+
+  // set_willy_cell ($8B82): Willy's top-left cell in the working attributes from his height A and the
+  // column kept in $806C, stored at $806C; returns it
+  P.set_willy_cell = function (a) {
+    let l = a & 0xF0;
+    const carry = l >> 7;
+    l = (l << 1) & 255;
+    const h = 0x5C + carry;
+    l = (M[WILLY_CELL] & 0x1F) | l;
+    setw(WILLY_CELL, h << 8 | l);
+    return h << 8 | l;
+  };
+  // move_willy ($8ABB) and the routines it jumps to: one frame of Willy's movement
+  P.move_willy = function () {
+    if (M[WILLY_AIR] === 1) {
+      // jumping: the height moves by (count AND $FE) - 8 half pixels
+      const y = (M[WILLY_Y] + ((M[JUMP_COUNT] & 0xFE) - 8)) & 255;
+      M[WILLY_Y] = y;
+      const hl = P.set_willy_cell(y);
+      const wall = M[TILE_WALL];
+      if (wall === M[hl] || wall === M[(hl + 1) & 0xFFFF]) return P.hit_head();
+      const jc = (M[JUMP_COUNT] + 1) & 255;
+      M[JUMP_COUNT] = jc;
+      let a = (jc - 8) & 255;
+      if (a & 0x80) a = (-a) & 255;
+      P.tone_jump(rotl((a + 1) & 255, 3));
+      if (jc === 0x12) { M[WILLY_AIR] = 6; return; }            // jump_over ($8B96)
+      if (jc !== 0x10 && jc !== 0x0D) return P.move_sideways();
+    }
+    return P.check_floor();
+  };
+  // the jump's note ($8AF0): 32 flips of the speaker, D turns of DJNZ apart
+  P.tone_jump = function (d) {
+    let a = M[BORDER];
+    P.T += 7 + 13;
+    for (let c = 0x20; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(d) + 4 + (c > 1 ? 12 : 7); }
+  };
+  // check_floor ($8B10): on a cell boundary, the two cells under his feet
+  P.check_floor = function () {
+    if (M[WILLY_Y] & 0x0F) return P.not_on_floor();
+    let hl = (w(WILLY_CELL) + 0x40) & 0xFFFF;
+    for (let k = 0; k < 2; k++) {
+      if (M[TILE_CRUMBLING] === M[hl]) P.crumble(hl);
+      if (M[TILE_NASTY] === M[hl] || M[TILE_NASTY2] === M[hl]) return P.not_on_floor();
+      if (!k) hl = (hl + 1) & 0xFFFF;
+    }
+    const bg = M[TILES];
+    const right = M[hl];
+    hl = (hl - 1) & 0xFFFF;
+    if (bg !== right || bg !== M[hl]) return P.on_floor(hl);
+    return P.not_on_floor();
+  };
+  // not_on_floor ($8B51): nothing under him
+  P.not_on_floor = function () {
+    let a = M[WILLY_AIR];
+    if (a === 1) return P.move_sideways();
+    M[WILLY_DIR] &= ~2;
+    if (a === 0) { M[WILLY_AIR] = 2; return; }                // start_fall ($8B9C)
+    a = (a + 1) & 255;
+    M[WILLY_AIR] = a;
+    P.tone_fall(rotl(a, 4));
+    const y = (M[WILLY_Y] + 8) & 255;
+    M[WILLY_Y] = y;
+    P.set_willy_cell(y);
+  };
+  // the fall's note ($8B6B): 32 flips, D turns of DJNZ apart
+  P.tone_fall = function (d) {
+    let a = M[BORDER];
+    P.T += 7 + 13;
+    for (let c = 0x20; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(d) + 4 + (c > 1 ? 12 : 7); }
+  };
+  // hit_head ($8BA2): down to the next cell boundary, falling (count 2), no longer walking
+  P.hit_head = function () {
+    const y = ((M[WILLY_Y] + 0x10) & 0xF0) & 255;
+    M[WILLY_Y] = y;
+    P.set_willy_cell(y);
+    M[WILLY_AIR] = 2;
+    M[WILLY_DIR] &= ~2;
+  };
+  // crumble ($8BBA): the crumbling floor cell at HL, its rows in the background buffer moved down
+  // one, the top row cleared; once its last row is empty it becomes background in the clean
+  // attributes
+  P.crumble = function (hl) {
+    const c = hl & 255;
+    let b = (((hl >> 8) + 0x1B) | 7) & 255;
+    do { b = (b - 1) & 255; const a = M[b << 8 | c]; M[((b + 1) & 255) << 8 | c] = a; } while (b & 7);
+    M[b << 8 | c] = 0;
+    b = (b + 7) & 255;
+    if (M[b << 8 | c]) return;
+    M[(hl + 0x200) & 0xFFFF] = M[TILES];
+  };
+  // on_floor ($8BDD): on the ground, HL his left foot's cell. A fall of 12 or more kills him. A
+  // conveyor under either foot acts as a held direction; then the keys and the joystick
+  P.on_floor = function (hl) {
+    if (M[WILLY_AIR] >= 0x0C) throw KILL;                      // kill_willy_1
+    let e = 0xFF;
+    M[WILLY_AIR] = 0;
+    const conv = M[TILE_CONVEYOR];
+    if (conv === M[hl] || conv === M[(hl + 1) & 0xFFFF]) e = (M[CONV_DIR] - 3) & 255;
+    e &= (inp(0xDFFE) & 0x1F) | 0x20;
+    e &= rotl(inp(0xFBFE) & 0x1F, 1) | 1;
+    e &= rotr(inp(0xF7FE), 1) | 0xF7;
+    e &= inp(0xEFFE) | 0xFB;
+    if (M[KEMP]) e &= (~(inp(0x001F) & 3)) & 255;
+    // pick_direction ($8C34): 4 for left, 8 for right, both 12, with $806A into the table at $8408
+    let c = 0;
+    if ((e & 0x2A) !== 0x2A) c = 4;
+    if ((e & 0x15) !== 0x15) c |= 8;
+    M[WILLY_DIR] = M[(0x8408 + ((M[WILLY_DIR] + c) & 255)) & 0xFFFF];
+    // check_jump ($8C57): the bottom row, 0 or 7, or the fire button
+    let jump = (inp(0x7EFE) & 0x1F) !== 0x1F || (inp(0xEFFE) & 0x09) !== 0x09;
+    if (!jump && M[KEMP]) jump = !!(inp(0x001F) & 0x10);
+    if (jump) { M[JUMP_COUNT] = 0; M[WILLY_AIR] = 1; }
+    return P.move_sideways();
+  };
+  // move_sideways ($8C83): a step of the walk, four frames inside a cell, then the next column
+  // unless a wall is beside his head or body (or the cell below, between two rows)
+  P.move_sideways = function () {
+    if (!(M[WILLY_DIR] & 2)) return;
+    if (!(M[WILLY_DIR] & 1)) return P.move_right();
+    if (M[WILLY_FRAME]) { M[WILLY_FRAME] = (M[WILLY_FRAME] - 1) & 255; return; }
+    let hl = (w(WILLY_CELL) - 1 + 0x20) & 0xFFFF;
+    const wall = M[TILE_WALL];
+    if (wall === M[hl]) return;
+    if (M[WILLY_Y] & 0x0F) {
+      if (wall === M[(hl + 0x20) & 0xFFFF]) return;
+    }
+    hl = (hl - 0x20) & 0xFFFF;
+    if (wall === M[hl]) return;
+    setw(WILLY_CELL, hl);
+    M[WILLY_FRAME] = 3;
+  };
+  // move_right ($8CCA)
+  P.move_right = function () {
+    if (M[WILLY_FRAME] !== 3) { M[WILLY_FRAME] = (M[WILLY_FRAME] + 1) & 255; return; }
+    let hl = (w(WILLY_CELL) + 2 + 0x20) & 0xFFFF;
+    const wall = M[TILE_WALL];
+    if (wall === M[hl]) return;
+    if (M[WILLY_Y] & 0x0F) {
+      if (wall === M[(hl + 0x20) & 0xFFFF]) return;
+    }
+    hl = (hl - 0x20) & 0xFFFF;
+    if (wall === M[hl]) return;
+    setw(WILLY_CELL, (hl - 1) & 0xFFFF);
+    M[WILLY_FRAME] = 0;
+  };
+  // check_cells ($923A): Willy's six cells, two across and three down, then draw_willy
+  P.check_cells = function () {
+    let hl = w(WILLY_CELL);
+    P.check_cell(hl, 0x0F);
+    hl = (hl + 1) & 0xFFFF; P.check_cell(hl, 0x0F);
+    hl = (hl + 0x1F) & 0xFFFF; P.check_cell(hl, 0x0F);
+    hl = (hl + 1) & 0xFFFF; P.check_cell(hl, 0x0F);
+    const c = M[WILLY_Y];
+    hl = (hl + 0x1F) & 0xFFFF; P.check_cell(hl, c);
+    hl = (hl + 1) & 0xFFFF; P.check_cell(hl, c);
+    P.draw_willy();
+  };
+  // check_cell ($925F): a background cell takes white ink, unless C (his height) says he does not
+  // reach it; a nasty kills him
+  P.check_cell = function (hl, c) {
+    if (M[TILES] === M[hl] && (c & 0x0F)) M[hl] = M[TILES] | 7;
+    if (M[TILE_NASTY] === M[hl] || M[TILE_NASTY2] === M[hl]) throw KILL;   // kill_willy_2
+  };
+  // draw_willy ($927F): his frame ORed into the working screen buffer, the rows through the row
+  // table at $8300 from his height
+  P.draw_willy = function () {
+    let ix = 0x8300 | M[WILLY_Y];
+    let de = 0x8200 | (rotr(M[WILLY_DIR] & 1, 1) | rotr(M[WILLY_FRAME] & 3, 3));
+    const c = M[WILLY_CELL] & 0x1F;
+    for (let b = 16; b; b--) {
+      let hl = M[(ix + 1) & 0xFFFF] << 8 | (M[ix] | c);
+      M[hl] |= M[de]; hl = (hl + 1) & 0xFFFF; de = (de + 1) & 0xFFFF;
+      M[hl] |= M[de];
+      ix = (ix + 2) & 0xFFFF; de = (de + 1) & 0xFFFF;
+    }
+  };
+
+  // ---- the guardians
+
+  // move_hguardians ($8D0F): the horizontal guardians, seven bytes each from $80BE: a slow one
+  // (bit 7 of its colour) moves on every other tick of the clock
+  P.move_hguardians = function () {
+    for (let iy = HGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      const a = M[iy];
+      if (a === 0xFF) return;
+      if (!a) continue;
+      if (rotr(M[CLOCK] & 4, 3) & a) continue;
+      const f = M[iy + 4];
+      if (f === 3) {
+        if (M[iy + 1] === M[iy + 6]) M[iy + 4] = 7;
+        else { M[iy + 4] = 0; M[iy + 1] = (M[iy + 1] + 1) & 255; }
+      } else if (f === 4) {
+        if (M[iy + 1] === M[iy + 5]) M[iy + 4] = 0;
+        else { M[iy + 4] = 7; M[iy + 1] = (M[iy + 1] - 1) & 255; }
+      } else if (f > 4) M[iy + 4] = f - 1;
+      else M[iy + 4] = f + 1;
+    }
+  };
+  // draw_hguardians ($8DAA): each one's colour into its four cells, its frame from $8100 drawn with
+  // the pixel test; touching Willy kills him. From The Menagerie on (but for Amoebatrons' Revenge
+  // and Ore Refinery... caverns 9 and 15) the frames come from the second half of the table
+  P.draw_hguardians = function () {
+    for (let iy = HGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      let a = M[iy];
+      if (a === 0xFF) return;
+      if (!a) continue;
+      let hl = M[iy + 2] << 8 | M[iy + 1];
+      a &= 0x7F;
+      M[hl] = a; hl = (hl + 1) & 0xFFFF; M[hl] = a; hl = (hl + 0x1F) & 0xFFFF; M[hl] = a;
+      hl = (hl + 1) & 0xFFFF; M[hl] = a;
+      let e = rotr(M[iy + 4], 3);
+      const s = M[SHEET];
+      if (s >= 7 && s !== 9 && s !== 0x0F) e |= 0x80;
+      if (P.DRWFIX(M[iy + 3] << 8 | M[iy + 1], 0x8100 | e, 1)) throw KILL;   // kill_willy_1
+    }
+  };
+  // move_vguardians ($8EF1): the vertical guardians, seven bytes each from $80DD: colour, frame,
+  // height, column, speed (signed), top and bottom; each drawn with the pixel test and coloured
+  P.move_vguardians = function () {
+    for (let iy = VGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      if (M[iy] === 0xFF) return;
+      M[iy + 1] = ((M[iy + 1] + 1) & 255) & ~4;
+      const a = (M[iy + 2] + M[iy + 4]) & 255;
+      if (a < M[iy + 5] || a >= M[iy + 6]) M[iy + 4] = (-M[iy + 4]) & 255;
+      else M[iy + 2] = a;
+      const y = M[iy + 2];
+      const row = rotl(y & 0x7F, 1);
+      const hl = M[0x8300 + row + 1] << 8 | (M[0x8300 + row] | M[iy + 3]);
+      if (P.DRWFIX(hl, 0x8100 | rotr(M[iy + 1], 3), 1)) throw KILL;            // kill_willy_1
+      P.colour_sprite((0x5C + (rotl(y & 0x40, 2))) << 8 | ((rotl(y, 2) & 0xE0) | M[iy + 3]), M[iy]);
+    }
+  };
+  // skylabs ($8E75): the Skylabs, in the vertical guardians' table: each falls by its speed to its
+  // landing height, then breaks up over eight frames and starts again eight columns on
+  P.skylabs = function () {
+    for (let iy = VGUARDIANS; ; iy += 7) {
+      P.N.loops++;
+      if (M[iy] === 0xFF) return;
+      const a = M[iy + 2];
+      if (a < M[iy + 6]) M[iy + 2] = (a + M[iy + 4]) & 255;
+      else {
+        M[iy + 1] = (M[iy + 1] + 1) & 255;
+        if (M[iy + 1] === 8) {
+          M[iy + 2] = M[iy + 5];
+          M[iy + 3] = (M[iy + 3] + 8) & 0x1F;
+          M[iy + 1] = 0;
+        }
+      }
+      const y = M[iy + 2];
+      const row = rotl(y, 1);
+      const hl = M[(0x8300 | row) + 1 & 0xFFFF] << 8 | ((M[0x8300 | row] + M[iy + 3]) & 255);
+      if (P.DRWFIX(hl, 0x8100 | rotr(M[iy + 1], 3), 1)) throw KILL;            // kill_willy
+      P.colour_sprite((0x5C + (rotl(y & 0x40, 2))) << 8 | ((rotl(y, 2) & 0xE0) | M[iy + 3]), M[iy]);
+    }
+  };
+  // eugene ($8DF8): Eugene at column 15, up and down while items are left; once they are all
+  // taken he comes down to the portal and stays, his colour changing with the clock
+  P.eugene = function () {
+    let flip = false;
+    if (M[ITEM_COLOUR] && M[SPECIAL]) {
+      const a = (M[EUGHGT] - 1) & 255;
+      if (!a) flip = true; else M[EUGHGT] = a;
+    } else {
+      const a = (M[EUGHGT] + 1) & 255;
+      if (a === 0x58) flip = true; else M[EUGHGT] = a;
+    }
+    if (flip) M[SPECIAL] ^= 1;
+    const row = rotl(M[EUGHGT] & 0x7F, 1);
+    const hl = M[0x8300 + row + 1] << 8 | (M[0x8300 + row] | 0x0F);
+    if (P.DRWFIX(hl, 0x80E0, 1)) throw KILL;                                   // kill_willy_1
+    const a = rotl(M[EUGHGT] & 0x78, 1) | 7;
+    const l = ((a << 1) | 1) & 255, h = 0x5C + (a >> 7);
+    P.colour_sprite(h << 8 | l, M[ITEM_COLOUR] ? 7 : rotr(M[CLOCK], 2) & 7);
+  };
+  // kong_beast ($9135): the Kong Beast caverns. The left switch first, then while the right switch
+  // is untouched the wall at the right opens a pixel row a frame; the right switch drops Kong
+  P.kong_beast = function () {
+    P.check_switch(0x5C06);
+    if (M[SPECIAL] === 2) return;
+    if (M[0x7506] === 0x10) return P.kong_standing();
+    if (M[0x5F71]) {
+      let hl = 0x7F71, found = false;
+      for (;;) {
+        if (M[hl]) { found = true; break; }
+        hl -= 0x100;
+        if ((hl >> 8) === 0x77) break;
+      }
+      if (found) {
+        M[hl] = 0;
+        hl = (((hl >> 8) ^ 7) << 8) | 0x91;
+        M[hl] = 0;
+      } else {
+        M[0x5F71] = M[TILES]; M[0x5F91] = M[TILES];
+        M[0x80CB] = 0x72;
+      }
+    }
+    // right_switch ($9176)
+    if (P.check_switch(0x5C12)) {
+      M[EUGHGT] = 0;
+      M[SPECIAL] = 1;
+      M[0x5E4F] = M[TILES]; M[0x5E50] = M[TILES];
+      for (let h = 0x70; h < 0x78; h++) { M[h << 8 | 0x4F] = 0; M[h << 8 | 0x50] = 0; }
+    }
+    // kong_falling ($919D)
+    if (!M[SPECIAL]) return P.kong_standing();
+    if (M[EUGHGT] === 0x64) { M[SPECIAL] = 2; return; }                        // kong_gone
+    const c = (M[EUGHGT] + 4) & 255;
+    M[EUGHGT] = c;
+    P.tone_kong(c);
+    const row = rotl(c, 1);
+    const hl = M[(0x8300 | row) + 1 & 0xFFFF] << 8 | (M[0x8300 | row] | 0x0F);
+    P.DRWFIX(hl, 0x8100 | ((M[CLOCK] & 0x20) | 0x40), 0);
+    P.add_point(0x842C);
+    const at = ((0x1700 | (M[EUGHGT] & 0x78)) << 2) & 0xFFFF;
+    P.colour_sprite(at | 0x0F, 6);
+  };
+  // Kong's fall's note ($91B0): 16 flips, C turns of DJNZ apart
+  P.tone_kong = function (c) {
+    let a = M[BORDER];
+    P.T += 7 + 13;
+    for (let d = 0x10; d; d--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(c) + 4 + (d > 1 ? 12 : 7); }
+  };
+  // kong_standing ($91F9): Kong at the top, one of two frames by the clock, with the pixel test
+  P.kong_standing = function () {
+    if (P.DRWFIX(0x600F, 0x8100 | (M[CLOCK] & 0x20), 1)) throw KILL;          // kill_willy_1
+    M[0x5C2F] = 0x44; M[0x5C30] = 0x44; M[0x5C0F] = 0x44; M[0x5C10] = 0x44;
+  };
+  // check_switch ($921B): the switch at cell HL flips when Willy's top-left cell is at it (his
+  // column plus one, rounded down to even) and it still shows its first picture: true (Z) then
+  P.check_switch = function (hl) {
+    if (((M[WILLY_CELL] + 1) & 0xFE) !== (hl & 255)) return false;
+    if (M[WILLY_CELL + 1] !== (hl >> 8)) return false;
+    let at = 0x7500 | (hl & 255);
+    if (M[0x8065] !== M[at]) return false;
+    M[at] = 8; at += 0x100; M[at] = 6; at += 0x100; M[at] = 6;
+    return true;
+  };
+  // solar_beam ($8D73): the beam from row 0, column 23, down until floor or wall; a cell that is
+  // not background turns it left (and back down again); on Willy (white ink, $27) it takes four
+  // ticks of air
+  P.solar_beam = function () {
+    let hl = 0x5C17, de = 0x20;
+    for (;;) {
+      P.N.beam++;
+      if (M[TILE_FLOOR] === M[hl] || M[TILE_WALL] === M[hl]) return;
+      if (M[hl] === 0x27) { P.decrease_air(); P.decrease_air(); P.decrease_air(); P.decrease_air(); }
+      else if (M[TILES] !== M[hl]) de = ((((de >> 8) ^ 0xFF) & 255) << 8) | ((de & 255) ^ 0xDF);
+      M[hl] = 0x77;
+      hl = (hl + de) & 0xFFFF;
+    }
+  };
+
+  // ---- the items, the conveyor, the portal, the score
+
+  // draw_items ($8F63): each item's colour stepped through four inks and its picture drawn; an item
+  // whose cell has white ink (Willy is on it) is taken, 100 points. With none left the portal
+  // flashes
+  P.draw_items = function () {
+    M[ITEM_COLOUR] = 0;
+    for (let iy = ITEMS; ; iy += 5) {
+      P.N.loops++;
+      let a = M[iy];
+      if (a === 0xFF) break;
+      if (!a) continue;
+      const de = M[iy + 2] << 8 | M[iy + 1];
+      if ((M[de] & 7) === 7) { P.add_point(0x842C); M[iy] = 0; continue; }
+      a = ((a & 0xF8) | 3) + (a & 3) & 255;
+      M[iy] = a; M[de] = a; M[ITEM_COLOUR] = a;
+      P.copy_rows(ITEM_GFX, M[iy + 3] << 8 | M[iy + 1], 8);
+    }
+    if (!M[ITEM_COLOUR]) M[PORTAL_COLOUR] |= 0x80;
+  };
+  // move_conveyor ($9105): the conveyor's top pixel row turned two bits one way and its third row
+  // two bits the other, each from its first byte
+  P.move_conveyor = function () {
+    let hl = w(CONV_ADDR), de = hl;
+    let b = M[CONV_LEN];
+    let a, c;
+    if (!M[CONV_DIR]) { a = rotl(M[hl], 2); hl = (hl + 0x200) & 0xFFFF; c = rotr(M[hl], 2); }
+    else { a = rotr(M[hl], 2); hl = (hl + 0x200) & 0xFFFF; c = rotl(M[hl], 2); }
+    let l = hl & 255, e = de & 255;
+    const h = hl >> 8, d = de >> 8;
+    for (let n = b || 256; n; n--) {
+      P.N.ldir++;
+      M[d << 8 | e] = a; M[h << 8 | l] = c;
+      l = (l + 1) & 255; e = (e + 1) & 255;
+    }
+  };
+  // check_portal ($8FC5): Willy's top-left cell on the portal's while it flashes: true, the next
+  // cavern. Otherwise the portal is coloured and drawn (DRWFIX, no test)
+  P.check_portal = function () {
+    let hl = w(PORTAL_CELL);
+    if (M[WILLY_CELL] === (hl & 255) && M[WILLY_CELL + 1] === (hl >> 8) && (M[PORTAL_COLOUR] & 0x80)) return true;
+    const a = M[PORTAL_COLOUR];
+    M[hl] = a; hl = (hl + 1) & 0xFFFF; M[hl] = a; hl = (hl + 0x1F) & 0xFFFF; M[hl] = a;
+    hl = (hl + 1) & 0xFFFF; M[hl] = a;
+    P.DRWFIX(w(PORTAL_SCR), PORTAL_GFX, 0);
+    return false;
+  };
+  // add_point ($90FE) and carry_digit ($90EA): one added to the score digit at HL, a '9' carrying
+  // to the digit before; a carry into the ten-thousands is an extra life, with the screen flash
+  P.add_point = function (hl) {
+    for (;;) {
+      if (M[hl] !== 0x39) { M[hl] = (M[hl] + 1) & 255; return; }
+      M[hl] = 0x30;
+      hl = (hl - 1) & 0xFFFF;
+      if ((hl & 255) === 0x2A) { M[LIFE_FLASH] = 8; M[NOMEN] = (M[NOMEN] + 1) & 255; }
+    }
+  };
+
+  // ---- the main loop
+
+  // one pass of LOOP ($870E): returns where the game goes next: 'LOOP', 'START', 'MANDEAD',
+  // 'NXSHEET' or 'NEWSHT'
+  P.pass = function* () {
+    yield { cp: LOOP };
+    let hl = 0x50A0;
+    for (let b = M[NOMEN]; b; b = (b - 1) & 255) {
+      yield { cp: 0x8727 };
+      P.DRWFIX(hl, 0x8200 | (rotl(M[NOTE_COUNT], 3) & 0x60), 0);
+      hl = (hl + 2) & 0xFFFF;
+    }
+    if (M[CHEAT] === 7) { yield { cp: 0x873C }; P.DRWFIX(hl, 0xBAE0, 0); }
+    ldir(0x5E00, 0x5C00, 0x200);
+    ldir(0x7000, 0x6000, 0x1000);
+    try {
+      yield { cp: 0x8755 }; P.move_hguardians();
+      yield { cp: 0x875C }; if (!M[DEMO]) P.move_willy();
+      yield { cp: 0x8763 }; if (!M[DEMO]) P.check_cells();
+      yield { cp: 0x8766 }; P.draw_hguardians();
+      yield { cp: 0x8769 }; P.move_conveyor();
+      yield { cp: 0x876C }; P.draw_items();
+      yield { cp: 0x8774 }; if (M[SHEET] === 4) P.eugene();
+      if (M[SHEET] === 0x0D) P.skylabs();
+      else {
+        yield { cp: 0x8784 }; if (M[SHEET] >= 8) P.move_vguardians();
+        yield { cp: 0x878C }; if (M[SHEET] === 7) P.kong_beast();
+        yield { cp: 0x8794 }; if (M[SHEET] === 0x0B) P.kong_beast();
+        yield { cp: 0x879C }; if (M[SHEET] === 0x12) P.solar_beam();
+      }
+      yield { cp: 0x879F }; if (P.check_portal()) return 'NXSHEET';
+    } catch (e) {
+      if (e !== KILL) throw e;
+      M[WILLY_AIR] = 0xFF;                       // kill_willy ($8D07), then on at $87A2
+    }
+    ldir(0x6000, 0x4000, 0x1000);
+    if (M[LIFE_FLASH]) {
+      const a = (M[LIFE_FLASH] - 1) & 255;
+      M[LIFE_FLASH] = a;
+      fill(0x5C00, 0x1FF, rotl(a, 3) & 0x38);
+    }
+    ldir(0x5C00, 0x5800, 0x200);                 // show_frame ($87C8)
+    yield { cp: 0x87DC }; P.PMESS(SCORBUF, 0x507A, 6);
+    yield { cp: 0x87E8 }; P.PMESS(HGHSCOR, 0x506B, 6);
+    yield { cp: 0x87EB }; if (P.decrease_air()) return 'MANDEAD';
+    // check_break ($87F1): CAPS SHIFT and SPACE
+    if (!((inp(0xFEFE) | inp(0x7FFE)) & 1)) return 'START';
+    // check_pause ($8801): any key from A to G, then a key on any other row
+    if ((inp(0xFDFE) & 0x1F) !== 0x1F) { while ((inp(0x02FE) & 0x1F) === 0x1F) yield; }
+    if (M[WILLY_AIR] === 0xFF) return 'MANDEAD';                // check_dead ($8815)
+    // check_music ($881D): H to ENTER switch the tune, a key held switching it once
+    if ((inp(0xBFFE) & 0x1F) === 0x1F) M[MUSIC] &= ~1;
+    else if (!(M[MUSIC] & 1)) M[MUSIC] ^= 3;
+    if (!(M[MUSIC] & 2)) P.play_note();
+    // NONOTE4 ($885F): in the demo, its count of frames, and any key or the fire button leaves it
+    if (M[DEMO]) {
+      const a = (M[DEMO] - 1) & 255;
+      if (!a) return 'MANDEAD';
+      M[DEMO] = a;
+      if ((inp(0x00FE) & 0x1F) !== 0x1F) return 'START';
+      if (M[KEMP] && inp(M[KEMP] << 8 | 0x1F)) return 'START';
+    }
+    // NODEM1 ($8884): with the cheat on, 6 and the binary keys 1 to 5 teleport
+    if (!(inp(0xEFFE) & 0x10) && M[CHEAT] === 7) {
+      const a = (~inp(0xF7FE)) & 0x1F;
+      if (a < 0x14) { M[SHEET] = a; return 'NEWSHT'; }
+    }
+    P.check_cheat();
+    return 'LOOP';
+  };
+  // play_note ($8836): the in-game tune's next note, counted by $845B, two passes a note, from the
+  // table at $858C: 768 turns of a loop that flips the speaker every so many turns
+  P.play_note = function () {
+    const a = (M[NOTE_COUNT] + 1) & 255;
+    M[NOTE_COUNT] = a;
+    const hl = 0x858C + ((a & 0x7E) >> 1);
+    let v = M[BORDER], e = M[hl];
+    P.T += 13 + 4 + 13 + 7 + 4 + 4 + 7 + 10 + 11 + 13 + 7 + 10;
+    for (let c = 3; c; c--) {
+      for (let b = 256; b; b--) {
+        out(v);
+        e = (e - 1) & 255; P.T += 4;
+        if (e) P.T += 12; else { P.T += 7 + 7 + 7; e = M[hl]; v ^= 0x18; }
+        P.T += b > 1 ? 13 : 8;
+      }
+      P.T += 4 + (c > 1 ? 12 : 7);
+    }
+  };
+  // CKCHEAT ($88A8): the next key of the cheat code 6031769, two rows a key from CHEATDT
+  P.check_cheat = function () {
+    const n = M[CHEAT];
+    if (n === 7) return;
+    const ix = CHEATDT + rotl(n, 1);
+    let a = inp(0xF7FE) & 0x1F;
+    if (a !== M[ix]) {
+      if (a === 0x1F || a === M[ix - 2]) return;
+      M[CHEAT] = 0; return;
+    }
+    a = inp(0xEFFE) & 0x1F;                       // CKNXCHT ($88D8)
+    if (a !== M[ix + 1]) {
+      if (a === 0x1F || a === M[ix - 1]) return;
+      M[CHEAT] = 0; return;
+    }
+    M[CHEAT] = (n + 1) & 255;                     // INCCHT ($88F5)
+  };
+
+  // ---- the end of a life, of a cavern and of a game
+
+  // MANDEAD ($88FF): in the demo the next cavern; otherwise the screen's colours step from white
+  // ink to black, a falling tone with each, then a life is lost or the game is over
+  P.MANDEAD = function* () {
+    if (M[DEMO]) return 'NXSHEET';
+    let a = 0x47;
+    do {
+      fill(0x5800, 0x1FF, a);
+      P.tone_death(a);
+      a = (a - 1) & 255;
+    } while (a !== 0x3F);
+    if (!M[NOMEN]) return yield* P.ENDGAM();
+    M[NOMEN] = (M[NOMEN] - 1) & 255;
+    return 'NEWSHT';
+  };
+  // the death's tone (TM21, $8928): C flips of the speaker (the colour rotated), D turns apart
+  P.tone_death = function (e) {
+    const d = (((~e) & 7) << 3) | 7;
+    let a = 0;
+    P.T += 21 + 4 + 4 + 7 + 8 + 8 + 4 + 8 + 8 + 8 + 7 + 4;
+    for (let c = rotr(e, 3) || 256; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(d) + 4 + (c > 1 ? 12 : 7); }
+    P.T += 4 + 4 + 7 + 12;
+  };
+  // ENDGAM ($8944) and FEET ($8963): the high score kept, then the boot comes down on Willy, and
+  // GAME OVER flashes; back to the title screen
+  P.ENDGAM = function* () {
+    let higher = true;
+    for (let k = 0; k < 6; k++) {
+      const s = M[SCORBUF + k], h = M[HGHSCOR + k];
+      if (s < h) { higher = false; break; }
+      if (s !== h) break;
+    }
+    if (higher) ldir(SCORBUF, HGHSCOR, 6);
+    fill(0x4000, 0x0FFF, 0);
+    M[EUGHGT] = 0;
+    yield { cp: 0x897C }; P.DRWFIX(0x488F, 0x8240, 0);
+    yield { cp: 0x8987 }; P.DRWFIX(0x48CF, 0xB6E0, 0);
+    do {
+      const y = M[EUGHGT];
+      const l = M[0x8300 | y] | 0x0F, h = (M[(0x8300 | y) + 1 & 0xFFFF] - 0x20) & 255;
+      yield { cp: 0x899E }; P.DRWFIX(h << 8 | l, 0xBAE0, 0);
+      P.tone_boot((~M[EUGHGT]) & 255);
+      fill(0x5800, 0x1FF, (rotl(M[EUGHGT] & 0x0C, 1) | 0x47) & 255);
+      M[EUGHGT] = (M[EUGHGT] + 4) & 255;
+    } while (M[EUGHGT] !== 0xC4);
+    yield { cp: 0x89DD }; P.PMESS(0x844F, 0x40CA, 4);
+    yield { cp: 0x89E9 }; P.PMESS(0x8453, 0x40D2, 4);
+    // game_over_flash ($89EC): 6 x 256 steps, each a wait of 256 turns and the eight letters'
+    // inks set from C
+    P.T += 10 + 7;
+    for (let d = 6; d; d--) {
+      for (let c = 256; c; c--) {
+        P.T += djnz(0);
+        let a = c & 255;
+        for (const at of [0x58CA, 0x58CB, 0x58CC, 0x58CD, 0x58D2, 0x58D3, 0x58D4, 0x58D5]) { M[at] = (a & 7) | 0x40; a = ((a & 7) | 0x40) + 1; }
+        P.T += 4 + 7 + 7 + 13 + 7 * (4 + 7 + 7 + 13) + 4 + (c > 1 ? 12 : 7);
+      }
+      P.T += 4 + (d > 1 ? 12 : 7);
+    }
+    return 'START';
+  };
+  // the boot's tone (TM111, $89AA): 64 flips, E turns apart
+  P.tone_boot = function (e) {
+    let a = 0;
+    P.T += 13 + 4 + 4 + 4 + 10;
+    for (let c = 0x40; c; c--) { out(a); a ^= 0x18; P.T += 7 + 4 + djnz(e) + 4 + (c > 1 ? 12 : 7); }
+  };
+
+  // NXSHEET ($9028): the next cavern; after the twentieth, in a game (not the demo, not with the
+  // cheat on), the ending first. Then the cavern's colours flash and, in a game, the air left is
+  // counted into the score
+  P.NXSHEET = function* () {
+    let a = (M[SHEET] + 1) & 255;
+    if (a === 0x14) {
+      if (!M[DEMO] && M[CHEAT] !== 7) P.swordfish();
+      a = 0;
+    }
+    // cavern_flash ($9091)
+    M[SHEET] = a;
+    for (let v = 0x3F; v; v--) {
+      fill(0x5800, 0x1FF, v);
+      P.T += 10 + 4 * (djnz(0) + 4 + 12) - 5;
+    }
+    if (M[DEMO]) return 'NEWSHT';
+    // air_bonus ($90B4)
+    for (;;) {
+      yield { cp: 0x90B4 }; if (P.decrease_air()) return 'NEWSHT';
+      yield { cp: 0x90BD }; P.add_point(0x842E);
+      yield { cp: 0x90C9 }; P.PMESS(SCORBUF, 0x507A, 6);
+      P.tone_bonus(rotl((~M[AIR]) & 0x3F, 1));
+    }
+  };
+  // the air bonus's tone ($90CC): four cycles, D turns of DJNZ each half
+  P.tone_bonus = function (d) {
+    P.T += 7 + 13 + 4 + 7 + 8 + 4;
+    for (let c = 4; c; c--) {
+      P.T += 7; out(0); P.T += 4 + djnz(d) + 7; out(0x18); P.T += 4 + djnz(d) + 4 + (c > 1 ? 12 : 7);
+    }
+  };
+  // swordfish ($903E): the ending: Willy by the house, the swordfish over the portal, their colours,
+  // and the ending's tune
+  P.swordfish = function () {
+    P.DRWFIX(0x4053, 0x8260, 0);
+    P.DRWFIX(0x40B3, 0xB2E0, 0);
+    let hl = 0x5853;
+    const put = v => { M[hl] = v; };
+    put(0x2F); hl++; put(0x2F); hl += 0x1F; put(0x27); hl++; put(0x27);
+    hl += 0x1F; hl++; hl += 0x1F; put(0x45); hl++; put(0x45); hl += 0x1F; put(0x46); hl++; put(0x47);
+    hl += 0x1F; put(0); hl++; put(0);
+    let a = 0;
+    P.T += 10 + 7 + 4;
+    for (let d = 0x32; d; d--) {
+      for (let c = 256; c; c--) {
+        out(a); a ^= 0x18;
+        const b = ((c & 255) + 3 * d) & 255;
+        P.T += 7 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + djnz(b) + 4 + (c > 1 ? 12 : 7);
+      }
+      P.T += 4 + (d > 1 ? 12 : 7);
+    }
+  };
+
+  // ---- the whole program
+
+  // from $8400 (begin) or one of the places the game jumps back to: 'START', 'NEWSHT', 'LOOP'
+  P.program = function* (at = 'begin') {
+    let go = at === 'begin' ? 'START' : at;
+    for (;;) {
+      if (go === 'START') { yield* P.START(); P.new_game(); go = 'NEWSHT'; }
+      else if (go === 'NEWSHT') { yield* P.NEWSHT(); go = 'LOOP'; }
+      else if (go === 'LOOP') go = yield* P.pass();
+      else if (go === 'MANDEAD') go = yield* P.MANDEAD();
+      else if (go === 'NXSHEET') go = yield* P.NXSHEET();
+      else throw new Error('the port went to ' + go);
+    }
+  };
+  return P;
+}
+
+root.MMPort = { makePort, CHECKPOINTS, LOOP, KILL };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/view.js */
+// What the How it works, Discoveries, Caverns and Graphics pages draw and play with the Play tab's
+// port (port/src/mm.js), on the game's memory as the listing gives it (Spectrum.load in a page,
+// port_check's g.listing() in a test). Each page carries this block and the port's beside it;
+// test_play.js holds every copy of both to the files here.
+//
+//   MMView.memory(ram, rom)           the 64 KB the other calls take: a copy of the listing's ram (Spectrum.load)
+//                                     with the ROM's font put in from rom, { from, hex }
+//                                     (rom-excerpt.json, which each page carries as #mm-rom)
+//   MMView.port(mem)                  { P, M }: the port on a copy of the 64 KB, with nobody at the
+//                                     keys and the beeper's writes going nowhere
+//   MMView.finish(gen)                runs one of the port's generators to its end; its value
+//   MMView.title(mem)                 the memory as the title screen leaves it (START, $85CC), the
+//                                     tune played to its end and the message scrolled
+//   MMView.cavern(mem, n, opts)       the memory as cavern n (0-19) stands after opts.passes passes of
+//                                     the main loop from its start (default 1), with nobody at the
+//                                     keys; opts.before(P) runs first (a poke), opts.each(P, k) after
+//                                     each pass. The screen is at $4000
+//   MMView.record(P, run)             { edges: [[T, level]], T }: the beeper's changes while run()
+//                                     runs, level bit 4 of each write that changes it, T from 0
+//   MMView.titleTune(mem)             the title tune as play_tune ($92DC) plays it, to its end:
+//                                     { edges, T, notes: [{ t, len, d, e, keys: [a, b] }] }, t the
+//                                     note's start in T-states, d and e its two pitch counts, keys
+//                                     the two piano keys it lights (attribute addresses)
+//   MMView.gameTune(mem, passT, n)    n notes of the in-game tune as play_note ($8836) plays them,
+//                                     one call a pass of passT T-states: { edges, T, notes }
+//   MMView.scene(mem, n, opts)        a stretch of play in cavern n from its start, as a recording:
+//                                     { edges, T, frames: [{ t, screen, border }] }, border the
+//                                     colour of the last write to port $FE. opts.keys(k)
+//                                     gives the keys held in pass k (KEYS names), opts.before(P) and
+//                                     opts.each(P, k) poke, opts.passes (default 40) and opts.passT
+//                                     (default 275,444, the mean pass with the tune off) set the
+//                                     time; a death, the cavern's end or the game over is followed
+//                                     to its end (MANDEAD, NXSHEET, ENDGAM) and ends the stretch. A
+//                                     frame of the screen is kept at each pass's end and every
+//                                     69,888 T-states while a sound plays. opts.warm passes (default
+//                                     0) run first, with nobody at the keys and nothing kept, so the
+//                                     screen shows the cavern when the stretch starts: until the
+//                                     first pass copies its picture there, the screen still holds
+//                                     the title screen's. opts.watch(M), when given, is kept with each
+//                                     frame as its v
+//   MMView.KEYS                       the keys a scene can hold: their half-row and bit
+//   MMView.hz(count, turn)            the pitch of a square wave that turns over every count turns
+//                                     of a loop of turn T-states
+//   MMView.Sound                      { play(edges, T) -> Promise of the start time, stop(),
+//                                     now() }: the edges through the site's beeper (SpectrumAY.host)
+(function (root) {
+'use strict';
+const FRAME = 69888, CLOCK = 3500000;
+const SHEET = 0x8407, NOMEN = 0x8457, NOTE_COUNT = 0x845B, MUSIC = 0x845C;
+
+function memory(ram, rom) {
+  const mem = new Uint8Array(0x10000);
+  mem.set(ram.subarray ? ram.subarray(0, 0x10000) : ram);
+  for (let i = 0; i < rom.hex.length / 2; i++) mem[rom.from + i] = parseInt(rom.hex.substr(2 * i, 2), 16);
+  return mem;
+}
+function port(mem) {
+  const M = mem.slice();
+  const P = root.MMPort.makePort(M, { in: () => 0xFF, out: () => {} });
+  return { P, M };
+}
+function finish(gen) {
+  let r;
+  do r = gen.next(); while (!r.done);
+  return r.value;
+}
+// the memory as the title screen leaves it when the demo starts (START, $85CC): its colours for the
+// bottom third of the screen stay through play
+const started = new WeakMap();
+function title(mem) {
+  if (!started.has(mem)) {
+    const { P, M } = port(mem);
+    finish(P.START());
+    started.set(mem, M);
+  }
+  return started.get(mem);
+}
+function cavern(mem, n, opts = {}) {
+  const { P, M } = port(title(mem));
+  M[0x845A] = 0;                         // DEMO: a game, not the demo
+  P.new_game();
+  M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
+  M[MUSIC] |= 2;                         // the tune off: a pass then plays no note
+  finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
+  if (opts.before) opts.before(P);
+  const passes = opts.passes === undefined ? 1 : opts.passes;
+  for (let k = 0; k < passes; k++) {
+    const go = finish(P.pass());
+    if (opts.each) opts.each(P, k, go);
+    if (go !== 'LOOP') break;
+  }
+  return M;
+}
+function record(P, run) {
+  const edges = [], keep = P.io.out;
+  let level = -1;
+  P.T = 0;
+  P.io.out = (port, v, t) => {
+    if ((port & 255) !== 0xFE) return;
+    const b = (v >> 4) & 1;
+    if (b !== level) { edges.push([t, b]); level = b; }
+  };
+  try { run(); } finally { P.io.out = keep; }
+  return { edges, T: P.T };
+}
+function titleTune(mem) {
+  const { P, M } = port(mem);
+  const notes = [];
+  const r = record(P, () => {
+    const g = P.play_tune(0x846E);
+    let iy = 0x846E;
+    notes.push({ t: P.T, len: M[iy], d: M[iy + 1], e: M[iy + 2], keys: [P.piano_key(M[iy + 1]), P.piano_key(M[iy + 2])] });
+    for (let y = g.next(); !y.done; y = g.next()) {
+      iy += 3;
+      if (M[iy] === 0xFF) continue;
+      notes.push({ t: P.T + (M[0x8459] ? 352 : 333), len: M[iy], d: M[iy + 1], e: M[iy + 2], keys: [P.piano_key(M[iy + 1]), P.piano_key(M[iy + 2])] });
+    }
+  });
+  return Object.assign(r, { notes });
+}
+function gameTune(mem, passT, n = 128) {
+  const { P, M } = port(mem);
+  M[NOTE_COUNT] = 0xFF;
+  const notes = [];
+  const r = record(P, () => {
+    for (let k = 0; k < n; k++) {
+      P.T = k * passT;
+      const a = (M[NOTE_COUNT] + 1) & 255;
+      notes.push({ t: P.T, count: M[0x858C + ((a & 0x7E) >> 1)], i: (a & 0x7E) >> 1 });
+      P.play_note();
+    }
+    P.T = n * passT;
+  });
+  return Object.assign(r, { notes });
+}
+// the keys, by the half-row's port high byte and the key's bit in it
+const KEYS = { O: [0xDF, 1], P: [0xDF, 0], SPACE: [0x7F, 0], ENTER: [0xBF, 0], H: [0xBF, 4], A: [0xFD, 0] };
+function scene(mem, n, opts = {}) {
+  const { P, M } = port(title(mem));
+  M[0x845A] = 0; P.new_game();
+  M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
+  M[MUSIC] |= 2;
+  finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
+  if (opts.before) opts.before(P);
+  const passT = opts.passT || 275444, passes = opts.passes || 40;
+  let held = [];
+  P.io.in = port => {
+    let v = 0xFF;
+    const h = (port >> 8) & 255;
+    for (const k of held) { const [row, bit] = KEYS[k]; if ((h & ~row & 255) === 0) v &= ~(1 << bit); }
+    return v;
+  };
+  const frames = [];
+  let base = 0, next = 0;
+  let border = M[0x8073];
+  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border, v: opts.watch ? opts.watch(M) : undefined });
+  const edges = [];
+  let level = -1;
+  P.io.out = (pt, v, t) => {
+    if ((pt & 255) !== 0xFE) return;
+    border = v & 7;
+    const at = base + t;
+    if (at >= next) { snap(at); next = at + FRAME; }
+    const b = (v >> 4) & 1;
+    if (b !== level) { edges.push([at, b]); level = b; }
+  };
+  snap(0);
+  let go = 'LOOP';
+  for (let k = 0; k < passes && go === 'LOOP'; k++) {
+    held = opts.keys ? opts.keys(k) || [] : [];
+    base = k * passT; P.T = 0;
+    go = finish(P.pass());
+    if (opts.each) opts.each(P, k, go);
+    snap(base + Math.max(P.T, passT - 1));
+  }
+  if (go !== 'LOOP') {
+    held = [];
+    base = frames[frames.length - 1].t + 1; P.T = 0; next = base;
+    finish(go === 'MANDEAD' ? P.MANDEAD() : go === 'NXSHEET' ? P.NXSHEET() : P.ENDGAM());
+    snap(base + P.T);
+  }
+  const T = frames[frames.length - 1].t;
+  return { edges, T, frames, go };
+}
+const hz = (count, turn) => CLOCK / (2 * (count || 256) * turn);
+
+// the beeper through the site's model (site/lib/ay.js): its frames are the 128's, so the times scale
+const Sound = (() => {
+  let host = null, started = 0;
+  return {
+    async play(edges, T) {
+      if (typeof root.SpectrumAY === 'undefined') throw new Error('the site\'s sound script (lib/ay.js) is missing');
+      if (host) { try { host.ctx.close(); } catch (e) { /* already closed */ } host = null; }
+      host = await root.SpectrumAY.host({ gain: 0.5, most: Math.ceil(T / FRAME) + 100 });
+      await host.ctx.resume();
+      const SCALE = 70908 / FRAME, frames = [];
+      for (const [t, v] of edges) {
+        const k = Math.floor(t / FRAME);
+        while (frames.length <= k) frames.push([]);
+        frames[k].push(Math.round((t - k * FRAME) * SCALE), 16, v);
+      }
+      while (frames.length * FRAME < T) frames.push([]);
+      frames.push([0, 16, 0]);
+      started = host.ctx.currentTime + 0.05;
+      host.push(frames);
+      return started;
+    },
+    stop() { if (host) { try { host.ctx.close(); } catch (e) { /* already closed */ } host = null; } },
+    now() { return host ? host.ctx.currentTime - started : null; },
+  };
+})();
+
+root.MMView = { FRAME, CLOCK, KEYS, memory, port, finish, title, cavern, scene, record, titleTune, gameTune, hz, Sound };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// Loading the tape: the start of the tape, played on a Spectrum switched on a moment before (site/lib/spectrum-tape.js)
+(() => {
+  const $ = (id) => document.getElementById(id);
+  if (!globalThis.SpectrumTape) { $('tl-stat').textContent = 'The tape is played by the site\'s shared scripts, which the built site serves.'; return; }
+  SpectrumTape.player({ canvas: $('tl-cv'), go: $('tl-go'), stop: $('tl-stop'), status: $('tl-stat'), sound: $('tl-snd'), crt: $('tl-crt'),
+    data: JSON.parse($('tape-load-data').textContent) });
+})();
+</script>
+<script>
+// The widgets below run the Play tab's port (the two blocks above) on the game's memory from the
+// listing, with the ROM's font from #mm-rom.
+const MM = (() => {
+  const $ = (id) => document.getElementById(id);
+  let memory = null;
+  const mem = () => memory || (memory = globalThis.Spectrum
+    ? Spectrum.load('listing.json').then(L => MMView.memory(L.ram, JSON.parse($('mm-rom').textContent)))
+    : Promise.reject(new Error('the site\'s Spectrum script (lib/spectrum.js) is missing')));
+  // a screen's 6,912 bytes, and its border, into a canvas
+  const shown = new Uint8Array(0x10000);
+  function paint(canvas, screen, border) {
+    shown.set(screen, 0x4000);
+    Spectrum.paintScreen(canvas, shown, { border: 16, borderColour: border });
+  }
+  // the time since a sound started, in T-states: the audio clock when it plays, the page's clock when it cannot
+  let t0 = 0, audio = false;
+  async function start(edges, T) {
+    audio = false;
+    try { await MMView.Sound.play(edges, T); audio = true; } catch (e) { t0 = performance.now(); }
+  }
+  const now = () => (audio ? Math.max(0, MMView.Sound.now()) : (performance.now() - t0) / 1000) * MMView.CLOCK;
+  function stop() { MMView.Sound.stop(); audio = false; }
+  return { $, mem, paint, start, now, stop };
+})();
+</script>
+<script>
+// Music: the two tunes, from the port's play_tune and play_note, with the title screen's piano lit
+(() => {
+  const { $, mem, paint, start, now, stop } = MM;
+  const RATE = 50;
+  let tunes = null, raf = 0, ball = null, playing = null, lastNote = -1;
+  const stat = $('mu-stat');
+  async function prepare() {
+    if (tunes) return tunes;
+    const m = await mem();
+    const screen = MMView.title(m).slice(0x4000, 0x5B00);
+    const title = MMView.titleTune(m), game = MMView.gameTune(m, 300862, 128);
+    const cav = MMView.cavern(m, 0, { passes: 1 });
+    const semis = hz => 12 * Math.log2(hz / 16.3516);
+    // the ball's score: each voice's pitch at RATE ticks a second
+    function score(notes, T, pitchesOf, voices) {
+      const n = Math.ceil(T / MMView.CLOCK * RATE), vs = [];
+      for (let v = 0; v < voices; v++) vs.push({ hz: new Float32Array(n), level: new Float32Array(n), start: new Array(n).fill(false) });
+      let i = 0, was = -1;
+      for (let k = 0; k < n; k++) {
+        const t = k / RATE * MMView.CLOCK;
+        while (i + 1 < notes.length && notes[i + 1].t <= t) i++;
+        const hz = pitchesOf(notes[i]);
+        for (let v = 0; v < voices; v++) { vs[v].hz[k] = hz[v]; vs[v].level[k] = 1; vs[v].start[k] = i !== was; }
+        was = i;
+      }
+      return { rate: RATE, voices: vs.map(v => NoteBounce.voice(v)) };
+    }
+    tunes = {
+      title: { rec: title, screen, border: 7,
+        score: () => score(title.notes, title.T, n => [MMView.hz(n.d, 56), MMView.hz(n.e, 56)], 2) },
+      game: { rec: game, screen: cav.slice(0x4000, 0x5B00), border: cav[0x8073],
+        score: () => score(game.notes.filter((n, k) => k === 0 || n.i !== game.notes[k - 1].i), game.T, n => [MMView.hz(n.count, 40)], 1) },
+    };
+    void semis;
+    return tunes;
+  }
+  function drawTitle(tune, k) {
+    const notes = tune.rec.notes;
+    if (k === lastNote && k >= 0) return;
+    lastNote = k;
+    const s = tune.screen.slice();
+    let border = tune.border;
+    if (k >= 0 && k < notes.length) {
+      const [a, b] = notes[k].keys;
+      s[a - 0x4000] = 0x50; s[b - 0x4000] = 0x28; border = b & 7;
+    }
+    paint($('mu-cv'), s, border);
+  }
+  function frame() {
+    const tune = tunes[playing], T = now();
+    if (T >= tune.rec.T) { end(); return; }
+    if (playing === 'title') {
+      const notes = tune.rec.notes;
+      let k = 0;
+      while (k + 1 < notes.length && notes[k + 1].t <= T) k++;
+      drawTitle(tune, k);
+    }
+    if (ball) ball.draw(T / MMView.CLOCK * RATE);
+    stat.textContent = (T / MMView.CLOCK).toFixed(1) + ' s of ' + (tune.rec.T / MMView.CLOCK).toFixed(1) + ' s';
+    raf = requestAnimationFrame(frame);
+  }
+  function end() {
+    cancelAnimationFrame(raf); stop(); playing = null; lastNote = -1;
+    for (const b of [$('mu-title'), $('mu-game')]) b.setAttribute('aria-pressed', 'false');
+    if (tunes) drawTitle(tunes.title, -1);
+    stat.textContent = '';
+  }
+  async function play(which) {
+    end();
+    stat.textContent = 'Working out the notes…';
+    try { await prepare(); } catch (e) { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; return; }
+    const tune = tunes[which];
+    if (globalThis.NoteBounce && !ball) ball = NoteBounce.stage($('mu-ball'), { colors: ['#d04a3a', '#1f9bb0'] });
+    if (ball) ball.score(tune.score());
+    if (which === 'game') paint($('mu-cv'), tune.screen, tune.border);
+    playing = which;
+    $(which === 'title' ? 'mu-title' : 'mu-game').setAttribute('aria-pressed', 'true');
+    await start(tune.rec.edges, tune.rec.T);
+    raf = requestAnimationFrame(frame);
+  }
+  $('mu-title').addEventListener('click', () => play('title'));
+  $('mu-game').addEventListener('click', () => play('game'));
+  $('mu-stop').addEventListener('click', end);
+  // before Play: the title screen with its piano, and the title tune's notes laid out at its start
+  prepare().then(t => {
+    drawTitle(t.title, -1);
+    if (globalThis.NoteBounce && !ball) { ball = NoteBounce.stage($('mu-ball'), { colors: ['#d04a3a', '#1f9bb0'] }); ball.score(t.title.score()); ball.draw(0); }
+  }, () => { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
+})();
+</script>
+<script>
+// Sound: the effects, each a stretch of play run by the port (MMView.scene) with the screen kept in step
+(() => {
+  const { $, mem, paint, start, now, stop } = MM;
+  const stat = $('fx-stat'), cv = $('fx-cv');
+  // Willy put at a cell, standing
+  const place = (row, col) => P => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
+  // every item taken and Willy on the portal
+  const onPortal = P => {
+    const M = P.M;
+    for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0;
+    const c = M[0x80B0] | M[0x80B1] << 8;
+    M[0x8068] = ((c - 0x5C00) >> 5) * 16; M[0x806C] = c & 255; M[0x806D] = c >> 8; M[0x806B] = 0;
+  };
+  const SETUP = {
+    jump: m => MMView.scene(m, 0, { warm: 1, passes: 22, keys: k => k < 2 ? ['SPACE'] : [], watch: M => M[0x806B] === 1 ? 'Jump count ' + M[0x806E] : '' }),
+    fall: m => MMView.scene(m, 0, { warm: 1, passes: 30, before: place(4, 5), watch: M => M[0x806B] > 1 && M[0x806B] < 0xFF ? 'Fall count ' + M[0x806B] : '' }),
+    over: m => MMView.scene(m, 0, { warm: 1, passes: 30, lives: 0, before: place(4, 5) }),
+    bonus: m => MMView.scene(m, 0, { warm: 1, passes: 3, before: onPortal, watch: M => 'Air left: ' + ((M[0x80BC] - 0x24) * 64 + (M[0x80BD] >> 2)) + ' ticks' }),
+    ending: m => MMView.scene(m, 19, { warm: 1, passes: 3, before: onPortal }),
+  };
+  const made = {};
+  let raf = 0, cur = null;
+  function frame() {
+    const T = now(), fr = cur.frames;
+    let k = 0;
+    while (k + 1 < fr.length && fr[k + 1].t <= T) k++;
+    paint(cv, fr[k].screen, fr[k].border);
+    stat.textContent = (fr[k].v ? fr[k].v + ' · ' : '') + (Math.min(T, cur.T) / MMView.CLOCK).toFixed(1) + ' s of ' + (cur.T / MMView.CLOCK).toFixed(1) + ' s';
+    if (T >= cur.T) { end(true); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function end(keep) {
+    cancelAnimationFrame(raf); stop();
+    for (const b of document.querySelectorAll('#fx-bar [data-fx]')) b.setAttribute('aria-pressed', 'false');
+    if (!keep) stat.textContent = '';
+    cur = null;
+  }
+  async function play(b) {
+    end();
+    stat.textContent = 'Running the game…';
+    let m;
+    try { m = await mem(); } catch (e) { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; return; }
+    const name = b.dataset.fx;
+    cur = made[name] || (made[name] = SETUP[name](m));
+    b.setAttribute('aria-pressed', 'true');
+    await start(cur.edges, cur.T);
+    raf = requestAnimationFrame(frame);
+  }
+  for (const b of document.querySelectorAll('#fx-bar [data-fx]')) b.addEventListener('click', () => play(b));
+  $('fx-stop').addEventListener('click', () => end());
+  mem().then(m => { const r = made.jump = SETUP.jump(m); paint(cv, r.frames[0].screen, r.frames[0].border); }, () => {});
+})();
+</script>
+<script>
+// One pass: the port's main loop stopped at each step, with the working copy and the screen drawn
+(() => {
+  const { $, mem, paint } = MM;
+  const STEPS = [
+    [0x870E, 'The pass begins. The working copy still holds the last picture, and the screen shows the same picture.'],
+    [0x8755, 'The clean cavern is copied from the background copy at $7000 and $5E00. Willy, the guardian and the items are gone from the working copy.'],
+    [0x8766, 'move_willy moves Willy, and check_cells draws him into the working copy with draw_willy.'],
+    [0x8769, 'draw_hguardians draws the guardian, with the pixel test that kills Willy.'],
+    [0x8774, 'move_conveyor turns the conveyor on by two pixels, and draw_items draws the keys in their next colour.'],
+    [0x87DC, 'The picture is finished. The 4 KB of pixels and the 512 colours are copied to the screen, and the screen changes all at once.'],
+  ];
+  const want = new Map(STEPS.map(([cp, text], i) => [cp, i]));
+  let shots = null, at = 0;
+  const work = (M) => { const s = M.slice(0x4000, 0x5B00); s.set(M.subarray(0x6000, 0x7000), 0); s.set(M.subarray(0x5C00, 0x5E00), 0x1800); return s; };
+  function show(i) {
+    at = Math.max(0, Math.min(shots.length - 1, i));
+    const s = shots[at];
+    paint($('ps-work'), s.work, s.border); paint($('ps-scr'), s.screen, s.border);
+    $('ps-step').value = at;
+    $('ps-stat').textContent = 'Step ' + (at + 1) + ' of ' + shots.length;
+    $('ps-read').textContent = STEPS[at][1];
+  }
+  mem().then(m => {
+    const { P, M } = MMView.port(MMView.cavern(m, 0, { passes: 20 }));
+    shots = [];
+    const g = P.pass();
+    for (let r = g.next(); ; r = g.next()) {
+      const cp = r.done ? 0x87DC : r.value && r.value.cp;
+      if (want.has(cp) && !shots[want.get(cp)]) shots[want.get(cp)] = { work: work(M), screen: M.slice(0x4000, 0x5B00), border: M[0x8073] };
+      if (r.done || cp === 0x87DC) break;
+    }
+    $('ps-step').max = shots.length - 1;
+    show(0);
+  }, () => { $('ps-read').textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
+  $('ps-next').addEventListener('click', () => shots && show(at + 1));
+  $('ps-back').addEventListener('click', () => shots && show(at - 1));
+  $('ps-step').addEventListener('input', e => shots && show(+e.target.value));
+})();
+</script>
+<script>
+// Jumping: a jump to the right from Central Cavern's floor, a pass at a time, with a dot for each pass
+(() => {
+  const { $, mem, paint } = MM;
+  const cv = $('jp-cv');
+  let passes = null, at = 0, timer = 0, col0 = 0, first = null;
+  function show(i) {
+    at = Math.max(0, Math.min(passes.length - 1, i));
+    const p = passes[at];
+    paint(cv, p.screen, p.border);
+    const g = cv.getContext('2d');
+    for (let k = 0; k <= at; k++) {
+      const q = passes[k], x = 16 + q.col * 8 + 8, y = 16 + q.y / 2 + 8;
+      g.fillStyle = k === at ? '#ffff00' : '#ff40ff';
+      g.fillRect(x - 1, y - 1, 3, 3);
+      if (q.looks) { g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.strokeRect(x - 3.5, y - 3.5, 7, 7); }
+    }
+    $('jp-step').value = at;
+    $('jp-stat').textContent = 'Pass ' + at + ' of ' + (passes.length - 1);
+    $('jp-read').textContent = at === 0 ? 'Willy stands on the floor, before the jump.'
+      : p.air === 1 ? 'Jump count ' + p.jc + ': height ' + p.y + ' (' + (p.dy > 0 ? '+' : '') + p.dy + ' half pixels this pass)' + (p.looks ? '. The game looks for a floor under him here.' : '.')
+      : p.air === 0 && p.looks ? 'Jump count ' + p.looked + ': the game looks for a floor under him, and finds the ledge. He stands at height ' + p.y + ', ' + (passes[0].y - p.y) / 16 + ' cells above the take-off.'
+      : p.air === 0 ? 'Standing, at height ' + p.y + (p.y < passes[0].y ? ': ' + (passes[0].y - p.y) / 16 + ' cells above the take-off.' : '.')
+      : 'Falling, fall count ' + p.air + ', height ' + p.y + '.';
+  }
+  mem().then(m => {
+    passes = [];
+    let y0 = null;
+    MMView.scene(m, 0, { warm: 1, passes: 24, keys: k => k < 1 ? ['SPACE', 'P'] : k < 19 ? ['P'] : [],
+      each: (P, k) => {
+        const M = P.M, y = M[0x8068];
+        if (!passes.length) passes.push({ y: y0, col: col0, air: 0, jc: 0, dy: 0, screen: first, border: M[0x8073] });
+        // the count goes up by one each pass of a jump, and the floor test is made when it reaches 13 or 16
+        const prev = passes[passes.length - 1], looks = prev.air === 1 && (prev.jc === 12 || prev.jc === 15);
+        passes.push({ y, col: M[0x806C] & 31, air: M[0x806B], jc: M[0x806E], dy: y - prev.y,
+          looks, looked: prev.jc + 1, screen: M.slice(0x4000, 0x5B00), border: M[0x8073] });
+      },
+      before: P => { y0 = P.M[0x8068]; col0 = P.M[0x806C] & 31; first = P.M.slice(0x4000, 0x5B00); } });
+    $('jp-step').max = passes.length - 1;
+    show(0);
+  }, () => { $('jp-read').textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
+  $('jp-step').addEventListener('input', e => passes && show(+e.target.value));
+  $('jp-play').addEventListener('click', () => {
+    if (!passes) return;
+    clearInterval(timer);
+    show(0);
+    timer = setInterval(() => { if (at >= passes.length - 1) clearInterval(timer); else show(at + 1); }, 1000 / 11.6);
+  });
+})();
+</script>
+<script>
+// Guardians: Willy in the path of a guardian in The Processing Plant, a pass at a time, enlarged around them,
+// with the pixels of each drawn in its own colour from the frames the game drew them with
+(() => {
+  const { $, mem } = MM;
+  const cv = $('gd-cv'), full = document.createElement('canvas');
+  const X = 20 * 8, Y = 11 * 8, W = 12 * 8, H = 6 * 8;   // the part of the screen shown: columns 20-31, rows 11-16
+  const GUARD = 0x80BE + 3 * 7;                         // the fourth horizontal guardian's record
+  const ME = '#ffffff', IT = '#ff9a1f', BOTH = '#ff2020';
+  let passes = null, at = 0;
+  // the screen pixels a 16 by 16 frame sets: from 32 bytes at f, its top-left pixel at (x, y)
+  function pixels(M, f, x, y) {
+    const out = new Set();
+    for (let r = 0; r < 16; r++) for (let b = 0; b < 16; b++) if (M[f + r * 2 + (b >> 3)] & (0x80 >> (b & 7))) out.add((y + r) * 256 + x + b);
+    return out;
+  }
+  // the picture a pass builds in the working copy, before it reaches the screen
+  const built = M => { const t = M.slice(0x4000, 0x5B00); t.set(M.subarray(0x6000, 0x7000), 0); t.set(M.subarray(0x5C00, 0x5E00), 0x1800); return t; };
+  function show(i) {
+    at = Math.max(0, Math.min(passes.length - 1, i));
+    const p = passes[at];
+    MM.paint(full, p.screen, p.border);
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(full, 16 + X, 16 + Y, W, H, 0, 0, W, H);
+    for (const [set, colour] of [[p.me, ME], [p.it, IT]]) for (const q of set) {
+      g.fillStyle = set === p.it && p.me.has(q) ? BOTH : colour;
+      g.fillRect(q % 256 - X, Math.floor(q / 256) - Y, 1, 1);
+    }
+    $('gd-step').value = at;
+    $('gd-stat').textContent = 'Pass ' + (at + 1) + ' of ' + passes.length;
+    // each is drawn in a square of 16 by 16 pixels from the left edge of its cell
+    const cells = Math.abs(p.gcol - p.wcol);
+    let near = 99;
+    for (const q of p.it) for (const r of p.me) if (Math.floor(q / 256) === Math.floor(r / 256)) near = Math.min(near, Math.abs(q % 256 - r % 256));
+    const gap = near === 99 ? '' : ' The nearest two pixels of theirs on one row are ' + near + (near === 1 ? ' pixel' : ' pixels') + ' apart.';
+    $('gd-read').textContent = p.dead ? 'A pixel of the guardian falls on a pixel of Willy (red). He dies on this pass.'
+      : (cells < 2 ? 'The two 16 by 16 squares overlap by ' + (2 - cells) * 8 + ' pixels, but no pixel of the guardian has met a pixel of Willy, so he lives.'
+      : cells === 2 ? 'The two squares touch, side by side.' : 'The guardian\'s square is ' + (cells - 2) * 8 + ' pixels from Willy\'s.') + gap;
+  }
+  mem().then(m => {
+    passes = [];
+    MMView.scene(m, 5, { passes: 40,
+      before: P => { const M = P.M, a = 0x5C00 + 13 * 32 + 29; M[0x8068] = 13 * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; },
+      each: (P, k, go) => {
+        const M = P.M, dead = go === 'MANDEAD';
+        // Willy's frame (draw_willy) and the guardian's (draw_hguardians), where this pass drew them
+        const me = pixels(M, 0x8200 | (M[0x806A] & 1) << 7 | (M[0x8069] & 3) << 5, (M[0x806C] & 31) * 8, M[0x8068] >> 1);
+        const lo = M[GUARD + 1], it = pixels(M, 0x8100 | M[GUARD + 4] << 5, (lo & 31) * 8, ((M[GUARD + 3] === 0x68 ? 8 : 0) + (lo >> 5)) * 8);
+        passes.push({ screen: dead ? built(M) : M.slice(0x4000, 0x5B00), border: M[0x8073], dead, me, it,
+          wcol: M[0x806C] & 31, gcol: lo & 31 });
+      } });
+    $('gd-step').max = passes.length - 1;
+    show(0);
+  }, () => { $('gd-read').textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
+  $('gd-next').addEventListener('click', () => passes && show(at + 1));
+  $('gd-back').addEventListener('click', () => passes && show(at - 1));
+  $('gd-step').addEventListener('input', e => passes && show(+e.target.value));
+})();
+</script>
+<script>
+// The special caverns: each run by the port from its start, at the game's pace with the tune off
+(() => {
+  const { $, mem, paint } = MM;
+  const cv = $('sp-cv');
+  const TEXT = {
+    4: 'Eugene\'s Lair, with every item taken: Eugene goes down to the portal and stays there.',
+    7: k => k < 20 ? 'Willy stands on the right switch first. The game does not test it until the left switch is flipped, so it stays up and Kong stays.'
+      : k < 40 ? 'Willy stands on the left switch. It flips, and the wall on the right opens one pixel row a pass. Once it is open, one guardian walks on through the gap.'
+      : k < 66 ? 'Willy stands on the right switch again. Now it flips, and Kong falls: 100 points a pass.'
+      : 'Kong has gone. The right switch did nothing until the left one was flipped.',
+    13: 'Skylab Landing Bay: three Skylabs fall, break up and start again in a new column.',
+    18: k => k < 40 ? 'Solar Power Generator: Willy stands in the beam. His two cells in its column take 8 ticks of air a pass, and the normal tick makes 9, so the air bar shortens 9 times as fast.'
+      : 'Willy is back at his start, out of the beam, and the air goes down one tick a pass. The beam turns to the side where a guardian meets it.',
+  };
+  // Willy put at a cell, standing: on a switch for one pass, and otherwise where nothing reaches him
+  const at = (P, row, col) => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
+  const POKE = {
+    4: { before: P => { const M = P.M; for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0; at(P, 3, 25); } },
+    // the right switch first, then the left, then the right again; out of every path between
+    7: { before: P => at(P, 0, 18),
+         each: (P, k) => { const on = k % 20 < 11 && k < 60, safe = k % 20 === 11 && k < 60;
+           if (on) at(P, 0, k >= 20 && k < 40 ? 6 : 18); else if (safe) at(P, 13, 12); } },
+    // in the beam for 40 passes, then back where he starts
+    18: { before: P => { P.start = [P.M[0x8068], P.M[0x806C], P.M[0x806D]]; at(P, 3, 23); },
+          each: (P, k) => { if (k === 39) { [P.M[0x8068], P.M[0x806C], P.M[0x806D]] = P.start; P.M[0x806B] = 0; } } },
+  };
+  const made = {};
+  let timer = 0;
+  async function run(b) {
+    clearInterval(timer);
+    for (const x of document.querySelectorAll('#sp-bar [data-sp]')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    let m;
+    try { m = await mem(); } catch (e) { $('sp-read').textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; return; }
+    const n = +b.dataset.sp;
+    if (!made[n]) {
+      const fr = [];
+      const poke = POKE[n] || {};
+      MMView.scene(m, n, { passes: 160, before: poke.before,
+        each: (P, k) => { if (poke.each) poke.each(P, k); fr.push({ screen: P.M.slice(0x4000, 0x5B00), border: P.M[0x8073] }); } });
+      made[n] = fr;
+    }
+    const fr = made[n], say = k => { const t = typeof TEXT[n] === 'function' ? TEXT[n](k) : TEXT[n]; if ($('sp-read').textContent !== t) $('sp-read').textContent = t; };
+    let k = 0;
+    paint(cv, fr[0].screen, fr[0].border); say(0);
+    timer = setInterval(() => { k = (k + 1) % fr.length; paint(cv, fr[k].screen, fr[k].border); say(k); }, 1000 / 12.7);
+  }
+  for (const b of document.querySelectorAll('#sp-bar [data-sp]')) b.addEventListener('click', () => run(b));
+  mem().then(() => run(document.querySelector('#sp-bar [data-sp]')), () => {});
+})();
+</script>
