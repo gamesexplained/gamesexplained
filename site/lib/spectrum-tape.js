@@ -16,6 +16,9 @@
 // screen the builder's run gave, and a game's test holds its page to the same hashes.
 //
 // The data (a JSON object, in a <script type="application/json"> on the page):
+//   model   48, or 128 for a tape that loads on the Spectrum 128: then the machine is the 128 (its
+//           frame, its clock of 3.5469 MHz, its eight banks and two ROMs), the tape's T-states are
+//           scaled from the TZX's 3.5 MHz to it, and the addresses below are as noted for the 128
 //   tape    the excerpt as blocks, in the TZX's own terms: { pilot: [length, count], sync: [a, b],
 //           bits: [zero, one], last, pause, data } for a block with a pilot tone (TZX blocks $10 and
 //           $11), { bits, last, pause, data } for pure data ($14), { tone: [length, count] } ($12),
@@ -24,15 +27,22 @@
 //   cut     where the tape stops, in T-states from its start: no edge after it is played
 //   start   the machine's T-state at the page's first frame (T-states since it was switched on)
 //   tapeAt  the T-state at which the tape starts to play; end, the T-state at which the page stops
-//   screen  the 6,912 bytes of screen memory at start, base64; border, its border colour
+//   screen  the 6,912 bytes of screen memory at start, base64 (on the 128, of the bank shown); border,
+//           its border colour; paging, on the 128, the value of $7FFD then
 //   events  what the ROM's BASIC does between the live stretches, flattened in threes: the T-states
 //           since the previous event, an address and a value. Address 0 is a write to the ULA's port
-//           (the border in bits 0-2, the speaker in bit 4); any other is a change to screen memory
+//           (the border in bits 0-2, the speaker in bit 4); any other is a change to screen memory.
+//           On the 128, address 1 is a change to the paging, its new value of $7FFD, and a screen address is the
+//           bank's number times $4000 plus the offset in it: $14000 up is bank 5, $1C000 up bank 7
 //   live    the live stretches: { at, regs, ram, stop }: the T-state at which it starts, the processor's
 //           registers then (kit/spectrum/machine.js's save() names), the bytes of memory it reads that
 //           it did not write itself, as [address, base64] runs, and the address at which it ends, or
-//           null for one that lasts to end
+//           null for one that lasts to end. On the 128 it has paging too, the value of $7FFD then, and
+//           an address is a bank's number times $4000 plus the offset in it, as for the events
 //   rom     { excerpt: [[address, hex], ...], about }: the ROM's bytes the live stretches run and read,
+//           on the 128 at their offset in its two ROMs, ROM 0 then ROM 1; and blank, [[from, to], ...]
+//           (to not included), the ROM's bytes a live stretch reads only to copy into the ROM itself,
+//           where the write is lost, which the page reads as 0,
 //           and which ROM they come from (its name, its file's SHA-1, the address ranges)
 //   about   which tape the excerpt comes from (its file's name and SHA-256) and where it is cut
 //
@@ -43,7 +53,13 @@
 // every game page has.
 globalThis.SpectrumTape = (function () {
   'use strict';
-  const TPS = 3.5e6, FRAME = 69888, LINE = 224, TOP = 64 * LINE;   // the screen's first pixel, T-states into the frame
+  // Each machine's clock, frame, line and the T-state of the screen's first pixel in its frame.
+  const MODEL = {
+    48: { TPS: 3.5e6, FRAME: 69888, LINE: 224, TOP: 64 * 224 },
+    128: { TPS: 3546900, FRAME: 70908, LINE: 228, TOP: 63 * 228 },
+  };
+  const { TPS, FRAME } = MODEL[48];
+  const model = (D) => MODEL[D.model === 128 ? 128 : 48];
 
   function unbase64(s) {
     if (typeof atob === 'function') return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -80,6 +96,13 @@ globalThis.SpectrumTape = (function () {
     return { edges: Float64Array.from(kept), end: Math.min(t, cut) };
   }
 
+  // The tape's edges in the machine's T-states, from the tape's start: the TZX counts at 3.5 MHz, and
+  // the 128 runs at 3.5469.
+  function tapeEdges(blocks, cut, m = 48) {
+    const k = MODEL[m === 128 ? 128 : 48].TPS / 3.5e6, E = signal(blocks, cut).edges;
+    return k === 1 ? E : E.map((e) => Math.round(e * k));
+  }
+
   // The events, unflattened: T-states made absolute.
   function events(D) {
     const n = D.events.length / 3, T = new Float64Array(n), A = new Int32Array(n), V = new Uint8Array(n);
@@ -89,26 +112,36 @@ globalThis.SpectrumTape = (function () {
   }
 
   // The machine and its timeline. advance(t) runs it to T-state t; ula holds the ULA writes since the
-  // last trim, [T-state, value], and screen memory is ram's $4000-$5AFF.
+  // last trim, [T-state, value], and screen() is the screen memory shown, 6,912 bytes.
   class Load {
     constructor(D, M = globalThis.SpectrumMachine) {
-      this.D = D;
-      this.tape = signal(D.tape, D.cut);
+      this.D = D; this.M = M;
+      this.is128 = D.model === 128;
+      this.tape = { edges: tapeEdges(D.tape, D.cut, D.model) };
       this.ev = events(D);
-      const rom = new Uint8Array(0x4000), ranges = [];
-      for (const [a, h] of D.rom.excerpt) { const b = unhex(h); rom.set(b, a); ranges.push([a, a + b.length]); }
-      this.m = new M.Machine({ ram: new Uint8Array(0x10000), rom, romRanges: ranges, regs: { pc: 0 } });
-      const m = this.m, cpu = m.cpu, inner = m.portIn.bind(m), out = m.portOut.bind(m);
-      m.portIn = (port) => { const v = inner(port); return port & 1 ? v : (v & ~0x40) | (this.level(cpu.tstates) << 6); };
-      m.portOut = (port, v) => { if (!(port & 1)) this.ula.push([cpu.tstates, v]); out(port, v); };
+      this.rom = new Uint8Array(this.is128 ? 0x8000 : 0x4000); this.ranges = [];
+      for (const [a, h] of D.rom.excerpt) { const b = unhex(h); this.rom.set(b, a); this.ranges.push([a, a + b.length]); }
+      for (const [f, t] of D.rom.blank || []) this.ranges.push([f, t]);   // read as 0
       this.reset();
     }
     reset() {
-      const D = this.D, ram = this.m.ram;
-      ram.fill(0, 0x4000); ram.set(unbase64(D.screen), 0x4000);
+      const D = this.D;
+      this.m = new this.M.Machine({ ram: new Uint8Array(0x10000), rom: this.rom, romRanges: this.ranges, regs: { pc: 0 },
+        model: this.is128 ? 128 : 48 });
+      const m = this.m, cpu = m.cpu, inner = m.portIn.bind(m), out = m.portOut.bind(m);
+      m.portIn = (port) => { const v = inner(port); return port & 1 ? v : (v & ~0x40) | (this.level(cpu.tstates) << 6); };
+      m.portOut = (port, v) => { if (!(port & 1)) this.ula.push([cpu.tstates, v]); out(port, v); };
+      if (this.is128) this.page(D.paging || 0);
+      this.screen().set(unbase64(D.screen));
       this.T = D.start; this.ula = []; this.before = D.border;   // before: the port's value before ula's first write
       this.e = 0; this.li = 0; this.seg = null; this.edge = 0; this.done = false;
     }
+    // The screen shown, as a view of its memory.
+    screen() { return this.is128 ? this.m.bank(this.m.screen).subarray(0, 6912) : this.m.ram.subarray(0x4000, 0x5B00); }
+    // Write $7FFD on the 128, lock or not: the state it is set to was the machine's.
+    page(v) { this.m.paging &= ~0x20; this.m.page(v); }
+    // A byte of memory by its address in the data: the 128's are a bank's number times $4000 plus the offset.
+    poke(a, v) { if (this.is128) this.m.bank(a >> 14)[a & 0x3FFF] = v; else this.m.ram[a] = v; }
     // The tape's level at T-state t: the edges before it, counted. t only grows between resets.
     level(t) {
       t -= this.D.tapeAt;
@@ -119,7 +152,11 @@ globalThis.SpectrumTape = (function () {
     }
     begin(s) {
       const m = this.m, cpu = m.cpu, { tstates, bus, intPending, ...regs } = s.regs;
-      for (const [a, b64] of s.ram) m.ram.set(unbase64(b64), a);
+      if (this.is128) this.page(s.paging);
+      for (const [a, b64] of s.ram) {
+        const b = unbase64(b64);
+        if (this.is128) for (let i = 0; i < b.length; i++) this.poke(a + i, b[i]); else m.ram.set(b, a);
+      }
       cpu.setRegs(regs); cpu.tstates = tstates; cpu.bus = bus; m.intPending = !!intPending;
       m.hooks = {};
       if (s.stop !== null) m.hooks[s.stop] = () => true;
@@ -140,7 +177,7 @@ globalThis.SpectrumTape = (function () {
         const nextEv = this.e < ev.n ? ev.T[this.e] : Infinity;
         if (nextEv <= t && nextEv < nextLive) {
           const a = ev.A[this.e], v = ev.V[this.e];
-          if (a === 0) this.ula.push([nextEv, v]); else m.ram[a] = v;
+          if (a === 0) this.ula.push([nextEv, v]); else if (a === 1) this.page(v); else this.poke(a, v);
           this.T = Math.max(this.T, nextEv); this.e++;
         } else if (nextLive <= t) {
           this.begin(D.live[this.li++]); this.T = Math.max(this.T, cpu.tstates);
@@ -157,15 +194,18 @@ globalThis.SpectrumTape = (function () {
   }
 
   // Frame k as RGBA pixels: the screen as it stands, and the border as the ULA drew it line by line,
-  // each write to the port taking effect from its T-state: a frame of 69,888 T-states, 224 to a line,
-  // the screen's first pixel at T-state 14,336 and a pixel half a T-state wide. border is the number of
-  // border pixels around the screen. The ULA's writes must run to the frame's end.
+  // each write to the port taking effect from its T-state: on the 48K a frame of 69,888 T-states, 224
+  // to a line, the screen's first pixel at T-state 14,336 (on the 128, 70,908, 228 and 14,364), and a
+  // pixel half a T-state wide. border is the number of border pixels around the screen. The ULA's
+  // writes must run to the frame's end.
   let RGB = null;
   function framePixels(load, k, border = 32) {
-    const S = globalThis.Spectrum, F = k * FRAME;
+    const S = globalThis.Spectrum, { FRAME, LINE, TOP } = model(load.D), F = k * FRAME;
     RGB = RGB || S.PAL.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
     load.trim(F);
-    const img = S.screenPixels(load.m.ram, { border, borderColour: load.before & 7, phase: (k >> 4) & 1 });
+    let mem = load.m.ram;
+    if (load.is128) { mem = load.scr || (load.scr = new Uint8Array(0x5B00)); mem.set(load.screen(), 0x4000); }
+    const img = S.screenPixels(mem, { border, borderColour: load.before & 7, phase: (k >> 4) & 1 });
     const { width, height, data } = img, W = load.ula;
     let i = 0, colour = load.before & 7;
     for (let y = 0; y < height; y++) {
@@ -186,7 +226,7 @@ globalThis.SpectrumTape = (function () {
   // events, as the ROM clicks for a key. The live stretches leave the speaker alone (the builder checks).
   // Each sample is the average of the two square waves over its time, then a gentle low-pass.
   function audio(D, rate) {
-    const n = Math.ceil((D.end - D.start) / TPS * rate), out = new Float32Array(n), step = TPS / rate;
+    const { TPS } = model(D), n = Math.ceil((D.end - D.start) / TPS * rate), out = new Float32Array(n), step = TPS / rate;
     const add = (edges, high, amp) => {        // edges: absolute T-states at which the wave turns over
       let level = high ? 1 : -1, e = 0;
       while (e < edges.length && edges[e] <= D.start) { level = -level; e++; }
@@ -197,7 +237,7 @@ globalThis.SpectrumTape = (function () {
         out[i] += amp * (acc + (b - at) * level) / step;
       }
     };
-    const tape = signal(D.tape, D.cut).edges.map((t) => t + D.tapeAt);
+    const tape = tapeEdges(D.tape, D.cut, D.model).map((t) => t + D.tapeAt);
     add(tape, 0, 0.3);
     const ev = events(D), speaker = []; let bit = 0;
     for (let i = 0; i < ev.n; i++) if (ev.A[i] === 0 && ((ev.V[i] >> 4) & 1) !== bit) { bit ^= 1; speaker.push(ev.T[i]); }
@@ -211,7 +251,7 @@ globalThis.SpectrumTape = (function () {
   const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
   function player({ canvas, go, stop, status, sound, crt, data: D }) {
-    const load = new Load(D), ctx2d = canvas.getContext('2d');
+    const load = new Load(D), ctx2d = canvas.getContext('2d'), { TPS, FRAME } = model(D);
     canvas.style.imageRendering = 'pixelated';
     let raf = 0, shown = -1, ac = null, gain = null, src = null, buf = null, t0 = 0, playing = false, soundOn = true;
     const total = (D.end - D.start) / TPS;
@@ -260,5 +300,5 @@ globalThis.SpectrumTape = (function () {
     return { start, reset, load, seconds: total };
   }
 
-  return { TPS, FRAME, signal, events, Load, framePixels, audio, player, unbase64 };
+  return { TPS, FRAME, MODEL, model, signal, tapeEdges, events, Load, framePixels, audio, player, unbase64 };
 })();
