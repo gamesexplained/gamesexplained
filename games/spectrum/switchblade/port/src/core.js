@@ -21,7 +21,7 @@
 //   ({ halt: true } after a HALT, a bare yield for each turn of a polling loop, { cp: a } at a
 //   checkpoint of the main loop), and is called with yield*. P.GEN lists them.
 // - The game's jumps out of the middle of play (a game over, a quit) reset the stack and jump to
-//   the title: the port throws P.TITLE, and P.program catches it and enters the title afresh.
+//   the title: the port throws P.goto(a), and P.program (g-title.js) catches it and goes on at a.
 // - A byte the interrupt writes and the main program reads is read through P.irqByte(a): on the
 //   page that is M[a]; in the lockstep it is what the game's code read there.
 (function (root) {
@@ -57,7 +57,8 @@ class Banks {
 }
 
 function makePort(M, io, opts = {}) {
-  const P = { M, GEN: new Set(), CODE: {}, CODE4: {}, TITLE: { title: true, toString: () => 'to the title' } };
+  const P = { M, GEN: new Set(), CODE: {}, CODE4: {} };
+  P.goto = a => ({ goto: a, toString: () => 'to $' + a.toString(16).toUpperCase() });
   const IO = Object.assign({}, io);
   Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
     set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });

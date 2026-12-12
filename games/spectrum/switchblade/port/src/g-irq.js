@@ -69,7 +69,7 @@
     return [d & 255, e & 255];
   };
   const rra = (a, cf) => [(a >> 1) | (cf ? 0x80 : 0), !!(a & 1)];
-  P.def(0x850C, 'read_direction', r => P.read_direction_a({ a: M[0x850D], d: r.d, e: r.e }));
+  P.def(0x850C, 'read_direction', r => P.read_direction_a({ a: P.irqByte(0x850D), d: r.d, e: r.e }));
   P.def(0x850E, 'read_direction_a', r => {
     let a = r.a & M[0x850F];
     if (a === M[0x8511]) return { cf: false, zf: true, a, d: r.d, e: r.e };
@@ -84,14 +84,26 @@
     return { cf: true, d, e, de: d << 8 | e, a };
   }, false);
 
-  // read_controls ($8529): the cursor keys (the joystick menu's choice 4 wrote this code): A bit 0
-  // fire (0), bit 1 left (5, or 9), bit 2 right (8), bit 3 up (7), bit 4 down (6), each 0 when
-  // held; Z when fire is held.
-  P.def(0x8529, 'read_controls', () => {
-    let a = P.io.in(0xF7FE) | 0xEF;
+  // read_controls ($8529): the controls, as the joystick menu's choice wrote this code (its four
+  // forms told apart by their bytes): Z when fire is held, and A the bits read, each 0 when held.
+  // The cursor keys (4): bit 0 fire (0), bit 1 left (5, or 9), bit 2 right (8), bit 3 up (7), bit
+  // 4 down (6). A row of the keyboard read whole (Sinclair 1 and 2: LD A,row; IN A,($FE); BIT n,A)
+  // or the Kempston interface's port $1F inverted (IN A,($1F); CPL; BIT 4,A).
+  P.def(0x8529, 'read_controls', r => {
+    const bit = op => (op - 0x47) >> 3;
+    if (M[0x8529] === 0xDB && M[0x852A] === 0x1F) {
+      const a = ~P.io.in(((r.a || 0) << 8) | 0x1F) & 255;
+      return { a, zf: !(a >> bit(M[0x852D]) & 1) };
+    }
+    if (M[0x8529] === 0x3E && M[0x852D] === 0xCB) {
+      const a = P.io.in(M[0x852A] << 8 | M[0x852C]);
+      return { a, zf: !(a >> bit(M[0x852E]) & 1) };
+    }
+    if (M[0x8529] !== 0x3E || M[0x852D] !== 0xF6) throw new Error('read_controls: code at $8529 not one of the menu\'s');
+    let a = P.io.in(M[0x852A] << 8 | 0xFE) | M[0x852E];
     for (let i = 0; i < 3; i++) a = (a >> 1 | (a & 1) << 7) & 255;
     const c = a;
-    a = P.io.in(0xEFFE) & c;
+    a = P.io.in(M[0x8534] << 8 | 0xFE) & c;
     return { a, c, zf: !(a & 1) };
   });
 
@@ -113,7 +125,7 @@
     for (;;) {
       let a = M[0x8452];
       if (a === 0xFF) {
-        if (M[0xC006]) P.stop_tune({});
+        if (M[0xC006]) P.silence({});
         break;
       }
       M[0x8452] = 0xFE;
@@ -143,14 +155,5 @@
   });
   // print_sound_choice ($85B3): MUSIC or SOUND FX printed on the title, by $8455.
   P.def(0x85B3, 'print_sound_choice', () => P.print_string({ hl: M[0x8455] & 1 ? 0x8225 : 0x821E }), false);
-
-  // sound_init ($85C5): bank 4 paged in (and kept at $8450 meanwhile), the driver's own start
-  // (driver_init), bank 0 paged back.
-  P.def(0x85C5, 'sound_init', () => {
-    P.io.out(0x7FFD, 0x14); M[0x8450] = 0x14;
-    P.driver_init({});
-    P.io.out(0x7FFD, 0x10); M[0x8450] = 0x10;
-    return { a: 0x10, bc: 0x7FFD };
-  });
 };
 })(typeof window !== 'undefined' ? window : globalThis);

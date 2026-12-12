@@ -5,10 +5,10 @@
 (root.SBGroups = root.SBGroups || {}).text = P => {
   const M = P.M;
 
-  // wait_title ($831A): the title's objects run for a while (run_until_settled with A = 4), then
+  // wait_title ($831A): the title's objects run for a while (message_start with A = 4), then
   // up to $28 times five frames for fire; Z when fire was pressed.
   P.def(0x831A, 'wait_title', function* () {
-    yield* P.run_until_settled({ a: 4 });
+    yield* P.message_start({ a: 4 });
     return yield* P.wait_fire({});
   });
   // $831F: H = $28 turns; $8321: H turns as given. Five frames a turn, fire checked first.
@@ -17,7 +17,7 @@
     let h = r.h;
     for (;;) {
       const z = P.read_controls({}).zf;
-      for (let b = 5; b; b--) yield { halt: true };
+      for (let b = 5; b; b--) yield { halt: true, at: 0x8328 };
       if (z) return { zf: true, h, b: 0 };
       h = (h - 1) & 255;
       if (h) continue;

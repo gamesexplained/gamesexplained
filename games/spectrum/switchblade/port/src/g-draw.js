@@ -6,6 +6,7 @@
 (root.SBGroups = root.SBGroups || {}).draw = P => {
   const M = P.M;
   const rlc = v => ((v << 1) | (v >> 7)) & 255, rrc = v => ((v >> 1) | (v << 7)) & 255;
+  const ST = (a, v) => P.store(a, v & 255);
 
   // big_object ($872B): run_object's way for an object of type $25 (the dissolving picture):
   // drawn each pass (draw_big); once its word timer has run out, the mask at $878F counts down,
@@ -16,13 +17,13 @@
     if (!(M[iy + 0x10] & 0x20)) { P.draw_big({ iy }); return {}; }
     const a = (M[0x878F] - 1) & 255;
     M[0x878F] = a;
-    if (!(a & 0x0F)) M[0x8454] = 4;
+    if (!(a & 0x0F)) ST(0x8454, 4);
     P.draw_big({ iy });
     if (a) return {};
     M[iy + 2] = 0;
     yield* P.delay_bc({ bc: 0 });
     P.r_9962({ iy });
-    M[0x6652] |= 0x40;
+    ST(0x6652, P.irqByte(0x6652) | 0x40);
     P.print_string({ hl: 0x82E0 });
     return {};
   });
