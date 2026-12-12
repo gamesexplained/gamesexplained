@@ -1,0 +1,385 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: discoveries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 18px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+h3{font-size:19px;margin:22px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.scr{background:#000;border-radius:6px;line-height:0;overflow:hidden}
+.scr canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pix{image-rendering:pixelated}
+.out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);min-height:1.4em;margin-top:8px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: discoveries</h1>
+  <p class="sub">What the code does that the instructions leave out: a hero who gives up if nobody plays him, parcels that come in a fixed order, a table of random numbers that is really a picture, and a write into the ROM every morning.</p>
+</header>
+<main class="wrap">
+
+<section id="giving-up">
+  <p class="fig">01 · Morale</p>
+  <h2 class="t">Secret: Left alone, the hero gives up on the sixth morning</h2>
+  <p class="lede">Each new day takes 25 from the hero's morale, and only a step towards escape gives any back. A game left running with nobody at the keys keeps to the timetable for five days. On the sixth morning the game shows MORALE IS ZERO and takes the controls away.</p>
+  <div class="plate">
+    <canvas id="gu-chart" style="width:100%;display:block" aria-label="Morale and score at each new day of a game nobody plays"></canvas>
+    <p class="cap">A game started at TIME TO WAKE UP on the first morning and left without a key pressed, run on the kit's model of the Spectrum: the hero's morale, and the score under it, at the start and at each ANOTHER DAY DAWNS after it. The sixth morning comes 44,343 passes of the main loop after the start, about 70 minutes of play.</p>
+  </div>
+  <p>Morale starts at 112, the top of the flagpole. The new day's event (<code>$A1D3</code>) takes 25, so the mornings leave 87, 62, 37 and 12, and the sixth leaves 0. Below 2 the game takes the controls away for good (<a href="index.html#morale">How it works, morale</a>): the hero goes on living by the timetable, and the player can only watch.</p>
+  <p>The score goes up all the same, by 7 or 8 points a day. The game gives a point each time the hero walks into a room (<code>$6917</code>), and the timetable walks him through the same doors every day.</p>
+</section>
+
+<section id="parcels">
+  <p class="fig">02 · Red Cross parcels</p>
+  <h2 class="t">Secret: The Red Cross parcels come in a fixed order, on the same morning tick</h2>
+  <p class="lede">The instructions say that "Red Cross parcels and other goodies will arrive randomly throughout the game". In the code a parcel arrives at tick 12 of the morning, only after the last one has been opened, and always holds the same item next.</p>
+  <div class="plate">
+    <div id="pa-items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px"></div>
+    <p class="cap">The four items a parcel can hold, in the order the game offers them (the list at <code>$A25F</code>), drawn from the game's own pictures in the colours the hands panel gives them.</p>
+  </div>
+  <p>The parcel is item 12. At tick 12 of each day (<code>$A228</code>) the game looks at where it is. If it is still in the camp, unopened, nothing happens. Otherwise the game takes the first of the purse, the wire snips, the bribe and the compass that is not in play, puts it in the parcel, and puts the parcel in room 20, with RED CROSS PARCEL on the message line. When all four are in play, no parcel comes.</p>
+  <p>The four have no home to go back to (<code>$CD6A</code>). A guard who finds one out of place takes it out of play, so the next parcel brings it back. In a game nobody plays, the first morning's parcel holds the purse and stays in room 20, unopened, and no other parcel comes in the five days.</p>
+</section>
+
+<section id="random">
+  <p class="fig">03 · Wandering</p>
+  <h2 class="t">Secret: The random numbers are part of a picture, so one place in eight is hardly ever visited</h2>
+  <p class="lede">The dogs on their rounds, and the guards and prisoners who keep the timetable, wander between events among groups of eight places. The game picks each next place with a random number, and the numbers are the bytes of the tile pictures at <code>$9000</code>.</p>
+  <div class="plate">
+    <canvas id="rn-chart" style="width:100%;display:block" aria-label="How often each of the eight places of a group is chosen"></canvas>
+    <p class="cap">For each of the eight places in a group: the share of the 256 bytes at <code>$9000</code> to <code>$90FF</code> that choose it, read from the game's own tiles (blue), and the share of the 2,250 places chosen in one day of a game nobody plays, counted on the kit's model of the Spectrum (orange).</p>
+  </div>
+  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>$C651</code>). In the pictures a byte ending in 001 is rare: one in 256. So the second place of every group is chosen once for every 66 times the first is. The dogs' places 1 and 25 and the timetable's places 9, 17 and 57 are the camp's quiet corners.</p>
+  <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas's annotated disassembly</a> of the game noted where the numbers come from.</p>
+</section>
+
+<section id="beds">
+  <p class="fig">04 · Wake-up</p>
+  <h2 class="t">Bug: Every morning the game wakes a seventh prisoner whose bed is in the ROM</h2>
+  <p class="lede">At TIME TO WAKE UP the game empties the beds of the six prisoners in rooms 3 and 5. Its loop runs seven times, and the seventh time it writes to an address in the Spectrum's ROM.</p>
+  <div class="plate">
+    <table><thead><tr><th>Turn</th><th>Address read from the list</th><th>What is there</th></tr></thead><tbody id="bd-rows"></tbody></table>
+    <p class="cap">The list of beds at <code>$6B79</code> and the two bytes after it, read as <code>wake_up</code> (<code>$A2C1</code>) reads them. On the second morning of a game nobody plays, the game wrote object 9, an empty bed, to these seven addresses, in this order.</p>
+  </div>
+  <p>The list holds six addresses, each the place in a room's description where a bed's object number is kept. The loop counts seven, so its last turn reads the two bytes after the list, which are the first two bytes of the rooms' shapes at <code>$6B85</code>, and writes to <code>$1A42</code>. That address is in the ROM, which cannot be written, so nothing changes and nothing shows on the screen. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
+</section>
+
+<section id="fuller">
+  <p class="fig">05 · Controls</p>
+  <h2 class="t">Secret: The game has a routine for a fourth joystick that the menu never offers</h2>
+  <p class="lede">The menu offers the keyboard and three joysticks: Kempston, Sinclair and Protek. A routine for a fourth joystick, the Fuller interface, sits among them in memory.</p>
+  <table><thead><tr><th>In memory</th><th>Reads</th><th>On the menu</th></tr></thead><tbody id="fu-rows"></tbody></table>
+  <p>The menu's list of routines (<code>$F43D</code>) has four addresses. When the player presses 0 the menu copies the chosen routine to <code>$F075</code>, where the game calls it. The Fuller routine at <code>$FEA3</code> reads its joystick from port <code>$7F</code>. No instruction or table in the game refers to it. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
+</section>
+
+<section id="font">
+  <p class="fig">06 · The font</p>
+  <h2 class="t">Secret: The game's font has no letter O</h2>
+  <p class="lede">The font at <code>$A69E</code> has 37 characters: the digits, 25 letters, a space and a full stop. Every O in the game's messages is the digit 0.</p>
+  <div class="plate">
+    <canvas id="ft-chars" style="width:100%;max-width:1000px;height:auto;display:block;background:#000;image-rendering:pixelated" aria-label="The game's 37 characters"></canvas>
+    <canvas id="ft-msg" style="width:100%;max-width:470px;height:auto;display:block;margin-top:12px;background:#000;image-rendering:pixelated" aria-label="A message in the game's font"></canvas>
+    <p class="cap">The font, drawn from the game's bytes, with the 0 in orange, and the message THE DOOR IS LOCKED, with each 0 that stands for an O picked out the same way.</p>
+  </div>
+  <p>The messages and the score are both written as numbers into this font. The letters run from A to N and then from P to Z, and without an O the font is eight bytes shorter.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script type="application/json" id="tg-mem">{"9000":"cEAAAAAAAAACQAMPO3xwQAAAAAADDDBAMPCw8PDQ8PADDDDACCAs0/DQ8PDwsPDM/zwDjT/c8MAvz/f/3//v/S/LL++v7e/v76/v4+wvze/A4ODs5+Mvz8AwzPPw8Mw8EAgLBMQ0xMvW1tbW0tDUA8AwzJNU1tbW1tLU1tZWlsbw3M/T1NZWltTW1tLUVpbGAAAAAAEDBQ/LK+3tbS0NM9bW1tbW1sbSHA8DABAAAAJWFsbyPAsEA9bS1INMMsgs1tYWxvI8z9MPDAMPPy88M8sLDQ2N7U0zCw8vzTJMAwQjzzNMU1wvI9PQsLCzt7PM09S2t7e08OxMMsAgBAMMMg==","6b79":"imyNbJBs5mzpbOxsQhpGFj4WOho2HkISPh46IkoSPh44MmQKaAY4MjgyZBpoHDgyODJYChVsR2xtbJ9syWz7bDJu+2wPbTdtcG2UbaZtvm3qbSBuMm5DbnZuoG4gbs9u8m4gbzJvW29bb1tvgm8kcJ5v02+Cb+xvCHC6b+xvCHDTb0FwJHDTb4JvXXC6b7pv02/sb7pvdXDTb0Fw","7dcd":"9X0GfhZ+JX4zfkB+U35efmx+dn6Hfph+qX66fs5+337ufibwOfBL8BYSGxsODSMaABUVIwwKFRX/HBIWDiMcACMfChQOIx0Y/wsaDgoUDwobHCMcEhYO/w4gDhoMEhsOIxwSFg7/HBIWDiMPABojCw4N/xwRDiMNAAAaIxIbIxUADBQODf8SHCMSGyMAGA4X/xIXDAAaGg4MHCMUDiH/GgAVFSMMChUV/xoODSMMGgAbGyMYChoMDhX/GBIMFBIXECMcEQ4jFQAMFP8MHRwcEhcQIxwRDiMfEhoO/yEAHSMAGA4XIxwRDiMLACD/IQAdIwoaDiMSFyMbABUSHAoaIf8fChIcIw8AGiMaDhUOChsO/xYAGgoVDiMSGyMiDhoA/xIcDhYjDRIbDAAeDhoODf8=","a259":"FCwsDID0DgAFD/8=","a69e":"AHz+7u7u/nwAHj5uDg4ODgB8/s4ccP7+APz+DjwO/vwADh4+bv4ODgD8wPx+Dv78ADhg/P7G/nwA/g4OHBw4OAB87u587u58AHz+xv5+DDgAOHx87u7+7gD87u787u78AB5+/vD+fh4A8Pzu7u788AD+/uD+4P7+AP7+4Pzg4OAAHn7w7vJ+HgDu7u7+7u7uADg4ODg4ODgA/jg4ODj48ADu7vz4/O7uAODg4ODg/v4AbP7+1tbGxgDm9v7+7ubmAPzu7u784OAAfP7u7u78fgD87u78+OzuAH7+8Hwe/vwA/v44ODg4OADu7u7u7v58AO7u7u5sfDgAxsbG1v7uxgDG7nw4fO7GAMbufDg4ODgA/v4OOOD+/gAAAAAAAAAAAAAAAAAAMDA=","dd69":"BgUFBwRCBAcDQgYEBQcHBAYFQkICC3/eHd8CDd3dld4CEBHer94CD2He/94CDHPff+ACDavfBeACEIvfH+ACEDPft+ACEFPfX+ACDffdld4CDffdld4CDffdld4CEOXfP+ACEMXfl+ACDEne594CDDHez94AAAACAAUADgAwAMAzAGwA5wD8AAAAAAAAAAAAAAAAAAAYAGQAHABwGcAnADIAGQAHAAAAAYAAwANwDGA4QOAAwAADGAzwMMAjBywIMDgA5gPEAwAAAAfgGBgkJEECQQIkpFiaJ+QYGAfgAAAAAAGAB0ADgAEAAoAFQA2gC+AP4AfAAAAAAAwABwAGwAKwM2xs1Gs22s7W8zXsDdwD0ACAAAAAAAAYADYAYAP7Dm4w4MGABgAYAAAA//3/+P/g/4D/AcwBgAMADwA/AP8Af+B/+P/8P/wP8AfADwMfB78c5zADwAeACIAwgMCDAcwA+BH4O/gf4AfAA4ABAAAAAIABAACAAcAD4Af4H/5/+D/wH/g//D/4P/Af4A/gD+AP8B/4P/P/4P/wP/APyAOAAQABAAAAAAAAAADAAfAD/C//f//n/8H/gPwA8ADAAAABCB8gf8H/5/8AMAAAADAAMA54H7gHOBi4HjgZmBfgGfgGYAeYAfgAYAAAAIAAgAFAAcAAgAFAA+AGMAawBjAG8AbwB/AF0APgAAAACAA8AvwNcB6gHoAWgBaAFgAMAAAAAeAH8A/4D/gf/A/z88w8MA/P8zw88A/P8zw88A/AAwAAAAAAAwAPwD8wTPzz8jzPDzwD8ADAAAAAAAAQABA4EMYQN5DMUPNQzO63OLbGzzY+1g82A9YA9gA1AAADAA5AOfDn5B+fjnyx87jPuze7c7tnu3c7fAtwA0D8//A/wA+AA4AAAAAAAAAAwADwAPwA/wP/z/gP8AfgA+ADwAAAAAAAAAAAAAAAAAAAAAAAAAPAD/A//P/wP8APAAMAAAAAAAAAAAAAAAAAAAAAAAAAAMAD8A//f/4//j/8H/wf/j/8H/gP8AfwB/AH8AfwB/AH8Af4D//3/8P9AfAB4APAD8AfwD/AP8B/4f/z///Hx8cBxwBHAAcABwABAAAAAQAAAAAAAMAA8AD8AP8B/4f/z/+H8YfgA8AD4APAA8ADwAPAB8AD4AfwA/gD/gc=","f43d":"AP5+/s3+R/4="}</script>
+<script>
+/* tg-sprites */
+// The game's pictures, read as its plotters read them. tgMem turns the page's stretches of memory
+// back into 64 KB at the game's addresses. tgFrame(M, set, n) is frame n of the set of sprites at
+// set: six bytes a frame, the width in bytes plus one, the height in lines, and the addresses of
+// the picture and the mask (setup_plotting, $E420). tgAnim(M, n) is animation n from the table at
+// $CDF2: its frames, each a move on x, y and height and a picture (bit 7 mirrored). tgPixels(M,
+// pic, mask, wb, h, flip) gives a pixel for each bit, 1 for the picture's ink, 2 where the mask
+// clears the scenery and the picture has nothing, 0 where the scenery shows (plot_sprite_16 and
+// plot_sprite_24: the window's byte AND the mask, OR the picture), mirrored as flip16 and flip24
+// do, through the bytes reversed and their order turned round. test_graphics.js holds them to the
+// listing.
+function tgMem(D) {
+  const M = new Uint8Array(0x10000);
+  for (const k in D) M.set(Uint8Array.from(atob(D[k]), c => c.charCodeAt(0)), parseInt(k, 16));
+  return M;
+}
+function tgFrame(M, set, n) {
+  const a = set + 6 * n;
+  return { wb: M[a] - 1, h: M[a + 1], pic: M[a + 2] | M[a + 3] << 8, mask: M[a + 4] | M[a + 5] << 8 };
+}
+function tgAnim(M, n) {
+  const a = M[0xCDF2 + 2 * n] | M[0xCDF3 + 2 * n] << 8, frames = [];
+  const s8 = v => (v > 127 ? v - 256 : v);
+  for (let i = 0; i < M[a]; i++) { const f = a + 4 + 4 * i; frames.push({ dx: s8(M[f]), dy: s8(M[f + 1]), dh: s8(M[f + 2]), sprite: M[f + 3] }); }
+  return { frames, from: M[a + 1], back: M[a + 2], scroll: M[a + 3] };
+}
+const tgRev = b => { let r = 0; for (let k = 0; k < 8; k++) r |= ((b >> k) & 1) << (7 - k); return r; };
+function tgPixels(M, pic, mask, wb, h, flip) {
+  const px = new Uint8Array(wb * 8 * h);
+  for (let y = 0; y < h; y++) for (let j = 0; j < wb; j++) {
+    const src = flip ? wb - 1 - j : j;
+    let p = M[pic + y * wb + src], m = mask === null ? 0xFF ^ p : M[mask + y * wb + src];
+    if (flip) { p = tgRev(p); m = tgRev(m); }
+    for (let k = 0; k < 8; k++) {
+      const pb = (p >> (7 - k)) & 1, mb = (m >> (7 - k)) & 1;
+      px[y * wb * 8 + j * 8 + k] = pb ? 1 : mb ? 0 : 2;
+    }
+  }
+  return px;
+}
+// end of tg-sprites
+</script>
+<script src="../../lib/spectrum.js"></script>
+<script>
+(function () {
+'use strict';
+/* tg-finds */
+// What the Discoveries page shows, as data and as the game reads it. DAWNS is a game nobody plays,
+// measured at each new day on the kit's model of the Spectrum from TIME TO WAKE UP on the first
+// morning; WANDERS is the places chosen in one day of it, by place in the group. The rest read the
+// game's bytes: the parcel's list ($A25F, ending $FF), the low three bits of the 256 bytes the
+// random numbers come from ($9000), the seven turns of wake_up ($A2C1) over the list of beds
+// ($6B79), and the menu's four input routines ($F43D). test_discoveries.js holds them to the listing.
+const DAWNS = [
+  { at: 'Start', pass: 0, morale: 112, score: 2 },
+  { at: 'Day 2', pass: 8447, morale: 87, score: 9 },
+  { at: 'Day 3', pass: 17421, morale: 62, score: 17 },
+  { at: 'Day 4', pass: 26395, morale: 37, score: 25 },
+  { at: 'Day 5', pass: 35369, morale: 12, score: 33 },
+  { at: 'Day 6', pass: 44343, morale: 0, score: 41 },
+];
+const WANDERS = [582, 9, 114, 346, 385, 138, 332, 344];
+function tgParcelOrder(M) { const r = []; for (let a = 0xA25F; M[a] !== 0xFF && r.length < 16; a++) r.push(M[a]); return r; }
+function tgRandomShare(M) { const n = new Array(8).fill(0); for (let a = 0x9000; a < 0x9100; a++) n[M[a] & 7]++; return n; }
+function tgBedTurns(M) { const r = []; for (let k = 0; k < 7; k++) r.push(M[0x6B79 + 2 * k] | M[0x6B7A + 2 * k] << 8); return r; }
+function tgMenuRoutines(M) { const r = []; for (let k = 0; k < 4; k++) r.push(M[0xF43D + 2 * k] | M[0xF43E + 2 * k] << 8); return r; }
+// end of tg-finds
+const $ = id => document.getElementById(id);
+const M = tgMem(JSON.parse($('tg-mem').textContent));
+const hex = a => '$' + a.toString(16).toUpperCase().padStart(4, '0');
+const word = a => M[a] | M[a + 1] << 8;
+const INK = '#2f3136', SOFT = '#55585f', MUTE = '#80838a', GRID = '#e0ded8';
+const GREEN = '#2a8a4a', BLUE = '#3b6fb6', ORANGE = '#c25a00';
+const FONT = "13px 'IBM Plex Mono',ui-monospace,Menlo,monospace";
+
+// a canvas drawn at its width on the page, sharp on any screen, redrawn when the page resizes
+function chart(canvas, height, draw) {
+  const go = () => {
+    const w = canvas.clientWidth || 600, r = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * r); canvas.height = Math.round(height * r); canvas.style.height = height + 'px';
+    const ctx = canvas.getContext('2d'); ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, w, height);
+    draw(ctx, w, height);
+  };
+  go(); window.addEventListener('resize', go);
+}
+// a tooltip over a canvas: hit(x, y) gives the text for the point under the pointer, or nothing
+function tip(canvas, hit) {
+  const box = canvas.parentNode; box.style.position = 'relative';
+  const t = document.createElement('div');
+  t.style.cssText = 'position:absolute;pointer-events:none;display:none;background:#2f3136;color:#fff;font:13px/1.45 Lato,system-ui,sans-serif;padding:6px 9px;border-radius:6px;max-width:260px;z-index:2';
+  box.appendChild(t);
+  const move = e => {
+    const r = canvas.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = p.clientX - r.left, y = p.clientY - r.top;
+    const s = hit(x, y);
+    if (!s) { t.style.display = 'none'; return; }
+    t.textContent = s; t.style.display = 'block';
+    const bw = box.clientWidth, tw = t.offsetWidth;
+    t.style.left = Math.max(0, Math.min(bw - tw, canvas.offsetLeft + x + 12)) + 'px';
+    t.style.top = (canvas.offsetTop + y + 14) + 'px';
+  };
+  canvas.addEventListener('mousemove', move); canvas.addEventListener('touchstart', move, { passive: true });
+  canvas.addEventListener('mouseleave', () => { t.style.display = 'none'; });
+}
+function rounded(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+  ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+}
+
+// --- 01: morale at each new day of a game nobody plays
+(function givingUp() {
+  const c = $('gu-chart'); let bars = [];
+  chart(c, 280, (ctx, w, h) => {
+    const L = 42, R = 10, T = 44, B = 52, pw = w - L - R, ph = h - T - B, top = 112;
+    ctx.font = FONT; ctx.textBaseline = 'middle';
+    for (const v of [0, 25, 50, 75, 100]) {
+      const y = T + ph - ph * v / top;
+      ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y + .5); ctx.lineTo(L + pw, y + .5); ctx.stroke();
+      ctx.fillStyle = MUTE; ctx.textAlign = 'right'; ctx.fillText(String(v), L - 8, y);
+    }
+    const n = DAWNS.length, slot = pw / n, bw = Math.min(56, slot * .5);
+    bars = [];
+    DAWNS.forEach((d, i) => {
+      const x = L + slot * i + (slot - bw) / 2, bh = ph * d.morale / top, y = T + ph - bh;
+      ctx.fillStyle = GREEN; if (bh > 0) rounded(ctx, x, y, bw, bh, 4);
+      ctx.fillStyle = INK; ctx.textAlign = 'center';
+      ctx.fillText(String(d.morale), x + bw / 2, (bh > 0 ? y : T + ph) - 11);
+      ctx.fillStyle = SOFT; ctx.fillText(d.at, x + bw / 2, T + ph + 16);
+      ctx.fillStyle = MUTE; ctx.fillText('score ' + d.score, x + bw / 2, T + ph + 36);
+      bars.push({ x0: L + slot * i, x1: L + slot * (i + 1), d });
+    });
+    ctx.strokeStyle = SOFT; ctx.beginPath(); ctx.moveTo(L, T + ph + .5); ctx.lineTo(L + pw, T + ph + .5); ctx.stroke();
+    ctx.fillStyle = MUTE; ctx.textAlign = 'left'; ctx.fillText('morale', 4, 10);
+  });
+  tip(c, x => {
+    const b = bars.find(b => x >= b.x0 && x < b.x1); if (!b) return '';
+    const d = b.d;
+    return d.pass ? `${d.at}, ${d.pass.toLocaleString('en-GB')} passes in: morale ${d.morale}, score ${d.score}`
+      : `The first morning: morale ${d.morale}, score ${d.score}`;
+  });
+})();
+
+// --- 02: the parcel's contents, in the order of the list at $A25F, which ends with $FF
+const NAMES = ['wire snips', 'shovel', 'lockpick', 'papers', 'torch', 'bribe', 'uniform', 'food', 'poison', 'red key',
+  'yellow key', 'green key', 'Red Cross parcel', 'radio', 'purse', 'compass'];
+(function parcels() {
+  const grid = $('pa-items');
+  if (typeof Spectrum === 'undefined') { grid.textContent = 'The pictures need the site’s Spectrum library, which did not load.'; return; }
+  const PAL = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  tgParcelOrder(M).forEach((item, k) => {
+    const a = 0xDD7D + 6 * item, wb = M[a], h = M[a + 1], pic = word(a + 2), mask = word(a + 4);
+    const at = M[0xDD69 + item], ink = PAL[(at & 7) | ((at >> 3) & 8)];
+    const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.className = 'pix';
+    c.style.cssText = 'width:80px;max-width:100%;display:block;background:#000;border-radius:4px;padding:6px;box-sizing:content-box';
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', NAMES[item]);
+    const ctx = c.getContext('2d'), img = ctx.createImageData(16, 16), px = tgPixels(M, pic, mask, wb, h, false);
+    for (let y = 0; y < h; y++) for (let x = 0; x < wb * 8; x++) if (px[y * wb * 8 + x] === 1) {
+      const o = ((16 - h + y) * 16 + x) * 4; img.data[o] = ink[0]; img.data[o + 1] = ink[1]; img.data[o + 2] = ink[2]; img.data[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const f = document.createElement('figure'); f.style.margin = '0'; f.appendChild(c);
+    const cap = document.createElement('figcaption'); cap.className = 'cap'; cap.style.marginTop = '8px';
+    cap.textContent = `Parcel ${k + 1}: the ${NAMES[item]}`; f.appendChild(cap);
+    grid.appendChild(f);
+  });
+})();
+
+// --- 03: the random numbers. A wanderer's next place is the low three bits of the byte at the
+// pointer ($CB85), which runs round $9000-$90FF.
+(function random() {
+  const c = $('rn-chart'), table = tgRandomShare(M), tt = 256, lt = WANDERS.reduce((a, b) => a + b, 0);
+  const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
+  let slots = [];
+  chart(c, 270, (ctx, w, h) => {
+    const L = 46, R = 10, T = 34, B = 30, pw = w - L - R, ph = h - T - B, top = 30;
+    ctx.font = FONT; ctx.textBaseline = 'middle';
+    for (const v of [0, 10, 20, 30]) {
+      const y = T + ph - ph * v / top;
+      ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y + .5); ctx.lineTo(L + pw, y + .5); ctx.stroke();
+      ctx.fillStyle = MUTE; ctx.textAlign = 'right'; ctx.fillText(v + '%', L - 8, y);
+    }
+    // the legend, in one row above the plot
+    ctx.textAlign = 'left'; let lx = L;
+    for (const [col, text] of [[BLUE, 'bytes at $9000'], [ORANGE, 'places chosen in a day']]) {
+      ctx.fillStyle = col; rounded(ctx, lx, 4, 12, 12, 3); ctx.fillStyle = SOFT; ctx.fillText(text, lx + 18, 10.5);
+      lx += 18 + ctx.measureText(text).width + 22;
+    }
+    const slot = pw / 8, bw = Math.min(26, (slot - 14) / 2);
+    slots = [];
+    for (let i = 0; i < 8; i++) {
+      const x = L + slot * i + slot / 2 - bw - 1, s1 = 100 * table[i] / tt, s2 = 100 * WANDERS[i] / lt;
+      const h1 = ph * s1 / top, h2 = ph * s2 / top;
+      ctx.fillStyle = BLUE; if (h1 > 0) rounded(ctx, x, T + ph - h1, bw, Math.max(h1, 1), 4);
+      ctx.fillStyle = ORANGE; if (h2 > 0) rounded(ctx, x + bw + 2, T + ph - h2, bw, Math.max(h2, 1), 4);
+      ctx.fillStyle = SOFT; ctx.textAlign = 'center'; ctx.fillText(ORD[i], L + slot * (i + .5), T + ph + 16);
+      if (i === 1) { ctx.fillStyle = INK; ctx.fillText('under 1%', L + slot * 1.5, T + ph - Math.max(h1, h2) - 12); }
+      slots.push({ x0: L + slot * i, x1: L + slot * (i + 1), i, s1, s2 });
+    }
+    ctx.strokeStyle = SOFT; ctx.beginPath(); ctx.moveTo(L, T + ph + .5); ctx.lineTo(L + pw, T + ph + .5); ctx.stroke();
+  });
+  tip(c, x => {
+    const s = slots.find(s => x >= s.x0 && x < s.x1); if (!s) return '';
+    return `${ORD[s.i]} place of a group: ${table[s.i]} of the 256 bytes (${s.s1.toFixed(1)}%), ` +
+      `${WANDERS[s.i]} of the ${lt.toLocaleString('en-GB')} places chosen (${s.s2.toFixed(1)}%)`;
+  });
+})();
+
+// --- 04: the list of beds at $6B79, read seven times as wake_up ($A2C1) reads it
+(function beds() {
+  const rooms = []; for (let i = 0; i < 52; i++) rooms.push(word(0x6BAD + 2 * i));
+  const room = a => { let best = -1; rooms.forEach((r, i) => { if (r <= a && (best < 0 || r > rooms[best])) best = i; }); return best + 1; };
+  const seen = {};
+  $('bd-rows').innerHTML = tgBedTurns(M).map((a, k) => {
+    let what;
+    if (a < 0x4000) what = 'The Spectrum’s ROM, which cannot be written';
+    else { const r = room(a); seen[r] = (seen[r] || 0) + 1; what = `A bed in room ${r} (bed ${seen[r]} of the room’s three)`; }
+    return `<tr><td>${k + 1}</td><td><code>${hex(a)}</code></td><td>${what}</td></tr>`;
+  }).join('');
+})();
+
+// --- 05: the input routines in memory, and the menu's list of the four it offers ($F43D)
+const ROUTINES = [
+  [0xFE00, 'Keyboard', 'the five keys the player chose'],
+  [0xFE47, 'Protek joystick', 'the keys 5, 6, 7, 8 and 0'],
+  [0xFE7E, 'Kempston joystick', 'port $1F'],
+  [0xFEA3, 'Fuller joystick', 'port $7F'],
+  [0xFECD, 'Sinclair joystick', 'the keys 6, 7, 8, 9 and 0'],
+];
+(function fuller() {
+  const menu = tgMenuRoutines(M);
+  $('fu-rows').innerHTML = ROUTINES.map(([a, name, reads]) => {
+    const on = menu.indexOf(a);
+    return `<tr><td><code>${hex(a)}</code> ${name}</td><td>${reads.replace(/\$([0-9A-F]{2})/, '<code>$$$1</code>')}</td><td>${on < 0 ? '<b>No</b>' : 'Yes'}</td></tr>`;
+  }).join('');
+})();
+
+// --- 06: the font at $A69E, 37 characters of eight bytes; a message from the table at $7DCD
+const GLYPHS = '0123456789ABCDEFGHIJKLMNPQRSTUVWXYZ .';
+const ZERO = [255, 160, 60];
+function glyph(ctx, n, x, y, s, col) {
+  ctx.fillStyle = col;
+  for (let i = 0; i < 8; i++) { const b = M[0xA69E + 8 * n + i]; for (let j = 0; j < 8; j++) if (b & (0x80 >> j)) ctx.fillRect(x + j * s, y + i * s, s, s); }
+}
+(function font() {
+  const a = $('ft-chars'), s = 2;
+  a.width = 37 * 9 * s + s; a.height = 12 * s;
+  const ctx = a.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, a.width, a.height);
+  for (let n = 0; n < 37; n++) glyph(ctx, n, s + n * 9 * s, 2 * s, s, n === 0 ? `rgb(${ZERO})` : '#fff');
+  const msg = word(0x7DCD + 2 * 5), codes = [];
+  for (let p = msg; M[p] !== 0xFF && codes.length < 32; p++) codes.push(M[p]);
+  const b = $('ft-msg'); b.width = codes.length * 8 * s + 4 * s; b.height = 12 * s;
+  const c2 = b.getContext('2d'); c2.fillStyle = '#000'; c2.fillRect(0, 0, b.width, b.height);
+  codes.forEach((n, k) => glyph(c2, n, 2 * s + k * 8 * s, 2 * s, s, n === 0 ? `rgb(${ZERO})` : '#fff'));
+  b.setAttribute('aria-label', 'The message ' + codes.map(n => GLYPHS[n]).join('').replace(/0/g, 'O') + ', in the game’s font');
+})();
+})();
+</script>
