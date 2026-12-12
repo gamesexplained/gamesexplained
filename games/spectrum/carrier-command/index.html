@@ -53,13 +53,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="cap">The title screen, and the view from the carrier's bridge at the start of a game, with the island Vattland on the horizon. The icons down the left pick the carrier's systems and vehicles; those on the right pick a vehicle's views, its weapons and the maps.</p></div>
   <p>The Epsilon carries three Walruses, amphibious tanks, and three Mantas, jet fighters. You drive or fly each of them yourself, through the view in the middle of the screen, or send it to a place on the map. A Walrus lands a pod on a neutral island, and the pod builds a Command Centre that makes the island yours. You choose what the island becomes: a resource island that gathers raw materials, a factory island that makes fuel, weapons and vehicles from them, or a defence island that guards the islands around it. Ships carry the goods from island to island and on to the stockpile island, and the carrier takes what it needs from the stockpile when it is close by.</p>
   <p>The Omega does the same with its own pods, aircraft and drones. You win by destroying the Omega, or by taking every island, the Omega's heavily defended base included. The Strategy game starts at the beginning. The Action game, which the manual calls a "balanced mid game", starts with about half the islands yours and the rest the enemy's. To play it, open the <a href="play.html">Play</a> tab.</p>
+  <p>Before the title screen, the game names a page, a paragraph and a word of its manual, and asks the player to type that word. The code holds a menu for French and German players that comes before that question and never appears, and <a href="discoveries.html#languages">Discoveries</a> shows what each choice would have done.</p>
   <p class="cap">Sources: <a href="https://spectrumcomputing.co.uk/pub/sinclair/games-info/c/CarrierCommand.txt">the Spectrum 128 and +3 instructions and Mission Briefing</a>, at Spectrum Computing; <a href="https://archive.org/details/crash-magazine-63/page/n11/mode/1up">Crash 63, April 1989, page 12</a>.</p>
 </section>
 
 <section id="tape-load" class="tape-load">
   <p class="fig">02 · Loading</p>
   <h2 class="t">Loading the tape</h2>
-  <p class="lede">Press Load and a Spectrum 128, switched on a moment before, picks Tape Loader from its menu and loads Carrier Command from its tape, with the tape's sound. The ROM's loader reads the first two files: a header that names the program and a BASIC program of 68 bytes. The BASIC program loads a machine-code loader of 512 bytes to <code data-part="main">$8000</code>, and that loader then reads the rest of the tape with the ROM's own routine, a block for each of the 128's memory banks. The page stops 23 seconds in, at the steady tone before the first of those blocks, because the seven blocks after it are the game itself.</p>
+  <p class="lede">Press Load and a Spectrum 128, switched on a moment before, picks Tape Loader from its menu and loads Carrier Command from its tape, with the tape's sound. The ROM's loader reads the first two files: a header that names the program and a BASIC program of 68 bytes. The BASIC program loads a machine-code loader of 512 bytes to <code data-part="main">$8000</code>, and that loader then reads the rest of the tape with the ROM's own routine, a block for each of the 128's memory banks. The page stops 23 seconds in, at the steady tone before the first of those blocks, because the seven blocks after it are the game itself. The whole tape takes about 10 minutes to load, and the loading picture comes in with the third of those blocks, a little over 3 minutes in: the <a href="graphics.html#loading-picture">Graphics</a> tab shows it.</p>
   <div class="plate"><canvas id="tl-cv" width="320" height="256" role="img" aria-label="A Spectrum 128 screen that loads Carrier Command from tape, with striped borders"></canvas>
   <div class="bar"><button type="button" id="tl-go">Load</button><button type="button" id="tl-stop">Stop</button><button type="button" id="tl-snd" data-sound aria-pressed="true">🔊 Sound</button><button type="button" id="tl-crt" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button><span id="tl-stat" aria-live="polite"></span></div>
   <p class="cap">The tape plays at its own speed. The stripes are the ROM's loader at work: it turns the border over at every edge of the tape's signal, so each stripe is one pulse. It draws red and cyan stripes for the steady tone before a file and blue and yellow ones for the file's bytes.</p></div>
@@ -86,19 +87,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">05 · The two games</p>
   <h2 class="t">The Action game shares the islands out at the carrier's starting island</h2>
   <p>A month before the release, Crash's preview set out the two games. The strategy game begins with every island neutral and the two carriers at opposite ends of the chain; the tactical game "begins with most of the islands controlled by one carrier or the other", with the carriers close together.</p>
-  <p data-part="bank-03">The Action game's start, <code>$CA32</code>, does that with one random number. It picks the carrier's starting island from four in the middle of the game's list of islands, and makes every island before it in the list yours and the islands after it the enemy's. So you start with 13 to 16 islands, and the front line runs through the middle of the chain.</p>
+  <p data-part="bank-03">The Action game's start, <code>$CA32</code>, does that with one random number. It picks one of four islands in the middle of the game's list of 32 islands, numbers 13 to 16, and makes that island and every island before it in the list yours and the rest the enemy's. So you start with 14 to 17 islands. The carrier starts beside the next island in the list, the first of the enemy's, so the game opens on the front line.</p>
   <p class="cap">Sources: <a href="https://archive.org/details/crash-magazine-62/page/n94/mode/1up">Crash 62, March 1989, page 95</a>; the code, <code data-part="bank-03">$CA32</code>.</p>
 </section>
 
-<section id="protection">
-  <p class="fig">06 · The manual's word</p>
-  <h2 class="t">The game asks for a word from the manual, and two wrong answers wipe the machine</h2>
-  <p data-part="bank-07">Before the title screen the game names a page, a paragraph and a word of the manual, and asks you to type that word. You get two tries. After a second wrong answer the check, <code>$C008</code>, copies the screen's first byte, a 0, through the whole of memory. The copy runs over the program that is making it, and the Spectrum resets. The same code also holds a menu for English, French and German that the game never shows; <a href="discoveries.html">Discoveries</a> has the story.</p>
-  <p class="cap">Source: the code, bank 7 <code data-part="bank-07">$C008</code>.</p>
-</section>
-
 <section id="makers">
-  <p class="fig">07 · The people who made it</p>
+  <p class="fig">06 · The people who made it</p>
   <h2 class="t">Three friends from Leeds University wrote every version of the game</h2>
   <p>Realtime Games was Andy Onions, Ian Oliver and Graeme Baird, who met on a computer science course at Leeds University. In December 1988 Sinclair User said that Onions had been programming for about nine years and had set up Realtime with the other two about five years before. Their first Spectrum games were 3D Tank Duel in 1984, then Starstrike and Starstrike II.</p>
   <p>In 1986 Realtime converted Argonaut's Starglider to the Spectrum for Rainbird. Crash's preview says that sharing the royalties for that game with Argonaut convinced Realtime to write a hit of their own for the Atari ST, and that game was Carrier Command, published by Rainbird in 1988. Realtime made all the versions themselves. Andy Onions wrote the Spectrum one; its title screen gives him the whole of the program.</p>
@@ -107,7 +101,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="making">
-  <p class="fig">08 · How it was made</p>
+  <p class="fig">07 · How it was made</p>
   <h2 class="t">The conversion was written on IBM PCs, and changed again after Crash's review</h2>
   <p>Sinclair User's look behind the scenes, in December 1988, found Realtime writing on IBM compatibles and moving the code across to each machine. The sound was left to the publisher: "We've never been any good at sound, so Telecom handled this end of things," Realtime told the magazine. Sound effects and music took up too much of the processor's time, they said, and in a game like this one the graphics mattered more.</p>
   <p>The game was late. In March 1989 Crash called it "immensely complicated, massively delayed, and still not finished". In April Crash reviewed it anyway, and a Stop Press beside the review said that Andy Onions had decided to tweak the arcade gameplay, partly because of the reviewers' comments. In May The Games Machine told Spectrum owners to grit their teeth until a release date was announced, because Realtime were improving the game following suggestions from Crash. Sinclair User's review in June put the work at "eleven months of sheer hard work", and claimed the first review of the finished game: "Despite what certain other magazines claim (spit), SU brings you the first complete, definitive, review" of it.</p>
@@ -115,7 +109,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="reception">
-  <p class="fig">09 · How it was received</p>
+  <p class="fig">08 · How it was received</p>
   <h2 class="t">Every magazine gave it more than 90 per cent, and Crash's readers voted it the best original game of 1989</h2>
   <p>Crash made it a Smash at 97 per cent in April 1989. Its three reviewers gave it 97, 98 and 96, and one wrote that it "has converted surprisingly well from 16 to 8-bit". Sinclair User gave it 96 per cent in June: Tony Dillon called it "a masterful piece of programming, one of the finest products I have ever seen on the Spectrum, and a game which is on a par with Elite". In July Your Sinclair made it a Megagame at 94 degrees, and Duncan MacDonald wrote: "Most people said it could never be converted from the original 16-bit format, but it's here (in glorious monochrome)." ACE gave it 923 out of 1,000, four short of the Atari ST version, and said the game was "just as brilliant on the Speccy as it is on ST and Amiga", though only in 128K mode.</p>
   <p>In April 1990 Crash's readers voted it the Best Original Game of 1989. The magazine wrote that it "was one of those games which they said couldn't be done on the Speccy", and that Realtime, "a CRASH discovery years ago", had proved everyone wrong.</p>

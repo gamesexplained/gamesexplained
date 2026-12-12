@@ -554,9 +554,10 @@ G.bank3 = function (P) {
     M.copyWithin(0xB800, 0xCFB6, 0xCFB6 + 0x800);
     return { hl: 0xD7B6, de: 0xC000, bc: 0 };
   });
-  // new_islands ($CA32): a new game: the starting state, then the carrier's island ($BB3D, 13 to
-  // 16 at random); the islands before it ours (new_island, kind $81) and the rest the enemy's
-  // ($82); the carrier's base marked by bank 6 ($E360); where the carrier starts (carrier_start)
+  // new_islands ($CA32): a new game: the starting state, then the carrier's target island ($BB3D,
+  // 13 to 16 at random): it and the islands before it ours (new_island, kind $81), the rest the
+  // enemy's ($82); the island after it, the first of the enemy's, given bits 5 and 7 of its byte 2
+  // (bank 6 $E360), made the nearest ($B908) and the carrier started beside it (carrier_start)
   // and the enemy carrier's island and start (enemy_start); the enemy's progress ($B9A6) and the
   // 16 supply ships' waits; and our islands' working bits.
   def(0xCA32, 'new_islands', () => {

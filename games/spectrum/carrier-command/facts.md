@@ -116,9 +116,57 @@ centre, $14 a defence drone (`thing_new` $DA9A, its set-ups at $DAB2).
   is named by the pointer at $C176 (bank 7); two wrong answers run an
   LDIR with BC = 0 from $4000 that clears all memory, the running code
   included, and the machine resets.
+- The language menu: bank 7 $C2B8 sets language 0 and the JR at $C2BC
+  jumps past the menu at $C2BE-$C2D6 ("1) ENGLISH 2) FRANCAIS 3)
+  DEUTCHES", $C2DE); nothing else enters it. With the JR's offset made 0
+  the menu shows and keys 1-3 pick the language (*live*,
+  `port/scripts/discoveries-data.js`). The question lines ($C18A) end
+  WORD, MOT and WORT; the texts ($C1DD) are English three times; the
+  question lists at $C358 hold one word ($C35A), so French and German
+  read the lists at $0104 and $0402 in ROM 1: none of their 128 words can
+  be typed with the keys the check reads (A-Z, 0-9, space) (*live*).
+- Alarm: $B9FD counts down once a frame in `sound_effects` ($8D62),
+  channel B at period $0080 while bit 4 of the count is set, $0180 while
+  clear, volume 8. $9051 starts it at $40 (a two-minute countdown run
+  out, $AC84 and $AC96); $904C, a craft lost (bank 7 $CA36, $CA78), loads
+  $60 and then JRs to $9052, which loads $40, so both are 64 frames
+  (*live*: one craft lost in 12,000 passes of recorded play, count 64).
+- Starts: the Strategy game keeps the islands as loaded ($BC00: island 0
+  Vulcan ours and working, 31 Nemesis the enemy's, the rest neutral); our
+  carrier beside island 0, the Omega beside 31. The Action game
+  ($CA32, bank 3): N = 13 to 16 at random in $BB3D; islands 0 to N ours,
+  N+1 to 31 the enemy's, each not already working given a random job;
+  island N+1 given bits 5 and 7 of byte 2, made the nearest ($B908) and
+  our carrier started beside it; the Omega beside island N+2 or N+3
+  (*live*, N = 16 from the hand-over; N = 13 in `reference/play.png`).
 - The title tune plays from a busy loop with the interrupts off,
   368,680 turns of the player (about 1,880 frames, 37 seconds), unless
   a key stops it (`c-music.js`; *lockstep*, `port/test/boot.js music`).
+
+## Leads (shown only by a forced setup)
+
+Bugs read in the code and shown by calling a routine on set-up memory,
+not yet in play from a start; none has a section on the pages.
+
+- Bank 7 $C631 (targets near the Omega's missiles, drones and
+  aircraft, $C5E1): a distance below 0 goes through `negate_hl` ($A8A2),
+  which leaves its low byte inverted in A, the kind being searched for;
+  later things of that kind are compared with it. The routine checks
+  (`port/test/check-b7.js`, `crowd` set-ups) differ from the intended
+  list in 50 of 100 cases. In 12,000 passes of the seeded player it was
+  never called.
+- Bank 7 $CDF4: the Omega's leave step 3 writes 4 to $CDFA (its own
+  code) instead of $BBBE; nothing else writes $BBBE, so step 4 never runs.
+  Step 3 needs bit 0 of the Omega's byte $1D (our carrier within the
+  band $CB2F sets) and bit 1 or shields under $C8.
+- Bank 7 $CB86/$CBA1: ramming within $3E8 writes the debris count to
+  $FBE8 while bank 7 is paged in, so bank 6's count is untouched.
+- Bank 7 $C61F: room for nine targets; a tenth goes over $C631.
+- Bank 0 $C0BC: the near test takes the thing's z low word for |dx|
+  (the lockstep found it, state c5-p0900 pass 4; what it changes on the
+  screen is not shown).
+- Bank 6 $F29B: a drone landing clears byte $0C of the thing IY was
+  left at.
 
 ## Data tables
 

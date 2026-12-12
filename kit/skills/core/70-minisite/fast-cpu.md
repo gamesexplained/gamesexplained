@@ -140,13 +140,18 @@ two aims clash, the higher one wins.
   (`games/c64/space-rogue`, a line after its interrupt's). Each loop then
   takes the keys the interrupt has just read. Its frame shows in the
   refresh that runs it.
+- **When the interrupt also puts the finished view on the screen, tick
+  just before it** (`games/spectrum/carrier-command`, whose interrupt
+  copies the view's buffer). The loop's work takes no time, so the
+  interrupt right after it shows its frame, in the video frame the machine
+  would show it.
 - **A game that waits for a line of its screen before each flip can tick
   on that line, once a video frame** (`games/c64/mercenary`). Its wait
   then ends at once. Its flips fall where the machine's do against the
   interrupts. A display at the machine's frame rate shows every frame for
   the same time. A 60 Hz display shows one frame in five twice.
-- **Otherwise, a wait for the screen's beam before a flip does not hold
-  the loop.** On the machine, the wait keeps the frame whole. The page
+- **Otherwise, a wait for the screen's beam before a flip, or for the
+  interrupt to copy the view, does not hold the loop.** On the machine, the wait keeps the frame whole. The page
   shows whole frames anyway. The wait would hold the loop to the
   machine's own frame rate. Make it a plug-in point.
 - **Each refresh, run the loops owed, up to the cap, and drop the rest.**
@@ -228,6 +233,28 @@ two aims clash, the higher one wins.
   most ticks a step may take (the table's `most`). Make it the nearest
   whole number of ticks that is no quicker than the planned speed. Views
   quicker than that limit keep the machine's speed.
+- **A frame limiter that counts interrupts gives the planned speed, even
+  where the machine never reaches it.** A loop that turns the interrupts
+  off across a frame's start loses that interrupt, so on the machine each
+  loop takes more video frames than the limiter counts
+  (`games/spectrum/carrier-command`). A faster processor loses none, and
+  plays at the limiter's speed. Take K from the limiter's count, and
+  state the machine's own speed beside it on the page.
+- **A clock that counts interrupts runs slow on a machine whose loop
+  loses them.** Under Fast CPU none is lost, so the game's seconds keep
+  real time. State the machine's slowness on the page, and test the
+  clock's jobs by the interrupts counted, not by real time
+  (`games/spectrum/carrier-command/test_fast.js`).
+- **When one routine moves the whole world, run it once a step and give
+  out each thing's move in shares.** A game whose world's turn moves
+  dozens of things, each kind by a routine of its own, would need a
+  plug-in point in every mover to give each a share. Run the turn on the
+  step's first loop. Then set each thing back to where it stood before
+  the turn, plus one share of its move, and give it the rest a share a
+  loop (`games/spectrum/carrier-command/port/src/c-b6sim.js`, `share_out`
+  and `glide`). Leave out a thing the turn made, or moved further than any
+  move goes, since it appeared or jumped there on the machine too. What
+  the turn decides still happens once a step, as on the machine.
 - **Ease what the game works out each loop from a value that changes once
   a step.** The moves glide a share each loop. A value set from a
   once-a-step value still jumps once a step. A craft's bank is one: the
