@@ -27,6 +27,8 @@ Control-file vocabulary used here, from SkoolKit's own manual
   i $ADDR              ignored from here (used to close a block exactly)
   @ $ADDR label=NAME   a label
   N $ADDR text         a line comment
+  B $ADDR[,len] text   a sub-block (B, C, S, T or W) inside a block: it does not end the
+                       block, and its text is a side comment, shown beside that item
 Addresses are written `$XXXX`; read back as `$` hex or decimal, as SkoolKit reads them.
 SkoolKit gates on import/run only where it is genuinely needed (disassemble);
 the round trip itself is plain Python, so a listing never depends on it.
@@ -154,6 +156,11 @@ def symbols_from_ctl(path):
                 except ValueError:
                     ignored(n, line); continue
                 title = fields[1].strip() if len(fields) > 1 else ""
+                if first.isupper():
+                    # a sub-block: the block runs on past it, and its text sits beside its item
+                    if title and RAM_LO <= a <= RAM_HI:
+                        comments.append({"address": a, "type": "side", "text": title})
+                    continue
                 directives.append((a, first, title))
     directives.sort(key=lambda d: d[0])
     for (a, letter, title), nxt in zip(directives, directives[1:] + [(None, None, None)]):
@@ -177,10 +184,10 @@ def ctl_from_symbols(gdir, snapshot, out=None):
         out = os.path.join(gdir, "work", f"{game['slug']}.ctl")
     blocks = sorted((b for b in sym["blocks"] if b["type"] in TO_CTL
                      and b["end"] >= RAM_LO and b["start"] <= RAM_HI), key=lambda b: b["start"])
-    line = {}
+    line, side = {}, {}
     for c in sym["comments"]:
-        if c["type"] == "line" and RAM_LO <= c["address"] <= RAM_HI:
-            line.setdefault(c["address"], c["text"])
+        if c["type"] in ("line", "side") and RAM_LO <= c["address"] <= RAM_HI:
+            (line if c["type"] == "line" else side).setdefault(c["address"], c["text"])
     named = {s["address"]: s["name"] for s in sym["symbols"]
              if s.get("kind", "user") == "user" and RAM_LO <= s["address"] <= RAM_HI}
     lines = [f"; {game.get('title') or game['slug']} — written by kit/spectrum/skoolkit.py",
@@ -203,6 +210,10 @@ def ctl_from_symbols(gdir, snapshot, out=None):
     for a in sorted(line):
         if a not in {b["start"] for b in blocks}:
             lines.append(f"N {_hex(a)} {line[a]}")
+    for a in sorted(side):        # a side comment is a sub-block of its block's own type
+        b = next((b for b in blocks if b["start"] <= a <= b["end"]), None)
+        if b is not None:
+            lines.append(f"{TO_CTL[b['type']].upper()} {_hex(a)} {side[a]}")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")
