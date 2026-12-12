@@ -28,9 +28,9 @@ uses rather than what it holds.
 
 ## For Gold
 
-A human pass over the copy, section by section, on all three article
-pages (`index.html`, `discoveries.html`, `levels.html`), setting `copy`
-in `game.json` to what the pass did.
+A human pass over the copy, section by section, on the four article
+pages (the Overview `index.html`, `how-it-works.html`, `discoveries.html`
+and `levels.html`), setting `copy` in `game.json` to what the pass did.
 
 ## For Platinum
 

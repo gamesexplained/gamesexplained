@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The sound player's driver (pd-sound, index.html) against the game's own sound driver,
+// The sound player's driver (pd-sound, how-it-works.html) against the game's own sound driver,
 // sound_frame ($0500), on the listing's bytes in the kit's 6502: for each of the 32 buttons, the
 // registers after the start and every write to the SID in 3,000 frames, with the noise channel's
 // read of $D41B given the same random byte in both.
@@ -10,7 +10,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('sid', 'cpu6502');
 const { CPU } = C64Cpu;
-const { createDriver, PD_SOUNDS } = g.run('index.html', 'pd-sound', 'createDriver', 'PD_SOUNDS');
+const { createDriver, PD_SOUNDS } = g.run('how-it-works.html', 'pd-sound', 'createDriver', 'PD_SOUNDS');
 const L = g.listing();
 const mem = [[0x0500, L.ram.slice(0x0500, 0x0768)], [0xC610, L.ram.slice(0xC610, 0xC800)], [0xEAA0, L.ram.slice(0xEAA0, 0xEB00)]];
 const Z = { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 };

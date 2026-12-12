@@ -12,7 +12,7 @@ const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
 const shared = g.sameBlock('pd-core');
-const { PD } = g.run('index.html', 'pd-core', 'PD');
+const { PD } = g.run('how-it-works.html', 'pd-core', 'PD');
 globalThis.PD = PD;
 const { pdLifts } = g.run('levels.html', 'pd-lifts', 'pdLifts');
 const L = g.listing();
