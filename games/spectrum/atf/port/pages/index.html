@@ -1,0 +1,184 @@
+<!-- template-head -->
+.at-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.at-pics figure{margin:0}
+.at-pics img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:3px}
+.at-pics figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.at-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.at-count{font-family:var(--fm);font-size:13px;color:var(--ink-mute)}
+.at-fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.at-fx div{border:1px solid var(--line-soft);border-radius:4px;padding:10px 12px}
+.at-fx b{display:block;font-size:15px;margin-bottom:4px}
+.at-fx p{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+.at-code{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:17px}
+.at-code input{width:6em;font:inherit;font-family:var(--fm);padding:4px 8px}
+.at-code output{font-family:var(--fm);font-size:28px;min-width:3.5em}
+table.at-t{border-collapse:collapse;font-size:15px;margin:10px 0 0}
+table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px 14px 6px 0;text-align:left;vertical-align:top}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces, and factories on an archipelago that it builds new for every game.</p>
+</header>
+<main class="wrap">
+<section id="game">
+  <p class="fig">01 · The game</p>
+  <h2 class="t">One aircraft against half of an archipelago</h2>
+  <p class="lede">The player flies the ATF from a friendly base, attacks the enemy's aircraft and installations, and lands again. After each landing the war moves on by itself, and the reports show what changed.</p>
+  <div class="plate"><div class="at-pics">
+    <figure><img src="reference/title.png" alt="The title screen: ATF in large letters over the menu"><figcaption>The title menu (<code>$6A5B</code>).</figcaption></figure>
+    <figure><img src="reference/flying.png" alt="The cockpit view: the head-up display over green land, the ATF and its shadow, the scanner and the world map"><figcaption>In flight: the view, the scanner and the world map (<code>$805E</code>).</figcaption></figure>
+    <figure><img src="reference/status-report.png" alt="The status report: bars of strength for each kind of target on both sides"><figcaption>The status report after a landing (<code>$7838</code>).</figcaption></figure>
+  </div></div>
+  <p>Digital Integration published ATF in 1988, for the 48K and 128K Spectrum. The whole game is one load. On a 128K the only difference is the sound: the game finds the sound chip and plays its music and effects on it.</p>
+  <p>The war has two sides with 32 objects each: 8 bases, 8 land forces, 8 sea forces, 4 communications bases, and 4 factories. The player wins when the enemy has no land forces and no sea forces left, and loses when the player's side has none.</p>
+</section>
+<section id="music">
+  <p class="fig">02 · Music</p>
+  <h2 class="t">Music: the title tune plays only the first time the title appears</h2>
+  <p class="lede">The game has one tune. On a 128K it plays on the sound chip in three parts, and on a 48K the beeper plays the melody alone.</p>
+  <div class="plate">
+    <div class="at-row"><button type="button" id="tuneChip">▶ 128K sound chip</button><button type="button" id="tuneBeep">▶ 48K beeper</button><span class="at-count" id="tuneStat" aria-live="polite"></span></div>
+    <p class="cap">The tune once through, from the game's own notes, played by the game's routines (<code>$E26B</code> and <code>$ED2F</code>) and heard through the site's model of the two sound sources. The tune repeats until a key is pressed.</p>
+  </div>
+  <p>On the sound chip the routine at <code>$E26B</code> runs once a frame. Each of the three channels steps through its own list of notes: the melody, a bass line, and drums made from the chip's noise. An order list at <code>$E4BE</code> says which notes each channel plays next. A note's byte holds its pitch in five bits and its length in three, from 8 to 64 frames.</p>
+  <p>The beeper version (<code>$ED29</code>) reads the melody's notes from the same bytes and plays each one as a square wave, with the interrupts off. After every note it checks the keyboard, so a key press stops the tune at the end of a note.</p>
+  <p>The tune plays while the title menu waits (<code>$7105</code>). The game sets a byte at <code>$FF05</code> after the first time, so after a game the title menu is silent.</p>
+</section>
+<section id="sound">
+  <p class="fig">03 · Sound</p>
+  <h2 class="t">Sound: the cannon and a hit play their own code as noise</h2>
+  <p class="lede">The game asks for an effect by setting a bit in one byte, <code>$FF58</code>. The interrupt plays the highest one asked for, 50 times a second, on the beeper or on the sound chip.</p>
+  <div class="plate">
+    <div class="at-fx" id="fx"></div>
+    <p class="cap">Each effect played by the game's routines a frame at a time, from the interrupt (<code>$C96A</code> for the beeper, <code>$7CFB</code> for the sound chip). The engine is heard only on the sound chip.</p>
+  </div>
+  <p>The beeper makes its sounds by switching the speaker on and off in timed loops, inside the interrupt. While a loop runs, the game stops. The missile's sound takes about two frames, so every launch holds up the flight loop for that long.</p>
+  <p>Three of the beeper's noises come from bytes that were never meant as sound. The cannon (<code>$CA65</code>) sends bit 4 of 48 bytes to the speaker, starting at its own first instruction, so the noise is the routine's own code. The rasp of a hit (<code>$C9FB</code>) does the same with 24 bytes of its own code, every other frame for 16 frames. The missile (<code>$CA34</code>) mixes the bytes of the Spectrum's ROM into a running value and sends one bit of it to the speaker. Each launch carries on through the ROM from where the last one stopped.</p>
+</section>
+<section id="code">
+  <p class="fig">04 · Before the game</p>
+  <h2 class="t">The code sheet is worked out by a 16-bit shift register</h2>
+  <p class="lede">Before the game starts it asks for a security code. It shows a number from 0 to 500, and the player looks up the answer on a sheet that came in the box.</p>
+  <div class="plate">
+    <div class="at-code"><label for="q">SECURITY CODE =</label><input id="q" type="number" min="0" max="500" value="178"><span>answer</span><output id="ans" for="q">221</output></div>
+    <p class="cap">The answer the game expects for each question, worked out the way the check at <code>$E8FC</code> does it.</p>
+  </div>
+  <p>The answers are not stored anywhere. The check takes the question q, puts a 16-bit starting value together from its two bytes, and steps a 16-bit shift register (<code>$EA4A</code>) 255 - (3q mod 256) times, or 256 times when that comes to 0. The answer is the register's low ten bits, with 32 taken off when that comes to more than 999.</p>
+  <p>The question's number comes from the processor's refresh register, which counts up as instructions run. The player has three tries. What happens after the third wrong answer is on the <a href="discoveries.html#wipe">Discoveries</a> tab.</p>
+</section>
+<section id="world">
+  <p class="fig">05 · The world</p>
+  <h2 class="t">Every war is fought on a new archipelago</h2>
+  <p class="lede">At the start of a war the game builds a world of islands from 96 pieces, places the 64 objects on it at random, and gives half of each kind to the enemy.</p>
+  <p>The world is 2,048 units across and 1,024 from top to foot, and it wraps round both ways. It is held as a map of 128 by 64 cells, each sea or one of three kinds of land. The <a href="levels.html">Map</a> tab builds new wars with the game's own routines.</p>
+  <p>The enemy's half is chosen by a routine with a bug, which gives the enemy the objects farthest from the player's first base (<a href="discoveries.html#enemy-half">Discoveries</a>).</p>
+</section>
+<section id="view">
+  <p class="fig">06 · The view</p>
+  <h2 class="t">The landscape is a grid of 40 points that scrolls towards the player</h2>
+  <p class="lede">The 3D view shows the ground as five rows of eight points. With the terrain lines on, the points are joined into a grid.</p>
+  <p>The routine at <code>$C190</code> works out the grid from three tables, for the 16 steps of a landscape row: the line of each row, the height of the hills, and the column of each point. Each pass draws the points as dots (<code>$C390</code>), larger on the nearer rows, or as lines when SYMBOL SHIFT has turned the terrain lines on. The colour of the ground is the colour of the map cell under the ATF: blue for sea, and green, yellow or white for land. When it changes, the new colour sweeps in from the horizon (<code>$C7D6</code>).</p>
+  <p>Everything is drawn into a buffer at <code>$E000</code> first. The routine at <code>$BF36</code> then copies 80 lines of 20 bytes to the screen. It points the stack at the buffer, POPs ten bytes, points the stack at the screen and PUSHes them. That moves a byte in about 10.5 T-states, where the LDI instruction takes 16. An interrupt would push onto the stack in the middle of the copy, so the interrupts stay off while it runs, for about half a frame, and an interrupt that falls in that time is lost.</p>
+  <p>The flight loop (<code>$805E</code>) does not wait for the frame. A pass calls 23 routines and takes as long as they take, usually 4 or 5 frames in flight.</p>
+</section>
+<section id="air">
+  <p class="fig">07 · In the air</p>
+  <h2 class="t">Any enemy object within 700 units of the ATF can send an interceptor</h2>
+  <p class="lede">The enemy's aircraft and missiles come from the objects the enemy holds, so the threat depends on where the ATF flies.</p>
+  <p>On a random half of passes, the routine at <code>$94BF</code> looks at the next object of the table. If it is an enemy object of any kind within 700 units of the ATF, it sends an interceptor with a chance of (pilot rating + 2) in 8. Terrain following halves the number of looks. There are four interceptors at most. Each one starts on the edge of a square 96 units across round the ATF, with fuel for 128 to 255 steps.</p>
+  <p>A surface-to-air missile (<code>$B09A</code>) can be fired only while the view is clear of enemy aircraft. The lower the ATF flies above the ground, the smaller the chance. The SAM lamp flashes while one comes. If J is pressed before it arrives, the jammer stops it. One that arrives destroys the ATF.</p>
+  <p>Damage takes away from four figures that start at 100: power, control, weapons, and defence. When power reaches 0, the ATF crashes. With control at 0, the ATF stops answering the stick and dives.</p>
+</section>
+<section id="war">
+  <p class="fig">08 · Between sorties</p>
+  <h2 class="t">The war moves on after every landing</h2>
+  <p class="lede">After each landing or crash, the routine at <code>$CCF6</code> runs one turn of the war. Every object grows stronger, the forces move, every object fights, and the factories build.</p>
+  <p>Each land force and sea force picks a target among the enemy's objects and moves towards it (<code>$CDD2</code>). Then every object attacks the nearest enemy object within its range and spends half its strength doing so (<code>$D28B</code>). A force left with no strength is destroyed. A base, communications base or factory left with no strength is destroyed half the time. The other half it changes sides.</p>
+  <p>The base the ATF stands on is marked before the turn starts. The forces leave it out when they choose their targets, and the objects leave it out when they attack, so the player's home base is safe while the player is on it.</p>
+  <p>Factories build new installations (<code>$7EFE</code>). The player's factories try twice a turn and the enemy's try more often at higher ratings. Building gets rarer as the war goes on. In the war's first turn the factories always get their tries. The chance falls by one in 16 each turn, and from the 15th turn on they build in only one turn out of 16.</p>
+  <table class="at-t">
+    <tr><th>Pilot rating</th><th>What it changes</th></tr>
+    <tr><td>ROOKIE (0) to ATF ACE (7)</td><td>The rating r is chosen on the title menu (<code>$FF51</code>).</td></tr>
+    <tr><td>Enemy strength</td><td>Every enemy object starts the war at strength 128 + 16r. The player's start at 128 (<code>$89A0</code>).</td></tr>
+    <tr><td>Interceptors</td><td>Each chance to send one is (r + 2) in 8 (<code>$94BF</code>).</td></tr>
+    <tr><td>Enemy factories</td><td>They try half of r, rounded down, plus 2 times a turn to build (<code>$7EFE</code>).</td></tr>
+    <tr><td>Enemy shots</td><td>A hit takes half of r, rounded down, plus 1 from one of the ATF's four figures, most often power (<code>$9EA8</code>).</td></tr>
+  </table>
+</section>
+</main>
+<!-- template-foot -->
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<!-- port: src/core.js src/g-maths.js src/g-view.js src/g-panel.js src/g-war.js src/g-flight.js src/g-enemy.js src/g-weapons.js src/g-sound.js src/g-menu.js src/g-security.js page/pages.js -->
+<script type="application/json" id="at-noise">
+<!-- data: noise -->
+</script>
+<script>
+// end of the port's blocks
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof Spectrum === 'undefined' || typeof SpectrumAY === 'undefined') { $('tuneStat').textContent = 'This page needs the site\'s Spectrum and sound scripts, which did not load.'; return; }
+  const A = ATPages;
+  let L = null, noise = Spectrum.unbase64(JSON.parse($('at-noise').textContent));
+
+  // ---- the title tune
+  let tuneOn = null;
+  const reset = () => { $('tuneChip').textContent = '▶ 128K sound chip'; $('tuneBeep').textContent = '▶ 48K beeper'; tuneOn = null; $('tuneStat').textContent = ''; };
+  function tune(which) {
+    if (!L) return;
+    if (tuneOn === which) { A.stop(); reset(); return; }
+    A.stop(); reset();
+    $('tuneStat').textContent = 'Working out the tune…';
+    setTimeout(() => {
+      const secs = A.play(rate => which === 'chip' ? A.renderCalls(A.tuneChip(L), rate) : (b => A.renderEdges(b.edges, rate))(A.tuneBeeper(L)), reset);
+      tuneOn = which;
+      $(which === 'chip' ? 'tuneChip' : 'tuneBeep').textContent = '■ Stop';
+      $('tuneStat').textContent = Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s';
+    }, 20);
+  }
+  $('tuneChip').addEventListener('click', () => tune('chip'));
+  $('tuneBeep').addEventListener('click', () => tune('beep'));
+
+  // ---- the effects: [bit of $FF58, name, what asks for it, on the beeper, options]
+  const FX = [
+    [0x20, 'NO FUEL', 'Five bleeps when the player tries to take off with no fuel on board.', true],
+    [0x10, 'A hit or a crash', 'A rasp of noise from the bytes of its own code, every other frame, when the ATF is hit, shoots something down or crashes.', true],
+    [0x08, 'A missile\'s launch', 'Noise made from the ROM\'s bytes.', true],
+    [0x04, 'The cannon', 'A short burst of noise from the bytes of its own code.', true],
+    [0x02, 'A click', 'A click for each choice on the menus and the reports, and for the SAM lamp as it flashes.', true],
+    [0x01, 'The engine', 'Noise on all three channels, higher and louder with more thrust. The sound chip only.', false, { frames: 100, thrust: 31 }],
+  ];
+  const fx = $('fx');
+  for (const [bit, name, note, beeper, o] of FX) {
+    const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+    b.textContent = name; p.textContent = note; d.append(b, p);
+    const row = document.createElement('div'); row.className = 'at-row'; row.style.margin = '0'; row.style.border = '0'; row.style.padding = '0';
+    for (const chip of beeper ? [false, true] : [true]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = chip ? '▶ Sound chip' : '▶ Beeper';
+      btn.addEventListener('click', () => {
+        if (!L) return;
+        const got = A.effect(L, noise, bit, chip, o || {});
+        A.play(rate => chip ? A.renderCalls(got, rate, 0.2) : A.renderEdges(got.edges, rate, 0.2));
+      });
+      row.appendChild(btn);
+    }
+    d.appendChild(row); fx.appendChild(d);
+  }
+
+  // ---- the security code
+  let ask = null;
+  const answer = () => {
+    const q = Math.max(0, Math.min(500, Math.floor(+$('q').value || 0)));
+    $('ans').textContent = ask ? String(ask(q)).padStart(3, '0') : '';
+  };
+  $('q').addEventListener('input', answer);
+
+  Spectrum.load('listing.json').then(got => {
+    L = got;
+    ask = A.machine(L).P.securityAnswer;
+    answer();
+  }).catch(e => { $('tuneStat').textContent = 'The listing did not load: ' + e.message; });
+})();
+</script>

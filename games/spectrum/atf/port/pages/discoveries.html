@@ -35,7 +35,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
     <p class="at-count" id="count"></p>
     <p class="cap" id="cap">A war built by the game's own routines (<code>$876C</code>), white for the player's side and red for the enemy's, with a dashed line from the first object of the chosen kind to each of the others. What the code meant shows the sides that the totals would have given if each one had been measured from its own object.</p>
   </div>
-  <p>The routine at <code>$89A0</code> works on one kind at a time: 16 bases, 16 land forces, 16 sea forces, 8 communications bases and 8 factories. For each object it adds up the distances from that object to every object of its kind. Then it gives the enemy the half with the largest totals, the objects that lie farthest out from the rest.</p>
+  <p>The routine at <code>$89A0</code> works on one kind at a time: 16 bases, 16 land forces, 16 sea forces, 8 communications bases, and 8 factories. For each object it adds up the distances from that object to every object of its kind. Then it gives the enemy the half with the largest totals, the objects that lie farthest out from the rest.</p>
   <p>The distances come from <code>$B976</code>. That routine takes its four coordinates from the stack, so it first takes its own return address off the stack and keeps it in the IX register, and it returns with a jump through IX. The loop at <code>$89A0</code> also keeps the object whose total it is adding up in IX. After the first distance, IX holds the return address <code>$89E3</code>, and the loop reads the object's coordinates from the bytes of code there: a point at Y <code>$815B</code>, X <code>$198A</code>, far outside the world.</p>
   <p>Each total therefore has one true distance in it, from the object to the first object of its kind. The rest of the total is the same for every object: the distances from that point in the code to the other objects. The enemy gets the half farthest from the kind's first object, and the first object itself, at a distance of 0, stays with the player. The ATF takes off from the player's first base, which is the first base placed. The enemy's eight bases are the eight farthest from where the player starts, and the front line runs across the map between the two halves.</p>
   <p>The totals are 16-bit numbers, and the distances from the point in the code are large, so a total can pass 65,535 and start again from 0. That changes the order of the totals. In 500 wars built by the game's own routines, it happened in 7 of the 2,500 kinds, and in 2 of them the enemy got the kind's first object.</p>
@@ -64,7 +64,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p class="fig">04 · Keys</p>
   <h2 class="t">Secret: H holds the game, a key the instructions leave out</h2>
   <p class="lede">Pressing H in flight shows HOLD MODE ENGAGED and stops the game until H is pressed again.</p>
-  <p>The routine at <code>$8702</code> silences the sound, prints the message and waits for H to be let go, pressed and let go again. It then clears the message and starts the engine's sound again. The flight loop checks for H once each time round.</p>
+  <p>The routine at <code>$8702</code> silences the sound, prints the message, and waits for H to be let go, pressed, and let go again. It then clears the message and starts the engine's sound again. The flight loop checks for H once each time round.</p>
 </section>
 <section id="restart">
   <p class="fig">05 · Keys</p>
@@ -78,7 +78,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p class="lede">The game keeps a sound routine that it never calls. It sends one bit of each of the first 4,096 bytes of the Spectrum's ROM to the speaker.</p>
   <div class="plate">
     <div class="at-row"><button type="button" id="playNoise">▶ Play the unused noise</button><span class="at-count" id="noiseLen"></span></div>
-    <p class="cap">The routine at <code>$CA9A</code>, played through the site's model of the beeper. The bits come from bytes <code>$0000</code>-<code>$0FFF</code> of the original Sinclair 48K ROM; the page carries those 4,096 bits and none of the ROM's bytes.</p>
+    <p class="cap">The routine at <code>$CA9A</code>, played through the site's model of the beeper. The bits are bit 0 of the first 4,096 bytes of the original Sinclair 48K ROM, <code>$0000</code>-<code>$0FFF</code>.</p>
   </div>
   <p>The routine at <code>$CA9A</code> walks through the ROM from address 0, and each byte's lowest bit sets the speaker. Between two bytes it waits four times the address's high byte turns of a loop. The first 256 bytes have a high byte of 0, which the loop counts as 256, so they play slowest, at about a thousand bits a second. The next 256 bytes play fastest, and each block of 256 after that is a little slower. The whole sound lasts about four fifths of a second.</p>
   <p>The sound of a missile's launch is made from the same 4 KB of the ROM. That routine mixes each byte into a running value and sends one bit of the value to the speaker (<a href="index.html#sound">How it works</a>).</p>
@@ -94,7 +94,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
     <tr><td><code>$C933</code></td><td>A way into the routine that counts the war's losses, which would count a gain instead, in the byte beside each loss.</td></tr>
     <tr><td><code>$EA70</code></td><td>Two routines that fill memory 32 bytes at a time by pushing with the stack, from the library the security check was built with.</td></tr>
     <tr><td><code>$EAFA</code></td><td>A routine from the same library that prints a line of text with a solid line above and below it.</td></tr>
-    <tr><td><code>$DB3C</code></td><td>A picture one byte wide and four lines high, just before the sea forces' pictures. No table points at it. <canvas class="at-pic" id="pic" width="48" height="24" style="display:inline-block;vertical-align:middle;margin-left:8px"></canvas></td></tr>
+    <tr><td><code>$DB3C</code></td><td>A picture one byte wide and four lines high, which every table of pictures passes over. It lies just before the sea forces' pictures, and it looks like their farthest size: their list of six sizes starts at the picture after it, and their nearest picture fills the last three places, where every other kind's nearest fills two. <canvas class="at-pic" id="pic" width="48" height="24" style="display:inline-block;vertical-align:middle;margin-left:8px"></canvas></td></tr>
   </table>
 </section>
 </main>

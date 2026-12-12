@@ -1,0 +1,229 @@
+<!-- template-head -->
+.at-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin:0 0 6px;align-items:start}
+.at-tile{margin:0;display:flex;flex-direction:column;gap:6px}
+.at-tile canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:3px;background:#000}
+.at-tile figcaption{font-size:13px;line-height:1.45;color:var(--ink-soft)}
+.at-tile figcaption b{display:block;color:var(--ink);font-size:14px}
+.at-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.at-count{font-family:var(--fm);font-size:13px;color:var(--ink-mute)}
+.at-screen{display:block;width:100%;max-width:576px;height:auto;image-rendering:pixelated;border-radius:4px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every picture that moves in the 3D view, drawn by the game's own drawing routine from the bytes the game keeps, and the loading picture as the tape brings it in.</p>
+</header>
+<main class="wrap">
+<section id="pictures">
+  <p class="fig">01 · Pictures</p>
+  <h2 class="t">Every picture that moves in the view</h2>
+  <p class="lede">The ATF, its enemies and its weapons are small pictures drawn into the 3D view. Each one comes in a few sizes, and the game picks the size from how far away the thing is.</p>
+  <div class="plate">
+    <div class="at-row"><button type="button" id="pause" aria-pressed="false">Pause</button><span class="at-count">One step for each pass of the flight loop, about 11 a second</span></div>
+    <div class="at-tiles" id="tiles"></div>
+    <p class="cap">Drawn by the game's own routines, rewritten in JavaScript, into a copy of the view's buffer at <code>$E000</code>, from the pictures in the game's memory, in the view's colours: black ink on the green of the ground or the cyan of the sky. The flight loop has no fixed rate, and in flight a pass usually takes 4 or 5 frames, so the pictures move at about 11 steps a second.</p>
+  </div>
+  <p>Most pictures are drawn by one routine, <code>$8105</code>. A picture starts with its width in bytes and its height in lines, and then its lines. The routine shifts each line across to the picture's column and ORs it into the view's buffer, so the picture's ink adds to what is there already. The buffer is copied to the screen once the whole view is drawn.</p>
+  <p>The ATF is drawn differently (<code>$91C5</code>). Each of its pictures has a mask, which is ANDed into the buffer first to clear the ATF's outline, and then the picture is ORed in. That keeps the landscape's lines from showing through the aircraft. There are nine banks, from hard left to hard right, but only five pictures: banks 2 and 3 share one on each side, and the three middle banks share the level one. Its shadow (<code>$917E</code>) follows the bank too, and is drawn at the height of the ground under the ATF.</p>
+  <p>An enemy aircraft has four sizes seen from behind and four seen head-on (<code>$9A2C</code>). As it comes in, a table at <code>$99D4</code> gives its line in the view for each of 81 steps, closing faster as it nears, and the line picks the size. A shot from an enemy, a cannon shell, a missile and a target do the same with their own sets of sizes.</p>
+</section>
+<section id="loading">
+  <p class="fig">02 · Loading</p>
+  <h2 class="t">The loading picture appears only when its colours arrive</h2>
+  <p class="lede">The loading picture is the first 6,912 bytes of the tape's last block. The loader sets every colour cell to black before the block starts, so the picture loads unseen and appears as its colours arrive at the end.</p>
+  <div class="plate">
+    <canvas class="at-screen" id="ld" width="288" height="224" role="img" aria-label="The loading picture: a black ATF over green hills under a blue sky, the letters ATF in yellow, and explosions in red and yellow"></canvas>
+    <div class="at-row" style="margin-top:12px"><button type="button" id="ldGo">Load it again</button><button type="button" id="ldSkip">Skip</button><span class="at-count" id="ldStat" aria-live="polite"></span></div>
+    <p class="cap">The tape's own bytes at the tape's own speed, from the picture's first byte. The stripes are the loader's: it moves the border on to the next of the Spectrum's eight colours at every edge of the tape's signal. A byte has 16 edges, so every byte starts on the same colour.</p>
+  </div>
+  <p>The loader (<code>$E000</code>) reads the bytes from <code>$4000</code> up and decodes each one as it arrives. It takes a short pulse for a 1 and a long one for a 0, which turns every bit over, and then XORs the byte with the high byte of the address it goes to. The picture's 6,144 bytes of pixels come first, from the top third of the screen to the foot, and the 768 colour bytes last. The block goes on into the whole game, 49,139 bytes in all.</p>
+  <p>The picture stays on the screen while the game asks for its security code. The question is printed on the bottom line, over the picture.</p>
+</section>
+</main>
+<!-- template-foot -->
+<script src="../../lib/spectrum.js"></script>
+<!-- port: src/core.js src/g-maths.js src/g-view.js src/g-panel.js src/g-war.js src/g-flight.js src/g-enemy.js src/g-weapons.js page/pages.js -->
+<script type="application/json" id="at-loading">
+<!-- data: loading -->
+</script>
+<script>
+// end of the port's blocks
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof Spectrum === 'undefined') { $('ldStat').textContent = 'This page needs the site\'s Spectrum script, which did not load.'; return; }
+  const A = ATPages, SKY = '#00d7d7', GROUND = '#00d700', INK = '#000000', S = 2, PASS = 90;
+  A.loadingPlayer({ canvas: $('ld'), again: $('ldGo'), skip: $('ldSkip'), status: $('ldStat'), data: JSON.parse($('at-loading').textContent) });
+
+  let m = null;
+  const w = a => m.M[a] | m.M[a + 1] << 8;
+  const clear = () => m.M.fill(0, 0xE000, 0xF000);
+  const slots = () => m.M.fill(0, 0x9764, 0x9764 + 36);
+  // a tile: its box in the view's buffer (lines y0 to y0 + lines, byte columns c0 to c0 + cols),
+  // the paper, the steps of its loop, and draw(k), which draws step k into the cleared buffer
+  const TILES = [
+    { name: 'The ATF banking', at: '$D5A5, $D837', note: 'Nine banks, five pictures, each with its mask, and the shadow on the ground below.',
+      box: [36, 40, 12, 8], paper: GROUND, steps: 16,
+      draw(k) {
+        const bank = k < 8 ? k - 4 : 12 - k;
+        Object.assign(m.M, { [0xFF5D]: 0, [0xFF1A]: bank & 255, [0xFF0D]: 18, [0x917B]: 0 });
+        m.P.draw_shadow({}); m.P.draw_atf({});
+      } },
+    { name: 'The ATF crashing', at: '$9248', note: 'The explosion\'s pictures for the 23 passes of a crash, then the sortie ends.',
+      box: [36, 40, 12, 8], paper: GROUND, steps: 30,
+      draw(k) {
+        Object.assign(m.M, { [0xFF1A]: 0, [0xFF0D]: 18, [0x917B]: 0 });
+        if (k < 3) { m.M[0xFF5D] = 0; m.P.draw_shadow({}); m.P.draw_atf({}); return; }
+        if (k >= 26) return;
+        m.M[0xFF5D] = k - 1; m.P.draw_atf({});
+      } },
+    { name: 'Enemy aircraft coming in', at: '$9B4C, $9C27', note: 'From behind on the left and head-on on the right, each with its shadow, over the 81 steps of the depth table at $99D4.',
+      box: [0, 128, 6, 20], paper: SKY, steps: 92,
+      draw(k) {
+        slots();
+        const y = m.M[0x99D4 + Math.min(k, 80)];
+        if (k > 80) return;
+        m.M[0x99BE] = 0;
+        Object.assign(m.M, { [0x9764]: 1, [0x9765]: 1, [0x9767]: 0x70, [0x9768]: y });
+        Object.assign(m.M, { [0x976D]: 1, [0x976E]: 2, [0x9770]: 0xB0, [0x9771]: y });
+        m.P.draw_enemy_aircraft({});
+      } },
+    { name: 'Keeping station', at: '$9C6A, $9CB2', note: 'An aircraft that has caught up hangs beside the ATF, banking towards it, on its left or its right.',
+      box: [56, 40, 10, 12], paper: SKY, steps: 24,
+      draw(k) {
+        slots(); m.M[0x99BE] = 1;
+        Object.assign(m.M, { [0x9764]: 1, [0x9765]: 1, [0x9767]: k < 12 ? 0x68 : 0x98, [0x9768]: 0x4B });
+        m.P.draw_enemy_aircraft({});
+      } },
+    { name: 'An aircraft hit', at: '$9DC4-$9E22', note: 'Four sizes of explosion, by distance, each shown for six passes in place of the aircraft.',
+      box: [0, 72, 4, 24], paper: SKY, steps: 10,
+      draw(k) {
+        slots();
+        if (k >= 6) return;
+        [[0x40, 6], [0x68, 15], [0x98, 30], [0xC8, 60]].forEach(([x, y], i) => Object.assign(m.M, { [0x9764 + 9 * i]: 2, [0x9767 + 9 * i]: x, [0x9768 + 9 * i]: y }));
+        m.P.draw_enemy_aircraft({});
+      } },
+    { name: 'Enemy shots', at: '$9FC9', note: 'A dot, a short dash, and a thick dash, flying from an aircraft ahead towards the ATF.',
+      box: [0, 100, 4, 24], paper: SKY, steps: 18,
+      draw(k) {
+        let h = 99;
+        for (let i = 0; i < k; i++) h -= (h >> 2) + 1;
+        if (h < 0) return;
+        const b = h < 8 ? 0 : h < 0x14 ? 2 : 4;
+        m.P.draw_sprite({ h, l: 0x80, de: w(0x9FC9 + b) });
+      } },
+    { name: 'Cannon shells', at: '$A234', note: 'Fired from the ATF\'s nose, a shell shrinks through 14 pictures as it goes away.',
+      box: [0, 48, 12, 8], paper: SKY, steps: 24,
+      draw(k) {
+        if (k === 0) m.M.fill(0, 0xA1A0, 0xA1B8);
+        Object.assign(m.M, { [0xFF1A]: 0, [0xFF0D]: 18 });
+        if (k % 4 === 0 && k < 12) m.P.new_shell({});
+        m.P.move_shells({}); m.P.draw_shells({});
+      } },
+    { name: 'An ASRAAM', at: '$A37F, $A385, $A38A', note: 'The air-to-air missile, three sizes, its flame changed at random every pass.',
+      box: [0, 48, 12, 8], paper: SKY, steps: 20,
+      draw(k) {
+        if (k === 0) Object.assign(m.M, { [0xA720]: 1, [0xA37D]: 0x80, [0xA37E]: 0x3E - 18 });
+        Object.assign(m.M, { [0xFF1B]: 0, [0xFF0D]: 18 });
+        m.P.move_asraam({}); m.P.draw_asraam({});
+      } },
+    { name: 'A Maverick', at: '$A70A, $A710, $A715', note: 'The air-to-ground missile, three sizes, flying away and down.',
+      box: [0, 48, 12, 8], paper: GROUND, steps: 20,
+      draw(k) {
+        if (k === 0) Object.assign(m.M, { [0xFF0D]: 18, [0xA721]: 1, [0xA6F9]: 0, [0xA6FA]: 0, [0xA6FB]: 100, [0xA6FC]: 0, [0xA6FD]: 0x80, [0xA6FE]: 0x3E - 18, [0xA703]: 0x80 });
+        m.P.move_maverick({}); m.P.draw_maverick({});
+      } },
+    { name: 'A SAM', at: '$B1E2, $B1EC', note: 'A ground-to-air missile from the left or the right. It hits on its fifth pass unless the jammer is on.',
+      box: [24, 64, 4, 24], paper: SKY, steps: 12,
+      draw(k) {
+        const side = (k / 6 | 0) & 1, s = k % 6;
+        if (s >= 5) return;
+        let x = side ? 0xC8 : 0x38, y = 0x50;
+        for (let i = 0; i <= s; i++) { x += side ? -0x12 : 0x12; y -= 4 + (18 >> 2); }
+        m.P.draw_sprite({ l: x, h: y, de: side ? 0xB1EC : 0xB1E2 });
+      } },
+    { name: 'Targets', at: '$D989, $D9C5', note: 'A base, a land force, a sea force, a communications base, and a factory at six distances, then the flash of a hit.',
+      box: [6, 40, 11, 10], paper: GROUND, steps: 45,
+      draw(k) {
+        const kind = (k / 9 | 0) % 5, d = Math.min(k % 9, 5);
+        m.P.draw_sprite({ h: 44, l: 0x80, de: w(0xD989 + kind * 12 + d * 2) });
+        if (k % 9 >= 6 && k % 9 < 8) m.P.draw_sprite({ h: 44, l: 0x80, de: w(0xD9C5 + d * 2) });
+      } },
+    { name: 'A far hit', at: '$A93E', note: 'A Maverick hit far away bursts on the horizon: seven pictures over 13 passes, written straight into the screen.',
+      screen: true, paper: SKY, steps: 18,
+      draw(k) {
+        m.M.fill(0, 0x42EB, 0x42EB + 2); for (let r = 0; r < 6; r++) { m.M[0x42EB + 0x100 * r] = 0; m.M[0x42EC + 0x100 * r] = 0; }
+        if (k >= 13) return;
+        Object.assign(m.M, { [0xFF77]: 1, [0xA992]: k + 1 }); m.P.far_hit_burst({});
+      } },
+  ];
+  // the landscape's dots, the runway's lights and the unused picture, which do not change
+  const STILL = [
+    { name: 'Landscape dots and runway lights', at: '$C41C-$C42C, $C607', note: 'The dot for each of the grid\'s five rows, far to near, and a runway light.',
+      pics: [0xC41C, 0xC41F, 0xC422, 0xC426, 0xC42C, 0xC607], paper: GROUND },
+    { name: 'A picture never drawn', at: '$DB3C', note: 'One byte wide and four lines high, and every table of pictures passes over it.', pics: [0xDB3C], paper: SKY },
+  ];
+
+  const tiles = $('tiles'), live = [];
+  function tile(t) {
+    const f = document.createElement('figure'); f.className = 'at-tile';
+    const c = document.createElement('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', t.name);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = '<b></b>'; cap.firstChild.textContent = t.name;
+    cap.appendChild(document.createTextNode(t.note + ' '));
+    const code = document.createElement('code'); code.textContent = t.at; cap.appendChild(code);
+    f.append(c, cap); tiles.appendChild(f);
+    return c;
+  }
+  function paint(t, c) {
+    const x = c.getContext('2d');
+    if (t.screen) {
+      // the burst's 2 bytes by 6 lines at $42EB, red on cyan ($2A)
+      c.width = 4 * 8 * S * 2; c.height = 10 * S * 2;
+      x.fillStyle = t.paper; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = '#d70000';
+      for (let r = 0; r < 6; r++) for (let b = 0; b < 16; b++) {
+        const v = m.M[0x42EB + 0x100 * r + (b >> 3)];
+        if (v & (0x80 >> (b & 7))) x.fillRect((8 + b) * S * 2, (2 + r) * S * 2, S * 2, S * 2);
+      }
+      return;
+    }
+    const [y0, lines, c0, cols] = t.box;
+    c.width = cols * 8 * S; c.height = lines * S;
+    A.drawBuffer(x, m.M, { y0, lines, c0, cols, s: S, ink: INK, paper: t.paper });
+  }
+  let paused = false;
+  $('pause').addEventListener('click', () => { paused = !paused; $('pause').setAttribute('aria-pressed', String(paused)); $('pause').textContent = paused ? 'Play' : 'Pause'; });
+  function step() {
+    if (paused || !m) return;
+    for (const L of live) {
+      // each tile keeps its own state in the one machine: its routines' variables are its own
+      clear(); L.t.draw(L.k); paint(L.t, L.c);
+      L.k = (L.k + 1) % L.t.steps;
+    }
+  }
+  Spectrum.load('listing.json').then(L => {
+    m = A.machine(L);
+    // the far hit's last step puts the horizon back on the screen, which these pictures leave out
+    m.P.draw_horizon = () => ({});
+    for (const t of TILES) live.push({ t, c: tile(t), k: 0 });
+    // a still picture straight from its bytes (its width in bytes, its height, then its lines),
+    // three to a row
+    for (const t of STILL) {
+      const c = tile(t), x = c.getContext('2d'), s = 6, per = Math.min(3, t.pics.length);
+      const cw = Math.max(...t.pics.map(p => m.M[p])) + 1, ch = Math.max(...t.pics.map(p => m.M[p + 1])) + 3;
+      const rows = Math.ceil(t.pics.length / per);
+      c.width = (per * cw + 1) * 8 * s; c.height = (rows * ch + 1) * s;
+      x.fillStyle = t.paper; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = INK;
+      t.pics.forEach((p, i) => {
+        const pw = m.M[p], ph = m.M[p + 1], cx = ((i % per) * cw + 1) * 8 + ((cw - pw) * 8 >> 1) - 4, cy = (i / per | 0) * ch + ch - 1 - ph;
+        for (let l = 0; l < ph; l++) for (let b = 0; b < pw * 8; b++)
+          if (m.M[p + 2 + l * pw + (b >> 3)] & (0x80 >> (b & 7))) x.fillRect((cx + b) * s, (cy + l) * s, s, s);
+      });
+    }
+    step();
+    setInterval(step, PASS);
+  }).catch(e => { $('ldStat').textContent = 'The listing did not load: ' + e.message; });
+})();
+</script>

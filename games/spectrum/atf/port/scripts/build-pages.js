@@ -25,6 +25,17 @@ const DATA = {
     for (let a = 0; a < 0x1000; a++) if (rom[a] & 1) bits[a >> 3] |= 1 << (a & 7);
     return JSON.stringify(bits.toString('base64'));
   },
+  // loading, port/data/loading.json (scripts/loading-data.py): the loading picture's bytes as the
+  // tape carries them
+  // noise, the missile's noise table that the game works out from the ROM's first 4 KB
+  // (ATSound.noiseTable in src/g-sound.js), as base64: the noise, none of the ROM's bytes
+  noise() {
+    require(path.join(ROOT, 'src', 'g-sound.js'));
+    const ex = JSON.parse(fs.readFileSync(path.join(GAME, 'rom-excerpt.json'), 'utf8'));
+    const rom = new Uint8Array(0x4000); rom.set(Buffer.from(ex.hex, 'hex'), ex.from);
+    return JSON.stringify(Buffer.from(globalThis.ATSound.noiseTable(rom)).toString('base64'));
+  },
+  loading() { return JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'loading.json'), 'utf8'))); },
 };
 for (const f of fs.readdirSync(path.join(ROOT, 'pages')).filter(f => f.endsWith('.html')).sort()) {
   let html = fs.readFileSync(path.join(ROOT, 'pages', f), 'utf8');

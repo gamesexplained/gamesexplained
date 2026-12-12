@@ -83,9 +83,10 @@ restart the program (`$831F`).
   x the speed a pass.
 - Damage (`$9262`): four figures from 100, `$FF28` power, `$FF29`
   control, `$FF2A` weapons, `$FF2B` defence.
-- Interceptors (`$94BF`): within 700 units of an enemy base, a chance of
-  (rating + 2) / 8 a check, halved by terrain following; four at most
-  (`$FF7A`).
+- Interceptors (`$94BF`): each look, on a random half of passes (a
+  quarter with terrain following), takes the next of the 64 objects; an
+  enemy object of any kind within 700 units sends one with a chance of
+  (rating + 2) / 8; four at most (`$FF7A`).
 - SAMs (`$B09A`): a chance scaled by height; J jams; one that arrives
   destroys the ATF.
 - Weapons: cannon (20 points an interceptor), ASRAAM (15), Maverick
@@ -111,8 +112,11 @@ See the listing: the menus at `$6A8D`-`$6C98`, the arming weights at
 ## Sound
 
 - Effects (`$C96A`): on the beeper, the highest-numbered of the effects
-  asked for in `$FF58` plays (6 bleeps, 5 a rasp, 4 the engine, 3 a
-  burst, 2 a click); with the sound chip, `$7CFB`.
+  asked for in `$FF58` plays (6 NO FUEL's bleeps, 5 a rasp from its own
+  code `$C9FB`, 4 a missile's launch from the ROM's bytes `$CA34`, 3 the
+  cannon from its own code `$CA65`, 2 a click); with the sound chip,
+  `$7CFB`, which also plays the engine (1). The beeper's loops run inside
+  the interrupt and hold the game up while they play.
 - The title tune plays once, on the first title (`$7105`): on the sound
   chip three channels (tune, bass, drums on noise) from four patterns
   (`$E243`, `$E4DA`), on the beeper the tune channel alone from the same
