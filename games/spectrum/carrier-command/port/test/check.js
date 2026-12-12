@@ -1,0 +1,159 @@
+'use strict';
+// A routine of the port checked alone against the game's own (kit/skills/core/70-minisite/play.md,
+// "Test each routine alone first"), on the moments the game itself calls it: the machine is run on
+// from the moments of play in work/states, and each time the program counter reaches the routine
+// (in its bank) the whole machine is taken, registers, every bank and the input as they stand. Each
+// case then runs the game's routine on the kit's Z80 (standin.js, with nothing of the port in it)
+// and the port's on P, each on its own copy, until it returns; and compares every bank, the writes
+// to the ports in order, and the registers named in outs. setup(c, rnd) may change a case first.
+//
+//   const { check } = require('./check.js');
+//   check({ name: 'far_call', outs: ['hl'], cases: 300 });
+// Options: entry (an address), bank (the bank it is in, for $C000 up; default 0), states (a filter
+// of state names), per (cases from each state, default 4), passes (how far to run from each state,
+// default 40), most (how many states, default 60), ignore (addresses or ranges of the 64 KB view),
+// show (failures printed), countdown (a byte an interrupt counts, run down at each read).
+const path = require('path'), fs = require('fs');
+const lib = require('./lib.js');
+const standin = require('./standin.js');
+const { loadPort } = require('./port.js');
+const { Banks128 } = require(path.join(lib.ROOT, 'kit/spectrum/machine.js'));
+const { player } = require('./sessions.js');
+
+class CaseIO {
+  constructor(c, mem) { this.keys = new Set(c.keys); this.log = []; this.mem = mem; this.paging = c.paging; this.ay = c.ay ? c.ay.sel : 0; }
+  in(port) {
+    if ((port & 0xC002) === 0xC000) return 0xFF;
+    if (port & 1) return 0xFF;
+    const high = port >> 8;
+    let v = 0x1F;
+    for (const k of this.keys) if (!(high & (1 << (k >> 3)))) v &= ~(1 << (k & 7));
+    return 0xA0 | v;
+  }
+  out(port, v) {
+    if (!(port & 0x8002)) { this.paging = v; this.mem.page(v & 7); this.log.push('7FFD=' + v); return; }
+    if ((port & 0xC002) === 0xC000) { this.log.push('AY' + (v & 15)); return; }
+    if ((port & 0xC002) === 0x8000) { this.log.push('=' + v); return; }
+    if (!(port & 1)) this.log.push('FE=' + v);
+  }
+}
+
+const cache = new Map();
+const CASES = path.join(lib.GAME, 'work', 'cases');
+const keyOf = (address, bank, o) => bank + '_' + address.toString(16) + '_' + (o.states || '') + '_' + (o.per || 4) + '_' + (o.passes || 40);
+function gather(address, bank, o) {
+  const key = keyOf(address, bank, o), file = path.join(CASES, key.replace(/[^0-9A-Za-z_]+/g, '_') + '.json');
+  if (cache.has(key)) return cache.get(key);
+  if (process.env.CASES !== 'fresh' && fs.existsSync(file)) { const l = JSON.parse(fs.readFileSync(file, 'utf8')); cache.set(key, l); return l; }
+  const out = [], per = o.per || 4, passes = o.passes || 40;
+  const all = lib.states(o.states || ''), most = o.most || 60, step = Math.max(1, all.length / most);
+  for (let i = 0; i < all.length; i += step) {
+    const f = all[Math.floor(i)];
+    const m = lib.restore(lib.readState(f));
+    let got = 0;
+    m.hooks[address] = mm => {
+      if (got >= per || mm !== m) return false;
+      if (address >= 0xC000 && mm.mem.paged !== bank) return false;
+      const s = mm.save();
+      out.push({ s, keys: [...mm.keys], state: f });
+      got++;
+      return false;
+    };
+    const input = player(lib.makeRnd(i * 31 + 7));
+    for (let n = 0; n < passes && got < per; n++) { input(n, m); try { m.runPasses(1, 2000); } catch (e) { break; } }
+  }
+  fs.mkdirSync(CASES, { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(out));
+  cache.set(key, out);
+  return out;
+}
+
+// One side of a case: P with the case's memory, banks and keys.
+function side(c, port, countdown) {
+  const CC = loadPort();
+  const m = lib.restore(c.s);
+  const M = m.ram.slice();
+  const mem = new Banks128(M, [0, 1, 2, 3, 4, 5, 6, 7].map(n => m.bank(n)), m.mem.paged);
+  const cio = new CaseIO({ keys: c.keys, paging: m.paging }, mem);
+  const irqByte = a => { const v = M[a]; if (a === countdown && v) M[a] = v - 1; return v; };
+  const io = { in: p => cio.in(p), out: (p, v) => cio.out(p, v), irqByte, sp: (m.cpu.sp + 2) & 0xFFFF };
+  const P = port ? CC.makePort(M, io) : CC.makePort(M, io, { only: [] });
+  P.mem = mem;
+  standin.install(P);
+  const regs = standin.regsOf(m.cpu);
+  return { P, M, mem, log: cio.log, regs, sp: m.cpu.sp };
+}
+
+const hex = lib.hex, hex2 = v => '$' + (v & 255).toString(16).toUpperCase().padStart(2, '0');
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+function check(o) {
+  if (ONLY && !ONLY.includes(o.name)) return { fails: 0, cases: 0 };
+  const bank = o.bank || 0;
+  const probe = loadPort().makePort(new Uint8Array(65536), {});
+  let address = o.entry;
+  if (address === undefined) {
+    const k = Object.keys(probe.CODE).find(k => probe.CODE[k] === o.name);
+    if (!k) throw new Error('check: the port has no ' + o.name);
+    address = parseInt(k.split(':').pop(), 16);
+  }
+  const list = gather(address, bank, o);
+  const rnd = lib.makeRnd(o.seed || 1);
+  const skip = new Uint8Array(65536);
+  for (const x of o.ignore || []) if (Array.isArray(x)) skip.fill(1, x[0], x[1] + 1); else skip[x] = 1;
+  let fails = 0, shown = 0, n = 0;
+  const cases = Math.min(o.cases || 300, list.length);
+  for (let k = 0; k < cases; k++) {
+    const c = list[k];
+    n++;
+    const A = side(c, false, o.countdown), B = side(c, true, o.countdown);
+    if (o.setup) { o.setup(A, rnd); }
+    const sk = skip.slice();
+    sk.fill(1, Math.max(0x4000, A.sp - 0x100), Math.min(0x10000, A.sp + 2));
+    let rA, rB, eA = null, eB = null;
+    try { rA = A.P.at(address, Object.assign({}, A.regs)); } catch (e) { eA = e; }
+    try {
+      const name = o.name || B.P.nameAt(address);
+      rB = B.P[name](Object.assign({}, B.regs));
+      if (rB && typeof rB.next === 'function') { let y, g = 0; const it = rB; while (!(y = it.next()).done) if (++g > 1e6) throw new Error('never ended'); rB = y.value; }
+      rB = rB || {};
+    } catch (e) { eB = e; }
+    const diffs = [];
+    const said = e => (e.stack || e.message || String(e)).split('\n').slice(0, 4).join(' | ');
+    if (eA || eB) diffs.push('game ' + (eA ? 'threw: ' + said(eA) : 'ran') + '; port ' + (eB ? 'threw: ' + said(eB) : 'ran'));
+    else {
+      let nd = 0;
+      for (let a = 0x4000; a < 0x10000; a++) if (!sk[a] && A.M[a] !== B.M[a]) { if (nd++ < 10) diffs.push(hex(a) + ' game ' + hex2(A.M[a]) + ' port ' + hex2(B.M[a])); }
+      for (const b of [0, 1, 3, 4, 6, 7]) {
+        if (b === A.mem.paged) continue;
+        const x = A.mem.bank(b), y = B.mem.bank(b);
+        for (let i = 0; i < 0x4000; i++) if (x[i] !== y[i]) { if (nd++ < 10) diffs.push('bank ' + b + ' ' + hex(0xC000 + i) + ' game ' + hex2(x[i]) + ' port ' + hex2(y[i])); }
+      }
+      if (A.mem.paged !== B.mem.paged) diffs.push('paged: game ' + A.mem.paged + ' port ' + B.mem.paged);
+      if (nd > 10) diffs.push('... ' + nd + ' bytes in all');
+      const lA = A.log.join(' '), lB = B.log.join(' ');
+      if (lA !== lB) diffs.push('writes: game [' + lA.slice(0, 200) + '] port [' + lB.slice(0, 200) + ']');
+      const rg = standin.regsOf(Object.assign({}, rA));
+      const rB2 = Object.assign({}, rB);
+      for (const [p, hi, lo] of [['bc', 'b', 'c'], ['de', 'd', 'e'], ['hl', 'h', 'l']]) {
+        if (rB2[p] !== undefined) { if (rB2[hi] === undefined) rB2[hi] = rB2[p] >> 8 & 255; if (rB2[lo] === undefined) rB2[lo] = rB2[p] & 255; }
+      }
+      for (const k of o.outs || []) {
+        let v = rB2[k];
+        if (['bc', 'de', 'hl'].includes(k)) v = rB2[k[0]] << 8 | rB2[k[1]];
+        const g = rg[k];
+        if (v === undefined || (typeof g === 'boolean' ? !!v !== g : (v & 0xFFFF) !== (g & 0xFFFF))) diffs.push('register ' + k + ': game ' + g + ' port ' + v);
+      }
+    }
+    if (diffs.length) {
+      fails++;
+      if (shown++ < (o.show || 3)) {
+        console.log('  x case ' + k + ' (' + c.state + ', regs ' + ['a', 'f', 'b', 'c', 'd', 'e', 'h', 'l', 'ix', 'iy'].map(r => r + '=' + (A.regs[r] || 0).toString(16)).join(' ') + '):');
+        for (const d of diffs) console.log('      ' + d);
+      }
+    }
+  }
+  console.log((fails ? 'FAIL ' : 'ok   ') + (o.name || hex(address)) + ': ' + (n - fails) + '/' + n + ' cases identical' + (n ? '' : ' (no cases: the sessions never called it)'));
+  return { fails, cases: n };
+}
+
+module.exports = { check, gather, side, CaseIO };
