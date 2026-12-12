@@ -146,7 +146,11 @@ down, and no instruction names it.
   `$B75A`); 8 or more, shot as a spy; anything else, recaptured and sent
   to solitary (`$CB98`), with TOTALLY UNPREPARED for nothing useful,
   TOTALLY LOST without the compass, DUE TO LACK OF PAPERS for the
-  compass alone.
+  compass alone. The papers at the main gate (`$EFCB`) need the
+  uniform worn, and it is worn only while held (dropping it, `$7B8B`,
+  restores the prisoner's sprite set), so beyond the gate the hero
+  holds the papers and the uniform, a sum of 10. An escape scores
+  nothing: `reset_game` clears the score.
 - **Guards' sight** (`notice_hero`, `$CC37`): the hero in the uniform
   (sprite set `$CEA6` in `$8015`) fools all but the commandant; a guard
   following a decoy (flags 4) sees nothing. Indoors a guard sees the
@@ -158,14 +162,23 @@ down, and no instruction names it.
 - **Parcels** (`$A228`): at tick 12, if the parcel (item 12) is out of
   play, the first of the purse, the wire snips, the bribe and the
   compass (`$A25F`) that is out of play goes into it and it is put in
-  room 20 (`$A259`). Those four have home `$3F` (`$CD6A`): found by a
-  guard, they leave play.
+  room 20 (`$A259`). Those four start out of play (room `$FF` in their
+  records at `$76C8`) and have home `$3F` (`$CD6A`): found by a guard,
+  they leave play. So the compass, which every way home needs, comes in
+  the fourth parcel at the earliest, on the fourth morning; a bribe
+  taken before then (`$B107`, its room set to `$3F`) is offered again
+  first.
 - **Random numbers** (`random`, `$CB85`): the low four bits of the next
   byte of `$9000`-`$90FF` (tile pictures), the pointer at `$C41A`
   stepping its low byte. Only `route_target` (`$C651`) uses them, for
   route `$FF`, which wanders among a group of eight places by the low
   three bits. Of the 256 bytes, the low three bits are 0 to 7 in 66, 1,
   13, 40, 44, 16, 37 and 39 of them.
+- **The menu, once a load**: in play the window's buffer
+  (`$F290`-`$FE8F`) lies over the menu, its tune, the key choice and the
+  input routines at `$FE00`, `$FE47` and `$FE7E`; the chosen routine
+  runs from its copy at `$F075`. `reset_game` (`$B75A`) starts a new game
+  in the hut with the same controls.
 - **Wake-up** (`wake_up`, `$A2C1`): writes object 9, an empty bed, to
   seven addresses read from the six-entry table at `$6B79`; the seventh
   is `$1A42` (the first two bytes of the room shapes at `$6B85`), in
@@ -270,5 +283,10 @@ play reached by input alone.
   hands give the game's screens byte for byte; 17,500 cases of a guard's
   sight agree with `notice_hero`.
 - The pass timing above, over 3,600 passes.
+- The papers at the main gate with the uniform held and worn, in
+  lockstep from `day-04501` (the hero placed at the gate, the papers and
+  the uniform put in his hands): `use_papers` and `reward_big` ran, and
+  after 300 passes he held items 3 and 6 in sprite set `$CEA6`, outdoors
+  at (856, 552).
 - `POKE 41184,201` (`morale_down` made a `RET`): idle play for 18,000
   passes, morale 112 at both dawns (`cheats.md`).

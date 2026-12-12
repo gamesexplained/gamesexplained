@@ -9,7 +9,8 @@
 //   top of the flagpole ($70) and stops at 0; the passes and scores were measured on 12 December
 //   2026 by a run from TIME TO WAKE UP with no key pressed (facts.md), and must rise day by day;
 // - the parcel's list is the one the parcel's event reads ($A230, LD DE,$A25F with B 4), and holds
-//   the purse, the wire snips, the bribe and the compass in that order;
+//   the purse, the wire snips, the bribe and the compass in that order, each starting out of play
+//   (room $3F in its record at $76C8);
 // - the share of each place in a group is the low three bits of the 256 bytes at $9000, as the
 //   page counts them, and the 2,250 choices the caption names are the page's;
 // - wake_up's loop ($A2C3, LD HL,$6B79 and LD B,7) reads seven addresses, the seventh in the ROM;
@@ -50,6 +51,8 @@ if (!bytes(0xA230, [0x11, 0x5F, 0xA2, 0x06, 0x04])) fail('$A230 is not LD DE,$A2
 const order = F.tgParcelOrder(PM), want = [];
 for (let a = 0xA25F; L[a] !== 0xFF; a++) want.push(L[a]);
 if (!same(order, want) || !same(order, [14, 0, 5, 15])) fail(`the parcel's list reads ${order}, the listing's ${want}`);
+for (const n of [14, 0, 5, 15]) if ((L[0x76C9 + 7 * n] & 0x3F) !== 0x3F) fail(`item ${n} starts in room ${L[0x76C9 + 7 * n]}`);
+if (!html.includes('name no room')) fail('the page does not say the four start out of play');
 if (PM[0xA259] !== 20 || !html.includes('room 20')) fail('the parcel is put in room ' + L[0xA259]);
 
 // the random numbers

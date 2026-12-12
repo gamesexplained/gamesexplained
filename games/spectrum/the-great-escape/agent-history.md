@@ -43,3 +43,21 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   disassembly (dpt.github.io/The-Great-Escape) recorded three of them
   first, and the pages say so. The bugs that need a forced setup stay
   in `facts.md` as corner cases.
+- **Reader review** (`75-review`, claude-opus-5-5, briefed cold with
+  `reader.md`; findings in `work/reports/reader-review.md`). Fixed: the
+  stale banner (a rebuild); the parcels' consequence, that the compass
+  comes no earlier than the fourth morning; the gate leaving the papers
+  and the uniform in hand (checked in lockstep); escapes scoring
+  nothing; the menu seen once a load; the purse named in the opening;
+  the exercise yard's gates in the timetable's prose; the people the
+  timetable moves named in words; the second voice's 0; the guard in
+  the middle square; the wake-up heading; the quiet corners' bare
+  numbers cut; singular counts on the Map; the phone layout of both
+  Discoveries charts. Left for later, in `TODO.md`: a recording that
+  reaches the uniform (the re-wear and key rewards are reachable by
+  input, but the uniform lies behind a locked door), the searchlight
+  frame, whether the gate route can get home, labels on the Map, and
+  the Graphics tab's selector and bell. The David Thomas finds kept off
+  the pages (unused rooms, tiles, objects; graphic glitches) stay off:
+  his pages show them with pictures, and repeating them adds nothing a
+  reader of his would not have.

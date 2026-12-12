@@ -69,7 +69,7 @@ h3{font-size:19px;margin:22px 0 8px}
 
 <section id="parcels">
   <p class="fig">02 · Red Cross parcels</p>
-  <h2 class="t">Secret: The Red Cross parcels come in a fixed order, on the same morning tick</h2>
+  <h2 class="t">Secret: The Red Cross parcels come in a fixed order, and the compass comes last</h2>
   <p class="lede">The instructions say that "Red Cross parcels and other goodies will arrive randomly throughout the game". In the code a parcel arrives at tick 12 of the morning, only once the last one has been opened, and the item it holds next is always the same.</p>
   <div class="plate">
     <div id="pa-items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px"></div>
@@ -77,6 +77,7 @@ h3{font-size:19px;margin:22px 0 8px}
   </div>
   <p>The parcel is item 12. At tick 12 of each day (<code>$A228</code>) the game looks at where it is. If it is still in the camp, unopened, nothing happens. Otherwise the game takes the first of the purse, the wire snips, the bribe and the compass that is not in play, puts it in the parcel, and puts the parcel in room 20, with RED CROSS PARCEL on the message line. When all four are in play, the morning passes without a parcel.</p>
   <p>The four have no home to go back to (<code>$CD6A</code>). A guard who finds one out of place takes it out of play, so the next parcel brings it back. In a game left alone, the first morning's parcel holds the purse. It stays in room 20, unopened, and it is the only parcel in the five days.</p>
+  <p>All four start the game out of play (their records at <code>$76C8</code> name no room), and the compass is last in the list. Every way home needs the compass (<a href="index.html#escape">How it works, escaping</a>), so it comes in the fourth parcel at the earliest: on the fourth morning, and only if the three parcels before it have been opened and the purse, the snips and the bribe are all still in play. A bribe handed over before then leaves play, and the next parcel brings another bribe in place of the compass.</p>
 </section>
 
 <section id="random">
@@ -87,13 +88,13 @@ h3{font-size:19px;margin:22px 0 8px}
     <canvas id="rn-chart" style="width:100%;display:block" aria-label="How often each of the eight places of a group is chosen"></canvas>
     <p class="cap">For each of the eight places in a group: the share of the 256 bytes at <code>$9000</code> to <code>$90FF</code> that choose it, read from the game's own tiles (blue), and the share of the 2,250 places chosen in one day of a game left alone, counted on the kit's model of the Spectrum (orange).</p>
   </div>
-  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>$C651</code>). Of these 256 bytes, only one ends in the bits 001. So the second place of every group is chosen once for every 66 times the first is. The dogs' places 1 and 25 and the timetable's places 9, 17 and 57 are the camp's quiet corners.</p>
+  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>$C651</code>). Of these 256 bytes, only one ends in the bits 001. So the second place of every group is chosen once for every 66 times the first is.</p>
   <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas's annotated disassembly</a> of the game recorded first where the numbers come from.</p>
 </section>
 
 <section id="beds">
   <p class="fig">04 · Wake-up</p>
-  <h2 class="t">Bug: Every morning the game wakes a seventh prisoner whose bed is in the ROM</h2>
+  <h2 class="t">Bug: Every morning the game empties a seventh bed, and it is in the ROM</h2>
   <p class="lede">At TIME TO WAKE UP the game empties the beds of the six prisoners in rooms 3 and 5. Its loop runs seven times, and the seventh time it writes to an address in the Spectrum's ROM.</p>
   <div class="plate">
     <table><thead><tr><th>Turn</th><th>Address read from the list</th><th>What is there</th></tr></thead><tbody id="bd-rows"></tbody></table>
@@ -108,6 +109,7 @@ h3{font-size:19px;margin:22px 0 8px}
   <p class="lede">The menu offers the keyboard and three joysticks: Kempston, Sinclair and Protek. A routine for a fourth joystick, the Fuller interface, sits among them in memory.</p>
   <table><thead><tr><th>In memory</th><th>Reads</th><th>On the menu</th></tr></thead><tbody id="fu-rows"></tbody></table>
   <p>The menu's list of routines (<code>$F43D</code>) has four addresses. When the player presses 0 the menu copies the chosen routine to <code>$F075</code>, where the game calls it. The Fuller routine at <code>$FEA3</code> reads its joystick from port <code>$7F</code>. No instruction or table in the game refers to it. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
+  <p>The choice is made once a load. In play the game builds its window in a buffer at <code>$F290</code> to <code>$FE8F</code>, over the menu, its tune, the key choice and three of the input routines; the chosen routine survives because the menu copied it to <code>$F075</code>. A new game, after BREAK or an escape, starts straight in the hut with the same controls (<code>$B75A</code>).</p>
 </section>
 
 <section id="font">
@@ -239,26 +241,28 @@ function rounded(ctx, x, y, w, h, r) {
 (function givingUp() {
   const c = $('gu-chart'); let bars = [];
   chart(c, 280, (ctx, w, h) => {
-    const L = 42, R = 10, T = 44, B = 52, pw = w - L - R, ph = h - T - B, top = 112;
+    const L = 50, R = 10, T = 44, B = 52, pw = w - L - R, ph = h - T - B, top = 112;
     ctx.font = FONT; ctx.textBaseline = 'middle';
     for (const v of [0, 25, 50, 75, 100]) {
       const y = T + ph - ph * v / top;
       ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y + .5); ctx.lineTo(L + pw, y + .5); ctx.stroke();
       ctx.fillStyle = MUTE; ctx.textAlign = 'right'; ctx.fillText(String(v), L - 8, y);
     }
-    const n = DAWNS.length, slot = pw / n, bw = Math.min(56, slot * .5);
+    const n = DAWNS.length, slot = pw / n, bw = Math.min(56, slot * .5), narrow = slot < 64;
     bars = [];
     DAWNS.forEach((d, i) => {
       const x = L + slot * i + (slot - bw) / 2, bh = ph * d.morale / top, y = T + ph - bh;
       ctx.fillStyle = GREEN; if (bh > 0) rounded(ctx, x, y, bw, bh, 4);
       ctx.fillStyle = INK; ctx.textAlign = 'center';
       ctx.fillText(String(d.morale), x + bw / 2, (bh > 0 ? y : T + ph) - 11);
-      ctx.fillStyle = SOFT; ctx.fillText(d.at, x + bw / 2, T + ph + 16);
-      ctx.fillStyle = MUTE; ctx.fillText('score ' + d.score, x + bw / 2, T + ph + 36);
+      ctx.fillStyle = SOFT; ctx.fillText(narrow && i ? d.at.replace('Day ', '') : d.at, x + bw / 2, T + ph + 16);
+      ctx.fillStyle = MUTE; ctx.fillText(String(d.score), x + bw / 2, T + ph + 36);
       bars.push({ x0: L + slot * i, x1: L + slot * (i + 1), d });
     });
     ctx.strokeStyle = SOFT; ctx.beginPath(); ctx.moveTo(L, T + ph + .5); ctx.lineTo(L + pw, T + ph + .5); ctx.stroke();
     ctx.fillStyle = MUTE; ctx.textAlign = 'left'; ctx.fillText('morale', 4, 10);
+    ctx.textAlign = 'right'; ctx.fillText('score', L - 8, T + ph + 36);
+    if (narrow) { ctx.fillStyle = SOFT; ctx.fillText('day', L - 8, T + ph + 16); }
   });
   tip(c, x => {
     const b = bars.find(b => x >= b.x0 && x < b.x1); if (!b) return '';
@@ -300,18 +304,20 @@ const NAMES = ['wire snips', 'shovel', 'lockpick', 'papers', 'torch', 'bribe', '
   const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
   let slots = [];
   chart(c, 270, (ctx, w, h) => {
-    const L = 46, R = 10, T = 34, B = 30, pw = w - L - R, ph = h - T - B, top = 30;
     ctx.font = FONT; ctx.textBaseline = 'middle';
+    // the legend, in one row above the plot, or two when the canvas is narrow
+    const KEY = [[BLUE, 'bytes at $9000'], [ORANGE, 'places chosen in a day']];
+    const wide = KEY.reduce((a, [, t]) => a + 40 + ctx.measureText(t).width, 46) <= w;
+    const L = 46, R = 10, T = wide ? 34 : 52, B = 30, pw = w - L - R, ph = h - T - B, top = 30;
     for (const v of [0, 10, 20, 30]) {
       const y = T + ph - ph * v / top;
       ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y + .5); ctx.lineTo(L + pw, y + .5); ctx.stroke();
       ctx.fillStyle = MUTE; ctx.textAlign = 'right'; ctx.fillText(v + '%', L - 8, y);
     }
-    // the legend, in one row above the plot
-    ctx.textAlign = 'left'; let lx = L;
-    for (const [col, text] of [[BLUE, 'bytes at $9000'], [ORANGE, 'places chosen in a day']]) {
-      ctx.fillStyle = col; rounded(ctx, lx, 4, 12, 12, 3); ctx.fillStyle = SOFT; ctx.fillText(text, lx + 18, 10.5);
-      lx += 18 + ctx.measureText(text).width + 22;
+    ctx.textAlign = 'left'; let lx = L, ly = 4;
+    for (const [col, text] of KEY) {
+      ctx.fillStyle = col; rounded(ctx, lx, ly, 12, 12, 3); ctx.fillStyle = SOFT; ctx.fillText(text, lx + 18, ly + 6.5);
+      if (wide) lx += 18 + ctx.measureText(text).width + 22; else ly += 18;
     }
     const slot = pw / 8, bw = Math.min(26, (slot - 14) / 2);
     slots = [];
@@ -321,7 +327,10 @@ const NAMES = ['wire snips', 'shovel', 'lockpick', 'papers', 'torch', 'bribe', '
       ctx.fillStyle = BLUE; if (h1 > 0) rounded(ctx, x, T + ph - h1, bw, Math.max(h1, 1), 4);
       ctx.fillStyle = ORANGE; if (h2 > 0) rounded(ctx, x + bw + 2, T + ph - h2, bw, Math.max(h2, 1), 4);
       ctx.fillStyle = SOFT; ctx.textAlign = 'center'; ctx.fillText(ORD[i], L + slot * (i + .5), T + ph + 16);
-      if (i === 1) { ctx.fillStyle = INK; ctx.fillText('under 1%', L + slot * 1.5, T + ph - Math.max(h1, h2) - 12); }
+      if (i === 1) {
+        const say = ctx.measureText('under 1%').width < slot - 6 ? 'under 1%' : '<1%';
+        ctx.fillStyle = INK; ctx.fillText(say, L + slot * 1.5, T + ph - Math.max(h1, h2) - 12);
+      }
       slots.push({ x0: L + slot * i, x1: L + slot * (i + 1), i, s1, s2 });
     }
     ctx.strokeStyle = SOFT; ctx.beginPath(); ctx.moveTo(L, T + ph + .5); ctx.lineTo(L + pw, T + ph + .5); ctx.stroke();
