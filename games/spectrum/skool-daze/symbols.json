@@ -12,11 +12,6 @@
     "ROM"
    ],
    [
-    16384,
-    23295,
-    "the screen, loaded with the loading picture, which stays up while the opening tune plays; the game then draws its own screen over it"
-   ],
-   [
     23552,
     24287,
     "the ROM's system variables, the BASIC loader the game was started from and the stack, which grows down from $5CFD over it; the game reads FRAMES and LAST_K there and keeps nothing of its own"
@@ -35,6 +30,41 @@
   ]
  },
  "blocks": [
+  {
+   "start": 16384,
+   "end": 17407,
+   "type": "Byte"
+  },
+  {
+   "start": 17408,
+   "end": 18431,
+   "type": "Byte"
+  },
+  {
+   "start": 18432,
+   "end": 19455,
+   "type": "Byte"
+  },
+  {
+   "start": 19456,
+   "end": 20479,
+   "type": "Byte"
+  },
+  {
+   "start": 20480,
+   "end": 21503,
+   "type": "Byte"
+  },
+  {
+   "start": 21504,
+   "end": 22527,
+   "type": "Byte"
+  },
+  {
+   "start": 22528,
+   "end": 23295,
+   "type": "Byte"
+  },
   {
    "start": 23296,
    "end": 23551,
@@ -1292,6 +1322,11 @@
   },
   {
    "start": 31895,
+   "end": 31902,
+   "type": "Code"
+  },
+  {
+   "start": 31903,
    "end": 31903,
    "type": "Byte"
   },
@@ -3933,6 +3968,48 @@
  ],
  "symbols": [
   {
+   "address": 16384,
+   "name": "loading_screen",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 17408,
+   "name": "loading_screen_4400",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 18432,
+   "name": "loading_screen_4800",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 19456,
+   "name": "loading_screen_4C00",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 20480,
+   "name": "loading_screen_5000",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 21504,
+   "name": "loading_screen_5400",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 22528,
+   "name": "loading_screen_attrs",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 23296,
    "name": "text_line",
    "type": "UserDefined",
@@ -5440,7 +5517,13 @@
   },
   {
    "address": 31895,
-   "name": "dead_7C97",
+   "name": "check_eric_again",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 31903,
+   "name": "pad_7C9F",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -8609,6 +8692,41 @@
  ],
  "comments": [
   {
+   "address": 16384,
+   "type": "line",
+   "text": "The loading screen, which came with the game as the first 6,912 bytes of its turbo block: the picture by Keith Warrington, on screen while the opening tune plays until the demonstration draws the skool over it. Here the top third's pixel lines 0-3 of each character row (the Spectrum keeps each third's lines interleaved)."
+  },
+  {
+   "address": 17408,
+   "type": "line",
+   "text": "The loading screen's top third, pixel lines 4-7 of each character row."
+  },
+  {
+   "address": 18432,
+   "type": "line",
+   "text": "The loading screen's middle third, pixel lines 0-3 of each character row."
+  },
+  {
+   "address": 19456,
+   "type": "line",
+   "text": "The loading screen's middle third, pixel lines 4-7 of each character row."
+  },
+  {
+   "address": 20480,
+   "type": "line",
+   "text": "The loading screen's bottom third, pixel lines 0-3 of each character row."
+  },
+  {
+   "address": 21504,
+   "type": "line",
+   "text": "The loading screen's bottom third, pixel lines 4-7 of each character row."
+  },
+  {
+   "address": 22528,
+   "type": "line",
+   "text": "The loading screen's 768 attributes, one for each 8 x 8 cell, 32 to a row: ink, paper, bright and flash."
+  },
+  {
    "address": 23296,
    "type": "line",
    "text": "The printer buffer, used by the cast screen as a line of text before it goes on screen: 8 pixel lines of 32 bytes ($ADE8, $AEE8)."
@@ -8686,7 +8804,7 @@
   {
    "address": 25016,
    "type": "line",
-   "text": "Marks for redrawing every cell covered by the sprite of the character in page H, from its animatory state, row and column. A character more than 3 columns off either edge of the view is skipped. For each of the three columns of the sprite on screen it sets, through the self-modified SET at $6988, the bit for that column in the redraw map at $7F0C (four bytes a row, 21 rows) for each of the four rows whose sprite tile (page $AD on, at the state) is not 0."
+   "text": "Marks for redrawing every cell covered by the sprite of the character in page H, from its animatory state, row and column. A character whose column is 3 or more left of the view's first column, or more than 31 right of it, is skipped. For each of the three columns of the sprite on screen it sets, through the self-modified SET at $6988, the bit for that column in the redraw map at $7F0C (four bytes a row, 21 rows) for each of the four rows whose sprite tile (page $AD on, at the state) is not 0."
   },
   {
    "address": 25106,
@@ -8771,7 +8889,7 @@
   {
    "address": 25374,
    "type": "line",
-   "text": "Returns NZ when signal A is raised: bit A AND 7 of the byte at $7FC8 + A / 8. The address and the bit of the BIT instruction at $6337 are written into the code each time."
+   "text": "Returns NZ when signal A is raised: bit A AND 7 of the byte at $7FC8 + A / 8. The byte's address is written into the LD A,(nn) at $6334 and the bit into the BIT at $6337, each time."
   },
   {
    "address": 25402,
@@ -8796,7 +8914,7 @@
   {
    "address": 25488,
    "type": "line",
-   "text": "Subcommand: climb one step down a staircase (B = +1 for the row), in the direction faced. Each step is two moves, the leg raised and then the body moved on a row and a column; when the count at offset $6B runs out the subcommand ends."
+   "text": "Subcommand: climb one step down a staircase (B = +1 for the row), in the direction faced. Each step is two moves: going down, the leg moves first (the frame alone) and the body goes a row down and a column on with the next move; going up, the row changes with the leg; when the count at offset $6B runs out the subcommand ends."
   },
   {
    "address": 25532,
@@ -8891,7 +9009,7 @@
   {
    "address": 25983,
    "type": "line",
-   "text": "Key A (and the joystick down): moves Eric down a staircase in the direction he faces when he is at the top of one, or turns him when facing the wrong way for it; on a floor away from the stairs he walks along it as for O or P."
+   "text": "Key A (and the joystick down): moves Eric down a staircase in the direction he faces when he is at the top of one, or turns him when facing the wrong way for it; on a floor away from the stairs he walks along it as for O or P. With bit 6 of $7FFB set, the JR NZ at $6585 lands on the second byte of BIT 7,B at $65D3, $78 (LD A,B), and the key walks Eric right whichever way he faces."
   },
   {
    "address": 26075,
@@ -8911,7 +9029,7 @@
   {
    "address": 26184,
    "type": "line",
-   "text": "Returns Z when the character in page H is on a floor: its row (offset $61) is $9B (top), $A2 (middle) or $A9 (bottom). $6649 tests the row in A."
+   "text": "Returns Z when the character in page H is on a floor: the row in D is $9B (top), $A2 (middle) or $A9 (bottom). $6649 tests the row in A."
   },
   {
    "address": 26185,
@@ -8941,7 +9059,7 @@
   {
    "address": 26342,
    "type": "line",
-   "text": "Starts the next period: the lesson clock $7FF7 goes back to $1500 moves of the main loop; the lesson number $7FF9 goes on by one, from 63 back to 0; the lesson's id comes from the timetable at $FE00 (with $F905, which changes it in a game where the shields are flashing). The bell rings ($6752) unless the new lesson is the same kind as the last. The 20 signal bytes $7FC8-$7FDB are cleared, the lesson's teacher and room from $AC00 + id go to $7FF4, the lesson box at the bottom of the screen is printed ($F9A5), and every character (pages $98-$AB) gets the command list for the lesson ($671B)."
+   "text": "Starts the next period: the lesson clock $7FF7 goes back to $1500 moves of the main loop; the lesson number $7FF9 goes on by one, from 63 back to 0; the lesson's id comes from the timetable at $FE00 (with $F905, which changes it in a game where the shields are flashing). The bell rings ($6752) for every lesson id below $FE (the CP D compares with the $FE that $F905 leaves in D). The 20 signal bytes $7FC8-$7FDB are cleared, the lesson's teacher and room from $AC00 + id go to $7FF4, the lesson box at the bottom of the screen is printed ($F9A5), and every character (pages $98-$AB) gets the command list for the lesson ($671B)."
   },
   {
    "address": 26395,
@@ -8966,7 +9084,7 @@
   {
    "address": 26450,
    "type": "line",
-   "text": "Rings the school bell: with the interrupts off, toggles the speaker $1100 times with a delay of $80, a tone that falls as the delay grows, while the border stays as it was."
+   "text": "Rings the school bell: with the interrupts off, toggles the speaker HL times (H set to $11, L as the caller left it: $11F9, 4,601, from $66E6) with a fixed delay of $80, one steady tone; the values written, $11 and $01, turn the border blue."
   },
   {
    "address": 26471,
@@ -9131,7 +9249,7 @@
   {
    "address": 27303,
    "type": "line",
-   "text": "Eric knocked down (bit 4 of $7FFB): the first time, lies him on the floor for 40 moves ($7FF5 at $28; his status $7FFB at $90, sitting and knocked down) in the state for lying, on the floor he is nearest; then counts $7FF5 down, with the sound at $FE57 on the first count, and at 0 leaves him sitting on the floor ($7FFB at $80) for S to stand him up."
+   "text": "Eric knocked down (bit 4 of $7FFB): the first time, lies him on the floor for 40 moves ($7FF5 at $28; his status $7FFB at $90, sitting and knocked down) in the state for lying, on the floor he is nearest; then counts $7FF5 down, with the sound at $FE57 on the second count ($7FF5 from $27 to $26), and at 0 leaves him sitting on the floor ($7FFB at $80) for S to stand him up."
   },
   {
    "address": 27351,
@@ -9141,7 +9259,7 @@
   {
    "address": 27353,
    "type": "line",
-   "text": "Deals with Eric's state before the main loop reads a key. First $77AC (a teacher may give him lines). Then by Eric's status $7FFB, bits 0-4: 0, nothing to do (NC); bit 3, waiting for U after the safe ($F778); bit 4, knocked down ($6AA7); 1, jumping ($F41F); 2, hitting ($F4A4); otherwise firing ($F533). Each of those returns with carry, through $6AD7."
+   "text": "Deals with Eric's state before the main loop reads a key. First $77AC (a teacher may give him lines). Then by Eric's status $7FFB, bits 0-4: 0, nothing to do (NC); bit 3, waiting for U after the safe ($F778); bit 4, knocked down ($6AA7); 1, firing ($F41F); 2, hitting ($F4A4); otherwise jumping ($F533). Each of those returns with carry, through $6AD7."
   },
   {
    "address": 27387,
@@ -9261,7 +9379,7 @@
   {
    "address": 27888,
    "type": "line",
-   "text": "Before a GOTO: makes $62D1 the command's address and, if the character is sitting or lying (state bits 0-2 at 4 or more), stands him up and returns to his caller's caller, so that the GOTO starts on the next move."
+   "text": "Before a GOTO: makes $63D1 the command's address (the low byte, $D1, written at offset $63) and, if the character is sitting or lying (state bits 0-2 at 4 or more), stands him up and returns to his caller's caller, so that the GOTO starts on the next move."
   },
   {
    "address": 27909,
@@ -9331,7 +9449,7 @@
   {
    "address": 28310,
    "type": "line",
-   "text": "Returns in D the floor nearest row A: $9B for rows above $9E, $A2 for rows above $A5, otherwise $A9."
+   "text": "Returns in D the floor nearest row D: $9B for rows above $9E, $A2 for rows above $A5, otherwise $A9."
   },
   {
    "address": 28327,
@@ -9401,7 +9519,7 @@
   {
    "address": 28672,
    "type": "line",
-   "text": "Boy Wander's per-move routine: when he stands at a column that is a multiple of 4 with his feet together, is free, wins a toss of a coin ($61A1), is on a floor, no teacher sees him and his pellet ($AA) is not in flight (its column $96 or more), he fires ($6FF9)."
+   "text": "Boy Wander's per-move routine: when he stands at a column that is a multiple of 4 with his feet together, is free, wins a toss of a coin ($61A1), is on a floor, no teacher sees him and his pellet ($AA) is not in flight (bit 7 of its column set), he fires ($6FF9)."
   },
   {
    "address": 28713,
@@ -9461,7 +9579,7 @@
   {
    "address": 28807,
    "type": "line",
-   "text": "Marks the skool cell at row D, column E for redrawing, if it is in the view: sets its bit in the redraw map at $7F0C (the SET instruction at $70BA has its bit number written in, and $70CE the address)."
+   "text": "Marks the skool cells at row D, columns E and E + 1 for redrawing, if they are in the view: sets their bits in the redraw map at $7F0C (the bit numbers are written into the SET instructions at $70BA and $70CE)."
   },
   {
    "address": 28882,
@@ -9476,7 +9594,7 @@
   {
    "address": 28968,
    "type": "line",
-   "text": "Returns in A the blackboard nearest the character in page H, by its floor and column: on the top floor the board at $9B2A (id $EC), on the middle floor the board at $A11A ($EE) left of the wall or $A129 ($F0) right of it; HL points to the board. The board's status is the byte at $7F00 + id: bits 0-5 the pixel column where writing goes on, bit 6 the second line; the next byte is who wrote on it (a character's page, 0 for nobody)."
+   "text": "Returns in A the blackboard nearest the character in page H, by its floor and column: on the top floor the board at $9B2A (id $EC), on the middle floor the board at $A11A ($EE) left of the wall or $A129 ($F0) right of it; DE points to the board. The board's status is the byte at $7F00 + id: bits 0-5 the pixel column where writing goes on, bit 6 the second line; the next byte is who wrote on it (a character's page, 0 for nobody)."
   },
   {
    "address": 28994,
@@ -9521,7 +9639,7 @@
   {
    "address": 29284,
    "type": "line",
-   "text": "Subcommand of Boy Wander, Angelface and Einstein (and the teachers' lessons, $7D30): write on the nearest blackboard if it is clean. The writer's page goes into the board's second byte; the message is one of eight, chosen at random, from the boy's own page of messages ($E5 + page - $A7, 32 bytes each; for a teacher, the page by his own number). Each move writes one character ($7142) with the arm raised and lowered ($7291), and at the end the state is put back."
+   "text": "Subcommand of Boy Wander, Angelface and Einstein (and the teachers' lessons, $7D30): write on the nearest blackboard if it is clean. The writer's page goes into the board's second byte; the message is one of eight, chosen at random, from page $E5 for the three boys, who share it, or from the teacher's own page, his page + $43 ($E6-$E9). Each move writes one character ($7142) with the arm raised and lowered ($7291), and at the end the state is put back."
   },
   {
    "address": 29385,
@@ -9551,7 +9669,7 @@
   {
    "address": 29518,
    "type": "line",
-   "text": "Opens a speech bubble above the character in page H, if he is in the view and no bubble is open ($7F65 at 0; returns NZ when one is). Returns carry when he is off screen. The bubble goes one row above his head (two for a teacher) and a column right; the tiles and attributes of the skool cells it covers are saved at $7F66 on, with the pixels of the tiles, and the bubble's own tiles ($EF for the tail, $F0-$FF for the two lines) are written into the skool map with attribute $38, and its graphics cleared."
+   "text": "Opens a speech bubble above the character in page H, if he is in the view and no bubble is open ($7F65 at 0; returns NZ when one is). Returns carry when he is off screen. The bubble goes one row above his head (two for a teacher) and a column right; the tile ids and attributes of the skool cells it covers are saved at $7F66 on (no pixels), and the bubble's own tiles ($EF for the tail, $F0-$FF for the two lines) are written into the skool map with attribute $38, and its graphics cleared."
   },
   {
    "address": 29696,
@@ -9571,7 +9689,7 @@
   {
    "address": 29735,
    "type": "line",
-   "text": "Marks the cells of the speech bubble for redrawing ($7087 for each of its tiles)."
+   "text": "Marks the cells of the speech bubble for redrawing: $FF into the two bytes of the redraw map at DE and DE - 4."
   },
   {
    "address": 29746,
@@ -9666,7 +9784,7 @@
   {
    "address": 30278,
    "type": "line",
-   "text": "Makes the picture of the number HL: its decimal digits, without leading zeros, at $D900, then each digit's glyph columns shifted into the 24-pixel-wide picture ($7632)."
+   "text": "Makes the picture of the number DE (HL is kept): its decimal digits, without leading zeros, at $D900, then each digit's glyph columns shifted into the 24-pixel-wide picture ($7632)."
   },
   {
    "address": 30406,
@@ -9841,7 +9959,7 @@
   {
    "address": 31834,
    "type": "line",
-   "text": "Command (two parameters, an address): makes it the character's per-move extra routine (offsets $7C-$7D), run at the start of every move: Angelface's punching ($6F1E), Boy Wander's firing ($7000), a teacher's watch on the board ($7DEA) or the mumps ($FA2A). Four NOPs, then the same as $7C5E."
+   "text": "Command (two parameters, an address): makes it the character's per-move extra routine (offsets $7C-$7D), run at the start of every move: Angelface's punching ($6F1E), Boy Wander's firing ($7000), walking fast ($7DEA, set before a chase in the lists at $FB28 and $FB5D) or the mumps ($FA2A). Four NOPs, then the same as $7C5E."
   },
   {
    "address": 31838,
@@ -9861,12 +9979,17 @@
   {
    "address": 31867,
    "type": "line",
-   "text": "Starts the subcommand that chases Eric ($7BA0) when he is not where he should be (NZ). With Z, a part never reached: walks to the column in E instead."
+   "text": "Starts the subcommand that chases Eric ($7BA0) when he is not where he should be (NZ). With Z (he is there) the teacher walks to column E and the command resumes at $7C00 + D: from $7C6E to column $21 resuming at $7C97, which checks again and walks to column $3E resuming at $7C75, so a teacher on duty paces between the two while Eric stays."
   },
   {
    "address": 31895,
    "type": "line",
-   "text": "Unused bytes; they decode as an older start of $7C6E."
+   "text": "Where the teacher of $7C6E resumes after walking to column $21 of the dining hall: checks again whether Eric is where he should be ($79D4) and goes on at $7C7B with DE = $753E: chases him if he has gone, or walks to column $3E and resumes at $7C75."
+  },
+  {
+   "address": 31903,
+   "type": "line",
+   "text": "Unused: 1 zero byte between check_eric_again ($7C97) and lines_for_tales ($7CA0)."
   },
   {
    "address": 31904,
@@ -10811,7 +10934,7 @@
   {
    "address": 44520,
    "type": "line",
-   "text": "Shifts the 8 pixel lines of the 32-byte-wide text line at $5B00-$5BFF one pixel left, bringing in bit 7 of A on the right of each line in turn: the printer the names screen and the cast screen use."
+   "text": "Shifts the 8 pixel lines of the 32-byte-wide text line at $5B00-$5BFF one pixel left, bringing in one bit of A on the right of each line, bit 0 on the bottom line up to bit 7 on the top (A ends as it was): the printer the names screen and the cast screen use."
   },
   {
    "address": 44539,
@@ -10951,7 +11074,7 @@
   {
    "address": 45544,
    "type": "line",
-   "text": "Prints the cast member's name at $5020 and \"PRESS'C'TO CHANGE NAME\" at $50A0, then works out his sprite ($B2E8)."
+   "text": "Prints the cast member's name at $5020 and clears the line at $50A0 (the empty text at $B477), then works out his sprite ($B2E8)."
   },
   {
    "address": 45567,
@@ -11946,7 +12069,7 @@
   {
    "address": 62891,
    "type": "line",
-   "text": "Part of $F533 for the counts of $80 and over, while Eric stands on a boy: at $86 nothing, at $80 the keys are read again ($F57C), otherwise the count less $80 is taken as a normal jump's."
+   "text": "Part of $F533 for the counts of $80 and over, while Eric stands on a boy: at $86 nothing, at $80 it sets $7FF6 to 7 and returns Z (the JR to $F57C lands on the last byte of the CALL to read_key, $67, LD H,A, so no key is read), otherwise the count less $80 is taken as a normal jump's."
   },
   {
    "address": 62902,
@@ -12141,7 +12264,7 @@
   {
    "address": 63973,
    "type": "line",
-   "text": "Part of $F79E: returns Z when the catcher is on Eric's floor and within 3 columns of him."
+   "text": "Part of $F79E: with Z from the caller, or the row in A within 3 of D (it compares rows, not columns), returns Z when the row at HL is a floor ($6649)."
   },
   {
    "address": 64004,
@@ -12151,7 +12274,7 @@
   {
    "address": 64016,
    "type": "line",
-   "text": "Returns Z when the nearest board was written on by Eric (its second byte $AC), and NZ for the top floor's board when its second line is in use; E is the board's id."
+   "text": "Returns Z when the nearest board was written on by Eric (its second byte $AC), and NZ when the character is on the top floor at column $40 or more (bit 6 of the column), where there is no board; E is the board's id."
   },
   {
    "address": 64035,
