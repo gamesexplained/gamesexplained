@@ -156,7 +156,7 @@ async function check(browser, base) {
   }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('PASS: the tape load, the view drawn step by step, a day\'s steps, the Ice Fear, the choose page's finds, the words, Luxor walked on Play with the war map, the Discoveries widgets, every figure, size, shield, the font and the loading picture with its copies marked, the map and its key, a square\'s view and the domains; six tabs at a phone\'s width; no page errors.');
+  console.log('PASS: the tape load, the view drawn step by step, a day\'s steps, the Ice Fear, the choose page\'s finds, the words, Luxor walked on Play with the war map, the Discoveries widgets, every figure, size, shield, the font and the loading picture with its copies marked, the map and its key, a square\'s view and the domains; six tabs at a phone\'s width; no page errors.');
 }
 
 module.exports = { check };
