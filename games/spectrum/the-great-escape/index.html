@@ -34,34 +34,615 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 18px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+h3{font-size:19px;margin:22px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.scr{background:#000;border-radius:6px;line-height:0;overflow:hidden}
+.scr canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pix{image-rendering:pixelated}
+.out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);min-height:1.4em;margin-top:8px}
+.tg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:22px}
+.tg-two figure{margin:0}
+.tg-two img{width:100%;height:auto;display:block;border-radius:4px}
+.tg-parts{font-size:14px;color:var(--ink-soft);margin:12px 0 0;padding-left:22px}
+.tg-parts li{cursor:default}
+.tg-morale td{vertical-align:middle}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
 </style>
-<!--
-  Template for a game article. Keep it self-contained: inline CSS and JS,
-  fonts are the only external resource, opens from disk. The section below
-  shows the parts a section is made of, not which section comes first: the
-  kinds of section are listed in kit/skills/core/70-minisite, in no order,
-  and this page's order is its own. The best thing to press or hear goes
-  as high as the explanation lets it, and every section should have
-  something the reader can press. Copy follows kit/style.md and is written
-  last.
--->
+
 <!-- tabs -->
 <header class="hero">
-  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">The standfirst, which the agent writes: the most interesting thing inside this game, in a sentence or two.</p>
+  <p class="sub">A prisoner of war plans his way out of a camp that runs to a timetable. The camp keeps the timetable even when the player does nothing: left alone, the hero gets up, eats and lines up for roll call by himself. When he does get out, the two things in his hands decide whether he reaches home.</p>
 </header>
 <main class="wrap">
-<section>
-  <p class="fig">01 · What this section explains</p>
-  <h2 class="t">The finding, spelled out</h2>
-  <p class="lede">What a player would notice, in a sentence or two.</p>
-  <div class="plate"><canvas id="cv" width="320" height="200"></canvas><p class="cap">Caption: what the reader is looking at, and where the bytes came from.</p></div>
-  <p>The explanation, with the bytes, the table or the register beside each claim.</p>
+
+<section id="game">
+  <p class="fig">01 · The game</p>
+  <h2 class="t">The game</h2>
+  <p>The instructions set the scene: "The year is 1942, the place Germany." The hero is a prisoner of war in a high-security camp, and the player's job is to get him out. The camp is shown from above at an angle, one room or one piece of the grounds at a time, and the hero walks round it with the guards, the dogs and the other prisoners.</p>
+  <p>The camp runs to a timetable. A bell rings for waking, roll call, breakfast, exercise and bed, and the guards expect every prisoner to be in the right place. The flag on the left of the screen is the hero's morale, and its colour says whether he is where the timetable wants him. Green means he is. Red means he is somewhere he should not be, and a guard who sees him then sends him to solitary.</p>
+  <p>Between the bells the hero searches for things he can use, two in his hands at a time: keys, a lockpick, wire snips, a shovel, a torch, forged papers, a guard's uniform and a compass. Some lie in the huts and buildings, and Red Cross parcels bring others. There are three ways out of the camp: a tunnel, a hole cut in the wire, and the main gate with the papers. The game goes on until he gets out, or until his morale gives out and he stops trying.</p>
+  <div class="tg-two">
+    <figure class="plate"><img class="pix" src="reference/menu-controls.png" alt="The game's menu: the controls to choose, the frame of barbed wire, and the flag on its pole" width="352" height="304"><figcaption class="cap">The menu. The theme tune plays while the player chooses the keyboard or a joystick, and the flag rises up its pole.</figcaption></figure>
+    <figure class="plate"><img class="pix" src="reference/wos-in-game.png" alt="The hero walking in the camp beside a hut, the flag green, the bell and the score below" width="256" height="192"><figcaption class="cap">The hero walking past a hut by day. The bell and the score are under the window. Screenshot from World of Spectrum.</figcaption></figure>
+  </div>
 </section>
+
+<section id="theme">
+  <p class="fig">02 · Music</p>
+  <h2 class="t">Music: the theme tune plays two voices on a speaker that can only click</h2>
+  <p class="lede">The 48K Spectrum's speaker has one bit: the program pushes it out or pulls it in. The menu plays a tune in two parts on it all the same, by keeping a copy of that bit for each voice and writing whichever voice is due.</p>
+  <div class="plate">
+    <div class="bar"><button type="button" id="th-play" aria-pressed="false">Play the theme</button><span class="out" id="th-out" style="margin:0">640 notes, 54 seconds</span></div>
+    <canvas id="th-roll" width="960" height="220" style="width:100%;height:auto;background:#111;border-radius:6px;display:block" aria-label="The two voices of the tune, note by note"></canvas>
+    <p class="cap">The game's own tune, from its own code: each note's speaker writes, at the T-states the menu's loop makes them, played through the site's model of the Spectrum's speaker. <b style="color:#4fc3f7">Blue</b> is the first voice, <b style="color:#ffb74d">orange</b> the second; a gap in the blue is a rest.</p>
+  </div>
+  <p>Each voice is a list of 640 note numbers, the first at <code>$F546</code> and the second at <code>$F7C7</code>. The menu (<code>$F4B7</code>) plays one note of each together, then reads the keys and waves the flag, then plays the next pair. Every note lasts the same loop of 24 × 255 turns. On each turn both voices count down their own period, from the table at <code>$FA48</code>, and a voice whose count runs out turns its own copy of the speaker bit over and writes it to port <code>$FE</code>. What reaches the speaker is the two square waves interleaved, which the ear hears as two notes at once. A long note is the same number several times over.</p>
+  <p>The second voice has a trick of its own. Its note 0 plays the first voice's note, so the two voices join in unison without a second copy of the tune. The first voice's note 0 is a rest. The tune starts from the second byte of each list: the menu moves the index on before it reads, so the first byte is played only when the tune comes round again.</p>
+</section>
+
+<section id="effects">
+  <p class="fig">03 · Sound</p>
+  <h2 class="t">Sound: one beep routine makes every effect in the game</h2>
+  <p class="lede">In play the game makes four sounds besides the bell, all from one routine at <code>$A11D</code>: it writes to the speaker a given number of times, with a delay loop between writes. The number and the delay are the whole difference between the effects.</p>
+  <div class="plate">
+    <div class="bar" id="fx-buttons" role="group" aria-label="Play an effect"></div>
+    <table id="fx-table"><thead><tr><th>Sound</th><th>Writes</th><th>Delay turns</th><th>Pitch</th><th>Length</th></tr></thead><tbody></tbody></table>
+    <p class="cap">Each sound is the game's own beep routine, written again from the listing: the speaker written the given number of times, 16 × the delay turns + 33 T-states apart, played through the site's model of the speaker. They are high and short, from 7 to 17 thousandths of a second.</p>
+  </div>
+  <p>The bell (<code>$A09E</code>) rings for every event of the day and for an alarm. The main loop calls it three times a pass. Each call draws the bell on the screen in turn ringing and still, and each ringing picture sounds a beep of 37 writes. The button plays 20 rings evenly spaced, which is about how an ordinary event's 40 calls sound. The other sounds come from the people: a beep when the hero picks an item up or drops one, two beeps as someone appears in the room the hero is in, and a beep as someone on the screen goes through a door.</p>
+</section>
+
+<section id="escape">
+  <p class="fig">04 · Escaping</p>
+  <h2 class="t">Only two pairs of items get the hero home</h2>
+  <p class="lede">Walking off the edge of the camp's map is an escape. The game says WELL DONE, then looks at the two items in the hero's hands, and they alone decide whether he crosses the border, is caught or is shot.</p>
+  <div class="plate">
+    <div class="bar">
+      <label>First hand <select id="es-a"></select></label>
+      <label>Second hand <select id="es-b"></select></label>
+    </div>
+    <div class="scr"><canvas id="es-screen" width="288" height="224" aria-label="The escape screen"></canvas></div>
+    <p class="out" id="es-out"></p>
+    <p class="cap">The screen the game leaves while it waits for a key, drawn by the page from the game's own lines of text and font. The rest of the screen is the moment the hero wakes, below.</p>
+  </div>
+  <p>The escape routine (<code>$A51C</code>) gives each item in a hand a value (<code>$A5A3</code>): the compass 1, the papers 2, the purse 4 and the uniform 8. Every other item is worth 0, the empty hand too. It adds the two values together. A sum of 3, the compass with the papers, or 5, the compass with the purse, crosses the border, and a new game starts. Any other sum is recaptured. With the uniform in hand, the sum is 8 or more, and the hero is shot as a spy, whatever else he carries; a new game starts then too. Every other recapture goes to solitary, and the hero carries on from the cell with his hands empty.</p>
+  <p>The uniform is the item the hero wears to walk past the guards, and the one that ruins an escape. Only the papers' use at the main gate needs it (<code>$EFCB</code>): there the papers get him through only while he wears the uniform, and send him to solitary otherwise.</p>
+</section>
+
+<section id="day">
+  <p class="fig">05 · The timetable</p>
+  <h2 class="t">A day in the camp is 140 ticks of a clock</h2>
+  <p class="lede">The game's clock goes up by one every 64 passes of the main loop, from 0 to 139 and round again, and fifteen entries in a timetable at <code>$A173</code> say what happens at which tick.</p>
+  <div class="plate">
+    <div class="bar"><button type="button" id="dy-play" aria-pressed="false">Run the day</button><input type="range" id="dy-tick" min="0" max="139" value="8" style="flex:1;min-width:160px" aria-label="Tick of the clock"></div>
+    <canvas id="dy-line" width="980" height="70" style="width:100%;height:auto;display:block;cursor:pointer" aria-label="The day's 140 ticks, with each event marked"></canvas>
+    <canvas id="dy-msg" width="512" height="32" style="width:100%;max-width:512px;height:auto;display:block;margin-top:10px;background:#000;image-rendering:pixelated" aria-label="The message the event shows"></canvas>
+    <p class="out" id="dy-out"></p>
+    <p class="cap">The timetable's ticks and events, read from the game's table, and each event's message in the game's font. Dark is night, from tick 100, when the searchlights come on.</p>
+  </div>
+  <p>A pass takes as long as its work, usually 3 to 10 frames and 4.4 on average through a day of play, so a tick lasts about six seconds and a whole day about 13 minutes. The ten people named in <code>$A27F</code> keep the timetable with the hero: guards 12 to 15 and prisoners 20 to 25. At each walking event every one of them is given a route, the hero included.</p>
+  <p>The hero walks his route by himself whenever the player leaves the controls alone. Each pass without input counts down from 31 (<code>$A139</code>), and at 0 the game steers him. Touching the controls gives them back at once, and gets him out of bed or up from the breakfast bench if he is there. A player who goes to make a cup of tea comes back to find the hero has been to roll call and to breakfast without them.</p>
+  <p>Missing a roll call is the one event that comes looking for the hero. If he is not standing in the roll call area when the roll is taken, at ticks 20 and 78, the game shows MISSED ROLL CALL and sets the bell ringing. While the bell rings like that, every guard on the screen chases him (<code>$C892</code>).</p>
+</section>
+
+<section id="morale">
+  <p class="fig">06 · Morale</p>
+  <h2 class="t">Morale falls every morning and rises only with progress</h2>
+  <p class="lede">The flag's height on its pole is the hero's morale, from 0 to 112 (<code>$A13C</code>). The flag moves one line towards the number every other pass. Morale rises with the score when the hero makes progress, and falls with every setback.</p>
+  <table class="tg-morale">
+    <thead><tr><th>What happens</th><th>Morale</th><th></th><th>Points</th></tr></thead>
+    <tbody id="mo-rows"></tbody>
+  </table>
+  <p>Morale goes up only with steps towards an escape, so a hero who never tries anything loses it a day at a time. When it falls below 2 the game shows MORALE IS ZERO (<code>$9DCF</code>) and takes the controls away for good, as the instructions warn: "our hero will become just another member of the camp prisoners." The controls come back only with a new game.</p>
+  <p>The flag's colour is decided each pass by where the hero is (<code>$9F21</code>). It is red while he picks a lock or cuts the wire, red at night anywhere outside his own hut, and red when he is away from the places his route of the moment allows. Turning green again stops the bell.</p>
+</section>
+
+<section id="guards">
+  <p class="fig">07 · The guards</p>
+  <h2 class="t">A guard outdoors sees along a strip two squares wide</h2>
+  <p class="lede">Indoors a guard sees the whole room. Outdoors he sees only straight ahead of him, in a strip as wide as two squares of the map, and as far as the screen shows.</p>
+  <div class="plate">
+    <div class="bar" id="gd-dir" role="group" aria-label="The way the guard faces"></div>
+    <canvas id="gd-grid" width="640" height="420" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;cursor:crosshair" aria-label="The squares round a guard, those he sees shaded"></canvas>
+    <p class="out" id="gd-out">Point at a square to put the hero there.</p>
+    <p class="cap">The guard's own standing picture for each direction, on the squares of the map round him. Shaded squares are those where he sees the hero, by the game's own rule written again from the listing. One square is the camp's position divided by 8, about the width of a person.</p>
+  </div>
+  <p>The rule (<code>$CC37</code>) compares the guard's square with the hero's. The hero must be in the guard's own line or the next line over, and ahead of him. Facing up the screen, a guard does not see a hero level with him. Facing down, he does. When the flag is green, a guard who has seen the hero walks towards him while the player is at the controls, waits when he reaches him, and goes back to his route once the game steers the hero again. When the flag is red, the first guard to see him sets the bell ringing and calls every guard and dog on the screen after him, and the one who reaches him sends him to solitary.</p>
+  <p>The guard's uniform stops all of this. A hero wearing it is passed over by every guard but the commandant, who checks everyone. A guard on his way to the prisoner with the bribe sees nothing at all.</p>
+</section>
+
+<section id="screen">
+  <p class="fig">08 · The screen</p>
+  <h2 class="t">The screen is drawn once, and only the window moves</h2>
+  <p class="lede">The barbed wire, the flagpole and the medals are drawn once, at the menu. In play the game redraws its window every pass and the flag every other pass as it waves. The bell, the score, the hands and the message line are drawn when they change.</p>
+  <div class="plate">
+    <div class="bar"><button type="button" id="sc-parts" aria-pressed="false">Show what draws each part</button></div>
+    <div class="scr" style="position:relative"><canvas id="sc-screen" width="288" height="224" aria-label="The screen at the moment the hero wakes, rebuilt from the screen's memory"></canvas><canvas id="sc-over" width="576" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"></canvas></div>
+    <ol class="tg-parts" id="sc-list"></ol>
+    <p class="cap">The screen at the moment TIME TO WAKE UP comes up, drawn by the page from the 6,912 bytes of the Spectrum's screen memory at that moment. It matches the emulator's own picture of the same moment to the pixel.</p>
+  </div>
+  <p>The window is built in a buffer of 24 bytes a line at <code>$F290</code>, not on the screen. Each pass the game puts the scenery's tiles back where the people stood (<code>$BB98</code>), then draws each person and item, masked by whatever stands in front of them. The finished buffer is copied to the screen at the end of the pass (<code>$EED3</code>). The game runs with the interrupts off and has no fixed frame rate: a pass takes as long as its drawing. Indoors each pass also waits in a loop for about a frame and a half more (<code>$A095</code>).</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script type="application/json" id="tg-mem">{"7dcd":"9X0GfhZ+JX4zfkB+U35efmx+dn6Hfph+qX66fs5+337ufibwOfBL8BYSGxsODSMaABUVIwwKFRX/HBIWDiMcACMfChQOIx0Y/wsaDgoUDwobHCMcEhYO/w4gDhoMEhsOIxwSFg7/HBIWDiMPABojCw4N/xwRDiMNAAAaIxIbIxUADBQODf8SHCMSGyMAGA4X/xIXDAAaGg4MHCMUDiH/GgAVFSMMChUV/xoODSMMGgAbGyMYChoMDhX/GBIMFBIXECMcEQ4jFQAMFP8MHRwcEhcQIxwRDiMfEhoO/yEAHSMAGA4XIxwRDiMLACD/IQAdIwoaDiMSFyMbABUSHAoaIf8fChIcIw8AGiMaDhUOChsO/xYAGgoVDiMSGyMiDhoA/xIcDhYjDRIbDAAeDhoODf8=","a12f":"AP8KAAAAAAAAAAAAAHAHAP8AAlAAAAAA","a173":"ANOhCOehDCiiEPChFJrvFfmhJAKiLgaiQBWiSvChTprvTxmiYmSiZMOhgmqi","a5ce":"bkAJHw4VFSMNABcOqkAQIQAdIxEKHg4jDhsMChgODcxADQ8aABYjHBEOIwwKFhgJSBIKFw0jHxIVFSMMGgAbGyMcEQ4pSBMLABoNDhojGx0MDA4bGw8dFRUhCUgTCx0cIx8OGg4jGg4MChgcHRoODSpIEQoXDSMbEQAcIwobIwojGxghKUgSHAAcChUVISMdFxgaDhgKGg4NLEgMHAAcChUVISMVABscKEgVDR0OIxwAIxUKDBQjAA8jGAoYDhobDVANGBoOGxsjChchIxQOIQB8/u7u7v58AB4+bg4ODg4AfP7OHHD+/gD8/g48Dv78AA4ePm7+Dg4A/MD8fg7+/AA4YPz+xv58AP4ODhwcODgAfO7ufO7ufAB8/sb+fgw4ADh8fO7u/u4A/O7u/O7u/AAefv7w/n4eAPD87u7u/PAA/v7g/uD+/gD+/uD84ODgAB5+8O7yfh4A7u7u/u7u7gA4ODg4ODg4AP44ODg4+PAA7u78+Pzu7gDg4ODg4P7+AGz+/tbWxsYA5vb+/u7m5gD87u7u/ODgAHz+7u7u/H4A/O7u/Pjs7gB+/vB8Hv78AP7+ODg4ODgA7u7u7u7+fADu7u7ubHw4AMbGxtb+7sYAxu58OHzuxgDG7nw4ODg4AP7+Djjg/v4AAAAAAAAAAAAAAAAAADAw","cdf2":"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","f026":"EQ4jHAoUDhsjHBEOIwsaEgsO/woXDSMKDBwbIwobIw0ODAAh/woXABwRDhojDQohIw0KHxcb/w==","f541":"AAAAAAATABQAABUWABsAAAAAAAAAFgAfAAAdGwAYAAAAAAAAAAAAAAAAAB0AAAAdAAAbGgAbABoAGAAWABMAAAAAAAAAEwAUAAAVFgAbAAAAAAAAABYAHwAAHRsAGAAAAAAAAAAAAAAAAAAdAAAAHQAAGxoAFgAAAB0AGwAAAB8AAB0bABkAGAAWABsAAAAbAB0AGwAZABgAGQAbAAAAJAAAACQAAAAiAAAAIAAAAAAAAAAdAAAAAAAAABsAAAAbAAAdGwAZABgAFgAbAAAAGwAdABsAGQAYABkAGwAAACQAAAAgAB8AIAAhACIAAAAdAAAAHwAAACAAAAAiAAAAIgAAIB8AGwAdAB8AIAAAAAAAIgAkAAAAIAAAAB8AIAAiABsdHwAgACIAJAAlAAAAIgAAACQAAAAgAAAAIgAAABsAAB0bABkAGAAZABsAAAAbAB0AGwAZABgAGQAbAAAAJwAAACcAAAAlAAAAJAAbGxoAGwAiABsbGgAbACAAGwAYABsAFAAdAB4AHwAgAAAAIAAAAAAAIAAiACQAJQAAACkAAAAAAAAAKQAnACUAAAAiAAAAAAAAACUAAAAgAAAAIAAAIiAAHgAdAB4AIAAAACAAAAAgACAAIgAkACUAAAApAAAAAAAkACUAJgAnAAAAIgAAACQAAAAlAAAAJwAAACcAACknACUAJAAiACAAAAAgAAAAIAAgACIAJAAlAAAAKQAAAAAAJQAnACkAKgAAACIAAAAlAAAAKgAAACkAAAAAAAAAAAAAACUAJwApAAAAKQAAACkAJQAnACUAIgAAAAAAAAAgAAAAJQAAACkAAAAlAAAAAAAAACcAAAAlAAAAAAAAAAAA/woADAAADg8AEwAKABMADwATAAoAEwAUABgADwAYABQAGAAUABUAFgAaABEAGgAWABoAEQAaAA8AEwAAAAAAAAAKAAwAAA4PABMACgATAA8AEwAKABMAFAAYAA8AGAAUABgAFAAVABYAGgARABoAFgAaABEAGgAPABMACgATAA8AEwAKABMAFAAYAA8AGAAUABgADwAYABQAGAAPABgAFAAUABYAGAANABEACAARAA0AEQAIABEAFAAYAA8AGAAUAA8AEQATABQAGAAPABgAFAAYAA8AGAAUABgADwAYABQADwAUABUAFgAaABEAGgAWABoAEQAaAA8AEwAKABMADwATAAoAEwAUABgADwAYABQAGAAPABQAEwAWAA8AEwAKABMAFgAYABkAFAARABkAGAAUAA8AGAATABYADwATAAoAEwAPABMAFAAYAA8AGAAUABgADwAYABQAGAAPABgAFAAYAA8AGAAUABgADwAYABMAFgAPABYAFAAYAA8AGAAUAAAAAAAAAA0AEQAIABEADQARAAgAEQANABEACAARAA0AEQAPABEAEgAWAA0AFgASABYADQAWAA0AEQAIABEADQAIAAoADAANABEACAARAA0AEQAIABEADQARAAgAEQANABEADQAOAA8AEwAKABMADwATAAoAEwAUABgADwAYABQACAAKAAwADQARAAgAEQANABEACgARAA0AEQAIABEADQANAA8AEQASABYADQAWABIAFgASABIAEQAVAAwAFQARABUAEQAMAA0AEQAIABEADQARAAgAEQASABYADQAWAA0AEQAIABEADQARAAgAEQAPAAgACgAMAA0AEQAIABEADQD//v4AAAAAAAAAABgC+gHeAcMBqQGSAXsBZgFSAT8BLQEcAQwB/QDvAOEA1QDJAL4AswCpAJ8AlgCOAIYAfgB3AHEAagBkAF8AWQBUAFAASwBHAEMAPwA8ADgANQAyAC8ALQAqACgAJgAjACEAIAAeABwAGwAZABgAFgAVABQAEwASABEAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}</script>
+<script type="application/json" id="tg-screen">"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BwcGBwcHREREBwYHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwYHBwdEREQHBgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBgcHB0RERAcGBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcGBwcHREREBwYHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwYHBwdEREQHBgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBgcHB0RERAcGBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcGBwcHREREBwYHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwYHBwdEREQHBgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBgcHB0RERAcGBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcGBwcHREREBwYHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwYHBwdEREQHBgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBgcHB0RERAcGBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcGBwcHREREBwYHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwYHBwdEREQGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYHB0RERAYGBwcHBwcHBwYGBgcHAwcDBwMHAwcDBwMGBgcHREREBwcHBwcHBwcHBgYGBwcDRwNHA0cDRwNHAwcHBAcEBAQHBwcHBwcHBwcGBAcHBwMHAwcDBwMHAwcDBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcGBgYGBQUEBAQHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwYGBgYFBQUEBwcH"</script>
 <script>
-// Inline everything. Data extracted from the snapshot goes here as arrays.
+/* tg-sprites */
+// The game's pictures, read as its plotters read them. tgMem turns the page's stretches of memory
+// back into 64 KB at the game's addresses. tgFrame(M, set, n) is frame n of the set of sprites at
+// set: six bytes a frame, the width in bytes plus one, the height in lines, and the addresses of
+// the picture and the mask (setup_plotting, $E420). tgAnim(M, n) is animation n from the table at
+// $CDF2: its frames, each a move on x, y and height and a picture (bit 7 mirrored). tgPixels(M,
+// pic, mask, wb, h, flip) gives a pixel for each bit, 1 for the picture's ink, 2 where the mask
+// clears the scenery and the picture has nothing, 0 where the scenery shows (plot_sprite_16 and
+// plot_sprite_24: the window's byte AND the mask, OR the picture), mirrored as flip16 and flip24
+// do, through the bytes reversed and their order turned round. test_graphics.js holds them to the
+// listing.
+function tgMem(D) {
+  const M = new Uint8Array(0x10000);
+  for (const k in D) M.set(Uint8Array.from(atob(D[k]), c => c.charCodeAt(0)), parseInt(k, 16));
+  return M;
+}
+function tgFrame(M, set, n) {
+  const a = set + 6 * n;
+  return { wb: M[a] - 1, h: M[a + 1], pic: M[a + 2] | M[a + 3] << 8, mask: M[a + 4] | M[a + 5] << 8 };
+}
+function tgAnim(M, n) {
+  const a = M[0xCDF2 + 2 * n] | M[0xCDF3 + 2 * n] << 8, frames = [];
+  const s8 = v => (v > 127 ? v - 256 : v);
+  for (let i = 0; i < M[a]; i++) { const f = a + 4 + 4 * i; frames.push({ dx: s8(M[f]), dy: s8(M[f + 1]), dh: s8(M[f + 2]), sprite: M[f + 3] }); }
+  return { frames, from: M[a + 1], back: M[a + 2], scroll: M[a + 3] };
+}
+const tgRev = b => { let r = 0; for (let k = 0; k < 8; k++) r |= ((b >> k) & 1) << (7 - k); return r; };
+function tgPixels(M, pic, mask, wb, h, flip) {
+  const px = new Uint8Array(wb * 8 * h);
+  for (let y = 0; y < h; y++) for (let j = 0; j < wb; j++) {
+    const src = flip ? wb - 1 - j : j;
+    let p = M[pic + y * wb + src], m = mask === null ? 0xFF ^ p : M[mask + y * wb + src];
+    if (flip) { p = tgRev(p); m = tgRev(m); }
+    for (let k = 0; k < 8; k++) {
+      const pb = (p >> (7 - k)) & 1, mb = (m >> (7 - k)) & 1;
+      px[y * wb * 8 + j * 8 + k] = pb ? 1 : mb ? 0 : 2;
+    }
+  }
+  return px;
+}
+// end of tg-sprites
+/* tg-tune */
+// The theme tune and the effects, as the game's own code plays them on the beeper, written again
+// from the listing. tgNote(M, i, j) is one note of the menu's loop (menu_screen, $F4BD-$F529):
+// the two voices' indices i and j moved on (each back to 0 at its $FF), each note's period from
+// $FA48 (note_period, $F52C), and the loop of 24 x 255 turns in which each voice counts its period
+// down and, when it runs out, flips its own copy of the speaker bit and writes it to port $FE. It
+// gives the indices after the note, and each write: [T-states from the note's start at $F4BD,
+// the speaker bit (16 or 0)]; len is the T-states to the JP back to $F4B7, every instruction
+// counted as the Z80 takes it. Between two notes the menu reads the keys and waves the flag
+// (check_menu_keys, wave_flag): 219 T-states when the game counter at $A12F comes out odd, and
+// otherwise about 5,460 while wave_flag moves the flag a line towards the morale and draws it, or
+// 5,358 once it is there and it is only drawn (the game's own times run from 5,452 to 5,575 and
+// from 5,355 to 5,360). At the menu the flag starts at the foot of its pole and rises. tgTune(M) runs a whole round of the tune, 640 notes, from
+// where the menu starts it (both indices 0, the counter at $A12F): the writes with their T-states
+// from the first note, and each note's voices and the times each voice turned the speaker over.
+// tgBeep(b, c) is the game's beep ($A11D): the speaker written b times, 16 x c + 33 T-states
+// apart, the first write 16. test_index.js holds all three to the game's code run on the listing.
+const tgGap = (c, moving) => (c & 1 ? 219 : moving ? 5460 : 5358);
+function tgPeriod(M, a) {
+  const p = 0xFA48 + ((a * 2) & 0xFF);
+  let b = (M[p] + 1) & 0xFF, c = (M[p + 1] + 1) & 0xFF, t = 81;
+  if (!b) { c = (c + 1) & 0xFF; t += 11; } else t += 12;
+  return { b, c, d: b, e: c, t: t + 25 };
+}
+function tgNote(M, i, j) {
+  const edges = [];
+  let t = 22;
+  for (;;) { i = (i + 1) & 0xFFFF; t += 51; if (M[(0xF546 + i) & 0xFFFF] !== 0xFF) { t += 12; break; } t += 29; i = -1; }
+  const v0 = tgPeriod(M, M[(0xF546 + i) & 0xFFFF]);
+  t += v0.t + 26;
+  for (;;) { j = (j + 1) & 0xFFFF; t += 51; if (M[(0xF7C7 + j) & 0xFFFF] !== 0xFF) { t += 12; break; } t += 29; j = -1; }
+  let v1 = tgPeriod(M, M[(0xF7C7 + j) & 0xFFFF]);
+  t += v1.t + 26;
+  if (v1.b === 0xFF) { v1 = { b: v0.b, c: v0.c, d: v0.b, e: v0.c }; t += 45; } else t += 22;
+  const ch = [{ b: v0.b, c: v0.c, d: v0.d, e: v0.e, l: 0, n: 0 }, { b: v1.b, c: v1.c, d: v1.d, e: v1.e, l: 0, n: 0 }];
+  t += 7;
+  for (let a = 24; a; a--) {
+    t += 11;
+    for (let h = 255; h; h--) {
+      for (const v of ch) {
+        v.b = (v.b - 1) & 0xFF;
+        if (v.b) t += 13;
+        else {
+          t += 22;
+          v.c = (v.c - 1) & 0xFF;
+          if (!v.c) { v.l ^= 0x10; v.n++; t += 26; edges.push([t, v.l]); t += 8; v.c = v.e; v.b = v.d; }
+        }
+        t += 4;
+      }
+      t += 14;
+    }
+    t += 18;
+  }
+  return { i, j, edges, len: t + 10, flips: [ch[0].n, ch[1].n],
+    notes: [M[(0xF546 + i) & 0xFFFF], M[(0xF7C7 + j) & 0xFFFF]] };
+}
+function tgTune(M) {
+  const edges = [], notes = [];
+  let i = M[0xF541] | M[0xF542] << 8, j = M[0xF543] | M[0xF544] << 8, c = M[0xA12F], t = 0;
+  let flag = M[0xA140];
+  const morale = M[0xA13C];
+  for (let k = 0; k < 640; k++) {
+    c = (c + 1) & 0xFF;
+    t += tgGap(c, flag !== morale);
+    if (!(c & 1) && flag !== morale) flag += flag < morale ? 1 : -1;
+    const n = tgNote(M, i, j);
+    i = n.i; j = n.j;
+    for (const [dt, v] of n.edges) edges.push([t + dt, v]);
+    notes.push({ t, len: n.len, voices: n.notes, flips: n.flips });
+    t += n.len;
+  }
+  return { edges, notes, len: t };
+}
+function tgBeep(b, c) {
+  const edges = [];
+  let t = 0, a = 0x10;
+  do { edges.push([t, a]); t += 16 * (c || 256) + 33; a ^= 0x10; b = (b - 1) & 0xFF; } while (b);
+  return { edges, len: t };
+}
+// end of tg-tune
+/* tg-escape */
+// How an escape ends, written again from the listing. The hero walks off the edge of the map
+// (check_bounds, $9F21) and escaped ($A51C) takes over: the window is cleared to white on black,
+// "WELL DONE / YOU HAVE ESCAPED / FROM THE CAMP" is written, and the two items in his hands
+// ($8215, $8216) are added up as item_bit ($A5A3) values them: the compass 1, the papers 2, the
+// purse 4, the uniform 8, anything else 0. 3 or 5 crosses the border and starts a new game; 8 or
+// more is shot as a spy and starts a new game; anything else is recaptured and goes to solitary,
+// with 0 TOTALLY UNPREPARED, no compass TOTALLY LOST, and the compass alone DUE TO LACK OF PAPERS.
+// tgEscape(M, S, a, b) gives { lines, end, screen }: the addresses of the lines written (each a
+// screen address, a count and the glyphs, at $A5CE), 'border', 'spy' or 'solitary', and the 6,912
+// bytes of the screen the game leaves while it waits for a key, from S, the screen before.
+// test_index.js holds it to the game's own escaped run on the listing, for every pair of items.
+const TG_ITEM_BIT = { 15: 1, 3: 2, 14: 4, 6: 8 };
+function tgEscape(M, S, a, b) {
+  const c = (TG_ITEM_BIT[a] || 0) + (TG_ITEM_BIT[b] || 0);
+  const lines = [0xA5CE, 0xA5DA, 0xA5ED];
+  let end;
+  if (c === 3 || c === 5) { lines.push(0xA5FD, 0xA612); end = 'border'; }
+  else {
+    lines.push(0xA628);
+    if (c >= 8) { lines.push(0xA63E); end = 'spy'; }
+    else { lines.push(c === 0 ? 0xA652 : !(c & 1) ? 0xA667 : 0xA676); end = 'solitary'; }
+  }
+  lines.push(0xA68E);
+  const screen = Uint8Array.from(S);
+  // clear_screen ($A50B): the window, 23 cells across and 16 rows down from row 2, column 7,
+  // emptied and coloured white on black ($A15F with 7)
+  for (let y = 16; y < 144; y++) for (let x = 7; x < 30; x++) screen[((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2) | x] = 0;
+  for (let r = 2; r < 18; r++) for (let x = 7; x < 30; x++) screen[0x1800 + r * 32 + x] = 7;
+  // plot_lines ($A5BF): each glyph eight lines down from the line's screen address, one cell apart
+  for (const l of lines) {
+    let at = (M[l] | M[l + 1] << 8) - 0x4000;
+    for (let k = 0; k < M[l + 2]; k++, at++) for (let i = 0; i < 8; i++) screen[at + 256 * i] = M[0xA69E + 8 * M[l + 3 + k] + i];
+  }
+  return { lines, end, screen };
+}
+// end of tg-escape
+/* tg-sees */
+// Whether a guard outdoors sees the hero, written again from notice_hero ($CC37). Places are in
+// the map's units, a character's position words divided by 8 and rounded (pos_to_small, $E542):
+// the guard's (gx, gy) and the hero's (hx, hy, kept at $81B8). The guard looks along the
+// direction he faces (d, the low two bits of his slot's byte $0E): 0 up and left the screen, which
+// is along x, 1 up and right, along y, 2 down and right, back along x, 3 down and left, back along
+// y. The hero must be in a strip two units wide, the guard's own line and the next one up, and
+// ahead of him: strictly ahead for 0 and 1, level with him or ahead for 2 and 3. There is no limit
+// to how far: a guard looks only while he is on the screen. test_index.js holds it to the game's
+// own routine on the listing.
+function tgSees(gx, gy, d, hx, hy) {
+  const across = d & 1 ? hx : hy, along = d & 1 ? hy : hx;
+  const ga = d & 1 ? gx : gy, gl = d & 1 ? gy : gx;
+  const lo = (ga - 1) & 0xFF;               // the byte sums as the game does them: a guard on line 0
+  if (lo >= across || ((lo + 2) & 0xFF) < across) return false;   // sees nothing across
+  return d & 2 ? along <= gl : along > gl;
+}
+// end of tg-sees
+</script>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const M = tgMem(JSON.parse($('tg-mem').textContent));
+const WAKE = Uint8Array.from(atob(JSON.parse($('tg-screen').textContent)), c => c.charCodeAt(0));
+const NAMES = ['wire snips', 'shovel', 'lockpick', 'papers', 'torch', 'bribe', 'uniform', 'food', 'poison', 'red key',
+  'yellow key', 'green key', 'Red Cross parcel', 'radio', 'purse', 'compass'];
+const missing = (el, what) => { el.insertAdjacentHTML('afterend', `<p class="out">This needs the site's ${what}, which did not load.</p>`); };
+
+// a screen of 6,912 bytes on a canvas, through the site's Spectrum library
+function paint(canvas, scr) {
+  if (typeof Spectrum === 'undefined') return false;
+  const ram = new Uint8Array(0x10000); ram.set(scr, 0x4000);
+  const p = Spectrum.screenPixels(ram, { borderColour: 0, border: 16 });
+  canvas.width = p.width; canvas.height = p.height;
+  canvas.getContext('2d').putImageData(new ImageData(p.data, p.width, p.height), 0, 0);
+  return true;
+}
+// the game's glyphs (the font at $A69E: 0-9, A-N, P-Z, space, full stop) for its text
+const GLYPHS = '0123456789ABCDEFGHIJKLMNPQRSTUVWXYZ .';
+function glyphText(a) { let s = ''; while (M[a] !== 0xFF && s.length < 40) s += GLYPHS[M[a++]] || '?'; return s; }
+function drawGlyphs(ctx, a, x, y, s, colour) {
+  ctx.fillStyle = colour;
+  for (let k = 0; M[a + k] !== 0xFF && k < 32; k++) for (let i = 0; i < 8; i++) {
+    const b = M[0xA69E + 8 * M[a + k] + i];
+    for (let j = 0; j < 8; j++) if (b & (0x80 >> j)) ctx.fillRect((x + k * 8 + j) * s, (y + i) * s, s, s);
+  }
+}
+const message = n => M[0x7DCD + 2 * n] | M[0x7DCE + 2 * n] << 8;
+
+// ---- sound: the beeper's writes through the site's model, rendered ahead and played as a buffer
+const T48 = 69888, CLOCK48 = 3500000;
+let audio = null, playing = null;
+function renderEdges(edges, len) {
+  const ay = SpectrumAY, rate = audio.sampleRate, scale = ay.FRAME_T / T48;
+  const nFrames = Math.ceil(len / T48) + 2, frames = Array.from({ length: nFrames }, () => []);
+  for (const [t, v] of edges) frames[Math.floor(t / T48)].push(Math.round((t % T48) * scale), 16, v ? 1 : 0);
+  frames[Math.min(nFrames - 1, Math.floor(len / T48) + 1)].push(0, 16, 0);
+  const L = ay.live(rate);
+  L.push(frames, frames.length + 1);
+  const n = Math.ceil(nFrames * ay.FRAME_T / (ay.CLOCK * 2) * rate), out = new Float32Array(n);
+  L.render(out, n);
+  const buf = audio.createBuffer(1, n, rate);
+  buf.getChannelData(0).set(out.map(x => x * 0.5));
+  return buf;
+}
+function stopSound() { if (playing) { try { playing.src.stop(); } catch (e) { } playing.done(); playing = null; } }
+function playBuffer(buf, done) {
+  stopSound();
+  const src = audio.createBufferSource(); src.buffer = buf; src.connect(audio.destination);
+  const at = audio.currentTime + 0.05;
+  src.start(at);
+  playing = { src, at, done: done || (() => {}) };
+  src.onended = () => { if (playing && playing.src === src) { playing.done(); playing = null; } };
+  return playing;
+}
+function needAudio(el) {
+  if (typeof SpectrumAY === 'undefined') { missing(el, 'sound script'); return false; }
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === 'suspended') audio.resume();
+  return true;
+}
+
+// ---- 02 the theme
+const TUNE = tgTune(M);
+(function theme() {
+  const cv = $('th-roll'), g = cv.getContext('2d'), btn = $('th-play'), out = $('th-out');
+  const hz = TUNE.notes.map(n => n.flips.map(f => f / 2 / (n.len / CLOCK48)));
+  const all = hz.flat().filter(h => h > 20), lo = Math.log2(Math.min(...all)) - 0.2, hi = Math.log2(Math.max(...all)) + 0.2;
+  const W = cv.width, H = cv.height, SHOW = 96;
+  const Y = h => H - 14 - (Math.log2(h) - lo) / (hi - lo) * (H - 28);
+  let buf = null, raf = 0;
+  function draw(at) {
+    const first = Math.max(0, Math.min(TUNE.notes.length - SHOW, Math.floor(at) - SHOW / 4)), w = W / SHOW;
+    g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+    ['#4fc3f7', '#ffb74d'].forEach((c, v) => {
+      g.fillStyle = c;
+      for (let k = first; k < first + SHOW && k < TUNE.notes.length; k++) {
+        const h = hz[k][v]; if (h < 20) continue;
+        g.fillRect((k - first) * w + 1, Y(h) - (v ? 0 : 3), w - 2, 3);
+      }
+    });
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect((at - first) * w, 0, 2, H);
+    g.fillStyle = '#9a9a9a'; g.font = '12px "IBM Plex Mono", monospace';
+    g.fillText(`notes ${first + 1} to ${Math.min(first + SHOW, 640)} of 640`, 8, 14);
+  }
+  draw(0);
+  const noteAt = t => { let k = 0; while (k + 1 < TUNE.notes.length && TUNE.notes[k + 1].t <= t) k++; return k + (t - TUNE.notes[k].t) / TUNE.notes[k].len; };
+  function start() {
+    const p = playBuffer(buf, () => { cancelAnimationFrame(raf); btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Play the theme'; out.textContent = '640 notes, 54 seconds'; });
+    btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop';
+    const step = () => {
+      const t = Math.max(0, audio.currentTime - p.at) * CLOCK48, k = Math.max(0, noteAt(t)), n = Math.min(639, Math.floor(k));
+      draw(k); out.textContent = `note ${n + 1} of 640`;
+      raf = requestAnimationFrame(step);
+    };
+    step();
+  }
+  btn.onclick = () => {
+    if (btn.getAttribute('aria-pressed') === 'true') { stopSound(); return; }
+    if (!needAudio(btn)) return;
+    if (buf) { start(); return; }
+    out.textContent = 'Preparing the tune…';
+    setTimeout(() => { buf = renderEdges(TUNE.edges, TUNE.len); start(); }, 30);
+  };
+})();
+
+// ---- 03 the effects
+(function effects() {
+  const FX = [['The bell, 20 rings', 0x25, 0x30, 20], ['Picking an item up', 0x30, 0x30], ['Dropping an item', 0x30, 0x40],
+    ['Someone appears in the room', 0x20, 0x40, 0, [0x20, 0x30]], ['Someone goes through a door', 0x20, 0x30]];
+  const RING = Math.round(T48 * 2.55);         // a ring on every other of three calls a pass, at 3.8 frames a pass
+  const tb = $('fx-table').tBodies[0], bar = $('fx-buttons');
+  for (const [name, b, c, rings, then] of FX) {
+    const ms = x => (x / CLOCK48 * 1000).toFixed(1);
+    const parts = [[b, c]].concat(then ? [then] : []);
+    const len = parts.reduce((s, [pb, pc]) => s + tgBeep(pb, pc).len, 0);
+    tb.insertAdjacentHTML('beforeend', `<tr><td>${name.replace(', 20 rings', '')}</td><td>${parts.map(p => p[0]).join(' + ')}</td><td>${parts.map(p => p[1]).join(' + ')}</td><td>${parts.map(p => Math.round(CLOCK48 / 2 / (16 * p[1] + 33)).toLocaleString('en-GB') + ' Hz').join(', ')}</td><td>${ms(len)} ms</td></tr>`);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = name; bar.append(btn);
+    btn.onclick = () => {
+      if (!needAudio(btn)) return;
+      const edges = []; let t = 0;
+      for (let r = 0; r < (rings || 1); r++) {
+        let u = t;
+        for (const [pb, pc] of parts) { const e = tgBeep(pb, pc); for (const [dt, v] of e.edges) edges.push([u + dt, v]); u += e.len; }
+        t += rings ? RING : u - t;
+      }
+      btn.setAttribute('aria-pressed', 'true');
+      playBuffer(renderEdges(edges, t + 2000), () => btn.setAttribute('aria-pressed', 'false'));
+    };
+  }
+})();
+
+// ---- 04 escaping
+(function escape() {
+  const a = $('es-a'), b = $('es-b'), cv = $('es-screen'), out = $('es-out');
+  for (const sel of [a, b]) {
+    sel.add(new Option('nothing', 255));
+    NAMES.forEach((n, i) => sel.add(new Option(n + (TG_ITEM_BIT[i] ? ` (worth ${TG_ITEM_BIT[i]})` : ''), i)));
+  }
+  a.value = 15; b.value = 3;
+  const TEXT = { border: 'crosses the border: a new game starts', spy: 'is shot as a spy: a new game starts', solitary: 'goes to solitary, his hands emptied' };
+  function show() {
+    const A = +a.value, B = +b.value, r = tgEscape(M, WAKE, A, B);
+    const v = x => (x === 255 ? 'nothing' : NAMES[x]) + ' ' + (TG_ITEM_BIT[x] || 0);
+    out.textContent = `${v(A)} + ${v(B)} = ${(TG_ITEM_BIT[A] || 0) + (TG_ITEM_BIT[B] || 0)}: the hero ${TEXT[r.end]}`;
+    if (!paint(cv, r.screen)) out.textContent += ' (the screen needs the site\'s Spectrum script)';
+  }
+  a.onchange = b.onchange = show; show();
+})();
+
+// ---- 05 the day
+(function day() {
+  const ev = [];
+  for (let k = 0; k < 15; k++) ev.push({ tick: M[0xA173 + 3 * k], at: M[0xA174 + 3 * k] | M[0xA175 + 3 * k] << 8 });
+  const ABOUT = {
+    0xA1D3: [19, 'A new day. Morale falls by 25 and the searchlights go off.'],
+    0xA1E7: [1, 'The bell, and everyone gets out of bed.'],
+    0xA228: [9, 'A Red Cross parcel appears, unless the last one is still in the camp. It holds the first of the purse, the wire snips, the bribe and the compass that is not in play yet.'],
+    0xA1F0: [8, 'The bell, and everyone walks to the roll call.'],
+    0xEF9A: [-1, 'The roll is taken. A hero outside the roll call area is missed: MISSED ROLL CALL, and the bell rings for him.'],
+    0xA1F9: [2, 'The bell, and everyone walks to the mess for breakfast.'],
+    0xA202: [-1, 'The bell: breakfast is over, and everyone leaves the mess.'],
+    0xA206: [3, 'The bell. The two gates on the way to the exercise yard are unlocked, and everyone walks there.'],
+    0xA215: [-1, 'The bell, and everyone walks back from the yard.'],
+    0xA219: [4, 'The bell. The yard\'s gates are locked again, and everyone walks to the huts.'],
+    0xA264: [-1, 'Guards 12 to 15, who keep the timetable with the prisoners, turn back along their routes 38 to 41.'],
+    0xA1C3: [-1, 'Lights out. The searchlights come on, and a hero not yet in bed is sent to it. Until the new day the flag turns red anywhere outside his hut.'],
+    0xA26A: [-1, 'Guards 12 to 15 set out along their routes 38 to 41 again.'],
+  };
+  const range = $('dy-tick'), cv = $('dy-line'), g = cv.getContext('2d'), mc = $('dy-msg'), mg = mc.getContext('2d'), out = $('dy-out'), btn = $('dy-play');
+  const W = cv.width, X = t => 10 + t * (W - 20) / 140;
+  function draw(t) {
+    g.clearRect(0, 0, W, cv.height);
+    g.fillStyle = '#f1efea'; g.fillRect(X(0), 20, X(100) - X(0), 26);
+    g.fillStyle = '#2b3550'; g.fillRect(X(100), 20, X(140) - X(100), 26);
+    for (const e of ev) { g.fillStyle = e.tick === t ? '#c25a00' : '#55585f'; g.fillRect(X(e.tick), 14, 3, 38); }
+    g.fillStyle = '#1f5fa8'; g.fillRect(X(t) - 1, 6, 4, 54);
+    g.fillStyle = '#80838a'; g.font = '12px "IBM Plex Mono", monospace';
+    for (const k of [0, 20, 40, 60, 80, 100, 120]) g.fillText(k, X(k), 66);
+    let last = ev[0]; for (const e of ev) if (e.tick <= t) last = e;
+    const here = ev.find(e => e.tick === t), [msg, text] = ABOUT[(here || last).at] || [-1, ''];
+    out.textContent = `Tick ${t} of 140, ${t >= 100 ? 'night' : 'day'}. ` + (here ? text : `Last event, at tick ${last.tick}: ${text}`);
+    mg.fillStyle = '#000'; mg.fillRect(0, 0, mc.width, mc.height);
+    if (msg >= 0) drawGlyphs(mg, message(msg), 0, 4, 2, '#d7d7d7');
+  }
+  range.oninput = () => draw(+range.value);
+  cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width; let best = ev[0]; for (const v of ev) if (Math.abs(X(v.tick) - x) < Math.abs(X(best.tick) - x)) best = v; range.value = best.tick; draw(best.tick); };
+  let timer = 0;
+  btn.onclick = () => {
+    if (timer) { clearInterval(timer); timer = 0; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Run the day'; return; }
+    btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop';
+    timer = setInterval(() => { range.value = (+range.value + 1) % 140; draw(+range.value); }, 120);
+  };
+  draw(+range.value);
+})();
+
+// ---- 06 morale
+(function morale() {
+  const ROWS = [['A new day dawns', -25, 0], ['Sent to solitary', -35, 0], ['Caught in a searchlight', -10, 0], ['A guard finds an item out of place', -5, 0],
+    ['Picking an item up for the first time, or again after a guard sent it home', 5, 5],
+    ['Putting on the uniform, opening a parcel, poisoning the food, clearing the earth in the tunnel, opening a door with its key, getting through the gate with the papers, a prisoner taking the bribe', 10, 50],
+    ['Going into a room', 0, 1]];
+  $('mo-rows').innerHTML = ROWS.map(([what, m, p]) => `<tr><td>${what}</td><td style="font-family:var(--fm)">${m > 0 ? '+' : ''}${m}</td>` +
+    `<td style="width:30%"><div style="height:10px;width:${Math.abs(m) / 35 * 100}%;background:${m < 0 ? 'var(--coral)' : 'var(--green)'};border-radius:2px"></div></td><td style="font-family:var(--fm)">${p ? '+' + p : ''}</td></tr>`).join('');
+})();
+
+// ---- 07 the guards
+(function guards() {
+  const cv = $('gd-grid'), g = cv.getContext('2d'), out = $('gd-out'), bar = $('gd-dir');
+  const R = 7, W = cv.width, H = cv.height, cx = W / 2, cy = H / 2 + 20, SX = 20, SY = 10, GX = 100, GY = 100;
+  const DIRS = ['Up and left', 'Up and right', 'Down and right', 'Down and left'];
+  let d = 0, hero = null;
+  const at = (dx, dy) => [cx + (dy - dx) * SX, cy - (dx + dy) * SY];
+  function cell(dx, dy, fill, line) {
+    const [x, y] = at(dx, dy);
+    g.beginPath(); g.moveTo(x, y - SY); g.lineTo(x + SX, y); g.lineTo(x, y + SY); g.lineTo(x - SX, y); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.stroke(); }
+  }
+  function sprite(set, anim, x, y) {
+    const f = tgAnim(M, anim).frames[0], F = tgFrame(M, set, f.sprite & 0x7F), px = tgPixels(M, F.pic, F.mask, F.wb, F.h, !!(f.sprite & 0x80));
+    for (let j = 0; j < F.h; j++) for (let i = 0; i < F.wb * 8; i++) {
+      const v = px[j * F.wb * 8 + i]; if (!v) continue;
+      g.fillStyle = v === 1 ? '#fff' : '#000'; g.fillRect(x - F.wb * 8 + 2 * i, y - 2 * F.h + 2 * j, 2, 2);
+    }
+  }
+  function draw() {
+    g.fillStyle = '#e9e7e1'; g.fillRect(0, 0, W, H);
+    const order = [];
+    for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) order.push([dx, dy]);
+    order.sort((p, q) => (q[0] + q[1]) - (p[0] + p[1]));
+    for (const [dx, dy] of order) {
+      const seen = tgSees(GX, GY, d, GX + dx, GY + dy);
+      cell(dx, dy, seen ? 'rgba(194,90,0,.35)' : '#fff', '#d5d3cc');
+    }
+    cell(0, 0, 'rgba(31,95,168,.25)', '#1f5fa8');
+    if (hero) cell(hero[0], hero[1], null, '#2f3136');
+    for (const [dx, dy] of order) {
+      if (dx === 0 && dy === 0) { const [x, y] = at(0, 0); sprite(0xCEA6, 8 + d, x, y + 4); }
+      if (hero && dx === hero[0] && dy === hero[1]) { const [x, y] = at(dx, dy); sprite(0xCE2E, 8 + ((d + 2) & 3), x, y + 4); }
+    }
+  }
+  DIRS.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', i === d); b.onclick = () => { d = i; [...bar.children].forEach((c, k) => c.setAttribute('aria-pressed', k === d)); draw(); say(); }; bar.append(b); });
+  function say() {
+    if (!hero) return;
+    const seen = tgSees(GX, GY, d, GX + hero[0], GY + hero[1]);
+    out.textContent = `Hero ${hero[0]} along x and ${hero[1]} along y from the guard: ${seen ? 'seen' : 'not seen'}.`;
+  }
+  cv.onpointermove = cv.onclick = e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width - cx, y = cy - (e.clientY - r.top) * H / r.height;
+    const u = x / SX, v = y / SY, dx = Math.round((v - u) / 2), dy = Math.round((v + u) / 2);
+    if (Math.abs(dx) > R || Math.abs(dy) > R || (dx === 0 && dy === 0)) return;
+    if (hero && hero[0] === dx && hero[1] === dy) return;
+    hero = [dx, dy]; draw(); say();
+  };
+  hero = [3, 0]; draw(); say();
+})();
+
+// ---- 08 the screen
+(function screen() {
+  const cv = $('sc-screen'), ov = $('sc-over'), g = ov.getContext('2d'), btn = $('sc-parts'), list = $('sc-list');
+  if (!paint(cv, WAKE)) missing(cv.parentNode, 'Spectrum script');
+  const PARTS = [
+    ['The window: the room or the piece of the camp, built in a buffer and copied to the screen every pass', '$EED3', [[56, 16, 184, 128]]],
+    ['The frame of barbed wire, the flagpole, the score\'s panel with its medals and the grass: 79 tiles in 18 runs, drawn once at the menu', '$F1E0', [[40, 0, 216, 160], [8, 8, 8, 160], [152, 152, 104, 40], [112, 152, 24, 24], [0, 168, 40, 8]]],
+    ['The morale flag, drawn waving every other pass', '$A035', [[16, 16, 24, 152]]],
+    ['The bell', '$A09E', [[112, 161, 8, 12]]],
+    ['The score, five digits', '$A10B', [[160, 160, 72, 8]]],
+    ['The hands: the two items held', '$7C33', [[56, 160, 40, 16]]],
+    ['The message line, typed a letter at a time', '$7D48', [[0, 184, 256, 8]]],
+  ];
+  list.innerHTML = PARTS.map(([t, a], i) => `<li data-i="${i}">${t} (<code>${a}</code>)</li>`).join('');
+  let on = false, hi = -1;
+  function draw() {
+    g.clearRect(0, 0, ov.width, ov.height);
+    if (!on) return;
+    const s = 2, b = 16;
+    PARTS.forEach(([, , rects], i) => {
+      if (hi >= 0 && i !== hi) return;
+      g.strokeStyle = ['#ff5252', '#ffb74d', '#69f0ae', '#40c4ff', '#ea80fc', '#ffd740', '#b2ff59'][i];
+      g.lineWidth = hi === i ? 4 : 2;
+      for (const [x, y, w, h] of rects) g.strokeRect((x + b) * s, (y + b) * s, w * s, h * s);
+      const [x, y] = rects[0];
+      g.fillStyle = g.strokeStyle; g.font = 'bold 20px "IBM Plex Mono", monospace';
+      g.fillText(i + 1, (x + b) * s + 4, (y + b) * s + 20);
+    });
+  }
+  btn.onclick = () => { on = !on; btn.setAttribute('aria-pressed', on); list.style.display = on ? '' : 'none'; draw(); };
+  list.style.display = 'none';
+  list.onmouseover = e => { const li = e.target.closest('li'); hi = li ? +li.dataset.i : -1; draw(); };
+  list.onmouseleave = () => { hi = -1; draw(); };
+})();
 </script>
