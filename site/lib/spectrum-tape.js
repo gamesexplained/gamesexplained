@@ -127,7 +127,7 @@ globalThis.SpectrumTape = (function () {
     reset() {
       const D = this.D;
       this.m = new this.M.Machine({ ram: new Uint8Array(0x10000), rom: this.rom, romRanges: this.ranges, regs: { pc: 0 },
-        model: this.is128 ? 128 : 48 });
+        model: this.is128 ? 128 : 48, edNop: true });
       const m = this.m, cpu = m.cpu, inner = m.portIn.bind(m), out = m.portOut.bind(m);
       m.portIn = (port) => { const v = inner(port); return port & 1 ? v : (v & ~0x40) | (this.level(cpu.tstates) << 6); };
       m.portOut = (port, v) => { if (!(port & 1)) this.ula.push([cpu.tstates, v]); out(port, v); };
