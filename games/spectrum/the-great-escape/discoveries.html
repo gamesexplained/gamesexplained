@@ -51,7 +51,7 @@ h3{font-size:19px;margin:22px 0 8px}
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}: discoveries</h1>
-  <p class="sub">What the code does that the instructions leave out: a hero who gives up if nobody plays him, parcels that come in a fixed order, a table of random numbers that is really a picture, and a write into the ROM every morning.</p>
+  <p class="sub">What the code does that the instructions leave out: a hero who gives up when he is left alone, parcels that come in a fixed order, a table of random numbers that is really a picture, and a write into the ROM every morning.</p>
 </header>
 <main class="wrap">
 
@@ -60,7 +60,7 @@ h3{font-size:19px;margin:22px 0 8px}
   <h2 class="t">Secret: Left alone, the hero gives up on the sixth morning</h2>
   <p class="lede">Each new day takes 25 from the hero's morale, and only a step towards escape gives any back. A game left running with nobody at the keys keeps to the timetable for five days. On the sixth morning the game shows MORALE IS ZERO and takes the controls away.</p>
   <div class="plate">
-    <canvas id="gu-chart" style="width:100%;display:block" aria-label="Morale and score at each new day of a game nobody plays"></canvas>
+    <canvas id="gu-chart" style="width:100%;display:block" aria-label="Morale and score at each new day of a game left alone"></canvas>
     <p class="cap">A game started at TIME TO WAKE UP on the first morning and left without a key pressed, run on the kit's model of the Spectrum: the hero's morale, and the score under it, at the start and at each ANOTHER DAY DAWNS after it. The sixth morning comes 44,343 passes of the main loop after the start, about 70 minutes of play.</p>
   </div>
   <p>Morale starts at 112, the top of the flagpole. The new day's event (<code>$A1D3</code>) takes 25, so the mornings leave 87, 62, 37 and 12, and the sixth leaves 0. Below 2 the game takes the controls away for good (<a href="index.html#morale">How it works, morale</a>): the hero goes on living by the timetable, and the player can only watch.</p>
@@ -70,13 +70,13 @@ h3{font-size:19px;margin:22px 0 8px}
 <section id="parcels">
   <p class="fig">02 · Red Cross parcels</p>
   <h2 class="t">Secret: The Red Cross parcels come in a fixed order, on the same morning tick</h2>
-  <p class="lede">The instructions say that "Red Cross parcels and other goodies will arrive randomly throughout the game". In the code a parcel arrives at tick 12 of the morning, only after the last one has been opened, and always holds the same item next.</p>
+  <p class="lede">The instructions say that "Red Cross parcels and other goodies will arrive randomly throughout the game". In the code a parcel arrives at tick 12 of the morning, only once the last one has been opened, and the item it holds next is always the same.</p>
   <div class="plate">
     <div id="pa-items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px"></div>
     <p class="cap">The four items a parcel can hold, in the order the game offers them (the list at <code>$A25F</code>), drawn from the game's own pictures in the colours the hands panel gives them.</p>
   </div>
-  <p>The parcel is item 12. At tick 12 of each day (<code>$A228</code>) the game looks at where it is. If it is still in the camp, unopened, nothing happens. Otherwise the game takes the first of the purse, the wire snips, the bribe and the compass that is not in play, puts it in the parcel, and puts the parcel in room 20, with RED CROSS PARCEL on the message line. When all four are in play, no parcel comes.</p>
-  <p>The four have no home to go back to (<code>$CD6A</code>). A guard who finds one out of place takes it out of play, so the next parcel brings it back. In a game nobody plays, the first morning's parcel holds the purse and stays in room 20, unopened, and no other parcel comes in the five days.</p>
+  <p>The parcel is item 12. At tick 12 of each day (<code>$A228</code>) the game looks at where it is. If it is still in the camp, unopened, nothing happens. Otherwise the game takes the first of the purse, the wire snips, the bribe and the compass that is not in play, puts it in the parcel, and puts the parcel in room 20, with RED CROSS PARCEL on the message line. When all four are in play, the morning passes without a parcel.</p>
+  <p>The four have no home to go back to (<code>$CD6A</code>). A guard who finds one out of place takes it out of play, so the next parcel brings it back. In a game left alone, the first morning's parcel holds the purse. It stays in room 20, unopened, and it is the only parcel in the five days.</p>
 </section>
 
 <section id="random">
@@ -85,10 +85,10 @@ h3{font-size:19px;margin:22px 0 8px}
   <p class="lede">The dogs on their rounds, and the guards and prisoners who keep the timetable, wander between events among groups of eight places. The game picks each next place with a random number, and the numbers are the bytes of the tile pictures at <code>$9000</code>.</p>
   <div class="plate">
     <canvas id="rn-chart" style="width:100%;display:block" aria-label="How often each of the eight places of a group is chosen"></canvas>
-    <p class="cap">For each of the eight places in a group: the share of the 256 bytes at <code>$9000</code> to <code>$90FF</code> that choose it, read from the game's own tiles (blue), and the share of the 2,250 places chosen in one day of a game nobody plays, counted on the kit's model of the Spectrum (orange).</p>
+    <p class="cap">For each of the eight places in a group: the share of the 256 bytes at <code>$9000</code> to <code>$90FF</code> that choose it, read from the game's own tiles (blue), and the share of the 2,250 places chosen in one day of a game left alone, counted on the kit's model of the Spectrum (orange).</p>
   </div>
-  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>$C651</code>). In the pictures a byte ending in 001 is rare: one in 256. So the second place of every group is chosen once for every 66 times the first is. The dogs' places 1 and 25 and the timetable's places 9, 17 and 57 are the camp's quiet corners.</p>
-  <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas's annotated disassembly</a> of the game noted where the numbers come from.</p>
+  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>$C651</code>). Of these 256 bytes, only one ends in the bits 001. So the second place of every group is chosen once for every 66 times the first is. The dogs' places 1 and 25 and the timetable's places 9, 17 and 57 are the camp's quiet corners.</p>
+  <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas's annotated disassembly</a> of the game recorded first where the numbers come from.</p>
 </section>
 
 <section id="beds">
@@ -97,9 +97,9 @@ h3{font-size:19px;margin:22px 0 8px}
   <p class="lede">At TIME TO WAKE UP the game empties the beds of the six prisoners in rooms 3 and 5. Its loop runs seven times, and the seventh time it writes to an address in the Spectrum's ROM.</p>
   <div class="plate">
     <table><thead><tr><th>Turn</th><th>Address read from the list</th><th>What is there</th></tr></thead><tbody id="bd-rows"></tbody></table>
-    <p class="cap">The list of beds at <code>$6B79</code> and the two bytes after it, read as <code>wake_up</code> (<code>$A2C1</code>) reads them. On the second morning of a game nobody plays, the game wrote object 9, an empty bed, to these seven addresses, in this order.</p>
+    <p class="cap">The list of beds at <code>$6B79</code> and the two bytes after it, read as <code>wake_up</code> (<code>$A2C1</code>) reads them. On the second morning of a game left alone, the game wrote object 9, an empty bed, to these seven addresses, in this order.</p>
   </div>
-  <p>The list holds six addresses, each the place in a room's description where a bed's object number is kept. The loop counts seven, so its last turn reads the two bytes after the list, which are the first two bytes of the rooms' shapes at <code>$6B85</code>, and writes to <code>$1A42</code>. That address is in the ROM, which cannot be written, so nothing changes and nothing shows on the screen. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
+  <p>The list holds six addresses, each the place in a room's description where a bed's object number is kept. The loop counts seven, so its last turn reads the two bytes after the list, which are the first two bytes of the rooms' shapes at <code>$6B85</code>, and writes to <code>$1A42</code>. That address is in the ROM, which cannot be written, so the write is lost and the game carries on as before. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
 </section>
 
 <section id="fuller">
@@ -119,7 +119,7 @@ h3{font-size:19px;margin:22px 0 8px}
     <canvas id="ft-msg" style="width:100%;max-width:470px;height:auto;display:block;margin-top:12px;background:#000;image-rendering:pixelated" aria-label="A message in the game's font"></canvas>
     <p class="cap">The font, drawn from the game's bytes, with the 0 in orange, and the message THE DOOR IS LOCKED, with each 0 that stands for an O picked out the same way.</p>
   </div>
-  <p>The messages and the score are both written as numbers into this font. The letters run from A to N and then from P to Z, and without an O the font is eight bytes shorter.</p>
+  <p>Each message is stored as a list of numbers, one for each character of this font, and the score is drawn with its digits. The letters run from A to N and then from P to Z, and without an O the font is eight bytes shorter.</p>
 </section>
 
 </main>

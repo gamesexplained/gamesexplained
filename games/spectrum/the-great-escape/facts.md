@@ -42,7 +42,7 @@ from reading the code in the snapshot named in `orientation.md`.
 | The rooms' tiles | `$9768`-`$9D78` |
 | The main loop | `$9D78`; each pass starts at `$9D7B` |
 | Counters: game counter `$A12F`, bell `$A130`, controls gone `$A13B`, morale `$A13C`, clock `$A13D`, flag height `$A140`, night `$A146` | `$A12F`-`$A147` |
-| The timetable, 23 events | `$A173`-`$A1A0` |
+| The timetable, 15 entries of tick and routine | `$A173`-`$A1A0` |
 | The escape's lines and the font (37 characters) | `$A5CE`-`$A7C6` |
 | The map, 54 supertiles across, row 0 | `$BCB8` |
 | The 24 animations | `$CDF2` |
@@ -74,7 +74,8 @@ down, and no instruction names it.
 - *Live*, a game left alone from TIME TO WAKE UP: the five new days came
   at passes 8,447, 17,421, 26,395, 35,369 and 44,343, 8,974 passes
   apart; the morale ran out at pass 44,344, frame 210,815 (about 70
-  minutes at 50 frames a second).
+  minutes at 50 frames a second): 4.75 frames a pass, and a day of
+  about 42,700 frames, 14 minutes.
 
 ## Controls
 
