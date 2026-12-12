@@ -1,0 +1,342 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varmit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.v-pair,.v-demo,.v-tools,.v-grid{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-demo{grid-template-columns:1.8fr 1fr;align-items:center;gap:24px}
+.v-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.v-pair figure,.v-grid figure,.v-demo figure{margin:0;min-width:0}
+.v-image,.v-art,.v-grid canvas{display:block;background:#080808;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
+.v-art{max-width:640px;margin:auto}
+.v-grid figcaption,.v-key{font-size:14px;text-align:center;margin-top:6px;font-weight:700}
+.v-grid canvas{aspect-ratio:1.6;object-fit:contain;padding:7%}
+.v-tools{gap:0 12px}
+.v-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0}
+.v-inline input[type=range]{flex:1;min-width:80px}
+.v-inline input[type=number]{width:8.5em}
+.v-result{border-left:4px solid #c58b23;background:#fff5db;border-radius:0 5px 5px 0;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.v-demo p:first-child,.v-demo h3:first-child,.v-pair p:first-child,.plate>.v-inline:first-child{margin-top:0}
+.v-demo p:last-child,.plate>.cap:last-child,.v-pair p:last-child{margin-bottom:0}
+.v-meta{font-family:var(--fm);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.v-board{background:#100e10;color:#e2d496;border-radius:6px;padding:16px;font-family:var(--fm);line-height:1.35}
+.v-row{display:grid;grid-template-columns:3.8em repeat(3,1fr);gap:.3em;align-items:center;text-align:center}
+.v-row b{font-weight:500;font-size:clamp(20px,3vw,33px);padding:3px 0}
+.v-row .v-bad{background:#82352c;color:white;border-radius:4px}
+.v-row .v-win{background:#265e4c;color:white;border-radius:4px}
+.v-sky{width:100%;image-rendering:pixelated;display:block}
+.v-dial,.v-coin{image-rendering:pixelated;background:#080808;width:64px;height:auto;border-radius:4px}
+.v-coin{width:40px}
+.v-table{border-collapse:collapse;width:100%;font-size:15px}
+.v-table th,.v-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line-soft);padding:7px 6px}
+.v-table th{font-weight:700}
+.v-maplist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.v-maplist[data-own-look] button{padding:4px;border:2px solid transparent;border-radius:6px;min-width:0;background:var(--surface-2);color:var(--ink);font-size:13px}
+.v-maplist[data-own-look] button[aria-pressed=true]{border-color:var(--link);background:#e2eefc}
+.v-maplist[data-own-look] button:hover{border-color:var(--ink)}
+.v-maplist canvas{width:100%;display:block;image-rendering:pixelated}
+.v-motion{font-size:14px;line-height:1.5;margin-top:6px}
+.v-motion div{padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.v-failload{font-size:15px;color:var(--ink-soft)}
+@media(max-width:800px){
+ .v-demo{grid-template-columns:minmax(0,1fr);gap:16px}
+ .v-grid,.v-maplist{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:580px){
+ :root{--gx:16px;--pp:14px;--h1:36px;--h2:24px;--sy:32px}
+ .v-pair{grid-template-columns:minmax(0,1fr)}
+ .v-grid,.v-maplist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v-tools{grid-template-columns:minmax(0,1fr)}
+ .v-table{font-size:14px}
+ .v-inline{gap:6px}
+ .v-board{padding:10px}
+}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Players</p>
+  <h1>Varmit</h1>
+  <p class="sub">The miner takes up six letters of the alphabet that the Commodore 16 draws on screen. His hat can disappear while the letters stay put.</p>
+  <p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+</header>
+<main class="wrap">
+<section id="cast-view">
+  <p class="fig">01 · The cast</p>
+  <h2 class="t">Two poses make a walk</h2>
+  <div class="plate">
+    <div class="v-inline"><button id="freeze">Pause</button><button id="step">One update</button><span id="phase" class="v-meta"></span></div>
+    <div id="cast" class="v-grid"></div>
+    <p class="cap">The game’s animation routines at the opening room’s pace, about 20 updates a second. Each figure stays in place to show what changes. The two crouches each have a single pose.</p>
+  </div>
+  <p>The miner on screen is a rectangle of six character codes. To take a step, the game replaces the pictures for all six codes at <code>$22E8</code>. The same codes now show the other leg forward. Walking changes the picture every third update. On a ladder the game brings the next change forward to the very next update.</p>
+  <p>The bat needs three characters for its wings. The cart occupies six. A moving load of gold and a rock use four each. The game changes all four pictures together at <code>$1AA6</code>, even in rooms where the miner can see only one of them.</p>
+</section>
+<section id="prizes-view">
+  <p class="fig">02 · The sixteen prizes</p>
+  <h2 class="t">Five prizes match the gold pixel for pixel</h2>
+  <div class="plate">
+    <div class="v-grid" id="prizes"></div>
+    <p class="cap">Every picture here pays 100 points. “Match” means all 32 bytes agree with the gold at <code>$2278</code>.</p>
+  </div>
+  <p>At the start of a life, <code>$1ECC</code> takes the picture for this mine from the strip at <code>$1200</code>. A fire bucket in the first mine gives way to a hat in the second. The third is the first where the player has to <a href="how-it-works.html#gold">pick up a load</a> to tell the difference.</p>
+</section>
+<section id="dial-view">
+  <p class="fig">03 · The dial</p>
+  <h2 class="t">The hand comes full circle in eight steps</h2>
+  <div class="plate">
+    <div id="clocks" class="v-grid"></div>
+    <p class="cap">The clock at the start of a life and after each turn of the hand. The final position triggers <a href="how-it-works.html#clock">the flood</a>.</p>
+  </div>
+  <p>Four characters form the dial. The hand spends most of a turn in just one of them. The routine at <code>$17DA</code> picks a character for each quarter from four lists of nine, starting at <code>$17F6</code>.</p>
+</section>
+<section id="letters">
+  <p class="fig">04 · The character set</p>
+  <h2 class="t">The programmer signs his name in eight characters</h2>
+  <div class="plate">
+    <div class="v-pair">
+      <canvas class="v-image" id="font" aria-label="All 256 multicolour characters in memory before play"></canvas>
+      <div>
+        <canvas class="v-image" id="signature" aria-label="Howlin’ Mad signature in title colours"></canvas>
+        <p>The title draws <a href="index.html#makers">Keith Harvey’s signature</a> with the eight codes at <code>$1FB0</code>. Their pictures sit at the far end of the fourth row in this sheet.</p>
+        <p>The letters for the game’s name occupy the final 56 cells. The title lays them out fourteen across to spell <i>Varmit</i>.</p>
+      </div>
+    </div>
+    <p class="cap">The 256 pictures at <code>$2000</code> before the miner takes a step. Each pair of bits makes a wide dot in one of four colours. The sheet uses the colours above the water.</p>
+  </div>
+  <p>The computer stores forty characters per line and hides the first and last behind the border. The score panel takes advantage of those hidden edges. Its 78 cells begin one place in from the left. The copy at <code>$2AC0</code> takes 80 bytes, including two addresses from the pickup table. The extra pictures land under the border, at the right of the second row and the left of the third.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+
+<script>
+/* varmit */
+function machine(ram, io) {
+  const m = ram.slice();
+  const cpu = new C64Cpu.CPU(m, {ramSize:0x4000, io, ioPages:io ? [0xff] : []});
+  function run(from, until) {
+    cpu.pc = from;
+    cpu.run({until});
+  }
+  return {m, cpu, run};
+}
+
+function room(ram, mine, number, right = false, entrance = false) {
+  const state = machine(ram);
+  const {m, cpu, run} = state;
+  m.fill(0x6f, 0x800, 0xbe8);
+  m.fill(0x20, 0xc00, 0xfe8);
+  run(0x2abe, 0x2ac9); // the status strip
+  cpu.call(0x1f27);
+  m[0x333] = mine;
+  m[0x3b0] = +right;
+  cpu.call(0x1efd);
+  cpu.call(0x1e30);
+  cpu.call(0x1980);
+  cpu.call(0x2b68);
+  cpu.call(0x17da);
+  cpu.call(0x2b1f);
+  cpu.call(0x2b4d);
+  m[0x332] = number;
+  if (!entrance) cpu.call(0x2f00);
+  cpu.call(0x2800);
+  cpu.call(0x2980);
+  return state;
+}
+
+function opening(ram) {
+  const {m,run} = room(ram,0,0,false,true);
+  m[0x374] = 1;
+  m[0x37d] = 1;
+  run(0x3014,0x3068);
+  return m;
+}
+
+function advance({m, cpu, run}) {
+  cpu.call(0x11b1);
+  cpu.call(0x1100);
+  run(0x305c,0x3068);
+}
+
+function picture(m, split = 184) {
+  const ted = new Uint8Array(32);
+  ted[6] = 0x1b;
+  ted[7] = 0x90;
+  ted[0x13] = 0x20;
+  ted[0x14] = 0x08;
+  ted[0x16] = 0x08;
+  ted[0x17] = 0x48;
+  const water = ted.slice();
+  water.set([6,0x36,0x46],0x15);
+  return C16.renderBands([{mem:m, ted, y0:0, y1:split-1},
+    {mem:m, ted:water, y0:split, y1:199}], {size:0x4000});
+}
+
+function collect(state, slot) {
+  const {m,cpu} = state;
+  m[0x36d] = slot % 2 ? 9 : 29;
+  m[0x36e] = 9 + 6 * Math.floor((slot-1)/2);
+  cpu.call(0x1823);
+  m[0xd8] = 4;
+  m[0xd9] = 12;
+  cpu.call(0x2acf, {x:0});
+  cpu.call(0x2b4d);
+  return {points:decimal(m,0x334), left:m[0x366]};
+}
+
+function decimal(m,a) {
+  return parseInt(Array.from(m.slice(a,a+3), x => x.toString(16).padStart(2,'0')).join(''),10);
+}
+
+function record(ram,points,top) {
+  const {m,run} = machine(ram);
+  const digits = value => String(value).padStart(6,'0').match(/../g).map(s=>parseInt(s,16));
+  m.set(digits(points),0x334);
+  m.set(digits(top),0x337);
+  run(0x33cd,0x2b05);
+  return decimal(m,0x337);
+}
+function encounter(ram, column, crouch) {
+  const {m,cpu,run} = room(ram,0,0);
+  m[0x36d] = 16;
+  m[0xe8] = 255;
+  if (crouch) run(0x177e,0x3014);
+  cpu.call(0x2a4c, {y:0x5d});
+  cpu.call(0x2da6, {x:3,y:0x5d});
+  m[0x39d] = column;
+  m[0x3a3] = 2;
+  run(0x1c27,0x3068);
+  cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+  return {m, hit:cpu.pc===0x19a4};
+}
+// end of varmit
+
+const el = id => document.getElementById(id);
+function paint(canvas, image, x=0,y=0,w=image.w,h=image.h) {
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').putImageData(new ImageData(C16.rgba(image),image.w,image.h),-x,-y);
+}
+function piece(canvas, ram, address, width, height, blue=false) {
+  const m = ram.slice();
+  m.fill(0x6f,0x800,0xbe8);
+  m.set(ram.slice(address,address+8*width*height),0x2000);
+  for (let i=0;i<width*height;i++) m[0xc01+Math.floor(i/width)*40+i%width] = i;
+  paint(canvas,picture(m,blue?0:200),8,0,width*8,height*8);
+}
+function entry(parent, label) {
+  const fig = document.createElement('figure');
+  const canvas = document.createElement('canvas');
+  const caption = document.createElement('figcaption');
+  caption.textContent = label;
+  fig.append(canvas,caption);
+  el(parent).append(fig);
+  return canvas;
+}
+function pick(id, label, count, initial, change) {
+  const sel = el(id);
+  for (let n=0;n<count;n++) sel.add(new Option(label+' '+(n+1),n));
+  sel.selectedIndex = initial;
+  sel.onchange = change;
+  for (const btn of sel.parentNode.querySelectorAll('button')) btn.onclick = () => {
+    sel.selectedIndex = (sel.selectedIndex + Number(btn.dataset.step) + count)%count;
+    change();
+  };
+  return sel;
+}
+function hex(b) { return '$'+b.toString(16).toUpperCase().padStart(2,'0'); }
+
+async function display() {
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  const {ram} = await C16.load('listing.json');
+  el('offline').hidden = true;
+  const {m,cpu,run} = machine(ram);
+  const cast = ['Walk left','Walk right','Climb','Crouch left','Crouch right','Bat','Moving load','Rock','Cart'];
+  const cards = cast.map(name=>entry('cast',name));
+  let phase = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function showCast() {
+    for (let d=0;d<3;d++) {
+      m[0x36f] = 1;
+      m[0x370] = d;
+      m[0x371] = d === 2 ? phase&1 : Math.floor(phase/3);
+      cpu.call(0x2980);
+      piece(cards[d],m,0x22e8,2,3);
+    }
+    for (let d=0;d<2;d++) {
+      m[0x370] = d;
+      run(0x177e,0x3014);
+      piece(cards[3+d],m,0x22e8,2,3);
+    }
+    m[0x374] = 2;
+    m[0x37d] = 1-Math.floor(phase/3);
+    cpu.call(0x1aa6);
+    [3,2,2,3].forEach((w,i)=>piece(cards[5+i],m,0x2000+m[0x1cd3+i]*8,w,m[0x32b4+i]));
+    el('freeze').textContent = playing ? 'Pause' : 'Animate';
+    el('phase').textContent = 'Update '+(phase+1)+' of 6';
+  }
+  function tick() { phase=(phase+1)%6; showCast(); }
+  el('freeze').onclick = ()=>{ playing=!playing;showCast(); };
+  el('step').onclick = ()=>{ playing=false;tick(); };
+  showCast();
+  setInterval(()=>{if (playing && !document.hidden && el('cast').getBoundingClientRect().bottom>0) tick();},50);
+  for (let i=0;i<16;i++) {
+    const addr = 0x1200+32*i;
+    const same = ram.slice(addr,addr+32).every((v,j)=>ram[0x2278+j]===v);
+    piece(entry('prizes','Mine '+(i+1)+(same?' · Match':'')),ram,addr,2,2);
+  }
+  const font = ram.slice();
+  font.fill(0x6f,0x800,0xbe8);
+  for (let i=0;i<256;i++) font[0xc01+(i>>4)*40+(i&15)] = i;
+  paint(el('font'),picture(font),8,0,128,128);
+  const title = ram.slice();
+  title.fill(0x6f,0x800,0xbe8);
+  title.fill(0x67,0x801,0x80a);
+  title.set(ram.slice(0x1fb0,0x1fb8),0xc01);
+  paint(el('signature'),picture(title,0),8,0,64,8);
+  for (let i=0;i<9;i++) {
+    const view = opening(ram);
+    view[0x378] = i;
+    new C64Cpu.CPU(view,{ramSize:0x4000}).call(0x17da);
+    paint(entry('clocks',i===8?'Time up':'Step '+i),picture(view),26*8,0,16,16);
+  }
+}
+display().catch(error => {
+  el('offline').hidden = false;
+  if (location.protocol !== 'file:') console.error(error);
+});
+</script>

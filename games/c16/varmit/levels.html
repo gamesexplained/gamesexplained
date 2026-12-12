@@ -1,0 +1,358 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varmit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.v-pair,.v-demo,.v-tools,.v-grid{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-demo{grid-template-columns:1.8fr 1fr;align-items:center;gap:24px}
+.v-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.v-pair figure,.v-grid figure,.v-demo figure{margin:0;min-width:0}
+.v-image,.v-art,.v-grid canvas{display:block;background:#080808;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
+.v-art{max-width:640px;margin:auto}
+.v-grid figcaption,.v-key{font-size:14px;text-align:center;margin-top:6px;font-weight:700}
+.v-grid canvas{aspect-ratio:1.6;object-fit:contain;padding:7%}
+.v-tools{gap:0 12px}
+.v-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0}
+.v-inline input[type=range]{flex:1;min-width:80px}
+.v-inline input[type=number]{width:8.5em}
+.v-result{border-left:4px solid #c58b23;background:#fff5db;border-radius:0 5px 5px 0;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.v-demo p:first-child,.v-demo h3:first-child,.v-pair p:first-child,.plate>.v-inline:first-child{margin-top:0}
+.v-demo p:last-child,.plate>.cap:last-child,.v-pair p:last-child{margin-bottom:0}
+.v-meta{font-family:var(--fm);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.v-board{background:#100e10;color:#e2d496;border-radius:6px;padding:16px;font-family:var(--fm);line-height:1.35}
+.v-row{display:grid;grid-template-columns:3.8em repeat(3,1fr);gap:.3em;align-items:center;text-align:center}
+.v-row b{font-weight:500;font-size:clamp(20px,3vw,33px);padding:3px 0}
+.v-row .v-bad{background:#82352c;color:white;border-radius:4px}
+.v-row .v-win{background:#265e4c;color:white;border-radius:4px}
+.v-sky{width:100%;image-rendering:pixelated;display:block}
+.v-dial,.v-coin{image-rendering:pixelated;background:#080808;width:64px;height:auto;border-radius:4px}
+.v-coin{width:40px}
+.v-table{border-collapse:collapse;width:100%;font-size:15px}
+.v-table th,.v-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line-soft);padding:7px 6px}
+.v-table th{font-weight:700}
+.v-maplist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.v-maplist[data-own-look] button{padding:4px;border:2px solid transparent;border-radius:6px;min-width:0;background:var(--surface-2);color:var(--ink);font-size:13px}
+.v-maplist[data-own-look] button[aria-pressed=true]{border-color:var(--link);background:#e2eefc}
+.v-maplist[data-own-look] button:hover{border-color:var(--ink)}
+.v-maplist canvas{width:100%;display:block;image-rendering:pixelated}
+.v-motion{font-size:14px;line-height:1.5;margin-top:6px}
+.v-motion div{padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.v-failload{font-size:15px;color:var(--ink-soft)}
+@media(max-width:800px){
+ .v-demo{grid-template-columns:minmax(0,1fr);gap:16px}
+ .v-grid,.v-maplist{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:580px){
+ :root{--gx:16px;--pp:14px;--h1:36px;--h2:24px;--sy:32px}
+ .v-pair{grid-template-columns:minmax(0,1fr)}
+ .v-grid,.v-maplist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v-tools{grid-template-columns:minmax(0,1fr)}
+ .v-table{font-size:14px}
+ .v-inline{gap:6px}
+ .v-board{padding:10px}
+}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Players</p>
+  <h1>Varmit</h1>
+  <p class="sub">Each mine has sixteen rooms. Walk out of the last one and you come back to the first.</p>
+  <p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+</header>
+<main class="wrap">
+<section id="rooms">
+  <p class="fig">01 · Inside the mine</p>
+  <h2 class="t">A change of direction reverses the hazards</h2>
+  <p class="lede">The bat in room seven dips towards the miner as it crosses the screen. Step along its path, then enter from the other side.</p>
+  <div class="plate">
+    <div class="v-tools">
+      <div class="pick"><button class="step" aria-label="Previous mine" data-step="-1">‹</button><select id="mine" aria-label="Mine"></select><button class="step" aria-label="Next mine" data-step="1">›</button></div>
+      <div class="pick"><button class="step" aria-label="Previous room" data-step="-1">‹</button><select id="room" aria-label="Room"></select><button class="step" aria-label="Next room" data-step="1">›</button></div>
+    </div>
+    <div class="v-demo">
+      <div>
+        <canvas class="v-image" id="scene" aria-label="The selected room with moving hazards"></canvas>
+        <div class="v-inline"><button id="motion">Run</button><button id="next">One step</button><span id="tick" class="v-meta"></span></div>
+      </div>
+      <div>
+        <h3 id="info"></h3>
+        <div class="v-inline"><label for="direction">Walk</label><select id="direction"><option value="left">Left into the room</option><option value="right">Right into the room</option></select></div>
+        <p class="v-result" id="finds"></p>
+        <div class="v-motion" id="where"></div>
+        <p class="v-motion" id="middle"></p>
+        <p class="v-meta" id="pair"></p>
+      </div>
+    </div>
+    <p class="cap">A fresh room after crossing an edge, without the miner. Each step moves all active hazards once. Run shows ten steps a second for a slower look. Coordinates give the left column and top row, counting from zero.</p>
+  </div>
+  <p>Each gallery can hold one moving hazard. Room seven gives its top gallery a bat with a list of 39 heights. The bat advances one place in the list each time it moves a column. Walk left into the room and it reads forwards. Walk right and it reads backwards. The bat follows the same course even if the miner turns around.</p>
+  <p>The game pairs lists of columns at <code>$3100</code> with heights at <code>$3200</code>. Two paths have a single position. The object can flap or roll in place for as long as the miner stays in that room. The mine determines which hazards appear, through the switches at <code>$3300</code>.</p>
+  <p>The first visit to the entrance skips the code that switches hazards on. <a href="discoveries.html#return">Coming back</a> puts the miner in the room shown here.</p>
+</section>
+<section id="atlas-view">
+  <p class="fig">02 · The whole mine</p>
+  <h2 class="t">Ten rooms hold gold</h2>
+  <p class="lede">The pictures follow the mine selected above. Choose a room for a closer look. The two ends of each gallery join, so room sixteen is just to the left of room one.</p>
+  <div class="plate">
+    <div class="v-maplist" id="atlas" data-own-look></div>
+    <p class="cap">The rooms before the hazards arrive. The label picks out genuine gold, even where <a href="how-it-works.html#gold">the prize looks identical</a>.</p>
+  </div>
+  <p>The mine fits its sixteen floor plans into eight bytes at <code>$3580</code>. The first half of each byte describes one of the first eight rooms. The second describes the room eight places further on. Each half picks a pattern for the two central columns.</p>
+  <p>Three tables starting at <code>$355C</code> tell the game what to put there on each floor. A ladder leads up to the floor above. A wall splits the gallery in two. The miner can still walk off the edge and look for another way round.</p>
+  <p>The first four mines use only open passages and ladders. Mine five brings in walls. Mine fifteen gives all sixteen rooms the same pair of ladders. The skyline changes with the room number, so the pyramids still mark the entrance.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+
+<script>
+/* varmit */
+function machine(ram, io) {
+  const m = ram.slice();
+  const cpu = new C64Cpu.CPU(m, {ramSize:0x4000, io, ioPages:io ? [0xff] : []});
+  function run(from, until) {
+    cpu.pc = from;
+    cpu.run({until});
+  }
+  return {m, cpu, run};
+}
+
+function room(ram, mine, number, right = false, entrance = false) {
+  const state = machine(ram);
+  const {m, cpu, run} = state;
+  m.fill(0x6f, 0x800, 0xbe8);
+  m.fill(0x20, 0xc00, 0xfe8);
+  run(0x2abe, 0x2ac9); // the status strip
+  cpu.call(0x1f27);
+  m[0x333] = mine;
+  m[0x3b0] = +right;
+  cpu.call(0x1efd);
+  cpu.call(0x1e30);
+  cpu.call(0x1980);
+  cpu.call(0x2b68);
+  cpu.call(0x17da);
+  cpu.call(0x2b1f);
+  cpu.call(0x2b4d);
+  m[0x332] = number;
+  if (!entrance) cpu.call(0x2f00);
+  cpu.call(0x2800);
+  cpu.call(0x2980);
+  return state;
+}
+
+function opening(ram) {
+  const {m,run} = room(ram,0,0,false,true);
+  m[0x374] = 1;
+  m[0x37d] = 1;
+  run(0x3014,0x3068);
+  return m;
+}
+
+function advance({m, cpu, run}) {
+  cpu.call(0x11b1);
+  cpu.call(0x1100);
+  run(0x305c,0x3068);
+}
+
+function picture(m, split = 184) {
+  const ted = new Uint8Array(32);
+  ted[6] = 0x1b;
+  ted[7] = 0x90;
+  ted[0x13] = 0x20;
+  ted[0x14] = 0x08;
+  ted[0x16] = 0x08;
+  ted[0x17] = 0x48;
+  const water = ted.slice();
+  water.set([6,0x36,0x46],0x15);
+  return C16.renderBands([{mem:m, ted, y0:0, y1:split-1},
+    {mem:m, ted:water, y0:split, y1:199}], {size:0x4000});
+}
+
+function collect(state, slot) {
+  const {m,cpu} = state;
+  m[0x36d] = slot % 2 ? 9 : 29;
+  m[0x36e] = 9 + 6 * Math.floor((slot-1)/2);
+  cpu.call(0x1823);
+  m[0xd8] = 4;
+  m[0xd9] = 12;
+  cpu.call(0x2acf, {x:0});
+  cpu.call(0x2b4d);
+  return {points:decimal(m,0x334), left:m[0x366]};
+}
+
+function decimal(m,a) {
+  return parseInt(Array.from(m.slice(a,a+3), x => x.toString(16).padStart(2,'0')).join(''),10);
+}
+
+function record(ram,points,top) {
+  const {m,run} = machine(ram);
+  const digits = value => String(value).padStart(6,'0').match(/../g).map(s=>parseInt(s,16));
+  m.set(digits(points),0x334);
+  m.set(digits(top),0x337);
+  run(0x33cd,0x2b05);
+  return decimal(m,0x337);
+}
+function encounter(ram, column, crouch) {
+  const {m,cpu,run} = room(ram,0,0);
+  m[0x36d] = 16;
+  m[0xe8] = 255;
+  if (crouch) run(0x177e,0x3014);
+  cpu.call(0x2a4c, {y:0x5d});
+  cpu.call(0x2da6, {x:3,y:0x5d});
+  m[0x39d] = column;
+  m[0x3a3] = 2;
+  run(0x1c27,0x3068);
+  cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+  return {m, hit:cpu.pc===0x19a4};
+}
+// end of varmit
+
+const el = id => document.getElementById(id);
+function paint(canvas, image, x=0,y=0,w=image.w,h=image.h) {
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').putImageData(new ImageData(C16.rgba(image),image.w,image.h),-x,-y);
+}
+function piece(canvas, ram, address, width, height, blue=false) {
+  const m = ram.slice();
+  m.fill(0x6f,0x800,0xbe8);
+  m.set(ram.slice(address,address+8*width*height),0x2000);
+  for (let i=0;i<width*height;i++) m[0xc01+Math.floor(i/width)*40+i%width] = i;
+  paint(canvas,picture(m,blue?0:200),8,0,width*8,height*8);
+}
+function entry(parent, label) {
+  const fig = document.createElement('figure');
+  const canvas = document.createElement('canvas');
+  const caption = document.createElement('figcaption');
+  caption.textContent = label;
+  fig.append(canvas,caption);
+  el(parent).append(fig);
+  return canvas;
+}
+function pick(id, label, count, initial, change) {
+  const sel = el(id);
+  for (let n=0;n<count;n++) sel.add(new Option(label+' '+(n+1),n));
+  sel.selectedIndex = initial;
+  sel.onchange = change;
+  for (const btn of sel.parentNode.querySelectorAll('button')) btn.onclick = () => {
+    sel.selectedIndex = (sel.selectedIndex + Number(btn.dataset.step) + count)%count;
+    change();
+  };
+  return sel;
+}
+function hex(b) { return '$'+b.toString(16).toUpperCase().padStart(2,'0'); }
+
+async function display() {
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  const {ram} = await C16.load('listing.json');
+  el('offline').hidden = true;
+  const floors = ['Top','Middle','Bottom'];
+  const names = {113:'Bat',105:'Loaded tub',109:'Rock',99:'Cart'};
+  const locations = ['none','top left','top right','middle left','middle right','bottom left','bottom right'];
+  const tracks = ['straight across','short shuttle','fixed at 14','fixed at 24','drop on the left','drop on the right','wave','dip'];
+  const mine = pick('mine','Mine',16,0,refresh);
+  const number = pick('room','Room',16,6,choose);
+  let state, timer, tick, tiles;
+  const direction = el('direction');
+  function pause() {
+    clearInterval(timer);
+    timer = 0;
+    el('motion').textContent = 'Run';
+  }
+  function show() {
+    paint(el('scene'),picture(state.m));
+    const m = state.m, r = number.selectedIndex;
+    const paths = [m[0x32e0+r]&7,m[0x32e0+r]>>4,m[0x32f0+r]];
+    el('where').replaceChildren(...floors.map((f,i)=>{
+      const div = document.createElement('div');
+      const kind = m[0x38b+i] ? names[m[0x3a9+i]]+' at '+m[0x39d+i]+', '+(m[0x3a3+i]+7+6*i)+' · '+tracks[paths[i]] : 'Clear';
+      div.textContent = f+' · '+kind;
+      return div;
+    }));
+    el('tick').textContent = 'Step '+tick;
+  }
+  function step() {
+    advance(state);
+    tick++;
+    show();
+  }
+  function choose() {
+    pause();
+    const index = mine.selectedIndex, r = number.selectedIndex;
+    state = room(ram,index,r,direction.value === 'right');
+    const m = state.m, items = m[0x354c+r];
+    const links = [0xd2b,0xe1b,0xf0b].map(a=>({31:'open',83:'ladder',89:'wall'})[m[a]]);
+    el('info').textContent = 'Mine '+(index+1)+' · Room '+(r+1);
+    el('finds').textContent = 'Gold · '+locations[items&15]+'   /   Prize · '+locations[items>>4];
+    el('middle').textContent = 'Centre from top to bottom · '+links.join(', ');
+    el('pair').textContent = 'Pickups '+hex(items)+' · Pattern '+hex((m[0x3580+8*index+(r&7)]>>(r<8?4:0))&15);
+    tiles.forEach((button,i)=>button.setAttribute('aria-pressed',String(r===i)));
+    tick = 0;
+    step();
+  }
+  function refresh() {
+    const index = mine.selectedIndex;
+    tiles = Array.from({length:16},(_,r)=>{
+      const {m} = room(ram,index,r);
+      const button = document.createElement('button'), c = document.createElement('canvas');
+      paint(c,picture(m),8,16,304,184);
+      button.append(c,'Room '+(r+1)+(m[0x354c+r]&15?' · Gold':''));
+      button.onclick = () => {
+        number.selectedIndex = r;
+        choose();
+        el('scene').scrollIntoView({block:'center'});
+      };
+      return button;
+    });
+    el('atlas').replaceChildren(...tiles);
+    choose();
+  }
+  direction.onchange = choose;
+  el('next').onclick = () => {pause();step();};
+  el('motion').onclick = () => {
+    if (timer) return pause();
+    el('motion').textContent = 'Pause';
+    timer = setInterval(step,100);
+  };
+  refresh();
+}
+display().catch(error => {
+  el('offline').hidden = false;
+  if (location.protocol !== 'file:') console.error(error);
+});
+</script>
