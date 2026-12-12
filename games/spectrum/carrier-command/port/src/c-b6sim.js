@@ -2509,6 +2509,661 @@ G.bank6sim = function (P) {
     return out;
   });
 
+  // vehicle_page ($DD92): the Walrus page (section 3) or the Manta page (section 4), for the
+  // vehicle chosen ($BB95, $BB96; its number less 1 kept at $B943). A vehicle not in its bay
+  // ready (state 4) gets a line of text only (the words at $DDC0). Otherwise the panel: the
+  // squares and outlines of the bays, the three fittings' pictures, the page's labels, the
+  // fitting chosen ($DF62), the fittings in its slots ($E204), the bar of fuel ($E258) and its
+  // count, and its picture.
+  def(0xDD92, 'vehicle_page', () => {
+    P.view_attrs({ a: 0x45 });
+    M[0xB943] = ((M[0xB753] === 3 ? M[0xBB95] : M[0xBB96]) - 1) & 255;
+    let a = P.vehicle_state({}).a;
+    if (a !== 4) {
+      if (!a) a = M[0xB753] & 4;
+      return P.text_buffer2({ hl: P.table_get({ hl: 0xDDC0, a }).hl });
+    }
+    P.attr_blocks({ hl: 0xDE39, b: (M[0xB753] + 2) & 255, a: 0x70 });
+    P.attr_block({ hl: 0x693A, a: 0x4F });
+    P.shape_lines({ iy: 0xDE45 });
+    for (let hl = 0x6979, c = 6, b = 0x0C; c; c--, b = 9, hl = (hl + 0x18) & 0xFFFF) M.fill(0x47, hl, hl + b);
+    P.glyph16({ hl: 0x73E0, de: 0x6181 });
+    P.glyph16({ hl: 0x7470, de: 0x6184 });
+    P.glyph16({ hl: 0x7490, de: 0x6187 });
+    P.text_list({ hl: 0xAEC9 });
+    P.fitting_shown({ a: P.fitting_chosen({}).a });
+    P.fitting_slots({});
+    P.fuel_bar({});
+    if (M[0xB753] === 3) {
+      P.shape_lines({ iy: 0xDEB8 });
+      P.count_bar({ a: M[0xBB95], hl: 0xB8D2 });
+      return P.text_buffer({ a: 0, de: 0x6049, hl: 0xAEE8 });
+    }
+    P.shape_lines({ iy: 0xDEF8 });
+    P.count_bar({ a: M[0xBB96], hl: 0xB8D5 });
+    return P.text_buffer({ a: 0, de: 0x6049, hl: 0xAEF5 });
+  });
+  // attr_blocks ($DF27): B blocks ($DF33) of colour A at the addresses listed at HL.
+  def(0xDF27, 'attr_blocks', r => {
+    let hl = r.hl;
+    for (let b = r.b || 256; b; b--, hl = (hl + 2) & 0xFFFF) P.attr_block({ hl: w(hl), a: r.a });
+    return { hl, b: 0 };
+  });
+  // attr_block ($DF33): a block of two by two cells of colour A at HL, in the buffer's rows of $18.
+  def(0xDF33, 'attr_block', r => {
+    const hl = r.hl;
+    M[hl] = r.a; M[(hl + 1) & 0xFFFF] = r.a; M[(hl + 0x19) & 0xFFFF] = r.a; M[(hl + 0x18) & 0xFFFF] = r.a;
+    return { hl: (hl + 0x18) & 0xFFFF };
+  });
+  // glyph16 ($DF40): a picture of two by two characters from HL (by columns, eight bytes each) to
+  // DE in the buffer.
+  def(0xDF40, 'glyph16', r => {
+    const q = P.glyph_row({ hl: r.hl, de: r.de });
+    return P.glyph_row({ hl: q.hl, de: (r.de + 0xC0) & 0xFFFF });
+  });
+  // glyph_row ($DF4B): two characters side by side from HL to DE.
+  def(0xDF4B, 'glyph_row', r => {
+    let hl = r.hl, de = r.de;
+    for (let c = 2; c; c--, de = (de + 1) & 0xFFFF) {
+      for (let b = 8, d = de; b; b--, d = (d + 0x18) & 0xFFFF) { M[d] = M[hl]; hl = (hl & 0xFF00) | ((hl + 1) & 255); }
+    }
+    return { hl, de };
+  });
+  // fitting_chosen ($E6D0): the fitting chosen on the page, $BB5B for the Manta, $BB5C the Walrus.
+  def(0xE6D0, 'fitting_chosen', () => ({ a: M[M[0xB753] === 4 ? 0xBB5B : 0xBB5C] }));
+  // fitting_shown ($DF62): fitting A's picture ($E235) at $618A, its outline (the table at
+  // $DFDE), its name and lines about it (the table at $DFF6, a row apart), and the two numbers
+  // the vehicle's record keeps for it ($BB7D on), without leading zeros.
+  def(0xDF62, 'fitting_shown', r => {
+    P.glyph16({ hl: P.fitting_glyph({ a: r.a }).hl, de: 0x618A });
+    const a = ((M[0xB753] - 3) * 8 + r.a) & 255;
+    P.shape_lines({ iy: P.table_get({ hl: 0xDFDE, a }).hl });
+    setw(0xE6C8, 0x0090);
+    let hl = P.text_buffer({ hl: P.table_get({ hl: 0xDFF6, a }).hl, de: 0x640D, a: 1 }).hl;
+    const b = M[hl];
+    P.text_lines({ hl: (hl + 1) & 0xFFFF, de: 0x6601, b });
+    hl = P.table_add({ hl: 0xBB7D, a }).hl;
+    for (const [n, to] of [[0xB033, 0x652D], [0xB037, 0x649D]]) {
+      P.digits3({ a: M[hl], de: n });
+      P.text_buffer({ hl: P.no_zeros({ hl: n }).hl, de: to, a: 1 });
+      hl = (hl & 0xFF00) | ((hl + 1) & 255);
+    }
+    return {};
+  });
+  // no_zeros ($DFD5): HL past up to two leading zeros.
+  def(0xDFD5, 'no_zeros', r => {
+    let hl = r.hl;
+    for (let k = 0; k < 2; k++) { if (M[hl] !== 0x30) return { hl, a: 0x30, zf: false }; hl = (hl + 1) & 0xFFFF; }
+    return { hl, a: 0x30, zf: true };
+  });
+  // fitting_slots ($E204): the fittings in the vehicle's three slots (the list at ($B90E), $FF
+  // for an empty one): each one's picture and its square's colour.
+  def(0xE204, 'fitting_slots', () => {
+    let bc = w(0xB90E);
+    for (const [de, hl] of [[0x63D2, 0x698A], [0x6610, 0x69D0], [0x6614, 0x69D4]]) {
+      const a = M[bc];
+      bc = (bc & 0xFF00) | ((bc + 1) & 255);
+      if (a === 0xFF) continue;
+      P.glyph16({ hl: P.fitting_glyph({ a }).hl, de });
+      P.attr_block({ hl, a: 0x4F });
+    }
+    return {};
+  });
+  // fitting_glyph ($E235): the picture of fitting A: none ($7100), and by the page the three
+  // kinds at $73A0 and $6F40.
+  def(0xE235, 'fitting_glyph', r => {
+    const a = r.a;
+    if (!a) return { hl: 0x7100, c: 2, a };
+    if (M[0xB753] === 4) return a < 2 ? { hl: 0x73A0, c: 3, a } : { hl: 0x6F40, c: 1, a };
+    return a < 5 ? { hl: 0x73A0, c: 3, a } : { hl: 0x6F40, c: 1, a };
+  });
+  // fuel_bar ($E258): 23 bytes from $7E1D down a column of the buffer at $621E, and nine rows of
+  // colour 7 added at $61A6.
+  def(0xE258, 'fuel_bar', () => {
+    let hl = 0x621E, de = 0x7E1D;
+    for (let b = 0x17; b; b--, hl = (hl + 0x18) & 0xFFFF) { M[hl] = M[de]; de = (de & 0xFF00) | ((de + 1) & 255); }
+    for (let b = 9, h = 0x61A6; b; b--, h = (h + 0x60) & 0xFFFF) M[h] |= 7;
+    return {};
+  });
+  // count_bar ($E27A): entry A of the list at HL, as a bar that many rows high up from $64A7.
+  def(0xE27A, 'count_bar', r => {
+    const n = M[P.add_a({ hl: r.hl, a: (r.a - 1) & 255 }).hl];
+    for (let b = n, hl = 0x64A7; b; b--, hl = (hl - 0x18) & 0xFFFF) M[hl] = 0x3C;
+    return {};
+  });
+  // text_lines ($E6BE): B texts from HL, one under the other from DE, two pixels in, the rows
+  // apart the word at $E6C8 says.
+  def(0xE6BE, 'text_lines', r => {
+    let hl = r.hl, de = r.de;
+    for (let b = r.b || 256; b; b--) {
+      hl = P.text_buffer({ hl, de, a: 2 }).hl;
+      de = (de + w(0xE6C8)) & 0xFFFF;
+    }
+    return { hl, de };
+  });
+
+  // stores_page ($E526): the carrier's stores page: its title, the labels of its rows ($E6A8),
+  // the grid ($E66D), and by the list chosen ($B8DC, the table at $E540) its heading and numbers.
+  def(0xE526, 'stores_page', () => {
+    P.view_attrs({ a: 0x78 });
+    P.text_buffer2({ hl: 0xE02E });
+    P.stores_labels({});
+    P.stores_grid({});
+    return P.dispatch({ hl: 0xE540, a: M[0xB8DC] });
+  });
+  // stores_labels ($E6A8): the 19 labels from $E0BB, ten down the left column and nine down
+  // the right, a row of characters apart.
+  def(0xE6A8, 'stores_labels', () => {
+    setw(0xE6C8, 0x00C0);
+    const q = P.text_lines({ hl: 0xE0BB, de: 0x60F4, b: 0x0A });
+    return P.text_lines({ hl: q.hl, de: 0x6100, b: 9 });
+  });
+  // stores_grid ($E66D): the grid's lines (the outline at $E695, twice, the second $60 across)
+  // and its two columns of three cells coloured $70.
+  def(0xE66D, 'stores_grid', () => {
+    P.shape_lines({ iy: 0xE695 });
+    P.shape_from({ iy: 0xE695, bc: 0x60, bc_: 0 });
+    for (let hl = 0x6919, b = 0x14; b; b--, hl = (hl + 0x0C) & 0xFFFF) M.fill(0x70, hl, hl + 3);
+    return {};
+  });
+  // stores_title ($E6A1): the text at HL as the list's heading.
+  def(0xE6A1, 'stores_title', r => P.text_buffer({ hl: r.hl, de: 0x6036, a: 0 }));
+  // stores_numbers ($E628): 19 numbers down the two columns, each two digits ($E64E): from the
+  // list at HL, bytes, or for list 0 the addresses of the bytes.
+  def(0xE628, 'stores_numbers', r => {
+    let hl = r.hl;
+    for (const [de0, n] of [[0x60F2, 0x0A], [0x60FE, 9]]) {
+      let de = de0;
+      for (let b = n; b; b--) {
+        let a;
+        if (!M[0xB8DC]) { a = M[w(hl)]; hl = (hl + 2) & 0xFFFF; } else { a = M[hl]; hl = (hl + 1) & 0xFFFF; }
+        de = P.two_digits({ a, de }).de;
+      }
+    }
+    return { hl };
+  });
+  // two_digits ($E64E): A's last two digits at DE (a leading zero a space), and DE a row down.
+  def(0xE64E, 'two_digits', r => {
+    P.digits3({ a: r.a, de: 0xAD98 });
+    if (M[0xAD99] === 0x30) M[0xAD99] = 0x20;
+    P.text_buffer({ hl: 0xAD99, de: r.de, a: 2 });
+    return { de: (r.de + 0xC0) & 0xFFFF, hl: r.de };
+  });
+  // stores_0 ($E61F): what the carrier holds of each (the addresses at $AA07).
+  def(0xE61F, 'stores_0', () => { P.stores_title({ hl: 0xE10F }); return P.stores_numbers({ hl: 0xAA07 }); });
+  // stores_1 ($E54A): the list at $B818.
+  def(0xE54A, 'stores_1', () => { P.stores_title({ hl: 0xE0F5 }); return P.stores_numbers({ hl: 0xB818 }); });
+  // stores_3 ($E552): the list at $B82B, the outline at $E586, and the row of the thing chosen
+  // ($B970) marked.
+  def(0xE552, 'stores_3', () => {
+    P.stores_title({ hl: 0xE115 });
+    P.stores_numbers({ hl: 0xB82B });
+    P.shape_lines({ iy: 0xE586 });
+    let a = M[0xB970], hl = 0x6919;
+    if (a >= 0x0A) { hl = 0x6925; a -= 0x0A; }
+    return P.mark3({ hl: (hl + ((a * 24) & 255)) & 0xFFFF });
+  });
+  // mark3 ($E57E): three cells of colour $4F at HL.
+  def(0xE57E, 'mark3', r => { M.fill(0x4F, r.hl, r.hl + 3); return { hl: (r.hl + 3) & 0xFFFF, b: 0, a: 0x4F }; });
+  // stores_4 ($E5AF): every other row of the right column marked, then the list at $B818.
+  def(0xE5AF, 'stores_4', () => {
+    P.stores_title({ hl: 0xE0F8 });
+    let hl = 0x6925;
+    for (let c = 5; c; c--) {
+      hl = P.mark3({ hl }).hl;
+      hl = P.mark3({ hl: (hl + 9) & 0xFFFF }).hl;
+      hl = (hl + 0x21) & 0xFFFF;
+    }
+    return P.stores_numbers({ hl: 0xB818 });
+  });
+  // stores_2 ($E5D1): for each of the 19 rows, a cell marked by its byte in the list at $B83E (0
+  // to 2 cells in), and three words from $AD9C on.
+  def(0xE5D1, 'stores_2', () => {
+    P.stores_title({ hl: 0xE101 });
+    let hl = 0xB83E;
+    for (const [de0, iy0, n] of [[0x60F1, 0x6919, 0x0A], [0x60FD, 0x6925, 9]]) {
+      let de = de0, iy = iy0;
+      for (let b = n; b; b--) {
+        const a = (2 - M[hl]) & 255;
+        hl = (hl + 1) & 0xFFFF;
+        M[P.add_a({ hl: iy, a }).hl] = 0x4F;
+        iy = (iy + 0x18) & 0xFFFF;
+        let t = 0xAD9C;
+        for (let k = 0; k < 3; k++) t = P.text_buffer({ hl: t, de: (de + k) & 0xFFFF, a: 1 }).hl;
+        de = (de + 0xC0) & 0xFFFF;
+      }
+    }
+    return {};
+  });
+
+  // radar_page ($E7C1): the radar page: its title, a frame of dots, the two lines at ($B967) and
+  // ($B969) ($A928), the outline at $E832, and the marks at ($B975) and ($B977) when $B972 and
+  // $B973 say ($A94F). Each word is kept the other way round.
+  def(0xE7C1, 'radar_page', () => {
+    P.view_attrs({ a: 0x45 });
+    P.text_buffer2({ hl: 0xB03C });
+    for (let l = 0x3C; l < 0x86; l += 2) { P.plot_dot({ hl: 0x4400 | l }); P.plot_dot({ hl: 0x1C00 | l }); }
+    for (let h = 0x1E; h < 0x44; h += 2) { P.plot_dot({ hl: h << 8 | 0x3C }); P.plot_dot({ hl: h << 8 | 0x84 }); }
+    const swap = a => (M[a] << 8) | M[(a + 1) & 0xFFFF];
+    P.dots_a({ hl: swap(0xB967) });
+    P.dots_a({ hl: swap(0xB969) });
+    P.shape_lines({ iy: 0xE832 });
+    if (M[0xB972]) P.dots_b({ hl: swap(0xB975) });
+    if (!M[0xB973]) return { a: 0, zf: true };
+    return P.dots_b({ hl: swap(0xB977) });
+  });
+  // map_click ($E85B): a click on the map (bit 1 of $B752) zooms in ($E86F) but in section 2,
+  // and is then taken.
+  def(0xE85B, 'map_click', () => {
+    if (!(M[0xB752] & 2)) return { zf: true };
+    if (M[0xB753] !== 2) P.map_zoom({});
+    M[0xB752] &= ~2;
+    return {};
+  });
+  // map_zoom ($E86F): the place under the pointer ($B745, $B746), scaled to the map's level
+  // (the record at ($BB59): its level, then its x and z), made the map's middle when it is on the
+  // map, at the nearest island but at the last level ($E8EB), and the level up one to 7; the
+  // pointer back to the middle.
+  def(0xE86F, 'map_zoom', () => {
+    const sx8 = v => (v << 24 >> 24) & 0xFFFF;
+    let hl = sx8((M[0xB745] - 0x80) & 255), de = sx8((0x40 - M[0xB746]) & 255);
+    const ix = w(0xBB59);
+    for (let b = (~M[ix]) & 7; b; b--) { hl = (hl * 2) & 0xFFFF; de = (de * 2) & 0xFFFF; }
+    hl = (hl + w(at(ix, 1))) & 0xFFFF;
+    de = (de + w(at(ix, 3))) & 0xFFFF;
+    if (P.abs_de({ de }).de > 0x1800) return {};
+    if (P.abs_de({ de: hl }).de > 0x3000) return {};
+    if (M[ix] !== 7) { const q = P.zoom_snap({ hl, de }); hl = q.hl; de = q.de; }
+    setw(at(ix, 1), hl); setw(at(ix, 3), de);
+    setw(0xB733, 0x4080);
+    if (M[ix] + 1 < 8) M[ix]++;
+    return {};
+  });
+  // zoom_snap ($E8EB): HL and DE scaled down to the islands' grid (a 128th, rounded), and the
+  // nearest island's place ($E90D, which follows).
+  def(0xE8EB, 'zoom_snap', r => {
+    const sra = v => ((v << 16 >> 16) >> 1) & 0xFFFF;
+    let hl = r.hl, de = r.de;
+    for (let b = 6; b; b--) { hl = sra(hl); de = sra(de); }
+    hl = hl === 0xFFFF ? 0 : sra(hl);
+    de = de === 0xFFFF ? 0 : sra(de);
+    return P.nearest_island({ d: de & 255, e: hl & 255 });
+  });
+  // The pointers bank 7 draws on the radar: each a short outline built in its place from the
+  // angle A (to the nearest eighth, by $A97E) and drawn at the place in HL from $60, $30.
+  // shrink ($E741) and shrink16 ($E745): HL's two bytes divided by 32 or 16, H turned round.
+  def(0xE741, 'shrink', r => P.shrink16({ hl: (((r.hl >> 8) << 24 >> 25) & 255) << 8 | (((r.hl & 255) << 24 >> 25) & 255) }));
+  def(0xE745, 'shrink16', r => {
+    const h = (((r.hl >> 8) << 24 >> 28) & 255), l = (((r.hl & 255) << 24 >> 28) & 255);
+    const a = (-h) & 255;
+    return { hl: a << 8 | l, a, b: 0 };
+  });
+  // arrow_at ($E724): the outline at IY drawn from x $60 plus L, y $30 less H ($A79A).
+  def(0xE724, 'arrow_at', r => {
+    const sx = v => v << 24 >> 24;
+    return P.shape_from({ iy: r.iy, bc: (0x60 + sx(r.hl & 255)) & 0xFFFF, bc_: (0x30 - sx(r.hl >> 8)) & 0xFFFF });
+  });
+  // arrow ($E6DD): a four-point arrow at $E71A, pointing at A.
+  def(0xE6DD, 'arrow', r => {
+    const a = (r.a + 4) & 0xF8;
+    setw(0xE71B, P.shrink16({ hl: P.trig({ a }).hl }).hl);
+    let q = P.shrink({ hl: P.trig({ a: (a + 0x60) & 255 }).hl }).hl;
+    setw(0xE71D, q);
+    setw(0xE71F, 0x8000 | ((-(q & 255)) & 255));
+    M[0xE721] = (-(q >> 8)) & 255;
+    setw(0xE722, P.shrink({ hl: P.trig({ a: (a - 0x60) & 255 }).hl }).hl);
+    return P.arrow_at({ iy: 0xE71A, hl: r.hl });
+  });
+  // pointer ($E76D): a five-point pointer at $E7B5 for A.
+  def(0xE76D, 'pointer', r => {
+    const a = (r.a + 4) & 0xF8;
+    let q = P.shrink({ hl: P.trig({ a: (a + 0x20) & 255 }).hl }).hl;
+    setw(0xE7B6, 0x8000 | (q & 255)); M[0xE7B8] = q >> 8;
+    q = P.shrink16({ hl: P.trig({ a }).hl }).hl;
+    setw(0xE7BD, q);
+    setw(0xE7B9, ((-(q >> 8)) & 255) << 8 | ((-(q & 255)) & 255));
+    q = P.shrink({ hl: P.trig({ a: (a + 0x40) & 255 }).hl }).hl;
+    setw(0xE7BF, q);
+    setw(0xE7BB, ((-(q >> 8)) & 255) << 8 | ((-(q & 255)) & 255));
+    return { iy: 0xE7B5 };
+  });
+  // pointer_big ($E752): the pointer at twice the size (each of its steps but 0 doubled).
+  def(0xE752, 'pointer_big', r => {
+    P.pointer({ a: r.a });
+    for (let k = 1; k <= 0x0B; k++) { const v = (M[0xE7B5 + k] * 2) & 255; if (v) M[0xE7B5 + k] = v; }
+    return P.arrow_at({ iy: 0xE7B5, hl: r.hl });
+  });
+  // pointer_at ($E766): the pointer drawn.
+  def(0xE766, 'pointer_at', r => { P.pointer({ a: r.a }); return P.arrow_at({ iy: 0xE7B5, hl: r.hl }); });
+
+  // panel_frame ($EA4E): the panel's buffer filled with a grey of alternate pixels ($AA and $55
+  // a third of a row of characters at a time), its colours $30, and its frame: the lines listed
+  // at $EA78 across ($EAA1) and at $EA9A down ($EAC2).
+  def(0xEA4E, 'panel_frame', () => {
+    for (let k = 0; k < 8; k++) M.fill(k & 1 ? 0x55 : 0xAA, 0x6000 + k * 0x100, 0x6101 + k * 0x100);
+    M.fill(0x30, 0x6800, 0x6900);
+    P.hlines({ hl: 0xEA78 });
+    return P.vlines({ hl: 0xEA9A });
+  });
+  // hlines ($EAA1): a count, then lines across: x, y and length set, or x, $FF, y and length
+  // cleared.
+  def(0xEAA1, 'hlines', r => {
+    let hl = r.hl, n = M[hl];
+    hl = (hl + 1) & 0xFFFF;
+    do {
+      const e = M[hl], d0 = M[(hl + 1) & 0xFFFF];
+      let b = M[(hl + 2) & 0xFFFF];
+      hl = (hl + 3) & 0xFFFF;
+      if (d0 !== 0xFF) P.hline_set({ de: d0 << 8 | e, b });
+      else { const d = b; b = M[hl]; hl = (hl + 1) & 0xFFFF; P.hline_clear({ de: d << 8 | e, b }); }
+      n = (n - 1) & 255;
+    } while (n);
+    return { hl };
+  });
+  // vlines ($EAC2): a count, then lines down: x, y and length.
+  def(0xEAC2, 'vlines', r => {
+    let hl = r.hl, n = M[hl];
+    hl = (hl + 1) & 0xFFFF;
+    do {
+      P.vline({ de: M[(hl + 1) & 0xFFFF] << 8 | M[hl], b: M[(hl + 2) & 0xFFFF] });
+      hl = (hl + 3) & 0xFFFF;
+      n = (n - 1) & 255;
+    } while (n);
+    return { hl };
+  });
+  // hline_set ($EAD5): B pixels set across from x E, y D in the buffer; hline_clear ($EAEB)
+  // cleared; vline ($EB03) set down.
+  def(0xEAD5, 'hline_set', r => {
+    const q = P.buffer_address({ de: r.de });
+    let hl = q.hl, c = M[0x6E20 + q.a];
+    for (let b = r.b || 256; b; b--) {
+      M[hl] |= c;
+      const out = c & 1;
+      c = (c >> 1) | (out << 7);
+      if (out) hl = (hl & 0xFF00) | ((hl + 1) & 255);
+    }
+    return { hl, c, b: 0 };
+  });
+  def(0xEAEB, 'hline_clear', r => {
+    const q = P.buffer_address({ de: r.de });
+    let hl = q.hl, c = (~M[0x6E20 + q.a]) & 255;
+    for (let b = r.b || 256; b; b--) {
+      M[hl] &= c;
+      const out = c & 1;
+      c = (c >> 1) | (out << 7);
+      if (!out) hl = (hl & 0xFF00) | ((hl + 1) & 255);
+    }
+    return { hl, c, b: 0 };
+  });
+  def(0xEB03, 'vline', r => {
+    const q = P.buffer_address({ de: r.de });
+    let hl = q.hl;
+    const c = M[0x6E20 + q.a];
+    for (let b = r.b || 256; b; b--) { M[hl] |= c; hl = P.next_row({ hl }).hl; }
+    return { hl, c, b: 0 };
+  });
+  // fitting_has ($EB17): whether vehicle A's three slots (four bytes each from HL) hold a fitting
+  // of the kind the caller's other A names ($E235's C): carry with it then.
+  def(0xEB17, 'fitting_has', r => {
+    return P.fitting_from({ hl: P.table_add({ hl: r.hl, a: (((r.a - 1) & 255) * 2) & 255 }).hl, a: r.a, af_: r.af_ });
+  });
+  // fitting_from ($EB1C): the same for the slots at HL.
+  def(0xEB1C, 'fitting_from', r => {
+    let de = r.hl;
+    let cur = r.a, alt = (r.af_ || 0) >> 8;
+    for (let b = 3; b; b--) {
+      const a = M[de];
+      de = (de & 0xFF00) | ((de + 1) & 255);
+      if (a === 0xFF) { cur = 0; continue; }
+      const c = P.fitting_glyph({ a }).c;
+      if (alt === c) return { cf: true, a: alt, af_: a << 8, de, c };
+      cur = a;
+    }
+    return { cf: false, a: cur, zf: !cur, de };
+  });
+
+  // fire_check ($FD38): fire pressed ($B751 bit 0) fires ($FD4A), unless the game is held
+  // ($A76E); the press is then taken.
+  def(0xFD38, 'fire_check', () => {
+    if (M[0xA76E] & 1) return { cf: true };
+    if (M[0xB751] & 1) P.fire_weapon({});
+    M[0xB751] &= ~1;
+    return {};
+  });
+  // fire_weapon ($FD4A): the weapon chosen on the vehicle in control (byte $19, bits 2 and 3: its slot)
+  // fired. The carrier's own ($FF79). A Walrus's or Manta's fitting in that slot ($EB17) by its
+  // kind: a missile ($FD9D), the cannon ($FE37), or one that goes once (the fitting then gone):
+  // the command centre pod (kind $13) of the use it names less 1 ($B738), a bomb from a Manta
+  // or a flare from a Walrus.
+  def(0xFD4A, 'fire_weapon', () => {
+    const ix = w(0xB8F9), slot = (M[at(ix, 0x19)] >> 2) & 3;
+    if (!slot) return { zf: true };
+    if (M[0xB753] === 2) return P.carrier_fire({ af_: slot << 8, ix });
+    const walrus = M[0xB753] === 3;
+    const q = P.fitting_has({ a: walrus ? M[0xBB6F] : M[0xBB76], hl: walrus ? 0xB800 : 0xB80C, af_: slot << 8 });
+    if (!q.cf) return {};
+    const de = (q.de & 0xFF00) | ((q.de - 1) & 255);
+    if (q.c === 1) return P.fire_missile({ de });
+    if (q.c === 2) return P.fire_cannon({});
+    const v = M[de];
+    M[de] = 0xFF;
+    P.weapon_clear({});
+    if ((v - 1) & 255) { M[0xB738] = (v - 1) & 255; return P.launch_kind({ a: 0x13 }); }
+    return P.launch_kind({ a: M[0xB753] === 4 ? 0x11 : 0x12 });
+  });
+  // fire_missile ($FD9D): a missile from the fitting at DE. A Manta's first press locks on
+  // ($8D3B) and the next fires, the fitting's byte 2 then; a Walrus's drops the guided missile
+  // it had in flight ($B9CA) and fires from the fitting, the last one ($05) leaving the slot
+  // empty ($FE02).
+  def(0xFD9D, 'fire_missile', r => {
+    let de = r.de;
+    if (M[0xB753] !== 3) {
+      setw(0xFDAC, de);
+      const q = P.screen_redraw_check({});
+      if (q.drop) return {};
+      de = w(0xFDAC);
+      const ix = w(0xB8F9);
+      if (M[at(ix, 0x19)] & 0x80) { M[at(ix, 0x19)] &= 0x7F; M[de] = 2; return P.launch_kind({ a: 0x10 }); }
+      if (M[de] === 2) return P.fire_last({ de });
+      M[at(ix, 0x19)] |= 0x80;
+      return P.launch_kind({ a: 0x10 });
+    }
+    if (M[0xB9B9] === 0xFF) {
+      const iy = w(0xB9CA);
+      if ((M[iy] & 1) && M[at(iy, 0x0D)] === 0x10) M[at(iy, 0x17)] = 0;
+    }
+    M[0xB9C0] = 0xFF; M[0xB9B9] = 0xFF;
+    M[at(w(0xB8F9), 0x0C)] = 0;
+    if (M[de] === 5) return P.fire_last({ de });
+    M[de] = (M[de] - 1) & 255;
+    return P.launch_kind({ a: 0x10 });
+  });
+  // fire_last ($FE02): the fitting at DE used up; the weapon chosen dropped unless another
+  // missile fitting is in the slots ($EB1C); then the missile.
+  def(0xFE02, 'fire_last', r => {
+    const de = r.de;
+    M[de] = 0xFF;
+    const q = P.fitting_from({ hl: (de & 0xFF00) | (de & 0xFC), a: 0xFF, af_: 0x0100 });
+    if (q.cf) M[at(w(0xB8F9), 0x19)] &= 0x7F;
+    else P.weapon_clear({});
+    return P.launch_kind({ a: 0x10 });
+  });
+  // weapon_clear ($FE21): no weapon chosen on the vehicle in control, and its icons redrawn.
+  def(0xFE21, 'weapon_clear', () => {
+    const ix = w(0xB8F9);
+    M[at(ix, 0x19)] &= 0xF3;
+    P.icon_frames({ b: 1, c: 3, hl: 0x5A83 });
+    return { ix };
+  });
+  // fire_cannon ($FE37): the cannon: a Manta's at 4, a Walrus's at 9 while it has shells ($B9D3
+  // on), as a burst ($FE51).
+  def(0xFE37, 'fire_cannon', () => {
+    if (M[0xB753] === 4) return P.cannon_burst({ a: 4 });
+    const hl = P.add_a({ hl: 0xB9D3, a: M[0xBB6F] }).hl;
+    if (!M[hl]) return { a: 0, zf: true };
+    M[hl] = (M[hl] - 1) & 255;
+    return P.cannon_burst({ a: 9 });
+  });
+  // cannon_burst ($FE51): a shot (kind $0D) worth A ($B737), unless a burst is under way
+  // ($B7C5, which the pass steps round to 0).
+  def(0xFE51, 'cannon_burst', r => {
+    M[0xB737] = r.a;
+    if (M[0xB7C5]) return { a: M[0xB7C5], zf: false };
+    M[0xB7C5] = 2;
+    return P.launch_kind({ a: 0x0D });
+  });
+  // launch_kind ($FE5E): a thing of kind A ($DA9A) from the launch place at $B723, marked with
+  // who fired it (byte $1D: 1 the carrier, 2 a Walrus, 3 a Manta). A missile: the sound $9044,
+  // its target the one locked ($B9BF, $B9C1), followed by the view ($B9CA) from a vehicle. A shot:
+  // the sound $8FFA, aimed at what the sight shows (bank 0, $C62C) or by the pointer ($B9BB,
+  // $B9BD) from the view's heading. Each starts a little below the launch place ($1E; a bomb $32,
+  // others $19 or $46 above), and is moved on once or twice from a vehicle going fast enough.
+  def(0xFE5E, 'launch_kind', r => {
+    const kind = r.a, vix = w(0xB8F9);
+    const iy = P.free_slot({}).hl;
+    setw(0xFF65, iy);
+    P.copy24({ hl: 0xB723, de: iy });
+    P.thing_new({ a: kind, iy, ix: vix });
+    let a = (M[0xB753] - 1) & 255;
+    if (!a) a = 1;
+    M[at(iy, 0x1D)] |= a;
+    const k = M[at(iy, 0x0D)];
+    // the next two tests are made on A, which for a missile holds its target's kind by then
+    let t = k;
+    if (k === 0x10) {
+      P.sfx_9044({});
+      M[at(iy, 0x19)] &= ~1;
+      if (M[0xB755] === 0x0F) setw(0xB9CA, iy);
+      setw(at(iy, 0x16), w(0xB9BF));
+      t = M[at(iy, 0x1F)] = M[0xB9C1];
+    }
+    if (t !== 0x12) {
+      if (t === 0x0D) P.sfx_8FFA({});
+      let hl = w(at(iy, 4)), bc = 0xFFE2;
+      if (M[0xB753] !== 4) {
+        if (k === 0x0D) {
+          const q = P.far(0, 0xC62C, { ix: vix, iy, hl });
+          if (!q.zf) {
+            const b = P.bearing({ ix: vix, hl: 0xB723 }).a, h = (b + 0x80) & 255;
+            M[at(iy, 0x0B)] = h;
+            M[at(iy, 9)] = (-P.aim_pitch({ ix: vix, iy: 0xB723, cf: b + 0x80 > 255 }).a) & 255;
+          } else {
+            let de = ((M[0xB9BB] - 0x60) & 255) << 8;
+            de = ((de << 16 >> 16) >> 2) & 0xFFFF;
+            de = P.map_shift({ de }).de;
+            setw(at(iy, 0x0A), (w(0xB72D) + de) & 0xFFFF);
+            let p = ((((M[0xB9BD] - 0x2C) & 255) << 24) >> 26) & 255;
+            p = p === 0xFF ? 0 : ((p << 24) >> 25) & 255;
+            M[at(iy, 9)] = P.map_shift({ de: p << 8 }).de >> 8;
+          }
+        } else M[at(iy, 9)] = 0;
+        M[at(iy, 0x0C)] = 0;
+        bc = k === 0x13 ? 0x46 : 0x19;
+      }
+      if (k === 0x11) bc = 0xFFCE;
+      setw(at(iy, 4), (hl + bc) & 0xFFFF);
+    }
+    const ix = w(0xFF65), s = M[at(vix, 0x15)];
+    if (s < 0x32) return { ix, iy: vix };
+    if (s >= 0x4B) P.move({ ix });
+    P.move({ ix });
+    return { ix, iy: vix };
+  });
+  // map_shift ($FF2B): on the map (section 2), DE divided by 2 to the power at $B8FF.
+  def(0xFF2B, 'map_shift', r => {
+    let de = r.de;
+    if (M[0xB753] !== 2 || !M[0xB8FF]) return { de };
+    for (let b = M[0xB8FF]; b; b--) de = ((de << 16 >> 16) >> 1) & 0xFFFF;
+    return { de, b: 0 };
+  });
+  // carrier_fire ($FF79): the carrier's weapons: slot 1 the laser ($FFAC); the others a missile
+  // when the drive's power ($BB04) is $2D or more (else the message $E2AC), after the lock
+  // ($8D3B), one fewer in store ($BB30), the weapon dropped with the last.
+  def(0xFF79, 'carrier_fire', r => {
+    const slot = (r.af_ || 0) >> 8;
+    if (slot === 1) return P.carrier_laser({});
+    if (M[0xBB04] < 0x2D) return P.message({ hl: 0xE2AC });
+    setw(0xFF93, r.ix);
+    if (P.screen_redraw_check({}).drop) return {};
+    const ix = w(0xFF93);
+    if ((M[0xBB30] = (M[0xBB30] - 1) & 255)) return P.launch_kind({ a: 0x10 });
+    M[at(ix, 0x19)] &= 0xF3;
+    P.icon_unlight({ a: 0x3E });
+    return P.launch_kind({ a: 0x10 });
+  });
+  // carrier_laser ($FFAC): the laser heats up by 2 a shot ($B8F0); past $20 it is too hot (the
+  // message $E2A2, and its system at $BB03 loses 3); with that system below $1B it fails (the
+  // message $E315); otherwise a burst worth 2 and an eighth of its strength.
+  def(0xFFAC, 'carrier_laser', () => {
+    const a = (M[0xB8F0] + 2) & 255;
+    if (a >= 0x21) {
+      const v = (M[0xBB03] - 3) & 255;
+      if (!(v & 0x80)) M[0xBB03] = v;
+      return P.message({ hl: 0xE2A2 });
+    }
+    M[0xB8F0] = a;
+    if (M[0xBB03] < 0x1B) return P.message({ hl: 0xE315 });
+    return P.cannon_burst({ a: ((M[0xBB03] >> 4) & 7) + 2 });
+  });
+
+  // The enemy carrier's way between islands, for bank 7 ($CC65). The island it is at is $B999;
+  // its neighbours, each as its number and its byte 2 (who holds it), are kept at $B9A8 (the
+  // next or the one before, by B), $B9AA and $B9AC (the two the island's byte 6 or 7 names
+  // in its nibbles, as steps from it), $FFFF for none.
+  // nibble_high ($D021): A's top nibble, signed.
+  def(0xD021, 'nibble_high', r => { const a = ((r.a << 24) >> 28) & 255; return { a, zf: !a }; });
+  // island_word ($E34B): island A's number and its byte 2, in H and L.
+  def(0xE34B, 'island_word', r => ({ hl: (r.a & 255) << 8 | M[P.island_byte({ a: r.a, c: 2 }).hl], b: r.a & 255, c: 2 }));
+  // island_ahead ($E354): byte 2 of the island A on from $B999.
+  def(0xE354, 'island_ahead', r => ({ a: M[P.island_byte({ a: (M[0xB999] + r.a) & 255, c: 2 }).hl] }));
+  // next_one ($E333): the island B on from $B999 (when there is one, below 32) at $B9A8, the other
+  // two cleared.
+  def(0xE333, 'next_one', r => {
+    setw(0xB9AA, 0xFFFF); setw(0xB9AC, 0xFFFF);
+    const a = (M[0xB999] + r.b) & 255;
+    setw(0xB9A8, a < 0x20 ? P.island_word({ a }).hl : 0xFFFF);
+    return {};
+  });
+  // neighbours ($E30C): the two islands byte C of island $B999 names, at $B9AA and $B9AC;
+  // neighbours_back ($E2FC) with the one before and byte 6, neighbours_on ($E305) the next and
+  // byte 7.
+  def(0xE30C, 'neighbours', r => {
+    const v = M[P.island_byte({ a: M[0xB999], c: r.c }).hl];
+    const lo = P.nibble_signed({ a: v }).a;
+    if (lo) setw(0xB9AA, P.island_word({ a: (lo + M[0xB999]) & 255 }).hl);
+    const hi = P.nibble_high({ a: v }).a;
+    if (!hi) return { a: 0, zf: true };
+    setw(0xB9AC, P.island_word({ a: (hi + M[0xB999]) & 255 }).hl);
+    return {};
+  });
+  def(0xE2FC, 'neighbours_back', () => { P.next_one({ b: 0xFF }); return P.neighbours({ c: 6 }); });
+  def(0xE305, 'neighbours_on', () => { P.next_one({ b: 1 }); return P.neighbours({ c: 7 }); });
+  // route_try ($E2BD): the three at $B9A8 in a random order; the first there whose byte 2 has
+  // a bit of C set: its number in A, not zero. Zero (and A 0) when none has; also when the one
+  // found second or third is island 0, which so is never chosen that way.
+  def(0xE2BD, 'route_try', r => {
+    const a = P.random({}).a;
+    let bc = w(0xB9A8), de = w(0xB9AA), hl = w(0xB9AC);
+    if (a < 0x55) [de, hl] = [hl, de];
+    if (a < 0xAB) [bc, de] = [de, bc];
+    const c = r.c;
+    M[0xE2E8] = bc >> 8;
+    if ((bc >> 8) !== 0xFF && (bc & c & 255)) return { a: bc >> 8, zf: false };
+    if ((de >> 8) !== 0xFF && (de & c & 255)) return { a: de >> 8, zf: !(de >> 8) };
+    if ((hl >> 8) === 0xFF) return { a: 0, zf: true };
+    if (!(hl & c & 255)) return { a: 0, zf: true };
+    return { a: hl >> 8, zf: !(hl >> 8) };
+  });
+  // route_a ($E28F), route_b ($E29F), route_c ($E2AF): route_try for holders 1, 2 and 4 in
+  // three orders, the first that finds one.
+  for (const [a, name, order] of [[0xE28F, 'route_a', [1, 2, 4]], [0xE29F, 'route_b', [1, 4, 2]], [0xE2AF, 'route_c', [2, 4, 1]]]) {
+    def(a, name, () => {
+      let q;
+      for (const c of order) { q = P.route_try({ c }); if (!q.zf) return q; }
+      return q;
+    });
+  }
+
   // vehicle_halt ($D326): the thing at IX told to stop: bits 6 and 5 of byte $19 set, bit 4
   // cleared; and unless the view is frozen ($A76E bit 0) the pointer drawn again when the
   // screen showing it is up (the carrier's at $B755 5, a Walrus's at $14, a Manta's at $0F).

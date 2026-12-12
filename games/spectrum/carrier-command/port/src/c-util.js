@@ -617,6 +617,11 @@ G.util = function (P) {
     const hl = M[0xB753] === 3 ? 0xB8A4 : 0xB8B9;
     return P.far(6, 0xEDD3, { hl, a: (M[0xB943] + 1) & 255 });
   });
+  // vehicle_slots_of ($A849): the same, the carrier's check left out.
+  P.def(0xA849, 'vehicle_slots_of', () => {
+    const hl = M[0xB753] === 3 ? 0xB8A4 : 0xB8B9;
+    return P.far(6, 0xEDD3, { hl, a: (M[0xB943] + 1) & 255 });
+  });
   // random ($A861): the three words at $B8F2 a lagged Fibonacci generator moves on (each the sum
   // of the two before), and the new word's bytes EORed, plus the refresh register.
   P.def(0xA861, 'random', r => {
@@ -637,7 +642,18 @@ G.util = function (P) {
   // neg_de ($A88A) and abs_de ($A88F): DE made negative, or its size.
   // The zero and sign flags are left by the BIT 7 test at the start: zero when DE was positive.
   const negate = (v, k) => ({ [k]: (-v) & 0xFFFF, a: (~v) & 255, zf: !(v & 0x8000), sf: !!(v & 0x8000) });
+  // negate_de ($A892) and negate_hl ($A8A2): the pair's negative, A its low byte inverted.
+  P.def(0xA892, 'negate_de', r => ({ de: (-r.de) & 0xFFFF, a: (~r.de) & 255 }));
+  P.def(0xA8A2, 'negate_hl', r => ({ hl: (-r.hl) & 0xFFFF, a: (~r.hl) & 255 }));
   P.def(0xA88A, 'neg_de', r => (r.de & 0x8000 ? { zf: false, sf: true } : negate(r.de, 'de')));
+  // plot_dot ($A4D9): the pixel at x L, y H set in the buffer at $6000 (rows of $18 bytes), by
+  // the masks at $6E20.
+  P.def(0xA4D9, 'plot_dot', r => {
+    const x = r.hl & 255, y = r.hl >> 8;
+    const hl = (0x6000 + y * 24 + (x >> 3)) & 0xFFFF;
+    M[hl] |= M[0x6E20 + (x & 7)];
+    return { hl, de: 0x6E20 + (x & 7), a: M[hl] };
+  });
   P.def(0xA88F, 'abs_de', r => (r.de & 0x8000 ? negate(r.de, 'de') : { zf: true, sf: false, de: r.de }));
   P.def(0xA89A, 'neg_hl', r => (r.hl & 0x8000 ? { zf: false, sf: true } : negate(r.hl, 'hl')));
   P.def(0xA89F, 'abs_hl', r => (r.hl & 0x8000 ? negate(r.hl, 'hl') : { zf: true, sf: false, hl: r.hl }));

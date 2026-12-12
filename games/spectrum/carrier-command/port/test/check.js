@@ -90,6 +90,14 @@ function side(c, port, countdown, rv) {
 
 const hex = lib.hex, hex2 = v => '$' + (v & 255).toString(16).toUpperCase().padStart(2, '0');
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+const bankSkips = {};
+function bankSkip(b) {
+  if (!bankSkips[b]) {
+    const s = bankSkips[b] = new Uint8Array(0x4000);
+    for (const [x, y] of require('./lockstep.js').IGNORE_BANKS[b] || []) s.fill(1, x - 0xC000, y - 0xC000 + 1);
+  }
+  return bankSkips[b];
+}
 function check(o) {
   if (ONLY && !ONLY.includes(o.name)) return { fails: 0, cases: 0 };
   const bank = o.bank || 0;
@@ -114,7 +122,7 @@ function check(o) {
     const rv = rnd(128);
     if (ONE >= 0 && k !== ONE) { if (o.setup) rnd(1 << 30); n--; continue; }
     const A = side(c, false, o.countdown, rv), B = side(c, true, o.countdown, rv);
-    if (bank && A.mem.paged !== bank) { A.P.page(bank); B.P.page(bank); A.log.length = 0; B.log.length = 0; }
+    if (o.bank !== undefined && A.mem.paged !== bank) { A.P.page(bank); B.P.page(bank); A.log.length = 0; B.log.length = 0; }
     if (o.setup) { const seed = rnd(1 << 30) + 1; o.setup(A, lib.makeRnd(seed)); o.setup(B, lib.makeRnd(seed)); }
     if (process.env.TRACE) {
       const j = B.P.jump, f = B.P.far;
@@ -123,20 +131,22 @@ function check(o) {
       B.P.far = (b, a, r) => { const q = f(b, a, r); console.log('    far ' + b + ':' + a.toString(16) + ' -> ' + peek()); return q; };
     }
     const sk = skip.slice();
+    // the stack pointers bank 0 and bank 6 save in their own instructions (lockstep.js)
+    { const bs = bankSkip(A.mem.paged); for (let i = 0; i < 0x4000; i++) if (bs[i]) sk[0xC000 + i] = 1; }
     sk.fill(1, Math.max(0x4000, A.sp - 0x100), Math.min(0x10000, A.sp + 2));
     let rA, rB, eA = null, eB = null;
     if (process.env.GAMEPCS) {
       const { CPU } = require(path.join(lib.ROOT, 'kit/spectrum/z80.js'));
       const want = new Set(process.env.GAMEPCS.split(',').map(x => parseInt(x, 16)));
       const st = CPU.prototype.step;
-      CPU.prototype.step = function () { if (want.has(this.pc)) console.log('    game at ' + A.P.key(A.mem.paged, this.pc) + ' a=' + this.a.toString(16) + ' hl=' + ((this.h << 8) | this.l).toString(16) + ' ix=' + this.ix.toString(16)); return st.call(this); };
+      CPU.prototype.step = function () { if (want.has(this.pc)) console.log('    game at ' + A.P.key(A.mem.paged, this.pc) + ' a=' + this.a.toString(16) + ' b=' + this.b.toString(16) + ' hl=' + ((this.h << 8) | this.l).toString(16) + ' ix=' + this.ix.toString(16) + ' iy=' + this.iy.toString(16)); return st.call(this); };
       try { rA = A.P.at(address, Object.assign({}, A.regs)); } catch (e) { eA = e; }
       CPU.prototype.step = st;
     } else
     try { rA = A.P.at(address, Object.assign({}, A.regs)); } catch (e) { eA = e; }
     try {
       const name = o.name || B.P.nameAt(address);
-      rB = B.P[name](Object.assign({}, B.regs));
+      rB = B.P[name](B.P.pairs(Object.assign({}, B.regs)));
       if (rB && typeof rB.next === 'function') { let y, g = 0; const it = rB; while (!(y = it.next()).done) if (++g > 1e6) throw new Error('never ended'); rB = y.value; }
       rB = rB || {};
     } catch (e) { eB = e; }
@@ -151,8 +161,8 @@ function check(o) {
       for (let a = 0x4000; a < 0x10000; a++) if (!sk[a] && A.M[a] !== B.M[a]) { if (nd++ < most) diffs.push(hex(a) + ' game ' + hex2(A.M[a]) + ' port ' + hex2(B.M[a])); }
       for (const b of [0, 1, 3, 4, 6, 7]) {
         if (b === A.mem.paged) continue;
-        const x = A.mem.bank(b), y = B.mem.bank(b);
-        for (let i = 0; i < 0x4000; i++) if (x[i] !== y[i]) { if (nd++ < most) diffs.push('bank ' + b + ' ' + hex(0xC000 + i) + ' game ' + hex2(x[i]) + ' port ' + hex2(y[i])); }
+        const x = A.mem.bank(b), y = B.mem.bank(b), bs = bankSkip(b);
+        for (let i = 0; i < 0x4000; i++) if (x[i] !== y[i] && !bs[i]) { if (nd++ < most) diffs.push('bank ' + b + ' ' + hex(0xC000 + i) + ' game ' + hex2(x[i]) + ' port ' + hex2(y[i])); }
       }
       if (A.mem.paged !== B.mem.paged) diffs.push('paged: game ' + A.mem.paged + ' port ' + B.mem.paged);
       if (nd > most) diffs.push('... ' + nd + ' bytes in all');

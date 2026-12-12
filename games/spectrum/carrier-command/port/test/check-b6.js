@@ -278,4 +278,57 @@ const crowdSetup = (S, rnd) => {
 };
 run({ name: 'collide', setup: crowdSetup });
 run({ name: 'explode', setup: kindSetup(0x10, (S, rnd, ix) => { S.M[ix + 0x0D] = rnd(0x15); }) });
+run({ name: 'vehicle_page', setup: (S, rnd) => {
+  S.M[0xB753] = 3 + rnd(2); S.M[0xBB95] = 1 + rnd(3); S.M[0xBB96] = 1 + rnd(3);
+  for (let i = 0; i < 6; i++) S.M[0xBB77 + i] = rnd(3) ? 4 : rnd(5);
+  S.M[0xBB5B] = rnd(8); S.M[0xBB5C] = rnd(8);
+  const l = 0xB800 + rnd(0x80); S.M[0xB90E] = l & 255; S.M[0xB90F] = l >> 8;
+  for (let i = 0; i < 3; i++) S.M[l + i] = rnd(3) ? rnd(8) : 0xFF;
+  for (let i = 0; i < 0x20; i++) S.M[0xBB7D + i] = rnd(256);
+  for (let i = 0; i < 6; i++) S.M[0xB8D2 + i] = rnd(10);
+} });
+run({ name: 'stores_page', setup: (S, rnd) => {
+  S.M[0xB8DC] = rnd(5); S.M[0xB970] = rnd(19);
+  for (let i = 0; i < 0x40; i++) S.M[0xB818 + i] = rnd(4) ? rnd(100) : rnd(256);
+  for (let i = 0; i < 19; i++) S.M[0xB83E + i] = rnd(3);
+} });
+run({ name: 'radar_page', setup: (S, rnd) => {
+  for (let i = 0; i < 0x12; i++) S.M[0xB967 + i] = rnd(256);
+  for (const a of [0xB967, 0xB969, 0xB975, 0xB977]) { S.M[a] = 0x20 + rnd(0x20); S.M[a + 1] = 0x40 + rnd(0x40); }
+  S.M[0xB972] = rnd(2); S.M[0xB973] = rnd(2);
+} });
+run({ name: 'map_click', setup: (S, rnd) => {
+  S.M[0xB752] = rnd(4); S.M[0xB753] = 1 + rnd(4); S.M[0xB745] = rnd(256); S.M[0xB746] = rnd(0x80);
+  const z = 0xBB54 + 5 * rnd(4); S.M[0xBB59] = z & 255; S.M[0xBB5A] = z >> 8;
+  S.M[z] = rnd(8); S.M[z + 1] = rnd(256); S.M[z + 2] = rnd(2) ? rnd(0x18) : (0x100 - rnd(0x18)) & 255; S.M[z + 3] = rnd(256); S.M[z + 4] = rnd(2) ? rnd(0x10) : (0x100 - rnd(0x10)) & 255;
+} });
+for (const name of ['arrow', 'pointer_big', 'pointer_at']) run({ name, setup: (S, rnd) => {
+  S.regs.a = rnd(256); S.regs.hl = ((rnd(0x30) - 0x18) & 255) << 8 | ((rnd(0x40) - 0x20) & 255); S.regs.h = S.regs.hl >> 8; S.regs.l = S.regs.hl & 255;
+} });
+run({ name: 'panel_frame' });
+run({ name: 'fitting_has', setup: (S, rnd) => {
+  S.regs.a = 1 + rnd(3); S.regs.hl = [0xB800, 0xB80C][rnd(2)]; S.regs.h = S.regs.hl >> 8; S.regs.l = S.regs.hl & 255;
+  S.regs.af_ = (1 + rnd(3)) << 8; S.M[0xB753] = 3 + rnd(2);
+  for (let i = 0; i < 0x18; i++) S.M[0xB800 + i] = rnd(4) ? rnd(8) : 0xFF;
+} });
+// firing: the vehicle in control, its weapon chosen and its fittings, the lock and the stores
+run({ name: 'fire_check', setup: (S, rnd) => {
+  const ix = 0xBD20 + 0x20 * rnd(23); S.M[0xB8F9] = ix & 255; S.M[0xB8FA] = ix >> 8;
+  S.M[ix] |= 1; S.M[ix + 0x19] = rnd(256); S.M[ix + 0x15] = rnd(4) ? rnd(0x60) : rnd(256);
+  S.M[0xA76E] = rnd(4) ? 0 : 1; S.M[0xB751] = rnd(4) ? 1 : rnd(4);
+  S.M[0xB753] = 2 + rnd(3); S.M[0xBB6F] = 1 + rnd(3); S.M[0xBB76] = 1 + rnd(3);
+  for (let i = 0; i < 0x18; i++) S.M[0xB800 + i] = rnd(4) ? rnd(8) : 0xFF;
+  S.M[0xB9B9] = [0, 0xFF, 0x0C, rnd(256)][rnd(4)]; S.M[0xB9BA] = rnd(2) ? S.M[0xB755] : rnd(256);
+  const t = 0xBD20 + 0x20 * rnd(23); S.M[0xB9CA] = t & 255; S.M[0xB9CB] = t >> 8; S.M[0xB9BF] = t & 255; S.M[0xB9C0] = t >> 8;
+  S.M[0xB9C1] = rnd(0x15); S.M[0xB9BB] = rnd(256); S.M[0xB9BD] = rnd(256);
+  S.M[0xB7C5] = rnd(2) ? 0 : rnd(4); S.M[0xBB04] = rnd(256); S.M[0xBB30] = rnd(4); S.M[0xB8F0] = rnd(0x24); S.M[0xBB03] = rnd(256);
+  for (let i = 0; i < 4; i++) S.M[0xB9D3 + i] = rnd(3);
+  S.M[0xB8FF] = rnd(4);
+} });
+const routeSetup = (S, rnd) => {
+  S.M[0xB999] = rnd(32);
+  for (let i = 0; i < 32; i++) { S.M[0xBC00 + 8 * i + 2] = rnd(256); S.M[0xBC00 + 8 * i + 6] = rnd(256); S.M[0xBC00 + 8 * i + 7] = rnd(256); }
+  for (const a of [0xB9A8, 0xB9AA, 0xB9AC]) { const n = rnd(4) ? rnd(32) : 0xFF; S.M[a + 1] = n; S.M[a] = rnd(8); }
+};
+for (const name of ['route_a', 'route_b', 'route_c', 'neighbours_back', 'neighbours_on']) run({ name, setup: routeSetup });
 process.exitCode = bad ? 1 : 0;
