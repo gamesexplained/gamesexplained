@@ -18,7 +18,7 @@ G.main = function (P) {
   P.def(0x84D0, 'start', function* () {
     P.io.out(0x7FFD, M[0xB8F1] | 0x10);
     yield { cp: 0x84E5 }; P.far(4, 0xD104, {});
-    yield { cp: 0x84EB }; if ((yield* P.farGen(7, 0xC008, {})) === RESET) return RESET;
+    yield { cp: 0x84EB }; if ((yield* P.farGen(7, 0xC008, {})) === P.RESET) return P.RESET;
     yield { cp: 0x84F1 }; yield* P.setup();
     yield* P.restart();
   });

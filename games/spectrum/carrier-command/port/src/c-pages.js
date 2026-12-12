@@ -64,7 +64,7 @@ G.pages = function (P) {
   P.def(0x9259, 'page_carrier_weapons', () => {
     P.take_control_carrier();
     P.jump(0xFA3F, {});
-    return P.weapon_lights(M[0xBD39]);
+    return P.weapon_lights({ a: M[0xBD39] >> 2 });
   });
   P.def(0x926B, 'page_926B', () => P.icon_light({ a: (M[0xBB5D] + 0x36) & 255 }));
   P.def(0x9273, 'page_9273', () => {

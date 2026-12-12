@@ -72,14 +72,15 @@ function gather(address, bank, o) {
 }
 
 // One side of a case: P with the case's memory, banks and keys.
-function side(c, port, countdown) {
+function side(c, port, countdown, rv) {
   const CC = loadPort();
   const m = lib.restore(c.s);
   const M = m.ram.slice();
   const mem = new Banks128(M, [0, 1, 2, 3, 4, 5, 6, 7].map(n => m.bank(n)), m.mem.paged);
   const cio = new CaseIO({ keys: c.keys, paging: m.paging }, mem);
   const irqByte = a => { const v = M[a]; if (a === countdown && v) M[a] = v - 1; return v; };
-  const io = { in: p => cio.in(p), out: (p, v) => cio.out(p, v), irqByte, sp: (m.cpu.sp + 2) & 0xFFFF };
+  // the refresh register the random numbers read: the same made-up value on both sides
+  const io = { in: p => cio.in(p), out: (p, v) => cio.out(p, v), irqByte, sp: (m.cpu.sp + 2) & 0xFFFF, readR: () => rv };
   const P = port ? CC.makePort(M, io) : CC.makePort(M, io, { only: [] });
   P.mem = mem;
   standin.install(P);
@@ -102,15 +103,25 @@ function check(o) {
   const list = o.from !== undefined ? gather(o.from, o.fromBank !== undefined ? o.fromBank : bank, o) : gather(address, bank, o);
   const rnd = lib.makeRnd(o.seed || 1);
   const skip = new Uint8Array(65536);
-  for (const x of o.ignore || []) if (Array.isArray(x)) skip.fill(1, x[0], x[1] + 1); else skip[x] = 1;
-  let fails = 0, shown = 0, n = 0;
+  // the far call's and call_no_pointer's own operands, where they keep the registers they carry
+  for (const x of (o.ignore || []).concat([[0x8A3F, 0x8A48], [0x8A66, 0x8A6A]])) if (Array.isArray(x)) skip.fill(1, x[0], x[1] + 1); else skip[x] = 1;
+  let fails = 0, shown = 0, n = 0, both = 0;
   const cases = Math.min(o.cases || 300, list.length);
+  const ONE = process.env.CASE !== undefined ? +process.env.CASE : -1, most = ONE >= 0 ? 400 : 10;
   for (let k = 0; k < cases; k++) {
     const c = list[k];
     n++;
-    const A = side(c, false, o.countdown), B = side(c, true, o.countdown);
+    const rv = rnd(128);
+    if (ONE >= 0 && k !== ONE) { if (o.setup) rnd(1 << 30); n--; continue; }
+    const A = side(c, false, o.countdown, rv), B = side(c, true, o.countdown, rv);
     if (bank && A.mem.paged !== bank) { A.P.page(bank); B.P.page(bank); A.log.length = 0; B.log.length = 0; }
     if (o.setup) { const seed = rnd(1 << 30) + 1; o.setup(A, lib.makeRnd(seed)); o.setup(B, lib.makeRnd(seed)); }
+    if (process.env.TRACE) {
+      const j = B.P.jump, f = B.P.far;
+      const peek = () => [...B.M.slice(+process.env.TRACE, +process.env.TRACE + 8)].map(v => v.toString(16)).join(',');
+      B.P.jump = (a, r) => { const q = j(a, r); console.log('    jump ' + B.P.key(B.P.paged(), a) + ' ' + (B.P.nameAt(a) || '') + ' ' + JSON.stringify(r) + ' -> ' + peek()); return q; };
+      B.P.far = (b, a, r) => { const q = f(b, a, r); console.log('    far ' + b + ':' + a.toString(16) + ' -> ' + peek()); return q; };
+    }
     const sk = skip.slice();
     sk.fill(1, Math.max(0x4000, A.sp - 0x100), Math.min(0x10000, A.sp + 2));
     let rA, rB, eA = null, eB = null;
@@ -123,17 +134,20 @@ function check(o) {
     } catch (e) { eB = e; }
     const diffs = [];
     const said = e => (e.stack || e.message || String(e)).split('\n').slice(0, 4).join(' | ');
+    // a set-up the game's own code cannot run either (a loop it never leaves, the ROM reached) is
+    // no case
+    if (eA && eB) { n--; both++; continue; }
     if (eA || eB) diffs.push('game ' + (eA ? 'threw: ' + said(eA) : 'ran') + '; port ' + (eB ? 'threw: ' + said(eB) : 'ran'));
     else {
       let nd = 0;
-      for (let a = 0x4000; a < 0x10000; a++) if (!sk[a] && A.M[a] !== B.M[a]) { if (nd++ < 10) diffs.push(hex(a) + ' game ' + hex2(A.M[a]) + ' port ' + hex2(B.M[a])); }
+      for (let a = 0x4000; a < 0x10000; a++) if (!sk[a] && A.M[a] !== B.M[a]) { if (nd++ < most) diffs.push(hex(a) + ' game ' + hex2(A.M[a]) + ' port ' + hex2(B.M[a])); }
       for (const b of [0, 1, 3, 4, 6, 7]) {
         if (b === A.mem.paged) continue;
         const x = A.mem.bank(b), y = B.mem.bank(b);
-        for (let i = 0; i < 0x4000; i++) if (x[i] !== y[i]) { if (nd++ < 10) diffs.push('bank ' + b + ' ' + hex(0xC000 + i) + ' game ' + hex2(x[i]) + ' port ' + hex2(y[i])); }
+        for (let i = 0; i < 0x4000; i++) if (x[i] !== y[i]) { if (nd++ < most) diffs.push('bank ' + b + ' ' + hex(0xC000 + i) + ' game ' + hex2(x[i]) + ' port ' + hex2(y[i])); }
       }
       if (A.mem.paged !== B.mem.paged) diffs.push('paged: game ' + A.mem.paged + ' port ' + B.mem.paged);
-      if (nd > 10) diffs.push('... ' + nd + ' bytes in all');
+      if (nd > most) diffs.push('... ' + nd + ' bytes in all');
       const lA = A.log.join(' '), lB = B.log.join(' ');
       if (lA !== lB) diffs.push('writes: game [' + lA.slice(0, 200) + '] port [' + lB.slice(0, 200) + ']');
       const rg = standin.regsOf(Object.assign({}, rA));
@@ -156,7 +170,7 @@ function check(o) {
       }
     }
   }
-  console.log((fails ? 'FAIL ' : 'ok   ') + (o.name || hex(address)) + ': ' + (n - fails) + '/' + n + ' cases identical' + (n ? '' : ' (no cases: the sessions never called it)'));
+  console.log((fails ? 'FAIL ' : 'ok   ') + (o.name || hex(address)) + ': ' + (n - fails) + '/' + n + ' cases identical' + (n ? '' : ' (no cases: the sessions never called it)') + (both ? ' (' + both + ' set-ups the game could not run left out)' : ''));
   return { fails, cases: n };
 }
 

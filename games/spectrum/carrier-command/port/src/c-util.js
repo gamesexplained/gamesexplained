@@ -265,10 +265,14 @@ G.util = function (P) {
   // The 3D view's buffer: 96 lines of 24 bytes from $6000, drawn into while the interrupt shows
   // the last one.
   // line_swapped ($A37E): a line from (L, H) to (E, D), the coordinates given the other way round.
-  P.def(0xA37E, 'line_swapped', r => P.line({ h: r.l, l: r.h, d: r.e, e: r.d }));
+  P.def(0xA37E, 'line_swapped', r => {
+    r = P.pairs(Object.assign({}, r));
+    return P.line({ h: r.l, l: r.h, d: r.e, e: r.d });
+  });
   // line_clipped ($A386): the same, drawn only when both ends are in the buffer (x below 192, y
   // below 96).
   P.def(0xA386, 'line_clipped', r => {
+    r = P.pairs(Object.assign({}, r));
     if (r.h >= 0x60 || r.l >= 0xC0 || r.d >= 0x60 || r.e >= 0xC0) return { cf: false };
     return P.line({ h: r.l, l: r.h, d: r.e, e: r.d });
   });
@@ -276,6 +280,7 @@ G.util = function (P) {
   // to right by Bresenham's method, a byte at a time along a shallow line (the pixel's bit noted at
   // $A4CB, a straight down line drawn by a SET instruction it writes at $A4B0).
   P.def(0xA39A, 'line', r => {
+    r = P.pairs(Object.assign({}, r));
     let h = r.h, l = r.l, d = r.d, e = r.e;
     if (d < h) { [h, l, d, e] = [d, e, h, l]; }
     const dx = (d - h) & 255;

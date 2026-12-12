@@ -235,14 +235,14 @@ G.bank6map = function (P) {
     const iy = 0xBC00 | ((k * 8) & 255);
     const z = (M[0xB944] - 5) & 255;
     const at = () => { const de = w(0xB909); return P.scale8({ d: de >> 8, e: de & 255 }); };
-    const draw = table => { const s = at(); return P.shape_from({ iy: P.table_get({ hl: table, a: z }).hl, u: s.bc, v: s.bc_ }); };
+    const draw = table => { const s = at(); return P.shape_from({ iy: P.table_get({ hl: table, a: z }).hl, bc: s.bc, bc_: s.bc_ }); };
     if (M[0xBB5D] && M[0xB753] === 1) {
       const v = M[iy + 2];
       if (!(v & 0x80)) return {};
       const c = (v >> 5) & 3;
       const t = P.table_get({ hl: 0xC579, a: ((z * 4) + c) & 255 }).hl;
       const s = at();
-      return P.shape_from({ iy: t, u: s.bc, v: s.bc_ });
+      return P.shape_from({ iy: t, bc: s.bc, bc_: s.bc_ });
     }
     if (M[iy + 2] & 8) draw(0xC49F);
     if ((M[iy + 3] & 0x20) && (M[iy + 5] & 0x80)) draw(0xC4F9);
@@ -268,13 +268,13 @@ G.bank6map = function (P) {
     if (a & 0x80 || a >= 0x0C) return {};
     const n = M[0xC79B] >> 1, h = n + 1, half = h >> 1, odd = h & 1;
     const e = ((hl & 255) - half) & 255;
-    return P.far(4, 0xD559, { a: odd ? 0xFF : 0, d: a, e, hl: 0x8709 });
+    return P.far(4, 0xD559, { a: odd ? 0xFF : 0, de: a << 8 | e, hl: 0x8709 });
   });
   def(0xC758, 'name_medium', () => {
     const hl = w(0xB909), a = ((hl >> 8) - 3) & 255;
     if (a & 0x80 || a >= 0x0C) return {};
     const e = ((hl & 255) - (M[0xC79B] >> 1)) & 255;
-    return P.far(4, 0xD634, { a: e, d: a, e, hl: 0x8709 });
+    return P.far(4, 0xD634, { a: e, de: a << 8 | e, hl: 0x8709 });
   });
   def(0xC776, 'name_big', () => {
     const hl = w(0xB909);
@@ -285,7 +285,7 @@ G.bank6map = function (P) {
     let n = M[0xC79B];
     if (n & 1) n--;
     const e = ((hl & 255) - n) & 255;
-    return P.far(4, 0xD673, { a: e, d: a, e, hl: 0x8709 });
+    return P.far(4, 0xD673, { a: e, de: a << 8 | e, hl: 0x8709 });
   });
 };
 })(typeof window !== 'undefined' ? window : globalThis);

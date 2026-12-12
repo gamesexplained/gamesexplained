@@ -149,15 +149,15 @@ G.ui = function (P) {
     P.jump(0xFA3F, {});
     const v = M[(w(0xB8F9) + 0x19) & 0xFFFF];
     if ((v >> 2) & 3) P.jump(0x9E6F, { a: ((v >> 2) & 3) + 3 });
-    return P.weapon_lights(v);
+    return P.weapon_lights({ a: v >> 2 });
   });
-  // the laser and missile icons ($12, $13) lit as bits 4 and 5 of the vehicle's byte $19 say
-  // ($8C86)
-  P.weapon_lights = v => {
-    P.jump((v & 0x10) ? 0x9E6F : 0x9E75, { a: 0x12 });
-    P.jump((v & 0x20) ? 0x9E6F : 0x9E75, { a: 0x13 });
+  // weapon_lights ($8C86): the laser and missile icons ($12, $13) lit as bits 2 and 3 of A say,
+  // bits 4 and 5 of a vehicle's byte $19 shifted down two
+  P.def(0x8C86, 'weapon_lights', r => {
+    P.jump((r.a & 0x04) ? 0x9E6F : 0x9E75, { a: 0x12 });
+    P.jump((r.a & 0x08) ? 0x9E6F : 0x9E75, { a: 0x13 });
     return {};
-  };
+  });
   // weapon_icon ($8CA5): icons 4 to 6, the fitting in use on the vehicle in control: bank 6
   // ($EB17) says whether it has one, and bits 2 and 3 of its byte $19 record it.
   P.def(0x8CA5, 'weapon_icon', r => {
@@ -172,7 +172,7 @@ G.ui = function (P) {
     if (q.cf) { P.jump(0x9E6F, { a: (q.a + 3) & 255 }); c = (q.a * 4) & 255; }
     const v = (M[(ix + 0x19) & 0xFFFF] & 0xF3) | c;
     M[(ix + 0x19) & 0xFFFF] = v;
-    return P.weapon_lights(v);
+    return P.weapon_lights({ a: v >> 2 });
   });
 
   // pause ($8D05): icon 7. Lit; waits for fire to be let go, silences the chip, waits for a press

@@ -51,16 +51,26 @@ function makePort(M, io, opts = {}) {
   };
   // the routine at a in the bank paged in now
   P.nameAt = a => P.CODE[key(P.paged(), a)];
+  // registers given as a pair are given as its halves too, and halves as the pair, so a routine
+  // reads whichever form it was written for (P.pairs)
+  const pairs = P.pairs = r => {
+    r = r || {};
+    for (const [p, hi, lo] of [['bc', 'b', 'c'], ['de', 'd', 'e'], ['hl', 'h', 'l']]) {
+      if (r[p] === undefined && r[hi] !== undefined && r[lo] !== undefined) r[p] = (r[hi] & 255) << 8 | (r[lo] & 255);
+      else if (r[p] !== undefined && r[hi] === undefined && r[lo] === undefined) { r[hi] = (r[p] >> 8) & 255; r[lo] = r[p] & 255; }
+    }
+    return r;
+  };
   P.jump = (a, r) => {
     const name = P.nameAt(a);
     if (name && P.GEN.has(name)) throw new Error('P.jump: $' + a.toString(16) + ' waits; jumpGen it');
-    if (name && P[name]) return P[name](r || {});
+    if (name && P[name]) return P[name](pairs(r));
     if (P.at) return P.at(a, r || {});
     throw new Error('the port has no routine at ' + key(P.paged(), a));
   };
   P.jumpGen = function* (a, r) {
     const name = P.nameAt(a);
-    if (name && P.GEN.has(name)) return yield* P[name](r || {});
+    if (name && P.GEN.has(name)) return yield* P[name](pairs(r));
     return P.jump(a, r);
   };
   // the far call at $8A02: the bank recorded at $B8F1 and paged in with the 48K ROM, the routine

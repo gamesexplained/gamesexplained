@@ -89,7 +89,7 @@ G.icons = function (P) {
       a ^= 0x20;
     }
     M[at(0x19)] = a;
-    return P.weapon_lights(a);
+    return P.weapon_lights({ a: a >> 2 });
   };
   // steer_icon ($9655): icons $17 to $1A. On page 1, the place at ($BB59) moved: $17/$18 across
   // and $19/$1A (the word two bytes before) by $B942 times 8 a click, kept within $3000 or $1800

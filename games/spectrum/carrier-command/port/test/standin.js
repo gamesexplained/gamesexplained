@@ -16,6 +16,7 @@ const { CPU } = require(path.join(lib.ROOT, 'kit/spectrum/z80.js'));
 
 const S = 0x80, Z = 0x40, PV = 0x04, C = 0x01;
 const JUMPS = new Set(['dispatch']);
+const READS_R = new Set(['A87C', '7:C00B']);
 const R8 = ['a', 'f', 'b', 'c', 'd', 'e', 'h', 'l'], R16 = ['ix', 'iy', 'af_', 'bc_', 'de_', 'hl_'];
 function regsOf(cpu) {
   const r = {};
@@ -80,7 +81,10 @@ function install(P) {
           continue;
         }
         if (cpu.pc < 0x4000) throw new Error('standIn ' + label + ' reached the ROM at $' + cpu.pc.toString(16));
+        // the LD A,Rs the game's random numbers start from read what the port's would (P.io.readR)
+        const r = P.io.readR && READS_R.has(P.key(P.paged(), cpu.pc));
         cpu.step();
+        if (r) cpu.a = P.io.readR() & 255;
         if (cpu.halted) throw new Error('standIn ' + label + ' halted at $' + cpu.pc.toString(16));
       }
     } finally { depth--; }

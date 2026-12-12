@@ -18,10 +18,11 @@ G.bank3 = function (P) {
   // shape_lines ($A793, main code): a list of lines drawn in the view's buffer by bank 0's line
   // ($FA8F): a count, then for each point two signed steps from the one before (from 0, 0); a
   // second step of $80 moves to the point without drawing, its real step after it. shape_from
-  // ($A79A) starts from the point the caller gives.
-  P.def(0xA793, 'shape_lines', r => P.shape_from({ iy: r.iy, u: 0, v: 0 }));
+  // ($A79A) starts from the point the caller gives, x in BC and y in the other set's BC.
+  P.def(0xA793, 'shape_lines', r => P.shape_from({ iy: r.iy, bc: 0, bc_: 0 }));
   P.def(0xA79A, 'shape_from', r => {
-    let iy = r.iy, u = r.u & 0xFFFF, v = r.v & 0xFFFF;
+    r = P.pairs(Object.assign({}, r));
+    let iy = r.iy, u = r.bc & 0xFFFF, v = r.bc_ & 0xFFFF;
     let n = M[iy];
     iy = ix8(iy, 1);
     do {
@@ -35,7 +36,7 @@ G.bank3 = function (P) {
       iy = ix8(iy, 2);
       n = (n - 1) & 255;
     } while (n);
-    return { iy, u, v };
+    return { iy, bc: u, bc_: v };
   });
 
   // map_screen ($C000): the archipelago, each frame (screen $87DD): the island screen instead
@@ -371,22 +372,26 @@ G.bank3 = function (P) {
   // $B864-$B86B and $B8EE) of the kind wanted 2, then 1, then 0 ($B83E) whose stock and order
   // are under its mark; carry, A its number and IY its order count ($B851 on).
   def(0xC6AE, 'find_stock', () => {
+    let a = 0, iy = 0;
     for (let c = 2; c >= 0; c--) {
-      let hl = w(0xB864), de = w(0xB866), iy = w(0xB868), ix = w(0xB86A), k = M[0xB8EE];
+      let hl = w(0xB864), de = w(0xB866), ix = w(0xB86A), k = M[0xB8EE];
+      iy = w(0xB868);
       for (let b = 0x13; b; b--) {
         k = (k - 1) & 255;
         if (k & 0x80) { hl = 0xB83D; de = 0xB850; ix = 0xB82A; iy = 0xB863; k = 0x12; } else {
           de = (de - 1) & 0xFFFF; hl = (hl - 1) & 0xFFFF; ix = (ix - 1) & 0xFFFF; iy = (iy - 1) & 0xFFFF;
         }
-        if (M[de] !== c) continue;
-        if (((M[iy] + M[ix]) & 255) < M[hl]) {
+        a = M[de];
+        if (a !== c) continue;
+        a = (M[iy] + M[ix]) & 255;
+        if (a < M[hl]) {
           setw(0xB864, hl); setw(0xB866, de); setw(0xB868, iy); setw(0xB86A, ix);
           M[0xB8EE] = k;
           return { cf: true, a: k, iy };
         }
       }
     }
-    return { cf: false };
+    return { cf: false, a, iy };
   });
   // order ($C71B): goods A (1 up, bit 4 set for 16 up) on the island's order bytes ($BA02 and
   // $BA03): the first slot, else the second (bit 5 of byte 2 for the high one) when free, else the
@@ -417,9 +422,9 @@ G.bank3 = function (P) {
     }
     return { a: c, c, hl, de, zf: !c };
   });
-  // corner_drones ($C794): four objects placed 10 units from the one at $BD00 on the diagonals
-  // (the one at IY gives which pair first), each made by bank 6 ($E9FE) and set going ($DA9A)
-  // with its number $14 up.
+  // corner_drones ($C794): two drones placed 10 units from the island at $BD00 on one of its
+  // diagonals (bit 3 of the island's entry at IY picks which), each given a thing by bank 6
+  // ($E9FE) and set going ($DA9A) with its number $14 up.
   def(0xC794, 'corner_drones', r => {
     let regs = Object.assign({}, r, { hl: r.iy });
     const two = r.iy & 8 ? [[0x000A, 0xFFF6, 1], [0xFFF6, 0x000A, 3]] : [[0x000A, 0x000A, 0], [0xFFF6, 0xFFF6, 2]];
@@ -925,8 +930,8 @@ G.bank3 = function (P) {
     P.range_sides({ hl: 0x6900, c, de: gap, a: 0x0C, af_: 0x47 << 8 });
     P.range_sides({ hl: 0x6000, c, de: gap, a: 0x60, af_: 0 });
     const x = (a * 8 - 6) & 255;
-    P.shape_from({ iy: 0xD82D, u: x, v: 2 });
-    return P.shape_from({ iy: 0xD850, u: ((0x60 - x) + 0x5F) & 255, v: 2 });
+    P.shape_from({ iy: 0xD82D, bc: x, bc_: 2 });
+    return P.shape_from({ iy: 0xD850, bc: ((0x60 - x) + 0x5F) & 255, bc_: 2 });
   });
   // range_sides ($D81C): A rows of the 24-byte-wide buffer at HL: C bytes at each end set to the
   // value in A' (DE the gap between).
