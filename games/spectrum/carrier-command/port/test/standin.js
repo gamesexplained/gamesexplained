@@ -28,6 +28,14 @@ function regsOf(cpu) {
   return r;
 }
 function setRegs(cpu, r) {
+  // a routine that returns with the register sets exchanged (EXX) says so with swapped: the
+  // values it gives are those after the exchange
+  if (r.swapped) {
+    for (const [p, hi, lo] of [['bc', 'b', 'c'], ['de', 'd', 'e'], ['hl', 'h', 'l']]) {
+      const v = cpu[hi] << 8 | cpu[lo], alt = cpu[p + '_'];
+      cpu[hi] = alt >> 8; cpu[lo] = alt & 255; cpu[p + '_'] = v;
+    }
+  }
   for (const [p, hi, lo] of [['bc', 'b', 'c'], ['de', 'd', 'e'], ['hl', 'h', 'l']]) {
     if (r[p] !== undefined) { cpu[hi] = (r[p] >> 8) & 255; cpu[lo] = r[p] & 255; }
   }

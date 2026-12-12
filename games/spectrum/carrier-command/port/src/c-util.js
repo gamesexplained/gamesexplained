@@ -617,6 +617,34 @@ G.util = function (P) {
     const hl = M[0xB753] === 3 ? 0xB8A4 : 0xB8B9;
     return P.far(6, 0xEDD3, { hl, a: (M[0xB943] + 1) & 255 });
   });
+  // sin16 ($A9C5): the sine of the 16-bit angle HL (a full turn is $10000), $4000 the largest:
+  // the quarter's table at $6B00 (low bytes) and $6C00 (high), 256 steps, with the mean of two
+  // neighbours for a half step (bit 7 of L after the doublings); in the second quarter read
+  // backwards; negative (the return through $A8A2) in the second half.
+  const sinq = hl => {
+    const tab = l => M[0x6B00 + l] | M[0x6C00 + l] << 8;
+    const neg = !!(hl & 0x8000);
+    let v = (hl << 1) & 0xFFFF;
+    const second = !!(v & 0x8000);
+    v = (v << 1) & 0xFFFF;
+    const half = !!(v & 0x80);
+    let h = v >> 8, out;
+    if (!second) {
+      const de = tab(h);
+      if (!half) out = de;
+      else if (((h + 1) & 255) === 0) out = 0x4000;
+      else out = ((tab(h + 1) + de) & 0xFFFF) >> 1;
+    } else if (!h) out = 0x4000;
+    else {
+      const a = (-h) & 255, de = tab(a);
+      out = half ? ((tab((a - 1) & 255) + de) & 0xFFFF) >> 1 : de;
+    }
+    return neg ? (-out) & 0xFFFF : out;
+  };
+  P.def(0xA9C5, 'sin16', r => ({ hl: sinq(r.hl) }));
+  // sincos16 ($A9B7): HL the sine and DE the cosine of the angle HL; sincos_a ($A9B4) of A x 256.
+  P.def(0xA9B7, 'sincos16', r => ({ de: sinq((r.hl + 0x4000) & 0xFFFF), hl: sinq(r.hl) }));
+  P.def(0xA9B4, 'sincos_a', r => P.sincos16({ hl: (r.a & 255) << 8 }));
   // vehicle_slots_of ($A849): the same, the carrier's check left out.
   P.def(0xA849, 'vehicle_slots_of', () => {
     const hl = M[0xB753] === 3 ? 0xB8A4 : 0xB8B9;

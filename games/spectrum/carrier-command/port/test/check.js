@@ -71,6 +71,35 @@ function gather(address, bank, o) {
   return out;
 }
 
+// gatherMany(list, o): the cases for many routines ([address, bank] each) in one run through the
+// states, each written where gather looks for it.
+function gatherMany(list, o) {
+  const per = o.per || 4, passes = o.passes || 40;
+  const todo = list.filter(([a, b]) => !fs.existsSync(path.join(CASES, keyOf(a, b, o).replace(/[^0-9A-Za-z_]+/g, '_') + '.json')));
+  if (!todo.length) return;
+  const outs = todo.map(() => []);
+  const all = lib.states(o.states || ''), most = o.most || 60, step = Math.max(1, all.length / most);
+  for (let i = 0; i < all.length; i += step) {
+    const f = all[Math.floor(i)];
+    const m = lib.restore(lib.readState(f));
+    const got = todo.map(() => 0);
+    todo.forEach(([address, bank], j) => {
+      const prev = m.hooks[address];
+      m.hooks[address] = mm => {
+        if (prev) prev(mm);
+        if (got[j] >= per || mm !== m) return false;
+        if (address >= 0xC000 && mm.mem.paged !== bank) return false;
+        outs[j].push({ s: mm.save(), keys: [...mm.keys], state: f });
+        got[j]++;
+        return false;
+      };
+    });
+    const input = player(lib.makeRnd(i * 31 + 7));
+    for (let n = 0; n < passes && got.some(g => g < per); n++) { input(n, m); try { m.runPasses(1, 2000); } catch (e) { break; } }
+  }
+  fs.mkdirSync(CASES, { recursive: true });
+  todo.forEach(([a, b], j) => fs.writeFileSync(path.join(CASES, keyOf(a, b, o).replace(/[^0-9A-Za-z_]+/g, '_') + '.json'), JSON.stringify(outs[j])));
+}
 // One side of a case: P with the case's memory, banks and keys.
 function side(c, port, countdown, rv) {
   const CC = loadPort();
@@ -192,4 +221,4 @@ function check(o) {
   return { fails, cases: n };
 }
 
-module.exports = { check, gather, side, CaseIO };
+module.exports = { check, gather, gatherMany, side, CaseIO };

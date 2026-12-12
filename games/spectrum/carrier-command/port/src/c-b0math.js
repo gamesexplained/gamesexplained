@@ -9,6 +9,7 @@ const G = root.CCGroups = root.CCGroups || {};
 G.bank0math = function (P) {
   const M = P.M, w = P.w, setw = P.setw;
   const def = (a, name, f) => P.def(a, name, f, 0);
+  const at = (p, d) => (p + d) & 0xFFFF;
   const sq = v => M[0x5B00 + (v & 255)] | M[0x5C00 + (v & 255)] << 8;
   const sbyte = v => (v & 0x80 ? v - 256 : v);
   // A + E with the overflow the Z80 sets (its P/V flag)
@@ -58,13 +59,13 @@ G.bank0math = function (P) {
     if (neg) hl = (-hl) & 0xFFFF;
     return { hl, hl_: p & 0xFFFF, a: neg ? 0x80 : 0, swapped: true };
   });
-  // turn_b94a ($EAFF): HL, DE turned by the pair of words at $B94A and $B94C: HL = HL x [$B94C] -
-  // DE x [$B94A], DE = HL x [$B94A] + DE x [$B94C] (mul16).
+  // turn_b94a ($EAFF): HL, DE turned by the sine at $B94A and the cosine at $B94C (mul16, the
+  // angle's word first): HL = cos.HL + sin.DE, DE = cos.DE - sin.HL.
   def(0xEAFF, 'turn_b94a', r => {
+    const s = w(0xB94A), c = w(0xB94C);
     const m = (a, b) => P.mul16({ hl: a, de: b }).hl;
-    const a1 = m(r.de, w(0xB94A)), b1 = m(r.hl, w(0xB94C));
-    const a2 = m(r.hl, w(0xB94A)), b2 = m(r.de, w(0xB94C));
-    return { hl: (b1 - a1) & 0xFFFF, de: (a2 + b2) & 0xFFFF };
+    const sh = m(s, r.hl), cd = m(c, r.de), sd = m(s, r.de), ch = m(c, r.hl);
+    return { hl: (ch + sd) & 0xFFFF, de: (cd - sh) & 0xFFFF };
   });
 
   // turn ($EB52, entered at $EB2A-$EB4E with the pair of angle bytes at $79C5, $79C9, $79CF,
@@ -138,13 +139,13 @@ G.bank0math = function (P) {
     const neg = !!(hl & 0x8000);
     if (neg) hl = (-hl) & 0xFFFF;
     const d = (logPlace(hl, 9, 0x0F, 8) - r.de) & 0xFFFF;
-    if (d & 0x8000) return { hl: 0, a: 0, cf: false };
+    if (d & 0x8000) return { hl: 0, a: 0, cf: false, de: r.de };
     const b = d >> 8, f = 0x100 | M[0x5F00 + (d & 255)];
-    const sign = v => (neg ? { hl: (-v) & 0xFFFF, cf: false } : { hl: v, cf: false });
+    const sign = v => (neg ? { hl: (-v) & 0xFFFF, cf: false, de: r.de } : { hl: v, cf: false, de: r.de });
     if (b < 8) { M[0xF7E5] = 7 - b; return sign(((f << b) >> 8) & 0xFFFF); }
     if (b >= 0x0F) {
       const q = sign(0x3EE4);
-      return { hl: q.hl, cf: true };
+      return { hl: q.hl, cf: true, de: r.de };
     }
     M[0xF806] = 0x0F - b;
     return sign((f << (b - 8)) & 0xFFFF);
@@ -189,5 +190,93 @@ G.bank0math = function (P) {
   });
   // divide ($F733): HL / DE: DE's logarithm (places from 1, 7 and the bare lookup), then div_log.
   def(0xF733, 'divide', r => P.div_log({ hl: r.hl, de: logPlace(r.de, 1, 7, -1) }));
+
+  // mul_a16 ($D219): HL times A over 128, both signed: HL split into a high part (HL x 2's high
+  // byte, one more when HL is negative) and a low part (its low seven bits under its sign), each
+  // multiplied by the squares (unhalved: twice the product), the high part's halved and the low
+  // part's high byte added.
+  const twice = (a, e) => (over(a, e) ? sq(e) + sq(a) - sq((a - e) & 255) : sq((a + e) & 255) - sq(a) - sq(e)) & 0xFFFF;
+  def(0xD219, 'mul_a16', r => {
+    const x = r.hl & 0xFFFF, a = r.a & 255, cf = x >> 15;
+    const x2 = (x << 1) & 0xFFFF;
+    const hi = ((x2 >> 8) + cf) & 255, lo = ((x2 & 255) >> 1) | (cf << 7);
+    const h1 = twice(a, hi), h2 = twice(a, lo);
+    const de = ((h1 & 0x8000) | (h1 >> 1)) & 0xFFFF;
+    const hl = (((h2 & 0x8000) ? 0xFF00 : 0) | (h2 >> 8)) + de & 0xFFFF;
+    return { hl, de, a: (h2 & 0x8000) ? 0xFF : 0, bc: sq(a) };
+  });
+
+  // turn_xy ($F190, entered at $F17A, $F180, $F186 with the angle bytes at $79C5, $79C7, $79C9):
+  // HL (x) and DE (y) turned by H' (cosine) and L' (sine), the products mul_a16: HL = c.x + s.y,
+  // DE = c.y - s.x. $F1AE and $F1B8 keep DE and HL.
+  const turn_xy = (pair, x, y) => {
+    setw(0xF1AE, y); setw(0xF1B8, x);
+    const c = pair >> 8, s = pair & 255, m = (a, v) => P.mul_a16({ a, hl: v }).hl;
+    const de = (m(c, y) - m(s, x)) & 0xFFFF;
+    const hl = (m(c, x) + m(s, y)) & 0xFFFF;
+    return { hl, de };
+  };
+  for (const [a, name, at] of [[0xF17A, 'turn_xy_79c5', 0x79C5], [0xF180, 'turn_xy_79c7', 0x79C7], [0xF186, 'turn_xy_79c9', 0x79C9]]) {
+    def(a, name, r => turn_xy(w(at), r.hl, r.de));
+  }
+  // view_turn ($F6DD): a point (HL, BC, DE) turned into the view: HL and BC by the heading
+  // ($F180); when the view is tilted ($B723 bit 3), DE and the new BC by the pitch ($F17A), then
+  // HL and that by the roll ($F186). HL, BC, DE the point turned.
+  def(0xF6DD, 'view_turn', r => {
+    const q = P.turn_xy_79c7({ hl: r.hl, de: r.bc });
+    if (!(M[0xB723] & 8)) return { hl: q.hl, bc: q.de, de: r.de };
+    const q2 = P.turn_xy_79c5({ hl: r.de, de: q.de });
+    const q3 = P.turn_xy_79c9({ hl: q.hl, de: q2.hl });
+    return { hl: q3.hl, de: q3.de, bc: q2.de };
+  });
+  // view_turn_obj ($F6BB): view_turn, the point halved first and doubled after unless the thing
+  // at IX is a big one (bit 5 of its flags), so that it cannot overflow.
+  const half = v => (v & 0x8000) | (v >> 1);
+  const dbl = v => (v << 1) & 0xFFFF;
+  def(0xF6BB, 'view_turn_obj', r => {
+    if (M[r.ix] & 0x20) return P.view_turn(r);
+    const q = P.view_turn({ hl: half(r.hl), bc: half(r.bc), de: half(r.de) });
+    return { hl: dbl(q.hl), bc: dbl(q.bc), de: dbl(q.de) };
+  });
+  // view_turn16 ($D2A8) and view_turn16_obj ($D286): the same with the 16-bit sines and cosines
+  // ($79D7 and $79D9 for the heading, $79D3/$79D5 the pitch, $79DB/$79DD the roll) through
+  // turn_b94a.
+  const turn16 = (s, c, hl, de) => { setw(0xB94A, w(s)); setw(0xB94C, w(c)); return P.turn_b94a({ hl, de }); };
+  def(0xD2A8, 'view_turn16', r => {
+    const q = turn16(0x79D7, 0x79D9, r.hl, r.bc);
+    if (!(M[0xB723] & 8)) return { hl: q.hl, bc: q.de, de: r.de };
+    const q2 = turn16(0x79D3, 0x79D5, r.de, q.de);
+    const q3 = turn16(0x79DB, 0x79DD, q.hl, q2.hl);
+    return { hl: q3.hl, de: q3.de, bc: q2.de };
+  });
+  def(0xD286, 'view_turn16_obj', r => {
+    if (M[r.ix] & 0x20) return P.view_turn16(r);
+    const q = P.view_turn16({ hl: half(r.hl), bc: half(r.bc), de: half(r.de) });
+    return { hl: dbl(q.hl), bc: dbl(q.bc), de: dbl(q.de) };
+  });
+  // view_angles ($F672): the view's angles as byte pairs (trig) and 16-bit sines and cosines:
+  // the pitch ($B72C) at $79C5 and $79D3/$79D5, the heading ($B72D, a word) at $79C7 and
+  // $79D7/$79D9, the roll ($B72F) at $79C9 and $79DB/$79DD, each turned back (negated).
+  def(0xF672, 'view_angles', () => {
+    let c = (-M[0xB72C]) & 255;
+    setw(0x79C5, P.trig({ a: c }).hl);
+    let q = P.sincos_a({ a: c });
+    setw(0x79D3, q.hl); setw(0x79D5, q.de);
+    const hd = (-w(0xB72D)) & 0xFFFF;
+    setw(0x79C7, P.trig_fine({ hl: hd }).hl);
+    q = P.sincos16({ hl: hd });
+    setw(0x79D7, q.hl); setw(0x79D9, q.de);
+    c = (-M[0xB72F]) & 255;
+    setw(0x79C9, P.trig({ a: c }).hl);
+    q = P.sincos_a({ a: c });
+    setw(0x79DB, q.hl); setw(0x79DD, q.de);
+    return {};
+  });
+  // vertex_buffer ($D1F7, $D208): DE the buffer of the thing's turned points, $6A20 or $6A3E,
+  // $6A6E or $6A8C by bit 0 of its byte $19; $D203 and $D214 the same in HL.
+  def(0xD1F7, 'points_a', r => ({ de: M[at(r.ix, 0x19)] & 1 ? 0x6A6E : 0x6A20 }));
+  def(0xD208, 'points_b', r => ({ de: M[at(r.ix, 0x19)] & 1 ? 0x6A8C : 0x6A3E }));
+  def(0xD203, 'points_a_hl', r => ({ hl: P.points_a(r).de }));
+  def(0xD214, 'points_b_hl', r => ({ hl: P.points_b(r).de }));
 };
 })(typeof window !== 'undefined' ? window : globalThis);
