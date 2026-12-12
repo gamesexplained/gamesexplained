@@ -82,8 +82,9 @@ node kit/spectrum/tapeload.js work/<tape>.tzx --cut <block>[:<bytes>] \
   --out work/tape-load.json
 ```
 
-`--cut 6:6912` cuts inside a block that starts with the picture and
-goes on into the code, and `--cut 4:0` keeps only a block's tone. A
+`--cut 6:6913` cuts inside a block that starts with the picture and
+goes on into the code: the count includes the block's flag byte, so a
+picture of 6,912 bytes is 6,913. `--cut 4:0` keeps only a block's tone. A
 loader that shows the picture only once the next block has begun gets
 the fewest of that block's bytes that show it (`--cut 15:8`). Every
 loader that reads the tape runs live: the ROM's `LD-BYTES`, and each
