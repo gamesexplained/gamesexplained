@@ -4198,7 +4198,7 @@
   },
   {
    "address": 25750,
-   "name": "goto_route_bottom",
+   "name": "goto_route_same_floor",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -8676,7 +8676,7 @@
   {
    "address": 24993,
    "type": "line",
-   "text": "Returns a random number in A: the low byte of FRAMES ($5C78) XORed with the byte at the pointer kept at $7FFE, which moves on by $0101 at every call, so that over time it reads every byte of memory, the ROM and the stack included. Changes HL' only besides A."
+   "text": "Returns a random number in A: the low byte of FRAMES ($5C78) XORed with the byte at the pointer kept at $7FFE, which moves on by $0101 at every call (INC HL then INC H), so that over time it reads every byte of memory, the ROM and the stack included. HL is saved and restored; besides A it changes only the flags and $7FFE-$7FFF."
   },
   {
    "address": 25008,
@@ -8806,7 +8806,7 @@
   {
    "address": 25534,
    "type": "line",
-   "text": "Command (two parameters, a row and a column): go to that place in the skool. The destination is kept at offsets $65 (row) and $66 (column). On another floor than the destination, the character first walks to the nearest staircase that leads there (the top of the stairs at columns $0C, $4D, the middle floor's at $13, $46, and the two between the bottom and middle floors at $26, $39), climbs it with $638C or $6390 and repeats; on the right floor it walks along it. A character that was sitting stands first ($6CF0)."
+   "text": "Command (two parameters, a row and a column): go to that place in the skool. The destination is kept at offsets $65 (row) and $66 (column). On another floor than the destination, the character first walks to a staircase and climbs it with $638C or $6390, and repeats: on each floor the stairs down start at columns $0C and $4D and the stairs up at $13 and $46, and which is taken depends on the walls that divide the top floor (column $39) and the middle floor (column $26). On the destination's floor it walks along it. A character that was sitting stands first ($6CF0)."
   },
   {
    "address": 25549,
@@ -8821,22 +8821,22 @@
   {
    "address": 25695,
    "type": "line",
-   "text": "Part of $63CD: the route from the top floor (row $9B), to the staircase at the left end ($0C) or the right ($4D), by which side of the wall the character is on."
+   "text": "Part of $63CD: the route from the top floor (row $9B) to the stairs down at the left end ($0C) or the right ($4D), by which side of the top floor's wall (column $39) the character is on."
   },
   {
    "address": 25749,
    "type": "line",
-   "text": "Unused: a zero byte between goto_route_top ($645F) and goto_route_bottom ($6496)."
+   "text": "Unused: a zero byte between goto_route_top ($645F) and goto_route_same_floor ($6496)."
   },
   {
    "address": 25750,
    "type": "line",
-   "text": "Part of $63CD: the route from the bottom floor (row $A9) to the staircase that leads up to the middle floor nearest the character, column $26 or $39."
+   "text": "Part of $63CD, when the character is already on the destination's row: at the destination's column, ends the command once its feet are together; on the bottom floor walks straight there; on the top and middle floors walks straight only when the character and the destination are on the same side of the floor's wall (column $39 on the top floor, $26 on the middle), and otherwise heads for the stairs ($63F6, $63F8) to go round by another floor."
   },
   {
    "address": 25802,
    "type": "line",
-   "text": "Unused: 8 zero bytes between goto_route_bottom ($6496) and scroll_right_8 ($64D2)."
+   "text": "Unused: 8 zero bytes between goto_route_same_floor ($6496) and scroll_right_8 ($64D2)."
   },
   {
    "address": 25810,
@@ -9226,12 +9226,12 @@
   {
    "address": 27748,
    "type": "line",
-   "text": "Counts down the four moves on the floor, then stands the boy (a column back, except Einstein) and makes $6C7C his routine."
+   "text": "Counts down the four moves on the floor, then stands the boy one column to the left (except Einstein, who stays where he is) and makes $6C7C his routine."
   },
   {
    "address": 27772,
    "type": "line",
-   "text": "Interrupting routine of a boy who needs a seat: walks along the row of chairs in the direction he faces, turning at the end ($6BF0), and sits at the first chair he reaches ($6B7D), whoever is on it."
+   "text": "Interrupting routine of a boy who needs a seat: walks along the row of chairs in the direction he faces, turning at the end ($6BF0), and sits at the first chair he reaches ($6B7D), whoever is on it. Only a boy facing left can sit: $6BF0 never finds a chair for one facing right, so he walks to the end of the row and turns first."
   },
   {
    "address": 27798,
@@ -9316,7 +9316,7 @@
   {
    "address": 28223,
    "type": "line",
-   "text": "The same test for the place D, E ($78AA and $7850 use it with a floor and column of their own)."
+   "text": "The same test for the place D, E, used by $7850 for where Eric is."
   },
   {
    "address": 28303,
@@ -9411,7 +9411,7 @@
   {
    "address": 28716,
    "type": "line",
-   "text": "First move of firing a catapult: the state is kept at offset $71 and the catapult raised (state + $38); $703D next."
+   "text": "First move of firing a catapult: the state is kept at offset $71 and the catapult raised (the state's facing bit, bit 7, kept and $38 added: Boy Wander standing at $30 goes to $38); $703D next."
   },
   {
    "address": 28733,
@@ -9486,7 +9486,7 @@
   {
    "address": 29023,
    "type": "line",
-   "text": "Draws character A on blackboard C at its next pixel column: the glyph's width and columns come from the font (width at $D900 + code, columns in the pages after), and each column is drawn into the tile graphics of the board's cells (pages $80 and $88), white pixels cleared out of the board's black ($7172), the cells marked for redrawing ($7087) and the board's column moved on. A line that is full is ended there."
+   "text": "Draws character A on blackboard C at its next pixel column: the glyph's width and columns come from the font (width at $D900 + code, columns in the pages after), and each column is drawn into the tile graphics of the board's cells (pages $80 and $88), the glyph's pixels cleared out of the board's ink ($7172), so the writing shows in the board's paper colour: white on the middle floor's west board (attribute $38), yellow on the other two ($30), the cells marked for redrawing ($7087) and the board's column moved on. A line that is full is ended there."
   },
   {
    "address": 29137,
@@ -9596,7 +9596,7 @@
   {
    "address": 29977,
    "type": "line",
-   "text": "Draws a box of 3 rows by 8 columns at the attribute address DE: its 24 attributes, then 24 pixel lines of 8 bytes, from HL (the logo at $EF00, the panel's labels at $EE00, a lines box from $EB00, the lesson box from $ED00)."
+   "text": "Draws a box of 3 rows by 8 columns at the attribute address DE: its 24 attributes, then 24 pixel lines of 8 bytes, from HL (the logo at $EF00, the panel's labels at $EE00, a lines box from $EB00, the lesson box from $ED00, a teacher's letter from $EC00, and the saved screen from $EA00 to put it back)."
   },
   {
    "address": 30039,
@@ -11656,7 +11656,7 @@
   {
    "address": 60672,
    "type": "line",
-   "text": "The lesson box at the bottom right of the screen: 24 attributes (white on blue) and 24 pixel lines; the teacher's name and the room are rendered into it at $ED30 and $ED80."
+   "text": "The lesson box at the bottom right of the screen: 24 attributes (cyan on black) and 24 pixel lines; the teacher's name and the room are rendered into it at $ED30 and $ED80."
   },
   {
    "address": 60896,
@@ -11976,7 +11976,7 @@
   {
    "address": 63056,
    "type": "line",
-   "text": "Key W: if Eric is standing on a floor at a blackboard (the top floor's at columns $2C-$2F, the middle floor's at $1C-$1F and $2B-$2E), he starts writing on it: bit 5 of $7FFB set, the board marked as his, its four-letter record cleared (at $7FA8, $7FAE or $7FB4) and his arm raised ($F693)."
+   "text": "Key W: if Eric is standing on a floor at a blackboard (the top floor's at columns $2C-$2F, the middle floor's at $1C-$1F and $2B-$2E), he starts writing on it: bit 5 of $7FFB set, the board marked as his, its record (at $7FA8, $7FAE or $7FB4) filled with the board's previous writer XOR $80: on a clean board four free slots ($80), on a board someone wrote on and nobody wiped four used ones, so nothing Eric types there is kept for the combination and his arm raised ($F693)."
   },
   {
    "address": 63123,
@@ -12006,7 +12006,7 @@
   {
    "address": 63270,
    "type": "line",
-   "text": "What Eric's raised hand reaches at row D, column E. In phase 2 (the shields flashing) and at the safe, row $A1, column $0A: each board Eric wrote on is compared with the combination ($7F9F-$7FA2, the letters taken as capitals), and if one matches the safe opens ($F8B4) and flashes. Otherwise a shield ($6DE2)."
+   "text": "What Eric's raised hand reaches at row D, column E. In phase 2 (the shields flashing) only the safe counts, row $A1, column $0A: each board Eric wrote on is compared with the combination ($7F9F-$7FA2, the letters taken as capitals), and if one matches the safe opens ($F8B4) and flashes; anywhere else nothing happens. In the other phases, a shield ($6DE2)."
   },
   {
    "address": 63346,
@@ -12256,7 +12256,7 @@
   {
    "address": 64493,
    "type": "line",
-   "text": "Command list $8A: stay put. No character's table names it; it is reached only from the list before it."
+   "text": "Command list $8A: stay put. Used by both pellets, whose lists never change, in 32 lessons."
   },
   {
    "address": 64496,
