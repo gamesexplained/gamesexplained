@@ -182,7 +182,8 @@ G.security = function (P) {
 
   // security_check ($E800)
   P.def(0xE800, 'security_check', function* (r) {
-    P.iff = false;
+    // P.inSecurity: the check is on the screen and waits for its answer (the page's "Type the code")
+    P.iff = false; P.inSecurity = true;
     mark = P.T;
     spend(4 + 10 + 10 + 7 + 4);
     P.io.out(0xFE, 0, P.T); spend(11);
@@ -307,13 +308,14 @@ G.security = function (P) {
             }
             spend(10 + 10 + 10);
             yield* flush();
-            P.iff = true;
+            P.iff = true; P.inSecurity = false;
             return { hl: 0xECC4, de: 0x80FF };
           }
           spend(7);
           if (out) { spend(10); continue retry; }
           spend(10 + 4);
           yield* flush();
+          P.inSecurity = false;
           return yield* wipe();
         }
       }

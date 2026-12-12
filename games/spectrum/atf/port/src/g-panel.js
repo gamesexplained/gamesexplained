@@ -36,6 +36,9 @@ G.panel = function (P) {
       if (a >= 0x20) {
         ix = (0xF2E5 + ((a - 0x20) << 3)) & 0xFFFF;
         const off = M[0xF2E4];
+        // the work for the page's clock: a character, its 8 lines each shifted off places, and
+        // the second byte written from a shift of 3
+        P.count('chars'); P.count('charShifts', 8 * off); if (off >= 3) P.count('charWide');
         for (let k = 0; k < 8; k++) {
           let d = M[ix], e = 0, h = 0x03, l = 0xFF;
           if (off) {
