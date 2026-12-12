@@ -28,7 +28,7 @@
   // window (overlaps_window) and is not the big picture (type $25): one being removed (bit 1 of
   // $20) goes (its status cleared and its byte at $68DB + $29 too, in page $68; then the creatures
   // of the lit areas are woken, spawn_seen, so another can take its slot) unless
-  // it is alive (alive_bits); one dead and not between $A0 and $C7 in its $00 is not drawn.
+  // it is alive (off_room); one dead and not between $A0 and $C7 in its $00 is not drawn.
   // Otherwise it is clipped to the window and drawn.
   P.def(0x8A90, 'draw_object', r => {
     const h = r.h, o = h << 8;
@@ -37,7 +37,7 @@
     if (M[o + 0x1C] === 0x25) return {};
     if (M[o + 0x20] & 2) {
       M[o + 0x20] &= ~2;
-      if (P.alive_bits({ h }).zf) {
+      if (P.off_room({ h }).zf) {
         M[o + 2] = 0;
         const a = M[o + 0x29];
         if (!a) return {};
@@ -45,7 +45,7 @@
         return P.spawn_seen({ h: 0x68 });
       }
     } else {
-      if (P.alive_bits({ h }).zf) return {};
+      if (P.off_room({ h }).zf) return {};
       const t = M[o];
       if (t >= 0xA0 && t < 0xC8) return {};
     }
@@ -143,10 +143,10 @@
     const de = P.screen_row_8828({ a: M[0x732A], e: M[0x732C] }).de;
     return P.copy_cell({ de });
   });
-  // alive_bits ($8E95): Z when bits 7 and 6 of the object's $20 are both set, or else bits 5
-  // and 4; alive_bits_a ($8E98) tests A.
-  P.def(0x8E95, 'alive_bits', r => P.alive_bits_a({ a: M[r.h << 8 | 0x20] }));
-  P.def(0x8E98, 'alive_bits_a', r => {
+  // off_room ($8E95): Z when bits 7 and 6 of the object's $20 are both set, or else bits 5
+  // and 4; off_room_a ($8E98) tests A.
+  P.def(0x8E95, 'off_room', r => P.off_room_a({ a: M[r.h << 8 | 0x20] }));
+  P.def(0x8E98, 'off_room_a', r => {
     const a = r.a;
     if ((a & 0xC0) === 0xC0) return { zf: true, a: 0xC0, l: a };
     return { zf: (a & 0x30) === 0x30, a: a & 0x30, l: a };

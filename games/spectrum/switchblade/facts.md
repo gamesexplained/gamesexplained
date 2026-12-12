@@ -105,6 +105,16 @@ The game pages only banks 0 and 4 in at `$C000`: `$7FFD` = `$10` and
 - A frame is stored as three-bit values, eight to three bytes
   (`unpack`, `$8BC8`); `unpack_mirror` turns a frame round through the
   table at `$7A00`.
+- The loading screen: the second loader (block 4, at `$609C`) draws
+  the SWITCHBLADE logo, 48 rows of 26 bytes from `$622B`, at rows 64 to
+  111 and columns 3 to 28, and LOADING, seven letters from a strip 59
+  bytes wide at `$673F`, at rows 120 to 126 and columns 12 to 18, every
+  attribute `$47`. The screen is black before block 5 loads and holds
+  the logo once it has; block 6 then loads over it at `$4000`. *live*
+  (SkoolKit 10.2's simulated load, `tap2sna.py`, stopped before blocks 5
+  and 6: the Graphics tab's drawing from those bytes is the same bitmap
+  as the second, byte for byte). The same strip holds COPYRIGHT GREMLIN
+  GRAPHICS 1991; where, if anywhere, the loader prints it is not traced.
 - Self-mapping: a room's cells belong to areas (`$6700`, bits 2-7). Only
   cells of lit areas are drawn; the rest are black (`hide_unseen`). As
   Hiro walks into a cell of an unlit area it is lit, drawn and its
@@ -122,16 +132,27 @@ The game pages only banks 0 and 4 in at `$C000`: `$7FFD` = `$10` and
 
 - **Hiro's energy** is `$20` (`$6642`). `lose_energy` (`$9615`) takes A
   from it unless the shield is up; at none he loses a life, the shield
-  goes up for `$AA` frames and the start values come back (10 bytes of
-  them, 7 once the final fight has begun). A creature's touch costs 4, a
-  type `$2D` touch 8, each frame of a hurt 2 (`hiro_touch`,
-  `count_hurt`). A fall of `$14` lines or more hurts by the height less
+  goes up for `$AA` frames and the start values come back from
+  `initial_vars`: 10 bytes, `$6642`-`$664B`, which takes away the
+  weapon and its throws; 7 bytes, keeping both, while a Medusa-type is
+  out in the room (`$9A59`, set by `spawn` for types `$25`-`$29` and
+  cleared when one dies or a room is entered). A creature's touch costs
+  4, a type `$2D` touch 8, each frame of a hurt 2 (`hiro_touch`,
+  `count_hurt`). While Hiro is mid-blow (`$5D34`) only a type `$2D`
+  touches him (`hiro_touch`). A fall of `$14` lines or more hurts by the height less
   `$11`, at most `$0E` (`land`). *port*
 - **Blows.** With bare hands (`$664B` 0) the blow is tested against
   every creature from a box one cell in front of Hiro at chest height
   (lower for the sweep) (`touches`, `hit_one`). With a weapon the move
   throws it (`hiro_attack`): its power comes from the meter, and each
-  throw costs one of `$6649` unless a bonus is out. *port*
+  throw costs one of `$6649` unless a Medusa-type is out in the room
+  (`$9A59`). A bare-handed blow's power is the move (`$69E1`, from
+  `$6650`: 1 punch, 2 high kick, 3 low sweep), because Hiro's own `$13`
+  is 0 (`hit_one`; 0 in all 293 saved moments of play); a thrown weapon's
+  is its template's byte 5 (3, 3, 1, 3, 0, 3, 3 for weapons 1 to 7,
+  types `$40`-`$46`), and weapon 5's 0 falls back to the move too.
+  Striking a type `$19` or `$1A` turns it into `$1C` or `$1D`
+  (`hit_one`, from `$5ED6` and `$5EDA`). *port*
 - **Things to pick up** are types below `$23` (`hiro_touch`). `reward`
   (`$98B6`): types below 7 points; 7-`$10` a letter of EXTRA or BONUS;
   `$11`-`$17` a weapon; `$18` a piece of the Fireblade; `$19`-`$1F`
@@ -153,6 +174,48 @@ The game pages only banks 0 and 4 in at `$C000`: `$7FFD` = `$10` and
   Medusa-type creature (types `$25`-`$29`, which make other creatures
   along their paths) guards the door; when it dies, the door goes
   (`enemy_dies`, `door_clear`). *port* (the door scenarios)
+- **Room 112** has a Medusa-type (`$28`) and a door creature (`$2A`)
+  and is not in the list at `$76D2`, so only the door creature's touch
+  (knock-back, `hiro_touch`) holds Hiro there; the guardian's death
+  kills the door creature as in the other three. **Room 8** is in the
+  list (column `$48`, side 1) and has neither, so its door never opens.
+  Guardians and door creatures are in rooms 39, 58, 93 and 112 and no
+  others (`test_maps.js`). A Medusa-type makes type `$2D` creatures as
+  steps of its path (`path_spawn`, `$947D`); no room lists one.
+- **Rewards in the rooms.** A room's list of things (`room_objects`)
+  lays ladders, ropes and blocks: kinds 0 to 5 by bits 5-7 of the
+  thing's byte, tiles `$19`, `$1A`, `$8C`, `$8C`, `$8D` and `$19` from
+  `thing_kinds` (`$7BD8`). Tile `$8C` is the block a blow or a thrown
+  weapon breaks (`block_kind`, `cell_pickup`), for 10 points (`$CE`);
+  the low five bits of its byte are the type that comes out
+  (`break_block`). Over the 127 rooms the lists hold 97 blocks and 128
+  ladders or ropes, and the lists of creatures 185 things that float in
+  (kinds below `$23`), the sixteen pieces of the Fireblade and the orbs
+  (`$20`-`$22`: 1,000, 2,000 and 5,000 points) among them. Type 6
+  (7,000 points, entry `$A2`) is in no room. (`test_maps.js`)
+- **Havok and the weapons.** Havok (type `$25`, energy 42 at `$5E13` in
+  room 123) loses energy only to thrown weapons: `hit_one` (`$970A`)
+  returns before the energy for a Medusa-type hit by Hiro himself (page
+  `$5D`), and a thrown weapon's power (its `$13`) comes off whatever the
+  weapon. *live* on the game's code (`port/test/havok.js`, from the saved
+  moment `r-13-14`, fire pressed four fiftieths in 24, energy and throws
+  kept full, 6,000 fiftieths): weapons 1, 2, 6 and 7 (the Fireblade)
+  took 3 a hit and won in 14 hits (at fiftieths 3,211, 371, 2,667 and
+  2,705); weapon 4 took 3 a hit and left him 6 after 12 hits; weapons 3
+  and 5 took 1 a hit and left 12 and 13; the fists, a high kick held
+  twelve fiftieths in 24, took nothing. The moment has no piece of the
+  Fireblade (`$664E` 0), so the wins with weapons 1, 2 and 6 are wins
+  without it; only `blade_piece` and `panel_fragments` read `$664E`
+  (every instruction naming `$6640`-`$6656` checked).
+- **Room 122.** Rooms 122 (row 19, column 19) and 123 point at the same
+  record, `$CF88` (`room_pointers`). Room 122 has no room above it or to
+  its left, and room 123's door, at column 52 on its left, never opens:
+  room 123 has no door creature, so Havok's death ends the game
+  (`enemy_dies`). Put in room 122 by hand, the game draws the surface's
+  sky round it (`rubble`, `$A039`, for every room but 123) and the
+  face with the panel's strings above and below it, which only the way
+  into room 123 clears (`final_room_in`). *live* (screens saved in
+  `reference/room-122.png` and `room-123.png` from the game's code)
 - **The end.** In room `$7B` (123) the big creature, type `$25`, is a
   Medusa-type too; when it dies with no door creature left, the game is
   won (`$6652` 1), 20,000 points for each life left, then the picture
@@ -250,6 +313,12 @@ elsewhere that said the same (`hiro_free`, `head_probe`, `set_tune`,
 (`layer_patterns_data`, `rubble_rows`, `meter_bar`, `draw_object`). The
 listing has not had a full audit.
 
+After the sample, the widgets of the Map, Graphics and Discoveries tabs
+showed two more comments wrong, and both were corrected: `animate`,
+where a creature with no list of frames shows its frame `$0A` held for
+`$0C`, and `rubble` (`$A039`), which draws the surface's open sky over
+rubble, read as a cave's roof and floor.
+
 ## Live tests
 
 The Play tab is a port: every routine of the game written again in
@@ -281,3 +350,32 @@ registers and the writes to the ULA and the AY).
 - `test_play.js`, beside the page, runs the published page in node in
   CI: the menu, the title and its music, a game started, Hiro run, jumped
   and striking, and P pausing.
+
+### The other tabs
+
+Each tab's widgets run the port's own files, the same bytes as
+`play.html` (`kit/scripts/port_check.js`, `sameBlock`), and each has its
+own test beside the page, run in CI on the listings and the ROM excerpt
+alone:
+
+- `test_maps.js` (Map, and the Discoveries tab's SLOPPY rooms): each of
+  the 127 rooms entered by the port and by the game's own `enter_room`
+  (`$95C3`) gives the same screen and the same lists of things and
+  creatures, 127 of 127; the doors' rooms and the sixteen rooms with a
+  piece of the Fireblade are read from the same bytes.
+- `test_graphics.js` (Graphics): the 360 frames of the 23 sets unpacked
+  by the page as by the port's `unpack`; each set's count against where
+  the next begins; the creatures' kinds against the rooms' lists; the
+  six screens of the 128's story against `intro_pages` run on the
+  game's code.
+- `test_music.js` (How it works, Music and Sound): the page's player
+  against `sound_requests` on the game's code, every write to the AY,
+  call by call: tune 0 for 8,509 calls, tune 1 for 10,104 and tune 2 for
+  146, the same; each of the 14 effects the same, and silent after.
+- `test_frame.js` (How it works, one frame and the combat meter): the
+  first frame of a game from `start_game` to the second pass of
+  `main_loop`, 0 of 49,152 pixels and 0 of 768 attributes different;
+  the meter's widget against `frame_timers` for 1,080 settings (rate 1
+  to 3, least 0 to 16, fire held 1 to 40 fiftieths), the same blow and
+  meter each time.
+

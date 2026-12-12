@@ -67,7 +67,7 @@
     M[y + 0x20] &= 0xFE;
     P.object_box({ iy: y });
     if (M[y + 0x1C] === 0x25) { yield* P.big_object({ iy: y }); return keep; }
-    if (P.alive_bits_a({ a: M[0x69DD] }).zf) return keep;
+    if (P.off_room_a({ a: M[0x69DD] }).zf) return keep;
     const t = M[y];
     if (t >= 0xA8 && t < 0xC8) return keep;
     P.draw_rows({ bc: 0x898C });

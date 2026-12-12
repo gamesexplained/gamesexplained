@@ -918,7 +918,7 @@
   });
   // animate ($9BB6): an object with no counter running (obj_busy) and not dead (bit 7 of $10;
   // bit 6 becomes bit 7) asks to be redrawn and takes its next frame: none ($06 0) its frame
-  // $0C; falling its frame $0A; climbing the ladder frames at $7AFB by its line; else its frames
+  // $0A, held for $0C; falling its frame $0A; climbing the ladder frames at $7AFB by its line; else its frames
   // from its $05/$06 list by $25, the frame time $0C (doubled when the operand at $9BE9 has bit 7).
   P.def(0x9BB6, 'animate', r => {
     const o = r.h << 8;

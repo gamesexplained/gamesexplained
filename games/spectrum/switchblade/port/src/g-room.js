@@ -65,10 +65,10 @@
     return P.enter_room({ iy: 0x5D00 });
   });
   // enter_room ($95C3): the room above ($6BDC; 0 at the map's top) and this one ($6BDD) found on
-  // the map (room_number), the final room's own data moved in (final_room_in), the room built
-  // (build_room), its areas, things and creatures read (room_objects), the cells of its unlit
-  // areas hidden (hide_unseen), the creatures of its lit areas woken (spawn_seen) and the shield
-  // made again when it was up ($6651).
+  // the map (room_number), in the final room strings moved out to blank the big picture's margins
+  // (final_room_in), the room built (build_room), its areas, things and creatures read
+  // (room_objects), the cells of its unlit areas hidden (hide_unseen), the creatures of its lit
+  // areas woken (spawn_seen) and the shield made again when it was up ($6651).
   P.def(0x95C3, 'enter_room', r => {
     let a = M[0x69DF];
     if (a) a = P.room_number({ a: a - 1, b: 0 }).a;
@@ -100,15 +100,16 @@
     return { a: 0, zf: true };
   });
   // set_tune ($5FC0): tune A asked for ($8452); in the final room ($7B) Hiro is put back in the
-  // room before it and the final room's data moved out (final_room_out).
+  // room before it and the strings final_room_in moved put back (final_room_out).
   P.def(0x5FC0, 'set_tune', r => {
     ST(0x8452, r.a);
     if (M[0x6BDD] !== 0x7B) return { zf: false };
     M[0x6BDD] = 0x7A;
     return P.final_room_out({});
   });
-  // final_room_in ($5FD4): the final room keeps its own room bits and its own creatures' list: 96
-  // bytes from $7F1D to $6E00 and 144 from $80EB to $6D00, each place it came from cleared;
+  // final_room_in ($5FD4): blank lines round the big creature's picture: the panel's Fireblade
+  // strings (96 bytes from $7F1D) moved to $6E00 and the strings from $80EB (144 bytes) to $6D00,
+  // over the rooms' bits there, each place they came from cleared;
   // final_room_out ($5FCB) moves them back (the EX DE,HL written at $5FEE and $5FF7 swapping the
   // ends) and sets $878F to $FF.
   P.def(0x5FCB, 'final_room_out', () => { M[0x878F] = 0xFF; return moveFinal(0xEB); });
@@ -264,7 +265,7 @@
             r.a = (pop() - 1) & 255;
           } while (r.a);
           pc = 0x9FD6; continue;
-        // rubble ($A039), kind 4: a cave's roof and floor. The top six rows coloured $20, rows 0-3
+        // rubble ($A039), kind 4: the surface, an open sky over rubble. The top six rows coloured $20, rows 0-3
         // of layer $6800 tiles $33-$36, row 4 the 20 bytes at $74F5 + the room, a $37 and a $43
         // set in it by the room's number, row 5 rubble ($3B + 1-3), and a row of rubble on layer
         // $6B00 below ($80 + 1-3), solid and coloured. The rubble's pieces are the ROM's bytes from

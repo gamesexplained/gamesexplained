@@ -1,0 +1,1231 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchblade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.sb-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.sb-card{background:#000;border-radius:6px;padding:10px 6px 8px;text-align:center;color:#d7d7d7;font-family:var(--fm);font-size:11.5px;line-height:1.35;display:flex;flex-direction:column;justify-content:flex-end}
+.sb-card canvas{display:block;margin:0 auto 8px;image-rendering:pixelated}
+.sb-card b{color:#fff;font-weight:500}
+.sb-strip{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:#000;border-radius:6px;padding:14px}
+.sb-strip figure{margin:0;color:#d7d7d7;font-family:var(--fm);font-size:11.5px;text-align:center}
+.sb-strip canvas{image-rendering:pixelated;display:block;margin:0 auto 6px;max-width:100%}
+.sb-tiles{width:100%;height:auto;image-rendering:pixelated;display:block;background:#000;border-radius:6px}
+.sb-wide{width:100%;max-width:576px;height:auto;display:block;margin:0 auto;image-rendering:pixelated;background:#000}
+.sb-face{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;background:#000;border-radius:6px;padding:16px}
+.sb-face figure{margin:0;text-align:center;color:#d7d7d7;font-family:var(--fm);font-size:11.5px}
+.sb-face canvas{display:block;margin:0 auto 6px;image-rendering:pixelated}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1991 · Gremlin Graphics</p>
+  <h1>Switchblade</h1>
+  <p class="sub">Every creature, every frame of Hiro and every tile, drawn from the game's own bytes. The pictures have no colour of their own: they take the colours of the cells they cross.</p>
+</header>
+<main class="wrap">
+<section>
+  <p class="fig">01 · The creatures</p>
+  <h2 class="t">Every kind of creature, moving as the game moves it</h2>
+  <p class="lede">Each kind of creature the rooms list, and the one the guardians send out, stepping through its own list of frames at its own speed. Under each is its type number, what killing it scores, how many rooms have one and what its touch does to Hiro.</p>
+  <div class="plate"><div class="sb-cast" id="sb-cast"></div>
+  <p class="cap">Each creature's template (found through the table at <code>$7200</code>) names its frame set, the list of frames it steps through and how long the game holds each frame, in fiftieths of a second (<code>animate</code>, <code>$9BB6</code>). A creature whose list is empty holds a single frame. The frames are drawn white on black, because in play a creature takes the colours of the cells it crosses.</p></div>
+  <p>A creature is drawn into a buffer of the room's cells before the cells go to the screen, so it has no colour of its own. Its frame is a row of columns three pixels wide. Each pixel row of a column is a value of three bits, and three bytes hold eight values (<code>unpack</code>, <code>$8BC8</code>). Before a value goes into the buffer, the buffer is cleared through the outline masks at <code>$6F00</code>. Each mask clears the value's pixels and the pixels beside them, and the masks of the values above and below clear the rows next to it too (<code>unpack_masked</code>, <code>$8C0A</code>). So a creature has a black edge against the wall behind it. A creature facing the other way is the same frame turned round through the table at <code>$7A00</code>.</p>
+  <p>The frame sets come in three sizes. Set 1 holds 47 frames of twelve pixels by sixteen lines for the small creatures. Set 2 holds ten frames of 24 by 32 for the four big creatures, each worth 5,000 points. Set 3 holds 51 frames of twelve by 32 for the tall creatures, and Hiro's walk is in it too. Havok, type <code>$25</code>, is the exception: his frame set has no frames, and the game draws his face itself (section 06).</p>
+  <p>A touch costs Hiro 4 energy, or 8 from type <code>$2D</code>, unless his shield is up (<code>hiro_touch</code>, <code>$9801</code>). Most creatures knock him back. Types <code>$37</code> to <code>$3D</code> catch him and hold him instead, and the touch of <code>$3E</code> and <code>$3F</code> does nothing. Type <code>$2D</code> is in no room's list: a guardian or Havok makes one as a step of its path (<code>path_spawn</code>, <code>$947D</code>), drawn from the thrown weapons' frames. Types <code>$2E</code> to <code>$31</code> share their frames, timing, points and energy, and differ in three later bytes of their templates.</p>
+  <p>The booklet names eleven creatures by their points: Spikelice 50; Cybats, Mansnakes and Spidorbs 100; Crestheds 200; Reptilons and Scorpoids 250; Flamehogs, Kobras and Striders 300; Razorbs 350. Here only type <code>$2B</code> is worth 50, only <code>$37</code> 200 and only <code>$2C</code> 350.</p>
+  <p>Type <code>$36</code> has a blank frame. It stays hidden until Hiro comes within its reach (<code>trap</code>, <code>$93A8</code>), then shows itself through an animation of its own from the list at <code>$7BB5</code>: thirty steps of seven fiftieths of a second, through three frames.</p>
+</section>
+<section>
+  <p class="fig">02 · Hiro</p>
+  <h2 class="t">Hiro walks on six frames, and each of his three blows has a frame set of its own</h2>
+  <p class="lede">His walk plays from the list in his template. The punch, the high kick and the low sweep play from lists of their own, each in a frame set fifteen, eighteen or twenty-one pixels wide, wider than his walk to fit an arm or a leg held out.</p>
+  <div class="plate"><div class="sb-strip" id="sb-hiro"></div>
+  <p class="cap">First, Hiro's walk: frames 37 to 42 of set 3, each held for three fiftieths of a second, from his template at <code>$65CA</code>. Then the three blows, each played from its list: the punch (<code>$7A46</code>, set 4, six steps of two fiftieths), the high kick (<code>$7ACE</code>, set 5, eight steps of three) and the low sweep (<code>$7ADB</code>, set 6, eight steps of three). A list holds its length, the frame time, two offsets across and the frame set, then a frame for each step. Last, every frame of sets 4, 5 and 6, the blows' among them.</p></div>
+</section>
+<section>
+  <p class="fig">03 · Weapons and points</p>
+  <h2 class="t">Thrown weapons and points figures are small frames of their own</h2>
+  <p class="lede">Sets 7 and 8 hold the weapons Hiro throws, turning as they fly. Set 9 holds the points figures a beaten creature leaves behind, and one more thrown weapon.</p>
+  <div class="plate"><div class="sb-strip" id="sb-small"></div>
+  <p class="cap">Sets 7 (22 frames, six pixels by eight lines), 8 (ten frames, nine by eight) and 9 (ten frames, fifteen by eight). The table of frame sets at <code>$6082</code> has five bytes for each: the width in half-columns, the height, the bytes a frame takes and the address of its first frame. The weapons' templates at <code>$5F82</code> name their sets: type <code>$46</code> flies as frame 9 of the points figures' set. The <a href="discoveries.html">Discoveries tab</a> draws each of Hiro's seven weapons as it flies, and set 9's 7,000 is the points of a reward type that no room holds.</p></div>
+</section>
+<section>
+  <p class="fig">04 · Messages and the title</p>
+  <h2 class="t">The messages and the title's letters are frames too</h2>
+  <p class="lede">EXTRA LIFE, BONUS POINTS, PAUSE GAME and GAME OVER are the four frames of set 10. The GREMLIN logo is set 11, and the twelve sets after it are the strokes the title's SWITCHBLADE is put together from.</p>
+  <div class="plate"><div class="sb-strip" id="sb-title"></div>
+  <p class="cap">Sets 10 to 23. PAUSE GAME shows while P holds the game (<code>pause</code>, <code>$6682</code>). In the attract mode the strokes fly into place one at a time: each is an object made from seven bytes of the list at <code>$7600</code> (<code>attract_cast</code>, <code>$A7D7</code>), with its place, its frame set and the step it moves by.</p></div>
+</section>
+<section>
+  <p class="fig">05 · The tiles</p>
+  <h2 class="t">The rooms are built from 174 tiles</h2>
+  <p class="lede">Every tile the room builder lays, twelve pixels by sixteen lines, in the order the rooms' records number them.</p>
+  <div class="plate"><canvas class="sb-tiles" id="sb-tiles" width="780" height="204" aria-label="The 174 tiles"></canvas>
+  <p class="cap">Tiles 1 to 174 from <code>$D104</code>, 24 bytes each, in the same three-pixel columns as the creatures (<code>tile_addr</code>, <code>$8EA3</code>), drawn white on black. A room gives each cell its colours separately, from its byte at <code>$6C00</code>. The <a href="levels.html">Map tab</a> shows them laid in every room.</p></div>
+</section>
+<section>
+  <p class="fig">06 · Havok</p>
+  <h2 class="t">Havok's face is a plain picture, drawn 80 lines tall</h2>
+  <p class="lede">The face is 48 pixels wide and 61 lines tall, stored a byte at a time with no mask. The game draws 80 lines, so the lines above and below the face come from the bytes stored next to it.</p>
+  <div class="plate"><div class="sb-face" id="sb-face"></div>
+  <p class="cap">Left, the 366 bytes from <code>$7F7D</code>, six to a line. Right, the 80 lines <code>draw_big</code> (<code>$8769</code>) copies from <code>$7F23</code>, as the game's memory holds them before the final room: the panel's strings are still above and below the face.</p></div>
+  <p>The final room clears those strings out of the way before it draws the face. <code>final_room_in</code> (<code>$5FD4</code>) moves the 96 bytes of the panel's Fireblade strings above the face to <code>$6E00</code>, and the 144 bytes below it (the name cursor's string, the score page's headings and the first high scores) to <code>$6D00</code>, and clears where they were. So the 80 lines show the face with blank lines round it. The game puts the strings back when the game ends (<code>final_room_out</code>, <code>$5FCB</code>). When Havok's line on the screen (his <code>$00</code>) is a multiple of eight, <code>draw_big</code> starts four lines further on, at <code>$7F3B</code>, so the face is drawn four lines higher.</p>
+</section>
+<section>
+  <p class="fig">07 · The story</p>
+  <h2 class="t">The 128 tells the story in six screens before every game</h2>
+  <p class="lede">Step through the story as the game draws it. Its pictures are built from glyphs of their own, kept with the sound driver in the 128's bank 4.</p>
+  <div class="plate">
+  <div class="pick"><a class="step" id="sb-sprev" aria-label="Previous screen">‹</a><select id="sb-spick" aria-label="Screen"></select><a class="step" id="sb-snext" aria-label="Next screen">›</a></div>
+  <canvas class="sb-wide" id="sb-story" width="288" height="224" aria-label="A screen of the story"></canvas>
+  <p class="cap">The game's story routine (<code>intro_pages</code>, <code data-part="bank-04">$D3D0</code> in bank 4), written again in JavaScript and run on the game's bytes. Each picture is the screen at a point where the game waits for fire. The texts start at <code data-part="bank-04">$D4CB</code>, and the 125 glyphs the pictures are built from at <code data-part="bank-04">$D991</code>.</p></div>
+  <p>A 48K Spectrum shows an older version of the same story once, after loading, from code the 128 never runs (<code>$5D4F</code>). The 128 shows this one before every game.</p>
+</section>
+<section data-part="">
+  <p class="fig">08 · Loading</p>
+  <h2 class="t">The loading screen is the SWITCHBLADE logo in white on black</h2>
+  <p class="lede">Once the game's main block is in, the loader draws the SWITCHBLADE logo and the word LOADING, and they stay while the next block starts to load.</p>
+  <div class="plate"><canvas class="sb-wide" id="sb-load" width="256" height="192" aria-label="The loading screen"></canvas>
+  <p class="cap">Drawn from the bytes the second loader carries, the tape's fourth block, loaded at <code>$609C</code>: the logo is 48 rows of 26 bytes from <code>$622B</code>, and LOADING is seven letters cut from a strip at <code>$673F</code>. Every cell is bright white ink on black paper.</p></div>
+  <p>Until the game's main block has loaded, the screen stays black. The next block, the start-up code, loads straight onto the screen at <code>$4000</code>, so the logo breaks up into stray pixels as it arrives.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/spectrum.js"></script>
+<!-- port core.js g-text.js g-irq.js g-sound.js -->
+<script>
+/* port/src/core.js */
+// Switchblade's port: P, the game's routines on the game's memory. Each group of routines is a
+// file of its own that adds its functions to P (SBGroups); this makes P and installs them.
+//
+// The conventions every routine keeps:
+// - P.M is the 64 KB the Z80 sees, read and written at the game's addresses, self-modified
+//   operands included; P.mem keeps the 128's eight banks behind it (Banks below): a write to
+//   $7FFD through P.io.out pages a bank in at $C000, copying the one leaving out and the one
+//   arriving in. The game pages only bank 0 (its own code and data) and bank 4 (the sound driver).
+// - P.io is the machine around the processor: in(port), out(port, v) (the keyboard, the ULA's
+//   border and beeper, $7FFD's paging, the AY's register select and data), irqByte(a) and
+//   store(a, v).
+// - A routine is P.<its listing label>(r): r holds the registers it is entered with, and it
+//   returns the registers its callers read. The registers are a, f, b, c, d, e, h, l, ix, iy and
+//   af_, bc_, de_, hl_; a pair may also be given and read as bc, de or hl, and a flag as zf, cf,
+//   sf or pf, a boolean. That is the tests' stand-in's form (port/test/standin.js), so the game's
+//   own code can stand in for any routine not yet written (in the tests only). A place entered
+//   from elsewhere that is not a label is a function of its own, named by its routine and its
+//   address.
+// - A routine that waits (a HALT, a loop polling the frame counter or the keys), or calls one that
+//   does, is a generator: it yields where time passes, as kit/spectrum/lockstep.js describes
+//   ({ halt: true } after a HALT, a bare yield for each turn of a polling loop, { cp: a } at a
+//   checkpoint of the main loop), and is called with yield*. P.GEN lists them.
+// - The game's jumps out of the middle of play (a game over, a quit) reset the stack and jump to
+//   the title: the port throws P.goto(a), and P.program (g-title.js) catches it and goes on at a.
+// - A byte the interrupt writes and the main program reads is read through P.irqByte(a): on the
+//   page that is M[a]; in the lockstep it is what the game's code read there.
+(function (root) {
+'use strict';
+const G = root.SBGroups = root.SBGroups || {};
+
+// The 128's banks behind P.M (kit/spectrum/machine.js's Banks128, for the page).
+class Banks {
+  constructor(ram, banks, paged = 0) {
+    this.ram = ram;
+    this.store = [];
+    for (let n = 0; n < 8; n++) this.store.push(banks && banks[n] ? Uint8Array.from(banks[n]) : new Uint8Array(0x4000));
+    this.paged = paged & 7;
+    this.shift = this.paged === 5 ? 0x8000 : this.paged === 2 ? 0x4000 : 0;
+  }
+  page(n) {
+    n &= 7;
+    if (n === this.paged) return;
+    if (!this.shift) this.store[this.paged].set(this.ram.subarray(0xC000));
+    this.paged = n;
+    this.shift = n === 5 ? 0x8000 : n === 2 ? 0x4000 : 0;
+    if (this.shift) this.ram.copyWithin(0xC000, 0xC000 - this.shift, 0x10000 - this.shift);
+    else this.ram.set(this.store[n], 0xC000);
+  }
+  alias(a) { return a >= 0xC000 ? a - this.shift : a; }
+  bank(n) {
+    n &= 7;
+    if (n === 5) return this.ram.subarray(0x4000, 0x8000);
+    if (n === 2) return this.ram.subarray(0x8000, 0xC000);
+    if (n === this.paged) return this.ram.subarray(0xC000);
+    return this.store[n];
+  }
+}
+
+function makePort(M, io, opts = {}) {
+  const P = { M, GEN: new Set(), CODE: {}, CODE4: {} };
+  P.goto = a => ({ goto: a, toString: () => 'to $' + a.toString(16).toUpperCase() });
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.mem = opts.mem || null;
+  // counts of the work inside routines whose length varies, for the page's pacing
+  P.N = { byte: 0, row: 0, cell: 0, glyph: 0, spr: 0, tile: 0 };
+  P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
+  P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
+  // the game's EI where it first turns the interrupts on (the hand-over leaves them off): the page's
+  // clock runs no interrupt until then (page/runtime.js); the lockstep follows the game's own
+  P.ei = () => { if (IO.ei) IO.ei(); };
+  P.w = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  P.setw = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  // name a routine: its address, its function; a generator is listed in GEN. An address at $C000
+  // up is bank 4's (the sound driver) unless bank4 is false.
+  P.def = (a, name, f, bank4) => {
+    P[name] = f;
+    (a >= 0xC000 && bank4 !== false ? P.CODE4 : P.CODE)[a] = name;
+    if (f.constructor.name === 'GeneratorFunction') P.GEN.add(name);
+    return f;
+  };
+  const nameAt = a => (a >= 0xC000 && P.mem && P.mem.paged === 4 ? P.CODE4[a] : P.CODE[a]);
+  P.jump = (a, r) => {
+    const name = nameAt(a);
+    if (name && P.GEN.has(name)) throw new Error('P.jump: $' + a.toString(16) + ' waits; jumpGen it');
+    if (name && P[name]) return P[name](r || {});
+    if (P.at) return P.at(a, r || {});
+    throw new Error('the port has no routine at $' + a.toString(16));
+  };
+  P.jumpGen = function* (a, r) {
+    const name = nameAt(a);
+    if (name && P.GEN.has(name)) return yield* P[name](r || {});
+    return P.jump(a, r);
+  };
+  const only = opts.only || null;
+  for (const name of Object.keys(G)) if (!only || only.includes(name)) G[name](P);
+  if (opts.standIn) opts.standIn(P);
+  return P;
+}
+root.SBPort = { makePort, Banks };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-text.js */
+// The screen's simple routines: the waits on the title, the clears, and the text printer with its
+// font at $7BE5 ($8330-$844F).
+(function (root) {
+'use strict';
+(root.SBGroups = root.SBGroups || {}).text = P => {
+  const M = P.M;
+
+  // wait_title ($831A): the title's objects run for a while (message_start with A = 4), then
+  // up to $28 times five frames for fire; Z when fire was pressed.
+  P.def(0x831A, 'wait_title', function* () {
+    yield* P.message_start({ a: 4 });
+    return yield* P.wait_fire({});
+  });
+  // $831F: H = $28 turns; $8321: H turns as given. Five frames a turn, fire checked first.
+  P.def(0x831F, 'wait_fire', function* () { return yield* P.wait_fire_turns({ h: 0x28 }); }, false);
+  P.def(0x8321, 'wait_fire_turns', function* (r) {
+    let h = r.h;
+    for (;;) {
+      const z = P.read_controls({}).zf;
+      P.ei();
+      for (let b = 5; b; b--) yield { halt: true, at: 0x8328 };
+      if (z) return { zf: true, h, b: 0 };
+      h = (h - 1) & 255;
+      if (h) continue;
+      return { zf: false, h: 0xFF, b: 0 };
+    }
+  }, false);
+
+  // delay ($8330): a busy wait of $6000 turns; $8333 one of BC turns, 26 T-states each.
+  P.def(0x8330, 'delay', function* () { return yield* P.delay_bc({ bc: 0x6000 }); });
+  P.def(0x8333, 'delay_bc', function* (r) {
+    let bc = r.bc !== undefined ? r.bc : r.b << 8 | r.c;
+    bc = (bc - 1) & 0xFFFF;
+    const n = bc ? bc : 0x10000;
+    yield { tstates: n * 26 };
+    return { bc: 0, b: 0, c: 0, a: 0 };
+  });
+
+  // cls ($8339): the bitmap cleared and every attribute set to A; attrs_fill ($834A) the
+  // attributes alone.
+  P.def(0x8339, 'cls', r => {
+    P.attrs_black({});
+    M.fill(0, 0x4000, 0x5800);
+    P.N.byte += 0x1800;
+    return P.attrs_fill({ a: r.a });
+  });
+  P.def(0x834A, 'attrs_fill', r => {
+    M.fill(r.a & 255, 0x5800, 0x5B00);
+    P.N.byte += 0x300;
+    return { hl: 0x5AFF, de: 0x5B00, bc: 0 };
+  });
+  P.def(0x8357, 'attrs_black', () => P.attrs_fill({ a: 0 }));
+  // attrs_rows_1_22 ($835A): rows 1 to 22 of the attributes set to A.
+  P.def(0x835A, 'attrs_rows_1_22', r => {
+    M.fill(r.a & 255, 0x5820, 0x5AE0);
+    P.N.byte += 0x2C0;
+    return { hl: 0x5ADF, de: 0x5AE0, bc: 0 };
+  });
+
+  // print_panel_texts ($8365): the score and lives line at $6657, then the EXTRA and BONUS line.
+  P.def(0x8365, 'print_panel_texts', () => { P.print_string({ hl: 0x6657 }); return P.print_colour_string({}); });
+  // print_colour_string ($836B): the string at $6667; print_string_tall ($836E) any string at HL,
+  // its letters a row taller: one row of each drawn twice and the font's blank bottom row left
+  // out. A string on a character boundary repeats the fifth row (the operand at $8411 0), any
+  // other the last row above the boundary (the operand at $841D 0).
+  P.def(0x836B, 'print_colour_string', () => P.print_string_tall({ hl: 0x6667 }));
+  P.def(0x836E, 'print_string_tall', r => {
+    const hl = r.hl;
+    M[(M[hl] & 7) ? 0x841D : 0x8411] = 0;
+    return P.print_string({ hl });
+  });
+  // print_string ($837B): a record at HL: the row in pixels, the column in half-characters, the
+  // attribute of the lower cell ($8436), the attribute of the upper ($83FB), then characters
+  // until a 0. A code from $20 is a letter of the font at $7BE5, one below moves on by that many
+  // bytes of the screen, $FF starts a new line eight rows below. At the 0 the four operands go
+  // back to $FF.
+  P.def(0x837B, 'print_string', r => {
+    let hl = r.hl;
+    let b = M[hl], c = M[hl + 1];
+    M[0x8436] = M[hl + 2];
+    M[0x83FB] = M[hl + 3];
+    hl += 4;
+    let de = P.text_pos({ b, c }).de;
+    for (;;) {
+      const a = M[hl]; hl = (hl + 1) & 0xFFFF;
+      if (a === 0) {
+        M[0x8436] = M[0x83FB] = M[0x841D] = M[0x8411] = 0xFF;
+        return { a: 0xFF, hl, de };
+      }
+      if (a === 0xFF) { de = P.text_pos({ b: M[0x83C7], c: M[0x83C6] }).de; continue; }
+      if (a < 0x20) { de = (de + a) & 0xFFFF; continue; }
+      de = P.print_char({ hl: 0x7BE5 + (a - 0x20) * 8, de }).de;
+      P.N.glyph++;
+    }
+  });
+  // text_pos ($83CD): DE, the screen address of pixel row B and half-column C (the column is
+  // C / 2); the row eight below is kept at $83C7 with C at $83C6 for the glyph $FF. $83E6 is the
+  // next character row's address, row B in characters.
+  P.def(0x83CD, 'text_pos', r => {
+    M[0x83C6] = r.c; M[0x83C7] = (r.b + 8) & 255;
+    const c = r.c >> 1, b = r.b;
+    const d = 0x40 + ((b >> 3) & 0x18) + (b & 7) & 255;
+    const e = ((b >> 3 & 7) << 5) + c & 255;
+    return { de: d << 8 | e, d, e, b: b >> 3, c, a: e };
+  });
+  P.def(0x83E6, 'next_char_row', r => {
+    const b = (r.b + 1) & 255, c = r.c;
+    const d = ((b & 0xF8) + 0x40) & 255, e = (((b & 7) << 5) + c) & 255;
+    return { de: d << 8 | e, d, e, b, c, a: e };
+  }, false);
+  // print_char ($83F9): the eight rows at HL drawn down from DE, carried into the cell below when
+  // DE is not at a cell's top row, each cell coloured from the operands; DE + 1 after.
+  P.def(0x83F9, 'print_char', r => {
+    let hl = r.hl, de = r.de;
+    const de0 = de;
+    P.attr_of({ a: M[0x83FB], de });
+    let c = (de >> 8) & 7, b = 8 - c;
+    for (; b; b--) {
+      M[de] = M[hl]; hl = (hl + 1) & 0xFFFF; de = (de + 0x100) & 0xFFFF;
+      if (b === 4 && M[0x8411] === 0) hl = (hl - 1) & 0xFFFF;
+    }
+    if (c) {
+      if (M[0x841D] === 0) { c++; hl = (hl - 1) & 0xFFFF; }
+      let e = (de & 255) + 0x20, d = de >> 8;
+      if (e < 256) d = (de0 >> 8) & 0xF8;
+      de = (d << 8 | (e & 255)) & 0xFFFF;
+      for (b = c; b; b--) { M[de] = M[hl]; hl = (hl + 1) & 0xFFFF; de = (de + 0x100) & 0xFFFF; }
+      P.attr_of({ a: M[0x8436], de });
+    }
+    return { de: (de0 + 1) & 0xFFFF };
+  });
+  // attr_of ($843D): attribute A put in the cell of screen address DE, unless A is $FF.
+  P.def(0x843D, 'attr_of', r => {
+    const de = r.de;
+    if ((r.a & 255) !== 0xFF) M[(((de >> 8) >> 3 & 3) | 0x58) << 8 | (de & 255)] = r.a;
+    return {};
+  });
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-irq.js */
+// The interrupt and what it does each frame: the frame counter, the objects' timers, the pause
+// key, the controls and the combat meter, and the calls into the 128's sound driver in bank 4
+// ($8456-$85E0).
+(function (root) {
+'use strict';
+(root.SBGroups = root.SBGroups || {}).irq = P => {
+  const M = P.M;
+
+  // irq ($8456): every frame, through IM 2's table at $FE00 and the JP at $FDFD. The frame's
+  // timers run while the operand at $845F is 0 (in play), then the sound driver.
+  P.def(0x8456, 'irq', function () {
+    if (M[0x845F] === 0) P.frame_timers({});
+    P.sound_irq({});
+  });
+
+  // frame_timers ($8472): the frame counter (the word at $8473, LD HL's operand) counts on; each
+  // active object's timers count down: the byte at $1D to 0, and unless the game is paused the
+  // word at $1E, which sets bit 5 of $10 when it runs out (and clears $6651 for slot $65). P held
+  // pauses ($664C bit 7). Then the controls: the byte read is kept at $850D for read_direction;
+  // fire held charges the combat meter ($6645) by the rate at $6644 up to $20, or ends the game
+  // over's wait (bit 6 of $6652 set: bit 7 set too); fire let go strikes: the meter falls back to
+  // its least ($6647), and when Hiro is free the meter he let go at goes to $69E3 and the move to
+  // $6650: 1 a punch (below 9), 2 a high kick (below $19), 3 a low sweep.
+  P.def(0x8472, 'frame_timers', r => {
+    P.setw(0x8473, P.w(0x8473) + 1);
+    for (let h = 0x5D; h < 0x67; h++) {
+      const s = h << 8;
+      if (!(M[s + 2] & 1)) continue;
+      if (M[s + 0x1D]) M[s + 0x1D]--;
+      if (M[0x664C] & 0x80) continue;
+      let de = M[s + 0x1E] | M[s + 0x1F] << 8;
+      if (!de) continue;
+      de = (de - 1) & 0xFFFF;
+      M[s + 0x1F] = de >> 8; M[s + 0x1E] = de & 255;
+      if (de) continue;
+      M[s + 0x10] |= 0x20;
+      if (h === 0x65) M[0x6651] = 0;
+    }
+    if (!(P.io.in(0xDFFE) & 1)) M[0x664C] = 0x80;
+    const e = M[0x6648];
+    let a = P.read_controls({}).a;
+    M[0x850D] = a;
+    a &= M[0x84CA];
+    M[0x6648] = a;
+    if (!a) {
+      if (M[0x6652] & 0x40) { M[0x6652] |= 0x80; return {}; }
+      let v = M[0x6644] + M[0x6645];
+      if (v >= 0x21) v = 0x20;
+      M[0x6645] = v;
+      return {};
+    }
+    if (!(a ^ e)) return {};
+    const c = M[0x6645];
+    M[0x6645] = M[0x6647];
+    if (!P.hiro_free({}).zf) return {};
+    if (M[0x6602] & 1) return {};
+    M[0x69E3] = c;
+    M[0x6650] = c >= 0x19 ? 3 : c >= 9 ? 2 : 1;
+    return {};
+  });
+
+  // read_direction ($850C): the control byte the interrupt last read (the operand at $850D);
+  // $850E the one in A. Carry set when a direction is held: D -1 left or +1 right, E -1 up or +1
+  // down. The mask, the first shift and the four INC and DEC are the joystick menu's (the cursor
+  // keys' here): each is read from the code.
+  const step = (op, d, e) => {
+    if (op === 0x14) d++; else if (op === 0x15) d--; else if (op === 0x1C) e++; else if (op === 0x1D) e--;
+    else if (op !== 0) throw new Error('read_direction: opcode $' + op.toString(16));
+    return [d & 255, e & 255];
+  };
+  const rra = (a, cf) => [(a >> 1) | (cf ? 0x80 : 0), !!(a & 1)];
+  P.def(0x850C, 'read_direction', r => P.read_direction_a({ a: P.irqByte(0x850D), d: r.d, e: r.e }));
+  P.def(0x850E, 'read_direction_a', r => {
+    let a = r.a & M[0x850F];
+    if (a === M[0x8511]) return { cf: false, zf: true, a, d: r.d, e: r.e };
+    let cf;
+    if (M[0x8513] === 0x1F) [a, cf] = rra(a, false);
+    else if (M[0x8513] !== 0) throw new Error('read_direction: opcode at $8513 $' + M[0x8513].toString(16));
+    let d = 0, e = 0;
+    for (const at of [0x851A, 0x851E, 0x8522, 0x8526]) {
+      [a, cf] = rra(a, cf);
+      if (!cf) [d, e] = step(M[at], d, e);
+    }
+    return { cf: true, d, e, de: d << 8 | e, a };
+  }, false);
+
+  // read_controls ($8529): the controls, as the joystick menu's choice wrote this code (its four
+  // forms told apart by their bytes): Z when fire is held, and A the bits read, each 0 when held.
+  // The cursor keys (4): bit 0 fire (0), bit 1 left (5, or 9), bit 2 right (8), bit 3 up (7), bit
+  // 4 down (6). A row of the keyboard read whole (Sinclair 1 and 2: LD A,row; IN A,($FE); BIT n,A)
+  // or the Kempston interface's port $1F inverted (IN A,($1F); CPL; BIT 4,A).
+  P.def(0x8529, 'read_controls', r => {
+    const bit = op => (op - 0x47) >> 3;
+    if (M[0x8529] === 0xDB && M[0x852A] === 0x1F) {
+      const a = ~P.io.in(((r.a || 0) << 8) | 0x1F) & 255;
+      return { a, zf: !(a >> bit(M[0x852D]) & 1) };
+    }
+    if (M[0x8529] === 0x3E && M[0x852D] === 0xCB) {
+      const a = P.io.in(M[0x852A] << 8 | M[0x852C]);
+      return { a, zf: !(a >> bit(M[0x852E]) & 1) };
+    }
+    if (M[0x8529] !== 0x3E || M[0x852D] !== 0xF6) throw new Error('read_controls: code at $8529 not one of the menu\'s');
+    let a = P.io.in(M[0x852A] << 8 | 0xFE) | M[0x852E];
+    for (let i = 0; i < 3; i++) a = (a >> 1 | (a & 1) << 7) & 255;
+    const c = a;
+    a = P.io.in(M[0x8534] << 8 | 0xFE) & c;
+    return { a, c, zf: !(a & 1) };
+  });
+
+  // sound_irq ($853F): bank 4 paged in, the driver's requests and its frame (sound_requests), the
+  // driver's byte at $D0A2 copied to $9BA3, and the game's bank (from $8450) paged back.
+  P.def(0x853F, 'sound_irq', () => {
+    P.io.out(0x7FFD, 0x14);
+    P.sound_requests({});
+    M[0x9BA3] = M[0xD0A2];
+    P.io.out(0x7FFD, M[0x8450]);
+    return {};
+  });
+  // sound_requests ($8558): a tune asked for at $8452 ($FF silence, $FE nothing new) starts
+  // (start_tune with its number), and while one plays its frame is played; when it ends, a tune
+  // whose number has bit 7 set starts again, and tune 2 (the game's start) is followed by tune
+  // $81 unless the effects were chosen ($8455). With no tune, an effect asked for at $8454 ($FF
+  // none) starts (start_effect), and the frame is played.
+  P.def(0x8558, 'sound_requests', () => {
+    for (;;) {
+      let a = M[0x8452];
+      if (a === 0xFF) {
+        if (M[0xC006]) P.silence({});
+        break;
+      }
+      M[0x8452] = 0xFE;
+      if (a !== 0xFE) { M[0x8453] = a; P.start_tune({ a: a & 0x0F }); }
+      if (M[0xC006]) return P.play_frame({});
+      a = M[0x8453];
+      if (a & 0x80) { M[0x8452] = a; continue; }
+      if (a !== 2 || M[0x8455]) break;
+      M[0x8452] = 0x81;
+    }
+    const a = M[0x8454];
+    M[0x8454] = 0xFF;
+    if (a === 0xFF) return P.play_frame({});
+    return P.start_effect({ a });
+  });
+
+  // title_music_toggle ($859E): on the title, Z when fire is held; else left or right chooses
+  // music ($8455 = 0) or effects ($8455 = 1) and prints which. NZ out.
+  P.def(0x859E, 'title_music_toggle', () => {
+    const rc = P.read_controls({});
+    P.ei();
+    if (rc.zf) return { zf: true };
+    const rd = P.read_direction_a({ a: rc.a });
+    if (!rd.cf || !rd.d) return { zf: false, a: 1 };
+    M[0x8455] = rd.d < 0x80 ? rd.d : 0;
+    P.print_sound_choice({});
+    return { zf: false, a: 1 };
+  });
+  // print_sound_choice ($85B3): MUSIC or SOUND FX printed on the title, by $8455.
+  P.def(0x85B3, 'print_sound_choice', () => P.print_string({ hl: M[0x8455] & 1 ? 0x8225 : 0x821E }), false);
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-sound.js */
+// The 128's sound driver in bank 4 ($C000-$C4B7, $D0DA-$D3CF): three tune channels read their
+// patterns and note lists, each note sounding on one of the AY's three channels through an
+// instrument (an envelope of attack, decay, sustain and release, a pitch sweep, tone, noise or
+// the AY's own envelope), with arpeggios and slides; an effect takes the first AY channel over.
+// And the story pages bank 4 also holds, shown before each game ($D3D0-$D4CA, $D863-$D8A2).
+//
+// The tune channels' records (IY: $C03F, $C060, $C081, $21 bytes): +0 the channel's slice of the
+// instrument map at $C0A2, +1 the pattern's place, +3 the note list's start, +5 its place, +7 the
+// instrument, +9 the note list's repeats, +A the transposition, +B next item due, +C the note's
+// frames left, +D playing, +E the note, +F the arpeggio, +10-+14 the arpeggio's place and counts
+// (+14 its flags), +15-+1F the slide (on, delay, steps, interval; then its state, counts, step and
+// whole distance), +20 the noise override's flag.
+// The AY channels' records (IX: $D09D, $D0B1, $D0C5, $14 bytes): +0 the mixer's tone bit, +1 its
+// noise bit, +2 both bits off, +3 the pitch, +5 the volume, +6 the length, +7 the sweep's delay,
+// +8 its count, +9 its offset, +B its step, +D the envelope's stage (an address), +F the
+// instrument, +11 the instrument's flags (bit 7: an effect's), +12 the slide's offset. $D09C the
+// mixer's value.
+(function (root) {
+'use strict';
+(root.SBGroups = root.SBGroups || {}).sound = P => {
+  const M = P.M;
+  const w = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  const setw = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  const ay = (reg, v) => { P.io.out(0xFFFD, reg); P.io.out(0xBFFD, v & 255); };
+  const CHANNELS = [[0xC03F, 0xD09D], [0xC060, 0xD0B1], [0xC081, 0xD0C5]];
+  const pitchOf = n => w((0xD016 + ((n * 2) & 255)) & 0xFFFF);
+
+  // start_tune ($C0D7): tune A: the AY silenced (silence), the three channels' patterns from the
+  // table at $CCF1 (six bytes a tune), their state set, the instrument map ($C0A2: 0, 10, 20...
+  // three times over), each channel's instrument the first ($CED4), and the tune playing ($C006).
+  P.def(0xC0D7, 'start_tune', r => {
+    P.silence({});
+    const t = (0xCCF1 + ((r.a * 6) & 255)) & 0xFFFF;
+    CHANNELS.forEach(([y], k) => {
+      setw(y + 1, w(t + 2 * k));
+      for (const o of [0x0A, 0x0F, 0x15, 0x19, 0x20]) M[y + o] = 0;
+      M[y + 0x0B] = 0xFF; M[y + 0x09] = 1; M[y + 0x0C] = 1;
+      setw(y + 7, 0xCED4); M[y + 0x0D] = 0xFF;
+    });
+    let hl = 0xC0A2;
+    for (let b = 3; b; b--) for (let a = 0; a !== 0xA0; a = (a + 0x0A) & 255) M[hl++] = a;
+    M[0xC006] = 0xFF; M[0xC0D4] = 0xFF;
+    return { a: 0xFF };
+  });
+  // play_frame ($C17D): the AY's channels moved on a frame (envelopes); then, while a tune plays,
+  // its three channels (channel_step); with none left playing, the tune ends once the AY is
+  // quiet.
+  P.def(0xC17D, 'play_frame', () => {
+    P.envelopes({});
+    if (!M[0xC006]) return { zf: true };
+    const a = M[0xC04C] | M[0xC06D] | M[0xC08E];
+    M[0xC006] = a;
+    if (!a) {
+      if ((M[0xD09C] & 0x3F) === 0x3F) return { zf: true };
+      M[0xC006] = 1;
+      return { zf: false };
+    }
+    for (const [iy, ix] of CHANNELS) P.channel_step({ iy, ix });
+    return {};
+  });
+  // start_effect ($C011): effect A, the 13 bytes at $CF60 + 13A: an instrument, its pitch (+A)
+  // and length (+C), sounded on the AY's first channel (sound_start), which it keeps (bit 7 of
+  // its flags) until it ends.
+  P.def(0xC011, 'start_effect', r => {
+    const iy = (0xCF60 + 13 * r.a) & 0xFFFF;
+    P.sound_start({ ix: 0xD09D, iy, hl: w(iy + 0x0A), c: M[iy + 0x0C] });
+    M[0xD09D + 0x11] |= 0x80;
+    return {};
+  });
+
+  // channel_step ($C1C5): a tune channel's frame: its arpeggio (arpeggio) and slide (slide); then
+  // when a note list has ended, it plays again while its repeats last, else the pattern moves on:
+  // $00-$7F a note list (its start from the tables at $CC97 and $CCC4), $80-$BF the repeats of
+  // the next, $C0-$FB an instrument mapped (low four bits, the next byte x 10), $FC and $FD
+  // passed over, $FE a transposition, $FF the channel's end. In a note list, a note's frames run
+  // down, and at 0 the next is read: commands ($80 up, note_command), a rest ($7F, its length), a
+  // pitch given ($7E), or a note ($00-$7D, transposed, its pitch from $D016, a slide to the
+  // interval set worked out), with its length; the note sounds (sound_start) unless an effect
+  // holds the AY channel.
+  P.def(0xC1C5, 'channel_step', r => {
+    const y = r.iy, x = r.ix;
+    P.arpeggio({ iy: y, ix: x });
+    P.slide({ iy: y, ix: x });
+    let de, pc = M[y + 0x0B] ? 0xC1D2 : 0xC266;
+    for (;;) {
+      switch (pc) {
+        case 0xC1D2:
+          M[y + 0x09] = (M[y + 0x09] - 1) & 255;
+          if (M[y + 0x09]) {
+            M[y + 0x05] = M[y + 0x03]; M[y + 0x06] = M[y + 0x04];
+            M[y + 0x0B] = 0;
+            pc = 0xC266; continue;
+          }
+          M[y + 0x09] = 1;
+          {
+            let hl = w(y + 1);
+            for (;;) {
+              const a = M[hl];
+              if (a < 0x80) {
+                M[y + 0x0B] = 0;
+                hl = (hl + 1) & 0xFFFF;
+                setw(y + 1, hl);
+                M[y + 0x03] = M[0xCC97 + a]; M[y + 0x04] = M[0xCCC4 + a];
+                de = w(y + 3);
+                break;
+              }
+              if (a === 0xFD) { hl = (hl + 3) & 0xFFFF; continue; }
+              if (a === 0xFC) { hl = (hl + 1) & 0xFFFF; continue; }
+              if (a === 0xFE) { hl = (hl + 1) & 0xFFFF; M[y + 0x0A] = M[hl]; hl = (hl + 1) & 0xFFFF; continue; }
+              if (a === 0xFF) { M[y + 0x0D] = 0; return { a: 0 }; }
+              if (a < 0xC0) { M[y + 0x09] = a & 0x1F; hl = (hl + 1) & 0xFFFF; continue; }
+              const m = (0xC0A2 + (((a & 0x0F) + M[y]) & 255)) & 0xFFFF;
+              hl = (hl + 1) & 0xFFFF;
+              M[m] = (M[hl] * 10) & 255;
+              hl = (hl + 1) & 0xFFFF;
+            }
+          }
+          pc = 0xC26C; continue;
+        case 0xC266:
+          de = w(y + 5);
+        // falls through
+        case 0xC26C:
+          M[y + 0x0C] = (M[y + 0x0C] - 1) & 255;
+          if (M[y + 0x0C]) {
+            if (M[de] >= 0x80) de = P.note_command({ iy: y, de }).de;
+            setw(y + 5, de);
+            return {};
+          }
+          for (;;) {
+            const a = M[de];
+            if (a >= 0x80) {
+              de = P.note_command({ iy: y, de }).de;
+              if (!M[y + 0x0B]) continue;
+              pc = 0xC1D2; break;
+            }
+            if (a === 0x7F) {
+              de = (de + 1) & 0xFFFF; M[y + 0x0C] = M[de]; de = (de + 1) & 0xFFFF;
+              setw(y + 5, de);
+              return {};
+            }
+            let hl;
+            if (a === 0x7E) {
+              de = (de + 1) & 0xFFFF; hl = M[de]; de = (de + 1) & 0xFFFF; hl |= M[de] << 8;
+            } else {
+              const n = (a + M[y + 0x0A]) & 255;
+              M[y + 0x0E] = n;
+              hl = pitchOf(n);
+              M[y + 0x19] = M[y + 0x15];
+              if (M[y + 0x15]) {
+                M[y + 0x1A] = M[y + 0x16]; M[y + 0x1B] = M[y + 0x17];
+                setw(y + 0x1E, pitchOf((M[y + 0x18] + n) & 255) - hl);
+              }
+            }
+            M[y + 0x14] = M[y + 0x0F] | 0xC0;
+            de = (de + 1) & 0xFFFF;
+            const c = M[de]; de = (de + 1) & 0xFFFF;
+            M[y + 0x0C] = c;
+            setw(y + 5, de);
+            const ins = w(y + 7);
+            if (M[x + 0x11] & 0x80) return {};
+            // the noise override's flag is read at the instrument's +$20, IY having been moved
+            // on to the instrument by then: the channel's own +$20 is never read here
+            M[0xC0D2] = M[(ins + 0x20) & 0xFFFF];
+            return P.sound_start({ ix: x, iy: ins, hl, c });
+          }
+          continue;
+        default: throw new Error('channel_step: $' + pc.toString(16));
+      }
+    }
+  });
+  // note_command ($C31F): a command in a note list: $80-$8B the instrument (mapped through
+  // $C0A2 to $CED4 + its offset), $8C-$BF the arpeggio, $C0 a slide (delay, steps, interval),
+  // $C1 no slide, $FC no noise override, $FD the noise override (its time, $C0D3, and noise,
+  // $C0D5), $FF the list's end.
+  P.def(0xC31F, 'note_command', r => {
+    const y = r.iy;
+    let de = r.de;
+    const a = M[de];
+    if (a < 0x8C) {
+      const c = M[(0xC0A2 + (((a & 0x0F) + M[y]) & 255)) & 0xFFFF];
+      setw(y + 7, 0xCED4 + c);
+      return { de: (de + 1) & 0xFFFF };
+    }
+    if (a === 0xFF) { M[y + 0x0B] = 0xFF; return { de }; }
+    if (a < 0xC0) { M[y + 0x0F] = a & 0x0F; return { de: (de + 1) & 0xFFFF }; }
+    de = (de + 1) & 0xFFFF;
+    const next = () => { const v = M[de]; de = (de + 1) & 0xFFFF; return v; };
+    if (a === 0xC1) M[y + 0x15] = 0;
+    else if (a === 0xC0) { M[y + 0x15] = 0xFF; M[y + 0x16] = next(); M[y + 0x17] = next(); M[y + 0x18] = next(); }
+    else if (a === 0xFC) M[y + 0x20] = 0;
+    else if (a === 0xFD) { M[y + 0x20] = 0xFF; M[0xC0D3] = next(); M[0xC0D5] = next(); }
+    return { de };
+  });
+  // arpeggio ($C390): while a note's arpeggio runs (+14 bit 7, its number in the low six bits),
+  // the pitch steps through the arpeggio's table (8 bytes each, from $CE84): each byte a count of
+  // frames (bits 0-2) and an interval (bits 3-7) from the note; a table's first byte with bit 7
+  // starts over, else it holds its last.
+  P.def(0xC390, 'arpeggio', r => {
+    const y = r.iy, x = r.ix;
+    if (M[x + 0x11] & 0x80) return {};
+    let a = M[y + 0x14];
+    if (!(a & 0x80)) return {};
+    if (!(a & 0x3F)) { M[y + 0x14] &= 0x7F; return {}; }
+    let n;
+    let start = !!(M[y + 0x14] & 0x40);
+    if (!start) {
+      M[y + 0x12] = (M[y + 0x12] - 1) & 255;
+      if (M[y + 0x12]) return {};
+      M[y + 0x13] = (M[y + 0x13] - 1) & 255;
+      if (M[y + 0x13]) {
+        let l = (M[y + 0x10] + 1) & 255, h = M[y + 0x11];
+        M[y + 0x10] = l;
+        if (!l) { h = (h + 1) & 255; M[y + 0x11] = h; }
+        const v = M[h << 8 | l];
+        M[y + 0x12] = v & 7;
+        n = ((((v >> 3) | (v << 5)) & 255) & 0x1F) + M[y + 0x0E];
+      } else start = true;
+    }
+    if (n === undefined) {
+      const hl = (0xC784 + (0x0700 | ((M[y + 0x14] * 8) & 255))) & 0xFFFF;
+      const v = M[hl];
+      if (!(v & 0x80) && !(M[y + 0x14] & 0x40)) { M[y + 0x13] = 1; return {}; }
+      M[y + 0x14] &= 0xBF;
+      M[y + 0x12] = (((v >> 3) | (v << 5)) & 255) & 7;
+      M[y + 0x13] = ((v & 7) + 1) & 255;
+      setw(y + 0x10, hl);
+      n = M[y + 0x0E];
+    }
+    const p = pitchOf(n & 255);
+    M[x + 3] = p & 255; M[x + 4] = p >> 8;
+    return {};
+  });
+  // slide ($C420): a slide from the note to the interval set: its step worked out once (the
+  // distance over the steps, signed), then after its delay the pitch moves a step a frame, and
+  // lands on the distance whole.
+  const divide = (c, a, e) => {
+    let hl = 0, cf = 0;
+    for (let b = 16; b; b--) {
+      let t = c >> 7; c = ((c << 1) | cf) & 255; cf = t;
+      t = a >> 7; a = ((a << 1) | cf) & 255; cf = t;
+      let v = hl * 2 + cf; cf = v > 0xFFFF ? 1 : 0; hl = v & 0xFFFF;
+      v = hl - e - cf; cf = v < 0 ? 1 : 0; hl = v & 0xFFFF;
+      if (cf) { v = hl + e; cf = v > 0xFFFF ? 1 : 0; hl = v & 0xFFFF; }
+      cf ^= 1;
+    }
+    const t = c >> 7; c = ((c << 1) | cf) & 255; cf = t;
+    a = ((a << 1) | cf) & 255;
+    return [c, a];
+  };
+  P.def(0xC420, 'slide', r => {
+    const y = r.iy, x = r.ix;
+    const s = M[y + 0x19];
+    if (!s) return {};
+    if (s & 0x80) {
+      const e = M[y + 0x1B];
+      let c = M[y + 0x1E], a = M[y + 0x1F];
+      if (!(a & 0x80)) {
+        [c, a] = divide(c, a, e);
+        M[y + 0x1C] = c; M[y + 0x1D] = a;
+      } else {
+        let bc = ((~a & 255) << 8 | (~c & 255)) + 1 & 0xFFFF;
+        [c, a] = divide(bc & 255, bc >> 8, e);
+        bc = ((~a & 255) << 8 | (~c & 255)) + 1 & 0xFFFF;
+        M[y + 0x1C] = bc & 255; M[y + 0x1D] = bc >> 8;
+      }
+      M[y + 0x19] = 1;
+    }
+    if (M[y + 0x1A]) { M[y + 0x1A]--; return {}; }
+    if (M[y + 0x1B]) {
+      M[y + 0x1B]--;
+      setw(x + 0x12, w(x + 0x12) + w(y + 0x1C));
+      return {};
+    }
+    M[x + 0x12] = M[y + 0x1E]; M[x + 0x13] = M[y + 0x1F];
+    M[y + 0x19] = 0;
+    return {};
+  });
+
+  // sound_start ($D0DA): a sound on the AY channel IX through instrument IY at pitch HL for C
+  // frames: the instrument's sweep (+5 its delay, +6 its count and turn, +7 its step), its flags
+  // (+9: bit 0 tone, bit 1 noise, bit 2 the AY's envelope), the mixer set; a noise override asked
+  // for ($C0D2) sets the noise for its time ($C0D3 to $C0D4). The volume then follows the
+  // instrument's envelope from its attack ($D308), or with the AY's envelope (shape +0, period
+  // +4) at full.
+  P.def(0xD0DA, 'sound_start', r => {
+    const x = r.ix, y = r.iy;
+    setw(x + 0x0F, y);
+    setw(x + 3, r.hl);
+    M[x + 6] = r.c;
+    M[x + 7] = M[y + 5];
+    let a = (M[y + 6] & 0x7F) >> 1;
+    M[x + 8] = a || 1;
+    M[x + 0x0B] = M[y + 7]; M[x + 0x0C] = M[y + 8];
+    M[x + 9] = 0; M[x + 0x0A] = 0; M[x + 0x12] = 0; M[x + 0x13] = 0;
+    a = M[0xD09C] | M[x + 2];
+    const c = M[y + 9];
+    M[x + 0x11] = c;
+    if (c & 1) a &= M[x];
+    if (!M[0xC0D2]) {
+      if (c & 2) a &= M[x + 1];
+    } else {
+      M[0xC0D2] = 0;
+      M[0xC0D6] = M[x + 1];
+      M[0xC0D4] = M[0xC0D3];
+      a &= M[x + 1];
+    }
+    M[0xD09C] = a;
+    if (!(c & 4)) { setw(x + 0x0D, 0xD308); return {}; }
+    ay(0x0D, M[y]);
+    ay(0x0B, M[y + 4]);
+    ay(0x0C, 0);
+    M[x + 5] = 0xFF;
+    return {};
+  });
+  // silence ($D182): every channel off in the mixer, the volumes 0, the AY's envelope cleared, and
+  // the AY channels' flags and volumes 0.
+  P.def(0xD182, 'silence', () => {
+    M[0xD09C] |= 0x3F;
+    ay(7, M[0xD09C]);
+    ay(8, 0); ay(9, 0); ay(0x0A, 0); ay(0x0B, 1); ay(0x0C, 0); ay(0x0D, 0);
+    for (const a of [0xD0AE, 0xD0C2, 0xD0D6, 0xD0A2, 0xD0B6, 0xD0CA]) M[a] = 0;
+    return { a: 0, e: 0x0D };
+  });
+  // envelopes ($D1C3): with any AY channel on, each one's envelope moved on (envelope_step), the
+  // noise override's time run down (at its end the noise goes off again), and the AY written:
+  // the mixer, the three pitches (the first channel's doubled, an octave down), the noise (the
+  // override's, or the low byte of the last pitch sounding with noise), the volumes (each / 8).
+  P.def(0xD1C3, 'envelopes', () => {
+    if ((M[0xD09C] & 0x3F) === 0x3F) return { zf: true };
+    for (const [, ix] of CHANNELS) P.envelope_step({ ix });
+    if (M[0xC0D4] !== 0xFF) {
+      M[0xC0D4] = (M[0xC0D4] - 1) & 255;
+      if (M[0xC0D4] & 0x80) M[0xD09C] |= ~M[0xC0D6] & 255;
+    }
+    ay(7, M[0xD09C] & 0x3F);
+    let e = 0;
+    CHANNELS.forEach(([, x], k) => {
+      let hl = (w(x + 3) + w(x + 9) + w(x + 0x12)) & 0xFFFF;
+      if (!k) hl = (hl * 2) & 0xFFFF;
+      if (M[x + 0x11] & 2) M[0xD0D9] = hl & 255;
+      ay(e++, hl & 255);
+      ay(e++, hl >> 8);
+    });
+    const n = M[0xC0D4] !== 0xFF ? M[0xC0D5] : M[0xD0D9];
+    ay(6, ((n >> 3) | (n << 5)) & 255);
+    ay(8, M[0xD0A2] >> 3); ay(9, M[0xD0B6] >> 3); ay(0x0A, M[0xD0CA] >> 3);
+    return {};
+  });
+  // envelope_step ($D2D6): an AY channel that is on: its length run down, its sweep (sweep), and
+  // its volume by the envelope's stage: attack (+0 a frame up to +4), decay (+1 to +2), sustain
+  // while the length lasts, release (+3 down to 0), then off; with the AY's envelope, off when
+  // the length runs out.
+  P.def(0xD2D6, 'envelope_step', r => {
+    const x = r.ix;
+    if ((M[0xD09C] & M[x + 2]) === M[x + 2]) return { zf: true };
+    const y = w(x + 0x0F);
+    const len = M[x + 6];
+    if (len && len !== 0xFF) M[x + 6] = len - 1;
+    P.sweep({ ix: x, iy: y });
+    if (M[y + 9] & 4) { if (!M[x + 6]) end(x); return {}; }
+    const at = w(x + 0x0D);
+    const stage = a => setw(x + 0x0D, a);
+    let a;
+    switch (at) {
+      case 0xD308:
+        a = (M[x + 5] + M[y]) & 255;
+        if (a < M[y + 4]) { M[x + 5] = a; return {}; }
+        M[x + 5] = M[y + 4]; stage(0xD327); return {};
+      case 0xD327:
+        a = (M[x + 5] + M[y + 1]) & 255;
+        if (!(a & 0x80) && a >= M[y + 2]) { M[x + 5] = a; return {}; }
+        M[x + 5] = M[y + 2]; stage(0xD349); return {};
+      case 0xD349:
+        if (M[x + 6]) return {};
+        stage(0xD358); return {};
+      case 0xD358:
+        a = (M[x + 5] + M[y + 3]) & 255;
+        if (!(a & 0x80)) { M[x + 5] = a; return {}; }
+        end(x); return {};
+      default: throw new Error('envelope_step: stage $' + at.toString(16));
+    }
+  });
+  const end = x => { M[x + 5] = 0; M[0xD09C] |= M[x + 2]; M[x + 0x11] &= 0x7F; };
+  // sweep ($D37E): after its delay, the pitch's offset moves by the step each frame for its count;
+  // then the instrument's +6 turns it round for so many frames, or (bit 7) holds it.
+  P.def(0xD37E, 'sweep', r => {
+    const x = r.ix, y = r.iy;
+    const d = M[x + 7];
+    if (d) {
+      if (d === 0xFF) return {};
+      M[x + 7] = d - 1;
+      if (M[x + 7]) return {};
+    }
+    const bc = w(x + 0x0B);
+    setw(x + 9, w(x + 9) + bc);
+    M[x + 8] = (M[x + 8] - 1) & 255;
+    if (M[x + 8]) return {};
+    const a = M[y + 6];
+    if (!a) return {};
+    if (a & 0x80) { M[x + 7] = 0xFF; return {}; }
+    M[x + 8] = a;
+    setw(x + 0x0B, -bc);
+    return {};
+  });
+
+  // intro ($85C5, in the main program): bank 4 paged in (and kept at $8450), the story pages
+  // (intro_pages), bank 0 paged back.
+  P.def(0x85C5, 'intro', function* () {
+    P.io.out(0x7FFD, 0x14); M[0x8450] = 0x14;
+    yield* P.intro_pages({});
+    P.io.out(0x7FFD, 0x10); M[0x8450] = 0x10;
+    return { a: 0x10, b: 0x7F, c: 0xFD };
+  }, false);
+  // intro_pages ($D3D0): the story before the game, in three pages, the texts from $D4CB on, each
+  // part held for a while or until fire (wait_fire): a boxed page with its lines; then a picture
+  // drawn in colours ($D8A3 and $D8B2, the border white a moment between) with a boxed text; then
+  // the last picture ($D8C1) with its text, held for 60 turns.
+  P.def(0xD3D0, 'intro_pages', function* () {
+    P.cls({ a: 7 });
+    let iy = 0xD4CB;
+    const coded = () => { iy = P.print_coded({ hl: iy, bc: 0xD991 }).hl; };
+    const text = () => { iy = P.print_string({ hl: iy }).hl; };
+    const box = (de, bc) => P.box({ de, b: bc >> 8, c: bc & 255 });
+    box(0x3090, 0x0805); coded(); text(); yield* P.wait_fire({});
+    text();
+    coded(); yield* P.wait_fire_turns({ h: 1 });
+    coded(); yield* P.wait_fire_turns({ h: 1 });
+    M[0x5A9C] = 0x42;
+    coded(); yield* P.wait_fire_turns({ h: 1 });
+    yield* P.wait_fire({});
+    P.cls({ a: 7 });
+    P.copy_attrs({ hl: 0xD8A3, de: 0x5882, b: 5, c: 3 });
+    box(0x0008, 0x0713); coded(); text(); yield* P.wait_fire({});
+    P.io.out(0x07FE, 7);
+    P.copy_attrs({ hl: 0xD8B2, de: 0x5882, b: 5, c: 3 });
+    yield* P.delay_bc({ bc: 0x2000 });
+    P.io.out(0x00FE, 0);
+    coded(); text(); yield* P.wait_fire({});
+    P.cls({ a: 7 });
+    P.copy_attrs({ hl: 0xD8C1, de: 0x5828, b: 0x0D, c: 0x10 });
+    box(0x0F00, 0x120F); coded(); text(); yield* P.wait_fire({});
+    text(); yield* P.wait_fire({});
+    return yield* P.wait_fire_turns({ h: 0x3C });
+  });
+  // box ($D479): a frame of B by C characters at DE (row, column) built at $5B01 as a string
+  // (corners $22, $24, $27, $29, edges $23, $25, $28) and printed.
+  P.def(0xD479, 'box', r => {
+    M[0x5B01] = r.de & 255; M[0x5B02] = r.de >> 8;
+    M[0x5B03] = 6; M[0x5B04] = 6;
+    let hl = 0x5B05;
+    const row = (e, a, d) => { M[hl++] = e; for (let b = (r.b - 2) & 255 || 256; b; b--) M[hl++] = a; M[hl++] = d; };
+    row(0x22, 0x23, 0x24);
+    M[hl++] = 0xFF;
+    let c = (r.c - 2) & 255;
+    do {
+      M[hl++] = 0x25; M[hl++] = (r.b - 2) & 255; M[hl++] = 0x25; M[hl++] = 0xFF;
+      c = (c - 1) & 255;
+    } while (c);
+    row(0x27, 0x28, 0x29);
+    M[hl] = 0;
+    return P.print_string({ hl: 0x5B01 });
+  });
+  // print_coded ($D863): a string at HL in the story's font at BC: its row and column, then
+  // glyph numbers from 1 (a code $FF a new line), to a 0.
+  P.def(0xD863, 'print_coded', r => {
+    let hl = r.hl;
+    let de = P.text_pos({ b: M[hl], c: M[(hl + 1) & 0xFFFF] }).de;
+    hl = (hl + 2) & 0xFFFF;
+    for (;;) {
+      const a = M[hl]; hl = (hl + 1) & 0xFFFF;
+      if (!a) return { hl, a: 0 };
+      if (a === 0xFF) de = P.text_pos({ b: M[0x83C7], c: M[0x83C6] }).de;
+      else de = P.print_char({ hl: (r.bc + (a - 1) * 8) & 0xFFFF, de }).de;
+    }
+  });
+  // copy_attrs ($D890): B rows of C colours from HL to the screen's colours at DE.
+  P.def(0xD890, 'copy_attrs', r => {
+    let hl = r.hl, de = r.de;
+    for (let b = r.b || 256; b; b--) {
+      for (let k = 0; k < (r.c || 256); k++) M[(de + k) & 0xFFFF] = M[hl++];
+      de = (de + 0x20) & 0xFFFF;
+    }
+    return { hl, de, b: 0 };
+  });
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<!-- /port -->
+<script type="application/json" id="sb-kinds">[[37,2],[38,1],[39,1],[40,1],[41,1],[42,4],[43,8],[44,7],[46,4],[47,3],[48,7],[49,2],[50,11],[51,10],[52,4],[53,2],[54,9],[55,18],[56,26],[57,27],[58,18],[59,7],[60,11],[61,17],[62,2],[63,18]]</script>
+<script>
+/* sb-frames */
+// The game's pictures from its bytes. A frame set is five bytes at $6082 + 5 x its number: the
+// width in half-columns (a column is three pixels), the lines, the bytes a frame takes and the
+// address of frame 0. A frame is its columns left to right, each column eight lines to three
+// bytes, every line a three-bit value whose bit 2 is the leftmost pixel (unpack, $8BC8).
+function sbFrames(M) {
+  const word = a => M[a] | M[a + 1] << 8;
+  // how many frames each set holds, up to the next set's first frame
+  const COUNTS = [174, 47, 10, 51, 7, 6, 2, 22, 10, 10, 4, 1, 1, 2, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1];
+  const set = i => { const a = 0x6082 + 5 * i; return { cols: M[a] >> 1, lines: M[a + 1], size: M[a + 2], base: word(a + 3) }; };
+  function frame(i, f) {
+    const s = set(i), w = s.cols * 3, px = new Uint8Array(w * s.lines);
+    let a = s.base + f * s.size;
+    for (let c = 0; c < s.cols; c++) for (let g = 0; g < s.lines >> 3; g++, a += 3) {
+      const v = M[a] << 16 | M[a + 1] << 8 | M[a + 2];
+      for (let r = 0; r < 8; r++) {
+        const x = v >> (21 - 3 * r) & 7;
+        for (let p = 0; p < 3; p++) px[(g * 8 + r) * w + c * 3 + p] = x >> (2 - p) & 1;
+      }
+    }
+    return { w, h: s.lines, px };
+  }
+  // A bitmap stored a byte at a time, `width` bytes to a line (Havok's face).
+  function bitmap(a, width, lines) {
+    const w = width * 8, px = new Uint8Array(w * lines);
+    for (let y = 0; y < lines; y++) for (let x = 0; x < w; x++) px[y * w + x] = M[a + y * width + (x >> 3)] >> (7 - (x & 7)) & 1;
+    return { w, h: lines, px };
+  }
+  // A creature's template, the word at $7200 + 2 x its type: eighteen bytes for its $03-$14. Its
+  // frame list ($05/$06) is a count and the frames; with none it shows its frame $0A. $0C is the
+  // fiftieths each frame is held, $0B its entry in the points at $5D00 (three BCD bytes after the
+  // entry's first), $14 its frame set.
+  function template(t) {
+    const b = M.subarray(t, t + 18), list = b[2] | b[3] << 8;
+    const frames = list ? [...M.subarray(list + 1, list + 1 + M[list])] : [b[7]];
+    const e = 0x5D00 + b[8];
+    const points = b[8] ? Number([1, 2, 3].map(k => M[e + k].toString(16).padStart(2, '0')).join('')) : 0;
+    return { addr: t, set: b[17], frames, time: b[9], points };
+  }
+  const creature = kind => template(word(0x7200 + 2 * kind));
+  return { set, count: i => COUNTS[i], frame, bitmap, template, creature };
+}
+</script>
+<script>
+/* sb-story */
+// The story the 128 tells before each game, run by the port's intro_pages ($D3D0, bank 4) on the
+// game's bytes; each time it waits for fire (wait_fire) the screen is kept and the wait ends.
+function sbStory(main, bank4) {
+  const M = new Uint8Array(0x10000);
+  M.set(main); M.set(bank4.subarray(0xC000), 0xC000);
+  const P = SBPort.makePort(M, { in: () => 0xFF, out: () => {} });
+  const screens = [];
+  P.wait_fire = function* () { screens.push(M.slice(0x4000, 0x5B00)); return { zf: false }; };
+  const run = P.intro_pages({});
+  for (let n = 0; n < 1e6 && !run.next().done; n++);
+  return screens;
+}
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const hex = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
+  if (typeof Spectrum === 'undefined' || typeof sbFrames === 'undefined') {
+    $('sb-cast').textContent = 'The page’s scripts did not load, so the pictures cannot be drawn.';
+    return;
+  }
+  const HAVOK = 0x25, TRAP = 0x36;
+  const INK = [255, 255, 255], BG = [0, 0, 0];
+  // a picture into a canvas at s canvas pixels to a pixel
+  function paint(cv, fr, s, x0 = 0, y0 = 0) {
+    const cx = cv.getContext('2d'), img = cx.createImageData(fr.w * s, fr.h * s);
+    for (let y = 0; y < fr.h * s; y++) for (let x = 0; x < fr.w * s; x++) {
+      const c = fr.px[((y / s) | 0) * fr.w + ((x / s) | 0)] ? INK : BG, o = (y * fr.w * s + x) * 4;
+      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+    }
+    cx.putImageData(img, x0, y0);
+  }
+  function canvas(w, h, label) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.style.width = w + 'px'; cv.setAttribute('aria-label', label); return cv;
+  }
+  // every frame of a set side by side, `gap` canvas pixels apart
+  function strip(F, i, s, label) {
+    const n = F.count(i), one = F.frame(i, 0), gap = 3 * s;
+    const cv = canvas(n * one.w * s + (n - 1) * gap, one.h * s, label);
+    cv.getContext('2d').fillStyle = '#000';
+    for (let f = 0; f < n; f++) paint(cv, F.frame(i, f), s, f * (one.w * s + gap), 0);
+    return cv;
+  }
+  function figure(el, cv, text) {
+    const fg = document.createElement('figure'); fg.appendChild(cv);
+    const cap = document.createElement('figcaption'); cap.textContent = text; fg.appendChild(cap);
+    el.appendChild(fg);
+  }
+  const moving = [];
+  Promise.all([Spectrum.load('parts/main/listing.json'), Spectrum.load('parts/bank-04/listing.json')]).then(([L, B]) => {
+    const F = sbFrames(L.ram);
+    // 01 the creatures
+    const kinds = JSON.parse($('sb-kinds').textContent);
+    const TOUCH = k => k === 0x2A ? 'the door: never moves, knocks Hiro back' : k >= 0x3E ? 'harmless to touch' : k >= 0x37 ? 'catches and holds Hiro' : k === 0x2D ? 'costs Hiro 8 energy' : 'knocks Hiro back';
+    for (const [kind, rooms] of kinds.concat([[0x2D, 0]]).sort((a, b) => a[0] - b[0])) {
+      const card = document.createElement('div'); card.className = 'sb-card';
+      const t = F.creature(kind), pts = t.points ? t.points.toLocaleString('en-GB') + ' points' : 'no points';
+      let cv;
+      if (kind === HAVOK) {
+        const face = F.bitmap(0x7F7D, 6, 61);
+        cv = canvas(face.w * 2, face.h * 2, 'Havok'); paint(cv, face, 2);
+      } else {
+        let seq = t.frames.map(f => ({ fr: F.frame(t.set, f), ms: Math.max(1, t.time) * 20 }));
+        if (kind === TRAP) {
+          // hidden until Hiro comes within reach, then its own animation (caught_anim, $7BB5):
+          // the steps, the frame time and the frame set, then a frame for each step
+          const a = 0x7BB5, M = L.ram;
+          seq = [{ fr: seq[0].fr, ms: 1500 }].concat([...M.subarray(a + 5, a + 5 + M[a])].map(f => ({ fr: F.frame(M[a + 4], f), ms: M[a + 1] * 20 })));
+        }
+        const s = 3;
+        cv = canvas(seq[0].fr.w * s, seq[0].fr.h * s, 'Creature type ' + hex(kind, 2));
+        paint(cv, seq[0].fr, s);
+        if (seq.length > 1) moving.push({ cv, seq, s, at: 0 });
+      }
+      card.appendChild(cv);
+      const p = document.createElement('div');
+      p.innerHTML = '<b>' + (kind === HAVOK ? 'Havok' : 'Type ' + hex(kind, 2)) + '</b><br>' + pts + '<br>' +
+        (kind === 0x2D ? 'sent out by a guardian or Havok' : kind === HAVOK ? 'rooms 123 and 122, <a href="discoveries.html">its twin</a>' : rooms + (rooms === 1 ? ' room' : ' rooms')) +
+        '<br>' + (kind === TRAP ? 'hidden until Hiro is near' : kind === HAVOK || (kind >= 0x26 && kind <= 0x29) ? (kind === HAVOK ? '' : 'a guardian; ') + 'knocks Hiro back' : TOUCH(kind));
+      card.appendChild(p);
+      $('sb-cast').appendChild(card);
+    }
+    // 02 Hiro
+    const hiro = F.template(0x65CA), walk = hiro.frames.map(f => F.frame(hiro.set, f));
+    const wv = canvas(walk[0].w * 3, walk[0].h * 3, 'Hiro walking'); paint(wv, walk[0], 3);
+    moving.push({ cv: wv, seq: walk.map(fr => ({ fr, ms: hiro.time * 20 })), s: 3, at: 0 });
+    figure($('sb-hiro'), wv, 'walking');
+    // the three blows from their lists (anim_start): length, frame time, two offsets, frame set, frames
+    for (const [a, name] of [[0x7A46, 'the punch, meter below 9'], [0x7ACE, 'the high kick, 9 to 24'], [0x7ADB, 'the low sweep, 25 to 32']]) {
+      const M = L.ram, set = M[a + 4], seq = [...M.subarray(a + 5, a + 5 + M[a])].map(f => ({ fr: F.frame(set, f), ms: M[a + 1] * 20 }));
+      seq[seq.length - 1].ms += 400;
+      const bv = canvas(seq[0].fr.w * 3, seq[0].fr.h * 3, 'Hiro, ' + name); paint(bv, seq[0].fr, 3);
+      moving.push({ cv: bv, seq, s: 3, at: 0 });
+      figure($('sb-hiro'), bv, name);
+    }
+    for (const i of [4, 5, 6]) figure($('sb-hiro'), strip(F, i, 3, 'Frame set ' + i), 'set ' + i);
+    // 03 weapons and points, 04 messages and the title
+    for (const i of [7, 8, 9]) figure($('sb-small'), strip(F, i, 3, 'Frame set ' + i), 'set ' + i);
+    for (let i = 10; i < 24; i++) figure($('sb-title'), strip(F, i, 2, 'Frame set ' + i), 'set ' + i);
+    // 05 the tiles, thirty to a row
+    const tv = $('sb-tiles'), tx = tv.getContext('2d');
+    tx.fillStyle = '#000'; tx.fillRect(0, 0, tv.width, tv.height);
+    for (let k = 0; k < 174; k++) paint(tv, F.frame(0, k), 2, (k % 30) * 26 + 1, ((k / 30) | 0) * 34 + 1);
+    // 06 Havok's face, alone and as draw_big reads it
+    const face = F.bitmap(0x7F7D, 6, 61), big = F.bitmap(0x7F23, 6, 80);
+    const fv = canvas(face.w * 3, face.h * 3, 'Havok’s face'); paint(fv, face, 3);
+    figure($('sb-face'), fv, '61 lines from $7F7D');
+    const bv = canvas(big.w * 3, big.h * 3, 'The 80 lines draw_big copies'); paint(bv, big, 3);
+    figure($('sb-face'), bv, '80 lines from $7F23');
+    // 07 the story
+    const screens = sbStory(L.ram, B.ram), pick = $('sb-spick'), story = $('sb-story');
+    const names = ['He slept', 'He has awakened', 'The Fireblade shattered', 'The slaughter', 'Havok reigns', 'I am Hiro'];
+    screens.forEach((s, k) => { const o = document.createElement('option'); o.value = k; o.textContent = (k + 1) + ' of ' + screens.length + ' · ' + (names[k] || ''); pick.appendChild(o); });
+    const scr = new Uint8Array(0x10000);
+    function showStory(k) {
+      k = (k + screens.length) % screens.length; pick.value = String(k);
+      scr.set(screens[k], 0x4000); Spectrum.paintScreen(story, scr, { borderColour: 0 });
+    }
+    pick.addEventListener('change', () => showStory(+pick.value));
+    $('sb-sprev').addEventListener('click', () => showStory(+pick.value - 1));
+    $('sb-snext').addEventListener('click', () => showStory(+pick.value + 1));
+    showStory(0);
+    // the creatures and Hiro move, each frame held for its own time
+    for (const m of moving) m.total = m.seq.reduce((t, x) => t + x.ms, 0);
+    function tick(now) {
+      for (const m of moving) {
+        let t = now % m.total, f = 0;
+        while (t >= m.seq[f].ms) t -= m.seq[f++].ms;
+        if (f !== m.at) { m.at = f; paint(m.cv, m.seq[f].fr, m.s); }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script type="application/json" id="sb-load-data">{"from":"the tape's block 4, the second loader, loaded at $609C","logo":{"at":"$622B","rows":48,"bytes":26,"y":64,"x":3,"hex":"0000300c01df7c00000000c0000000000fc000000000000000000000180603d75c00000001c00000000005c0000000000000000000002c0b06cb2c00000002c0000000000ac000000000000000000000161505d75c00000005c00000000005c0000000000000000000002a0b8acb2c0000000ac0000000000ac000000000000000000000171585d75c00000005c00000000005c0000000000000000000002b0b8acb2c0000000ac0000000000ac000000000000000000000171585d75c00000005c00000000005c000000000000000000fffffffffffffffc3fffac0fc0fffff0ac0fffff0fffe03fff03fffffffffffffffcffff5c0fc0fffffc5c0fffffcffff07fff06aaaaaaaaaaaaaaaceaabac0ac0aaaaaeac0aaaaaeaaab8aaab055555555555555555d5575c05c05555565c05555575555d55570aaaaaaaaaaaaaaaaaaaaeac0ac02aaaab2c02aaaab2aaacaaab05555555555555555955565c05c05555575c05555575555d55560aaaaaaaaaaaaaaab2aaacac0ac02aaaab2c02aaaabaaaacaaac05555555555555554155505c05c01555575c01555575555d55500aa000000000000002b800afeaff00002b2c000002b200aca80005400171585d75c00170005fe5ff0170575c00000175605d58000aa002b0b8acb2c002b000aeaaeb02b02b2c000002b2e0acb80005600171585d75c00170005d45d70170575c00000175605d58000aff82b0b8acb2c002b000aeaaea0fffeb2c0003fab2e0acbfff055fe171585d75c00170005d45d61fffd75c0007f975605d5fff0aaaf2b0b8acb2c002b000aeaaec2aaaaeac000aaab2e0acbaab05557971585d75c00170005d45d05555565c00155175605d5d5502aab8b0b8acb2c002b000ac0ac0aaaaac2c002aaab2e0acbaab05555d71585d75c00170005c05c055555d5c00155175605d5d5602aaacb0b8acb2c002b000ac0ac0aaaaa92c002aaab2e0acbaac01555d71585d75c00170005c05c05555535c00155175605d5d500002acb0b8acb2c002b000ac0ac00000032c002a82b2e0acb80000015d71585d75c00170005c05c00170575c00150175605d58000000acb2b8acb2c002a000ac0ac002b02b2c002b82b2e0acb80000015d7d415d75e00148015c05c00170575c0015815d615d58000fffacba8facb2fffe9ffeac0ac00fffeb2fffeafabfffacbff80fff5d551f5d755ffd3ffd5c05c01fffd75fffd57957ff5d5ffc0aaaacaa2aacb2aaae6aaaac0ac02aaaaaaeaaeaaaaaaaacaaae055559545559655554d5555c05c05555565d55d55155555d555702aab8a8aabae2aaa8aaaab802c0aaaaacaeaacaa8aaaaacaaab05557154555145555955555805c055555c5d559554555559555702aaa0a8aaa282aab0aaaab002c0aaaaa8aeab0aaa2aaab0aaab01554054554101554155554001c05555405d54055515554055570000000000000000000000000000000000ac000000000000000000000000000000000000000000000170005c00000005c0000000000000000000000000000000000002b000ac0000000ac000000000000000000000000000000000000170005c00000005c0000000000000000000000000000000000002b0002c00000002c000000000000000000000000000000000000160005c00000005c0000000000000000000000000000000000002c0002c00000002c000000000000000000000000000000000000100001c00000001c00000000"},"loading":{"at":"$673F","rows":7,"bytes":7,"stride":59,"y":120,"x":12,"hex":"c07c38f87ec63cc0c66ccc18e666c0c6c6c618f6c0c0c6c6c618fecec0c6fec618dec6c0c6c6cc18ce66fe7cc6f87ec63e"},"attr":71}</script>
+<script>
+// The loading screen: the logo's and LOADING's bytes put where the loader puts them, in the one
+// colour of every cell ($47, bright white on black).
+(function () {
+  const cv = document.getElementById('sb-load');
+  if (!cv) return;
+  const d = JSON.parse(document.getElementById('sb-load-data').textContent);
+  const cx = cv.getContext('2d'), img = cx.createImageData(256, 192);
+  for (let i = 0; i < 256 * 192; i++) img.data[i * 4 + 3] = 255;
+  const put = (part) => {
+    for (let r = 0; r < part.rows; r++) for (let c = 0; c < part.bytes; c++) {
+      const b = parseInt(part.hex.substr((r * part.bytes + c) * 2, 2), 16);
+      for (let k = 0; k < 8; k++) if (b >> (7 - k) & 1) img.data.fill(255, ((part.y + r) * 256 + (part.x + c) * 8 + k) * 4, ((part.y + r) * 256 + (part.x + c) * 8 + k) * 4 + 3);
+    }
+  };
+  put(d.logo); put(d.loading);
+  cx.putImageData(img, 0, 0);
+})();
+</script>
