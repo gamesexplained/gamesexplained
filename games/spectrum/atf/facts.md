@@ -68,7 +68,15 @@ restart the program (`$831F`).
   dots or, with terrain lines on, as lines (`$C390`, `$C06C`).
 - The ATF: five pictures of 32 x 16 pixels with masks for nine banks
   (`$D5A5`), five shadows (`$D837`); the undercarriage patched in
-  (`$AFEF`).
+  (`$AFEF`): four bytes into each picture, from `$B054` (down) or `$B02C`
+  (up).
+- `$8105` cuts a picture that reaches above the buffer's top by counting
+  the lines off its height without moving past them in the data, so it
+  shows its top lines in place of its bottom ones. A picture whose foot is
+  above the top returns at once, so the path that would return into the
+  data (`$8134`) is never taken. Lead: in 193 saved moments of play run
+  for 150 frames each, only the runway light (`$C607`, from `$C4CD`) was
+  cut; no aircraft or missile was seen cut.
 - Targets: five kinds at six distances (`$D989`), a hit flash
   (`$D9C5`); aircraft and missiles from `$9B4C`-`$9E71`.
 - Terrain colour: paper blue (sea), green, yellow or white by the map
@@ -80,22 +88,67 @@ restart the program (`$831F`).
 - Flight (`$8E0C`): thrust 0-31 (Q, A), speed follows it a step every
   fourth pass, three quarters of it with the undercarriage down; below
   speed 8 the ATF sinks. Bank -4 to 4; altitude 0-38. Fuel burns at 8
-  x the speed a pass.
+  x the speed a pass, and `$A993` moves the ATF by its speed, so a load
+  of fuel covers the same distance at any speed.
 - Damage (`$9262`): four figures from 100, `$FF28` power, `$FF29`
   control, `$FF2A` weapons, `$FF2B` defence.
 - Interceptors (`$94BF`): each look, on a random half of passes (a
   quarter with terrain following), takes the next of the 64 objects; an
   enemy object of any kind within 700 units sends one with a chance of
   (rating + 2) / 8; four at most (`$FF7A`).
-- SAMs (`$B09A`): a chance scaled by height; J jams; one that arrives
-  destroys the ATF.
+- SAMs (`$B09A`): a chance scaled by height; when the time runs out one
+  closes in three times in four (the fourth is lost and counts as jammed);
+  J jams; one that closes in destroys the ATF.
+- The automatic landing (`$AF0C`): starting or stopping it sets every
+  interceptor's fuel to 1, so they leave; `$94BF` makes no looks while it
+  flies. A chance of (rating + 2) in 8 is every time from rating 6 on.
+- The reach of 700 units covers the whole world from top to foot: `$B976`
+  folds a Y difference to 512 at most.
+- Collisions (`$9262`): touching the ground takes 10-13 off one damage
+  figure, power most often; flying into an enemy aircraft at altitude
+  20-27 destroys it for 10 of power and 10 of control.
 - Weapons: cannon (20 points an interceptor), ASRAAM (15), Maverick
-  locked on from the database (`$A454`).
+  locked on from the database (`$A454`). A base hit (`$A722`) loses half
+  its strength, a quarter left within 50 of a Maverick's launch distance
+  `$FF3A`, an eighth within 25; other targets lose a random amount, plus
+  100 less the launch distance for a Maverick. The base the ATF took off
+  from (`$FF12`, `$FF14`) is never damaged.
 - Between sorties (`$CCF6`): strengths grow (`$CD08`), land and sea
   forces move towards the best-scoring enemy object (`$CDD2`), every
   object attacks the nearest enemy in range (`$D28B`), and installations
   get built (`$7EFE`). An installation left with no strength changes
-  sides half the time; a force is destroyed.
+  sides half the time; a force is destroyed. Only land and sea forces
+  attack bases, comms bases and factories; every kind attacks forces at
+  half power (`$D473`).
+- The base under the ATF (`$F090`) is any base it has landed on, and
+  after a crash the base it took off from (`$674B` runs first).
+- Growth (`$CD08`): each side's gain is a factor for the sortie's length
+  (`$FF72`, counted every 90 frames; `$CDAA`, 8 to 63) times twice its
+  comms total times twice its factories total, at least 8; the enemy adds
+  20, 22, 26, 32, 40, 50, 62 or 74 by rating (`$CDCA`).
+- Comms: a total under 32 drops the strength term from the forces' choice
+  of target (`$CF2A`); the player's total of 64 or more names a second
+  target in the intelligence report (`$77B9`).
+- Building (`$7EFE`): `$FF74` is counted up before it is used, so the
+  first turn skips 1 time in 16 and the 15th and later 15 in 16. A new
+  object fills an empty slot, whose place sets its kind (`$7F45`), so
+  factories rebuild bases and forces too.
+- *Port run* 200 wars per rating, left to the turns alone with the ATF on
+  its first base and a sortie of 100 clock counts (`warTurn` in
+  `port/page/pages.js`, which `test_pages.js` holds to `$CCF6` byte for
+  byte): at ROOKIE the player's side lost its last land and sea forces
+  after 7 turns in the median war (4 to 30), and won 3; at rating 3, 5
+  turns; at ATF ACE, 4 (3 to 9).
+- *Port run* In 2,000 wars the 16-bit wrap of `$89A0`'s totals splits the
+  bases another way than farthest-from-first in 14, and gives the enemy
+  the first base in 4; the ATF then starts at the first friendly base in
+  the table (the loop at the end of `$876C`).
+- Reports: PERFORMANCE (`$7273`) is (enemy targets destroyed less
+  friendly, at least 0, plus interceptors / 4) x half the four damage
+  figures' sum, held at 2048: POOR, FAIR from 512, MODERATE from 1024,
+  GOOD from 1536, EXCELLENT at 2048, adding 100 to 500 points.
+- The game over (`$D4A8`): MARGINAL under 64, STRATEGIC under 128,
+  OVERWHELMING otherwise (both top bits set reads as OVERWHELMING too).
 - The war ends when one side has no land and no sea forces (`$D48C`).
 - The world wraps: X at 2048 units, Y at 1024 (`$D099`, `$B976`).
 - The security code for question q (`$E800`): a 16-bit shift register

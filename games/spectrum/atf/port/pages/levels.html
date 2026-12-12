@@ -5,6 +5,9 @@
 .at-key li{display:flex;align-items:center;gap:6px}
 .at-key canvas{width:18px;height:18px}
 .at-seed{font-family:var(--fm);font-size:13px;color:var(--ink-mute)}
+.at-scroll{overflow-x:auto}
+.at-scroll .at-map{min-width:560px}
+.at-sym{image-rendering:pixelated;vertical-align:middle;margin-right:8px}
 .at-pieces{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 .at-pieces figure{margin:0}
 .at-pieces figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
@@ -29,14 +32,15 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
       <label>Show <select id="only"><option value="">every kind</option></select></label>
       <span class="at-seed" id="seed"></span>
     </div>
-    <canvas class="at-map" id="map" width="768" height="384" role="img" aria-label="The world map of a war, with the objects of both sides"></canvas>
+    <div class="at-scroll"><canvas class="at-map" id="map" width="768" height="384" role="img" aria-label="The world map of a war, with the objects of both sides"></canvas></div>
     <ul class="at-key" id="key"></ul>
-    <p class="cap" id="cap">The map as the game builds it at <code>$6830</code> and <code>$876C</code>, drawn from the cells it writes at <code>$5D00</code> in the scanner's colours: sea, then three kinds of land. White marks are the player's side, red the enemy's. The world wraps round: the left edge meets the right, and the top meets the foot.</p>
+    <p class="cap" id="cap">The map as the game builds it at <code>$6830</code> and <code>$876C</code>, drawn from the cells it writes at <code>$5D00</code> in the scanner's colours: sea, then three kinds of land. White marks are the player's side, red the enemy's, and the cyan ring is the base the ATF takes off from. The world wraps round: the left edge meets the right, and the top meets the foot.</p>
   </div>
   <p>The map is 128 cells across and 64 down, each cell 16 units of the world, so the world is 2,048 units wide and 1,024 deep. Each cell takes two bits, four to a byte, at <code>$5D00</code>-<code>$64FF</code>.</p>
   <p>The islands go down first (<code>$6830</code>): two large ones of four by four pieces, four medium ones of two by two and twelve small ones of a single piece, each at a random place where the area round it is still sea. A medium or small island that finds no room in 256 tries throws the whole map away, and the game starts it again.</p>
-  <p>Then <code>$876C</code> places the 64 objects at random points of a grid 32 units apart: 16 bases, 16 land forces, 16 sea forces, 8 communications bases, and 8 factories. The sea forces need sea under them, the others land, and each stays at least 100 units from the others of its kind. Half of each kind then goes to the enemy (<code>$89A0</code>), and the ATF starts at the first base, which is always the player's. How that half is chosen is on the <a href="discoveries.html#enemy-half">Discoveries</a> tab.</p>
-  <table class="at-t" id="kinds"><tr><th>Kind</th><th>How many</th><th>Where</th></tr></table>
+  <p>Then <code>$876C</code> places the 64 objects at random points of a grid 32 units apart: 16 bases, 16 land forces, 16 sea forces, 8 communications bases, and 8 factories. The sea forces need sea under them, the others land, and each stays at least 100 units from the others of its kind. Half of each kind then goes to the enemy (<code>$89A0</code>), and the ATF starts at the first of the player's bases in the table, which is nearly always the first base placed. How that half is chosen is on the <a href="discoveries.html#enemy-half">Discoveries</a> tab.</p>
+  <p>The table below shows each kind with the symbol the game's own screens give it (<code>$B47C</code>). On the map each kind has a shape of the site's own, because the symbols are too large for a cell.</p>
+  <table class="at-t" id="kinds"><tr><th>Kind</th><th>On the map</th><th>How many</th><th>Where</th></tr></table>
 </section>
 <section id="pieces">
   <p class="fig">02 · The pieces</p>
@@ -60,7 +64,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   const only = document.getElementById('only'), seedOut = document.getElementById('seed');
   const A = ATPages;
   let L = null, m = null;
-  A.KINDS.forEach((k, i) => { const o = document.createElement('option'); o.value = i; o.textContent = k + 's'; only.appendChild(o); });
+  A.PLURAL.forEach((k, i) => { const o = document.createElement('option'); o.value = i; o.textContent = k; only.appendChild(o); });
   // the key: each kind's mark, then the two sides
   const key = document.getElementById('key');
   const swatch = (draw, label) => {
@@ -74,27 +78,35 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   function draw() {
     if (!m) return;
     A.drawWorld(ctx, m.M, S, { only: only.value === '' ? null : +only.value });
+    const w = a => m.M[a] | m.M[a + 1] << 8;
+    A.ring(ctx, A.mapX(w(0xFF0E), S), A.mapY(w(0xFF10), S), S * 2.6, '#00ffff', 3);
   }
   function roll(seed) {
     m = A.machine(L);
     m.M[0xF167] = seed & 255; m.M[0xF168] = (seed >> 8) & 255;
     m.P.new_war({});
-    seedOut.textContent = 'seed $' + (seed & 0xFFFF).toString(16).toUpperCase().padStart(4, '0') + ' in $F167';
+    seedOut.textContent = 'The game\'s random seed, kept at $F167, started at $' + (seed & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
     draw();
   }
   document.getElementById('roll').addEventListener('click', () => roll((Math.random() * 65536) | 0));
   only.addEventListener('change', draw);
   // the kinds' table: how many and where they stand
-  const rows = [['bases', '16', 'land'], ['land forces', '16', 'land'], ['sea forces', '16', 'sea'], ['comms bases', '8', 'land'], ['factories', '8', 'land, at least 100 units from the comms bases as well as from each other']];
-  const t = document.getElementById('kinds');
-  rows.forEach((r, i) => {
-    const tr = document.createElement('tr'), td0 = document.createElement('td'), c = document.createElement('canvas');
-    c.width = 28; c.height = 28; c.style.cssText = 'width:14px;height:14px;vertical-align:-2px;margin-right:8px';
-    const x = c.getContext('2d'); x.lineWidth = 2; x.fillStyle = A.FRIEND; x.strokeStyle = '#000'; A.mark(x, i, 14, 14, 9);
-    td0.appendChild(c); td0.appendChild(document.createTextNode(r[0])); tr.appendChild(td0);
-    for (const v of r.slice(1)) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
-    t.appendChild(tr);
-  });
+  const rows = [['16', 'land'], ['16', 'land'], ['16', 'sea'], ['8', 'land'], ['8', 'land, at least 100 units from the comms bases as well as from each other']];
+  function kindsTable() {
+    const t = document.getElementById('kinds');
+    rows.forEach((r, i) => {
+      const tr = document.createElement('tr'), td0 = document.createElement('td'), td1 = document.createElement('td');
+      const sym = document.createElement('canvas'); sym.className = 'at-sym'; sym.width = 16 * 3; sym.height = 8 * 3;
+      const sx = sym.getContext('2d'); sx.fillStyle = '#00d700'; sx.fillRect(0, 0, sym.width, sym.height); A.drawSymbol(sx, L.ram, i, 0, 0, 3, '#000000');
+      td0.append(sym, A.PLURAL[i]);
+      const c = document.createElement('canvas');
+      c.width = 28; c.height = 28; c.style.cssText = 'width:14px;height:14px;vertical-align:-2px';
+      const x = c.getContext('2d'); x.lineWidth = 2; x.fillStyle = A.FRIEND; x.strokeStyle = '#000'; A.mark(x, i, 14, 14, 9);
+      td1.appendChild(c); tr.append(td0, td1);
+      for (const v of r) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+      t.appendChild(tr);
+    });
+  }
   // the pieces: each large place's four, the medium places' four, the sixteen small
   function sheets() {
     const box = document.getElementById('pieceSheets'), P = 4;
@@ -104,17 +116,17 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
       const cap = document.createElement('figcaption'); cap.textContent = label; f.appendChild(cap); box.appendChild(f);
     };
     // the large island's 16 places, each drawn with its first to fourth piece: four whole islands
-    for (let v = 0; v < 4; v++) fig(4 * 8 * P, 4 * 8 * P, 'Large, piece ' + (v + 1) + ' at every place', x => {
+    for (let v = 0; v < 4; v++) fig(4 * 8 * P, 4 * 8 * P, 'A large island built from choice ' + (v + 1) + ' of 4 at each of its 16 places', x => {
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) A.drawPiece(x, L.ram, 0xFB05 + (i * 4 + j) * 0x40 + v * 0x10, P, j * 8 * P, i * 8 * P);
     });
-    for (let v = 0; v < 4; v++) fig(2 * 8 * P, 2 * 8 * P, 'Medium, piece ' + (v + 1), x => {
+    for (let v = 0; v < 4; v++) fig(2 * 8 * P, 2 * 8 * P, 'A medium island from choice ' + (v + 1) + ' at each place', x => {
       for (let q = 0; q < 4; q++) A.drawPiece(x, L.ram, 0xFA05 + q * 0x40 + v * 0x10, P, (q & 1) * 8 * P, (q >> 1) * 8 * P);
     });
     fig(8 * 9 * P, 2 * 9 * P, 'The sixteen small islands', x => {
       for (let k = 0; k < 16; k++) A.drawPiece(x, L.ram, 0xF905 + k * 0x10, P, (k & 7) * 9 * P, (k >> 3) * 9 * P);
     });
   }
-  Spectrum.load('listing.json').then(got => { L = got; sheets(); roll(0x2A17); })
+  Spectrum.load('listing.json').then(got => { L = got; kindsTable(); sheets(); roll(0x2A17); })
     .catch(e => { document.getElementById('cap').textContent = 'The listing did not load: ' + e.message; });
 })();
 </script>

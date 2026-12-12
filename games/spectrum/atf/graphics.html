@@ -37,7 +37,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 .at-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin:0 0 6px;align-items:start}
 .at-tile{margin:0;display:flex;flex-direction:column;gap:6px}
-.at-tile canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:3px;background:#000}
+.at-tile canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border-radius:3px;background:#000}
+@media (min-width:700px){.at-tile.wide{grid-column:span 2}}
 .at-tile figcaption{font-size:13px;line-height:1.45;color:var(--ink-soft)}
 .at-tile figcaption b{display:block;color:var(--ink);font-size:14px}
 .at-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
@@ -58,7 +59,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="at-row"><button type="button" id="pause" aria-pressed="false">Pause</button><span class="at-count">One step for each pass of the flight loop, about 11 a second</span></div>
     <div class="at-tiles" id="tiles"></div>
-    <p class="cap">Drawn by the game's own routines, rewritten in JavaScript, into a copy of the view's buffer at <code>$E000</code>, from the pictures in the game's memory, in the view's colours: black ink on the green of the ground or the cyan of the sky. The flight loop has no fixed rate, and in flight a pass usually takes 4 or 5 frames, so the pictures move at about 11 steps a second.</p>
+    <p class="cap">Drawn by the game's own routines, rewritten in JavaScript, into a copy of the view's buffer at <code>$E000</code>, from the pictures in the game's memory, in the view's colours: black ink on the green of the ground, the blue of the sea or the cyan of the sky. Every picture is shown at the same scale, two screen pixels for each of the Spectrum's, so their sizes compare. The flight loop has no fixed rate, and in flight a pass usually takes 4 or 5 frames, so the pictures move at about 11 steps a second.</p>
   </div>
   <p>Most pictures are drawn by one routine, <code>$8105</code>. A picture starts with its width in bytes and its height in lines, and then its lines. The routine shifts each line across to the picture's column and ORs it into the view's buffer, so the picture's ink adds to what is there already. The buffer is copied to the screen once the whole view is drawn.</p>
   <p>The ATF is drawn differently (<code>$91C5</code>). Each of its pictures has a mask, which is ANDed into the buffer first to clear the ATF's outline, and then the picture is ORed in. That keeps the landscape's lines from showing through the aircraft. There are nine banks, from hard left to hard right, but only five pictures: banks 2 and 3 share one on each side, and the three middle banks share the level one. Its shadow (<code>$917E</code>) follows the bank too, and is drawn at the height of the ground under the ATF.</p>
@@ -2705,8 +2706,8 @@ G.war = function (P) {
     return { a, hl };
   });
   // game_over ($D4A8): GAME OVER, the score, the winner and by how much (the winner's total less
-  // the loser's: under 64 MARGINAL, under 128 STRATEGIC, more OVERWHELMING, but 192 or more
-  // MARGINAL again), 32 frames, and fire
+  // the loser's: under 64 MARGINAL, under 128 STRATEGIC, more OVERWHELMING: of the top two bits,
+  // both set reads as the second alone), 32 frames, and fire
   P.def(0xD4A8, 'game_over', function* (r) {
     const won = r.a & 255;
     P.print_text({ hl: 0xD52D });
@@ -3965,28 +3966,88 @@ function mark(ctx, kind, x, y, r) {
   ctx.fill(); ctx.stroke();
 }
 const FRIEND = '#ffffff', FOE = '#d70000';
+const PLURAL = ['bases', 'land forces', 'sea forces', 'comms bases', 'factories'];
+// The nearest copy of point b to point a on a world that wraps at 2048 x 1024
+function nearest(a, b) {
+  let x = b.x, y = b.y;
+  if (x - a.x > 1024) x -= 2048; else if (a.x - x > 1024) x += 2048;
+  if (y - a.y > 512) y -= 1024; else if (a.y - y > 512) y += 1024;
+  return { x, y };
+}
+// A line from a to the nearest copy of b; when that copy is a world away, the other piece of
+// the line too, from a world away to b, so that both ends show
+function wrapLine(ctx, a, b, s) {
+  const n = nearest(a, b);
+  const seg = (p, q) => { ctx.beginPath(); ctx.moveTo(mapX(p.x, s), mapY(p.y, s)); ctx.lineTo(mapX(q.x, s), mapY(q.y, s)); ctx.stroke(); };
+  seg(a, n);
+  if (n.x !== b.x || n.y !== b.y) seg({ x: a.x + b.x - n.x, y: a.y + b.y - n.y }, b);
+}
+// A ring round a point of the map
+function ring(ctx, x, y, r, colour, width = 2) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+}
+// The shape inside which distance ($B976) is below d round point c: the larger of the two
+// differences plus a quarter of the smaller, an octagon; drawn on the map, wrapping round
+function reach(ctx, c, d, s, colour) {
+  const pts = [];
+  for (let k = 0; k < 360; k += 1) {
+    const t = k * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t);
+    const big = Math.max(Math.abs(ux), Math.abs(uy)), small = Math.min(Math.abs(ux), Math.abs(uy));
+    const r = d / (big + small / 4);
+    pts.push([c.x + r * ux, c.y + r * uy]);
+  }
+  const W = 128 * s, H = 64 * s;
+  ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => { const px = mapX(x, s) + dx, py = mapY(y, s) + dy; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
 // The world: the map, and each object marked in its side's colour. o.only draws one kind; o.sides
 // gives each object's side (true for the enemy) in place of the game's; o.split draws, for one
-// kind, a line from its first object to each of the others
+// kind, a line from its first object to each of the others (the shorter way round the world),
+// rings that first object and fades the other kinds; o.rings: [[set of objects, colour]];
+// o.objects: the objects to draw in place of those in memory; o.noMap leaves the map as it is
 function drawWorld(ctx, M, s, o = {}) {
-  drawMap(ctx, M, s);
-  const list = objects(M);
+  if (!o.noMap) drawMap(ctx, M, s);
+  const list = o.objects || objects(M);
   ctx.lineWidth = 1;
-  if (o.split !== undefined) {
-    const kind = list.filter(b => b.kind === o.split), first = kind[0];
-    if (first) for (const b of kind.slice(1)) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(mapX(first.x, s), mapY(first.y, s)); ctx.lineTo(mapX(b.x, s), mapY(b.y, s)); ctx.stroke();
+  let first = null;
+  if (o.split !== undefined && o.split !== null) {
+    const kind = list.filter(b => b.kind === o.split);
+    first = kind[0];
+    if (first) {
+      ctx.lineWidth = 2; ctx.setLineDash([]);
+      for (const b of kind.slice(1)) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 4; wrapLine(ctx, first, b, s);
+        ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; wrapLine(ctx, first, b, s);
+      }
     }
-    ctx.setLineDash([]);
   }
   for (const b of list) {
     if (o.only !== undefined && o.only !== null && b.kind !== o.only) continue;
     const enemy = o.sides ? o.sides.has(b.i) : b.enemy;
-    ctx.fillStyle = enemy ? FOE : FRIEND; ctx.strokeStyle = '#000';
-    mark(ctx, b.kind, mapX(b.x, s), mapY(b.y, s), s * 0.9);
+    const faded = o.split !== undefined && o.split !== null && b.kind !== o.split;
+    ctx.globalAlpha = faded ? 0.35 : 1;
+    ctx.fillStyle = enemy ? FOE : FRIEND; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    mark(ctx, b.kind, mapX(b.x, s), mapY(b.y, s), s * (faded ? 0.6 : 0.9));
   }
+  ctx.globalAlpha = 1;
+  if (first) ring(ctx, mapX(first.x, s), mapY(first.y, s), s * 2.2, '#ffd700', 3);
+  for (const [set, colour] of o.rings || []) for (const b of list) if (set.has(b.i)) ring(ctx, mapX(b.x, s), mapY(b.y, s), s * 1.9, colour, 2);
   return list;
+}
+// A kind's symbol as the DATABASE screen draws it ($B47C): 16 x 8 pixels, pixel size p
+function drawSymbol(ctx, M, kind, x, y, p, ink) {
+  ctx.fillStyle = ink;
+  for (let l = 0; l < 8; l++) for (let c = 0; c < 2; c++) {
+    const v = M[0xB47C + kind * 16 + l * 2 + c];
+    for (let b = 0; b < 8; b++) if (v & (0x80 >> b)) ctx.fillRect(x + (c * 8 + b) * p, y + l * p, p, p);
+  }
 }
 // The enemy's half of each kind as hand_half_to_enemy ($89A0) was meant to choose it: each
 // object's total of its distances ($B976) to every object of its kind, the largest half by the
@@ -4008,6 +4069,69 @@ function meantSides(m) {
     }
   }
   return enemy;
+}
+// One turn of the war between sorties, made of war_turn's ($CCF6) six calls in its order, with the
+// ATF at its place ($FF0E, $FF10) and a sortie of clock counts ($FF72, one every 90 frames): the
+// sides' totals first (count_forces, as the reports leave them). Returns the objects before and
+// after, and which moved, were destroyed, changed sides or were built.
+function warTurn(m, clock) {
+  const { M, P } = m;
+  const before = new Map(objects(M).map(b => [b.i, b]));
+  P.count_forces({});
+  M[0xFF72] = clock & 255; M[0xFF73] = clock >> 8;
+  P.find_base_under_atf({});
+  P.grow_strengths({});
+  P.move_forces({});
+  P.battles({});
+  const fought = [];
+  for (let i = 0; i < 64; i++) fought.push(M[0x6500 + 6 * i]);
+  P.build_installations({});
+  P.clear_base_mark({});
+  const after = objects(M);
+  const moved = [], destroyed = new Set(), changed = new Set(), built = new Set();
+  for (const [i, a] of before) {
+    if (fought[i] === 0xFF) destroyed.add(i);
+    else if (!!(fought[i] & 0x80) !== a.enemy) changed.add(i);
+  }
+  for (const b of after) {
+    if (fought[b.i] === 0xFF) { built.add(b.i); continue; }
+    const a = before.get(b.i);
+    if (a && (a.x !== b.x || a.y !== b.y)) moved.push([a, b]);
+  }
+  return { before: [...before.values()], after, moved, destroyed, changed, built };
+}
+// The distance ($B976) from the ATF's place to each object, for the interceptors' look ($94BF)
+function distances(m) {
+  const { M, P } = m, w = a => M[a] | M[a + 1] << 8;
+  return objects(M).map(b => Object.assign({ d: P.distance({ args: [w(0x6500 + 6 * b.i + 1), w(0xFF10), w(0x6500 + 6 * b.i + 3), w(0xFF0E)] }).hl }, b));
+}
+// The landscape as the flight draws it: the ring of hills at $5B00 filled for a kind of land, then
+// each frame the distance flown moved on by the speed (a row of the ring each 64, $8E0C), the grid
+// worked out ($C190) and drawn as dots or lines ($C390) into the view's buffer
+function landscape(m, terrain) {
+  const { M, P } = m;
+  M[0xFF1C] = terrain; M[0xFF4F] = 0; M[0xFF1D] = 0; M[0xFF1E] = 0x5B; M[0xFF0A] = 4; M[0xFF0C] = 0;
+  P.fill_landscape({});
+  return (speed, lines) => {
+    let a = (M[0xFF0C] + speed) & 255;
+    if (a & 0x40) { a &= 0x3F; M[0xFF1D] = (M[0xFF1D] - 8) & 255; }
+    M[0xFF0C] = a; M[0xFF0B] = a >> 2;
+    M[0xFF34] = lines ? 1 : 0;
+    P.clear_view_buffer({});
+    P.landscape_grid({});
+    P.draw_landscape({});
+    return M[0xBF3C] & 31;    // the buffer's first column that the view shows
+  };
+}
+// The security check's sum for question q, step by step with the port's shift register ($EA4A)
+function securityWorking(m, q) {
+  const { M, P } = m;
+  const lo = q & 255, hi = q >> 8, start = ((hi | lo) & 255) << 8 | lo;
+  let steps = (~(3 * q)) & 255; steps = steps || 256;
+  M[0xEA6C] = start & 255; M[0xEA6D] = start >> 8;
+  for (let k = 0; k < steps; k++) P.shift_register({});
+  const reg = M[0xEA6C] | M[0xEA6D] << 8, low = reg & 0x3FF;
+  return { lo, hi, start, steps, reg, low, answer: low > 999 ? low - 32 : low };
 }
 // ---- sound
 
@@ -4188,7 +4312,7 @@ function loadingPlayer({ canvas, again, skip, status, data, border = 16 }) {
   } else go();
   return { go, skip: done, picture, seconds: END / TPS };
 }
-root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawPiece, KINDS, objects, mapX, mapY, mark, drawWorld, meantSides, FRIEND, FOE, renderEdges, renderCalls, play, stop, unusedNoise, loadingPlayer, soundMachine, tuneChip, tuneBeeper, effect };
+root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawPiece, KINDS, PLURAL, objects, mapX, mapY, mark, ring, reach, nearest, drawWorld, drawSymbol, warTurn, distances, landscape, securityWorking, meantSides, FRIEND, FOE, renderEdges, renderCalls, play, stop, unusedNoise, loadingPlayer, soundMachine, tuneChip, tuneBeeper, effect };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="application/json" id="at-loading">
@@ -4199,13 +4323,16 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
 (function () {
   const $ = id => document.getElementById(id);
   if (typeof Spectrum === 'undefined') { $('ldStat').textContent = 'This page needs the site\'s Spectrum script, which did not load.'; return; }
-  const A = ATPages, SKY = '#00d7d7', GROUND = '#00d700', INK = '#000000', S = 2, PASS = 90;
+  const A = ATPages, SKY = '#00d7d7', GROUND = '#00d700', SEA = '#0000d7', INK = '#000000', S = 2, PASS = 90;
   A.loadingPlayer({ canvas: $('ld'), again: $('ldGo'), skip: $('ldSkip'), status: $('ldStat'), data: JSON.parse($('at-loading').textContent) });
 
   let m = null;
   const w = a => m.M[a] | m.M[a + 1] << 8;
   const clear = () => m.M.fill(0, 0xE000, 0xF000);
   const slots = () => m.M.fill(0, 0x9764, 0x9764 + 36);
+  // the undercarriage patched into the ATF's pictures, down (1) or up (0), as U does it
+  let wheelsAre = -1;
+  const wheels = v => { if (wheelsAre !== v) { m.M[0xFF25] = v; m.P.draw_undercarriage({}); wheelsAre = v; } };
   // a tile: its box in the view's buffer (lines y0 to y0 + lines, byte columns c0 to c0 + cols),
   // the paper, the steps of its loop, and draw(k), which draws step k into the cleared buffer
   const TILES = [
@@ -4213,12 +4340,21 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
       box: [36, 40, 12, 8], paper: GROUND, steps: 16,
       draw(k) {
         const bank = k < 8 ? k - 4 : 12 - k;
+        wheels(0);
         Object.assign(m.M, { [0xFF5D]: 0, [0xFF1A]: bank & 255, [0xFF0D]: 18, [0x917B]: 0 });
+        m.P.draw_shadow({}); m.P.draw_atf({});
+      } },
+    { name: 'The undercarriage', at: '$AFEF', note: 'U lowers and raises the wheels. The game has no picture of them: it writes four bytes into each of the ATF\'s five pictures, from one list for wheels down and one for wheels up.',
+      box: [36, 40, 12, 8], paper: GROUND, steps: 16,
+      draw(k) {
+        wheels(k < 8 ? 1 : 0);
+        Object.assign(m.M, { [0xFF5D]: 0, [0xFF1A]: 0, [0xFF0D]: 18, [0x917B]: 0 });
         m.P.draw_shadow({}); m.P.draw_atf({});
       } },
     { name: 'The ATF crashing', at: '$9248', note: 'The explosion\'s pictures for the 23 passes of a crash, then the sortie ends.',
       box: [36, 40, 12, 8], paper: GROUND, steps: 30,
       draw(k) {
+        wheels(0);
         Object.assign(m.M, { [0xFF1A]: 0, [0xFF0D]: 18, [0x917B]: 0 });
         if (k < 3) { m.M[0xFF5D] = 0; m.P.draw_shadow({}); m.P.draw_atf({}); return; }
         if (k >= 26) return;
@@ -4280,7 +4416,7 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
         if (k === 0) Object.assign(m.M, { [0xFF0D]: 18, [0xA721]: 1, [0xA6F9]: 0, [0xA6FA]: 0, [0xA6FB]: 100, [0xA6FC]: 0, [0xA6FD]: 0x80, [0xA6FE]: 0x3E - 18, [0xA703]: 0x80 });
         m.P.move_maverick({}); m.P.draw_maverick({});
       } },
-    { name: 'A SAM', at: '$B1E2, $B1EC', note: 'A ground-to-air missile from the left or the right. It hits on its fifth pass unless the jammer is on.',
+    { name: 'A SAM', at: '$B1E2, $B1EC', note: 'A ground-to-air missile from the left or the right. Once it closes in, it crosses the view in five passes and destroys the ATF.',
       box: [24, 64, 4, 24], paper: SKY, steps: 12,
       draw(k) {
         const side = (k / 6 | 0) & 1, s = k % 6;
@@ -4289,13 +4425,15 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
         for (let i = 0; i <= s; i++) { x += side ? -0x12 : 0x12; y -= 4 + (18 >> 2); }
         m.P.draw_sprite({ l: x, h: y, de: side ? 0xB1EC : 0xB1E2 });
       } },
-    { name: 'Targets', at: '$D989, $D9C5', note: 'A base, a land force, a sea force, a communications base, and a factory at six distances, then the flash of a hit.',
-      box: [6, 40, 11, 10], paper: GROUND, steps: 45,
+    ...['A base', 'A land force', 'A sea force', 'A communications base', 'A factory'].map((name, kind) => ({
+      name, at: '$' + (0xD989 + kind * 12).toString(16).toUpperCase() + ', $D9C5',
+      note: (kind === 2 ? 'Four sizes for six distances: the nearest fills the last three places. ' : 'Five sizes for six distances: the nearest fills the last two places. ') + 'Then the flash of a hit.',
+      box: [6, 40, 11, 10], paper: kind === 2 ? SEA : GROUND, steps: 9,
       draw(k) {
-        const kind = (k / 9 | 0) % 5, d = Math.min(k % 9, 5);
+        const d = Math.min(k, 5);
         m.P.draw_sprite({ h: 44, l: 0x80, de: w(0xD989 + kind * 12 + d * 2) });
-        if (k % 9 >= 6 && k % 9 < 8) m.P.draw_sprite({ h: 44, l: 0x80, de: w(0xD9C5 + d * 2) });
-      } },
+        if (k >= 6 && k < 8) m.P.draw_sprite({ h: 44, l: 0x80, de: w(0xD9C5 + d * 2) });
+      } })),
     { name: 'A far hit', at: '$A93E', note: 'A Maverick hit far away bursts on the horizon: seven pictures over 13 passes, written straight into the screen.',
       screen: true, paper: SKY, steps: 18,
       draw(k) {
@@ -4320,23 +4458,24 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
     cap.appendChild(document.createTextNode(t.note + ' '));
     const code = document.createElement('code'); code.textContent = t.at; cap.appendChild(code);
     f.append(c, cap); tiles.appendChild(f);
+    if (t.box && t.box[3] > 13) f.classList.add('wide');
     return c;
   }
   function paint(t, c) {
     const x = c.getContext('2d');
     if (t.screen) {
       // the burst's 2 bytes by 6 lines at $42EB, red on cyan ($2A)
-      c.width = 4 * 8 * S * 2; c.height = 10 * S * 2;
+      if (c.width !== 4 * 8 * S) { c.width = 4 * 8 * S; c.height = 10 * S; c.style.width = c.width + 'px'; }
       x.fillStyle = t.paper; x.fillRect(0, 0, c.width, c.height);
       x.fillStyle = '#d70000';
       for (let r = 0; r < 6; r++) for (let b = 0; b < 16; b++) {
         const v = m.M[0x42EB + 0x100 * r + (b >> 3)];
-        if (v & (0x80 >> (b & 7))) x.fillRect((8 + b) * S * 2, (2 + r) * S * 2, S * 2, S * 2);
+        if (v & (0x80 >> (b & 7))) x.fillRect((8 + b) * S, (2 + r) * S, S, S);
       }
       return;
     }
     const [y0, lines, c0, cols] = t.box;
-    c.width = cols * 8 * S; c.height = lines * S;
+    if (c.width !== cols * 8 * S) { c.width = cols * 8 * S; c.height = lines * S; c.style.width = c.width + 'px'; }
     A.drawBuffer(x, m.M, { y0, lines, c0, cols, s: S, ink: INK, paper: t.paper });
   }
   let paused = false;
@@ -4357,10 +4496,10 @@ root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawP
     // a still picture straight from its bytes (its width in bytes, its height, then its lines),
     // three to a row
     for (const t of STILL) {
-      const c = tile(t), x = c.getContext('2d'), s = 6, per = Math.min(3, t.pics.length);
+      const c = tile(t), x = c.getContext('2d'), s = S, per = Math.min(3, t.pics.length);
       const cw = Math.max(...t.pics.map(p => m.M[p])) + 1, ch = Math.max(...t.pics.map(p => m.M[p + 1])) + 3;
       const rows = Math.ceil(t.pics.length / per);
-      c.width = (per * cw + 1) * 8 * s; c.height = (rows * ch + 1) * s;
+      c.width = (per * cw + 1) * 8 * s; c.height = (rows * ch + 1) * s; c.style.width = c.width + 'px';
       x.fillStyle = t.paper; x.fillRect(0, 0, c.width, c.height);
       x.fillStyle = INK;
       t.pics.forEach((p, i) => {

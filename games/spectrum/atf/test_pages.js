@@ -4,13 +4,15 @@
 // the same, and the copy in index.html is run here in node beside the game's own routines on the
 // kit's Z80, on the memory listing.json holds (with the ROM's first 4 KB from rom-excerpt.json,
 // which the game reads for its noise).
-// - How it works: the security code for every question from 0 to 500 against the check at $E8FD;
-//   the title tune on the sound chip ($E26B), its register writes frame by frame, and on the beeper
-//   ($ED2F), its changes of level; each sound effect on the beeper and the chip ($C96A), frame by
-//   frame.
+// - How it works: the security code for every question from 0 to 500 against the check at $E8FD,
+//   and the page's working of it the same; the title tune on the sound chip ($E26B), its register
+//   writes frame by frame, and on the beeper ($ED2F), its changes of level; each sound effect on the
+//   beeper and the chip ($C96A), frame by frame; the page's war turn the same as war_turn ($CCF6),
+//   byte for byte, and the counts the page states for 200 wars left to the turns alone at ROOKIE
+//   and ATF ACE; the landscape drawn with its lines on and off.
 // - Discoveries: the unused noise ($CA9A) from the bits the page carries, change for change; the
-//   counts the page states for 500 wars (kinds where the wrap reorders the totals, and those that
-//   gave the enemy the kind's first object); the split the code meant has the same sizes.
+//   counts the page states for 2,000 wars (those whose bases the wrap splits another way, and those
+//   that give the enemy the first base); the split the code meant has the same sizes.
 // - Map: every war of 50 has 64 objects, half of each kind the enemy's, and its factories at least
 //   100 units from the other factories and from the comms bases.
 // - Graphics: every tile's routine draws without an error over two of its loops.
@@ -128,16 +130,17 @@ function sameEdges(a, b) {
   const at = i => 0x6500 + 6 * i;
   const KIND = [[0, 16], [16, 16], [32, 16], [48, 8], [56, 8]];
   let wrapped = 0, firstToEnemy = 0, badWar = null;
-  for (let seed = 1; seed <= 500; seed++) {
+  for (let seed = 1; seed <= 2000; seed++) {
     const m = A.machine(L), { M, P } = m;
     M[0xF167] = seed & 255; M[0xF168] = seed >> 8;
     P.new_war({});
     const wd = a => M[a] | M[a + 1] << 8, dist = (i, j) => P.distance({ args: [wd(at(i) + 1), wd(at(j) + 1), wd(at(i) + 3), wd(at(j) + 3)] }).hl;
-    const meant = A.meantSides(m), list = A.objects(M);
-    for (const [first, n] of KIND) {
+    const meant = seed <= 500 ? A.meantSides(m) : null, list = A.objects(M);
+    for (const [first, n] of KIND.slice(0, seed <= 500 ? 5 : 1)) {
       const own = list.filter(b => b.i >= first && b.i < first + n);
       const enemy = own.filter(b => b.enemy);
-      if (own.length !== n || enemy.length !== n / 2 || own.filter(b => meant.has(b.i)).length !== n / 2) badWar = badWar || seed + ': the sides of kind at ' + first;
+      if (own.length !== n || enemy.length !== n / 2 || (meant && own.filter(b => meant.has(b.i)).length !== n / 2)) badWar = badWar || seed + ': the sides of kind at ' + first;
+      if (first !== 0) continue;
       if (M[at(first)] & 0x80) firstToEnemy++;
       const far = own.map(b => [b.i, dist(first, b.i)]).sort((a, b) => b[1] - a[1]).slice(0, n / 2).map(x => x[0]);
       if (!enemy.every(b => far.includes(b.i))) wrapped++;
@@ -146,10 +149,55 @@ function sameEdges(a, b) {
       for (let i = 56; i < 64; i++) for (let j = 48; j < 64; j++) if (i !== j && dist(i, j) < 100) badWar = badWar || seed + ': factory ' + i + ' and object ' + j + ' ' + dist(i, j) + ' apart';
     }
   }
-  if (badWar) fail('a war:', badWar); else ok('500 wars: 64 objects, half of each kind the enemy\'s, as the game and as meant; factories 100 apart from comms bases');
-  // the counts Discoveries states
-  if (wrapped !== 7 || firstToEnemy !== 2) fail('in 500 wars the wrap reordered', wrapped, 'kinds and gave the first object away', firstToEnemy, 'times; the page says 7 and 2');
-  else ok('in 500 wars the wrap reordered 7 kinds and gave the enemy the first object twice, as the page says');
+  if (badWar) fail('a war:', badWar); else ok('2,000 wars: 64 objects, half of each kind the enemy\'s, as the game and (in 500) as meant; factories 100 apart from comms bases');
+  // the counts Discoveries states: about one war in 140, and one in 500
+  if (wrapped !== 14 || firstToEnemy !== 4) fail('in 2,000 wars the wrap split the bases another way', wrapped, 'times and gave the enemy the first base', firstToEnemy, 'times; the page says about 1 in 140 and 1 in 500 (14 and 4)');
+  else ok('in 2,000 wars the wrap split the bases another way 14 times and gave the enemy the first base 4 times, as the page says');
+}
+
+// ---- How it works: the war between sorties
+{
+  // the page's turn, war_turn's six calls one by one, against war_turn itself on a twin (from the
+  // Play tab's copy of the main program's group)
+  g.run('play.html', 'port/src/g-main.js', 'ATPort');
+  let bad = null;
+  for (let seed = 1; seed <= 20 && !bad; seed++) {
+    const a = A.machine(L), b = A.machine(L);
+    for (const m of [a, b]) { m.M[0xF167] = seed; m.M[0xF168] = 0; m.M[0xFF51] = seed & 7; m.P.new_war({}); }
+    for (let t = 0; t < 6 && !bad; t++) {
+      A.warTurn(a, 100);
+      b.P.count_forces({}); b.M[0xFF72] = 100; b.M[0xFF73] = 0; b.P.war_turn({});
+      for (let i = 0; i < 0x10000; i++) if (a.M[i] !== b.M[i]) { bad = 'war ' + seed + ', turn ' + (t + 1) + ': $' + i.toString(16); break; }
+    }
+  }
+  if (bad) fail('the page\'s war turn differs from war_turn at', bad); else ok('the page\'s war turn is war_turn, byte for byte, over 120 turns');
+  // the counts the page states: 200 wars left to the turns alone, the ATF on its base
+  const alone = rating => {
+    const turns = []; let won = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const m = A.machine(L);
+      m.M[0xF167] = seed & 255; m.M[0xF168] = seed >> 8; m.M[0xFF51] = rating;
+      m.P.new_war({});
+      let t = 0, r = 0;
+      while ((m.P.count_forces({}), !(r = m.P.war_over({}).a)) && t < 100) { A.warTurn(m, 100); t++; }
+      turns.push(t); if (r === 1) won++;
+    }
+    turns.sort((x, y) => x - y);
+    return { middle: turns[100], won };
+  };
+  const rookie = alone(0), ace = alone(7);
+  if (rookie.middle !== 7 || rookie.won !== 3 || ace.middle !== 4) fail('200 wars left alone: ROOKIE', rookie, 'ATF ACE', ace, '; the page says 7 turns and 3 won, and 4 turns');
+  else ok('200 wars left alone: the middle case 7 turns at ROOKIE, 3 won by the player, and 4 turns at ATF ACE, as the page says');
+  // the landscape and the security code's working
+  try {
+    const m = A.machine(L), stepL = A.landscape(m, 1);
+    for (let k = 0; k < 80; k++) stepL(k % 32, k >= 40);
+    ok('the landscape draws with its lines on and off');
+  } catch (e) { fail('the landscape:', e.message); }
+  const cm = A.machine(L), ask = cm.P.securityAnswer;
+  let badQ = null;
+  for (let q = 0; q <= 500 && badQ === null; q++) if (A.securityWorking(cm, q).answer !== ask(q)) badQ = q;
+  if (badQ !== null) fail('the code\'s working differs at question', badQ); else ok('the code\'s working gives the same answer for all 501 questions');
 }
 
 // ---- Graphics: the tiles' routines run
@@ -160,6 +208,7 @@ function sameEdges(a, b) {
     for (let k = 0; k < 60; k++) {
       M.fill(0, 0xE000, 0xF000);
       Object.assign(M, { [0xFF5D]: k % 25, [0xFF1A]: (k % 9 - 4) & 255, [0xFF0D]: 18, [0x917B]: 0 });
+      M[0xFF25] = k & 1; P.draw_undercarriage({});
       P.draw_shadow({}); P.draw_atf({});
       M.fill(0, 0x9764, 0x9764 + 36);
       Object.assign(M, { [0x9764]: 1, [0x9765]: 1 + (k & 1), [0x9767]: 0x80, [0x9768]: M[0x99D4 + (k % 81)] });

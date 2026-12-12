@@ -87,28 +87,88 @@ function mark(ctx, kind, x, y, r) {
   ctx.fill(); ctx.stroke();
 }
 const FRIEND = '#ffffff', FOE = '#d70000';
+const PLURAL = ['bases', 'land forces', 'sea forces', 'comms bases', 'factories'];
+// The nearest copy of point b to point a on a world that wraps at 2048 x 1024
+function nearest(a, b) {
+  let x = b.x, y = b.y;
+  if (x - a.x > 1024) x -= 2048; else if (a.x - x > 1024) x += 2048;
+  if (y - a.y > 512) y -= 1024; else if (a.y - y > 512) y += 1024;
+  return { x, y };
+}
+// A line from a to the nearest copy of b; when that copy is a world away, the other piece of
+// the line too, from a world away to b, so that both ends show
+function wrapLine(ctx, a, b, s) {
+  const n = nearest(a, b);
+  const seg = (p, q) => { ctx.beginPath(); ctx.moveTo(mapX(p.x, s), mapY(p.y, s)); ctx.lineTo(mapX(q.x, s), mapY(q.y, s)); ctx.stroke(); };
+  seg(a, n);
+  if (n.x !== b.x || n.y !== b.y) seg({ x: a.x + b.x - n.x, y: a.y + b.y - n.y }, b);
+}
+// A ring round a point of the map
+function ring(ctx, x, y, r, colour, width = 2) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+}
+// The shape inside which distance ($B976) is below d round point c: the larger of the two
+// differences plus a quarter of the smaller, an octagon; drawn on the map, wrapping round
+function reach(ctx, c, d, s, colour) {
+  const pts = [];
+  for (let k = 0; k < 360; k += 1) {
+    const t = k * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t);
+    const big = Math.max(Math.abs(ux), Math.abs(uy)), small = Math.min(Math.abs(ux), Math.abs(uy));
+    const r = d / (big + small / 4);
+    pts.push([c.x + r * ux, c.y + r * uy]);
+  }
+  const W = 128 * s, H = 64 * s;
+  ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => { const px = mapX(x, s) + dx, py = mapY(y, s) + dy; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
 // The world: the map, and each object marked in its side's colour. o.only draws one kind; o.sides
 // gives each object's side (true for the enemy) in place of the game's; o.split draws, for one
-// kind, a line from its first object to each of the others
+// kind, a line from its first object to each of the others (the shorter way round the world),
+// rings that first object and fades the other kinds; o.rings: [[set of objects, colour]];
+// o.objects: the objects to draw in place of those in memory; o.noMap leaves the map as it is
 function drawWorld(ctx, M, s, o = {}) {
-  drawMap(ctx, M, s);
-  const list = objects(M);
+  if (!o.noMap) drawMap(ctx, M, s);
+  const list = o.objects || objects(M);
   ctx.lineWidth = 1;
-  if (o.split !== undefined) {
-    const kind = list.filter(b => b.kind === o.split), first = kind[0];
-    if (first) for (const b of kind.slice(1)) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(mapX(first.x, s), mapY(first.y, s)); ctx.lineTo(mapX(b.x, s), mapY(b.y, s)); ctx.stroke();
+  let first = null;
+  if (o.split !== undefined && o.split !== null) {
+    const kind = list.filter(b => b.kind === o.split);
+    first = kind[0];
+    if (first) {
+      ctx.lineWidth = 2; ctx.setLineDash([]);
+      for (const b of kind.slice(1)) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 4; wrapLine(ctx, first, b, s);
+        ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; wrapLine(ctx, first, b, s);
+      }
     }
-    ctx.setLineDash([]);
   }
   for (const b of list) {
     if (o.only !== undefined && o.only !== null && b.kind !== o.only) continue;
     const enemy = o.sides ? o.sides.has(b.i) : b.enemy;
-    ctx.fillStyle = enemy ? FOE : FRIEND; ctx.strokeStyle = '#000';
-    mark(ctx, b.kind, mapX(b.x, s), mapY(b.y, s), s * 0.9);
+    const faded = o.split !== undefined && o.split !== null && b.kind !== o.split;
+    ctx.globalAlpha = faded ? 0.35 : 1;
+    ctx.fillStyle = enemy ? FOE : FRIEND; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    mark(ctx, b.kind, mapX(b.x, s), mapY(b.y, s), s * (faded ? 0.6 : 0.9));
   }
+  ctx.globalAlpha = 1;
+  if (first) ring(ctx, mapX(first.x, s), mapY(first.y, s), s * 2.2, '#ffd700', 3);
+  for (const [set, colour] of o.rings || []) for (const b of list) if (set.has(b.i)) ring(ctx, mapX(b.x, s), mapY(b.y, s), s * 1.9, colour, 2);
   return list;
+}
+// A kind's symbol as the DATABASE screen draws it ($B47C): 16 x 8 pixels, pixel size p
+function drawSymbol(ctx, M, kind, x, y, p, ink) {
+  ctx.fillStyle = ink;
+  for (let l = 0; l < 8; l++) for (let c = 0; c < 2; c++) {
+    const v = M[0xB47C + kind * 16 + l * 2 + c];
+    for (let b = 0; b < 8; b++) if (v & (0x80 >> b)) ctx.fillRect(x + (c * 8 + b) * p, y + l * p, p, p);
+  }
 }
 // The enemy's half of each kind as hand_half_to_enemy ($89A0) was meant to choose it: each
 // object's total of its distances ($B976) to every object of its kind, the largest half by the
@@ -130,6 +190,69 @@ function meantSides(m) {
     }
   }
   return enemy;
+}
+// One turn of the war between sorties, made of war_turn's ($CCF6) six calls in its order, with the
+// ATF at its place ($FF0E, $FF10) and a sortie of clock counts ($FF72, one every 90 frames): the
+// sides' totals first (count_forces, as the reports leave them). Returns the objects before and
+// after, and which moved, were destroyed, changed sides or were built.
+function warTurn(m, clock) {
+  const { M, P } = m;
+  const before = new Map(objects(M).map(b => [b.i, b]));
+  P.count_forces({});
+  M[0xFF72] = clock & 255; M[0xFF73] = clock >> 8;
+  P.find_base_under_atf({});
+  P.grow_strengths({});
+  P.move_forces({});
+  P.battles({});
+  const fought = [];
+  for (let i = 0; i < 64; i++) fought.push(M[0x6500 + 6 * i]);
+  P.build_installations({});
+  P.clear_base_mark({});
+  const after = objects(M);
+  const moved = [], destroyed = new Set(), changed = new Set(), built = new Set();
+  for (const [i, a] of before) {
+    if (fought[i] === 0xFF) destroyed.add(i);
+    else if (!!(fought[i] & 0x80) !== a.enemy) changed.add(i);
+  }
+  for (const b of after) {
+    if (fought[b.i] === 0xFF) { built.add(b.i); continue; }
+    const a = before.get(b.i);
+    if (a && (a.x !== b.x || a.y !== b.y)) moved.push([a, b]);
+  }
+  return { before: [...before.values()], after, moved, destroyed, changed, built };
+}
+// The distance ($B976) from the ATF's place to each object, for the interceptors' look ($94BF)
+function distances(m) {
+  const { M, P } = m, w = a => M[a] | M[a + 1] << 8;
+  return objects(M).map(b => Object.assign({ d: P.distance({ args: [w(0x6500 + 6 * b.i + 1), w(0xFF10), w(0x6500 + 6 * b.i + 3), w(0xFF0E)] }).hl }, b));
+}
+// The landscape as the flight draws it: the ring of hills at $5B00 filled for a kind of land, then
+// each frame the distance flown moved on by the speed (a row of the ring each 64, $8E0C), the grid
+// worked out ($C190) and drawn as dots or lines ($C390) into the view's buffer
+function landscape(m, terrain) {
+  const { M, P } = m;
+  M[0xFF1C] = terrain; M[0xFF4F] = 0; M[0xFF1D] = 0; M[0xFF1E] = 0x5B; M[0xFF0A] = 4; M[0xFF0C] = 0;
+  P.fill_landscape({});
+  return (speed, lines) => {
+    let a = (M[0xFF0C] + speed) & 255;
+    if (a & 0x40) { a &= 0x3F; M[0xFF1D] = (M[0xFF1D] - 8) & 255; }
+    M[0xFF0C] = a; M[0xFF0B] = a >> 2;
+    M[0xFF34] = lines ? 1 : 0;
+    P.clear_view_buffer({});
+    P.landscape_grid({});
+    P.draw_landscape({});
+    return M[0xBF3C] & 31;    // the buffer's first column that the view shows
+  };
+}
+// The security check's sum for question q, step by step with the port's shift register ($EA4A)
+function securityWorking(m, q) {
+  const { M, P } = m;
+  const lo = q & 255, hi = q >> 8, start = ((hi | lo) & 255) << 8 | lo;
+  let steps = (~(3 * q)) & 255; steps = steps || 256;
+  M[0xEA6C] = start & 255; M[0xEA6D] = start >> 8;
+  for (let k = 0; k < steps; k++) P.shift_register({});
+  const reg = M[0xEA6C] | M[0xEA6D] << 8, low = reg & 0x3FF;
+  return { lo, hi, start, steps, reg, low, answer: low > 999 ? low - 32 : low };
 }
 // ---- sound
 
@@ -310,5 +433,5 @@ function loadingPlayer({ canvas, again, skip, status, data, border = 16 }) {
   } else go();
   return { go, skip: done, picture, seconds: END / TPS };
 }
-root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawPiece, KINDS, objects, mapX, mapY, mark, drawWorld, meantSides, FRIEND, FOE, renderEdges, renderCalls, play, stop, unusedNoise, loadingPlayer, soundMachine, tuneChip, tuneBeeper, effect };
+root.ATPages = { machine, seeded, drawBuffer, sprite, CELL, cell, drawMap, drawPiece, KINDS, PLURAL, objects, mapX, mapY, mark, ring, reach, nearest, drawWorld, drawSymbol, warTurn, distances, landscape, securityWorking, meantSides, FRIEND, FOE, renderEdges, renderCalls, play, stop, unusedNoise, loadingPlayer, soundMachine, tuneChip, tuneBeeper, effect };
 })(typeof window !== 'undefined' ? window : globalThis);

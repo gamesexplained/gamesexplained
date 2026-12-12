@@ -52,7 +52,7 @@ Found in the code, not in the manual.
 - CAPS SHIFT, SPACE and all ten digit keys held for 24 frames restart the program, `$831F`.
 - The war between sorties: strengths grow with the communications and factories each side holds, land and sea forces move and fight, captured installations change sides (`$CCF6`).
 - The world wraps round in both directions (`$D099`, `$B976`).
-- The game ends when one side has no land or sea forces left: MARGINAL, STRATEGIC or OVERWHELMING victory (`$D48C`, `$D4A8`).
+- The game ends when one side has no land or sea forces left: MARGINAL, STRATEGIC or OVERWHELMING victory (`$D48C`, `$D4A8`); or when the third of the player's aircraft crashes (`$FF5E`, `$80DB`).
 - The base the ATF stands on cannot be attacked or approached by the enemy's forces while it is there (`$F090`, `$D37F`).
 - New installations get rarer as the war goes on: after 15 sorties the factories build in one turn of 16 (`$7EFE`).
 - The pilot rating gives the enemy stronger starting forces and faster growth (`$89A0`, `$CD08`).
