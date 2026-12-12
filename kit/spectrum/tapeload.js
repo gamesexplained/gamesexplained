@@ -24,8 +24,8 @@
 //        [--rom <48.rom>] [--out <file.json>] [--after <seconds>]
 //   --cut     the TZX block (numbered from 1, as kit/spectrum/media.py numbers them) whose data ends the
 //             excerpt, and, for a cut inside the block, the number of its bytes the page carries (a
-//             loading picture at the start of a block that goes on into the game's code); the tape
-//             stops there
+//             loading picture at the start of a block that goes on into the game's code; 0 for its
+//             pilot tone alone); the tape stops there
 //   --live    an address at which a loader starts to read the tape, and the address at which it has
 //             finished (omitted: it lasts to the end). The ROM's LD-BYTES is --live 0x0556:0x053F, which
 //             ends at its return through SA/LD-RET
@@ -58,7 +58,7 @@ function tzx(b) {
     } else if (id === 0x12) { d = { tone: [le(p, 2), le(p + 2, 2)] }; p += 4; }
     else if (id === 0x13) { const n = b[p]; d = { pulses: Array.from({ length: n }, (_, j) => le(p + 1 + 2 * j, 2)) }; p += 1 + 2 * n; }
     else if (id === 0x14) { const n = le(p + 7, 3); d = { bits: [le(p, 2), le(p + 2, 2)], last: b[p + 4], pause: le(p + 5, 2), data: b.subarray(p + 10, p + 10 + n) }; p += 10 + n; }
-    else if (id === 0x20) { d = { pause: le(p, 2) }; p += 2; if (!d.pause) throw new Error(`block ${k}: a pause of 0, which stops the tape, is not played`); }
+    else if (id === 0x20) { d = le(p, 2) ? { pause: le(p, 2) } : { stop: true }; p += 2; }   // a pause of 0 stops the tape
     else if (id === 0x21 || id === 0x30) p += 1 + b[p];
     else if (id === 0x22) { /* group end */ }
     else if (id === 0x32) p += 2 + le(p, 2);
@@ -85,9 +85,11 @@ function main(argv) {
   const image = fs.readFileSync(rest[0]);
   const all = tzx(image), upto = all.filter((d) => d.k <= args.cut);
   if (!upto.length || upto[upto.length - 1].k !== args.cut || !upto[upto.length - 1].data) { console.error(`block ${args.cut} is not a block with data`); return 2; }
+  const stops = upto.filter((d) => d.stop);
+  if (stops.length) { console.error(`block ${stops[0].k} stops the tape, before the cut: the page plays a tape that runs to its cut`); return 2; }
   if (args.bytes !== null) {                       // only the bytes before the cut, all eight bits of each
     const b = upto[upto.length - 1];
-    if (!(args.bytes > 0 && args.bytes < b.data.length)) { console.error(`block ${args.cut} has ${b.data.length} bytes: cut it after 1 to ${b.data.length - 1}`); return 2; }
+    if (!(args.bytes >= 0 && args.bytes < b.data.length)) { console.error(`block ${args.cut} has ${b.data.length} bytes: cut it after 0 to ${b.data.length - 1}`); return 2; }
     upto[upto.length - 1] = Object.assign({}, b, { data: b.data.subarray(0, args.bytes), last: 8, pause: 0 });
   }
   // The cut: where the cut block's data ends, its pause left out.
@@ -104,7 +106,14 @@ function main(argv) {
   const inner = m.portIn.bind(m), outer = m.portOut.bind(m);
   const ulaAll = [], events = [], live = [];
   let seg = null;                                   // the live stretch running, with its reads and writes
-  m.portIn = (port) => { const v = inner(port); return port & 1 ? v : (v & ~0x40) | (level(cpu.tstates) << 6); };
+  const unread = new Map(), jumps = [];             // reads of the tape outside the live stretches, by PC; jumps from the ROM into RAM
+  let lastPc = 0;                                   // the instruction running, for the reads above
+  m.portIn = (port) => {
+    const v = inner(port);
+    if (port & 1) return v;
+    if (!seg && cpu.tstates > tapeAt) { const r = unread.get(lastPc) || { n: 0, t: cpu.tstates }; r.n++; unread.set(lastPc, r); }
+    return (v & ~0x40) | (level(cpu.tstates) << 6);
+  };
   m.portOut = (port, v) => {
     if (!(port & 1)) {
       ulaAll.push([cpu.tstates, v]);
@@ -139,12 +148,15 @@ function main(argv) {
   for (const keys of [['J'], ['SYMBOL', 'P'], ['SYMBOL', 'P'], ['ENTER']]) { plan.push([at, keys]); plan.push([at + 6 * FRAME, []]); at += 14 * FRAME; }
   tapeAt = at + 25 * FRAME;
   const end = tapeAt + cut + Math.round(args.after * TPS);
+  const sec = (t) => ((t - tapeAt) / TPS).toFixed(2);     // seconds into the tape
   const starts = new Map(args.live.map((l) => [l.pc, l]));
   const screens = new Map();                        // frame number: its screen's hash at the first instruction past its end
   let frame = Math.floor(cpu.tstates / FRAME);
   events.length = 0; ulaAll.length = 0;             // what the switching on did is in screen and border
   while (cpu.tstates < end) {
     const pc = cpu.pc;
+    if (pc >= 0x4000 && lastPc < 0x4000 && !seg && cpu.tstates > tapeAt) jumps.push([cpu.tstates, pc]);
+    lastPc = pc;
     while (plan.length && plan[0][0] <= cpu.tstates) { const [, keys] = plan.shift(); m.releaseAll(); keys.forEach((k) => m.press(k)); }
     if (Math.floor(cpu.tstates / FRAME) !== frame) { screens.set(frame, shot(m.ram)); frame = Math.floor(cpu.tstates / FRAME); }
     if (seg && seg.stop === pc) { seg.to = cpu.tstates; seg = null; }
@@ -178,7 +190,8 @@ function main(argv) {
         `only the bytes the live stretches fetch or read, at ${romRuns.map(([a, h]) => '$' + a.toString(16).toUpperCase().padStart(4, '0') + '-$' + (a + h.length / 2 - 1).toString(16).toUpperCase().padStart(4, '0')).join(', ')}`,
       excerpt: romRuns },
   };
-  D.about = `Blocks 1-${args.cut} of ${path.basename(rest[0])} (SHA-256 ${crypto.createHash('sha256').update(image).digest('hex')}), to the end of block ${args.cut}'s data, ` +
+  const upTo = args.bytes === null ? `to the end of block ${args.cut}'s data` : args.bytes ? `to the end of the first ${args.bytes} bytes of block ${args.cut}` : `to the end of block ${args.cut}'s pilot tone and sync, before its data`;
+  D.about = `Blocks 1-${args.cut} of ${path.basename(rest[0])} (SHA-256 ${crypto.createHash('sha256').update(image).digest('hex')}), ${upTo}, ` +
     `${(cut / TPS).toFixed(2)} s into the tape; the rest of the tape is not here. Made by kit/spectrum/tapeload.js`;
 
   // Check: the page's own code on what was built, frame by frame.
@@ -193,12 +206,22 @@ function main(argv) {
     if (got.ula[i][0] !== want.ula[i][0] || got.ula[i][1] !== want.ula[i][1]) { bad++; console.log(`DIFFERS ULA write ${i}: page [${got.ula[i]}], run [${want.ula[i]}]`); break; }
   }
   for (const s of live) if (s.speakerWrites) { bad++; console.log(`DIFFERS the live stretch at ${s.at} writes the speaker's bit ${s.speakerWrites} times`); }
+  // A loader that is not live is replayed write by write: the run still matches, but the page carries
+  // every stripe and is no longer the loader's own code reading the tape. Its many reads of port $FE
+  // outside the live stretches give it away (the ROM's KEY-SCAN, $028E-$02BF, reads it too, for keys).
+  const hex = (a) => '$' + a.toString(16).toUpperCase().padStart(4, '0');
+  const first = [...unread].filter(([pc, r]) => r.n > 1000 && !(pc >= 0x028E && pc < 0x02C0)).sort((x, y) => x[1].t - y[1].t)[0];
+  if (first) {
+    const from = jumps.filter(([t]) => t <= first[1].t).pop();
+    console.log(`NOTE a loader reads the tape outside the live stretches, at ${hex(first[0])} from ${sec(first[1].t)} s` +
+      (from ? `, after the jump from the ROM to ${hex(from[1])} at ${sec(from[0])} s: try --live 0x${from[1].toString(16).toUpperCase()}` : '') +
+      `. The page replays ${events.filter((e) => e[1] === 0).length} ULA writes`);
+  }
   D.check = digest(want);
   const hash = (x) => crypto.createHash('sha256').update(x).digest('hex');
   const json = JSON.stringify(D);
   const out = args.out && !bad ? path.resolve(args.out) : null;
   if (out) fs.writeFileSync(out, json + '\n');
-  const sec = (t) => ((t - tapeAt) / TPS).toFixed(2);
   console.log(`tape: ${rest[0].split('/').pop()}, ${image.length} bytes, SHA-256 ${hash(image)}`);
   console.log(`excerpt: blocks 1-${args.cut}${args.bytes !== null ? ` (${args.bytes} bytes of block ${args.cut})` : ''}, ${upto.length} with a signal, cut ${(cut / TPS).toFixed(2)} s into the tape; the page runs ${((end - start) / TPS).toFixed(2)} s`);
   for (const s of live) console.log(`live from ${sec(s.at)} s at $${s.regs.pc.toString(16).toUpperCase().padStart(4, '0')} to ${s.to === undefined ? 'the end' : sec(s.to) + ' s'}: ${s.read.size} bytes read first`);
