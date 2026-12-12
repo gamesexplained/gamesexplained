@@ -18,11 +18,11 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 g.lib('c64');
-// The map window's block is on the Overview (index.html), the NPCs' on the Discoveries tab beside
+// The map window's block is on How it works (how-it-works.html), the NPCs' on the Discoveries tab beside
 // the widget, the cast table on the party tab, and the dice, which the Discoveries tab and the Dice
 // and combat tab share, in a file of their own.
 const html = g.read('party.html'), disc = g.read('discoveries.html');
-const M = g.run('index.html', 'maps/maps.js', 'WLMaps').WLMaps;
+const M = g.run('how-it-works.html', 'maps/maps.js', 'WLMaps').WLMaps;
 const D = g.run('reference/wasteland-dice.js', 'dice/dice.js', 'WLDice').WLDice;
 const N = g.run('discoveries.html', 'npcs/npcs.js', 'WLNpcs').WLNpcs;
 
