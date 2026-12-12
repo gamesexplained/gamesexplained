@@ -8,6 +8,8 @@
 //    game's screen: the game is run from its start ($6900) to the first move of the demonstration,
 //    and the block's drawing of the view and the panel, from the listing's memory with the
 //    characters where a new game puts them, must show the colour the Spectrum shows at every pixel.
+// 3. The game's bytes a page carries for its text and tables (<script type="application/json"
+//    id="sd-bytes">, hex by address) are the listing's, byte for byte.
 // The sounds need the 48K ROM, which the game's interrupt runs in: with none it says so and skips
 // them, or fails when KIT_REQUIRE_TOOLS is set.
 //   node games/spectrum/skool-daze/test_pages.js [--write]   (--write puts a fresh recording in the pages)
@@ -93,6 +95,22 @@ if (!process.argv.includes('--write') && lib.ROM) {
     }
     const msg = 'the skool at the demonstration\'s first move (frame ' + m.frames + ', view ' + view + '): ' + differ + ' of 49,152 pixels differ from the Spectrum\'s screen' + (shared ? ', the block the same in ' + shared.pages.join(', ') : '');
     if (differ) fail(msg); else console.log(msg);
+  }
+}
+
+// --- 3. the bytes the pages carry
+{
+  const M = lib.memory();
+  for (const page of PAGES) {
+    const m = /<script type="application\/json" id="sd-bytes">([^<]*)<\/script>/.exec(g.read(page));
+    if (!m) continue;
+    for (const [at, hex] of Object.entries(JSON.parse(m[1]))) {
+      const a = parseInt(at, 16), n = hex.length / 2;
+      let bad = -1;
+      for (let i = 0; i < n && bad < 0; i++) if (parseInt(hex.substr(2 * i, 2), 16) !== M[a + i]) bad = i;
+      if (bad >= 0) fail(page + ': the bytes at $' + at + ' differ from the listing at $' + (a + bad).toString(16).toUpperCase());
+      else console.log(page + ': ' + n + ' bytes at $' + at + ', the listing\'s');
+    }
   }
 }
 

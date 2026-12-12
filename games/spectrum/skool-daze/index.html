@@ -72,11 +72,11 @@ input[type=range].sd-range{width:220px}
 
 <section id="game">
   <p class="fig">01 · The game</p>
-  <h2 class="t">Eric, a skool of twenty and a school report to steal</h2>
+  <h2 class="t">Eric has to steal his school report from the staffroom safe</h2>
   <p class="lede">You are Eric, a boy at a three-floor school whose day runs to a bell: lessons in four classrooms, dinner, playtimes, and teachers who hand out lines.</p>
   <div class="sd-shot">
-    <figure><img src="reference/playtime.png" alt="A playtime in Skool Daze: Eric and the boys in the playground, the panel with the score and lines below"><figcaption>A playtime, from the emulator. The panel at the bottom holds the lesson box, the score, the lines and the high score.</figcaption></figure>
-    <figure><img src="reference/demonstration.png" alt="The demonstration: the computer plays Eric along the bottom floor"><figcaption>The demonstration that runs until a key is pressed: the game plays Eric itself.</figcaption></figure>
+    <figure><img src="reference/playtime.png" alt="A playtime in Skool Daze: Eric and the boys in the playground, the panel with the score and lines below"><figcaption>A playtime. The panel at the bottom holds the lesson box, the score, the lines and the high score.</figcaption></figure>
+    <figure><img src="reference/demonstration.png" alt="The demonstration: the computer plays Eric along the bottom floor"><figcaption>The demonstration that runs until a key is pressed: the game plays Eric itself, following little boy 11 about and sitting down when he sits.</figcaption></figure>
   </div>
   <p>Eric's school report is in the safe in the staff room, and he wants it out before his parents see it. To open the safe he needs a combination of four letters, one from each teacher, and a teacher only gives his letter up while the school's fifteen shields are flashing. So the term has three phases: hit every shield on the walls, which makes them flash; get each teacher to tell his letter; then write the letters on a blackboard and jump up to the safe.</p>
   <p>Every teacher who sees Eric misbehave gives him lines: for being in the wrong room, sitting on the stairs, hitting, firing his catapult or jumping. At 10,000 lines he is expelled and the game ends. The other boys get lines too: Boy Wander fires his catapult, Angelface hits people, and Einstein tells the teachers what Eric has been up to.</p>
@@ -94,7 +94,7 @@ input[type=range].sd-range{width:220px}
     <p class="cap">Each tune is the game's own, played by its routine <code>play_tune</code> (<code>$7E17</code>) on the kit's Spectrum from the game's bytes, with each change of the speaker kept at its T-state, and played here through the site's model of the beeper. Each box is one byte of the tune at <code>$7E61</code> or <code>$7EB2</code>: the note, and how long it lasts. The frame round the notes takes the colour the border takes on the Spectrum while that note plays.</p>
   </div>
   <p>A tune is a list of bytes, one a note, ending in 0. Bits 1-3 of a byte pick one of eight notes from the table at <code>$7E07</code>, the eight notes of a major scale, and bits 4-7 say how long it lasts. Bit 0 adds a short rest before the note. The routine writes the note's number to port <code>$FE</code> along with the speaker bit, and the low three bits of that port are the border's colour, so the border flashes through the colours as the tune plays.</p>
-  <p>The tunes play with the interrupts off, so nothing else in the game moves while one plays, and the frame count stands still. The code sits in the lower 16 KB of memory, which the processor shares with the ULA, the chip that draws the picture. While the ULA reads the screen, each of the routine's instructions waits for its turn at that memory, and each turn of the loop takes half as long again. So each note is a fifth lower while the picture's 192 lines are drawn than while the border is, and every note warbles between the two pitches 50 times a second. The recording keeps the warble, since it is the game's code run on a model of the machine that makes the same waits.</p>
+  <p>The tunes play with the interrupts off, so the whole game waits while one plays, and the frame count stands still. The code sits in the lower 16 KB of memory, which the processor shares with the ULA, the chip that draws the picture. While the ULA reads the screen, each of the routine's instructions waits for its turn at that memory, and each turn of the loop takes half as long again. So each note is a fifth lower while the picture's 192 lines are drawn than while the border is, and every note warbles between the two pitches 50 times a second. The recording keeps the warble, since it is the game's code run on a model of the machine that makes the same waits.</p>
 </section>
 
 <section id="sound">
@@ -150,7 +150,7 @@ input[type=range].sd-range{width:220px}
 
 <section id="shields">
   <p class="fig">07 · The safe</p>
-  <h2 class="t">Fifteen shields, four letters and a jump</h2>
+  <h2 class="t">Eric opens the safe by writing the combination on a board and jumping up to it</h2>
   <p class="lede">The term runs in three phases, kept at <code>$7FEA</code>. Each one ends with a tune and a jump in the score.</p>
   <div class="plate">
     <table>
@@ -265,7 +265,7 @@ const SDSkool = (function () {
 <script>
 /* sd-sound */
 // The game's sounds as the page carries them (port/scripts/record-sounds.js, held to the game by
-// test_sound.js): each one's speaker edges, the T-state of each change of bit 4 of port $FE from
+// test_pages.js): each one's speaker edges, the T-state of each change of bit 4 of port $FE from
 // the sound's start, as the gaps between them in base-128 digits, in base64; played by the site's
 // model of the beeper (site/lib/ay.js, register 16), the 48K's 69,888 T-states a frame scaled to
 // the 128's 70,908 that the model counts.

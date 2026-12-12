@@ -153,11 +153,29 @@ indexed at `$FE80`, `$D0-$DE` (the special playtimes) at `$FED0`.
 
 ## Sound
 
-All sound is the speaker bit of port `$FE`, with the interrupts on: the
-bell (`ring_bell` `$6752`), the two buzzes of a lines box, the tunes
-(`play_tune` `$7E17`, note table `$7E07`; the opening tune at `$7E61`,
-"Au clair de la lune" at `$7EB2`), footsteps (`click` `$FE52`), and the
-sweeps (`sweep` `$FE62`) for a shield, a pellet and Eric knocked down.
+All sound is the speaker bit of port `$FE`: the bell (`ring_bell`
+`$6752`), the two buzzes of a lines box (`give_lines` `$7700`, `buzz`
+`$FE40`), the tunes (`play_tune` `$7E17`, note table `$7E07`; the
+opening tune at `$7E61`, "Au clair de la lune" at `$7EB2`), footsteps
+(`click` `$FE52`), and the sweeps (`sweep` `$FE62`) for a pellet and
+Eric knocked down, and sixteen of them for a shield (`shield_sound`
+`$E4EC`).
+
+- **Three sounds run with the interrupts off**: the bell (DI at `$6752`,
+  EI at `$6765`), a tune (DI at `$7E17`, EI at `$7E20` once the tune
+  ends) and a shield (DI at `$E4EC`, EI at `$E4FD`). FRAMES stands still
+  and the keyboard is not scanned while they play; every other sound runs
+  with the interrupts on.
+- **The bell, the tunes and the lines box are slowed by the ULA**, because
+  their loops are in the contended RAM below `$8000`. *Measured* on the
+  kit's 48K Spectrum (`kit/spectrum/machine.js`, which models the
+  contention), 12 December 2026: a stretch of the bell or a tune takes
+  1.518 times its uncontended T-states while the ULA reads the 192 lines of
+  the picture, and the lines box 1.365 times (`port/scripts/costs.js`,
+  over two games). Each note is therefore about a fifth lower during the
+  picture than during the border, a warble at 50 Hz: for the opening
+  tune's first note the speaker's half-period was 2630 T-states in the
+  picture and 1728 in the border (`port/scripts/record-sounds.js`).
 
 ## Bugs
 
@@ -200,3 +218,59 @@ playtime in a game), 12 December 2026:
 - the lesson clock `$7FF7` read before and after: `$1289` to `$1095`;
 - key J held 6 frames, breakpoints at `$EAEB`, `$F562`, `$FE62`, `$FE52`,
   `$F499`: 1, 1, 0, 1, 1.
+
+The kit's 48K Spectrum (`kit/spectrum/machine.js`, running the game's own
+code with the 48K ROM), from the game's start at `$6900`: SPACE in the
+demonstration, N at the names question, then no key but U, held once
+the story had been told. 12 December 2026, the demonstration ended at
+different passes (60, 62 and 200) to reach each special playtime:
+
+- **Mumps** (lesson `$F3`, the first playtime of the game): the story
+  began at frame 1073; signal `$1D` (Angelface on Eric's place, bit 5
+  of `$7FCB`) rose at frame 3057, and Mr Rockitt's message became
+  "You have mumps ERIC..." (`$FA96`) at frame 4382; the game then
+  returned to the demonstration.
+- **Einstein** (`$F4`): the story at frame 2223; signal `$1D` (Einstein in
+  the study) at frame 5465; Mr Wacker's "TAKE 2000 LINES YOU NASTY BOY"
+  (`$DE00`) at frame 6357, and Eric's lines 200 at the next period.
+- **The pea-shooter** (`$F5`): the story at frame 2823; Boy Wander lowered
+  signal `$1A` at the fire escape at frame 6078; Mr Wacker's `$DE00` at
+  frame 6810. Mr Wacker can only go on past the fire escape while `$1A`
+  is raised, so he had arrived first.
+- The screens in `reference/story-*.png` are these runs' screen memory at
+  chosen frames, drawn at twice the size.
+
+## The Play tab's port
+
+- The whole game, 339 routines and entry points, is ported to JavaScript
+  in `port/src/`, with the ROM's interrupt routine (FRAMES, the keyboard
+  into LAST_K); `play.html` is built from it (`port/scripts/build-play.js`).
+- *Live* in lockstep with the game's code on the kit's Spectrum
+  (`port/test/lockstep.js`): 136 saved moments of play (the
+  demonstration, names, cursor and Kempston games) for 600 to 1200 passes
+  each, every byte of memory equal at every pass; and two games from the
+  start in `test_play.js`, 1500 passes on the keyboard and 1200 on the
+  Kempston stick with the cast shown, every pass equal.
+- The page's clock keeps the game's pace by the measured cost of each
+  stretch of code (`port/cost.json`): over those two games it took 47.1
+  and 127.3 seconds of the Spectrum's time where the game took 47.1 and
+  127.0 (0.04 % and 0.19 %).
+- The random number routine (`random` `$61A1`) XORs FRAMES with a byte
+  from a pointer that walks all of memory, ROM and code included. The page
+  carries the game's data, an excerpt of the ROM (`rom-excerpt.json`) and
+  no code; for the bytes it does not carry it reads fixed stand-in values,
+  so its random numbers differ from the game's where the pointer passes
+  over code.
+- The port's reading of the code changed 26 listing comments
+  (`accuracy`, step `play`; the story is in `agent-history.md`).
+- *Live*, `test_pages.js`: the eleven sounds the pages carry equal a new
+  recording of the game's routines edge for edge, and the skool block's
+  drawing of the demonstration's first frame equals the Spectrum's screen
+  at all 49,152 pixels.
+
+## Leads
+
+- `key_down` (`$657F`) tests bit 6 of Eric's status `$7FFB`, a bit that
+  no routine sets (`eric_flags` lists bits 7, 5, 4, 3, 2 and 0-2), so its
+  branch never runs. Not shown on the site: nothing reaches it in play.
+
