@@ -95,6 +95,32 @@ function makeMachine({ model = 48, sna, tape } = {}) {
     tape: tape || new Tape(storyFiles()) }));
 }
 
+// The same machine on a clean checkout, with nothing from work/: the hand-over as the Play page
+// carries it (port/data.json, or the page's own copy), its blanked code filled in from the
+// engine's listing (parts/engine/listing.json), and the cassette the page's files. The BASIC
+// loader's bytes, which the page leaves out and INIT reclaims, stay zero, for the game as for the
+// page; the 128's banks out of view start empty, as the page's do.
+function engineCode() {
+  const L = JSON.parse(require('fs').readFileSync(path.join(lib.GAME, 'parts/engine/listing.json'), 'utf8'));
+  const code = new Map();
+  for (const r of L.records) if (r.b) for (let i = 0; i < r.b.length; i++) code.set(r.a + i, r.b[i]);
+  return code;
+}
+function cleanFiles(data) {
+  const f = {};
+  for (const [n, b] of Object.entries(data.files)) f[n] = new Uint8Array(Buffer.from(b, 'base64'));
+  return f;
+}
+function makeClean({ model = 48, data, tape } = {}) {
+  const D = data[model], ram = new Uint8Array(65536);
+  ram.set(Buffer.from(D.ram, 'base64'), 0x4000);
+  const code = engineCode();
+  for (const [a, n] of D.blank) for (let i = a; i < a + n; i++) if (code.has(i) && !D.keep.some(([k, m]) => i >= k && i < k + m)) ram[i] = code.get(i);
+  const o = { ram, regs: Object.assign({}, D.regs), model, rom: model === 128 ? lib.wl.rom128() : lib.wl.rom48(), tape: tape || new Tape(cleanFiles(data)) };
+  if (model === 128) { o.paging = D.paging; o.banks = Array.from({ length: 8 }, () => new Uint8Array(0x4000)); }
+  return new MFMachine(o);
+}
+
 // The keys of a character typed
 const CHARS = { ' ': ['SPACE'], '\n': ['ENTER'] };
 function keysFor(ch) {
@@ -119,11 +145,14 @@ function waiting(m) {
 // the typed line ($7E8F-$8062, the input's own waits) and the icons ($87FC) take the script's keys
 const typing = ret => (ret >= 0x7E8F && ret < 0x8063) || ret === 0x87FC;
 // The typist: lines typed one character at a time (held hold frames, then gap frames up) when the
-// game waits at the typed line or the icons; SPACE at "More..." and ANYKEY. Called each frame.
+// game waits at the typed line or the icons; SPACE at "More..." and ANYKEY. Called each frame. Its
+// log, when given one, has each press: { frame, keys, hold, why }, why 'wait' (the game waiting for
+// a key), 'tape' (BREAK, the tape searched for a file it lacks) or 'printer' (BREAK, the 128
+// waiting for a printer).
 class Typist {
-  constructor(lines, { hold = 4, gap = 8, onLine } = {}) {
-    this.text = lines.join(''); this.at = 0; this.hold = hold; this.gap = gap; this.t = 0; this.down = false; this.onLine = onLine;
-    this.spaces = 0; this.searching = 0; this.breakTape = true;
+  constructor(lines, { hold = 4, gap = 8, onLine, log } = {}) {
+    this.text = lines.join(''); this.at = 0; this.hold = hold; this.gap = gap; this.t = 0; this.down = false; this.onLine = onLine; this.log = log || null;
+    this.spaces = 0; this.searching = 0; this.printing = 0; this.breakTape = true;
   }
   get done() { return this.at >= this.text.length; }
   frame(m) {
@@ -136,10 +165,17 @@ class Typist {
     const log = m.tape ? m.tape.log : [];
     const missing = log.length && log[log.length - 1].startsWith('missing');
     if (this.breakTape && missing && ((pc >= 0x0767 && pc < 0x0775) || (pc >= 0x053F && pc < 0x0556))) {
-      if (++this.searching > 50) { m.press('SPACE'); this.down = true; this.t = this.hold; this.breaks = (this.breaks || 0) + 1; this.searching = 0; }
+      if (++this.searching > 50) { m.press('SPACE'); if (this.log) this.log.push({ frame: m.frames, keys: ['SPACE'], hold: this.hold, why: 'tape' }); this.down = true; this.t = this.hold; this.breaks = (this.breaks || 0) + 1; this.searching = 0; }
       return;
     }
     this.searching = 0;
+    // the 128 waiting for a printer before it sends a character to it (SCRIPT; ROM 0's $08AF-$08B7
+    // and the BREAK test it calls, $05D6-$05E2): BREAK, CAPS SHIFT and SPACE, as a player would
+    if (m.model === 128 && !(m.paging & 0x10) && ((pc >= 0x08AF && pc < 0x08B8) || (pc >= 0x05D6 && pc < 0x05E2))) {
+      if (++this.printing > 50) { m.press('CAPS'); m.press('SPACE'); if (this.log) this.log.push({ frame: m.frames, keys: ['CAPS', 'SPACE'], hold: this.hold, why: 'printer' }); this.down = true; this.t = this.hold; this.breaks = (this.breaks || 0) + 1; this.printing = 0; }
+      return;
+    }
+    this.printing = 0;
     const ret = waiting(m);
     if (ret === null) return;
     // "More..." ($824B's wait, returning to $82xx) and ANYKEY ($810D) take a space
@@ -152,9 +188,10 @@ class Typist {
       if (ch === '\n' && this.onLine) this.onLine(this.text.slice(0, this.at));
     }
     for (const k of keys) m.press(k);
+    if (this.log) this.log.push({ frame: m.frames, keys, hold: this.hold, why: 'wait' });
     if (process.env.TYPIST) console.log('frame', m.frames, 'pc', m.cpu.pc.toString(16), 'from', ret.toString(16), 'keys', keys.join('+'));
     this.down = true; this.t = this.hold;
   }
 }
 
-module.exports = { MFMachine, Tape, header, makeMachine, storyFiles, keysFor, waiting, Typist, KEY };
+module.exports = { MFMachine, Tape, header, makeMachine, makeClean, cleanFiles, storyFiles, keysFor, waiting, Typist, KEY };

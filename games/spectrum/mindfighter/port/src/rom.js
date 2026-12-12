@@ -259,6 +259,8 @@ G.rom = function (P) {
     let { b, c, hl } = P.PO_FETCH();
     if (a >= 0x20) return yield* P.PO_ABLE(a, b, c, hl);
     if (a < 6 || a >= 0x18) return yield* P.PO_ABLE(0x3F, b, c, hl);
+    // the control code's routine from CTLCHRTAB, reached by a jump to PO-FETCH again
+    ({ b, c, hl } = P.PO_FETCH());
     switch (a) {
       case 6: return yield* P.PO_COMMA(b, c, hl);
       case 8: return P.PO_BACK(b, c);
@@ -370,9 +372,12 @@ G.rom = function (P) {
     let a = 0x21;
     if (((c - 1) & 255) === 0) {
       b = (b - 1) & 255; c = a;
-      if (bitF(1)) { yield* P.COPY_BUFF(); a = c; ({ hl } = P.PO_FETCH()); }
+      if (bitF(1)) { yield* P.COPY_BUFF(); a = c; hl = w(PR_CC); }
     }
-    if (a === c) { b = yield* P.PO_SCR(b, c); ({ hl } = P.PO_FETCH(b, c)); hl = P.PO_FETCH().hl; }
+    // PO-SCR returns through CL-SET, whose BIT 1,(FLAGS) and PO-STORE's are the two reads of
+    // FLAGS here, and which leaves hl at the new position; for the printer it returns at once.
+    // (FLAGS bit 1 is the main program's alone, so M holds it.)
+    if (a === c) { b = yield* P.PO_SCR(b, c); if (!(M[FLAGS] & 2)) { P.PO_FETCH(); hl = P.PO_FETCH().hl; } }
     // the glyph
     const pf = M[P_FLAG];
     const over = (pf & 1) ? 0x00 : 0xFF;     // B: $FF without OVER (AND keeps nothing), 0 with
@@ -720,6 +725,67 @@ G.rom = function (P) {
       throw new Error('rom: a ZX Printer that answers, not ported');
     }
   };
+  // ---- The 128's printer: channel P's output is POUT ($5B34, in the 128's system variables) ----
+  // POUT pages ROM 0 (BANK_M bit 4 off) and runs its $07CA through $05E6, which clears TV_FLAG
+  // bit 3; $5B4A puts the page back. $07CA sends the printer's characters out of the RS232 port
+  // ($08A3): before each it selects the sound chip's register 14 and waits for bit 6 there (the
+  // printer's ready line) to go low, reading BREAK as it waits ($05D6). With no printer on the port
+  // the register reads $FF, so the first character sent waits for BREAK, which raises report L
+  // (BREAK into program) through ROM 0's $05AC. The paths of $07CA the game cannot reach (tokens,
+  // the comma, AT and TAB's operands) stop the port, as a printer that answers does.
+  const BANK_M = 0x5B5C, RS_COL = 0x5B63, RS_WIDTH = 0x5B64, RS_OPS = 0x5B65;
+  P.out128 = function* (out, a) {
+    if (out !== 0x5B34) throw new Error('rom: no output routine at $' + out.toString(16));
+    const bm = M[BANK_M];
+    M[BANK_M] = bm & 0xEF; P.io.out(0x7FFD, bm & 0xEF);
+    res(TV_FLAG, 3);
+    yield* P.RS232_OUT(a);
+    M[BANK_M] = bm; P.io.out(0x7FFD, bm);
+  };
+  // $07CA (ROM 0): a character for the printer. RS_COL counts the line's characters against
+  // RS_WIDTH (80), and a code that takes operands has RS_OPS count them.
+  P.RS232_OUT = function* (a) {
+    if (M[RS_OPS]) throw new Error("rom: an operand sent to the 128's printer, not ported");
+    if (a >= 0xA3) throw new Error("rom: a token sent to the 128's printer, not ported");
+    resF(0);
+    if (a === 0x20) setF(0);
+    if (a >= 0x7F) a = 0x3F;
+    if (a >= 0x20) {
+      M[RS_COL] = (M[RS_COL] + 1) & 255;
+      if (M[RS_WIDTH] < M[RS_COL]) { yield* P.RS232_NL(); M[RS_COL] = 1; }
+      return yield* P.RS232_SEND(a);
+    }
+    if (a === 0x0D) return yield* P.RS232_NL();
+    if (a === 0x06) throw new Error("rom: a comma sent to the 128's printer, not ported");
+    if (a < 0x10) return;
+    M[TVDATA] = a; M[RS_OPS] = 2;
+  };
+  // $0822: a new line, the count back to 0, carriage return and line feed sent
+  P.RS232_NL = function* () {
+    M[RS_COL] = 0;
+    yield* P.RS232_SEND(0x0D);
+    yield* P.RS232_SEND(0x0A);
+  };
+  // $08A3: one character sent, once the printer is ready; a turn of the wait is a bare yield
+  P.RS232_SEND = function* (a) {
+    P.io.out(0xFFFD, 0x0E);
+    for (;;) {
+      if (!P.BREAK_KEY()) P.ERROR_ROM0(0x14);
+      if (!(P.io.in(0xFFFD) & 0x40)) throw new Error("rom: a printer on the 128's RS232 port that answers, not ported");
+      yield;
+    }
+  };
+  // $05AC (ROM 0): its report. Bank 0 and ROM 0 paged (BANK_M 0), the code kept at $5B5E, and
+  // ROM 1's RST $08 reached through ROM 0's RST $28 ($0028, $005C), which keeps the return and
+  // target addresses at $5B5A and $5B58 and pages ROM 1 back in (SWAP, $5B00)
+  P.ERROR_ROM0 = function (code) {
+    M[BANK_M] = 0; P.io.out(0x7FFD, 0);
+    M[0x5B5E] = code;
+    setw(0x5B5A, 0x05C8); setw(0x5B58, 0x5B5D);
+    M[BANK_M] = 0x10; P.io.out(0x7FFD, 0x10);
+    P.ERROR_1(code);
+  };
+
   // CLEAR-PRB ($0EDF): the buffer emptied and the printer's position put back at its start
   P.CLEAR_PRB = function () {
     M[PR_CC] = 0;
@@ -734,19 +800,24 @@ G.rom = function (P) {
   };
 
   // ---- BEEPER ($03B5): de cycles of a note whose half-period is set by hl ----
-  // The ULA writes are made (the border from BORDCR, MIC on, EAR toggled) and the time is given
-  // back, with the interrupts off throughout.
+  // The ULA writes are made (the border from BORDCR, MIC on, EAR toggled), each with the T-states
+  // from the routine's start at which the ROM makes it (the third argument of io.out), with the
+  // interrupts off throughout. Gives the T-states the routine takes: the first OUT 232 less 16 x
+  // (hl & 3) T-states in, 118 + 4 x hl between OUTs, 57 from the last to the RET (measured on the
+  // ROM with the kit's Z80: test/t-rom.js holds it).
   P.BEEPER = function (de, hl) {
     const base = ((M[BORDCR] & 0x38) >> 3) | 8;
-    let a = base;
-    const outs = [];
+    const gap = 118 + 4 * (hl & 0xFFFF);
+    let a = base, at = 232 - 16 * (hl & 3);
     for (;;) {
-      a ^= 0x10; P.io.out(0xFE, a); outs.push(a);
-      if (a & 0x10) continue;
-      if (de === 0) break;
-      de = (de - 1) & 0xFFFF;
+      a ^= 0x10; P.io.out(0xFE, a, at);
+      if (!(a & 0x10)) {
+        if (de === 0) break;
+        de = (de - 1) & 0xFFFF;
+      }
+      at += gap;
     }
-    return outs.length;
+    return at + 57;
   };
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7,35 +7,27 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "is shown happening in a state normal play reaches": the ten-letter save's crash went on Discoveries only after typed input from the icon screen reset the Spectrum on the game's own code; until then it was a lead in `TODO.md`.
+- `70-minisite`: "How the game's loader, unpacker or protection works is not a discovery": I cut How it works' section on the book question's protection and told what gets past it (WHY ME, three unreadable lines) on Discoveries.
+- `60-verify`: "A negative result is a claim about your search": `START_TAPE` looked unreferenced; its first byte turned out to be the save header's last, so the "unused" lead became the shared byte.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/skills/core/20-features`: leave the game alone for some minutes, at its prompt and in play, and write down what it does with nobody touching it. Lesson: `kit/lessons/2026-12-12-mindfighter.md`. It would also have mattered in games/spectrum/valhalla, whose characters' behaviour came from idle runs.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- A port's lockstep typist that cannot see a timed wait. This game's typist (`port/test/machine.js`, `waiting()`) recognises the key waits by the program counter, and the timed wait spends most of its loop at addresses it leaves out, so at a timed prompt the typed line arrives only after the time has run out once. The lockstep stayed identical, so nothing failed; it showed only when the idle tests counted "Time passed." twice. A skill would say: when the game's key wait has a timeout, check that the test's typist answers it before the time runs out. No other game's folder shows it yet.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A kit typist for typed-line games, shared by the platform's lockstep, would have saved the most time: this run wrote its own, with BREAK for the tape and the printer, as each text game's port does.
+
+## Versions
+
+Linux x86_64 (hosted cloud session), Python 3.13.18, Node 22.23.5,
+SkoolKit 10.2, ZEsarUX 13.0, Chromium through Playwright.

@@ -3,7 +3,7 @@
  "platform": "spectrum",
  "game": "mindfighter",
  "part": "engine",
- "build": "",
+ "build": "The original tape for the 48K and the 128K (TOSEC: Mindfighter (1988)(Abstract Concepts)(48K-128K).tzx): a BASIC loader, the loading picture, the 11,292-byte SWAN engine at $607C-$8C97 and four parts, each a database of about 27 KB loaded at $9600 and, for the 128K, a file of extra pictures for RAM bank 1",
  "source": "control file",
  "regions": {
   "exclude": [
@@ -945,11 +945,11 @@
   },
   {
    "start": 32295,
-   "end": 32311,
+   "end": 32310,
    "type": "Byte"
   },
   {
-   "start": 32312,
+   "start": 32311,
    "end": 32322,
    "type": "Byte"
   },
@@ -2505,7 +2505,7 @@
    "kind": "user"
   },
   {
-   "address": 32312,
+   "address": 32311,
    "name": "START_TAPE",
    "type": "UserDefined",
    "kind": "user"
@@ -3105,7 +3105,7 @@
   {
    "address": 26260,
    "type": "line",
-   "text": "The icons' pictures, 72 bytes each (three by three characters, 24 by 24 pixels, a character's eight bytes at a time), eighteen of them: ICON_BUILD ($894D) finds icon n's at $664C + 72 x (n + 1)"
+   "text": "The icons' pictures, 72 bytes each (24 by 24 pixels, three bytes to a line, the top line first), eighteen of them: ICON_BUILD ($894D) finds picture n at $664C + 72 x (n + 1) and copies it a line at a time into the picture's buffer"
   },
   {
    "address": 27220,
@@ -3130,7 +3130,7 @@
   {
    "address": 27839,
    "type": "line",
-   "text": "The engine's internal error 3, at $6CC1 with D the number: F(-1) bit 0 set to say the error is the story's own, the number into L and the ROM's ERROR-2 ($0055) raises it; REPORT ($6D19) then prints 'Internal error' and the number"
+   "text": "The engine's internal error 3, at $6CC1 with D the number: F(-1) bit 0 set to say the error is the story's own, the number into L and the ROM's ERROR-3 ($0055) raises it; REPORT ($6D19) then prints 'Internal error' and the number"
   },
   {
    "address": 27841,
@@ -3140,7 +3140,7 @@
   {
    "address": 27849,
    "type": "line",
-   "text": "The handler ERR_SP points at while the game runs: every ROM error and BREAK comes here. The screen's channel opened again, the text's modes off, bank 0 paged in, the workspace cleared, the report printed (REPORT $6D19) and a key waited for; then on to RESTART_HOOK ($6CFA)"
+   "text": "The handler ERR_SP points at while the game runs: every ROM error and BREAK comes here, but during a part's load, when it points at LOAD_ERROR ($7D2A) instead (LOAD_TRY $7CAA). The screen's channel opened again, the text's modes off, bank 0 paged in, the workspace cleared, the report printed (REPORT $6D19) and a key waited for; then on to RESTART_HOOK ($6CFA)"
   },
   {
    "address": 27898,
@@ -3560,7 +3560,7 @@
   {
    "address": 29378,
    "type": "line",
-   "text": "PARSE: the words between quotes in the line parsed as a sentence of their own (PARSE_SPEECH $777F), for speaking to someone; false when there are none it understands"
+   "text": "PARSE: the words between quotes in the line parsed as a sentence of their own (PARSE_SPEECH $777F), for speaking to someone; true when there are none, or none it understands; false, with F(-1) bit 4 set, when it has parsed them"
   },
   {
    "address": 29393,
@@ -3685,7 +3685,7 @@
   {
    "address": 29831,
    "type": "line",
-   "text": "PART n: flag 58 ($8CCD) made n, the part to play, and a new game started ($6CFA), which loads it from tape when it is not the one in memory"
+   "text": "PART n: flag 58 ($8CCD) made n, the part to play, and loaded from tape when it is not the one in memory (PART_LOAD $7C70); then the stack taken back to where RUN_PROCESS keeps it ($8BCA) and on to the turn's processes (TURN_PROCESSES), every flag kept"
   },
   {
    "address": 29845,
@@ -3755,7 +3755,7 @@
   {
    "address": 30565,
    "type": "line",
-   "text": "Where the sentence's verb leads from place A: the place's exits (the part's table at $9615), each a word and a place, searched for the verb (F(33)); NC and the place in A when there is one"
+   "text": "Where the sentence's verb leads from place A: the place's exits (the part's table at $9615), each a word and a place, searched for the verb (F(33)); C and the place in A when there is one, NC and $FF in A when there is none"
   },
   {
    "address": 30591,
@@ -3830,7 +3830,7 @@
   {
    "address": 31311,
    "type": "line",
-   "text": "END: system message 13 ('Do you want to try again?') and a short line: unless its first letter is system message 31's (N), a new game ($6CFA); with N, system message 14 and a second's wait, then RST 0 resets the machine"
+   "text": "END: system message 13 ('Another game?' in every part) and a short line: unless its first letter is system message 31's (N), a new game ($6CFA); with N, system message 14 and a second's wait, then RST 0 resets the machine"
   },
   {
    "address": 31344,
@@ -3955,12 +3955,12 @@
   {
    "address": 32222,
    "type": "line",
-   "text": "The word wrap stopped (F(-10) bit 6) and F(29) kept in the header's last byte ($7E36) with its bit 7 (SCRIPT) cleared while the tape runs"
+   "text": "The word wrap stopped (F(-10) bit 6) and F(29) kept in the header's sixteenth byte ($7E36, the low byte of its second parameter) with its bit 7 (SCRIPT) cleared while the tape runs"
   },
   {
    "address": 32237,
    "type": "line",
-   "text": "34 bytes of workspace made (BC-SPACES) and the save's header ($7E27, 17 bytes) copied to its start; gives its address in IX. The workspace is not given back after a save or load"
+   "text": "34 bytes of workspace made (BC-SPACES) and the save's header ($7E27, 17 bytes) copied to its start; gives its address in IX. A save or a load of a position from the same part leaves the workspace in place; LOAD_PART gives it back (SET-MIN at $7D0B), and so does an error (ERROR_HANDLER $6CC9)"
   },
   {
    "address": 32256,
@@ -3975,12 +3975,12 @@
   {
    "address": 32295,
    "type": "line",
-   "text": "The tape header a save is made with: type 3 (CODE), the name, 512 bytes, from $8C93; its first name is 'TGSWANV1.0' (SWAN version 1.0, by Tim Gilberts), which TAPE_NAME overwrites before any save. The last byte ($7E36) keeps F(29) while the tape runs"
+   "text": "The tape header a save is made with: type 3 (CODE), the name, 512 bytes, from $8C93; its first name is 'TGSWANV1.0' (SWAN version 1.0, by Tim Gilberts), which TAPE_NAME overwrites before any save. Its sixteenth byte ($7E36) keeps F(29) while the tape runs; its seventeenth and last ($7E37, $AC) is also the first letter of 'Start tape.' (START_TAPE), so the header's second parameter is $AC00 plus F(29)"
   },
   {
-   "address": 32312,
+   "address": 32311,
    "type": "line",
-   "text": "'Start tape.', inverted and ended by $0A, after the save's header; no instruction of the engine names its address"
+   "text": "'Start tape.', inverted and ended by $0A, printed by TSAVE ($7C06) before it waits for a key; its first byte, the inverted 'S', is also the last byte of the save's header (SAVE_HEADER $7E27)"
   },
   {
    "address": 32323,
@@ -4235,7 +4235,7 @@
   {
    "address": 34238,
    "type": "line",
-   "text": "The window at HL set: its width, height, top and left copied to $8C83-$8C86"
+   "text": "The window at HL set: its width, height, top and left copied to $8C83-$8C86; then on into WIN_COLOURS ($85C6), which sets the colours that follow them"
   },
   {
    "address": 34246,
@@ -4245,7 +4245,7 @@
   {
    "address": 34263,
    "type": "line",
-   "text": "The picture's colours ($8BD8) over its 28 by 8 cells; $85DA with the colours at HL"
+   "text": "The icons' colours ($8BD8, green) over the picture's 28 by 8 cells, for the icon screen (ICONS); $85DA with the colours at HL, which PIC_SLIDE_IN gives a picture ($8BDE)"
   },
   {
    "address": 34278,
@@ -4425,7 +4425,7 @@
   {
    "address": 35794,
    "type": "line",
-   "text": "Five sets of six colour codes (INK, PAPER, FLASH, BRIGHT, INVERSE, OVER) for WIN_COLOURS: $8BD2 the frame's, $8BD8 the picture's, $8BDE the blank picture's, $8BE4 the text's (8, unchanged), $8BEA the pointer's (OVER 1)"
+   "text": "Five sets of six colour codes (INK, PAPER, FLASH, BRIGHT, INVERSE, OVER) for WIN_COLOURS: $8BD2 the frame's, $8BD8 the icons', $8BDE the picture's, $8BE4 the text's (8, unchanged), $8BEA the pointer's (OVER 1)"
   },
   {
    "address": 35824,

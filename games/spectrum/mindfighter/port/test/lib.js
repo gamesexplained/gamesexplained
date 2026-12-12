@@ -1,12 +1,12 @@
 'use strict';
-// The tests' shared pieces: the port loaded from src/, the game's code run on the kit's Z80, the
-// machine with the tape as hooks (work/js/lib.js), and the ROM read from SkoolKit's own files.
+// The tests' shared pieces: the port loaded from src/, the game's code run on the kit's Z80, and
+// what comes from outside the repository, the ROMs and the contributor's tape (wl.js).
 const fs = require('fs'), path = require('path');
 const GAME = path.resolve(__dirname, '../..');
 const ROOT = path.resolve(GAME, '../../..');
 const { CPU } = require(path.join(ROOT, 'kit/spectrum/z80.js'));
 const W = path.join(GAME, 'work');
-const wl = require(path.join(W, 'js/lib.js'));
+const wl = require('./wl.js');
 const SRC = ['core.js', 'rom.js', 'g-text.js', 'g-input.js', 'g-interp.js', 'g-parse.js', 'g-pics.js', 'g-tape.js', 'g-main.js'];
 function loadPort() {
   delete globalThis.MFGroups;
@@ -22,8 +22,19 @@ function loadPort() {
 function romAll(model) {
   const r = model === 128 ? wl.rom128().subarray(0x4000) : wl.rom48();
   const o = {}; for (let i = 0; i < 0x4000; i++) o[i] = r[i];
-  return o;
+  if (!process.env.ROMLOG) return o;
+  // ROMLOG=file: every ROM address the port reads, added to the file at exit (for the excerpt)
+  const seen = romSeen[model] = romSeen[model] || new Set();
+  return new Proxy(o, { get: (t, k) => { seen.add(+k); return t[k]; } });
 }
+const romSeen = {};
+if (process.env.ROMLOG) process.on('exit', () => {
+  const fs = require('fs');
+  let old = {};
+  try { old = JSON.parse(fs.readFileSync(process.env.ROMLOG, 'utf8')); } catch (e) { /* none yet */ }
+  for (const m of Object.keys(romSeen)) old[m] = [...new Set([...(old[m] || []), ...romSeen[m]])].sort((a, b) => a - b);
+  fs.writeFileSync(process.env.ROMLOG, JSON.stringify(old));
+});
 // Run the game's (or the ROM's) routine at addr on mem (a 64 KB copy with the ROM in it) as if
 // CALLed, with io for its ports; until it returns to the sentinel. Returns the CPU.
 function call(mem, addr, regs = {}, io = {}, max = 5e6) {

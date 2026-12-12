@@ -1,0 +1,846 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.zx-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}
+.mf-pic{width:100%;max-width:672px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}
+.mf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-family:var(--fm);font-size:13px}
+.mf-bar button{padding:5px 10px}
+.mf-bar select,.mf-bar input{font-size:13px;padding-top:4px;padding-bottom:4px;padding-left:6px}
+.mf-bar label{max-width:100%}
+.mf-in{width:100%;font-size:15px;padding:8px 10px}
+.mf-words{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.mf-word{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:var(--fm);font-size:13px;background:var(--surface-2)}
+.mf-word b{font-size:15px}
+.mf-word.miss{opacity:.65}
+.mf-bytes{font-family:var(--fm);font-size:12.5px;line-height:1.9;word-break:break-all}
+.mf-bytes span{display:inline-block;padding:0 3px;margin:1px;border-radius:3px;background:var(--surface-2)}
+.mf-bytes span.tok{background:var(--hl)}
+.mf-bytes span.ctl{background:#dfe7f4}
+.mf-text{font-family:var(--fm);font-size:13px;white-space:pre-wrap;margin-top:12px}
+.mf-text mark{background:var(--hl);padding:0 1px}
+table.mf{border-collapse:collapse;font-size:15px;margin:14px 0}
+table.mf th,table.mf td{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}
+table.mf td.n,table.mf th.n{text-align:right}
+.mf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mf-grid figure{margin:0}
+.mf-grid figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.mf-grid canvas{width:100%;image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+.mf-exits{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-family:var(--fm);font-size:13px}
+.mf-log{font-family:var(--fm);font-size:13px;background:#101216;color:#e9e7e1;border-radius:6px;padding:10px 12px;height:220px;overflow:auto;margin:12px 0}
+.mf-log .me{color:#9fd0ff}
+.mf-log .note{color:#a9adb5;font-style:italic}
+.mf-places{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.mf-places figure{scroll-margin-top:80px}
+.mf-places figure:target{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+.mf-exits a{font-size:12.5px}
+.mf-places details{margin-top:6px}
+.mf-places .mf-text{font-size:12px}
+.mf-scroll{overflow-x:auto;max-width:100%}
+.mf-meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);margin:14px 0 0;overflow:hidden}
+.mf-meter span{position:absolute;left:0;top:0;bottom:0;background:var(--green);transition:width .3s}
+.mf-meter i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink-mute)}
+.mf-log.mf-short{height:auto}
+.mf-waits td.bar{width:45%;min-width:120px}
+.mf-waits td.bar span{display:block;height:10px;border-radius:5px;background:var(--accent)}
+.mf-steps{margin:14px 0 0;padding-left:22px}
+.mf-steps li{margin:4px 0}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}: discoveries</h1>
+  <p class="sub">Two words that get past the question about the book, a magic word that heals Robin, turns that pass while you think, and a name for a saved game that can reset the Spectrum.</p>
+</header>
+<main class="wrap">
+<section id="why-me">
+  <p class="fig">01 · Secret</p>
+  <h2 class="t">Secret: typing WHY ME gets past the question about the book</h2>
+  <p class="lede">Parts 2, 3 and 4 start with a question. The game asks for a word from a page of the novel that came in the box. You do not need the novel: type WHY ME, and the question goes away without an answer. The game then takes commands as usual.</p>
+  <div class="plate">
+    <div class="mf-bar"><label>Part <select id="q-part"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><button type="button" id="q-new">Start the part</button><button type="button" id="q-show">Show the answer</button></div>
+    <div class="mf-log" id="q-log" aria-live="polite"></div>
+    <input class="mf-in" id="q-in" placeholder="Type a word, or WHY ME, then Enter" aria-label="Your answer to the question" spellcheck="false" autocomplete="off">
+    <p class="cap">The start of the part as the story's processes play it: one of the part's ten questions, and the game's answer to each line that you type. The game reads each word by <a href="index.html#words">its first five letters</a>. The grey lines say which rule gave each answer.</p>
+  </div>
+  <p>The story is a set of numbered processes, and each process is a list of entries (<a href="index.html#turn">How it works, "A turn"</a>). Process 0 runs for each line that you type. The question waits for an answer while bit 1 of flag 233 is set, and in parts 2 to 4, process 0 starts with four entries that test that bit:</p>
+  <div class="mf-scroll"><table class="mf">
+    <thead><tr><th>Entry</th><th>The line</th><th>What the entry does</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>the verb <code>WHY</code> and the noun <code>ME</code></td><td>clears the bit and ends the turn, with no message</td></tr>
+      <tr><td class="n">2</td><td>a verb with a higher number than the answer's, or no verb</td><td>"Sorry! You must enter the required word to continue with the game..."</td></tr>
+      <tr><td class="n">3</td><td>any other verb than the answer</td><td>"Sorry! That's not correct!"</td></tr>
+      <tr><td class="n">4</td><td>the answer</td><td>clears the bit and describes the place again (in part 4, clears the bit and ends the turn)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Entry 1 comes first, so <code>WHY ME</code> works whatever the question is. <code>WHY</code> is verb 43 and <code>ME</code> is noun 28 in the vocabulary of all three parts. When the bit is clear, the four entries do nothing, and the game takes commands as usual.</p>
+  <p>Every answer is a verb, because the entries compare the verb's number. The question process picks the question: it takes a random number from 1 to 100 (<code>RANDOM 237</code>), and each band of ten numbers gives one of the ten questions, with its page, line, word and answer.</p>
+</section>
+<section id="question-ends">
+  <p class="fig">02 · Secret</p>
+  <h2 class="t">Secret: at the book's question, three lines that the game cannot read end the game, and a wrong word never does</h2>
+  <p class="lede">The game counts the questions that it asks. When it would ask a fourth question, it ends the game with "Another game?" instead. A line with no word that the game knows brings a new question each time: a misspelt answer, or a word such as THE that is not in the vocabulary. A wrong word that the game knows never brings a new question.</p>
+  <div class="plate">
+    <div class="mf-scroll"><table class="mf">
+      <thead><tr><th>You type</th><th>The game answers</th><th>A new question</th><th>The count (flag 243)</th></tr></thead>
+      <tbody>
+        <tr><td>the right word</td><td>the place's description</td><td>no</td><td>no change</td></tr>
+        <tr><td><code>WHY ME</code></td><td>nothing</td><td>no</td><td>no change</td></tr>
+        <tr><td>a wrong verb</td><td>"Sorry! That's not correct!"</td><td>no</td><td>no change</td></tr>
+        <tr><td>no verb, such as <code>ROBIN</code>, or a verb with a higher number than the answer's, such as <code>SAVE</code></td><td>"Sorry! You must enter the required word to continue with the game..."</td><td>no</td><td>one less, but not below 0</td></tr>
+        <tr><td>no word that the game knows, such as <code>SLEPE</code> or <code>THE</code></td><td>"I didn't understand that."</td><td>yes</td><td>one more, and more than 3 ends the game</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">What each kind of line does while the question waits, from process 0 and from the process that asks the question (process 84 in part 2, and process 80 in parts 3 and 4). The box in section 01 plays the same rules.</p>
+  </div>
+  <p>The process that asks the question starts with three condacts: <code>PLUS 243 1</code>, <code>GT 243 3</code> and <code>END</code>. It adds 1 to flag 243, and when the flag is more than 3 it ends the game. Process 2 runs the question process while the question waits, and the game runs process 2 at the start of each turn (<code>TURN_PROCESSES</code>, <code>$6E46</code>).</p>
+  <p>Each answer in process 0 ends with <code>NOTURN</code>. <code>NOTURN</code> ends the turn without process 2, and the game waits for your next line (<code>A_NOTURN</code>, <code>$7B05</code>). So after a wrong word, the question process does not run, and the count stays the same. A line with no word that the game knows never gets to process 0. The game prints "I didn't understand that." and goes back to process 2 (<code>TURN_LINE</code>, <code>$6E8D</code>). Process 2 runs the question process again, which adds one to the count and asks a new question. After the first question, the third such line ends the game.</p>
+  <p>Entry 2 also takes one off the count (<code>MINUS 243 1</code>), and <code>MINUS</code> stops at 0. So a line such as <code>ROBIN</code> after each unreadable line keeps the count from reaching 4, and the game never ends. "Another game?" ends the story: any answer but N starts a new game from part 1, which the game loads from the tape again. N prints the copyright line and resets the Spectrum (<code>A_END</code>, <code>$7A4F</code>).</p>
+</section>
+<section id="plugh">
+  <p class="fig">03 · Secret</p>
+  <h2 class="t">Secret: in part 1, PLUGH makes Robin healthier each time that you type it</h2>
+  <p class="lede">PLUGH is the magic word of Colossal Cave Adventure, the first text adventure. In part 1 of Mindfighter, it prints a copyright line for the story and adds 20 to Robin's health. Robin starts the game "very weak", and three PLUGHs make him "tired". The players' guide does not mention the word.</p>
+  <div class="plate">
+    <div class="mf-bar"><button type="button" id="pl-plugh">Type PLUGH</button><button type="button" id="pl-reset">Start of part 1</button></div>
+    <div class="mf-meter" aria-hidden="true"><span id="pl-bar"></span><i style="left:23.5%"></i><i style="left:51%"></i><i style="left:74.5%"></i></div>
+    <div class="mf-log" id="pl-log" aria-live="polite"></div>
+    <p class="cap">Flag 175, Robin's health, from 0 to 255, with marks where <code>INFO</code> changes its words: more than 60, 130 and 190. The log shows what the game prints for PLUGH and for INFO after it.</p>
+  </div>
+  <p>Flag 175 holds Robin's health. It is 50 when the game starts (process 1, entry 0). <code>INFO</code> reports it in words (process 43): "Robin was very weak." up to 60, "was tired." up to 130, "felt normal." up to 190, and "was feeling healthy." above that. When the flag gets to 0, the game prints "Robin felt the cold darkness of death sweep over him." and the story ends.</p>
+  <p>Process 0, entry 34 of part 1 matches the verb <code>PLUGH</code>, verb 59. It prints message 48, "Mindfighter - Storyline &amp; characters Copyright (c) 1988 Strange Obsessions.", and then <code>PLUS 175 20</code> adds 20 to the flag. <code>PLUS</code> stops at 255, so eleven PLUGHs make Robin as healthy as he can be. <code>SLEEP</code> adds 10. PLUGH is not in the vocabulary of parts 2 to 4, so there the game does not understand it.</p>
+</section>
+<section id="time">
+  <p class="fig">04 · Secret</p>
+  <h2 class="t">Secret: when you stop typing, the game plays a turn without you, and each wait is shorter than the last</h2>
+  <p class="lede">At "What now?", the game waits about four minutes for a key. Then it prints "Time passed." and plays a turn without you. In that turn, Robin can walk off on his own. Each wait that runs out is shorter than the one before, down to 26 seconds. A line that you type in time sets the wait back to four minutes.</p>
+  <div class="plate">
+    <div class="mf-scroll"><table class="mf mf-waits">
+      <thead><tr><th class="n">Time-out</th><th class="n">Flag 48</th><th class="n">Frames</th><th class="n">Seconds</th><th>The wait</th></tr></thead>
+      <tbody id="tw-rows"></tbody>
+    </table></div>
+    <div class="mf-log mf-short">&gt;<br>Time passed.<br>…<br>&gt;<br>Robin scrambled down the rubble mound.<br><b>The Base of the Mound.</b> Robin was at the foot of the slab-pile. The shell of some large building lay to the north, and a path led east into the remnants of the city.<br>Robin scrambled up the rubble mound.<br><b>The Viewpoint.</b> Charred rubble wasteland stretched away all around Robin. …</div>
+    <p class="cap">The waits from the start of part 1 when nobody types, with flag 48 as each wait starts. Below them, what the game printed after the tenth time-out at the Viewpoint: Robin climbed down the mound by himself, then climbed back up.</p>
+  </div>
+  <p>The typed line waits 64 frames for each unit in flag 48 (<code>WAIT_KEY_TIMED</code>, <code>$8144</code>). The Spectrum shows 50 frames a second, so a unit is 1.28 seconds. At the start of the game, process 1 sets flag 48 to 200, which is 4 minutes 16 seconds. When the time runs out, the game prints system message 35, "Time passed.", which is also the answer to <code>WAIT</code>. Then it runs process 2, as at the start of every turn (<code>TURN_LINE</code>, <code>$6E8D</code>).</p>
+  <p>Process 2 tests whether the last line timed out (<code>TIMEOUT</code>). If it did, it takes 20 off flag 48 while the flag is more than 39, so the waits go 200, 180, 160 and down to 20 units. If you typed in time, it sets flag 48 to 200 again. The same flag times the "More..." waits and the waits for a key, so the text does not wait forever either.</p>
+  <p>A timed-out turn also gives Robin a turn of his own (<code>LET 255 173</code>, <code>PROCESS 64</code>). Process 64 is the process that moves the other characters each turn, and flag 255 says which character it moves: 173 is Robin. Half the time, it picks a direction for Robin at random (process 65). If Robin can go that way, he goes, and the game describes the new place. The description runs process 2 again, and the time is still out, so Robin can take a second step at once.</p>
+</section>
+<section id="ten-letters">
+  <p class="fig">05 · Bug</p>
+  <h2 class="t">Bug: a tape name of ten letters or more puts back older settings, and after a save from the icons it can reset the Spectrum</h2>
+  <p class="lede">Type BRIEF, then save to tape under a name of ten letters or more, such as ABCDEFGHIJ. After the save, the game is in VERBOSE mode again: it put back the settings from the last time that the tape ran with a shorter name. A load does the same. When that earlier save was made from the screen of icons, the icons come back after the long save with no "What now?" under them, and the exit icon resets the Spectrum.</p>
+  <div class="plate">
+    <div class="mf-bar">
+      <label>Name <input id="tl-name" value="abcdefghij" spellcheck="false" autocomplete="off" size="14"></label>
+      <button type="button" id="tl-brief" aria-pressed="true">BRIEF</button><button type="button" id="tl-text" aria-pressed="false">TEXT</button><button type="button" id="tl-silence" aria-pressed="false">SILENCE</button>
+    </div>
+    <div class="mf-bytes" id="tl-hdr"></div>
+    <p class="cap" id="tl-cap">The save's tape header as <code>TAPE_NAME</code> leaves it, and flag 29 after the save. The buttons are the settings before the save. The last time the tape ran was when the part loaded, with every setting off.</p>
+  </div>
+  <p>While the tape runs, the game keeps flag 29, which holds the player's settings, in the 16th byte of the save's tape header. It turns SCRIPT off so that the tape's messages do not go to the printer (<code>TAPE_FLAGS</code>, <code>$7DDE</code>). After the save or load, it copies the byte back to flag 29. <code>TAPE_NAME</code> (<code>$7DBA</code>) copies the typed name into the header, ten letters at most. It pads a shorter name with spaces and then runs <code>TAPE_FLAGS</code>. When the name has ten letters or more before its first space, the routine counts down to 0 in the middle of the copy and returns at once, before <code>TAPE_FLAGS</code>. So the header's 16th byte keeps the settings from the last time that the tape ran: the part's load, or the last save or load with a shorter name.</p>
+  <ol class="mf-steps">
+    <li>Press ENTER on an empty line. On the screen of icons, select the medium icon once, so that it shows a tape.</li>
+    <li>Select SAVE and save as <code>FRED</code>. The game keeps flag 29 with the icons on.</li>
+    <li>Leave the icons with the exit icon, the arrow.</li>
+    <li>Type <code>SAVE TAPE</code> and save as <code>ABCDEFGHIJ</code>. The icons come back, with no "What now?".</li>
+    <li>Select the exit icon. The screen goes blank, and the Spectrum starts again at its copyright message. The game is gone from memory.</li>
+  </ol>
+  <p>Bit 3 of flag 29 says that the icons are on the screen. The save as <code>FRED</code> kept the flag with that bit set, and the long save put it back. So the main loop shows the icons again (<code>$87E3</code>), but no typed line called them this time. The exit icon returns to the typed line that called the icons. With none, it returns to the address that a new game leaves on the stack, <code>$8C93</code>, which is the start of the flags. The processor runs the flags as code, and in less than a second it gets to address 0, where the Spectrum starts. The 128K does the same.</p>
+</section>
+<section id="script">
+  <p class="fig">06 · Bug</p>
+  <h2 class="t">Bug: on the Spectrum 128, SCRIPT with no printer stops the game, and BREAK starts it again from the beginning</h2>
+  <p class="lede">SCRIPT sends everything that the game prints to a printer as well. On a Spectrum 128 with no printer, the game stops at the next letter that it prints. If you press BREAK, the game prints "Error 21", waits for a key, and starts a new game. Everything that Robin did is lost. The printer icon on the screen of icons is the same switch.</p>
+  <div class="plate">
+    <div class="mf-scroll"><table class="mf">
+      <thead><tr><th>Machine</th><th>Where SCRIPT sends each letter</th><th>With no printer</th></tr></thead>
+      <tbody>
+        <tr><td>48K</td><td>the ZX Printer, through the ROM's channel 3</td><td>the ROM goes on at once, and the game continues</td></tr>
+        <tr><td>128K</td><td>the printer on the RS232 socket, through the 128's ROM</td><td>the ROM waits for the printer to be ready, until BREAK</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">The printer's channel on each machine, as the game uses it to print a letter twice (<code>PRINTER_ECHO</code>, <code>$6CAB</code>).</p>
+  </div>
+  <p>The 128's ROM waits for the printer in a loop that only BREAK ends. BREAK is an error, report L, "BREAK into program". Every error that comes while the game plays goes to the game's own handler (<code>ERROR_HANDLER</code>, <code>$6CC9</code>). The handler prints "Error" and the report's number, 21, and waits for a key. Then it goes to the start of a new game (<code>RESTART</code>, <code>$6D6D</code>), which clears every flag. Robin is back on the mound at the start of part 1. In parts 2 to 4, the new game also needs part 1 from the tape, so the tape must be wound back to its start.</p>
+</section>
+<section id="part-name">
+  <p class="fig">07 · Bug</p>
+  <h2 class="t">Bug: on the Spectrum 128, after a save to tape, the next part's pictures are looked for under the save's name</h2>
+  <p class="lede">Save your position to tape on a Spectrum 128, and then go on to the next part. The game loads the part, but then it lets the tape run past the part's file of pictures and continues to look for another file until you press BREAK. Then the game prints "Unable to load 'MINDF001.B'. Rewind cassette." and finds the file when you play the tape again.</p>
+  <div class="plate">
+    <div class="mf-bar">
+      <label>Saved as <input id="pn-name" value="fred" maxlength="10" spellcheck="false" autocomplete="off" size="12"></label>
+      <label>Next part <select id="pn-part"><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
+    </div>
+    <div class="mf-scroll"><table class="mf" id="pn-ws"></table></div>
+    <p class="cap">The workspace when the next part loads, as two headers of 17 bytes each. The first is left from the save. The second is the part's own. Each name is ten letters. The game sets the tenth letter of the first header to B and asks the tape for that name.</p>
+  </div>
+  <p>A save asks the ROM for 34 bytes of workspace, where it builds the tape header (<code>TAPE_HEADER</code>, <code>$7DED</code>). It never gives the workspace back. A load from tape does the same. When the next part loads, <code>LOAD_PART</code> (<code>$7C7F</code>) asks for 34 more bytes, puts the name <code>MINDF001.A</code> in them and loads that file. Then it builds the name of the pictures' file. It reads the address of the workspace from the ROM's variable <code>WORKSP</code>, which still points to the save's old header, and changes the tenth letter of that name to B. So the tape looks for <code>FRED&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B</code>, which is not on the tape. BREAK goes to the load's own handler (<code>$7D2A</code>). The handler clears the workspace, prints the message and tries again, and this time the first header is the part's own. The 48K never loads the pictures' file, so it does not have this bug.</p>
+</section>
+<section id="signature">
+  <p class="fig">08 · Secret</p>
+  <h2 class="t">Secret: the engine's tape header carries the name TGSWANV1.0 until your first save replaces it</h2>
+  <p class="lede">The game's engine is SWAN, the "System Without A Name". The header that the engine uses to save a position starts with the name TGSWANV1.0, which is SWAN, version 1.0. Every save writes the name that you type over it. The header's last byte is also the first letter of the message "Start tape.".</p>
+  <div class="plate">
+    <div class="mf-bytes" id="sg-hdr"></div>
+    <p class="cap">The 17 bytes at <code>$7E27</code> as the engine holds them (<code>SAVE_HEADER</code>), and the bytes after them. The last byte of the header is also the first letter of "Start tape.", stored inverted.</p>
+  </div>
+  <p>TG matches the initials of Tim Gilberts, who is one of the three people that the players' guide names as SWAN's authors. The header is a normal Spectrum tape header: type 3 for bytes, the name, a length of 512, the start address <code>$8C93</code> and a second number. The game keeps flag 29 in the low byte of the second number while the tape runs. The high byte is <code>$AC</code>, which is also an inverted S, the first letter of "Start tape." that the engine prints before a save (<code>START_TAPE</code>, <code>$7E37</code>). The message and the header share that byte.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* mf-story */
+// Mindfighter's story as the SWAN engine reads it, for the pages that show it (How it works,
+// Discoveries, Maps, Graphics): one part's memory from the listings, its texts, its words, its
+// exits and its pictures, and the game's six-pixel font. Every page carries the same block
+// (port/page/story.js, put in by port/scripts/build-pages.js), and test_pages.js holds each
+// reader to the engine's own routine run on the kit's Z80 over the listings.
+//   MFStory.memory(engine, part)  64 KB: the engine's listing with the part's database at $9600
+//                                 over it (Spectrum.load's results)
+//   MFStory.text(M, a, place)     the text at a as the engine prints it (PRINT_TEXT $7E51): a list
+//                                 of { c, bold } characters (tok when a token's string gave
+//                                 it), { nl } new lines, { obj } where the
+//                                 object's name goes and, in a place's text (place true), { brief }
+//                                 where BRIEF stops; raw, the bytes read; stream, what CHAR_BODY
+//                                 ($81D2) is given, 'obj' and 'brief' where they come
+//   MFStory.token(M, c)           the string token c ($80 up) stands for in the part's table
+//   MFStory.rows(items, width)    the characters laid out in rows as the word wrap lays them
+//                                 (FLUSH_WORD $8318, PUT_CHAR_B $82DA): a list of rows of { c, bold }
+//   MFStory.place(M, n), message(M, n), sysmess(M, n), object(M, n): where each text starts
+//   MFStory.words(M)              the vocabulary ($9617): { word, num, type, a }
+//   MFStory.word(M, s)            what WORD ($7925) makes of s: { num, type } or null
+//   MFStory.parse(M, line)        the typed line cut into phrases as PARSE_LINE ($778B) and
+//                                 PARSE_FROM ($77A9) cut it: for each, its words and the sentence
+//                                 it leaves (verb, adverb, noun1, adj1, prep, noun2, adj2, 255 for
+//                                 none), how the verb came (typed, carried from the phrase before,
+//                                 a direction, none) and failed when nothing was understood
+//   MFStory.entries(M, p)         process p ($960B): its entries, each { verb, noun, a, condacts:
+//                                 [{ op, name, args }] }, the condacts read to the $FF that ends them
+//   MFStory.exits(M, n)           place n's exits ($9615, CONNECTION $7765): [[word, place], ...]
+//   MFStory.pictures(M, from)     the list of pictures at from (the part's at w($961F), or the
+//                                 128's at $C000): { num, a, length, markers }
+//   MFStory.picture(M, entry)     the picture decoded as PIC_SEARCH ($86E2) decodes it: 28 bytes
+//                                 by 64 lines, every line left to right
+//   MFStory.placePicture(M, n)    the picture place n asks for (PLACE_PICTURES $6BA4)
+//   MFStory.glyph(M, c, bold)     the eight rows of character c ($20-$7F), six pixels in bits 7-2
+//   MFStory.plot(bm, M, col, row, c, bold)  draws a character into bm, a 256 x 192 bitmap of 0
+//                                 and 1, at a six-pixel column and a character row
+//   MFStory.screen(M, pic, rows)  a place's screen on arrival: the frame, the picture and the
+//                                 text's rows (below), as { bm, attrs }
+(function (root) {
+'use strict';
+const w = (M, a) => M[a & 0xFFFF] | M[(a + 1) & 0xFFFF] << 8;
+const TYPES = ['verb', 'adverb', 'noun', 'adjective', 'preposition', 'conjunction', 'pronoun'];
+
+function memory(engine, part) {
+  const M = engine.ram.slice();
+  for (let a = 0x9600; a < 0x10000; a++) if (part.has[a]) M[a] = part.ram[a];
+  return M;
+}
+const entry = (M, table, n) => w(M, w(M, table) + 2 * n);
+const place = (M, n) => entry(M, 0x960F, n);
+const message = (M, n) => entry(M, 0x9611, n);
+const sysmess = (M, n) => entry(M, 0x9613, n);
+const object = (M, n) => entry(M, 0x960D, n);
+
+// PRINT_TEXT: each byte inverted, to the one that inverts to $0A. In a place's text the first $0D
+// ends it in BRIEF and is a space otherwise; any other $0D is a new line. The object character ($9602) stands
+// for the object's name, the bold character ($9603) turns bold on and off, and a byte of $80 up
+// is a token when the part has a token table ($9609): token $80 + k is the table's string k + 1,
+// each ended by a byte with bit 7 set.
+function text(M, a, isPlace) {
+  const out = [], raw = [], stream = [];
+  const objc = M[0x9602], boldc = M[0x9603], tokens = w(M, 0x9609);
+  let bold = false, brief = isPlace;
+  const body = (c, tok) => {
+    stream.push(c);
+    if (c === boldc) bold = !bold; else if (c === 0x0D) out.push({ nl: true }); else out.push(tok ? { c, bold, tok } : { c, bold });
+  };
+  const char = c => {
+    if (c >= 0x80 && tokens) {
+      let t = tokens;
+      for (let k = c - 0x7F; k; k--) { let v; do { v = M[t++]; } while (!(v & 0x80)); }
+      for (;;) { const v = M[t++]; body(v & 0x7F, true); if (v & 0x80) return; }
+    }
+    body(c);
+  };
+  for (;; a++) {
+    raw.push(M[a]);
+    const c = ~M[a] & 255;
+    if (c === 0x0A) break;
+    if (c === 0x0D && brief) { brief = false; out.push({ brief: true }); stream.push('brief'); }
+    else if (c === objc) { out.push({ obj: true }); stream.push('obj'); }
+    else char(c);
+  }
+  out.raw = raw; out.stream = stream;
+  return out;
+}
+
+// token $80 + k's string, as PRINT_TEXT reads the table at $9609
+function token(M, c) {
+  let t = w(M, 0x9609), s = '';
+  if (!t) return null;
+  for (let k = c - 0x7F; k; k--) { let v; do { v = M[t++]; } while (!(v & 0x80)); }
+  for (;;) { const v = M[t++]; s += String.fromCharCode(v & 0x7F); if (v & 0x80) return s; }
+}
+
+// The word wrap: letters are held back as a word; a space prints the word, on a new row when it
+// would not fit on this one (unless the row is empty), then itself. A word that fills the row
+// exactly, or a space that fills it, takes the spaces after it, up to the next letter. A word of
+// 40 letters is printed as it stands. A new line ends the word and starts a row, unless the last
+// character filled one.
+// In a place's text, { brief } is a space, as VERBOSE prints it.
+function rows(items, width) {
+  width = width || 40;
+  const out = [[]];
+  let word = [], skip = false, wrapped = false;
+  const put = ch => {
+    out[out.length - 1].push(ch);
+    wrapped = false;
+    if (out[out.length - 1].length === width) { out.push([]); wrapped = true; return true; }
+    return false;
+  };
+  const flush = () => {
+    if (!word.length) return;
+    const room = width - out[out.length - 1].length;
+    if (room === word.length) skip = true;
+    else if (room < word.length && out[out.length - 1].length) { out.push([]); }
+    for (const ch of word) put(ch);
+    word = [];
+  };
+  for (let it of items) {
+    if (it.obj) it = { c: 0x5F, bold: false };
+    if (it.brief) it = { c: 0x20, bold: false };
+    if (it.nl) {
+      flush();
+      if (!wrapped) out.push([]);
+      wrapped = false;
+      continue;
+    }
+    if (it.c === 0x20) {
+      if (skip) continue;
+      flush();
+      if (skip) continue;
+      if (put(it)) skip = true;
+      continue;
+    }
+    if (word.length === 40) flush();
+    skip = false;
+    word.push(it);
+  }
+  flush();
+  if (!out[out.length - 1].length) out.pop();
+  return out;
+}
+
+function words(M) {
+  const out = [];
+  for (let a = w(M, 0x9617); M[a]; a += 7) {
+    let s = '';
+    for (let i = 0; i < 5; i++) s += String.fromCharCode(~M[a + i] & 0x7F);
+    out.push({ word: s.replace(/ +$/, ''), num: M[a + 5], type: TYPES[M[a + 6]] || String(M[a + 6]), a });
+  }
+  return out;
+}
+// WORD: the first five letters, padded with spaces, matched against the vocabulary in its order
+function word(M, s) {
+  const key = (s.toUpperCase() + '     ').slice(0, 5);
+  for (const v of words(M)) if ((v.word + '     ').slice(0, 5) === key) return { num: v.num, type: v.type, word: v.word };
+  return null;
+}
+// The parser. WORD's lookup, then CLASSIFY ($7879) puts each word in its place: the first verb,
+// the first adverb, the first preposition, a noun (the first, then a second one), an adjective
+// before it, a pronoun as the noun REMEMBER_IT ($786A) kept. A conjunction or any mark that is
+// not a letter or a digit ends the phrase. A new line forgets the verb and the adverb; a phrase
+// after the first keeps them. With no verb of its own, a phrase takes a preposition or a noun
+// numbered below 20 (a direction) as its verb, and with neither it keeps the verb it has.
+// Words between quotes are the speech, passed over here.
+function parse(M, line) {
+  const s = [];
+  for (const ch of line.toUpperCase()) { const c = ch.charCodeAt(0); if (c >= 0x20 && c < 0x5B) s.push(c); }
+  s.push(0x0D);
+  const alnum = a => (a >= 0x30 && a < 0x3A) || (a >= 0x41 && a < 0x5B);
+  const skip = i => { while (s[i] === 0x20) i++; return i; };
+  const st = { verb: 255, adverb: 255, it: 255, itAdj: 255 };
+  const phrases = [];
+  let pos = 0, more = false, speech = false, first = true;
+  for (let guard = 0; guard < 64; guard++) {
+    let z = true;
+    if (more) z = s[pos] === 0x0D;
+    if (z && !first) break;
+    first = false;
+    const ph = { words: [], verb: 255, adverb: 255, noun1: 255, adj1: 255, prep: 255, noun2: 255, adj2: 255, how: 'none', failed: false };
+    let f = 0, hl = pos;
+    if (z) { st.verb = 255; st.adverb = 255; }
+    const fail = () => { ph.failed = true; more = false; phrases.push(ph); };
+    let start = true, end = false, again = false;
+    for (;;) {
+      hl = skip(hl);
+      const a = s[hl];
+      if (a === 0x22) { fail(); end = true; break; }
+      if (alnum(a)) break;
+      if (a === 0x0D) { if (!more) { fail(); end = true; } else { more = false; again = true; } break; }
+      hl++;
+    }
+    if (end || again) break;
+    const carried = st.verb;
+    for (;;) {
+      // WORD
+      let key = '', j = hl;
+      while (key.length < 5 && alnum(s[j])) key += String.fromCharCode(s[j++]);
+      if (key.length === 5) while (alnum(s[j])) j++;
+      const typed = String.fromCharCode(...s.slice(hl, j));
+      hl = skip(j);
+      const r = typed ? word(M, key) : null;
+      let stop = false;
+      if (r && r.num) {
+        const t = TYPES.indexOf(r.type), e = r.num;
+        const used = { text: typed, num: e, type: r.type, used: true };
+        ph.words.push(used);
+        if (t === 5) stop = true;
+        else if (t === 0) { if (!(f & 2)) { st.verb = e; f |= 2; } else used.used = false; }
+        else if (t === 1) { if (!(f & 0x20)) { st.adverb = e; f |= 0x20; } else used.used = false; }
+        else if (t === 4) { if (ph.prep === 255) ph.prep = e; else used.used = false; }
+        else if (f & 8) used.used = false;
+        else {
+          const second = !!(f & 4);
+          let n = e, isNoun = t === 2;
+          if (t === 6) {
+            if (st.it === 255) { used.used = false; n = null; }
+            else { n = st.it; if (second) ph.adj2 = st.itAdj; else ph.adj1 = st.itAdj; isNoun = true; used.stands = n; }
+          } else if (!isNoun) {
+            if (f & 0x80) used.used = false;
+            else { if (second) ph.adj2 = e; else ph.adj1 = e; f |= 0x80; }
+          }
+          if (isNoun && n !== null) {
+            if (!(f & 4)) ph.noun1 = n;
+            else if (ph.noun1 !== n) { f |= 8; ph.noun2 = n; }
+            else {
+              const adj2 = ph.adj2;
+              if (!(adj2 === 255 || adj2 === ph.adj1 || ph.adj1 === 255)) { f |= 8; ph.noun2 = n; }
+              else used.used = false;
+            }
+            f |= 4; f &= ~0x80;
+          }
+        }
+        if (!stop) continue;
+      } else if (typed) ph.words.push({ text: typed, unknown: true });
+      if (!stop) {
+        const a = s[hl];
+        if (alnum(a)) continue;
+        if (a === 0x22 && !speech) {
+          // the speech between quotes, once
+          let k = hl + 1, ok = false;
+          for (; s[k] !== 0x0D; k++) if (s[k] === 0x22) { ok = true; k++; break; }
+          if (!ok) { fail(); end = true; break; }
+          speech = true;
+          ph.speech = String.fromCharCode(...s.slice(hl + 1, k - 1));
+          hl = skip(k);
+          if (alnum(s[hl])) continue;
+          if (s[hl] === 0x22) { fail(); end = true; break; }
+        } else if (a === 0x22) { fail(); end = true; break; }
+      }
+      // the phrase has ended
+      more = s[hl] !== 0x0D;
+      pos = hl;
+      if (!(f & 2)) {
+        if (ph.prep < 0x14) { st.verb = ph.prep; ph.how = 'direction'; }
+        else if (ph.noun1 === 255) { fail(); end = true; break; }
+        else if (ph.noun1 < 0x14) { st.verb = ph.noun1; ph.how = 'direction'; }
+        else ph.how = carried === 255 ? 'none' : 'carried';
+      } else {
+        ph.how = 'typed';
+        if (!(f & 0x20)) st.adverb = 255;
+        for (const [n, a] of [[ph.noun2, ph.adj2], [ph.noun1, ph.adj1]]) if (n !== 255 && n >= 0x32) { st.it = n; st.itAdj = a; }
+      }
+      ph.verb = st.verb; ph.adverb = st.adverb;
+      phrases.push(ph);
+      break;
+    }
+    if (end) break;
+    if (!more) break;
+  }
+  return phrases;
+}
+
+// The condacts: each one's name and how many bytes follow it ($FF ends an entry's list)
+const CONDACTS = 'AT 1,NOTAT 1,ATGT 1,ATLT 1,PRESENT 1,ABSENT 1,WORN 1,NOTWORN 1,CARRIED 1,NOTCARR 1,CHANCE 1,ZERO 1,NOTZERO 1,EQ 2,GT 2,LT 2,ADJECT1 1,ADVERB 1,,DESC 0,QUIT 0,END 0,DONE 0,OK 0,ANYKEY 0,SAVE 0,LOAD 0,TURNS 0,SCORE 0,,DROPALL 0,AUTOG 0,AUTOD 0,AUTOW 0,AUTOR 0,PAUSE 1,TIMEOUT 0,GOTO 1,MESSAGE 1,REMOVE 1,GET 1,DROP 1,WEAR 1,DESTROY 1,CREATE 1,SWAP 2,PLACE 2,SET 1,CLEAR 1,PLUS 2,MINUS 2,LET 2,NEWLINE 0,PRINT 1,SYSMESS 1,ISAT 2,COPYOF 2,COPYOO 2,COPYFO 2,COPYFF 2,LISTOBJ 0,,RAMSAVE 0,RAMLOAD 1,,,,,PREP 1,NOUN2 1,ADJECT2 1,ADD 2,SUB 2,PARSE 0,LISTAT 1,PROCESS 1,SAME 2,MES 1,,NOTEQ 2,NOTSAME 2,,,,,DOALL 1,,,ISNOTAT 2,WEIGH 2,PUTIN 2,TAKEOUT 2,NEWTEXT 0,,WEIGHT 1,RANDOM 1,,,,,WHATO 0,,PUTO 1,NOTDONE 0,AUTOP 1,AUTOT 1,MOVE 1,,ISATF 2,COPYIF 2,COPYFI 2,MESF 1,SETB 2,CLEARB 2,BSET 2,BCLEAR 2,ISNOTATF 2,OOPSAVE 0,OOPS 1,GRAPHICS 0,TEXT 0,PART 1,NOTURN 0,TSAVE 0,TLOAD 0'
+  .split(',').map(x => { const [name, n] = x.split(' '); return name ? { name, n: +n } : null; });
+function entries(M, p) {
+  const out = [];
+  for (let e = w(M, w(M, 0x960B) + 2 * p); M[e]; e += 4) {
+    const a = w(M, e + 2), list = [];
+    for (let c = a; M[c] !== 0xFF && list.length < 64;) {
+      const d = CONDACTS[M[c]];
+      if (!d) { list.push({ op: M[c], name: '?' + M[c], args: [] }); c++; continue; }
+      list.push({ op: M[c], name: d.name, args: [...M.subarray(c + 1, c + 1 + d.n)] });
+      c += 1 + d.n;
+    }
+    out.push({ verb: M[e], noun: M[e + 1], a, condacts: list });
+  }
+  return out;
+}
+
+function exits(M, n) {
+  const out = [];
+  for (let a = entry(M, 0x9615, n); M[a] !== 0xFF; a += 2) out.push([M[a], M[a + 1]]);
+  return out;
+}
+
+// Each picture: its number, the length to the next, three bytes, how many marker bytes (0: the
+// 1,792 bytes stored whole) and the markers; then the data, where a marker is followed by how many
+// times it is repeated. $FF ends the list.
+function pictures(M, from) {
+  const out = [];
+  for (let a = from === undefined ? w(M, 0x961F) : from; M[a] !== 0xFF; a = (a + w(M, a + 1)) & 0xFFFF) {
+    const n = M[a + 3];
+    out.push({ num: M[a], a, length: w(M, a + 1), markers: [...M.subarray(a + 4, a + 4 + n)] });
+    if (out.length > 255) break;
+  }
+  return out;
+}
+// The data, run-length decoded into 28 x 64 bytes, then every other line from the second reversed
+// byte by byte, as the engine stores it ($8743)
+function picture(M, e) {
+  const buf = new Uint8Array(0x700), n = M[e.a + 3];
+  let s = e.a + 8, d = 0, runs = 0;
+  if (!n) buf.set(M.subarray(s, s + 0x700));
+  else {
+    while (d < 0x700) {
+      const v = M[s++];
+      buf[d++] = v;
+      let run = false;
+      for (let k = n; k; k--) if (v === M[e.a + 3 + k]) { run = true; break; }
+      if (!run) continue;
+      runs++;
+      for (let k = (M[s++] - 1) & 255; k && d < 0x700; k--) buf[d++] = v;
+    }
+  }
+  for (let line = 1; line < 64; line += 2) buf.set(buf.slice(line * 28, line * 28 + 28).reverse(), line * 28);
+  buf.runs = runs; buf.read = s - e.a;
+  return buf;
+}
+const placePicture = (M, n) => M[0x6BA4 + n];
+
+function glyph(M, c, bold) { const a = 0x5F7C + (bold ? 0x300 : 0) + c * 8; return M.subarray(a, a + 8); }
+function plot(bm, M, col, row, c, bold) {
+  const g = glyph(M, c, bold), x0 = col * 6;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) bm[(row * 8 + y) * 256 + x0 + x] = (g[y] >> (7 - x)) & 1;
+}
+
+// A place's screen as the game leaves it on arrival: the frame of user-defined graphic $92 ($668C)
+// round rows 0 to 9 and columns 0 to 29 in the frame's colours ($8BD2), the picture (pic, 1,792
+// bytes, or none) in rows 1 to 8 from the second column in the picture's ($8BDE), and the text's
+// rows from row 13 to the screen's last, in the text window's colours ($8BF4). Gives { bm, attrs }:
+// 256 x 192 pixels of 0 and 1, and 768 attribute bytes.
+function screen(M, pic, textRows) {
+  const bm = new Uint8Array(256 * 192), attrs = new Uint8Array(768);
+  const colour = a => M[a] | M[a + 1] << 3 | M[a + 3] << 6;
+  attrs.fill(colour(0x8BF4));
+  const cell = (cx, cy) => {
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bm[(cy * 8 + y) * 256 + cx * 8 + x] = (M[0x668C + y] >> (7 - x)) & 1;
+    attrs[cy * 32 + cx] = colour(0x8BD2);
+  };
+  for (let cx = 0; cx < 30; cx++) { cell(cx, 0); cell(cx, 9); }
+  for (let cy = 1; cy < 9; cy++) { cell(0, cy); cell(29, cy); }
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 224; x++) bm[(8 + y) * 256 + 8 + x] = pic ? (pic[y * 28 + (x >> 3)] >> (7 - (x & 7))) & 1 : 0;
+  for (let cy = 1; cy < 9; cy++) for (let cx = 1; cx < 29; cx++) attrs[cy * 32 + cx] = colour(0x8BDE);
+  (textRows || []).slice(0, 11).forEach((r, y) => r.forEach((ch, x) => plot(bm, M, x, 13 + y, ch.c, ch.bold)));
+  return { bm, attrs };
+}
+
+root.MFStory = { memory, text, token, rows, place, message, sysmess, object, words, word, parse, entries, CONDACTS, exits, pictures, picture, placePicture, glyph, plot, screen, TYPES, w };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* mf-ui */
+// What the pages draw with, over the story's reader (mf-story): the engine and the four parts from
+// their listings, the 128K's extra pictures from the page (mf-banks), the picture a place shows on
+// each machine, a place's screen, and a screen or a picture painted into a canvas in the
+// Spectrum's colours. Every page carries the same block (port/page/ui.js, put in by
+// port/scripts/build-pages.js).
+//   MFUI.load()                   { M: [part 1 to 4's memory], B: [the 128K's bank 1 for each,
+//                                 its .B file at $C000, or null] }
+//   MFUI.described(M)             the places whose text is more than its end ($9605 places)
+//   MFUI.shown(M, B, n, model)    the picture place n shows: { num, asked, entry, mem, where }, where
+//                                 'part' (the part's own list), 'bank' (the 128K's), 'stand-in' (not
+//                                 there, so picture 1, as PIC_PLACE $8647 falls back), or null for
+//                                 a place that asks for none
+//   MFUI.placeRows(M, n, brief)   the place's text laid out in rows, BRIEF stopping at its first $0D
+//   MFUI.placeScreen(M, B, n, o)  the screen on arrival, o { model, brief }
+//   MFUI.paint(canvas, scr)       a { bm, attrs } screen into a canvas, 256 x 192
+//   MFUI.paintPicture(canvas, buf, M, o)  a decoded picture alone, 224 x 64, in the picture's colours
+(function (root) {
+'use strict';
+const S = root.MFStory;
+const PAL = ['#000000', '#0000d7', '#d70000', '#d700d7', '#00d700', '#00d7d7', '#d7d700', '#d7d7d7',
+  '#000000', '#0000ff', '#ff0000', '#ff00ff', '#00ff00', '#00ffff', '#ffff00', '#ffffff'];
+const RGB = PAL.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function load() {
+  const engine = await Spectrum.load('parts/engine/listing.json');
+  const parts = await Promise.all([1, 2, 3, 4].map(n => Spectrum.load('parts/part-' + n + '/listing.json')));
+  const M = parts.map(p => S.memory(engine, p));
+  const tag = document.getElementById('mf-banks');
+  const files = tag ? JSON.parse(tag.textContent) : {};
+  const B = M.map((m, i) => {
+    const f = files['MINDF00' + i + '.B'];
+    if (!f) return null;
+    const b = m.slice();
+    b.set(b64(f).subarray(0, 0x4000), 0xC000);
+    return b;
+  });
+  return { M, B };
+}
+const described = M => {
+  const out = [];
+  for (let n = 0; n < M[0x9605]; n++) if (S.text(M, S.place(M, n), true).raw.length > 1) out.push(n);
+  return out;
+};
+function find(mem, from, num) {
+  for (const e of S.pictures(mem, from)) if (e.num === num) return e;
+  return null;
+}
+function shown(M, B, n, model) {
+  const asked = S.placePicture(M, n);
+  if (!asked) return null;
+  for (const num of asked === 1 ? [1] : [asked, 1]) {
+    let e = find(M, S.w(M, 0x961F), num);
+    if (e) return { num, asked, entry: e, mem: M, where: num === asked ? 'part' : 'stand-in' };
+    if (model === 128 && B) { e = find(B, 0xC000, num); if (e) return { num, asked, entry: e, mem: B, where: num === asked ? 'bank' : 'stand-in' }; }
+  }
+  return null;
+}
+function placeRows(M, n, brief) {
+  let items = S.text(M, S.place(M, n), true);
+  if (brief) { const i = items.findIndex(x => x.brief); if (i >= 0) items = items.slice(0, i); }
+  return S.rows(items, 40);
+}
+function placeScreen(M, B, n, { model = 48, brief = false } = {}) {
+  const p = shown(M, B, n, model);
+  return S.screen(M, p ? S.picture(p.mem, p.entry) : null, placeRows(M, n, brief));
+}
+function put(canvas, w, h, px) {
+  canvas.width = w; canvas.height = h;
+  canvas.style.imageRendering = 'pixelated';
+  const ctx = canvas.getContext('2d'), id = ctx.createImageData(w, h);
+  id.data.set(px); ctx.putImageData(id, 0, 0);
+}
+function paint(canvas, scr) {
+  const px = new Uint8ClampedArray(256 * 192 * 4);
+  for (let y = 0; y < 192; y++) for (let x = 0; x < 256; x++) {
+    const a = scr.attrs[(y >> 3) * 32 + (x >> 3)], br = (a >> 6) & 1;
+    const c = scr.bm[y * 256 + x] ? (a & 7) | br << 3 : ((a >> 3) & 7) | br << 3, o = (y * 256 + x) * 4;
+    px[o] = RGB[c][0]; px[o + 1] = RGB[c][1]; px[o + 2] = RGB[c][2]; px[o + 3] = 255;
+  }
+  put(canvas, 256, 192, px);
+}
+function paintPicture(canvas, buf, M) {
+  const a = M[0x8BDE] | M[0x8BDF] << 3 | M[0x8BE1] << 6, br = (a >> 6) & 1;
+  const ink = RGB[(a & 7) | br << 3], paper = RGB[((a >> 3) & 7) | br << 3];
+  const px = new Uint8ClampedArray(224 * 64 * 4);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 224; x++) {
+    const c = buf && (buf[y * 28 + (x >> 3)] >> (7 - (x & 7))) & 1 ? ink : paper, o = (y * 224 + x) * 4;
+    px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+  }
+  put(canvas, 224, 64, px);
+}
+root.MFUI = { load, described, shown, placeRows, placeScreen, paint, paintPicture, PAL, RGB };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(async function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const hex = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n || 2, '0');
+const say = msg => document.querySelectorAll('main .plate').forEach(p => { if (!p.querySelector('[id]')) return; const m = document.createElement('p'); m.className = 'cap'; m.textContent = msg; p.prepend(m); });
+if (typeof Spectrum === 'undefined' || typeof MFUI === 'undefined') { say('These boxes need the site\'s shared scripts (lib/spectrum.js), which the built site carries.'); return; }
+const S = MFStory;
+let D;
+try { D = await MFUI.load(); } catch (e) { say('The listings could not be loaded: ' + e.message); return; }
+const { M } = D;
+
+// 01: the question, as the part's processes play it. questions(): the question process (84 or 80),
+// each entry ending LET 238 page, LET 239 line, LET 240 word, LET 241 answer; the condact before
+// them is RANDOM 237 or GT 237 n, the random number's floor
+function questions(m) {
+  for (const P of [84, 80]) {
+    const t = S.w(m, S.w(m, 0x960B) + 2 * P), out = [], found = new Set();
+    for (let e = t; m[e] || m[e + 1]; e += 4) {
+      const a = S.w(m, e + 2);
+      for (let i = a; i < a + 40; i++) {
+        if (m[i + 1] === 238 && m[i + 4] === 239 && m[i + 7] === 240 && m[i + 10] === 241 && m[i + 12] === 0xFF) {
+          if (!found.has(i)) { found.add(i); out.push({ from: (m[i - 2] === 237 ? m[i - 1] : 0) + 1, page: m[i + 2], line: m[i + 5], word: m[i + 8], answer: m[i + 11] }); }
+          break;
+        }
+      }
+    }
+    if (out.length === 10) return out;
+  }
+  return null;
+}
+const qpart = $('q-part'), log = $('q-log'), qin = $('q-in');
+let st = null;
+const put = (text, cls) => { const p = document.createElement('div'); if (cls) p.className = cls; p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight; };
+function ask() {
+  st.count++;                                         // PLUS 243 1
+  if (st.count > 3) { st.ended = true; put('Another game?'); put('(The game has ended: flag 243 is ' + st.count + '.)', 'note'); return; }
+  const r = 1 + Math.floor(Math.random() * 100), q = st.qs.filter(x => x.from <= r).pop();
+  st.q = q;
+  put('Please consult the "Mindfighter" book and enter word ' + q.word + ' from line ' + q.line + ' on page ' + q.page + ' to continue playing the game.');
+  put('(The random number is ' + r + ', so this is question ' + (st.qs.indexOf(q) + 1) + ' of the ten. The count of questions, flag 243, is ' + st.count + '.)', 'note');
+}
+function start() {
+  log.textContent = '';
+  const m = M[qpart.value - 1];
+  st = { m, qs: questions(m), count: 0, waiting: true, ended: false };
+  ask();
+}
+// the line's first phrase as the parser reads it (MFStory.parse, PARSE_FROM $77A9): nothing
+// understood goes back to process 2, which asks again; otherwise process 0's first four entries
+function line(text) {
+  if (!st || st.ended) return;
+  put('> ' + text, 'me');
+  const ph = S.parse(st.m, text)[0];
+  if (!ph || ph.failed) {
+    put("I didn't understand that.");
+    if (st.waiting) { put('(No word that the game knows: the game goes back to process 2, which asks a new question.)', 'note'); ask(); }
+    return;
+  }
+  if (!st.waiting) { put('(The question is gone: the game takes the line as a command.)', 'note'); return; }
+  const v = ph.verb, a = st.q.answer;
+  if (v === 43 && ph.noun1 === 28) { st.waiting = false; put('(Entry 1: WHY ME clears the question with no message, and the game takes commands as usual.)', 'note'); return; }
+  if (v > a) { st.count = Math.max(0, st.count - 1); put('Sorry! You must enter the required word to continue with the game...'); put('(Entry 2: ' + (v === 255 ? 'no verb' : 'verb ' + v + ', higher than the answer\'s ' + a) + '. The count of questions, flag 243, is now ' + st.count + '.)', 'note'); return; }
+  if (v !== a) { put("Sorry! That's not correct!"); put('(Entry 3: verb ' + v + ', a wrong verb. No new question.)', 'note'); return; }
+  st.waiting = false;
+  put(qpart.value === '4' ? '(Entry 4: the right word clears the question and ends the turn.)' : '(Entry 4: the right word clears the question, and the game describes the place again.)', 'note');
+}
+$('q-show').addEventListener('click', () => {
+  if (!st || !st.q) return;
+  const words = S.words(st.m).filter(x => x.type === 'verb' && x.num === st.q.answer).map(x => x.word);
+  put('(The answer is verb ' + st.q.answer + ': ' + words.join(' or ') + '.)', 'note');
+});
+qin.addEventListener('keydown', e => { if (e.key === 'Enter') { line(qin.value); qin.value = ''; } });
+qpart.addEventListener('change', start);
+$('q-new').addEventListener('click', start);
+start();
+
+// 03: Robin's health, flag 175, in part 1: 50 at the start; PLUGH adds 20 (process 0 entry 34), up
+// to 255 (PLUS); INFO's words from process 43
+let health = 50;
+const plog = $('pl-log');
+const pput = (t, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; plog.appendChild(d); plog.scrollTop = plog.scrollHeight; };
+const infoWords = h => h > 190 ? 'Robin was feeling healthy.' : h > 130 ? 'Robin felt normal.' : h > 60 ? 'Robin was tired.' : 'Robin was very weak.';
+const msg48 = S.text(M[0], S.message(M[0], 48)).filter(x => x.c).map(x => String.fromCharCode(x.c)).join('');
+function meter() { $('pl-bar').style.width = (health / 255 * 100) + '%'; }
+function plStart() { health = 50; plog.textContent = ''; pput('(The start of part 1: flag 175 is 50.)', 'note'); pput('> INFO', 'me'); pput(infoWords(health)); meter(); }
+$('pl-plugh').addEventListener('click', () => {
+  pput('> PLUGH', 'me'); pput(msg48);
+  const was = health; health = Math.min(255, health + 20);
+  pput('(PLUS 175 20: flag 175 goes from ' + was + ' to ' + health + (health === 255 && was + 20 > 255 ? ', and stops at 255' : '') + '.)', 'note');
+  pput('> INFO', 'me'); pput(infoWords(health)); meter();
+});
+$('pl-reset').addEventListener('click', plStart);
+plStart();
+// 04: the waits when nobody types: flag 48 starts at 200 and loses 20 after each time-out while
+// it is more than 39; 64 frames a unit
+(function () {
+  const rows = $('tw-rows');
+  let f48 = 200;
+  for (let k = 1; k <= 11; k++) {
+    const tr = document.createElement('tr'), frames = f48 * 64;
+    const cellsOf = [k === 11 ? '11 and after' : String(k), String(f48), frames.toLocaleString('en-GB'), (frames / 50).toFixed(1)];
+    cellsOf.forEach(t => { const td = document.createElement('td'); td.className = 'n'; td.textContent = t; tr.appendChild(td); });
+    const td = document.createElement('td'); td.className = 'bar'; const b = document.createElement('span'); b.style.width = (f48 / 200 * 100) + '%'; td.appendChild(b); tr.appendChild(td);
+    rows.appendChild(tr);
+    if (f48 > 39) f48 -= 20;
+  }
+})();
+// 04: the workspace when the next part loads after a save
+const pnName = $('pn-name'), pnPart = $('pn-part');
+const name10 = s => { let n = ''; for (const c of s.toUpperCase()) { if (c === ' ') break; n += c; if (n.length === 10) break; } return (n + '          ').slice(0, 10); };
+const show = s => '‘' + s.replace(/ /g, ' ') + '’';
+function workspace() {
+  const t = $('pn-ws'); t.textContent = '';
+  const saved = name10(pnName.value), file = 'MINDF00' + pnPart.value;
+  const rows = [['', 'The name in it', 'What the game does with it'],
+    ['First header, left by the save', show(saved), 'sets its tenth letter to B and asks the tape for ' + show(saved.slice(0, 9) + 'B')],
+    ['Second header, the part\'s own', show(file + '.A'), 'loads ' + file + '.A, the part']];
+  rows.forEach((r, k) => { const tr = document.createElement('tr'); r.forEach(c => { const td = document.createElement(k ? 'td' : 'th'); td.textContent = c; tr.appendChild(td); }); t.appendChild(tr); });
+}
+pnName.addEventListener('input', workspace); pnPart.addEventListener('change', workspace); workspace();
+
+// 05: the header TAPE_NAME ($7DBA) leaves for a name, and flag 29 after the save
+const m0 = M[0], HDR = [...m0.subarray(0x7E27, 0x7E38)];
+const sw = { brief: 0x20, text: 0x40, silence: 0x10 }, on = { brief: true, text: false, silence: false };
+for (const k of Object.keys(sw)) $('tl-' + k).addEventListener('click', () => { on[k] = !on[k]; $('tl-' + k).setAttribute('aria-pressed', on[k]); header(); });
+function cells(box, bytes, notes) {
+  box.textContent = '';
+  bytes.forEach((v, i) => { const s = document.createElement('span'); s.textContent = hex(v); if (notes[i]) { s.className = notes[i][0]; s.title = notes[i][1]; } box.appendChild(s); });
+}
+function header() {
+  const typed = $('tl-name').value.toUpperCase();
+  let n = '', full = false;
+  for (const c of typed) { if (c === ' ') break; n += c; if (n.length === 10) { full = true; break; } }
+  const f29 = (on.brief ? sw.brief : 0) | (on.text ? sw.text : 0) | (on.silence ? sw.silence : 0);
+  const h = HDR.slice();
+  for (let i = 0; i < 10; i++) h[1 + i] = i < n.length ? n.charCodeAt(i) : 0x20;
+  h[15] = full ? 0 : f29;                             // the byte left from the part's load: every setting off
+  const notes = {}; for (let i = 1; i <= 10; i++) notes[i] = ['ctl', 'the name'];
+  notes[15] = ['tok', full ? 'not written: the value from the last time that the tape ran' : 'flag 29, the settings, kept while the tape runs'];
+  cells($('tl-hdr'), h, notes);
+  const after = h[15], names = Object.keys(sw).filter(k => after & sw[k]).map(k => k.toUpperCase());
+  $('tl-cap').textContent = 'The save\'s tape header as TAPE_NAME leaves it: the name in blue, and in yellow the 16th byte, which the game copies back to flag 29 after the save. ' +
+    (full ? 'The name has ten letters before any space, so TAPE_NAME returned before TAPE_FLAGS. The byte is still the one from the part\'s load, when every setting was off. After the save: ' : 'The byte holds the settings from before the save. After the save: ') +
+    (names.length ? names.join(', ') + ' on.' : 'every setting off.');
+}
+$('tl-name').addEventListener('input', header); header();
+
+// 06: the header as the engine holds it, and "Start tape." after it
+const sg = [...m0.subarray(0x7E27, 0x7E44)], notes = {};
+for (let i = 1; i <= 10; i++) notes[i] = ['ctl', String.fromCharCode(sg[i])];
+for (let i = 16; i < sg.length; i++) { notes[i] = ['tok', 'inverted: "' + String.fromCharCode(~sg[i] & 255).replace('\n', '\\n') + '"']; if ((~sg[i] & 255) === 10) { sg.length = i + 1; break; } }
+cells($('sg-hdr'), sg, notes);
+const txt = document.createElement('div'); txt.className = 'mf-text';
+txt.textContent = 'Type ' + sg[0] + ', name "' + String.fromCharCode(...sg.slice(1, 11)) + '", length ' + (sg[11] | sg[12] << 8) + ', start ' + hex(sg[13] | sg[14] << 8, 4) +
+  ', second number ' + hex(sg[15] | sg[16] << 8, 4) + '. From the 17th byte, inverted: "' + sg.slice(16).map(v => String.fromCharCode(~v & 255)).join('').replace('\n', '') + '".';
+$('sg-hdr').after(txt);
+})();
+</script>

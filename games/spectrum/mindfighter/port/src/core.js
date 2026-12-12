@@ -12,8 +12,9 @@
 //   IY is always $5C3A, as the ROM wants it.
 // - A routine that waits for a key or for the frame (a HALT) is a generator, called with yield*;
 //   it yields as kit/spectrum/lockstep.js describes: { cp: a } at a checkpoint, { halt: true } at
-//   a HALT, a bare yield for each turn of a polling loop, { tstates: n } for time spent with the
-//   interrupts off (the beeper, the tape).
+//   a HALT (with at, the address the game goes on from, for the page's clock), a bare yield for
+//   each turn of a polling loop, { tstates: n } for time spent with the interrupts off (the
+//   beeper, the tape).
 // - P.sp is the stack pointer the game's code would have, kept where the game stores it in memory
 //   (the interpreter's saved stack, ERR_SP), never the stack's contents, which the port keeps as
 //   JavaScript's own.
@@ -57,10 +58,11 @@ function makePort(M, io, opts = {}) {
   for (const name of Object.keys(G)) G[name](P);
   return P;
 }
-// The excerpt of the ROM, { address: byte } from rom-excerpt.json's ranges
+// The excerpt of the ROM, { address: byte } from rom-excerpt.json's parts (each its first address,
+// from, and its bytes as hex)
 function romFrom(excerpt) {
   const r = {};
-  for (const part of excerpt.parts) for (let i = 0; i < part.bytes.length; i++) r[part.at + i] = part.bytes[i];
+  for (const part of excerpt.parts) for (let i = 0; i < part.hex.length / 2; i++) r[part.from + i] = parseInt(part.hex.substr(2 * i, 2), 16);
   return r;
 }
 root.MFPort = { makePort, romFrom, ZXError, Unwind, RESET };

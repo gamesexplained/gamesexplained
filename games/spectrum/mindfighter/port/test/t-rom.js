@@ -65,5 +65,20 @@ check('DRAW-LINE', (b) => { b[0x5C7D] = 60 + rnd(130); b[0x5C7E] = 25 + rnd(130)
 check('BC-SPACES', () => ({ n: 1 + rnd(40) }), (A, io, c) => lib.call(A, 0x0030, { b: 0, c: c.n }, io), (P, c) => P.BC_SPACES(c.n), 50);
 check('RECLAIM-1', () => ({}), (A, io) => { const de = A[0x5C53] | A[0x5C54] << 8, hl = (A[0x5C59] | A[0x5C5A] << 8) - 1; return lib.call(A, 0x19E5, { d: de >> 8, e: de & 255, h: hl >> 8, l: hl & 255 }, io); },
   P => P.RECLAIM_1(P.w(0x5C53), (P.w(0x5C59) - 1) & 0xFFFF), 20);
+// BEEPER's time: the T-states the ROM takes, and those of each OUT from its start, for the port's
+// BEEPER at several notes
+for (const [de, hl] of [[3, 0xC8], [1, 0x10], [10, 0x50], [2, 0x1F3]]) {
+  runs++;
+  const A = new Uint8Array(65536); A.set(lib.wl.rom48(), 0); A[0x5C48] = 0x38;
+  const got = [];
+  const cpu = new lib.CPU(A, { io: { in: () => 0xFF, out: () => got.push(cpu.tstates) } });
+  cpu.setRegs({ sp: 0xFEFE, iy: 0x5C3A, d: de >> 8, e: de & 255, h: hl >> 8, l: hl & 255, pc: 0x03B5 });
+  A[0xFEFE] = 0xFE; A[0xFEFF] = 0xFF;
+  while (cpu.pc !== 0xFFFE) cpu.step();
+  const P = lib.loadPort().makePort(new Uint8Array(65536), { out: (p, v, t) => mine.push(t) }, { rom: {} });
+  const mine = [];
+  const t = P.BEEPER(de, hl);
+  if (t !== cpu.tstates || got.join() !== mine.join()) { fails++; console.log('FAIL BEEPER time', de, hl, t, cpu.tstates); }
+}
 console.log(fails ? 'FAIL: ' + fails + ' of ' + runs : 'PASS: ' + runs);
 process.exit(fails ? 1 : 0);

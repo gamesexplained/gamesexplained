@@ -442,7 +442,8 @@ G.text = function (P) {
     M[LINES] = M[HEIGHT];
     P.CLEAR_WIN();
   };
-  // $85D7: the picture's colours ($8BD8) over its 28 x 8 cells; $85DA with the colours at hl
+  // $85D7: the icons' colours ($8BD8) over the picture's 28 x 8 cells; $85DA with the colours at
+  // hl (a picture's, $8BDE, from PIC_SLIDE_IN)
   P.PIC_COLOURS = function* (hl) {
     if (hl === undefined) hl = 0x8BD8;
     yield* P.WIN_COLOURS(hl);

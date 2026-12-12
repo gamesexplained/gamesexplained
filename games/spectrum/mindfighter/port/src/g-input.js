@@ -184,8 +184,7 @@ G.input = function (P) {
   };
   // the key's click: BEEPER for 3 cycles at $C8 (sound on, F(29) bit 4 clear)
   P.KEYCLICK = function* () {
-    const t = P.BEEPER(3, 0xC8);
-    yield { tstates: t };
+    yield { tstates: P.BEEPER(3, 0xC8), di: true };
   };
   // $8063: the cursor back a character, unless at the start
   P.CURSOR_LEFT = function () {

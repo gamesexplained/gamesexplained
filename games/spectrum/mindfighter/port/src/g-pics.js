@@ -13,8 +13,10 @@ G.pics = function (P) {
   const res = (a, n) => { M[a] &= ~(1 << n) & 255; };
   const BUF = 0x8E93, BANKM = 0x5B5C;
 
-  // $85E6: a HALT, the wait for the frame's interrupt
-  P.HALT = function* () { yield { halt: true }; };
+  // $85E6: a HALT, the wait for the frame's interrupt; at, the address the game goes on from (the
+  // HALT's exit: $85E7 here, $8691 in SLIDE's own, $0992 in the ROM's SA-CONTRL), which the page's
+  // clock names a stretch by (page/runtime.js)
+  P.HALT = function* (at = 0x85E7) { yield { halt: true, at }; };
   // $85E8: whether the game runs on a 128 in 128 BASIC (the 48K ROM has $BF at $004B; the 128's
   // ROM 1 sends its interrupt to the keypad first, and FLAGS bit 4 says 128 BASIC)
   P.IS128 = function () {
@@ -82,7 +84,7 @@ G.pics = function (P) {
   P.SLIDE = function* (wipe) {
     M[0x86A7] = wipe ? 0xA7 : 0x00;
     for (let pass = 8; pass; pass--) {
-      yield* P.HALT();
+      yield* P.HALT(0x8691);
       let hl = BUF;
       for (let row = 1; row < 9; row++) {
         let de = (P.CL_ADDR_A(row) + 1) & 0xFFFF;
@@ -120,6 +122,7 @@ G.pics = function (P) {
       if (a === c) break;
       if (a === 0xFF) { P.PAGE(0); return null; }
       ix = (ix + w((ix + 1) & 0xFFFF)) & 0xFFFF;
+      P.count('picskip');
     }
     // $86FB: the picture's five bytes of header give how many marker bytes it uses (0: stored
     // whole) and the markers; a marker in the data is followed by a count of the byte before it
@@ -132,7 +135,9 @@ G.pics = function (P) {
         const a = M[hl]; hl = (hl + 1) & 0xFFFF;
         M[de] = a; de = (de + 1) & 0xFFFF;
         let b = M[ix], run = false;
+        P.count('picbyte');
         for (; b; b--) {
+          P.count('marker');
           M[0x8732] = b;
           if (a === M[(ix + b) & 0xFFFF]) { run = true; break; }
         }

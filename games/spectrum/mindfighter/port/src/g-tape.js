@@ -133,7 +133,7 @@ G.tape = function (P) {
   // going on at $0992), then the header's length of bytes from hl
   P.SA_CONTRL = function* (ix, hl) {
     yield* P.SA_BYTES(ix, 17, 0);
-    for (let b = 0x32; b; b--) yield* P.HALT();
+    for (let b = 0x32; b; b--) yield* P.HALT(0x0992);
     yield* P.SA_BYTES(hl, w((ix + 11) & 0xFFFF), 0xFF);
   };
 
