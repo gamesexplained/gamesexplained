@@ -1,0 +1,234 @@
+#!/usr/bin/env node
+'use strict';
+// Build the data for a live tape load on a game's page (site/lib/spectrum-tape.js): a 48K Spectrum,
+// switched on, types LOAD "" and plays the start of the game's tape, up to a cut before the game's own
+// code. The whole tape and the ROM stay in work/ (AGENTS.md, "No binaries, ever"): the page carries the
+// excerpt of the tape up to the cut and the bytes of the ROM its loaders run.
+//
+// The run. The kit's machine (machine.js) is switched on with the whole ROM, read from the emulator's
+// own file, and left to print its copyright line; then keys type LOAD "" and the tape plays, as a TZX
+// player plays it (the same signal() the page uses). The run is cut into stretches:
+// - live: from each time the program counter reaches a --live address to the stop address given with
+//   it, or to the end. The page runs these on its own machine, the loader's code itself, so the builder
+//   records only how each begins: the registers, and the bytes of memory the stretch reads before it
+//   writes them, at their value then. The ROM's bytes it fetches or reads make the page's ROM excerpt;
+// - replayed: everything else, the ROM's BASIC and its printing. Each write to the ULA's port and each
+//   change to screen memory is recorded with its T-state for the page to replay.
+// Then it runs the page's own code (SpectrumTape.Load) on what it built and checks that every ULA
+// write, at its T-state, and the screen at the end of every frame are what the whole-ROM run gave. It
+// exits 1, and writes nothing, on any difference, and when a live stretch writes the speaker's bit,
+// which the page's sound leaves out. The data keeps the whole-ROM run's hashes of both as check, and
+// kit/spectrum/test_tapeload.js holds every page that has a load to them.
+//
+//   node kit/spectrum/tapeload.js <tape.tzx> --cut <block>[:<bytes>] --live <pc>[:<stop>] ...
+//        [--rom <48.rom>] [--out <file.json>] [--after <seconds>]
+//   --cut     the TZX block (numbered from 1, as kit/spectrum/media.py numbers them) whose data ends the
+//             excerpt, and, for a cut inside the block, the number of its bytes the page carries (a
+//             loading picture at the start of a block that goes on into the game's code); the tape
+//             stops there
+//   --live    an address at which a loader starts to read the tape, and the address at which it has
+//             finished (omitted: it lasts to the end). The ROM's LD-BYTES is --live 0x0556:0x053F, which
+//             ends at its return through SA/LD-RET
+//   --rom     the 16 KB 48K ROM, by default tools/zesarux/48.rom
+//   --after   seconds the page runs on after the cut (default 0.02, for the loader to store the last
+//             byte): a loader left waiting for the rest of the tape soon gives up, and may clear the screen
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const ROOT = path.resolve(__dirname, '../..');
+const { Machine, FRAME } = require('./machine.js');
+require(path.join(ROOT, 'site/lib/spectrum-tape.js'));
+const ST = globalThis.SpectrumTape;
+const TPS = 3.5e6;
+
+// A TZX's blocks, as the page writes them (site/lib/spectrum-tape.js, "The data"), each with its
+// number in the file; blocks that hold no signal (text, groups, archive info) are numbered and left out.
+function tzx(b) {
+  if (b.toString('latin1', 0, 8) !== 'ZXTape!\x1a') throw new Error('not a TZX (expected ZXTape! at the start)');
+  const le = (p, n) => { let v = 0; for (let i = n - 1; i >= 0; i--) v = v * 256 + b[p + i]; return v; };
+  const out = []; let p = 10, k = 0;
+  while (p < b.length) {
+    const id = b[p++]; k++;
+    let d = null;
+    if (id === 0x10) {
+      const n = le(p + 2, 2), data = b.subarray(p + 4, p + 4 + n);
+      d = { pilot: [2168, data[0] < 128 ? 8063 : 3223], sync: [667, 735], bits: [855, 1710], last: 8, pause: le(p, 2), data }; p += 4 + n;
+    } else if (id === 0x11) {
+      const n = le(p + 15, 3);
+      d = { pilot: [le(p, 2), le(p + 10, 2)], sync: [le(p + 2, 2), le(p + 4, 2)], bits: [le(p + 6, 2), le(p + 8, 2)], last: b[p + 12], pause: le(p + 13, 2), data: b.subarray(p + 18, p + 18 + n) };
+      p += 18 + n;
+    } else if (id === 0x12) { d = { tone: [le(p, 2), le(p + 2, 2)] }; p += 4; }
+    else if (id === 0x13) { const n = b[p]; d = { pulses: Array.from({ length: n }, (_, j) => le(p + 1 + 2 * j, 2)) }; p += 1 + 2 * n; }
+    else if (id === 0x14) { const n = le(p + 7, 3); d = { bits: [le(p, 2), le(p + 2, 2)], last: b[p + 4], pause: le(p + 5, 2), data: b.subarray(p + 10, p + 10 + n) }; p += 10 + n; }
+    else if (id === 0x20) { d = { pause: le(p, 2) }; p += 2; if (!d.pause) throw new Error(`block ${k}: a pause of 0, which stops the tape, is not played`); }
+    else if (id === 0x21 || id === 0x30) p += 1 + b[p];
+    else if (id === 0x22) { /* group end */ }
+    else if (id === 0x32) p += 2 + le(p, 2);
+    else throw new Error(`block ${k}: TZX block $${id.toString(16)} is not read here`);
+    if (d) { d.k = k; out.push(d); }
+  }
+  return out;
+}
+
+function main(argv) {
+  const args = { live: [], after: 0.02, rom: path.join(ROOT, 'tools/zesarux/48.rom') };
+  const rest = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--cut') { const [k, n] = argv[++i].split(':'); args.cut = Number(k); args.bytes = n === undefined ? null : Number(n); }
+    else if (a === '--live') { const [pc, stop] = argv[++i].split(':'); args.live.push({ pc: Number(pc), stop: stop === undefined ? null : Number(stop) }); }
+    else if (a === '--rom') args.rom = argv[++i];
+    else if (a === '--out') args.out = argv[++i];
+    else if (a === '--after') args.after = Number(argv[++i]);
+    else if (a === '-h' || a === '--help') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 33).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); return 0; }
+    else rest.push(a);
+  }
+  if (rest.length !== 1 || !args.cut || !args.live.length) { console.error('usage: tapeload.js <tape.tzx> --cut <block> --live <pc>[:<stop>] ... (-h for more)'); return 2; }
+  const image = fs.readFileSync(rest[0]);
+  const all = tzx(image), upto = all.filter((d) => d.k <= args.cut);
+  if (!upto.length || upto[upto.length - 1].k !== args.cut || !upto[upto.length - 1].data) { console.error(`block ${args.cut} is not a block with data`); return 2; }
+  if (args.bytes !== null) {                       // only the bytes before the cut, all eight bits of each
+    const b = upto[upto.length - 1];
+    if (!(args.bytes > 0 && args.bytes < b.data.length)) { console.error(`block ${args.cut} has ${b.data.length} bytes: cut it after 1 to ${b.data.length - 1}`); return 2; }
+    upto[upto.length - 1] = Object.assign({}, b, { data: b.data.subarray(0, args.bytes), last: 8, pause: 0 });
+  }
+  // The cut: where the cut block's data ends, its pause left out.
+  const pauseless = upto.map((d, i) => i === upto.length - 1 ? Object.assign({}, d, { pause: 0 }) : d);
+  const cut = ST.signal(pauseless).end;
+  const tape = ST.signal(upto, cut);
+
+  // The whole-ROM run.
+  const rom = new Uint8Array(fs.readFileSync(args.rom));
+  if (rom.length !== 0x4000) { console.error(`${args.rom}: ${rom.length} bytes; a 48K ROM is 16384`); return 2; }
+  const m = new Machine({ ram: new Uint8Array(0x10000), rom: rom.slice(), regs: { pc: 0 } }), cpu = m.cpu;
+  let tapeAt = Infinity, edge = 0;
+  const level = (t) => { t -= tapeAt; if (t < 0) return 0; while (edge < tape.edges.length && tape.edges[edge] <= t) edge++; return edge & 1; };
+  const inner = m.portIn.bind(m), outer = m.portOut.bind(m);
+  const ulaAll = [], events = [], live = [];
+  let seg = null;                                   // the live stretch running, with its reads and writes
+  m.portIn = (port) => { const v = inner(port); return port & 1 ? v : (v & ~0x40) | (level(cpu.tstates) << 6); };
+  m.portOut = (port, v) => {
+    if (!(port & 1)) {
+      ulaAll.push([cpu.tstates, v]);
+      if (seg) { if (((v >> 4) & 1) !== m.ear) seg.speakerWrites++; }
+      else events.push([cpu.tstates, 0, v]);
+    }
+    outer(port, v);
+  };
+  const romUsed = new Set();
+  const note = (a) => {
+    a &= 0xFFFF;
+    if (!seg) return;
+    if (a < 0x4000) { romUsed.add(a); return; }
+    if (!seg.wrote.has(a) && !seg.read.has(a)) seg.read.set(a, m.ram[a]);
+  };
+  const fetch = cpu.fetch.bind(cpu), rd = cpu.rd.bind(cpu), wr = cpu.wr.bind(cpu);
+  cpu.fetch = () => { note(cpu.pc); return fetch(); };
+  cpu.rd = (a) => { note(a); return rd(a); };
+  cpu.wr = (a, v) => {
+    a &= 0xFFFF;
+    if (seg) seg.wrote.add(a);
+    else if (a >= 0x4000 && a < 0x5B00 && m.ram[a] !== (v & 0xFF)) events.push([cpu.tstates, a, v & 0xFF]);
+    wr(a, v);
+  };
+  const state = () => { const s = m.save(); return Object.assign({}, s.cpu, { intPending: s.intPending ? 1 : 0 }); };
+
+  m.runFrames(150);                                 // the copyright line is up
+  const start = cpu.tstates, screen = Buffer.from(m.ram.subarray(0x4000, 0x5B00)).toString('base64'), border = m.border;
+  // LOAD "": J, then " (symbol shift and P) twice, then ENTER, each held for 6 frames with 8 between;
+  // the tape starts half a second after.
+  const plan = []; let at = start + 15 * FRAME;
+  for (const keys of [['J'], ['SYMBOL', 'P'], ['SYMBOL', 'P'], ['ENTER']]) { plan.push([at, keys]); plan.push([at + 6 * FRAME, []]); at += 14 * FRAME; }
+  tapeAt = at + 25 * FRAME;
+  const end = tapeAt + cut + Math.round(args.after * TPS);
+  const starts = new Map(args.live.map((l) => [l.pc, l]));
+  const screens = new Map();                        // frame number: its screen's hash at the first instruction past its end
+  let frame = Math.floor(cpu.tstates / FRAME);
+  events.length = 0; ulaAll.length = 0;             // what the switching on did is in screen and border
+  while (cpu.tstates < end) {
+    const pc = cpu.pc;
+    while (plan.length && plan[0][0] <= cpu.tstates) { const [, keys] = plan.shift(); m.releaseAll(); keys.forEach((k) => m.press(k)); }
+    if (Math.floor(cpu.tstates / FRAME) !== frame) { screens.set(frame, shot(m.ram)); frame = Math.floor(cpu.tstates / FRAME); }
+    if (seg && seg.stop === pc) { seg.to = cpu.tstates; seg = null; }
+    if (!seg && starts.has(pc)) {
+      const l = starts.get(pc);
+      seg = { at: cpu.tstates, regs: state(), stop: l.stop, read: new Map(), wrote: new Set(), speakerWrites: 0 };
+      live.push(seg);
+    }
+    m.step();
+  }
+
+  // The data.
+  const runs = (map) => {                           // { address: value } as [address, base64] runs of adjacent bytes
+    const a = [...map.keys()].sort((x, y) => x - y), out = [];
+    for (let i = 0; i < a.length;) {
+      let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++;
+      out.push([a[i], Buffer.from(a.slice(i, j + 1).map((x) => map.get(x))).toString('base64')]); i = j + 1;
+    }
+    return out;
+  };
+  const romRuns = [], ra = [...romUsed].sort((x, y) => x - y);
+  for (let i = 0; i < ra.length;) { let j = i; while (j + 1 < ra.length && ra[j + 1] === ra[j] + 1) j++; romRuns.push([ra[i], Buffer.from(rom.subarray(ra[i], ra[j] + 1)).toString('hex')]); i = j + 1; }
+  const flat = []; let prev = start;
+  for (const [t, a, v] of events) { flat.push(t - prev, a, v); prev = t; }
+  const blockJSON = (d) => { const o = Object.assign({}, d); delete o.k; if (o.data) o.data = Buffer.from(o.data).toString('base64'); return o; };
+  const D = {
+    about: '', tape: upto.map(blockJSON), cut, start, tapeAt, end, screen, border, events: flat,
+    live: live.map((s) => ({ at: s.at, regs: s.regs, ram: runs(s.read), stop: s.stop })),
+    rom: {
+      about: `ZX Spectrum 48K ROM (© 1982 Sinclair Research Ltd), ${path.basename(args.rom)} SHA-1 ${crypto.createHash('sha1').update(rom).digest('hex')}: ` +
+        `only the bytes the live stretches fetch or read, at ${romRuns.map(([a, h]) => '$' + a.toString(16).toUpperCase().padStart(4, '0') + '-$' + (a + h.length / 2 - 1).toString(16).toUpperCase().padStart(4, '0')).join(', ')}`,
+      excerpt: romRuns },
+  };
+  D.about = `Blocks 1-${args.cut} of ${path.basename(rest[0])} (SHA-256 ${crypto.createHash('sha256').update(image).digest('hex')}), to the end of block ${args.cut}'s data, ` +
+    `${(cut / TPS).toFixed(2)} s into the tape; the rest of the tape is not here. Made by kit/spectrum/tapeload.js`;
+
+  // Check: the page's own code on what was built, frame by frame.
+  const got = pageRun(D);
+  const want = { ula: ulaAll.filter(([t]) => t >= start && t < end), frames: [] };
+  for (let k = Math.floor(start / FRAME); k * FRAME < end; k++) want.frames.push(screens.get(k) || shot(m.ram));
+  let bad = 0;
+  const off = want.frames.map((h, i) => (h === got.frames[i] ? -1 : i)).filter((i) => i >= 0);
+  if (off.length) { bad++; console.log(`DIFFERS the screen at the end of ${off.length} frame(s), from ${((start - start % FRAME + off[0] * FRAME - tapeAt) / TPS).toFixed(2)} s into the tape`); }
+  if (got.ula.length !== want.ula.length) { bad++; console.log(`DIFFERS ULA writes: the page made ${got.ula.length}, the whole-ROM run ${want.ula.length}`); }
+  for (let i = 0; i < Math.min(got.ula.length, want.ula.length); i++) {
+    if (got.ula[i][0] !== want.ula[i][0] || got.ula[i][1] !== want.ula[i][1]) { bad++; console.log(`DIFFERS ULA write ${i}: page [${got.ula[i]}], run [${want.ula[i]}]`); break; }
+  }
+  for (const s of live) if (s.speakerWrites) { bad++; console.log(`DIFFERS the live stretch at ${s.at} writes the speaker's bit ${s.speakerWrites} times`); }
+  D.check = digest(want);
+  const hash = (x) => crypto.createHash('sha256').update(x).digest('hex');
+  const json = JSON.stringify(D);
+  const out = args.out && !bad ? path.resolve(args.out) : null;
+  if (out) fs.writeFileSync(out, json + '\n');
+  const sec = (t) => ((t - tapeAt) / TPS).toFixed(2);
+  console.log(`tape: ${rest[0].split('/').pop()}, ${image.length} bytes, SHA-256 ${hash(image)}`);
+  console.log(`excerpt: blocks 1-${args.cut}${args.bytes !== null ? ` (${args.bytes} bytes of block ${args.cut})` : ''}, ${upto.length} with a signal, cut ${(cut / TPS).toFixed(2)} s into the tape; the page runs ${((end - start) / TPS).toFixed(2)} s`);
+  for (const s of live) console.log(`live from ${sec(s.at)} s at $${s.regs.pc.toString(16).toUpperCase().padStart(4, '0')} to ${s.to === undefined ? 'the end' : sec(s.to) + ' s'}: ${s.read.size} bytes read first`);
+  console.log(`ROM excerpt: ${romRuns.map(([a, h]) => '$' + a.toString(16).toUpperCase().padStart(4, '0') + '+' + h.length / 2).join(', ')} (${romUsed.size} bytes)`);
+  console.log(`replayed: ${events.length} events; ULA writes ${want.ula.length}, of which live ${want.ula.length - events.filter((e) => e[1] === 0).length}`);
+  console.log(`data: ${json.length.toLocaleString('en-GB')} characters${out ? ' in ' + path.relative(process.cwd(), out) : ', not written'}`);
+  console.log(`check: ULA writes ${D.check.ula}, frames ${D.check.frames}, screens ${D.check.screens}`);
+  console.log(bad ? `${bad} difference(s)` : 'the page\'s run matches the whole-ROM run');
+  return bad ? 1 : 0;
+}
+
+// The page's own run of the data (SpectrumTape.Load), frame by frame: every write to the ULA's port
+// before the end, as [T-state, value], and the screen's hash at the end of every frame.
+function pageRun(D) {
+  const L = new ST.Load(D), ula = [], frames = [];
+  for (let k = Math.floor(D.start / FRAME); k * FRAME < D.end; k++) {
+    L.advance((k + 1) * FRAME);
+    frames.push(shot(L.m.ram));
+    for (const w of L.ula) if (w[0] < D.end) ula.push([w[0], w[1]]);
+    L.ula.length = 0;
+  }
+  return { ula, frames };
+}
+// What a page's data keeps as check, and test_tapeload.js compares: SHA-256 of the ULA writes and of
+// the frames' screens, and how many frames.
+function digest({ ula, frames }) {
+  const hash = (x) => crypto.createHash('sha256').update(x).digest('hex');
+  return { ula: hash(ula.map((w) => w.join(':')).join(',')), frames: frames.length, screens: hash(frames.join(',')) };
+}
+const shot = (ram) => crypto.createHash('sha256').update(ram.subarray(0x4000, 0x5B00)).digest('hex').slice(0, 16);
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
+module.exports = { tzx, pageRun, digest };
