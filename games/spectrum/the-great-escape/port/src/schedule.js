@@ -103,7 +103,9 @@
       for (let b = 0; b < 3; b++, hl += 7) M[hl] = 3;
       for (let b = 0; b < 3; b++, hl += 7) M[hl] = 5;
       P.routes_halves(0x05, 0x00);
-      for (let i = 0; i < 7; i++) M[word(0x6B79 + 2 * i)] = 0x09;
+      // seven times through a list of six beds: the seventh address is the first two bytes of the
+      // room shapes after it, $1A42, in the ROM, where the write does nothing
+      for (let i = 0; i < 7; i++) { const bed = word(0x6B79 + 2 * i); if (bed >= 0x4000) M[bed] = 0x09; }
       M[0x6C61] = 0x09;
       const r = M[0x68A0];
       if (r === 0 || r >= 6) return;

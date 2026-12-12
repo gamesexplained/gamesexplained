@@ -204,8 +204,8 @@
     // $F4B7: the menu, until 0 starts the game: the keys, the flag, then a note of the tune, two
     // voices from $F546 and $F7C7 (each a list of notes ending $FF), played together on the
     // beeper for 24 x 255 turns of a loop: each voice counts down its period (note_period) and
-    // turns the speaker over when it runs out. A note of $FF in the second voice plays the
-    // first's.
+    // turns the speaker over when it runs out. Note 0 (its period $FEFE) is a rest in the first
+    // voice; in the second it plays the first voice's note instead.
     P.menu_screen = function* () {
       for (;;) {
         yield { cp: 0xF4B7 };

@@ -113,7 +113,7 @@
 
     // $B916: the sprite's mask, a buffer of four bytes by forty lines at $8100 that starts all
     // set (everything shows) and is cleared wherever a piece of scenery in front covers it.
-    // Outdoors the 59 pieces are listed at $EC02, indoors the room's at $81DB; each is eight
+    // Outdoors the 59 pieces are listed at $EC01, indoors the room's at $81DB; each is eight
     // bytes: the mask's number, its extent across (x0, x1) and down (y0, y1) the screen in
     // cells, and three map positions the sprite must be beyond to be behind it.
     P.mask_sprite = function () {

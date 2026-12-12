@@ -340,7 +340,7 @@
     };
 
     // $B4D0: a locked door within reach of the hero. Outdoors the first five locks at $F05D, both
-    // sides of each door (door_in_range); indoors the last eight, any of this room's doors
+    // sides of each door (door_in_range); indoors the eight from $F05F (the last seven and the zero after them, door 0, which no room lists), any of this room's doors
     // ($81D6) within 3 of the hero. Gives { zf: true, hl: the lock's entry, c } when found; c is
     // the door's number indoors and 0 outdoors. Outdoors, when none is found, the zero flag is
     // what the last door_in_range left.
