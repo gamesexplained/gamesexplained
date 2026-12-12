@@ -61,7 +61,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 <section id="tape-load" class="tape-load">
   <p class="fig">01 · Loading</p>
   <h2 class="t">Loading: the only picture on the tape is a white screen</h2>
-  <p class="lede">Press Load, and a 48K Spectrum that was switched on a moment before loads Manic Miner from its own tape, with the tape's sound. A short BASIC program comes first. It makes the screen black and loads two blocks of code. The first block holds 768 bytes, and every one of them is <code>$38</code>, black ink on white paper. Those bytes land on the screen's colours, so the black screen turns white. The ROM's message <code>Bytes: mm1</code> was printed black on black, and now it shows. Then the game itself loads, 32 KB, behind that white screen.</p>
+  <p class="lede">Press Load, and a 48K Spectrum that was switched on a moment before loads Manic Miner from its own tape, with the tape's sound. A short BASIC program comes first. It makes the screen black and loads two blocks of code. The first block holds 768 bytes, and every one of them is <code>$38</code>, black ink on white paper. Those bytes land on the screen's colours, so the black screen turns white. The ROM's message <code>Bytes: mm1</code> was printed black on black, and now it shows. Then the ROM prints its next message, <code>Bytes: MM2</code>, in black ink on black paper again, which makes the black bar under it. The game itself, 32 KB, loads behind that white screen.</p>
   <div class="plate"><canvas id="tl-cv" width="320" height="256" role="img" aria-label="A Spectrum screen that loads Manic Miner from tape, with striped borders, and turns white"></canvas>
   <div class="bar"><button type="button" id="tl-go">Load</button><button type="button" id="tl-stop">Stop</button><button type="button" id="tl-snd" data-sound aria-pressed="true">🔊 Sound</button><button type="button" id="tl-crt" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button><span id="tl-stat" aria-live="polite"></span></div>
   <p class="cap">The tape plays at its own speed, and the page stops it at the start of the game's own 32 KB. The stripes are the ROM's loader at work. It turns the border over at every edge of the tape's signal, so each stripe is one pulse. Red and cyan stripes are the steady tone before a block. Blue and yellow stripes are the block's bytes, a thin stripe for a 0 and a thick one for a 1. The 32 KB of the game take another 2 minutes 40 seconds to load.</p></div>
@@ -78,9 +78,9 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     <div class="mm-ball" id="mu-ball"></div>
     <p class="cap">The game's own two tunes, played by the Play tab's port of its two music routines, <code>play_tune</code> at <code>$92DC</code> and <code>play_note</code> at <code>$8836</code>, from the notes in the game at <code>$846E</code> and <code>$858C</code>. Every click is at the moment the game's loop makes it. Each ball follows one note of the pair. The first count's key is lit red and the second count's cyan. When both counts fall on the same key, it shows cyan. The border takes its colour from the second key.</p>
   </div>
-  <p>The title tune is The Blue Danube waltz. It has 95 notes, three bytes each: how long the note lasts, then two counts. <code>play_tune</code> runs a loop of 56 T-states, and it counts both numbers down on every turn. When either count reaches 0, the loop flips the speaker bit and reloads that count. So the bit changes at two rates at once, and the ear hears two square waves. A small count runs out often, which gives a high note. In 36 of the 95 notes, the two counts are one apart, such as 128 and 129. Both waves play almost the same pitch, they drift in and out of step, and the note wavers. In most of the other notes, the two counts are different notes, often three or four semitones apart. The tune lasts about 20 seconds. ENTER starts the game between any two notes.</p>
-  <p>For each note, the routine finds a key on the piano with <code>piano_key</code> at <code>$932B</code>. The key's place is worked out from the count, so a higher note lights a key further right. The routine sends the colour address of the second key to the speaker port as well. The low three bits of that byte are the border colour, so the border changes with every note.</p>
-  <p>The in-game tune is In the Hall of the Mountain King, 64 notes from the table at <code>$858C</code>. The game plays one short burst of a note on every pass of its main loop: 768 turns of a 40 T-state loop, about 9 milliseconds of a pass that lasts about 86. Each note lasts two passes, so the tune comes out as a row of short blips. Everything on the screen stands still for those 9 milliseconds. With the tune switched off by H, J, K, L or ENTER, the game runs about 9 % faster.</p>
+  <p>The title tune is The Blue Danube waltz. It has 95 notes, three bytes each: how long the note lasts, then two counts. <code>play_tune</code> runs a loop of 56 T-states, and a T-state is one tick of the processor's 3.5 MHz clock. The loop counts both numbers down on every turn. When either count reaches 0, the loop flips the speaker bit and reloads that count. So the bit changes at two rates at once, and the ear hears two square waves. A small count runs out often, which gives a high note. In 36 of the 95 notes, the two counts are one apart, such as 128 and 129. Both waves play almost the same pitch, they drift in and out of step, and the note wavers. In most of the other notes, the two counts are different notes, most often two to five semitones apart. The tune lasts about 20 seconds. ENTER starts the game between any two notes.</p>
+  <p>For each note, the routine finds a key on the piano with <code>piano_key</code> at <code>$932B</code>. The key's place is worked out from the count, so a higher note lights a key further right. The byte that the routine sends to the speaker port is the low byte of the second key's address in the colour map. The low three bits of any byte sent to that port set the border colour, so the border changes with every note.</p>
+  <p>The in-game tune is In the Hall of the Mountain King, 64 notes from the table at <code>$858C</code>. The game plays one short burst of a note on every pass of its main loop: 768 turns of a 40 T-state loop, about 9 milliseconds of a pass that lasts about 86. Each note lasts two passes, so the tune comes out as a row of short blips. Everything on the screen stands still for those 9 milliseconds. With the tune switched off by H, J, K, L or ENTER, a pass is about 9 % shorter, and everything moves about 9 % faster. The air is counted in passes, and it lasts at most 1,792 of them. With the tune on, that is about 2 minutes 34 seconds. With the tune off, it is about 2 minutes 21 seconds, for the same number of moves. A tune switched off stays off in the next game, because a new game leaves that switch as it is.</p>
 </section>
 
 <section id="sound">
@@ -90,7 +90,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <div class="plate">
     <div class="mm-bar" id="fx-bar"><button type="button" data-fx="jump">▶ Jump</button><button type="button" data-fx="fall">▶ Fall too far</button><button type="button" data-fx="over">▶ Game over</button><button type="button" data-fx="bonus">▶ Air bonus</button><button type="button" data-fx="ending">▶ The ending</button><button type="button" id="fx-stop">■ Stop</button><span class="mm-stat" id="fx-stat" aria-live="polite"></span></div>
     <canvas class="mm-scr" id="fx-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The screen as the game draws it while the sound plays"></canvas>
-    <p class="cap">Each effect is played by the Play tab's port of the game in Central Cavern or The Final Barrier, with the screen drawn as the game draws it while the sound plays. Willy is put where the effect happens: on the floor for the jump, high up for the fall, on the portal with every item taken for the air bonus and the ending.</p>
+    <p class="cap">Each effect is played by the Play tab's port of the game in Central Cavern or The Final Barrier, with the screen drawn as the game draws it while the sound plays. Willy is put where the effect happens: on the floor for the jump, high up for the fall, on the portal with every item taken for the air bonus and the ending. While the jump, the fall and the air bonus play, the bar above the screen shows the number that sets each note.</p>
   </div>
   <p>A jump's note is played once on each of its 18 passes. Its wait comes from the jump's count, so the note is highest at the top of the jump and lowest at each end. A fall's note gets lower with every pass of the fall. When Willy dies, the game steps the colour of the whole screen from white ink to black, and plays a falling tone with each step. The air bonus counts the air that is left into the score, one point a tick, and the tone gets lower as the air bar empties.</p>
   <p>The game over has the most sound. A boot comes down on Willy on a plinth with a falling tone, and then the words GAME OVER flash in turn. The ending is the longest effect. After the twentieth cavern, the game draws Willy in a garden beside a house and a swordfish where the portal stood, and plays a rising sound for about 8 seconds. Then the game goes on at the first cavern again.</p>
@@ -110,7 +110,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     <p class="cap">The port of the game's main loop at <code>$870E</code>, run for 20 passes in Central Cavern and then stopped after each step of the next pass. The left picture is the working copy, drawn as the screen would show it. The right picture is the screen, which changes only at the last step.</p>
   </div>
   <p>The game keeps two copies of the play area. The background copy at <code>$7000</code> holds the cavern as it was drawn at the start, and the colours at <code>$5E00</code> go with it. A pass starts by copying both into the working copy at <code>$6000</code> and <code>$5C00</code>. Then it moves and draws Willy, the guardians, the items and the conveyor into the working copy. Last, it copies the 4 KB of pixels and the 512 colours to the screen. The screen only ever shows a finished picture. The copy takes longer than one frame of the television picture, so a moving guardian can show a tear for a frame.</p>
-  <p>The first instruction of the game, at <code>$8400</code>, is <code>DI</code>. It turns off the 50 interrupts a second that most Spectrum games use as their clock, and no instruction turns them on again. So each pass starts as soon as the one before it ends. Each pass takes as long as its work. In Central Cavern a pass took 300,862 T-states on average with the tune on, about 11.6 passes a second, and 275,444 with the tune off. Solar Power Generator, with its beam to trace, took up to 328,745.</p>
+  <p>The first instruction of the game, at <code>$8400</code>, is <code>DI</code>. It turns off the 50 interrupts a second that most Spectrum games use as their clock, and no instruction turns them on again. So each pass starts as soon as the one before it ends. Each pass takes as long as its work. In Central Cavern a pass took 300,862 T-states on average with the tune on, about 11.6 passes a second, and 275,444 with the tune off. Solar Power Generator, with its beam to trace, took up to 328,745, so at its slowest that cavern moves about 9 % slower than Central Cavern.</p>
 </section>
 
 <section id="jump">
@@ -123,8 +123,9 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     <p class="mm-read" id="jp-read" aria-live="polite"></p>
     <p class="cap">The port with the jump key and P held for the first pass and P for the rest. A dot marks the middle of the 16 by 16 square Willy is drawn in, at the end of each pass. A ringed dot is a pass at which the game looks for a floor under him.</p>
   </div>
-  <p>Willy's height at <code>$8068</code> counts half pixels, 16 to a row of cells. On each pass of a jump, <code>move_willy</code> at <code>$8ABB</code> adds the jump count, with its lowest bit cleared, less 8. The count runs from 0 to 17, so the steps are −8, −8, −6, −6 and so on to +8: he rises 20 pixels and comes back down to where he started. While he jumps, the game looks for a floor under him only when the count reaches 13 and 16. At those counts his feet are on a cell boundary 2 cells and 1 cell above the take-off. So a ledge that is not 1 or 2 cells higher than the floor cannot catch a jump. A wall cell above his head ends the jump at once, and he falls.</p>
-  <p>A fall moves him down 4 pixels a pass. The fall counter starts at 2 when he walks off an edge, but at 6 when a jump runs out, and he dies if it reaches 12. The <a href="discoveries.html">Discoveries</a> tab shows what that does to a jump off a ledge.</p>
+  <p>Willy's height at <code>$8068</code> counts half pixels, 16 to a row of cells. On each pass of a jump, <code>move_willy</code> at <code>$8ABB</code> changes his height by the jump count, rounded down to an even number, minus 8. The count runs from 0 to 17, so the steps are −8, −8, −6, −6 and so on to +8 half pixels: he rises 20 pixels and comes back down to where he started. While he jumps, the game looks for a floor under him only when the count reaches 13 and 16. At those counts his feet are on a cell boundary 2 cells and 1 cell above the take-off. So of the ledges above the take-off, a jump can land only on one that is 1 or 2 cells higher. A wall cell above his head ends the jump at once, and he falls.</p>
+  <p>A fall moves him down 4 pixels a pass. The fall counter starts at 2 when he walks off an edge, but at 6 when a jump runs out, and he dies if it reaches 12. The <a href="discoveries.html#drops">Discoveries</a> tab shows what that does to a jump off a ledge.</p>
+  <p>A conveyor moves Willy as if its direction were held down: the game counts a conveyor under either of his feet as that key. When both directions are held, Willy keeps doing what he was doing, a rule from the table <code>dir_table</code>. So a player who pushes against a conveyor holds both directions, and the push does nothing.</p>
 </section>
 
 <section id="guardians">
@@ -135,7 +136,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     <canvas class="mm-zoom" id="gd-cv" width="96" height="48" role="img" aria-label="A close-up of Willy and the guardian on the screen"></canvas>
     <div class="mm-bar"><button type="button" id="gd-back">◀ Back</button><button type="button" id="gd-next">Next pass ▶</button><input type="range" id="gd-step" min="0" max="0" value="0" aria-label="Pass"><span class="mm-stat" id="gd-stat"></span></div>
     <p class="mm-read" id="gd-read" aria-live="polite"></p>
-    <p class="cap">The port, with Willy put on the floor of The Processing Plant at row 13, column 29, standing still. The picture is the screen at the end of each pass, enlarged around the two of them.</p>
+    <p class="cap">The port, with Willy put on the floor of The Processing Plant at row 13, column 29, standing still. The picture is the screen at the end of each pass, enlarged around the two of them, with Willy's pixels in white and the guardian's in orange, from the frames the game drew. A pixel of both is red. On the last pass, the picture is the one that pass built before he died.</p>
   </div>
   <p>Willy is drawn first, into the working copy, by <code>draw_willy</code> at <code>$927F</code>. The guardians are drawn after him by <code>DRWFIX</code> at <code>$8FF4</code>, with a test on every byte. If any pixel of the guardian falls on a pixel that is already set, the drawing stops and Willy dies. The test does not look at boxes or cells. A guardian can come into the same cells as Willy, and he lives as long as no pixel of the two meets. The test does not know whose pixel it found, either. A pixel of the cavern under a guardian would kill Willy anywhere in the cavern, so the caverns keep the guardians' paths clear.</p>
 </section>
@@ -148,12 +149,12 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     <div class="mm-bar" id="sp-bar"><button type="button" data-sp="4">Eugene's Lair</button><button type="button" data-sp="7">Miner Willy meets the Kong Beast</button><button type="button" data-sp="13">Skylab Landing Bay</button><button type="button" data-sp="18">Solar Power Generator</button></div>
     <canvas class="mm-scr" id="sp-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The cavern as the port runs it"></canvas>
     <p class="mm-read" id="sp-read" aria-live="polite"></p>
-    <p class="cap">The port runs the cavern from its start with nobody at the keys, at the game's own pace with the tune off, about 12.7 passes a second. In Eugene's Lair every item is taken first. In Miner Willy meets the Kong Beast, Willy is put on the left switch for one pass and on the right one 20 passes later. Between those passes, and in Eugene's Lair, he stands out of every guardian's path.</p>
+    <p class="cap">The port runs the cavern from its start with nobody at the keys, at the game's own pace with the tune off, about 12.7 passes a second. In Eugene's Lair every item is taken first. In Miner Willy meets the Kong Beast, Willy is kept on the right switch for 12 passes, then on the left one for 12 passes from pass 20, then on the right one again from pass 40. In Solar Power Generator he is put in the beam for 40 passes. The rest of the time he stands out of every guardian's path.</p>
   </div>
   <p><b>Eugene's Lair</b> (cavern 5) calls <code>eugene</code> at <code>$8DF8</code>. Eugene moves up and down column 15. When the last item is taken, he goes down to the portal, stays over it and changes colour with the clock. Matthew Smith said the game started as a joke about Eugene Evans, a fellow programmer who wrote for Bug-Byte (see the <a href="index.html#making">Overview</a>).</p>
-  <p><b>The two Kong Beast caverns</b> (8 and 12) call <code>kong_beast</code> at <code>$9135</code>. Two switches sit at the top of the cavern. The routine tests the right switch only after the left one is flipped. The left switch opens a gap in the wall, one pixel row a pass. The right one makes Kong fall: 100 points a pass for 25 passes, then he is gone.</p>
+  <p><b>The two Kong Beast caverns</b> (8 and 12) call <code>kong_beast</code> at <code>$9135</code>. Two switches sit at the top of the cavern. The routine tests the right switch only after the left one is flipped, so a player who goes to the right switch first finds that it does nothing. The left switch opens a gap in the wall, one pixel row a pass. It also moves the right end of one guardian's path three cells on, from <code>$6F</code> to <code>$72</code>, so that guardian walks through the gap. The right switch then makes Kong fall: 100 points a pass for 25 passes, then he is gone.</p>
   <p><b>Skylab Landing Bay</b> (cavern 14) calls <code>skylabs</code> at <code>$8E75</code> in place of the vertical guardians. Each Skylab falls to its own height, breaks up over eight pictures, and starts again from the top in a new column.</p>
-  <p><b>Solar Power Generator</b> (cavern 19) calls <code>solar_beam</code> at <code>$8D73</code>. The beam starts at the top of column 23 and goes down until it meets a floor or a wall. A guardian in its path turns it to the side. Every cell of Willy's that the beam crosses takes 4 ticks of air at once, as well as the normal tick, so standing in the beam empties the air about five times as fast. Smith said the special routines upset the programmers who converted the game to other computers, and that the people working on this cavern "become sick".</p>
+  <p><b>Solar Power Generator</b> (cavern 19) calls <code>solar_beam</code> at <code>$8D73</code>. The beam starts at the top of column 23 and goes down until it meets a floor or a wall. A guardian in its path turns it to the side. Every cell of Willy's that the beam crosses takes 4 ticks of air, as well as the normal tick. Standing in the beam's column, he fills two of its cells, so a pass takes 9 ticks and the air goes 9 times as fast. As he falls through the beam he fills three cells between rows, and a pass takes 13. Smith said the special routines upset the programmers who converted the game to other computers, and that the people working on this cavern "become sick".</p>
 </section>
 
 </main>
@@ -1159,7 +1160,12 @@ root.MMPort = { makePort, CHECKPOINTS, LOOP, KILL };
 //                                     time; a death, the cavern's end or the game over is followed
 //                                     to its end (MANDEAD, NXSHEET, ENDGAM) and ends the stretch. A
 //                                     frame of the screen is kept at each pass's end and every
-//                                     69,888 T-states while a sound plays
+//                                     69,888 T-states while a sound plays. opts.warm passes (default
+//                                     0) run first, with nobody at the keys and nothing kept, so the
+//                                     screen shows the cavern when the stretch starts: until the
+//                                     first pass copies its picture there, the screen still holds
+//                                     the title screen's. opts.watch(M), when given, is kept with each
+//                                     frame as its v
 //   MMView.KEYS                       the keys a scene can hold: their half-row and bit
 //   MMView.hz(count, turn)            the pitch of a square wave that turns over every count turns
 //                                     of a loop of turn T-states
@@ -1204,6 +1210,7 @@ function cavern(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;                         // the tune off: a pass then plays no note
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passes = opts.passes === undefined ? 1 : opts.passes;
   for (let k = 0; k < passes; k++) {
@@ -1263,6 +1270,7 @@ function scene(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passT = opts.passT || 275444, passes = opts.passes || 40;
   let held = [];
@@ -1275,7 +1283,7 @@ function scene(mem, n, opts = {}) {
   const frames = [];
   let base = 0, next = 0;
   let border = M[0x8073];
-  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border });
+  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border, v: opts.watch ? opts.watch(M) : undefined });
   const edges = [];
   let level = -1;
   P.io.out = (pt, v, t) => {
@@ -1409,7 +1417,7 @@ const MM = (() => {
   }
   function drawTitle(tune, k) {
     const notes = tune.rec.notes;
-    if (k === lastNote) return;
+    if (k === lastNote && k >= 0) return;
     lastNote = k;
     const s = tune.screen.slice();
     let border = tune.border;
@@ -1454,7 +1462,11 @@ const MM = (() => {
   $('mu-title').addEventListener('click', () => play('title'));
   $('mu-game').addEventListener('click', () => play('game'));
   $('mu-stop').addEventListener('click', end);
-  prepare().then(t => drawTitle(t.title, -1), () => { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
+  // before Play: the title screen with its piano, and the title tune's notes laid out at its start
+  prepare().then(t => {
+    drawTitle(t.title, -1);
+    if (globalThis.NoteBounce && !ball) { ball = NoteBounce.stage($('mu-ball'), { colors: ['#d04a3a', '#1f9bb0'] }); ball.score(t.title.score()); ball.draw(0); }
+  }, () => { stat.textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
 })();
 </script>
 <script>
@@ -1472,11 +1484,11 @@ const MM = (() => {
     M[0x8068] = ((c - 0x5C00) >> 5) * 16; M[0x806C] = c & 255; M[0x806D] = c >> 8; M[0x806B] = 0;
   };
   const SETUP = {
-    jump: m => MMView.scene(m, 0, { passes: 22, keys: k => k < 2 ? ['SPACE'] : [] }),
-    fall: m => MMView.scene(m, 0, { passes: 30, before: place(4, 5) }),
-    over: m => MMView.scene(m, 0, { passes: 30, lives: 0, before: place(4, 5) }),
-    bonus: m => MMView.scene(m, 0, { passes: 3, before: onPortal }),
-    ending: m => MMView.scene(m, 19, { passes: 3, before: onPortal }),
+    jump: m => MMView.scene(m, 0, { warm: 1, passes: 22, keys: k => k < 2 ? ['SPACE'] : [], watch: M => M[0x806B] === 1 ? 'Jump count ' + M[0x806E] : '' }),
+    fall: m => MMView.scene(m, 0, { warm: 1, passes: 30, before: place(4, 5), watch: M => M[0x806B] > 1 && M[0x806B] < 0xFF ? 'Fall count ' + M[0x806B] : '' }),
+    over: m => MMView.scene(m, 0, { warm: 1, passes: 30, lives: 0, before: place(4, 5) }),
+    bonus: m => MMView.scene(m, 0, { warm: 1, passes: 3, before: onPortal, watch: M => 'Air left: ' + ((M[0x80BC] - 0x24) * 64 + (M[0x80BD] >> 2)) + ' ticks' }),
+    ending: m => MMView.scene(m, 19, { warm: 1, passes: 3, before: onPortal }),
   };
   const made = {};
   let raf = 0, cur = null;
@@ -1485,7 +1497,7 @@ const MM = (() => {
     let k = 0;
     while (k + 1 < fr.length && fr[k + 1].t <= T) k++;
     paint(cv, fr[k].screen, fr[k].border);
-    stat.textContent = (Math.min(T, cur.T) / MMView.CLOCK).toFixed(1) + ' s of ' + (cur.T / MMView.CLOCK).toFixed(1) + ' s';
+    stat.textContent = (fr[k].v ? fr[k].v + ' · ' : '') + (Math.min(T, cur.T) / MMView.CLOCK).toFixed(1) + ' s of ' + (cur.T / MMView.CLOCK).toFixed(1) + ' s';
     if (T >= cur.T) { end(true); return; }
     raf = requestAnimationFrame(frame);
   }
@@ -1579,7 +1591,7 @@ const MM = (() => {
   mem().then(m => {
     passes = [];
     let y0 = null;
-    MMView.scene(m, 0, { passes: 24, keys: k => k < 1 ? ['SPACE', 'P'] : k < 19 ? ['P'] : [],
+    MMView.scene(m, 0, { warm: 1, passes: 24, keys: k => k < 1 ? ['SPACE', 'P'] : k < 19 ? ['P'] : [],
       each: (P, k) => {
         const M = P.M, y = M[0x8068];
         if (!passes.length) passes.push({ y: y0, col: col0, air: 0, jc: 0, dy: 0, screen: first, border: M[0x8073] });
@@ -1602,13 +1614,23 @@ const MM = (() => {
 })();
 </script>
 <script>
-// Guardians: Willy in the path of a guardian in The Processing Plant, a pass at a time, enlarged around them
+// Guardians: Willy in the path of a guardian in The Processing Plant, a pass at a time, enlarged around them,
+// with the pixels of each drawn in its own colour from the frames the game drew them with
 (() => {
   const { $, mem } = MM;
   const cv = $('gd-cv'), full = document.createElement('canvas');
   const X = 20 * 8, Y = 11 * 8, W = 12 * 8, H = 6 * 8;   // the part of the screen shown: columns 20-31, rows 11-16
   const GUARD = 0x80BE + 3 * 7;                         // the fourth horizontal guardian's record
+  const ME = '#ffffff', IT = '#ff9a1f', BOTH = '#ff2020';
   let passes = null, at = 0;
+  // the screen pixels a 16 by 16 frame sets: from 32 bytes at f, its top-left pixel at (x, y)
+  function pixels(M, f, x, y) {
+    const out = new Set();
+    for (let r = 0; r < 16; r++) for (let b = 0; b < 16; b++) if (M[f + r * 2 + (b >> 3)] & (0x80 >> (b & 7))) out.add((y + r) * 256 + x + b);
+    return out;
+  }
+  // the picture a pass builds in the working copy, before it reaches the screen
+  const built = M => { const t = M.slice(0x4000, 0x5B00); t.set(M.subarray(0x6000, 0x7000), 0); t.set(M.subarray(0x5C00, 0x5E00), 0x1800); return t; };
   function show(i) {
     at = Math.max(0, Math.min(passes.length - 1, i));
     const p = passes[at];
@@ -1616,24 +1638,33 @@ const MM = (() => {
     const g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
     g.drawImage(full, 16 + X, 16 + Y, W, H, 0, 0, W, H);
+    for (const [set, colour] of [[p.me, ME], [p.it, IT]]) for (const q of set) {
+      g.fillStyle = set === p.it && p.me.has(q) ? BOTH : colour;
+      g.fillRect(q % 256 - X, Math.floor(q / 256) - Y, 1, 1);
+    }
     $('gd-step').value = at;
     $('gd-stat').textContent = 'Pass ' + (at + 1) + ' of ' + passes.length;
     // each is drawn in a square of 16 by 16 pixels from the left edge of its cell
     const cells = Math.abs(p.gcol - p.wcol);
-    $('gd-read').textContent = p.dead ? 'A pixel of the guardian has met a pixel of Willy. He dies on this pass.'
-      : cells < 2 ? 'The two 16 by 16 squares overlap by ' + (2 - cells) * 8 + ' pixels, but no pixel of the guardian has met a pixel of Willy, so he lives.'
-      : cells === 2 ? 'The two squares touch, side by side.' : 'The guardian\'s square is ' + (cells - 2) * 8 + ' pixels from Willy\'s.';
+    let near = 99;
+    for (const q of p.it) for (const r of p.me) if (Math.floor(q / 256) === Math.floor(r / 256)) near = Math.min(near, Math.abs(q % 256 - r % 256));
+    const gap = near === 99 ? '' : ' The nearest two pixels of theirs on one row are ' + near + (near === 1 ? ' pixel' : ' pixels') + ' apart.';
+    $('gd-read').textContent = p.dead ? 'A pixel of the guardian falls on a pixel of Willy (red). He dies on this pass.'
+      : (cells < 2 ? 'The two 16 by 16 squares overlap by ' + (2 - cells) * 8 + ' pixels, but no pixel of the guardian has met a pixel of Willy, so he lives.'
+      : cells === 2 ? 'The two squares touch, side by side.' : 'The guardian\'s square is ' + (cells - 2) * 8 + ' pixels from Willy\'s.') + gap;
   }
   mem().then(m => {
     passes = [];
-    const r = MMView.scene(m, 5, { passes: 40,
+    MMView.scene(m, 5, { passes: 40,
       before: P => { const M = P.M, a = 0x5C00 + 13 * 32 + 29; M[0x8068] = 13 * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; },
       each: (P, k, go) => {
-        const M = P.M;
-        passes.push({ screen: M.slice(0x4000, 0x5B00), border: M[0x8073], dead: go === 'MANDEAD',
-          wcol: M[0x806C] & 31, gcol: M[GUARD + 1] & 31 });
+        const M = P.M, dead = go === 'MANDEAD';
+        // Willy's frame (draw_willy) and the guardian's (draw_hguardians), where this pass drew them
+        const me = pixels(M, 0x8200 | (M[0x806A] & 1) << 7 | (M[0x8069] & 3) << 5, (M[0x806C] & 31) * 8, M[0x8068] >> 1);
+        const lo = M[GUARD + 1], it = pixels(M, 0x8100 | M[GUARD + 4] << 5, (lo & 31) * 8, ((M[GUARD + 3] === 0x68 ? 8 : 0) + (lo >> 5)) * 8);
+        passes.push({ screen: dead ? built(M) : M.slice(0x4000, 0x5B00), border: M[0x8073], dead, me, it,
+          wcol: M[0x806C] & 31, gcol: lo & 31 });
       } });
-    void r;
     $('gd-step').max = passes.length - 1;
     show(0);
   }, () => { $('gd-read').textContent = 'This needs the site\'s shared scripts and the listing, which the built site serves.'; });
@@ -1649,16 +1680,25 @@ const MM = (() => {
   const cv = $('sp-cv');
   const TEXT = {
     4: 'Eugene\'s Lair, with every item taken: Eugene goes down to the portal and stays there.',
-    7: 'Miner Willy meets the Kong Beast, with both switches flipped: the wall opens and Kong falls.',
+    7: k => k < 20 ? 'Willy stands on the right switch first. The game does not test it until the left switch is flipped, so it stays up and Kong stays.'
+      : k < 40 ? 'Willy stands on the left switch. It flips, and the wall on the right opens one pixel row a pass. Once it is open, one guardian walks on through the gap.'
+      : k < 66 ? 'Willy stands on the right switch again. Now it flips, and Kong falls: 100 points a pass.'
+      : 'Kong has gone. The right switch did nothing until the left one was flipped.',
     13: 'Skylab Landing Bay: three Skylabs fall, break up and start again in a new column.',
-    18: 'Solar Power Generator: the beam goes down from the top and turns where a guardian meets it.',
+    18: k => k < 40 ? 'Solar Power Generator: Willy stands in the beam. His two cells in its column take 8 ticks of air a pass, and the normal tick makes 9, so the air bar shortens 9 times as fast.'
+      : 'Willy is back at his start, out of the beam, and the air goes down one tick a pass. The beam turns to the side where a guardian meets it.',
   };
   // Willy put at a cell, standing: on a switch for one pass, and otherwise where nothing reaches him
   const at = (P, row, col) => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
   const POKE = {
     4: { before: P => { const M = P.M; for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0; at(P, 3, 25); } },
-    7: { before: P => at(P, 0, 6),                                                        // on the left switch
-         each: (P, k) => { if (k === 0 || k === 21) at(P, 13, 12); if (k === 20) at(P, 0, 18); } },   // then the right one
+    // the right switch first, then the left, then the right again; out of every path between
+    7: { before: P => at(P, 0, 18),
+         each: (P, k) => { const on = k % 20 < 11 && k < 60, safe = k % 20 === 11 && k < 60;
+           if (on) at(P, 0, k >= 20 && k < 40 ? 6 : 18); else if (safe) at(P, 13, 12); } },
+    // in the beam for 40 passes, then back where he starts
+    18: { before: P => { P.start = [P.M[0x8068], P.M[0x806C], P.M[0x806D]]; at(P, 3, 23); },
+          each: (P, k) => { if (k === 39) { [P.M[0x8068], P.M[0x806C], P.M[0x806D]] = P.start; P.M[0x806B] = 0; } } },
   };
   const made = {};
   let timer = 0;
@@ -1675,11 +1715,10 @@ const MM = (() => {
         each: (P, k) => { if (poke.each) poke.each(P, k); fr.push({ screen: P.M.slice(0x4000, 0x5B00), border: P.M[0x8073] }); } });
       made[n] = fr;
     }
-    $('sp-read').textContent = TEXT[n];
-    const fr = made[n];
+    const fr = made[n], say = k => { const t = typeof TEXT[n] === 'function' ? TEXT[n](k) : TEXT[n]; if ($('sp-read').textContent !== t) $('sp-read').textContent = t; };
     let k = 0;
-    paint(cv, fr[0].screen, fr[0].border);
-    timer = setInterval(() => { k = (k + 1) % fr.length; paint(cv, fr[k].screen, fr[k].border); }, 1000 / 12.7);
+    paint(cv, fr[0].screen, fr[0].border); say(0);
+    timer = setInterval(() => { k = (k + 1) % fr.length; paint(cv, fr[k].screen, fr[k].border); say(k); }, 1000 / 12.7);
   }
   for (const b of document.querySelectorAll('#sp-bar [data-sp]')) b.addEventListener('click', () => run(b));
   mem().then(() => run(document.querySelector('#sp-bar [data-sp]')), () => {});

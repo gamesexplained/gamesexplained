@@ -32,7 +32,12 @@
 //                                     time; a death, the cavern's end or the game over is followed
 //                                     to its end (MANDEAD, NXSHEET, ENDGAM) and ends the stretch. A
 //                                     frame of the screen is kept at each pass's end and every
-//                                     69,888 T-states while a sound plays
+//                                     69,888 T-states while a sound plays. opts.warm passes (default
+//                                     0) run first, with nobody at the keys and nothing kept, so the
+//                                     screen shows the cavern when the stretch starts: until the
+//                                     first pass copies its picture there, the screen still holds
+//                                     the title screen's. opts.watch(M), when given, is kept with each
+//                                     frame as its v
 //   MMView.KEYS                       the keys a scene can hold: their half-row and bit
 //   MMView.hz(count, turn)            the pitch of a square wave that turns over every count turns
 //                                     of a loop of turn T-states
@@ -77,6 +82,7 @@ function cavern(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;                         // the tune off: a pass then plays no note
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passes = opts.passes === undefined ? 1 : opts.passes;
   for (let k = 0; k < passes; k++) {
@@ -136,6 +142,7 @@ function scene(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passT = opts.passT || 275444, passes = opts.passes || 40;
   let held = [];
@@ -148,7 +155,7 @@ function scene(mem, n, opts = {}) {
   const frames = [];
   let base = 0, next = 0;
   let border = M[0x8073];
-  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border });
+  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border, v: opts.watch ? opts.watch(M) : undefined });
   const edges = [];
   let level = -1;
   P.io.out = (pt, v, t) => {

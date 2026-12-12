@@ -191,10 +191,13 @@ pace(600);
   const at = (row, col) => P => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
   const portal = P => { const M = P.M; for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0; const c = M[0x80B0] | M[0x80B1] << 8;
     M[0x8068] = ((c - 0x5C00) >> 5) * 16; M[0x806C] = c & 255; M[0x806D] = c >> 8; M[0x806B] = 0; };
-  for (const [name, n, opts, go] of [['fall', 0, { passes: 30, before: at(4, 5) }, 'MANDEAD'], ['air bonus', 0, { passes: 3, before: portal }, 'NXSHEET'],
-    ['the ending', 19, { passes: 3, before: portal }, 'NXSHEET']]) {
+  // with a pass run first, every frame shows the cavern: none keeps the title screen's middle third
+  const titleMid = MMView.title(mem).slice(0x4800, 0x5000).join();
+  for (const [name, n, opts, go] of [['fall', 0, { warm: 1, passes: 30, before: at(4, 5) }, 'MANDEAD'], ['air bonus', 0, { warm: 1, passes: 3, before: portal }, 'NXSHEET'],
+    ['the ending', 19, { warm: 1, passes: 3, before: portal }, 'NXSHEET']]) {
     const r = MMView.scene(mem, n, opts);
-    if (r.go !== go || r.edges.length < 100) fail('scene ' + name + ': ' + r.go + ', ' + r.edges.length + ' changes of the beeper');
+    const titled = r.frames.filter(f => f.screen.slice(0x800, 0x1000).join() === titleMid).length;
+    if (r.go !== go || r.edges.length < 100 || titled) fail('scene ' + name + ': ' + r.go + ', ' + r.edges.length + ' changes of the beeper, ' + titled + ' frames of the title screen');
     else console.log('ok   scene ' + name + ': ends in ' + go + ', ' + r.edges.length + ' changes of the beeper, ' + (r.T / 3.5e6).toFixed(2) + ' s');
   }
   // the Discoveries tab's drop: walking off the ledge at row 7, column 2 of Central Cavern lands, jumping off it kills

@@ -53,6 +53,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 .mm-src{font-family:var(--fm);font-size:13px;line-height:1.5;background:#101216;color:#d7d7d7;border-radius:6px;padding:12px 14px;max-height:420px;overflow:auto;white-space:pre;tab-size:8;margin:0}
 .mm-src b{color:#d7d700;font-weight:500}
 .mm-src i{color:#80838a;font-style:normal}
+.mm-src .mm-hit{background:#4a4210}
 .mm-keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;--btn-font:var(--fm);--btn-fs:16px}
 .mm-keys button{min-width:42px;padding:6px 10px}
 .mm-count{font-family:var(--fm);font-size:14px;color:var(--ink-soft);margin-left:10px}
@@ -72,17 +73,17 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
 
 <section id="copies">
   <p class="fig">01 · Secret</p>
-  <h2 class="t">Secret: three caverns began as copies of the caverns four places before them</h2>
+  <h2 class="t">Secret: three caverns keep leftover bytes from the caverns four places before them</h2>
   <p class="lede">Skylab Landing Bay, The Bank and The Sixteenth Cavern each keep bytes past the end of a table. The game never reads them. Those bytes match the caverns four places earlier: The Endorian Forest, Attack of the Mutant Telephones and Return of the Alien Kong Beast. Pick a cavern, then put the leftovers back.</p>
   <div class="plate">
     <div class="mm-pick" id="cp-pick"><button type="button" data-n="13">14. Skylab Landing Bay</button><button type="button" data-n="14">15. The Bank</button><button type="button" data-n="15">16. The Sixteenth Cavern</button><button type="button" id="cp-back">Put the leftovers back</button></div>
     <canvas class="mm-scr" id="cp-cv" width="288" height="224" role="img" aria-label="The cavern, as the port draws and runs it"></canvas>
     <p class="mm-read" id="cp-read" aria-live="polite"></p>
     <div style="overflow-x:auto"><table class="mm-hex" id="cp-hex"></table></div>
-    <p class="cap">The port runs the cavern from its start. With the leftovers put back, the one byte that ends the table is changed to the byte at the same place in the earlier cavern, and nothing else. The table compares the bytes of the two caverns: green where they match, red where they differ.</p>
+    <p class="cap">The port runs the cavern from its start. With the leftovers put back, the one byte that ends the table is changed to the byte at the same place in the earlier cavern, after the first pass, and nothing else. The table compares the bytes of the two caverns: green where they match, red where they differ.</p>
   </div>
-  <p>Skylab Landing Bay has no horizontal guardians, so its table of them at <code>$80BE</code> starts with the end byte, <code>$FF</code>. The 20 bytes after it are The Endorian Forest's first three guardians, byte for byte. The Bank has three items, and its fourth item is ended the same way, with <code>$FF</code> in place of its colour. Its fourth and fifth items sit in the same cells as the fourth and fifth items of Attack of the Mutant Telephones. The Sixteenth Cavern's fifth item has <code>$FF</code> for its colour, and its cell is that of the fifth item in Return of the Alien Kong Beast.</p>
-  <p>The pattern suggests how the last caverns were made: each began as a copy of the cavern four places earlier, and the copy was then changed until little of the original was left. Matthew Smith said he made 16 caverns first and then found a way to add four more (see the <a href="index.html">Overview</a>). The bytes do not show which caverns came last.</p>
+  <p>Skylab Landing Bay has no horizontal guardians, so its table of them at <code>$80BE</code> starts with the end byte, <code>$FF</code>. The 20 bytes after it are The Endorian Forest's first three guardians, byte for byte. The Bank's item table holds five items, but the fourth has <code>$FF</code> in place of its colour. That byte ends the table, so the game draws only three. Its fourth and fifth items sit in the same cells as the fourth and fifth items of Attack of the Mutant Telephones. The Sixteenth Cavern's fifth item has <code>$FF</code> for its colour, and its cell is that of the fifth item in Return of the Alien Kong Beast.</p>
+  <p>Leftovers that match an earlier cavern byte for byte suggest that each of these caverns was made from a copy of the cavern four places before it. Matthew Smith said he made 16 caverns first and then found a way to add four more (see the <a href="index.html">Overview</a>). The leftovers do not show which caverns were the four.</p>
 </section>
 
 <section id="source">
@@ -90,11 +91,18 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <h2 class="t">Secret: 192 lines of Matthew Smith's own source code sit in the game</h2>
   <p class="lede">Between the code and the title screen's message lies a piece of the assembly language that Smith wrote the game in. It is the source of the routines at <code>$8855</code> to <code>$89F3</code>, with his own names for them.</p>
   <div class="plate">
-    <pre class="mm-src" id="src-text">Reading the source…</pre>
-    <p class="cap">Decoded from the bytes at <code>$934C</code> to <code>$9CFF</code>. Each line in memory is its number in two bytes, its length in one byte, and its text, with tabs between the label, the instruction and the operand. The first six bytes are the end of line 3950, and the last line runs on past <code>$9CFF</code>, so neither is shown.</p>
+    <div class="mm-bar" id="src-go"><button type="button" data-line="4230">Lines 4230-4330: the cheat's cavern pick</button><button type="button" data-line="4910">Lines 4910-4920: a slip in the death's sound</button></div>
+    <pre class="mm-src" id="src-text" style="margin-top:10px">Reading the source…</pre>
+    <p class="cap">Decoded from the bytes at <code>$934C</code> to <code>$9CFF</code>. Each button scrolls to its lines and marks them. Each line in memory is its number in two bytes, its length in one byte, and its text, with tabs between the label, the instruction and the operand. The first six bytes are the end of line 3950, and the last line runs on past <code>$9CFF</code>, so neither is shown.</p>
   </div>
   <p>The lines run from 3960 to 5870 in steps of 10. They cover the end of the main loop, the death (<code>MANDEAD</code>), the game over (<code>ENDGAM</code> and <code>FEET</code>) and its flashing words, and every instruction matches the code in the game. They give names that a disassembly could only guess: <code>SHEET</code> for the cavern number, <code>NOMEN</code> for the spare lives, <code>EUGHGT</code> for Eugene's height, <code>SCORBUF</code> and <code>HGHSCOR</code> for the two scores, and <code>CHEAT</code> for the cheat's count. The <a href="source.html">Source code</a> tab uses his names for all of these.</p>
-  <p>The source is in the game by accident. The program and its workspace were saved to tape in one block of 32 KB, and the game's stack lives in the same memory: the stack grows down from <code>$9CFE</code> into these lines. While the game runs, it writes over the end of the piece. The tape keeps it as it stood when the game was saved.</p>
+  <p>Two places in it are worth finding. Lines 4230 to 4330 are the cheat's cavern pick (<a href="#cheat">below</a>): with <code>CHEAT</code> at 7, the game reads keys 1 to 5 as a number, and line 4300, <code>CP 20</code>, is why a number of 20 or more does nothing. Lines 4910 and 4920 are a small slip in the sound of a death. <code>OR 16</code> sets the speaker's bit, and <code>XOR A</code> on the next line clears the whole byte, so the first of the two lines has no effect.</p>
+  <p>The tape's game block is one straight copy of the 32 KB from <code>$8000</code> to <code>$FFFF</code>, and the game's code never reads these lines. The game's stack grows down from <code>$9CFE</code> into them, so while the game runs, it writes over the end of the piece.</p>
+  <div class="plate">
+    <pre class="mm-src" id="src-tune">Reading the source…</pre>
+    <p class="cap">Decoded from the bytes at <code>$8013</code> to <code>$81FF</code>, the copy of the cavern data, as the tape loads them. A dot stands for a character that holds another value.</p>
+  </div>
+  <p>There is more of his source at <code>$8000</code>, where the game keeps its copy of the cavern being played. When the game loads, 14 lines numbered 790 to 920 sit there: the title tune's <code>DB</code> lines, three notes to a line. Where they can be read, their numbers are the notes of the table at <code>$846E</code>, in the same order. When the first cavern starts, its data is copied over them.</p>
 </section>
 
 <section id="cheat">
@@ -108,13 +116,13 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     <canvas class="mm-scr" id="ch-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="The cavern the cheat picks"></canvas>
     <p class="cap">Each key press runs the port's <code>CKCHEAT</code> at <code>$88A8</code> once with the key held and once with it let go. With the cheat on, the cavern below is the one the port's main loop jumps to for the keys held with 6, drawn after its first pass. The boot after the spare lives is the cheat's mark.</p>
   </div>
-  <p>The code is stored at <code>$8460</code> as seven pairs of bytes: what the keyboard's two number rows read when each digit is held. <code>CKCHEAT</code> reads both rows on every pass. A pass with no key held, or with the last correct key still held, changes nothing. Any other key sets the count back to 0. With the count at 7, the main loop reads 6 and the row 1 to 5 on every pass. Keys 1 to 5 count 1, 2, 4, 8 and 16, and the sum is the cavern's number from 0, so 6 alone gives Central Cavern and 6 with 1 and 2 gives the fourth cavern. A sum of 20 or more does nothing. With the cheat on, the ending after The Final Barrier does not play.</p>
+  <p>The code is stored at <code>$8460</code> as seven pairs of bytes: what the keyboard's two number rows read when each digit is held. <code>CKCHEAT</code> reads both rows on every pass. A pass with no key held, or with the last correct key still held, changes nothing. Any other key sets the count back to 0. With the count at 7, the main loop reads 6 and the row 1 to 5 on every pass. Keys 1 to 5 count 1, 2, 4, 8 and 16, and the sum is the cavern's number from 0, so 6 alone gives Central Cavern and 6 with 1 and 2 gives the fourth cavern. A sum of 20 or more does nothing. With the cheat on, finishing The Final Barrier skips the ending, and the game goes straight on to Central Cavern. Endless lives need a change to the code instead: <code>POKE 35136,0</code> turns the <code>DEC (HL)</code> at <code>$8940</code>, which takes a life after a death, into an instruction that does nothing.</p>
 </section>
 
 <section id="drops">
   <p class="fig">04 · Falls</p>
   <h2 class="t">A drop that Willy survives on foot kills him if he jumps off</h2>
-  <p class="lede">The ledge on the left of Central Cavern is 4 cells above the floor. Walk off its end and Willy lands safely. Jump off it and the same drop kills him.</p>
+  <p class="lede">The ledge on the left of Central Cavern is 4 cells above the ledge below it. Walk off its end and Willy lands safely. Jump off it and the same drop kills him.</p>
   <div class="plate">
     <div class="mm-bar"><button type="button" id="dr-walk">▶ Walk off</button><button type="button" id="dr-jump">▶ Jump off</button><input type="range" id="dr-step" min="0" max="0" value="0" aria-label="Pass"><span class="mm-stat" id="dr-stat"></span></div>
     <canvas class="mm-scr" id="dr-cv" width="288" height="224" style="margin-top:14px" role="img" aria-label="Central Cavern, with a dot for each pass of Willy's walk or jump"></canvas>
@@ -1119,7 +1127,12 @@ root.MMPort = { makePort, CHECKPOINTS, LOOP, KILL };
 //                                     time; a death, the cavern's end or the game over is followed
 //                                     to its end (MANDEAD, NXSHEET, ENDGAM) and ends the stretch. A
 //                                     frame of the screen is kept at each pass's end and every
-//                                     69,888 T-states while a sound plays
+//                                     69,888 T-states while a sound plays. opts.warm passes (default
+//                                     0) run first, with nobody at the keys and nothing kept, so the
+//                                     screen shows the cavern when the stretch starts: until the
+//                                     first pass copies its picture there, the screen still holds
+//                                     the title screen's. opts.watch(M), when given, is kept with each
+//                                     frame as its v
 //   MMView.KEYS                       the keys a scene can hold: their half-row and bit
 //   MMView.hz(count, turn)            the pitch of a square wave that turns over every count turns
 //                                     of a loop of turn T-states
@@ -1164,6 +1177,7 @@ function cavern(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;                         // the tune off: a pass then plays no note
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passes = opts.passes === undefined ? 1 : opts.passes;
   for (let k = 0; k < passes; k++) {
@@ -1223,6 +1237,7 @@ function scene(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passT = opts.passT || 275444, passes = opts.passes || 40;
   let held = [];
@@ -1235,7 +1250,7 @@ function scene(mem, n, opts = {}) {
   const frames = [];
   let base = 0, next = 0;
   let border = M[0x8073];
-  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border });
+  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border, v: opts.watch ? opts.watch(M) : undefined });
   const edges = [];
   let level = -1;
   P.io.out = (pt, v, t) => {
@@ -1325,24 +1340,47 @@ const MM = (() => {
   const name = (m, n) => String.fromCharCode(...m.subarray(REC(n), REC(n) + 32)).trim();
   let cur = 13, back = false, timer = 0;
   const runs = {};
+  // the picture a pass builds in the working copy ($6000 and $5C00), before it reaches the screen
+  const built = M => { const s = M.slice(0x4000, 0x5B00); s.set(M.subarray(0x6000, 0x7000), 0); s.set(M.subarray(0x5C00, 0x5E00), 0x1800); return s; };
+  // the cells to ring: the items put back, or the guardian that kills
+  const cell = (M, a) => { const at = M[a] | M[a + 1] << 8; return [(at - 0x5C00) >> 5, at & 31]; };
   function frames(m, n, on) {
     const key = n + (on ? 'b' : '');
     if (runs[key]) return runs[key];
-    let mm = m;
-    if (on) { mm = m.slice(); mm[REC(n) + LEFT[n].at] = m[REC(LEFT[n].from) + LEFT[n].at]; }
-    const fr = [];
-    const r = MMView.scene(mm, n, { passes: 150, each: (P, k, go) => { if (go === 'LOOP') fr.push({ screen: P.M.slice(0x4000, 0x5B00), border: P.M[0x8073] }); } });
-    // a run that ends on its first pass: the screen as that pass left it
-    if (!fr.length) { fr.push(r.frames[1]); fr.dead = true; }
+    const L = LEFT[n], fr = [];
+    fr.rings = [];
+    // one pass as the game plays it, so the screen shows the cavern; then the byte is put back in
+    // the copy of the record at $8000, whose tables the game reads as it plays
+    MMView.scene(m, n, { warm: 1, passes: 150,
+      before: P => {
+        if (!on) return;
+        P.M[0x8000 + L.at] = m[REC(L.from) + L.at];
+        if (n !== 13) for (let a = 0x8000 + L.at; P.M[a] !== 0xFF; a += 5) fr.rings.push(cell(P.M, a + 1));
+      },
+      each: (P, k, go) => {
+        if (go === 'LOOP') fr.push({ screen: P.M.slice(0x4000, 0x5B00), border: P.M[0x8073] });
+        else if (go === 'MANDEAD' && k === 0) {
+          // killed on the first pass with the guardians back: the picture that pass built, and the third guardian ringed
+          fr.length = 0; fr.dead = true;
+          fr.push({ screen: built(P.M), border: P.M[0x8073] });
+          const [row, col] = cell(P.M, 0x80BE + 14 + 1);
+          fr.rings.push([row, col, 2]);
+        }
+      } });
     return (runs[key] = fr);
+  }
+  function ring(cv, rings) {
+    const g = cv.getContext('2d');
+    g.strokeStyle = '#ffff00'; g.lineWidth = 2;
+    for (const [row, col, size = 1] of rings) g.strokeRect(16 + col * 8 - 3, 16 + row * 8 - 3, size * 8 + 6, size * 8 + 6);
   }
   function show(m) {
     clearInterval(timer);
     for (const b of document.querySelectorAll('#cp-pick [data-n]')) b.setAttribute('aria-pressed', +b.dataset.n === cur ? 'true' : 'false');
     $('cp-back').setAttribute('aria-pressed', back ? 'true' : 'false');
     const L = LEFT[cur], fr = frames(m, cur, back);
-    $('cp-read').textContent = fr.dead ? 'With the guardians put back, Willy dies on the first pass. The third guardian is drawn over pixels of the cavern, and the pixel test cannot tell them from Willy\'s.'
-      : back ? name(m, cur) + ' with ' + L.what + ' put back from ' + name(m, L.from) + '.' : name(m, cur) + ' as the game plays it.';
+    $('cp-read').textContent = fr.dead ? 'With the guardians put back, Willy dies on the next pass. The third guardian (ringed) is drawn over pixels of the cavern, and the pixel test cannot tell them from Willy\'s. The picture is the one that pass built.'
+      : back ? name(m, cur) + ' with ' + L.what + ' put back from ' + name(m, L.from) + ' (ringed).' : name(m, cur) + ' as the game plays it.';
     const hex = (n, a) => m[REC(n) + a].toString(16).toUpperCase().padStart(2, '0');
     let rows = '<tr><th>Offset</th>';
     for (let a = L.span[0]; a < L.span[1]; a++) rows += '<th>' + a.toString(16).toUpperCase() + '</th>';
@@ -1352,8 +1390,9 @@ const MM = (() => {
     }
     $('cp-hex').innerHTML = rows + '</tr>';
     let k = 0;
-    paint($('cp-cv'), fr[0].screen, fr[0].border);
-    timer = setInterval(() => { k = (k + 1) % fr.length; paint($('cp-cv'), fr[k].screen, fr[k].border); }, 1000 / 12.7);
+    const draw = () => { paint($('cp-cv'), fr[k].screen, fr[k].border); ring($('cp-cv'), fr.rings); };
+    draw();
+    timer = setInterval(() => { k = (k + 1) % fr.length; draw(); }, 1000 / 12.7);
   }
   mem().then(m => {
     for (const b of document.querySelectorAll('#cp-pick [data-n]')) b.addEventListener('click', () => { cur = +b.dataset.n; show(m); });
@@ -1373,11 +1412,32 @@ const MM = (() => {
       const num = m[a] | m[a + 1] << 8, len = m[a + 2];
       if (a + 3 + len > 0x9D00) break;
       const [label, op, arg] = String.fromCharCode(...m.subarray(a + 3, a + 3 + len)).split('\t');
-      out.push('<i>' + String(num).padStart(4) + '</i>  ' + (label ? '<b>' + esc(label.padEnd(8)) + '</b>' : ' '.repeat(8)) + esc((op || '').padEnd(6) + (arg || '')));
+      out.push('<span data-n="' + num + '"><i>' + String(num).padStart(4) + '</i>  ' + (label ? '<b>' + esc(label.padEnd(8)) + '</b>' : ' '.repeat(8)) + esc((op || '').padEnd(6) + (arg || '')) + '</span>');
       a += 3 + len;
     }
     $('src-text').innerHTML = out.join('\n');
-  }, () => { $('src-text').textContent = NEEDS; });
+    // the title tune's lines in the cavern copy: the first 19 bytes are the end of line 780
+    const tune = [];
+    for (let a = 0x8013; a + 3 < 0x8200;) {
+      const num = m[a] | m[a + 1] << 8, len = m[a + 2], end = Math.min(a + 3 + len, 0x8200);
+      const text = Array.from(m.subarray(a + 3, end), c => c === 9 ? '\t' : c >= 32 && c < 127 ? String.fromCharCode(c) : '·').join('');
+      const [label, op, arg] = text.split('\t');
+      tune.push('<i>' + String(num).padStart(4) + '</i>  ' + ' '.repeat(8) + esc((op || '').padEnd(6) + (arg || '')) + (end < a + 3 + len ? '…' : ''));
+      void label;
+      a += 3 + len;
+    }
+    $('src-tune').innerHTML = tune.join('\n');
+  }, () => { $('src-text').textContent = NEEDS; $('src-tune').textContent = NEEDS; });
+  // the buttons: scroll the listing to a line and mark it and the lines after it that belong to it
+  const SPANS = { 4230: [4230, 4330], 4910: [4910, 4920] };
+  for (const b of document.querySelectorAll('#src-go [data-line]')) b.addEventListener('click', () => {
+    const pre = $('src-text'), [from, to] = SPANS[b.dataset.line];
+    for (const x of pre.querySelectorAll('.mm-hit')) x.classList.remove('mm-hit');
+    let first = null;
+    for (const x of pre.querySelectorAll('[data-n]')) if (+x.dataset.n >= from && +x.dataset.n <= to) { x.classList.add('mm-hit'); first = first || x; }
+    for (const y of document.querySelectorAll('#src-go [data-line]')) y.setAttribute('aria-pressed', y === b ? 'true' : 'false');
+    if (first) pre.scrollTop = first.offsetTop - pre.offsetTop - 40;
+  });
 })();
 </script>
 <script>

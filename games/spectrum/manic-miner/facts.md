@@ -130,13 +130,16 @@ From `on_floor`, `check_jump`, `check_pause`, `check_break`, `check_music`:
   clock at `$FC`, `$F8`, `$F0` or `$80`, so they last 1,761 to 1,792 ticks.
 - Kong Beast caverns (8 and 12): the left switch must be flipped first; until it is,
   the right switch is not even tested. The left one opens the wall at column 17,
-  one pixel row a pass, and moves guardian 2's right limit from `$6F` to `$72`. The
+  one pixel row a pass, and moves guardian 2's right limit from `$6F` to `$72`
+  (*port*: 9 passes after the flip). Standing on the right switch first does nothing. The
   right one drops Kong: 100 points a pass, 25 passes, then he is gone. *live*: score
   +2,500, `$80DB` 0 → 1 → 2.
 - Eugene: between heights 1 and `$57`; once every item is taken he goes down to
   `$57`, over the portal, and stays, changing colour with the clock. *live*
 - Solar Power Generator: the beam takes 4 ticks of air at once from each of Willy's
-  cells it crosses (four `decrease_air` calls), on top of the normal tick.
+  cells it crosses (four `decrease_air` calls), on top of the normal tick. *port*:
+  standing at row 3, column 23 a pass takes 9 ticks (two cells); falling through the
+  beam between rows, 13 (three cells).
 - Death: the screen's colours step from `$47` to `$40` with a falling tone, then a
   life goes. Game over shows Willy on a plinth with the boot coming down on him
   (`FEET`), then GAME OVER flashing.

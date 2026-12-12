@@ -59,7 +59,7 @@ const ok = (w) => console.log('ok   ' + w);
   await page.goto(url('discoveries.html'));
   if (!await waitText('#cp-read', /as the game plays it/)) fail('discoveries: the leftovers did not load');
   await page.click('#cp-back');
-  if (/dies on the first pass/.test(await text('#cp-read'))) ok('discoveries: Skylab Landing Bay with its guardians back kills Willy at once'); else fail('discoveries: ' + await text('#cp-read'));
+  if (/dies on the next pass/.test(await text('#cp-read'))) ok('discoveries: Skylab Landing Bay with its guardians back kills Willy on the pass after they return'); else fail('discoveries: ' + await text('#cp-read'));
   const lines = await page.$eval('#src-text', e => e.textContent.split('\n').length);
   if (lines === 191 || lines === 192) ok('discoveries: ' + lines + ' lines of source'); else fail('discoveries: ' + lines + ' lines of source');
   for (const d of '6031769') await page.click(`#ch-keys button:text-is("${d}")`);

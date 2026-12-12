@@ -73,8 +73,8 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <h2 class="t">Willy walks in eight pictures, each one two pixels further on</h2>
   <p class="lede">Willy's eight pictures at <code>$8200</code>: four facing right, then four facing left. He moves by a picture on each pass while he walks, and by a whole cell of 8 pixels after every fourth.</p>
   <div class="plate">
-    <div class="mm-row"><canvas class="mm-big" id="wl-strip" width="256" height="32" role="img" aria-label="Willy's eight pictures in a row"></canvas><canvas class="mm-big" id="wl-walk" width="80" height="32" role="img" aria-label="Willy walking right, then left"></canvas></div>
-    <p class="cap">Drawn from the 256 bytes at <code>$8200</code>, two bytes a row. The walk on the right shows a picture on each pass, at about 12 passes a second.</p>
+    <div class="mm-row"><canvas class="mm-big" id="wl-strip" width="288" height="144" role="img" aria-label="Willy's eight pictures, facing right on the top row and left on the bottom row, each on its square of 16 by 16 pixels"></canvas><canvas class="mm-big" id="wl-walk" width="120" height="48" role="img" aria-label="Willy walking right, then left"></canvas></div>
+    <p class="cap">Drawn from the 256 bytes at <code>$8200</code>, two bytes a row: facing right on the top row, facing left below. Each picture sits on its square of 16 by 16 pixels, and the lighter lines mark the two cells of 8 pixels that the square covers. The walk on the right shows a picture on each pass, at about 12 passes a second.</p>
   </div>
   <p>A cell of the screen is 8 pixels wide, and the game keeps Willy's column as a cell. The four pictures for each direction are the same figure drawn 0, 2, 4 and 6 pixels across the 16-pixel square, so the game never shifts a picture as it draws. <code>draw_willy</code> at <code>$927F</code> picks the picture from his direction and his frame, and ORs it into the working copy of the screen. The title screen uses the same pictures: the Willy beside the logo walks through frames 0, 2, 4 and 6 as the message scrolls.</p>
 </section>
@@ -94,7 +94,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <p class="lede">Each cavern has one picture for its items and one for its portal.</p>
   <div class="plate"><div class="mm-cards" id="it-cards"><p>Drawing the items…</p></div>
     <p class="cap">Drawn from each cavern's bytes: the item's 8 by 8 picture at offset <code>$B4</code> and the portal's 16 by 16 picture at offset <code>$90</code>, in their own colours. The items step through their four colours, one a pass.</p></div>
-  <p><code>draw_items</code> at <code>$8F63</code> moves each item's ink through magenta, yellow, cyan and green, one step a pass. The same routine finds a taken item: <code>check_cells</code> gives white ink to every cell Willy covers, and an item whose cell is white is gone. When the last item is taken, the portal's colour gets its FLASH bit, and only then does <code>check_portal</code> let Willy through.</p>
+  <p><code>draw_items</code> at <code>$8F63</code> moves each item's ink through magenta, yellow, cyan and green, one step a pass. The same routine finds a taken item: <code>check_cells</code> gives white ink to every cell Willy covers, and an item whose cell is white is gone. When the last item is taken, the portal's colour gets its FLASH bit, and only then does <code>check_portal</code> at <code>$8FC5</code> let Willy through. Even then, his top-left cell must be exactly the portal's top-left cell. A Willy who overlaps the portal by one cell is not let through.</p>
 </section>
 
 <section id="spare">
@@ -103,7 +103,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <p class="lede">Caverns without vertical guardians have 32 spare bytes in their table. Four of them keep a picture there.</p>
   <div class="plate"><div class="mm-cards" id="sp-cards"></div>
     <p class="cap">Each drawn from the 32 bytes at offset <code>$E0</code> of the cavern's record.</p></div>
-  <p>Central Cavern keeps the swordfish of the ending at <code>$B2E0</code>. The Cold Room keeps the plinth that Willy stands on at the game over, at <code>$B6E0</code>, and The Menagerie keeps the boot that comes down on him, at <code>$BAE0</code>. Those three are read from where they lie in the cavern data, whatever cavern is being played. The boot is also the mark of the cheat: with the cheat on, the game draws it after the spare lives at the foot of the screen. Eugene's Lair keeps Eugene himself in the same place, and <code>eugene</code> draws him from <code>$80E0</code>, the copy that <code>NEWSHT</code> made.</p>
+  <p>Central Cavern keeps the swordfish of <a href="how-it-works.html#sound">the ending</a> at <code>$B2E0</code>. The Cold Room keeps the plinth that Willy stands on at <a href="how-it-works.html#sound">the game over</a>, at <code>$B6E0</code>, and The Menagerie keeps the boot that comes down on him, at <code>$BAE0</code>. Those three are read from where they lie in the cavern data, whatever cavern is being played. The boot is also the mark of the cheat: with the cheat on, the game draws it after the spare lives at the foot of the screen. Eugene's Lair keeps Eugene himself in the same place, and <code>eugene</code> draws him from <code>$80E0</code>, the copy that <code>NEWSHT</code> made.</p>
 </section>
 
 <section id="loading">
@@ -112,7 +112,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <p class="lede">The 768 bytes before the game are all <code>$38</code>, black ink on white paper. The <a href="how-it-works.html#tape-load">tape load</a> on How it works shows the screen turn white.</p>
   <div class="plate"><div class="mm-shots">
     <figure><img src="reference/wos-loading-screen-bug-byte.png" alt="A white screen with the word MANIC in large black letters made of colour cells"><figcaption class="cap">Other Bug-Byte copies in the TOSEC archive carry a MANIC title in those 768 bytes, drawn in colours alone.</figcaption></figure>
-    <figure><img src="reference/wos-loading-screen-software-projects.png" alt="The Software Projects loading screen"><figcaption class="cap">The Software Projects release, from late 1983, has a full loading picture.</figcaption></figure>
+    <figure><img src="reference/wos-loading-screen-software-projects.png" alt="The Software Projects loading screen"><figcaption class="cap">The Software Projects release, from late 1983: the MANIC letters in colours on black, with a line for Software Projects and Matthew Smith.</figcaption></figure>
   </div><p class="cap">Both pictures are from World of Spectrum's archive of the game.</p></div>
   <p>The tape this site uses is one of Bug-Byte's own. On it, the first block of code holds 768 bytes for the screen's colours and nothing for its pixels. Since the screen was cleared, a colour block can show only the cells' paper. A block of 768 identical bytes makes the whole screen one colour. In the copies with the MANIC title, the same block draws letters out of cells of black paper.</p>
 </section>
@@ -1112,7 +1112,12 @@ root.MMPort = { makePort, CHECKPOINTS, LOOP, KILL };
 //                                     time; a death, the cavern's end or the game over is followed
 //                                     to its end (MANDEAD, NXSHEET, ENDGAM) and ends the stretch. A
 //                                     frame of the screen is kept at each pass's end and every
-//                                     69,888 T-states while a sound plays
+//                                     69,888 T-states while a sound plays. opts.warm passes (default
+//                                     0) run first, with nobody at the keys and nothing kept, so the
+//                                     screen shows the cavern when the stretch starts: until the
+//                                     first pass copies its picture there, the screen still holds
+//                                     the title screen's. opts.watch(M), when given, is kept with each
+//                                     frame as its v
 //   MMView.KEYS                       the keys a scene can hold: their half-row and bit
 //   MMView.hz(count, turn)            the pitch of a square wave that turns over every count turns
 //                                     of a loop of turn T-states
@@ -1157,6 +1162,7 @@ function cavern(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;                         // the tune off: a pass then plays no note
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passes = opts.passes === undefined ? 1 : opts.passes;
   for (let k = 0; k < passes; k++) {
@@ -1216,6 +1222,7 @@ function scene(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passT = opts.passT || 275444, passes = opts.passes || 40;
   let held = [];
@@ -1228,7 +1235,7 @@ function scene(mem, n, opts = {}) {
   const frames = [];
   let base = 0, next = 0;
   let border = M[0x8073];
-  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border });
+  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border, v: opts.watch ? opts.watch(M) : undefined });
   const edges = [];
   let level = -1;
   P.io.out = (pt, v, t) => {
@@ -1329,12 +1336,20 @@ const MM = (() => {
     // Willy
     const strip = $('wl-strip'), walk = $('wl-walk');   // the walk: four cells right, then back
     let g = clear(strip);
-    for (let k = 0; k < 8; k++) pic(g, m, 0x8200 + k * 32, k * 32, 0, PAL[7], 2);
+    for (let k = 0; k < 8; k++) {
+      const ox = (k & 3) * 72 + 4, oy = (k >> 2) * 72 + 4;
+      // a line for every pixel, and lighter ones at the edges of the two cells
+      for (let i = 0; i <= 16; i++) {
+        g.fillStyle = i % 8 ? '#262626' : '#5a5a5a';
+        g.fillRect(ox + i * 4, oy, 1, 64); g.fillRect(ox, oy + i * 4, 64, 1);
+      }
+      pic(g, m, 0x8200 + k * 32, ox, oy, PAL[7], 4);
+    }
     let wk = 0;
     ticks.push(() => {
       const k = wk++ % 32, right = k < 16, f = right ? k & 3 : 7 - (k & 3);
       const x = right ? (k >> 2) * 8 : (3 - ((k - 16) >> 2)) * 8;
-      pic(clear(walk), m, 0x8200 + f * 32, x * 2, 0, PAL[7], 2);
+      pic(clear(walk), m, 0x8200 + f * 32, x * 3, 0, PAL[7], 3);
     });
     // the guardians, a card a cavern: the eight pictures, and each group of four moving
     const cards = [];

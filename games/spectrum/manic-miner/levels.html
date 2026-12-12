@@ -78,12 +78,12 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
   <p class="lede">The numbers below are read from each cavern's 1 KB in the game. Air is counted in passes of the main loop, and a pass is about a twelfth of a second.</p>
   <div class="plate" style="overflow-x:auto">
     <table>
-      <thead><tr><th>#</th><th>Cavern</th><th>Items</th><th>Guardians</th><th>Conveyor</th><th>Air, in passes</th><th>Its own code</th></tr></thead>
+      <thead><tr><th>#</th><th>Cavern</th><th>Air, in passes</th><th>Its own code</th><th>Items</th><th>Guardians</th><th>Conveyor</th></tr></thead>
       <tbody id="cv-rows"><tr><td colspan="7">Reading the caverns…</td></tr></tbody>
     </table>
-    <p class="cap">Guardians: horizontal, then vertical. Only caverns 9 and on have vertical guardians: the main loop does not call <code>move_vguardians</code> for the first eight. The air is the bar's length and the cavern's clock: 64 passes for each cell of the bar, and what the clock holds at the start.</p>
+    <p class="cap">Guardians: horizontal, then vertical. Only caverns 9 and on have vertical guardians: the main loop does not call <code>move_vguardians</code> for the first eight. The air column counts passes: 64 for each of the 27 cells that the bar's end moves back, plus a quarter of what the cavern's clock holds at the start, plus 1.</p>
   </div>
-  <p>The air bar on screen is a count. Its end, at <code>$80BC</code>, is the low byte of the bar's last cell on screen row 17, so a full bar ends at column 31 and the air is gone at column 4. The cavern's clock at <code>$80BD</code> drops by 4 on every pass, and each time it passes 0 a cell of the bar goes. Every cavern starts with the bar full, so only the clock differs. That makes the air in any cavern between 1,761 and 1,792 passes. At the pace of Central Cavern with the tune on, that is about 2 minutes 30 seconds.</p>
+  <p>The game stores the air as the place where the bar ends, at <code>$80BC</code>. A full bar ends at column 31 of screen row 17, and the air is gone when the end reaches column 4. The cavern's clock at <code>$80BD</code> drops by 4 on every pass, and each time it passes 0 a cell of the bar goes. Every cavern starts with the bar full, so only the clock differs. That makes the air in any cavern between 1,761 and 1,792 passes. At the pace of Central Cavern with the tune on, that is about 2 minutes 30 seconds.</p>
 </section>
 
 <section id="sky">
@@ -97,7 +97,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
     </div>
     <p class="cap">Both drawn by the port: the title screen by <code>START</code> at <code>$85CC</code>, and the cavern by <code>NEWSHT</code>.</p>
   </div>
-  <p>The game keeps the picture once. The title picture at <code>$A000</code> holds the top two thirds of the title screen's pixels, and The Final Barrier's own colours at <code>$FC00</code> are the colours of the title screen's top third. When the game draws a cavern, <code>draw_cavern</code> at <code>$8A75</code> looks up each cell's colour among the cavern's eight tiles. In The Final Barrier's top third, the colours differ from all eight tiles' colours, so for that cavern the routine copies the title picture's top third over the cells.</p>
+  <p>The game keeps the picture once. The title picture at <code>$A000</code> holds the top two thirds of the title screen's pixels, and The Final Barrier's own colours at <code>$FC00</code> are the colours of the title screen's top third. When the game draws a cavern, <code>draw_cavern</code> at <code>$8A75</code> looks up each cell's colour among the cavern's eight tiles and draws that tile's pixels. Then it tests the cavern number at <code>$8AAC</code>. For The Final Barrier alone, it copies the title picture's top third from <code>$A000</code> over the top third of the cavern, and the copy hides whatever the lookup drew there.</p>
   <p>The lookup has a weakness. It searches all 72 bytes of the tile table with <code>CPIR</code>, pixel rows included, so a colour that matched a pixel byte first would draw the wrong eight bytes. In every cavern, each colour outside that top third matches a tile's colour byte first, so every cavern is drawn correctly.</p>
 </section>
 
@@ -120,7 +120,7 @@ th{font-weight:700;color:var(--ink-soft);font-size:13px;text-transform:uppercase
         <tr><td><code>$80B4</code></td><td>8</td><td>The item's picture.</td></tr>
         <tr><td><code>$80BC</code></td><td>2</td><td>The air and the clock.</td></tr>
         <tr><td><code>$80BE</code></td><td>29</td><td>Up to four horizontal guardians, seven bytes each, and an end byte.</td></tr>
-        <tr><td><code>$80DD</code></td><td>35</td><td>Up to four vertical guardians, from cavern 9 on. Three caverns with none keep a picture for something else here (see the <a href="graphics.html">Graphics</a> tab).</td></tr>
+        <tr><td><code>$80DD</code></td><td>35</td><td>Up to four vertical guardians, from cavern 9 on. Three caverns with none keep a picture for another scene here, and Eugene's Lair keeps Eugene (see the <a href="graphics.html#spare">Graphics</a> tab).</td></tr>
         <tr><td><code>$8100</code></td><td>256</td><td>Eight guardian pictures of 16 by 16 pixels.</td></tr>
       </tbody>
     </table>
@@ -1123,7 +1123,12 @@ root.MMPort = { makePort, CHECKPOINTS, LOOP, KILL };
 //                                     time; a death, the cavern's end or the game over is followed
 //                                     to its end (MANDEAD, NXSHEET, ENDGAM) and ends the stretch. A
 //                                     frame of the screen is kept at each pass's end and every
-//                                     69,888 T-states while a sound plays
+//                                     69,888 T-states while a sound plays. opts.warm passes (default
+//                                     0) run first, with nobody at the keys and nothing kept, so the
+//                                     screen shows the cavern when the stretch starts: until the
+//                                     first pass copies its picture there, the screen still holds
+//                                     the title screen's. opts.watch(M), when given, is kept with each
+//                                     frame as its v
 //   MMView.KEYS                       the keys a scene can hold: their half-row and bit
 //   MMView.hz(count, turn)            the pitch of a square wave that turns over every count turns
 //                                     of a loop of turn T-states
@@ -1168,6 +1173,7 @@ function cavern(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;                         // the tune off: a pass then plays no note
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passes = opts.passes === undefined ? 1 : opts.passes;
   for (let k = 0; k < passes; k++) {
@@ -1227,6 +1233,7 @@ function scene(mem, n, opts = {}) {
   M[SHEET] = n; M[NOMEN] = opts.lives === undefined ? 2 : opts.lives;
   M[MUSIC] |= 2;
   finish(P.NEWSHT());
+  for (let k = 0; k < (opts.warm || 0); k++) finish(P.pass());
   if (opts.before) opts.before(P);
   const passT = opts.passT || 275444, passes = opts.passes || 40;
   let held = [];
@@ -1239,7 +1246,7 @@ function scene(mem, n, opts = {}) {
   const frames = [];
   let base = 0, next = 0;
   let border = M[0x8073];
-  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border });
+  const snap = t => frames.push({ t, screen: M.slice(0x4000, 0x5B00), border, v: opts.watch ? opts.watch(M) : undefined });
   const edges = [];
   let level = -1;
   P.io.out = (pt, v, t) => {
@@ -1346,7 +1353,7 @@ const MM = (() => {
     clearInterval(timer);
     for (const b of $('cv-pick').children) b.setAttribute('aria-pressed', +b.dataset.n === n ? 'true' : 'false');
     const f = facts(m, n), fr = run(m, n);
-    $('cv-read').textContent = (n + 1) + '. ' + f.name + ': ' + f.items + ' items, ' + (f.h + f.v) + ' guardians, air for ' + f.air.toLocaleString('en-GB') + ' passes.';
+    $('cv-read').textContent = (n + 1) + '. ' + f.name + ': ' + f.items + (f.items === 1 ? ' item, ' : ' items, ') + (f.h + f.v) + (f.h + f.v === 1 ? ' guardian, ' : ' guardians, ') + 'air for ' + f.air.toLocaleString('en-GB') + ' passes.';
     let k = 0;
     paint($('cv-cv'), fr[0].screen, fr[0].border);
     timer = setInterval(() => { k = (k + 1) % fr.length; paint($('cv-cv'), fr[k].screen, fr[k].border); }, 1000 / 12.7);
@@ -1359,10 +1366,12 @@ const MM = (() => {
       b.addEventListener('click', () => show(m, n));
       pick.appendChild(b);
       const f = facts(m, n);
-      rows.push('<tr><td>' + (n + 1) + '</td><td>' + f.name + '</td><td>' + f.items + '</td><td>' + f.h + (n >= 8 ? ' + ' + f.v : '') +
-        '</td><td>' + f.conveyor + '</td><td>' + f.air.toLocaleString('en-GB') + '</td><td>' + (f.own ? '<code>' + f.own + '</code>' : '') + '</td></tr>');
+      rows.push('<tr><td>' + (n + 1) + '</td><td><a href="#caverns" data-n="' + n + '">' + f.name + '</a></td><td>' + f.air.toLocaleString('en-GB') + '</td><td>' + (f.own ? '<code>' + f.own + '</code>' : '') +
+        '</td><td>' + f.items + '</td><td>' + f.h + (n >= 8 ? ' + ' + f.v : '') + '</td><td>' + f.conveyor + '</td></tr>');
     }
     $('cv-rows').innerHTML = rows.join('');
+    // a cavern's name in the table shows it in the viewer above
+    for (const a of $('cv-rows').querySelectorAll('a[data-n]')) a.addEventListener('click', () => show(m, +a.dataset.n));
     show(m, 0);
     paint($('sk-title'), MMView.title(m).slice(0x4000, 0x5B00), 7);
     const last = MMView.cavern(m, 19, { passes: 1 });
