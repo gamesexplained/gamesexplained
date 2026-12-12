@@ -10,7 +10,7 @@ const standin = require('./standin.js');
 const { loadPort } = require('./port.js');
 const { player } = require('./sessions.js');
 
-const IRQ_BYTES = [0xB756, 0xB93B];
+const IRQ_BYTES = [0xB756, 0xB93B, 0xB951];
 // the main program's stack, $8000 down; the interrupt's own, $8585 down
 const STACK = [0x7E00, 0x7FFF];
 // bytes the port does not keep the game's way: the stack pointer the interrupt saves in its own
@@ -31,10 +31,14 @@ function run(o) {
   standin.install(P);
   const ls = new Lockstep({ machine: m, port: P, program: P => P.program(), checkpoints: P.CHECKPOINTS,
     irqs: { 0x8585: 'interrupt' }, irqBytes: IRQ_BYTES, chips: ['border', 'paging', 'ay'], stack: STACK,
-    ignore: IGNORE.concat(o.ignore || []), ignoreBanks: IGNORE_BANKS, readsR: READS_R, maxFrames: o.maxFrames || 3200, timing: o.timing });
+    ignore: IGNORE.concat(o.ignore || []), ignoreBanks: IGNORE_BANKS, readsR: READS_R, maxFrames: o.maxFrames || 4000, timing: o.timing });
   const input = player(lib.makeRnd(o.seed || 1));
+  // a pass that goes on (the pause icon, which waits for fire with the interrupts off) has its
+  // input changed every 25 frames after the first 50, as a player would
+  let begun = 0, pass = 0;
   const res = ls.run({ passes: o.passes || 50, stopOnDiff: o.stopOnDiff !== false,
-    onPass: o.onPass || ((n, mm) => input(n, mm)) });
+    onPass: o.onPass || ((n, mm) => { begun = mm.frames; pass = n; input(n, mm); }),
+    onFrame: o.onFrame || (o.onPass ? null : (f, mm) => { const k = f - begun; if (k >= 50 && k % 25 === 0) input(pass, mm); }) });
   return { res, ls, m, P };
 }
 

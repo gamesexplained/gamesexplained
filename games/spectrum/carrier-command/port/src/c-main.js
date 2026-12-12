@@ -22,6 +22,53 @@ G.main = function (P) {
     yield { cp: 0x84F1 }; yield* P.setup();
     yield* P.restart();
   });
+  // setup ($6500): the screen's frame drawn once: a black border, the colours cleared, bank 3's
+  // set-up ($CBDF), the top two thirds of the screen a dither of alternate rows $AA and $55, the
+  // view's window ($4044, 12 rows of 24) and the message line cleared, the panel's lines from the
+  // tables at $660C (across: x, y, length, or $FF, y, x, length to clear) and $66C6 (down), the
+  // colours, and the five icons at the top left ($65C0). Then on into end_check, as a jump.
+  P.def(0x6500, 'setup', function* () {
+    P.io.out(0xFE, 0);
+    M.fill(0, 0x5800, 0x5B00);
+    P.far(3, 0xCBDF, {});
+    for (let k = 0; k < 16; k++) M.fill(k & 1 ? 0x55 : 0xAA, 0x4000 + (k << 8), 0x4100 + (k << 8));
+    M[0x9EF4] = M[0x6500];
+    P.draw_block({ b: 0x0C, c: 0x18, de: 0x4044 });
+    P.message_clear({});
+    M[0x9EF4] = M[0x654F];
+    const across = (de, b, clear) => {
+      const q = P.screen_address({ de });
+      let hl = q.hl, c = M[0x6E20 + q.a];
+      do {
+        M[hl] = clear ? M[hl] & ~c : M[hl] | c;
+        const o = c & 1;
+        c = (c >> 1) | (o << 7);
+        if (o) hl = (hl & 0xFF00) | ((hl + 1) & 255);
+        b = (b - 1) & 255;
+      } while (b);
+    };
+    let hl = 0x660C;
+    for (let n = M[hl++]; n; n = (n - 1) & 255) {
+      const e = M[hl], d = M[hl + 1], b = M[hl + 2];
+      hl += 3;
+      if (d === 0xFF) { across(b << 8 | e, M[hl++], true); } else across(d << 8 | e, b, false);
+    }
+    hl = 0x66C6;
+    for (let n = M[hl++]; n; n = (n - 1) & 255) {
+      const e = M[hl], d = M[hl + 1];
+      let b = M[hl + 2];
+      hl += 3;
+      const q = P.screen_address({ de: d << 8 | e });
+      let at = q.hl;
+      const c = M[0x6E20 + q.a];
+      do { M[at] |= c; at = P.next_row({ hl: at }).hl; b = (b - 1) & 255; } while (b);
+    }
+    M.fill(0x30, 0x5800, 0x5A00);
+    for (let row = 0; row < 12; row++) M.fill(0x68, 0x5844 + row * 0x20, 0x5844 + row * 0x20 + 24);
+    M.fill(0x70, 0x59E4, 0x59FC);
+    P.draw_icons({ hl: 0x65C0, de: 0x4021 });
+    return yield* P.end_check();
+  });
   // restart ($84F4): the play state cleared ($9F10), then the main loop for good.
   P.def(0x84F4, 'restart', function* () {
     for (;;) {

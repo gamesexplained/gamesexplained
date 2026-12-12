@@ -15,6 +15,7 @@ const lib = require('./lib.js');
 const { CPU } = require(path.join(lib.ROOT, 'kit/spectrum/z80.js'));
 
 const S = 0x80, Z = 0x40, PV = 0x04, C = 0x01;
+const JUMPS = new Set(['dispatch']);
 const R8 = ['a', 'f', 'b', 'c', 'd', 'e', 'h', 'l'], R16 = ['ix', 'iy', 'af_', 'bc_', 'de_', 'hl_'];
 function regsOf(cpu) {
   const r = {};
@@ -66,11 +67,15 @@ function install(P) {
     try {
       for (let n = 0; cpu.pc !== 0 || cpu.sp !== sp0; n++) {
         if (n > 2e7) throw new Error('standIn ' + label + ': no return in 20,000,000 instructions');
-        const k = cpu.pc !== a || n ? P.nameAt(cpu.pc) : undefined;
+        let k = cpu.pc !== a || n ? P.nameAt(cpu.pc) : undefined;
+        // A routine that ends in a jump (dispatch's JP (HL)) runs as the game's code here: the
+        // routine it jumps to may take what its caller pushed (the handlers at $C6DA pop AF).
+        if (JUMPS.has(k)) k = undefined;
         if (k !== undefined && P[k]) {
           if (P.GEN.has(k)) throw new Error('standIn ' + label + ' reached ' + k + ', which waits');
           const out = P[k](regsOf(cpu)) || {};
           setRegs(cpu, out);
+          for (let d = out.drop || 0; d; d--) cpu.pop();
           cpu.pc = cpu.pop();
           continue;
         }
