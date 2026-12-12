@@ -9,7 +9,7 @@
 // flip does not wait for the vertical blank. The sounds call the Monitor's WAIT, which
 // Apple2.monitor stands in for, and every access to the speaker ($C030) is kept, as the cycle it
 // came at, in speaker, the log site/lib/apple2-speaker.js plays. The page shown is the last of
-// $C054 (page 1, $2000) and $C055 (page 2, $4000) the code read. index.html loads it after
+// $C054 (page 1, $2000) and $C055 (page 2, $4000) the code read. how-it-works.html loads it after
 // ../../lib/cpu6502.js and apple2.js; test_demo.js holds its pages and its clicks to the ones
 // Apple2TS made at the same flips (facts.md, "Live tests").
 //

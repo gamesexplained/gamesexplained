@@ -348,9 +348,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - On this page they move by the game's own routines, from the listings, on the kit's 6502.
 - The stage's three calls for one fighter (`$6780` or `$678C`, `$6786` or `$6789`, then `$6783`) run on the kit's 6502 for the pose shown, stopped at each call to the stage's shape routines ($1903, $1906, $1909 and $190C), with the bytes each step changed in yellow.
 
-### index.html
+### how-it-works.html
 
-- Apple2TS 3.7.0 as an enhanced Apple IIe, from Brøderbund's original disk (`reference/`).
 - The title stage's code runs from its entry, $BFFA, on the kit's 6502 over the engine's listing with the title's laid over it, and stops each time the game flips the page shown; the page then shown is drawn by the site's Apple II library (`reference/demo.js`).
 - At 18 flips from the credits to the demonstration fight and the prologue again, both hi-res pages hold the same 16,384 bytes as in Apple2TS, and the round's 16,141 clicks come at the same spacings between its flips, run from the stage's entry (`test_demo.js`).
 - On the cliff, in Apple2TS
@@ -359,6 +358,11 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Run from each stage's snapshot in Apple2TS, all sixteen tunes click at the same cycles, click for click (`test_tunes.js`).
 - Each button runs the engine's own code for the sound from the listing on the kit's 6502 and plays its clicks through the site's model of the speaker.
 - In Apple2TS the same calls click at the same cycles, click for click, for all ten (`test_sound.js`).
+
+### index.html
+
+- Apple2TS 3.7.0 as an enhanced Apple IIe, from Brøderbund's original disk (`reference/`); side B's title from the same disk's side B (`orientation.md`, "Side B").
+- The code each section names (the recording at engine $0E00, the unused handlers at engine $7742 and $6C4B, the row tables at engine $0800, the closing loop at akuma $B810, the prologue at title $B993, the kick's wind-up at engine $667E) is checked where those facts are kept: "Sound" and "Side B" above, Discoveries, and `parts/<id>/facts.md`.
 
 ### levels.html
 

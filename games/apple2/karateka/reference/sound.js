@@ -5,7 +5,7 @@
 // site/lib/apple2-speaker.js plays (kit-apple2-sound, cycles from the start of the call). Five of the
 // seven space their clicks with the Monitor's WAIT ($FCA8), which Apple2.monitor stands in for. The
 // recorded sound is play_sample ($0DC0) with its speed, $BA, set as the game sets it before each use.
-// index.html loads it after ../../lib/cpu6502.js and ../../lib/apple2.js; test_sound.js holds the
+// how-it-works.html loads it after ../../lib/cpu6502.js and ../../lib/apple2.js; test_sound.js holds the
 // logs to the clicks the game made in Apple2TS (facts.md, "Live tests").
 //
 //   KarSound.EFFECTS       the sounds: { name, entry, speed } calls entry, with $BA = speed if given
