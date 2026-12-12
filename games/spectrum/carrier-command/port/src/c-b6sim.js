@@ -824,6 +824,802 @@ G.bank6sim = function (P) {
     return {};
   });
 
+  // deck_turn ($D101), kinds 9 and 14: a vehicle on the carrier's deck, on the lift and moving
+  // to and from its bay. Its place on the deck is kept as two signed bytes (across in L, along
+  // in H) at $B975 or $B977 (by bit 0 or bit 1 of byte $19, the vehicle's number), turned with
+  // the carrier's heading ($EB4E) and added to the carrier's place ($D126). New (byte $1A 0) it
+  // starts at $E000, coming up (1). $B972 and $B973 say which way it goes: 1 out to its bay,
+  // else in to the lift. Coming up the lift ($D28E) it rises a step each pass for six times
+  // (3 - its number) passes, then (2) moves round the deck one step a pass, along its edges by
+  // the eight parts of the deck ($D258), to the place at $B979 or $B97B; going in, back to the
+  // lift and down ($D2C7) until it is stowed (bit 0 of byte 0 cleared, one fewer out at $B97D).
+  // Should the carrier come within $B04 of the island, a vehicle on the deck is lost ($FB66).
+  def(0xD101, 'deck_turn', r => {
+    const ix = r.ix;
+    const sel = () => (M[at(ix, 0x19)] & 2) ? 0xB977 : 0xB975;
+    if (!M[at(ix, 0x1A)]) {
+      setw((M[at(ix, 0x19)] & 1) ? 0xB975 : 0xB977, 0xE000);
+      M[at(ix, 0x1A)] = 1; M[at(ix, 0x1B)] = 0;
+      return P.deck_place({ ix, hl: 0xE000 });
+    }
+    const c = M[at(ix, 0x1A)];
+    const out = (M[at(ix, 0x19)] & 2) ? M[0xB973] : M[0xB972];
+    M[at(ix, 0x0A)] = M[0xBD2A]; M[at(ix, 0x0B)] = M[0xBD2B];
+    const bay = (((M[at(ix, 0x19)] & 3) ^ 3) * 6) & 255;
+    if (out === 1) {
+      if (c === 1) {
+        if (M[at(ix, 0x1B)] >= bay) M[at(ix, 0x1A)] = 2;
+        else M[at(ix, 0x1B)]++;
+        return P.deck_lift({ ix });
+      }
+      const hl = w(sel()), de = w((M[at(ix, 0x19)] & 2) ? 0xB97B : 0xB979);
+      if (hl === de) return P.deck_place({ ix, hl });
+      return P.deck_step({ ix, hl, de });
+    }
+    if (c !== 1) {
+      const de = (((-(bay + 0x20)) & 255) << 8);
+      const hl = w(sel());
+      if (hl !== de) return P.deck_step({ ix, hl, de });
+      M[at(ix, 0x1A)] = 1;
+      M[at(ix, 0x1B)] = bay;
+    }
+    if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return P.deck_lift({ ix });
+    M[ix] &= ~1;
+    if (!(M[0xB97D] = (M[0xB97D] - 1) & 255)) M[0xBB28] = 0;
+    M[(M[at(ix, 0x19)] & 1) ? 0xB972 : 0xB973] = 0;
+    return {};
+  });
+  // deck_lift ($D2AA): on the lift: across 0, along -($20 + the count in byte $1B).
+  def(0xD2AA, 'deck_lift', r => {
+    const ix = r.ix, de = (M[at(ix, 0x19)] & 2) ? 0xB977 : 0xB975;
+    const h = (-((M[at(ix, 0x1B)] + 0x20) & 255)) & 255;
+    M[de] = 0; M[de + 1] = h;
+    return P.deck_place({ ix, hl: h << 8 });
+  });
+  // deck_step ($D1C4): a step from HL towards DE: straight there when both are in the same part
+  // of the deck, else along the edge of the part it is in, the way round that is shorter.
+  def(0xD1C4, 'deck_step', r => {
+    const ix = r.ix;
+    let l = r.hl & 255, h = r.hl >> 8;
+    const e = r.de & 255, d = r.de >> 8;
+    const c = P.deck_part({ hl: r.hl }).a, b = P.deck_part({ hl: r.de }).a;
+    const abs = v => P.abs_a({ a: v }).a, sg = v => P.sign({ a: v }).a;
+    const along = dl => { if (abs(l) < 0x18) l = (l + sg(l)) & 255; h = (h + dl) & 255; };
+    const across = dl => { if (abs(h) < 0x28) h = (h + sg(h)) & 255; l = (l + dl) & 255; };
+    const k = (b - c) & 7;
+    if (!k) { l = (l + sg((e - l) & 255)) & 255; h = (h + sg((d - h) & 255)) & 255; }
+    else if (k >= 4) {
+      if (c === 0 || c === 7) along(-1);
+      else if (c < 3) across(1);
+      else if (c < 5) along(1);
+      else across(-1);
+    } else {
+      if (c < 2) across(-1);
+      else if (c < 4) along(-1);
+      else if (c < 6) across(1);
+      else along(1);
+    }
+    const hl = h << 8 | l;
+    setw((M[at(ix, 0x19)] & 2) ? 0xB977 : 0xB975, hl);
+    return P.deck_place({ ix, hl });
+  });
+  // deck_part ($D258): which of eight parts of the deck the place in HL is in: 1 and 5 the middle
+  // of either end, 7 and 3 the middle of either side, 0, 6, 2, 4 the corners.
+  def(0xD258, 'deck_part', r => {
+    const l = r.hl & 255, h = r.hl >> 8, abs = v => P.abs_a({ a: v }).a;
+    if (abs(l) < 0x14) return { a: h & 0x80 ? 5 : 1 };
+    if (!(l & 0x80)) return { a: abs(h) < 0x24 ? 7 : h & 0x80 ? 6 : 0 };
+    return { a: abs(h) < 0x24 ? 3 : h & 0x80 ? 4 : 2 };
+  });
+  // deck_place ($D126): the place on the deck in HL turned by the carrier's heading (bank 0,
+  // $EB4E, by the sine and cosine kept at $79CD) and added, times 32, to the carrier's place.
+  def(0xD126, 'deck_place', r => {
+    const ix = r.ix, iy = 0xBD20;
+    const t = P.trig_fine({ hl: (-w(at(iy, 0x0A))) & 0xFFFF });
+    setw(0x79CD, t.hl);
+    const q = P.far(0, 0xEB4E, { a: r.hl & 255, e: r.hl >> 8 });
+    const big = v => ((v >> 8) << 16) + ((v << 5) & 0xFFFF);
+    set24(at(ix, 1), (get24(at(iy, 1)) + big((-q.hl) & 0xFFFF)) & 0xFFFFFF);
+    set24(at(ix, 6), (get24(at(iy, 6)) + big(q.de & 0xFFFF)) & 0xFFFFFF);
+    if (P.near_island_b04({ ix }).cf) return P.jump(0xFB66, { ix });
+    return {};
+  });
+  def(0xEC3A, 'near_island_b04', r => P.near_island({ ix: r.ix, hl: 0x0B04 }));
+
+  // manta_turn ($D356), kind $0A: a Manta. By its state (byte $1A, low four bits): 0 in its bay,
+  // repaired five a pass to $AA ($1B) and kept on the carrier ($DC86); 1 lifting off for a count;
+  // 2 climbing away, pitching up three a pass; 3 flying, by the order in its slot at $B888 (the
+  // table at $D3F8) or, with no order (bit 5 of byte $19 clear), at least at $14 and landing on
+  // the island's runway when lined up ($D53F, then the landing at $D5C1); 4 coming home
+  // ($D402); 5 setting down on the deck ($D498); 6 and on, ditching ($D508). Each pass out of its
+  // bay it may lose the carrier's radio ($E976) and its fuel is used ($DA13).
+  def(0xD356, 'manta_turn', r => {
+    const ix = r.ix;
+    const st = M[at(ix, 0x1A)] & 0x0F;
+    if (!st) {
+      if (M[at(ix, 0x1B)] < 0xAA) M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] + 5) & 255;
+      return P.park({ ix });
+    }
+    P.radio_range({ ix, hl: 0x32C8, de: 0x4268 });
+    P.radar_needle({ ix });
+    if (st === 1) {
+      P.fly({ ix });
+      if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return {};
+      M[at(ix, 0x1A)] = 2; M[at(ix, 0x1B)] = 4;
+      M[P.add_a({ hl: 0xBB79, a: M[at(ix, 0x19)] & 3 }).hl] = 2;
+      return {};
+    }
+    P.fuel_use({ ix });
+    if (st === 2) {
+      P.fly({ ix });
+      if (!(M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) {
+        M[at(ix, 0x1A)] = 3; M[at(ix, 0x19)] &= ~0x40;
+        return {};
+      }
+      M[at(ix, 9)] = (M[at(ix, 9)] - 3) & 255;
+      return {};
+    }
+    if (st === 3) {
+      const v = M[at(ix, 0x19)];
+      if (!(v & 0x20)) {
+        if (M[at(ix, 0x17)] < 0x14) M[at(ix, 0x17)] = 0x14;
+        P.manta_line_up({ ix });
+        return P.fly({ ix });
+      }
+      if (M[at(ix, 0x1D)] & 0x80) return P.dispatch({ hl: 0xD5CC, a: M[at(ix, 0x1D)] & 0x0F, ix });
+      const de = P.slot_entry({ hl: 0xB888, a: v }).hl;
+      const q = P.dispatch({ hl: 0xD3F8, a: M[de], ix, de });
+      if (!q.cf) return P.move({ ix });
+      return P.fly({ ix });
+    }
+    if (st === 4) return P.manta_home({ ix });
+    if (st === 5) return P.manta_set_down({ ix });
+    M[at(ix, 0x17)] = 0x7F;
+    const sg = P.sign({ a: (0x40 - M[at(ix, 9)]) & 255 }).a;
+    M[at(ix, 9)] = (sg * 6 + M[at(ix, 9)]) & 255;
+    M[at(ix, 0x0C)] = (M[at(ix, 0x0C)] - 2 * (P.sign({ a: M[at(ix, 0x0C)] }).a << 24 >> 24)) & 255;
+    return P.fly({ ix });
+  });
+  // fly ($D3F2): the speed towards the speed wanted, then moved.
+  def(0xD3F2, 'fly', r => { P.speed_toward(r); return P.move(r); });
+  // manta_home ($D402), state 4: back to the carrier: the bearing of a point behind it ($DC63),
+  // at speed $14 within $1388 and $5A further out, turned and brought down to $FA; within $14,
+  // flying with the carrier's speed and 5, and landing once a bay is free ($BB7A) and the carrier
+  // is steady ($EB85); else it is told to wait (3, message $DE7E).
+  def(0xD402, 'manta_home', r => {
+    const ix = r.ix;
+    const head = P.behind_carrier({ ix }).a;
+    M[0xD426] = head;
+    let speed;
+    setw(0xB739, 0xFA);
+    if (!P.near_copy({ ix }).cf) {
+      setw(0xB739, 0x1388);
+      speed = P.near_copy({ ix }).cf ? 0x14 : 0x5A;
+    } else {
+      setw(0xB739, 0x14);
+      if (!P.near_copy({ ix }).cf) speed = (P.abs_a({ a: M[0xBD35] }).a + 5) & 255;
+      else {
+        if (P.any_zero({ hl: 0xBB7A }).zf || !P.carrier_steady({}).cf) return P.manta_wait({ ix });
+        M[at(ix, 0x1A)] = 5;
+        M[P.add_a({ hl: 0xBB79, a: M[at(ix, 0x19)] & 3 }).hl] = 0;
+        M[at(ix, 0x15)] = 0;
+        return {};
+      }
+    }
+    M[at(ix, 0x17)] = speed;
+    P.turn_toward({ ix, a: M[0xD426] });
+    P.climb_toward({ ix, de: 0xFA });
+    return P.fly({ ix });
+  });
+  // manta_wait ($D46F): told to wait: flying (3), its order cleared, at $14, message $DE7E.
+  def(0xD46F, 'manta_wait', r => {
+    const ix = r.ix;
+    M[at(ix, 0x1A)] = 3;
+    M[at(ix, 0x19)] &= ~0x40;
+    const c = M[at(ix, 0x19)];
+    M[P.add_a({ hl: 0xBB79, a: c & 3 }).hl] = 2;
+    M[at(ix, 0x17)] = 0x14;
+    M[P.slot_entry({ hl: 0xB888, a: c }).hl] = 0;
+    return P.message({ hl: 0xDE7E });
+  });
+  // manta_set_down ($D498), state 5: held over the deck ($DC86) while its pitch, roll and heading
+  // come round to the carrier's a step a pass and it comes down $0A a pass; under $9E it is in
+  // its bay (0) with $5A of repair to come.
+  def(0xD498, 'manta_set_down', r => {
+    const ix = r.ix;
+    if (!P.carrier_steady({}).cf) return P.manta_wait({ ix });
+    M[at(ix, 0x15)] = 0; M[at(ix, 0x17)] = 0;
+    let hl = w(at(ix, 4));
+    const a0 = M[at(ix, 0x0B)], c = M[at(ix, 0x0C)], b = M[at(ix, 9)];
+    P.park({ ix });
+    const back = v => (v - P.sign({ a: v }).a) & 255;
+    if (P.sign({ a: b }).a) M[at(ix, 9)] = back(b);
+    if (P.sign({ a: c }).a) M[at(ix, 0x0C)] = back(c);
+    const d = (a0 - M[0xBD2B]) & 255;
+    if (d) M[at(ix, 0x0B)] = (a0 - P.sign({ a: d }).a) & 255;
+    else {
+      if (hl < 0x9E) { M[at(ix, 0x1A)] = 0; M[at(ix, 0x1B)] = 0x5A; return {}; }
+      hl = (hl - 0x0A) & 0xFFFF;
+    }
+    setw(at(ix, 4), hl);
+    return {};
+  });
+  // runway ($D530): zero unless the island at $BD00 has a runway (byte 3 bit 5) in use (byte 5
+  // bit 7); A then byte 5, else as it was.
+  def(0xD530, 'runway', r => {
+    const hl = w(0xB95A), b = k => (hl & 0xFF00) | ((hl + k) & 255);
+    if (!(M[b(3)] & 0x20)) return { a: r.a, zf: true };
+    const v = M[b(5)];
+    return { a: v, zf: !(v & 0x80) };
+  });
+  // manta_line_up ($D53F): a Manta slow ($29), level, not turning, heading west ($C0) and between
+  // $46 and $1F3 up, within $FA of the runway's end ($CE4 east and $8F2 south of the island's
+  // middle) starts landing (bit 7 of byte $1D, message $E335), the runway's middle kept at $D5BA.
+  def(0xD53F, 'manta_line_up', r => {
+    const ix = r.ix;
+    if (P.runway({ a: 0 }).zf) return {};
+    if (M[at(ix, 0x15)] >= 0x29 || M[at(ix, 9)] >= 5) return {};
+    if (P.abs_a({ a: M[at(ix, 0x0C)] }).a >= 6) return {};
+    if (P.abs_a({ a: (M[at(ix, 0x0B)] + 0x40) & 255 }).a >= 5) return {};
+    const h = w(at(ix, 4));
+    if (h < 0x46 || h >= 0x1F4) return {};
+    setw(0xB739, 0xFA);
+    const x = get24(0xBD01), z = (get24(0xBD06) + 0x8F2) & 0xFFFFFF;
+    set24(0xD5BB, x); set24(0xD5BE, z);
+    if (!within(ix, (x + 0xCE4) & 0xFFFFFF, z, 0xFA).cf) return {};
+    P.message({ hl: 0xE335 });
+    M[at(ix, 0x1D)] = 0x80;
+    P.vehicle_halt({ ix });
+    return P.weapon_lights({ a: M[at(ix, 0x19)] >> 2 });
+  });
+  // The landing on a runway (byte $1D, low four bits, by the table at $D5CC): each step checks
+  // the runway is still there (runway) and gives up ($D5E7) or crashes ($FB66) if not.
+  const rw = a => P.runway({ a });
+  const fly = ix => P.fly({ ix });
+  const next = ix => { M[at(ix, 0x1D)] = (M[at(ix, 0x1D)] + 1) & 255; };
+  const count = ix => (M[at(ix, 0x1F)] = (M[at(ix, 0x1F)] - 1) & 255);
+  const lostB6 = s => s.zf && ((s.a << 1) & 0x80);
+  const lostLow = s => s.zf && !(s.a & 0x0F);
+  def(0xD5E2, 'land_start', r => (rw(0xE2).zf ? P.land_abort(r) : P.land_descend(r)));
+  def(0xD5E7, 'land_abort', r => {
+    const ix = r.ix;
+    M[at(ix, 0x19)] &= ~0x40; M[at(ix, 0x1D)] = 0; M[at(ix, 9)] = 0xFE;
+    return fly(ix);
+  });
+  // land_descend ($D5F9): at $1E, steered for the runway, levelled, coming down to $32.
+  def(0xD5F9, 'land_descend', r => {
+    const ix = r.ix;
+    M[at(ix, 0x17)] = 0x1E;
+    P.steer_runway({ ix });
+    M[at(ix, 0x0C)] = (P.sign({ a: (-M[at(ix, 0x0C)]) & 255 }).a + M[at(ix, 0x0C)]) & 255;
+    const de = w(at(ix, 4));
+    if (de <= 0x32) { next(ix); return fly(ix); }
+    const h = ((de << 2) >> 8) & 255;
+    M[at(ix, 9)] = (P.sign({ a: (h + 2 - M[at(ix, 9)]) & 255 }).a + M[at(ix, 9)]) & 255;
+    return fly(ix);
+  });
+  // land_touch ($D636): over the runway within $3C its sideways drift kept in byte $16 (half
+  // the difference in x, sign and size) and the rollout count set.
+  def(0xD636, 'land_touch', r => {
+    const ix = r.ix;
+    if (rw(0x36).zf) return P.land_abort(r);
+    P.steer_runway({ ix });
+    M[at(ix, 9)] = (P.sign({ a: (-M[at(ix, 9)]) & 255 }).a + M[at(ix, 9)]) & 255;
+    if (!P.within({ ix, hl: 0xD5BA, de: 0x3C }).cf) return fly(ix);
+    let a = (((M[0xD5BB] - M[at(ix, 1)]) & 255) << 24 >> 25) & 255;
+    if (a & 0x80) a = ((-a) & 255) | 0x80;
+    M[at(ix, 0x16)] = a;
+    next(ix);
+    M[at(ix, 0x0A)] = 0;
+    M[at(ix, 0x1F)] = (((M[at(ix, 0x19)] & 3) * 6) + 0x2B) & 255;
+    return fly(ix);
+  });
+  def(0xD684, 'land_roll', r => {
+    const ix = r.ix;
+    if (rw(0x84).zf) return P.land_abort(r);
+    let c = M[at(ix, 0x16)], a = 0x1E;
+    if (c & 0x7F) { c = (c - 1) & 255; M[at(ix, 0x16)] = c; a = c & 0x80 ? 0x20 : 0x1C; }
+    M[at(ix, 0x17)] = a;
+    M[at(ix, 0x0B)] = (P.sign({ a: (0xC0 - M[at(ix, 0x0B)]) & 255 }).a + M[at(ix, 0x0B)]) & 255;
+    if (count(ix)) return fly(ix);
+    next(ix); M[at(ix, 0x17)] = 8;
+    return fly(ix);
+  });
+  def(0xD6C2, 'land_turn_off', r => {
+    const ix = r.ix;
+    if (lostLow(rw(0xC2))) return P.jump(0xFB66, { ix });
+    if (M[at(ix, 0x15)] !== 8) return fly(ix);
+    const a = (M[at(ix, 0x0B)] - 4) & 255;
+    M[at(ix, 0x0B)] = a;
+    if (a !== 0x80) return fly(ix);
+    next(ix); M[at(ix, 0x1F)] = 0x23;
+    return fly(ix);
+  });
+  def(0xD6EB, 'land_taxi', r => {
+    const ix = r.ix;
+    if (lostB6(rw(0xEB))) return P.jump(0xFB66, { ix });
+    if (count(ix)) return fly(ix);
+    M[at(ix, 0x17)] = 0; next(ix);
+    return fly(ix);
+  });
+  def(0xD704, 'land_park', r => {
+    const ix = r.ix;
+    if (lostB6(rw(0x04))) return P.jump(0xFB66, { ix });
+    if (M[at(ix, 0x15)]) return fly(ix);
+    const a = (M[at(ix, 0x0B)] - 4) & 255;
+    M[at(ix, 0x0B)] = a;
+    if (a) return fly(ix);
+    next(ix); M[at(ix, 0x1B)] = 0x5A;
+    return fly(ix);
+  });
+  // land_refuel ($D729): parked: repaired five a pass to $AA and refuelled a unit a pass.
+  def(0xD729, 'land_refuel', r => {
+    const ix = r.ix;
+    if (lostB6(rw(0x29))) return P.jump(0xFB66, { ix });
+    if (M[at(ix, 0x1B)] < 0xAA) M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] + 5) & 255;
+    const a = (M[at(ix, 0x18)] + 1) & 255;
+    if (a) M[at(ix, 0x18)] = a;
+    return fly(ix);
+  });
+  def(0xD74B, 'land_out', r => {
+    const ix = r.ix;
+    if (lostB6(rw(0x4B))) return P.jump(0xFB66, { ix });
+    if (M[at(ix, 0x1B)]) M[at(ix, 0x1B)]--;
+    M[at(ix, 0x17)] = 8;
+    if (count(ix)) return fly(ix);
+    next(ix);
+    return fly(ix);
+  });
+  def(0xD76D, 'land_turn_on', r => {
+    const ix = r.ix;
+    if (lostLow(rw(0x6D))) return P.jump(0xFB66, { ix });
+    const a = (M[at(ix, 0x0B)] + 4) & 255;
+    M[at(ix, 0x0B)] = a;
+    if (a !== 0x40) return fly(ix);
+    next(ix); M[at(ix, 0x17)] = 0x28; M[at(ix, 0x1F)] = 0x46;
+    return fly(ix);
+  });
+  // land_take_off ($D792): down the runway; with the runway gone it is damaged every fourth pass
+  // ($D7D6) by the island's state, and crashes when it has no more to lose.
+  def(0xD792, 'land_take_off', r => {
+    const ix = r.ix;
+    const s = rw(0x92);
+    if (s.zf && !(M[0xD7D6] = (M[0xD7D6] - 1) & 255)) {
+      M[0xD7D6] = 4;
+      const c = (((~s.a) & 0x0F) >> 2) + 1;
+      const left = M[at(ix, 0x1E)] - c;
+      if (left < 0) return P.jump(0xFB66, { ix });
+      M[at(ix, 0x1E)] = left;
+    }
+    if (count(ix)) return fly(ix);
+    next(ix); M[at(ix, 0x1F)] = 5;
+    return fly(ix);
+  });
+  def(0xD7C2, 'land_climb', r => {
+    const ix = r.ix;
+    M[at(ix, 9)] = (M[at(ix, 9)] - 1) & 255;
+    if (count(ix)) return fly(ix);
+    M[at(ix, 0x1D)] = 0; M[at(ix, 0x19)] &= ~0x40;
+    return fly(ix);
+  });
+  // steer_runway ($D7D7): the heading turned an eighth of the way to the runway's middle.
+  def(0xD7D7, 'steer_runway', r => {
+    const ix = r.ix;
+    const d = (P.bearing_to({ ix, hl: 0xD5BA }).a - M[at(ix, 0x0B)]) & 255;
+    setw(at(ix, 0x0A), (w(at(ix, 0x0A)) + ((d << 24 >> 24) * 32)) & 0xFFFF);
+    return {};
+  });
+
+  // fuel_use ($DA13): fuel (byte $18) used every $1E passes, every $0A once damaged below $1E
+  // (with the damage warning, $E31E, on its timer): one plus an eighth of the speed. A Walrus
+  // standing still uses none unless damaged. Out of fuel it stops, and is lost (6; a Walrus
+  // first gives its warning, $E332, and its bay is marked).
+  def(0xDA13, 'fuel_use', r => {
+    const ix = r.ix;
+    let hl = 0xBB15;
+    if (M[at(ix, 0x0D)] === 0x0C) {
+      hl = 0xBB1E;
+      if (!M[at(ix, 0x15)] && M[at(ix, 0x1E)] >= 0x1E) return {};
+    }
+    const t = (M[at(ix, 0x1C)] - 1) & 255;
+    M[at(ix, 0x1C)] = t;
+    if (!(t & 0x80)) return {};
+    let c = 0x1E;
+    if (M[at(ix, 0x1E)] < 0x1E) {
+      if (P.timer_vehicle({ ix, hl }).cf) P.message({ hl: 0xE31E });
+      c = 0x0A;
+    }
+    M[at(ix, 0x1C)] = c;
+    c = ((P.abs_a({ a: M[at(ix, 0x15)] }).a >> 3) & 0x1F) + 1;
+    const left = M[at(ix, 0x18)] - c;
+    M[at(ix, 0x18)] = left & 255;
+    if (left >= 0) return {};
+    M[at(ix, 0x18)] = 0; M[at(ix, 0x17)] = 0;
+    if (M[at(ix, 0x0D)] === 0x0C) {
+      if (P.timer_vehicle({ ix, hl: 0xBB21 }).cf) P.message({ hl: 0xE332 });
+      M[at(ix, 0x16)] |= 1;
+      if (M[at(ix, 0x1A)] >= 4) return {};
+      M[P.add_a({ hl: 0xBB76, a: M[at(ix, 0x19)] & 3 }).hl] = 2;
+    }
+    M[at(ix, 0x1A)] = 6; M[at(ix, 0x1B)] = 0x0A;
+    return {};
+  });
+  // behind_carrier ($DC58, $DC63, $DC68): a copy of the carrier at $B980 ($DC78), moved by the
+  // carrier's heading ($DCF3 or $DCCB) for the first and last, and the bearing to it.
+  def(0xDC78, 'carrier_copy', () => { P.copy12({ hl: 0xBD20, de: 0xB980 }); return { iy: 0xB980 }; });
+  def(0xDC58, 'carrier_stern', r => { P.carrier_copy({}); P.offset_32({ iy: 0xB980, hl: w(0xB98A) }); return P.bearing({ ix: r.ix, hl: 0xB980 }); });
+  def(0xDC63, 'behind_carrier', r => { P.carrier_copy({}); return P.bearing({ ix: r.ix, hl: 0xB980 }); });
+  def(0xDC68, 'carrier_bow', r => { P.carrier_copy({}); P.offset_7({ iy: 0xB980, hl: w(0xB98A) }); return P.bearing({ ix: r.ix, hl: 0xB980 }); });
+  // park ($DC86): kept on the carrier: its place, height and heading copied ($DCA2), $69 higher,
+  // level.
+  def(0xDC86, 'park', r => {
+    const ix = r.ix;
+    P.on_carrier({ ix });
+    setw(at(ix, 4), (w(at(ix, 4)) + 0x69) & 0xFFFF);
+    M[at(ix, 9)] = 0; M[at(ix, 0x0C)] = 0;
+    return {};
+  });
+  def(0xDCA2, 'on_carrier', r => P.copy11({ hl: 0xBD21, de: at(r.ix, 1) }));
+  // off_stern ($DCAC): a Walrus put down at the carrier's stern: on the carrier at height $1E,
+  // facing the other way, moved back by its heading.
+  def(0xDCAC, 'off_stern', r => {
+    const ix = r.ix;
+    P.on_carrier({ ix });
+    M[at(ix, 4)] = 0x1E;
+    const hl = w(at(ix, 0x0A));
+    M[at(ix, 0x0B)] = ((hl >> 8) + 0x80) & 255;
+    M[at(ix, 9)] = 0; M[at(ix, 0x0C)] = 0;
+    return P.offset_7({ iy: ix, hl });
+  });
+  // offset_7 ($DCCB) and offset_32 ($DCF3): the thing at IY moved by the sine and cosine of the
+  // heading in HL (negated), 7.5 or 32 times.
+  const offset = (iy, hl, f) => {
+    const t = P.trig_fine({ hl: (-hl) & 0xFFFF }).hl;
+    const add = (p, a) => set24(p, (get24(p) + f(a << 24 >> 24)) & 0xFFFFFF);
+    add(at(iy, 1), t & 255);
+    add(at(iy, 6), (-(t >> 8)) & 255);
+    return {};
+  };
+  def(0xDCCB, 'offset_7', r => offset(r.iy, r.hl, v => v * 8 - (v >> 1)));
+  def(0xDCF3, 'offset_32', r => offset(r.iy, r.hl, v => v * 32));
+  // radar_needle ($DD2F): on the carrier's two screens with the radar ($12, $17), the needle at
+  // $B905 pointed at the vehicle being tracked ($B9B7: its number, and bit 7 for a Manta) for
+  // $B9B8 passes, by bank 0's arctangent from the carrier's place ($B724, $B729).
+  def(0xDD2F, 'radar_needle', r => {
+    const ix = r.ix;
+    if (!M[0xB9B8]) return {};
+    if (M[0xB755] !== 0x12 && M[0xB755] !== 0x17) return {};
+    const t = M[0xB9B7];
+    let cf = !!(t & 0x80);
+    if (M[ix] & 8) cf = !cf;
+    if (cf) return {};
+    if ((M[at(ix, 0x19)] & 3) !== (t & 0x7F)) return {};
+    if (!(M[0xB9B8] = (M[0xB9B8] - 1) & 255)) { M[0xB904] = 0; return {}; }
+    const dx = (w(at(ix, 1)) - w(0xB724)) & 0xFFFF, dz = (w(at(ix, 6)) - w(0xB729)) & 0xFFFF;
+    const a = P.far(0, 0xE800, { hl: dx, de: dz }).a;
+    M[0xB905] = (a - M[0xBD2B]) & 255;
+    M[0xB904] = 1;
+    return {};
+  });
+  // radio_range ($E976): a vehicle further than DE from the carrier is out of its radio's range
+  // (6), and while further than HL its bit at $B97E (Walrus) or $B97F (Manta) is set and the
+  // warning ($E308) given on its timer ($BB18 or $BB0F).
+  def(0xE976, 'radio_range', r => {
+    const ix = r.ix;
+    if (P.near_carrier_x({ ix, hl: r.hl }).cf) return { cf: true };
+    if (!P.near_carrier_x({ ix, hl: r.de }).cf) M[at(ix, 0x1A)] = 6;
+    const c = M[at(ix, 0x19)] & 3;
+    let a = 0x80;
+    for (let b = c || 256; b; b--) a = ((a << 1) | (a >> 7)) & 255;
+    let hl = 0xB97E, de = 0xBB18;
+    if (M[ix] & 8) { de = 0xBB0F; hl = 0xB97F; }
+    M[hl] |= a;
+    if (!P.timer_of({ hl: de, a: c }).cf) return {};
+    return P.message({ hl: 0xE308 });
+  });
+  // near_copy ($EC2A): within, for the carrier's copy at $B980, the distance kept at $B739.
+  def(0xEC2A, 'near_copy', r => within(r.ix, get24(0xB981), get24(0xB986), w(0xB739)));
+  // turn_toward ($EB33): the turning (byte $0C) changed to bring the heading round to A: hard
+  // over (two a pass, to 16) when more than $14 off or turning away, else eased so that it
+  // turns as much as it is off.
+  def(0xEB33, 'turn_toward', r => {
+    const ix = r.ix, sg = v => P.sign({ a: v }).a, abs = v => P.abs_a({ a: v }).a;
+    const diff = (r.a - M[at(ix, 0x0B)]) & 255;
+    let c = sg(diff);
+    const d = abs(diff);
+    const apply = c2 => {
+      const b = (c2 + M[at(ix, 0x0C)]) & 255;
+      if (abs(b) < 0x11 || ((c2 ^ b) & 0x80)) M[at(ix, 0x0C)] = b;
+      return {};
+    };
+    if (d < 0x14 && ((sg(M[at(ix, 0x0C)]) ^ c) & 0x80)) {
+      const b = M[at(ix, 0x0C)];
+      c = sg(b);
+      const a = abs(b);
+      if (a === d) return {};
+      if (a < d) return apply(c);
+      return apply((-c) & 255);
+    }
+    return apply((-(c * 2)) & 255);
+  });
+  // any_zero ($EB7C): zero when one of the three bytes at HL is.
+  def(0xEB7C, 'any_zero', r => {
+    for (let k = 0; k < 3; k++) if (!M[(r.hl & 0xFF00) | ((r.hl + k) & 255)]) return { zf: true, a: 0 };
+    return { zf: false, a: 0 };
+  });
+  // carrier_steady ($EB85): carry when the carrier is going forward under $0D and turning under
+  // 3; else why not: $DE8D (going astern), $DE99 (too fast), $DE9D (turning).
+  def(0xEB85, 'carrier_steady', () => {
+    const s = M[0xBD35];
+    const no = hl => { const q = P.message({ hl }); return { a: q.a, cf: false, iy: 0xBD20 }; };
+    if (s & 0x80) return no(0xDE8D);
+    if (s >= 0x0D) return no(0xDE99);
+    if (P.abs_a({ a: M[0xBD2C] }).a >= 3) return no(0xDE9D);
+    return { cf: true, iy: 0xBD20 };
+  });
+  // climb_toward ($EBB2): the pitch (byte 9) changed a step to bring the height to DE, to no
+  // more than 4 either way, and levelled within $0A.
+  def(0xEBB2, 'climb_toward', r => {
+    const ix = r.ix, h = w(at(ix, 4)), sg = v => P.sign({ a: v }).a;
+    const below = h < r.de;
+    let d = (h - r.de) & 0xFFFF;
+    if (d & 0x8000) d = (-d) & 0xFFFF;
+    if (d < 0x0A) {
+      const s = sg(M[at(ix, 9)]);
+      if (s) M[at(ix, 9)] = (M[at(ix, 9)] - (s << 24 >> 24)) & 255;
+      return {};
+    }
+    const b = below ? 0xFF : 1;
+    const c = (b + M[at(ix, 9)]) & 255;
+    const s = sg(c);
+    if (s && !((s ^ b) & 0x80) && P.abs_a({ a: c }).a >= 5) return {};
+    M[at(ix, 9)] = c;
+    return {};
+  });
+  // The orders a vehicle is given in its slot (the table at $D3F8): 0 follow the carrier
+  // ($EC95), 1 hold ($EC9B), 2 go to the place in the slot ($ECE8). Carry when the move is to
+  // change speed as well.
+  def(0xEC95, 'order_follow', r => {
+    const a = P.carrier_stern({ ix: r.ix }).a;
+    return P.order_steer({ ix: r.ix, a });
+  });
+  def(0xEC9B, 'order_hold', r => {
+    const ix = r.ix;
+    M[at(ix, 0x19)] &= ~0x40;
+    if (M[ix] & 8) {
+      P.climb_toward({ ix, de: P.table_get({ hl: 0xB8DB, a: M[at(ix, 0x19)] & 3 }).hl });
+      const c = M[at(ix, 0x0C)], a = P.abs_a({ a: c }).a;
+      if (a === 0x18) return { cf: false };
+      let s = P.sign({ a: a < 0x18 ? c : (-c) & 255 }).a;
+      if (!s) s = 1;
+      M[at(ix, 0x0C)] = (s + c) & 255;
+      return { cf: false };
+    }
+    M[at(ix, 0x17)] = 0;
+    const s = P.sign({ a: (-M[at(ix, 0x0C)]) & 255 }).a;
+    if (s) M[at(ix, 0x0C)] = (s + M[at(ix, 0x0C)]) & 255;
+    return { cf: true };
+  });
+  def(0xECE8, 'order_go', r => {
+    const ix = r.ix, slot = r.de, air = !!(M[ix] & 8);
+    let a;
+    if (!P.within({ ix, hl: slot, de: air ? 0x0BB8 : 0x03E8 }).cf) {
+      a = M[P.add_a({ hl: air ? 0xB8E2 : 0xB8E5, a: M[at(ix, 0x19)] & 3 }).hl];
+    } else if (air) {
+      a = 0x14;
+      if (P.within({ ix, hl: slot, de: 0x64 }).cf && M[at(ix, 0x15)] < 0x15) { M[slot] = 1; return P.order_hold({ ix }); }
+    } else {
+      a = 0x0A;
+      if (P.within({ ix, hl: slot, de: 0x32 }).cf && M[at(ix, 0x15)] < 0x0B) { M[slot] = 1; return P.order_hold({ ix }); }
+    }
+    M[at(ix, 0x17)] = a;
+    return P.order_steer({ ix, a: P.bearing_to({ ix, hl: slot }).a });
+  });
+  // order_steer ($ED4D): turned towards heading A, and a flying vehicle brought to its height
+  // ($B8DB).
+  def(0xED4D, 'order_steer', r => {
+    const ix = r.ix;
+    P.turn_toward({ ix, a: r.a });
+    if (M[ix] & 8) P.climb_toward({ ix, de: P.table_get({ hl: 0xB8DB, a: M[at(ix, 0x19)] & 3 }).hl });
+    return { cf: true };
+  });
+
+  // walrus_turn ($D7FC), kind $0C: a Walrus. Byte $19 bit 7 (set while it lines up to come
+  // aboard) cleared each pass; by its state: 0 in its bay, kept at the stern ($DCAC); 1 going down
+  // the ramp for a count, then out in the water (2, message $DE77); 2 driving clear; 3 driving
+  // under orders (the table at $D894) or by hand ($D879); 4 coming home ($D89E); 5 up the ramp
+  // ($D93B); 6 and on, stranded: lost ($FB66) unless still afloat (byte $16 bit 0), when it slows
+  // to a stop. Out of its bay it may lose the radio ($E976) and uses fuel ($DA13).
+  def(0xD7FC, 'walrus_turn', r => {
+    const ix = r.ix;
+    M[at(ix, 0x19)] &= 0x7F;
+    const st = M[at(ix, 0x1A)] & 0x0F;
+    if (!st) return P.off_stern({ ix });
+    P.radio_range({ ix, hl: 0x2328, de: 0x2EE0 });
+    P.radar_needle({ ix });
+    if (st === 1) {
+      if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return P.off_stern({ ix });
+      M[at(ix, 0x1A)] = 2; M[at(ix, 0x1B)] = 0x0A;
+      M[ix] &= ~2;
+      M[P.add_a({ hl: 0xBB76, a: M[at(ix, 0x19)] & 3 }).hl] = 2;
+      M[0xB901] = 0x0F;
+      return P.message({ hl: 0xDE77 });
+    }
+    P.fuel_use({ ix });
+    if (st === 2) {
+      P.walrus_drive({ ix });
+      if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return {};
+      M[at(ix, 0x1A)] = 3; M[at(ix, 0x19)] &= ~0x40;
+      return {};
+    }
+    if (st === 3) {
+      const v = M[at(ix, 0x19)];
+      if (!(v & 0x20)) return P.walrus_drive({ ix });
+      const de = P.slot_entry({ hl: 0xB873, a: v }).hl;
+      const q = P.dispatch({ hl: 0xD894, a: M[de], ix, de });
+      if (!q.cf) return P.move({ ix });
+      return P.walrus_drive({ ix });
+    }
+    if (st === 4) return P.walrus_home({ ix });
+    if (st === 5) return P.walrus_board({ ix });
+    if (!(M[at(ix, 0x16)] & 1)) return P.jump(0xFB66, { ix });
+    if (!M[at(ix, 0x15)]) return {};
+    M[at(ix, 0x17)] = 0;
+    return P.fly({ ix });
+  });
+  // walrus_drive ($D879): driving: held to $10 going forward in open water (further than $B04
+  // from the island), then the speed and place moved on.
+  def(0xD879, 'walrus_drive', r => {
+    const ix = r.ix, s = M[at(ix, 0x15)];
+    if (!(s & 0x80) && s >= 0x10 && !P.near_island_b04({ ix }).cf) P.speed_cap({ ix, c: 0x10 });
+    return P.fly({ ix });
+  });
+  // walrus_home ($D89E), state 4: to the carrier's stern ($DC68): $18 further than $3E8, $0C
+  // nearer; within $96 lined up (bit 7 of byte $19) at the carrier's speed and 3, to $17; within
+  // $0F it comes aboard once a bay is free ($BB77) and the carrier is steady, else it waits.
+  def(0xD89E, 'walrus_home', r => {
+    const ix = r.ix;
+    M[0xD8C2] = P.carrier_bow({ ix }).a;
+    let speed;
+    setw(0xB739, 0x96);
+    if (!P.near_copy({ ix }).cf) {
+      setw(0xB739, 0x3E8);
+      speed = P.near_copy({ ix }).cf ? 0x0C : 0x18;
+    } else {
+      M[at(ix, 0x19)] |= 0x80;
+      setw(0xB739, 0x0F);
+      if (!P.near_copy({ ix }).cf) {
+        speed = (P.abs_a({ a: M[0xBD35] }).a + 3) & 255;
+        if (speed >= 0x18) speed = 0x17;
+      } else {
+        if (P.any_zero({ hl: 0xBB77 }).zf || !P.carrier_steady({}).cf) return P.walrus_wait({ ix });
+        M[at(ix, 0x1A)] = 5;
+        M[P.add_a({ hl: 0xBB76, a: M[at(ix, 0x19)] & 3 }).hl] = 0;
+        M[at(ix, 0x15)] = 0;
+        return {};
+      }
+    }
+    M[at(ix, 0x17)] = speed;
+    P.turn_toward({ ix, a: M[0xD8C2] });
+    return P.walrus_drive({ ix });
+  });
+  // walrus_wait ($D90F): told to wait (3), at $0A, its order cleared, message $DE7E.
+  def(0xD90F, 'walrus_wait', r => {
+    const ix = r.ix;
+    M[at(ix, 0x1A)] = 3;
+    M[at(ix, 0x19)] &= ~0x40;
+    const c = M[at(ix, 0x19)];
+    M[P.add_a({ hl: 0xBB76, a: c & 3 }).hl] = 2;
+    M[at(ix, 0x17)] = 0x0A;
+    M[P.slot_entry({ hl: 0xB873, a: c }).hl] = 0;
+    return P.message({ hl: 0xDE7E });
+  });
+  // walrus_board ($D93B), state 5: held at the stern while it turns a step a pass to face the
+  // carrier's way round; then in its bay (0, bit 1 of byte 0 set).
+  def(0xD93B, 'walrus_board', r => {
+    const ix = r.ix;
+    if (!P.carrier_steady({}).cf) return P.walrus_wait({ ix });
+    const c = M[at(ix, 0x0B)];
+    M[at(ix, 0x15)] = 0; M[at(ix, 0x17)] = 0;
+    P.off_stern({ ix });
+    const d = (c - M[0xBD2B] + 0x80) & 255;
+    if (d) { M[at(ix, 0x0B)] = (c - P.sign({ a: d }).a) & 255; return {}; }
+    M[at(ix, 0x1A)] = 0;
+    M[ix] |= 2;
+    M[0xB901] = 0;
+    return {};
+  });
+
+  // shot_turn ($D989), kind $0D: a shot, gone after $28 passes, flown on ($D9F1).
+  def(0xD989, 'shot_turn', r => {
+    const ix = r.ix, n = (M[at(ix, 0x1B)] + 1) & 255;
+    M[at(ix, 0x1B)] = n;
+    if (n === 0x28) { M[ix] &= ~1; return {}; }
+    return P.shot_fly({ ix });
+  });
+  // missile_turn ($D999), kind $10: a missile, spinning ($EC a pass), exploding after $32
+  // passes. While its target (bytes $16, $17) is still there and the kind it was ($1F), it
+  // turns towards it, four a pass or straight on when within three, and pitches a step towards
+  // it ($F35E); otherwise it forgets it. Then flown on ($D9F1).
+  def(0xD999, 'missile_turn', r => {
+    const ix = r.ix;
+    M[at(ix, 0x0C)] = (M[at(ix, 0x0C)] + 0xEC) & 255;
+    const n = (M[at(ix, 0x1B)] + 1) & 255;
+    M[at(ix, 0x1B)] = n;
+    if (n === 0x32) return P.jump(0xFB66, { ix });
+    const t = M[at(ix, 0x17)];
+    if (t !== 0xFF && t !== 0) {
+      const q = P.target_alive({ ix });
+      if (!q.zf) { M[at(ix, 0x16)] = 0; M[at(ix, 0x17)] = 0; }
+      else {
+        const b = P.bearing({ ix, hl: q.hl }).a;
+        const c = (b - M[at(ix, 0x0B)]) & 255;
+        let a, cf;
+        if (P.abs_a({ a: c }).a < 3) { a = b; cf = true; }
+        else { const v = ((P.sign({ a: c }).a * 4) & 255) + M[at(ix, 0x0B)]; a = v & 255; cf = v > 255; }
+        M[at(ix, 0x0B)] = a;
+        const p = P.aim_pitch({ ix, iy: q.iy, cf }).a;
+        M[at(ix, 9)] = (P.sign({ a: (p - M[at(ix, 9)]) & 255 }).a + M[at(ix, 9)]) & 255;
+      }
+    }
+    return P.shot_fly({ ix });
+  });
+  // shot_fly ($D9F1): moved twice, checked against the other things between; at the sea or the
+  // ground it is gone ($DA07).
+  def(0xD9F1, 'shot_fly', r => {
+    const ix = r.ix;
+    if (P.travel({ ix }).sf) return P.shot_down({ ix });
+    P.jump(0xF4CF, { ix });
+    if (!(M[ix] & 1)) return {};
+    if (!P.travel({ ix }).sf) return {};
+    return P.shot_down({ ix });
+  });
+  // shot_down ($DA07): a shot or missile that came down: over the island it may hit the runway
+  // ($E45F); then it explodes.
+  def(0xDA07, 'shot_down', r => {
+    if (P.near_island_b04({ ix: r.ix }).cf) P.jump(0xE45F, { ix: r.ix });
+    return P.jump(0xFB66, { ix: r.ix });
+  });
+  // target_alive ($F347): zero when the thing at bytes $16, $17 is in use and still of the kind
+  // in byte $1F; IY and HL it.
+  def(0xF347, 'target_alive', r => {
+    const ix = r.ix, hl = w(at(ix, 0x16));
+    if (!(M[hl] & 1)) return { zf: false, a: 1, hl };
+    if (M[at(hl, 0x0D)] === M[at(ix, 0x1F)]) return { zf: true, a: M[at(hl, 0x0D)], hl, iy: hl };
+    return { zf: false, a: 1, hl, iy: hl };
+  });
+  // aim_pitch ($F35E): the angle up to the thing at IY (aimed at the height of its middle for
+  // kinds 3 to 7, by the table at $B9C2): its distance taken as the longer of x and z and half
+  // the shorter, and bank 0's arctangent. The subtractions take in the carry they are given.
+  def(0xF35E, 'aim_pitch', r => {
+    const ix = r.ix, iy = r.iy;
+    let c = r.cf ? 1 : 0;
+    const sub = (x, y) => { const d = x - y - c; c = d < 0 ? 1 : 0; return d & 0xFFFF; };
+    let dx = sub(w(at(ix, 1)), w(at(iy, 1)));
+    if (dx & 0x8000) dx = (-dx) & 0xFFFF;
+    let dz = sub(w(at(ix, 6)), w(at(iy, 6)));
+    if (dz & 0x8000) dz = (-dz) & 0xFFFF;
+    const lo = Math.min(dx, dz), hi = dz < dx ? dx : dz;
+    const de = ((lo >> 1) + hi) & 0xFFFF;
+    let bc = w(at(iy, 4));
+    const k = M[at(iy, 0x0D)];
+    if (k >= 8) c = 0;
+    else if (k < 3) c = 1;
+    else { const t = P.table_get({ hl: 0xB9C2, a: k - 3 }).hl + bc; c = t > 0xFFFF ? 1 : 0; bc = t & 0xFFFF; }
+    const hl = sub(w(at(ix, 4)), bc);
+    return P.far(0, 0xE800, { hl, de, bc });
+  });
+  // travel ($F3DE): moved along its heading and climb, the height lowered by the climb; the sign
+  // flag set when the height goes below 0.
+  def(0xF3DE, 'travel', r => {
+    const ix = r.ix;
+    const v = P.velocity({ ix });
+    P.step_by({ ix, hl: v.hl, de: v.de });
+    const h = (w(at(ix, 4)) - (v.bc & 0xFFFF)) & 0xFFFF;
+    setw(at(ix, 4), h);
+    return { sf: !!(h & 0x8000), a: h >> 8 };
+  });
+
   // vehicle_halt ($D326): the thing at IX told to stop: bits 6 and 5 of byte $19 set, bit 4
   // cleared; and unless the view is frozen ($A76E bit 0) the pointer drawn again when the
   // screen showing it is up (the carrier's at $B755 5, a Walrus's at $14, a Manta's at $0F).

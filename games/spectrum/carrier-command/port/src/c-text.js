@@ -202,8 +202,11 @@ G.text = function (P) {
     const a = M[hl] & 0x7F;
     if (a) return { a, hl, zf: false, cf: false };
     M[hl] = 0x78;
-    return P.sfx_9051(Object.assign({}, r, { cf: true, hl }));
+    P.sfx_9051({});
+    return { a: 0, hl, zf: true, cf: true };
   };
+  // timer_of ($AC8C): the same for the countdown A bytes on from HL.
+  P.def(0xAC8C, 'timer_of', r => timer(P.add_a({ hl: r.hl, a: r.a }).hl, r));
   P.def(0xAC87, 'timer_vehicle', r => {
     const q = P.add_a({ hl: r.hl, a: M[(r.ix + 0x19) & 0xFFFF] & 3 });
     return timer(q.hl, r);

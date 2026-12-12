@@ -330,10 +330,11 @@ G.ui = function (P) {
     return { a: 0x0E, zf: true, bc: 0xBFFD };
   });
   // The effects: each starts a countdown that sound_effects plays out, keeping every register.
+  // sfx_904C loads $60 but its JR lands one byte short, on sfx_9051's LD A,$40, so it starts $40.
   for (const [a, name, at, v] of [[0x8FFA, 'sfx_8FFA', 0xB9FC, 0x1F], [0x9002, 'sfx_9002', 0xB9FB, 0x11],
     [0x9007, 'sfx_9007', 0xB9FB, 0x23], [0x900F, 'sfx_900F', 0xB9FA, 0x1E], [0x901F, 'sfx_901F', 0xB9F2, 0x01],
     [0x9024, 'sfx_click', 0xB9F2, 0x12], [0x902C, 'sfx_902C', 0xB9F3, 0x20], [0x9034, 'sfx_9034', 0xB9F4, 0x80],
-    [0x903C, 'sfx_903C', 0xB9F5, 0x07], [0x9044, 'sfx_9044', 0xB9F6, 0x1E], [0x904C, 'sfx_904C', 0xB9FD, 0x60],
+    [0x903C, 'sfx_903C', 0xB9F5, 0x07], [0x9044, 'sfx_9044', 0xB9F6, 0x1E], [0x904C, 'sfx_904C', 0xB9FD, 0x40],
     [0x9051, 'sfx_9051', 0xB9FD, 0x40]]) {
     P.def(a, name, () => { M[at] = v; return {}; });
   }

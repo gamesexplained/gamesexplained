@@ -6,7 +6,9 @@
 const { check } = require('./check.js');
 
 const N = +(process.argv[2] || 300);
-const from = { from: 0xC3F6, fromBank: 3, bank: 6, per: 6, cases: N };
+// $F52C holds the stack pointer the collisions ($F4CF) save to escape by: the port's stack is not
+// the game's, so it is left out as lockstep.js leaves it out.
+const from = { from: 0xC3F6, fromBank: 3, bank: 6, per: 6, cases: N, ignore: [[0xF52C, 0xF52D]] };
 const fill = (S, a, b, rnd, mask = 255) => { for (let x = a; x < b; x++) S.M[x] = rnd(256) & mask; };
 
 let bad = 0;
@@ -120,4 +122,89 @@ run({ name: 'thing_new', setup: (S, rnd) => {
   S.regs.ix = [0xBD20, 0xBDC0, 0xBE00][rnd(3)];
   S.M[0xB8F9] = 0x20 * rnd(8); S.M[0xB8FA] = 0xBD;
 } });
+
+// a vehicle on the deck: up the lift, round the deck, back down
+run({ name: 'deck_turn', setup: (S, rnd) => {
+  const ix = 0xBFC0 + 0x20 * rnd(2);
+  S.regs.ix = ix; S.M[ix] = 1; S.M[ix + 0x0D] = 9; S.M[ix + 0x19] = rnd(4); S.M[ix + 0x1A] = rnd(4); S.M[ix + 0x1B] = rnd(20);
+  S.M[0xB972] = rnd(2); S.M[0xB973] = rnd(2); S.M[0xB97D] = rnd(3);
+  const pos = () => [rnd(256), rnd(256), (rnd(0x30) - 0x18) & 255, (rnd(0x50) - 0x28) & 255][rnd(4)];
+  for (const a of [0xB975, 0xB977, 0xB979, 0xB97B]) { S.M[a] = pos(); S.M[a + 1] = pos(); }
+  if (rnd(3) === 0) { S.M[0xB979] = S.M[0xB975]; S.M[0xB97A] = S.M[0xB976]; }
+  if (rnd(3) === 0) { S.M[0xB975] = 0; S.M[0xB976] = (-(((S.M[ix + 0x19] & 3) ^ 3) * 6 + 0x20)) & 255; }
+  S.M[0xBD2A] = rnd(256); S.M[0xBD2B] = rnd(256);
+} });
+
+// a Manta: in its bay, lifting off, flying under orders, coming home, landing on deck or on a
+// runway
+const mantaSetup = (S, rnd) => {
+  const ix = 0xBDA0 + 0x20 * rnd(17);
+  S.regs.ix = ix; S.M[ix] = 9; S.M[ix + 0x0D] = 0x0A;
+  S.M[ix + 0x19] = (rnd(4) ? 0x20 : 0) | (rnd(2) ? 0x40 : 0) | (1 + rnd(3)); S.M[ix + 0x1A] = rnd(8);
+  S.M[ix + 0x1B] = rnd(3) ? 1 + rnd(4) : rnd(256); S.M[ix + 0x1C] = rnd(3) ? 1 : rnd(256); S.M[ix + 0x1D] = rnd(3) ? rnd(11) | (rnd(2) ? 0x80 : 0) : 0;
+  S.M[ix + 0x1E] = rnd(256); S.M[ix + 0x18] = rnd(3) ? rnd(256) : rnd(3); S.M[ix + 0x1F] = 1 + rnd(3); S.M[ix + 0x16] = rnd(256);
+  S.M[ix + 0x15] = rnd(4) ? rnd(0x40) : rnd(256); S.M[ix + 0x17] = rnd(0x60); S.M[ix + 9] = rnd(3) ? rnd(8) : rnd(256);
+  S.M[ix + 0x0B] = [0xC0, 0x80, 0x40, 0, rnd(256)][rnd(5)]; S.M[ix + 0x0C] = rnd(3) ? (rnd(9) - 4) & 255 : rnd(256);
+  // near the carrier, its runway's end, or anywhere
+  const where = rnd(3);
+  const base = where === 0 ? 0xBD21 : 0xBD01;
+  for (let i = 0; i < 8; i++) S.M[ix + 1 + i] = S.M[base + i];
+  const shift = [0, 0x20, 0x100, 0x1000, 0x8000][rnd(5)];
+  const x = (S.M[ix + 1] | S.M[ix + 2] << 8 | S.M[ix + 3] << 16) + (where === 1 ? 0xCE4 : 0) + (rnd(2) ? 1 : -1) * rnd(shift + 1);
+  const z = (S.M[ix + 6] | S.M[ix + 7] << 8 | S.M[ix + 8] << 16) + (where === 1 ? 0x8F2 : 0) + (rnd(2) ? 1 : -1) * rnd(shift + 1);
+  put24(S, ix + 1, x); put24(S, ix + 6, z);
+  S.M[ix + 4] = rnd(256); S.M[ix + 5] = rnd(3);
+  for (let i = 0; i < 6; i++) S.M[0xD5BB + i] = S.M[0xBD01 + (i < 3 ? i : i + 2)] + (i === 3 ? 0xF2 : i === 4 ? 8 : 0);
+  const n = S.M[ix + 0x19] & 3, slot = 0xB888 + 7 * (n - 1);
+  S.M[slot] = rnd(3); for (let i = 1; i < 7; i++) S.M[slot + i] = S.M[ix + (i < 4 ? i : i + 2)] + (i === 2 || i === 5 ? rnd(8) - 4 : 0);
+  const isl = 0xBC00 + 8 * rnd(32); S.M[0xB95A] = isl & 255; S.M[0xB95B] = 0xBC; S.M[isl + 3] = rnd(256); S.M[isl + 5] = rnd(256);
+  S.M[0xD7D6] = 1 + rnd(4); S.M[0xBB7A] = rnd(3); S.M[0xBB7B] = rnd(3); S.M[0xBB7C] = rnd(3);
+  S.M[0xBD35] = rnd(3) ? rnd(0x10) : rnd(256); S.M[0xBD2C] = rnd(3) ? (rnd(5) - 2) & 255 : rnd(256);
+  S.M[0xB9B8] = rnd(3); S.M[0xB9B7] = rnd(4) | (rnd(2) ? 0x80 : 0); S.M[0xB755] = [0x12, 0x17, 5][rnd(3)]; S.M[0xB990] = rnd(3) ? 0 : 1;
+};
+run({ name: 'manta_turn', setup: mantaSetup });
+const walrusSetup = (S, rnd) => {
+  const ix = 0xBDA0 + 0x20 * rnd(17);
+  S.regs.ix = ix; S.M[ix] = 1 | (rnd(2) ? 2 : 0); S.M[ix + 0x0D] = 0x0C;
+  S.M[ix + 0x19] = (rnd(4) ? 0x20 : 0) | (rnd(2) ? 0x40 : 0) | (rnd(4) ? 0x80 : 0) | (1 + rnd(3)); S.M[ix + 0x1A] = rnd(8);
+  S.M[ix + 0x1B] = rnd(3) ? 1 + rnd(4) : rnd(256); S.M[ix + 0x1C] = rnd(3) ? 1 : rnd(256); S.M[ix + 0x1D] = rnd(256);
+  S.M[ix + 0x1E] = rnd(256); S.M[ix + 0x18] = rnd(3) ? rnd(256) : rnd(3); S.M[ix + 0x1F] = rnd(256); S.M[ix + 0x16] = rnd(256);
+  S.M[ix + 0x15] = rnd(4) ? rnd(0x20) : rnd(256); S.M[ix + 0x17] = rnd(0x20); S.M[ix + 9] = rnd(3) ? 0 : rnd(256);
+  S.M[ix + 0x0B] = [0xC0, 0x80, 0x40, 0, rnd(256)][rnd(5)]; S.M[ix + 0x0C] = rnd(3) ? (rnd(9) - 4) & 255 : rnd(256);
+  // at the carrier, near its stern, by the island, or anywhere
+  const where = rnd(4);
+  const base = where === 2 ? 0xBD01 : 0xBD21;
+  for (let i = 0; i < 8; i++) S.M[ix + 1 + i] = S.M[base + i];
+  const shift = [0, 0x8, 0x20, 0x100, 0x1000, 0x8000][rnd(6)];
+  const x = (S.M[ix + 1] | S.M[ix + 2] << 8 | S.M[ix + 3] << 16) + (rnd(2) ? 1 : -1) * rnd(shift + 1);
+  const z = (S.M[ix + 6] | S.M[ix + 7] << 8 | S.M[ix + 8] << 16) + (rnd(2) ? 1 : -1) * rnd(shift + 1);
+  put24(S, ix + 1, x); put24(S, ix + 6, z);
+  S.M[ix + 4] = 0; S.M[ix + 5] = 0;
+  const n = S.M[ix + 0x19] & 3, slot = 0xB873 + 7 * (n - 1);
+  S.M[slot] = rnd(3); for (let i = 1; i < 7; i++) S.M[slot + i] = S.M[ix + (i < 4 ? i : i + 2)] + (i === 2 || i === 5 ? rnd(8) - 4 : 0);
+  S.M[0xBB77] = rnd(3); S.M[0xBB78] = rnd(3); S.M[0xBB79] = rnd(3); S.M[0xBB76] = rnd(3);
+  S.M[0xBD35] = rnd(3) ? rnd(0x10) : rnd(256); S.M[0xBD2C] = rnd(3) ? (rnd(5) - 2) & 255 : rnd(256);
+  S.M[0xBD2B] = rnd(256); S.M[0xB9B8] = rnd(3); S.M[0xB990] = rnd(3) ? 0 : 1;
+};
+run({ name: 'walrus_turn', setup: walrusSetup });
+const shotSetup = kind => (S, rnd) => {
+  const ix = 0xBDA0 + 0x20 * rnd(17);
+  S.regs.ix = ix; S.M[ix] = 9; S.M[ix + 0x0D] = kind;
+  S.M[ix + 0x1B] = rnd(3) ? [0x27, 0x31, 0x26, 0x30][rnd(4)] : rnd(0x40);
+  S.M[ix + 0x0C] = rnd(256); S.M[ix + 0x15] = rnd(3) ? 0x30 + rnd(0x20) : rnd(256);
+  S.M[ix + 9] = rnd(3) ? (rnd(0x20) - 0x10) & 255 : rnd(256); S.M[ix + 0x0B] = rnd(256); S.M[ix + 0x0A] = rnd(256);
+  // a target among the things, of the kind it was or not, or none
+  const t = 0xBD00 + 0x20 * rnd(24), how = rnd(4);
+  S.M[ix + 0x16] = how === 0 ? 0 : t & 255; S.M[ix + 0x17] = how === 0 ? [0, 0xFF][rnd(2)] : t >> 8;
+  S.M[ix + 0x1F] = rnd(3) ? S.M[t + 0x0D] : rnd(0x15);
+  if (rnd(4) === 0) S.M[t] &= 0xFE;
+  const base = rnd(2) ? t + 1 : 0xBD21;
+  for (let i = 0; i < 8; i++) S.M[ix + 1 + i] = S.M[base + i];
+  const shift = [0x20, 0x100, 0x1000, 0x8000][rnd(4)];
+  put24(S, ix + 1, (S.M[ix + 1] | S.M[ix + 2] << 8 | S.M[ix + 3] << 16) + (rnd(2) ? 1 : -1) * rnd(shift + 1));
+  put24(S, ix + 6, (S.M[ix + 6] | S.M[ix + 7] << 8 | S.M[ix + 8] << 16) + (rnd(2) ? 1 : -1) * rnd(shift + 1));
+  S.M[ix + 4] = rnd(256); S.M[ix + 5] = rnd(3) ? rnd(4) : rnd(256);
+};
+run({ name: 'shot_turn', setup: shotSetup(0x0D) });
+run({ name: 'missile_turn', setup: shotSetup(0x10) });
 process.exitCode = bad ? 1 : 0;

@@ -125,6 +125,14 @@ function check(o) {
     const sk = skip.slice();
     sk.fill(1, Math.max(0x4000, A.sp - 0x100), Math.min(0x10000, A.sp + 2));
     let rA, rB, eA = null, eB = null;
+    if (process.env.GAMEPCS) {
+      const { CPU } = require(path.join(lib.ROOT, 'kit/spectrum/z80.js'));
+      const want = new Set(process.env.GAMEPCS.split(',').map(x => parseInt(x, 16)));
+      const st = CPU.prototype.step;
+      CPU.prototype.step = function () { if (want.has(this.pc)) console.log('    game at ' + A.P.key(A.mem.paged, this.pc) + ' a=' + this.a.toString(16) + ' hl=' + ((this.h << 8) | this.l).toString(16) + ' ix=' + this.ix.toString(16)); return st.call(this); };
+      try { rA = A.P.at(address, Object.assign({}, A.regs)); } catch (e) { eA = e; }
+      CPU.prototype.step = st;
+    } else
     try { rA = A.P.at(address, Object.assign({}, A.regs)); } catch (e) { eA = e; }
     try {
       const name = o.name || B.P.nameAt(address);
