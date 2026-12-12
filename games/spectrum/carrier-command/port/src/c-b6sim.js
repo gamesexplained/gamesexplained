@@ -735,6 +735,27 @@ G.bank6sim = function (P) {
 
   // thing_new ($DA9A): the thing at IY made kind A, in use, its orders and side cleared, and the
   // kinds from 8 set up by the table at $DAB2.
+  // The set-ups by kind (bytes of the thing at IY; byte $15 is its speed):
+  // new_debris ($DACC): kind 8, debris: flying (bit 3), byte $1B 1, a height below 0 made 0.
+  // new_on_deck ($DAE2): kinds 9 and 14, a vehicle on the carrier's deck: its number (C) in
+  // byte $19, height $23, byte $1A 0 and $1E $FA.
+  // new_manta ($DAF6): kind 10, a Manta: flying, its number in byte $19 with bits 5 and 6,
+  // bytes $1A, $15 and $17 0, $1E 1, and its route's slot cleared ($B888).
+  // new_plane ($DB1F): kind 11, the enemy's aircraft: flying, speed the byte at $BD94 (0 when
+  // negative) + 8, height $96, byte $18 $64, $1E $32, $1C $14, and in byte $19 2 or 3 at random.
+  // new_walrus ($DB5B): kind 12, a Walrus: as the Manta, not flying, $1E $64, its slot at $B873.
+  // new_shot ($DB80): kind 13, a shell: flying, speed $59, byte $1A from $B737, $1D $40.
+  // new_turret ($DB9B): kind 15: its number in byte $19, height $14, byte $1B $0A, $1D $80, $1E
+  // $64, its heading a quarter turn by its number, and byte $18 of the thing at IX 5.
+  // new_missile ($DBC5): kind 16, a missile: flying, speed $4B, bytes $1B, $16 and $17 0, bit 0
+  // of byte $19 set, $1E 3.
+  // new_bomb ($DBE2): kind 17: byte $1A $F6, speed that of the thing at $B8F9 + $32 (at most
+  // $7F), and a sound ($900F).
+  // new_flare ($DC02): kind 18: speed $32, byte $1B 0, $1E 1.
+  // new_pod ($DC0F): kind 19: byte $19 from $B738, speed $1E, turned a quarter, byte $1C $32, the
+  // firer's byte $1B cleared, and a sound ($900F).
+  // new_drone ($DC30): kind 20, a drone: flying, byte $19 from C and B, speed $14, $1E $1E, $1C
+  // 7, $18 $FA.
   def(0xDA9A, 'thing_new', r => {
     const iy = r.iy;
     M[at(iy, 0x0D)] = r.a; M[iy] = 1; M[at(iy, 0x19)] = 0; M[at(iy, 0x1D)] = 0;
@@ -742,14 +763,14 @@ G.bank6sim = function (P) {
     return P.dispatch(Object.assign({}, r, { hl: 0xDAB2, a: r.a - 8 }));
   });
   const flies = iy => { M[iy] |= 8; };
-  def(0xDACC, 'new_8', r => {
+  def(0xDACC, 'new_debris', r => {
     const iy = r.iy;
     flies(iy);
     M[at(iy, 0x1B)] = 1;
     if (M[at(iy, 5)] & 0x80) { M[at(iy, 5)] = 0; M[at(iy, 4)] = 0; }
     return {};
   });
-  def(0xDAE2, 'new_boat', r => {
+  def(0xDAE2, 'new_on_deck', r => {
     const iy = r.iy;
     M[at(iy, 0x1A)] = 0; M[at(iy, 0x19)] = r.c; M[at(iy, 4)] = 0x23; M[at(iy, 5)] = 0; M[at(iy, 0x1E)] = 0xFA;
     return {};
@@ -761,7 +782,7 @@ G.bank6sim = function (P) {
     M[P.slot_entry({ hl: 0xB888, a: r.c }).hl] = 0;
     return { a: (r.c - 1) & 255, hl: 0xB80C };
   });
-  def(0xDB1F, 'new_drone', r => {
+  def(0xDB1F, 'new_plane', r => {
     const iy = r.iy;
     flies(iy);
     M[at(iy, 0x1A)] = 0; M[at(iy, 0x1B)] = 0;
@@ -779,13 +800,13 @@ G.bank6sim = function (P) {
     M[P.slot_entry({ hl: 0xB873, a: r.c }).hl] = 0;
     return { a: (r.c - 1) & 255, hl: 0xB800 };
   });
-  def(0xDB80, 'new_13', r => {
+  def(0xDB80, 'new_shot', r => {
     const iy = r.iy;
     flies(iy);
     M[at(iy, 0x15)] = 0x59; M[at(iy, 0x1B)] = 0; M[at(iy, 0x1A)] = M[0xB737]; M[at(iy, 0x1D)] = 0x40; M[at(iy, 0x1E)] = 1;
     return {};
   });
-  def(0xDB9B, 'new_15', r => {
+  def(0xDB9B, 'new_turret', r => {
     const iy = r.iy;
     M[at(iy, 0x19)] = r.c; M[at(iy, 4)] = 0x14; M[at(iy, 5)] = 0; M[at(iy, 0x1A)] = 0; M[at(iy, 0x1B)] = 0x0A;
     M[at(r.ix, 0x18)] = 5;
@@ -801,7 +822,7 @@ G.bank6sim = function (P) {
     M[at(iy, 0x19)] |= 1; M[at(iy, 0x1E)] = 3;
     return {};
   });
-  def(0xDBE2, 'new_17', r => {
+  def(0xDBE2, 'new_bomb', r => {
     const iy = r.iy;
     M[at(iy, 0x1A)] = 0xF6; M[at(iy, 0x1B)] = 0; M[at(iy, 0x1E)] = 1;
     const ix = w(0xB8F9);
@@ -810,12 +831,12 @@ G.bank6sim = function (P) {
     M[at(iy, 0x15)] = a;
     return Object.assign(P.jump(0x900F, {}), { ix });
   });
-  def(0xDC02, 'new_18', r => {
+  def(0xDC02, 'new_flare', r => {
     const iy = r.iy;
     M[at(iy, 0x15)] = 0x32; M[at(iy, 0x1B)] = 0; M[at(iy, 0x1E)] = 1;
     return {};
   });
-  def(0xDC0F, 'new_19', r => {
+  def(0xDC0F, 'new_pod', r => {
     const iy = r.iy;
     M[at(iy, 0x19)] = M[0xB738]; M[at(iy, 0x15)] = 0x1E;
     M[at(iy, 0x0B)] = (M[at(iy, 0x0B)] + 0x40) & 255;
@@ -824,7 +845,7 @@ G.bank6sim = function (P) {
     M[at(iy, 0x1E)] = 1;
     return P.jump(0x900F, {});
   });
-  def(0xDC30, 'new_20', r => {
+  def(0xDC30, 'new_drone', r => {
     const iy = r.iy;
     flies(iy);
     M[at(iy, 0x19)] = ((r.c & 1) ^ 7) | ((r.b << 3) & 255);
