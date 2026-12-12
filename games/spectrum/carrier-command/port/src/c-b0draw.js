@@ -312,6 +312,10 @@ G.bank0draw = function (P) {
     return P.sort_insert({ hl: w(0xC40D), ix });
   });
 
+  // bank0_section ($C000): bank 0's first bytes, a call of section_icon ($90F4), for the main
+  // program's far call at $89D7, as a game ends and the front end starts again.
+  def(0xC000, 'bank0_section', r => P.jump(0x90F4, r));
+
   // draw_sorted ($C65F): the tree of sorted things drawn farthest first.
   def(0xC65F, 'draw_sorted', () => {
     if (!M[0xB722]) return {};

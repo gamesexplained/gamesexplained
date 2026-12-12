@@ -78,8 +78,12 @@ G.main = function (P) {
     }
   });
 
-  // interrupt ($8585): the frame interrupt, 50 times a second.
+  // interrupt ($8585): the frame interrupt, 50 times a second. P.inIrq is set while it runs.
   P.def(0x8585, 'interrupt', () => {
+    P.inIrq = true;
+    try { return irq(); } finally { P.inIrq = false; }
+  });
+  const irq = () => {
     P.jump(0x8D62, {});
     M[0xB93B] = (M[0xB93B] + 1) & 255;
     M[0xB93C] = (M[0xB93C] + 1) & 255;
@@ -155,7 +159,7 @@ G.main = function (P) {
     } else if (shown) P.jump(0xA6E6, {});
     P.jump(0xA967, {});
     return {};
-  });
+  };
 
   // wait_frame ($A64F): asks the interrupt to show the finished 3D view ($B756 = 1) and waits until
   // it has (the interrupt clears it), then clears the view buffer, $6000-$68FF, with PUSH.

@@ -137,7 +137,9 @@ G.bank0view = function (P) {
     hl = 0xFF38; de = 0x5023;
     for (let k = 5; k; k--) {
       for (let b = 8; b; b--) {
-        for (let n = 0; n < 5; n++) M[(de + n) & 0xFFFF] = M[(hl + n) & 0xFFFF];
+        // through store: the interrupt draws the pointer on the screen, and a byte here may get
+        // the value the pointer left
+        for (let n = 0; n < 5; n++) P.store((de + n) & 0xFFFF, M[(hl + n) & 0xFFFF]);
         hl = (hl + 5) & 0xFFFF;
         de = (de + 0x100) & 0xFFFF;
       }
@@ -173,8 +175,10 @@ G.bank0view = function (P) {
   // cleared, each one in use and not hidden: islands, the carriers, guns, the command centres and
   // buildings (kinds 0-6) drawn by their own routines ($C04E) when in range or always (flag bit
   // 4); the rest near enough, turned into the view's space ($0F-$14), put on the radar, and when
-  // in view sorted by depth. A low thing (below $60) within $320 of the carrier is sorted as
-  // behind it ($334 farther) or, when the view is from the carrier's deck ($B96F), in front.
+  // in view sorted by depth. A low thing (below $60) near our carrier is meant to be sorted as
+  // behind it ($334 farther) or, when the view is from the carrier's deck ($B96F), in front; the
+  // test of near (within $320, the larger distance plus half the smaller) takes the thing's own
+  // z word ($06) for the x distance, because the register that held it was reused.
   // Then the tree is drawn ($C65F).
   def(0xC004, 'objects', () => {
     P.sort_start({});
@@ -202,7 +206,9 @@ G.bank0view = function (P) {
         const small = v => (v.hl & 0xFC00) === 0 || (v.hl & 0xFC00) === 0xFC00;
         if (fits(X.hl, X.a) && small(X) && fits(Z.hl, Z.a) && small(Z)) {
           const abs = v => (v & 0x8000 ? (-v) & 0xFFFF : v);
-          const ax = abs(X.hl), az = abs(Z.hl);
+          // the x distance was in DE, but DE was loaded with the thing's z (its low word) for
+          // the z distance: that is what the game measures
+          const ax = abs(w(at(ix, 6))), az = abs(Z.hl);
           const [mn, mx] = az < ax ? [az, ax] : [ax, az];
           if ((mn >> 1) + mx < 0x320) {
             if (!M[0xB96F]) key = (0x334 + z) & 0xFFFF;

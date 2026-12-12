@@ -494,11 +494,15 @@ G.util = function (P) {
     }
     return P.pointer_save();
   });
+  // The pointer's place ($B733 across, $B734 down), which the interrupt moves: the main program
+  // reads it through irqByte, as the game's read it, the interrupt (P.inIrq) as it stands.
+  P.pointerAt = () => (P.inIrq ? w(0xB733) : P.irqByte(0xB733) | P.irqByte(0xB734) << 8);
   // $A5A4: the view's bytes under the pointer into its saved background ($B700), the rows of the
   // pointer that are inside the view only
   P.pointer_save = () => {
     if (!(M[0xA76E] & 1)) return {};
-    let x = M[0xB733], y = M[0xB734], b = 8, c = 0;
+    const pos = P.pointerAt();
+    let x = pos & 255, y = pos >> 8, b = 8, c = 0;
     if (x < 0x19 || x >= 0xE0 || y < 0x09 || y >= 0x70) return {};
     if (y < 0x10) { b = (y - 8) & 255; c = (-(y - 8)) & 7; y = 0x10; }
     else if (y >= 0x69) b = (0x70 - y) & 255;
@@ -539,7 +543,7 @@ G.util = function (P) {
   // when it is not on a byte's edge (the shifts an unrolled run at $A76F, entered part way along
   // through calls whose addresses it writes at $A72B and $A734). $A76E (showing) set.
   P.def(0xA6E6, 'pointer_draw', () => {
-    const q = P.screen_address({ de: w(0xB733) });
+    const q = P.screen_address({ de: P.pointerAt() });
     let hl = q.hl;
     const off = q.a;
     setw(0xB75F, hl);

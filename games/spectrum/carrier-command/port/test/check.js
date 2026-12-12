@@ -168,7 +168,7 @@ function check(o) {
       const { CPU } = require(path.join(lib.ROOT, 'kit/spectrum/z80.js'));
       const want = new Set(process.env.GAMEPCS.split(',').map(x => parseInt(x, 16)));
       const st = CPU.prototype.step;
-      CPU.prototype.step = function () { if (want.has(this.pc)) console.log('    game at ' + A.P.key(A.mem.paged, this.pc) + ' a=' + this.a.toString(16) + ' b=' + this.b.toString(16) + ' hl=' + ((this.h << 8) | this.l).toString(16) + ' ix=' + this.ix.toString(16) + ' iy=' + this.iy.toString(16)); return st.call(this); };
+      CPU.prototype.step = function () { if (want.has(this.pc)) console.log('    game at ' + A.P.key(A.mem.paged, this.pc) + ' a=' + this.a.toString(16) + ' b=' + this.b.toString(16) + ' hl=' + ((this.h << 8) | this.l).toString(16) + ' de=' + ((this.d << 8) | this.e).toString(16) + ' ix=' + this.ix.toString(16) + ' iy=' + this.iy.toString(16)); return st.call(this); };
       try { rA = A.P.at(address, Object.assign({}, A.regs)); } catch (e) { eA = e; }
       CPU.prototype.step = st;
     } else
