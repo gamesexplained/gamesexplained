@@ -130,14 +130,16 @@ function pfBand(ctx, m, trow, col, ox, oy, s) {
     const shape = (n) => m.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63);
     const fig = (box, label) => { const f = document.createElement('figure'), cv = document.createElement('canvas'); cv.className = 'pf-cv'; f.append(cv, Object.assign(document.createElement('div'), { textContent: label })); box.appendChild(f); return C64.canvas(cv, 96, 84); };
     // Harry: [label, shapes, frames per pose]
-    const H = [['standing', [0x42], 1], ['running', [0x3A, 0x3C, 0x3E, 0x40], 4], ['jumping, falling', [0x38], 1], ['stepping onto a ladder', [0x44], 1], ['climbing', [0x46, 0x47], 8], ['swimming', [0x48, 0x4A, 0x4C, 0x4E], 8], ['hanging from the balloon', [0x50], 1]];
-    const hs = H.map((h) => [h, fig($('pf-harry'), h[0]), fig($('pf-harry'), h[0] + ', left')]);
+    const H = [['standing', [0x42], 1], ['running', [0x3A, 0x3C, 0x3E, 0x40], 4], ['jumping, falling', [0x38], 1], ['stepping onto a ladder', [0x44], 1], ['climbing', [0x46, 0x47], 8, false], ['swimming', [0x48, 0x4A, 0x4C, 0x4E], 8], ['hanging from the balloon', [0x50], 1]];
+    // the climb alternates shape $46 and its own mirror $47, so it has no left version; one shape on would reach the first swim
+    const hs = H.map((h) => [h, fig($('pf-harry'), h[3] === false ? h[0] : h[0] + ', right'), h[3] === false ? null : fig($('pf-harry'), h[0] + ', left')]);
     const C = [['scorpion', 1, 0], ['bat', 2, 0], ['balloon', 3, 0], ['rat', 4, 0], ['condor', 5, 0], ['frog', 6, 0], ['eel', 7, 0], ['Quickclaw', 1, 1], ['Rhonda', 2, 1], ['gold bar', 3, 1], ['Raj diamond', 5, 1], ['cross', 6, 1], ['waterfall', 7, 1], ['floor slab', -1, 2]];
     const cs = C.map((c) => [c, fig($('pf-cast'), c[0])]);
     let tick = 0;
     (function anim() {
       tick = (tick + 1) & 255;
       for (const [h, a, b] of hs) for (const [ctx, d] of [[a, 0], [b, 1]]) {
+        if (!ctx) continue;
         ctx.fillStyle = P[0]; ctx.fillRect(0, 0, 96, 84);
         C64.drawSpriteMC(ctx, shape(h[1][((tick / h[2]) | 0) % h[1].length] + d), 0, 0, 4, P[5], P[8], P[9]);
       }
