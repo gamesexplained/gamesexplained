@@ -26,7 +26,7 @@ its usage with `-h`, and every JavaScript file's header is its manual.
 | `frame` | `10-orient`, step 3; `70-minisite`, "One frame, rebuilt from memory" | the screen is one bitmap and its attributes at `$4000`, the same for the whole frame: `Spectrum.drawScreen` in `site/lib/spectrum.js` draws it from memory, and `python3 kit/spectrum/frame.py test` holds that drawing to ZEsarUX's picture, in both FLASH phases. A game that changes the border or the attributes as the beam passes has no frame recorder yet |
 | `sound` | `70-minisite`, "The sound" | `site/lib/ay.js` ("The sound", below); a Play tab hands it its game's writes with `SpectrumAY.host` and `push` |
 | `fixes` | `60-verify`, the checker's corrections | no live disassembler takes them: correct the control file by address, matched on the old text, then export it and build the listing again (`symbols_export.py --ctl`, `listing.py`) |
-| `page` | `70-minisite`, "Building it" | `site/lib/spectrum.js` (`Spectrum.load`, `drawScreen`, `drawCharset`), `site/lib/ay.js`; a game on tape also loads live on How it works ("The tape load", below) |
+| `page` | `70-minisite`, "Building it" | `site/lib/spectrum.js` (`Spectrum.load`, `drawScreen`, `drawCharset`), `site/lib/ay.js`; a game on tape also loads live on the Overview ("The tape load", below) |
 
 ## The machine
 
@@ -64,11 +64,11 @@ needs the times of its edges, which no shared script plays yet.
 
 ## The tape load
 
-A game that came on tape loads live on How it works, in a section of
-its own after "The game": a 48K Spectrum switched on a moment before
-types `LOAD ""` and plays the start of the tape, with its sound and the
-border's stripes in step, because readers remember the noise and the
-stripes as much as the loading picture.
+A game that came on tape loads live on the Overview (`index.html`), in
+a section of its own after "The game": a 48K Spectrum switched on a
+moment before types `LOAD ""` and plays the start of the tape, with its
+sound and the border's stripes in step, because readers remember the
+noise and the stripes as much as the loading picture.
 
 The page carries the tape only up to a cut before the game's code,
 because the whole tape is the game (AGENTS.md, "No binaries, ever"):
