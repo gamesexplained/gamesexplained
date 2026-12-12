@@ -7,35 +7,23 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "every way out of play, forcing each in turn": `port/test/force.js` forces 33 moments (eight escapes, BREAK three ways, morale zero, the papers, the keys, the bribe, the tunnels) that idle and random play never reached, and each ran identical in lockstep.
+- `70-minisite`: "A bug only a forced setup has shown": the key and uniform rewards paid again, seen only with items put in the hero's hands, stayed off Discoveries and went to `facts.md` and `TODO.md`.
+- `70-minisite`: "each verified live, with the evidence beside it": every Discoveries section was reproduced in idle play on `kit/spectrum/machine.js` (six days, 44,344 passes) or read from the bytes the page carries, and each page test checks its figures against the listing.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/spectrum/skoolkit.py`: a sub-block directive (B, C, S, T or W) inside a block no longer ends the block when a control file is exported; its text becomes a side comment, so a table's per-entry comments reach `symbols.json` and the Source tab. Without it, every per-entry comment of this game's tables (rooms, objects, shapes) was dropped from the listing. `kit/spectrum/test_skoolkit.py` covers it.
+- `kit/lessons/2026-12-12-the-great-escape.md`: a random routine reading program bytes; rewards that pay twice; forced lockstep states built the game's way.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- A forced lockstep state can be one play never reaches. The papers-at-the-gate scenario wrote the guard's sprite set without putting the uniform in the hero's hands; in play the two always go together (dropping the uniform restores the prisoner's set), so the scenario passed while hiding that the hero leaves the gate holding the papers and the uniform. It was caught when the reader review asked what the gate leaves him with and a scenario with both held was run. A `70-minisite/play.md` line would say: set a forced state through the routine that sets it in play. No other game's notes show the same mistake yet.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None. The reader saw the site's floating Contents button (below 1200 px) cover the start of lines as the page scrolls; that is the drawer's design, noted here in case it is not wanted.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A worked example of an idle-play run on `kit/spectrum/machine.js` (watch a byte each pass, stop on a condition) in the Spectrum `steps` skill would have saved the most, since most of the Discoveries rest on such runs and each was written from scratch.
