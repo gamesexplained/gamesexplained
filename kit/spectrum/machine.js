@@ -65,7 +65,8 @@
 //   only an excerpt, the bytes a game reads (AGENTS.md, "No binaries, ever"): a fetch or a read
 //   anywhere else in the ROM stops the run as it does with no rom; contention: false for none;
 //   tstate: the frame's T-state to start at (default 0); border: the border to start with. A .sna
-//   holds no MIC or EAR output, and ear starts 0.
+//   holds no MIC or EAR output, and ear starts 0. edNop: run an undefined ED instruction as two
+//   no-ops, as the chip does, instead of stopping (z80.js).
 // - runTStates(n), runFrames(n), runPasses(n), runUntilPass(f): run with the interrupts. frames
 //   counts the frames begun since the start.
 // - keys (a Set of key numbers), press(k), release(k), releaseAll(): the keyboard, read whenever the
@@ -187,8 +188,8 @@ function loadSna(file) {
 
 // The Z80 on the 48K's buses: the ROM, contention, and the ULA's port.
 class Bus extends CPU {
-  constructor(machine, mem) {
-    super(mem);
+  constructor(machine, mem, opts) {
+    super(mem, opts);
     this.machine = machine;
     this.bus = 0;                       // the address left on the bus, which an internal cycle waits on
   }
@@ -280,7 +281,7 @@ class Machine {
     this.onPass = null;
     this.skipOnce = false;              // resuming at passAt after a stop there: not counted twice
     this.stopFlag = false;
-    this.cpu = new Bus(this, this.ram);
+    this.cpu = new Bus(this, this.ram, { edNop: opts.edNop });
     this.cpu.setRegs(Object.assign({ iff1: 0, iff2: 0 }, opts.regs || {}, opts.pc === undefined ? {} : { pc: opts.pc }));
     this.cpu.tstates = opts.tstate === undefined ? 0 : opts.tstate;
     this.t0 = this.cpu.tstates;
