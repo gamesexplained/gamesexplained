@@ -5,7 +5,8 @@
 // game's T-states with its interrupts' taken out, the port's calls of each routine) and what
 // kit/cpu/profile.js measured on the game in the stretch: each routine's own T-states (self), how
 // often the game entered it, and the interrupts' T-states.
-//   node time-stretches.js out.jsonl [passes] [state filter, or "boot"] [seed] [night weight]
+//   node time-stretches.js out.jsonl [passes] [state filter, "boot", or "scenario:<name>"] [seed] [night weight]
+// scenario:<name> starts from the hand-over edited as test/scenarios.js's scenario of that name.
 const fs = require('fs'), path = require('path');
 const lib = require('../test/lib.js');
 const { run } = require('../test/lockstep.js');
@@ -31,17 +32,27 @@ const place = cpu => (WAIT_LOOPS.some(([a, b]) => cpu.pc >= a && cpu.pc < b) ? '
 // callers'
 const INLINED = new Set(['pixel_address', 'lord_address', 'line_address', 'view_offset']);
 
-const list = filter === 'boot' ? [null] : lib.states(filter);
-const rows = [];
+const scen = filter.startsWith('scenario:') ? filter.slice(9) : null;
+const list = filter === 'boot' || scen ? [null] : lib.states(filter);
+// the rows run to millions (a stretch for each look at the keyboard): written as they come
+const fd = fs.openSync(out, 'w');
+let rowCount = 0;
 for (const state of list) {
   let prof = null;
-  const o = run({ state, timing: s => rows.push(Object.assign({ state, seed }, s, prof ? prof.take() : {})) });
+  const o = run({ state, timing: s => { fs.writeSync(fd, JSON.stringify(Object.assign({ state: state || filter, seed }, s, prof ? prof.take() : {})) + '\n'); rowCount++; } });
+  if (scen) {
+    const { SCENARIOS } = require('../test/scenarios.js');
+    const bytes = o.m.ram.slice(0x676E, 0x676E + 0x1892);
+    o.m.tape.block = { flag: 0xFF, bytes: bytes.slice() };
+    o.P.io.tape.block = { flag: 0xFF, bytes: bytes.slice() };
+    SCENARIOS[scen](o.m.ram); SCENARIOS[scen](o.P.M);
+  }
   prof = new Profiler({ machine: o.m, routines: TABLE, owned: Object.keys(o.P).filter(k => typeof o.P[k] === 'function' && !INLINED.has(k)), place, inInterrupt: () => inIrq(o.m.cpu.pc) });
   const pl = player(lib.makeRnd(seed), { saves: true, night });
   const t = Date.now();
   const res = o.ls.run({ passes, stopOnDiff: true,
-    onFrame: (fr, mm) => { if (mm.cpu.pc === lib.GET_KEY) pl.wait = caller(mm); pl.frame(fr, mm); } });
+    onFrame: (fr, mm, l) => { if (mm.cpu.pc === lib.GET_KEY) pl.wait = caller(mm); pl.frame(fr, mm); if (pl.over) l.stopped = true; } });
   prof.detach();
-  console.log((state || 'boot') + ' seed ' + seed + ': ' + res.passes + ' passes, ' + (res.ok ? 'identical' : 'DIFFERENT') + ', ' + rows.length + ' rows (' + (Date.now() - t) + ' ms)');
+  console.log((state || filter) + ' seed ' + seed + ': ' + res.passes + ' passes, ' + (res.ok ? 'identical' : 'DIFFERENT') + ', ' + rowCount + ' rows (' + (Date.now() - t) + ' ms)');
 }
-fs.writeFileSync(out, rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+fs.closeSync(fd);

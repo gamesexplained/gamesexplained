@@ -13,12 +13,15 @@
 //              the byte random adds in
 //   rt.runFrame()      one frame of time: the program runs until the clock reaches the frame's end;
 //                      returns the frame that ends there, { frame, screen (the 6,912 bytes shown),
-//                      border, flash, at (the clock's time when the picture was taken) }
+//                      border, flash, at (the clock's time when the picture was taken), state (the
+//                      bytes from $676E to $7F3F then: the war as the god's-eye map draws it) }
 //   rt.input           { keys: Set of key names (kit/spectrum/machine.js's), reads: the game's reads
 //                      of the keyboard, one for each half-row the frame interrupt scans }
 //   rt.tape            the cassette: block, the one block on it ({ flag, bytes }, or null);
 //                      onSave(f) calls f(block) when the game saves; put(block) puts one there
 //   rt.missing         the routines called that the cost model has no figure for
+//   rt.onCheckpoint(f) f(cp, t) as the clock reaches each checkpoint the program yields (get_key's
+//                      $FD6A, look's $6283), the stretch before it paid
 //   rt.restore(state, entry)   a machine saved by the tests, and the program started at entry(P)
 //
 // The clock. A 48K: 312 lines of 224 T-states, the frame interrupt (the ROM's, in IM 1) at each
@@ -47,8 +50,12 @@ const KEY = {
 // the frames kept ahead of the one shown: the longest stretch with no read of the keyboard, a
 // night with its battles, runs for some twenty seconds
 const AHEAD = 2000;
-// the least a stretch between two reads of the keyboard costs, for a routine the cost model lacks
-const MIN_STRETCH = 40;
+// what a stretch between two reads of the keyboard costs when nothing in it has a cost: a line, so
+// that a path the cost model never met runs slow rather than holding the clock still
+const MIN_STRETCH = LINE;
+// the game's state the god's-eye map draws, kept with each frame: the day ($676E) and the current
+// lord, the strongholds' garrisons, the points, Doomdark's armies, the lords and the terrain map
+const STATE = [0x676E, 0x7F40];
 const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 function create(o) {
@@ -60,7 +67,18 @@ function create(o) {
   // ---- the clock, and the frames as the beam shows them
   let t = 0, nextInt = 1, frameIdx = 0, taken = false, cur = null, target = null;
   const done = [];
-  const frameNow = () => ({ frame: frameIdx, screen: M.slice(0x4000, 0x4000 + 6912), border, flash: (frameIdx >> 4) & 1, at: t });
+  // the state as the beam reached the paper, shared with the frame before when nothing changed
+  let kept = null;
+  function stateNow() {
+    const s = M.subarray(STATE[0], STATE[1]);
+    if (kept) {
+      let same = true;
+      for (let i = 0; i < s.length; i++) if (s[i] !== kept[i]) { same = false; break; }
+      if (same) return kept;
+    }
+    return (kept = s.slice());
+  }
+  const frameNow = () => ({ frame: frameIdx, screen: M.slice(0x4000, 0x4000 + 6912), border, flash: (frameIdx >> 4) & 1, at: t, state: stateNow() });
   function roll() {
     for (;;) {
       if (!taken && t >= frameIdx * FRAME + PAPER) { cur = frameNow(); taken = true; }
@@ -153,6 +171,7 @@ function create(o) {
   }
 
   let it = null, started = false;
+  const cpHooks = [];
   function step() {
     const r = it.next();
     if (r.done) throw new Error('the program ended');
@@ -160,9 +179,10 @@ function create(o) {
     if (y && y.cp !== undefined) {
       // a stretch takes the game some T-states, whatever the model gave it: a loop of nothing the
       // model knows still lets the clock, and with it the keys, move on
-      const c = Math.max(started ? MIN_STRETCH : 0, Math.round(owed));
+      const c = owed >= 1 || !started ? Math.round(owed) : MIN_STRETCH;
       owed = 0; started = true;
       advance(c);
+      for (const f of cpHooks) f(y.cp, t);
     } else {
       pay(); advance(LINE - t % LINE);
     }
@@ -201,11 +221,12 @@ function create(o) {
   restore(o.data, p => p.run('start'));
   return {
     M, P, input, KEY, tape, missing,
+    onCheckpoint(f) { cpHooks.push(f); },
     get t() { return t; }, get frame() { return frameIdx; },
     get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
     get border() { return border; },
     runFrame, runUntil, restore, lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
   };
 }
-root.LOMPage = { create, LINE, LINES, FRAME, KEY };
+root.LOMPage = { create, LINE, LINES, FRAME, KEY, STATE };
 })(typeof window !== 'undefined' ? window : globalThis);
