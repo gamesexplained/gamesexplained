@@ -1,5 +1,5 @@
 'use strict';
-// A Z80 simulator for node, the execution core of the kit's ZX Spectrum platform. It models the
+// A Z80 simulator for node and for the site's pages, the execution core of the kit's ZX Spectrum platform. It models the
 // processor itself, not the machine: the 64 KB of address space are all RAM (a Uint8Array(65536)
 // used in place), and I/O goes through the caller's hooks. The Spectrum's own map (ROM at
 // $0000-$3FFF, the ULA's port $FE and so on) is the machine model's to supply, exactly as the
@@ -7,7 +7,8 @@
 // against SingleStepTests/z80 (github.com/SingleStepTests/z80, v1, MIT licence): one step per case,
 // every register, internal and RAM byte compared, 1,604,000 cases in all; and against ZEsarUX's Z80
 // by `check_z80.js zesarux`, instruction by instruction with the T-states, which the vectors do not
-// carry.
+// carry. kit/scripts/build.py serves this file as the site's lib/z80.js, where it gives a page Z80 =
+// { CPU }; lib/spectrum-machine.js builds on it.
 //
 // The processor
 // - All documented instructions and the undocumented ones the test vectors exercise: the base
@@ -27,6 +28,8 @@
 //   does not produce).
 // - Interrupts are modelled but not generated here: im 0/1/2, iff1/iff2, RETN/RETI (IFF1 := IFF2)
 //   and the ei latch. An interrupt or NMI is the caller's to raise, via the state and pc/sp.
+
+(function () {   // a page loads this file as a classic script (lib/z80.js): its names stay inside
 
 const S = 0x80, Z = 0x40, Y = 0x20, H = 0x10, X = 0x08, PV = 0x04, N = 0x02, C = 0x01;
 const HL = 0, IX = 1, IY = 2;
@@ -1069,5 +1072,6 @@ class CPU {
   }
 }
 
-module.exports = { CPU };
-if (typeof globalThis !== 'undefined') globalThis.Z80 = { CPU };
+if (typeof module !== 'undefined' && module.exports) module.exports = { CPU };
+globalThis.Z80 = { CPU };
+})();
