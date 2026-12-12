@@ -1,0 +1,277 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 18px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+h3{font-size:19px;margin:22px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.scr{background:#000;border-radius:6px;line-height:0;overflow:hidden}
+.scr canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pix{image-rendering:pixelated}
+.out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);min-height:1.4em;margin-top:8px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: graphics</h1>
+  <p class="sub">Every figure and thing that moves in the camp, drawn here from the game's own pictures and masks and moved by its own animation tables, a frame each pass of the main loop.</p>
+</header>
+<main class="wrap">
+<section id="people">
+  <p class="fig">01 · The people</p>
+  <h2 class="t">Eight pictures walk in four directions</h2>
+  <p class="lede">Each kind of person has eight pictures for walking: four facing up the screen and four facing down. The game mirrors them for the other two directions, so every walk on the screen comes from those eight.</p>
+  <div class="plate">
+    <div class="bar" id="pp-kind" role="group" aria-label="Choose who walks"></div>
+    <div id="pp-rows"></div>
+    <div class="bar" style="margin-top:12px"><button type="button" id="pp-mask" aria-pressed="false">Show the masks</button></div>
+    <p class="cap">The game's own frames, each moved on at one frame a pass of the main loop, here every 80 ms, about the pace of a pass in play. Each frame of a walk moves the figure 2 across the map. White is the picture, black its mask, which clears the scenery behind it; grey is where the scenery shows through. <b>Show the masks</b> colours the mask's edge.</p>
+  </div>
+  <p>A frame is six bytes in a set of sprites: the picture's width, its height in lines, and the addresses of the picture and of its mask. The prisoners and the hero share a set at <code>$CE2E</code>, the guards another at <code>$CEA6</code>, and the commandant and the dogs one each. The hero in the guard's uniform simply takes the guards' set. A crawl in the tunnels has four frames of its own, which only the prisoners' set holds: the uniform does not crawl, so the game puts the hero back in his own clothes for the tunnels.</p>
+  <p>The 24 animations at <code>$CDF2</code> are shared by every kind of person. Each frame of an animation says how far to move and which picture to show, with bit 7 of the picture's number meaning "mirrored". The game draws a mirrored picture through a table of every byte reversed, which it builds when it starts, over the pictures the menu's frame was drawn with.</p>
+</section>
+<section id="items">
+  <p class="fig">02 · The items</p>
+  <h2 class="t">Sixteen items, and three keys with one picture</h2>
+  <p class="lede">Each item has a picture and a mask two bytes wide. The red, yellow and green keys share one picture and one mask, and only their colour in the hero's hands tells them apart.</p>
+  <div class="plate">
+    <div id="it-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px"></div>
+    <p class="cap">Each item's picture and mask, from its record at <code>$DD7D</code>, in the colour the hands panel draws it in (<code>$DD69</code>). The poisoned food turns bright magenta.</p>
+  </div>
+  <p>The shovel uses the keys' mask too. On the ground an item is drawn like a figure, masked by the scenery in front of it; in the hands panel under the window it is drawn without its mask, in its colour.</p>
+</section>
+<section id="things">
+  <p class="fig">03 · The rest of the cast</p>
+  <h2 class="t">The stove, the crate, the flag, the bell and the searchlight</h2>
+  <div class="plate">
+    <div id="th-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px"></div>
+    <p class="cap">The stove and the crate from their sets at <code>$CE22</code> and <code>$CE28</code>; the morale flag's two pictures at <code>$DA29</code> and <code>$DA6B</code>, swapped every second pass; the bell still and ringing (<code>$A147</code>, <code>$A153</code>), swapped while it rings; the searchlight's pool (<code>$AF3E</code>), one bit for each character cell it lights; and the six tiles of the box that grows out when the picture changes (<code>$AF5E</code>).</p>
+  </div>
+  <p>The stove and the crate are people as far as the game is concerned: each takes a slot like a guard, so a prisoner who walks into one pushes it. The flag's two pictures overlap in memory: the last three lines of the first are the first three lines of the second. The searchlight is not a picture of pixels at all. It is 16 rows of 16 bits, and the game colours one character cell yellow for each bit that is set.</p>
+</section>
+<section id="loading">
+  <p class="fig">04 · The loading picture</p>
+  <h2 class="t">The picture the tape shows while it loads</h2>
+  <div class="plate">
+    <div class="scr" style="max-width:768px"><canvas id="ld-cv" width="256" height="192" role="img" aria-label="The Great Escape's loading picture"></canvas></div>
+    <p class="cap">6,912 bytes of screen, the first block the Speedlock loader reads, left on the screen until the game clears it to draw its menu.</p>
+  </div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script type="application/json" id="tg-mem">{"a147":"5+eDg0NBIBAIBAICPz8nExMJCAQEAgIB","af3e":"AAAAAAAAAYAH4A/wD/Af+B/4D/AP8AfgAYAAAAAAAAAAAAADBAgICAAgGPQvGAQAAAAAAOAQCAgICBosNFgQEBAQECDAAAAAEBAIBwAAAAA=","cdf2":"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","dd69":"BgUFBwRCBAcDQgYEBQcHBAYFQkICC3/eHd8CDd3dld4CEBHer94CD2He/94CDHPff+ACDavfBeACEIvfH+ACEDPft+ACEFPfX+ACDffdld4CDffdld4CDffdld4CEOXfP+ACEMXfl+ACDEne594CDDHez94AAAACAAUADgAwAMAzAGwA5wD8AAAAAAAAAAAAAAAAAAAYAGQAHABwGcAnADIAGQAHAAAAAYAAwANwDGA4QOAAwAADGAzwMMAjBywIMDgA5gPEAwAAAAfgGBgkJEECQQIkpFiaJ+QYGAfgAAAAAAGAB0ADgAEAAoAFQA2gC+AP4AfAAAAAAAwABwAGwAKwM2xs1Gs22s7W8zXsDdwD0ACAAAAAAAAYADYAYAP7Dm4w4MGABgAYAAAA//3/+P/g/4D/AcwBgAMADwA/AP8Af+B/+P/8P/wP8AfADwMfB78c5zADwAeACIAwgMCDAcwA+BH4O/gf4AfAA4ABAAAAAIABAACAAcAD4Af4H/5/+D/wH/g//D/4P/Af4A/gD+AP8B/4P/P/4P/wP/APyAOAAQABAAAAAAAAAADAAfAD/C//f//n/8H/gPwA8ADAAAABCB8gf8H/5/8AMAAAADAAMA54H7gHOBi4HjgZmBfgGfgGYAeYAfgAYAAAAIAAgAFAAcAAgAFAA+AGMAawBjAG8AbwB/AF0APgAAAACAA8AvwNcB6gHoAWgBaAFgAMAAAAAeAH8A/4D/gf/A/z88w8MA/P8zw88A/P8zw88A/AAwAAAAAAAwAPwD8wTPzz8jzPDzwD8ADAAAAAAAAQABA4EMYQN5DMUPNQzO63OLbGzzY+1g82A9YA9gA1AAADAA5AOfDn5B+fjnyx87jPuze7c7tnu3c7fAtwA0D8//A/wA+AA4AAAAAAAAAAwADwAPwA/wP/z/gP8AfgA+ADwAAAAAAAAAAAAAAAAAAAAAAAAAPAD/A//P/wP8APAAMAAAAAAAAAAAAAAAAAAAAAAAAAAMAD8A//f/4//j/8H/wf/j/8H/gP8AfwB/AH8AfwB/AH8Af4D//3/8P9AfAB4APAD8AfwD/AP8B/4f/z///Hx8cBxwBHAAcABwABAAAAAQAAAAAAAMAA8AD8AP8B/4f/z/+H8YfgA8AD4APAA8ADwAPAB8AD4AfwA/gD/gc="}</script>
+<script type="application/json" id="tg-loading">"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AAAAAAAAAAAAAAAAAIA4AAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAQIAAAAAAAAAAAAAAAAEawAABCGDw8PCHg/g/g/g8OEAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAIB8B8B8B9w4QAAAAAAAAAECAAAAAAAAAAS3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAHAAABEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcQQAAAAAAIIAAAAAAAAAAAAAAAAAAAAAAAAAAEBwAAAAAAAAAAAAAACAAAAAAAAAAAAH//////////gEAAAAAAAAAAAAAAAAABDwAAAmShCQkAhwHwB//wHDhAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAACAAAAAAAAAAEAAAAAAAAAAggAAAAAAAAAC+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAOAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4IAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAABBDgAAAAAAAAAAAAAAAYQAAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAqAAAKEIQjx8IcB8Af/8Bw4QAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAwAAAAAAAAADAAAAAAAAAAGIAAAAAAAAAA9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQgAABABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHIEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAcAAAAB6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwEAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAJfAAAAAAAAAAAAAAAABEAAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAAAAAAAAAAAEYAAChCD5CQiHAfAH//AcOEAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAH//////////gAAAAAAAAAAWAAAAAAAAAA9MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIGAAAQDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOEAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAg4AAAAAtAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgCAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAABeAAAAAAAAAAAAAAAAAKAAAAAAAAAAAIB8B8B8B93AQAAAAAAAAAAAAAAAAAAABBAAAmQgCQkIh4P4P4B4PDhAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAADUQAAAAAAABxAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAQAAIHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMtwAAAAAR8wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAegAAAAAAAAAAAAAAAABwAAAAAAAAAACB/x/x/x//8EAAAAAAAAAAAAAAAAAAABgIAAEI+PDw8IPHvHvHvHw4QAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJeEAAAAAAADggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAIKOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvgAAAAAEuwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAA+kAAAAAAAAAAAAAAAAAeAAAAAAAAAAAg/+/+/+///BAAAAAAAAAAAAAAAAAAAAABgAA8AAAAACD/7/7/7/8OEAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAABgYGBgYGBgYGBgYGBgYGBgYGBgcHBwcHBwcHBwcHBwcGBgYGBgYGBgYGBgYGBgYGBgYHBwcHBwcHBwcHBwcHBwYGBgQEBgYGBgYGBgYGBgYGBgYHBwcHBwcHBwcHBwcHBAQEBAQEBAQEBAYGBgQGBgYGBgYGBgcHBwcHBwcHBwcGBgYGBAYGBgQEBAQEBAQEBgYEBAYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYEBAYEBAQEBAQEBAQEBgYEBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgQGBgYEBAQEBAQEBAQGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBAQGBgYGBgYGBgYGBgYGBkJCQkJCQkJCBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBkJCQkJCQkIGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBQUFBgYGBgZCQkJCQkJCQkJCQkJCQkJCQkJCQkIFBQUFBgUGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAkIFBQUFBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBQUFBQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBQUGBQUFBQUGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYFBQUGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYFBQUFBQUFBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBQUFBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgUFBQUGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgUFBQUGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBQUFBgYGBgYGBgYGBgYGBgYBAQEBAQEBAQEBAQEBAQEFBQYGBgYGBgYGBgYGBgYGBgZBQUFBQQEBAQEBAQEBAQYGBgYGBgYGBgYGBgYGBgYGBgEBAQEBAQEBAQEBAQEB"</script>
+<script>
+/* tg-sprites */
+// The game's pictures, read as its plotters read them. tgMem turns the page's stretches of memory
+// back into 64 KB at the game's addresses. tgFrame(M, set, n) is frame n of the set of sprites at
+// set: six bytes a frame, the width in bytes plus one, the height in lines, and the addresses of
+// the picture and the mask (setup_plotting, $E420). tgAnim(M, n) is animation n from the table at
+// $CDF2: its frames, each a move on x, y and height and a picture (bit 7 mirrored). tgPixels(M,
+// pic, mask, wb, h, flip) gives a pixel for each bit, 1 for the picture's ink, 2 where the mask
+// clears the scenery and the picture has nothing, 0 where the scenery shows (plot_sprite_16 and
+// plot_sprite_24: the window's byte AND the mask, OR the picture), mirrored as flip16 and flip24
+// do, through the bytes reversed and their order turned round. test_graphics.js holds them to the
+// listing.
+function tgMem(D) {
+  const M = new Uint8Array(0x10000);
+  for (const k in D) M.set(Uint8Array.from(atob(D[k]), c => c.charCodeAt(0)), parseInt(k, 16));
+  return M;
+}
+function tgFrame(M, set, n) {
+  const a = set + 6 * n;
+  return { wb: M[a] - 1, h: M[a + 1], pic: M[a + 2] | M[a + 3] << 8, mask: M[a + 4] | M[a + 5] << 8 };
+}
+function tgAnim(M, n) {
+  const a = M[0xCDF2 + 2 * n] | M[0xCDF3 + 2 * n] << 8, frames = [];
+  const s8 = v => (v > 127 ? v - 256 : v);
+  for (let i = 0; i < M[a]; i++) { const f = a + 4 + 4 * i; frames.push({ dx: s8(M[f]), dy: s8(M[f + 1]), dh: s8(M[f + 2]), sprite: M[f + 3] }); }
+  return { frames, from: M[a + 1], back: M[a + 2], scroll: M[a + 3] };
+}
+const tgRev = b => { let r = 0; for (let k = 0; k < 8; k++) r |= ((b >> k) & 1) << (7 - k); return r; };
+function tgPixels(M, pic, mask, wb, h, flip) {
+  const px = new Uint8Array(wb * 8 * h);
+  for (let y = 0; y < h; y++) for (let j = 0; j < wb; j++) {
+    const src = flip ? wb - 1 - j : j;
+    let p = M[pic + y * wb + src], m = mask === null ? 0xFF ^ p : M[mask + y * wb + src];
+    if (flip) { p = tgRev(p); m = tgRev(m); }
+    for (let k = 0; k < 8; k++) {
+      const pb = (p >> (7 - k)) & 1, mb = (m >> (7 - k)) & 1;
+      px[y * wb * 8 + j * 8 + k] = pb ? 1 : mb ? 0 : 2;
+    }
+  }
+  return px;
+}
+// end of tg-sprites
+</script>
+<script src="../../lib/spectrum.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const M = tgMem(JSON.parse($('tg-mem').textContent));
+const PAL = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const SCENE = [58, 64, 74], EDGE = [200, 60, 60];
+let showMask = false;
+// a picture into a canvas at a scale, in ink colour ink
+function paint(cv, px, w, h, ink, x0 = 0, y0 = 0, clear = true) {
+  const ctx = cv.getContext('2d');
+  if (clear) { ctx.fillStyle = 'rgb(' + SCENE + ')'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  const img = ctx.getImageData(x0, y0, w, h), d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = px[y * w + x]; if (!v) continue;
+    let c = v === 1 ? ink : PAL[0];
+    if (v === 2 && showMask) {
+      const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const xx = x + a, yy = y + b; return xx < 0 || yy < 0 || xx >= w || yy >= h || !px[yy * w + xx]; });
+      if (near) c = EDGE;
+    }
+    const o = (y * w + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+  }
+  ctx.putImageData(img, x0, y0);
+}
+function canvas(w, h, scale, label) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = 'pix';
+  c.style.width = (w * scale) + 'px'; c.style.maxWidth = '100%'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', label);
+  return c;
+}
+function fig(child, text) {
+  const f = document.createElement('figure'); f.style.margin = '0';
+  f.appendChild(child);
+  const c = document.createElement('figcaption'); c.className = 'out'; c.textContent = text; f.appendChild(c);
+  return f;
+}
+
+// --- the people: the four walks (animations 0 to 3) and, for the prisoners, the four crawls (12 to 15)
+const KINDS = [['Prisoner', 0xCE2E, true], ['Guard', 0xCEA6, false], ['Commandant', 0xCED6, false], ['Dog', 0xCE76, false]];
+const DIRS = ['up and left', 'up and right', 'down and right', 'down and left'];
+let kind = 0, tick = 0, rows = [];
+function build() {
+  const box = $('pp-rows'); box.innerHTML = ''; rows = [];
+  const [name, set, crawls] = KINDS[kind];
+  const groups = [['Walking', [0, 1, 2, 3]]].concat(crawls ? [['Crawling, in the tunnels', [12, 13, 14, 15]]] : []);
+  for (const [title, anims] of groups) {
+    const h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
+    const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:12px';
+    for (const n of anims) {
+      const A = tgAnim(M, n), c = canvas(32, 34, 4, name + ' ' + title.toLowerCase() + ' ' + DIRS[A.from & 3]);
+      grid.appendChild(fig(c, DIRS[A.from & 3] + ': animation ' + n));
+      rows.push({ c, A, set });
+    }
+    box.appendChild(grid);
+  }
+  draw();
+}
+function draw() {
+  for (const r of rows) {
+    const f = r.A.frames[tick % r.A.frames.length], F = tgFrame(M, r.set, f.sprite & 0x7F);
+    paint(r.c, tgPixels(M, F.pic, F.mask, F.wb, F.h, f.sprite & 0x80), F.wb * 8, F.h, PAL[7], (32 - F.wb * 8) >> 1, 34 - F.h);
+  }
+}
+for (let i = 0; i < KINDS.length; i++) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = KINDS[i][0];
+  b.setAttribute('aria-pressed', String(i === kind));
+  b.addEventListener('click', () => { kind = i; for (const x of $('pp-kind').children) x.setAttribute('aria-pressed', String(x === b)); build(); });
+  $('pp-kind').appendChild(b);
+}
+$('pp-mask').addEventListener('click', e => { showMask = !showMask; e.currentTarget.setAttribute('aria-pressed', String(showMask)); draw(); items(); });
+build();
+
+// --- the items
+const NAMES = ['wire snips', 'shovel', 'lockpick', 'papers', 'torch', 'bribe', 'uniform', 'food', 'poison', 'red key', 'yellow key', 'green key', 'Red Cross parcel', 'radio', 'purse', 'compass'];
+function items() {
+  const grid = $('it-grid'); grid.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const a = 0xDD7D + 6 * i, wb = M[a], h = M[a + 1], pic = M[a + 2] | M[a + 3] << 8, mask = M[a + 4] | M[a + 5] << 8;
+    const at = M[0xDD69 + i], ink = PAL[(at & 7) | ((at >> 3) & 8)];
+    const c = canvas(16, 16, 5, NAMES[i]);
+    paint(c, tgPixels(M, pic, mask, wb, h, false), wb * 8, h, ink, 0, 16 - h);
+    grid.appendChild(fig(c, i + ' ' + NAMES[i]));
+  }
+}
+items();
+
+// --- the rest: the stove, the crate, the flag waving, the bell ringing, the searchlight and the box
+const things = $('th-grid');
+const stove = tgFrame(M, 0xCE22, 0), crate = tgFrame(M, 0xCE28, 0);
+const add = (w, h, scale, text) => { const c = canvas(w, h, scale, text); things.appendChild(fig(c, text)); return c; };
+const cStove = add(24, 24, 4, 'the stove'), cCrate = add(24, 24, 4, 'the crate');
+paint(cStove, tgPixels(M, stove.pic, stove.mask, stove.wb, stove.h, false), stove.wb * 8, stove.h, PAL[7], (24 - stove.wb * 8) >> 1, 24 - stove.h);
+paint(cCrate, tgPixels(M, crate.pic, crate.mask, crate.wb, crate.h, false), crate.wb * 8, crate.h, PAL[7], 0, 0);
+const cFlag = add(24, 25, 4, 'the morale flag, waving'), cBell = add(8, 12, 8, 'the bell, ringing');
+const cLight = add(16, 16, 6, 'the searchlight\'s pool, a cell to a bit'), cBox = add(48, 8, 3, 'the zoom box\'s six tiles');
+// the searchlight: yellow where a bit is set, the night's blue where it is clear (searchlight_plot)
+{
+  const px = new Uint8Array(256);
+  for (let r = 0; r < 16; r++) for (let k = 0; k < 16; k++) px[r * 16 + k] = (((M[0xAF3E + 2 * r] << 8) | M[0xAF3F + 2 * r]) >> (15 - k)) & 1 ? 1 : 2;
+  const ctx = cLight.getContext('2d'), img = ctx.createImageData(16, 16);
+  for (let i = 0; i < 256; i++) { const c = px[i] === 1 ? PAL[6] : PAL[9]; img.data.set([c[0], c[1], c[2], 255], i * 4); }
+  ctx.putImageData(img, 0, 0);
+}
+{
+  const ctx = cBox.getContext('2d'), img = ctx.createImageData(48, 8);
+  for (let t = 0; t < 6; t++) for (let y = 0; y < 8; y++) for (let k = 0; k < 8; k++) {
+    const c = (M[0xAF5E + t * 8 + y] >> (7 - k)) & 1 ? PAL[7] : PAL[0];
+    img.data.set([c[0], c[1], c[2], 255], (y * 48 + t * 8 + k) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function plain(cv, a, wb, h, ink) { paint(cv, tgPixels(M, a, null, wb, h, false), wb * 8, h, ink); }
+let flagFrame = 0, bellFrame = 0;
+setInterval(() => {
+  tick++; draw();
+  if (tick % 2 === 0) { flagFrame ^= 1; plain(cFlag, flagFrame ? 0xDA6B : 0xDA29, 3, 25, PAL[4]); }
+  bellFrame ^= 1; plain(cBell, bellFrame ? 0xA153 : 0xA147, 1, 12, PAL[7]);
+}, 80);
+plain(cFlag, 0xDA29, 3, 25, PAL[4]); plain(cBell, 0xA147, 1, 12, PAL[7]);
+
+// --- the loading picture
+{
+  const s = Uint8Array.from(atob(JSON.parse($('tg-loading').textContent)), c => c.charCodeAt(0));
+  const ctx = $('ld-cv').getContext('2d'), img = ctx.createImageData(256, 192), d = img.data;
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], bright = (a >> 3) & 8, ink = PAL[(a & 7) | bright], paper = PAL[((a >> 3) & 7) | bright];
+      for (let k = 0; k < 8; k++) { const c = (s[row + x] >> (7 - k)) & 1 ? ink : paper, o = (y * 256 + x * 8 + k) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+})();
+</script>
