@@ -43,6 +43,7 @@ function makePort(M, io, opts = {}) {
   P.paged = () => (P.mem ? P.mem.paged : 0);
   // name a routine: its address (in bank, for $C000 up), its function; a generator is listed in GEN
   P.def = (a, name, f, bank = 0) => {
+    if (P[name] && Object.values(P.CODE).includes(name)) throw new Error('P.def: ' + name + ' is named twice');
     P[name] = f;
     P.CODE[key(bank, a)] = name;
     if (f.constructor.name === 'GeneratorFunction') P.GEN.add(name);

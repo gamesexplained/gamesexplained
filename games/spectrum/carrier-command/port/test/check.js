@@ -12,7 +12,10 @@
 // Options: entry (an address), bank (the bank it is in, for $C000 up; default 0), states (a filter
 // of state names), per (cases from each state, default 4), passes (how far to run from each state,
 // default 40), most (how many states, default 60), ignore (addresses or ranges of the 64 KB view),
-// show (failures printed), countdown (a byte an interrupt counts, run down at each read).
+// show (failures printed), countdown (a byte an interrupt counts, run down at each read), from and
+// fromBank (gather the cases where the game calls another routine, one it calls often, when this
+// one is rare: setup then sets the registers and memory it needs), setup(side, rnd) (changes both
+// sides alike: side.M the memory, side.regs the registers, side.P the port).
 const path = require('path'), fs = require('fs');
 const lib = require('./lib.js');
 const standin = require('./standin.js');
@@ -96,7 +99,7 @@ function check(o) {
     if (!k) throw new Error('check: the port has no ' + o.name);
     address = parseInt(k.split(':').pop(), 16);
   }
-  const list = gather(address, bank, o);
+  const list = o.from !== undefined ? gather(o.from, o.fromBank !== undefined ? o.fromBank : bank, o) : gather(address, bank, o);
   const rnd = lib.makeRnd(o.seed || 1);
   const skip = new Uint8Array(65536);
   for (const x of o.ignore || []) if (Array.isArray(x)) skip.fill(1, x[0], x[1] + 1); else skip[x] = 1;
@@ -106,7 +109,8 @@ function check(o) {
     const c = list[k];
     n++;
     const A = side(c, false, o.countdown), B = side(c, true, o.countdown);
-    if (o.setup) { o.setup(A, rnd); }
+    if (bank && A.mem.paged !== bank) { A.P.page(bank); B.P.page(bank); A.log.length = 0; B.log.length = 0; }
+    if (o.setup) { const seed = rnd(1 << 30) + 1; o.setup(A, lib.makeRnd(seed)); o.setup(B, lib.makeRnd(seed)); }
     const sk = skip.slice();
     sk.fill(1, Math.max(0x4000, A.sp - 0x100), Math.min(0x10000, A.sp + 2));
     let rA, rB, eA = null, eB = null;

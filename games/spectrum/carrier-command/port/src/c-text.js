@@ -116,6 +116,10 @@ G.text = function (P) {
   P.def(0xAB4E, 'score_add', r => {
     const p = w(0xB95A), at = (p & 0xFF00) | ((p + 2) & 255);
     if (M[at] & 1) return { zf: false };
+    return P.score_count(r);
+  });
+  // score_count ($AB58): the same without the check.
+  P.def(0xAB58, 'score_count', r => {
     M[0xB929] = 1;
     const s = r.hl + w(0xB92D), cf = s > 0xFFFF ? 1 : 0;
     setw(0xB92D, s & 0xFFFF);

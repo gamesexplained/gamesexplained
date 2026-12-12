@@ -10,7 +10,7 @@ const standin = require('./standin.js');
 const { loadPort } = require('./port.js');
 const { player } = require('./sessions.js');
 
-const IRQ_BYTES = [0xB756, 0xB93B, 0xB951];
+const IRQ_BYTES = [0xB756, 0xB93B, 0xB950, 0xB951, 0xB955];
 // the main program's stack, $8000 down; the interrupt's own, $8585 down
 const STACK = [0x7E00, 0x7FFF];
 // bytes the port does not keep the game's way: the stack pointer the interrupt saves in its own
@@ -22,7 +22,7 @@ const SP_SAVES0 = [[0xD652, 0xD653], [0xE4E2, 0xE4E3], [0xF534, 0xF535], [0xFB66
 const IGNORE = [[0x8704, 0x8705], [0x8540, 0x8584], [0x8A3F, 0x8A48], [0x8A66, 0x8A6A], [0xA684, 0xA685]].concat(SP_SAVES0);
 const IGNORE_BANKS = { 0: SP_SAVES0, 6: [[0xF52C, 0xF52D]] };
 // the LD A,R the game's random numbers start from
-const READS_R = [0xA87C];
+const READS_R = [0xA87C, 0xC00B];
 
 function run(o) {
   const CC = loadPort();
@@ -65,4 +65,4 @@ if (require.main === module) {
   process.exitCode = ok === n ? 0 : 1;
 }
 
-module.exports = { run, IRQ_BYTES, STACK, IGNORE };
+module.exports = { run, IRQ_BYTES, STACK, IGNORE, IGNORE_BANKS, READS_R };
