@@ -165,7 +165,7 @@
       }
     };
     // $A3BB: the target of the slot whose route ends at hl - 1 worked out (route_target) and put at
-    // slot + 4: a place, a door (bit 6 of the slot's flags set) or the route's end (route_ended).
+    // slot + 4: a place, a door (bit 6 of the slot's flags set) or the route's end (follow_route).
     P.set_route = function (hl) {
       M[0xA13E] = 0;
       const t = P.route_target(hl - 1);
@@ -173,7 +173,7 @@
       M[de] = M[t.hl]; M[de + 1] = M[t.hl + 1];
       if (t.a === 0xFF) {
         const slot = (de & 0xFF00) | ((de + 2 - 6) & 0xFF);
-        P.route_ended(slot, slot + 2);
+        P.follow_route(slot, slot + 2);
       } else if (t.a === 0x80) {
         const f = (de & 0xFF00) | ((de + 2 - 5) & 0xFF);
         M[f] |= 0x40;
