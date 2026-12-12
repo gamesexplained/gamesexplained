@@ -64,7 +64,7 @@ section table{margin:6px 0 18px}
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}: play</h1>
-  <p class="sub">The whole game, playable in the browser: the opening tune, the demonstration, the names and the control keys, the cast, and every lesson, playtime and assembly of the term, with the teachers, the boys, the shields and the safe. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+  <p class="sub">The whole game, playable in the browser: the opening tune, the demonstration, the names and the control keys, the cast, and every lesson, playtime and assembly of the term, with the teachers, the boys, the shields and the safe. Every routine is ported from the game's own Z80 code.</p>
 </header>
 <main class="wrap">
 <section class="pl-first" id="game">
@@ -88,7 +88,7 @@ section table{margin:6px 0 18px}
       <li><kbd data-key="S">S</kbd> sits down or stands up</li>
       <li><kbd data-key="H">H</kbd> hits, <kbd data-key="J">J</kbd> jumps, <kbd data-key="F">F</kbd> fires the catapult</li>
       <li><kbd data-key="W">W</kbd> writes on a blackboard: type the words, then <kbd data-key="ENTER">Enter</kbd></li>
-      <li><kbd data-key="U">U</kbd> says you understood, when a teacher asks</li>
+      <li><kbd data-key="U">U</kbd> says Eric understood little boy 10's story in a special playtime</li>
       <li>Any key ends the demonstration; <kbd data-key="Y">Y</kbd> or <kbd data-key="N">N</kbd> answers the question about names</li>
       <li>The control keys: <kbd data-key="N">N</kbd> normal, <kbd data-key="K">K</kbd> Kempston joystick, <kbd data-key="C">C</kbd> cursor, <kbd data-key="I">I</kbd> Interface 2</li>
       <li>In the cast, <kbd data-key="C">C</kbd> changes a character's name, and <kbd data-key="ENTER">Enter</kbd> ends it</li>
@@ -102,7 +102,7 @@ section table{margin:6px 0 18px}
   <h2 class="t">Every routine of the game, written again in JavaScript</h2>
 <p class="lede">The game is a Z80 program of about 9,500 bytes of code. The port is the same program written again in JavaScript, one function for each of the 339 routines and entry points the game calls, reading and writing the game's variables, its characters' buffers and its skool at the game's own addresses. The page runs only the port.</p>
 <p>The Spectrum's ROM is part of the game as it plays. Its interrupt, 50 times a second, counts the frames in <code>FRAMES</code> (<code>$5C78</code>) and reads the keyboard into <code>LAST_K</code> (<code>$5C08</code>); the main loop waits for the count to change before each pass, and takes Eric's keys from <code>LAST_K</code>. The port has that interrupt too, written again from the ROM's own routines. To turn a key into its code it needs the ROM's key tables, so the page carries those bytes of the ROM (<code>$0205-$022B</code> and <code>$0260-$0283</code>) and nothing else of it but two more: the jump's sound reads <code>$0361</code> and <code>$0362</code> by mistake, as a place on the screen.</p>
-<p>Each routine was checked against the game's own code on thousands of cases, and then the whole program ran beside the game, a pass at a time, from the moment the game starts and from 136 moments of play in demonstrations, games on the keyboard and on a Kempston joystick: the tune, the names and the cast, lessons, playtimes, expulsions and new games. At every pass every byte of the port's memory was the game's.</p>
+<p>The port plays the game's own logic, so the skool runs by the same rules as on a Spectrum. Where the page still differs from the machine, the next section says how.</p>
 </section>
 <section id="differences">
   <p class="fig">02 · Differences</p>
@@ -110,13 +110,13 @@ section table{margin:6px 0 18px}
 <p class="lede">The game plays as it does on a 48K Spectrum, at the 48K's own speed. These are the places where the page cannot be the machine, and what it does instead.</p>
 <table>
   <tr><th>On a Spectrum</th><th>On this page</th></tr>
-  <tr><td>The interrupt can fall between any two instructions of the main program.</td><td>The interrupt runs between two of the port's routines, at the clock's time for it. The bytes it changes that the main program reads (the frame count and the keys) are read after the interrupts due by then have run.</td></tr>
+  <tr><td>The interrupt can fall between any two instructions of the main program.</td><td>The interrupt runs between two of the port's routines, at the clock's time for it. When the main program reads the frame count or the keys, the interrupts due by then have already run, so it reads the values they left.</td></tr>
   <tr><td>Each instruction takes its T-states, and a pass takes as long as its work.</td><td>The port executes no instructions. Each stretch of the main loop and each routine costs what it cost the game, measured on the game's own code, so the passes keep the Spectrum's pace: over two games from the start, the page's clock stayed within 1 % of the game's.</td></tr>
-  <tr><td>The bell and the tunes are played by code in the lower 16 KB, whose bytes the processor waits for while the ULA draws the paper, so they slow down and drop in pitch on every line of the picture.</td><td>The page plays each of them slower by the same amount, measured on the game, for the whole of the time the paper is drawn, and at full speed while the border is. Each note's pitch is close to the Spectrum's on average, without the small wobble the waits give it within each line.</td></tr>
+  <tr><td>The bell and the tunes are played by code in the first 16 KB of RAM (<code>$4000</code>-<code>$7FFF</code>), whose bytes the processor waits for while the ULA draws the paper, so they slow down and drop in pitch on every line of the picture.</td><td>The page plays each of them slower by the same amount, measured on the game, for the whole of the time the paper is drawn, and at full speed while the border is. Each note's pitch is close to the Spectrum's on average, without the small wobble the waits give it within each line.</td></tr>
   <tr><td>The bell, the tunes and the shields' sound play with the interrupts off, so the frames they last are lost to the frame count.</td><td>The page's sounds take the game's time with the interrupts off too, and lose the same interrupts.</td></tr>
   <tr><td>The beeper is toggled from the sounds' timing loops.</td><td>The site's model of the beeper plays the port's writes to it, each at the T-state the game's loops make it, as the frame is shown.</td></tr>
   <tr><td>The ULA draws the screen a line at a time as the beam crosses it.</td><td>The page takes the screen whole at the moment the beam would reach its first line, so a change made while the beam is drawing shows a frame later, all at once.</td></tr>
-  <tr><td>A random number is the frame count XORed with a byte the game reads from the next address of a walk through all of memory: the ROM, the game's code and the stack as well as its data.</td><td>The page carries neither the ROM nor the code, and the port keeps no stack. For a byte at such an address it reads one of its own, worked out from the address and the same every time, as a byte of the ROM or the code would be. The numbers are as random as the game's, but not the same ones, so the skool's day goes its own way from the same keys.</td></tr>
+  <tr><td>A random number is the frame count XORed with a byte the game reads from the next address of a walk through all of memory: the ROM, the game's code and the stack as well as its data.</td><td>The page carries neither the ROM nor the code, and the port keeps no stack. For a byte at such an address it reads a stand-in byte of its own. The stand-in is worked out from the address, so it is the same every time, as a byte of the ROM or the code would be. The numbers are as random as the game's, but not the same ones, so the skool's day goes its own way from the same keys.</td></tr>
   <tr><td>The keys are O, P, Q and A to move, CAPS SHIFT to run, and the joystick is a Kempston interface, the cursor keys or an Interface 2, as the control keys choose.</td><td>Every key is the Spectrum's own, with Shift as CAPS SHIFT; the arrow keys are O, P, Q and A as well. The pad under the screen is the Kempston joystick when the game was told it has one, and otherwise the keys with CAPS SHIFT, running, as the joystick does.</td></tr>
   <tr><td>The game has no pause.</td><td>Pause stops the page's clock and its sound, and goes on from the same T-state.</td></tr>
 </table>

@@ -81,15 +81,17 @@ input[type=range].sd-range{width:220px}
       <button type="button" data-layer="rooms" aria-pressed="true">Rooms</button>
       <button type="button" data-layer="shields" aria-pressed="true">Shields and the safe</button>
       <button type="button" data-layer="chairs" aria-pressed="false">Chairs</button>
+      <button type="button" data-layer="boards" aria-pressed="false">Where Eric can write on a board</button>
       <button type="button" data-layer="cast" aria-pressed="false">The cast at the start of a game</button>
     </div>
     <div class="sd-map"><canvas id="sd-map" width="1536" height="336" aria-label="The whole skool, 96 columns by 21 rows"></canvas></div>
     <p class="sd-out" id="sd-map-out"></p>
-    <p class="cap">Every cell of the skool as the game draws it, from its tiles at <code>$8000</code>-<code>$97FF</code> and its map at <code>$9800</code>-<code>$ACFF</code> (<a href="index.html#skool">How it works</a> explains both). The buttons mark the rooms the game knows by column, the fifteen shields and the safe, the columns where a boy can sit, and the place where each character starts a game.</p>
+    <p class="cap">Every cell of the skool as the game draws it, from its tiles at <code>$8000</code>-<code>$97FF</code> and its map at <code>$9800</code>-<code>$ACFF</code> (<a href="index.html#skool">How it works</a> explains both). The buttons mark the rooms the game knows by column, the fifteen shields and the safe, the columns where a boy can sit, the columns where Eric can write on a board, and the place where each character starts a game.</p>
   </div>
   <p>The skool is 96 columns wide and 21 rows high, and the screen shows a view of 32 columns of it, which scrolls 8 columns at a time as Eric walks towards its edge. Each floor is a row of rooms. The game works out which room a character is in from his floor and column alone, with a table of the column where each room ends (<code>room_columns</code>, <code>$7790</code>), so the walls on the map and the rooms in the table are separate things that happen to agree. Room 7 is everywhere that is not a room: the corridors, the stairs and the playground.</p>
+  <p>Every boy sits facing left. A boy who faces right when he is told to sit walks to the end of the row of chairs and turns first (<code>seek_seat</code> <code>$6C7C</code>). He sits on the first chair he reaches, and whoever sits there already is knocked off onto the floor (<code>sit_on_chair</code> <code>$6B7D</code>). Eric sits on a chair only when he faces left too. Facing right, the <kbd>S</kbd> key sits him on the floor instead (<code>key_sit_stand</code> <code>$6CAF</code>).</p>
   <table>
-    <thead><tr><th>Floor</th><th>Rooms, left to right, with the columns they run to</th></tr></thead>
+    <thead><tr><th>Floor</th><th>Rooms, left to right, with their columns</th></tr></thead>
     <tbody id="sd-rooms"></tbody>
   </table>
 </section>
@@ -105,6 +107,7 @@ input[type=range].sd-range{width:220px}
     <p class="cap">The shields found in the skool's map as the game finds them, a cell on one of the three shield rows whose colour has both an ink and a paper other than black (<code>hit_shield</code>, <code>$6DEF</code>).</p>
   </div>
   <p>The game keeps no list of the shields. A shield is any cell on row 2, 8 or 14 of the map whose colour byte has a paper and an ink that are both other than black, and the map has exactly fifteen such cells. A hit flips the cell's FLASH bit, both in the map and on the screen, which is how the game remembers which shields are lit. The row sets the score: 10 points for the top floor's row, 20 for the middle floor's and 40 for the bottom floor's, shown ten times larger on the panel. The two shields at columns 6 and 8 of the top row hang in the headmaster's study, where Eric gets lines for being seen.</p>
+  <p>The lower a floor is, the higher its shields hang above it, and the harder they are to reach. A plain jump reaches the top floor's shields. The middle floor's need a jump from the back of a boy who lies knocked down. The bottom floor's are reached only by a pellet that bounces up off a teacher lying on the floor (<a href="index.html#shields">How it works</a>).</p>
 </section>
 
 </main>
@@ -194,7 +197,7 @@ const $ = id => document.getElementById(id);
 const hex = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n || 2, '0');
 const K = 2, W = 96 * 8 * K, H = 21 * 8 * K;
 let M = null;
-const on = { rooms: true, shields: true, chairs: false, cast: false };
+const on = { rooms: true, shields: true, chairs: false, boards: false, cast: false };
 // the floors: the row a character stands at (his head's row) and the row of its shields
 const FLOORS = [['Top floor', 3, 2, 0x7790], ['Middle floor', 10, 8, 0x779C], ['Bottom floor', 17, 14, 0x77A6]];
 const NAME = { 0x7790: { 0: 'Head\'s study' }, 0x779C: { 0: 'Staffroom' } };
@@ -221,6 +224,8 @@ function shields() {
 }
 // the chairs, every other column of these runs (at_chair $6BF0): [character row, from, to]
 const CHAIRS = [[3, 0x30, 0x38], [3, 0x40, 0x48], [10, 0x1D, 0x26], [10, 0x2B, 0x36], [10, 0x3C, 0x44]];
+// the columns where key W starts Eric writing (key_write $F650): [character row, from, to]
+const BOARDS = [[3, 0x2C, 0x2F], [10, 0x1C, 0x1F], [10, 0x2B, 0x2E]];
 function draw() {
   const g = $('sd-map').getContext('2d'), img = g.createImageData(W, H);
   const chars = [];
@@ -243,13 +248,15 @@ function draw() {
     for (const s of shields()) g.strokeRect(s.col * u - K, s.row * u - K, u + 2 * K, u + 2 * K);
     g.strokeStyle = '#00e0ff'; g.strokeRect(10 * u - K, (0xA1 - 0x98) * u - K, u + 2 * K, u + 2 * K);
   }
-  if (on.chairs) {
-    g.fillStyle = 'rgba(31,95,168,.75)';
-    for (const [row, a, b] of CHAIRS) for (let c = a; c <= b; c += 2) g.fillRect(c * u + 2 * K, (row + 4) * u - 3 * K, u - 4 * K, 3 * K);
-  }
+  const bar = (row, c, w, colour) => {
+    g.fillStyle = '#ffffff'; g.fillRect(c * u, (row + 4) * u - 6 * K, w * u, 6 * K);
+    g.fillStyle = colour; g.fillRect(c * u + K, (row + 4) * u - 5 * K, w * u - 2 * K, 4 * K);
+  };
+  if (on.chairs) for (const [row, a, b] of CHAIRS) for (let c = a; c <= b; c += 2) bar(row, c, 1, '#1f5fa8');
+  if (on.boards) for (const [row, a, b] of BOARDS) bar(row, a, b - a + 1, '#2a8a4a');
   const n = shields().length;
   $('sd-map-out').textContent = (on.shields ? n + ' shields marked in pink, and the safe in the staffroom in blue (row 9, column 10). ' : '') +
-    (on.chairs ? 'A blue bar under each column where a boy can sit. ' : '') + (on.cast ? 'The cast stands where a new game puts them, all on the bottom floor.' : '');
+    (on.chairs ? 'A blue bar under each column where a boy can sit. ' : '') + (on.boards ? 'A green bar under the columns where Eric can stand to write on a board: one board in the Reading Room, and one each in the White Room and the Exam Room. ' : '') + (on.cast ? 'The cast stands where a new game puts them, all on the bottom floor.' : '');
 }
 for (const b of document.querySelectorAll('[data-layer]')) b.onclick = () => {
   const k = b.dataset.layer; on[k] = !on[k]; b.setAttribute('aria-pressed', String(on[k])); draw();
@@ -260,7 +267,7 @@ Spectrum.load('listing.json').then(G => {
   M = G.ram;
   draw();
   $('sd-rooms').innerHTML = FLOORS.map(([floor, , , at]) => '<tr><td>' + floor + ' <code>' + hex(at, 4) + '</code></td><td>' +
-    rooms(at).map(r => (r.name || 'room 7') + ' to ' + r.to).join(', ') + '</td></tr>').join('');
+    rooms(at).map(r => (r.name || 'outside the rooms (room 7)') + ' ' + r.from + '-' + (r.to - 1)).join(', ') + '</td></tr>').join('');
   const S = shields();
   $('sd-shields').innerHTML = FLOORS.map(([floor, , row]) => {
     const here = S.filter(s => s.row === row);

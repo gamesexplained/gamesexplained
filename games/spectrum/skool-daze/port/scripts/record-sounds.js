@@ -2,7 +2,7 @@
 // The game's tunes and sound effects as the How it works page plays them: each one's routine run on
 // the kit's 48K Spectrum (kit/spectrum/machine.js, the ULA's contention modelled) from the game's
 // memory as the listing holds it, with the ROM, and the speaker's edges it makes logged at their
-// T-states. ../../test_sound.js records them again and holds the page's copy to them.
+// T-states. ../../test_pages.js records them again and holds the page's copy to them.
 //
 // Each starts at T-state 2,000 of a frame, after that frame's interrupt, with the interrupts on, as
 // the main loop calls them. Where a routine does more than play (the lines' box), the parts that
@@ -17,7 +17,8 @@ const SOUNDS = [
   // the tunes: each note's start ($7E22, with HL one past its byte) is marked, [T-state, address]
   ['opening', 'The opening tune', 0x7E90, {}, { notes: true }],
   ['shields', 'The shields tune', 0x7E96, {}, { notes: true }],
-  ['bell', 'The bell', 0x6752, {}],
+  // the bell: ring_bell sets H alone, and its one caller (next_lesson, $66FD) leaves L at $F9
+  ['bell', 'The bell', 0x6752, { l: 0xF9 }],
   // the lines' box: the two buzzes, the border in the colour of the name box ($EB00, Eric's $17),
   // with the reason's drawing ($75CC) and the box's ($7519) stood in for
   // (give_lines' DE and BC on the stack, as it pushed them)
@@ -26,7 +27,6 @@ const SOUNDS = [
     hooks: { 0x75CC: m => { m.ret(); }, 0x7519: m => { m.ret(); } } }],
   ['hit', 'A hit', 0xEAE0, {}],
   ['jump', 'A jump', 0xEAEB, {}],
-  // the jump as it was meant: the sweep at $FE62 with jump_sound's HL, DE and A, then the click
   // the jump as it was meant: the sweep at $FE62 with jump_sound's HL, DE and A, returning to the
   // click at $FE52, as jump_sound's JP does after its call
   ['jump-meant', 'The jump as it was meant', 0xFE62, { h: 0x03, l: 0x10, d: 0x32, e: 0x60, a: 0x01 }, { stack: [0xFE52] }],

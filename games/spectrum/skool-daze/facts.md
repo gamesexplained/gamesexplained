@@ -135,17 +135,58 @@ The keyboard is never read directly: the ROM's interrupt routine at
   set is worth 200, the safe 100, putting them out 500.
 - **The combination.** `new_combination` `$F855`: Mr Wacker's letter
   (A-P) first, the other three teachers' (A-Z) in a random order. A
-  teacher knocked down while the shields flash shows his letter
-  (`show_letter` `$F970`); Mr Creak only when his birth year, the year of
-  one of the 21 battles, is written on the board of his classroom
-  (`birth_year_check` `$F6D7`). Eric opens the safe by jumping to row
-  `$A1`, column `$0A` with the combination written on a board
-  (`jump_reach` `$F726`).
+  teacher knocked down in phase 2 shows his letter (`teacher_down_letter`
+  `$F955`, `show_letter` `$F970`), Mr Creak excepted; Mr Creak only when
+  his birth year, the year of one of the 21 battles, is written on the
+  board of his classroom (`birth_year_check` `$F6D7`). His check and his
+  question about the year run in phase 1 or 2 (`creak_check_due`
+  `$F8F6`, `creak_question` `$F923`), so his letter can be had before the
+  shields flash. Eric opens the safe by jumping to row `$A1`, column
+  `$0A` with the combination written on a board (`jump_reach` `$F726`).
+- **Blackboards.** Key W starts Eric writing only at the top floor's
+  columns `$2C-$2F` and the middle floor's `$1C-$1F` and `$2B-$2E`
+  (`key_write` `$F650`): the Reading Room, the White Room and the Exam
+  Room by the room tables at `$7790` and `$779C`. A board someone wrote on
+  and nobody wiped gets four used slots in its record, so nothing Eric
+  types there counts for the combination or the year.
+- **Reaching a shield.** Character rows `$9B`, `$A2` and `$A9` stand
+  1, 2 and 3 rows below the shield rows `$9A`, `$A0` and `$A6`.
+  `eric_jump_up` `$F51E` raises Eric one row and tests that row
+  (`jump_reach` `$F726`, then `$6DE2`): the top floor's shields. Standing
+  on a knocked-down boy (`eric_on_a_boy` `$F563`) Eric is one row up, and
+  a jump from there (`eric_on_a_boy_count` `$F5AB`) tests the row above:
+  the middle floor's. A pellet that meets a teacher lying knocked down
+  (state bits 0-2 at 7) rises (`pellet_rise` `$6DC6`, offset `$71` set to
+  5 and counted down before each move): four rows up, testing the cell
+  at its row + 1, so from row `$A9` it tests `$A9` to `$A6`, the bottom
+  floor's shield row on its last move. Traced in the port's code, which
+  runs in lockstep with the game; not tried live.
+- **Pellets.** `launch_pellet` `$7057` sets offset `$71` to 13;
+  `pellet_flight` `$6D1C` counts it down before each move and stops at
+  0, so a pellet moves 12 columns, and tests for a character only when
+  the count is below 8, on moves 6 to 12. On the top and middle floors it
+  stops at column `$39` or `$26`, the wall between the classrooms.
+- **Sitting.** A boy sent to find a seat sits only facing left
+  (`seek_seat` `$6C7C`, `at_chair` `$6BF0`), knocking off whoever sits
+  there (`sit_on_chair` `$6B7D`). Eric sits on a chair only facing left;
+  otherwise on the floor (`key_sit_stand` `$6CAF`).
+- **A knocked-down character's list waits.** `move_character` `$6235`
+  runs the interrupting routine at offset `$6F-$70` instead of the
+  per-move routine and command list while there is one, so a character
+  knocked down by a pellet (`pellet_hit` `$6D84`, 20 counts of
+  `knocked_down` `$6A46`) stops his list for that long.
 - **The demonstration.** Phase 0: Eric follows the last little boy (`$A2`)
   about and sits when he sits (`read_eric_key` `$F5DA`); a key starts a
   game (`demo_interrupted` `$7DFA`).
 
 ## Data tables
+
+- **The boys' board lines** (`$E500`) name two Microsphere games,
+  "WHEELIE" and "SKYRANGER". Outside sources, read 12 December 2026:
+  Wheelie, Microsphere, 1983
+  (https://spectrumcomputing.co.uk/entry/5670/ZX-Spectrum/Wheelie);
+  Skyranger, Microsphere, 1984
+  (https://en.wikipedia.org/wiki/Microsphere_(software_company)).
 
 See the memory layout. The command lists are 2-byte routine addresses
 followed by their parameters, ending in a 0 byte; ids `$80-$CE` are
@@ -166,22 +207,29 @@ Eric knocked down, and sixteen of them for a shield (`shield_sound`
   ends) and a shield (DI at `$E4EC`, EI at `$E4FD`). FRAMES stands still
   and the keyboard is not scanned while they play; every other sound runs
   with the interrupts on.
+- **The bell lasts 4,601 toggles.** `ring_bell` sets H to `$11` and
+  counts HL down, and its one caller, `next_lesson` (`$66FD`), leaves L
+  at `$F9` from HL = `$7FF9`: `$11F9`. *Measured* by
+  `port/scripts/record-sounds.js` with L at `$F9`, 12 December 2026:
+  2.86 seconds of the Spectrum's time.
 - **The bell, the tunes and the lines box are slowed by the ULA**, because
   their loops are in the contended RAM below `$8000`. *Measured* on the
   kit's 48K Spectrum (`kit/spectrum/machine.js`, which models the
   contention), 12 December 2026: a stretch of the bell or a tune takes
   1.518 times its uncontended T-states while the ULA reads the 192 lines of
   the picture, and the lines box 1.365 times (`port/scripts/costs.js`,
-  over two games). Each note is therefore about a fifth lower during the
-  picture than during the border, a warble at 50 Hz: for the opening
+  over two games). Each note is therefore about a musical fifth lower
+  (two thirds of the frequency) during the picture than during the border, a warble at 50 Hz: for the opening
   tune's first note the speaker's half-period was 2630 T-states in the
   picture and 1728 in the border (`port/scripts/record-sounds.js`).
 
 ## Bugs
 
 - **The jump is silent but for a click.** `jump_sound` `$EAEB` calls
-  `$F562`, inside `eric_on_a_boy`, where the sweep at `$FE62` was meant.
-  With H at `$03` it reads a row and column from the ROM (`$0361` =
+  `$F562` where the sweep at `$FE62` was meant. `$F562` is the
+  displacement byte (`$48`, run as `LD C,B`) of the `JR NZ` at `$F561`,
+  the last instruction of `eric_jumping` `$F533`, and the processor runs
+  on into `eric_on_a_boy` `$F563`. With H at `$03` it reads a row and column from the ROM (`$0361` =
   `$C6`, `$0362` = `$20` in the 48K ROM), finds no boy lying there, and
   returns; only the click at `$FE52` follows. *Live:* one jump ran
   `$EAEB` once, `$F562` once, `$FE52` once and `$FE62` never.
