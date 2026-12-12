@@ -2,7 +2,7 @@
  "schema": 1,
  "platform": "spectrum",
  "game": "jetpac",
- "build": "",
+ "build": "original 1983 Ultimate release for the 16K Spectrum, TOSEC tape image (Jetpac (1983)(Ultimate Play The Game)(16K).tzx); a BASIC program loads the loading picture and four code blocks with the ROM's loader, and USR 24576 starts the game",
  "source": "control file",
  "regions": {
   "exclude": [
@@ -2161,19 +2161,19 @@
   },
   {
    "address": 28899,
-   "name": "lives_this",
+   "name": "lives_p1",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 28909,
-   "name": "lives_p2",
+   "name": "lives_waiting",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 28913,
-   "name": "lives_other",
+   "name": "lives_p2",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2329,7 +2329,7 @@
   },
   {
    "address": 29324,
-   "name": "moved_up",
+   "name": "moved_down",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2856,7 +2856,7 @@
   {
    "address": 24745,
    "type": "line",
-   "text": "Starts a level. Every fourth level (when the level number's two low bits are 0) a new rocket stands on the pad in three pieces ($60CD), a life is added and Jetman is placed again ($619A, which takes it back). Then falls into $60BA to draw the level."
+   "text": "Starts a level. Every fourth level (when the level number's two low bits are 0) a new rocket is set out in three pieces ($60CD): its base on the pad, its middle and top on two ledges, a life is added and Jetman is placed again ($619A, which takes it back). Then falls into $60BA to draw the level."
   },
   {
    "address": 24762,
@@ -2931,7 +2931,7 @@
   {
    "address": 24986,
    "type": "line",
-   "text": "Places Jetman for a new life: his record from $6010 into $5D00 (on the ground, mid-screen), a wait of $80 passes before he moves ($FF in a two-player game) in $5DD7, one life fewer, and the lives drawn again ($70A4)."
+   "text": "Places Jetman for a new life: his record from $6010 into $5D00 (on the ground, mid-screen), a wait before he moves in $5DD7, $80 frames ($FF in a two-player game), which his handler counts down in the frame tick, one life fewer, and the lives drawn again ($70A4)."
   },
   {
    "address": 25021,
@@ -3031,7 +3031,7 @@
   {
    "address": 25460,
    "type": "line",
-   "text": "The object handlers, by type: 0 empty slot ($691B), 1 Jetman flying ($73B2), 2 Jetman walking ($7571), 3 meteor ($6DD3), 4 rocket part or fuel pod ($651F), 5 jet plane ($6CF5), 6 ball alien ($6C2F), 7 saucer ($63DA), 8 explosion ($68B1), 9 rocket on the pad ($6707), 10 rocket taking off ($66C7), 11 rocket landing ($66EB), 12 and 13 sound effects ($6854, $684B), 14 bonus item ($6498), 15 crossing alien ($6AEF), 16 laser beam ($6FFC), 17 frog alien ($6A6C)."
+   "text": "The object handlers, by type: 0 empty slot ($691B), 1 Jetman flying ($73B2), 2 Jetman walking ($7571), 3 the meteors of waves 1 and 7 ($6DD3), 4 rocket part or fuel pod ($651F), 5 the bouncing aliens of wave 6 ($6CF5), 6 the darting aliens of wave 3 ($6C2F), 7 the diving aliens of wave 4 ($63DA), 8 explosion ($68B1), 9 rocket on the pad ($6707), 10 rocket taking off ($66C7), 11 rocket landing ($66EB), 12 and 13 sound effects ($6854, $684B), 14 bonus item ($6498), 15 the chasing aliens of waves 5 and 8 ($6AEF), 16 laser beam ($6FFC), 17 the diagonal bouncers of wave 2 ($6A6C)."
   },
   {
    "address": 25496,
@@ -3106,7 +3106,7 @@
   {
    "address": 25832,
    "type": "line",
-   "text": "The address of sprite C (a byte offset) in the table at $67C3, in DE."
+   "text": "The address of sprite A (a byte offset) in the table at $67C3, in DE."
   },
   {
    "address": 25843,
@@ -3116,12 +3116,12 @@
   {
    "address": 25849,
    "type": "line",
-   "text": "Bonus item kinds 2 and 4: cyan for 8 passes in 32, black on black (unseen) for the other 24"
+   "text": "Bonus item kinds 2 and 4: cyan for 8 counts in 32 of the pass counter ($5DCC, which the frame ticks move on too), black on black (unseen) for the other 24"
   },
   {
    "address": 25870,
    "type": "line",
-   "text": "Bonus item kind 8: a new colour every 4 passes"
+   "text": "Bonus item kind 8: a new colour every 4 counts of the pass counter ($5DCC, which the frame ticks move on too), blue lasting 8 (its 0 made 1)"
   },
   {
    "address": 25887,
@@ -3131,7 +3131,7 @@
   {
    "address": 25919,
    "type": "line",
-   "text": "Falls 2 pixels a pass while it touches no platform."
+   "text": "Falls 2 pixels a pass: from $653D while it touches no platform, and from part_dropping ($65AA) and fuel_dropping ($65D3), whatever it touches, until it reaches its place in the rocket."
   },
   {
    "address": 25925,
@@ -3151,7 +3151,7 @@
   {
    "address": 25976,
    "type": "line",
-   "text": "Carried: it stays at Jetman's place, and drops when he is within 6 pixels of the rocket's centre line."
+   "text": "Carried: it stays at Jetman's place, and drops when he is less than 6 pixels across from the rocket (the part's x, now his, against the rocket's)."
   },
   {
    "address": 26012,
@@ -3181,7 +3181,7 @@
   {
    "address": 26144,
    "type": "line",
-   "text": "The 16 x positions items fall from"
+   "text": "The 16 x positions items fall from: 13 different places, $08, $58 and $60 twice each"
   },
   {
    "address": 26160,
@@ -3196,12 +3196,12 @@
   {
    "address": 26208,
    "type": "line",
-   "text": "Clears B records, 8 bytes apart, from HL."
+   "text": "Empties B records, 8 bytes apart, from HL: each record's type byte is set to 0 and its other bytes left as they were."
   },
   {
    "address": 26217,
    "type": "line",
-   "text": "Draws the rocket's exhaust under it, 21 pixels lower, flickering between two flame sprites every 4 passes, in red"
+   "text": "Draws the rocket's exhaust under it, 21 pixels lower, flickering between two flame sprites every 4 counts of the pass counter ($5DCC, bit 2; the frame ticks move it on too), in red"
   },
   {
    "address": 26311,
@@ -3241,7 +3241,7 @@
   {
    "address": 26605,
    "type": "line",
-   "text": "Rocket engine sound: its pitch from the rocket's height"
+   "text": "The engine sound, for the rocket and for a level-4 alien destroyed ($6487): its pitch from the object's y, $40 + 16 x (y AND 3) + y / 16"
   },
   {
    "address": 26621,
@@ -3276,7 +3276,7 @@
   {
    "address": 26676,
    "type": "line",
-   "text": "Starts a sound effect: the record at $5D28 from the table at $6847 (A = 0 for an alien destroyed, 1 for Jetman hit)"
+   "text": "Starts a sound effect: the record at $5D28 from the table at $6847 (A = 0 the rising sound, type 12; 1 the low sound, type 13)"
   },
   {
    "address": 26695,
@@ -3286,12 +3286,12 @@
   {
    "address": 26699,
    "type": "line",
-   "text": "Handler for type 13: the low sound, 4 passes of a fixed tone"
+   "text": "Handler for type 13: the low sound, a fixed tone in three frame ticks (byte 1 counts down from 4, and at 0 the record empties)"
   },
   {
    "address": 26708,
    "type": "line",
-   "text": "Handler for type 12: the rising sound, 4 passes, its tone higher each pass"
+   "text": "Handler for type 12: the rising sound, in three frame ticks like the low one, its tone higher each time"
   },
   {
    "address": 26719,
@@ -3311,17 +3311,17 @@
   {
    "address": 26772,
    "type": "line",
-   "text": "Turns the object at IX into an explosion (type 8), keeping its type in byte 6 and its facing"
+   "text": "Turns the object at IX into an explosion (type 8), keeping in byte 6 its facing (bits 6 and 7 of its type) with type 3, so that its end costs no life"
   },
   {
    "address": 26783,
    "type": "line",
-   "text": "The type kept in byte 6, the record made an explosion at frame 0."
+   "text": "A kept in byte 6, the record made an explosion at frame 0. explode_slow ($68AB) keeps the type it is given (Jetman's, from $6875) and moves on only when the pass counter is even."
   },
   {
    "address": 26795,
    "type": "line",
-   "text": "Jetman's explosion: the frame moves on every other pass."
+   "text": "Jetman's explosion: the frame moves on only when the pass counter is even."
   },
   {
    "address": 26801,
@@ -3356,7 +3356,7 @@
   {
    "address": 26949,
    "type": "line",
-   "text": "Alien sprites: two frames for each of the 8 alien waves"
+   "text": "Alien sprites: a pair of frames for each of the 8 alien waves; waves 1 to 3 have two frames, waves 4 to 8 the same frame twice"
   },
   {
    "address": 26981,
@@ -3461,7 +3461,7 @@
   {
    "address": 27688,
    "type": "line",
-   "text": "Every shot alien: an explosion and the rising sound."
+   "text": "Shot (the wave 2 alien and the chasing aliens, which add their points first): an explosion and the rising sound."
   },
   {
    "address": 27695,
@@ -3501,7 +3501,7 @@
   {
    "address": 28051,
    "type": "line",
-   "text": "Shot: the points in BC, an explosion and the rising sound."
+   "text": "Shot (the aliens of waves 3 and 6): the points in BC, an explosion and the low sound."
   },
   {
    "address": 28107,
@@ -3591,7 +3591,7 @@
   {
    "address": 28503,
    "type": "line",
-   "text": "C frames from the sprite at the table address HL into the buffers from DE, $33 bytes apart, each shifted $5DD3 pixels more than the last."
+   "text": "C frames, each from the next sprite in the table at HL (a word each), into the buffers from DE, $33 bytes apart, the first shifted B pixels and each next one $5DD3 pixels more than the last."
   },
   {
    "address": 28561,
@@ -3626,7 +3626,7 @@
   {
    "address": 28806,
    "type": "line",
-   "text": "A segment moves 8 pixels and erases the byte under it."
+   "text": "A segment moves 8 pixels and clears its share of the byte under it: the first segment the right-hand two pixels ($03), the second the middle three ($1C), the third the left-hand three ($E0)."
   },
   {
    "address": 28836,
@@ -3651,22 +3651,22 @@
   {
    "address": 28891,
    "type": "line",
-   "text": "The life icon: an 8x8 Jetman's head"
+   "text": "The life icon: an 8x8 Jetman, helmet, arms, body and legs"
   },
   {
    "address": 28899,
    "type": "line",
-   "text": "The lives of the player playing"
+   "text": "Player 1's lives, shown on the left: those in play ($5DF1) while player 1 plays ($5DD1 = 0), else the waiting player's ($5DF9)"
   },
   {
    "address": 28909,
    "type": "line",
-   "text": "Player 2's lives."
+   "text": "The waiting player's lives."
   },
   {
    "address": 28913,
    "type": "line",
-   "text": "The lives of the other player"
+   "text": "Player 2's lives, shown on the right: the waiting player's ($5DF9) while player 1 plays, else those in play ($5DF1)"
   },
   {
    "address": 28921,
@@ -3736,7 +3736,7 @@
   {
    "address": 29117,
    "type": "line",
-   "text": "Fills from HL up to page B with C."
+   "text": "Fills from HL up to page B with zero; $71BF, which clear_colours ($71C6) enters with C = $47, fills with C."
   },
   {
    "address": 29126,
@@ -3796,7 +3796,7 @@
   {
    "address": 29324,
    "type": "line",
-   "text": "The object moved down: the old sprite starts first."
+   "text": "The object moved down: the new sprite starts first, the gap's rows of it drawn before the old one's rows start."
   },
   {
    "address": 29339,
@@ -3961,7 +3961,7 @@
   {
    "address": 29962,
    "type": "line",
-   "text": "Thrust held: facing up, speeding up, or slowing to turn when falling."
+   "text": "Thrust not held: bit 7 of byte 0 set, and he speeds up downwards, or slows to turn while still going up."
   },
   {
    "address": 29973,
@@ -3991,7 +3991,7 @@
   {
    "address": 30084,
    "type": "line",
-   "text": "Thrust, or walking off the end of a platform, takes off; otherwise he stays on it."
+   "text": "Thrust, or walking off the end of a platform, takes off. Standing still near an end of one (bit 3 of the platform test), he steps a pixel the way he faces, each frame, so he walks off it by himself."
   },
   {
    "address": 30132,
@@ -4091,7 +4091,7 @@
   {
    "address": 31646,
    "type": "line",
-   "text": "The aliens of levels 1 and 7 (the first wave's two frames)"
+   "text": "The aliens of level 1 (the first wave's two frames)"
   },
   {
    "address": 31692,
@@ -4181,7 +4181,7 @@
   {
    "address": 32722,
    "type": "line",
-   "text": "Unused: a second copy of the copyright notice"
+   "text": "Unused: the third copy of the copyright, the same text as the notice at $6061 with a full stop at the end"
   },
   {
    "address": 32764,

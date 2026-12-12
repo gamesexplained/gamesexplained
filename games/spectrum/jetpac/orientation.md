@@ -32,7 +32,7 @@ moving FRAMES on and scanning the keyboard into system variables the game
 never reads. The game reads FRAMES to run its frame tick (`$6965`). The
 code and data are `$6000`-`$7FFF`; variables, object records and shifted
 sprite buffers `$5CF0`-`$5FFF`; the stack below `$5CF0`. Nothing is
-reloaded: all eight planets are in memory from the start.
+reloaded: everything the sixteen planets use is in memory from the start.
 
 ## The loader, in a paragraph
 
