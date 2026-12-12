@@ -358,6 +358,31 @@
   },
   {
    "start": 35443,
+   "end": 35471,
+   "type": "Code"
+  },
+  {
+   "start": 35472,
+   "end": 35531,
+   "type": "Code"
+  },
+  {
+   "start": 35532,
+   "end": 35689,
+   "type": "Code"
+  },
+  {
+   "start": 35690,
+   "end": 35731,
+   "type": "Code"
+  },
+  {
+   "start": 35732,
+   "end": 35766,
+   "type": "Code"
+  },
+  {
+   "start": 35767,
    "end": 35780,
    "type": "Code"
   },
@@ -423,6 +448,11 @@
   },
   {
    "start": 36501,
+   "end": 36503,
+   "type": "Code"
+  },
+  {
+   "start": 36504,
    "end": 36514,
    "type": "Code"
   },
@@ -433,6 +463,16 @@
   },
   {
    "start": 36533,
+   "end": 36572,
+   "type": "Code"
+  },
+  {
+   "start": 36573,
+   "end": 36608,
+   "type": "Code"
+  },
+  {
+   "start": 36609,
    "end": 37137,
    "type": "Code"
   },
@@ -483,6 +523,16 @@
   },
   {
    "start": 38234,
+   "end": 39462,
+   "type": "Code"
+  },
+  {
+   "start": 39463,
+   "end": 39498,
+   "type": "Code"
+  },
+  {
+   "start": 39499,
    "end": 40965,
    "type": "Code"
   },
@@ -998,6 +1048,48 @@
    "kind": "user"
   },
   {
+   "address": 35446,
+   "name": "draw_objects_de",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 35449,
+   "name": "draw_objects_bc",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 35472,
+   "name": "draw_object",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 35532,
+   "name": "clip_and_draw",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 35690,
+   "name": "clip_rows",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 35732,
+   "name": "clip_bottom",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 35767,
+   "name": "clip_top",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 35781,
    "name": "unpack_5b50",
    "type": "UserDefined",
@@ -1070,8 +1162,32 @@
    "kind": "user"
   },
   {
+   "address": 36501,
+   "name": "alive_bits",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 36504,
+   "name": "alive_bits_a",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 36515,
    "name": "tile_addr",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 36573,
+   "name": "mul8",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 39463,
+   "name": "overlaps_window",
    "type": "UserDefined",
    "kind": "user"
   }
@@ -1345,7 +1461,32 @@
   {
    "address": 35443,
    "type": "line",
-   "text": "(TBD)"
+   "text": "Draws every object whose status ($02) has bit 7 set and bit 5 clear into the column buffer (draw_object), slot by slot from $5D; draw_objects_de ($8A76) takes the bits to skip in D and those to need in E, draw_objects_bc ($8A79) also the slots in B and a start for C. C comes back with every slot's status ORed together."
+  },
+  {
+   "address": 35472,
+   "type": "line",
+   "text": "Draws the object at page H if its status has none of D's bits, it overlaps the window being redrawn (overlaps_window) and it is not the big picture (type $25). One marked for removal (bit 1 of $20) that has died (alive_bits) is cleared, and so is its byte in the room map at $68DB plus its $29, before remove_object; an object that has not died is drawn unless its $00 is between $A0 and $C7."
+  },
+  {
+   "address": 35532,
+   "type": "line",
+   "text": "Clips the object to the window ($732A-$732D) and draws it: the buffer page it starts at ($8B86, page $5D for the window's first column), the columns cut off on its left, how many to draw ($8B88), its first buffer row ($8B85: row $4A plus its height above the operand at $8B15), its frame's graphics (the word at $18, on by $17 x $23 bytes), then its columns, one buffer page each, through unpack_masked, or through unpack_mirror from its last column back when it faces left (bit 7 of $1B)."
+  },
+  {
+   "address": 35690,
+   "type": "line",
+   "text": "The frame's column size (its byte $16 turned right twice, in half-groups of three bytes) and the step back between columns ($8B61), the graphics moved on A columns (unless Z), then the rows cut at the top of the buffer (row $4A) and at its bottom by clip_bottom. HL comes back with the graphics, DE the buffer place, C the columns."
+  },
+  {
+   "address": 35732,
+   "type": "line",
+   "text": "Sets where the blend starts in the unpacked column ($8C1E = A, $5B50 for no cut) and how many values to blend ($8C13: the frame's rows less two, less L cut at the top, cut again where the buffer's $8D27 rows end); halves B to groups of three bytes."
+  },
+  {
+   "address": 35767,
+   "type": "line",
+   "text": "clip_rows's way for an object whose top is above the window: the rows above are cut (clip_bottom from the first row inside); if nothing is left, the return address is popped into IY and the object is not drawn."
   },
   {
    "address": 35781,
@@ -1370,7 +1511,7 @@
   {
    "address": 35944,
    "type": "line",
-   "text": "(TBD)"
+   "text": "Copies the window just redrawn to the screen: its screen address from $732A and $732C (screen_row_8828), then on into copy_cell."
   },
   {
    "address": 35954,
@@ -1408,9 +1549,29 @@
    "text": "Z when Hiro is free to strike: no bit 1 or 3 in his status at $5D02 and nothing in his nine bytes at $5D30."
   },
   {
+   "address": 36501,
+   "type": "line",
+   "text": "Z when bits 7 and 6 of the object's $20 are both set, or bits 5 and 4 are; alive_bits_a ($8E98) tests A."
+  },
+  {
+   "address": 36504,
+   "type": "line",
+   "text": "Z when bits 7 and 6 of A are both set, or else when bits 5 and 4 are."
+  },
+  {
    "address": 36515,
    "type": "line",
    "text": "HL, the address of tile A's 24 bytes in the tile graphics at $D104 (tile 1 first): four columns of six bytes, each column sixteen three-bit values."
+  },
+  {
+   "address": 36573,
+   "type": "line",
+   "text": "HL = H x E, by shifts and adds."
+  },
+  {
+   "address": 39463,
+   "type": "line",
+   "text": "Carry when the object at page H overlaps the window at $732A-$732D (column from and to, row from and to; a from of 0 or $81 up sets no limit)."
   }
  ]
 }
