@@ -1,7 +1,7 @@
 // Around the game ($5C42-$5D4E, $65EE, $6682-$66F6, $6A7B-$6ACA, $A6EC-$A927, the panel at
 // $FF01-$FFFE in bank 0): the start-up and its joystick menu, the title and the attract mode, the
 // high score table and its name entry, a new game, the pause, the messages, and the panel's
-// weapon bar, fragment count and two meters. P.program is the whole program, from the hand-over.
+// weapon bar, count of the Fireblade's pieces and two meters. P.program is the whole program, from the hand-over.
 (function (root) {
 'use strict';
 (root.SBGroups = root.SBGroups || {}).title = P => {
@@ -382,8 +382,8 @@
   // panel_weapon ($FF01, bank 0): when the weapon's power ($6649) has changed, its bar redrawn:
   // sixteen bytes at $7F0D, empty ones first, then one for each point of power (wide from 9 up,
   // half width on even counts), printed (print_colour_string); out of power, the weapon goes back
-  // to the fists (set_weapon from $5DF8). Then panel_fragments ($FF3C): when the count of
-  // fragments ($664E) has changed and is not 0, a sound and its six bytes from $7F17 printed at
+  // to the fists (set_weapon from $5DF8). Then panel_fragments ($FF3C): when the count of the
+  // Fireblade's pieces ($664E) has changed and is not 0, a sound and its six bytes from $7F17 printed at
   // $82D5.
   P.def(0xFF01, 'panel_weapon', () => {
     let a = M[0x6649];

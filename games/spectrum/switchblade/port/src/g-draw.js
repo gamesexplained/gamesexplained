@@ -23,7 +23,7 @@
     if (a) return {};
     M[iy + 2] = 0;
     yield* P.delay_bc({ bc: 0 });
-    P.r_9962({ iy });
+    P.shield({ b: 0, c: 0 });
     ST(0x6652, P.irqByte(0x6652) | 0x40);
     P.print_string({ hl: 0x82E0 });
     return {};

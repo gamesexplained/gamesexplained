@@ -26,7 +26,8 @@
   }, false);
   // draw_object ($8A90): object page H, if its status has none of D's bits and it overlaps the
   // window (overlaps_window) and is not the big picture (type $25): one being removed (bit 1 of
-  // $20) goes (its status cleared and its map byte at $68DB + $29 too, then remove_object) unless
+  // $20) goes (its status cleared and its byte at $68DB + $29 too, in page $68; then the creatures
+  // of the lit areas are woken, spawn_seen, so another can take its slot) unless
   // it is alive (alive_bits); one dead and not between $A0 and $C7 in its $00 is not drawn.
   // Otherwise it is clipped to the window and drawn.
   P.def(0x8A90, 'draw_object', r => {
@@ -40,8 +41,8 @@
         M[o + 2] = 0;
         const a = M[o + 0x29];
         if (!a) return {};
-        M[0x68DB + a] = 0;
-        return P.remove_object({ h, a });
+        M[0x6800 | ((0xDB + a) & 255)] = 0;
+        return P.spawn_seen({ h: 0x68 });
       }
     } else {
       if (P.alive_bits({ h }).zf) return {};

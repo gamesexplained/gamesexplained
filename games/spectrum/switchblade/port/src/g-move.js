@@ -252,8 +252,8 @@
             P.spawn({ a: typ, b, c, h: 0x66, de: 0x64EE });
             M[0x661B] = M[0x5D1B];
             M[0x663F] = 0;
-            if (typ < 0x43) M[0x663F] = (M[0x69E3] * 4) & 255;
-            else if (typ === 0x43) M[0x660C] = (neg((M[0x69E3] >> 3) & 7) + 5) & 255;
+            if (typ < 0x43) M[0x663F] = (IB(0x69E3) * 4) & 255;
+            else if (typ === 0x43) M[0x660C] = (neg((IB(0x69E3) >> 3) & 7) + 5) & 255;
             else if (typ === 0x44) M[0x6605] = (((IB(0x6650) - 1) * 2) + 0xF3) & 255;
             if (M[0x6601] >= 0x9C) P.kill_object({ h: 0x66, l: 0x01 });
             if (!M[0x9A59]) M[0x6649] = (M[0x6649] - 1) & 255;

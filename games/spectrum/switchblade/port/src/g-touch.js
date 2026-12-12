@@ -158,12 +158,12 @@
   // enemy_dies ($97A8): the enemy at D dies: one that was a Medusa-type (the note at $97B5)
   // ends the final fight ($9A59 0) and, with another of type $2A about, that one dies and the
   // door opens (door_clear, effect 3); with none, Havok is beaten: the game is won ($6652 1),
-  // $CA points for each life left, effect 4. Any other gives effect 4. Its points (its $0B) are
+  // $CA points for each life left, effect 4. Any other gives effect 2. Its points (its $0B) are
   // added (add_score) and printed.
   P.def(0x97A8, 'enemy_dies', r => {
     const keep = { iy: r.iy, d: r.d, e: 0, h: r.h, l: r.l, b: r.b, c: r.c };
     r.iy = r.d << 8;
-    let e = 4;
+    let e = 2;
     if (M[0x97B5]) {
       M[0x9A59] = 0;
       let h = 0x5D, found = 0;
@@ -258,19 +258,20 @@
     return P.print_panel_texts({});
   });
   // reward ($98B6): by the type picked up (effect 8): below 7 points (its template's second
-  // byte); 7-$10 a piece of the sword (fragment); $11-$18 a weapon, with points when it has
-  // them (weapon_points): its two characters on the panel ($6671), its number ($664B) and 16
-  // throws ($6649, none for bare hands); $19 the meter's least up 2 (to $10); $1A its rate up 1
-  // (to 3); $1B 16 more throws, or $82 points with bare hands; $1C the meter's least back to 0
-  // and $1D its rate back to 1 (each $8E points); $1E full energy; $1F the shield for $355.
+  // byte); 7-$10 a letter of EXTRA or BONUS (letter); $11-$17 a weapon: its two characters on the
+  // panel ($6671), its number ($664B) and 16 throws ($6649, none for bare hands); $18 a piece of
+  // the Fireblade (blade_piece), which ends there until the sixteenth, when the Fireblade is the
+  // weapon; $19 the meter's least up 2 (to $10); $1A its rate up 1 (to 3); $1B 16 more throws, or
+  // $82 points with bare hands; $1C the meter's least back to 0 and $1D its rate back to 1 (each
+  // $8E points); $1E full energy; $1F the shield for $355.
   P.def(0x98B6, 'reward', r => {
     ST(0x8454, 8);
     const t = r.a;
     let hl = (P.w(0x7200 + (((t & 0x7F) << 1) & 255)) + 1) & 0xFFFF;
     if (t < 7) return P.add_score({ e: M[hl], iy: r.iy });
-    if (t < 0x11) return P.fragment({ hl });
+    if (t < 0x11) return P.letter({ hl });
     if (t < 0x19) {
-      if (M[hl]) { if (P.weapon_points({ a: M[hl], hl, iy: r.iy }).out) return r; }
+      if (M[hl]) { if (P.blade_piece({ a: M[hl], hl, iy: r.iy }).out) return r; }
       return P.set_weapon({ hl: hl + 1 });
     }
     switch (t) {
@@ -294,10 +295,10 @@
     M[0x6649] = w ? 0x10 : 0;
     return { a: M[0x6649], hl: (r.hl + 1) & 0xFFFF, de: 0x6672 };
   });
-  // weapon_points ($9908): a weapon's points, a sparkle, and the count of weapons picked up
-  // ($664E) on one: only at 16 (bit 4) does Hiro take it ($C6 more points); before that the
-  // reward ends here (out).
-  P.def(0x9908, 'weapon_points', r => {
+  // blade_piece ($9908): a piece of the Fireblade: its points (entry A), a sparkle, and the count
+  // of pieces ($664E) one more: only at 16 (bit 4) does Hiro take the Fireblade ($C6 more
+  // points); before that the reward ends here (out).
+  P.def(0x9908, 'blade_piece', r => {
     P.add_score({ e: r.a, iy: r.iy });
     P.sparkle({});
     M[0x664E] = (M[0x664E] + 1) & 255;
@@ -305,10 +306,10 @@
     P.add_score({ e: 0xC6, iy: r.iy });
     return {};
   });
-  // fragment ($9997): a piece of the sword lit on the panel (attribute $47 at $5A00 + its
-  // template's fourth byte); the first row of five lit (as at $5C3D) turns to the finished
-  // colours ($5C38) for a life more and message 1; the second row, message 2 and $C2 points.
-  P.def(0x9997, 'fragment', r => {
+  // letter ($9997): a letter of EXTRA or BONUS lit on the panel (attribute $47 at $5A00 + its
+  // template's fourth byte); EXTRA all lit (as at $5C3D) turns to the finished colours ($5C38)
+  // for a life more and message 1; BONUS, message 2 and $C2 points.
+  P.def(0x9997, 'letter', r => {
     let hl = (r.hl + 2) & 0xFFFF;
     M[0x5A00 | M[hl]] = 0x47;
     const same = de => { for (let k = 0; k < 5; k++) if (M[de + k] !== M[0x5C3D + k]) return false; return true; };

@@ -4,7 +4,7 @@
 // in work/states, with the sessions' input (sessions.js's player) given pass by pass. The game
 // runs on the 128K machine (lib.js); routines the port has not written are the game's own code
 // (standin.js).
-//   node lockstep.js [passes] [state name filter, "boot", or "menu1" to "menu4"] [seed]
+//   node lockstep.js [passes] [state name filter, "boot", or "menu1" to "menu4"] [seed] [fx]
 // "boot" starts at the title, as the listing's memory stands (the joystick menu answered with 4);
 // "menuN" at the loader's hand-over ($5CFA, the start-up), with key N pressed at the menu (1 Sinclair
 // 2, 2 Sinclair 1, 3 Kempston, 4 cursor keys), as the Play page starts.
@@ -61,6 +61,9 @@ function run(o) {
   const start = o.state ? 0x8DFE : o.menu ? 0x5CFA : 0x5C4D;
   const m = o.state ? lib.restore(lib.readState(o.state)) : o.menu ? lib.handover() : lib.boot();
   if (o.menu) m.joyKeys = lib.JOYKEYS_BY_MENU[o.menu];
+  // effects in place of the music, as the title's left and right choose ($8455 1), the tune
+  // playing stopped ($8452 $FF): the game then sounds the effects it asks for at $8454
+  if (o.effects) { m.ram[0x8455] = 1; if (o.state) m.ram[0x8452] = 0xFF; }
   const P = SB.makePort(new Uint8Array(65536), {});
   standin.install(P);
   if (o.onPort) o.onPort(P, m);
@@ -90,6 +93,7 @@ function run(o) {
 
 if (require.main === module) {
   const passes = +(process.argv[2] || 200), filter = process.argv[3] || 'boot', seed = +(process.argv[4] || 1);
+  const effects = process.argv[5] === 'fx';
   const menu = /^menu[1-4]$/.test(filter) ? +filter[4] : 0;
   const list = filter === 'boot' || menu ? [null] : lib.states(filter);
   let ok = 0, n = 0;
@@ -97,7 +101,7 @@ if (require.main === module) {
     n++;
     let out;
     const t = Date.now();
-    try { out = run({ state: f, passes, seed, menu }); } catch (e) { console.log((f || 'boot') + ': ' + (e.stack || e.message).split('\n').slice(0, 8).join('\n  ')); continue; }
+    try { out = run({ state: f, passes, seed, menu, effects }); } catch (e) { console.log((f || 'boot') + ': ' + (e.stack || e.message).split('\n').slice(0, 8).join('\n  ')); continue; }
     const used = [...out.P.standInsUsed];
     console.log((f || filter) + ' (' + (Date.now() - t) + ' ms, ' + used.length + ' routines stood in' + (used.length ? ': ' + used.slice(0, 12).join(', ') : '') + '): ' + describe(out.res).split('\n').join('\n  '));
     if (out.res.ok) ok++;
