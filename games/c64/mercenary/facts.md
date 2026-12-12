@@ -1434,7 +1434,7 @@ registers beyond sprite 0, `$D01C`, `$D022`-`$D026`, or the CIA timers.
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
-### index.html
+### how-it-works.html
 
 - From the emulator, about 75 seconds from the start of the game to standing at 08-08.
 - How long that takes depends on how long each pass takes to draw, which depends on where you are: the frames a pass are the game's own, measured in the simulator over a whole lap from each place.

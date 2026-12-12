@@ -1,5 +1,5 @@
 'use strict';
-// A Z80 simulator for node, the execution core of the kit's ZX Spectrum platform. It models the
+// A Z80 simulator for node and for the site's pages, the execution core of the kit's ZX Spectrum platform. It models the
 // processor itself, not the machine: the 64 KB of address space are all RAM (a Uint8Array(65536)
 // used in place), and I/O goes through the caller's hooks. The Spectrum's own map (ROM at
 // $0000-$3FFF, the ULA's port $FE and so on) is the machine model's to supply, exactly as the
@@ -7,7 +7,8 @@
 // against SingleStepTests/z80 (github.com/SingleStepTests/z80, v1, MIT licence): one step per case,
 // every register, internal and RAM byte compared, 1,604,000 cases in all; and against ZEsarUX's Z80
 // by `check_z80.js zesarux`, instruction by instruction with the T-states, which the vectors do not
-// carry.
+// carry. kit/scripts/build.py serves this file as the site's lib/z80.js, where it gives a page Z80 =
+// { CPU }; lib/spectrum-machine.js builds on it.
 //
 // The processor
 // - All documented instructions and the undocumented ones the test vectors exercise: the base
@@ -15,7 +16,10 @@
 //   the ED aliases of NEG/RETN/IM and the ED70/ED71 IN F,(C) / OUT (C),0. Decode follows the same
 //   structure as the SingleStepTests generator (a port of Ares' Z80 core), so the DD/FD prefix is
 //   just a register-page switch: a DD before an opcode that does not use HL changes nothing, and an
-//   H/L/HL operand becomes IXH/IXL/IX. An instruction the decoder leaves undefined stops the run.
+//   H/L/HL operand becomes IXH/IXL/IX. An instruction the decoder leaves undefined stops the run,
+//   because in a trace one usually means the code has gone astray. With opts.edNop an undefined
+//   ED instruction runs as the chip runs it instead, as two no-ops (8 T-states, R up by 2), for
+//   code that runs one on purpose: a protected loader, in the tape load (kit/spectrum/tapeload.js).
 // - Flags exact, including the undocumented bits 5 and 3. f is the byte (S Z 5 H 3 P/V N C, bits
 //   7..0). The internal register wz (MEMPTR) is kept; p is set by LD A,I / LD A,R (whose P/V comes
 //   from iff2); q records the last instruction's flag byte when that instruction modifies flags,
@@ -27,6 +31,8 @@
 //   does not produce).
 // - Interrupts are modelled but not generated here: im 0/1/2, iff1/iff2, RETN/RETI (IFF1 := IFF2)
 //   and the ei latch. An interrupt or NMI is the caller's to raise, via the state and pc/sp.
+
+(function () {   // a page loads this file as a classic script (lib/z80.js): its names stay inside
 
 const S = 0x80, Z = 0x40, Y = 0x20, H = 0x10, X = 0x08, PV = 0x04, N = 0x02, C = 0x01;
 const HL = 0, IX = 1, IY = 2;
@@ -43,6 +49,7 @@ class CPU {
   constructor(mem, opts = {}) {
     this.m = mem;
     this.io = opts.io || null;
+    this.edNop = !!opts.edNop;
     this.a = this.b = this.c = this.d = this.e = this.f = this.h = this.l = 0;
     this.a_ = this.b_ = this.c_ = this.d_ = this.e_ = this.f_ = this.h_ = this.l_ = 0;
     this.ix = this.iy = this.sp = this.pc = this.i = this.r = 0;
@@ -1021,7 +1028,7 @@ class CPU {
   }
   execED(op) {
     const e = ED[op];
-    if (e === -1) this.fail('undefined ED opcode ' + hex2(op));
+    if (e === -1) { if (this.edNop) return this.NOP(); this.fail('undefined ED opcode ' + hex2(op)); }
     this[MN[e[0]]](e[1], e[2], e[3]);
   }
   execCBd(addr, op) {
@@ -1069,5 +1076,6 @@ class CPU {
   }
 }
 
-module.exports = { CPU };
-if (typeof globalThis !== 'undefined') globalThis.Z80 = { CPU };
+if (typeof module !== 'undefined' && module.exports) module.exports = { CPU };
+globalThis.Z80 = { CPU };
+})();
