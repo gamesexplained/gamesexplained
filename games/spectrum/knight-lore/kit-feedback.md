@@ -7,35 +7,29 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "A `Bug:` is shown happening in a state normal play reaches": the Spectrum 128 crash had been shown only by putting the hand-over snapshot on the 128 model, so I loaded the whole tape through the 128's Tape Loader on the kit's machine before giving it a section, and it crashed the same way.
+- `70-minisite`: "Read every score, date and quotation off the scanned page, not off the archive's text layer": the reviews and the 1988 interview were read off archive.org's page images; the text layer of C&VG 39 never found its review at all, and the quotes the database page gave differed in wording from the scans.
+- `75-review`: "An author reads past the gaps in their own pages": the reader found the wrong claim about the title tune's key in `facts.md` and the four-of-each charm placement, which became a discovery.
+- `spectrum/steps`: "the count includes the block's flag byte, so a": the loading picture's cut is `--cut 136:6913`, the whole 6,912-byte picture.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
-
-## Candidates
-
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
-
-## Maintainer asks
-
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- `kit/skills/spectrum/steps/SKILL.md`: the tape load goes on the Overview (`index.html`) after "The game", where kit 0.0.368 put it; the skill still said How it works. No lesson: a stale pointer.
+- `kit/lessons/2026-12-12-knight-lore.md`: an `OUT` to an odd port with A as the row pages a Spectrum 128; a pattern across runs from one snapshot can be the snapshot's; read a "swallowed key" off the code that reads next.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Loading a whole tape on the kit's machine for a test (the 128 crash) meant writing a harness by hand, and its first version dropped the TZX's pulse-sequence blocks, so neither machine loaded; a `kit/spectrum` helper that plays a whole tape into a running machine, as `tapeload.js` already does up to a cut, would have saved the most.
+
+## Candidates
+
+- **Loader speeds stated from memory.** `orientation.md` said Speedlock 1 reads at twice the ROM's speed; its pulses are 565 and 1,130 T-states against the ROM's 855 and 1,710, about one and a half times. It was caught when the Overview's tape section was written beside Driller's, which says two thirds. A skill line would say: state a turbo loader's speed from the pulse lengths in the TZX, never from its name.
+- **A 48K game on the 128.** Knight Lore's `OUT ($FD),A` pages the 128. No other game folder is known to do the same, so the Spectrum reference keeps its rule ("It responds to any port with bits 1 and 15 clear") as it is; the next Spectrum run whose census shows an `OUT` to an odd port with a variable A should check it and, if it pages, add the case to the reference's "The mistakes that bite".
+
+## Maintainer asks
+
+- **kit: Add a whole-tape load to the Spectrum machine for tests.** To show the Spectrum 128 crash in normal play, this run loaded Knight Lore's whole tape through the 128's Tape Loader and the 48K's `LOAD ""` on `kit/spectrum/machine.js`. `tapeload.js` plays a tape only up to a cut and writes page data, so the run wrote its own harness (the menu keys, the tape's edges on bit 6 of port `$FE`, every TZX block including pulse sequences), and its first version silently dropped the pulse blocks and loaded nothing. A small exported function in `kit/spectrum/tapeload.js`, say `loadWhole(tzx, {model})` that returns the machine after the tape's last edge, would let any run test a 128 or a loader on the real tape in a few lines.
+
+## Operating system and tools
+
+Linux x86_64 (Ubuntu 24.04, no display), a hosted cloud session; ZEsarUX 13.0 for the load and the hand-over; the kit's `machine.js` (48K and 128) for every live test; SkoolKit 10.2; Python 3.13.18; Node 22.23.5; Playwright's Chromium for the page checks.

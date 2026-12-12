@@ -1,0 +1,167 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+.pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+.kl-view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.kl-view select{padding:5px 8px}
+.kl-view button,.kl-tunes button{font-size:14px;padding:6px 12px}
+.kl-shot{display:block;width:100%;max-width:768px;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.kl-tunes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.kl-tunes button.on{background-color:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.kl-clock{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.kl-roll{display:block;width:100%;height:90px;border-radius:6px}
+.kl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.kl-sp{margin:0;text-align:center}
+.kl-sp canvas{image-rendering:pixelated;background:repeating-conic-gradient(#e4e2dc 0 25%,#f4f2ee 0 50%) 0 0/8px 8px;max-width:100%}
+.kl-sp figcaption{font-size:12px;color:var(--ink-mute);line-height:1.35}
+.kl-shot.kl-load{max-width:512px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: graphics</h1>
+  <p class="sub">Every sprite of the game, drawn from the game's own bytes: Sabreman as man and wolf, his enemies, the scenery every room is built from, the charms and the sparkles. The game's 188 types of object share 103 of them, and two types draw nothing at all.</p>
+</header>
+<main class="wrap">
+<section id="loading">
+  <p class="fig">01 · The loading picture</p>
+  <h2 class="t">The loading picture</h2>
+  <div class="plate">
+    <canvas class="kl-shot kl-load" id="kl-load" width="256" height="192" role="img" aria-label="The loading picture"></canvas>
+    <p class="cap">The picture the tape loads first, as its loader leaves it on the screen when the game takes over. The <a href="index.html#tape-load">Overview</a> plays the tape that brings it in.</p>
+  </div>
+</section>
+<section id="sprites">
+  <p class="fig">02 · The sprites</p>
+  <h2 class="t">103 sprites, each with a mask, stored bottom row first</h2>
+  <p>The table at <code>$7112</code> gives each of the 188 types of object a sprite, and many types share one, so there are 104 different sprites; the first, for types 0 and 1, is empty. Each sprite starts with two bytes: its width in bytes, with two bits saying which way it is stored now, and its height in rows (<code>$728C</code>). Then come its rows from the bottom up, a mask byte and a picture byte for every byte of width. Where the mask is set the game clears what is behind and puts the picture in; where it is clear the room shows through. The game turns a sprite round in place when an object needs it facing the other way, so the same bytes serve both directions (<a href="how-it-works.html#drawing">How it works, drawing</a>). The sprites below are drawn as the game stores them at the start, the checks showing where the mask lets the room through.</p>
+  <div id="kl-groups"></div>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<!-- data -->
+<script>
+/* the page: the loading picture and every sprite, decoded from the game's bytes */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const G = JSON.parse($('kl-gfx').textContent);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const pal = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+// the loading picture
+{
+  const s = b64(G.loading), cv = $('kl-load'), ctx = cv.getContext('2d'), img = ctx.createImageData(256, 192), d = img.data;
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], br = (a >> 3) & 8, bits = s[row + x], ink = pal[(a & 7) | br], paper = pal[((a >> 3) & 7) | br];
+      for (let k = 7; k >= 0; k--) { const c = (bits >> k) & 1 ? ink : paper, p = ((y * 256) + x * 8 + 7 - k) * 4; d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+// a sprite: the width (bits 0 to 2) and the height, then rows from the bottom, a mask byte and a
+// picture byte for each byte of width; bits 7 and 6 of the first byte say it is stored upside down
+// or mirrored, and the drawing shows it as stored
+const B = b64(G.bytes), at = a => B[a - G.from];
+function sprite(a) {
+  const w = at(a) & 7, h = at(a + 1), cv = document.createElement('canvas');
+  cv.width = Math.max(1, w * 8); cv.height = Math.max(1, h);
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(cv.width, cv.height), d = img.data;
+  for (let r = 0; r < h; r++) {
+    const y = h - 1 - r;
+    for (let x = 0; x < w; x++) {
+      const m = at(a + 2 + (r * w + x) * 2), p = at(a + 3 + (r * w + x) * 2);
+      for (let k = 7; k >= 0; k--) {
+        const q = (y * cv.width + x * 8 + 7 - k) * 4;
+        if ((p >> k) & 1) { d[q] = 30; d[q + 1] = 30; d[q + 2] = 34; d[q + 3] = 255; }
+        else if ((m >> k) & 1) { d[q] = 255; d[q + 1] = 255; d[q + 2] = 255; d[q + 3] = 255; }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  cv.style.width = (cv.width * 2) + 'px';
+  return cv;
+}
+const GROUPS = [
+  ['Sabreman, the man', /Sabreman's (legs|head) as a man|lives count|extra life/],
+  ['Sabreman, the wolf, and the change', /wolf's|changing between/],
+  ['The charms', /^a charm|vision/],
+  ['Sparkles', /sparkle|materialis/],
+  ['Guards, the wizard and the creatures', /guard|wizard|ghost|ball|fire|gargoyle/],
+  ['Scenery', /./],
+];
+const box = $('kl-groups'), seen = new Set();
+for (const [name, re] of GROUPS) {
+  const list = G.list.filter(s => !seen.has(s.at) && re.test(s.what));
+  if (!list.length) continue;
+  const h = document.createElement('h3'); h.textContent = name + ' (' + list.length + ')'; box.appendChild(h);
+  const grid = document.createElement('div'); grid.className = 'kl-grid'; box.appendChild(grid);
+  for (const s of list) {
+    seen.add(s.at);
+    const f = document.createElement('figure'); f.className = 'kl-sp';
+    f.appendChild(sprite(s.at));
+    const c = document.createElement('figcaption');
+    c.innerHTML = s.what.split('; ')[0].replace(/^./, x => x.toUpperCase()) + '<br>type' + (s.types.length > 1 ? 's ' : ' ') + s.types.join(', ') + ' · <code>$' + s.at.toString(16).toUpperCase() + '</code>';
+    f.appendChild(c); grid.appendChild(f);
+  }
+}
+})();
+</script>

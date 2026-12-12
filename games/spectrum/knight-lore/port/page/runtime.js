@@ -19,8 +19,7 @@
 //   rt.now()           the screen as memory stands now, in runFrame's form
 //   rt.input           { keys: Set of key names (kit/spectrum/machine.js's), joy: the Kempston
 //                      interface's bits (right, left, down, up and fire in bits 0 to 4, set when
-//                      held), reads: the game's reads of the keyboard's first half-row, once a
-//                      look at the keys }
+//                      held), reads: the game's reads of the keyboard, any half-row }
 //   rt.onBeep(f)       f(value, T-state) for each change of the beeper (bit 4 of the byte written
 //                      to port $FE)
 //   rt.missing         the stretches met that the cost model has no figure for, 'from>to' in hex
@@ -100,7 +99,7 @@ function create(o) {
       if ((port & 0x20) === 0 && (port & 1)) return input.joy & 0x1F;
       if (port & 1) return 0xFF;
       const high = port >> 8;
-      if (high === 0xFE) input.reads++;
+      input.reads++;
       let v = 0x1F;
       for (const name of input.keys) {
         const k = KEY[name];

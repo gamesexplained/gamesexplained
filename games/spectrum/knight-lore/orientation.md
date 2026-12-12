@@ -17,8 +17,8 @@ The header of the file is a TZX 1.10. It holds a standard-speed BASIC
 program `KNIGHT` (1,037 bytes) and then three blocks in groups the TZX
 names "SpeedLock 1 Block 1" to "Block 3": each a clicking lead-in (pure
 tones of 2,254 T-state pulses broken by pairs of 715 T-state pulses),
-a sync and a pure data block at 565 and 1,130 T-state pulses (twice the
-ROM's speed). `kit/spectrum/media.py` lists them as blocks 69 (22
+a sync and a pure data block at 565 and 1,130 T-state pulses (about one
+and a half times the ROM's speed, whose pulses are 855 and 1,710). `kit/spectrum/media.py` lists them as blocks 69 (22
 bytes), 136 (6,914 bytes) and 203 (30,722 bytes).
 
 There is one release on the image and no trainer or menu of a cracker's.

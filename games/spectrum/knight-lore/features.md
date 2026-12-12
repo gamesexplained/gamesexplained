@@ -22,7 +22,7 @@ Sources:
 | Pause with CAPS SHIFT or SPACE | confirmed | `pause` $D50E: only when no other key of the bottom row is held |
 | Joysticks replace left, right, forward, jump and pick up/drop | confirmed | `read_kempston` $D077, `read_cursor` $D09C, Interface 2 at $D03E; in directional mode down is a direction and pick-up moves to any letter key (`pick_pressed` $BFFB) |
 | 128 rooms on single screens | confirmed | `room_table` $6251: 128 records |
-| Forty days and forty nights, or he stays a werewolf | confirmed | `day_night_flip` $C3FF: the fortieth day ends the game (`game_over`) |
+| Forty days and forty nights, or he stays a werewolf | confirmed | `day_night_flip` $C3FF: the game ends when forty days have passed (`game_over`) |
 | Man by day, werewolf by night | confirmed | `start_transform` $C306, `transforming` $C337, `transform_end` $C377; the change waits until he stands still on something |
 | Sundial face clock: sun and moon in a window | live | `sun_moon_tick` $C397, `draw_sun_moon` $C3A4; a pixel every eighth pass |
 | Day display | live | `draw_day_label` $BCCA, `draw_days` $BC66 |
@@ -39,10 +39,10 @@ Sources:
 | Portcullis | confirmed | `portcullis` $C65E, `portcullis_drop` $C6BD |
 | Doorways and stairways at different levels | confirmed | `arch_left` $C73C guides him through doorways, `door_height` $D38C puts him on a raised doorway's step |
 | Some monsters attack only the werewolf (Wikipedia) | confirmed | the chasing ball's JR is rewritten to flee the man (`chasing_ball` $B5FF); the cauldron's sparkle hunts only the wolf |
-| The werewolf jumps higher (Wikipedia) | differs | traced: man and wolf share `player_legs` $C82B, `start_jump` $C948 (speed 8) and `player_move` $C9A1, and the change keeps his sizes; only the drawing offsets differ |
+| The werewolf jumps higher (Wikipedia) | differs | live on the port: man and wolf rise 141, 145, 147, 147, 145, 141, 135, the same peak of 19 above the floor; traced: man and wolf share `player_legs` $C82B, `start_jump` $C948 (speed 8) and `player_move` $C9A1, and the change keeps his sizes; only the drawing offsets differ |
 | Collection feature: three objects carried, shown on the panel | confirmed | `inventory` $5BD8, `draw_inventory` $BF4E |
 | Score: a rating and percentage of the quest at the end | live | `game_over` $BA22, `calc_rating` $BC10 |
-| Potion completed: the curse is lifted | traced | `quest_complete` $C2CC, `end_spiral` $B566, `victory_screen` $BAAB; to be reached in play |
+| Potion completed: the curse is lifted | live | `quest_complete` $C2CC, `end_spiral` $B566, `victory_screen` $BAAB; reached on the kit's machine from a game set up with thirteen charms delivered and the fourteenth over the cauldron: the victory text and tune, the summary and the menu |
 
 ## Beyond the documentation
 
@@ -55,7 +55,7 @@ Found in the code, not in the manual.
 - Spiked balls stay put in rooms whose number is odd until he picks something up or takes a life (`balls_held` $5BC0).
 - More than two movable objects in one room would overwrite the room's own records (`load_movables` $C525).
 - An ASCII "COPYRIGHT 1984 A.C.G." at $D8DE that nothing reads.
-- Every key press first writes port $FD (`read_keys` $B5F7), which a 48K Spectrum ignores.
+- Every key read first writes port $FD (`read_keys` $B5F7), which a 48K Spectrum ignores. On a Spectrum 128 loaded through its Tape Loader the same write reaches the paging port $7FFD and pages the game's code out at the end of the first pass of play (*live* on the kit's model of the 128; see `facts.md`, Build).
 
 ## Open questions
 

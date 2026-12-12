@@ -1,0 +1,185 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+.pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+.kl-view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.kl-view select{padding:5px 8px}
+.kl-view button,.kl-tunes button{font-size:14px;padding:6px 12px}
+.kl-shot{display:block;width:100%;max-width:768px;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.kl-tunes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.kl-tunes button.on{background-color:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.kl-clock{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.kl-roll{display:block;width:100%;height:90px;border-radius:6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: how it works</h1>
+  <p class="sub">Knight Lore builds each of its 128 rooms from a few dozen shapes, sorts everything that moved from back to front on every pass, and runs as fast as that drawing lets it: the game switches the Spectrum's interrupt off and never turns it on again, so there is no clock to keep in step with.</p>
+</header>
+<main class="wrap">
+<section id="rooms">
+  <p class="fig">01 · The rooms</p>
+  <h2 class="t">Every room is built from 24 lists of scenery and 29 groups of objects</h2>
+  <p class="lede">Each of the 128 rooms is a short record: its place in the castle, its colour, its size, the scenery it uses and where its objects stand. The game's own code draws the room below from that record.</p>
+  <div class="plate">
+    <div class="kl-view"><button type="button" id="kl-prev">◀</button><select id="kl-room" aria-label="The room to draw"></select><button type="button" id="kl-next">▶</button><button type="button" id="kl-rand">Any room</button></div>
+    <canvas class="kl-shot" id="kl-shot" width="256" height="192" role="img" aria-label="A room of the castle as the game draws it"></canvas>
+    <p class="cap" id="kl-shot-cap">The room as the game draws it when Sabreman walks in, by the port of the game's own code from the room's record, with Sabreman himself left out. The panel along the bottom is drawn with every room.</p>
+  </div>
+  <p>The rooms lie on a grid of 16 by 16: a room's number holds its row in the high four bits and its column in the low four, so a doorway on one side leads to the room numbered one more or one less, and a doorway at the back or front to the room 16 away (<code>$CA70</code>). The 128 records in <code>room_table</code> (<code>$6251</code>) give each room a colour, one of three sizes (<code>$6248</code>: square, or narrow on either axis), the scenery lists it uses out of 24 (<code>$6CE2</code>: walls, arches, doorways, portcullises), and the positions of its objects, each a group out of 29 (<code>$6BD1</code>) placed on a grid of 16. When Sabreman enters a room the game copies all of it into object records (<code>build_room</code>, <code>$D3C6</code>). The <a href="levels.html">Map</a> tab draws every room on a map of the castle.</p>
+</section>
+<section id="drawing">
+  <p class="fig">02 · Drawing</p>
+  <h2 class="t">Every pass sorts what moved and draws it back to front</h2>
+  <p>A room is drawn in an isometric view: the floor's X and Y run down to the left and right, and height runs up. Things nearer the viewer must cover things behind them, so the game sorts. At the end of each pass it lists every object that moved or that overlaps one that moved, and compares each pair on all three axes (<code>$CEBB</code>). The comparison has 27 cases, three on each axis (<code>sort_table</code>, <code>$CF69</code>), and an object found in front of another is drawn after it.</p>
+  <p>Each sprite has a mask: where the mask is set the background is cleared, and the sprite's pixels go in. The game draws into a buffer of its own at <code>$D8F3</code>, reads each sprite's bytes by pointing the stack at them and popping two at a time (<code>$D718</code>), and shifts each byte to the pixel through seven tables it builds at the start of every game (<code>$D69E</code>). A sprite that faces the other way is turned round in place, its rows reversed and each byte's bits swapped through another table (<code>$D865</code>). Then only the rectangles that changed are copied to the screen. Every sprite is on the <a href="graphics.html">Graphics</a> tab.</p>
+  <p>Two things in the same place confuse the sort. When two objects overlap on all three axes, and one of them is a charm, the code removes the charm (<code>$CFE1</code>).</p>
+</section>
+<section id="pace">
+  <p class="fig">03 · The pace</p>
+  <h2 class="t">With no interrupt and no clock, the game runs as fast as it can draw</h2>
+  <p>The first instruction of the game is <code>DI</code> (<code>$6100</code>), and nothing turns the interrupt back on. The game counts its own passes instead: one pass runs every one of its 40 object records once and draws the result (<code>$AFBD</code>). A pass with little to draw waits a while, six times 1,280 turns of a short loop, less one wait for each rectangle drawn (<code>$B000</code>), so a quiet room and a busy one come closer in speed. They are not the same: on a Spectrum a pass of play takes about two and a half frames, a twentieth of a second, and a room with a lot moving in it takes longer.</p>
+  <p>Everything the game times is counted in passes. The sun and moon move one pixel every eighth pass, a portcullis waits for a random pass in 32, and a turn of Sabreman waits two passes before the next. A busy room is a slower day.</p>
+</section>
+<section id="records">
+  <p class="fig">04 · The objects</p>
+  <h2 class="t">Forty records of 32 bytes run the whole castle</h2>
+  <p>Everything in a room is an object record at <code>$5C08</code> to <code>$6107</code>: Sabreman's legs and his head, two records for the loose objects lying in the room, which he can pick up, and the room's own walls, doorways, guards, spikes and charms. A record's first byte is its type, one of 188. The type picks both the sprite (<code>$7112</code>) and the routine that runs the object on every pass (<code>handler_table</code>, <code>$B096</code>). The rest of the record holds the position and size on three axes, the speeds, what the object bumped into on each axis, and a state byte of the routine's own.</p>
+  <table>
+    <tr><th>Bytes</th><th>What they hold</th></tr>
+    <tr><td>+0</td><td>The type: the sprite and the routine</td></tr>
+    <tr><td>+1 to +3</td><td>The position: X, Y and height</td></tr>
+    <tr><td>+4 to +6</td><td>The half-sizes on the three axes</td></tr>
+    <tr><td>+7</td><td>Flags: in a doorway, moving, may pass doorways, to be drawn, facing the other way</td></tr>
+    <tr><td>+8</td><td>The room</td></tr>
+    <tr><td>+9 to +$0B</td><td>The speeds on the three axes</td></tr>
+    <tr><td>+$0C</td><td>What it bumped into on each axis</td></tr>
+    <tr><td>+$0D</td><td>The routine's own state: harmful, killed, a count</td></tr>
+    <tr><td>+$18 to +$1F</td><td>The rectangles it was drawn in this pass and the last</td></tr>
+  </table>
+  <p>Some routines change an object into another by changing its type: a block that something lands on becomes a vanishing block, and a charm dropped over the cauldron becomes a falling charm. A harmful object has two bits set in +$0D (<code>$B85C</code>), and whatever bumps into it, or is bumped by it, is harmed too.</p>
+</section>
+<section id="day">
+  <p class="fig">05 · Day and night</p>
+  <h2 class="t">The sun moves one pixel every eighth pass, and the change into the wolf waits until he stands on something</h2>
+  <p>The window at the right of the panel holds the sun or the moon, which crosses it one pixel every eighth pass (<code>$C397</code>). When it reaches the far side the other one rises (<code>$C3FF</code>), and when the moon gives way to the sun a day has passed. The sun crosses from X $B0 to $E1, 49 pixels, in 392 passes, and the moon takes as long, so a day is 784 passes: about forty seconds at the game's usual pace, and longer in a busy room. The count of days starts at 0, and the game ends when forty have passed, after 31,360 passes, about 26 minutes of play.</p>
+  <p>Each rising also changes Sabreman, from man to wolf at moonrise and back at sunrise, but not at once: the change waits until he stands on something and is neither jumping nor leaving the room (<code>$C306</code>). It then shows eight frames, one every fourth pass, each picked by the Z80's refresh register and never the same twice running (<code>$C357</code>). The man and the wolf walk and jump alike: the same routines move both, with the same jump. What differs is who wants to harm him. The sparkle over the cauldron hunts the wolf (<code>$B92C</code>), and a bouncing ball that chases the wolf runs from the man (<code>$B5FF</code>).</p>
+</section>
+<section id="charms">
+  <p class="fig">06 · The charms</p>
+  <h2 class="t">Fourteen charms, seven kinds twice, asked for in an order that turns with every game</h2>
+  <p>The seven kinds are the diamond, the poison, the boot, the chalice, the cup, the bottle and the crystal ball. The cauldron asks for them in the order of a list of fourteen, each kind twice (<code>charm_order</code>, <code>$C27D</code>): diamond, poison, boot, chalice, cup, bottle, crystal ball, chalice, bottle, diamond, crystal ball, poison, boot, cup. At every new game the list is turned four to seven places to the left, by the seed's low two bits (<code>$B544</code>), so the first charm asked for is one from the middle of the list, and the turns add up from game to game. Each of the 32 places in the castle where a charm can lie gets a kind from the seed and the refresh register (<code>$C47E</code>), counting on by one from place to place through eight kinds: the seven charms and the little Sabreman of an extra life. So every game has four of each charm and four extra lives, 28 charms for the fourteen the cauldron needs (<a href="discoveries.html#charms">Discoveries</a>). The sparkle over the cauldron rises, and at the top it becomes the picture of the charm wanted next for a pass (<code>$B8DA</code>).</p>
+  <p>A charm dropped over the cauldron becomes a falling charm (<code>$C1F1</code>): it rises to height $98 and floats there while it drifts one step a pass to the cauldron's centre, then falls into it. A charm of the kind wanted counts, and the screen's colours flash sixteen times (<code>$C2A5</code>); a charm of the wrong kind is lost. The fourteenth ends the quest (<code>$C2CC</code>).</p>
+  <p>The rating at the end adds the rooms visited to twice the charms delivered and scales the sum so that all 128 rooms and all fourteen charms make 100 % (<code>$BC10</code>).</p>
+</section>
+<section id="carry">
+  <p class="fig">07 · Carrying</p>
+  <h2 class="t">Dropping a charm lifts Sabreman onto it, which is how he climbs</h2>
+  <p>Sabreman carries up to three objects. Picking up takes an object he touches into the first of the three places, and if all three were full the last one is put down in its place (<code>$C141</code>). Dropping puts the last object carried where he stands and lifts him 12 onto it (<code>$C0B2</code>), so a pile of charms is a staircase. A room has only two records for loose objects (<code>$C525</code>), and a drop needs an empty one: when both are in use, the press only blips and he keeps the object (<code>$C081</code>). In the cauldron's room the game looks at the first record only, so just one object can lie there loose.</p>
+</section>
+<section id="music">
+  <p class="fig">08 · Music</p>
+  <h2 class="t">Music: four tunes, one byte a note</h2>
+  <div class="plate">
+    <div id="kl-tunes"></div>
+    <p class="cap">The four tunes as the game's own player makes them, run by the port from the notes in the game's memory: each edge of the beeper at the T-state the game's loops give it. The bar shows each note at its pitch, higher notes higher, along the tune's length.</p>
+  </div>
+  <p>A note is one byte (<code>$B2DA</code>). Its low six bits pick one of the entries of <code>note_table</code> (<code>$B332</code>), three bytes each: two counts that set the delay of each half of a cycle of the speaker, and the number of cycles. Its top two bits make the note one to four times as long. A note of 0 is a rest, and $FF ends the tune. The title tune, 98 notes and 15 seconds long, plays once per load (<code>$B2B6</code>), and any key stops it early. The menu then reads the same key, so pressing 0 during the tune starts the game at once. The other three, at the start of a game, at the end and on the victory screen, cannot be stopped.</p>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<!-- port -->
+<script>
+/* the page: a room drawn by the port, and the tunes */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('kl-data').textContent);
+const sel = $('kl-room'), cv = $('kl-shot'), cap = $('kl-shot-cap');
+let rooms = null;
+const COLOURS = ['black', 'blue', 'red', 'magenta', 'green', 'cyan', 'yellow', 'white'], SIZES = ['square', 'narrow on X', 'narrow on Y'];
+function show(id) {
+  try {
+    if (!rooms) rooms = KLRooms.create({ data, cost: window.KL_COST });
+    KLWidgets.screen(cv, rooms.shot(id));
+    const r = rooms.info(id);
+    cap.textContent = 'Room $' + id.toString(16).toUpperCase().padStart(2, '0') + ', row ' + r.row + ' and column ' + r.col + ' of the castle: ' + COLOURS[r.colour] + ', ' + (SIZES[r.size] || 'size ' + r.size) + '. Drawn by the port of the game\'s own code from the room\'s record, as the game draws it when Sabreman walks in, with Sabreman himself left out.';
+  } catch (e) { cap.textContent = 'The room could not be drawn: ' + e.message; }
+}
+try {
+  const probe = KLRooms.create({ data, cost: window.KL_COST });
+  rooms = probe;
+  for (const id of probe.ids.slice().sort((a, b) => a - b)) {
+    const o = document.createElement('option'); o.value = id; o.textContent = 'Room $' + id.toString(16).toUpperCase().padStart(2, '0');
+    sel.appendChild(o);
+  }
+  sel.value = 0x88;
+  const step = d => { const i = sel.selectedIndex; sel.selectedIndex = (i + d + sel.options.length) % sel.options.length; show(+sel.value); };
+  sel.onchange = () => show(+sel.value);
+  $('kl-prev').onclick = () => step(-1); $('kl-next').onclick = () => step(1);
+  $('kl-rand').onclick = () => { sel.selectedIndex = Math.floor(Math.random() * sel.options.length); show(+sel.value); };
+  show(0x88);
+} catch (e) { cap.textContent = 'The rooms could not be drawn: ' + e.message; }
+KLWidgets.tunes($('kl-tunes'), data, [
+  { name: 'Title', at: 0xB253 }, { name: 'Start', at: 0xB20E }, { name: 'Game over', at: 0xB218 }, { name: 'Victory', at: 0xB239 }]);
+})();
+</script>
