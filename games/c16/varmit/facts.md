@@ -255,6 +255,13 @@ The first nine hits on $18D1 on that machine were:
 |---|---|---|---|---|---|---|---|---|---|
 | Room | 3 | 6 | 9 | 14 | 15 | 13 | 10 | 1 | 5 |
 
+On the bottom floor heading right, the bat passes twice in rooms
+eleven, fifteen and three. The route ducks at columns 15 and 29.
+In plus4emu, continuing right instead of the second duck put both
+origins at (33,21) at $19A4 four reads later, on reads 939, 1,114
+and 1,289 respectively. $1C8D wraps the cursor to the far end of
+the path after column zero. test_varmit.js checks each alternative.
+
 On read 1,460 the miner was in room eight at (0,21), the bat at
 (37,21), score 3,250, four lives and one nugget. $0377–$0379 read
 0,3,20. $354C–$355B read 00 30 00 00 00 30 00 35 00 50 40 00 00 00

@@ -66,3 +66,10 @@ a loss in mine two. The old direction had no effect there.
 The first reconstruction of the final approach showed the wrong
 walking pose after a pause. Restoring the pending pose from the
 crossing made the rendered gallery match all 44 emulator samples.
+
+A fresh gpt-6.3-astra reader checked both layouts and replayed the
+keys. I accepted all four findings. The return link now opens the
+straight bat entering room one. The guide explains why a second duck
+matters. The timing paragraph names both waits that pay the full
+bonus. The description of the moving tub identifies its load. I also
+added the stationary bat to the list of leads.

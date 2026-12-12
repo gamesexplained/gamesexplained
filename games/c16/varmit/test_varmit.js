@@ -162,15 +162,31 @@ function approachRoom(last) {
   assert.equal(keys.length,1460);
   const run=(last?'ZZX'.padEnd(39,'–').repeat(3):'')+keys;
   let poll=0;
-  const gold=[];
+  const gold=[], directions=[];
+  const secondDucks=[];
+  // Compare the actual route with walking straight past the second duck.
+  function walkOn() {
+    const trial=machine(m);
+    trial.m[0xc6]=23;
+    for(let x=30;x<=33;x++) {
+      trial.cpu.pc=0x3003;
+      trial.cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+      assert.equal(trial.cpu.pc===0x19a4,x===33);
+    }
+    secondDucks.push([poll+4,m[0x332]+1,trial.m[0x36d],trial.m[0x39f]]);
+  }
   cpu.pc=0x2b05;
   cpu.run({until:0x1fea});
   cpu.pc=0x339c;
   cpu.run({maxSteps:16000000,hooks:{
     0x2f6a:hooks[0x2f6a],0x3083:hooks[0x3083],0x19dd:hooks[0x19dd],
-    0x18d1(){gold.push([poll-(last?117:0),m[0x332]+1]);},
+    0x18d1(){
+      gold.push([poll-(last?117:0),m[0x332]+1]);
+      directions.push(m[0x3b0]?'right':'left');
+    },
     0x3000(c) {
       if (poll===run.length) return true;
+      if (!last && [935,1110,1285].includes(poll)) walkOn();
       const key=run[poll++];
       m[0xc6]={X:23,Z:12,Q:62,S:13,'–':64}[key];
       m[0xe8]=255;
@@ -179,6 +195,8 @@ function approachRoom(last) {
     }
   }});
   assert.equal(poll,run.length);
+  if (!last) assert.deepEqual(secondDucks,[[939,11,33,33],[1114,15,33,33],[1289,3,33,33]]);
+  assert.deepEqual(route.map(([,walk])=>walk),[...directions,m[0x3b0]?'right':'left']);
   assert.deepEqual(gold,[[105,3],[202,6],[359,9],[552,14],[617,15],[719,13],[861,10],[1176,1],[1371,5]]);
   assert.deepEqual(route.map(([r])=>r),[...gold.map(x=>x[1]),8]);
   assert.deepEqual([m[0x332],m[0x36d],m[0x36e],m[0x366],m[0x365],m[0x378],m[0x39f],decimal(m,0x334)],

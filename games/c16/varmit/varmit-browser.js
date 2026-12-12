@@ -84,6 +84,11 @@ async function visit(browser,base,width) {
   await shows('#verdict',/changes to 42/);
   assert.notEqual(await canvas('#night'),await canvas('#day'));
 
+  await click('#return a[href*="levels.html"]');
+  await page.waitForSelector('#offline',{state:'hidden'});
+  await shows('#info',/Mine 1 · Room 1$/);
+  await shows('#where',/Bat at 37, 9/);
+
   await open('levels');
   await shows('#where',/Bat at 1,/);
   const before = await canvas('#scene');
@@ -147,6 +152,7 @@ async function visit(browser,base,width) {
   await page.waitForSelector('#tour:not([hidden])');
   await shows('#location',/Room 8\./);
   await shows('#stop',/Nugget 10 of 10/);
+  assert.equal(await page.locator('#direction').inputValue(),'right');
   await click('#prevDetail');
   await shows('#info',/Room 7/);
   await click('#nextDetail');

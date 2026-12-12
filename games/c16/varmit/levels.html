@@ -94,6 +94,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .v-summary{font-size:16px;margin:14px 0 0}
 .v-guide{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .v-guide .v-inline{margin:0}
+.v-guide #tour{margin-top:12px}
 .v-guide p{margin:8px 0 0;font-size:15px}
 .v-guide strong{flex:1;min-width:8em}
 .v-detail{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
@@ -291,16 +292,16 @@ function plan(m,r) {
 }
 
 const route = [
-  [3, 'Walk right on the top floor. Pass the prize in room one and take the gold on the far side of room three.'],
-  [6, 'Keep going right. The second nugget lies just inside room six.'],
-  [9, 'Pause at the left edge of room seven so the bat dips before you cross the centre. Keep right to room nine.'],
-  [14, 'Stay on the top floor. Pause just inside room fourteen and take the gold on the left.'],
-  [15, 'Go down the first ladder in room fifteen. Turn right on the middle floor.'],
-  [13, 'Go back left to room fourteen and climb down. Keep left on the bottom floor to room thirteen.'],
-  [10, 'Duck twice as the bat passes in room eleven. Climb one floor in room ten and turn right.'],
-  [1, 'Go back down and head right. Duck under the bats in rooms eleven and fifteen. Room sixteen leads back to the entrance.'],
-  [5, 'Keep right on the bottom floor. Duck under the bat in room three and pass the ladder in room five.'],
-  [8, 'Walk right to room eight. Starting at the left edge, eight steps take the last nugget. A pause here can change the bonus.']
+  [3, 'right', 'Walk right on the top floor. Pass the prize in room one and take the gold on the far side of room three.'],
+  [6, 'right', 'Keep going right. The second nugget lies just inside room six.'],
+  [9, 'right', 'Pause at the left edge of room seven so the bat dips before you cross the centre. Keep right to room nine.'],
+  [14, 'right', 'Stay on the top floor. Pause just inside room fourteen and take the gold on the left.'],
+  [15, 'right', 'Go down the first ladder in room fifteen. Turn right on the middle floor.'],
+  [13, 'left', 'Go back left to room fourteen and climb down. Keep left on the bottom floor to room thirteen.'],
+  [10, 'left', 'Duck twice as the bat passes in room eleven. Climb one floor in room ten and turn right.'],
+  [1, 'right', 'Go back down and head right. Duck twice in room eleven and twice in room fifteen. In each room the bat comes round again before you reach the exit. Room sixteen leads back to the entrance.'],
+  [5, 'right', 'Keep right on the bottom floor. Duck twice again in room three and pass the ladder in room five.'],
+  [8, 'right', 'Walk right to room eight. Starting at the left edge, eight steps take the last nugget. A pause here can change the bonus.']
 ];
 // end of plan
 
@@ -436,7 +437,7 @@ async function display() {
     el('follow').setAttribute('aria-expanded',String(n>=0));
     el('follow').textContent=n<0?'Follow the ten nuggets':'Leave the route';
     if (n<0) return;
-    const [roomNo,explanation]=route[n];
+    const [roomNo,,explanation]=route[n];
     el('back').disabled=!n;
     el('forward').disabled=n===route.length-1;
     el('stop').textContent='Nugget '+(n+1)+' of 10 · Room '+roomNo;
@@ -444,8 +445,7 @@ async function display() {
   }
   function visit(n,walk) {
     tour(n);
-    // The route enters rooms thirteen and ten from the right.
-    direction.value=walk || ([13,10].includes(route[n][0])?'left':'right');
+    direction.value=walk || route[n][1];
     number.selectedIndex=route[n][0]-1;
     choose(true);
   }
