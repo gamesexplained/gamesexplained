@@ -25,13 +25,13 @@ for (const f of ['port-results', 'differences']) {
 fs.writeFileSync(OUT, html);
 console.log('wrote play.html, ' + Math.round(html.length / 1024) + ' KB');
 
-// The other tabs that run the port (How it works draws views with it, the Map tab reads the land):
+// The other tabs that run the port (How it works and the Map tab draw views with it, Graphics its shapes):
 // between their <!-- port:begin --> and <!-- port:end --> go the port's sources, the map's reader
 // (page/war.js) and the same memory, without the page's machine or its pacing.
 const block = src.map(f => script('src/' + f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')))
   .concat([script('page/war.js', fs.readFileSync(path.join(ROOT, 'page', 'war.js'), 'utf8')),
     '<script type="application/json" id="lom-data">' + JSON.stringify(require('./pack-data.js').pack().state) + '</script>']).join('\n');
-for (const tab of ['how-it-works.html', 'levels.html', 'discoveries.html']) {
+for (const tab of ['how-it-works.html', 'levels.html', 'graphics.html']) {
   const p = path.join(ROOT, '..', tab);
   if (!fs.existsSync(p)) continue;
   const page = fs.readFileSync(p, 'utf8');

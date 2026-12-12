@@ -7,35 +7,52 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "Porting a routine means reading every instruction of it, and the lockstep shows where that reading was wrong": the port's start-of-war army positions disagreed with the armies' table comment, so the comment was corrected, the listing rebuilt and the `play` row counts it.
+- `70-minisite`: "Keep those outcomes in a browser check beside the page": `site-browser.js` drives every tab's widgets and checks what each draws, and it held each of the reader's fixes as it went in.
+- `75-review`: "Tell the reader nothing about which sections you think are weak": the reader, briefed cold, found the failed-load lock, the battle cost of the Moon Ring bug and a whole missing topic (the choose page), none of which I had listed.
+- `70-minisite`: "Start with the leads, because a run's best findings can sit in its notes": the leads list (`work/minisite-plan.md`) put the hunters, the save's 64 rows and the printing on pages before the review.
+- `steps`: "A game that came on tape loads live": the Overview's tape load plays the real tape to the end of the loading picture, with the Play link after it.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+Nothing. This run was asked to touch only this game's files, so what it
+learned is under Candidates.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **Scripted keys against a game that reads the keyboard all the time.**
+  The game polls `get_key` in every wait, and a key pressed while it sits
+  in the view's wait (`turn_key`) is taken there and returns to the main
+  loop. A script that pressed keys as fast as the game polled lost keys
+  without any error, so three directed plays wandered off course before
+  the cause showed. Holding each key four frames with 150 idle frames on
+  each side was reliable. The Spectrum steps skill would say, under
+  inputs: when a game polls the keyboard in every wait, time each scripted
+  key by frames and idle between keys, then read the game's state to
+  check each key was taken.
+- **A widget that idealises the screen can hide the finding.** The view
+  stepper drew each step in the finished colours, which made the drawing
+  readable and hid the white-on-white trick the section is about; the
+  reader caught it. `70-minisite` would say: when a widget smooths over
+  what the machine showed, give a switch for the machine's own picture.
+- **Figures on a page that come from an old draft.** The Play tab's text
+  about the port ("49 days of war") came from a lockstep run that
+  `facts.md` did not record, and the reader could not trace it. Every
+  figure on a page needs its line in `facts.md` before the review.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Directed play on the game's own code, for the Discoveries: a line in
+`kit/skills/spectrum/steps` on timing scripted keys against a game that
+polls the keyboard in every wait would have saved three failed tries of
+the Moon Ring play.
+
+## Operating system and tools
+
+Linux x86_64, a hosted cloud session with no display; Python 3.13.18,
+Node 22.23.5, ZEsarUX 13.0, SkoolKit 10.2, Playwright's Chromium for the
+browser check. Nothing new for the install notes.

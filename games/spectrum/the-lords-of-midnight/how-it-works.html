@@ -60,6 +60,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .if-out{margin-top:14px;font-size:16px}
 .if-out b{font-weight:900}
 .if-sum{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin-top:6px}
+.ch-tab td canvas{display:block;image-rendering:pixelated;background:#fff;border:1px solid var(--line-soft);border-radius:4px}
+.ch-tab td.n{text-align:right;font-variant-numeric:tabular-nums}
 .wd-list{display:flex;flex-wrap:wrap;gap:4px;max-height:260px;overflow:auto;border:1px solid var(--line-soft);border-radius:6px;padding:8px}
 .wd-list[data-own-look] button{font-family:var(--fm);font-size:12px;line-height:1.3;padding:2px 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);color:var(--ink);cursor:pointer}
 .wd-list[data-own-look] button.unused{background:#fff0c2;border-color:#c25a00}
@@ -88,11 +90,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="lv-row"><label for="lv-place">Stand at</label><select id="lv-place"></select></div>
     <div class="lv-row lv-dirs" id="lv-dirs" role="group" aria-label="Which way Luxor looks"></div>
     <div class="lv-row"><button type="button" id="lv-play">▶ Draw it</button><input type="range" id="lv-k" min="0" max="63" value="63" aria-label="How far the drawing has got"></div>
+    <div class="lv-row"><label><input type="checkbox" id="lv-real"> As the Spectrum shows it, white lines on white until the colours go on</label></div>
     <p id="lv-step" aria-live="polite"></p>
-    <p class="cap">The view is drawn by the Play tab's port of the game's routines, on the land as the war starts. On the map beside it, each numbered square is one that the view draws, in the order that it draws them, and the arrow is Luxor. Click a square of the map to stand there. On the real screen, nothing of the land shows until the colours go on at the end. Here each drawing is shown in the finished colours.</p>
+    <p class="cap">The view is drawn by the Play tab's port of the game's routines, on the land as the war starts. On the map beside it, each numbered square is one that the view draws, in the order that it draws them, and the arrow is Luxor. Click a square of the map to stand there. Each drawing is shown here in the finished colours. Tick the box to see the screen as a player saw it: the game draws the land in white on white, so the whole land appears at once when the colours go on at the end.</p>
   </div>
   <p>Every view is drawn from nothing by <code>draw_view</code> (<code>$FC6A</code>). It colours the sky and the ground, draws the lord's shield, and writes his name and where he stands. Then <code>draw_landscape</code> (<code>$F4FC</code>) draws the land.</p>
-  <p><code>draw_landscape</code> works through a table of 31 places, <code>view_positions</code> at <code>$F32A</code>, from the farthest to the nearest. Each entry gives a place as squares ahead and squares to the side, and says where its picture goes across the screen, how high its foot stands, and which of eight sizes to draw. The game draws each entry twice, once on each side of the line of sight, so a view makes 62 drawings of 48 different squares. The squares straight ahead come up twice, in the same place on the screen. The farthest places are six squares ahead. For a diagonal view, two small tables (<code>$F574</code> and <code>$F57D</code>) turn "ahead" and "to the side" into steps across and down the map in another way.</p>
+  <p><code>draw_landscape</code> works through a table of 31 places, <code>view_positions</code> at <code>$F32A</code>, from the farthest to the nearest. Each entry gives a place as squares ahead and squares to the side, and says where its picture goes across the screen, how high its foot stands, and which of eight sizes to draw. The game draws each entry twice, once on each side of the line of sight, so a view makes 62 drawings of 48 different squares. The squares straight ahead come up twice, in the same place on the screen. The farthest places are six squares ahead. A diagonal view uses the same table, with each picture moved 100 pixels to one side. Looking northeast, a square due north of the lord is drawn at the left of the screen, a square due east at the right, and the squares on the diagonal in the middle. Two small tables (<code>$F574</code> and <code>$F57D</code>) say, for each direction, which way "ahead" and "to the side" move across and down the map.</p>
   <p>Each terrain has a picture in each of the eight sizes (<code>terrain_images</code>, <code>$F050</code>). A picture is a list of lines from its foot up, and <code>draw_image</code> (<code>$F23C</code>) draws each line in the same way: it clears the pixels between the picture's left and right edges on that line, plots the two edges, and then adds the detail between them. Each picture therefore wipes out the part of any farther picture that lies behind it, and the nearest square, drawn last, is in front of everything. Open plains have no picture: the white ground is the plain. An army on open plains changes its square to a terrain of its own, "plains with an army" (<code>army_on_plains</code>, <code>$EC48</code>), and that terrain has pictures, so a distant army shows as a dark shape on the snow.</p>
   <p>The colours go on last. While the land is drawn, the sky is blue ink on blue paper and the ground is white ink on white paper, so nothing that is drawn shows. The sky is solid ink, and a picture that rises into it clears the ink inside its edges. Then one routine colours the lower 16 rows of the screen at once. By day it sets blue ink on white paper (<code>paint_day</code>, <code>$FBAC</code>), so the sky turns blue and the whole land appears in one go. Once a lord has no hours left in his day, it sets blue ink on black paper instead (<code>paint_night</code>, <code>$FBBF</code>). Then <code>draw_figures</code> draws whatever stands on the square in front: lords, armies or creatures, as large figures. The <a href="index.html#views">Overview</a> counts how many views the map holds.</p>
 </section>
@@ -137,7 +140,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="if-sum" id="if-sum"></p>
     <p class="cap">The sliders start at the war's first day, for the Lord of Shimeril at his citadel. A distance is counted as squares across plus squares down, and 127 stands for a lord who is dead. The words are the ones the lord's think page uses.</p>
   </div>
-  <p>The manual tells the story of the fear: it streams from the Ice Crown, the Moon Ring that Luxor wears holds it off, and as Morkin nears the Crown it turns its force on him. In the code the story is a sum (<code>ice_fear</code>, <code>$E7FD</code>). The fear at a square is Morkin's distance from the Ice Crown, plus Luxor's distance from the square, plus 48, plus Doomdark's power, which is 5 for every citadel he holds and 2 for every other stronghold (<code>doomdark_power</code>, <code>$6614</code>). The closer Morkin gets to the Crown, the less fear there is everywhere else, and the farther a lord is from Luxor, the more he feels it. Only Luxor's distance counts, and once he is dead it is 127 everywhere, even when Morkin carries the Moon Ring (<a href="discoveries.html#moon-ring">Discoveries</a>). On Morkin's own square the sum is different: 511, less four times his distance from the Crown, so the square where he stands grows colder as he nears it.</p>
+  <p>The manual tells the story of the fear: it streams from the Ice Crown, the Moon Ring that Luxor wears holds it off, and as Morkin nears the Crown it turns its force on him. In the code the story is a sum (<code>ice_fear</code>, <code>$E7FD</code>). The fear at a square is Morkin's distance from the Ice Crown, plus Luxor's distance from the square, plus 48, plus Doomdark's power, which is 5 for every citadel he holds and 2 for every other stronghold (<code>doomdark_power</code>, <code>$6614</code>). The closer Morkin gets to the Crown, the less fear there is everywhere else, and the farther a lord is from Luxor, the more he feels it. Only Luxor's distance counts, and once he is dead it is 127 everywhere, even when Morkin carries the Moon Ring (<a href="discoveries.html#moon-ring">Discoveries</a>). On Morkin's own square the sum is different: 511, less four times his distance from the Crown, so the square where he stands grows colder as he nears it. Every lord who rides with him feels that fear. Five squares from the Crown it is 491, and 21 of the 32 lords are utterly afraid there and will not go into battle. A battle on his square at that fear gives Doomdark's warriors a strength of 98 and his riders 122.</p>
   <p>Fear wears down courage. Each lord has a courage of his own; the game takes away a seventh of the fear and divides what is left by eight, to a level from 0, utterly afraid, to 7, utterly bold (<code>courage</code>, <code>$65DC</code>). A lord who is utterly afraid will not go into battle. The fear also makes Doomdark's men harder to beat: in a battle, his warriors take a fifth of the fear at the square as their strength, and his riders a quarter (<a href="#battles">Battles</a>).</p>
 </section>
 
@@ -153,7 +156,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>Patrol</td><td class="n">62</td><td class="n">74,400</td><td>Walks the roads between the map's 112 points, the strongholds and ten way points, choosing one of the next two points at random each time it arrives (<code>patrol</code>)</td></tr>
   </table><p class="cap">Doomdark's armies as the war starts, from the table <code>armies</code> at <code>$6A00</code>.</p></div>
   <p>The night (<code>night</code>, <code>$621F</code>) first checks whether the war is over, and then counts the days and works out Doomdark's power. In <code>night_moves</code> (<code>$667B</code>) every lord rests. The game then marks the square of every lord who is alive and not hidden, whatever side he is on, and of every stronghold that Doomdark does not hold, so that his armies can find them.</p>
-  <p>Then each army moves in turn (<code>move_armies</code>, <code>$EC5D</code>), with six points of movement to spend. An army on a marked square stays where it is, ready for battle. An army next to a marked square steps onto it, whatever its orders say. Only an army with nothing marked around it follows its orders. A step onto open ground costs 2 points and a step into mountains or forest costs 8, and riders pay half (<code>march_step</code>, <code>$EB4E</code>). Warriors therefore cover three squares of plains in a night, and riders six. An army never steps onto a square where 31 or more of Doomdark's units already stand.</p>
+  <p>Then each army moves in turn (<code>move_armies</code>, <code>$EC5D</code>), with six points of movement to spend. An army on a marked square stays where it is, ready for battle. An army next to a marked square steps onto it, whatever its orders say. Only an army with nothing marked around it follows its orders. A step onto open ground costs 2 points and a step into mountains or forest costs 8, and riders pay half (<code>march_step</code>, <code>$EB4E</code>). Warriors therefore cover three squares of plains in a night, and riders six. An army never steps onto a square where Doomdark already has 31 or more units: each of his armies there counts as one, and so does his garrison.</p>
   <p>When every army has moved, the game clears the marks again, and a battle is fought on each marked square where an enemy now stands. The night ends by printing its message (<a href="index.html#printer">the Overview tells why</a>), and the Play tab shows it all on a <a href="play.html">map of the whole land</a>.</p>
 </section>
 
@@ -171,11 +174,31 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>Doomdark's warriors</td><td>the ice-fear at the square divided by 5, plus the stronghold's bonus</td></tr>
     <tr><td>Doomdark's riders</td><td>the ice-fear at the square divided by 4, plus the stronghold's bonus</td></tr>
   </table><p class="cap">The stronghold's bonus goes to the side whose stronghold it is: 32 at a citadel, 16 at any other stronghold (<code>gather_stronghold</code>, <code>army_unit</code>, <code>enemy_unit</code>).</p></div>
-  <p>The battle is won when one side has no units left; otherwise it goes on the next night. A garrison that loses changes hands: Doomdark's new garrison is 250 men, and a garrison taken by the Free is 200 (<code>garrison_result</code>). After a defeat, every lord at the square fights for his life (<code>fight_alone</code>): he lives if his life plus half his energy, less 64, is at least a random number from 0 to 255, and then he flees one square.</p>
+  <p>The battle is won when one side has no units left; otherwise it goes on the next night. A garrison that loses changes hands: Doomdark's new garrison is 250 men, and a garrison taken by the Free is 200 (<code>garrison_result</code>). After a defeat, every lord at the square fights for his life (<code>fight_alone</code>): he lives if his life plus half his energy, less 64, is at least a random number from 0 to 255, and then he flees one square. A lord's life is a number of his own that the war never changes: from 100 to 220 at the start (Rorthron the Wise has the most), and 0 once he is dead.</p>
+  <p>A battle is fought at night on every square where Doomdark's men and the player's side meet, and every lord there who is not hidden takes part. By day a lord can carry the fight to the square in front of him: the choose page offers "To battle!" when that square holds the enemy, when fewer than 29 units of his own side already stand there, and when he is not utterly afraid (<code>choose_options</code>, <code>$FDA8</code>). Once he shares a square with the enemy he cannot walk away in the middle of a day. He can leave only at dawn, before he has used any of his time (<code>move</code>, <code>$62C0</code>).</p>
 </section>
 
+<section id="choose">
+  <p class="fig">06 · Choosing</p>
+  <h2 class="t">What a lord can do besides move depends on his square, and each thing he finds there is used up</h2>
+  <p>The choose page (T) lists only what is open to the lord where he stands, each with a key (<code>choose_options</code>, <code>$FDA8</code>). The game keeps men in fives, and the numbers below are men.</p>
+  <div class="plate tw-wrap"><table class="tw-tab">
+    <tr><th>Key</th><th>The choice</th><th>Offered when</th><th>What it does</th></tr>
+    <tr><td>1</td><td>Seek</td><td>he is not hidden</td><td>takes what the square holds (below)</td></tr>
+    <tr><td>2</td><td>Hide, or Do not hide</td><td>he leads no men and is not Morkin</td><td>a hidden lord cannot move, and the game leaves him out of other lords' views and the night's battles (<a href="discoveries.html#morkin-hide">Discoveries</a>)</td></tr>
+    <tr><td>3</td><td>Fight the creature</td><td>a creature is on his square and no enemy army</td><td>he wins with men of his side on the square, or with the sword that slays it: Wolfslayer for wolves, Dragonslayer for dragons. Alone, he fights for his life (<a href="#battles">Battles</a>). A beaten creature is cleared from the map</td></tr>
+    <tr><td>4</td><td>Recruit a lord</td><td>a lord on the square who is not on his side and whom he can recruit</td><td>that lord joins the Free and becomes the lord you play. Each lord recruits only certain kinds, so Corleth the Fey wins over the Fey (<code>find_recruit</code>)</td></tr>
+    <tr><td>5</td><td>Recruit men</td><td>at a citadel or keep held by his own kind, with 125 or more men in its garrison, while he has fewer than 1,175 men of that kind</td><td>100 men leave the garrison and join him</td></tr>
+    <tr><td>6</td><td>Stand men on guard</td><td>in the same place, when he has 100 or more men of that kind</td><td>100 of his men join the garrison</td></tr>
+    <tr><td>7</td><td>To battle!</td><td>the square in front holds the enemy, fewer than 29 units of his side stand there, and he is not utterly afraid</td><td>he steps onto that square, and the battle is fought at night</td></tr>
+  </table></div>
+  <p>Each square of the map can hold one thing, in the top four bits of its byte in the terrain map. Seek takes it (<code>choose_seek</code>, <code>$63DF</code>). A creature stays until a lord beats it. Seek finds nothing on its square, and a lord who stands there cannot walk on: Q brings up the choose page instead (<code>move</code>, <code>$62C0</code>). Every other find is cleared from the map once a lord has taken it, so the Waters of Life on a square refresh one lord, once.</p>
+  <div class="plate tw-wrap"><table class="tw-tab ch-tab" id="ch-things">
+    <tr><th></th><th>On the map</th><th class="n">Squares</th><th>What it does</th></tr>
+  </table><p class="cap">Counted on the map as the war starts. Each creature and the wild horses are drawn by the Play tab's port of <code>draw_shape</code>, as they stand in front of a lord in his view.</p></div>
+</section>
 <section id="words">
-  <p class="fig">06 · Words</p>
+  <p class="fig">07 · Words</p>
   <h2 class="t">Every message is built from a dictionary of 251 words, packed five bits to a letter</h2>
   <p class="lede">Pick a word to see how the game stores it. The words that the game never prints are marked.</p>
   <div class="plate">
@@ -188,15 +211,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="ends">
-  <p class="fig">07 · The end of the war</p>
+  <p class="fig">08 · The end of the war</p>
   <h2 class="t">The war can only end at nightfall, and the Ice Crown can be destroyed in four places</h2>
   <p>The game checks for the end of the war once a day, when you press Night (<code>end_check</code>, <code>$8EAF</code>), so a war that is already won or lost goes on until then. First it deals with a dead Luxor: his Moon Ring falls onto his square, and every lord he commanded leaves the player's command until Morkin picks up the Ring and carries it (<code>change_allegiance</code>). Then it tries the four ends, in this order, and stops at the first that is true.</p>
   <div class="plate tw-wrap"><table class="tw-tab">
     <tr><th>When the night falls</th><th>The message</th></tr>
     <tr><td>Luxor and Morkin are both dead</td><td>"Luxor is dead and Morkin is dead. Victory to Doomdark!"</td></tr>
-    <tr><td>Morkin is dead and Doomdark holds Xajorkith</td><td>"Xajorkith has fallen and Morkin is dead." Victory to Doomdark.</td></tr>
+    <tr><td>Morkin is dead and Doomdark holds Xajorkith</td><td>"Xajorkith has fallen and Morkin is dead. Victory to Doomdark!"</td></tr>
     <tr><td>Doomdark no longer holds Ushgarak</td><td>"Ushgarak has fallen. Victory to the Free!"</td></tr>
-    <tr><td>Morkin carries the Ice Crown at Lake Mirrow, or on the square of Fawkrin the Skulkrin, Lorgrim the Wise or Farflame the Dragonlord while that one is alive</td><td>"The Ice Crown has been destroyed. Victory to the Free!"</td></tr>
+    <tr><td>Morkin carries the Ice Crown at Lake Mirrow, or on the square of Fawkrin the Skulkrin, Lorgrim the Wise or Farflame the Dragonlord while that one is alive, whether or not he has joined the Free</td><td>"The Ice Crown has been destroyed. Victory to the Free!"</td></tr>
   </table></div>
   <p>The manual says only that Morkin must take the Ice Crown from the Tower of Doom and destroy it. The game tells the rest through guidance: a voice at some squares names one of the four, as in "Farflame the Dragonlord can destroy the Ice Crown." (<code>think_found</code>, <code>$EC8D</code>). After a victory or a defeat the game prints the end on a black screen and waits for the D key, which loads a saved game, and it ignores every other key (<a href="discoveries.html#new-game-key">Discoveries</a>).</p>
 </section>
@@ -3251,7 +3274,7 @@ function showStep() {
   const k = lv.k, sh = lv.v.shots, last = sh[sh.length - 1];
   let scr = sh[Math.min(k, sh.length - 1)];
   // While it draws, the game's colours are white ink on white paper; show the lines in the finished colours.
-  if (k < 63) { scr = scr.slice(); scr.set(last.subarray(6144), 6144); }
+  if (k < 63 && !$('lv-real').checked) { scr = scr.slice(); scr.set(last.subarray(6144), 6144); }
   paint(view, scr);
   drawMap();
   if (k === 0) stepEl.textContent = 'Before the land: the sky, the shield, and the words.';
@@ -3264,7 +3287,9 @@ function showStep() {
 function redraw() {
   lv.v = drawView(lv.x, lv.y, lv.dir);
   dirBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === lv.dir)));
-  sel.value = places.some(p => p.x === lv.x && p.y === lv.y) ? lv.x + ',' + lv.y : '';
+  const listed = places.some(p => p.x === lv.x && p.y === lv.y);
+  sel.value = listed ? lv.x + ',' + lv.y : '';
+  other.textContent = listed ? 'another square (click the map)' : cap(placeName(lv.x, lv.y)) + ' (x ' + lv.x + ', y ' + lv.y + ')';
   stop(); lv.k = 63; showStep();
 }
 function stop() { if (lv.timer) { clearInterval(lv.timer); lv.timer = null; } $('lv-play').textContent = '▶ Draw it'; }
@@ -3274,6 +3299,7 @@ $('lv-play').addEventListener('click', () => {
   lv.timer = setInterval(() => { lv.k++; showStep(); if (lv.k >= 63) stop(); }, 140);
 });
 slider.addEventListener('input', () => { stop(); lv.k = +slider.value; showStep(); });
+$('lv-real').addEventListener('change', () => showStep());
 sel.addEventListener('change', () => { if (!sel.value) return; const [x, y] = sel.value.split(',').map(Number); lv.x = x; lv.y = y; redraw(); });
 mapc.addEventListener('click', e => {
   const r = mapc.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / r.width * SPAN), j = Math.floor((e.clientY - r.top) / r.height * SPAN);
@@ -3309,7 +3335,7 @@ for (const [g] of GROUND) for (const diag of [false, true]) {
     if (day.left === 0) { showDay(); return; }
     const c = cost(g, diag), before = day.left;
     day.left = Math.max(0, day.left - c); day.energy = Math.max(0, day.energy - c);
-    showDay('A step onto ' + g.toLowerCase() + (diag ? ' on a diagonal' : '') + ' costs ' + c + ' half hours' + (c > before ? ', more than the ' + before + ' he had, and he takes it all the same' : '') + '. ' + (day.left ? day.left + ' left.' : 'His day is over.'));
+    showDay('A step onto ' + g.toLowerCase() + (diag ? ' on a diagonal' : '') + ' costs ' + c + ' half hours' + (c > before ? ', more than the ' + before + ' he had, and he takes it all the same' : '') + '. ' + (day.left ? day.left + ' left' : 'His day is over') + '; energy ' + day.energy + '.');
   });
   btns.appendChild(b);
 }
@@ -3346,13 +3372,48 @@ function showFear() {
   const courage = Math.min(7, Math.max(0, k - Math.floor(fear / 7)) >> 3);
   $('if-out').innerHTML = 'The Ice Fear is <b>' + fearWords + '</b>, and the lord is <b>' + LEVEL(courage, 'afraid', 'bold') + '</b>' + (courage === 0 ? ': he will not go into battle.' : '.');
   $('if-sum').textContent = here
-    ? 'On Morkin\'s square: 511 − 4 × ' + m + ' = ' + fear + '. Courage: (' + k + ' − ' + fear + ' ÷ 7) ÷ 8 = ' + courage + '.'
+    ? 'On Morkin\'s square: 511 − 4 × ' + m + ' = ' + fear + '. Courage: (' + k + ' − ' + fear + ' ÷ 7) ÷ 8 = ' + courage + '. Doomdark\'s warriors here fight at ' + Math.floor(fear / 5) + ', his riders at ' + Math.floor(fear / 4) + '.'
     : 'Fear: ' + m + ' + ' + l + ' + 48 + ' + power + ' (Doomdark\'s power) = ' + fear + '. Courage: (' + k + ' − ' + fear + ' ÷ 7) ÷ 8 = ' + courage + '. Doomdark\'s warriors here fight at ' + Math.floor(fear / 5) + ', his riders at ' + Math.floor(fear / 4) + '.';
 }
 for (const id of ['if-m', 'if-l', 'if-c', 'if-s', 'if-k', 'if-here']) $(id).addEventListener('input', showFear);
 showFear();
 
-// ---- 06: the dictionary ($5CB0), five bits a code
+// ---- 06: the things on the map, with the game's figure for each creature
+{
+  const THINGS = [null,
+    ['Wolves', 5, 'fight them (choice 3)'], ['Dragons', 6, 'fight them (choice 3)'], ['Ice trolls', 7, 'fight them (choice 3)'], ['Skulkrin', 12, 'fight them (choice 3)'],
+    ['Wild horses', 13, 'put the lord on horseback, unless he is a Skulkrin or the Dragonlord'],
+    ['Shelter', -1, 'a rest as at dawn, with a whole unused day added in'], ['Guidance', -1, 'a voice names where a lord stands, or one of the four who can destroy the Ice Crown'],
+    ['The Shadows of Death', -1, 'his energy and his men\'s fall to 0'], ['The Waters of Life', -1, 'his energy and his men\'s rise to 120'],
+    ['The Hand of Dark', -1, 'ends his day'], ['The Cup of Dreams', -1, 'gives him a whole day again'],
+    ['Wolfslayer', -1, 'a sword that wins every fight with wolves; he puts down what he carried, unless that is the Ice Crown or the Moon Ring'], ['Dragonslayer', -1, 'a sword that wins every fight with dragons; he puts down what he carried, unless that is the Ice Crown or the Moon Ring'],
+    ['The Ice Crown', -1, 'only Morkin can take it']];
+  const n = new Array(16).fill(0);
+  for (let y = 1; y <= 61; y++) for (let x = 0; x < 64; x++) n[M0[0x6FC0 + y * 64 + x] >> 4]++;
+  const tab = $('ch-things');
+  for (let t = 1; t < THINGS.length; t++) {
+    const [name, f, what] = THINGS[t];
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    if (f >= 0) {
+      const M = M0.slice(), P = LOMPort.makePort(M, { out() {}, in() { return 0xFF; } });
+      for (let a = 0x4000; a < 0x5800; a++) M[a] = 0;
+      for (let a = 0x5800; a < 0x5B00; a++) M[a] = 0x79;
+      M[0xFF35] = 0x17; M[0xFF34] = 0; M[0xFF2F] = 0; M[0xFF31] = 0x7F; M[0xFF12] = 0; M[0xFF30] = f;
+      P.init_text(); P.draw_shape();
+      const w = M0[0xD0EA + f * 6], h = M0[0xD0EA + f * 6 + 1], scr = M.slice(0x4000, 0x5B00);
+      const full = document.createElement('canvas'); full.width = 256; full.height = 192; paint(full, scr);
+      const cv = document.createElement('canvas'); cv.width = w * 8; cv.height = h * 8;
+      cv.getContext('2d').drawImage(full, 0, 192 - h * 8, w * 8, h * 8, 0, 0, w * 8, h * 8);
+      cv.style.width = (w * 8 * 1.5) + 'px'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name);
+      td.appendChild(cv);
+    }
+    tr.appendChild(td);
+    for (const [v, c] of [[name, ''], [n[t].toLocaleString('en-GB'), 'n'], [what, '']]) { const d = document.createElement('td'); d.textContent = v; if (c) d.className = c; tr.appendChild(d); }
+    tab.appendChild(tr);
+  }
+}
+
+// ---- 07: the dictionary ($5CB0), five bits a code
 const UNUSED = new Set(['successful', 'midnight', 'land', 'first', 'between', 'many', 'others', 'all']);
 const code = n => { const x = n * 5, a = 0x5CB0 + (x >> 3); return ((M0[a] | M0[a + 1] << 8) >> (x & 7)) & 31; };
 const starts = []; { let hl = 0; for (let n = 0; n < 251; n++) { starts.push(hl); hl += code(hl); } }

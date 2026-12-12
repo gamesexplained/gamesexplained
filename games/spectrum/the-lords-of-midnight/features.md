@@ -26,7 +26,7 @@ Sources:
 | Select mode: a key for each of the 32 lords (the overlay's list) | confirmed | `select_lord` $607E, `select_keys` $FD22 |
 | G answers yes, J no | confirmed | `load_game` $6134 and `save_game` $60F2 take G and J; "Do you want dawn?" (`night` $621F) waits for G alone (live) |
 | After loading, a choice of NEW GAME or OLD GAME | differs | the game starts on Luxor's view at once (`start` $6075); the overlay's NEW GAME key (A) has no handler in `main_loop`; OLD GAME is D, the load |
-| SAVE writes the game's data to tape without a header; OLD GAME loads it back | confirmed | `save_game` $60F2, `load_game` $6134, `tape_args` $60D1: the ROM's SA-BYTES and LD-BYTES on 6,290 bytes from $676E to $7FFF (the state, the terrain map and the first three rows of the domains map); the save is verified |
+| SAVE writes the game's data to tape without a header; OLD GAME loads it back | confirmed | a failed load ends the war in progress: "Loading failed! Press OLD GAME to try again.", then only D (`load_game_now` $614B; *live* on the page); `save_game` $60F2, `load_game` $6134, `tape_args` $60D1: the ROM's SA-BYTES and LD-BYTES on 6,290 bytes from $676E to $7FFF (the state, the terrain map and the first three rows of the domains map); the save is verified |
 | COPY prints the screen on a Spectrum printer | confirmed | `copy_screen` $F64D (the ROM's COPY-BUFF); also run by the night and by the end of the war |
 | 32 lords, 32 bytes each, at 27648 (Saukas) | confirmed | `lords` $6C00 |
 | The map: 61 rows of 64 columns, terrain at 28672 and domains after it; everything off the map is Frozen Wastes (Saukas) | confirmed | `terrain_map` $7000, `domains_map` $7F40, `read_map` $F3E4 |
@@ -38,11 +38,11 @@ Sources:
 | Lose: Luxor and Morkin both dead, or Morkin dead and Xajorkith taken | live | `end_check` $8EAF; one game of random keys ended "Luxor is dead and Morkin is dead. Victory to Doomdark!" |
 | Luxor killed: the other lords fall out of command until Morkin takes the Moon Ring | confirmed | `end_check` $8EAF, `change_allegiance` $8E8C |
 | Only Morkin is immune to the ice-fear and can take the Ice Crown | confirmed | `choose_seek` $63DF (only Morkin takes the Crown or the Ring); `ice_fear` $E7FD |
-| Doomdark senses whoever wears the Moon Ring | traced | `ice_fear` $E7FD counts Luxor's distance from the place; armies that hunt a lord follow Luxor and then Morkin (`hunt_lord` $EBDF); not tested with Morkin wearing the Ring |
+| Doomdark senses whoever wears the Moon Ring, and the Ring on Morkin shields the lords near him | differs | `ice_fear` $E7FD counts Luxor's distance from the place whoever wears the Ring, 127 once Luxor is dead; three armies hunt Morkin from the start, and every hunter turns to Luxor and then Morkin when its own lord dies (`hunt_lord` $EBDF). *Live*: with the Ring on Morkin after Luxor's death, Corleth's fear on day 3 was 306, "quite cold" (`facts.md`, Mechanics) |
 | Recruiting lords; Corleth persuades the Fey | confirmed | `choose_recruit_lord` $64CB, `find_recruit` $FEC0: each lord has the kinds he recruits ($FF77) and the kind he is ($FF78) |
 | Battles at night where enemies meet | live | `unmark_place` $6657, `battle` $E87D; battle reports seen in four games |
 | Doomdark's armies move at night | live | `move_armies` $EC5D |
-| Hide, fight a creature, recruit men, post men on guard | confirmed | `choose_options` $FDA8 and the routines of `choose_table` $6758 |
+| Hide, fight a creature, recruit men, post men on guard | confirmed | `choose_options` $FDA8 and the routines of `choose_table` $6758; Hide is never offered to Morkin (*live*, first morning) |
 
 ## Beyond the documentation
 
