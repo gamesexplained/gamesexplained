@@ -7,35 +7,37 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "A `Bug:` is shown happening in a state normal play reaches": I ran six games from the menu with a seeded random player before giving the bush fire and the chaser their Bug sections, and rewrote both so they state what ordinary play does.
+- `75-review`: "A lead the reader found missing from the list joins it, with its outcome": six leads the reader named (the orchids' protection, the extra life, the colour cells, the row wrap, the temples, the natives' jumps) went into the leads list, and four reached the pages.
+- `70-minisite`: "leave research process in the notes": the Discoveries paragraphs that described how many seeded games showed each finding moved to `facts.md`, "Live tests".
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+Nothing. Five other Spectrum games were being worked on at the same time, so this branch touches
+only this game's folder; the one change worth making is a maintainer ask below.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **Copy written from memory of the analysis rather than from `facts.md`.** Six statements in the
+  first drafts read as right and were wrong (the death noise's length, how many rooms two amulet
+  sets share, a chaser's jump, how the immortals move, the missing pieces' colour, which creatures
+  jump at once). Each was a number or a rule restated while writing a section, not copied from
+  `facts.md`. Some I caught while checking the widgets against the port, and the reader
+  review caught the rest. The skill would say: when a section states a number or a rule, find it in
+  `facts.md` first, and if it is not there, measure it with the port or the machine and add it
+  there before the page says it. I cannot name a second game folder where this went wrong.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- #1061: let a lockstep hook tell when the look-ahead copy of the machine runs it, so a probe's counts are not doubled.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A `lookahead` flag on the lockstep's copy of the machine would have saved the time spent working out
+why the probes' counts did not add up.
+
+## System
+
+Linux 6.18 x86_64, Ubuntu 24.04, a hosted cloud session with no display. ZEsarUX 13.0 needed
+`libsdl1.2debian` from apt there, the only install outside `tools/`. Python 3.13.18, Node 22.23.5,
+SkoolKit 10.2, Chromium through the session's Playwright for the browser checks.

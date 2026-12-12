@@ -66,6 +66,13 @@ stored complemented. It runs on a 48K Spectrum in interrupt mode 1 with the ROM.
 - Sprites are drawn with exclusive-or through pre-shifted tables (`$B902`, `$B9A9`), the old image
   and the new a line each in turn from the bottom up. A sprite's colour goes only into cells with
   a black background (`$BB24`).
+- A thing's picture is the table at `$BF84` indexed by its type. The low bits of the type pick
+  the frame and the facing: bit 0 the frame and bit 1 set when moving right for the small
+  creatures (`$A4C3`), the rhinos and the hippo (`$ADA2`); bit 2 the facing for the natives and
+  the wolf, with bit 3 set while the wolf rears (`$A8F5`); bits 2-3 Sabre Man's way when walking,
+  bit 3 his facing when fighting (`$AE4B`); bit 2 set while the hippo sleeps (`$9E72`, `$9EB3`).
+- A small creature takes one of four colours as it appears, bright red, magenta, cyan or yellow:
+  `$9AB8` by the pass counter's low two bits (`$9A3C`).
 - All text uses the ROM's character set through CHARS (`$B589`).
 
 ## Mechanics
@@ -122,7 +129,7 @@ See the listing: every table named above has its format in its comment.
 
 The beeper only. Tunes (`$BD6E`) are bytes: six bits pick one of 61 notes (`$BDD2`), two bits a
 length of one to four units; the interrupts are off while a tune plays. Effects (`$BEC6`-`$BF74`)
-are runs of square waves; the creature's death reads its wave lengths from the ROM (`$BEEE`).
+are runs of square waves; the creature's death reads its wave lengths from the ROM (`$BEEE`): with the 48K ROM, one death lasts 0.37 to 1.78 frames (7 to 36 ms), 0.87 on average over the 8,192 places it can read from (the port's `$BEEE` on SkoolKit's 48.rom). Sabre Man's tumble (`$BF2F`) lasts 43 ms, the longest effect.
 Four tunes: title (192 notes), start, amulet piece, game over.
 
 ## The listing's error rate
@@ -160,7 +167,8 @@ whole listing is recommended.
     sixteenths), and the pull of 8 a pass brings it back over several passes.
 - *Live*, the same scenario, seeds 2 to 5 (`work/scripts/secrets-probe.js`):
   - Natives called out in all four games (`$ABC7`), the first in the start room $A8, lined up
-    within 16 pixels of y with a piece in the next room along, $A7.
+    within 16 pixels of y with a piece in the next room along, $A7. That native was the one
+    that starts in $44 (slot `$974A`); it reached $A8 by a jump (`$A630`).
   - Eleven times Sabre Man walked into a room whose orchid the game took from another room of the
     same plan (`$A763` after `$A79F`), for example room $99 with the orchid left in room $97, both
     plan 14.

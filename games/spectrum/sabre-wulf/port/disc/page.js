@@ -9,7 +9,7 @@ const W = (M, a) => M[a] | M[(a + 1) & 0xFFFF] << 8;
 const START = 0xA8;
 
 SWP.ready.then(() => {
-  for (const f of [fire, natives, chasers, orchids, plans, sprites]) {
+  for (const f of [fire, natives, jumps, chasers, orchids, plans, sprites]) {
     try { f(); } catch (e) { console.error(e); }
   }
 }).catch(e => { for (const el of document.querySelectorAll('.sw-need')) el.textContent = e.message; });
@@ -48,9 +48,11 @@ function fire() {
     M[0x9693] = 1;                                       // odd: the first heading aims at him
     const path = [[FX, FY]];
     let first = null;
-    for (let k = 0; k < 48; k++) {
+    // the fire's turns until it picks its next heading ($9E0E sets +2 to 64; a plant can cut it short)
+    for (let k = 0; k < 64; k++) {
       P.fire_handler({ ix, d: M[ix + 4] });
       if (!first) first = { vx: M[ix + 6], vy: M[ix + 7] };
+      else if (M[ix + 2] === 0x40) break;
       M[0x9693] = (M[0x9693] + 1) & 255;
       path.push([M[ix + 3], M[ix + 4]]);
     }
@@ -62,6 +64,8 @@ function fire() {
     ctx.setLineDash([]);
     ctx.fillStyle = '#ffff00';
     for (const [x, y] of path) ctx.fillRect(x + 8, y - 8 - 16, 2, 2);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 7); ctx.stroke();
     const [ex, ey] = path[path.length - 1];
     spriteAt(ctx, M, 0x34, 0x46, ex, ey);
     spriteAt(ctx, M, 0x10, 0x47, sx, sy);
@@ -168,6 +172,10 @@ function orchids() {
   const M = SWP.fresh(), cv = $('d-orch'), ctx = cv.getContext('2d'), out = $('d-orch-out'), C = cv.width / 16;
   const draw = r => {
     const k = M[0x6066 + r];
+    // the room, with its orchid's place ($A7D4: the spot for its plan at $D6A6) ringed
+    const cvr = roomInto($('d-orch-room'), r), cr = cvr.getContext('2d');
+    const ox = M[0xD6A6 + 2 * k], oy = M[0xD6A7 + 2 * k];
+    cr.strokeStyle = '#ff00ff'; cr.lineWidth = 1.5; cr.beginPath(); cr.arc(ox + 8, oy - 8 - 16, 13, 0, 7); cr.stroke();
     let n = 0;
     for (let q = 0; q < 256; q++) {
       const lit = M[0x6066 + q] === k;
@@ -176,10 +184,11 @@ function orchids() {
       ctx.fillRect((q & 15) * C, (q >> 4) * C, C - 1, C - 1);
     }
     ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.strokeRect((r & 15) * C + 1, (r >> 4) * C + 1, C - 3, C - 3);
-    out.innerHTML = 'Room ' + hex(r, 2) + ' is built from plan ' + k + '. ' + (n > 1 ? n + ' rooms share its orchid, kept at <code>' + hex(0xA7F8 + 2 * k) + '</code>.' : 'It is the only room on that plan, so its orchid is its own.');
+    out.innerHTML = 'Room ' + hex(r, 2) + ' is built from plan ' + k + '. ' + (n > 1 ? n + ' rooms share its orchid, kept at <code>' + hex(0xA7F8 + 2 * k) + '</code>, and it grows at the ringed spot in each of them.' : 'It is the only room on that plan, so its orchid is its own.');
   };
   cv.onclick = e => { const b = cv.getBoundingClientRect(); draw(Math.floor((e.clientY - b.top) / b.height * 16) * 16 + Math.floor((e.clientX - b.left) / b.width * 16)); };
-  draw(0x97);
+  let first17 = 0; while (M[0x6066 + first17] !== 17) first17++;
+  draw(first17);
 }
 
 // ---- 5. The three plans no room uses
@@ -206,25 +215,63 @@ function plans() {
 // ---- 6. The three pictures at $DAA9
 function sprites() {
   const M = SWP.fresh(), box = $('d-sprites');
-  let a = 0xDAA9;
-  for (let i = 0; i < 3; i++) {
-    const wd = M[a], ht = M[a + 1], s = 4;
+  const add = (a, spare) => {
+    const wd = M[a], ht = M[a + 1], s = 3;
     const cv = document.createElement('canvas');
     cv.width = wd * 8 * s; cv.height = ht * s;
-    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'An unused picture, ' + wd * 8 + ' by ' + ht + ' pixels');
-    cv.style.background = '#000'; cv.style.padding = '8px'; cv.style.borderRadius = '6px'; cv.style.imageRendering = 'pixelated';
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', (spare ? 'An unused picture, ' : 'A picture of treasure, ') + wd * 8 + ' by ' + ht + ' pixels');
+    cv.style.background = '#000'; cv.style.padding = '6px'; cv.style.borderRadius = '6px'; cv.style.imageRendering = 'pixelated';
+    if (spare) cv.style.outline = '2px solid #ffd700';
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = spare ? '#ffff00' : '#ffffff';
     for (let y = 0; y < ht; y++) for (let x = 0; x < wd; x++) {
       const b = M[a + 2 + y * wd + x];
       for (let k = 0; k < 8; k++) if (b & (0x80 >> k)) ctx.fillRect((x * 8 + k) * s, (ht - 1 - y) * s, s, s);
     }
     const fig = document.createElement('figure');
     const cap = document.createElement('figcaption');
-    cap.innerHTML = '<code>' + hex(a) + '</code>, ' + wd * 8 + ' by ' + ht;
+    cap.innerHTML = '<code>' + hex(a) + '</code>' + (spare ? ', never drawn' : '');
     fig.appendChild(cv); fig.appendChild(cap);
     box.appendChild(fig);
-    a += 2 + wd * ht;
+    return a + 2 + wd * ht;
+  };
+  let a = 0xD999;
+  for (let i = 0; i < 8; i++) a = add(a, false);
+  for (let i = 0; i < 3; i++) a = add(a, true);
+}
+
+// ---- 3. Where a far native or the sleeping hippo lands ($A630)
+function jumps() {
+  const M = SWP.fresh(), cv = $('d-jump'), ctx = cv.getContext('2d'), out = $('d-jump-out'), C = cv.width / 16;
+  const starts = [];
+  for (let a = 0xAC77; a < 0xAC77 + 144; a += 12) {
+    const t = M[a];
+    if ((t & 0xF8) === 0x38 || (t >= 0xA0 && t < 0xB0)) starts.push({ room: M[a + 1], who: (t & 0xF8) === 0x38 ? 'native' : 'hippo' });
   }
+  const draw = b => {
+    ctx.fillStyle = '#16181d'; ctx.fillRect(0, 0, cv.width, cv.height);
+    const land = new Set();
+    for (const d of [-0x10, 0x10]) {
+      const s = b + d, row = s < 0 || s > 255 ? b : s;
+      for (let own = 0; own < 4; own++) { const a = (row & 0xFC) | own; if (a !== b) land.add(a); }
+    }
+    for (let r = 0; r < 256; r++) {
+      const far = Math.abs((r >> 4) - (b >> 4)) >= 2;
+      ctx.fillStyle = land.has(r) ? '#00d7d7' : far ? '#2a2e37' : '#3d4250';
+      ctx.fillRect((r & 15) * C, (r >> 4) * C, C - 1, C - 1);
+    }
+    ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff';
+    for (const s of starts) ctx.strokeRect((s.room & 15) * C + 2, (s.room >> 4) * C + 2, C - 5, C - 5);
+    const pic = SWP.sprite(M, 0x10, 0x47, 1);
+    ctx.fillStyle = '#000'; ctx.fillRect((b & 15) * C, (b >> 4) * C, C - 1, C - 1);
+    ctx.drawImage(pic, (b & 15) * C + (C - pic.width) / 2, (b >> 4) * C + (C - pic.height) / 2);
+    // the hippo starts awake ($A0, $9E72) and only roams once it has fallen asleep
+    const far = starts.filter(s => s.who === 'native' && Math.abs((s.room >> 4) - (b >> 4)) >= 2);
+    out.innerHTML = 'Sabre Man in room <code>' + hex(b, 2) + '</code>. A far native or the sleeping hippo lands in one of ' + land.size + ' rooms: ' +
+      [...land].sort((x, y) => x - y).map(r => hex(r, 2)).join(', ') + '. From where they start, ' +
+      (far.length ? far.map(s => 'the native in ' + hex(s.room, 2)).join(' and ') + (far.length > 1 ? ' jump on their first turns.' : ' jumps on its first turn.') : 'no native is far enough away to jump.');
+  };
+  cv.onclick = e => { const r = cv.getBoundingClientRect(); draw(Math.floor((e.clientY - r.top) / r.height * 16) * 16 + Math.floor((e.clientX - r.left) / r.width * 16)); };
+  draw(0xA8);
 }
 })();

@@ -65,8 +65,18 @@ th{font-weight:700;color:var(--ink-soft)}
 .sw-plans button{display:block;padding:4px;text-align:left;font-size:12px;line-height:1.3}
 .sw-plans canvas{display:block;width:100%;height:auto;image-rendering:pixelated;margin:0 0 4px}
 .sw-strip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.sw-cast h3{font-size:15px;margin:22px 0 4px;color:var(--ink)}
+.sw-cast h3+p{font-size:14px;color:var(--ink-mute);margin:0 0 8px;line-height:1.5}
+.sw-tiles{display:flex;flex-wrap:wrap;gap:10px}
+.sw-tile{margin:0;background:#000;border-radius:6px;padding:8px 10px 6px;color:#ddd;font-size:13px;line-height:1.35;max-width:100%}
+.sw-tile .sw-fr{display:flex;gap:10px;align-items:flex-end}
+.sw-tile .sw-fr span{display:flex;flex-direction:column;align-items:center;font-family:var(--fm);font-size:11px;color:#aaa}
+.sw-tile canvas{display:block;image-rendering:pixelated;margin:0 0 3px}
+.sw-tile figcaption{margin-top:4px;max-width:22em}
 .sw-strip figure{margin:0;text-align:center;font-family:var(--fm);font-size:11px;color:var(--ink-soft)}
 .sw-strip canvas{display:block;background:#000;padding:4px;border-radius:4px;image-rendering:pixelated;margin:0 auto 3px}
+.sw-scroll{overflow-x:auto}
+@media (max-width:760px){.sw-scroll canvas{width:1100px;max-width:none}}
 .sw-list{padding-left:20px}
 .sw-list li{margin:0 0 8px}
 </style>
@@ -74,30 +84,30 @@ th{font-weight:700;color:var(--ink-soft)}
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">The bush fire was meant to chase Sabre Man in every direction, but one wrong byte sends it to the right when he is above it. A native that turns yellow and calls out is lined up with a piece of the amulet. Rooms that look the same share one orchid, and the game keeps three room plans that no room on the map uses.</p>
+  <p class="sub">The bush fire was meant to chase Sabre Man in every direction, but one wrong byte sends it to the right when he is above it. A native that turns yellow and calls out is lined up with a piece of the amulet. Rooms that look the same share one orchid, and three of the game's room plans are left off the map.</p>
 </header>
 <main class="wrap">
 <section id="fire">
 <p class="fig">01 · The bush fire</p>
 <h2 class="t">Bug: the bush fire heads right when Sabre Man is above it</h2>
-<p class="lede">Click in the room to put Sabre Man somewhere round the fire. The fire then moves as the game moves it for 48 turns, and the dashed line shows the way the code meant it to go.</p>
+<p class="lede">Click in the room to put Sabre Man somewhere round the fire. The fire takes aim at him and moves as the game moves it until its next new heading.</p>
 <div class="plate">
 <div class="sw-two">
 <div class="sw-screen"><canvas class="sw-cv" id="d-fire" width="256" height="176" role="img" aria-label="The start room with the bush fire in the middle, Sabre Man where the reader clicked, and the fire's path"></canvas></div>
 <div><p class="sw-out" id="d-fire-out" aria-live="polite">&nbsp;</p></div>
 </div>
-<p class="cap">The fire's turns are the Play tab's port of <code>$9D91</code> and <code>$9E0E</code>, in the game's own start room. Each run starts with an aimed heading; a heading picked later, when a plant blocks the fire, can be random.</p>
+<p class="cap">The white ring is where the fire starts, the yellow dots are its path, and the dashed line points the way the code meant it to go. The fire's turns are the Play tab's port of <code>$9D91</code> and <code>$9E0E</code>, in the game's own start room.</p>
 <p class="sw-need"></p>
 </div>
 <p>A bush fire breaks out after a while in a room where Sabre Man stays, and chases him. Every 64 turns, or when a plant blocks it, the fire picks a new heading (<code>$9E0E</code>). When the game's pass counter is even at that moment, the heading is random. When it is odd, the fire aims at Sabre Man: an x speed towards him, left or right, and then a y speed towards him, up or down.</p>
-<p>The step for "he is above" stores its speed in the wrong place. The code at <code>$9E4E</code> writes the x speed, with the value for "right", when it should write the y speed with the value for "up". So when Sabre Man is above the fire, the fire forgets its left-or-right aim and heads right, and it keeps whatever up-or-down speed it had before. It can still climb the screen on a random heading, but it never climbs to chase him.</p>
-<p>This happens in ordinary play. Six games on a model of the 48K, started from the menu and played by random moves, saw the fire take aim 24 times. Half of those times Sabre Man was above it, and nine times he was above and to its left, so the fire set off to the right, away from him.</p>
+<p>The step for "he is above" stores its speed in the wrong place. The code at <code>$9E4E</code> writes the x speed, with the value for "right", when it should write the y speed with the value for "up". So when Sabre Man is above the fire, the fire heads right whichever side of it he is on, and it keeps the up-or-down speed it had before. It can still climb the screen on a random heading, but it never climbs to chase him.</p>
+<p>This happens in ordinary play: when the fire takes aim, Sabre Man is above it about half the time. When he is also to its left, the fire sets off to the right, away from him.</p>
 </section>
 
 <section id="natives">
 <p class="fig">02 · The natives</p>
 <h2 class="t">Secret: a native that turns yellow and calls out is lined up with a piece of the amulet</h2>
-<p class="lede">Step through the eight places the game can hide the amulet. The yellow lines cross the map where a native calls out.</p>
+<p class="lede">Step through the eight sets of rooms where the game can hide the amulet. The yellow lines cross the map where a native calls out.</p>
 <div class="plate">
 <div class="sw-two">
 <div><canvas class="sw-cv" id="d-nat" width="512" height="512" role="img" aria-label="The 16 by 16 map with the four rooms of the chosen set, and the lines through each piece's column and row where a native calls out"></canvas></div>
@@ -109,13 +119,29 @@ th{font-weight:700;color:var(--ink-soft)}
 <p class="cap">The test is <code>$9D41</code>, made for each native on each of its turns (<code>$ABB6</code>). The white squares are the rooms where the three natives start (<code>$AC77</code>).</p>
 <p class="sw-need"></p>
 </div>
-<p>The game never says where the four pieces of the amulet lie, but the natives know. On each of its turns a native checks the pieces still lying in the jungle. If a piece is in the native's column of rooms, anywhere up or down the map, and the native stands within 16 pixels of the piece's x, the native is lined up with it. The same goes for a piece in the native's row of rooms with the native within 16 pixels of the piece's y.</p>
+<p>The game never says where the four pieces of the amulet lie, but the natives give it away. On each of its turns a native checks the pieces still lying in the jungle. If a piece is in the native's column of rooms, anywhere up or down the map, and the native stands within 16 pixels of the piece's x, the native is lined up with it. The same goes for a piece in the native's row of rooms with the native within 16 pixels of the piece's y.</p>
 <p>When a native lined up with a piece is in Sabre Man's room, it calls out with a short tone whose pitch changes as it moves (<code>$BF3D</code>), and the game draws it in yellow for that turn (<code>$ABCE</code>). A native that walks along a line flickers yellow and chirps. Follow the line out of the room, up and down or left and right, and a piece lies somewhere along it.</p>
-<p>In four games played from the menu with random moves, the natives called out in every game. The first call came in the start room itself, from a native lined up with a piece in the next room to the left.</p>
+<p>The calls are common in ordinary play. A native starts in room $A7, next to the room where Sabre Man starts, and when the game puts a piece in that row of rooms, the native can call out in the very first room. The natives also keep turning up near Sabre Man wherever he goes (next section), so their hints follow him round the map.</p>
+</section>
+
+<section id="jumps">
+<p class="fig">03 · Natives on the move</p>
+<h2 class="t">Secret: the natives and a sleeping hippo jump across the map to stay near Sabre Man</h2>
+<p class="lede">Click a room to put Sabre Man there. The cyan rooms are where a native or the sleeping hippo lands when it is two or more rows of rooms away from him.</p>
+<div class="plate">
+<div class="sw-two">
+<div><canvas class="sw-cv" id="d-jump" width="512" height="512" role="img" aria-label="The 16 by 16 map with Sabre Man's room, the rooms a far native can land in, and the natives' and the hippo's starting rooms"></canvas></div>
+<div><p class="sw-out" id="d-jump-out" aria-live="polite">&nbsp;</p></div>
+</div>
+<p class="cap">The rule is <code>$A630</code>, which the natives (<code>$AB74</code>) and the sleeping hippo (<code>$9EB3</code>) run on each of their turns. The white squares are where they start (<code>$AC77</code>).</p>
+<p class="sw-need"></p>
+</div>
+<p>The rhinos, the Sabre Wulf, and a charging hippo walk from room to room, even out of sight. The natives and a sleeping hippo do something else. On each turn, one that is two or more rows of rooms above or below Sabre Man jumps straight to the row above his or the row below, chosen at random. It lands in his block of four columns, in the column that matches its own place in its old block, on the spot where that room's orchid grows. It never lands in his own room: when the jump would put it there, it stays where it was.</p>
+<p>So a native is never far away for long. After Sabre Man crosses two rows of rooms, any native left behind reappears next to his row on its next turn, and the hint from the section above comes with it.</p>
 </section>
 
 <section id="chasers">
-<p class="fig">03 · The chasers</p>
+<p class="fig">04 · The chasers</p>
 <h2 class="t">Bug: a chasing creature that comes level with Sabre Man jumps up or down</h2>
 <p class="lede">Move the slider to put Sabre Man higher or lower in the room. A chasing creature starts level with him, on his left, and the trail shows its next twelve moves.</p>
 <div class="plate">
@@ -129,55 +155,55 @@ th{font-weight:700;color:var(--ink-soft)}
 <p class="cap">The creature's moves are the Play tab's port of <code>$A4D7</code>, one call a move, with Sabre Man standing still in the start room.</p>
 <p class="sw-need"></p>
 </div>
-<p>Three kinds of creature hunt Sabre Man (<code>$A4D7</code>). On each move the creature compares its x with his and nudges its x speed towards him, then does the same for y. For x the code subtracts, so a creature level with him in x gets an x speed of 0. For y it compares, which leaves Sabre Man's y where the subtraction would have left 0, and the code stores that as the creature's y speed (<code>$A51C</code>).</p>
+<p>Three kinds of creature hunt Sabre Man (<code>$A4D7</code>). On each move the creature compares its x with his and nudges its x speed towards him, then does the same for y. For x the code subtracts, so a creature level with him in x gets an x speed of 0. For y the code compares without subtracting, so the register still holds Sabre Man's y instead of 0, and that y is stored as the creature's y speed (<code>$A51C</code>).</p>
 <p>His y grows from 39 at the top of the room to 191 at the bottom. The game reads a speed in sixteenths of a pixel, and a value from 128 up means "up". So a creature that comes level with him above y 128 jumps down, by up to 7 pixels, and one that comes level with him lower down jumps up, by up to 8. On its next move the speed drops to the chasers' top speed, 3 pixels a move, and then shrinks by half a pixel a move, so the creature drifts away for several moves before it turns and comes back.</p>
-<p>The jump happens in ordinary play. In six games played from the menu with random moves, a chaser came level with Sabre Man 143 times, and every time it jumped: between 3 and 7 pixels down, or 7 or 8 up.</p>
+<p>Every chaser that comes level with Sabre Man jumps, and in ordinary play that happens often, since a chaser closes in on him from every side.</p>
 </section>
 
 <section id="orchids">
-<p class="fig">04 · The orchids</p>
+<p class="fig">05 · The orchids</p>
 <h2 class="t">Secret: rooms that look the same share one orchid</h2>
-<p class="lede">Click a room. The rooms lit with it are built from the same plan, and they share one orchid.</p>
+<p class="lede">Click a room on the map. The rooms lit with it are built from the same plan, and they share one orchid.</p>
 <div class="plate">
 <div class="sw-two">
 <div><canvas class="sw-cv" id="d-orch" width="256" height="256" role="img" aria-label="The 16 by 16 map with the rooms that share the clicked room's orchid lit"></canvas></div>
-<div><p class="sw-out" id="d-orch-out" aria-live="polite">&nbsp;</p></div>
+<div><div class="sw-screen"><canvas class="sw-cv" id="d-orch-room" width="256" height="176" role="img" aria-label="The clicked room, with its orchid's place marked"></canvas></div><p class="sw-out" id="d-orch-out" aria-live="polite">&nbsp;</p></div>
 </div>
 <p class="cap">Each plan keeps its orchid in two bytes at <code>$A7F8</code>: how far it has opened, whether it is opening or closing, its colour and its timer (<code>$A763</code>, <code>$A79F</code>).</p>
 <p class="sw-need"></p>
 </div>
-<p>Every room has an orchid, but the game keeps an orchid for each room plan, not for each room (<a href="index.html#rooms">How it works, "256 screens from 48 room plans"</a>). When Sabre Man leaves a room, the game saves the orchid's state under the room's plan. When he enters a room, it takes the orchid from the plan. So an orchid left half open in one room is half open, in the same colour, in every other room built from the same plan, and its timer carries on from where it stopped.</p>
-<p>In four games played from the menu with random moves, Sabre Man walked eleven times into a room whose orchid he had last seen in another room, such as room $99 with the orchid he left in room $97.</p>
+<p>Every room has an orchid, but the game keeps an orchid for each room plan, not for each room (<a href="index.html#rooms">How it works, "256 screens from 48 room plans"</a>). When Sabre Man leaves a room, the game saves the orchid's state under the room's plan. When he enters a room, the game takes the orchid from the plan. So an orchid left half open in one room is half open, in the same colour, in every other room built from the same plan, and its timer carries on from where it stopped.</p>
+<p>In ordinary play Sabre Man often meets an orchid again in a second room: the orchid he left half open in room $97 is waiting, half open, in room $99.</p>
 </section>
 
 <section id="plans">
-<p class="fig">05 · Unused rooms</p>
-<h2 class="t">Secret: three room plans that no room on the map uses</h2>
+<p class="fig">06 · Unused rooms</p>
+<h2 class="t">Secret: three of the room plans are left off the map</h2>
 <p class="lede">The game keeps 48 room plans, but the map names only 45 of them. These are the other three, drawn as the game would draw them.</p>
 <div class="plate">
 <div class="sw-shots" id="d-plans"></div>
-<p class="cap">Each picture is the plan's list of jungle graphics (<code>$6166</code>) drawn by the Play tab's port of <code>$BBF7</code>. The map at <code>$6066</code> holds no 1, 19 or 36.</p>
+<p class="cap">Each picture is the plan's list of jungle graphics (<code>$6166</code>) drawn by the Play tab's port of <code>$BBF7</code>. The map at <code>$6066</code> never names 1, 19, or 36.</p>
 <p class="sw-need"></p>
 </div>
-<p>Each of the three has a full list of jungle graphics, an orchid of its own and four places for treasure, like the plans in use.</p>
+<p>Each of the three has a full list of jungle graphics, an orchid of its own, and four places for treasure, like the plans in use.</p>
 </section>
 
 <section id="sprites">
-<p class="fig">06 · Unused pictures</p>
+<p class="fig">07 · Unused pictures</p>
 <h2 class="t">Secret: three pictures that the game never draws</h2>
-<p class="lede">Every moving thing in the game is drawn from a picture that the table at <code>$BF84</code> points to. These three, at <code>$DAA9</code>, come straight after the eight pictures of treasure and are the same width, but nothing points to them.</p>
+<p class="lede">Every moving thing in the game is drawn from a picture that the table at <code>$BF84</code> points to. These three, at <code>$DAA9</code>, come straight after the pictures of treasure and the extra life, and are the same width, but the table never points to them.</p>
 <div class="plate">
 <div class="sw-btns" id="d-sprites"></div>
-<p class="cap">Drawn from their bytes, in the same form as every other picture: a byte of width, a byte of height, then the rows from the bottom up.</p>
+<p class="cap">The seven pictures of treasure and the extra life (<code>$D999</code>), then, in yellow boxes, the three that follow them. Each is drawn from its bytes in the same form: a byte of width, a byte of height, then the rows from the bottom up.</p>
 <p class="sw-need"></p>
 </div>
-<p>The program has some spare code too: a second copy of a test that two things stand in the same place, written the other way round (<code>$AAF7</code>), a piece of a room change that nothing jumps to (<code>$B16A</code>), a spare copy of a small sum (<code>$BB98</code>) and a multiply that nothing calls (<code>$BC5A</code>).</p>
+<p>The program keeps some spare code too, which it never runs: a second copy of the test that two things stand in the same place, which would match when either the x or the y is the same where the first needs both (<code>$AAF7</code>), a piece of a room change (<code>$B16A</code>), a spare copy of a small sum (<code>$BB98</code>), and a multiply (<code>$BC5A</code>).</p>
 </section>
 
 <section id="keys">
-<p class="fig">07 · The keys</p>
+<p class="fig">08 · The keys</p>
 <h2 class="t">Bug: the instructions have the keys for up and down the wrong way round</h2>
-<p>The cassette inlay gives Q for left, W for right, E for down, R for up and T to fight. The game reads the keys in that order (<code>$B0A3</code>), but it takes E as up and R as down. Pressed from a standing start, E moves Sabre Man up the screen. A player who follows the inlay finds up and down swapped.</p>
+<p>The cassette inlay gives Q for left, W for right, E for down, R for up, and T to fight. The game reads the keys in that order (<code>$B0A3</code>), but it takes E as up and R as down. Pressed from a standing start, E moves Sabre Man up the screen. A player who follows the inlay finds up and down swapped.</p>
 </section>
 </main>
 <script src="../../lib/spectrum.js"></script>
@@ -3008,7 +3034,7 @@ const W = (M, a) => M[a] | M[(a + 1) & 0xFFFF] << 8;
 const START = 0xA8;
 
 SWP.ready.then(() => {
-  for (const f of [fire, natives, chasers, orchids, plans, sprites]) {
+  for (const f of [fire, natives, jumps, chasers, orchids, plans, sprites]) {
     try { f(); } catch (e) { console.error(e); }
   }
 }).catch(e => { for (const el of document.querySelectorAll('.sw-need')) el.textContent = e.message; });
@@ -3047,9 +3073,11 @@ function fire() {
     M[0x9693] = 1;                                       // odd: the first heading aims at him
     const path = [[FX, FY]];
     let first = null;
-    for (let k = 0; k < 48; k++) {
+    // the fire's turns until it picks its next heading ($9E0E sets +2 to 64; a plant can cut it short)
+    for (let k = 0; k < 64; k++) {
       P.fire_handler({ ix, d: M[ix + 4] });
       if (!first) first = { vx: M[ix + 6], vy: M[ix + 7] };
+      else if (M[ix + 2] === 0x40) break;
       M[0x9693] = (M[0x9693] + 1) & 255;
       path.push([M[ix + 3], M[ix + 4]]);
     }
@@ -3061,6 +3089,8 @@ function fire() {
     ctx.setLineDash([]);
     ctx.fillStyle = '#ffff00';
     for (const [x, y] of path) ctx.fillRect(x + 8, y - 8 - 16, 2, 2);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 7); ctx.stroke();
     const [ex, ey] = path[path.length - 1];
     spriteAt(ctx, M, 0x34, 0x46, ex, ey);
     spriteAt(ctx, M, 0x10, 0x47, sx, sy);
@@ -3167,6 +3197,10 @@ function orchids() {
   const M = SWP.fresh(), cv = $('d-orch'), ctx = cv.getContext('2d'), out = $('d-orch-out'), C = cv.width / 16;
   const draw = r => {
     const k = M[0x6066 + r];
+    // the room, with its orchid's place ($A7D4: the spot for its plan at $D6A6) ringed
+    const cvr = roomInto($('d-orch-room'), r), cr = cvr.getContext('2d');
+    const ox = M[0xD6A6 + 2 * k], oy = M[0xD6A7 + 2 * k];
+    cr.strokeStyle = '#ff00ff'; cr.lineWidth = 1.5; cr.beginPath(); cr.arc(ox + 8, oy - 8 - 16, 13, 0, 7); cr.stroke();
     let n = 0;
     for (let q = 0; q < 256; q++) {
       const lit = M[0x6066 + q] === k;
@@ -3175,10 +3209,11 @@ function orchids() {
       ctx.fillRect((q & 15) * C, (q >> 4) * C, C - 1, C - 1);
     }
     ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.strokeRect((r & 15) * C + 1, (r >> 4) * C + 1, C - 3, C - 3);
-    out.innerHTML = 'Room ' + hex(r, 2) + ' is built from plan ' + k + '. ' + (n > 1 ? n + ' rooms share its orchid, kept at <code>' + hex(0xA7F8 + 2 * k) + '</code>.' : 'It is the only room on that plan, so its orchid is its own.');
+    out.innerHTML = 'Room ' + hex(r, 2) + ' is built from plan ' + k + '. ' + (n > 1 ? n + ' rooms share its orchid, kept at <code>' + hex(0xA7F8 + 2 * k) + '</code>, and it grows at the ringed spot in each of them.' : 'It is the only room on that plan, so its orchid is its own.');
   };
   cv.onclick = e => { const b = cv.getBoundingClientRect(); draw(Math.floor((e.clientY - b.top) / b.height * 16) * 16 + Math.floor((e.clientX - b.left) / b.width * 16)); };
-  draw(0x97);
+  let first17 = 0; while (M[0x6066 + first17] !== 17) first17++;
+  draw(first17);
 }
 
 // ---- 5. The three plans no room uses
@@ -3205,26 +3240,64 @@ function plans() {
 // ---- 6. The three pictures at $DAA9
 function sprites() {
   const M = SWP.fresh(), box = $('d-sprites');
-  let a = 0xDAA9;
-  for (let i = 0; i < 3; i++) {
-    const wd = M[a], ht = M[a + 1], s = 4;
+  const add = (a, spare) => {
+    const wd = M[a], ht = M[a + 1], s = 3;
     const cv = document.createElement('canvas');
     cv.width = wd * 8 * s; cv.height = ht * s;
-    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'An unused picture, ' + wd * 8 + ' by ' + ht + ' pixels');
-    cv.style.background = '#000'; cv.style.padding = '8px'; cv.style.borderRadius = '6px'; cv.style.imageRendering = 'pixelated';
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', (spare ? 'An unused picture, ' : 'A picture of treasure, ') + wd * 8 + ' by ' + ht + ' pixels');
+    cv.style.background = '#000'; cv.style.padding = '6px'; cv.style.borderRadius = '6px'; cv.style.imageRendering = 'pixelated';
+    if (spare) cv.style.outline = '2px solid #ffd700';
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = spare ? '#ffff00' : '#ffffff';
     for (let y = 0; y < ht; y++) for (let x = 0; x < wd; x++) {
       const b = M[a + 2 + y * wd + x];
       for (let k = 0; k < 8; k++) if (b & (0x80 >> k)) ctx.fillRect((x * 8 + k) * s, (ht - 1 - y) * s, s, s);
     }
     const fig = document.createElement('figure');
     const cap = document.createElement('figcaption');
-    cap.innerHTML = '<code>' + hex(a) + '</code>, ' + wd * 8 + ' by ' + ht;
+    cap.innerHTML = '<code>' + hex(a) + '</code>' + (spare ? ', never drawn' : '');
     fig.appendChild(cv); fig.appendChild(cap);
     box.appendChild(fig);
-    a += 2 + wd * ht;
+    return a + 2 + wd * ht;
+  };
+  let a = 0xD999;
+  for (let i = 0; i < 8; i++) a = add(a, false);
+  for (let i = 0; i < 3; i++) a = add(a, true);
+}
+
+// ---- 3. Where a far native or the sleeping hippo lands ($A630)
+function jumps() {
+  const M = SWP.fresh(), cv = $('d-jump'), ctx = cv.getContext('2d'), out = $('d-jump-out'), C = cv.width / 16;
+  const starts = [];
+  for (let a = 0xAC77; a < 0xAC77 + 144; a += 12) {
+    const t = M[a];
+    if ((t & 0xF8) === 0x38 || (t >= 0xA0 && t < 0xB0)) starts.push({ room: M[a + 1], who: (t & 0xF8) === 0x38 ? 'native' : 'hippo' });
   }
+  const draw = b => {
+    ctx.fillStyle = '#16181d'; ctx.fillRect(0, 0, cv.width, cv.height);
+    const land = new Set();
+    for (const d of [-0x10, 0x10]) {
+      const s = b + d, row = s < 0 || s > 255 ? b : s;
+      for (let own = 0; own < 4; own++) { const a = (row & 0xFC) | own; if (a !== b) land.add(a); }
+    }
+    for (let r = 0; r < 256; r++) {
+      const far = Math.abs((r >> 4) - (b >> 4)) >= 2;
+      ctx.fillStyle = land.has(r) ? '#00d7d7' : far ? '#2a2e37' : '#3d4250';
+      ctx.fillRect((r & 15) * C, (r >> 4) * C, C - 1, C - 1);
+    }
+    ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff';
+    for (const s of starts) ctx.strokeRect((s.room & 15) * C + 2, (s.room >> 4) * C + 2, C - 5, C - 5);
+    const pic = SWP.sprite(M, 0x10, 0x47, 1);
+    ctx.fillStyle = '#000'; ctx.fillRect((b & 15) * C, (b >> 4) * C, C - 1, C - 1);
+    ctx.drawImage(pic, (b & 15) * C + (C - pic.width) / 2, (b >> 4) * C + (C - pic.height) / 2);
+    // the hippo starts awake ($A0, $9E72) and only roams once it has fallen asleep
+    const far = starts.filter(s => s.who === 'native' && Math.abs((s.room >> 4) - (b >> 4)) >= 2);
+    out.innerHTML = 'Sabre Man in room <code>' + hex(b, 2) + '</code>. A far native or the sleeping hippo lands in one of ' + land.size + ' rooms: ' +
+      [...land].sort((x, y) => x - y).map(r => hex(r, 2)).join(', ') + '. From where they start, ' +
+      (far.length ? far.map(s => 'the native in ' + hex(s.room, 2)).join(' and ') + (far.length > 1 ? ' jump on their first turns.' : ' jumps on its first turn.') : 'no native is far enough away to jump.');
+  };
+  cv.onclick = e => { const r = cv.getBoundingClientRect(); draw(Math.floor((e.clientY - r.top) / r.height * 16) * 16 + Math.floor((e.clientX - r.left) / r.width * 16)); };
+  draw(0xA8);
 }
 })();
 </script>

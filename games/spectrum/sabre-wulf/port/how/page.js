@@ -134,28 +134,42 @@ function effects() {
 // ---- 3. The frame: the Play tab's machine started as a player starts it, then drawn again
 function frame() {
   const cv = $('hw-frame'), step = $('hw-step'), out = $('hw-step-out'), info = $('hw-frame-out');
-  const STEPS = ['A cleared screen.', 'The panel: the labels, the scores and the lives.', 'The room\'s jungle graphics.',
-    'Every object and creature in the room.', 'Sabre Man.', 'The screen as the game left it.'];
+  const STEPS = [() => 'A cleared screen.', () => 'The panel: the labels, the scores, and the lives.',
+    n => 'The room\'s ' + n + ' jungle graphics.', n => (n === 1 ? 'The one object or creature' : 'The ' + n + ' objects and creatures') + ' in the room.',
+    () => 'Sabre Man.', () => 'The screen as the game left it.'];
   let rt = null, diff = 0;
   const show = () => {
     const k = +step.value;
     const M = Uint8Array.from(rt.M);
-    let note = STEPS[k];
+    let n;
     if (k < 5) {
       const P = SWP.port(M), done = SWRebuild(P, k);
-      for (const d of done) if (d.n !== undefined) note += d.step === k ? ' (' + d.n + ')' : '';
+      for (const d of done) if (d.step === k) n = d.n;
     }
     SWP.screen(cv, M);
-    out.textContent = note;
+    if (k === 4 && cells.length) {
+      // the cells where the drawing differs from the game's screen (the canvas has no border)
+      const ctx = cv.getContext('2d'), sx = cv.width / 256, sy = cv.height / 192;
+      ctx.strokeStyle = '#ff0000'; ctx.lineWidth = 1.5;
+      for (const c of cells) ctx.strokeRect((c & 31) * 8 * sx + 0.5, (c >> 5) * 8 * sy + 0.5, 8 * sx - 1, 8 * sy - 1);
+    }
+    out.textContent = STEPS[k](n);
   };
+  let cells = [];
   const measure = () => {
     const a = Uint8Array.from(rt.M), b = Uint8Array.from(rt.M);
     SWRebuild(SWP.port(b), 4);
     const pa = Spectrum.screenPixels(a, { border: 0 }).data, pb = Spectrum.screenPixels(b, { border: 0 }).data;
     diff = 0;
-    for (let i = 0; i < pa.length; i += 4) if (pa[i] !== pb[i] || pa[i + 1] !== pb[i + 1] || pa[i + 2] !== pb[i + 2]) diff++;
+    const set = new Set();
+    for (let i = 0; i < pa.length; i += 4) if (pa[i] !== pb[i] || pa[i + 1] !== pb[i + 1] || pa[i + 2] !== pb[i + 2]) {
+      diff++;
+      const px = (i / 4) % 256, py = Math.floor(i / 4 / 256);
+      set.add((py >> 3) * 32 + (px >> 3));
+    }
+    cells = [...set];
     info.textContent = 'Room ' + hex(rt.M[0x9703], 2) + ', ' + rt.frame + ' frames since the hand-over. Drawn again, ' +
-      (diff ? diff + ' of the 49,152 pixels differ from the game\'s screen.' : 'every pixel matches the game\'s screen.');
+      (diff ? diff + ' of the 49,152 pixels differ from the game\'s screen, in ' + cells.length + (cells.length === 1 ? ' cell.' : ' cells.') : 'every pixel matches the game\'s screen.');
   };
   const run = (n, keys) => { for (let i = 0; i < n; i++) { rt.input.keys = keys(i); rt.runFrame(); } };
   const start = () => {
@@ -225,7 +239,13 @@ function rooms() {
     for (let i = 0; i < n; i++) P.draw_graphic({ de: L[i].g, l: L[i].x, h: L[i].y });
     SWP.play(room, M);
     const last = n ? L[n - 1] : null;
-    out.innerHTML = 'Plan ' + M0[0x6066 + r] + ': ' + L.length + ' graphics. ' + (last ? 'The last drawn is the graphic at <code>' + hex(last.g) + '</code>, ' + (M0[last.g + 1] * 8) + ' pixels wide and ' + M0[last.g] + ' high, at x ' + last.x + ', y ' + last.y + '.' : '');
+    if (last) {
+      const ctx = room.getContext('2d');
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.setLineDash([3, 2]);
+      ctx.strokeRect(last.x + 0.5, last.y - 16 + 0.5, M0[last.g + 1] * 8 - 1, M0[last.g] - 1);
+      ctx.setLineDash([]);
+    }
+    out.innerHTML = 'Plan ' + M0[0x6066 + r] + ': ' + L.length + ' graphics. ' + (last ? 'The last one drawn, outlined, is ' + (M0[last.g + 1] * 8) + ' pixels wide and ' + M0[last.g] + ' high, at x ' + last.x + ', y ' + last.y + ' (<code>' + hex(last.g) + '</code>).' : '');
   };
   const pick = r => { sel.value = r; gfx.max = list(r).length; gfx.value = gfx.max; draw(); };
   sel.onchange = () => pick(+sel.value);

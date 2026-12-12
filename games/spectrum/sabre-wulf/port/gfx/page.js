@@ -1,4 +1,4 @@
-// The Graphics tab: every type's picture ($BF84) by family, played in turn; the amulet's screen
+// The Graphics tab: every type's picture ($BF84), grouped by its part in play and animated; the amulet's screen
 // ($A207) and the cave's ($9F6A) drawn by the Play tab's port; the loading picture (block 135 of
 // the tape, in data.json with the screen as it stood before) played by Spectrum.loadingPlayer.
 (function () {
@@ -12,25 +12,47 @@ SWP.ready.then(() => {
   for (const f of [things, amulet, cave]) { try { f(); } catch (e) { console.error(e); } }
 }).catch(e => { for (const el of document.querySelectorAll('.sw-need')) el.textContent = e.message; });
 
-// The families: the types each handler in the table at $9B3E serves, with the colour the game
-// starts them in (attributes as $AC77, $9AB8 and $A6FD give them; white where it varies)
-const FAMILIES = [
-  ['Sabre Man walking', 0x10, 0x1F, 0x47, '$AECF'],
-  ['Sabre Man fighting', 0x20, 0x2F, 0x47, '$ADD0'],
-  ['Sabre Man knocked over, lying and sick', 0x40, 0x47, 0x47, '$A9BE, $AA0D, $A61B'],
-  ['The sparkle a creature appears in', 0x01, 0x06, 0x45, '$A3C5'],
-  ['The puff a creature vanishes in', 0x08, 0x0D, 0x47, '$A42A'],
-  ['Creatures that wander', [[0x60, 0x67], [0x6C, 0x73], [0x98, 0x9F], [0xB0, 0xC3]], null, 0x47, '$A54F'],
-  ['Creatures that chase', [[0x68, 0x6B], [0x74, 0x7B]], null, 0x47, '$A4D7'],
-  ['Rhino', 0x30, 0x33, 0x43, '$AD07'],
-  ['Native', 0x38, 0x3F, 0x42, '$AB74'],
-  ['The Sabre Wulf', 0x50, 0x5D, 0x45, '$A858, $A8F5, $A964'],
-  ['Hippo', 0xA0, 0xAF, 0x46, '$9E72, $9EB3'],
-  ['The guardian', 0x94, 0x95, 0x45, '$9F16'],
-  ['Bush fire', 0x34, 0x37, 0x46, '$9D91'],
-  ['Orchid, opening', 0x48, 0x4F, 0x43, '$A680'],
-  ['Treasure and the extra life', 0x80, 0x8F, 0x47, '$A312, $A305'],
-  ['The amulet\'s four pieces', 0x90, 0x93, 0x46, '$A1AB'],
+// The cast, grouped by its part in play. Each entry: a label, its colour, and its animations,
+// each a list of types played in turn (as $BF84 gives their pictures) with an optional caption.
+// Facings follow the handlers: bit 1 of a creature's type is set while it moves right ($A4C3),
+// bit 2 of a native's or the wolf's ($AB74, $A858), bit 3 of Sabre Man's fighting type ($AE4B),
+// bits 2-3 of his walking type; bit 3 of the wolf's is set while it rears ($A8F5).
+const R = (a, b) => { const r = []; for (let t = a; t <= b; t++) r.push(t); return r; };
+const PAIR = k => [[R(k, k + 1), 'left'], [R(k + 2, k + 3), 'right']];
+// creatures take one of four colours as they arrive ($9AB8 by the pass counter)
+const SPAWN = [0x42, 0x43, 0x45, 0x46];
+const creature = (k, i, when) => [(k === 0x68 || k === 0x74 || k === 0x78 ? 'Chases Sabre Man' : 'Wanders and rests') + when, SPAWN[i & 3], PAIR(k)];
+const CAST = [
+  ['Sabre Man', 'An orchid he eats gives him its colour for a while (<a href="index.html#orchids">How it works</a>).', [
+    ['Walking', 0x47, [[R(0x10, 0x13), 'left'], [R(0x14, 0x17), 'right'], [R(0x18, 0x1B), 'up'], [R(0x1C, 0x1F), 'down']]],
+    ['Fighting: every fourth frame he swings the sabre a new way, chosen at random', 0x47, [[R(0x20, 0x27), 'left'], [R(0x28, 0x2F), 'right']]],
+    ['Knocked over, tumbling one way or the other', 0x47, [[R(0x40, 0x43)], [R(0x44, 0x47)]]],
+  ]],
+  ['Arriving and dying', 'Each small creature appears in a sparkle and dies in a puff.', [
+    ['A creature appears', 0x45, [[R(0x01, 0x06)]]],
+    ['A creature dies', 0x47, [[R(0x08, 0x0D)]]],
+  ]],
+  ['The creatures from the start', 'Each creature takes one of four colours as it appears: red, magenta, cyan, or yellow.',
+    [0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78].map((k, i) => creature(k, i, ''))],
+  ['The creatures each piece of the amulet adds', 'The fourth piece adds one new kind (<a href="index.html#creatures">How it works</a>).',
+    [[0x98, 1], [0x9C, 1], [0xB0, 2], [0xB4, 2], [0xB8, 3], [0xBC, 3], [0xC0, 4]].map(([k, n], i) =>
+      creature(k, i, ', from the ' + ['first', 'second', 'third', 'fourth'][n - 1] + ' piece'))],
+  ['The creatures that never die', 'The sabre only drives them off. Each one starts in the same room in every game (<a href="levels.html">Map</a>).', [
+    ['Rhino', 0x43, PAIR(0x30)],
+    ['Native', 0x42, [[R(0x38, 0x3B), 'left'], [R(0x3C, 0x3F), 'right']]],
+    ['The Sabre Wulf, running', 0x45, [[R(0x50, 0x53), 'left'], [R(0x54, 0x57), 'right']]],
+    ['The Sabre Wulf, rearing up', 0x45, [[[0x58, 0x59], 'left'], [[0x5C, 0x5D], 'right']]],
+    ['Hippo, awake', 0x46, [...PAIR(0xA0), ...PAIR(0xA8)]],
+    ['Hippo, asleep', 0x46, [[[0xA4]], [[0xAC]]]],
+    ['The guardian of the cave', 0x45, [[[0x94, 0x95]]]],
+  ]],
+  ['In the rooms', '', [
+    ['The bush fire', 0x46, [[R(0x34, 0x37)]]],
+    ['An orchid opening', 0x43, [[R(0x48, 0x4F)]]],
+    ['Treasure', 0x47, [0x80, 0x81, 0x82, 0x83, 0x84, 0x86, 0x87].map(t => [[t]])],
+    ['An extra life', 0x47, [[[0x85]]]],
+    ['The four pieces of the amulet', 0x46, [[[0x93]], [[0x92]], [[0x91]], [[0x90]]]],
+  ]],
 ];
 // a picture from its address: width in bytes, height, rows from the bottom up
 function pic(M, a, attr, s) {
@@ -46,50 +68,60 @@ function pic(M, a, attr, s) {
 }
 
 function things() {
-  const M = SWP.fresh(), sel = $('g-sel'), anim = $('g-anim'), ctx = anim.getContext('2d'), strip = $('g-strip'), out = $('g-out');
-  const fams = FAMILIES.map(([name, a, b, attr, at]) => {
-    const ranges = Array.isArray(a) ? a : [[a, b]], frames = [], seen = new Set();
-    for (const [x, y] of ranges) for (let t = x; t <= y; t++) {
-      const s = W(M, 0xBF84 + 2 * t);
-      if (seen.has(s)) continue;
-      seen.add(s); frames.push({ t, s });
-    }
-    return { name, attr, at, frames, ranges };
-  });
-  // the three pictures no type points at
-  const spare = []; for (let a = 0xDAA9, i = 0; i < 3; i++) { spare.push({ t: null, s: a }); a += 2 + M[a] * M[a + 1]; }
-  fams.push({ name: 'Three pictures nothing draws', attr: 0x47, at: null, frames: spare, ranges: [] });
-  fams.forEach((f, i) => { const o = document.createElement('option'); o.value = i; o.textContent = f.name + ' (' + f.frames.length + ')'; sel.appendChild(o); });
-  let k = 0, timer = 0;
-  const show = () => {
-    const f = fams[+sel.value];
-    strip.textContent = '';
-    for (const fr of f.frames) {
-      const fig = document.createElement('figure');
-      fig.appendChild(pic(M, fr.s, f.attr, 2));
-      const cap = document.createElement('figcaption');
-      cap.textContent = (fr.t === null ? '' : 'type ' + hex(fr.t, 2) + ', ') + hex(fr.s);
-      fig.appendChild(cap); strip.appendChild(fig);
-    }
-    const types = f.ranges.map(([a, b]) => hex(a, 2) + (b > a ? ' to ' + hex(b, 2) : '')).join(', ');
-    out.innerHTML = f.name + ': ' + f.frames.length + (f.frames.length > 1 ? ' pictures' : ' picture') +
-      (types ? ' for the types ' + types + ', moved by <code>' + f.at.split(', ').join('</code>, <code>') + '</code>.' : ', at <code>$DAA9</code>.');
-    k = 0;
+  const M = SWP.fresh(), box = $('g-cast'), anims = [];
+  // one canvas for an animation, sized to its largest frame; the game draws a picture from its
+  // bottom-left corner, so the frames line up there
+  const animation = (addrs, attr) => {
+    const pics = addrs.map(a => pic(M, a, attr, 2));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(...pics.map(p => p.width)); cv.height = Math.max(...pics.map(p => p.height));
+    const a = { cv, pics, ctx: cv.getContext('2d') };
+    anims.push(a);
+    return cv;
   };
+  const group = (title, note, tiles) => {
+    const g = document.createElement('div'); g.className = 'sw-cast';
+    const h = document.createElement('h3'); h.textContent = title; g.appendChild(h);
+    if (note) { const p = document.createElement('p'); p.innerHTML = note; g.appendChild(p); }
+    const row = document.createElement('div'); row.className = 'sw-tiles'; g.appendChild(row);
+    for (const [label, attr, list] of tiles) {
+      const fig = document.createElement('figure'); fig.className = 'sw-tile';
+      const fr = document.createElement('div'); fr.className = 'sw-fr';
+      for (const item of list) {
+        const addrs = Array.isArray(item[0]) ? item[0].map(t => W(M, 0xBF84 + 2 * t)) : item;
+        const sp = document.createElement('span');
+        sp.appendChild(animation(addrs, attr));
+        if (item[1]) sp.appendChild(document.createTextNode(item[1]));
+        fr.appendChild(sp);
+      }
+      fig.appendChild(fr);
+      const cap = document.createElement('figcaption'); cap.textContent = label; fig.appendChild(cap);
+      row.appendChild(fig);
+    }
+    box.appendChild(g);
+  };
+  for (const [title, note, tiles] of CAST) group(title, note, tiles);
+  // the three pictures no type points at, after the treasure's at $DAA9
+  const spare = []; for (let a = 0xDAA9, i = 0; i < 3; i++) { spare.push([[a]]); a += 2 + M[a] * M[a + 1]; }
+  group('Never drawn', 'Three pictures sit after the treasure, and no type points at them (<a href="discoveries.html#sprites">Discoveries</a>).',
+    spare.map(([[a]], i) => ['The picture at ' + hex(a), 0x47, [[a]]]));
+  let k = 0;
   const tick = () => {
-    const f = fams[+sel.value];
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, anim.width, anim.height);
-    const fr = f.frames[k % f.frames.length], p = pic(M, fr.s, f.attr, 2);
-    ctx.drawImage(p, (anim.width - p.width) >> 1, (anim.height - p.height) >> 1);
+    for (const a of anims) {
+      if (a.pics.length < 2 && k) continue;
+      const p = a.pics[k % a.pics.length];
+      a.ctx.clearRect(0, 0, a.cv.width, a.cv.height);
+      a.ctx.drawImage(p, 0, a.cv.height - p.height);
+    }
     k++;
   };
-  const pick = i => { sel.value = (i + fams.length) % fams.length; show(); };
-  sel.onchange = show;
-  $('g-prev').onclick = () => pick(+sel.value - 1);
-  $('g-next').onclick = () => pick(+sel.value + 1);
-  show();
-  timer = setInterval(tick, 125);
   tick();
+  let timer = 0;
+  new IntersectionObserver(es => {
+    const on = es[es.length - 1].isIntersecting;
+    if (on && !timer) timer = setInterval(tick, 125);
+    if (!on && timer) { clearInterval(timer); timer = 0; }
+  }).observe(box);
 }
 
 function amulet() {
@@ -142,7 +174,9 @@ function loading() {
   const stat = $('g-load-stat');
   if (typeof Spectrum === 'undefined' || !Spectrum.loadingPlayer) { stat.textContent = 'The picture is drawn by the site\'s shared scripts, which the built site serves.'; return; }
   const D = JSON.parse($('sw-page-data').textContent);
-  Spectrum.loadingPlayer({ canvas: $('g-load'), again: $('g-load-go'), skip: $('g-load-skip'), status: stat,
+  // the shared player clears its status line at the end; this one says the picture has loaded
+  const status = { set textContent(v) { stat.textContent = v || 'Loaded: 6,912 bytes.'; } };
+  Spectrum.loadingPlayer({ canvas: $('g-load'), again: $('g-load-go'), skip: $('g-load-skip'), status,
     before: Spectrum.unbase64(D.before), picture: Spectrum.unbase64(D.picture), tape: Spectrum.unbase64(D.tape),
     bit0: 565, bit1: 1130, stripes: [1, 6], borderColour: 0 });
 }
