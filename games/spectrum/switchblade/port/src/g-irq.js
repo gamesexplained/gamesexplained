@@ -146,6 +146,7 @@
   // music ($8455 = 0) or effects ($8455 = 1) and prints which. NZ out.
   P.def(0x859E, 'title_music_toggle', () => {
     const rc = P.read_controls({});
+    P.ei();
     if (rc.zf) return { zf: true };
     const rd = P.read_direction_a({ a: rc.a });
     if (!rd.cf || !rd.d) return { zf: false, a: 1 };

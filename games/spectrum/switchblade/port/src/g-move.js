@@ -117,7 +117,7 @@
           pc = 0x91DB; continue;
         // fall_kill: an enemy fallen on the floor dies (its $0F $37, bit 5 of $10)
         case 0x9159:
-          pop++; r.l = 0x0F; M[o + 0x0F] = 0x37; r.l = 0x10; ST(o + 0x10, M[o + 0x10] | 0x20);
+          pop++; r.l = 0x0F; M[o + 0x0F] = 0x37; r.l = 0x10; ST(o + 0x10, IB(o + 0x10) | 0x20);
           return ret();
         // die_start: dying (bit 5 of $10): the big picture moves on; another runs its death,
         // $0F on page $7B ($58 also bit 5 of $02), counted at $37
@@ -222,7 +222,7 @@
           yield* P.floor_check(r); if (dropped(r, pop)) return r;
           pc = 0x9B56; continue;
         case 0x9249:
-          P.unplace_frame(r); r.l = 0x10; ST(o + 0x10, M[o + 0x10] & ~0x10); pc = 0x9B53; continue;
+          P.unplace_frame(r); r.l = 0x10; ST(o + 0x10, IB(o + 0x10) & ~0x10); pc = 0x9B53; continue;
         // hiro_attack: Hiro's move let go ($6650 in A, kept at $69E1): bare hands (no weapon,
         // $664B 0) strike; with a weapon, unless a message is up ($6602 bit 0), it is thrown: a
         // copy of its template at $64F0 made from the weapon's own ($A652 for type $3F + its
@@ -314,7 +314,7 @@
         // frame $0A shown and knocked
         case 0x9390:
           P.near_hiro(r);
-          if (!r.cf) { r.l = 0x10; if (!(M[o + 0x10] & 0x80)) { pc = 0x9B85; continue; } return ret(); }
+          if (!r.cf) { r.l = 0x10; if (!(IB(o + 0x10) & 0x80)) { pc = 0x9B85; continue; } return ret(); }
           r.l = 0x0A; r.a = 1; M[o + 0x0A] = 1;
           P.knock_back(r); pc = 0x9B85; continue;
         // trap: caught when Hiro is near
@@ -429,10 +429,11 @@
           if (r.b) continue;
           r.l = 2;
           if (M[o + 2] & 2) { pc = 0x9CD9; continue; }
-          r.l = 0x10; t = M[o + 0x10];
-          if (t & 0x10) { pc = 0x904A; continue; }
-          if (t & 0x20) { pc = 0x9163; continue; }
-          if (t & 4) { pc = 0x90A6; continue; }
+          // three BITs, each a read of its own (the interrupt sets bit 5 when the word timer ends)
+          r.l = 0x10;
+          if (IB(o + 0x10) & 0x10) { pc = 0x904A; continue; }
+          if (IB(o + 0x10) & 0x20) { pc = 0x9163; continue; }
+          if (IB(o + 0x10) & 4) { pc = 0x90A6; continue; }
           r.a = r.h;
           if (r.h === 0x5D) { r.a = IB(0x6650); if (r.a) { pc = 0x926E; continue; } }
         // falls through
@@ -472,8 +473,8 @@
           if (r.h !== 0x5D || r.d) {
             r.l = 0x24; M[o + 0x24]++; r.l = 0x25; M[o + 0x25]++;
             r.l = 0x10;
-            if (!(M[o + 0x10] & 8)) { pc = 0x9B56; continue; }
-            ST(o + 0x10, M[o + 0x10] & ~8); r.l = 2; M[o + 2] &= ~2 & 255; r.d = 0;
+            if (!(IB(o + 0x10) & 8)) { pc = 0x9B56; continue; }
+            ST(o + 0x10, IB(o + 0x10) & ~8); r.l = 2; M[o + 2] &= ~2 & 255; r.d = 0;
             pc = 0x9B56; continue;
           }
         // falls through
@@ -643,7 +644,7 @@
     return yield* floorTest(r);
   });
   function* floorTest(r) {
-    if (!(M[r.iy + 0x10] & 2)) r.zf = true;
+    if (!(IB(r.iy + 0x10) & 2)) r.zf = true;
     else {
       r.a = r.e;
       if (r.e & 0x80) r.zf = false;
@@ -720,7 +721,7 @@
   P.def(0x9D8E, 'wall_check', r => {
     const y = r.iy;
     r.h = y >> 8; r.l = 0x10;
-    if (!(M[y + 0x10] & 1)) { r.zf = true; return r; }
+    if (!(IB(y + 0x10) & 1)) { r.zf = true; return r; }
     r.l = 1; r.a = M[y + 1];
     if (r.a >= 0x95) { r.cf = false; r.zf = r.a === 0x95; return r; }
     r.c = r.a; r.a = r.d;
@@ -909,7 +910,7 @@
   // step_sound ($9BA2): Hiro's footstep (effect 7) on his frames $26 and $28, unless the sound
   // driver says one is playing (the operand at $9BA3).
   P.def(0x9BA2, 'step_sound', r => {
-    r.a = M[0x9BA3];
+    r.a = IB(0x9BA3);
     if (r.a) { r.zf = false; return r; }
     r.l = 0x23; r.a = M[(r.h << 8) + 0x23];
     if (r.a === 0x26 || r.a === 0x28) { r.a = 7; ST(0x8454, 7); }
@@ -924,9 +925,9 @@
     r.l = 0x20; M[o + 0x20] |= 1;
     if (!P.obj_busy({ h: r.h }).zf) { r.zf = false; return r; }
     r.l = 0x20; M[o + 0x20] &= 0xFE;
-    r.l = 0x10; let t = M[o + 0x10];
-    if (t & 0x80) { r.zf = false; return r; }
-    if (t & 0x40) ST(o + 0x10, (t | 0x80) & ~0x40);
+    r.l = 0x10;
+    if (IB(o + 0x10) & 0x80) { r.zf = false; return r; }
+    if (IB(o + 0x10) & 0x40) { ST(o + 0x10, IB(o + 0x10) | 0x80); ST(o + 0x10, IB(o + 0x10) & ~0x40); }
     r.l = 0x20; M[o + 0x20] |= 1;
     r.a = 0; r.l = 6; r.a = M[o + 6];
     if (!r.a) { r.l = 0x0C; r.a = M[o + 0x0C]; return frameA(r, o); }
@@ -1040,10 +1041,11 @@
   });
   // knock_back ($9D50): the object set to be knocked (bit 6 of $10, bit 7 cleared).
   P.def(0x9D50, 'knock_back', r => {
-    r.l = 0x10; ST(r.h << 8 | 0x10, (M[r.h << 8 | 0x10] | 0x40) & ~0x80); r.a = 0; r.zf = true; return r;
+    const a = r.h << 8 | 0x10;
+    r.l = 0x10; ST(a, IB(a) | 0x40); ST(a, IB(a) & ~0x80); r.a = 0; r.zf = true; return r;
   });
   // kill_object ($97A3): the object set to die (bit 5 of $10).
-  P.def(0x97A3, 'kill_object', r => { r.l = 0x10; ST(r.h << 8 | 0x10, M[r.h << 8 | 0x10] | 0x20); return r; });
+  P.def(0x97A3, 'kill_object', r => { r.l = 0x10; ST(r.h << 8 | 0x10, IB(r.h << 8 | 0x10) | 0x20); return r; });
   // end_word_timer ($9987): an object with bit 7 of its type has its word timer set to $00FF
   // (and the bit cleared).
   P.def(0x9987, 'end_word_timer', r => {

@@ -17,6 +17,7 @@
     let h = r.h;
     for (;;) {
       const z = P.read_controls({}).zf;
+      P.ei();
       for (let b = 5; b; b--) yield { halt: true, at: 0x8328 };
       if (z) return { zf: true, h, b: 0 };
       h = (h - 1) & 255;

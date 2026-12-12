@@ -68,7 +68,7 @@
   // or held_touch when it has bit 2 of its $10).
   P.def(0x9698, 'touches', r => {
     const o = r.h << 8;
-    r.l = 0x10; r.a = M[o + 0x10] & 0x30;
+    r.l = 0x10; r.a = IB(o + 0x10) & 0x30;
     if (r.a) { r.zf = false; return r; }
     if (r.h === 0x5D) {
       r.a = M[0x664B];
@@ -87,7 +87,7 @@
       M[0x5D2A] = keep[0]; M[0x5D2B] = keep[1]; M[0x5D2C] = keep[2]; M[0x5D2D] = keep[3];
       return r;
     }
-    if (M[o + 0x10] & 4) return P.held_touch(r);
+    if (IB(o + 0x10) & 4) return P.held_touch(r);
     r.l = 0x1C; r.a = M[o + 0x1C];
     if (!r.a) { r.zf = true; return r; }
     if (r.a < 0x40 || r.a >= 0x47) return P.hiro_touch(r);
@@ -115,14 +115,14 @@
     if (!(M[t + 2] & 1)) { r.cf = false; return r; }
     if (M[t + 0x28]) { r.zf = false; return r; }
     if (M[t + 0x1C] & 0x80) { r.cf = true; return r; }
-    if (M[t + 0x10] & 0x30) { r.zf = false; return r; }
+    if (IB(t + 0x10) & 0x30) { r.zf = false; return r; }
     if (!P.overlaps_window({ h: r.h, d: r.d }).cf) { r.cf = false; return r; }
     M[0x97B5] = 0;
     r.e = 0x1C; r.a = M[t + 0x1C];
     if (r.a < 0x23) {
       let src;
       if (r.a === 0x19) src = 0x5ED6; else if (r.a === 0x1A) src = 0x5EDA; else return r;
-      ST(t + 0x10, M[t + 0x10] & 0x7F);
+      ST(t + 0x10, IB(t + 0x10) & 0x7F);
       M[t + 0x0A] = M[src]; M[t + 0x0B] = M[src + 1]; M[t + 0x1C] = M[src + 2];
       ST(0x8454, 6);
       return blowEnds(r, o);
@@ -140,11 +140,11 @@
     r.a = (r.a - r.c) & 255; M[t + 0x13] = r.a;
     if (((r.a - 1) & 255) & 0x80) {
       P.enemy_dies(r);
-      ST(t + 0x10, M[t + 0x10] | 0x20);
+      ST(t + 0x10, IB(t + 0x10) | 0x20);
       return blowEnds(r, o);
     }
     ST(0x8454, 0x0C);
-    if (M[t + 8]) ST(t + 0x10, M[t + 0x10] | 0x10);
+    if (M[t + 8]) ST(t + 0x10, IB(t + 0x10) | 0x10);
     return blowEnds(r, o);
   });
   const blowEnds = (r, o) => {
@@ -203,13 +203,13 @@
     if (r.a < 0x23) return P.pick_up(r);
     if (IB(0x6651)) { r.zf = false; return r; }
     r.e = 0x10;
-    if (M[0x5D10] & 0x10) { r.zf = false; return r; }
+    if (IB(0x5D10) & 0x10) { r.zf = false; return r; }
     r.a = M[o + 0x1C];
     if (r.a >= 0x3E) { r.cf = false; return r; }
     if (r.a >= 0x37) {
-      M[o + 0x10] |= 8; ST(0x5D10, M[0x5D10] | 8);
+      ST(o + 0x10, IB(o + 0x10) | 8); ST(0x5D10, IB(0x5D10) | 8);
       r.a = (M[0x5D00] - M[o]) & 255;
-      if (r.a === M[o + 0x11] || r.a === M[o + 0x12]) M[o + 0x10] |= 4;
+      if (r.a === M[o + 0x11] || r.a === M[o + 0x12]) ST(o + 0x10, IB(o + 0x10) | 4);
       return r;
     }
     let k;
@@ -224,18 +224,18 @@
     P.lose_energy(r);
     const a = M[0x5D30] & 7;
     if (a) { M[0x5D30] = a; M[0x5D02] = 3; return r; }
-    ST(0x5D10, M[0x5D10] | 0x10);
+    ST(0x5D10, IB(0x5D10) | 0x10);
     return r;
   });
   // held_touch ($9854): a trap holding Hiro (bit 2 of $10) touches again; the bit is cleared and,
   // when it was set by this touch, Hiro is hurt as by any other.
   P.def(0x9854, 'held_touch', r => {
     const o = r.h << 8;
-    M[o + 0x10] &= ~4 & 255;
+    ST(o + 0x10, IB(o + 0x10) & ~4 & 255);
     P.hiro_touch(r);
     r.l = 0x10;
-    const was = M[o + 0x10] & 4;
-    M[o + 0x10] &= ~4 & 255;
+    const was = IB(o + 0x10) & 4;
+    ST(o + 0x10, IB(o + 0x10) & ~4 & 255);
     if (!was) { r.zf = true; return r; }
     return hurtHiro(r, o);
   });
@@ -247,7 +247,7 @@
     P.lose_energy(r);
     const a = M[0x5D30] & 7;
     if (a) { M[0x5D30] = a; M[0x5D02] = 3; return r; }
-    ST(0x5D10, M[0x5D10] | 0x10);
+    ST(0x5D10, IB(0x5D10) | 0x10);
     return r;
   };
   // pick_up ($98AD): what Hiro picked up goes (kill_object), its reward (reward), the panel

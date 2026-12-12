@@ -37,10 +37,14 @@
         if (M[h << 8 | 2] & 1) yield* P.run_object({ h, l: 2, b, c: 0 });
       }
       if (P.irqByte(0x6652) & 0x80) throw P.goto(0x5C45);
+      // each flag read before the CALL that tests it, as the game reads it (the interrupt sets the
+      // pause's when P is held)
+      const paused = P.irqByte(0x664C) & 0x80;
       yield { cp: 0x8E19 };
-      if (P.irqByte(0x664C) & 0x80) yield* P.pause({});
+      if (paused) yield* P.pause({});
+      const message = M[0x79FF];
       yield { cp: 0x8E20 };
-      if (M[0x79FF]) yield* P.show_message({ a: M[0x79FF] });
+      if (message) yield* P.show_message({ a: message });
       yield { cp: 0x8E23 };
       P.panel_weapon({});
       yield { cp: 0x8E26 };

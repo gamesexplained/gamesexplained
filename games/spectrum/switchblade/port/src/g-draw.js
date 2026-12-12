@@ -5,6 +5,7 @@
 'use strict';
 (root.SBGroups = root.SBGroups || {}).draw = P => {
   const M = P.M;
+  const IB = a => P.irqByte(a);
   const rlc = v => ((v << 1) | (v >> 7)) & 255, rrc = v => ((v >> 1) | (v << 7)) & 255;
   const ST = (a, v) => P.store(a, v & 255);
 
@@ -14,7 +15,7 @@
   // is set and the string at $82E0 printed. Returns from run_object.
   P.def(0x872B, 'big_object', function* (r) {
     const iy = r.iy;
-    if (!(M[iy + 0x10] & 0x20)) { P.draw_big({ iy }); return {}; }
+    if (!(IB(iy + 0x10) & 0x20)) { P.draw_big({ iy }); return {}; }
     const a = (M[0x878F] - 1) & 255;
     M[0x878F] = a;
     if (!(a & 0x0F)) ST(0x8454, 4);

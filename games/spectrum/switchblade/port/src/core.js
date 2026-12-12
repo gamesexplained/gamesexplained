@@ -67,6 +67,9 @@ function makePort(M, io, opts = {}) {
   P.N = { byte: 0, row: 0, cell: 0, glyph: 0, spr: 0, tile: 0 };
   P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
   P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
+  // the game's EI where it first turns the interrupts on (the hand-over leaves them off): the page's
+  // clock runs no interrupt until then (page/runtime.js); the lockstep follows the game's own
+  P.ei = () => { if (IO.ei) IO.ei(); };
   P.w = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
   P.setw = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
   // name a routine: its address, its function; a generator is listed in GEN. An address at $C000

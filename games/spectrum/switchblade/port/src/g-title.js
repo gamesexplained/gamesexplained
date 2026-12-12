@@ -10,12 +10,12 @@
   const IB = a => P.irqByte(a);
   const inc8 = a => (a & 0xFF00) | ((a + 1) & 255);
 
-  // P.program: from the hand-over (boot: the start-up, $5CFA) or from a pass's start (the main
-  // loop, $8DFE), for ever. The game's jumps to the title from the middle of play (P.goto) start
-  // there afresh: $5C42 when Hiro's lives run out, $5C45 at the game over, $5C4D when the pause is
-  // ended with fire held.
-  P.program = function* (boot) {
-    let at = boot ? 0x5CFA : 0x8DFE;
+  // P.program: from the hand-over (the start-up, $5CFA), the title ($5C4D) or a pass's start (the
+  // main loop, $8DFE, the default), for ever. The game's jumps to the title from the middle of
+  // play (P.goto) start there afresh: $5C42 when Hiro's lives run out, $5C45 at the game over,
+  // $5C4D when the pause is ended with fire held.
+  P.program = function* (start) {
+    let at = start || 0x8DFE;
     for (;;) {
       try {
         if (at === 0x5CFA) { yield* P.startup({}); at = 0x5C4D; }
@@ -339,11 +339,14 @@
   // every five frames, and a short wait. The flag ($664C) cleared.
   P.def(0x6682, 'pause', function* () {
     if (!IB(0x6652)) {
-      if (P.read_controls({}).zf) { yield* P.wait_title({}); throw P.goto(0x5C4D); }
+      const fire = P.read_controls({}).zf;
+      P.ei();
+      if (fire) { yield* P.wait_title({}); throw P.goto(0x5C4D); }
       yield* P.message_start({ a: 3 });
       yield* P.run_message({});
       for (;;) {
         const p = P.io.in(0xDFFE) & 1;
+        P.ei();
         for (let b = 5; b; b--) yield { halt: true, at: 0x66A7 };
         if (!p) break;
       }
