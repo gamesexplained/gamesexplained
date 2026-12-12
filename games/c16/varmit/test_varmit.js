@@ -132,6 +132,94 @@ for (const score of [1050,1300]) {
 assert.deepEqual(losses,[[173,13,26,15,450],...Array(3).fill([98,14,20,9,550]),
   ...Array(4).fill([251,7,18,9,800])]);
 
+// Replay the actual keys listed on Discoveries, including the way to arrive
+// with one life. The display starts at the end of this walk. Check its
+// shortcut against the complete route through the original game.
+const {plan,route}=g.run('levels.html','plan','plan','route');
+const {finish,approach}=g.run('discoveries.html','lastNugget','finish','approach');
+for(let mine=0;mine<16;mine++) for(let r=0;r<16;r++) {
+  const data=plan(room(ram,mine,r).m,r);
+  const pickups=ram[0x33f2+mine*16+r];
+  assert.equal(data.gold,pickups&15);
+  assert.equal(data.prize,pickups>>4);
+  if (data.gold) {
+    assert.equal(data.x,data.gold%2?9:29);
+    assert.equal(data.y,10+6*Math.floor((data.gold-1)/2));
+  }
+  const pat=(ram[0x3580+8*mine+(r%8)]>>(r<8?4:0))&15;
+  data.links.forEach((kind,i)=>{
+    assert.equal({open:31,ladder:83,wall:89}[kind],ram[0x355c+12*i+pat]);
+  });
+  if (mine===7) {
+    assert.equal(data.links.join(','),r?'open,wall,open':'open,ladder,ladder');
+    assert(![3,4].includes(data.gold) && ![3,4].includes(data.prize));
+  }
+}
+
+function approachRoom(last) {
+  const {m,cpu}=machine(ram);
+  const keys=approach.split(' ').map(s=>s[0].repeat(Number(s.slice(1)))).join('');
+  assert.equal(keys.length,1460);
+  const run=(last?'ZZX'.padEnd(39,'–').repeat(3):'')+keys;
+  let poll=0;
+  const gold=[];
+  cpu.pc=0x2b05;
+  cpu.run({until:0x1fea});
+  cpu.pc=0x339c;
+  cpu.run({maxSteps:16000000,hooks:{
+    0x2f6a:hooks[0x2f6a],0x3083:hooks[0x3083],0x19dd:hooks[0x19dd],
+    0x18d1(){gold.push([poll-(last?117:0),m[0x332]+1]);},
+    0x3000(c) {
+      if (poll===run.length) return true;
+      const key=run[poll++];
+      m[0xc6]={X:23,Z:12,Q:62,S:13,'–':64}[key];
+      m[0xe8]=255;
+      m[0x543]=0;
+      c.pc=0x3003;
+    }
+  }});
+  assert.equal(poll,run.length);
+  assert.deepEqual(gold,[[105,3],[202,6],[359,9],[552,14],[617,15],[719,13],[861,10],[1176,1],[1371,5]]);
+  assert.deepEqual(route.map(([r])=>r),[...gold.map(x=>x[1]),8]);
+  assert.deepEqual([m[0x332],m[0x36d],m[0x36e],m[0x366],m[0x365],m[0x378],m[0x39f],decimal(m,0x334)],
+    [7,0,21,1,last?1:4,3,37,3250]);
+  return m;
+}
+
+const pictures=crypto.createHash('sha256');
+for (const lives of [4,1]) {
+  const entry=approachRoom(lives===1);
+  for (let wait=0;wait<=22;wait++) {
+    const take=finish(ram,wait,lives);
+    const {m,cpu}=machine(entry);
+    for(let tick=0;tick<wait+take.frames.length;tick++) {
+      if (tick) {
+        m[0xc6]=tick<=wait?64:23;
+        cpu.pc=0x3003;
+        cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+      }
+      if(tick<wait) continue;
+      const shown=take.frames[tick-wait];
+      for (const a of [0x36d,0x36e,0x39f,0x366,0x378,0x379,0x334,0x335,0x336]) {
+        assert.equal(shown[a],m[a]);
+      }
+      if(lives===4 && (wait===0 || wait>=19)) {
+        pictures.update(C16.rgba(picture(shown)).subarray(152*320*4));
+      }
+    }
+    assert.equal(cpu.pc===0x19a4,take.contact);
+    assert.equal(take.picked,wait<22);
+    assert.equal(take.contact,wait>=20);
+    const total=wait<20?4780:wait<22?(lives===4?5548:4000):(lives===4?3250:3750);
+    assert.equal(take.total,total);
+    assert.equal(take.tally,lives===1 && wait>=20);
+    assert.equal(take.clock,wait<20 || (lives===4 && wait<22));
+    assert.equal(take.lives,lives-Number(wait>=20));
+  }
+}
+// The 44 bottom-gallery pictures from plus4emu, including both hidden columns.
+assert.equal(pictures.digest('hex'),'26ec115eea318de8dfa098f7b65c2b193944ad3e13eee43d448f5291ac04b1d3');
+
 // Each pair is the register's low byte and the value written. plus4emu logs
 // one write for DEC, while the 6502 also strobes the original value.
 const expected = [
@@ -149,4 +237,4 @@ soundTracks(ram,machine).forEach(({log,name},i)=>{
   const samples = TEDSound.render(log,22050);
   assert(samples.some(x=>Math.abs(x)>0.01),name);
 });
-console.log('OK - Varmit, 256 rooms, '+paths+' hazard positions, contact, TOP, both games, opening pixels and five sounds');
+console.log('OK - Varmit, 256 rooms, '+paths+' hazard positions, contact, TOP, ten nuggets, all 23 waits on four lives and one life, opening pixels and five sounds');

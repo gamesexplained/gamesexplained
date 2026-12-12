@@ -50,3 +50,19 @@ compare the writes and render samples, without judging timbre by ear.
 The temporary screenshots for the review live in the first commit
 only. The two Plus/4 World pictures used to compare title and play
 stay in the private work directory.
+
+## Continuous maps and the last nugget
+
+The new plan uses the actual pickup offsets and the three centre
+cells from each room. I followed nine pickups in mine one with
+ordinary keys and saved the entrance to room eight. Replaying the
+same walk from a clean start in plus4emu matched the kit CPU.
+In the prepared test the miner collected at column 9. With keyboard
+input he takes the gold at 8. A wait of 20 or 21 reads brings the
+bat into contact at that point. I also repeated the route after
+three deliberate losses, then tested the first two crossings after
+a loss in mine two. The old direction had no effect there.
+
+The first reconstruction of the final approach showed the wrong
+walking pose after a pause. Restoring the pending pose from the
+crossing made the rendered gallery match all 44 emulator samples.

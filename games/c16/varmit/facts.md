@@ -236,7 +236,73 @@ explains the boundary. This was a sample, with a full audit outstanding.
   and a collision at $19A4 with the bat at (9,21). The retry at
   $3000 showed three lives, zero targets and clock hand zero. The
   following update reached $1B08. This tests ordering in a prepared
-  position. A route to that exact last pickup is still unknown.
+  position. The keyboard route below takes the gold one column earlier.
 - The panel preview runs $2ABE through the copy loop and stops before
   $2AC9. $FF07 is shown with the 40-column bit set to expose $99
   at $0C4F and $AD at $0C50. Normal play uses $90, hiding both.
+
+## Following the first mine through the last pickup
+
+The key counts in `approach` in discoveries.html start at the first
+$3000 after Shift on the title. One count is one call of $FF9F there.
+I replayed the keys from a fresh boot of the PRG on PAL plus4emu,
+changing the held key at $3000. No changes to RAM or the program
+counter were needed. test_varmit.js replays the same input with the
+kit CPU, substituting the result of the ROM scan and skipping delays.
+The first nine hits on $18D1 on that machine were:
+
+| Read | 105 | 202 | 359 | 552 | 617 | 719 | 861 | 1,176 | 1,371 |
+|---|---|---|---|---|---|---|---|---|---|
+| Room | 3 | 6 | 9 | 14 | 15 | 13 | 10 | 1 | 5 |
+
+On read 1,460 the miner was in room eight at (0,21), the bat at
+(37,21), score 3,250, four lives and one nugget. $0377–$0379 read
+0,3,20. $354C–$355B read 00 30 00 00 00 30 00 35 00 50 40 00 00 00
+30 00. I saved that position, released the keys for the indicated
+number of reads and held X. After the contact test I released X.
+
+| Wait | Last move | Miner and bat columns | $0366 | What happened in plus4emu |
+|---|---|---|---|---|
+| 0 | 8 | 8,29 | 0 | $1B08 with hand 3. Five steps paid 1,280. Mine two started on 4,780 with four lives. |
+| 19 | 8 | 8,10 | 0 | Clear to $1B08. |
+| 20 | 8 | 8,9 | 0 | Read 1,488 reached $19A4 at 3,500. A fresh life gave hand 0. Read 1,489 reached $1B08. Eight steps paid 2,048. Mine two started on 5,548 with three lives. |
+| 21 | 8 | 8,8 | 0 | Contact at $19A4 with 3,500. |
+| 22 | 7 | 7,8 | 1 | Contact before pickup. On the next life the first update returned to play with one target, score 3,250. |
+
+$18D1 removes the target before $1DA8 checks the bat. The loss goes
+through $19FE to $30AE, skipping the new list at $30AB. $1E30 clears
+the clock. Only then does $3090 test the count. To test the last life
+I first lost three lives with Z twice, X once and 36 idle reads per
+life. After the same route and a wait of 20, $2FA2 ran with 3,500
+and zero nuggets. The title showed 4,000 and the checkpoint at $1B08
+had zero hits. Waiting 22 gave 3,750.
+
+The page starts on the crossing into room eight. The test checks all
+23 wait settings against the full walk with four lives and one. The
+picture hash covers all 44 lower strips in the five rows above, before
+the walk and after each move. Each strip is rows 152 through 199 of
+the 320-pixel frame rendered from a plus4emu snapshot at $3000 or
+$1DA8. The page trims eight pixels at each side.
+
+## What the next room remembers
+
+Live from the 5,548 start of mine two, holding X reached loss in room
+three on read 100 with $03B0 = 1. Holding Z instead lost in room
+sixteen on read 20 with $03B0 = 0. Both retries had $038B–$038D clear.
+There were zero reads and zero writes to $03B0 from $19A4 to $3000.
+Two Z reads followed by one X gave two writes and four reads in
+either trial. $2F1E stores 0 before the visit to room sixteen. $2F26
+stores 1 before the return. Both visits gave the same positions, the
+upper rock at column 1 in room sixteen and the bottom rock at column
+37 back in room one. The former direction survived the loss but did
+not choose either path.
+
+The map joins columns 1–38 and rows 2–24 from each redraw at $2800.
+The six pairs at $3540/$3546 locate the upper left cell of each load.
+Mine eight uses the two ladders in room one and a middle wall in
+every other room. All sixteen bytes at $3462–$3471 have both fields
+outside slots 3 and 4. In plus4emu, selecting index 7 before $30AB,
+then X for 18 reads and S for six reached (19,15). From there 50 Z
+reads stopped at (21,15) in room sixteen. In a separate run 50 X
+reads stopped at (17,15) in room two. These are the tests at $1A40
+and $1A73.
