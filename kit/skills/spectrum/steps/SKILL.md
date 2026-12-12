@@ -78,11 +78,15 @@ block of code when the tape has no picture. Build it from the image in
 
 ```
 node kit/spectrum/tapeload.js work/<tape>.tzx --cut <block>[:<bytes>] \
-  --live 0x0556:0x053F [--live <loader>] [--after <seconds>] --out work/tape-load.json
+  --live 0x0556:0x053F [--live <loader>] [--after <seconds>] [--model 128] \
+  --out work/tape-load.json
 ```
 
-`--cut 6:6912` cuts inside a block that starts with the picture and
-goes on into the code, and `--cut 4:0` keeps only a block's tone. Every
+`--cut 6:6913` cuts inside a block that starts with the picture and
+goes on into the code: the count includes the block's flag byte, so a
+picture of 6,912 bytes is 6,913. `--cut 4:0` keeps only a block's tone. A
+loader that shows the picture only once the next block has begun gets
+the fewest of that block's bytes that show it (`--cut 15:8`). Every
 loader that reads the tape runs live: the ROM's `LD-BYTES`, and each
 loader of the game's own from the address where it starts, which the
 builder's `NOTE` names. `--after` lets the picture reach the screen
@@ -92,6 +96,9 @@ ROM excerpt beyond `LD-BYTES`. The builder writes nothing unless the
 page's run matches the whole-ROM run. Put the JSON in the page as
 `<script type="application/json" id="tape-load-data">` and start it
 with `SpectrumTape.player`, as `games/spectrum/valhalla/index.html`
-does; `kit/spectrum/test_tapeload.js` finds the page and holds it to
-the hashes the builder stored. The builder boots a 48K Spectrum, so a
-tape that only loads on the 128 gets no section, and `TODO.md` says so.
+does. When the game has a Play tab, the section ends with a link to
+it, the next thing a reader wants after the load
+(`games/spectrum/driller/index.html`). `kit/spectrum/test_tapeload.js`
+finds the page, holds it to the hashes the builder stored, and checks
+the link. A tape that loads only on the 128 takes
+`--model 128`: the 128 starts at its menu and takes Tape Loader.

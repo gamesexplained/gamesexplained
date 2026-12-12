@@ -53,8 +53,9 @@ step needs something only they have.
    **Recommend a yes to the web, strongly**, and say why: knowing what
    the game is actually about before reading its code is what makes the
    results good, and a feature nobody told the run about is the one it
-   misreads. Looking it up means reading the game's wiki page, manual and
-   reviews, and saving reference screenshots into the game's `reference/`
+   misreads. Looking it up means reading the game's wiki page, manual,
+   reviews and its makers' interviews, which the Overview tab is built
+   from, and saving reference screenshots into the game's `reference/`
    folder. One yes covers the whole run. With a no, the game's own
    screens and text are the only documentation, and `features.md` says
    so.

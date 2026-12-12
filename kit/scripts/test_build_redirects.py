@@ -64,12 +64,12 @@ class Redirects(unittest.TestCase):
                 build.build_game(str(g), str(out))
                 self.assertTrue((out / 'c64/fixture/old.html').exists())
                 self.assertNotIn('href="old.html"', (out / 'c64/fixture/index.html').read_text())
-                for target, ok in [('index.html#what-this-section-explains', True), ('index.html#nowhere', False)]:
+                for target, ok in [('how-it-works.html#what-this-section-explains', True), ('how-it-works.html#nowhere', False)]:
                     game['redirects'] = {'index.html#gone': target}
                     (g / 'game.json').write_text(json.dumps(game))
                     if ok:
                         build.build_game(str(g), str(out))
-                        self.assertIn('{"gone": "index.html#what-this-section-explains"}', (out / 'c64/fixture/index.html').read_text())
+                        self.assertIn('{"gone": "how-it-works.html#what-this-section-explains"}', (out / 'c64/fixture/index.html').read_text())
                     else:
                         with self.assertRaises(ValueError):
                             build.build_game(str(g), str(out))
