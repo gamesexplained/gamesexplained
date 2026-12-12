@@ -29,9 +29,10 @@
 //   node kit/spectrum/tapeload.js <tape.tzx> --cut <block>[:<bytes>] --live <pc>[:<stop>] ...
 //        [--model 128] [--rom <file>] [--out <file.json>] [--after <seconds>]
 //   --cut     the TZX block (numbered from 1, as kit/spectrum/media.py numbers them) whose data ends the
-//             excerpt, and, for a cut inside the block, the number of its bytes the page carries (a
-//             loading picture at the start of a block that goes on into the game's code; 0 for its
-//             pilot tone alone); the tape stops there
+//             excerpt, and, for a cut inside the block, the number of its bytes the page carries,
+//             counting the flag byte that starts it (a loading picture of 6,912 bytes at the start
+//             of a block that goes on into the game's code is 6913; 0 keeps the pilot tone alone);
+//             the tape stops there
 //   --live    an address at which a loader starts to read the tape, and the address at which it has
 //             finished (omitted: it lasts to the end). The ROM's LD-BYTES is --live 0x0556:0x053F, which
 //             ends at its return through SA/LD-RET, in the 128's ROM 1 as in the 48K's (on the 128 an
@@ -103,6 +104,7 @@ function main(argv) {
     const b = upto[upto.length - 1];
     if (!(args.bytes >= 0 && args.bytes < b.data.length)) { console.error(`block ${args.cut} has ${b.data.length} bytes: cut it after 0 to ${b.data.length - 1}`); return 2; }
     upto[upto.length - 1] = Object.assign({}, b, { data: b.data.subarray(0, args.bytes), last: 8, pause: 0 });
+    if (args.bytes === 6912) console.log(`NOTE --cut ${args.cut}:6912 counts the block's flag byte, so it ends one byte short of a 6,912-byte picture: a picture that starts the block takes --cut ${args.cut}:6913`);
   }
   // The cut: where the cut block's data ends, its pause left out.
   const pauseless = upto.map((d, i) => i === upto.length - 1 ? Object.assign({}, d, { pause: 0 }) : d);
@@ -172,12 +174,26 @@ function main(argv) {
     if (a >= 0x4000) {
       const l = lin(a);
       if (seg) seg.wrote.add(l);
-      else if (isScreen(l) && peek(l) !== (v & 0xFF)) events.push([cpu.tstates, l, v & 0xFF]);
+      else if (isScreen(l) && peek(l) !== (v & 0xFF)) { events.push([cpu.tstates, l, v & 0xFF]); olds.set(events.length - 1, peek(l)); }
     }
     wr(a, v);
   };
   const state = () => { const s = m.save(); return Object.assign({}, s.cpu, { intPending: s.intPending ? 1 : 0 }); };
   const shown = () => (m128 ? m.bank(m.screen).subarray(0, 0x1B00) : m.ram.subarray(0x4000, 0x5B00));
+  // The screen at T-state t, the end of a frame, taken at the first instruction past it: without the
+  // replayed writes after t, which the page makes in the next frame (an LDIR's write can fall
+  // after the frame's end within the step that crosses it).
+  const olds = new Map();                           // event number: the screen byte it replaced
+  const shownAt = (t) => {
+    let i = events.length - 1;
+    if (i < 0 || events[i][0] <= t) return shown();
+    const scr = Uint8Array.from(shown()), base = m128 ? m.screen * 0x4000 : 0x4000;
+    for (; i >= 0 && events[i][0] > t; i--) {
+      const l = events[i][1] - base;
+      if (olds.has(i) && l >= 0 && l < 0x1B00) scr[l] = olds.get(i);
+    }
+    return scr;
+  };
 
   m.runFrames(150);                                 // the copyright line, or the 128's menu, is up
   ayWrites.replayed = 0;                            // the 128's ROM sets the AY silent as it starts
@@ -200,7 +216,7 @@ function main(argv) {
     if (pc >= 0x4000 && lastPc < 0x4000 && !seg && cpu.tstates > tapeAt) jumps.push([cpu.tstates, pc]);
     lastPc = pc;
     while (plan.length && plan[0][0] <= cpu.tstates) { const [, keys] = plan.shift(); m.releaseAll(); keys.forEach((k) => m.press(k)); }
-    if (Math.floor(cpu.tstates / FRAME) !== frame) { screens.set(frame, shot(shown())); frame = Math.floor(cpu.tstates / FRAME); }
+    if (Math.floor(cpu.tstates / FRAME) !== frame) { screens.set(frame, shot(shownAt((frame + 1) * FRAME))); frame = Math.floor(cpu.tstates / FRAME); }
     const rom1 = pc >= 0x4000 || !m128 || (m.paging & 0x10);   // an address below $4000 is ROM 1's on the 128
     if (seg && seg.stop === pc && rom1) { seg.to = cpu.tstates; seg = null; }
     if (!seg && starts.has(pc) && rom1) {
