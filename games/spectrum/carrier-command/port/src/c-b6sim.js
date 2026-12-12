@@ -42,7 +42,7 @@ G.bank6sim = function (P) {
     for (let ix = 0xBD00, b = 0x18; b; b--, ix = at(ix, 0x20)) {
       if (M[ix] & 1) {
         keep(P.dispatch({ hl: 0xC7FC, a: M[at(ix, 0x0D)], ix, iy }));
-        if (M[ix] & 1) keep(P.jump(0xF4CF, { ix, iy }));
+        if (M[ix] & 1) keep(P.collide({ ix, iy }));
       }
       M[0xC834] = (M[0xC834] + 1) & 255;
     }
@@ -364,15 +364,15 @@ G.bank6sim = function (P) {
     if (de > 0x3C) return put(de);
     const k = M[at(ix, 0x0D)];
     if (k !== 0x0A && k !== 0x0B) return put(0x3C);
-    if (M[at(ix, 0x1A)] === 6) return P.jump(0xFB66, { ix });
+    if (M[at(ix, 0x1A)] === 6) return P.explode({ ix });
     if ((M[at(ix, 0x19)] & 0x20) && (M[at(ix, 0x1D)] & 0x80)) return put(de);
-    if (((0x90 - M[at(ix, 0x15)]) & 255) >> 2 < M[at(ix, 9)]) return P.jump(0xFB66, { ix });
+    if (((0x90 - M[at(ix, 0x15)]) & 255) >> 2 < M[at(ix, 9)]) return P.explode({ ix });
     const e = (M[at(ix, 9)] >> 2) + 1;
     M[at(ix, 9)] = 0xFF;
     const q = P.far(0, 0xE959, { a: ((M[at(ix, 0x15)] >> 4) & 7) + 1, e });
     const left = M[at(ix, 0x1E)] - (q.hl & 255);
     M[at(ix, 0x1E)] = left & 255;
-    if (left < 0) return P.jump(0xFB66, { ix });
+    if (left < 0) return P.explode({ ix });
     if (w(0xB8F9) === ix) P.jump(0x9002, {});
     return put(0x3C);
   });
@@ -929,7 +929,7 @@ G.bank6sim = function (P) {
     const big = v => ((v >> 8) << 16) + ((v << 5) & 0xFFFF);
     set24(at(ix, 1), (get24(at(iy, 1)) + big((-q.hl) & 0xFFFF)) & 0xFFFFFF);
     set24(at(ix, 6), (get24(at(iy, 6)) + big(q.de & 0xFFFF)) & 0xFFFFFF);
-    if (P.near_island_b04({ ix }).cf) return P.jump(0xFB66, { ix });
+    if (P.near_island_b04({ ix }).cf) return P.explode({ ix });
     return {};
   });
   def(0xEC3A, 'near_island_b04', r => P.near_island({ ix: r.ix, hl: 0x0B04 }));
@@ -1135,7 +1135,7 @@ G.bank6sim = function (P) {
   });
   def(0xD6C2, 'land_turn_off', r => {
     const ix = r.ix;
-    if (lostLow(rw(0xC2))) return P.jump(0xFB66, { ix });
+    if (lostLow(rw(0xC2))) return P.explode({ ix });
     if (M[at(ix, 0x15)] !== 8) return fly(ix);
     const a = (M[at(ix, 0x0B)] - 4) & 255;
     M[at(ix, 0x0B)] = a;
@@ -1145,14 +1145,14 @@ G.bank6sim = function (P) {
   });
   def(0xD6EB, 'land_taxi', r => {
     const ix = r.ix;
-    if (lostB6(rw(0xEB))) return P.jump(0xFB66, { ix });
+    if (lostB6(rw(0xEB))) return P.explode({ ix });
     if (count(ix)) return fly(ix);
     M[at(ix, 0x17)] = 0; next(ix);
     return fly(ix);
   });
   def(0xD704, 'land_park', r => {
     const ix = r.ix;
-    if (lostB6(rw(0x04))) return P.jump(0xFB66, { ix });
+    if (lostB6(rw(0x04))) return P.explode({ ix });
     if (M[at(ix, 0x15)]) return fly(ix);
     const a = (M[at(ix, 0x0B)] - 4) & 255;
     M[at(ix, 0x0B)] = a;
@@ -1163,7 +1163,7 @@ G.bank6sim = function (P) {
   // land_refuel ($D729): parked: repaired five a pass to $AA and refuelled a unit a pass.
   def(0xD729, 'land_refuel', r => {
     const ix = r.ix;
-    if (lostB6(rw(0x29))) return P.jump(0xFB66, { ix });
+    if (lostB6(rw(0x29))) return P.explode({ ix });
     if (M[at(ix, 0x1B)] < 0xAA) M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] + 5) & 255;
     const a = (M[at(ix, 0x18)] + 1) & 255;
     if (a) M[at(ix, 0x18)] = a;
@@ -1171,7 +1171,7 @@ G.bank6sim = function (P) {
   });
   def(0xD74B, 'land_out', r => {
     const ix = r.ix;
-    if (lostB6(rw(0x4B))) return P.jump(0xFB66, { ix });
+    if (lostB6(rw(0x4B))) return P.explode({ ix });
     if (M[at(ix, 0x1B)]) M[at(ix, 0x1B)]--;
     M[at(ix, 0x17)] = 8;
     if (count(ix)) return fly(ix);
@@ -1180,7 +1180,7 @@ G.bank6sim = function (P) {
   });
   def(0xD76D, 'land_turn_on', r => {
     const ix = r.ix;
-    if (lostLow(rw(0x6D))) return P.jump(0xFB66, { ix });
+    if (lostLow(rw(0x6D))) return P.explode({ ix });
     const a = (M[at(ix, 0x0B)] + 4) & 255;
     M[at(ix, 0x0B)] = a;
     if (a !== 0x40) return fly(ix);
@@ -1196,7 +1196,7 @@ G.bank6sim = function (P) {
       M[0xD7D6] = 4;
       const c = (((~s.a) & 0x0F) >> 2) + 1;
       const left = M[at(ix, 0x1E)] - c;
-      if (left < 0) return P.jump(0xFB66, { ix });
+      if (left < 0) return P.explode({ ix });
       M[at(ix, 0x1E)] = left;
     }
     if (count(ix)) return fly(ix);
@@ -1470,7 +1470,7 @@ G.bank6sim = function (P) {
     }
     if (st === 4) return P.walrus_home({ ix });
     if (st === 5) return P.walrus_board({ ix });
-    if (!(M[at(ix, 0x16)] & 1)) return P.jump(0xFB66, { ix });
+    if (!(M[at(ix, 0x16)] & 1)) return P.explode({ ix });
     if (!M[at(ix, 0x15)]) return {};
     M[at(ix, 0x17)] = 0;
     return P.fly({ ix });
@@ -1554,7 +1554,7 @@ G.bank6sim = function (P) {
     M[at(ix, 0x0C)] = (M[at(ix, 0x0C)] + 0xEC) & 255;
     const n = (M[at(ix, 0x1B)] + 1) & 255;
     M[at(ix, 0x1B)] = n;
-    if (n === 0x32) return P.jump(0xFB66, { ix });
+    if (n === 0x32) return P.explode({ ix });
     const t = M[at(ix, 0x17)];
     if (t !== 0xFF && t !== 0) {
       const q = P.target_alive({ ix });
@@ -1577,7 +1577,7 @@ G.bank6sim = function (P) {
   def(0xD9F1, 'shot_fly', r => {
     const ix = r.ix;
     if (P.travel({ ix }).sf) return P.shot_down({ ix });
-    P.jump(0xF4CF, { ix });
+    P.collide({ ix });
     if (!(M[ix] & 1)) return {};
     if (!P.travel({ ix }).sf) return {};
     return P.shot_down({ ix });
@@ -1586,7 +1586,7 @@ G.bank6sim = function (P) {
   // ($E45F); then it explodes.
   def(0xDA07, 'shot_down', r => {
     if (P.near_island_b04({ ix: r.ix }).cf) P.jump(0xE45F, { ix: r.ix });
-    return P.jump(0xFB66, { ix: r.ix });
+    return P.explode({ ix: r.ix });
   });
   // target_alive ($F347): zero when the thing at bytes $16, $17 is in use and still of the kind
   // in byte $1F; IY and HL it.
@@ -1668,7 +1668,7 @@ G.bank6sim = function (P) {
   def(0xFBFC, 'turret_turn', r => {
     const ix = r.ix, b = w(0xB95A), de = (b & 0xFF00) | ((b + 3) & 255);
     if (M[de] & 0x80) return P.dispatch({ hl: 0xFC19, a: M[at(ix, 0x1A)], ix, de });
-    if (P.random({}).a < 5) return P.jump(0xFB66, { ix });
+    if (P.random({}).a < 5) return P.explode({ ix });
     return {};
   });
   // turret_reload ($FC1F), 0: every 10 passes; each tenth time one shell more (bits 2 to 4 of
@@ -1758,12 +1758,12 @@ G.bank6sim = function (P) {
   def(0xEDDE, 'bomb_turn', r => {
     const ix = r.ix, n = (M[at(ix, 0x1B)] + 1) & 255;
     M[at(ix, 0x1B)] = n;
-    if (n === 0x32) return P.jump(0xFB66, { ix });
+    if (n === 0x32) return P.explode({ ix });
     const v = P.velocity({ ix });
     P.step_by({ ix, hl: v.hl, de: v.de });
     let f = fallBy(ix, gravity(ix, 0x1A)).h;
     if (f & 0x8000) {
-      if (!P.near_island_b04({ ix }).cf) return P.jump(0xFB66, { ix });
+      if (!P.near_island_b04({ ix }).cf) return P.explode({ ix });
       P.sfx_900F({});
       f = (-f) & 0xFFFF;
       const a = (-M[at(ix, 0x1A)]) & 255;
@@ -1777,7 +1777,7 @@ G.bank6sim = function (P) {
   def(0xEE3A, 'flare_turn', r => {
     const ix = r.ix, n = (M[at(ix, 0x1B)] + 1) & 255;
     M[at(ix, 0x1B)] = n;
-    if (n === 0x46) return P.jump(0xFB66, { ix });
+    if (n === 0x46) return P.explode({ ix });
     P.sfx_9017({});
     const v = P.velocity({ ix });
     P.step_by({ ix, hl: v.hl, de: v.de });
@@ -1841,7 +1841,7 @@ G.bank6sim = function (P) {
     M[at(ix, 9)] = (P.sign({ a: (0x40 - p) & 255 }).a * 2 + p) & 255;
     P.travel({ ix });
     P.move_on({ ix });
-    if (M[at(ix, 5)] & 0x80) return P.jump(0xFB66, { ix });
+    if (M[at(ix, 5)] & 0x80) return P.explode({ ix });
     return {};
   });
   // turn the turning (byte $0C) towards half of d the other way, a step a pass
@@ -2053,6 +2053,460 @@ G.bank6sim = function (P) {
       set24(at(r.iy, k), (get24(at(r.ix, k)) - (q.de | q.c << 16)) & 0xFFFFFF);
     }
     return {};
+  });
+
+  // explode ($FB66): debris thrown out ($FB70), then bank 7 takes the thing off ($C99D).
+  def(0xFB66, 'explode', r => {
+    P.debris_throw({ ix: r.ix });
+    return P.far(7, 0xC99D, { ix: r.ix });
+  });
+  // wreck ($FB60): its score counted (bank 3, $C3AF), then exploded.
+  def(0xFB60, 'wreck', r => {
+    P.far(3, 0xC3AF, { ix: r.ix });
+    return P.explode(r);
+  });
+  // debris_throw ($FB70): as many pieces as the kind's entry at $FBE7 says, each a thing of kind
+  // 8 copied from this one: thrown up at $28 to $67 (less $32 when higher than $64), out at a
+  // random speed in x and z, and tumbling at random. With the sound $902C, and $9034 for all but
+  // shots and missiles.
+  def(0xFB70, 'debris_throw', r => {
+    const ix = r.ix, k = M[at(ix, 0x0D)];
+    let n = M[P.add_a({ hl: 0xFBE7, a: k }).hl];
+    if (!n) return { a: 0, zf: true };
+    P.sfx_902C({});
+    if (k !== 0x0D && k !== 0x10) P.sfx_9034({});
+    for (; n; n--) {
+      const iy = P.free_slot({}).hl;
+      P.copy24({ hl: ix, de: iy });
+      P.thing_new({ a: 8, iy, ix });
+      let a = (P.random({}).a & 0x3F) + 0x28;
+      if (w(at(iy, 4)) > 0x64) a = (a - 0x32) & 255;
+      M[at(iy, 0x16)] = a;
+      const c = P.random({}).a, b = ((c << 3) | (c >> 5)) & 255;
+      M[at(iy, 0x15)] = (c << 24 >> 26) & 0xF8;
+      M[at(iy, 0x17)] = (b << 24 >> 26) & 0xF8;
+      M[at(iy, 0x18)] = ((c & 0x1F) - 0x0F) & 255;
+      M[at(iy, 0x19)] = ((b & 0x1F) - 0x0F) & 255;
+    }
+    return {};
+  });
+
+  // collide ($F4CF): the thing at IX (number $C834, from 2) against every thing before it from
+  // $BD20, but debris, and those on its side (bits 6 and 7 of byte $1D in common): a thing from
+  // kind 9 is hit by things from kind 9 ($F52F) and runs into the islands' buildings and the
+  // carriers ($F566). A carrier (kind 1) is looked at by $FA4F instead. Its x, height and z go
+  // into the instructions that compare them ($EF06, $F558, $EF19). When IX is destroyed the
+  // game leaves the loop by the stack pointer it saved ($F52C).
+  def(0xF4CF, 'collide', r => {
+    const ix = r.ix, n = M[0xC834];
+    if (n < 2) return { a: n, cf: true };
+    const k = M[at(ix, 0x0D)];
+    if (k < 8) return P.carrier_watch({ ix, a: k });
+    if (k === 8) return { a: 8, zf: true };
+    setw(0xEF06, w(at(ix, 1))); setw(0xF558, w(at(ix, 4))); setw(0xEF19, w(at(ix, 6)));
+    let iy = 0xBD20;
+    for (let b = (n - 1) & 255; b; b--, iy = at(iy, 0x20)) {
+      if (!(M[iy] & 1) || (M[at(ix, 0x1D)] & M[at(iy, 0x1D)] & 0xC0)) continue;
+      const kk = M[at(iy, 0x0D)];
+      if (kk === 8) continue;
+      const q = kk > 8 ? P.hit_thing({ ix, iy }) : P.hit_fixed({ ix, iy, a: kk });
+      if (q.escape) return { iy: q.iy };
+    }
+    return { iy };
+  });
+  // the gap in height: |own - other - carry in| less the limit, with the carry the first
+  // subtraction left; true when within
+  const vgap = (own, other, cin, limit) => {
+    let t = own - other - cin;
+    const c1 = t < 0 ? 1 : 0;
+    t &= 0xFFFF;
+    if (t & 0x8000) t = (-t) & 0xFFFF;
+    return t - limit - c1 < 0;
+  };
+  // near_xz ($EEFF): carry when the thing at IY is within BC of IX's x ($EF06) and z ($EF19).
+  def(0xEEFF, 'near_xz', r => {
+    const iy = r.iy, bc = r.bc, d = v => (v & 0x8000 ? (-v) & 0xFFFF : v);
+    if (d((w(0xEF06) - w(at(iy, 1))) & 0xFFFF) >= bc) return { cf: false };
+    return { cf: d((w(0xEF19) - w(at(iy, 6))) & 0xFFFF) < bc };
+  });
+  // hit_thing ($F52F): two things meet within $5A (a boat or a ship, kinds 9 and $0E, with
+  // damage of $14 or more, within four times its damage) across and in height. A boat or ship
+  // hit by an enemy missile loses $19, and the missile goes, for 20 points; otherwise only
+  // close to the sea ($32). Unless one was fired by the other's kind too recently ($F961), or a
+  // Walrus in either is in its bay, each is hurt by the other ($F920); IX's loss ends the loop.
+  def(0xF52F, 'hit_thing', r => {
+    const ix = r.ix, iy = r.iy, k = M[at(ix, 0x0D)], boat = k === 9 || k === 0x0E;
+    let bc = 0x5A;
+    if (boat && M[at(ix, 0x1E)] >= 0x14) bc = M[at(ix, 0x1E)] * 4;
+    if (!P.near_xz({ iy, bc }).cf) return {};
+    if (!vgap(w(0xF558), w(at(iy, 4)), 1, bc)) return {};
+    if (boat) {
+      if (M[at(iy, 0x0D)] === 0x10 && (M[at(iy, 0x19)] & 1)) {
+        const v = M[at(ix, 0x1E)] - 0x19;
+        M[at(ix, 0x1E)] = v & 255;
+        if (v < 0) P.explode({ ix });
+        P.explode({ ix: iy });
+        P.score_count({ hl: 0x14 });
+        return {};
+      }
+      if (!P.near_xz({ iy, bc: 0x5A }).cf) return {};
+      if (w(0xF558) - 0x33 >= 0) return {};
+    }
+    if (!P.can_hit({ ix, c: M[at(iy, 0x0D)] }).cf) return {};
+    if (!P.can_hit({ ix: iy, c: M[at(ix, 0x0D)] }).cf) return {};
+    let c = null;
+    if (k === 0x0C) c = M[at(ix, 0x1A)];
+    else if (M[at(iy, 0x0D)] === 0x0C) c = M[at(iy, 0x1A)];
+    if (c !== null && ((c - 1) & 0x80)) return {};
+    const first = P.hurt({ ix, iy });
+    P.hurt({ ix: iy, iy: ix });
+    if (first.cf) return { escape: true, iy: ix };
+    return {};
+  });
+  // can_hit ($F961): carry unless IX is a shot, missile, bomb, flare or pod (kinds $0D, $10 to
+  // $13) fired by a Walrus or a Manta (byte $1D, 2 or 3) and the other is that kind (C), and it
+  // is younger than 4, 6 or 7 passes.
+  def(0xF961, 'can_hit', r => {
+    const ix = r.ix, k = M[at(ix, 0x0D)];
+    let b;
+    if (k === 0x10 || k === 0x0D) b = 4;
+    else if (k === 0x11 || k === 0x12) b = 6;
+    else if (k === 0x13) b = 7;
+    else return { cf: true };
+    const s = M[at(ix, 0x1D)] & 3;
+    if (s < 2) return { cf: true };
+    if ((s === 2 ? 0x0C : 0x0A) !== r.c) return { cf: true };
+    return { cf: M[at(ix, 0x1B)] >= b };
+  });
+  // hurt ($F920): IX hurt by IY: by what IY is worth ($FAB5); a flare $14, and a thing that is
+  // not hurt by its kind (a carrier, a boat) by the carrier's speed or turning, the larger
+  // quarter, and $0A. A Walrus that meets a boat, a ship, a turret or a Walrus bounces off
+  // ($F9EB). Its shields (byte $1E) lose that; when they run out it is wrecked ($FB60), else the
+  // sound $902C. Carry when wrecked.
+  def(0xF920, 'hurt', r => {
+    const ix = r.ix, iy = r.iy, q = P.damage_of({ iy });
+    if (M[at(ix, 0x0D)] === 0x0C) P.bump({ ix, iy });
+    let a = q.a;
+    if (q.cf) {
+      if (q.a === 0x12) a = 0x14;
+      else {
+        const c = P.abs_a({ a: M[0xBD35] }).a >> 2, d = P.abs_a({ a: M[0xBD2C] }).a >> 2;
+        a = (d < c ? c : d) + 0x0A;
+      }
+    }
+    const v = M[at(ix, 0x1E)] - a;
+    if (v < 0) P.wreck({ ix });
+    M[at(ix, 0x1E)] = v & 255;
+    if (v >= 0) P.sfx_902C({});
+    return { cf: v < 0, a: v & 255 };
+  });
+  // damage_of ($FAB5): what the thing at IY does to what it hits, in A: carry for those that
+  // do it by their kind (below 8, a boat or ship: 9; a flare: $12); a turret $0A; a missile
+  // $23; a shot its byte $1A; a bomb or flare from $13 $14; a missile or bomb on the ground $FA;
+  // a Walrus its speed and $0A; anything else flying half its speed and $14.
+  def(0xFAB5, 'damage_of', r => {
+    const iy = r.iy, k = M[at(iy, 0x0D)];
+    if (k < 8) return { a: k, cf: true };
+    if (M[iy] & 8) {
+      if (k === 0x0D) return { a: M[at(iy, 0x1A)], cf: false };
+      if (k === 0x10) return { a: 0x23, cf: false, zf: true };
+      return { a: (P.abs_a({ a: M[at(iy, 0x15)] }).a >> 1) + 0x14, cf: false };
+    }
+    if (k < 0x0F) {
+      if (k === 0x0C) { const v = P.abs_a({ a: M[at(iy, 0x15)] }).a + 0x0A; return { a: v & 255, cf: v > 255 }; }
+      return { a: 9, cf: true };
+    }
+    if (k === 0x0F) return { a: 0x0A, cf: false, zf: true };
+    if (k === 0x12) return { a: 0x12, cf: true, zf: true };
+    if (k > 0x12) return { a: 0x14, cf: false };
+    return { a: 0xFA, cf: false };
+  });
+  // damage_by ($FAA9): the same for IX.
+  def(0xFAA9, 'damage_by', r => Object.assign(P.damage_of({ iy: r.ix }), { iy: r.iy }));
+  // bump ($F9EB): a Walrus at IX meeting a boat, ship, turret or Walrus bounces ($F9FD).
+  def(0xF9EB, 'bump', r => {
+    const k = M[at(r.iy, 0x0D)];
+    if (k === 9 || k === 0x0E || k === 0x0F || k === 0x0C) return P.bounce({ ix: r.ix });
+    return {};
+  });
+  // bounce ($F9FD): the Walrus at IX backs off a step: its speed turned round for one move, then
+  // 8 the other way, wanting 0, not turning, its orders dropped; in direct control the sound
+  // $900F and its weapon lights redrawn.
+  def(0xF9FD, 'bounce', r => {
+    const ix = r.ix, a = (-M[at(ix, 0x15)]) & 255;
+    M[at(ix, 0x15)] = a;
+    P.move({ ix });
+    M[at(ix, 0x15)] = (P.sign({ a }).a * 8) & 255;
+    M[at(ix, 0x17)] = 0; M[at(ix, 0x0C)] = 0;
+    M[at(ix, 0x19)] &= ~0x60;
+    if (M[0xB755] !== 0x0F || w(0xB8F9) !== ix) return {};
+    P.sfx_900F({});
+    const v = M[at(ix, 0x19)];
+    return P.weapon_lights({ a: ((v >> 2) | ((v & 1) << 7)) & 255 });
+  });
+  // hit_fixed ($F566): a thing from kind 9 at IX against one below kind 8 at IY (kind A): a
+  // carrier ($F5C1); the island's gun ($F6FB); a building of the island not yet hidden (bit 1)
+  // and standing (bit 6 of the island's byte 3 or 4 clear), within the size and height its kind
+  // has in the tables at $F5B1 and $F5B9 (an island's drone does not hit them).
+  def(0xF566, 'hit_fixed', r => {
+    const ix = r.ix, iy = r.iy, k = r.a;
+    if (k === 1) return P.hit_carrier({ ix, iy });
+    if (k === 2) return P.hit_gun({ ix, iy });
+    if (M[iy] & 2) return {};
+    const c = (k - 3) & 255, hl = (w(0xB95A) + 3 + (c >= 1 ? 1 : 0)) & 0xFFFF;
+    if (M[hl] & 0x40) return {};
+    M[0xF597] = c;
+    if (!P.near_xz({ iy, bc: P.table_get({ hl: 0xF5B1, a: c }).hl }).cf) return {};
+    const de = P.table_get({ hl: 0xF5B9, a: M[0xF597] }).hl;
+    if (!vgap(w(0xF558), de, 0, de)) return {};
+    if (M[at(ix, 0x0D)] === 0x14) return {};
+    return P.hit_building({ ix, iy });
+  });
+  // hit_gun ($F6FB): the island's gun, below $2F8 and within a reach that grows the lower IX is.
+  def(0xF6FB, 'hit_gun', r => {
+    const h = w(0xF558);
+    let hl = 0x2F8 - h - 1;
+    if (hl < 0) return {};
+    hl = (hl + 0xFA) >> 1;
+    hl = hl + (hl >> 1) + 0x82;
+    if (!P.near_xz({ iy: r.iy, bc: hl & 0xFFFF }).cf) return {};
+    return P.hit_building(r);
+  });
+  // hit_carrier ($F5C1): a thing meeting a carrier. A missile of the carrier's own side, a shot,
+  // or a vehicle just launched passes for its first 4 passes (a vehicle in its first $14); a
+  // Manta or Walrus coming aboard (its bay clear, its deck place lining up) passes too. Within
+  // $3B6 across and below $DE, its place is turned into the carrier's own frame (bank 0, $EB4E):
+  // at the hull (up to $7E) within $16 and $39, or over the deck within $0E and $10 of the
+  // middle, it hits: the enemy's carrier is hurt ($F997); ours loses from one of its systems
+  // ($BB00 on: by where it was hit, or at random over the deck), with a warning when the drive
+  // or the computer is out, and the thing is hurt by it ($F71E).
+  def(0xF5C1, 'hit_carrier', r => {
+    const ix = r.ix, iy = r.iy, k = M[at(ix, 0x0D)];
+    let c = 4, age = true;
+    if (k === 0x10) age = !((M[at(ix, 0x19)] ^ M[at(iy, 0x19)]) & 1);
+    else if (k === 0x0D) age = true;
+    else if (k === 0x0B) {
+      const s = M[at(ix, 0x1A)];
+      if (s === 5) return {};
+      if (s) age = false; else c = 0x14;
+    } else age = false;
+    if (age && M[at(ix, 0x1B)] < c) return {};
+    let bays = null;
+    if (k === 0x0A) bays = [0xBB79, 0xBB6E];
+    else if (k === 0x0C) bays = [0xBB76, 0xBB67];
+    if (bays) {
+      const n = M[at(ix, 0x19)] & 3;
+      if (!M[P.add_a({ hl: bays[0], a: n }).hl]) {
+        const st = M[at(P.table_get({ hl: bays[1], a: n }).hl, 0x1A)];
+        if (st !== 3) {
+          if (st !== 4 || k !== 0x0C || (M[at(ix, 0x19)] & 0x80)) return {};
+        }
+      }
+    }
+    if (!P.near_xz({ iy, bc: 0x3B6 }).cf) return {};
+    const h = w(0xF558);
+    if (0xDE - h - 1 < 0) return {};
+    const high = h > 0x7E;
+    setw(0x79CD, P.trig({ a: (-M[at(iy, 0x0B)]) & 255 }).hl);
+    const e0 = P.diff16({ hl: w(at(ix, 6)), bc: w(at(iy, 6)) }).a;
+    const a0 = P.diff16({ hl: w(at(ix, 1)), bc: w(at(iy, 1)) }).a;
+    const q = P.far(0, 0xEB4E, { a: a0, e: e0 });
+    const l = q.l !== undefined ? q.l : q.hl & 255, e = q.e !== undefined ? q.e : q.de & 255;
+    const abs = v => P.abs_a({ a: v }).a;
+    let hl;
+    if (!high) {
+      if (abs(l) >= 0x16 || abs(e) >= 0x39) return {};
+      if (M[at(iy, 0x19)] & 1) return P.hit_enemy_carrier({ ix, iy });
+      if (abs(e) < 0x0A) hl = 0xBB05;
+      else if (!(e & 0x80) || abs(e) < 0x28) hl = 0xBB00;
+      else hl = 0xBB06;
+    } else {
+      if (abs(l) >= 0x0E || abs((e + 0x19) & 255) >= 0x10) return {};
+      if (M[at(iy, 0x19)] & 1) return P.hit_enemy_carrier({ ix, iy });
+      const a = P.random({}).a;
+      hl = a < 0x32 ? 0xBB07 : P.add_a({ hl: 0xBB01, a: a & 3 }).hl;
+    }
+    const d = P.damage_by({ ix, iy });
+    const c2 = d.cf ? (d.a === 0x12 ? 8 : 2) : d.a >> 1;
+    const v = M[hl] - c2;
+    M[hl] = v < 0 ? 0 : v;
+    if (!M[0xBB00] || !M[0xBB02]) P.message_hold({ hl: 0xE1D1 });
+    return P.hit_building({ ix, iy });
+  });
+  // diff16 ($FA3E): HL less BC, sixteenths, as a byte.
+  def(0xFA3E, 'diff16', r => ({ a: (((r.hl - r.bc) & 0xFFFF) >> 4) & 255 }));
+  // hit_enemy_carrier ($F997): the enemy's carrier hit (a vehicle launching or coming aboard
+  // passes): a Walrus bounces off and loses $0A, anything else explodes; the carrier loses half
+  // of what it was worth ($1E for a flare, an eighth of its shields for a thing hurt by its
+  // kind) and 1, and is destroyed when that is more than it has ($FB00), else 25 points.
+  def(0xF997, 'hit_enemy_carrier', r => {
+    const ix = r.ix, iy = r.iy;
+    if (M[at(ix, 0x0D)] === 0x0B) { const s = M[at(ix, 0x1A)]; if (!s || s === 5) return {}; }
+    const q = P.damage_by({ ix, iy });
+    let lost = M[at(ix, 0x0D)] !== 0x0C;
+    if (!lost) {
+      P.bounce({ ix });
+      const v = M[at(ix, 0x1E)] - 0x0A;
+      M[at(ix, 0x1E)] = v & 255;
+      lost = v < 0;
+    }
+    if (lost) P.explode({ ix });
+    let a = q.a;
+    if (q.cf) a = q.a === 0x12 ? 0x1E : M[at(ix, 0x1E)] >> 3;
+    const c = (a >> 1) + 1, v = M[at(iy, 0x1E)] - c;
+    M[at(iy, 0x1E)] = v & 255;
+    if (v < 0) return P.destroyed({ ix, iy });
+    return P.score_count({ hl: 0x19 });
+  });
+  // hit_building ($F71E): IX has run into IY. A Walrus loses what it is worth, or against a carrier
+  // the most of that, half the carrier's speed and $14, and half its turning and $0F, and bounces
+  // off ($F9FD); anything else, or a Walrus with nothing left, explodes and ends the loop. IY then:
+  // a building (kind 3 on) whose island byte has bit 7 clear loses from its count by an eighth of
+  // that, falling when it runs out (100 points, and for the command centre 900 more and its
+  // countdown); otherwise its shields go down (10 points), and it is destroyed when they run out.
+  // A Walrus that drives into an enemy command centre from the right side and close enough takes
+  // the island ($F84A).
+  def(0xF71E, 'hit_building', r => {
+    const ix = r.ix, iy = r.iy, q = P.damage_by({ ix, iy });
+    let escape = false;
+    if (M[at(ix, 0x0D)] === 0x0C) {
+      const c = q.a;
+      let a = c;
+      if (M[at(iy, 0x0D)] === 1) {
+        const abs = v => P.abs_a({ a: v }).a;
+        if (abs((M[at(ix, 0x0B)] - M[at(iy, 0x0B)]) & 255) >= 0x28 || abs((M[at(ix, 0x15)] - M[at(iy, 0x15)]) & 255) >= 0x12) {
+          let m = (abs(M[at(iy, 0x15)]) >> 1) + 0x14;
+          if (m < c) m = c;
+          const t = (abs(M[at(iy, 0x0C)]) >> 1) + 0x0F;
+          a = t >= m ? t : m;
+        }
+      }
+      P.bounce({ ix });
+      const v = M[at(ix, 0x1E)] - a;
+      M[at(ix, 0x1E)] = v & 255;
+      if (v < 0) escape = true;
+    } else escape = true;
+    if (escape) P.explode({ ix });
+    const out = x => Object.assign({}, x || {}, escape ? { escape: true, iy } : {});
+    const k = M[at(iy, 0x0D)];
+    if (k < 3) return out();
+    const hl = (w(0xB95A) + 3 + (k >= 4 ? 1 : 0)) & 0xFFFF;
+    if (!(M[hl] & 0x80)) {
+      const c = M[hl] & 0x0F;
+      P.island_alarm({});
+      const a = q.cf ? 0x14 : q.a, b = ((a >> 4) & 0x0F) + 1;
+      if (c > b) {
+        M[hl] = (M[hl] - b) & 255;
+        return out(P.score_add({ hl: 0x32 }));
+      }
+      M[hl] = (M[hl] & 0x70) | 0x40;
+      P.score_add({ hl: 0x64 });
+      if (k !== 3) return out();
+      P.timer_start({ a: M[0xB908], de: 0xAE69, hl: 0xBB2C });
+      P.score_add({ hl: 0x384 });
+      return out(P.building_down({ iy }));
+    }
+    let a = q.a;
+    if (q.cf) {
+      a = 0x14;
+      if (k === 3 && P.abs_a({ a: (M[at(ix, 0x0B)] - 0xC0) & 255 }).a < 8) {
+        let d = w(at(ix, 6)) - w(at(iy, 6)) - 1;
+        const c1 = d < 0 ? 1 : 0;
+        d &= 0xFFFF;
+        if (d & 0x8000) d = (-d) & 0xFFFF;
+        if (d - 0x50 - c1 < 0) {
+          const isl = (w(0xB95A) & 0xFF00) | ((w(0xB95A) + 2) & 255);
+          if (M[isl] & 2) return out(P.walrus_takes({}));
+        }
+      }
+    }
+    const v = M[at(iy, 0x1E)] - a;
+    if (v >= 0) { M[at(iy, 0x1E)] = v; return out(P.score_add({ hl: 0x0A })); }
+    P.island_alarm({});
+    if (k === 3) P.timer_start({ a: M[0xB908], de: 0xAE69, hl: 0xBB2C });
+    return out(P.destroyed({ ix, iy }));
+  });
+  // walrus_takes ($F84A): the island the Walrus is at is ours: its countdown ($BB2F) started, 750
+  // points, its byte 2 marked ours, byte 3 bit 4 set, and by its use its entry at $BA00 set; with
+  // every island ours (bank 7, $CAF3) the end ($EEF3).
+  def(0xF84A, 'walrus_takes', () => {
+    P.timer_start({ a: M[0xB908], de: 0xAE9D, hl: 0xBB2F });
+    P.score_count({ hl: 0x2EE });
+    const b = w(0xB95A), hl = (b & 0xFF00) | ((b + 2) & 255);
+    const a = (M[hl] & 0x78) | 0x81;
+    M[hl] = a;
+    M[(hl & 0xFF00) | ((hl + 1) & 255)] |= 0x10;
+    const c = (((a >> 5) & 3) - 1) & 255;
+    if (c) {
+      const e = 0xBA00 | ((M[0xB908] * 4) & 255);
+      M[e] = 0x81;
+      const f = 0xBA00 | ((e + 2) & 255);
+      M[f] &= 0x7F;
+      if (c & 1) M[f] |= 0x80;
+    }
+    if (P.far(7, 0xCAF3, {}).a !== 0x20) return {};
+    P.score_count({ hl: 0x2710 });
+    return P.message_hold({ hl: 0xE127 });
+  });
+  // island_alarm ($FA93): the island's entry at $BA00 (bit 7) and its byte 5 (bit 5) cleared.
+  def(0xFA93, 'island_alarm', () => {
+    M[0xBA00 | ((M[0xB908] * 4) & 255)] &= 0x7F;
+    const b = w(0xB95A);
+    M[(b & 0xFF00) | ((b + 5) & 255)] &= ~0x20;
+    return {};
+  });
+  // destroyed ($FB00): the thing at IY destroyed: the sound $9034, its score (bank 3) and its
+  // debris; a carrier or the gun gone with the message at $B063; a building: the island's alarm,
+  // the command centre fallen ($FB3A), any other building's byte 4 $50.
+  def(0xFB00, 'destroyed', r => {
+    const iy = r.iy;
+    P.sfx_9034({});
+    P.far(3, 0xC3AF, { ix: iy });
+    P.debris_throw({ ix: iy });
+    const k = M[at(iy, 0x0D)];
+    if (k < 3) { M[iy] &= ~1; return P.message({ hl: 0xB063 }); }
+    P.island_alarm({});
+    if (k === 3) return P.building_down({ iy });
+    const b = w(0xB95A);
+    M[(b & 0xFF00) | ((b + 4) & 255)] = 0x50;
+    return {};
+  });
+  // building_down ($FB3A): the command centre down: hidden (bit 1), a warning when the island was
+  // ours ($E1E1), its byte 2 use 4 and byte 3 bit 6 set.
+  def(0xFB3A, 'building_down', r => {
+    M[r.iy] |= 2;
+    const b = w(0xB95A), hl = (b & 0xFF00) | ((b + 2) & 255);
+    if ((M[hl] & 0xE1) === 0x81) P.message_hold({ hl: 0xE1E1 });
+    M[hl] = (M[hl] & 0xF8) | 4;
+    const h3 = (hl & 0xFF00) | ((hl + 1) & 255);
+    M[h3] = (M[h3] & 0x20) | 0x40;
+    return {};
+  });
+  // carrier_watch ($FA4F): the enemy carrier (kind 1, byte $19 bit 0): bit 4 of byte $1D set
+  // while our carrier is within $7530 (unless bit 0 is set), bank 7's turn ($CB2F), and with its
+  // shields below $32, $82 or $FA by bits 1 to 3 of byte $1D, state 6.
+  def(0xFA4F, 'carrier_watch', r => {
+    const ix = r.ix;
+    if (r.a !== 1 || !(M[at(ix, 0x19)] & 1)) return {};
+    if (!(M[at(ix, 0x1D)] & 1)) {
+      const near = P.near_carrier_x({ ix, hl: 0x7530 }).cf;
+      M[at(ix, 0x1D)] &= ~0x10;
+      if (!near) return {};
+      M[at(ix, 0x1D)] |= 0x10;
+    }
+    const q = P.far(7, 0xCB2F, { ix });
+    const a = M[at(ix, 0x1E)], f = M[at(ix, 0x1D)];
+    const out = { iy: q.iy };
+    if (!(f & 2)) return out;
+    if (a >= 0x32) {
+      if (!(f & 4)) return out;
+      if (a >= 0x82) {
+        if (!(f & 8)) return out;
+        if (a >= 0xFA) return out;
+      }
+    }
+    M[at(ix, 0x1A)] = 6;
+    return out;
   });
 
   // vehicle_halt ($D326): the thing at IX told to stop: bits 6 and 5 of byte $19 set, bit 4

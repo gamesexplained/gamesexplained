@@ -248,4 +248,34 @@ run({ name: 'drone_turn', setup: kindSetup(0x14, (S, rnd, ix) => {
   S.M[ix + 9] = rnd(3) ? (rnd(0x30) - 0x18) & 255 : rnd(256); S.M[ix + 0x0C] = rnd(3) ? (rnd(0x20) - 0x10) & 255 : rnd(256);
   S.M[ix + 0x15] = rnd(0x80);
 }) });
+// collisions: a thing among others crowded about it, of all kinds and both sides
+const crowdSetup = (S, rnd) => {
+  const n = 5 + rnd(19), ix = 0xBD00 + 0x20 * n;
+  S.regs.ix = ix; S.M[0xC834] = n;
+  const kinds = [1, 2, 3, 4, 5, 6, 7, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 8];
+  const near = (t, from, spread) => {
+    for (let i = 0; i < 8; i++) S.M[t + 1 + i] = S.M[from + 1 + i];
+    put24(S, t + 1, (S.M[t + 1] | S.M[t + 2] << 8 | S.M[t + 3] << 16) + rnd(2 * spread + 1) - spread);
+    put24(S, t + 6, (S.M[t + 6] | S.M[t + 7] << 8 | S.M[t + 8] << 16) + rnd(2 * spread + 1) - spread);
+    S.M[t + 4] = rnd(256); S.M[t + 5] = rnd(3) ? 0 : rnd(4);
+  };
+  const base = [0xBD20, 0xBD80, 0xBD40, 0xBD60][rnd(4)];
+  S.M[ix] = 1 | (rnd(2) ? 8 : 0); S.M[ix + 0x0D] = kinds[7 + rnd(12)];
+  for (const k of [9, 0x0B, 0x0C, 0x15, 0x17, 0x19, 0x1A, 0x1B, 0x1D, 0x1E]) S.M[ix + k] = rnd(256);
+  if (rnd(2)) S.M[ix + 0x1D] &= 0x3F;
+  near(ix, base, [0x40, 0x100, 0x400][rnd(3)]);
+  for (let t = 0xBD20; t < ix; t += 0x20) {
+    if (rnd(3) === 0) continue;
+    if (t >= 0xBDA0) { S.M[t] = rnd(4) ? 1 | (rnd(2) ? 8 : 0) | (rnd(4) ? 0 : 2) : 0; S.M[t + 0x0D] = kinds[rnd(kinds.length)]; }
+    for (const k of [0x0B, 0x0C, 0x15, 0x19, 0x1A, 0x1B, 0x1E]) if (rnd(2)) S.M[t + k] = rnd(256);
+    S.M[t + 0x1D] = rnd(3) ? 0 : rnd(256);
+    if (rnd(2)) near(t, ix, [0x20, 0x80, 0x300][rnd(3)]);
+  }
+  const isl = 0xBC00 + 8 * rnd(32); S.M[0xB95A] = isl & 255; S.M[0xB95B] = 0xBC;
+  for (let i = 2; i < 6; i++) if (rnd(2)) S.M[isl + i] = rnd(256);
+  S.M[0xB908] = rnd(32); S.M[0xBB00 + rnd(8)] = rnd(3) ? rnd(256) : 0;
+  S.M[0xB755] = rnd(2) ? 0x0F : 0x12; if (rnd(2)) S.M[0xB8F9] = ix & 255, S.M[0xB8FA] = ix >> 8;
+};
+run({ name: 'collide', setup: crowdSetup });
+run({ name: 'explode', setup: kindSetup(0x10, (S, rnd, ix) => { S.M[ix + 0x0D] = rnd(0x15); }) });
 process.exitCode = bad ? 1 : 0;
