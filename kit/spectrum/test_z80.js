@@ -15,7 +15,8 @@
 // - the ED group (NEG, RETN, RETI, IM 0/1/2, LD A,I, LD A,R, RLD, RRD);
 // - DI/EI and the EI interrupt-enable latch, HALT, and the R register's once-per-opcode-fetch
 //   increment (bit 7 frozen, wrapping at $7F) across DD/FD, CB and ED prefixes;
-// - the true machine T-states for a curated set of instructions, and the undefined ED opcodes.
+// - the true machine T-states for a curated set of instructions, and the undefined ED opcodes, which
+//   stop the run, or with edNop run as two no-ops.
 // Run: node kit/spectrum/test_z80.js
 // This is the fast, network-free guard. The exhaustive check against SingleStepTests/z80 (which
 // needs the vectors downloaded) is kit/spectrum/check_z80.js.
@@ -498,8 +499,24 @@ const AF = c => (c.a << 8) | c.f;
   }
 }
 
-// --- undefined ED opcodes stop the run ----------------------------------------------------------
+// --- undefined ED opcodes stop the run, or with edNop run as two no-ops ---------------------------
 throws('ED $00 is undefined', [0xED, 0x00], /undefined ED opcode/);
+for (const op of [0x00, 0x3F, 0x80, 0xA4, 0xBF, 0xDD, 0xFF]) {
+  const regs = { a: 0x12, f: 0xD7, b: 0x34, c: 0x56, h: 0x78, l: 0x9A, ix: 0x1234, sp: 0x2000, r: 0x7F };
+  const c = one([0xED, op], regs, undefined, { edNop: true });
+  expect('edNop: ED $' + op.toString(16).toUpperCase().padStart(2, '0') + ' is two no-ops',
+    { pc: c.pc, t: c.t, r: c.r, a: c.a, f: c.f, b: c.b, c: c.c, h: c.h, l: c.l, ix: c.ix, sp: c.sp, q: c.q },
+    { pc: 0x1002, t: 8, r: 0x01, a: 0x12, f: 0xD7, b: 0x34, c: 0x56, h: 0x78, l: 0x9A, ix: 0x1234, sp: 0x2000, q: 0 });
+}
+{
+  // ED DD then LD H,A: the DD is the undefined instruction's second byte, never a prefix for the next one
+  const mem = new Uint8Array(0x10000);
+  mem.set([0xED, 0xDD, 0x67], 0x1000);
+  const c = new CPU(mem, { edNop: true });
+  c.setRegs({ pc: 0x1000, a: 0xFE, h: 0x00, ix: 0x0000 });
+  c.step(); c.step();
+  expect('edNop: ED DD, LD H,A', { pc: c.pc, h: c.h, ix: c.ix, t: c.tstates }, { pc: 0x1003, h: 0xFE, ix: 0x0000, t: 12 });
+}
 
 console.log(bad ? `FAILED ${bad} of ${runs}` : `all ${runs} Z80 simulator checks pass`);
 process.exit(bad ? 1 : 0);

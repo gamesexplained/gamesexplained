@@ -9,7 +9,9 @@
 // The run. The kit's machine (machine.js) is switched on with the whole ROM, read from the emulator's
 // own file, and left to print its copyright line (or the 128's menu); then keys type LOAD "" (or
 // ENTER) and the tape plays, as a TZX player plays it (the same signal() the page uses, its T-states
-// scaled to the 128's clock). The run is cut into stretches:
+// scaled to the 128's clock). Here and on the page the processor runs an undefined ED instruction as
+// two no-ops, as the chip does (z80.js, edNop), since a protected loader may run one on purpose. The
+// run is cut into stretches:
 // - live: from each time the program counter reaches a --live address to the stop address given with
 //   it, or to the end. The page runs these on its own machine, the loader's code itself, so the builder
 //   records only how each begins: the registers, and the bytes of memory the stretch reads before it
@@ -114,7 +116,7 @@ function main(argv) {
   // The whole-ROM run.
   const rom = new Uint8Array(fs.readFileSync(args.rom));
   if (rom.length !== (m128 ? 0x8000 : 0x4000)) { console.error(`${args.rom}: ${rom.length} bytes; a ${args.model}K ROM is ${m128 ? 32768 : 16384}`); return 2; }
-  const m = new Machine({ ram: new Uint8Array(0x10000), rom: rom.slice(), regs: { pc: 0 }, model: args.model }), cpu = m.cpu, FRAME = m.FRAME;
+  const m = new Machine({ ram: new Uint8Array(0x10000), rom: rom.slice(), regs: { pc: 0 }, model: args.model, edNop: true }), cpu = m.cpu, FRAME = m.FRAME;
   let tapeAt = Infinity, edge = 0;
   const level = (t) => { t -= tapeAt; if (t < 0) return 0; while (edge < edges.length && edges[edge] <= t) edge++; return edge & 1; };
   // Where an address goes: on the 128, a bank's number times $4000 plus the offset in it, and for the
