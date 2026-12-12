@@ -1,0 +1,902 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.zx-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}
+.mf-pic{width:100%;max-width:672px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}
+.mf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-family:var(--fm);font-size:13px}
+.mf-bar button{padding:5px 10px}
+.mf-bar select,.mf-bar input{font-size:13px;padding-top:4px;padding-bottom:4px;padding-left:6px}
+.mf-bar label{max-width:100%}
+.mf-in{width:100%;font-size:15px;padding:8px 10px}
+.mf-words{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.mf-word{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:var(--fm);font-size:13px;background:var(--surface-2)}
+.mf-word b{font-size:15px}
+.mf-word.miss{opacity:.65}
+.mf-bytes{font-family:var(--fm);font-size:12.5px;line-height:1.9;word-break:break-all}
+.mf-bytes span{display:inline-block;padding:0 3px;margin:1px;border-radius:3px;background:var(--surface-2)}
+.mf-bytes span.tok{background:var(--hl)}
+.mf-bytes span.ctl{background:#dfe7f4}
+.mf-text{font-family:var(--fm);font-size:13px;white-space:pre-wrap;margin-top:12px}
+.mf-text mark{background:var(--hl);padding:0 1px}
+table.mf{border-collapse:collapse;font-size:15px;margin:14px 0}
+table.mf th,table.mf td{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}
+table.mf td.n,table.mf th.n{text-align:right}
+.mf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mf-grid figure{margin:0}
+.mf-grid figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.mf-grid canvas{width:100%;image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+.mf-exits{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-family:var(--fm);font-size:13px}
+.mf-log{font-family:var(--fm);font-size:13px;background:#101216;color:#e9e7e1;border-radius:6px;padding:10px 12px;height:220px;overflow:auto;margin:12px 0}
+.mf-log .me{color:#9fd0ff}
+.mf-log .note{color:#a9adb5;font-style:italic}
+.mf-places{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.mf-places figure{scroll-margin-top:80px}
+.mf-places figure:target{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+.mf-exits a{font-size:12.5px}
+.mf-places details{margin-top:6px}
+.mf-places .mf-text{font-size:12px}
+.mf-scroll{overflow-x:auto;max-width:100%}
+.mf-bar select{max-width:min(100%,34em)}
+.mf-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mf-two figure{margin:0}
+.mf-two figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-top:4px}
+.mf-bytes span{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.35;padding:2px 4px}
+.mf-bytes span i{font-style:normal}
+.mf-bytes span b{font-weight:400;color:var(--ink-soft);font-size:11.5px;white-space:pre}
+.mf-text u{text-decoration-color:var(--amber);text-underline-offset:3px}
+.mf-phrase{border-top:1px solid var(--line-soft);padding-top:6px;margin-top:10px}
+.mf-phrase .mf-words{margin-top:6px}
+.mf-sent{font-family:var(--fm);font-size:13px;margin:8px 0 0}
+.mf-entries{margin-top:12px}
+.mf-entry{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--surface-2)}
+.mf-eh{font-family:var(--fm);font-size:12px;color:var(--ink-mute)}
+.mf-cds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mf-cds span{font-family:var(--fm);font-size:12.5px;padding:1px 6px;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.mf-cds span.cond{background:#dfe7f4;border-color:#b9c9e6}
+.mf-msg{font-size:13.5px;color:var(--ink-soft);margin-top:6px}
+@media (max-width:600px){.mf-two{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">A text adventure that came with a novel, in four parts on one tape. On a 48K Spectrum, 35 of the 36 places in part 2 show a picture from part 1, and <a href="discoveries.html#why-me">typing WHY ME gets past the question about the book</a>.</p>
+</header>
+<main class="wrap">
+<section id="game">
+  <p class="fig">01 · The game</p>
+  <h2 class="t">Robin wakes up on a heap of rubble in a ruined city</h2>
+  <p class="lede">You guide Robin, an eleven-year-old boy with psychic powers, through a city that a war has destroyed. Each place has a description, and many places have a picture above it.</p>
+  <div class="plate">
+    <canvas class="zx-cv" id="mf-scr" width="256" height="192" role="img" aria-label="The Spectrum's screen when Robin arrives at a place: a picture in a frame at the top, and the place's description below it"></canvas>
+    <div class="mf-bar">
+      <label>Part <select id="mf-part"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>Place <select id="mf-place"></select></label>
+      <button type="button" id="mf-m48" aria-pressed="true">48K</button><button type="button" id="mf-m128" aria-pressed="false">128K</button>
+      <button type="button" id="mf-verbose" aria-pressed="true">VERBOSE</button><button type="button" id="mf-brief" aria-pressed="false">BRIEF</button>
+    </div>
+    <p class="cap" id="mf-scr-cap">The screen as Robin arrives at a place: the frame, the place's picture, and the start of its description in the game's own font, which is six pixels wide.</p>
+  </div>
+  <p>Abstract Concepts made the game in 1988 from Anna Popkess's novel <i>Mindfighter</i>, which came in the box. Robin wakes up on a mound of shattered concrete. The last thing he remembers is going to sleep in his room at home. You type what he does when the game asks "What now?", for example <code>EXAMINE ME</code> or <code>NORTH</code>. If you press ENTER on an empty line, a screen of icons appears. On that screen you choose a command or a setting with the cursor keys.</p>
+  <p>The story has four parts. The game loads each part from the tape when Robin reaches it. Everything that Robin did in one part goes with him into the next part. Parts 2 to 4 start with a question about a word in the novel, and <a href="discoveries.html#why-me">typing WHY ME gets past it</a>. <code>BRIEF</code> makes the game print only a place's name, and <code>VERBOSE</code> makes it print the whole description.</p>
+</section>
+<section id="pictures">
+  <p class="fig">02 · The pictures</p>
+  <h2 class="t">On the 48K, 67 places show the Viewpoint's picture in place of their own</h2>
+  <p class="lede">Each part brings a few pictures with it, and the 128K loads more pictures into a second bank of memory. When a place's picture is not in memory, the game shows picture 1. Picture 1 is the Viewpoint, the mound of concrete slabs where part 1 starts.</p>
+  <div class="plate">
+    <div class="mf-two"><figure><canvas class="zx-cv" id="mf-cmp48" width="256" height="192" role="img" aria-label="The place's screen on the 48K"></canvas><figcaption>48K</figcaption></figure><figure><canvas class="zx-cv" id="mf-cmp128" width="256" height="192" role="img" aria-label="The same place's screen on the 128K"></canvas><figcaption>128K</figcaption></figure></div>
+    <div class="mf-bar"><label>Place <select id="mf-cmp"></select></label></div>
+    <p class="cap" id="mf-cmp-cap">One place on both machines. The list holds the 67 places that show picture 1 on the 48K in place of their own.</p>
+  </div>
+  <div class="mf-scroll"><table class="mf">
+    <thead><tr><th>Part</th><th class="n">Places with a description</th><th class="n">Their own picture on the 48K</th><th class="n">Picture 1 in place of their own</th><th>Pictures in the part</th><th>Extra pictures for the 128K</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="n">45</td><td class="n">20</td><td class="n">25</td><td>1</td><td>2, 3, 4, 6, 7</td></tr>
+      <tr><td>2</td><td class="n">36</td><td class="n">1</td><td class="n">35</td><td>1</td><td>6, 8, 9, 10, 11</td></tr>
+      <tr><td>3</td><td class="n">16</td><td class="n">9</td><td class="n">7</td><td>1, 16, 6</td><td>4, 5, 7, 12, 13, 14</td></tr>
+      <tr><td>4</td><td class="n">10</td><td class="n">10</td><td class="n">0</td><td>1, 6, 12</td><td>none</td></tr>
+    </tbody>
+  </table></div>
+  <p>A table in the engine gives each place a picture number (<code>$6BA4</code>, one byte for each place). The table is the same in every part. When Robin arrives at a place, <code>PIC_PLACE</code> (<code>$8647</code>) asks <code>PIC_DECODE</code> (<code>$86CB</code>) for that picture. <code>PIC_DECODE</code> searches the part's own list of pictures. On the 128K it also searches the extra pictures at <code>$C000</code> in memory bank 1. When it finds nothing, <code>PIC_PLACE</code> asks again for picture 1, which every part carries. On the 128K every place finds its own picture. On the 48K, 67 places find only picture 1. In part 2, the other places ask for pictures 6 and 8 to 11, and only the 128K's file for part 2 has them.</p>
+  <div class="plate">
+    <canvas class="mf-pic" id="mf-pic" width="224" height="64" role="img" aria-label="One of the game's pictures, 224 by 64 pixels"></canvas>
+    <div class="mf-bar">
+      <label>Picture <select id="mf-pics"></select></label>
+      <button type="button" id="mf-stored" aria-pressed="false">As stored</button><button type="button" id="mf-drawn" aria-pressed="true">As drawn</button>
+      <button type="button" id="mf-slide">Slide it in</button>
+    </div>
+    <p class="cap" id="mf-pic-cap">Each picture is 224 by 64 pixels in one colour on black. "As stored" shows every second line backwards, as the data holds it. "Slide it in" shows the eight steps of the slide from the picture shown before, slowed down. The game does one step each frame, so the slide takes about a sixth of a second.</p>
+  </div>
+  <p>Fourteen of the fifteen pictures are packed. The header of each picture names up to four "marker" bytes. A byte that is not a marker is copied as it is. A marker byte is followed by a count, and the marker is repeated to make that many bytes. In the data, every second line runs from right to left, so the unpacker (<code>PIC_SEARCH</code>, <code>$86E2</code>) turns those lines round. Black and solid blocks pack well: picture 1 takes 1,085 bytes in place of 1,792. Picture 10 names no marker bytes, so the unpacker copies its 1,792 bytes as they are, and with its header it takes 1,800.</p>
+  <p>The new picture slides in over eight frames (<code>SLIDE</code>, <code>$8686</code>). Each frame moves every byte of the old picture one pixel to the left, and brings in one bit of the new picture's byte at the right. After eight frames, every block of eight pixels shows the new picture.</p>
+</section>
+<section id="text">
+  <p class="fig">03 · The text</p>
+  <h2 class="t">Every byte of text is stored with its bits turned over</h2>
+  <p class="lede">The game stores its text with each byte inverted: every 0 bit becomes 1 and every 1 bit becomes 0. After the inversion, a byte of $80 or more stands for a common word or a part of a word.</p>
+  <div class="plate">
+    <div class="mf-bar">
+      <label>Part <select id="mf-tpart"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>Text <select id="mf-tkind"><option value="place">a place</option><option value="message">a message</option><option value="sysmess">a system message</option><option value="object">an object</option></select></label>
+      <label>Number <select id="mf-tnum"></select></label>
+    </div>
+    <div class="mf-bytes" id="mf-bytes"></div>
+    <div class="mf-text" id="mf-text"></div>
+    <p class="cap">The first 64 bytes of the text as the part stores them. Under each byte is what it stands for after the inversion: a character or, in yellow, a token's string, with · for a space. A blue byte is one of the marks that the next paragraph describes. In the text below, the underlined letters came from tokens, and a yellow mark shows where a place's name ends in BRIEF mode, or where the object's name goes.</p>
+  </div>
+  <p><code>PRINT_TEXT</code> (<code>$7E51</code>) reads a text one byte at a time and inverts each byte. A byte that inverts to <code>$0A</code> ends the text. A byte from <code>$80</code> up is a token: token <code>$80</code> + k is string k + 1 of the token table whose address is in the part's header (<code>$9609</code>). The last letter of each string has bit 7 set. Two characters have special meanings, and the header names them too. The character <code>@</code> turns bold on and off (<code>$9603</code>). The character <code>_</code> stands for the name of the object that the sentence is about (<code>$9602</code>). In a place's description, the first new line ends the text in <code>BRIEF</code> mode. In <code>VERBOSE</code> mode the game prints a space there. Every later new line starts a new line on the screen.</p>
+  <p>The characters go to a word wrap. The wrap holds each word back until a space arrives. If the word does not fit on the line, the wrap starts a new line (<code>FLUSH_WORD</code>, <code>$8318</code>). Each letter of the font is six pixels wide, so 40 letters fit on a line of 256 pixels. The Spectrum's own font fits 32. The bold letters are a second copy of the font with thicker upright strokes (<code>$637C</code>).</p>
+</section>
+<section id="words">
+  <p class="fig">04 · The words</p>
+  <h2 class="t">The game reads only the first five letters of each word</h2>
+  <p class="lede">Type a command to see how the game reads each word and puts the words together into sentences. Two words that start with the same five letters are the same word to the game.</p>
+  <div class="plate">
+    <input class="mf-in" id="mf-type" value="examine the cobwebs then go north" aria-label="A command for the game to read" spellcheck="false" autocomplete="off">
+    <div class="mf-bar"><label>Part <select id="mf-wpart"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+    <div class="mf-words" id="mf-words"></div>
+    <p class="cap">Each phrase of the line, with each word as <code>WORD</code> (<code>$7925</code>) reads it: its first five letters or digits, looked up in the part's vocabulary. The number is what the story compares. A faded word is not in the vocabulary, or is one that the sentence has no room for, and the game passes over it. Under each phrase is the sentence that the parser makes of it, one turn each.</p>
+  </div>
+  <p>Each word in the vocabulary takes seven bytes: five letters (inverted, like the text), a number and a type. The types are verb, adverb, noun, adjective, preposition, conjunction and pronoun. Words with the same meaning have the same number, so <code>GET</code> and <code>TAKE</code> are both verb 20. Part 1 knows 180 words, part 2 knows 224, part 3 knows 245 and part 4 knows 242.</p>
+  <p>The parser (<code>PARSE_FROM</code>, <code>$77A9</code>) puts each word that it knows into its place in the sentence: a verb, an adverb, a noun and its adjective, a preposition, and a second noun and its adjective. A conjunction (<code>AND</code> or <code>THEN</code>) or a punctuation mark ends a phrase. A phrase without a verb takes the verb of the phrase before it on the same line, so <code>GET THE KEY AND THE KNIFE</code> gets both. In a phrase with no verb, a direction (a noun or a preposition numbered below 20) becomes the verb: <code>NORTH</code> is noun 2, and the phrase <code>NORTH</code> has verb 2, which moves Robin north. A phrase with no verb and no noun is not understood, and the game drops the rest of the line. <code>IT</code> and <code>THEM</code> stand for the last object that the parser remembered (<code>REMEMBER_IT</code>, <code>$786A</code>).</p>
+</section>
+<section id="turn">
+  <p class="fig">05 · A turn</p>
+  <h2 class="t">The story is a program of numbered processes, and process 0 answers each sentence</h2>
+  <p class="lede">The engine knows nothing about Robin or the city. Everything that happens in the story comes from processes in the part's data: lists of entries that the engine runs. Each entry names a verb and a noun, and holds a list of condacts, the steps of the story's own program.</p>
+  <div class="plate">
+    <input class="mf-in" id="mf-tline" value="drink the water" aria-label="A command for the story to answer" spellcheck="false" autocomplete="off">
+    <div class="mf-bar"><label>Part <select id="mf-tpart2"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+    <div class="mf-entries" id="mf-entries"></div>
+    <p class="cap">The first sentence of the line, and the entries of process 0 that match it, in the order that the engine tries them. A blue condact is a condition, and every other condact is an action. The text of each message is under the entry that prints it. Whether a condition holds depends on the moment in the game, so the box shows every entry that the words match.</p>
+  </div>
+  <p>A condact is either a condition or an action. A condition such as <code>AT 5</code> (Robin is at place 5) or <code>ZERO 59</code> (flag 59 is 0) tests the game's state, and an action such as <code>MESSAGE 39</code>, <code>GET 30</code> or <code>PLUS 175 20</code> changes it. The game keeps its state in 256 flags of one byte each and in the places of the objects. Flag 38 is Robin's place, and flags 33 and 34 hold the sentence's verb and noun.</p>
+  <p>The engine runs an entry's condacts from the left. When a condition fails, the rest of that entry is skipped, and the engine goes on to the next entry whose verb and noun match the sentence (<code>RUN_PROCESS</code>). The number 255 in an entry matches any word. <code>DONE</code> ends the process. If no entry of process 0 did anything, the engine looks in the place's exits for the verb, and moves Robin when it finds one (<code>CONNECTION</code>, <code>$7765</code>). With no exit either, it prints a system message: number 8, "That wasn't possible.", for a verb that is not a direction.</p>
+  <p>A turn runs three processes. Process 1 runs after the game describes a place, and process 2 runs at the start of every turn: there, among other things, the other characters act. Then the engine waits for a line, and process 0 answers each sentence of it (<code>TURN_SENTENCE</code>, <code>$6EB3</code>). An action such as <code>PROCESS 64</code> runs another process, so the story can share its work between processes. Part 1 has 77 processes, and its process 0 has 40 entries.</p>
+</section>
+<section id="parts">
+  <p class="fig">06 · The four parts</p>
+  <h2 class="t">Each part replaces the story in memory, and Robin keeps everything</h2>
+  <p class="lede">The engine stays in memory for the whole game. Each part is a database of about 27 KB, and the game loads it over the last part at <code>$9600</code>.</p>
+  <div class="mf-scroll"><table class="mf">
+    <thead><tr><th>Part</th><th>Tape file</th><th class="n">Bytes</th><th class="n">Words</th><th class="n">Messages</th><th class="n">System messages</th><th>128K file</th><th class="n">Bytes</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>MINDF000.A</code></td><td class="n">27,044</td><td class="n">180</td><td class="n">165</td><td class="n">184</td><td><code>MINDF000.B</code></td><td class="n">5,715</td></tr>
+      <tr><td>2</td><td><code>MINDF001.A</code></td><td class="n">27,033</td><td class="n">224</td><td class="n">186</td><td class="n">176</td><td><code>MINDF001.B</code></td><td class="n">6,103</td></tr>
+      <tr><td>3</td><td><code>MINDF002.A</code></td><td class="n">26,611</td><td class="n">245</td><td class="n">165</td><td class="n">184</td><td><code>MINDF002.B</code></td><td class="n">9,080</td></tr>
+      <tr><td>4</td><td><code>MINDF003.A</code></td><td class="n">26,746</td><td class="n">242</td><td class="n">165</td><td class="n">185</td><td><code>MINDF003.B</code></td><td class="n">1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every part has room for 145 places and 135 objects. Each part describes only its own places, and the other places have empty descriptions. A part ends when its story runs the condact <code>PART</code>. (A condact is one step of the story's own program, a condition or an action.) <code>PART</code> (<code>$7487</code>) puts the number of the new part in flag 58, and <code>PART_LOAD</code> (<code>$7C70</code>) loads that part from the tape. Then the turn continues. The 256 flags and the positions of the objects do not change, so the new part starts with everything that Robin did in the last part. On the 128K, <code>PART_LOAD</code> also loads the part's <code>.B</code> file of extra pictures into memory bank 1. Part 4's <code>.B</code> file is one byte: the end of an empty list.</p>
+  <p>A saved position holds 512 bytes: the flags and the objects (<code>A_RAMSAVE</code>, <code>$7B84</code>). Flag 58 is one of the flags, so the position knows its part. If you load a position from part 3 while you play part 1, the game loads part 3 from the tape. On the 128K, <code>OOPS</code> takes back the last turn. The game keeps the positions of the last 32 turns in memory bank 3 (<code>OOP_SAVE</code>, <code>$7A70</code>). On the 48K, <code>OOPS</code> answers "Sorry. No OOPS positions available!"</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* mf-story */
+// Mindfighter's story as the SWAN engine reads it, for the pages that show it (How it works,
+// Discoveries, Maps, Graphics): one part's memory from the listings, its texts, its words, its
+// exits and its pictures, and the game's six-pixel font. Every page carries the same block
+// (port/page/story.js, put in by port/scripts/build-pages.js), and test_pages.js holds each
+// reader to the engine's own routine run on the kit's Z80 over the listings.
+//   MFStory.memory(engine, part)  64 KB: the engine's listing with the part's database at $9600
+//                                 over it (Spectrum.load's results)
+//   MFStory.text(M, a, place)     the text at a as the engine prints it (PRINT_TEXT $7E51): a list
+//                                 of { c, bold } characters (tok when a token's string gave
+//                                 it), { nl } new lines, { obj } where the
+//                                 object's name goes and, in a place's text (place true), { brief }
+//                                 where BRIEF stops; raw, the bytes read; stream, what CHAR_BODY
+//                                 ($81D2) is given, 'obj' and 'brief' where they come
+//   MFStory.token(M, c)           the string token c ($80 up) stands for in the part's table
+//   MFStory.rows(items, width)    the characters laid out in rows as the word wrap lays them
+//                                 (FLUSH_WORD $8318, PUT_CHAR_B $82DA): a list of rows of { c, bold }
+//   MFStory.place(M, n), message(M, n), sysmess(M, n), object(M, n): where each text starts
+//   MFStory.words(M)              the vocabulary ($9617): { word, num, type, a }
+//   MFStory.word(M, s)            what WORD ($7925) makes of s: { num, type } or null
+//   MFStory.parse(M, line)        the typed line cut into phrases as PARSE_LINE ($778B) and
+//                                 PARSE_FROM ($77A9) cut it: for each, its words and the sentence
+//                                 it leaves (verb, adverb, noun1, adj1, prep, noun2, adj2, 255 for
+//                                 none), how the verb came (typed, carried from the phrase before,
+//                                 a direction, none) and failed when nothing was understood
+//   MFStory.entries(M, p)         process p ($960B): its entries, each { verb, noun, a, condacts:
+//                                 [{ op, name, args }] }, the condacts read to the $FF that ends them
+//   MFStory.exits(M, n)           place n's exits ($9615, CONNECTION $7765): [[word, place], ...]
+//   MFStory.pictures(M, from)     the list of pictures at from (the part's at w($961F), or the
+//                                 128's at $C000): { num, a, length, markers }
+//   MFStory.picture(M, entry)     the picture decoded as PIC_SEARCH ($86E2) decodes it: 28 bytes
+//                                 by 64 lines, every line left to right
+//   MFStory.placePicture(M, n)    the picture place n asks for (PLACE_PICTURES $6BA4)
+//   MFStory.glyph(M, c, bold)     the eight rows of character c ($20-$7F), six pixels in bits 7-2
+//   MFStory.plot(bm, M, col, row, c, bold)  draws a character into bm, a 256 x 192 bitmap of 0
+//                                 and 1, at a six-pixel column and a character row
+//   MFStory.screen(M, pic, rows)  a place's screen on arrival: the frame, the picture and the
+//                                 text's rows (below), as { bm, attrs }
+(function (root) {
+'use strict';
+const w = (M, a) => M[a & 0xFFFF] | M[(a + 1) & 0xFFFF] << 8;
+const TYPES = ['verb', 'adverb', 'noun', 'adjective', 'preposition', 'conjunction', 'pronoun'];
+
+function memory(engine, part) {
+  const M = engine.ram.slice();
+  for (let a = 0x9600; a < 0x10000; a++) if (part.has[a]) M[a] = part.ram[a];
+  return M;
+}
+const entry = (M, table, n) => w(M, w(M, table) + 2 * n);
+const place = (M, n) => entry(M, 0x960F, n);
+const message = (M, n) => entry(M, 0x9611, n);
+const sysmess = (M, n) => entry(M, 0x9613, n);
+const object = (M, n) => entry(M, 0x960D, n);
+
+// PRINT_TEXT: each byte inverted, to the one that inverts to $0A. In a place's text the first $0D
+// ends it in BRIEF and is a space otherwise; any other $0D is a new line. The object character ($9602) stands
+// for the object's name, the bold character ($9603) turns bold on and off, and a byte of $80 up
+// is a token when the part has a token table ($9609): token $80 + k is the table's string k + 1,
+// each ended by a byte with bit 7 set.
+function text(M, a, isPlace) {
+  const out = [], raw = [], stream = [];
+  const objc = M[0x9602], boldc = M[0x9603], tokens = w(M, 0x9609);
+  let bold = false, brief = isPlace;
+  const body = (c, tok) => {
+    stream.push(c);
+    if (c === boldc) bold = !bold; else if (c === 0x0D) out.push({ nl: true }); else out.push(tok ? { c, bold, tok } : { c, bold });
+  };
+  const char = c => {
+    if (c >= 0x80 && tokens) {
+      let t = tokens;
+      for (let k = c - 0x7F; k; k--) { let v; do { v = M[t++]; } while (!(v & 0x80)); }
+      for (;;) { const v = M[t++]; body(v & 0x7F, true); if (v & 0x80) return; }
+    }
+    body(c);
+  };
+  for (;; a++) {
+    raw.push(M[a]);
+    const c = ~M[a] & 255;
+    if (c === 0x0A) break;
+    if (c === 0x0D && brief) { brief = false; out.push({ brief: true }); stream.push('brief'); }
+    else if (c === objc) { out.push({ obj: true }); stream.push('obj'); }
+    else char(c);
+  }
+  out.raw = raw; out.stream = stream;
+  return out;
+}
+
+// token $80 + k's string, as PRINT_TEXT reads the table at $9609
+function token(M, c) {
+  let t = w(M, 0x9609), s = '';
+  if (!t) return null;
+  for (let k = c - 0x7F; k; k--) { let v; do { v = M[t++]; } while (!(v & 0x80)); }
+  for (;;) { const v = M[t++]; s += String.fromCharCode(v & 0x7F); if (v & 0x80) return s; }
+}
+
+// The word wrap: letters are held back as a word; a space prints the word, on a new row when it
+// would not fit on this one (unless the row is empty), then itself. A word that fills the row
+// exactly, or a space that fills it, takes the spaces after it, up to the next letter. A word of
+// 40 letters is printed as it stands. A new line ends the word and starts a row, unless the last
+// character filled one.
+// In a place's text, { brief } is a space, as VERBOSE prints it.
+function rows(items, width) {
+  width = width || 40;
+  const out = [[]];
+  let word = [], skip = false, wrapped = false;
+  const put = ch => {
+    out[out.length - 1].push(ch);
+    wrapped = false;
+    if (out[out.length - 1].length === width) { out.push([]); wrapped = true; return true; }
+    return false;
+  };
+  const flush = () => {
+    if (!word.length) return;
+    const room = width - out[out.length - 1].length;
+    if (room === word.length) skip = true;
+    else if (room < word.length && out[out.length - 1].length) { out.push([]); }
+    for (const ch of word) put(ch);
+    word = [];
+  };
+  for (let it of items) {
+    if (it.obj) it = { c: 0x5F, bold: false };
+    if (it.brief) it = { c: 0x20, bold: false };
+    if (it.nl) {
+      flush();
+      if (!wrapped) out.push([]);
+      wrapped = false;
+      continue;
+    }
+    if (it.c === 0x20) {
+      if (skip) continue;
+      flush();
+      if (skip) continue;
+      if (put(it)) skip = true;
+      continue;
+    }
+    if (word.length === 40) flush();
+    skip = false;
+    word.push(it);
+  }
+  flush();
+  if (!out[out.length - 1].length) out.pop();
+  return out;
+}
+
+function words(M) {
+  const out = [];
+  for (let a = w(M, 0x9617); M[a]; a += 7) {
+    let s = '';
+    for (let i = 0; i < 5; i++) s += String.fromCharCode(~M[a + i] & 0x7F);
+    out.push({ word: s.replace(/ +$/, ''), num: M[a + 5], type: TYPES[M[a + 6]] || String(M[a + 6]), a });
+  }
+  return out;
+}
+// WORD: the first five letters, padded with spaces, matched against the vocabulary in its order
+function word(M, s) {
+  const key = (s.toUpperCase() + '     ').slice(0, 5);
+  for (const v of words(M)) if ((v.word + '     ').slice(0, 5) === key) return { num: v.num, type: v.type, word: v.word };
+  return null;
+}
+// The parser. WORD's lookup, then CLASSIFY ($7879) puts each word in its place: the first verb,
+// the first adverb, the first preposition, a noun (the first, then a second one), an adjective
+// before it, a pronoun as the noun REMEMBER_IT ($786A) kept. A conjunction or any mark that is
+// not a letter or a digit ends the phrase. A new line forgets the verb and the adverb; a phrase
+// after the first keeps them. With no verb of its own, a phrase takes a preposition or a noun
+// numbered below 20 (a direction) as its verb, and with neither it keeps the verb it has.
+// Words between quotes are the speech, passed over here.
+function parse(M, line) {
+  const s = [];
+  for (const ch of line.toUpperCase()) { const c = ch.charCodeAt(0); if (c >= 0x20 && c < 0x5B) s.push(c); }
+  s.push(0x0D);
+  const alnum = a => (a >= 0x30 && a < 0x3A) || (a >= 0x41 && a < 0x5B);
+  const skip = i => { while (s[i] === 0x20) i++; return i; };
+  const st = { verb: 255, adverb: 255, it: 255, itAdj: 255 };
+  const phrases = [];
+  let pos = 0, more = false, speech = false, first = true;
+  for (let guard = 0; guard < 64; guard++) {
+    let z = true;
+    if (more) z = s[pos] === 0x0D;
+    if (z && !first) break;
+    first = false;
+    const ph = { words: [], verb: 255, adverb: 255, noun1: 255, adj1: 255, prep: 255, noun2: 255, adj2: 255, how: 'none', failed: false };
+    let f = 0, hl = pos;
+    if (z) { st.verb = 255; st.adverb = 255; }
+    const fail = () => { ph.failed = true; more = false; phrases.push(ph); };
+    let start = true, end = false, again = false;
+    for (;;) {
+      hl = skip(hl);
+      const a = s[hl];
+      if (a === 0x22) { fail(); end = true; break; }
+      if (alnum(a)) break;
+      if (a === 0x0D) { if (!more) { fail(); end = true; } else { more = false; again = true; } break; }
+      hl++;
+    }
+    if (end || again) break;
+    const carried = st.verb;
+    for (;;) {
+      // WORD
+      let key = '', j = hl;
+      while (key.length < 5 && alnum(s[j])) key += String.fromCharCode(s[j++]);
+      if (key.length === 5) while (alnum(s[j])) j++;
+      const typed = String.fromCharCode(...s.slice(hl, j));
+      hl = skip(j);
+      const r = typed ? word(M, key) : null;
+      let stop = false;
+      if (r && r.num) {
+        const t = TYPES.indexOf(r.type), e = r.num;
+        const used = { text: typed, num: e, type: r.type, used: true };
+        ph.words.push(used);
+        if (t === 5) stop = true;
+        else if (t === 0) { if (!(f & 2)) { st.verb = e; f |= 2; } else used.used = false; }
+        else if (t === 1) { if (!(f & 0x20)) { st.adverb = e; f |= 0x20; } else used.used = false; }
+        else if (t === 4) { if (ph.prep === 255) ph.prep = e; else used.used = false; }
+        else if (f & 8) used.used = false;
+        else {
+          const second = !!(f & 4);
+          let n = e, isNoun = t === 2;
+          if (t === 6) {
+            if (st.it === 255) { used.used = false; n = null; }
+            else { n = st.it; if (second) ph.adj2 = st.itAdj; else ph.adj1 = st.itAdj; isNoun = true; used.stands = n; }
+          } else if (!isNoun) {
+            if (f & 0x80) used.used = false;
+            else { if (second) ph.adj2 = e; else ph.adj1 = e; f |= 0x80; }
+          }
+          if (isNoun && n !== null) {
+            if (!(f & 4)) ph.noun1 = n;
+            else if (ph.noun1 !== n) { f |= 8; ph.noun2 = n; }
+            else {
+              const adj2 = ph.adj2;
+              if (!(adj2 === 255 || adj2 === ph.adj1 || ph.adj1 === 255)) { f |= 8; ph.noun2 = n; }
+              else used.used = false;
+            }
+            f |= 4; f &= ~0x80;
+          }
+        }
+        if (!stop) continue;
+      } else if (typed) ph.words.push({ text: typed, unknown: true });
+      if (!stop) {
+        const a = s[hl];
+        if (alnum(a)) continue;
+        if (a === 0x22 && !speech) {
+          // the speech between quotes, once
+          let k = hl + 1, ok = false;
+          for (; s[k] !== 0x0D; k++) if (s[k] === 0x22) { ok = true; k++; break; }
+          if (!ok) { fail(); end = true; break; }
+          speech = true;
+          ph.speech = String.fromCharCode(...s.slice(hl + 1, k - 1));
+          hl = skip(k);
+          if (alnum(s[hl])) continue;
+          if (s[hl] === 0x22) { fail(); end = true; break; }
+        } else if (a === 0x22) { fail(); end = true; break; }
+      }
+      // the phrase has ended
+      more = s[hl] !== 0x0D;
+      pos = hl;
+      if (!(f & 2)) {
+        if (ph.prep < 0x14) { st.verb = ph.prep; ph.how = 'direction'; }
+        else if (ph.noun1 === 255) { fail(); end = true; break; }
+        else if (ph.noun1 < 0x14) { st.verb = ph.noun1; ph.how = 'direction'; }
+        else ph.how = carried === 255 ? 'none' : 'carried';
+      } else {
+        ph.how = 'typed';
+        if (!(f & 0x20)) st.adverb = 255;
+        for (const [n, a] of [[ph.noun2, ph.adj2], [ph.noun1, ph.adj1]]) if (n !== 255 && n >= 0x32) { st.it = n; st.itAdj = a; }
+      }
+      ph.verb = st.verb; ph.adverb = st.adverb;
+      phrases.push(ph);
+      break;
+    }
+    if (end) break;
+    if (!more) break;
+  }
+  return phrases;
+}
+
+// The condacts: each one's name and how many bytes follow it ($FF ends an entry's list)
+const CONDACTS = 'AT 1,NOTAT 1,ATGT 1,ATLT 1,PRESENT 1,ABSENT 1,WORN 1,NOTWORN 1,CARRIED 1,NOTCARR 1,CHANCE 1,ZERO 1,NOTZERO 1,EQ 2,GT 2,LT 2,ADJECT1 1,ADVERB 1,,DESC 0,QUIT 0,END 0,DONE 0,OK 0,ANYKEY 0,SAVE 0,LOAD 0,TURNS 0,SCORE 0,,DROPALL 0,AUTOG 0,AUTOD 0,AUTOW 0,AUTOR 0,PAUSE 1,TIMEOUT 0,GOTO 1,MESSAGE 1,REMOVE 1,GET 1,DROP 1,WEAR 1,DESTROY 1,CREATE 1,SWAP 2,PLACE 2,SET 1,CLEAR 1,PLUS 2,MINUS 2,LET 2,NEWLINE 0,PRINT 1,SYSMESS 1,ISAT 2,COPYOF 2,COPYOO 2,COPYFO 2,COPYFF 2,LISTOBJ 0,,RAMSAVE 0,RAMLOAD 1,,,,,PREP 1,NOUN2 1,ADJECT2 1,ADD 2,SUB 2,PARSE 0,LISTAT 1,PROCESS 1,SAME 2,MES 1,,NOTEQ 2,NOTSAME 2,,,,,DOALL 1,,,ISNOTAT 2,WEIGH 2,PUTIN 2,TAKEOUT 2,NEWTEXT 0,,WEIGHT 1,RANDOM 1,,,,,WHATO 0,,PUTO 1,NOTDONE 0,AUTOP 1,AUTOT 1,MOVE 1,,ISATF 2,COPYIF 2,COPYFI 2,MESF 1,SETB 2,CLEARB 2,BSET 2,BCLEAR 2,ISNOTATF 2,OOPSAVE 0,OOPS 1,GRAPHICS 0,TEXT 0,PART 1,NOTURN 0,TSAVE 0,TLOAD 0'
+  .split(',').map(x => { const [name, n] = x.split(' '); return name ? { name, n: +n } : null; });
+function entries(M, p) {
+  const out = [];
+  for (let e = w(M, w(M, 0x960B) + 2 * p); M[e]; e += 4) {
+    const a = w(M, e + 2), list = [];
+    for (let c = a; M[c] !== 0xFF && list.length < 64;) {
+      const d = CONDACTS[M[c]];
+      if (!d) { list.push({ op: M[c], name: '?' + M[c], args: [] }); c++; continue; }
+      list.push({ op: M[c], name: d.name, args: [...M.subarray(c + 1, c + 1 + d.n)] });
+      c += 1 + d.n;
+    }
+    out.push({ verb: M[e], noun: M[e + 1], a, condacts: list });
+  }
+  return out;
+}
+
+function exits(M, n) {
+  const out = [];
+  for (let a = entry(M, 0x9615, n); M[a] !== 0xFF; a += 2) out.push([M[a], M[a + 1]]);
+  return out;
+}
+
+// Each picture: its number, the length to the next, three bytes, how many marker bytes (0: the
+// 1,792 bytes stored whole) and the markers; then the data, where a marker is followed by how many
+// times it is repeated. $FF ends the list.
+function pictures(M, from) {
+  const out = [];
+  for (let a = from === undefined ? w(M, 0x961F) : from; M[a] !== 0xFF; a = (a + w(M, a + 1)) & 0xFFFF) {
+    const n = M[a + 3];
+    out.push({ num: M[a], a, length: w(M, a + 1), markers: [...M.subarray(a + 4, a + 4 + n)] });
+    if (out.length > 255) break;
+  }
+  return out;
+}
+// The data, run-length decoded into 28 x 64 bytes, then every other line from the second reversed
+// byte by byte, as the engine stores it ($8743)
+function picture(M, e) {
+  const buf = new Uint8Array(0x700), n = M[e.a + 3];
+  let s = e.a + 8, d = 0, runs = 0;
+  if (!n) buf.set(M.subarray(s, s + 0x700));
+  else {
+    while (d < 0x700) {
+      const v = M[s++];
+      buf[d++] = v;
+      let run = false;
+      for (let k = n; k; k--) if (v === M[e.a + 3 + k]) { run = true; break; }
+      if (!run) continue;
+      runs++;
+      for (let k = (M[s++] - 1) & 255; k && d < 0x700; k--) buf[d++] = v;
+    }
+  }
+  for (let line = 1; line < 64; line += 2) buf.set(buf.slice(line * 28, line * 28 + 28).reverse(), line * 28);
+  buf.runs = runs; buf.read = s - e.a;
+  return buf;
+}
+const placePicture = (M, n) => M[0x6BA4 + n];
+
+function glyph(M, c, bold) { const a = 0x5F7C + (bold ? 0x300 : 0) + c * 8; return M.subarray(a, a + 8); }
+function plot(bm, M, col, row, c, bold) {
+  const g = glyph(M, c, bold), x0 = col * 6;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) bm[(row * 8 + y) * 256 + x0 + x] = (g[y] >> (7 - x)) & 1;
+}
+
+// A place's screen as the game leaves it on arrival: the frame of user-defined graphic $92 ($668C)
+// round rows 0 to 9 and columns 0 to 29 in the frame's colours ($8BD2), the picture (pic, 1,792
+// bytes, or none) in rows 1 to 8 from the second column in the picture's ($8BDE), and the text's
+// rows from row 13 to the screen's last, in the text window's colours ($8BF4). Gives { bm, attrs }:
+// 256 x 192 pixels of 0 and 1, and 768 attribute bytes.
+function screen(M, pic, textRows) {
+  const bm = new Uint8Array(256 * 192), attrs = new Uint8Array(768);
+  const colour = a => M[a] | M[a + 1] << 3 | M[a + 3] << 6;
+  attrs.fill(colour(0x8BF4));
+  const cell = (cx, cy) => {
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bm[(cy * 8 + y) * 256 + cx * 8 + x] = (M[0x668C + y] >> (7 - x)) & 1;
+    attrs[cy * 32 + cx] = colour(0x8BD2);
+  };
+  for (let cx = 0; cx < 30; cx++) { cell(cx, 0); cell(cx, 9); }
+  for (let cy = 1; cy < 9; cy++) { cell(0, cy); cell(29, cy); }
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 224; x++) bm[(8 + y) * 256 + 8 + x] = pic ? (pic[y * 28 + (x >> 3)] >> (7 - (x & 7))) & 1 : 0;
+  for (let cy = 1; cy < 9; cy++) for (let cx = 1; cx < 29; cx++) attrs[cy * 32 + cx] = colour(0x8BDE);
+  (textRows || []).slice(0, 11).forEach((r, y) => r.forEach((ch, x) => plot(bm, M, x, 13 + y, ch.c, ch.bold)));
+  return { bm, attrs };
+}
+
+root.MFStory = { memory, text, token, rows, place, message, sysmess, object, words, word, parse, entries, CONDACTS, exits, pictures, picture, placePicture, glyph, plot, screen, TYPES, w };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* mf-ui */
+// What the pages draw with, over the story's reader (mf-story): the engine and the four parts from
+// their listings, the 128K's extra pictures from the page (mf-banks), the picture a place shows on
+// each machine, a place's screen, and a screen or a picture painted into a canvas in the
+// Spectrum's colours. Every page carries the same block (port/page/ui.js, put in by
+// port/scripts/build-pages.js).
+//   MFUI.load()                   { M: [part 1 to 4's memory], B: [the 128K's bank 1 for each,
+//                                 its .B file at $C000, or null] }
+//   MFUI.described(M)             the places whose text is more than its end ($9605 places)
+//   MFUI.shown(M, B, n, model)    the picture place n shows: { num, asked, entry, mem, where }, where
+//                                 'part' (the part's own list), 'bank' (the 128K's), 'stand-in' (not
+//                                 there, so picture 1, as PIC_PLACE $8647 falls back), or null for
+//                                 a place that asks for none
+//   MFUI.placeRows(M, n, brief)   the place's text laid out in rows, BRIEF stopping at its first $0D
+//   MFUI.placeScreen(M, B, n, o)  the screen on arrival, o { model, brief }
+//   MFUI.paint(canvas, scr)       a { bm, attrs } screen into a canvas, 256 x 192
+//   MFUI.paintPicture(canvas, buf, M, o)  a decoded picture alone, 224 x 64, in the picture's colours
+(function (root) {
+'use strict';
+const S = root.MFStory;
+const PAL = ['#000000', '#0000d7', '#d70000', '#d700d7', '#00d700', '#00d7d7', '#d7d700', '#d7d7d7',
+  '#000000', '#0000ff', '#ff0000', '#ff00ff', '#00ff00', '#00ffff', '#ffff00', '#ffffff'];
+const RGB = PAL.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function load() {
+  const engine = await Spectrum.load('parts/engine/listing.json');
+  const parts = await Promise.all([1, 2, 3, 4].map(n => Spectrum.load('parts/part-' + n + '/listing.json')));
+  const M = parts.map(p => S.memory(engine, p));
+  const tag = document.getElementById('mf-banks');
+  const files = tag ? JSON.parse(tag.textContent) : {};
+  const B = M.map((m, i) => {
+    const f = files['MINDF00' + i + '.B'];
+    if (!f) return null;
+    const b = m.slice();
+    b.set(b64(f).subarray(0, 0x4000), 0xC000);
+    return b;
+  });
+  return { M, B };
+}
+const described = M => {
+  const out = [];
+  for (let n = 0; n < M[0x9605]; n++) if (S.text(M, S.place(M, n), true).raw.length > 1) out.push(n);
+  return out;
+};
+function find(mem, from, num) {
+  for (const e of S.pictures(mem, from)) if (e.num === num) return e;
+  return null;
+}
+function shown(M, B, n, model) {
+  const asked = S.placePicture(M, n);
+  if (!asked) return null;
+  for (const num of asked === 1 ? [1] : [asked, 1]) {
+    let e = find(M, S.w(M, 0x961F), num);
+    if (e) return { num, asked, entry: e, mem: M, where: num === asked ? 'part' : 'stand-in' };
+    if (model === 128 && B) { e = find(B, 0xC000, num); if (e) return { num, asked, entry: e, mem: B, where: num === asked ? 'bank' : 'stand-in' }; }
+  }
+  return null;
+}
+function placeRows(M, n, brief) {
+  let items = S.text(M, S.place(M, n), true);
+  if (brief) { const i = items.findIndex(x => x.brief); if (i >= 0) items = items.slice(0, i); }
+  return S.rows(items, 40);
+}
+function placeScreen(M, B, n, { model = 48, brief = false } = {}) {
+  const p = shown(M, B, n, model);
+  return S.screen(M, p ? S.picture(p.mem, p.entry) : null, placeRows(M, n, brief));
+}
+function put(canvas, w, h, px) {
+  canvas.width = w; canvas.height = h;
+  canvas.style.imageRendering = 'pixelated';
+  const ctx = canvas.getContext('2d'), id = ctx.createImageData(w, h);
+  id.data.set(px); ctx.putImageData(id, 0, 0);
+}
+function paint(canvas, scr) {
+  const px = new Uint8ClampedArray(256 * 192 * 4);
+  for (let y = 0; y < 192; y++) for (let x = 0; x < 256; x++) {
+    const a = scr.attrs[(y >> 3) * 32 + (x >> 3)], br = (a >> 6) & 1;
+    const c = scr.bm[y * 256 + x] ? (a & 7) | br << 3 : ((a >> 3) & 7) | br << 3, o = (y * 256 + x) * 4;
+    px[o] = RGB[c][0]; px[o + 1] = RGB[c][1]; px[o + 2] = RGB[c][2]; px[o + 3] = 255;
+  }
+  put(canvas, 256, 192, px);
+}
+function paintPicture(canvas, buf, M) {
+  const a = M[0x8BDE] | M[0x8BDF] << 3 | M[0x8BE1] << 6, br = (a >> 6) & 1;
+  const ink = RGB[(a & 7) | br << 3], paper = RGB[((a >> 3) & 7) | br << 3];
+  const px = new Uint8ClampedArray(224 * 64 * 4);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 224; x++) {
+    const c = buf && (buf[y * 28 + (x >> 3)] >> (7 - (x & 7))) & 1 ? ink : paper, o = (y * 224 + x) * 4;
+    px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+  }
+  put(canvas, 224, 64, px);
+}
+root.MFUI = { load, described, shown, placeRows, placeScreen, paint, paintPicture, PAL, RGB };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script type="application/json" id="mf-banks">{"MINDF000.B":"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","MINDF001.B":"Bu4BAv8Af4D/Aff/NMv/AtX/NMf/AqP/M3/m/wIAAX//Mn+g/wH+hH//Mj+A/wH+wD//M0L+/wGAH/8yf4D8/wEAAZ//Mh8AAfz+AAFf/zKfgP38gB//Mh9A/vgAAQ//MhcAAfzwAAGH/zIPAAH48RIf/zI3AAHx+gEn/zJZQP37AAEB/zIjQsnIgAH/MhEAAcDEAQP/MgMAAe3CQBH/MgcAAeToAAEE/wvH/xrDj/8KGAABwsDBIP8Kh8P/GsOH/wl/FAAB1cAAAUB//wmHgf8F/AAC/wk/nj/h/wUBA/8JPwACpuCAAX//CP4DAf8Fhj+fj/8I489/Hv8FAQP+/wh/CAHa9AEh/weP/wH+AwH/BPx8f8/5/wcP+M9/ePD/BAED/uMH/wZ/HoLkkQABYn//Bf4H4/4Dgf8EgAAFf/8EBwAFgP8EgQP/AYAH/P8FvwiC5OIAARL/BvwPgP8BB4P/BIAABQH/BAAGgP8Egwf/AYAH+P8GYQAB+fsiEP8G+Afj/wEHg/8EAAd//wJ/AAf/BMMH/wHjB/j/Bjfx9P8BQt//BvgH4/8Bh8P/BMAABn//AwMABfj/BMOH/wHjA/z/B/P/AvP/B+AD4/8Bh8P/BcA//wKA/wbB/wJ/4P8Fgwf/AeMD4P8H4f8BAOAIbAQE/wARRH+nP/8wv/8Bn4//Ap/P/wG//y5//wHvv/8C3/8Cf/8uf/8Cn/8BfH//An//L77/AiAPH/8BMP8wB/7nPx//Afz/Mvn/AR8f/wHh/ygH/v8IA/4fH/AIf/8G/gABSD//HEEVEQEB/v8Eh4f/AcAfHwf/AfA//wP+AAFEAkqqD/8Zf1BVFREDAf7/A/v/AQ8ePD//Af3/Av4AAUQESqqqg/8XH1RVVRURBQH+/wH9/wF/OHD/A/4AAUQGSqqqqqD/FQdVVVVVFREH8f8DYcPwf/8B9EQHSqqqqqqo/xRUVVVVVRURB/H/AgcEAT//AvREB0qqqqqqqv8UVFVVVVUVEQfxf/zPDz/n4z/0RAdKqqqqqqr/FFRVVVVVFREH8Z8f+v8C+P8Bz/REB0qqqqqqqv8Kz/8JVFVVVVUVEQfx53/+/wOf/wH0RAdKqqqqqqr/Bfv/A48P5/8C+f8FVFVVVVUVEQfx/wHP/wTv/wH0RAdKqqqqqqr/BfH/AuEPD8H/AvD/BVRVVVVVFREH8f8B5/8E6H/0RAdKqqqqqqr/BfD/AsAPD4D/AX/g/wVUVVVVVRURB/Ef7/8E7/8B9EQHSqqqqqqq/wQ/gH/+AAEPAAL+fwABDv8EVFVVVVUVEQfx/wHv/wTv/wH0RAdKqqqqqqr/BA4GP/4ABP4/Bg72/wNUVVVVVRURB/H/Ae//BvREB0qqqqqqqv8D8A4GP/4ABP4/Bgzw/wNUVVVVVRURB/H/CPREB0qqqqqqqv8D8AACP/4ABP4/AALw/wNUVVVVVRURB/H/CJREB0qqqqqqqv8D8AACP/oABEgyAALgJP8CVFVVVVUVEQdB0v8DT/8B8kkkRAdKqqqqqqr9JJJAAAIJJAAEkiQAAiBJkiRUVVVVVRURB5EkSZIkkkkkkkQISqqqqqqqkkkkkAACEkgABCQJAAJAkiRJVFVVVVUVEQQQEQIhSZIkSSSSSSSURAJARARKqqqqqqokkkkgAAIkgAADJAgAA4AkSZJUVVVVVRURBBARAkGSJEmSAAEEkkkkRAJARARKqqqqqqoABQIIIIIIJEGiJEkSAAFJAiRUVVVVVRURBBARAgEAAoAkEEAkkgACBEBEBEqqqqqgAAGSAQQCSASCAQABEkmSBEACJAiCJEiCBAACVBURAgADQJAAAQgAAgkEkkAEEkEWkkUggAACAkgAAYJIIJIBIJBJIIIAAwRIEiRBkgRJEiQIECBIkgRFQiYBBiQJgCQIgkkgAAIEkhogEoEkgAggAkkEgAggAAEIAAEQQQSQSAQAAYAEIJAEAZIgAQIAAUGCAAFJAAGEQAIGSAABJAIQJAJJIQABCSBCAQEAA5BABIIAAhIBBKAABYABEAABEAABGAABgAABCJKQMAIISBABAYTAwgACwIBAAAEgJCIBEQEIAQgBAAIBAAQQAAFAEBgAAUoAAoAAAUDkAgEgiAABUQABCAIQAAEBISAAASAIhAMAAYAAAYBAAAIKCQYEBKpV/wBVFRVVBqoGKvz/FKoUoVUHqgcK/xRVE1BVCKoIwv8Sv0qqEhVVCKoJ8P8Rp1FVEQVVCaoFgqoDKvz/EKoBVQEqqg+hVQNUBVUFqgUCoKoDiv8Pn6oBVQFAAA8VVQMAAQVVBaoFAgABqKoCCgAPgKoBVQFCqg4VFVUCQAABhVUFqgUiAgABqKoBiqoB+P8NiKoBVQFFVQ1FVQEVVQFAAAGIhVUFqgUiIgIAAaoBiqoBKv7/C7+KqgFVAUVKqguhVQIVVAABiIiFVQWqBSIiIgKoiqoCiv8Lp4qqAVUBRVFVClRVAxVUCIiAhVUFqgUiCiACqIqqA/L/CqoBiqoBVQFFVQEqqgmFVQMVVAiAwIVVBaoFIkoMAqiKqgMq/P8In6oBiqoBVQFFVQFFVQhBVQQVVAhEwIVVBaoFIkpMAqiKqgQK/wijqgGKqgFVAUVVAVSqB6hVBRVUCETAhVUFqgUiSkwCqIqqBcL/B6oCiqoBVQFFVQIVVQVUFVUFFVQIRMCFVQWqBSJKTAKoiqoG8P8Fn6oCiqoBVQFFVQJCqgWFVQYVVAhEwIVVBaoFIkpMAqiKqgYq/P8EqaoCiqoBVQFFVQJUAAQBVQcVVAhEwIVVBaoFIiJAAqiKqgsqqgOKqgFVAUVVB1FVBxVUCAiIhVUFqgUiIiICqIqqCyqqA4qqAVUBRVUHUVUHFVQIiIiFVQWqBSIiIgABqIqqCyqqA4qqAVUBRVUDUAABFVUBUVUHFVQICIiFVQWqBSIiIgABqIqqCQoiKqoDiqoBVQFFVQNQiJVVAVFVBxVUCAiIhVUFqgUiIiICqIqqCQoAASqqA4qqAVUBRVUDUKoBlVUBUVUHFVQIiIiFVQWqBSIiIgKoiqoJCioqqgOKqgFVAUVVA1CqAZVVAVFVBxVUCIiIhVUFqgUiIiICqIqqCQoAASqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgkKIiqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgkKICqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgkKIiqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgkKIiqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgkKIiqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgkKIiqqA4qqAVUBRVUDUIiVVQFRVQcVVAiIiIVVBaoFIiIiAqiKqgYABoCqAoqqAVUBRVQACgFVAxVUCIiIhVUFqgUiIiICqIoCAA6AqgEAFYiFVQWqBQIAFgoIBwD/f7+2+5f/x7/LbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbZt27Zt27Zt27Zt27Zt27Zt27Zt27blv9P/x/v7w//cv/lttttttttttttttttttttttttttttttm3btm3btm3btm3btm3btm3btkGbtPw/3v/s+tN+P9+f/GWwIS22222222222222222222222222bdu2bdu2bdu2bdu2bdu2bdu0VAWU/c/fn9/7+rvn3/P9wKqibbbbbbbbbbbbbbbbbbbbbbbbbbZt27Zt27Zt27Zt27ZN27Zt2zRVFfX9+N/x/3ubXfTf/n3yqqKNtttttttttttttttttttttsNtluXbtm3btm3btm3btm3btm3bRlFV9R3/H/f7w7H/94//TfKqoiW22222Wm222222222222222002bcu2bdu2bdu2bdu2bNu2bdtSAVX1cf/n97u8+T/3+f958qAAqbbbbbbLbbbbbbbbbbbbbbLbbbZN27Zt27Zt27Zh27Zt27Zt21QAAHB+f/z3z///s/f/P38wAAAqNttttttttklttttttttttttttmzbtm3bvm3btm3bti3btm1bFQAAiH+P//ew///2N/+jf+YAKAo2222222222W2222+2222SW20AYNu2bdv2bdu2bdu2bdu2TVsFVADpf7n/l3f/X/fn/75/7IAqAjbbbbbbbbbbbbbbbbbbbAAPf3+/fwMA27Zt27Zt27Zt27ZtWwFcIOwfv//5934f1/5/v8/vgCoANtlttttttttttttAAH//f/9/f/9//3//PwDQtm3btm3btm1bAFTkr/O/H/9Xz/H3/8e/+OvQKg22Wm2222222gAH/3//f/9//39//3//f/9//7//AYC2bdu2KdvmXNhi/L/T/3f4yxf/3L/9j/gq8bbTbbbAAD9//7//f/9//3/gAP8PAPx//3//v/9//38PALRt2/Bc0cr9P///x9v78f/fz/3C6Cr2NgADf/9//3//v/9//wADf7///7//3/8AQP+//3//f/9//38A90xd/P3z33/8++v/H9/4/fRVKve/f/9//3//f/+wAB/f/9//v///v//f/9//vwcAfv9//3//f793XJn6Pf7fx//5+//x3/8d/4Uql79//3//f4ABv/+//9//3/+///+//9//3/+//79/PwDgf/9/v4dMsf9l/1/2//v7//ef/3n/tCqzv3/8AA//v/+//7//3//f/7//AKD/3//f/7//v/++/7//AwC/uVy+f37/z/f/G8P/9/j/fx++Kr4A/9//v/++37//v//f/9wAD39//38DAN//v/+//5//v//f/z+/XK/Hfz/+9//5/j/3/99/478qv7//3/+//7+vv/+/wAB//3//f3//f/9//x8A8L//v/+//9//v79cv+x/o//3j///8/f/uH/vPyo/v//f/7//rXYAB/9//3//f/9/f/9//3//f/9//wGA/r//3/+/n1zP7z++/3f0///3F/+/j+/jKue//9//oAA/f/9//3//f/9//38A4H//f/9//3//f99/DwDc/7/xXPjv47//5/f///f4/7/47/wq9L8AA3//f/9//3//f////AAP//+//wMA/3//f/9//3//f/9/APdc/S/8vz/+9/9/9//Hv/2P/Tr3v3//f/9+/1//f/9AAP+//7///79/vP//HwBw/3/vf/9//3+/91z94/2/0f/3j+P3/9w//fj9Kne/f/9//3/7PgAHv/+//7f/v////+87/7//v/+/AYB//3//f78XXD3//Y/f/3f4+xf/3+P9/40qh79//3/gAD//v/+//7//P/e/8A8A6D//v/+//7//v/8PAPx/v7Ncs//9+N//4/v7+H/f/x3/vCq8vwADf7//v/+//7//v/4AA/9/f/9//wEA/7//v/+//7//v38A/16//0X/3x//+/v/49//ef+/Lr+//7//v/+//7//gAD/f79f/39//z/vf/9/PwCg/7//v/+//7+/XL89fv/f8P/7+//3H/9/j78qP7//v/+//7AAH7//f/9//3//f3//P/d//3//v397BwC8/7//v19cv+N//8f3//v7//f4/3/sPyrHv/++AAN//3+/v/9//3/+//9/f/9f+3//f/+//3//f/9/AIC/8Vwf738f/vf/O4P/9/+Hf8/nKvQAf/9//3//fv+//3//f/t//AD/AwD4f/9//7/3fP9//3//fz/3XPiLf7j/9//w/h/3+Z4/r/Qq979//3//f/9+57//f/wAAX+///+//b//AQD+v/97/3//f/9/v/dc9O/Hv//34///9Hf/v/Dr/Sr3v3//f/9//3t+AAH/v/+377///7//vf+//7//AAD/f/9//3+/d1z9K/y//4f3/wtuBgL/AAEIREJAAAEBAAGAEEKmhPCda853f/8C/c5xfpmvAUVChAAB4JFec+v0dfvfnSvTj3udAgABY2KAAQABCM4JAAICCAACIipjlAgfNGJPb/7/A/7/Afzy7izYCCEIE7lGgjVCxXX/Ah6nQ6xQYo2IAYIogARAyCAAATADyiwIIAAKAQALTQABJKd+n3f/A3//AXzv319bVBGLCAQQIgQDAQQCkEgAARCQAAEiAAEDCx6RFU/m/wTv9df3SVlABAABCeEVfrov7v7/Anc3YssdVQYAAYAIAAGwwAABAw2IGGCAkAj2EAABsAABxAFyOJtKu6/+zq/4neIAARAURJOECMKyTbn/AfP/A78cNWXBAAGBCgEAAWABAAFAASAg9oiIAAHAAAIBA0SWeq3V793f/e1L7J+KQEFYAAcBAAEIEUAACzKECIEBIiCAQiAAAUAAAQgAAgQAAVEO+71//wPPd/w1AANABAABIAABiPJ6/fv/Auev6xJFBAgAAgaIAAEiCIECwjgJQAhBkAABhAACFA4InJD33/8C/v8B408EHAZAAAEQAAEQlBlldt//A3+/rw0mKgwAASIAAaAQhAHIBP5dkkgBDuIEBkgIDBHmKb+Pf/8D3H9lmfASAAEQQBgABpAw+AACCAADQAMQBBGSCAFKITCwC8gGICABCBBjQAACCz7/BO//Ae+aAAFAAAFQw0FQAAFAEIvX9v7/A+09kjEAAkcCCAYQgYHAHsp5+kIK0lIFhiAAAQIABhUQgAAFCMAgaVYBAhCA+P8GDwACCBCLQUZIEIARx95zM4sKRYHgL6ZgGEACAAIUe/8D3+9gFAABBAFbAAFggAEEQAqp3v8EP8opAAIBggGQAtDfo8Epq0QpQCc78hYOAfBBMAF//wnxAAGAwfgoVFAS8P8KAUoBoyP4XjF1Ac3bnYIxyNIJUaXMH71DyxH/CuUHeE9/dV9bh/L/ChFYU79MogXl21RC/rhF0MkBz5CC/nl7Efkz/wr7l/Ffr9TP75f/C7/6X3lgeA5zXrrITumv94tX3bKumj/VUXP/DNXVza/73/8B9/8Kf/8B+19+bbY2Y5NXg1txzZTPxla3yQo/dVFz/wzV1c2/9M/vl/8Lv/pf+WCarrLdV4v3r+lOyLpecw54fetR+TP/CvuX8V3ndV9bh/L/ChFaU79M/oKQzwHJ0EW4/kJU2+KwHB+9Q8sR/wrlB3hPfyhUUBLw/woBSkGjI8ylUQnSyDGCndvNAXUxXvgB8EEyAX//CeEQgMH4YIABBEAKid7/BD+KKQABAkGCAQ4W8jsnQClEqynBo9/AApBgGEACAAIUe/8D3+9gFAABBAFbAAFpVgECEID4/wYPAAIIUItBpi/wgUUKizNz3scRgBBIRiAAAUIAAgkLpd/f/wF//ZoSAAFACMAgQVAAAUAQy9f2/v8Cr+09kjEAAUBHAoYFUtIKQvp5yh7AgYEQBggQY0AABFCBEjiRSQABgAADUMNAWAABBCD9/wibIARAAxAiYiAgBsgLsDAhSgEIkhEESAkAAqQJu49e/wL+2HNgEWAQAAEQEAAHQPMNBgAHIgYE4g4BSJJd/gTIAYQQoAADFA4InJD33/8C/v8B408EHAZAAAEEAAEgAAGI8nr9+/8C96/rEkUECAABAoQAASDEWEEJOMICgQgiEIgGAAIEAAFRDvu9f/8Dz3f8NQAGmUTdvHf/Af3/A99/TtYAAQZBAAEIAAFAAAEgQoAgIgGBCIQyAAo0CgABoAAJWEFAip/sS639/wHd79WtepZEAwEAAsAAAYiI9iAgAUAAAQFgAAECDlAqRMoFmVZzv/8B1pgaQBkRUCBQRBQQAAHinfiPzv8Bv/8BTps4cgHEAAGwAAEQ9giQgGAYiA0DAAHAsAABCIAAAQZVHctiN/f/Av7uL7p+FeEJAAEEQFlJ99f17/8E5k8VkR4LAwABIgABkBAAAUiQAgQBAwQiAAsCBBQEAAiEo4hzFP8BUef5/wJf957vOM8BxSEZIiAILMoDMAABIMhABAABKIIBiI1iUKxDpx//AnXFQjWCRrkTCCEI2Czu8vz/Af7/A/5vT2I0HwiUYyoiAAIIAgACCc4IAAEBgGJjAAECnXuP0yud3/v19OtzXpHgAAGEQkUBr5l+cc79/wJ/d85rnfCEpkIQgAABAQABQEJE/w==","MINDF002.B":"BGEEAv8AgAL/0gMAAf8YAAEE/xYB+P8EBgAB7v8BB/8R/gABH+AAAQb/BPAAAf8PfwAC8P8DBgABIIAG/v8Q/BCEgAABAv8DwAABAj//Do8CAAEIAAH/AgACIMIC/P8Q+AABBAACBv8BjwABCAACD/8OHwIABP8BAAKAFAAB+P8Q+BIZAAP/AcAAAQgAAg//Dl8AAggAAeD/AQAF+P8Q8AABCAACA/8B4AAED/8OzwAE4P8BAAJAgAAB4P8QwCGEAAICf4AAAQgAAo//Dh8AAggAAYA/AAMYEID/EAABMgAEv4AABf8OwgIABD8AAlAEQAAB/v8O/AQIgEAAAQY/AAIIAAIQ/wnx/wQEAAUPAAIQgEAAAfz/DvwCCJAQAAIvAAUEf/8DwP8Egf8EjgACCAABgA8AAkAFIAz8/w78AAGh5AADA8AAAQgAAoD/BAABf/8DAAHA/wOUAATAGQACQJBBAvz/DvwAAoAAAgYAAUAABT//AgACf/8CPwAC8P8BDwAFgAEAA0AAAQn8/w78BKAEEAABBAAHJ/8BAAM//wI/AAKA/wEDAAcEAAEhAAIE/P8O/AQAAYAAAgQABwH/AYAAAj//Aj8AA/8BCQADCAAHIAT8/wSB/wF/gP4AAQ//A/wCAQADAgAI/wGQAAIn/qUbAALwfwIAAyAABwkE/P8CPwABAh4IBAADE/8C/AJAgAACAgAIf/AAAgxbIzYAAvB/AQAHBgAEAfz/AT9AAAEEAAUMI8//AfwAAYIAByAABH/gAAIIoocRAALAvwAMBAT8/wHUAANQAAEQAAMCt4H8CQACAoCAAAMIAAQ/wAACgdJRCAACwD8ADQUgaRUAAQgAAgYEIAIQAAENDuwAAwgAAYgACAPAAAIgBE4ADQKAIgACCehFAAMgUBACAAGAAAECAAEFPBAABIAAAyAACAQCARQACEiAAAIgBAEAA5wEAAQIAAIGIAIAATABQAEAAgQBQeAADDggAAICAAccAAGQBQgAAoAAARAJAQABwNgBgAABEnsABEwCAAOJhMAAAQWAAAeIgDAAAQEAATAAAgEAA4AAAgRBAAGQAAGAAAEQAAIFMH0JAAIDDgQACAQQQCIITIIAAgbKAgACxIBAAikAAQGiAQABQIBAAAICSgMAAQqAAAQEhdVEAAIyCGAAAQgAB5YwIBABF4AAAQSiCgECQQABQCKEAgABRAABAoQsIAABQAokAAEQAAf5EQADCQABo8IQCAADAiAQAAEYSgABIgoJiWJBAAICAlpAeEIQAAGOAAIEQAACgBCQAAECAAUCeAgABQhA4AAFQAABEAMjAAIBggABCAQCAAMcYCAAAZAAAggAAxAAAxAAAdgAAUAABAHKLAAEEAABIHKAQAAECAACBAAFgCCAEAACEkCAAAEIAAFAAAICAAEQAAIgEEIAARyIAASECQEABhMKAAFgAAIEGAADgAAHiIAEAAWAAAggAAEYCAADAQADDkAgAAMFRwYBAP8BgP//////////////////AAE////////gAAP/g///+AAEQGfz/u/u+n8AAf7//wHg/////+v///////3333///h/8AfgB//WAD5q3XzyAAAQe//8OAAUXAAFo/wkAAu7/A3AP8P7/f6qq6v/////1VVV///1gAAEP/3IAAw8AAQP/9AEABAb//w0ABB8KAAH+dQwABLD/H4D7/7+qqur/////ffffP//wf/7YAAEBAAM3AAFIAAEOfwACH/4N//8J/j8AAn8KAAHwAAEqAAMBAAEMgPft/5+u67r+///fffffTz/iwAABDAAFPAABYAHmfwACPT4N//4Jrjr/D3/o/4f8gQAFCAABgeOfqqqqqqr//9VUVVVVT+ABQAwAAQEAAX8fWfzgAAEGfhn/NS8N/f4JDzp/GH7s/6f8cR//P/vj7X995K+qqiqoCuDgB3w331VP5n1/5eP5H/cfC/Rn9Sp+OBw1BQ39/g0KOgACcK7qx3bTHuke++Ptf33Wp6quC6AG4OAAAWAX31VX0DRMCCDKPVWctyKn1AQAAzQFCfXqDgo4AAMO6gcCh52pDgMABMCnqqoKIAABYGAAAhVBVVfAAQABDAABAw1VmScC51QIAAQFDvXuCgoABAiqRgLOiqkKAgABCAABAdCnqoIKAAYGAAFVV9ABAAEIAAEDAVWLygAB5UAKAAQFBqAAAQYKAAQEAAFAAAIHAAIDAATQpyoCAAkVV9ABAAEMAAEDAAIGgAABYAAGBAIAAgYABQ4AAcAAAYAFAAICAAMCgacqAgAJFVUbswADAwACCwAC4AABCgAFBgACBgAFDgAEDwACAQAB3v2Wk6oqAgAJFVUZz73DXN8AAgcAAuAAAQgABQIAAgYABQoAAcAAAgX8//3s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PxqARBYOwH2BanZd/wJ1HaQBdsAcfgABgg8MeP8Bh9/dXVVVEREREREREUREREREREQqqnd3dHf94HAfgg0cB4BngC0wlv8C+ieugJnAHHwMgBx8+P8Bz93dXVVVEREREREREUREREREREQqqnd3dVz9uf0DgTl8HUDxAAEFGYr/Ah4+vQRTQRf8fYASPHB9vNzdXVVVEREREREREURERERERAABCqp3d3UIP8BoP4Ax3B/B/wEAASZLRn9//p8owPnAX5QPgj94kOno3d1dVYAAAxARERFEQAAGAnd3cf7/AeBgAAGvf9cbwfMAAVIgtX9/VqMICffAhiH3joAthMnf0d1dAAPGAAg4AAHmAAN3d0B874FxoI53KQABwG+LaEAZf39FSBAAAdfAArlzhiBwQMm5z91dAAGAAAH2AAFsAAF+AAJaAAHGAAHeAAN3d02+yBA8HwQCAQXB9xHBAjd/f11hAYBf0B+cvAf7/SGJ/I/dXQADzgABxgABGAACGAABxgABxgADd3YOm/AAAXv/AYAGAAEbx/OARMD9Px9uEQGA/wHDH7oCwH+cAAH1+wfcXQABgAABxgABbAABGAACGAABOAAFd3Ir+8EAAXGAAAEsgIAE9QACQhsfHzsAAYIAAf4AAeBiMAgAAUMAART7d9ldAAc8AAp3YB96AALIAAEYQBDgAY2DwQElvx0BAALA/sDgBwABGBDAAAL/AtFdAAGAABB3Sf8B9gABgAABEAADYET7gEAiAAG3nX+AAQAB7cAABmAAAfzywF0AAVD/AQEACA//Ayqgd2DbTA/mAAIIAAPA+wABIEWBt533A/4PTsAABQwYF3jJg11VVQPw/wM/AAH/A+AAAgMqqncE8BoRQAABGAADBkHygx0COZddTSEQAAH/AUAABYAYF4D5QFxVVQMABMD/AQAGIyqqdgABODAAARAABQPAdAACiSjXXSgAA/cAAx8AAT4AAgagPwFcVVVDBAABQAABgAABIQACgAABCIMqqnQC+0AAAcAAATgAAwEAAW0AAQoCgdddAoAIAAESAAKABwABIAABQAACwoBcVVUDEQABEAEAAUAEAAECAAMDKqp0QGMAAQMABQMAAmYBICAI110CAAGAgs8AAgMGAAEMAAKAAAGQQFxVVQNEAAFAAAIIAAIIAAMDKqp3SAADIAABCAABHA8AAt8BROgNV50PJAQExwAB4McfAAhcVVUDEAEAAREAASAABgMqqnYAAUAAAkAAAwwn4gABfQADhSftuKAEAAF/AAHgVwAHwAABXFVVAwADBAABgP8=","MINDF003.B":"/w=="}</script>
+<script>
+(async function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const say = (msg) => document.querySelectorAll('main .plate').forEach(p => { const m = document.createElement('p'); m.className = 'cap'; m.textContent = msg; p.prepend(m); });
+if (typeof Spectrum === 'undefined' || typeof MFUI === 'undefined') { say('These pictures need the site\'s shared scripts (lib/spectrum.js), which the built site carries.'); return; }
+const S = MFStory;
+let D;
+try { D = await MFUI.load(); } catch (e) { say('The listings could not be loaded: ' + e.message); return; }
+const { M, B } = D;
+const hex = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n || 2, '0');
+const name = (m, n) => {
+  const items = S.text(m, S.place(m, n), true);
+  let s = '', i = 0;
+  for (; i < items.length && !items[i].brief; i++) if (items[i].c) s += String.fromCharCode(items[i].c); else if (items[i].nl) s += ' ';
+  if (!s.trim()) { s = ''; for (i++; i < items.length; i++) { if (items[i].nl) { if (s.trim()) break; } else if (items[i].c) s += String.fromCharCode(items[i].c); } }
+  s = s.replace(/\s+/g, ' ').trim();
+  if (s.length > 40) s = s.slice(0, 40).replace(/\s\S*$/, '') + ' …';
+  return s || 'place ' + n;
+};
+const opt = (sel, list) => { sel.textContent = ''; for (const [v, t] of list) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); } };
+const press = (on, off) => { on.setAttribute('aria-pressed', 'true'); off.setAttribute('aria-pressed', 'false'); };
+
+// 01: a place's screen
+let model = 48, brief = false;
+const part = $('mf-part'), place = $('mf-place');
+function places() { const m = M[part.value - 1]; opt(place, MFUI.described(m).map(n => [n, n + ' · ' + name(m, n)])); const want = part.value === '1' ? '6' : '1'; const v = [...place.options].find(o => o.value === want) || place.options[0]; if (v) place.value = v.value; }
+function screen() {
+  const i = part.value - 1, n = +place.value, m = M[i];
+  MFUI.paint($('mf-scr'), MFUI.placeScreen(m, B[i], n, { model, brief }));
+  const p = MFUI.shown(m, B[i], n, model);
+  $('mf-scr-cap').textContent = 'Part ' + (i + 1) + ', place ' + n + ' on the ' + model + 'K: ' +
+    (!p ? 'the place asks for no picture.' : p.where === 'stand-in' ? 'it asks for picture ' + p.asked + ', which the ' + model + 'K does not have in memory, so it shows picture 1.' :
+      'picture ' + p.num + (p.where === 'bank' ? ', from the 128K\'s extra pictures in bank 1.' : ', from the part\'s own pictures.')) +
+    ' The description is in the game\'s own font, six pixels wide.';
+}
+part.addEventListener('change', () => { places(); screen(); });
+place.addEventListener('change', screen);
+$('mf-m48').addEventListener('click', () => { model = 48; press($('mf-m48'), $('mf-m128')); screen(); });
+$('mf-m128').addEventListener('click', () => { model = 128; press($('mf-m128'), $('mf-m48')); screen(); });
+$('mf-verbose').addEventListener('click', () => { brief = false; press($('mf-verbose'), $('mf-brief')); screen(); });
+$('mf-brief').addEventListener('click', () => { brief = true; press($('mf-brief'), $('mf-verbose')); screen(); });
+places(); screen();
+
+// 02a: one place on both machines, from the places that show picture 1 on the 48K in place of their own
+const cmp = $('mf-cmp'), stand = [];
+M.forEach((m, i) => { for (const n of MFUI.described(m)) { const p = MFUI.shown(m, B[i], n, 48); if (p && p.where === 'stand-in') stand.push([i, n]); } });
+opt(cmp, stand.map(([i, n], k) => [k, 'Part ' + (i + 1) + ', ' + n + ' · ' + name(M[i], n)]));
+const empty = stand.findIndex(([i, n]) => i === 1 && n === 54); if (empty >= 0) cmp.value = String(empty);
+function compare() {
+  const [i, n] = stand[cmp.value], m = M[i];
+  MFUI.paint($('mf-cmp48'), MFUI.placeScreen(m, B[i], n, { model: 48 }));
+  MFUI.paint($('mf-cmp128'), MFUI.placeScreen(m, B[i], n, { model: 128 }));
+  const p = MFUI.shown(m, B[i], n, 128);
+  $('mf-cmp-cap').textContent = 'Part ' + (i + 1) + ', place ' + n + ' asks for picture ' + p.asked + '. The 48K does not have it in memory and shows picture 1. The 128K finds it in its extra pictures in bank 1. ' + stand.length + ' places look like this on the 48K.';
+}
+cmp.addEventListener('change', compare); compare();
+
+// 02: the pictures, each once: the parts' own lists, then the 128K's files
+const pics = [], seen = new Set();
+M.forEach((m, i) => { for (const e of S.pictures(m)) if (!seen.has(e.num)) { seen.add(e.num); pics.push({ num: e.num, mem: m, e, from: 'part ' + (i + 1) }); } });
+B.forEach((b, i) => { if (b) for (const e of S.pictures(b, 0xC000)) if (!seen.has(e.num)) { seen.add(e.num); pics.push({ num: e.num, mem: b, e, from: 'the 128K\'s file for part ' + (i + 1) }); } });
+pics.sort((a, b) => a.num - b.num);
+const psel = $('mf-pics'), cv = $('mf-pic');
+opt(psel, pics.map((p, k) => [k, 'Picture ' + p.num + ' (' + p.from + ', ' + p.e.length.toLocaleString('en-GB') + ' bytes)']));
+let stored = false, shownBuf = null, timer = 0;
+const decode = p => S.picture(p.mem, p.e);
+const asStored = buf => { const b = buf.slice(); for (let y = 1; y < 64; y += 2) b.set(buf.slice(y * 28, y * 28 + 28).reverse(), y * 28); return b; };
+function drawPic() {
+  clearInterval(timer);
+  const buf = decode(pics[psel.value]);
+  MFUI.paintPicture(cv, stored ? asStored(buf) : buf, M[0]);
+  shownBuf = buf;
+}
+psel.addEventListener('change', () => { const old = shownBuf; drawPic(); if (!stored) slide(old); });
+$('mf-stored').addEventListener('click', () => { stored = true; press($('mf-stored'), $('mf-drawn')); drawPic(); });
+$('mf-drawn').addEventListener('click', () => { stored = false; press($('mf-drawn'), $('mf-stored')); drawPic(); });
+// SLIDE ($8686): step k leaves each byte as (old << k) | (new >> (8 - k))
+function slide(old) {
+  clearInterval(timer);
+  const nu = shownBuf, from = old || new Uint8Array(0x700);
+  let k = 0;
+  const step = () => {
+    k++;
+    const b = new Uint8Array(0x700);
+    for (let i = 0; i < 0x700; i++) b[i] = ((from[i] << k) | (nu[i] >> (8 - k))) & 255;
+    MFUI.paintPicture(cv, b, M[0]);
+    if (k === 8) clearInterval(timer);
+  };
+  MFUI.paintPicture(cv, from, M[0]);
+  timer = setInterval(step, 180);
+}
+$('mf-slide').addEventListener('click', () => {
+  if (stored) { stored = false; press($('mf-drawn'), $('mf-stored')); }
+  const k = (+psel.value + pics.length - 1) % pics.length;
+  slide(decode(pics[k]));
+  shownBuf = decode(pics[psel.value]);
+});
+drawPic();
+
+// 03: the bytes of a text
+const tpart = $('mf-tpart'), tkind = $('mf-tkind'), tnum = $('mf-tnum');
+const COUNTS = { message: 0x9606, sysmess: 0x9607, object: 0x9604 };
+function nums() {
+  const m = M[tpart.value - 1], k = tkind.value;
+  if (k === 'place') opt(tnum, MFUI.described(m).map(n => [n, n + ' · ' + name(m, n)]));
+  else { const l = []; for (let n = 0; n < m[COUNTS[k]]; n++) l.push([n, String(n)]); opt(tnum, l); }
+}
+function bytes() {
+  const m = M[tpart.value - 1], k = tkind.value, n = +tnum.value;
+  const at = S[k](m, n), items = S.text(m, at, k === 'place');
+  const box = $('mf-bytes'); box.textContent = '';
+  const objc = m[0x9602], boldc = m[0x9603];
+  const tokens = S.w(m, 0x9609);
+  items.raw.slice(0, 64).forEach(v => {
+    const s = document.createElement('span'), c = ~v & 255, top = document.createElement('i'), low = document.createElement('b');
+    top.textContent = hex(v);
+    if (c >= 0x80 && tokens) { s.className = 'tok'; low.textContent = S.token(m, c).replace(/ /g, '·'); }
+    else if (c === 0x0D) { s.className = 'ctl'; low.textContent = 'new line'; }
+    else if (c === 0x0A) { s.className = 'ctl'; low.textContent = 'end'; }
+    else if (c === objc) { s.className = 'ctl'; low.textContent = 'object'; }
+    else if (c === boldc) { s.className = 'ctl'; low.textContent = 'bold'; }
+    else low.textContent = c === 32 ? '·' : String.fromCharCode(c);
+    s.append(top, low);
+    box.appendChild(s);
+  });
+  if (items.raw.length > 64) box.appendChild(document.createTextNode(' … ' + items.raw.length + ' bytes'));
+  const out = $('mf-text'); out.textContent = '';
+  let run = '', bold = null, tok = false;
+  const flush = () => {
+    if (!run) return;
+    let e = document.createTextNode(run);
+    if (tok) { const u = document.createElement('u'); u.appendChild(e); e = u; }
+    if (bold) { const b = document.createElement('b'); b.appendChild(e); e = b; }
+    out.appendChild(e); run = '';
+  };
+  for (const x of items) {
+    if (x.brief || x.obj) { flush(); const mk = document.createElement('mark'); mk.textContent = x.brief ? '| BRIEF ends here' : 'the object'; out.appendChild(mk); if (x.brief) run += ' '; continue; }
+    if (x.nl) { if (tok) flush(); tok = false; run += '\n'; continue; }
+    if (x.bold !== bold || !!x.tok !== tok) { flush(); bold = x.bold; tok = !!x.tok; }
+    run += String.fromCharCode(x.c);
+  }
+  flush();
+}
+tpart.addEventListener('change', () => { nums(); bytes(); });
+tkind.addEventListener('change', () => { nums(); bytes(); });
+tnum.addEventListener('change', bytes);
+nums(); const p1 = [...tnum.options].find(o => o.value === '1'); if (p1) tnum.value = '1'; bytes();
+
+// 04: the words, phrase by phrase, and the sentence the parser makes of each (MFStory.parse)
+const typed = $('mf-type'), wpart = $('mf-wpart');
+const wordName = (m, n, types) => { if (n === 255) return ''; const v = S.words(m).find(x => x.num === n && types.includes(x.type)); return v ? v.word : ''; };
+function sentence(m, p) {
+  const bits = [];
+  // the word as typed, when the phrase has one with that number, else the vocabulary's first
+  const said = (n, types) => { const x = p.words.find(v => !v.unknown && v.num === n && types.includes(v.type)); return x ? x.text.toUpperCase() : wordName(m, n, types); };
+  const add = (label, n, types) => { if (n !== 255) bits.push(label + ' ' + n + (said(n, types) ? ' (' + said(n, types) + ')' : '')); };
+  const how = { typed: '', carried: ', from the phrase before', direction: ', a direction taken as the verb', none: '' }[p.how];
+  const vt = p.how === 'direction' ? ['noun', 'preposition'] : ['verb'];
+  if (p.verb !== 255) bits.push('verb ' + p.verb + (said(p.verb, vt) ? ' (' + said(p.verb, vt) + ')' : '') + how);
+  else bits.push('no verb');
+  add('adverb', p.adverb, ['adverb']); add('adjective', p.adj1, ['adjective']); add('noun', p.noun1, ['noun']);
+  add('preposition', p.prep, ['preposition']); add('second adjective', p.adj2, ['adjective']); add('second noun', p.noun2, ['noun']);
+  return bits.join(', ');
+}
+function words() {
+  const m = M[wpart.value - 1], box = $('mf-words');
+  box.textContent = '';
+  const phrases = S.parse(m, typed.value);
+  phrases.forEach((p, k) => {
+    const row = document.createElement('div'); row.className = 'mf-phrase';
+    const ws = document.createElement('div'); ws.className = 'mf-words';
+    for (const w of p.words) {
+      const d = document.createElement('div');
+      d.className = 'mf-word' + (w.unknown || w.used === false ? ' miss' : '');
+      const b = document.createElement('b'); b.textContent = (w.text.slice(0, 5) + '     ').slice(0, 5).replace(/ /g, '·');
+      d.appendChild(b); d.appendChild(document.createElement('br'));
+      d.appendChild(document.createTextNode(w.unknown ? 'not a word' : w.type + ' ' + w.num + (w.stands ? ' = noun ' + w.stands : '') + (w.used === false ? ', no room' : '')));
+      ws.appendChild(d);
+    }
+    const out = document.createElement('p'); out.className = 'mf-sent';
+    out.textContent = 'Phrase ' + (k + 1) + ': ' + (p.failed ? 'nothing understood. The game prints "I didn\'t understand that." and drops the rest of the line.' : sentence(m, p) + '.');
+    row.append(ws, out); box.appendChild(row);
+  });
+  if (!phrases.length) box.textContent = 'An empty line opens the screen of icons.';
+}
+typed.addEventListener('input', words); wpart.addEventListener('change', words); words();
+
+// 05: a turn: process 0's entries that the first sentence matches, with their condacts
+const COND = new Set('AT NOTAT ATGT ATLT PRESENT ABSENT WORN NOTWORN CARRIED NOTCARR CHANCE ZERO NOTZERO EQ NOTEQ SAME NOTSAME GT LT ADJECT1 ADVERB PREP NOUN2 ADJECT2 TIMEOUT ISAT ISNOTAT ISATF ISNOTATF BSET BCLEAR'.split(' '));
+const MSG = { MESSAGE: 'message', MES: 'message', SYSMESS: 'sysmess' };
+const plain = (m, a) => S.text(m, a).map(x => x.c ? String.fromCharCode(x.c) : x.nl ? ' ' : x.obj ? '[object]' : '').join('').replace(/\s+/g, ' ').trim();
+const tline = $('mf-tline'), tpart2 = $('mf-tpart2');
+function turn() {
+  const m = M[tpart2.value - 1], box = $('mf-entries');
+  box.textContent = '';
+  const p = S.parse(m, tline.value)[0];
+  const head = document.createElement('p'); head.className = 'mf-sent';
+  if (!p || p.failed) { head.textContent = 'Nothing understood: the game prints "I didn\'t understand that.", and process 0 does not run.'; box.appendChild(head); return; }
+  head.textContent = 'The sentence: ' + sentence(m, p) + '.';
+  box.appendChild(head);
+  const list = S.entries(m, 0);
+  let shown = 0;
+  list.forEach((e, k) => {
+    if (!((e.verb === 255 || e.verb === p.verb) && (e.noun === 255 || e.noun === p.noun1))) return;
+    shown++;
+    const d = document.createElement('div'); d.className = 'mf-entry';
+    const t = document.createElement('div'); t.className = 'mf-eh';
+    const vw = wordName(m, e.verb, ['verb']) || wordName(m, e.verb, ['noun', 'preposition']), nw = wordName(m, e.noun, ['noun']);
+    t.textContent = 'Entry ' + k + ' (' + (e.verb === 255 ? 'any verb' : 'verb ' + e.verb + (vw ? ' ' + vw : '')) + ', ' + (e.noun === 255 ? 'any noun' : 'noun ' + e.noun + (nw ? ' ' + nw : '')) + ')';
+    const c = document.createElement('div'); c.className = 'mf-cds';
+    const notes = [];
+    for (const x of e.condacts) {
+      const sp = document.createElement('span'); sp.className = COND.has(x.name) ? 'cond' : '';
+      sp.textContent = [x.name, ...x.args].join(' ');
+      c.appendChild(sp);
+      if (MSG[x.name] && x.args.length) notes.push(x.name + ' ' + x.args[0] + ': "' + plain(m, S[MSG[x.name]](m, x.args[0])) + '"');
+    }
+    d.append(t, c);
+    for (const n of notes) { const q = document.createElement('div'); q.className = 'mf-msg'; q.textContent = n; d.appendChild(q); }
+    box.appendChild(d);
+  });
+  const foot = document.createElement('p'); foot.className = 'cap';
+  foot.textContent = shown + ' of the ' + list.length + ' entries of process 0 in part ' + tpart2.value + ' match these words.';
+  box.appendChild(foot);
+}
+tline.addEventListener('input', turn); tpart2.addEventListener('change', turn); turn();
+
+})();
+</script>

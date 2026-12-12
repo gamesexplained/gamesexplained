@@ -1,0 +1,292 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-tapemsg{font-size:14px;color:var(--ink);background:var(--hl);border-radius:6px;padding:6px 10px;margin-top:10px}
+.pl-tapemsg[hidden]{display:none}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: play</h1>
+  <p class="sub">The whole game, playable in the browser as a Spectrum 128 ran it: all four parts, typed sentences and the icon screen, the pictures, and saving to tape. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then type.">
+      <canvas id="pl-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum screen of Mindfighter"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <p class="pl-tapemsg" id="pl-tapemsg" aria-live="polite" hidden></p>
+    <ul class="pl-keys" id="pl-keys">
+      <li class="pl-keys-tap">Tap a key in this list to press it in the game.</li>
+      <li>Type sentences, then <kbd data-key="ENTER">Enter</kbd>: <kbd>Backspace</kbd> deletes, <kbd>←</kbd> <kbd>→</kbd> move along the line, <kbd>Tab</kbd> brings back the line before</li>
+      <li><kbd data-key="ENTER">Enter</kbd> on an empty line shows the icons; the arrow keys move the pointer and <kbd data-key="ENTER">Enter</kbd> picks one</li>
+      <li><kbd data-key="SPACE">Space</kbd> goes on past "more" and the other waits for a key, and stops a tape that is searching for a file (BREAK)</li>
+      <li><kbd data-key="CAPS" data-mod>Shift</kbd> and <kbd data-key="SPACE">Space</kbd> together are BREAK, which stops SCRIPT's wait for a printer</li>
+    </ul>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum 128 showed it, at the Spectrum's own pace. The tape holds the story's four parts and the positions saved on this page, kept in this browser.</p>
+  </div>
+</section>
+<section id="port">
+  <p class="fig">01 · The port</p>
+  <h2 class="t">Every routine of the game, written again in JavaScript</h2>
+<!-- port-results -->
+</section>
+<section id="differences">
+  <p class="fig">02 · Differences</p>
+  <h2 class="t">What differs from a Spectrum</h2>
+<!-- differences -->
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<!-- port -->
+<script>
+/* the page: the port on a virtual Spectrum 128's clock, drawn each frame, the keyboard and the tape */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+const tapeMsg = $('pl-tapemsg');
+const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const MODEL = 128, FRAME = 70908, FRAME_MS = 1000 * FRAME / 3546900;
+// the picture: the paper, 256 by 192, inside a border of 32 pixels
+const W = 320, H = 256, BX = 32, BY = 32;
+let data = null, rt = null, running = false, last = 0, acc = 0, F = null;
+
+// --- drawing: the screen as the frame left it
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+function draw(F) {
+  if (!F) return;
+  const d = img.data, s = F.screen, b = RGB[F.border & 7];
+  for (let o = 0; o < d.length; o += 4) { d[o] = b[0]; d[o + 1] = b[1]; d[o + 2] = b[2]; d[o + 3] = 255; }
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    let o = ((y + BY) * W + BX) * 4;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], bright = (a >> 3) & 8;
+      let bits = s[row + x];
+      if ((a & 0x80) && F.flash) bits ^= 0xFF;
+      const ink = RGB[(a & 7) | bright], paper = RGB[((a >> 3) & 7) | bright];
+      for (let k = 7; k >= 0; k--, o += 4) { const c = (bits >> k) & 1 ? ink : paper; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// --- sound: the key's click, the beeper's edges in each frame streamed to the site's model of it
+// (site/lib/ay.js, register 16) as each frame is shown
+const sound = (function () {
+  let host = null, on = false, pending = new Map(), sent = 0;
+  function attach() {
+    if (!rt) return;
+    pending.clear(); sent = rt.frame;
+    rt.onBeep((v, t) => {
+      if (!on) return;
+      const f = Math.max(sent, Math.floor(t / FRAME));
+      let w = pending.get(f); if (!w) pending.set(f, w = []);
+      w.push(Math.max(0, Math.round(t - f * FRAME)), 16, v);
+    });
+  }
+  async function set(want) {
+    if (want && !on) { pending.clear(); sent = rt ? rt.frame : 0; }
+    on = want;
+    if (on && !host) {
+      try { host = await SpectrumAY.host({ gain: 0.5 }); }
+      catch (e) { on = false; say('No sound: ' + e.message); }
+    }
+    if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }
+    return on;
+  }
+  function frame() {
+    if (!on || !host || !rt) return;
+    const frames = [];
+    for (; sent < rt.frame; sent++) { frames.push(pending.get(sent) || []); pending.delete(sent); }
+    if (frames.length) host.push(frames);
+  }
+  return { attach, set, frame };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+
+// --- the tape: the story's four parts, and the positions saved on this page, kept in this
+// browser by their names
+const STORE = 'gamesexplained.mindfighter.tape';
+const tape = (function () {
+  let saved = {};
+  const enc = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { saved = {}; }
+  return {
+    find(name) { const s = saved[name]; return s ? { header: dec(s.header), bytes: dec(s.bytes) } : null; },
+    save(name, header, bytes) {
+      saved[name] = { header: enc(header), bytes: enc(bytes) };
+      try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) { /* no storage: the save lasts as long as the page */ }
+      say('Saved "' + name + '" to the tape');
+    },
+  };
+})();
+
+function boot() {
+  rt = MFPage.create({ data, rom: MFPort.romFrom(window.MF_ROM), cost: window.MF_COST, model: MODEL, tape });
+  rt.onEnd(why => say(why === 'crash'
+    ? 'Here the game runs its flags as code and crashes the Spectrum: the page starts it again.'
+    : 'The game reset the Spectrum: the page loads it again.'));
+  sound.attach();
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  let n = 0;
+  try {
+    acc += Math.min(250, now - (last || now)); last = now;
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; release(); }
+    if (n === 10) acc = 0;
+  } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
+  if (n) {
+    draw(F);
+    const s = rt.searching;
+    tapeMsg.hidden = !s;
+    if (s) tapeMsg.textContent = 'The tape is being searched for "' + s + '", which it does not hold. Press Space (BREAK) to stop it.';
+  }
+}
+
+// --- input: each key the Spectrum's own, a character typed as the Spectrum's keys for it
+const CODE = { Enter: ['ENTER'], NumpadEnter: ['ENTER'], Space: ['SPACE'], Backspace: ['CAPS', '0'], ArrowLeft: ['CAPS', '5'],
+  ArrowDown: ['CAPS', '6'], ArrowUp: ['CAPS', '7'], ArrowRight: ['CAPS', '8'], Tab: ['CAPS', '1'], ShiftLeft: ['CAPS'], ShiftRight: ['CAPS'] };
+const SYM = { '.': 'M', ',': 'N', '"': 'P', "'": '7', '?': 'C', '!': '1', '-': 'J', ':': 'Z', ';': 'O', '/': 'V', '(': '8', ')': '9', '+': 'K', '=': 'L', '*': 'B', '<': 'R', '>': 'T', '$': '4', '&': '6', '@': '2', '#': '3', '%': '5', '_': '0' };
+function zxKey(e) {
+  if (CODE[e.code]) return CODE[e.code];
+  if (/^Key[A-Z]$/.test(e.code)) return [e.code.slice(3)];
+  if (/^Digit[0-9]$/.test(e.code) && !e.shiftKey) return [e.code.slice(-1)];
+  if (e.key && e.key.length === 1 && SYM[e.key]) return ['SYMBOL', SYM[e.key]];
+  return null;
+}
+// A key let go is held on until the game has read it (the frame's interrupt reads the keyboard
+// once a frame) and one more frame has run, so a quick tap is never missed
+const held = new Map(), since = new Map(), letGo = new Set();
+function release() {
+  for (const c of letGo) {
+    const s = since.get(c);
+    if (!rt || !s || rt.frame >= s.at + 2) { letGo.delete(c); held.delete(c); since.delete(c); }
+  }
+  input();
+}
+function input() {
+  if (!rt) return;
+  const keys = new Set();
+  for (const ks of held.values()) for (const k of ks) keys.add(k);
+  rt.input.keys = keys;
+}
+function down(code, k) {
+  if (!held.has(code)) since.set(code, { at: rt ? rt.frame : 0 });
+  held.set(code, k); letGo.delete(code);
+  input();
+}
+function up(code) { letGo.add(code); release(); }
+function onKey(e, isDown) {
+  if (!running || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = isDown ? zxKey(e) : (held.get(e.code) || zxKey(e));
+  if (!k) return;
+  e.preventDefault();
+  if (isDown) down(e.code, k); else up(e.code);
+}
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(); since.clear(); letGo.clear(); input(); });
+document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keyup', e => { if (active) onKey(e, false); });
+// the keys in the list, tapped or clicked (site/lib/play-controls.js): each the Spectrum's own
+PlayControls.keys($('pl-keys'), { down(key, mods) { if (running) down('tap:' + key, [...(mods || []), key]); }, up(key) { up('tap:' + key); } });
+// the row of switches over the screen and full screen; a typed adventure has no joystick
+PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar') });
+
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+function start() {
+  over.hidden = true;
+  held.clear(); since.clear(); letGo.clear();
+  boot();
+  running = true; last = 0; acc = 0;
+  screen.focus();
+}
+$('pl-bar').addEventListener('click', e => { if (e.target.closest('button')) screen.focus(); });
+screen.addEventListener('click', () => { if (!running && data) start(); });
+// the CRT screen (site/lib/crt.js), on until the viewer switches it off
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+try {
+  data = JSON.parse(document.getElementById('mf-data').textContent);
+  overMsg.textContent = 'Mindfighter on a Spectrum 128, from the moment the loader hands over: part 1 loads from the tape, then the title. Click, then type.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+} catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
+// for a test: n frames at once, the machine, and the keys
+window.MFPlay = { step(n) { for (let i = 0; i < n; i++) { F = rt.runFrame(); release(); } draw(F); }, get rt() { return rt; }, start };
+})();
+</script>
