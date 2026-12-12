@@ -2,7 +2,8 @@
 """Build the static site into _site/.
 
 For every games/<platform>/<slug>/game.json:
-  index.html   copied through, tab bar injected  (How it works)
+  index.html   copied through, tab bar injected  (Overview; How it works on a game made before it)
+  how-it-works.html copied through if authored   (How it works)
   play.html    copied through if authored          (Play)
   discoveries.html copied through if authored    (Discoveries)
   levels.html  copied through if authored          (Levels, Maps or Map: game.json's "levels_tab")
@@ -48,8 +49,9 @@ the one word of game.json's "graphics_tab" (default_tabs). A game that wants
 others lists all of its tabs in game.json's "tabs" as [file, label] pairs; every
 authored page it names is copied through, and a page in the folder that no tab
 names is left out with a warning (about-layout.html, the game's own About
-template, aside). Whatever the list's order, the bar starts with How it works
-(index.html, then any other tab labelled How it works), Play and Discoveries,
+template, aside). Whatever the list's order, the bar starts with index.html (the
+Overview, named so by default when how-it-works.html is beside it), then any tab
+labelled How it works, Play and Discoveries,
 and ends with Source code and About; the game's other tabs sit between them in
 the order it lists them (tab_order).
 Every tab but Source lists its sections in the left margin (pagenav), and every
@@ -132,7 +134,8 @@ PLATFORM_MEM = {"c64": "the C64's 64 KB", "spectrum": "the Spectrum's 48 KB of R
                 "apple2": "the Apple II's main 64 KB", "c16": "the Commodore 16's 16 KB of RAM",
                 "nes": "the NES's 64 KB address space: 2 KB of RAM, the chips' registers and the cartridge",
                 "gnw": "the chip's 1,856 bytes of ROM, in the order it runs them"}
-TABS = [("index.html", "How it works"), ("play.html", "Play"), ("discoveries.html", "Discoveries"),
+TABS = [("index.html", "How it works"), ("how-it-works.html", "How it works"), ("play.html", "Play"),
+        ("discoveries.html", "Discoveries"),
         ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("source.html", "Source code"),
         ("about.html", "About")]
 _warned = set()
@@ -436,12 +439,15 @@ def tab_place(f, n):
     return {"play.html": 2, "discoveries.html": 3, "source.html": 5, "about.html": 6}.get(f, 4)
 
 
-def default_tabs(game):
+def default_tabs(game, present=()):
     """TABS, with the levels tab named as game.json's "levels_tab" names it: the one word for what
     the page draws, Levels, Maps or Map, or another in the rare game neither fits. The graphics tab
-    is Graphics unless "graphics_tab" names its cast in one word (Fighters, Ships)."""
+    is Graphics unless "graphics_tab" names its cast in one word (Fighters, Ships). index.html is
+    the Overview when how-it-works.html is beside it, and How it works on a game without one."""
     names = {"levels.html": game.get("levels_tab") or "Levels",
              "graphics.html": game.get("graphics_tab") or "Graphics"}
+    if "how-it-works.html" in present:
+        names["index.html"] = "Overview"
     return [(f, names.get(f, n)) for f, n in TABS]
 
 
@@ -449,7 +455,7 @@ def tab_order(game, present):
     """The game's tabs as the bar shows them, in order: (file, label) for each one it has. The bar
     closes with Source code and About whatever a game's own list says, so a list that leaves either
     out cannot hide the listing or the record of how it was checked."""
-    tabs = list(game["tabs"] if "tabs" in game else default_tabs(game))
+    tabs = list(game["tabs"] if "tabs" in game else default_tabs(game, present))
     named = {f for f, _ in tabs}
     tabs += [(f, n) for f, n in TABS if f in ASSEMBLED and f not in named]
     return sorted(((f, n) for f, n in tabs if f in present), key=lambda t: tab_place(*t))
