@@ -8,7 +8,12 @@ const G = root.CCGroups = root.CCGroups || {};
 G.music = function (P) {
   const M = P.M, w = P.w, setw = P.setw;
   const def = (a, name, f) => P.def(a, name, f, 4);
-  const ay = (reg, v) => { P.io.out(0xFFFD, reg); P.io.out(0xBFFD, v & 255); };
+  // the AY's data writes counted, for the time a tick takes (music_turn)
+  let outs = 0;
+  const data = v => { outs++; P.io.out(0xBFFD, v & 255); };
+  const ay = (reg, v) => { P.io.out(0xFFFD, reg); data(v); };
+
+  const TURN = 344, TICK = 1340;
 
   // title_music ($D0C0): the loading picture swapped onto the screen, a blue border, the tune's
   // tick every $50 turns of the loop ($C086, an operand), the loop's call made the time-out's
@@ -27,7 +32,8 @@ G.music = function (P) {
   });
   // music_play ($C000): the tune from its start ($C01C), a turn of the loop at a time until a
   // key is down (all the keyboard's rows read at once), then silent ($C04C).
-  // A turn without a tick is 316 T-states.
+  // A turn without a tick is 316 T-states, and 360 to 370 while the screen is drawn (the stack is
+  // in contended memory): 344 on average over the whole tune on the 128.
   def(0xC000, 'music_play', function* () {
     P.music_start({});
     for (;;) {
@@ -36,7 +42,7 @@ G.music = function (P) {
         if (time_out()) return P.music_silence({});
       }
       const t = P.music_turn({}).tstates || 0;
-      yield { tstates: 316 + t };
+      yield { tstates: TURN + t };
     }
   });
   // the time-out ($D098): the word at $D0BC counted down, and at 0 the word at $D0BE; when both
@@ -63,15 +69,18 @@ G.music = function (P) {
 
   // music_turn ($C074): one turn: the countdown at $C084 to the next tick (from the operand at
   // $C086); at a tick each channel on ($C005-$C007) moves on. Returns the extra T-states a tick
-  // took, roughly, for the loop's pace.
+  // took, for the loop's pace: measured over the whole title tune on the 128 (4,607 ticks), a tick's
+  // turn is 1,340 T-states and 140 for each value written to the AY, which gives the tune's length
+  // (1,878 frames) to within a frame.
   def(0xC074, 'music_turn', () => {
     const n = (M[0xC084] - 1) & 255;
     if (n) { M[0xC084] = n; return { tstates: 0 }; }
     M[0xC084] = M[0xC086];
+    outs = 0;
     if (M[0xC005] === 1) channel_a();
     if (M[0xC006] === 1) channel(B);
     if (M[0xC007] === 1) channel(C);
-    return { tstates: 1200 };
+    return { tstates: TICK + 140 * outs - TURN };
   });
   // pattern ($C1B4, $C1B7): the word at HL (the patterns' table, $C7D2) + 2A.
   const word_at = (hl, a) => w((hl + ((a * 2) & 255)) & 0xFFFF);
@@ -85,13 +94,13 @@ G.music = function (P) {
     hl = (hl + 1) & 0xFFFF;
     const a = (M[0xC1DB] & M[0xC1DC]) | M[hl];
     M[0xC1DC] = a;
-    P.io.out(0xBFFD, a);
+    data(a);
     for (;;) {
       hl = (hl + 1) & 0xFFFF;
       if (M[hl] === 0xFF) return { hl, a: 0xFF, zf: true };
       P.io.out(0xFFFD, M[hl]);
       hl = (hl + 1) & 0xFFFF;
-      P.io.out(0xBFFD, M[hl]);
+      data(M[hl]);
     }
   });
   // channel A ($C08A): patterns of (a list of AY registers, a length); its order list at
@@ -144,12 +153,12 @@ G.music = function (P) {
         P.io.out(0xFFFD, ch.regs[0]);
         let a = M[hl];
         while (!a) { const q = command(ch, hl); hl = q.hl; a = q.a; }
-        P.io.out(0xBFFD, a);
+        data(a);
         M[ch.pitch] = a;
         hl = (hl + 1) & 0xFFFF;
         P.io.out(0xFFFD, ch.regs[1]);
         M[ch.pitch + 1] = M[hl];
-        P.io.out(0xBFFD, M[hl]);
+        data(M[hl]);
       }
       hl = (hl + 1) & 0xFFFF;
       M[ch.len] = M[hl];
@@ -161,7 +170,7 @@ G.music = function (P) {
     const hl = w(ch.env);
     P.io.out(0xFFFD, ch.regs[2]);
     if (M[hl] === 0xFF) return;
-    P.io.out(0xBFFD, M[hl]);
+    data(M[hl]);
     setw(ch.env, (hl + 1) & 0xFFFF);
   };
   const next_pattern = ch => {

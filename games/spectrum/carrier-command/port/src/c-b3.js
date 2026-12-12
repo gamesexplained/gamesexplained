@@ -564,9 +564,10 @@ G.bank3 = function (P) {
     let ix = 0xBC00;
     ix = P.new_island({ ix, b: a + 1, c: 0x81, de: 8 }).ix;
     P.new_island({ ix, b: (0x20 - (a + 1)) & 255, c: 0x82, de: 8 });
-    const q = P.far(6, 0xE360, { a: (M[0xBB3D] + 1) & 255, b: (M[0xBB3D] + 1) & 255, c: 2, de: 8, ix: 0xBC00 + 8 * 0x20 });
+    // B, the carrier's island (one past the last of ours), is kept across the far call
+    const b = (M[0xBB3D] + 1) & 255;
+    const q = P.far(6, 0xE360, { a: b, b, c: 2, de: 8, ix: 0xBC00 + 8 * 0x20 });
     M[q.hl] = (M[q.hl] & 0x9F) | 0xA0;
-    const b = q.b;
     M[0xB908] = b;
     M[0xB95A] = (b * 8) & 255;
     P.carrier_start({ a: b });
@@ -646,6 +647,9 @@ G.bank3 = function (P) {
   // keep_state ($CBDF): setup keeps the starting state, $B800 to $BFFF, at $CFB6.
   def(0xCBDF, 'keep_state', () => {
     M.copyWithin(0xCFB6, 0xB800, 0xC000);
+    // the bytes the interrupt writes, as the LDIR read them on its way (an interrupt can come
+    // during the copy, which takes 43,000 T-states)
+    for (const a of [0xB93B, 0xB93C, 0xB950, 0xB951, 0xB952, 0xB953, 0xB955]) M[0xCFB6 + a - 0xB800] = P.irqByte(a);
     return { hl: 0xC000, de: 0xD7B6, bc: 0 };
   });
 

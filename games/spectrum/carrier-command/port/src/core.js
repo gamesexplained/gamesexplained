@@ -33,7 +33,10 @@ function makePort(M, io, opts = {}) {
   const IO = Object.assign({}, io);
   Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
     set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
-  P.N = {};
+  // counts of the work inside routines, for the page's pacing (scripts/fit-cost.js): span, the
+  // bytes a polygon's rows fill between their ends (fill_span); dot, the steps of a line (line);
+  // chr, the characters bank 4's text drawing draws
+  P.N = { span: 0, dot: 0, chr: 0 };
   P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
   P.store = (a, v) => { if (IO.store) IO.store(a, v); else M[a] = v & 255; };
   P.readR = () => (IO.readR ? IO.readR() : 0);

@@ -141,6 +141,7 @@ G.bank0poly = function (P) {
     if (!n) { M[p] = (M[p] & (eL | eR)) | (dL & dR & b); return { hl }; }
     M[p] = (M[p] & eL) | (b & dL); p = (p + 1) & 0xFFFF;
     const c = (n - 1) & 255;
+    P.N.span = (P.N.span || 0) + c;
     if (c) { M[0xE1FC] = ((c ^ 0x1F) * 2) & 255; for (let k = 0; k < c; k++, p = (p + 1) & 0xFFFF) M[p] = b; }
     M[p] = (M[p] & eR) | (b & dR);
     return { hl };

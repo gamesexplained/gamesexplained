@@ -65,7 +65,7 @@ G.bank4 = function (P) {
     P.fill14({ hl: w(0xD213) });
     if (!(P.irqByte(0xB950) & 1)) return { cf: false };
     let a = P.irqByte(0xB951);
-    const de2 = w(0xB952);
+    const de2 = P.irqByte(0xB952) | P.irqByte(0xB953) << 8;
     setw(0xD1EC, de2);
     if (a === 4) return { zf: true };
     if (a < 4) a = (a + 0x95) & 255;
@@ -351,6 +351,7 @@ G.bank4 = function (P) {
       let c = M[ix];
       ix = (ix + 1) & 0xFFFF;
       if (!c) return { hl: ix };
+      P.N.chr = (P.N.chr || 0) + 1;
       if (c & 0x80) {
         let sub;
         if (c >= 0xE0) {

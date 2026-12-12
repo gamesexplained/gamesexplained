@@ -10,7 +10,7 @@ const standin = require('./standin.js');
 const { loadPort } = require('./port.js');
 const { player } = require('./sessions.js');
 
-const IRQ_BYTES = [0xB733, 0xB734, 0xB756, 0xB93B, 0xB93C, 0xB950, 0xB951, 0xB955];
+const IRQ_BYTES = [0xB733, 0xB734, 0xB756, 0xB93B, 0xB93C, 0xB950, 0xB951, 0xB952, 0xB953, 0xB955];
 // the main program's stack, $8000 down; the interrupt's own, $8585 down
 const STACK = [0x7E00, 0x7FFF];
 // bytes the port does not keep the game's way: the stack pointer the interrupt saves in its own
@@ -30,6 +30,7 @@ function run(o) {
   const P = CC.makePort(new Uint8Array(65536), {});
   standin.install(P);
   if (o.left) P.standInPCs = o.left;
+  if (o.onPort) o.onPort(P, m);
   const ls = new Lockstep({ machine: m, port: P, program: P => P.program(), checkpoints: P.CHECKPOINTS,
     irqs: { 0x8585: 'interrupt' }, irqBytes: IRQ_BYTES, chips: ['border', 'paging', 'ay'], stack: STACK,
     ignore: IGNORE.concat(o.ignore || []), ignoreBanks: IGNORE_BANKS, readsR: READS_R, maxFrames: o.maxFrames || 4000, timing: o.timing });

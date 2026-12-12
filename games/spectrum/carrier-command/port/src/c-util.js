@@ -286,6 +286,7 @@ G.util = function (P) {
     const dx = (d - h) & 255;
     let dy = (e - l) & 255, step = 0x18;
     if (e < l) { dy = (l - e) & 255; step = 0xFFE8; }
+    P.N.dot = (P.N.dot || 0) + Math.max(dx, dy);
     let hl = (0x6000 + l * 24 + (h >> 3)) & 0xFFFF;
     const off = h & 7;
     M[0xA4CB] = off;
