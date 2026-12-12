@@ -3,3 +3,43 @@
 Narrative of how the analysis went, including wrong turns, for the next
 agent's benefit. This is the only file that narrates; `facts.md` and
 `features.md` state current truth only.
+
+## 12 December 2026, one run on claude-opus-5-5 (Platinum)
+
+- **Orientation.** ZEsarUX 13.0's `smartload` refused the TOSEC file
+  name with its commas and brackets ("Unknown file format") and loaded
+  the same file renamed. Speedlock decrypts as it loads, so where each
+  block went was read from the loader's `IX` and `DE`, sampled during
+  the load, not by matching bytes.
+- **Port first.** The Play tab's port was written routine by routine
+  beside the game (`port/test/dev.js`, the game's own routine standing
+  in for each one not yet written), from the main loop outwards: rooms,
+  items and the timetable; the guards' and prisoners' behaviour; the
+  map, searchlights, doors and walking; then sprites and the menu. The
+  listing's comments on code were written from what the port had to do
+  to stay identical, which is why the sample found few errors of
+  behaviour and more of naming.
+- **Rare events.** Idle and random play never reach escapes, keys,
+  bribes or the tunnels, so `port/test/force.js` sets up 33 moments
+  (items put in the hero's hands, the hero moved by the port's own
+  routines run on the game's memory) and runs both from there.
+- **Wrong turns.** The two pictures at `$DA29` were first called unused;
+  they are the morale flag's, chosen by the game counter's bit 1. The
+  doors `$F05D` unlocks at exercise time were first called the main
+  gates; they are the two gates on route 14 to the exercise yard. The
+  How it works tune first drifted 20,236 T-states from the game over a
+  round, because the time between notes was taken as one figure; it is
+  two (the flag moving or still), and the drift is 1,125.
+- **Widgets held to the code.** Each widget on How it works was written
+  to be run against the game's routine on the kit's Z80: the escape
+  screens for all 289 pairs of hands, 17,500 cases of a guard's sight
+  (first off at the edges of a byte, until the page did the game's byte
+  arithmetic), the 640 notes of the theme and the five beeps.
+- **Discoveries.** Six finds, each reproduced in idle play on
+  `kit/spectrum/machine.js` or read from the bytes the page carries:
+  the hero giving up on the sixth morning, the parcels' fixed order,
+  the random numbers from tile pictures, the write to the ROM, the
+  Fuller routine and the font without O. David Thomas's annotated
+  disassembly (dpt.github.io/The-Great-Escape) recorded three of them
+  first, and the pages say so. The bugs that need a forced setup stay
+  in `facts.md` as corner cases.
