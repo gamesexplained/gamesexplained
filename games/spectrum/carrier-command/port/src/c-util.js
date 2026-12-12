@@ -10,15 +10,16 @@ G.util = function (P) {
   const sra = v => ((v & 0x80) | (v >> 1)) & 255;
   const inc8 = (hl, d) => (hl & 0xFF00) | ((hl + d) & 255);   // INC L / DEC L
 
-  // message_icon ($9E41): icon $41, the message line: shows the message again ($AAC1) for 25
-  // passes ($B98E), with the click's sound first when it is the score's line and it is showing.
-  P.def(0x9E41, 'message_icon', () => {
+  // time_lapse_icon ($9E41): Icon $41, the time lapse: the message TIME LAPSE ACTIVE ($E2E1, through
+  // $AAC1), and 25 passes of the world run at once on its next turn ($B98E, objects_turn in bank 6);
+  // a click while that message still shows makes the click's sound first.
+  P.def(0x9E41, 'time_lapse_icon', () => {
     if (w(0xB911) === 0xE2E1 && M[0xB913]) P.sfx_901F({});
     M[0xB98E] = 0x19;
     return P.jump(0xAAC1, { hl: 0xE2E1, de: w(0xB911) });
   });
-  // icon_frame ($9E5E): B icon frames' attributes, two cells across and two down, white on black
-  // ($70), at HL, each three rows below the last.
+  // icon_frame ($9E5E): B icon frames' attributes, two cells across and two down, black on bright
+  // yellow ($70), at HL, each three rows below the last.
   P.def(0x9E5E, 'icon_frame', r => {
     let hl = r.hl, b = r.b;
     do {
@@ -140,7 +141,7 @@ G.util = function (P) {
     } while (n);
     return { hl: (hl + 1) & 0xFFFF, b: 0 };
   });
-  // box_attrs ($9FB2): B rows of C attribute cells, white on black ($70), in the attribute
+  // box_attrs ($9FB2): B rows of C attribute cells, black on bright yellow ($70), in the attribute
   // buffer at $6800 from the cell under pixel (L, H).
   P.def(0x9FB2, 'box_attrs', r => {
     let hl = (P.attr_offset({ hl: r.hl }).hl + 0x6800) & 0xFFFF;
@@ -757,8 +758,8 @@ G.util = function (P) {
     hl = ((((hl >> 8) - 2) & 255) << 8) | (((hl & 255) - 3) & 255);
     return { hl: dots(hl, 0x0100) };
   });
-  // seconds ($A967): every 49 frames ($A97D), the 32 countdowns at $BB10-$BB2F, each in its low
-  // seven bits, one less until 0.
+  // seconds ($A967): Every 49 interrupts taken ($A97D; one lost while the view is copied is not
+  // counted), the 32 countdowns at $BB10-$BB2F, each in its low seven bits, one less until 0.
   P.def(0xA967, 'seconds', () => {
     if (--M[0xA97D] & 255) return {};
     M[0xA97D] = 0x31;

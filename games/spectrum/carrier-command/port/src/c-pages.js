@@ -87,9 +87,9 @@ G.pages = function (P) {
       return P.vehicle_button({ a: M[from] });
     });
   }
-  // vehicle_buttons ($92EF): on the Walrus's and Manta's pages (sections 2 and 3, but section 2's
-  // page 1 and not section 3's page 4), the numbered buttons' outlines ORed into the buffer from
-  // $72F0: three buttons, or two for section 2.
+  // vehicle_buttons ($92EF): On the Walrus's and Manta's pages (sections 3 and 4 on every page but 4,
+  // and section 2 on its page 1, the radar page), the numbered buttons' outlines ORed into the buffer
+  // from $72F0: three buttons, or two for section 2.
   P.def(0x92EF, 'vehicle_buttons', () => {
     const s = M[0xB753];
     if (s < 2) return { cf: true };

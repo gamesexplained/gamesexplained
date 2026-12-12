@@ -462,25 +462,25 @@
  "symbols": [
   {
    "address": 49152,
-   "name": "map_screen",
+   "name": "damage_screen",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 49534,
-   "name": "owner_colour",
+   "name": "state_colour",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 49551,
-   "name": "map_colours",
+   "name": "damage_colours",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 49607,
-   "name": "island_screen",
+   "name": "repair_screen",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -774,7 +774,7 @@
   },
   {
    "address": 55494,
-   "name": "supplies_turn",
+   "name": "repair_turn",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -789,7 +789,7 @@
   {
    "address": 49152,
    "type": "line",
-   "text": "The archipelago, each frame (screen $87DD): the island screen instead when one is chosen ($B93A). The colours of the top rows and of the sea, the title, the coastlines ($C067) and the islands coloured by their owner (map_colours); $B938 counts the frames for a blink."
+   "text": "The carrier's damage screen, each frame (screen 7, $87DD): the repair screen instead when it is chosen ($B93A). The colours of the top rows and of the middle (by the superstructure's state, $BB00), the title, the carrier's outline ($C067) and the areas of its other seven systems coloured by their states ($BB01-$BB07, damage_colours); $B938 counts the frames for a blink."
   },
   {
    "address": 49255,
@@ -799,7 +799,7 @@
   {
    "address": 49429,
    "type": "line",
-   "text": "The seven lists of attribute cells below, a word each, by island number less 1: the cells that blink white when an island is chosen on the map."
+   "text": "The seven lists of attribute cells below, a word each, by system number less 1: the cells of a system's area that blink white when it is chosen."
   },
   {
    "address": 49443,
@@ -809,17 +809,17 @@
   {
    "address": 49534,
    "type": "line",
-   "text": "An island's colour by its state: below $21 red ($42, the enemy's), below $43 yellow ($46), else green ($04)."
+   "text": "A system's colour by its state: below $21 red ($42), below $43 yellow ($46), else green ($04)."
   },
   {
    "address": 49551,
    "type": "line",
-   "text": "C islands' states from HL, each colouring the list of attribute cells at DE (a count, then the cells); then the island being blinked ($B939, or $B938's count) white from the lists at $C115."
+   "text": "C systems' states from HL, each colouring the list of attribute cells at DE (a count, then the cells); then the system being blinked ($B939, or $B938's count) white from the lists at $C115."
   },
   {
    "address": 49607,
    "type": "line",
-   "text": "The island chosen: its colours, the eight lines of its report at $6259 (the texts from the pointer at $9978), the headings ($E005), the bars of the eight supplies coloured by their state ($BB08: 0, 1 or 2 places them) and the frame ($C261)."
+   "text": "The repair screen (chosen by icons $28 and $29, $B93A): its colours, the names of the carrier's eight systems at $6259 (the texts from the pointer at $9978), the headings ($E005 in bank 4), on each system's row the cell of its repair setting lit ($BB08 on: 2 high, 1 medium, 0 low, set by a click in the view at $EE33), and the frame ($C261)."
   },
   {
    "address": 49761,
@@ -854,7 +854,7 @@
   {
    "address": 50095,
    "type": "line",
-   "text": "The points for destroying the enemy vehicle at IX, by its kind (byte $0D) from the table at $C3CE; a Walrus counts only when it carries something (bit 0 of $19), and always scores, whoever is in charge."
+   "text": "The points for destroying the enemy vehicle at IX, by its kind (byte $0D) from the table at $C3CE; the carrier (kind 1) counts only when it is the enemy's (bit 0 of $19) and always scores (score_count); the others score through score_add, which gives nothing next to one of our islands."
   },
   {
    "address": 50126,
@@ -869,12 +869,12 @@
   {
    "address": 50192,
    "type": "line",
-   "text": "Every 15th call, each of the 32 islands that is working (bit 7 of its byte 2 in the table at $BC00, 8 bytes each) and not finished (bit 5 of byte 5): a factory (bit 0) or a mine (bit 1) uses up its stores (bytes 3, 4 and 5 when bit 5 of byte 3), and when all are spent it stops; otherwise it fills them (fill_store), finishing a vehicle or a load into its table at $BA00 (4 bytes each). The first eight factories wait while the stocks are short (short_stock)."
+   "text": "Every 15th call, each of the 32 islands that is working (bit 7 of its byte 2 in the table at $BC00, 8 bytes each) and not finished (bit 5 of byte 5): ours (bit 0) or the enemy's (bit 1) uses up its stores (bytes 3, 4 and 5 when bit 5 of byte 3), and when all are spent it stops; otherwise it fills them (fill_store), finishing a vehicle or a load into its table at $BA00 (4 bytes each). The first eight factories wait while the stocks are short (short_stock)."
   },
   {
    "address": 50424,
    "type": "line",
-   "text": "The production's countdown: the factories and mines work on every 15th call."
+   "text": "The production's countdown: the islands work on every 15th call."
   },
   {
    "address": 50425,
@@ -1034,7 +1034,7 @@
   {
    "address": 52203,
    "type": "line",
-   "text": "Every third call, the next of the 16 enemy supply ships ($BA80, 4 bytes each): one sailing (bit 7, not waiting) moves on a step every fourth time; at its island it unloads (unload); else it steers for its target island (or the carrier's) through the neighbours in the table at $BC06/$BC07 (a random nibble), marking its course."
+   "text": "Every third call, the next of the 16 supply ships ($BA80, 4 bytes each): one sailing (bit 7, not waiting) moves on a step every fourth time; at its island it unloads (unload); else it steers for its target island (or the carrier's) through the neighbours in the table at $BC06/$BC07 (a random nibble), marking its course."
   },
   {
    "address": 52447,
@@ -1069,7 +1069,7 @@
   {
    "address": 52571,
    "type": "line",
-   "text": "At an enemy island of kind 2: a ship that was fought waits, or takes the island's goods on ($CD70) when the island has work; a whole one sails home empty or delivers its goods."
+   "text": "At one of our islands of kind 2: a ship sent empty to fetch goods (bit 5 of its byte 0) waits, or takes the island's goods on ($CD70) when the island has work; any other sails home empty or delivers its goods."
   },
   {
    "address": 52592,
@@ -1124,7 +1124,7 @@
   {
    "address": 52868,
    "type": "line",
-   "text": "Every fifth call a countdown ($B9B2, longer as $B9B0 falls) to the next of our islands at war (bit 1 of byte 2) whose fight flag (bit 5 at $BA00) is up: the flag lowered and the island's guard full (byte 1's low six bits)."
+   "text": "Every fifth call a countdown ($B9B2, longer as $B9B0 falls) to the next of the enemy's islands (bit 1 of byte 2) whose need for supplies (bit 5 at $BA00) is up: the need cleared and the island's stock made full (byte 1's low six bits)."
   },
   {
    "address": 52948,
@@ -1154,7 +1154,7 @@
   {
    "address": 55222,
    "type": "line",
-   "text": "On the view with the carrier's sight ($0F) and a gun turret in control (byte $1A below 2), the sides of the view blacked out to the range ($B901's low four bits, up to 12) and the brackets ($D82D, $D850) drawn at its edges."
+   "text": "On screen $0F (the Walrus's view) with the vehicle in control in a state ($1A) below 2, the sides of the view blacked out to the range ($B901's low four bits, up to 12) and the brackets ($D82D, $D850) drawn at its edges."
   },
   {
    "address": 55324,
@@ -1184,7 +1184,7 @@
   {
    "address": 55494,
    "type": "line",
-   "text": "Every 50th call (bank 6), the carrier's fuel or the enemy's island running short ($BB00, $BB02 under 30) starts the warning's timer ($BB27); $B8F0 counts down; and the next stock (round the eight from $B8CE/$B8D0) of the kinds wanted, 2, 1 then 0, under 100 gets more by the carrier's factory rate ($BB07's bits 5 and 6)."
+   "text": "Every 50th call (bank 6): the superstructure ($BB00) or the turret ($BB02) below 30 starts the warning's timer ($BB27); the laser's heat ($B8F0) falls by 1; and one system is repaired: going round the eight from where the last left off ($B8CE for the states, $B8D0 for their repair settings), the first under 100 with the setting 2 (high), else 1, else 0, gains 1 to 3 by the repair systems' own state (bits 5 and 6 of $BB07), to at most 100."
   },
   {
    "address": 55610,

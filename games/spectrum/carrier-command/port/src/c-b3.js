@@ -39,35 +39,36 @@ G.bank3 = function (P) {
     return { iy, bc: u, bc_: v };
   });
 
-  // map_screen ($C000): the archipelago, each frame (screen $87DD): the island screen instead
-  // when one is chosen ($B93A). The colours of the top rows and of the sea, the title, the
-  // coastlines ($C067) and the islands coloured by their owner (map_colours); $B938 counts the
+  // damage_screen ($C000): The carrier's damage screen, each frame (screen 7, $87DD): the repair
+  // screen instead when it is chosen ($B93A). The colours of the top rows and of the middle (by the
+  // superstructure's state, $BB00), the title, the carrier's outline ($C067) and the areas of its
+  // other seven systems coloured by their states ($BB01-$BB07, damage_colours); $B938 counts the
   // frames for a blink.
-  def(0xC000, 'map_screen', () => {
-    if (M[0xB93A]) return P.island_screen();
+  def(0xC000, 'damage_screen', () => {
+    if (M[0xB93A]) return P.repair_screen();
     M[0xB938] = (M[0xB938] + 2) & 255;
     M.fill(0x47, 0x6900, 0x692F);
     let a;
     const t = M[0xB938];
     if (t & 1) a = ((t >> 1) & 7) ? null : 0x47;
     else a = M[0xB939] === 0 ? 0x47 : null;
-    if (a === null) a = P.owner_colour({ a: M[0xBB00] }).a;
+    if (a === null) a = P.state_colour({ a: M[0xBB00] }).a;
     M.fill(a, 0x692F, 0x6A20);
     M.fill(0x47, 0x6990, 0x69A8);
     P.text_list({ hl: 0xDFE4 });
     P.shape_lines({ iy: 0xC067 });
-    return P.map_colours({ hl: 0xBB01, de: 0xC123, c: 7 });
+    return P.damage_colours({ hl: 0xBB01, de: 0xC123, c: 7 });
   });
-  // owner_colour ($C17E): an island's colour by its state: below $21 red ($42, the enemy's), below
-  // $43 yellow ($46), else green ($04).
-  def(0xC17E, 'owner_colour', r => ({ a: r.a < 0x21 ? 0x42 : r.a < 0x43 ? 0x46 : 0x04 }));
-  // map_colours ($C18F): C islands' states from HL, each colouring the list of attribute cells at
-  // DE (a count, then the cells); then the island being blinked ($B939, or $B938's count) white
-  // from the lists at $C115.
-  def(0xC18F, 'map_colours', r => {
+  // state_colour ($C17E): A system's colour by its state: below $21 red ($42), below $43 yellow
+  // ($46), else green ($04).
+  def(0xC17E, 'state_colour', r => ({ a: r.a < 0x21 ? 0x42 : r.a < 0x43 ? 0x46 : 0x04 }));
+  // damage_colours ($C18F): C systems' states from HL, each colouring the list of attribute cells at
+  // DE (a count, then the cells); then the system being blinked ($B939, or $B938's count) white from
+  // the lists at $C115.
+  def(0xC18F, 'damage_colours', r => {
     let hl = r.hl, de = r.de, c = r.c;
     do {
-      const a = P.owner_colour({ a: M[hl] }).a;
+      const a = P.state_colour({ a: M[hl] }).a;
       hl = ix8(hl, 1);
       let b = M[de];
       de = ix8(de, 1);
@@ -84,10 +85,11 @@ G.bank3 = function (P) {
     do { at = ix8(at, 1); M[w(at)] = 0x47; at = ix8(at, 1); b = (b - 1) & 255; } while (b);
     return {};
   });
-  // island_screen ($C1C7): the island chosen: its colours, the eight lines of its report at
-  // $6259 (the texts from the pointer at $9978), the headings ($E005), the bars of the eight
-  // supplies coloured by their state ($BB08: 0, 1 or 2 places them) and the frame ($C261).
-  def(0xC1C7, 'island_screen', () => {
+  // repair_screen ($C1C7): The repair screen (chosen by icons $28 and $29, $B93A): its colours, the
+  // names of the carrier's eight systems at $6259 (the texts from the pointer at $9978), the headings
+  // ($E005 in bank 4), on each system's row the cell of its repair setting lit ($BB08 on: 2 high, 1
+  // medium, 0 low, set by a click in the view at $EE33), and the frame ($C261).
+  def(0xC1C7, 'repair_screen', () => {
     M.fill(0x42, 0x6900, 0x6919);
     M.fill(0x47, 0x6919, 0x6A08);
     M.fill(0x42, 0x6A08, 0x6A20);
@@ -155,9 +157,10 @@ G.bank3 = function (P) {
     while (a >= 0x3C) { c++; a -= 0x3C; }
     return { a, c };
   });
-  // kill_score ($C3AF): the points for destroying the enemy vehicle at IX, by its kind (byte
-  // $0D) from the table at $C3CE; a Walrus counts only when it carries something (bit 0 of $19),
-  // and always scores, whoever is in charge.
+  // kill_score ($C3AF): The points for destroying the enemy vehicle at IX, by its kind (byte $0D)
+  // from the table at $C3CE; the carrier (kind 1) counts only when it is the enemy's (bit 0 of $19)
+  // and always scores (score_count); the others score through score_add, which gives nothing next to
+  // one of our islands.
   def(0xC3AF, 'kill_score', r => {
     const ix = r.ix, kind = M[ix8(ix, 0x0D)];
     if (kind === 1 && !(M[ix8(ix, 0x19)] & 1)) return {};
@@ -555,7 +558,7 @@ G.bank3 = function (P) {
   // 16 at random); the islands before it ours (new_island, kind $81) and the rest the enemy's
   // ($82); the carrier's base marked by bank 6 ($E360); where the carrier starts (carrier_start)
   // and the enemy carrier's island and start (enemy_start); the enemy's progress ($B9A6) and the
-  // 16 enemy supply ships' waits; and our islands' working bits.
+  // 16 supply ships' waits; and our islands' working bits.
   def(0xCA32, 'new_islands', () => {
     P.restore_state({});
     const a = ((P.random({}).a & 3) + 0x0D) & 255;
@@ -653,7 +656,7 @@ G.bank3 = function (P) {
     return { hl: 0xC000, de: 0xD7B6, bc: 0 };
   });
 
-  // fleet_turn ($CBEB): every third call, the next of the 16 enemy supply ships ($BA80, 4 bytes
+  // fleet_turn ($CBEB): every third call, the next of the 16 supply ships ($BA80, 4 bytes
   // each): one sailing (bit 7, not waiting) moves on a step every fourth time; at its island it
   // unloads (unload); else it steers for its target island (or the carrier's) through the
   // neighbours in the table at $BC06/$BC07 (a random nibble), marking its course.
@@ -835,9 +838,9 @@ G.bank3 = function (P) {
     return {};
   });
 
-  // network_turn ($CE84): every fifth call a countdown ($B9B2, longer as $B9B0 falls) to the next
-  // of our islands at war (bit 1 of byte 2) whose fight flag (bit 5 at $BA00) is up: the flag
-  // lowered and the island's guard full (byte 1's low six bits).
+  // network_turn ($CE84): Every fifth call a countdown ($B9B2, longer as $B9B0 falls) to the next of
+  // the enemy's islands (bit 1 of byte 2) whose need for supplies (bit 5 at $BA00) is up: the need
+  // cleared and the island's stock made full (byte 1's low six bits).
   def(0xCE84, 'network_turn', () => {
     if ((M[0xB9B4] = (M[0xB9B4] - 1) & 255)) return {};
     M[0xB9B4] = 5;
@@ -920,9 +923,9 @@ G.bank3 = function (P) {
   def(0xCF67, 'supply_ship', r => nearest(r.d, r.c, hl => (M[hl] & 0x60) === 0x60));
   def(0xCF8A, 'loaded_ship', r => nearest(r.d, r.c, hl => (M[hl] & 0xE0) === 0xC0 && (M[hl + 2] & 0x80)));
 
-  // range_frame ($D7B6): on the view with the carrier's sight ($0F) and a gun turret in control
-  // (byte $1A below 2), the sides of the view blacked out to the range ($B901's low four bits, up
-  // to 12) and the brackets ($D82D, $D850) drawn at its edges.
+  // range_frame ($D7B6): On screen $0F (the Walrus's view) with the vehicle in control in a state
+  // ($1A) below 2, the sides of the view blacked out to the range ($B901's low four bits, up to 12)
+  // and the brackets ($D82D, $D850) drawn at its edges.
   def(0xD7B6, 'range_frame', () => {
     if (M[0xB755] !== 0x0F) return {};
     const ix = w(0xB8F9);
@@ -958,11 +961,12 @@ G.bank3 = function (P) {
     M[0xB93E] = 1; M[0xB936] = 1;
     return {};
   });
-  // supplies_turn ($D8C6): every 50th call (bank 6), the carrier's fuel or the enemy's island
-  // running short ($BB00, $BB02 under 30) starts the warning's timer ($BB27); $B8F0 counts down;
-  // and the next stock (round the eight from $B8CE/$B8D0) of the kinds wanted, 2, 1 then 0,
-  // under 100 gets more by the carrier's factory rate ($BB07's bits 5 and 6).
-  def(0xD8C6, 'supplies_turn', () => {
+  // repair_turn ($D8C6): Every 50th call (bank 6): the superstructure ($BB00) or the turret ($BB02)
+  // below 30 starts the warning's timer ($BB27); the laser's heat ($B8F0) falls by 1; and one system
+  // is repaired: going round the eight from where the last left off ($B8CE for the states, $B8D0 for
+  // their repair settings), the first under 100 with the setting 2 (high), else 1, else 0, gains 1 to
+  // 3 by the repair systems' own state (bits 5 and 6 of $BB07), to at most 100.
+  def(0xD8C6, 'repair_turn', () => {
     if ((M[0xD93A] = (M[0xD93A] - 1) & 255)) return {};
     M[0xD93A] = 0x32;
     if (M[0xBB00] < 0x1E || M[0xBB02] < 0x1E) P.timer_at({ hl: 0xBB27 });

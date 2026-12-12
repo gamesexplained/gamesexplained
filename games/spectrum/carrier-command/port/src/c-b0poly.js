@@ -80,11 +80,12 @@ G.bank0poly = function (P) {
   def(0xDED7, 'cut_right', r => ({ a: cutX(0xBF, [r.de, r.de_ & 255], [r.bc, r.bc_ & 255]), swapped: true }));
   def(0xDEED, 'cut_left', r => ({ a: cutX(0, [r.de, r.de_ & 255], [r.bc, r.bc_ & 255]), swapped: true }));
 
-  // clip ($DA76): the projected polygon at $7800 (its $79BC points, x and y words) cut to the
-  // view's rows 0 to $5F into $79DF (x a word, y a byte), then to its columns 0 to $BF into $8200
-  // (x and y bytes); A and $79BC the corners left. Each edge from the point before (the last
-  // first) is taken by where that point lies: above, inside or below (then left, inside, right),
-  // an inside point written when it is the one before, each crossing as it is passed.
+  // clip ($DA76): The projected polygon at $7800 (its $79BC points, x and y words) cut to the view's
+  // rows 0 to $5F into $79DF (x a word, y a byte), then to its columns 0 to $BF into $8200 (x and y
+  // bytes); A and $79BC the corners left (when none is left after the rows, A is 0 and $79BC keeps
+  // the count it came with). Each edge from the point before (the last first) is taken by where that
+  // point lies: above, inside or below (then left, inside, right), an inside point written when it is
+  // the one before, each crossing as it is passed.
   def(0xDA76, 'clip', () => {
     const n = M[0x79BC];
     if (!n) return { a: 0, zf: true };

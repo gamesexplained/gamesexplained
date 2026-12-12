@@ -13,6 +13,16 @@
     "ROM"
    ],
    [
+    16384,
+    23295,
+    "screen RAM"
+   ],
+   [
+    16384,
+    23295,
+    "the screen: at the hand-over it shows the loading picture, which bank 4's keep_picture ($D104) copies to $E500 in bank 4 for the title page"
+   ],
+   [
     45469,
     46793,
     "1,325 bytes that are zero at the hand-over and that no instruction names"
@@ -3526,7 +3536,7 @@
   },
   {
    "address": 39131,
-   "name": "island_icon",
+   "name": "system_icon",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -3574,7 +3584,7 @@
   },
   {
    "address": 40513,
-   "name": "message_icon",
+   "name": "time_lapse_icon",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -5291,7 +5301,7 @@
   {
    "address": 29664,
    "type": "line",
-   "text": "$73E0, $7470 and $7490: pictures for a Walrus's or Manta's page (bank 6, $DE01 on)."
+   "text": "$73E0, $7470 and $7490: pictures for a Walrus's or Manta's page (bank 6, $DE01 on), 2 by 2 characters; the rest to $75FF the pictures of the panel's boxes that the screens' box lists name ($7400, $7430, $74B0, $7500, $7550, $75A0, $75C0, $75E0)."
   },
   {
    "address": 30208,
@@ -5461,7 +5471,7 @@
   {
    "address": 34181,
    "type": "line",
-   "text": "The frame interrupt, 50 times a second, on its own stack below $8585: the sound effects ($8D62); two frame counters ($B93B, $B93C); fire read ($A074) and made a click at the pointer (bit 0 of $B751), again every 5 frames once held for 30; the keyboard ($AB79), a key taken once, again after 25 frames held and every 15 after, and typed into the name line at ($B9E1) on screens 0 and 1; fire held over the view aims there, and in direct control the control key swaps the pointer and the view ($A76E); the pointer moved and drawn ($A0D0, $ABE1, $A6BA, $A6E6); the finished view and panel shown when the main loop asks ($B756: bank 4's $D26A, then $A511); and the music's step ($A967)."
+   "text": "The frame interrupt, 50 times a second, on its own stack below $8585: the sound effects ($8D62); two frame counters ($B93B, $B93C); fire read ($A074) and made a click at the pointer (bit 0 of $B751), again every 5 frames once held for 30; the keyboard ($AB79), a key taken once, again after 25 frames held and every 15 after, and typed into the name line at ($B9E1) on screens 0 and 1; fire held over the view aims there, and in direct control the control key swaps the pointer and the view ($A76E); the pointer moved and drawn ($A0D0, $ABE1, $A6BA, $A6E6); the finished view and panel shown when the main loop asks ($B756: bank 4's $D26A, then $A511); and the seconds' countdowns ($A967)."
   },
   {
    "address": 34526,
@@ -5491,7 +5501,7 @@
   {
    "address": 34622,
    "type": "line",
-   "text": "The main loop's pass for screens 5 up: the pointer hidden ($A206), the steering (bank 3, $D93B), the screen's own handler from the table at $8782, the radar's dots ($E6F2), the dials ($AC9E), the end check while $B990 is set, the wait for the frame to be shown, then bank 6's objects, map clicks and fire."
+   "text": "The main loop's pass for screens 5 up: the view set up ($A206), the steering (bank 3, $D93B), the screen's own handler from the table at $8782, the radar's dots ($E6F2), the frame limiter ($AC9E), the end check while $B990 is set, the wait for the frame to be shown, the view's angles given back to the craft ($A31C), then bank 6's objects, map clicks and fire, and the speed keys ($9059)."
   },
   {
    "address": 34629,
@@ -5606,12 +5616,12 @@
   {
    "address": 34784,
    "type": "line",
-   "text": "The far call at $87DD names bank 3 and the address $C000 (map_screen)."
+   "text": "The far call at $87DD names bank 3 and the address $C000 (damage_screen)."
   },
   {
    "address": 34787,
    "type": "line",
-   "text": "screen_87DD ($87DD) goes on after the far call at $87DD to map_screen (bank 3, $C000)."
+   "text": "screen_87DD ($87DD) goes on after the far call at $87DD to damage_screen (bank 3, $C000)."
   },
   {
    "address": 34788,
@@ -6041,7 +6051,7 @@
   {
    "address": 36940,
    "type": "line",
-   "text": "Sound effect for a lost vehicle: it loads $60, but its JR lands a byte short, on $9051's LD A,$40, so it starts sound $40 at $B9FD."
+   "text": "Sound effect for a lost vehicle: it loads $60, but its JR lands two bytes short, on the LD A,$40 at $9052, so it starts sound $40 at $B9FD."
   },
   {
    "address": 36945,
@@ -6116,7 +6126,7 @@
   {
    "address": 37491,
    "type": "line",
-   "text": "The map page's own: icon $29 lit when $B93A is 1, else $98DB with $20 + $B939."
+   "text": "The damage page's own: icon $29 lit when $B93A is 1 (the repair screen), else $98DB with $20 + $B939."
   },
   {
    "address": 37510,
@@ -6176,7 +6186,7 @@
   {
    "address": 37615,
    "type": "line",
-   "text": "On the Walrus's and Manta's pages (sections 2 and 3, but section 2's page 1 and not section 3's page 4), the numbered buttons' outlines ORed into the buffer from $72F0: three buttons, or two for section 2."
+   "text": "On the Walrus's and Manta's pages (sections 3 and 4 on every page but 4, and section 2 on its page 1, the radar page), the numbered buttons' outlines ORed into the buffer from $72F0: three buttons, or two for section 2."
   },
   {
    "address": 37660,
@@ -6286,7 +6296,7 @@
   {
    "address": 38604,
    "type": "line",
-   "text": "Icons $1B and $1C. $1B, on a vehicle under control without missiles on (bit 5 of its byte $19), sets its turn ($17) from where the pointer clicked in the strip at y $8C-$AB: centred, then doubled for the carrier's section or a flying vehicle (bit 3 of its first byte, which also leaves out the centring). $1C clears the five bytes at ($BB59), or on page $0A runs bank 6's $FD4A."
+   "text": "Icons $1B and $1C. $1B, on a vehicle under direct control and not on a set course (bit 5 of its byte $19), sets its speed wanted ($17) from where the pointer clicked in the strip at y $8C-$AB, higher faster (0 to $1F): for a flying vehicle (bit 3 of its first byte) times 4, otherwise less 8 and doubled on the carrier's section. $1C clears the five bytes at ($BB59), or on screen $0A runs bank 6's $FD4A."
   },
   {
    "address": 38668,
@@ -6301,7 +6311,7 @@
   {
    "address": 38683,
    "type": "line",
-   "text": "Icons $1D (launch), $1E (dock) and $1F (repair) for the Walrus or Manta chosen ($BB95, $BB96) on sections 3 and 4; the Manta's section needs 50 of fuel at the carrier ($BB05) first, except to launch. Each says why it cannot in the message line."
+   "text": "Icons $1D (launch), $1E (dock) and $1F (repair) for the Walrus or Manta chosen ($BB95, $BB96) on sections 3 and 4; the Manta's section needs the carrier's lift ($BB05) at 50 or more first, except to launch. Each says why it cannot in the message line."
   },
   {
    "address": 38766,
@@ -6336,7 +6346,7 @@
   {
    "address": 39131,
    "type": "line",
-   "text": "Icons $20 to $29, the islands' list: the icon lit among its eight frames; $28 and $29 only set $B93A. Otherwise the island ($B939, $B938 bit 0 for the eighth) chosen and its name, \" STATE: \" and its state ($BB00 up, as a percentage, leading zeros left out) written into one of two buffers ($9958, $9959, used in turn) and shown as the message."
+   "text": "Icons $20 to $29 on the damage screen, the carrier's systems: the icon lit among its eight frames; $28 and $29 only set $B93A (the repair screen). Otherwise the system ($B939, $B938 bit 0 for the eighth) chosen and its name, \" STATE: \" and its state ($BB00 up, as a percentage, leading zeros left out) written into one of two buffers ($9958, $9959, used in turn) and shown as the message."
   },
   {
    "address": 39241,
@@ -6446,7 +6456,7 @@
   {
    "address": 40309,
    "type": "line",
-   "text": "Icons $3D and $3E, the vehicle in control's mode in bits 2-3 of its byte $19: $3D sets 1; $3E sets 2 if the stores have one ($BB30), and clears it when set."
+   "text": "Icons $3D and $3E, the vehicle in control's mode in bits 2-3 of its byte $19: $3D sets 1; $3E sets 2 when the stores have a missile ($BB30), and otherwise, or when it is 2 already, clears the mode to 0."
   },
   {
    "address": 40397,
@@ -6456,12 +6466,12 @@
   {
    "address": 40513,
    "type": "line",
-   "text": "Icon $41, the message line: shows the message again ($AAC1) for 25 passes ($B98E), with the click's sound first when it is the score's line and it is showing."
+   "text": "Icon $41, the time lapse: the message TIME LAPSE ACTIVE ($E2E1, through $AAC1), and 25 passes of the world run at once on its next turn ($B98E, objects_turn in bank 6); a click while that message still shows makes the click's sound first."
   },
   {
    "address": 40542,
    "type": "line",
-   "text": "B icon frames' attributes, two cells across and two down, white on black ($70), at HL, each three rows below the last."
+   "text": "B icon frames' attributes, two cells across and two down, black on bright yellow ($70), at HL, each three rows below the last."
   },
   {
    "address": 40559,
@@ -6496,7 +6506,7 @@
   {
    "address": 40735,
    "type": "line",
-   "text": "The panel's boxes from a list at HL: a count, then six bytes a box: its corner in pixels (x, y), its size in characters (width, height; bit 7 of the height set: no picture) and its picture's address. Each is drawn into the buffer ($6000 up: the screen's layout less $2000), its attributes set to white on black ($70) and its frame drawn round it with bank 6's lines: two sides, the top, and a shadow three lines deep below."
+   "text": "The panel's boxes from a list at HL: a count, then six bytes a box: its corner in pixels (x, y), its size in characters (width, height; bit 7 of the height set: no picture) and its picture's address. Each is drawn into the buffer ($6000 up: the screen's layout less $2000), its attributes set to black on bright yellow ($70) and its frame drawn round it with bank 6's lines: two sides, the top, and a shadow three lines deep below."
   },
   {
    "address": 40807,
@@ -6551,7 +6561,7 @@
   {
    "address": 40882,
    "type": "line",
-   "text": "B rows of C attribute cells, white on black ($70), in the attribute buffer at $6800 from the cell under pixel (L, H)."
+   "text": "B rows of C attribute cells, black on bright yellow ($70), in the attribute buffer at $6800 from the cell under pixel (L, H)."
   },
   {
    "address": 40910,
@@ -7086,7 +7096,7 @@
   {
    "address": 43367,
    "type": "line",
-   "text": "Every 49 frames ($A97D), the 32 countdowns at $BB10-$BB2F, each in its low seven bits, one less until 0."
+   "text": "Every 49 interrupts taken ($A97D; one lost while the view is copied is not counted), the 32 countdowns at $BB10-$BB2F, each in its low seven bits, one less until 0."
   },
   {
    "address": 43389,
@@ -7186,7 +7196,7 @@
   {
    "address": 43854,
    "type": "line",
-   "text": "HL points added to the score, unless the vehicle in charge ($B95A) has bit 0 of its third byte set: the low word ($B92D) counts to 10,000, then the high word ($B92B) takes one, and $B929/$B92A ask for the digits to be made again."
+   "text": "HL points added to the score, unless the island nearest the carrier (its record at ($B95A)) is ours (bit 0 of its third byte): the low word ($B92D) counts to 10,000, then the high word ($B92B) takes one, and $B929/$B92A ask for the digits to be made again."
   },
   {
    "address": 43864,
@@ -7381,7 +7391,7 @@
   {
    "address": 47872,
    "type": "line",
-   "text": "Countdowns ($BB10-$BB2F, a second each), the carrier's stores ($BB30 on) and the chosen vehicles."
+   "text": "The carrier's eight systems' states, 0 to 100 ($BB00-$BB07: superstructure, radar, turret, laser cannon, surface missiles, lift, engine, repair systems) and their repair settings ($BB08-$BB0F); countdowns ($BB10-$BB2F, a second each), the carrier's stores ($BB30 on) and the chosen vehicles."
   },
   {
    "address": 48128,
@@ -7566,7 +7576,7 @@
   {
    "address": 52013,
    "type": "line",
-   "text": "Kind 5's building, the data after the call at $CB2A: the routines that scale the island's two axes, its corner program, its count of corners, the routine that counts the lines shown while it is built ($CB95), two empty face lists (it is always drawn in lines), then its lines."
+   "text": "Kind 5's building, the data after the call at $CB2A: the two entries into the halving chain that scales the island's axes (scale_basis $CEBB: the first vector at $78DE, then the next four), its corner program, its count of corners, the routine that counts the lines shown while it is built ($CB95), two empty face lists (it is always drawn in lines), then its lines."
   },
   {
    "address": 52117,
@@ -7796,7 +7806,7 @@
   {
    "address": 55926,
    "type": "line",
-   "text": "The projected polygon at $7800 (its $79BC points, x and y words) cut to the view's rows 0 to $5F into $79DF (x a word, y a byte), then to its columns 0 to $BF into $8200 (x and y bytes); A and $79BC the corners left. Each edge from the point before (the last first) is taken by where that point lies: above, inside or below (then left, inside, right), an inside point written when it is the one before, each crossing as it is passed."
+   "text": "The projected polygon at $7800 (its $79BC points, x and y words) cut to the view's rows 0 to $5F into $79DF (x a word, y a byte), then to its columns 0 to $BF into $8200 (x and y bytes); A and $79BC the corners left (when none is left after the rows, A is 0 and $79BC keeps the count it came with). Each edge from the point before (the last first) is taken by where that point lies: above, inside or below (then left, inside, right), an inside point written when it is the one before, each crossing as it is passed."
   },
   {
    "address": 56464,
@@ -8021,7 +8031,7 @@
   {
    "address": 60298,
    "type": "line",
-   "text": "Looking through a Manta's ($0F) or a Walrus's ($14) camera, a picture broken by damage: when the bit for this craft in $B97E (Mantas) or $B97F (Walruses) is set, noise from the bytes at $C0xx (each ANDed with itself shifted) is ORed over the whole view, and both bytes cleared."
+   "text": "Looking through a Walrus's ($0F) or a Manta's ($14) camera, a picture broken by damage: when the bit for this craft in $B97E (Walruses) or $B97F (Mantas) is set, noise from the bytes at $C0xx (each ANDed with itself shifted) is ORed over the whole view, and both bytes cleared."
   },
   {
    "address": 60361,
@@ -8251,7 +8261,7 @@
   {
    "address": 65094,
    "type": "line",
-   "text": "Zero at the hand-over, up to the radar's picture at $FF38."
+   "text": "Zero at the hand-over to $FEFB; $FEFC-$FF37 the picture that radar_draw ORs onto the radar ($E71D, $E740), then the radar's picture at $FF38."
   },
   {
    "address": 65336,

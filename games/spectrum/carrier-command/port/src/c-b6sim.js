@@ -19,8 +19,8 @@ G.bank6sim = function (P) {
   const set24 = (a, v) => { M[a] = v & 255; M[at(a, 1)] = (v >> 8) & 255; M[at(a, 2)] = (v >> 16) & 255; };
   const abs8 = v => (v & 0x80 ? (-v) & 255 : v);
 
-  // objects_turn ($C79C): the pass over the things ($C7AD), run once more for each pass the game
-  // fell behind ($B98E), which is then cleared.
+  // objects_turn ($C79C): The pass over the things ($C7AD), run once more for each pass of a time
+  // lapse ($B98E: 25 for each click of icon $41), which is then cleared.
   def(0xC79C, 'objects_turn', r => {
     // plug-in point (once): under Fast CPU the world's turn on a step's first loop, its moves
     // given in shares on the step's loops (glide)
@@ -243,8 +243,8 @@ G.bank6sim = function (P) {
 
   // carrier_turn ($CA8C), kind 1: the carriers. The enemy's (bit 0 of byte $19) is steered by its
   // own orders ($CC3C). Ours burns fuel every five passes ($CAF5 counts them), one unit plus one
-  // for each eight of the larger of its speed and twice its turning, twice that when the game
-  // fell behind: the fuel ($BB36 high, $BB39 low) runs out with the message at $E1DE, and below
+  // for each eight of the larger of its speed and twice its turning, twice that during a time
+  // lapse ($B98E): the fuel ($BB36 high, $BB39 low) runs out with the message at $E1DE, and below
   // $0A the low fuel message ($E1B6) is given once, until it is over $14 again ($B98F bit 0).
   // Under 5 the timer at $BB26 is shown. A vehicle that asked to be taken in ($B974) is set
   // docking ($DA9A, as a Walrus at $B96B or a Manta at $B96D by $BB53). Then it moves: on its
@@ -318,11 +318,11 @@ G.bank6sim = function (P) {
     }
     return P.carrier_move({ ix });
   });
-  // carrier_move ($CB9D): the supplies used (bank 3), the carrier's top speed (half the engine's
+  // carrier_move ($CB9D): The carrier's repairs (bank 3), the carrier's top speed (half the engine's
   // state at $BB06, no more than $2F, $19 when $B97D is set) and no speed without fuel; speed and
-  // place moved on ($F3B7, $F3CC, $F3F5), twice when the game fell behind and it is clear of the
-  // island; the view's sway ($BB4F) moved by the turning. On the screens with the carrier's
-  // rudder ($12) and the throttle ($17), the needle at $B905 moves a step towards its mark.
+  // place moved on ($F3B7, $F3CC, $F3F5), twice during a time lapse ($B98E) when it is clear
+  // of the island; the view's sway ($BB4F) moved by the turning. On the screens with the carrier's rudder
+  // ($12) and the throttle ($17), the needle at $B905 moves a step towards its mark.
   def(0xCB9D, 'carrier_move', r => {
     const ix = r.ix;
     P.far(3, 0xD8C6, { ix });
@@ -645,8 +645,8 @@ G.bank6sim = function (P) {
     }
     return P.enemy_move({ ix });
   });
-  // enemy_move ($CEE0): moved without turning (byte $0C is a count here), twice when the game
-  // fell behind.
+  // enemy_move ($CEE0): moved without turning (byte $0C is a count here), twice during a
+  // time lapse ($B98E).
   def(0xCEE0, 'enemy_move', r => {
     const ix = r.ix, t = M[at(ix, 0x0C)];
     M[at(ix, 0x0C)] = 0;
@@ -1017,13 +1017,13 @@ G.bank6sim = function (P) {
   });
   def(0xEC3A, 'near_island_b04', r => P.near_island({ ix: r.ix, hl: 0x0B04 }));
 
-  // manta_turn ($D356), kind $0A: a Manta. By its state (byte $1A, low four bits): 0 in its bay,
-  // repaired five a pass to $AA ($1B) and kept on the carrier ($DC86); 1 lifting off for a count;
-  // 2 climbing away, pitching up three a pass; 3 flying, by the order in its slot at $B888 (the
-  // table at $D3F8) or, with no order (bit 5 of byte $19 clear), at least at $14 and landing on
-  // the island's runway when lined up ($D53F, then the landing at $D5C1); 4 coming home
-  // ($D402); 5 setting down on the deck ($D498); 6 and on, ditching ($D508). Each pass out of its
-  // bay it may lose the carrier's radio ($E976) and its fuel is used ($DA13).
+  // manta_turn ($D356): Kind $0A: a Manta. By its state (byte $1A, low four bits): 0 in its bay,
+  // repaired five a pass to $AA ($1B) and kept on the carrier ($DC86); 1 lifting off for a count; 2
+  // climbing away, pitching up three a pass; 3 flying, by the order in its slot at $B888 (the table
+  // at $D3F8) or, with no order (bit 5 of byte $19 clear), at least at $14 and landing on the
+  // island's runway when lined up ($D53F, then the landing at $D5C1); 4 coming home ($D402); 5
+  // setting down on the deck ($D498); 6 and on, ditching ($D508). Each pass out of its bay it may
+  // lose the carrier's radio ($E976), and from state 2 on its fuel is used ($DA13).
   def(0xD356, 'manta_turn', r => {
     const ix = r.ix;
     const st = M[at(ix, 0x1A)] & 0x0F;
@@ -2304,7 +2304,7 @@ G.bank6sim = function (P) {
     if (k > 0x12) return { a: 0x14, cf: false };
     return { a: 0xFA, cf: false };
   });
-  // damage_by ($FAA9): the same for IX.
+  // damage_by ($FAA9): The same for IX.
   def(0xFAA9, 'damage_by', r => Object.assign(P.damage_of({ iy: r.ix }), { iy: r.iy }));
   // bump ($F9EB): a Walrus at IX meeting a boat, ship, turret or Walrus bounces ($F9FD).
   def(0xF9EB, 'bump', r => {
@@ -2355,14 +2355,16 @@ G.bank6sim = function (P) {
     if (!P.near_xz({ iy: r.iy, bc: hl & 0xFFFF }).cf) return {};
     return P.hit_building(r);
   });
-  // hit_carrier ($F5C1): a thing meeting a carrier. A missile of the carrier's own side, a shot,
-  // or a vehicle just launched passes for its first 4 passes (a vehicle in its first $14); a
-  // Manta or Walrus coming aboard (its bay clear, its deck place lining up) passes too. Within
-  // $3B6 across and below $DE, its place is turned into the carrier's own frame (bank 0, $EB4E):
-  // at the hull (up to $7E) within $16 and $39, or over the deck within $0E and $10 of the
-  // middle, it hits: the enemy's carrier is hurt ($F997); ours loses from one of its systems
-  // ($BB00 on: by where it was hit, or at random over the deck), with a warning when the drive
-  // or the computer is out, and the thing is hurt by it ($F71E).
+  // hit_carrier ($F5C1): A thing meeting a carrier. A missile of the carrier's own side, a shot, or a
+  // vehicle just launched passes for its first 4 passes (a vehicle in its first $14); a Manta or
+  // Walrus coming aboard (its bay clear, its deck place lining up) passes too. Within $3B6 across and
+  // below $DE, its place is turned into the carrier's own frame (bank 0, $EB4E): at the hull (up to
+  // $7E) within $16 and $39, or over the deck within $0E and $10 of the middle, it hits: the enemy's
+  // carrier is hurt ($F997); ours loses from one of its systems, by where it was hit (the lift $BB05
+  // near the middle, the superstructure $BB00 or the engine $BB06 along the hull; over the deck the
+  // repair systems $BB07 one time in five, else the radar, turret, laser or missiles, $BB01-$BB04, at
+  // random), with the message $E1D1 when the superstructure or the turret is down to 0, and the thing
+  // is hurt by it ($F71E).
   def(0xF5C1, 'hit_carrier', r => {
     const ix = r.ix, iy = r.iy, k = M[at(ix, 0x0D)];
     let c = 4, age = true;
@@ -3095,12 +3097,13 @@ G.bank6sim = function (P) {
     M[0xB7C5] = 2;
     return P.launch_kind({ a: 0x0D });
   });
-  // launch_kind ($FE5E): a thing of kind A ($DA9A) from the launch place at $B723, marked with
-  // who fired it (byte $1D: 1 the carrier, 2 a Walrus, 3 a Manta). A missile: the sound $9044,
-  // its target the one locked ($B9BF, $B9C1), followed by the view ($B9CA) from a vehicle. A shot:
-  // the sound $8FFA, aimed at what the sight shows (bank 0, $C62C) or by the pointer ($B9BB,
-  // $B9BD) from the view's heading. Each starts a little below the launch place ($1E; a bomb $32,
-  // others $19 or $46 above), and is moved on once or twice from a vehicle going fast enough.
+  // launch_kind ($FE5E): A thing of kind A ($DA9A) from the launch place at $B723, marked with who
+  // fired it (byte $1D: 1 the carrier, 2 a Walrus, 3 a Manta). A missile: the sound $9044, its target
+  // the one locked ($B9BF, $B9C1), followed by the view ($B9CA) on screen $0F. A shot: the sound
+  // $8FFA, aimed at what the sight shows (bank 0, $C62C) or by the pointer ($B9BB, $B9BD) from the
+  // view's heading. From a Manta (section 4) it starts $1E below the launch place, a bomb $32 below
+  // from any, a flare at the launch height, and the rest $19 above ($46 for the pod); then it is
+  // moved on once or twice from a vehicle going fast enough.
   def(0xFE5E, 'launch_kind', r => {
     const kind = r.a, vix = w(0xB8F9);
     const iy = P.free_slot({}).hl;
@@ -3159,8 +3162,8 @@ G.bank6sim = function (P) {
     for (let b = M[0xB8FF]; b; b--) de = ((de << 16 >> 16) >> 1) & 0xFFFF;
     return { de, b: 0 };
   });
-  // carrier_fire ($FF79): the carrier's weapons: slot 1 the laser ($FFAC); the others a missile
-  // when the drive's power ($BB04) is $2D or more (else the message $E2AC), after the lock
+  // carrier_fire ($FF79): The carrier's weapons: slot 1 the laser ($FFAC); the others a missile when
+  // the surface missiles' system ($BB04) is at $2D or more (else the message $E2AC), after the lock
   // ($8D3B), one fewer in store ($BB30), the weapon dropped with the last.
   def(0xFF79, 'carrier_fire', r => {
     const slot = (r.af_ || 0) >> 8;

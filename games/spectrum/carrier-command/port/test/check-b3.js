@@ -52,10 +52,10 @@ run({ name: 'find_drones', outs: ['c', 'hl', 'de', 'zf'], setup: (S, rnd) => {
 } });
 run({ name: 'depth', from: undefined, outs: ['hl'] });
 run({ name: 'depth', outs: ['hl'], setup: (S, rnd) => { S.regs.h = rnd(256); S.regs.l = rnd(256); } });
-run({ name: 'map_screen', setup: (S, rnd) => {
+run({ name: 'damage_screen', setup: (S, rnd) => {
   islands(S, rnd); S.M[0xB93A] = 0; S.M[0xB938] = rnd(256); S.M[0xB939] = rnd(4) === 0 ? 0xFF : rnd(8); fill(S, 0xBB00, 0xBB08, rnd);
 } });
-run({ name: 'island_screen', setup: (S, rnd) => { for (let k = 0; k < 8; k++) S.M[0xBB08 + k] = rnd(3); } });
+run({ name: 'repair_screen', setup: (S, rnd) => { for (let k = 0; k < 8; k++) S.M[0xBB08 + k] = rnd(3); } });
 run({ name: 'times_screen', setup: (S, rnd) => { fill(S, 0xBB10, 0xBB30, rnd); if (rnd(4) === 0) S.M.fill(0, 0xBB10, 0xBB30); } });
 run({ name: 'vehicles_screen', setup: (S, rnd) => {
   S.M[0xB753] = 3 + rnd(2);
@@ -69,7 +69,7 @@ run({ name: 'range_frame', setup: (S, rnd) => {
   S.M[0xB755] = rnd(4) ? 0x0F : 0x0B; S.M[0xB901] = rnd(256); S.M[w(S, 0xB8F9) + 0x1A] = rnd(3);
 } });
 run({ name: 'pause_screen', setup: (S, rnd) => { S.M[0xB93E] = rnd(2); S.M[0xB951] = rnd(2) ? 0x53 : 0x41; } });
-run({ name: 'supplies_turn', setup: (S, rnd) => {
+run({ name: 'repair_turn', setup: (S, rnd) => {
   S.M[0xD93A] = rnd(2) ? 1 : 5; S.M[0xBB00] = rnd(0x40); S.M[0xBB02] = rnd(0x40); S.M[0xB8F0] = rnd(4);
   fill(S, 0xB8D8, 0xB8E8, rnd, 3); S.M[0xBB07] = rnd(256);
   setw(S, 0xB8CE, 0xBB00 + rnd(16)); setw(S, 0xB8D0, 0xB8D8 + rnd(8));

@@ -141,10 +141,10 @@ G.bank0draw = function (P) {
     return {};
   });
 
-  // view_static ($EB8A): looking through a Manta's ($0F) or a Walrus's ($14) camera, a picture
-  // broken by damage: when the bit for this craft in $B97E (Mantas) or $B97F (Walruses) is set,
-  // noise from the bytes at $C0xx (each ANDed with itself shifted) is ORed over the whole view,
-  // and both bytes cleared.
+  // view_static ($EB8A): Looking through a Walrus's ($0F) or a Manta's ($14) camera, a picture broken
+  // by damage: when the bit for this craft in $B97E (Walruses) or $B97F (Mantas) is set, noise from
+  // the bytes at $C0xx (each ANDed with itself shifted) is ORed over the whole view, and both bytes
+  // cleared.
   def(0xEB8A, 'view_static', () => {
     const s = M[0xB755];
     let hl;

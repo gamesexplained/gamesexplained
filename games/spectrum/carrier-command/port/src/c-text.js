@@ -112,9 +112,9 @@ G.text = function (P) {
     M[0xB913] = 0;
     return { a: 0 };
   };
-  // score_add ($AB4E): HL points added to the score, unless the vehicle in charge ($B95A) has bit
-  // 0 of its third byte set: the low word ($B92D) counts to 10,000, then the high word ($B92B)
-  // takes one, and $B929/$B92A ask for the digits to be made again.
+  // score_add ($AB4E): HL points added to the score, unless the island nearest the carrier (its
+  // record at ($B95A)) is ours (bit 0 of its third byte): the low word ($B92D) counts to 10,000, then
+  // the high word ($B92B) takes one, and $B929/$B92A ask for the digits to be made again.
   P.def(0xAB4E, 'score_add', r => {
     const p = w(0xB95A), at = (p & 0xFF00) | ((p + 2) & 255);
     if (M[at] & 1) return { zf: false };

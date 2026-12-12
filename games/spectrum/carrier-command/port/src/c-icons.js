@@ -120,11 +120,11 @@ G.icons = function (P) {
     M[0xBD29] = v;
     return { a: v };
   });
-  // target_icon ($96CC): icons $1B and $1C. $1B, on a vehicle under control without missiles on
-  // (bit 5 of its byte $19), sets its turn ($17) from where the pointer clicked in the strip at
-  // y $8C-$AB: centred, then doubled for the carrier's section or a flying vehicle (bit 3 of its
-  // first byte, which also leaves out the centring). $1C clears the five bytes at ($BB59), or on
-  // page $0A runs bank 6's $FD4A.
+  // target_icon ($96CC): Icons $1B and $1C. $1B, on a vehicle under direct control and not on a set
+  // course (bit 5 of its byte $19), sets its speed wanted ($17) from where the pointer clicked in the
+  // strip at y $8C-$AB, higher faster (0 to $1F): for a flying vehicle (bit 3 of its first byte)
+  // times 4, otherwise less 8 and doubled on the carrier's section. $1C clears the five bytes at
+  // ($BB59), or on screen $0A runs bank 6's $FD4A.
   P.def(0x96CC, 'target_icon', r => {
     if (r.a !== 0x1B) {
       if (M[0xB755] === 0x0A) return P.far(6, 0xFD4A, {});
@@ -142,9 +142,9 @@ G.icons = function (P) {
     M[(ix + 0x17) & 0xFFFF] = a;
     return { a };
   });
-  // hangar_icon ($971B): icons $1D (launch), $1E (dock) and $1F (repair) for the Walrus or Manta
-  // chosen ($BB95, $BB96) on sections 3 and 4; the Manta's section needs 50 of fuel at the carrier
-  // ($BB05) first, except to launch. Each says why it cannot in the message line.
+  // hangar_icon ($971B): Icons $1D (launch), $1E (dock) and $1F (repair) for the Walrus or Manta
+  // chosen ($BB95, $BB96) on sections 3 and 4; the Manta's section needs the carrier's lift ($BB05)
+  // at 50 or more first, except to launch. Each says why it cannot in the message line.
   P.def(0x971B, 'hangar_icon', r => {
     const icon = r.a;
     if (icon !== 0x1D && M[0xB753] === 4 && M[0xBB05] < 0x32) return P.message({ hl: 0xE09D });
@@ -221,11 +221,12 @@ G.icons = function (P) {
     M[P.add_a({ hl: walrus ? 0xB992 : 0xB995, a: n }).hl] = 0x64;
     return {};
   };
-  // island_icon ($98DB): icons $20 to $29, the islands' list: the icon lit among its eight frames;
-  // $28 and $29 only set $B93A. Otherwise the island ($B939, $B938 bit 0 for the eighth) chosen and
-  // its name, " STATE: " and its state ($BB00 up, as a percentage, leading zeros left out) written
-  // into one of two buffers ($9958, $9959, used in turn) and shown as the message.
-  P.def(0x98DB, 'island_icon', r => {
+  // system_icon ($98DB): Icons $20 to $29 on the damage screen, the carrier's systems: the icon lit
+  // among its eight frames; $28 and $29 only set $B93A (the repair screen). Otherwise the system
+  // ($B939, $B938 bit 0 for the eighth) chosen and its name, " STATE: " and its state ($BB00 up, as a
+  // percentage, leading zeros left out) written into one of two buffers ($9958, $9959, used in turn)
+  // and shown as the message.
+  P.def(0x98DB, 'system_icon', r => {
     P.frame_icons_eight({ a: r.a });
     P.icon_light({ a: r.a });
     M[0xB93A] = 0;
@@ -465,8 +466,9 @@ G.icons = function (P) {
     P.icon_frames({ bc: 0x0105, hl: 0x5A23 });
     return P.icon_light({ a: r.a });
   });
-  // mode_icon ($9D75): icons $3D and $3E, the vehicle in control's mode in bits 2-3 of its byte
-  // $19: $3D sets 1; $3E sets 2 if the stores have one ($BB30), and clears it when set.
+  // mode_icon ($9D75): Icons $3D and $3E, the vehicle in control's mode in bits 2-3 of its byte $19:
+  // $3D sets 1; $3E sets 2 when the stores have a missile ($BB30), and otherwise, or when it is 2
+  // already, clears the mode to 0.
   P.def(0x9D75, 'mode_icon', r => {
     const ix = w(0xB8F9), at = (ix + 0x19) & 0xFFFF, mode = (M[at] >> 2) & 3;
     if (r.a === 0x3D) {
