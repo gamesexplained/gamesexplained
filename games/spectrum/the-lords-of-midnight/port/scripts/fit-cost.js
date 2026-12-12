@@ -37,6 +37,17 @@ for (const file of args) each(file, r => {
 });
 const fit = perCall([sum]);
 const cost = { call: fit.call, irq: irqs ? Math.round(irqT / irqs) : 0 };
+// Entries the profile cannot see, because they have no label of their own:
+// - think_show ($6381) is the tail of think ($637B): the profile gives its cycles to think. think's
+//   own code before $6381 is two CALLs (load_current, courage), 34 T-states; the rest of think's
+//   cycles belong to think_show, over all its calls (from think and from the choose page).
+// - sa_bytes and ld_bytes are the ROM's tape routines: the page's cassette takes no time
+//   (page/differences.html), and the rows were measured with the tape trapped, so they cost nothing.
+if (sum.calls.think && sum.calls.think_show) {
+  cost.call.think_show = +((sum.self.think - 34 * sum.calls.think) / sum.calls.think_show).toFixed(1);
+  cost.call.think = 34;
+}
+cost.call.sa_bytes = 0; cost.call.ld_bytes = 0;
 console.log(Object.keys(cost.call).length + ' routines costed; ' + (fit.share * 100).toFixed(2) + ' % of the cycles uncharged' +
   (Object.keys(fit.uncharged).length ? ' (' + Object.entries(fit.uncharged).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', ') + ')' : '') +
   '; the interrupt ' + cost.irq + ' T-states');
