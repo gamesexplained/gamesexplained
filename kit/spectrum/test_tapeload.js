@@ -10,9 +10,11 @@
 //   their T-states, and a live stretch, a loader of a dozen instructions that turns the border over at
 //   every edge of a tone, writes the port soon after each edge; the frame's
 //   pixels show that border where the beam was; the sound is the tone;
+// - the same on a Spectrum 128: the tape's edges at its clock, a replayed change of paging and bytes in
+//   banks 5 and 7, the screen shown from bank 7, and a live stretch that runs from bank 4;
 // - every game page with a load (its data in <script type="application/json" id="tape-load-data">)
 //   gives, run on the page's own code, the ULA writes and screens its builder's whole-ROM run gave,
-//   which the data keeps as check.
+//   which the data keeps as check, and links to the Play tab from its load when the game has one.
 //   node kit/spectrum/test_tapeload.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '../..');
@@ -99,6 +101,27 @@ const pcm = ST.audio(D, 8000);
 check('sound: its length', pcm.length, Math.ceil(120000 / 3.5e6 * 8000));
 check('sound: a tone, not silence', pcm.every(Number.isFinite) && Math.max(...pcm) > 0.05, true);
 
+// The 128. The tape's T-states, at 3.5 MHz, scaled to its clock of 3,546,900 Hz.
+check('128: the tape\'s edges at its clock', Array.from(ST.tapeEdges([{ tone: [2000, 3] }], Infinity, 128)), [0, 2027, 4054]);
+// The loader above, in bank 4 at $C000 (uncontended, as $8000 is), from 800 with bank 7 shown;
+// before it, bank 7's first byte and attribute are set at 100 and 200, bank 5's second byte at 300,
+// and the paging shows bank 7 at 400.
+const D128 = Object.assign({}, D, {
+  model: 128, paging: 0x10, tape: [{ tone: [2000, 20] }],
+  events: [100, 0x1C000, 0xAA, 100, 0x1D800, 0x38, 100, 0x14001, 0x55, 100, 1, 0x18],
+  live: [{ at: 800, regs: Object.assign({}, regs, { pc: 0xC000 }), paging: 0x1C, ram: [[4 * 0x4000, Buffer.from(code).toString('base64')]], stop: null }],
+});
+const L3 = new ST.Load(D128);
+L3.advance(D128.end);
+const edges128 = ST.tapeEdges(D128.tape, D128.cut, 128).map((t) => t + D128.tapeAt).filter((t) => t < D128.end);
+check('128: the paging the live stretch set, and the screen shown', [L3.m.paging, L3.m.screen], [0x1C, 7]);
+check('128: bank 7\'s byte and bank 5\'s', [L3.m.bank(7)[0], L3.m.bank(7)[0x1800], L3.m.bank(5)[1]], [0xAA, 0x38, 0x55]);
+check('128: the live stretch in bank 4 writes the border after each edge, within 120 T-states', L3.ula.length === edges128.length && L3.ula.every(([t], i) => t > edges128[i] && t - edges128[i] <= 120), true);
+const L4 = new ST.Load(D128);
+L4.advance(ST.MODEL[128].FRAME);
+const img128 = ST.framePixels(L4, 0), at128 = (x, y) => Array.from(img128.data.subarray((y * img128.width + x) * 4, (y * img128.width + x) * 4 + 3));
+check('128: the frame shows bank 7, its first byte $AA in black on white', [at128(32, 32), at128(33, 32)], [[0, 0, 0], [0xd7, 0xd7, 0xd7]]);
+
 // Every page with a load.
 const games = path.join(ROOT, 'games');
 let pages = 0;
@@ -117,6 +140,10 @@ for (const platform of fs.readdirSync(games)) {
       check(name + ': the page\'s run gives the whole-ROM run\'s ULA writes and screens', digest(pageRun(D)), D.check);
       for (const lib of ['z80.js', 'spectrum-machine.js', 'spectrum.js', 'spectrum-tape.js'])
         check(name + ' loads lib/' + lib, html.includes(`<script src="../../lib/${lib}"></script>`), true);
+      if (fs.existsSync(path.join(folder, 'play.html'))) {
+        const sec = (html.match(/<section id="tape-load"[\s\S]*?<\/section>/) || [''])[0];
+        check(name + ': the load links to the Play tab', sec.includes('href="play.html"'), true);
+      }
     }
   }
 }
