@@ -11,6 +11,7 @@
     // width is written into the loop at $7CC3. Gives back de past the picture.
     P.plot_bitmap = function (b, c, de, hl) {
       M[0x7CC3] = b;
+      P.N.bmbyte += (b || 256) * (c || 256); P.N.bmline += c || 256;
       do {
         let l = hl;
         for (let i = b || 256; i; i--) { M[l] = M[de]; l = (l & 0xFF00) | ((l + 1) & 0xFF); de = (de + 1) & 0xFFFF; }

@@ -98,13 +98,14 @@
     // (not zero). Indoors the room's own edges and furniture (indoor_bounds).
     P.wall_check = function (iy) {
       if (M[0x68A0]) return P.indoor_bounds(iy);
+      const N = P.N;
       for (let de = 0xB53E, b = 0x18; b; b--, de += 6) {
-        if (word(0x81A4) < ((P.times8(M[de]) + 2) & 0xFFFF)) continue;
-        if (word(0x81A4) >= ((P.times8(M[de + 1]) + 4) & 0xFFFF)) continue;
-        if (word(0x81A6) < P.times8(M[de + 2])) continue;
-        if (word(0x81A6) >= ((P.times8(M[de + 3]) + 4) & 0xFFFF)) continue;
-        if (word(0x81A8) < P.times8(M[de + 4])) continue;
-        if (word(0x81A8) >= ((P.times8(M[de + 5]) + 2) & 0xFFFF)) continue;
+        N.wcmp++; if (word(0x81A4) < ((P.times8(M[de]) + 2) & 0xFFFF)) continue;
+        N.wcmp++; if (word(0x81A4) >= ((P.times8(M[de + 1]) + 4) & 0xFFFF)) continue;
+        N.wcmp++; if (word(0x81A6) < P.times8(M[de + 2])) continue;
+        N.wcmp++; if (word(0x81A6) >= ((P.times8(M[de + 3]) + 4) & 0xFFFF)) continue;
+        N.wcmp++; if (word(0x81A8) < P.times8(M[de + 4])) continue;
+        N.wcmp++; if (word(0x81A8) >= ((P.times8(M[de + 5]) + 2) & 0xFFFF)) continue;
         M[iy + 7] ^= 0x20;
         return false;
       }

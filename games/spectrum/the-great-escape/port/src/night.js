@@ -114,8 +114,10 @@
         let hl = 0x5A40, cy = 0;
         if (clip) { if (col0 < 0x16) cy = 1; else hl = 0x5A20; }
         if (hl - de - cy < 0) return;
+        // the second test reads the clipped flag from A, which now holds the column: a clipped
+        // row that starts in column 0 is tested as if it were not clipped, and its top row is lost
         hl = 0x5840; cy = 0;
-        if (clip) { if (col0 < 0x07) cy = 1; else hl = 0x5820; }
+        if (clip && col0) { if (col0 < 0x07) cy = 1; else hl = 0x5820; }
         if (hl - de - cy >= 0) { shape += 2; de = (de + 0x20) & 0xFFFF; continue; }
         let p = de;
         row: for (let b = 2; b; b--) {

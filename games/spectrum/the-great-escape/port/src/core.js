@@ -17,7 +17,16 @@
   const TGE = G.TGE = G.TGE || { parts: [] };
   TGE.RESTART = { restart: true, toString() { return 'the stack reset and the main loop entered again ($691A)'; } };
   TGE.create = function (M, io) {
-    const P = { M, io };
+    // N: counts of the work inside the routines whose time varies with it, for a page's clock
+    // (port/scripts/fit-cost.js gives each its T-states): rows of a sprite plotted (row16, row24),
+    // the shifts in them (shift16, shift24) and the rows turned round (flip16, flip24); pieces of
+    // scenery overlapping a sprite (mpiece), the cells of each mask walked (mcell) and drawn
+    // (mtile) and the bytes of mask skipped (mskip); characters whose tiles are put back (rspr),
+    // their rows (rrow) and tiles (rtile); a picture's bytes (bmbyte) and lines (bmline); the
+    // window copied half a byte across (rrd); pieces of scenery tried against a sprite (mtest) and
+    // the tests of a position against the camp's walls (wcmp)
+    const P = { M, io, N: { row16: 0, shift16: 0, flip16: 0, row24: 0, shift24: 0, flip24: 0, mpiece: 0, mcell: 0, mtile: 0,
+      mskip: 0, rspr: 0, rrow: 0, rtile: 0, bmbyte: 0, bmline: 0, rrd: 0, mtest: 0, wcmp: 0 } };
     for (const part of TGE.parts) part(P, M);
     return P;
   };

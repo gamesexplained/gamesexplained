@@ -133,6 +133,7 @@
     // mask's run-length data, whose bytes with bit 7 set repeat the next byte, is skipped to the
     // first cell needed and drawn into the buffer one tile of eight lines at a time.
     function mask_one(hl) {
+      P.N.mtest++;
       const sx = M[0x81B5], sy = M[0x81B6];
       let a = (sx - 1) & 0xFF;
       if (a >= M[hl]) return;
@@ -172,6 +173,7 @@
       if (!M[0xB838]) cc = (y0 - sy) & 0xFF;
       if (!M[0xB837]) bb = (x0 - sx) & 0xFF;
       const index = M[(q - 1) & 0xFFFF];
+      P.N.mpiece++;
       let dst = 0x8100 | ((cc * 32 + bb) & 0xFF);
       setWord(0x81A0, dst);
       let de = word((0xEBC5 + ((index * 2) & 0xFF)) & 0xFFFF);
@@ -183,6 +185,7 @@
       let a1, a2 = dst & 0xFF;
       for (;;) {
         let v = M[de];
+        P.N.mskip++;
         if (v & 0x80) {
           v &= 0x7F; de = (de + 1) & 0xFFFF;
           const r = skip - v;
@@ -209,6 +212,7 @@
             de = (de + 1) & 0xFFFF; a1 = M[de];
           }
           if (a1) mask_tile(dst, a1);
+          P.N.mcell++;
           dst = lo(dst, 1);
           t = a1; a1 = a2; a2 = t;
           if (a1) { a1 = (a1 - 1) & 0xFF; if (a1) de = (de - 1) & 0xFFFF; }
@@ -223,6 +227,7 @@
           t = a1; a1 = a2; a2 = t;
           let inRun = a1 !== 0;
           for (;;) {
+            P.N.mskip++;
             if (!inRun) {
               a1 = M[de];
               if (!(a1 & 0x80)) {
@@ -253,6 +258,7 @@
     // $BADC: one cell of the buffer (eight lines, four bytes apart) ANDed with tile mask a, the
     // eight bytes at $8218 + 8a.
     function mask_tile(d, a) {
+      P.N.mtile++;
       let t = (0x8218 + a * 8) & 0xFFFF;
       for (let k = 0; k < 8; k++) {
         M[d] &= M[t];
@@ -320,10 +326,12 @@
         const row = v.d ? 0 : (M[0x81B6] - M[0x81BC]) & 0xFF;
         let win = (row * 192 + col + 0xF290) & 0xFFFF;
         let tiles = (row * 24 + col + 0xF0F8) & 0xFFFF;
+        P.N.rspr++;
         let h = col, l = row;
         for (let c = M[0xBC5F]; ; ) {
           for (let bb = M[0xBC61]; ; ) {
             const tile = M[tiles];
+            P.N.rtile++;
             const bank = tile_bank(h, l);
             let src = (tile * 8 + bank) & 0xFFFF, dst = win;
             for (let k = 0; k < 8; k++) {
@@ -334,6 +342,7 @@
             tiles = (tiles + 1) & 0xFFFF; win = (win + 1) & 0xFFFF;
             bb = (bb - 1) & 0xFF; if (!bb) break;
           }
+          P.N.rrow++;
           h = (h - M[0xBC89]) & 0xFF; l = (l + 1) & 0xFF;
           tiles = (tiles + M[0xBC8E]) & 0xFFFF;
           win = (win + M[0xBC95]) & 0xFFFF;
@@ -515,6 +524,8 @@
         n = 4 - off / 8; left = true; rows = M[0xE1E2]; enable = [0xE259, 0xE26A, 0xE27B, 0xE290];
       }
       let mp = word(0x81AE), bp = word(0x81AC), r = rows;
+      const flip = M[0x81B7] & 0x80 ? 1 : 0, nr = r || 256;
+      P.N.row24 += nr; P.N.shift24 += nr * n; P.N.flip24 += nr * flip;
       do {
         let b0 = M[bp], b1 = M[(bp + 1) & 0xFFFF], b2 = M[(bp + 2) & 0xFFFF]; bp = (bp + 3) & 0xFFFF;
         let m0 = M[mp], m1 = M[(mp + 1) & 0xFFFF], m2 = M[(mp + 2) & 0xFFFF]; mp = (mp + 3) & 0xFFFF;
@@ -550,6 +561,8 @@
         n = 4 - off / 6; left = true; rows = M[0xE363]; enable = [0xE3C5, 0xE3D6, 0xE3EC];
       }
       let mp = word(0x81AE), bp = word(0x81AC), r = rows;
+      const flip = M[0x81B7] & 0x80 ? 1 : 0, nr = r || 256;
+      P.N.row16 += nr; P.N.shift16 += nr * n; P.N.flip16 += nr * flip;
       do {
         let d0 = M[bp], d1 = M[(bp + 1) & 0xFFFF]; bp = (bp + 2) & 0xFFFF;
         let m0 = M[mp], m1 = M[(mp + 1) & 0xFFFF]; mp = (mp + 2) & 0xFFFF;
@@ -583,6 +596,7 @@
         return;
       }
       let hl = (0xF290 + M[0xA7C7]) & 0xFFFF;
+      P.N.rrd++;
       let a = M[hl]; hl = lo(hl, 1);
       for (let r = 0; r < 128; r++) {
         let de = word(0xEDD3 + 2 * r);
