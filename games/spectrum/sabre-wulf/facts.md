@@ -44,8 +44,9 @@ stored complemented. It runs on a 48K Spectrum in interrupt mode 1 with the ROM.
 - `$B0A3`: keyboard Q, W, E, R, T (left, right, up, down, fight; *live*: E moves Sabre Man up the
   screen, the inlay says down), Kempston on port $1F, cursor 5, 8, 7, 6 and 0, Interface II 6,
   7, 9, 8 and 0. Before each keyboard read the game writes the half-row's byte to port $FD.
-- Pause: SPACE alone (`$AC28`), *live*; the border cycles blue and magenta until SPACE is pressed
-  and let go again.
+- Pause: CAPS SHIFT or SPACE (`$AC28` reads both half-rows at once; SPACE *live*), with none of
+  the other keys of those rows; the border alternates magenta and blue every 32 frames until the
+  key is pressed and let go again.
 - The magenta orchid swaps left with right and up with down (`$AF11`).
 - Menu keys 1-6 and 0 (`$B3D5`); the initials take left, right and fire (`$B6D7`).
 

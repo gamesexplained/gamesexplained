@@ -41,7 +41,7 @@ Sources:
 | Combat button: realistic fighting | live | T, `$ADD0`: the sabre kills creatures he faces and holds off rhinos, the wolf and natives |
 | Keys Q left, W right, E down, R up, T fight | differs | `$B0A3` reads Q, W, E, R and T as left, right, up, down and fire: in the game E moves him up the screen and R down, the reverse of the inlay (tested live from a standing start: E made y fall) |
 | Kempston, cursor and Interface II joysticks | live | menu keys 4, 5 and 6; `$B0A3` reads port $1F, keys 5-8 and 0, or keys 6-0 (each played live) |
-| Pause with CAPS SHIFT or SPACE | differs | `$AC28` pauses on SPACE alone; CAPS SHIFT does nothing (it is on another half-row). The border cycles blue and magenta while paused (`reference/paused.png`) |
+| Pause with CAPS SHIFT or SPACE | confirmed | `$AC28` reads the CAPS SHIFT and SPACE half-rows together, so either pauses (SPACE tested live); the border cycles magenta and blue while paused (`reference/paused.png`) |
 | One or two players | live | menu keys 1 and 2; `$B235` swaps the players' whole state at each lost life (`$AA5A`) |
 | Multi lives | live | five, of which four show; an extra life object adds one, up to nine (`$A2F8`) |
 | On-screen scoring | live | `$B5A9`; amulet piece 7,500, object 150, creature 165 to 195 |
