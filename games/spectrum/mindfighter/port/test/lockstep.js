@@ -34,6 +34,15 @@ function run(o = {}) {
   const res = ls.run({ passes: o.passes || 2000, stopOnDiff: o.stopOnDiff !== false,
     onPass: (n, mm) => { if (o.onPass) o.onPass(n, mm, P); },
     onFrame: (f, mm) => {
+      // positions made from the first one saved (FRED): P1 to P3 the same but for the part, flag 58
+      if (o.craft && tape.saves.FRED && !tape.saves.P1) {
+        for (const n of [1, 2, 3]) {
+          const h = Uint8Array.from(tape.saves.FRED.header), b = Uint8Array.from(tape.saves.FRED.bytes);
+          h.set([0x50, 0x30 + n, 0x20, 0x20], 1);
+          b[58] = n;
+          tape.saves['P' + n] = { header: h, bytes: b };
+        }
+      }
       typist.frame(mm);
       // the script typed and read: the run ends when the game waits for the next line
       if (typist.done && !typist.down && typist.t === 0 && waiting(mm) !== null) ls.stopped = true;
@@ -45,16 +54,20 @@ const SCRIPTS = {
   // the opening: the title's key, LOOK, the icons (two to the right, a sentence, the exit)
   opening: [' ', 'look\n', 'examine me\n', '\n', '>>\n', '<<\n', 'inventory\n', 'n\n', 's\n', 'help\n', 'save ram\n', 'n\n',
     'load ram\n', 'oops\n', 'brief\n', 'look\n', 'verbose\n', 'text\n', 'look\n', 'graph\n', 'score\n', 'quit\n', 'n\n'],
+  // a position saved to tape and loaded; then positions in the other parts loaded, each part's
+  // files read from the tape (on the 128 the .B asked for by the wrong name, BREAK, and again)
+  tape: ['save tape\n', 'fred\n', 'n\n', 'load tape\n', 'fred\n', 'look\n', 'load tape\n', 'p2\n', 'look\n', 'inventory\n',
+    'load tape\n', 'p1\n', 'look\n', 'n\n', 'load tape\n', 'p3\n', 'look\n', 'e\n', 'load tape\n', 'nobody\n'],
 };
 
 if (require.main === module) {
   const model = +(process.argv[2] || 48), name = process.argv[3] || 'opening', passes = +(process.argv[4] || 2000);
   const t = Date.now();
   let out;
-  try { out = run({ model, lines: SCRIPTS[name], passes }); } catch (e) { console.log((e.stack || e.message).split('\n').slice(0, 12).join('\n')); process.exit(1); }
+  try { out = run({ model, lines: SCRIPTS[name], passes, craft: true }); } catch (e) { console.log((e.stack || e.message).split('\n').slice(0, 12).join('\n')); process.exit(1); }
   console.log(model + 'K ' + name + ' (' + (Date.now() - t) + ' ms, frame ' + out.m.frames + ', typed ' + out.typist.at + '/' + out.typist.text.length +
     '): ' + describe(out.res).split('\n').join('\n  '));
-  console.log('tape', out.tape.log.slice(0, 12).join(', '));
+  console.log('tape', out.tape.log.slice(0, 30).join(', '), out.tape.log.length > 30 ? '...' : '', 'breaks', out.typist.breaks || 0);
   lib.wl.png(out.m.ram, '/tmp/ls-game.png'); lib.wl.png(out.P.M, '/tmp/ls-port.png');
   process.exitCode = out.res.ok ? 0 : 1;
 }

@@ -1,9 +1,9 @@
 'use strict';
 // The game's side of the port's tests: the kit's Spectrum (kit/spectrum/machine.js), 48K or 128K,
 // with the real ROM (SkoolKit's copy, never committed) and a cassette in place of the bits the ROM
-// times on the tape: LD-BYTES ($0556) and SA-BYTES ($04C2) do their work at once and go on to the
-// ROM's own SA/LD-RET ($053F), which sets the border and takes SPACE held as BREAK, as the port's
-// P.LD_BYTES does. A typist plays: it types its lines when the game waits at the typed line, and
+// times on the tape: LD-BYTES ($0556) and SA-BYTES ($04C2) do their work in half a second, the
+// interrupts off, and go on to the ROM's own SA/LD-RET ($053F), which sets the border and takes
+// SPACE held as BREAK, as the port's P.LD_BYTES does. A typist plays: it types its lines when the game waits at the typed line, and
 // SPACE when it waits at "More..." or for any key.
 //   const { makeMachine, Tape, Typist } = require('./machine.js');
 const path = require('path'), fs = require('fs');
@@ -36,6 +36,8 @@ function header(name, bytes, start) {
   return h;
 }
 
+// Half a second a block, as the port's tape takes (P.TAPE_T, g-tape.js)
+const TAPE_T = 25 * 69888;
 class MFMachine extends Machine {
   constructor(o) {
     super(Object.assign({}, o, { hooks: Object.assign({ 0x0556: m => m.ldBytes(), 0x04C2: m => m.saBytes() }, o.hooks || {}) }));
@@ -54,7 +56,7 @@ class MFMachine extends Machine {
         const h = f.header || header(name, f.bytes, this.ram[(ix - 4) & 0xFFFF] | this.ram[(ix - 3) & 0xFFFF] << 8);
         for (let i = 0; i < 17; i++) c.wr((ix + i) & 0xFFFF, h[i]);
         this.want = f.bytes; ok = true;
-        if (this.tape && !this.tape.copy) this.tape.log.push('header ' + name);
+        if (this.tape && !this.tape.copy) this.tape.log.push('header ' + name + ' @' + this.frames);
       } else if (this.tape && !this.tape.copy) this.tape.log.push('missing ' + name);
     } else if (this.want) {
       const n = Math.min(de, this.want.length);
@@ -63,6 +65,7 @@ class MFMachine extends Machine {
     }
     c.iff1 = c.iff2 = 0;
     c.f = ok ? c.f | 1 : c.f & ~1;
+    c.tstates += TAPE_T;
     c.pc = 0x053F;
   }
   saBytes() {
@@ -72,6 +75,7 @@ class MFMachine extends Machine {
     if (this.tape) this.tape.save(c.a, b);
     c.iff1 = c.iff2 = 0;
     c.f |= 1;
+    c.tstates += TAPE_T;
     c.pc = 0x053F;
   }
   save() { return Object.assign(super.save(), { tape: this.tape, want: this.want }); }
@@ -95,11 +99,11 @@ function makeMachine({ model = 48, sna, tape } = {}) {
 const CHARS = { ' ': ['SPACE'], '\n': ['ENTER'] };
 function keysFor(ch) {
   if (CHARS[ch]) return CHARS[ch];
-  if (/^[a-uw-z0-9]$/i.test(ch)) return [ch.toUpperCase()];
+  if (/^[a-z0-9]$/i.test(ch)) return [ch.toUpperCase()];
   const sym = { '.': 'M', ',': 'N', '"': 'P', "'": '7', '?': 'C', '!': '1', '-': 'J' }[ch];
   if (sym) return ['SYMBOL', sym];
-  // cursor keys: < left, > right, ^ up, v down; \b DELETE; \u0007 EDIT; | BREAK (CAPS SPACE)
-  const caps = { '\b': '0', '<': '5', '>': '8', '^': '7', 'v': '6', '\u0007': '1', '|': 'SPACE' }[ch];
+  // cursor keys: < left, > right, ^ up, ~ down; \b DELETE; \u0007 EDIT; | BREAK (CAPS SPACE)
+  const caps = { '\b': '0', '<': '5', '>': '8', '^': '7', '~': '6', '\u0007': '1', '|': 'SPACE' }[ch];
   if (caps) return ['CAPS', caps];
   throw new Error('no key for ' + JSON.stringify(ch));
 }
@@ -119,12 +123,23 @@ const typing = ret => (ret >= 0x7E8F && ret < 0x8063) || ret === 0x87FC;
 class Typist {
   constructor(lines, { hold = 4, gap = 8, onLine } = {}) {
     this.text = lines.join(''); this.at = 0; this.hold = hold; this.gap = gap; this.t = 0; this.down = false; this.onLine = onLine;
-    this.spaces = 0;
+    this.spaces = 0; this.searching = 0; this.breakTape = true;
   }
   get done() { return this.at >= this.text.length; }
   frame(m) {
     if (this.t > 0) { this.t--; return; }
     if (this.down) { m.releaseAll(); this.down = false; this.t = this.gap; return; }
+    // the ROM looking for a header the tape does not have ($0767-$0775, LD-BYTES and SA/LD-RET):
+    // BREAK, as a player would, and the game asks for the file again
+    const pc = m.cpu.pc;
+    // (only after the tape said it has no such file: an ordinary load passes $053F too)
+    const log = m.tape ? m.tape.log : [];
+    const missing = log.length && log[log.length - 1].startsWith('missing');
+    if (this.breakTape && missing && ((pc >= 0x0767 && pc < 0x0775) || (pc >= 0x053F && pc < 0x0556))) {
+      if (++this.searching > 50) { m.press('SPACE'); this.down = true; this.t = this.hold; this.breaks = (this.breaks || 0) + 1; this.searching = 0; }
+      return;
+    }
+    this.searching = 0;
     const ret = waiting(m);
     if (ret === null) return;
     // "More..." ($824B's wait, returning to $82xx) and ANYKEY ($810D) take a space

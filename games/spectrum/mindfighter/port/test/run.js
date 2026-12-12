@@ -61,10 +61,10 @@ function makeRun({ model = 48, sna } = {}) {
 const CHARS = { ' ': ['SPACE'], '\n': ['ENTER'] };
 function keysFor(ch) {
   if (CHARS[ch]) return CHARS[ch];
-  if (/^[a-uw-z0-9]$/i.test(ch)) return [ch.toUpperCase()];
+  if (/^[a-z0-9]$/i.test(ch)) return [ch.toUpperCase()];
   const sym = { '.': 'M', ',': 'N', '"': 'P', "'": '7', '?': 'C', '!': '1', '-': 'J' }[ch];
   if (sym) return ['SYMBOL', sym];
-  const caps = { '\b': '0', '<': '5', '>': '8', '^': '7', 'v': '6', '\u0007': '1' }[ch];
+  const caps = { '\b': '0', '<': '5', '>': '8', '^': '7', '~': '6', '\u0007': '1' }[ch];
   if (caps) return ['CAPS', caps];
   throw new Error('no key for ' + JSON.stringify(ch));
 }

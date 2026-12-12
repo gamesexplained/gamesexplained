@@ -4,8 +4,11 @@
 //
 // The tape is P.io.tape: find(name) gives the file of that name, { bytes, header }, or nothing
 // (the header, 17 bytes, may be left out for a story file, which is made as the game's tape has
-// it); save(flag, bytes) takes a block the game saves. Reading the tape and writing it take no
-// time here: LD-BYTES ($0556) and SA-BYTES ($04C2) are the cassette's, not the game's.
+// it); save(flag, bytes) takes a block the game saves. LD-BYTES ($0556) and SA-BYTES ($04C2) are
+// the cassette's, not the game's: each block takes half a second here (P.TAPE_T, with the
+// interrupts off, as the ROM has them), where a real tape takes from five seconds to two and a half
+// minutes. The time matters: the ROM reads SPACE (BREAK) when the block ends, and the key that
+// started a save has been let go by then.
 //
 // A load the game makes keeps its own error handler at ERR_SP while it runs ($7D2A), so a BREAK
 // or a tape error asks for the file again; the address the game would write there is the stack
@@ -38,9 +41,10 @@ G.tape = function (P) {
     P.io.out(0xFE, (M[BORDCR] >> 3) & 7);
     if (!(P.io.in(0x7FFE) & 1)) P.ERROR_1(0x0C);
   };
+  P.TAPE_T = 25 * 69888;
   // LD-BYTES: de bytes to ix, flag 0 a header (the file the header at ix-17 names), else data;
   // false (the ROM's carry clear) when the tape has no such file
-  P.LD_BYTES = function (ix, de, flag) {
+  P.LD_BYTES = function* (ix, de, flag) {
     let ok = false;
     const tape = P.io.tape;
     if (flag === 0) {
@@ -57,13 +61,17 @@ G.tape = function (P) {
       for (let i = 0; i < n; i++) M[(ix + i) & 0xFFFF] = want[i];
       want = null; ok = true;
     }
+    yield { tstates: P.TAPE_T, di: true };
+    yield;
     ldRet();
     return ok;
   };
-  P.SA_BYTES = function (ix, de, flag) {
+  P.SA_BYTES = function* (ix, de, flag) {
     const bytes = new Uint8Array(de);
     for (let i = 0; i < de; i++) bytes[i] = M[(ix + i) & 0xFFFF];
     if (P.io.tape && P.io.tape.save) P.io.tape.save(flag, bytes);
+    yield { tstates: P.TAPE_T, di: true };
+    yield;
     ldRet();
   };
 
@@ -94,7 +102,7 @@ G.tape = function (P) {
     const start = hl;
     ix = (ix + 17) & 0xFFFF;
     for (;;) {
-      if (!P.LD_BYTES(ix, 17, 0)) { yield; continue; }       // $0773: not found yet, read on
+      if (!(yield* P.LD_BYTES(ix, 17, 0))) continue;       // $0773: not found yet, read on
       P.CHAN_OPEN(0xFE);
       M[SCR_CT] = 3;
       let c = 0x80;
@@ -119,14 +127,14 @@ G.tape = function (P) {
     const wanted = w((ix - 6) & 0xFFFF), len = w((ix + 11) & 0xFFFF);
     if (wanted && wanted < len) P.ERROR_1(0x1A);
     hl = start || w((ix + 13) & 0xFFFF);
-    if (!P.LD_BYTES(hl, len, 0xFF)) P.ERROR_1(0x1A);
+    if (!(yield* P.LD_BYTES(hl, len, 0xFF))) P.ERROR_1(0x1A);
   };
   // $0984, the end of SA-CONTRL: the header at ix saved, a second's pause (50 HALTs, the last
   // going on at $0992), then the header's length of bytes from hl
   P.SA_CONTRL = function* (ix, hl) {
-    P.SA_BYTES(ix, 17, 0);
+    yield* P.SA_BYTES(ix, 17, 0);
     for (let b = 0x32; b; b--) yield* P.HALT();
-    P.SA_BYTES(hl, w((ix + 11) & 0xFFFF), 0xFF);
+    yield* P.SA_BYTES(hl, w((ix + 11) & 0xFFFF), 0xFF);
   };
 
   // ---- the game's own ----
