@@ -22,13 +22,74 @@ G.bank6sim = function (P) {
   // objects_turn ($C79C): the pass over the things ($C7AD), run once more for each pass the game
   // fell behind ($B98E), which is then cleared.
   def(0xC79C, 'objects_turn', r => {
+    // plug-in point (once): under Fast CPU the world's turn on a step's first loop, its moves
+    // given in shares on the step's loops (glide)
+    const before = P.plug.parts() > 1 ? (P.plug.once('world') ? poses() : null) : undefined;
+    if (before === null) return glide();
     let n = M[0xB98E];
     if (n) {
       for (; n; n--) P.objects_pass({ iy: r.iy });
       M[0xB98E] = 0;
     }
-    return P.objects_pass({ iy: r.iy });
+    const q = P.objects_pass({ iy: r.iy });
+    if (before) share_out(before);
+    return q;
   });
+  // Fast CPU's glide. Each thing's pose: x and z (24 bits), height (16), pitch (8) and heading
+  // (16), as offset, width and key letter. The world's turn sees the poses whole, as on the 128;
+  // then each thing still in use that was in use before, of the same kind and not made anew,
+  // whose place moved less than GLIDE, is put back to 1/K of the way from where it was (the
+  // plug-in point step, carries kept by thing and part of the pose), and given its next share on
+  // each of the step's other loops, so that it stands where the turn put it on the step's last.
+  const POSE = [[1, 24, 'x'], [6, 24, 'z'], [4, 16, 'y'], [9, 8, 'p'], [0x0A, 16, 'h']], GLIDE = 0x1000;
+  const field = (ix, o, bits) => bits === 24 ? get24(at(ix, o)) : bits === 16 ? w(at(ix, o)) : M[at(ix, o)];
+  const put = (ix, o, bits, v) => {
+    if (bits === 24) set24(at(ix, o), v & 0xFFFFFF);
+    else if (bits === 16) setw(at(ix, o), v & 0xFFFF);
+    else M[at(ix, o)] = v & 255;
+  };
+  const signed = (v, bits) => { const m = 2 ** bits; v = ((v % m) + m) % m; return v >= m / 2 ? v - m : v; };
+  const poses = () => {
+    P.shares.fresh.clear();
+    const m = new Map();
+    for (let ix = 0xBD00; ix < 0xC000; ix += 0x20) {
+      if (M[ix] & 1) m.set(ix, { kind: M[at(ix, 0x0D)], v: POSE.map(([o, bits]) => field(ix, o, bits)) });
+    }
+    return m;
+  };
+  const share_out = before => {
+    const moves = P.shares.moves;
+    moves.length = 0;
+    for (const [ix, b] of before) {
+      if (!(M[ix] & 1) || M[at(ix, 0x0D)] !== b.kind || P.shares.fresh.has(ix)) continue;
+      const d = POSE.map(([o, bits], i) => signed(field(ix, o, bits) - b.v[i], bits));
+      if (Math.abs(d[0]) >= GLIDE || Math.abs(d[1]) >= GLIDE || Math.abs(d[2]) >= GLIDE) continue;
+      POSE.forEach(([o, bits, l], i) => {
+        if (!d[i]) return;
+        const key = l + ((ix - 0xBD00) >> 5), s = P.plug.step(key, d[i]);
+        put(ix, o, bits, field(ix, o, bits) - d[i] + s);
+        moves.push([ix, o, bits, key, d[i], s]);
+      });
+    }
+    return {};
+  };
+  const glide = () => {
+    for (const m of P.shares.moves) {
+      const [ix, o, bits, key, d] = m;
+      if (!(M[ix] & 1) || P.shares.fresh.has(ix)) continue;
+      const s = P.plug.step(key, d);
+      put(ix, o, bits, field(ix, o, bits) + s);
+      m[5] += s;
+    }
+    return {};
+  };
+  // Fast CPU switched off in the middle of a step: each move's shares still to come, given at once
+  P.shares.settle = () => {
+    for (const [ix, o, bits, , d, given] of P.shares.moves) {
+      if ((M[ix] & 1) && !P.shares.fresh.has(ix)) put(ix, o, bits, field(ix, o, bits) + d - given);
+    }
+    P.shares.moves.length = 0;
+  };
   // objects_pass ($C7AD): each thing in use moved by its kind's routine (the table at $C7FC), and
   // if still in use checked against the others ($F4CF), its number kept at $C834 as it goes; then
   // the count at $B901 moved on, the islands' turn (bank 3) and bank 7's ($CB05), and the byte at
@@ -758,6 +819,7 @@ G.bank6sim = function (P) {
   // 7, $18 $FA.
   def(0xDA9A, 'thing_new', r => {
     const iy = r.iy;
+    if (P.plug.parts() > 1) P.shares.fresh.add(iy);   // Fast CPU: a thing made anew does not glide
     M[at(iy, 0x0D)] = r.a; M[iy] = 1; M[at(iy, 0x19)] = 0; M[at(iy, 0x1D)] = 0;
     if (r.a < 8) return {};
     return P.dispatch(Object.assign({}, r, { hl: 0xDAB2, a: r.a - 8 }));

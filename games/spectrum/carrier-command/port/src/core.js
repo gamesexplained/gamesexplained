@@ -37,6 +37,25 @@ function makePort(M, io, opts = {}) {
   // bytes a polygon's rows fill between their ends (fill_span); dot, the steps of a line (line);
   // chr, the characters bank 4's text drawing draws
   P.N = { span: 0, dot: 0, chr: 0 };
+  // The plug-in points: the places in the routines where the page's Fast CPU (site/lib/fast-cpu.js)
+  // passes in a value or skips a job, each marked "plug-in point" where it is used. These are the
+  // game's own: with nothing plugged in, each gives the value the game's code gives, so the
+  // lockstep holds the port and its plug-in points together. Fast CPU replaces them.
+  //   step(key, v)   a move's step: what of it this loop takes (all of it)
+  //   once(key)      whether a job whose effect adds up with each call runs this time (always)
+  //   take(act)      whether the action a key asks for is taken (always)
+  //   read()         the controls have been read again
+  //   parts()        the loops a step is shared over (1)
+  //   wait()         whether the frame limiter's wait holds the loop (it does)
+  P.plug = {
+    step: (key, v) => v, once: key => true, take: act => true, read: () => {}, parts: () => 1, wait: () => true,
+  };
+  // Under Fast CPU the world's turn (objects_turn) runs on a step's first loop and sees every
+  // thing where the step before left it, as on the 128. Each thing's move in the turn is kept here
+  // and given in shares, the first at once and the rest on the step's other loops (glide); fresh
+  // holds the things made anew in the turn, which do not glide. With nothing plugged in (parts() is
+  // 1) nothing is kept.
+  P.shares = { moves: [], fresh: new Set() };
   P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
   P.store = (a, v) => { if (IO.store) IO.store(a, v); else M[a] = v & 255; };
   P.readR = () => (IO.readR ? IO.readR() : 0);

@@ -173,8 +173,9 @@ G.main = function (P) {
   // frame_limit ($AC9E): waits until the frame counter at $B93B, which the interrupt counts up and
   // the main loop clears each pass (frame_count_clear), reaches 7: no pass is shorter than 7 frames.
   P.def(0xAC9E, 'frame_limit', function* () {
-    let a;
-    while ((a = P.irqByte(0xB93B)) < 7) yield { tstates: 32 };
+    let a = P.irqByte(0xB93B);
+    // plug-in point (wait): under Fast CPU its own frame limiter keeps the loop's time
+    while (a < 7 && P.plug.wait()) { yield { tstates: 32 }; a = P.irqByte(0xB93B); }
     return { a, cf: false, zf: a === 7 };
   });
   // frame_count_clear ($AC55): the frame counter back to 0, as a pass's frame is shown.
@@ -194,7 +195,7 @@ G.main = function (P) {
         yield { cp: 0x872E }; yield* P.wait_frame();
         yield { cp: 0x8731 }; P.frame_count_clear();
       } else {
-        yield { cp: 0x873F }; P.jump(0xA206, {});
+        yield { cp: 0x873F }; P.plug.read(); P.jump(0xA206, {});   // plug-in point (read): the controls read again
         yield { cp: 0x8742 }; P.far(3, 0xD93B, {});
         yield { cp: 0x874C }; P.jump(0xA8AA, { a: s - 5, hl: 0x8782 });
         yield { cp: 0x874F }; P.jump(0xE6F2, {});

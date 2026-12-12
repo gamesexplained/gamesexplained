@@ -997,6 +997,8 @@ G.bank3 = function (P) {
   // tighter with $B97D). A drone ($10) in the carrier's sight is moved instead.
   def(0xD93B, 'steer', () => {
     if (M[0xB990]) return {};
+    // plug-in point (once): the rudder and the pitch move once a step
+    if (!P.plug.once('steer')) return {};
     const ix = w(0xB8F9);
     let d, e;
     const keys = () => {

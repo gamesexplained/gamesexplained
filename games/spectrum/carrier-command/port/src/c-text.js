@@ -84,6 +84,8 @@ G.text = function (P) {
   // ($B914) shown again. With no message showing, the score's digits ($B91B) made again when it
   // has changed ($B929), without its leading zeros, and the score line shown.
   P.def(0xAAEC, 'message_timer', () => {
+    // plug-in point (once): the message's time counted once a step
+    if (!P.plug.once('message')) return {};
     const t = (M[0xB913] - 1) & 255;
     if (!(t & 0x80)) {
       M[0xB913] = t;

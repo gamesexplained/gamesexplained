@@ -29,6 +29,11 @@
 //   rt.ay              the AY's registers as last written
 //   rt.restore(state, entry)   a machine saved by the tests (kit/spectrum/machine.js's save()),
 //                      and the program started at entry(P), a generator
+//   rt.runTicks(tstates, loop)   Fast CPU's clock (site/lib/fast-cpu.js), in place of runFrame: real
+//                      time owed, in T-states; the main loop goes round once on each tick, its own
+//                      work taking no time; returns the loops run (below)
+//   rt.ticks           Fast CPU's ticks so far, one a frame of the 128's, a line before its interrupt
+//   rt.now()           the screen as the clock has left it, for Fast CPU's refreshes
 //
 // The clock. A 128: 311 lines of 228 T-states, the interrupt at each frame's start. Each stretch of
 // the program moves the clock on by its cost, and the interrupts that fall due on the way run
@@ -43,6 +48,17 @@
 // often more), and while the main program has them off (a routine called with the pointer hidden,
 // $8A4A; a click's work, $8A81; the title tune, which plays with no interrupts for up to half a
 // minute).
+//
+// Fast CPU's clock is the same clock with the work of play free: as a 128 with a much faster
+// processor would, the game goes round its main loop as soon as the loop starts, the interrupt's
+// own work (the view's copy to the screen, nearly a frame on the 128) taking no time either, and
+// then waits for the next tick. The game's frame limiter, which wants 7 frames a pass, then holds
+// the loop to its own speed (plug-in point wait, src/c-main.js), and Fast CPU holds it instead: a
+// tick each frame of the 128, a line before the interrupt, so that each loop asks the interrupt to
+// show its view ($B756) just before the interrupt comes, and goes on with the keys the interrupt
+// has just read. What the interrupt counts (the seconds, the fire button's repeat, the pointer)
+// keeps the 128's time. Away from play (the title, the front end, the files below screen 5, the
+// end of a game), the program takes the 128's time and the port keeps its own plug-in points.
 (function (root) {
 'use strict';
 const LINE = 228, LINES = 311, FRAME = LINE * LINES;
@@ -65,6 +81,15 @@ const AY_MASK = [0xFF, 0x0F, 0xFF, 0x0F, 0xFF, 0x0F, 0x1F, 0xFF, 0x1F, 0x1F, 0x1
 const AHEAD = 200, MIN_STRETCH = 10;
 // an interrupt's EI ($8706) to the end of its RETI
 const AFTER_EI = 18;
+// Fast CPU's ticks: tick k a line before the k-th frame's interrupt
+const EARLY = LINE;
+const ticksAt = t => Math.floor((t + EARLY) / FRAME), tickAt = k => k * FRAME - EARLY;
+// the main loop's checkpoints in play (src/c-main.js, screen 5 and up): the stretches that start at
+// them are the loop's own work, but the wait for the interrupt to show the view ($875C, wait_frame),
+// which is where a loop starts
+const LOOP_CPS = new Set([0x8715, 0x873F, 0x8742, 0x874C, 0x874F, 0x8752, 0x8759, 0x875C, 0x875F, 0x8762,
+  0x8765, 0x876B, 0x8771, 0x8777, 0x877A, 0x877D]);
+const LOOP_START = 0x875C;
 const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 // The 128's banks behind M (kit/spectrum/machine.js's Banks128): bank 5 at $4000, 2 at $8000 and
@@ -106,6 +131,10 @@ function create(o) {
   // ---- the clock, and the frames as the beam shows them
   let t = 0, nextInt = 1, frameIdx = 0, taken = false, cur = null, target = null;
   let di = false;
+  // Fast CPU's clock (runTicks): loop is its settings while it runs the clock, else null; inLoop
+  // from the main loop's first checkpoint in play to leaving play; free while the loop's own work
+  // runs, taking no time; parked at the loop's start, waiting for the tick
+  let loop = null, inLoop = false, free = false, parked = false, going = false;
   const done = [];
   const frameNow = () => {
     const s = paging & 8 ? mem.bank(7) : M.subarray(0x4000, 0x8000);
@@ -168,6 +197,14 @@ function create(o) {
 
   // ---- the program, and what its stretches cost
   const P = C.makePort(M, io, {});
+  // the plug-in points: the game's own (src/core.js) but while the loop's own work runs under Fast
+  // CPU's clock
+  const gamePlug = P.plug;
+  let fastPlug = null;
+  Object.defineProperty(P, 'plug', {
+    get: () => (fastPlug && loop && free ? fastPlug : gamePlug),
+    set: v => { fastPlug = v === gamePlug ? null : v; },
+  });
   const ROM = o.data.rom ? { from: o.data.rom.from, bytes: b64(o.data.rom.bytes) } : null;
   const model = o.cost || { seg: {}, call: {} };
   const IRQ = model.seg['irq>irq'] || 0;
@@ -200,7 +237,7 @@ function create(o) {
     owed = 0; calls = Object.create(null);
     return c;
   }
-  function pay() { if (inIrq) return; const c = callsCost(); if (c >= 1) advance(Math.round(c)); }
+  function pay() { if (inIrq) return; const c = callsCost(); if (c >= 1 && !free) advance(Math.round(c)); }
   function cost(from, to) { return Math.round((model.seg[from.toString(16) + '>' + to.toString(16)] || 0) + callsCost()); }
   // A byte the interrupt writes, read in the middle of a stretch: the clock first moves on by what
   // the stretch has cost so far, so that the interrupts due in that time have run
@@ -224,7 +261,8 @@ function create(o) {
     try { irqOwn({}); } finally { inIrq = false; }
     const c = irqOwed + counts();
     Object.assign(P.N, n);
-    return Math.round(c);
+    // under Fast CPU's clock in play, the interrupt's own work takes no time either
+    return loop && inLoop ? 0 : Math.round(c);
   }
 
   // ---- the interrupt: at each frame's start, the game's handler ($8585) unless the interrupts are
@@ -235,9 +273,9 @@ function create(o) {
       t = Math.max(t, nextInt * FRAME); nextInt++;
       roll();
       if (di) continue;
-      const c = interrupt();
+      const c = interrupt(), after = loop && inLoop ? 0 : AFTER_EI;
       while (nextInt * FRAME < t + c) nextInt++;
-      t += c + AFTER_EI; end += c + AFTER_EI;
+      t += c + after; end += c + after;
       roll();
     }
     t = Math.max(t, end); roll();
@@ -254,10 +292,16 @@ function create(o) {
     const y = r.value;
     if (y && y.cp !== undefined) {
       // a stretch takes the game some T-states, whatever the fit gave it: a loop of nothing the
-      // fit knows still lets the clock, and with it the keys, move on
+      // fit knows still lets the clock, and with it the keys, move on. Under Fast CPU's clock the
+      // loop's own work takes none
       const dt = lastCp === null ? 0 : Math.max(MIN_STRETCH, cost(lastCp, y.cp));
+      const was = free;
       lastCp = y.cp;
-      advance(dt);
+      if (y.cp === 0x873F) inLoop = true;
+      else if (!LOOP_CPS.has(y.cp)) inLoop = false;
+      free = !!loop && inLoop && y.cp !== LOOP_START;
+      if (!was) advance(dt);
+      if (loop && inLoop && y.cp === LOOP_START) parked = true;
     } else if (y && y.tstates !== undefined) {
       pay(); advance(y.tstates);
     } else {
@@ -279,10 +323,42 @@ function create(o) {
     return done[Math.max(0, Math.min(done.length - 1, i))];
   }
   function runFrame() {
+    // Fast CPU off: the loop goes on from where it waited for its tick, and the world's moves
+    // still to come in the step are given at once
+    if (loop) { loop = null; free = false; parked = false; going = false; P.shares.settle(); }
     if (target === null) target = t;
     target += FRAME;
     if (t < target) runUntil(target);
     return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  // Fast CPU's clock: the real time owed banked, and a loop run on each tick it reaches, up to the
+  // cap; less than a tick stays in the bank, and what is owed past the cap is dropped
+  function runTicks(tstates, o) {
+    if (loop !== o) {
+      loop = o;
+      // switched on: Fast CPU's from the loop's next start
+      free = false; parked = false; going = false;
+    }
+    if (target === null) target = t;
+    target += tstates;
+    let loops = 0, guard = 0;
+    for (;;) {
+      if (++guard > 2e6) throw new Error('runTicks: no progress');
+      if (!parked) {
+        // in the wait for the view to be shown, or away from play: the 128's time, as far as owed
+        if (t >= target || wiped) break;
+        step();
+        if (parked && going) { going = false; if (o.between) o.between(); }
+        continue;
+      }
+      const tick = tickAt(ticksAt(t) + 1);
+      if (tick > target) break;
+      if (loops === o.cap) { target = t; break; }
+      advance(tick - t);
+      parked = false; going = true; loops++;
+    }
+    return loops;
   }
 
   function restore(s, entry) {
@@ -299,6 +375,8 @@ function create(o) {
     if (taken) cur = frameNow();
     done.length = 0;
     it = entry(P); lastCp = null; calls = Object.create(null); owed = 0; wiped = false;
+    inLoop = false; free = false; parked = false; going = false;
+    P.shares.moves.length = 0; P.shares.fresh.clear();
     for (const k in P.N) P.N[k] = 0;
   }
   restore(o.data, p => p.program(true));
@@ -307,6 +385,7 @@ function create(o) {
     get t() { return t; }, get frame() { return frameIdx; }, get target() { return target; },
     get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
     get paging() { return paging; }, get border() { return border; }, get wiped() { return wiped; },
+    get ticks() { return ticksAt(t); }, runTicks, now: frameNow,
     runFrame, runUntil, restore, lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
     onAY: f => ayListeners.push(f),
   };

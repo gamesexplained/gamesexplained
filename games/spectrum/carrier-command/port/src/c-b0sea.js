@@ -115,29 +115,32 @@ G.bank0sea = function (P) {
     if (kind === 1) back = M[0xB755] === 0x12;
     else if (M[(kind === 0x0C ? 0xBB76 : 0xBB79) + (M[iy + 0x19] & 3)]) back = false;
     else { back = kind >= 0x0C; iy = 0xBD20; }
-    // the pattern turned with the roll, or with the heading as it changes
-    const roll = M[iy + 0x0C];
-    if (roll) { if (roll & 0x80) rlc(0xE4E9); else rrc(0xE4E9); }
-    else {
-      const de = w(iy + 0x0A), old = w(0xB9FE);
-      setw(0xB9FE, de);
-      if (old !== de) { if (old < de) rlc(0xE4E9); else rrc(0xE4E9); }
-    }
-    // every few frames (fewer the faster), the phase one row on
-    M[0xE2E8] = (M[0xE2E8] - 1) & 255;
-    if (!M[0xE2E8]) {
-      M[0xE2E8] = 5;
-      let s = M[iy + 0x15];
-      if (back) s = (-s) & 255;
-      let v = s & 0x80 ? (-s) & 255 : s;
-      if (v) {
-        if (v >= 0x20) v = 0x1F;
-        M[0xE2E8] = ((~(v >> 3)) & 3) + 1;
-        let ph = M[0xE3C7];
-        const b = s & 0x80 ? 3 : 0;
-        ph = (s & 0x80 ? ph - 1 : ph + 1) & 3;
-        if (ph === b) { rrc(0xE4E9); rrc(0xE4E9); }
-        for (const a of PHASES) M[a] = ph;
+    // plug-in point (once): the pattern moved once a step, as once a view on the 128
+    if (P.plug.once('sea')) {
+      // the pattern turned with the roll, or with the heading as it changes
+      const roll = M[iy + 0x0C];
+      if (roll) { if (roll & 0x80) rlc(0xE4E9); else rrc(0xE4E9); }
+      else {
+        const de = w(iy + 0x0A), old = w(0xB9FE);
+        setw(0xB9FE, de);
+        if (old !== de) { if (old < de) rlc(0xE4E9); else rrc(0xE4E9); }
+      }
+      // every few frames (fewer the faster), the phase one row on
+      M[0xE2E8] = (M[0xE2E8] - 1) & 255;
+      if (!M[0xE2E8]) {
+        M[0xE2E8] = 5;
+        let s = M[iy + 0x15];
+        if (back) s = (-s) & 255;
+        let v = s & 0x80 ? (-s) & 255 : s;
+        if (v) {
+          if (v >= 0x20) v = 0x1F;
+          M[0xE2E8] = ((~(v >> 3)) & 3) + 1;
+          let ph = M[0xE3C7];
+          const b = s & 0x80 ? 3 : 0;
+          ph = (s & 0x80 ? ph - 1 : ph + 1) & 3;
+          if (ph === b) { rrc(0xE4E9); rrc(0xE4E9); }
+          for (const a of PHASES) M[a] = ph;
+        }
       }
     }
     if (!(M[0xB723] & 8)) { horizon(0x2F00, 0x2FBF); return {}; }

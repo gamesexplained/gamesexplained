@@ -81,7 +81,7 @@ section table{margin:6px 0 18px}
       <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
     </div>
     <div class="pl-bar" id="pl-bar">
-      <!-- fast-button -->
+      <button type="button" data-act="fast" aria-pressed="false" title="Play the game as a Spectrum 128 with a much faster processor would: a new view every frame, at the speed the game's own frame limiter asks for">Fast CPU</button>
       <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
       <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
@@ -100,7 +100,7 @@ section table{margin:6px 0 18px}
       <li><kbd data-key="1">1</kbd> <kbd data-key="2">2</kbd> <kbd data-key="3">3</kbd> click the icons at the bottom left on the pages that have them</li>
     </ul>
     </div>
-    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum 128 would show it, at the 128's own speed: the game draws each 3D view into a buffer of its own and its interrupt copies it to the screen, about five and a half views a second. The sound is the port's writes to the AY chip, played by the site's model of it as each frame is shown.</p>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum 128 would show it, at the 128's own speed: the game draws each 3D view into a buffer of its own and its interrupt copies it to the screen, about five and a half views a second. <b>Fast CPU</b> plays the game as a 128 with a much faster processor would: a new view every frame, 50 a second, with the game at the speed its own frame limiter asks for (section 02). The sound is the port's writes to the AY chip, played by the site's model of it as each frame is shown.</p>
   </div>
 </section>
 <section id="port">
@@ -110,9 +110,37 @@ section table{margin:6px 0 18px}
 <p>The manual's question and the title's options are printed in the Spectrum's own character set, read from the 48K BASIC ROM. The page carries those 768 bytes of the ROM and nothing else of it.</p>
 <p>Some of the game's code is read as data, and the page carries those bytes too. A damaged radar shows 200 bytes of the code at the start of bank 0 as its picture, and a damaged camera and a lost contact show static made from the same code. The routine that draws the screen's frame at the start runs from the 3D view's own buffer, so the title's first views show it as a band of noise until the buffer is cleared.</p>
 </section>
-<!-- fast-section -->
+<section id="fast">
+  <p class="fig">02 · Fast CPU</p>
+  <h2 class="t">The game on a much faster processor</h2>
+<p class="lede">Carrier Command moves its world once each time its main loop goes round, a pass, and draws a new view on each pass. On a Spectrum 128 a pass takes about nine of the screen's frames, so you see five or six views a second. A Spectrum 128 with a much faster processor would draw a new view on every frame. With <b>Fast CPU</b> on, the page plays the game as such a machine would: a new view 50 times a second, and the world moving at the speed the game's own frame limiter asks for.</p>
+<h3>A loop on every frame, the world's step on every seventh</h3>
+<p>The game keeps its own speed. Before it starts a pass, it waits until at least seven frames have gone since the last pass began. On a Spectrum 128 the pass is always later than that: drawing the view takes longer, and the interrupt that copies the finished view to the screen takes most of a frame. So a pass takes nine frames. On a much faster processor the drawing would take no time, and the wait would make every pass exactly seven frames long. The world would then move once every seven frames, and the screen would show the same view seven times.</p>
+<p>With Fast CPU on, the page counts ticks, one for each frame of the 128, 50.02 a second, and runs the main loop once on each tick. The world takes its step on every seventh loop, as the game's wait would make it. That step is the game's own: every thing is moved, steered and checked from where the last step left it, exactly as on a 128. Then the page puts each moving thing back to a seventh of the way from where it was, and moves it on by another seventh on each of the next six loops. So the carrier, the Walruses, the Mantas and the enemy's craft glide across the view, and on every seventh loop each of them stands where the game's step put it. The view is drawn on every loop from the place that each thing has reached.</p>
+<p>The game draws each view into a buffer, and the next interrupt copies it to the screen. The page puts the tick one line of the screen before that interrupt. So a view drawn on one loop is on the screen a frame later, as on any 128.</p>
+<h3>The clock keeps absolute time</h3>
+<p>The interrupt runs in the 128's time with Fast CPU on or off. It reads the keys and the mouse, moves the pointer, plays the sound and counts the game's seconds: one second for every 50 interrupts. A Spectrum 128 loses one interrupt in each pass, the one that falls due while the view is shown, so it runs 44 interrupts a second, and the game's clock runs at nine tenths of real time. A faster processor would lose none. With Fast CPU on, all 50 interrupts run, and the game's seconds are real seconds. So the countdowns the game keeps in seconds, such as the times its times screen lists for the islands, run out about a tenth sooner than on a 128.</p>
+<p>The title, the options, the manual's word, the strategy map, the end of a game and anything else outside the 3D view run at the 128's own speed.</p>
+<h3>How fast the world moves</h3>
+<p>A step every seven frames is 7.15 steps a second. On a Spectrum 128 the game makes 5.5 a second. So with Fast CPU on, the carrier, the craft and the enemy move about 1.3 times as fast as on a 128. That is the speed the game asks for, and the speed a faster 128 would reach. Measured on the page, the carrier covers 1.30 times the sea in each second.</p>
+<p>Fast CPU has one speed. The game keeps its own speed, so a faster processor would make it smoother, and no faster than the game's limiter allows.</p>
+<h3>What each loop does</h3>
+<table>
+  <tr><th>On every loop</th><th>On every seventh loop</th></tr>
+  <tr><td>draws the view, the radar and the panel; moves every thing a seventh of its step; moves the pointer; takes a click on an icon</td><td>takes the world's step (each thing's orders, fuel, damage and fire, the enemy's plans, the islands); turns the rudder of the craft you control; moves the pattern on the sea; counts down the message line</td></tr>
+</table>
+<p>The keys that set the carrier's speed act at the press, and then once in each step while you hold them, as on a 128. A key that clicks an icon clicks once for each press.</p>
+<p>The game reads the rudder once in each step, so a turn starts sooner with Fast CPU on. Measured in the page's own code, from 21 moments when you hold the key for left, the view first turns after 240 milliseconds on average with Fast CPU on, and after 455 on a 128. The figures are the same on a display that refreshes 50, 60 or 144 times a second.</p>
+<h3>Where it differs from a Spectrum 128</h3>
+<ul>
+  <li>The world moves about 1.3 times as fast, and the game's seconds are real seconds (above).</li>
+  <li>The panel shows one of its figures on each loop, in turn, so the figures change seven times as often.</li>
+  <li>When you switch Fast CPU off in the middle of a step, each thing moves at once to where the step put it, and the game goes on at the 128's speed.</li>
+</ul>
+<p>Six moments of play were taken from the game. From each of them, after seven loops with Fast CPU on, all 43 things in the world stood exactly where one pass of the 128 puts them.</p>
+</section>
 <section id="differences">
-  <p class="fig">02 · Differences</p>
+  <p class="fig">03 · Differences</p>
   <h2 class="t">What differs from a Spectrum 128</h2>
 <p class="lede">The game plays as it does on a Spectrum 128, at the 128's own speed. These are the places where the page cannot be the machine, and what it does instead.</p>
 <table>
@@ -131,7 +159,7 @@ section table{margin:6px 0 18px}
 <script src="../../lib/crt.js"></script>
 <script src="../../lib/sound.js"></script>
 <script src="../../lib/play-controls.js"></script>
-<!-- fast-lib -->
+<script src="../../lib/fast-cpu.js"></script>
 <script>
 /* port/src/core.js */
 // Carrier Command's port: P, the game's routines on the game's memory. Each group of routines is a
@@ -173,6 +201,25 @@ function makePort(M, io, opts = {}) {
   // bytes a polygon's rows fill between their ends (fill_span); dot, the steps of a line (line);
   // chr, the characters bank 4's text drawing draws
   P.N = { span: 0, dot: 0, chr: 0 };
+  // The plug-in points: the places in the routines where the page's Fast CPU (site/lib/fast-cpu.js)
+  // passes in a value or skips a job, each marked "plug-in point" where it is used. These are the
+  // game's own: with nothing plugged in, each gives the value the game's code gives, so the
+  // lockstep holds the port and its plug-in points together. Fast CPU replaces them.
+  //   step(key, v)   a move's step: what of it this loop takes (all of it)
+  //   once(key)      whether a job whose effect adds up with each call runs this time (always)
+  //   take(act)      whether the action a key asks for is taken (always)
+  //   read()         the controls have been read again
+  //   parts()        the loops a step is shared over (1)
+  //   wait()         whether the frame limiter's wait holds the loop (it does)
+  P.plug = {
+    step: (key, v) => v, once: key => true, take: act => true, read: () => {}, parts: () => 1, wait: () => true,
+  };
+  // Under Fast CPU the world's turn (objects_turn) runs on a step's first loop and sees every
+  // thing where the step before left it, as on the 128. Each thing's move in the turn is kept here
+  // and given in shares, the first at once and the rest on the step's other loops (glide); fresh
+  // holds the things made anew in the turn, which do not glide. With nothing plugged in (parts() is
+  // 1) nothing is kept.
+  P.shares = { moves: [], fresh: new Set() };
   P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
   P.store = (a, v) => { if (IO.store) IO.store(a, v); else M[a] = v & 255; };
   P.readR = () => (IO.readR ? IO.readR() : 0);
@@ -2053,29 +2100,32 @@ G.bank0sea = function (P) {
     if (kind === 1) back = M[0xB755] === 0x12;
     else if (M[(kind === 0x0C ? 0xBB76 : 0xBB79) + (M[iy + 0x19] & 3)]) back = false;
     else { back = kind >= 0x0C; iy = 0xBD20; }
-    // the pattern turned with the roll, or with the heading as it changes
-    const roll = M[iy + 0x0C];
-    if (roll) { if (roll & 0x80) rlc(0xE4E9); else rrc(0xE4E9); }
-    else {
-      const de = w(iy + 0x0A), old = w(0xB9FE);
-      setw(0xB9FE, de);
-      if (old !== de) { if (old < de) rlc(0xE4E9); else rrc(0xE4E9); }
-    }
-    // every few frames (fewer the faster), the phase one row on
-    M[0xE2E8] = (M[0xE2E8] - 1) & 255;
-    if (!M[0xE2E8]) {
-      M[0xE2E8] = 5;
-      let s = M[iy + 0x15];
-      if (back) s = (-s) & 255;
-      let v = s & 0x80 ? (-s) & 255 : s;
-      if (v) {
-        if (v >= 0x20) v = 0x1F;
-        M[0xE2E8] = ((~(v >> 3)) & 3) + 1;
-        let ph = M[0xE3C7];
-        const b = s & 0x80 ? 3 : 0;
-        ph = (s & 0x80 ? ph - 1 : ph + 1) & 3;
-        if (ph === b) { rrc(0xE4E9); rrc(0xE4E9); }
-        for (const a of PHASES) M[a] = ph;
+    // plug-in point (once): the pattern moved once a step, as once a view on the 128
+    if (P.plug.once('sea')) {
+      // the pattern turned with the roll, or with the heading as it changes
+      const roll = M[iy + 0x0C];
+      if (roll) { if (roll & 0x80) rlc(0xE4E9); else rrc(0xE4E9); }
+      else {
+        const de = w(iy + 0x0A), old = w(0xB9FE);
+        setw(0xB9FE, de);
+        if (old !== de) { if (old < de) rlc(0xE4E9); else rrc(0xE4E9); }
+      }
+      // every few frames (fewer the faster), the phase one row on
+      M[0xE2E8] = (M[0xE2E8] - 1) & 255;
+      if (!M[0xE2E8]) {
+        M[0xE2E8] = 5;
+        let s = M[iy + 0x15];
+        if (back) s = (-s) & 255;
+        let v = s & 0x80 ? (-s) & 255 : s;
+        if (v) {
+          if (v >= 0x20) v = 0x1F;
+          M[0xE2E8] = ((~(v >> 3)) & 3) + 1;
+          let ph = M[0xE3C7];
+          const b = s & 0x80 ? 3 : 0;
+          ph = (s & 0x80 ? ph - 1 : ph + 1) & 3;
+          if (ph === b) { rrc(0xE4E9); rrc(0xE4E9); }
+          for (const a of PHASES) M[a] = ph;
+        }
       }
     }
     if (!(M[0xB723] & 8)) { horizon(0x2F00, 0x2FBF); return {}; }
@@ -3694,6 +3744,8 @@ G.bank3 = function (P) {
   // tighter with $B97D). A drone ($10) in the carrier's sight is moved instead.
   def(0xD93B, 'steer', () => {
     if (M[0xB990]) return {};
+    // plug-in point (once): the rudder and the pitch move once a step
+    if (!P.plug.once('steer')) return {};
     const ix = w(0xB8F9);
     let d, e;
     const keys = () => {
@@ -4511,13 +4563,74 @@ G.bank6sim = function (P) {
   // objects_turn ($C79C): the pass over the things ($C7AD), run once more for each pass the game
   // fell behind ($B98E), which is then cleared.
   def(0xC79C, 'objects_turn', r => {
+    // plug-in point (once): under Fast CPU the world's turn on a step's first loop, its moves
+    // given in shares on the step's loops (glide)
+    const before = P.plug.parts() > 1 ? (P.plug.once('world') ? poses() : null) : undefined;
+    if (before === null) return glide();
     let n = M[0xB98E];
     if (n) {
       for (; n; n--) P.objects_pass({ iy: r.iy });
       M[0xB98E] = 0;
     }
-    return P.objects_pass({ iy: r.iy });
+    const q = P.objects_pass({ iy: r.iy });
+    if (before) share_out(before);
+    return q;
   });
+  // Fast CPU's glide. Each thing's pose: x and z (24 bits), height (16), pitch (8) and heading
+  // (16), as offset, width and key letter. The world's turn sees the poses whole, as on the 128;
+  // then each thing still in use that was in use before, of the same kind and not made anew,
+  // whose place moved less than GLIDE, is put back to 1/K of the way from where it was (the
+  // plug-in point step, carries kept by thing and part of the pose), and given its next share on
+  // each of the step's other loops, so that it stands where the turn put it on the step's last.
+  const POSE = [[1, 24, 'x'], [6, 24, 'z'], [4, 16, 'y'], [9, 8, 'p'], [0x0A, 16, 'h']], GLIDE = 0x1000;
+  const field = (ix, o, bits) => bits === 24 ? get24(at(ix, o)) : bits === 16 ? w(at(ix, o)) : M[at(ix, o)];
+  const put = (ix, o, bits, v) => {
+    if (bits === 24) set24(at(ix, o), v & 0xFFFFFF);
+    else if (bits === 16) setw(at(ix, o), v & 0xFFFF);
+    else M[at(ix, o)] = v & 255;
+  };
+  const signed = (v, bits) => { const m = 2 ** bits; v = ((v % m) + m) % m; return v >= m / 2 ? v - m : v; };
+  const poses = () => {
+    P.shares.fresh.clear();
+    const m = new Map();
+    for (let ix = 0xBD00; ix < 0xC000; ix += 0x20) {
+      if (M[ix] & 1) m.set(ix, { kind: M[at(ix, 0x0D)], v: POSE.map(([o, bits]) => field(ix, o, bits)) });
+    }
+    return m;
+  };
+  const share_out = before => {
+    const moves = P.shares.moves;
+    moves.length = 0;
+    for (const [ix, b] of before) {
+      if (!(M[ix] & 1) || M[at(ix, 0x0D)] !== b.kind || P.shares.fresh.has(ix)) continue;
+      const d = POSE.map(([o, bits], i) => signed(field(ix, o, bits) - b.v[i], bits));
+      if (Math.abs(d[0]) >= GLIDE || Math.abs(d[1]) >= GLIDE || Math.abs(d[2]) >= GLIDE) continue;
+      POSE.forEach(([o, bits, l], i) => {
+        if (!d[i]) return;
+        const key = l + ((ix - 0xBD00) >> 5), s = P.plug.step(key, d[i]);
+        put(ix, o, bits, field(ix, o, bits) - d[i] + s);
+        moves.push([ix, o, bits, key, d[i], s]);
+      });
+    }
+    return {};
+  };
+  const glide = () => {
+    for (const m of P.shares.moves) {
+      const [ix, o, bits, key, d] = m;
+      if (!(M[ix] & 1) || P.shares.fresh.has(ix)) continue;
+      const s = P.plug.step(key, d);
+      put(ix, o, bits, field(ix, o, bits) + s);
+      m[5] += s;
+    }
+    return {};
+  };
+  // Fast CPU switched off in the middle of a step: each move's shares still to come, given at once
+  P.shares.settle = () => {
+    for (const [ix, o, bits, , d, given] of P.shares.moves) {
+      if ((M[ix] & 1) && !P.shares.fresh.has(ix)) put(ix, o, bits, field(ix, o, bits) + d - given);
+    }
+    P.shares.moves.length = 0;
+  };
   // objects_pass ($C7AD): each thing in use moved by its kind's routine (the table at $C7FC), and
   // if still in use checked against the others ($F4CF), its number kept at $C834 as it goes; then
   // the count at $B901 moved on, the islands' turn (bank 3) and bank 7's ($CB05), and the byte at
@@ -5247,6 +5360,7 @@ G.bank6sim = function (P) {
   // 7, $18 $FA.
   def(0xDA9A, 'thing_new', r => {
     const iy = r.iy;
+    if (P.plug.parts() > 1) P.shares.fresh.add(iy);   // Fast CPU: a thing made anew does not glide
     M[at(iy, 0x0D)] = r.a; M[iy] = 1; M[at(iy, 0x19)] = 0; M[at(iy, 0x1D)] = 0;
     if (r.a < 8) return {};
     return P.dispatch(Object.assign({}, r, { hl: 0xDAB2, a: r.a - 8 }));
@@ -9091,8 +9205,9 @@ G.main = function (P) {
   // frame_limit ($AC9E): waits until the frame counter at $B93B, which the interrupt counts up and
   // the main loop clears each pass (frame_count_clear), reaches 7: no pass is shorter than 7 frames.
   P.def(0xAC9E, 'frame_limit', function* () {
-    let a;
-    while ((a = P.irqByte(0xB93B)) < 7) yield { tstates: 32 };
+    let a = P.irqByte(0xB93B);
+    // plug-in point (wait): under Fast CPU its own frame limiter keeps the loop's time
+    while (a < 7 && P.plug.wait()) { yield { tstates: 32 }; a = P.irqByte(0xB93B); }
     return { a, cf: false, zf: a === 7 };
   });
   // frame_count_clear ($AC55): the frame counter back to 0, as a pass's frame is shown.
@@ -9112,7 +9227,7 @@ G.main = function (P) {
         yield { cp: 0x872E }; yield* P.wait_frame();
         yield { cp: 0x8731 }; P.frame_count_clear();
       } else {
-        yield { cp: 0x873F }; P.jump(0xA206, {});
+        yield { cp: 0x873F }; P.plug.read(); P.jump(0xA206, {});   // plug-in point (read): the controls read again
         yield { cp: 0x8742 }; P.far(3, 0xD93B, {});
         yield { cp: 0x874C }; P.jump(0xA8AA, { a: s - 5, hl: 0x8782 });
         yield { cp: 0x874F }; P.jump(0xE6F2, {});
@@ -9840,6 +9955,8 @@ G.text = function (P) {
   // ($B914) shown again. With no message showing, the score's digits ($B91B) made again when it
   // has changed ($B929), without its leading zeros, and the score line shown.
   P.def(0xAAEC, 'message_timer', () => {
+    // plug-in point (once): the message's time counted once a step
+    if (!P.plug.once('message')) return {};
     const t = (M[0xB913] - 1) & 255;
     if (!(t & 0x80)) {
       M[0xB913] = t;
@@ -10339,6 +10456,8 @@ G.ui = function (P) {
         if (key(0xB71C)) d = 1;
         else if (key(0xB71E)) d = 0xFF;
         else if (key(0xB720)) M[at(0x17)] = 0;
+        // plug-in point (take): faster and slower at the press, then once a step while held
+        if (d && !P.plug.take(d === 1 ? 'faster' : 'slower')) d = 0;
         if (d) {
           c = d;
           const t = M[at(0x0D)];
@@ -10361,6 +10480,8 @@ G.ui = function (P) {
     else if (!(k & 2)) x = 0x38;
     else if (k & 4) return {};
     else { if (s === 0x0B) return {}; x = 0x50; }
+    // plug-in point (take): the icon's key once a press
+    if (!P.plug.take('icon' + x)) return {};
     setw(0xB731, 0x9000 | x);
     P.store(0xB751, M[0xB751] | 1);
     return {};
@@ -11199,6 +11320,11 @@ G.util = function (P) {
 //   rt.ay              the AY's registers as last written
 //   rt.restore(state, entry)   a machine saved by the tests (kit/spectrum/machine.js's save()),
 //                      and the program started at entry(P), a generator
+//   rt.runTicks(tstates, loop)   Fast CPU's clock (site/lib/fast-cpu.js), in place of runFrame: real
+//                      time owed, in T-states; the main loop goes round once on each tick, its own
+//                      work taking no time; returns the loops run (below)
+//   rt.ticks           Fast CPU's ticks so far, one a frame of the 128's, a line before its interrupt
+//   rt.now()           the screen as the clock has left it, for Fast CPU's refreshes
 //
 // The clock. A 128: 311 lines of 228 T-states, the interrupt at each frame's start. Each stretch of
 // the program moves the clock on by its cost, and the interrupts that fall due on the way run
@@ -11213,6 +11339,17 @@ G.util = function (P) {
 // often more), and while the main program has them off (a routine called with the pointer hidden,
 // $8A4A; a click's work, $8A81; the title tune, which plays with no interrupts for up to half a
 // minute).
+//
+// Fast CPU's clock is the same clock with the work of play free: as a 128 with a much faster
+// processor would, the game goes round its main loop as soon as the loop starts, the interrupt's
+// own work (the view's copy to the screen, nearly a frame on the 128) taking no time either, and
+// then waits for the next tick. The game's frame limiter, which wants 7 frames a pass, then holds
+// the loop to its own speed (plug-in point wait, src/c-main.js), and Fast CPU holds it instead: a
+// tick each frame of the 128, a line before the interrupt, so that each loop asks the interrupt to
+// show its view ($B756) just before the interrupt comes, and goes on with the keys the interrupt
+// has just read. What the interrupt counts (the seconds, the fire button's repeat, the pointer)
+// keeps the 128's time. Away from play (the title, the front end, the files below screen 5, the
+// end of a game), the program takes the 128's time and the port keeps its own plug-in points.
 (function (root) {
 'use strict';
 const LINE = 228, LINES = 311, FRAME = LINE * LINES;
@@ -11235,6 +11372,15 @@ const AY_MASK = [0xFF, 0x0F, 0xFF, 0x0F, 0xFF, 0x0F, 0x1F, 0xFF, 0x1F, 0x1F, 0x1
 const AHEAD = 200, MIN_STRETCH = 10;
 // an interrupt's EI ($8706) to the end of its RETI
 const AFTER_EI = 18;
+// Fast CPU's ticks: tick k a line before the k-th frame's interrupt
+const EARLY = LINE;
+const ticksAt = t => Math.floor((t + EARLY) / FRAME), tickAt = k => k * FRAME - EARLY;
+// the main loop's checkpoints in play (src/c-main.js, screen 5 and up): the stretches that start at
+// them are the loop's own work, but the wait for the interrupt to show the view ($875C, wait_frame),
+// which is where a loop starts
+const LOOP_CPS = new Set([0x8715, 0x873F, 0x8742, 0x874C, 0x874F, 0x8752, 0x8759, 0x875C, 0x875F, 0x8762,
+  0x8765, 0x876B, 0x8771, 0x8777, 0x877A, 0x877D]);
+const LOOP_START = 0x875C;
 const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 // The 128's banks behind M (kit/spectrum/machine.js's Banks128): bank 5 at $4000, 2 at $8000 and
@@ -11276,6 +11422,10 @@ function create(o) {
   // ---- the clock, and the frames as the beam shows them
   let t = 0, nextInt = 1, frameIdx = 0, taken = false, cur = null, target = null;
   let di = false;
+  // Fast CPU's clock (runTicks): loop is its settings while it runs the clock, else null; inLoop
+  // from the main loop's first checkpoint in play to leaving play; free while the loop's own work
+  // runs, taking no time; parked at the loop's start, waiting for the tick
+  let loop = null, inLoop = false, free = false, parked = false, going = false;
   const done = [];
   const frameNow = () => {
     const s = paging & 8 ? mem.bank(7) : M.subarray(0x4000, 0x8000);
@@ -11338,6 +11488,14 @@ function create(o) {
 
   // ---- the program, and what its stretches cost
   const P = C.makePort(M, io, {});
+  // the plug-in points: the game's own (src/core.js) but while the loop's own work runs under Fast
+  // CPU's clock
+  const gamePlug = P.plug;
+  let fastPlug = null;
+  Object.defineProperty(P, 'plug', {
+    get: () => (fastPlug && loop && free ? fastPlug : gamePlug),
+    set: v => { fastPlug = v === gamePlug ? null : v; },
+  });
   const ROM = o.data.rom ? { from: o.data.rom.from, bytes: b64(o.data.rom.bytes) } : null;
   const model = o.cost || { seg: {}, call: {} };
   const IRQ = model.seg['irq>irq'] || 0;
@@ -11370,7 +11528,7 @@ function create(o) {
     owed = 0; calls = Object.create(null);
     return c;
   }
-  function pay() { if (inIrq) return; const c = callsCost(); if (c >= 1) advance(Math.round(c)); }
+  function pay() { if (inIrq) return; const c = callsCost(); if (c >= 1 && !free) advance(Math.round(c)); }
   function cost(from, to) { return Math.round((model.seg[from.toString(16) + '>' + to.toString(16)] || 0) + callsCost()); }
   // A byte the interrupt writes, read in the middle of a stretch: the clock first moves on by what
   // the stretch has cost so far, so that the interrupts due in that time have run
@@ -11394,7 +11552,8 @@ function create(o) {
     try { irqOwn({}); } finally { inIrq = false; }
     const c = irqOwed + counts();
     Object.assign(P.N, n);
-    return Math.round(c);
+    // under Fast CPU's clock in play, the interrupt's own work takes no time either
+    return loop && inLoop ? 0 : Math.round(c);
   }
 
   // ---- the interrupt: at each frame's start, the game's handler ($8585) unless the interrupts are
@@ -11405,9 +11564,9 @@ function create(o) {
       t = Math.max(t, nextInt * FRAME); nextInt++;
       roll();
       if (di) continue;
-      const c = interrupt();
+      const c = interrupt(), after = loop && inLoop ? 0 : AFTER_EI;
       while (nextInt * FRAME < t + c) nextInt++;
-      t += c + AFTER_EI; end += c + AFTER_EI;
+      t += c + after; end += c + after;
       roll();
     }
     t = Math.max(t, end); roll();
@@ -11424,10 +11583,16 @@ function create(o) {
     const y = r.value;
     if (y && y.cp !== undefined) {
       // a stretch takes the game some T-states, whatever the fit gave it: a loop of nothing the
-      // fit knows still lets the clock, and with it the keys, move on
+      // fit knows still lets the clock, and with it the keys, move on. Under Fast CPU's clock the
+      // loop's own work takes none
       const dt = lastCp === null ? 0 : Math.max(MIN_STRETCH, cost(lastCp, y.cp));
+      const was = free;
       lastCp = y.cp;
-      advance(dt);
+      if (y.cp === 0x873F) inLoop = true;
+      else if (!LOOP_CPS.has(y.cp)) inLoop = false;
+      free = !!loop && inLoop && y.cp !== LOOP_START;
+      if (!was) advance(dt);
+      if (loop && inLoop && y.cp === LOOP_START) parked = true;
     } else if (y && y.tstates !== undefined) {
       pay(); advance(y.tstates);
     } else {
@@ -11449,10 +11614,42 @@ function create(o) {
     return done[Math.max(0, Math.min(done.length - 1, i))];
   }
   function runFrame() {
+    // Fast CPU off: the loop goes on from where it waited for its tick, and the world's moves
+    // still to come in the step are given at once
+    if (loop) { loop = null; free = false; parked = false; going = false; P.shares.settle(); }
     if (target === null) target = t;
     target += FRAME;
     if (t < target) runUntil(target);
     return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  // Fast CPU's clock: the real time owed banked, and a loop run on each tick it reaches, up to the
+  // cap; less than a tick stays in the bank, and what is owed past the cap is dropped
+  function runTicks(tstates, o) {
+    if (loop !== o) {
+      loop = o;
+      // switched on: Fast CPU's from the loop's next start
+      free = false; parked = false; going = false;
+    }
+    if (target === null) target = t;
+    target += tstates;
+    let loops = 0, guard = 0;
+    for (;;) {
+      if (++guard > 2e6) throw new Error('runTicks: no progress');
+      if (!parked) {
+        // in the wait for the view to be shown, or away from play: the 128's time, as far as owed
+        if (t >= target || wiped) break;
+        step();
+        if (parked && going) { going = false; if (o.between) o.between(); }
+        continue;
+      }
+      const tick = tickAt(ticksAt(t) + 1);
+      if (tick > target) break;
+      if (loops === o.cap) { target = t; break; }
+      advance(tick - t);
+      parked = false; going = true; loops++;
+    }
+    return loops;
   }
 
   function restore(s, entry) {
@@ -11469,6 +11666,8 @@ function create(o) {
     if (taken) cur = frameNow();
     done.length = 0;
     it = entry(P); lastCp = null; calls = Object.create(null); owed = 0; wiped = false;
+    inLoop = false; free = false; parked = false; going = false;
+    P.shares.moves.length = 0; P.shares.fresh.clear();
     for (const k in P.N) P.N[k] = 0;
   }
   restore(o.data, p => p.program(true));
@@ -11477,11 +11676,49 @@ function create(o) {
     get t() { return t; }, get frame() { return frameIdx; }, get target() { return target; },
     get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
     get paging() { return paging; }, get border() { return border; }, get wiped() { return wiped; },
+    get ticks() { return ticksAt(t); }, runTicks, now: frameNow,
     runFrame, runUntil, restore, lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
     onAY: f => ayListeners.push(f),
   };
 }
 root.CCPage = { create, LINE, LINES, FRAME, KEY, Banks };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/fast-table.js */
+// Carrier Command's table for Fast CPU (site/lib/fast-cpu.js, kit/skills/core/70-minisite/fast-cpu.md):
+// what Fast CPU knows about the game. The names are the game's routines (src/), the numbers places
+// in its memory.
+(function (root) {
+'use strict';
+// the moves the world's turn makes (plug-in point step, src/c-b6sim.js, glide), by the thing's
+// number at $BD00 (0 to 23) and the part of its pose: x and z its place, y its height, p its pitch,
+// h its heading; each 1/K a loop
+const steps = {};
+for (let n = 0; n < 24; n++) for (const what of 'xzyph') steps[what + n] = 'pace';
+root.CC_FAST = {
+  // the tick: one a frame of the 128, 70,908 T-states, a line before its interrupt (page/runtime.js
+  // places the ticks; Fast CPU counts the time owed in the 128's T-states, 3,546,900 a second). The
+  // game keeps its own speed in these frames: its frame limiter wants 7 of them a pass
+  tick: 70908, hz: 3546900,
+  // the most loops one refresh runs: 50 a second over 15, rounded up
+  cap: 4,
+  // the main loop in play (src/c-main.js, screen 5 and up): a loop starts at the wait for the
+  // interrupt to show the view ($875C), and the stretches from its other checkpoints are its own work
+  start: 0x875C, work: [0x8715, 0x873F, 0x8742, 0x874C, 0x874F, 0x8752, 0x8759, 0x875F, 0x8762, 0x8765, 0x876B,
+    0x8771, 0x8777, 0x877A, 0x877D],
+  // K, the ticks a step takes: the 7 frames a pass the game's frame limiter asks for. On the 128 a
+  // pass in play is never that quick (9 frames in the emptiest view, the interrupt's copy of the
+  // view to the screen taking most of a frame); a 128 with a much faster processor would make the
+  // 7. One setting: the game is played at its own speed, and the page shows no Speed
+  speeds: [{ name: '', K: 7 }],
+  steps,
+  // the keys for faster and slower (speed_keys, the keys at $B71C and $B71E): at the press, then
+  // once a step while held. The keys 1, 2 and 3, clicks on the icons of screens $0B and $0F up:
+  // once a press. Fire and the clicks come through the interrupt, which repeats them in its own
+  // time, and are taken once from it; steering moves the rudder once a step (plug-in point once)
+  repeats: ['faster', 'slower'], switches: ['icon32', 'icon56', 'icon80'],
+};
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -11500,7 +11737,7 @@ const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16
 const FRAME = CCPage.FRAME, FRAME_MS = 1000 * FRAME / 3546900;
 // the picture: the paper, 256 by 192, inside a border of 32 pixels
 const W = 320, H = 256, BX = 32, BY = 32;
-let data = null, rt = null, running = false;
+let data = null, rt = null, running = false, fx = null, fast = false;
 
 // --- drawing: the frame the clock finished last, the screen as the beam reached the paper
 const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
@@ -11667,6 +11904,9 @@ function boot() {
   const code = rt.P.code_word;
   rt.P.code_word = function* (r) { asking = true; try { return yield* code.call(this, r); } finally { asking = false; } };
   asking = false;
+  // Fast CPU (site/lib/fast-cpu.js, the game's table in port/page/fast-table.js), as the switch says
+  fx = window.FastCPU && window.CC_FAST ? FastCPU.attach(rt, window.CC_FAST) : null;
+  if (fx) FastCPU.set(fx, fast, 0);
   sound.attach(); input();
 }
 function tick(now) {
@@ -11676,8 +11916,16 @@ function tick(now) {
   try {
     const dt = Math.min(250, now - (last || now)); last = now;
     acc += dt;
-    while (acc >= FRAME_MS && n < 10) { mouseFrame(); F = rt.runFrame(); sound.frame(); tape.frame(); acc -= FRAME_MS; n++; held.release(); typeStep(); }
-    if (n === 10) acc = 0;
+    if (fast && fx) {
+      // Fast CPU: the loops the time since the last refresh owes, at most four, a key that has come
+      // up let go after each; the screen as the last of them left it
+      mouseFrame();
+      FastCPU.run(fx, dt, held.release);
+      F = rt.now(); sound.frame(); tape.frame(); typeStep(); n = 1; acc = 0;
+    } else {
+      while (acc >= FRAME_MS && n < 10) { mouseFrame(); F = rt.runFrame(); sound.frame(); tape.frame(); acc -= FRAME_MS; n++; held.release(); typeStep(); }
+      if (n === 10) acc = 0;
+    }
   } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
   if (n) { draw(F); showAnswer(); }
   if (rt.wiped) {
@@ -11816,6 +12064,20 @@ const controls = PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), key
 // --- controls
 let sayTimer = 0;
 function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+// Fast CPU: on or off, remembered for the next visit
+const FAST_KEY = 'gamesexplained.carrier-command.fast';
+function setFast(f) {
+  fast = !!f;
+  if (fx) FastCPU.set(fx, fast, 0);
+  const b = document.querySelector('[data-act="fast"]');
+  if (b) b.setAttribute('aria-pressed', String(fast));
+  try { localStorage.setItem(FAST_KEY, fast ? '1' : ''); } catch (e) { /* no storage: the switch lasts for this visit */ }
+}
+{
+  const b = document.querySelector('[data-act="fast"]');
+  if (b) b.addEventListener('click', () => { setFast(!fast); screen.focus(); });
+  try { setFast(localStorage.getItem(FAST_KEY) === '1'); } catch (e) { /* the switch starts off */ }
+}
 function start() {
   over.hidden = true;
   boot();
@@ -11833,6 +12095,6 @@ try {
   over.appendChild(bt);
   requestAnimationFrame(tick);
 } catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
-window.CCPlay = { get rt() { return rt; }, start, tape };
+window.CCPlay = { get rt() { return rt; }, get fx() { return fx; }, start, tape, setFast };
 })();
 </script>

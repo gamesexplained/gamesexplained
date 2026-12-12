@@ -355,6 +355,8 @@ G.ui = function (P) {
         if (key(0xB71C)) d = 1;
         else if (key(0xB71E)) d = 0xFF;
         else if (key(0xB720)) M[at(0x17)] = 0;
+        // plug-in point (take): faster and slower at the press, then once a step while held
+        if (d && !P.plug.take(d === 1 ? 'faster' : 'slower')) d = 0;
         if (d) {
           c = d;
           const t = M[at(0x0D)];
@@ -377,6 +379,8 @@ G.ui = function (P) {
     else if (!(k & 2)) x = 0x38;
     else if (k & 4) return {};
     else { if (s === 0x0B) return {}; x = 0x50; }
+    // plug-in point (take): the icon's key once a press
+    if (!P.plug.take('icon' + x)) return {};
     setw(0xB731, 0x9000 | x);
     P.store(0xB751, M[0xB751] | 1);
     return {};

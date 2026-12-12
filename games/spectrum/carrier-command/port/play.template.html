@@ -100,7 +100,7 @@ section table{margin:6px 0 18px}
       <li><kbd data-key="1">1</kbd> <kbd data-key="2">2</kbd> <kbd data-key="3">3</kbd> click the icons at the bottom left on the pages that have them</li>
     </ul>
     </div>
-    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum 128 would show it, at the 128's own speed: the game draws each 3D view into a buffer of its own and its interrupt copies it to the screen, about five and a half views a second. The sound is the port's writes to the AY chip, played by the site's model of it as each frame is shown.</p>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum 128 would show it, at the 128's own speed: the game draws each 3D view into a buffer of its own and its interrupt copies it to the screen, about five and a half views a second. <b>Fast CPU</b> plays the game as a 128 with a much faster processor would: a new view every frame, 50 a second, with the game at the speed its own frame limiter asks for (section 02). The sound is the port's writes to the AY chip, played by the site's model of it as each frame is shown.</p>
   </div>
 </section>
 <section id="port">
@@ -134,7 +134,7 @@ const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16
 const FRAME = CCPage.FRAME, FRAME_MS = 1000 * FRAME / 3546900;
 // the picture: the paper, 256 by 192, inside a border of 32 pixels
 const W = 320, H = 256, BX = 32, BY = 32;
-let data = null, rt = null, running = false;
+let data = null, rt = null, running = false, fx = null, fast = false;
 
 // --- drawing: the frame the clock finished last, the screen as the beam reached the paper
 const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
@@ -301,6 +301,9 @@ function boot() {
   const code = rt.P.code_word;
   rt.P.code_word = function* (r) { asking = true; try { return yield* code.call(this, r); } finally { asking = false; } };
   asking = false;
+  // Fast CPU (site/lib/fast-cpu.js, the game's table in port/page/fast-table.js), as the switch says
+  fx = window.FastCPU && window.CC_FAST ? FastCPU.attach(rt, window.CC_FAST) : null;
+  if (fx) FastCPU.set(fx, fast, 0);
   sound.attach(); input();
 }
 function tick(now) {
@@ -310,8 +313,16 @@ function tick(now) {
   try {
     const dt = Math.min(250, now - (last || now)); last = now;
     acc += dt;
-    while (acc >= FRAME_MS && n < 10) { mouseFrame(); F = rt.runFrame(); sound.frame(); tape.frame(); acc -= FRAME_MS; n++; held.release(); typeStep(); }
-    if (n === 10) acc = 0;
+    if (fast && fx) {
+      // Fast CPU: the loops the time since the last refresh owes, at most four, a key that has come
+      // up let go after each; the screen as the last of them left it
+      mouseFrame();
+      FastCPU.run(fx, dt, held.release);
+      F = rt.now(); sound.frame(); tape.frame(); typeStep(); n = 1; acc = 0;
+    } else {
+      while (acc >= FRAME_MS && n < 10) { mouseFrame(); F = rt.runFrame(); sound.frame(); tape.frame(); acc -= FRAME_MS; n++; held.release(); typeStep(); }
+      if (n === 10) acc = 0;
+    }
   } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
   if (n) { draw(F); showAnswer(); }
   if (rt.wiped) {
@@ -450,6 +461,20 @@ const controls = PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), key
 // --- controls
 let sayTimer = 0;
 function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+// Fast CPU: on or off, remembered for the next visit
+const FAST_KEY = 'gamesexplained.carrier-command.fast';
+function setFast(f) {
+  fast = !!f;
+  if (fx) FastCPU.set(fx, fast, 0);
+  const b = document.querySelector('[data-act="fast"]');
+  if (b) b.setAttribute('aria-pressed', String(fast));
+  try { localStorage.setItem(FAST_KEY, fast ? '1' : ''); } catch (e) { /* no storage: the switch lasts for this visit */ }
+}
+{
+  const b = document.querySelector('[data-act="fast"]');
+  if (b) b.addEventListener('click', () => { setFast(!fast); screen.focus(); });
+  try { setFast(localStorage.getItem(FAST_KEY) === '1'); } catch (e) { /* the switch starts off */ }
+}
 function start() {
   over.hidden = true;
   boot();
@@ -467,6 +492,6 @@ try {
   over.appendChild(bt);
   requestAnimationFrame(tick);
 } catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
-window.CCPlay = { get rt() { return rt; }, start, tape };
+window.CCPlay = { get rt() { return rt; }, get fx() { return fx; }, start, tape, setFast };
 })();
 </script>
