@@ -32,15 +32,15 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 g.lib('c64');
-const { createNovaloadTune } = g.run('index.html', 'me-loader-tune', 'createNovaloadTune');
-const { ME_BLOCKS, meFont, meLeft, meScreen } = g.run('index.html', 'me-loading', 'ME_BLOCKS', 'meFont', 'meLeft', 'meScreen');
+const { createNovaloadTune } = g.run('how-it-works.html', 'me-loader-tune', 'createNovaloadTune');
+const { ME_BLOCKS, meFont, meLeft, meScreen } = g.run('how-it-works.html', 'me-loading', 'ME_BLOCKS', 'meFont', 'meLeft', 'meScreen');
 const sha = (b) => crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
-const page = g.read('index.html');
+const page = g.read('how-it-works.html');
 const block = (id) => {
   const m = new RegExp('<script type="application/json" id="' + id + '">([^<]*)</script>').exec(page);
-  if (!m) { console.log('index.html has no ' + id + ' block'); process.exit(1); }
+  if (!m) { console.log('how-it-works.html has no ' + id + ' block'); process.exit(1); }
   return JSON.parse(m[1]);
 };
 

@@ -78,8 +78,13 @@
 // - LINE, FRAME and delay: the machine's line, frame and contention table, by its model.
 // - portIn(port) and portOut(port, value) may be wrapped by a test or a page, to add a joystick
 //   interface or watch the ULA: they see every I/O cycle in order, with cpu.tstates as the time.
-const fs = require('fs');
-const { CPU } = require('./z80.js');
+// On a page: kit/scripts/build.py serves this file as lib/spectrum-machine.js, which a page loads after
+// lib/z80.js; it gives SpectrumMachine, this module's exports, without loadSna and loadListing, which
+// read files. site/lib/spectrum-tape.js loads a tape on it.
+(function () {   // a page loads this file as a classic script (lib/spectrum-machine.js), after lib/z80.js
+const node = typeof require === 'function';
+const fs = node ? require('fs') : null;
+const { CPU } = node ? require('./z80.js') : globalThis.Z80;
 
 const LINE = 224, LINES = 312, FRAME = LINE * LINES;
 const LINE128 = 228, LINES128 = 311, FRAME128 = LINE128 * LINES128;
@@ -438,4 +443,7 @@ class Machine {
   }
 }
 
-module.exports = { Machine, Banks128, AY_MASK, KEY, loadSna, loadListing, LINE, LINES, FRAME, DELAY, LINE128, LINES128, FRAME128, DELAY128 };
+const api = { Machine, Banks128, AY_MASK, KEY, loadSna, loadListing, LINE, LINES, FRAME, DELAY, LINE128, LINES128, FRAME128, DELAY128 };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+globalThis.SpectrumMachine = api;
+})();
