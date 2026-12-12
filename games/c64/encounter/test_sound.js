@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's sound effects against the game's own code. index.html's enc-sound block plays
+// Hold the page's sound effects against the game's own code. how-it-works.html's enc-sound block plays
 // each effect by running pieces of the game on the kit's 6502, from the bytes it carries (ENC_MEM),
 // on the frames a plan gives (ENC_SOUNDS). This checks what the block adds to the game's code:
 // - every byte it carries is the listing's, and every piece starts and stops on an instruction;
@@ -15,7 +15,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 const { ENC_MEM, ENC_PIECES, ENC_SOUNDS, createDriver } =
   g.run(page, 'enc-sound', 'ENC_MEM', 'ENC_PIECES', 'ENC_SOUNDS', 'createDriver');
 const L = g.listing();

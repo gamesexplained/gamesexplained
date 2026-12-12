@@ -32,15 +32,16 @@ in order:
    | annotate and measure | `kit/skills/core/50-coverage` | the burn-down loop until coverage is where the tier needs it |
    | verify | `kit/skills/core/60-verify` | every fact traced or observed live; `facts.md` |
    | inputs | `kit/skills/core/65-inputs` | a recording of play that replays on any machine and on the Play tab, when a step needs one |
-   | minisite | `kit/skills/core/70-minisite` | `index.html` (How it works), `discoveries.html` (Discoveries), `listing.json` (Source code), `levels.html` (Levels or Maps) for a game with more than one level, `graphics.html` (Graphics) for a game with things that move, optional `play.html` |
+   | minisite | `kit/skills/core/70-minisite` | `index.html` (Overview: the game, its makers and its reception, every source linked and its text linked into the other tabs), `how-it-works.html` (How it works), `discoveries.html` (Discoveries), `listing.json` (Source code), `levels.html` (Levels or Maps) for a game with more than one level, `graphics.html` (Graphics) for a game with things that move, optional `play.html` |
    | review | `kit/skills/core/75-review` | the finished site read by an agent that wrote none of it, against the notes; what it finds fixed |
    | retrospective | `kit/skills/core/80-retro` | the skill text that helped, named; fixes to the kit; `kit-feedback.md`; `game.json` complete |
 
    A Bronze run stops after `40-sweep`. It exports the symbol map and
    builds the listing (step 4), cuts `index.html` down to the header plus
-   what it learned (the features, the reference screenshots), then goes
-   to `80-retro`. `build.py` publishes every game folder, so an untouched
-   template would go live as a page of placeholders.
+   what it learned (the features, the reference screenshots), deletes
+   `how-it-works.html`, then goes to `80-retro`. `build.py` publishes
+   every game folder, so an untouched template would go live as a page of
+   placeholders.
 
    Platform knowledge is in `kit/skills/<platform>/`. Its `steps` skill
    says which tool does each step the core skills name on that machine.

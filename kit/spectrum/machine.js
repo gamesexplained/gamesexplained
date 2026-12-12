@@ -65,7 +65,8 @@
 //   only an excerpt, the bytes a game reads (AGENTS.md, "No binaries, ever"): a fetch or a read
 //   anywhere else in the ROM stops the run as it does with no rom; contention: false for none;
 //   tstate: the frame's T-state to start at (default 0); border: the border to start with. A .sna
-//   holds no MIC or EAR output, and ear starts 0.
+//   holds no MIC or EAR output, and ear starts 0. edNop: run an undefined ED instruction as two
+//   no-ops, as the chip does, instead of stopping (z80.js).
 // - runTStates(n), runFrames(n), runPasses(n), runUntilPass(f): run with the interrupts. frames
 //   counts the frames begun since the start.
 // - keys (a Set of key numbers), press(k), release(k), releaseAll(): the keyboard, read whenever the
@@ -78,8 +79,13 @@
 // - LINE, FRAME and delay: the machine's line, frame and contention table, by its model.
 // - portIn(port) and portOut(port, value) may be wrapped by a test or a page, to add a joystick
 //   interface or watch the ULA: they see every I/O cycle in order, with cpu.tstates as the time.
-const fs = require('fs');
-const { CPU } = require('./z80.js');
+// On a page: kit/scripts/build.py serves this file as lib/spectrum-machine.js, which a page loads after
+// lib/z80.js; it gives SpectrumMachine, this module's exports, without loadSna and loadListing, which
+// read files. site/lib/spectrum-tape.js loads a tape on it.
+(function () {   // a page loads this file as a classic script (lib/spectrum-machine.js), after lib/z80.js
+const node = typeof require === 'function';
+const fs = node ? require('fs') : null;
+const { CPU } = node ? require('./z80.js') : globalThis.Z80;
 
 const LINE = 224, LINES = 312, FRAME = LINE * LINES;
 const LINE128 = 228, LINES128 = 311, FRAME128 = LINE128 * LINES128;
@@ -182,8 +188,8 @@ function loadSna(file) {
 
 // The Z80 on the 48K's buses: the ROM, contention, and the ULA's port.
 class Bus extends CPU {
-  constructor(machine, mem) {
-    super(mem);
+  constructor(machine, mem, opts) {
+    super(mem, opts);
     this.machine = machine;
     this.bus = 0;                       // the address left on the bus, which an internal cycle waits on
   }
@@ -275,7 +281,7 @@ class Machine {
     this.onPass = null;
     this.skipOnce = false;              // resuming at passAt after a stop there: not counted twice
     this.stopFlag = false;
-    this.cpu = new Bus(this, this.ram);
+    this.cpu = new Bus(this, this.ram, { edNop: opts.edNop });
     this.cpu.setRegs(Object.assign({ iff1: 0, iff2: 0 }, opts.regs || {}, opts.pc === undefined ? {} : { pc: opts.pc }));
     this.cpu.tstates = opts.tstate === undefined ? 0 : opts.tstate;
     this.t0 = this.cpu.tstates;
@@ -438,4 +444,7 @@ class Machine {
   }
 }
 
-module.exports = { Machine, Banks128, AY_MASK, KEY, loadSna, loadListing, LINE, LINES, FRAME, DELAY, LINE128, LINES128, FRAME128, DELAY128 };
+const api = { Machine, Banks128, AY_MASK, KEY, loadSna, loadListing, LINE, LINES, FRAME, DELAY, LINE128, LINES128, FRAME128, DELAY128 };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+globalThis.SpectrumMachine = api;
+})();
