@@ -69,8 +69,9 @@ Found in the code, not in the manual.
 - At game over, the share of the game seen counts the 256 rooms visited and the four pieces
   (`$9CC6`).
 - A creature that hunts Sabre Man and comes level with him takes his y coordinate as its y speed
-  for one move (`$A509`-`$A51C`: the compare leaves his y in A, and A is stored), so it jumps up
-  to 7 pixels away from him before the next pass pulls it back.
+  (`$A509`-`$A51C`: the compare leaves his y in A, and A is stored), so at its next move it jumps
+  3 to 7 pixels down, or 7 to 8 up, and the next passes pull it back (seen in ordinary play,
+  `facts.md`, "Live tests").
 - The wolf's speed after being held back can wrap from +$60 to $80, which turns a wolf running right
   round (`$A964`).
 
@@ -78,5 +79,7 @@ Found in the code, not in the manual.
 
 - Which inlay creature name belongs to which sprite: the code gives no names.
 - No graphic reads as a "temple"; the rocky yellow blocks round the cave are the likeliest.
-- Each keyboard read writes the half-row's high byte to port $FD first. On a 128K machine port
-  $FD is decoded as $7FFD, the memory paging port: not tested on a 128.
+- Each keyboard read writes the half-row's byte to port $FD first. Two of those writes reach the
+  Spectrum 128's paging port ($00 in the title tune and $7E in the pause check), which would
+  page in the wrong ROM and then the 128's second screen; the tape only loads in 48K mode, where
+  the paging is locked (`facts.md`, "On a Spectrum 128").

@@ -1,0 +1,152 @@
+<section id="game">
+<p class="fig">01 · The game</p>
+<h2 class="t">Four pieces of an amulet, somewhere in 256 screens of jungle</h2>
+<div class="sw-shots">
+<img src="reference/menu.png" alt="The menu: one or two players, keyboard, Kempston, cursor or Interface II joystick, framed by jungle plants">
+<img src="reference/creatures.png" alt="A clearing in the jungle: Sabre Man in white on the left, a cyan creature in the middle and a white one on the right, with flowers and plants all round">
+</div>
+<p>You play Sabre Man, an explorer with a sabre, in a jungle that fills a map of 16 by 16 screens. Somewhere in it lie the four pieces of an amulet. With all four, the guardian at the mouth of a cave stands aside and lets Sabre Man into the cave, and the game ends. Without them, the guardian knocks him back.</p>
+<p>The jungle's creatures appear out of a sparkle, a few at a time, and walk or chase across the screen. One touch knocks Sabre Man over and costs a life; he starts with five. The sabre kills the small creatures. The rhinos, the natives and the Sabre Wulf itself never die, and the sabre only drives them off; a hippo sleeps until Sabre Man touches it, and then it charges. Treasure lies about the jungle for points, and orchids open in five colours, each with its own effect on Sabre Man.</p>
+<p>The game reads Q and W for left and right, E and R for up and down, and T to fight, or a Kempston, cursor or Interface II joystick. CAPS SHIFT or SPACE pauses it.</p>
+</section>
+
+<section id="music">
+<p class="fig">02 · Music</p>
+<h2 class="t">Music: four tunes, played with the rest of the game stopped</h2>
+<p class="lede">Press a tune to hear it. The Spectrum 48K has only a beeper, a speaker that the program switches on and off, so a note is the program itself switching it at the note's pitch, in a delay loop. While a tune plays, the game does nothing else, and its clock stops.</p>
+<div class="plate">
+<div class="sw-btns" id="hw-tunes"></div>
+<canvas class="sw-roll" id="hw-roll" width="960" height="200" role="img" aria-label="A piano roll of the tune: each note a bar, higher notes higher up, time running left to right"></canvas>
+<p class="sw-out" id="hw-tune-out" aria-live="polite">&nbsp;</p>
+<p class="cap">Each tune is the Play tab's port of <code>$BD7B</code> run over the tune's bytes, its writes to the beeper at the times its delay loops take, played by the site's model of the beeper. Each bar on the roll is one byte of the tune: its low six bits choose one of 61 entries in the note table at <code>$BDD2</code>, and its top two bits make the note one to four units long. A gap is a rest.</p>
+<p class="sw-need"></p>
+</div>
+<p>The title tune is 192 notes and lasts 30 seconds; it plays over the menu, and any key stops it. The other three are short: eleven notes as a game starts, seventeen for each piece of the amulet, ten when the game is over. Each tune turns off the interrupts before it starts (<code>$BD6E</code>). The interrupts are what count the game's clock, 50 times a second, so the clock stops while a tune plays, and the game goes on from where it was when the tune ends.</p>
+</section>
+
+<section id="sound">
+<p class="fig">03 · Sound</p>
+<h2 class="t">Sound: eleven effects, and the jungle freezes while each one plays</h2>
+<p class="lede">Press an effect to hear it and see the beeper's level over its length.</p>
+<div class="plate">
+<div class="sw-fx" id="hw-fx"></div>
+<canvas class="sw-roll" id="hw-wave" width="960" height="70" role="img" aria-label="The beeper's level over the effect, high and low, time running left to right"></canvas>
+<p class="sw-out" id="hw-fx-out" aria-live="polite">&nbsp;</p>
+<p class="cap">The Play tab's port of each effect, with the same setting the game gives it, played by the site's model of the beeper. The creature's death reads its wave lengths from the Spectrum's ROM, which this page does not carry, so here it reads other bytes and sounds like the game's without being the same burst.</p>
+<p class="sw-need"></p>
+</div>
+<p>An effect is a delay loop too, so the game waits for it to finish. Most last a few milliseconds and pass unseen, but a creature's death takes about three frames and Sabre Man's tumble two, and the whole jungle stands still for them. The interrupts stay on during an effect, so the clock goes on counting, and Sabre Man's next turn comes as soon as the effect ends.</p>
+</section>
+
+<section id="frame">
+<p class="fig">04 · One frame</p>
+<h2 class="t">The screen, drawn again from what the game keeps in memory</h2>
+<p class="lede">The game below runs on this page from the moment the tape hands over. Move the slider to clear its screen and draw it again from the game's own state, one layer at a time.</p>
+<div class="plate">
+<div class="sw-two">
+<div class="sw-screen"><canvas class="sw-cv" id="hw-frame" width="256" height="192" role="img" aria-label="The play screen drawn again from the game's state"></canvas></div>
+<div>
+<div class="sw-row"><label for="hw-step">Drawn</label><input type="range" id="hw-step" min="0" max="5" value="5"></div>
+<p class="sw-out" id="hw-step-out" aria-live="polite">&nbsp;</p>
+<div class="sw-btns"><button type="button" id="hw-walk">Walk on</button><button type="button" id="hw-new">New game</button></div>
+<p class="sw-out" id="hw-frame-out" aria-live="polite">&nbsp;</p>
+</div>
+</div>
+<p class="cap">The game is the Play tab's port, started with key 1 and key 0 as a player would, then walked for a few seconds at a time in a direction chosen at random. Each layer is drawn by the game's own routines, ported: the panel, the room's jungle graphics (<code>$BBF7</code>), every object and creature in the room (<code>$BBBB</code>, coloured by <code>$BB24</code>), then Sabre Man. The last step shows the screen as the game left it.</p>
+<p class="sw-need"></p>
+</div>
+<p>The game draws a room once, when Sabre Man walks into it. After that each moving thing is drawn by exclusive-or: a sprite drawn a second time in the same place removes itself and leaves the jungle behind it as it was, so the game never redraws the scenery.</p>
+<p>Where two creatures share a character cell, the drawing can differ from the game's screen in that cell's colour: the Spectrum gives a cell of 8 by 8 pixels one ink colour, and on screen the cell keeps the colour of whichever creature the game drew there last.</p>
+</section>
+
+<section id="timing">
+<p class="fig">05 · Timing</p>
+<h2 class="t">Sabre Man moves 50 times a second, and the creatures slow down when the room is busy</h2>
+<p class="lede">How many times a second each moves, by what is in the room.</p>
+<div class="plate">
+<div class="sw-bars" id="hw-bars"></div>
+<p class="cap">Measured over 3,000 times round the game's main loop on a model of the 48K, while Sabre Man walked the map; the times he changed room are left out.</p>
+</div>
+<p>The game has no fixed beat. Its main loop (<code>$99AA</code>) goes round the 24 slots in which it keeps the creatures, the objects, the orchid and the fire, and gives each one a turn. A slot whose creature is in Sabre Man's room takes longer, because its creature is drawn as it moves, so the busier the room, the longer each time round the loop. Sabre Man is the exception. Before each move (<code>$99B2</code>) the loop checks the frame counter, which the Spectrum's interrupt counts on 50 times a second, and when it has changed, Sabre Man moves first. So he moves once a frame whatever the room holds, and only the creatures slow down: in an empty room they move about 25 times a second, and with three creatures and the bush fire about 9.</p>
+</section>
+
+<section id="rooms">
+<p class="fig">06 · The map</p>
+<h2 class="t">256 screens from 48 room plans</h2>
+<p class="lede">Pick a room on the map, then move the slider to build it one jungle graphic at a time.</p>
+<div class="plate">
+<div class="sw-two">
+<div><canvas class="sw-cv" id="hw-map" width="256" height="176" role="img" aria-label="The 16 by 16 map, each room a square coloured by its plan, the picked room outlined"></canvas></div>
+<div class="sw-screen"><canvas class="sw-cv" id="hw-room" width="256" height="176" role="img" aria-label="The picked room, built from its jungle graphics"></canvas></div>
+</div>
+<div class="pick" id="hw-room-pick"><button type="button" class="step" id="hw-room-prev" aria-label="The room before">&lsaquo;</button><select id="hw-room-sel" aria-label="Room"></select><button type="button" class="step" id="hw-room-next" aria-label="The room after">&rsaquo;</button></div>
+<div class="sw-row"><label for="hw-gfx">Graphics</label><input type="range" id="hw-gfx" min="0" max="1" value="1"></div>
+<p class="sw-out" id="hw-room-out" aria-live="polite">&nbsp;</p>
+<p class="cap">The map is the 256 bytes at <code>$6066</code>, one plan number for each room. Each plan has a list at <code>$6166</code> of jungle graphics and where to draw them, and the game draws them in that order (<code>$BBF7</code>). On the map, the rooms built from the same plan as the picked room stay lit, and each of them is the same screen. The <a href="levels.html">Map tab</a> draws every room.</p>
+<p class="sw-need"></p>
+</div>
+<p>The map holds no pictures at all, only a plan number for each room, and 45 plans are used. A plan is a short list of the 41 jungle graphics, each with its place on the screen: a tree, a bush, a row of flowers, a wall of rock. So two rooms on the same plan are the same screen, which is how 256 screens fit in about 4 KB of room data. The jungle's edge is a ring of mountain rooms, and the cave is two rooms above the room where Sabre Man starts.</p>
+</section>
+
+<section id="treasure">
+<p class="fig">07 · Treasure</p>
+<h2 class="t">The treasure is scattered by reading the Spectrum's ROM as dice</h2>
+<p class="lede">Each room has two places for an object. Move the sliders, or roll, to see which places a new game fills.</p>
+<div class="plate">
+<div class="sw-two">
+<div><canvas class="sw-cv" id="hw-scatter" width="256" height="256" role="img" aria-label="The 16 by 16 map, each room with two dots, filled where the new game puts an object"></canvas></div>
+<div>
+<div class="sw-row"><label for="hw-pass">Pass counter</label><input type="range" id="hw-pass" min="0" max="31" value="0"><span id="hw-pass-v"></span></div>
+<div class="sw-row"><label for="hw-frames">Frame counter</label><input type="range" id="hw-frames" min="0" max="255" value="0"><span id="hw-frames-v"></span></div>
+<div class="sw-btns"><button type="button" id="hw-roll-btn">Roll</button></div>
+<p class="sw-out" id="hw-scatter-out" aria-live="polite">&nbsp;</p>
+</div>
+</div>
+<p class="cap">For the 512 places, <code>$A2BD</code> reads 512 bytes of the ROM in a row and puts an object where a byte's top bit is clear. The run starts at the pass counter's low five bits times 256, plus the low byte of the frame counter, so a new game reads from one of 8,192 starting points in the ROM's first 8.5 KB. This page carries only that top bit of each of those bytes, read from the Sinclair 48K ROM (the 16 KB at <code>$0000</code>).</p>
+<p class="sw-need"></p>
+</div>
+<p>A random number generator would need a seed and code to stir it. The ROM is 16 KB of program and tables that never change, and its bytes are uneven enough to pass for dice, so the game uses them. The frame counter moves on 50 times a second, so the moment the player presses 0 decides where the game starts reading, and every game differs. The bytes are the start of the ROM's own program, and they are not evenly mixed: depending on where the run starts, a new game gets between 268 and 466 objects. The kind of each object comes from the game's random byte, which it stirs with the processor's refresh register as it goes.</p>
+<p>The Spectrum 128's 48K ROM and the +2's differ from the original 48K ROM in the top bit of three of these bytes (<code>$004B</code>, <code>$1B7E</code> and <code>$1BF5</code>), so on those machines a run of bytes that covers one of them fills one place differently.</p>
+</section>
+
+<section id="creatures">
+<p class="fig">08 · Creatures</p>
+<h2 class="t">Each piece of the amulet lets two more kinds of creature into the jungle</h2>
+<p class="lede">Move the slider to the number of pieces Sabre Man holds.</p>
+<div class="plate">
+<div class="sw-row"><label for="hw-pieces">Pieces held</label><input type="range" id="hw-pieces" min="0" max="4" value="0"><span id="hw-pieces-v"></span></div>
+<div class="sw-bars" id="hw-kinds"></div>
+<p class="cap">The chance that a sparkle turns into each creature, from the table of sixteen at <code>$A41A</code> and the rule in <code>$A3E0</code>. The creatures are drawn in white here; in the game each takes one of four colours.</p>
+<p class="sw-need"></p>
+</div>
+<p>A creature starts as a sparkle in a free spot of the room, at most three at a time (<code>$9A3C</code>). When the sparkle ends, the game takes the low four bits of its pass counter, a number from 0 to 15, and looks up the creature in a table of sixteen. Numbers from 8 up count only while they are less than 8 plus twice the pieces held; any other number loses its top bit and picks from the first eight. So with no pieces only the first eight entries appear, each piece adds two more, and with all four the whole table is in play. The first creature in the table is also its eighth, so it is the commonest from the start.</p>
+</section>
+
+<section id="amulet">
+<p class="fig">09 · The amulet</p>
+<h2 class="t">The amulet's pieces lie in one of eight sets of four rooms</h2>
+<p class="lede">Step through the eight sets. The cave is outlined in white and the room Sabre Man starts in in yellow.</p>
+<div class="plate">
+<div class="sw-two">
+<div><canvas class="sw-cv" id="hw-amulet" width="256" height="256" role="img" aria-label="The 16 by 16 map with the four rooms of the chosen set marked"></canvas></div>
+<div>
+<div class="pick"><button type="button" class="step" id="hw-set-prev" aria-label="The set before">&lsaquo;</button><select id="hw-set-sel" aria-label="Set"></select><button type="button" class="step" id="hw-set-next" aria-label="The set after">&rsaquo;</button></div>
+<p class="sw-out" id="hw-amulet-out" aria-live="polite">&nbsp;</p>
+</div>
+</div>
+<p class="cap">The eight sets are the 32 bytes at <code>$A29D</code>; a new game picks one by the low three bits of its random byte (<code>$A255</code>). Each piece lies at the first of the four spots that its room's plan keeps for objects, and is worth 7,500 points.</p>
+<p class="sw-need"></p>
+</div>
+<p>The sets overlap: the 32 places name only 23 rooms. Seven rooms appear in two sets each, and one room, towards the top right of the map, appears in three, so it holds a piece in three games out of eight. The guardian (<code>$9F16</code>) stands in the cave's room and lets Sabre Man pass only when the four bits that record the pieces are all set.</p>
+</section>
+
+<section id="orchids">
+<p class="fig">10 · Orchids</p>
+<h2 class="t">Orchids: a colour at random, and each colour does something different</h2>
+<div class="plate">
+<table class="sw-tbl" id="hw-orchids"><thead><tr><th></th><th>Colour</th><th>Chance</th><th>What it does to Sabre Man</th></tr></thead><tbody></tbody></table>
+<p class="cap">The colour comes from the sixteen bytes at <code>$A6FD</code>, picked by the frame counter's low four bits when the orchid opens (<code>$A680</code>). The effects are in <code>$AFC1</code> (speed), <code>$AF11</code> (directions swapped), <code>$AE8F</code> (sickness) and <code>$A737</code> (the cure).</p>
+<p class="sw-need"></p>
+</div>
+<p>Each room has an orchid that grows from a bud and opens in a colour picked at random. Eating an open orchid turns Sabre Man its colour, and the effect lasts 192 counts of a counter that the game counts down on every other frame, about 7.7 seconds; the yellow sickness lasts half that. While he is coloured the creatures cannot hurt him. A warning beep sounds each time his colour flickers as the effect wears off.</p>
+</section>

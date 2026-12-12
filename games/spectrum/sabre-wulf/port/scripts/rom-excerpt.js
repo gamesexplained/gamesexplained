@@ -19,7 +19,7 @@ const out = {
   source: '48.rom as SkoolKit 10.2 ships it, sha1 5ea7c2b824672e914525d1d5c419d71b84a426a2',
   parts: [
     { addresses: '$3D00-$3FFF', from: 0x3D00, why: 'The font: the game prints its scores, its messages, the menu and the hall of fame in the ROM\'s own characters, eight bytes each from CHARS ($5C36, $3C00) + 8 x the character code (print_char $B589).', hex: hex(ROM.subarray(0x3D00, 0x4000)) },
-    { addresses: '$0000-$21FF, bit 7 only', from: 0, bits: true, length: 0x2200, why: 'place_objects ($A2BD) puts a room\'s objects where bit 7 of the ROM byte at ((pass counter AND $1F) x 256 + FRAMES) + n is set, n counting on over 512 bytes. Only that bit of each byte is here, eight to a byte, the lowest address in bit 7.', hex: hex(bits) },
+    { addresses: '$0000-$21FF, bit 7 only', from: 0, bits: true, length: 0x2200, why: 'place_objects ($A2BD) puts an object in a room\'s place where bit 7 of the ROM byte at ((pass counter AND $1F) x 256 + FRAMES) + n is clear, n counting on over the 512 places. Only that bit of each byte is here, eight to a byte, the lowest address in bit 7.', hex: hex(bits) },
   ],
 };
 fs.writeFileSync(path.join(__dirname, '..', '..', 'rom-excerpt.json'), JSON.stringify(out, null, 1) + '\n');

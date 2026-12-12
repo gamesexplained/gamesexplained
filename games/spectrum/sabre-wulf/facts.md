@@ -36,6 +36,13 @@ stored complemented. It runs on a 48K Spectrum in interrupt mode 1 with the ROM.
   compares FRAMES with `$9696`; when the ROM's interrupt has moved it on, Sabre Man's slot runs
   first, with the interrupts off. So Sabre Man moves at most once a frame and everything else once
   a pass, and the creatures slow down when the room is busy.
+- *Live*, measured on the kit's machine (`kit/spectrum/machine.js`, a 48K with its contention)
+  over 3,000 passes of a session that walks the map (port/test/lockstep.js, explore, seed 2),
+  passes that changed room left out: a pass takes a median of 2.01 frames with no creature in Sabre
+  Man's room (696 passes), 2.21 with one (26), 3.26 with two (66), 3.71 with three (834) and 5.52
+  with three and the fire (50). A creature therefore moves about 25 times a second in an empty room
+  and 9 times with the fire burning. Sabre Man's turn ran 0.994 times a frame over 1,500 passes of
+  the same session: the frames it misses are those that begin while the interrupts are off.
 - The orchid's effect, `$96B0`, is counted down on even frames only (`$AE7A`): 192 counts, about
   7.7 seconds; the sickness 96.
 
@@ -53,8 +60,9 @@ stored complemented. It runs on a 48K Spectrum in interrupt mode 1 with the ROM.
 ## Graphics
 
 - Rooms are drawn from lists of jungle graphics (`$BBF7`): each graphic is a height, a width in
-  bytes, its pixels inverted, then a block of colours; the amulet quarters carry a second, grey
-  block used for a piece not found (`$96B2`).
+  bytes, its pixels inverted, then a block of colours; each amulet quarter carries two blocks:
+  red for a piece not found, and its own colours, used when `$96B2` is set, for a piece found
+  (`$A207`; drawn on the Graphics tab and matching `reference/amulet-first-piece.png`).
 - Sprites are drawn with exclusive-or through pre-shifted tables (`$B902`, `$B9A9`), the old image
   and the new a line each in turn from the bottom up. A sprite's colour goes only into cells with
   a black background (`$BB24`).
@@ -73,8 +81,12 @@ stored complemented. It runs on a 48K Spectrum in interrupt mode 1 with the ROM.
 - Points: object 150 (`$A323`), creature 165-195 (`$A4B3`).
 - Creatures: at most three at once in a room (`$96BE`), started as sparkles at a free spot
   (`$9A3C`); the kinds that can start grow with the pieces held (`$A3E0`).
-- The immortals (rhinos, natives, wolf, hippo) move towards Sabre Man across the map when out of
-  sight (`$A630`).
+- The immortals start in fixed rooms each game (`$AC6B` copies `$AC77`): rhinos in $98 (two),
+  $07 and $F3, natives in $A7, $44 and $E2, the wolf in $F6, the hippo in $83 and the guardian in
+  the cave's room, $88. Rhinos, the wolf and the charging hippo walk from room to room in or out
+  of sight (`$AFE8`). A native or a sleeping hippo two or more rows of rooms from Sabre Man jumps
+  to the row above or below his, in his block of four columns, keeping its own place in the block
+  (`$A630`).
 - The fire (`$9D91`) chases Sabre Man: at `$9E4E` the step for "he is above" goes into the x speed
   instead of the y speed.
 - Orchid colours by chance from 16 (`$A6FD`): red slow, magenta reversed, cyan fast, yellow sick,
@@ -82,6 +94,25 @@ stored complemented. It runs on a 48K Spectrum in interrupt mode 1 with the ROM.
 - Exit: room $88 with y below $80 (`$A18C`), past the guardian, which steps aside only with all
   four pieces (`$9F16`), *live*.
 - Game over: the share of the game seen is (rooms visited + pieces) / 260 (`$9CC6`).
+
+## On a Spectrum 128
+
+- Every keyboard read writes its half-row byte to port $FD before reading port $FE (`$AC28`,
+  `$B0A3`, `$B287`, `$B3F2`, `$BD51`). The 128 takes a write with A15 and A1 low as its paging
+  port $7FFD (`kit/skills/spectrum/zx-spectrum-reference`), so only the reads with bit 7 of the
+  byte clear reach it: $00 in the title tune's key check (`$BD53`) and the hall of fame's
+  (`$B287`), and $7E in the pause check (`$AC2B`, every pass of play). $00 pages in the 128's
+  editor ROM; $7E puts bank 6 at $C000, shows the second screen (bank 7) and locks the paging.
+- *Live* on the kit's machine as a 128 (SkoolKit's 128 ROMs), from the hand-over with the paging
+  free: the menu text printed while the title tune plays comes out as garbage (the editor ROM has
+  no character set at $3D00), and from the first pause check of play the 128 shows its second
+  screen, black. With the paging locked at $30 (48K mode) the menu, play and the game over are
+  the same as on a 48K.
+- *Live*: the tape does not reach the game on a 128 in its own mode. SkoolKit 10.2's simulated
+  128 (`tap2sna.py -c machine=128`) loads the BASIC program, runs the Speedlock code and ends
+  back at the 128's menu; a two-byte test tape loads and starts in the same simulation, with
+  $7FFD at $10. ZEsarUX 13.0 as a 128, loading the TZX at real speed, did not reach `$6000` in
+  400 seconds. In 48K mode (48 BASIC, or `USR 0`) the paging is locked and the writes do nothing.
 
 ## Data tables
 
@@ -118,3 +149,18 @@ whole listing is recommended.
 - Amulet pieces collected, the amulet screen, the guardian with and without the pieces, the cave,
   the end screen, a high score with initials, the hall of fame, a two-player game, all four
   control options and pause: 6,884 of the 7,511 bytes of code ran (`codemap.json`).
+- *Live*, ordinary play: six games on the kit machine running the game's own code, from the menu
+  with a seeded random player and new games after each game over, no bytes set by hand (the
+  lockstep's `boot` scenario, seeds 2 to 7, 10,000 passes each; `work/scripts/bugs-probe.js`).
+  - The fire chose to chase 24 times. Twelve of those times Sabre Man was above it and the game
+    went through `$9E4E`, so the fire headed right with its old up-and-down speed; in nine of the
+    twelve he was also to its left, so it headed away from him.
+  - A chaser came level with Sabre Man 143 times and took his y as its y speed (`$A51C`): it
+    jumped 3 to 7 pixels down, or 7 to 8 up, at its next move (`$A44B` moves a speed's signed
+    sixteenths), and the pull of 8 a pass brings it back over several passes.
+- *Live*, the same scenario, seeds 2 to 5 (`work/scripts/secrets-probe.js`):
+  - Natives called out in all four games (`$ABC7`), the first in the start room $A8, lined up
+    within 16 pixels of y with a piece in the next room along, $A7.
+  - Eleven times Sabre Man walked into a room whose orchid the game took from another room of the
+    same plan (`$A763` after `$A79F`), for example room $99 with the orchid left in room $97, both
+    plan 14.

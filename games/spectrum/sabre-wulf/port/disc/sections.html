@@ -1,0 +1,102 @@
+<section id="fire">
+<p class="fig">01 · The bush fire</p>
+<h2 class="t">Bug: the bush fire heads right when Sabre Man is above it</h2>
+<p class="lede">Click in the room to put Sabre Man somewhere round the fire. The fire then moves as the game moves it for 48 turns, and the dashed line shows the way the code meant it to go.</p>
+<div class="plate">
+<div class="sw-two">
+<div class="sw-screen"><canvas class="sw-cv" id="d-fire" width="256" height="176" role="img" aria-label="The start room with the bush fire in the middle, Sabre Man where the reader clicked, and the fire's path"></canvas></div>
+<div><p class="sw-out" id="d-fire-out" aria-live="polite">&nbsp;</p></div>
+</div>
+<p class="cap">The fire's turns are the Play tab's port of <code>$9D91</code> and <code>$9E0E</code>, in the game's own start room. Each run starts with an aimed heading; a heading picked later, when a plant blocks the fire, can be random.</p>
+<p class="sw-need"></p>
+</div>
+<p>A bush fire breaks out after a while in a room where Sabre Man stays, and chases him. Every 64 turns, or when a plant blocks it, the fire picks a new heading (<code>$9E0E</code>). When the game's pass counter is even at that moment, the heading is random. When it is odd, the fire aims at Sabre Man: an x speed towards him, left or right, and then a y speed towards him, up or down.</p>
+<p>The step for "he is above" stores its speed in the wrong place. The code at <code>$9E4E</code> writes the x speed, with the value for "right", when it should write the y speed with the value for "up". So when Sabre Man is above the fire, the fire forgets its left-or-right aim and heads right, and it keeps whatever up-or-down speed it had before. It can still climb the screen on a random heading, but it never climbs to chase him.</p>
+<p>This happens in ordinary play. Six games on a model of the 48K, started from the menu and played by random moves, saw the fire take aim 24 times. Half of those times Sabre Man was above it, and nine times he was above and to its left, so the fire set off to the right, away from him.</p>
+</section>
+
+<section id="natives">
+<p class="fig">02 · The natives</p>
+<h2 class="t">Secret: a native that turns yellow and calls out is lined up with a piece of the amulet</h2>
+<p class="lede">Step through the eight places the game can hide the amulet. The yellow lines cross the map where a native calls out.</p>
+<div class="plate">
+<div class="sw-two">
+<div><canvas class="sw-cv" id="d-nat" width="512" height="512" role="img" aria-label="The 16 by 16 map with the four rooms of the chosen set, and the lines through each piece's column and row where a native calls out"></canvas></div>
+<div>
+<div class="pick"><button type="button" class="step" id="d-nat-prev" aria-label="The set before">&lsaquo;</button><select id="d-nat-sel" aria-label="Set"></select><button type="button" class="step" id="d-nat-next" aria-label="The set after">&rsaquo;</button></div>
+<p class="sw-out" id="d-nat-out" aria-live="polite">&nbsp;</p>
+</div>
+</div>
+<p class="cap">The test is <code>$9D41</code>, made for each native on each of its turns (<code>$ABB6</code>). The white squares are the rooms where the three natives start (<code>$AC77</code>).</p>
+<p class="sw-need"></p>
+</div>
+<p>The game never says where the four pieces of the amulet lie, but the natives know. On each of its turns a native checks the pieces still lying in the jungle. If a piece is in the native's column of rooms, anywhere up or down the map, and the native stands within 16 pixels of the piece's x, the native is lined up with it. The same goes for a piece in the native's row of rooms with the native within 16 pixels of the piece's y.</p>
+<p>When a native lined up with a piece is in Sabre Man's room, it calls out with a short tone whose pitch changes as it moves (<code>$BF3D</code>), and the game draws it in yellow for that turn (<code>$ABCE</code>). A native that walks along a line flickers yellow and chirps. Follow the line out of the room, up and down or left and right, and a piece lies somewhere along it.</p>
+<p>In four games played from the menu with random moves, the natives called out in every game. The first call came in the start room itself, from a native lined up with a piece in the next room to the left.</p>
+</section>
+
+<section id="chasers">
+<p class="fig">03 · The chasers</p>
+<h2 class="t">Bug: a chasing creature that comes level with Sabre Man jumps up or down</h2>
+<p class="lede">Move the slider to put Sabre Man higher or lower in the room. A chasing creature starts level with him, on his left, and the trail shows its next twelve moves.</p>
+<div class="plate">
+<div class="sw-two">
+<div class="sw-screen"><canvas class="sw-cv" id="d-chase" width="256" height="176" role="img" aria-label="The start room with Sabre Man on the right and a chasing creature's trail on the left"></canvas></div>
+<div>
+<div class="sw-row"><label for="d-chase-y">Sabre Man's y</label><input type="range" id="d-chase-y" min="80" max="136" value="96"><span id="d-chase-v"></span></div>
+<p class="sw-out" id="d-chase-out" aria-live="polite">&nbsp;</p>
+</div>
+</div>
+<p class="cap">The creature's moves are the Play tab's port of <code>$A4D7</code>, one call a move, with Sabre Man standing still in the start room.</p>
+<p class="sw-need"></p>
+</div>
+<p>Three kinds of creature hunt Sabre Man (<code>$A4D7</code>). On each move the creature compares its x with his and nudges its x speed towards him, then does the same for y. For x the code subtracts, so a creature level with him in x gets an x speed of 0. For y it compares, which leaves Sabre Man's y where the subtraction would have left 0, and the code stores that as the creature's y speed (<code>$A51C</code>).</p>
+<p>His y grows from 39 at the top of the room to 191 at the bottom. The game reads a speed in sixteenths of a pixel, and a value from 128 up means "up". So a creature that comes level with him above y 128 jumps down, by up to 7 pixels, and one that comes level with him lower down jumps up, by up to 8. On its next move the speed drops to the chasers' top speed, 3 pixels a move, and then shrinks by half a pixel a move, so the creature drifts away for several moves before it turns and comes back.</p>
+<p>The jump happens in ordinary play. In six games played from the menu with random moves, a chaser came level with Sabre Man 143 times, and every time it jumped: between 3 and 7 pixels down, or 7 or 8 up.</p>
+</section>
+
+<section id="orchids">
+<p class="fig">04 · The orchids</p>
+<h2 class="t">Secret: rooms that look the same share one orchid</h2>
+<p class="lede">Click a room. The rooms lit with it are built from the same plan, and they share one orchid.</p>
+<div class="plate">
+<div class="sw-two">
+<div><canvas class="sw-cv" id="d-orch" width="256" height="256" role="img" aria-label="The 16 by 16 map with the rooms that share the clicked room's orchid lit"></canvas></div>
+<div><p class="sw-out" id="d-orch-out" aria-live="polite">&nbsp;</p></div>
+</div>
+<p class="cap">Each plan keeps its orchid in two bytes at <code>$A7F8</code>: how far it has opened, whether it is opening or closing, its colour and its timer (<code>$A763</code>, <code>$A79F</code>).</p>
+<p class="sw-need"></p>
+</div>
+<p>Every room has an orchid, but the game keeps an orchid for each room plan, not for each room (<a href="index.html#rooms">How it works, "256 screens from 48 room plans"</a>). When Sabre Man leaves a room, the game saves the orchid's state under the room's plan. When he enters a room, it takes the orchid from the plan. So an orchid left half open in one room is half open, in the same colour, in every other room built from the same plan, and its timer carries on from where it stopped.</p>
+<p>In four games played from the menu with random moves, Sabre Man walked eleven times into a room whose orchid he had last seen in another room, such as room $99 with the orchid he left in room $97.</p>
+</section>
+
+<section id="plans">
+<p class="fig">05 · Unused rooms</p>
+<h2 class="t">Secret: three room plans that no room on the map uses</h2>
+<p class="lede">The game keeps 48 room plans, but the map names only 45 of them. These are the other three, drawn as the game would draw them.</p>
+<div class="plate">
+<div class="sw-shots" id="d-plans"></div>
+<p class="cap">Each picture is the plan's list of jungle graphics (<code>$6166</code>) drawn by the Play tab's port of <code>$BBF7</code>. The map at <code>$6066</code> holds no 1, 19 or 36.</p>
+<p class="sw-need"></p>
+</div>
+<p>Each of the three has a full list of jungle graphics, an orchid of its own and four places for treasure, like the plans in use.</p>
+</section>
+
+<section id="sprites">
+<p class="fig">06 · Unused pictures</p>
+<h2 class="t">Secret: three pictures that the game never draws</h2>
+<p class="lede">Every moving thing in the game is drawn from a picture that the table at <code>$BF84</code> points to. These three, at <code>$DAA9</code>, come straight after the eight pictures of treasure and are the same width, but nothing points to them.</p>
+<div class="plate">
+<div class="sw-btns" id="d-sprites"></div>
+<p class="cap">Drawn from their bytes, in the same form as every other picture: a byte of width, a byte of height, then the rows from the bottom up.</p>
+<p class="sw-need"></p>
+</div>
+<p>The program has some spare code too: a second copy of a test that two things stand in the same place, written the other way round (<code>$AAF7</code>), a piece of a room change that nothing jumps to (<code>$B16A</code>), a spare copy of a small sum (<code>$BB98</code>) and a multiply that nothing calls (<code>$BC5A</code>).</p>
+</section>
+
+<section id="keys">
+<p class="fig">07 · The keys</p>
+<h2 class="t">Bug: the instructions have the keys for up and down the wrong way round</h2>
+<p>The cassette inlay gives Q for left, W for right, E for down, R for up and T to fight. The game reads the keys in that order (<code>$B0A3</code>), but it takes E as up and R as down. Pressed from a standing start, E moves Sabre Man up the screen. A player who follows the inlay finds up and down swapped.</p>
+</section>
