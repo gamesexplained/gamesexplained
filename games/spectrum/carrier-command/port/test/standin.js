@@ -9,7 +9,8 @@
 // here as P.at(a, r). The registers a routine is given and gives back (core.js): a, f, b, c, d, e,
 // h, l, ix, iy, af_, bc_, de_, hl_, the pairs bc, de and hl, and the flags zf, cf, sf and pf as
 // booleans. A stand-in takes either form of each pair and gives both; a port's routine returns what
-// its callers read, and the flags it gives as zf, cf, sf, pf (or in f) go into F.
+// its callers read, and the flags it gives as zf, cf, sf, pf (or in f) go into F. With P.standInPCs
+// a Set, each instruction run as the game's code is added to it as "address entry".
 const path = require('path');
 const lib = require('./lib.js');
 const { CPU } = require(path.join(lib.ROOT, 'kit/spectrum/z80.js'));
@@ -83,6 +84,7 @@ function install(P) {
         if (cpu.pc < 0x4000) throw new Error('standIn ' + label + ' reached the ROM at $' + cpu.pc.toString(16));
         // the LD A,Rs the game's random numbers start from read what the port's would (P.io.readR)
         const r = P.io.readR && READS_R.has(P.key(P.paged(), cpu.pc));
+        if (P.standInPCs) P.standInPCs.add(P.key(P.paged(), cpu.pc) + ' ' + label);
         cpu.step();
         if (r) cpu.a = P.io.readR() & 255;
         if (cpu.halted) throw new Error('standIn ' + label + ' halted at $' + cpu.pc.toString(16));

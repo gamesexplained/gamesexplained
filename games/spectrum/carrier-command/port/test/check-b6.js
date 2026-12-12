@@ -207,4 +207,45 @@ const shotSetup = kind => (S, rnd) => {
 };
 run({ name: 'shot_turn', setup: shotSetup(0x0D) });
 run({ name: 'missile_turn', setup: shotSetup(0x10) });
+// any other kind: its bytes at random, near the carrier, the enemy's or the island
+const kindSetup = (kind, more) => (S, rnd) => {
+  const ix = 0xBDA0 + 0x20 * rnd(17);
+  S.regs.ix = ix; S.M[ix] = 1 | (rnd(2) ? 8 : 0); S.M[ix + 0x0D] = kind;
+  for (const k of [9, 0x0A, 0x0B, 0x0C, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F]) S.M[ix + k] = rnd(256);
+  for (const k of [0x18, 0x1B]) if (rnd(2)) S.M[ix + k] = 1 + rnd(3);
+  const base = [0xBD21, 0xBD81, 0xBD01][rnd(3)];
+  for (let i = 0; i < 8; i++) S.M[ix + 1 + i] = S.M[base + i];
+  const shift = [0x20, 0x100, 0x1000, 0x8000][rnd(4)];
+  put24(S, ix + 1, (S.M[ix + 1] | S.M[ix + 2] << 8 | S.M[ix + 3] << 16) + (rnd(2) ? 1 : -1) * rnd(shift + 1));
+  put24(S, ix + 6, (S.M[ix + 6] | S.M[ix + 7] << 8 | S.M[ix + 8] << 16) + (rnd(2) ? 1 : -1) * rnd(shift + 1));
+  S.M[ix + 4] = rnd(256); S.M[ix + 5] = rnd(3) ? rnd(4) : rnd(256);
+  // the island the game is at, and some of our vehicles about
+  const isl = 0xBC00 + 8 * rnd(32); S.M[0xB95A] = isl & 255; S.M[0xB95B] = 0xBC;
+  S.M[isl + 2] = rnd(256); S.M[isl + 3] = rnd(256); S.M[0xB908] = rnd(32);
+  for (let k = 0; k < rnd(4); k++) { const v = 0xBDA0 + 0x20 * rnd(19); if (v !== ix) { S.M[v] |= 1; S.M[v + 0x0D] = [0x0A, 0x0C][rnd(2)]; } }
+  if (more) more(S, rnd, ix);
+};
+run({ name: 'debris_turn', setup: kindSetup(8, (S, rnd, ix) => { if (rnd(2)) S.M[ix + 0x16] = (rnd(0x20) - 0x10) & 255; }) });
+run({ name: 'turret_turn', setup: kindSetup(0x0F, (S, rnd, ix) => {
+  S.M[ix + 0x1A] = rnd(3);
+  const t = [0xBD20, 0xBD80, 0xBDA0 + 0x20 * rnd(19)][rnd(3)];
+  S.M[ix + 0x16] = t & 255; S.M[ix + 0x17] = t >> 8; S.M[ix + 0x1F] = rnd(2) ? S.M[t + 0x0D] : rnd(0x15);
+  if (rnd(2)) { S.M[ix + 0x1B] = [1, 2, 5, 6, 0x32][rnd(5)]; }
+}) });
+run({ name: 'bomb_turn', setup: kindSetup(0x11, (S, rnd, ix) => { if (rnd(2)) S.M[ix + 0x1B] = 0x31; if (rnd(2)) S.M[ix + 5] = 0; }) });
+run({ name: 'flare_turn', setup: kindSetup(0x12, (S, rnd, ix) => { if (rnd(2)) S.M[ix + 0x1B] = 0x45; }) });
+run({ name: 'pod_turn', setup: kindSetup(0x13, (S, rnd, ix) => { if (rnd(2)) S.M[ix + 5] = 0; if (rnd(2)) S.M[ix + 0x1C] = 0x80 + rnd(0x10); }) });
+run({ name: 'drone_turn', setup: kindSetup(0x14, (S, rnd, ix) => {
+  S.M[ix] = 9 | (rnd(4) ? 0 : 2);
+  S.M[ix + 0x1A] = rnd(10); S.M[ix + 0x18] = rnd(4) ? 1 + rnd(0x40) : rnd(2);
+  S.M[ix + 0x1C] = rnd(3) ? 1 + rnd(5) : 1;
+  const home = rnd(4) ? S.M[0xB908] : rnd(32);
+  S.M[ix + 0x19] = home << 3 | rnd(8);
+  S.M[0xBC00 + ((S.M[0xB908] * 8 + 4) & 255)] = rnd(3) ? 0x80 | rnd(128) : rnd(256);
+  const t = [0xBD20, 0xBD80, 0xBDA0 + 0x20 * rnd(19)][rnd(3)];
+  S.M[ix + 0x16] = t & 255; S.M[ix + 0x17] = t >> 8; S.M[ix + 0x1F] = rnd(3) ? S.M[t + 0x0D] : rnd(0x15);
+  if (rnd(3) === 0) { for (let i = 0; i < 8; i++) S.M[ix + 1 + i] = S.M[(rnd(2) ? t : 0xBD60) + 1 + i]; S.M[ix + 2] += rnd(3) - 1; S.M[ix + 7] += rnd(3) - 1; S.M[ix + 5] = 0; S.M[ix + 4] = rnd(256); }
+  S.M[ix + 9] = rnd(3) ? (rnd(0x30) - 0x18) & 255 : rnd(256); S.M[ix + 0x0C] = rnd(3) ? (rnd(0x20) - 0x10) & 255 : rnd(256);
+  S.M[ix + 0x15] = rnd(0x80);
+}) });
 process.exitCode = bad ? 1 : 0;

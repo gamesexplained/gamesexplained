@@ -29,6 +29,7 @@ function run(o) {
   const m = lib.restore(lib.readState(o.state));
   const P = CC.makePort(new Uint8Array(65536), {});
   standin.install(P);
+  if (o.left) P.standInPCs = o.left;
   const ls = new Lockstep({ machine: m, port: P, program: P => P.program(), checkpoints: P.CHECKPOINTS,
     irqs: { 0x8585: 'interrupt' }, irqBytes: IRQ_BYTES, chips: ['border', 'paging', 'ay'], stack: STACK,
     ignore: IGNORE.concat(o.ignore || []), ignoreBanks: IGNORE_BANKS, readsR: READS_R, maxFrames: o.maxFrames || 4000, timing: o.timing });
@@ -51,17 +52,20 @@ if (require.main === module) {
     console.log(f + ': in the middle of a pass, left out');
     return false;
   });
+  // LEFT=file: the instructions run as the game's code, by the routine they stood in for, saved
+  const left = process.env.LEFT ? new Set() : null;
   let ok = 0, n = 0;
   for (const f of list) {
     n++;
     let out;
     const t = Date.now();
-    try { out = run({ state: f, passes, seed }); } catch (e) { console.log(f + ': ' + (e.stack || e.message).split('\n').slice(0, 8).join('\n  ')); continue; }
+    try { out = run({ state: f, passes, seed, left }); } catch (e) { console.log(f + ': ' + (e.stack || e.message).split('\n').slice(0, 8).join('\n  ')); continue; }
     const used = [...out.P.standInsUsed];
     console.log(f + ' (' + (Date.now() - t) + ' ms, ' + used.length + ' stood in): ' + describe(out.res).split('\n').join('\n  '));
     if (out.res.ok) ok++;
   }
   console.log(ok + '/' + n + ' runs in step');
+  if (left) require('fs').writeFileSync(process.env.LEFT, JSON.stringify([...left]));
   process.exitCode = ok === n ? 0 : 1;
 }
 

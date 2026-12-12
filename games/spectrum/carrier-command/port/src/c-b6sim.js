@@ -21,24 +21,28 @@ G.bank6sim = function (P) {
 
   // objects_turn ($C79C): the pass over the things ($C7AD), run once more for each pass the game
   // fell behind ($B98E), which is then cleared.
-  def(0xC79C, 'objects_turn', () => {
+  def(0xC79C, 'objects_turn', r => {
     let n = M[0xB98E];
     if (n) {
-      for (; n; n--) P.objects_pass({});
+      for (; n; n--) P.objects_pass({ iy: r.iy });
       M[0xB98E] = 0;
     }
-    return P.objects_pass({});
+    return P.objects_pass({ iy: r.iy });
   });
   // objects_pass ($C7AD): each thing in use moved by its kind's routine (the table at $C7FC), and
   // if still in use checked against the others ($F4CF), its number kept at $C834 as it goes; then
   // the count at $B901 moved on, the islands' turn (bank 3) and bank 7's ($CB05), and the byte at
   // $B7C5, when set, stepped round 1, 2, 3, 0.
-  def(0xC7AD, 'objects_pass', () => {
+  def(0xC7AD, 'objects_pass', r => {
     M[0xC834] = 0;
+    // IY carries from one thing to the next as the game leaves it: a drone coming down
+    // ($F29B) clears the turning of the thing it points at
+    let iy = r.iy;
+    const keep = q => { if (q && q.iy !== undefined) iy = q.iy; };
     for (let ix = 0xBD00, b = 0x18; b; b--, ix = at(ix, 0x20)) {
       if (M[ix] & 1) {
-        P.dispatch({ hl: 0xC7FC, a: M[at(ix, 0x0D)], ix });
-        if (M[ix] & 1) P.jump(0xF4CF, { ix });
+        keep(P.dispatch({ hl: 0xC7FC, a: M[at(ix, 0x0D)], ix, iy }));
+        if (M[ix] & 1) keep(P.jump(0xF4CF, { ix, iy }));
       }
       M[0xC834] = (M[0xC834] + 1) & 255;
     }
@@ -344,8 +348,12 @@ G.bank6sim = function (P) {
   // $E9AF), and its height changed by its climb: no higher than $7D0; a Walrus or Manta coming
   // down to $3C lands there ($F423), or crashes ($FB66) when too fast or too steep.
   def(0xF3F5, 'move', r => {
+    P.turn({ ix: r.ix });
+    return P.move_on({ ix: r.ix });
+  });
+  // move_on ($F3F8): the same without the turn.
+  def(0xF3F8, 'move_on', r => {
     const ix = r.ix;
-    P.turn({ ix });
     const v = P.velocity({ ix });
     P.step_by({ ix, hl: v.hl, de: v.de });
     const bc = v.bc & 0xFFFF;
@@ -449,7 +457,7 @@ G.bank6sim = function (P) {
     M[0xBB9B] = 5;
     const iy = P.launch({ ix }).hl;
     M[at(iy, 0x1D)] |= 1;
-    P.jump(0xEF55, { ix, iy });
+    P.place_ahead({ ix, iy });
     M[at(iy, 0x16)] = target & 255; M[at(iy, 0x17)] = target >> 8;
     M[at(iy, 0x1F)] = M[at(target, 0x0D)];
     M[at(iy, 4)] = 0xC8;
@@ -1618,6 +1626,433 @@ G.bank6sim = function (P) {
     const h = (w(at(ix, 4)) - (v.bc & 0xFFFF)) & 0xFFFF;
     setw(at(ix, 4), h);
     return { sf: !!(h & 0x8000), a: h >> 8 };
+  });
+
+  // fall ($E3F1 and like it): the falling speed A kept in byte k and added, signed, to the height;
+  // gives the new height and whether it went below 0 (the thing is not moved then).
+  const fallBy = (ix, a) => {
+    const h = (w(at(ix, 4)) + ((a & 0x80) ? a - 0x100 : a)) & 0xFFFF;
+    if (h & 0x8000) return { h, under: true };
+    return { h, under: false };
+  };
+  // gravity ($E3E0 and its copies): byte k less $0A, unless that would take it past $75 either way.
+  const gravity = (ix, k) => {
+    const v = M[at(ix, k)], c = (v - 0x0A) & 255;
+    const a = P.abs_a({ a: c }).a < 0x76 ? c : v;
+    M[at(ix, k)] = a;
+    return a;
+  };
+  // drift: the signed byte at k added to the 24-bit place at p.
+  const drift = (ix, k, p) => {
+    const c = M[at(ix, k)];
+    set24(at(ix, p), (get24(at(ix, p)) + ((c & 0x80) ? c - 0x100 : c)) & 0xFFFFFF);
+  };
+  // debris_turn ($E3CE), kind 8: a piece thrown out by an explosion, tumbling (pitch by byte $18,
+  // turning by $19), falling ever faster (byte $16), drifting by bytes $15 and $17; gone below
+  // the sea.
+  def(0xE3CE, 'debris_turn', r => {
+    const ix = r.ix;
+    M[at(ix, 9)] = (M[at(ix, 9)] + M[at(ix, 0x18)]) & 255;
+    M[at(ix, 0x0C)] = (M[at(ix, 0x0C)] + M[at(ix, 0x19)]) & 255;
+    const f = fallBy(ix, gravity(ix, 0x16));
+    if (f.under) { M[ix] &= ~1; return {}; }
+    setw(at(ix, 4), f.h);
+    drift(ix, 0x15, 1);
+    drift(ix, 0x17, 6);
+    return {};
+  });
+
+  // turret_turn ($FBFC), kind $0F: a gun the enemy built on an island. While the island is the
+  // enemy's (bit 7 of its entry's fourth byte) it runs by its state (the table at $FC19); once the
+  // island is not, it blows up at random, 5 times in 256 a pass.
+  def(0xFBFC, 'turret_turn', r => {
+    const ix = r.ix, b = w(0xB95A), de = (b & 0xFF00) | ((b + 3) & 255);
+    if (M[de] & 0x80) return P.dispatch({ hl: 0xFC19, a: M[at(ix, 0x1A)], ix, de });
+    if (P.random({}).a < 5) return P.jump(0xFB66, { ix });
+    return {};
+  });
+  // turret_reload ($FC1F), 0: every 10 passes; each tenth time one shell more (bits 2 to 4 of
+  // byte $19, up to 7), then to state 1 and on into it.
+  def(0xFC1F, 'turret_reload', r => {
+    const ix = r.ix;
+    if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return {};
+    M[at(ix, 0x1B)] = 0x0A;
+    if (!(M[at(ix, 0x18)] = (M[at(ix, 0x18)] - 1) & 255)) {
+      M[at(ix, 0x18)] = 0x0A;
+      const c = M[at(ix, 0x19)];
+      if ((c & 0x1C) !== 0x1C) M[at(ix, 0x19)] = (c + 4) & 255;
+    }
+    M[at(ix, 0x1A)] = (M[at(ix, 0x1A)] + 1) & 255;
+    return P.turret_look({ ix, de: r.de });
+  });
+  // the way a turret faces when it rests: a quarter of the compass by the low bits of byte $19,
+  // and $20 on
+  const restWay = ix => ((M[at(ix, 0x19)] & 3) << 6) + 0x20 & 255;
+  // turn a turret 8 a pass towards b, or onto it when within 8; true when on it
+  const swing = (ix, b) => {
+    const c = (b - M[at(ix, 0x0B)]) & 255;
+    if (P.abs_a({ a: c }).a < 8) { M[at(ix, 0x0B)] = b; return true; }
+    M[at(ix, 0x0B)] = ((P.sign({ a: c }).a * 8) + M[at(ix, 0x0B)]) & 255;
+    return false;
+  };
+  // turret_look ($FC43), 1: with shells, it looks for a target within $2710 ($FC78); without, or
+  // with none in reach, it turns back to rest ($FC4A), then reloads (state 0).
+  def(0xFC43, 'turret_look', r => {
+    const ix = r.ix;
+    if (M[at(ix, 0x19)] & 0x1C) {
+      // the island's second byte: its use; a turret on a stockpile (4) holds its fire
+      const isl = (r.de & 0xFF00) | ((r.de - 1) & 255), u = M[isl] & 7;
+      if (u === 4) return {};
+      let hl = 0xBD80;
+      if (!(u & 1)) {
+        const q = P.vehicle_pick({});
+        hl = q.cf ? q.hl : 0xBD20;
+      }
+      if (P.within_thing({ ix, hl, de: 0x2710 }).cf) {
+        setw(at(ix, 0x16), hl);
+        M[at(ix, 0x1A)] = 2; M[at(ix, 0x1B)] = 0x32;
+        M[at(ix, 0x1F)] = M[at(hl, 0x0D)];
+        return P.turret_aim({ ix });
+      }
+    }
+    if (swing(ix, restWay(ix))) {
+      M[at(ix, 0x1A)] = (M[at(ix, 0x1A)] - 1) & 255;
+      M[at(ix, 0x1B)] = 0x0A;
+    }
+    return {};
+  });
+  // turret_aim ($FCAE), 2: for up to $32 passes, while the target is there and within $5F of the
+  // way it rests, turned 8 a pass towards it; once on it with fewer than 5 passes left, a shell
+  // fired (a missile, $FD12) and back to state 0, with a warning ($BB25) when the target is a
+  // carrier.
+  def(0xFCAE, 'turret_aim', r => {
+    const ix = r.ix;
+    const q = P.target_alive({ ix });
+    const stop = () => { M[at(ix, 0x1A)] = 0; M[at(ix, 0x1B)] = 0x0A; return {}; };
+    if (!q.zf) return stop();
+    if (!(M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return stop();
+    const b = P.bearing({ ix, hl: q.hl }).a;
+    if (P.abs_a({ a: (restWay(ix) - b) & 255 }).a >= 0x5F) return stop();
+    if (!swing(ix, b)) return {};
+    if (M[at(ix, 0x1B)] >= 5) return {};
+    M[at(ix, 0x19)] = (M[at(ix, 0x19)] - 4) & 255;
+    M[at(ix, 0x1A)] = 0; M[at(ix, 0x1B)] = 0x0A;
+    if (M[at(ix, 0x1F)] === 1) P.timer_BB25({});
+    return P.launch({ ix });
+  });
+  // vehicle_pick ($EF25): one of our Mantas (kind $0A) 3 times in 8 when there are any, else one
+  // of our Walruses ($0C) half the time: the first found when one, the second when two; carry
+  // with it in HL, none without.
+  def(0xEF25, 'vehicle_pick', () => {
+    for (const [kind, odds] of [[0x0A, 0x50], [0x0C, 0x80]]) {
+      const q = P.far(3, 0xC758, { a: kind });
+      if (q.zf) { if (kind === 0x0C) return { cf: false, a: 0 }; continue; }
+      if (kind === 0x0A ? P.random({}).a < odds : P.random({}).a >= odds) { if (kind === 0x0C) return { cf: false }; continue; }
+      return { cf: true, hl: q.c & 1 ? q.hl : q.de };
+    }
+  });
+
+  // bomb_turn ($EDDE), kind $11: a bomb, gone after $32 passes; moved on its heading, falling ever
+  // faster (byte $1A). At the sea it explodes; on the island it bounces (the sound $900F), back up
+  // at three quarters of the speed it came down.
+  def(0xEDDE, 'bomb_turn', r => {
+    const ix = r.ix, n = (M[at(ix, 0x1B)] + 1) & 255;
+    M[at(ix, 0x1B)] = n;
+    if (n === 0x32) return P.jump(0xFB66, { ix });
+    const v = P.velocity({ ix });
+    P.step_by({ ix, hl: v.hl, de: v.de });
+    let f = fallBy(ix, gravity(ix, 0x1A)).h;
+    if (f & 0x8000) {
+      if (!P.near_island_b04({ ix }).cf) return P.jump(0xFB66, { ix });
+      P.sfx_900F({});
+      f = (-f) & 0xFFFF;
+      const a = (-M[at(ix, 0x1A)]) & 255;
+      M[at(ix, 0x1A)] = a - (a >> 2);
+    }
+    setw(at(ix, 4), f);
+    return {};
+  });
+  // flare_turn ($EE3A), kind $12: gone after $46 passes; each pass the sound $9017 and moved on its
+  // heading and climb.
+  def(0xEE3A, 'flare_turn', r => {
+    const ix = r.ix, n = (M[at(ix, 0x1B)] + 1) & 255;
+    M[at(ix, 0x1B)] = n;
+    if (n === 0x46) return P.jump(0xFB66, { ix });
+    P.sfx_9017({});
+    const v = P.velocity({ ix });
+    P.step_by({ ix, hl: v.hl, de: v.de });
+    return {};
+  });
+  // pod_turn ($EE52), kind $13: the pod that builds a command centre, moved as a vehicle ($F3F5)
+  // and falling ever faster (byte $1C, $0A a pass), until it lands ($EE77).
+  def(0xEE52, 'pod_turn', r => {
+    const ix = r.ix;
+    M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] + 1) & 255;
+    P.move({ ix });
+    const a = (M[at(ix, 0x1C)] - 0x0A) & 255;
+    M[at(ix, 0x1C)] = a;
+    const f = fallBy(ix, a);
+    if (!f.under) { setw(at(ix, 4), f.h); return {}; }
+    return P.pod_land({ ix });
+  });
+  // pod_land ($EE77): gone; on an island that is someone's already, or in the sea, a message
+  // ($E148, $E13A). Otherwise the island is ours, given the use the pod was set for (byte $19, low
+  // bits: 1 a defence island, 2 a factory, 3 a stockpile): its entry marked, its countdown ($BA01
+  // on) $28, its two defences ($BD40, $BD60) cleared to be built, the launcher's kind 3 on from
+  // the use; the island's message countdown started, bank 7 told ($CAF3), and the score: 500, or
+  // 10,000 with a held message when that was the last island ($20 from bank 7).
+  def(0xEE77, 'pod_land', r => {
+    const ix = r.ix;
+    M[ix] &= ~1;
+    const iy = w(0xB95A);
+    if (M[at(iy, 2)] & 0x80) return P.message({ hl: 0xE148 });
+    if (!P.near_island_b04({ ix }).cf) return P.message({ hl: 0xE13A });
+    let a = (M[at(ix, 0x19)] & 3) - 1 & 255;
+    if (!a) a = 3;
+    const c = (((a >> 3) | (a << 5)) & 255) | 0x81;
+    M[at(iy, 2)] = (M[at(iy, 2)] & 0x18) | c;
+    M[at(iy, 3)] |= 0x10;
+    M[0xBA00 | ((M[0xB908] * 4 + 1) & 255)] = 0x28;
+    M[0xBD40] &= ~2; M[0xBD60] &= ~2;
+    M[0xBD6D] = (a + 3) & 255;
+    P.timer_start({ a: M[0xB908], de: 0xAE9D, hl: 0xBB2F });
+    if (P.far(7, 0xCAF3, {}).a === 0x20) {
+      P.score_count({ hl: 0x2710 });
+      return P.message_hold({ hl: 0xE127 });
+    }
+    P.score_count({ hl: 0x01F4 });
+    return P.message({ hl: 0xE11C });
+  });
+
+  // drone_turn ($EF92), kind $14: one of the drones an island launches. Every 5 passes it burns
+  // a unit of fuel (byte $18); with none it spins and dives (the turning and pitch pushed to their
+  // ends) and is lost at the sea. Otherwise it runs by its state (the table at $EFDC).
+  def(0xEF92, 'drone_turn', r => {
+    const ix = r.ix;
+    let dry = !M[at(ix, 0x18)];
+    if (!dry && !(M[at(ix, 0x1C)] = (M[at(ix, 0x1C)] - 1) & 255)) {
+      M[at(ix, 0x1C)] = 5;
+      dry = !(M[at(ix, 0x18)] = (M[at(ix, 0x18)] - 1) & 255);
+    }
+    if (!dry) return P.dispatch({ hl: 0xEFDC, a: M[at(ix, 0x1A)], ix, iy: r.iy });
+    const t = M[at(ix, 0x0C)];
+    M[at(ix, 0x0C)] = (P.sign({ a: (-t) & 255 }).a * 4 + t) & 255;
+    const p = M[at(ix, 9)];
+    M[at(ix, 9)] = (P.sign({ a: (0x40 - p) & 255 }).a * 2 + p) & 255;
+    P.travel({ ix });
+    P.move_on({ ix });
+    if (M[at(ix, 5)] & 0x80) return P.jump(0xFB66, { ix });
+    return {};
+  });
+  // turn the turning (byte $0C) towards half of d the other way, a step a pass
+  const steerBy = (ix, d) => {
+    const t = M[at(ix, 0x0C)];
+    const v = (P.sign({ a: ((((-d) & 255) << 24 >> 25) - t) & 255 }).a + t);
+    M[at(ix, 0x0C)] = v & 255;
+    return v > 255;
+  };
+  // drone_launch ($EFF0), 0: 8 passes of climbing out ($EFF8).
+  def(0xEFF0, 'drone_launch', r => {
+    M[at(r.ix, 0x1B)] = 8; M[at(r.ix, 0x1A)] = 1;
+    return P.drone_climb(r);
+  });
+  // drone_climb ($EFF8), 1: turning, pitching up and speeding up by $10, 8 and 8 a pass; then a
+  // target ($F016).
+  def(0xEFF8, 'drone_climb', r => {
+    const ix = r.ix;
+    M[at(ix, 0x0C)] = (M[at(ix, 0x0C)] + 0x10) & 255;
+    M[at(ix, 9)] = (M[at(ix, 9)] + 8) & 255;
+    M[at(ix, 0x15)] = (M[at(ix, 0x15)] + 8) & 255;
+    if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return P.move_on({ ix });
+    return P.drone_pick(r);
+  });
+  // drone_pick ($F016): state 2 and a target: the carrier at $BD80 for a drone of ours (bit 0 of
+  // byte $19 clear), else one of our vehicles ($EF25) or our carrier.
+  def(0xF016, 'drone_pick', r => {
+    const ix = r.ix;
+    M[at(ix, 0x1A)] = 2;
+    let hl = 0xBD80;
+    if (M[at(ix, 0x19)] & 1) { const q = P.vehicle_pick({}); hl = q.cf ? q.hl : 0xBD20; }
+    setw(at(ix, 0x16), hl);
+    M[at(ix, 0x1F)] = M[at(hl, 0x0D)];
+    return P.drone_close(r);
+  });
+  // drone_check ($F33B): zero while the target is there; otherwise state 5, moved, and its
+  // caller left (the return address dropped).
+  def(0xF33B, 'drone_check', r => {
+    const q = P.target_alive({ ix: r.ix });
+    if (q.zf) return q;
+    M[at(r.ix, 0x1A)] = 5;
+    return Object.assign({}, P.move({ ix: r.ix }), { drop: 1, gone: true });
+  });
+  // drone_close ($F03B), 2: steering for the target, climbing or diving 4 a pass to be $3E8 above
+  // it (while the pitch stays within $28), speeding up by 3 to $64; within $BB8, state 3.
+  def(0xF03B, 'drone_close', r => {
+    const ix = r.ix;
+    const q = P.drone_check({ ix });
+    if (q.gone) return {};
+    const iy = q.iy, d = (P.bearing({ ix, hl: q.hl }).a - M[at(ix, 0x0B)]) & 255;
+    if (d) steerBy(ix, d);
+    const t = w(at(iy, 4)) + 0x3E8, under = (t & 0xFFFF) - w(at(ix, 4)) - (t > 0xFFFF ? 1 : 0) < 0;
+    const c = ((under ? 4 : 0xFC) + M[at(ix, 9)]) & 255;
+    if (P.abs_a({ a: c }).a < 0x28) M[at(ix, 9)] = c;
+    if (P.within_thing({ ix, hl: iy, de: 0x0BB8 }).cf) M[at(ix, 0x1A)] = 3;
+    const s = M[at(ix, 0x15)];
+    if (s < 0x64) M[at(ix, 0x15)] = (s + 3) & 255;
+    return P.move({ ix });
+  });
+  // slow by 5 to $32, then moved
+  const slow = ix => {
+    const s = M[at(ix, 0x15)];
+    if (s >= 0x32) M[at(ix, 0x15)] = (s - 5) & 255;
+    return P.move({ ix });
+  };
+  // drone_attack ($F09B), 3: steering and pitching for the target; when both are within 5 of
+  // it, 50 times in 256 a missile fired at it ($FD12), with a warning when it is a carrier, one
+  // of its two shots used (byte $19), then away (4), or home (6) with none left. Within $4B0 of
+  // the target it turns away (4) too. It slows by 5 to $32.
+  def(0xF09B, 'drone_attack', r => {
+    const ix = r.ix;
+    const q = P.drone_check({ ix });
+    if (q.gone) return {};
+    const d = (P.bearing({ ix, hl: q.hl }).a - M[at(ix, 0x0B)]) & 255;
+    const cf = steerBy(ix, d);
+    const p = (P.aim_pitch({ ix, iy: q.iy, cf }).a - M[at(ix, 9)]) & 255;
+    M[at(ix, 9)] = (P.sign({ a: p }).a * 4 + M[at(ix, 9)]) & 255;
+    if (P.abs_a({ a: p }).a < 5 && P.abs_a({ a: d }).a < 5 && P.random({}).a < 0x32) {
+      const iy = P.launch({ ix }).iy;
+      M[at(iy, 0x16)] = M[at(ix, 0x16)]; M[at(iy, 0x17)] = M[at(ix, 0x17)];
+      if (M[at(ix, 0x1F)] === 1) P.timer_BB25({});
+      M[at(ix, 0x1A)] = 4;
+      M[at(ix, 0x19)] = (M[at(ix, 0x19)] - 2) & 255;
+      if (!(M[at(ix, 0x19)] & 6)) M[at(ix, 0x1A)] = 6;
+      return slow(ix);
+    }
+    if (P.within_thing({ ix, hl: w(at(ix, 0x16)), de: 0x04B0 }).cf) M[at(ix, 0x1A)] = 4;
+    return slow(ix);
+  });
+  // the turning (byte $0C) a step of 8 towards $80, or 0 when within 8
+  const turnTo80 = ix => {
+    const t = M[at(ix, 0x0C)], c = (0x80 - t) & 255;
+    M[at(ix, 0x0C)] = P.abs_a({ a: c }).a < 8 ? 0 : (P.sign({ a: c }).a * 8 + t) & 255;
+    return P.move({ ix });
+  };
+  // drone_break ($F12E), 4: pitched up 5 a pass to $80 (or straight to it past $7B), the turning
+  // brought to $80; once both are there, both cleared and state 5 for 5 passes.
+  def(0xF12E, 'drone_break', r => {
+    const ix = r.ix;
+    const q = P.drone_check({ ix });
+    if (q.gone) return {};
+    const p = M[at(ix, 9)];
+    if (p !== 0x80) {
+      M[at(ix, 9)] = P.abs_a({ a: p }).a >= 0x7B ? 0x80 : (p - 5) & 255;
+      return turnTo80(ix);
+    }
+    const c = (0x80 - M[at(ix, 0x0C)]) & 255;
+    if (!c) {
+      M[at(ix, 9)] = 0; M[at(ix, 0x0C)] = 0; M[at(ix, 0x1A)] = 5; M[at(ix, 0x1B)] = 5;
+      return P.move({ ix });
+    }
+    if (P.abs_a({ a: c }).a >= 0x78) { M[at(ix, 0x0C)] = 0x80; return P.move({ ix }); }
+    return turnTo80(ix);
+  });
+  // drone_away ($F196), 5: past $1388 from the target, a new one ($F016); otherwise every 5
+  // passes steered away from it, speeding up by 5 to $78.
+  def(0xF196, 'drone_away', r => {
+    const ix = r.ix;
+    const q = P.drone_check({ ix });
+    if (q.gone) return {};
+    if (!P.within_thing({ ix, hl: q.hl, de: 0x1388 }).cf) return P.drone_pick({ ix, iy: q.iy });
+    if ((M[at(ix, 0x1B)] = (M[at(ix, 0x1B)] - 1) & 255)) return P.move({ ix });
+    M[at(ix, 0x1B)] = 5;
+    const d = (P.bearing({ ix, hl: q.iy }).a + 0x80 - M[at(ix, 0x0B)]) & 255;
+    if (d) steerBy(ix, d);
+    const s = M[at(ix, 0x15)];
+    if (s < 0x78) M[at(ix, 0x15)] = (s + 5) & 255;
+    return P.move({ ix });
+  });
+  // drone_home ($F1D9), 6: back to the launcher at $BD60, pitching 2 a pass towards $190 high;
+  // within $3E8 of it, state 7.
+  def(0xF1D9, 'drone_home', r => {
+    const ix = r.ix;
+    P.drone_lost({ ix });
+    const c = w(at(ix, 4)) < 0x190 ? 0xFF : 1;
+    if ((c ^ M[at(ix, 9)]) & 0x80) M[at(ix, 9)] = (P.sign({ a: c }).a * 2 + M[at(ix, 9)]) & 255;
+    const d = (P.bearing({ ix, hl: 0xBD60 }).a - M[at(ix, 0x0B)]) & 255;
+    if (d) steerBy(ix, d);
+    if (!P.within_thing({ ix, hl: 0xBD60, de: 0x03E8 }).cf) return P.move({ ix });
+    M[at(ix, 0x1A)] = 7;
+    return P.drone_approach(r);
+  });
+  // drone_approach ($F228), 7: the turning brought to 0 by 4 a pass, the heading turned a step a
+  // pass to the launcher, slowing by 5 to $1E; within $12C, state 8.
+  def(0xF228, 'drone_approach', r => {
+    const ix = r.ix;
+    P.drone_lost({ ix });
+    const t = M[at(ix, 0x0C)];
+    if (t) M[at(ix, 0x0C)] = P.abs_a({ a: t }).a < 4 ? 0 : ((-(P.sign({ a: t }).a * 4)) + t) & 255;
+    const d = (P.bearing({ ix, hl: 0xBD60 }).a - M[at(ix, 0x0B)]) & 255;
+    if (d) M[at(ix, 0x0B)] = (P.sign({ a: d }).a + M[at(ix, 0x0B)]) & 255;
+    const s = M[at(ix, 0x15)];
+    if (s >= 0x23) { M[at(ix, 0x15)] = (s - 5) & 255; return P.move({ ix }); }
+    M[at(ix, 0x15)] = 0x1E;
+    if (!P.within_thing({ ix, hl: 0xBD60, de: 0x012C }).cf) return P.move({ ix });
+    M[at(ix, 0x1A)] = 8;
+    return P.drone_land(r);
+  });
+  // drone_land ($F280), 8: below $C8 high and within $23 of the launcher it is home: one drone
+  // fewer out ($B9B6), one more in the launcher ($BD75), and gone. Otherwise the heading and
+  // pitch turned towards the launcher, 2 and 4 a pass. Before that it clears byte $0C of the
+  // thing IY points at, which is whatever the code before left there: meant for its own turning,
+  // most likely.
+  def(0xF280, 'drone_land', r => {
+    const ix = r.ix;
+    P.drone_lost({ ix });
+    if (!M[at(ix, 5)] && M[at(ix, 4)] < 0xC8 && P.within_thing({ ix, hl: 0xBD60, de: 0x0023 }).cf) {
+      M[0xB9B6] = (M[0xB9B6] - 1) & 255;
+      M[0xBD75] = (M[0xBD75] + 1) & 255;
+      M[ix] &= ~1;
+      return {};
+    }
+    if (r.iy !== undefined) M[at(r.iy, 0x0C)] = 0;
+    const h = M[at(ix, 0x0B)], v = P.sign({ a: (P.bearing({ ix, hl: 0xBD60 }).a - h) & 255 }).a * 2 + h;
+    M[at(ix, 0x0B)] = v & 255;
+    const p = (P.aim_pitch({ ix, iy: 0xBD60, cf: v > 255 }).a - M[at(ix, 9)]) & 255;
+    M[at(ix, 9)] = (P.sign({ a: p }).a * 4 + M[at(ix, 9)]) & 255;
+    const out = P.move({ ix });
+    return Object.assign({}, out, { iy: 0xBD60 });
+  });
+  // drone_wander ($F2D7), 9: with no home to go to: the turning drifting a step a pass towards a
+  // random aim, climbing or diving 2 a pass about $258 high, at the speed wanted ($64).
+  def(0xF2D7, 'drone_wander', r => {
+    const ix = r.ix;
+    let a = M[at(ix, 0x16)];
+    if (a === M[at(ix, 0x0C)]) { a = (P.random({}).a << 24 >> 27) & 255; M[at(ix, 0x16)] = a; }
+    const t = M[at(ix, 0x0C)], v = P.sign({ a: (a - t) & 255 }).a + t;
+    M[at(ix, 0x0C)] = v & 255;
+    const low = w(at(ix, 4)) - 0x258 - (v > 255 ? 1 : 0) < 0;
+    M[at(ix, 9)] = ((low ? 0xFE : 2) + M[at(ix, 9)]) & 255;
+    P.speed_toward({ ix });
+    return P.move({ ix });
+  });
+  // drone_lost ($F312): a drone whose island (byte $19, bits 3 on) is not the one at hand ($B908),
+  // or whose island has lost its defences (bit 7 of its byte 4), or is not seen there (bit 1),
+  // wanders (state 9) at $64.
+  def(0xF312, 'drone_lost', r => {
+    const ix = r.ix, a = (M[at(ix, 0x19)] >> 3) & 0x1F;
+    if (a === M[0xB908] && (M[P.island_byte({ a, c: 4 }).hl] & 0x80) && !(M[ix] & 2)) return {};
+    M[at(ix, 0x1A)] = 9; M[at(ix, 0x16)] = 0; M[at(ix, 0x17)] = 0x64;
+    return {};
+  });
+  // place_ahead ($EF55): the thing at IY put at the place of the one at IX less 1.75 times its
+  // heading's sine and cosine (in x and z).
+  def(0xEF55, 'place_ahead', r => {
+    const t = P.trig_fine({ hl: w(at(r.ix, 0x0A)) }).hl;
+    for (const [k, a] of [[1, t & 255], [6, t >> 8]]) {
+      const q = P.scale175({ a });
+      set24(at(r.iy, k), (get24(at(r.ix, k)) - (q.de | q.c << 16)) & 0xFFFFFF);
+    }
+    return {};
   });
 
   // vehicle_halt ($D326): the thing at IX told to stop: bits 6 and 5 of byte $19 set, bit 4
