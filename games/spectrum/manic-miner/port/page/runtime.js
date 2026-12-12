@@ -3,8 +3,8 @@
 //
 //   const rt = MMPage.create({ data, cost })
 //     data     the machine at the game's entry ($8400), as the BASIC loader hands over: ram, the 32 KB
-//              from $8000 (from) as base64, the code blanked but for the bytes the game also reads
-//              (scripts/pack-data.js); and rom, { from, hex }, the ROM's font (../rom-excerpt.json)
+//              from $8000 (from) as base64, with the code and the remnant of its source blanked, since
+//              the game reads neither (scripts/pack-data.js); and rom, { from, hex }, the ROM's font (../rom-excerpt.json)
 //     cost     the pacing (scripts/fit-cost.js, cost.json): { seg: { 'from>to': T-states }, call:
 //              { routine: T-states, '#count': T-states } }, fitted on the game
 //   rt.runFrame()   one frame of time: the program runs until the clock reaches the frame's end;

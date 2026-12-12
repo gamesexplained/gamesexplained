@@ -107,8 +107,9 @@ From `on_floor`, `check_jump`, `check_pause`, `check_break`, `check_music`:
 - Willy's height (`$8068`) is in half pixels: 16 to a cell row.
 - Jump (`move_willy`): 18 passes, the height changing by (count AND `$FE`) - 8 each,
   -4 to +4 pixels: up 20 pixels and back to where it started. He can land on
-  something under him only at passes 13 and 16, which are on cell boundaries 2 and 1
-  cells above the start. A wall cell over his head ends a jump in a fall.
+  something under him only when the count reaches 13 and 16, which are on cell
+  boundaries 2 and 1 cells above the start. In Central Cavern a jump to the right from
+  the floor lands on the ledge at count 13, on its 14th pass. A wall cell over his head ends a jump in a fall.
 - Fall: 4 pixels a pass. A fall that starts by walking off an edge counts from 2, one
   that follows a jump from 6, and landing with the count at 12 or more kills
   (`on_floor`). So walking off, a drop of 4 cells (32 pixels, count 10) is survived
@@ -168,7 +169,11 @@ All through the beeper, bit 4 of port `$FE`, with bit 3 (MIC) flipped with it an
 border colour kept in bits 0-2:
 
 - Title tune (`play_tune`): The Blue Danube, 95 notes, two square waves mixed on the one
-  bit; the piano keys on the title screen light for each note's two pitches.
+  bit; the piano keys on the title screen light for each note's two pitches. In 36
+  notes the two counts are one apart (128 and 129, say), so the two waves beat; one note
+  has both counts equal; in the other 58 the counts are 1 to 24 semitones apart, most
+  often 2 to 5. The piano's 32 keys are 8 counts wide, so in 48 notes both counts light
+  the same key.
 - In-game tune (`play_note`): In the Hall of the Mountain King, 64 notes of two passes
   each, one note per pass of the main loop.
 - Effects: jump (pitch from the jump's height), fall (lower as the fall goes on), death
@@ -200,3 +205,41 @@ with the scripts the run kept outside the repository:
   and fall;
 - The Final Barrier's ending (`SHEET` set to 19 before `NEWSHT`, the items' colours set
   to 0, Willy put on the portal).
+
+## The Play tab's port
+
+- Every routine of the code at `$85CC`-`$934B` is written again in JavaScript
+  (`port/src/mm.js`). `test_play.js` runs it beside the game's own code on the kit's
+  Spectrum, memory compared at the start of every pass: 1,000 passes of random keys,
+  900 with the cheat and its teleports, 500 with a Kempston interface, and 1,650 that
+  take every item and portal of all twenty caverns to the ending. All identical. The
+  port's own tests (`port/test`) run 84,000 passes and compare every write to the
+  beeper.
+- The page's pacing (`port/cost.json`, fitted on the game's passes): over 600 passes
+  with the same keys, the frame each pass starts in on the page is within 0.38 % of the
+  game's; the first pass starts at frame 111.4 on the page and 111.3 on the game.
+- The page carries the game's data and the ROM's font, with the code blanked; it runs
+  the same as on the whole memory through 5,000, 6,000 and 10,913 frames of play.
+
+## The other tabs
+
+All drawn and played by the same port on the listing's memory (`port/page/view.js`):
+
+- The caverns drawn by the port after 31 to 33 passes (2 in the Kong Beast caverns) match
+  the emulator's screenshots in `reference/` in every pixel for caverns 1, 2, 4, 6, 10, 15
+  and 16 (counted from 1). The others differ in 44 to 284 pixels, all in the reserve
+  lives' walk, the items' colour step and the end of the air bar, which depend on the
+  pass the picture was taken at.
+- Title tune from `play_tune`: 95 notes, 30,426 changes of the beeper, 20.25 s.
+- Effects as the port plays them: the jump 1.73 s, a fall from row 4 to death 1.35 s,
+  the game over 4.81 s, the air bonus in Central Cavern 2.36 s, the ending 8.68 s.
+- Air in passes, `(air - $24) x 64 + clock / 4 + 1`: 1,792 for a clock of `$FC`, 1,791
+  for `$F8`, 1,789 for `$F0` and 1,761 for `$80`.
+- Guardian pictures: a run of every cavern through the port (400 passes in the demo's
+  mode, Kong's switches flipped in caverns 8 and 12) draws all eight of every cavern's
+  pictures. Caverns 10 and 16 have no vertical guardians.
+- Drops in Central Cavern from row 7, column 2 with P held: walking off lands with the
+  fall counter at 10; jumping off lands at 14 and dies.
+- Skylab Landing Bay with its horizontal guardians' end byte changed to The Endorian
+  Forest's `$46`: the third guardian, at row 13, column 8, meets pixels of the cavern on
+  the first pass, and the pixel test kills Willy, who is at row 13, column 29.

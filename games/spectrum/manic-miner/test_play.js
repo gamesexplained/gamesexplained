@@ -9,8 +9,8 @@
 //   tune's switch, the pause), through the cheat typed and a tour of the caverns by its teleport,
 //   with a Kempston interface, and through a tour that puts Willy on each item and then the portal
 //   of every cavern in turn to the ending (port/test/scenarios.js).
-// - The page alone through the same plans and the same tour: no frame throws, and no stretch it
-//   meets lacks a cost.
+// - The page alone through the same plans and the same tour: no frame throws, no stretch it meets
+//   lacks a cost, and the page on the whole memory, its code not blanked, runs the same.
 // - The pace: from the entry, ENTER on the title screen and the same keys at the start of each pass
 //   on the game and on the page; the frame each pass starts in on the page within 3 % of the game's.
 // - The sound: the page's beeper changes during play, the tune on.
@@ -81,15 +81,37 @@ lockstep('the cheat and its teleport', { plan: cheatTour(2) }, 900);
 lockstep('Kempston', { plan: randomPlayer(101, { kempston: true }) }, 500, true);
 lockstep('the tour of the items and portals', tour({ seed: 1 }), 1650);
 
-// ---- the page alone: the same plans, and the tour with its pokes, through the ending
-function pageAlone(name, { plan, poke }, frames, untilEnding = false) {
-  const rt = MMPage.create({ data, cost, onCheckpoint(cp) { if (cp === LOOP) { pass++; if (poke) poke({ pass, M: rt.M, put: (a, v) => { rt.M[a] = v & 255; } }); } } });
-  let pass = 0, threw = null, last = -1, ending = 0, f = 0;
+// ---- the page alone: the same plans, and the tour with its pokes, through the ending. Beside it the
+// same page on the whole 32 KB the tape loads, its code not blanked: the memory outside the code
+// and the clock the same at every frame, so the port reads nothing of what the page leaves out.
+const full = { ...data, ram: Buffer.from(L.ram.subarray(data.from)).toString('base64') };
+const CODE = [0x85CC, 0x9D00];
+function pageAlone(name, scene, frames, untilEnding = false) {
+  // each page has its own plan and pokes, the same scene made again
+  const make = d => {
+    const { plan, poke } = scene();
+    const o = { pass: 0, plan };
+    o.rt = MMPage.create({ data: d, cost, onCheckpoint(cp) {
+      if (cp !== LOOP) return;
+      o.pass++;
+      if (poke) poke({ pass: o.pass, M: o.rt.M, put: (a, v) => { o.rt.M[a] = v & 255; } });
+    } });
+    return o;
+  };
+  const one = make(data), other = make(full), rt = one.rt;
+  let threw = null, last = -1, ending = 0, f = 0, apart = null;
   const caverns = new Set();
-  for (; f < frames && !threw && !(untilEnding && ending); f++) {
-    const w = plan({ pass, frame: f, M: rt.M }) || {};
-    rt.input.keys = new Set(w.keys || []); rt.input.joy = w.joy || 0;
-    try { rt.runFrame(); } catch (e) { threw = e; fail('page ' + name + ', frame ' + f + ': ' + e.message); }
+  const part = (M, from, to) => Buffer.from(M.buffer, M.byteOffset + from, to - from);
+  const same = () => rt.t === other.rt.t &&
+    Buffer.compare(part(rt.M, 0, CODE[0]), part(other.rt.M, 0, CODE[0])) === 0 &&
+    Buffer.compare(part(rt.M, CODE[1], 0x10000), part(other.rt.M, CODE[1], 0x10000)) === 0;
+  for (; f < frames && !threw && !apart && !(untilEnding && ending); f++) {
+    for (const o of [one, other]) {
+      const w = o.plan({ pass: o.pass, frame: f, M: o.rt.M }) || {};
+      o.rt.input.keys = new Set(w.keys || []); o.rt.input.joy = w.joy || 0;
+      try { o.rt.runFrame(); } catch (e) { threw = e; fail('page ' + name + (o === other ? ' on the whole memory' : '') + ', frame ' + f + ': ' + e.message); break; }
+    }
+    if (!threw && !same()) { apart = f; fail('page ' + name + ': frame ' + f + ' differs from the page on the whole memory'); }
     const c = rt.M[0x8407];
     caverns.add(c);
     if (last === 19 && c === 0) ending++;
@@ -97,11 +119,11 @@ function pageAlone(name, { plan, poke }, frames, untilEnding = false) {
   }
   if (untilEnding && !ending) fail('page ' + name + ': no ending in ' + frames + ' frames');
   if (rt.missing.size) fail('page ' + name + ': stretches with no cost: ' + [...rt.missing].join(', '));
-  if (!threw && !rt.missing.size) console.log('ok   page ' + name + ': ' + f + ' frames, ' + pass + ' passes, ' + caverns.size + ' caverns' + (ending ? ' and the ending' : '') + ', every stretch costed');
+  if (!threw && !apart && !rt.missing.size) console.log('ok   page ' + name + ': ' + f + ' frames, ' + one.pass + ' passes, ' + caverns.size + ' caverns' + (ending ? ' and the ending' : '') + ', every stretch costed, the same as on the whole memory');
 }
-pageAlone('random keys', { plan: randomPlayer(1) }, 5000);
-pageAlone('the cheat and its teleport', { plan: cheatTour(2) }, 6000);
-pageAlone('the tour to the ending', tour({ seed: 1 }), 20000, true);
+pageAlone('random keys', () => ({ plan: randomPlayer(1) }), 5000);
+pageAlone('the cheat and its teleport', () => ({ plan: cheatTour(2) }), 6000);
+pageAlone('the tour to the ending', () => tour({ seed: 1 }), 20000, true);
 
 // ---- the pace: from the entry, ENTER held from frame 100 until the game starts, then the same keys
 // at the start of each pass on both (an action from a table, by the pass's number)
@@ -145,6 +167,42 @@ pace(600);
   for (let f = 0; f < 600; f++) { rt.input.keys = new Set(f >= 100 && f < 110 ? ['ENTER'] : []); rt.runFrame(); }
   if (edges < 1000) fail('sound: ' + edges + ' changes of the beeper in 600 frames');
   else console.log('ok   sound: ' + edges + ' changes of the beeper in the first 600 frames');
+}
+
+// ---- the other tabs: How it works, Caverns, Graphics and Discoveries draw and play with the same
+// port, and the page code they share (port/page/view.js). Every copy of each block is the same, and
+// the files here are the copies (port/scripts/embed.js puts them in). What they show comes out of
+// the port on the listing: the tunes as the game's routines play them, the scenes as it runs them.
+{
+  const fs = require('fs');
+  for (const [block, file] of [['port/src/mm.js', 'port/src/mm.js'], ['port/page/view.js', 'port/page/view.js']]) {
+    const { text, pages } = g.sameBlock(block);
+    const own = '/* ' + block + ' */\n' + fs.readFileSync(path.join(__dirname, file), 'utf8').replace(/<\/script/gi, '<\\/script');
+    if (text.trim() !== own.trim()) fail(block + ': the pages\' copy differs from ' + file + ' (node port/scripts/embed.js)');
+    else console.log('ok   ' + block + ': the same in ' + pages.join(', '));
+  }
+  const { MMView } = g.run('how-it-works.html', 'port/page/view.js', 'MMView');
+  const mem = MMView.memory(L.ram, excerpt);
+  const title = MMView.titleTune(mem);
+  const secs = title.T / 3.5e6;
+  if (title.notes.length !== 95 || Math.abs(secs - 20.25) > 0.1) fail('title tune: ' + title.notes.length + ' notes in ' + secs.toFixed(2) + ' s');
+  else console.log('ok   title tune: 95 notes, ' + title.edges.length + ' changes of the beeper, ' + secs.toFixed(2) + ' s');
+  // the scenes the Sound section plays: each ends as the game would
+  const at = (row, col) => P => { const M = P.M, a = 0x5C00 + row * 32 + col; M[0x8068] = row * 16; M[0x806C] = a & 255; M[0x806D] = a >> 8; M[0x806B] = 0; M[0x8069] = 0; };
+  const portal = P => { const M = P.M; for (let a = 0x8075; M[a] !== 0xFF; a += 5) M[a] = 0; const c = M[0x80B0] | M[0x80B1] << 8;
+    M[0x8068] = ((c - 0x5C00) >> 5) * 16; M[0x806C] = c & 255; M[0x806D] = c >> 8; M[0x806B] = 0; };
+  for (const [name, n, opts, go] of [['fall', 0, { passes: 30, before: at(4, 5) }, 'MANDEAD'], ['air bonus', 0, { passes: 3, before: portal }, 'NXSHEET'],
+    ['the ending', 19, { passes: 3, before: portal }, 'NXSHEET']]) {
+    const r = MMView.scene(mem, n, opts);
+    if (r.go !== go || r.edges.length < 100) fail('scene ' + name + ': ' + r.go + ', ' + r.edges.length + ' changes of the beeper');
+    else console.log('ok   scene ' + name + ': ends in ' + go + ', ' + r.edges.length + ' changes of the beeper, ' + (r.T / 3.5e6).toFixed(2) + ' s');
+  }
+  // the Discoveries tab's drop: walking off the ledge at row 7, column 2 of Central Cavern lands, jumping off it kills
+  const drop = jump => { let out = 'none', last = 0; MMView.scene(mem, 0, { passes: 60, keys: k => jump && k < 1 ? ['SPACE', 'P'] : ['P'], before: at(7, 2),
+    each: (P, k, g2) => { const a = P.M[0x806B]; if (out === 'none' && g2 === 'MANDEAD') out = 'dies at ' + last; else if (out === 'none' && last >= 2 && a === 0) out = 'lands at ' + last; if (a >= 2 && a !== 0xFF) last = a; } }); return out; };
+  const walk = drop(false), jump = drop(true);
+  if (walk !== 'lands at 10' || jump !== 'dies at 14') fail('drop: walking off ' + walk + ', jumping off ' + jump);
+  else console.log('ok   drop: walking off the ledge ' + walk + ', jumping off it ' + jump);
 }
 
 if (fails) { console.log(fails + ' failed'); process.exit(1); }
