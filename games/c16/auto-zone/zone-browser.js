@@ -28,6 +28,15 @@ async function main(){
       await open('how-it-works');
       await p.locator('#gap').scrollIntoViewIfNeeded();
       const startPic=await picture('gap');
+      const position=async (id,n)=>p.locator('#'+id).evaluate((el,value)=>{
+        el.value=value;
+        el.dispatchEvent(new Event('input'));
+      },n);
+      for(const [n,label] of [[168,/Waiting to turn/],[224,/Waiting for the first drop/],[280,/Descending/]]){
+        await position('moment',n);
+        assert.match(await text('outcome'),label);
+      }
+      await position('moment',0);
       assert.match(await text('readout'),/\$20 \$20 \$20 \$F6/);
       await p.click('#go');
       await p.waitForFunction(()=>document.getElementById('outcome').textContent.startsWith('Landed'));
@@ -48,6 +57,7 @@ async function main(){
       for(let i=0;i<11;i++)await fx.nth(i).click();
       await fx.last().click();
       await p.locator('#lights').scrollIntoViewIfNeeded();
+      assert.match(await text('take'),/= 10 points$/);
       const prizes=new Set();
       for(let i=0;i<4;i++){
         await pick('amount',i);
@@ -60,6 +70,12 @@ async function main(){
       await p.focus('#length');await p.keyboard.press('ArrowRight');
       assert.equal(await text('value2'),'55 points');
       await open('levels');
+      await p.click('#triple');
+      assert.match(await text('current'),/62 of 132 · Design 8/);
+      const triple=await picture('road');
+      await p.click('#single');
+      assert.match(await text('current'),/8 of 132 · Design 8/);
+      assert.notEqual(await picture('road'),triple);
       const zones=new Set();
       for(let i=0;i<16;i++){await pick('zone',i);zones.add(await picture('atlas'));}
       assert.equal(zones.size,16);assert.match(await text('unique'),/^14 designs/);
@@ -87,10 +103,17 @@ async function main(){
       await p.click('#toggle');const box=await picture('buggy');
       await p.uncheck('#grid');assert.notEqual(box,await picture('buggy'));
       const initial=await text('pose');await p.click('#advance');assert.notEqual(initial,await text('pose'));
+      const original=await picture('parts');
       await p.locator('#parts').click({position:{x:2,y:2}});
       assert.match(await text('celllink'),/\$1000/);
       await p.focus('#code');await p.keyboard.press('End');
       assert.match(await text('celllink'),/\$17F8/);
+      await position('code',59);
+      assert.equal(await picture('parts'),original,'moving the outline leaves every other cell clean');
+      for(const id of ['spare','word'])assert.ok(await p.locator('#'+id).evaluate(c=>{
+        const r=c.getContext('2d').getImageData(0,0,c.width,c.height);
+        return new Set(new Uint32Array(r.data.buffer)).size===2;
+      }),id+' uses both ink and background');
       assert.deepEqual(errors,[]);
       await p.close();
       console.log('ok - Auto Zone at '+width+' pixels');

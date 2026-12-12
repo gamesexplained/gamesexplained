@@ -78,6 +78,9 @@ $1800 starts at $2B00 + 128 × $033D. $2156 counts the column down
 from seven. On underflow it advances the pointer and decrements $033F.
 This count starts at zero, reaches $FD after three sections during
 setup, then $7C after 132 in total. $195C takes the finish then.
+Section 8 of zone 1 is sky between two copies of design 0. Positions
+61–63 have three copies of design 8 between two copies of design 1.
+Each 128-byte zone includes adjacent copies of 8.
 The extra four sections on the left come from the following strip or
 the blank tail. The finish depends on what has entered the screen.
 The buggy sits twenty columns in. In the title loop $296D the pointer
@@ -164,7 +167,7 @@ wait to eight interrupt calls. The reload is 48, twelve PAL frames.
 $23B2 sets $FF11 to $54. $23D1 reads $FF0E twice on its short path.
 $1AE0 starts voice two at $300, $28B7 adds or subtracts one per
 pass in flight and sets $3FE on the ground. $2987 feeds the course
-pointer into the title noise. $2A75 uses the changing colours in the
+pointer’s low byte into the title noise. $2A75 uses the changing colours in the
 interlude. $1B59 raises two pitches together, $25CA fades arrival
 noise and $24AD samples the horizontal beam via $24E7 in a crash.
 $251E sweeps the loss chord. $2724 plays the prize pitches from $19C0
@@ -221,7 +224,9 @@ passes. A single low fire sample at $21B5 starts each attempt, with
 left held or the speed unchanged. The page slows time to five
 milliseconds per pass. test_zone.js runs the original course setup
 and driving loop and compares 5,045 states, including the crossing
-and the crash cases. The raster wait is allowed to finish immediately.
+and the crash cases. Accelerating from the third starting point gives
+row zero after 168 passes, descent selected after 224 and the first
+downward step after 280. The raster wait is allowed to finish immediately.
 It also checks all 16 × 132 × 8 inserted columns, all 14 cells in
 each, 458,752 colour samples across the zones, 24 score intervals
 from the observed initial counts and the four prize calculations.
@@ -250,7 +255,7 @@ The interlude copies the colours from $2A4D to $0919–$0940.
 $2A75 rotates $0918–$093F. The final shade stays put. $225C stops
 the screen clear before $0F1F. The eight glyphs beginning at $12D0
 follow the four poses. $19E2 holds XTRA before the bonus title.
-$26E3 uses the full word from $2AC0.
+$26E3 reads $19E6–$19EF. $26F3 uses the full word from $2AC0.
 
 ## The listing's error rate
 

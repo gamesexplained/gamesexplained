@@ -79,9 +79,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="az-tools"><button id="go">Run jump</button><button id="result">Show outcome</button><label><input type="checkbox" id="faster" checked> Hold left to accelerate</label></div>
   <input id="moment" class="az-slider" type="range" min="0" max="1" value="0" aria-label="Pass through the driving loop">
   <strong class="az-detail" id="outcome" aria-live="polite"></strong><output class="az-mono" id="readout"></output>
-  <p class="cap">Each run starts with a tap on fire at the slow speed. The slider follows the decisions in slow motion. The four numbers are the character codes below the buggy, from front to back.</p>
+  <p class="cap">Each run starts with a tap on fire at the slow speed. Drag the slider to follow the jump one pass at a time. Each pass takes the game once through the instructions that move the buggy and check for a crash. The four numbers are the character codes below the buggy, from front to back.</p>
   </div>
-  <p>At <code>$227F</code> the game looks for any code of $E5 or more. At the edge, the first three squares hold $20, the code for sky. The fourth holds $F6, the rounded end of the platform. That last square lets the driver jump.</p>
+  <p>The game treats a square as solid if its code is $E5 or higher (<code>$227F</code>). The dollar sign marks a number in base sixteen. At the edge, the first three squares hold $20, the code for sky. The fourth holds $F6, the rounded end of the platform. That last square lets the driver jump.</p>
   <p>At <b>Last chance</b> the ground has almost moved out from under the back wheel. One frame later, all four squares hold sky. The buggy starts to fall. Fire can start a jump only while the buggy is on the ground (<code>$21B5</code>).</p>
   <div class="plate az-pair">
   <figure><img src="reference/edge-12.png" alt="The buggy overhangs the left end of a platform"><figcaption class="cap">Before takeoff, with one square left.</figcaption></figure>
@@ -92,9 +92,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">02 · Driving</p>
   <h2 class="t">Speed changes the reach of a jump</h2>
   <p>Fire starts the game and makes the buggy jump. Holding fire makes the buggy jump again as soon as it lands. The joystick goes in port 2. Several <a href="discoveries.html#keys">keys work too</a>.</p>
-  <p>Left changes up through three speeds. Right changes down. The game checks both directions every 16 passes through the driving loop, even in mid-air. Letting go keeps the chosen speed (<code>$1925</code>, <code>$2180</code>, <code>$2221</code>).</p>
-  <p>The height changes on a separate clock. Every 56 passes the buggy rises one row until it reaches the top. It spends the next 56 there before it starts down. At the first gap the buggy rises three rows. At full speed the road moves 14 dots in the time it takes to rise one row. At the slowest speed it moves about five. That costs the driver the jump, even with the same takeoff point (<code>$21CC</code>, <code>$224C</code>).</p>
-  <p>The landing test and the crash tests run at different times. Just before the road moves a whole square, the game checks both squares against the nose. Either one can cause a crash. In flight it also checks the roof, except in the top two positions. A fall into the water reaches the test beneath the wheels even if the buggy has stopped descending (<code>$18E0</code>, <code>$2317</code>, <code>$27FD</code>).</p>
+  <p><a href="https://www.mobygames.com/game/61771/auto-zone/">MobyGames</a> describes two speeds. Try a short tap to the left at the start. The buggy goes from slow to a third, middle speed. Left again takes it to full speed. Right slows it down one step at a time. The game checks both directions every 16 passes through the driving loop, even in mid-air. Letting go keeps the chosen speed (<code>$1925</code>, <code>$2180</code>, <code>$2221</code>).</p>
+  <p>The game times the climb separately. Every 56 passes the buggy rises one row until it reaches the top. At the first gap the buggy rises three rows, reaching the top on pass 168. It stays there for two more counts of 56. On pass 224 the game changes direction. On pass 280 the buggy drops its first row. At full speed the road moves 14 dots in the time it takes to rise one row. At the slowest speed it moves about five (<code>$21CC</code>, <code>$1D76</code>, <code>$224C</code>). Try <b>One square left</b> with the acceleration box clear. The buggy comes down against the wall before it can reach the top of the ledge.</p>
+  <p>The landing test and the crash tests run at different times. Just before the road moves a whole square, the game checks both squares against the nose. Either one can cause a crash. In flight it also checks the roof, except in the top two positions. The game also checks for water beneath the wheels, even when the buggy has stopped descending (<code>$18E0</code>, <code>$2317</code>, <code>$27FD</code>).</p>
 </section>
 <section id="music">
   <p class="fig">03 · The driving tune</p>
@@ -108,10 +108,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">04 · The second voice</p>
   <h2 class="t">Sound: The pitch follows the jump</h2>
   <div class="plate"><div id="effects"></div>
-  <p class="cap">The game’s writes to TED during each event. The melody continues behind the jump. The title sample lasts just over three seconds.</p></div>
-  <p>The jump starts the second voice at $300. The game raises the low byte of the pitch by one on each pass up and lowers it by one on the way down. The low byte can wrap around before the buggy lands. On landing the game sets the pitch to $3FE, where TED stops alternating the signal (<code>$1AE0</code>, <code>$28B7</code>).</p>
+  <p class="cap">The sounds that TED makes during each event. The melody continues behind the jump. The title sample lasts just over three seconds.</p></div>
+  <p>The noise in <b>Title</b> comes from the preview of the road on the <a href="index.html#game">title screen</a>. The game keeps the address of the next section in two bytes. It sends the low byte to TED to set the pitch of the noise. As the preview moves to the next section, that number changes (<code>$2987</code>).</p>
+  <p>The jump starts the second voice at $300. The game raises the low byte of the pitch by one on each pass up and lowers it by one on the way down. This byte counts from $00 to $FF. One more step up takes it back to $00. On landing the game sets the pitch to $3FE, where TED stops alternating the signal (<code>$1AE0</code>, <code>$28B7</code>).</p>
   <div class="plate az-pair"><figure><img src="reference/intro.png" alt="The coloured line of text between the title and zone 1"><figcaption class="cap">Each colour that moves right supplies a pitch.</figcaption></figure><figure><img src="reference/burst.png" alt="A cloud replaces the buggy on impact"><figcaption class="cap">The beam that draws the picture supplies the crash noise.</figcaption></figure></div>
-  <p>Between the title and zone 1, the game copies forty colours along the message. The colours rotate one place to the right. The rotation starts one square to the left of the message, so the last colour stays put. Adding $80 to each colour as it moves gives the noise its changing pitch at <code>$2A75</code>.</p>
+  <p>Between the title and zone 1 the game lays forty colours along a line of text. It rotates a strip of forty colours one place to the right, starting one square to the left of the text. The last colour stays put. As each of the other 39 moves right, the game adds $80 to its value to set the pitch of the noise (<code>$2A75</code>).</p>
   <p>In a crash, the game samples the horizontal position of the television beam. It sends that number to the noise generator 2,560 times between flashes of the screen (<code>$24AD</code>, <code>$24E7</code>).</p>
 </section>
 <section id="road">
@@ -125,13 +126,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="prize">
   <p class="fig">06 · The finish</p>
   <h2 class="t">Holding fire takes the smallest prize</h2>
-  <p>The first fifteen zones each give the driver an extra buggy, up to nine, then a choice of four prizes. Fire takes the amount in dark blue. If the driver holds fire through the finish, the game takes the first choice straight away (<code>$26A4</code>, <code>$2724</code>).</p>
+  <p>The first fifteen zones each give the driver an extra buggy, up to nine, then a choice of four prizes. Fire takes the amount in dark blue. The first amount to turn dark blue is 0010, so holding fire through the finish takes ten points (<code>$26A4</code>, <code>$2724</code>).</p>
   <div class="plate">
   <div class="pick"><button class="step" aria-label="Previous lit amount">‹</button><select id="amount" aria-label="Lit amount"></select><button class="step" aria-label="Next lit amount">›</button></div>
   <canvas class="az-picture" id="lights" width="192" height="24" aria-label="Four prize values with the selected digits in dark blue"></canvas>
   <output class="az-detail" id="take"></output>
-  <p class="cap">The selector advances before the game reads fire. When 1000 lights up, the selector has already returned to zero.</p></div>
-  <p>The prize table accounts for this step ahead. The first pair of numbers in the table belongs to the last prize. One number gives the points in a group and the other gives the number of groups. At <code>$2772</code> the game writes the two numbers into the instructions that count out the points, one at a time.</p>
+  <p class="cap">The game numbers the four choices from zero to three. It advances to the next number before it reads fire. By the time 1000 lights up, the number in memory is back at zero.</p></div>
+  <p>That puts the last prize first in the table. Each prize takes two numbers. One number gives the points in a group and the other gives the number of groups. At <code>$2772</code> the game writes the two numbers into the instructions that count out the points, one at a time.</p>
   <div class="plate az-pair"><figure><img src="reference/payoff.png" alt="Four prizes with 0010 highlighted"><figcaption class="cap">Zone 1 offers a fifth buggy and a bonus.</figcaption></figure><figure><img src="reference/free16.png" alt="FREE appears above the buggy at the end of the last zone"><figcaption class="cap">Zone 16 gives the driver a way out. Both pictures show finishes with crashes disabled.</figcaption></figure></div>
   <p>Zone 16 skips the prizes. The game writes FREE!! across the screen, flashes the colours, and moves the buggy off to the left. Then the same wipe that follows the last crash brings the title back (<code>$27F0</code>, <code>$285C</code>, <code>$2580</code>).</p>
 </section>
@@ -359,7 +360,7 @@ function mount(m) {
     const n=feet.filter(v=>v>=229).length;
     const result=s.impact?({wall:'The nose hits the far wall.',water:'The buggy falls into the water.',roof:'The roof hits the ledge.',underside:'The buggy hits an obstacle.'})[s.impact]:
       s.landed?'Landed on the far ledge.':!s.jumped&&s.flying?'Already falling. Fire has no effect.':
-      s.flying?(s.down?'Descending.':'Climbing.'):(n===1?'One square still supports the buggy.':n+' squares still support the buggy.');
+      s.flying?(s.row===0?(s.down?'At the top. Waiting for the first drop.':'At the top. Waiting to turn.'):(s.down?'Descending.':'Climbing.')):(n===1?'One square still supports the buggy.':n+' squares still support the buggy.');
     el('outcome').textContent=result;
     el('readout').textContent=['Fast','Middle','Slow'][s.gear]+' · Pass '+slider.value+' of '+slider.max+' · '+feet.map(hex).join(' ');
   }
@@ -395,7 +396,7 @@ function mount(m) {
     }
     el('take').textContent='Choice '+b.index+' in memory · '+b.rounds+' × '+b.each+' = '+b.points.toLocaleString('en-GB')+' points';
   }
-  picker('amount',['0010','0250','0500','1000'],prize)(3);
+  picker('amount',['0010','0250','0500','1000'],prize)(0);
   if(typeof TEDSound==='undefined')return message();
   const song=melody(m);
   el('note').textContent='64 notes · 12 frames per note';

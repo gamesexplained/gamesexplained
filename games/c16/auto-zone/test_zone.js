@@ -15,6 +15,12 @@ const {melody,effects}=g.run(how,'audio','melody','effects');
 const {firstGap}=g.run(how,'firstGap');
 const original=g.listing().ram;
 const art=zoneArt(original);
+assert.deepEqual([...original.slice(0x2b06,0x2b09)],[0,8,0]);
+assert.deepEqual([...original.slice(0x2b3b,0x2b40)],[1,8,8,8,1]);
+for(let z=0;z<16;z++){
+  const map=original.subarray(0x2b00+128*z,0x2b80+128*z);
+  assert.ok(map.some((id,i)=>id===8 && map[i+1]===8));
+}
 function verifyCrossing(m,art,crossing) {
   // Enter the actual zone setup. The raster wait can always proceed since we compare by loop pass.
   m[0xff0b]=0xa2; m[0x36d]=0xff; m[0x36c]=0x40;
@@ -28,6 +34,9 @@ function verifyCrossing(m,art,crossing) {
     for (const fast of [false,true]) {
       const q=m.slice(), a=new C64Cpu.CPU(q,{ramSize:0x4000});
       const path=demo.run(k,fast);
+      if(k===2 && fast){
+        assert.deepEqual([168,224,280].map(n=>[path[n].row,path[n].down]),[[0,false],[0,true],[1,true]]);
+      }
       for (let i=0;i<path.length;i++) {
         const s=path[i];
         if (i) {

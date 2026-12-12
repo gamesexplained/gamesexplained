@@ -84,19 +84,19 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <input type="range" min="1" max="8" value="1" id="length" class="az-slider">
   <p class="cap">The comparison starts as the fifth section begins to enter the screen. The slider extends the calculation at constant speed and leaves out crashes and bonuses.</p></div>
   <p>The <a href="https://plus4world.com/dl/covers/a/auto_zone_cover_front_large.jpg">instructions</a> call the unit a zone metre. The game adds five points every 128 passes through its driving loop (<code>$2346</code>). The distance covered in that time depends on the <a href="how-it-works.html#controls">speed</a>. Each dot of travel takes four passes at full speed, eight in the middle, and eleven at the slow speed (<code>$224C</code>).</p>
-  <p>At the slow speed, a 64-dot section takes 704 passes. That gives five lots of 128 with 64 passes left over. The game carries those 64 into the next section. The next 64 dots earn 30 points, bringing the total for the two sections to 55.</p>
+  <p>At the start of the fifth section, the counter already holds 15 passes at full speed, 127 in the middle and 63 at the slow speed. Try the slow drive. Another 704 passes bring the count to 767. That pays five lots of five points and leaves 127 on the counter. The very next pass earns another five. By the end of the sixth section the two stretches have earned 55 points between them.</p>
 </section>
 <section id="keys">
   <p class="fig">02 · Controls</p>
   <h2 class="t">Secret: The X key starts the game and jumps</h2>
-  <p>The cassette specifies a joystick in port 2. On a C16 started with this copy, A speeds up, 4 slows down, and X acts as fire.</p>
+  <p>The cassette specifies a joystick in port 2. On a C16 with all the keyboard rows selected, A speeds up, 4 slows down, and X acts as fire. The rows and columns here are the wires under the keys. Keys far apart on the keyboard can share a wire.</p>
   <div class="plate az-numbers">
   <b>Faster</b><span>A, D, J, or L &nbsp; · &nbsp; $FB</span>
   <b>Slower</b><span>4, 8, 0, or cursor right &nbsp; · &nbsp; $F7</span>
   <b>Fire</b><span>X, V, Shift, or Run/Stop &nbsp; · &nbsp; $7F</span>
   </div>
-  <p>The C16 reads the joystick and keyboard through the same chip. On this boot all the keyboard rows were selected. Keys in the same column therefore changed the same bit when the game read the joystick at <code>$1C38</code>. Pressing X took the top bit from one to zero. The game saw $7F, just as if the driver had pressed fire.</p>
-  <p>The speed controls also check a separate keyboard value at <code>$2180</code> and <code>$2221</code>. That value stayed at $40 during these key presses. The joystick reading alone accounts for the changes in speed.</p>
+  <p>The C16 reads the joystick and keyboard through the same chip. With every row selected, a press anywhere in one column changes the same bit when the game reads the joystick at <code>$1C38</code>. Pressing X takes the top bit from one to zero. The game sees $7F, just as if the driver had pressed fire.</p>
+  <p>The speed controls also check a separate keyboard value at <code>$2180</code> and <code>$2221</code>. When that value stays at $40, as it does here, the joystick reading alone accounts for the changes in speed.</p>
 </section>
 <section id="stack">
   <p class="fig">03 · A crash</p>
@@ -104,16 +104,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate az-pair"><figure><img src="reference/zeroed.png" alt="ZEROED OUT!! with a score of 860 after the fourth crash"><figcaption class="cap">Four drives without touching the controls gave 215 points each.</figcaption></figure>
   <div><b>At the start of each drive</b><div class="az-numbers az-mono"><span>Attempt</span><span>Stack pointer</span><span>1</span><span>$F6</span><span>2</span><span>$F4</span><span>3</span><span>$F2</span><span>4</span><span>$F0</span></div></div></div>
   <p>When the game calls a collision test, the processor saves a two-byte return address on the stack. The stack pointer moves down by two. A safe return takes those bytes back off the stack.</p>
-  <p>On impact the test jumps straight to the crash routine at <code>$18DD</code>. The crash routine starts the next drive without returning to the test. The address stays on the stack. The four attempts above reached the ordinary game over screen.</p>
+  <p>On impact the test jumps straight to the crash routine at <code>$18DD</code>. The crash routine starts the next drive without returning to the test. The address stays on the stack. After the fourth crash the game shows ZEROED OUT!! and returns to the title with both scores at 860.</p>
 </section>
 <section id="shortcut">
   <p class="fig">04 · The monitor</p>
   <h2 class="t">Secret: The zone shortcut also changes the score</h2>
-  <p><a href="https://plus4world.com/software/Auto_Zone">Plus/4 World</a> lists a way to choose the starting zone in a machine-code monitor. Changing the byte at <code>$1BB6</code> to $0F starts the last course. The game calls it zone 10 and puts fragments of a picture in the score.</p>
+  <p>The Hungarian guide <a href="https://plus4world.com/pubs/100+4_2/100+4_2.pdf#page=28"><i>100+4/2</i>, p. 27</a> says there are fifteen zones. Its <a href="https://plus4world.com/pubs/100+4_2/100+4_2.pdf#page=29">next page</a> gives a way to start on any of them. Put a number from 0 to 15 into memory at address 7094. That makes sixteen choices.</p>
+  <p>In the C16’s machine-code monitor, which lets you read and change bytes in memory, 7094 is <code>$1BB6</code>. <a href="https://plus4world.com/software/Auto_Zone">Plus/4 World</a> lists the same shortcut. Once the game has unpacked, stop at <code>$1BB5</code> before the instruction runs. Put $0F in <code>$1BB6</code> and resume. You get the sixteenth course. The game calls it zone 10 and puts fragments of a picture in the score.</p>
   <div class="plate az-pair"><figure><img src="reference/changed.png" alt="Zone 10 banner with non-digit shapes in the score"><figcaption class="cap">The shortcut chooses the final course but changes the score too.</figcaption></figure>
   <figure><img src="reference/proper.png" alt="Zone 16 banner with a score of zero"><figcaption class="cap">Setting the two zone numbers separately leaves the score at zero.</figcaption></figure></div>
-  <p>The instruction at <code>$1BB5</code> normally puts zero in the processor’s X register. The game copies X to the course index and all three score bytes. Then it adds one to X for the banner. Starting with $0F puts the right value in the course index, but the score expects two decimal digits per byte. The F selects a character beyond the digits. Adding one gives $10, which the banner prints as 10.</p>
-  <p>To see zone 16 with the usual display, stop at <code>$1B12</code> on the first drive. Set $033D to $0F for the course and $034E to $16 for the banner. The number at <code>$1B41</code> then supplies the two digits separately.</p>
+  <p>The instruction at <code>$1BB5</code> normally puts zero in the processor’s X register. The game copies X to the course index and all three score bytes. Then it adds one to X for the banner. Starting with $0F puts the right value in the course index, but the score expects two decimal digits per byte. The F selects a character beyond the digits. In hexadecimal, F stands for fifteen. Adding one gives $10, which the banner prints as 10.</p>
+  <p>To see zone 16 with the usual display, start again with an unchanged copy. Stop at <code>$1B12</code> on the first drive. Set $033D to $0F for the course and $034E to $16 for the banner. The routine at <code>$1B41</code> takes the two digits from <code>$034E</code> and draws them separately.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

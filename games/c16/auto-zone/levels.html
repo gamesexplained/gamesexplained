@@ -83,8 +83,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="az-palette" id="colours"></div>
   <p class="cap">The first three sections are already on the screen when play starts. The map includes the four sections that enter on the left as the drive ends. Each design appears in a single pose.</p>
   </div>
-  <p>The first four zones use trees. Ice replaces them in zone 5. Zone 9 introduces machinery, then zone 13 takes the road past volcanic rock. The last zone combines both trees and rock. Its fourteen different designs include the tree in position five, just after a low volcanic shelf.</p>
-  <p>Each zone has 128 map bytes at <code>$2B00</code>, one per section. The colours come from three more tables. The first gives the sky and water their colours, the second supplies the two bands of clouds, and the third supplies the two shades of the road (<code>$20E8</code>, <code>$20F8</code>, <code>$2108</code>).</p>
+  <p>The <a href="https://plus4world.com/software/Auto_Zone">Plus/4 World gallery</a> groups the zones in fours. The Woods give way to the North Pole in zone 5. Machinery appears in zone 9 and volcanic rock in zone 13. The last zone combines both trees and rock. Its fourteen different designs include the tree in position five, just after a low volcanic shelf.</p>
+  <p>The game stores the sixteen zones in order from <code>$2B00</code>. Each takes 128 bytes, one per section, so zone 2 starts at <code>$2B80</code>. The colours come from three more tables. The first gives the sky and water their colours, the second supplies the two bands of clouds, and the third supplies the two shades of the road (<code>$20E8</code>, <code>$20F8</code>, <code>$2108</code>).</p>
 </section>
 <section id="designs">
   <p class="fig">02 · The 29 designs</p>
@@ -96,7 +96,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div><b id="where"></b><p id="used"></p><p class="az-mono" id="piece"></p><div class="az-tools" id="appearances"></div></div></div>
   <p class="cap">The zone buttons go to the first occurrence in that zone. Design 8 consists of sky, so it makes a gap wherever it appears.</p>
   </div>
-  <p>Each design has fourteen rows of eight squares. The game multiplies the design number by 112 and adds the result to <code>$3350</code>. For design 8 the result is <code>$36D0</code>. Each of its 112 bytes holds $20, the code for sky. That gives the driver 64 dots to cross before the next piece of road appears (<code>$2118</code>, <code>$2128</code>).</p>
+  <p>Each design has fourteen rows of eight squares. The game multiplies the design number by 112 and adds the result to <code>$3350</code>. For design 8 the result is <code>$36D0</code>. Each of its 112 bytes holds $20, the code for sky. Each copy adds 64 dots of open sky (<code>$2118</code>, <code>$2128</code>).</p>
+  <p>Compare <a href="#routes" id="single">position 8 in zone 1</a> with <a href="#routes" id="triple">positions 61 to 63</a>. The first gap is one section wide. At the second spot the game uses design 8 three times in a row, for 192 dots of sky. Every zone has at least one run of two or more empty sections.</p>
 </section>
 <section id="finish">
   <p class="fig">03 · The last four sections</p>
@@ -253,6 +254,13 @@ function mount(m) {
     const b=e.target.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
     slot.value=1+Math.floor(4*y)*33+Math.min(32,Math.floor(33*(1-x)));detail();
   };
+  for(const [id,position] of [['single',8],['triple',62]]){
+    el(id).onclick=()=>{
+      changeZone(0);
+      slot.value=position;
+      detail();
+    };
+  }
   changeZone(0);
 }
 

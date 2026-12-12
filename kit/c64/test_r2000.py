@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('c64_r2000', Path(__file__).with_name('r2000.py'))
 r2000 = importlib.util.module_from_spec(spec)
@@ -105,6 +106,34 @@ class Apply(unittest.TestCase):
         self.assertEqual(len(logged), 5)
         self.assertNotIn(0xC200, [e['arguments'].get('start_address') for e in logged])
         self.assertIn('notes.txt:7: r2000_set_data_type failed', out.getvalue())
+
+    def test_apply_batch_size(self):
+        with patch.object(r2000, 'apply', return_value=0) as apply:
+            for args, size in [([], 200), (['--batch-size', '24'], 24)]:
+                with patch('sys.argv', ['r2000.py', '--apply', 'notes'] + args), self.assertRaises(SystemExit) as rc:
+                    r2000.main()
+                self.assertEqual(rc.exception.code, 0)
+                apply.assert_called_with('notes', None, None, batch=size)
+            apply.reset_mock()
+            for args in [[], ['0'], ['-2'], ['two']]:
+                with patch('sys.argv', ['r2000.py', '--apply', 'notes', '--batch-size'] + args), \
+                        self.assertRaisesRegex(SystemExit, '--batch-size'):
+                    r2000.main()
+            apply.assert_not_called()
+
+    def test_timeout_reports_unlogged_batch_without_retry(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, 'game.json').write_text('{}', encoding='utf-8')
+            f = Path(d, 'work', 'notes.txt')
+            f.parent.mkdir()
+            f.write_text('$1000 first\n$1001 second\n$1002 third\n', encoding='utf-8')
+            with patch.object(r2000, 'make_client') as make:
+                rpc = make.return_value
+                rpc.side_effect = [{'result': text([{'status': 'success', 'result': text('ok')}])}, TimeoutError()]
+                with self.assertRaisesRegex(SystemExit, 'line 2 timed out.*1 earlier.*live project'):
+                    r2000.apply(str(f), d, 'partial.jsonl', batch=1)
+                self.assertEqual(rpc.call_count, 2)
+                self.assertEqual(len((f.parent / 'partial.jsonl').read_text().splitlines()), 1)
 
     def test_a_bad_line_sends_nothing(self):
         with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:

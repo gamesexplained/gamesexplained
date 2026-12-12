@@ -10,7 +10,7 @@ Usage:
   r2000.py <tool> '<json arguments>'          call one tool
   r2000.py --list                             list tools
   r2000.py --replay <annotations.jsonl>       replay a log into a fresh session
-  r2000.py --apply <file>                     apply a file of annotations, one per line:
+  r2000.py --apply <file> [--batch-size N]  apply a file of annotations, one per line:
       $C000 init_screen : clears the screen and sets the border    a label and a line comment
       $C000 init_screen                        a label alone
       $C000 : clears the screen                a line comment alone
@@ -24,6 +24,9 @@ Usage:
     one by one, and each that fails is printed with its line number (its entry, for .json). A file
     that names one label at two addresses, or leaves a comment's type to an address that has both
     kinds, sends nothing: the disassembler would refuse the second label and go on with the rest.
+    The default batch holds 200 calls. On a slow machine, --batch-size 24 sends fewer at once.
+    If a batch times out, check the live project before applying the remaining changes. The
+    disassembler may have made changes that the client could not log.
     A range typed lo_hi_address whose bytes read as side-by-side pointers, the `address` type,
     is sent with a warning that names it (#870)
   r2000.py --seed <codemap.json>              disassemble from every start the code map records
@@ -387,7 +390,10 @@ def split_tables_misread(rpc, calls):
     return out
 
 
-def apply(path, explicit=None, log=None, batch=200):
+DEFAULT_BATCH = 200
+
+
+def apply(path, explicit=None, log=None, batch=DEFAULT_BATCH):
     """Send the file's annotations in batches, log each call that succeeds, and return how many
     failed. Nothing is sent when a line does not parse."""
     gdir = game_dir(explicit)
@@ -410,7 +416,12 @@ def apply(path, explicit=None, log=None, batch=200):
         print(f"{path}:{n}: warning: {msg}")
     for i in range(0, len(calls), batch):
         part = calls[i:i + batch]
-        out = call(rpc, "r2000_batch_execute", {"calls": [c for _, c in part]})
+        try:
+            out = call(rpc, "r2000_batch_execute", {"calls": [c for _, c in part]})
+        except TimeoutError:
+            sys.exit(f"batch from line {part[0][0]} timed out. {done} earlier call(s) were logged. "
+                     "This batch may have changed the project without reaching the log. "
+                     "Check the live project before sending the remaining edits with a smaller --batch-size.")
         try:
             results = json.loads(out)
         except ValueError:
@@ -492,7 +503,17 @@ def main():
     if argv[0] == "--seed":
         sys.exit(1 if seed(argv[1], explicit, log) else 0)
     if argv[0] == "--apply":
-        sys.exit(1 if apply(argv[1], explicit, log) else 0)
+        batch = DEFAULT_BATCH
+        if len(argv) == 4 and argv[2] == "--batch-size":
+            try:
+                batch = int(argv[3])
+            except ValueError:
+                batch = 0
+            if batch < 1:
+                sys.exit("--batch-size must be a positive integer")
+        elif len(argv) != 2:
+            sys.exit("usage: --apply <file> [--batch-size N]")
+        sys.exit(1 if apply(argv[1], explicit, log, batch=batch) else 0)
     rpc = make_client(game_dir(explicit))
     if argv[0] == "--list":
         for t in rpc("tools/list", {})["result"]["tools"]:

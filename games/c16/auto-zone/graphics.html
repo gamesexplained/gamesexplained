@@ -96,11 +96,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Another buggy sits just past the four poses</h2>
   <div class="plate az-side"><canvas id="parts" class="az-picture" style="cursor:crosshair" width="160" height="160" aria-label="The 256 character patterns in number order"></canvas>
   <div><canvas id="cell" class="az-picture" width="8" height="8" style="max-width:104px" aria-label="Selected character enlarged"></canvas>
-  <input id="code" class="az-slider" type="range" min="0" max="255" value="58" aria-label="Character number"><div id="celllink" class="az-mono"></div><p id="bytes" class="az-mono"></p>
+  <input id="code" class="az-slider" type="range" min="0" max="255" value="59" aria-label="Character number"><div id="celllink" class="az-mono"></div><p id="bytes" class="az-mono"></p>
   <canvas class="az-picture" style="max-width:192px" id="extra" width="32" height="16" aria-label="Eight more characters arranged in the same shape as the four buggy poses"></canvas><p class="cap">Codes $5A to $61 in a block of eight.</p></div></div>
   <p>The grid shows the patterns before the first animation, all in the same four colours. Selecting a square shows its eight bytes. In the game the same bits can make a single-colour letter or a multicolour part of a platform, depending on the colour assigned to the square (<code>$1000</code>, <code>$1F3B</code>).</p>
   <p>The four poses occupy codes $3A through $59. The next eight patterns start with another roof at <code>$12D0</code>. The driving loop can select only poses zero to three, so this group falls outside its range.</p>
-  <p>The bonus screen has two sets of letters to choose from too. Four characters at <code>$19E2</code> spell XTRA. The game takes the complete EXTRA! from <code>$2AC0</code> when it draws the prizes.</p>
+  <p>The same thing happens with the lettering on the bonus screen. Four character codes at <code>$19E2</code> spell XTRA. The game starts reading just past them for the bonus heading. It takes the complete EXTRA! from <code>$2AC0</code> when it draws the prizes (<code>$26E3</code>, <code>$26F3</code>).</p>
+  <div class="plate az-pair"><figure><canvas class="az-picture" style="max-width:128px" id="spare" width="32" height="8" aria-label="Spare XTRA"></canvas><figcaption class="cap">The four letters before the heading.</figcaption></figure>
+  <figure><canvas class="az-picture" style="max-width:192px" id="word" width="48" height="8" aria-label="EXTRA!"></canvas><figcaption class="cap">The six characters on the bonus screen.</figcaption></figure></div>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -188,6 +190,7 @@ function mount(m){
   const shape=(ctx,z,first,w,h,x,y,r)=>art.rows(ctx,z,Array.from({length:w*h},(_,i)=>first+i),x,y,w,r);
   const board=context('parts'),original=m.slice(),sheet=zoneArt(original);
   function patterns(){
+    board.clearRect(0,0,board.canvas.width,board.canvas.height);
     for(let i=0;i<256;i++){
       const x=(i%16)*10,y=(i>>4)*10;
       sheet.tile(board,x+1,y+1,i,0x6e,art.colours(0));
@@ -209,17 +212,23 @@ function mount(m){
     const b=e.target.getBoundingClientRect();
     select(Math.floor((e.clientX-b.left)*16/b.width)+16*Math.floor((e.clientY-b.top)*16/b.height));
   };
-  el('code').oninput=()=>select(+el('code').value);select(58);
+  el('code').oninput=()=>select(+el('code').value);select(59);
   shape(context('extra'),0,0x5a,4,2,0,0,7);
+  for(const [id,start,length] of [['spare',0x19e2,4],['word',0x2ac0,6]]){
+    for(let i=0;i<length;i++)sheet.tile(context(id),8*i,0,original[start+i],0x46,[0,0,0]);
+  }
   const top=context('sky'), detail=context('motion');
   let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, ticks=0,passes=0,last=0;
   function paint(){
     const phase=Math.floor(passes/11)%8;
     const c=context('buggy');
     for(let y=0;y<4;y++)for(let i=0;i<11;i++){
-      art.tile(c,i*8-8+phase,8*y,y===3?(i===4?0xf6:0xfc):32,art.sky(0,6+y),art.colours(0));
+      // Repeat the top row of the opening platform as each new column comes in.
+      const col=(i-(passes/88|0))&7;
+      const tile=y===3?m[0x3350+112*25+16+col]:32;
+      art.tile(c,i*8-8+phase,8*y,tile,art.sky(0,5+y),art.colours(0));
     }
-    shape(c,0,58+8*(phase>>1),4,2,24+phase,8,7);
+    shape(c,0,58+8*(phase>>1),4,2,24+phase,8,6);
     if(el('grid').checked) {
       c.strokeStyle='#ffed6f';c.strokeRect(24.5+phase,8.5,31,15);
     }

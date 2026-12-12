@@ -16,7 +16,7 @@ last export, and starts on it; kit/skills/c16/tool-regen2000 has the rest.
   cross_references(addresses, gdir=None) -> {address: [the addresses that refer to it]}
 
 Usage: as kit/c64/r2000.py, whose command line this passes on:
-  r2000.py <tool> '<json arguments>'      r2000.py --apply <file>      r2000.py --list
+  r2000.py <tool> '<json arguments>'      r2000.py --apply <file> [--batch-size N]      r2000.py --list
 """
 import importlib.util, json, os, sys
 

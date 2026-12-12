@@ -1,41 +1,40 @@
-# Auto Zone — kit feedback
-
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
+# Auto Zone on the Commodore 16
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `10-orient`: "Save the hand-over too": I stopped at the stack page jump and saved the unpacked character set before the first animation could move any rows.
+- `20-features`: "See every level running": I drove all sixteen starts, including the last zone where forest and volcanic sections appear together.
+- `60-verify`: "When you measure with breakpoints": I counted the interrupt handler beside the music calls and the road shifts beside the points.
+- `70-minisite`: "Draw from the memory the game draws from": I read the registers as the beam passed each band and checked the whole display against the emulator picture.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/c64/r2000.py` accepts a smaller batch for `--apply` and warns that a timeout can leave edits in the project outside the log. The default remains 200 calls.
+- `kit/c16/r2000.py` shows the option in its usage text because it passes the call to the shared client.
+- `kit/c64/test_r2000.py` checks the default, a smaller batch, bad sizes and a timeout after a logged change. Retrying an uncertain batch might duplicate an edit.
+
+On a busy host the 60-second request timed out while applying a batch
+of 200 calls. The server had already accepted changes. I compared live
+labels and comments with the intended list and sent only outstanding
+changes in groups of 24. A second comparison found every edit in place.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+None.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
+
+## Tools
+
+Ubuntu 24.04.3 LTS on x86_64, Python 3.12.3, g++ 13.3.0 and Node
+20.19.5. The kit build of plus4emu 1.2.11 at 939e652 with the coverage
+patch and without libsndfile passed all 47 emulator checks. A simultaneous
+launch in another checkout changed a log during the footprint test.
+An isolated check on its own port passed. I used regenerator2000 0.9.20,
+Playwright Core 1.63.0 and Chrome for Testing 153.0.8010.12.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Setting the batch size on the command line would have saved the most time when the 200-call request timed out.
