@@ -19,9 +19,9 @@ Read on 12 December 2026.
 | Ten nuggets and false gold | $1EFD and $1823. Five prize sets match the gold art at $2278. |
 | Port 2 or keyboard | $1709–$177A and $1E65. Live matrix tests include plus for up as well as the printed keys. |
 | Four lives and return to entrance | $1F27 and $30AE. Verified retry with both objects gone. |
-| Bats, carts and falling rocks | $1CD3 also selects a moving load shaped like gold. |
+| Bats, carts and falling rocks | $1CD3 also selects a loaded tub. It can kill the miner on returning to room one of mine three. |
 | Water and time | $3014 gives control to $1A1C at expiry. A rising palette boundary accompanies loss of the life from any floor. |
 | Gold 250, fire bucket 100, time × 256, mines × 500 | $186D, $1884, $1B6C and $1670. End tally uses the current sixteen-mine circuit. |
 | High score can fail | $33CD, reproduced with three pairs of scores. |
 | Last mine loops | $2945. Forced clearance gave the first layout and a shorter delay under number 17. |
-| Monitor changes | **Differs**. Live results in cheats.md, including the distinction between $0336 and $0366. |
+| Monitor changes | **Differs**. Clearing $0336 removed the final score pair. Clearing $0366 triggered the complete-mine test. |

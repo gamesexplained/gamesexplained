@@ -20,18 +20,19 @@ async function visit(browser,base,width) {
   await open('how-it-works');
   const original = await canvas('#choice');
   await click('[data-slot="1"]');
-  await shows('#result',/100 points · 10 nuggets/);
+  await shows('#result',/100 points · 10 nuggets.*\$06/);
   assert.notEqual(original,await canvas('#choice'));
   await click('[data-slot="6"]');
   await shows('#result',/250 points · 9 nuggets/);
   await click('#reset');
   assert.equal(original,await canvas('#choice'));
-  for (const id of ['tunes','effects']) {
+  for (const id of ['tunes','effects','trial']) {
     const buttons = page.locator('#'+id+' .tedsnd-bar button');
-    for (const i of [0,1]) {
+    const count = id==='trial' ? 1 : 2;
+    for (let i=0;i<count;i++) {
       await buttons.nth(i).click();
       await page.waitForFunction(id=>document.querySelector('#'+id+' button.on'),id);
-      await buttons.nth(2).click();
+      await buttons.nth(count).click();
     }
   }
   await shows('#contact-result',/Contact/);
@@ -83,6 +84,15 @@ async function visit(browser,base,width) {
   await shows('#info',/Room 12/);
   assert.equal(await page.locator('#atlas button').count(),16);
 
+  await page.goto(base+'/c16/varmit/levels.html?mine=3&room=1#rooms');
+  await page.waitForSelector('#offline',{state:'hidden'});
+  await shows('#info',/Mine 3 · Room 1/);
+  await shows('#where',/Loaded tub at 4, 16/);
+  await page.goto(base+'/c16/varmit/levels.html?mine=1&room=10#rooms');
+  await page.waitForSelector('#offline',{state:'hidden'});
+  await shows('#where',/Bat at 14,/);
+  await click('#next');
+  await shows('#where',/Bat at 14,/);
   await open('graphics');
   const walk = '#cast figure:first-child canvas';
   await page.locator(walk).scrollIntoViewIfNeeded();
@@ -98,6 +108,7 @@ async function visit(browser,base,width) {
   assert.equal(await page.locator('#clocks figure').count(),9);
   await page.locator('#font').scrollIntoViewIfNeeded();
   assert(await page.locator('#signature').evaluate(c=>c.width===64 && c.height===8));
+  assert(await page.locator('#panel').evaluate(c=>c.width===320 && c.height===24));
   assert.deepEqual(errors,[]);
   await page.close();
 }

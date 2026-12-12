@@ -40,9 +40,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .v-demo{grid-template-columns:1.8fr 1fr;align-items:center;gap:24px}
 .v-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .v-pair figure,.v-grid figure,.v-demo figure{margin:0;min-width:0}
-.v-image,.v-art,.v-grid canvas{display:block;background:#080808;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
-.v-art{max-width:640px;margin:auto}
-.v-grid figcaption,.v-key{font-size:14px;text-align:center;margin-top:6px;font-weight:700}
+.v-image,.v-grid canvas{display:block;background:#080808;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
+.v-grid figcaption{font-size:14px;text-align:center;margin-top:6px;font-weight:700}
 .v-grid canvas{aspect-ratio:1.6;object-fit:contain;padding:7%}
 .v-tools{gap:0 12px}
 .v-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0}
@@ -58,8 +57,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .v-row .v-bad{background:#82352c;color:white;border-radius:4px}
 .v-row .v-win{background:#265e4c;color:white;border-radius:4px}
 .v-sky{width:100%;image-rendering:pixelated;display:block}
-.v-dial,.v-coin{image-rendering:pixelated;background:#080808;width:64px;height:auto;border-radius:4px}
-.v-coin{width:40px}
+.v-dial{image-rendering:pixelated;background:#080808;width:64px;height:auto;border-radius:4px}
 .v-table{border-collapse:collapse;width:100%;font-size:15px}
 .v-table th,.v-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line-soft);padding:7px 6px}
 .v-table th{font-weight:700}
@@ -84,13 +82,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
  .v-inline{gap:6px}
  .v-board{padding:10px}
 }
+.v-panel{position:relative}
+.v-panel::before,.v-panel::after{content:"";position:absolute;width:2.5%;height:33.333%;outline:2px solid #e35d3d}
+.v-panel::before{top:33.333%;right:0}
+.v-panel::after{bottom:0;left:0}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1986 · Players</p>
   <h1>Varmit</h1>
-  <p class="sub">The miner takes up six letters of the alphabet that the Commodore 16 draws on screen. His hat can disappear while the letters stay put.</p>
-  <p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+  <p class="sub">The Commodore 16 draws the miner with six characters. His hat can disappear while the character codes stay the same.</p>
+<p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
 </header>
 <main class="wrap">
 <section id="cast-view">
@@ -102,7 +104,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">The game’s animation routines at the opening room’s pace, about 20 updates a second. Each figure stays in place to show what changes. The two crouches each have a single pose.</p>
   </div>
   <p>The miner on screen is a rectangle of six character codes. To take a step, the game replaces the pictures for all six codes at <code>$22E8</code>. The same codes now show the other leg forward. Walking changes the picture every third update. On a ladder the game brings the next change forward to the very next update.</p>
-  <p>The bat needs three characters for its wings. The cart occupies six. A moving load of gold and a rock use four each. The game changes all four pictures together at <code>$1AA6</code>, even in rooms where the miner can see only one of them.</p>
+  <p>The bat needs three characters for its wings. The cart occupies six. A loaded tub and a rock use four each. The tub resembles a nugget but costs the miner a life if he touches it. The game changes all four pictures together at <code>$1AA6</code>, even in rooms where the miner can see only one of them.</p>
 </section>
 <section id="prizes-view">
   <p class="fig">02 · The sixteen prizes</p>
@@ -136,7 +138,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <p class="cap">The 256 pictures at <code>$2000</code> before the miner takes a step. Each pair of bits makes a wide dot in one of four colours. The sheet uses the colours above the water.</p>
   </div>
-  <p>The computer stores forty characters per line and hides the first and last behind the border. The score panel takes advantage of those hidden edges. Its 78 cells begin one place in from the left. The copy at <code>$2AC0</code> takes 80 bytes, including two addresses from the pickup table. The extra pictures land under the border, at the right of the second row and the left of the third.</p>
+</section>
+<section id="panel-view">
+  <p class="fig">05 · Behind the border</p>
+  <h2 class="t">Two pictures slip past the end of the score panel</h2>
+  <div class="plate">
+    <div class="v-panel"><canvas id="panel" class="v-image" aria-label="The top three rows with an extra picture at the right of row two and the left of row three"></canvas></div>
+    <p class="cap">The first three rows just after the game copies the panel. Here all forty columns are visible. The outlines mark the two extra characters that the border normally hides.</p>
+  </div>
+  <p>The score panel starts one place in from the left. Its 78 characters fill the rest of the first row and all but the last place in the second. The copy at <code>$2AC0</code> takes 80 bytes. The two extra bytes, <code>$99</code> and <code>$AD</code>, belong to the table of pickup positions at <code>$3540</code>.</p>
+  <p>On screen those numbers pick out two small pieces of scenery. The first lands at the right edge of the second row and the second at the left edge of the third. Varmit covers both columns with the border.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -187,12 +198,6 @@ function opening(ram) {
   return m;
 }
 
-function advance({m, cpu, run}) {
-  cpu.call(0x11b1);
-  cpu.call(0x1100);
-  run(0x305c,0x3068);
-}
-
 function picture(m, split = 184) {
   const ted = new Uint8Array(32);
   ted[6] = 0x1b;
@@ -207,43 +212,10 @@ function picture(m, split = 184) {
     {mem:m, ted:water, y0:split, y1:199}], {size:0x4000});
 }
 
-function collect(state, slot) {
-  const {m,cpu} = state;
-  m[0x36d] = slot % 2 ? 9 : 29;
-  m[0x36e] = 9 + 6 * Math.floor((slot-1)/2);
-  cpu.call(0x1823);
-  m[0xd8] = 4;
-  m[0xd9] = 12;
-  cpu.call(0x2acf, {x:0});
-  cpu.call(0x2b4d);
-  return {points:decimal(m,0x334), left:m[0x366]};
-}
-
 function decimal(m,a) {
   return parseInt(Array.from(m.slice(a,a+3), x => x.toString(16).padStart(2,'0')).join(''),10);
 }
 
-function record(ram,points,top) {
-  const {m,run} = machine(ram);
-  const digits = value => String(value).padStart(6,'0').match(/../g).map(s=>parseInt(s,16));
-  m.set(digits(points),0x334);
-  m.set(digits(top),0x337);
-  run(0x33cd,0x2b05);
-  return decimal(m,0x337);
-}
-function encounter(ram, column, crouch) {
-  const {m,cpu,run} = room(ram,0,0);
-  m[0x36d] = 16;
-  m[0xe8] = 255;
-  if (crouch) run(0x177e,0x3014);
-  cpu.call(0x2a4c, {y:0x5d});
-  cpu.call(0x2da6, {x:3,y:0x5d});
-  m[0x39d] = column;
-  m[0x3a3] = 2;
-  run(0x1c27,0x3068);
-  cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
-  return {m, hit:cpu.pc===0x19a4};
-}
 // end of varmit
 
 const el = id => document.getElementById(id);
@@ -268,25 +240,14 @@ function entry(parent, label) {
   el(parent).append(fig);
   return canvas;
 }
-function pick(id, label, count, initial, change) {
-  const sel = el(id);
-  for (let n=0;n<count;n++) sel.add(new Option(label+' '+(n+1),n));
-  sel.selectedIndex = initial;
-  sel.onchange = change;
-  for (const btn of sel.parentNode.querySelectorAll('button')) btn.onclick = () => {
-    sel.selectedIndex = (sel.selectedIndex + Number(btn.dataset.step) + count)%count;
-    change();
-  };
-  return sel;
-}
-function hex(b) { return '$'+b.toString(16).toUpperCase().padStart(2,'0'); }
+
 
 async function display() {
   if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
   const {ram} = await C16.load('listing.json');
   el('offline').hidden = true;
   const {m,cpu,run} = machine(ram);
-  const cast = ['Walk left','Walk right','Climb','Crouch left','Crouch right','Bat','Moving load','Rock','Cart'];
+  const cast = ['Walk left','Walk right','Climb','Crouch left','Crouch right','Bat','Loaded tub','Rock','Cart'];
   const cards = cast.map(name=>entry('cast',name));
   let phase = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function showCast() {
@@ -323,6 +284,14 @@ async function display() {
   font.fill(0x6f,0x800,0xbe8);
   for (let i=0;i<256;i++) font[0xc01+(i>>4)*40+(i&15)] = i;
   paint(el('font'),picture(font),8,0,128,128);
+  const panel = machine(ram);
+  panel.m.fill(0x6f,0x800,0xbe8);
+  panel.m.fill(0x20,0xc00,0xfe8);
+  panel.run(0x2abe,0x2ac9);
+  const wide = new Uint8Array(32);
+  wide.set([0x1b,0x98],6);
+  wide.set([0x20,0x08,0,0x08,0x48],0x13);
+  paint(el('panel'),C16.render(panel.m,wide),0,0,320,24);
   const title = ram.slice();
   title.fill(0x6f,0x800,0xbe8);
   title.fill(0x67,0x801,0x80a);

@@ -211,4 +211,32 @@ explains the boundary. This was a sample, with a full audit outstanding.
   index set to zero and countdown one. The two isolated pickup effects
   matched 252 and 76 pitch writes after folding DEC to its final write
   as in the capture. The player spaces effects by 20 updates a second.
-  The checks render all four choices and test the samples for sound.
+  The checks render all five choices and test the samples for sound.
+
+- The 98 bytes between the end of the play notes and the title
+  melody divide into 49 plausible lengths at $2D08 (782 ticks) and
+  49 pitch indices at $2D39 (3–13). Live read checkpoints across
+  $2D08–$2D69 saw zero data reads in 1,100 frames of title or
+  1,550 of play. The title and play controls recorded 60 and 162
+  reads of their respective tables. For the reconstruction, keeping
+  the title's envelope and $2D pages, set $2BAE = $08, $2BB4 = $39,
+  $2BCF = 49 decimal, $036B = 1, $036C = 0. One loop on the kit
+  CPU matched 978 voice-one and volume writes in plus4emu. The
+  intended pairing and purpose are unknown.
+- In a mine-three trial, two left polls then one right poll from
+  the entrance reached room one through $2F00. The middle mask was
+  $02, the tile $69, X = 4 and the offset one (row 14). Placing
+  the miner at (4,15) and entering $1DA8 reached $19A4. The other
+  direction of entry gives row 16 on the first step in the viewer.
+  Mine one, room ten has the middle bat on path two at column 14.
+- For a controlled test of event order, I selected mine one, room
+  eight through $2F14 from the room to its right. After eight steps
+  the bottom bat was at (8,21). Setting the miner to (9,21) and
+  $0366 to one before the next poll gave 250 points, zero targets
+  and a collision at $19A4 with the bat at (9,21). The retry at
+  $3000 showed three lives, zero targets and clock hand zero. The
+  following update reached $1B08. This tests ordering in a prepared
+  position. A route to that exact last pickup is still unknown.
+- The panel preview runs $2ABE through the copy loop and stops before
+  $2AC9. $FF07 is shown with the 40-column bit set to expose $99
+  at $0C4F and $AD at $0C50. Normal play uses $90, hiding both.

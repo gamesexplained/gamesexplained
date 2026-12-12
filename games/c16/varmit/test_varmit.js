@@ -1,6 +1,7 @@
 'use strict';
 // Run from the listing. The reference hashes are from plus4emu on the PAL 16 KB
-// machine, see facts.md. The two-game route compares polls and positions at each
+// machine, see facts.md. The fifth sound uses the trial pairing at $2D08/$2D39.
+// The two-game route compares polls and positions at each
 // death with the emulator, including the final comparison after the mine bonus.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -8,9 +9,13 @@ const {game} = require('../../../kit/scripts/port_check');
 const g = game(__dirname);
 g.lib('cpu6502','c16','ted-sound');
 g.sameBlock('varmit');
-const {machine,opening,room,advance,collect,picture,record,decimal,encounter} =
-  g.run('how-it-works.html','varmit','machine','opening','room','advance','collect','picture','record','decimal','encounter');
-const {soundTracks} = Function('machine',g.block('how-it-works.html','sound').text+'\nreturn {soundTracks}')(machine);
+const model = g.run('how-it-works.html','varmit','machine','opening','room','picture','decimal');
+Object.assign(globalThis,model);
+const {machine,opening,room,picture,decimal} = model;
+const {collect,encounter} = g.run('how-it-works.html','experiment','collect','encounter');
+const {advance} = g.run('levels.html','experiment','advance');
+const {record} = g.run('discoveries.html','experiment','record');
+const {soundTracks} = g.run('how-it-works.html','sound','soundTracks');
 const ram = g.listing().ram;
 const hash = data => crypto.createHash('sha256').update(Buffer.from(data)).digest('hex');
 assert.equal(hash(C16.rgba(picture(opening(ram)))),
@@ -79,6 +84,20 @@ assert.equal(record(ram,10000,9999),9999);
 assert.equal(record(ram,1300,1050),1050);
 assert.equal(record(ram,1350,1050),1350);
 
+// A visit through a door switches on the hazards that the greeting omitted.
+const tub = room(ram,2,0);
+advance(tub);
+assert.deepEqual([tub.m[0x3aa],tub.m[0x39e],tub.m[0x3a4]+13],[0x69,4,16]);
+const edge = room(ram,0,7);
+for (let i=0;i<8;i++) advance(edge);
+edge.m[0x36d]=9;
+edge.m[0x36e]=21;
+edge.m[0x366]=1;
+edge.m[0xe8]=255;
+edge.cpu.pc=0x3014;
+edge.cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+assert.deepEqual([edge.cpu.pc,decimal(edge.m,0x334),edge.m[0x366]],[0x19a4,250,0]);
+
 // Enter at the title's start action. Skip the greeting and delay loops, and
 // supply the result of the ROM scan at each $3000. All movement, contact,
 // retry, scoring and TOP decisions run as stored, across both games.
@@ -119,14 +138,15 @@ const expected = [
   '8de99b715ae39d7db2206e63141e911a0223d54f59c9cd6b88af202c70de55b5',
   '47eada7da5f83f68022da5a172ab32b3243b4e7f8217be3771d36e2f76ad65b2',
   '286a99619dfe909275b2aadce104f97af1174d8c7b75c107d631175c4cfcffaf',
-  '0b585d075b645cd828cf99f64878287487f85dc39637e6c0ab857d885477dedd'
+  '0b585d075b645cd828cf99f64878287487f85dc39637e6c0ab857d885477dedd',
+  'b076513f5ff7a987c30e0f33a3120cfdd70bde37f5a84436d070ef24dc3c58d9'
 ];
-soundTracks(ram).forEach(({log,name},i)=>{
+soundTracks(ram,machine).forEach(({log,name},i)=>{
   let writes = log.writes;
-  if (i>=2) writes = writes.filter((w,j)=>j && (j<=2 || j%2===0 || j>=log.writes.length-2));
-  else assert.equal(log.end/log.frame,[1088,1536][i]);
+  if (i===2 || i===3) writes = writes.filter((w,j)=>j && (j<=2 || j%2===0 || j>=log.writes.length-2));
+  else assert.equal(log.end/log.frame,[1088,1536,0,0,782][i]);
   assert.equal(hash(writes.flatMap(w=>[w[1]&255,w[2]])),expected[i],name);
   const samples = TEDSound.render(log,22050);
   assert(samples.some(x=>Math.abs(x)>0.01),name);
 });
-console.log('OK - Varmit, 256 rooms, '+paths+' hazard positions, contact, TOP, both games, opening pixels and four sounds');
+console.log('OK - Varmit, 256 rooms, '+paths+' hazard positions, contact, TOP, both games, opening pixels and five sounds');

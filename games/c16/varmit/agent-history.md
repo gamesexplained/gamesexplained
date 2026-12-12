@@ -21,3 +21,32 @@ the first score a final pair of 50, so the game kept it against 1,300.
 Rebuilding the opening through the ordinary room setup also put a bat
 over the miner. An edge crossing enabled it. Skipping that setup at the
 entrance, as the welcome does, gave the same pixels as plus4emu.
+
+The unselected interval between the two tunes divides exactly in
+half. I tested a pairing on the title driver, then counted reads of
+that interval with the ordinary title and play settings. The fifth
+sound on the page is an experiment. Its register writes match the
+same setup on the live machine. I used a separate section so it
+cannot be mistaken for music heard in play.
+
+## Reader review
+
+A separate gpt-6.3-astra reader exercised the pages on desktop and
+phone layouts. I accepted each finding. The extra loaded tub on
+returning to mine three was confirmed in plus4emu. It now has one
+name across the site and a link straight to the room. A second link
+shows the fixed bat. The room viewer now says explicitly when its
+pictures apply. Collecting a load shows the updated byte.
+
+I traced the suggested last-nugget contact case through loss of life,
+the restart and the clock bonus. The explanation describes that order.
+Discoveries now gives the pairwise reason for a rejected record, and
+the published monitor address beside this version's actual test. A
+wide view on Graphics shows the two stray screen codes outside the
+visible columns. No review finding was set aside.
+
+Chromium checked the built pages at both widths. The sound tests
+compare the writes and render samples, without judging timbre by ear.
+The temporary screenshots for the review live in the first commit
+only. The two Plus/4 World pictures used to compare title and play
+stay in the private work directory.

@@ -13,6 +13,9 @@ None. The Linux tools ran on Ubuntu 24.04 x86_64. Regenerator2000
 0.9.20 timed out in a batch over the local connection. Importing the
 saved annotations, starting the server on that project and exporting
 again preserved them. The three smaller corrections went through live.
+The example for an existing cache in START.md gives a work-relative
+snapshot. From the repository root, listing.py needed the full path
+under the game folder, as in orientation.md.
 
 ## Candidates
 
@@ -23,7 +26,7 @@ promising a map of the starting state.
 
 ## Maintainer asks
 
-None.
+- #1078: Show which edits to check when a batch of annotations times out.
 
 ## What cost the most time
 
