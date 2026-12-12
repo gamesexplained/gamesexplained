@@ -1,0 +1,262 @@
+<!-- template-head -->
+.at-map{display:block;width:100%;max-width:768px;height:auto;image-rendering:pixelated;border-radius:4px;background:#0000d7}
+.at-scroll{overflow-x:auto}
+.at-scroll .at-map{min-width:560px}
+.at-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.at-key li{display:flex;align-items:center;gap:6px}
+.at-key canvas{width:18px;height:18px}
+.at-sizes{display:flex;flex-direction:column;gap:14px}
+.at-sizes div{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.at-sizes span{font-size:13px;color:var(--ink-soft);width:100%}
+.at-sizes canvas{image-rendering:pixelated;display:block;border-radius:2px}
+.at-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.at-count{font-family:var(--fm);font-size:13px;color:var(--ink-mute)}
+.at-screen{display:block;width:100%;max-width:576px;height:auto;image-rendering:pixelated;border-radius:4px}
+.at-mem{display:block;width:100%;max-width:576px;height:18px;margin:10px 0 0;border-radius:3px}
+.at-slider{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:14px;color:var(--ink-soft)}
+.at-slider input{flex:1;max-width:420px}
+.at-pic{image-rendering:pixelated;display:block}
+.at-pics{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+.at-pics figure{margin:0}
+.at-pics figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;max-width:220px}
+table.at-t{border-collapse:collapse;font-size:15px;margin:10px 0 0}
+table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px 14px 6px 0;text-align:left;vertical-align:top}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The routine that shares the world between the two sides measures every distance but the first from a point inside the game's own code.</p>
+</header>
+<main class="wrap">
+<section id="enemy-half">
+  <p class="fig">01 · The war's first move</p>
+  <h2 class="t">Bug: the enemy gets the eight bases farthest from the player's first base</h2>
+  <p class="lede">At the start of a war the game hands half of each kind of object to the enemy. It was written to give the enemy the objects that lie farthest out. Because of a bug, it gives the enemy the half that lies farthest from one object of each kind: the first one placed.</p>
+  <div class="plate">
+    <div class="at-row">
+      <button type="button" id="roll">New war</button>
+      <button type="button" id="asIs" aria-pressed="true">What the game does</button>
+      <button type="button" id="asMeant" aria-pressed="false">What the code meant</button>
+      <label>Lines from the first <select id="kind"></select></label>
+    </div>
+    <div class="at-scroll"><canvas class="at-map" id="map" width="768" height="384" role="img" aria-label="A war's world, with the two sides' objects"></canvas></div>
+    <ul class="at-key" id="key"></ul>
+    <p class="at-count" id="count" aria-live="polite"></p>
+    <p class="cap" id="cap">A war built by the game's own routines (<code>$876C</code>), white for the player's side and red for the enemy's. The chosen kind is drawn large, with its first object ringed in yellow and a line from it to each of the others, the short way round the world. What the code meant shows the sides that the totals would have given if each had been measured from its own object, and the orange rings mark the objects that change sides between the two.</p>
+  </div>
+  <p>The routine at <code>$89A0</code> works on one kind at a time: 16 bases, 16 land forces, 16 sea forces, 8 communications bases, and 8 factories. For each object it adds up the distances from that object to every object of its kind. Then it gives the enemy the half with the largest totals, the objects that lie farthest out from the rest.</p>
+  <p>The distances come from <code>$B976</code>. That routine takes its four coordinates from the stack, so it first takes its own return address off the stack and keeps it in the IX register, and it returns with a jump through IX. The loop at <code>$89A0</code> also keeps the object whose total it is adding up in IX. After the first distance, IX holds the return address <code>$89E3</code>, and the loop reads the object's coordinates from the bytes of code there: a point at Y 33,115 and X 6,538, far outside a world 2,048 units wide and 1,024 deep. The world wraps round, and the distance routine folds a difference round it by testing a single bit, which works for any two points inside the world. For this point it fails, so the point stays far from everything.</p>
+  <p>Each total therefore has one true distance in it, from the object to the first object of its kind. The rest of the total is the same for every object: the distances from that point in the code to the other objects. The enemy gets the half farthest from the kind's first object, and the first object itself, at a distance of 0, stays with the player. The ATF takes off from the player's first base, which is the first base placed. The enemy's eight bases are the eight farthest from where the player starts, so the two sides' bases face each other across the map. The other kinds are split the same way round their own first objects, which can lie anywhere, so the player's land forces, for example, gather round some other point.</p>
+  <p>The totals are 16-bit numbers, and the distances from the point in the code are large, so a total can pass 65,535 and start again from 0, which changes the order. About one war in 140 splits its bases another way, and about one in 500 gives the first base to the enemy. The ATF then takes off from the first of the player's bases in the table instead.</p>
+</section>
+<section id="factories">
+  <p class="fig">02 · Factories</p>
+  <h2 class="t">Secret: every war starts with its factories at least 100 units from the comms bases</h2>
+  <p class="lede">Each object goes at least 100 units from the others of its kind. The factories also keep 100 units from every communications base, so the two kinds never stand together at the start of a war.</p>
+  <div class="plate">
+    <div class="at-row"><button type="button" id="facRoll">New war</button></div>
+    <div class="at-scroll"><canvas class="at-map" id="facMap" width="768" height="384" role="img" aria-label="A war's factories and communications bases, with the area within 100 units of each factory outlined"></canvas></div>
+    <p class="at-count" id="facCount" aria-live="polite"></p>
+    <p class="cap">The factories (crosses) and communications bases (circles) of a war built by the game's own routines. The light area round each factory is within 100 units of it, by the game's measure of distance (<code>$B976</code>).</p>
+  </div>
+  <p>Before it places a kind, <code>$876C</code> stores the address of the kind's first slot at <code>$8947</code>, and <code>$8900</code> then checks the 16 slots from there. It skips the store for the factories, the last kind. Their check starts at the communications bases' first slot, and its 16 slots hold the 8 communications bases and the 8 factories. A factory needs to be 100 units from all of them. Had the store been made, the check would have read 8 slots past the end of the table, where the war's counts and the game's code lie.</p>
+  <p>Factories built later in the war are placed by another routine (<code>$7EFE</code>), which keeps every new object 8 units from any other.</p>
+</section>
+<section id="wipe">
+  <p class="fig">03 · The security check</p>
+  <h2 class="t">Secret: three wrong security codes make the game write over all of its memory</h2>
+  <p class="lede">The game asks for a code from the sheet in the box before it starts. After the third wrong answer it shows no message. It writes the same two bytes over the whole of its memory, and the Spectrum stops until it is switched off.</p>
+  <div class="plate">
+    <canvas class="at-screen" id="screen" width="320" height="224" role="img" aria-label="The Spectrum's screen as the stack runs down through it"></canvas>
+    <canvas class="at-mem" id="mem" width="576" height="18" role="img" aria-label="The 64 KB of memory, with the part written so far"></canvas>
+    <div class="at-slider"><label for="sp">The stack pointer</label><input type="range" id="sp" min="0" max="1000" value="0"><code id="spOut">$FFEC</code></div>
+    <p class="cap">The loading picture, which is on the screen while the game asks for its code, as the calls write <code>$EF</code> <code>$FF</code> into every pair of bytes from the stack pointer up. The bar is the 64 KB of memory, <code>$0000</code> on the left: the ROM in grey, and the bytes written so far in red. The stack reaches the screen last, the colours first and then the picture, from the foot up.</p>
+  </div>
+  <p>Before it asks, the check pushes two words that leave the bytes <code>$C4</code> <code>$EC</code> <code>$FF</code> at <code>$FFEC</code>, the instruction CALL NZ,$FFEC: a call to itself. After the third wrong answer the check jumps there (<code>$E931</code>), with the interrupts off. Each call pushes its return address, <code>$FFEF</code>, two bytes lower than the last, and calls itself again, 17 T-states a call. The stack runs down through the game, over the screen's colours and pixels, and through the ROM, whose bytes it cannot change. In about a sixth of a second it wraps round to the top of memory and writes over the CALL's own address.</p>
+  <p>The next call then goes to <code>$EFEC</code>, into the bytes the stack has written, and from there the processor runs into the ROM's routines. It ends up going round a loop in the ROM with the interrupts still off, and the Spectrum stays like that until it is switched off. The memory from <code>$4000</code> up holds <code>$EF</code> <code>$FF</code> over and over. On the screen those bytes are bright white and cyan, and they are set to flash, so every other column of the screen flashes between white and cyan. The Play tab answers three wrong codes the same way.</p>
+</section>
+<section id="hold">
+  <p class="fig">04 · Keys</p>
+  <h2 class="t">Secret: H holds the game, a key the instructions leave out</h2>
+  <p class="lede">Pressing H in flight shows HOLD MODE ENGAGED and stops the game until H is pressed again.</p>
+  <p>The routine at <code>$8702</code> silences the sound, prints the message, and waits for H to be let go, pressed, and let go again. It then clears the message and starts the engine's sound again. The flight loop checks for H once each time round.</p>
+</section>
+<section id="restart">
+  <p class="fig">05 · Keys</p>
+  <h2 class="t">Secret: twelve keys held together start the program again</h2>
+  <p class="lede">Holding CAPS SHIFT, SPACE and all ten digit keys for about half a second takes the game back to its start, whatever it was doing.</p>
+  <p>The interrupt that runs 50 times a second (<code>$831F</code>) reads those twelve keys every time. When all twelve are down it counts, and after 24 interrupts in a row it puts the stack back at its start and jumps to the program's first instruction at <code>$8000</code>. The Play tab does the same, on a keyboard that can report twelve keys held at once. Many computer keyboards cannot.</p>
+</section>
+<section id="noise">
+  <p class="fig">06 · Sound</p>
+  <h2 class="t">Secret: an unused sound effect plays the Spectrum's ROM as noise</h2>
+  <p class="lede">The game keeps a sound routine that it never calls. It sends one bit of each of the first 4,096 bytes of the Spectrum's ROM to the speaker.</p>
+  <div class="plate">
+    <div class="at-row"><button type="button" id="playNoise">▶ Play the unused noise</button><span class="at-count" id="noiseLen"></span></div>
+    <p class="cap">The routine at <code>$CA9A</code>, played through the site's model of the beeper. The bits are bit 0 of the first 4,096 bytes of the original Sinclair 48K ROM, <code>$0000</code>-<code>$0FFF</code>.</p>
+  </div>
+  <p>The routine at <code>$CA9A</code> walks through the ROM from address 0, and each byte's lowest bit sets the speaker. Between two bytes it waits four times the address's high byte turns of a loop. The first 256 bytes have a high byte of 0, which the loop counts as 256, so they play slowest, at about a thousand bits a second. The next 256 bytes play fastest, and each block of 256 after that is a little slower. The whole sound lasts about four fifths of a second.</p>
+  <p>The sound of a missile's launch is made from the same 4 KB of the ROM. That routine mixes each byte into a running value and sends one bit of the value to the speaker (<a href="index.html#sound">How it works</a>).</p>
+</section>
+<section id="unused">
+  <p class="fig">07 · Left in the game</p>
+  <h2 class="t">Secret: routines and a picture that the game never uses</h2>
+  <p class="lede">Six routines, some pieces of code and one small picture are in the game's memory, and the game never reaches any of them. Every call and jump in the program goes elsewhere, and every table of pictures passes over the picture.</p>
+  <table class="at-t">
+    <tr><th>Where</th><th>What it is</th></tr>
+    <tr><td><code>$81CA</code></td><td>A routine that works out the address in the view's buffer of a line and a pixel column.</td></tr>
+    <tr><td><code>$B4DD</code></td><td>A routine that would make an object the database's target and test whether the player knows about it.</td></tr>
+    <tr><td><code>$C933</code></td><td>A way into the routine that counts the war's losses, which would count a gain instead, in the byte beside each loss.</td></tr>
+    <tr><td><code>$EA70</code></td><td>Two routines that fill memory 32 bytes at a time by pushing with the stack, from the library the security check was built with.</td></tr>
+    <tr><td><code>$EAFA</code></td><td>A routine from the same library that prints a line of text with a solid line above and below it.</td></tr>
+    <tr><td><code>$EF00</code></td><td>A routine of 29 bytes that sets the stack, calls <code>$19F4</code>, copies eight lines of 9 bytes from <code>$3A00</code> to the bottom left of the screen, and jumps to <code>$3900</code>. On a Spectrum all three addresses are in the ROM.</td></tr>
+    <tr><td><code>$DFCA</code></td><td>54 bytes of pieces of code like the loader's checksum at <code>$E0EA</code>.</td></tr>
+    <tr><td><code>$DB3C</code></td><td>A picture one byte wide and four lines high, which every table of pictures passes over. It lies just before the sea force's pictures, and it fits their list as its farthest size (below).</td></tr>
+  </table>
+  <div class="plate">
+    <div class="at-sizes" id="sizes"></div>
+    <p class="cap">The pictures for six distances, far to near, as the tables at <code>$D995</code> and <code>$D9A1</code> list them, drawn at the same scale. The land force's list, like every other kind's, has five sizes with the nearest in the last two places. The sea force's has four, with the nearest in the last three. With <code>$DB3C</code> in front, the sea force's list follows the same pattern as the others.</p>
+  </div>
+</section>
+</main>
+<!-- template-foot -->
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<!-- port: src/core.js src/g-maths.js src/g-view.js src/g-panel.js src/g-war.js page/pages.js -->
+<script type="application/json" id="at-rombits">
+<!-- data: rombits -->
+</script>
+<script>
+// end of the port's blocks
+(function () {
+  if (typeof Spectrum === 'undefined') { document.getElementById('cap').textContent = 'This page needs the site\'s Spectrum script, which did not load.'; return; }
+  const A = ATPages, S = 6;
+  let L = null;
+  // ---- 01: the war, as the game shares it out and as the code meant to
+  const map = document.getElementById('map'), ctx = map.getContext('2d'), count = document.getElementById('count');
+  const kindSel = document.getElementById('kind'), asIs = document.getElementById('asIs'), asMeant = document.getElementById('asMeant');
+  A.KINDS.forEach((k, i) => { const o = document.createElement('option'); o.value = i; o.textContent = k; kindSel.appendChild(o); });
+  let m = null, meant = null, showMeant = false;
+  const CHANGES = '#ff9a00';
+  function draw() {
+    if (!m) return;
+    const list = A.objects(m.M), k = +kindSel.value, own = list.filter(b => b.kind === k);
+    const diff = new Set(own.filter(b => b.enemy !== meant.has(b.i)).map(b => b.i));
+    A.drawWorld(ctx, m.M, S, { split: k, sides: showMeant ? meant : null, rings: [[diff, CHANGES]] });
+    count.textContent = A.PLURAL[k][0].toUpperCase() + A.PLURAL[k].slice(1) + ': ' + diff.size + ' of ' + own.length + ' would change sides if the code worked as meant. The first ' + A.KINDS[k] + ' is ' +
+      ((showMeant ? meant.has(own[0].i) : own[0].enemy) ? 'the enemy\'s.' : 'the player\'s.');
+  }
+  // the key: each kind's mark, the sides, and the rings
+  const keyItem = (paint, label) => {
+    const li = document.createElement('li'), c = document.createElement('canvas'); c.width = 36; c.height = 36;
+    const x = c.getContext('2d'); x.lineWidth = 2; paint(x); li.append(c, label); document.getElementById('key').appendChild(li);
+  };
+  A.KINDS.forEach((k, i) => keyItem(x => { x.fillStyle = A.FRIEND; x.strokeStyle = '#000'; A.mark(x, i, 18, 18, 11); }, k));
+  keyItem(x => { x.fillStyle = A.FRIEND; x.fillRect(4, 4, 28, 28); x.strokeRect(4, 4, 28, 28); }, 'the player\'s side');
+  keyItem(x => { x.fillStyle = A.FOE; x.fillRect(4, 4, 28, 28); x.strokeRect(4, 4, 28, 28); }, 'the enemy\'s side');
+  keyItem(x => A.ring(x, 18, 18, 13, '#ffd700', 4), 'the kind\'s first object');
+  keyItem(x => A.ring(x, 18, 18, 13, CHANGES, 4), 'changes sides as meant');
+  function roll(seed) {
+    m = A.machine(L);
+    m.M[0xF167] = seed & 255; m.M[0xF168] = (seed >> 8) & 255;
+    m.P.new_war({});
+    meant = A.meantSides(m);
+    draw();
+  }
+
+  // ---- 02: the factories and the communications bases, with 100 units round each factory
+  const facMap = document.getElementById('facMap'), fctx = facMap.getContext('2d');
+  function facRoll(seed) {
+    const f = A.machine(L), { M, P } = f;
+    M[0xF167] = seed & 255; M[0xF168] = (seed >> 8) & 255;
+    P.new_war({});
+    const list = A.objects(M).filter(b => b.kind >= 3);
+    A.drawWorld(fctx, M, S, { objects: list });
+    // the area within 100 of each factory, cell by cell, outlined
+    const w = a => M[a] | M[a + 1] << 8;
+    fctx.fillStyle = 'rgba(255,255,255,0.28)';
+    let nearest = 1e9;
+    for (const b of list.filter(b => b.kind === 4)) {
+      for (let r = 0; r < 64; r++) for (let c = 0; c < 128; c++) {
+        const y = 1023 - (r * 16 + 8), x = c * 16 + 8;
+        if (P.distance({ args: [b.y, y, b.x, x] }).hl < 100) fctx.fillRect(c * S, r * S, S, S);
+      }
+      for (const o of list.filter(o => o.kind === 3)) nearest = Math.min(nearest, P.distance({ args: [b.y, o.y, b.x, o.x] }).hl);
+    }
+    A.drawWorld(fctx, M, S, { objects: list, noMap: true });
+    document.getElementById('facCount').textContent = 'In this war the nearest communications base to any factory is ' + nearest + ' units away.';
+    void w;
+  }
+  document.getElementById('facRoll').addEventListener('click', () => facRoll((Math.random() * 65536) | 0));
+  document.getElementById('roll').addEventListener('click', () => roll((Math.random() * 65536) | 0));
+  const choose = v => { showMeant = v; asIs.setAttribute('aria-pressed', String(!v)); asMeant.setAttribute('aria-pressed', String(v)); draw(); };
+  asIs.addEventListener('click', () => choose(false));
+  asMeant.addEventListener('click', () => choose(true));
+  kindSel.addEventListener('change', draw);
+
+  // ---- 03: the stack running down through memory: every pair of bytes from the stack pointer up
+  // to $FFEB holds $EF $FF; the ROM's bytes stay
+  const screen = document.getElementById('screen'), memBar = document.getElementById('mem');
+  const sp = document.getElementById('sp'), spOut = document.getElementById('spOut');
+  let wiped = null, phase = 0;
+  // the slider runs the stack pointer from $FFEC down to $4000, where the writes end; below it lies
+  // the ROM, which they leave as it is
+  function wipe() {
+    if (!L) return;
+    const at = (0xFFEC - Math.round((0xFFEC - 0x4000) / 2 * (+sp.value / 1000)) * 2) & 0xFFFF;
+    spOut.textContent = '$' + at.toString(16).toUpperCase().padStart(4, '0');
+    wiped = L.ram.slice();
+    for (let a = at; a < 0xFFEC; a += 2) { wiped[a] = 0xEF; wiped[a + 1] = 0xFF; }
+    paint();
+    const x = memBar.getContext('2d'), W = memBar.width, H = memBar.height, px = a => a / 0x10000 * W;
+    x.fillStyle = '#2a2a33'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#8a8a96'; x.fillRect(0, 0, px(0x4000), H);
+    x.fillStyle = '#d70000'; x.fillRect(px(at), 0, px(0xFFEC) - px(at), H);
+    x.fillStyle = '#d7d7d7'; x.fillRect(px(0x4000), H - 4, px(0x5B00) - px(0x4000), 4);
+  }
+  // the ULA swaps a flashing cell's ink and paper every 16 frames
+  function paint() { if (wiped) Spectrum.paintScreen(screen, wiped, { borderColour: 0, border: 32, phase }); }
+  setInterval(() => { phase ^= 1; if (wiped && wiped[0x5AFE] === 0xEF) paint(); }, 320);
+  sp.addEventListener('input', wipe);
+
+  // ---- 06: the unused noise
+  const bits = Spectrum.unbase64(JSON.parse(document.getElementById('at-rombits').textContent));
+  const noiseBtn = document.getElementById('playNoise'), noiseLen = document.getElementById('noiseLen');
+  let noisePlaying = false;
+  noiseBtn.addEventListener('click', () => {
+    if (typeof SpectrumAY === 'undefined' || !bits) { noiseLen.textContent = 'The site\'s sound script did not load.'; return; }
+    if (noisePlaying) { A.stop(); noisePlaying = false; noiseBtn.textContent = '▶ Play the unused noise'; return; }
+    const n = A.unusedNoise(bits, 0);
+    const secs = A.play(rate => A.renderEdges(n.edges, rate), () => { noisePlaying = false; noiseBtn.textContent = '▶ Play the unused noise'; });
+    noisePlaying = true; noiseBtn.textContent = '■ Stop';
+    noiseLen.textContent = (n.T / 3500000).toFixed(2) + ' seconds of the 48K\'s time';
+    void secs;
+  });
+
+  // ---- 07: the target pictures for six distances, the land force's and the sea force's, and the
+  // sea force's with the unused picture in front, each drawn as draw_sprite would draw it
+  function sizes() {
+    const mm = A.machine(L), w = a => mm.M[a] | mm.M[a + 1] << 8, box = document.getElementById('sizes'), s = 2;
+    const row = (label, pics, paper) => {
+      const d = document.createElement('div'), t = document.createElement('span'); t.textContent = label; d.appendChild(t);
+      for (const pic of pics) {
+        const b = A.sprite(mm, pic), c = document.createElement('canvas');
+        c.width = b.cols * 8 * s; c.height = 37 * s; c.style.width = c.width + 'px';
+        const x = c.getContext('2d'); x.fillStyle = paper; x.fillRect(0, 0, c.width, c.height);
+        A.drawBuffer(x, mm.M, Object.assign({ s, ink: '#000000', paper, y: (37 - b.lines) * s }, b));
+        c.title = '$' + pic.toString(16).toUpperCase();
+        d.appendChild(c);
+      }
+      box.appendChild(d);
+    };
+    const list = at => [0, 1, 2, 3, 4, 5].map(k => w(at + 2 * k));
+    row('A land force, from its list at $D995', list(0xD995), '#00d700');
+    row('A sea force, from its list at $D9A1', list(0xD9A1), '#0000d7');
+    row('A sea force with $DB3C in front', [0xDB3C].concat(list(0xD9A1).slice(0, 5)), '#0000d7');
+  }
+
+  Spectrum.load('listing.json').then(got => { L = got; roll(0x2A17); facRoll(0x2A17); wipe(); sizes(); })
+    .catch(e => { document.getElementById('cap').textContent = 'The listing did not load: ' + e.message; });
+})();
+</script>
