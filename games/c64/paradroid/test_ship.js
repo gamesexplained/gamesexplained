@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The ship roll (pd-ship, index.html) against the game's own build_ship ($15E8) on the listing's
+// The ship roll (pd-ship, how-it-works.html) against the game's own build_ship ($15E8) on the listing's
 // bytes in the kit's 6502: the population table at $0400-$04FF, the count of robots at $68, the
 // ship's number at $67 and how many random bytes it read from $D41B, for each ship the game can
 // follow (0 to 9 before it) with 60 random streams, and with every read giving the same byte.
@@ -10,7 +10,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
-const { buildShip } = g.run('index.html', 'pd-ship', 'buildShip');
+const { buildShip } = g.run('how-it-works.html', 'pd-ship', 'buildShip');
 const L = g.listing();
 let bad = 0, cases = 0;
 const fail = (...w) => { if (bad++ < 20) console.log('FAIL', ...w); };
