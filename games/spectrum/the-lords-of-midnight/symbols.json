@@ -10,6 +10,11 @@
     0,
     16383,
     "ROM"
+   ],
+   [
+    23296,
+    23727,
+    "the printer buffer and the ROM's system variables, which the game uses only at run time: it builds its words and its printer lines in the printer buffer ($5B00-$5BFF), points CHARS ($5C36) at its own fonts, clears LAST-K ($5C08) and reads FRAMES ($5C78) for its random numbers; its own data starts at $5CB0, where the tape's main block loads"
    ]
   ],
   "extra": [],
@@ -6467,7 +6472,7 @@
   {
    "address": 24811,
    "type": "line",
-   "text": "Subtracts B from the byte at HL, stopping at 0: used to take the cost of a move from a lord's hours and energy."
+   "text": "Subtracts B from the byte at HL, stopping at 0: used to take the cost of a move from a lord's time (in half hours) and energy."
   },
   {
    "address": 24818,
@@ -6622,7 +6627,7 @@
   {
    "address": 25219,
    "type": "line",
-   "text": "E, look, and the view after every command: makes the current lord's record the working copy and works out what lies ahead of him (load_current); a dead lord gets his think page instead. Draws the view (draw_view: his name, where he stands and the landscape towards the direction he faces) and the figures in the foreground (draw_figures), then waits in look mode (1), where the digits 1 to 8 turn him."
+   "text": "E, look, and the view after a move, a turn, a select, the dawn, a save or a load: makes the current lord's record the working copy and works out what lies ahead of him (load_current); a dead lord gets his think page instead. Draws the view (draw_view: his name, where he stands and the landscape towards the direction he faces) and the figures in the foreground (draw_figures), then waits in look mode (1), where the digits 1 to 8 turn him."
   },
   {
    "address": 25244,
@@ -6637,12 +6642,12 @@
   {
    "address": 25280,
    "type": "line",
-   "text": "Q, move: the current lord moves one square the way he faces, if he can. He cannot when he is dead, when his energy or his hours are spent, when the square ahead is barred (move_blocked, $DD17: frozen wastes, an enemy army or 29 or more units of his own side there), or when an enemy is at his own square and the day is under way (hours below 16: a lord can leave a battle only at dawn); then the think page explains. A hidden lord, or one standing on a creature (wolves, dragons, ice trolls or skulkrin), gets the choose page instead. A move costs hours (move_cost) and the same from his energy and from the energy of his riders and his warriors."
+   "text": "Q, move: the current lord moves one square the way he faces, if he can. He cannot when he is dead, when his energy or his time is spent, when the square ahead is barred (move_blocked, $DD17: frozen wastes, an enemy army or 29 or more units of his own side there), or when an enemy is at his own square and the day is under way (fewer than 16 half hours left: a lord can leave a battle only at dawn); then the think page explains. A hidden lord, or one standing on a creature (wolves, dragons, ice trolls or skulkrin), gets the choose page instead. A move costs time (move_ahead) and the same from his energy and from the energy of his riders and his warriors."
   },
   {
    "address": 25315,
    "type": "line",
-   "text": "At the start of the day (16 hours left) he may leave the enemy at his square; later he may not."
+   "text": "At the start of the day (16 half hours left) he may leave the enemy at his square; later he may not."
   },
   {
    "address": 25335,
@@ -6652,12 +6657,12 @@
   {
    "address": 25347,
    "type": "line",
-   "text": "Moves the current lord into the square ahead, the move itself (also taken by the choose page's \"To battle!\", at $650D): his position becomes the square ahead ($DD18). The square he left and the one he entered are each gathered (gather_place), which shows an army on open plains when units stand there and takes it away when none do. Then the cost in hours: 2 for a square, 3 on a diagonal, doubled on foot; downs add 1, mountains 4, and a forest 3 unless the lord is one of the Fey (type 2); Farflame the Dragonlord (lord 31) pays 1 whatever the ground. Hours, his energy and both armies' energy all pay it, none going below 0."
+   "text": "Moves the current lord into the square ahead, the move itself (also taken by the choose page's \"To battle!\", at $650D): his position becomes the square ahead ($DD18). The square he left and the one he entered are each gathered (gather_place), which shows an army on open plains when units stand there and takes it away when none do. Then the cost in half hours: 2 (an hour) for a square, 3 on a diagonal, doubled on foot; downs add 1, mountains 4, and a forest 3 unless the lord is one of the Fey (type 2); Farflame the Dragonlord (lord 31) pays 1 whatever the ground. Hours, his energy and both armies' energy all pay it, none going below 0."
   },
   {
    "address": 25371,
    "type": "line",
-   "text": "Two hours a square, three on a diagonal (odd directions)."
+   "text": "Two half hours (an hour) a square, three on a diagonal (odd directions)."
   },
   {
    "address": 25380,
@@ -6667,27 +6672,27 @@
   {
    "address": 25389,
    "type": "line",
-   "text": "Downs (6) add one hour."
+   "text": "Downs (6) add one half hour."
   },
   {
    "address": 25397,
    "type": "line",
-   "text": "Mountains (0) add four hours."
+   "text": "Mountains (0) add four half hours."
   },
   {
    "address": 25405,
    "type": "line",
-   "text": "A forest (2) adds three hours, unless the lord is one of the Fey (type 2)."
+   "text": "A forest (2) adds three half hours, unless the lord is one of the Fey (type 2)."
   },
   {
    "address": 25419,
    "type": "line",
-   "text": "Farflame the Dragonlord (lord 31) flies: one hour whatever the ground."
+   "text": "Farflame the Dragonlord (lord 31) flies: one half hour whatever the ground."
   },
   {
    "address": 25428,
    "type": "line",
-   "text": "The cost comes off his hours, his energy and his riders' and warriors' energy, none below 0."
+   "text": "The cost comes off his time, his energy and his riders' and warriors' energy, none below 0."
   },
   {
    "address": 25458,
@@ -6702,7 +6707,7 @@
   {
    "address": 25473,
    "type": "line",
-   "text": "The hours left are passed to the page in $FF46."
+   "text": "The half hours left are passed to the page in $FF46."
   },
   {
    "address": 25494,
@@ -6717,7 +6722,7 @@
   {
    "address": 25567,
    "type": "line",
-   "text": "Choose 1, seek: what the lord finds at his square. Nothing (or a creature) gives the think page with nothing found. Wild horses (5) put him on horseback, unless he is a Skulkrin or the Dragonlord (type 6 or more). Guidance (7) picks a lord at random ($DD02) for the think page's guidance. Shelter (6) refreshes him and his men (shelter); the Hand of Dark (10) ends his day (hours 0); the Cup of Dreams (11) gives him a full day again (hours 16); the Waters of Life (9) set his energy and his men's to 120; the Shadows of Death (8) set them all to 0. Each of those is used up: the map's object is cleared. A sword, Wolfslayer (12) or Dragonslayer (13), is swapped for what he carries unless that is the Ice Crown or the Moon Ring; the Ice Crown (14) or the Moon Ring (15) only Morkin can take, swapping it for what he carries. What was found is reported on the think page ($DD02 and $DD03)."
+   "text": "Choose 1, seek: what the lord finds at his square. Nothing (or a creature) gives the think page with nothing found. Wild horses (5) put him on horseback, unless he is a Skulkrin or the Dragonlord (type 6 or more). Guidance (7) picks a lord at random ($DD02) for the think page's guidance. Shelter (6) refreshes him and his men (shelter); the Hand of Dark (10) ends his day (0 half hours left); the Cup of Dreams (11) gives him a full day again (16 half hours); the Waters of Life (9) set his energy and his men's to 120; the Shadows of Death (8) set them all to 0. Each of those is used up: the map's object is cleared. A sword, Wolfslayer (12) or Dragonslayer (13), is swapped for what he carries unless that is the Ice Crown or the Moon Ring; the Ice Crown (14) or the Moon Ring (15) only Morkin can take, swapping it for what he carries. What was found is reported on the think page ($DD02 and $DD03)."
   },
   {
    "address": 25587,
@@ -6787,7 +6792,7 @@
   {
    "address": 25872,
    "type": "line",
-   "text": "Draws the figures in the foreground of the view: up to eight, in the slots of figure_columns. Sets the night colours when the lord has no hours left; gathers the square ahead (gather_ahead) and records whether the way is barred ($DD17: frozen wastes, enemies there, or 29 or more units of his own side); then draws the figure of each lord at the square ahead; eight of Doomdark's riders (figure 2) when he has riders there, or else eight of his warriors (figure 9) when he has warriors there; and otherwise the creature at that square: four wolves, two dragons, four ice trolls, four skulkrin or four wild horses."
+   "text": "Draws the figures in the foreground of the view: up to eight, in the slots of figure_columns. Sets the night colours when the lord has no time left; gathers the square ahead (gather_ahead) and records whether the way is barred ($DD17: frozen wastes, enemies there, or 29 or more units of his own side); then draws the figure of each lord at the square ahead; eight of Doomdark's riders (figure 2) when he has riders there, or else eight of his warriors (figure 9) when he has warriors there; and otherwise the creature at that square: four wolves, two dragons, four ice trolls, four skulkrin or four wild horses."
   },
   {
    "address": 25892,
@@ -6842,7 +6847,7 @@
   {
    "address": 26185,
    "type": "line",
-   "text": "Marks the place HL in the domains map (bit 7, $80) and writes it back: a square where a lord of the player's side or a stronghold of his stands, for Doomdark's armies to find."
+   "text": "Marks the place HL in the domains map (bit 7, $80) and writes it back: at night, the square of every lord who is alive and not hidden, whatever his allegiance, and of every stronghold Doomdark does not hold, for Doomdark's armies to find."
   },
   {
    "address": 26199,
@@ -6852,7 +6857,7 @@
   {
    "address": 26235,
    "type": "line",
-   "text": "The night's work after the message: every lord rests (dawn_lord), each lord on the player's side who is alive and not hidden, and each stronghold the player's side holds, has his place marked on the map (mark_place); Doomdark's 128 armies then march (move_armies). Then every lord's place and every stronghold's place is unmarked, and a battle is fought wherever enemies stand together (unmark_place). The screen is then copied to the ZX Printer (copy_screen), so that with a printer attached each night's message comes out on paper, and the current lord is made the working copy again."
+   "text": "The night's work after the message: every lord rests (dawn_lord), each lord who is alive and not hidden, whatever his allegiance, and each stronghold that Doomdark does not hold, has its place marked on the map (mark_place); Doomdark's 128 armies then march (move_armies). Then every lord's place and every stronghold's place is unmarked, and a battle is fought wherever enemies stand together (unmark_place). The screen is then copied to the ZX Printer (copy_screen), so that with a printer attached each night's message comes out on paper, and the current lord is made the working copy again."
   },
   {
    "address": 26359,
@@ -6862,7 +6867,7 @@
   {
    "address": 26365,
    "type": "line",
-   "text": "A new day for the lord $FF57: each two hours he did not use add an hour's rest to his energy and his men's (rest), his hours are set to 16 (eight hours), and a lord who is alive has his battle record cleared (victor $FF72 set to $FF, the losses and kills to 0)."
+   "text": "A new day for the lord $FF57: he rests (rest) with B the hours he did not use (his half hours left, halved), his time is set to 16 half hours (eight hours), and a lord who is alive has his battle record cleared (victor $FF72 set to $FF, the losses and kills to 0)."
   },
   {
    "address": 26413,
@@ -6892,7 +6897,7 @@
   {
    "address": 26477,
    "type": "line",
-   "text": "$65: a byte between the code and the game state, which no instruction reads."
+   "text": "$65: a byte between the code and the game state, which no instruction reads by its address (random's wandering pointer can read any byte)."
   },
   {
    "address": 26478,
@@ -6907,7 +6912,7 @@
   {
    "address": 26481,
    "type": "line",
-   "text": "Three bytes of the saved game that nothing reads."
+   "text": "Three bytes of the saved game that no instruction reads by their address."
   },
   {
    "address": 26484,
@@ -6982,7 +6987,7 @@
   {
    "address": 32576,
    "type": "line",
-   "text": "The domain of each square, in the terrain map's layout: bits 0-5 the domain (0 to 63: the Frozen Wastes, Lothoril, Gloom ... Coom, word 1 to 63 of the dictionary), bit 6 for a square named \"in the domain of\" rather than \"of\", bit 7 a mark set and cleared in the night: a lord of the player's side or one of his strongholds stands there. The save takes its first three rows with the rest of the state, though the domains never change."
+   "text": "The domain of each square, in the terrain map's layout: bits 0-5 the domain (0 to 63: the Frozen Wastes, Lothoril, Gloom ... Coom, word 1 to 63 of the dictionary), bit 6 for a square named \"in the domain of\" rather than \"of\", bit 7 a mark set and cleared in the night: a living lord who is not hidden, or a stronghold Doomdark does not hold, stands there. The save takes its first three rows with the rest of the state, though the domains never change."
   },
   {
    "address": 32768,
@@ -7127,7 +7132,7 @@
   {
    "address": 36857,
    "type": "line",
-   "text": "Seven bytes between the end check and the landscape images that nothing reads."
+   "text": "Seven bytes between the end check and the landscape images that no instruction reads by their address (random's wandering pointer can add any byte of memory into a random number)."
   },
   {
    "address": 36864,
@@ -7757,7 +7762,7 @@
   {
    "address": 55043,
    "type": "line",
-   "text": "The figures' font, continued: characters 96 to 194."
+   "text": "The figures' font, continued: characters 96 to 162 ($D703-$D91A); 163 to 194 run on into game_font ($D91B-$DA1A)."
   },
   {
    "address": 55579,
@@ -8497,7 +8502,7 @@
   {
    "address": 59473,
    "type": "line",
-   "text": "A byte between two parts of ice_fear that nothing reads."
+   "text": "A byte between two parts of ice_fear that nothing runs or reads by its address."
   },
   {
    "address": 59474,
@@ -8592,7 +8597,7 @@
   {
    "address": 60324,
    "type": "line",
-   "text": "Orders 0: the army waits until its stronghold ($DC10) is marked, held by the player's side or with one of his lords there, and then marches on it."
+   "text": "Orders 0: the army waits until its stronghold ($DC10) is marked (held by anyone but Doomdark, or with a living lord who is not hidden there), and then marches on it."
   },
   {
    "address": 60353,
@@ -8712,7 +8717,7 @@
   {
    "address": 61010,
    "type": "line",
-   "text": "Shows the next think page: R pressed again in think mode moves on; from any other mode the pages start again. The pages: what he found and his state (think_found), his last battle (battle_report, only when he fought one), his army (say_army), and the place he stands at or the place ahead with the armies and garrison there (think_place). A dead lord gets only his death."
+   "text": "Shows the next think page: R pressed again in think mode moves on; from any other mode the pages start again. The pages, in order: what he found and his state (think_found); his last battle (battle_report, only when he fought one); his own square and then the square ahead (think_place), each only when it is a citadel or a keep or Doomdark has an army there; then one page for each lord at the square ahead and then each lord at his own square, with that lord's army (think_army_page); then the pages start again. A dead lord gets his death (think_dead), with the report of the battle that killed him."
   },
   {
    "address": 61172,
@@ -8837,7 +8842,7 @@
   {
    "address": 61438,
    "type": "line",
-   "text": "Two bytes that nothing reads or runs ($E6 $58, the instruction AND $58), between say_and and the mask tables."
+   "text": "Two bytes that nothing runs or reads by their address ($E6 $58, the instruction AND $58), between say_and and the mask tables."
   },
   {
    "address": 61440,
@@ -9072,7 +9077,7 @@
   {
    "address": 63560,
    "type": "line",
-   "text": "Appends the name of the square read last: \"the Tower of the Moon\", \"the Mountains of Gard\", \"Coomhenge\", \"Lake Mirrow\", \"the Frozen Wastes\", or \"a Ruin in the Domain of Gloom\" (domain bit $FF18), \"Plains in the Domain of ...\"."
+   "text": "Appends the name of the square read last: \"the Tower of the Moon\", \"the Mountains of Gard\", \"Coomhenge\", \"Lake Mirrow\", \"the Frozen Wastes\", or \"a ruin in the Domain of Gloom\" (domain bit $FF18), \"plains in the Domain of ...\"."
   },
   {
    "address": 63609,
@@ -9087,7 +9092,7 @@
   {
    "address": 63654,
    "type": "line",
-   "text": "say_domain goes on after the message \"lake\"."
+   "text": "say_place goes on after \"lake\" (reached from its test for a lake at $F858): the domain's name follows with no \"of\", as in Lake Mirrow."
   },
   {
    "address": 63659,
@@ -9097,7 +9102,7 @@
   {
    "address": 63665,
    "type": "line",
-   "text": "say_domain goes on after the message \"the frozen waste\"."
+   "text": "say_place goes on after \"the frozen waste\" (reached from its test at $F85C): the plural s follows (append_s)."
   },
   {
    "address": 63699,
@@ -9227,7 +9232,7 @@
   {
    "address": 64390,
    "type": "line",
-   "text": "Rows 8 to 13, the sky, solid ink in colour $49; rows 14 to 23, the ground, cleared in the colour $FF56: bright white by day ($7F), black once the lord has no hours left ($40)."
+   "text": "Rows 8 to 13, the sky, solid ink in colour $49; rows 14 to 23, the ground, cleared in the colour $FF56: bright white by day ($7F), black once the lord has no time left ($40)."
   },
   {
    "address": 64428,
@@ -9297,7 +9302,7 @@
   {
    "address": 64618,
    "type": "line",
-   "text": "Draws the current lord's view: the backdrop (draw_sky), black ground when he has no hours left; his shield (draw_shield); his name and title in capitals on row 1, yellow; \"He stands at <place>, looking <direction> to <place>.\" in cyan below (say_stands); the landscape (draw_landscape); and the colours of the lower two thirds, by day or by night."
+   "text": "Draws the current lord's view: the backdrop (draw_sky), black ground when he has no time left; his shield (draw_shield); his name and title in capitals on row 1, yellow; \"He stands at <place>, looking <direction> to <place>.\" in cyan below (say_stands); the landscape (draw_landscape); and the colours of the lower two thirds, by day or by night."
   },
   {
    "address": 64648,
@@ -9492,7 +9497,7 @@
   {
    "address": 65278,
    "type": "line",
-   "text": "Two bytes after the choose code that nothing reads."
+   "text": "Two bytes after the choose code that no instruction reads by their address."
   },
   {
    "address": 65280,
@@ -9607,7 +9612,7 @@
   {
    "address": 65350,
    "type": "line",
-   "text": "The hours say_time reads; also the battle's domain for the night's message."
+   "text": "The half hours say_time reads; also the battle's domain for the night's message."
   },
   {
    "address": 65354,
@@ -9677,7 +9682,7 @@
   {
    "address": 65396,
    "type": "line",
-   "text": "The lord's energy ($FF74, at most 127), his strength in a battle ($FF75, blows), his courage ($FF76), the kinds of lord he recruits ($FF77, bits) and the kind he is ($FF78), his courage level ($FF79, 0 to 7), a byte nothing reads ($FF7A), hidden ($FF7B), his type ($FF7C: 1 Free, 2 Fey, 3 Targ, 4 Wise, 5 Morkin, 6 Skulkrin, 7 Dragonlord), on horseback ($FF7D), the object he carries ($FF7E) and what killed him ($FF7F)."
+   "text": "The lord's energy ($FF74, at most 127), his strength in a battle ($FF75, blows), his courage ($FF76), the kinds of lord he recruits ($FF77, bits) and the kind he is ($FF78), his courage level ($FF79, 0 to 7), a byte no instruction reads by its address ($FF7A), hidden ($FF7B), his type ($FF7C: 1 Free, 2 Fey, 3 Targ, 4 Wise, 5 Morkin, 6 Skulkrin, 7 Dragonlord), on horseback ($FF7D), the object he carries ($FF7E) and what killed him ($FF7F)."
   },
   {
    "address": 65408,
@@ -9697,7 +9702,7 @@
   {
    "address": 65489,
    "type": "line",
-   "text": "The last 47 bytes of memory: the letters P (without its top line) to U of the Spectrum's character set, left from the memory the game was saved from. Nothing reads them."
+   "text": "The last 47 bytes of memory: the letters P (without its top line) to U of the Spectrum's character set, left from the memory the game was saved from (the end of the ROM's user-defined graphics area, $FF58-$FFFF). No instruction reads them by their address; random's wandering pointer can."
   }
  ]
 }
