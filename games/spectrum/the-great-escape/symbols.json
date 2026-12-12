@@ -4637,6 +4637,12 @@
    "kind": "user"
   },
   {
+   "address": 42950,
+   "name": "scroll_phase",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 42951,
    "name": "window_offset",
    "type": "UserDefined",
@@ -5550,7 +5556,7 @@
   },
   {
    "address": 55849,
-   "name": "unused_pictures",
+   "name": "flag_pictures",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -9838,7 +9844,7 @@
   {
    "address": 41376,
    "type": "line",
-   "text": "Moves the clock at $A13D on, from 0 to 139 and round again, and runs the event in the timetable at $A173 for the new time, if there is one. main_loop calls it every 64th pass. Each event is entered with A = 40 and BC = $A130, the bell, so that LD (BC),A sets the bell ringing for 40 calls; C ($30) also goes into the message queue beside each event's message."
+   "text": "Moves the clock at $A13D on, from 0 to 139 and round again, and runs the event in the timetable at $A173 for the new time, if there is one. main_loop calls it every 64th pass. Each event is entered with A = 40 and BC = $A130, the bell, so that LD (BC),A sets the bell ringing for 40 calls; C ($30) also goes into the message queue beside the message of each event that leaves C alone; the Red Cross parcel's LDIR leaves it 0."
   },
   {
    "address": 41411,
@@ -10033,7 +10039,7 @@
   {
    "address": 42129,
    "type": "line",
-   "text": "Sets the flag at HL to $FF, clears the hero's route, zeroes the low words of his x and y, works out his place on the screen again (slot_screen_pos) and builds and draws the room. In the room he is part of the furniture; his sprite is out of the way."
+   "text": "Sets the flag at HL to $FF, clears the hero's route, zeroes his x and y words, works out his place on the screen again (slot_screen_pos) and builds and draws the room. In the room he is part of the furniture; his sprite is out of the way."
   },
   {
    "address": 42153,
@@ -10363,12 +10369,12 @@
   {
    "address": 42950,
    "type": "line",
-   "text": "A byte no instruction names, after the font."
+   "text": "The phase of the window's scroll outdoors, 0 to 3: scroll_map steps it on each time the window follows the hero, and sets the window's offset in its buffer ($A7C7) from it."
   },
   {
    "address": 42951,
    "type": "line",
-   "text": "The window's offset within the map, which enter_room clears."
+   "text": "The window's offset in its buffer for the scroll's phase (0, $FF30, $0060 or $FF90 for phases 0 to 3, set by scroll_map), which enter_room clears."
   },
   {
    "address": 42953,
@@ -10563,7 +10569,7 @@
   {
    "address": 44607,
    "type": "line",
-   "text": "Draws the light whose map x and y are at HL: its offset from the window's map position gives its attribute address from $5846, 32 bytes to a map row. $AE75 is set for a light left of the window's edge, whose columns are clipped."
+   "text": "Draws the light whose map x and y are at HL - 1 and HL (HL points at its y): its offset from the window's map position gives its attribute address from $5846, 32 bytes to a map row. $AE75 is set for a light left of the window's edge, whose columns are clipped."
   },
   {
    "address": 44661,
@@ -10713,7 +10719,7 @@
   {
    "address": 46229,
    "type": "line",
-   "text": "Item 2, the lockpick, at a locked door near the hero (nearest_door): its entry in the list of locks is kept at $A143, the time it opens at $A145 (255 passes on), and the hero starts to pick (flags 1): PICKING THE LOCK."
+   "text": "Item 2, the lockpick, at a door with a lock near the hero (nearest_door), locked or already open: its entry in the list of locks is kept at $A143, the time it opens at $A145 (255 passes on), and the hero starts to pick (flags 1): PICKING THE LOCK."
   },
   {
    "address": 46254,
@@ -10733,12 +10739,12 @@
   {
    "address": 46264,
    "type": "line",
-   "text": "Key A (the number of the door it opens) used at a locked door near the hero (nearest_door): the right door is unlocked, IT IS OPEN, and points; any other gives INCORRECT KEY. The key's door and the flags the item's dispatch left (use_item) are pushed together and popped into B and C, so the message is queued with those flags in C."
+   "text": "Key A (the number of the door it opens) used at a door with a lock near the hero (nearest_door), locked or already open: at the right door the lock is cleared, IT IS OPEN, and points (reward_big), again each time the key is used there; any other gives INCORRECT KEY. The key's door and the flags the item's dispatch left (use_item) are pushed together and popped into B and C, so the message is queued with those flags in C."
   },
   {
    "address": 46288,
    "type": "line",
-   "text": "Looks for a locked door within reach of the hero. Outdoors the first five locks at $F05D, both sides of each door (door_in_range). Indoors the eight bytes from $F05F, any of this room's doors ($81D6) within 3 of him: the last seven locks, then the zero byte after them, which reads as door 0, the main gate, so it never matches. Returns with the zero flag set when one is found, HL at its lock's entry and C the door's number indoors (0 outdoors). Outdoors, when none is found, the zero flag is what the last door_in_range left."
+   "text": "Looks for a door with a lock within reach of the hero, locked or already open: bit 7 of each lock, the locked bit, is masked off and never tested. Outdoors the first five locks at $F05D, both sides of each door (door_in_range). Indoors the eight bytes from $F05F, any of this room's doors ($81D6) within 3 of him: the last seven locks, then the zero byte after them, which reads as door 0, the main gate, so it never matches. Returns with the zero flag set when one is found, HL at its lock's entry and C the door's number indoors (0 outdoors). Outdoors, when none is found, the zero flag is what the last door_in_range left."
   },
   {
    "address": 46398,
@@ -10803,7 +10809,7 @@
   {
    "address": 47159,
    "type": "line",
-   "text": "The four counts mask_one works with (columns and lines of the mask to skip, then lines and columns to draw), kept here by mask_sprite."
+   "text": "The four counts mask_sprite works with for each piece of scenery (columns and lines of the mask to skip, then lines and columns to draw), kept here by mask_sprite."
   },
   {
    "address": 47163,
@@ -11943,7 +11949,7 @@
   {
    "address": 54405,
    "type": "line",
-   "text": "The masks of frames 0 to 7, shared by the prisoners, the guards and the commandant: 32 lines of two bytes each, of which the frames use 27 to 30. A set bit lets the scenery behind show."
+   "text": "The masks of frames 0 to 7, shared by the prisoners, the guards and the commandant, two bytes a line: the first six 64 bytes apart (32 lines), the seventh at $D605 with room for 28 lines and the eighth at $D63D for 29, up to crawl_mask_8. The frames use 27 to 30 lines. A set bit lets the scenery behind show."
   },
   {
    "address": 54405,
@@ -12113,7 +12119,7 @@
   {
    "address": 55849,
    "type": "line",
-   "text": "141 bytes that no set of sprites points at and no instruction names: two pictures three bytes across and about 22 lines high, near mirror images of each other: an outline with two bars across it."
+   "text": "The morale flag's two pictures, three bytes across and 25 lines high, which wave_flag draws in turn: the first from here, the second from $DA6B. They overlap: the first's last three lines are the second's first three."
   },
   {
    "address": 55990,
@@ -12553,7 +12559,7 @@
   {
    "address": 58400,
    "type": "line",
-   "text": "Gets a character ready to plot: its position in cells into $81B2-$81B6 (indoors the low bytes, outdoors divided by 8), the frame from its sprite set (six bytes each: width, height, picture, mask), and the part inside the window (sprite_visible). Returns with the zero flag clear when none of it shows."
+   "text": "Gets a character ready to plot: its map position into $81B2-$81B4 (x, y and height: indoors the low bytes, outdoors divided by 8) and its screen position divided by 8 into $81B5-$81B6, the frame from its sprite set (six bytes each: width, height, picture, mask), and the part inside the window (sprite_visible). Returns with the zero flag clear when none of it shows."
   },
   {
    "address": 58690,
@@ -12753,7 +12759,7 @@
   {
    "address": 61338,
    "type": "line",
-   "text": "The roll call, an event of the timetable (entered with BC = $A130, the bell). If the hero stands in the yard's roll call box (x $72 to $7B, y $6A to $71), everyone in view faces the front (input $80, direction 3). If not, the bell stops, MISSED ROLL CALL is queued and the alarm goes up."
+   "text": "The roll call, an event of the timetable (entered with BC = $A130, the bell). If the hero stands in the yard's roll call box (x $72 to $7B, y $6A to $71), everyone in view faces the front (input $80, direction 3). If not, the bell is set ringing for ever (0), MISSED ROLL CALL is queued and the alarm goes up."
   },
   {
    "address": 61387,
