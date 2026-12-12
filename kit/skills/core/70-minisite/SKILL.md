@@ -1,6 +1,6 @@
 ---
 name: 70-minisite
-description: Build the game's minisite. The "How it works" page (index.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
+description: Build the game's minisite. The Overview (index.html), the game, its makers and its reception, compiled from sources it links and linked into the other tabs; the "How it works" page (how-it-works.html) from symbols.json, facts.md and the reference images; the Discoveries tab of secrets, quirks and bugs; the listing behind the Source code tab; the Levels or Maps tab for a game with more than one level; the Graphics tab for a game with things that move; an optional Play tab. Interactivity first and the best of it high on the page, evidence beside every claim, copy written last under the house style.
 ---
 
 # The minisite
@@ -13,8 +13,10 @@ start from what the analysis found ("Plan the explanation"), and the
 finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
-Every game is a small site with the same tabs in the same order: **How it
-works** (`index.html`, authored), **Play** (`play.html`, authored, only
+Every game is a small site with the same tabs in the same order:
+**Overview** (`index.html`, authored, the game, its makers and its
+history, from sources it links: [overview.md](overview.md)), **How it
+works** (`how-it-works.html`, authored), **Play** (`play.html`, authored, only
 when a JavaScript version exists), **Discoveries** (`discoveries.html`,
 authored, the secrets, quirks and bugs), **Levels** or **Maps**
 (`levels.html`, authored, for every game with more than one level, map,
@@ -29,8 +31,10 @@ itself (a word typed, keys held, a code), as players look for those. A
 game that needs other tabs lists all of its tabs as `[file, label]` pairs
 in `game.json`'s `"tabs"`; the build publishes the pages named there and
 warns about any other `.html` in the folder. The bar always opens with
-How it works, Play and Discoveries and closes with Source code and About;
-the list orders the tabs between.
+`index.html`, How it works, Play and Discoveries and closes with Source
+code and About; the list orders the tabs between. Without a list, the
+build names `index.html` Overview when `how-it-works.html` is beside it,
+and How it works when it is not, as on a game made before the Overview.
 
 When merging or renaming a page, keep its old URL in `game.json`'s
 `"redirects"`, for example `{"old.html": "levels.html#area-name"}`. The target
@@ -133,9 +137,9 @@ structure. Write the final prose after the demonstrations work.
 
 ## Sections
 
-Every page opens with the first section below. Not every game has the
-rest, and they are in no order: each page chooses its own ("The order",
-below). The sound is the exception: a game with music gets its player,
+Not every game has every section below, and they are in no order: each
+page chooses its own ("The order", below). What the game is, who made it
+and how it was received open the Overview (`overview.md`), not this page. The sound is the exception: a game with music gets its player,
 at every tier above Bronze.
 It is a starting set, not a form: the page is open to any structure that
 works for this game, any number of sections at any depth. The agent
@@ -144,13 +148,6 @@ before Silver. Human curation can refine it further. What stays fixed is
 the tab bar, the address links into the Source tab, and the house style
 in `kit/style.md`.
 
-- **The game.** What the game is, for a reader who has never played it:
-   who you play, what you do and what ends a level, in two or three
-   short paragraphs that bring in the words later sections use. Show it
-   with a picture or two that introduce it: the title screen and the main
-   character in play, from the emulator (the screenshots `20-features`
-   saved in `reference/` usually serve). Keep it short, and keep the code
-   out of it. Explain the stakes, including what happens after failure.
 - **One frame, rebuilt from memory.** Draw the play screen from memory
    with the page's own code, not a screenshot. It proves the data is
    understood and it is the base for overlays. A screen whose video
@@ -219,8 +216,8 @@ thing on the page goes as high as the explanation lets it. The page's
 order is its own, chosen for this game: no two games have the same best
 thing, and no two pages need the same shape.
 
-The page opens with the game (above), so the reader knows what they are
-looking at before the first interrupt or table. In the outline, choose
+The reader arrives from the Overview knowing what the game is, so the
+page opens on the best thing it has. In the outline, choose
 the one or two things a reader would most regret missing; once the
 widgets work, check that they deliver that promise. They are often
 things that move or make a sound:
@@ -237,7 +234,7 @@ its music or its maps can put that first instead.
 
 ## Building it
 
-- One self-contained `index.html`. Inline CSS and JavaScript; no
+- Each page is one self-contained file. Inline CSS and JavaScript; no
   build step; external resources only for fonts. It must open from disk,
   all but the widgets built on the site's shared scripts, which say so
   when the script is missing. Test for a script with
@@ -301,7 +298,9 @@ its music or its maps can put that first instead.
   `[data-own-look]` in its rules' selectors. `check_docs.py` fails any
   other rule that colours, borders, rounds or sets the typeface of a
   control.
-- Start from `kit/template/index.html` for the design tokens and layout.
+- Start from the template's pages, `kit/template/index.html` (the
+  Overview) and `kit/template/how-it-works.html`, for the design tokens
+  and layout.
   Keep its `<!-- tabs -->` marker first in the body, above the header; the
   build puts the tab bar there, so a marker lower down moves the bar down.
   A finished example to borrow patterns from is any Gold game in `games/`:

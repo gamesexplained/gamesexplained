@@ -196,3 +196,30 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   not past colour RAM; the sprite parked at X 503 runs on into the left
   of the screen and collides there ($C0 is 8); the seven junk bytes
   shift $0111, in the stack page.
+
+## 2026-12-12, Overview tab (Claude Opus 5.5)
+
+- Aaron asked for Overview pages for Mercenary and Encounter, after a
+  research pass on Paul Woakes and Novagen (sources read on 10 and 12
+  December 2026). The old index.html moved unchanged to
+  how-it-works.html, and every one of its section ids redirects there;
+  the tests that read the page and the Discoveries link to the title
+  screen follow it.
+- The new index.html is the Overview: the game, how Woakes began it, the
+  American release and the lost royalties, Novaload, the reception, the
+  later versions, and a pointer to Discoveries. Each section names its
+  sources. The quotes were checked against the scans of Zzap!64 issues 5
+  and 11, ST Action's pages 43 and 44, The One issue 41, and the
+  Mercenary Site's pages; the Synapse and Atlantis releases against
+  Atarimania.
+- Zzap!64's ratings box reads Lastability 87 % on the page scan; the
+  archive's OCR text gives 97 %.
+- The shield claims were checked in the listing: only $9F8B, $A927 and
+  $ABDF write the shield digit, so the missed-gate path at $A552 leaves
+  it alone, and the manual's "When the gate appears, an extra shield is
+  awarded" matches $A91D, where Zzap!64's "for entering a higher level"
+  does not.
+- Not settled: whether the 1984 cassette's loader is the routine of the
+  first tapes or the one Woakes spent a week extending; the year of the
+  Atlantis reissue; Your Commodore's and Amiga Joker's scores, which
+  only Wikipedia gives, were left out.
