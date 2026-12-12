@@ -1587,23 +1587,43 @@
   },
   {
    "start": 59237,
-   "end": 59773,
+   "end": 59391,
    "type": "Byte"
+  },
+  {
+   "start": 59392,
+   "end": 59773,
+   "type": "Code"
   },
   {
    "start": 59774,
-   "end": 59868,
+   "end": 59811,
    "type": "ZX"
   },
   {
+   "start": 59812,
+   "end": 59868,
+   "type": "Code"
+  },
+  {
    "start": 59869,
-   "end": 59968,
+   "end": 59919,
    "type": "Byte"
   },
   {
+   "start": 59920,
+   "end": 59968,
+   "type": "Code"
+  },
+  {
    "start": 59969,
-   "end": 60011,
+   "end": 59977,
    "type": "Byte"
+  },
+  {
+   "start": 59978,
+   "end": 60011,
+   "type": "Code"
   },
   {
    "start": 60012,
@@ -3478,7 +3498,7 @@
   },
   {
    "address": 60642,
-   "name": "screen_address",
+   "name": "security_screen_address",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -3816,7 +3836,7 @@
   {
    "address": 28020,
    "type": "line",
-   "text": "Find where the score in HL ranks among the eight in $6E65: returns A = the place (0-7) of the first score it beats or equals, and carry set; A = 8 and carry clear if it beats none."
+   "text": "Find where the score in HL ranks among the eight in $6E65: returns A = the place (0-7) of the first score it beats, and carry set; A = 8 and carry clear if it beats none. A score equal to one in the table goes below it."
   },
   {
    "address": 28051,
@@ -4561,7 +4581,7 @@
   {
    "address": 34668,
    "type": "line",
-   "text": "Start a new war, under a flashing ANALYZING WAR DATA: builds the islands, empties the object table, then places the 64 objects at random points of a 32-unit grid: 16 bases, 16 land forces, 16 sea forces (on sea; the others on land), 8 comms bases and 8 factories, each at least 100 units from the others of its kind. Then $89A0 gives half of each kind to the enemy, and the ATF starts at the first friendly base. 256 failed tries to place one object start the whole war again."
+   "text": "Start a new war, under a flashing ANALYZING WAR DATA: builds the islands, empties the object table, then places the 64 objects at random points of a 32-unit grid: 16 bases, 16 land forces, 16 sea forces (on sea; the others on land), 8 comms bases and 8 factories, each at least 100 units from the others of its kind (the factories from the comms bases as well, since the start of the kind at $8947 is not moved on for them). Then $89A0 gives half of each kind to the enemy, and the ATF starts at the first friendly base. 256 failed tries to place one object start the whole war again."
   },
   {
    "address": 35022,
@@ -4601,7 +4621,7 @@
   {
    "address": 35232,
    "type": "line",
-   "text": "Give half of the B objects at IX to the enemy: for each, adds up its distances to all the others of its kind, then picks the one with the largest total, B/2 times. So the enemy gets the most outlying half of every kind. Each enemy object loses its known mark (bit 6) and starts at strength 128 + 16 x the pilot rating ($FF51); the friendly ones stay at 128."
+   "text": "Give half of the B objects at IX to the enemy: for each, adds up a distance to every object of its kind, then picks the one with the largest total, B/2 times. Each total was meant to measure how far out an object lies, but $B976 goes back through IX, so after an object's first distance IX points at the code at $89E3 and the rest are measured from the same point whatever the object. The totals then differ only by the distance to the kind's first object: the enemy gets the half farthest from it, and the first object stays friendly (unless a total passes 65,535 and wraps). Each enemy object loses its known mark (bit 6) and starts at strength 128 + 16 x the pilot rating ($FF51); the friendly ones stay at 128."
   },
   {
    "address": 35454,
@@ -5556,7 +5576,7 @@
   {
    "address": 47478,
    "type": "line",
-   "text": "The distance between two points passed on the stack (X1, X2, Y1, Y2 pushed in that order, Y wrapping at 1024 and X at 2048 the shorter way round): HL = the longer of the two differences plus a quarter of the shorter, an estimate of the straight-line distance. Keeps the signed differences ($BADB for X, $BADD for Y) and their sizes ($BAD7, $BAD9) for $BA0F. Takes its own return address off the stack first."
+   "text": "The distance between two points passed on the stack (X1, X2, Y1, Y2 pushed in that order, Y wrapping at 1024 and X at 2048 the shorter way round): HL = the longer of the two differences plus a quarter of the shorter, an estimate of the straight-line distance. Keeps the signed differences ($BADB for X, $BADD for Y) and their sizes ($BAD7, $BAD9) for $BA0F. Takes its own return address off the stack first and goes back through IX, which it leaves holding that address."
   },
   {
    "address": 47631,
@@ -6126,7 +6146,7 @@
   {
    "address": 57923,
    "type": "line",
-   "text": "Play the title tune on the 128K's sound chip, a frame at a time, until a key is pressed; then silence the chip."
+   "text": "Play the title tune on the 128K's sound chip, a frame at a time, until a key is pressed; then silence the chip. By then HL holds the key rows read ($00xx), so the write $E3CE makes to clear the tune's flags at $E4BD goes to the ROM, and the flags stay set."
   },
   {
    "address": 57963,
@@ -6296,7 +6316,7 @@
   {
    "address": 60642,
    "type": "line",
-   "text": "Turn character row H and column L into a screen address in HL."
+   "text": "Turn pixel line H (0-191) and byte column L into a screen address in HL."
   },
   {
    "address": 60665,

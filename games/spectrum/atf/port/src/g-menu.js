@@ -21,6 +21,16 @@ G.menu = function (P) {
   };
   const frames = () => P.irqByte(0xFF54) | P.irqByte(0xFF55) << 8;
   const zeroFrames = (v = 0) => { P.store(0xFF54, v & 255); P.store(0xFF55, v >> 8); };
+  // One turn of each loop that waits on the frame counter, in T-states, no key held: what the
+  // game's own turn takes, so that the game runs a turn for each of the port's and reads the counter
+  // as often. read_controls and read_menu_controls take longer with a joystick chosen ($FF56). A
+  // loop that reads the keys is a checkpoint at each turn, at the call that reads them, so that the
+  // port and the game read them at the same moment.
+  const kindT = (k0, k1, k2) => (M[0xFF56] === 0 ? k0 : M[0xFF56] === 1 ? k1 : k2);
+  const WAIT_FRAMES_TURN = 47;
+  const titleTurn = () => 87 + kindT(401, 790, 802);
+  const timeoutTurn = () => 102 + kindT(318, 286, 298);
+  const typedTurn = () => 70 + 518;
 
   // --- windows
 
@@ -110,7 +120,7 @@ G.menu = function (P) {
   // wait_frames ($70FC): until the frame counter $FF54 reaches DE
   P.def(0x70FC, 'wait_frames', function* (r) {
     const de = DE(r);
-    while (frames() < de) yield;
+    while (frames() < de) yield { tstates: WAIT_FRAMES_TURN };
     return {};
   });
   // title_wait ($7105): CAPS SHIFT and SPACE let go first. The first time, 32 frames and the
@@ -125,11 +135,11 @@ G.menu = function (P) {
       return { a: 1, cf: false };
     }
     zeroFrames();
-    for (;;) {
+    for (let turn = 0; ; turn++) {
+      yield turn ? { cp: 0x7134, tstates: titleTurn() } : { cp: 0x7134 };
       const c = P.read_menu_controls({});
       if (c.cf) return { a: c.a, cf: false };
       if (frames() >= w(0x714E)) return { a: 0, cf: true };
-      yield;
     }
   });
   // menu_engine ($6FEE): the menu at IX: its window, title and items, the chosen one moved by
@@ -152,6 +162,7 @@ G.menu = function (P) {
       if (a === null) {
         P.print_menu_items({ ix });
         yield* P.wait_frames({ de: 0x0A });
+        yield { cp: 0x7022 };
         a = P.read_menu_controls({}).a;
       }
       zeroFrames();
@@ -238,7 +249,8 @@ G.menu = function (P) {
   // the joystick's fire is ENTER; a key held repeats after 12 frames
   P.def(0x7150, 'read_typed_key', function* (r) {
     zeroFrames();
-    for (;; yield) {
+    for (let turn = 0; ; turn++) {
+      yield turn ? { cp: 0x7156, tstates: typedTurn() } : { cp: 0x7156 };
       let a;
       if (!P.scan_keyboard({}).cf) {
         M[0x71E8] = 0;
@@ -301,11 +313,11 @@ G.menu = function (P) {
   // wait_fire_or_timeout ($6DED): fire (with the key click) or 800 frames
   P.def(0x6DED, 'wait_fire_or_timeout', function* (r) {
     zeroFrames();
-    for (;;) {
+    for (let turn = 0; ; turn++) {
+      yield turn ? { cp: 0x6DF3, tstates: timeoutTurn() } : { cp: 0x6DF3 };
       P.read_controls({});
       if (M[0xFF1B] & 1) { M[0xFF58] |= 2; return {}; }
       if (frames() >= 0x320) return {};
-      yield;
     }
   });
   // hall_of_fame ($6CE7): on magenta; with carry clear and a score in HL that takes a place, the

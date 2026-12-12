@@ -596,7 +596,7 @@ G.panel = function (P) {
   // the message line last named ($FF62, $FF63); the landing aids and the automatic landing; a new
   // screen drawn when asked for (map, database, weapons, status) and its routine kept at $B273,
   // which runs every pass
-  P.def(0xB1FE, 'computer', function (r) {
+  P.def(0xB1FE, 'computer', function* (r) {
     const t = M[w(0xFF3C)];
     if (t === 0xFF || t === 0xFE) { P.database_next({}); P.show_database_target({}); }
     if (!(keys(0xBFFE) & 1) && M[0xFF62] !== 0xFF) {
@@ -615,7 +615,8 @@ G.panel = function (P) {
       else if (a === 2) { P.stores_screen({}); setw(0xB273, 0xB60B); }
       else { P.status_screen({}); setw(0xB273, 0xB651); }
     }
-    P.jump(w(0xB273), {});
+    const at = w(0xB273);
+    yield* P.jumpGen(at, {});
     return {};
   });
 
@@ -655,26 +656,26 @@ G.panel = function (P) {
   });
 
   // database_pass ($B319): the database's routine each pass
-  P.def(0xB319, 'database_pass', function (r) {
+  P.def(0xB319, 'database_pass', function* (r) {
     let b = M[0xFF3E], a = 0;
     if (b & 0x80) { a = 5; b &= 0x7F; }
     M[(0xFF3F + ((a + b) & 255)) & 0xFFFF] = M[0xFF3B];
     if (M[0xB6C4]) { M[0xB6C4]--; return P.show_database_target({}); }
     if (M[0xFF3B] === 0xFF) P.database_next({});
-    if (!(keys(0xFBFE) & 8)) { P.database_previous({}); P.database_beep({}); return P.database_again({}); }
+    if (!(keys(0xFBFE) & 8)) { P.database_previous({}); yield* P.database_beep({}); return P.database_again({}); }
     const k = keys(0xFDFE);
-    if (!(k & 8)) { P.database_next({}); P.database_beep({}); return P.database_again({}); }
+    if (!(k & 8)) { P.database_next({}); yield* P.database_beep({}); return P.database_again({}); }
     let changed = false;
     if (!(k & 4)) { P.database_switch_side({}); changed = true; }
     else if (!(keys(0xFBFE) & 4)) { P.database_next_kind({}); changed = true; }
     if (changed) {
-      P.database_beep({});
+      yield* P.database_beep({});
       if (P.recall_database_choice({}).a === 0xFF) P.database_next({});
       return P.database_again({});
     }
     if (keys(0xFDFE) & 0x10) return P.database_print({});
     M[0xFF3B] = P.database_nearest({}).a;
-    P.database_beep({});
+    yield* P.database_beep({});
     return P.database_again({});
   });
   // $B399: the keys left alone two passes, and the target shown
@@ -768,11 +769,17 @@ G.panel = function (P) {
     }
     return { a: M[0xB607] };
   });
-  // database_beep ($B5F2): ten clicks of the speaker, with the sound on
-  P.def(0xB5F2, 'database_beep', function (r) {
+  // database_beep ($B5F2): ten clicks of the speaker, with the sound on, 673 T-states apart. Each
+  // click is a checkpoint ($B5FB), so that an interrupt that falls between two clicks (it may
+  // sound the speaker too) comes between them in the port as well
+  P.def(0xB5F2, 'database_beep', function* (r) {
     if (!M[0xFF57]) return {};
     let a = 0x10;
-    for (let b = 0; b < 10; b++) { P.io.out(0xFE, a); a ^= 0x10; }
+    for (let b = 0; b < 10; b++) {
+      yield b ? { cp: 0xB5FB, tstates: 673 } : { cp: 0xB5FB };
+      P.io.out(0xFE, a); a ^= 0x10;
+    }
+    yield { tstates: 668 };
     return {};
   });
 

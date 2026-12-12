@@ -326,7 +326,7 @@ G.flight = function (P) {
     } else P.print_text({ hl: 0x94A9 });
     for (let b = 0x96; b > 0; b--) {
       P.delay({});
-      yield { tstates: P.DELAY_T };
+      yield { cp: 0x93E8, tstates: P.DELAY_T };
       P.read_controls({});
       if (M[0xFF1B] & 1) { M[0xFF58] |= 2; return {}; }
     }

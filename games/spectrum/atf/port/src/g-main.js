@@ -17,7 +17,15 @@ G.main = function (P) {
     'show_hud', 'switches', 'computer', 'message_line'];
   P.CHECKPOINTS = [0x8007, 0x800A, 0x8011, 0x8017, 0x8022, 0x8025, 0x8028, 0x802B, 0x8033, 0x8036, 0x8039, 0x803C,
     0x8042, 0x8048, 0x804B, 0x804E, 0x8051, ...FLIGHT, 0x80B1, 0x80BB, 0x80BE, 0x80C6, 0x80CB, 0x80D5, 0x80D8, 0x80E0,
-    0x80E3, 0x80E9, 0x80EF, 0x80F2, 0x80FF];
+    0x80E3, 0x80E9, 0x80EF, 0x80F2, 0x80FF,
+    // in the security check, after each question picked from the refresh register
+    0xE80F, 0xE935,
+    // each turn of a loop that reads the keys: the title's wait, a menu, the hall of fame's wait and
+    // its name, the reports' wait for fire, the arming screen and the crash report after each delay;
+    // and back from the arming screen, where the interrupt that plays its key click has run
+    0x7134, 0x7022, 0x6DF3, 0x7156, 0x7977, 0x8AF8, 0x93E8, 0x8054,
+    // each click of the database's beep
+    0xB5FB];
   P.PASS_AT = 0x805E;
 
   // the delay loop ($8D57): 128 x 256 turns of DJNZ, 428,321 T-states from the CALL to the RET
@@ -52,13 +60,14 @@ G.main = function (P) {
         yield { cp: 0x8039 }; yield* P.status_report({});
         yield { cp: 0x803C }; const r = P.war_over({});
         if (r.a & 255) {
-          yield { cp: 0x8042 }; yield* P.game_over({});
+          yield { cp: 0x8042 }; yield* P.game_over({ a: r.a });
           at = 0x80F2;
         } else {
           yield { cp: 0x8048 }; P.draw_cockpit({});
           yield { cp: 0x804B }; P.scanner_draw({});
           yield { cp: 0x804E }; P.draw_undercarriage({});
           yield { cp: 0x8051 }; yield* P.arming({});
+          yield { cp: 0x8054 };
           M[0xFF53] = 1;
           M[0xFF58] |= 1;
           at = 0x805E;
@@ -116,9 +125,11 @@ G.main = function (P) {
   };
   P.GEN.add('main');
 
-  // The program as the page and the lockstep run it: main from the hand-over (boot) or from the
-  // flight loop, started again at $8000 when the interrupt asks for the hidden restart.
+  // The program as the page and the lockstep run it: main from the security check before it
+  // ('security'), from the hand-over (true) or from the flight loop (false), started again at $8000
+  // when the interrupt asks for the hidden restart.
   P.program = function* (boot) {
+    if (boot === 'security') yield* P.security_check({});
     let at = boot ? 0x8000 : 0x805E;
     for (;;) {
       P.restart = false;

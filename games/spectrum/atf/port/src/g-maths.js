@@ -53,13 +53,14 @@ G.maths = function (P) {
 
   // distance ($B976): from the four coordinates on the stack (y2, y1, x2, x1, the last pushed
   // first): the differences y1 - y2 at $BADD and x1 - x2 at $BADB, taken the short way round the
-  // world (1,024 units north to south, 2,048 east to west), their sizes at $BAD9 and $BAD7, and
-  // HL = (4 x the larger + the smaller) / 4
+  // world (1,024 units north to south, 2,048 east to west), their sizes at $BAD9 and $BAD7 (the
+  // difference turned round when the subtraction borrows), and HL = (4 x the larger + the
+  // smaller) / 4
   P.def(0xB976, 'distance', function (r) {
     const [y2, y1, x2, x1] = r.args;
     let dy = (y1 - y2) & 0xFFFF;
     setw(0xBADD, dy);
-    let ay = dy & 0x8000 ? (-dy) & 0xFFFF : dy;
+    let ay = y1 >= y2 ? dy : (-dy) & 0xFFFF;
     if (ay & 0x200) {
       ay = (0x400 - ay) & 0xFFFF;
       setw(0xBADD, w(0xBADD) & 0x8000 ? (w(0xBADD) + 0x400) & 0xFFFF : (w(0xBADD) - 0x400) & 0xFFFF);
@@ -67,7 +68,7 @@ G.maths = function (P) {
     setw(0xBAD9, ay);
     let dx = (x1 - x2) & 0xFFFF;
     setw(0xBADB, dx);
-    let ax = dx & 0x8000 ? (-dx) & 0xFFFF : dx;
+    let ax = x1 >= x2 ? dx : (-dx) & 0xFFFF;
     if (ax & 0x400) {
       ax = (0x800 - ax) & 0xFFFF;
       setw(0xBADB, w(0xBADB) & 0x8000 ? (w(0xBADB) + 0x800) & 0xFFFF : (w(0xBADB) - 0x800) & 0xFFFF);
