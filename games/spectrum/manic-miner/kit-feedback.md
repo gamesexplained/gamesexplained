@@ -7,35 +7,27 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "every shape the game stores for the things that move": I ran all twenty caverns through the port and logged which guardian pictures were drawn, which showed that every cavern uses all eight and overturned my lead that pictures 0-3 went unused.
+- `70-minisite`: "a claim by a maker or a magazine that the code confirms or contradicts": I set the reviews' Skaters' Waltz, the preview's ladders and lifts, the joystick remark and the promised secret message against the code, and put them high on the Overview.
+- `75-review`: "Tell the reader nothing about which sections you think are weak": I briefed the reader with the leads list alone, and it found the title screen in the Sound and Jumping widgets, which my own browser check had passed.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None. The run's tools live in the game folder: `port/page/view.js` (a scene recorder over the port: beeper edges and a screen per frame), `port/scripts/embed.js` (embeds the port and that block in every page) and `pages-browser.js`.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A scene started from a state the game reaches mid-play can show a screen the game never shows. Manic Miner builds each picture off screen and copies it at the end of a pass, so a stretch of play started at a cavern's start showed the title screen for its first pass, and a death on that pass never reached the screen at all. My browser check confirmed the sound played and the readout changed, and passed; the reader review saw the wrong picture. `70-minisite` already says "Check every canvas has drawn the intended scene"; the case to add, when a second game shows it, is a double-buffered game's first frame of a scene: run one pass (or frame) before recording, and assert in the test that no frame holds the screen from before the scene.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- #1066: site: Let the Spectrum sound model play 48K beeper frames.
+- #1063: site: Stop the phone Contents button covering the Play screen. The reader review of this game found it covering the last line of body text on every tab at 1,100 px wide as well as at 390 px.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A scene recorder in the kit for ported games (run the port from a state with keys held, keep the beeper's edges and a screen a frame, follow a death or the end of a level to its end) would have saved the most, since every widget on four tabs here needed one and `view.js` had to be written for this game.
+
+## System and tools
+
+Linux x86_64 (Ubuntu 24.04, no display), a hosted cloud session. ZEsarUX 13.0 (47 of 50 on `check-emulator`, the three failures covered by `kit/skills/spectrum/tool-zesarux`), SkoolKit 10.2, the session's Node and Python, and the Chromium and Playwright the container provides.
