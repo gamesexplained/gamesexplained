@@ -1,4 +1,4 @@
-## next · 12 December 2026 · The Great Escape (ZX Spectrum) · air with Claude
+## 0.0.377 · 12 December 2026 · The Great Escape (ZX Spectrum) · air with Claude
 
 - A random number routine that reads its numbers from the program's own
   bytes (code, tiles, a table) is not uniform. Count the values its
