@@ -37,6 +37,9 @@ const fail = (what, ...more) => { if (bad++ < 40) console.log('DIFFERS', what, .
 const same = (what, got, want) => { checks++; if (JSON.stringify(got) !== JSON.stringify(want)) fail(what, 'got', JSON.stringify(got), 'expected', JSON.stringify(want)); };
 const ok = (what, yes, ...more) => { checks++; if (!yes) fail(what, ...more); };
 const says = text => { checks++; if (!page.includes(text)) fail('the page does not say', JSON.stringify(text)); };
+// a cite is the label at that address or the address itself: the page writes the label where it has one
+const cites = (name, at) => { checks++; const hex = '$' + at.toString(16).toUpperCase().padStart(4, '0');
+  if (!page.includes(hex) && !new RegExp('\\b' + name + '\\b').test(page)) fail('the page cites neither', name, 'nor', hex); };
 
 const listings = {};
 const part = id => listings[id] || (listings[id] = g.listing('parts/' + id + '/listing.json'));
@@ -108,7 +111,7 @@ same('the guards and their words', D.guards.map(x => [x.id, x.map, x.words.map(w
   same('the section leaders', leaders.a.map(a => a[0]), ['STINGER', 'PIGFACE', 'MADWOLF', 'SKULKER', 'GRUNT']);
   says('STINGER, PIGFACE, MADWOLF, SKULKER, or GRUNT');
   // the map's routine flips bit 0 of +$18 in every record in use
-  ok('swap_everyones_sex is at $4206', part('map-04').byName.get('swap_everyones_sex') === 0x4206); says('$4206'); says('$419B');
+  ok('swap_everyones_sex is at $4206', part('map-04').byName.get('swap_everyones_sex') === 0x4206); cites('swap_everyones_sex', 0x4206); cites('set_gang_encounters', 0x419B);
   ok('set_gang_encounters is at $419B', part('map-04').byName.get('set_gang_encounters') === 0x419B);
 }
 {
@@ -120,7 +123,7 @@ same('the guards and their words', D.guards.map(x => [x.id, x.map, x.words.map(w
     same(w + ' lets the party in', r.at, t.at);
   }
   const no = run(b, 'XQZ'); untouched('a wrong word at the door', no); ok('a wrong word is sent away', no.lines.join(' ').includes('Get the hell out of here'), no.lines);
-  ok('infect_every_character is at $3C58', part('map-39').byName.get('infect_every_character') === 0x3C58); says('$3C58');
+  ok('infect_every_character is at $3C58', part('map-39').byName.get('infect_every_character') === 0x3C58); cites('infect_every_character', 0x3C58);
 }
 {
   const t = guard('temple'), free = run(t, 'MOTEKIM'); untouched('MOTEKIM', free);
@@ -179,7 +182,7 @@ same('the guards and their words', D.guards.map(x => [x.id, x.map, x.words.map(w
   for (const [n, k, want] of [[33, 104, 'Verification ok. Please remove bloodstaff.'], [33, 106, 'Crunch crunch. Verification failed.'], [34, 15, '"What are you trying to pull? This isn\'t the real Bloodstaff." He breaks it over your heads and throws you out.'], [38, 104, '"Thank you for the Bloodstaff." Read paragraph 76.'], [38, 110, '"Imposters! That is not the true Bloodstaff."']]) {
     same('map ' + n + ' message ' + k, texts[n][k], want); says(want.replace(/^"|"$/g, '').split('" ')[0]);
   }
-  ok('temple_turns_hostile is at $3FB0', part('map-38').byName.get('temple_turns_hostile') === 0x3FB0); says('$3FB0');
+  ok('temple_turns_hostile is at $3FB0', part('map-38').byName.get('temple_turns_hostile') === 0x3FB0); cites('temple_turns_hostile', 0x3FB0);
 }
 
 // ---- every typed question ----
