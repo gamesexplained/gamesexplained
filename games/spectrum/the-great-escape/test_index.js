@@ -1,5 +1,5 @@
 'use strict';
-// The How it works page, held to the listing. index.html carries stretches of the game's memory
+// The How it works page, held to the listing. how-it-works.html carries stretches of the game's memory
 // (the messages, the game's counters, the timetable, the escape's lines and the font, the theme
 // tune and its periods, and the people's pictures and animations: tg_data.js checks them against
 // listing.json and that none is an instruction) and a screen of 6,912 bytes. Here:
@@ -28,14 +28,14 @@ const { CPU } = require(path.join(ROOT, 'kit/spectrum/z80.js'));
 const { carry } = require('./tg_data.js');
 const g = game(__dirname);
 const RANGES = [[0x7DCD, 0x7EFE], [0xA12F, 0xA147], [0xA173, 0xA1A0], [0xA5CE, 0xA7C6], [0xCDF2, 0xDB9E], [0xF026, 0xF05D], [0xF541, 0xFAE0]];
-const PM = carry(g, 'index.html', RANGES, process.argv.includes('--write'));
+const PM = carry(g, 'how-it-works.html', RANGES, process.argv.includes('--write'));
 globalThis.atob = globalThis.atob || (s => Buffer.from(s, 'base64').toString('binary'));
 g.sameBlock('tg-sprites');
-const { tgTune, tgBeep } = g.run('index.html', 'tg-tune', 'tgTune', 'tgBeep');
-const { tgEscape } = g.run('index.html', 'tg-escape', 'tgEscape');
-const { tgSees } = g.run('index.html', 'tg-sees', 'tgSees');
+const { tgTune, tgBeep } = g.run('how-it-works.html', 'tg-tune', 'tgTune', 'tgBeep');
+const { tgEscape } = g.run('how-it-works.html', 'tg-escape', 'tgEscape');
+const { tgSees } = g.run('how-it-works.html', 'tg-sees', 'tgSees');
 const L = g.listing().ram;
-const html = g.read('index.html');
+const html = g.read('how-it-works.html');
 let fails = 0;
 const fail = w => { if (fails++ < 10) console.log('FAIL ' + w); };
 const SCREEN = Buffer.from(JSON.parse(html.match(/<script type="application\/json" id="tg-screen">([\s\S]*?)<\/script>/)[1]), 'base64');
