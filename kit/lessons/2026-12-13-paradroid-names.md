@@ -1,4 +1,4 @@
-## next · 13 December 2026 · Paradroid (Commodore 64) · air with Claude
+## 0.0.376 · 13 December 2026 · Paradroid (Commodore 64) · air with Claude
 
 - **Once the pages write labels instead of addresses, a label is read
   in sentences.** Of the 54 routines Paradroid's pages name, 4 had
