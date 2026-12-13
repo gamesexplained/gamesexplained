@@ -725,7 +725,11 @@ switches above exist, `screen` being the element that holds the canvas
 gets a `<div>` round it). It moves the sound and CRT switches into a
 row over the picture, adds Full screen after them, and carries the
 screen, the row and the bar into full screen, so every Play tab keeps
-its switches in the same place. A game played with a joystick passes
+its switches in the same place. It also marks `screen` and the thumb
+joystick with `data-nav-clear`, so the floating Contents button steps
+aside while either is in its corner of a phone's window; a Play tab whose screen is
+not a canvas (an SVG, a text screen) puts that attribute on it itself.
+A game played with a joystick passes
 `pad: true` and an `onPad(bits)` that feeds the bits to the game as its
 keys are fed: a touch screen then gets a thumb joystick under the
 picture and a bigger one in full screen, and the page keeps no pad of
