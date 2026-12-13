@@ -28,11 +28,21 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces and factories on an archipelago that it builds new for every game. This tab follows the game's own code through it all: the tune and the effects, the code sheet, the islands, the view, the flying, the enemy in the air, the war's turn between sorties and the reports.</p>
+  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces and factories on an archipelago that it builds new for every game. This tab starts with the tape loading, then follows the game's own code through it all: the tune and the effects, the code sheet, the islands, the view, the flying, the enemy in the air, the war's turn between sorties and the reports.</p>
 </header>
 <main class="wrap">
+<section id="tape-load" class="tape-load">
+  <p class="fig">01 · Loading</p>
+  <h2 class="t">A loader that unlocks itself, then the picture under black</h2>
+  <p class="lede">Press Load and a 48K Spectrum, switched on a moment before, loads ATF from its tape, with the tape's sound. The Spectrum's own loader, in its ROM, reads the BASIC program ATF, which keeps its machine code in its own lines. That code unlocks itself in layers, each keyed on the Z80's refresh register, and starts Digital Integration's own loader. It reads the rest of the tape in two blocks, at a faster speed than the ROM's: a second stage of 1,283 bytes, then one block of 49,139 bytes that begins with the loading picture. The picture's pixels arrive hidden under black, and its colours come in over the last second and a half. The page stops there, 53 seconds in. The rest of that block, the game itself, is not here.</p>
+  <div class="plate"><canvas id="tl-cv" width="320" height="256" role="img" aria-label="A Spectrum screen that loads ATF from tape, with striped borders, and ends on the loading picture"></canvas>
+  <div class="bar"><button type="button" id="tl-go">Load</button><button type="button" id="tl-stop">Stop</button><button type="button" id="tl-snd" data-sound aria-pressed="true">🔊 Sound</button><button type="button" id="tl-crt" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button><span id="tl-stat" aria-live="polite"></span></div>
+  <p class="cap">The tape plays at its own speed. The stripes are the loaders at work: each turns the border over at every edge of the tape's signal, so each stripe is one pulse. Digital Integration's blocks are written faster than the ROM's own: a 0 bit is 483 T-states long on this tape, where the ROM's loader writes 855.</p></div>
+  <p>To play the game itself, open the <a href="play.html">Play</a> tab. The <a href="graphics.html#loading">Graphics</a> tab shows the loading picture whole.</p>
+</section>
+
 <section id="music">
-  <p class="fig">01 · Music</p>
+  <p class="fig">02 · Music</p>
   <h2 class="t">Music: the title tune plays only the first time the title appears</h2>
   <p class="lede">The game has one tune. On a 128K it plays on the sound chip in three parts, and on a 48K the beeper plays the melody alone.</p>
   <div class="plate">
@@ -45,7 +55,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>On a 128K a key stops the tune (<code>$E243</code>), and the routine that silences the chip (<code>$E3CE</code>) also tries to clear the tune's flags at <code>$E4BD</code>. At that moment a register still holds the keyboard's rows, so the byte goes into the ROM, where a write changes nothing. The mistake does no harm, because the tune never plays again: from the first sortie on, the view's buffer and the war's working bytes take over the memory that holds the tune and its player.</p>
 </section>
 <section id="sound">
-  <p class="fig">02 · Sound</p>
+  <p class="fig">03 · Sound</p>
   <h2 class="t">Sound: the cannon and a hit play their own code as noise</h2>
   <p class="lede">The game asks for an effect by setting a bit in one byte, <code>$FF58</code>. The interrupt plays the highest one asked for, 50 times a second, on the beeper or on the sound chip.</p>
   <div class="plate">
@@ -56,7 +66,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>Three of the beeper's noises come from bytes that were never meant as sound. The cannon (<code>$CA65</code>) sends bit 4 of 48 bytes to the speaker, starting at its own first instruction, so the noise is the routine's own code. The rasp of a hit (<code>$C9FB</code>) does the same with 24 bytes of its own code, every other frame for 16 frames. The missile (<code>$CA34</code>) mixes the bytes of the Spectrum's ROM into a running value and sends one bit of it to the speaker. Each launch carries on through the ROM from where the last one stopped.</p>
 </section>
 <section id="code">
-  <p class="fig">03 · Before the game</p>
+  <p class="fig">04 · Before the game</p>
   <h2 class="t">The code sheet is worked out by a 16-bit shift register</h2>
   <p class="lede">Before the game starts it asks for a security code. It shows a number from 0 to 500, and the player looks up the answer on a sheet that came in the box.</p>
   <div class="plate">
@@ -68,14 +78,14 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>The question's number comes from the processor's refresh register, which counts up as instructions run. The player has three tries. What happens after the third wrong answer is on the <a href="discoveries.html#wipe">Discoveries</a> tab.</p>
 </section>
 <section id="world">
-  <p class="fig">04 · The world</p>
+  <p class="fig">05 · The world</p>
   <h2 class="t">Every war is fought on a new archipelago</h2>
   <p class="lede">At the start of a war the game builds a world of islands from 96 pieces, places the 64 objects on it at random, and gives half of each kind to the enemy.</p>
   <p>The world is 2,048 units across and 1,024 from top to foot, and it wraps round both ways. It is held as a map of 128 by 64 cells, each sea or one of three kinds of land. The <a href="levels.html">Map</a> tab builds new wars with the game's own routines.</p>
   <p>The enemy's half is chosen by a routine with a bug. It gives the enemy the bases farthest from the player's first base, and it splits every other kind round that kind's own first object (<a href="discoveries.html#enemy-half">Discoveries</a>).</p>
 </section>
 <section id="view">
-  <p class="fig">05 · The view</p>
+  <p class="fig">06 · The view</p>
   <h2 class="t">The landscape is a grid of 40 points that scrolls towards the player</h2>
   <p class="lede">The 3D view shows the ground as five rows of eight points. As the ATF flies, the rows move down the view towards the player. With the terrain lines on, the points are joined into a grid.</p>
   <div class="plate">
@@ -88,7 +98,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>The flight loop (<code>$805E</code>) does not wait for the frame. A pass calls 23 routines and takes as long as they take, usually 4 or 5 frames in flight.</p>
 </section>
 <section id="flight">
-  <p class="fig">06 · Flying</p>
+  <p class="fig">07 · Flying</p>
   <h2 class="t">A load of fuel takes the ATF the same distance at any speed</h2>
   <p class="lede">The fuel burns with the speed, and the ATF covers ground with the speed, so flying slowly makes a sortie longer and leaves the fuel's range as it was.</p>
   <p>Q and A set the thrust, from 0 to 31 (<code>$8E0C</code>). Every fourth pass the speed moves one step towards the thrust, so the ATF takes a while to gather speed. With the undercarriage down, the speed only reaches three quarters of the thrust. Below speed 8 the ATF cannot climb, and it sinks.</p>
@@ -97,7 +107,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>The Maverick missile is locked on to a ground target from the database screen (<code>$A454</code>), and it hits harder the closer to its target it is launched (<code>$A722</code>). A base it hits loses half its strength, or three quarters when the Maverick was launched within 50 units, and seven eighths within 25. Any other target on the ground loses a random amount, more the closer the launch. The ATF's own weapons cannot damage the base it took off from.</p>
 </section>
 <section id="air">
-  <p class="fig">07 · In the air</p>
+  <p class="fig">08 · In the air</p>
   <h2 class="t">Any enemy object within 700 units of the ATF can send an interceptor</h2>
   <p class="lede">The enemy's aircraft come from the objects the enemy holds, and 700 units reach across most of the world, so the more objects the enemy holds, the more interceptors come.</p>
   <div class="plate">
@@ -112,7 +122,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>Damage takes away from four figures that start at 100: power, control, weapons, and defence. When power reaches 0, the ATF crashes. With control at 0, the ATF stops answering the stick and dives.</p>
 </section>
 <section id="war">
-  <p class="fig">08 · Between sorties</p>
+  <p class="fig">09 · Between sorties</p>
   <h2 class="t">The war moves on after every landing, and left alone the player's side loses it</h2>
   <p class="lede">After each landing or crash, the routine at <code>$CCF6</code> runs one turn of the war. Every object grows stronger, the forces move, every object fights, and the factories build. If the player only took off and landed, the enemy would win within a few turns.</p>
   <div class="plate">
@@ -142,7 +152,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   </table>
 </section>
 <section id="reports">
-  <p class="fig">09 · Reports</p>
+  <p class="fig">10 · Reports</p>
   <h2 class="t">The report after a sortie scores the flight by targets and damage together</h2>
   <p class="lede">After each landing or crash the game shows what changed in the war, how the sortie went, and where to find new targets.</p>
   <div class="plate"><div class="at-pics">
@@ -157,6 +167,23 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
 <!-- template-foot -->
 <script src="../../lib/spectrum.js"></script>
 <script src="../../lib/ay.js"></script>
+<script type="application/json" id="tape-load-data">
+<!-- data: tapeload -->
+</script>
+<script src="../../lib/z80.js"></script>
+<script src="../../lib/spectrum-machine.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/spectrum-tape.js"></script>
+<script>
+// Loading the tape: the start of the tape, played on a Spectrum switched on a moment before (site/lib/spectrum-tape.js)
+(() => {
+  const $ = (id) => document.getElementById(id);
+  if (!globalThis.SpectrumTape) { $('tl-stat').textContent = 'The tape is played by the site\'s shared scripts, which the built site serves.'; return; }
+  SpectrumTape.player({ canvas: $('tl-cv'), go: $('tl-go'), stop: $('tl-stop'), status: $('tl-stat'), sound: $('tl-snd'), crt: $('tl-crt'),
+    data: JSON.parse($('tape-load-data').textContent) });
+})();
+</script>
 <!-- port: src/core.js src/g-maths.js src/g-view.js src/g-panel.js src/g-war.js src/g-flight.js src/g-enemy.js src/g-weapons.js src/g-sound.js src/g-menu.js src/g-security.js page/pages.js -->
 <script type="application/json" id="at-noise">
 <!-- data: noise -->

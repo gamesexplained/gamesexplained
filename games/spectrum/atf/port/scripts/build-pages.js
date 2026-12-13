@@ -36,6 +36,9 @@ const DATA = {
     return JSON.stringify(Buffer.from(globalThis.ATSound.noiseTable(rom)).toString('base64'));
   },
   loading() { return JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'loading.json'), 'utf8'))); },
+  // tapeload, port/data/tape-load.json (kit/spectrum/tapeload.js): the live tape load at the top of
+  // How it works, the start of the tape to the end of the loading picture
+  tapeload() { return JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'tape-load.json'), 'utf8'))); },
 };
 for (const f of fs.readdirSync(path.join(ROOT, 'pages')).filter(f => f.endsWith('.html')).sort()) {
   let html = fs.readFileSync(path.join(ROOT, 'pages', f), 'utf8');
