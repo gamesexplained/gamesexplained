@@ -61,3 +61,23 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   the pages (unused rooms, tiles, objects; graphic glitches) stay off:
   his pages show them with pictures, and repeating them adds nothing a
   reader of his would not have.
+
+## Wide view on the Play tab (13 December 2026)
+
+Aaron asked for a wide view like Where Time Stood Still's. `port/page/wide.js`
+draws the camp round the window, piece by piece, on a copy of the machine
+taken at $9DAB (sprites about to be drawn), with the game's own routines.
+The first version copied the machine earlier ($9D93) and ran
+drop_offscreen, bring_in_characters and animate_all again for each piece.
+That gave seams: which men a piece brought in depended on who already held
+its seven slots, on the random numbers, and on what a slot's last occupant
+left in it, so two pieces disagreed about a man standing across their edge.
+Taking the copy after the pass has moved everyone, and bringing the men out
+of play in once a copy, seven at a time, settles each man once for every
+piece. One more seam came from laying those men over the picture wherever a
+byte equalled the bare tile, which a drawn byte sometimes does; the bytes
+nothing drew are now found by drawing the same sprites over the tiles
+inverted. A sweep of 38 saved states found the own piece equal to the
+game's buffer on 12,448 passes and no difference between two grids of
+pieces laid 11 and 9 tiles apart on 1,067 comparisons. `test_wide.js`
+holds the page to the same checks on one play-through.
