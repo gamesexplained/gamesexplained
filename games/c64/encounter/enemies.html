@@ -117,20 +117,20 @@ canvas.grab:active{cursor:grabbing}
     <div class="transport"><button class="btn" id="ufPlay">play</button><input type="range" id="ufPass" min="0" max="0" value="0" aria-label="pass"><select id="ufSpeed" aria-label="speed"><option value="0.1">0.1×</option><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button class="btn" id="ufZoom">zoom out</button><button class="btn on" id="ufAll">whole paths</button></div>
     <p class="cap">The cockpit is drawn by the game's own view routines from the object table as it stood in each pass of the main loop, in the colours the raster interrupts give each frame, so a saucer and its shots change colour as they do on the machine. The map shows the same pass from above, centred on the player: the saucer, its shots with the whole path each has flown (a shot lives 48 passes), the obelisks as black dots, and the wedge the view can see. The strip under the panel is the whole recording, coloured by what the saucer was doing, with white marks where a shot hit the player. Each saucer is on the first level that has it, at Novice, its type set at every spawn (<code>$A441</code>). Types 0 and 1 are on level 2: on level 1 the same play saw them fire once in 1,200 passes.</p>
   </div>
-  <p>A shot hits the player when its range code is under <code>$80</code>, or under <code>$C0</code> if its bearing jumped by <code>$57</code> or more since the last pass, which means it passed through (<code>$AD26</code>).</p>
-  <p>The console lamps are five cells of colour memory each, recoloured by <code>$AA70</code>. The middle right lamp turns yellow when a saucer arrives and orange when it goes. The lower right lamp turns light blue for 18 passes when a saucer fires. The upper left lamp alternates red and pink while a missile is live.</p>
+  <p>A shot hits the player when its range code is under <code>$80</code>, or under <code>$C0</code> if its bearing jumped by <code>$57</code> or more since the last pass, which means it passed through (<code>test_object_hits_player</code>).</p>
+  <p>The console lamps are five cells of colour memory each, recoloured by <code>set_console_light_colour</code>. The middle right lamp turns yellow when a saucer arrives and orange when it goes. The lower right lamp turns light blue for 18 passes when a saucer fires. The upper left lamp alternates red and pink while a missile is live.</p>
 </section>
 
 <section id="saucers">
   <p class="fig">02 · Saucers</p>
   <h2 class="t">Sixteen saucers share one shape and eight colour pairs</h2>
-  <p class="lede">Every saucer is drawn from the same shape family, object type <code>$42</code>. Its type picks a colour pair from the table at <code>$8CE0</code>, eight pairs used twice, so types 8 to 15 wear the colours of types 0 to 7. The raster interrupt at <code>$B45F</code> shows the low nibble of the pair on even frames and the high nibble on odd ones, fifty times a second, and a pair of two colours reads as a blend of the two.</p>
+  <p class="lede">Every saucer is drawn from the same shape family, object type <code>$42</code>. Its type picks a colour pair from the table <code>saucer_colours</code>, eight pairs used twice, so types 8 to 15 wear the colours of types 0 to 7. The raster interrupt (<code>irq_frame_counter_colour_flip</code>) shows the low nibble of the pair on even frames and the high nibble on odd ones, fifty times a second, and a pair of two colours reads as a blend of the two.</p>
   <div class="plate">
     <div class="row"><label class="sl">distance <input type="range" id="roDist" min="7" max="64" value="10"><span id="roDistV"></span></label><button class="btn" id="roSlow">slow down</button></div>
     <div class="roster" id="roster"></div>
     <p class="cap">Each picture is drawn by the game's own routines with the saucer straight ahead of the player on the plain of the first level that has it, the obelisks, the gun sight, and the hills and clouds left out. The two swatches are the pair's nibbles, even frames first. <b>slow down</b> holds each frame for half a second. The missile is shape family 3 (<code>$62</code>) in the pair <code>$33</code>. Shots are family 1 (<code>$22</code>) and take the saucer's colours: the view has one colour register for objects, <code>$D023</code>, and the saucer and its shots share it.</p>
   </div>
-  <p>Only one enemy is on the plain at a time: there is one enemy slot. Between enemies the game waits a random 8 to 39 passes of its main loop, a third of a second to a second and a half, then sends a saucer or a homing missile. A saucer's type is random from 0 to twice the level less one (<code>$A42C</code>), so level 1 has two types and level 8 all sixteen, except that the first two saucers after a level-up are the two types it has just unlocked (<code>$9E</code>).</p>
+  <p>Only one enemy is on the plain at a time: there is one enemy slot. Between enemies the game waits a random 8 to 39 passes of its main loop, a third of a second to a second and a half, then sends a saucer or a homing missile. A saucer's type is random from 0 to twice the level less one (<code>spawn_saucer</code>), so level 1 has two types and level 8 all sixteen, except that the first two saucers after a level-up are the two types it has just unlocked (<code>$9E</code>).</p>
 </section>
 
 <section id="fire-scripts">
@@ -141,7 +141,7 @@ canvas.grab:active{cursor:grabbing}
     <div class="row"><label class="sl">saucer type <input type="range" id="fsType" min="0" max="15" value="0"><span id="fsVal"></span></label></div>
     <p class="cap" id="fsInfo"></p>
     <div id="fsPairs" style="margin-top:8px"></div>
-    <p class="cap">Fire scripts at <code>$8C00</code>: sixteen start offsets, then pairs of (wait in passes after the shot, spread: twice this many 2048ths of a circle added to the bearing, or with bit 7 set a random spread within the low bits) ended by <code>$FF</code> and the offset to loop back to (<code>$A97A</code>). A type whose handler ignores the script still has one.</p>
+    <p class="cap">Fire scripts at <code>$8C00</code>: sixteen start offsets, then pairs of (wait in passes after the shot, spread: twice this many 2048ths of a circle added to the bearing, or with bit 7 set a random spread within the low bits) ended by <code>$FF</code> and the offset to loop back to (<code>enemy_fire_script_step</code>). A type whose handler ignores the script still has one.</p>
   </div>
   <table>
     <tr><th>Handler</th><th>Types</th><th>What the saucer does</th></tr>
@@ -150,13 +150,13 @@ canvas.grab:active{cursor:grabbing}
     <tr><td class="m">$A563 burst fire</td><td class="m">5, 11</td><td>Wanders for 255 passes, then fires its whole script, 16 shots, in one pass, and leaves without scoring.</td></tr>
     <tr><td class="m">$A70D permanent fire</td><td class="m">7, 13</td><td>Never moves: the speed cleared at spawn is never set. Runs its script every pass it is allowed.</td></tr>
   </table>
-  <p>A new course takes its speed and heading from a difficulty value that ramps from the skill's base up to <code>$3F</code> (<code>$A693</code>, <code>$AB70</code>). With a chance set per level (<code>$68C8</code>, hidden in the title screen) the heading points straight at the player (<code>$A6E6</code>). A saucer gives up and leaves when a clock that counts periods of 256 frames reaches 24, about two minutes (<code>$58</code>, <code>$A5F2</code>). The clock starts again with each level and at every death, kill, missile and pause.</p>
+  <p>A new course takes its speed and heading from a difficulty value that ramps from the skill's base up to <code>$3F</code> (<code>saucer_reroll_behaviour</code>, <code>$AB70</code>). With a chance set per level (<code>aim_chance</code>, hidden in the title screen) the heading points straight at the player (<code>saucer_set_speed_and_heading</code>). A saucer gives up and leaves when a clock that counts periods of 256 frames reaches 24, about two minutes (<code>$58</code>, <code>saucer_common_update</code>). The clock starts again with each level and at every death, kill, missile and pause.</p>
 </section>
 
 <section id="missile">
   <p class="fig">04 · The missile</p>
   <h2 class="t">The homing missile weaves while it is far and flies straight once it is close</h2>
-  <p class="lede">Each pass the main loop points the missile at the player (<code>$A255</code>). While the range code is at or above a threshold fixed at launch (<code>$40</code>, from the table at <code>$8E40</code>), the handler at <code>$A7F0</code> turns it off that line by a random angle of up to 45°, and swaps the side every 1 to 64 passes, so it weaves. Inside the threshold it flies straight at the player. It never asks the obelisk map, so obelisks do not stop it.</p>
+  <p class="lede">Each pass the main loop points the missile at the player (<code>compute_enemy_bearing</code>). While the range code is at or above a threshold fixed at launch (<code>$40</code>, from <code>missile_weave_ranges</code>), the handler, <code>state_homing_missile</code>, turns it off that line by a random angle of up to 45°, and swaps the side every 1 to 64 passes, so it weaves. Inside the threshold it flies straight at the player. It never asks the obelisk map, so obelisks do not stop it.</p>
   <div class="plate">
     <div class="row" id="miPick"><button class="btn on" data-clip="missile">back away and shoot</button><button class="btn" data-clip="missileStand">stand and face it</button></div>
     <div class="ufgrid">
@@ -168,8 +168,8 @@ canvas.grab:active{cursor:grabbing}
     <p class="cap" id="miLive"></p>
     <p class="cap">Level 1 at Novice, a missile forced at the first chance, met twice: once by a stick that faces the missile, holds back and fires once the range code is under <code>$B8</code>, and once by a stick that only turns to face it. On the map the red line is the missile's path since launch and the white line the player's. The chart is the same recording, pass by pass: above, the range code, with the threshold dashed; below, how far the missile's course is turned off the line to the player, from its movement in that pass.</p>
   </div>
-  <p>The missile's speed is also fixed at launch: a value from the table at <code>$8E00</code> plus the player's top speed for the skill (<code>$68</code>). A player driving straight away at full speed cuts the speed it closes at to the table value alone. That is why the usual way to beat one is to face it, back away and shoot.</p>
-  <p>A missile comes in place of a saucer when one is pending, when the same two-minute clock runs out, or one time in four while a saucer flag is set (<code>$A322</code>).</p>
+  <p>The missile's speed is also fixed at launch: a value from <code>missile_speeds</code> plus the player's top speed for the skill (<code>$68</code>). A player driving straight away at full speed cuts the speed it closes at to the table value alone. That is why the usual way to beat one is to face it, back away and shoot.</p>
+  <p>A missile comes in place of a saucer when one is pending, when the same two-minute clock runs out, or one time in four while a saucer flag is set (<code>spawn_next_enemy_setup</code>).</p>
 </section>
 
 </main>

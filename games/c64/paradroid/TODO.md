@@ -50,3 +50,12 @@ start: the deck builder (`build_deck`), the droid pictures
   `score_tick`, not seen live.
 - The 1986 Hewson disk is a different build (`orientation.md`): which
   code bytes differ and what each change does.
+
+## Hand edits to carry into the disassembler project
+
+`symbols.json` was edited by hand and the listing rebuilt with
+`listing.py --recomment`, so the project still holds the old names:
+`ram` to `ram_robot`, `opponent` to `transfer_stick`, `alert` to
+`alert_and_burn_out`, `destroyed` to `destroy_robot`, `effects` to
+`sound_effects`, `str_version` to `version_text`, and the comments that
+named them.
