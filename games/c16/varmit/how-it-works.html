@@ -1,0 +1,406 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varmit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.v-pair,.v-demo,.v-tools,.v-grid{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-demo{grid-template-columns:1.8fr 1fr;align-items:center;gap:24px}
+.v-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.v-pair figure,.v-grid figure,.v-demo figure{margin:0;min-width:0}
+.v-image,.v-grid canvas{display:block;background:#080808;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
+.v-grid figcaption{font-size:14px;text-align:center;margin-top:6px;font-weight:700}
+.v-grid canvas{aspect-ratio:1.6;object-fit:contain;padding:7%}
+.v-tools{gap:0 12px}
+.v-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0}
+.v-inline input[type=range]{flex:1;min-width:80px}
+.v-inline input[type=number]{width:8.5em}
+.v-result{border-left:4px solid #c58b23;background:#fff5db;border-radius:0 5px 5px 0;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.v-demo p:first-child,.v-demo h3:first-child,.v-pair p:first-child,.plate>.v-inline:first-child{margin-top:0}
+.v-demo p:last-child,.plate>.cap:last-child,.v-pair p:last-child{margin-bottom:0}
+.v-meta{font-family:var(--fm);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.v-board{background:#100e10;color:#e2d496;border-radius:6px;padding:16px;font-family:var(--fm);line-height:1.35}
+.v-row{display:grid;grid-template-columns:3.8em repeat(3,1fr);gap:.3em;align-items:center;text-align:center}
+.v-row b{font-weight:500;font-size:clamp(20px,3vw,33px);padding:3px 0}
+.v-row .v-bad{background:#82352c;color:white;border-radius:4px}
+.v-row .v-win{background:#265e4c;color:white;border-radius:4px}
+.v-sky{width:100%;image-rendering:pixelated;display:block}
+.v-dial{image-rendering:pixelated;background:#080808;width:64px;height:auto;border-radius:4px}
+.v-table{border-collapse:collapse;width:100%;font-size:15px}
+.v-table th,.v-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line-soft);padding:7px 6px}
+.v-table th{font-weight:700}
+.v-maplist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.v-maplist[data-own-look] button{padding:4px;border:2px solid transparent;border-radius:6px;min-width:0;background:var(--surface-2);color:var(--ink);font-size:13px}
+.v-maplist[data-own-look] button[aria-pressed=true]{border-color:var(--link);background:#e2eefc}
+.v-maplist[data-own-look] button:hover{border-color:var(--ink)}
+.v-maplist canvas{width:100%;display:block;image-rendering:pixelated}
+.v-motion{font-size:14px;line-height:1.5;margin-top:6px}
+.v-motion div{padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.v-failload{font-size:15px;color:var(--ink-soft)}
+@media(max-width:800px){
+ .v-demo{grid-template-columns:minmax(0,1fr);gap:16px}
+ .v-grid,.v-maplist{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:580px){
+ :root{--gx:16px;--pp:14px;--h1:36px;--h2:24px;--sy:32px}
+ .v-pair{grid-template-columns:minmax(0,1fr)}
+ .v-grid,.v-maplist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v-tools{grid-template-columns:minmax(0,1fr)}
+ .v-table{font-size:14px}
+ .v-inline{gap:6px}
+ .v-board{padding:10px}
+}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Players</p>
+  <h1>Varmit</h1>
+  <p class="sub">A gold mine can hold 26 loads that look like gold. Only ten of them count towards the next mine.</p>
+<p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+</header>
+<main class="wrap">
+<section id="gold">
+  <p class="fig">01 · Fool’s gold</p>
+  <h2 class="t">One of these two loads is a prize</h2>
+  <p class="lede">The third mine opens with a load on the top left and another on the bottom right. Pick one and watch the dollar signs below GOLD.</p>
+  <div class="plate">
+    <div class="v-demo">
+      <canvas class="v-image" id="choice" aria-label="Mine three, with identical loads on opposite floors"></canvas>
+      <div>
+        <p class="v-meta">Mine 3 · Room 1</p>
+        <div class="v-inline"><button data-slot="1">Take top left</button><button data-slot="6">Take bottom right</button><button id="reset">Reset</button></div>
+        <p id="result" class="v-result" aria-live="polite"></p>
+        <p class="cap">The buttons put the miner at each load and run the pickup routine. The miner and moving hazards are left out of the picture.</p>
+      </div>
+    </div>
+  </div>
+  <p>Each room gets one byte. Its two halves give the positions of the prize and the gold, in that order. The game numbers the six places from left to right, starting on the top floor. A zero leaves that object out. The first room here holds <code>$16</code> at <code>$3412</code>.</p>
+  <p>The miner can take a load from one column either side of its left edge. The game checks his column and floor at <code>$1823</code>. Gold pays 250 points. Taking the bottom right load first changes <code>$16</code> to <code>$10</code>, leaving the prize at the top left. Taking the prize first pays 100 and leaves <code>$06</code>.</p>
+  <p>Each mine has ten nuggets and sixteen prizes. In <a href="graphics.html#prizes-view">five of the mines</a> the prize copies the gold picture down to the last pixel. A life lost sends the miner back to the entrance at <code>$30AE</code>, just past the code that refills the rooms. Anything he took stays gone.</p>
+  <p>There’s a third kind of load. Leave this room and come back, and a <a href="levels.html?mine=3&amp;room=1#rooms">loaded tub moves in the middle gallery</a>. That one costs a life on contact. The load in the moving tub changes shape.</p>
+</section>
+<section id="music">
+  <p class="fig">02 · Two tunes</p>
+  <h2 class="t">Music: the title notes fade between beats</h2>
+  <div class="plate">
+    <div id="tunes"></div>
+    <p class="cap">Varmit’s own music routine plays one circuit of each tune through a model of TED, the Commodore 16 chip that makes the sound and draws the picture.</p>
+  </div>
+  <p>On the title screen a long note grows quieter as it plays. The volume falls each time the screen refreshes until it reaches two. Pressing jump to start changes that limit to fifteen, the volume each note starts at. The notes in the mine keep their strength.</p>
+  <p>The start routine at <code>$339C</code> rewrites the music routine itself. Along with the volume limit it changes the address of the next note and the length of the tune. The title has 30 notes at <code>$2D6A</code>. The mine has 80 at <code>$2CB8</code>. A second table beside each melody gives the length of each note in screen refreshes.</p>
+</section>
+<section id="sound">
+  <p class="fig">03 · The second voice</p>
+  <h2 class="t">Sound: the longer chime means gold</h2>
+  <div class="plate">
+    <div id="effects"></div>
+    <p class="cap">The second voice on its own. The two pickup sounds use the game’s routine at about 20 updates a second, the pace of the first room.</p>
+  </div>
+  <p>The miner’s footsteps share a voice with the pickups. A step makes a higher sound on the lowest floor. A pickup takes over the voice until its sweep ends. The prize gets ten updates at <code>$1700</code> and the nugget gets 32 at <code>$186D</code>. The game lowers the pitch eight times in each continuing update at <code>$18F0</code>.</p>
+</section>
+<section id="phrase">
+  <p class="fig">04 · An experiment</p>
+  <h2 class="t">Music: a possible third melody</h2>
+  <p>Between the two tunes sit 98 bytes. The first 49 look like note lengths, mostly twelve screen refreshes. The next 49 all fit the table of pitches. Pair them up and the game’s own music routine can play them.</p>
+  <div class="plate">
+    <div id="trial"></div>
+    <p class="cap">A reconstruction. This player gives the title routine 49 lengths starting at <code>$2D08</code> and 49 pitches starting at <code>$2D39</code>. Neither of the game’s two music settings selects those addresses.</p>
+  </div>
+  <p>The last pitch sits immediately before the title tune’s first note in memory. The two lists fit together, but the bytes alone cannot tell us whether Harvey intended this arrangement.</p>
+</section>
+<section id="bat-test">
+  <p class="fig">05 · Contact</p>
+  <h2 class="t">Crouching lets the bat pass overhead</h2>
+  <p class="lede">The miner stands two characters wide and three high. Crouching clears the two characters that draw his head. Move the bat across the top row to find the last column where it can hit him.</p>
+  <div class="plate">
+    <div class="v-demo">
+      <canvas class="v-image" id="contact" aria-label="Side view of a bat passing the miner on the upper floor"></canvas>
+      <div>
+        <label for="bat">Bat’s left edge</label>
+        <div class="v-inline"><input id="bat" type="range" min="11" max="21" value="14"></div>
+        <label><input type="checkbox" id="duck"> Crouch</label>
+        <p class="v-result" aria-live="polite" id="contact-result"></p>
+      </div>
+    </div>
+    <p class="cap">The miner stands in columns 16 and 17. The game draws the bat over any part of his head that it covers. This view stops just before a hit costs a life.</p>
+  </div>
+  <p>The bat spans three columns. When its left wing reaches column 14 its right wing already overlaps the miner. The game counts the whole rectangle, including the empty space around the wing tips. Once the left wing reaches column 18 the bat is clear.</p>
+  <p>To decide how tall the miner is, <code>$3068</code> reads one byte of <a href="graphics.html#cast-view">his picture</a> at <code>$22E9</code>. A blank line makes the hit test at <code>$1DA8</code> ignore the top row. A rock occupies two rows and can still catch him lower down.</p>
+  <p>A jump follows the nine entries at <code>$10F7</code>. The miner goes up twice, stays there for five updates, and comes down twice. He can keep walking in the air.</p>
+</section>
+<section id="controls">
+  <p class="fig">06 · Controls</p>
+  <h2 class="t">Down finds the ladder in the middle</h2>
+  <p>Stand over the centre of a shaft to climb. The miner’s left edge must be in column 19. Away from that column, down makes him crouch. He can turn off a ladder as soon as his feet reach a floor.</p>
+  <div class="plate">
+    <table class="v-table"><thead><tr><th>Move</th><th>Keyboard</th><th>Joystick in port 2</th></tr></thead><tbody>
+      <tr><td>Left</td><td>Z C B M .</td><td>Left</td></tr>
+      <tr><td>Right</td><td>X V N , /</td><td>Right</td></tr>
+      <tr><td>Climb up</td><td>Q R I @ <a href="discoveries.html#plus">+</a></td><td>Up</td></tr>
+      <tr><td>Climb down or crouch</td><td>S F K : *</td><td>Down</td></tr>
+      <tr><td>Start or jump</td><td>Shift, Control, or Commodore</td><td>Fire</td></tr>
+    </tbody></table>
+    <p class="cap">The key tables begin at <code>$171E</code>. The game tries horizontal movement first, unless the miner is climbing. Stick up also asks for a jump on open ground at <code>$1E65</code>.</p>
+  </div>
+  <p>At the edge of a room the miner walks straight through to the next one at the same height. The <a href="levels.html#rooms">room viewer</a> shows the walls, the ladder links, and which way each hazard travels when he arrives.</p>
+</section>
+<section id="clock">
+  <p class="fig">07 · The clock bonus</p>
+  <h2 class="t">The flood begins when time runs out</h2>
+  <p class="lede">The blue water along the bottom flickers as the miner walks. He can still use all three floors. Once the hand comes full circle, even the top floor is lost.</p>
+  <div class="plate">
+    <div class="v-demo">
+      <canvas id="view" class="v-image" aria-label="The opening room with the selected time on its clock"></canvas>
+      <div>
+        <div class="v-inline"><canvas class="v-dial" id="dial" aria-label="Enlarged clock"></canvas><label for="time">Clock hand</label></div>
+        <input type="range" id="time" style="width:100%" min="0" max="8" value="0">
+        <p class="v-result" id="award" aria-live="polite"></p>
+        <p class="cap">The opening screen rebuilt from memory. Set the hand to see the bonus for finishing then. The final position shows the flood partway up the screen.</p>
+      </div>
+    </div>
+  </div>
+  <p>One step of the hand takes two counts of 240 trips through the game loop at <code>$17BE</code>. The music follows the screen refreshes. The clock follows the work the game has to do between them.</p>
+  <p>Two sets of colours divide the screen. Near the bottom of the picture, the computer interrupts play to switch to blue. At time up, <code>$1A1C</code> moves that switch up one line at a time. The miner has already lost control. The game checks the clock before it lets him pick up the last nugget.</p>
+  <p>If time remains, the miner takes the gold before the game checks for contact. A bat can still cost him a life on the very step that takes the last nugget. With a life to spare he returns to the entrance with zero nuggets left. The next check at <code>$308D</code> sends him to the bonus with a full clock. In mine one, the collision can <a href="discoveries.html#last-gold">earn him 768 extra points</a>.</p>
+  <p>Clear the mine in time and <code>$1B6C</code> adds 256 points for each step left on the dial. Losing the last life pays a separate 500 points per mine visited in the current set, including the one where the miner died.</p>
+  <p>After mine 16 the welcome message says 17. The rooms come from mine one again. The loop at <code>$2945</code> shortens a delay from 255 counts to 136, so the miner has less time to react. The final tally at <code>$1670</code> uses the position in this new set. Dying in mine 17 pays the same 500 as dying in mine one.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/ted-sound.js"></script>
+<script>
+/* varmit */
+function machine(ram, io) {
+  const m = ram.slice();
+  const cpu = new C64Cpu.CPU(m, {ramSize:0x4000, io, ioPages:io ? [0xff] : []});
+  function run(from, until) {
+    cpu.pc = from;
+    cpu.run({until});
+  }
+  return {m, cpu, run};
+}
+
+function room(ram, mine, number, right = false, entrance = false) {
+  const state = machine(ram);
+  const {m, cpu, run} = state;
+  m.fill(0x6f, 0x800, 0xbe8);
+  m.fill(0x20, 0xc00, 0xfe8);
+  run(0x2abe, 0x2ac9); // the status strip
+  cpu.call(0x1f27);
+  m[0x333] = mine;
+  m[0x3b0] = +right;
+  cpu.call(0x1efd);
+  cpu.call(0x1e30);
+  cpu.call(0x1980);
+  cpu.call(0x2b68);
+  cpu.call(0x17da);
+  cpu.call(0x2b1f);
+  cpu.call(0x2b4d);
+  m[0x332] = number;
+  if (!entrance) cpu.call(0x2f00);
+  cpu.call(0x2800);
+  cpu.call(0x2980);
+  return state;
+}
+
+function opening(ram) {
+  const {m,run} = room(ram,0,0,false,true);
+  m[0x374] = 1;
+  m[0x37d] = 1;
+  run(0x3014,0x3068);
+  return m;
+}
+
+function picture(m, split = 184) {
+  const ted = new Uint8Array(32);
+  ted[6] = 0x1b;
+  ted[7] = 0x90;
+  ted[0x13] = 0x20;
+  ted[0x14] = 0x08;
+  ted[0x16] = 0x08;
+  ted[0x17] = 0x48;
+  const water = ted.slice();
+  water.set([6,0x36,0x46],0x15);
+  return C16.renderBands([{mem:m, ted, y0:0, y1:split-1},
+    {mem:m, ted:water, y0:split, y1:199}], {size:0x4000});
+}
+
+function decimal(m,a) {
+  return parseInt(Array.from(m.slice(a,a+3), x => x.toString(16).padStart(2,'0')).join(''),10);
+}
+
+// end of varmit
+/* experiment */
+function collect(state, slot) {
+  const {m,cpu} = state;
+  m[0x36d] = slot % 2 ? 9 : 29;
+  m[0x36e] = 9 + 6 * Math.floor((slot-1)/2);
+  cpu.call(0x1823);
+  m[0xd8] = 4;
+  m[0xd9] = 12;
+  cpu.call(0x2acf, {x:0});
+  cpu.call(0x2b4d);
+  return {points:decimal(m,0x334), left:m[0x366]};
+}
+
+function encounter(ram, column, crouch) {
+  const {m,cpu,run} = room(ram,0,0);
+  m[0x36d] = 16;
+  m[0xe8] = 255;
+  if (crouch) run(0x177e,0x3014);
+  cpu.call(0x2a4c, {y:0x5d});
+  cpu.call(0x2da6, {x:3,y:0x5d});
+  m[0x39d] = column;
+  m[0x3a3] = 2;
+  run(0x1c27,0x3068);
+  cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+  return {m, hit:cpu.pc===0x19a4};
+}
+// end of experiment
+/* sound */
+function soundTracks(ram, machine) {
+  const frame = 35568, clock = 1773447;
+  function track(name, mode) {
+    const writes = [];
+    let time = 0;
+    const io = {
+      read(a,c) { return c.m[a]; },
+      write(a,v,c) {
+        c.m[a] = v;
+        if (a >= 0xff0e && a <= 0xff12) writes.push([time+2*c.cycles,a,v]);
+      }
+    };
+    const {cpu, m, run} = machine(ram,io);
+    m[0xff12] = 0xc0;
+    m[0xd9] = 12;
+    run(0x30b7,0x30f4);
+    if (mode === 'trial') {
+      // Experimental pairing. The game selects neither of these addresses here.
+      m[0x2bae] = 0x08;
+      m[0x2bb4] = 0x39;
+      m[0x2bcf] = 49;
+    } else if (mode !== 'title') run(0x339c,0x309b);
+    writes.length = 0;
+    if (mode === 'title' || mode === 'mine' || mode === 'trial') {
+      let tick = 0;
+      do {
+        cpu.cycles = 0;
+        time = tick++ * frame;
+        run(0x1912,0x2a46);
+      } while (m[0x36c] !== 0 || m[0x36b] !== 1);
+      time = tick * frame;
+    } else {
+      // Isolate voice two from the tune. Keep the register writes of the pickup.
+      writes.push([0,0xff11,0x28]);
+      cpu.cycles = 0;
+      m[0x354c] = m[0x33f2];
+      m[0x366] = 10;
+      m[0x36d] = 9;
+      m[0x36e] = mode === 'gold' ? 21 : 9;
+      cpu.call(0x1823);
+      const beat = Math.round(clock/20);
+      while (m[0x37a]) {
+        cpu.call(0x18f0);
+        time += beat;
+        cpu.cycles = 0;
+      }
+    }
+    return {name,log:{clock,frame,start:0,end:time,writes}};
+  }
+  return [track('Title','title'),track('In the mine','mine'),track('Gold','gold'),track('Prize','prize'),
+    track('Try the 49 pairs','trial')];
+}
+// end of sound
+const el = id => document.getElementById(id);
+function paint(canvas, image, x=0,y=0,w=image.w,h=image.h) {
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').putImageData(new ImageData(C16.rgba(image),image.w,image.h),-x,-y);
+}
+
+
+async function display() {
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined' || typeof TEDSound === 'undefined') return;
+  const {ram} = await C16.load('listing.json');
+  el('offline').hidden = true;
+  let choice;
+  function restart() {
+    choice = room(ram,2,0,false,true);
+    paint(el('choice'),picture(choice.m));
+    for (const btn of document.querySelectorAll('[data-slot]')) btn.disabled=false;
+    el('result').textContent = 'Two identical loads. Ten nuggets to find. Room byte $16.';
+  }
+  for (const btn of document.querySelectorAll('[data-slot]')) btn.onclick = () => {
+    const slot = Number(btn.dataset.slot);
+    const before = decimal(choice.m,0x334), prize = collect(choice,slot);
+    btn.disabled = true;
+    paint(el('choice'),picture(choice.m));
+    const value = prize.points-before;
+    el('result').textContent = (value===250?'Gold':'Prize')+' · +'+value+' points · '+prize.left+' nuggets left. Room byte $'+choice.m[0x354c].toString(16).toUpperCase().padStart(2,'0')+'.';
+  };
+  el('reset').onclick = restart;
+  restart();
+  const tracks = soundTracks(ram, machine);
+  TEDSound.mount(el('tunes'),{tunes:tracks.slice(0,2)});
+  TEDSound.mount(el('effects'),{tunes:tracks.slice(2,4),bounce:false});
+  TEDSound.mount(el('trial'),{tunes:tracks.slice(4),bounce:false});
+  function hitTest() {
+    const x = Number(el('bat').value);
+    const {m,hit} = encounter(ram,x,el('duck').checked);
+    paint(el('contact'),picture(m),80,56,128,48);
+    el('contact-result').textContent = 'Bat at column '+x+' · '+(hit?'Contact. The miner loses a life.':'Clear. The miner survives.');
+  }
+  el('duck').onchange = el('bat').oninput = hitTest;
+  hitTest();
+  const base = opening(ram);
+  function clockView() {
+    const hand = Number(el('time').value);
+    base[0x378] = hand;
+    new C64Cpu.CPU(base,{ramSize:0x4000}).call(0x17da);
+    paint(el('dial'),picture(base),26*8,0,16,16);
+    paint(el('view'),picture(base,hand===8?116:184));
+    el('award').textContent = hand===8?'Time up. The mine floods.':(8-hand)+' × 256 = '+(8-hand)*256+' points';
+  }
+  el('time').oninput = clockView;
+  clockView();
+}
+display().catch(error => {
+  el('offline').hidden = false;
+  if (location.protocol !== 'file:') console.error(error);
+});
+</script>
