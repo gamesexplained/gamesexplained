@@ -108,7 +108,7 @@ th{font-weight:700;color:var(--ink-soft)}
     <p class="cap">The probe at the entrance at the start of a game, drawn by the Play tab's port of <code>draw_view</code> on the memory the tape loads, with a copy of the view put on the screen after each call of <code>fill_face</code>. The heading is in 72nds of a turn, as the game keeps it; the view keeps the entrance's place and pitch.</p>
   </div>
   <p>A picture takes several steps, all in <code>draw_view</code> at <code>$6B12</code>. First the area is cut down to the box that can be in view (<code>bound_view_box</code>). Each object then has its corners turned by the view matrix, made from the heading, the pitch and the roll and a table of sines at <code>$8E78</code>. A corner is turned without a multiply loop: before each picture, <code>make_multipliers</code> writes nine short routines of Z80 code into memory, one for each number in the matrix, each of which multiplies by that one number. The faces are clipped against the edges of the view and projected, and each visible face goes into a list.</p>
-  <p><code>sort_faces</code> then puts the list in order, farthest first, and <code>fill_face</code> fills each face into a buffer with one of 15 patterns of four rows (<code>$CF48</code>): solid, empty, and the dithers and stripes that stand in for shades of colour on a machine with two colours to each square of 8 by 8 pixels. A face painted later covers what was painted before it. The finished buffer is copied to the screen in one go, so a player never sees the painting.</p>
+  <p><code>sort_faces</code> then puts the list in order, farthest first, and <code>fill_face</code> fills each face into a buffer with one of 15 patterns of four rows (<code>fill_patterns</code>): solid, empty, and the dithers and stripes that stand in for shades of colour on a machine with two colours to each square of 8 by 8 pixels. A face painted later covers what was painted before it. The finished buffer is copied to the screen in one go, so a player never sees the painting.</p>
 </section>
 
 <section id="sound">
@@ -119,7 +119,7 @@ th{font-weight:700;color:var(--ink-soft)}
     <div class="hw-fx" id="hw-fx"></div>
     <div class="hw-wave"><canvas id="hw-wave" width="960" height="70" aria-label="The beeper's level over the effect"></canvas></div>
     <p class="hw-out" id="hw-fx-out">Pick an effect.</p>
-    <p class="cap">Each effect is the Play tab's port of <code>play_sound</code> (<code>$9574</code>), run when the button is pressed: its writes to port <code>$FE</code> at the T-states the game's timing loops take, played by the site's model of the beeper. The line above is the beeper's level over the whole effect. What calls each effect is read from the code and from the areas' scripts.</p>
+    <p class="cap">Each effect is the Play tab's port of <code>play_sound</code>, run when the button is pressed: its writes to port <code>$FE</code> at the T-states the game's timing loops take, played by the site's model of the beeper. The line above is the beeper's level over the whole effect. What calls each effect is read from the code and from the areas' scripts.</p>
   </div>
   <p>The Spectrum's beeper is one bit, bit 4 of port <code>$FE</code>, and a note is that bit flipped at the right rate by a loop that counts. <code>play_sound</code> looks the effect up in a table of 21 addresses at <code>$954A</code> and calls it with the interrupts off, so nothing else happens while it plays: the clock stops, the sensors stop firing, and the keys are not read. Effect 11, which a script plays when the visitor appears over an area after eight minutes (<a href="levels.html#shared">Maps</a>), holds the game for three seconds. Effects 16 and 18 make no sound at all.</p>
 </section>
@@ -175,7 +175,7 @@ th{font-weight:700;color:var(--ink-soft)}
 <section id="loop">
   <p class="fig">08 · The main loop</p>
   <h2 class="t">One key, one picture</h2>
-  <p>The game does not run at a fixed rate. <code>main_loop</code> (<code>$9807</code>) waits for a command, carries it out, redraws the view if anything moved, checks the sensors, updates the console and runs the scripts, and only then reads the keys again. A pass that redraws takes several frames, more in a crowded area. With no key held, a pass still comes once a minute of the clock, so the scripts that count minutes keep running.</p>
+  <p>The game does not run at a fixed rate. <code>main_loop</code> waits for a command, carries it out, redraws the view if anything moved, checks the sensors, updates the console and runs the scripts, and only then reads the keys again. A pass that redraws takes several frames, more in a crowded area. With no key held, a pass still comes once a minute of the clock, so the scripts that count minutes keep running.</p>
   <p>Five lamps on the console show each pass going by. They go dark as a pass starts, and light one at a time: when the command is taken, when the picture begins, when its objects are queued, when they are sorted and when the view reaches the screen.</p>
   <table>
     <tr><th>Keys</th><th>Command</th></tr>

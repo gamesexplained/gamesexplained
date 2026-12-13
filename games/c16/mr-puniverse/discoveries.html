@@ -122,8 +122,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="pu-bar"><button type="button" id="pu-wgo">▶ Draw again</button></div>
     <div class="pu-pair">
-      <figure style="margin:0"><canvas id="pu-wtitle" class="pu-screen" width="640" height="288" aria-label="The title drawing MR PUNIVERSE in dots."></canvas><figcaption class="cap" style="margin-top:6px"><code>title_path</code> (<code>$340D</code>), 233 dots</figcaption></figure>
-      <figure style="margin:0"><canvas id="pu-wwimpo" class="pu-screen" width="640" height="288" aria-label="The title drawing WIMPO in dots."></canvas><figcaption class="cap" style="margin-top:6px"><code>wimpo_path</code> (<code>$1B77</code>), 220 dots</figcaption></figure>
+      <figure style="margin:0"><canvas id="pu-wtitle" class="pu-screen" width="640" height="288" aria-label="The title drawing MR PUNIVERSE in dots."></canvas><figcaption class="cap" style="margin-top:6px"><code>title_path</code>, 233 dots</figcaption></figure>
+      <figure style="margin:0"><canvas id="pu-wwimpo" class="pu-screen" width="640" height="288" aria-label="The title drawing WIMPO in dots."></canvas><figcaption class="cap" style="margin-top:6px"><code>wimpo_path</code>, 220 dots</figcaption></figure>
     </div>
     <p class="cap">The title as <code>new_game</code> leaves it. Then the game's own routine <code>title_dot_step</code>, at <code>$1C46</code> in memory (a <code>$</code> marks a number written in hexadecimal, base 16), runs once for each dot, with its wait left out. On the right, the four instructions that read <code>title_path</code> read <code>wimpo_path</code> instead. Make the same change to the game itself and its title draws WIMPO.</p>
   </div>
@@ -137,7 +137,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The walls of room 18 are letters five rows high, REST along the top and ROOM below, and the room is an easy one.</p>
   <div class="plate">
     <canvas id="pu-rest" class="pu-screen" width="640" height="288" aria-label="Room 18, whose walls spell REST ROOM."></canvas>
-    <p class="cap">Room 18 as the game's <code>draw_room</code> (<code>$2868</code>) draws it from its record, run on the page's 6502.</p>
+    <p class="cap">Room 18 as the game's <code>draw_room</code> draws it from its record, run on the page's 6502.</p>
   </div>
   <p>A room's walls are a bitmap of 45 bytes, one bit for two cells (<a href="index.html#rooms">How it works</a>), so a room can be drawn as freely as a picture. Room 18 is on the fourth row of the map, in the fourth column. It fills the EGY bar a step every pass, as fast as any room, and its only objects are three crushers. Its floor has nine gaps that lead out to room 0, each under a block of wall (<a href="#offmap">Five exits</a>).</p>
 </section>
@@ -170,7 +170,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="pu-state" style="margin:12px 0 4px">After filling, as long as it will</p>
     <canvas id="pu-rafter" class="pu-strip" width="640" height="16" aria-label="The EGY bar after filling."></canvas>
     <p class="pu-state" id="pu-rstate"></p>
-    <p class="cap">The game's own <code>energy_tick</code> (<code>$33AB</code>), run on the page. It is called with a rate of 1, first in a room that drains (mode 1), as many times as the slider says, and then in a room that fills (mode 0), until the bar stops changing. The bar is drawn as the panel draws it. In play, in room 6, cells 30 to 33 at full, full, one step down and empty went to full, full, full and empty.</p>
+    <p class="cap">The game's own <code>energy_tick</code>, run on the page. It is called with a rate of 1, first in a room that drains (mode 1), as many times as the slider says, and then in a room that fills (mode 0), until the bar stops changing. The bar is drawn as the panel draws it. In play, in room 6, cells 30 to 33 at full, full, one step down and empty went to full, full, full and empty.</p>
   </div>
   <p>The bar is 34 cells in a row along the foot of the panel, numbered 0 to 33, and each cell holds four steps. A variable, <code>bar_pos</code>, says which cell is being worked on. A turn starts with <code>bar_pos</code> at 33, the right end. Draining takes a step at a time from that cell, and moves <code>bar_pos</code> left when the cell is empty. Filling puts a step back into the cell at <code>bar_pos</code>, and moves <code>bar_pos</code> right when the cell is full.</p>
   <p>Before it fills, though, <code>energy_tick</code> checks whether <code>bar_pos</code> is 33. If it is, <code>energy_tick</code> does nothing, so cell 33 is never filled. After any drain, the bar can come back to at most 33 full cells, plus whatever cell 33 still held. The first four steps drained in a turn come out of cell 33, and filling never puts them back, in any room. Only the start of the next turn fills the whole bar (<code>refill_energy</code>).</p>
@@ -183,7 +183,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <canvas id="pu-lift" class="pu-strip" width="128" height="256" style="margin:0 auto" aria-label="A column of the lift character, moving."></canvas>
     <p class="pu-state" id="pu-lstate" style="text-align:center"></p>
-    <p class="cap">A column of character <code>$BC</code> beside itself, four rows high, as <code>draw_column</code> would draw it, moved by the game's <code>animate_chars</code> (<code>$1D13</code>) on the page's 6502 twenty times a second, as often as the main loop calls it. Drawn in the colours of room 24's ladder.</p>
+    <p class="cap">A column of character <code>$BC</code> beside itself, four rows high, as <code>draw_column</code> would draw it, moved by the game's <code>animate_chars</code> on the page's 6502 twenty times a second, as often as the main loop calls it. Drawn in the colours of room 24's ladder.</p>
   </div>
   <p>Three routines know about the lift. <code>animate_chars</code> scrolls the picture of character <code>$BC</code> up a line every third pass, as it scrolls the force field, so a lift would seem to rise. <code>draw_column</code>, which draws the ladders and the force fields, puts a second character beside each one for its right half. For the lift, as for the blank, that second character is the same one again, and every other column gets a different character beside it. Last, <code>player_move</code>, finding <code>$BC</code> under his feet, moves him up two lines a pass with <code>move_up</code>, the routine a jump uses.</p>
   <p>A room would place a lift as a piece of scenery (<a href="index.html#objects">How it works</a>). Scenery is made by <code>make_decor</code>, which draws a row of floor for the characters <code>$A0</code> to <code>$BB</code> and from <code>$C8</code> up, and a column for any other. So <code>$BC</code> would be a column. The records place 18 pieces of scenery, and every one of them is something other than a lift.</p>
@@ -195,7 +195,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Beside the title tune's player is another of the same shape, which the game never calls. Its tables lie where the rooms are.</p>
   <div class="plate">
     <div id="pu-oplayer"></div>
-    <p class="cap"><code>old_music_tick</code> (<code>$317F</code>), run on the page's 6502 once a frame (about 50 times a second) from the start of its tables, as <code>irq</code> runs the title tune. Its writes play through the site's model of TED, the chip that makes the C16's picture and sound. The other button plays the title tune, for comparison.</p>
+    <p class="cap"><code>old_music_tick</code>, run on the page's 6502 once a frame (about 50 times a second) from the start of its tables, as <code>irq</code> runs the title tune. Its writes play through the site's model of TED, the chip that makes the C16's picture and sound. The other button plays the title tune, for comparison.</p>
   </div>
   <p><code>old_music_tick</code> works as <code>music_tick</code> does, with seven frames to a step instead of six and 96 steps instead of 128. It takes voice 1's notes from <code>$1800</code>, voice 2's from <code>$1860</code>, and their pitches from tables at <code>$18C0</code> and <code>$18D8</code>. It plays only while the byte at <code>$03BB</code> is 0, and the rest of the game never reads or writes that byte.</p>
   <p>Those addresses lie in the records of rooms 19, 20, 22 and 23, so this second tune player would read walls and objects as notes. <code>irq</code>, the game's interrupt routine, calls only <code>music_tick</code>, and the game never reaches <code>$317F</code>.</p>
@@ -217,7 +217,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">09 · Bug</p>
   <h2 class="t">Bug: cannons that are always on read another table as their switch</h2>
   <p class="lede">Every cannon and crusher has a switch number in its record. Those without a switch of their own give switch 8, and there are only eight switches, 0 to 7.</p>
-  <p><code>object_timer</code> looks the switch up in <code>switch_state</code> (<code>$0FE8</code>), a table of eight bytes, one for each switch. Switch 8 would be the byte after them, which is the first byte of the next table, <code>obj_type</code>: the type of the room's first moving object. In a room with a cannon or a crusher, that byte is never 0, so switch 8 is always on. The game works, by way of a byte that belongs to another table.</p>
+  <p><code>object_timer</code> looks the switch up in <code>switch_state</code>, a table of eight bytes, one for each switch. Switch 8 would be the byte after them, which is the first byte of the next table, <code>obj_type</code>: the type of the room's first moving object. In a room with a cannon or a crusher, that byte is never 0, so switch 8 is always on. The game works, by way of a byte that belongs to another table.</p>
 </section>
 
 <section id="colours">
