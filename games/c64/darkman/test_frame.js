@@ -131,7 +131,9 @@ irqs.forEach((i, k) => {
   const sprite = writes.filter(([, , a]) => SPRITE_REG(a) || POINTER(a)).length;
   const cells = [...row.matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map((m) => m[1]);
   if (attr(row, 'n') !== String(i.n) || attr(row, 'line') !== String(i.line) || attr(row, 'handler') !== String(i.handler)) fail('interrupt row', k + 1, 'says', row.slice(0, 80), 'but the frame has', i.n, i.line, i.handler);
-  if (codes(cells[2] || '').join() !== hex(i.handler)) fail('interrupt', i.n, 'is entered at', hex(i.handler), 'but the table says', codes(cells[2] || '').join());
+  // the handler is named by the listing's label at its address, or by the address when it has none
+  const entry = L.names.get(i.handler) || hex(i.handler);
+  if (codes(cells[2] || '').join() !== entry) fail('interrupt', i.n, 'is entered at', entry, `(${hex(i.handler)})`, 'but the table says', codes(cells[2] || '').join());
   if (codes(cells[3] || '').join(' ') !== screen.join(' ')) fail('interrupt', i.n, 'writes', screen.join(' '), 'but the table says', codes(cells[3] || '').join(' '));
   if ((cells[4] || '').replace(/<[^>]*>/g, '').trim() !== String(sprite)) fail('interrupt', i.n, 'makes', sprite, 'sprite writes but the table says', cells[4]);
 });

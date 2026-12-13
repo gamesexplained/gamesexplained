@@ -14,7 +14,7 @@
 <section id="tune">
   <p class="fig">Listen</p>
   <h2 class="t">The title tune and the effects</h2>
-  <p class="lede">Each button runs the game’s own code from its listing on the site’s model of the C64’s 6502 processor, heard through the site’s model of its SID sound chip. The tune is set up the way the title screen sets it up and played a frame at a time; each effect is started through the game’s own <code>play_sound</code> (<code>$2509</code>).</p>
+  <p class="lede">Each button runs the game’s own code from its listing on the site’s model of the C64’s 6502 processor, heard through the site’s model of its SID sound chip. The tune is set up the way the title screen sets it up and played a frame at a time; each effect is started through the game’s own <code>play_sound</code>.</p>
   <div class="plate" id="sid"></div>
   
 </section>
@@ -22,24 +22,24 @@
 <section id="driver">
   <p class="fig">The tune</p>
   <h2 class="t">A music player with its maker’s name inside</h2>
-  <p class="lede">The tune is played by a separate music player at <code>$E000</code>, whose text reads “MICROPEARL MUSIC PLAYER COPYRIGHT 1983 JOHN A. FITZPATRICK” (<code>$E315</code>). The game never shows it on screen.</p>
-  <p>The title screen’s raster interrupt calls the player once a frame (<code>irq_menu_bottom</code>, <code>$152C</code>, calling <code>$E006</code>). It reads three streams of notes and commands, one for each voice of the SID (<code>$E8D0</code>, <code>$E97D</code>, <code>$EA31</code>): a byte with bit 7 clear is a note, and the commands that follow set the next notes’ length, the waveform, the envelope, an instrument, the pulse width, the filter, or the tempo (<code>voice_next_note</code>, <code>$E578</code>).</p>
+  <p class="lede">The tune is played by a separate music player at <code>$E000</code>, whose text reads “MICROPEARL MUSIC PLAYER COPYRIGHT 1983 JOHN A. FITZPATRICK” (<code>credit_text</code>). The game never shows it on screen.</p>
+  <p>The title screen’s raster interrupt calls the player once a frame (<code>irq_menu_bottom</code> calling <code>music_frame</code>). It reads three streams of notes and commands, one for each voice of the SID (<code>$E8D0</code>, <code>$E97D</code>, <code>$EA31</code>): a byte with bit 7 clear is a note, and the commands that follow set the next notes’ length, the waveform, the envelope, an instrument, the pulse width, the filter, or the tempo (<code>voice_next_note</code>).</p>
   <p>Before it starts the tune, the title screen writes a song list of song 0 followed by <code>$FF</code>, which sends the player back to the start of the list (<code>$06CC</code>-<code>$06DA</code>). The tune therefore repeats for as long as the title screen is up, every 1,154 frames, about 23 seconds. In play the game has no music, only effects.</p>
-  <p>The player’s song table has room for a second song, but song 1’s three voice addresses point into the sound-effect code at <code>$EB00</code> and beyond (<code>song_table</code>, <code>$E8C0</code>). The game never asks for it.</p>
+  <p>The player’s song table has room for a second song, but song 1’s three voice addresses point into the sound-effect code at <code>$EB00</code> and beyond (<code>song_table</code>). The game never asks for it.</p>
 </section>
 
 <section id="effects">
   <p class="fig">The effects</p>
   <h2 class="t">Three players, one per voice</h2>
-  <p class="lede">The effects have a player of their own, copied three times, once for each voice of the SID (<code>$EB03</code>, <code>$EF73</code>, <code>$F073</code>), and all three run once a frame (<code>frame_work</code>, <code>$15A8</code>). An effect is a script of steps, each a command byte followed by a duration, a note, an envelope, a pulse width, or a waveform as the command needs (<code>sfx_scripts</code>, <code>$EBE5</code>).</p>
-  <p><code>play_sound</code> (<code>$2509</code>) puts a new effect in the first free voice. When all three are busy it takes the voice playing the effect of lowest priority, as long as the new one’s priority is at least as high (<code>$2572</code>). There are fifteen scripts, and the game never asks for effects 3 and 8.</p>
+  <p class="lede">The effects have a player of their own, copied three times, once for each voice of the SID (<code>$EB03</code>, <code>$EF73</code>, <code>$F073</code>), and all three run once a frame (<code>frame_work</code>). An effect is a script of steps, each a command byte followed by a duration, a note, an envelope, a pulse width, or a waveform as the command needs (<code>sfx_scripts</code>).</p>
+  <p><code>play_sound</code> puts a new effect in the first free voice. When all three are busy it takes the voice playing the effect of lowest priority, as long as the new one’s priority is at least as high (<code>sound_priority</code>). There are fifteen scripts, and the game never asks for effects 3 and 8.</p>
   <div class="tw"><table class="t">
     <tr><th class="n">Effect</th><th>When</th><th class="n">Priority</th><th>Asked for by</th></tr>
     <tr><td class="n">0</td><td>a jump</td><td class="n">11</td><td><code>jump_sound</code>, <code>$1FC4</code></td></tr>
-    <tr><td class="n">1</td><td>an enemy turns to face Bruce; a door flashes open</td><td class="n">12</td><td><code>action_10_turn</code>, <code>$2235</code>; <code>room_0</code>, <code>$3642</code></td></tr>
+    <tr><td class="n">1</td><td>an enemy turns to face Bruce; a door flashes open</td><td class="n">12</td><td><code>action_10_turn</code>; <code>room_0</code>, <code>$3642</code></td></tr>
     <tr><td class="n">2</td><td>Yamo comes in</td><td class="n">10</td><td><code>spawn_yamo</code>, <code>$0CD5</code></td></tr>
     <tr><td class="n">4</td><td>a flying kick</td><td class="n">8</td><td><code>continue_action</code>, <code>$2008</code></td></tr>
-    <tr><td class="n">5</td><td>a punch, or an enemy’s strike</td><td class="n">7</td><td><code>action_11_punch</code>, <code>$226A</code>; <code>$22BD</code></td></tr>
+    <tr><td class="n">5</td><td>a punch, or an enemy’s strike</td><td class="n">7</td><td><code>action_11_punch</code>; <code>action_16_strike</code></td></tr>
     <tr><td class="n">6</td><td>Bruce’s punch, kick, or landing hits; the Wizard throws a fireball</td><td class="n">9</td><td><code>hit_sound</code>, <code>$2E29</code></td></tr>
     <tr><td class="n">7</td><td>an enemy’s strike lands</td><td class="n">6</td><td><code>check_collisions</code>, <code>$29C3</code></td></tr>
     <tr><td class="n">9</td><td>a swinging object moves</td><td class="n">0</td><td><code>draw_object</code>, <code>$404E</code></td></tr>
