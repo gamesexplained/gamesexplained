@@ -133,16 +133,23 @@ City Hall's, apart from its text and addresses. Only port 2 is read
 
 ## Open
 
-- Digits have no limit (`$38AA`-`$38B1`): the 14th would land on `$1B80`
-  and stop the clock, the 46th on `$1BA0`. In principle a player without
-  the code could set it this way and let the count wrap after 256 digits.
-  Not tried.
+- Digits have no limit (`$38AA`-`$38B1`): the 14th lands on `$1B80` and
+  stops the clock (*live*, cassette mine in VICE, 14 December 2026: pause
+  flag set to a digit value, clock held). The 46th lands on `$1BA0`, but
+  `end_check` also needs the count to be exactly 5 (`$25E0`), so a wrap
+  after 256 would be needed, and digits 174-256 overwrite `clock_tick`'s
+  code at `$1C20`-`$1C72` (VICE: 1 at `$1C20` made the clock count up).
+  Whether a full lap can survive is not known.
 - With `$1B16` = 0, touching some lit hazard glyphs spins the main loop for
-  good at `$2BAB`-`$2BB7`. Not tried.
-- The meter at the right of the panel (`$3000`) reads (`$C7` - row +
-  column) / 21, rising to the right and upwards. The panel labels it
-  GEIGER (seen in VICE); what it measures in the game's story is not
-  known.
+  good at `$2BAB`-`$2BB7`: nothing in the loop or the interrupt writes
+  `$0335` or `$1B16` (their only writers are `$2B96` and `$3A4B`). The
+  cassette's file also holds 2 at `$1B16`, so neither release can reach it.
+- The GEIGER meter (`$3000`) reads (`$C7` - row + column) / 21, rising to
+  the right and upwards, always shown. The manual (cassette release) says
+  the Geiger counter, if found in City Hall, is shown in the mine and
+  shows how close Bond is to the bomb; the code ignores City Hall and the
+  detonator (object 50 at column 136, row 29). Thirteen NOPs at
+  `$3011`-`$301D` may mark a removed test.
 - `welcome_page` does `LDX $FF`, `TXS` (`$7D1D`), putting 7 in the stack
   pointer; `LDX #$FF` was probably meant. `start_level` resets the stack.
 - A new start does not clear `$1B16`, May Day's freed flag `$1B96`, or the
@@ -150,11 +157,13 @@ City Hall's, apart from its text and addresses. Only port 2 is read
 - The planks' handler compares with `$54`, which no object is, so the
   branch at `$8651` never runs.
 - The map holds four tiles at row 54, columns 88 to 91 (`$9FFC`-`$9FFF`),
-  whose bytes spell "ZOOM" in PETSCII. The same word ends a page of
-  memory in the intro (`$9FF6`, "MOZOOM1000") and in City Hall (`$48FC`,
-  inside an item icon). What wrote it is not known.
+  whose bytes spell "ZOOM" in PETSCII, on the disk and the cassette. The
+  same word ends a page of memory in the intro (`$9FF6`, "MOZOOM1000") and
+  in City Hall (`$48F9`, "TOPZOOM", inside the torch icon). Probably a
+  file name held in a BASIC string when the file was saved
+  (`../../facts.md`, Leftovers).
 - `type2_count` (`$1B16`) reads 2 straight after the mine is loaded from
-  the disk and started (VICE), so `hazard_test`'s endless loop at `$2BAB`
+  the disk and started (VICE), and the cassette's file holds 2 too, so `hazard_test`'s endless loop at `$2BAB`
   never runs and the helmets (objects 40 and 41) change nothing.
 - EXAMINE's upper test (`$3727`) subtracts 5 from the object's column; for
   object 40 at column 3 it wraps to 254, so object 40 can never be

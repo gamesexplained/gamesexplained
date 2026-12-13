@@ -120,6 +120,17 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
 - Looked for and not found: death by energy or by heat, a time limit, a
   score, and any routine that builds a code from play.
 
+- When room 5 of a floor catches, the floor below gets room 1 burning
+  and rooms 2-4 temperatures 12, 12 `AND` screen cell `$0404`
+  (`AND $03E9,Y` at `$95AD`, `AND #` probably meant), and that minus 3.
+  In play `$0404` holds 1, so room 3 starts at 0 and room 4 at 253:
+  room 4 catches 18 passes later. *Live*, VICE, 14 December 2026, disk
+  and cassette: rooms 17-19 read 13, 1 and 254 after one pass.
+- Door codes other than 0 and 6 are not drawn: `draw_left_door`
+  (`$418A`) and `draw_right_door` (`$41CC`) wall up only 0 and 6, so
+  locked doors (1, 2, 3, 5, 7) look like open ones (4). Kit simulator,
+  room 8 with each code: six identical pictures.
+
 ## Shared with the other parts
 
 The music player (`$C621`-`$C7FE`) is the intro's, byte for byte, and the
@@ -135,12 +146,12 @@ tune is the intro's too. `read_joystick` (`$4700`) is the mine's `$17A0`,
   leftovers at `$0800`-`$0AFF`.
 - Older fragments at `$6EC5`, `$852D`, `$6A79`, `$8142`, `$7200`, `$81A0`,
   `$85E9`, and a copy loop skipped at `$878C`.
-- `$972A`-`$9FFF` holds a machine's power-up RAM pattern and "MONITOR$C*"
-  text left by a machine-code monitor.
+- `$972A`-`$9FFF` holds a machine's power-up RAM pattern and the text
+  "MONITOR$C*" at `$9CF6` (on the cassette also at `$9FF6`), probably a
+  file name kept in a BASIC string when the file was saved (`../../facts.md`,
+  Leftovers).
 
 ## Open
 
-- `AND $03E9,Y` at `$95AD` reads a screen cell; `AND #` was probably meant.
 - Items 41 and 42 in `use_cupboard_key` take their store addresses from
   `use_gun`'s code (`$8287`, `$828F`).
-- What door codes 1, 2, 3, 5 and 7 look like: the code draws only 0 and 6.

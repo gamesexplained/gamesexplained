@@ -19,20 +19,17 @@ unorig went through every tab, page by page, with the agent; `copy` is
 
 ## Open
 
-- What the mine's panel meter measures (`$3000`, mine).
-- The mine's long digit overflow (the 14th digit on the pause flag, the
-  46th on the code flag, `$38AA`, mine) and City Hall's `AND $03E9,Y`
-  (`$95AD`): traced, not tried. A sixth digit and the helmet count were
-  tried in VICE (About, notes 13 and 14).
+- Whether a lap of 256 mine digits survives writing over `clock_tick`
+  (`$1C20`, mine); the 14th digit stopping the clock was tried in VICE.
 - The mine walkthrough traces the steward's 2021 recording; in the bottom
   corridor and near the right edge the match to the map is unsure and the
   model fills the walk. Whether a plank is ever needed is not known: the
   recorded play never lays one.
-- Which release the cracked copy came from: its credits, Paris damage
-  limit, music tempo, City Hall gauge and mine pace all differ from this
-  disk.
+- Which release the cracked copy came from: it shares City Hall, the music
+  pace, the locator and the restart with the cassette, but its Paris
+  rules and mine pace match neither the cassette nor the disk.
 - The review texts of Zzap!64, Commodore User and Your Commodore, which
-  could not be read from the session; and the manual.
+  could not be read from the session.
 
 ## Article ideas
 

@@ -100,7 +100,15 @@ comes from, in this part's listing.
   at colour RAM `$D803` and beep at an interval of (|dx| + |dy|) / 16 + 1
   (`mayday_distance`, `$4850`), but its only call is cut off by an `RTS`
   at `$51E9`, the end of `irq_sound`. *Live*, 8 October 2026: no call to
-  it in 30 seconds of a chase with sound option 3.
+  it in 30 seconds of a chase with sound option 3. On the cassette
+  `raster_bands` ends with `JMP irq_sound` (`$509F`) instead of
+  `JSR irq_sound`, `CLI` (`$5099`), and `$51E9` is `LDA $02E0`, so the
+  call runs: *live*, VICE, 14 December 2026, 534 calls in 10 s, lamp
+  colour cell 2 and 4 in turn.
+- `patch_map` (`$4140`) writes road over map cells `$9EEF`-`$9EF3` and
+  `$9FFC`-`$A000` at every start. On the cassette `$9EEF`-`$9EF2` hold
+  "MON*" (PETSCII), so the patch removes text left in the map file;
+  `$9FFC` already holds the patch's values there.
 
 ## Police and roadblocks
 
@@ -163,5 +171,3 @@ comes from, in this part's listing.
   number where the object's index was meant.
 - `$4A50` compares a colour RAM read with `#$04` without masking its top
   four bits, which are undefined on a real C64.
-- `patch_map` (`$4140`) rewrites two short stretches of the map at every
-  start; why is not known.
