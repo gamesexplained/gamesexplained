@@ -59,6 +59,11 @@ that has nothing to say is left out:
   that the code confirms or contradicts. Only this site can show these,
   so they go as high as the page allows, and each links to the section
   of another tab that shows it.
+- **Other people's work on it.** A fan's or a researcher's work on the
+  game, such as a disassembly, a map, a remake or a history: who made
+  it, when, what it found, and a link that invites the reader to go and
+  explore it. A reader who enjoyed this page will enjoy theirs, and the
+  site is built on the same kind of work.
 
 A heading states the finding ("The game began as a flying demo with no
 game in it"), as on every tab. The length follows the sources: a game
@@ -78,8 +83,8 @@ Trust them in this order:
 A wiki or a database is for finding sources: follow its references to
 the originals. A fact that only a wiki gives stays off the page, or the
 page says it rests on that one source. Other people's research into the
-game, such as a published disassembly, is credited where it found
-something first.
+game, such as a published disassembly, is credited wherever it found
+something first, as well as in its own section.
 
 Read every score, date and quotation off the scanned page, not off the
 archive's text layer, which misreads digits and drops words. Link the
