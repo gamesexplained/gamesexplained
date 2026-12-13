@@ -222,15 +222,15 @@ const SDSound = (function () {
   // play s from its start; resolves to the AudioContext's time it starts at, or throws why not
   async function play(s) {
     if (typeof SpectrumAY === 'undefined') throw new Error('the site\'s sound script (lib/ay.js) is missing');
-    if (!host) host = await SpectrumAY.host({ gain: 0.5, most: 1000 });
+    if (!host) host = await SpectrumAY.host({ gain: 0.5, most: 1000, frame: FRAME });
     await host.ctx.resume();
-    const SCALE = SpectrumAY.FRAME_T / FRAME, frames = [];
+    const frames = [];
     let v = 0;
     for (const t of edges(s)) {
       const k = Math.floor(t / FRAME);
       while (frames.length <= k) frames.push([]);
       v ^= 1;
-      frames[k].push(Math.round((t - k * FRAME) * SCALE), 16, v);
+      frames[k].push(t - k * FRAME, 16, v);
     }
     while (frames.length * FRAME < s.length) frames.push([]);
     frames.push([0, 16, 0]);

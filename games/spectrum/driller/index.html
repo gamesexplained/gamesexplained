@@ -4322,13 +4322,13 @@ const painter = (function () {
     out.innerHTML = '<b>Effect ' + f.n + '</b>: ' + f.edges.length + ' writes to the beeper in ' + f.T.toLocaleString('en-GB') +
       ' T-states, ' + (f.T / 3500).toFixed(0) + ' ms with the interrupts off. Used by ' + f.where + '.';
     if (typeof SpectrumAY === 'undefined') { out.innerHTML += ' The site\'s sound script (lib/ay.js) is missing, so it cannot be heard here.'; return; }
-    try { if (!host) host = await SpectrumAY.host({ gain: 0.5, most: 1000 }); await host.ctx.resume(); }
+    try { if (!host) host = await SpectrumAY.host({ gain: 0.5, most: 1000, frame: FRAME }); await host.ctx.resume(); }
     catch (err) { out.innerHTML += ' No sound: ' + err.message; return; }
-    const SCALE = 70908 / FRAME, frames = [];
+    const frames = [];
     for (const [t, v] of f.edges) {
       const k = Math.floor(t / FRAME);
       while (frames.length <= k) frames.push([]);
-      frames[k].push(Math.round((t - k * FRAME) * SCALE), 16, v);
+      frames[k].push(t - k * FRAME, 16, v);
     }
     frames.push([0, 16, 0]);
     host.push(frames);
