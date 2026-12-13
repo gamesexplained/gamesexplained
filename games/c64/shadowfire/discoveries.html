@@ -86,7 +86,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <pre class="sf-code" id="sf-range-code"></pre>
     <table class="sf-tbl" id="sf-weapons"></table>
-    <p class="cap">The routine and the 36 weapons' strength bytes (<code>weapon_strength</code>, <code>$CF15</code>) from the listing. X is set to 0 at <code>$5C9B</code>, and the loop goes round with <code>INY</code> at <code>$5D3A</code> only. Run from a moment of play, the routine takes as much strength from an enemy next door to a defending Syylk as from one in his own location.</p>
+    <p class="cap">The routine and the 36 weapons' strength bytes (<code>weapon_strength</code>) from the listing. X is set to 0 at <code>$5C9B</code>, and the loop goes round with <code>INY</code> at <code>$5D3A</code> only. Run from a moment of play, the routine takes as much strength from an enemy next door to a defending Syylk as from one in his own location.</p>
   </div>
   <p>Before a round, combat fills an eight-byte table with the damage for each place the attacker can reach: the first entry from the high four bits of the weapon's strength, for its own location, and the seven after it from the low four bits, for the locations around it (<code>damage</code>, <code>$68D7</code>). The loop over the targets then reads the table with X, and X is set to 0 before the loop and never changed. Every target in reach takes the first entry, so a weapon's second strength is never used, and range makes no difference to any weapon.</p>
 </section>
@@ -97,7 +97,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The check for an enemy in a location reads eight records past the end of the people, and the bytes it finds there say that someone alive is standing in five places.</p>
   <div class="plate">
     <table class="sf-tbl" id="sf-phantoms"></table>
-    <p class="cap">The eight "records" after the fiftieth person, eighteen bytes each from <code>$CD92</code>, read as <code>enemy_at</code> (<code>$7250</code>) reads them: bit 1 of the first byte clear for alive, the third byte the location. The objects' bytes are as a new game starts them.</p>
+    <p class="cap">The eight "records" after the fiftieth person, eighteen bytes each from <code>$CD92</code>, read as <code>enemy_at</code> reads them: bit 1 of the first byte clear for alive, the third byte the location. The objects' bytes are as a new game starts them.</p>
   </div>
   <p><code>enemy_at</code> starts at person 8, the first enemy, and steps through fifty records of eighteen bytes. There are only 42 enemies, so its last eight records lie beyond the table: three spare pointers and then the objects' records. The first of them always reads as alive in location <code>$80</code>, MILITARY ACCESS BY PASS. The others change as objects are moved and picked up, and a new game puts phantoms in four more locations.</p>
   <p>Attack and Retreat both call <code>enemy_at</code>. A character told to retreat towards one of these locations refuses, with "CANNOT RUN IN THAT DIRECTION ENEMY IN THAT LOCATION", and an attack into one is accepted with nobody there to fight.</p>
@@ -115,7 +115,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </table>
     <p class="cap">The booklet's warning and the explanation Denton Designs gave for it. The magazine's interview is on the Internet Archive.</p>
   </div>
-  <p>In the program on Beyond's tape, every attacker is one of the fifty people aboard. The game moves them one at a time, one each time the screen is redrawn, and after the fiftieth it starts again at the first (<code>irq_entity</code>, <code>$66D1</code>, and <code>$6197</code>). Combat (<code>$5BE6</code>) runs only for someone who is attacking, defending or retreating, and every one of the fifty shows on the view screen's map and in the list of people in a location. Beyond's disk and four cracked copies, one of them dated 30 April 1985, hold the same program.</p>
+  <p>In the program on Beyond's tape, every attacker is one of the fifty people aboard. The game moves them one at a time, one each time the screen is redrawn, and after the fiftieth it starts again at the first (<code>irq_entity</code> and <code>$6197</code>). Combat (<code>$5BE6</code>) runs only for someone who is attacking, defending or retreating, and every one of the fifty shows on the view screen's map and in the list of people in a location. Beyond's disk and four cracked copies, one of them dated 30 April 1985, hold the same program.</p>
   <p>Which mnemonic was wrong, and what it did, is unknown. The one search in this program that runs past the end of the people is <code>enemy_at</code> (section 02), and its phantoms do not attack anyone: they block a retreat and take an attack with nobody there to fight.</p>
 </section>
 
@@ -138,7 +138,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <img class="sf-cv" src="reference/live-clock-up.png" alt="The team screen with the clock at 00:02 and the ticker scrolling the start of AMBASSADOR KRYXIX HAS BEEN EXECUTED">
     <p class="cap">Two seconds past zero: the clock reads 00:02, counting up, and the ticker has begun "AMBASSADOR KRYXIX HAS BEEN EXECUTED".</p>
   </div>
-  <p>Past 00:00 the clock counts up from 00:01 (<code>clock_up</code>, <code>$CA04</code>). Kryxix, unless he is dead already, is executed, and "WAR HAS BEEN DECLARED BY THE REPUBLIC" follows him on the ticker. Play goes on. Counting up past 99:59, the clock shows a ten in its first digit for one second and turns back into a countdown from 99:59 (<code>clock_wraps</code>, <code>$6473</code>).</p>
+  <p>Past 00:00 the clock counts up from 00:01 (<code>clock_up</code>). Kryxix, unless he is dead already, is executed, and "WAR HAS BEEN DECLARED BY THE REPUBLIC" follows him on the ticker. Play goes on. Counting up past 99:59, the clock shows a ten in its first digit for one second and turns back into a countdown from 99:59 (<code>clock_wraps</code>).</p>
 </section>
 
 <section id="portraits">
@@ -153,7 +153,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="sf-bar" style="margin-top:12px"><button type="button" class="sf-btn" id="sf-port-mark" aria-pressed="false">Mark the lines that differ</button></div>
     <p class="sf-out" id="sf-port-out"></p>
   </div>
-  <p><code>show_portrait</code> (<code>$48B1</code>) makes seven passes. Each copies one pixel line of all 80 cells, line 7 first and line 1 last, into the top line of every cell row, then rolls the rows down a line, like a television picture settling. Line 0 of each cell is never copied, so after the last roll the top line holds line 1 for a second time: 80 of each portrait's 640 bitmap bytes are never seen.</p>
+  <p><code>show_portrait</code> makes seven passes. Each copies one pixel line of all 80 cells, line 7 first and line 1 last, into the top line of every cell row, then rolls the rows down a line, like a television picture settling. Line 0 of each cell is never copied, so after the last roll the top line holds line 1 for a second time: 80 of each portrait's 640 bitmap bytes are never seen.</p>
 </section>
 
 <section id="music">
@@ -171,7 +171,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <img class="sf-cv" src="reference/live-destruct-summary.png" alt="The start menu's summary after the self-destruct: six survivors, 44 enemy killed or captured, mission incomplete, Kryxix not rescued">
     <p class="cap">256 seconds after the unit was armed, with the team still aboard the attack craft: Zoff V destroyed, 44 counted, and the mission incomplete with Kryxix not rescued.</p>
   </div>
-  <p><code>activate_destruct_unit</code> (<code>$747F</code>) sets the countdown to 0 and arms it, and the interrupt takes a second off it each second, so it runs out after 256 rather than the 240 of four minutes.</p>
+  <p><code>activate_destruct_unit</code> sets the countdown to 0 and arms it, and the interrupt takes a second off it each second, so it runs out after 256 rather than the 240 of four minutes.</p>
   <p>When the countdown runs out, the team members still aboard Zoff V die with Kryxix and Zoff, the 42 enemies are counted as killed, Kryxix and Zoff take the count to 44, and the ship counts as destroyed (<code>$61D1</code>).</p>
 </section>
 
@@ -193,7 +193,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">11 · The view screen</p>
   <h2 class="t">Bug: one cell of the view screen never shows anybody</h2>
   <p class="lede">The view screen's map has seventeen places where an icon can appear, and the search for people fills only sixteen of them.</p>
-  <p><code>find_view_locations</code> (<code>$6BB7</code>) counts X down from 15 to 0 through the seventeen cells of the view, so cell 16, two tiles right of the character and two down, is never searched. Anyone standing in a location there is not shown on the view screen.</p>
+  <p><code>find_view_locations</code> counts X down from 15 to 0 through the seventeen cells of the view, so cell 16, two tiles right of the character and two down, is never searched. Anyone standing in a location there is not shown on the view screen.</p>
 </section>
 
 <section id="shake">
@@ -201,14 +201,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Secret: Zoff V's explosion shakes the screen to the game's own code</h2>
   <p class="lede">When the ship blows up, the screen shakes and flashes for 256 frames, and the shaking comes from reading the program as if it were a table of random numbers.</p>
   <div class="plate"><pre class="sf-code" id="sf-shake-code"></pre><p class="cap"><code>shake_screen</code> from the listing.</p></div>
-  <p><code>shake_screen</code> (<code>$4AD7</code>) sets the screen's fine scroll, up and down and side to side, from the bytes at <code>$4000</code> and <code>$5000</code> onwards, one byte of each a frame, and flashes the border and background through sixteen colours. The bytes at <code>$4000</code> are the start of the game's code, and those at <code>$5000</code> the middle of a routine: the explosion's movement is the program's own instructions.</p>
+  <p><code>shake_screen</code> sets the screen's fine scroll, up and down and side to side, from the bytes at <code>$4000</code> and <code>$5000</code> onwards, one byte of each a frame, and flashes the border and background through sixteen colours. The bytes at <code>$4000</code> are the start of the game's code, and those at <code>$5000</code> the middle of a routine: the explosion's movement is the program's own instructions.</p>
 </section>
 
 <section id="demo">
   <p class="fig">13 · The demonstration</p>
   <h2 class="t">Bug: the demonstration ends by clicking its way out</h2>
   <p class="lede">Left alone on the title, the game plays itself by walking the cursor through a script of 55 points. The script has no end mark: it stops by choosing Quit twice.</p>
-  <p><code>input_demo</code> (<code>$5570</code>) would end the demonstration at a point whose second byte is <code>$FF</code>, and none has one. The last two points are the team screen's Quit and the start menu's Quit, which goes back to the control menu, and the control menu turns the demonstration off (<code>$41FC</code>). The demonstration ends the same way every time it runs.</p>
+  <p><code>input_demo</code> would end the demonstration at a point whose second byte is <code>$FF</code>, and none has one. The last two points are the team screen's Quit and the start menu's Quit, which goes back to the control menu, and the control menu turns the demonstration off (<code>$41FC</code>). The demonstration ends the same way every time it runs.</p>
 </section>
 
 <section id="speech">
