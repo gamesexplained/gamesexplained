@@ -61,7 +61,7 @@ table.rd-tab td.rd-n{font-family:var(--fm);white-space:nowrap}
 <section>
   <p class="fig">02 · A room, tile by tile</p>
   <h2 class="t">A map row of eight bytes is 128 tiles on screen</h2>
-  <p>The screen is the C64's text screen, 40 by 25 characters, in multicolour mode: each character is 4 by 8 pixels, two pixels wide, in the black background, two colours shared by the whole screen and one of its own. Row 0 holds the score panel in the font; the play area below is 32 columns of tiles, columns 4 to 35, with character 0 to either side of it. A map row is eight block numbers (<code>$9200</code>-<code>$A5BF</code>), a block is four rows of four tile codes (<code>$8200</code>), and a tile code is a character in the room's tile set. Six map rows make the 24 tile rows of a view, of which the screen shows the last 23: the top one is kept off screen at <code>$BFA0</code> for the scroll (<code>$2DA0</code>).</p>
+  <p>The screen is the C64's text screen, 40 by 25 characters, in multicolour mode: each character is 4 by 8 pixels, two pixels wide, in the black background, two colours shared by the whole screen and one of its own. Row 0 holds the score panel in the font; the play area below is 32 columns of tiles, columns 4 to 35, with character 0 to either side of it. A map row is eight block numbers (<code>$9200</code>-<code>$A5BF</code>), a block is four rows of four tile codes (<code>$8200</code>), and a tile code is a character in the room's tile set. Six map rows make the 24 tile rows of a view, of which the screen shows the last 23: the top one is kept off screen at <code>$BFA0</code> for the scroll (<code>draw_room</code>).</p>
   <div class="plate"><div class="rd-row"><canvas id="rd-room" class="px" style="width:768px;cursor:crosshair"></canvas></div>
     <div class="rd-ctl"><select id="rd-lvl"></select><label>View <input type="range" id="rd-view" min="0" max="10" value="4"></label><span id="rd-viewat" style="font-family:var(--fm);font-size:13px"></span></div>
     <div class="rd-row" style="margin-top:14px"><canvas id="rd-zblock" class="px" style="width:256px"></canvas><canvas id="rd-zchar" class="px" style="width:128px"></canvas><div class="rd-out" id="rd-info" style="flex:1;min-width:240px;margin-top:0"></div></div>
@@ -72,7 +72,7 @@ table.rd-tab td.rd-n{font-family:var(--fm);white-space:nowrap}
 <section>
   <p class="fig">03 · Tile sets</p>
   <h2 class="t">Two sets of 256 tiles, swapped under the I/O chips</h2>
-  <p>Levels 1 and 2 use the tile set at <code>$D000</code>, under the I/O chips, where the video chip reads it. Levels 3 and 4 use a second set that waits at <code>$7000</code>. When a room of the other set comes up, <code>$1911</code> switches the I/O chips out and exchanges the two 2 KB sets byte for byte, with the two colour tables at <code>$8000</code> and <code>$8100</code>. The order of the codes is also their behaviour: eight thresholds per set (<code>$185B</code>) divide them into background, ladders, deadly tiles and the rest (How it works, section 02).</p>
+  <p>Levels 1 and 2 use the tile set at <code>$D000</code>, under the I/O chips, where the video chip reads it. Levels 3 and 4 use a second set that waits at <code>$7000</code>. When a room of the other set comes up, <code>$1911</code> switches the I/O chips out and exchanges the two 2 KB sets byte for byte, with the two colour tables at <code>$8000</code> and <code>$8100</code>. The order of the codes is also their behaviour: eight thresholds per set (<code>room_colours</code>) divide them into background, ladders, deadly tiles and the rest (How it works, section 02).</p>
   <div class="plate"><canvas id="rd-tiles" class="px" style="width:768px"></canvas>
     <div class="rd-ctl" id="rd-tilebtn"></div>
     <div class="rd-out" id="rd-tileout"></div>
@@ -93,7 +93,7 @@ table.rd-tab td.rd-n{font-family:var(--fm);white-space:nowrap}
 <section>
   <p class="fig">05 · Rick</p>
   <h2 class="t">Rick is two sprites: a black outline over a coloured body</h2>
-  <p>Every frame of Rick is a pair of frames, shown on sprites 0 and 1 at the same place. The even frame is drawn in hires on sprite 0 in black; the odd one, in multicolour on sprite 1 in orange, sits under it and fills him in (<code>$B5A4</code>, <code>$B5A5</code>, <code>$D01C</code>). Sprite 0 has priority over sprite 1, so the outline is always on top. Each step the game copies both frames, masked by the scenery in front of him, into the image buffer the sprites show (<code>$0F83</code>).</p>
+  <p>Every frame of Rick is a pair of frames, shown on sprites 0 and 1 at the same place. The even frame is drawn in hires on sprite 0 in black; the odd one, in multicolour on sprite 1 in orange, sits under it and fills him in (<code>$B5A4</code>, <code>$B5A5</code>, <code>$D01C</code>). Sprite 0 has priority over sprite 1, so the outline is always on top. Each step the game copies both frames, masked by the scenery in front of him, into the image buffer the sprites show (<code>draw_sprites</code>).</p>
   <div class="plate"><div class="rd-row"><canvas id="rd-rick" class="px" style="width:288px"></canvas><div style="flex:1;min-width:260px">
     <div class="rd-ctl" id="rd-rickbtn" style="margin-top:0"></div>
     <div class="rd-ctl" id="rd-rickopt"></div>
@@ -105,10 +105,10 @@ table.rd-tab td.rd-n{font-family:var(--fm);white-space:nowrap}
 <section>
   <p class="fig">06 · Enemies</p>
   <h2 class="t">Each level has ten enemy frames, and the game mirrors them</h2>
-  <p>The enemies are stored facing right only, ten frames a level from <code>$6600</code>. At the start of a level <code>$16D3</code> copies that level's ten into frames <code>$90</code>-<code>$A3</code>, each followed by its mirror image, made by reversing every row's three bytes and the four two-bit pixels in each byte. The same ten frames give two kinds of enemy: one walks with frames <code>$90</code>-<code>$99</code>, another with the same lists ten frames on (<code>$17A4</code>), each with its own colour (<code>$1780</code>, <code>$1784</code>).</p>
+  <p>The enemies are stored facing right only, ten frames a level from <code>$6600</code>. At the start of a level <code>$16D3</code> copies that level's ten into frames <code>$90</code>-<code>$A3</code>, each followed by its mirror image, made by reversing every row's three bytes and the four two-bit pixels in each byte. The same ten frames give two kinds of enemy: one walks with frames <code>$90</code>-<code>$99</code>, another with the same lists ten frames on (<code>enemy_frame_base</code>), each with its own colour (<code>$1780</code>, <code>$1784</code>).</p>
   <div class="plate"><canvas id="rd-enemy" class="px" style="width:768px"></canvas>
     <div class="rd-ctl" id="rd-enemybtn"></div>
-    <p class="cap">The twenty frames as <code>enemyFrames</code>, a port of <code>$16D3</code>, builds them. Below them, the four lists (<code>$430C</code>-<code>$431F</code>) playing for both kinds: walking right, walking left, climbing, dying.</p></div>
+    <p class="cap">The twenty frames as <code>enemyFrames</code>, a port of <code>mirror_sprites</code>, builds them. Below them, the four lists (<code>$430C</code>-<code>$431F</code>) playing for both kinds: walking right, walking left, climbing, dying.</p></div>
   <p>The climbing list is a frame and its own mirror image, <code>$96</code> <code>$97</code>, the same trick as Rick's.</p>
 </section>
 
@@ -117,13 +117,13 @@ table.rd-tab td.rd-n{font-family:var(--fm);white-space:nowrap}
   <h2 class="t">Every object's frames, as its type plays them</h2>
   <p>Each object type has a frame list (<code>$B780</code>, <code>$B800</code>): its frame at rest, then the frames it animates through, ended by <code>$FF</code>. Many traps rest on <code>$AB</code>, a blank frame, so they cannot be seen until they go off.</p>
   <div class="plate"><div class="rd-gal" id="rd-objs"></div>
-    <p class="cap">The frame lists of every object type that the levels' object lists use, from <code>$42FA</code>-<code>$4416</code>, the traps (types 24 to 70) animating as they do once set off, a frame every fourth step. The treasures, boxes and bonus markers (types 16 to 23) show only the first frame of their list, which starts inside one shared run (<code>$42FA</code>); only a trap steps through its list. Colours from the frame colour table (<code>$B4D0</code>) and the two sprite colours the game sets for play (<code>$D025</code> = 11, <code>$D026</code> = 10).</p></div>
+    <p class="cap">The frame lists of every object type that the levels' object lists use, from <code>$42FA</code>-<code>$4416</code>, the traps (types 24 to 70) animating as they do once set off, a frame every fourth step. The treasures, boxes and bonus markers (types 16 to 23) show only the first frame of their list, which starts inside one shared run (<code>item_frames</code>); only a trap steps through its list. Colours from the frame colour table (<code>frame_colours</code>) and the two sprite colours the game sets for play (<code>$D025</code> = 11, <code>$D026</code> = 10).</p></div>
 </section>
 
 <section>
   <p class="fig">08 · Fonts</p>
   <h2 class="t">The story screens bring their own font</h2>
-  <p>The score panel, the title and the Hall of Fame use the font at <code>$F800</code>, at the very top of the bank. It stops eight bytes short of 2 KB: the last eight bytes of memory are the processor's vectors. Each story screen swaps in a second set from <code>$7800</code> (<code>$24DC</code>), whose characters draw both the story's text and the picture of the next place, and swaps it back after. The picture fades in a bit of every byte at a time, from a copy of its characters (<code>$254F</code>).</p>
+  <p>The score panel, the title and the Hall of Fame use the font at <code>$F800</code>, at the very top of the bank. It stops eight bytes short of 2 KB: the last eight bytes of memory are the processor's vectors. Each story screen swaps in a second set from <code>$7800</code> (<code>swap_story_chars</code>), whose characters draw both the story's text and the picture of the next place, and swaps it back after. The picture fades in a bit of every byte at a time, from a copy of its characters (<code>reveal_picture</code>).</p>
   <div class="plate"><canvas id="rd-fonts" class="px" style="width:768px"></canvas>
     <p class="cap">The two sets, 32 characters to a row: the panel and text font (<code>$F800</code>-<code>$FFF7</code>), then the story set (<code>$7800</code>-<code>$7FFF</code>), drawn in one colour on black.</p></div>
 </section>

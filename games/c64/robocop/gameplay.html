@@ -99,21 +99,21 @@ sup.fn + sup.fn::before{content:","}
       <tr><td>8</td><td>3</td><td><a href="levels.html#stage8">The steel mill</a></td><td>2:01</td><td>The exit</td></tr>
       <tr><td>9</td><td>3</td><td><a href="levels.html#stage9">The boardroom</a></td><td>0:21</td><td>Eight hits on Dick Jones</td></tr>
     </tbody></table>
-    <p class="cap">Each stage's clock and goal, from the clock set-up (<span data-part="level-1"><code>$AC8B</code></span> in level one) and the end check in each stage's main loop.</p></div>
+    <p class="cap">Each stage's clock and goal, from the clock set-up (<span data-part="level-1"><code>clock_setup</code></span> in level one) and the end check in each stage's main loop.</p></div>
   <p>Level one starts from the title screen; levels two and three load when the level before them ends, after a screen that asks for the disk and a press of fire. The score goes with the player from one load to the next, kept in three bytes at <code>$0100</code>, below the stack, while the rest of memory is loaded over.</p>
 </section>
 
 <section id="power">
   <p class="fig">02 · Power</p>
   <h2 class="t">One power bar for the whole game</h2>
-  <p>RoboCop has no lives. His power is a number from 0 to 24, shown in the <a href="graphics.html#screen">status panel</a> as a bar of six characters, each of four units. Damage does not take effect at once. A hit adds to a store of damage waiting, and the game deals out one unit of it each time its slower jobs run, which is one frame in six (<span data-part="level-1"><code>$ACD1</code></span>). Baby food goes into a store of its own. While there is food in store, a unit of damage takes a unit of food instead of a unit of power, and the store also gives power back one unit at a time, up to the full 24 (<span data-part="level-1"><code>$ACFB</code></span>). So the bar drains and fills a character at a time. At 0 RoboCop dies and the game is over.</p>
+  <p>RoboCop has no lives. His power is a number from 0 to 24, shown in the <a href="graphics.html#screen">status panel</a> as a bar of six characters, each of four units. Damage does not take effect at once. A hit adds to a store of damage waiting, and the game deals out one unit of it each time its slower jobs run, which is one frame in six (<span data-part="level-1"><code>power_damage</code></span>). Baby food goes into a store of its own. While there is food in store, a unit of damage takes a unit of food instead of a unit of power, and the store also gives power back one unit at a time, up to the full 24 (<span data-part="level-1"><code>power_refill</code></span>). So the bar drains and fills a character at a time. At 0 RoboCop dies and the game is over.</p>
   <p>Walking into an enemy in levels two and three costs six units at once. On stage nine, a shot that hits the hostage puts 24 units of damage in the store, which is all the power there is.</p>
 </section>
 
 <section id="clock">
   <p class="fig">03 · The clock</p>
   <h2 class="t">A second on the clock is four-fifths of a second</h2>
-  <p>Each stage has a clock in minutes and seconds. RoboCop dies when it reaches 0:00, except on the hostage stage, where at 0:00 the gunman kills the hostage instead, and on the photofit, where it is the end of the stage. The clock counts frames: it takes a second off every 48 frames (<span data-part="level-1"><code>$ABFC</code></span>). On a European machine 48 frames would be just under a second. This disk is the American version, and an American machine shows about 60 frames a second, so each second on the clock lasts 0.8 of a real second, and stage one's 2:31 is about two minutes.</p>
+  <p>Each stage has a clock in minutes and seconds. RoboCop dies when it reaches 0:00, except on the hostage stage, where at 0:00 the gunman kills the hostage instead, and on the photofit, where it is the end of the stage. The clock counts frames: it takes a second off every 48 frames (<span data-part="level-1"><code>clock_tick</code></span>). On a European machine 48 frames would be just under a second. This disk is the American version, and an American machine shows about 60 frames a second, so each second on the clock lasts 0.8 of a real second, and stage one's 2:31 is about two minutes.</p>
   <p>When a stage ends, the time left is turned into points: a second every four frames. Level one pays 100 points a second (<span data-part="level-1"><code>$ADB9</code></span>). Levels two and three pay 300 (<span data-part="level-2"><code>$B7AD</code></span>), a difference the published guides, which give 100, do not mention.</p>
 </section>
 
@@ -138,7 +138,7 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">05 · Pickups</p>
   <h2 class="t">Every fifth kill leaves a pickup</h2>
   <p>A run of kills is counted, and every fifth enemy killed drops a pickup instead of disappearing. It stays for a while and then vanishes. What it gives is chosen by a table of routines (<span data-part="level-1"><code>$9CEB</code></span> in level one): baby food, which adds 8 units to the <a href="#power">store</a>; three-way shots, which fire three bullets in a spread; and better bullets for 25 shots, some of which pass through enemies. A better bullet does not replace one that is better still, but the 25 shots are given either way.</p>
-  <p>In level three an armoured carrier leaves the Cobra cannon (<span data-part="level-3"><code>$A688</code></span>). It fires bullet type 6, of strength 51, which goes through enemies, and has eight shots.</p>
+  <p>In level three an armoured carrier leaves the Cobra cannon (<span data-part="level-3"><code>carrier_choose</code></span>). It fires bullet type 6, of strength 51, which goes through enemies, and has eight shots.</p>
 </section>
 
 <section id="hostage">
@@ -160,7 +160,7 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">08 · Stairs and ED-209</p>
   <h2 class="t">Stairs, and a robot that can only be punched</h2>
   <p>Stages five and seven have stairs. RoboCop climbs them by pushing the joystick diagonally when he stands at the right place at the foot or the top of a flight, and on the stairs fire and down shoots downward. Level three carries a copy of level two's stair code, but nothing in level three calls it, so stage eight has no stairs (<a href="discoveries.html#stairs">Discoveries</a>).</p>
-  <p>On stage six RoboCop meets ED-209 and Dick Jones. His programming will not let him fire at either, so fire and down throws a punch instead. Six punches on ED-209 destroy it. In level three an ED-209 returns as an enemy that can be shot: it has 50 hit points, scores 5,000, and while it is in view the street does not scroll when RoboCop walks left, and every armed enemy reloads in 2 frames instead of 30, so they fire almost without pause (<span data-part="level-3"><code>$9548</code></span>).</p>
+  <p>On stage six RoboCop meets ED-209 and Dick Jones. His programming will not let him fire at either, so fire and down throws a punch instead. Six punches on ED-209 destroy it. In level three an ED-209 returns as an enemy that can be shot: it has 50 hit points, scores 5,000, and while it is in view the street does not scroll when RoboCop walks left, and every armed enemy reloads in 2 frames instead of 30, so they fire almost without pause (<span data-part="level-3"><code>enemy_reload_set</code></span>).</p>
 </section>
 </main>
 
