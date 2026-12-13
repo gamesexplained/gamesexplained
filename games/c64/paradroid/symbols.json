@@ -3399,7 +3399,7 @@
   },
   {
    "address": 6762,
-   "name": "ram",
+   "name": "ram_robot",
    "type": "Branch",
    "kind": "user"
   },
@@ -3621,7 +3621,7 @@
   },
   {
    "address": 7233,
-   "name": "destroyed",
+   "name": "destroy_robot",
    "type": "Branch",
    "kind": "user"
   },
@@ -4065,7 +4065,7 @@
   },
   {
    "address": 8457,
-   "name": "opponent",
+   "name": "transfer_stick",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -6795,7 +6795,7 @@
   },
   {
    "address": 15922,
-   "name": "alert",
+   "name": "alert_and_burn_out",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -8978,7 +8978,7 @@
   {
    "address": 22,
    "type": "line",
-   "text": "The joystick's up and down, from read_stick: $FF up, 1 down, 0 neither. The transfer's robot side writes it for itself (opponent)."
+   "text": "The joystick's up and down, from read_stick: $FF up, 1 down, 0 neither. The transfer's robot side writes it for itself (transfer_stick)."
   },
   {
    "address": 23,
@@ -9368,7 +9368,7 @@
   {
    "address": 100,
    "type": "line",
-   "text": "The alert count: kills add the type, it falls by one every 16 passes, and its top two bits are the alert colour (alert)."
+   "text": "The alert count: kills add the type, it falls by one every 16 passes, and its top two bits are the alert colour (alert_and_burn_out)."
   },
   {
    "address": 101,
@@ -9378,7 +9378,7 @@
   {
    "address": 102,
    "type": "line",
-   "text": "The host's maximum energy, $40 when taken, falling as it burns out (alert)."
+   "text": "The host's maximum energy, $40 when taken, falling as it burns out (alert_and_burn_out)."
   },
   {
    "address": 103,
@@ -10118,7 +10118,7 @@
   {
    "address": 2070,
    "type": "line",
-   "text": "The colour of character $16, the alert's, which deck_colours and alert set straight from alert_colours after recolour."
+   "text": "The colour of character $16, the alert's, which deck_colours and alert_and_burn_out set straight from alert_colours after recolour."
   },
   {
    "address": 2304,
@@ -10328,7 +10328,7 @@
   {
    "address": 5082,
    "type": "line",
-   "text": "One pass of the game. It waits on the frame flag $4B five times, for it to clear (line 118 of the frame), set (line 254), clear, set and clear again, so a pass takes at least two frames: 66 passes in 200 frames were measured from a snapshot of play. $4A counts the passes. After the first wait: stick, score_tick, pause, fire_state, the sprite collisions (collisions), and a transfer if a robot was touched in transfer mode ($6B). After the second: update_droids. After the third: player_shot, animate_chars, the animated characters at $6C28 (animate_tiles), energy_symbols and alert. After the fourth: move_player, the walls (walls), doors_close, floor_cell and the console when it was asked for ($3C bit 7). After the fifth (at $142E): scroll, disruptor and draw_deck, and the pass ends with the checks: no energy left (out_of_energy) or the deck to be left ($25, next_deck)."
+   "text": "One pass of the game. It waits on the frame flag $4B five times, for it to clear (line 118 of the frame), set (line 254), clear, set and clear again, so a pass takes at least two frames: 66 passes in 200 frames were measured from a snapshot of play. $4A counts the passes. After the first wait: stick, score_tick, pause, fire_state, the sprite collisions (collisions), and a transfer if a robot was touched in transfer mode ($6B). After the second: update_droids. After the third: player_shot, animate_chars, the animated characters at $6C28 (animate_tiles), energy_symbols and alert_and_burn_out. After the fourth: move_player, the walls (walls), doors_close, floor_cell and the console when it was asked for ($3C bit 7). After the fifth (at $142E): scroll, disruptor and draw_deck, and the pass ends with the checks: no energy left (out_of_energy) or the deck to be left ($25, next_deck)."
   },
   {
    "address": 5197,
@@ -10418,7 +10418,7 @@
   {
    "address": 6723,
    "type": "line",
-   "text": "The player's sprite touches one other sprite (with two or more, nothing happens this pass). The other's slot is found (find_slot), and by its type: a robot is rammed, or taken in transfer mode (ram); a robot's shot or an explosion hurts the player (shot_hits_player, blast_hits_player)."
+   "text": "The player's sprite touches one other sprite (with two or more, nothing happens this pass). The other's slot is found (find_slot), and by its type: a robot is rammed, or taken in transfer mode (ram_robot); a robot's shot or an explosion hurts the player (shot_hits_player, blast_hits_player)."
   },
   {
    "address": 6762,
@@ -10458,12 +10458,12 @@
   {
    "address": 7158,
    "type": "line",
-   "text": "Slot $20's robot loses 2 \u00d7 (40 \u2212 type) energy, from a robot's shot or an explosion; at none left it is destroyed (destroyed)."
+   "text": "Slot $20's robot loses 2 \u00d7 (40 \u2212 type) energy, from a robot's shot or an explosion; at none left it is destroyed (destroy_robot)."
   },
   {
    "address": 7183,
    "type": "line",
-   "text": "The player's shot hits slot $20's robot: base = (weapon $54 + 2) \u00d7 4 + 8 \u2212 type. Below 0 the shot does nothing, so a host whose weapon is 0, like the 001 (base 16), cannot hurt types 17 and up (711 on). Otherwise the robot loses base \u00d7 4 + 16 with effect $11 on voice 2; at none left it is destroyed (destroyed)."
+   "text": "The player's shot hits slot $20's robot: base = (weapon $54 + 2) \u00d7 4 + 8 \u2212 type. Below 0 the shot does nothing, so a host whose weapon is 0, like the 001 (base 16), cannot hurt types 17 and up (711 on). Otherwise the robot loses base \u00d7 4 + 16 with effect $11 on voice 2; at none left it is destroyed (destroy_robot)."
   },
   {
    "address": 7225,
@@ -10608,7 +10608,7 @@
   {
    "address": 8550,
    "type": "line",
-   "text": "The transfer game, a pass at a time: waits for the frame flag $4B to be set, then the left side's turn (opponent, pulser at $4400, flow_left, count_middle at column 14), waits again and the right side's (at $4470, flow_right, count_middle at column 25), the countdown and the board's animated characters at $6C6C. On the last pass ($89 = 1) the right side's turn is left out half the time, by the noise of voice 3. Ends when $25 is set (round_end)."
+   "text": "The transfer game, a pass at a time: waits for the frame flag $4B to be set, then the left side's turn (transfer_stick, pulser at $4400, flow_left, count_middle at column 14), waits again and the right side's (at $4470, flow_right, count_middle at column 25), the countdown and the board's animated characters at $6C6C. On the last pass ($89 = 1) the right side's turn is left out half the time, by the noise of voice 3. Ends when $25 is set (round_end)."
   },
   {
    "address": 8655,
@@ -11803,7 +11803,7 @@
   {
    "address": 28126,
    "type": "line",
-   "text": "How often a host burns out a point of its maximum energy, by its class 0-9: alert tests the pass count against the mask, $7F for the 001, $3F for classes 1-4, $1F for 5-8 and $0F for 9."
+   "text": "How often a host burns out a point of its maximum energy, by its class 0-9: alert_and_burn_out tests the pass count against the mask, $7F for the 001, $3F for classes 1-4, $1F for 5-8 and $0F for 9."
   },
   {
    "address": 28136,

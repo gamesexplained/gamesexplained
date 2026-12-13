@@ -78,3 +78,21 @@ one memory for each tile; the console's pictures come from the
   it, the staged bytes from `$DC00`, on black. `reference/console-menu.png`
   shows the player's numbered shape, white, on the window's orange; the
   tile now numbers `$4F` with `sprite_number` first.
+
+## Routine names in the page text (13 December 2026)
+
+An experiment for the site: the pages name a routine where they gave its
+address, and each name links to the Source tab by the name, with the
+address on hover. Every routine the pages name (54) was read against its
+code in the listing, and each name described what the code does. Four
+were renamed because they read as ordinary words or said less than the
+routine does:
+
+- `ram` became `ram_robot`: in a sentence "ram" reads as memory.
+- `opponent` became `transfer_stick`: it gives the stick for whichever
+  side has the turn, the player's as well as the robot's.
+- `alert` became `alert_and_burn_out`: the same routine burns out the
+  host's maximum energy, and the pages send readers to it for that rule.
+- `destroyed` became `destroy_robot`: it does the destroying.
+
+`abmon` stays: it is the name the editor gives itself on its status line.
