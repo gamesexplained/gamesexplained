@@ -1,4 +1,4 @@
-## next · 2026-12-12 · Carrier Command (ZX Spectrum 128) · Aaron Bell
+## 0.0.374 · 2026-12-12 · Carrier Command (ZX Spectrum 128) · Aaron Bell
 
 - **A frame limiter's count is the planned speed, not the machine's.**
   Carrier Command's main loop waits for 7 interrupts a pass
