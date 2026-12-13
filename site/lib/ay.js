@@ -27,14 +27,21 @@
 //     4 to 2 gave 1, 1 gave nothing), and VOLUME continues the curve at about 2.5 dB a step,
 //     within half a unit of each of those.
 //   - The beeper's swing is 100 units against 48 for a channel at full volume.
-//   - The envelope follows General Instrument's AY-3-8910/8912 data manual, not a measurement: a
-//     volume with bit 4 set takes the envelope's level, 0 to 15 on the same steps as a volume; the
-//     level moves one step every 16 EP clocks, EP the 16-bit period of R11-R12 (0 counts as 1), so
-//     a whole ramp of 16 steps takes 256 EP; R13's four bits give the shape (3 continue, 2 attack,
-//     1 alternate, 0 hold), and a write to R13 starts it again from its first step, even when the
-//     value is the one already there, which is why pack() keeps every write to R13.
+//   - The envelope, as General Instrument's AY-3-8910/8912 data manual describes it, measured in
+//     ZEsarUX 13.0 on 13 December 2026 with channel A's tone and noise off, so that the channel
+//     held the envelope's level: a volume with bit 4 set takes the envelope's level, 0 to 15 on
+//     the same steps as a volume; the level moves one step every 16 EP clocks, EP the 16-bit
+//     period of R11-R12 (0 counts as 1), so a whole ramp of 16 steps takes 256 EP (at EP 256 and
+//     1000 ZEsarUX's steps were 0.7 % longer, as its tones are lower); R13's four bits give the
+//     shape (3 continue, 2 attack, 1 alternate, 0 hold), and all sixteen shapes matched the model
+//     step for step over two to four ramps; a write to R13 starts the shape again from its first
+//     step, even when the value is the one already there, which is why pack() keeps every write
+//     to R13.
 // Not modelled: the taps of the noise's 17-bit shift register, bits 0 and 3, which no measurement
-// here checks; and everything after the chip. A high pass at 20 Hz stands in for the speaker and
+// here checks; where the envelope's first step begins after a write to R13 (ZEsarUX keeps its
+// step counter running, so the old level plays on and the new shape's first level comes at the
+// next step, up to one step late; the model starts the new shape at once, with a full first
+// step, as the manual reads, and no real chip was measured); and everything after the chip. A high pass at 20 Hz stands in for the speaker and
 // amplifier, so that a held level fades and a step clicks.
 //
 //   decode(log)          [{ t, tone: [TP, TP, TP], noise, mixer, vol: [v, v, v], env: [b, b, b],

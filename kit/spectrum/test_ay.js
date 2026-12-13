@@ -146,6 +146,37 @@ check(same, 'live() fed frames at T-state 0 gives render()\'s samples');
   check(env.swing > 0.2 * full, 'a tone on the envelope sounds');
 }
 
+// the envelope against ZEsarUX 13.0 on 13 December 2026: channel A held high (R7 $3F), on the
+// envelope at EP 256, each shape written to R13, its --aofile WAV read a step at a time in the
+// units above. "v:n" is n steps at v. Every shape matched step for step; ZEsarUX started each
+// new shape at its own next step, which the model does not copy (the script's header).
+{
+  const FALL = '24 20 16 14 10 8 6 4 3 2:2 1:3', RISE = '0:2 1:3 2:2 3 4 6 8 10 14 16 20 24';
+  const ZEN = {
+    0: FALL + ' 0:6', 1: FALL + ' 0:6', 2: FALL + ' 0:6', 3: FALL + ' 0:6',
+    4: RISE + ' 0:6', 5: RISE + ' 0:6', 6: RISE + ' 0:6', 7: RISE + ' 0:6',
+    8: [FALL, '0:2', FALL, '0:2', FALL, '0:2'].join(' '), 9: FALL + ' 0:6',
+    10: [FALL, '0:2', RISE, FALL, '0:2', RISE].join(' '), 11: FALL + ' 0:2 24:8',
+    12: [RISE, RISE, RISE].join(' '), 13: RISE + ' 24:8',
+    14: [RISE, FALL, '0:2', RISE, FALL].join(' '), 15: RISE + ' 0:6',
+  };
+  const steps = runs => runs.split(' ').flatMap(r => { const [v, n = 1] = r.split(':').map(Number); return Array(n).fill(v); });
+  const off = [];
+  for (const [shape, runs] of Object.entries(ZEN)) {
+    const want = steps(runs), c = A.chip();
+    c.write(7, 0x3F); c.write(8, 16); c.write(11, 0); c.write(12, 1); c.write(13, +shape);
+    const got = [];
+    for (let i = 0; i < want.length; i++) { got.push(Math.round(c.step() * 48)); for (let k = 1; k < 512; k++) c.step(); }
+    if (got.join() !== want.join()) off.push(shape);
+  }
+  check(!off.length, `all 16 envelope shapes step by step as ZEsarUX played them${off.length ? ' (off: ' + off.join(', ') + ')' : ''}`);
+  // a step's length: ZEsarUX gave 36.25 samples at EP 256 and 141.8 at EP 1000, 15,600 a second
+  for (const [ep, zen] of [[256, 36.25], [1000, 141.8]]) {
+    const model = 16 * ep / A.CLOCK * 15600;
+    check(Math.abs(model - zen) / zen < 0.01, `an envelope step at EP ${ep} within 1% of ZEsarUX's ${zen} samples (${model.toFixed(2)})`);
+  }
+}
+
 // the same samples as live()
 {
   let Proc = null;
