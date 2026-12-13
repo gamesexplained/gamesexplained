@@ -24,7 +24,9 @@ from two sources and holds symbols.json against it.
       bytes of arguments after each CALL to it and returns past them: the
       trace goes on after the arguments instead of decoding them as code.
       Name every such routine the annotation found, or the trace walks
-      from its arguments into whatever they decode to. --skip FIRST-LAST
+      from its arguments into whatever they decode to. --inline ADDR:to=XX
+      is a routine whose arguments run up to and including the first
+      byte XX (a string ended by $FF, say), and it returns past that byte. --skip FIRST-LAST
       is a range the trace never enters and the map's addresses in it are
       left out: code the game writes there at run time (a routine copied
       in, a buffer of code it builds), which the snapshot does not hold.
@@ -124,8 +126,19 @@ def trace(mem, entries, inline=None, high=None, unfollowed=None, skip=()):
                 break
             a += n
             if text.startswith("call") and targets:
-                a += inline.get(targets[0], 0)        # the arguments after the CALL are data
+                a += arguments(mem, a, inline.get(targets[0], 0))   # the arguments after the CALL are data
     return starts, code
+
+
+def arguments(mem, a, take):
+    """How many bytes of arguments follow a CALL that returns to a: a fixed count, or with
+    ("to", byte) every byte up to and including the first that equals the byte."""
+    if isinstance(take, int):
+        return take
+    n = 0
+    while a + n < 0x10000 and mem[a + n] != take[1]:
+        n += 1
+    return n + 1
 
 
 def runs(addrs):
@@ -191,8 +204,11 @@ def options(rest):
     inline = {}
     for a in opts["--inline"]:
         at, _, n = a.partition(":")
+        if n.startswith("to="):
+            inline[hexarg(at)] = ("to", hexarg(n[3:]))
+            continue
         if not n.isdigit():
-            sys.exit(f"--inline {a}: give the routine and its argument bytes, as ADDR:N")
+            sys.exit(f"--inline {a}: give the routine and its argument bytes, as ADDR:N or ADDR:to=XX")
         inline[hexarg(at)] = int(n)
     skip = []
     for a in opts["--skip"]:
@@ -328,6 +344,11 @@ def test():
     assert not code & set(range(0x8010, 0x8014)) and 0x8000 in starts, sorted(code)
     starts, code = trace(mem, [0x8060], {0x8070: 2})
     assert code == {0x8060, 0x8061, 0x8062, 0x8065, 0x8070}, sorted(code)
+    text = bytearray(mem)                                  # a string after the call, ended by $FF
+    text[0x8063:0x8067] = bytes([0xC3, 0x00, 0xFF, 0xC9])      # jp $FF00 if read as code
+    starts, code = trace(text, [0x8060], {0x8070: ("to", 0xFF)})
+    assert code == {0x8060, 0x8061, 0x8062, 0x8066, 0x8070}, sorted(code)
+    assert options(["--inline", "8070:to=FF"])[2] == {0x8070: ("to", 0xFF)}
     top = bytearray(mem)                                   # an IM 2 vector: jr at $FFFF, its
     top[0xFFFF], top[0x0000] = 0x18, 0xF3                  # offset the ROM's $F3 at $0000
     top[0xFFF4:0xFFF7] = bytes([0xC3, 0x00, 0x80])         # $FFF4: jp $8000

@@ -29,7 +29,7 @@ Sources:
 | Lo Pan floating above the heroes at the temple | confirmed: seen with the scroll set to the temple | `boss_appear`, `$1372` |
 | Taking the prize ends the game with GAME OVER | live, with the prize's bytes set by hand | `$21DB`, `draw_game_over` `$28FB` |
 | Pause with fire on port 1 (the review's Pause key) | live | `pause`, `$11E0` |
-| Sound effects through the SID | confirmed: eight effects, the Sound page plays them on the game's code | `start_sound`, `$2A8C`; `sound_update`, `$2AA6` |
+| Sound effects through the SID | confirmed: eight effects, the Sound page plays them on the game's code | `start_sound`, `$2A8C`; `sfx_update`, `$2AA6` |
 | Music | differs: there is none; the jingle is effect 3 struck 29 times | `jingle`, `$2B44` |
 | Two video banks flipped every frame, with a raster-interrupt sprite multiplexer | confirmed | `$0622`, `$0763`, `$0A68` |
 
