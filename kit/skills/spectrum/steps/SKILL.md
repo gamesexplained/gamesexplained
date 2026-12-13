@@ -106,3 +106,14 @@ it, the next thing a reader wants after the load
 finds the page, holds it to the hashes the builder stored, and checks
 the link. A tape that loads only on the 128 takes
 `--model 128`: the 128 starts at its menu and takes Tape Loader.
+
+A test that needs the game in the state its own loader leaves it in
+(a crash in play on the 128, a loader's checks) loads the whole tape with
+`loadWhole()` from `kit/spectrum/tapeload.js`, rather than writing a
+harness: it plays every kind of TZX block, which a hand-made harness
+easily drops, and returns the machine to run on from there.
+
+```
+const { loadWhole } = require('./kit/spectrum/tapeload.js');
+const { m } = loadWhole('work/<tape>.tzx', { model: 128 });
+```
