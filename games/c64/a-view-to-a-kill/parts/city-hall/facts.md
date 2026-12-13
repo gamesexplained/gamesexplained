@@ -36,6 +36,11 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   following (`$1B57`). Then, with `$1BA0` set, it jumps to `mission_complete`
   (`$1300`): "CONGRATULATIONS 007 / MISSION COMPLETE / YOUR CODE FOR THE
   NEXT PROGRAM IS / DB4CT", fixed text at `$1334`, and a loop at `$1331`.
+  Its clearing loop branches back to `$1313` (`$1322`), past `LDA #$20` at
+  `$1311`, so every cell from `$0401` to `$05FF` gets `$01`, the letter a in
+  the ROM set `$D018 = $17` selects, and rows 13-24 keep the game's screen
+  drawn in the ROM letters. *Live*, 14 December 2026, VICE v4.0.0, on the
+  disk's listing and on the tape release's City Hall: both show it.
   Without it, `JMP $8600` starts a new game.
 - ABORT (`word_abort`, `$966A`) opens `menu_screen` (`$0C00`): RESTART GAME
   or RETURN TO MENU, chosen with a pointing hand (sprite shape `$CF`) and
