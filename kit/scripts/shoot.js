@@ -8,6 +8,10 @@
 //   node kit/scripts/shoot.js <page url> <output prefix> [--click] [--width 1100] [--height 900]
 //                             [--wait 500] [--cdp <url>]
 //
+// - A built page is at _site/<platform>/<slug>/<tab>.html, with no games/ in the path: served by
+//   `python3 -m http.server -d _site 8000`, a game's How it works tab is
+//   http://127.0.0.1:8000/<platform>/<slug>/how-it-works.html. A page that answers with an error
+//   (a 404 for a wrong path) is an error: the run takes no pictures and exits 1.
 // - Each section goes to <output prefix>-01-<name>.png, -02-..., named by its id or its heading.
 // - Every console message and page error is printed as it comes, and the run exits 1 when the
 //   page threw or logged an error, so one cannot pass unseen. An error about a file from another
@@ -33,7 +37,8 @@ const { elsewhere } = require('./play_browser.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const STATE = path.join(ROOT, 'tools/shoot');
-const USAGE = 'usage: node kit/scripts/shoot.js <page url> <output prefix> [--click] [--width 1100] [--height 900] [--wait 500] [--cdp <url>]';
+const USAGE = 'usage: node kit/scripts/shoot.js <page url> <output prefix> [--click] [--width 1100] [--height 900] [--wait 500] [--cdp <url>]\n'
+  + '  a built page is http://127.0.0.1:8000/<platform>/<slug>/<tab>.html under python3 -m http.server -d _site 8000 (no games/ in the path)';
 
 function args(argv) {
   const o = { click: false, width: 1100, height: 900, wait: 500, cdp: null, rest: [] };
@@ -108,7 +113,13 @@ async function shoot(page, o, say = console.log) {
   });
   page.on('pageerror', e => { errors++; say(`page error: ${e.message}`); });
   page.on('dialog', d => { say(`dialog (dismissed): ${d.message()}`); d.dismiss().catch(() => {}); });
-  await page.goto(o.url, { waitUntil: 'load' });
+  const answer = await page.goto(o.url, { waitUntil: 'load' });
+  if (answer && answer.status() >= 400) {      // a file: url, or a stand-in page, has no answer
+    say(`the page answered ${answer.status()}: no pictures taken. A built page is at `
+        + '_site/<platform>/<slug>/<tab>.html, so its address has no games/ in it');
+    say('0 pictures, 1 errors');
+    return { files: [], errors: 1 };
+  }
   // An element with the hidden attribute still shows when the page's CSS gives it a display
   // (.x{display:block}), and nothing says so on the console
   const shown = await page.evaluate(() => [...document.querySelectorAll('main [hidden]')]
