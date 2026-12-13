@@ -1,4 +1,4 @@
-## next · 12 December 2026 · Knight Lore (ZX Spectrum) · Aaron Bell with Claude
+## 0.0.378 · 12 December 2026 · Knight Lore (ZX Spectrum) · Aaron Bell with Claude
 
 - A 48K Spectrum game that writes to an odd port with `OUT (n),A` puts A
   on the top half of the address, and a Spectrum 128 answers its paging
