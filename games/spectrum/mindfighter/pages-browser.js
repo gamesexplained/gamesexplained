@@ -30,6 +30,11 @@ const text = async (page, sel) => { await page.locator(sel).scrollIntoViewIfNeed
 
       // How it works: a place's screen, the 48K's stand-in picture, BRIEF
       await go('how-it-works.html');
+      assert.strictEqual(await page.locator('main section').first().getAttribute('id'), 'tape-load', 'the tape load is the first section of How it works');
+      await page.locator('#tl-go').click();
+      await page.waitForTimeout(3000);
+      assert.match(await page.locator('#tl-stat').textContent(), /^0:0[1-9] of 0:4\d$/, 'the tape is loading');
+      await page.locator('#tl-stop').click();
       const s1 = await pixels(page, '#mf-scr');
       assert(lit(s1) > 8000, 'the place screen drew');
       assert.match(await text(page, '#mf-scr-cap'), /Part 1, place 6 on the 48K: it asks for picture 4, which the 48K does not have in memory, so it shows picture 1/);
