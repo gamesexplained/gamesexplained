@@ -137,11 +137,12 @@ const input = (n, m) => {
   }
   // the machine's own hooks given to the lockstep: on the machine for the run, on each copy run
   // on ahead too, and the machine's own again after
-  let calls = 0;
-  const lh = lockstep(withByte(), { irqBytes: [0x2005], hooks: { [ADDR.WORK]: () => { calls++; return false; } } });
+  let calls = 0, ahead = 0;
+  const lh = lockstep(withByte(), { irqBytes: [0x2005], hooks: { [ADDR.WORK]: (c) => { calls++; if (c.lookahead) ahead++; return false; } } });
   const rh = lh.run({ passes: 20, onPass: input });
   check('hooks: 20 passes identical', rh.ok && rh.passes === 20, true);
   check('hooks: run on the copies run on ahead too', calls, 40);
+  check('hooks: a copy\'s cpu says lookahead, the game\'s does not (#1061)', [ahead, lh.m.cpu.lookahead].join(), '20,');
   check('hooks: off the machine after the run', lh.m.hooks[ADDR.WORK], undefined);
   let msg = '';
   try { lockstep(withByte()).run({ passes: 2 }); } catch (e) { msg = e.message; }

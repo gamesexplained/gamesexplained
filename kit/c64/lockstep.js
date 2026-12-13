@@ -166,7 +166,8 @@
 //   the game calls and the simulator holds no ROM for): put on the machine for the run and on the
 //   copies irqBytes runs on ahead, which a hook set on the machine alone never reaches. A hook acts
 //   on the cpu it is given (c.m, the registers), never on a machine it keeps, so that a copy's run
-//   leaves the game as it was.
+//   leaves the game as it was. A copy's cpu is marked lookahead: true, so a hook that only counts or
+//   logs returns at once on it (if (c.lookahead) return false) and counts each arrival once.
 //
 // run({ passes, onPass, onFrame, stopOnDiff }) runs until passes more passes have started (default
 // 1) and returns { passes, ok, diffs, diverged, frames }. At the start of each pass, once the
@@ -487,6 +488,7 @@ class Lockstep {
   lookahead() {
     const m = this.m, g = m.constructor.restore(m.save(), { rom: m.cpu.rom });
     if (!(g instanceof m.constructor)) throw new Error('Lockstep: irqBytes needs ' + m.constructor.name + '.restore, to copy the machine');
+    g.lookahead = g.cpu.lookahead = true;                   // for a hook that counts (#1061)
     g.sidw.set(m.sidw);
     const out = new Map(), B = this.irqBytes;
     for (const [a, vs] of this.ib.live) out.set(a, vs.slice());
