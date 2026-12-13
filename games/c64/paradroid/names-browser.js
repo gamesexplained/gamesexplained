@@ -2,7 +2,8 @@
 // The pages name routines rather than give their addresses: each name is a link to the Source tab
 // by the name (source.html#choose_way), with the address in its title. Every such link names the
 // label the listing has at that address, and following one opens the routine whole, with
-// "explained only" left on: its comment explains every row down to the next routine.
+// "explained only" left on (its comment explains every row down to the next routine), and keeps
+// its row on the screen while the page settles.
 const assert = require('assert/strict'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
 const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser.js'));
@@ -35,8 +36,24 @@ async function check(browser, base) {
   assert.equal(await page.locator('#explained').isChecked(), true);
   // $1CF3 follows four branch targets inside choose_way: shown, as its routine's comment covers it
   assert.equal(await page.locator('#\\31 CF3').isVisible(), true, 'choose_way is cut short at a branch target');
+  // A browser without scroll anchoring (Safari), where the blocks above come out shorter than their
+  // estimates: the row it opens on must stay on screen. Chromium stands in for it, with anchoring
+  // off and every block's estimate made half as big again.
+  const loose = await ctx.newPage();
+  watchErrors(loose, base, errors);
+  await loose.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{overflow-anchor:none !important}'; document.head.appendChild(s); });
+    const put = Element.prototype.insertAdjacentHTML;
+    Element.prototype.insertAdjacentHTML = function (where, h) { return put.call(this, where, h.replace(/--(he?):(\d+)px/g, (m, k, n) => `--${k}:${Math.round(n * 1.5)}px`)); };
+  });
+  for (const name of ['mirror_shape', 'choose_way', 'score_check']) {
+    await loose.goto(url('source.html#' + name));
+    await loose.waitForSelector('.hl'); await loose.waitForTimeout(2500);
+    const top = await loose.evaluate(() => document.querySelector('.hl').getBoundingClientRect().top);
+    assert(top > 0 && top < 900, `source.html#${name} leaves its row at ${Math.round(top)}, off the screen`);
+  }
   assert.deepEqual(errors, [], 'browser errors');
-  console.log(`OK - ${links} name links match the listing; source.html#choose_way opens the whole routine`);
+  console.log(`OK - ${links} name links match the listing; source.html#choose_way opens the whole routine, and a link's row stays on screen`);
   await ctx.close();
 }
 
