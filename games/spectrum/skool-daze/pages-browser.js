@@ -1,5 +1,5 @@
 'use strict';
-// Drives the five Skool Daze pages in Chromium at a desktop and a phone width: presses every button
+// Drives the six Skool Daze pages in Chromium at a desktop and a phone width: presses every button
 // of every widget and checks what each one shows, that no page throws, and that nothing but the
 // map is wider than the screen. node test_pages.js holds the data the pages carry; this holds the
 // pages' own code that reads it.
@@ -36,8 +36,12 @@ const text = (page, sel) => page.locator(sel).innerText();
         assert(w <= 1, `${p} at ${width} px is ${w} px wider than the screen`);
       };
 
+      // Overview
+      await go('index.html', () => document.querySelectorAll('#history .ov-tab tr').length > 1);
+      await fits('index.html');
+
       // How it works
-      await go('index.html', () => document.querySelectorAll('#sd-reasons li').length === 16);
+      await go('how-it-works.html', () => document.querySelectorAll('#sd-reasons li').length === 16);
       assert.strictEqual(await page.locator('#sd-reasons .sd-why').count(), 16, 'each reason says what earns it');
       assert(await lit(page, '#sd-frame') > 10000, 'the skool drew');
       await press('#sd-tunes button', 'Au clair');
@@ -49,7 +53,7 @@ const text = (page, sel) => page.locator(sel).innerText();
       const period = await text(page, '#sd-tt-out');
       assert.match(period, /^Period 2: lesson/);
       assert.doesNotMatch(period, /column \$|signal \$/, 'columns and signals are in decimal');
-      await fits('index.html');
+      await fits('how-it-works.html');
 
       // Discoveries
       await go('discoveries.html', () => document.querySelectorAll('#sd-story-pick button').length === 3 && document.querySelector('#sd-story-say').textContent.length > 20);
