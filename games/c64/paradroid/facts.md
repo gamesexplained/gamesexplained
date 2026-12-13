@@ -67,7 +67,7 @@ the hardware vectors at `$FFFA`-`$FFFF` (`cold_start`).
   passes in 200 frames from a snapshot of play, and 67 in the energiser
   test below: about three frames a pass, so a little over 16 passes a
   second. `$4A` counts the passes, and every timer of play counts passes.
-- The alert (`alert`, `$3E32`) acts every 16 passes, about once a second.
+- The alert (`alert_and_burn_out`, `$3E32`) acts every 16 passes, about once a second.
 - A host's maximum energy falls by one every 128 passes for the 001
   (class 0), 64 for classes 1-4, 32 for 5-8 and 16 for the 999
   (`burn_masks`, `$6DDE`). *Live*: the 001's fell from 60 to 58 in 800
@@ -206,7 +206,7 @@ the hardware vectors at `$FFFA`-`$FFFF` (`cold_start`).
   18 passes between flashes (`shoot`, `$3431`) and an explosion lasts 11,
   so the second flash has to be a robot's first and the player's second.
   Not tested live.
-- Ramming (`ram`, `$1A6A`): damage is host type + 2 − robot type. When it
+- Ramming (`ram_robot`, `$1A6A`): damage is host type + 2 − robot type. When it
   is 0 or more the robot loses twice that; when it is less the player
   loses half the difference. Robots bounce off one another, and a robot's
   shot that meets the player's shot explodes (`pair_rules`, `$1B51`;
@@ -226,7 +226,7 @@ the hardware vectors at `$FFFA`-`$FFFF` (`cold_start`).
   middle column takes the colour of the row's last powered segment, and
   7 or more of the 12 in one colour leads, 6 each is a draw ("Deadlock",
   a new board) (`count_middle`). The robot's side aims at a random row
-  with rows 5-8 twice as likely (`opponent`). On the passes its cursor
+  with rows 5-8 twice as likely (`transfer_stick`). On the passes its cursor
   moves, it leaves the fire byte `$18` as the player's stick last set it,
   so while the player holds fire the robot's side fires too. Won: the player takes the
   robot's type and energy. Lost: back to the 001, or the end of the game
@@ -272,7 +272,7 @@ the hardware vectors at `$FFFA`-`$FFFF` (`cold_start`).
 | `way_counts`, `way_lists` | `$C800`, `$C810` | waypoints by deck, 3 bytes each |
 | `plan_ptrs` | `$F100` | each deck's plan |
 | `colour_schemes`, `deck_schemes` | `$6A44`, `$F160` | 8 schemes of 12 colours; a scheme for each deck |
-| `effects`, `instruments` | `$C610`, `$EAA0` | 31 effects of 16 bytes; 12 instruments of 8 |
+| `sound_effects`, `instruments` | `$C610`, `$EAA0` | 31 effects of 16 bytes; 12 instruments of 8 |
 
 ## Sound
 
