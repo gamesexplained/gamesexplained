@@ -46,6 +46,22 @@ section are passed around: the page it left sends the link on, and the
 build fails if the section is still there or the target is not.
 Check an old bookmark as well as the new tab links in the browser.
 
+Write a routine, table or variable by its label, `<code>choose_way</code>`,
+not by its address: a reader follows a name through the text, and an
+address tells them nothing. The build links each label in a `<code>` of its
+own to its row on the Source tab, with the address on hover, and stops at a
+word of two or more joined by `_` that names nothing in the listing, the
+name a rename left behind; a word like that which is not one of the game's
+labels (another program's name, an opcode) is written
+`<code data-nolink>`. A script that writes a chip gives it the link
+itself, `<a href="source.html#choose_way" title="$1CAD">`, and the build
+checks that link the same way. An address belongs in the text where the
+sentence is about memory rather than what the bytes are: a range, where
+something sits, a byte to patch, a chip register, an address in another
+game. Where the label at an address names less than the sentence means
+(the first of a run of records), give the address and say how the rest
+follow.
+
 Every `$XXXX` inside a `<code>` element on any tab becomes a link into the
 Source tab, so write addresses in code spans and the evidence links itself.
 One the listing holds no record of (a chip register, a stretch the coverage
