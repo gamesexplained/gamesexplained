@@ -6,7 +6,9 @@
 //
 //   const pc = PlayControls.attach({ screen, canvas, bar, pad, fire, dock, onPad, onChange })
 //     screen    the page's game screen: the element that holds the canvas (and the CRT screen's
-//               canvas and any overlay laid over it); full screen carries it whole
+//               canvas and any overlay laid over it); full screen carries it whole, and it is
+//               marked data-nav-clear, as the thumb joystick is, so the page's Contents button
+//               never covers either (site.js)
 //     canvas    the game's canvas, whose width and height give the picture's shape
 //     bar       the page's bar of buttons, carried into full screen with them (optional)
 //     pad       true for a game the page plays with a joystick: the touch joystick, which is off
@@ -217,6 +219,7 @@ html.pc-lock,html.pc-lock body{overflow:hidden;overscroll-behavior:none}
 
   function attach(o) {
     const doc = document, screen = o.screen, canvas = o.canvas, bar = o.bar || null, usePad = !!o.pad, keysEl = o.keys || null;
+    screen.setAttribute('data-nav-clear', '');
     const fires = o.fire && o.fire.length ? o.fire : [{ label: 'Fire', bit: 16 }];
     style(doc);
     const el = (tag, cls, html) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -230,6 +233,7 @@ html.pc-lock,html.pc-lock body{overflow:hidden;overscroll-behavior:none}
     mid.appendChild(swap());
     pc.append(pad, mid, fireBox);
     if (usePad) { if (o.dock) o.dock.appendChild(pc); else screen.insertAdjacentElement('afterend', pc); }
+    pc.setAttribute('data-nav-clear', '');      // the thumb joystick too, where it shows
     const touch = hasTouch();
     pc.classList.toggle('pc-touch', touch);
     // the keys to tap, on a touch screen, just under the joystick: nearer the picture than the bar

@@ -120,6 +120,15 @@ const text = (page, sel) => page.locator(sel).innerText();
         return seen.size;
       }, shot);
       assert(colours > 4, 'the Play tab drew the game (' + colours + ' colours)');
+      if (width < 1200) {   // the Contents button steps aside while the screen is in its corner (#1063)
+        const seen = () => page.locator('.pagenav-btn').evaluate(b => getComputedStyle(b).visibility);
+        await page.locator('#pl-screen').evaluate(s => scrollBy(0, s.getBoundingClientRect().bottom - innerHeight + 20));
+        await page.waitForTimeout(500);
+        assert.strictEqual(await seen(), 'hidden', 'the Contents button stepped aside from the screen');
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(500);
+        assert.strictEqual(await seen(), 'visible', 'the Contents button is back once the screen has gone');
+      }
 
       assert.deepStrictEqual(errors, [], `errors at ${width} px`);
       console.log(`${width} px: every widget answered, no errors`);
