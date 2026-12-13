@@ -250,7 +250,13 @@ const expected = [
 soundTracks(ram,machine).forEach(({log,name},i)=>{
   let writes = log.writes;
   if (i===2 || i===3) writes = writes.filter((w,j)=>j && (j<=2 || j%2===0 || j>=log.writes.length-2));
-  else assert.equal(log.end/log.frame,[1088,1536,0,0,782][i]);
+  else {
+    assert.equal(log.end/log.frame,[1088,1536,0,0,782][i]);
+    // The tunes start with the setup's own writes at cycle 0: voice two parked at $3FE.
+    // plus4emu's capture began after the setup, so the hash leaves them out.
+    assert.deepEqual(writes.filter(w=>w[0]===0).map(w=>[w[1],w[2]]),[[0xff0f,0xfe],[0xff10,0x03]],name);
+    writes = writes.filter(w=>w[0]>0);
+  }
   assert.equal(hash(writes.flatMap(w=>[w[1]&255,w[2]])),expected[i],name);
   const samples = TEDSound.render(log,22050);
   assert(samples.some(x=>Math.abs(x)>0.01),name);

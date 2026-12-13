@@ -166,6 +166,11 @@ bits. Step sounds at $2A5C/$1A0F use $C0 or $E8 according to
 whether the row has reached 17. $18F0 gives a pickup priority on
 voice two. Gold gets 32 passes and a prize ten. The flood,
 life loss and bonus routines write their own sweeps.
+The tune writes $50 plus the volume to $FF11, so voice two stays
+on noise under both tunes. $30B7, $1E55, $18FE and $2A6E park it
+at $3FE, where plus4emu, VICE and YAPE hold it still and silent.
+Footsteps and pickups are therefore noise. The flood's $2F is the
+only square on voice two; life loss and the bonus write $4F.
 
 ## The listing's error rate
 

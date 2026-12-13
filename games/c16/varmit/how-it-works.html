@@ -123,10 +123,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 <section id="sound">
   <p class="fig">03 · The second voice</p>
-  <h2 class="t">Sound: the longer chime means gold</h2>
+  <h2 class="t">Sound: the longer burst of noise means gold</h2>
   <div class="plate">
     <div id="effects"></div>
-    <p class="cap">The second voice on its own. The two pickup sounds use the game’s routine at about 20 updates a second, the pace of the first room.</p>
+    <p class="cap">The second voice on its own, set to noise as the music leaves it in the mine. The two pickup sounds use the game’s routine at about 20 updates a second, the pace of the first room.</p>
   </div>
   <p>The miner’s footsteps share a voice with the pickups. A step makes a higher sound on the lowest floor. A pickup takes over the voice until its sweep ends. The prize gets ten updates at <code>$1700</code> and the nugget gets 32 at <code>$186D</code>. The game lowers the pitch eight times in each continuing update at <code>$18F0</code>.</p>
 </section>
@@ -315,7 +315,8 @@ function soundTracks(ram, machine) {
       m[0x2bb4] = 0x39;
       m[0x2bcf] = 49;
     } else if (mode !== 'title') run(0x339c,0x309b);
-    writes.length = 0;
+    // $30B7 parks voice two at $3FE, where its noise never moves, so the player starts with its writes.
+    for (const w of writes) w[0] = 0;
     if (mode === 'title' || mode === 'mine' || mode === 'trial') {
       let tick = 0;
       do {
@@ -325,8 +326,9 @@ function soundTracks(ram, machine) {
       } while (m[0x36c] !== 0 || m[0x36b] !== 1);
       time = tick * frame;
     } else {
-      // Isolate voice two from the tune. Keep the register writes of the pickup.
-      writes.push([0,0xff11,0x28]);
+      // Voice two alone. The tune writes $5F to $FF11 in play, so the pickup is noise; $4F drops voice one.
+      writes.length = 0;
+      writes.push([0,0xff11,0x4f]);
       cpu.cycles = 0;
       m[0x354c] = m[0x33f2];
       m[0x366] = 10;
