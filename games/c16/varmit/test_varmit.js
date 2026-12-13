@@ -250,9 +250,38 @@ const expected = [
 soundTracks(ram,machine).forEach(({log,name},i)=>{
   let writes = log.writes;
   if (i===2 || i===3) writes = writes.filter((w,j)=>j && (j<=2 || j%2===0 || j>=log.writes.length-2));
-  else assert.equal(log.end/log.frame,[1088,1536,0,0,782][i]);
+  else {
+    assert.equal(log.end/log.frame,[1088,1536,0,0,782][i]);
+    // The tunes start with the setup's own writes at cycle 0: voice two parked at $3FE.
+    // plus4emu's capture began after the setup, so the hash leaves them out.
+    assert.deepEqual(writes.filter(w=>w[0]===0).map(w=>[w[1],w[2]]),[[0xff0f,0xfe],[0xff10,0x03]],name);
+    writes = writes.filter(w=>w[0]>0);
+  }
   assert.equal(hash(writes.flatMap(w=>[w[1]&255,w[2]])),expected[i],name);
   const samples = TEDSound.render(log,22050);
   assert(samples.some(x=>Math.abs(x)>0.01),name);
 });
+// The whine on Discoveries: the title tune with voice two parked at $3FE holds the noise still;
+// at $3FD the chip moves it every second tick, 110,840 times a second.
+const {titleTune} = g.run('discoveries.html','whine','titleTune');
+const title = soundTracks(ram,machine)[0].log;
+function noiseSteps(log) {
+  const M = TEDSound.model, c = M.chip(), ticks = Math.round(M.RATE);
+  let w = 0, steps = 0, last = c.state.noise;
+  for (let t=0;t<ticks;t++) {
+    while (w<log.writes.length && log.writes[w][0]/M.TICK<=t) { c.write(log.writes[w][1],log.writes[w][2]); w++; }
+    c.tick();
+    if (c.state.noise!==last) { steps++; last = c.state.noise; }
+  }
+  return steps;
+}
+for (const park of [0x3fe,0x3fd]) {
+  const log = titleTune(ram,park);
+  assert.deepEqual(log.writes.filter(w=>w[0]>0),title.writes.filter(w=>w[0]>0));
+  assert.equal(log.end,title.end);
+  const steps = noiseSteps(log);
+  if (park===0x3fe) assert(steps<=1,'noise moved '+steps+' times at $3FE');
+  // the counter runs down from its power-on 1023 before it first reloads, about 511 steps short
+  else assert(Math.abs(steps-(110840-511))<4,'noise moved '+steps+' times at $3FD');
+}
 console.log('OK - Varmit, 256 rooms, '+paths+' hazard positions, contact, TOP, ten nuggets, all 23 waits on four lives and one life, opening pixels and five sounds');

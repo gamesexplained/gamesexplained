@@ -168,8 +168,20 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>To see both scores on this version, start with a clear record. Hold X to the first ladder, press S to descend one floor, then hold Z to the left until the miner dies. Hold Z from the start of each remaining life. The miner earns 550 points and gets another 500 for visiting the first mine.</p>
   <p>Start again and hold X for all four lives. The miner collects 800 points before the bat in room seven gets him. The same <a href="how-it-works.html#clock">mine bonus</a> takes the score to 1,300. <a href="https://plus4world.com/software/Varmit">Plus/4 World</a> lists a version with a repair to the high score test.</p>
 </section>
+<section id="whine">
+  <p class="fig">03 · The music</p>
+  <h2 class="t">Quirk: the music can come out with a whine</h2>
+  <p class="lede">Varmit leaves a hiss switched on under its music and keeps it silent with one setting of the sound chip. If the chip moves the hiss at that setting, a steady whine runs under every note.</p>
+  <div class="plate">
+    <div id="whine-tunes"></div>
+    <p class="cap">The title tune from the game’s own music routine. The second button sets voice two one step lower, to <code>$3FD</code>. There the chip moves the hiss on every second tick of its sound clock.</p>
+  </div>
+  <p>The Commodore 16’s TED chip has two voices. Voice two can play a square wave or a hiss of noise. Every time the tune sets the volume, it writes a value from <code>$50</code> to <code>$5F</code>. That value turns on voice one for the melody and voice two’s hiss. The hiss stays on in the mine too, where the footsteps and the pickups use it.</p>
+  <p>To keep the hiss quiet during the music, the title routine at <code>$30B7</code> sets voice two to <code>$3FE</code>. At that setting the voice never changes, so the hiss holds one level and makes no sound. The plus4emu, VICE and YAPE emulators all treat <code>$3FE</code> this way.</p>
+  <p>The hiss repeats a pattern of 255 steps. A sound chip or emulator that moves it on every tick at <code>$3FE</code> plays that pattern about 870 times a second, a whine an octave above the second button. Recordings of the game differ. In <a href="https://www.youtube.com/watch?v=qT-g13uRblM">one on YouTube</a> a whine runs under the music, and in <a href="https://www.youtube.com/watch?v=uP5V7felmsM">another</a> the music is clean.</p>
+</section>
 <section id="return">
-  <p class="fig">03 · A second visit</p>
+  <p class="fig">04 · A second visit</p>
   <h2 class="t">Secret: the first room gains a bat</h2>
   <div class="plate">
     <div class="v-pair">
@@ -181,7 +193,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>A fresh life clears the three hazard flags at <code>$1E30</code>. The greeting draws the room at <code>$2F2C</code> and leaves them clear. Crossing a boundary takes another route through <code>$2F00</code>. This time the game reads the <a href="levels.html?mine=1&amp;room=1&amp;walk=right#rooms">room’s hazard list</a>, which calls for a bat on the top floor.</p>
 </section>
 <section id="plus">
-  <p class="fig">04 · Keyboard</p>
+  <p class="fig">05 · Keyboard</p>
   <h2 class="t">Secret: the plus key climbs ladders</h2>
   <div class="plate v-demo">
     <img class="v-image" src="reference/plus.png" alt="The miner climbing up the first ladder with the plus key">
@@ -189,7 +201,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
 </section>
 <section id="cemetery">
-  <p class="fig">05 · Scenery</p>
+  <p class="fig">06 · Scenery</p>
   <h2 class="t">Secret: the graveyard is the view from room twelve</h2>
   <div class="plate">
     <canvas class="v-sky" id="night" aria-label="The cemetery in blue on the title screen"></canvas>
@@ -200,7 +212,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The crosses, the moon, and the fence come from four rows of characters at <code>$3CE0</code>. The title routine at <code>$1FDF</code> puts them at the foot of the screen. The different colours come from the same division of the picture that makes <a href="how-it-works.html#clock">the water rise</a>.</p>
 </section>
 <section id="monitor">
-  <p class="fig">06 · Monitor commands</p>
+  <p class="fig">07 · Monitor commands</p>
   <h2 class="t">Secret: one digit separates the score from the gold count</h2>
   <p>The <a href="https://plus4world.com/software/Varmit">Plus/4 World monitor commands</a> give <code>$0336</code> as the place to write zero to finish a level. In this copy of Varmit, that address holds the last two digits of the score. A score of 1,050 becomes 1,000 and the gold stays where it was.</p>
   <p>The number of nuggets still to find lives at <code>$0366</code>. Writing zero there during play lets the test at <code>$3093</code> send the miner to the <a href="how-it-works.html#clock">clock bonus</a>. Both addresses refer to the running game after it has unpacked.</p>
@@ -210,6 +222,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <script src="../../lib/c16.js"></script>
 <script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/ted-sound.js"></script>
 
 <script>
 /* varmit */
@@ -284,6 +297,34 @@ function record(ram,points,top) {
 }
 // end of experiment
 
+/* whine */
+// The title tune as the game's music routine writes it, with voice two at park before it starts:
+// $3FE as the title routine at $30B7 leaves it, or $3FD, where the noise moves.
+function titleTune(ram, park) {
+  const frame = 35568, clock = 1773447, writes = [];
+  let time = 0;
+  const io = {
+    read(a,c) { return c.m[a]; },
+    write(a,v,c) {
+      c.m[a] = v;
+      if (a >= 0xff0e && a <= 0xff12) writes.push([time+2*c.cycles,a,v]);
+    }
+  };
+  const {cpu, m, run} = machine(ram,io);
+  m[0xff12] = 0xc0;
+  m[0xd9] = 12;
+  run(0x30b7,0x30f4);
+  for (const w of writes) w[0] = 0;
+  writes.push([0,0xff0f,park&255],[0,0xff10,park>>8]);
+  let tick = 0;
+  do {
+    cpu.cycles = 0;
+    time = tick++ * frame;
+    run(0x1912,0x2a46);
+  } while (m[0x36c] !== 0 || m[0x36b] !== 1);
+  return {clock,frame,start:0,end:tick*frame,writes};
+}
+// end of whine
 /* lastNugget */
 // Start with the room, pickups and counters at the end of the recorded walk.
 // Run the final approach, contact, restart and both tallies from the listing.
@@ -349,6 +390,8 @@ async function display() {
   if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
   const {ram} = await C16.load('listing.json');
   el('offline').hidden = true;
+  if (typeof TEDSound !== 'undefined') TEDSound.mount(el('whine-tunes'),{bounce:false,tunes:[
+    {name:'As the game sets it',log:titleTune(ram,0x3fe)},{name:'With the hiss moving',log:titleTune(ram,0x3fd)}]});
   const delay=el('delay'), stride=el('stride'), last=el('last-life');
   const format=n=>n.toLocaleString('en-US');
   let result;
