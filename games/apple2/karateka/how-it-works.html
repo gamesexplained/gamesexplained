@@ -119,7 +119,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
         <p class="ka-note" id="br-why"></p>
       </div>
     </div>
-    <p class="cap">Each square runs a port of the brain, <code>opp_brain</code> (<code>$6B00</code>), from that random number, with the guard ready in the stance (legs and torso in pose 6, his legs' step at its third position) and the hero in the stance. The thresholds and the chances are read from each stage's listing.</p>
+    <p class="cap">Each square runs a port of the brain, <code>opp_brain</code>, from that random number, with the guard ready in the stance (legs and torso in pose 6, his legs' step at its third position) and the hero in the stance. The thresholds and the chances are read from each stage's listing.</p>
   </div>
   <p>The random numbers come from <code>random</code> (<code>$6C95</code>), which multiplies the last one by 17 and adds <code>$A1</code>, keeping the low byte. That sequence runs through all 256 values before it repeats, so over a fight the squares above are equally likely. The first number is held against three thresholds for the distance, read from three small tables in the stage: at or above the first, the guard throws no blow; between the first and the second, he tries a kick; between the second and the third, a punch; below the third, a step forward.</p>
   <p>A move tried is not yet made. It must pass the guard's chance for it, set by his headgear (<code>$D7</code> a kick, <code>$D8</code> a punch, <code>$D9</code> a step), against the next random number, and a blow's height comes from the number after that: high, middle or low a third of the time each. Akuma never aims low (<code>$6C71</code>). A move that fails its chance falls through to the case of no blow, in which the guard steps in or holds his place, by a fourth table.</p>
@@ -131,7 +131,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="music" data-part="engine">
   <p class="fig">03 · Music</p>
   <h2 class="t">Music: two voices beating on one speaker</h2>
-  <p class="lede">The Apple II's speaker clicks each time the program touches <code>$C030</code>. Karateka's tune player, <code>play_tune</code> (<code>$0D00</code>), clicks it for two voices at the same pitch, the second voice's count one shorter, so that the two drift against each other and the note shimmers. These are the sixteen tunes the game stores.</p>
+  <p class="lede">The Apple II's speaker clicks each time the program touches <code>$C030</code>. Karateka's tune player, <code>play_tune</code>, clicks it for two voices at the same pitch, the second voice's count one shorter, so that the two drift against each other and the note shimmers. These are the sixteen tunes the game stores.</p>
   <div class="plate">
     <div class="ka-sound" id="mu"><span class="ka-err" id="mu-msg">Loading the listings…</span></div>
     <div class="ka-sound ka-bytes" id="mu-bytes"></div>
@@ -165,17 +165,17 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>A blow thrown</td><td><code>$0C49</code></td><td>the swing, 10 clicks</td></tr>
     <tr><td>A control key</td><td><code>$0C4C</code></td><td>the beep after a special key</td></tr>
     <tr><td>Steps</td><td><code>$0C4F</code>, <code>$0C52</code></td><td>footsteps in a scene, and the hero's run</td></tr>
-    <tr><td>The recording</td><td><code>$0DC0</code></td><td>at speed 30 for a guard falling dead or a doorway kicked open (<code>$729F</code>, <code>$740C</code>), 40 for the hero falling to Akuma (<code>$724D</code>), 18 for Mariko's kick (<a href="source-akuma.html#BB3D"><code data-part="">$BB3D</code></a>), 7 for Akuma's cry before he sends the hawk, and 6, 5 and 4 for the hawk struck, flying off and pecking (<a href="source-palace.html#B5DA"><code data-part="">$B5DA</code></a>)</td></tr>
+    <tr><td>The recording</td><td><code>play_sample</code></td><td>at speed 30 for a guard falling dead or a doorway kicked open (<code>$729F</code>, <code>$740C</code>), 40 for the hero falling to Akuma (<code>$724D</code>), 18 for Mariko's kick (<a href="source-akuma.html#BB3D"><code data-part="">$BB3D</code></a>), 7 for Akuma's cry before he sends the hawk, and 6, 5 and 4 for the hawk struck, flying off and pecking (<a href="source-palace.html#B5DA"><code data-part="">$B5DA</code></a>)</td></tr>
   </table></div>
-  <p><code>play_sample</code> (<code>$0DC0</code>) waits <code>$BA</code> turns of a loop between samples and clicks the speaker only where the sample changes, so the speed sets the pitch and the length together: the recording lasts 0.35 seconds at speed 30 and 0.45 at 40.</p>
-  <p>All the sounds are made at the end of the frame that asked for them (<code>end_frame</code>, <code>$7628</code>), and CONTROL-S silences them. The last stage turns the music and the sound back on whatever the player chose, so the ending is always heard (<a href="source-akuma.html#B700"><code data-part="">$B700</code></a>).</p>
+  <p><code>play_sample</code> waits <code>$BA</code> turns of a loop between samples and clicks the speaker only where the sample changes, so the speed sets the pitch and the length together: the recording lasts 0.35 seconds at speed 30 and 0.45 at 40.</p>
+  <p>All the sounds are made at the end of the frame that asked for them (<code>end_frame</code>), and CONTROL-S silences them. The last stage turns the music and the sound back on whatever the player chose, so the ending is always heard (<a href="source-akuma.html#B700"><code data-part="">$B700</code></a>).</p>
 </section>
 
 <section id="fighting" data-part="engine">
   <p class="fig">05 · Fighting</p>
   <h2 class="t">A blow on a standing hero kills him outright</h2>
   <p class="lede">Arrows count the blows a fighter can take, but only in the stance. A hero caught standing, running or bowing dies of the first blow, whatever his arrows (<code>$712A</code>); a guard caught the same way only reels.</p>
-  <p>Whether a blow lands is decided by <code>hit_test</code> (<code>$7366</code>) from the distance between the fighters and the class of the target's pose (<code>pose_class</code>, <code>$70C6</code>, 26 classes for the 42 poses of the legs). A kick always lands within the target's reach plus one column, and the reach is 6 or 7 columns (<code>$7300</code>). Punches land by tables, at the reach (<code>$7348</code>, <code>$7352</code>) and at the reach plus two (<code>$7334</code>, <code>$733E</code>, <code>$735C</code>). A quick punch, thrown while stepping, lands only at exactly its own reach (<code>$745B</code>). Closer than the reach the two collide, and a hero who is moving is pushed back two columns.</p>
+  <p>Whether a blow lands is decided by <code>hit_test</code> from the distance between the fighters and the class of the target's pose (<code>pose_class</code>, 26 classes for the 42 poses of the legs). A kick always lands within the target's reach plus one column, and the reach is 6 or 7 columns (<code>$7300</code>). Punches land by tables, at the reach (<code>$7348</code>, <code>$7352</code>) and at the reach plus two (<code>$7334</code>, <code>$733E</code>, <code>$735C</code>). A quick punch, thrown while stepping, lands only at exactly its own reach (<code>quick_hit</code>). Closer than the reach the two collide, and a hero who is moving is pushed back two columns.</p>
   <p>Each blow that lands takes an arrow (<code>$0BC1</code>, <code>$0BD2</code>), and arrows come back one at a time while a fighter is not hit (<code>$0BE3</code>). The stages share out the strength. The hero's most arrows and each opponent's always add up to 28, and each guard beaten moves one more from the hero's side to the next guard's, until the hero is down to a floor that each stage sets.</p>
   <div class="ka-scroll"><table class="ka-tbl">
     <tr><th>Stage</th><th>The hero's most arrows at the start</th><th>Each opponent's</th><th>The hero gives one up per guard while he has</th><th>Guards' headgear</th></tr>
@@ -194,21 +194,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="ka-scroll"><table class="ka-tbl">
     <tr><th>Key</th><th>Standing</th><th>In the stance</th><th>Code</th></tr>
     <tr><td>SPACE</td><td>take the stance</td><td>stand up</td><td><code>$6E78</code></td></tr>
-    <tr><td>RIGHT arrow</td><td>run, and keep running</td><td>one step forward</td><td><code>$6E69</code></td></tr>
-    <tr><td>LEFT arrow</td><td>stop running</td><td>one step back</td><td><code>$6E69</code></td></tr>
+    <tr><td>RIGHT arrow</td><td>run, and keep running</td><td>one step forward</td><td><code>keyboard_input</code></td></tr>
+    <tr><td>LEFT arrow</td><td>stop running</td><td>one step back</td><td><code>keyboard_input</code></td></tr>
     <tr><td>Q, A, Z</td><td></td><td>punch high, middle, low</td><td><code>$6EB9</code></td></tr>
     <tr><td>W, S, X</td><td></td><td>kick high, middle, low</td><td><code>$6EE0</code></td></tr>
     <tr><td>B</td><td>bow</td><td></td><td><code>$6F04</code></td></tr>
   </table></div>
-  <p>A blow pressed while another is under way waits, and is sent again each frame until the fighter can take it (<code>$46</code>, <code>$47</code>). With the joystick, chosen with J (K goes back to the keys), holding the stick up keeps the hero standing, and letting it go puts him in the stance, where the buttons kick and punch at the height the stick points to (<code>player_input</code>, <code>$6E00</code>). Up stands him up again only when no guard or Akuma is within 15 columns and the hawk is not close.</p>
-  <p>The special keys work at any time, even in the middle of a tune (<code>special_keys</code>, <code>$7697</code>). ESC freezes the game until a key is pressed. CONTROL-S turns the music off, then the sound, then both back on. CONTROL-B swaps the joystick's buttons, CONTROL-E its axes, CONTROL-X reverses left and right and CONTROL-Y up and down, and CONTROL-N puts all four back. CONTROL-R goes back to the title. Each answers with a beep.</p>
+  <p>A blow pressed while another is under way waits, and is sent again each frame until the fighter can take it (<code>$46</code>, <code>$47</code>). With the joystick, chosen with J (K goes back to the keys), holding the stick up keeps the hero standing, and letting it go puts him in the stance, where the buttons kick and punch at the height the stick points to (<code>player_input</code>). Up stands him up again only when no guard or Akuma is within 15 columns and the hawk is not close.</p>
+  <p>The special keys work at any time, even in the middle of a tune (<code>special_keys</code>). ESC freezes the game until a key is pressed. CONTROL-S turns the music off, then the sound, then both back on. CONTROL-B swaps the joystick's buttons, CONTROL-E its axes, CONTROL-X reverses left and right and CONTROL-Y up and down, and CONTROL-N puts all four back. CONTROL-R goes back to the title. Each answers with a beep.</p>
 </section>
 
 <section id="stages" data-part="engine">
   <p class="fig">07 · The stages and the disk</p>
   <h2 class="t">Five stages take turns in the same 12 KB</h2>
   <p class="lede">The engine stays in memory from the boot to the end. The title and the four stages each load over the one before, into <code data-part="">$1000</code>-<code data-part="">$1FFF</code> and <code data-part="">$A000</code>-<code data-part="">$BFFF</code>.</p>
-  <p>The disk has no DOS and no files. After the boot sector, everything is read by the game's own loader (<code>load</code>, <code>$0338</code>), twelve 256-byte sectors to a track, with four marks of its own on each track (<code>track_marks</code>, <code>$5610</code>). Stage n starts on track 4n + 7, the castle picture shown before the cliff on track 4. The loader's later parts live in the strips of hi-res page 2 that the screen never shows, and are read from the disk again before every load.</p>
+  <p>The disk has no DOS and no files. After the boot sector, everything is read by the game's own loader (<code>load</code>, <code>$0338</code>), twelve 256-byte sectors to a track, with four marks of its own on each track (<code>track_marks</code>). Stage n starts on track 4n + 7, the castle picture shown before the cliff on track 4. The loader's later parts live in the strips of hi-res page 2 that the screen never shows, and are read from the disk again before every load.</p>
   <div class="ka-scroll"><table class="ka-tbl">
     <tr><th>Stage</th><th><code>$D0</code></th><th>First track</th><th>Loaded when</th></tr>
     <tr><td>The title and demo</td><td class="n">0</td><td class="n">7</td><td>at the boot, after THE END, and on CONTROL-R</td></tr>
@@ -217,9 +217,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>The dungeon</td><td class="n">3</td><td class="n">19</td><td>the hero passes under the palace's portcullis</td></tr>
     <tr><td>Akuma's chamber</td><td class="n">4</td><td class="n">23</td><td>the dungeon's hawk is beaten</td></tr>
   </table></div>
-  <p>A stage ends with three check bytes: its number, the number EOR <code>$3B</code> and the number EOR <code>$49</code>. The engine reads the stage again until they check, then enters it by the JMP just before them, at <code data-part="">$BFFA</code> (<code>load_stage</code>, <code>$020C</code>).</p>
+  <p>A stage ends with three check bytes: its number, the number EOR <code>$3B</code> and the number EOR <code>$49</code>. The engine reads the stage again until they check, then enters it by the JMP just before them, at <code data-part="">$BFFA</code> (<code>load_stage</code>).</p>
   <p>What passes from one stage to the next is only what is in the engine's memory: zero page, with the control chosen, the sound switches and the hero's record.</p>
-  <p>Pressing RESET does not get out of the game. The game keeps a copy of the ROM in the language card with its reset vector pointed at the game's own handler, which clears memory and boots the disk again (<code>reset_handler</code>, <code>$0309</code>). Every stage, with its rooms, is drawn by its own code on the <a href="levels.html">Levels</a> tab.</p>
+  <p>Pressing RESET does not get out of the game. The game keeps a copy of the ROM in the language card with its reset vector pointed at the game's own handler, which clears memory and boots the disk again (<code>reset_handler</code>). Every stage, with its rooms, is drawn by its own code on the <a href="levels.html">Levels</a> tab.</p>
 </section>
 
 </main>

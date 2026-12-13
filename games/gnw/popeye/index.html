@@ -89,7 +89,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <table class="pp-read"><tr><th>Moves this step</th><td id="rp-lane"></td><th>Falling</th><td id="rp-flight"></td><th>Waiting at the bottom</th><td id="rp-landed"></td><th>Score</th><td id="rp-score"></td></tr></table>
     <p class="cap">The player here moves under the lowest item. A frame is kept each time <code>$0640</code> draws a screen that differs from the last. The readout is the chip's own cells: <code>$100A</code>, <code>$1009</code>, <code>$1029</code> and <code>$1015</code>. At 18.4 s the player walks into Bluto's mallet.</p>
   </div>
-  <p>The game runs in steps, and each step moves only one of the three paths: bottles on the first, pineapples on the second, cans on the third (<code>$012B</code>). So an item moves one place every third step, and the three paths move in turn, never together. The step itself is short. Most of the time between steps is a delay loop that counts down and does nothing else (<code>$03AA</code>), and it reads the controls between counts, so Popeye moves as soon as a button is pressed, not on the next step.</p>
+  <p>The game runs in steps, and each step moves only one of the three paths: bottles on the first, pineapples on the second, cans on the third (<code>$012B</code>). So an item moves one place every third step, and the three paths move in turn, never together. The step itself is short. Most of the time between steps is a delay loop that counts down and does nothing else (<code>delay_loop</code>), and it reads the controls between counts, so Popeye moves as soon as a button is pressed, not on the next step.</p>
 </section>
 
 <section>
@@ -98,16 +98,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Click a bit to light its segment, or a segment to find its bit. The picture is drawn from these cells alone.</p>
   <div class="plate">
     <div class="pp-two pp-frame"><div id="frame"></div><div id="cells"></div></div>
-    <p class="cap">The cells are the chip's memory as it drew a screen just after the replay above ends. The page turns them into segments with a port of <code>$0640</code>, the game's drawing routine.</p>
+    <p class="cap">The cells are the chip's memory as it drew a screen just after the replay above ends. The page turns them into segments with a port of <code>draw_screen</code>, the game's drawing routine.</p>
   </div>
-  <p>The LCD has nine 4-bit latches for each of its two sets of segments. To draw, the game shifts a cell into the latches nine times, copies them, and shifts nine more for the second set (<code>$0640</code>). Rows 0 and 1 of memory are the picture, a cell for each latch, and the three digits come from the chip's own table of digit shapes. Bit 0 of <code>$1005</code>, <code>$1006</code> and <code>$1007</code> light a spare segment beside each digit, which this unit wires to the colon, the first miss mark and Bluto's raised fist.</p>
+  <p>The LCD has nine 4-bit latches for each of its two sets of segments. To draw, the game shifts a cell into the latches nine times, copies them, and shifts nine more for the second set (<code>draw_screen</code>). Rows 0 and 1 of memory are the picture, a cell for each latch, and the three digits come from the chip's own table of digit shapes. Bit 0 of <code>$1005</code>, <code>$1006</code> and <code>$1007</code> light a spare segment beside each digit, which this unit wires to the colon, the first miss mark and Bluto's raised fist.</p>
   <p>Since an object is a bit, moving it is moving a bit. The chip has an instruction to test a bit, but none to move one, so the game exchanges the carry flag with one bit at a time (<code>$043B</code> to <code>$043E</code>). A call puts the carry into a place and takes out what was there. A chain of calls down a path moves every item on it one place in a single pass, and a new item thrown at the top is just the carry going in first.</p>
 </section>
 
 <section>
   <p class="fig">04 · Olive's throws</p>
   <h2 class="t">How many items fall, and when</h2>
-  <p class="lede">Each step the game decides whether Olive throws an item onto the path whose turn it is (<code>$00CA</code>).</p>
+  <p class="lede">Each step the game decides whether Olive throws an item onto the path whose turn it is (<code>throw_or_not</code>).</p>
   <div class="plate"><table class="pp-tab">
     <tr><th>Items falling</th><th>Game A</th><th>Game B</th></tr>
     <tr><td>none</td><td>always throws</td><td>always throws</td></tr>
@@ -115,8 +115,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>below the limit, the clock's seconds ending in 8 or 9</td><td>never</td><td>never</td></tr>
     <tr><td>below the limit, fewer than 3</td><td>always</td><td>5 times in 16</td></tr>
     <tr><td>below the limit, 3 or more</td><td>5 times in 16</td><td>5 times in 16</td></tr>
-  </table><p class="cap">"5 times in 16" is the chip's divider, a counter of its crystal that steps 16 times a second, read when the step comes (<code>$0413</code>). The limit is the level, in section 06. A path whose top place is already lit gets no new item.</p></div>
-  <p>The game counts the items falling in <code>$1009</code>. A throw adds one; a catch or a fall into the sea takes one away. The count can drift from the screen, so whenever no item is lit anywhere the game sets it back to 0 (<code>$0696</code>).</p>
+  </table><p class="cap">"5 times in 16" is the chip's divider, a counter of its crystal that steps 16 times a second, read when the step comes (<code>read_divider</code>). The limit is the level, in section 06. A path whose top place is already lit gets no new item.</p></div>
+  <p>The game counts the items falling in <code>in_flight</code>. A throw adds one; a catch or a fall into the sea takes one away. The count can drift from the screen, so whenever no item is lit anywhere the game sets it back to 0 (<code>count_check</code>).</p>
 </section>
 
 <section>
@@ -125,8 +125,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">An item at the bottom of its path waits there, over Popeye's head on that side, for two steps.</p>
   <div class="plate"><div class="pp-two"><div id="pic-wait"></div><div id="pic-splash"></div></div>
     <p class="cap"><b>Left:</b> a can waits at the bottom on the right while Popeye stands in the middle. <b>Right:</b> two steps later it has fallen in, and its splash stays lit. Game A, with Popeye left standing still.</p></div>
-  <p>A bit for each path in <code>$1029</code> says an item is waiting. After each step of a path and each move, the game checks the path in front of Popeye: a waiting item there is caught, scores a point and recomputes the difficulty (<code>$030C</code>). One still waiting two steps later falls into the sea (<code>$0140</code>, <code>$018B</code>, <code>$01E1</code>).</p>
-  <p>The first item to fall in counts nothing. It sets a flag and leaves its splash on the screen. The second one counts a miss mark and clears the splashes (<code>$0192</code>). Bluto is less forgiving: every time he knocks Popeye into the sea it is a whole miss. The marks light from the right, and the third ends the game.</p>
+  <p>A bit for each path in <code>$1029</code> says an item is waiting. After each step of a path and each move, the game checks the path in front of Popeye: a waiting item there is caught, scores a point and recomputes the difficulty (<code>catch_check</code>). One still waiting two steps later falls into the sea (<code>$0140</code>, <code>$018B</code>, <code>$01E1</code>).</p>
+  <p>The first item to fall in counts nothing. It sets a flag and leaves its splash on the screen. The second one counts a miss mark and clears the splashes (<code>lost_item</code>). Bluto is less forgiving: every time he knocks Popeye into the sea it is a whole miss. The marks light from the right, and the third ends the game.</p>
 </section>
 
 <section>
@@ -139,7 +139,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas id="curve" width="900" height="160"></canvas>
     <p class="cap">The level for every score from 0 to 999, from the game's own rule at <code>$0080</code>. With no sound playing, a step takes about 770 cycles plus 210 for each pass of the delay, at 16,384 cycles a second.</p>
   </div>
-  <p>After every catch the game works out the level from the score (<code>$0080</code>): the hundreds and tens digits added, mapped to 1 to 9 through a run of <code>LAX</code> instructions it jumps into part way, and one more when the units digit is 4 to 7. The level is also the most items that may be falling before Olive stops throwing extra ones, and it picks the delay before each step, from 10 passes of the delay loop at level 4 or below down to 3 at level 10, the highest the score can reach.</p>
+  <p>After every catch the game works out the level from the score (<code>set_difficulty</code>): the hundreds and tens digits added, mapped to 1 to 9 through a run of <code>LAX</code> instructions it jumps into part way, and one more when the units digit is 4 to 7. The level is also the most items that may be falling before Olive stops throwing extra ones, and it picks the delay before each step, from 10 passes of the delay loop at level 4 or below down to 3 at level 10, the highest the score can reach.</p>
   <p>A game starts with a delay of 11 and a limit of 0, which lets only one item fall at a time until the first catch sets both.</p>
 </section>
 
@@ -148,9 +148,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Bluto swings on the seconds since you last pressed a button</h2>
   <p class="lede">Bluto's mallet on the left and fist on the right each come down in two moves, three steps apart, and go back up on the step after.</p>
   <div class="plate"><div id="pic-bluto"></div><p class="cap">Every shape of Bluto and his weapons lit at once: the mallet up, halfway and down on the left, the fist up, halfway and down on the right, and Bluto in either boat.</p></div>
-  <p>A swing starts when two things hold (<code>$03C4</code>). The first is bit 1 of a count of seconds since a button last changed, which the game keeps to send an idle unit back to its clock: the bit is set for two seconds in every four. The second is that the number of items falling is even. With the weapon down, Popeye on that side is knocked in, and so is a Popeye who steps into it (<code>$0352</code>, <code>$0367</code>).</p>
-  <p>In Game B Bluto changes boats, from the mallet on the left to the fist on the right and back, at most once every ten seconds and only with his weapon up (<code>$0395</code>). In Game A he stays on the left for the whole game.</p>
-  <p>A knock-down stops the game for a while: the next steps only count down <code>$1043</code> from 8, turning Popeye into his splash at 7, counting the miss at 3, and putting him back on the side he fell at 1 (<code>$0100</code>).</p>
+  <p>A swing starts when two things hold (<code>bluto_ready</code>). The first is bit 1 of a count of seconds since a button last changed, which the game keeps to send an idle unit back to its clock: the bit is set for two seconds in every four. The second is that the number of items falling is even. With the weapon down, Popeye on that side is knocked in, and so is a Popeye who steps into it (<code>$0352</code>, <code>$0367</code>).</p>
+  <p>In Game B Bluto changes boats, from the mallet on the left to the fist on the right and back, at most once every ten seconds and only with his weapon up (<code>bluto_switch</code>). In Game A he stays on the left for the whole game.</p>
+  <p>A knock-down stops the game for a while: the next steps only count down <code>$1043</code> from 8, turning Popeye into his splash at 7, counting the miss at 3, and putting him back on the side he fell at 1 (<code>knocked_in</code>).</p>
 </section>
 
 <section>
@@ -169,8 +169,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">09 · Controls</p>
   <h2 class="t">Left and right are read between the counts of the delay</h2>
   <p class="lede">The four buttons on the front sit on one row of the chip's inputs; left and right have pins of their own.</p>
-  <p>Time, Game A, Game B and Alarm are read through the R4 row (<code>$0505</code>). A change counts when two readings in a row agree. Pressing Game A shows Game A's best score, and the game starts only when the button is let go (<code>$0540</code>). Once a game is under way the game does not read those four buttons at all until it is over.</p>
-  <p>Left and right are read by their own test instructions, on each pass and between the counts of the delay (<code>$03D6</code>). Each new press moves Popeye one place; holding the button does nothing more. After the game is over Popeye still moves, unless Bluto's blow ended it (Discoveries).</p>
+  <p>Time, Game A, Game B and Alarm are read through the R4 row (<code>read_keys</code>). A change counts when two readings in a row agree. Pressing Game A shows Game A's best score, and the game starts only when the button is let go (<code>key_pressed</code>). Once a game is under way the game does not read those four buttons at all until it is over.</p>
+  <p>Left and right are read by their own test instructions, on each pass and between the counts of the delay (<code>read_pad</code>). Each new press moves Popeye one place; holding the button does nothing more. After the game is over Popeye still moves, unless Bluto's blow ended it (Discoveries).</p>
 </section>
 
 <section>
@@ -179,8 +179,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Out of a game the unit is a clock, and the game runs in it at about a step a second.</p>
   <div class="plate"><div id="demo"></div><div class="pp-bar"><button id="dm-play">play</button><span id="dm-time" class="pp-mono"></span></div>
     <p class="cap">Twenty seconds of the clock: each frame is one redraw, once a second.</p></div>
-  <p>The clock keeps time on the chip's 1 Hz flag, set by a 15-bit counter of the 32,768 Hz crystal (<code>$0200</code>). Each second it runs one step of the game with a limit of 3 items. Popeye walks one place toward each item as it passes a point on its path, at most once a second (<code>$0340</code>), and the game never counts a miss. Between seconds the chip stops its own clock with <code>CEND</code> and waits for the next second or a button (<code>$0030</code>).</p>
-  <p>Alarm switches to the alarm's time, and each press turns the alarm on or off; the bell beside Olive is lit while it is on. Left and right then set the alarm's hours and minutes. Holding Time in the clock shows the alarm's time too (<code>$06C0</code>). After ACL, the reset button, every segment is lit and left and right set the time. In both settings a held button repeats about four times a second (<code>$03D6</code>).</p>
+  <p>The clock keeps time on the chip's 1 Hz flag, set by a 15-bit counter of the 32,768 Hz crystal (<code>$0200</code>). Each second it runs one step of the game with a limit of 3 items. Popeye walks one place toward each item as it passes a point on its path, at most once a second (<code>demo_watch</code>), and the game never counts a miss. Between seconds the chip stops its own clock with <code>CEND</code> and waits for the next second or a button (<code>$0030</code>).</p>
+  <p>Alarm switches to the alarm's time, and each press turns the alarm on or off; the bell beside Olive is lit while it is on. Left and right then set the alarm's hours and minutes. Holding Time in the clock shows the alarm's time too (<code>time_digits</code>). After ACL, the reset button, every segment is lit and left and right set the time. In both settings a held button repeats about four times a second (<code>read_pad</code>).</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

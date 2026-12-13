@@ -75,7 +75,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The first item to fall past Popeye leaves its splash on the screen and counts nothing. The second counts a miss mark.</p>
   <div class="plate"><div class="pp-two"><div id="half1"></div><div id="half2"></div></div>
     <p class="cap"><b>Left:</b> a can has fallen in; its splash is lit and there is no miss mark. <b>Right:</b> the next can falls in, the first mark lights and the splash goes. Both from Game A, with Popeye standing still in the middle.</p></div>
-  <p>The routine every lost item goes through tests a flag, bit 1 of <code>$1007</code> (<code>$0192</code>). When the flag is clear it is set, and the routine goes on as if nothing had happened, so the splash it has just lit stays on the screen. When the flag is set, it is cleared, the splashes are put out, and a miss is counted (<code>$019A</code>). So it takes two items in the sea for one mark, six for a game over. A hit from Bluto counts a whole miss each time.</p>
+  <p>The routine every lost item goes through tests a flag, bit 1 of <code>fist_flags</code> (<code>lost_item</code>). When the flag is clear it is set, and the routine goes on as if nothing had happened, so the splash it has just lit stays on the screen. When the flag is set, it is cleared, the splashes are put out, and a miss is counted (<code>miss_sequence</code>). So it takes two items in the sea for one mark, six for a game over. A hit from Bluto counts a whole miss each time.</p>
 </section>
 
 <section>
@@ -101,30 +101,30 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">04 · Bluto</p>
   <h2 class="t">Secret: Bluto's timing comes from your last button press</h2>
-  <p class="lede">A swing starts only while bit 1 of the seconds since a button last changed is set, and only with an even number of items falling (<code>$03C4</code>).</p>
+  <p class="lede">A swing starts only while bit 1 of the seconds since a button last changed is set, and only with an even number of items falling (<code>bluto_ready</code>).</p>
   <p>The count, <code>$1040</code> and <code>$1041</code>, exists so that an idle unit can go back to its clock after a game; any change of a button clears it, and so does every miss. Its bit 1 is set for seconds 2 and 3, 6 and 7, and so on. Left and right are not on the row the game reads for it, so moving Popeye does not reset it: only Time, Game A, Game B and Alarm do, and those are ignored during a game. In practice the count starts when the game key is let go, and Bluto can only begin a swing in alternate pairs of seconds from then.</p>
   <h2 class="t">Secret: in Game A Bluto never leaves the left boat</h2>
-  <p>Changing boats happens on the bottles' step when a ten of seconds has passed, and the code checks bit 2 of the mode, Game A, to skip it (<code>$016A</code>). In Game B, and in the clock's own demo, Bluto crosses over at most once every ten seconds, with his weapon up (<code>$0395</code>).</p>
+  <p>Changing boats happens on the bottles' step when a ten of seconds has passed, and the code checks bit 2 of the mode, Game A, to skip it (<code>$016A</code>). In Game B, and in the clock's own demo, Bluto crosses over at most once every ten seconds, with his weapon up (<code>bluto_switch</code>).</p>
 </section>
 
 <section>
   <p class="fig">05 · The bonus</p>
   <h2 class="t">Secret: 200 and 500 points clear your misses, but only if you have one</h2>
   <p class="lede">Reaching 200 or 500 with a miss mark lit stops the game for five seconds while the marks blink ten times, then clears them (<code>$0040</code>, <code>$0719</code>).</p>
-  <p>The test is on the first mark, bit 0 of <code>$1006</code>. With no mark lit the code jumps straight on, and there is no other reward. The pause also forgets a lost item that had not yet counted (bit 1 of <code>$1007</code>), so a half miss is cleared with the rest. At 1000 the score wraps to 000 and there is no bonus there.</p>
+  <p>The test is on the first mark, bit 0 of <code>miss_flags</code>. With no mark lit the code jumps straight on, and there is no other reward. The pause also forgets a lost item that had not yet counted (bit 1 of <code>fist_flags</code>), so a half miss is cleared with the rest. At 1000 the score wraps to 000 and there is no bonus there.</p>
 </section>
 
 <section>
   <p class="fig">06 · The test pad</p>
   <h2 class="t">Secret: the "infinite lives" pad does three other things</h2>
   <p class="lede">MAME offers an "Infinite Lives" setting for this unit: a pad on the board, wired to the R2 row of inputs, which is not connected to any button.</p>
-  <p>When a miss is about to be counted, the game selects that row and reads it; any of its four inputs held stops the count, not only the one MAME names (<code>$01A6</code>). On every pass the game also reads the row for two more: its fourth input rings the alarm at once, and its third sends the unit back to the state after ACL, all segments lit (<code>$05A3</code>). After ACL any input of the row shows 888 on the digits (<code>$06DC</code>). They look like a factory's tests of the screen and the buzzer.</p>
+  <p>When a miss is about to be counted, the game selects that row and reads it; any of its four inputs held stops the count, not only the one MAME names (<code>$01A6</code>). On every pass the game also reads the row for two more: its fourth input rings the alarm at once, and its third sends the unit back to the state after ACL, all segments lit (<code>test_row</code>). After ACL any input of the row shows 888 on the digits (<code>display_test</code>). They look like a factory's tests of the screen and the buzzer.</p>
 </section>
 
 <section>
   <p class="fig">07 · Buttons</p>
   <h2 class="t">Secret: hold Time to see the alarm, hold Game A to see the best score</h2>
-  <p>In the clock, Time held shows the alarm's time in place of the time (<code>$06C0</code>). Game A or Game B held shows that game's best score, and the game starts when the button is let go (<code>$0680</code>). The best scores are kept apart for the two games, in <code>$1045</code> and <code>$1025</code>, and only in memory: ACL clears them.</p>
+  <p>In the clock, Time held shows the alarm's time in place of the time (<code>$06C0</code>). Game A or Game B held shows that game's best score, and the game starts when the button is let go (<code>game_prep</code>). The best scores are kept apart for the two games, in <code>$1045</code> and <code>$1025</code>, and only in memory: ACL clears them.</p>
 </section>
 
 <section>
@@ -137,14 +137,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">09 · Leftovers</p>
   <h2 class="t">Memory the game never uses, and bytes it never runs</h2>
   <p>Of the chip's 65 cells, eleven are never used: <code>$1022</code> to <code>$1024</code>, <code>$1044</code>, <code>$1048</code>, <code>$104B</code> and <code>$104C</code> are cleared at power on and never touched again, and the last cell of rows 0 to 3, <code>$100C</code>, <code>$101C</code>, <code>$102C</code> and <code>$103C</code>, is not even cleared. Five of the 29 pages of the program end in a few bytes after their last jump that the game never runs: 16 bytes in all, among them two <code>PTW</code> instructions, the only ones in the program (<code>$073D</code>).</p>
-  <p>The game keeps a count of the items falling and can lose track of it, so whenever no item is lit anywhere on the screen it sets the count back to 0 (<code>$0696</code>). </p>
+  <p>The game keeps a count of the items falling and can lose track of it, so whenever no item is lit anywhere on the screen it sets the count back to 0 (<code>count_check</code>). </p>
 </section>
 
 <section>
   <p class="fig">10 · Game over</p>
   <h2 class="t">Bug: when Bluto's blow ends the game, Popeye never comes back</h2>
   <p class="lede">After an ordinary game over, Popeye can still be moved left and right; MAME's notes say the real unit does the same. After a game ended by Bluto, he is gone and the buttons do nothing.</p>
-  <p>A knock-down runs on the game's steps: <code>$1043</code> counts down from 8, the miss is counted at 3 and Popeye comes back at 1 (<code>$0100</code>). When that miss is the third, the game is over at once, and a game that is over runs no more steps (<code>$00C1</code>), so the count stops at 3. With the count not at 0 the controls are ignored (<code>$02E2</code>), so Popeye stays under the water until the next game starts. To see it, with two miss marks lit, step Popeye under the lowered mallet, then press right and wait.</p>
+  <p>A knock-down runs on the game's steps: <code>$1043</code> counts down from 8, the miss is counted at 3 and Popeye comes back at 1 (<code>knocked_in</code>). When that miss is the third, the game is over at once, and a game that is over runs no more steps (<code>$00C1</code>), so the count stops at 3. With the count not at 0 the controls are ignored (<code>$02E2</code>), so Popeye stays under the water until the next game starts. To see it, with two miss marks lit, step Popeye under the lowered mallet, then press right and wait.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

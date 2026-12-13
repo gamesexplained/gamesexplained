@@ -70,7 +70,7 @@ table.gx-items{border-collapse:collapse;width:100%;font-size:14px;line-height:1.
   <div class="plate">
     <canvas id="gx-jet" class="gx-pix" width="256" height="64" role="img" aria-label="Jetman flying to and fro above, and walking to and fro on the ground below"></canvas>
     <div class="gx-bar"><button type="button" id="gx-jet-slow" aria-pressed="false">Slow motion</button><span id="gx-jet-stat" aria-live="polite"></span></div>
-    <p class="cap">Above, Jetman flying at two pixels a frame, his top speed. Below, Jetman walking at one pixel a frame. Both are in the game's bright white (<code>$6010</code>), drawn from the bytes at <code>$7796</code> (flying) and <code>$79A6</code> (walking). Slow motion plays them at an eighth of the speed.</p>
+    <p class="cap">Above, Jetman flying at two pixels a frame, his top speed. Below, Jetman walking at one pixel a frame. Both are in the game's bright white (<code>jetman_start</code>), drawn from the bytes at <code>$7796</code> (flying) and <code>$79A6</code> (walking). Slow motion plays them at an eighth of the speed.</p>
   </div>
   <p>The pictures are stored already shifted, two pixels apart, so the game copies whole bytes to the screen and never shifts Jetman as he moves. Walking at a pixel a frame, he goes through his four walking pictures in eight frames.</p>
 </section>
@@ -81,21 +81,21 @@ table.gx-items{border-collapse:collapse;width:100%;font-size:14px;line-height:1.
   <p class="lede">Each wave's alien has two entries in the table at <code>$6945</code>. The game switches between them by bit 2 of the alien's x, so the two pictures take turns every four pixels. The meteor, the fuzzy ball and the bubble have two different pictures. The other five aliens have the same picture twice, so they never change.</p>
   <div class="plate">
     <div class="gx-grid" id="gx-aliens"></div>
-    <p class="cap">Each alien here moves four pixels a turn and turns round at the ends. Going left, the game shows each picture turned round. Each alien is drawn in one of the colours that the aliens take from the place of their records: green, cyan, red and magenta (<code>$6A19</code>). A wave 4 alien turns white when it dives (<code>$63DA</code>). Planets 9 to 16 have these eight again.</p>
+    <p class="cap">Each alien here moves four pixels a turn and turns round at the ends. Going left, the game shows each picture turned round. Each alien is drawn in one of the colours that the aliens take from the place of their records: green, cyan, red and magenta (<code>spawn_alien</code>). A wave 4 alien turns white when it dives (<code>alien_diver</code>). Planets 9 to 16 have these eight again.</p>
   </div>
-  <p>Before a planet starts, the game copies the wave's two pictures into four buffers (<code>$6929</code>). The pictures are 16 pixels wide and the buffers 24, so a picture can sit four pixels into a byte without being shifted as the alien moves. On the screen an alien therefore moves in steps of four pixels, whatever its speed. The <a href="discoveries.html#smoother-aliens">Discoveries</a> tab has unused code that shifts pictures two pixels apart.</p>
+  <p>Before a planet starts, the game copies the wave's two pictures into four buffers (<code>load_aliens</code>). The pictures are 16 pixels wide and the buffers 24, so a picture can sit four pixels into a byte without being shifted as the alien moves. On the screen an alien therefore moves in steps of four pixels, whatever its speed. The <a href="discoveries.html#smoother-aliens">Discoveries</a> tab has unused code that shifts pictures two pixels apart.</p>
 </section>
 
 <section id="rocket">
   <p class="fig">03 · Rockets</p>
   <h2 class="t">Each rocket is three pictures, and its fuel is a colour</h2>
-  <p class="lede">A rocket is a base, a middle and a nose, each 16 pixels tall, drawn one above the other (<code>$6733</code>). There are four models, a new one every fourth planet. The fuel is not drawn at all. The game colours the rocket's cells magenta from the bottom up, one row of cells for each pod, and once all six pods are in, the whole rocket flashes.</p>
+  <p class="lede">A rocket is a base, a middle and a nose, each 16 pixels tall, drawn one above the other (<code>draw_rocket</code>). There are four models, a new one every fourth planet. The fuel is not drawn at all. The game colours the rocket's cells magenta from the bottom up, one row of cells for each pod, and once all six pods are in, the whole rocket flashes.</p>
   <div class="plate">
     <canvas id="gx-rocket" class="gx-pix" width="256" height="192" role="img" aria-label="The four rockets standing on the ground, coloured by the fuel inside them"></canvas>
     <div class="gx-bar"><label for="gx-fuel">Pods of fuel</label> <input type="range" id="gx-fuel" min="0" max="6" value="0"> <output id="gx-fuelv" for="gx-fuel">0</output><button type="button" id="gx-takeoff">Take off</button></div>
     <p class="cap">The four rockets on the ground, drawn from the table of parts at <code>$67C3</code>: white, with a row of magenta cells for each pod. With six pods in, each rocket changes between white and magenta every 16 counts of the turn counter, about a quarter of a second. Take off moves the rockets up a pixel a turn, with their two flame pictures changing every 4 counts, and brings them down again empty, as on the next planet. The turn counter moves on at the end of every turn and at every frame, about 66 times a second with three aliens alive, and here a turn takes 3.1 frames, its length with three aliens.</p>
   </div>
-  <p>The flames are drawn 21 pixels below the rocket's base, and only once they are clear of the ground (<code>$6669</code>). Each flame picture is stored with 16 rows and drawn with 15 (<code>$7F8C</code>, <code>$7FAF</code>). The first one's 16th row is empty, but the second one's holds 11 pixels that no player has seen, drawn in white below. The rocket takes off and lands at the same speed, and on the way down it is white, since its fuel is used.</p>
+  <p>The flames are drawn 21 pixels below the rocket's base, and only once they are clear of the ground (<code>draw_flames</code>). Each flame picture is stored with 16 rows and drawn with 15 (<code>$7F8C</code>, <code>$7FAF</code>). The first one's 16th row is empty, but the second one's holds 11 pixels that no player has seen, drawn in white below. The rocket takes off and lands at the same speed, and on the way down it is white, since its fuel is used.</p>
   <div class="plate">
     <canvas id="gx-flames" class="gx-pix" width="48" height="24" role="img" aria-label="The two flame pictures with their 16th rows: the first one's is empty, the second one's is a line of 11 pixels, in white"></canvas>
     <p class="cap">The two flame pictures as stored, each with its 16th row, which the game never draws, in white.</p>
@@ -105,24 +105,24 @@ table.gx-items{border-collapse:collapse;width:100%;font-size:14px;line-height:1.
 <section id="items">
   <p class="fig">04 · Fuel and bonus items</p>
   <h2 class="t">Two of the bonus items are invisible three-quarters of the time</h2>
-  <p class="lede">A fuel pod and five kinds of bonus item fall from the sky. The pod is always magenta. Each bonus item has a colour routine of its own (<code>$64CD</code>). The bar is yellow, the lump is green, and the gem changes colour every 4 counts of the turn counter, about 16 times a second. The radiation sign and the three balls are cyan for 8 counts in 32 and black on black for the other 24: they show for an eighth of a second and hide for over a third, so most of the time they cannot be seen.</p>
+  <p class="lede">A fuel pod and five kinds of bonus item fall from the sky. The pod is always magenta. Each bonus item has a colour routine of its own (<code>bonus_colours</code>). The bar is yellow, the lump is green, and the gem changes colour every 4 counts of the turn counter, about 16 times a second. The radiation sign and the three balls are cyan for 8 counts in 32 and black on black for the other 24: they show for an eighth of a second and hide for over a third, so most of the time they cannot be seen.</p>
   <div class="plate">
     <canvas id="gx-items" class="gx-pix" width="192" height="24" role="img" aria-label="A fuel pod and the five bonus items in a row, in their changing colours"></canvas>
     <table class="gx-items">
       <thead><tr><th>Item</th><th>Picture</th><th>Colour</th><th>How often</th><th>Points</th></tr></thead>
       <tbody>
-        <tr><td>Fuel pod (<code>$7E1C</code>)</td><td><canvas class="gx-icon" data-item="12" width="16" height="16" role="img" aria-label="The fuel pod"></canvas></td><td>Magenta</td><td>One at a time, until the rocket is full</td><td>100</td></tr>
-        <tr><td>Bar (<code>$7E09</code>)</td><td><canvas class="gx-icon" data-item="16" width="16" height="16" role="img" aria-label="The bar"></canvas></td><td>Yellow</td><td>One time in eight</td><td>250</td></tr>
-        <tr><td>Radiation sign (<code>$7E35</code>)</td><td><canvas class="gx-icon" data-item="17" width="16" height="16" role="img" aria-label="The radiation sign"></canvas></td><td>Cyan for 8 counts in 32, unseen for the rest</td><td>One time in eight</td><td>250</td></tr>
-        <tr><td>Three balls (<code>$7E4E</code>)</td><td><canvas class="gx-icon" data-item="18" width="16" height="16" role="img" aria-label="The three balls"></canvas></td><td>Cyan for 8 counts in 32, unseen for the rest</td><td>One time in eight</td><td>250</td></tr>
-        <tr><td>Lump (<code>$7E6B</code>)</td><td><canvas class="gx-icon" data-item="19" width="16" height="16" role="img" aria-label="The lump"></canvas></td><td>Green</td><td>One time in eight</td><td>250</td></tr>
-        <tr><td>Gem (<code>$7E80</code>)</td><td><canvas class="gx-icon" data-item="20" width="16" height="16" role="img" aria-label="The gem"></canvas></td><td>A new colour every 4 counts</td><td>One time in two</td><td>250</td></tr>
+        <tr><td>Fuel pod (<code>fuel_gfx</code>)</td><td><canvas class="gx-icon" data-item="12" width="16" height="16" role="img" aria-label="The fuel pod"></canvas></td><td>Magenta</td><td>One at a time, until the rocket is full</td><td>100</td></tr>
+        <tr><td>Bar (<code>bonus_0_gfx</code>)</td><td><canvas class="gx-icon" data-item="16" width="16" height="16" role="img" aria-label="The bar"></canvas></td><td>Yellow</td><td>One time in eight</td><td>250</td></tr>
+        <tr><td>Radiation sign (<code>bonus_2_gfx</code>)</td><td><canvas class="gx-icon" data-item="17" width="16" height="16" role="img" aria-label="The radiation sign"></canvas></td><td>Cyan for 8 counts in 32, unseen for the rest</td><td>One time in eight</td><td>250</td></tr>
+        <tr><td>Three balls (<code>bonus_4_gfx</code>)</td><td><canvas class="gx-icon" data-item="18" width="16" height="16" role="img" aria-label="The three balls"></canvas></td><td>Cyan for 8 counts in 32, unseen for the rest</td><td>One time in eight</td><td>250</td></tr>
+        <tr><td>Lump (<code>bonus_6_gfx</code>)</td><td><canvas class="gx-icon" data-item="19" width="16" height="16" role="img" aria-label="The lump"></canvas></td><td>Green</td><td>One time in eight</td><td>250</td></tr>
+        <tr><td>Gem (<code>bonus_8_gfx</code>)</td><td><canvas class="gx-icon" data-item="20" width="16" height="16" role="img" aria-label="The gem"></canvas></td><td>A new colour every 4 counts</td><td>One time in two</td><td>250</td></tr>
       </tbody>
     </table>
-    <p class="cap">The items in the order of the table, as the game colours them, here with a turn of 3.1 frames. The table's pictures are drawn in their colours, the two that hide in cyan. The game picks the kind of bonus item from the processor's refresh register (<code>$65DF</code>). When its bit 3 is set, the item is a gem, so the gem comes about half the time.</p>
+    <p class="cap">The items in the order of the table, as the game colours them, here with a turn of 3.1 frames. The table's pictures are drawn in their colours, the two that hide in cyan. The game picks the kind of bonus item from the processor's refresh register (<code>spawn_bonus</code>). When its bit 3 is set, the item is a gem, so the gem comes about half the time.</p>
   </div>
   <p>Black on black is a colour like any other to the game. It colours the item's cells every turn, as it does for the other items, and for 24 counts in 32 the colour it picks for these two has the same ink as the paper. The item is still there, falling and waiting to be picked up, and it scores its 250 points.</p>
-  <p>Every item falls straight down from one of 16 places across (<code>$6620</code>), 13 different ones, since three are listed twice. None of them is above the rocket's pad, so nothing falls onto the rocket by itself.</p>
+  <p>Every item falls straight down from one of 16 places across (<code>item_places</code>), 13 different ones, since three are listed twice. None of them is above the rocket's pad, so nothing falls onto the rocket by itself.</p>
 </section>
 
 <section id="explosions">
@@ -134,22 +134,22 @@ table.gx-items{border-collapse:collapse;width:100%;font-size:14px;line-height:1.
       <figure><canvas id="gx-boom1" class="gx-pix" width="48" height="32" role="img" aria-label="A wave 2 alien exploding, again and again"></canvas><figcaption>An alien shot</figcaption></figure>
       <figure><canvas id="gx-boom2" class="gx-pix" width="48" height="32" role="img" aria-label="Jetman exploding, again and again"></canvas><figcaption>Jetman hit</figcaption></figure>
     </div>
-    <p class="cap">The explosion pictures are at <code>$7BCC</code>, and the table at <code>$690F</code> gives their order. An alien's explosion moves on a step every turn. Jetman's moves on only when the turn counter is even, so it lasts about twice as long (<code>$68AB</code>). Each colour comes from the random number: red, magenta, yellow or white.</p>
+    <p class="cap">The explosion pictures are at <code>$7BCC</code>, and the table at <code>$690F</code> gives their order. An alien's explosion moves on a step every turn. Jetman's moves on only when the turn counter is even, so it lasts about twice as long (<code>explode_slow</code>). Each colour comes from the random number: red, magenta, yellow or white.</p>
   </div>
-  <p>Jetman's take-off leaves the same three pictures behind him, as a puff of exhaust where his feet were (<code>$75B4</code>).</p>
+  <p>Jetman's take-off leaves the same three pictures behind him, as a puff of exhaust where his feet were (<code>jetman_takes_off</code>).</p>
 </section>
 
 <section id="laser">
   <p class="fig">06 · The laser</p>
   <h2 class="t">A laser shot is a line of whole bytes, and its tail crumbles in three steps</h2>
-  <p class="lede">A shot is one row of pixels. Each frame its head fills one more byte, eight pixels, and colours that cell white, magenta or cyan (<code>$6FE9</code>). Behind the head, three markers follow along the shot, and each clears some of the pixels of every byte it passes: two, then three, then the last three (<code>$6FFC</code>).</p>
+  <p class="lede">A shot is one row of pixels. Each frame its head fills one more byte, eight pixels, and colours that cell white, magenta or cyan (<code>laser_colours</code>). Behind the head, three markers follow along the shot, and each clears some of the pixels of every byte it passes: two, then three, then the last three (<code>$6FFC</code>).</p>
   <div class="plate">
     <canvas id="gx-laser" class="gx-pix" width="256" height="24" role="img" aria-label="Jetman firing laser shots to the right"></canvas>
     <div class="gx-bar"><button type="button" id="gx-fire" aria-pressed="true">Hold fire</button></div>
-    <p class="cap">Jetman with the fire key held. A shot starts on a frame in four, whenever one of the four laser records is free (<code>$6F91</code>). Each shot's head goes 16 to 23 bytes, picked at random, and stops. The markers wait a few frames each before they set off.</p>
+    <p class="cap">Jetman with the fire key held. A shot starts on a frame in four, whenever one of the four laser records is free (<code>fire_laser</code>). Each shot's head goes 16 to 23 bytes, picked at random, and stops. The markers wait a few frames each before they set off.</p>
   </div>
   <p>In the top half of the screen, the head also stops at the first byte of its row that has pixels in it already (<code>$7019</code>). A shot fired at the end of a ledge stops there, and so does one fired at an alien in the top half. In the bottom half the game does not look, and a shot goes on over whatever is in its way.</p>
-  <p>A hit is not judged at the head. An alien is hit when the first marker reaches it, a few frames after the head has passed (<code>$6E52</code>). An alien that has moved out of the shot's row by then survives a shot that was drawn across it.</p>
+  <p>A hit is not judged at the head. An alien is hit when the first marker reaches it, a few frames after the head has passed (<code>laser_hits</code>). An alien that has moved out of the shot's row by then survives a shot that was drawn across it.</p>
 </section>
 
 <section id="screen">
@@ -158,9 +158,9 @@ table.gx-items{border-collapse:collapse;width:100%;font-size:14px;line-height:1.
   <p class="lede">One routine draws the three ledges and the ground, from a table of four entries at <code>$6000</code>: a colour, a centre, a height and a reach. Each one is a left end, a row of middle tiles and a right end, from three tiles of 8 by 8 pixels at <code>$76E2</code>.</p>
   <div class="plate">
     <canvas id="gx-screen" class="gx-pix" width="256" height="192" role="img" aria-label="The play area: three green ledges and the yellow ground"></canvas>
-    <p class="cap">The ledges and the ground as the game draws them (<code>$766D</code>), in their colours from the table: green for the ledges and yellow for the ground. The same table gives the tests for landing, bouncing and crashing (<code>$761D</code>).</p>
+    <p class="cap">The ledges and the ground as the game draws them (<code>draw_platforms</code>), in their colours from the table: green for the ledges and yellow for the ground. The same table gives the tests for landing, bouncing and crashing (<code>platform_test</code>).</p>
   </div>
-  <p>The only other picture on the screen is the icon beside each player's lives at the top, <canvas id="gx-life" class="gx-life" width="8" height="8" role="img" aria-label="The life icon: a small Jetman"></canvas>, a Jetman of 8 by 8 pixels (<code>$70DB</code>). The scores and the digits use the Spectrum's own letters, from its ROM.</p>
+  <p>The only other picture on the screen is the icon beside each player's lives at the top, <canvas id="gx-life" class="gx-life" width="8" height="8" role="img" aria-label="The life icon: a small Jetman"></canvas>, a Jetman of 8 by 8 pixels (<code>life_icon</code>). The scores and the digits use the Spectrum's own letters, from its ROM.</p>
 </section>
 
 <section id="loading">

@@ -76,7 +76,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">01 · The late catch</p>
   <h2 class="t">Secret: you can still catch a person after they have landed</h2>
   <p>When a person lands above a net and the firemen are somewhere else, the game does not count a miss straight away. It sets a flag for that net (cell <code>$29</code>) and waits. The miss only counts when the next part of the path moves, two steps later.</p>
-  <p>Every press of left or right checks the flag at the net where the firemen arrive (<code>$0300</code>). So if you get there in those two steps, it is still a catch. You have about 0.4 seconds at the start of a game and about 0.25 seconds at the fastest.</p>
+  <p>Every press of left or right checks the flag at the net where the firemen arrive (<code>catch_check</code>). So if you get there in those two steps, it is still a catch. You have about 0.4 seconds at the start of a game and about 0.25 seconds at the fastest.</p>
   <p>The replay on <a href="index.html">How it works</a>, section 05, shows a late catch at 2.7 seconds. Section 07 shows the parts of the path.</p>
 </section>
 
@@ -84,14 +84,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">02 · The clock</p>
   <h2 class="t">Secret: the window holds people back while the clock's seconds end in 8 or 9</h2>
   <p>The clock keeps running during a game, even though you cannot see it. Before anyone jumps, the game looks at the clock's seconds (<code>$00D3</code>). If the seconds end in 8 or 9, the game does not let anyone jump.</p>
-  <p>So for two seconds in every ten, the window holds everyone back. There is one exception: if the path is empty, someone always jumps. Game B's lower window looks at the same seconds before its jumper drops (<code>$0117</code>).</p>
+  <p>So for two seconds in every ten, the window holds everyone back. There is one exception: if the path is empty, someone always jumps. Game B's lower window looks at the same seconds before its jumper drops (<code>lower_drop</code>).</p>
 </section>
 
 <section>
   <p class="fig">03 · Every other hundred</p>
   <h2 class="t">Secret: at 100, 300, 500, 700 and 900, one extra person can jump</h2>
-  <p>The game counts how many people are on the path. When the score reaches a new hundred and the hundreds digit is odd, the game takes one away from that count (<code>$005A</code>). Everyone stays on the screen, so the count is now one too low.</p>
-  <p>Because the count is too low, one more person can jump than the limit allows. This lasts until the path is empty again. Then the game sets the count back to 0 (<code>$0689</code>), and the count is right again.</p>
+  <p>The game counts how many people are on the path. When the score reaches a new hundred and the hundreds digit is odd, the game takes one away from that count (<code>new_hundred</code>). Everyone stays on the screen, so the count is now one too low.</p>
+  <p>Because the count is too low, one more person can jump than the limit allows. This lasts until the path is empty again. Then the game sets the count back to 0 (<code>path_check</code>), and the count is right again.</p>
 </section>
 
 <section>
@@ -106,27 +106,27 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">05 · The test pads</p>
   <h2 class="t">Secret: a pad inside the case turns off misses</h2>
   <p>MAME's notes say the board has a spot for a pad called "Infinite Lives", with nothing fitted to it. It is the first button of a row called R2. The game checks it only at the moment a miss is counted (<code>$0199</code>). If it is held, the miss beeps once, and no angel appears.</p>
-  <p>The other pads of the row do other things (<code>$059D</code>). The third one sends the unit back to setting the time, as if the batteries had just gone in. The fourth one rings the alarm at once.</p>
+  <p>The other pads of the row do other things (<code>test_pads</code>). The third one sends the unit back to setting the time, as if the batteries had just gone in. The fourth one rings the alarm at once.</p>
 </section>
 
 <section>
   <p class="fig">06 · Two misses at once</p>
   <h2 class="t">Secret: when two people land at once, the second gets one more chance</h2>
-  <p>Sometimes two people land above two different nets, and the firemen are under neither. The first one becomes a miss. When that miss starts, the game clears the flags of all three nets, not only the one that was missed (<code>$03C4</code>).</p>
+  <p>Sometimes two people land above two different nets, and the firemen are under neither. The first one becomes a miss. When that miss starts, the game clears the flags of all three nets, not only the one that was missed (<code>miss_start</code>).</p>
   <p>So the second person is not waiting to be caught any more. When their part of the path moves, they fly on to the next net. They score no point, and they are not a miss. At the next net they must be caught as usual, or they are missed there.</p>
 </section>
 
 <section>
   <p class="fig">07 · The bonus</p>
   <h2 class="t">Secret: the 200 and 500 bonus only happens if you have missed</h2>
-  <p>At 200 and 500 points, the game checks for an angel (<code>$005A</code>). If there is one, the game stops for about six seconds while the angels blink, and then clears them. If you have no misses, the game does not stop, and you never see the bonus at all.</p>
+  <p>At 200 and 500 points, the game checks for an angel (<code>new_hundred</code>). If there is one, the game stops for about six seconds while the angels blink, and then clears them. If you have no misses, the game does not stop, and you never see the bonus at all.</p>
 </section>
 
 <section>
   <p class="fig">08 · The alarm</p>
   <h2 class="t">Secret: setting the alarm's minutes past 59 also changes its hour</h2>
-  <p>The alarm is set with the same code as the clock (<code>$0230</code>). If you press right past 59 minutes, the minutes go to 00 and the alarm's hour goes up by one (<code>$0261</code>). The clock's own minutes do the same thing.</p>
-  <p>If you hold left or right, the number moves four times a second. This works when setting the alarm and when setting the time after the batteries go in (<code>$03D6</code>).</p>
+  <p>The alarm is set with the same code as the clock (<code>$0230</code>). If you press right past 59 minutes, the minutes go to 00 and the alarm's hour goes up by one (<code>hour_from_minutes</code>). The clock's own minutes do the same thing.</p>
+  <p>If you hold left or right, the number moves four times a second. This works when setting the alarm and when setting the time after the batteries go in (<code>read_pad</code>).</p>
 </section>
 
 <section>
@@ -138,8 +138,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">10 · The demo</p>
   <h2 class="t">Secret: the clock's demo uses Game B's lower window</h2>
-  <p>When the clock is showing, the game plays itself once a second. Its firemen move by themselves, one place a second, toward the net of the first person who is about to land (<code>$0340</code>).</p>
-  <p>The demo also uses the lower window from Game B (<code>$01C3</code>). So people jump from the lower window in the clock, but never in Game A. If the demo's firemen do not get to a person in time, that person falls hurt, just as in a game (<code>$031E</code>).</p>
+  <p>When the clock is showing, the game plays itself once a second. Its firemen move by themselves, one place a second, toward the net of the first person who is about to land (<code>demo_firemen</code>).</p>
+  <p>The demo also uses the lower window from Game B (<code>arc2_move</code>). So people jump from the lower window in the clock, but never in Game A. If the demo's firemen do not get to a person in time, that person falls hurt, just as in a game (<code>demo_step</code>).</p>
 </section>
 
 <section>
@@ -147,7 +147,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Secret: five of the chip's 72 screen wires drive nothing</h2>
   <p>The people who made the Game &amp; Watch were proud of using every segment. Makoto Kano said: "Not a single segment went to waste." (<a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/1/">Iwata Asks: Game &amp; Watch, part 2</a>). Kano was talking about Ball, the first Game &amp; Watch.</p>
   <p>Fire's chip can drive 72 segments. MAME's drawing of Fire's screen has 67. The other five outputs are not joined to any picture. They are five bits in cells <code>$03</code>, <code>$08</code> and <code>$18</code>, and the game never uses four of them.</p>
-  <p>The fifth, bit 3 of cell <code>$08</code>, is a note that the game leaves for itself. In Game B, when the jump check says yes at the middle bounce's turn, the game sets the bit (<code>$01C8</code>). The next time the person at the lower window could drop, the game sees the bit, clears it, and lets nobody drop that step (<code>$0117</code>). The bit goes out to the screen like all the others, but there is no picture there, so the note never shows.</p>
+  <p>The fifth, bit 3 of cell <code>$08</code>, is a note that the game leaves for itself. In Game B, when the jump check says yes at the middle bounce's turn, the game sets the bit (<code>$01C8</code>). The next time the person at the lower window could drop, the game sees the bit, clears it, and lets nobody drop that step (<code>lower_drop</code>). The bit goes out to the screen like all the others, but there is no picture there, so the note never shows.</p>
 </section>
 
 <section>
@@ -160,13 +160,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">13 · How many people</p>
   <h2 class="t">Secret: no more than four people jump at once, though a guide says nine</h2>
-  <p><a href="https://www.arcade-history.com/game/100938/">Arcade History</a> says up to nine people can be on the screen at once. The program never lets the limit go above four (<code>$0088</code>), and it stops jumps when the path already holds as many people as the limit (<code>$00C0</code>). After an odd hundred, one extra can slip through (section 03), which makes five.</p>
+  <p><a href="https://www.arcade-history.com/game/100938/">Arcade History</a> says up to nine people can be on the screen at once. The program never lets the limit go above four (<code>jump_limit</code>), and it stops jumps when the path already holds as many people as the limit (<code>jump_chance</code>). After an odd hundred, one extra can slip through (section 03), which makes five.</p>
 </section>
 
 <section>
   <p class="fig">14 · Scoring</p>
   <h2 class="t">Secret: you keep the points for a person even if you miss them later</h2>
-  <p>Arcade History says a person scores 3 points when they reach the ambulance. The program scores in a different way. Each catch gives 1 point straight away (<code>$0040</code>). A person carried all the way gives 3 points, one at each net.</p>
+  <p>Arcade History says a person scores 3 points when they reach the ambulance. The program scores in a different way. Each catch gives 1 point straight away (<code>add_point</code>). A person carried all the way gives 3 points, one at each net.</p>
   <p>The difference shows when someone is missed late. If you catch a person twice and then miss them at the third net, you keep the 2 points. Under the rule Arcade History gives, you would get nothing.</p>
 </section>
 </main>
