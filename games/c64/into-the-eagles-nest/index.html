@@ -93,7 +93,7 @@ table.en-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-t
     <div id="en-sfx"></div>
     <p class="cap">The effects at <code>$6404</code> and the footsteps at <code>$6790</code>, ported and run through the site's model of the SID. Each effect sets its own attack, decay, pulse width, frequency and waveform on voice one, and a length in frames.</p>
   </div>
-  <p>A routine that wants a noise leaves its number in <code>$02D5</code>, and the sound's own frame at <code>$63E6</code> starts it. Finding something, a key, a treasure or a lift pass, is 1, and so is arming a detonator. A shot that hits something useless is 2, a shot at a locked door 3, healing 4 and firing 5. Unlocking a door with a key is 6, and the explosives in a chest going off 7. A guard killed is 8, and so is the object worth 2500 that <code>$67FD</code> breaks; a shot that opens a door or hits a pickup is 9. The footsteps are separate, on voice two, and alternate between two pitches as the player's walking frame flips.</p>
+  <p>A routine that wants a noise leaves its number in <code>sound_effect</code>, and the sound's own frame at <code>$63E6</code> starts it. Finding something, a key, a treasure or a lift pass, is 1, and so is arming a detonator. A shot that hits something useless is 2, a shot at a locked door 3, healing 4 and firing 5. Unlocking a door with a key is 6, and the explosives in a chest going off 7. A guard killed is 8, and so is the object worth 2500 that <code>$67FD</code> breaks; a shot that opens a door or hits a pickup is 9. The footsteps are separate, on voice two, and alternate between two pitches as the player's walking frame flips.</p>
   <p>Voice three has another job. When a game starts, <code>$67CA</code> sets it to noise at the highest frequency, reads its own oscillator 256 times into a table at <code>$8700</code>, and silences it again. That table is the game's dice: the chip's noise generator, read once a game and kept, and the chests are the only thing that ever throws them (<a href="discoveries.html">Discoveries</a>).</p>
 </section>
 
@@ -134,7 +134,7 @@ table.en-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-t
   <div class="plate">
     <div class="en-bar" id="en-stamp-bar"><span class="en-key">Show</span></div>
     <figure style="margin:0"><canvas id="en-stamp" class="en-cv" width="384" height="384"></canvas><figcaption id="en-stamp-cap">The tiles round the player, as the map holds them.</figcaption></figure>
-    <p class="cap">The sixteen tiles the player's square covers, before and after <code>$5B1B</code> stamps tile <code>$55</code> over them. The grid is read from the map at <code>$9000</code> by <code>$5C55</code>.</p>
+    <p class="cap">The sixteen tiles the player's square covers, before and after <code>stamp_player_in_map</code> stamps tile <code>$55</code> over them. The grid is read from the map at <code>$9000</code> by <code>read_tile_grid</code>.</p>
   </div>
   <p>The player is drawn with four sprites, two across and two down. A sprite is a small picture the video chip draws wherever the program puts it, over the top of everything else, and the C64 has eight of them. The four are placed round a position kept in <code>$02DF</code> and <code>$02E0</code>, and his twelve poses are on the <a href="graphics.html">Graphics</a> tab. He moves 8 pixels, one tile, every four frames, and a move is allowed only when the four tiles he would cover all have a code below <code>$2D</code>. Everything from <code>$2D</code> up is a wall, a door, furniture, a guard or something to pick up.</p>
   <p>The guards are not sprites. They are drawn into the map as tiles, like the walls, and they move by the same rule: the four tiles ahead must be empty. That leaves the game with a problem, because a sprite is not in the map and a guard checking the tiles ahead would walk straight through the player.</p>
@@ -148,13 +148,13 @@ table.en-tab th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-t
   <div class="plate">
     <table class="en-tab">
       <tr><th>Control</th><th>What it does</th><th>Where</th></tr>
-      <tr><td>Joystick, port 2</td><td>Walks one tile every four frames. The direction is also the direction a shot goes.</td><td><code>$4297</code></td></tr>
+      <tr><td>Joystick, port 2</td><td>Walks one tile every four frames. The direction is also the direction a shot goes.</td><td><code>player_turn</code></td></tr>
       <tr><td>Fire</td><td>Shoots, and spends one round. Two shots can be in the air at once, the second once the first has taken eight steps of 8 pixels.</td><td><code>$45BD</code>, <code>$463F</code></td></tr>
       <tr><td>SPACE</td><td>Pauses, and pauses again to carry on. The message line reads <code>...PAUSING...</code>.</td><td><code>$5FCB</code>, <code>$4899</code></td></tr>
-      <tr><td>RESTORE</td><td>Abandons the game and returns to the attract loop.</td><td><code>$8031</code></td></tr>
+      <tr><td>RESTORE</td><td>Abandons the game and returns to the attract loop.</td><td><code>warm_start</code></td></tr>
     </table>
   </div>
-  <p>The game does not use the KERNAL's keyboard scan. Its own interrupt never passes control to the system's handler, so the keyboard is never read for it, and the pause key is read by hand: <code>$5FCB</code> drives one row of the keyboard matrix and reads one column, which is SPACE, and leaves the answer in <code>$C5</code>. That is the byte the KERNAL itself uses for the last key it saw, borrowed for a single key.</p>
+  <p>The game does not use the KERNAL's keyboard scan. Its own interrupt never passes control to the system's handler, so the keyboard is never read for it, and the pause key is read by hand: <code>scan_space</code> drives one row of the keyboard matrix and reads one column, which is SPACE, and leaves the answer in <code>$C5</code>. That is the byte the KERNAL itself uses for the last key it saw, borrowed for a single key.</p>
 </section>
 
 <section>

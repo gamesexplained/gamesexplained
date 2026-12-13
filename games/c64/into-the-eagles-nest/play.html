@@ -83,7 +83,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
       <tr class="en-keys-pad"><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>the joystick in port 2</td><td>walk, a tile every four frames, and aim</td></tr>
       <tr class="en-keys-pad"><td><kbd>Z</kbd> or <kbd>Enter</kbd></td><td>fire</td><td>shoot; leave the title, pick a mission or a floor, take a letter of your name</td></tr>
     </table>
-    <p class="cap"><b>The game as the port runs it</b>, from the tape loader's hand-over to the title and on. The game reads one key, SPACE, by driving one row of the keyboard and reading one column (<code>$5FCB</code>), and the port reads it the same way. RESTORE runs the game's warm start at <code>$8031</code>, which the KERNAL's NMI handler reaches through the signature at <code>$8004</code>. The page takes it only while the game has the KERNAL switched in. With the KERNAL out, the C64 would take the vector in RAM at <code>$FFFA</code>, which holds 0.</p>
+    <p class="cap"><b>The game as the port runs it</b>, from the tape loader's hand-over to the title and on. The game reads one key, SPACE, by driving one row of the keyboard and reading one column (<code>scan_space</code>), and the port reads it the same way. RESTORE runs the game's warm start at <code>$8031</code>, which the KERNAL's NMI handler reaches through the signature at <code>$8004</code>. The page takes it only while the game has the KERNAL switched in. With the KERNAL out, the C64 would take the vector in RAM at <code>$FFFA</code>, which holds 0.</p>
   </div>
 </section>
 
@@ -95,9 +95,9 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
   <table class="en-tab">
     <tr><th>Cheat</th><th>How</th></tr>
     <tr><td><code>%MAGGOTS!&amp;</code></td><td>Sets <code>$603F</code> to 1 at once, and keeps it set when the next floor is built. The game then does the other three itself. Switched off, the page runs the game's own check again, so a name typed as the cheat word still counts.</td></tr>
-    <tr><td>No hits</td><td><code>hit_the_player</code> (<code>$639F</code>) returns without adding a hit, as it does when the flag is set. A guard who walks into you does no harm, and you never reach the fifty hits that end a mission.</td></tr>
-    <tr><td>Full ammunition</td><td>After the game stamps the player into the map (<code>$5B1B</code>), the rounds at <code>$02BD</code> are put back to 99, which is where the game's cheat writes them.</td></tr>
-    <tr><td>Always a key</td><td>The game's state routine (<code>$5BBA</code>), which the interrupt runs every frame of play, puts a door key in hand (<code>$02AC</code> = 1), as it does when the flag is set. A door uses the key up and the next frame brings it back, so every locked door opens.</td></tr>
+    <tr><td>No hits</td><td><code>hit_the_player</code> returns without adding a hit, as it does when the flag is set. A guard who walks into you does no harm, and you never reach the fifty hits that end a mission.</td></tr>
+    <tr><td>Full ammunition</td><td>After the game stamps the player into the map (<code>stamp_player_in_map</code>), the rounds at <code>$02BD</code> are put back to 99, which is where the game's cheat writes them.</td></tr>
+    <tr><td>Always a key</td><td>The game's state routine (<code>mission_state</code>), which the interrupt runs every frame of play, puts a door key in hand (<code>$02AC</code> = 1), as it does when the flag is set. A door uses the key up and the next frame brings it back, so every locked door opens.</td></tr>
   </table>
 </section>
 

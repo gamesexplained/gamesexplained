@@ -22,11 +22,11 @@
       <label><input type="checkbox" id="pflip"> random flips, as the game deals them</label>
     </div>
     <div class="pieces" id="pgrid"></div>
-    <p class="cap">The puzzle's picture is made the way <code>$B0F3</code> makes it, and its four pieces are cut by a port of <code>$9C47</code>.</p>
+    <p class="cap">The puzzle's picture is made the way <code>$B0F3</code> makes it, and its four pieces are cut by a port of <code>build_piece</code>.</p>
   </div>
   <p>A piece record is four bytes: the puzzle, a first mask, a second mask and a flags byte. Bits 0 and 1 of the flags say whether each mask is used as it is or inverted, so the four pieces of a puzzle are the picture cut along the first mask in both directions and along the second in both directions. Bits 2 and 3 flip the piece left to right or upside down.</p>
-  <p>The four pieces divide the picture exactly, and only the frame, which every piece carries, is common to them. Descriptions of the game say the pieces overlap, so that three can fit before you find you must start again. In this copy they do not. The pocket computer refuses to drop a piece where any other part of it would land on something already there (IMAGES CAN'T OVERLAP, <code>$8037</code>), and the frame is the one part it lets through.</p>
-  <p>A piece takes the background colour of the room it was found in (<code>$98FB</code>). Pieces of different colours cannot be put together (COLORS MUST MATCH), which is what the colour keys are for.</p>
+  <p>The four pieces divide the picture exactly, and only the frame, which every piece carries, is common to them. Descriptions of the game say the pieces overlap, so that three can fit before you find you must start again. In this copy they do not. The pocket computer refuses to drop a piece where any other part of it would land on something already there (IMAGES CAN'T OVERLAP, <code>test_overlap</code>), and the frame is the one part it lets through.</p>
+  <p>A piece takes the background colour of the room it was found in (<code>search_result</code>). Pieces of different colours cannot be put together (COLORS MUST MATCH), which is what the colour keys are for.</p>
 </section>
 
 <section id="computer">
@@ -42,10 +42,10 @@
     <tr><td>Left keys</td><td>Scroll the memory of found pieces forward and back; the bottom one is the phone</td><td><code>$7A9F</code>, <code>$7B32</code>, <code>$7BC2</code></td></tr>
     <tr><td>Top row</td><td>Flip the selected piece upside down, flip it left to right, clear the slot</td><td><code>$7901</code>, <code>$7968</code>, <code>$79E2</code></td></tr>
     <tr><td>Middle row</td><td>Switch off, undo, pause (TIME IS SUSPENDED)</td><td><code>$3D94</code>, <code>$7A61</code>, <code>$3D78</code></td></tr>
-    <tr><td>Bottom row</td><td>Recolour the selected piece green, yellow or blue</td><td><code>$7A29</code></td></tr>
+    <tr><td>Bottom row</td><td>Recolour the selected piece green, yellow or blue</td><td><code>recolour_piece</code></td></tr>
   </table>
-  <p>A puzzle is solved when the pieces dropped into a slot add up to one of the nine solution pictures exactly (<code>$80C3</code>). The game then writes that puzzle's letter of the password into the PSW line and removes its pieces from memory.</p>
-  <p>The phone calls for help, at two minutes of game time a call (<code>$7D9D</code>). One number turns the two pieces in the memory window the right way up. The other counts the pieces of the leftmost piece's puzzle and answers A SOLUTION EXISTS when there are four, NEED MORE PIECES when there are fewer (<code>$7FD7</code>). The tones it dials are on the <a href="music.html#phone">Sound</a> tab.</p>
+  <p>A puzzle is solved when the pieces dropped into a slot add up to one of the nine solution pictures exactly (<code>check_solution</code>). The game then writes that puzzle's letter of the password into the PSW line and removes its pieces from memory.</p>
+  <p>The phone calls for help, at two minutes of game time a call (<code>phone_ask_orient</code>). One number turns the two pieces in the memory window the right way up. The other counts the pieces of the leftmost piece's puzzle and answers A SOLUTION EXISTS when there are four, NEED MORE PIECES when there are fewer (<code>phone_answer_enough</code>). The tones it dials are on the <a href="music.html#phone">Sound</a> tab.</p>
   <h3>The security terminals</h3>
   <p>Stand in front of a security terminal and push up, and it offers to reset the room's lifting platforms or to disable its robots for a while, each for one password of the matching kind (<code>$9D16</code>, <code>$A0DE</code>). The pointer starts on LOG OFF.</p>
   <div class="shots"><figure><img src="reference/security-terminal.png" width="384" height="272" alt="A security terminal screen with its menu"><figcaption>A security terminal. The number after SECURITY TERMINAL is the room's.</figcaption></figure></div>
@@ -54,16 +54,16 @@
   <p class="fig">03 · The robots</p>
   <h2 class="t">Each robot runs a script</h2>
   <p class="lede">The robots' behaviour is a bytecode, interpreted once a frame from the raster interrupt.</p>
-  <p>Each robot has a pointer into a 256-byte script table at <code>$2112</code>, a current command with a count, and a mode (<code>$8ECC</code>). The commands test which side of the robot the agent is on, whether he is on the same level (within 20 lines) or a random bit, and skip the next command or not. Others jump, wait, turn the robot one step at a time through seven sprite frames, walk it along its platform, or fire the zap. A robot stops where its floor ends (<code>$90FB</code>), so a robot can never walk off a ledge.</p>
-  <p>The 32 behaviours a game can give a robot are 32 starting points in that table (<code>$2212</code>). This is how one robot ignores the agent while another turns to face him and fires. The floating ball runs a second, simpler language from <code>$2232</code>: wait, step, home in on the agent, loop with a counter (<code>$92CB</code>).</p>
-  <p>Touching a robot or its zap kills the agent, through the sprite collision register (<code>$9504</code>). The room restarts with the agent at the door and ten minutes gone from the clock (<code>$95E4</code>). A snooze password stops the robots and the ball for 764 frames.</p>
+  <p>Each robot has a pointer into a 256-byte script table at <code>$2112</code>, a current command with a count, and a mode (<code>robots_run</code>). The commands test which side of the robot the agent is on, whether he is on the same level (within 20 lines) or a random bit, and skip the next command or not. Others jump, wait, turn the robot one step at a time through seven sprite frames, walk it along its platform, or fire the zap. A robot stops where its floor ends (<code>robot_move</code>), so a robot can never walk off a ledge.</p>
+  <p>The 32 behaviours a game can give a robot are 32 starting points in that table (<code>$2212</code>). This is how one robot ignores the agent while another turns to face him and fires. The floating ball runs a second, simpler language from <code>$2232</code>: wait, step, home in on the agent, loop with a counter (<code>ball_run</code>).</p>
+  <p>Touching a robot or its zap kills the agent, through the sprite collision register (<code>agent_hit_check</code>). The room restarts with the agent at the door and ten minutes gone from the clock (<code>agent_death</code>). A snooze password stops the robots and the ball for 764 frames.</p>
 </section>
 
 <section id="clock">
   <p class="fig">04 · Time</p>
   <h2 class="t">Six hours on the clock, 7 hours 12 minutes on a PAL machine</h2>
   <p class="lede">The mission has until six o'clock, and the clock counts 60 frames to the second.</p>
-  <p>The clock starts at 12:00:00 and counts in decimal (<code>$83A2</code>). Its seconds are 60 interrupts long, which is a second on an American NTSC machine. A European PAL machine shows 50 frames a second, so there a game second lasts 1.2 real seconds, and the full six hours take 7 hours 12 minutes. The PAL patch at <code>$3FB9</code> corrects only the ending's lip-sync (<a href="#elvin">The ending</a>, below).</p>
+  <p>The clock starts at 12:00:00 and counts in decimal (<code>game_clock</code>). Its seconds are 60 interrupts long, which is a second on an American NTSC machine. A European PAL machine shows 50 frames a second, so there a game second lasts 1.2 real seconds, and the full six hours take 7 hours 12 minutes. The PAL patch at <code>$3FB9</code> corrects only the ending's lip-sync (<a href="#elvin">The ending</a>, below).</p>
   <table class="d">
     <tr><th>Event</th><th>Cost</th><th>Evidence</th></tr>
     <tr><td>Death</td><td>10 minutes</td><td><code>$96F9</code>; tested: 12:24:47 became 12:34:47</td></tr>
@@ -83,7 +83,7 @@
     <tr><td>Each second left before six o'clock, if the mission is complete</td><td>1</td></tr>
     <tr><td>Mission complete</td><td>1,000</td></tr>
   </table>
-  <p>Every piece, password and puzzle in the game add up to 9,900 points; finishing with five hours left earns 18,000 for the time alone (<code>$BA08</code>). The hall of fame keeps fifteen scores and five-letter names until the machine is switched off (<code>$BC04</code>).</p>
+  <p>Every piece, password and puzzle in the game add up to 9,900 points; finishing with five hours left earns 18,000 for the time alone (<code>compute_score</code>). The hall of fame keeps fifteen scores and five-letter names until the machine is switched off (<code>hall_of_fame</code>).</p>
 </section>
 
 <section id="elvin">
@@ -101,9 +101,9 @@
     <canvas id="ecv" class="c64" width="320" height="200"></canvas>
     <p class="cap">Drawn from the bytes the game keeps under the I/O area: the glyphs at <code>$D000</code>, the screen at <code>$DC00</code> and the colours at <code>$F800</code>, in multicolour with the three colours the game sets at <code>$AADF</code>. The mouth is 13 cells; the game swaps them between the glyphs at <code>$AB93</code> and <code>$ABA0</code>. A screenshot of the same moment is <a href="reference/end-elvin.png">here</a>. The play button speaks his line through the speech player of <a href="music.html#speech">Sound</a> and moves the mouth on the same clock.</p>
   </div>
-  <p>The picture lives where the program cannot easily read it. At start-up the game switches every ROM and chip out of the way and moves three blocks into the RAM beneath them (<code>$71C0</code>): 2 KB of glyphs to <code>$D000</code>, the screen to <code>$DC00</code> and its colours to <code>$F800</code>. The ending points the video chip at the last 16 KB of memory, where it can see that RAM, and copies the screen and colours into place (<code>$AA40</code>).</p>
-  <p>He says voice line 4, "No! No! NO!" The game starts the line and carries on at once, because the speech plays from a timer interrupt (<code>$AB23</code>). While it plays, the game opens and closes the mouth three times, once for each no, and on every frame gives six random cells of the control room new light colours (<code>$ABBA</code>).</p>
-  <p>The mouth moves in seven steps, each lasting its entry in a table plus one frame, and there are two tables. On a PAL machine, the start-up patches three instructions so that the ending reads <code>$AB6E</code> instead of <code>$AB67</code> (<code>$3FB9</code>). The PAL durations are five sixths of the NTSC ones, because the PAL picture runs at 50 frames a second, not 60, while the speech plays from a timer that counts processor cycles, and the two machines run their processors at almost the same speed.</p>
+  <p>The picture lives where the program cannot easily read it. At start-up the game switches every ROM and chip out of the way and moves three blocks into the RAM beneath them (<code>move_high_tables</code>): 2 KB of glyphs to <code>$D000</code>, the screen to <code>$DC00</code> and its colours to <code>$F800</code>. The ending points the video chip at the last 16 KB of memory, where it can see that RAM, and copies the screen and colours into place (<code>elvin_terminal</code>).</p>
+  <p>He says voice line 4, "No! No! NO!" The game starts the line and carries on at once, because the speech plays from a timer interrupt (<code>$AB23</code>). While it plays, the game opens and closes the mouth three times, once for each no, and on every frame gives six random cells of the control room new light colours (<code>end_twinkle</code>).</p>
+  <p>The mouth moves in seven steps, each lasting its entry in a table plus one frame, and there are two tables. On a PAL machine, the start-up patches three instructions so that the ending reads <code>$AB6E</code> instead of <code>$AB67</code> (<code>detect_pal</code>). The PAL durations are five sixths of the NTSC ones, because the PAL picture runs at 50 frames a second, not 60, while the speech plays from a timer that counts processor cycles, and the two machines run their processors at almost the same speed.</p>
   <p>The game adjusts nothing else. The game clock still counts 60 frames to the second, so on a PAL machine the six hours last 7 hours 12 minutes (<a href="#clock">The clock</a>, above).</p>
 </section>
 </main>

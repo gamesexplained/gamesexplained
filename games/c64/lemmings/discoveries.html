@@ -28,7 +28,7 @@
   <p class="fig">02 · A trap for edited files</p>
   <h2 class="t">Secret: the briefing stops the machine when a level's code does not match</h2>
   <p class="lede">Before it draws a briefing, the game compares the access code inside the level file it has just loaded with the code it expected. If one letter differs, the border turns red and the machine stops.</p>
-  <p>The menu keeps the code of the chosen level in the resident part, at <a href="source-resident.html#CB49"><code>$CB49</code></a>. After the level's files are in, <code>show_briefing</code> (<code>$526E</code>) compares its ten letters with the level's own copy. A difference turns the border red (<code>$5283</code>) and jumps to itself forever (<code>$5286</code>). Every level file carries its own access code at <code>$E005</code> in its header, so a level file edited or swapped for another one is caught here.</p>
+  <p>The menu keeps the code of the chosen level in the resident part, at <a href="source-resident.html#CB49"><code>$CB49</code></a>. After the level's files are in, <code>show_briefing</code> compares its ten letters with the level's own copy. A difference turns the border red (<code>$5283</code>) and jumps to itself forever (<code>$5286</code>). Every level file carries its own access code at <code>$E005</code> in its header, so a level file edited or swapped for another one is caught here.</p>
   <p><em>Live</em>, 20 October 2026: from level 1's briefing with <code>$CB49</code> as the menu left it, the game drew the briefing and went on; with one letter of it changed, the program counter sat at <code>$5286</code> with the border red.</p>
 </section>
 
@@ -43,21 +43,21 @@
   <p class="fig">04 · Rounded in advance</p>
   <h2 class="t">The number to save is worked out on the disk</h2>
   <p class="lede">A briefing prints a percentage, but the level file also stores the number of lemmings it means, already rounded up.</p>
-  <p>Each header holds the percentage as text at <code>$E03D</code> for the briefing, and the number to save at <code>$E040</code>. In all 100 levels the stored number is the percentage of the lemmings rounded up: 10 % of 25 asks for 3, 83 % of 30 for 25, 95 % of 33 for 32. The end screen compares the lemmings saved with the stored number, through the header's copy at <code data-part="">$6F40</code>, to choose its message (<code>choose_message</code>, <code>$53CF</code>), so the game never works the rounding out. The <a href="levels.html">Levels</a> tab lists both.</p>
+  <p>Each header holds the percentage as text at <code>$E03D</code> for the briefing, and the number to save at <code>$E040</code>. In all 100 levels the stored number is the percentage of the lemmings rounded up: 10 % of 25 asks for 3, 83 % of 30 for 25, 95 % of 33 for 32. The end screen compares the lemmings saved with the stored number, through the header's copy at <code data-part="">$6F40</code>, to choose its message (<code>choose_message</code>), so the game never works the rounding out. The <a href="levels.html">Levels</a> tab lists both.</p>
 </section>
 
 <section data-part="game">
   <p class="fig">05 · Drawn and never shown</p>
   <h2 class="t">Thirty-one lemming images that never appear in an animation</h2>
   <p class="lede">The table of lemming frames has 300 entries. Stepped as the game steps them, the 21 animations never reach 33 of them, which point at 31 images of their own.</p>
-  <p>Most are the odd frames of the basher and the miner. Their animations move on two frames a pass (<code>action_frame_step</code>, <code>$1308</code>) from a counter that starts at 0 and starts again at 0, so the frames between are skipped every time, although they differ from their neighbours. Frames 189 to 195 are not in any action, and the floater's first frame is skipped because its counter has moved on before the first frame is chosen. The <a href="graphics.html">Graphics</a> tab draws all of them; its test runs the game's own frame step for every action.</p>
+  <p>Most are the odd frames of the basher and the miner. Their animations move on two frames a pass (<code>action_frame_step</code>) from a counter that starts at 0 and starts again at 0, so the frames between are skipped every time, although they differ from their neighbours. Frames 189 to 195 are not in any action, and the floater's first frame is skipped because its counter has moved on before the first frame is chosen. The <a href="graphics.html">Graphics</a> tab draws all of them; its test runs the game's own frame step for every action.</p>
 </section>
 
 <section data-part="game">
   <p class="fig">06 · Left in the code</p>
   <h2 class="t">A routine the game never calls</h2>
   <p class="lede">At <code>$2910</code>, between the terrain test and the routines that dig and build, are 21 bytes of code that the game never reaches.</p>
-  <p>The routine reads a terrain pixel through <code>terrain_at</code> (<code>$28E8</code>) and shifts it down into the low bits, so that it returns the pixel's colour, 0 to 3 (<code>pixel_value_unused</code>). The references search finds no call, jump or pointer to it. <code>terrain_at</code> by itself answers whether a pixel is filled; this one would also tell one colour of terrain from another.</p>
+  <p>The routine reads a terrain pixel through <code>terrain_at</code> and shifts it down into the low bits, so that it returns the pixel's colour, 0 to 3 (<code>pixel_value_unused</code>). The references search finds no call, jump or pointer to it. <code>terrain_at</code> by itself answers whether a pixel is filled; this one would also tell one colour of terrain from another.</p>
 </section>
 
 </main>
