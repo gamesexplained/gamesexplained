@@ -99,7 +99,8 @@
 //   io gives irqByte: a => M[a].
 // - hooks: the machine's own stand-ins, by address, as Machine's hooks take them: put on the
 //   machine for the run and on the copies irqBytes runs on ahead. A hook acts on the cpu it is
-//   given (c.m, the registers), never on a machine it keeps.
+//   given (c.m, the registers), never on a machine it keeps. A copy's cpu is marked lookahead:
+//   true, so a hook that only counts or logs returns at once on it (if (c.lookahead) return false).
 //
 // run({ passes, onPass, onFrame, stopOnDiff }) runs until passes more passes have started (default
 // 1) and returns { passes, ok, diffs, diverged, frames }. At the start of each pass, once the NMIs
@@ -323,6 +324,7 @@ class Lockstep {
   lookahead() {
     const m = this.m, g = m.constructor.restore(m.save());
     if (!(g instanceof m.constructor)) throw new Error('Lockstep: irqBytes needs ' + m.constructor.name + '.restore, to copy the machine');
+    g.lookahead = g.cpu.lookahead = true;                   // for a hook that counts (#1061)
     const out = new Map(), B = this.irqBytes;
     for (const [a, vs] of this.ib.live) out.set(a, vs.slice());
     let depth = 0, stop = false, skip = g.cpu.pc;

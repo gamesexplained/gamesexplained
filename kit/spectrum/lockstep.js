@@ -102,7 +102,9 @@
 //   the same stretch (a read past those, the port's own byte). The port runs a stretch before the
 //   game does, so what the game has not yet read comes from a copy of the machine run on ahead to
 //   its next checkpoint or HALT's exit: its class's restore(save()), with the ROM, the game's own
-//   hooks, the input as it stands and the machine's own portIn. A machine class that keeps more
+//   hooks, the input as it stands and the machine's own portIn. So a hook runs on the copy as well
+//   as when the game gets there: the copy is marked lookahead: true, and a hook that only counts or
+//   logs returns at once on it (if (q.lookahead) return false). A machine class that keeps more
 //   than Machine does extends save() and restore(), or the copy is not the game. Input onFrame
 //   gives inside the stretch, after the copy is made, is not in it. On the page, outside the
 //   lockstep, the port's io gives irqByte: a => M[a].
@@ -380,6 +382,7 @@ class Lockstep {
     for (const a of [...this.cps, ...this.halts, ...this.readsR, ...this.readsAt]) { const h = this.saved.hooks[a]; if (h) hooks[a] = h; else delete hooks[a]; }
     const g = m.constructor.restore(m.save(), { rom: m.rom || undefined, romRanges: m.romRanges || undefined, hooks, passAt: null });
     if (!(g instanceof m.constructor)) throw new Error('Lockstep: irqBytes needs ' + m.constructor.name + '.restore, to copy the machine');
+    g.lookahead = true;                                     // for a hook that counts (#1061)
     if (own(m, 'portIn')) g.portIn = m.portIn;
     const out = new Map(), B = this.irqBytes, cpu = g.cpu;
     for (const [a, vs] of this.ib.live) out.set(a, vs.slice());
