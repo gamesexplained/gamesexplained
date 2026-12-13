@@ -1,5 +1,5 @@
 'use strict';
-// Writes the How it works, Discoveries, Map and Graphics tabs (games/spectrum/sabre-wulf/index.html,
+// Writes the How it works, Discoveries, Map and Graphics tabs (games/spectrum/sabre-wulf/how-it-works.html,
 // discoveries.html, levels.html and graphics.html): port/how.template.html with, at
 // <!-- standfirst --> and <!-- sections -->, the copy in each page's folder (how/, disc/, maps/,
 // gfx/), and at <!-- port -->: the port's sources (as the Play tab carries them); the ROM's bytes
@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path');
 const { FILES } = require('../test/port.js');
 const ROOT = path.resolve(__dirname, '..');
 const script = (name, text) => '<script>\n/* port/' + name + ' */\n' + text.replace(/<\/script/gi, '<\\/script') + '</script>';
-for (const [dir, out] of [['how', 'index.html'], ['disc', 'discoveries.html'], ['maps', 'levels.html'], ['gfx', 'graphics.html']]) {
+for (const [dir, out] of [['how', 'how-it-works.html'], ['disc', 'discoveries.html'], ['maps', 'levels.html'], ['gfx', 'graphics.html']]) {
   if (!fs.existsSync(path.join(ROOT, dir, 'sections.html'))) continue;
   let html = fs.readFileSync(path.join(ROOT, 'how.template.html'), 'utf8');
   for (const f of ['standfirst', 'sections']) html = html.replace('<!-- ' + f + ' -->', () => fs.readFileSync(path.join(ROOT, dir, f + '.html'), 'utf8').trim());

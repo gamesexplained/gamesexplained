@@ -23,7 +23,7 @@ const PAIR = k => [[R(k, k + 1), 'left'], [R(k + 2, k + 3), 'right']];
 const SPAWN = [0x42, 0x43, 0x45, 0x46];
 const creature = (k, i, when) => [(k === 0x68 || k === 0x74 || k === 0x78 ? 'Chases Sabre Man' : 'Wanders and rests') + when, SPAWN[i & 3], PAIR(k)];
 const CAST = [
-  ['Sabre Man', 'An orchid he eats gives him its colour for a while (<a href="index.html#orchids">How it works</a>).', [
+  ['Sabre Man', 'An orchid he eats gives him its colour for a while (<a href="how-it-works.html#orchids">How it works</a>).', [
     ['Walking', 0x47, [[R(0x10, 0x13), 'left'], [R(0x14, 0x17), 'right'], [R(0x18, 0x1B), 'up'], [R(0x1C, 0x1F), 'down']]],
     ['Fighting: every fourth frame he swings the sabre a new way, chosen at random', 0x47, [[R(0x20, 0x27), 'left'], [R(0x28, 0x2F), 'right']]],
     ['Knocked over, tumbling one way or the other', 0x47, [[R(0x40, 0x43)], [R(0x44, 0x47)]]],
@@ -34,7 +34,7 @@ const CAST = [
   ]],
   ['The creatures from the start', 'Each creature takes one of four colours as it appears: red, magenta, cyan, or yellow.',
     [0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78].map((k, i) => creature(k, i, ''))],
-  ['The creatures each piece of the amulet adds', 'The fourth piece adds one new kind (<a href="index.html#creatures">How it works</a>).',
+  ['The creatures each piece of the amulet adds', 'The fourth piece adds one new kind (<a href="how-it-works.html#creatures">How it works</a>).',
     [[0x98, 1], [0x9C, 1], [0xB0, 2], [0xB4, 2], [0xB8, 3], [0xBC, 3], [0xC0, 4]].map(([k, n], i) =>
       creature(k, i, ', from the ' + ['first', 'second', 'third', 'fourth'][n - 1] + ' piece'))],
   ['The creatures that never die', 'The sabre only drives them off. Each one starts in the same room in every game (<a href="levels.html">Map</a>).', [

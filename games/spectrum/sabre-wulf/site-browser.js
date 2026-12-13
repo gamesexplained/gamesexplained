@@ -1,5 +1,5 @@
 'use strict';
-// The How it works, Discoveries, Map and Graphics tabs in Chromium: every widget exercised from its
+// The How it works, Discoveries, Map and Graphics tabs in Chromium (and the Overview at a phone's width): every widget exercised from its
 // first state, each result read back and held to the rule it shows, every canvas drawn, the sound
 // not silent, no errors, and no page wider than a phone's screen.
 //   node games/spectrum/sabre-wulf/site-browser.js   (after python3 kit/scripts/build.py)
@@ -29,7 +29,7 @@ async function check(browser, base) {
   const lit = id => page.locator('#' + id).evaluate(el => { const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] | d[i + 1] | d[i + 2]) n++; return n / (d.length / 4); });
 
   // ---- How it works
-  await go('index');
+  await go('how-it-works');
   assert.match(await text('hw-tune-out'), /192 notes, 30\.1 seconds/);
   assert.equal(await page.locator('#hw-tunes button').count(), 5);
   // the effects make sound: the port's edges for each effect, and the readout after a press
@@ -136,7 +136,7 @@ async function check(browser, base) {
   // ---- every page fits a phone's screen
   const phone = await browser.newContext({ viewport: { width: 375, height: 800 } }), small = await phone.newPage();
   watchErrors(small, base, errors);
-  for (const f of ['index', 'discoveries', 'levels', 'graphics']) {
+  for (const f of ['index', 'how-it-works', 'discoveries', 'levels', 'graphics']) {
     await small.goto(`${base}/spectrum/sabre-wulf/${f}.html`);
     await small.waitForTimeout(800);
     const w = await small.evaluate(() => document.documentElement.scrollWidth);
