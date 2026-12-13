@@ -1,4 +1,4 @@
-## next · 2026-12-12 · Mindfighter (ZX Spectrum) · air with Claude
+## 0.0.379 · 2026-12-12 · Mindfighter (ZX Spectrum) · air with Claude
 
 - A game can act when nobody touches it, and a run that always types at
   once never sees it. Mindfighter times its prompt: after about four
