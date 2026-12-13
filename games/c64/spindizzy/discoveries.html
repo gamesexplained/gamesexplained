@@ -71,7 +71,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="password">
   <p class="fig">01 · The password</p>
   <h2 class="t">Secret: "I LIED!" stops the clock, though the credits say there is no cheat</h2>
-  <p>One of the hints on the credits screen says "there is no cheat mode". There is one. Once, as the game starts up, <code>check_cheat_password</code> (<code>$6076</code>) switches every ROM and chip out of the way and compares seven bytes of the memory hidden under the chips, at <code>$DF00</code>, with a password kept just after the routine (<code>cheat_password</code>, <code>$6098</code>): "I LIED!" in ASCII. If they match, the routine writes an RTS, the 6502's return instruction, over the first byte of <code>add_to_time</code> (<code>$9533</code>), the routine every loss of time goes through. From then on the time can only go up: rooms and jewels still add to it, up to 150.</p>
+  <p>One of the hints on the credits screen says "there is no cheat mode". There is one. Once, as the game starts up, <code>check_cheat_password</code> switches every ROM and chip out of the way and compares seven bytes of the memory hidden under the chips, at <code>$DF00</code>, with a password kept just after the routine (<code>cheat_password</code>): "I LIED!" in ASCII. If they match, the routine writes an RTS, the 6502's return instruction, over the first byte of <code>add_to_time</code>, the routine every loss of time goes through. From then on the time can only go up: rooms and jewels still add to it, up to 150.</p>
   <div class="plate">
     <label for="sp-pw" class="sp-note">The seven bytes at <code>$DF00</code>:</label>
     <div class="sp-bar" style="margin-top:8px"><input id="sp-pw" class="sp-in" maxlength="7" value="I LIED!" autocomplete="off" spellcheck="false"><span class="sp-out" id="sp-pw-out"></span></div>
@@ -84,7 +84,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="inhabitants">
   <p class="fig">02 · Inhabitants</p>
   <h2 class="t">Bug: inhabitants break their speed limit in two directions</h2>
-  <p>Each of the 14 inhabitants has a top speed in the world data, from 16 to 64. Every time the pieces move, it steers 4 towards Gerald along each axis (<code>steer_speed</code>, <code>$A818</code>). Speeding up in the plus direction, the routine stops at the top speed. Speeding up in the minus direction, it takes the top speed itself from the new speed and checks whether the result is negative (CMP, then BMI), the test for the plus side. A negative speed less a positive top speed is negative, until the 8-bit result wraps round past -128 and turns positive, which happens once the speed is below -128 plus the top speed. So the speed keeps growing until then, and only then snaps back to minus the top speed and starts growing again. An inhabitant with a top speed of 16 chasing Gerald towards the minus side runs out to -112, seven times its limit.</p>
+  <p>Each of the 14 inhabitants has a top speed in the world data, from 16 to 64. Every time the pieces move, it steers 4 towards Gerald along each axis (<code>steer_speed</code>). Speeding up in the plus direction, the routine stops at the top speed. Speeding up in the minus direction, it takes the top speed itself from the new speed and checks whether the result is negative (CMP, then BMI), the test for the plus side. A negative speed less a positive top speed is negative, until the 8-bit result wraps round past -128 and turns positive, which happens once the speed is below -128 plus the top speed. So the speed keeps growing until then, and only then snaps back to minus the top speed and starts growing again. An inhabitant with a top speed of 16 chasing Gerald towards the minus side runs out to -112, seven times its limit.</p>
   <div class="plate">
     <div class="pick"><button type="button" class="step" data-d="-1" aria-label="The inhabitant before">‹</button><select id="sp-inh-sel" aria-label="Inhabitant"></select><button type="button" class="step" data-d="1" aria-label="The inhabitant after">›</button></div>
     <canvas id="sp-steer" class="sp-plot" width="640" height="280" aria-label="The inhabitant's speed each time it steers"></canvas>
@@ -96,26 +96,26 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="credits">
   <p class="fig">03 · The credits</p>
   <h2 class="t">Secret: RUN/STOP on the title shows the credits and four hints</h2>
-  <p>The title lists fire, S, O, and H. RUN/STOP, which it does not list, brings up a screen of its own (<code>credits_screen</code>, <code>$70F0</code>): thanks to eight people, "the credit message", and four hints. "Make a map. It fits a 60*50 grid", "note down all switches", "there is no cheat mode", and "graphics in Spindizzymation". The world does fit: its 386 rooms take up 38 rows and 39 columns of the map, which the <a href="levels.html">Map</a> tab draws.</p>
+  <p>The title lists fire, S, O, and H. RUN/STOP, which it does not list, brings up a screen of its own (<code>credits_screen</code>): thanks to eight people, "the credit message", and four hints. "Make a map. It fits a 60*50 grid", "note down all switches", "there is no cheat mode", and "graphics in Spindizzymation". The world does fit: its 386 rooms take up 38 rows and 39 columns of the map, which the <a href="levels.html">Map</a> tab draws.</p>
   <div class="sp-shots"><figure><img src="reference/credits.png" alt="The credits screen: a list of thanks and a box of hints under the logo" width="384" height="272"><figcaption>The screen RUN/STOP brings up from the title.</figcaption></figure></div>
 </section>
 
 <section id="walls">
   <p class="fig">04 · Walls</p>
   <h2 class="t">Bug: the knock off a wall never sounds</h2>
-  <p>When Gerald runs into a wall, the game undoes the step and reverses and halves his speed along that axis (<code>wall_collisions</code>, <code>$9311</code>; <code>bounce_speed</code>, <code>$9421</code>). Then it calls the same noise routine a hard landing uses (<code>noise_sound</code>, <code>$88BE</code>), with half the top byte of the new speed as the pitch. That routine plays nothing below 7. The top byte is 0 at any speed Gerald can reach, so the knock is asked for at every bounce and never heard. Gerald bounced round the start room 18 times without a sound.</p>
+  <p>When Gerald runs into a wall, the game undoes the step and reverses and halves his speed along that axis (<code>wall_collisions</code>; <code>bounce_speed</code>). Then it calls the same noise routine a hard landing uses (<code>noise_sound</code>), with half the top byte of the new speed as the pitch. That routine plays nothing below 7. The top byte is 0 at any speed Gerald can reach, so the knock is asked for at every bounce and never heard. Gerald bounced round the start room 18 times without a sound.</p>
 </section>
 
 <section id="ice">
   <p class="fig">05 · Ice</p>
   <h2 class="t">Stopping dead on ice costs 5 of the time</h2>
-  <p>On ice neither friction nor the joystick works, so Gerald slides on in a straight line (<a href="index.html#physics">How it works</a>). If he ever came to a dead stop there he could never move again, so the game checks for it (<code>on_ice</code>, <code>$9116</code>): a stop on ice, unless he is on a lift, puts him back where he last stood on something solid, for 5 of the time, as a fall would. Set down on ice at rest, he was put back at once.</p>
+  <p>On ice neither friction nor the joystick works, so Gerald slides on in a straight line (<a href="index.html#physics">How it works</a>). If he ever came to a dead stop there he could never move again, so the game checks for it (<code>on_ice</code>): a stop on ice, unless he is on a lift, puts him back where he last stood on something solid, for 5 of the time, as a fall would. Set down on ice at rest, he was put back at once.</p>
 </section>
 
 <section id="fast">
   <p class="fig">06 · The fast speed</p>
   <h2 class="t">The fast speed runs the clock twice as fast as well</h2>
-  <p>The options screen offers a slow and a fast speed. The difference is one number: how long the main loop waits at the top of each pass, 16,000 processor cycles at the slow speed and 1 at the fast (<code>new_game</code>, <code>$84D1</code>). The clock counts passes, not seconds (<a href="index.html#time">How it works</a>), so it speeds up with everything else.</p>
+  <p>The options screen offers a slow and a fast speed. The difference is one number: how long the main loop waits at the top of each pass, 16,000 processor cycles at the slow speed and 1 at the fast (<code>new_game</code>). The clock counts passes, not seconds (<a href="index.html#time">How it works</a>), so it speeds up with everything else.</p>
   <div class="sp-wrapx"><table class="sp-tab">
     <tr><th>Speed</th><th class="n">Passes a frame</th><th class="n">Frames to a tick</th><th class="n">Seconds to a tick</th></tr>
     <tr><td>Slow</td><td class="n">1.22</td><td class="n">52</td><td class="n">1.0</td></tr>
@@ -134,7 +134,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="shapes">
   <p class="fig">08 · Shapes</p>
   <h2 class="t">Secret: I changes the inhabitants' shape along with Gerald's</h2>
-  <p>I swaps Gerald between three shapes (<code>change_shape</code>, <code>$7223</code>). The game keeps the one in use at <code>$C800</code> and the other two as spares, and it draws the inhabitants from the spares (<code>draw_object</code>, <code>$A535</code>). Pressing I changes them too.</p>
+  <p>I swaps Gerald between three shapes (<code>change_shape</code>). The game keeps the one in use at <code>$C800</code> and the other two as spares, and it draws the inhabitants from the spares (<code>draw_object</code>). Pressing I changes them too.</p>
   <div class="sp-shots">
     <figure><img src="reference/play-inhabitants-1.png" alt="A room with Gerald and two inhabitants" width="384" height="272"><figcaption>Room 65, 66 with Gerald and its two inhabitants.</figcaption></figure>
     <figure><img src="reference/play-inhabitants-2.png" alt="The same room after pressing I: all three have new shapes" width="384" height="272"><figcaption>After I: all three have changed.</figcaption></figure>
@@ -144,7 +144,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="restore">
   <p class="fig">09 · RESTORE</p>
   <h2 class="t">RESTORE goes back to the title from anywhere</h2>
-  <p>At start-up the game writes the signature a cartridge would carry, "CBM80", at <code>$8000</code>, with <code>$7000</code> as the address to start from. The C64's ROM checks for that signature whenever RESTORE is pressed, and jumps there if it finds it. So RESTORE, alone or with RUN/STOP, abandons the game and brings back the title, without a question.</p>
+  <p>At start-up the game writes the signature a cartridge would carry, "CBM80", at <code>$8000</code>, with <code>entry_init_and_title</code> as the address to start from. The C64's ROM checks for that signature whenever RESTORE is pressed, and jumps there if it finds it. So RESTORE, alone or with RUN/STOP, abandons the game and brings back the title, without a question.</p>
 </section>
 
 </main>
