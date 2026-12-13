@@ -78,7 +78,7 @@ sup.fn a{text-decoration:none}
     <div id="gr-unused" class="gr-groups"></div>
     <p class="cap">Each group is drawn from the listing's bytes in the colour, mode and size the game gives it on its stage.<sup class="fn"><a href="about.html#src-6" title="Recorded in VICE">6</a></sup> All of them are multicolour, with the two shared colours grey (<code>$D025</code> = 12) and white (<code>$D026</code> = 1). Where a mover gives several colours, the commonest is drawn and the others are named. A group of more than one shape steps through them, one shape every eight frames; the game's own order and rate vary with the mover.</p>
   </div>
-  <p>The video chip finds a sprite's shape from a pointer byte at the end of the screen, <code>$07F8</code> to <code>$07FF</code>: shape <i>n</i> lies at <i>n</i> × 64 in the chip's 16 KB bank, so shapes <code>$80</code>-<code>$DF</code> are <code>$2000</code>-<code>$37FF</code>. The game keeps a table of eight sprites of its own at <code>$4074</code> and copies it to the chip each frame (<code>draw_sprites</code>, <code>$40C4</code>), each slot's shape being its base shape plus an animation step (<code>spr_frame</code>, <code>spr_anim</code>). Slot 0 is always the Vic Viper.</p>
+  <p>The video chip finds a sprite's shape from a pointer byte at the end of the screen, <code>$07F8</code> to <code>$07FF</code>: shape <i>n</i> lies at <i>n</i> × 64 in the chip's 16 KB bank, so shapes <code>$80</code>-<code>$DF</code> are <code>$2000</code>-<code>$37FF</code>. The game keeps a table of eight sprites of its own at <code>$4074</code> and copies it to the chip each frame (<code>draw_sprites</code>), each slot's shape being its base shape plus an animation step (<code>spr_frame</code>, <code>spr_anim</code>). Slot 0 is always the Vic Viper.</p>
   <p>Most of the moving things are sprites, but not all. The fliers in formation, the rushers, the shots, the lasers, the missiles, the capsules and the explosions are characters, drawn into the screen and moved a cell at a time. Only eight sprites can be on a line, so the game saves them for the ship, its Options and the larger enemies.</p>
 </section>
 
@@ -90,7 +90,7 @@ sup.fn a{text-decoration:none}
     <div id="gr-chars" class="gr-groups"></div>
     <p class="cap">Each drawn from the listing's character set in the colours the game gives it, with stage 1's two shared multicolours (<code>stage_colour1</code> and <code>stage_colour2</code>: brown and light grey) and its playfield row colour. The fliers' shapes live in the stage's own half of the character set, so each stage's fliers look different; these are stage 1's.</p>
   </div>
-  <p>A thing drawn as characters costs no sprite, so any number can be on a line, but it moves eight pixels at a time and wipes out what it covers. The game keeps the characters an explosion or a flier covers and puts them back afterwards (<code>move_explosions</code>, <code>$5C78</code>), and spins the capsules by copying four new shapes over characters <code>$78</code>-<code>$7B</code> every fourth frame (<code>spin_capsules</code>, <code>$7B33</code>), so every capsule on the screen turns at once.</p>
+  <p>A thing drawn as characters costs no sprite, so any number can be on a line, but it moves eight pixels at a time and wipes out what it covers. The game keeps the characters an explosion or a flier covers and puts them back afterwards (<code>move_explosions</code>), and spins the capsules by copying four new shapes over characters <code>$78</code>-<code>$7B</code> every fourth frame (<code>spin_capsules</code>), so every capsule on the screen turns at once.</p>
 </section>
 
 <section id="brain">
@@ -101,9 +101,9 @@ sup.fn a{text-decoration:none}
     <div class="gr-bar"><button class="gr-btn" id="gr-brain-play" aria-pressed="false">Draw it</button><input type="range" class="gr-range" id="gr-brain-f" min="0" max="82" value="82" aria-label="Frame"></div>
     <canvas id="gr-brain" class="gr-cv" style="max-width:384px"></canvas>
     <div class="gr-out" id="gr-brain-out"></div>
-    <p class="cap">The picture at <code>brain_picture</code> (<code>$9C49</code>), 256 bytes laid out as the four shapes <code>$BC</code>-<code>$BF</code>, drawn double size in brown (colour 9) as <code>place_brain</code> sets them. The slider shows the shapes as they stand after that many frames, the dots going in in the order <code>add_dot</code> picks them, 25 a frame (<code>grow_brain</code>, <code>$9985</code>).<sup class="fn"><a href="about.html#src-5" title="Checked against the game's own grow_brain">5</a></sup></p>
+    <p class="cap">The picture at <code>brain_picture</code>, 256 bytes laid out as the four shapes <code>$BC</code>-<code>$BF</code>, drawn double size in brown (colour 9) as <code>place_brain</code> sets them. The slider shows the shapes as they stand after that many frames, the dots going in in the order <code>add_dot</code> picks them, 25 a frame (<code>grow_brain</code>).<sup class="fn"><a href="about.html#src-5" title="Checked against the game's own grow_brain">5</a></sup></p>
   </div>
-  <p><code>clear_brain</code> (<code>$993B</code>) empties the shapes at <code>$2F00</code>, so the boss starts invisible. Each frame, <code>grow_brain</code> calls <code>add_dot</code> 25 times, and each call copies one bit of the picture into the shapes. After 2,048 dots, 82 frames, the boss is whole and the fight begins.</p>
+  <p><code>clear_brain</code> empties the shapes at <code>$2F00</code>, so the boss starts invisible. Each frame, <code>grow_brain</code> calls <code>add_dot</code> 25 times, and each call copies one bit of the picture into the shapes. After 2,048 dots, 82 frames, the boss is whole and the fight begins.</p>
 </section>
 </main>
 
