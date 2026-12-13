@@ -85,7 +85,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="bond">
   <p class="fig">01 · Bond</p>
   <h2 class="t">Bond is three sprites</h2>
-  <p class="lede">A C64 sprite is 24 pixels wide and 21 high, too small for a running man. Bond is three: sprite 6 is his head and body, and sprites 4 and 5 are the two halves of his legs, side by side below it (<a href="source.html#3EC7"><code>$3EC7</code></a>).</p>
+  <p class="lede">A C64 sprite is 24 pixels wide and 21 high, too small for a running man. Bond is three: sprite 6 is his head and body, and sprites 4 and 5 are the two halves of his legs, side by side below it (<a href="source.html#bond_init" title="$3EC7"><code>bond_init</code></a>).</p>
   <div class="plate">
     <div class="ft-controls" style="grid-template-columns:repeat(3,auto);justify-content:start;margin:0 0 14px">
       <label class="ft-lab">Move <select id="tldAnim"></select></label>
@@ -96,7 +96,7 @@ sup.fn + sup.fn::before{content:","}
     <div class="ft-read" id="tldBondRead"></div>
     <p class="cap">Each frame is drawn from the game's tables: the shape numbers from <a href="source.html#349B"><code>$349B</code></a> (running), <a href="source.html#341C"><code>$341C</code></a> (rolling), <a href="source.html#33C2"><code>$33C2</code></a> and the heights from <a href="source.html#33C8"><code>$33C8</code></a> (jumping), and <a href="source.html#35A0"><code>$35A0</code></a> to <a href="source.html#35A8"><code>$35A8</code></a> (the four ways he aims), at the places <a href="source.html#3EC7"><code>$3EC7</code></a> puts the three sprites. A table gives the first of the three shapes, and the game takes the next two for the legs (<a href="source.html#348F"><code>$348F</code></a>). The colours are Gibraltar's: white for the top sprite and dark grey for the legs, with black and orange shared by every sprite.</p>
   </div>
-  <p>Bond aims in four directions, and the game picks the pose from where the crosshair is (<a href="source.html#3566"><code>$3566</code></a>). Running has ten frames, stepped every seventh frame of play while he walks and sooner while he runs, with a footstep at the second and seventh (<a href="source.html#3455"><code>$3455</code></a>). The game writes the sprites twice in each frame, once for the top of the screen and once for the bottom, from two sets of copies in zero page (<a href="source.html#35AC"><code>$35AC</code></a>, <a href="source.html#3625"><code>$3625</code></a>), so the same eight sprites can show different things above and below line <code>$92</code>.</p>
+  <p>Bond aims in four directions, and the game picks the pose from where the crosshair is (<a href="source.html#bond_aim" title="$3566"><code>bond_aim</code></a>). Running has ten frames, stepped every seventh frame of play while he walks and sooner while he runs, with a footstep at the second and seventh (<a href="source.html#bond_run_anim" title="$3455"><code>bond_run_anim</code></a>). The game writes the sprites twice in each frame, once for the top of the screen and once for the bottom, from two sets of copies in zero page (<a href="source.html#35AC"><code>$35AC</code></a>, <a href="source.html#3625"><code>$3625</code></a>), so the same eight sprites can show different things above and below line <code>$92</code>.</p>
 </section>
 
 <section id="sprites">
@@ -134,21 +134,21 @@ sup.fn + sup.fn::before{content:","}
   <p class="lede">Some things appear on one level only, and their shapes are packed with that level's scenery, at shape numbers <code>$E8</code> and up, in the memory every level overwrites (<a href="levels.html">Maps</a>). The pictures of Q's last four gadgets are packed with Q branch's room in the same way.</p>
   <div class="plate">
     <div id="tldLevelShapes"></div>
-    <p class="cap">Each row is drawn after the page has unpacked that screen with the game's own <a href="source.html#30CB"><code>$30CB</code></a>, as on the Maps tab. The helicopter is three sprites, 24 pixels apart (<a href="source.html#1810"><code>$1810</code></a>).</p>
+    <p class="cap">Each row is drawn after the page has unpacked that screen with the game's own <a href="source.html#30CB"><code>$30CB</code></a>, as on the Maps tab. The helicopter is three sprites, 24 pixels apart (<a href="source.html#helicopter_offsets" title="$1810"><code>helicopter_offsets</code></a>).</p>
   </div>
 </section>
 
 <section id="hard-hat">
   <p class="fig">04 · The hard hat</p>
   <h2 class="t">A hat drawn into 25 shapes, one a frame</h2>
-  <p>Choosing the hard hat on The Pipeline puts it on Bond's head, in every pose he can take: the game draws the hat into 25 of his sprite shapes, one shape each frame, by flipping the hat's pixels in with an exclusive-or (<a href="source.html#70EF"><code>$70EF</code></a>). The 25 places, and how many rows of hat each gets, are tables at <a href="source.html#713A"><code>$713A</code></a> to <a href="source.html#7185"><code>$7185</code></a>, and the hat's pixels are at <a href="source.html#719E"><code>$719E</code></a>. Flipping the same pixels again takes it off, which the game does at the start of the next level (<a href="source.html#7124"><code>$7124</code></a>). Tick "Hard hat on" above to run the game's routine on the shapes and see which 25 change.</p>
+  <p>Choosing the hard hat on The Pipeline puts it on Bond's head, in every pose he can take: the game draws the hat into 25 of his sprite shapes, one shape each frame, by flipping the hat's pixels in with an exclusive-or (<a href="source.html#hard_hat_step" title="$70EF"><code>hard_hat_step</code></a>). The 25 places, and how many rows of hat each gets, are tables at <a href="source.html#713A"><code>$713A</code></a> to <a href="source.html#7185"><code>$7185</code></a>, and the hat's pixels are at <a href="source.html#719E"><code>$719E</code></a>. Flipping the same pixels again takes it off, which the game does at the start of the next level (<a href="source.html#hard_hat_remove" title="$7124"><code>hard_hat_remove</code></a>). Tick "Hard hat on" above to run the game's routine on the shapes and see which 25 change.</p>
 </section>
 
 <section id="packed">
   <p class="fig">05 · Packing</p>
   <h2 class="t">Ten screens in 25 KB</h2>
-  <p class="lede">Each level unpacks to about 9 KB: its own characters, a map of 3,680 characters, and their colours. Ten such screens, eight levels, Q branch's room, and the title, would not fit beside the game, so they are kept packed three times over and unpacked when needed (<a href="source.html#30CB"><code>$30CB</code></a>).</p>
-  <p>The outer layer is a Huffman code: the commonest bytes get the shortest codes of bits. The decoder walks a tree from its root for every byte, taking the left or the right branch for each bit read (<a href="source.html#311E"><code>$311E</code></a>). The tree is one table for all ten screens, three pages at <a href="source.html#9D00"><code>$9D00</code></a>: a page of flags saying whether a branch ends in a byte, and a page each of left and right branches. Under the Huffman code is a run-length code, where the byte <code>$27</code> is followed by a byte to repeat and how many times (<a href="source.html#321E"><code>$321E</code></a>). Last, the colours are packed two to a byte, one in each half, and spread out again (<a href="source.html#319D"><code>$319D</code></a>).</p>
+  <p class="lede">Each level unpacks to about 9 KB: its own characters, a map of 3,680 characters, and their colours. Ten such screens, eight levels, Q branch's room, and the title, would not fit beside the game, so they are kept packed three times over and unpacked when needed (<a href="source.html#unpack_screen" title="$30CB"><code>unpack_screen</code></a>).</p>
+  <p>The outer layer is a Huffman code: the commonest bytes get the shortest codes of bits. The decoder walks a tree from its root for every byte, taking the left or the right branch for each bit read (<a href="source.html#huff_decode" title="$311E"><code>huff_decode</code></a>). The tree is one table for all ten screens, three pages at <a href="source.html#9D00"><code>$9D00</code></a>: a page of flags saying whether a branch ends in a byte, and a page each of left and right branches. Under the Huffman code is a run-length code, where the byte <code>$27</code> is followed by a byte to repeat and how many times (<a href="source.html#unpack_rle" title="$321E"><code>unpack_rle</code></a>). Last, the colours are packed two to a byte, one in each half, and spread out again (<a href="source.html#expand_nybbles" title="$319D"><code>expand_nybbles</code></a>).</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:640px">
     <thead><tr><th>Screen</th><th>Packed at</th><th>Bytes</th></tr></thead>
     <tbody>
@@ -164,7 +164,7 @@ sup.fn + sup.fn::before{content:","}
       <tr><td>9 The title and the ending</td><td><a href="source.html#FB48"><code>$FB48</code></a></td><td>1,022</td></tr>
     </tbody>
   </table></div>
-  <p>The packed screens fill every corner the game can spare: below the program at <code>$0200</code>, where the system's own work area would normally be, and the top of memory from <code>$ACD1</code> to <code>$FF45</code>, including the 4 KB of RAM hidden under the I/O chips at <code>$D000</code>. The game is loaded with those 4 KB at <code>$8D00</code>, and the first thing it does is copy them up under the chips (<a href="source.html#3F2E"><code>$3F2E</code></a>). The Pipeline's stream runs straight across the I/O chips' addresses from <code>$CC3B</code> into <code>$D000</code>.</p>
+  <p>The packed screens fill every corner the game can spare: below the program at <code>$0200</code>, where the system's own work area would normally be, and the top of memory from <code>$ACD1</code> to <code>$FF45</code>, including the 4 KB of RAM hidden under the I/O chips at <code>$D000</code>. The game is loaded with those 4 KB at <code>$8D00</code>, and the first thing it does is copy them up under the chips (<a href="source.html#init_machine" title="$3F2E"><code>init_machine</code></a>). The Pipeline's stream runs straight across the I/O chips' addresses from <code>$CC3B</code> into <code>$D000</code>.</p>
 </section>
 
 <section id="loading">

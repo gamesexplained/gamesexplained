@@ -85,7 +85,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="level-8-pause">
   <p class="fig">01 · A pause that never happens</p>
   <h2 class="t">The comparison that skips level 8's pause</h2>
-  <p>Before each level, a screen shows its number, a picture of the place, its name, and the lives left (<a href="source.html#26E5"><code>$26E5</code></a>). At its end the routine was evidently meant to wait a little longer before one level. It loads the level number, which the game counts from 0, and compares it with 7, the eighth level, Whittaker's House; if the level is 7, it compares the same number again with 4, and only waits if that matches too (<a href="source.html#2734"><code>$2734</code></a>). The number cannot be both 7 and 4, so the wait at <a href="source.html#273F"><code>$273F</code></a> never runs.</p>
+  <p>Before each level, a screen shows its number, a picture of the place, its name, and the lives left (<a href="source.html#level_intro" title="$26E5"><code>level_intro</code></a>). At its end the routine was evidently meant to wait a little longer before one level. It loads the level number, which the game counts from 0, and compares it with 7, the eighth level, Whittaker's House; if the level is 7, it compares the same number again with 4, and only waits if that matches too (<a href="source.html#2734"><code>$2734</code></a>). The number cannot be both 7 and 4, so the wait at <a href="source.html#273F"><code>$273F</code></a> never runs.</p>
 </section>
 
 <section id="tune-4">
@@ -112,14 +112,14 @@ sup.fn + sup.fn::before{content:","}
 <section id="music-bugs">
   <p class="fig">04 · Two slips in the sound driver</p>
   <h2 class="t">A counter that changes nothing, and a command that sets too much</h2>
-  <p>The sound routine the game calls each frame counts down a frame counter at <a href="source.html#A241"><code>$A241</code></a>, which looks meant to play the music on some frames and not others. Both outcomes of the test play it, so every frame plays (<a href="source.html#A13C"><code>$A13C</code></a>).</p>
-  <p>Command <code>$86</code> in a pattern makes a note step down by one each tick, and command <code>$87</code> makes it step up. The two share their code: <code>$87</code> sets the flags it needs and falls into the store, and <code>$86</code> jumps into the middle of it at <a href="source.html#A3A2"><code>$A3A2</code></a>. At that point the register still holds the high byte of the jump's address, <code>$A3</code>, so <code>$86</code> stores <code>$AB</code> as the voice's flags, turning on more effects than the step (<a href="source.html#A39A"><code>$A39A</code></a>).</p>
+  <p>The sound routine the game calls each frame counts down a frame counter at <a href="source.html#A241"><code>$A241</code></a>, which looks meant to play the music on some frames and not others. Both outcomes of the test play it, so every frame plays (<a href="source.html#music_irq" title="$A13C"><code>music_irq</code></a>).</p>
+  <p>Command <code>$86</code> in a pattern makes a note step down by one each tick, and command <code>$87</code> makes it step up. The two share their code: <code>$87</code> sets the flags it needs and falls into the store, and <code>$86</code> jumps into the middle of it at <a href="source.html#A3A2"><code>$A3A2</code></a>. At that point the register still holds the high byte of the jump's address, <code>$A3</code>, so <code>$86</code> stores <code>$AB</code> as the voice's flags, turning on more effects than the step (<a href="source.html#cmd_step_up" title="$A39A"><code>cmd_step_up</code></a>).</p>
 </section>
 
 <section id="guides">
   <p class="fig">05 · What the guides said</p>
   <h2 class="t">Two things the code does differently from a guide</h2>
-  <p>MI6-HQ's guide to the game says<sup class="fn"><a href="about.html#src-mi6" title="MI6-HQ">4</a></sup> that tripping over an obstacle leaves Bond helpless for about three seconds, and that a gadget that is not a weapon leaves him with the Walther PPK. The code says otherwise. A trip is a nine-frame roll and then 60 frames on the ground, a little over a second (<a href="source.html#3367"><code>$3367</code></a>). A gadget that does not kill stays in Bond's hand as his second weapon like any other; only after a single-use weapon is spent does the game put the Walther PPK back in his hand and stop him switching (<a href="source.html#2C3E"><code>$2C3E</code></a>).</p>
+  <p>MI6-HQ's guide to the game says<sup class="fn"><a href="about.html#src-mi6" title="MI6-HQ">4</a></sup> that tripping over an obstacle leaves Bond helpless for about three seconds, and that a gadget that is not a weapon leaves him with the Walther PPK. The code says otherwise. A trip is a nine-frame roll and then 60 frames on the ground, a little over a second (<a href="source.html#lie_down" title="$3367"><code>lie_down</code></a>). A gadget that does not kill stays in Bond's hand as his second weapon like any other; only after a single-use weapon is spent does the game put the Walther PPK back in his hand and stop him switching (<a href="source.html#weapon_switch_timed" title="$2C3E"><code>weapon_switch_timed</code></a>).</p>
 </section>
 
 <section id="restore">
