@@ -28,6 +28,9 @@
 // hashes of the ULA writes and screens as check, and kit/spectrum/test_tapeload.js holds every page
 // that has a load to them.
 //
+// For a test that needs the game loaded by its own loader, loadWhole() (below) plays a whole tape
+// into the kit's machine, through LOAD "" or the 128's Tape Loader, and returns the machine.
+//
 //   node kit/spectrum/tapeload.js <tape.tzx> --cut <block>[:<bytes>] --live <pc>[:<stop>] ...
 //        [--model 128] [--rom <file>] [--out <file.json>] [--after <seconds>]
 //   --cut     the TZX block (numbered from 1, as kit/spectrum/media.py numbers them) whose data ends the
@@ -204,9 +207,8 @@ function main(argv) {
   // The 48K: LOAD "": J, then " (symbol shift and P) twice, then ENTER, each held for 6 frames with 8
   // between; the tape starts half a second after. The 128: ENTER, held for 6 frames, takes the menu's
   // Tape Loader; the tape starts 19 frames after.
-  const plan = []; let at = start + 15 * FRAME;
-  for (const keys of m128 ? [['ENTER']] : [['J'], ['SYMBOL', 'P'], ['SYMBOL', 'P'], ['ENTER']]) { plan.push([at, keys]); plan.push([at + 6 * FRAME, []]); at += 14 * FRAME; }
-  tapeAt = at + (m128 ? 11 : 25) * FRAME;
+  const keyed = loadKeys(m128, start, FRAME), plan = keyed.plan;
+  tapeAt = keyed.tapeAt;
   const end = tapeAt + Math.round(cut * TPS / 3.5e6) + Math.round(args.after * TPS);
   const sec = (t) => ((t - tapeAt) / TPS).toFixed(2);     // seconds into the tape
   const starts = new Map(args.live.map((l) => [l.pc, l]));
@@ -315,6 +317,76 @@ function main(argv) {
   return bad ? 1 : 0;
 }
 
+// The keys that start a load, from T-state start: on the 48K, LOAD "" (J, then " (symbol shift and P)
+// twice, then ENTER, each held for 6 frames with 8 between) and the tape half a second after; on the 128,
+// ENTER, which takes the menu's Tape Loader, and the tape 19 frames after. plan is [T-state, keys held
+// from then] in order, [] letting go.
+function loadKeys(m128, start, FRAME) {
+  const plan = []; let at = start + 15 * FRAME;
+  for (const keys of m128 ? [['ENTER']] : [['J'], ['SYMBOL', 'P'], ['SYMBOL', 'P'], ['ENTER']]) { plan.push([at, keys]); plan.push([at + 6 * FRAME, []]); at += 14 * FRAME; }
+  return { plan, tapeAt: at + (m128 ? 11 : 25) * FRAME };
+}
+
+// The machine's ROM, for a run that does not name one: the emulator's own file (tools/zesarux/48.rom
+// or 128.rom), else SkoolKit's copies (48.rom; 128-0.rom then 128-1.rom), under tools/ or wherever pip
+// put SkoolKit, as CI installs it. null when there is none.
+function romFor(model = 48) {
+  const m128 = model === 128, want = m128 ? 0x8000 : 0x4000;
+  const read = (files) => { try { const b = Buffer.concat(files.map((f) => fs.readFileSync(f))); return b.length === want ? new Uint8Array(b) : null; } catch (e) { return null; } };
+  const own = read([path.join(ROOT, 'tools/zesarux', m128 ? '128.rom' : '48.rom')]);
+  if (own) return own;
+  const dirs = [], lib = path.join(ROOT, 'tools/skoolkit/lib');
+  if (fs.existsSync(lib)) for (const d of fs.readdirSync(lib)) dirs.push(path.join(lib, d, 'site-packages/skoolkit/resources'));
+  try {
+    const dir = require('child_process').execFileSync('python3', ['-c', 'import skoolkit, os; print(os.path.dirname(skoolkit.__file__))'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (dir) dirs.push(path.join(dir, 'resources'));
+  } catch (e) { /* no SkoolKit in this python */ }
+  for (const d of dirs) {
+    const r = read(m128 ? [path.join(d, '128-0.rom'), path.join(d, '128-1.rom')] : [path.join(d, '48.rom')]);
+    if (r) return r;
+  }
+  return null;
+}
+
+// A whole tape loaded on the kit's machine, for a test that needs the game in the state its own loader
+// leaves it in (a 128's crash in play, a loader's checks), where a snapshot would skip the loader. The
+// machine is switched on, takes the keys of loadKeys(), and plays every block of the TZX as the page's
+// signal() plays it (pulse sequences, tones and pure data included), up to a block that stops the
+// tape; then it runs on for after seconds. tape is the TZX, as a file name or its bytes; rom defaults to romFor(model).
+// Returns { m, tapeAt, end, blocks, stoppedAt }: the machine, the T-states at which the tape started
+// and the run ended, how many blocks played, and the number of the block that stopped the tape (null
+// when none did). The machine can run on from there, with its keys (m.press, m.releaseAll).
+//   const { loadWhole } = require('kit/spectrum/tapeload.js');
+//   const { m } = loadWhole('games/spectrum/<slug>/work/<tape>.tzx', { model: 128 });
+function loadWhole(tape, { model = 48, rom = null, after = 2 } = {}) {
+  const image = Buffer.from(typeof tape === 'string' ? fs.readFileSync(tape) : tape);
+  if (model !== 48 && model !== 128) throw new Error(`model ${model}: 48 or 128`);
+  const m128 = model === 128, { TPS } = ST.MODEL[model];
+  rom = rom || romFor(model);
+  if (!rom) throw new Error(`no ${model}K ROM: tools.py --platform spectrum get-zesarux download, or get-skoolkit`);
+  const all = tzx(image), stop = all.find((d) => d.stop), blocks = stop ? all.filter((d) => d.k < stop.k) : all;
+  const { edges, end: length } = ST.signal(blocks), k = TPS / 3.5e6;
+  const m = new Machine({ ram: new Uint8Array(0x10000), rom: Uint8Array.from(rom), regs: { pc: 0 }, model, edNop: true }), cpu = m.cpu;
+  m.runFrames(150);                                 // the copyright line, or the 128's menu, is up
+  const { plan, tapeAt } = loadKeys(m128, cpu.tstates, m.FRAME);
+  const at = Float64Array.from(edges, (e) => tapeAt + Math.round(e * k));
+  let edge = 0;
+  const inner = m.portIn.bind(m);
+  m.portIn = (port) => {
+    const v = inner(port);
+    if (port & 1) return v;
+    while (edge < at.length && at[edge] <= cpu.tstates) edge++;
+    return (v & ~0x40) | ((edge & 1) << 6);
+  };
+  const end = tapeAt + Math.round(length * k) + Math.round(after * TPS);
+  while (cpu.tstates < end) {
+    while (plan.length && plan[0][0] <= cpu.tstates) { const [, keys] = plan.shift(); m.releaseAll(); keys.forEach((key) => m.press(key)); }
+    m.step();
+  }
+  m.portIn = inner;                                 // the tape has run out: the port reads low
+  return { m, tapeAt, end, blocks: blocks.length, stoppedAt: stop ? stop.k : null };
+}
+
 // The page's own run of the data (SpectrumTape.Load), frame by frame: every write to the ULA's port
 // before the end, as [T-state, value], and the screen's hash at the end of every frame.
 function pageRun(D) {
@@ -336,4 +408,4 @@ function digest({ ula, frames }) {
 const shot = (screen) => crypto.createHash('sha256').update(screen).digest('hex').slice(0, 16);   // screen: its 6,912 bytes
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { tzx, pageRun, digest };
+module.exports = { tzx, pageRun, digest, loadKeys, romFor, loadWhole };
