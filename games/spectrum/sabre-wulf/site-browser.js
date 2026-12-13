@@ -20,7 +20,7 @@ async function check(browser, base) {
   const range = async (id, v) => page.locator('#' + id).evaluate((el, n) => { el.value = n; el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
   const drawn = async () => {
     for (const s of await page.locator('main section').all()) await s.scrollIntoViewIfNeeded();
-    for (const cv of await page.locator('main canvas').all()) {
+    for (const cv of await page.locator('main canvas:not(#tl-cv):not(.crt-screen)').all()) {   // the tape load draws through the CRT, with no 2D context
       const ok = await cv.evaluate(el => { const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data; for (let i = 4; i < d.length; i += 4) if (d[i] !== d[0] || d[i + 1] !== d[1] || d[i + 2] !== d[2]) return true; return false; });
       assert(ok, 'a canvas is blank: ' + (await cv.getAttribute('id')));
     }
@@ -30,6 +30,12 @@ async function check(browser, base) {
 
   // ---- How it works
   await go('how-it-works');
+  // the live tape load comes first, and loads once Load is pressed
+  assert.equal(await page.locator('main section').first().getAttribute('id'), 'tape-load', 'the tape load is the first section of How it works');
+  await page.locator('#tl-go').click();
+  await page.waitForTimeout(3000);
+  assert.match(await text('tl-stat'), /^0:0[1-9] of 0:5[56]$/, 'the tape is loading');
+  await page.locator('#tl-stop').click();
   assert.match(await text('hw-tune-out'), /192 notes, 30\.1 seconds/);
   assert.equal(await page.locator('#hw-tunes button').count(), 5);
   // the effects make sound: the port's edges for each effect, and the readout after a press
