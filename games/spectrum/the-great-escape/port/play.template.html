@@ -96,7 +96,7 @@ section table{margin:6px 0 18px}
     <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
       <canvas id="pl-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum screen of The Great Escape"></canvas>
       <div class="pl-stage" id="pl-stage" aria-hidden="true">
-        <div class="pl-world" id="pl-world"><canvas id="pl-wcv"></canvas><canvas id="pl-ocv" width="184" height="128"></canvas><canvas id="pl-fcv" width="40" height="152"></canvas><canvas id="pl-hcv" width="256" height="40"></canvas></div>
+        <div class="pl-world" id="pl-world"><canvas id="pl-wcv"></canvas><canvas id="pl-ocv" width="184" height="128"></canvas><canvas id="pl-fcv" width="40" height="176"></canvas><canvas id="pl-hcv" width="256" height="40"></canvas></div>
         <div class="pl-edge" id="pl-edge"></div>
       </div>
       <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
@@ -146,7 +146,7 @@ section table{margin:6px 0 18px}
     <tr><td>marks the items near it</td><td>$DB9E</td></tr>
     <tr><td>draws the characters and the items over the tiles, behind the scenery in front of them</td><td>$B866</td></tr>
   </table>
-  <p>The page reads the piece back from the buffer and sets the copy back before the next piece, so the game's own machine is never touched. The Spectrum's window sits in the middle of the wide picture, outlined, drawn as before, and the flag and the panel under it sit at the foot of the browser window.</p>
+  <p>The page reads the piece back from the buffer and sets the copy back before the next piece, so the game's own machine is never touched. The Spectrum's window sits in the middle of the wide picture, outlined, drawn as before. The panel under it sits at the foot of the browser window, and the flag at its far left.</p>
   <p>The game has seven places for characters besides the hero, and gives one to a guard, a dog or a prisoner only when the window comes near him ($C41C). Until then he is a record of his place, and each pass the game moves the next of its 26 records a little along his route ($C6A0). The wide view brings everyone out of play into the copy, seven at a time, as the game would bring him in ($C4E0), and moves him one frame of his walk ($B5CE), so he stands at his record's place between those steps. Where two would stand in the same place, the game brings in only the first ($AFDF), and so does the wide view. A character the game had no place for, though he would show in its window, is left out of the wide view too: the Spectrum's window shows what the game drew there.</p>
   <p>At night the wide view draws the three searchlights where the game has moved them, in the shape the game draws them with ($AF3E), yellow over the camp's blue. Once one has caught the hero, the game draws that one alone, and so does the wide view. Indoors the game draws the whole room into its window, and there is nothing round it to show.</p>
   <p>The wide view is made for a large monitor. Full screen fills it, − and + set the zoom from ×1 to ×6, and the page remembers the zoom. Esc goes back to the Spectrum's screen, and there it is BREAK again. The CRT screen draws the whole wide picture as one tube. The keys play the game as before.</p>
@@ -199,15 +199,16 @@ function draw(F) {
 const plate = screen.closest('.pl-plate'), stage = $('pl-stage'), edge = $('pl-edge');
 const wcv = $('pl-wcv'), ocv = $('pl-ocv'), fcv = $('pl-fcv'), hcv = $('pl-hcv');
 const wctx = wcv.getContext('2d'), octx = ocv.getContext('2d'), fctx = fcv.getContext('2d'), hctx = hcv.getContext('2d');
-const oimg = octx.createImageData(184, 128), fimg = fctx.createImageData(40, 152), himg = hctx.createImageData(256, 40);
+const oimg = octx.createImageData(184, 128), fimg = fctx.createImageData(40, 176), himg = hctx.createImageData(256, 40);
 // the CRT screen's source: the picture, the window, the flag and the panel in one
 const ccv = document.createElement('canvas'), cctx = ccv.getContext('2d'), cscr = new Uint8Array(6912);
 let wcrt = null, ckey = '';
 const RGB32 = RGB.map(c => (0xFF000000 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0);
 // the panel: the screen's last five character rows, but for the corners of the window's frame
-// (columns 5, 6, 30 and 31 of row 19); the flag: the five columns left of the frame, above them.
-// The window: 23 cells by 16 from column 7, row 2
-const HUD = 40, VW = 184, VH = 128, ZOOM = 'gamesexplained.tge.wide-zoom';
+// (columns 5, 6, 30 and 31 of row 19) and the foot of the flagpole; the flag: the five columns left
+// of the frame down to the grass at the pole's foot (row 21), at the far left of the picture. The
+// window: 23 cells by 16 from column 7, row 2
+const HUD = 40, VW = 184, VH = 128, FH = 176, ZOOM = 'gamesexplained.tge.wide-zoom';
 const WV = TGWide.create();
 let wideOn = false, zoom = 2, snaps = [], serial = 0, wimg = null, wpix = null, wsize = null, painted = 0;
 try { const z = +localStorage.getItem(ZOOM); if (z >= 1 && z <= 6) zoom = z; } catch (e) { /* no storage: the zoom starts at 2 */ }
@@ -252,7 +253,7 @@ function layout() {
   wsize = { W, H, x, y, hx };
   place(wcv, left, top, W * z, H * z);
   place(ocv, left + x * z, top + y * z, VW * z, VH * z);
-  place(fcv, left + hx * z, top + (H - HUD - 152) * z, 40 * z, 152 * z);
+  place(fcv, left + 8 * z, top + (H - 16 - FH) * z, 40 * z, FH * z);
   place(hcv, left + hx * z, top + (H - HUD) * z, 256 * z, HUD * z);
   place(edge, left + x * z, top + y * z, VW * z, VH * z);
   $('pl-zoom').textContent = '×' + zoom;
@@ -281,9 +282,9 @@ function drawWide(F) {
   // the screen's window, the flag and the panel, from the frame shown
   const o = new Uint32Array(oimg.data.buffer), f = new Uint32Array(fimg.data.buffer), h = new Uint32Array(himg.data.buffer);
   for (let r = 0; r < 16; r++) for (let c = 0; c < 23; c++) cell(F, 7 + c, 2 + r, o, 184, c * 8, r * 8);
-  for (let r = 0; r < 19; r++) for (let c = 0; c < 5; c++) cell(F, c, r, f, 40, c * 8, r * 8);
+  for (let r = 0; r < 22; r++) for (let c = 0; c < 5; c++) cell(F, c, r, f, 40, c * 8, r * 8);
   for (let r = 0; r < 5; r++) for (let c = 0; c < 32; c++) {
-    if (r === 0 && (c === 5 || c === 6 || c >= 30)) { for (let k = 0; k < 8; k++) h.fill(RGB32[0], k * 256 + c * 8, k * 256 + c * 8 + 8); }
+    if ((r === 0 && (c === 5 || c === 6 || c >= 30)) || (r < 3 && c < 5)) { for (let k = r * 8; k < r * 8 + 8; k++) h.fill(RGB32[0], k * 256 + c * 8, k * 256 + c * 8 + 8); }
     else cell(F, c, 19 + r, h, 256, c * 8, r * 8);
   }
   octx.putImageData(oimg, 0, 0); fctx.putImageData(fimg, 0, 0); hctx.putImageData(himg, 0, 0);
@@ -298,7 +299,7 @@ function drawWide(F) {
   ckey = key; cscr.set(F.screen.subarray(0, 6912));
   cctx.drawImage(wcv, 0, 0);
   cctx.drawImage(ocv, x, y);
-  cctx.drawImage(fcv, hx, H - HUD - 152);
+  cctx.drawImage(fcv, 8, H - 16 - FH);
   cctx.drawImage(hcv, hx, H - HUD);
   wcrt.frame();
 }
