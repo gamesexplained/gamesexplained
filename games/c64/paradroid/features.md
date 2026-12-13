@@ -73,7 +73,7 @@ Found in the code, not in the manual.
 | A disruptor flash can blow up an explosion again and score 100 points for it | traced | `disruptor` (`$231E`): the energy wraps, and the class is read at `$EA40` |
 | The day's scores start at 6809 and 6502 | live | `top_score` (`$E70C`), `worst_score` (`$E710`) |
 | Place 13 of the bridge is always the 999 | live | `build_ship` (`$15E8`), `$041D` |
-| "VERSION 1.0" kept in memory and never printed | confirmed | `str_version` (`$6E90`): the references search finds no reader |
+| "VERSION 1.0" kept in memory and never printed | confirmed | `version_text` (`$6E90`): the references search finds no reader |
 | The robot's side of the transfer aims at rows 5-8 twice as often as the others | traced | `transfer_stick` (`$2109`) |
 | A steep robot shot always shows the up-and-down shape | traced | `aim_shot` (`$34B5`), the second SBC at `$3544` |
 | The last robot loaded onto a deck keeps an old pause timer | traced | `load_deck` (`$1664`), the STA at `$16A7` |

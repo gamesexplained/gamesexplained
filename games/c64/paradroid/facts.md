@@ -272,7 +272,7 @@ the hardware vectors at `$FFFA`-`$FFFF` (`cold_start`).
 | `way_counts`, `way_lists` | `$C800`, `$C810` | waypoints by deck, 3 bytes each |
 | `plan_ptrs` | `$F100` | each deck's plan |
 | `colour_schemes`, `deck_schemes` | `$6A44`, `$F160` | 8 schemes of 12 colours; a scheme for each deck |
-| `effects`, `instruments` | `$C610`, `$EAA0` | 31 effects of 16 bytes; 12 instruments of 8 |
+| `sound_effects`, `instruments` | `$C610`, `$EAA0` | 31 effects of 16 bytes; 12 instruments of 8 |
 
 ## Sound
 
