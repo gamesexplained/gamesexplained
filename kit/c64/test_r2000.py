@@ -106,6 +106,40 @@ class Apply(unittest.TestCase):
         self.assertNotIn(0xC200, [e['arguments'].get('start_address') for e in logged])
         self.assertIn('notes.txt:7: r2000_set_data_type failed', out.getvalue())
 
+    def test_a_batch_with_no_answer_names_its_lines(self):
+        # #1078: the second batch times out; its lines are named, nothing of it is logged, and the
+        # last line confirmed is the first batch's last
+        sent = []
+
+        def make_client(gdir=None):
+            def rpc(method, params=None, notif=False):
+                ask = params['arguments']['calls']
+                sent.append(len(ask))
+                if len(sent) == 2:
+                    raise TimeoutError('timed out')
+                return {'result': text([{'status': 'success', 'result': text('ok')} for c in ask])}
+            return rpc
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, 'game.json').write_text('{}', encoding='utf-8')
+            f = Path(d, 'work', 'notes.txt')
+            os.makedirs(f.parent)
+            f.write_text(ANNOTATIONS, encoding='utf-8')
+            keep, r2000.make_client = r2000.make_client, make_client
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                    r2000.apply(str(f), d, 'agent1.jsonl', batch=4)
+            finally:
+                r2000.make_client = keep
+            logged = Path(d, 'work', 'agent1.jsonl').read_text().splitlines()
+        said = str(stop.exception.code)
+        self.assertEqual(sent, [4, 2])
+        self.assertEqual(len(logged), 4)
+        self.assertIn('the batch of lines 5-7 (2 calls) got no answer', said)
+        self.assertIn('The 4 call(s) before it were applied and logged, the last from line 4', said)
+        self.assertIn('this run sent 4', said)
+        self.assertTrue(r2000.timed_out(r2000.urllib.error.URLError(TimeoutError('timed out'))))
+        self.assertFalse(r2000.timed_out(ConnectionRefusedError()))
+
     def test_a_bad_line_sends_nothing(self):
         with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
             f.write('$C000 init : ok\n$C100-$C1FF Byte\n')

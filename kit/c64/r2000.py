@@ -10,7 +10,7 @@ Usage:
   r2000.py <tool> '<json arguments>'          call one tool
   r2000.py --list                             list tools
   r2000.py --replay <annotations.jsonl>       replay a log into a fresh session
-  r2000.py --apply <file>                     apply a file of annotations, one per line:
+  r2000.py --apply <file> [--batch <n>]       apply a file of annotations, one per line:
       $C000 init_screen : clears the screen and sets the border    a label and a line comment
       $C000 init_screen                        a label alone
       $C000 : clears the screen                a line comment alone
@@ -25,7 +25,10 @@ Usage:
     that names one label at two addresses, or leaves a comment's type to an address that has both
     kinds, sends nothing: the disassembler would refuse the second label and go on with the rest.
     A range typed lo_hi_address whose bytes read as side-by-side pointers, the `address` type,
-    is sent with a warning that names it (#870)
+    is sent with a warning that names it (#870). A batch is 200 calls, or n with --batch. When a
+    batch gets no answer in time, which of its calls took effect is unknown: the run stops and
+    names the batch's lines and the last line confirmed, to be checked against the session
+    before any is sent again (#1078); a smaller batch keeps that stretch short on a busy machine
   r2000.py --seed <codemap.json>              disassemble from every start the code map records
       (kit/c64/codemap.py), 60 a round, until each is inside a code block: regenerator2000 stops
       at an RTS, an RTI or an indirect JMP, and a routine that starts on the next byte is in the
@@ -44,7 +47,7 @@ Calls that come back as an error are not logged, so a replay does not
 reproduce your mistakes. A batch called by name is logged as a whole, so
 check its result; `--apply` logs only the calls of its batches that succeed.
 """
-import json, os, re, sys, urllib.request
+import json, os, re, socket, sys, urllib.error, urllib.request
 
 from kernal import entry_points
 from ports import resolve_ports
@@ -67,6 +70,7 @@ def _port(gdir=None):
 
 
 URL = f"http://127.0.0.1:{_port()}/mcp"
+WAIT = 60       # seconds a call waits for its answer
 
 MUTATING = {"r2000_set_label_name", "r2000_set_comment", "r2000_set_data_type",
             "r2000_disassemble", "r2000_batch_execute", "r2000_toggle_splitter",
@@ -93,7 +97,7 @@ def make_client(gdir=None):
         if session[0]:
             headers["Mcp-Session-Id"] = session[0]
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
-        r = urllib.request.urlopen(req, timeout=60)
+        r = urllib.request.urlopen(req, timeout=WAIT)
         if not session[0]:
             session[0] = dict(r.getheaders()).get("mcp-session-id")
         txt = r.read().decode()
@@ -387,6 +391,25 @@ def split_tables_misread(rpc, calls):
     return out
 
 
+def timed_out(e):
+    """True for a call that got no answer in time, however urllib reports it."""
+    return isinstance(e, (TimeoutError, socket.timeout)) or (
+        isinstance(e, urllib.error.URLError) and isinstance(e.reason, (TimeoutError, socket.timeout)))
+
+
+def unanswered(path, part, confirmed, batch):
+    """What to say when a batch got no answer: its lines, the last line confirmed, what to do."""
+    first, last = part[0][0], part[-1][0]
+    return (f"{path}: the batch of lines {first}-{last} ({len(part)} calls) got no answer within {WAIT} s, so "
+            "which of them the disassembler applied is unknown, and none of them is logged. "
+            + (f"The {confirmed[0]} call(s) before it were applied and logged, the last from line {confirmed[1]}. "
+               if confirmed[0] else "Nothing before it was sent. ")
+            + f"Before sending lines {first}-{last} again, check them against the session: symbols_export.py "
+            "writes what it holds, or ask r2000_get_symbols and r2000_get_comments. Then --apply a file of the "
+            f"lines it lacks. On a busy machine, a smaller --batch (this run sent {batch}) keeps an unanswered "
+            "stretch short.")
+
+
 def apply(path, explicit=None, log=None, batch=200):
     """Send the file's annotations in batches, log each call that succeeds, and return how many
     failed. Nothing is sent when a line does not parse."""
@@ -408,9 +431,15 @@ def apply(path, explicit=None, log=None, batch=200):
     warned = split_tables_misread(rpc, calls)
     for n, msg in warned:
         print(f"{path}:{n}: warning: {msg}")
+    last = None
     for i in range(0, len(calls), batch):
         part = calls[i:i + batch]
-        out = call(rpc, "r2000_batch_execute", {"calls": [c for _, c in part]})
+        try:
+            out = call(rpc, "r2000_batch_execute", {"calls": [c for _, c in part]})
+        except Exception as e:
+            if not timed_out(e):
+                raise
+            sys.exit(unanswered(path, part, (done, last), batch))
         try:
             results = json.loads(out)
         except ValueError:
@@ -421,7 +450,7 @@ def apply(path, explicit=None, log=None, batch=200):
         for (n, c), r in zip(part, results):
             if r.get("status") == "success" and not (r.get("result") or {}).get("isError"):
                 log_call(gdir, c["name"], c["arguments"], log)
-                done += 1
+                done, last = done + 1, n
             else:
                 bad += 1
                 print(f"{path}:{n}: {c['name']} failed: {json.dumps(r.get('error') or r.get('result'))[:200]}")
@@ -492,7 +521,15 @@ def main():
     if argv[0] == "--seed":
         sys.exit(1 if seed(argv[1], explicit, log) else 0)
     if argv[0] == "--apply":
-        sys.exit(1 if apply(argv[1], explicit, log) else 0)
+        batch = 200
+        if "--batch" in argv:
+            try:
+                batch = int(argv[argv.index("--batch") + 1])
+            except (IndexError, ValueError):
+                batch = 0
+            if batch < 1:
+                sys.exit("--batch takes the number of calls to send at a time, 1 or more")
+        sys.exit(1 if apply(argv[1], explicit, log, batch) else 0)
     rpc = make_client(game_dir(explicit))
     if argv[0] == "--list":
         for t in rpc("tools/list", {})["result"]["tools"]:
