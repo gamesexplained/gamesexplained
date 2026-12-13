@@ -28,24 +28,11 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces, and factories on an archipelago that it builds new for every game.</p>
+  <p class="sub">A flight game with a war behind it. While the player flies one sortie at a time, the game runs a war of 64 bases, forces and factories on an archipelago that it builds new for every game. This tab follows the game's own code through it all: the tune and the effects, the code sheet, the islands, the view, the flying, the enemy in the air, the war's turn between sorties and the reports.</p>
 </header>
 <main class="wrap">
-<section id="game">
-  <p class="fig">01 · The game</p>
-  <h2 class="t">One aircraft at a time against half of an archipelago</h2>
-  <p class="lede">The player flies the ATF from a friendly base, attacks the enemy's aircraft and installations, and lands again. After each landing the war moves on by itself, and the reports show what changed.</p>
-  <div class="plate"><div class="at-pics">
-    <figure><img src="reference/title.png" alt="The title screen: ATF in large letters over the menu"><figcaption>The title menu (<code>$6A5B</code>).</figcaption></figure>
-    <figure><img src="reference/flying.png" alt="The cockpit view: the head-up display over green land, the ATF and its shadow, the scanner and the world map"><figcaption>In flight: the view, the scanner and the world map (<code>$805E</code>).</figcaption></figure>
-    <figure><img src="reference/status-report.png" alt="The status report: bars of strength for each kind of target on both sides"><figcaption>The status report after a landing (<code>$7838</code>).</figcaption></figure>
-  </div></div>
-  <p>Digital Integration published ATF in 1988, for the 48K and 128K Spectrum. The whole game is one load. On a 128K the only difference is the sound: the game finds the sound chip and plays its music and effects on it.</p>
-  <p>The war has two sides with 32 objects each: 8 bases, 8 land forces, 8 sea forces, 4 communications bases, and 4 factories. The player has three aircraft (<code>$FF5E</code>), and each crash costs one. The war ends when one side has lost all of its land and sea forces, or when the third aircraft crashes.</p>
-  <p>When one side has won, the last screen grades the victory by how far the winner's strength beats the loser's (<code>$D4A8</code>): MARGINAL by less than 64, STRATEGIC by less than 128, and OVERWHELMING by more. Each side's strength adds up its objects, a little for each one and more for the strong ones.</p>
-</section>
 <section id="music">
-  <p class="fig">02 · Music</p>
+  <p class="fig">01 · Music</p>
   <h2 class="t">Music: the title tune plays only the first time the title appears</h2>
   <p class="lede">The game has one tune. On a 128K it plays on the sound chip in three parts, and on a 48K the beeper plays the melody alone.</p>
   <div class="plate">
@@ -58,7 +45,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>On a 128K a key stops the tune (<code>$E243</code>), and the routine that silences the chip (<code>$E3CE</code>) also tries to clear the tune's flags at <code>$E4BD</code>. At that moment a register still holds the keyboard's rows, so the byte goes into the ROM, where a write changes nothing. The mistake does no harm, because the tune never plays again: from the first sortie on, the view's buffer and the war's working bytes take over the memory that holds the tune and its player.</p>
 </section>
 <section id="sound">
-  <p class="fig">03 · Sound</p>
+  <p class="fig">02 · Sound</p>
   <h2 class="t">Sound: the cannon and a hit play their own code as noise</h2>
   <p class="lede">The game asks for an effect by setting a bit in one byte, <code>$FF58</code>. The interrupt plays the highest one asked for, 50 times a second, on the beeper or on the sound chip.</p>
   <div class="plate">
@@ -69,7 +56,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>Three of the beeper's noises come from bytes that were never meant as sound. The cannon (<code>$CA65</code>) sends bit 4 of 48 bytes to the speaker, starting at its own first instruction, so the noise is the routine's own code. The rasp of a hit (<code>$C9FB</code>) does the same with 24 bytes of its own code, every other frame for 16 frames. The missile (<code>$CA34</code>) mixes the bytes of the Spectrum's ROM into a running value and sends one bit of it to the speaker. Each launch carries on through the ROM from where the last one stopped.</p>
 </section>
 <section id="code">
-  <p class="fig">04 · Before the game</p>
+  <p class="fig">03 · Before the game</p>
   <h2 class="t">The code sheet is worked out by a 16-bit shift register</h2>
   <p class="lede">Before the game starts it asks for a security code. It shows a number from 0 to 500, and the player looks up the answer on a sheet that came in the box.</p>
   <div class="plate">
@@ -81,14 +68,14 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>The question's number comes from the processor's refresh register, which counts up as instructions run. The player has three tries. What happens after the third wrong answer is on the <a href="discoveries.html#wipe">Discoveries</a> tab.</p>
 </section>
 <section id="world">
-  <p class="fig">05 · The world</p>
+  <p class="fig">04 · The world</p>
   <h2 class="t">Every war is fought on a new archipelago</h2>
   <p class="lede">At the start of a war the game builds a world of islands from 96 pieces, places the 64 objects on it at random, and gives half of each kind to the enemy.</p>
   <p>The world is 2,048 units across and 1,024 from top to foot, and it wraps round both ways. It is held as a map of 128 by 64 cells, each sea or one of three kinds of land. The <a href="levels.html">Map</a> tab builds new wars with the game's own routines.</p>
   <p>The enemy's half is chosen by a routine with a bug. It gives the enemy the bases farthest from the player's first base, and it splits every other kind round that kind's own first object (<a href="discoveries.html#enemy-half">Discoveries</a>).</p>
 </section>
 <section id="view">
-  <p class="fig">06 · The view</p>
+  <p class="fig">05 · The view</p>
   <h2 class="t">The landscape is a grid of 40 points that scrolls towards the player</h2>
   <p class="lede">The 3D view shows the ground as five rows of eight points. As the ATF flies, the rows move down the view towards the player. With the terrain lines on, the points are joined into a grid.</p>
   <div class="plate">
@@ -101,7 +88,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>The flight loop (<code>$805E</code>) does not wait for the frame. A pass calls 23 routines and takes as long as they take, usually 4 or 5 frames in flight.</p>
 </section>
 <section id="flight">
-  <p class="fig">07 · Flying</p>
+  <p class="fig">06 · Flying</p>
   <h2 class="t">A load of fuel takes the ATF the same distance at any speed</h2>
   <p class="lede">The fuel burns with the speed, and the ATF covers ground with the speed, so flying slowly makes a sortie longer and leaves the fuel's range as it was.</p>
   <p>Q and A set the thrust, from 0 to 31 (<code>$8E0C</code>). Every fourth pass the speed moves one step towards the thrust, so the ATF takes a while to gather speed. With the undercarriage down, the speed only reaches three quarters of the thrust. Below speed 8 the ATF cannot climb, and it sinks.</p>
@@ -110,7 +97,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>The Maverick missile is locked on to a ground target from the database screen (<code>$A454</code>), and it hits harder the closer to its target it is launched (<code>$A722</code>). A base it hits loses half its strength, or three quarters when the Maverick was launched within 50 units, and seven eighths within 25. Any other target on the ground loses a random amount, more the closer the launch. The ATF's own weapons cannot damage the base it took off from.</p>
 </section>
 <section id="air">
-  <p class="fig">08 · In the air</p>
+  <p class="fig">07 · In the air</p>
   <h2 class="t">Any enemy object within 700 units of the ATF can send an interceptor</h2>
   <p class="lede">The enemy's aircraft come from the objects the enemy holds, and 700 units reach across most of the world, so the more objects the enemy holds, the more interceptors come.</p>
   <div class="plate">
@@ -125,7 +112,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   <p>Damage takes away from four figures that start at 100: power, control, weapons, and defence. When power reaches 0, the ATF crashes. With control at 0, the ATF stops answering the stick and dives.</p>
 </section>
 <section id="war">
-  <p class="fig">09 · Between sorties</p>
+  <p class="fig">08 · Between sorties</p>
   <h2 class="t">The war moves on after every landing, and left alone the player's side loses it</h2>
   <p class="lede">After each landing or crash, the routine at <code>$CCF6</code> runs one turn of the war. Every object grows stronger, the forces move, every object fights, and the factories build. If the player only took off and landed, the enemy would win within a few turns.</p>
   <div class="plate">
@@ -155,7 +142,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   </table>
 </section>
 <section id="reports">
-  <p class="fig">10 · Reports</p>
+  <p class="fig">09 · Reports</p>
   <h2 class="t">The report after a sortie scores the flight by targets and damage together</h2>
   <p class="lede">After each landing or crash the game shows what changed in the war, how the sortie went, and where to find new targets.</p>
   <div class="plate"><div class="at-pics">
@@ -164,6 +151,7 @@ table.at-t td,table.at-t th{border-bottom:1px solid var(--line-soft);padding:6px
   </div></div>
   <p>The war report (<code>$7273</code>) lists the targets the ATF destroyed, both sides' gains and losses in the war's turn, the interceptors shot down, and the ATF's damage, from NONE down to DESTROYED. Then it rates the sortie's PERFORMANCE: the enemy targets destroyed less any friendly ones, plus a quarter of the interceptors shot down, times half the total of the four damage figures. A score of 512 or more is FAIR, 1,024 MODERATE, 1,536 GOOD and 2,048 EXCELLENT, and less is POOR. The rating adds 100 points to the score for POOR, up to 500 for EXCELLENT. An undamaged ATF has figures of 400 in total, so with no interceptors shot down it needs 11 enemy targets for EXCELLENT, and 5 targets with no hits taken is only FAIR.</p>
   <p>The intelligence report (<code>$73CD</code>) picks the nearest enemy target the player does not know of yet, marks it known, and blinks it on the world map. When the player's communications bases are strong, it picks a second one.</p>
+  <p>The player has three aircraft (<code>$FF5E</code>), and each crash costs one. The war ends when one side has lost all of its land and sea forces (<code>$D48C</code>), or when the third aircraft crashes. When one side has won, the last screen grades the victory by how far the winner's strength beats the loser's (<code>$D4A8</code>): MARGINAL by less than 64, STRATEGIC by less than 128, and OVERWHELMING by more. Each side's strength adds up its objects, a little for each one and more for the strong ones.</p>
 </section>
 </main>
 <!-- template-foot -->

@@ -1,7 +1,7 @@
 'use strict';
 // The widgets of How it works, Discoveries, Graphics and Map held to the game's own code. Each page
 // carries the port's groups and port/page/pages.js as blocks; every page's copy of a block must be
-// the same, and the copy in index.html is run here in node beside the game's own routines on the
+// the same, and the copy in how-it-works.html is run here in node beside the game's own routines on the
 // kit's Z80, on the memory listing.json holds (with the ROM's first 4 KB from rom-excerpt.json,
 // which the game reads for its noise).
 // - How it works: the security code for every question from 0 to 500 against the check at $E8FD,
@@ -28,12 +28,12 @@ let fails = 0;
 const fail = (...w) => { fails++; console.log('FAIL', ...w); };
 const ok = (...w) => console.log('ok', ...w);
 
-// every page's port blocks agree, and index.html's are run
-const PAGES = ['index.html', 'discoveries.html', 'graphics.html', 'levels.html'];
+// every page's port blocks agree, and how-it-works.html's are run
+const PAGES = ['how-it-works.html', 'discoveries.html', 'graphics.html', 'levels.html'];
 const names = new Set();
 for (const p of PAGES) for (const m of g.read(p).matchAll(/^\/\* (port\/\S+\.js) \*\/$/gm)) names.add(m[1]);
 for (const n of names) g.sameBlock(n);
-for (const m of g.read('index.html').matchAll(/^\/\* (port\/\S+\.js) \*\/$/gm)) g.run('index.html', m[1], 'ATPort');
+for (const m of g.read('how-it-works.html').matchAll(/^\/\* (port\/\S+\.js) \*\/$/gm)) g.run('how-it-works.html', m[1], 'ATPort');
 const A = globalThis.ATPages;
 const data = (page, id) => JSON.parse(new RegExp('<script type="application/json" id="' + id + '">\\n([^<]*)\\n</script>').exec(g.read(page))[1]);
 const unb64 = s => new Uint8Array(Buffer.from(s, 'base64'));
@@ -94,7 +94,7 @@ function sameEdges(a, b) {
 
 // ---- How it works: the sound effects
 {
-  const noise = unb64(data('index.html', 'at-noise'));
+  const noise = unb64(data('how-it-works.html', 'at-noise'));
   for (const bit of [0x02, 0x04, 0x08, 0x10, 0x20]) {
     for (const chip of [false, true]) {
       const page = A.effect(L, noise, bit, chip);
