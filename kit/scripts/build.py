@@ -1575,14 +1575,31 @@ def listed(p):
 
 
 def bank_parts(P):
-    """The parts that are a cartridge's banks (kit/scripts/parts.py), in order."""
+    """The parts that are banks switched into a window of the CPU's addresses, a cartridge's
+    ROM or the machine's own RAM (kit/scripts/parts.py), in order."""
     return [p for p in P if p.get("bank") is not None]
 
 
+def ram_bank(p):
+    """Whether a bank part is a bank of the machine's own RAM (part.json "memory": "ram"), as
+    on a 128K Spectrum, rather than of a cartridge's ROM."""
+    return p.get("memory") == "ram"
+
+
+def banks_said(b):
+    """The banks of a game as its account counts them: "5 memory banks", "a cartridge of 11
+    banks", or both."""
+    ram = sum(map(ram_bank, b))
+    rom = len(b) - ram
+    s = lambda k: "s" if k != 1 else ""
+    return " and ".join(([f"{ram} memory bank{s(ram)}"] if ram else [])
+                        + ([f"a cartridge of {rom} bank{s(rom)}"] if rom else []))
+
+
 def made_of(P):
-    """How a game of several parts opens its account of itself: a cartridge's banks are
-    counted apart from the parts the machine runs in RAM, and a story apart from the program
-    that reads it."""
+    """How a game of several parts opens its account of itself: its banks are counted apart
+    from the parts the machine runs in RAM, a cartridge's ROM banks apart from the machine's
+    own RAM banks, and a story apart from the program that reads it."""
     b = bank_parts(P)
     v = [p for p in P if p.get("machine")]
     if v and not b:
@@ -1594,8 +1611,9 @@ def made_of(P):
     if not b:
         return f"This game is in {len(P)} parts"
     n = len(P) - len(b)
-    return (f"This game is a cartridge of {len(b)} bank{'s' if len(b) != 1 else ''} and "
-            f"{'one part' if n == 1 else f'{n} parts'} in RAM")
+    if not any(map(ram_bank, b)):
+        return f"This game is {banks_said(b)} and {'one part' if n == 1 else f'{n} parts'} in RAM"
+    return f"This game is {'one part' if n == 1 else f'{n} parts'} and {banks_said(b)}"
 
 
 def span_text(P):
@@ -1638,8 +1656,10 @@ def part_step(P, cur):
     opt = lambda p: f'<option value="{part_page(p)}"{" selected" if p is cur else ""}>{html.escape(p["title"])}</option>'
     cart = bank_parts(shown)
     opts = "".join(opt(p) for p in shown if p not in cart)
-    if cart:
-        opts += '<optgroup label="Cartridge banks">' + "".join(opt(p) for p in cart) + "</optgroup>"
+    for label, group in (("Memory banks", [p for p in cart if ram_bank(p)]),
+                         ("Cartridge banks", [p for p in cart if not ram_bank(p)])):
+        if group:
+            opts += f'<optgroup label="{label}">' + "".join(opt(p) for p in group) + "</optgroup>"
     return ('<div class="pick">' + arrow(shown[i - 1] if i else None, "\u2039", "prev", "Previous")
             + f'<select data-go aria-label="Part of the game">{opts}</select>'
             + arrow(shown[i + 1] if i + 1 < len(shown) else None, "\u203a", "next", "Next") + "</div>")
@@ -1732,9 +1752,13 @@ def game_footprint(P, out, hidden=False):
     else:
         said = (f"{made_of(P)}. The map is of {name}. " if cart else
                 f"{made_of(P)}, and the map is of one of them: {name}. ")
-    if cart:    # the map is the RAM; a bank switched in hides some of it, and is not drawn
-        said += (f"The cartridge's banks, switched in at {span_text(cart)} one at a time, are not on this map, "
+    rom = [p for p in cart if not ram_bank(p)]
+    ram = [p for p in cart if ram_bank(p)]
+    if rom:     # the map is the RAM; a cartridge's bank switched in hides some of it, and is not drawn
+        said += (f"The cartridge's banks, switched in at {span_text(rom)} one at a time, are not on this map, "
                  "though the RAM beneath them is. ")
+    if ram:     # a RAM bank is the RAM there while it is switched in: the map shows one of them
+        said += f"The memory banks, switched in at {span_text(ram)} one at a time, are not on this map. "
     if not hidden:
         said += f'The <a href="{part_page(root)}">Source tab</a> has the listing of each part that has one.'
     return totals, f'<p class="mute" style="margin-top:12px">{said}</p>', span

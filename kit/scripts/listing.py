@@ -43,7 +43,7 @@ An address where only the chips answer (the platform's "io_only" ranges:
 on the BBC Micro, $FC00-$FEFF) has one meaning, and an operand there
 always gets the register's name, whatever code holds it.
 
-A game whose cartridge switches banks has a part for each bank
+A game whose cartridge or 128K machine switches banks has a part for each bank
 (kit/scripts/parts.py), built from the bank's own image (on the C64, its
 work/bank.crt), and the data in it that the ledger does not count is named
 as for a hand-over. Code in a RAM part that reads a bank where it is, with
@@ -731,7 +731,7 @@ def main():
     have = bytearray(b"\x01" * SIZE)      # a snapshot gives every byte; a rebuild only the listing's
     if rebuild:
         ram, have = image_from_records(gdir, SIZE), held_by_records(gdir, SIZE)
-    elif bank is not None:      # a bank of a cartridge: its bytes are all loaded with the game, as at a hand-over
+    elif bank is not None:      # a bank of a cartridge or of a 128K machine's RAM: its bytes are all loaded with the game, as at a hand-over
         ram = snap.read(vsf, bank=bank)
         entry = ram
     elif virtual:               # a story: the file the interpreter reads, whole, every byte the game's
