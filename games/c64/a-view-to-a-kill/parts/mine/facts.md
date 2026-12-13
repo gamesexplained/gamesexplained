@@ -80,10 +80,10 @@ Fire opens the item list (`item_menu`, `$2E80`) and then the words
 DOWN, PAUSE, ABORT. EXAMINE finds an object at Bond's feet or just ahead
 (`$36F6`).
 
-- Explosive and detonator: the explosive marks a rock fall within -8 to
-  +5 tiles (`$3827`); the detonator removes it with a shake and a flash
+- Dynamite and lighter: the dynamite marks a rock fall within -8 to
+  +5 tiles (`$3827`); the lighter removes it with a shake and a flash
   (`$39E0`, `$1170`). Blasting rock fall 3 frees May Day (`$3E00`).
-- A lever reverses the conveyor belts (`$3A0D`), which carry Bond
+- The conveyor handle reverses the conveyor belts (`$3A0D`), which carry Bond
   (`$1900`, `$2CA3`).
 - Planks bridge one gap, always the same one (`$3970`, `$8656`); a rope
   hangs from Bond's tile (`$38D8`).
@@ -99,7 +99,7 @@ DOWN, PAUSE, ABORT. EXAMINE finds an object at Bond's feet or just ahead
   (`$389C`-`$38D3`), and only in the right half of the mine above row `$55`
   (`$389E`-`$38A8`).
   Each is stored at `$1B73` + the count (`$1B78`).
-- The key item (object 50) can be taken only with four winch parts and
+- The detonator (object 50) can be taken only with four winch parts and
   five digits (`$375B`).
 - `end_check` (`$25E0`) runs when Bond reaches map column `$15` carrying it.
   It compares the five digits with 6, 7, 1, 3, 4 (`$26F0`) and then reads

@@ -44,8 +44,8 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   screen. RESTORE is not set up in this part: the only writes to `$0318`
   are in loader leftovers at `$095E`.
 - Room 76 is reached only through room 75's right doorway, which only
-  `use_kit` (`$8356`) opens: item 54 used in room `$4B` with all six kit
-  pieces found (`$1B58` = 6, counted at `$850C`).
+  `use_code_holder` (`$8356`) opens: the code holder (item 54) used in room `$4B` with all six code
+  numbers found (`$1B58` = 6, counted at `$850C`).
 - A burning current room also reaches the test: the `BNE` at `$706B` lands
   in the middle of the `BNE` at `$708F`, and the CPU runs `ORA $57AD`, the
   undocumented `SLO $0BF0,Y` (a write to `$0BFC`), then `LDA $1BA0`.
@@ -91,7 +91,7 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
 - USE jumps through 24 handlers (table `$7CA6`, a self-modified `JMP` at
   `$7CA4`): buckets are filled at the vending machine in room 21 and thrown to hold the fire back
   (a 6-pass delay, `$84D6`); keys open doors between room pairs (`$7F47`,
-  `$7F7C`); a tool forces doors and uses up an item (`$8287`); openers
+  `$7F7C`); the gun forces doors and uses up a bullet (`$8287`); cupboard keys
   reveal items (`$8200`; keys 41 and 42 reveal none and write their room
   number to stray addresses instead); energy items set an energy byte that nothing
   reads; exchange items turn into energy items in two rooms (`$83FA`).
@@ -106,7 +106,7 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   blinks the burning windows (`$6A20`, `$6BC0`), and a thermometer shows the
   current room (`$69E0`).
 - There is no energy gauge. `$1B5B` (Bond) and `$1B5C` (Stacey) are set to
-  42 at the start (`$8691`) and by the energy items (`use_energy`, `$83DD`;
+  42 at the start (`$8691`) and by the energy items (`use_drink`, `$83DD`;
   `word_give`, `$8476`), and nothing reads them. The figures at
   `$89E0`-`$8B98` are never shown.
 - The clock starts at 10 00 00 (`$86DA`) and counts a second every 60
@@ -136,6 +136,6 @@ tune is the intro's too. `read_joystick` (`$4700`) is the mine's `$17A0`,
 ## Open
 
 - `AND $03E9,Y` at `$95AD` reads a screen cell; `AND #` was probably meant.
-- Items 41 and 42 in `use_opener` take their store addresses from
-  `use_tool`'s code (`$8287`, `$828F`).
+- Items 41 and 42 in `use_cupboard_key` take their store addresses from
+  `use_gun`'s code (`$8287`, `$828F`).
 - What door codes 1, 2, 3, 5 and 7 look like: the code draws only 0 and 6.
