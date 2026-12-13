@@ -53,7 +53,7 @@ Sources, read on 3 December 2026:
 | An alarm, its sign a kettle that whistles and steams | live | alarm_key $06CA flips it; show_end $019D rings it for a minute: a buzz (buzz $049C) and the steam (lcd_04 bit 3) each second |
 | Game A with three pieces of food, Game B with four | live | game_key $06C0, new_screen $030D; col_step $0580 passes column 4 over in Game A |
 | The chef moves left and right under four columns | live | read_pad $00C0, move_left $00E2, move_right $00EB |
-| A food hit on the pan flies up and comes down again | live | catch_check $028C, flip1-flip4, col1_step-col4_step; at the top it turns down, lower down at random's word |
+| A food hit on the pan flies up and comes down again | live | catch_check $028C, flip_food1-flip_food4, col1_step-col4_step; at the top it turns down, lower down at coin_flip's word |
 | One point for each hit | live | catch_point $0240 |
 | A food on the floor is taken by a mouse, a miss | live | the column steps put it to the column's mouse; miss_run $0200 runs the mice to the right and counts the miss |
 | Three misses end the game | live | miss_run $022B |
@@ -68,8 +68,8 @@ Sources, read on 3 December 2026:
 - The columns take turns in the order 1, 3, 2, 4, one column a step, so
   a food in Game B moves once in four steps and in Game A once in three:
   at the same period it moves three quarters as often (col_step, $0580).
-- random's C, which turns a rising food down and sets the cat, follows
-  a counter alone: three calls in eight, in a fixed order (random,
+- coin_flip's C, which turns a rising food down and sets the cat, follows
+  a counter alone: three calls in eight, in a fixed order (coin_flip,
   $0440).
 - A food that lands on the pan in the same step the chef is under it
   waits a step before it is flipped (catch_ok, $03EF).

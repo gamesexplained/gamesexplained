@@ -38,11 +38,11 @@ December 2026, with the scripts in `work/tools/` (not committed).
 |---|---|
 | The screen's segment cells | H2: lcd_04 ($04), lcd_08-lcd_0C ($08-$0C); H1: lcd_14 ($14), lcd_18-lcd_1C ($18-$1C); the digits digit_4-digit_6 ($05-$07), with extra segments in flags_3A bit 2 (the colon), xseg_5 ($15) and xseg_6 ($16) bit 0 |
 | The period and the wait | period_lo, period_hi ($00, $01); wait_lo, wait_hi ($10, $11) |
-| The time and the alarm | time ($24-$29, hours' tens with PM in bit 1, to seconds' units); alarm ($34-$37) |
+| The time and the alarm | time_of_day ($24-$29, hours' tens with PM in bit 1, to seconds' units); alarm_time ($34-$37) |
 | The best scores | best_a ($20-$22), best_b ($30-$32) |
-| The score and the misses | score ($40-$42); misses ($3C) |
-| The food | column ($2A), the next column to move; going_up ($2B), one bit a column |
-| Random | rand ($2C) |
+| The score and the misses | game_score ($40-$42); miss_count ($3C) |
+| The food | next_column ($2A), the next column to move; going_up ($2B), one bit a column |
+| Random | rand_state ($2C) |
 | The bonus | bonus_count ($33) |
 | Flags | flags_38-flags_3B ($38-$3B), flags_4A ($4A); idle_mins ($49) |
 
@@ -53,9 +53,9 @@ December 2026, with the scripts in `work/tools/` (not committed).
   $0580-$0697), up or down by its bit of going_up. The turns go column
   1, 3, 2, 4 (col_step, $0580: column 0, 1, 2, 3). Game A has three
   foods and passes column 4's turn over at once ($058A). *Live*: the
-  step log shows each column moving at its value of column.
-- Going up, a food at the top turns down; lower down, random's C turns
-  it down. random's C follows rand alone, from 0 set at 3 calls in 8 in
+  step log shows each column moving at its value of next_column.
+- Going up, a food at the top turns down; lower down, coin_flip's C turns
+  it down. coin_flip's C follows rand_state alone, from 0 set at 3 calls in 8 in
   the order 0, 0, 1, 0, 0, 1, 0, 1. *Live*.
 - Going down, a food on the pan goes to its column's mouse: a miss
   ($05BA and the like, to miss_begins $001C).
@@ -66,8 +66,8 @@ December 2026, with the scripts in `work/tools/` (not committed).
   it and was flipped at the next step, 4.23 s. In the clock's demo
   catch_ok answers a catch before it compares, so the demo's chef
   never waits the extra step.
-- The cat ($0698): in a game when column is 2, and in the demo at each
-  step, random's C holds the fork out (clear) or draws the head alone
+- The cat ($0698): in a game when next_column is 2, and in the demo at each
+  step, coin_flip's C holds the fork out (clear) or draws the head alone
   (set). While the fork is out, column 1's food at place 3 stays there
   (col1_step), is turned to fall, and its turn is passed over when it is
   next (cat_step, $06B4).
@@ -90,7 +90,7 @@ December 2026, with the scripts in `work/tools/` (not committed).
 - A point for each catch (catch_point, $0240), in decimal; the best of
   the game is copied from the score when the score passes it
   (best_check, $052D).
-- A miss: after a wait of half a second (delay $012D, *live* 8,817
+- A miss: after a wait of half a second (half_second_wait $012D, *live* 8,817
   cycles) the mice run right one place a round, beeping, about 0.18 s
   a round, and the miss is counted when the far-right mouse is reached
   (miss_run, $0200); the third ends the game. The
@@ -129,10 +129,10 @@ December 2026, with the scripts in `work/tools/` (not committed).
 
 ## Sound
 
-- One pin, R1, moved by ATR: the step's click (click, $0235, 48 edges in
+- One pin, R1, moved by ATR: the step's click (step_click, $0235, 48 edges in
   202 cycles), the catch's beep (tone_short, $0484: 1,024 Hz, 1,044
   cycles), the misses' and mice's beep (tone_long, $0480: about 819 Hz,
-  2,598 cycles) and the alarm's buzz (buzz, $049C, 2,048 Hz). *Live*.
+  2,598 cycles) and the alarm's buzz (alarm_buzz, $049C, 2,048 Hz). *Live*.
 
 ## The listing's error rate
 
