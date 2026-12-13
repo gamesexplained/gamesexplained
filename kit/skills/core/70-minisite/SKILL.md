@@ -66,7 +66,8 @@ Every `$XXXX` inside a `<code>` element on any tab becomes a link into the
 Source tab, so write addresses in code spans and the evidence links itself.
 A value in hex that is no address, a sound's frequency say, is written
 `<code data-nolink>$1414</code>`, or it links to whatever the listing
-holds at that address.
+holds at that address. A chip that links is dark and one that does not is
+light, so the reader can tell the two apart.
 One the listing holds no record of (a chip register, a stretch the coverage
 leaves out, another part's address) opens the Source tab on a note saying
 so. `build.py --addresses` lists them page by page: a chip register can

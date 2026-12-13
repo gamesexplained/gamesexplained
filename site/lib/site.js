@@ -307,7 +307,8 @@
       if(document.readyState==='complete') start(); else addEventListener('load',start);
     }
   })();
-  if(document.body.dataset.nolink||document.querySelector('.gametabs[data-nolink]')) return;   /* a game with no listing has no Source page */
+  var linked=function(){ document.documentElement.classList.add('ge-linked'); };   /* site.css: from here a chip that is no link is light */
+  if(document.body.dataset.nolink||document.querySelector('.gametabs[data-nolink]')){ linked(); return; }   /* a game with no listing has no Source page */
   document.querySelectorAll('code').forEach(function(c){
     if(c.closest('a')||c.closest('pre')||c.children.length||c.hasAttribute('data-nolink')) return;   /* data-nolink: a value, not an address */
     var t=c.textContent, m=/^\$([0-9A-Fa-f]{4,5})$/.exec(t.trim());
@@ -319,4 +320,5 @@
     a.dataset.auto='';   /* not in the source: the page editor leaves it out of what it saves */
     c.textContent=''; c.appendChild(a);
   });
+  linked();
 })();
