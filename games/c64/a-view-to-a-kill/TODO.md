@@ -35,7 +35,6 @@ unorig went through every tab, page by page, with the agent; `copy` is
   corridor and near the right edge the match to the map is unsure and the
   model fills the walk. Whether a plank is ever needed is not known: the
   recorded play never lays one.
-- Why Paris's map ovals do not sit on May Day's landing points.
 - Which release the cracked copy came from: its credits, Paris damage
   limit, music tempo, City Hall gauge and mine pace all differ from this
   disk.
