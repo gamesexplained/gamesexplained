@@ -22,7 +22,9 @@ Usage:
                                              snapshot, bank-0N, titled "Bank N", seen by the RAM
                                              part <id>, and in each one's work/ a copy of the
                                              snapshot, entry.sna, to build the bank's listing
-                                             from (listing.py reads its "bank" from part.json).
+                                             from (listing.py reads its "bank" from part.json),
+                                             and "memory": "ram", so the site calls the parts
+                                             memory banks rather than a cartridge's.
                                              Run it again in a new clone: it writes the work/
                                              files the clone lacks.
 """
@@ -78,7 +80,7 @@ def make_parts(gdir, path, seen_by):
                 P.add(gdir, pid, title=f"Bank {n}")
             own = json.load(open(f))
             out = {"title": own["title"], "order": own["order"], "kind": "bank", "bank": n, "seen_by": seen_by,
-                   "window": [["$C000", "$FFFF"]]}
+                   "window": [["$C000", "$FFFF"]], "memory": "ram"}
             out.update({k: v for k, v in own.items() if k not in out})
             v = blank(b["banks"][n])
             if v is not None:          # a bank of one value throughout holds nothing to explain

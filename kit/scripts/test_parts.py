@@ -475,9 +475,12 @@ class Parts(unittest.TestCase):
             f.write_text(json.dumps(bank))
             b0 = next(p for p in P.parts(str(g)) if p['id'] == 'bank-00')
             self.assertEqual((b0['bank'], b0['over'], P.ranges(b0)), (0, 'engine', [(0x8000, 0x9FFF)]))
+            self.assertEqual(b0['memory'], 'rom')     # a bank that does not say is a cartridge's
             self.assertFalse(any(lo <= 0x8010 <= hi for lo, hi, _ in P.load_game(str(g / 'parts' / 'engine'))['elsewhere']))
             for wrong, says in ((dict(bank, over='engine'), 'is a bank, so "over"'),
                                 ({k: v for k, v in bank.items() if k != 'window'}, 'has no "window"'),
+                                (dict(bank, memory='flash'), 'a bank\'s "memory" is "ram"'),
+                                (dict(own, memory='ram'), 'which only a bank or a virtual'),
                                 (dict(own, bank=0, window=[['$8000', '$9FFF']]), 'which only a bank or a virtual'),
                                 (dict(own, kind='overlay'), '"kind" is "load", "bank" or "virtual"'),
                                 # a virtual address space, a story the game reads from its disk, lies over no
