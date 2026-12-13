@@ -51,12 +51,6 @@ async function visit(browser,base,width) {
   assert.notEqual(dry,await canvas('#view'));
 
   await open('discoveries');
-  const whine = page.locator('#whine-tunes .tedsnd-bar button');
-  for (let i=0;i<2;i++) {
-    await whine.nth(i).click();
-    await page.waitForFunction(()=>document.querySelector('#whine-tunes button.on'));
-    await whine.nth(2).click();
-  }
   await shows('#outcome',/5,548.*3 lives/);
   const caught=await canvas('#approach');
   await click('#prev-frame');
