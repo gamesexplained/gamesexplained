@@ -68,3 +68,11 @@ stays a lead (only the runway light was seen cut in saved play).
 inside an `&&` chain and its exit code was lost; the next commit fixed
 it. `rom-excerpt.json`'s reason named the engine for the ROM noise until
 the sound was read properly.
+
+**13 December 2026.** The writer of the Overview tab noticed that the
+comment at `$D249` named the passability tables the wrong way round.
+The code at `$CFC4` takes `$D283` (1, 0, 0, 0: the sea only) for a kind
+below `$11`, a sea force, and `$D27F` (0, 1, 1, 1: land only) for a land
+force, as `move_cost` at `$D234` does with the terrain costs. The
+comment was corrected in the control file and the listing rebuilt; the
+port already read the tables the right way.
