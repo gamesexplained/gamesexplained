@@ -85,14 +85,14 @@ sup.fn + sup.fn::before{content:","}
 <section id="words">
   <p class="fig">01 · The level skips</p>
   <h2 class="t">SUEDEHEAD and DISAPPOINTED</h2>
-  <p>Typed on level one's title screen, SUEDEHEAD loads level two and starts it, as if stage three had just been finished. DISAPPOINTED, on level two's title, does the same for level three. The title code waits for each letter in turn (<span data-part="level-1"><code>$F69E</code></span>), and any other key starts the count again. The score is cleared, so the skip is no help with the high-score table.</p>
+  <p>Typed on level one's title screen, SUEDEHEAD loads level two and starts it, as if stage three had just been finished. DISAPPOINTED, on level two's title, does the same for level three. The title code waits for each letter in turn (<span data-part="level-1"><code>cheat_check</code></span>), and any other key starts the count again. The score is cleared, so the skip is no help with the high-score table.</p>
   <p>Other cheats printed for RoboCop do not fit this disk. Holding F, G, H, and J with left or right to fly cannot work here, because the only keys the three loads read are space, RUN/STOP, and the letters of the two words. The POKEs for endless time and power point into the middle of other routines in this version: <code>44179</code> is <span data-part="level-1"><code>$AC93</code></span>, part way through the clock's set-up. They belong to another release.</p>
 </section>
 
 <section id="scores">
   <p class="fig">02 · The high scores</p>
   <h2 class="t">ALIENATION, ANGST, MISERY</h2>
-  <p>The high-score table the game ships with (<span data-part="resident"><code>$0E40</code></span>) has eight entries, all of 4,000 points, named ALIENATION, ANGST, MISERY, FRUSTRATION, TORMENT, DESPAIR, a row of dots, and HAVE A NICE DAY.</p>
+  <p>The high-score table the game ships with (<span data-part="resident"><code>high_scores</code></span>) has eight entries, all of 4,000 points, named ALIENATION, ANGST, MISERY, FRUSTRATION, TORMENT, DESPAIR, a row of dots, and HAVE A NICE DAY.</p>
 </section>
 
 <section id="fire-bug">
@@ -110,17 +110,17 @@ sup.fn + sup.fn::before{content:","}
     <div class="plate"><img class="ft-px" src="reference/disk-b-stage7.png" width="384" height="247" alt="Stage seven from the second disk: a screen of broken shapes"><p class="cap"><b>Second disk.</b> The same stage, started the same way.</p></div>
   </div>
   <p>The reason is in where stage seven's tiles live. Level two's files do not contain them. They come with level one, in LOAD1, and sit at <span data-part="resident"><code>$C400</code></span> all through level one, in memory no level loads over, until stage seven reads them. The second disk's LOAD1 has other bytes at <code>$C400</code>, but its level two still reads stage seven's tiles from there, so the stage is built from the wrong data.</p>
-  <p>The second disk's LOAD1 also lacks 18 bytes that the first has. On the first disk, the title screen points the NMI vector at a handler that only acknowledges CIA 2 (<span data-part="level-1"><code>$85E7</code></span>), which stops the RESTORE key from breaking into the game. The second disk leaves both out. Its level files have rewritten and extra routines as well.</p>
+  <p>The second disk's LOAD1 also lacks 18 bytes that the first has. On the first disk, the title screen points the NMI vector at a handler that only acknowledges CIA 2 (<span data-part="level-1"><code>nmi_ignore</code></span>), which stops the RESTORE key from breaking into the game. The second disk leaves both out. Its level files have rewritten and extra routines as well.</p>
 </section>
 
 <section id="stairs">
   <p class="fig">05 · Left behind</p>
   <h2 class="t">Stair code with no stairs</h2>
-  <p>Level three carries level two's code for climbing stairs, including the test for a stair character next to RoboCop's feet, but no instruction in level three reaches it (<span data-part="level-3"><code>$9371</code></span>). Stage eight has no stairs.</p>
+  <p>Level three carries level two's code for climbing stairs, including the test for a stair character next to RoboCop's feet, but no instruction in level three reaches it (<span data-part="level-3"><code>stairs_right_unused</code></span>). Stage eight has no stairs.</p>
   <p>Other code and data were left in the files without being used:</p>
   <ul>
     <li>A tune that no code plays, and its instruments, at <span data-part="resident"><code>$BBCC</code></span>.</li>
-    <li>A routine that reads a hexadecimal number from text (<span data-part="resident"><code>$CD50</code></span>), from the tool the game was developed with.</li>
+    <li>A routine that reads a hexadecimal number from text (<span data-part="resident"><code>leftover_hex_parse</code></span>), from the tool the game was developed with.</li>
     <li>Pages of alternating <code>$00</code> and <code>$FF</code> bytes, the pattern a C64's memory holds when it is switched on, saved into the files with the rest.</li>
     <li>Sound effects 10, 12, and 13, which no routine asks for; effect 13 would never end if one did (<a href="music.html#effects">Music</a>).</li>
     <li>The photofit's tune, tune 2, in all three levels' tune tables, though only level two plays it (<a href="music.html#music">Music</a>).</li>
@@ -137,7 +137,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="speech">
   <p class="fig">07 · Speech</p>
   <h2 class="t">"RoboCop", through the volume register</h2>
-  <p>After fire is pressed on the title screen, a voice says "RoboCop". The sound chip has no way to play a recording, but its master volume can be changed thousands of times a second, and each change moves the output a little. The game stops the music and writes four-bit samples straight to the volume register, <code>$D418</code>, in a timed loop (<span data-part="level-1"><code>$EC93</code></span>). Level three uses the same method when RoboCop dies (<span data-part="level-3"><code>$EB99</code></span>).</p>
+  <p>After fire is pressed on the title screen, a voice says "RoboCop". The sound chip has no way to play a recording, but its master volume can be changed thousands of times a second, and each change moves the output a little. The game stops the music and writes four-bit samples straight to the volume register, <code>$D418</code>, in a timed loop (<span data-part="level-1"><code>speech_sample</code></span>). Level three uses the same method when RoboCop dies (<span data-part="level-3"><code>$EB99</code></span>).</p>
 </section>
 </main>
 
