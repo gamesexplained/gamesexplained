@@ -144,19 +144,23 @@ globalThis.Spectrum = (function () {
     while (lo < hi) { const m = (lo + hi) >> 1; if (ends[m] <= t) lo = m + 1; else hi = m; }
     return lo;
   }
-  // Which of its two colours the border shows at time t, 0 or 1: the loader turns it over at every
-  // edge of the signal, so each pulse draws a band across the border.
-  function stripe(bytes, ends, bit0, bit1, t) {
+  // How many edges of the signal have passed at time t, from the start of the first byte: the
+  // loader changes the border's colour at every one, so each pulse draws a band across the border.
+  // 16 for every byte once the picture is in.
+  function edgeAt(bytes, ends, bit0, bit1, t) {
     const k = bytesIn(ends, t);
-    if (k >= bytes.length) return 0;
+    if (k >= bytes.length) return bytes.length * 16;
     let at = k ? ends[k - 1] : 0, e = 0;
     for (; e < 16; e++) {
       const p = (bytes[k] >> (7 - (e >> 1))) & 1 ? bit1 : bit0;
       if (at + p > t) break;
       at += p;
     }
-    return e & 1;
+    return k * 16 + e;
   }
+  // Which of two colours the border shows at time t, 0 or 1, for a loader that turns it over at
+  // every edge, as the ROM's does.
+  function stripe(bytes, ends, bit0, bit1, t) { return edgeAt(bytes, ends, bit0, bit1, t) & 1; }
   // The screen with the first n bytes of the picture in, over what it held before. A range of held,
   // [from, to), stays as it was before until its last byte is in: a loader can keep a block off the
   // screen and put it up whole.
@@ -167,7 +171,9 @@ globalThis.Spectrum = (function () {
     return ram;
   }
   // The frame t T-states into the load, as RGBA pixels: the screen as far as it has got, and, while
-  // bytes are still coming, the border striped in `stripes`, its two colours. A frame lasts 69,888
+  // bytes are still coming, the border striped in `stripes`, the colours the loader steps through,
+  // one an edge of the signal: two for one that turns the border over, as the ROM's does ([1, 6]
+  // is blue and yellow), or as many as it has, such as all eight in turn. A frame lasts 69,888
   // T-states and a line 224; the screen's first line is the frame's 64th, and a pixel is half a
   // T-state. Once the picture is in the border is `borderColour`. tape is the picture's bytes as the
   // tape holds them, when the loader turns each into another as it stores it: their bits time the
@@ -180,7 +186,8 @@ globalThis.Spectrum = (function () {
       const line = frame + (64 - border + y) * 224, inside = y >= border && y < border + 192;
       for (let x = 0; x < width; x++) {
         if (inside && x === border) x += 256;
-        const v = RGB[stripes[stripe(tape || picture, ends, bit0, bit1, line + (x - border) / 2)] & 7], o = (y * width + x) * 4;
+        const e = edgeAt(tape || picture, ends, bit0, bit1, line + (x - border) / 2);
+        const v = RGB[stripes[e % stripes.length] & 7], o = (y * width + x) * 4;
         data[o] = v[0]; data[o + 1] = v[1]; data[o + 2] = v[2];
       }
     }
@@ -239,7 +246,7 @@ globalThis.Spectrum = (function () {
 
   const hex = (n, w = 4) => '$' + n.toString(16).toUpperCase().padStart(w, '0');
   return { PAL, load, bitmapAddr, pixel, attr, colour, drawScreen, screenPixels, paintScreen, drawCharset, hex,
-           tapeTimes, bytesIn, stripe, partLoaded, loadingPixels, loadingPlayer, unbase64 };
+           tapeTimes, bytesIn, edgeAt, stripe, partLoaded, loadingPixels, loadingPlayer, unbase64 };
 })();
 
 // The Spectrum's names for the footprint categories; the drawing is makeMemMap in memmap.js.
