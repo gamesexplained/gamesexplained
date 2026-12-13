@@ -1,6 +1,6 @@
 'use strict';
 // Drives the Carrier Command pages other than Play in Chromium, at a desktop and a phone width,
-// and checks that each widget draws and answers: the Overview's tape load, the repairs on How it
+// and checks that each widget draws and answers: the tape load and the repairs on How it
 // works, the language menu on Discoveries and the starts on the Map. The Play tab has its own
 // checks in port/test/.
 const assert = require('assert');
@@ -21,15 +21,17 @@ const lit = px => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] 
       watchErrors(page, base, errors);
       const go = async p => { await page.goto(`${base}/spectrum/carrier-command/${p}`, { waitUntil: 'load' }); await page.waitForTimeout(800); };
 
-      // Overview: the tape load draws the 128's screen and its border stripes once Load is pressed
-      await go('index.html');
+      // How it works: the tape load comes first, and draws the 128's screen and its border stripes
+      // once Load is pressed
+      await go('how-it-works.html');
+      assert.strictEqual(await page.locator('main section').first().getAttribute('id'), 'tape-load', 'the tape load is the first section of How it works');
+      assert.strictEqual(await page.locator('#tl-cv').count(), 1, 'one tape load on How it works');
       await page.locator('#tl-snd').click();               // sound off: the check needs no audio
       await page.locator('#tl-go').click();
       await page.waitForTimeout(3000);
       assert(lit(await pixels(page, '#tl-cv')) > 2000, `the tape load draws the screen (${width} px)`);
 
       // How it works: the repairs start damaged, and one repair names the system it mended
-      await go('how-it-works.html');
       await page.locator('#cc-rep-one').click();
       assert.match(await page.locator('#cc-rep-stat').textContent(), /^Repair 1, about/, 'one repair is made');
       assert.match(await page.locator('#cc-rep-order').textContent(), /^The repair so far: /, 'the order of the repairs shows');
@@ -57,6 +59,6 @@ const lit = px => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] 
       assert.deepStrictEqual(errors, [], `no errors at ${width} px`);
       await page.close();
     }
-    console.log('ok: the Overview\'s tape load, the repairs, the language menu, the Map\'s starts and the loading picture at 1280 and 390 px');
+    console.log('ok: the tape load first on How it works, the repairs, the language menu, the Map\'s starts and the loading picture at 1280 and 390 px');
   } finally { await stop(); }
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
