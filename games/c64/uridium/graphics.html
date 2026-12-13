@@ -97,11 +97,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <h3>The Manta and its shadow</h3>
       <p>The Manta has 46 frames: a roll facing right (<code>$40</code>-<code>$4F</code>), a roll facing left (<code>$50</code>-<code>$5F</code>) and the end-on frames of a half-loop (<code>$60</code>-<code>$6D</code>). <code>manta_animate</code> plays its twelve manoeuvres from the tables at <code>$31E2</code>, a frame every other game frame; here they play in turn. The shadow is sprite 7, the Manta's frame plus <code>$30</code> in dark grey, moved right by the Manta's height and down by half of it, so it drops away as a half-loop climbs.</p>
       <div class="gx-tiles" id="gx-manta"></div>
-      <p>The shadows' shapes are not in the game's file. <code>thicken_shapes</code> (<code>$25E5</code>) builds all 46 from the Manta's frames at every restart: any pair of pixels with one bit set gets both, which turns the multicolour Manta into a solid hires outline.</p>
+      <p>The shadows' shapes are not in the game's file. <code>thicken_shapes</code> builds all 46 from the Manta's frames at every restart: any pair of pixels with one bit set gets both, which turns the multicolour Manta into a solid hires outline.</p>
     </div>
     <div class="gx-group">
       <h3>The launch</h3>
-      <p>Before each life the Manta turns through its right-facing roll, one frame a frame, until fire is pressed or 65 frames have passed (<code>$0CB4</code>). Then <code>launch_sequence</code> (<code>$2839</code>) puts up the transporter, six multicolour pieces in two rows, with a door of bars at its front. The door opens a shape every three frames, then the Manta takes its place and slides out a pixel every two frames, and the transporter falls away to the left, faster as it goes.</p>
+      <p>Before each life the Manta turns through its right-facing roll, one frame a frame, until fire is pressed or 65 frames have passed (<code>$0CB4</code>). Then <code>launch_sequence</code> puts up the transporter, six multicolour pieces in two rows, with a door of bars at its front. The door opens a shape every three frames, then the Manta takes its place and slides out a pixel every two frames, and the transporter falls away to the left, faster as it goes.</p>
       <div class="gx-tiles" id="gx-launch"></div>
     </div>
     <div class="gx-group">
@@ -111,12 +111,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <div class="gx-group">
       <h3>Bullets, mines and explosions</h3>
-      <p>The fighters' bullets are six shapes, picked by the wave's type (<code>type_bullet</code>, <code>$3723</code>). A shot-down fighter, a bullet at the end of its life and a burst mine all become the same explosion, <code>$14</code> to <code>$1D</code> a step every other frame (<code>explosion_move</code>, <code>$1C37</code>). A homing mine runs the same shapes backwards as it materialises, a step every fourth frame, and then flies as the cross <code>$11</code> (<code>mine_appear</code>, <code>mine_move</code>). None of these sets a colour: <code>sprite_put</code> writes only the shape and the place, so each takes the colour its sprite last had, which in play is the fighter colour the wave gave it.</p>
+      <p>The fighters' bullets are six shapes, picked by the wave's type (<code>type_bullet</code>). A shot-down fighter, a bullet at the end of its life and a burst mine all become the same explosion, <code>$14</code> to <code>$1D</code> a step every other frame (<code>explosion_move</code>). A homing mine runs the same shapes backwards as it materialises, a step every fourth frame, and then flies as the cross <code>$11</code> (<code>mine_appear</code>, <code>mine_move</code>). None of these sets a colour: <code>sprite_put</code> writes only the shape and the place, so each takes the colour its sprite last had, which in play is the fighter colour the wave gave it.</p>
       <div class="gx-tiles" id="gx-shots"></div>
     </div>
     <div class="gx-group">
       <h3>The Manta destroyed</h3>
-      <p><code>manta_explodes</code> (<code>$245B</code>) turns the Manta's sprite into a fireball, <code>$30</code>, in yellow with orange and black. Every three frames it throws one more of the eight sprites out from the fireball at a random offset, and steps every sprite on one shape until each has gone past <code>$3A</code>.</p>
+      <p><code>manta_explodes</code> turns the Manta's sprite into a fireball, <code>$30</code>, in yellow with orange and black. Every three frames it throws one more of the eight sprites out from the fireball at a random offset, and steps every sprite on one shape until each has gone past <code>$3A</code>.</p>
       <div class="gx-tiles" id="gx-boom"></div>
     </div>
     <p class="cap" id="gx-cap"></p>
@@ -135,7 +135,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <div class="ur-scroll"><canvas id="gx-chars" class="gx-cv" width="576" height="288"></canvas></div>
     <p class="gx-out" id="gx-cout">Point at a character to see its code.</p>
-    <p class="cap">The fixed half from <code>$7800</code>; the level's half copied to <code>$7C00</code> by <code>copy_tile_set</code> (<code>$1A54</code>) from <code>$D400</code>, <code>$D800</code> or <code>$DC00</code>, by the table at <code>$E040</code>; the colours from <code>level_colours</code> (<code>$2F33</code>), both run in the page. Each cell is drawn in the level's map colour with its two shared colours, on the white background.</p>
+    <p class="cap">The fixed half from <code>$7800</code>; the level's half copied to <code>$7C00</code> by <code>copy_tile_set</code> from <code>$D400</code>, <code>$D800</code> or <code>$DC00</code>, by the table at <code>$E040</code>; the colours from <code>level_colours</code>, both run in the page. Each cell is drawn in the level's map colour with its two shared colours, on the white background.</p>
   </div>
   <p>Walls are <code>$80</code>-<code>$8F</code> and targets <code>$90</code>-<code>$9F</code>, both in the level's own half, so each set gives its Dreadnoughts their own walls and targets. A target shot down becomes its wreck, the code <code>$20</code> lower, <code>$70</code>-<code>$7F</code> in the shared half. The runway's end is <code>$6F</code>, and the stars are <code>$42</code> and <code>$43</code>, rewritten every frame (<a href="how-it-works.html#stars">Stars</a>). The three sets are shared out over the fifteen Dreadnoughts: six use the set at <code>$DC00</code>, five the set at <code>$D400</code> and four the set at <code>$D800</code>.</p>
 </section>
@@ -147,7 +147,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="ur-scroll"><canvas id="gx-font" class="gx-cv" width="576" height="160"></canvas></div>
     <p class="gx-out" id="gx-fout">Point at a character to see its codes.</p>
-    <p class="cap">The font at <code>$7000</code>, as <code>spread_font</code> (<code>$30A0</code>) leaves it: code <code>n</code> is the top half and <code>n + $80</code> the bottom half, drawn here one above the other in white on black.</p>
+    <p class="cap">The font at <code>$7000</code>, as <code>spread_font</code> leaves it: code <code>n</code> is the top half and <code>n + $80</code> the bottom half, drawn here one above the other in white on black.</p>
   </div>
   <p>The game's file holds the font eight rows to a character. <code>spread_font</code> runs once at start-up and spreads each character over two: the top four rows go to the top half at <code>$7000</code> and the bottom four to the bottom half at <code>$7400</code>, each row followed by a blank one, which gives the status text its scan-line look. Among the 128 are the digits, the lower case, wide capitals in two halves, the joystick and colour icons and the URIDIUM logo.</p>
 </section>
@@ -158,7 +158,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">After a landing, the hull wipes away and the fuel rod chamber takes its place: a grey panel of paired slots joined by arrows, where fire at the right moment takes a bonus. It is drawn from a screen and a character set the rest of the game never uses, kept under the I/O chips at <code>$D200</code>.</p>
   <div class="plate">
     <div class="ur-scroll"><canvas id="gx-cham" class="gx-cv" width="640" height="336"></canvas></div>
-    <p class="cap">The chamber rebuilt from memory. <code>fuel_rod_chamber</code> (<code>$114E</code>) runs after the wipe (<code>shift_rows_left</code>, <code>shift_rows_right</code>): it copies the screen from <code>$A600</code> and the characters from <code>$D200</code> to <code>$7C00</code>, then fades the three backgrounds in to white, light grey and dark grey (<code>chamber_fade</code>, <code>$38DE</code>). The wipe leaves every panel cell at colour <code>$F8</code>, so the fourth multicolour is black &mdash; the slots. The countdown digit and the flashing bonus are drawn only once play reaches the panel, so they are blank here.</p>
+    <p class="cap">The chamber rebuilt from memory. <code>fuel_rod_chamber</code> runs after the wipe (<code>shift_rows_left</code>, <code>shift_rows_right</code>): it copies the screen from <code>$A600</code> and the characters from <code>$D200</code> to <code>$7C00</code>, then fades the three backgrounds in to white, light grey and dark grey (<code>chamber_fade</code>, <code>$38DE</code>). The wipe leaves every panel cell at colour <code>$F8</code>, so the fourth multicolour is black &mdash; the slots. The countdown digit and the flashing bonus are drawn only once play reaches the panel, so they are blank here.</p>
   </div>
   <div class="plate" style="margin-top:16px">
     <div class="ur-scroll"><canvas id="gx-chamset" class="gx-cv" width="864" height="54"></canvas></div>
