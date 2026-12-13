@@ -119,11 +119,12 @@ async function check(browser, base) {
   // Sabre Man walking: each way he faces animates on its own canvas
   const walk = page.locator('#g-cast figure').first().locator('canvas');
   assert.equal(await walk.count(), 4);
+  // His walk shows the pictures 1, 2, 3, 2 in turn, so two samples two frames apart can match:
+  // sample for a second and expect all three pictures
   await walk.first().scrollIntoViewIfNeeded();
-  const a1 = await walk.first().evaluate(el => el.toDataURL());
-  await page.waitForTimeout(260);
-  const a2 = await walk.first().evaluate(el => el.toDataURL());
-  assert.notEqual(a1, a2, 'Sabre Man walking left animates');
+  const seen = new Set();
+  for (let i = 0; i < 16; i++) { seen.add(await walk.first().evaluate(el => el.toDataURL())); await page.waitForTimeout(70); }
+  assert.equal(seen.size, 3, 'Sabre Man walking left shows his three pictures');
   assert.match(await text('g-amulet-out'), /^1 piece found\./);
   const red1 = await lit('g-amulet');
   await page.locator('#g-pieces button').nth(1).click();
