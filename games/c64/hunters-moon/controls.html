@@ -61,11 +61,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="joystick">
   <p class="fig">01 · Flying the ship</p>
   <h2 class="t">The stick steers relative to where the ship points</h2>
-  <p class="lede">A joystick in either port flies the ship. The game reads both ports together (<code>read_input</code>, <code>$1BA4</code>), so in a two-player game the players share whichever stick is plugged in. The ship stays at the centre of the screen, and the world scrolls past it.</p>
+  <p class="lede">A joystick in either port flies the ship. The game reads both ports together (<code>read_input</code>), so in a two-player game the players share whichever stick is plugged in. The ship stays at the centre of the screen, and the world scrolls past it.</p>
   <div class="plate"><table class="hm-tab">
     <tr><th>Input</th><th>What it does</th></tr>
     <tr><td>Push the way the ship points</td><td>Speed up, one speed a step, up to full speed (<code>steer</code>, <code>$20E6</code>).</td></tr>
-    <tr><td>Push to either side</td><td>Turn half a heading at a time (<code>steer_turn</code>, <code>$22FE</code>). The ship has eight headings.</td></tr>
+    <tr><td>Push to either side</td><td>Turn half a heading at a time (<code>steer_turn</code>). The ship has eight headings.</td></tr>
     <tr><td>Push against the ship</td><td>Stop dead. Any of the three directions behind the ship stops it.</td></tr>
     <tr><td>Let go</td><td>The engine chosen in the pause menu decides: Retros slow the ship to a halt, Cruise slows it to half speed, and Turbo keeps its speed.</td></tr>
     <tr><td>Fire</td><td>Shoot. Each press fires one shot, at most one every six frames, and three can be in flight at once (<code>shots</code>, <code>$27A5</code>).</td></tr>
@@ -77,7 +77,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="title">
   <p class="fig">02 · The title screen</p>
   <h2 class="t">Left and right pick the players, up and down set the volume</h2>
-  <p class="lede">The title screen reads the stick for its menu, and an icon shows each choice for a moment (<code>title_controls</code>, <code>$8EE6</code>).</p>
+  <p class="lede">The title screen reads the stick for its menu, and an icon shows each choice for a moment (<code>title_controls</code>).</p>
   <div class="plate"><table class="hm-tab">
     <tr><th>Input</th><th>What it does</th></tr>
     <tr><td>Left</td><td>One player.</td></tr>
@@ -91,14 +91,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="starmap">
   <p class="fig">03 · The starmap</p>
   <h2 class="t">Diagonal pushes move along the starmap's links</h2>
-  <p class="lede">Between levels the player picks the next level on the star system's map (<code>starmap_choose</code>, <code>$8769</code>).</p>
+  <p class="lede">Between levels the player picks the next level on the star system's map (<code>starmap_choose</code>).</p>
   <p>The node the player is on blinks. A diagonal push moves along one of the map's links to the next node, with a sound: up-left, up-right, down-right or down-left. The game passes through a node that has already been cleared. On a node that has not been cleared, the prompt asks for fire, and fire makes that node the next level.</p>
 </section>
 
 <section id="pause">
   <p class="fig">04 · The pause menu</p>
   <h2 class="t">RUN/STOP pauses the game and opens a menu of four choices</h2>
-  <p class="lede">RUN/STOP pauses play, except in a bonus round (<code>pause_check</code>, <code>$1AC3</code>). Once the stick moves, the menu appears under the pilot's name. Up and down move the cursor, with a sound (<code>pause_menu</code>, <code>$93D6</code>).</p>
+  <p class="lede">RUN/STOP pauses play, except in a bonus round (<code>pause_check</code>). Once the stick moves, the menu appears under the pilot's name. Up and down move the cursor, with a sound (<code>pause_menu</code>).</p>
   <div class="plate"><table class="hm-tab">
     <tr><th>Choice</th><th>What it does</th></tr>
     <tr><td>The first row</td><td>Fire here ends the pause, and play goes on.</td></tr>
@@ -108,7 +108,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>OFFDUTY</td><td>Start Off-Duty mode (below).</td></tr>
     <tr><td>Q</td><td>Quit the game and go back to the title.</td></tr>
   </table></div>
-  <p>For four frames after the pause ends, the game ignores the stick (<code>$1BC3</code>). The RESTORE key does nothing: the game points its interrupt for that key at a lone return instruction (<code>$1AF8</code>).</p>
+  <p>For four frames after the pause ends, the game ignores the stick (<code>input_mute</code>). The RESTORE key does nothing: the game points its interrupt for that key at a lone return instruction (<code>nmi_rti</code>).</p>
 </section>
 
 <section id="offduty">
@@ -128,7 +128,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="hiscore">
   <p class="fig">06 · The high-score table</p>
   <h2 class="t">Up and down choose each letter of a name</h2>
-  <p class="lede">A score good enough for the table asks for the pilot's name (<code>$91D7</code>).</p>
+  <p class="lede">A score good enough for the table asks for the pilot's name (<code>game_over_screen</code>).</p>
   <p>Up and down change the letter, and fire moves on to the next. After eight letters, or after a long wait, the game puts the name and the score into the table. Fire then goes back to the title.</p>
 </section>
 

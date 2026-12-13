@@ -64,7 +64,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The ship is four hi-res sprites on top of each other, each a single colour, so together they give it four colours at the full width of a hi-res pixel, where one multicolour sprite would give four colours at twice the width.</p>
   <div class="plate"><canvas id="g-ship" class="hm-cv"></canvas>
   <div class="pick" style="margin-top:10px"><button class="hm-btn" id="g-layer">Show the stick centred</button></div>
-  <p class="cap">The sixteen headings, each from three frames picked by the table at <code>$9EF5</code>, in orange, white and brown. Behind them, since a lower sprite number is drawn in front, sprite 3 (the code's “top layer”) plays as the game plays it, a step every fourth frame (<code>$1E51</code>): frames <code>$B0</code>-<code>$B2</code> with its colour blinking between light blue and white, or, in the case the button shows, <code>$B3</code>-<code>$B5</code> in light grey.</p></div>
+  <p class="cap">The sixteen headings, each from three frames picked by the table at <code>$9EF5</code>, in orange, white and brown. Behind them, since a lower sprite number is drawn in front, sprite 3 (the code's “top layer”) plays as the game plays it, a step every fourth frame (<code>ship_layer_anim</code>): frames <code>$B0</code>-<code>$B2</code> with its colour blinking between light blue and white, or, in the case the button shows, <code>$B3</code>-<code>$B5</code> in light grey.</p></div>
 </section>
 
 <section id="blast">
@@ -72,7 +72,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Ten frames of four sprites</h2>
   <p class="lede">The explosion takes four multicolour sprites in a square around the ship, and each frame picks one of two colourings at random.</p>
   <div class="plate"><canvas id="g-blast" class="hm-cv"></canvas>
-  <p class="cap">Sprite frames <code>$58</code>-<code>$7F</code> at <code>$5600</code>, four to a frame, played at the game's rate of one every sixth frame (<code>$1FB9</code>), then a pause before it starts again. Each frame is coloured purple with red and white, or orange with brown and yellow, by a bit of noise from SID voice 3 (<code>$1D2E</code>); here by a random number.</p></div>
+  <p class="cap">Sprite frames <code>$58</code>-<code>$7F</code> at <code>$5600</code>, four to a frame, played at the game's rate of one every sixth frame (<code>ship_blast_step</code>), then a pause before it starts again. Each frame is coloured purple with red and white, or orange with brown and yellow, by a bit of noise from SID voice 3 (<code>sprites_blast</code>); here by a random number.</p></div>
 </section>
 
 <section id="panels">
@@ -80,7 +80,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Two panels of eight wide sprites</h2>
   <p class="lede">The score above and the status below are not text on the screen: they are two rows of eight x-expanded sprites, and the game draws its letters and digits into their pixels.</p>
   <div class="plate"><canvas id="g-panels" class="hm-cv"></canvas>
-  <p class="cap">The upper panel (frames <code>$B6</code>, <code>$4A</code>-<code>$50</code>) and the lower (<code>$BC</code>, the radar, then <code>$51</code>-<code>$57</code>), as the listing holds them early in level 1, in the colours of the panels' first set. The letters come from the panel font at <code>$7900</code>, copied in pixel by pixel by <code>$3D2C</code>.</p></div>
+  <p class="cap">The upper panel (frames <code>$B6</code>, <code>$4A</code>-<code>$50</code>) and the lower (<code>$BC</code>, the radar, then <code>$51</code>-<code>$57</code>), as the listing holds them early in level 1, in the colours of the panels' first set. The letters come from the panel font at <code>$7900</code>, copied in pixel by pixel by <code>panel_char</code>.</p></div>
 </section>
 
 <section id="chars">
@@ -90,9 +90,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate"><div class="hm-bar"><label class="hm-note">Level <select id="g-lv"></select></label><span class="hm-out" id="g-lv-out"></span></div>
   <div class="hm-bar" id="g-sets"></div>
   <canvas id="g-chars" class="hm-cv"></canvas>
-  <p class="cap">The character set at <code>$7800</code>, 32 to a row, in the chosen level's colours. A button above picks the first level of each of the 27 colour sets, with the number of levels that use it. The two shared colours come from byte 1 of the level's record, and the third from colour RAM, which the game fills with 12 (purple) or, on a darkcell level, 9 (white) (<code>$1A92</code>). Characters <code>$20</code>-<code>$5F</code> double as the panel font, which is read as hi-res letters and so looks garbled here; <code>$B7</code>-<code>$BF</code> and <code>$C0</code>-<code>$C8</code> are rewritten as the level runs.</p></div>
+  <p class="cap">The character set at <code>$7800</code>, 32 to a row, in the chosen level's colours. A button above picks the first level of each of the 27 colour sets, with the number of levels that use it. The two shared colours come from byte 1 of the level's record, and the third from colour RAM, which the game fills with 12 (purple) or, on a darkcell level, 9 (white) (<code>colour_ram_fill</code>). Characters <code>$20</code>-<code>$5F</code> double as the panel font, which is read as hi-res letters and so looks garbled here; <code>$B7</code>-<code>$BF</code> and <code>$C0</code>-<code>$C8</code> are rewritten as the level runs.</p></div>
   <p>The background behind the characters is black on every level: the game sets it to black as it clears the screens (<code>$8D57</code>), and a level's record has no byte for it. What changes from level to level is the pair of shared colours (<code>$D022</code> and <code>$D023</code>) and the third colour from colour RAM. The 128 levels use 27 different sets of the three. The commonest, brown and orange, colours 16 levels; 12 sets appear on one or two levels only. Level 66 is the one level whose shared colours include black, the background's colour, so the pixels in that colour look like the empty space around the bricks.</p>
-  <p>Three more things change the look of a level. The level type (byte 3, 0 to 10) picks the bricks the builders lay and the gate's animation below; type 1 is never used by any of the 128 levels. On the 11 levels with a flashing city (flag bit 5: levels 36 to 43, 82, 103 and 126) the shared colours flash between light grey and grey and the level's own (<code>$2E84</code>). On the 19 darkcell levels (flag bit 6) the third colour is white instead of purple. The <a href="levels.html">Levels tab</a> draws every level's whole world in its own colours.</p>
+  <p>Three more things change the look of a level. The level type (byte 3, 0 to 10) picks the bricks the builders lay and the gate's animation below; type 1 is never used by any of the 128 levels. On the 11 levels with a flashing city (flag bit 5: levels 36 to 43, 82, 103 and 126) the shared colours flash between light grey and grey and the level's own (<code>workers_flash</code>). On the 19 darkcell levels (flag bit 6) the third colour is white instead of purple. The <a href="levels.html">Levels tab</a> draws every level's whole world in its own colours.</p>
 </section>
 
 <section id="starcell">
@@ -100,7 +100,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Animated characters: the starcell and the gates</h2>
   <p class="lede">A starcell is a block of three by three characters, and the game animates it by copying a new frame of nine characters over them. Each level type animates the nine characters of its gate the same way.</p>
   <div class="plate"><canvas id="g-star" class="hm-cv"></canvas>
-  <p class="cap">On the left the starcell, from six frames at <code>$C000</code> copied in turn into characters <code>$C0</code>-<code>$C8</code>; then the gate's characters <code>$B7</code>-<code>$BF</code> for each of the eleven level types, from the frames the table at <code>$9F7C</code> picks, shown in a row of nine and numbered by level type, with a box round the chosen level's type. Types 0 and 1 have no animation, and 8 and 9 share one. Both step every fourth frame (<code>$1EB7</code>). Colours as above.</p></div>
+  <p class="cap">On the left the starcell, from six frames at <code>$C000</code> copied in turn into characters <code>$C0</code>-<code>$C8</code>; then the gate's characters <code>$B7</code>-<code>$BF</code> for each of the eleven level types, from the frames the table at <code>$9F7C</code> picks, shown in a row of nine and numbered by level type, with a box round the chosen level's type. Types 0 and 1 have no animation, and 8 and 9 share one. Both step every fourth frame (<code>worker_gfx_step</code>). Colours as above.</p></div>
 </section>
 
 <section id="end">

@@ -75,8 +75,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">One frame, rebuilt from memory</h2>
   <p class="lede">The play area is characters; the ship, both panels and the radar are sprites.</p>
   <div class="plate"><canvas id="hm-frame" class="hm-cv" width="384" height="272"></canvas><p class="cap">The frame of level 1 shown above, drawn by the site's renderer from the memory and the chip writes of one recorded frame. 24 of its 104,448 pixels differ from the emulator's picture, in the lower panel.</p></div>
-  <p>The play area is two screens of characters, at <code>$7000</code> and <code>$7400</code>. Every fourth frame the game copies the 40 by 25 cells of the world under the view into the hidden one (<code>$95A5</code>) and swaps them; in the frames between, the fine scroll moves the picture a pixel or two (<code>$2055</code>). The world itself is a map of 8 KB at <code>$A000</code>, one byte a cell, stored column by column.</p>
-  <p>The interrupt runs four times a frame (<code>$1AF9</code>). The two panels are eight sprites each, stretched to double width: one interrupt puts them at the top of the screen, another at the bottom, and between them four sprites draw the ship. The score, the level and the messages are drawn into the panels' sprite pixels, letter by letter, from a font at <code>$7900</code> (<code>$3D2C</code>).</p>
+  <p>The play area is two screens of characters, at <code>$7000</code> and <code>$7400</code>. Every fourth frame the game copies the 40 by 25 cells of the world under the view into the hidden one (<code>$95A5</code>) and swaps them; in the frames between, the fine scroll moves the picture a pixel or two (<code>scroll_fine</code>). The world itself is a map of 8 KB at <code>$A000</code>, one byte a cell, stored column by column.</p>
+  <p>The interrupt runs four times a frame (<code>irq_play</code>). The two panels are eight sprites each, stretched to double width: one interrupt puts them at the top of the screen, another at the bottom, and between them four sprites draw the ship. The score, the level and the messages are drawn into the panels' sprite pixels, letter by letter, from a font at <code>$7900</code> (<code>panel_char</code>).</p>
   <p>The stars are four characters whose pixels the game redraws every frame (<code>$243D</code>). As the world scrolls a pixel, each star moves a pixel the other way inside its character, so the stars stay put while the cities slide.</p>
 </section>
 
@@ -88,8 +88,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div><p class="hm-note">The ship points</p><div class="hm-steer" id="hm-head"></div></div>
     <div><p class="hm-note">The stick is pushed</p><div class="hm-steer" id="hm-stick"></div></div>
     <div class="hm-out" id="hm-steer-out"></div>
-  </div><p class="cap">The answer comes from the game's own tables: the stick's bits to a direction (<code>$9E95</code>), an offset by heading (<code>$9EB5</code>), and the command (<code>$9EBD</code>) that the steering routine acts on (<code>$20E6</code>).</p></div>
-  <p>The ship has eight headings and three speeds. A command of <code>$0E</code> (the stick pushed the way it points) adds one to the speed. The three directions behind give <code>$0D</code>, <code>$05</code> or <code>$09</code>, which take three off, so they always stop the ship. The other four turn it half a heading at a time: the first half slides the ship sideways a cell and the second changes the heading (<code>$22FE</code>). A turn that follows straight on from another, at full speed, drops it to half speed.</p>
+  </div><p class="cap">The answer comes from the game's own tables: the stick's bits to a direction (<code>stick_dirs</code>), an offset by heading (<code>steer_offsets</code>), and the command (<code>steer_commands</code>) that the steering routine acts on (<code>$20E6</code>).</p></div>
+  <p>The ship has eight headings and three speeds. A command of <code>$0E</code> (the stick pushed the way it points) adds one to the speed. The three directions behind give <code>$0D</code>, <code>$05</code> or <code>$09</code>, which take three off, so they always stop the ship. The other four turn it half a heading at a time: the first half slides the ship sideways a cell and the second changes the heading (<code>steer_turn</code>). A turn that follows straight on from another, at full speed, drops it to half speed.</p>
   <p>With the stick let go, the engine chosen in the pause menu decides what happens. Retros slow the ship one speed every step until it stops, Cruise slows it to half speed and holds it there, and Turbo keeps whatever speed it had. A stopped ship starts only with a push ahead, at full speed if fire is held.</p>
 </section>
 
@@ -97,28 +97,28 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">04 · The cities</p>
   <h2 class="t">Workers lay the bricks that the ship shoots away</h2>
   <p class="lede">Each level starts with up to eight workers. Builders lay bricks behind them as they move; single cells fire spores.</p>
-  <p>A level's record gives each worker a type, a direction, a place and two pairs of turning rules: how many steps between turns, and how far each turn goes (<code>$9D20</code>-<code>$9D4F</code>). A worker of type 0 to 15 is a <b>builder</b>: each time it moves it lays a brick of 3 by 3 characters, the characters chosen by its type (<code>$9F71</code>, <code>$370B</code>). The turning rules decide the path it traces, and the city is the shape of that path. The game lets the workers build for a number of steps before the ship arrives (<code>$9D16</code>), so most levels open on a finished city.</p>
-  <p>A worker of type 16 and up is a single <b>cell</b> that launches spores, into eight slots at <code>$9B73</code>. Type 19 aims its spores at the ship (<code>$3212</code>); the others pick a direction at random. On levels with the trails flag, cells leave a tail 32 steps long behind them (<code>$2FFA</code>).</p>
+  <p>A level's record gives each worker a type, a direction, a place and two pairs of turning rules: how many steps between turns, and how far each turn goes (<code>$9D20</code>-<code>$9D4F</code>). A worker of type 0 to 15 is a <b>builder</b>: each time it moves it lays a brick of 3 by 3 characters, the characters chosen by its type (<code>$9F71</code>, <code>$370B</code>). The turning rules decide the path it traces, and the city is the shape of that path. The game lets the workers build for a number of steps before the ship arrives (<code>lvl_prebuild</code>), so most levels open on a finished city.</p>
+  <p>A worker of type 16 and up is a single <b>cell</b> that launches spores, into eight slots at <code>$9B73</code>. Type 19 aims its spores at the ship (<code>worker_aim</code>); the others pick a direction at random. On levels with the trails flag, cells leave a tail 32 steps long behind them (<code>trails_erase</code>).</p>
   <table class="hm-tab">
     <tr><th>What a shot hits</th><th>What happens</th></tr>
     <tr><td>a spore, characters <code>$11</code>-<code>$18</code></td><td>it dies, for 25 points</td></tr>
-    <tr><td>an ordinary brick</td><td>it crumbles over five frames (<code>$3F3F</code>), and the workers may lay it again</td></tr>
+    <tr><td>an ordinary brick</td><td>it crumbles over five frames (<code>crumble_step</code>), and the workers may lay it again</td></tr>
     <tr><td>bricks <code>$81</code>-<code>$89</code> and <code>$9C</code>-<code>$A4</code></td><td>two hits in a row, from the same heading</td></tr>
     <tr><td>bricks <code>$8A</code>-<code>$92</code></td><td>six hits in a row</td></tr>
     <tr><td>character <code>$1B</code> and <code>$5D</code>-<code>$77</code>, the starcells among them</td><td>nothing: they never break</td></tr>
-    <tr><td>a gate, <code>$B7</code>-<code>$BF</code></td><td>it crumbles like a brick, for 50 points if it is a live gate (<code>$2BFA</code>)</td></tr>
+    <tr><td>a gate, <code>$B7</code>-<code>$BF</code></td><td>it crumbles like a brick, for 50 points if it is a live gate (<code>shot_switch</code>)</td></tr>
     <tr><td>anything, on a level with flag bit 5</td><td>every brick stands: the city flashes and the ship must find a way round</td></tr>
   </table>
-  <p>The ship's collision test reads five cells in a cross round the centre of the screen (<code>$1F12</code>). A starcell's characters are collected; any other character from <code>$19</code> up destroys the ship; the spores destroy it only when it does not glow from a starcell or a shield. Each <a href="levels.html">level and its city</a> is drawn on the Levels tab, and every brick and cell on the <a href="graphics.html">Graphics tab</a>.</p>
+  <p>The ship's collision test reads five cells in a cross round the centre of the screen (<code>ship_collide</code>). A starcell's characters are collected; any other character from <code>$19</code> up destroys the ship; the spores destroy it only when it does not glow from a starcell or a shield. Each <a href="levels.html">level and its city</a> is drawn on the Levels tab, and every brick and cell on the <a href="graphics.html">Graphics tab</a>.</p>
 </section>
 
 <section id="loopspace">
   <p class="fig">05 · Loopspace</p>
   <h2 class="t">The four loopspace co-ordinates set a Spirograph</h2>
   <p class="lede">As each level starts, one starcell flashes on the radar for a count of 8. Taking it in time earns a co-ordinate, and four of them skip ahead to the bonus round.</p>
-  <div class="plate"><div class="hm-sl" id="hm-coords"></div><canvas id="hm-spiro" class="hm-cv" width="320" height="200"></canvas><div class="hm-bar"><button id="hm-spiro-restart">Start again</button></div><p class="cap">The game's own pattern routine (<code>$40E6</code>) runs here on the site's 6502, once a frame as in Off-Duty mode, on the screen at <code>$7000</code> drawn with the game's characters. The four sliders set <code>$44</code>-<code>$47</code>.</p></div>
-  <p>The countdown is a digit in the lower panel that falls from 8 to 0, one step every 12 coarse steps of the world (<code>$3443</code>). The co-ordinates themselves are drawn at random from 16 sets as a game starts and after each bonus round (<code>$3C79</code>), and the panel shows them dimmed until they are earned.</p>
-  <p>They are also the four settings of the figure the game draws between levels and behind the title (<code>$40E6</code>). Eight pens start together near the screen's centre. Every step each pen moves one cell; every <i>first co-ordinate</i> steps it turns by the <i>second</i>, and every <i>third</i> steps by the <i>fourth</i>, a turn being one of the eight directions. Each pen leaves a coloured cell, wiped 16 steps later. Off-Duty mode, in the pause menu, lets the player set the four numbers by hand and watch the figure, a mode C64-Wiki calls a screensaver.</p>
+  <div class="plate"><div class="hm-sl" id="hm-coords"></div><canvas id="hm-spiro" class="hm-cv" width="320" height="200"></canvas><div class="hm-bar"><button id="hm-spiro-restart">Start again</button></div><p class="cap">The game's own pattern routine (<code>pattern_step</code>) runs here on the site's 6502, once a frame as in Off-Duty mode, on the screen at <code>$7000</code> drawn with the game's characters. The four sliders set <code>$44</code>-<code>$47</code>.</p></div>
+  <p>The countdown is a digit in the lower panel that falls from 8 to 0, one step every 12 coarse steps of the world (<code>$3443</code>). The co-ordinates themselves are drawn at random from 16 sets as a game starts and after each bonus round (<code>coords_new</code>), and the panel shows them dimmed until they are earned.</p>
+  <p>They are also the four settings of the figure the game draws between levels and behind the title (<code>pattern_step</code>). Eight pens start together near the screen's centre. Every step each pen moves one cell; every <i>first co-ordinate</i> steps it turns by the <i>second</i>, and every <i>third</i> steps by the <i>fourth</i>, a turn being one of the eight directions. Each pen leaves a coloured cell, wiped 16 steps later. Off-Duty mode, in the pause menu, lets the player set the four numbers by hand and watch the figure, a mode C64-Wiki calls a screensaver.</p>
 </section>
 
 <section id="systems">
@@ -126,8 +126,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Sixteen star systems, each with its own map and enemy</h2>
   <p class="lede">After each level the starmap shows the system's levels as nodes, and the player picks the next one.</p>
   <div class="plate"><div class="hm-shots"><figure><img src="reference/starmap.png" alt="The starmap of the CUBIC system: four nodes in a diamond, a legend with 3 unknown and 1 cleared" width="384" height="272"><figcaption>The starmap of the first system, CUBIC, after its first level.</figcaption></figure></div></div>
-  <p>The 16 systems hold 4 to 11 levels each, 128 in all (<code>$89E1</code>). Each system's map is 16 bytes, one per node, saying whether the node is a level, whether it is linked to the others and which of the system's levels it holds (<code>$8A42</code>). The stick moves between linked nodes diagonally (<code>$8769</code>). When every node of the system is known, or the player holds all four co-ordinates, the game goes to the bonus round, and after it to the next system.</p>
-  <p>From the second system on, the message that opens a system names a new enemy: ATTACKERS, HOMING IN, PUZZLES, WORMCELLS, DARKCELLS, STARGATES, SWITCHERS, then ALL TYPES (<code>$827C</code>).</p>
+  <p>The 16 systems hold 4 to 11 levels each, 128 in all (<code>system_first_level</code>). Each system's map is 16 bytes, one per node, saying whether the node is a level, whether it is linked to the others and which of the system's levels it holds (<code>system_maps</code>). The stick moves between linked nodes diagonally (<code>starmap_choose</code>). When every node of the system is known, or the player holds all four co-ordinates, the game goes to the bonus round, and after it to the next system.</p>
+  <p>From the second system on, the message that opens a system names a new enemy: ATTACKERS, HOMING IN, PUZZLES, WORMCELLS, DARKCELLS, STARGATES, SWITCHERS, then ALL TYPES (<code>system_enemy</code>).</p>
   <table class="hm-tab" id="hm-sys"></table>
 </section>
 
@@ -135,7 +135,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">07 · The bonus round</p>
   <h2 class="t">Eight workers circle a ship that cannot move</h2>
   <p class="lede">The bonus round is one of eight short levels, chosen at random, at <code>$5080</code>.</p>
-  <p>The ship stays at the centre and turns, while eight workers circle it in bright, changing colours (<code>$2F28</code>). Each worker hit scores 250, and all eight hit wins an extra craft (<code>$2B9D</code>). The round lasts six steps of about 256 frames, roughly half a minute (<code>$1BC4</code>). Win or lose, it gives a Perma-shield, which the pause menu can switch on to keep the spores off for the rest of a level.</p>
+  <p>The ship stays at the centre and turns, while eight workers circle it in bright, changing colours (<code>bonus_colours</code>). Each worker hit scores 250, and all eight hit wins an extra craft (<code>bonus_hit</code>). The round lasts six steps of about 256 frames, roughly half a minute (<code>bonus_timer</code>). Win or lose, it gives a Perma-shield, which the pause menu can switch on to keep the spores off for the rest of a level.</p>
 </section>
 
 </main>
