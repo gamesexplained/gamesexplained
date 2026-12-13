@@ -14,27 +14,27 @@
 <section id="effects">
   <p class="fig">01 · The effects</p>
   <h2 class="t">Sound: eight effects, three voices each</h2>
-  <p class="lede">The player below runs the game's own sound routines, <code>start_sound</code> (<code>$2A8C</code>) and <code>sfx_update</code> (<code>$2AA6</code>), over the game's bytes, once a game loop as the game calls them, and plays what they write through a model of the SID.</p>
+  <p class="lede">The player below runs the game's own sound routines, <code>start_sound</code> and <code>sfx_update</code>, over the game's bytes, once a game loop as the game calls them, and plays what they write through a model of the SID.</p>
   <div class="plate"><div id="sidRoot"><p class="note">Loading the player…</p></div></div>
   <div class="table-scroll" role="region" aria-label="The sound effects" tabindex="0"><table class="t">
     <tr><th class="n">Effect</th><th>When the game plays it</th><th class="n">Priority</th></tr>
     <tr><td class="n">0</td><td>never</td><td class="n">5</td></tr>
     <tr><td class="n">1</td><td>a bonus taken, and the prize (<code>$2201</code>, <code>$21EB</code>)</td><td class="n">2</td></tr>
-    <tr><td class="n">2</td><td>the game lost (<code>game_over_sound</code>, <code>$2B36</code>)</td><td class="n">6</td></tr>
+    <tr><td class="n">2</td><td>the game lost (<code>game_over_sound</code>)</td><td class="n">6</td></tr>
     <tr><td class="n">3</td><td>the jingle, struck 29 times (<code>jingle</code>, <code>$2B44</code>)</td><td class="n">6</td></tr>
     <tr><td class="n">4</td><td>a hero's blow lands (<code>$1FA8</code>)</td><td class="n">4</td></tr>
     <tr><td class="n">5</td><td>the enemy's blow lands (<code>$29BF</code>)</td><td class="n">1</td></tr>
     <tr><td class="n">6</td><td>a shot thrown (<code>$2592</code>)</td><td class="n">3</td></tr>
     <tr><td class="n">7</td><td>never</td><td class="n">3</td></tr>
   </table></div>
-  <p class="cap">The priorities are the game's (<code>sound_priority</code>, <code>$2AFE</code>): when two effects are asked for in one loop, the one with the higher number plays.</p>
+  <p class="cap">The priorities are the game's (<code>sound_priority</code>): when two effects are asked for in one loop, the one with the higher number plays.</p>
 </section>
 
 <section id="how">
   <p class="fig">02 · How it plays</p>
   <h2 class="t">One strike, three voices, slightly out of tune</h2>
   <p class="lede">An effect is six bytes from six tables (<code>$2B06</code>-<code>$2B35</code>): pulse width, frequency, waveform and attack and decay. <code>sfx_update</code> writes the same effect into all three voices, raising each voice's pitch a little more than the last, so the three beat against each other.</p>
-  <p>The game asks for an effect only in the loop where something happens, and clears the request at the start of every loop (<code>game_frame</code>, <code>$117F</code>). An effect is therefore one strike of the gate, with no sustain, that fades on its own decay. The jingle, played at the start and when the prize is taken, is effect 3 struck 29 times with a wait between strikes, the processor doing nothing else meanwhile (<code>jingle</code>, <code>$2B44</code>).</p>
+  <p>The game asks for an effect only in the loop where something happens, and clears the request at the start of every loop (<code>game_frame</code>). An effect is therefore one strike of the gate, with no sustain, that fades on its own decay. The jingle, played at the start and when the prize is taken, is effect 3 struck 29 times with a wait between strikes, the processor doing nothing else meanwhile (<code>jingle</code>, <code>$2B44</code>).</p>
 </section>
 </main>
 <script src="../../lib/c64.js"></script>

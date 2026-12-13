@@ -66,7 +66,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <section>
   <p class="fig">01 · Capsules</p>
   <h2 class="t">Secret: the capsules are dealt by the clock</h2>
-  <p class="lede">When a brick breaks, <code>choose_capsule</code> (<code>$B2E6</code>) looks at the low byte of a frame counter that counts up 50 times a second, and that one number sorts every broken brick into three groups.</p>
+  <p class="lede">When a brick breaks, <code>choose_capsule</code> looks at the low byte of a frame counter that counts up 50 times a second, and that one number sorts every broken brick into three groups.</p>
   <div class="plate">
     <div class="row"><span class="lab">Lives</span><select id="capLives"></select>
       <span class="lab">Frame counter high byte <code>$0241</code></span><input type="range" id="capHi" min="0" max="31" value="0"><span class="lab" id="capHiLab"></span></div>
@@ -86,15 +86,15 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
   <p>The lives test reads the count as stored, in binary-coded decimal, so with 2, 3, 6 or 7 lives the rare window gives the Break capsule, and with 1, 4, 5, 8 or 9 it never does. The laser only becomes possible once <code>$0241</code>, the counter's high byte, reaches <code>$12</code>: 18 × 256 frames, a little over 90 seconds.</p>
   <table>
     <tr><th>Type</th><th>Letter</th><th>Effect</th><th>Code</th></tr>
-    <tr><td>1</td><td>S</td><td>ball speed down by one, never below 1</td><td><code>$A8BA</code></td></tr>
+    <tr><td>1</td><td>S</td><td>ball speed down by one, never below 1</td><td><code>capsule_slow</code></td></tr>
     <tr><td>2</td><td>C</td><td>catch: the ball sticks to the Vaus until fire, or until the counter reaches <code>$80</code></td><td><code>$A8AC</code>, <code>$AA76</code></td></tr>
     <tr><td>3</td><td>E</td><td>the Vaus grows from width 4 to 12</td><td><code>$AA44</code>, <code>$AD4B</code></td></tr>
-    <tr><td>4</td><td>D</td><td>three balls, and the speed up by one</td><td><code>$A8CD</code></td></tr>
+    <tr><td>4</td><td>D</td><td>three balls, and the speed up by one</td><td><code>capsule_disrupt</code></td></tr>
     <tr><td>5</td><td>L</td><td>laser, two shots at a time</td><td><code>$A870</code>, <code>$A5F3</code></td></tr>
     <tr><td>6</td><td>B</td><td>an exit opens in the right wall; leaving through it ends the round</td><td><code>$A868</code>, <code>$A41F</code></td></tr>
-    <tr><td>7</td><td>P</td><td>an extra life, up to 99</td><td><code>$A882</code></td></tr>
+    <tr><td>7</td><td>P</td><td>an extra life, up to 99</td><td><code>capsule_player</code></td></tr>
   </table>
-  <p>Catching any capsule first switches off catch, laser, break and the enlarged Vaus (<code>cancel_powers</code>, <code>$AA17</code>). A capsule caught is worth 1,000 points (<code>$A9DD</code>).</p>
+  <p>Catching any capsule first switches off catch, laser, break and the enlarged Vaus (<code>cancel_powers</code>). A capsule caught is worth 1,000 points (<code>$A9DD</code>).</p>
 </section>
 
 <section>
@@ -102,7 +102,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
   <h2 class="t">Secret: the protection scrambles its own second check</h2>
   <p>The game starts at <code>$9400</code> and hides its first steps behind undocumented opcodes: a <code>NOP</code> with an operand at <code>$9404</code> and another at <code>$095A</code>, which a disassembler that knows only the documented set shows as data. The bytes after the <code>JSR $B9C3</code> at <code>$095D</code> look like the continuation and never run, because <code>$B9C3</code> leaves by <code>JMP $F000</code>.</p>
   <p>The start-up then sends a byte out through the first CIA's serial port and waits for the chip to report it sent (<code>$5F42</code>), a test of the hardware rather than the disk. Both routines erase themselves when they finish: <code>$5F42</code> fills itself with <code>$01</code>, and <code>$B9C3</code> overwrites its first 40 bytes with <code>$20</code>.</p>
-  <p>On the way it XORs 97 bytes at <code>$BA0A</code> with a key at <code>$A71A</code>, which is live game code. The bytes at <code>$BA0A</code> are a longer serial-port check, and in the file they are plain code: the XOR turns them into noise. The game never calls that check in this build, and the flag it would set, <code>$0944</code>, is the trigger for a routine that wipes memory (<code>$A523</code>). The only other writer of the flag is a checksum over <code>$9500</code>-<code>$A5FF</code> at <code>$F9BC</code>, which the game never calls either, so the wipe never runs.</p>
+  <p>On the way it XORs 97 bytes at <code>$BA0A</code> with a key at <code>$A71A</code>, which is live game code. The bytes at <code>$BA0A</code> are a longer serial-port check, and in the file they are plain code: the XOR turns them into noise. The game never calls that check in this build, and the flag it would set, <code>$0944</code>, is the trigger for a routine that wipes memory (<code>wipe_memory</code>). The only other writer of the flag is a checksum over <code>$9500</code>-<code>$A5FF</code> at <code>$F9BC</code>, which the game never calls either, so the wipe never runs.</p>
 </section>
 
 <section>
@@ -114,13 +114,13 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <section>
   <p class="fig">04 · Extra lives</p>
   <h2 class="t">Secret: an extra life every 20,000 points, all at once</h2>
-  <p>The threshold starts at 20,000 and rises by 20,000 with each life awarded (<code>check_extra_life</code>, <code>$FAA5</code>). A score set to 199,900 pays out ten lives in a row, taking the lives from 3 to 13 and the threshold to 220,000. The published cheat <code>POKE 39801,189</code> turns the store at <code>$9B79</code> that takes a life away into a load, so a lost ball costs nothing.</p>
+  <p>The threshold starts at 20,000 and rises by 20,000 with each life awarded (<code>check_extra_life</code>). A score set to 199,900 pays out ten lives in a row, taking the lives from 3 to 13 and the threshold to 220,000. The published cheat <code>POKE 39801,189</code> turns the store at <code>$9B79</code> that takes a life away into a load, so a lost ball costs nothing.</p>
 </section>
 
 <section>
   <p class="fig">05 · Break exit</p>
   <h2 class="t">Secret: the Break exit pays nothing</h2>
-  <p>In the arcade game, leaving through the Break exit is worth 10,000 points. Here the exit ends the round (<code>$A41F</code> to <code>round_cleared</code>, <code>$95CF</code>) and that path never adds to the score.</p>
+  <p>In the arcade game, leaving through the Break exit is worth 10,000 points. Here the exit ends the round (<code>$A41F</code> to <code>round_cleared</code>) and that path never adds to the score.</p>
 </section>
 
 <section>
