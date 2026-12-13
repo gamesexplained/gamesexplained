@@ -60,7 +60,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <p>A shot container (<code>$92</code>) leaves a bonus symbol behind. The container flashes through the greys, a colour a frame. The bullet (<code>$93</code>) is the one the levels’ gunners and turrets fire. The four weapon and shield symbols are one shape, told apart by colour (the table at <code>$5EFD</code>).</p>
 <div class="plate tu-row"><canvas class="tu-cv tu-black" id="symbols-canvas" width="450" height="180"></canvas><canvas class="tu-cv tu-black" id="box-canvas" width="192" height="84"></canvas></div>
 <ul class="tu-list" id="symbols-list"></ul>
-<p>The messages after a death, TIME OUT, GAME OVER and CONTINUE with YES and NO, are three sprites each, stretched to twice their width, in light green. They are kept with the engine’s code at <code>$6301</code>. When one is needed, the engine swaps them into the place of the wheel’s last two frames and the first explosion shapes (<code>$6198</code>), and swaps them back afterwards.</p>
+<p>The messages after a death, TIME OUT, GAME OVER and CONTINUE with YES and NO, are three sprites each, stretched to twice their width, in light green. They are kept with the engine’s code at <code>$6301</code>. When one is needed, the engine swaps them into the place of the wheel’s last two frames and the first explosion shapes (<code>swap_sprites</code>), and swaps them back afterwards.</p>
 <div class="plate"><canvas class="tu-cv tu-black" id="message-canvas" width="288" height="144"></canvas></div>
 </section>
 <section id="levels" data-part=""><p class="fig">03 · the levels’ sprites</p><h2 class="t">Each level file brings its own sprite shapes</h2>
@@ -71,8 +71,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <canvas class="tu-cv" id="sheet-canvas" width="560" height="600"></canvas></div>
 </section>
 <section id="logo" data-part="title"><p class="fig">04 · the logo</p><h2 class="t">The title stores its logo in 18 pieces and builds it when it starts</h2>
-<p>The TURRICAN logo at the top of the title screen is a multicolour bitmap, 11 rows of 40 cells. Stored whole, it would take 3,520 bytes. The title’s file keeps only the 18 runs of it that are not empty, 2,384 bytes, with the screen colours for the same runs, and copies them into place at <code>$E000</code> when the title starts (<code>$7921</code>).</p>
-<p>Under the logo, the screen changes from the bitmap to text part of the way down each frame. At line $88 the title’s interrupt turns on extended colour together with bitmap mode (<code>$D011</code> = $7B), a mode that the video chip draws as black, so the change happens where it cannot be seen (<code>$6D29</code>).</p>
+<p>The TURRICAN logo at the top of the title screen is a multicolour bitmap, 11 rows of 40 cells. Stored whole, it would take 3,520 bytes. The title’s file keeps only the 18 runs of it that are not empty, 2,384 bytes, with the screen colours for the same runs, and copies them into place at <code>$E000</code> when the title starts (<code>title_build_logo</code>).</p>
+<p>Under the logo, the screen changes from the bitmap to text part of the way down each frame. At line $88 the title’s interrupt turns on extended colour together with bitmap mode (<code>$D011</code> = $7B), a mode that the video chip draws as black, so the change happens where it cannot be seen (<code>title_irq_split</code>).</p>
 <div class="plate"><img class="tu-cv" style="width:100%;max-width:768px" src="reference/title.png" alt="The title screen: the TURRICAN logo over a page of credits"></div>
 </section>
 <section id="title" data-part="title"><p class="fig">05 · the title</p><h2 class="t">The title’s sparkles grow from a dot into a star and fade</h2>
@@ -81,7 +81,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 <section id="ending" data-part="ending"><p class="fig">06 · the ending</p><h2 class="t">The ending breaks the top off the tower in its biggest flash</h2>
 <p>The ending shows a picture of a tower, a multicolour bitmap from the ending’s file, with eight explosion sprites over it in white, yellow and red. At first all eight step through the explosion’s ten shapes together, one every nine frames. After that, each waits a random time before it starts again, and steps every five frames.</p>
-<p>The first time sprite 0 shows the explosion’s brightest shape (<code>$84</code>), the ending copies five runs of bytes, 344 in all, over the top of the picture (<code>$6C25</code>). From then on the top of the tower is broken. After 50 explosions the sprites stop, and the scrolling text begins.</p>
+<p>The first time sprite 0 shows the explosion’s brightest shape (<code>$84</code>), the ending copies five runs of bytes, 344 in all, over the top of the picture (<code>ending_wait_flash</code>). From then on the top of the tower is broken. After 50 explosions the sprites stop, and the scrolling text begins.</p>
 <div class="plate"><div class="tu-bar"><button class="btn" id="tower-play">Play the explosions</button><label><input type="checkbox" id="tower-broken"> The broken top</label><span class="tu-state" id="tower-state"></span></div>
 <canvas class="tu-cv" id="tower-canvas" width="640" height="400"></canvas></div>
 </section>

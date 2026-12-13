@@ -116,7 +116,7 @@ table.d th{font-family:var(--fm);font-size:11px;letter-spacing:.06em;text-transf
       </div>
       <dl class="stats" id="landStats"></dl>
     </div>
-    <p class="cap" id="landCap">Drawn by this page from the port's output. The camera stands where the game puts it for its overview (object 16, 15 tiles across, 33 units up and 62 tiles in front, looking 31° down, set up at <code>$13AB</code>), but the page projects onto a flat screen, where the game works in angles through its arctangent tables, so the two pictures differ a little in shape. Flat tiles alternate the ground's first colour and blue by the parity of column and row, as <code>$2A4B</code> does; the page shades the slopes itself. From above, hovering over a tile shows its byte in <code>$0400</code>-<code>$07FF</code>.</p>
+    <p class="cap" id="landCap">Drawn by this page from the port's output. The camera stands where the game puts it for its overview (object 16, 15 tiles across, 33 units up and 62 tiles in front, looking 31° down, set up at <code>$13AB</code>), but the page projects onto a flat screen, where the game works in angles through its arctangent tables, so the two pictures differ a little in shape. Flat tiles alternate the ground's first colour and blue by the parity of column and row, as <code>draw_flat_tile</code> does; the page shades the slopes itself. From above, hovering over a tile shows its byte in <code>$0400</code>-<code>$07FF</code>.</p>
     <div class="imgs" id="landRef" style="margin-top:14px"></div>
   </div>
   
@@ -124,35 +124,35 @@ table.d th{font-family:var(--fm);font-size:11px;letter-spacing:.06em;text-transf
 <p>Everything comes from a 40-bit shift register at <code>$0C7B</code>-<code>$0C7F</code>. When a
 landscape is chosen, <code>$33ED</code> puts its number, in binary-coded decimal, into the low two
 bytes, over a register the reset left as <code>00 00 01 00 00</code>. Each call of
-<code>$31CA</code> shifts the register eight times, feeding in bit 3 of <code>$0C7D</code>
+<code>next_seed</code> shifts the register eight times, feeding in bit 3 of <code>seed_reg_2</code>
 exclusive-or bit 0 of <code>$0C7F</code>, and returns <code>$0C7F</code>. The game then uses the
 numbers in a fixed order, from the first hill to the last digit of the code, so one extra or
 missing call would change everything after it. The port keeps that order, and the game's 8-bit
 arithmetic, for the same reason.</p>
 
 <h3>From numbers to hills</h3>
-<p>The stage buttons under the picture step through the tile table as <code>$2ACC</code> builds
+<p>The stage buttons under the picture step through the tile table as <code>generate_landscape</code> builds
 it.</p>
 <div class="tablewrap"><table class="d">
 <tr><th>Stage</th><th>What happens</th><th>Where</th></tr>
 <tr><td>1 Numbers</td><td>81 numbers are drawn and set aside, then the steepness: 24 for landscape 0000, otherwise 14 plus a number from 0 to 22. Then every one of the 1,024 tile corners gets a number of its own.</td><td><code>$2ACC</code>, <code>$3451</code></td></tr>
 <tr><td>2 Averaged</td><td>Each corner becomes the average of itself and the next three along its row, then along its column, and all of it twice. The rows wrap round, so the far edge is averaged with the near one.</td><td><code>$2B83</code>, <code>$2BBC</code></td></tr>
-<tr><td>3 Scaled</td><td>Each value, less 128, is multiplied by the steepness and cut to an altitude from 1 to 11.</td><td><code>$2B22</code></td></tr>
-<tr><td>4 Levelled</td><td>A corner higher than both neighbours drops to the higher of them; one lower than both rises to the lower. Rows, then columns, twice.</td><td><code>$2BBC</code></td></tr>
-<tr><td>5 Tiles and objects</td><td>Each tile gets one of 15 shapes from its four corners, and each byte ends as altitude × 16 + shape. Then the objects go on.</td><td><code>$2C7C</code></td></tr>
+<tr><td>3 Scaled</td><td>Each value, less 128, is multiplied by the steepness and cut to an altitude from 1 to 11.</td><td><code>process_all_tiles</code></td></tr>
+<tr><td>4 Levelled</td><td>A corner higher than both neighbours drops to the higher of them; one lower than both rises to the lower. Rows, then columns, twice.</td><td><code>smooth_tile_strip</code></td></tr>
+<tr><td>5 Tiles and objects</td><td>Each tile gets one of 15 shapes from its four corners, and each byte ends as altitude × 16 + shape. Then the objects go on.</td><td><code>get_tile_shape</code></td></tr>
 </table></div>
 
 <h3>The enemies, the player and the trees</h3>
 <p>Landscape 0000 has the Sentinel alone. Elsewhere the number of enemies starts from the
 thousands digit plus 2, moves up or down by a count of leading zero bits in a drawn number, and is
-drawn again until it lands between 1 and 8 (<code>$3426</code>); below landscape 0100 it is also
-held to the tens digit plus 1 (<code>$33ED</code>). The map is cut into 8 × 8 blocks of 4 × 4
+drawn again until it lands between 1 and 8 (<code>get_enemy_count</code>); below landscape 0100 it is also
+held to the tens digit plus 1 (<code>init_landscape_seed</code>). The map is cut into 8 × 8 blocks of 4 × 4
 tiles, and the enemies take the highest flat tiles, one per block, each chosen block ruling out
-its eight neighbours (<code>$14FB</code>). The first enemy is the Sentinel, on its tower.</p>
-<p>The overview is drawn at this point (<code>$8858</code>). Only then does the player's robot go
+its eight neighbours (<code>place_enemies_on_peaks</code>). The first enemy is the Sentinel, on its tower.</p>
+<p>The overview is drawn at this point (<code>preview_landscape</code>). Only then does the player's robot go
 on a random empty flat tile, lower than every enemy and lower than altitude 6
-(<code>$1450</code>), followed by the trees: 10 plus a number from 0 to 22, at most 48 minus
-three per enemy, all below the lowest enemy (<code>$147D</code>). That order is why the game's
+(<code>place_player</code>), followed by the trees: 10 plus a number from 0 to 22, at most 48 minus
+three per enemy, all below the lowest enemy (<code>place_trees</code>). That order is why the game's
 overview shows neither; the button above the picture adds them. Over all 10,000 landscapes,
 building one takes 1,212 to 1,880 numbers from the sequence and leaves 10 to 32 trees.</p>
 <p>The ground's two colours count the enemies: green and white for one, cyan and red for four,
@@ -185,9 +185,9 @@ player and the trees, and runs the check.</li>
 (<code>$14E5</code>-<code>$14F2</code>); the byte before it, <code>$356C</code>, is a decoy. A
 wrong code simply returns, to <code>$886F</code>, which jumps to <code>$1074</code>.</li>
 <li>The third number of every landscape is copied into the operand of an <code>LDA #</code> at
-<code>$0F3C</code> that the game never jumps to (<code>$2C5C</code>). Playing sets <code>$0C75</code> to
-that number plus 1 (<code>$18A2</code>). When the game shows the next landscape's code, each of
-its 3D digits compares the two (<code>$322F</code>), and while <code>$0C75</code> is lower it
+<code>$0F3C</code> that the game never jumps to (<code>set_cracker_seed</code>). Playing sets <code>$0C75</code> to
+that number plus 1 (<code>derive_altered_seed</code>). When the game shows the next landscape's code, each of
+its 3D digits compares the two (<code>check_cracker_seed</code>), and while <code>$0C75</code> is lower it
 draws one extra number (<code>$31A2</code>), so a code shown without the landscape having been
 played comes out wrong. Below landscape 0100 that third number is 0 and the test can never
 fail.</li>
@@ -214,20 +214,20 @@ Commodore 64, and it agrees with this port on all 10,000.</p>
   
 <h3>A sound is eight bytes</h3>
 <p>The BBC code plays sound n by handing the block at <code>$AC00</code> + 8n to OSWORD 7, the
-BBC operating system's sound call (<code>$3470</code>). The C64 answers that call with code of its
-own (<code>$8DB4</code>, section 5 below), which reads the block like this:</p>
+BBC operating system's sound call (<code>make_sound</code>). The C64 answers that call with code of its
+own (<code>osword_sound</code>, section 5 below), which reads the block like this:</p>
 <div class="tablewrap"><table class="d">
 <tr><th>Byte</th><th>What it sets</th></tr>
 <tr><td>0</td><td>the voice, 0 to 2</td></tr>
 <tr><td>1</td><td>the SID's control byte, written first without its gate so the envelope starts again</td></tr>
-<tr><td>2, 3</td><td>attack and decay, sustain and release; the low nibble of byte 3 also picks a release time in frames (<code>$8EC1</code>)</td></tr>
+<tr><td>2, 3</td><td>attack and decay, sustain and release; the low nibble of byte 3 also picks a release time in frames (<code>release_frames</code>)</td></tr>
 <tr><td>4</td><td>the pitch, an index into the frequency tables at <code>$9033</code> and <code>$9133</code></td></tr>
 <tr><td>5</td><td>the pulse width's high nibble; with bit 7 set, the frequency is halved (bits 4-6) + 1 times</td></tr>
 <tr><td>6</td><td>frames before the gate is released, or <code>$80</code> and up to hold the note</td></tr>
 <tr><td>7</td><td>a pitch effect: the offset of a 7-byte record at <code>$AC40</code>, or <code>$80</code> for none</td></tr>
 </table></div>
-<p>The interrupt then does the rest once a frame: <code>$8ED1</code> counts each note down, lets
-go of the gate, and silences the voice when its release time has passed; <code>$8F0C</code> steps
+<p>The interrupt then does the rest once a frame: <code>sound_frame_tick</code> counts each note down, lets
+go of the gate, and silences the voice when its release time has passed; <code>pitch_envelope_tick</code> steps
 the pitch effects, a change of pitch per frame in three sections. The three records are the pitch
 half of the BBC version's envelopes 2 to 4, byte for byte, for the music, the scanner and the
 ping.</p>
@@ -236,7 +236,7 @@ ping.</p>
 on a PAL machine, about 1.3 % sharp.</p>
 
 <h3>The tunes</h3>
-<p>A tune (<code>$34DE</code>, bytes at <code>$AB50</code>) is a list of pitches. A byte of
+<p>A tune (<code>process_music</code>, bytes at <code>$AB50</code>) is a list of pitches. A byte of
 <code>$C8</code> or more sets the wait after each following note to (byte − <code>$C8</code>) × 4
 frames, and <code>$FF</code> ends the tune. Each note is played as sound 3 on the next voice in
 turn, so three notes with no wait between them make a chord. Five places in the code start the
@@ -249,7 +249,7 @@ music, at five offsets:</p>
 <tr><td>50</td><td>game over</td><td><code>$87F6</code></td><td>6.5 s</td></tr>
 <tr><td>66</td><td>landscape won</td><td><code>$3627</code></td><td>7.9 s</td></tr>
 </table></div>
-<p>The game-over screen adds a falling noise (<code>$352C</code>): sound 6, one frame long, from
+<p>The game-over screen adds a falling noise (<code>process_sound</code>): sound 6, one frame long, from
 pitch 230 down to 60, a step every one to four frames drawn from the game's random numbers. The
 BBC version falls from 250 to 80.</p>
 
@@ -272,19 +272,19 @@ character row (<code>$3D83</code>, <code>$3DB5</code>). In play, <code>$979D</co
 bitmap into five character sets at <code>$4000</code>, <code>$4800</code>, <code>$5000</code>,
 <code>$5800</code> and <code>$6000</code>, one for each band of 40 lines. The screen matrix at
 <code>$7C00</code> holds the character codes 0 to 239 in order, over and over
-(<code>$9AAC</code>); only the top row differs, with the energy row's characters 240 to 249
-(<code>$9508</code>). A band covers five character rows and part of a sixth, and 240 characters
+(<code>reset_view_matrix</code>); only the top row differs, with the energy row's characters 240 to 249
+(<code>update_icon_row</code>). A band covers five character rows and part of a sixth, and 240 characters
 are six rows of 40, so each set holds exactly what its band shows. The raster interrupt at
 <code>$95E9</code> runs five times a frame and points <code>$D018</code> at the next set each time
 (<code>$9589</code>, <code>$958E</code>).</p>
 <p>The switches fall in the middle of character rows 0, 5, 10, 15 and 20, the dashed rows above,
-so the game copies those rows into two sets (<code>$3A40</code>). The five sets also form a
+so the game copies those rows into two sets (<code>row_second_copy_page</code>). The five sets also form a
 circular screen: <code>$94</code> and <code>$95</code> hold the column and row where it starts, and a
-step of a pan moves them (<code>$96A6</code>).</p>
+step of a pan moves them (<code>scroll_view_step</code>).</p>
 <p>The character sets double as scratch memory. Before a full redraw the screen goes blue
 (<code>$358D</code>), and the visibility pass builds its tables of corner heights in the character sets themselves,
-<code>$4000</code>-<code>$5F3E</code> (<code>$25C4</code>), before the new view is copied over
-them (<code>$98B2</code>).</p>
+<code>$4000</code>-<code>$5F3E</code> (<code>build_corner_heights</code>), before the new view is copied over
+them (<code>show_whole_view</code>).</p>
 
 </section>
 
@@ -369,11 +369,11 @@ traced.</p>
   <div class="plate">
     <div class="ctl"><div class="grp"><label for="en">Energy</label><input type="range" id="en" min="0" max="63" value="10"><b id="enV" style="font-family:var(--fm)">10</b></div></div>
     <canvas id="encv" class="cv-dark" width="960" height="48"></canvas>
-    <p class="cap">The top row as <code>$9508</code> writes it for the energy on the slider, drawn from the ten characters at <code>$ABB0</code> in landscape 0000's colours: a gold robot for each 15 units, a robot for each 3, then a tree for 1 or a boulder for 2, and the scanner's frame from column 29. 10 units show three robots and a tree, 9 three robots, 8 two robots and a boulder, 5 a robot and a boulder.</p>
+    <p class="cap">The top row as <code>update_icon_row</code> writes it for the energy on the slider, drawn from the ten characters at <code>$ABB0</code> in landscape 0000's colours: a gold robot for each 15 units, a robot for each 3, then a tree for 1 or a boulder for 2, and the scanner's frame from column 29. 10 units show three robots and a tree, 9 three robots, 8 two robots and a boulder, 5 a robot and a boulder.</p>
   </div>
   
 <div class="tablewrap"><table class="d">
-<tr><th>Object</th><th>Units (<code>$214F</code>)</th><th>The wiki's figure</th></tr>
+<tr><th>Object</th><th>Units (<code>energy_by_type</code>)</th><th>The wiki's figure</th></tr>
 <tr><td>Robot</td><td>3</td><td>3</td></tr>
 <tr><td>Sentry</td><td><b>3</b></td><td>4</td></tr>
 <tr><td>Tree</td><td>1</td><td>1</td></tr>
@@ -382,10 +382,10 @@ traced.</p>
 <tr><td>The Sentinel</td><td>4</td><td>4</td></tr>
 <tr><td>Its tower</td><td>0</td><td></td></tr>
 </table></div>
-<p>Absorbing adds the table's value (<code>$1B9E</code>). Creating takes it first and gives it back
+<p>Absorbing adds the table's value (<code>delete_and_credit</code>). Creating takes it first and gives it back
 if the object cannot be placed (<code>$1BBA</code>, <code>$1BD5</code>); in the emulator T, A, B
 and R took the energy from 10 to 9, 10, 8 and 5. A hyperspace costs 3 units, and without them the
-game ends (<code>$2156</code>). The BBC version's table gives a sentry 3 as well.</p>
+game ends (<code>hyperspace_player</code>). The BBC version's table gives a sentry 3 as well.</p>
 <p>The byte is kept to six bits (<code>AND #$3F</code> at <code>$2148</code>), so 64 units would
 read as none. It cannot happen: by the placement rules a landscape never holds more than 62 units in
 all, counting the player's 10 and the robot they start in. The most is landscape 0340, with the
@@ -402,9 +402,9 @@ disk, not the original release. Two parts of memory did not survive. The top 192
 <code>$FF40</code>-<code>$FFFF</code>, the interrupt vectors and the six <code>JMP</code>s above,
 the game writes itself when it starts, so the backup plays when it is restarted at the game's own
 entry, <code>$3F00</code>.</p>
-<p>The other, <code>$B000</code>-<code>$B5FF</code>, is code. The game calls <code>$B006</code>
+<p>The other, <code>$B000</code>-<code>$B5FF</code>, is code. The game calls <code>pan_scroll_step</code>
 once for each step of a pan (<code>$367C</code>), after moving the screen's circular origin
-(<code>$96A6</code>). None of the other code in memory rewrites the screen matrix for a moved origin, or
+(<code>scroll_view_step</code>). None of the other code in memory rewrites the screen matrix for a moved origin, or
 recomputes the lines of the five bands, which <code>$9595</code> does only when the whole view is
 redrawn, so that must be at least part of what the missing code does. With an <code>RTS</code>
 there, as a test, the game plays on and a pan leaves the picture as it was until the next full

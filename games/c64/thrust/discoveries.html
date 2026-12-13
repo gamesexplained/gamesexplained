@@ -62,7 +62,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate"><canvas id="th-bbc" class="th-cv" width="640" height="500" style="width:100%;max-width:640px" aria-label="The key page drawn as the BBC Micro's teletext mode would show it"></canvas>
   <p class="cap" id="th-bbc-cap">The text at <code>$B9DD</code>, drawn by this page the way the BBC Micro's MODE 7 would show it: each control code takes a cell and changes the colour, the background or the height of what follows.</p></div>
   <p>The text opens with the bytes 22 and 7, which the BBC Micro reads as "change to MODE 7", its teletext screen. After them come teletext control codes: <code>$84</code> blue, <code>$9D</code> new background, <code>$83</code> yellow, <code>$8D</code> double height. The keys it lists are the BBC's: CAPS LOCK and CTRL to turn, COPY and DELETE to freeze, ESCAPE to quit. The C64 version uses A and S, the function keys and RUN/STOP.</p>
-  <p>The crackers added their own line near the end, "Cracked By The Syndicate For TCI !", in letters with the top bit set, which teletext shows as plain capitals. A routine to print the page is there too: <code>show_bbc_keys_page</code> (<code>$B74B</code>) sends the text to the C64's own print routine (<code>CHROUT</code>), waits for Space and starts the game. The game never calls it, and its address is not in any table. On a C64 the teletext codes would print as other characters, so the page could never have looked like this one.</p>
+  <p>The crackers added their own line near the end, "Cracked By The Syndicate For TCI !", in letters with the top bit set, which teletext shows as plain capitals. A routine to print the page is there too: <code>show_bbc_keys_page</code> sends the text to the C64's own print routine (<code>CHROUT</code>), waits for Space and starts the game. The game never calls it, and its address is not in any table. On a C64 the teletext codes would print as other characters, so the page could never have looked like this one.</p>
 </section>
 <section id="music">
   <p class="fig">02 · The missing music</p>
@@ -80,12 +80,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">03 · Straight into a game</p>
   <h2 class="t">Secret: this copy starts a game the moment it loads</h2>
   <p class="lede">After the loading picture, the first thing on screen is a game, with three lives and nobody at the controls.</p>
-  <p>The start-up code (<code>$B773</code>, run at <code>$0400</code>) ends with a jump to <code>$AF82</code>, seven bytes after <code>pen_diagonal</code> that only this jump reaches. They turn the sound on, then jump to <code>start_game</code> (<code>$B044</code>). The title, with its high score table and the demo pilot, is <code>title</code> (<code>$AF93</code>), and it comes up only when a game ends. With no key pressed, the ship falls and is lost three times. After about 35 seconds the high score table appears, and the demo pilot takes over. Whether TCI added that jump is not known.</p>
+  <p>The start-up code (<code>$B773</code>, run at <code>$0400</code>) ends with a jump to <code>$AF82</code>, seven bytes after <code>pen_diagonal</code> that only this jump reaches. They turn the sound on, then jump to <code>start_game</code>. The title, with its high score table and the demo pilot, is <code>title</code> (<code>$AF93</code>), and it comes up only when a game ends. With no key pressed, the ship falls and is lost three times. After about 35 seconds the high score table appears, and the demo pilot takes over. Whether TCI added that jump is not known.</p>
 </section>
 <section id="unreachable">
   <p class="fig">04 · Code that can never run</p>
   <h2 class="t">Bug: a random choice that the branch before it skips</h2>
-  <p class="lede"><code>free_shot_slot</code> (<code>$9FDD</code>) finds a slot for a new shot or piece of debris. If every slot is busy, the code after the search would pick one at random, but nothing can reach it.</p>
+  <p class="lede"><code>free_shot_slot</code> finds a slot for a new shot or piece of debris. If every slot is busy, the code after the search would pick one at random, but nothing can reach it.</p>
   <div class="plate"><pre style="font-family:var(--fm);font-size:13px;margin:0;overflow:auto">$9FF7  beq $A003     ; return if Y is 0
 $9FF9  bne $9FF7     ; otherwise branch back to the BEQ above
 $9FFB  jsr random    ; never reached
@@ -98,7 +98,7 @@ $A002  tay</pre><p class="cap">The end of <code>free_shot_slot</code>. Whichever
   <p class="fig">05 · Leftovers</p>
   <h2 class="t">Routines the game never calls</h2>
   <p class="lede">Two small routines look like tools the programmer used while writing the game.</p>
-  <p><code>print_hex</code> (<code>$A004</code>) prints a byte as two hexadecimal digits with the game's own font. It keeps every register it uses, as a routine meant for debugging would. <code>test_shot</code> (<code>$AA8C</code>) puts a shot at a fixed place, with a fixed speed and a life of 40. A references search finds no call or jump to either, and their addresses are not in any table.</p>
+  <p><code>print_hex</code> prints a byte as two hexadecimal digits with the game's own font. It keeps every register it uses, as a routine meant for debugging would. <code>test_shot</code> puts a shot at a fixed place, with a fixed speed and a life of 40. A references search finds no call or jump to either, and their addresses are not in any table.</p>
 </section>
 <section id="sprites">
   <p class="fig">06 · Unused sprites</p>
