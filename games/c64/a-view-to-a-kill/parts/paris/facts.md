@@ -106,9 +106,9 @@ comes from, in this part's listing.
   call runs: *live*, VICE, 14 December 2026, 534 calls in 10 s, lamp
   colour cell 2 and 4 in turn.
 - `patch_map` (`$4140`) writes road over map cells `$9EEF`-`$9EF3` and
-  `$9FFC`-`$A000` at every start. On the cassette `$9EEF`-`$9EF2` hold
-  "MON*" (PETSCII), so the patch removes text left in the map file;
-  `$9FFC` already holds the patch's values there.
+  `$9FFC`-`$A000` at every start. Before it runs, `$9EEF`-`$9EF2` hold
+  "MON*" (PETSCII) on the disk and the cassette, so the patch removes text
+  left in the map file; `$9FFC` already holds the patch's values.
 
 ## Police and roadblocks
 

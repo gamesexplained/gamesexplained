@@ -107,7 +107,7 @@ longer one leaves the longer one's first letters (MO + ZOOM1000, MO +
 BOTIMON*). So these are probably file names held in BASIC strings on the
 developers' machines when the programs were saved (MONITOR$C000 is
 Commodore's machine-code monitor). Not proven: nothing records how the
-files were saved. Paris's map on the cassette holds "MON*" at `$9EEF`,
+files were saved. Paris's map file holds "MON*" at `$9EEF`,
 which `patch_map` (`$4140`) overwrites with road at every start.
 
 ## The copies
