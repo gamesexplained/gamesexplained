@@ -71,7 +71,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">02 · Bug: the magic wall's clock</p>
   <h2 class="t">Pausing lets the magic wall run out</h2>
 
-  <p>A magic wall works for as many seconds as byte 1 of the cave's header says, then stops for good. The wall counts those seconds itself, and stops counting while the game is paused, but only while the pause flag holds 1 (<code>$7E9F</code>). The flag holds 1 for a moment: on its first flash of the status line, the pause screen raises it to 2 (<code>$80D7</code>), and the wall's count runs on. The cave's clock and the sound stop for any value of the flag. So a pause holds the time limit and not the wall, and a player who pauses with the wall humming can come back to a dead one.</p>
+  <p>A magic wall works for as many seconds as byte 1 of the cave's header says, then stops for good. The wall counts those seconds itself, and stops counting while the game is paused, but only while the pause flag holds 1 (<code>magic_wall_timer</code>). The flag holds 1 for a moment: on its first flash of the status line, the pause screen raises it to 2 (<code>$80D7</code>), and the wall's count runs on. The cave's clock and the sound stop for any value of the flag. So a pause holds the time limit and not the wall, and a player who pauses with the wall humming can come back to a dead one.</p>
 </section>
 <section id="wall-dead">
   <p class="fig">03 · Bug: the magic wall cuts a turn short</p>
@@ -89,7 +89,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">05 · Quirk: a slow second in Europe</p>
   <h2 class="t">The cave clock counts American seconds</h2>
 
-  <p>The time on the status line goes down once every 60 frames (<code>$74A9</code>). That is a second on an American machine, which draws its picture 60 times a second. A European machine draws 50, so there each of the game's seconds lasts 1.2 real ones, and cave A's 150 seconds on level 1 last three minutes. The disk First Star sold for European machines counts 60 frames too: on it, 600 frames, twelve real seconds, take ten off the clock. The magic wall's time is counted the same way.</p>
+  <p>The time on the status line goes down once every 60 frames (<code>frame_clock</code>). That is a second on an American machine, which draws its picture 60 times a second. A European machine draws 50, so there each of the game's seconds lasts 1.2 real ones, and cave A's 150 seconds on level 1 last three minutes. The disk First Star sold for European machines counts 60 frames too: on it, 600 frames, twelve real seconds, take ten off the clock. The magic wall's time is counted the same way.</p>
 </section>
 <section id="labels">
   <p class="fig">06 · Leftover: the programmer's own names</p>
@@ -118,7 +118,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">08 · Secret: the tune is in the pictures</p>
   <h2 class="t">Tune bytes double as characters</h2>
 
-  <p>The title tune, 256 bytes of note numbers, starts at <code>$5FE8</code>. So does the tile character set. The start-up copies 1,024 bytes from there to <code>$3000</code> (<code>$8D11</code>), and the music routine reads the same bytes at their original address (<code>$8754</code>). The first thirty-two tile characters are therefore the tune. Whether the sharing was designed or a happy accident is not known.</p>
+  <p>The title tune, 256 bytes of note numbers, starts at <code>$5FE8</code>. So does the tile character set. The start-up copies 1,024 bytes from there to <code>$3000</code> (<code>init_graphics</code>), and the music routine reads the same bytes at their original address (<code>music_step</code>). The first thirty-two tile characters are therefore the tune. Whether the sharing was designed or a happy accident is not known.</p>
 </section>
 <section id="handled">
   <p class="fig">09 · Trick: every moving thing has a twin</p>

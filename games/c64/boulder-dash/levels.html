@@ -74,9 +74,9 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">02 · How a map is made</p>
   <h2 class="t">Random dirt first, then drawn walls</h2>
 
-  <p>A cave is not stored as a picture. The game fills rows 1 to 21 of the 40 by 22 cave with random objects, then draws the cave's fixed features, the steel border first, on top. The fill takes each cell's random byte from a small sixteen-bit generator (<code>$7085</code>) and compares it with four thresholds in the cave's header: below the first threshold the cell becomes the first of four header codes, below the second the second code, and so on, with the last threshold that matches winning. A cell that matches none is dirt (<code>$8029</code>).</p>
+  <p>A cave is not stored as a picture. The game fills rows 1 to 21 of the 40 by 22 cave with random objects, then draws the cave's fixed features, the steel border first, on top. The fill takes each cell's random byte from a small sixteen-bit generator (<code>cave_random_step</code>) and compares it with four thresholds in the cave's header: below the first threshold the cell becomes the first of four header codes, below the second the second code, and so on, with the last threshold that matches winning. A cell that matches none is dirt (<code>build_cave_cell</code>).</p>
   <p>The generator starts from one of five seed bytes in the header, one for each level. The cave is therefore the same every time that cave and level are played, and levels differ in where the boulders and diamonds fall, not in the walls (<code>$8226</code>).</p>
-  <p>The fixed features are a list of records from <code>$2420</code> in the cave header copy: a single object, a line, a filled rectangle with a different inner object, or an outline rectangle. The top two bits of the first byte choose which, and the low six bits are the object (<code>$8518</code>). The list ends with <code>$FF</code>. The steel border is drawn first (<code>$85A7</code>), so a record can overwrite it.</p>
+  <p>The fixed features are a list of records from <code>$2420</code> in the cave header copy: a single object, a line, a filled rectangle with a different inner object, or an outline rectangle. The top two bits of the first byte choose which, and the low six bits are the object (<code>build_cave_from_description</code>). The list ends with <code>$FF</code>. The steel border is drawn first (<code>draw_steel_border</code>), so a record can overwrite it.</p>
 </section>
 <section id="header">
   <p class="fig">03 · The header</p>
@@ -85,10 +85,10 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <div class="bd-wrap"><table class="bd-t"><tr><th>Byte</th><th>Holds</th></tr>
   <tr><td>0</td><td>Repeats the cave number</td></tr>
   <tr><td>1</td><td>Seconds for the amoeba to start growing fast and for the magic wall to stay active (<code>$7478</code>, <code>$7E9F</code>)</td></tr>
-  <tr><td>2 and 3</td><td>Points for each diamond before and after the quota is met (<code>$74F6</code>)</td></tr>
+  <tr><td>2 and 3</td><td>Points for each diamond before and after the quota is met (<code>check_quota</code>)</td></tr>
   <tr><td>4 to 8</td><td>The random seed for levels 1 to 5</td></tr>
   <tr><td>9 to 13</td><td>Diamonds needed on levels 1 to 5</td></tr>
-  <tr><td>14 to 18</td><td>Seconds allowed on levels 1 to 5 (<code>$8274</code>)</td></tr>
+  <tr><td>14 to 18</td><td>Seconds allowed on levels 1 to 5 (<code>start_cave_variables</code>)</td></tr>
   <tr><td>19, 20 and 21</td><td>The two extra multicolour colours and the colour of the cave (<code>$8226</code>)</td></tr>
   <tr><td>24 to 27 and 28 to 31</td><td>The four fill codes and their thresholds</td></tr></table></div>
   <p>Bytes 22 and 23 have no known use.</p>
