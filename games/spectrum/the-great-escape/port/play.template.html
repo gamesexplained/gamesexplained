@@ -55,6 +55,30 @@ th{font-weight:700;color:var(--ink-soft)}
 .pl-keys .pl-keys-tap{display:none}
 .pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
 .pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+/* the wide view: the plate over the whole window, the picture above the bar */
+.pl-wide-only{display:none}
+.pl-stage{display:none;position:absolute;inset:0;overflow:hidden}
+.pl-stage canvas{position:absolute;display:block;image-rendering:pixelated}
+.pl-world{position:absolute;transform-origin:0 0}
+.pl-edge{position:absolute;outline:1px solid rgba(255,255,255,.35);pointer-events:none}
+/* the CRT screen over the wide picture stands in for the view and the panel drawn over it, and
+   waits for the first picture of play */
+.pl-wcrt #pl-ocv,.pl-wcrt #pl-hcv,.pl-wcrt #pl-fcv{visibility:hidden}
+.pl-wide:not(.pl-drawn) .pl-world .crt-screen{display:none!important}
+/* a section the site skips while off screen (content-visibility) would hold the plate inside it */
+html.pl-wide-page section{content-visibility:visible!important;contain:none!important}
+.pl-plate.pl-wide{position:fixed;inset:0;z-index:10000;margin:0;border:0;border-radius:0;padding:0;background:#000;display:flex;flex-direction:column;box-shadow:none}
+.pl-wide .pl-screen{flex:1;min-height:0;border-radius:0}
+.pl-wide .pl-screen:focus-visible,.pl-wide .pl-screen.pl-focus{box-shadow:none}
+.pl-wide .pl-stage{display:block}
+.pl-wide #pl-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pl-wide.pl-drawn #pl-cv{visibility:hidden}
+.pl-wide #pl-keyset,.pl-wide .pc,.pl-wide [data-fullscreen],.pl-wide #pl-cap,.pl-wide #pl-cv + .crt-screen{display:none!important}
+.pl-wide .pl-wide-only{display:inline-block}
+.pl-wide .pl-bar,.pl-wide .pc-above{margin:0;padding:8px 12px;background:#17191d;--btn-bg:#2a2d33;--btn-ink:#e9e7e1;--btn-line:#3d4047;--btn-line-hover:#9a9da4;--btn-on-bg:#e9e7e1;--btn-on-ink:#17191d;--btn-on-line:#e9e7e1}
+.pl-wide .pl-bar .pl-sep{background:#3d4047}
+.pl-wide .pl-status,.pl-wide .pl-hint{font-family:var(--fm);font-size:12px;color:#9a9da4}
+.pl-zoom{font-family:var(--fm);font-size:13px;color:#e9e7e1;min-width:2.6em;text-align:center}
 section table{margin:6px 0 18px}
 .pl-list{margin:0 0 14px;padding-left:20px}
 .pl-list li{margin:0 0 6px}
@@ -71,11 +95,19 @@ section table{margin:6px 0 18px}
   <div class="plate pl-plate">
     <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
       <canvas id="pl-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum screen of The Great Escape"></canvas>
+      <div class="pl-stage" id="pl-stage" aria-hidden="true">
+        <div class="pl-world" id="pl-world"><canvas id="pl-wcv"></canvas><canvas id="pl-ocv" width="184" height="128"></canvas><canvas id="pl-fcv" width="40" height="152"></canvas><canvas id="pl-hcv" width="256" height="40"></canvas></div>
+        <div class="pl-edge" id="pl-edge"></div>
+      </div>
       <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
     </div>
     <div class="pl-bar" id="pl-bar">
       <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
       <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <button type="button" data-act="wide" aria-pressed="false" title="Fill the window with the camp round the game's window, drawn by the game's own routines">🔭 Wide view</button>
+      <span class="pl-wide-only"><button type="button" data-act="zoom-out" aria-label="Zoom out">−</button> <span class="pl-zoom" id="pl-zoom">×2</span> <button type="button" data-act="zoom-in" aria-label="Zoom in">+</button></span>
+      <button type="button" class="pl-wide-only" data-act="full">⛶ Full screen</button>
+      <span class="pl-wide-only pl-hint">− and + zoom · Esc goes back</span>
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
     </div>
     <div id="pl-keyset">
@@ -87,6 +119,7 @@ section table{margin:6px 0 18px}
       <li>Fire and up picks up what the hero stands by; fire and down drops what he holds first</li>
       <li>Fire and left uses what he holds first; fire and right what he holds second</li>
       <li><kbd data-key="BREAK">Esc</kbd> is BREAK: the game asks whether to start again, <kbd data-key="Y">Y</kbd> or <kbd data-key="N">N</kbd>, and waits</li>
+      <li>🔭 Wide view: <kbd>−</kbd> and <kbd>+</kbd> zoom, and <kbd>Esc</kbd> goes back to the Spectrum's screen, where it is BREAK again</li>
     </ul>
     </div>
     <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum would show it, at the Spectrum's own speed. The sound is the port's writes to the beeper, each at the T-state the game's own delay loops make it, played by the site's model of it as each frame is shown.</p>
@@ -101,6 +134,22 @@ section table{margin:6px 0 18px}
   <p class="fig">02 · Differences</p>
   <h2 class="t">What differs from a Spectrum</h2>
 <!-- differences -->
+</section>
+<section id="wide">
+  <p class="fig">03 · The wide view</p>
+  <h2 class="t">The camp beyond the Spectrum's window</h2>
+  <p class="lede">The Spectrum shows the camp through a window 23 characters by 16, about an eightieth of the camp. The Wide view button fills the browser window with the camp round that view, drawn by the game's own routines, and leaves the game as it is.</p>
+  <p>Each part of the wide picture is what the game would draw if its window stood there at that moment. The page keeps a copy of the machine from each pass of the main loop, taken where the pass has moved everyone and scrolled its window and is about to draw the characters. For each piece of the picture, 24 characters by 17, the page moves the copy's window there and runs the pass's drawing on it:</p>
+  <table>
+    <tr><th>The copy, with its window moved</th><th>The game's routine</th></tr>
+    <tr><td>draws the map's tiles into the window's buffer, as when the hero comes out of a door ($B2FC)</td><td>$A7C9, $A8A2</td></tr>
+    <tr><td>marks the items near it</td><td>$DB9E</td></tr>
+    <tr><td>draws the characters and the items over the tiles, behind the scenery in front of them</td><td>$B866</td></tr>
+  </table>
+  <p>The page reads the piece back from the buffer and sets the copy back before the next piece, so the game's own machine is never touched. The Spectrum's window sits in the middle of the wide picture, outlined, drawn as before, and the flag and the panel under it sit at the foot of the browser window.</p>
+  <p>The game has seven places for characters besides the hero, and gives one to a guard, a dog or a prisoner only when the window comes near him ($C41C). Until then he is a record of his place, and each pass the game moves the next of its 26 records a little along his route ($C6A0). The wide view brings everyone out of play into the copy, seven at a time, as the game would bring him in ($C4E0), and moves him one frame of his walk ($B5CE), so he stands at his record's place between those steps. Where two would stand in the same place, the game brings in only the first ($AFDF), and so does the wide view. A character the game had no place for, though he would show in its window, is left out of the wide view too: the Spectrum's window shows what the game drew there.</p>
+  <p>At night the wide view draws the three searchlights where the game has moved them, in the shape the game draws them with ($AF3E), yellow over the camp's blue. Once one has caught the hero, the game draws that one alone, and so does the wide view. Indoors the game draws the whole room into its window, and there is nothing round it to show.</p>
+  <p>The wide view is made for a large monitor. Full screen fills it, − and + set the zoom from ×1 to ×6, and the page remembers the zoom. Esc goes back to the Spectrum's screen, and there it is BREAK again. The CRT screen draws the whole wide picture as one tube. The keys play the game as before.</p>
 </section>
 </main>
 <script src="../../lib/spectrum.js"></script>
@@ -142,6 +191,146 @@ function draw(F) {
   }
   ctx.putImageData(img, 0, 0);
 }
+
+// --- the wide view (port/page/wide.js): the camp round the window, drawn on the copy of the
+// machine left by the pass that drew the window shown; over it the screen's own window where the
+// Spectrum shows it, and the flag and the panel, as the Spectrum shows them left of and under it,
+// at the bottom of the screen
+const plate = screen.closest('.pl-plate'), stage = $('pl-stage'), edge = $('pl-edge');
+const wcv = $('pl-wcv'), ocv = $('pl-ocv'), fcv = $('pl-fcv'), hcv = $('pl-hcv');
+const wctx = wcv.getContext('2d'), octx = ocv.getContext('2d'), fctx = fcv.getContext('2d'), hctx = hcv.getContext('2d');
+const oimg = octx.createImageData(184, 128), fimg = fctx.createImageData(40, 152), himg = hctx.createImageData(256, 40);
+// the CRT screen's source: the picture, the window, the flag and the panel in one
+const ccv = document.createElement('canvas'), cctx = ccv.getContext('2d'), cscr = new Uint8Array(6912);
+let wcrt = null, ckey = '';
+const RGB32 = RGB.map(c => (0xFF000000 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0);
+// the panel: the screen's last five character rows, but for the corners of the window's frame
+// (columns 5, 6, 30 and 31 of row 19); the flag: the five columns left of the frame, above them.
+// The window: 23 cells by 16 from column 7, row 2
+const HUD = 40, VW = 184, VH = 128, ZOOM = 'gamesexplained.tge.wide-zoom';
+const WV = TGWide.create();
+let wideOn = false, zoom = 2, snaps = [], serial = 0, wimg = null, wpix = null, wsize = null, painted = 0;
+try { const z = +localStorage.getItem(ZOOM); if (z >= 1 && z <= 6) zoom = z; } catch (e) { /* no storage: the zoom starts at 2 */ }
+// the copies: one a pass, where it has scrolled its window and is about to draw the characters
+// and items over it ($9DAB); the window as the pass drew it, once it is on the screen ($9DB1), and the
+// searchlights once they have moved ($9DBF). A pass that starts again from the top (a door
+// gone through, BREAK answered) or a question asked over the screen leaves no copy to draw.
+let lastCp = 0;
+function* watch(it) {
+  for (const y of it) {
+    const cp = y && y.cp;
+    if (cp === 0x9DAB) {
+      const s = WV.snap(rt, snaps.length >= 4 ? snaps.shift() : null);
+      s.id = ++serial;
+      snaps.push(s);
+    } else if (cp === 0x9DB1 && snaps.length) WV.drawn(snaps[snaps.length - 1], rt);
+    else if (cp === 0x9DBF && snaps.length) WV.lights(snaps[snaps.length - 1], rt);
+    else if (cp === 0x9D7B && lastCp !== 0x9DCA) snaps.length = 0;
+    else if (cp === undefined && lastCp === 0x9D7E) snaps.length = 0;
+    if (cp !== undefined) lastCp = cp;
+    yield y;
+  }
+}
+// the copy behind a frame: the last whose window was on the screen before the frame's picture
+function pick(F) {
+  let best = null;
+  for (const s of snaps) if (s.view && s.t <= F.at && (!best || s.t > best.t)) best = s;
+  return best;
+}
+const place = (el, x, y, w, h) => Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+// the picture's size in the Spectrum's pixels, each zoom by zoom of the window's, and where the
+// screen's window stands in it: across the middle, and down the middle of what the panel leaves
+function layout() {
+  if (!wideOn) return;
+  const cw = stage.clientWidth, ch = stage.clientHeight;
+  if (!cw || !ch) return;
+  const W = Math.max(256, Math.floor(cw / zoom)), H = Math.max(192 + HUD, Math.floor(ch / zoom));
+  if (!wsize || wsize.W !== W || wsize.H !== H) { wcv.width = ccv.width = W; wcv.height = ccv.height = H; wimg = wctx.createImageData(W, H); wpix = new Uint8Array(W * H); }
+  const x = Math.floor((W - VW) / 2), y = Math.floor((H - HUD - VH) / 2);
+  const left = Math.floor((cw - W * zoom) / 2), top = Math.floor((ch - H * zoom) / 2), z = zoom;
+  const hx = Math.floor((W - 256) / 2);
+  wsize = { W, H, x, y, hx };
+  place(wcv, left, top, W * z, H * z);
+  place(ocv, left + x * z, top + y * z, VW * z, VH * z);
+  place(fcv, left + hx * z, top + (H - HUD - 152) * z, 40 * z, 152 * z);
+  place(hcv, left + hx * z, top + (H - HUD) * z, 256 * z, HUD * z);
+  place(edge, left + x * z, top + y * z, VW * z, VH * z);
+  $('pl-zoom').textContent = '×' + zoom;
+  painted = 0; ckey = '';
+  drawWide(rt && rt.lastFrame());
+}
+function drawWide(F) {
+  if (!wideOn || !wsize || !F) return;
+  // the copy behind the frame; none from a door until the pass after it has drawn its window, or
+  // while the game asks about BREAK: then the screen's window, the flag and the panel, on black
+  const s = pick(F), id = s ? s.id : -1;
+  plate.classList.add('pl-drawn');
+  edge.hidden = !s;
+  const { W, H, x, y, hx } = wsize;
+  if (painted !== id) {
+    const u = new Uint32Array(wimg.data.buffer);
+    if (s) {
+      const v = s.view;
+      WV.render(s, v.x * 8 + (v.half ? 4 : 8) - x, v.y * 8 + v.lines - y, W, H, wpix);
+      const a = s.colour, br = (a >> 3) & 8, ink = RGB32[(a & 7) | br], paper = RGB32[((a >> 3) & 7) | br], none = RGB32[0], lit = RGB32[6];
+      for (let i = 0; i < wpix.length; i++) { const p = wpix[i]; u[i] = p === 1 ? ink : p === 0 ? paper : p === 3 ? lit : none; }
+    } else u.fill(RGB32[0]);
+    wctx.putImageData(wimg, 0, 0);
+    painted = id;
+  }
+  // the screen's window, the flag and the panel, from the frame shown
+  const o = new Uint32Array(oimg.data.buffer), f = new Uint32Array(fimg.data.buffer), h = new Uint32Array(himg.data.buffer);
+  for (let r = 0; r < 16; r++) for (let c = 0; c < 23; c++) cell(F, 7 + c, 2 + r, o, 184, c * 8, r * 8);
+  for (let r = 0; r < 19; r++) for (let c = 0; c < 5; c++) cell(F, c, r, f, 40, c * 8, r * 8);
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 32; c++) {
+    if (r === 0 && (c === 5 || c === 6 || c >= 30)) { for (let k = 0; k < 8; k++) h.fill(RGB32[0], k * 256 + c * 8, k * 256 + c * 8 + 8); }
+    else cell(F, c, 19 + r, h, 256, c * 8, r * 8);
+  }
+  octx.putImageData(oimg, 0, 0); fctx.putImageData(fimg, 0, 0); hctx.putImageData(himg, 0, 0);
+  // through the CRT screen: the four in one, drawn again only when one of them has changed
+  const crt = !!(wcrt && wcrt.on);
+  plate.classList.toggle('pl-wcrt', crt);
+  if (!crt) return;
+  const key = id + ',' + F.flash + ',' + W + ',' + H;
+  let same = key === ckey;
+  for (let i = 0; same && i < 6912; i++) same = cscr[i] === F.screen[i];
+  if (same) return;
+  ckey = key; cscr.set(F.screen.subarray(0, 6912));
+  cctx.drawImage(wcv, 0, 0);
+  cctx.drawImage(ocv, x, y);
+  cctx.drawImage(fcv, hx, H - HUD - 152);
+  cctx.drawImage(hcv, hx, H - HUD);
+  wcrt.frame();
+}
+// the screen's character at column c and row r into u, w pixels across, at (x, y)
+function cell(F, c, r, u, w, x, y) {
+  const s = F.screen, a = s[6144 + r * 32 + c], bright = (a >> 3) & 8;
+  let ink = RGB32[(a & 7) | bright], paper = RGB32[((a >> 3) & 7) | bright];
+  if ((a & 0x80) && F.flash) [ink, paper] = [paper, ink];
+  for (let k = 0; k < 8; k++) {
+    const yy = r * 8 + k, bits = s[((yy & 0xC0) << 5) | ((yy & 7) << 8) | ((yy & 0x38) << 2) | c];
+    for (let b = 7, o = (y + k) * w + x; b >= 0; b--, o++) u[o] = (bits >> b) & 1 ? ink : paper;
+  }
+}
+function setWide(on) {
+  if (on) controls.exit();                    // the wide view is a full screen of its own
+  wideOn = on;
+  plate.classList.toggle('pl-wide', on);
+  plate.classList.remove('pl-drawn');
+  document.documentElement.classList.toggle('pl-wide-page', on);
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+  document.querySelector('[data-act="wide"]').setAttribute('aria-pressed', String(on));
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  wsize = null;
+  layout();
+  screen.focus();
+}
+function zoomBy(d) {
+  zoom = Math.max(1, Math.min(6, zoom + d));
+  try { localStorage.setItem(ZOOM, String(zoom)); } catch (e) { /* no storage: the zoom lasts for this visit */ }
+  layout();
+}
+new ResizeObserver(() => layout()).observe(stage);
 
 // --- sound: the beeper's edges in each frame of 48K time, streamed to the site's model of it
 // (site/lib/ay.js, register 16) as each frame is shown; its frames are the 128's 70,908 T-states,
@@ -185,6 +374,8 @@ Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound 
 let acc = 0, last = 0;
 function boot() {
   rt = TGPage.create({ data, cost: window.TG_COST });
+  snaps = []; painted = 0; lastCp = 0;
+  rt.restore(data, P => watch(P.start()), 0xF068);
   sound.attach(); input();
 }
 function tick(now) {
@@ -197,7 +388,7 @@ function tick(now) {
     while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; held.release(); }
     if (n === 10) acc = 0;
   } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
-  if (n) draw(F);
+  if (n) { draw(F); drawWide(F); }
 }
 
 // --- input: the arrow keys and fire are the controls the menu chose, which the game tells by the
@@ -268,7 +459,14 @@ screen.addEventListener('blur', () => {
   held.clear(c => c.startsWith('tap:'));
   input();
 });
-document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keydown', e => {
+  if (wideOn && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === 'Escape' && !document.fullscreenElement) { e.preventDefault(); setWide(false); return; }
+    if (e.code === 'Minus' || e.code === 'NumpadSubtract') { e.preventDefault(); zoomBy(-1); return; }
+    if (e.code === 'Equal' || e.code === 'NumpadAdd') { e.preventDefault(); zoomBy(1); return; }
+  }
+  if (active) onKey(e, true);
+});
 document.addEventListener('keyup', e => { if (active) onKey(e, false); });
 // keys tapped in the list under the picture (site/lib/play-controls.js, keys): each is down while
 // the finger is on it and, once it lifts, until the game has looked at the keys since it went down,
@@ -283,7 +481,7 @@ function lift(name) { held.up('tap:' + name); }
 PlayControls.keys($('pl-keys'), { down: press, up: lift });
 // the row of switches over the screen, full screen, the touch joystick and the keys to tap with it
 // (site/lib/play-controls.js)
-PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keyset'), pad: true,
+const controls = PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keyset'), pad: true,
   onPad(bits) { padBits = bits; input(); } });
 
 // --- controls
@@ -295,9 +493,20 @@ function start() {
   running = true; last = 0; acc = 0;
   screen.focus();
 }
+$('pl-bar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'wide') setWide(!wideOn);
+  else if (act === 'zoom-in') zoomBy(1);
+  else if (act === 'zoom-out') zoomBy(-1);
+  else if (act === 'full' && plate.requestFullscreen) plate.requestFullscreen().catch(() => {});
+  screen.focus();
+});
 screen.addEventListener('click', () => { if (!running && data) start(); });
-// the CRT screen (site/lib/crt.js), on until the viewer switches it off
+// the CRT screen (site/lib/crt.js), on until the viewer switches it off, and over the wide
+// picture, switched by the same button
 CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+wcrt = CRT.attach(wcv, { button: document.querySelector('[data-crt]'), source: ccv, onChange: () => { ckey = ''; drawWide(rt && rt.lastFrame()); } });
 try {
   data = JSON.parse(document.getElementById('tg-data').textContent);
   overMsg.textContent = 'The Great Escape from where its loader hands over: the controls menu, with the theme tune. Click, then use the keyboard.';
@@ -306,6 +515,6 @@ try {
   over.appendChild(bt);
   requestAnimationFrame(tick);
 } catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
-window.TGPlay = { get rt() { return rt; }, start };
+window.TGPlay = { get rt() { return rt; }, start, wide: { set: setWide, get on() { return wideOn; }, get snaps() { return snaps; }, zoom: zoomBy } };
 })();
 </script>
