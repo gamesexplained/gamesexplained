@@ -1,0 +1,303 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The whole game, playable in the browser: the security check, the title, the war's reports, the arming screen and the flight. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
+      <canvas id="pl-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum screen of ATF"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar" data-own-look>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <button type="button" data-act="code" hidden title="Type the answer the code sheet gives for the number on the screen">🔑 Type the code</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <ul class="pl-keys" id="pl-keys">
+      <li>The security check: type the code the sheet gives for the number, then <kbd data-key="ENTER">Enter</kbd>, or press 🔑 Type the code</li>
+      <li><kbd data-key="7">↑</kbd> <kbd data-key="6">↓</kbd> dive and climb, <kbd data-key="5">←</kbd> <kbd data-key="8">→</kbd> bank; in the menus ↑ and ↓ choose</li>
+      <li><kbd data-key="SPACE">Space</kbd> or <kbd data-key="0">0</kbd>: fire the cannon; in the menus and reports, go on</li>
+      <li><kbd data-key="Q">Q</kbd> <kbd data-key="A">A</kbd> thrust up and down</li>
+      <li><kbd data-key="M">M</kbd> launch a missile, <kbd data-key="N">N</kbd> pick ASRAAM or Maverick</li>
+      <li><kbd data-key="U">U</kbd> undercarriage, <kbd data-key="L">L</kbd> automatic landing, <kbd data-key="T">T</kbd> terrain following, <kbd data-key="J">J</kbd> jammer, <kbd data-key="H">H</kbd> hold</li>
+      <li><kbd data-key="C">C</kbd> the computer's screens: map, database, weapons, status</li>
+      <li>In the database: <kbd data-key="D">D</kbd> allied or enemy, <kbd data-key="E">E</kbd> category, <kbd data-key="F">F</kbd> <kbd data-key="R">R</kbd> step, <kbd data-key="G">G</kbd> nearest, <kbd data-key="ENTER">Enter</kbd> lock on</li>
+      <li><kbd data-key="SYMBOL">Ctrl</kbd> or <kbd data-key="SYMBOL">Option</kbd>: SYMBOL SHIFT, the terrain lines</li>
+      <li>At the arming screen: ↑ and ↓ choose a store or the fuel, → loads one more, ← takes one off, fire takes off</li>
+      <li>The arrows are the Spectrum's cursor keys and a Kempston joystick, so either choice on the CONTROL menu works</li>
+    </ul>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as a 48K Spectrum would show it, at the Spectrum's own pace. The sound is the port's beeper, each change of the speaker at its time in the frame, played by the site's model of it.</p>
+  </div>
+</section>
+<section id="port">
+  <p class="fig">01 · The port</p>
+  <h2 class="t">Every routine of the game, written again in JavaScript</h2>
+  <!-- port-results -->
+</section>
+<section id="differences">
+  <p class="fig">02 · Differences</p>
+  <h2 class="t">What differs from a 48K Spectrum</h2>
+  <!-- differences -->
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<!-- port -->
+<script>
+/* the page: the port on a virtual 48K clock, drawn each frame, and the keyboard */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+const codeButton = document.querySelector('[data-act="code"]');
+const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+// a 48K's frame is 69,888 T-states of its 3.5 MHz clock
+const FRAME = ATPage.FRAME, FRAME_MS = 1000 * FRAME / 3500000;
+// the picture: the paper, 256 by 192, inside a border of 32 pixels
+const W = 320, H = 256, BX = 32, BY = 32;
+let data = null, rt = null, running = false;
+
+// --- drawing: the frame the clock finished last, the screen as the beam reached the paper
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+function draw(F) {
+  F = F || (rt && rt.lastFrame());
+  if (!F) return;
+  const d = img.data, s = F.screen, b = RGB[F.border & 7];
+  for (let o = 0; o < d.length; o += 4) { d[o] = b[0]; d[o + 1] = b[1]; d[o + 2] = b[2]; d[o + 3] = 255; }
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    let o = ((y + BY) * W + BX) * 4;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], bright = (a >> 3) & 8;
+      let bits = s[row + x];
+      if ((a & 0x80) && F.flash) bits ^= 0xFF;
+      const ink = RGB[(a & 7) | bright], paper = RGB[((a >> 3) & 7) | bright];
+      for (let k = 7; k >= 0; k--, o += 4) { const c = (bits >> k) & 1 ? ink : paper; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// --- sound: the beeper's changes in each frame of the 48K's time, streamed to the site's model of
+// it (site/lib/ay.js, register 16) as each frame is shown (the clock can be ahead of it). The
+// model counts a 128's frame, so each change's place in the frame is scaled to it
+const SCALE = 70908 / FRAME;
+const sound = (function () {
+  let host = null, on = false, pending = new Map(), sent = 0;
+  function attach() {
+    if (!rt) return;
+    pending.clear(); sent = rt.shown + 1;
+    rt.onBeep((v, t) => {
+      if (!on) return;
+      const f = Math.max(sent, Math.floor(t / FRAME));
+      let w = pending.get(f); if (!w) pending.set(f, w = []);
+      w.push(Math.min(70907, Math.round(Math.max(0, t - f * FRAME) * SCALE)), 16, v);
+    });
+  }
+  async function set(want) {
+    if (want && !on) { pending.clear(); sent = rt ? rt.shown + 1 : 0; }
+    on = want;
+    if (on && !host) {
+      try { host = await SpectrumAY.host({ gain: 0.5 }); }
+      catch (e) { on = false; say('No sound: ' + e.message); }
+    }
+    if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }
+    return on;
+  }
+  function frame() {
+    if (!on || !host || !rt) return;
+    const frames = [];
+    for (; sent <= rt.shown; sent++) { frames.push(pending.get(sent) || []); pending.delete(sent); }
+    if (frames.length) host.push(frames);
+  }
+  return { attach, set, frame, get on() { return on; } };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+
+// --- the loop: one frame of the 48K's time per frame of real time
+let acc = 0, last = 0;
+function boot() {
+  rt = ATPage.create({ data, cost: window.AT_COST });
+  rt.restore(data, P => P.program('security'));
+  sound.attach(); input();
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  let n = 0, F = null;
+  try {
+    acc += Math.min(250, now - (last || now)); last = now;
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); typing(); acc -= FRAME_MS; n++; held.release(); }
+    if (n === 10) acc = 0;
+  } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
+  if (n) draw(F);
+  const q = rt.question();
+  codeButton.hidden = !q;
+  if (rt.wiped && !wipedSaid) { wipedSaid = true; say('Three wrong codes: the stack has run over all of memory, as on the Spectrum. Reloading the page starts again.'); }
+}
+let wipedSaid = false;
+
+// --- input: the arrows as the game's own keys (5 to 8, the Spectrum's cursor keys), Space as
+// fire (the game reads it as fire too), the letters, digits and Enter as the Spectrum's. Left Ctrl
+// and Option are SYMBOL SHIFT, the shifts CAPS SHIFT
+const CODE = { ArrowLeft: '5', ArrowDown: '6', ArrowUp: '7', ArrowRight: '8', Space: 'SPACE', Enter: 'ENTER', NumpadEnter: 'ENTER',
+  ShiftLeft: 'CAPS', ShiftRight: 'CAPS', ControlLeft: 'SYMBOL', AltLeft: 'SYMBOL', Backspace: ['CAPS', '0'] };
+// A key is held for at least six frames of the game's time: the flight looks at the keys once a
+// pass, and a shorter tap could fall between two looks
+const HOLD = 6;
+let padKeys = [];
+const held = PlayControls.hold({ clock: () => (rt && running ? rt.shown : null), least: () => HOLD, change: () => input() });
+// The arrows and the pad are a Kempston joystick as well, for a player who picks it on the CONTROL
+// menu: 1 right, 2 left, 4 down, 8 up, 16 fire
+const JOY = { ArrowRight: 1, ArrowLeft: 2, ArrowDown: 4, ArrowUp: 8 };
+let padJoy = 0;
+function input() {
+  if (!rt) return;
+  const keys = new Set(padKeys);
+  let joy = padJoy;
+  for (const v of held.values()) { for (const k of v.k) keys.add(k); joy |= v.j; }
+  for (const k of typed.now) keys.add(k);
+  rt.input.keys = keys; rt.input.joy = joy;
+}
+function zxKey(e) {
+  const c = e.code;
+  if (/^Key[A-Z]$/.test(c)) return [c.slice(3)];
+  if (/^Digit[0-9]$/.test(c)) return [c.slice(-1)];
+  if (/^Numpad[0-9]$/.test(c)) return [c.slice(-1)];
+  const k = CODE[c];
+  return k === undefined ? null : [].concat(k);
+}
+function onKey(e, down) {
+  if (!running || e.metaKey) return;
+  const k = zxKey(e);
+  if (!k) return;
+  e.preventDefault();
+  if (down) held.down(e.code, { k, j: JOY[e.code] || 0 });
+  else held.up(e.code);
+}
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(); });
+document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keyup', e => { if (active) onKey(e, false); });
+
+// --- the code typed for the player: each digit of the sheet's answer down 4 frames and up 4,
+// then ENTER, from the security check's own question (rt.question)
+const typed = { list: [], at: 0, now: [] };
+function typing() {
+  if (!typed.list.length) { typed.now = []; return; }
+  const k = Math.floor(typed.at / 8);
+  typed.now = k < typed.list.length && typed.at % 8 < 4 ? [typed.list[k]] : [];
+  typed.at++;
+  if (k >= typed.list.length) typed.list = [];
+  input();
+}
+codeButton.addEventListener('click', () => {
+  const q = rt && rt.question();
+  if (!q || typed.list.length) return;
+  typed.list = String(q.code).padStart(3, '0').split('').concat(['ENTER']); typed.at = 0;
+  say('Security code ' + q.q + ': ' + String(q.code).padStart(3, '0'));
+  screen.focus();
+});
+
+// the row of switches over the screen, full screen and the touch joystick (site/lib/play-controls.js):
+// its directions (1 up, 2 down, 4 left, 8 right, 16 fire) as the game's keys and the Kempston's bits
+const PAD = [[1, '7', 8], [2, '6', 4], [4, '5', 2], [8, '8', 1], [16, '0', 16]];
+const keysList = $('pl-keys');
+const controls = PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), pad: true, keys: keysList,
+  onPad(bits) { const on = PAD.filter(([b]) => bits & b); padKeys = on.map(([, k]) => k); padJoy = on.reduce((j, [, , b]) => j | b, 0); input(); } });
+// the keys in the list, tapped or clicked: held while the finger or button is down
+PlayControls.keys(keysList, {
+  down(k) { if (running) held.tap('tap:' + k, { k: [k], j: 0 }); },
+  up(k) { held.up('tap:' + k); },
+});
+
+// --- controls
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+function start() {
+  over.hidden = true;
+  boot();
+  running = true; last = 0; acc = 0;
+  screen.focus();
+}
+screen.addEventListener('click', () => { if (!running && data) start(); });
+// the CRT screen (site/lib/crt.js), on until the viewer switches it off
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+try {
+  data = JSON.parse(document.getElementById('at-data').textContent);
+  overMsg.textContent = 'ATF from where its loader hands over: the security check first. Type the code from the sheet, or press 🔑 Type the code. Then any key stops the title tune. Click, then use the keyboard.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+} catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
+window.ATPlay = { get rt() { return rt; }, start };
+})();
+</script>
