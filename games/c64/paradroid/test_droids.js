@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The droid pictures and the enquiry text (pd-droids, index.html) against the game's own code on
+// The droid pictures and the enquiry text (pd-droids, how-it-works.html) against the game's own code on
 // the listing's bytes in the kit's 6502, for each of the 24 types:
 //   picture   droidPicture against droid_picture ($3629): each sprite's place, shape number and
 //             bytes, colour, multicolour bit, and the shared colour at $D026
@@ -16,9 +16,9 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
-const { PD } = g.run('index.html', 'pd-core', 'PD');
+const { PD } = g.run('how-it-works.html', 'pd-core', 'PD');
 globalThis.PD = PD;
-const { droidPicture, pdDescribe } = g.run('index.html', 'pd-droids', 'droidPicture', 'pdDescribe');
+const { droidPicture, pdDescribe } = g.run('how-it-works.html', 'pd-droids', 'droidPicture', 'pdDescribe');
 const L = g.listing();
 const W = PD.words(L.ram);
 let bad = 0, cases = 0;

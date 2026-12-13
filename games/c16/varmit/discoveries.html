@@ -1,0 +1,435 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varmit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.v-pair,.v-demo,.v-tools,.v-grid{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-demo{grid-template-columns:1.8fr 1fr;align-items:center;gap:24px}
+.v-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.v-pair figure,.v-grid figure,.v-demo figure{margin:0;min-width:0}
+.v-image,.v-grid canvas{display:block;background:#080808;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
+.v-grid figcaption{font-size:14px;text-align:center;margin-top:6px;font-weight:700}
+.v-grid canvas{aspect-ratio:1.6;object-fit:contain;padding:7%}
+.v-tools{gap:0 12px}
+.v-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0}
+.v-inline input[type=range]{flex:1;min-width:80px}
+.v-inline input[type=number]{width:8.5em}
+.v-result{border-left:4px solid #c58b23;background:#fff5db;border-radius:0 5px 5px 0;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.v-demo p:first-child,.v-demo h3:first-child,.v-pair p:first-child,.plate>.v-inline:first-child{margin-top:0}
+.v-demo p:last-child,.plate>.cap:last-child,.v-pair p:last-child{margin-bottom:0}
+.v-meta{font-family:var(--fm);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.v-board{background:#100e10;color:#e2d496;border-radius:6px;padding:16px;font-family:var(--fm);line-height:1.35}
+.v-row{display:grid;grid-template-columns:3.8em repeat(3,1fr);gap:.3em;align-items:center;text-align:center}
+.v-row b{font-weight:500;font-size:clamp(20px,3vw,33px);padding:3px 0}
+.v-row .v-bad{background:#82352c;color:white;border-radius:4px}
+.v-row .v-win{background:#265e4c;color:white;border-radius:4px}
+.v-sky{width:100%;image-rendering:pixelated;display:block}
+.v-dial{image-rendering:pixelated;background:#080808;width:64px;height:auto;border-radius:4px}
+.v-table{border-collapse:collapse;width:100%;font-size:15px}
+.v-table th,.v-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line-soft);padding:7px 6px}
+.v-table th{font-weight:700}
+.v-maplist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.v-maplist[data-own-look] button{padding:4px;border:2px solid transparent;border-radius:6px;min-width:0;background:var(--surface-2);color:var(--ink);font-size:13px}
+.v-maplist[data-own-look] button[aria-pressed=true]{border-color:var(--link);background:#e2eefc}
+.v-maplist[data-own-look] button:hover{border-color:var(--ink)}
+.v-maplist canvas{width:100%;display:block;image-rendering:pixelated}
+.v-motion{font-size:14px;line-height:1.5;margin-top:6px}
+.v-motion div{padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.v-failload{font-size:15px;color:var(--ink-soft)}
+@media(max-width:800px){
+ .v-demo{grid-template-columns:minmax(0,1fr);gap:16px}
+ .v-grid,.v-maplist{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:580px){
+ :root{--gx:16px;--pp:14px;--h1:36px;--h2:24px;--sy:32px}
+ .v-pair{grid-template-columns:minmax(0,1fr)}
+ .v-grid,.v-maplist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v-tools{grid-template-columns:minmax(0,1fr)}
+ .v-table{font-size:14px}
+ .v-inline{gap:6px}
+ .v-board{padding:10px}
+}
+#last-gold .v-inline{gap:7px}
+#last-gold output{font:14px var(--fm)}
+#last-gold input[type=range]{min-width:48px}
+#last-gold .v-meta{font-size:12px}
+#keys{scroll-margin-top:calc(var(--tabs-h,48px) + 16px)}
+#keys summary{color:var(--link);font-weight:700;cursor:pointer}
+.v-keys{font:15px/2 var(--fm);word-spacing:.35em;background:var(--chip);color:var(--chip-ink);padding:12px;border-radius:6px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Players</p>
+  <h1>Varmit</h1>
+  <p class="sub">A score of 1,300 can leave the record at 1,050. A single pair of digits can cost you the record.</p>
+<p class="v-failload" id="offline">The interactive figures need the shared scripts and listing on the built Games Explained site.</p>
+</header>
+<main class="wrap">
+<section id="last-gold">
+  <p class="fig">01 · The last nugget</p>
+  <h2 class="t">Bug: losing a life can earn 768 extra points</h2>
+  <p class="lede">The miner enters room eight with 3,250 points and one nugget left. Eight steps to the right will finish the first mine. If the bat catches him on step eight, the game can give him the full time bonus.</p>
+  <div class="plate">
+    <div class="v-inline">
+      <button data-wait="0">Walk straight in</button>
+      <button data-wait="20">Wait 20</button>
+      <button data-wait="22">Wait 22</button>
+      <label><input type="checkbox" id="last-life"> Last life</label>
+    </div>
+    <div class="v-inline">
+      <label for="delay">Wait</label><input type="range" id="delay" min="0" max="22" value="20">
+      <output id="delay-count" for="delay"></output>
+    </div>
+    <canvas class="v-image" id="approach" aria-label="The miner and the bat in the bottom gallery of room eight"></canvas>
+    <div class="v-inline">
+      <button id="prev-frame" aria-label="Step back">‹</button>
+      <label for="stride">Walk</label><input type="range" id="stride" min="0" max="8" value="8">
+      <output id="stride-count" for="stride"></output>
+      <button id="next-frame" aria-label="Step forward">›</button>
+    </div>
+    <div class="v-meta" id="positions"></div>
+    <div class="v-result" id="outcome" aria-live="polite"></div>
+    <p class="cap">Each update gives the bat one move. The walk starts after the wait. Step back to see the last clear position. The picture and scores come from the game’s own routines.</p>
+  </div>
+  <p>Walk straight in and the bat is still twenty-one columns away when the miner picks up the gold. The clock has five steps left, worth 1,280 points. The miner starts the second mine with 4,780.</p>
+  <p>Wait 20 or 21 updates and the bat reaches him just as he takes the nugget. The game pays 250 points at <code>$186D</code> and crosses off the last target. Then <code>$1DA8</code> checks for contact. The miner loses a life before the game checks whether he has finished.</p>
+  <p>The spare life makes the difference. The restart at <code>$30AE</code> gives him a full clock and leaves the gold count at zero. One update later <code>$308D</code> sends him to the <a href="how-it-works.html#clock">clock bonus</a>. He gets all eight steps, worth 2,048 points. He enters mine two with 5,548.</p>
+  <p>Wait 22 updates and the bat catches him a step short. He has to come back for the gold.</p>
+  <p>Try a wait of 20 with Last life ticked. He keeps the gold, but the game ends before the clock resets. The 500 points for visiting mine one take him to 4,000.</p>
+  <details id="keys">
+    <summary>Replay the keyboard route through mine one</summary>
+    <p>Start with Shift, then release it. From the first move, hold each key for the number of times the game reads the controls at <code>$3000</code>. A dash means release all keys. X goes right, Z left, S climbs down or ducks, and Q climbs up.</p>
+    <p class="v-keys" id="sequence"></p>
+    <p>After 1,460 reads the miner stands at the left edge of room eight on the bottom floor. Wait for the chosen count, then press X for eight reads or until the bat catches him. Release X. To start the route on the last life, first lose three lives by pressing Z twice, X once and standing still on each life.</p>
+    <p><a href="levels.html?mine=1&amp;room=3&amp;route=1#atlas-view">Follow all ten pickups on the map</a></p>
+  </details>
+</section>
+<section id="record">
+  <p class="fig">02 · The high score</p>
+  <h2 class="t">Bug: a higher score can lose to a lower one</h2>
+  <p class="lede">Varmit keeps each score in three pairs of digits. To take the record, a player has to match or beat the old score in every pair.</p>
+  <div class="plate">
+    <div class="v-demo">
+      <div>
+        <div class="v-board">
+          <div id="pairs0" class="v-row"><span>PTS</span><b>00</b><b>13</b><b>00</b></div>
+          <div id="pairs1" class="v-row"><span>TOP</span><b>00</b><b>10</b><b>50</b></div>
+        </div>
+        <p id="verdict" aria-live="polite" class="v-result"></p>
+      </div>
+      <div>
+        <div class="v-inline"><label for="points">Score</label><input id="points" type="number" min="0" max="999999" value="1300"></div>
+        <div class="v-inline"><label for="top">Record</label><input id="top" type="number" min="0" max="999999" value="1050"></div>
+      </div>
+    </div>
+    <div class="v-inline"><button data-scores="1300,1050">1,300 vs 1,050</button><button data-scores="1350,1050">1,350 vs 1,050</button><button data-scores="10000,9999">10,000 vs 9,999</button></div>
+    <p class="cap">The comparison at <code>$33CD</code> runs on the scores in the boxes. Red marks the pair that stops the test. Green means all three passed.</p>
+  </div>
+  <p>The game begins on the right. The 00 in 1,300 loses to the 50 in 1,050 before the game ever compares 13 with 10. Starting at the other end alone would still reject 1,300. The test needs to stop as soon as the first unequal pair from the left settles the result.</p>
+  <div class="plate">
+    <div class="v-pair">
+      <figure><img class="v-image" src="reference/score-z.png" alt="Title screen showing 001050 for both PTS and TOP"><figcaption class="cap">First game. The miner sets a record of 1,050.</figcaption></figure>
+      <figure><img class="v-image" src="reference/score-x.png" alt="Title screen showing PTS 001300 above TOP 001050"><figcaption class="cap">Next game. PTS reaches 1,300. TOP stays at 1,050.</figcaption></figure>
+    </div>
+  </div>
+  <p>To see both scores on this version, start with a clear record. Hold X to the first ladder, press S to descend one floor, then hold Z to the left until the miner dies. Hold Z from the start of each remaining life. The miner earns 550 points and gets another 500 for visiting the first mine.</p>
+  <p>Start again and hold X for all four lives. The miner collects 800 points before the bat in room seven gets him. The same <a href="how-it-works.html#clock">mine bonus</a> takes the score to 1,300. <a href="https://plus4world.com/software/Varmit">Plus/4 World</a> lists a version with a repair to the high score test.</p>
+</section>
+<section id="return">
+  <p class="fig">03 · A second visit</p>
+  <h2 class="t">Secret: the first room gains a bat</h2>
+  <div class="plate">
+    <div class="v-pair">
+      <figure><img class="v-image" src="reference/opening.png" alt="Miner at the start of the clear upper gallery"><figcaption class="cap">A new life starts with the gallery clear.</figcaption></figure>
+      <figure><img class="v-image" src="reference/return.png" alt="A brown bat near the right end of the upper gallery after the miner returns"><figcaption class="cap">After a trip next door, a bat flies in from the right.</figcaption></figure>
+    </div>
+  </div>
+  <p>Take two steps left at the start, then one step right. The miner has crossed into room sixteen and back again. A bat now flies at head height. He can <a href="how-it-works.html#bat-test">duck under it</a>.</p>
+  <p>A fresh life clears the three hazard flags at <code>$1E30</code>. The greeting draws the room at <code>$2F2C</code> and leaves them clear. Crossing a boundary takes another route through <code>$2F00</code>. This time the game reads the <a href="levels.html?mine=1&amp;room=1&amp;walk=right#rooms">room’s hazard list</a>, which calls for a bat on the top floor.</p>
+</section>
+<section id="plus">
+  <p class="fig">04 · Keyboard</p>
+  <h2 class="t">Secret: the plus key climbs ladders</h2>
+  <div class="plate v-demo">
+    <img class="v-image" src="reference/plus.png" alt="The miner climbing up the first ladder with the plus key">
+    <p>The <a href="https://plus4world.com/dl/covers/v/varmit_front.jpg">cassette inlay</a> gives Q, R, I, and @ for up. The <a href="how-it-works.html#controls">keyboard test</a> checks five positions at <code>$1752</code>. The last holds <code>$36</code>, the number the Commodore 16 reports for plus. The miner here has climbed three rows from the middle floor using that key.</p>
+  </div>
+</section>
+<section id="cemetery">
+  <p class="fig">05 · Scenery</p>
+  <h2 class="t">Secret: the graveyard is the view from room twelve</h2>
+  <div class="plate">
+    <canvas class="v-sky" id="night" aria-label="The cemetery in blue on the title screen"></canvas>
+    <p class="cap">Below the title in moonlight.</p>
+    <canvas class="v-sky" id="day" aria-label="The same cemetery in brown above room twelve"></canvas>
+    <p class="cap">Above room twelve in the colours of the mine.</p>
+  </div>
+  <p>The crosses, the moon, and the fence come from four rows of characters at <code>$3CE0</code>. The title routine at <code>$1FDF</code> puts them at the foot of the screen. The different colours come from the same division of the picture that makes <a href="how-it-works.html#clock">the water rise</a>.</p>
+</section>
+<section id="monitor">
+  <p class="fig">06 · Monitor commands</p>
+  <h2 class="t">Secret: one digit separates the score from the gold count</h2>
+  <p>The <a href="https://plus4world.com/software/Varmit">Plus/4 World monitor commands</a> give <code>$0336</code> as the place to write zero to finish a level. In this copy of Varmit, that address holds the last two digits of the score. A score of 1,050 becomes 1,000 and the gold stays where it was.</p>
+  <p>The number of nuggets still to find lives at <code>$0366</code>. Writing zero there during play lets the test at <code>$3093</code> send the miner to the <a href="how-it-works.html#clock">clock bonus</a>. Both addresses refer to the running game after it has unpacked.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+
+<script>
+/* varmit */
+function machine(ram, io) {
+  const m = ram.slice();
+  const cpu = new C64Cpu.CPU(m, {ramSize:0x4000, io, ioPages:io ? [0xff] : []});
+  function run(from, until) {
+    cpu.pc = from;
+    cpu.run({until});
+  }
+  return {m, cpu, run};
+}
+
+function room(ram, mine, number, right = false, entrance = false) {
+  const state = machine(ram);
+  const {m, cpu, run} = state;
+  m.fill(0x6f, 0x800, 0xbe8);
+  m.fill(0x20, 0xc00, 0xfe8);
+  run(0x2abe, 0x2ac9); // the status strip
+  cpu.call(0x1f27);
+  m[0x333] = mine;
+  m[0x3b0] = +right;
+  cpu.call(0x1efd);
+  cpu.call(0x1e30);
+  cpu.call(0x1980);
+  cpu.call(0x2b68);
+  cpu.call(0x17da);
+  cpu.call(0x2b1f);
+  cpu.call(0x2b4d);
+  m[0x332] = number;
+  if (!entrance) cpu.call(0x2f00);
+  cpu.call(0x2800);
+  cpu.call(0x2980);
+  return state;
+}
+
+function opening(ram) {
+  const {m,run} = room(ram,0,0,false,true);
+  m[0x374] = 1;
+  m[0x37d] = 1;
+  run(0x3014,0x3068);
+  return m;
+}
+
+function picture(m, split = 184) {
+  const ted = new Uint8Array(32);
+  ted[6] = 0x1b;
+  ted[7] = 0x90;
+  ted[0x13] = 0x20;
+  ted[0x14] = 0x08;
+  ted[0x16] = 0x08;
+  ted[0x17] = 0x48;
+  const water = ted.slice();
+  water.set([6,0x36,0x46],0x15);
+  return C16.renderBands([{mem:m, ted, y0:0, y1:split-1},
+    {mem:m, ted:water, y0:split, y1:199}], {size:0x4000});
+}
+
+function decimal(m,a) {
+  return parseInt(Array.from(m.slice(a,a+3), x => x.toString(16).padStart(2,'0')).join(''),10);
+}
+
+// end of varmit
+/* experiment */
+function record(ram,points,top) {
+  const {m,run} = machine(ram);
+  const digits = value => String(value).padStart(6,'0').match(/../g).map(s=>parseInt(s,16));
+  m.set(digits(points),0x334);
+  m.set(digits(top),0x337);
+  run(0x33cd,0x2b05);
+  return decimal(m,0x337);
+}
+// end of experiment
+
+/* lastNugget */
+// Start with the room, pickups and counters at the end of the recorded walk.
+// Run the final approach, contact, restart and both tallies from the listing.
+function finish(ram,wait,lives) {
+  const {m,cpu,run}=room(ram,0,7,true);
+  m.set([0,0x32,0x50],0x334);
+  m.set([lives,1],0x365);
+  m.set([0,21,1],0x36d);
+  m[0x374]=1;
+  m[0x378]=3;
+  m[0x379]=19;
+  m[0xe8]=255;
+  run(0x3014,0x3083); // first hazard step on crossing right
+  const frames=[];
+  let contact=false, tally=false, clock=false;
+  function update(key) {
+    m[0xc6]=key;
+    cpu.pc=0x3003; // after the keyboard scan
+    cpu.run({until:0x3083,hooks:{0x19a4:()=>true}});
+    contact=cpu.pc===0x19a4;
+  }
+  for(let n=0;n<wait;n++) update(64);
+  frames.push(m.slice());
+  for(let n=0;n<8 && !contact;n++) {
+    update(23);
+    frames.push(m.slice());
+  }
+  const picked=m[0x366]===0;
+  const points=decimal(m,0x334);
+  const hooks={
+    // Omit waits for the room greeting, loss animation and bonus sounds.
+    0x2f6a(c) { c.pc=0x2f7c; },
+    0x19dd(c) { c.x=1; c.y=1; c.pc=0x19df; },
+    0x3083(c) { c.pc=0x308d; },
+    0x1b27(c) { c.pc=0x1b44; },
+    0x1bad(c) { c.pc=0x1bc2; },
+    0x16aa(c) { c.pc=0x16bc; },
+    0x2fa2() { tally=true; },
+    0x1b08() { clock=true; },
+    0x33cd() { return true; },
+    0x2945() { return true; }
+  };
+  cpu.run({until:0x3000,hooks});
+  if (cpu.pc===0x3000 && picked) {
+    m[0xc6]=64;
+    cpu.pc=0x3003;
+    cpu.run({until:0x2945,hooks});
+  }
+  return {frames,contact,picked,points,tally,clock,lives:m[0x365],total:decimal(m,0x334)};
+}
+const approach='X233 –20 X273 –18 X58 S6 X9 Z48 S6 Z114 S8 Z14 S11 Z28 Q6 X9 Z9 S6 X35 S10 X14 S9 X142 S10 X14 S9 X142 S10 X14 S9 X166';
+// end of lastNugget
+
+const el = id => document.getElementById(id);
+function paint(canvas, image, x=0,y=0,w=image.w,h=image.h) {
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').putImageData(new ImageData(C16.rgba(image),image.w,image.h),-x,-y);
+}
+
+
+async function display() {
+  if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  const {ram} = await C16.load('listing.json');
+  el('offline').hidden = true;
+  const delay=el('delay'), stride=el('stride'), last=el('last-life');
+  const format=n=>n.toLocaleString('en-US');
+  let result;
+  function frame() {
+    const i=Number(stride.value), end=i===result.frames.length-1;
+    const m=result.frames[i];
+    paint(el('approach'),picture(m),8,152,304,48);
+    el('stride-count').textContent=i+' / '+stride.max;
+    el('prev-frame').disabled=i===0;
+    el('next-frame').disabled=end;
+    el('positions').textContent='Miner at column '+m[0x36d]+' · Bat at '+m[0x39f]+' · Gold left '+m[0x366];
+    const {contact,picked,points,clock,tally,lives,total}=result;
+    let text;
+    if (!end) {
+      text='The miner still has 3,250 points. Step forward to see whether he gets past the bat.';
+    } else {
+      text=picked?'Gold collected. ':'The bat reaches him first. ';
+      if (contact) text+='One life lost. ';
+      if (clock || tally) {
+        text+=format(points)+' + '+format(total-points)+(clock?' clock bonus':' mine bonus')+' = '+format(total)+'. ';
+      } else text+='He keeps 3,250 points and still needs one nugget. ';
+      text+=tally?'Game over.':(clock?'Mine two':'Back at the entrance')+' with '+lives+(lives===1?' life.':' lives.');
+    }
+    el('outcome').textContent=text;
+  }
+  function compare() {
+    const wait=Number(delay.value);
+    result=finish(ram,wait,last.checked?1:4);
+    el('delay-count').textContent=wait+(wait===1?' update':' updates');
+    for (const b of document.querySelectorAll('[data-wait]')) b.setAttribute('aria-pressed',String(Number(b.dataset.wait)===wait));
+    stride.max=result.frames.length-1;
+    stride.value=stride.max;
+    frame();
+  }
+  for (const b of document.querySelectorAll('[data-wait]')) b.onclick=()=>{delay.value=b.dataset.wait;compare();};
+  delay.oninput=last.onchange=compare;
+  stride.oninput=frame;
+  el('prev-frame').onclick=()=>{stride.stepDown();frame();};
+  el('next-frame').onclick=()=>{stride.stepUp();frame();};
+  el('sequence').textContent=approach;
+  function revealKeys() {
+    if (location.hash==='#keys') {
+      el('keys').open=true;
+      el('keys').scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange',revealKeys);
+  revealKeys();
+  compare();
+  const score = el('points'), topScore = el('top');
+  function update() {
+    const values = [score,topScore].map(input=>Math.max(0,Math.min(999999,Math.floor(Number(input.value)||0))));
+    const [points,top] = values;
+    const digits = values.map(x=>String(x).padStart(6,'0').match(/../g));
+    const failed = [2,1,0].find(i=>digits[0][i]<digits[1][i]);
+    const winner = record(ram,points,top);
+    for (let row=0;row<2;row++) {
+      const cells = el('pairs'+row).querySelectorAll('b');
+      cells.forEach((cell,i)=>{
+        cell.textContent = digits[row][i];
+        cell.className = i === failed?'v-bad':failed===undefined?'v-win':'';
+      });
+    }
+    const why = failed===undefined?'Every pair passes.':digits[0][failed]+' falls short of '+digits[1][failed]+' in the '+['left','middle','right'][failed]+' pair.';
+    el('verdict').textContent = why+' TOP '+(winner===top?'stays at ':'changes to ')+winner.toLocaleString('en-US')+'.';
+  }
+  for (const input of [score,topScore]) {
+    input.oninput = update;
+    input.onchange = ()=>{ input.value = Math.max(0,Math.min(999999,Math.floor(Number(input.value)||0)));update(); };
+  }
+  for (const button of document.querySelectorAll('[data-scores]')) button.onclick = () => {
+    [score.value,topScore.value] = button.dataset.scores.split(',');
+    update();
+  };
+  update();
+  const grave = room(ram,0,11).m;
+  paint(el('day'),picture(grave),8,16,304,32);
+  paint(el('night'),picture(grave,0),8,16,304,32);
+}
+display().catch(error => {
+  el('offline').hidden = false;
+  if (location.protocol !== 'file:') console.error(error);
+});
+</script>

@@ -170,3 +170,38 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   Graphics tab: it is the one picture side B had to store differently,
   and the entry needs it to make that point.
 
+
+## 12 December 2026, the Overview tab (Claude Opus 5.5)
+
+- Aaron approved a standard Overview tab for retrofitted games, with
+  Karateka among the first. The old index.html moved to
+  how-it-works.html without its first section, "The game", which the
+  Overview now opens with; every other section id redirects there
+  through game.json. The Discoveries, Graphics and Levels links and the
+  comments in `reference/*.js` follow it, and facts.md's page checks
+  have a heading for each page.
+- The new index.html tells the story from Jordan Mechner's journals of
+  1982 to 1985 (read in full; the page links his own book page and the
+  free preview, which holds the 1982 entries), his own site, Cult of
+  Mac's 2012 report of what he said at Comic-Con in 2008, and four
+  scans: Computer Entertainer for January 1985 (page 150, no text
+  layer, read from the page), Hardcore Computist 19 (page 13), Compute!
+  for October 1985 (page 76) and Billboard of 18 May 1985 (page 23).
+  Every quotation was matched against those texts or scans.
+- Where the journal meets the code: the single kiai of 256 bytes is the
+  recording at engine $0E00; the cheat key Roy Freborg asked for may be
+  the unused handler at $7742, which the page says the code cannot
+  prove; side B bears out the 2008 account ("messing with the bit
+  table") and not the journal's "upside-down-and-backwards", since the
+  rows turn and the columns do not; the honor points and the unused
+  step back at $6C4B are set side by side without a claim that one is
+  the other; the July 1984 box draft's opening survives in the
+  prologue at title $B993.
+- Billboard's chart order, read off the scans of 4 and 18 May 1985 and
+  their "last week" columns: 8, 7, 1, then 6 in the issues of 27 April
+  to 18 May. The journal's 29 April entry had predicted 8, 6, then 1.
+  The issues of 11 and 25 May would not download (403).
+- Left off the page: the C64 and Atari conversions' authors, which only
+  Wikipedia and a Reddit answer give; a leopard or panther in the code,
+  which nobody has looked for in the listings; who Liz Armstrong worked
+  for.

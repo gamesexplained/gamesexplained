@@ -4,7 +4,7 @@
 // draws its random numbers from the routine at $6C95 ($48 = $48 x 17 + $A1). think() leaves zero
 // page as the routine leaves it and returns the command it would carry out (engine $6540), or null
 // where it returns without one. test_brain.js holds it to the game's own code run on the kit's 6502
-// over 670,000 cases. index.html loads it for the brain calculator.
+// over 670,000 cases. how-it-works.html loads it for the brain calculator.
 //
 //   KarBrain.think(z, t, x)   z: zero page (256 bytes, changed in place), t(a): the stage's byte at
 //                             a, x: the X register on entry (the caller's). Returns { cmd } or null.
