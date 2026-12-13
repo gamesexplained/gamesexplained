@@ -78,7 +78,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The spies are not sprites. Each frame is a stack of strips drawn into the bitmap, and a spy's shapes are kept facing one way and turned round when it turns.</p>
   <div class="plate">
     <div class="svg-grid" id="svg-walk"></div>
-    <p class="cap">From <code>spy_anim_start</code> (<code>$6D92</code>): the sequence for the facing (<code>$B602</code>) names a list of six frames (<code>$B6B0</code>), the black spy's six lists further on (<code>$B55A</code>), and the next frame is drawn each time the main loop serves the spy (<code>store_position</code>, <code>$7022</code>). The loop serves the two spies by turns (<code>next_spy</code>, <code>$674E</code>), so a walking spy steps about 18 times a second; every card on this page keeps that pace. A frame (<code>$B710</code>) is a stack of strips, each a shape from <code>$AB76</code> on (<code>draw_spy_shape</code>, <code>$77FC</code>). The shapes are stored facing one way (<code>$BAF0</code>) and turned round in memory when a frame needs them the other way (<code>mirror_shape</code>, <code>$865B</code>). Drawn in the colours of a room's cells, white, light red and black, on one of the rooms' backgrounds.</p>
+    <p class="cap">From <code>spy_anim_start</code>: the sequence for the facing (<code>$B602</code>) names a list of six frames (<code>$B6B0</code>), the black spy's six lists further on (<code>$B55A</code>), and the next frame is drawn each time the main loop serves the spy (<code>store_position</code>). The loop serves the two spies by turns (<code>next_spy</code>), so a walking spy steps about 18 times a second; every card on this page keeps that pace. A frame (<code>$B710</code>) is a stack of strips, each a shape from <code>$AB76</code> on (<code>draw_spy_shape</code>). The shapes are stored facing one way (<code>shape_facing</code>) and turned round in memory when a frame needs them the other way (<code>mirror_shape</code>). Drawn in the colours of a room's cells, white, light red and black, on one of the rooms' backgrounds.</p>
   </div>
 </section>
 
@@ -88,7 +88,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">With fire held in a shared room, a spy turns to face the other and the stick moves the club. Swinging it from one side to the other, up to down or forward to back, hits the other spy if it is in reach. Ten hits knock a spy out.</p>
   <div class="plate">
     <div class="svg-grid svg-wide" id="svg-club"></div>
-    <p class="cap">From <code>spy_move</code> (<code>$6BEA</code>): the stick gives a move (<code>$B594</code>) and the move a frame for the spy and the side the other spy is on (<code>move_frames</code>, <code>$B5A4</code>), shown here facing right; facing left the game uses the same frames mirrored, 47 to 60. A swing in reach (<code>club_in_reach</code>, <code>$6CF1</code>) shows the other spy knocked down for six of its turns, a frame by the swing (<code>swing_frames</code>, <code>$B5B8</code>). Thrown by the spring or the guard at the exit door, a spy shows a frame by its facing (<code>$B564</code>): facing right or left, the club's.</p>
+    <p class="cap">From <code>spy_move</code>: the stick gives a move (<code>stick_move</code>) and the move a frame for the spy and the side the other spy is on (<code>move_frames</code>), shown here facing right; facing left the game uses the same frames mirrored, 47 to 60. A swing in reach (<code>club_in_reach</code>) shows the other spy knocked down for six of its turns, a frame by the swing (<code>swing_frames</code>). Thrown by the spring or the guard at the exit door, a spy shows a frame by its facing (<code>action_frames_spy</code>): facing right or left, the club's.</p>
   </div>
 </section>
 
@@ -98,7 +98,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">When a trap goes off, the other spy freezes for 40 of its turns, and so does the winner of a fight. A spy caught by a trap or the guard, or beaten in a fight, rises out of the room as an angel.</p>
   <div class="plate">
     <div class="svg-grid" id="svg-hurt"></div>
-    <p class="cap">The frozen spy from <code>spy_walk</code> (<code>$6B3D</code>): its flinch frame (<code>$B562</code>) plus bit 1 of the count of turns left (<code>$021F</code>), so the frame changes every second turn. The angel from <code>spy_sinking</code> (<code>$6959</code>): the frame (<code>$B560</code>) plus 1 on every other turn, and a line higher every second turn, until it is more than 14 lines above the room's floor line. Then its monitor is turned off, and the spy lies stunned for 144 of its turns.</p>
+    <p class="cap">The frozen spy from <code>spy_walk</code>: its flinch frame (<code>flinch_frame</code>) plus bit 1 of the count of turns left (<code>$021F</code>), so the frame changes every second turn. The angel from <code>spy_sinking</code>: the frame (<code>sink_frame</code>) plus 1 on every other turn, and a line higher every second turn, until it is more than 14 lines above the room's floor line. Then its monitor is turned off, and the spy lies stunned for 144 of its turns.</p>
   </div>
 </section>
 
@@ -108,7 +108,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The spy stops where it stands and becomes part of the room's picture. Then the trap's shapes are drawn over it, a step at a time, and the spy rises as an angel.</p>
   <div class="plate">
     <div class="svg-grid" id="svg-traps"></div>
-    <p class="cap">From <code>spy_action_start</code> and <code>spy_action_step</code> (<code>$69C2</code>, <code>$6A4E</code>): the spy is copied into the room behind it (<code>bake_spy</code>, <code>$7ABA</code>), and after a wait of 13 turns each of eight steps draws an object shape (<code>action_frames</code>, <code>$0973</code>) in its own box, over the room as it stood (<code>draw_shape</code>, <code>$7C7E</code>), three turns a step. What a step's box leaves out stays on the screen. The bomb also shakes the screen. The gun on its string jumps, at offsets for each step (<code>$09A3</code>, <code>$09AB</code>). The water bucket ends in a nine-step sequence of four turns a step (<code>$B582</code>): the skeleton, with the room flashing white (<code>$B570</code>).</p>
+    <p class="cap">From <code>spy_action_start</code> and <code>spy_action_step</code> (<code>$69C2</code>, <code>$6A4E</code>): the spy is copied into the room behind it (<code>bake_spy</code>), and after a wait of 13 turns each of eight steps draws an object shape (<code>action_frames</code>) in its own box, over the room as it stood (<code>draw_shape</code>), three turns a step. What a step's box leaves out stays on the screen. The bomb also shakes the screen. The gun on its string jumps, at offsets for each step (<code>$09A3</code>, <code>$09AB</code>). The water bucket ends in a nine-step sequence of four turns a step (<code>seq9_frames</code>): the skeleton, with the room flashing white (<code>seq9_flash</code>).</p>
   </div>
 </section>
 
@@ -118,7 +118,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The sprites are kept for small things: what a spy carries, the four lights for the items on its trapulator, and the arrow that picks a trap.</p>
   <div class="plate">
     <div class="svg-grid" id="svg-held"></div>
-    <p class="cap">From <code>build_spy_sprite</code> and <code>place_spy_sprite</code> (<code>$92AC</code>, <code>$90A4</code>): each held object picks a class (<code>$14A0</code>), and the class a packed shape (<code>$1576</code> on, class plus 5) and a colour (<code>$14F4</code> on). The four items share one sprite. While an action runs, the spy holds a marker of its own, the last two. The shared multicolours are white and black (<code>reset_play_state</code>, <code>$8EBF</code>). The trapulator's lights are sprites 0-3 in their colours (<code>$149A</code>), and its arrow is drawn in yellow (<code>place_arrow</code>, <code>$9142</code>).</p>
+    <p class="cap">From <code>build_spy_sprite</code> and <code>place_spy_sprite</code> (<code>$92AC</code>, <code>$90A4</code>): each held object picks a class (<code>frame_class</code>), and the class a packed shape (<code>$1576</code> on, class plus 5) and a colour (<code>$14F4</code> on). The four items share one sprite. While an action runs, the spy holds a marker of its own, the last two. The shared multicolours are white and black (<code>reset_play_state</code>). The trapulator's lights are sprites 0-3 in their colours (<code>trapulator_sprite_cols</code>), and its arrow is drawn in yellow (<code>place_arrow</code>).</p>
   </div>
 </section>
 
@@ -128,7 +128,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The spy who reaches the exit with the full briefcase walks to the plane, climbs in, and flies off.</p>
   <div class="plate">
     <div class="svg-grid svg-wide" id="svg-plane"></div>
-    <p class="cap">From <code>airport_scene</code> and <code>place_plane_sprites</code> (<code>$8722</code>, <code>$91BC</code>): six sprites (<code>$21DA</code> on) at offsets (<code>$21C5</code>, <code>$21CC</code>) whose first multicolour is the winner's, white or grey (<code>$21C3</code>), and the winner in sprite 0. <code>plane_takeoff</code> (<code>$885D</code>) revs the engine for about two seconds, then moves the plane 160 steps, two pixels a step, climbing a line every fourth step once it is past column <code>$4B</code>, each step a wait that shortens as it speeds up.</p>
+    <p class="cap">From <code>airport_scene</code> and <code>place_plane_sprites</code> (<code>$8722</code>, <code>$91BC</code>): six sprites (<code>$21DA</code> on) at offsets (<code>$21C5</code>, <code>$21CC</code>) whose first multicolour is the winner's, white or grey (<code>airport_sprite_col</code>), and the winner in sprite 0. <code>plane_takeoff</code> revs the engine for about two seconds, then moves the plane 160 steps, two pixels a step, climbing a line every fourth step once it is past column <code>$4B</code>, each step a wait that shortens as it speeds up.</p>
   </div>
 </section>
 
