@@ -60,6 +60,8 @@
 //                        plays; opts.bounce false for the piano roll alone, which also shows until
 //                        the ball has loaded and where it cannot. opts.onTime(t, tune) is called
 //                        each animation frame while a tune plays, and with t = null when it stops.
+//                        opts.buttons false leaves out the tunes' buttons, keeping the stop button,
+//                        for a page that plays each tune from its own table with play(i).
 //                        Returns { play(i), stop(), draw(i) }.
 //
 // The sound of a game as it plays (a Play tab), on the same model as render():
@@ -357,7 +359,7 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
       const b = document.createElement('button');
       b.textContent = '▶ ' + t.name;
       b.onclick = () => play(i);
-      bar.appendChild(b);
+      if (opts.buttons !== false) bar.appendChild(b);
       return b;
     });
     const stopB = document.createElement('button');
