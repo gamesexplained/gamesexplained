@@ -33,7 +33,7 @@ if (!wl.haveRoms()) {
 }
 const ROM = wl.rom48();
 
-const PAGES = ['index.html', 'discoveries.html', 'levels.html', 'graphics.html'];
+const PAGES = ['how-it-works.html', 'discoveries.html', 'levels.html', 'graphics.html'];
 const { pages } = g.sameBlock('mf-story', ...PAGES);
 for (const p of PAGES) if (!pages.includes(p)) { console.log('FAIL: ' + p + ' carries no mf-story block'); process.exit(1); }
 const { MFStory: S } = g.run('graphics.html', 'mf-story', 'MFStory');

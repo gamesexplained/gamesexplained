@@ -1,6 +1,6 @@
 'use strict';
-// Drives the four Mindfighter pages that read the story (How it works, Discoveries, Maps,
-// Graphics) in Chromium and checks what each widget shows, at a wide and a narrow width.
+// Drives the Overview and the four Mindfighter pages that read the story (How it works,
+// Discoveries, Maps, Graphics) in Chromium and checks what each widget shows, at a wide and a narrow width.
 //   node games/spectrum/mindfighter/pages-browser.js [<site>] [--chromium <path>]
 const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
@@ -23,8 +23,13 @@ const text = async (page, sel) => { await page.locator(sel).scrollIntoViewIfNeed
       const go = async p => { await page.goto(`${base}/spectrum/mindfighter/${p}`, { waitUntil: 'load' }); await page.waitForTimeout(2500); };
       const fits = async p => assert(await page.evaluate(() => document.documentElement.scrollWidth) <= width, p + ' fits ' + width + ' pixels');
 
-      // How it works: a place's screen, the 48K's stand-in picture, BRIEF
+      // the Overview: its pictures and its table of the reviews beside the code
       await go('index.html');
+      assert(await page.locator('#history .ov-tab tr').count() > 1, 'the Overview has its table');
+      await fits('Overview');
+
+      // How it works: a place's screen, the 48K's stand-in picture, BRIEF
+      await go('how-it-works.html');
       const s1 = await pixels(page, '#mf-scr');
       assert(lit(s1) > 8000, 'the place screen drew');
       assert.match(await text(page, '#mf-scr-cap'), /Part 1, place 6 on the 48K: it asks for picture 4, which the 48K does not have in memory, so it shows picture 1/);
