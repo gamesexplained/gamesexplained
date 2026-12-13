@@ -1,0 +1,284 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+.pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: play</h1>
+  <p class="sub">The whole game, playable in the browser: the joystick menu, the title and its high scores, the story before each game, the 127 rooms of the underground city, its creatures, weapons and fragments of the Fireblade, and the music and effects. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
+      <canvas id="pl-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum 128 screen of Switchblade"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <div id="pl-keyset">
+    <ul class="pl-keys" id="pl-keys">
+      <li class="pl-keys-tap">Tap a key in this list to press it in the game.</li>
+      <li>The joystick menu: <kbd data-key="1">1</kbd> Interface 2's left joystick, <kbd data-key="2">2</kbd> its right one, <kbd data-key="3">3</kbd> Kempston, <kbd data-key="4">4</kbd> Protek or the cursor keys. The arrow keys and fire work whichever you choose</li>
+      <li class="pl-keys-pad"><kbd>←</kbd> <kbd>→</kbd> run, <kbd>↑</kbd> jumps (further from a run) and climbs, <kbd>↓</kbd> climbs down</li>
+      <li class="pl-keys-pad"><kbd data-key="fire">Space</kbd> or <kbd>Left Shift</kbd>: fire. Hold it to charge the meter, let go to strike: a punch, a high kick or a low sweep, by how far the meter got</li>
+      <li><kbd data-key="P">P</kbd> pauses, and P again carries on; fire held as you press P ends the game</li>
+      <li>On the title, left and right choose music or sound effects; fire starts a game</li>
+    </ul>
+    </div>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum 128 would show it, at the 128's own speed. The sound is the port's writes to the AY chip, played by the site's model of it as each frame is shown.</p>
+  </div>
+</section>
+<section id="port">
+  <p class="fig">01 · The port</p>
+  <h2 class="t">Every routine of the game, written again in JavaScript</h2>
+<!-- port-results -->
+</section>
+<section id="differences">
+  <p class="fig">02 · Differences</p>
+  <h2 class="t">What differs from a Spectrum 128</h2>
+<!-- differences -->
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<!-- port -->
+<script>
+/* the page: the port on a virtual 128 clock, drawn each frame, the keyboard and the joystick */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+// a 128's frame is 70,908 T-states of its 3.5469 MHz clock
+const FRAME = SBPage.FRAME, FRAME_MS = 1000 * FRAME / 3546900;
+// the picture: the paper, 256 by 192, inside a border of 32 pixels
+const W = 320, H = 256, BX = 32, BY = 32;
+let data = null, rt = null, running = false;
+// --- drawing: the frame the clock finished last, the screen as the beam reached the paper
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+function draw(F) {
+  F = F || (rt && rt.lastFrame());
+  if (!F) return;
+  const d = img.data, s = F.screen, b = RGB[F.border & 7];
+  for (let o = 0; o < d.length; o += 4) { d[o] = b[0]; d[o + 1] = b[1]; d[o + 2] = b[2]; d[o + 3] = 255; }
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    let o = ((y + BY) * W + BX) * 4;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], bright = (a >> 3) & 8;
+      let bits = s[row + x];
+      if ((a & 0x80) && F.flash) bits ^= 0xFF;
+      const ink = RGB[(a & 7) | bright], paper = RGB[((a >> 3) & 7) | bright];
+      for (let k = 7; k >= 0; k--, o += 4) { const c = (bits >> k) & 1 ? ink : paper; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+// --- sound: the AY's writes in each frame of 128 time, streamed to the site's model of the chip
+// (site/lib/ay.js) as each frame is shown (the clock can be ahead of it)
+const sound = (function () {
+  let host = null, on = false, pending = new Map(), sent = 0;
+  function attach() {
+    if (!rt) return;
+    pending.clear(); sent = rt.shown + 1;
+    rt.onAY((r, v, t) => {
+      if (!on) return;
+      const f = Math.max(sent, Math.floor(t / FRAME));
+      let w = pending.get(f); if (!w) pending.set(f, w = []);
+      w.push(Math.max(0, t - f * FRAME), r, v);
+    });
+  }
+  // the chip as it stands: every register, as a frame's writes at its start
+  const now = () => (rt ? Array.from(rt.ay.subarray(0, 14)).reduce((a, v, r) => (a.push(0, r, v), a), []) : []);
+  async function set(want) {
+    if (want && !on) { pending.clear(); sent = rt ? rt.shown + 1 : 0; }
+    on = want;
+    if (on && !host) {
+      try { host = await SpectrumAY.host({ gain: 0.5 }); }
+      catch (e) { on = false; say('No sound: ' + e.message); }
+    }
+    if (host) { if (on) { host.push([now()]); host.ctx.resume(); } else host.ctx.suspend(); }
+    return on;
+  }
+  function frame() {
+    if (!on || !host || !rt) return;
+    const frames = [];
+    for (; sent <= rt.shown; sent++) { frames.push(pending.get(sent) || []); pending.delete(sent); }
+    if (frames.length) host.push(frames);
+  }
+  return { attach, set, frame, get on() { return on; } };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+// --- the loop: one frame of 128 time per frame of real time; a key that has come up is let go
+// after each frame
+let acc = 0, last = 0;
+function boot() {
+  rt = SBPage.create({ data, cost: window.SB_COST });
+  sound.attach(); input();
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  let n = 0, F = null;
+  try {
+    acc += Math.min(250, now - (last || now)); last = now;
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; held.release(); }
+    if (n === 10) acc = 0;
+  } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
+  if (n) draw(F);
+}
+// --- input: the arrow keys and fire are the controls chosen at the joystick menu, read from the
+// reader the menu copied to $8529: the Kempston interface (IN A,($1F)), Interface 2's left
+// joystick (6 left, 7 right, 8 down, 9 up, 0 fire), its right one (1 left, 2 right, 3 down, 4
+// up, 5 fire) or the cursor keys (5 left, 6 down, 7 up, 8 right, 0 fire); every other key is the
+// Spectrum's own
+const CODE = { Enter: 'ENTER' };
+// the directions and fire as the pad's bits: 1 up, 2 down, 4 left, 8 right, 16 fire
+const DIR = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16, ShiftLeft: 16, ControlLeft: 16, AltRight: 16, NumpadEnter: 16, Numpad0: 16 };
+const KEMPSTON = [[8, 1], [4, 2], [2, 4], [1, 8], [16, 16]];
+const LEFT_STICK = [[1, '9'], [2, '8'], [4, '6'], [8, '7'], [16, '0']];
+const RIGHT_STICK = [[1, '4'], [2, '3'], [4, '1'], [8, '2'], [16, '5']];
+const CURSOR = [[1, '7'], [2, '6'], [4, '5'], [8, '8'], [16, '0']];
+function reader(M) {
+  if (M[0x8529] === 0xDB && M[0x852A] === 0x1F) return null;
+  if (M[0x8529] === 0x3E && M[0x852A] === 0xEF && M[0x852D] === 0xCB) return LEFT_STICK;
+  if (M[0x8529] === 0x3E && M[0x852A] === 0xF7 && M[0x852D] === 0xCB) return RIGHT_STICK;
+  return CURSOR;
+}
+// A key is held for at least eight frames of the game's time, and one tapped in the list until the
+// game has looked at the keys since it went down (site/lib/play-controls.js, hold)
+const HOLD = 8;
+const held = PlayControls.hold({ clock: () => (rt ? rt.shown : null), least: () => HOLD, reads: () => rt.input.reads, change: () => input() });
+let padBits = 0;
+function input() {
+  if (!rt) return;
+  let dir = padBits;
+  const keys = new Set();
+  for (const ks of held.values()) for (const k of ks) if (typeof k === 'number') dir |= k; else keys.add(k);
+  let joy = 0;
+  const sticks = reader(rt.M);
+  for (const [b, k] of KEMPSTON) if (dir & b) joy |= k;
+  if (sticks) for (const [b, k] of sticks) if (dir & b) keys.add(k);
+  rt.input.joy = joy;
+  rt.input.keys = keys;
+}
+function zxKey(e) {
+  const c = e.code;
+  if (/^Key[A-Z]$/.test(c)) return [c.slice(3)];
+  if (/^Digit[0-9]$/.test(c)) return [c.slice(-1)];
+  const k = CODE[c];
+  return k ? [].concat(k) : null;
+}
+function onKey(e, down) {
+  if (!running || e.metaKey) return;
+  const k = [];
+  if (DIR[e.code] !== undefined) k.push(DIR[e.code]);
+  else { const z = zxKey(e); if (z) k.push(...z); }
+  if (!k.length) return;
+  e.preventDefault();
+  if (down) held.down(e.code, k); else held.up(e.code);
+}
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(c => c.startsWith('tap:')); input(); });
+document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keyup', e => { if (active) onKey(e, false); });
+// keys tapped in the list under the picture (site/lib/play-controls.js, keys): data-key is the
+// Spectrum's key, or fire
+const TAP = { fire: 16 };
+function press(name) { if (running && rt) held.tap('tap:' + name, [TAP[name] !== undefined ? TAP[name] : name]); }
+function lift(name) { held.up('tap:' + name); }
+PlayControls.keys($('pl-keys'), { down: press, up: lift });
+// the row of switches over the screen, full screen, the touch joystick and the keys to tap with it
+// (site/lib/play-controls.js)
+PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keyset'), pad: true,
+  onPad(bits) { padBits = bits; input(); } });
+// --- controls
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+function start() {
+  over.hidden = true;
+  boot();
+  running = true; last = 0; acc = 0;
+  screen.focus();
+}
+screen.addEventListener('click', () => { if (!running && data) start(); });
+// the CRT screen (site/lib/crt.js), on until the viewer switches it off
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+try {
+  data = JSON.parse(document.getElementById('sb-data').textContent);
+  overMsg.textContent = 'Switchblade from where its loader hands over: the joystick menu first. Press 3 there, then fire on the title to begin. Click, then use the keyboard.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+} catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
+window.SBPlay = { get rt() { return rt; }, start };
+})();
+</script>
