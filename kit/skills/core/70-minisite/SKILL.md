@@ -14,8 +14,9 @@ finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
 Every game is a small site with the same tabs in the same order:
-**Overview** (`index.html`, authored, the game, its makers and its
-history, from sources it links: [overview.md](overview.md)), **How it
+**Overview** (`index.html`, authored, what surrounds the game: its
+backstory, its makers and its reception, from sources it links:
+[overview.md](overview.md)), **How it
 works** (`how-it-works.html`, authored), **Play** (`play.html`, authored, only
 when a JavaScript version exists), **Discoveries** (`discoveries.html`,
 authored, the secrets, quirks and bugs), **Levels** or **Maps**

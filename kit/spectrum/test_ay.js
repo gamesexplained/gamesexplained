@@ -120,6 +120,32 @@ check(same, 'live() fed frames at T-state 0 gives render()\'s samples');
   check(live.queued === 3 && live.chip.reg[8] === 2, 'live() keeps most frames waiting and applies the older ones');
 }
 // the worklet's source text runs with nothing of the page: a processor fed the same frames gives
+// the envelope, by the data manual: a level every 16 EP clocks (2 EP of the chip's steps), the
+// shapes of R13, and a write to R13 starting it again even with the value already there
+{
+  const levels = (shape, ep, n) => {
+    const c = A.chip(); c.write(11, ep & 255); c.write(12, ep >> 8); c.write(13, shape);
+    const out = [c.envelope];
+    for (let i = 1; i < n; i++) { for (let k = 0; k < 2 * ep; k++) c.step(); out.push(c.envelope); }
+    return { out, c };
+  };
+  const ramp = [...Array(16).keys()], down = ramp.slice().reverse();
+  check(levels(0, 3, 20).out.join() === down.concat([0, 0, 0, 0]).join(), 'shape 0 falls from 15 to 0 a level every 16 EP clocks, then holds 0');
+  check(levels(4, 3, 20).out.join() === ramp.concat([0, 0, 0, 0]).join(), 'shape 4 rises, then holds 0');
+  check(levels(8, 1, 32).out.join() === down.concat(down).join(), 'shape 8 falls again and again');
+  check(levels(10, 1, 32).out.join() === down.concat(ramp).join(), 'shape 10 falls, then rises');
+  check(levels(11, 1, 20).out.join() === down.concat([15, 15, 15, 15]).join(), 'shape 11 falls, then holds 15');
+  check(levels(13, 1, 20).out.join() === ramp.concat([15, 15, 15, 15]).join(), 'shape 13 rises, then holds 15');
+  check(levels(14, 1, 32).out.join() === ramp.concat(down).join(), 'shape 14 rises, then falls');
+  const { c } = levels(0, 1, 20);
+  c.write(13, 0);
+  check(c.envelope === 15, 'writing R13 again starts the shape from its first level');
+  const p = A.unpack(A.pack(log([[11, 1, 13, 0, 8, 16], [13, 0]], 2)));
+  check(p.calls[1].join() === '13,0', 'pack keeps a write to R13 that changes nothing');
+  const env = measure(A.render(log([[0, 0, 1, 1, 7, 0x3E, 11, 0, 12, 16, 13, 14, 8, 16]], 100), RATE), RATE, RATE / 2, RATE * 2 - 100);
+  check(env.swing > 0.2 * full, 'a tone on the envelope sounds');
+}
+
 // the same samples as live()
 {
   let Proc = null;

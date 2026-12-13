@@ -57,18 +57,22 @@ page's recording to it. Check a stretch against the emulator: ZEsarUX's
 played (`tool-zesarux`). Say in the caption that the page plays the
 game's own driver's writes.
 
-The model has no envelope yet (registers 11 to 13, and bit 4 of a
-volume): a recording that uses it plays wrong. The beeper is a level for
+The envelope (registers 11 to 13, and bit 4 of a volume) follows the
+chip's data manual and has not been measured against an emulator, so
+check a tune that uses it against ZEsarUX before saying it plays as the
+128 did. The beeper is a level for
 each call, so a tune made by toggling the speaker inside a timing loop
 needs the times of its edges, which no shared script plays yet.
 
 ## The tape load
 
 A game that came on tape loads live on How it works, in a section of
-its own after "The game": a 48K Spectrum switched on a moment before
-types `LOAD ""` and plays the start of the tape, with its sound and the
-border's stripes in step, because readers remember the noise and the
-stripes as much as the loading picture.
+its own: the first, when "The game" is on the Overview tab
+(`70-minisite/overview.md`), and otherwise the one after it. A 48K
+Spectrum switched on a moment before types `LOAD ""` and plays the start
+of the tape, with its sound and the border's stripes in step, because
+readers remember the noise and the stripes as much as the loading
+picture.
 
 The page carries the tape only up to a cut before the game's code,
 because the whole tape is the game (AGENTS.md, "No binaries, ever"):

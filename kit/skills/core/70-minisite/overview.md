@@ -1,12 +1,14 @@
-# Overview: the game, its makers and its history
+# Overview: what surrounds the game
 
 Read this when you write the Overview tab (`SKILL.md`, the tab list). The
-Overview is `index.html`, the first tab. It tells the reader what the
-game is, who made it, how it was made and received, and where that
-history meets the code. How it works (`how-it-works.html`) explains the
-code; the Overview is the story around it, for the same reader. The
-worked examples are `games/c64/mercenary/index.html` and
-`games/c64/encounter/index.html`.
+Overview is `index.html`, the first tab. It holds what surrounds the
+game: its backstory, the people who made it, how it was made and how it
+was received. What the game does, and how its code does it, belongs to
+How it works (`how-it-works.html`) and the other tabs, because those
+tabs can show it working. When the Overview mentions a mechanic, a
+level or a tune, it names it in a sentence and links to the tab that
+shows it, and leaves the explaining there. The worked examples are
+`games/c64/mercenary/index.html` and `games/c64/encounter/index.html`.
 
 ## What sets it apart
 
@@ -37,8 +39,8 @@ The page opens with the game. The rest are in no order, and a section
 that has nothing to say is left out:
 
 - **The game.** What the game is, for a reader who has never played it:
-  who you play, what you do, what ends a level and what happens after
-  failure, in two or three short paragraphs that bring in the words the
+  its backstory, who you play, what you do, what ends a level and what
+  happens after failure, in two or three short paragraphs that bring in the words the
   other tabs use. Show it with the title screen and the main character
   in play (the screenshots `20-features` saved in `reference/` usually
   serve), and keep the code out of it.

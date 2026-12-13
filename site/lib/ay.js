@@ -27,10 +27,15 @@
 //     4 to 2 gave 1, 1 gave nothing), and VOLUME continues the curve at about 2.5 dB a step,
 //     within half a unit of each of those.
 //   - The beeper's swing is 100 units against 48 for a channel at full volume.
-// Not modelled: the envelope (R11-R13, and bit 4 of a volume, which decode() reports as env and
-// render() plays at the volume's low four bits); the taps of the noise's 17-bit shift register,
-// bits 0 and 3, which no measurement here checks; and everything after the chip. A high pass at
-// 20 Hz stands in for the speaker and amplifier, so that a held level fades and a step clicks.
+//   - The envelope follows General Instrument's AY-3-8910/8912 data manual, not a measurement: a
+//     volume with bit 4 set takes the envelope's level, 0 to 15 on the same steps as a volume; the
+//     level moves one step every 16 EP clocks, EP the 16-bit period of R11-R12 (0 counts as 1), so
+//     a whole ramp of 16 steps takes 256 EP; R13's four bits give the shape (3 continue, 2 attack,
+//     1 alternate, 0 hold), and a write to R13 starts it again from its first step, even when the
+//     value is the one already there, which is why pack() keeps every write to R13.
+// Not modelled: the taps of the noise's 17-bit shift register, bits 0 and 3, which no measurement
+// here checks; and everything after the chip. A high pass at 20 Hz stands in for the speaker and
+// amplifier, so that a held level fades and a step clicks.
 //
 //   decode(log)          [{ t, tone: [TP, TP, TP], noise, mixer, vol: [v, v, v], env: [b, b, b],
 //                        beeper }] after each call, t in seconds from the first
@@ -74,20 +79,38 @@ function spectrumAYModel() {
   const BEEPER = 100 / 48 * VOLUME[15];
   const tp = (r, ch) => (r[ch * 2] | (r[ch * 2 + 1] & 15) << 8) || 1;
   // The chip steps at clock / 8: a tone's output turns over every TP steps, so a cycle is 16 TP
-  // clocks, and the noise shifts every 2 NP. step() gives the output of one step.
+  // clocks, the noise shifts every 2 NP, and the envelope moves a level every 2 EP. step() gives
+  // the output of one step.
   function chip() {
     const reg = new Uint8Array(16), count = [0, 0, 0], bit = [0, 0, 0];
     let ncount = 0, lfsr = 1;
+    // the envelope: its level is estep XOR attack (15 or 0); a shape that does not continue is
+    // the one that holds, alternating when it rises, so it ends on 0 either way
+    let ecount = 0, estep = 15, attack = 0, hold = 1, alt = 0, holding = 0;
+    const shape = v => {
+      attack = v & 4 ? 15 : 0;
+      if (v & 8) { hold = v & 1; alt = v & 2; } else { hold = 1; alt = attack; }
+      estep = 15; holding = 0; ecount = 0;
+    };
     const c = {
       reg, beeper: 0,
-      write(r, v) { if (r === 16) c.beeper = v & 1; else reg[r & 15] = v; },
+      write(r, v) { if (r === 16) c.beeper = v & 1; else { reg[r & 15] = v; if ((r & 15) === 13) shape(v); } },
+      get envelope() { return estep ^ attack; },
       step() {
         for (let ch = 0; ch < 3; ch++) if (++count[ch] >= tp(reg, ch)) { count[ch] = 0; bit[ch] ^= 1; }
         if (++ncount >= 2 * ((reg[6] & 31) || 1)) { ncount = 0; lfsr = (lfsr >> 1) | (((lfsr ^ (lfsr >> 3)) & 1) << 16); }
+        if (!holding && ++ecount >= 2 * ((reg[11] | reg[12] << 8) || 1)) {
+          ecount = 0;
+          if (--estep < 0) {
+            if (hold) { if (alt) attack ^= 15; holding = 1; estep = 0; }
+            else { if (alt) attack ^= 15; estep = 15; }
+          }
+        }
         let x = c.beeper * BEEPER;
         for (let ch = 0; ch < 3; ch++) {
           const t = bit[ch] | (reg[7] >> ch & 1), n = (lfsr & 1) | (reg[7] >> (ch + 3) & 1);
-          x += (t & n) * VOLUME[reg[8 + ch] & 15];
+          const v = reg[8 + ch];
+          x += (t & n) * VOLUME[v & 16 ? estep ^ attack : v & 15];
         }
         return x;
       },
@@ -150,8 +173,11 @@ function spectrumAYModel() {
     for (const call of log.calls) {
       const before = Array.from(s.reg), bb = s.beeper;
       apply(s, call);
+      // a write to R13 starts the envelope again, so it is kept even when it changes nothing
+      let shape = false;
+      for (let k = 0; k < call.length; k += 2) if (call[k] === 13) shape = true;
       let w = '';
-      for (let r = 0; r < 16; r++) if (s.reg[r] !== before[r]) w += r.toString(16) + s.reg[r].toString(16).padStart(2, '0');
+      for (let r = 0; r < 16; r++) if (s.reg[r] !== before[r] || (r === 13 && shape)) w += r.toString(16) + s.reg[r].toString(16).padStart(2, '0');
       if (s.beeper !== bb) w += 'g0' + s.beeper;
       parts.push(w);
     }
@@ -188,7 +214,8 @@ function spectrumAYModel() {
       let cur = null;
       const close = t => { if (cur) { cur.dur = t - cur.t; out.push(cur); cur = null; } };
       for (const e of st) {
-        const on = !(e.mixer >> ch & 1) && e.vol[ch] > 0, p = e.tone[ch], v = e.vol[ch];
+        // a channel on the envelope is drawn at full volume
+        const v = e.env[ch] ? 15 : e.vol[ch], on = !(e.mixer >> ch & 1) && v > 0, p = e.tone[ch];
         if (cur && on && cur.tp === p && cur.vol === v) continue;
         close(e.t);
         if (on) cur = { ch, t: e.t, tp: p, hz: hz(p, log.clock), vol: v };
@@ -205,7 +232,7 @@ function spectrumAYModel() {
     st.forEach((e, k) => {
       for (let ch = 0; ch < 3; ch++) {
         voices[ch].hz[k] = e.mixer >> ch & 1 ? NaN : hz(e.tone[ch], log.clock);
-        voices[ch].level[k] = VOLUME[e.vol[ch]] / VOLUME[15];
+        voices[ch].level[k] = e.env[ch] ? 1 : VOLUME[e.vol[ch]] / VOLUME[15];
       }
     });
     return { rate: log.hz, voices };
@@ -441,5 +468,5 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
     return { play, stop, draw: i => draw(i, null) };
   }
 
-  return { CLOCK, HZ, FRAME_T: MODEL.FRAME_T, VOLUME, BEEPER, NAMES, pack, unpack, decode, notes, hz, render, track, mount, live, host, worklet };
+  return { CLOCK, HZ, FRAME_T: MODEL.FRAME_T, VOLUME, BEEPER, NAMES, chip, pack, unpack, decode, notes, hz, render, track, mount, live, host, worklet };
 })();

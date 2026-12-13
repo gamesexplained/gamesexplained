@@ -75,7 +75,10 @@
 // draw, mine) keeps a drawing the game makes for one loop (a beam, a flash), which the machine shows
 // until its next loop's frame, to be made again where the port calls again(at), on each later loop
 // of the pace, and with mine on this loop too, the port then leaving it out where the game made it
-// (it returns whether the game makes it there).
+// (it returns whether the game makes it there). wait() answers a wait of the game's own that holds
+// each loop to the machine's speed, such as a frame limiter counting video frames
+// (games/spectrum/carrier-command): false, the loop goes on at once, its speed kept by the ticks
+// and the step's shares.
 (function (root) {
 'use strict';
 
@@ -199,6 +202,8 @@ function attach(rt, table) {
       if (!fx.hold.with.has(a)) fx.hold.with.set(a, v);
       return fx.hold.with.get(a);
     },
+    // a wait of the game's own that holds each loop to the machine's speed: the loop goes on
+    wait() { return false; },
     // the message's wait: play goes on, and the name goes back on the first loop after the
     // countdown has run out
     after(asked, a) {

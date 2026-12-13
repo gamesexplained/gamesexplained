@@ -371,7 +371,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The robots' and the player's shapes are made by `sprite_number` (`$3C77`) and turned by `energy_symbols` (`$3CFB`) on the kit's 6502 over the listing's memory, one memory for each robot, and the deck's characters by `animate_tiles` (`$2605`) and `rotate_chars` (`$38A5`) the same way.
 - The console's pictures are `droid_picture` (`$3629`) as the page's port of it builds them, held against the game's own code by `test_droids.js`.
 
-### index.html
+### how-it-works.html
 
 - The page runs the game's own sound driver, `sound_frame` (`$0500`-`$0767`, with the effects at `$C610` and the instruments at `$EAA0`), on the kit's 6502 once a frame, as the deck's raster interrupt calls it, and plays what it writes through the site's model of the SID.
 - Every register write of every button matches the driver run in the kit's simulator for 3,000 frames.
