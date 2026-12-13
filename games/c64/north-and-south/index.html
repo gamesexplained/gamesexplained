@@ -88,7 +88,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The menu loads a sound player that stays in memory for the rest of the game. The map, the battle, the fort and the train all start their sounds through it by number.</p>
   <div class="plate"><div id="ns-sfx"></div>
     <p class="cap">The game's own sound player, run from the map part's listing: <code>$F128</code> sets it up, <code>$F12B</code> starts sound A, <code>$F12E</code> plays a frame. Each button is named for where the game asks for that number. Five numbers, 9, 10, 14, 21 and 25, are asked for nowhere, and a few sounds go on until something else stops them. Sound 17 is silence: for 14 frames it writes 0 to every voice's registers, which stops whatever was playing.</p></div>
-  <p>The battle, the fort and the train load over the map but stop short of <code>$F128</code>, so the player is still there when they run. The menu has its own copy of the player with a table of 16 sounds (<span data-part="menu"><code>$FC0E</code></span>), and its sound numbers mean other sounds.</p>
+  <p>The battle, the fort and the train load over the map but stop short of <code>mapsfx_init</code>, so the player is still there when they run. The menu has its own copy of the player with a table of 16 sounds (<span data-part="menu"><code>$FC0E</code></span>), and its sound numbers mean other sounds.</p>
 </section>
 
 <section data-part="map">
@@ -99,30 +99,30 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="ns-bar" id="ns-years"></div>
     <canvas id="ns-map" class="ns-cv" width="320" height="200"></canvas>
     <table class="ns-tab" id="ns-map-tab"></table>
-    <p class="cap">Drawn by the map's own code, run over the map part's listing: the places' backgrounds (<code>$23DC</code>, <code>$23E7</code>), the year's set-up (<code>year_setup</code>, <code>$28D3</code>) and the drawing of owners and armies (<code>$3B97</code>). The month band is drawn too, as the first turn has it (<code>$39B3</code>, <code>$3B0D</code>, <code>$1E84</code>). The game's cursor is not drawn.</p>
+    <p class="cap">Drawn by the map's own code, run over the map part's listing: the places' backgrounds (<code>$23DC</code>, <code>$23E7</code>), the year's set-up (<code>year_setup</code>) and the drawing of owners and armies (<code>draw_changes</code>). The month band is drawn too, as the first turn has it (<code>$39B3</code>, <code>$3B0D</code>, <code>$1E84</code>). The game's cursor is not drawn.</p>
   </div>
-  <p>The year's set-up copies four tables into the war's variables: who owns each territory (<code>$0DAB</code>), whose army stands on it (<code>$0DE0</code>) and how many infantry, cavalry and cannon it has (<code>$0E2E</code>, <code>$0E14</code>, <code>$0E48</code>). The 1861 table starts at <code>$28EC</code>, 1862 at <code>$293F</code>, 1863 at <code>$29C0</code> and 1864 at <code>$2A54</code>. Every army on the map is drawn with one of two soldiers, one for each side (<code>draw_army</code>, <code>$3BE7</code>). The manual says the cannon balls at the soldier's feet show the army's size. The drawing reads only the army's side, so every army looks the same.</p>
+  <p>The year's set-up copies four tables into the war's variables: who owns each territory (<code>$0DAB</code>), whose army stands on it (<code>army_side</code>) and how many infantry, cavalry and cannon it has (<code>$0E2E</code>, <code>$0E14</code>, <code>$0E48</code>). The 1861 table starts at <code>$28EC</code>, 1862 at <code>$293F</code>, 1863 at <code>$29C0</code> and 1864 at <code>$2A54</code>. Every army on the map is drawn with one of two soldiers, one for each side (<code>draw_army</code>). The manual says the cannon balls at the soldier's feet show the army's size. The drawing reads only the army's side, so every army looks the same.</p>
 </section>
 
 <section data-part="map">
   <p class="fig">05 · A turn</p>
   <h2 class="t">Where an army moves decides what happens</h2>
-  <p>A side's armies move one territory each, or stay. The one under the storm cloud, when the storm is on, cannot move (<code>list_armies</code>, <code>$2E20</code>). Clicking the band with the month and year ends the turn. What a move does depends only on what is in the territory it enters:</p>
+  <p>A side's armies move one territory each, or stay. The one under the storm cloud, when the storm is on, cannot move (<code>list_armies</code>). Clicking the band with the month and year ends the turn. What a move does depends only on what is in the territory it enters:</p>
   <table class="ns-tab">
     <tr><th>The territory holds</th><th>What happens</th><th>Code</th></tr>
-    <tr><td>nobody, or the enemy and no army</td><td>the army takes it</td><td><code>$2BA3</code></td></tr>
+    <tr><td>nobody, or the enemy and no army</td><td>the army takes it</td><td><code>resolve_move</code></td></tr>
     <tr><td>an enemy army</td><td>a battle</td><td><code>battle_move</code>, <code>$2DA6</code></td></tr>
     <tr><td>an enemy town and no army</td><td>the fort</td><td><code>take_town</code>, <code>$2C75</code></td></tr>
-    <tr><td>an enemy town and an army</td><td>a battle, then the fort</td><td><code>$2C1A</code></td></tr>
+    <tr><td>an enemy town and an army</td><td>a battle, then the fort</td><td><code>take_owned</code></td></tr>
     <tr><td>one of the side's own armies</td><td>the two join, while each total stays within 18 infantry, 9 cavalry and 3 cannon</td><td><code>join_armies</code>, <code>$2CCF</code></td></tr>
   </table>
-  <p>After the moves, an enemy territory with no army and no town that the side's armies surround changes sides (<code>surround</code>, <code>$32CF</code>). Then the side's supply train runs along a railway between two of its towns, through its own territories, and brings one bag of gold for every five territories the side owns or occupies, and one more (<code>count_gold</code>, <code>$3896</code>). Five bags buy a new army of 6 infantry, 3 cavalry and a cannon, placed on the side's railway (<code>new_army</code>, <code>$38D5</code>).</p>
+  <p>After the moves, an enemy territory with no army and no town that the side's armies surround changes sides (<code>surround</code>, <code>$32CF</code>). Then the side's supply train runs along a railway between two of its towns, through its own territories, and brings one bag of gold for every five territories the side owns or occupies, and one more (<code>count_gold</code>). Five bags buy a new army of 6 infantry, 3 cavalry and a cannon, placed on the side's railway (<code>new_army</code>).</p>
 </section>
 
 <section data-part="map">
   <p class="fig">06 · The computer</p>
   <h2 class="t">The computer general picks one of five plans each turn</h2>
-  <p class="lede">Before it moves, the computer sets a plan number from four questions (<code>ai_plan</code>, <code>$3C98</code>). The plan changes how much each territory is worth to its armies.</p>
+  <p class="lede">Before it moves, the computer sets a plan number from four questions (<code>ai_plan</code>). The plan changes how much each territory is worth to its armies.</p>
   <div class="plate">
     <div class="ns-bar" style="flex-direction:column;align-items:flex-start">
       <label><input type="checkbox" id="ns-p-rail" checked> It has a railway between two of its towns</label>
@@ -131,16 +131,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <label>Its armies <input type="number" id="ns-p-own" value="5" min="0" max="26" style="width:4em"> the enemy's <input type="number" id="ns-p-enemy" value="6" min="0" max="26" style="width:4em"></label>
     </div>
     <div class="ns-out" id="ns-plan-out"></div>
-    <p class="cap">The questions in the order <code>ai_plan</code> asks them; the first that answers yes decides. What each plan then changes is in <code>ai_plan_scores</code> (<code>$3D09</code>) and <code>ai_occupied</code> (<code>$3DE4</code>).</p>
+    <p class="cap">The questions in the order <code>ai_plan</code> asks them; the first that answers yes decides. What each plan then changes is in <code>ai_plan_scores</code> and <code>ai_occupied</code>.</p>
   </div>
-  <p>Every territory starts from a fixed score (<code>$BF28</code>). An empty territory that is not the computer's gains 5, and one with an enemy army loses twice that army's strength plus 2 (<code>ai_occupied</code>). Each army then values the territories by distance: whole at one step, three quarters at two, half at three, and nothing farther (<code>ai_distance</code>, <code>$3E33</code>). Below level 2 every score of 4 or more is moved up or down at random (<code>ai_noise</code>, <code>$3ECA</code>). The army steps toward the highest score (<code>ai_step</code>, <code>$3F34</code>).</p>
+  <p>Every territory starts from a fixed score (<code>ai_base_scores</code>). An empty territory that is not the computer's gains 5, and one with an enemy army loses twice that army's strength plus 2 (<code>ai_occupied</code>). Each army then values the territories by distance: whole at one step, three quarters at two, half at three, and nothing farther (<code>ai_distance</code>). Below level 2 every score of 4 or more is moved up or down at random (<code>ai_noise</code>). The army steps toward the highest score (<code>ai_step</code>).</p>
   <p>Plan 2 is chosen when the European reinforcements are on and South Virginia, where their ship lands, is not the computer's. The code that applies a plan has steps for plans 0, 1 and 3 only, so under plan 2 the computer plays exactly as under plan 4 (<a href="discoveries.html">Discoveries</a>).</p>
 </section>
 
 <section data-part="">
   <p class="fig">07 · The levels</p>
   <h2 class="t">The levels count one way in the arcade and the other way in strategic mode</h2>
-  <p class="lede">Clicking a character's head on the menu steps that side's level: corporal, sergeant, captain (<span data-part="menu"><code>$1193</code></span>, kept in <span data-part="resident"><code>$0380</code></span> and <span data-part="resident"><code>$0381</code></span>). Each part of the game reads the level for itself, and they do not agree on which end is strong.</p>
+  <p class="lede">Clicking a character's head on the menu steps that side's level: corporal, sergeant, captain (<span data-part="menu"><code>click_union_head</code></span>, kept in <span data-part="resident"><code>$0380</code></span> and <span data-part="resident"><code>$0381</code></span>). Each part of the game reads the level for itself, and they do not agree on which end is strong.</p>
   <p>Where the table says "a random number from <code>$7F</code>", the game draws a number from 0 to 255 and the thing happens when it comes out at <code>$7F</code> (127) or more.</p>
   <table class="ns-tab">
     <tr><th>What the level changes</th><th>Corporal (0)</th><th>Sergeant (1)</th><th>Captain (2)</th><th>Code</th></tr>
@@ -160,13 +160,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section data-part="battle">
   <p class="fig">08 · The battle</p>
   <h2 class="t">Each battle is fought on one of three fields, picked at random</h2>
-  <p class="lede">A random number from 0 to 255 picks the field (<code>field_unpack</code>, <code>$90A5</code>): the canyon with a wooden bridge or the river with a stone bridge, 85 chances in 256 each, or the open field, 86 in 256.</p>
+  <p class="lede">A random number from 0 to 255 picks the field (<code>field_unpack</code>): the canyon with a wooden bridge or the river with a stone bridge, 85 chances in 256 each, or the open field, 86 in 256.</p>
   <div class="plate">
     <div class="ns-bar"><span id="ns-fields"></span><label><input type="checkbox" id="ns-hz"> Show where soldiers fall in</label></div>
     <canvas id="ns-field" class="ns-cv" width="320" height="200"></canvas>
     <p class="cap">Each field unpacked from the battle file by the page's port of the game's unpacker (<code>unpack</code>, <code>$8E1E</code>): the bitmap from <code>$826E</code>'s pointers, the screen from <code>$8274</code>'s and the colours from <code>$827A</code>'s, or green everywhere on the open field. The overlay marks, for each character row, the four columns where an object's position counts as in the river or the canyon (<code>hazards</code>, <code>$A113</code>; the river's table <code>$8752</code>, the canyon's <code>$876C</code>). The houses and trees the game adds at the edges are not drawn here.</p>
   </div>
-  <p>Twenty objects fight: six soldiers, three riders and a cannon for each side. The field is a bitmap, a picture held in memory that the video chip shows, and the objects are cut into it as black shapes. The background under each is kept and put back before the next draw (<code>save_under</code>, <code>$9247</code>; <code>restore_under</code>, <code>$92BF</code>). Only the shots are sprites, the small pictures the video chip lays over the screen by itself. A cannonball that lands on a bridge row three times breaks the bridge, and its rows become river or canyon too (<code>ball_crater</code>, <code>$A6A5</code>; <code>bridge_break</code>, <code>$A794</code>).</p>
+  <p>Twenty objects fight: six soldiers, three riders and a cannon for each side. The field is a bitmap, a picture held in memory that the video chip shows, and the objects are cut into it as black shapes. The background under each is kept and put back before the next draw (<code>save_under</code>; <code>restore_under</code>). Only the shots are sprites, the small pictures the video chip lays over the screen by itself. A cannonball that lands on a bridge row three times breaks the bridge, and its rows become river or canyon too (<code>ball_crater</code>; <code>bridge_break</code>).</p>
   <p>On the canyon the table's bottom five rows hold <code>$FF</code>, the value the bridge rows have. Units never fall in there, though the picture shows the canyon running to the bottom edge.</p>
 </section>
 
@@ -175,9 +175,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">The three kinds of unit</h2>
   <p>A player picks which of the three units the stick moves (RUN/STOP for the Union, F5 for the Confederacy).</p>
   <ul>
-    <li><b>Infantry</b> walk in any direction. In a pair of soldiers the first one standing fires, so a full line of six fires three bullets. Across the field the game counts in pixel pairs, since its pixels are two wide. A bullet flies 3 pixel pairs a frame for 15 frames and hits an enemy within 8 pixel pairs across and 4 lines up or down (<code>infantry_fire</code>, <code>$A384</code>; <code>bullet_hits</code>, <code>$A18F</code>).</li>
-    <li><b>Cavalry</b> charge on fire. A rider who charges off the far edge comes back from his own side (<code>$A462</code>, <code>$A495</code>). Pulling back turns the line of riders into a file over eight steps (<code>cavalry_turn</code>, <code>$A0AA</code>).</li>
-    <li><b>Cannon</b> move only up and down. Holding fire raises the range on a gauge, one step every four frames up to 31, and the ball lands where the slider below says (<code>cannon_fire</code>, <code>$A567</code>). Every standing object within 9 pixel pairs and 8 lines of it falls, of either side (<code>balls_land</code>, <code>$A5D3</code>). After nine shots the cannon leaves the field and the next comes on.</li>
+    <li><b>Infantry</b> walk in any direction. In a pair of soldiers the first one standing fires, so a full line of six fires three bullets. Across the field the game counts in pixel pairs, since its pixels are two wide. A bullet flies 3 pixel pairs a frame for 15 frames and hits an enemy within 8 pixel pairs across and 4 lines up or down (<code>infantry_fire</code>; <code>bullet_hits</code>).</li>
+    <li><b>Cavalry</b> charge on fire. A rider who charges off the far edge comes back from his own side (<code>$A462</code>, <code>$A495</code>). Pulling back turns the line of riders into a file over eight steps (<code>cavalry_turn</code>).</li>
+    <li><b>Cannon</b> move only up and down. Holding fire raises the range on a gauge, one step every four frames up to 31, and the ball lands where the slider below says (<code>cannon_fire</code>). Every standing object within 9 pixel pairs and 8 lines of it falls, of either side (<code>balls_land</code>). After nine shots the cannon leaves the field and the next comes on.</li>
   </ul>
   <div class="plate">
     <label class="cap" for="ns-gauge">The range on the gauge: <b id="ns-gauge-v"></b></label>
@@ -191,21 +191,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section data-part="fort">
   <p class="fig">10 · The fort and the train</p>
   <h2 class="t">The train is the fort's engine on a moving floor</h2>
-  <p>To take a town, the attacker runs through its fort to the flag at the far end before the clock runs out: about 76 seconds, 3,780 frames (<code>fort_clock</code>, <code>$8945</code>). Guards come one at a time, a dog runs out now and then, and barrels roll in. Fire next to a guard swings the sabre; farther away it throws a knife, four in all (<code>fighter_strike</code>, <code>$957F</code>; <code>fighter_throw</code>, <code>$95D3</code>). A knife passes over a fighter who ducks (<code>knife_hits</code>, <code>$9A63</code>).</p>
+  <p>To take a town, the attacker runs through its fort to the flag at the far end before the clock runs out: about 76 seconds, 3,780 frames (<code>fort_clock</code>). Guards come one at a time, a dog runs out now and then, and barrels roll in. Fire next to a guard swings the sabre; farther away it throws a knife, four in all (<code>fighter_strike</code>; <code>fighter_throw</code>). A knife passes over a fighter who ducks (<code>knife_hits</code>).</p>
   <p>The train's file holds the same code, rebuilt at other addresses: the fighters, their poses, the knives and the guards. It takes away the walls, the dog and the barrels, and adds scenery in three bands that scroll at different speeds, wheels that turn and a driver in the cab. The attacker has 43 seconds (<span data-part="train"><code>train_clock</code>, <code>$8ADE</code></span>) to reach the locomotive. A fighter who climbs down to the ground is left behind as the train pulls away, and is beaten 30 columns later unless he climbs back on (<span data-part="train"><code>left_behind</code>, <code>$8D4D</code></span>).</p>
-  <p>Both are maps of tiles. A tile is 2 by 2 characters, and a character is a block of 8 by 8 pixels drawn from a set of shapes in memory: the fort nine rows of 400 tiles (<code>fort_map</code>, <code>$2718</code>), the train six rows of 240 (<span data-part="train"><code>train_map</code>, <code>$2610</code></span>). The <a href="levels.html">Maps</a> tab draws both whole, and the <a href="graphics.html">Graphics</a> tab poses the fighters with the game's own routines.</p>
+  <p>Both are maps of tiles. A tile is 2 by 2 characters, and a character is a block of 8 by 8 pixels drawn from a set of shapes in memory: the fort nine rows of 400 tiles (<code>fort_map</code>), the train six rows of 240 (<span data-part="train"><code>train_map</code>, <code>$2610</code></span>). The <a href="levels.html">Maps</a> tab draws both whole, and the <a href="graphics.html">Graphics</a> tab poses the fighters with the game's own routines.</p>
 </section>
 
 <section data-part="ending">
   <p class="fig">11 · The ending</p>
   <h2 class="t">The ending names a rank and counts the months</h2>
-  <p>When one side has no army left, the map loads the ending. It shows the winner's screen with the victory tune, the loser's with the defeat, or both when two people played (<code>ending_main</code>, <code>$8000</code>). A message scrolls along a text row above the picture. It names the player's rank, CORPORAL, SERGEANT or CAPTAIN, from the level picked on the menu (<code>rank_words</code>, <code>$86C0</code>), and puts the number of months the war lasted over its XX (<span data-part="resident"><code>$0399</code></span>, <span data-part="resident"><code>$039A</code></span>). There are four messages, one for each side winning and losing (<code>$847B</code>-<code>$86BF</code>).</p>
+  <p>When one side has no army left, the map loads the ending. It shows the winner's screen with the victory tune, the loser's with the defeat, or both when two people played (<code>ending_main</code>). A message scrolls along a text row above the picture. It names the player's rank, CORPORAL, SERGEANT or CAPTAIN, from the level picked on the menu (<code>rank_words</code>), and puts the number of months the war lasted over its XX (<span data-part="resident"><code>$0399</code></span>, <span data-part="resident"><code>$039A</code></span>). There are four messages, one for each side winning and losing (<code>$847B</code>-<code>$86BF</code>).</p>
 </section>
 
 <section data-part="resident">
   <p class="fig">12 · The tapes</p>
   <h2 class="t">Fourteen files on four sides of tape</h2>
-  <p>A short program stays in memory from the boot to the end (<code>script</code>, <code>$0806</code>). It loads every file by number through one routine (<code>load_file</code>, <code>$0803</code>) with Cyberload, a fast loader that reads the tape with routines of its own in place of the C64's slow built-in ones, and asks for the right side first: "REWIND TAPE 1 SIDE 2, HIT FIRE THEN PLAY" (<code>rewind_prompt</code>, <code>$092E</code>).</p>
+  <p>A short program stays in memory from the boot to the end (<code>script</code>, <code>$0806</code>). It loads every file by number through one routine (<code>load_file</code>) with Cyberload, a fast loader that reads the tape with routines of its own in place of the C64's slow built-in ones, and asks for the right side first: "REWIND TAPE 1 SIDE 2, HIT FIRE THEN PLAY" (<code>rewind_prompt</code>).</p>
   <table class="ns-tab">
     <tr><th>Tape, side</th><th>Files</th><th>What they are</th></tr>
     <tr><td>1, 1</td><td>TP, OC, OM, T1-T4</td><td>the title; the menu and the sound player; the four start years' texts</td></tr>
@@ -213,7 +213,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>2, 1</td><td>BS</td><td>the battle</td></tr>
     <tr><td>2, 2</td><td>S1, S2</td><td>the fort, the train</td></tr>
   </table>
-  <p>The menu's settings, the armies sent to a battle and its result all pass between the files through 30 bytes of memory that every load leaves alone (<code>$037E</code>-<code>$039B</code>). After a battle, a fort or a train the map loads its file M2 again, which the arcade game wrote over, and sets itself up from those bytes (<span data-part="map"><code>$0CB1</code></span>).</p>
+  <p>The menu's settings, the armies sent to a battle and its result all pass between the files through 30 bytes of memory that every load leaves alone (<code>$037E</code>-<code>$039B</code>). After a battle, a fort or a train the map loads its file M2 again, which the arcade game wrote over, and sets itself up from those bytes (<span data-part="map"><code>reload_map</code></span>).</p>
 </section>
 
 </main>
