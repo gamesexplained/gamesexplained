@@ -14,7 +14,6 @@ time, operating system and tool versions.
 
 ## What was changed in the kit
 
-- `kit/skills/spectrum/steps/SKILL.md`: the tape load goes on the Overview (`index.html`) after "The game", where kit 0.0.368 put it; the skill still said How it works. No lesson: a stale pointer.
 - `kit/lessons/2026-12-12-knight-lore.md`: an `OUT` to an odd port with A as the row pages a Spectrum 128; a pattern across runs from one snapshot can be the snapshot's; read a "swallowed key" off the code that reads next.
 
 ## What cost the most time

@@ -31,10 +31,13 @@ published Play page.
 **Pages.** Merged main (kit 0.0.369) before the pages, so the Overview is
 `index.html` and How it works `how-it-works.html`. `port/scripts/build-pages.js`
 writes How it works, the Map, Graphics and the Overview from templates in
-`port/`, the Overview with the tape load's data from
+`port/`. How it works opens with the live tape load, as the Spectrum
+steps skill says for a game with an Overview; its data comes from
 `node kit/spectrum/tapeload.js work/knight-lore.tzx --cut 136:6913 --live 0x0556:0x053F --live 0x60A8 --after 0.1 --out work/tape-load.json`
-("the page's run matches the whole-ROM run"; without the tape it keeps
-the data `index.html` already carries). `port/scripts/build-play.js`
+("the page's run matches the whole-ROM run"; without the tape the
+builder keeps the data `how-it-works.html` already carries). The load
+was first built on the Overview, after "The game", and moved when main's
+skill placed it on How it works (13 December 2026). `port/scripts/build-play.js`
 writes the Play tab. Reviews were read off archive.org's scans: Crash 12
 pages 16 and 17, Sinclair User 35 page 23, Your Spectrum 12 page 33, and
 Roger Kean's interview with the Stampers in Crash 51, pages 35 to 38.

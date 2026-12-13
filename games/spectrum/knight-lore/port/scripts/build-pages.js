@@ -1,5 +1,5 @@
 'use strict';
-// Writes games/spectrum/knight-lore/how-it-works.html, levels.html, graphics.html and index.html: port/how.template.html and
+// Writes games/spectrum/knight-lore/how-it-works.html (with the tape load), levels.html, graphics.html and index.html: port/how.template.html and
 // levels.template.html with, at <!-- port -->, the port's sources (each file of port/src as a
 // script of its own, core.js first), the page's machine (page/runtime.js), the rooms and tunes it
 // makes (page/rooms.js), what the pages draw them with (page/widgets.js), the pacing the fit wrote
@@ -35,23 +35,27 @@ function graphics() {
   fs.writeFileSync(path.join(ROOT, '..', 'graphics.html'), html);
   console.log('wrote graphics.html, ' + Math.round(html.length / 1024) + ' KB');
 }
-for (const [tpl, out] of [['how.template.html', 'how-it-works.html'], ['levels.template.html', 'levels.html']]) {
-  const html = fs.readFileSync(path.join(ROOT, tpl), 'utf8').replace('<!-- port -->', () => parts.join('\n'));
-  fs.writeFileSync(path.join(ROOT, '..', out), html);
-  console.log('wrote ' + out + ', ' + Math.round(html.length / 1024) + ' KB');
+// How it works opens with the live tape load, whose data kit/spectrum/tapeload.js writes to
+// work/tape-load.json from the tape (the command is in agent-history.md); on a machine without
+// the tape, the data how-it-works.html already carries.
+function tapeLoad() {
+  const fresh = path.join(ROOT, '..', 'work', 'tape-load.json');
+  if (fs.existsSync(fresh)) return fs.readFileSync(fresh, 'utf8').trim();
+  const m = /<script type="application\/json" id="tape-load-data">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(ROOT, '..', 'how-it-works.html'), 'utf8'));
+  if (!m) throw new Error('no work/tape-load.json and no tape data in how-it-works.html');
+  return m[1];
 }
-// The Overview (index.html): overview.template.html with the live tape load's data, which
-// kit/spectrum/tapeload.js writes to work/tape-load.json from the tape (the command is in
-// agent-history.md); on a machine without the tape, the data index.html already carries.
 {
-  const fresh = path.join(ROOT, '..', 'work', 'tape-load.json'), page = path.join(ROOT, '..', 'index.html');
-  let data = fs.existsSync(fresh) ? fs.readFileSync(fresh, 'utf8').trim() : null;
-  if (!data) {
-    const m = /<script type="application\/json" id="tape-load-data">([\s\S]*?)<\/script>/.exec(fs.readFileSync(page, 'utf8'));
-    if (!m) throw new Error('no work/tape-load.json and no tape data in index.html');
-    data = m[1];
+  const data = tapeLoad();
+  for (const [tpl, out] of [['how.template.html', 'how-it-works.html'], ['levels.template.html', 'levels.html']]) {
+    const html = fs.readFileSync(path.join(ROOT, tpl), 'utf8').replace('<!-- port -->', () => parts.join('\n')).replace('{{TAPE_LOAD}}', () => data);
+    fs.writeFileSync(path.join(ROOT, '..', out), html);
+    console.log('wrote ' + out + ', ' + Math.round(html.length / 1024) + ' KB');
   }
-  const html = fs.readFileSync(path.join(ROOT, 'overview.template.html'), 'utf8').replace('{{TAPE_LOAD}}', () => data);
-  fs.writeFileSync(page, html);
+}
+// The Overview (index.html), from overview.template.html as it stands.
+{
+  const html = fs.readFileSync(path.join(ROOT, 'overview.template.html'), 'utf8');
+  fs.writeFileSync(path.join(ROOT, '..', 'index.html'), html);
   console.log('wrote index.html, ' + Math.round(html.length / 1024) + ' KB');
 }
