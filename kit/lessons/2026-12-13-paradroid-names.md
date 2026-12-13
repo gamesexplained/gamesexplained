@@ -18,3 +18,10 @@
   new check found 11 such chips on 7 other games' pages, among them
   `sound_update` for `sfx_update` and `colour_unpack` for
   `unpack_backdrop_colours`.
+- **A hex number in a code span is read as an address, whatever it is.**
+  Encounter's sound table wrote SID frequencies as `$1414` and `$0800`;
+  the site linked the first into the middle of an unrelated routine and
+  the second onto a gap. A search of every game's pages beside words
+  such as frequency, pitch, period, timer, Hz and cycles found 37 more
+  on 20 games: frequencies, timer periods, a speed, map positions. Aaron
+  caught it by following the link.

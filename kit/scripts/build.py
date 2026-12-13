@@ -2754,8 +2754,9 @@ def unpublished_loads(out_root):
 class AddressLinks(html.parser.HTMLParser):
     """The links into a Source page that a built page carries, as (page, address): each
     <a href="source….html#XXXX">, and each bare <code>$XXXX</code> that site.js makes one of
-    when the page loads, sent where its nearest data-part says. Nothing inside a block hidden
-    with the page editor (data-cut) is read: a reader never sees it."""
+    when the page loads, sent where its nearest data-part says, unless it is marked data-nolink,
+    a value rather than an address. Nothing inside a block hidden with the page editor
+    (data-cut) is read: a reader never sees it."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -2775,8 +2776,8 @@ class AddressLinks(html.parser.HTMLParser):
             return
         self.open.append((tag, a.get("data-part"), hidden))
         if tag == "code" and not self.code:
-            self.code = {"depth": len(self.open), "text": "",
-                         "bare": not hidden and not any(t in ("a", "pre") for t, _, _ in self.open[:-1])}
+            self.code = {"depth": len(self.open), "text": "", "bare": not hidden and "data-nolink" not in a
+                         and not any(t in ("a", "pre") for t, _, _ in self.open[:-1])}
 
     def handle_data(self, data):
         if self.code:

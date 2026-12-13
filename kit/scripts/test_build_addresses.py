@@ -29,7 +29,8 @@ class Links(unittest.TestCase):
         self.assertEqual(links('<a href="x.html"><code>$D020</code></a><pre><code>$D021</code></pre>'
                                '<code>$D022-$D023</code><code><b>$D024</b></code>'
                                '<div data-part=""><p><code>$D025</code></div>'
-                               '<div data-cut><code>$D026</code><a href="source.html#D027">x</a></div>'), [])
+                               '<div data-cut><code>$D026</code><a href="source.html#D027">x</a></div>'
+                               '<code data-nolink>$1414</code>'), [])
 
     def test_a_page_that_links_none(self):
         self.assertEqual(links('<body data-nolink="1"><code>$D020</code><a href="source.html#E000">x</a>'),
