@@ -11,7 +11,7 @@ time, operating system and tool versions.
 - `70-minisite`: "Keep those outcomes in a browser check beside the page": `site-browser.js` drives every tab's widgets and checks what each draws, and it held each of the reader's fixes as it went in.
 - `75-review`: "Tell the reader nothing about which sections you think are weak": the reader, briefed cold, found the failed-load lock, the battle cost of the Moon Ring bug and a whole missing topic (the choose page), none of which I had listed.
 - `70-minisite`: "Start with the leads, because a run's best findings can sit in its notes": the leads list (`work/minisite-plan.md`) put the hunters, the save's 64 rows and the printing on pages before the review.
-- `steps`: "A game that came on tape loads live": the Overview's tape load plays the real tape to the end of the loading picture, with the Play link after it.
+- `steps`: "A game that came on tape loads live": How it works opens on the tape load, which plays the real tape to the end of the loading picture, with the Play link after it.
 
 ## What was changed in the kit
 

@@ -21,8 +21,10 @@ async function check(browser, base) {
   const errors = watchErrors(page, base);
   const url = base + '/spectrum/the-lords-of-midnight/';
 
-  // Overview: the tape load starts and paints the border.
-  await page.goto(url + 'index.html');
+  // How it works opens on the tape load: it starts and paints the border. The Overview's old address for it leads there.
+  await page.goto(url + 'index.html#tape-load');
+  await page.waitForURL(/how-it-works\.html#tape-load$/);
+  assert.equal(await page.locator('main section').first().getAttribute('id'), 'tape-load', 'the tape load is the first section');
   await page.locator('#tape-load').scrollIntoViewIfNeeded();
   let before = await pixels(page, '#tl-cv');
   await page.click('#tl-go');
@@ -41,6 +43,9 @@ async function check(browser, base) {
   assert.notEqual(await pixels(page, '#lv-view'), full, 'the view before the land differs');
   await slider(page, '#lv-k', 30);
   assert(/^Drawing 30 of 62: /.test(await text(page, '#lv-step')));
+  // the map beside the view is drawn at four times its grid, so its numbers stay sharp, and its key names each mark
+  assert.equal(await page.$eval('#lv-map', c => c.width), 960);
+  assert.equal(await page.locator('#lv-key li').count(), 5);
   // as the Spectrum shows it, the land is white on white until the colours go on
   const coloured = await pixels(page, '#lv-view');
   await page.check('#lv-real');

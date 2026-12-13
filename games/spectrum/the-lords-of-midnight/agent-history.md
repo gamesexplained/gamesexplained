@@ -75,3 +75,25 @@ findings missing from the leads list. Settled:
 Left: the tables on How it works scroll sideways inside their frame on a
 phone, as the site's wide tables do. The day planner's bar keeps one
 colour for every step: the log line names each step's cost.
+
+### The tape load moved to How it works (13 December 2026)
+
+The tape load was first built on the Overview, after "The game", where
+the project's notes of 12 December put it. `kit/skills/spectrum/steps`
+puts it on How it works: the first section there when "The game" is on
+the Overview. Aaron asked for How it works, so it moved there, and the
+Overview sends a link to its old address (`index.html#tape-load`) on to
+`how-it-works.html#tape-load`.
+
+### The view's map made sharp and given a key (13 December 2026)
+
+Aaron asked what the blurry numbers on the map beside the view were.
+The map was a 240-pixel canvas scaled up with `image-rendering:
+pixelated`, so its 9-pixel numbers blurred, and only the caption said
+what they meant. It is now drawn at four times the grid (960 pixels)
+with smooth scaling, a key under it names the numbers, the red square,
+the arrow, the letters and the colours, and a numbered square no longer
+shows its place letter through the number. While the view is stepped
+through, it now takes the day's colours from the screen before the
+figures are drawn, so the figures' colour blocks no longer show in the
+empty ground.
