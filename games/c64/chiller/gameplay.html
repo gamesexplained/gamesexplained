@@ -37,7 +37,7 @@
     <tr><td>A mushroom, tile <code>$54</code></td><td>23 steps back, one every 16 calls; on a full bar, 10 points each instead</td><td><code>energy_tick</code> <code>$5B00</code></td></tr>
     <tr><td>A bonus, tile <code>$56</code></td><td>100 points, no energy</td><td><code>tile_touch_b</code> <code>$5AC7</code></td></tr>
   </table></div>
-  <p>The inlay warns that walking, running, and jumping each cost more than the last.<sup class="fn"><a href="about.html#src-1" title="The cassette inlay, scanned on the Internet Archive">1</a></sup> The code has no running. There is one walking speed, and it gets slower as the bar empties: once the bar's seventh cell is no longer full, <code>bar_speed</code> (<code>$5961</code>) patches the main loop to read the controls every 128 passes instead of every 32. An empty bar goes straight to GAME OVER (<code>out_of_energy</code>, <code>$5A70</code>).</p>
+  <p>The inlay warns that walking, running, and jumping each cost more than the last.<sup class="fn"><a href="about.html#src-1" title="The cassette inlay, scanned on the Internet Archive">1</a></sup> The code has no running. There is one walking speed, and it gets slower as the bar empties: once the bar's seventh cell is no longer full, <code>bar_speed</code> patches the main loop to read the controls every 128 passes instead of every 32. An empty bar goes straight to GAME OVER (<code>out_of_energy</code>).</p>
 </section>
 <section id="crosses">
   <p class="fig">02 · The crosses</p>
@@ -54,9 +54,9 @@
     <canvas id="xc" width="384" height="120" class="scr" style="max-width:384px" role="img" aria-label="The character and the cross"></canvas>
     <p class="kv" id="xc-kv"></p>
   </div>
-  <p><code>cross_touch</code> (<code>$7F50</code>) reads the colour under the cross and tests one bit. Light blue is 14 (<code>%1110</code>) and light red is 10 (<code>%1010</code>), so bit 2 tells them apart. The boy’s zero value matches a set colour bit; the girl’s value of one matches a clear bit. A matching character and colour replaces the cross with a space and counts it off the MAGIC CROSSES counter (<code>cross_count</code>, <code>$5B5E</code>). The crosses flash because every 40th pass <code>colour_cycle</code> (<code>$7F80</code>) takes 8 off each cross's colour and then puts it back.</p>
-  <p>Going out, only the boy plays, and each screen needs its five blue crosses. On the way back the girl comes too, and all ten are needed. Fire, or the <code>?</code> key, swaps who you control, but not before the first way-back screen (<code>switch_allowed</code>, <code>$7280</code>). The border shows who is playing: blue for the boy, light red for the girl.</p>
-  <p>A swap does not move anyone. <code>player_swap</code> exchanges the two sprites, positions and all, so whoever you control is always sprite 0. The one left behind stands still, and still loses energy when an enemy touches it (<code>girl_touch</code>, <code>$CD9D</code>).</p>
+  <p><code>cross_touch</code> reads the colour under the cross and tests one bit. Light blue is 14 (<code>%1110</code>) and light red is 10 (<code>%1010</code>), so bit 2 tells them apart. The boy’s zero value matches a set colour bit; the girl’s value of one matches a clear bit. A matching character and colour replaces the cross with a space and counts it off the MAGIC CROSSES counter (<code>cross_count</code>). The crosses flash because every 40th pass <code>colour_cycle</code> takes 8 off each cross's colour and then puts it back.</p>
+  <p>Going out, only the boy plays, and each screen needs its five blue crosses. On the way back the girl comes too, and all ten are needed. Fire, or the <code>?</code> key, swaps who you control, but not before the first way-back screen (<code>switch_allowed</code>). The border shows who is playing: blue for the boy, light red for the girl.</p>
+  <p>A swap does not move anyone. <code>player_swap</code> exchanges the two sprites, positions and all, so whoever you control is always sprite 0. The one left behind stands still, and still loses energy when an enemy touches it (<code>girl_touch</code>).</p>
 </section>
 <section id="cast">
   <p class="fig">03 · Creatures</p>
@@ -66,11 +66,11 @@
     <div class="row" id="en-pick"></div>
     <canvas id="en" width="720" height="90" class="scr" style="max-width:720px" role="img" aria-label="The five enemies of the chosen screen, animated"></canvas>
     <p class="kv" id="en-kv"></p>
-    <p class="cap">Each enemy steps from its first frame to its last and starts again (<code>enemy_move</code>, <code>$CCAB</code>), in the colours the game sets when the screen begins (<code>$D029</code>-<code>$D02D</code>). Every enemy shape in the game is on the <a href="graphics.html#enemies">Graphics</a> tab.</p>
+    <p class="cap">Each enemy steps from its first frame to its last and starts again (<code>enemy_move</code>), in the colours the game sets when the screen begins (<code>$D029</code>-<code>$D02D</code>). Every enemy shape in the game is on the <a href="graphics.html#enemies">Graphics</a> tab.</p>
   </div>
-  <p>The game has no hit test of its own. <code>sprite_touch</code> (<code>$CE87</code>) reads the hardware's sprite collision register, <code>$D01E</code>, and when your sprite and exactly one enemy sprite overlap, two steps of poison go on the bar. Stand still at the start of the forest and the bar holds for 16 seconds, until an enemy wanders onto the boy and takes 69 steps in a single visit.</p>
-  <p>The enemies follow scripts of direction bytes (0 up, 1 down, 2 left, 3 right), each ended by <code>$FF</code>, at <code>path_scripts</code> (<code>$4A00</code>-<code>$4A8F</code>). <code>path_step</code> (<code>$CC12</code>) moves an enemy one pixel every few passes and reads the next byte every eighth move. The scripts are shared across the fifty slots. Their direction bytes control the routes shown on the Maps page; an unrecognised byte produces no movement. Step through any enemy's script on the <a href="levels.html#paths">Maps</a> tab.</p>
-  <p>The five enemies are sprites 2 to 6, and now and then one of them throws a sixth onto sprite 7. An enemy that walks off an edge comes back later: <code>respawn_timer</code> (<code>$2FB2</code>) gives an empty slot a chance out of 128 (<code>$45E2</code>) to return.</p>
+  <p>The game has no hit test of its own. <code>sprite_touch</code> reads the hardware's sprite collision register, <code>$D01E</code>, and when your sprite and exactly one enemy sprite overlap, two steps of poison go on the bar. Stand still at the start of the forest and the bar holds for 16 seconds, until an enemy wanders onto the boy and takes 69 steps in a single visit.</p>
+  <p>The enemies follow scripts of direction bytes (0 up, 1 down, 2 left, 3 right), each ended by <code>$FF</code>, at <code>path_scripts</code> (<code>$4A00</code>-<code>$4A8F</code>). <code>path_step</code> moves an enemy one pixel every few passes and reads the next byte every eighth move. The scripts are shared across the fifty slots. Their direction bytes control the routes shown on the Maps page; an unrecognised byte produces no movement. Step through any enemy's script on the <a href="levels.html#paths">Maps</a> tab.</p>
+  <p>The five enemies are sprites 2 to 6, and now and then one of them throws a sixth onto sprite 7. An enemy that walks off an edge comes back later: <code>respawn_timer</code> gives an empty slot a chance out of 128 (<code>$45E2</code>) to return.</p>
 </section>
 <section id="quest">
   <p class="fig">04 · The quest</p>
@@ -89,13 +89,13 @@
     <tr><td><a href="levels.html?screen=8#map" aria-label="Show the cinema, on the way back, on the map"></a></td><td>The cinema, back</td><td>the boy and the girl</td><td>5 blue, 5 red</td><td>THE FINAL MINUTES ARE WITH YOU, USE THEM WELL.</td></tr>
     <tr><td><a href="levels.html?screen=9#map" aria-label="Show the forest, on the way back, on the map"></a></td><td>The forest, back</td><td>the boy and the girl</td><td>5 blue, 5 red</td><td>THE END IS NIGH, YOU'RE GOING TO DIE.</td></tr>
   </table></div>
-  <p>The game plays the ten screens from a list, in order (<code>level_records</code>, <code>$7290</code>). A screen's own settings say how many crosses it needs, five going out and ten coming back, and the count runs down as they are taken (<code>crosses_left</code>, <code>$7F00</code>). The way home is not a fresh copy of the outward screens: each place comes back as the boy left it, so a mushroom eaten on the way out is still gone (<code>next_screen</code>, <code>$7680</code>).</p>
+  <p>The game plays the ten screens from a list, in order (<code>level_records</code>). A screen's own settings say how many crosses it needs, five going out and ten coming back, and the count runs down as they are taken (<code>crosses_left</code>). The way home is not a fresh copy of the outward screens: each place comes back as the boy left it, so a mushroom eaten on the way out is still gone (<code>next_screen</code>).</p>
 </section>
 <section id="loop">
   <p class="fig">05 · The journey home</p>
   <h2 class="t">Home again, then back to the forest</h2>
   <p class="lede">Take the last cross on the way home and Chiller starts again in the forest, with its five crosses restored and your score kept. There is no ending screen or message, and the game does not count how many times you have made the trip.</p>
-  <p>When a screen's last cross is taken, <code>crosses_left</code> (<code>$7F00</code>) passes the next screen number from its settings to <code>next_screen</code> (<code>$7680</code>). After the final return screen, the number is <code>$12</code>; the game changes it to <code>$FE</code>, which starts the outward journey in the forest again.</p>
+  <p>When a screen's last cross is taken, <code>crosses_left</code> passes the next screen number from its settings to <code>next_screen</code>. After the final return screen, the number is <code>$12</code>; the game changes it to <code>$FE</code>, which starts the outward journey in the forest again.</p>
 </section>
 </main>
 <script src="../../lib/c64.js"></script>
