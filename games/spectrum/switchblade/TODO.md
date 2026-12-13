@@ -52,10 +52,6 @@ copy, which records `steward` and moves `copy` on from `agent-draft`.
 - **The first channel's octave** (How it works 02): a switch on the
   music player that plays channel A as its patterns write it, then an
   octave lower as the game plays it.
-- **The loader's copyright line.** The strip the loading screen takes
-  LOADING from (`$673F` in block 4) also holds COPYRIGHT GREMLIN GRAPHICS
-  1991. The screen at block 6 does not show it; whether the loader prints
-  it anywhere (an error, the 48K path) is not traced.
 
 ## Article ideas
 

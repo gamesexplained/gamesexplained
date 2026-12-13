@@ -1,5 +1,5 @@
 'use strict';
-// Two widgets of the How it works tab (index.html) against the game:
+// Two widgets of the How it works tab (how-it-works.html) against the game:
 // - block sb-frame, the first frame of a game drawn by the port's start_game and one pass of its
 //   main loop, against the game's own code on the kit's 128 (kit/spectrum/machine.js, from the
 //   listings' bytes, lib.boot()): start_game ($5C96) called with B 3 and C 0 as new_game calls it,
@@ -19,9 +19,9 @@ let fails = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails++; };
 
 const FILES = ['core.js', 'g-draw.js', 'g-irq.js', 'g-move.js', 'g-object.js', 'g-room.js', 'g-sound.js', 'g-sprite.js', 'g-text.js', 'g-title.js', 'g-touch.js'];
-for (const f of FILES) g.run('index.html', 'port/src/' + f, f === 'core.js' ? 'SBPort' : 'SBGroups');
-const { sbFrame } = g.run('index.html', 'sb-frame', 'sbFrame');
-const { sbMeter } = g.run('index.html', 'sb-meter', 'sbMeter');
+for (const f of FILES) g.run('how-it-works.html', 'port/src/' + f, f === 'core.js' ? 'SBPort' : 'SBGroups');
+const { sbFrame } = g.run('how-it-works.html', 'sb-frame', 'sbFrame');
+const { sbMeter } = g.run('how-it-works.html', 'sb-meter', 'sbMeter');
 const main = g.listing('parts/main/listing.json').ram;
 
 const M = sbFrame(main, g.json('rom-excerpt.json'));

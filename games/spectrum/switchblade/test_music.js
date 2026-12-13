@@ -1,5 +1,5 @@
 'use strict';
-// The How it works tab's music and effects (index.html, block sb-music, which runs the port's copy
+// The How it works tab's music and effects (how-it-works.html, block sb-music, which runs the port's copy
 // of the sound driver) against the game's own driver run on the Z80 (kit/spectrum/z80.js) from the
 // same bytes: sound_requests ($8558) called once for each fiftieth of a second, with the same
 // request at $8452 (tune) or $8454 (effect). Every write to the sound chip, register and value, in
@@ -17,9 +17,9 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 
 const FILES = ['core.js', 'g-draw.js', 'g-irq.js', 'g-move.js', 'g-object.js', 'g-room.js', 'g-sound.js', 'g-sprite.js', 'g-text.js', 'g-title.js', 'g-touch.js'];
 for (const f of FILES) g.sameBlock('port/src/' + f, 'play.html');
-check(true, 'index.html carries the same ' + FILES.length + ' port files as play.html');
-for (const f of FILES) g.run('index.html', 'port/src/' + f, f === 'core.js' ? 'SBPort' : 'SBGroups');
-const { sbMusic } = g.run('index.html', 'sb-music', 'sbMusic');
+check(true, 'how-it-works.html carries the same ' + FILES.length + ' port files as play.html');
+for (const f of FILES) g.run('how-it-works.html', 'port/src/' + f, f === 'core.js' ? 'SBPort' : 'SBGroups');
+const { sbMusic } = g.run('how-it-works.html', 'sb-music', 'sbMusic');
 const main = g.listing('parts/main/listing.json').ram, bank4 = g.listing('parts/bank-04/listing.json').ram;
 const S = sbMusic(main, bank4);
 

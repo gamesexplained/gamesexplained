@@ -109,12 +109,21 @@ The game pages only banks 0 and 4 in at `$C000`: `$7FFD` = `$10` and
   the SWITCHBLADE logo, 48 rows of 26 bytes from `$622B`, at rows 64 to
   111 and columns 3 to 28, and LOADING, seven letters from a strip 59
   bytes wide at `$673F`, at rows 120 to 126 and columns 12 to 18, every
-  attribute `$47`. The screen is black before block 5 loads and holds
-  the logo once it has; block 6 then loads over it at `$4000`. *live*
-  (SkoolKit 10.2's simulated load, `tap2sna.py`, stopped before blocks 5
-  and 6: the Graphics tab's drawing from those bytes is the same bitmap
-  as the second, byte for byte). The same strip holds COPYRIGHT GREMLIN
-  GRAPHICS 1991; where, if anywhere, the loader prints it is not traced.
+  attribute `$47`. The second loader draws it first (`$609C` calls
+  `$61B2`), before it loads anything: the logo, then 32 bytes of a strip
+  of seven rows of 59 bytes (`$670B`-`$68A7`) at `$48E0`, which show
+  COPYRIGHT GREMLIN GRAPHICS 1991. After a pause (`$621F`, E=5) it
+  shifts the strip left four pixels, 80 times (`$61DD`, RLD), which
+  brings LOADING (`$673F`) to columns 12 to 18. Then `$612F` loads block
+  5 through the copy at `$FF00`, sets every attribute to 0 (`$6139`), so
+  the screen goes black, and loads block 6 onto the screen at `$4000`.
+  *live* (kit/spectrum/tapeload.js's whole-ROM run on the 128: the
+  screen at the tape load's cut shows the copyright line, 100 to 37,000
+  bytes into block 5 LOADING with attribute `$47`, and from the end of
+  block 5 every attribute 0; the code read in block 4 with SkoolKit's
+  `sna2skool.py -o 0x609C`. The Graphics tab's drawing from those bytes
+  is the same bitmap as the screen during block 5, byte for byte, as
+  `tap2sna.py` showed).
 - Self-mapping: a room's cells belong to areas (`$6700`, bits 2-7). Only
   cells of lit areas are drawn; the rest are black (`hide_unseen`). As
   Hiro walks into a cell of an unlit area it is lit, drawn and its

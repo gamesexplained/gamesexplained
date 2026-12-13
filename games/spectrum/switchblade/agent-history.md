@@ -24,7 +24,12 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   after the hand-over holds the loading screen, and at first the run took
   the game to have none. SkoolKit's `tap2sna.py`, stopped before block 6,
   showed the loader's logo and LOADING; their bytes are in block 4, and
-  the Graphics tab draws the screen from them.
+  the Graphics tab draws the screen from them. The Graphics tab then said
+  the screen stayed black until block 5 was in. The live tape load added
+  with the Overview (13 December 2026) ended on the logo and the copyright
+  line instead, after block 4; screens dumped from the builder's
+  whole-ROM run through blocks 5 and 6, and the second loader's code,
+  showed the true order, and the tab and `facts.md` were corrected.
 - **Havok.** The booklet says only the Fireblade defeats him. Reading
   `hit_one` suggested otherwise, and fights run on the game's code from
   the saved moment in his room (`port/test/havok.js`) settled it. A test

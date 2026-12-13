@@ -1,5 +1,5 @@
 'use strict';
-// Puts the port into the pages that draw or play from it: in index.html, levels.html and
+// Puts the port into the pages that draw or play from it: in how-it-works.html, levels.html and
 // graphics.html, the region <!-- port FILE ... --> ... <!-- /port --> becomes each named file of
 // port/src as a script of its own, headed /* port/src/FILE */ as play.html's are, so that
 // kit/scripts/port_check.js's sameBlock holds every copy to the others; and <!-- rom --> ...
@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), GAME = path.join(ROOT, '..');
 const script = (name, text) => '<script>\n/* ' + name + ' */\n' + text.replace(/<\/script/gi, '<\\/script') + '</script>';
 const rom = JSON.parse(fs.readFileSync(path.join(GAME, 'rom-excerpt.json'), 'utf8'));
-for (const page of ['index.html', 'levels.html', 'graphics.html', 'discoveries.html']) {
+for (const page of ['how-it-works.html', 'levels.html', 'graphics.html', 'discoveries.html']) {
   const file = path.join(GAME, page);
   if (!fs.existsSync(file)) continue;
   let html = fs.readFileSync(file, 'utf8');
