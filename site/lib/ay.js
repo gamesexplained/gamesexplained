@@ -60,6 +60,9 @@
 //                        plays; opts.bounce false for the piano roll alone, which also shows until
 //                        the ball has loaded and where it cannot. opts.onTime(t, tune) is called
 //                        each animation frame while a tune plays, and with t = null when it stops.
+//                        opts.message is the text the player
+//                        shows before a tune is chosen ('Choose a tune to start.' unless given;
+//                        'Choose an effect to start.' on a player of sound effects).
 //                        Returns { play(i), stop(), draw(i) }.
 //
 // The sound of a game as it plays (a Play tab), on the same model as render():
@@ -469,7 +472,7 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
       if (view === 'roll' && playing < 0) draw(shown, null);
     });
     if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
-      ball = NB.stage(box, { colors: COLOURS.slice(0, 3), font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
+      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 3), font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.hidden = true; views.hidden = false;
