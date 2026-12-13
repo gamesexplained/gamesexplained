@@ -94,14 +94,14 @@ td.m{font-family:var(--fm);font-size:13px}
 <section>
   <p class="fig">02 · The plain</p>
   <h2 class="t">Sixty-four obelisks on a grid</h2>
-  <p class="lede">Every object has a 24-bit X and Z position. The obelisks sit on a 32-unit grid and a 16 × 16 map at <code>$8A00</code> turns any position into the obelisk in that cell, which is how a collision test costs one table read.</p>
+  <p class="lede">Every object has a 24-bit X and Z position. The obelisks sit on a 32-unit grid and a 16 × 16 map, <code>obelisk_grid_map</code>, turns any position into the obelisk in that cell, which is how a collision test costs one table read.</p>
   <div class="plate">
     <canvas id="plain" width="512" height="512"></canvas>
     <div class="transport"><button class="btn" id="plPlay">play</button><input type="range" id="plPass" min="0" max="0" value="0" aria-label="pass"><select id="plSpeed" aria-label="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><button class="btn" id="plZoom">zoom 2×</button></div>
     <p class="cap" id="plainLive"></p>
-    <p class="cap">The attract demo, the game playing itself from a recorded joystick script at <code>$7400</code>, replayed from its own object table: every position is the 24-bit value held at the top of a pass of the main loop (<code>$A04C</code>), read out of the running game. The plain is a 256 × 256 torus in high-byte units, so the view keeps the player in the middle and wraps. Grid lines are the 16-unit cells of the obelisk map at <code>$8A00</code>, drawn so that each obelisk sits in the middle of its cell. The pale wedge is what the visibility scan (<code>$B77F</code>) lets through: 45° either side of the heading and within <code>$60</code> units on each axis. A ring marks a shot bouncing off an obelisk.</p>
+    <p class="cap">The attract demo, the game playing itself from a recorded joystick script, <code>demo_stick_script</code>, replayed from its own object table: every position is the 24-bit value held at the top of a pass of the main loop (<code>main_loop</code>), read out of the running game. The plain is a 256 × 256 torus in high-byte units, so the view keeps the player in the middle and wraps. Grid lines are the 16-unit cells of the obelisk map, <code>obelisk_grid_map</code>, drawn so that each obelisk sits in the middle of its cell. The pale wedge is what the visibility scan (<code>scan_visible_objects</code>) lets through: 45° either side of the heading and within <code>$60</code> units on each axis. A ring marks a shot bouncing off an obelisk.</p>
   </div>
-  <p>Shots and enemy shots ask the map every pass (<code>$AC30</code>): if the cell they moved into holds an obelisk and their range code to it is below <code>$4F</code>, their previous position is restored and their heading turned. A head-on hit comes straight back; an off-centre hit is turned four times as far as a mirror would turn it. The player never asks the map. Instead the visibility scan (<code>$B77F</code>) remembers the nearest object of any kind within four units, and the move routine refuses to advance while that object lies within 45° of the direction of travel. Homing missiles use neither test, which is why the manual warns that obelisks do not stop them.</p>
+  <p>Shots and enemy shots ask the map every pass (<code>collide_object_with_obelisk</code>): if the cell they moved into holds an obelisk and their range code to it is below <code>$4F</code>, their previous position is restored and their heading turned. A head-on hit comes straight back; an off-centre hit is turned four times as far as a mirror would turn it. The player never asks the map. Instead the visibility scan (<code>scan_visible_objects</code>) remembers the nearest object of any kind within four units, and the move routine refuses to advance while that object lies within 45° of the direction of travel. Homing missiles use neither test, which is why the manual warns that obelisks do not stop them.</p>
 </section>
 
 <section>
@@ -129,7 +129,7 @@ td.m{font-family:var(--fm);font-size:13px}
 <section>
   <p class="fig">04 · The reflection</p>
   <h2 class="t">The ground is the sky upside down</h2>
-  <p class="lede">After the objects are drawn into rows 2 to 9, <code>$B1EC</code> copies those rows into rows 17 to 10 with every character code inverted, and writes a top-to-bottom reversed copy of the character set into the next 2 KB. The interrupt at line 130 switches to that copy, so the lower half of the view is a mirror image for the cost of a copy loop.</p>
+  <p class="lede">After the objects are drawn into rows 2 to 9, <code>finish_frame_mirror_ground</code> copies those rows into rows 17 to 10 with every character code inverted, and writes a top-to-bottom reversed copy of the character set into the next 2 KB. The interrupt at line 130 switches to that copy, so the lower half of the view is a mirror image for the cost of a copy loop.</p>
   <div class="plate">
     <div class="ctiles" id="mirTiles"></div>
     <p class="cap" id="mirTilesCap" style="margin:0 0 16px"></p>
@@ -145,7 +145,7 @@ td.m{font-family:var(--fm);font-size:13px}
 <section>
   <p class="fig">05 · Objects</p>
   <h2 class="t">Obelisks, saucers and missiles are recipes for characters</h2>
-  <p class="lede">Every object family has 32 pre-scaled scripts, one per distance step. A script says, row by row, which cells are solid fill and which are edges, and the renderer at <code>$AD76</code> composes each edge cell into a freshly allocated character from a table of two-pixel masks.</p>
+  <p class="lede">Every object family has 32 pre-scaled scripts, one per distance step. A script says, row by row, which cells are solid fill and which are edges, and the renderer, <code>draw_shape</code>, composes each edge cell into a freshly allocated character from a table of two-pixel masks.</p>
   <div class="plate">
     <div class="row">
       <select id="shFam"></select>
@@ -160,7 +160,7 @@ td.m{font-family:var(--fm);font-size:13px}
     <p class="cap" id="shHead" style="margin-top:22px"></p>
     <div id="shTokens" style="margin:10px 0"></div>
     <p class="mono" id="shBytes"></p>
-    <p class="cap">Scripts live at <code>$1E00</code> to <code>$3EEB</code>; the pointer tables at <code>$9600</code> (low bytes) and <code>$9700</code> (high bytes) are indexed by family × 32 + size step. Token colours: purple starts a new screen row, green is a run of fill cells, orange is one edge cell, red ends the variant.</p>
+    <p class="cap">Scripts live at <code>$1E00</code> to <code>$3EEB</code>; the pointer tables <code>shape_ptr_lo</code> (low bytes) and <code>shape_ptr_hi</code> (high bytes) are indexed by family × 32 + size step. Token colours: purple starts a new screen row, green is a run of fill cells, orange is one edge cell, red ends the variant.</p>
   </div>
   <table>
     <tr><th>Family</th><th>Drawn as</th><th>Used by</th></tr>
@@ -169,10 +169,10 @@ td.m{font-family:var(--fm);font-size:13px}
     <tr><td class="n">2</td><td>saucer</td><td>the enemy, object 2</td></tr>
     <tr><td class="n">3</td><td>homing missile</td><td>the enemy when it is a missile</td></tr>
     <tr><td class="n">4, 5, 6</td><td>explosion fragments</td><td>objects 24 to 31, cycling through the three kinds</td></tr>
-    <tr><td class="n">7</td><td>no script</td><td>the stargate and the arrival flash, drawn as a rectangle by <code>$BA04</code></td></tr>
+    <tr><td class="n">7</td><td>no script</td><td>the stargate and the arrival flash, drawn as a rectangle by <code>draw_stargate_rect</code></td></tr>
   </table>
-  <p>A script's first byte gives the screen row the object starts on, baked into each size step, and whether it carries two or four sub-cell variants for horizontal positions that fall between character cells. Fill cells are written straight into the screen as one of the four fixed characters. Edge cells are built: the renderer takes the cell's existing bitmap, applies an AND mask and an OR pattern from the tables at <code>$BC85</code> and <code>$BD05</code> for each of eight rows, and stores the result in the next free character code from <code>$05</code>, which walks <code>$80, $A0, $C0, $E0, $01, $21</code> and so on, skipping the four fixed fills. Sixteen objects in view can use every dynamic character in the set.</p>
-  <p>Distance to size step goes through <code>$8800</code>, indexed by a logarithmic range code from <code>$B766</code>. The objects are drawn far to near (<code>$B86C</code>) after a selection sort of the view list (<code>$B829</code>), so nearer objects overwrite farther ones.</p>
+  <p>A script's first byte gives the screen row the object starts on, baked into each size step, and whether it carries two or four sub-cell variants for horizontal positions that fall between character cells. Fill cells are written straight into the screen as one of the four fixed characters. Edge cells are built: the renderer takes the cell's existing bitmap, applies an AND mask and an OR pattern from the tables <code>edge_and_masks</code> and <code>edge_or_patterns</code> for each of eight rows, and stores the result in the next free character code from <code>$05</code>, which walks <code>$80, $A0, $C0, $E0, $01, $21</code> and so on, skipping the four fixed fills. Sixteen objects in view can use every dynamic character in the set.</p>
+  <p>Distance to size step goes through <code>range_to_size_step</code>, indexed by a logarithmic range code from <code>log_distance_code</code>. The objects are drawn far to near (<code>draw_visible_list</code>) after a selection sort of the view list (<code>sort_view_list_by_range</code>), so nearer objects overwrite farther ones.</p>
 </section>
 
 <section>
@@ -201,12 +201,12 @@ td.m{font-family:var(--fm);font-size:13px}
     <tr><td>A burst-fire saucer</td><td class="n">3</td><td>a pass-long triangle beep at <code>$30</code>, every 16 passes, 16 times</td><td class="m">$A563</td></tr>
     <tr><td>A level key on the title screen</td><td class="n">1</td><td>sawtooth at <code>$0606</code> while the key is held</td><td class="m">$9CEA</td></tr>
   </table>
-  <p>The engine is the interrupt's table at <code>$80C8</code> read from its second entry: <code>$08</code>, <code>$FF</code>, then the 0 that sends it back. Voice 1 plays noise with those two pitch bytes in turn, a frame each, so the sound repeats 25 times a second. It runs whenever the stick is pushed, turning included, and stops the moment the stick is centred: <code>engine_sound_select</code> (<code>$A231</code>) picks entry 1 of the table at <code>$80C0</code> for any direction and entry 0 for none.</p>
+  <p>The engine is the interrupt's table, <code>engine_pitch_loop</code>, read from its second entry: <code>$08</code>, <code>$FF</code>, then the 0 that sends it back. Voice 1 plays noise with those two pitch bytes in turn, a frame each, so the sound repeats 25 times a second. It runs whenever the stick is pushed, turning included, and stops the moment the stick is centred: <code>engine_sound_select</code> picks entry 1 of <code>engine_loop_starts</code> for any direction and entry 0 for none.</p>
   <p>Voice 1 is shared with your shot, the bump and your death. Each of those sets a countdown at <code>$1D</code>, 12, 44 and 63 frames, and plays its own noise; the interrupt leaves the voice alone until the countdown runs out, then gives it back to the engine. A shot that hits an obelisk tests the same countdown, so its sound is lost when it lands while the shot's own sound still plays.</p>
-  <p>A saucer is heard on voice 3 from the moment it arrives, a triangle whose pitch the interrupt steps through one of two loops at <code>$80A0</code>: a quick four-step wobble while it moves, and a slower eight-step one while it hovers. Before it fires, the hum stops and a square wave climbs a step every pass (<code>$A64D</code>), until a counter at <code>$91</code>, falling four a pass from <code>$FF</code>, drops below the value at <code>$92</code>. One pass later the shot goes off, as noise on voice 2 (<code>$A9BA</code>). A burst-fire saucer turns the hum off and beeps instead: sixteen pass-long blips, one every 16 passes, and then its burst.</p>
+  <p>A saucer is heard on voice 3 from the moment it arrives, a triangle whose pitch the interrupt steps through one of two loops in <code>hum_pitch_loops</code>: a quick four-step wobble while it moves, and a slower eight-step one while it hovers. Before it fires, the hum stops and a square wave climbs a step every pass (<code>$A64D</code>), until a counter at <code>$91</code>, falling four a pass from <code>$FF</code>, drops below the value at <code>$92</code>. One pass later the shot goes off, as noise on voice 2 (<code>$A9BA</code>). A burst-fire saucer turns the hum off and beeps instead: sixteen pass-long blips, one every 16 passes, and then its burst.</p>
   <p>A homing missile is heard as a whine on voices 2 and 3 (<code>$A811</code>). Voice 3 plays at <code>((~range) | $80) × 16</code> and voice 2 lower by the range's complement, so as the range falls from <code>$EE</code> to <code>$8A</code> the pair rises from <code>$0910</code> to <code>$0F50</code> and drifts further apart. Two tones that close beat at the difference between them, which here grows from 1 Hz to 7 Hz as the missile comes in.</p>
   <p>The stargate's two triangles are one pitch byte apart, 15 Hz, and beat 15 times a second. Their pitch comes from <code>$75</code>, which <code>$A04F</code> moves eight a pass: the tone falls as the gate opens, holds while it stays open, and climbs back as it closes. It climbs back too when the player flies in, and then the warp starts. Voice 3 plays noise at <code>h × h + $100</code>, where <code>h</code> is the square of the warp's progress <code>$A5</code> divided by 256, so the hiss rises slowly at first and then fast. At full speed it gives way to a sawtooth chord on voices 2 and 3, held until the warp's time is up, and then the noise falls back the same way. The chord's top note is <code>$1121</code> because <code>$A1CA</code> stores the control byte, <code>$21</code>, as its low byte where the other voice gets 0.</p>
-  <p>The volume is 15 throughout: the title's set-up (<code>$9D8A</code>) clears the chip and sets it, and each life's set-up (<code>$A043</code>) sets it again. The game never routes a voice through the filter.</p>
+  <p>The volume is 15 throughout: the title's set-up (<code>reset_to_title_screen</code>) clears the chip and sets it, and each life's set-up (<code>$A043</code>) sets it again. The game never routes a voice through the filter.</p>
 </section>
 
 <section id="loading">
@@ -233,16 +233,16 @@ td.m{font-family:var(--fm);font-size:13px}
   <div class="plate">
     <table>
       <tr><th>Input</th><th>Read at</th><th>Does</th></tr>
-      <tr><td>stick up</td><td class="m">$DC00 bit 0</td><td>forward, unless the object ahead is within <code>$43</code> units, in which case a bump (<code>$B53F</code>)</td></tr>
-      <tr><td>stick down</td><td class="m">$DC00 bit 1</td><td>reverse: the heading is flipped by 180°, the same move is made, the heading flipped back (<code>$B56C</code>)</td></tr>
-      <tr><td>stick left / right</td><td class="m">$DC00 bits 2, 3</td><td>turn: 2 units on the first pass, then the skill's turn rate every pass, out of 2048 for a circle (<code>$B4F0</code>, <code>$B4D8</code>)</td></tr>
-      <tr><td>fire</td><td class="m">$DC00 bit 4</td><td>a shot from one of three slots, lasting 24 passes (about a second), with an 8-pass lock (<code>$ACB6</code>)</td></tr>
+      <tr><td>stick up</td><td class="m">$DC00 bit 0</td><td>forward, unless the object ahead is within <code>$43</code> units, in which case a bump (<code>player_blocked_bump</code>)</td></tr>
+      <tr><td>stick down</td><td class="m">$DC00 bit 1</td><td>reverse: the heading is flipped by 180°, the same move is made, the heading flipped back (<code>player_move_reverse</code>)</td></tr>
+      <tr><td>stick left / right</td><td class="m">$DC00 bits 2, 3</td><td>turn: 2 units on the first pass, then the skill's turn rate every pass, out of 2048 for a circle (<code>turn_player_left</code>, <code>turn_player_right</code>)</td></tr>
+      <tr><td>fire</td><td class="m">$DC00 bit 4</td><td>a shot from one of three slots, lasting 24 passes (about a second), with an 8-pass lock (<code>fire_player_shot</code>)</td></tr>
       <tr><td><span class="kbd">F1</span></td><td class="m">$DC01 via column 0</td><td>abandon the game and return to the title (<code>$A118</code>)</td></tr>
-      <tr><td><span class="kbd">SPACE</span></td><td class="m">$DC01 via column 7</td><td>pause (<code>$A12A</code>)</td></tr>
+      <tr><td><span class="kbd">SPACE</span></td><td class="m">$DC01 via column 7</td><td>pause (<code>check_pause_key</code>)</td></tr>
       <tr><td>any stick direction</td><td class="m">$6D</td><td>ends the pause (<code>$A145</code>); pressing SPACE again does nothing</td></tr>
     </table>
   </div>
-  <p>The joystick is in control port 2 and is read once per pass of the main loop by <code>$BC2C</code> with the direction nibble kept in <code>$6D</code> and the fire bit in <code>$6E</code>. The same routine replays a recorded stick script from <code>$7400</code> when the attract demo is running, one record per stick change with a count of passes, so the demo is a real game playing a recording.</p>
+  <p>The joystick is in control port 2 and is read once per pass of the main loop by <code>read_joystick_or_demo</code> with the direction nibble kept in <code>$6D</code> and the fire bit in <code>$6E</code>. The same routine replays a recorded stick script, <code>demo_stick_script</code>, when the attract demo is running, one record per stick change with a count of passes, so the demo is a real game playing a recording.</p>
   <p>On the title screen the keys go through the KERNAL's own scanner. <span class="kbd">F7</span> or the fire button starts. <span class="kbd">F5</span> cycles the skill through Novice, Advanced and Expert. The number keys 1 to 8 pick a level, and any level, whatever the manual says (<a href="discoveries.html#level-keys">Discoveries</a>).</p>
 </section>
 
@@ -251,9 +251,9 @@ td.m{font-family:var(--fm);font-size:13px}
   <h2 class="t">The shield count is kept only on the screen</h2>
   <div class="plate">
     <table id="ptsTable"><tr><th>Saucer type</th><th>Points</th><th>× level 1</th><th>× level 8</th></tr></table>
-    <p class="cap">The table at <code>$8BB0</code>, four bytes per type in BCD; a missile is worth the 500 at <code>$8BAC</code>. <code>$A8B2</code> queues the award and <code>$AAC8</code> pays it level times through the BCD adder at <code>$B8B8</code>.</p>
+    <p class="cap">The table <code>saucer_points</code>, four bytes per type in BCD; a missile is worth the 500 in <code>missile_points</code>. <code>enemy_destroyed</code> queues the award and <code>main_loop_tail</code> pays it level times through the BCD adder, <code>add_score_bcd</code>.</p>
   </div>
-  <p>The number of enemies in a level is drawn when the level starts: a random byte masked to 10 to 19 (<code>$AA8F</code>) into <code>$8BA8</code>, which is also what the E counter shows. The score is four BCD bytes at <code>$8BA0</code> with a permanent trailing zero, which is why it always ends in 0.</p>
+  <p>The number of enemies in a level is drawn when the level starts: a random byte masked to 10 to 19 (<code>roll_enemy_count</code>) into <code>enemies_left</code>, which is also what the E counter shows. The score is four BCD bytes, <code>score_bcd</code>, with a permanent trailing zero, which is why it always ends in 0.</p>
   <p>The shield count has no variable. It is the digit on the status line at <code>$6026</code>: the game writes a 4 there at the start, subtracts one character code pair on each death (<code>$ABDC</code>), and adds one, up to 9, when the last enemy of a level dies (<code>$A91D</code>). The check for game over reads the same cell before subtracting, so the game ends on the death that finds the digit already at 0. Four shields are six deaths in the attract demo: four to start, one earned, and one more with S0 showing.</p>
 </section>
 
@@ -752,7 +752,7 @@ function plainPlayer(o){
   // unused codes: do they still hold the load image of the shape scripts ($4000+n = script byte $2000+n)?
   const used=new Set([...SCREEN.subarray(80,400),...fills]); let stale=true;
   for(let c=0;c<256;c++) if(!used.has(c)) for(let r=0;r<8;r++) if(CHA[c*8+r]!==SHAPES[0x2000-DATA.shapesBase+c*8+r]) stale=false;
-  document.getElementById('mirTilesCap').innerHTML='The <b>'+REBUILT.order.length+'</b> characters built for this frame, grouped by the object that built them, in the order the allocator at <code>$B035</code> handed them out. Below them are the four fixed fills. Each new code is the last plus <code>$20</code>, so they sit 32 codes apart. '+
+  document.getElementById('mirTilesCap').innerHTML='The <b>'+REBUILT.order.length+'</b> characters built for this frame, grouped by the object that built them, in the order the allocator, <code><a href="source.html#alloc_next_char" title="$B035">alloc_next_char</a></code>, handed them out. Below them are the four fixed fills. Each new code is the last plus <code>$20</code>, so they sit 32 codes apart. '+
     (stale?'The other '+(256-used.size)+' codes are not on screen. They still hold what the loader left there, a copy of the shape scripts: <code>$4000</code> + n is the byte now at <code>$2000</code> + n.':'');
   function draw(){ const c=sel, m=c^0xFF, own=REBUILT.owner[c]||[];
     btns.forEach(([x,bt])=>bt.classList.toggle('on',x===c));

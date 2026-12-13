@@ -119,7 +119,7 @@ canvas.grab:active{cursor:grabbing}
         <div id="lvInfo" class="cap"></div>
       </div>
     </div>
-    <p class="cap">The picture is drawn by the game's own view routines from the object table as the level starts, with the player's heading turned and nothing else changed; the status row is left off, since it shows level 1 until the first enemy is set up. Turning goes at the game's own rate for Novice: <code>$25</code> 2048ths of a circle a pass, a pass every two frames. The hills and clouds are sprites, placed against the heading by <code>$B9A5</code> from the level's scenery record at <code>$9840</code>. The warp is the flight as the game flies it, from the moment the gate is entered: scene record 8, the obelisks left out (<code>$90</code> = <code>$1F</code>) and spheres in the enemy-shot slots.</p>
+    <p class="cap">The picture is drawn by the game's own view routines from the object table as the level starts, with the player's heading turned and nothing else changed; the status row is left off, since it shows level 1 until the first enemy is set up. Turning goes at the game's own rate for Novice: <code>$25</code> 2048ths of a circle a pass, a pass every two frames. The hills and clouds are sprites, placed against the heading by <code>update_scenery_sprites</code> from the level's scenery record at <code>$9840</code>. The warp is the flight as the game flies it, from the moment the gate is entered: scene record 8, the obelisks left out (<code>$90</code> = <code>$1F</code>) and spheres in the enemy-shot slots.</p>
   </div>
 </section>
 
@@ -129,13 +129,13 @@ canvas.grab:active{cursor:grabbing}
   <p class="lede">A level is a 16-byte scene record: sprite flags and five colour pairs. The level index counts down, <code>$70</code> for level 1 to <code>$00</code> for level 8, and <code>$80</code> is the warp. Levels 2, 4 and 7 have a black sky, the other five a coloured one.</p>
   <div class="plate">
     <div class="scroll"><table id="sceneTable"><tr><th>Record</th><th>Level</th><th>Sky</th><th>Horizon 1</th><th>Horizon 2</th><th>Horizon 3</th><th>Ground</th><th>$D022</th><th>sprites</th></tr></table></div>
-    <p class="cap">Records at <code>$8010</code>, copied to <code>$AB</code> to <code>$BA</code> by <code>$B920</code>. A split swatch is a colour pair whose two nibbles differ: the band flickers between them. The ground colour is written whole, so only its low nibble shows.</p>
+    <p class="cap">Records in <code>scene_records</code>, copied to <code>$AB</code> to <code>$BA</code> by <code>apply_scene</code>. A split swatch is a colour pair whose two nibbles differ: the band flickers between them. The ground colour is written whole, so only its low nibble shows.</p>
   </div>
   <div class="plate">
     <div class="scroll"><table id="skillTable"><tr><th>Parameter</th><th>Expert</th><th>Advanced</th><th>Novice</th><th>Demo</th></tr></table></div>
     <p class="cap">Eight tables of four bytes at <code>$8F80</code>, one column per skill; the demo plays from the fourth column.</p>
   </div>
-  <p>When the last enemy dies the stargate (object 3) is placed at that enemy's X for 240 passes, about ten seconds, and a shield is added at once. Flying into it starts the warp: the scene switches to record 8, speed ramps toward the level's top speed (<code>$A7E8</code>: <span id="warpSpeeds"></span>), and spheres spawn in the enemy-shot slots every three passes. After about four periods of 256 frames the level number goes up (<code>$A798</code>). Missing the gate returns to play with a new enemy count and no penalty (<code>$A552</code>); hitting a sphere is an ordinary death.</p>
+  <p>When the last enemy dies the stargate (object 3) is placed at that enemy's X for 240 passes, about ten seconds, and a shield is added at once. Flying into it starts the warp: the scene switches to record 8, speed ramps toward the level's top speed (<code>warp_top_speeds</code>: <span id="warpSpeeds"></span>), and spheres spawn in the enemy-shot slots every three passes. After about four periods of 256 frames the level number goes up (<code>level_complete</code>). Missing the gate returns to play with a new enemy count and no penalty (<code>state_stargate_missed</code>); hitting a sphere is an ordinary death.</p>
 </section>
 
 </main>
