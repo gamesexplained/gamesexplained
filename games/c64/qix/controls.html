@@ -87,10 +87,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <div class="qx-ctl"><button type="button" id="ct-clear">Let go of everything</button></div>
     <dl class="ct-out" id="ct-out"></dl>
-    <p class="cap"><b>The game's <code>read_stick</code> (<code>$83DF</code>), running in this page</b> on the kit's 6502, over the game's bytes from the listing. It runs once each time you press a button, as the play interrupt runs it once a frame, and it keeps the last straight direction from one run to the next, as the game does.</p>
+    <p class="cap"><b>The game's <code>read_stick</code>, running in this page</b> on the kit's 6502, over the game's bytes from the listing. It runs once each time you press a button, as the play interrupt runs it once a frame, and it keeps the last straight direction from one run to the next, as the game does.</p>
   </div>
   <p>Once a frame the play interrupt calls <code>read_stick</code>. The routine reads the two joystick ports, <code>$DC00</code> for port 2 and <code>$DC01</code> for port 1, and combines them with an exclusive OR. A port's line reads 0 while its stick holds that direction or fire, and 1 otherwise, so the combined bit is 1 when exactly one of the two sticks holds it. The routine keeps the five bits for up, down, left, right and fire in <code>$2E</code>, where the rest of the game picks them up.</p>
-  <p>The game never asks which port the stick is in. Every read of the sticks in the program combines the two ports this way: the menu's (<code>$821C</code>), the pause's, the wait for fire at the end of a level (<code>$163F</code>) and the drive-error screen's (<code>$1C66</code>). So a player can choose 1 PLAYER, 2 PLAYER or PRACTICE with a stick in either port, and in a two-player game both players can share one stick.</p>
+  <p>The game never asks which port the stick is in. Every read of the sticks in the program combines the two ports this way: the menu's (<code>$821C</code>), the pause's, the wait for fire at the end of a level (<code>$163F</code>) and the drive-error screen's (<code>drive_error_wait</code>). So a player can choose 1 PLAYER, 2 PLAYER or PRACTICE with a stick in either port, and in a two-player game both players can share one stick.</p>
 </section>
 
 <section>
@@ -123,15 +123,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <tr><td>The end of a level</td><td></td><td>ends the tune and goes on to the next level</td></tr>
       <tr><td>DRIVE ERROR / CHECK THE DISK</td><td></td><td>clears the message, shows PLEASE WAIT and goes on</td></tr>
     </table>
-    <p class="cap"><b>What the stick and fire do in each part of the game.</b> The marker's movement and drawing code reads <code>$2E</code>; a slow draw skips the marker's step on every other pass (<code>$991C</code>). How it works explains <a href="mechanics.html#scoring">the scoring</a>.</p>
+    <p class="cap"><b>What the stick and fire do in each part of the game.</b> The marker's movement and drawing code reads <code>$2E</code>; a slow draw skips the marker's step on every other pass (<code>draw_step</code>). How it works explains <a href="mechanics.html#scoring">the scoring</a>.</p>
   </div>
-  <p>Speed and points are decided separately. The marker's speed follows the fire button step by step (<code>draw_step</code>, <code>$991C</code>). The points follow the fire button at one moment only: <code>draw_advance</code> stores it at every step of the marker (<code>$99BF</code>), and when the line reaches the edge, the game reads the last one stored (<code>$9994</code>). A line with fire held on its last step counts as slow and scores double.</p>
+  <p>Speed and points are decided separately. The marker's speed follows the fire button step by step (<code>draw_step</code>). The points follow the fire button at one moment only: <code>draw_advance</code> stores it at every step of the marker (<code>$99BF</code>), and when the line reaches the edge, the game reads the last one stored (<code>$9994</code>). A line with fire held on its last step counts as slow and scores double.</p>
 </section>
 
 <section>
   <p class="fig">05 · The keyboard</p>
   <h2 class="t">RUN/STOP pauses, and RESTORE does nothing</h2>
-  <p>The only key the game reads is RUN/STOP. Every frame, before it reads the stick, the play interrupt calls <code>pause_check</code> (<code>$81D9</code>), which selects the keyboard's row 7 on its own and reads it until two reads agree (<code>read_runstop</code>, <code>$81A7</code>). When RUN/STOP is down, the game silences the SID, stops its interrupts and waits for the key to be let go. Then it waits for either joystick port to change and goes back to the game. A key cannot end the pause, and neither can both sticks pushed the same way, for the reason in section 02.</p>
+  <p>The only key the game reads is RUN/STOP. Every frame, before it reads the stick, the play interrupt calls <code>pause_check</code>, which selects the keyboard's row 7 on its own and reads it until two reads agree (<code>read_runstop</code>). When RUN/STOP is down, the game silences the SID, stops its interrupts and waits for the key to be let go. Then it waits for either joystick port to change and goes back to the game. A key cannot end the pause, and neither can both sticks pushed the same way, for the reason in section 02.</p>
   <p>RESTORE is wired to the processor's non-maskable interrupt, which the game points at a bare return from interrupt, so the key does nothing. There are no keys for music, restart or quitting: the game ends only when the last life is lost, and then it loads itself again from disk (<a href="discoveries.html#loading">Discoveries</a>).</p>
 </section>
 

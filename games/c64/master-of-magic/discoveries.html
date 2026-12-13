@@ -130,7 +130,7 @@ bne $2B8C
 <span class="hi">cpx #$3E</span>        <span class="c">; ...and vampire 2? X is still $3D, so no</span>
 <span class="hi">bne $2B8C</span>
 <span class="dim">lda $4E04       ; the roll = vampire 1's defence: a certain hit</span></div>
-  <p>The protection routine <code>$24F1</code> has the same shape for the shield, three compares in a row against <code>$1E</code>, <code>$1F</code> and <code>$20</code>, so a shield never protects. Its other tests read the wrong table: the object's "can be worn" flag, which is always set for armour, helmet and rings, instead of its state in <code>$4AC1</code>, which says whether it is worn. So armour protects you while you only hold it in a hand, and the ring with the blue stone, the one the scrolls call cursed, makes monsters hit more often whenever you hold it.</p>
+  <p>The protection routine <code>$24F1</code> has the same shape for the shield, three compares in a row against <code>$1E</code>, <code>$1F</code> and <code>$20</code>, so a shield never protects. Its other tests read the wrong table: the object's "can be worn" flag, which is always set for armour, helmet and rings, instead of its state in <code>object_state</code>, which says whether it is worn. So armour protects you while you only hold it in a hand, and the ring with the blue stone, the one the scrolls call cursed, makes monsters hit more often whenever you hold it.</p>
 </section>
 
 <section id="creatures">
@@ -149,7 +149,7 @@ bne $2B8C
   <p class="lede">After one pass of the title's story the game plays itself. It does it by replaying a recording of joystick input from <code>$A543</code>, with the random numbers reset to where they were when it was recorded.</p>
   <div class="plate"><div data-w="demo"></div>
   <p class="cap">The recording, one byte per run of identical input: the stick in the high four bits, the number of polls less one in the low four. <span data-demo-stats></span>. It ends with an idle stretch and the end mark the recorder writes when its buffer runs out.</p></div>
-  <p>CTRL with R on the title screen starts a recording. <code>$5BBA</code> saves the random state and starts a game in which every input is written over the demonstration, and F ends it. The next time the title's story runs out, the demonstration plays the new recording, through the same cells to the same pixel.</p>
+  <p>CTRL with R on the title screen starts a recording. <code>title_wait_loop</code> saves the random state and starts a game in which every input is written over the demonstration, and F ends it. The next time the title's story runs out, the demonstration plays the new recording, through the same cells to the same pixel.</p>
   <p>The recording is also the best test there is of a port. The <a href="play.html">Play</a> tab runs the whole game in JavaScript; fed this recording poll by poll, it reproduces the real game's run through the demonstration, every one of its 2,371 world passes, byte for byte.</p>
 </section>
 
