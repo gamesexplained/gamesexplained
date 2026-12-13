@@ -84,10 +84,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <tr><td class="am-n">1</td><td>21, record trade with Pakistan</td><td>China's 85, against its hostility to Pakistan</td></tr>
       <tr><td class="am-n">2</td><td>21, record trade with Pakistan</td><td>the same</td></tr>
     </table></div>
-    <p class="cap">China's hostility to Israel (<code>$5D34</code>) set to 0, 1 and 2 in a game in week 1, with a stop on <code>run_event</code> (<code>$B161</code>) for the event the next tick started. At 1 and 2 nothing matched for Israel and the search went on to Pakistan.</p>
+    <p class="cap">China's hostility to Israel (<code>$5D34</code>) set to 0, 1 and 2 in a game in week 1, with a stop on <code>run_event</code> for the event the next tick started. At 1 and 2 nothing matched for Israel and the search went on to Pakistan.</p>
   </div>
   <p>Names in this type, such as <code>country_events</code>, are the game's routines and tables as the Source code tab names them, and a number after a dollar sign, such as <code>$AE77</code>, is written in hexadecimal, base 16: here, the address in the C64's memory where the routine starts.</p>
-  <p>At each tick of the game's clock, <code>country_events</code> (<code>$AE77</code>) holds a country's hostility to another against the 32 levels of its event ladder (<a href="index.html#events">How it works</a>). It subtracts the hostility from the level to see how far apart they are. A byte holds 0 to 255, and read as a signed byte, 128 to 255 stand for the negative numbers -128 to -1, so when the result is 128 or more the code takes it as negative and turns it round, to get the distance either way. Every country's top level, for the Total Missile Attack, is 255. With a hostility of 0, 255 less 0 is 255, <code>$FF</code>, which as a signed byte is -1: one away, close enough to match.</p>
+  <p>At each tick of the game's clock, <code>country_events</code> holds a country's hostility to another against the 32 levels of its event ladder (<a href="index.html#events">How it works</a>). It subtracts the hostility from the level to see how far apart they are. A byte holds 0 to 255, and read as a signed byte, 128 to 255 stand for the negative numbers -128 to -1, so when the result is 128 or more the code takes it as negative and turns it round, to get the distance either way. Every country's top level, for the Total Missile Attack, is 255. With a hostility of 0, 255 less 0 is 255, <code>$FF</code>, which as a signed byte is -1: one away, close enough to match.</p>
   <p>The code lets a player get there. Answers, talks and the OUT tray's letters lower hostility, and <code>hostility_sub</code> (<code>$B74D</code>) stops it at 0 rather than letting it wrap. The letter asking two countries to improve their relations takes 20 off each side's hostility when it works. A Commander who keeps sending it to the same pair makes them friends, then makes them go to war.</p>
 </section>
 
@@ -100,7 +100,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <label for="am-libya-week">Week</label><input type="range" id="am-libya-week" class="am-range" min="1" max="16" value="1"><span class="am-mono" id="am-libya-wv">1</span></div>
     <div class="am-row" id="am-libya" aria-live="polite"></div>
     <p class="am-out" id="am-libya-out"></p>
-    <p class="cap" id="am-libya-cap">Libya's hostility to each country at the start of a game, made by <code>relations_init</code> (<code>$951B</code>) and then raised by one at the first week's end, as <code>new_game</code> does. Red marks a hostility within one of Libya's level for the Total Missile Attack, 255, and yellow one that started at 241 or more. The week slider adds a step for each week's end after the first, the slowest the climb can be. The page draws its random numbers the way <code>relations_init</code> does but from the browser's own generator.</p>
+    <p class="cap" id="am-libya-cap">Libya's hostility to each country at the start of a game, made by <code>relations_init</code> and then raised by one at the first week's end, as <code>new_game</code> does. Red marks a hostility within one of Libya's level for the Total Missile Attack, 255, and yellow one that started at 241 or more. The week slider adds a step for each week's end after the first, the slowest the climb can be. The page draws its random numbers the way <code>relations_init</code> does but from the browser's own generator.</p>
   </div>
   <p><code>relations_init</code> starts each country's hostility to every other at the level of its event 20 on its ladder, give or take a random 0 to 15. Event 20 is friendly press. Libya never starts that event, so its level is 0, and 0 take away a random number wraps round to 241 to 255. Each of Libya's 15 starting hostilities is close to a coin toss between 0 to 15 and 241 to 255.</p>
   <p>The week's end that opens every game then raises every hostility by one, stopping at 255. Libya's levels skip from 255 for a Total Missile Attack to 234, so a start of 253, 254 or 255 ends at 254 or 255, within one of the attack. The chance is 3 in 32 for each country, and about three games in four begin with at least one. None of Libya's other hostilities matches any level, so the first time the clock picks Libya, the search finds that country and Libya launches a Total Missile Attack, unless the U.N.N. Force stands in Libya or in its target.</p>
@@ -124,7 +124,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <p class="cap">China's hostility to Israel at 117, China's level for event 18; Neutral chosen.</p>
   </div>
-  <p>Four events share one answer script for Neutral (<code>ev15_18_neutral</code>, <code>$A415</code>): a diplomat assassinated, an embassy mobbed, a car bomb, and aid to a fanatical opposition. The script posts a request to reprimand the attacker, then rolls a random byte. Below 128, which is half the time, it runs <code>ev15_18_1</code>, and the Commander is "recalled to earth immediately. Due to your incompetence." The only other answer that ends the game is Agree, when a country's mail asks for a new Commander.</p>
+  <p>Four events share one answer script for Neutral (<code>ev15_18_neutral</code>): a diplomat assassinated, an embassy mobbed, a car bomb, and aid to a fanatical opposition. The script posts a request to reprimand the attacker, then rolls a random byte. Below 128, which is half the time, it runs <code>ev15_18_1</code>, and the Commander is "recalled to earth immediately. Due to your incompetence." The only other answer that ends the game is Agree, when a country's mail asks for a new Commander.</p>
 </section>
 
 <section id="phantom">
@@ -138,16 +138,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <tr><td>Israel's missiles, at China</td><td class="am-n">85</td><td class="am-n">90</td></tr>
       <tr class="am-on"><td>The war</td><td class="am-n">101</td><td class="am-n">108</td></tr>
     </table></div>
-    <p class="cap">China's hostility to Israel set to 0, fire pressed through the memos, with stops counting <code>war_damage</code> (<code>$CC10</code>), <code>missile_done</code> (<code>$CAE9</code>) and <code>radiation_up</code> (<code>$CC5A</code>): 108, 108 and 107. Israel takes 16 hits to destroy, so China fires 16; Israel's whole stock, 5 + 50 + 30, comes back.</p>
+    <p class="cap">China's hostility to Israel set to 0, fire pressed through the memos, with stops counting <code>war_damage</code>, <code>missile_done</code> and <code>radiation_up</code>: 108, 108 and 107. Israel takes 16 hits to destroy, so China fires 16; Israel's whole stock, 5 + 50 + 30, comes back.</p>
   </div>
-  <p>Each side has three launchers. A launcher takes the first type whose count is not 0, MX1, then MX2, then MX3, and launches one (<code>launcher_pick</code>, <code>$C932</code>). The count goes down only when a missile lands or is shot down (<code>missile_done</code>), so while a missile is in the air its type still counts as available. With one MX1 left, all three launchers see a count of 1 and each launches one. Two of the three are missiles the country never had.</p>
+  <p>Each side has three launchers. A launcher takes the first type whose count is not 0, MX1, then MX2, then MX3, and launches one (<code>launcher_pick</code>). The count goes down only when a missile lands or is shot down (<code>missile_done</code>), so while a missile is in the air its type still counts as available. With one MX1 left, all three launchers see a count of 1 and each launches one. Two of the three are missiles the country never had.</p>
 </section>
 
 <section id="ruins">
   <p class="fig">05 · Radiation</p>
   <h2 class="t">Bug: hitting a destroyed country still adds radiation</h2>
   <p class="lede">The hit that destroys a country adds none; the hits after it do.</p>
-  <p><code>war_damage</code> (<code>$CC10</code>) adds one to the target's hits taken. When that reaches its limit, the country is destroyed: its hits taken become <code>$FF</code> and nothing goes on the radiation. Every other hit calls <code>radiation_up</code> (<code>$CC5A</code>), a 1 in 4 chance of one more point, and that includes a hit on a country already destroyed, whose count stays at <code>$FF</code>. In China's war on Israel, two of the 18 hits on Israel came after it was destroyed, and <code>radiation_up</code> was called for 107 of the 108 hits: every one but the hit that destroyed Israel.</p>
+  <p><code>war_damage</code> adds one to the target's hits taken. When that reaches its limit, the country is destroyed: its hits taken become <code>$FF</code> and nothing goes on the radiation. Every other hit calls <code>radiation_up</code>, a 1 in 4 chance of one more point, and that includes a hit on a country already destroyed, whose count stays at <code>$FF</code>. In China's war on Israel, two of the 18 hits on Israel came after it was destroyed, and <code>radiation_up</code> was called for 107 of the 108 hits: every one but the hit that destroyed Israel.</p>
 </section>
 
 <section id="title">
@@ -159,7 +159,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <figure><canvas id="am-title" class="am-cv" width="384" height="272"></canvas><figcaption>The C64's picture, drawn by the page from the listing.</figcaption></figure>
       <figure><img src="reference/spectrum-loading-screen.png" alt="The Spectrum version's loading screen: THE ARMAGEDDON MAN in grey letters, a mushroom cloud, two missiles and a man holding a globe" width="384" height="272"><figcaption>The Spectrum version's loading screen.</figcaption></figure>
     </div>
-    <p class="cap" id="am-title-cap">The C64's picture is the bitmap at <code>$2000</code> and its colours at <code>$0C00</code>, in the mode the leftover routine <code>dev_show_title</code> (<code>$10C6</code>) sets, a high-resolution bitmap in the first video bank with a black border. The Spectrum's is <code>ArmageddonManThe.scr</code> from Spectrum Computing's archive, drawn in the Spectrum's colours.</p>
+    <p class="cap" id="am-title-cap">The C64's picture is the bitmap at <code>$2000</code> and its colours at <code>$0C00</code>, in the mode the leftover routine <code>dev_show_title</code> sets, a high-resolution bitmap in the first video bank with a black border. The Spectrum's is <code>ArmageddonManThe.scr</code> from Spectrum Computing's archive, drawn in the Spectrum's colours.</p>
   </div>
   <p>The picture is the Spectrum version's loading screen. It is 256 by 192 pixels, the size of the Spectrum's screen, set four character columns in from the left as the game's own screen is. A Spectrum screen gives each square of 8 by 8 pixels two colours, and so does the C64's high-resolution bitmap mode, so the picture could come across square by square. Of its 768 squares, 762 hold the Spectrum's pixels bit for bit. Each of the Spectrum's colours became one of the C64's: blue, red, magenta as purple, green, cyan as light blue, yellow and white, with the Spectrum's brighter shades dropped. The six squares that differ are in the top row, where the Spectrum's screen has a line of characters reading 2m20s2 and the C64's is blank.</p>
   <p>On the cassette this is the loading picture: the tape puts it up 81 seconds in, and it stays for two and a half minutes while the rest of the game loads (<a href="graphics.html#loading">Graphics</a>). The disk loads the same bytes into the same memory, but during its fast load the screen is blank with stripes in the border, and at the hand-over the video chip is in text mode. The only instruction in the disk's game that points the video chip at the picture is in <code>dev_show_title</code>, part of a loader left over from development (<a href="#loader">below</a>), and the game writes over that loader before it could run. As the game goes on, its windows save what they cover into the same memory from <code>$2000</code> up, and the picture is lost.</p>
@@ -171,9 +171,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">At <code>$1000</code> sits a small program that loads the game in four files through the C64's own disk routines.</p>
   <div class="plate">
     <div class="am-wrapx"><table class="am-tbl" id="am-files"></table></div>
-    <p class="cap">The file names from <code>dev_file_names</code> (<code>$10B2</code>), with what <code>dev_loader</code> (<code>$1000</code>) does with each.</p>
+    <p class="cap">The file names from <code>dev_file_names</code>, with what <code>dev_loader</code> does with each.</p>
   </div>
-  <p>The loader calls the KERNAL, the C64's built-in routines, to load from disk drive 8: TITCOL, the picture's colours, to <code>$0C00</code>, and TITLES, its bitmap, to <code>$2000</code>. It shows them, loads SWMA and copies it to <code>$E000</code>, where the main screen's picture lives, then loads PAIN to <code>$4000</code>, switches the ROMs back in and jumps to <code data-part="">$0120</code>. The released game arrives in one piece through Martech's fast loader instead, and <code>game_start</code> (<code>$4E96</code>) copies the game's state over <code>$1000</code> to <code>$1320</code> for RAMSAVE before anything could call the old loader.</p>
+  <p>The loader calls the KERNAL, the C64's built-in routines, to load from disk drive 8: TITCOL, the picture's colours, to <code>$0C00</code>, and TITLES, its bitmap, to <code>$2000</code>. It shows them, loads SWMA and copies it to <code>$E000</code>, where the main screen's picture lives, then loads PAIN to <code>$4000</code>, switches the ROMs back in and jumps to <code data-part="">$0120</code>. The released game arrives in one piece through Martech's fast loader instead, and <code>game_start</code> copies the game's state over <code>$1000</code> to <code>$1320</code> for RAMSAVE before anything could call the old loader.</p>
 </section>
 
 <section id="unheard">
@@ -187,14 +187,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">09 · Talks</p>
   <h2 class="t">Bug: the coin tossed after talks decides nothing</h2>
   <p class="lede">After urgent talks, the script tosses a coin and then ignores it.</p>
-  <p>The script that follows urgent talks (<code>after_talks</code>, <code>$9FDB</code>) rolls a chance of 128 in 256, and goes on to the next part without testing the result. The script language tests a roll with command <code>$10</code>, and there is none before the jump. The five bytes after the jump, at <code>$9FE0</code>, would raise both countries' hostility by 10, and the game never reaches them. The coin decides nothing.</p>
+  <p>The script that follows urgent talks (<code>after_talks</code>) rolls a chance of 128 in 256, and goes on to the next part without testing the result. The script language tests a roll with command <code>$10</code>, and there is none before the jump. The five bytes after the jump, at <code>$9FE0</code>, would raise both countries' hostility by 10, and the game never reaches them. The coin decides nothing.</p>
 </section>
 
 <section id="mail">
   <p class="fig">10 · The IN tray</p>
   <h2 class="t">Secret: two letters that never arrive</h2>
   <p class="lede">The IN tray has scripts for seventeen kinds of mail, and two of them are never posted.</p>
-  <p>Mail 9 is a warning that one country "is posing a threat to world peace. Please caution them", with Ignore, Agree and Disagree answers that move trust and hostility (<code>mail_threat_warning_script</code>, <code>$9D18</code>). Mail 16 has a script and three answers too (<code>mail_16_script</code>, <code>$9D99</code>), but no text: the table of mail texts (<code>mail_texts</code>, <code>$9C46</code>) holds 16 addresses, for mail 0 to 15, and the place for a 17th is the first address in the OUT tray's table, which leads to the OUT tray's first letter. The game's scripts never post either one.</p>
+  <p>Mail 9 is a warning that one country "is posing a threat to world peace. Please caution them", with Ignore, Agree and Disagree answers that move trust and hostility (<code>mail_threat_warning_script</code>). Mail 16 has a script and three answers too (<code>mail_16_script</code>), but no text: the table of mail texts (<code>mail_texts</code>) holds 16 addresses, for mail 0 to 15, and the place for a 17th is the first address in the OUT tray's table, which leads to the OUT tray's first letter. The game's scripts never post either one.</p>
 </section>
 
 <section id="intercepts">
@@ -203,7 +203,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The table that chooses each country's radio messages stops two countries short.</p>
   <div class="plate">
     <div class="am-wrapx"><table class="am-tbl" id="am-ilevels"></table></div>
-    <p class="cap">Eight levels a country from <code>intercept_levels</code> (<code>$91A4</code>); the last two rows are the bytes of <code>relations_row</code> (<code>$9214</code>), the routine after the table.</p>
+    <p class="cap">Eight levels a country from <code>intercept_levels</code>; the last two rows are the bytes of <code>relations_row</code>, the routine after the table.</p>
   </div>
   <p>A message picked up on the radio is chosen like an event: the first of the sender's eight levels within 9 of its hostility to another country picks one of eight messages. The table holds rows for 14 countries. Japan's and the Eastern Block's rows would be the 15th and 16th, where the code of <code>relations_row</code> begins, so their messages are chosen by the bytes of two instructions.</p>
 </section>
@@ -212,7 +212,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">12 · Missile power</p>
   <h2 class="t">Bug: a missile power of 511 counts as none</h2>
   <p class="lede">One script command asks whether a country has any missiles, and adds up the wrong things to find out.</p>
-  <p>Script command <code>$49</code> (<code>script_has_missiles</code>, <code>$B88C</code>) sets its flag when a country's missile power, a 16-bit number <code>demand_check</code> worked out, is not 0. It adds the two bytes together and tests the sum, which is 0 when they add up to 256 as well. A power of 511, 766, 1021 or 1276 reads as no missiles at all.</p>
+  <p>Script command <code>$49</code> (<code>script_has_missiles</code>) sets its flag when a country's missile power, a 16-bit number <code>demand_check</code> worked out, is not 0. It adds the two bytes together and tests the sum, which is 0 when they add up to 256 as well. A power of 511, 766, 1021 or 1276 reads as no missiles at all.</p>
 </section>
 
 </main>

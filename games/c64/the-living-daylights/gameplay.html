@@ -86,17 +86,17 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">01 · Running and shooting</p>
   <h2 class="t">Bond runs only when the crosshair lets him</h2>
   <p class="lede">The joystick does two jobs. Standing still, it moves the crosshair; pushed against the right edge of the screen, it sets Bond running. The whole game turns on that switch between aiming and moving.</p>
-  <p>When Bond stands, the stick moves the crosshair, sprite 0, and it speeds up the longer the stick is held (<a href="controls.html#crosshair">the crosshair</a>). Moving the crosshair to the right edge starts Bond running (<a href="source.html#151F"><code>$151F</code></a>), and the scenery scrolls only while he runs. Pulling the stick left, or letting it go, stops him. Fire shoots at the crosshair, wherever it is (<a href="source.html#2CE7"><code>$2CE7</code></a>). Running, the stick no longer aims: up jumps, and down with right rolls (<a href="controls.html#jump">jumping, rolling, and ducking</a>).</p>
+  <p>When Bond stands, the stick moves the crosshair, sprite 0, and it speeds up the longer the stick is held (<a href="controls.html#crosshair">the crosshair</a>). Moving the crosshair to the right edge starts Bond running (<a href="source.html#crosshair_right" title="$151F"><code>crosshair_right</code></a>), and the scenery scrolls only while he runs. Pulling the stick left, or letting it go, stops him. Fire shoots at the crosshair, wherever it is (<a href="source.html#2CE7"><code>$2CE7</code></a>). Running, the stick no longer aims: up jumps, and down with right rolls (<a href="controls.html#jump">jumping, rolling, and ducking</a>).</p>
   <p>A shot that misses leaves a bullet hole in the scenery: the game copies the character under the crosshair, punches a hole into the copy, and lets it fade (<a href="source.html#27B3"><code>$27B3</code></a>, <a href="source.html#28F7"><code>$28F7</code></a>). An enemy's shot that misses Bond leaves a hole too.</p>
 </section>
 
 <section id="enemies">
   <p class="fig">02 · Enemies</p>
   <h2 class="t">Three at a time, and not all of them enemies</h2>
-  <p class="lede">Up to three figures can be on screen at once, each in a slot of its own (<a href="source.html#1E34"><code>$1E34</code></a>). A figure rises into view from behind the scenery, waits, shoots, and sinks back again, unless Bond hits it first.</p>
-  <p>Each level has a table of places where a figure can appear, between 20 and 47 of them (<a href="source.html#2013"><code>$2013</code></a>), and a shortest wait between appearances with a random part added (<a href="source.html#2023"><code>$2023</code></a>). A figure that is shot falls through six frames (<a href="source.html#1E9C"><code>$1E9C</code></a>), and its place rests for a while before it is used again (<a href="source.html#00A2"><code>$A2</code></a>).</p>
-  <p>Not every figure is a real enemy. The game marks each one as an enemy or not (<code>$016F</code>), and the weapon matters (<a href="source.html#2D67"><code>$2D67</code></a>). Shooting a real enemy with a weapon that kills knocks him down for points; a weapon that does not kill does nothing to him. Shooting any other figure with a weapon that does not kill scores 100, but knocking one down costs 500. On <a href="#gibraltar">Gibraltar</a> the other figures are the soldiers of the exercise, and the real enemy is the assassin among them.</p>
-  <p>When a figure shoots, it hits Bond half the time, chosen by a free-running timer (<a href="source.html#1F08"><code>$1F08</code></a>). The energy a hit takes depends on the level and on who fired, with more added if Bond was running.</p>
+  <p class="lede">Up to three figures can be on screen at once, each in a slot of its own (<a href="source.html#enemies_update" title="$1E34"><code>enemies_update</code></a>). A figure rises into view from behind the scenery, waits, shoots, and sinks back again, unless Bond hits it first.</p>
+  <p>Each level has a table of places where a figure can appear, between 20 and 47 of them (<a href="source.html#enemy_count" title="$2013"><code>enemy_count</code></a>), and a shortest wait between appearances with a random part added (<a href="source.html#enemy_wait_base" title="$2023"><code>enemy_wait_base</code></a>). A figure that is shot falls through six frames (<a href="source.html#enemy_hit_anim" title="$1E9C"><code>enemy_hit_anim</code></a>), and its place rests for a while before it is used again (<a href="source.html#00A2"><code>$A2</code></a>).</p>
+  <p>Not every figure is a real enemy. The game marks each one as an enemy or not (<code>$016F</code>), and the weapon matters (<a href="source.html#enemy_shot" title="$2D67"><code>enemy_shot</code></a>). Shooting a real enemy with a weapon that kills knocks him down for points; a weapon that does not kill does nothing to him. Shooting any other figure with a weapon that does not kill scores 100, but knocking one down costs 500. On <a href="#gibraltar">Gibraltar</a> the other figures are the soldiers of the exercise, and the real enemy is the assassin among them.</p>
+  <p>When a figure shoots, it hits Bond half the time, chosen by a free-running timer (<a href="source.html#enemy_shoot" title="$1F08"><code>enemy_shoot</code></a>). The energy a hit takes depends on the level and on who fired, with more added if Bond was running.</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:720px">
     <thead><tr><th>Level</th><th>A real enemy's hit</th><th>Another figure's hit</th><th>Added while running</th><th>Points for a real enemy</th></tr></thead>
     <tbody>
@@ -116,17 +116,17 @@ sup.fn + sup.fn::before{content:","}
 <section id="energy">
   <p class="fig">03 · Energy and lives</p>
   <h2 class="t">119 units of energy and five lives</h2>
-  <p class="lede">A new game gives Bond five lives (<code>$0150</code>) and 119 units of energy (<code>$012F</code>, set by <a href="source.html#3DAD"><code>$3DAD</code></a>). The bar under the status line draws one block for every 8 units and a part block for the rest (<a href="source.html#2659"><code>$2659</code></a>).</p>
+  <p class="lede">A new game gives Bond five lives (<code>$0150</code>) and 119 units of energy (<code>$012F</code>, set by <a href="source.html#new_game" title="$3DAD"><code>new_game</code></a>). The bar under the status line draws one block for every 8 units and a part block for the rest (<a href="source.html#draw_energy" title="$2659"><code>draw_energy</code></a>).</p>
   <p>When the energy drops below 2, Bond dies: the game plays tune 3, stops him, and starts the level again with a full bar and one life fewer (<a href="source.html#1100"><code>$1100</code></a>). Losing the last life ends the game and goes back to the title. Besides the enemies' shots, these take energy:</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:720px">
     <thead><tr><th>What hits Bond</th><th>Energy</th><th>How to avoid it</th></tr></thead>
     <tbody>
-      <tr><td>Tripping over an <a href="#obstacles">obstacle</a></td><td>4</td><td>Jump it (<a href="source.html#238B"><code>$238B</code></a>)</td></tr>
-      <tr><td>The pipe worker's thrown thing, on <a href="#pipeline">The Pipeline</a></td><td>10</td><td>Jump, roll, or wear the hard hat (<a href="source.html#24F8"><code>$24F8</code></a>)</td></tr>
-      <tr><td>The thing that comes along the pipe, on <a href="#pipeline">The Pipeline</a></td><td>4</td><td>Roll (<a href="source.html#7080"><code>$7080</code></a>)</td></tr>
-      <tr><td>A shot from a doorway, on The Mansion, Tangiers, Afghanistan, and Whittaker's House</td><td>22</td><td>Duck or jump clear (<a href="source.html#1B4C"><code>$1B4C</code></a>)</td></tr>
-      <tr><td>A balloon that floats away, on <a href="#fairground">The Fairground</a></td><td>30</td><td>Burst it first (<a href="source.html#1922"><code>$1922</code></a>)</td></tr>
-      <tr><td>A bomb that lands under Bond, on <a href="#mansion">The Mansion</a></td><td>60</td><td>Be somewhere else (<a href="source.html#1874"><code>$1874</code></a>)</td></tr>
+      <tr><td>Tripping over an <a href="#obstacles">obstacle</a></td><td>4</td><td>Jump it (<a href="source.html#obstacle_check" title="$238B"><code>obstacle_check</code></a>)</td></tr>
+      <tr><td>The pipe worker's thrown thing, on <a href="#pipeline">The Pipeline</a></td><td>10</td><td>Jump, roll, or wear the hard hat (<a href="source.html#thrown_move" title="$24F8"><code>thrown_move</code></a>)</td></tr>
+      <tr><td>The thing that comes along the pipe, on <a href="#pipeline">The Pipeline</a></td><td>4</td><td>Roll (<a href="source.html#pig_update" title="$7080"><code>pig_update</code></a>)</td></tr>
+      <tr><td>A shot from a doorway, on The Mansion, Tangiers, Afghanistan, and Whittaker's House</td><td>22</td><td>Duck or jump clear (<a href="source.html#door_shot_move" title="$1B4C"><code>door_shot_move</code></a>)</td></tr>
+      <tr><td>A balloon that floats away, on <a href="#fairground">The Fairground</a></td><td>30</td><td>Burst it first (<a href="source.html#balloon_move" title="$1922"><code>balloon_move</code></a>)</td></tr>
+      <tr><td>A bomb that lands under Bond, on <a href="#mansion">The Mansion</a></td><td>60</td><td>Be somewhere else (<a href="source.html#bomb_crater" title="$1874"><code>bomb_crater</code></a>)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -134,34 +134,34 @@ sup.fn + sup.fn::before{content:","}
 <section id="obstacles">
   <p class="fig">04 · Obstacles</p>
   <h2 class="t">Obstacles are columns of the map</h2>
-  <p class="lede">The game never tests whether Bond touches an obstacle. Each level has a list of the map's columns where Bond trips (<a href="source.html#2362"><code>$2362</code></a>), and while he runs the game compares the middle layer's scroll column with it (<a href="source.html#238B"><code>$238B</code></a>).</p>
-  <p>Gibraltar has four, the Concert Hall, The Pipeline, and Tangiers five each, Afghanistan four, and the other levels none. The Mansion's list starts empty and fills up as the helicopter bombs the path: every crater becomes an obstacle (<a href="source.html#185A"><code>$185A</code></a>), and is taken off the list once Bond has tripped on it. A trip is a roll that ends with Bond lying on the ground for 60 frames, more than a second, while the figures keep shooting (<a href="source.html#3440"><code>$3440</code></a>, <a href="source.html#3367"><code>$3367</code></a>). A jump at the right moment carries him over. On the long levels the middle layer goes round its map four times (<a href="levels.html#loop">how a level loops</a>), so each obstacle comes back four times.</p>
+  <p class="lede">The game never tests whether Bond touches an obstacle. Each level has a list of the map's columns where Bond trips (<a href="source.html#obstacle_count" title="$2362"><code>obstacle_count</code></a>), and while he runs the game compares the middle layer's scroll column with it (<a href="source.html#obstacle_check" title="$238B"><code>obstacle_check</code></a>).</p>
+  <p>Gibraltar has four, the Concert Hall, The Pipeline, and Tangiers five each, Afghanistan four, and the other levels none. The Mansion's list starts empty and fills up as the helicopter bombs the path: every crater becomes an obstacle (<a href="source.html#bomb_mark" title="$185A"><code>bomb_mark</code></a>), and is taken off the list once Bond has tripped on it. A trip is a roll that ends with Bond lying on the ground for 60 frames, more than a second, while the figures keep shooting (<a href="source.html#3440"><code>$3440</code></a>, <a href="source.html#3367"><code>$3367</code></a>). A jump at the right moment carries him over. On the long levels the middle layer goes round its map four times (<a href="levels.html#loop">how a level loops</a>), so each obstacle comes back four times.</p>
 </section>
 
 <section id="q-branch">
   <p class="fig">05 · Q branch</p>
   <h2 class="t">Four gadgets, and seven seconds to choose</h2>
   <figure class="overview-shot"><img src="reference/q-branch.png" width="384" height="272" alt="Q branch: a grey room with an Aston Martin, four gadgets in frames, a cursor around the ghetto blaster, and a countdown digit"><figcaption>Q branch, before level 2. The cursor is on the ghetto blaster, and the countdown digit stands between the gadgets.</figcaption></figure>
-  <p>After each of the first six levels, Bond visits Q branch (<a href="source.html#3746"><code>$3746</code></a>). Q's room has four of the gadgets on display, a different four for each level (<a href="source.html#2B4A"><code>$2B4A</code></a>). The stick moves a frame from one to the next and fire takes it, while a large digit counts down four counts of 90 frames, about seven seconds in all. The chosen gadget flashes and becomes Bond's second weapon, beside the Walther PPK he always has (<a href="source.html#2B48"><code>$2B48</code></a>). In play, opening the <a href="controls.html#weapon-menu">weapon menu</a> switches between the two.</p>
+  <p>After each of the first six levels, Bond visits Q branch (<a href="source.html#3746"><code>$3746</code></a>). Q's room has four of the gadgets on display, a different four for each level (<a href="source.html#2B4A"><code>$2B4A</code></a>). The stick moves a frame from one to the next and fire takes it, while a large digit counts down four counts of 90 frames, about seven seconds in all. The chosen gadget flashes and becomes Bond's second weapon, beside the Walther PPK he always has (<a href="source.html#weapon_pair" title="$2B48"><code>weapon_pair</code></a>). In play, opening the <a href="controls.html#weapon-menu">weapon menu</a> switches between the two.</p>
   <p>On four levels one of the four gadgets is the one the level needs, and the code tests for it by name; on The Mansion and Afghanistan any of Q's weapons does far better than the Walther PPK:</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:820px">
     <thead><tr><th>Before level</th><th>Q offers</th><th>What the code does with them</th></tr></thead>
     <tbody>
-      <tr><td>2 Concert Hall</td><td>missile pen, ghetto blaster, infra sight, grenade</td><td>The infra sight shows who is an enemy (<a href="source.html#2C9E"><code>$2C9E</code></a>).</td></tr>
-      <tr><td>3 The Pipeline</td><td>missile pen, hard hat, cigarette, bomb</td><td>The hard hat keeps off the pipe worker's throws (<a href="source.html#2CD7"><code>$2CD7</code></a>).</td></tr>
-      <tr><td>4 The Mansion</td><td>mortar, bazooka, dynamite, bomb</td><td>Any of them brings the helicopter down at once; the Walther PPK takes ten shots (<a href="source.html#2E71"><code>$2E71</code></a>).</td></tr>
-      <tr><td>5 The Fairground</td><td>mortar, ghetto blaster, crossbow, bomb</td><td>Only the crossbow bursts balloons (<a href="source.html#2EA8"><code>$2EA8</code></a>).</td></tr>
-      <tr><td>6 Tangiers</td><td>missile pen, sleep dart gun, cigarette, grenade</td><td>Only the sleep dart gun clears a doorway for points; every other weapon costs 500 (<a href="source.html#2EFA"><code>$2EFA</code></a>).</td></tr>
+      <tr><td>2 Concert Hall</td><td>missile pen, ghetto blaster, infra sight, grenade</td><td>The infra sight shows who is an enemy (<a href="source.html#infra_sight_on" title="$2C9E"><code>infra_sight_on</code></a>).</td></tr>
+      <tr><td>3 The Pipeline</td><td>missile pen, hard hat, cigarette, bomb</td><td>The hard hat keeps off the pipe worker's throws (<a href="source.html#hard_hat_on" title="$2CD7"><code>hard_hat_on</code></a>).</td></tr>
+      <tr><td>4 The Mansion</td><td>mortar, bazooka, dynamite, bomb</td><td>Any of them brings the helicopter down at once; the Walther PPK takes ten shots (<a href="source.html#helicopter_shot" title="$2E71"><code>helicopter_shot</code></a>).</td></tr>
+      <tr><td>5 The Fairground</td><td>mortar, ghetto blaster, crossbow, bomb</td><td>Only the crossbow bursts balloons (<a href="source.html#balloon_shot" title="$2EA8"><code>balloon_shot</code></a>).</td></tr>
+      <tr><td>6 Tangiers</td><td>missile pen, sleep dart gun, cigarette, grenade</td><td>Only the sleep dart gun clears a doorway for points; every other weapon costs 500 (<a href="source.html#door_shot" title="$2EFA"><code>door_shot</code></a>).</td></tr>
       <tr><td>7 Afghanistan</td><td>mortar, bazooka, cigarette, grenade</td><td>Any of them clears a doorway with one hit; the Walther PPK takes four.</td></tr>
     </tbody>
   </table></div>
-  <p>There is no Q branch before Gibraltar, where Bond's second weapon is the paint gun (<a href="source.html#3E07"><code>$3E07</code></a>), or before Whittaker's House, where he has only the Walther PPK.</p>
+  <p>There is no Q branch before Gibraltar, where Bond's second weapon is the paint gun (<a href="source.html#title_return" title="$3E07"><code>title_return</code></a>), or before Whittaker's House, where he has only the Walther PPK.</p>
 </section>
 
 <section id="weapons">
   <p class="fig">06 · Weapons</p>
   <h2 class="t">Fourteen weapons, most of them used once</h2>
-  <p class="lede">The game names fourteen weapons (<a href="source.html#2A84"><code>$2A84</code></a>). The first five can be fired again and again; from the grenade on, each is used once.</p>
+  <p class="lede">The game names fourteen weapons (<a href="source.html#weapon_names" title="$2A84"><code>weapon_names</code></a>). The first five can be fired again and again; from the grenade on, each is used once.</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:720px">
     <thead><tr><th>Number</th><th>Weapon</th><th>Kills</th><th>Fires</th></tr></thead>
     <tbody>
@@ -182,13 +182,13 @@ sup.fn + sup.fn::before{content:","}
     </tbody>
   </table></div>
   <p class="cap">Whether a weapon kills is the table at <a href="source.html#2BBE"><code>$2BBE</code></a>; how it fires is decided in <a href="source.html#2CE7"><code>$2CE7</code></a>.</p>
-  <p>A weapon used once stays in Bond's hand for a while, then the game switches back to the Walther PPK and does not let him switch again (<a href="source.html#2C3E"><code>$2C3E</code></a>). The two gadgets that are not weapons work when they are switched to rather than fired: the infra sight colours the Concert Hall's enemies red and everyone else light red, and the hard hat is drawn onto Bond's head, one sprite shape a frame (<a href="graphics.html#hard-hat">the hard hat</a>).</p>
+  <p>A weapon used once stays in Bond's hand for a while, then the game switches back to the Walther PPK and does not let him switch again (<a href="source.html#weapon_switch_timed" title="$2C3E"><code>weapon_switch_timed</code></a>). The two gadgets that are not weapons work when they are switched to rather than fired: the infra sight colours the Concert Hall's enemies red and everyone else light red, and the hard hat is drawn onto Bond's head, one sprite shape a frame (<a href="graphics.html#hard-hat">the hard hat</a>).</p>
 </section>
 
 <section id="score">
   <p class="fig">07 · Score</p>
   <h2 class="t">Points, and points taken away</h2>
-  <p>The score is six digits, added to one digit at a time (<a href="source.html#25AE"><code>$25AE</code></a>); a score that would go below zero stays at zero. The high score is kept until the machine is switched off and is not saved.</p>
+  <p>The score is six digits, added to one digit at a time (<a href="source.html#add_score" title="$25AE"><code>add_score</code></a>); a score that would go below zero stays at zero. The high score is kept until the machine is switched off and is not saved.</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:640px">
     <thead><tr><th>What Bond does</th><th>Points</th></tr></thead>
     <tbody>
@@ -198,7 +198,7 @@ sup.fn + sup.fn::before{content:","}
       <tr><td>Shoots the pipe worker, or bursts a balloon</td><td>100</td></tr>
       <tr><td>Brings down the helicopter</td><td>1,000</td></tr>
       <tr><td>Clears a doorway</td><td>500, or −500 on Tangiers without the sleep dart gun</td></tr>
-      <tr><td>Finishes a level</td><td>1,000 for each level before it: none for Gibraltar, 7,000 for Whittaker's House (<a href="source.html#32FF"><code>$32FF</code></a>)</td></tr>
+      <tr><td>Finishes a level</td><td>1,000 for each level before it: none for Gibraltar, 7,000 for Whittaker's House (<a href="source.html#bond_walk_off" title="$32FF"><code>bond_walk_off</code></a>)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -206,32 +206,32 @@ sup.fn + sup.fn::before{content:","}
 <section id="levels">
   <p class="fig">08 · The eight levels</p>
   <h2 class="t">Eight levels, each with its own trick</h2>
-  <p class="lede">Every level runs the same loop of running, figures, and shots. On top of it, the routine at <a href="source.html#306F"><code>$306F</code></a> runs the level's own hazard each frame, and the level ends in its own way (<a href="source.html#3004"><code>$3004</code></a>). The <a href="levels.html">Maps</a> tab draws each level's scenery whole.</p>
+  <p class="lede">Every level runs the same loop of running, figures, and shots. On top of it, the routine at <a href="source.html#306F"><code>$306F</code></a> runs the level's own hazard each frame, and the level ends in its own way (<a href="source.html#level_events" title="$3004"><code>level_events</code></a>). The <a href="levels.html">Maps</a> tab draws each level's scenery whole.</p>
 
   <h3 id="gibraltar" style="margin:28px 0 8px">1 · Gibraltar</h3>
-  <p>An SAS exercise on the Rock. The soldiers fire paint, which costs Bond 1 unit, and his own second weapon is the paint gun. One soldier at a time is the assassin with live ammunition, shown in his own colour and costing 8 a hit (<a href="source.html#1D64"><code>$1D64</code></a>); he can only be knocked down with a weapon that kills, so Bond has to switch to the Walther PPK. Knocking him down ends the level (<a href="source.html#1E9C"><code>$1E9C</code></a>), and nothing else does: running to the end of the scenery only stops Bond there. The longer the run, the likelier the assassin: his chance goes up when the far layer reaches its columns 60 and 120 the second time round (<a href="source.html#3004"><code>$3004</code></a>).</p>
+  <p>An SAS exercise on the Rock. The soldiers fire paint, which costs Bond 1 unit, and his own second weapon is the paint gun. One soldier at a time is the assassin with live ammunition, shown in his own colour and costing 8 a hit (<a href="source.html#enemy_slot_init" title="$1D64"><code>enemy_slot_init</code></a>); he can only be knocked down with a weapon that kills, so Bond has to switch to the Walther PPK. Knocking him down ends the level (<a href="source.html#enemy_hit_anim" title="$1E9C"><code>enemy_hit_anim</code></a>), and nothing else does: running to the end of the scenery only stops Bond there. The longer the run, the likelier the assassin: his chance goes up when the far layer reaches its columns 60 and 120 the second time round (<a href="source.html#level_events" title="$3004"><code>level_events</code></a>).</p>
 
   <h3 id="concert-hall" style="margin:28px 0 8px">2 · Concert Hall</h3>
-  <p>Bond is joined by a companion who runs behind him, the defector, here and on the next two levels (<a href="source.html#34A5"><code>$34A5</code></a>). Every figure is drawn black, so enemies and bystanders look alike until Bond switches to the infra sight, which for a time colours the enemies red and the others light red (<a href="source.html#2C9E"><code>$2C9E</code></a>). The level ends when Bond reaches the end of the scenery.</p>
+  <p>Bond is joined by a companion who runs behind him, the defector, here and on the next two levels (<a href="source.html#companion_update" title="$34A5"><code>companion_update</code></a>). Every figure is drawn black, so enemies and bystanders look alike until Bond switches to the infra sight, which for a time colours the enemies red and the others light red (<a href="source.html#infra_sight_on" title="$2C9E"><code>infra_sight_on</code></a>). The level ends when Bond reaches the end of the scenery.</p>
 
   <h3 id="pipeline" style="margin:28px 0 8px">3 · The Pipeline</h3>
   <p>Two hazards of its own (<a href="source.html#23D6"><code>$23D6</code></a>, <a href="source.html#7080"><code>$7080</code></a>). A pipe worker steps onto the gantry every eighth column of scrolling and throws something along a straight line at Bond. A throw that lands costs 10 energy, and the hard hat makes the throws harmless; shooting the worker first is worth 100 points. At three places on the map, something comes along the pipe at Bond's feet, and only a roll gets him past it without losing 4 energy.</p>
 
   <h3 id="mansion" style="margin:28px 0 8px">4 · The Mansion</h3>
-  <p>The safe house. A helicopter flies over from the right and drops bombs at random, each one whistling for a second before it lands (<a href="source.html#181C"><code>$181C</code></a>). A bomb under Bond costs 60 energy, and every crater it leaves becomes an obstacle. The helicopter falls when its count of hits, which starts at 9, drops below zero. Each shot of the Walther PPK takes 1 from it, so the pistol needs ten; any of Q's weapons takes 16, so one shot is enough. It is worth 1,000 points. A henchman dressed as a milkman stands in a doorway and throws bottles at two heights. The level is short: it ends after 84 columns of the far layer, if the doorway is cleared.</p>
+  <p>The safe house. A helicopter flies over from the right and drops bombs at random, each one whistling for a second before it lands (<a href="source.html#helicopter_bomb" title="$181C"><code>helicopter_bomb</code></a>). A bomb under Bond costs 60 energy, and every crater it leaves becomes an obstacle. The helicopter falls when its count of hits, which starts at 9, drops below zero. Each shot of the Walther PPK takes 1 from it, so the pistol needs ten; any of Q's weapons takes 16, so one shot is enough. It is worth 1,000 points. A henchman dressed as a milkman stands in a doorway and throws bottles at two heights. The level is short: it ends after 84 columns of the far layer, if the doorway is cleared.</p>
   <figure class="overview-shot"><img src="reference/mansion-helicopter.png" width="384" height="272" alt="The Mansion: Bond, his companion, and the helicopter at the top right of the screen"><figcaption>The helicopter arrives at the top right. Its three sprites are white until it is hit.</figcaption></figure>
 
   <h3 id="fairground" style="margin:28px 0 8px">5 · The Fairground</h3>
-  <p>The only level that does not scroll: the fairground is one screen, copied in whole (<a href="source.html#3CB9"><code>$3CB9</code></a>). Twenty balloons rise from a seller one at a time, at random speeds, drifting left and right (<a href="source.html#1922"><code>$1922</code></a>). Only the crossbow bursts them, for 100 points each; a balloon that reaches the top bursts with a bang that shakes the screen and costs Bond 30 energy. The level also has a doorway target, set up like the snipers' doorways on later levels but with no sniper moving in it, and the level ends only when it has been shot and the twenty balloons are gone. Once it is shot, the balloons come faster (<a href="source.html#2F5A"><code>$2F5A</code></a>).</p>
+  <p>The only level that does not scroll: the fairground is one screen, copied in whole (<a href="source.html#fairground_init" title="$3CB9"><code>fairground_init</code></a>). Twenty balloons rise from a seller one at a time, at random speeds, drifting left and right (<a href="source.html#balloon_move" title="$1922"><code>balloon_move</code></a>). Only the crossbow bursts them, for 100 points each; a balloon that reaches the top bursts with a bang that shakes the screen and costs Bond 30 energy. The level also has a doorway target, set up like the snipers' doorways on later levels but with no sniper moving in it, and the level ends only when it has been shot and the twenty balloons are gone. Once it is shot, the balloons come faster (<a href="source.html#door_clear" title="$2F5A"><code>door_clear</code></a>).</p>
 
   <h3 id="tangiers" style="margin:28px 0 8px">6 · Tangiers</h3>
-  <p>Rooftops, with a sniper in a doorway. Shooting the doorway's figure clears it, but only the sleep dart gun scores: four darts and 500 points. Four shots of the Walther PPK, or one of anything else, clear it as well and take 500 away (<a href="source.html#2EFA"><code>$2EFA</code></a>). The level ends at the end of the scenery once the doorways are cleared.</p>
+  <p>Rooftops, with a sniper in a doorway. Shooting the doorway's figure clears it, but only the sleep dart gun scores: four darts and 500 points. Four shots of the Walther PPK, or one of anything else, clear it as well and take 500 away (<a href="source.html#door_shot" title="$2EFA"><code>door_shot</code></a>). The level ends at the end of the scenery once the doorways are cleared.</p>
 
   <h3 id="afghanistan" style="margin:28px 0 8px">7 · Afghanistan</h3>
   <p>The Soviet air base, with doorways like Tangiers but none of its scruples: any of Q's weapons clears one with a single hit for 500 points, and the Walther PPK with four.</p>
 
   <h3 id="whittaker" style="margin:28px 0 8px">8 · Whittaker's House</h3>
-  <p>The shortest level: it ends after 44 columns of the far layer. Whittaker's doorway is in reach from the start, Bond cannot switch weapons, and Whittaker takes 27 shots of the Walther PPK (<a href="source.html#3C45"><code>$3C45</code></a>). After him comes the ending, the score, and the title again.</p>
+  <p>The shortest level: it ends after 44 columns of the far layer. Whittaker's doorway is in reach from the start, Bond cannot switch weapons, and Whittaker takes 27 shots of the Walther PPK (<a href="source.html#level_start_specials" title="$3C45"><code>level_start_specials</code></a>). After him comes the ending, the score, and the title again.</p>
 </section>
 
 </main>
