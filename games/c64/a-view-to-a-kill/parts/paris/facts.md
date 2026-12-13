@@ -78,10 +78,19 @@ comes from, in this part's listing.
   `$4FC0`-`$4FE7`, `mayday_update` at `$5200`). The points' X values are
   64, 536 and 1000; their Y values are 32 for the top three, 464 for the
   two at the sides and 657 for the bottom three (`$4FD0`, `$4FD8`).
-- The map has seven small ovals near the edges. Five lie one cell below
-  the top and side points; the two near the bottom edge lie about 35
-  cells below the bottom points, and no oval marks the bottom middle
-  point. Read from the map; why they do not match is not known.
+- The table holds sprite positions: `objects_to_sprites` (`$4290`) places
+  her at X - `$0338` + 7, Y - `$033A` + `$90`, and on the town map her
+  parachute's centre comes down at about (x - 34, y + 14). The map's seven
+  small ovals (character `$1A`, cells (4,6), (64,6), (121,6), (4,60),
+  (121,60), (7,117), (121,117)) sit beside the top and side points. The
+  bottom points are 256 pixels above the bottom ovals; with 3 in their
+  high byte (`$4FDD`-`$4FDF`, 2 on the disk) she lands beside them, so the
+  byte is probably wrong. As it is, point 7 brings her down on the edge
+  of a block.
+  *Simulator*, 13 December 2026: Paris run from the listing (two gap bytes
+  after `$5046` and `$50A0` filled with `JMP irq_exit`, a stand-in KERNAL
+  interrupt entry), the pick forced at `$4F03`, homing started at once;
+  she stopped on each table place, and the rendered frame was read.
 - The altimeter starts at 900 (drawn in the cockpit picture) and drops by
   one every 21 of her steps (`altimeter_tick`, `$5315`). Below 060 a catch
   is possible (`$02E1`); at 000 the chase is lost (`$0313` = `$40`).
