@@ -69,6 +69,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="eyebrow">1981 · Nintendo</p>
   <h1>Chef: Discoveries</h1>
   <p class="sub">Things the program does that the manual and the guides never mention.</p>
+  <p class="sub">Every secret here was found by reading the game's own program, and most were then watched happening on a model of the chip. The links in brackets open that part of the program on the Source tab.</p>
 </header>
 <main class="wrap">
 
@@ -77,102 +78,153 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Secret: the "random" choices follow a fixed pattern</h2>
   <p>Two things in Chef look random. A rising food sometimes turns around early, and the cat sometimes holds out its fork. A yes turns the food down and shows the cat watching; a no lets the food go on rising and holds the fork out. Both ask the same little routine for a yes or a no (<a href="source.html#0440"><code>$0440</code></a>).</p>
   <p>That routine keeps a counter. Each time it is asked, the counter goes up by 6, and it wraps round at 16. The answer is "yes" when the counter was 10 or more. So the answers come in a fixed order, the same eight over and over.</p>
-  <table class="pp-tab"><tr><th>Counter</th><td>0</td><td>6</td><td>12</td><td>2</td><td>8</td><td>14</td><td>4</td><td>10</td></tr><tr><th>Answer</th><td>no</td><td>no</td><td>yes</td><td>no</td><td>no</td><td>yes</td><td>no</td><td>yes</td></tr></table>
-  <p>The routine also mixes in the time of day and the chip's timer, but only into a number it hands back, not into the yes or no. Only the demo's chef uses that number, to pick which way to walk.</p>
-  <p>What makes the game feel random is how often the routine is asked. Every press of left or right asks it once (<a href="source.html#0287"><code>$0287</code></a>). So the way you move changes when the food turns and when the cat grabs.</p>
+  <div class="plate">
+    <table class="pp-tab" id="flip-tab"><tr><th>Counter</th><td>0</td><td>6</td><td>12</td><td>2</td><td>8</td><td>14</td><td>4</td><td>10</td></tr><tr><th>Answer</th><td>no</td><td>no</td><td>yes</td><td>no</td><td>no</td><td>yes</td><td>no</td><td>yes</td></tr></table>
+    <div class="pp-bar"><button id="flip-ask">Ask once</button><button id="flip-8">Ask eight times</button><button id="flip-reset">Start again</button><span class="pp-mono" id="flip-out"></span></div>
+    <p class="cap">The routine's own rule, copied. Press Ask: the box shows where the counter is, and the answers line up behind it. After eight asks the counter is back at 0, and the same eight answers start again. There are 3 yeses in every 8.</p></div>
+  <p>Three things ask the routine:</p>
+  <ul>
+    <li><b>Every press of left or right</b> asks it once and throws the answer away (<a href="source.html#0287"><code>$0287</code></a>). The press only moves the counter on.</li>
+    <li><b>A rising food</b> asks it each time it moves up one place, unless it is already at the top. A yes turns it round, so at each place there is a 3 in 8 chance it comes back early.</li>
+    <li><b>The cat</b> asks it once each round of turns, when food 2's turn is next (<a href="source.html#0698"><code>$0698</code></a>).</li>
+  </ul>
+  <p>The routine also mixes in the time of day and the chip's timer, but only into a number it hands back, not into the yes or no. Only the demo's chef uses that number, to pick which way to walk (section 15).</p>
+  <p>What makes the game feel random is how often you press. Each press moves the counter on by one answer, so the way you move changes when the food turns and when the cat grabs. Nothing else in the game is random. If you could press the buttons at exactly the same moments twice, you would get exactly the same game twice.</p>
 </section>
 
 <section id="d02">
   <p class="fig">02 · The hundreds</p>
   <h2 class="t">Secret: the game slows down at each hundred, except at 900</h2>
-  <p>Every ten points the game gets a little faster. But at each new hundred, it waits 7 more short waits between steps, so it gets slower for a while (<a href="source.html#051B"><code>$051B</code></a>).</p>
-  <div class="plate"><canvas id="curve" width="900" height="150" style="width:100%;height:auto"></canvas><p class="cap">The short waits between two steps for each score from 0 to 999, from a copy of the game's rule checked against the chip. The marks are the hundreds: the line jumps up at each one, but not at 900.</p></div>
+  <p>Between two steps of the food, the game waits a number of short waits, each about a hundredth of a second. Every ten points it waits one fewer, so it gets a little faster, but never fewer than 7 (<a href="source.html#0502"><code>$0502</code></a>). At each new hundred, it waits 7 more, so it gets slower for a while (<a href="source.html#051B"><code>$051B</code></a>).</p>
+  <div class="plate"><canvas id="curve" width="900" height="150" style="width:100%;height:auto"></canvas><p class="cap">The short waits between two steps for each score from 0 to 999, from a copy of the game's rule checked against the chip. The marks are the hundreds: the line jumps up at each one, but not at 900. Lower is faster.</p></div>
   <p>At 900 it does not slow down. The program loads the number 7 with an instruction that the hundreds digit can make the chip skip. When the hundreds digit is 9, the chip skips it, and the next instruction loads 0 instead. So from 900 on the game stays fast.</p>
-  <p>After 999 the score goes on from 000, and the game slows down by 7 as at any hundred. The guides say 999 is the highest score. The counter just starts again.</p>
+  <table class="pp-tab" id="speed-tab"><tr><th>Score</th><th>Short waits</th><th>One step</th><th>Each food moves, Game A</th><th>Each food moves, Game B</th></tr></table>
+  <p>The first hundreds never reach the floor of 7: each hundred adds 7 back before the tens have taken it all away. The game first hits its top speed at 480. From 900 to 999 it stays at top speed the whole way, more than three times as fast as at the start.</p>
+  <p>After 999 the score goes on from 000, and the game slows down by 7 as at any hundred. The guides say 999 is the highest score. The counter just starts again. The best score stays at 999, since the new score is never higher.</p>
 </section>
 
 <section id="d03">
   <p class="fig">03 · Landing</p>
   <h2 class="t">Secret: food that lands while you wait sits in the pan for a step</h2>
   <p>After each step, the game checks the chef's pan. But if the food in it has only just come down in that very step, the game leaves it there (<a href="source.html#03EF"><code>$03EF</code></a>). It flips it at the next step, one move of another food later.</p>
-  <p>If the chef walks under a pan that already holds food, the game flips it at once.</p>
+  <p>The game knows which food moved last because it keeps a note of whose turn is next. For each place, it works out what that note would say just after that food's turn. If the note says exactly that, the food in the pan has only just landed, and it waits.</p>
+  <p>If the chef walks under a pan that already holds food, the game flips it at once. So you can walk under food that has landed and catch it, as long as you get there before its next turn sends it to the mouse.</p>
   <div class="plate"><div class="pp-two"><div id="pic-land1"></div><div id="pic-land2"></div></div><p class="cap">From the replay on How it works. <b>Left:</b> the fish lands in the pan, and the chef is under it. <b>Right:</b> one step later it is flipped up.</p></div>
+  <p>The clock's demo does not use this rule. There, the check says "catch" straight away, so the demo's chef never waits the extra step.</p>
 </section>
 
 <section id="d04">
   <p class="fig">04 · The start</p>
   <h2 class="t">Secret: every game starts with three chefs, folded into one</h2>
   <p>When a game starts, the game draws a chef under every food, three in Game A and four in Game B, each with his food in his pan (<a href="source.html#030D"><code>$030D</code></a>). Then it flips every food up.</p>
-  <p>At the first step, the game sees a chef at place 1 and at place 3 at the same time. It moves the chef left three times and right once (<a href="source.html#0265"><code>$0265</code></a>). Each move wipes out one chef, until a single chef is left at place 2, with his pan up. The same happens after every miss.</p>
+  <p>At the first step, the game sees a chef at place 1 and at place 3 at the same time. It moves the chef left three times and right once (<a href="source.html#0265"><code>$0265</code></a>). Each move wipes out one chef, until a single chef is left at place 2, with his pan up.</p>
   <div class="plate"><div class="pp-two"><div id="pic-start1"></div><div id="pic-start2"></div></div><p class="cap">From the replay. <b>Left:</b> a game's first picture, three chefs. <b>Right:</b> after the first step, one.</p></div>
+  <p>Until that first step, the game does not read left and right at all, so a press at the very start does nothing. The same happens after every miss: the screen is cleared, every food goes back to its pan, the chefs are drawn again, and the game waits half a second before it flips the food up. The score, the misses and the best scores are kept.</p>
+</section>
+
+<section id="d15">
+  <p class="fig">05 · The mouse's run</p>
+  <h2 class="t">Secret: the further left you miss, the longer the mouse runs</h2>
+  <p>When a food falls off the bottom, a mouse grabs it. The game then stops everything else and plays a little chase (<a href="source.html#0200"><code>$0200</code></a>):</p>
+  <ul>
+    <li>It beeps and waits half a second.</li>
+    <li>Then the mouse runs right, one place at a time, with a beep at each place. Each place takes about a fifth of a second.</li>
+    <li>When it reaches the far right, the game waits half a second more and counts the miss.</li>
+  </ul>
+  <p>Each food has its own mouse, so a miss on the left has further to run. The mouse with food 1 runs four places, and the mouse with food 4 runs one. While the mouse runs, the food is frozen and the buttons do nothing.</p>
+  <div class="plate"><div class="pp-two"><div id="pic-mouse1"></div><div id="pic-mouse2"></div><div id="pic-mouse3"></div><div id="pic-mouse4"></div></div><p class="cap">From the replay. The fish falls at 27.9 seconds. <b>Top left:</b> its mouse grabs it. <b>Top right:</b> 0.7 seconds later, one place on. <b>Bottom left:</b> 0.2 seconds after that, at the far right. <b>Bottom right:</b> about 0.9 seconds later the miss is counted, and the kitchen starts again with every food in its pan.</p></div>
+</section>
+
+<section id="d16">
+  <p class="fig">06 · Both buttons</p>
+  <h2 class="t">Secret: hold one button, press the other, and let go to move</h2>
+  <p>The game remembers whether left and right were down the last time it looked (<a href="source.html#00C0"><code>$00C0</code></a>). A move happens only when a button goes from up to down, so holding a button moves the chef just once.</p>
+  <p>If you press one button while the other is still held, the chef does not move. The game only notes that the second one is down. Then, when you let go of the first one, the chef moves toward the button that is still down. So holding both and letting go of one is the same as pressing the other.</p>
 </section>
 
 <section id="d05">
-  <p class="fig">05 · A pin with no wire</p>
+  <p class="fig">07 · A pin with no wire</p>
   <h2 class="t">Secret: Chef waits for a wire that is not there</h2>
   <p>The chip has two special inputs, alpha and beta. Parachute, Octopus, Popeye and Fire, which use the same chip, wire left and right to them. Chef puts left and right somewhere else, in a row with the other buttons.</p>
-  <p>When the batteries go in, Chef's program waits until beta is high (<a href="source.html#03D0"><code>$03D0</code></a>). Nothing on Chef's board is wired to beta. MAME treats a pin with no wire as high, and then the game starts. If beta were low, the unit would sit on its first screen for ever.</p>
+  <p>When the batteries go in, Chef's program lights every part of the screen and then waits until beta is high (<a href="source.html#03D0"><code>$03D0</code></a>). Nothing on Chef's board is wired to beta. MAME treats a pin with no wire as high, and then the game starts. If beta were low, the unit would sit on its first screen for ever.</p>
+  <p>We found this the hard way. The tool we used at first read a pin with no wire as low, and Chef never got past the screen with everything lit.</p>
 </section>
 
 <section id="d06">
-  <p class="fig">06 · The test pad</p>
+  <p class="fig">08 · The test pad</p>
   <h2 class="t">Secret: a hidden pad turns the misses off</h2>
-  <p>Alpha is wired to a pad on the board with no button on it. MAME calls it "Infinite Lives". The game reads it just before it counts a miss (<a href="source.html#0223"><code>$0223</code></a>). If the pad is held, the mouse still runs off, but the miss does not count. The <a href="play.html">Play</a> tab has a box to hold it.</p>
+  <p>Alpha is wired to a pad on the board with no button on it. MAME calls it "Infinite Lives". The game reads it at one moment only in play: just before it counts a miss (<a href="source.html#0223"><code>$0223</code></a>). If the pad is held then, the mouse still grabs the food, still runs off and still beeps, and the kitchen still starts again. Only the miss mark does not go up. The <a href="play.html">Play</a> tab has a box to hold it.</p>
   <p>The program also reads it when the batteries go in. If the pad is held then, the unit waits until it is let go (<a href="source.html#03CA"><code>$03CA</code></a>). That fits MAME's note that the pad only works after power on.</p>
 </section>
 
 <section id="d07">
-  <p class="fig">07 · Holding Time</p>
+  <p class="fig">09 · Holding Time</p>
   <h2 class="t">Secret: hold Time to see the alarm's time</h2>
-  <p>In the clock, holding Time swaps the alarm's time into the clock's place on the screen (<a href="source.html#06DF"><code>$06DF</code></a>). Let go, and the clock comes back. The clock keeps counting the seconds all the while. Try it on the <a href="play.html">Play</a> tab.</p>
-</section>
-
-<section id="d08">
-  <p class="fig">08 · After a game</p>
-  <h2 class="t">Secret: you can still walk the chef after the game is over</h2>
-  <p>When the third miss ends the game, the chip does not go to sleep. Left and right still move the chef across the kitchen (<a href="source.html#0008"><code>$0008</code></a>), though no food is left. Try it on the <a href="play.html">Play</a> tab.</p>
-  <p>The game counts minutes. Five minutes after the game ends, the unit goes back to the clock by itself (the cell <code>$49</code> counts them down). The alarm's setting does the same if you leave it alone for five minutes.</p>
-</section>
-
-<section id="d09">
-  <p class="fig">09 · The demo's mice</p>
-  <h2 class="t">Secret: in the clock, fallen food waits until all four have fallen</h2>
-  <p>In the clock, the kitchen plays by itself. The chef walks toward food that is in a pan, or at random. Sometimes he misses.</p>
-  <p>When that happens in the demo, the mouse keeps the food, and that food stops moving. The demo goes on with the rest. Only when all four foods have fallen do the four mice give up their food, a mouse appears at the far right, and the next second the demo starts again (<a href="source.html#0726"><code>$0726</code></a>).</p>
-</section>
-
-<section id="d10">
-  <p class="fig">10 · Shared code</p>
-  <h2 class="t">Secret: Chef was written from scratch</h2>
-  <p><a href="../fire/">Fire</a>, <a href="../parachute/">Parachute</a>, <a href="../octopus/">Octopus</a> and <a href="../popeye/">Popeye</a> use the same chip. They share whole pages of code, such as the one that keeps the clock's hours and minutes.</p>
-  <p>Chef shares none of it. A search for every run of 8 bytes in a row that appears in both found at most 12 bytes in common with any of them. Even Chef's clock is its own code.</p>
-</section>
-
-<section id="d11">
-  <p class="fig">11 · Game B</p>
-  <h2 class="t">Secret: in Game B each food moves less often</h2>
-  <p>The foods take turns, and only one moves at each step (<a href="source.html#0580"><code>$0580</code></a>). In Game A there are three foods, so each food moves once every three steps. In Game B there are four, so each moves once every four steps.</p>
-  <p>So at the same score, each food in Game B moves three quarters as often as in Game A. Game B is harder because there is more to watch, not because the food is faster.</p>
+  <p>In the clock, holding Time swaps the alarm's time into the clock's place on the screen (<a href="source.html#06DF"><code>$06DF</code></a>). Let go, and the clock comes back. The clock keeps counting the seconds all the while, though the demo stops until you let go. Try it on the <a href="play.html">Play</a> tab.</p>
 </section>
 
 <section id="d12">
-  <p class="fig">12 · Setting the alarm</p>
+  <p class="fig">10 · Setting the alarm</p>
   <h2 class="t">Secret: setting the alarm uses the clock's own code</h2>
   <p>The alarm's time is kept in four cells of its own. To set it, the game swaps it into the clock's place, lets the clock's code add an hour or a minute, and swaps it back (<a href="source.html#0473"><code>$0473</code></a>).</p>
-  <p>That is also why Time shows the alarm (section 07). There is only one routine that draws a time, so the game swaps in the time it wants to show.</p>
+  <p>That is also why Time shows the alarm (section 09). There is only one routine that draws a time, so the game swaps in the time it wants to show. It also means the alarm's hours behave just like the clock's: they go 11, 12, 1, and AM turns to PM between 11 and 12.</p>
+  <p>Holding left or right while setting a time adds one, waits about half a second, and then adds one every quarter of a second (<a href="source.html#03A6"><code>$03A6</code></a>).</p>
+</section>
+
+<section id="d08">
+  <p class="fig">11 · After a game</p>
+  <h2 class="t">Secret: you can still walk the chef after the game is over</h2>
+  <p>When the third miss ends the game, the chip does not go to sleep. Left and right still move the chef across the kitchen (<a href="source.html#0008"><code>$0008</code></a>), though no food is left. The last score stays on the screen. Try it on the <a href="play.html">Play</a> tab.</p>
+  <p>The game counts minutes. Five minutes after the game ends, the unit goes back to the clock by itself (the cell <code>$49</code> counts them down). The alarm's setting does the same if you leave it alone for five minutes. Every press while you set it starts the five minutes again.</p>
 </section>
 
 <section id="d13">
-  <p class="fig">13 · The bonus</p>
+  <p class="fig">12 · The bonus</p>
   <h2 class="t">Secret: the food stops for the bonus only if you have missed</h2>
-  <p>At 200 and 500 points, the game checks for a mouse head at the top (<a href="source.html#054A"><code>$054A</code></a>). If there is one, the food stops for eleven steps while the heads blink, and then the misses are cleared. If you have no misses, the game goes straight on and you never see the bonus.</p>
+  <p>At 200 and 500 points, the game checks for a mouse head at the top (<a href="source.html#054A"><code>$054A</code></a>). If there is one, the bonus starts. If you have no misses, the game goes straight on and you never see the bonus.</p>
+  <p>During the bonus, the game swaps its normal step for a bonus step (<a href="source.html#055F"><code>$055F</code></a>). The click, the cat and all the food stop. At each bonus step the mouse heads go out, or come back with a beep. After eleven steps they are gone and your misses are back to zero. At 200 that takes about 2.3 seconds, and at 500, where the steps are faster, about 1.7.</p>
+  <p>The chef can still walk during the bonus, but he cannot catch anything, because nothing falls.</p>
 </section>
 
 <section id="d14">
-  <p class="fig">14 · The cat</p>
+  <p class="fig">13 · The cat</p>
   <h2 class="t">Secret: the cat holds the sausage, and turns it around</h2>
   <p>The guides say the cat catches the sausage to stop it falling. The program does a little more. While the fork is out, a sausage in the third place is held there, and its direction is changed to "falling" (<a href="source.html#0698"><code>$0698</code></a>). If the sausage was on its way up, it comes back down as soon as the cat lets go, without reaching the top.</p>
+  <p>The cat decides once each round of turns, just before food 2 moves. It asks the coin flip of section 01: a no holds the fork out. Five answers in eight are no, so the fork is out most of the time. While the fork holds the sausage, the sausage's turns are skipped.</p>
   <div class="plate"><div class="pp-two"><div id="pic-fork1"></div><div id="pic-fork2"></div></div><p class="cap">From the replay. <b>Left:</b> the sausage on the fork. <b>Right:</b> two and a half seconds later it is still on the fork; the other foods have moved.</p></div>
+</section>
+
+<section id="d11">
+  <p class="fig">14 · Game B</p>
+  <h2 class="t">Secret: in Game B each food moves less often</h2>
+  <p>The foods take turns, and only one moves at each step (<a href="source.html#0580"><code>$0580</code></a>). The turns go food 1, food 3, food 2, food 4, and round again. In Game A there are three foods, and food 4's turn is skipped, so each food moves once every three steps. In Game B there are four, so each moves once every four steps.</p>
+  <p>So at the same score, each food in Game B moves three quarters as often as in Game A. Game B is harder because there is more to watch, not because the food is faster. The table in section 02 shows both.</p>
+</section>
+
+<section id="d09">
+  <p class="fig">15 · The demo</p>
+  <h2 class="t">Secret: the clock's chef has simple rules, and the demo waits for all four mice</h2>
+  <p>In the clock, the kitchen plays by itself, one move a second, with four foods and the cat. Each second the chef either flips the food in his pan or walks one place (<a href="source.html#0710"><code>$0710</code></a>):</p>
+  <ul>
+    <li>At either end, he can only walk one way, so he does.</li>
+    <li>At place 2, he walks toward food lying in the pan on either side of him. At place 3, he only looks to his right.</li>
+    <li>If there is none, he walks right or left by the number the coin flip hands back, which mixes in the time of day.</li>
+  </ul>
+  <p>Sometimes that is the wrong way, and he misses. Then the mouse keeps the food, and that food stops moving. The demo goes on with the rest. Only when all four foods have fallen do the four mice give up their food, a mouse appears at the far right, and the next second the demo starts again (<a href="source.html#0726"><code>$0726</code></a>).</p>
+</section>
+
+<section id="d17">
+  <p class="fig">16 · The best scores</p>
+  <h2 class="t">Secret: the best score goes up while you play</h2>
+  <p>Game A and Game B each keep their own best score. Hold the game's button and the best shows; the game only starts when you let go (<a href="source.html#0300"><code>$0300</code></a>).</p>
+  <p>The best is not saved at the end of a game. After every point, the game compares your score with the best, digit by digit from the hundreds, and copies it over as soon as it is higher (<a href="source.html#052D"><code>$052D</code></a>). The best scores are kept until the batteries come out or ACL is pressed.</p>
+</section>
+
+<section id="d10">
+  <p class="fig">17 · Shared code</p>
+  <h2 class="t">Secret: Chef was written from scratch</h2>
+  <p><a href="../fire/">Fire</a>, <a href="../parachute/">Parachute</a>, <a href="../octopus/">Octopus</a> and <a href="../popeye/">Popeye</a> use the same chip. They share whole pages of code, such as the one that keeps the clock's hours and minutes.</p>
+  <p>Chef shares none of it. A search for every run of 8 bytes in a row that appears in both found at most 12 bytes in common with any of them. Even Chef's clock is its own code. It also wires its buttons differently (section 07).</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -276,6 +328,7 @@ function unmask(hex) { const out = []; for (let i = 0; i < NAMES.length; i++) if
 function frameAt(t) { let f = REC.game[0]; for (const x of REC.game) { if (x[0] <= t) f = x; else break; } return f; }
 const pic = (id, t) => gnwScreen(document.getElementById(id), SEG).show(unmask(frameAt(t)[1]));
 pic('pic-land1', 2.13); pic('pic-land2', 2.41); pic('pic-start1', 0.12); pic('pic-start2', 0.36); pic('pic-fork1', 6.83); pic('pic-fork2', 9.42);
+pic('pic-mouse1', 27.9); pic('pic-mouse2', 28.61); pic('pic-mouse3', 28.79); pic('pic-mouse4', 29.67);
 {
   const cv = document.getElementById('curve'), cx = cv.getContext('2d'), per = []; for (let s = 0; s <= 999; s++) per.push(chefPeriod(s) + 1);
   const W = cv.width, Hh = cv.height, max = Math.max(...per);
@@ -283,5 +336,25 @@ pic('pic-land1', 2.13); pic('pic-land2', 2.41); pic('pic-start1', 0.12); pic('pi
   cx.strokeStyle = '#1f5fa8'; cx.lineWidth = 2; cx.beginPath();
   per.forEach((p, s) => { const x = s / 999 * (W - 10) + 5, y = Hh - 8 - p / max * (Hh - 16); s ? cx.lineTo(x, y) : cx.moveTo(x, y); });
   cx.stroke();
+  // a short wait: 23 of them made a quarter-second step on the chip
+  const tab = document.getElementById('speed-tab'), sec = n => (n * 0.25 / 23).toFixed(2) + ' s';
+  for (const s of [0, 99, 100, 199, 200, 480, 899, 900, 999, 1000]) {
+    const n = chefPeriod(s) + 1, tr = tab.insertRow();
+    for (const v of [s === 1000 ? '000 again' : String(s), n, sec(n), 'every ' + sec(3 * n), 'every ' + sec(4 * n)]) tr.insertCell().textContent = v;
+  }
+}
+{
+  // the coin flip: the counter moves on by 6 and wraps at 16; yes when it was 10 or more
+  const order = [0, 6, 12, 2, 8, 14, 4, 10], cells = document.getElementById('flip-tab').rows, out = document.getElementById('flip-out');
+  let r = 0, said = [];
+  const show = () => {
+    for (let i = 0; i < 8; i++) for (const row of cells) row.cells[i + 1].className = order[i] === r ? 'pp-bit on' : '';
+    out.textContent = 'counter ' + r + (said.length ? '. Answers: ' + said.slice(-16).join(' ') : '');
+  };
+  const ask = () => { said.push(r >= 10 ? 'yes' : 'no'); r = (r + 6) % 16; };
+  document.getElementById('flip-ask').onclick = () => { ask(); show(); };
+  document.getElementById('flip-8').onclick = () => { for (let i = 0; i < 8; i++) ask(); show(); };
+  document.getElementById('flip-reset').onclick = () => { r = 0; said = []; show(); };
+  show();
 }
 </script>
