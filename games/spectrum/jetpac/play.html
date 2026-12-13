@@ -1,0 +1,1969 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+.pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: play</h1>
+  <p class="sub">The whole game, playable in the browser: the menu for one or two players, on the keyboard or a Kempston joystick, the sixteen planets and their eight kinds of alien, the four rockets to build and fuel, the bonus items and the high score. Every routine is ported from the game's own Z80 code and was run beside it until the two agreed.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
+      <canvas id="pl-cv" width="320" height="256" role="img" aria-label="The ZX Spectrum screen of Jetpac"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's data…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT television did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <div id="pl-keyset">
+    <ul class="pl-keys" id="pl-keys">
+      <li class="pl-keys-tap">Tap a key in this list to press it in the game.</li>
+      <li>On the menu: <kbd data-key="1">1</kbd> one player, <kbd data-key="2">2</kbd> two players, <kbd data-key="3">3</kbd> keyboard, <kbd data-key="4">4</kbd> Kempston joystick, <kbd data-key="5">5</kbd> start</li>
+      <li class="pl-keys-pad"><kbd data-key="Z">Z</kbd> <kbd data-key="X">X</kbd> left and right, or the arrow keys</li>
+      <li class="pl-keys-pad"><kbd data-key="Q">Q</kbd> thrust, or the up arrow</li>
+      <li class="pl-keys-pad"><kbd data-key="A">A</kbd> fire, or <kbd>Space</kbd></li>
+      <li class="pl-keys-pad"><kbd data-key="6">6</kbd> hover, or the down arrow</li>
+      <li><kbd data-key="CAPS">Shift</kbd> held pauses the game (CAPS SHIFT)</li>
+    </ul>
+    </div>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the Spectrum would show it, at the 48K's own pace, so the aliens slow down as more of them come, as they do on the machine. The sound is the port's writes to the beeper, each edge at the T-state the game's loops make it.</p>
+  </div>
+</section>
+<section id="port">
+  <p class="fig">01 · The port</p>
+  <h2 class="t">Every routine of the game, written again in JavaScript</h2>
+<p class="lede">Jetpac is a Z80 program of 5,503 bytes of code. The port is the same program written again in JavaScript, one function for each of the game's 112 routines, reading and writing the game's variables at the game's own addresses. The page runs only the port, on the game's tables, sprites and texts, with every byte of the program left out.</p>
+<p>The page also carries 1,281 bytes of the 48K ROM, because the game reads them. 1,024 are the ROM's character set, which draws the scores and the menu. The other 257 feed the game's random numbers: every pass adds the ROM byte at the pass counter's low byte to the refresh register, and then the byte at <code>$0244</code>. That second address is an operand the game rewrites, and in every game it ends up pointing into the ROM.</p>
+<p>When an alien or a falling part is drawn above the top of the screen, its rows land below <code>$4000</code>, in the ROM. The Spectrum ignores a write to its ROM, so nothing happens. The port drops those writes in the same way.</p>
+</section>
+<section id="differences">
+  <p class="fig">02 · Differences</p>
+  <h2 class="t">What differs from a Spectrum</h2>
+<p class="lede">The game plays as it does on a 48K Spectrum, at the 48K's own speed. These are the places where the page cannot be the machine, and what it does instead.</p>
+<table>
+  <tr><th>On a Spectrum</th><th>On this page</th></tr>
+  <tr><td>The interrupt can fall between any two instructions of the main program.</td><td>The interrupt runs between two of the port's routines, at the clock's time for it. When the main program reads the frame counter, which the interrupt moves on, it reads it after the interrupts due by then have run.</td></tr>
+  <tr><td>Each instruction takes its T-states, and a pass takes as long as its drawing does.</td><td>The port executes no instructions. Each routine, and each row, byte and character it draws, costs what it cost the game, fitted on the game's own timings, so a pass takes about as long as on the Spectrum: within 2 % over 40 passes of play from any of 36 moments.</td></tr>
+  <tr><td>The random numbers add the refresh register R, which the processor moves on with every instruction it fetches.</td><td>The page cannot count instructions, so its R moves on with the clock, about once every four T-states, as R does on average. The aliens come in the same mix, but not in the same order as on a Spectrum played the same way.</td></tr>
+  <tr><td>The beeper is toggled from the sound effects' timing loops.</td><td>The site's model of the beeper plays the port's writes to it, each at the T-state the game's loops make it, as the frame is shown.</td></tr>
+  <tr><td>The ULA draws the screen a line at a time as the beam crosses it.</td><td>The page takes the screen whole at the moment the beam would reach its first line, so a change made while the beam is drawing shows a frame later, all at once.</td></tr>
+  <tr><td>The joystick is a Kempston interface or the keyboard, as the menu chooses.</td><td>The arrow keys, Space and the pad under the screen are whichever the menu chose: Z, X, Q, A and 6 on the keyboard, or the Kempston stick. Every other key is the Spectrum's own.</td></tr>
+</table>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script src="../../lib/ay.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<script>
+/* port/src/core.js */
+// Jetpac's port: P, the game's routines on the game's memory. Each group of routines is a file of
+// its own that adds its functions to P (JPGroups); this makes P and installs them.
+//
+// The conventions every routine keeps:
+// - P.M is the 64 KB the Z80 sees, read and written at the game's addresses, self-modified
+//   operands included (the frame tick's patches of the main loop, the menu's flashing, the game
+//   over message's digit). The ROM's bytes the game reads are there too: its font, through CHARS,
+//   and the bytes its random numbers add ($0000-$00FF and $0244).
+// - P.io is the machine around the processor: in(port) (the keyboard on any even port, the
+//   Kempston joystick on port $1F), out(port, v) (the border and the beeper on port $FE, and the
+//   writes to port $FD every keyboard read makes first), irqByte(a) for FRAMES, which the frame's
+//   interrupt moves on under the main program, readR() for the refresh register, and store(a, v).
+// - A routine is P.<its listing label>(...): its arguments are the registers it is entered with,
+//   the object's record as ix (its address), and it returns what its callers read: a number when
+//   that is one register, or an object of registers. A routine that runs for a measured time (a
+//   sound, a delay) or reaches a checkpoint is a generator, called with yield*: it yields
+//   { cp: a } at each checkpoint of the main loop (kit/spectrum/lockstep.js) and { tstates: n } for
+//   the T-states its own loops take, counted from the game's instructions. P.GEN lists them.
+// - P.N counts the work inside routines whose length varies, for the page's pacing: pixel rows
+//   erased and drawn and their bytes, colour cells, characters printed, records cleared.
+// - A new game, which the game starts by jumping to its menu with the stack reset, throws
+//   P.RESTART; P.program catches it and goes to the menu afresh.
+(function (root) {
+'use strict';
+const G = root.JPGroups = root.JPGroups || {};
+const RESTART = { restart: true, toString: () => 'back to the menu' };
+
+function makePort(M, io, opts = {}) {
+  const P = { M, GEN: new Set(), CODE: {}, RESTART };
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.N = { row: 0, rowbyte: 0, cell: 0, char: 0, clear: 0 };
+  P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
+  P.readR = () => (IO.readR ? IO.readR() : 0);
+  P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
+  P.w = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  P.setw = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
+  // name a routine: its address, its function; a generator is listed in GEN
+  P.def = (a, name, f) => {
+    P[name] = f;
+    P.CODE[a] = name;
+    if (f.constructor.name === 'GeneratorFunction') P.GEN.add(name);
+    return f;
+  };
+  // the handler at a, for the main loop's jump through the table at $6374
+  P.jump = function* (a, ix) {
+    const name = P.CODE[a];
+    if (!name) throw new Error('the port has no routine at $' + a.toString(16));
+    if (P.GEN.has(name)) return yield* P[name](ix);
+    return P[name](ix);
+  };
+  const only = opts.only || null;
+  for (const name of Object.keys(G)) if (!only || only.includes(name)) G[name](P);
+  if (opts.standIn) opts.standIn(P);
+  return P;
+}
+root.JPPort = { makePort, RESTART };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-draw.js */
+// The drawing ($608A, $6E9D-$6F90, $70A4-$7326, $766D-$7795): screen and colour addresses, the
+// sprites (each move erases the old frame and draws the new, a pixel row of each in turn), the
+// colours, the text in the ROM's font, the scores and lives, the ledges, and the shifted copies of
+// the aliens and of the next part the game builds in $5E00-$5FFF.
+(function (root) {
+'use strict';
+const G = root.JPGroups = root.JPGroups || {};
+G.draw = function (P) {
+  const M = P.M, w = P.w, setw = P.setw;
+
+  // screen_address ($7308): the screen byte for pixel x (L), y (H)
+  const screenAddr = P.def(0x7308, 'screen_address', (x, y) =>
+    ((0x40 | ((y >> 3) & 0x18) | (y & 7)) << 8) | (((x >> 3) & 0x1F) | ((y << 2) & 0xE0)));
+  // colour_address ($720E): the colour cell for pixel x, y
+  const colourAddr = P.def(0x720E, 'colour_address', (x, y) =>
+    ((0x58 | ((y >> 6) & 3)) << 8) | (((x >> 3) & 0x1F) | ((y << 2) & 0xE0)));
+  // row_up ($72EE): the screen address a pixel row up
+  const rowUp = P.def(0x72EE, 'row_up', hl => {
+    let h = (hl >> 8) - 1 & 255, l = hl & 255;
+    if ((h & 7) === 7) {
+      l = (l - 0x20) & 255;
+      if ((l & 0xE0) !== 0xE0) h = (h + 8) & 255;
+    }
+    return h << 8 | l;
+  });
+
+  // save_old ($7327): the object's place and type, for the redraw
+  P.def(0x7327, 'save_old', ix => { M[0x5DC0] = M[ix + 1]; M[0x5DC1] = M[ix + 2]; M[0x5DC2] = M[ix]; });
+
+  // frame_lookup ($72CA): the frame's address from the table at $76FA, by type byte a and c (bits 1-2
+  // of x); old_frame ($72C1) for the saved type and place, new_frame ($72E3) for the object's own
+  const frameLookup = (a, c) => {
+    if (a & 0x40) c |= 8;
+    a = (a - 1) & 255;
+    a = ((a << 4) | (a >> 4)) & 0xF0;
+    return w(0x76FA + (a | c));
+  };
+  P.def(0x72C1, 'old_frame', () => frameLookup(M[0x5DC2], M[0x5DC0] & 6));
+  P.def(0x72E3, 'new_frame', ix => frameLookup(M[ix], M[ix + 1] & 6));
+
+  // A sprite being drawn or erased, as one of the two register sets holds it: hl the screen byte of
+  // its bottom row's left, b its width in bytes, c the rows to do now, de its next row's bytes.
+  // old_sprite_at ($722A): the sprite at de at pixel x, y, its rows in $5DC5
+  const oldAt = (x, y, de) => {
+    x = (x + M[de]) & 255; de = (de + 1) & 0xFFFF;
+    const s = { hl: screenAddr(x, y), b: M[de] };
+    de = (de + 1) & 0xFFFF;
+    M[0x5DC5] = M[de];
+    s.c = 0; s.de = (de + 1) & 0xFFFF;
+    return s;
+  };
+  // old_sprite_de ($7227): at the old place; old_sprite ($7224): its old frame there
+  const oldSprite = de => oldAt(M[0x5DC0], M[0x5DC1], de);
+  P.def(0x7227, 'old_sprite_de', oldSprite);
+  P.def(0x7224, 'old_sprite', () => oldSprite(P.old_frame()));
+  P.def(0x722A, 'old_sprite_at', oldAt);
+  // new_sprite_de ($723F): the sprite at de at the object's place; its place in $5DCF, its width in
+  // $5DC4, its rows in $5DC6 and $5DC3. new_sprite ($723C): its own frame
+  const newSprite = (ix, de) => {
+    const x = (M[ix + 1] + M[de]) & 255, y = M[ix + 2];
+    de = (de + 1) & 0xFFFF;
+    setw(0x5DCF, x | y << 8);
+    const s = { hl: screenAddr(x, y), b: M[de] };
+    M[0x5DC4] = s.b;
+    de = (de + 1) & 0xFFFF;
+    M[0x5DC6] = M[de]; M[0x5DC3] = M[de];
+    s.c = 0; s.de = (de + 1) & 0xFFFF;
+    return s;
+  };
+  P.def(0x723F, 'new_sprite_de', newSprite);
+  P.def(0x723C, 'new_sprite', ix => newSprite(ix, P.new_frame(ix)));
+
+  // a row: b bytes from de, each ANDed out (erase) or ORed in (draw), along the screen row and back
+  // to its start past the right edge; then the set moves a pixel row up
+  const row = (s, draw) => {
+    let l = s.hl & 255;
+    const h = s.hl & 0xFF00;
+    let n = s.b || 256;
+    P.N.row++; P.N.rowbyte += n;
+    while (n--) {
+      const a = h | l;
+      if (a >= 0x4000) M[a] = draw ? M[a] | M[s.de] : M[a] & ~M[s.de] & 255;   // the ROM keeps its bytes
+      s.de = (s.de + 1) & 0xFFFF;
+      l = (l + 1) & 255;
+      if (!(l & 0x1F)) l = (l - 0x20) & 255;
+    }
+    s.hl = rowUp(s.hl);
+  };
+  // draw_rows_both ($773A): with main the set to erase (the old sprite) and alt the set to draw, a
+  // row of each in turn while each has rows to do now; then the rows left in $5DC5 and $5DC6
+  const rowsBoth = (main, alt) => {
+    for (;;) {
+      if (main.c) {
+        main.c--; row(main, false);
+        if (alt.c) { alt.c--; row(alt, true); }
+        continue;
+      }
+      if (alt.c) { alt.c--; row(alt, true); continue; }
+      // rows_done ($777D)
+      const c = M[0x5DC5], d = M[0x5DC6];
+      if (!(c | d)) return;
+      main.c = c; M[0x5DC5] = 0;
+      alt.c = d; M[0x5DC6] = 0;
+    }
+  };
+  P.def(0x773A, 'draw_rows_both', rowsBoth);
+  // move_rows ($7271): the old sprite (main) to erase and the new (alt) to draw. Moved up, the old
+  // sprite's rows below the new one's bottom are erased first; moved down, the new one's rows below
+  // the old one's bottom are drawn first; then the two go up together. Apart, one after the other.
+  const moveRows = (ix, main, alt) => {
+    const d = (M[0x5DC1] - M[ix + 2]) & 255;
+    if (d === 0) return rowsBoth(main, alt);
+    if (!(d & 0x80)) {
+      main.c = d;
+      if (M[0x5DC5] < d) { main.c = 0; return rowsBoth(main, alt); }
+      M[0x5DC5] = M[0x5DC5] - d;
+      return rowsBoth(main, alt);
+    }
+    // moved down
+    const e = (-d) & 255;
+    alt.c = e;
+    if (M[0x5DC6] < e) { alt.c = 0; return rowsBoth(main, alt); }
+    M[0x5DC6] = M[0x5DC6] - e;
+    alt.c = e;
+    return rowsBoth(main, alt);
+  };
+  P.def(0x7271, 'move_rows', moveRows);
+  // move_sprite ($726A): the object's sprite from its old frame and place to its new
+  P.def(0x726A, 'move_sprite', ix => {
+    const nw = P.new_sprite(ix);
+    const old = P.old_sprite();
+    moveRows(ix, old, nw);
+  });
+  // move_sprite_de ($725E): the sprite at de, from the old place to the object's
+  P.def(0x725E, 'move_sprite_de', (ix, de) => {
+    const old = oldSprite(de);
+    const nw = newSprite(ix, de);
+    moveRows(ix, old, nw);
+  });
+  // draw_sprite_de ($729B): the sprite at de at the object's place, nothing erased
+  P.def(0x729B, 'draw_sprite_de', (ix, de) => {
+    const nw = newSprite(ix, de);
+    M[0x5DC5] = 0;
+    rowsBoth({ c: 0 }, nw);
+  });
+  // erase_rows ($72A8): only the old sprite (main)
+  const eraseRows = old => {
+    M[0x5DC6] = 0; M[0x5DC3] = 0;
+    rowsBoth(old, { c: 0 });
+  };
+  P.def(0x72A8, 'erase_rows', eraseRows);
+  P.def(0x72A0, 'erase_sprite_de', de => eraseRows(oldSprite(de)));
+  P.def(0x72A5, 'erase_sprite', () => eraseRows(P.old_sprite()));
+
+  // colour_sprite ($71CF): the cells the new sprite covers (its place at $5DCF, its width and rows)
+  // in the object's colour, up from its bottom row of cells; a row of cells off the colour area is
+  // left out
+  P.def(0x71CF, 'colour_sprite', ix => {
+    const p = w(0x5DCF);
+    let hl = colourAddr(p & 255, p >> 8);
+    const width = M[0x5DC4];
+    let a = M[0x5DC3];
+    a = ((a >> 1) | (a << 7)) & 255;
+    a = ((a >> 1) | (a << 7)) & 255;
+    a = (a + 1) & 255;
+    a = ((a >> 1) | (a << 7)) & 255;
+    let rows = ((a & 0x1F) + 1) & 255;
+    const colour = M[ix + 3];
+    do {
+      let l = hl & 255, n = width || 256;
+      const h = hl >> 8;
+      if (h < 0x5B && h >= 0x58) {
+        while (n--) {
+          M[h << 8 | l] = colour; P.N.cell++;
+          l = (l + 1) & 255;
+          if (!(l & 0x1F)) l = (l - 0x20) & 255;
+        }
+      }
+      hl = (hl - 0x20) & 0xFFFF;
+      rows = (rows - 1) & 255;
+    } while (rows);
+  });
+
+  // ---- text
+  // print_char ($714C): character a of the ROM's font (CHARS) at screen byte hl; the next cell's
+  // address. draw_glyph ($715C): the 8 bytes at de there
+  const glyph = (hl, de) => {
+    let h = hl >> 8;
+    for (let k = 0; k < 8; k++) { if (h >= 0x40) M[h << 8 | (hl & 255)] = M[de]; de = (de + 1) & 0xFFFF; h = (h + 1) & 255; }
+    h = (h - 8) & 255;
+    return h << 8 | ((hl + 1) & 255);
+  };
+  P.def(0x715C, 'draw_glyph', glyph);
+  const printChar = P.def(0x714C, 'print_char', (a, hl) => {
+    P.N.char++;
+    return glyph(hl, (a * 8 + w(0x5C36)) & 0xFFFF);
+  });
+  // the characters from de to the one with bit 7 set, at screen byte hl, each cell in colour, from
+  // colour cell ca on; the address after the last
+  const printFrom = (de, hl, ca, colour) => {
+    for (;;) {
+      const a = M[de];
+      hl = printChar(a & 0x7F, hl);
+      M[ca] = colour;
+      if (a & 0x80) return de;
+      de = (de + 1) & 0xFFFF;
+      ca = (ca & 0xFF00) | ((ca + 1) & 255);
+    }
+  };
+  // print_text ($716C): the string at de (a colour, then the characters) at pixel x, y
+  P.def(0x716C, 'print_text', (de, x, y) => {
+    const colour = M[de];
+    return printFrom((de + 1) & 0xFFFF, screenAddr(x, y), colourAddr(x, y), colour);
+  });
+  P.def(0x62FF, 'print_menu_line', (de, x, y) => printFrom(de, screenAddr(x, y), colourAddr(x, y), M[0x5DD6]));
+  // draw_labels ($7192): 1UP, HI and 2UP
+  P.def(0x7192, 'draw_labels', () => {
+    P.print_text(0x71AD, 0x18, 0);
+    P.print_text(0x71B5, 0x78, 0);
+    P.print_text(0x71B1, 0xD8, 0);
+  });
+  // fill ($71BD): from hl to page b, c
+  const fill = P.def(0x71BD, 'fill', (hl, b, c) => {
+    do { M[hl] = c; hl = (hl + 1) & 0xFFFF; } while ((hl >> 8) < b);
+    return hl;
+  });
+  P.def(0x71B8, 'clear_screen', () => fill(0x4000, 0x58, 0));
+  P.def(0x71C6, 'clear_colours', () => fill(0x5800, 0x5B, 0x47));
+
+  // ---- scores and lives
+  // a binary-coded decimal add, as ADD or ADC then DAA give it
+  const daaAdd = (a, b, cin) => {
+    const r = a + b + cin, half = ((a & 15) + (b & 15) + cin) > 15;
+    let v = r & 255, c = r > 255, corr = 0;
+    if (half || (v & 15) > 9) corr |= 6;
+    if (c || v > 0x99) { corr |= 0x60; c = true; }
+    return { v: (v + corr) & 255, c: c ? 1 : 0 };
+  };
+  // print_bcd ($7132): the 3 bytes at de as 6 digits at hl
+  const printBcd = (hl, de) => {
+    for (let k = 0; k < 3; k++, de++) {
+      hl = printChar(((M[de] >> 4) & 15) + 0x30, hl);
+      hl = printChar((M[de] & 15) + 0x30, hl);
+    }
+  };
+  P.def(0x711C, 'print_score_p1', () => printBcd(0x4021, 0x5CF4));
+  P.def(0x7124, 'print_score_p2', () => printBcd(0x4039, 0x5CF7));
+  P.def(0x712C, 'print_high_score', () => printBcd(0x402D, 0x5CF0));
+  // add_score ($70F9): bc points to the player playing's score, printed
+  P.def(0x70F9, 'add_score', bc => {
+    const p2 = M[0x5DD1] !== 0;
+    let hl = p2 ? 0x5CF9 : 0x5CF6;
+    let r = daaAdd(M[hl], bc & 255, 0); M[hl] = r.v; hl--;
+    r = daaAdd(M[hl], bc >> 8, r.c); M[hl] = r.v; hl--;
+    r = daaAdd(M[hl], 0, r.c); M[hl] = r.v;
+    if (p2) P.print_score_p2(); else P.print_score_p1();
+  });
+  // lives_p1 ($70E3) and lives_p2 ($70F1): the playing player's lives are at $5DF1, the other's at
+  // $5DF9, so each picks by who is playing
+  P.def(0x70E3, 'lives_p1', () => (M[0x5DD1] ? M[0x5DF9] : M[0x5DF1]));
+  P.def(0x70F1, 'lives_p2', () => (M[0x5DD1] ? M[0x5DF1] : M[0x5DF9]));
+  // draw_lives ($70A4): each player's lives, a digit and the icon at $70DB, or two blanks for none
+  const lifeAt = (hl, n) => {
+    if (!n) { hl = printChar(0x20, hl); printChar(0x20, hl); return; }
+    hl = printChar((n + 0x30) & 255, hl);
+    glyph(hl, 0x70DB);
+  };
+  P.def(0x70A4, 'draw_lives', () => {
+    lifeAt(screenAddr(0x40, 0), P.lives_p1());
+    lifeAt(screenAddr(0xB0, 0), P.lives_p2());
+  });
+
+  // draw_panel ($608A): the border black, the screen cleared, the labels, the scores' line yellow,
+  // the scores
+  P.def(0x608A, 'draw_panel', () => {
+    P.io.out(0x00FE, 0);
+    P.clear_screen(); P.clear_colours(); P.draw_labels();
+    for (let l = 0x20; l < 0x40; l++) M[0x5800 | l] = 0x46;
+    P.print_score_p1(); P.print_score_p2(); P.print_high_score();
+  });
+
+  // ---- the ledges
+  // draw_platforms ($766D): each of the four at $6000: its left end, (reach / 4 - 4) middles and
+  // its right end, then (reach / 4 - 2) cells of its colour
+  P.def(0x766D, 'draw_platforms', () => {
+    for (let p = 0x6000; p < 0x6010; p += 4) {
+      if (!M[p]) continue;
+      const x = M[p + 1], y = M[p + 2], reach = M[p + 3], colour = M[p];
+      const left = (x - (reach & 0xFC) + 0x10) & 255;
+      let hl = screenAddr(left, y);
+      hl = glyph(hl, 0x76E2);
+      let n = ((reach >> 2) - 4) & 255 || 256;
+      while (n--) hl = glyph(hl, 0x76EA);
+      glyph(hl, 0x76F2);
+      let ca = colourAddr(left, y);
+      n = ((reach >> 2) - 2) & 255 || 256;
+      while (n--) { M[ca] = colour; ca = (ca + 1) & 0xFFFF; }
+    }
+  });
+
+  // ---- shifted copies
+  const mirror = a => { let c = 0; for (let k = 0; k < 8; k++) { c = (c << 1) | (a & 1); a >>= 1; } return c; };
+  // shift_rows ($6EDC): rows rows of the sprite at src into dst, 3 bytes a row, each shifted right
+  // by shift (or mirrored and shifted left, with $5DD2 set)
+  const shiftRows = (dst, src, rows, shift) => {
+    do {
+      const b0 = M[src], b1 = M[(src + 1) & 0xFFFF];
+      src = (src + 2) & 0xFFFF;
+      let v;
+      if (M[0x5DD2]) v = ((mirror(b1) << 8 | mirror(b0)) << shift) & 0xFFFFFF;
+      else v = ((b0 << 16 | b1 << 8) >> shift) & 0xFFFFFF;
+      M[dst] = v >> 16; M[dst + 1] = (v >> 8) & 255; M[dst + 2] = v & 255;
+      dst += 3;
+      rows = (rows - 1) & 255;
+    } while (rows);
+  };
+  // shift_frames ($6F57): n sprites, from the table entry at hl on, into the buffers from de, $33
+  // bytes apart, the first shifted by shift and each next by $5DD3 more; the shift after the last.
+  // An alien's frame is its height and rows; skip 2 passes over an item sprite's x offset and width
+  // (shift_sprite, $6F42)
+  const shiftFrames = (hl, de, n, shift, skip = 0) => {
+    do {
+      const src = w(hl) + skip;
+      const h = M[src] >= 0x11 ? 0x10 : M[src];
+      M[de] = 0; M[de + 1] = 3; M[de + 2] = h;
+      shiftRows(de + 3, src + 1, h, shift);
+      de += 0x33; hl += 2;
+      shift = (M[0x5DD3] + shift) & 255;
+    } while (--n);
+    return shift;
+  };
+  // load_aliens ($6929): the level's two alien frames into $5E00 (facing right) and $5E66 (left)
+  P.def(0x6929, 'load_aliens', () => {
+    const hl = 0x6945 + ((M[0x5DF0] << 2) & 0x1C);
+    M[0x5DD3] = 4; M[0x5DD2] = 0;
+    shiftFrames(hl, 0x5E00, 2, 0);
+    M[0x5DD2] = 1;
+    shiftFrames(hl, 0x5E66, 2, 0);
+  });
+  // build_rocket ($6EF9): the four shifted frames at $5ECC of sprite a (a byte offset in the table
+  // at $67C3, the level's rocket model added), 2 pixels apart
+  P.def(0x6EF9, 'build_rocket', a => {
+    const hl = 0x67C3 + (((M[0x5DF0] >> 1 | M[0x5DF0] << 7) & 6) | a);
+    M[0x5DD3] = 2; M[0x5DD2] = 0;
+    let de = 0x5ECC, shift = 0;
+    for (let k = 0; k < 4; k++) { shift = shiftFrames(hl, de, 1, shift, 2); de += 0x33; }
+  });
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-main.js */
+// The start, the menu and the main loop ($608A-$6373, $6398-$63D9, $6965-$6A63): the menu's keys,
+// a new game, the levels, Jetman's lives and the game's end; the main loop over the object records
+// with its frame tick, and the end of each pass (the pause, the random number, new aliens, fuel
+// and bonus items).
+//
+// The main loop's checkpoints (kit/spectrum/lockstep.js): $6345 where each pass starts, $6351
+// where each record's turn starts (in the frame tick too, which runs the same code over Jetman, the
+// lasers and the sound), $69C7 past the pause at a pass's end (and the tick's), $61F5 where the menu
+// starts and $6201 at each turn of the menu's loop.
+(function (root) {
+'use strict';
+const G = root.JPGroups = root.JPGroups || {};
+G.main = function (P) {
+  const M = P.M, w = P.w, setw = P.setw;
+  const copy = (s, d, n) => { for (let k = 0; k < n; k++) M[d + k] = M[s + k]; };
+  // DI and EI, for the page's clock (P.io.ints): a frame's interrupt that falls due while they are
+  // off is lost
+  const ints = on => { if (P.io.ints) P.io.ints(on); };
+
+  // ---- levels and lives
+  // new_rocket ($60CD): the rocket and its two loose parts from $6018, and the next part's frames
+  P.def(0x60CD, 'new_rocket', () => { copy(0x6018, 0x5D30, 0x18); P.build_rocket(8); });
+  // place_jetman ($619A): Jetman from $6010, a wait before he can move ($80, or $FF in a game for
+  // two), a life taken
+  P.def(0x619A, 'place_jetman', () => {
+    copy(0x6010, 0x5D00, 8);
+    M[0x5DD7] = M[0x5CF3] & 1 ? 0xFF : 0x80;
+    M[0x5DF1] = (M[0x5DF1] - 1) & 255;
+    P.draw_lives();
+  });
+  // draw_level ($60BA): the level's aliens, the panel, the ledges, the lives; the frame noted
+  P.def(0x60BA, 'draw_level', () => {
+    P.load_aliens(); P.draw_panel(); P.draw_platforms(); P.draw_lives();
+    M[0x5DD4] = P.irqByte(0x5C78);
+  });
+  // start_level ($60A9): every fourth level a new rocket and a life, then Jetman placed
+  P.def(0x60A9, 'start_level', () => {
+    if (!(M[0x5DF0] & 3)) {
+      P.new_rocket();
+      M[0x5DF1] = (M[0x5DF1] + 1) & 255;
+      P.place_jetman();
+    }
+    P.draw_level();
+  });
+  // swap_players ($616A): the level and lives, and the rocket's three records, with the other
+  // player's
+  const swap = (a, b, n) => { for (let k = 0; k < n; k++) { const t = M[a + k]; M[a + k] = M[b + k]; M[b + k] = t; } };
+  P.def(0x616A, 'swap_players', () => { swap(0x5DF0, 0x5DF8, 2); swap(0x5D30, 0x5D98, 0x18); });
+  // game_over_p1 ($612B), game_over_p2 ($6149): the panel and GAME OVER PLAYER n, and a wait of
+  // four turns of a 65,536-turn loop
+  const gameOverMsg = digit => {
+    M[0x6199] = digit;
+    P.draw_panel();
+    P.print_text(0x6187, 0x38, 0x70);
+    for (let b = 4; b; b--) { P.delay(0); P.T += b > 1 ? 13 : 8; }
+  };
+  P.def(0x612B, 'game_over_p1', () => gameOverMsg(0xB1));
+  P.def(0x6149, 'game_over_p2', () => gameOverMsg(0xB2));
+  P.def(0x614D, 'game_over_this', () => (M[0x5DD1] ? P.game_over_p2() : P.game_over_p1()));
+  // update_high_score ($6398): the higher of the two scores, when it beats the high score
+  P.def(0x6398, 'update_high_score', () => {
+    const p1 = M[0x5CF4] << 8 | M[0x5CF5], p2 = M[0x5CF7] << 8 | M[0x5CF8];
+    let hl;
+    if (p1 < p2) hl = 0x5CF7;
+    else if (p1 !== p2) hl = 0x5CF4;
+    else hl = M[0x5CF9] < M[0x5CF6] ? 0x5CF4 : 0x5CF7;
+    for (let k = 0; k < 3; k++) {
+      if (M[0x5CF0 + k] < M[hl + k]) { copy(hl, 0x5CF0, 3); return; }
+      if (M[0x5CF0 + k] !== M[hl + k]) return;
+    }
+  });
+  // game_over ($6155): the high score, the message for the player playing, and the menu
+  P.def(0x6155, 'game_over', () => {
+    P.update_high_score();
+    P.game_over_this();
+    throw P.RESTART;
+  });
+  // life_lost ($60DD): the records from $5D48 emptied, the parts let go; the game ends, or goes on
+  // for the same player, or the other player takes over
+  P.def(0x60DD, 'life_lost', () => {
+    let hl = 0x5D48;
+    for (let b = 10; b; b--, hl += 8) { M[hl] = 0; P.N.clear++; }
+    M[0x5D3C] &= 0xFD; M[0x5D44] &= 0xFD;
+    if ((M[0x5CF3] & 1) && M[0x5DF9]) {
+      if (!M[0x5DF1]) P.game_over_this();
+      P.swap_players();
+      M[0x5DD1] = (~M[0x5DD1]) & 255;
+      P.build_rocket(((M[0x5D34] << 3) | (M[0x5D34] >> 5)) & 0x38);
+      P.draw_level();
+      return P.place_jetman();
+    }
+    if (!M[0x5DF1]) return P.game_over();
+    P.draw_level();
+    P.place_jetman();
+  });
+
+  // ---- the menu
+  // draw_menu ($6260): its six lines, each in its colour from $628D, and the copyright line
+  P.def(0x6260, 'draw_menu', () => {
+    let de = 0x6299;
+    for (let k = 0; k < 6; k++) {
+      M[0x5DD6] = M[0x628D + k];
+      de = P.print_menu_line(de, 0x30, M[0x6293 + k]) + 1;
+    }
+    P.print_text(0x6040, 0x00, 0xB8);
+  });
+  // new_game_players ($630F): both players at level 0 with 4 lives and a new rocket; player 2's
+  // lives 5, or none in a game for one
+  P.def(0x630F, 'new_game_players', () => {
+    for (let b = 2; b; b--) {
+      M[0x5DF0] = 0; M[0x5DF1] = 4;
+      P.new_rocket(); P.swap_players();
+    }
+    M[0x5DF9] = 5;
+    if (!(M[0x5CF3] & 1)) M[0x5DF9] = 0;
+  });
+  // unpatch ($698B): the main loop's end back to $5D88, and the instruction at $69D3 back to
+  // LD A,(nn), whose operand it writes as $0244
+  P.def(0x698B, 'unpatch', () => { setw(0x69B5, 0x5D88); M[0x69D3] = 0x3A; setw(0x69D4, 0x0244); });
+  // game_selection ($61F5): the menu until 5 is pressed, then a new game; it never returns
+  P.def(0x61F5, 'game_selection', function* () {
+    yield { cp: 0x61F5 };
+    ints(false);
+    P.draw_panel();
+    M[0x5DCA] = 4;
+    for (;;) {
+      yield { cp: 0x6201 };
+      P.draw_menu();
+      let d = M[0x5CF3];
+      P.io.out(0xF7FD, 0xF7);
+      const k = (~P.io.in(0xF7FE)) & 255;
+      if (k & 1) d &= 0xFE;
+      if (k & 2) d |= 1;
+      if (k & 4) d &= 0xFD;
+      if (k & 8) d |= 2;
+      if (k & 0x10) break;
+      M[0x5CF3] = d;
+      const c = M[0x5CF3];
+      M[0x628E] = c & 1 ? M[0x628E] & 0x7F : M[0x628E] | 0x80;
+      M[0x628F] = c & 1 ? M[0x628F] | 0x80 : M[0x628F] & 0x7F;
+      M[0x6290] = c & 2 ? M[0x6290] & 0x7F : M[0x6290] | 0x80;
+      M[0x6291] = c & 2 ? M[0x6291] | 0x80 : M[0x6291] & 0x7F;
+    }
+    // start_game ($6333): the scores, variables and buffers from $5CF4 cleared, the players set up
+    P.fill(0x5CF4, 0x60, 0);
+    P.new_game_players();
+    P.unpatch();
+    P.start_level();
+    yield* P.main_loop();
+  });
+
+  // ---- the main loop
+  // the records from ix to the end of the list ($69B5): each one's turn, the frame tick first
+  // when FRAMES has moved on, and its handler by type from the table at $6374
+  const records = function* (ix) {
+    do {
+      yield { cp: 0x6351 };
+      if (P.irqByte(0x5C78) !== M[0x5DD4]) yield* P.frame_tick();
+      const a = w(0x6374 + ((M[ix] << 1) & 0x7E));
+      yield* P.jump(a, ix);
+      // next_record ($69A8)
+      M[0x5DCE] = (M[0x5DCE] + 1) & 255;
+      ix = (ix + 8) & 0xFFFF;
+    } while (ix < w(0x69B5));
+  };
+  // end_of_pass ($69BD): the pause while CAPS SHIFT is held, the pass counter up; and R read
+  const endOfPass = function* () {
+    for (;;) {
+      P.io.out(0xFEFD, 0xFE);
+      if (P.io.in(0xFEFE) & 1) break;
+      yield;
+    }
+    // past the pause ($69C7): a checkpoint, so that the refresh register's read comes in a stretch
+    // of its own, after the key that ended the pause
+    yield { cp: 0x69C7 };
+    setw(0x5DCC, (w(0x5DCC) + 1) & 0xFFFF);
+    return P.readR();
+  };
+  // frame_tick ($6965): Jetman, the lasers and the sound, with the interrupts off; the pause and
+  // the pass counter as at a pass's end
+  P.def(0x6965, 'frame_tick', function* () {
+    M[0x5DD4] = P.irqByte(0x5C78);
+    M[0x5DD5] = 1;
+    setw(0x69B5, 0x5D30); M[0x69D3] = 0xC3; setw(0x69D4, 0x699D);
+    ints(false);
+    yield* records(0x5D00);
+    yield* endOfPass();
+    // tick_done ($699D)
+    P.unpatch();
+    M[0x5DD5] = 0;
+    ints(true);
+  });
+  // main_loop ($6345): a pass over the records from the rocket ($5D30) to $5D88, then the end of
+  // the pass, new aliens and the items
+  P.def(0x6345, 'main_loop', function* () {
+    for (;;) {
+      yield { cp: 0x6345 };
+      ints(true);
+      M[0x5DCB] = 0;
+      yield* records(0x5D30);
+      const r = yield* endOfPass();
+      // next_random ($69C7)
+      let a = M[w(0x69D4)];
+      a = (a + M[M[0x5DCC]]) & 255;
+      a = (a + r) & 255;
+      M[0x5DCE] = a;
+      // alien_census ($69DB)
+      const n = M[0x5DCB];
+      if (n < 3 || (!(a & 0x1F) && n < 6)) {
+        const t = M[0x5D00] & 0x3F;
+        if (!M[0x5DD7] && (t === 1 || t === 2)) {
+          for (let hl = 0x5D50, b = 6; b; b--, hl += 8) if (!M[hl]) { P.spawn_alien(hl); break; }
+        }
+      }
+      // spawn_items ($6A10)
+      P.spawn_fuel();
+      P.spawn_bonus();
+    }
+  });
+  // spawn_alien ($6A19): the template at $6DCB in the empty slot ix: facing and height from the pass
+  // counter, the colour from the slot, the type from the table at $6A64 by the level
+  P.def(0x6A19, 'spawn_alien', ix => {
+    copy(0x6DCB, ix, 8);
+    const e = M[0x5DCC];
+    M[ix + 4] = e & 0x40; M[ix] = e & 0x40;
+    M[ix + 2] = ((e & 0x7F) + 0x28) & 255;
+    const a = (((ix & 255) >> 3) & 3) + 2;
+    M[ix + 3] = a; M[ix + 6] = a & 1;
+    M[ix] = (M[ix] & 0xC0) | M[0x6A64 + (M[0x5DF0] & 7)];
+  });
+  // empty_slot ($691B): type 0, outside the frame tick a wait of 192 turns
+  P.def(0x691B, 'empty_slot', () => { if (!M[0x5DD5]) P.delay(0xC0); });
+
+  // the interrupt: the ROM's routine at $0038 moves FRAMES on (and scans the keyboard into system
+  // variables the game never reads)
+  P.frames_irq = () => {
+    const v = (M[0x5C78] | M[0x5C79] << 8) + 1;
+    M[0x5C78] = v & 255; M[0x5C79] = (v >> 8) & 255;
+    if (v > 0xFFFF) M[0x5C7A] = (M[0x5C7A] + 1) & 255;
+  };
+  // start ($61E5): FRAMES's middle byte checked ($83, from tape block "3"), the high score, the
+  // options and the scores cleared; then the menu, and a game, again and again
+  P.def(0x61E5, 'start', function* () {
+    if (M[0x5C79] !== 0x83) return;
+    for (let k = 0; k < 10; k++) M[0x5CF0 + k] = 0;
+    for (;;) {
+      try { yield* P.game_selection(); } catch (e) { if (e !== P.RESTART) throw e; }
+    }
+  });
+  P.program = () => P.start();
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-objects.js */
+// The objects ($63DA-$6707, $6875-$6928, $6A6C-$6E9C, $6F91-$7086, $7327-$766C): the handler for
+// each type the main loop dispatches on, and what they share: the tests against the ledges, Jetman
+// and the lasers, explosions, the controls. Each handler is entered with ix, its record's address.
+(function (root) {
+'use strict';
+const G = root.JPGroups = root.JPGroups || {};
+G.objects = function (P) {
+  const M = P.M, w = P.w, setw = P.setw;
+  const neg = a => (-a) & 255;
+  const isNeg = a => (a & 0x80) !== 0;
+  const pass = () => M[0x5DCC];
+  const random = () => M[0x5DCE];
+
+  // ---- the controls
+  // read_kempston ($733A): IN A,($1F) with A as it stands, inverted
+  P.def(0x733A, 'read_kempston', a => (~P.io.in((a << 8) | 0x1F)) & 255);
+  const row = a => { P.io.out((a << 8) | 0xFD, a); return P.io.in((a << 8) | 0xFE); };
+  // read_left_right ($733E): bit 0 clear for right, bit 1 for left
+  P.def(0x733E, 'read_left_right', () => {
+    const o = M[0x5CF3];
+    if (o & 2) return P.read_kempston(o);
+    let a = row(0xFE) & 0x1E;
+    if (a !== 0x1E) return (a & 0x14) === 0x14 ? 0xFD : 0xFE;
+    a = row(0x7F) & 0x1E;
+    if (a === 0x1E) return 0xFF;
+    return (a & 0x14) === 0x14 ? 0xFE : 0xFD;
+  });
+  // two half-rows, either held: the value given, or $FF
+  const rows2 = (a1, a2, held) => {
+    if ((row(a1) & 0x1F) !== 0x1F) return held;
+    if ((row(a2) & 0x1F) !== 0x1F) return held;
+    return 0xFF;
+  };
+  P.def(0x7374, 'read_fire', () => { const o = M[0x5CF3]; return o & 2 ? P.read_kempston(o) : rows2(0xFD, 0xBF, 0xEF); });
+  P.def(0x7393, 'read_thrust', () => { const o = M[0x5CF3]; return o & 2 ? P.read_kempston(o) : rows2(0xFB, 0xDF, 0xF7); });
+
+  // ---- the tests
+  // platform_test ($761D): the object against the four ledges at $6000; the flags (E)
+  P.def(0x761D, 'platform_test', ix => {
+    let e = 0;
+    for (let hl = 0x6000, b = 4; b; b--, hl += 4) {
+      e = 0;
+      let a = (M[hl + 1] - M[ix + 1]) & 255;
+      if (isNeg(a)) { a = neg(a); e |= 0x40; }
+      else if ((M[ix] & 0x3F) === 3) {
+        const d = (a - 9) & 255;
+        if (!isNeg(d)) a = d;
+      }
+      const reach = M[hl + 3];
+      if (a >= reach) continue;
+      if (((a + 0x12) & 255) >= reach) e |= 8;
+      a = (neg((M[hl + 2] - M[ix + 2]) & 255) + 2) & 255;
+      if (isNeg(a)) continue;
+      if (a < 2) return e | 0x80 | 4;
+      if (a < M[ix + 7]) return e | 4;
+      if (((a - 2) & 255) >= M[ix + 7]) continue;
+      return e | 0x10 | 4;
+    }
+    return e;
+  });
+  // touches_jetman ($6E20): 1 when the object touches Jetman flying or walking, else 0
+  P.def(0x6E20, 'touches_jetman', ix => {
+    const t = M[0x5D00] & 0x3F;
+    if (t !== 1 && t !== 2) return 0;
+    let a = (M[0x5D01] - M[ix + 1]) & 255;
+    if (isNeg(a)) a = neg(a);
+    if (a >= 0x0C) return 0;
+    a = (M[0x5D02] - M[ix + 2]) & 255;
+    let d = 0x15;
+    if (isNeg(a)) { a = (neg(a) + 0x0E) & 255; d = M[ix + 7]; }
+    return a < d ? 1 : 0;
+  });
+  // laser_hits ($6E52): 1 when a laser's beam is at the object, that laser's head then stopped
+  P.def(0x6E52, 'laser_hits', ix => {
+    for (let hl = 0x5D08, b = 4; b; b--, hl += 8) {
+      if (!M[hl]) continue;
+      const x3 = M[hl + 3];
+      if (!(x3 & 4)) continue;
+      let a = ((x3 & 0xF8) - M[ix + 1]) & 255, c = 0x20;
+      if (isNeg(a)) { a = neg(a); c = 8; }
+      if (a >= c) continue;
+      a = neg((M[hl + 1] - M[ix + 2]) & 255);
+      if (isNeg(a)) continue;
+      a = (a + 0x0C) & 255;
+      if (a >= M[ix + 7]) continue;
+      M[hl + 2] &= 0xF8;
+      return 1;
+    }
+    return 0;
+  });
+
+  // ---- explosions
+  // explode ($6894): the object becomes an explosion, its facing and type 3 kept in byte 6;
+  // explode_slow ($68AB): one that moves on every other pass, keeping a
+  const explodeSet = (ix, a, slow) => { M[ix + 5] = slow; M[ix + 6] = a; M[ix] = 8; M[ix + 4] = 0; };
+  P.def(0x6894, 'explode', ix => explodeSet(ix, (M[ix] & 0xC0) | 3, 0));
+  P.def(0x68AB, 'explode_slow', (ix, a) => explodeSet(ix, a, 1));
+  // explode_jetman ($6875)
+  P.def(0x6875, 'explode_jetman', () => {
+    const ix = 0x5D80;
+    M[ix + 1] = M[0x5D01]; M[ix + 2] = M[0x5D02];
+    P.explode_slow(ix, M[0x5D00]);
+    M[0x5D00] = 0;
+  });
+  // alien_hits_jetman ($648D): both explode, with the low sound
+  P.def(0x648D, 'alien_hits_jetman', ix => { P.explode(ix); P.start_sound(1); P.explode_jetman(); });
+  // explosion ($68B1): type 8
+  P.def(0x68B1, 'explosion', ix => {
+    M[0x5DCB] = (M[0x5DCB] + 1) & 255;
+    const f = M[ix + 4];
+    if (!(pass() & M[ix + 5])) M[ix + 4] = (M[ix + 4] + 1) & 255;
+    const de = w(0x690F + ((f << 1) & 255));
+    if (f >= 6) {
+      M[ix] = M[ix + 6];
+      P.save_old(ix); P.erase_sprite();
+      M[ix] = 0;
+      if ((M[ix + 6] & 0x3F) < 3) P.life_lost();
+      return;
+    }
+    if (f >= 3) return P.erase_rows(P.old_sprite_at(M[ix + 1], M[ix + 2], de));
+    P.draw_sprite_de(ix, de);
+    M[ix + 3] = (random() & 7) | 0x42;
+    P.colour_sprite(ix);
+  });
+
+  // ---- the aliens
+  const count = () => { M[0x5DCB] = (M[0x5DCB] + 1) & 255; };
+  // alien_start ($6CE7)
+  P.def(0x6CE7, 'alien_start', ix => { P.save_old(ix); M[0x5DC2] = (M[ix] & 0xC0) | 3; });
+  // draw_alien ($6D7A): as type 3, its type then put back
+  P.def(0x6D7A, 'draw_alien', ix => {
+    const t = M[ix];
+    M[ix] = (t & 0xC0) | 3;
+    P.move_sprite(ix); P.colour_sprite(ix);
+    M[ix] = t;
+  });
+  // alien_shot ($6C28): an explosion and the rising sound; alien_scored ($6D93): bc points first,
+  // then an explosion and the low sound
+  P.def(0x6C28, 'alien_shot', ix => { P.explode(ix); P.start_sound(0); });
+  P.def(0x6D93, 'alien_scored', (ix, bc) => { P.add_score(bc); P.explode(ix); P.start_sound(1); });
+  // the side a ledge turns an alien to: byte 4 bit 6 from the test's bit 6 (flip for the aliens
+  // whose bit 6 means the other way)
+  const side = (ix, e, flip) => { M[ix + 4] = (M[ix + 4] & 0xBF) | ((e & 0x40) ^ flip); };
+
+  // alien_diver ($63DA): type 7
+  P.def(0x63DA, 'alien_diver', ix => {
+    count(); P.alien_start(ix);
+    let l = 0, h;
+    const dive = a => {
+      M[ix + 4] |= 2;
+      M[ix + 5] = (((pass() + a) & 0x7F) | 0x20);
+      M[ix + 3] = 0x47;
+    };
+    if (!(M[ix + 4] & 2)) {
+      if (!(random() & 0x1F)) dive(0);
+      const a = (M[0x5D02] - 0x0C) & 255;
+      if (a === M[ix + 2]) dive(a);
+      h = pass() & 0x40 ? 2 : 0xFE;
+    } else {
+      M[ix + 5] = (M[ix + 5] - 1) & 255;
+      if (!M[ix + 5]) return diverDestroyed(ix);
+      l = M[ix] & 0x40 ? 0xFC : 4;
+      h = M[0x5D02] < M[ix + 2] ? 0xFE : 2;
+    }
+    // diver_move ($643D)
+    M[ix] = (M[ix] & 0xC0) | 3;
+    M[ix + 1] = (M[ix + 1] + l) & 255;
+    M[ix + 2] = (M[ix + 2] + h) & 255;
+    P.move_sprite(ix); P.colour_sprite(ix);
+    if (M[ix + 2] < 0x28) return diverDestroyed(ix);
+    if (P.laser_hits(ix) & 1) return diverDestroyed(ix);
+    if (P.platform_test(ix) & 4) return diverDestroyed(ix);
+    if (P.touches_jetman(ix) === 1) return P.alien_hits_jetman(ix);
+    M[ix] = (M[ix] & 0xC0) | 7;
+  });
+  // diver_destroyed ($6481): 55 points, the engine's sound, an explosion
+  const diverDestroyed = P.def(0x6481, 'diver_destroyed', ix => {
+    P.add_score(0x0055); P.engine_sound(ix, 0); P.explode(ix);
+  });
+
+  // alien_bouncer ($6A6C): type 17
+  P.def(0x6A6C, 'alien_bouncer', ix => {
+    count(); P.alien_start(ix);
+    if (P.laser_hits(ix) === 1) { P.add_score(0x0080); return P.alien_shot(ix); }
+    if (P.touches_jetman(ix) === 1) return P.alien_hits_jetman(ix);
+    M[0x5DC9] = 0;
+    for (;;) {
+      const e = P.platform_test(ix);
+      if (e & 4) {
+        if (e & 0x80) M[ix + 4] &= 0x7F;
+        else if (e & 0x10) M[ix + 4] |= 0x80;
+        else side(ix, e, 0);
+      }
+      M[ix + 1] = (M[ix + 1] + (M[ix + 4] & 0x40 ? 2 : 0xFE)) & 255;
+      let a = M[ix + 2];
+      if (M[ix + 4] & 0x80) a = (a + 2) & 255;
+      else { a = (a - 2) & 255; if (a < 0x24) M[ix + 4] |= 0x80; }
+      M[ix + 2] = a;
+      if (M[0x5DC9]) return P.draw_alien(ix);
+      M[0x5DC9] = 1;
+    }
+  });
+
+  // speed_step ($6C12): speed c as a 16-bit step (c x 32)
+  const step = c => ((c << 4) & 0xF0) << 1;
+  // alien_chaser ($6AEF): type 15
+  P.def(0x6AEF, 'alien_chaser', ix => {
+    count(); P.alien_start(ix);
+    if (P.laser_hits(ix) === 1) { P.add_score(0x0050); return P.alien_shot(ix); }
+    if (P.touches_jetman(ix) === 1) return P.alien_hits_jetman(ix);
+    M[0x5DC9] = 0;
+    for (;;) {
+      const e = P.platform_test(ix);
+      if (e & 4) {
+        if (e & 0x80) M[ix + 4] &= 0x7F;
+        else if (e & 0x10) M[ix + 4] |= 0x80;
+        else side(ix, e, 0x40);
+      }
+      // across
+      let v = M[ix + 5], b = v & 0xF0, c = v & 0x0F, left;
+      if (isNeg((M[0x5D01] - M[ix + 1]) & 255)) {          // Jetman to the left
+        if (M[ix + 4] & 0x40) { if (c < 0x0F) c++; left = true; }
+        else { c = (c - 1) & 255; if (c) left = false; else { M[ix + 4] |= 0x40; left = true; } }
+      } else {
+        if (M[ix + 4] & 0x40) { c = (c - 1) & 255; if (c) left = true; else { M[ix + 4] &= 0xBF; left = false; } }
+        else { if (c < 0x0F) c++; left = false; }
+      }
+      let hl = (M[ix + 1] << 8 | b);
+      hl = (left ? hl - step(c) : hl + step(c)) & 0xFFFF;
+      M[ix + 1] = hl >> 8; M[ix + 5] = (hl & 0xF0) | c;
+      // up and down
+      v = M[ix + 6]; b = v & 0xF0; c = v & 0x0F;
+      let up;
+      if (isNeg((M[0x5D02] - M[ix + 2]) & 255)) {          // Jetman above
+        if (M[ix + 4] & 0x80) { c = (c - 1) & 255; if (c) up = false; else { M[ix + 4] &= 0x7F; up = true; } }
+        else { if (c < 0x0F) c++; up = true; }
+      } else {
+        if (M[ix + 4] & 0x80) { if (c < 0x0F) c++; up = false; }
+        else { c = (c - 1) & 255; if (c) up = true; else { M[ix + 4] |= 0x80; up = false; } }
+      }
+      hl = (M[ix + 2] << 8 | b);
+      hl = (up ? hl - step(c) : hl + step(c)) & 0xFFFF;
+      if ((hl >> 8) < 0x28) M[ix + 4] |= 0x80;
+      M[ix + 2] = hl >> 8; M[ix + 6] = (hl & 0xF0) | c;
+      if (M[0x5DC9]) return P.draw_alien(ix);
+      M[0x5DC9] = 1;
+    }
+  });
+
+  // alien_darter ($6C2F): type 6
+  P.def(0x6C2F, 'alien_darter', ix => {
+    count(); P.alien_start(ix);
+    M[0x5DC9] = 0;
+    if (P.laser_hits(ix) === 1) return P.alien_scored(ix, 0x0040);
+    if (P.touches_jetman(ix) === 1) return P.alien_hits_jetman(ix);
+    for (;;) {
+      const e = P.platform_test(ix);
+      if (e & 4) {
+        if (e & 0x80) M[ix + 4] &= 0x7F;
+        else if (e & 0x10) M[ix + 4] |= 0x80;
+        else side(ix, e, 0);
+      }
+      if (!(M[ix + 4] & 1)) {
+        const r = random();
+        if (!(r & 0x0F)) {
+          M[ix + 4] |= 1;
+          M[ix + 6] = ((pass() & 0x1F) + 0x10) & 255;
+          M[ix + 4] = (M[ix + 4] & 0x7F) | (r & 0x80);
+          continue;
+        }
+      }
+      if (M[ix + 4] & 1) {
+        let a = M[ix + 2];
+        if (M[ix + 4] & 0x80) a = (a + 2) & 255;
+        else { a = (a - 2) & 255; if (a < 0x28) M[ix + 4] |= 0x80; }
+        M[ix + 2] = a;
+        M[ix + 6] = (M[ix + 6] - 1) & 255;
+        if (!M[ix + 6]) M[ix + 4] &= 0xFE;
+      }
+      M[ix + 1] = (M[ix + 1] + (M[ix + 4] & 0x40 ? 2 : 0xFE)) & 255;
+      if (M[0x5DC9]) return P.draw_alien(ix);
+      M[0x5DC9] = 1;
+    }
+  });
+
+  // alien_ball ($6CF5): type 5
+  P.def(0x6CF5, 'alien_ball', ix => {
+    P.alien_start(ix); count();
+    if (P.laser_hits(ix) === 1) return P.alien_scored(ix, 0x0060);
+    if (P.touches_jetman(ix) === 1) return P.alien_hits_jetman(ix);
+    M[0x5DC9] = 0;
+    for (;;) {
+      const e = P.platform_test(ix);
+      if (e & 4) {
+        if (e & 0x80) { M[ix + 4] &= 0x7F; M[ix + 6] = (random() + 8) & 255; }
+        else if (e & 0x10) M[ix + 4] |= 0x80;
+        else side(ix, e, 0x40);
+      }
+      M[ix + 1] = (M[ix + 1] + (M[ix + 4] & 0x40 ? 0xFE : 2)) & 255;
+      const hl = (M[ix + 6] << 1) & 0xFFFF, de = M[ix + 2] << 8 | M[ix + 5];
+      const r = (M[ix + 4] & 0x80 ? de + hl : de - hl) & 0xFFFF;
+      M[ix + 5] = r & 255; M[ix + 2] = r >> 8;
+      if ((r >> 8) < 0x28) M[ix + 4] |= 0x80;
+      if (M[ix + 4] & 0x80) {
+        M[ix + 6] = (M[ix + 6] + 1) & 255;
+        if (!M[ix + 6]) M[ix + 6] = 0xFF;
+      } else {
+        M[ix + 6] = (M[ix + 6] - 1) & 255;
+        if (!M[ix + 6]) M[ix + 4] |= 0x80;
+      }
+      if (M[0x5DC9]) return P.draw_alien(ix);
+      M[0x5DC9] = 1;
+    }
+  });
+
+  // alien_meteor ($6DD3): type 3
+  P.def(0x6DD3, 'alien_meteor', ix => {
+    P.save_old(ix); count();
+    M[ix + 1] = (M[ix + 4] & 0x40 ? M[ix + 1] - M[ix + 5] : M[ix + 1] + M[ix + 5]) & 255;
+    M[ix + 2] = (M[ix + 2] + M[ix + 6]) & 255;
+    P.move_sprite(ix); P.colour_sprite(ix);
+    if (P.platform_test(ix) & 4) return meteorExplodes(ix);
+    if (P.laser_hits(ix)) { P.add_score(0x0025); return meteorExplodes(ix); }
+    if (P.touches_jetman(ix) === 1) P.alien_hits_jetman(ix);
+  });
+  const meteorExplodes = ix => { P.explode(ix); P.start_sound(0); };
+
+  // ---- items
+  // item_sprite ($64E5): the sprite at byte a + byte 6 of the table at $67C3
+  const itemSprite = (ix, a) => w(0x67C3 + ((a + M[ix + 6]) & 255));
+  const spriteAt = a => w(0x67C3 + a);
+  // bonus_item ($6498): type 14
+  const drawItem = ix => { P.move_sprite_de(ix, itemSprite(ix, 0)); P.colour_sprite(ix); };
+  P.def(0x6498, 'bonus_item', ix => {
+    P.save_old(ix);
+    if (!(P.platform_test(ix) & 4)) M[ix + 2] = (M[ix + 2] + 2) & 255;
+    if (P.touches_jetman(ix) === 1) {
+      P.erase_sprite_de(itemSprite(ix, 0));
+      M[ix] = 0;
+      P.add_score(0x0250);
+      return P.bonus_sound();
+    }
+    // bonus_colour ($64C2): the kind's routine from the table at $64CD
+    const r = w(0x64CD + (M[ix + 6] & 0x0F));
+    if (r === 0x64D7) M[ix + 3] = 0x46;
+    else if (r === 0x64F3) M[ix + 3] = 0x44;
+    else if (r === 0x64F9) M[ix + 3] = (pass() & 0x1F) < 0x18 ? 0 : 0x45;
+    else if (r === 0x650E) { let a = (pass() >> 2) & 7; if (!a) a = 1; M[ix + 3] = a | 0x40; }
+    else throw new Error('bonus_item: no colour routine at $' + r.toString(16));
+    drawItem(ix);
+  });
+
+  // rocket_part ($651F): type 4
+  P.def(0x651F, 'rocket_part', ix => {
+    P.save_old(ix);
+    const s = M[ix + 4];
+    const draw = () => { P.move_sprite(ix); P.colour_sprite(ix); };
+    const fall = () => { M[ix + 2] = (M[ix + 2] + 2) & 255; draw(); };
+    const inRocket = () => { P.erase_sprite(); M[ix] = 0; P.part_in_sound(0); };
+    if (s & 4) {
+      // part_dropping ($659C)
+      const k = M[ix + 6];
+      if (k === 0x18) {
+        if (M[ix + 2] < 0xB0) return fall();
+        M[0x5D35] = (M[0x5D35] + 1) & 255;
+        return inRocket();
+      }
+      if ((((k << 1) & 255) + M[ix + 2] & 255) < 0xB7) return fall();
+      M[0x5D3C] |= 1;
+      M[0x5D34] = (M[0x5D34] + 1) & 255;
+      P.build_rocket((M[ix + 6] + 8) & 255);
+      return inRocket();
+    }
+    if (s & 2) {
+      // part_carried ($6578)
+      M[ix + 1] = M[0x5D01]; M[ix + 2] = M[0x5D02];
+      let a = (M[0x5D31] - M[ix + 1]) & 255;
+      if (isNeg(a)) a = neg(a);
+      if (a < 6) { M[ix + 4] |= 4; M[ix + 1] = M[0x5D31]; }
+      return draw();
+    }
+    if (!(s & 1)) {
+      // part_waiting ($654B)
+      P.draw_sprite_de(ix, itemSprite(ix, (M[0x5DF0] >> 1 | M[0x5DF0] << 7) & 6));
+      return P.colour_sprite(ix);
+    }
+    if (P.touches_jetman(ix) === 1) {
+      // part_picked_up ($655A)
+      M[ix + 4] |= 2;
+      P.erase_sprite();
+      P.add_score(0x0100);
+      P.pickup_sound(0);
+      M[ix + 1] = M[0x5D01]; M[ix + 2] = M[0x5D02];
+      P.save_old(ix);
+      return draw();
+    }
+    if (!(P.platform_test(ix) & 4)) return fall();
+    draw();
+  });
+
+  // item_place ($6612): one of the 16 x positions at $6620, by the random number
+  P.def(0x6612, 'item_place', () => M[0x6620 + (random() & 0x0F)]);
+  const jetmanAlive = () => { const t = M[0x5D00] & 0x3F; return t !== 0 && t < 3; };
+  const copy8 = (s, d) => { for (let k = 0; k < 8; k++) M[d + k] = M[s + k]; };
+  // spawn_bonus ($65DF)
+  P.def(0x65DF, 'spawn_bonus', () => {
+    if (!jetmanAlive()) return;
+    if (M[0x5D40]) return;
+    if (pass() & 0x7F) return;
+    copy8(0x6038, 0x5D40);
+    M[0x5D41] = P.item_place();
+    let a = P.readR() & 0x0E;
+    if (a & 8) a &= 8;
+    M[0x5D46] = a | 0x20;
+  });
+  // spawn_fuel ($6630)
+  P.def(0x6630, 'spawn_fuel', () => {
+    if (!jetmanAlive()) return;
+    if (M[0x5D38]) return;
+    if (M[0x5D35] >= 6) return;
+    if ((~pass()) & 0x0F) return;
+    copy8(0x6030, 0x5D38);
+    M[0x5D39] = P.item_place();
+  });
+  // clear_records ($665B), clear_b_records ($6660): the type byte of b records, 8 bytes apart
+  const clearB = (hl, b) => { do { M[hl] = 0; hl += 8; P.N.clear++; } while (--b); };
+  P.def(0x6660, 'clear_b_records', clearB);
+  P.def(0x665B, 'clear_records', () => clearB(0x5D38, 12));
+
+  // ---- the rocket
+  // draw_flames ($6669)
+  P.def(0x6669, 'draw_flames', ix => {
+    M[ix + 2] = (M[ix + 2] + 0x15) & 255; M[0x5DC1] = (M[0x5DC1] + 0x15) & 255;
+    const y = M[ix + 2];
+    if (y === 0xB8) { P.erase_sprite_de(0x7F8C); P.erase_sprite_de(0x7FAF); }
+    else if (y < 0xB8) {
+      const de = pass() & 4 ? 0x7F8C : 0x7FAF;
+      P.erase_sprite_de(0x7F8C); P.erase_sprite_de(0x7FAF);
+      P.draw_sprite_de(ix, de);
+      M[ix + 3] = 0x42;
+      P.colour_sprite(ix);
+    }
+    M[ix + 2] = (M[ix + 2] - 0x15) & 255; M[0x5DC1] = (M[0x5DC1] - 0x15) & 255;
+  });
+  // draw_rocket ($6733): its parts, each 16 pixels above the last, then its colours
+  const drawRocket = P.def(0x6733, 'draw_rocket', ix => {
+    const x = M[ix + 1], y = M[ix + 2];
+    let b = M[ix + 4] || 256, c = 0;
+    do {
+      const a = ((((M[0x5DF0] >> 2) | (M[0x5DF0] << 6)) & 3) | c) << 1 & 255;
+      P.move_sprite_de(ix, spriteAt(a));
+      M[ix + 2] = (M[ix + 2] - 0x10) & 255; M[0x5DC1] = (M[0x5DC1] - 0x10) & 255;
+      c = (c + 4) & 255;
+    } while (--b);
+    M[0x5DC4] = 2; M[0x5DC3] = 0;
+    M[ix + 2] = y;
+    setw(0x5DCF, x | y << 8);
+    const rows = (n, colour) => {
+      M[ix + 3] = colour;
+      n = n & 255 || 256;
+      do { P.colour_sprite(ix); M[0x5DD0] = (M[0x5DD0] - 8) & 255; } while (--n);
+    };
+    const n = (M[ix + 4] << 1) & 255;
+    const fuel = M[ix + 5];
+    if (n < 6 || !fuel) return rows(n, 0x47);
+    const blink = (((pass() >> 2) | (pass() << 6)) & 4) | 0x43;
+    if (fuel >= 6) return rows(n, blink);
+    rows(fuel, 0x43);
+    rows((6 - fuel) & 255, 0x47);
+  });
+  // rocket_takeoff ($66C7): type 10
+  P.def(0x66C7, 'rocket_takeoff', ix => {
+    P.save_old(ix);
+    M[ix + 2] = (M[ix + 2] - 1) & 255;
+    P.engine_sound(ix, 0);
+    P.draw_flames(ix);
+    if (M[ix + 2] >= 0x28) return drawRocket(ix);
+    M[0x5DF0] = (M[0x5DF0] + 1) & 255;
+    P.clear_records();
+    M[ix] = (M[ix] + 1) & 255;
+    M[ix + 5] = 0;
+    P.start_level();
+  });
+  // rocket_landing ($66EB): type 11
+  P.def(0x66EB, 'rocket_landing', ix => {
+    P.save_old(ix);
+    M[ix + 2] = (M[ix + 2] + 1) & 255;
+    P.engine_sound(ix, 0);
+    P.draw_flames(ix);
+    if (M[ix + 2] >= 0xB7) { M[ix] = 9; P.place_jetman(); }
+    drawRocket(ix);
+  });
+  // rocket_on_pad ($6707): type 9
+  P.def(0x6707, 'rocket_on_pad', ix => {
+    P.save_old(ix);
+    if (P.touches_jetman(ix) === 1 && M[ix + 5] >= 6) {
+      M[ix] = (M[ix] + 1) & 255;
+      P.save_old(0x5D00); P.erase_sprite();
+      M[0x5D00] = 0;
+      M[0x5DF1] = (M[0x5DF1] + 1) & 255;
+      return P.draw_lives();
+    }
+    drawRocket(ix);
+  });
+
+  // ---- lasers
+  // fire_laser ($6F91): on a frame in four, the first free laser record
+  P.def(0x6F91, 'fire_laser', () => {
+    if (P.irqByte(0x5C78) & 3) return;
+    let hl = 0x5D08, b = 4;
+    for (; b; b--, hl += 8) if (!M[hl]) break;
+    if (!b) return;
+    M[hl] = 0x10;
+    const t = M[0x5D00];
+    let c = (M[0x5D01] & 0xF8) | 5;
+    if (t & 0x40) c = (c - 8) & 255;
+    else c = (((M[0x5D01] & 7 ? c + 8 : c) + 0x10) & 0xFE) & 255;
+    M[hl + 1] = (M[0x5D02] - 0x0D) & 255;
+    M[hl + 2] = c;
+    const a = c & 0xFB;
+    M[hl + 3] = a; M[hl + 4] = a; M[hl + 5] = a;
+    M[hl + 6] = (random() & 0x38) | 0x84;
+    M[hl + 7] = M[0x6FE9 + (random() & 3)];
+    P.laser_sound();
+  });
+  // laser ($6FFC): type 16
+  P.def(0x6FFC, 'laser', ix => {
+    const y = M[ix + 1];
+    let a = M[ix + 2];
+    tail: {
+      if (!(a & 4)) break tail;
+      const l = a, e = (l + (l & 1 ? 0xF8 : 8)) & 255;
+      const sa = P.screen_address(l, y);
+      if (y < 0x80 && M[sa]) { M[ix + 2] &= 0xFB; break tail; }
+      M[ix + 2] = e;
+      M[sa] = 0xFF;
+      M[P.colour_address(l, y)] = M[ix + 7];
+      a = (M[ix + 6] - 8) & 255;
+      M[ix + 6] = a;
+      if (!(a & 0xF8)) M[ix + 2] &= 0xFB;
+    }
+    // laser_tail ($703E): the three segments behind the head, each clearing its share of the bits
+    const masks = [0x03, 0x1C, 0xE0];
+    let k = 0, atHead = true;
+    for (let bc = ix + 3, n = 3; n; n--, bc++) {
+      if (!((M[bc] ^ M[ix + 2]) & 0xF8)) { k++; continue; }
+      atHead = false;
+      if (!(M[bc] & 4)) {
+        // tail_wait ($7066)
+        M[ix + 6] = (M[ix + 6] - 1) & 255;
+        if (M[ix + 6] & 7) return;
+        M[ix + 6] = (random() & 3) | 4 | M[ix + 6];
+        M[bc] |= 4;
+        return;
+      }
+      // tail_erase ($7086)
+      const l = M[bc];
+      M[bc] = (l + (l & 1 ? 0xF8 : 8)) & 255;
+      const sa = P.screen_address(l, y);
+      M[sa] &= ~masks[k] & 255;
+      k++;
+    }
+    if (atHead) M[ix] = 0;
+  });
+
+  // ---- Jetman
+  // flash_label ($61BD) and unflash_label ($61D3): the player's label's three cells flashing or not
+  const label = (on) => {
+    let ca = P.colour_address(M[0x5DD1] ? 0xD8 : 0x18, 0);
+    for (let b = 3; b; b--, ca++) M[ca] = on ? M[ca] | 0x80 : M[ca] & 0x7F;
+  };
+  P.def(0x61BD, 'flash_label', () => label(true));
+  P.def(0x61D3, 'unflash_label', () => label(false));
+  // the speed's change: 8 less the acceleration at $5DCA
+  const accel = () => (8 - M[0x5DCA]) & 255;
+  // jetman_flying ($73B2): type 1
+  P.def(0x73B2, 'jetman_flying', ix => {
+    if (M[0x5DD7]) {
+      M[0x5DD7] = (M[0x5DD7] - 1) & 255;
+      if (M[0x5DD7]) return P.flash_label();
+      P.bonus_sound();
+      P.unflash_label();
+    }
+    P.save_old(ix);
+    const k = P.read_left_right();
+    let speedUpX;
+    if (!(k & 1)) { M[ix] &= 0xBF; speedUpX = !(M[ix + 4] & 0x40); }
+    else if (!(k & 2)) { M[ix] |= 0x40; speedUpX = !!(M[ix + 4] & 0x40); }
+    else speedUpX = null;
+    if (speedUpX === true) {
+      const a = (accel() + M[ix + 5]) & 255;
+      M[ix + 5] = a >= 0x40 ? 0x40 : a;
+    } else if (speedUpX === false) {
+      const a = ((M[0x5DCA] - 8) + M[ix + 5]) & 255;
+      if (!isNeg(a)) M[ix + 5] = a;
+      else { M[ix + 5] = 0; M[ix + 4] ^= 0x40; }
+    } else if (pass() & 1) {
+      const a = ((M[0x5DCA] - 8) + M[ix + 5]) & 255;
+      M[ix + 5] = isNeg(a) ? 0 : a;
+    }
+    // move_x ($740F)
+    let hl = (M[ix + 5] << 3) & 0xFFFF, de = M[ix + 1] << 8 | M[0x5DC7];
+    hl = (M[ix + 4] & 0x40 ? de - hl : de + hl) & 0xFFFF;
+    M[0x5DC7] = hl & 255; M[ix + 1] = hl >> 8;
+    // read_hover ($742D)
+    let hover;
+    const o = M[0x5CF3];
+    if (o & 2) {
+      const j = P.read_kempston(o);
+      hover = !(j & 4);
+    } else hover = rows2(0xEF, 0xF7, 0) === 0;
+    if (hover) M[ix + 6] = 0;
+    else {
+      const t = P.read_thrust();
+      let up;
+      if (t & 8) { M[ix] |= 0x80; up = !!(M[ix + 4] & 0x80); }
+      else { M[ix] &= 0x7F; up = !(M[ix + 4] & 0x80); }
+      if (up) {
+        const a = (accel() + M[ix + 6]) & 255;
+        M[ix + 6] = a >= 0x3F ? 0x3F : a;
+      } else {
+        const a = ((M[0x5DCA] - 8) + M[ix + 6]) & 255;
+        if (!isNeg(a)) M[ix + 6] = a;
+        else { M[ix + 6] = 0; M[ix + 4] ^= 0x80; }
+      }
+    }
+    // move_y ($7481)
+    hl = (M[ix + 6] << 3) & 0xFFFF; de = M[ix + 2] << 8 | M[0x5DC8];
+    hl = (M[ix + 4] & 0x80 ? de + hl : de - hl) & 0xFFFF;
+    M[0x5DC8] = hl & 255; M[ix + 2] = hl >> 8;
+    const y = hl >> 8;
+    if (y >= 0xC0) M[ix + 4] &= 0x7F;
+    else if (y < 0x2A) {
+      M[ix + 4] |= 0x80;
+      const a = M[ix + 6] >> 1;
+      if (a) M[ix + 6] = a;
+    }
+    // jetman_platforms ($74A8)
+    const e = P.platform_test(ix);
+    if (e & 4) {
+      if (e & 0x80) {
+        M[ix + 4] &= 0x7F;
+        M[ix] = (M[ix] & 0xC0) | 2;
+        M[ix + 5] = 0; M[ix + 6] = 0;
+      } else if (e & 0x10) M[ix + 4] |= 0x80;
+      else side(ix, e, 0x40);
+    }
+    drawJetman(ix);
+  });
+  // draw_jetman ($74C7): drawn, and a laser when fire is held
+  const drawJetman = P.def(0x74C7, 'draw_jetman', ix => {
+    P.move_sprite(ix); P.colour_sprite(ix);
+    if (!(P.read_fire() & 0x10)) P.fire_laser();
+  });
+  // jetman_walking ($7571): type 2
+  P.def(0x7571, 'jetman_walking', ix => {
+    P.save_old(ix);
+    const k = P.read_left_right();
+    if (!(k & 1)) { M[ix + 1] = (M[ix + 1] + 1) & 255; M[ix] &= 0xBF; M[ix + 4] &= 0xBF; M[ix + 5] = 0x20; }
+    else if (!(k & 2)) { M[ix + 1] = (M[ix + 1] - 1) & 255; M[ix] |= 0x40; M[ix + 4] |= 0x40; M[ix + 5] = 0x20; }
+    else M[ix + 5] = 0;
+    // walking_thrust ($7584)
+    let off = !(P.read_thrust() & 8);
+    if (!off) {
+      const e = P.platform_test(ix);
+      if (!(e & 4)) off = true;
+      else if ((e & 8) && !M[ix + 5]) {
+        if (M[ix] & 0x40) M[ix + 1] = (M[ix + 1] - 1) & 255;
+        else { M[ix + 1] = (M[ix + 1] + 1) & 255; M[ix + 5] = 0x20; }
+      }
+    }
+    if (off) {
+      // jetman_takes_off ($75B4)
+      M[ix] = (M[ix] & 0xC0) | 1;
+      if (!M[0x5D48]) {
+        M[0x5D48] = 3; M[0x5D49] = M[0x5D01]; M[0x5D4A] = M[0x5D02];
+        P.explode(0x5D48);
+      }
+      M[ix + 2] = (M[ix + 2] - 2) & 255;
+    }
+    drawJetman(ix);
+  });
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-sound.js */
+// The beeper ($67ED-$6874) and the game's delay loops: each a loop of the processor's own, so the
+// port counts the T-states its instructions take (P.T, from the listing's instructions, with no
+// contention) and gives each write to the speaker that count, for the page to place it in time.
+(function (root) {
+'use strict';
+const G = root.JPGroups = root.JPGroups || {};
+G.sound = function (P) {
+  const M = P.M;
+  P.T = 0;
+  // a DJNZ loop of b turns (0 is 256): 13 T-states a turn taken, 8 the last
+  const djnz = b => 13 * ((b || 256) - 1) + 8;
+  // beep ($680D, entered at $6812 by engine_sound, part_in_sound and pickup_sound with B as it
+  // stands): c clicks of the speaker, d turns high and d turns low
+  const beep = (d, c, b) => {
+    let first = b !== undefined;
+    do {
+      if (!first) { P.T += 7; P.io.out(0x10FE, 0x10); P.T += 11 + 4; b = d; }
+      first = false;
+      P.T += djnz(b);
+      P.T += 4; P.io.out(0x00FE, 0); P.T += 11 + 4;
+      P.T += djnz(d);
+      c = (c - 1) & 255;
+      P.T += 4 + (c ? 12 : 7);
+    } while (c);
+  };
+  P.def(0x680D, 'beep', (d, c) => beep(d, c));
+  // engine_sound ($67ED): the rocket's, its pitch from the height
+  P.def(0x67ED, 'engine_sound', (ix, b) => {
+    const y = M[ix + 2];
+    beep((((y >> 4) | (y << 4)) & 0x7F) | 0x40, 0x10, b === undefined ? 0 : b);
+  });
+  P.def(0x67FD, 'part_in_sound', b => beep(0x20, 0x50, b === undefined ? 0 : b));
+  P.def(0x6803, 'pickup_sound', b => beep(0x50, 0x28, b === undefined ? 0 : b));
+  P.def(0x6809, 'bonus_sound', () => beep(0x30, 0x40));
+  // laser_sound ($681E): 48 clicks, each a turn further apart
+  P.def(0x681E, 'laser_sound', () => {
+    for (let c = 8; c < 0x38; c++) {
+      P.T += 4 + djnz(c);
+      P.T += 7; P.io.out(0x10FE, 0x10); P.T += 11;
+      P.T += 4 + djnz(c);
+      P.T += 4; P.io.out(0x00FE, 0); P.T += 11 + 4 + 4 + 7 + 12;
+    }
+  });
+  // sound_tone ($685F): c clicks, each c turns high and c low, c down by one each click
+  const tone = c => {
+    do {
+      P.T += 7; P.io.out(0x10FE, 0x10); P.T += 11 + 4 + djnz(c);
+      P.T += 4; P.io.out(0x00FE, 0); P.T += 11 + 4 + djnz(c);
+      c = (c - 1) & 255;
+      P.T += 4 + (c ? 12 : 7);
+    } while (c);
+  };
+  P.def(0x685F, 'sound_tone', tone);
+  // start_sound ($6834): the effect record at $5D28 from the table at $6847
+  P.def(0x6834, 'start_sound', a => {
+    const c = (a << 1) & 255;
+    M[0x5D28] = M[0x6847 + c]; M[0x5D29] = M[0x6848 + c];
+  });
+  // sound_off ($6870)
+  P.def(0x6870, 'sound_off', ix => { M[ix] = 0; });
+  // sound_low ($684B): type 13, 4 passes of a fixed tone; sound_rising ($6854): type 12, higher
+  // each pass
+  P.def(0x684B, 'sound_low', ix => {
+    M[ix + 1] = (M[ix + 1] - 1) & 255;
+    if (!M[ix + 1]) return P.sound_off(ix);
+    tone(0x10);
+  });
+  P.def(0x6854, 'sound_rising', ix => {
+    M[ix + 1] = (M[ix + 1] - 1) & 255;
+    if (!M[ix + 1]) return P.sound_off(ix);
+    tone((M[ix + 1] + 0x18) & 255);
+  });
+  // a DEC HL loop from hl down to 0 (0 is 65,536 turns): 26 T-states a turn, 21 the last
+  P.delay = hl => { P.T += 26 * ((hl || 65536) - 1) + 21; };
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/runtime.js */
+// The Play page's machine: the port (src/) run as a 48K Spectrum would run the game, on chips of
+// its own. It runs in the browser and in node (test/t-page.js, ../test_play.js), and refers to
+// nothing but JPPort and the port's groups.
+//
+//   const rt = JPPage.create({ data, cost })
+//     data     the machine as the loader hands over ($61E5): ram, the bytes from from ($5B00) to
+//              $7FFF as base64, every instruction blanked but those the game also reads or rewrites
+//              as data (scripts/pack-data.js); border; and rom, a list of { from, bytes }, the ROM's
+//              bytes the game reads (../rom-excerpt.json)
+//     cost     the pacing (scripts/fit-cost.js, cost.json): { seg: { 'from>to': T-states }, call:
+//              { routine: T-states, '#count': T-states }, irq }: each stretch's own, each routine's
+//              and each count of the work inside them (P.N, src/core.js), fitted on the game, and the
+//              interrupt's (the ROM's routine at $0038)
+//   rt.runFrame()      one frame of time: the program runs until the clock reaches the frame's end;
+//                      returns the frame that ends there, { frame, screen (the 6,912 bytes shown),
+//                      border, flash, at (the clock's time when the picture was taken) }
+//   rt.shown           that frame's number: the clock can be ahead of it
+//   rt.input           { keys: Set of key names (kit/spectrum/machine.js's), joy: the Kempston
+//                      interface's bits (right, left, down, up and fire in bits 0 to 4, set when
+//                      held), reads: the game's reads of the keyboard, once a look at the keys }
+//   rt.onBeep(f)       f(value, T-state) for each change of the beeper (bit 4 of the byte written
+//                      to port $FE)
+//   rt.missing         the stretches met that the cost model has no figure for, 'from>to' in hex
+//   rt.restore(state, entry)   a machine in data's form, and the program started at entry(P), a
+//                      generator
+//
+// The clock. A 48K: 312 lines of 224 T-states, the interrupt at each frame's start while the
+// interrupts are on (P.io.ints: off from the hand-over and in the menu, on in the main loop, off in
+// its frame tick). The interrupt is the ROM's: it moves FRAMES on (P.frames_irq) and takes its own
+// T-states (irq). A frame start that passes while they are off is lost, as on the Spectrum. Each
+// stretch of the program moves the clock on by its cost, and the interrupts that fall due on the
+// way run there, their own time added; a turn of a polling loop (the pause) moves it to the next
+// line. A stretch costs what it cost the game: its own T-states (seg, by the checkpoints it runs
+// between), each routine the port called in it at its own (call), each count of the work inside
+// them (P.N: pixel rows and their bytes, colour cells, characters, records cleared) at its own,
+// fitted on the game's passes (scripts/fit-cost.js), and the T-states the port counts itself
+// (P.T: the beeper's loops and the delay loops, counted from the game's instructions). The clock
+// moves as the routines are called and as P.T grows, not once at the stretch's end, so each edge of
+// the beeper lands at its own T-state.
+(function (root) {
+'use strict';
+const LINE = 224, LINES = 312, FRAME = LINE * LINES;
+// where the beam reaches the paper's first line, the T-state at which a frame's picture is taken
+const PAPER = 64 * LINE;
+// the keys by half-row and bit (half-row x 8 + bit), as kit/spectrum/machine.js names them
+const KEY = {
+  CAPS: 0x00, Z: 0x01, X: 0x02, C: 0x03, V: 0x04,
+  A: 0x08, S: 0x09, D: 0x0A, F: 0x0B, G: 0x0C,
+  Q: 0x10, W: 0x11, E: 0x12, R: 0x13, T: 0x14,
+  '1': 0x18, '2': 0x19, '3': 0x1A, '4': 0x1B, '5': 0x1C,
+  '0': 0x20, '9': 0x21, '8': 0x22, '7': 0x23, '6': 0x24,
+  P: 0x28, O: 0x29, I: 0x2A, U: 0x2B, Y: 0x2C,
+  ENTER: 0x30, L: 0x31, K: 0x32, J: 0x33, H: 0x34,
+  SPACE: 0x38, SYMBOL: 0x39, M: 0x3A, N: 0x3B, B: 0x3C,
+};
+// the frames kept ahead of the one shown, and the least a stretch between two checkpoints costs
+const AHEAD = 200, MIN_STRETCH = 10;
+const b64 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+function create(o) {
+  const J = root.JPPort;
+  const M = new Uint8Array(0x10000);
+  const input = { keys: new Set(), joy: 0, reads: 0 }, beepers = [];
+  let border = 7, ear = 0;
+
+  // ---- the clock, and the frames as the beam shows them
+  let t = 0, nextInt = 1, frameIdx = 0, taken = false, cur = null, target = null;
+  let irqsOn = false;
+  const done = [];
+  const frameNow = () => ({ frame: frameIdx, screen: M.slice(0x4000, 0x4000 + 6912), border, flash: (frameIdx >> 4) & 1, at: t });
+  // the frames the clock has finished, each with the picture as the beam reached the paper
+  function roll() {
+    for (;;) {
+      if (!taken && t >= frameIdx * FRAME + PAPER) { cur = frameNow(); taken = true; }
+      if (t < (frameIdx + 1) * FRAME) break;
+      if (!taken) cur = frameNow();
+      done.push(cur); if (done.length > AHEAD) done.shift();
+      frameIdx++; taken = false;
+    }
+  }
+
+  // ---- the chips: the keyboard, the Kempston interface, the border and the beeper. The beeper's
+  // edge lands where the clock stands once what came before it is paid for, the port's own count
+  // of its loops (P.T) included
+  const io = {
+    in(port) {
+      if ((port & 0x20) === 0 && (port & 1)) return input.joy & 0x1F;
+      if (port & 1) return 0xFF;
+      const high = port >> 8;
+      // a look at the controls: the pause key's half-row, read at every pass's end and every frame
+      // tick, and the menu's (1 to 5), the only one it reads
+      if (high === 0xFE || high === 0xF7) input.reads++;
+      let v = 0x1F;
+      for (const name of input.keys) {
+        const k = KEY[name];
+        if (k !== undefined && !(high & (1 << (k >> 3)))) v &= ~(1 << (k & 7));
+      }
+      return 0xA0 | v;
+    },
+    out(port, v) {
+      if (port & 1) return;
+      v &= 255;
+      border = v & 7;
+      const e = (v >> 4) & 1;
+      if (e !== ear) { if (counting) pay(); for (const f of beepers) f(e, t); }
+      ear = e;
+    },
+    irqByte: a => irqByte(a),
+    // the refresh register: the page cannot count the game's instructions, so it gives a value that
+    // moves on with the clock as R does, about once every four T-states
+    readR: () => { if (counting) pay(); return (Math.floor(t / 4) + 0x2D) & 0x7F; },
+    ints: on => { if (counting) pay(); irqsOn = on; },
+  };
+
+  // ---- the program, and what its stretches cost
+  const P = J.makePort(M, io, {});
+  P.T = 0;
+  const ROM = (o.data.rom || []).map(r => ({ from: r.from, bytes: b64(r.bytes) }));
+  const model = o.cost || { seg: {}, call: {} };
+  const IRQ = model.irq || 0;
+  let counting = true, owed = 0, Tpaid = 0;
+  const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
+  for (const name of Object.keys(model.call)) {
+    const f = P[name];
+    if (typeof f !== 'function') continue;
+    const c = model.call[name];
+    P[name] = f instanceof GENERATOR
+      ? function* (...a) { if (counting) called(c); return yield* f.apply(this, a); }
+      : function (...a) { if (counting) called(c); return f.apply(this, a); };
+  }
+  // a routine called: what was called before it is paid for once it comes to a line's time
+  function called(c) { owed += c; if (owed >= LINE) pay(); }
+  // the routines called, the work counted and the T-states the port counted since the clock last
+  // moved, at their cost
+  function callsCost() {
+    let c = owed + (P.T - Tpaid);
+    owed = 0; Tpaid = P.T;
+    for (const k in P.N) { if (P.N[k]) c += (model.call['#' + k] || 0) * P.N[k]; P.N[k] = 0; }
+    return c;
+  }
+  function pay() { const c = callsCost(); if (c >= 1) advance(Math.round(c)); }
+  // a stretch the fit never saw costs only its calls: test/t-page.js fails on any it meets
+  const missing = new Set();
+  function cost(from, to) {
+    const k = from.toString(16) + '>' + to.toString(16);
+    if (!(k in model.seg)) missing.add(k);
+    return Math.round((model.seg[k] || 0) + callsCost());
+  }
+  // FRAMES, which the interrupt moves on, read in the middle of a stretch: the clock first moves on
+  // by what the stretch has cost so far, so that the interrupts due in that time have run
+  function irqByte(a) { if (counting) pay(); return M[a]; }
+
+  // ---- the interrupt: at each frame's start, the ROM's routine unless the interrupts are off; its
+  // own time added. A frame start that passes while they are off, or while the routine runs, is lost
+  function advance(dt) {
+    let end = t + dt;
+    while (nextInt * FRAME <= end) {
+      t = Math.max(t, nextInt * FRAME); nextInt++;
+      roll();
+      if (irqsOn) {
+        counting = false;
+        try { P.frames_irq(); } finally { counting = true; }
+        t += IRQ; end += IRQ;
+        while (nextInt * FRAME < t) nextInt++;
+      }
+    }
+    t = Math.max(t, end); roll();
+  }
+
+  let it = null, lastCp = null;
+  function step() {
+    const r = it.next();
+    if (r.done) throw new Error('the program ended');
+    const y = r.value;
+    if (y && y.cp !== undefined) {
+      // a stretch takes the game some T-states, whatever the fit gave it: a loop of nothing the fit
+      // knows still lets the clock, and with it the keys, move on
+      const dt = lastCp === null ? callsCost() : Math.max(MIN_STRETCH, cost(lastCp, y.cp));
+      lastCp = y.cp;
+      advance(dt);
+    } else if (y && y.tstates !== undefined) {
+      pay(); advance(y.tstates);
+    } else {
+      // a turn of a polling loop (the pause): what the stretch has cost so far, then on to the next
+      // line
+      pay(); advance(LINE - t % LINE);
+    }
+  }
+  function runUntil(until) {
+    let guard = 0;
+    while (t < until) {
+      step();
+      if (++guard > 2e6) throw new Error('runUntil: no progress');
+    }
+  }
+  // the finished frame numbered n, or the nearest kept
+  function frameAt(n) {
+    if (!done.length) return undefined;
+    const i = n - done[0].frame;
+    return done[Math.max(0, Math.min(done.length - 1, i))];
+  }
+  function runFrame() {
+    if (target === null) target = t;
+    target += FRAME;
+    if (t < target) runUntil(target);
+    return frameAt(Math.floor(target / FRAME) - 1);
+  }
+
+  // a machine: the hand-over (data) or a test's moment, the program started at entry(P)
+  function restore(s, entry) {
+    M.fill(0); M.set(b64(s.ram), s.from || 0);
+    for (const r of ROM) M.set(r.bytes, r.from);
+    border = (s.border || 0) & 7; ear = (s.ear || 0) & 1;
+    t = s.tstates || 0; target = null; irqsOn = !!s.iff1;
+    frameIdx = Math.floor(t / FRAME); nextInt = frameIdx + 1; taken = t >= frameIdx * FRAME + PAPER;
+    if (taken) cur = frameNow();
+    done.length = 0;
+    it = entry(P); lastCp = null; owed = 0; Tpaid = P.T;
+    for (const k in P.N) P.N[k] = 0;
+  }
+  restore(o.data, p => p.program());
+  return {
+    M, P, input, KEY,
+    get t() { return t; }, get frame() { return frameIdx; }, get target() { return target; },
+    get shown() { return target === null ? frameIdx - 1 : Math.floor(target / FRAME) - 1; },
+    get border() { return border; }, get irqsOn() { return irqsOn; }, missing,
+    runFrame, runUntil, restore, lastFrame: () => (target === null ? done[done.length - 1] : frameAt(Math.floor(target / FRAME) - 1)),
+    onBeep: f => beepers.push(f),
+  };
+}
+root.JPPage = { create, LINE, LINES, FRAME, KEY };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+window.JP_COST = {"seg":{"61e5>61f5":0,"61f5>6201":0,"6201>6201":0,"6201>6345":0,"6345>6351":59.1,"6351>61f5":0,"6351>6351":30.1,"6351>69c7":0,"69c7>6345":0,"69c7>6351":650.9,"69c7>69c7":0,"69c7>61f5":620.8},"call":{"#cell":128.9,"#char":324.7,"#row":103.9,"#rowbyte":99.2,"add_score":1293.5,"alien_ball":176.9,"alien_bouncer":112.7,"alien_chaser":1397.2,"alien_diver":2614.9,"alien_meteor":2589.7,"alien_scored":95.1,"alien_start":714.6,"bonus_sound":17895.2,"clear_colours":138479.7,"draw_alien":2814.3,"draw_level":63044.8,"draw_lives":3852.4,"draw_sprite_de":336.7,"empty_slot":813.1,"engine_sound":12340.7,"erase_sprite":229.7,"erase_sprite_de":2536.5,"explosion":1997.2,"fill":23018.2,"frame_tick":201.3,"game_over":1556197.6,"game_selection":300,"item_place":508.9,"jetman_flying":746.9,"laser":871.2,"laser_hits":773.7,"laser_sound":9823.1,"move_sprite_de":2796.4,"new_rocket":13925.5,"part_in_sound":40753.7,"pickup_sound":26341,"place_jetman":1728,"platform_test":872,"print_score_p1":643.4,"print_text":50993.6,"read_fire":4847.3,"read_thrust":563.1,"rocket_landing":1831,"rocket_on_pad":850.9,"rocket_part":2105.4,"rocket_takeoff":1991,"save_old":9.1,"screen_address":425.4,"sound_low":1149.3,"sound_rising":3834,"spawn_alien":876.7,"spawn_bonus":418.4,"start_level":6703.3,"start_sound":9.9,"swap_players":24212.9,"unflash_label":5834.2,"unpatch":404.4},"irq":1007,"irqN":{}};
+</script>
+<script type="application/json" id="jp-data">{"ram":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAABCgAQAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEdDQ0UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGCQ8flo8PGYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARzFV0EcyVdBFSMkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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","from":23296,"border":7,"tstates":0,"iff1":1,"rom":[{"from":0,"bytes":"868R///DyxEqXVwiX1wYQ8PyFf//////Kl1cfs19ANDNdAAY9////8NbM///////xSphXOXDnhb15Sp4XCMieFx8tSAD/TRAxdXNvwLRweHx+8nhbv11AO17PVzDxRb/////////9eUqsFx8tSAB6eHx7UUqXVwjIl1cfsn+IdD+Dcj+ENj+GD/YI/4WOAEjNyJdXMm/Uk7ESU5LRVmkUMlGzlBPSU7UU0NSRUVOpEFUVNJB1FRBwlZBTKRDT0TFVkHMTEXOU0nOQ0/TVEHOQVPOQUPTQVTOTM5FWNBJTtRTUdJTR85BQtNQRUXLSc5VU9JTVFKkQ0hSpE5P1EJJzg=="},{"from":580,"bytes":"wQ=="},{"from":15360,"bytes":"/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAABAQEBAAEAAAJCQAAAAAAAAkfiQkfiQAAAg+KD4KPggAYmQIECZGAAAQKBAqRDoAAAgQAAAAAAAABAgICAgEAAAgEBAQECAAAAAUCD4IFAAAAAgIPggIAAAAAAAACAgQAAAAAD4AAAAAAAAAABgYAAAAAgQIECAAADxGSlJiPAAAGCgICAg+AAA8QgI8QH4AADxCDAJCPAAACBgoSH4IAAB+QHwCQjwAADxAfEJCPAAAfgIECBAQAAA8QjxCQjwAADxCQj4CPAAAAAAQAAAQAAAAEAAAEBAgAAAECBAIBAAAAAA+AD4AAAAAEAgECBAAADxCBAgACAAAPEpWXkA8AAA8QkJ+QkIAAHxCfEJCfAAAPEJAQEI8AAB4REJCRHgAAH5AfEBAfgAAfkB8QEBAAAA8QkBOQjwAAEJCfkJCQgAAPggICAg+AAACAgJCQjwAAERIcEhEQgAAQEBAQEB+AABCZlpCQkIAAEJiUkpGQgAAPEJCQkI8AAB8QkJ8QEAAADxCQlJKPAAAfEJCfERCAAA8QDwCQjwAAP4QEBAQEAAAQkJCQkI8AABCQkJCJBgAAEJCQkJaJAAAQiQYGCRCAACCRCgQEBAAAH4ECBAgfgAADggICAgOAAAAQCAQCAQAAHAQEBAQcAAAEDhUEBAQAAAAAAAAAAD/ABwieCAgfgAAADgEPEQ8AAAgIDwiIjwAAAAcICAgHAAABAQ8REQ8AAAAOER4QDwAAAwQGBAQEAAAADxERDwEOABAQHhEREQAABAAMBAQOAAABAAEBAQkGAAgKDAwKCQAABAQEBAQDAAAAGhUVFRUAAAAeEREREQAAAA4REREOAAAAHhERHhAQAAAPEREPAQGAAAcICAgIAAAADhAOAR4AAAQOBAQEAwAAABEREREOAAAAEREKCgQAAAARFRUVCgAAABEKBAoRAAAAERERDwEOAAAfAgQIHwAAA4IMAgIDgAACAgICAgIAABwEAwQEHAAABQoAAAAAAA8QpmhoZlCPA=="}]}</script>
+<script>
+/* the page: the port on a virtual 48K clock, drawn each frame, the keyboard and the joystick */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+// a 48K's frame is 69,888 T-states of its 3.5 MHz clock
+const FRAME = JPPage.FRAME, FRAME_MS = 1000 * FRAME / 3500000;
+// the picture: the paper, 256 by 192, inside a border of 32 pixels
+const W = 320, H = 256, BX = 32, BY = 32;
+let data = null, rt = null, running = false;
+
+// --- drawing: the frame the clock finished last, the screen as the beam reached the paper
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+function draw(F) {
+  F = F || (rt && rt.lastFrame());
+  if (!F) return;
+  const d = img.data, s = F.screen, b = RGB[F.border & 7];
+  for (let o = 0; o < d.length; o += 4) { d[o] = b[0]; d[o + 1] = b[1]; d[o + 2] = b[2]; d[o + 3] = 255; }
+  for (let y = 0; y < 192; y++) {
+    const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2), at = 6144 + (y >> 3) * 32;
+    let o = ((y + BY) * W + BX) * 4;
+    for (let x = 0; x < 32; x++) {
+      const a = s[at + x], bright = (a >> 3) & 8;
+      let bits = s[row + x];
+      if ((a & 0x80) && F.flash) bits ^= 0xFF;
+      const ink = RGB[(a & 7) | bright], paper = RGB[((a >> 3) & 7) | bright];
+      for (let k = 7; k >= 0; k--, o += 4) { const c = (bits >> k) & 1 ? ink : paper; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// --- sound: the beeper's edges in each frame of 48K time, streamed to the site's model of it
+// (site/lib/ay.js, register 16) as each frame is shown; its frames are the 128's 70,908 T-states,
+// so each edge's T-state in the 48K's frame is scaled to the same place in it
+const sound = (function () {
+  let host = null, on = false, pending = new Map(), sent = 0;
+  const SCALE = SpectrumAY.FRAME_T / FRAME;
+  function attach() {
+    if (!rt) return;
+    pending.clear(); sent = rt.shown + 1;
+    rt.onBeep((v, t) => {
+      if (!on) return;
+      const f = Math.max(sent, Math.floor(t / FRAME));
+      let w = pending.get(f); if (!w) pending.set(f, w = []);
+      w.push(Math.max(0, Math.round((t - f * FRAME) * SCALE)), 16, v);
+    });
+  }
+  async function set(want) {
+    if (want && !on) { pending.clear(); sent = rt ? rt.shown + 1 : 0; }
+    on = want;
+    if (on && !host) {
+      try { host = await SpectrumAY.host({ gain: 0.5 }); }
+      catch (e) { on = false; say('No sound: ' + e.message); }
+    }
+    if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }
+    return on;
+  }
+  function frame() {
+    if (!on || !host || !rt) return;
+    const frames = [];
+    for (; sent <= rt.shown; sent++) { frames.push(pending.get(sent) || []); pending.delete(sent); }
+    if (frames.length) host.push(frames);
+  }
+  return { attach, set, frame, get on() { return on; } };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+
+// --- the loop: one frame of 48K time per frame of real time, at most ten a refresh; a key that
+// has come up is let go after each frame
+let acc = 0, last = 0;
+function boot() {
+  rt = JPPage.create({ data, cost: window.JP_COST });
+  sound.attach(); input();
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  let n = 0, F = null;
+  try {
+    const dt = Math.min(250, now - (last || now)); last = now;
+    acc += dt;
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; held.release(); }
+    if (n === 10) acc = 0;
+  } catch (e) { running = false; overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); return; }
+  if (n) draw(F);
+}
+
+// --- input: the arrow keys, Space and the joystick are the controls the game was set to on its
+// menu ($5CF3 bit 1): the keyboard's Z, X, Q, A and 6, or the Kempston stick; every other key is
+// the Spectrum's own
+const CODE = { Enter: 'ENTER', ShiftLeft: 'CAPS', ShiftRight: 'CAPS', AltRight: 'SYMBOL' };
+// the directions and fire as the pad's bits: 1 up, 2 down, 4 left, 8 right, 16 fire
+const DIR = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16, ControlLeft: 16 };
+const KEMPSTON = [[8, 1], [4, 2], [2, 4], [1, 8], [16, 16]];
+const KEYS = [[1, 'Q'], [2, '6'], [4, 'Z'], [8, 'X'], [16, 'A']];
+// A key is held for at least four frames of the game's time, and a key tapped in the list until the
+// game has looked at the controls since it went down as well (site/lib/play-controls.js, hold)
+const HOLD = 4;
+const held = PlayControls.hold({ clock: () => (rt ? rt.shown : null), least: () => HOLD, reads: () => rt.input.reads, change: input });
+let padBits = 0;
+function input() {
+  if (!rt) return;
+  let dir = padBits;
+  const keys = new Set();
+  for (const ks of held.values()) for (const k of ks) if (typeof k === 'number') dir |= k; else keys.add(k);
+  let joy = 0;
+  if (rt.M[0x5CF3] & 2) { for (const [b, k] of KEMPSTON) if (dir & b) joy |= k; }
+  else for (const [b, k] of KEYS) if (dir & b) keys.add(k);
+  rt.input.joy = joy;
+  rt.input.keys = keys;
+}
+function zxKey(e) {
+  const c = e.code;
+  if (/^Key[A-Z]$/.test(c)) return [c.slice(3)];
+  if (/^Digit[0-9]$/.test(c)) return [c.slice(-1)];
+  const k = CODE[c];
+  return k ? [].concat(k) : null;
+}
+function onKey(e, down) {
+  if (!running || e.metaKey) return;
+  const k = [];
+  if (DIR[e.code] !== undefined) k.push(DIR[e.code]);
+  else { const z = zxKey(e); if (z) k.push(...z); }
+  if (!k.length) return;
+  e.preventDefault();
+  if (down) held.down(e.code, k); else held.up(e.code);
+}
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => {
+  active = false; screen.classList.remove('pl-focus');
+  held.clear(c => c.startsWith('tap:'));
+  input();
+});
+document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keyup', e => { if (active) onKey(e, false); });
+// keys tapped in the list under the picture (site/lib/play-controls.js, keys)
+function press(name, mods) {
+  if (!running || !rt) return;
+  held.tap('tap:' + name, [name].concat(mods));
+}
+function lift(name) { held.up('tap:' + name); }
+PlayControls.keys($('pl-keys'), { down: press, up: lift });
+// the row of switches over the screen, full screen, the touch joystick and the keys to tap with it
+// (site/lib/play-controls.js)
+PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keyset'), pad: true,
+  onPad(bits) { padBits = bits; input(); } });
+
+// --- controls
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 20000); }
+function start() {
+  over.hidden = true;
+  boot();
+  running = true; last = 0; acc = 0;
+  screen.focus();
+}
+screen.addEventListener('click', () => { if (!running && data) start(); });
+// the CRT screen (site/lib/crt.js), on until the viewer switches it off
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });
+try {
+  data = JSON.parse(document.getElementById('jp-data').textContent);
+  overMsg.textContent = 'Jetpac from where its loader hands over: the menu, where 5 starts the game. Click, then use the keyboard.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+} catch (e) { overMsg.textContent = 'The game\'s data did not load: ' + e.message; }
+window.JPPlay = { get rt() { return rt; }, start };
+})();
+</script>
