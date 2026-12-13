@@ -1,4 +1,4 @@
-## next · 12 December 2026 · Skool Daze (ZX Spectrum) · air with Claude
+## 0.0.372 · 12 December 2026 · Skool Daze (ZX Spectrum) · air with Claude
 
 - A routine run on its own, to record its sound or to price its time,
   takes the registers its callers leave, not zeros. Skool Daze's bell
