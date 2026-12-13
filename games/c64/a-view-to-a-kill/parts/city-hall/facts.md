@@ -89,10 +89,11 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   icon, on-floor flag, colour, use code. Taking one is refused if the
   carried weight would reach `$65` (`$7D6A`).
 - USE jumps through 24 handlers (table `$7CA6`, a self-modified `JMP` at
-  `$7CA4`): buckets are filled at a tap and thrown to hold the fire back
+  `$7CA4`): buckets are filled at the vending machine in room 21 and thrown to hold the fire back
   (a 6-pass delay, `$84D6`); keys open doors between room pairs (`$7F47`,
   `$7F7C`); a tool forces doors and uses up an item (`$8287`); openers
-  reveal items (`$8200`); energy items set an energy byte that nothing
+  reveal items (`$8200`; keys 41 and 42 reveal none and write their room
+  number to stray addresses instead); energy items set an energy byte that nothing
   reads; exchange items turn into energy items in two rooms (`$83FA`).
 - Stacey follows only after item 21 is used in room 8 (`$7F00`). When she
   is in Bond's room, `show_stacey_text` (`$8990`) writes STACEY IS WITH
