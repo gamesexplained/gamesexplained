@@ -113,6 +113,22 @@ check(same, 'live() fed frames at T-state 0 gives render()\'s samples');
   live.render(out, out.length);
   check(out[200] - out[199] < -0.9 * A.BEEPER && Math.abs(out[199] - out[198]) < 0.01 * A.BEEPER, 'live() plays a write at its T-state in the frame');
 }
+// a 48K game's frame (#1066): live(rate, 69888) puts each write where scaling its T-state to the
+// 128K's frame of 70,908 puts it, so a page pushes the T-states the game made; so does the worklet
+{
+  const f48 = [[0, 16, 1, 3154, 16, 0, 40000, 16, 1, 69887, 16, 0], [100, 16, 1, 35000, 16, 0]];
+  const scaled = f48.map(f => f.map((x, i) => i % 3 ? x : x * A.FRAME_T / 69888));
+  const a = A.live(RATE, 69888), b = A.live(RATE), oa = new Float32Array(4000), ob = new Float32Array(4000);
+  a.push(f48); b.push(scaled); a.render(oa, 4000); b.render(ob, 4000);
+  check(oa.every((v, i) => v === ob[i]) && oa.some(v => v !== 0), 'live() given a 48K frame plays its writes where the 128K\'s frame puts them');
+  let Proc = null;
+  new Function('AudioWorkletProcessor', 'registerProcessor', 'sampleRate', A.worklet())(
+    class { constructor() { this.port = {}; } }, (name, c) => { Proc = c; }, RATE);
+  const p = new Proc({ processorOptions: { frame: 69888 } }), ow = new Float32Array(4000);
+  p.port.onmessage({ data: { frames: f48 } });
+  for (let i = 0; i < 4000; i += 128) p.process([], [[ow.subarray(i, Math.min(i + 128, 4000))]]);
+  check(ow.every((v, i) => v === oa[i]), 'the worklet takes the frame from host({ frame })');
+}
 // with more than most frames waiting, the oldest are applied at once
 {
   const live = A.live(RATE);

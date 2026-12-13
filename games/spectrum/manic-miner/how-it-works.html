@@ -1314,20 +1314,20 @@ function scene(mem, n, opts = {}) {
 }
 const hz = (count, turn) => CLOCK / (2 * (count || 256) * turn);
 
-// the beeper through the site's model (site/lib/ay.js): its frames are the 128's, so the times scale
+// the beeper through the site's model (site/lib/ay.js), told the 48K's frame so the times are the game's
 const Sound = (() => {
   let host = null, started = 0;
   return {
     async play(edges, T) {
       if (typeof root.SpectrumAY === 'undefined') throw new Error('the site\'s sound script (lib/ay.js) is missing');
       if (host) { try { host.ctx.close(); } catch (e) { /* already closed */ } host = null; }
-      host = await root.SpectrumAY.host({ gain: 0.5, most: Math.ceil(T / FRAME) + 100 });
+      host = await root.SpectrumAY.host({ gain: 0.5, most: Math.ceil(T / FRAME) + 100, frame: FRAME });
       await host.ctx.resume();
-      const SCALE = 70908 / FRAME, frames = [];
+      const frames = [];
       for (const [t, v] of edges) {
         const k = Math.floor(t / FRAME);
         while (frames.length <= k) frames.push([]);
-        frames[k].push(Math.round((t - k * FRAME) * SCALE), 16, v);
+        frames[k].push(t - k * FRAME, 16, v);
       }
       while (frames.length * FRAME < T) frames.push([]);
       frames.push([0, 16, 0]);
