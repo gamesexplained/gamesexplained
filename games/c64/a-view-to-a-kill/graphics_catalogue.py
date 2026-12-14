@@ -535,7 +535,7 @@ def catalogue():
         lambda m: sheet([block(m, 0x2461, 1, 4, fg=15, bg=0, mc=True, c1=8, c2=9),
                          glyph(m, 0x24CA, 15, 0, mc=True, c1=8, c2=9), glyph(m, 0x252A, 15, 0, mc=True, c1=8, c2=9)], 3), 4)
     add("mine", "mine-panel", "Status panel", 0x1D50, 0x1F17,
-        "Panel rows 0-10 as screen codes, with their colours at $BB01-$BCB7 (copied to colour RAM).",
+        "Panel rows 0-10 as screen codes, with their colours at $BB01-$BCB7 (copied to colour RAM). On the left, the game's logo, there only to look at. In the middle, the clock counting down from 90:00:00 ($1C20; its digits are written in play, so only the two colons show here) above the chooser: fire shows Bond's items and then the words RETURN, EXAMINE, USE, GET LIFT, WINCH UP, WINCH DOWN, PAUSE and ABORT between the two bars, the arrow marks the one picked, and RETURN closes it with nothing done. On the right, the GEIGER meter, which looks like a guide to the bomb and is none: its needle only rises as Bond goes right and up the map ($3000), wherever the bomb is and whether or not he found the Geiger counter in City Hall.",
         lambda m: text_screen(m, 0x1D50, 0xBB00, 11, 0x4800, 0, mc=True, c1=8, c2=9), 2)
     add("mine", "mine-map", "The mine", 0x8000, 0xBA97,
         "150 x 100 tiles, one byte each; each tile is 2 x 2 characters from the tile tables at $1200-$13FF.",
