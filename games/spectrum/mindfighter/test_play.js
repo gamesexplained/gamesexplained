@@ -16,6 +16,9 @@
 //    most in the turn that opens the icons and in SCRIPT's wait for a printer).
 // 3. The page's own keys from the engine's first instruction: the title answered, LOOK typed, the
 //    key click heard and the reply on the screen.
+// 4. The solution on the page (its walkthrough, mf-walk, typed by port/page/walk.js as the page types
+//    it) plays all four parts on the page's machine and reaches THE END; and each stage, played
+//    after the stages before it at once, as the page's button plays it, types every line it has.
 // Needs SkoolKit (its ROMs); with KIT_REQUIRE_TOOLS set, fails without it rather than skips.
 //   node games/spectrum/mindfighter/test_play.js
 const path = require('path');
@@ -32,8 +35,9 @@ globalThis.window = globalThis;                    // the page's scripts hand ov
 const PAGE = 'play.html', page = g.read(PAGE);
 const blocks = [...page.matchAll(/^\/\* (port\/\S+\.js) \*\/$/gm)].map(m => m[1]);
 for (const b of ['port/src/core.js', 'port/page/runtime.js']) if (!blocks.includes(b)) { console.log('FAIL: play.html has no ' + b); process.exit(1); }
-for (const b of blocks) g.run(PAGE, b, b === 'port/page/runtime.js' ? 'MFPage' : 'MFGroups');
-const { MFPage, MFPort } = globalThis;
+for (const b of ['port/page/walk.js']) if (!blocks.includes(b)) { console.log('FAIL: play.html has no ' + b); process.exit(1); }
+for (const b of blocks) g.run(PAGE, b, b === 'port/page/runtime.js' ? 'MFPage' : b === 'port/page/walk.js' ? 'MFWalk' : 'MFGroups');
+const { MFPage, MFPort, MFWalk } = globalThis;
 const cost = JSON.parse(/^window\.MF_COST = ([\s\S]*?);$/m.exec(page)[1]);
 const romEx = JSON.parse(/^window\.MF_ROM = ([\s\S]*?);$/m.exec(page)[1]);
 const data = JSON.parse(/<script type="application\/json" id="mf-data">([^<]*)<\/script>/.exec(page)[1]);
@@ -153,6 +157,37 @@ session('a position saved and the four parts loaded, 128K', 128, 'tape');
   if (!beeps) fail('the page\'s keys: no key click');
   if (text() === before) fail('the page\'s keys: LOOK changed nothing on the screen');
   else console.log('the page\'s keys: the title answered, LOOK typed with ' + beeps + ' edges of the key click, and the reply on the screen');
+}
+
+// --- 4. the solution
+{
+  const walk = JSON.parse(/<script type="application\/json" id="mf-walk">([^]*?)<\/script>/.exec(page)[1]);
+  const t0 = Date.now();
+  const rt = MFPage.create({ data, rom: MFPort.romFrom(romEx), cost, model: 128 });
+  MFWalk.attach(rt);
+  // each stage typed at the page's pace after the stages before it typed at once, on one machine:
+  // the same keys the page's buttons give, one stage after another
+  let f = 0, ok = true;
+  const PACE = /const PACE = (\{[^}]*\});/.exec(page);
+  const pace = PACE ? Function('return ' + PACE[1])() : null;
+  if (!pace) fail('the solution: play.html sets no PACE for the typist');
+  for (let i = 0; i < walk.length && ok; i++) {
+    const w = MFWalk.create(rt, MFWalk.groupsOf(walk, i, i + 1), i === walk.length - 1 ? pace : null);
+    const lines = new Set();
+    for (; f < 200000; f++) {
+      rt.runFrame();
+      if (!w.frame()) break;
+      if (w.now) lines.add(w.now.k + '.' + w.now.j);
+      if (rt.searching) { fail('the solution: stage ' + (i + 1) + ' made the tape look for ' + rt.searching); ok = false; break; }
+    }
+    const want = walk[i].groups.reduce((a, g) => a + g.cmds.length, 0);
+    if (w.failed) { fail('the solution: stage ' + (i + 1) + ', ' + walk[i].title + ': ' + w.failed); ok = false; }
+    else if (!w.done) { fail('the solution: stage ' + (i + 1) + ' did not finish in 200,000 frames'); ok = false; }
+    else if (lines.size !== want) { fail('the solution: stage ' + (i + 1) + ' typed ' + lines.size + ' of its ' + want + ' lines'); ok = false; }
+    if (i === walk.length - 1 && ok && !/They had won/.test(w.said)) { fail('the solution: the last stage ended without the win'); ok = false; }
+  }
+  if (rt.missing.size) fail('the solution: stretches with no cost: ' + [...rt.missing].join(' '));
+  if (ok) console.log('the solution: ' + walk.length + ' stages typed into the page\'s machine, all four parts, to THE END and the win (' + f + ' frames, ' + Math.round((Date.now() - t0) / 1000) + ' s)');
 }
 
 console.log(fails ? 'FAIL: ' + fails : 'ok');
