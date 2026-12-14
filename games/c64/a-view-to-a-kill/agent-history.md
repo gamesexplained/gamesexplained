@@ -109,3 +109,18 @@ pattern lets the match slide sideways. The
 scripts are kept outside the repository, with the contributor's project
 files; `test_mine_route.py` checks the published route's stops against
 the game's rules from the listing.
+
+The Graphics tab was added on 14 December 2026 as a catalogue: one row
+per graphic in each of the five programs, with its address range and a
+picture drawn from the listing's bytes by `graphics_catalogue.py`.
+Colours come from the code that sets them (the `LDA #`/`STA $D0xx`
+pairs and the routines' comments); where a colour comes per cell from a
+table, the sheet picks one and says so. May Day's mine colours are the
+ones seen in play, since the mine never sets them. The cassette release
+was decoded from its turbo blocks (pilot $61, sync $DE, a pulse over 400
+cycles a 1 bit; the kit's `tap.py` takes them for a page format and
+misreads them) and compared byte for byte: every graphic matches the
+disk's except City Hall's Bond, his detail sprites, the menu shapes, the
+font, the torch, the full bucket and the screen's gauge box, and the
+three ranges play rewrites before the snapshot (the gun barrel after the
+blood, the Paris map's arrows, the mine's animated characters).
