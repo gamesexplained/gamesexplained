@@ -603,7 +603,7 @@ def screen_html(part):
         return []
     img, cap, pins = SCREENS[part]
     w, h = png_size(os.path.join(HERE, img))
-    out = ['  <figure class="screen"><div class="shot"><img src="%s" width="%d" height="%d" alt="%s, with its parts numbered">' % (img, w * 2, h * 2, html.escape(cap))]
+    out = ['  <figure class="screen"><div class="scrshot"><img src="%s" width="%d" height="%d" alt="%s, with its parts numbered">' % (img, w * 2, h * 2, html.escape(cap))]
     for i, (x, y, name, _) in enumerate(pins, 1):
         out.append('    <span class="pin" style="left:%.1f%%;top:%.1f%%" title="%s">%d</span>' % (x, y, html.escape(name), i))
     out.append('  </div><figcaption>%s, with each part numbered.</figcaption></figure>' % html.escape(cap))
