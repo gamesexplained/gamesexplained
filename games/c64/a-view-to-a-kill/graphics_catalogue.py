@@ -566,6 +566,54 @@ def code(text):
     return re.sub(r"\$([0-9A-F]{2,4})\b", r"<code>$\1</code>", html.escape(text, quote=False))
 
 
+# A screen of each playable part as the player sees it, with its parts numbered: (picture in
+# reference/, caption, [(left %, top %, name, what it does)]). Positions are the centres of the
+# areas in the 384 x 272 frame.
+SCREENS = {
+    "paris": ("reference/paris-chase.png", "The chase in Paris", [
+        (15.6, 14.7, "Locator lamp", "Flashes and beeps, more often the closer May Day is: the gap is her distance across plus her distance down, divided by 16, plus 1 ($4A50)."),
+        (9.0, 32.4, "Altimeter", "May Day's height, starting at 900 and dropping one for every 21 of her steps ($5315). Below 060 she can be caught; at 000 she has landed and the chase is lost."),
+        (50.0, 25.0, "3D view", "The street ahead of the car, built from the map cells in front of it for its heading ($4600)."),
+        (40.0, 46.0, "Speed gauge", "A mark that moves along with the car's speed ($4500)."),
+        (68.0, 47.0, "Clock", "A time of day, starting at 10:18:00 and counting a second every 60 frames ($4170)."),
+        (93.0, 30.0, "Damage gauge", "Rises an eighth of a cell for each crash or roadblock ($4530). Crashes that take it to 40 lose the chase; roadblocks lose it at 47 ($49A0)."),
+        (50.0, 68.0, "Map", "The streets around the car, 13 rows of 40 cells ($5D52), with the police cars and May Day's parachute."),
+    ]),
+    "city-hall": ("reference/city-hall-tape.png", "City Hall, first room", [
+        (33.0, 34.0, "Room view", "The room Bond is in, drawn when he enters it."),
+        (33.0, 72.0, "Building", "The window of Bond's room is lit, and the windows of burning rooms blink ($6A20)."),
+        (61.0, 20.0, "Item window", "Fire opens it: three of Bond's items at a time, scrolling, and the arrow marks the one picked ($7A00)."),
+        (61.0, 31.0, "Word window", "Then the words: RETURN, DROP, SEARCH, USE, FOLLOW, STAY, GIVE and ABORT ($8000). RETURN closes it with nothing done."),
+        (71.0, 57.0, "Clock", "A time of day, starting at 10 00 00 and counting up a second every 60 frames ($6E40). Nothing reads it."),
+        (79.0, 66.0, "Energy", "Bond's figure, and Stacey's beside it while she is in his room. Each empties from the head down, a row about every 20 seconds ($8900), and nothing happens when it is empty."),
+        (86.5, 55.0, "Thermometer", "How hot Bond's room is ($69E0). A room catches fire at 15 ($954E): the one gauge here worth watching."),
+    ]),
+    "mine": ("reference/mine-play.png", "The mine", [
+        (6.0, 28.7, "Logo", "The game's logo, there only to look at."),
+        (31.0, 17.5, "Clock", "Counts down from 90:00:00, two hundredths a frame ($1C20). At zero the mine starts again from the beginning ($1B24)."),
+        (38.0, 33.0, "Chooser", "Fire shows Bond's items, then the words RETURN, EXAMINE, USE, GET LIFT, WINCH UP, WINCH DOWN, PAUSE and ABORT; the arrow marks the one picked ($2E80, $2D00)."),
+        (91.5, 28.0, "GEIGER meter", "Looks like a guide to the bomb and is none: the needle only rises as Bond goes right and up the map ($3000)."),
+        (50.0, 65.0, "Mine", "The part of the mine around Bond, scrolling as he moves."),
+    ]),
+}
+
+
+def screen_html(part):
+    if part not in SCREENS:
+        return []
+    img, cap, pins = SCREENS[part]
+    w, h = png_size(os.path.join(HERE, img))
+    out = ['  <figure class="screen"><div class="shot"><img src="%s" width="%d" height="%d" alt="%s, with its parts numbered">' % (img, w * 2, h * 2, html.escape(cap))]
+    for i, (x, y, name, _) in enumerate(pins, 1):
+        out.append('    <span class="pin" style="left:%.1f%%;top:%.1f%%" title="%s">%d</span>' % (x, y, html.escape(name), i))
+    out.append('  </div><figcaption>%s, with each part numbered.</figcaption></figure>' % html.escape(cap))
+    out.append('  <ol class="keys">')
+    for name_, (_, _, name, what) in zip(range(len(pins)), pins):
+        out.append('    <li><b>%s</b>: %s</li>' % (html.escape(name), code(what)))
+    out.append('  </ol>')
+    return out
+
+
 def write_page(rows):
     page = os.path.join(HERE, "graphics.html")
     text = open(page).read()
@@ -575,6 +623,7 @@ def write_page(rows):
         out.append('<section id="%s" data-part="%s">' % (part, part))
         n = len(rows[part])
         out.append('  <h2 class="t">%s</h2>' % PART_NAMES[part])
+        out.extend(screen_html(part))
         out.append('  <table class="t gfx">')
         out.append('    <tr><th>Graphic</th><th>Address</th><th>Picture</th></tr>')
         for r in rows[part]:
