@@ -74,23 +74,23 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1986 · Anco · Commodore 16</p>
   <h1>Bongo</h1>
-  <p class="sub">A ladder takes two bytes. So does a whole slide, however far Bongo has to go to reach the bottom.</p>
+  <p class="sub">A ladder takes two bytes, and so does a slide, however far it carries Bongo. That is how all six screens fit in 300 bytes.</p>
 </header>
 <main class="wrap">
-<p id="bg-load" hidden>The demonstrations need the shared scripts and the listing. They work on the built site.</p>
-<section id="pictures">
-<span id="picture-0"></span><span id="picture-1"></span><span id="picture-2"></span><span id="picture-3"></span><span id="picture-4"></span><span id="picture-5"></span>
-<p class="fig">01 · The picture editor</p>
-<h2 class="t">Six pictures in 300 bytes</h2>
-<p class="lede">Each picture has 25 slots. The blue squares show which cells the selected slot changes. Switch off the later objects to see the picture grow in the order the game draws it.</p>
+<p id="bg-load" hidden>The demonstrations on this page could not load.</p>
+<section id="screens">
+<span id="screen-0"></span><span id="screen-1"></span><span id="screen-2"></span><span id="screen-3"></span><span id="screen-4"></span><span id="screen-5"></span>
+<p class="fig">01 · The screens</p>
+<h2 class="t">Six screens in 300 bytes</h2>
+<p class="lede">Each screen is a list of 25 objects, two bytes each. Pick a slot to see, in blue, the squares that its object draws. Switch off Show later objects to watch the screen build up in the order that the game draws it.</p>
 <div class="plate">
 <div class="bg-controls">
 <div class="pick">
-  <button class="step" aria-label="Previous picture">‹</button>
-  <select id="level" aria-label="Picture"></select>
-  <button class="step" aria-label="Next picture">›</button>
+  <button class="step" aria-label="Previous screen">‹</button>
+  <select id="level" aria-label="Screen"></select>
+  <button class="step" aria-label="Next screen">›</button>
 </div>
-<canvas class="bg-view" id="picture" width="320" height="160" aria-label="Scenery on the chosen board with changes highlighted"></canvas>
+<canvas class="bg-view" id="picture" width="320" height="160" aria-label="Scenery on the chosen screen with changes highlighted"></canvas>
 <div class="bg-group">
 <label class="bg-range">Slot <input type="range" min="1" max="25" value="1" id="record"></label>
 <output id="ordinal" for="record"></output>
@@ -100,22 +100,22 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <p class="bg-result" id="object" aria-live="polite"></p>
 <p id="meaning"></p>
 </div>
-<p class="cap">The four floors of the playing field, numbered from zero at the top. Column zero is one cell in from the left. The game adds the score panel, moving targets, and water separately.</p>
+<p class="cap">The playing field has four floors, numbered from 0 at the top. Column 0 is one square in from the left edge. The game draws the score panel, the diamonds and letters, and the water separately.</p>
 </div>
-<p>Picture 0 starts with a ladder against the left wall. Its first byte is <code>$58</code>. The 8 selects the ladder script at <code>$1399</code>. The 5 sends the drawing loop back for another five rungs after the first. That gives Bongo a ladder six rows tall.</p>
-<p>The second byte gives the position. Its top two bits choose a starting row from <code>$1188</code>. The lower six move the drawing point across the floor. Both are zero here. The script takes care of stepping down to the first rung.</p>
-<p>Two objects can ask for the same space. The test at <code>$0441</code> can keep a tile that is there already. A long object near the edge can also run out of room. The highlights count the cells that actually change.</p>
+<p>Screen 0 starts with a ladder against the left wall, and its first byte, <code>$58</code>, holds two numbers. The low digit, 8, picks the ladder’s drawing script, <code>ladderScript</code>. The high digit, 5, tells the drawing loop to repeat five more times after the first rung, which makes a ladder six rows tall.</p>
+<p>The second byte gives the position. Its top two bits pick the floor, from the row numbers in <code>floorRows</code>, and its lower six bits give the column. Both are 0 for this ladder. The ladder’s script then steps down from the floor to draw the first rung.</p>
+<p>Two objects can claim the same square. When they do, <code>tryTile</code> can keep the tile that is already there, so a later object does not always cover an earlier one. A long object near the edge of the field can also run out of room. That is why the count under the view shows only the squares that actually change.</p>
 </section>
 <section id="designer">
-<p class="fig">02 · Building a picture</p>
+<p class="fig">02 · The designer</p>
 <h2 class="t">How to move a ladder</h2>
 <div class="bg-pair">
-<figure><img src="reference/choose.png" alt="The six commands across the top of picture zero"><figcaption class="cap">The picture itself sits under the menu. Play Game starts a turn.</figcaption></figure>
-<figure><img src="reference/next.png" alt="The second picture in the designer"><figcaption class="cap">Next Pic brings up picture 1. Its spring sits on the left.</figcaption></figure>
+<figure><img src="reference/choose.png" alt="The six commands across the top of screen zero"><figcaption class="cap">The designer shows the screen you are editing under its six commands. Play Game starts a game.</figcaption></figure>
+<figure><img src="reference/next.png" alt="The second screen in the designer"><figcaption class="cap">Next Pic brings up the next screen, here screen 1, with its spring on the left.</figcaption></figure>
 </div>
-<p>Left and right on the keyboard select a command. In Put Obj., F1 advances to the next object and Shift with F1 goes back. The selected object flashes. The joystick moves the object between floors and along them.</p>
-<p>With fire held down, left and right change the object. Up and down change its length. Space removes it. The editor <a href="discoveries.html#survivors">protects the four letters</a> at the end of the list. Play Opt has its own screen number for starting a game.</p>
-<p class="cap">The editor selects a pair at <code>$2EAC</code>, changes its kind at <code>$2F3F</code>, and changes its size at <code>$2FBE</code>. The <a href="https://plus4world.com/dl/covers/b/bongo_anco_back.gif">Anco instructions</a> describe building a screen.</p>
+<p>The designer’s menu calls each screen a Pic: Next Pic steps through the six screens, and Erase Pic clears one. The cursor keys left and right choose a command. In Put Obj., F1 selects the next object on the screen, and Shift with F1 selects the one before. The selected object flashes, and the joystick moves it along a floor or between floors.</p>
+<p>Holding fire changes the object itself: left and right turn it into another kind of object, and up and down change its length. Space deletes it, except for the four letters at the end of the list, which the designer <a href="discoveries.html#survivors">always keeps</a>. Play Opt then sets the screen that a game starts on.</p>
+<p class="cap">The designer’s routines are <code>editPair</code>, <code>changeKind</code>, and <code>resize</code>. <a href="https://plus4world.com/dl/covers/b/bongo_anco_back.gif">Anco’s instructions</a> take you through building a screen step by step.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -189,16 +189,16 @@ const names = ['Empty','Post','Slide to the right','Slide to the left','Jump rig
       'This pair reserves a slot without drawing anything.';
   }
   pos.oninput = id('rest').onchange = show;
-  const initial = Math.max(0, ['#picture-0','#picture-1','#picture-2','#picture-3','#picture-4','#picture-5'].indexOf(location.hash));
-  picker('level',Array.from({length:6},(_,i)=>'Picture '+i+'  ·  '+hex(0x1d31+i*50,4)),initial,p=>{
+  const initial = Math.max(0, ['#screen-0','#screen-1','#screen-2','#screen-3','#screen-4','#screen-5'].indexOf(location.hash));
+  picker('level',Array.from({length:6},(_,i)=>'Screen '+i+'  ·  '+hex(0x1d31+i*50,4)),initial,p=>{
     if (current !== null && p !== current && location.protocol !== 'file:') {
-      history.replaceState(null,'','#picture-'+p);
+      history.replaceState(null,'','#screen-'+p);
     }
     current=p;
     show();
   });
   window.onhashchange = () => {
-    if (/^#picture-[0-5]$/.test(location.hash)) {
+    if (/^#screen-[0-5]$/.test(location.hash)) {
       id('level').selectedIndex = Number(location.hash.slice(-1));
       id('level').onchange();
     }
