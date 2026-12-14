@@ -24,7 +24,7 @@ its usage with `-h`, and every JavaScript file's header is its manual.
 | `machine` | `60-verify`, "Unreachable"; `70-minisite`, Play | `kit/spectrum/machine.js` ("The machine", below) |
 | `lockstep` | `70-minisite`, Play (`play.md`) | `kit/spectrum/lockstep.js`: `standIn` and `irqBytes`; a wait for the display is a `HALT`. A random number made from the refresh register goes through `readsR`, and the bytes a generator reads as it walks through all of memory go through `readsAt`, because the stack's bytes among them are never compared and no port keeps them |
 | `frame` | `10-orient`, step 3; `70-minisite`, "One frame, rebuilt from memory" | the screen is one bitmap and its attributes at `$4000`, the same for the whole frame: `Spectrum.drawScreen` in `site/lib/spectrum.js` draws it from memory, and `python3 kit/spectrum/frame.py test` holds that drawing to ZEsarUX's picture, in both FLASH phases. A game that changes the border or the attributes as the beam passes has no frame recorder yet |
-| `sound` | `70-minisite`, "The sound" | `site/lib/ay.js` ("The sound", below); a Play tab hands it its game's writes with `SpectrumAY.host` and `push` |
+| `sound` | `70-minisite`, "The sound" | `site/lib/ay.js` ("The sound", below); a Play tab hands it its game's writes with `SpectrumAY.host` and `push`, each at its T-state in the game's frame: a 48K game passes `SpectrumAY.host({ frame: 69888 })`, and the model puts its T-states in place in the 128's frame of 70,908 |
 | `fixes` | `60-verify`, the checker's corrections | no live disassembler takes them: correct the control file by address, matched on the old text, then export it and build the listing again (`symbols_export.py --ctl`, `listing.py`) |
 | `page` | `70-minisite`, "Building it" | `site/lib/spectrum.js` (`Spectrum.load`, `drawScreen`, `drawCharset`), `site/lib/ay.js`; a game on tape also loads live on How it works ("The tape load", below) |
 
@@ -57,18 +57,22 @@ page's recording to it. Check a stretch against the emulator: ZEsarUX's
 played (`tool-zesarux`). Say in the caption that the page plays the
 game's own driver's writes.
 
-The model has no envelope yet (registers 11 to 13, and bit 4 of a
-volume): a recording that uses it plays wrong. The beeper is a level for
+The envelope (registers 11 to 13, and bit 4 of a volume) follows the
+chip's data manual and has not been measured against an emulator, so
+check a tune that uses it against ZEsarUX before saying it plays as the
+128 did. The beeper is a level for
 each call, so a tune made by toggling the speaker inside a timing loop
 needs the times of its edges, which no shared script plays yet.
 
 ## The tape load
 
 A game that came on tape loads live on How it works, in a section of
-its own after "The game": a 48K Spectrum switched on a moment before
-types `LOAD ""` and plays the start of the tape, with its sound and the
-border's stripes in step, because readers remember the noise and the
-stripes as much as the loading picture.
+its own: the first, when "The game" is on the Overview tab
+(`70-minisite/overview.md`), and otherwise the one after it. A 48K
+Spectrum switched on a moment before types `LOAD ""` and plays the start
+of the tape, with its sound and the border's stripes in step, because
+readers remember the noise and the stripes as much as the loading
+picture.
 
 The page carries the tape only up to a cut before the game's code,
 because the whole tape is the game (AGENTS.md, "No binaries, ever"):
@@ -102,3 +106,14 @@ it, the next thing a reader wants after the load
 finds the page, holds it to the hashes the builder stored, and checks
 the link. A tape that loads only on the 128 takes
 `--model 128`: the 128 starts at its menu and takes Tape Loader.
+
+A test that needs the game in the state its own loader leaves it in
+(a crash in play on the 128, a loader's checks) loads the whole tape with
+`loadWhole()` from `kit/spectrum/tapeload.js`, rather than writing a
+harness: it plays every kind of TZX block, which a hand-made harness
+easily drops, and returns the machine to run on from there.
+
+```
+const { loadWhole } = require('./kit/spectrum/tapeload.js');
+const { m } = loadWhole('work/<tape>.tzx', { model: 128 });
+```

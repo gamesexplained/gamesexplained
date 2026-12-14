@@ -78,55 +78,55 @@ table.rd-tab td.rd-n{text-align:right;font-family:var(--fm)}
     <div class="rd-ctl"><button type="button" id="rd-overbtn" aria-pressed="false">Show what each tile is</button></div>
     <div class="rd-key" id="rd-key" hidden></div>
     <p class="cap">Drawn by the site's C64 renderer from the same frame. The overlay takes each tile's code from the screen and looks it up the way <code>$4081</code> does, with the eight codes of graphics set 0 from <code>$185B</code>.</p></div>
-  <p>The room is made of characters, and the game decides what each one is by its code alone. Eight codes in zero page (<code>$38</code>-<code>$3F</code>, copied from <code>$185B</code> for each graphics set) mark where each kind begins: background first, then ladders, deadly tiles, scenery that stands in front of Rick, platforms, springy floors (<a href="discoveries.html#trampoline">Discoveries</a>), ordinary floors and walls, and the tops of ladders. <code>$4081</code> turns those eight numbers into a table of 256 flags at <code>$0600</code>, and every collision test reads it. The tile graphics only have to be kept in that order.</p>
+  <p>The room is made of characters, and the game decides what each one is by its code alone. Eight codes in zero page (<code>$38</code>-<code>$3F</code>, copied from <code>$185B</code> for each graphics set) mark where each kind begins: background first, then ladders, deadly tiles, scenery that stands in front of Rick, platforms, springy floors (<a href="discoveries.html#trampoline">Discoveries</a>), ordinary floors and walls, and the tops of ladders. <code>tile_props</code> turns those eight numbers into a table of 256 flags at <code>$0600</code>, and every collision test reads it. The tile graphics only have to be kept in that order.</p>
 </section>
 
 <section>
   <p class="fig">03 · The beat</p>
   <h2 class="t">The game takes a step every second frame</h2>
-  <p>A PAL C64 draws 50 frames a second, and Rick Dangerous works to two beats. The picture is kept by the raster interrupt (<code>$3A0D</code>), which the video chip calls at chosen lines of every frame. The game is played by the main loop (<code>$0A0A</code>), outside any interrupt. The loop waits until the frame counter that the interrupt counts up (<code>$07</code>) is even, then takes one step of play. So Rick, the enemies and the traps move 25 times a second, while the sprites, the colours and the sound are kept up 50 times a second.</p>
-  <p>The interrupt works down a short list of handlers (<code>$3B9D</code>). Each handler has its own raster line in a table (<code>$3BD7</code>), and before it returns the interrupt sets the line of the next one. The list is picked again every frame: with more objects in view than sprites, one or two handlers go in the middle, at lines that follow the objects, and during a scroll two other handlers take over.</p>
+  <p>A PAL C64 draws 50 frames a second, and Rick Dangerous works to two beats. The picture is kept by the raster interrupt (<code>$3A0D</code>), which the video chip calls at chosen lines of every frame. The game is played by the main loop (<code>main_loop</code>), outside any interrupt. The loop waits until the frame counter that the interrupt counts up (<code>$07</code>) is even, then takes one step of play. So Rick, the enemies and the traps move 25 times a second, while the sprites, the colours and the sound are kept up 50 times a second.</p>
+  <p>The interrupt works down a short list of handlers (<code>$3B9D</code>). Each handler has its own raster line in a table (<code>raster_lines</code>), and before it returns the interrupt sets the line of the next one. The list is picked again every frame: with more objects in view than sprites, one or two handlers go in the middle, at lines that follow the objects, and during a scroll two other handlers take over.</p>
   <div class="plate"><div class="rd-stack" style="max-width:576px"><canvas id="rd-beat"></canvas></div>
     <div class="rd-ctl" id="rd-beatbtn"></div>
     <table class="rd-tab" id="rd-beattab" style="margin-top:12px"></table>
     <p class="cap">The recorded frame from section 02, with the lines at which each handler of the chosen list runs. The lists and the lines are read from the listing (<code>$3B9D</code>, <code>$3BA7</code>, <code>$3BD7</code>). The two lines marked "follows the objects" are put where the bottoms of the second and fourth sprite in height order fall, so they move every frame; here they are drawn at an example height.</p></div>
-  <p>One step calls, in order, Rick's move (<code>$0B2A</code>), the exits and the scroll (<code>$186F</code>, <code>$3018</code>), every object (<code>$1990</code>), the bullet, the dynamite, the room bonus, the panel's sprites, the masked sprite images (<code>$0F83</code>) and the panel. The step never waits for the beam. 141 steps take 284 frames.</p>
+  <p>One step calls, in order, Rick's move (<code>$0B2A</code>), the exits and the scroll (<code>$186F</code>, <code>$3018</code>), every object (<code>$1990</code>), the bullet, the dynamite, the room bonus, the panel's sprites, the masked sprite images (<code>draw_sprites</code>) and the panel. The step never waits for the beam. 141 steps take 284 frames.</p>
 </section>
 
 <section id="move">
   <p class="fig">04 · Rick on his feet</p>
   <h2 class="t">Rick jumps 33 pixels high, in eleven steps</h2>
   <p>Rick's vertical speed is kept in whole pixels and 256ths of a pixel (<code>$39B5</code>, <code>$39A9</code>). Each step adds the speed to his height and then half a pixel to the speed, up to eight pixels a step (<code>$0B82</code>). A jump sets the speed to 5½ pixels upwards (<code>$0D2D</code>). Eleven steps later the speed has run out and he is 33 pixels up.</p>
-  <p>Walking is two pixels a step to the left or right, with no run-up and no slowing down (<code>$0E64</code>). The stick is read again every step, in the air as on the ground, so a jump can be steered or turned round in mid-flight.</p>
+  <p>Walking is two pixels a step to the left or right, with no run-up and no slowing down (<code>stick_dispatch</code>). The stick is read again every step, in the air as on the ground, so a jump can be steered or turned round in mid-flight.</p>
   <div class="plate"><canvas id="rd-move" class="rd-wide"></canvas>
     <div class="rd-ctl" id="rd-movebtn"></div>
     <div class="rd-out" id="rd-moveout"></div>
     <p class="cap">Rick's height at each step, from left to right, the numbers counting steps; yellow in the air, green on the floor. Drawn by <code>rickStep</code>, a port of <code>$0B2A</code> and <code>$0C92</code> for open ground.</p></div>
-  <p>Before each move the game tests the tiles at the new place (<code>$3F04</code>). A move that runs into a solid tile is tried again without its sideways part, so Rick slides down a wall rather than sticking to it. Rising into a ceiling turns the speed into a fall of half a pixel a step. Falling onto a floor lands him: his height is put back on the row of tiles (<code>$0C20</code>) and his speed set to one pixel down. On the next step that pixel is blocked again, so a Rick standing still is landing on the floor 25 times a second. One kind of floor does not land him at all: "Springy floor" above shows it (<a href="discoveries.html#trampoline">Discoveries</a>).</p>
+  <p>Before each move the game tests the tiles at the new place (<code>tile_test</code>). A move that runs into a solid tile is tried again without its sideways part, so Rick slides down a wall rather than sticking to it. Rising into a ceiling turns the speed into a fall of half a pixel a step. Falling onto a floor lands him: his height is put back on the row of tiles (<code>$0C20</code>) and his speed set to one pixel down. On the next step that pixel is blocked again, so a Rick standing still is landing on the floor 25 times a second. One kind of floor does not land him at all: "Springy floor" above shows it (<a href="discoveries.html#trampoline">Discoveries</a>).</p>
 </section>
 
 <section>
   <p class="fig">05 · The rooms</p>
   <h2 class="t">Each level is one tall map</h2>
   <p>A level is a column of map rows, eight bytes each, from <code>$9200</code> to <code>$A5BF</code>. Each byte is the number of a block, and each of the 256 blocks at <code>$8200</code> is four rows of four tiles. So a map row is 32 tiles across, the width of the play area, and four tiles deep. The screen shows six map rows; when Rick climbs near the top or the bottom, the view scrolls two map rows (64 pixels) as eight shifts of one row (<code>$3018</code>, <code>$30A3</code>), each drawn on a hidden screen (section 06).</p>
-  <p>The Maps tab draws all four levels from these bytes. Levels 1 and 2 use one tile set and levels 3 and 4 another; <code>$1911</code> swaps them, exchanging 2 KB of graphics between <code>$7000</code> and the RAM under the I/O chips.</p>
+  <p>The Maps tab draws all four levels from these bytes. Levels 1 and 2 use one tile set and levels 3 and 4 another; <code>swap_tiles</code> swaps them, exchanging 2 KB of graphics between <code>$7000</code> and the RAM under the I/O chips.</p>
 </section>
 
 <section>
   <p class="fig">06 · The scroll</p>
   <h2 class="t">The scroll is drawn on a hidden screen</h2>
-  <p>When Rick climbs near the top of the screen (his height under <code>$60</code>) or drops near the bottom (<code>$CC</code> and over), play stops for a third of a second while the view moves two map rows, 64 pixels (<code>$3018</code>, <code>$30A3</code>). The game keeps two screens, at <code>$C000</code> and <code>$C400</code>. While the video chip shows one, the main program copies the play area into the other one row of tiles further on, with the next row of the map coming in at the edge (<code>$3132</code>). The raster interrupt then points the chip at the new screen (<code>$3AE8</code>), and the two change places. Eight shifts of eight pixels take sixteen frames.</p>
+  <p>When Rick climbs near the top of the screen (his height under <code>$60</code>) or drops near the bottom (<code>$CC</code> and over), play stops for a third of a second while the view moves two map rows, 64 pixels (<code>$3018</code>, <code>$30A3</code>). The game keeps two screens, at <code>$C000</code> and <code>$C400</code>. While the video chip shows one, the main program copies the play area into the other one row of tiles further on, with the next row of the map coming in at the edge (<code>shift_down_top</code>). The raster interrupt then points the chip at the new screen (<code>$3AE8</code>), and the two change places. Eight shifts of eight pixels take sixteen frames.</p>
   <div class="plate"><div class="rd-pair"><figure class="rd-fig"><figcaption id="rd-scrA"></figcaption><canvas id="rd-scroll0" class="rd-wide"></canvas></figure><figure class="rd-fig"><figcaption id="rd-scrB"></figcaption><canvas id="rd-scroll1" class="rd-wide"></canvas></figure></div>
     <div class="rd-ctl"><button type="button" id="rd-sprev">◀</button><button type="button" id="rd-snext">▶</button><button type="button" id="rd-splay">Play</button><span id="rd-sframe"></span></div>
     <div class="rd-out" id="rd-sout"></div>
     <p class="cap">The first rooms of South America scrolling up, drawn from the map. Each frame's screen and job come from the tables the scroll's raster handler reads (<code>$3AE0</code>, <code>$3AE4</code>, <code>$3AE8</code>) with the frame count <code>$15</code> running from 15 down to 0.</p></div>
-  <p>The colour RAM cannot be kept twice: the chip has only one. Its rows are copied one row on from the raster handler at the bottom of the screen, as the screens swap (<code>$32B0</code>, <code>$34C6</code>). In the frames between, the objects move eight pixels to keep up (<code>$3E55</code>).</p>
+  <p>The colour RAM cannot be kept twice: the chip has only one. Its rows are copied one row on from the raster handler at the bottom of the screen, as the screens swap (<code>$32B0</code>, <code>$34C6</code>). In the frames between, the objects move eight pixels to keep up (<code>objects_down8</code>).</p>
 </section>
 
 <section>
   <p class="fig">07 · Traps</p>
   <h2 class="t">Every trap says what sets it off</h2>
-  <p>Each object in a room has a record of five bytes in the object lists (<code>$A5C0</code>): where it is, its type, and a byte of flags. For a trap, four of the flags say what sets it off: Rick walking into its zone, the stick, a bullet, or an explosion (<code>$1A72</code>). One more makes it deadly to touch while it moves and another while it waits, and one pays 1000 points and removes it when its movement ends.</p>
+  <p>Each object in a room has a record of five bytes in the object lists (<code>object_lists</code>): where it is, its type, and a byte of flags. For a trap, four of the flags say what sets it off: Rick walking into its zone, the stick, a bullet, or an explosion (<code>$1A72</code>). One more makes it deadly to touch while it moves and another while it waits, and one pays 1000 points and removes it when its movement ends.</p>
   <div class="plate"><table class="rd-tab" id="rd-traps"></table>
     <p class="cap">Counted by this page from the object lists in the listing: the records of types 24 to 70, the traps, in the rooms of each level.</p></div>
   <p>That is why the manual warns that the gun is often a trigger rather than a weapon. A trap with only the bullet flag goes off at nothing but a shot.</p>
@@ -139,16 +139,16 @@ table.rd-tab td.rd-n{text-align:right;font-family:var(--fm)}
   <div class="plate"><div class="rd-stack"><canvas id="rd-boulder"></canvas></div>
     <div class="rd-ctl"><button type="button" id="rd-bplay">Set it off</button></div>
     <div class="rd-out" id="rd-bout"></div>
-    <p class="cap">The recorded frame of the first room, with the path of trap type 42 from where the game had placed it in that frame (object 5). Drawn by <code>trapRun</code>, a port of <code>$1ACF</code>.</p></div>
+    <p class="cap">The recorded frame of the first room, with the path of trap type 42 from where the game had placed it in that frame (object 5). Drawn by <code>trapRun</code>, a port of <code>trap_run</code>.</p></div>
   <p>The boulder of the manual's drawing is type 42 (<code>$44B6</code>). It waits at the far left of the first room, level with Rick, drawn with the blank frame <code>$AB</code>, until he walks into its zone. Its script has nine records: right for 96 steps at two pixels a step, a drop, back to the left, another drop. The boulder never finishes it. On the seventh record, its third drop, it reaches the bottom of the 320 lines an object can be in, and that ends the script.</p>
-  <p>The enemies have no scripts. Their handler (<code>$11AB</code>) walks each one two pixels a step towards Rick's column, takes a ladder when Rick is above or below it, lets it fall where there is no floor and turns it at walls. The stick stuns an enemy for 25 steps; a bullet or an explosion kills it for 50 points.</p>
+  <p>The enemies have no scripts. Their handler (<code>enemy_step</code>) walks each one two pixels a step towards Rick's column, takes a ladder when Rick is above or below it, lets it fall where there is no floor and turns it at walls. The stick stuns an enemy for 25 steps; a bullet or an explosion kills it for 50 points.</p>
 </section>
 
 <section>
   <p class="fig">09 · Sprites</p>
   <h2 class="t">Rick walks behind the scenery</h2>
-  <p>A C64 sprite can be set behind the background, but then it is behind every foreground pixel on the screen at once, and Rick has to pass behind some tiles and in front of others. So Rick Dangerous builds his picture again every frame (<code>$0F83</code>): it takes his 64-byte frame and ANDs it with a mask made from the tiles behind him (<code>$1052</code>), clearing every pixel where a tile of the "in front" kind stands. The dynamite and up to three enemies get the same treatment. The finished pictures go into one of two sets of buffers, <code>$C800</code> or <code>$CA00</code>, by turns, so the video chip never shows a half-drawn one.</p>
-  <p>The bullet is not a sprite at all: <code>$2ABA</code> writes a character into the screen, keeping the one it covers, and moves it eight pixels a step.</p>
+  <p>A C64 sprite can be set behind the background, but then it is behind every foreground pixel on the screen at once, and Rick has to pass behind some tiles and in front of others. So Rick Dangerous builds his picture again every frame (<code>draw_sprites</code>): it takes his 64-byte frame and ANDs it with a mask made from the tiles behind him (<code>build_mask</code>), clearing every pixel where a tile of the "in front" kind stands. The dynamite and up to three enemies get the same treatment. The finished pictures go into one of two sets of buffers, <code>$C800</code> or <code>$CA00</code>, by turns, so the video chip never shows a half-drawn one.</p>
+  <p>The bullet is not a sprite at all: <code>bullet_move</code> writes a character into the screen, keeping the one it covers, and moves it eight pixels a step.</p>
 </section>
 
 <section id="sprites">
@@ -164,7 +164,7 @@ table.rd-tab td.rd-n{text-align:right;font-family:var(--fm)}
 <section>
   <p class="fig">11 · Music</p>
   <h2 class="t">Music: seven tunes by Dave Pridmore</h2>
-  <p>A tune plays on each story screen before a level, on the ending, on the title and Hall of Fame, and on GAME OVER. None plays during play: while a tune runs, the sound effects and Rick's footsteps are silent (<code>$4F86</code>).</p>
+  <p>A tune plays on each story screen before a level, on the ending, on the title and Hall of Fame, and on GAME OVER. None plays during play: while a tune runs, the sound effects and Rick's footsteps are silent (<code>audio_frame</code>).</p>
   <div class="plate"><div id="rd-music"></div>
     <p class="cap">The game's own music player, its code (<code>$5042</code>-<code>$5730</code>) and the tunes' data (<code>$5732</code>-<code>$5F8D</code>) as the listing holds them, run once a frame in this page, through the site's model of the SID. The tunes do not use the filter.</p></div>
   <p>Each tune has a header of three addresses at <code>$5732</code>, one track list a voice. A track list is a run of pattern numbers with a few commands mixed in (transpose, repeat, change an instrument); a pattern is notes and their lengths, rests, and changes of instrument, arpeggio and slide. Tunes 5 and 6 leave voice 3 alone.</p>

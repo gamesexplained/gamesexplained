@@ -222,6 +222,24 @@
       keep(false);
     }
     function measure(){ if(tabs) root.style.setProperty('--tabs-h',tabs.offsetHeight+'px'); }
+    // A game's screen, which its page marks data-nav-clear (PlayControls marks a Play tab's), is never
+    // under the Contents button: the button steps aside while a screen is in the corner of the window it
+    // sits in (#1063)
+    var aside=new Map(), io=null;
+    function corner(){
+      if(io) io.disconnect();
+      if(!window.IntersectionObserver) return;
+      var r=btn.getBoundingClientRect(), w=r.width?r.right+8:200, h=r.height?innerHeight-r.top+8:70;
+      io=new IntersectionObserver(function(es){
+        es.forEach(function(e){ aside.set(e.target,e.isIntersecting); });
+        var on=false; aside.forEach(function(v){ on=on||v; });
+        root.classList.toggle('pagenav-aside',on);
+      },{rootMargin:-Math.max(0,innerHeight-h)+'px '+-Math.max(0,innerWidth-w)+'px 0px 0px'});
+      aside.forEach(function(v,el){ io.observe(el); });
+    }
+    function clearOf(){
+      [].forEach.call(document.querySelectorAll('[data-nav-clear]'),function(el){ if(!aside.has(el)){ aside.set(el,false); if(io) io.observe(el); } });
+    }
     function collect(){
       links=[].slice.call(list.querySelectorAll('a'));
       secs=links.map(function(a){ return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
@@ -292,11 +310,11 @@
       cvT=setTimeout(function(){ cv(false); requestAnimationFrame(function(){ requestAnimationFrame(function(){ cv(true); }); }); },300);
     }
     var H2=document.getElementsByTagName('h2'), SEC=document.getElementsByTagName('section'), count=-1, soon=0;
-    function watch(){ soon=0; var n=H2.length+SEC.length; if(n!==count){ count=n; grow(); if(wide) again(); } }
+    function watch(){ soon=0; clearOf(); var n=H2.length+SEC.length; if(n!==count){ count=n; grow(); if(wide) again(); } }
     new MutationObserver(function(){ if(!soon) soon=setTimeout(watch,200); }).observe(document.body,{childList:true,subtree:true});
     addEventListener('scroll',function(){ if(!busy){ busy=true; requestAnimationFrame(spy); } },{passive:true});
-    addEventListener('resize',function(){ measure(); cur=-2; spy(); if(wide&&innerWidth!==wide) again(); });
-    collect(); watch(); measure(); spy();
+    addEventListener('resize',function(){ measure(); cur=-2; spy(); corner(); if(wide&&innerWidth!==wide) again(); });
+    collect(); watch(); measure(); spy(); corner();
     if(window.CSS&&CSS.supports('content-visibility','auto')&&CSS.supports('overflow-clip-margin','1px')){
       var quiet=0, give=0, still=new MutationObserver(function(){ clearTimeout(quiet); quiet=setTimeout(begin,400); });
       var begin=function(){ still.disconnect(); clearTimeout(quiet); clearTimeout(give); if(!wide&&!document.getElementById('ge-meta')) cv(true); };
@@ -307,9 +325,10 @@
       if(document.readyState==='complete') start(); else addEventListener('load',start);
     }
   })();
-  if(document.body.dataset.nolink||document.querySelector('.gametabs[data-nolink]')) return;   /* a game with no listing has no Source page */
+  var linked=function(){ document.documentElement.classList.add('ge-linked'); };   /* site.css: from here a chip that is no link is light */
+  if(document.body.dataset.nolink||document.querySelector('.gametabs[data-nolink]')){ linked(); return; }   /* a game with no listing has no Source page */
   document.querySelectorAll('code').forEach(function(c){
-    if(c.closest('a')||c.closest('pre')||c.children.length) return;
+    if(c.closest('a')||c.closest('pre')||c.children.length||c.hasAttribute('data-nolink')) return;   /* data-nolink: a value, not an address */
     var t=c.textContent, m=/^\$([0-9A-Fa-f]{4,5})$/.exec(t.trim());
     if(!m) return;
     var d=c.closest('[data-part]'), page=d?(d.dataset.part?'source-'+d.dataset.part+'.html':''):'source.html';
@@ -319,4 +338,5 @@
     a.dataset.auto='';   /* not in the source: the page editor leaves it out of what it saves */
     c.textContent=''; c.appendChild(a);
   });
+  linked();
 })();

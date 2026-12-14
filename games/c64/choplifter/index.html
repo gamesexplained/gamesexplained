@@ -132,7 +132,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
   <h2 class="t">The screen is never cleared, only un-drawn</h2>
   <p class="lede">There are two complete displays. VIC bank 0 has its bitmap at <code>$2000</code>
   and its colour matrix at <code>$0400</code>; bank 1 has them at <code>$6000</code> and
-  <code>$4400</code>. One is shown while the other is drawn. <code>$8D16</code> flips bit 6 of
+  <code>$4400</code>. One is shown while the other is drawn. <code>flip_draw_buffer</code> flips bit 6 of
   <code>$0F</code>, which is exclusive-ored into the high byte of every bitmap address, and
   <code>$8D1F</code> writes the matching bank into <code>$DD00</code>. One set of row tables
   serves both buffers because <code>$40</code> is the whole difference between them.</p>
@@ -143,7 +143,7 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
   <code>$0DA3</code> with room for forty rectangles each, and <code>$BBE6</code> swaps them.</p>
   <div class="plate">
     <div class="tablewrap"><table id="eraseTbl"><tr><th>class</th><th>columns</th><th>rows</th><th>bytes rubbed out</th></tr></table></div>
-    <p class="cap">The table at <code>$94AF</code>, 26 entries. <code>$AA38</code> pushes a class and a position onto the list for the buffer being drawn; <code>$BBE6</code> swaps the two lists and replays the other one to rub the previous frame out.</p>
+    <p class="cap">The table at <code>$94AF</code>, 26 entries. <code>queue_colour_stripe</code> pushes a class and a position onto the list for the buffer being drawn; <code>erase_last_frame</code> swaps the two lists and replays the other one to rub the previous frame out.</p>
   </div>
 </section>
 
@@ -169,8 +169,8 @@ th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:up
     <img src="reference/helicopter-head-on.png" alt="The helicopter turned to face the viewer"
          style="width:100%;max-width:640px;margin-top:18px;border-radius:6px;image-rendering:pixelated">
     <p class="cap">The raster interrupt counts frames into <code>$96</code> while the button is
-    down. <code>$9774</code> reads the release: under 15 it calls <code>$97D2</code> and a shot
-    leaves the helicopter; 15 or more it calls <code>$97F1</code> and the machine turns.</p>
+    down. <code>fire_decode</code> reads the release: under 15 it calls <code>fire_shot_request</code> and a shot
+    leaves the helicopter; 15 or more it calls <code>turn_begin</code> and the machine turns.</p>
   </div>
 </section>
 

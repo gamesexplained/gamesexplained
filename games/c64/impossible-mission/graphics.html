@@ -57,9 +57,9 @@ table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
     <canvas id="fcv" class="im-stage" width="160" height="96" style="max-width:640px;margin:0 auto"></canvas>
     <p class="cap" id="fcap"></p>
   </div>
-  <p>The agent is sprites 1, 2 and 3, one above the other at the same X: sprite 2 at the top, sprite 1 twelve lines lower and sprite 3 twenty-one lines lower (<code>$ABE2</code>). Sprite 1 is white and the other two light grey (<code>$9715</code>), and sprite 1 is drawn in front, so it carries the face, the hands and the light edges. Each frame names its first shape in a table (<code>$8D43</code>), and the other two follow it (<code>$873B</code>).</p>
+  <p>The agent is sprites 1, 2 and 3, one above the other at the same X: sprite 2 at the top, sprite 1 twelve lines lower and sprite 3 twenty-one lines lower (<code>place_agent</code>). Sprite 1 is white and the other two light grey (<code>$9715</code>), and sprite 1 is drawn in front, so it carries the face, the hands and the light edges. Each frame names its first shape in a table (<code>$8D43</code>), and the other two follow it (<code>$873B</code>).</p>
   <p>The fourteen walking frames are two strides of seven that share their upper sprites: the second stride skips a shape to take its own sprite 1. In six frames of the somersault, sprite 2 is switched off and the agent is two sprites, curled into a ball. Each frame is stored facing left. When the agent faces the other way, <code>$8729</code> mirrors the frame's shapes in place, through a table of reversed bytes the start-up builds at <code>$C500</code>, and notes the new facing in the last byte of the frame's first shape, so a frame is turned only when the facing has changed since it was last drawn.</p>
-  <p>In the somersault each sprite moves on its own: five tables give each of the twelve frames a step up or down for every sprite and a step forward for sprites 1 and 2 and for sprite 3 (<code>$8D07</code>-<code>$8D42</code>, applied by <code>$8859</code>). What frame <code>$0F</code> is for is an open question: the only code that tests for it is <code>$948C</code>, which checks whether the agent stands on a lifting platform.</p>
+  <p>In the somersault each sprite moves on its own: five tables give each of the twelve frames a step up or down for every sprite and a step forward for sprites 1 and 2 and for sprite 3 (<code>$8D07</code>-<code>$8D42</code>, applied by <code>agent_move</code>). What frame <code>$0F</code> is for is an open question: the only code that tests for it is <code>$948C</code>, which checks whether the agent stands on a lifting platform.</p>
 </section>
 
 <section id="screen">
@@ -74,7 +74,7 @@ table.d td.n{font-family:var(--fm);font-size:13px;white-space:nowrap}
   <table class="d">
     <tr><th>Set</th><th>Shown in</th><th>Selected by</th></tr>
     <tr><td class="n">$4800</td><td>the shaft view above the panel, the security terminal, the end screen</td><td>the interrupt at line <code>$FF</code></td></tr>
-    <tr><td class="n">$5000</td><td>the rooms</td><td><code>$A39C</code>, which draws the room; in a room the interrupt leaves it alone</td></tr>
+    <tr><td class="n">$5000</td><td>the rooms</td><td><code>draw_room</code>, which draws the room; in a room the interrupt leaves it alone</td></tr>
     <tr><td class="n">$5800</td><td>the pocket computer panel</td><td>the interrupt at line <code>$AA</code></td></tr>
   </table>
   <p>In the shaft view the raster interrupt runs twice a frame. At line <code>$AA</code>, where the panel begins, it sets the panel's background and multicolours and character set <code>$5800</code>; at line <code>$FF</code> it puts back the shaft's colours and set <code>$4800</code> for the next frame (<code>$82F4</code>). A room fills the whole screen, so there the interrupt runs once a frame and never changes the set. The first eighteen glyphs of the room set are left blank in the program and filled while it runs: with the code rooms' big screen, or with the picture of what a search has found.</p>

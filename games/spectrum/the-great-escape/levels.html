@@ -1,0 +1,258 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 18px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+h3{font-size:19px;margin:22px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.scr{background:#000;border-radius:6px;line-height:0;overflow:hidden}
+.scr canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pix{image-rendering:pixelated}
+.out{font-family:var(--fm);font-size:13px;color:var(--ink-soft);min-height:1.4em;margin-top:8px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: the map</h1>
+  <p class="sub">The whole camp in one picture, and every room and stretch of tunnel, each drawn here from the game's own tables by its own drawing routines, written again in JavaScript.</p>
+</header>
+<main class="wrap">
+<section id="camp">
+  <p class="fig">01 · The camp</p>
+  <h2 class="t">One picture of the camp, built from 4-by-4 blocks of tiles</h2>
+  <p class="lede">The game never holds a picture of the camp. It holds a map of 34 rows of 54 numbers, and each number names a block of 4 by 4 tiles, so the whole camp takes 1,836 bytes.</p>
+  <div class="plate">
+    <div class="bar"><button type="button" id="mp-zoom" aria-pressed="false">Actual size</button><button type="button" id="mp-grid" aria-pressed="false">Show the blocks</button></div>
+    <div class="scr" id="mp-wrap" style="overflow:auto"><canvas id="mp-cv" width="1728" height="1088" role="img" aria-label="The whole camp of The Great Escape, as the game's map draws it"></canvas></div>
+    <p class="out" id="mp-out" aria-live="polite">Point at the map: the box is the part of the camp the game's window shows at once.</p>
+    <p class="cap">Every tile of the camp, drawn from the map at <code>$BCEE</code>, the 218 blocks at <code>$5B00</code> and the three banks of tiles from <code>$8590</code>, as the game's <code>redraw_map</code> draws its window. The box is what the window shows: 23 tiles across and 16 down. <b>Show the blocks</b> outlines the 4-by-4 blocks the map is made of.</p>
+  </div>
+  <p>The view the player sees is already drawn at an angle: the tiles are flat pictures of roofs, walls and fences seen from above and to one side, and the game only copies them into place. Each block is 16 bytes, the numbers of its 16 tiles a row at a time, and each tile is 8 bytes of pixels. A block's number also says which bank its tiles come from: blocks 0 to 44 take theirs from <code>$8590</code>, blocks 139 to 203 from <code>$90F8</code>, and all the others from <code>$8A18</code>. So a tile number names a different picture in different parts of the camp, and the three banks hold 571 tiles between them.</p>
+  <p>The map has a row before its first. The game counts the rows from <code>$BCB8</code>, 54 bytes before the map's first row, and those 54 bytes are the end of a routine (<code>tile_bank</code>). A window at the very top of the map would draw that routine's bytes as scenery. The picture above starts at the first row the map holds.</p>
+</section>
+<section id="rooms">
+  <p class="fig">02 · Rooms and tunnels</p>
+  <h2 class="t">52 rooms from 33 descriptions</h2>
+  <p class="lede">Indoors, the game builds each room from a short description: its shape, the furniture that blocks the way, the scenery that hides a figure behind it, and a list of objects to place. The 24 stretches of tunnel share 10 descriptions between them.</p>
+  <div class="plate">
+    <div class="bar" id="rm-pick" role="group" aria-label="Choose a room"></div>
+    <div class="scr" style="max-width:576px"><canvas id="rm-cv" width="192" height="128" role="img" aria-label="The chosen room, as the game builds it"></canvas></div>
+    <p class="out" id="rm-out" aria-live="polite"></p>
+    <p class="cap">The room built from its description by the game's <code>setup_room</code> and drawn by <code>draw_room_tiles</code>, both written again in JavaScript, into the game's window: 24 tiles across and 16 down, white on black as by day. The beds and benches are as the game starts: everyone asleep, the hero too, and the benches empty.</p>
+  </div>
+  <p>A description is a few dozen bytes. The objects are the real content: 54 of them, from a single tile to 22 tiles across and 12 down, each a width and a height and then its tiles. A few codes save room in a run of the same tile or of tiles counting up, and a tile numbered 0 leaves what is already there, so one object can be laid over another. The furniture boxes and the hiding scenery are never drawn. The boxes stop a figure walking into a table, and the scenery decides which tiles cover a figure standing behind it.</p>
+  <p>Some objects change while the game runs. A prisoner asleep is a bed object with a sleeper in it, and when the bell rings for the morning the game swaps it for the empty bed. The hero at breakfast is a bench object with him sitting on it. While he is part of the furniture he has no figure on the screen at all.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script type="application/json" id="tg-mem">{"8590":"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","5b00":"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","6b85":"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","bcee":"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"}</script>
+<script>
+/* tg-map */
+// The game's drawing of the camp and its rooms, written again from the listing. tgMem turns the
+// page's stretches of memory back into 64 KB at the game's addresses. tgWindow(M, x, y) is the
+// window the game's copy_map_view ($A7C9) and redraw_map ($A8A2) draw with its top left tile at
+// column x, row y of the map (rows counted from $BCB8): 24 bytes across, 136 lines, as the window
+// buffer at $F290 holds it. tgRoom(M, room) is the room setup_room ($6A35) builds and
+// draw_room_tiles ($6B42) draws: 24 bytes across, 128 lines. test_maps.js holds both to the game's
+// own routines run on the listing.
+function tgMem(D) {
+  const M = new Uint8Array(0x10000);
+  for (const k in D) M.set(Uint8Array.from(atob(D[k]), c => c.charCodeAt(0)), parseInt(k, 16));
+  return M;
+}
+// the bank of tiles a block takes its tiles from (plot_tile, $A9AD)
+function tgBank(s) { return s < 0x2D ? 0x8590 : s < 0x8B ? 0x8A18 : s >= 0xCC ? 0x8A18 : 0x90F8; }
+// the 8 bytes of the tile at column tx, row ty of the map
+function tgMapTile(M, tx, ty) {
+  const s = M[0xBCB8 + (ty >> 2) * 54 + (tx >> 2)], t = M[0x5B00 + s * 16 + (ty & 3) * 4 + (tx & 3)];
+  const a = tgBank(s) + t * 8;
+  return M.subarray(a, a + 8);
+}
+function tgWindow(M, x, y) {
+  const buf = new Uint8Array(24 * 136);
+  for (let r = 0; r < 17; r++) for (let c = 0; c < 24; c++) {
+    const t = tgMapTile(M, x + c, y + r);
+    for (let i = 0; i < 8; i++) buf[(r * 8 + i) * 24 + c] = t[i];
+  }
+  return buf;
+}
+// a room's description (setup_room): its shape, its furniture boxes, its pieces of scenery and its
+// objects, each object written into the 24-by-17 tile array by expand_object ($6AB5)
+function tgRoomDef(M, room) {
+  const w = a => M[a] | M[a + 1] << 8;
+  let hl = w(0x6BAB + ((room * 2) & 0xFF));
+  const at = hl, shape = M[hl++], boxes = M[hl];
+  hl += boxes ? boxes * 4 + 1 : 1;
+  const pieces = M[hl]; hl += 1 + pieces;
+  const n = M[hl++], objects = [];
+  for (let i = 0; i < n; i++, hl += 3) objects.push([M[hl], M[hl + 1], M[hl + 2]]);
+  return { at, shape, boxes, pieces, objects };
+}
+function tgExpand(M, T, obj, de) {
+  let hl = M[0x7095 + ((obj * 2) & 0xFF)] | M[0x7096 + ((obj * 2) & 0xFF)] << 8;
+  const w = M[hl]; let c = M[hl + 1], b = w;
+  hl += 2;
+  const rowEnd = () => { b = w; de += 24 - w; c = (c - 1) & 0xFF; return c === 0; };
+  for (;;) {
+    let t = M[hl];
+    if (t === 0xFF) {
+      t = M[++hl];
+      if (t !== 0xFF) {
+        const kind = t & 0xF0;
+        if (kind >= 0x80) {                       // $FF $8n t: n of tile t, a tile 0 leaving the one there
+          let n = t & 0x7F; const tile = M[++hl];
+          for (;;) {
+            if (tile) T[de] = tile;
+            de++;
+            if (--b === 0 && rowEnd()) return;
+            n = (n - 1) & 0xFF;
+            if (!n) break;
+          }
+          hl++; continue;
+        }
+        if (kind === 0x40) {                      // $FF $4n t: n tiles counting up from t
+          let n = t & 0x0F, tile = M[++hl];
+          for (;;) {
+            T[de] = tile; de++; tile = (tile + 1) & 0xFF;
+            if (--b === 0 && rowEnd()) return;
+            n = (n - 1) & 0xFF;
+            if (!n) break;
+          }
+          hl++; continue;
+        }
+        t = kind;
+      }
+    }
+    if (t) T[de] = t;
+    hl++; de++;
+    if (--b === 0 && rowEnd()) return;
+  }
+}
+function tgRoom(M, room) {
+  const T = new Uint8Array(24 * 17 + 256), def = tgRoomDef(M, room);
+  for (const [obj, x, y] of def.objects) tgExpand(M, T, obj, y * 24 + x);
+  const buf = new Uint8Array(24 * 128);
+  for (let r = 0; r < 16; r++) for (let x = 0; x < 24; x++) {
+    const a = 0x9768 + T[r * 24 + x] * 8;
+    for (let i = 0; i < 8; i++) buf[(r * 8 + i) * 24 + x] = M[a + i];
+  }
+  return buf;
+}
+// end of tg-map
+</script>
+<script src="../../lib/spectrum.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const M = tgMem(JSON.parse($('tg-mem').textContent));
+const RGB = Spectrum.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const INK = RGB[7], PAPER = RGB[0];
+// a buffer of bytes, w bytes across, into an image's pixels at (x0, y0)
+function put(img, buf, w, x0, y0) {
+  const d = img.data, lines = buf.length / w;
+  for (let y = 0; y < lines; y++) for (let x = 0; x < w; x++) {
+    const v = buf[y * w + x];
+    for (let k = 0; k < 8; k++) {
+      const o = ((y0 + y) * img.width + x0 + x * 8 + k) * 4, c = (v >> (7 - k)) & 1 ? INK : PAPER;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+}
+
+// --- the camp: rows 1 to 34 of the map, 216 tiles across and 136 down
+const cv = $('mp-cv'), ctx = cv.getContext('2d'), camp = ctx.createImageData(1728, 1088);
+for (let ty = 4; ty < 140; ty++) for (let tx = 0; tx < 216; tx++) {
+  const t = tgMapTile(M, tx, ty), d = camp.data;
+  for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) {
+    const o = (((ty - 4) * 8 + i) * 1728 + tx * 8 + k) * 4, c = (t[i] >> (7 - k)) & 1 ? INK : PAPER;
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+  }
+}
+let grid = false, box = null;
+function paint() {
+  ctx.putImageData(camp, 0, 0);
+  if (grid) {
+    ctx.strokeStyle = 'rgba(255,200,0,.45)'; ctx.lineWidth = 1;
+    for (let x = 0; x <= 1728; x += 32) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, 1088); ctx.stroke(); }
+    for (let y = 0; y <= 1088; y += 32) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(1728, y + .5); ctx.stroke(); }
+  }
+  if (box) { ctx.strokeStyle = '#ff4040'; ctx.lineWidth = 3; ctx.strokeRect(box[0] * 8, box[1] * 8, 184, 128); }
+}
+paint();
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * 1728 / r.width, py = (e.clientY - r.top) * 1088 / r.height;
+  const tx = Math.max(0, Math.min(216 - 23, Math.round(px / 8 - 11.5))), ty = Math.max(0, Math.min(136 - 16, Math.round(py / 8 - 8)));
+  box = [tx, ty]; paint();
+  const bx = Math.floor(px / 32), by = Math.floor(py / 32), s = M[0xBCB8 + (by + 1) * 54 + bx];
+  $('mp-out').textContent = 'Map row ' + (by + 1) + ', column ' + bx + ': block ' + s + ', its tiles from $' + tgBank(s).toString(16).toUpperCase();
+});
+cv.addEventListener('pointerleave', () => { box = null; paint(); });
+$('mp-grid').addEventListener('click', e => { grid = !grid; e.currentTarget.setAttribute('aria-pressed', String(grid)); paint(); });
+$('mp-zoom').addEventListener('click', e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(on));
+  cv.style.width = on ? '1728px' : '';
+  cv.style.maxWidth = on ? 'none' : '';
+});
+
+// --- the rooms
+const NOTE = { 2: 'the hero\'s hut: his bed and a stove', 3: 'a hut: three prisoners\' beds', 4: 'a stove', 5: 'a hut: three prisoners\' beds',
+  9: 'the crate', 20: 'where a Red Cross parcel arrives', 23: 'the mess: benches', 24: 'solitary', 25: 'the mess: benches, the hero\'s place among them',
+  50: 'the tunnel blocked by fallen earth, which the shovel clears' };
+const rcv = $('rm-cv'), rctx = rcv.getContext('2d'), rimg = rctx.createImageData(192, 128), pick = $('rm-pick');
+const byDef = {};
+for (let r = 1; r <= 52; r++) { const d = tgRoomDef(M, r); (byDef[d.at] = byDef[d.at] || []).push(r); }
+function show(room) {
+  put(rimg, tgRoom(M, room), 24, 0, 0); rctx.putImageData(rimg, 0, 0);
+  const d = tgRoomDef(M, room), same = byDef[d.at].filter(r => r !== room);
+  $('rm-out').textContent = 'Room ' + room + (room >= 29 ? ', a stretch of tunnel' : '') + (NOTE[room] ? ', ' + NOTE[room] : '') + ': shape ' + d.shape + ', ' +
+    d.boxes + (d.boxes === 1 ? ' furniture box, ' : ' furniture boxes, ') + d.pieces + (d.pieces === 1 ? ' piece' : ' pieces') + ' of hiding scenery, ' + d.objects.length + (d.objects.length === 1 ? ' object' : ' objects') +
+    (same.length ? '; the same description as room' + (same.length > 1 ? 's ' : ' ') + same.join(', ') : '') + '.';
+  for (const b of pick.children) b.setAttribute('aria-pressed', String(+b.dataset.room === room));
+}
+for (let r = 1; r <= 52; r++) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = r; b.dataset.room = r;
+  b.setAttribute('aria-label', 'Room ' + r);
+  b.addEventListener('click', () => show(r));
+  pick.appendChild(b);
+}
+show(2);
+})();
+</script>

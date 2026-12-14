@@ -83,8 +83,8 @@ a{color:var(--link)}
     <p class="cap">The nine bytes at <code>$6A30</code>, from the listing, each looked up in the game's letter table at <code>$6F7F</code> as <code>$56DA</code> and the other text printers do: the stored byte plus <code>$6F7F</code> gives the real letter. The text COMMENCE CONFLICT follows at once, with no end mark between.</p>
   </div>
   <p>The message, in plain ASCII (the usual codes for letters) at <code>$51B4</code>-<code>$53D3</code>, is never printed. It ends: "IF YOU ENTER THE NAME OF MY HAMSTER ON THE HIGH SCORE TABLE, PLAYER ONE WILL BE IMMORTAL. A REAL HACKER WILL FIND HER NAME FROM THE CODE". The hamster is DUSTY BUG.</p>
-  <p>After every game, <code>$5634</code> compares the first eight letters of the name buffer (<code>$6933</code>) with the hamster's name, so DUSTY BU is enough. It makes the comparison whether or not anyone qualified for the table, and whichever pilot typed the name, so a name entered by pilot two makes plane one immortal. A match sets the flag at <code>$0975</code>, and the game never clears it. The flag is the last byte of the high-score table, so it is written to the disk with the scores (<code>$1F30</code>) and read back the next time the game loads (<code>$09E5</code>).</p>
-  <p>With the flag set, plane one burns no fuel (<code>$43FC</code>) and the side panel shows IMMORTAL where it counted the planes left (<code>$1C44</code>). Over 300 frames of a flight, plane one's fuel stays at 247 with the flag set and falls to 245 without it. A crash or a kill still marks the plane as lost, but the check that would take it away passes over plane one while the flag is set (<code>$0D93</code>). The other pilot still scores 200 points for each kill (<code>$282F</code>), so an immortal plane one can be shot down again and again for points.</p>
+  <p>After every game, <code>$5634</code> compares the first eight letters of the name buffer (<code>name_field</code>) with the hamster's name, so DUSTY BU is enough. It makes the comparison whether or not anyone qualified for the table, and whichever pilot typed the name, so a name entered by pilot two makes plane one immortal. A match sets the flag at <code>$0975</code>, and the game never clears it. The flag is the last byte of the high-score table, so it is written to the disk with the scores (<code>save_high_scores</code>) and read back the next time the game loads (<code>$09E5</code>).</p>
+  <p>With the flag set, plane one burns no fuel (<code>play_irq</code>) and the side panel shows IMMORTAL where it counted the planes left (<code>side_panel</code>). Over 300 frames of a flight, plane one's fuel stays at 247 with the flag set and falls to 245 without it. A crash or a kill still marks the plane as lost, but the check that would take it away passes over plane one while the flag is set (<code>$0D93</code>). The other pilot still scores 200 points for each kill (<code>$282F</code>), so an immortal plane one can be shot down again and again for points.</p>
 </section>
 
 <section id="traitor">
@@ -135,7 +135,7 @@ a{color:var(--link)}
 <section id="repair">
   <p class="fig">05 · The repair</p>
   <h2 class="t">The game breaks two of its own bytes twice a frame and a timer mends them</h2>
-  <p class="lede">Both of the game's raster interrupts call <code>$6066</code>, which writes two wrong bytes into the game and starts a timer that, a few cycles later, makes the chip interrupt the processor with an NMI that puts them back.</p>
+  <p class="lede">Both of the game's raster interrupts call <code>break_and_arm</code>, which writes two wrong bytes into the game and starts a timer that, a few cycles later, makes the chip interrupt the processor with an NMI that puts them back.</p>
   <div class="plate a2-scroll">
     <table class="a2-tbl">
       <tr><th>Byte</th><th>Correct</th><th>Broken</th><th>Where</th></tr>
@@ -144,7 +144,7 @@ a{color:var(--link)}
     </table>
     <p class="cap">In flight: 600 NMIs in 300 frames, two a frame, with both bytes correct afterwards. With the NMI vector pointed at an RTI instead, both bytes stayed broken.</p>
   </div>
-  <p><code>$6066</code> starts timer A of the second CIA chip with a count of 5 and its interrupt on, reaching the chip's registers through an index (<code>$DCF0</code> + X) so that the CIA 2 addresses never appear in the code. The NMI handler, <code>$2AA6</code>, acknowledges the chip and writes the two correct bytes back. The game sets the NMI vector itself, and the reset vector too, through a pointer built at run time (<code>$0A07</code>). Anything that points the NMI vector elsewhere leaves the play interrupt starting with the wrong instruction and the object drawer returning early.</p>
+  <p><code>break_and_arm</code> starts timer A of the second CIA chip with a count of 5 and its interrupt on, reaching the chip's registers through an index (<code>$DCF0</code> + X) so that the CIA 2 addresses never appear in the code. The NMI handler, <code>$2AA6</code>, acknowledges the chip and writes the two correct bytes back. The game sets the NMI vector itself, and the reset vector too, through a pointer built at run time (<code>$0A07</code>). Anything that points the NMI vector elsewhere leaves the play interrupt starting with the wrong instruction and the object drawer returning early.</p>
 </section>
 
 <section id="noz">

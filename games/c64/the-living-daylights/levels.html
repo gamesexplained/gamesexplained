@@ -93,7 +93,7 @@ sup.fn + sup.fn::before{content:","}
     </div>
     <div class="ft-scroll" id="tldMapWrap"><canvas id="tldMap" class="ft-px" style="width:auto;max-width:none"></canvas></div>
     <p class="cap" id="tldMapCap">Scroll sideways to see the whole level.</p>
-    <p class="cap">The page runs <a href="source.html#30CB"><code>$30CB</code></a>, the routine that unpacks a screen, first for screen 8 and then for the level, as the game does between the title and the first level. It writes the level's characters, the map at <code>$8000</code> and the colours at <code>$8E60</code>; the page draws them in the level's background and shared colours from the tables at <a href="source.html#3C2D"><code>$3C2D</code></a>, <a href="source.html#3C1D"><code>$3C1D</code></a>, and <a href="source.html#3C25"><code>$3C25</code></a>. For the Fairground it also runs <a href="source.html#3CB9"><code>$3CB9</code></a>, which sets that level up. The figures, the doorways, and Bond are sprites, and are not part of the map.</p>
+    <p class="cap">The page runs <a href="source.html#unpack_screen" title="$30CB"><code>unpack_screen</code></a>, the routine that unpacks a screen, first for screen 8 and then for the level, as the game does between the title and the first level. It writes the level's characters, the map at <code>$8000</code> and the colours at <code>$8E60</code>; the page draws them in the level's background and shared colours from the tables at <a href="source.html#3C2D"><code>$3C2D</code></a>, <a href="source.html#3C1D"><code>$3C1D</code></a>, and <a href="source.html#3C25"><code>$3C25</code></a>. For the Fairground it also runs <a href="source.html#fairground_init" title="$3CB9"><code>fairground_init</code></a>, which sets that level up. The figures, the doorways, and Bond are sprites, and are not part of the map.</p>
   </div>
   <div class="ft-scroll"><table class="ft-table" style="max-width:820px" id="tldLevels">
     <thead><tr><th>Level</th><th>Packed size</th><th>Where the run ends</th><th>Obstacles</th></tr></thead>
@@ -108,13 +108,13 @@ sup.fn + sup.fn::before{content:","}
       <tr><td>8 Whittaker's House</td><td data-s="7"></td><td>The first time round, at column 43, once Whittaker is out</td><td>0</td></tr>
     </tbody>
   </table></div>
-  <p class="cap">The column is the far layer's count (<a href="source.html#0056"><code>$56</code></a>), checked by <a href="source.html#3004"><code>$3004</code></a>. A packed size is the length of the level's Huffman-coded stream, as the Source tab gives it at the stream's start (<a href="graphics.html#packed">how a level is packed</a>).</p>
+  <p class="cap">The column is the far layer's count (<a href="source.html#0056"><code>$56</code></a>), checked by <a href="source.html#level_events" title="$3004"><code>level_events</code></a>. A packed size is the length of the level's Huffman-coded stream, as the Source tab gives it at the stream's start (<a href="graphics.html#packed">how a level is packed</a>).</p>
 </section>
 
 <section id="layers">
   <p class="fig">02 · Three layers</p>
   <h2 class="t">Near things move faster</h2>
-  <p class="lede">The picture is split into three bands that scroll at three speeds, so the ground near Bond rushes past while the hills behind him crawl (<a href="source.html#3A07"><code>$3A07</code></a>).</p>
+  <p class="lede">The picture is split into three bands that scroll at three speeds, so the ground near Bond rushes past while the hills behind him crawl (<a href="source.html#scroll_fine" title="$3A07"><code>scroll_fine</code></a>).</p>
   <div class="ft-scroll"><table class="ft-table" style="max-width:640px">
     <thead><tr><th>Layer</th><th>Map rows</th><th>Speed</th><th>Column count</th></tr></thead>
     <tbody>
@@ -123,7 +123,7 @@ sup.fn + sup.fn::before{content:","}
       <tr><td>Near (bottom)</td><td>19 to 22</td><td>3 pixels a frame</td><td><a href="source.html#0058"><code>$58</code></a></td></tr>
     </tbody>
   </table></div>
-  <p>The C64's video chip can scroll the whole screen smoothly by up to seven pixels, but only the whole screen. To move three bands at three speeds, the game changes the fine scroll part of the way down the picture: a raster interrupt at line <code>$92</code> sets the middle band's scroll and one at <code>$CA</code> the near band's, and the next frame's top band is set at line <code>$FB</code> (<a href="source.html#3A61"><code>$3A61</code></a>, <a href="source.html#3A9C"><code>$3A9C</code></a>, <a href="source.html#3B19"><code>$3B19</code></a>). When a band has moved eight pixels, a whole character, its characters have to shift one place along. The game keeps two screens, at <code>$4000</code> and <code>$4400</code>, and draws the shifted band into the one that is not on show, a column at a time, then swaps them at that band's interrupt (<a href="source.html#39BF"><code>$39BF</code></a>). Each band has drawing routines of its own for each of the two screens, from <a href="source.html#7278"><code>$7278</code></a> to <a href="source.html#7655"><code>$7655</code></a>, written out in full rather than as loops, which is faster.</p>
+  <p>The C64's video chip can scroll the whole screen smoothly by up to seven pixels, but only the whole screen. To move three bands at three speeds, the game changes the fine scroll part of the way down the picture: a raster interrupt at line <code>$92</code> sets the middle band's scroll and one at <code>$CA</code> the near band's, and the next frame's top band is set at line <code>$FB</code> (<a href="source.html#3A61"><code>$3A61</code></a>, <a href="source.html#3A9C"><code>$3A9C</code></a>, <a href="source.html#3B19"><code>$3B19</code></a>). When a band has moved eight pixels, a whole character, its characters have to shift one place along. The game keeps two screens, at <code>$4000</code> and <code>$4400</code>, and draws the shifted band into the one that is not on show, a column at a time, then swaps them at that band's interrupt (<a href="source.html#scroll_coarse" title="$39BF"><code>scroll_coarse</code></a>). Each band has drawing routines of its own for each of the two screens, from <a href="source.html#7278"><code>$7278</code></a> to <a href="source.html#7655"><code>$7655</code></a>, written out in full rather than as loops, which is faster.</p>
 </section>
 
 <section id="loop">
@@ -135,9 +135,9 @@ sup.fn + sup.fn::before{content:","}
     <input type="range" id="tldRun" class="ft-range" min="0" max="2552" step="1" value="0">
     <canvas id="tldView" class="ft-px" style="max-width:768px;margin-top:10px"></canvas>
     <div class="ft-read" id="tldCounts"></div>
-    <p class="cap">A model of the scroll, not the game running: each band of the selected level drawn from the map at its own count, moving 1, 2, and 3 pixels a frame from the start, as <a href="source.html#3A07"><code>$3A07</code></a> moves them. The game starts each count at 2, after drawing the first 40 columns (<a href="source.html#71FA"><code>$71FA</code></a>).</p>
+    <p class="cap">A model of the scroll, not the game running: each band of the selected level drawn from the map at its own count, moving 1, 2, and 3 pixels a frame from the start, as <a href="source.html#scroll_fine" title="$3A07"><code>scroll_fine</code></a> moves them. The game starts each count at 2, after drawing the first 40 columns (<a href="source.html#map_init" title="$71FA"><code>map_init</code></a>).</p>
   </div>
-  <p>The long levels end the second time the far layer comes to its last column (<a href="source.html#3004"><code>$3004</code></a>): about 317 columns of the far layer from its start at 2, which is some 2,540 frames of running, or 51 seconds. In that time the middle layer goes round four times and the near layer six, so every obstacle, which is a column of the middle layer, comes round four times. The Mansion and Whittaker's House end part of the way through the first time round. Bond only moves while he runs, so the time a level takes is up to the player.</p>
+  <p>The long levels end the second time the far layer comes to its last column (<a href="source.html#level_events" title="$3004"><code>level_events</code></a>): about 317 columns of the far layer from its start at 2, which is some 2,540 frames of running, or 51 seconds. In that time the middle layer goes round four times and the near layer six, so every obstacle, which is a column of the middle layer, comes round four times. The Mansion and Whittaker's House end part of the way through the first time round. Bond only moves while he runs, so the time a level takes is up to the player.</p>
 </section>
 
 </main>

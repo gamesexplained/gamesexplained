@@ -95,8 +95,11 @@ function applyButtons() {
     else if ((mt = /^R([234])\.K([1-4])$/.exec(pin))) { if (down) m.rows[+mt[1] - 2] |= 1 << (+mt[2] - 1); }
     else if ((mt = /^GND\.K([1-4])$/.exec(pin))) { if (down) m.always |= 1 << (+mt[1] - 1); }
   }
-  m.alpha = wiring.low.includes("alpha") ? 1 - alpha : alpha;
-  m.beta = wiring.low.includes("beta") ? 1 - beta : beta;
+  // a pin no button is wired to reads 1, as MAME reads a port the driver leaves out (sm510base.cpp,
+  // m_read_ba(*this, 1) and m_read_b(*this, 1)); a game can wait on it at power on
+  const named = new Set(Object.values(wiring.buttons));
+  m.alpha = !named.has("alpha") ? 1 : wiring.low.includes("alpha") ? 1 - alpha : alpha;
+  m.beta = !named.has("beta") ? 1 : wiring.low.includes("beta") ? 1 - beta : beta;
 }
 
 const hex = (bytes) => Buffer.from(bytes).toString("hex");

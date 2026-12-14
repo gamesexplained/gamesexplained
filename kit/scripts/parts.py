@@ -19,8 +19,9 @@ adding two parts never write the same file.
                  a number, its place among the parts as they are played;
                  "kind", "load" unless it says "bank"; for a load over
                  another part, "over", the id of the part beneath, and
-                 "ranges"; for a bank, "bank", "seen_by" and "window"
-                 (below); and what the scripts read for one image:
+                 "ranges"; for a bank, "bank", "seen_by", "window" and,
+                 for a bank of the machine's RAM, "memory" (below); and
+                 what the scripts read for one image:
                  "video", "coverage", "io", "regions"
   symbols.json, listing.json, facts.md, and a gitignored work/ with the
   part's snapshots (work/entry.<ext> is the hand-over, as for any game):
@@ -53,7 +54,9 @@ such as one bank of a cartridge's ROM or of a 128K machine's RAM, is a part
 too, of another kind. Its part.json says "kind": "bank", gives the bank's
 number as "bank", the part whose code reads it as "seen_by", and where it
 shows as "window", as [["$C000", "$FFFF"]]; a load's "over" and "ranges"
-do not belong in it, and parts() refuses the mix either way. Its bytes are
+do not belong in it, and parts() refuses the mix either way. A bank of the
+machine's own RAM says "memory": "ram", so that the site calls it a memory
+bank; a bank without it is a cartridge's ROM. Its bytes are
 not the RAM's, so the part that sees it keeps the window's addresses: the
 RAM there is its own. The platform makes the bank parts (on the C64,
 kit/c64/crt.py parts; on the Spectrum, kit/spectrum/banks.py parts), and a
@@ -81,8 +84,10 @@ import glob, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 LEDGER_KEYS = ("video", "coverage", "io", "regions")   # one image's ledger settings: a part's are in part.json
-KINDS = {"load": ("over", "ranges"), "bank": ("bank", "seen_by", "window"),
+KINDS = {"load": ("over", "ranges"), "bank": ("bank", "seen_by", "window", "memory"),
          "virtual": ("machine", "size")}   # the fields each kind may have
+OPTIONAL = {"memory"}                       # the fields a part of that kind may leave out
+MEMORY = ("ram", "rom")                     # a bank's "memory": the machine's RAM, or a cartridge's ROM
 EMPTY = {"video": {"screen": "", "charset": ""}, "coverage": {"exclude": [], "extra": [], "include": []},
          "io": [], "regions": []}
 
@@ -112,6 +117,7 @@ def parts(gdir):
         out.append({"id": pid, "title": own.get("title") or pid, "order": own.get("order", 0),
                     "over": own.get("seen_by" if bank else "over") or None,
                     "bank": own["bank"] if bank else None,
+                    "memory": own.get("memory", "rom") if bank else None,
                     "machine": own["machine"] if k == "virtual" else None, "dir": d})
     return sorted(out, key=lambda p: (p["order"], p["id"]))
 
@@ -136,11 +142,14 @@ def kind(pid, own):
                  '"kind": "bank", a virtual address space "kind": "virtual", and a load has none of them '
                  "(kit/skills/core/15-parts)")
     if k == "bank":
-        missing = [f for f in KINDS["bank"] if own.get(f) in (None, "", [])]
+        missing = [f for f in KINDS["bank"] if f not in OPTIONAL and own.get(f) in (None, "", [])]
         if missing:
             sys.exit(f"part {pid} is a bank, and its part.json has no " + ", ".join(f'"{f}"' for f in missing)
                      + ': "bank" is its number, "seen_by" the part whose code reads it, and "window" where '
                      'it shows, as [["$C000", "$FFFF"]]')
+        if own.get("memory", "rom") not in MEMORY:
+            sys.exit(f'part {pid}: a bank\'s "memory" is "ram", for a bank of the machine\'s own RAM, or '
+                     f'"rom", for a cartridge\'s (the same as leaving it out), not {own["memory"]!r}')
     if k == "virtual":
         if not own.get("machine") or not os.path.isfile(os.path.join(os.path.dirname(HERE), str(own["machine"]), "cpu.py")):
             sys.exit(f'part {pid} is a virtual address space, and its part.json\'s "machine" names no kit '

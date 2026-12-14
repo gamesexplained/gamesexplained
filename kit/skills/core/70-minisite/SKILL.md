@@ -14,8 +14,9 @@ finished site goes on to a reader who wrote none of it
 (`kit/skills/core/75-review`).
 
 Every game is a small site with the same tabs in the same order:
-**Overview** (`index.html`, authored, the game, its makers and its
-history, from sources it links: [overview.md](overview.md)), **How it
+**Overview** (`index.html`, authored, what surrounds the game: its
+backstory, its makers and its reception, from sources it links:
+[overview.md](overview.md)), **How it
 works** (`how-it-works.html`, authored), **Play** (`play.html`, authored, only
 when a JavaScript version exists), **Discoveries** (`discoveries.html`,
 authored, the secrets, quirks and bugs), **Levels** or **Maps**
@@ -46,8 +47,28 @@ section are passed around: the page it left sends the link on, and the
 build fails if the section is still there or the target is not.
 Check an old bookmark as well as the new tab links in the browser.
 
+Write a routine, table or variable by its label, `<code>choose_way</code>`,
+not by its address: a reader follows a name through the text, and an
+address tells them nothing. The build links each label in a `<code>` of its
+own to its row on the Source tab, with the address on hover, and stops at a
+word of two or more joined by `_` that names nothing in the listing, the
+name a rename left behind; a word like that which is not one of the game's
+labels (another program's name, an opcode) is written
+`<code data-nolink>`. A script that writes a chip gives it the link
+itself, `<a href="source.html#choose_way" title="$1CAD">`, and the build
+checks that link the same way. An address belongs in the text where the
+sentence is about memory rather than what the bytes are: a range, where
+something sits, a byte to patch, a chip register, an address in another
+game. Where the label at an address names less than the sentence means
+(the first of a run of records), give the address and say how the rest
+follow.
+
 Every `$XXXX` inside a `<code>` element on any tab becomes a link into the
 Source tab, so write addresses in code spans and the evidence links itself.
+A value in hex that is no address, a sound's frequency say, is written
+`<code data-nolink>$1414</code>`, or it links to whatever the listing
+holds at that address. A chip that links is dark and one that does not is
+light, so the reader can tell the two apart.
 One the listing holds no record of (a chip register, a stretch the coverage
 leaves out, another part's address) opens the Source tab on a note saying
 so. `build.py --addresses` lists them page by page: a chip register can
@@ -724,7 +745,11 @@ switches above exist, `screen` being the element that holds the canvas
 gets a `<div>` round it). It moves the sound and CRT switches into a
 row over the picture, adds Full screen after them, and carries the
 screen, the row and the bar into full screen, so every Play tab keeps
-its switches in the same place. A game played with a joystick passes
+its switches in the same place. It also marks `screen` and the thumb
+joystick with `data-nav-clear`, so the floating Contents button steps
+aside while either is in its corner of a phone's window; a Play tab whose screen is
+not a canvas (an SVG, a text screen) puts that attribute on it itself.
+A game played with a joystick passes
 `pad: true` and an `onPad(bits)` that feeds the bits to the game as its
 keys are fed: a touch screen then gets a thumb joystick under the
 picture and a bigger one in full screen, and the page keeps no pad of

@@ -4,7 +4,7 @@
 // kit's 6502 (C64Cpu, bare) through the engine's player at $0D00 until that player returns ($0DA5),
 // with every access to the speaker ($C030) kept in the log that site/lib/apple2-speaker.js plays
 // (kit-apple2-sound, cycles from the start of the code). The memory is the engine's listing with the
-// stage's laid over it, as the stage's load lays it over the engine in the game. index.html loads it
+// stage's laid over it, as the stage's load lays it over the engine in the game. how-it-works.html loads it
 // after ../../lib/cpu6502.js; test_tunes.js holds the logs to the clicks the game made in Apple2TS
 // (facts.md, "Live tests").
 //

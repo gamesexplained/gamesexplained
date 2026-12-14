@@ -85,7 +85,10 @@ are wrong in a detail:
 
 ## For each comment
 
-Check every concrete detail it states. Read the instructions, the bytes
+Check every concrete detail it states, and the label too: the pages write
+a routine or a table by its label, so a label that says less than the
+code does, or names its bytes by one use, is wrong in the same way as a
+comment, and its fix gives the label that fits. Read the instructions, the bytes
 or the lines at and after the address, and follow the values they use.
 Four kinds of detail need more than the lines in front of you:
 

@@ -230,6 +230,149 @@ def addr_link(s, page="source.html"):
     return re.sub(rf"\$({digits})\b", lambda m: f'<a href="{page}#{m.group(1).upper()}">${m.group(1).upper()}</a>', s)
 
 
+# A word in a page's <code> that must be one of the game's labels: lower case, two words or more
+# joined by "_". A chip that holds one and names no label is a name the listing has dropped.
+LABEL_LIKE = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
+NAME_LINK = re.compile(r'href=\\?"(source(?:-[\w.-]+)?\.html)#([A-Za-z_]\w*)\\?"')
+_labels = {}
+
+
+def listing_labels(path):
+    """({label: address} for the labels of the listing at path, the first record of each, and the
+    set of the other names its operands use, a zero-page variable's, say, which have no row)."""
+    if path not in _labels:
+        out, ops = {}, set()
+        with open(path) as f:
+            recs = json.load(f)["records"]
+        for r in recs:
+            if r.get("l") and r["t"] != "gap":
+                out.setdefault(r["l"], r["a"])
+            if "oa" in r:
+                ops.update(re.findall(r"[A-Za-z_]\w*", r.get("o") or ""))
+        _labels[path] = out, ops
+    return _labels[path]
+
+
+def name_targets(gdir, game):
+    """Where a label written on one of the game's pages links to, as (chips, pages). chips:
+    {data-part value: [(Source page, {label: address})]}, None for text outside any data-part,
+    and "" for the whole game's text, whose labels are known and never linked. pages: {Source
+    page: [{label: address}]}, what each page can open by name. A part's page shows the parts it
+    is loaded over too. ({}, {}, set()) for a game with no Source page to link into. The set is
+    every name the listings hold, the names their operands use included."""
+    P = parts(gdir)
+    if withheld(game) or no_listing(gdir, P):
+        return {}, {}, set()
+    if not P:
+        lab, ops = listing_labels(os.path.join(gdir, "listing.json"))
+        return {None: [("source.html", lab)]}, {"source.html": [lab]}, ops | set(lab)
+    shown = [p for p in P if listed(p)]
+    both = {p["id"]: listing_labels(os.path.join(p["dir"], "listing.json")) for p in shown}
+    lab = {k: v[0] for k, v in both.items()}
+    known = set().union(*(set(a) | b for a, b in both.values()))
+    pages = {part_page(p): [lab[p["id"]]] + [lab[q["id"]] for q in under(P, p) if q["id"] in lab] for p in shown}
+    pages["source.html"] = pages[part_page(shown[0])]   # source.html is the first part's page again
+    chips = {p["id"]: [(part_page(p), x) for x in pages[part_page(p)]] for p in shown}
+    chips[None] = [(part_page(p), lab[p["id"]]) for p in shown]
+    chips[""] = [(None, lab[p["id"]]) for p in shown]
+    return chips, pages, known
+
+
+class NameChips(html.parser.HTMLParser):
+    """Each <code> with no attributes and one word in it, as (where its word starts in the page,
+    the word, its nearest data-part or None, bare, hidden): bare when it is not inside a link
+    or a <pre>, hidden inside a block hidden with the page editor (data-cut). The script's text
+    is not read, so a chip a script writes is left to the link the script gives it."""
+
+    def __init__(self, page):
+        super().__init__(convert_charrefs=False)
+        self.line = [0] + [m.end() for m in re.finditer("\n", page)]
+        self.open, self.code, self.chips = [], None, []
+
+    def at(self):
+        n, col = self.getpos()
+        return self.line[n - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if self.code:
+            self.code["word"] = None   # an element inside: not a plain chip
+        if tag in VOID_TAGS:
+            return
+        hidden = "data-cut" in a or bool(self.open and self.open[-1][2])
+        self.open.append((tag, a.get("data-part"), hidden))
+        if tag == "code" and not self.code and not attrs:
+            self.code = {"depth": len(self.open), "start": self.at() + len(self.get_starttag_text()), "word": "",
+                         "bare": not any(t in ("a", "pre") for t, _, _ in self.open[:-1]), "hidden": hidden}
+
+    def handle_startendtag(self, tag, attrs):
+        if self.code:
+            self.code["word"] = None
+
+    def handle_data(self, data):
+        if self.code and self.code["word"] is not None:
+            self.code["word"] += data
+
+    def handle_entityref(self, name):
+        if self.code:
+            self.code["word"] = None
+
+    handle_charref = handle_entityref
+
+    def handle_endtag(self, tag):
+        if all(t != tag for t, _, _ in self.open):
+            return
+        while self.open:
+            if self.code and len(self.open) == self.code["depth"]:
+                c, self.code = self.code, None
+                w = c["word"]
+                if w and re.fullmatch(r"[A-Za-z_]\w{2,}", w):
+                    part = next((p for _, p, _ in reversed(self.open) if p is not None), None)
+                    self.chips.append((c["start"], w, part, c["bare"], c["hidden"]))
+            if self.open.pop()[0] == tag:
+                break
+
+
+def name_links(page, targets, where):
+    """The page with each label written as a plain <code>choose_way</code> linked to its row on
+    the Source page, the address on hover; targets is name_targets(). The link is the build's,
+    marked data-auto so the page editor saves the plain chip back. Stops the build at a chip
+    whose word must be a label (LABEL_LIKE) and is no name in the listings (a label, or a name an
+    operand uses, which has no row to link to), and at a link by name to a label its
+    Source page does not have: both are a name a rename left behind. A chip that holds such a
+    word and is not one of the game's labels is written <code data-nolink>, left alone here."""
+    chips, pages, known = targets
+    if not pages:
+        return page
+    bad = []
+    for m in NAME_LINK.finditer(page):
+        src, name = m.groups()
+        if not any(name in lab for lab in pages.get(src, [])) and not re.fullmatch(r"[0-9A-Fa-f]{4,5}", name):
+            bad.append(f"the link to {src}#{name}")
+    p = NameChips(page)
+    p.feed(page)
+    p.close()
+    edits = []
+    for start, word, part, bare, hidden in p.chips:
+        has = [(pg, lab[word]) for pg, lab in chips.get(part, chips[None]) if word in lab]
+        if not has:
+            if bare and not hidden and LABEL_LIKE.fullmatch(word) and word not in known:
+                bad.append(f"<code>{word}</code>")
+            continue
+        where_to = {pg for pg, _ in has}
+        if not bare or None in where_to or len(where_to) > 1:
+            continue   # inside a link already, the whole game's text, or a label more than one part has
+        pg, a = has[0]
+        title = f"${a:04X}" if a < 0x10000 else f"${a:05X}"
+        edits.append((start, word, f'<a href="{pg}#{word}" title="{title}" data-auto>{word}</a>'))
+    if bad:
+        sys.exit(f"{where}: {', '.join(bad)} names no label in the game's listing. Write the label the listing has "
+                 "now (symbols.json), or, for a word that is not one of the game's labels, <code data-nolink>")
+    for start, word, link in reversed(edits):
+        page = page[:start] + link + page[start + len(word):]
+    return page
+
+
 def markdown(text, drop_h1=True, addr=True, shift=0, parts=None, urls=False):
     """addr=False where the page has no Source tab to link addresses into, or the name of
     the Source page to link them into (a part's, in a game of several); shift=1 sets the
@@ -1372,12 +1515,14 @@ def authored_page(gdir, game, f, nav, ban, src=None, present=None):
     (new_game.py fills only the .md files), the tab bar, the banner, the link to the next tab,
     the edit footer and the section list added. src is the page's source, read from the game
     folder when not given; the page editor, kit/scripts/edit.py, passes a copy with its blocks
-    tagged. present is the game's tabs (present_tabs), worked out when not given."""
+    tagged. present is the game's tabs (present_tabs), worked out when not given. A label written
+    as <code>name</code> links to its row on the Source page (name_links)."""
     plat = game["platform"]
     head = dict(title=html.escape(game.get("title", game["slug"])), platform=PLATFORM_NAMES.get(plat, plat),
                 year=game.get("year") or "", publisher=html.escape(game.get("publisher") or ""))
     page = drop_platform(fill(read(os.path.join(gdir, f)) if src is None else src, **head), plat)
-    page = embed_listings(page, gdir, game, os.path.join(os.path.relpath(gdir, ROOT), f))
+    where = os.path.join(os.path.relpath(gdir, ROOT), f)
+    page = name_links(embed_listings(page, gdir, game, where), name_targets(gdir, game), where)
     present = present_tabs(gdir, game) if present is None else present
     nxt = next_tab(game, present, f)
     page = pagenav(at_end(under_title(inject(page, nav, LIB), ban), nxt + edit_footer(game, f)))
@@ -1430,14 +1575,31 @@ def listed(p):
 
 
 def bank_parts(P):
-    """The parts that are a cartridge's banks (kit/scripts/parts.py), in order."""
+    """The parts that are banks switched into a window of the CPU's addresses, a cartridge's
+    ROM or the machine's own RAM (kit/scripts/parts.py), in order."""
     return [p for p in P if p.get("bank") is not None]
 
 
+def ram_bank(p):
+    """Whether a bank part is a bank of the machine's own RAM (part.json "memory": "ram"), as
+    on a 128K Spectrum, rather than of a cartridge's ROM."""
+    return p.get("memory") == "ram"
+
+
+def banks_said(b):
+    """The banks of a game as its account counts them: "5 memory banks", "a cartridge of 11
+    banks", or both."""
+    ram = sum(map(ram_bank, b))
+    rom = len(b) - ram
+    s = lambda k: "s" if k != 1 else ""
+    return " and ".join(([f"{ram} memory bank{s(ram)}"] if ram else [])
+                        + ([f"a cartridge of {rom} bank{s(rom)}"] if rom else []))
+
+
 def made_of(P):
-    """How a game of several parts opens its account of itself: a cartridge's banks are
-    counted apart from the parts the machine runs in RAM, and a story apart from the program
-    that reads it."""
+    """How a game of several parts opens its account of itself: its banks are counted apart
+    from the parts the machine runs in RAM, a cartridge's ROM banks apart from the machine's
+    own RAM banks, and a story apart from the program that reads it."""
     b = bank_parts(P)
     v = [p for p in P if p.get("machine")]
     if v and not b:
@@ -1449,8 +1611,9 @@ def made_of(P):
     if not b:
         return f"This game is in {len(P)} parts"
     n = len(P) - len(b)
-    return (f"This game is a cartridge of {len(b)} bank{'s' if len(b) != 1 else ''} and "
-            f"{'one part' if n == 1 else f'{n} parts'} in RAM")
+    if not any(map(ram_bank, b)):
+        return f"This game is {banks_said(b)} and {'one part' if n == 1 else f'{n} parts'} in RAM"
+    return f"This game is {'one part' if n == 1 else f'{n} parts'} and {banks_said(b)}"
 
 
 def span_text(P):
@@ -1493,8 +1656,10 @@ def part_step(P, cur):
     opt = lambda p: f'<option value="{part_page(p)}"{" selected" if p is cur else ""}>{html.escape(p["title"])}</option>'
     cart = bank_parts(shown)
     opts = "".join(opt(p) for p in shown if p not in cart)
-    if cart:
-        opts += '<optgroup label="Cartridge banks">' + "".join(opt(p) for p in cart) + "</optgroup>"
+    for label, group in (("Memory banks", [p for p in cart if ram_bank(p)]),
+                         ("Cartridge banks", [p for p in cart if not ram_bank(p)])):
+        if group:
+            opts += f'<optgroup label="{label}">' + "".join(opt(p) for p in group) + "</optgroup>"
     return ('<div class="pick">' + arrow(shown[i - 1] if i else None, "\u2039", "prev", "Previous")
             + f'<select data-go aria-label="Part of the game">{opts}</select>'
             + arrow(shown[i + 1] if i + 1 < len(shown) else None, "\u203a", "next", "Next") + "</div>")
@@ -1587,9 +1752,13 @@ def game_footprint(P, out, hidden=False):
     else:
         said = (f"{made_of(P)}. The map is of {name}. " if cart else
                 f"{made_of(P)}, and the map is of one of them: {name}. ")
-    if cart:    # the map is the RAM; a bank switched in hides some of it, and is not drawn
-        said += (f"The cartridge's banks, switched in at {span_text(cart)} one at a time, are not on this map, "
+    rom = [p for p in cart if not ram_bank(p)]
+    ram = [p for p in cart if ram_bank(p)]
+    if rom:     # the map is the RAM; a cartridge's bank switched in hides some of it, and is not drawn
+        said += (f"The cartridge's banks, switched in at {span_text(rom)} one at a time, are not on this map, "
                  "though the RAM beneath them is. ")
+    if ram:     # a RAM bank is the RAM there while it is switched in: the map shows one of them
+        said += f"The memory banks, switched in at {span_text(ram)} one at a time, are not on this map. "
     if not hidden:
         said += f'The <a href="{part_page(root)}">Source tab</a> has the listing of each part that has one.'
     return totals, f'<p class="mute" style="margin-top:12px">{said}</p>', span
@@ -2609,8 +2778,9 @@ def unpublished_loads(out_root):
 class AddressLinks(html.parser.HTMLParser):
     """The links into a Source page that a built page carries, as (page, address): each
     <a href="source….html#XXXX">, and each bare <code>$XXXX</code> that site.js makes one of
-    when the page loads, sent where its nearest data-part says. Nothing inside a block hidden
-    with the page editor (data-cut) is read: a reader never sees it."""
+    when the page loads, sent where its nearest data-part says, unless it is marked data-nolink,
+    a value rather than an address. Nothing inside a block hidden with the page editor
+    (data-cut) is read: a reader never sees it."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -2630,8 +2800,8 @@ class AddressLinks(html.parser.HTMLParser):
             return
         self.open.append((tag, a.get("data-part"), hidden))
         if tag == "code" and not self.code:
-            self.code = {"depth": len(self.open), "text": "",
-                         "bare": not hidden and not any(t in ("a", "pre") for t, _, _ in self.open[:-1])}
+            self.code = {"depth": len(self.open), "text": "", "bare": not hidden and "data-nolink" not in a
+                         and not any(t in ("a", "pre") for t, _, _ in self.open[:-1])}
 
     def handle_data(self, data):
         if self.code:

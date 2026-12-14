@@ -509,10 +509,13 @@ colours, $6A08 seven `JMP $6A1D` stubs and the `RTS`, and rows 20-21 the
 three skill names in the wide font that F5 copies to row 22.
 
 **Sprites.** 64-byte frames at $6400 (radar blip), $6700 (gun sight),
-$6740 (ground strip), $6780 (mound) and $7000-$77FF (32 frames: saucers
+$6740 (ground strip), $6780 (mound) and $7000-$77FF (32 frame slots: saucers
 $CA-$CE at three sizes, dome $B0, dot fields $B1-$C9, oval $E6, dotted
-hills $EC-$EF which overlap the font at $7B00, and twelve dense noise
-frames $D0-$DB and a sphere $CF that nothing points at). Sprite
+hills $EC-$EF which overlap the font at $7B00, and a sphere $CF that
+nothing points at). $7400-$76FD, where frames $D0-$DB would be, is not
+sprites: it is the attract demo's joystick script, 383 two-byte records
+of a joystick byte and the passes it is held, 3,966 passes in all, read
+through $72/$73, which the zero-page image sets to $7400. Sprite
 pointers are at $63F8 and $67F8.
 
 **Zero page.** $8B00-$8B9F is the image copied to $03-$A1 at init

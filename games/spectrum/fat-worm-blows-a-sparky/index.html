@@ -94,7 +94,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
     <p class="cap"><b>The view, rebuilt from the board's own bytes</b> with a
     port of the game's projection (<code>$811E</code>, <code>$81DB</code>).
     Move with the buttons, or click the picture and use the arrow keys. The order
-    the records are drawn in is the game's own too: <code>$AAF3</code> lists
+    the records are drawn in is the game's own too: <code>build_display_list</code> lists
     the nine cells round the worm in the order it walks them, and
     <code>$B008</code> puts each record after the last one <code>$B045</code>
     says it must be drawn after. The filling is the page's own, from the
@@ -165,11 +165,11 @@ button.fw-b{font-size:13px;padding:6px 12px}
   stand in a row with their phases staggered, the row ripples. A third sinks
   an eruption pad, waits,
   raises the pad again, and releases a Crawly from it. The handlers run only
-  for the nine squares round the worm (<code>$AF49</code>), so the rest of
+  for the nine squares round the worm (<code>run_record_handler</code>), so the rest of
   the board stands still until the worm arrives.</p>
   <p>Six blocks carry a three-digit counter in seven-segment digits
-  (<code>$BD12</code>). The counter goes up when a sparky riding a data bus
-  reaches one of four terminal blocks (<code>$DEB8</code>). The manual does
+  (<code>build_counter_display</code>). The counter goes up when a sparky riding a data bus
+  reaches one of four terminal blocks (<code>count_ed_arrival</code>). The manual does
   not mention it.</p>
 </section>
 
@@ -223,7 +223,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
   <p>The tune is ten scripts of notes, half-length notes, and slides
   (<code>$E5F8</code>). The player also has a noise voice, switched on by a
   script byte of <code>$C8</code> that rewrites one instruction of the tone
-  loop (<code>$E75D</code>). None of the ten scripts contains that byte.</p>
+  loop (<code>tone_carry_opcode</code>). None of the ten scripts contains that byte.</p>
 </section>
 
 <section>
@@ -249,7 +249,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
   </div>
   <p>The de-bugger is a striped block held off the board with a pad under it
   that is never drawn (<code>$F5</code>). Each section of the worm that
-  crosses the pad has its count cleared (<code>$A5DD</code>). The head's own
+  crosses the pad has its count cleared (<code>joint_on_debugger</code>). The head's own
   touch clears nothing.</p>
   <p>A dying worm slows by 4 a frame and draws itself together, and each
   section that closes up loses its bugs. The game ends when the last bug has
@@ -276,7 +276,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
     <img class="fw-shot" src="reference/17-ending.png" alt="Four moments of the ending: a hand comes down, closes on the disk, and lifts it away">
     <p class="cap"><b>The ending</b>, reached here with no spindles
     collected by writing a disk item into the worm's path. A hand made of 15
-    four-sided shapes (<code>$BAAE</code>) comes down one row a frame, takes
+    four-sided shapes (<code>hand_quad_script</code>) comes down one row a frame, takes
     the disk, which is lettered DURELL, and lifts it out three rows a frame.
     The sequence ran for 86 frames. The <a href="graphics.html">Graphics</a>
     tab plays it.</p>
@@ -284,7 +284,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
   <p>The panel's SPINDLES figure counts spindles taken, from 0 upward. Each
   spindle gives five sparkies and scores its own number, so the fiftieth is
   worth 50 points and the first fifty are worth 1,275
-  (<code>$A5AC</code>).</p>
+  (<code>joint_collects_spindle</code>).</p>
 </section>
 
 <section>
@@ -295,7 +295,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
       <p>The game was saved from the author's machine as it stood, 49,000
       bytes from the start of the screen upward, and two leftovers came with
       it.</p>
-      <p>The first is the routine that made the tape (<code>$EB9C</code>). The
+      <p>The first is the routine that made the tape (<code>master_tape</code>). The
       routine writes the handler addresses into the board, builds the tables
       the sprites use, puts the game's entry address on the stack, and jumps
       to a save routine. The saved image therefore holds a stack that returns
@@ -303,7 +303,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
       three bytes before the game's real start, and the game never reaches that
       jump.</p>
       <p>The second is the save routine's home, a tape utility signed
-      &ldquo;&copy; 1983 NMS&rdquo; (<code>$FA56</code>). Most of the utility
+      &ldquo;&copy; 1983 NMS&rdquo; (<code>tape_utility_signature</code>). Most of the utility
       is the Spectrum ROM's own cassette code, moved up in memory with its
       timing changed: 1,174 of 1,245 bytes are the ROM's.</p>
       <p>The loader on the tape is the same ROM routine with the same faster
@@ -314,7 +314,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
     <div>
       <img class="fw-shot" src="reference/11-forgery-screen.png" alt="The first screen: a 100 pound reward for information about forgeries">
       <p class="cap"><b>The first screen.</b> The game shows the warning when
-      the byte at <code>$FC00</code> is not zero (<code>$7C92</code>). That
+      the byte at <code>$FC00</code> is not zero (<code>show_forgery_warning</code>). That
       byte is part of an instruction inside the tape utility, so it is always
       <code>$FF</code> on the tape.</p>
     </div>
@@ -348,11 +348,11 @@ button.fw-b{font-size:13px;padding:6px 12px}
     </table>
     <div>
       <img class="fw-shot" src="reference/15-key-redefiner.png" alt="The key redefiner, listing the eight controls by name">
-      <p class="cap">The redefiner (<code>$E544</code>) accepts any of the 40
+      <p class="cap">The redefiner (<code>key_redefiner</code>) accepts any of the 40
       keys for any control, the same key twice included.</p>
     </div>
   </div>
-  <p>The controls are collected into one byte a frame (<code>$7C13</code>).
+  <p>The controls are collected into one byte a frame (<code>read_controls</code>).
   The manual lists Protek and Interface 2 joysticks as well as Kempston. The
   game reads one joystick port, the Kempston's, and only after the menu's
   option 2. The other interfaces work by pressing keys, which the redefiner
@@ -379,14 +379,14 @@ button.fw-b{font-size:13px;padding:6px 12px}
         shot treats the count as a signed byte (<code>$7708</code>), and
         spindles give five sparkies each with no ceiling.</li>
         <li>Each frame the routine that builds the list of things to draw
-        writes two zeros to addresses 0 and 1 (<code>$AAF3</code>). Those
+        writes two zeros to addresses 0 and 1 (<code>build_display_list</code>). Those
         addresses are ROM, so nothing happens.</li>
         <li>The trapezoid fill has a return behind two pushes
         (<code>$93E5</code>). An edge 256 pixels or more across would send the
         processor into the picture buffer. Of 900,000 shapes tried, none
         narrower than that did it, and whether play can draw one that wide is
         not established.</li>
-        <li>The game never seeds the random numbers (<code>$E472</code>), so the
+        <li>The game never seeds the random numbers (<code>random_next</code>), so the
         first game after loading always meets the same creatures at the same
         moments if the player does the same things.</li>
       </ul>
@@ -409,7 +409,7 @@ button.fw-b{font-size:13px;padding:6px 12px}
       <p>The manual calls the halt key's screen a bouncing ball routine. The
       ball is chequered, with eight gores and six bands, and it spins and
       bounces over a dotted grid with a shadow to its right
-      (<code>$D05E</code>). Any key goes back to the game.</p>
+      (<code>halt_screen</code>). Any key goes back to the game.</p>
       <p>The ball's position and spin are never reset, so each halt carries on
       from where the last one stopped. H itself also leaves the screen, and
       then enters it again as soon as the key is let go.</p>

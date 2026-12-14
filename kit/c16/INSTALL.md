@@ -160,7 +160,7 @@ python3 kit/scripts/tools.py --platform c16 status
 python3 kit/scripts/tools.py get-plus4emu                         # fetch plus4emu's source into tools/c16, patch it, build its library
 python3 kit/scripts/tools.py plus4emu                             # a PAL C16, powered on with no tape or disk, waiting on 127.0.0.1:7501
 python3 kit/scripts/tools.py plus4emu --port 7502 --model plus4pal    # a PAL Plus/4 beside it
-python3 kit/scripts/tools.py --platform c16 check-emulator        # 46 named checks, about a minute
+python3 kit/scripts/tools.py --platform c16 check-emulator        # 47 named checks, about a minute
 python3 kit/scripts/tools.py --platform c16 stop                  # this clone's servers
 python3 kit/scripts/tools.py --platform c16 verify-footprint      # what it writes outside the repository
 python3 kit/scripts/tools.py r2000 games/c16/<slug>/work/<state>.p4emu    # the disassembler, on a snapshot

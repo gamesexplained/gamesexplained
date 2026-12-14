@@ -30,6 +30,9 @@ const fail = (what, ...more) => { if (bad++ < 40) console.log('DIFFERS', what, .
 const same = (what, got, want) => { checks++; if (JSON.stringify(got) !== JSON.stringify(want)) fail(what, 'got', JSON.stringify(got), 'expected', JSON.stringify(want)); };
 const ok = (what, yes, ...more) => { checks++; if (!yes) fail(what, ...more); };
 const says = text => { checks++; if (!page.includes(text)) fail('the page does not say', JSON.stringify(text)); };
+// a cite is the label at that address or the address itself: the page writes the label where it has one
+const cites = (name, at) => { checks++; const hex = '$' + at.toString(16).toUpperCase().padStart(4, '0');
+  if (!page.includes(hex) && !new RegExp('\\b' + name + '\\b').test(page)) fail('the page cites neither', name, 'nor', hex); };
 const num = n => n.toLocaleString('en-GB');
 
 const listings = {};
@@ -123,7 +126,7 @@ for (const seed of [2, 3, 5, 8, 13]) {
   const want = [['game', 'try_move_party', 0xADD1], ['game', 'use_on_square', 0x8BEF], ['game', 'disband_command', 0x99EE], ['game', 'countdown_check', 0x82B5],
     ['engine', 'skill_check', 0x0C29], ['engine', 'attribute_check', 0x0D0A], ['map-00', 'tile_01', 0x4D4D], ['map-00', 'remote_01', 0x4F21], ['map-00', 'remote_03', 0x4F35],
     ['map-24', 'sewage_infects_party', 0x3DD4], ['map-16', 'check_11', 0x3B2F], ['map-19', 'loot_00', 0x3CB9], ['map-20', 'check_65', 0x3E97]];
-  for (const [p, name, at] of want) { same(p + ' ' + name, part(p).byName.get(name), at); says('$' + at.toString(16).toUpperCase().padStart(4, '0')); }
+  for (const [p, name, at] of want) { same(p + ' ' + name, part(p).byName.get(name), at); cites(name, at); }
 }
 
 // ---- Base Cochise is not on the map until Max is rebuilt ----

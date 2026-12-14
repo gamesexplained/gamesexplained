@@ -92,7 +92,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <table class="pp-read"><tr><th>Next to move</th><td id="rp-turn"></td><th>The boat</th><td id="rp-boat"></td><th>In the air, of those allowed</th><td id="rp-air"></td><th>Wait</th><td id="rp-wait"></td><th>Score</th><td id="rp-score"></td></tr></table>
     <p class="cap">Recorded on the kit's Sharp SM5A (<code>kit/gnw/sm5a.js</code>, held to MAME 0.289 instruction for instruction). A frame is kept each time the drawing routine (<code>$0640</code>) finishes a picture that differs from the last. A game starts allowing none in the air, so the first paratrooper falls alone (section 04). The wait is counted in passes of the game's wait loop; 11 passes make a step of about 0.2 seconds.</p>
   </div>
-  <p>The game advances in steps, and each step moves one lane by one place: the left lane, then the middle, then the right, always in that order (<code>$01C0</code>). Each lane therefore moves once every three steps. The helicopter's rotor turns at every step, which is why the picture changes more often than the paratroopers move.</p>
+  <p>The game advances in steps, and each step moves one lane by one place: the left lane, then the middle, then the right, always in that order (<code>lane_move</code>). Each lane therefore moves once every three steps. The helicopter's rotor turns at every step, which is why the picture changes more often than the paratroopers move.</p>
 </section>
 
 <section>
@@ -110,7 +110,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">04 · Jumps</p>
   <h2 class="t">The helicopter reads the clock and a counter</h2>
-  <p class="lede">At each step the game decides whether a new paratrooper jumps into the lane that moves (<code>$0112</code>).</p>
+  <p class="lede">At each step the game decides whether a new paratrooper jumps into the lane that moves (<code>jump_chance</code>).</p>
   <div class="plate">
     <table class="pp-tab">
       <tr><th>When</th><th>Game A</th><th>Game B</th></tr>
@@ -121,7 +121,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <tr><td>three or more in the air</td><td colspan="2">5 chances in 16</td></tr>
     </table>
     <p class="cap">The chance is the chip's divider, a counter of the crystal that steps sixteen times a second, read when the step comes: a jump when it reads 0 to 4 (<code>$012C</code>). A paratrooper jumps only into an empty first place. In the clock's demo the jumps come from the time alone, the seconds' tens and a count of seconds, never from the divider (<code>$011D</code>).</p></div>
-  <p>"In the air" is a count the game keeps (<code>$09</code>): one more for each jump, one fewer for each catch and each miss; a paratrooper hanging in the tree still counts. A new game allows none in the air, so the first paratrooper jumps only because the sky is empty and falls alone; the first catch sets the limit from the score (<code>$05E8</code>). Before every drawing the game also looks at every place of every lane and the tree, and when all are empty it sets the count back to 0 (<code>$0688</code>), so a count that has drifted from the sky can never keep the helicopter waiting over an empty sea.</p>
+  <p>"In the air" is a count the game keeps (<code>$09</code>): one more for each jump, one fewer for each catch and each miss; a paratrooper hanging in the tree still counts. A new game allows none in the air, so the first paratrooper jumps only because the sky is empty and falls alone; the first catch sets the limit from the score (<code>$05E8</code>). Before every drawing the game also looks at every place of every lane and the tree, and when all are empty it sets the count back to 0 (<code>sky_empty</code>), so a count that has drifted from the sky can never keep the helicopter waiting over an empty sea.</p>
 </section>
 
 <section>
@@ -130,8 +130,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">A paratrooper reaching the bottom of his lane is caught if the boat is under him. If it is not, the game only notes the miss, one bit for his lane (<code>$29</code>), and starts it at the next step.</p>
   <div class="plate"><div id="miss"></div><div class="pp-bar"><button id="ms-play">play</button><span id="ms-n" class="pp-mono"></span></div>
     <p class="cap">A miss in the right lane, recorded on the model: the splash, the swimmer working his way round the water, a fin circling with him, and the shark's leap. Each frame is one redraw.</p></div>
-  <p>A press of left or right that brings the boat under that lane before the next step finds the bit, clears it and counts a catch after all (<code>$030F</code>). So the player has one step after the paratrooper lands, about 0.2 seconds at the start and 0.14 at the top speed, to get there. A caught paratrooper stays in the boat until his lane next moves, or until a step with no chance of a jump clears the bottom places (<code>$0131</code>).</p>
-  <p>Otherwise the miss's animation starts and the lanes stand still. The splash, the swimmer, the fin and the shark's leap are all one chain of twelve bits, and the game puts the swimmer in at the splash under his lane and the fin the same number of places along its circle, so the two go round together and the shark leaps just as the swimmer reaches the end of his path (<code>$0340</code>). Each move of the swimmer plays a tone. When the shark takes him the miss is counted: the misses fill in from MISS and one head to all three heads, and the third ends the game (<code>$0373</code>).</p>
+  <p>A press of left or right that brings the boat under that lane before the next step finds the bit, clears it and counts a catch after all (<code>$030F</code>). So the player has one step after the paratrooper lands, about 0.2 seconds at the start and 0.14 at the top speed, to get there. A caught paratrooper stays in the boat until his lane next moves, or until a step with no chance of a jump clears the bottom places (<code>clear_landed</code>).</p>
+  <p>Otherwise the miss's animation starts and the lanes stand still. The splash, the swimmer, the fin and the shark's leap are all one chain of twelve bits, and the game puts the swimmer in at the splash under his lane and the fin the same number of places along its circle, so the two go round together and the shark leaps just as the swimmer reaches the end of his path (<code>miss_anim</code>). Each move of the swimmer plays a tone. When the shark takes him the miss is counted: the misses fill in from MISS and one head to all three heads, and the third ends the game (<code>count_miss</code>).</p>
   <p>At 200 and 500 points, if a miss is showing, the misses blink for about five seconds, with a short beep at each blink, and go out; the game waits meanwhile (<code>$0085</code>, <code>$071C</code>). The beep is the same sound as the shark's bite. At 999 the score goes on to 000.</p>
 </section>
 
@@ -143,7 +143,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="pp-bar"><label for="sc">Score</label><input id="sc" type="range" min="0" max="999" value="190"><span id="sc-v" class="pp-mono"></span></div>
     <table class="pp-read"><tr><th>In the air at most</th><td id="sc-lim"></td><th>Wait</th><td id="sc-wait"></td><th>A step, about</th><td id="sc-step"></td></tr></table>
     <canvas id="curve" width="900" height="160"></canvas>
-    <p class="cap">The limit, 1 to 10 up the chart, for every score from 0 to 999, from a port of <code>$00C0</code>, the same in Game A and Game B. The wait is 11 passes of the game's wait loop while the limit is 4 or less, then 15 minus the limit, down to 5 at the top; a step takes about 0.2 seconds at 11 passes and 0.14 at 5.</p>
+    <p class="cap">The limit, 1 to 10 up the chart, for every score from 0 to 999, from a port of <code>set_wait</code>, the same in Game A and Game B. The wait is 11 passes of the game's wait loop while the limit is 4 or less, then 15 minus the limit, down to 5 at the top; a step takes about 0.2 seconds at 11 passes and 0.14 at 5.</p>
   </div>
   <p>The game starts at a step about every 0.2 seconds, so each lane moves about every 0.6 seconds. The limit rises first: one paratrooper at a time to begin with, three by 20 points. Only from a limit of 5, first reached at 64 points, does the wait begin to shorten. Because the hundreds and the tens are added, the game eases off each time the hundreds turn over: five may be in the air at 99, two at 100. The top speed, ten in the air and a wait of 5, comes only from 894 to 897, 984 to 987 and 994 to 997.</p>
 </section>
@@ -153,7 +153,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">In Game B the tree catches paratroopers</h2>
   <div class="plate"><div id="pic-tree"></div>
     <p class="cap">A paratrooper caught in the tree in Game B, recorded on the model, marked in red; the figure swaps his two poses as he does at each move of the right lane.</p></div>
-  <p>In Game B, and in the clock's demo, a paratrooper leaving the right lane's third place is caught in the tree when the tree is empty and the number in the air is even (<code>$01C3</code>). He swings each time the right lane moves. He drops back into the right lane's fourth place only when three things hold at once (<code>$01BA</code>, <code>$01E1</code>): the clock's tens of seconds are even, so for ten seconds in every twenty he cannot fall at all; the right lane below him is clear; and he is in the pose that the helicopter's rotor picks: the left-hand pose while one blade of the rotor (<code>8.3.0</code>) is lit, the right-hand one while it is out. Game A has no tree. Otherwise the two games run at the same speed (section 06).</p>
+  <p>In Game B, and in the clock's demo, a paratrooper leaving the right lane's third place is caught in the tree when the tree is empty and the number in the air is even (<code>right_lane</code>). He swings each time the right lane moves. He drops back into the right lane's fourth place only when three things hold at once (<code>$01BA</code>, <code>$01E1</code>): the clock's tens of seconds are even, so for ten seconds in every twenty he cannot fall at all; the right lane below him is clear; and he is in the pose that the helicopter's rotor picks: the left-hand pose while one blade of the rotor (<code>8.3.0</code>) is lit, the right-hand one while it is out. Game A has no tree. Otherwise the two games run at the same speed (section 06).</p>
 </section>
 
 <section>
@@ -162,14 +162,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Press a button to hear the game's own sound routine, recorded at the buzzer's pin.</p>
   <div class="plate"><div class="pp-bar" id="sounds"></div>
     <p class="cap">Each sound is the list of moments the chip's R1 pin changed while its routine ran on the kit's model (<code>$02AE</code>, <code>$02A7</code>), played here as a square wave.</p></div>
-  <p>The piezo buzzer is wired straight to one output pin, so a tone is the program flipping that pin in a loop. A step clicks when the lane that moved had someone on it (<code>$01B1</code>), so while a lane with nobody on it moves the step is silent, and the clicks thin out as the sky empties. A catch, each move of the swimmer and the shark's bite are one routine with a length code (<code>$02AE</code>), the same bytes as in Octopus and Popeye. Out of a game the unit is silent except for the alarm.</p>
+  <p>The piezo buzzer is wired straight to one output pin, so a tone is the program flipping that pin in a loop. A step clicks when the lane that moved had someone on it (<code>step_click</code>), so while a lane with nobody on it moves the step is silent, and the clicks thin out as the sky empties. A catch, each move of the swimmer and the shark's bite are one routine with a length code (<code>$02AE</code>), the same bytes as in Octopus and Popeye. Out of a game the unit is silent except for the alarm.</p>
 </section>
 
 <section>
   <p class="fig">09 · Controls</p>
   <h2 class="t">The keys are added up</h2>
-  <p>Time, Game A, Game B and Alarm are read through one row of the chip's inputs (<code>$0506</code>), and a change counts when two readings in a row agree. The keys held are worth 1 (Time), 2 (Game B), 4 (Game A) and 8 (Alarm), and their sum gives the mode (<code>$0553</code>): 1 the clock, 2 or 3 Game B, 4 to 6 Game A, 7 or more the alarm's setting. So Time, Game A and Game B together open the alarm's setting. Holding a game's button shows its best score; the game starts when it is let go. Left and right have pins of their own, read on each pass and between the passes of the wait (<code>$0380</code>): a press is acted on at once, and the wait then goes on where it stopped. Holding both counts as pressing neither. Once the third miss is lit the boat still moves when left or right is pressed.</p>
-  <p>Test pads on the board are wired to the chip's R3 row. Holding any of them at power on turns the misses off until the power goes (<code>$03D3</code>), MAME's "Infinite Lives" pad. The fourth rings the alarm at once, and each time it is read it also flips the misses back on or off (<code>$05A7</code>).</p>
+  <p>Time, Game A, Game B and Alarm are read through one row of the chip's inputs (<code>read_keys</code>), and a change counts when two readings in a row agree. The keys held are worth 1 (Time), 2 (Game B), 4 (Game A) and 8 (Alarm), and their sum gives the mode (<code>$0553</code>): 1 the clock, 2 or 3 Game B, 4 to 6 Game A, 7 or more the alarm's setting. So Time, Game A and Game B together open the alarm's setting. Holding a game's button shows its best score; the game starts when it is let go. Left and right have pins of their own, read on each pass and between the passes of the wait (<code>read_pad</code>): a press is acted on at once, and the wait then goes on where it stopped. Holding both counts as pressing neither. Once the third miss is lit the boat still moves when left or right is pressed.</p>
+  <p>Test pads on the board are wired to the chip's R3 row. Holding any of them at power on turns the misses off until the power goes (<code>$03D3</code>), MAME's "Infinite Lives" pad. The fourth rings the alarm at once, and each time it is read it also flips the misses back on or off (<code>read_r3</code>).</p>
 </section>
 
 <section>
@@ -178,8 +178,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Out of a game the unit is a clock, and the game runs in it once a second.</p>
   <div class="plate"><div id="demo"></div><div class="pp-bar"><button id="dm-play">play</button><span id="dm-time" class="pp-mono"></span></div>
     <p class="cap">Thirty seconds of the clock, recorded on the kit's model: each frame is one redraw, once a second.</p></div>
-  <p>The clock keeps time on the chip's 1 Hz flag, set by a 15-bit counter of the 32,768 Hz crystal (<code>$0200</code>). Each second all three lanes move, and the demo's boat rows toward a paratrooper by itself (<code>$0325</code>). The rotor stands still: the clock never runs the game's step. Every ten seconds a fin circles the water, in the clock and in a game alike (<code>$0239</code>).</p>
-  <p>After power on every segment is lit and the time is 12:00 AM; left adds an hour and right a minute, repeating four times a second when held, until a key chooses a mode (<code>$02C0</code>). Alarm opens the alarm's setting, and each press turns the alarm on or off; the bell beside the clock shows while it is on. Left then adds an hour and right a minute. When it rings, for a minute, the monkey appears and swings the bell; Time stops it. Holding Time in the clock shows the alarm's time.</p>
+  <p>The clock keeps time on the chip's 1 Hz flag, set by a 15-bit counter of the 32,768 Hz crystal (<code>$0200</code>). Each second all three lanes move, and the demo's boat rows toward a paratrooper by itself (<code>demo_boat</code>). The rotor stands still: the clock never runs the game's step. Every ten seconds a fin circles the water, in the clock and in a game alike (<code>$0239</code>).</p>
+  <p>After power on every segment is lit and the time is 12:00 AM; left adds an hour and right a minute, repeating four times a second when held, until a key chooses a mode (<code>pad_pressed</code>). Alarm opens the alarm's setting, and each press turns the alarm on or off; the bell beside the clock shows while it is on. Left then adds an hour and right a minute. When it rings, for a minute, the monkey appears and swings the bell; Time stops it. Holding Time in the clock shows the alarm's time.</p>
 </section>
 
 <section>

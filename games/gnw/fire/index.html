@@ -138,7 +138,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <table class="pp-read"><tr><th>Next to move</th><td id="rp-turn"></td><th>The firemen</th><td id="rp-fire"></td><th>On the path, of those allowed</th><td id="rp-air"></td><th>Wait</th><td id="rp-wait"></td><th>Score</th><td id="rp-score"></td></tr></table>
     <p class="cap">Recorded from the game's own program on the kit's model of the chip (<code>kit/gnw/sm5a.js</code>). A new frame is kept each time the game finishes drawing a picture that is different from the last one (the drawing code starts at <code>$0640</code>; a number with <code>$</code> in front is an address in the program, written in hexadecimal). At the start, the game allows 0 people on the path, so the readout says 1 of 0 until the first catch. That first person jumps because the path is empty (section 08). The wait is how long the game pauses between moves. It stays at 11 for the first thirty points, which makes each move about 0.2 seconds.</p>
   </div>
-  <p>The game moves in steps. At each step, one part of the path moves every person in it forward by one place (<code>$036D</code>). The parts take turns. First the middle bounce moves. Then the window, the first bounce and the way to the ambulance move together. Then the third bounce moves. After that the turns start again.</p>
+  <p>The game moves in steps. At each step, one part of the path moves every person in it forward by one place (<code>turn_dispatch</code>). The parts take turns. First the middle bounce moves. Then the window, the first bounce and the way to the ambulance move together. Then the third bounce moves. After that the turns start again.</p>
   <p>So each part moves once in every three steps. The smoke over the building moves along with the third bounce.</p>
 </section>
 
@@ -168,14 +168,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </table></div></div>
     <p class="cap">Each part in its own colour, in the order the game moves them (<code>$0158</code>, <code>$01C3</code>, <code>$0100</code>, <code>$0180</code>). Game B's lower window is a 23rd place, shown in grey.</p></div>
   <p>When a person arrives above a net, the game sets a flag for that net (cell <code>$29</code>). The flag means "someone is here and needs catching".</p>
-  <p>Every time you press left or right, and at the end of every step, the game looks at the net where the firemen are standing (<code>$0300</code>). If that net's flag is set, it is a catch. The game clears the flag and adds a point. The person stays above the net until the next part of the path carries them on.</p>
+  <p>Every time you press left or right, and at the end of every step, the game looks at the net where the firemen are standing (<code>catch_check</code>). If that net's flag is set, it is a catch. The game clears the flag and adds a point. The person stays above the net until the next part of the path carries them on.</p>
   <p>The game counts a miss only when that next part moves and the flag is still set. That happens two steps later. So you can move the firemen under a person who has already landed and still catch them. You have about 0.4 seconds at the start of a game, and about 0.25 seconds at the fastest.</p>
 </section>
 
 <section>
   <p class="fig">08 · Jumps</p>
   <h2 class="t">The window looks at the clock before anyone jumps</h2>
-  <p class="lede">At each step the game decides if someone jumps (<code>$00C0</code>). The answer is used only when the first bounce moves and the window is empty. In Game B it is also used for the lower window.</p>
+  <p class="lede">At each step the game decides if someone jumps (<code>jump_chance</code>). The answer is used only when the first bounce moves and the window is empty. In Game B it is also used for the lower window.</p>
   <div class="plate">
     <table class="pp-tab">
       <tr><th>When</th><th>Someone jumps</th></tr>
@@ -185,9 +185,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <tr><td>fewer than half the limit are on the path</td><td>always</td></tr>
       <tr><td>any other time</td><td>4 times in 16, picked by a fast counter in the chip</td></tr>
     </table>
-    <p class="cap">The game tries the rows from the top, and the first one that fits decides. The limit is how many people are allowed on the path, which depends on the score (section 10). The game keeps a count of people on the path (cell <code>$09</code>). It adds one for each jump. It takes one away for each person who reaches the ambulance and for each miss. Whenever the path is empty, the game sets the count back to 0 (<code>$0689</code>).</p>
+    <p class="cap">The game tries the rows from the top, and the first one that fits decides. The limit is how many people are allowed on the path, which depends on the score (section 10). The game keeps a count of people on the path (cell <code>$09</code>). It adds one for each jump. It takes one away for each person who reaches the ambulance and for each miss. Whenever the path is empty, the game sets the count back to 0 (<code>path_check</code>).</p>
   </div>
-  <p>The limit is the tens digit of the score plus one, up to four (<code>$0088</code>). At 0 to 9 points it is 1. At 10 to 19 it is 2, and so on. A new game starts the limit at 0, so the first person always jumps alone, because the path is empty.</p>
+  <p>The limit is the tens digit of the score plus one, up to four (<code>jump_limit</code>). At 0 to 9 points it is 1. At 10 to 19 it is 2, and so on. A new game starts the limit at 0, so the first person always jumps alone, because the path is empty.</p>
   <p>At each new hundred, like 100 or 200, the tens digit goes back to 0. So the limit drops back to 1, and only one person is allowed on the path again.</p>
 </section>
 
@@ -197,12 +197,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Press play to see the first miss of a game left to play by itself, with the buttons untouched.</p>
   <div class="plate"><div id="miss"></div><div class="pp-bar"><button id="ms-play">play</button><span id="ms-n" class="pp-mono"></span></div>
     <p class="cap">The five different pictures the game drew during the miss, from the fall to the moment the hurt person goes away.</p></div>
-  <p>When a person is missed, their segment above the net goes clear. A hurt person lights up on the ground below the net (<code>$03C4</code>). Then the whole path stands still for nine steps (<code>$00DD</code>).</p>
+  <p>When a person is missed, their segment above the net goes clear. A hurt person lights up on the ground below the net (<code>miss_start</code>). Then the whole path stands still for nine steps (<code>miss_timer</code>).</p>
   <table class="pp-tab">
     <tr><th>Step of the miss</th><th>What happens</th></tr>
     <tr><td>the start</td><td>the hurt person appears</td></tr>
     <tr><td>2</td><td>the miss sound plays</td></tr>
-    <tr><td>3</td><td>an angel appears, and the miss is counted (<code>$0197</code>)</td></tr>
+    <tr><td>3</td><td>an angel appears, and the miss is counted (<code>count_miss</code>)</td></tr>
     <tr><td>7</td><td>the hurt person goes away</td></tr>
     <tr><td>after 9</td><td>the path moves again</td></tr>
   </table>
@@ -212,7 +212,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">10 · Speed</p>
   <h2 class="t">First more people, then faster people</h2>
-  <p class="lede">Move the slider to pick a score. The readout shows how many people may be on the path and how fast the game goes. Game A and Game B use the same table (<code>$0088</code>).</p>
+  <p class="lede">Move the slider to pick a score. The readout shows how many people may be on the path and how fast the game goes. Game A and Game B use the same table (<code>jump_limit</code>).</p>
   <div class="plate">
     <input id="sc" type="range" min="0" max="999" value="0" style="width:100%">
     <table class="pp-read"><tr><th>Score</th><td id="sc-v" class="pp-mono"></td><th>On the path at most</th><td id="sc-lim"></td><th>Wait</th><td id="sc-wait"></td><th>A step</th><td id="sc-step"></td></tr></table>
@@ -229,15 +229,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Game B adds a second window, lower down</h2>
   <div class="plate"><div id="pic-lower"></div>
     <p class="cap">Game B, with someone waiting at the lower window.</p></div>
-  <p>Game B uses the same path and the same speed as Game A. It adds a second window below the first one (<code>$01C3</code>).</p>
+  <p>Game B uses the same path and the same speed as Game A. It adds a second window below the first one (<code>arc2_move</code>).</p>
   <p>A person can appear at the lower window when the middle bounce moves. The lower window must be empty, and so must the last places of the first bounce.</p>
-  <p>That person then drops onto the first bounce, just before the left net (<code>$0117</code>). They drop only when the third bounce moves and the first bounce's lower places are empty. One more thing must be true: either the clock's seconds end in 8 or 9, or an odd number of people are on the path. They also wait if the jump check said yes at the middle bounce's last turn (<a href="discoveries.html">Discoveries</a>, section 11). The clock's demo uses the lower window too.</p>
+  <p>That person then drops onto the first bounce, just before the left net (<code>lower_drop</code>). They drop only when the third bounce moves and the first bounce's lower places are empty. One more thing must be true: either the clock's seconds end in 8 or 9, or an odd number of people are on the path. They also wait if the jump check said yes at the middle bounce's last turn (<a href="discoveries.html">Discoveries</a>, section 11). The clock's demo uses the lower window too.</p>
 </section>
 
 <section>
   <p class="fig">12 · The bonus</p>
   <h2 class="t">At 200 and 500 points the angels fly away</h2>
-  <p>When the score reaches 200 or 500 and an angel is showing, the game stops (<code>$005A</code>). For about six seconds the path stands still. The angels blink, and a short tone plays twice a second. Then every angel goes away (<code>$071C</code>), and you have all your misses back.</p>
+  <p>When the score reaches 200 or 500 and an angel is showing, the game stops (<code>new_hundred</code>). For about six seconds the path stands still. The angels blink, and a short tone plays twice a second. Then every angel goes away (<code>bonus_hold</code>), and you have all your misses back.</p>
   <p>If no angel is showing at 200 or 500, nothing happens. After 999 the score goes back to 000.</p>
 </section>
 
@@ -255,14 +255,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>the bonus</td><td>its own tone, twice a second</td></tr>
     <tr><td>the game over</td><td>five beeps</td></tr>
   </table>
-  <p>Each beep of a miss or a game over lasts one sixteenth of a second (<code>$00A6</code>). The game times it with a counter inside the chip that goes up 16 times a second.</p>
+  <p>Each beep of a miss or a game over lasts one sixteenth of a second (<code>tone_beep</code>). The game times it with a counter inside the chip that goes up 16 times a second.</p>
 </section>
 
 <section>
   <p class="fig">14 · Controls</p>
   <h2 class="t">The game adds up the buttons you hold</h2>
-  <p>The four buttons on the right are Time, Game B, Game A and Alarm. The game reads all four at once (<code>$0500</code>). A change only counts if the game reads the same thing twice in a row.</p>
-  <p>Each button has a value. The game adds up the values of the buttons you hold, and the sum picks what the unit does (<code>$0540</code>).</p>
+  <p>The four buttons on the right are Time, Game B, Game A and Alarm. The game reads all four at once (<code>read_keys</code>). A change only counts if the game reads the same thing twice in a row.</p>
+  <p>Each button has a value. The game adds up the values of the buttons you hold, and the sum picks what the unit does (<code>mode_change</code>).</p>
   <table class="pp-tab">
     <tr><th>Button</th><th>Value</th></tr>
     <tr><td>Time</td><td>1</td></tr>
@@ -277,7 +277,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>4 to 6</td><td>Game A</td></tr>
     <tr><td>7 or more</td><td>sets the alarm</td></tr>
   </table>
-  <p>Alarm with any other button counts as Alarm alone. A game starts when you let go of its button. While you hold the button down, the score shows that game's best score. Once a game has started, the game stops reading these four buttons until the game is over (<code>$0500</code>).</p>
+  <p>Alarm with any other button counts as Alarm alone. A game starts when you let go of its button. While you hold the button down, the score shows that game's best score. Once a game has started, the game stops reading these four buttons until the game is over (<code>read_keys</code>).</p>
 </section>
 
 <section>
@@ -285,9 +285,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">The clock plays the game by itself</h2>
   <p class="lede">Press play to see the clock's demo. It moves once a second.</p>
   <div class="plate"><div id="demo"></div><div class="pp-bar"><button id="dm-play">play</button><span id="dm-time" class="pp-mono"></span></div></div>
-  <p>When the clock is showing, the game plays itself. Once a second it runs a whole step in one go: the smoke, the jump, and every part of the path (<code>$031E</code>).</p>
-  <p>The demo's firemen move by themselves, also once a second. During that second's step, the game finds the first person who is about to land on a net. The firemen move one place toward that net (<code>$0340</code>). Sometimes the firemen do not get there in time, and the person falls hurt, just as in a game.</p>
-  <p>The alarm has its own mode. You get there with the Alarm button. Each press turns the alarm on or off, and a bell at the top right shows when it is on. When the alarm's time comes, the ambulance man rings his bell and the buzzer sounds (<code>$0580</code>). It stops when you press a button or when the minute ends. The alarm cannot ring during a game (<code>$0280</code>).</p>
+  <p>When the clock is showing, the game plays itself. Once a second it runs a whole step in one go: the smoke, the jump, and every part of the path (<code>demo_step</code>).</p>
+  <p>The demo's firemen move by themselves, also once a second. During that second's step, the game finds the first person who is about to land on a net. The firemen move one place toward that net (<code>demo_firemen</code>). Sometimes the firemen do not get there in time, and the person falls hurt, just as in a game.</p>
+  <p>The alarm has its own mode. You get there with the Alarm button. Each press turns the alarm on or off, and a bell at the top right shows when it is on. When the alarm's time comes, the ambulance man rings his bell and the buzzer sounds (<code>alarm_minute</code>). It stops when you press a button or when the minute ends. The alarm cannot ring during a game (<code>play_sounds</code>).</p>
   <p>After the batteries go in, left sets the hour and right sets the minute. Held down, each one moves four times a second. The alarm's time is set the same way.</p>
 </section>
 

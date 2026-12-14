@@ -79,21 +79,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">One frame of level 1 drawn by the site's renderer from its memory and register writes. The <a href="graphics.html">Graphics</a> tab draws the sprites on top of it, one by one. 26 pixels on the Qix's newest line come out differently from the game's own picture: the game draws that line while the beam is passing.</p>
   </div>
   <p>The game keeps three copies of the field. The one on screen is at <code>$2000</code>; two more at <code>$6000</code> and <code>$E000</code> hold the same picture for the game to read. Every routine that asks "what is here?" looks up one pixel in the <code>$E000</code> copy (<code>$8D10</code>) and compares it with the four masks at <code>$150B</code>: colour 3 is the edge the marker may walk, colour 1 the line being drawn, and colour 2 a line that kills.</p>
-  <p>A slow draw and a fast draw differ only in that check. The marker moves one pixel a step; with fire held, the step is skipped on every other pass (<code>$991C</code>). Moving onto colour 2 is a death. Reaching colour 3 closes the line, which <code>$B243</code> then repaints as edge. The same map steers the Qix (section 02): it turns back where its next line would cross colour 3.</p>
+  <p>A slow draw and a fast draw differ only in that check. The marker moves one pixel a step; with fire held, the step is skipped on every other pass (<code>draw_step</code>). Moving onto colour 2 is a death. Reaching colour 3 closes the line, which <code>$B243</code> then repaints as edge. The same map steers the Qix (section 02): it turns back where its next line would cross colour 3.</p>
 </section>
 
 <section>
   <p class="fig">02 · The Qix</p>
   <h2 class="t">The Qix is two bouncing points that turn back at random</h2>
   <p class="lede">The Qix has no path to follow and no target. Its line joins two points, each with a speed across and a speed down, and every few steps a random draw sends most of those speeds the other way.</p>
-  <p>Once a pass of the main loop, about 14 times a second, the game moves the Qix one step (<code>$946A</code>). The step erases the oldest of the eight lines on screen, moves the two ends, checks the new line against the claimed edges, and draws it. The whole trail can kill, as <a href="discoveries.html#the-trail">Discoveries</a> shows. On the levels with two Qix the step serves them in turn, so each moves half as often. Both start each life on the same short line in the middle.</p>
-  <p>A speed is a signed byte: 3 or 4 pixels across, or 4 or 5 lines up or down. The game never changes a speed by a little. Every change draws a new size and flips the sign, because the routine that makes the new speed takes the old one's sign as its input (<code>$A555</code>). These are the only moments a speed changes:</p>
+  <p>Once a pass of the main loop, about 14 times a second, the game moves the Qix one step (<code>qix_step</code>). The step erases the oldest of the eight lines on screen, moves the two ends, checks the new line against the claimed edges, and draws it. The whole trail can kill, as <a href="discoveries.html#the-trail">Discoveries</a> shows. On the levels with two Qix the step serves them in turn, so each moves half as often. Both start each life on the same short line in the middle.</p>
+  <p>A speed is a signed byte: 3 or 4 pixels across, or 4 or 5 lines up or down. The game never changes a speed by a little. Every change draws a new size and flips the sign, because the routine that makes the new speed takes the old one's sign as its input (<code>negate_speed</code>). These are the only moments a speed changes:</p>
   <div class="qx-scroll"><table class="qx-tab">
     <tr><th>When</th><th>What the game does</th><th>Where</th></tr>
     <tr><td>The turn timer runs out</td><td>Draws a new timer, then reverses each of the four speeds with a chance of three in four. No pull.</td><td><code>$94C4</code></td></tr>
-    <tr><td>An end would leave the box two pixels inside the field</td><td>Reverses that speed and adds the pull towards the marker. The end stays put for this step.</td><td><code>$92AD</code></td></tr>
+    <tr><td>An end would leave the box two pixels inside the field</td><td>Reverses that speed and adds the pull towards the marker. The end stays put for this step.</td><td><code>qix1_move_y1</code></td></tr>
     <tr><td>The second end is 30 or more from the first, across or down</td><td>Moves the second end 5 towards the first until it is closer. The Qix never spans more than 29 either way.</td><td><code>$9313</code></td></tr>
-    <tr><td>An end's move crosses a claimed edge</td><td>Tests the move across and the move down on their own, and reverses each one that crosses, as at a wall.</td><td><code>$96CA</code></td></tr>
+    <tr><td>An end's move crosses a claimed edge</td><td>Tests the move across and the move down on their own, and reverses each one that crosses, as at a wall.</td><td><code>qix1_check_line</code></td></tr>
     <tr><td>The new line itself still crosses a claimed edge</td><td>Puts the Qix back on the oldest line of its trail and clears the timer (<a href="discoveries.html#the-fallback">Discoveries</a>).</td><td><code>$9774</code></td></tr>
     <tr><td>After every step</td><td>Chooses the pull for the next bounce on each axis: towards the marker, from where the first end now is.</td><td><code>$954F</code></td></tr>
   </table></div>
@@ -129,20 +129,20 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Every enemy is a sprite, and each kind moves by its own rule. The <a href="graphics.html">Graphics</a> tab draws each one animating in a round's colours.</p>
   <table class="qx-tab">
     <tr><th>Enemy</th><th>Sprites</th><th>How it moves</th><th>Where</th></tr>
-    <tr><td>The Qix</td><td>none: lines in the bitmap</td><td>Two ends, each with a speed across and down. Every few steps each speed may reverse at random; at a wall it reverses with a pull towards the marker. The last eight lines stay on screen as a trail (section 02).</td><td><code>$946A</code></td></tr>
+    <tr><td>The Qix</td><td>none: lines in the bitmap</td><td>Two ends, each with a speed across and down. Every few steps each speed may reverse at random; at a wall it reverses with a pull towards the marker. The last eight lines stay on screen as a trail (section 02).</td><td><code>qix_step</code></td></tr>
     <tr><td>Sparx</td><td>2-7, in three pairs</td><td>Walk the edge pixel by pixel, one each way round; at a junction they take the branch nearer the Qix. They start halfway round the edge from the marker.</td><td><code>$A1C0</code>, <code>$9F1D</code></td></tr>
-    <tr><td>Chasing Sparx</td><td>4-5</td><td>From level 3, once they reach the corner where your line left the edge, they follow the line itself.</td><td><code>$B200</code></td></tr>
+    <tr><td>Chasing Sparx</td><td>4-5</td><td>From level 3, once they reach the corner where your line left the edge, they follow the line itself.</td><td><code>chaser_b1_step</code></td></tr>
     <tr><td>The Fuse</td><td>1</td><td>Appears when the marker stops while drawing, runs along the line from its start, and burns the line behind it into the killing colour.</td><td><code>$8AC4</code>, <code>$AFD3</code></td></tr>
     <tr><td>Spritz</td><td>2-3, from level 7 also 6-7</td><td>Start at the middle of a Qix's line and fly diagonally through the open field, turning by a table of 28 wall patterns. One that is walled in all round makes every later line score as slow, until you die.</td><td><code>$9B3A</code>, <code>$9D47</code></td></tr>
   </table>
-  <p>The Sparx are released by the timer bar to the right of the field. It shortens from both ends, a pixel row at a time; each time the ends meet, the count of runs goes up and the bar is drawn full again (<code>$85FD</code>). Each pair of Sparx has a run count of its own in the level table.</p>
+  <p>The Sparx are released by the timer bar to the right of the field. It shortens from both ends, a pixel row at a time; each time the ends meet, the count of runs goes up and the bar is drawn full again (<code>timer_bar_tick</code>). Each pair of Sparx has a run count of its own in the level table.</p>
 </section>
 
 <section>
   <p class="fig">04 · Scoring</p>
   <h2 class="t">A fill is worth half its area, twice that for a slow line</h2>
-  <p>A fill is worth half its area in pixels, doubled for a slow line (<code>$8E60</code>). A line counts as fast when it ends with fire released, whether or not it started slow. A Spritz walled in on every side makes every later line score as slow, until you lose a life. Each time a player splits the Qix, a counter goes up, and every fill after it is meant to score double again; <a href="discoveries.html#scoring">Discoveries</a> shows how the code gets that wrong.</p>
-  <p>When a level ends, the claim over the requirement earns 1,000 points a percent (<code>$8E13</code>). The claimed percentage is the high byte of the player's claimed pixel count, so one percent is 256 pixels of a field about 25,000 pixels inside.</p>
+  <p>A fill is worth half its area in pixels, doubled for a slow line (<code>score_fill</code>). A line counts as fast when it ends with fire released, whether or not it started slow. A Spritz walled in on every side makes every later line score as slow, until you lose a life. Each time a player splits the Qix, a counter goes up, and every fill after it is meant to score double again; <a href="discoveries.html#scoring">Discoveries</a> shows how the code gets that wrong.</p>
+  <p>When a level ends, the claim over the requirement earns 1,000 points a percent (<code>claim_check</code>). The claimed percentage is the high byte of the player's claimed pixel count, so one percent is 256 pixels of a field about 25,000 pixels inside.</p>
 </section>
 
 <section>
@@ -152,10 +152,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="qx-ctl"><label>Level <select id="qx-lvl"></select></label></div>
     <div class="qx-scroll"><table class="qx-tab" id="qx-ltab"></table></div>
-    <p class="cap">Read from the level tables at <code>$1181</code>-<code>$121A</code> by <code>$9061</code>. From level 12 on the game alternates the settings of levels 10 and 11.</p>
+    <p class="cap">Read from the level tables at <code>$1181</code>-<code>$121A</code> by <code>level_params</code>. From level 12 on the game alternates the settings of levels 10 and 11.</p>
   </div>
   <p>The table explains how the difficulty climbs. Levels 3 and 4 bring a second Qix and Sparx that chase you up your line. Level 5 asks for 70 % and lets a pair of creatures loose in the open field. From level 7 the Qix pulls twice as hard towards the side of the screen you are on, and the timer bar may run out only once before every Sparx is out.</p>
-  <p>The game prepares the player for both changes. At the end of level 2 it shows "SPLITTING QIXS MULTIPLIES POINTS", and at the end of level 4 "CAPTURE SPRITZ FOR EXTRA POINTS" (<code>$1786</code>).</p>
+  <p>The game prepares the player for both changes. At the end of level 2 it shows "SPLITTING QIXS MULTIPLIES POINTS", and at the end of level 4 "CAPTURE SPRITZ FOR EXTRA POINTS" (<code>level_messages</code>).</p>
 </section>
 
 </main>

@@ -1,0 +1,146 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: rooms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+.pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+.kl-view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.kl-view select{padding:5px 8px}
+.kl-view button,.kl-tunes button{font-size:14px;padding:6px 12px}
+.kl-shot{display:block;width:100%;max-width:768px;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.kl-tunes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.kl-tunes button.on{background-color:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.kl-clock{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.kl-roll{display:block;width:100%;height:90px;border-radius:6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}: rooms</h1>
+  <p class="sub">The castle's 128 rooms on the grid of 16 by 16 that their numbers make, each drawn by the game's own code from its record in the room table. A game starts in one of four rooms, and the cauldron is in room $88.</p>
+</header>
+<main class="wrap">
+<section id="map">
+  <p class="fig">01 · The castle</p>
+  <h2 class="t">128 rooms on a grid of 16 by 16, with half of the grid's places empty</h2>
+  <div class="plate">
+    <canvas class="kl-shot" id="kl-map" width="1024" height="512" role="img" aria-label="Every room of the castle, on the grid of rows and columns that their numbers make" style="max-width:none;cursor:pointer"></canvas>
+    <p class="cap" id="kl-map-cap">Each room drawn small at its row and column: a room's number holds the row in its high four bits and the column in its low four. A room leads to the rooms beside it on the grid where it has a doorway. The four rooms a game can start in are framed in white, and the cauldron's room in yellow. Click a room to see it full size below.</p>
+  </div>
+</section>
+<section id="room">
+  <p class="fig">02 · A room</p>
+  <h2 class="t" id="kl-room-h">Room $88: the cauldron</h2>
+  <div class="plate">
+    <div class="kl-view"><button type="button" id="kl-prev">◀</button><select id="kl-room" aria-label="The room to draw"></select><button type="button" id="kl-next">▶</button></div>
+    <canvas class="kl-shot" id="kl-shot" width="256" height="192" role="img" aria-label="The room chosen, full size"></canvas>
+    <p class="cap" id="kl-shot-cap"></p>
+  </div>
+  <p>Each room is drawn as the game draws it when Sabreman walks in, by the port of the game's own code (<code>build_room</code>, <code>$D3C6</code>, and the drawing that follows), with Sabreman left out. Guards, ghosts and spiked balls start where the room places them; in the game they start moving at once. A charm or an extra life lies in some rooms: their 32 places are fixed, and the kind of charm at each changes from game to game (<a href="how-it-works.html#charms">How it works, the charms</a>), so the ones drawn here are one game's.</p>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<!-- port -->
+<script>
+/* the page: every room drawn by the port, on the castle's grid */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('kl-data').textContent);
+const map = $('kl-map'), sel = $('kl-room'), cv = $('kl-shot'), cap = $('kl-shot-cap'), head = $('kl-room-h');
+const COLOURS = ['black', 'blue', 'red', 'magenta', 'green', 'cyan', 'yellow', 'white'], SIZES = ['square', 'narrow on X', 'narrow on Y'];
+const START = [0x2F, 0x44, 0xB3, 0x8F], CAULDRON = 0x88;
+const hex = id => '$' + id.toString(16).toUpperCase().padStart(2, '0');
+// a cell of the map: the room's top 128 rows (the panel left out), a quarter size
+const CW = 64, CH = 32, TOP = 128;
+let rooms = null, rows = [];
+function show(id) {
+  KLWidgets.screen(cv, rooms.shot(id));
+  const r = rooms.info(id);
+  head.textContent = 'Room ' + hex(id) + (id === CAULDRON ? ': the cauldron' : START.includes(id) ? ': a room a game can start in' : '');
+  cap.textContent = 'Row ' + r.row + ' and column ' + r.col + ' of the castle: ' + COLOURS[r.colour] + ', ' + (SIZES[r.size] || 'size ' + r.size) + '.';
+  sel.value = id;
+}
+try {
+  rooms = KLRooms.create({ data, cost: window.KL_COST });
+  const ids = rooms.ids.slice().sort((a, b) => a - b);
+  rows = [...new Set(ids.map(id => id >> 4))].sort((a, b) => a - b);
+  map.height = rows.length * CH;
+  const ctx = map.getContext('2d'), tmp = document.createElement('canvas');
+  tmp.width = 256; tmp.height = TOP;
+  ctx.fillStyle = '#16181c'; ctx.fillRect(0, 0, map.width, map.height);
+  ctx.imageSmoothingEnabled = true;
+  for (const id of ids) {
+    KLWidgets.screen(tmp, rooms.shot(id), { top: 0, rows: TOP });
+    const x = (id & 15) * CW, y = rows.indexOf(id >> 4) * CH;
+    ctx.drawImage(tmp, x, y, CW, CH);
+    if (START.includes(id) || id === CAULDRON) { ctx.strokeStyle = id === CAULDRON ? '#ffd54a' : '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, CW - 2, CH - 2); }
+    const o = document.createElement('option'); o.value = id; o.textContent = 'Room ' + hex(id); sel.appendChild(o);
+  }
+  map.onclick = e => {
+    const b = map.getBoundingClientRect(), x = (e.clientX - b.left) * map.width / b.width, y = (e.clientY - b.top) * map.height / b.height;
+    const id = (rows[Math.floor(y / CH)] << 4) | Math.floor(x / CW);
+    if (ids.includes(id)) { show(id); $('room').scrollIntoView({ behavior: 'smooth' }); }
+  };
+  const step = d => { const i = ids.indexOf(+sel.value); show(ids[(i + d + ids.length) % ids.length]); };
+  sel.onchange = () => show(+sel.value);
+  $('kl-prev').onclick = () => step(-1); $('kl-next').onclick = () => step(1);
+  show(CAULDRON);
+} catch (e) { $('kl-map-cap').textContent = 'The rooms could not be drawn: ' + e.message; }
+})();
+</script>

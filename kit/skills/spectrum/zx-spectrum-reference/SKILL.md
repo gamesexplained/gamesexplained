@@ -171,8 +171,11 @@ shift register clocked at clock / (16 × NP). ZEsarUX 13.0, measured on
 linear, each about 3 dB above the last from level 4 up. The beeper's step
 (bit 4 of port `$FE`) was 100 of the same units. `site/lib/ay.js` is the
 site's model of the chip, and `kit/spectrum/test_ay.js` holds it to those
-measurements. The envelope (R11–R13) was not measured, and the model
-leaves it out.
+measurements. Its envelope (R11–R13), measured the same way on 13
+December 2026, took the volume steps above, moved a step every 16 × EP
+clocks (EP the 16-bit period of R11–R12) and drew all 16 shapes as the
+data manual does. A write to R13 restarted the shape at ZEsarUX's next
+envelope step, so the old level played on for up to one step.
 
 ## Timing
 

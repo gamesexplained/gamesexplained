@@ -133,4 +133,4 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### music.html
 
-- The player below runs the game's own sound routines, `start_sound` (`$2A8C`) and `sound_update` (`$2AA6`), on the kit's 6502, over the game's bytes, once a game loop as the game calls them, and plays what they write through a model of the SID.
+- The player below runs the game's own sound routines, `start_sound` (`$2A8C`) and `sfx_update` (`$2AA6`), on the kit's 6502, over the game's bytes, once a game loop as the game calls them, and plays what they write through a model of the SID.

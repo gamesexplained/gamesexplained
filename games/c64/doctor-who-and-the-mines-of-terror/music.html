@@ -14,7 +14,7 @@
 <section id="music">
   <p class="fig">Music</p>
   <h2 class="t">A tune for each part of the mine</h2>
-  <p class="lede">The music never stops while the Doctor explores. Every other frame the game looks at where he is and picks one of four tunes for that part of the mine, and it starts the new tune from the top the moment he crosses into another part (<code>music_update</code>, <code>$74EA</code>). Press a tune to hear it, or click the mine.</p>
+  <p class="lede">The music never stops while the Doctor explores. Every other frame the game looks at where he is and picks one of four tunes for that part of the mine, and it starts the new tune from the top the moment he crosses into another part (<code>music_update</code>). Press a tune to hear it, or click the mine.</p>
   <div class="plate">
     <div id="sid"></div>
     <canvas id="zones" class="scr" style="margin-top:18px" role="img" aria-label="The mine, coloured by the tune that plays in each part"></canvas>
@@ -35,15 +35,15 @@
 <section id="player">
   <p class="fig">The player</p>
   <h2 class="t">The player is so simple that some notes are never heard</h2>
-  <p>The player is one of the simplest a Commodore game could have. Two of the SID chip's three voices play, both with a sawtooth wave and each with a fixed envelope, set once when a tune starts (<code>sid_init_list</code>, <code>$756B</code>). Each voice reads two lists: the notes, as the SID's own frequency numbers, high byte first, and how long each note lasts (<code>music_step</code>, <code>$75C0</code>). There are no instruments, no effects, and no repeats. One step before a note ends, the player switches its voice off, so every note is separated from the next by a short gap.</p>
+  <p>The player is one of the simplest a Commodore game could have. Two of the SID chip's three voices play, both with a sawtooth wave and each with a fixed envelope, set once when a tune starts (<code>sid_init_list</code>). Each voice reads two lists: the notes, as the SID's own frequency numbers, high byte first, and how long each note lasts (<code>music_step</code>). There are no instruments, no effects, and no repeats. One step before a note ends, the player switches its voice off, so every note is separated from the next by a short gap.</p>
   <p>The tune ends when either voice reaches a length of 0, and both voices start again from the top (<code>$7647</code>). So the two halves of a tune do not have to be the same length, and whichever is longer never plays its last notes. In tune 4, voice 2 has 264 steps of music that are never heard.</p>
-  <p>Tune 1 saves memory a different way. Both voices read the same list: voice 2 starts at note 121 (<code>$2520</code>), so the second half of the melody is played against the first. When voice 2 reaches the end, both start over, and voice 1 never gets far past its middle.</p>
-  <p>Tune 3 is built from other tunes' lists. Its first voice plays tune 2's notes from the fifth note on, to tune 2's rhythm from the first (<code>$2768</code>), so notes and lengths are four apart, and its second voice is the last 22 lengths of the same list (<code>$26C0</code>). The game never picks tune 3. Heard, it is a jumble, because its notes and lengths were never written to go together, which suggests a tune that was never finished.</p>
+  <p>Tune 1 saves memory a different way. Both voices read the same list: voice 2 starts at note 121 (<code>tune1_v2_notes</code>), so the second half of the melody is played against the first. When voice 2 reaches the end, both start over, and voice 1 never gets far past its middle.</p>
+  <p>Tune 3 is built from other tunes' lists. Its first voice plays tune 2's notes from the fifth note on, to tune 2's rhythm from the first (<code>tune3_v1_notes</code>), so notes and lengths are four apart, and its second voice is the last 22 lengths of the same list (<code>tune3_v2_len</code>). The game never picks tune 3. Heard, it is a jumble, because its notes and lengths were never written to go together, which suggests a tune that was never finished.</p>
 </section>
 <section id="effects">
   <p class="fig">Sound effects</p>
   <h2 class="t">Sound effects get the third voice to themselves</h2>
-  <p>The third voice plays the 24 sound effects, from thirteen tables of settings (<code>$C677</code>). A lower-numbered effect cuts off a higher one (<code>sound_start</code>, <code>$C7C7</code>), and the effects are updated every other frame (<code>$C818</code>).</p>
+  <p>The third voice plays the 24 sound effects, from thirteen tables of settings (<code>$C677</code>). A lower-numbered effect cuts off a higher one (<code>sound_start</code>), and the effects are updated every other frame (<code>sound_update</code>).</p>
 </section>
 </main>
 <script src="../../lib/c64.js"></script>

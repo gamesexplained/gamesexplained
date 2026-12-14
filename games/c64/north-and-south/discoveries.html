@@ -63,34 +63,34 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="ns-bar" id="dc-level"></div>
     <table class="ns-tab" id="dc-level-tab"></table>
-    <p class="cap">The fort's start column and guards from <span data-part="fort"><code>fort_setup</code>, <code>$89B7</code></span>; the strategic chance from <code>fort_attack</code> (<code>$2DBB</code>), which compares a random number with <code>$7F</code>, <code>$55</code> or <code>$3F</code> by the defender's level. The same random numbers decide an interception of the train.</p>
+    <p class="cap">The fort's start column and guards from <span data-part="fort"><code>fort_setup</code>, <code>$89B7</code></span>; the strategic chance from <code>fort_attack</code>, which compares a random number with <code>$7F</code>, <code>$55</code> or <code>$3F</code> by the defender's level. The same random numbers decide an interception of the train.</p>
   </div>
-  <p>Each side's level is one byte, 0 for a corporal to 2 for a captain (<span data-part="resident"><code>$0380</code></span>, <span data-part="resident"><code>$0381</code></span>). The arcade parts read it as strength: a captain defending a fort makes the attacker cross 375 columns past 12 guards, and a computer captain acts on every pass of a battle (<span data-part="battle"><code>$9D14</code></span>). The strategic code reads it the other way. A captain's fort falls with a random number from <code>$3F</code> up, three times in four, and a corporal's only half the time. In a strategic battle a corporal's fire takes a unit three times in four, a captain's half the time (<code>hit_chance</code>, <code>$32B0</code>). A player who turns the arcade off does best as a corporal, the level the manual calls the hardest.</p>
+  <p>Each side's level is one byte, 0 for a corporal to 2 for a captain (<span data-part="resident"><code>$0380</code></span>, <span data-part="resident"><code>$0381</code></span>). The arcade parts read it as strength: a captain defending a fort makes the attacker cross 375 columns past 12 guards, and a computer captain acts on every pass of a battle (<span data-part="battle"><code>level_chance</code></span>). The strategic code reads it the other way. A captain's fort falls with a random number from <code>$3F</code> up, three times in four, and a corporal's only half the time. In a strategic battle a corporal's fire takes a unit three times in four, a captain's half the time (<code>hit_chance</code>). A player who turns the arcade off does best as a corporal, the level the manual calls the hardest.</p>
 </section>
 
 <section data-part="map">
   <p class="fig">02 · The computer's plans</p>
   <h2 class="t">Bug: the computer's plan for South Virginia has no code</h2>
-  <p>Each turn the computer sets a plan number from 0 to 4 (<code>ai_plan</code>, <code>$3C98</code>, kept at <code>$0F10</code>). Plan 2 is set when the European reinforcements are on and South Virginia, where their ship lands, is not the computer's. Two routines read the plan. <code>ai_plan_scores</code> (<code>$3D09</code>) has steps for plans 0, 1 and 3 and returns for any other, and <code>ai_occupied</code> (<code>$3E11</code>) asks only whether it is 3. So plan 2 changes nothing, and the computer plays it exactly as plan 4, the plan for a side with fewer armies than the enemy. The computer has no rule that sends it to the territory where the reinforcements land.</p>
+  <p>Each turn the computer sets a plan number from 0 to 4 (<code>ai_plan</code>, kept at <code>$0F10</code>). Plan 2 is set when the European reinforcements are on and South Virginia, where their ship lands, is not the computer's. Two routines read the plan. <code>ai_plan_scores</code> has steps for plans 0, 1 and 3 and returns for any other, and <code>ai_occupied</code> (<code>$3E11</code>) asks only whether it is 3. So plan 2 changes nothing, and the computer plays it exactly as plan 4, the plan for a side with fewer armies than the enemy. The computer has no rule that sends it to the territory where the reinforcements land.</p>
   <p>The <a href="index.html">How it works</a> page lets you set the four questions and see the plan.</p>
 </section>
 
 <section data-part="fort">
   <p class="fig">03 · Knives</p>
   <h2 class="t">Bug: the computer's guards never run out of knives</h2>
-  <p>In the fort the attacker has four knives (<code>knives_left</code>, <code>$8115</code>) and the guards ten between them (<code>guard_knives</code>, <code>$8116</code>). A person's guard checks that count before it throws. A computer guard throws whenever its own knife is not in the air and the attacker is 40 pixels or more away, and never looks at the count (<code>guard_fight</code>, <code>$9BAA</code>), so its knives never run out. The train runs the same code (<span data-part="train"><code>$9937</code></span>, which leaves <code>$8113</code> alone).</p>
+  <p>In the fort the attacker has four knives (<code>knives_left</code>) and the guards ten between them (<code>guard_knives</code>). A person's guard checks that count before it throws. A computer guard throws whenever its own knife is not in the air and the attacker is 40 pixels or more away, and never looks at the count (<code>guard_fight</code>), so its knives never run out. The train runs the same code (<span data-part="train"><code>guard_fight</code></span>, which leaves <code>$8113</code> alone).</p>
 </section>
 
 <section data-part="fort">
   <p class="fig">04 · Ducking</p>
   <h2 class="t">Secret: duck, and a knife flies over</h2>
-  <p>A knife knocks a fighter over only when he is standing, walking, striking, throwing, or in a jump before its last crouch (<code>knife_hits</code>, <code>$9A63</code>). Pulling down on the stick away from a ladder ducks, and a knife passes a ducking fighter without touching him. That is the defence against the guards' endless knives.</p>
+  <p>A knife knocks a fighter over only when he is standing, walking, striking, throwing, or in a jump before its last crouch (<code>knife_hits</code>). Pulling down on the stick away from a ladder ducks, and a knife passes a ducking fighter without touching him. That is the defence against the guards' endless knives.</p>
 </section>
 
 <section data-part="battle">
   <p class="fig">05 · The battle's cannon</p>
   <h2 class="t">Bug: the Confederacy can choose a cannon it does not have</h2>
-  <p>RUN/STOP and F5 step a side's choice between infantry, cavalry and cannon, and <code>unit_skip</code> (<code>$9748</code>) passes over a unit the side has none of. For the cannon it asks whether a cannon is still waiting in reserve, and it reads the Union's reserve at <code>$8610</code> for both sides (<code>lda $8610</code> at <code>$975B</code>, where the side's own would be indexed). While the Union has a cannon to come, the Confederacy's choice stays on a cannon that has gone, and the stick then moves nothing (<code>$9982</code>).</p>
+  <p>RUN/STOP and F5 step a side's choice between infantry, cavalry and cannon, and <code>unit_skip</code> passes over a unit the side has none of. For the cannon it asks whether a cannon is still waiting in reserve, and it reads the Union's reserve at <code>$8610</code> for both sides (<code>lda $8610</code> at <code>$975B</code>, where the side's own would be indexed). While the Union has a cannon to come, the Confederacy's choice stays on a cannon that has gone, and the stick then moves nothing (<code>$9982</code>).</p>
 </section>
 
 <section data-part="battle">
@@ -120,7 +120,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section data-part="map">
   <p class="fig">09 · The map's soldiers</p>
   <h2 class="t">Bug: every army on the map looks the same</h2>
-  <p>The manual says the soldier standing for an army has more or fewer cannon balls at his feet by the army's size. The map has two soldiers, one for each side (<code>army_pictures</code>, <code>$8410</code>), and <code>draw_army</code> (<code>$3BE7</code>) chooses between them by the army's side alone; the army's counts are not read. A full army of 18, 9 and 3 looks like one of a single soldier, and the only way to see an army's strength is to click it.</p>
+  <p>The manual says the soldier standing for an army has more or fewer cannon balls at his feet by the army's size. The map has two soldiers, one for each side (<code>army_pictures</code>), and <code>draw_army</code> chooses between them by the army's side alone; the army's counts are not read. A full army of 18, 9 and 3 looks like one of a single soldier, and the only way to see an army's strength is to click it.</p>
 </section>
 
 <section data-part="">

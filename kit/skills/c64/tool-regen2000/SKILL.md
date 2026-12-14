@@ -90,7 +90,11 @@ list of `{address, comment, label, type}`, where a comment keeps the
 kind, line or side, that its address has in `symbols.json` unless
 `type` says otherwise. Either kind of file that gives one label name to
 two addresses sends nothing: the disassembler would refuse the second
-inside its batch and apply the rest.
+inside its batch and apply the rest. A batch that gets no answer in time
+stops the run, naming its lines and the last line confirmed: which of
+its calls took effect is unknown, so check those lines against the
+session before sending any again, and on a busy machine pass a smaller
+`--batch` (200 by default).
 
 ## Tools that matter
 

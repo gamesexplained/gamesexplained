@@ -23,9 +23,9 @@
   <h3>Where the frames live</h3>
   <p>The game's sprite images sit in the second 16 KB of memory, which the video chip shows during play, so a frame number from <code>$40</code> to <code>$CF</code> points straight at 64 bytes from <code>$5000</code> to <code>$73FF</code>.</p>
   <h3>Never more than eight at once</h3>
-  <p>At most eight objects appear at once, because the C64 has eight hardware sprites. Each pass, the game collects the visible ones and leaves out any ninth (<code>sprite_list_add_object</code>, <code>$81DA</code>).</p>
+  <p>At most eight objects appear at once, because the C64 has eight hardware sprites. Each pass, the game collects the visible ones and leaves out any ninth (<code>sprite_list_add_object</code>).</p>
   <h3>Items painted onto the rock</h3>
-  <p>Some items can be drawn into the scenery as well as flying as sprites. The game blends their shapes into 32 spare characters, pixel pair by pixel pair, so they sit on the rock without covering it (<code>charobj_composite_char</code>, <code>$8652</code>).</p>
+  <p>Some items can be drawn into the scenery as well as flying as sprites. The game blends their shapes into 32 spare characters, pixel pair by pixel pair, so they sit on the rock without covering it (<code>charobj_composite_char</code>).</p>
 </section>
 <section id="doctor">
   <p class="fig">The Doctor</p>
@@ -42,7 +42,7 @@
     <canvas id="doc" class="scr" style="max-width:384px" role="img" aria-label="The Doctor, drawn from the game's sprite frames on dark grey"></canvas>
     <p class="cap" id="doccap"></p>
   </div>
-  <p>The lower sprite draws his coat and legs, and the upper one, eight pixels higher, his head and arms (<code>$CB48</code>). The frame comes from where he stands, not from a timer. Walking, the game takes his x position, keeps the lowest four bits, and halves them, so each two pixels of ground pick the next of eight frames. Facing left he uses a second table of frames, and as x falls he steps through it in reverse order (<code>doctor_pick_frames</code>, <code>$CC4C</code>). On a ladder his height picks one of four frames, a new one every four pixels (<code>$CCBE</code>). Carrying something, he keeps one upper frame with his arms full (<code>$CC96</code>, <code>$CCB2</code>).</p>
+  <p>The lower sprite draws his coat and legs, and the upper one, eight pixels higher, his head and arms (<code>$CB48</code>). The frame comes from where he stands, not from a timer. Walking, the game takes his x position, keeps the lowest four bits, and halves them, so each two pixels of ground pick the next of eight frames. Facing left he uses a second table of frames, and as x falls he steps through it in reverse order (<code>doctor_pick_frames</code>). On a ladder his height picks one of four frames, a new one every four pixels (<code>$CCBE</code>). Carrying something, he keeps one upper frame with his arms full (<code>$CC96</code>, <code>$CCB2</code>).</p>
 </section>
 <section id="tardis">
   <p class="fig">The TARDIS</p>
@@ -52,10 +52,10 @@
     <div class="row"><button class="b" type="button" id="t-land" aria-pressed="false">Land</button><button class="b" type="button" id="t-leave" aria-pressed="false">Leave</button><button class="b" type="button" id="t-img" aria-pressed="false">Use the second image</button></div>
     <canvas id="tardis-cv" class="scr" style="max-width:384px" role="img" aria-label="The TARDIS arrival effect, drawn from the game's sprite image and dissolve order"></canvas>
     <p class="kv" id="tkv"></p>
-    <p class="cap">The six sprites at the positions in <code>$FC70</code>, all showing one image (<code>$7400</code>) in the colours set at <code>$FF2F</code>. The image starts as one of two at <code>$09E4</code>; the second is used when the Doctor is high in the mine (<code>$FE60</code>).</p>
+    <p class="cap">The six sprites at the positions in <code>tardis_sprite_pos</code>, all showing one image (<code>tardis_sprite_image</code>) in the colours set at <code>$FF2F</code>. The image starts as one of two at <code>$09E4</code>; the second is used when the Doctor is high in the mine (<code>load_tardis_source</code>).</p>
   </div>
-  <p>Every fourth frame the game copies the whole image afresh and then clears some of its pixel pairs (<code>arrival_frame</code>, <code>$FD1F</code>). The pairs go in a fixed shuffle: 68 byte offsets at <code>$09A0</code>, each tried with one of five masks in turn, so every copy loses a different scatter of pixels (<code>dissolve_sprite</code>, <code>$FEA9</code>). Each image has 128 coloured pixel pairs. The number cleared starts at two, holds while a counter runs down, and then grows by three each time up to 125 (<code>$FCAF</code>), so the last copy keeps three. For the departure it starts at 127 and falls by three (<code>departure_sequence</code>, <code>$FE23</code>), so the shimmer thickens instead.</p>
-  <p>The same routine fades the Doctor when he loses a regeneration, on his own two frames (<code>$CB6B</code>), as the Regenerate button in <a href="#doctor">the Doctor</a> above shows.</p>
+  <p>Every fourth frame the game copies the whole image afresh and then clears some of its pixel pairs (<code>arrival_frame</code>). The pairs go in a fixed shuffle: 68 byte offsets at <code>$09A0</code>, each tried with one of five masks in turn, so every copy loses a different scatter of pixels (<code>dissolve_sprite</code>). Each image has 128 coloured pixel pairs. The number cleared starts at two, holds while a counter runs down, and then grows by three each time up to 125 (<code>$FCAF</code>), so the last copy keeps three. For the departure it starts at 127 and falls by three (<code>departure_sequence</code>), so the shimmer thickens instead.</p>
+  <p>The same routine fades the Doctor when he loses a regeneration, on his own two frames (<code>doctor_draw</code>), as the Regenerate button in <a href="#doctor">the Doctor</a> above shows.</p>
 </section>
 <section id="screen">
   <p class="fig">The screen</p>
@@ -78,7 +78,7 @@
     <p class="cap" id="statuscap"></p>
   </div>
   <p>The game writes its own text in a private alphabet in which each letter is its ASCII code plus 155: A is <code>$DC</code>, Z is <code>$F5</code>, the digits are <code>$F6</code>-<code>$FF</code>, and <code>$94</code> is a space. The video chip finds a character's shape at eight times its code from the start of the font. In the status band the font starts at <code>$0000</code>, so the shapes for <code>$94</code>-<code>$FF</code> sit at <code>$04A0</code>-<code>$07FF</code>, in the unused rows of the status bar's own screen.</p>
-  <p>As the game starts, it copies the screen and its own shapes from <code>$4B00</code>, then copies A to Z and 0 to 9 from the Commodore's character ROM into place (<code>$48F5</code>). One shape does not fit. The shape for <code>$FF</code> would be the last eight bytes of the screen's memory, where the video chip reads the sprite pointers. So the digit 9 is drawn with <code>$F5</code>, the code for Z, and the digit table at <code>$1730</code> sends 9 there. The status bar never needs a Z.</p>
+  <p>As the game starts, it copies the screen and its own shapes from <code>$4B00</code>, then copies A to Z and 0 to 9 from the Commodore's character ROM into place (<code>startup_build_alphabet_glyphs</code>). One shape does not fit. The shape for <code>$FF</code> would be the last eight bytes of the screen's memory, where the video chip reads the sprite pointers. So the digit 9 is drawn with <code>$F5</code>, the code for Z, and the digit table at <code>$1730</code> sends 9 there. The status bar never needs a Z.</p>
 </section>
 <section id="loading">
   <p class="fig">The title screen</p>

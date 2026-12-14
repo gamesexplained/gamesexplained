@@ -1,12 +1,14 @@
-# Overview: the game, its makers and its history
+# Overview: what surrounds the game
 
 Read this when you write the Overview tab (`SKILL.md`, the tab list). The
-Overview is `index.html`, the first tab. It tells the reader what the
-game is, who made it, how it was made and received, and where that
-history meets the code. How it works (`how-it-works.html`) explains the
-code; the Overview is the story around it, for the same reader. The
-worked examples are `games/c64/mercenary/index.html` and
-`games/c64/encounter/index.html`.
+Overview is `index.html`, the first tab. It holds what surrounds the
+game: its backstory, the people who made it, how it was made and how it
+was received. What the game does, and how its code does it, belongs to
+How it works (`how-it-works.html`) and the other tabs, because those
+tabs can show it working. When the Overview mentions a mechanic, a
+level or a tune, it names it in a sentence and links to the tab that
+shows it, and leaves the explaining there. The worked examples are
+`games/c64/mercenary/index.html` and `games/c64/encounter/index.html`.
 
 ## What sets it apart
 
@@ -37,8 +39,8 @@ The page opens with the game. The rest are in no order, and a section
 that has nothing to say is left out:
 
 - **The game.** What the game is, for a reader who has never played it:
-  who you play, what you do, what ends a level and what happens after
-  failure, in two or three short paragraphs that bring in the words the
+  its backstory, who you play, what you do, what ends a level and what
+  happens after failure, in two or three short paragraphs that bring in the words the
   other tabs use. Show it with the title screen and the main character
   in play (the screenshots `20-features` saved in `reference/` usually
   serve), and keep the code out of it.
@@ -57,6 +59,11 @@ that has nothing to say is left out:
   that the code confirms or contradicts. Only this site can show these,
   so they go as high as the page allows, and each links to the section
   of another tab that shows it.
+- **Other people's work on it.** A fan's or a researcher's work on the
+  game, such as a disassembly, a map, a remake or a history: who made
+  it, when, what it found, and a link that invites the reader to go and
+  explore it. A reader who enjoyed this page will enjoy theirs, and the
+  site is built on the same kind of work.
 
 A heading states the finding ("The game began as a flying demo with no
 game in it"), as on every tab. The length follows the sources: a game
@@ -76,8 +83,8 @@ Trust them in this order:
 A wiki or a database is for finding sources: follow its references to
 the originals. A fact that only a wiki gives stays off the page, or the
 page says it rests on that one source. Other people's research into the
-game, such as a published disassembly, is credited where it found
-something first.
+game, such as a published disassembly, is credited wherever it found
+something first, as well as in its own section.
 
 Read every score, date and quotation off the scanned page, not off the
 archive's text layer, which misreads digits and drops words. Link the

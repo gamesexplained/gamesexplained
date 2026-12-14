@@ -65,7 +65,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p class="lede">A black high-resolution outline sits on a multicolour body four shapes further on. On some frames the game shows the outline a step behind the body, because it draws the outline from a copy made once a pass. The outline is the hardware's sprite 0, which the interrupt sets apart from the rest; the body is one of the objects the multiplexer shares out among sprites 1-7.</p>
   <div class="plate">
     <div class="rbg-grid" id="rbg-rambo"></div>
-    <p class="cap">From <code>rambo_animate</code> (<code>$1281</code>): a list of four frames for each way the stick points (<code>$12CD</code>, <code>$12D8</code>), the outline from the list and the body four on (<code>$12B1</code>), a step every fourth frame. Pushed diagonally Rambo uses the north or south list; when the stick lets go he stops on his last frame, and a new direction starts its list from the first.</p>
+    <p class="cap">From <code>rambo_animate</code>: a list of four frames for each way the stick points (<code>$12CD</code>, <code>$12D8</code>), the outline from the list and the body four on (<code>$12B1</code>), a step every fourth frame. Pushed diagonally Rambo uses the north or south list; when the stick lets go he stops on his last frame, and a new direction starts its list from the first.</p>
     <p class="cap">The copy of the outline's picture is made by the main loop (<code>objects_snapshot</code>, <code>$1D61</code>); the cards here keep outline and body together. The body's colour, 10, is set by <code>game_init</code> (<code>$1778</code>), and the multicolours every sprite shares are white and black (<code>$175D</code>, <code>$1765</code>).</p>
   </div>
 </section>
@@ -76,11 +76,11 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p class="lede">The panel shows an icon for each weapon Rambo owns, and the space bar steps between them. Each weapon fires a shot of its own type, in its own colour, in the direction Rambo last moved.</p>
   <div class="plate">
     <div class="rbg-grid rbg-wide" id="rbg-weapons"></div>
-    <p class="cap">From <code>fire_check</code> (<code>$19F7</code>): each weapon's type (<code>$1AA0</code>), colour (<code>$1AA6</code>) and shapes by direction (<code>$1AAC</code>, <code>$1AB7</code>, <code>$1AC2</code>). The knife spins a shape a frame from <code>$39</code> to <code>$40</code> (<code>shot_step</code>, <code>$1831</code>). Types 5 and 8, the explosive arrows and the rocket, explode on a hit; the ordinary arrows stop. The grenade is thrown: <code>shot_arc</code> (<code>$183D</code>) runs here on the site's 6502 a call a frame, lifting it along a table of 28 heights (<code>$8000</code>) and drawing it larger near the top, until it comes down and explodes. Each icon is the one the panel shows for the weapon (<code>panel_weapons</code>, <code>$193D</code>) in its colour there.</p>
+    <p class="cap">From <code>fire_check</code>: each weapon's type (<code>weapon_shot_type</code>), colour (<code>weapon_shot_colour</code>) and shapes by direction (<code>$1AAC</code>, <code>$1AB7</code>, <code>$1AC2</code>). The knife spins a shape a frame from <code>$39</code> to <code>$40</code> (<code>shot_step</code>, <code>$1831</code>). Types 5 and 8, the explosive arrows and the rocket, explode on a hit; the ordinary arrows stop. The grenade is thrown: <code>shot_arc</code> runs here on the site's 6502 a call a frame, lifting it along a table of 28 heights (<code>arc_heights</code>) and drawing it larger near the top, until it comes down and explodes. Each icon is the one the panel shows for the weapon (<code>panel_weapons</code>) in its colour there.</p>
   </div>
   <div class="plate" style="margin-top:16px">
     <div class="rbg-grid" id="rbg-boom"></div>
-    <p class="cap">An explosion: five shapes, a step every third frame (<code>explosion_animate</code>, <code>$1920</code>), in green (<code>explosion_start</code>, <code>$18EC</code>). Grenades, purple arrows and rockets end in one, and the helicopter stage's shots use the same shapes (<code>$316A</code>).</p>
+    <p class="cap">An explosion: five shapes, a step every third frame (<code>explosion_animate</code>), in green (<code>explosion_start</code>). Grenades, purple arrows and rockets end in one, and the helicopter stage's shots use the same shapes (<code>heli_explosion_start</code>).</p>
   </div>
 </section>
 
@@ -90,7 +90,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p class="lede">A <a href="index.html#enemies">soldier</a> walks one of eight ways, set by the zone it enters from and changed now and then at random, and comes in one of four colours picked at random. Diagonal walkers use the north and south frames, as Rambo does.</p>
   <div class="plate">
     <div class="rbg-grid" id="rbg-soldiers"></div>
-    <p class="cap">From <code>enemy_animate</code> (<code>$1070</code>): a list of frames for each type (<code>$10B1</code>, <code>$10BC</code>), a step every third frame, in a colour from <code>enemy_colours</code> (<code>$11E1</code>). Only the soldier placed at the map's marker stands still, as type 0 (<code>marker_scan</code>, <code>$0E31</code>): it kneels in grey, a step every 21 frames. A soldier coming out of a hole in the ground (<code>hole_spawn</code>, <code>$0DB7</code>) is brown, one of two shapes by the character below the hole, and is run here through the game's own <code>enemy_rise</code> (<code>$0D33</code>) on the site's 6502. A soldier that is hit turns white and falls through five shapes, a step every fifth frame (<code>shot_hit</code>, <code>$1539</code>; <code>enemy_step</code>, <code>$0F68</code>).</p>
+    <p class="cap">From <code>enemy_animate</code>: a list of frames for each type (<code>$10B1</code>, <code>$10BC</code>), a step every third frame, in a colour from <code>enemy_colours</code>. Only the soldier placed at the map's marker stands still, as type 0 (<code>marker_scan</code>): it kneels in grey, a step every 21 frames. A soldier coming out of a hole in the ground (<code>hole_spawn</code>) is brown, one of two shapes by the character below the hole, and is run here through the game's own <code>enemy_rise</code> on the site's 6502. A soldier that is hit turns white and falls through five shapes, a step every fifth frame (<code>shot_hit</code>; <code>enemy_step</code>).</p>
   </div>
 </section>
 
@@ -100,7 +100,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p class="lede">Once the hut is opened, ten prisoners come out one at a time, walk south, then turn east and walk to the edge of the screen. Four items lie in the jungle; the last calls in the <a href="index.html#heli">helicopter</a>.</p>
   <div class="plate">
     <div class="rbg-grid" id="rbg-pows"></div>
-    <p class="cap">The prisoners from <code>pow_spawn</code> and <code>pow_walk</code> (<code>$0803</code>, <code>$084B</code>): grey, four frames each way, a step every third frame (<code>pow_anim_tick</code>, <code>$0897</code>). The items from <code>item_place</code> (<code>$0B01</code>) and <code>item_frame</code> (<code>$0BCB</code>): the first three flash through eight colours, a step every third frame (<code>flash_counter</code>, <code>$1B00</code>); the helicopter is two sprites in light blue, which it keeps for the flight.</p>
+    <p class="cap">The prisoners from <code>pow_spawn</code> and <code>pow_walk</code> (<code>$0803</code>, <code>$084B</code>): grey, four frames each way, a step every third frame (<code>pow_anim_tick</code>). The items from <code>item_place</code> and <code>item_frame</code>: the first three flash through eight colours, a step every third frame (<code>flash_counter</code>); the helicopter is two sprites in light blue, which it keeps for the flight.</p>
   </div>
 </section>
 
@@ -110,11 +110,11 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p class="lede">The helicopter has four headings, and for each a frame flying straight and two turning towards either side, three to a heading. Its rotor is a single sprite that moves round the hub as it turns. The <a href="index.html#heli">gunship</a> is four sprites for each of the same twelve frames.</p>
   <div class="plate">
     <div class="rbg-grid" id="rbg-heli"></div>
-    <p class="cap">The helicopter from <code>heli_objects_place</code> (<code>$3775</code>): two multicolour sprites, the second at an offset for the frame (<code>$3793</code>, <code>$379F</code>, <code>$37AB</code>). The frame is the heading's first (<code>$3751</code>) plus 1 or 2 when the stick also points along the other axis (<code>steer_heading</code>, <code>$36CE</code>). The rotor is sprite 0, white, in four steps that each move it round the hub (<code>heli_sprites_place</code>, <code>$3827</code>; <code>$388A</code>-<code>$3892</code>), a step every second frame. The same sprite draws the gunship's rotor, so each rotor shows on every other frame only, as it does here.</p>
+    <p class="cap">The helicopter from <code>heli_objects_place</code>: two multicolour sprites, the second at an offset for the frame (<code>$3793</code>, <code>$379F</code>, <code>$37AB</code>). The frame is the heading's first (<code>heading_frame_base</code>) plus 1 or 2 when the stick also points along the other axis (<code>steer_heading</code>). The rotor is sprite 0, white, in four steps that each move it round the hub (<code>heli_sprites_place</code>; <code>$388A</code>-<code>$3892</code>), a step every second frame. The same sprite draws the gunship's rotor, so each rotor shows on every other frame only, as it does here.</p>
   </div>
   <div class="plate" style="margin-top:16px">
     <div class="rbg-grid" id="rbg-gunship"></div>
-    <p class="cap">The gunship from <code>gunship_place_sprites</code> (<code>$35C3</code>): four sprites from <code>gunship_frames</code> (<code>$3630</code>), light grey, at offsets for the frame (<code>$363C</code>-<code>$369B</code>), with the rotor on the frames the helicopter's is not shown. Its 48 shapes run from <code>$83</code> to <code>$B2</code>.</p>
+    <p class="cap">The gunship from <code>gunship_place_sprites</code>: four sprites from <code>gunship_frames</code>, light grey, at offsets for the frame (<code>$363C</code>-<code>$369B</code>), with the rotor on the frames the helicopter's is not shown. Its 48 shapes run from <code>$83</code> to <code>$B2</code>.</p>
   </div>
 </section>
 
@@ -125,9 +125,9 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <div class="plate">
     <div class="rb-ctl" id="rbg-pick"></div>
     <canvas id="rbg-panel" class="rbg-cv rbg-panel" width="336" height="25"></canvas>
-    <p class="cap">From <code>irq_panel</code> (<code>$217C</code>): sprites 0 and 1 doubled in width (<code>$10</code>, <code>$11</code>), yellow while the energy is 10 or more and flashing below that, and six icons at <code>panel_sprite_x</code> (<code>$2258</code>) in their colours (<code>$226D</code>). The selected weapon's icon takes the flashing colour (<code>panel_flash</code>, <code>$1989</code>); weapons 4 and 5 share a pair of icons, which shows the machine gun, the rocket launcher or both. The words and the energy bar are as the game's memory holds them at the start of a game.</p>
+    <p class="cap">From <code>irq_panel</code>: sprites 0 and 1 doubled in width (<code>$10</code>, <code>$11</code>), yellow while the energy is 10 or more and flashing below that, and six icons at <code>panel_sprite_x</code> in their colours (<code>panel_icon_colour_start</code>). The selected weapon's icon takes the flashing colour (<code>panel_flash</code>); weapons 4 and 5 share a pair of icons, which shows the machine gun, the rocket launcher or both. The words and the energy bar are as the game's memory holds them at the start of a game.</p>
   </div>
-  <p class="cap">The name wheel in the front end points at letters with one more sprite, its colour cycling (<code>wheel_sprite</code>, <code>$C5C7</code>), below. Nine shapes are never shown, as the code never points a sprite at them: <code>$21</code>, <code>$25</code> and <code>$D8</code>-<code>$DE</code>, below it.</p>
+  <p class="cap">The name wheel in the front end points at letters with one more sprite, its colour cycling (<code>wheel_sprite</code>), below. Nine shapes are never shown, as the code never points a sprite at them: <code>$21</code>, <code>$25</code> and <code>$D8</code>-<code>$DE</code>, below it.</p>
   <div class="rbg-grid" id="rbg-unused"></div>
 </section>
 

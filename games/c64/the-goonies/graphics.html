@@ -16,7 +16,7 @@
   <p class="fig">The walk</p>
   <h2 class="t">A walking Goonie's two frames are half a byte apart</h2>
   <p class="lede">The two walking frames also help position a Goonie between the picture’s byte columns. A pass is one step of the game, four frames long, and a walking Goonie moves four pixels each pass. The frame changes every pass; the byte column changes every other pass.</p>
-  <p>Each byte spans eight screen pixels. The routine <code>goonie_frame</code> (<code>$0C36</code>) uses the Goonie’s horizontal position to choose its walking frame. The second frame’s artwork sits four pixels further right within its bytes, so changing the frame supplies the intermediate step.</p>
+  <p>Each byte spans eight screen pixels. The routine <code>goonie_frame</code> uses the Goonie’s horizontal position to choose its walking frame. The second frame’s artwork sits four pixels further right within its bytes, so changing the frame supplies the intermediate step.</p>
   <div class="plate" id="walk-widget"></div>
   <p class="cap">The selected scene’s first Goonie walking, one pass at a time. The grid marks eight-pixel columns, and the arrow at the top marks the Goonie’s position.</p>
 </section>
@@ -25,16 +25,16 @@
   <p class="fig">The colours</p>
   <h2 class="t">Every scene is drawn in black, red, blue, and white</h2>
   <p class="lede">The screen is a multicolour bitmap, where each pair of bits picks one of four colours for a double-width pixel. Three of the four come from the screen matrix and the colour RAM, which can differ for every 8 by 8 cell, and most C64 bitmap games use that to put many colours on screen.</p>
-  <p>The Goonies fills every cell with the same three. <code>fill_screens</code> (<code>$691E</code>) writes <code>$26</code> into every byte of both screen matrices, which gives red and blue, and <code>fill_colour_ram</code> (<code>$6905</code>) writes 1, white, into the colour RAM. With the black background, those are the only colours any scene can show. Only the two status rows differ, filled with <code>$3C</code> for the score's cyan and grey.</p>
+  <p>The Goonies fills every cell with the same three. <code>fill_screens</code> writes <code>$26</code> into every byte of both screen matrices, which gives red and blue, and <code>fill_colour_ram</code> writes 1, white, into the colour RAM. With the black background, those are the only colours any scene can show. Only the two status rows differ, filled with <code>$3C</code> for the score's cyan and grey.</p>
   <p>Because every cell has the same colours, a shape can be drawn at any position without clashing with the cells around it. The reviewers noticed the restricted palette. <i>ZZap!64</i> complained of "a distinct lack of colour, with only four used!"<sup class="fn"><a href="about.html#src-3" title="ZZap!64 9, as transcribed on GameBase64">3</a></sup></p>
 </section>
 
 <section id="drawing">
   <p class="fig">Software sprites</p>
   <h2 class="t">Every Goonie and creature is drawn into the bitmap and rubbed out again</h2>
-  <p class="lede">The game uses none of the C64's hardware sprites. Everything that moves is a shape drawn into the back bitmap by <code>draw_shape</code> (<code>$6D4E</code>), and every pass it is rubbed out and drawn again at its new place.</p>
-  <p>A shape is a width in bytes, a height in lines, and then its bytes, line by line. Each byte goes through a mask before it is drawn. <code>build_mask_table</code> (<code>$6F51</code>) builds a 256-byte table at <code>$6400</code> that gives, for every byte value, the bits to clear in the bitmap: both bits of every pixel the shape colours, and none of the black ones. The black pixels of a shape are therefore see-through, and the scenery shows around a Goonie's outline.</p>
-  <p>Before it draws, <code>draw_shape</code> saves the bitmap bytes the shape will cover. Each bitmap has its own save area, from <code>$F900</code> and <code>$FC00</code>, and a list of what was saved (<code>$131E</code>). The next time that bitmap is drawn into, <code>erase_sprites</code> (<code>$6E23</code>) walks its list from the last entry back to the first and puts the saved bytes back, leaving the clean picture to draw the new frame into.</p>
+  <p class="lede">The game uses none of the C64's hardware sprites. Everything that moves is a shape drawn into the back bitmap by <code>draw_shape</code>, and every pass it is rubbed out and drawn again at its new place.</p>
+  <p>A shape is a width in bytes, a height in lines, and then its bytes, line by line. Each byte goes through a mask before it is drawn. <code>build_mask_table</code> builds a 256-byte table at <code>$6400</code> that gives, for every byte value, the bits to clear in the bitmap: both bits of every pixel the shape colours, and none of the black ones. The black pixels of a shape are therefore see-through, and the scenery shows around a Goonie's outline.</p>
+  <p>Before it draws, <code>draw_shape</code> saves the bitmap bytes the shape will cover. Each bitmap has its own save area, from <code>$F900</code> and <code>$FC00</code>, and a list of what was saved (<code>restore_list_0</code>). The next time that bitmap is drawn into, <code>erase_sprites</code> walks its list from the last entry back to the first and puts the saved bytes back, leaving the clean picture to draw the new frame into.</p>
 </section>
 
 <section id="buffers">
@@ -48,14 +48,14 @@
   <p class="fig">The shapes</p>
   <h2 class="t">A shape moves eight pixels at a time unless it has copies</h2>
   <p class="lede">A byte of the bitmap holds four pixels, each two bits wide on the screen, so a shape drawn at a byte boundary can only be placed every eight screen pixels. To move more smoothly, a shape needs copies of itself drawn shifted inside its bytes.</p>
-  <p>The shape table at <code>$70BE</code> gives each of its 58 shapes four pointers, one for each value of the two low bits of an object's x position, which is counted in units of two pixels. <code>draw_object</code> (<code>$0C8A</code>) takes the pointer the low bits choose and draws that copy at column x divided by four. How finely a shape moves depends on how many different copies its four pointers name:</p>
+  <p>The shape table at <code>$70BE</code> gives each of its 58 shapes four pointers, one for each value of the two low bits of an object's x position, which is counted in units of two pixels. <code>draw_object</code> takes the pointer the low bits choose and draws that copy at column x divided by four. How finely a shape moves depends on how many different copies its four pointers name:</p>
   <div class="table-scroll" role="region" aria-label="Graphics reference table" tabindex="0"><table class="t">
     <tr><th class="n">Shapes</th><th>Copies</th><th>Step</th><th>Which</th></tr>
     <tr><td class="n">15</td><td>four, two pixels apart</td><td>2 pixels</td><td>shapes 30 to 42, 48, and 57, among them the bird's six frames</td></tr>
     <tr><td class="n">6</td><td>two, four pixels apart</td><td>4 pixels</td><td>the two Goonies standing still, and shapes 26, 28, 29, and 55</td></tr>
     <tr><td class="n">37</td><td>one</td><td>8 pixels</td><td>everything else, the walking Goonies among them</td></tr>
   </table></div>
-  <p>Shapes 0 to 15 are the scene's two Goonies, eight frames each: walking right, walking left, climbing, standing, and swimming. The game holds seven Goonies, each a different child, in seven blocks of shape pointers at <code>$B797</code>-<code>$B996</code>. When a scene loads, <code>load_scene_graphics</code> (<code>$6F7A</code>) copies the scene's two blocks (<code>scene_shape_blocks</code>, <code>$7049</code>) into the start of the table, so the pair of Goonies on screen changes from scene to scene. Scene 8 breaks the pattern: its start routine draws the second Goonie from shapes 49 to 56 instead (<code>$9D63</code>), a figure about three lines taller than any of the children. Shapes 16 to 57, the creatures and the other things that move, stay in place for the whole game.</p>
+  <p>Shapes 0 to 15 are the scene's two Goonies, eight frames each: walking right, walking left, climbing, standing, and swimming. The game holds seven Goonies, each a different child, in seven blocks of shape pointers at <code>$B797</code>-<code>$B996</code>. When a scene loads, <code>load_scene_graphics</code> copies the scene's two blocks (<code>scene_shape_blocks</code>) into the start of the table, so the pair of Goonies on screen changes from scene to scene. Scene 8 breaks the pattern: its start routine draws the second Goonie from shapes 49 to 56 instead (<code>$9D63</code>), a figure about three lines taller than any of the children. Shapes 16 to 57, the creatures and the other things that move, stay in place for the whole game.</p>
   <div class="plate" id="shape-widget"></div>
   <p class="cap">The selected scene’s shapes, as the game draws them. For scene 8, shapes 8 to 15 are the Goonie the scene replaces with the taller figure in shapes 49 to 56.</p>
 </section>
@@ -64,7 +64,7 @@
   <p class="fig">The pictures</p>
   <h2 class="t">Each scene's picture is packed on the disk and loaded when the scene starts</h2>
   <p class="lede">The code, the collision maps, and the shapes of every scene are in memory from the start. The scenery is not: <code>load_scene_graphics</code> loads the scene's picture from the disk each time a new scene begins.</p>
-  <p>The picture arrives packed at <code>$4140</code>. <code>unpack_picture</code> (<code>$7071</code>) unpacks it into the bitmap at <code>$2140</code> with a simple run-length code. A count with bit 7 set repeats the next byte that many times (the count less <code>$80</code>), a count below <code>$80</code> copies that many bytes as they are, and a zero ends the picture. The unpacked picture is then copied into the second bitmap, and the scene's shapes are drawn over both.</p>
+  <p>The picture arrives packed at <code>$4140</code>. <code>unpack_picture</code> unpacks it into the bitmap at <code>$2140</code> with a simple run-length code. A count with bit 7 set repeats the next byte that many times (the count less <code>$80</code>), a count below <code>$80</code> copies that many bytes as they are, and a zero ends the picture. The unpacked picture is then copied into the second bitmap, and the scene's shapes are drawn over both.</p>
   <p>The disk loader lives in the first bitmap's top rows while it works, at <code>$2000</code>. Between loads the game keeps a copy of it in the RAM under the I/O chips at <code>$D800</code>, and copies it back before each picture loads. When a disk read fails, the status line shows DISK ERROR.</p>
 </section>
 

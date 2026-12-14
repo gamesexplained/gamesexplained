@@ -27,8 +27,11 @@ The game's own instruction text is itself a feature list. Find it early
 Record the player's experience as well as the controls: the objective,
 what success and failure do, what carries into a retry, and how the game
 communicates changes through its panel, messages, pictures, and sounds.
-Keep questions those observations raise in `features.md` for the code
-to answer. They give `70-minisite` the reader's questions to explain;
+Leave the game alone for some minutes too, at its prompt and in play,
+and write down what it does with nobody touching it: a timer, a turn
+taken for you, other characters acting. Every later test types or moves
+at once, so nothing else shows it. Keep questions those observations
+raise in `features.md` for the code to answer. They give `70-minisite` the reader's questions to explain;
 update them as the analysis resolves them.
 
 The web half of this rests on the contributor's answer at the start

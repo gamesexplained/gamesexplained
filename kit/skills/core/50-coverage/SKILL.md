@@ -20,7 +20,7 @@ same way, so tiers mean the same thing everywhere.
    undescribed runs, largest first, each with why it is still bare.
 2. Take the top of the queue. Read the routine or table. Work out what it
    does in terms of the game (what the player sees, which feature in
-   `features.md` it serves). Name it. Write a **line comment on its entry
+   `features.md` it serves). Name it ("Names", below). Write a **line comment on its entry
    address** that describes the whole thing: purpose, inputs, outputs,
    side effects, which tables it reads. Callers and readers, and any
    "only", "never" or "every", come from the platform's references
@@ -58,6 +58,19 @@ same way, so tiers mean the same thing everywhere.
    back, so name each hand edit in `TODO.md` for whoever holds the project
    to carry into it.
 5. Repeat until the tier you are aiming for is met.
+
+### Names
+
+The pages write a routine, a table or a variable by its label rather than
+its address (`70-minisite`), so a label is read in sentences by people
+who never open the listing. Name a routine for what it does, a verb
+first where one fits (`choose_way`, `destroy_robot`), and a table or a
+variable for what it holds (`alert_points`, `sound_effects`). Use two
+words or more, so that a name never reads as an ordinary word in a
+sentence ("ram", "alert"), and cover everything the routine does, not
+its first step (`alert_and_burn_out`). A name the game gives itself, on
+screen or in its own text, stays. Rename a label the disassembler made
+(`b_A441`, `a_6026`) before a page uses it.
 
 ### Code the game holds more than once
 

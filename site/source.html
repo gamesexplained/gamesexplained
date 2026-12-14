@@ -51,7 +51,7 @@
   const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   const UNDER=[], LAYER=[PART];                                 // LAYER[p]: the part a row of layer p is from
   if(PART&&PART.under.length) (await Promise.all(PART.under.map(u=>get(u.listing)))).forEach((g,i)=>{ if(g){ UNDER.push(g); LAYER.splice(1,0,PART.under[i]); } });
-  // A cartridge's bank is a part laid over the RAM it is switched in at. Code in RAM that reads a
+  // A bank, a cartridge's ROM or a 128K machine's RAM, is a part laid over the RAM it is switched in at. Code in RAM that reads a
   // bank where it is names the bank in r.pt; any other operand of a row in RAM means the RAM.
   // sees(r,t): whether the row t, shown at r's operand, is what r refers to.
   const from=r=>LAYER[r.p||0]||{};
@@ -92,23 +92,26 @@
     const index=[]; layers.forEach((Lr,k)=>Lr.index.forEach(e=>index.push(Object.assign({},e,{p:layers.length-1-k}))));
     return {records:records,index:index};
   }
-  let recs, byAddr, names, first, held, index, unused;
+  let recs, byAddr, names, labels, first, held, index, owners, unused;
   function use(V){
     recs=V.records;
     // what a gap is: in a game of several parts, a part alone leaves out what the others own
     unused=!PART?'not used by the game':V===L?'that are not this part\u2019s, or not used':'that none of these parts uses';
     byAddr=new Map(recs.filter(r=>r.t!=='gap').map(r=>[r.a,r]));
     names=new Map(recs.filter(r=>r.l).map(r=>[r.a,r.l]));
+    labels=new Map(); recs.forEach(r=>{ if(r.l&&!labels.has(r.l)) labels.set(r.l,r.a); });   // a link by name: #choose_way
     // the first record at each address, and what holds each address, in order: [start, end, record]
     // for each row with bytes and each gap, for an address that has no record of its own
     first=new Map(); recs.forEach((r,i)=>{ if(r.t!=='gap'&&!first.has(r.a)) first.set(r.a,i); });
     held=[]; recs.forEach((r,i)=>{ const n=r.t==='gap'?r.n:r.b?r.b.length:0; if(n) held.push([r.a,r.a+n,i]); });
     index=V.index.slice().sort((x,y)=>x.a-y.a);
+    // what can own a row: a branch target inside a routine is not a boundary, as coverage.py counts
+    owners=index.filter(e=>e.k!=='branch'||e.c);
   }
   const WHOLE=UNDER.length?lay(UNDER.concat([L])):L;
   use(WHOLE);
   // owner of each record: the nearest index entry whose span covers it
-  const commentedOwner=a=>{ let lo=0,hi=index.length-1,best=null; while(lo<=hi){const m=(lo+hi)>>1; if(index[m].a<=a){best=index[m];lo=m+1;}else hi=m-1;} return best && a<best.a+best.len ? best.c : false; };
+  const commentedOwner=a=>{ let lo=0,hi=owners.length-1,best=null; while(lo<=hi){const m=(lo+hi)>>1; if(owners[m].a<=a){best=owners[m];lo=m+1;}else hi=m-1;} return best && a<best.a+best.len ? best.c : false; };
   // an operand that reads another part than the one shown at its address links to that part's page
   const away=(id,a)=>PART&&PART.pages&&PART.pages[id]?`${PART.pages[id]}#${id4(a)}`:null;
   function href(r){
@@ -179,7 +182,7 @@
   }
   document.getElementById('chips').addEventListener('click',e=>{const c=e.target.closest('.chip'); if(!c)return; c.classList.toggle('on'); c.classList.contains('on')?kinds.add(c.dataset.k):kinds.delete(c.dataset.k); renderIdx();});
   document.getElementById('q').addEventListener('input',renderIdx);
-  document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const m=/^\$?([0-9a-f]{1,6})$/i.exec(e.target.value.trim()); if(m) location.hash=id4(parseInt(m[1],16)); }});
+  document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value.trim(), m=/^\$?([0-9a-f]{1,6})$/i.exec(v); if(labels.has(v)) location.hash=v; else if(m) location.hash=id4(parseInt(m[1],16)); }});
   document.getElementById('explained').addEventListener('change',applyOpts);
   document.getElementById('bytes').addEventListener('change',applyOpts);
   // a part laid over others: show it alone, or with what lies beneath. Either is a new listing to draw.
@@ -210,7 +213,8 @@
   function goHash(){
     want=-1; const n=++nav;
     if(miss){ miss.remove(); miss=null; }
-    let id=(location.hash||'').slice(1).toUpperCase(); if(!id) return;
+    const raw=(location.hash||'').slice(1); if(!raw) return;
+    let id=labels.has(raw)?id4(labels.get(raw)):raw.toUpperCase();   // a label's name, or an address
     if(/^[0-9A-F]{4,6}$/.test(id)) id=id4(parseInt(id,16));     // $4A24 and $04A24 are one address
     let el=document.getElementById(id), note='';
     if(!el){
@@ -244,9 +248,25 @@
     hl=el; el.classList.add('hl');
     if(note){ miss=document.createElement('div'); miss.className='miss'; miss.setAttribute('role','status'); miss.textContent=note; el.before(miss); }
     el.scrollIntoView({block:'center'});
-    // the blocks around it are laid out only once on screen; if that moved it, centre it again
-    const y=el.getBoundingClientRect().top;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(hl===el&&Math.abs(el.getBoundingClientRect().top-y)>2) el.scrollIntoView({block:'center'}); }));
+    settle(el);
+  }
+  // The blocks around the row are laid out only once on screen, each a little shorter or taller than
+  // its estimate, and each that comes into view above it moves it. A browser without scroll anchoring
+  // (Safari) lets those moves add up to a page or more. So the row is centred again whenever it moves,
+  // until it has stood still for a second, or the reader scrolls, or four seconds have passed.
+  let pin=0;
+  const PIN_INPUT=['wheel','touchstart','keydown','mousedown'];
+  function settle(el){
+    const n=++pin, start=performance.now();
+    const stop=()=>{ if(n===pin) pin++; }, off=()=>PIN_INPUT.forEach(t=>removeEventListener(t,stop,true));
+    PIN_INPUT.forEach(t=>addEventListener(t,stop,true));
+    let y=el.getBoundingClientRect().top, moved=start;
+    (function step(){ requestAnimationFrame(()=>{
+      const now=performance.now();
+      if(n!==pin||hl!==el||now-moved>1000||now-start>4000){ off(); return; }
+      if(Math.abs(el.getBoundingClientRect().top-y)>2){ el.scrollIntoView({block:'center'}); y=el.getBoundingClientRect().top; moved=now; }
+      step();
+    }); })();
   }
   window.addEventListener('hashchange',goHash);
   main.textContent='';

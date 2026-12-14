@@ -2,9 +2,10 @@
    catalogue, source viewer, generated pages.
 
    The design: a light column between dark margins, Lato for text, a mono face only where
-   the content is code or a number, inline code as a dark chip with light text. Game pages
-   carry a copy of the tokens and the article vocabulary so they open from disk; the build
-   links this file after the page's own styles, so what is here wins. */
+   the content is code or a number, inline code as a chip: dark with light text where it links,
+   light grey on a game page where it does not. Game pages carry a copy of the tokens and the
+   article vocabulary so they open from disk; the build links this file after the page's own
+   styles, so what is here wins. */
 :root{
   --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
   --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
@@ -37,6 +38,9 @@ code,.site code{font-family:var(--fm);font-size:.82em;font-weight:400;background
   -webkit-box-decoration-break:clone;box-decoration-break:clone}   /* a long chip wraps like the words around it, each line a chip of its own */
 code a,.site code a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.55)}
 code a:hover{color:#fff}
+/* On a game page, once site.js has made its links (html.ge-linked), a chip that is no link (a value, a
+   key, a range, a byte with no record) is light, so a dark chip is always one that opens the Source tab. */
+.ge-linked body:not(.site) code:not(:has(a)):not(a code){--chip:#dad8d1;--chip-ink:#46494f}
 pre,.site pre{background:var(--chip);color:var(--chip-ink);border:0;border-radius:var(--r);font-family:var(--fm);font-size:13.5px;line-height:1.5;padding:16px 18px;overflow-x:auto}
 pre code{background:none;padding:0;color:inherit;white-space:pre;font-size:inherit}
 th,td{border-color:var(--line)}   /* game pages set their own table type; only the colour is the site's */
@@ -112,6 +116,8 @@ figure + p{margin-top:22px}   /* text after a picture keeps clear of its caption
 .pagenav-btn svg{width:16px;height:16px;flex:none}
 .pagenav-btn .n{font:400 12px/1 var(--fm);opacity:.65}
 .pagenav-btn .n:empty{display:none}
+.pagenav-btn{transition:opacity .2s ease}
+html.pagenav-aside .pagenav-btn{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}   /* a game's screen is there (site.js) */
 .pagenav-scrim{display:none;position:fixed;inset:0;background:rgba(18,20,24,.5);z-index:55}
 .pagenav:not(:has(li)) .hd,.pagenav-btn[hidden]{display:none!important}   /* nothing listed (yet) */
 @media (min-width:1200px){
@@ -135,7 +141,7 @@ figure + p{margin-top:22px}   /* text after a picture keeps clear of its caption
 /* a jump lands a section's label, or a heading, just clear of the sticky tab bar (site.js measures it) */
 html:has(.pagenav) section[id]{scroll-margin-top:calc(var(--tabs-h,48px) - var(--sy) + 16px)}
 html:has(.pagenav) h2[id]{scroll-margin-top:calc(var(--tabs-h,48px) + 16px)}
-@media (prefers-reduced-motion:reduce){.pagenav,.pagenav ol a{transition:none}}
+@media (prefers-reduced-motion:reduce){.pagenav,.pagenav ol a,.pagenav-btn{transition:none}}
 @media print{.pagenav,.pagenav-btn,.pagenav-scrim{display:none!important}body:has(.pagenav){margin:0 auto}}
 
 /* under the game's title: who curated it, or how to take it further */

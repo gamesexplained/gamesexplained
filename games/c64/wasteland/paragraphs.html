@@ -53,7 +53,7 @@
       <div class="wl-pg-say"><input type="text" class="wl-fi-sel" id="wl-pg-own" maxlength="16" size="18" placeholder="or type a word" aria-label="A word of your own"> <button type="button" class="wl-xp-btn wl-xp-ghost" id="wl-pg-go">Say it</button></div>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">Four Rangers stand on the question's square on the game's own code. Each press types the word into the game's input line and runs the square (<code>$ACC1</code>). The page shows what the game printed and reads the Rangers' records afterwards. Green words come from paragraphs the game cites, and red words from paragraphs it never cites.</p>
+    <p class="cap">Four Rangers stand on the question's square on the game's own code. Each press types the word into the game's input line and runs the square (<code>run_square_action</code>). The page shows what the game printed and reads the Rangers' records afterwards. Green words come from paragraphs the game cites, and red words from paragraphs it never cites.</p>
   </div>
 
   <div class="wl-tw"><table class="wl-t">
@@ -69,11 +69,11 @@
 
   <p>Each false paragraph is a copy of a true one with the word changed. Paragraph 49 is a torn note on which THANATOS has been scratched out and KAPUT written under it. Paragraph 161 is the same note with MORS written under it, and paragraph 5 is a third torn note that ends in AZRAEL. A player who was sent to paragraph 49 has the right word. A player who went looking through the booklet has three notes and no way to tell them apart.</p>
 
-  <p>A question square holds a list of words, and each word names what the square turns into when the party types it (<code>$88E3</code>). The game compares the typed line with each word, letter for letter (<code>$8944</code>). At Ugly's hideout the list has four words. KAPUT turns the square into one that sets the gang's guards at peace (<span data-part="map-04"><code>$419B</code></span>). AZRAEL and MORS turn it into a square that first runs a routine of the map's own (<span data-part="map-04"><code>$4206</code></span>), and then does what KAPUT does. The routine goes through every character in use and flips the bit that says whether the Ranger is a man or a woman. The guard says the same line for all three words, and the screen never marks the swap. It shows later, in fight messages that say "her" where they said "him".</p>
+  <p>A question square holds a list of words, and each word names what the square turns into when the party types it (<code>square_question</code>). The game compares the typed line with each word, letter for letter (<code>$8944</code>). At Ugly's hideout the list has four words. KAPUT turns the square into one that sets the gang's guards at peace (<span data-part="map-04"><code>set_gang_encounters</code></span>). AZRAEL and MORS turn it into a square that first runs a routine of the map's own (<span data-part="map-04"><code>swap_everyones_sex</code></span>), and then does what KAPUT does. The routine goes through every character in use and flips the bit that says whether the Ranger is a man or a woman. The guard says the same line for all three words, and the screen never marks the swap. It shows later, in fight messages that say "her" where they said "him".</p>
 
   <p>THANATOS, the word the true note shows scratched out, is on the list too. The guard answers "That is the old password." and asks for the party's section leader, and takes STINGER, PIGFACE, MADWOLF, SKULKER, or GRUNT.</p>
 
-  <p>Faran Brygo's door works the same way. KESTREL opens it. PHOENIX and CLOVER open it after a routine (<span data-part="map-39"><code>$3C58</code></span>) has set one bit in every Ranger's record: the bit for the disease the doctor calls Wasteland Herpes. A Ranger with any disease stops getting CON back over time (<code>$B854</code>), and stays that way until a doctor is paid to cure it.</p>
+  <p>Faran Brygo's door works the same way. KESTREL opens it. PHOENIX and CLOVER open it after a routine (<span data-part="map-39"><code>infect_every_character</code></span>) has set one bit in every Ranger's record: the bit for the disease the doctor calls Wasteland Herpes. A Ranger with any disease stops getting CON back over time (<code>con_heal_one</code>), and stays that way until a doctor is paid to cure it.</p>
 
   <p>In the Temple of Blood a prisoner begs for a launch code. MOTEKIM frees him. MORTAR and ATOM print "You've entered the self destruct code by mistake." and take 20 six-sided dice of CON from every Ranger. That is 20 to 120 points each, and a Ranger who falls to −50 is dead.</p>
 
@@ -94,7 +94,7 @@
     <tbody>
       <tr><td>The Bloodstaff verification table in <a href="levels.html#map-33">downtown Needles</a></td><td>"Verification ok. Please remove bloodstaff." The table gives it back.</td><td>"Crunch crunch. Verification failed."</td></tr>
       <tr><td>The bishop in <a href="levels.html#map-34">Needles</a>, when the party first returns the staff</td><td>He thanks the party and leaves a bag of gifts.</td><td>"What are you trying to pull? This isn't the real Bloodstaff." He breaks it over your heads and throws you out.</td></tr>
-      <tr><td>Charmaine in the <a href="levels.html#map-38">Mushroom Cloud temple</a> in Las Vegas</td><td>"Thank you for the Bloodstaff." Read paragraph 76.</td><td>"Imposters! That is not the true Bloodstaff." The temple turns on the party (<span data-part="map-38"><code>$3FB0</code></span>).</td></tr>
+      <tr><td>Charmaine in the <a href="levels.html#map-38">Mushroom Cloud temple</a> in Las Vegas</td><td>"Thank you for the Bloodstaff." Read paragraph 76.</td><td>"Imposters! That is not the true Bloodstaff." The temple turns on the party (<span data-part="map-38"><code>temple_turns_hostile</code></span>).</td></tr>
     </tbody>
   </table></div>
 
@@ -143,7 +143,7 @@
   <h2 class="t">Every question the game asks at the keyboard, and every word it takes</h2>
   <p class="lede">The game asks 67 questions that are answered with a typed line, and between them their lists hold 186 words. Press a word to give it to the game.</p>
 
-  <p>The typed line can hold 16 characters (<span data-part="engine"><code>$1D06</code></span>), and a word only counts when the whole line matches it. One word on the lists is too long for that. In Finster's mind maze a voice says "Only I am allowed further", and the list takes five forms of his name. IRWIN JOHN FINSTER has 18 characters, so the line stops at IRWIN JOHN FINST and the game turns the party away. The other four forms fit.</p>
+  <p>The typed line can hold 16 characters (<span data-part="engine"><code>input_line</code></span>), and a word only counts when the whole line matches it. One word on the lists is too long for that. In Finster's mind maze a voice says "Only I am allowed further", and the list takes five forms of his name. IRWIN JOHN FINSTER has 18 characters, so the line stops at IRWIN JOHN FINST and the game turns the party away. The other four forms fit.</p>
 
   <div class="plate wl-be-roster" id="wl-pg-ask">
     <p><select class="wl-fi-sel" id="wl-pg-map" aria-label="Map"><option value="">every map</option></select></p>

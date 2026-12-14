@@ -29,22 +29,22 @@
 <section id="stick">
   <p class="fig">04 · Quirk</p>
   <h2 class="t">Quirk: pushing the stick up dives</h2>
-  <p>Up moves the plane down the screen and down moves it up, as a pilot's stick does. <a href="source.html#193c"><code>steer_plane</code></a> (<a href="source.html#193c"><code>$193C</code></a>) sets the climb rate <code>$37</code> to <code>$FF</code> for up, and the rate stays where the stick left it, so the plane goes on diving after the stick is let go. The <a href="controls.html#stick">Controls tab</a> has the test.</p>
+  <p>Up moves the plane down the screen and down moves it up, as a pilot's stick does. <a href="source.html#193c"><code>steer_plane</code></a> sets the climb rate <code>$37</code> to <code>$FF</code> for up, and the rate stays where the stick left it, so the plane goes on diving after the stick is let go. The <a href="controls.html#stick">Controls tab</a> has the test.</p>
 </section>
 <section id="sideways">
   <p class="fig">05 · Quirk</p>
   <h2 class="t">Quirk: the plane never moves sideways</h2>
-  <p>The plane's x position, byte <a href="source.html#8060"><code>$8060</code></a> of the sky band's registers, holds <code>$A0</code> for the whole game: nothing writes it, and the only instruction that reads it is the interrupt's copy to the video chip. Left and right bank the plane's picture and change the scroll speed <code>$22</code>, and <a href="source.html#2220"><code>move_by_scroll</code></a> (<a href="source.html#2220"><code>$2220</code></a>) then slides every enemy, the flak and the target the other way.</p>
+  <p>The plane's x position, byte <a href="source.html#8060"><code>$8060</code></a> of the sky band's registers, holds <code>$A0</code> for the whole game: nothing writes it, and the only instruction that reads it is the interrupt's copy to the video chip. Left and right bank the plane's picture and change the scroll speed <code>$22</code>, and <a href="source.html#2220"><code>move_by_scroll</code></a> then slides every enemy, the flak and the target the other way.</p>
 </section>
 <section id="typos">
   <p class="fig">06 · Quirk</p>
   <h2 class="t">Quirk: two slips in the text</h2>
-  <p>The prompt before each run reads "STRAFFING RUN AIRCRAFT NO." with two Fs (<a href="source.html#8b20"><code>$8B20</code></a>), and the message for a target with under 16 hits starts "TARTARGET UNDAMAGED-TRY AGAIN" (<a href="source.html#8c00"><code>$8C00</code></a>). Both are in the game's own data, not the cracker's.</p>
+  <p>The prompt before each run reads "STRAFFING RUN AIRCRAFT NO." with two Fs (<a href="source.html#txt_run" title="$8B20"><code>txt_run</code></a>), and the message for a target with under 16 hits starts "TARTARGET UNDAMAGED-TRY AGAIN" (<a href="source.html#txt_undamaged" title="$8C00"><code>txt_undamaged</code></a>). Both are in the game's own data, not the cracker's.</p>
 </section>
 <section id="target-colour">
   <p class="fig">07 · Bug</p>
   <h2 class="t">Bug: a hit on any part of the target darkens the middle</h2>
-  <p>A target is three sprites, and a hit should flash the part that was hit. <a href="source.html#2c00"><code>place_target</code></a> (<a href="source.html#2c00"><code>$2C00</code></a>) writes black into the colour of sprite 5, the middle part (<a href="source.html#80bc"><code>$80BC</code></a>), whichever part took the hit, and every sixteenth pass puts each part's colour back. Shooting the left or right end of a target therefore flashes the middle.</p>
+  <p>A target is three sprites, and a hit should flash the part that was hit. <a href="source.html#2c00"><code>place_target</code></a> writes black into the colour of sprite 5, the middle part (<a href="source.html#ground_spr5_colour" title="$80BC"><code>ground_spr5_colour</code></a>), whichever part took the hit, and every sixteenth pass puts each part's colour back. Shooting the left or right end of a target therefore flashes the middle.</p>
   <p>The colour it puts back comes from byte 14 of each part's record, and <a href="source.html#2b00"><code>start_run</code></a> sets that byte to 1, white, for every level. Just before it, the code reads a byte from <code>$8000</code> plus the level (<a href="source.html#2bcf"><code>$2BCF</code></a>) and then throws it away by loading 1 over it, so every target is white.</p>
 </section>
 <section id="silent">
@@ -55,7 +55,7 @@
 <section id="music">
   <p class="fig">09 · Quirk</p>
   <h2 class="t">Quirk: the title tune stops dead when play starts</h2>
-  <p>Rob Hubbard's driver runs from its own timer interrupt, which it installs before each title screen. When play starts, <a href="source.html#1370"><code>setup_raster_irq</code></a> (<a href="source.html#1370"><code>$1370</code></a>) turns the timer's interrupt off and points the vector at the game's raster routine, and the tune stops in mid-note. The driver's own stop entry, which would have silenced the voices, is never called. The <a href="music.html">Music tab</a> plays the tune and shows how it starts and stops.</p>
+  <p>Rob Hubbard's driver runs from its own timer interrupt, which it installs before each title screen. When play starts, <a href="source.html#1370"><code>setup_raster_irq</code></a> turns the timer's interrupt off and points the vector at the game's raster routine, and the tune stops in mid-note. The driver's own stop entry, which would have silenced the voices, is never called. The <a href="music.html">Music tab</a> plays the tune and shows how it starts and stops.</p>
 </section>
 <section id="trainer">
   <p class="fig">10 · Secret</p>
@@ -67,7 +67,7 @@
   <h2 class="t">Secret: the disk opens with the cracker's notes, not the game</h2>
   <p>The crack by Remember starts with a scrolling intro and a set of text pages, "Documents to Hunter Patrol". Their last page names the cracker's work: "Cracked, Trained, Hi-saver installed and Documents typed by Jack Alien", with "Original supplied by Derbyshire Ram".</p>
   <figure class="overview-shot"><img src="reference/documents.png" width="384" height="272" alt="The last page of the documents: controls, credits and the cracker's credits"><figcaption>The documents' last page. The game's own credit is one line, "Game written by Steve Lee"; the rest is the cracker's.</figcaption></figure>
-  <p>After the documents come the <a href="graphics.html#loading">loading picture</a> and a menu: "[H]ighscore or [T]rainers ??". The highscore saver is the cracker's too: <a href="source.html#0c55"><code>$0C55</code></a> saves the table as the file <code>H.PATROL HI /REM</code> after a name is entered, and the menu loads it back.</p>
+  <p>After the documents come the <a href="graphics.html#loading">loading picture</a> and a menu: "[H]ighscore or [T]rainers ??". The highscore saver is the cracker's too: <a href="source.html#save_highscores" title="$0C55"><code>save_highscores</code></a> saves the table as the file <code>H.PATROL HI /REM</code> after a name is entered, and the menu loads it back.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

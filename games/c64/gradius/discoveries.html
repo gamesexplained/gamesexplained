@@ -68,8 +68,8 @@ sup.fn a{text-decoration:none}
 <section id="cheat">
   <p class="fig">01 · Secret</p>
   <h2 class="t">Secret: a cheat that one byte switches off</h2>
-  <p>The routine that reads the keys on the title screen (<code>title_keys</code>, <code>$1881</code>) ends in an RTS at <code>$18D0</code> (<code>cheat_switch</code>). The code after it, <code>cheat_key</code> (<code>$18D1</code>), is never reached. It begins with the second byte of an LDA #$FF, so the RTS sits exactly where the instruction's first byte, $A9, belongs.</p>
-  <p>Put $A9 back and the cheat works. With four players chosen, holding left SHIFT on the title sets <code>cheat_mode</code> (<code>$6ED2</code>) and puts a "C" at the top left of the screen. While the flag is set, the play loop skips its checks for a hit ship and a finished turn, so the Vic Viper flies through enemies unharmed. Q still gives up the game, and clears the flag as it does (<code>quit_key</code>, <code>$6B02</code>).</p>
+  <p>The routine that reads the keys on the title screen (<code>title_keys</code>) ends in an RTS at <code>$18D0</code> (<code>cheat_switch</code>). The code after it, <code>cheat_key</code>, is never reached. It begins with the second byte of an LDA #$FF, so the RTS sits exactly where the instruction's first byte, $A9, belongs.</p>
+  <p>Put $A9 back and the cheat works. With four players chosen, holding left SHIFT on the title sets <code>cheat_mode</code> and puts a "C" at the top left of the screen. While the flag is set, the play loop skips its checks for a hit ship and a finished turn, so the Vic Viper flies through enemies unharmed. Q still gives up the game, and clears the flag as it does (<code>quit_key</code>).</p>
   <p>In the European release, Nemesis, the cheat works as it stands: SPACE pressed twice on the title, then a third time with left SHIFT held, puts up the "C".<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> Three presses of SPACE step the title from one player to four, which is why this copy's dormant code wants four players. C64-Wiki also says that in Gradius the most important part of the routine was overwritten; the one byte at <code>$18D0</code> is that part.</p>
   <div class="plate">
     <table class="gr-tbl"><thead><tr><th>Evidence</th><th>What was seen</th></tr></thead><tbody>
@@ -82,15 +82,15 @@ sup.fn a{text-decoration:none}
 <section id="music">
   <p class="fig">02 · Secret</p>
   <h2 class="t">Secret: a music player with two tunes that never play</h2>
-  <p>From <code>$1CA1</code> to <code>$1FF9</code> the game holds two tunes for two voices, and from <code>$19D2</code> the player that plays them (<code>tune_tick</code>, <code>$1AB5</code>). The game never plays a note of them, because two links are missing. In the European release, Nemesis, the M key switches between music and sound effects, and C64-Wiki notes that Gradius has only the effects:<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> the American release was cut off from its music.</p>
-  <p>The first missing link is the M key. Each frame of play calls <code>jmp_music_key</code> (<code>$6AA6</code>), which is a lone RTS. With a JMP there it would go on to <code>music_key</code> (<code>$6AB9</code>), which turns <code>music_on</code> on and off. The second link is the tick. <code>music_tick</code> (<code>$6AA9</code>), the routine that would step the tune once a frame while <code>music_on</code> is set, has no caller anywhere in memory. The events that start each stage still choose a tune (<code>set_tune</code>, <code>$1C5B</code>), but all that does is clear the sound chip.</p>
-  <p>Patching the RTS into a JMP makes M switch <code>music_on</code>, and the only effect is that the sound effects go quiet, as the effects player gives way to the music (<code>play_effect</code>, <code>$9B71</code>). The tune still has nothing to step it.</p>
+  <p>From <code>$1CA1</code> to <code>$1FF9</code> the game holds two tunes for two voices, and from <code>$19D2</code> the player that plays them (<code>tune_tick</code>). The game never plays a note of them, because two links are missing. In the European release, Nemesis, the M key switches between music and sound effects, and C64-Wiki notes that Gradius has only the effects:<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> the American release was cut off from its music.</p>
+  <p>The first missing link is the M key. Each frame of play calls <code>jmp_music_key</code> (<code>$6AA6</code>), which is a lone RTS. With a JMP there it would go on to <code>music_key</code>, which turns <code>music_on</code> on and off. The second link is the tick. <code>music_tick</code>, the routine that would step the tune once a frame while <code>music_on</code> is set, has no caller anywhere in memory. The events that start each stage still choose a tune (<code>set_tune</code>), but all that does is clear the sound chip.</p>
+  <p>Patching the RTS into a JMP makes M switch <code>music_on</code>, and the only effect is that the sound effects go quiet, as the effects player gives way to the music (<code>play_effect</code>). The tune still has nothing to step it.</p>
   <p>A test loop at <code>$1BEC</code> shows how the tunes were tried out: it starts tune 1 and plays it for ever, one tick a frame, flashing the border black and white to show how long each tick takes.</p>
   <p id="sharp">Had the music played, it would have been slightly out of tune. When <code>tune_tick</code> sets a note's frequency, it adds the voice's register offset to the low byte at <code>$1B4D</code>. The offset is 0 for the first voice and 7 for the second, so every note of the second voice is 7 units too high: barely out of tune on high notes, where the frequency numbers are large, and clearly out on low ones.</p>
   <div class="plate">
     <table class="gr-tbl"><thead><tr><th>Evidence</th><th>What was seen</th></tr></thead><tbody>
       <tr><td>Tried in VICE</td><td>With <code>$4C</code> (JMP) written at <code>$6AA6</code> in a saved moment of play, pressing M set <code>music_on</code> to 1, and the sound effects went quiet.</td></tr>
-      <tr><td>Still missing</td><td>There is no instruction anywhere in memory that calls <code>music_tick</code> (<code>$6AA9</code>), so even with the patch neither tune plays a note.</td></tr>
+      <tr><td>Still missing</td><td>There is no instruction anywhere in memory that calls <code>music_tick</code>, so even with the patch neither tune plays a note.</td></tr>
       <tr><td>On this site</td><td>The player on <a href="index.html#music">How it works</a> runs the game's own <code>tune_tick</code>, so both tunes, and the sharp second voice, can be heard there.</td></tr>
     </tbody></table>
   </div>
@@ -99,20 +99,20 @@ sup.fn a{text-decoration:none}
 <section id="splits">
   <p class="fig">03 · Bug</p>
   <h2 class="t">Bug: on a European machine the screen splits wander</h2>
-  <p>The game splits the screen with two interrupts a frame from CIA 2's timers (<code>start_split_timers</code>, <code>$FD50</code>, and <code>nmi_split</code>, <code>$0840</code>). Both timers count 17,095 cycles, one frame of an American (NTSC) C64. A European (PAL) frame is 19,656 cycles, so on a PAL machine each split comes 2,561 cycles earlier every frame and creeps up the screen. Where it lands in the playfield, the playfield is drawn in the power-up bar's mode and its characters turn to garbage. <a href="index.html#splits">The stepper on How it works</a> follows the splits frame by frame on both machines.</p>
+  <p>The game splits the screen with two interrupts a frame from CIA 2's timers (<code>start_split_timers</code> and <code>nmi_split</code>). Both timers count 17,095 cycles, one frame of an American (NTSC) C64. A European (PAL) frame is 19,656 cycles, so on a PAL machine each split comes 2,561 cycles earlier every frame and creeps up the screen. Where it lands in the playfield, the playfield is drawn in the power-up bar's mode and its characters turn to garbage. <a href="index.html#splits">The stepper on How it works</a> follows the splits frame by frame on both machines.</p>
 </section>
 
 
 <section id="hatch">
   <p class="fig">04 · Oddity</p>
   <h2 class="t">Oddity: a hatch scores only when it gets away</h2>
-  <p>The enemy hatches on the floor and ceiling take eight hits (<code>hatch_hits</code>). The eighth starts the explosion and plays the explosion sound, but calls nothing that adds points. The 1000 points are in <code>move_hatch</code> (<code>$64FD</code>) instead, at <code>$6560</code>: they are given when a hatch scrolls off the left edge of the screen. So the player scores for letting a hatch go, and nothing for destroying it.</p>
+  <p>The enemy hatches on the floor and ceiling take eight hits (<code>hatch_hits</code>). The eighth starts the explosion and plays the explosion sound, but calls nothing that adds points. The 1000 points are in <code>move_hatch</code> instead, at <code>$6560</code>: they are given when a hatch scrolls off the left edge of the screen. So the player scores for letting a hatch go, and nothing for destroying it.</p>
 </section>
 
 <section id="stage6">
   <p class="fig">05 · Oddity</p>
   <h2 class="t">Oddity: stage 6 points at a map it never draws</h2>
-  <p>Every stage has an entry in the table of map starts (<code>map_starts</code>, <code>$50B4</code>), and stage 6's points at stage 2's map at <code>$AD00</code>. But a stage's scenery comes on only when its event list runs event 16 (<code>start_tune2</code>, <code>$7431</code>), which calls <code>event_scenery</code> (<code>$50C4</code>). Stage 6's list never runs it, so the map is never read and the stage is open space: spheres and tentacles over the stars, and then the Big Core. Its event 12, which ends the scroll, comes at position 312, earlier than on any other stage. <a href="levels.html#stage-6">Stage 6 on the Levels tab</a> shows it.</p>
+  <p>Every stage has an entry in the table of map starts (<code>map_starts</code>), and stage 6's points at stage 2's map at <code>$AD00</code>. But a stage's scenery comes on only when its event list runs event 16 (<code>start_tune2</code>), which calls <code>event_scenery</code>. Stage 6's list never runs it, so the map is never read and the stage is open space: spheres and tentacles over the stars, and then the Big Core. Its event 12, which ends the scroll, comes at position 312, earlier than on any other stage. <a href="levels.html#stage-6">Stage 6 on the Levels tab</a> shows it.</p>
 </section>
 
 <section id="pause">
@@ -134,7 +134,7 @@ sup.fn a{text-decoration:none}
       <tr><td><code>$95A2</code></td><td><a href="levels.html#stage-5">Stage 5's blocks</a>: they appear, burst and their fragments fly, for ever.</td></tr>
     </tbody></table>
   </div>
-  <p>Beside them is an older main loop. <code>$5F6D</code> plays a game for one player: it zeroes the score, gives three lives, moves on when a stage is cleared and ends when the lives run out. The loop the game uses, for up to four players taking turns, replaced it.</p>
+  <p>Beside them is an older main loop. <code>old_game_start</code> plays a game for one player: it zeroes the score, gives three lives, moves on when a stage is cleared and ends when the lives run out. The loop the game uses, for up to four players taking turns, replaced it.</p>
 </section>
 
 <section id="disk">

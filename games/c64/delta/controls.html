@@ -17,14 +17,14 @@
   <p class="lede">Both joystick ports steer the ship at once. The keyboard takes over only if the title screen's F3 option says so.</p>
   <div class="scroll"><table>
     <tr><th>Input</th><th>Where</th><th>Effect</th></tr>
-    <tr><td>Joystick, either port</td><td>play</td><td>both ports are read and combined (<code>read_joysticks</code>, <code>$3375</code>)</td></tr>
-    <tr><td>W, X, A, D, RETURN</td><td>play, after F3</td><td>up, down, left, right, fire (<code>read_keys</code>, <code>$0C40</code>)</td></tr>
+    <tr><td>Joystick, either port</td><td>play</td><td>both ports are read and combined (<code>read_joysticks</code>)</td></tr>
+    <tr><td>W, X, A, D, RETURN</td><td>play, after F3</td><td>up, down, left, right, fire (<code>read_keys</code>)</td></tr>
     <tr><td>Fire</td><td>title</td><td>starts the game</td></tr>
     <tr><td>F1</td><td>title</td><td>one or two players; turns pass at each death</td></tr>
     <tr><td>F3</td><td>title</td><td>joystick or keyboard</td></tr>
     <tr><td>F5</td><td>title</td><td>sound effects or music in play</td></tr>
     <tr><td>SPACE</td><td>title</td><td>shows the three options</td></tr>
-    <tr><td>RUN/STOP</td><td>play</td><td>pause; fire resumes, T quits to game over (<code>pause_check</code>, <code>$9A30</code>)</td></tr>
+    <tr><td>RUN/STOP</td><td>play</td><td>pause; fire resumes, T quits to game over (<code>pause_check</code>)</td></tr>
     <tr><td>RESTORE</td><td>anywhere</td><td>nothing: the NMI vector points at an <code>RTI</code> at <code>$FFF8</code></td></tr>
   </table></div>
   <p>The game reads both joystick ports and ORs them, so a player can plug into either port, and two joysticks held at once steer the ship together. With keyboard control on, <code>read_keys</code> reads W, X, A and D for the four directions and RETURN for fire instead.</p>
@@ -35,14 +35,14 @@
   <p class="fig">02 · The title screen</p>
   <h2 class="t">Three options, each shown as a sprite</h2>
   <figure class="overview-shot"><img src="reference/title-options.png" width="384" height="272" alt="Delta's title screen with the three option sprites: players, controls and music"><figcaption>The title after SPACE: the three option sprites for players, controls and sound.</figcaption></figure>
-  <p>The title screen's keys are read in its raster interrupt (<code>irq_title_keys</code>, <code>$0C90</code>). F1, F3 and F5 each flip one setting: the number of players (<code>$12CA</code>), joystick or keys (<code>$0FFC</code>), and music or sound effects in play (<code>$0FFD</code>). Each setting is shown by a sprite whose frame the game swaps, from the pairs at <code>$43C0</code>, <code>$43C2</code> and <code>$43C4</code>.</p>
-  <p>In a two-player game the players take turns, and the turn passes at each death (<code>swap_players</code>, <code>$1650</code>). Each player keeps their own lives.</p>
+  <p>The title screen's keys are read in its raster interrupt (<code>irq_title_keys</code>). F1, F3 and F5 each flip one setting: the number of players (<code>$12CA</code>), joystick or keys (<code>$0FFC</code>), and music or sound effects in play (<code>$0FFD</code>). Each setting is shown by a sprite whose frame the game swaps, from the pairs at <code>$43C0</code>, <code>$43C2</code> and <code>$43C4</code>.</p>
+  <p>In a two-player game the players take turns, and the turn passes at each death (<code>swap_players</code>). Each player keeps their own lives.</p>
 </section>
 
 <section id="pause">
   <p class="fig">03 · Pausing</p>
   <h2 class="t">RUN/STOP pauses, and T gives up</h2>
-  <p>RUN/STOP stops the game where it is (<code>pause_check</code>, <code>$9A30</code>). Fire carries on. Pressing T during the pause ends the game at once and goes to the game-over screen.</p>
+  <p>RUN/STOP stops the game where it is (<code>pause_check</code>). Fire carries on. Pressing T during the pause ends the game at once and goes to the game-over screen.</p>
   <p>RESTORE, which stops many games or resets the machine, does nothing in Delta. The processor jumps through the NMI vector when it is pressed, and the vector points at a single <code>RTI</code> at <code>$FFF8</code>.</p>
 </section>
 
@@ -50,7 +50,7 @@
   <p class="fig">04 · The demo</p>
   <h2 class="t">The demo flies on a recorded joystick</h2>
   <p>The demo on the title replays 63 recorded joystick bytes from <code>$9F40</code>, one every eight frames. The game points its own joystick read at <code>$0F90</code> for the demo by patching the instruction (<code>demo_joystick_patch</code>), so the ship flies by the same code as in play.</p>
-  <p>The joystick also enters a name in the high-score table, eight letters long (<code>hiscore_entry_step</code>, <code>$1E52</code>).</p>
+  <p>The joystick also enters a name in the high-score table, eight letters long (<code>hiscore_entry_step</code>).</p>
 </section>
 
 </main>

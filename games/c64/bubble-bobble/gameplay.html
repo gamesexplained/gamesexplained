@@ -20,12 +20,12 @@
     <div class="plate"><img class="bb-shot" src="reference/water-stream.png" alt="A water stream"><p class="cap">Water: a stream ten cells long that falls, then runs along the floor.</p></div>
     <div class="plate"><img class="bb-shot" src="reference/fire-run.png" alt="A fire run"><p class="cap">Fire: a flame that drops and spreads along the floor it lands on.</p></div>
   </div>
-  <p>The main loop makes one pass every three frames. On every 23rd pass, a little over a second apart, a vent may release a bubble, as long as fewer than ten special bubbles are afloat (<code>$0BED</code>). The round's data says which kinds it may be: water in 14 rounds, fire in 21, thunder in 8. Bursting any of them scores 100 points and sets its contents loose (<code>$3D2D</code>).</p>
-  <p>Water becomes a stream whose head moves a cell at a time: down while nothing is under it, then sideways along the floor, then down again at the edge (<code>$1B40</code>). Whatever the head touches is carried with it. An enemy carried off the bottom of the screen counts as beaten. A player is set down unharmed.</p>
+  <p>The main loop makes one pass every three frames. On every 23rd pass, a little over a second apart, a vent may release a bubble, as long as fewer than ten special bubbles are afloat (<code>spawn_special_bubble</code>). The round's data says which kinds it may be: water in 14 rounds, fire in 21, thunder in 8. Bursting any of them scores 100 points and sets its contents loose (<code>draw_burst</code>).</p>
+  <p>Water becomes a stream whose head moves a cell at a time: down while nothing is under it, then sideways along the floor, then down again at the edge (<code>step_water</code>). Whatever the head touches is carried with it. An enemy carried off the bottom of the screen counts as beaten. A player is set down unharmed.</p>
   <p>Fire becomes a flame that falls half a cell a pass. Where the flame lands, a row of fire spreads up to 16 cells to each side, by a random amount, and burns down through six stages (<code>$11B7</code>, <code>$1319</code>). An enemy standing in the row while it burns high is beaten.</p>
-  <p>Thunder becomes a bolt that flies level, away from the side the player is facing, and beats every enemy in its path (<code>$10D6</code>). The bolt is also the only thing that hurts the boss of round 100.</p>
+  <p>Thunder becomes a bolt that flies level, away from the side the player is facing, and beats every enemy in its path (<code>thunder_shot</code>). The bolt is also the only thing that hurts the boss of round 100.</p>
   <div class="plate"><img class="bb-shot" src="reference/extend.png" alt="The EXTEND scene"><p class="cap">The scene that plays when one player holds all six letters. It was reached in the running game by setting the six letter bits, and it added a life and moved on to the next round.</p></div>
-  <p>The same vents hand out the letters of EXTEND. When a round with vents is set up, the game tosses a coin. On heads, the first one to four bubbles from the vents are letters, and the vents go back to their usual bubbles afterwards (<code>$0C9C</code>). Only five letter bubbles exist: the E counts as the first E for a player who has none and as the second for a player who has one.</p>
+  <p>The same vents hand out the letters of EXTEND. When a round with vents is set up, the game tosses a coin. On heads, the first one to four bubbles from the vents are letters, and the vents go back to their usual bubbles afterwards (<code>spawn_kind_switch</code>). Only five letter bubbles exist: the E counts as the first E for a player who has none and as the second for a player who has one.</p>
 </section>
 
 <section>
@@ -52,9 +52,9 @@
     <tr><td>A block in a secret room</td><td class="bb-num">12,000</td></tr>
     <tr><td>Round 100</td><td class="bb-num">1,000,000</td></tr>
   </table>
-  <p>A score is three bytes of packed decimal, and the screen prints a fixed zero after them, so the game can never award fewer than ten points. Extra lives come at 30,000, 100,000, 400,000, 1,000,000, and each million after that (<code>$F1AC</code>).</p>
+  <p>A score is three bytes of packed decimal, and the screen prints a fixed zero after them, so the game can never award fewer than ten points. Extra lives come at 30,000, 100,000, 400,000, 1,000,000, and each million after that (<code>check_extra_life</code>).</p>
   <p>The manual's figures differ from the code's. The manual promises 500 points for a boxed-up enemy and food up to a 32,000-point diamond. The code pays 1,000 for the burst, and its best food is worth 9,000.</p>
-  <p>On rounds 1, 5, 10, 16, 23, 31, 40, 50, 61, 73, 86, and 100, every full-size plain bubble still floating when the round is cleared turns into food worth 700 points and falls (<code>$0EC5</code>). The gap between such rounds grows by one each time (<code>$59BF</code>).</p>
+  <p>On rounds 1, 5, 10, 16, 23, 31, 40, 50, 61, 73, 86, and 100, every full-size plain bubble still floating when the round is cleared turns into food worth 700 points and falls (<code>food_fall</code>). The gap between such rounds grows by one each time (<code>next_food_round</code>).</p>
 </section>
 
 <section>
@@ -65,9 +65,9 @@
     <div class="plate"><img class="bb-shot" src="reference/hurry-up.png" alt="Round 1 with the HURRY UP banner"><p class="cap">The banner, 30 seconds into round 1.</p></div>
     <div class="plate"><img class="bb-shot" src="reference/baron.png" alt="Round 1 with a Baron"><p class="cap">Ten seconds later a Baron arrives for each player, here at the top left.</p></div>
   </div>
-  <p>The bottom raster interrupt takes one from the timer every 50 frames (<code>$06AB</code>). Most rounds start it at 30. Round 56 starts at 10, and every round from 57 on at 20 (<code>$392A</code>). In the running game the banner came 1,500 frames after play began and the Barons 500 frames after that.</p>
-  <p>When the timer runs out, every enemy turns angry: its routine gets an extra run on every second turn, which makes the enemy half as fast again. When the timer runs out again, each player gets a Baron of their own, and the round tune comes back a step faster (<code>$1473</code>). A Baron moves through walls in straight runs towards its player, first along one axis and then the other, pausing 30 passes of the main loop, nearly two seconds, between runs. Each run is one cell longer than the last, up to 15. Only the death of its player or the end of the round removes a Baron.</p>
-  <p>A cleared round also uses the timer. When the last enemy is beaten the timer is set to nine seconds, and the seconds that were left decide how good the next round's points item will be (<code>$16F7</code>).</p>
+  <p>The bottom raster interrupt takes one from the timer every 50 frames (<code>irq_bottom</code>). Most rounds start it at 30. Round 56 starts at 10, and every round from 57 on at 20 (<code>start_round</code>). In the running game the banner came 1,500 frames after play began and the Barons 500 frames after that.</p>
+  <p>When the timer runs out, every enemy turns angry: its routine gets an extra run on every second turn, which makes the enemy half as fast again. When the timer runs out again, each player gets a Baron of their own, and the round tune comes back a step faster (<code>baron_move</code>). A Baron moves through walls in straight runs towards its player, first along one axis and then the other, pausing 30 passes of the main loop, nearly two seconds, between runs. Each run is one cell longer than the last, up to 15. Only the death of its player or the end of the round removes a Baron.</p>
+  <p>A cleared round also uses the timer. When the last enemy is beaten the timer is set to nine seconds, and the seconds that were left decide how good the next round's points item will be (<code>round_cleared</code>).</p>
 </section>
 
 <section>
@@ -78,7 +78,7 @@
     <table class="bb-table" id="bb-items"></table>
     <p class="cap"><b>Pictures drawn from the item graphics at <code>$9AE0</code></b> in the colours of the table at <code>$A913</code>; effects read from the routines the table at <code>$2D65</code> points to. The names describe the pictures. The game stores none.</p>
   </div>
-  <p>Nine times in sixteen a round's item is the one tied to its round number. Otherwise it is usually drawn at random from the first 32 (<code>$2B31</code>).</p>
+  <p>Nine times in sixteen a round's item is the one tied to its round number. Otherwise it is usually drawn at random from the first 32 (<code>place_items</code>).</p>
   <div class="bb-two">
     <div class="plate"><img class="bb-shot" src="reference/flood.png" alt="The flood"><p class="cap">The cyan cross: the round fills from the bottom and every enemy is beaten.</p></div>
     <div class="plate"><img class="bb-shot" src="reference/bonus-room.png" alt="A bonus room"><p class="cap">A potion: the round becomes a bonus room with 30 seconds on the clock.</p></div>
@@ -99,8 +99,8 @@
     <p class="cap"><b>From the item placer at <code>$2B31</code></b> and the two door routines, <code>$3621</code> and <code>$7C37</code>.</p>
   </div>
   <div class="plate"><img class="bb-shot" src="reference/secret-room.png" alt="The secret room"><p class="cap">The secret room, entered in the running game by putting the door item on the player in round 1. The room's counter read 37 for its 36 blocks.</p></div>
-  <p>The game keeps one bit for each player who has not yet lost a life (<code>$5B7F</code>). While either bit is set, the round after each door threshold gets a door in place of its usual item. The thresholds are rounds 19, 29, 39, and 49, then 79 and 89.</p>
-  <p>The secret room has a layout and glyphs of its own, which also spell out a message (<code>$A660</code>), and borrows the air currents of round 77. Its counter starts one above the number of blocks, and the way out opens when the counter reaches one, so all 36 blocks can be taken: 432,000 points.</p>
+  <p>The game keeps one bit for each player who has not yet lost a life (<code>doors_possible</code>). While either bit is set, the round after each door threshold gets a door in place of its usual item. The thresholds are rounds 19, 29, 39, and 49, then 79 and 89.</p>
+  <p>The secret room has a layout and glyphs of its own, which also spell out a message (<code>secret_glyphs</code>), and borrows the air currents of round 77. Its counter starts one above the number of blocks, and the way out opens when the counter reaches one, so all 36 blocks can be taken: 432,000 points.</p>
 </section>
 
 <section>
@@ -108,10 +108,10 @@
   <h2 class="t">The boss gets back up</h2>
   <p class="lede">Beating the boss takes two steps, and the second has a time limit.</p>
   <div class="bb-two">
-    <div class="plate"><img class="bb-shot" src="reference/round-100-boss.png" alt="Round 100"><p class="cap">Round 100. The boss is nine sprites, drawn with six: a third raster interrupt moves three of them down for the bottom row (<code>$0795</code>).</p></div>
+    <div class="plate"><img class="bb-shot" src="reference/round-100-boss.png" alt="Round 100"><p class="cap">Round 100. The boss is nine sprites, drawn with six: a third raster interrupt moves three of them down for the bottom row (<code>irq_boss_lower</code>).</p></div>
     <div class="plate"><img class="bb-shot" src="reference/ending.png" alt="The ending"><p class="cap">The ending, reached in the running game by forcing the boss's beaten state.</p></div>
   </div>
-  <p>Round 100's potion turns every bubble the player blows into a thunder bubble. The boss starts with a count of 50, each bolt takes one off, and the bolt that takes the count below zero, the 51st, puts the boss into a beaten state that lasts 130 passes of the main loop, a little under eight seconds (<code>$1134</code>). A player who touches the boss in that time ends the game with a million points (<code>$A5B7</code>). Otherwise the boss gets up with a count of 40 and moves at twice the speed.</p>
+  <p>Round 100's potion turns every bubble the player blows into a thunder bubble. The boss starts with a count of 50, each bolt takes one off, and the bolt that takes the count below zero, the 51st, puts the boss into a beaten state that lasts 130 passes of the main loop, a little under eight seconds (<code>boss_hit_test</code>). A player who touches the boss in that time ends the game with a million points (<code>$A5B7</code>). Otherwise the boss gets up with a count of 40 and moves at twice the speed.</p>
   <p>The ending prints its three lines over a star field and walks the top two rows of the boss to and fro beneath them. It is the same whether one or two played.</p>
 </section>
 </main>

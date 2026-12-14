@@ -9,9 +9,8 @@
 
 ## What was changed in the kit
 
-- `kit/c64/r2000.py` accepts a smaller batch for `--apply` and warns that a timeout can leave edits in the project outside the log. The default remains 200 calls.
+- The smaller batch for `--apply`, and the warning that a timeout can leave edits in the project outside the log, reached `main` first as #1097: `kit/c64/r2000.py --apply <file> --batch <n>`, 200 calls by default, with its tests in `kit/c64/test_r2000.py`. This branch takes that version.
 - `kit/c16/r2000.py` shows the option in its usage text because it passes the call to the shared client.
-- `kit/c64/test_r2000.py` checks the default, a smaller batch, bad sizes and a timeout after a logged change. Retrying an uncertain batch might duplicate an edit.
 
 On a busy host the 60-second request timed out while applying a batch
 of 200 calls. The server had already accepted changes. I compared live

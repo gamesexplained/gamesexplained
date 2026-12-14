@@ -95,8 +95,6 @@ Found in the code, not in the manual.
 - Paris's locator lamp and beep never work: the only call to them is cut
   off by an `RTS` (`$51E9`, paris).
 - The police in Paris follow the route the player drove (`$4E80`, paris).
+- May Day's three lower landing points are 256 pixels above the map's two
+  bottom ovals, probably a wrong high byte (`$4FD8`, paris).
 
-## Open questions
-
-- Why the map's small ovals in Paris do not sit on May Day's landing
-  points (`parts/paris/facts.md`).

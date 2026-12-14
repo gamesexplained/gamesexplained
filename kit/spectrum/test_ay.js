@@ -113,6 +113,22 @@ check(same, 'live() fed frames at T-state 0 gives render()\'s samples');
   live.render(out, out.length);
   check(out[200] - out[199] < -0.9 * A.BEEPER && Math.abs(out[199] - out[198]) < 0.01 * A.BEEPER, 'live() plays a write at its T-state in the frame');
 }
+// a 48K game's frame (#1066): live(rate, 69888) puts each write where scaling its T-state to the
+// 128K's frame of 70,908 puts it, so a page pushes the T-states the game made; so does the worklet
+{
+  const f48 = [[0, 16, 1, 3154, 16, 0, 40000, 16, 1, 69887, 16, 0], [100, 16, 1, 35000, 16, 0]];
+  const scaled = f48.map(f => f.map((x, i) => i % 3 ? x : x * A.FRAME_T / 69888));
+  const a = A.live(RATE, 69888), b = A.live(RATE), oa = new Float32Array(4000), ob = new Float32Array(4000);
+  a.push(f48); b.push(scaled); a.render(oa, 4000); b.render(ob, 4000);
+  check(oa.every((v, i) => v === ob[i]) && oa.some(v => v !== 0), 'live() given a 48K frame plays its writes where the 128K\'s frame puts them');
+  let Proc = null;
+  new Function('AudioWorkletProcessor', 'registerProcessor', 'sampleRate', A.worklet())(
+    class { constructor() { this.port = {}; } }, (name, c) => { Proc = c; }, RATE);
+  const p = new Proc({ processorOptions: { frame: 69888 } }), ow = new Float32Array(4000);
+  p.port.onmessage({ data: { frames: f48 } });
+  for (let i = 0; i < 4000; i += 128) p.process([], [[ow.subarray(i, Math.min(i + 128, 4000))]]);
+  check(ow.every((v, i) => v === oa[i]), 'the worklet takes the frame from host({ frame })');
+}
 // with more than most frames waiting, the oldest are applied at once
 {
   const live = A.live(RATE);
@@ -120,6 +136,63 @@ check(same, 'live() fed frames at T-state 0 gives render()\'s samples');
   check(live.queued === 3 && live.chip.reg[8] === 2, 'live() keeps most frames waiting and applies the older ones');
 }
 // the worklet's source text runs with nothing of the page: a processor fed the same frames gives
+// the envelope, by the data manual: a level every 16 EP clocks (2 EP of the chip's steps), the
+// shapes of R13, and a write to R13 starting it again even with the value already there
+{
+  const levels = (shape, ep, n) => {
+    const c = A.chip(); c.write(11, ep & 255); c.write(12, ep >> 8); c.write(13, shape);
+    const out = [c.envelope];
+    for (let i = 1; i < n; i++) { for (let k = 0; k < 2 * ep; k++) c.step(); out.push(c.envelope); }
+    return { out, c };
+  };
+  const ramp = [...Array(16).keys()], down = ramp.slice().reverse();
+  check(levels(0, 3, 20).out.join() === down.concat([0, 0, 0, 0]).join(), 'shape 0 falls from 15 to 0 a level every 16 EP clocks, then holds 0');
+  check(levels(4, 3, 20).out.join() === ramp.concat([0, 0, 0, 0]).join(), 'shape 4 rises, then holds 0');
+  check(levels(8, 1, 32).out.join() === down.concat(down).join(), 'shape 8 falls again and again');
+  check(levels(10, 1, 32).out.join() === down.concat(ramp).join(), 'shape 10 falls, then rises');
+  check(levels(11, 1, 20).out.join() === down.concat([15, 15, 15, 15]).join(), 'shape 11 falls, then holds 15');
+  check(levels(13, 1, 20).out.join() === ramp.concat([15, 15, 15, 15]).join(), 'shape 13 rises, then holds 15');
+  check(levels(14, 1, 32).out.join() === ramp.concat(down).join(), 'shape 14 rises, then falls');
+  const { c } = levels(0, 1, 20);
+  c.write(13, 0);
+  check(c.envelope === 15, 'writing R13 again starts the shape from its first level');
+  const p = A.unpack(A.pack(log([[11, 1, 13, 0, 8, 16], [13, 0]], 2)));
+  check(p.calls[1].join() === '13,0', 'pack keeps a write to R13 that changes nothing');
+  const env = measure(A.render(log([[0, 0, 1, 1, 7, 0x3E, 11, 0, 12, 16, 13, 14, 8, 16]], 100), RATE), RATE, RATE / 2, RATE * 2 - 100);
+  check(env.swing > 0.2 * full, 'a tone on the envelope sounds');
+}
+
+// the envelope against ZEsarUX 13.0 on 13 December 2026: channel A held high (R7 $3F), on the
+// envelope at EP 256, each shape written to R13, its --aofile WAV read a step at a time in the
+// units above. "v:n" is n steps at v. Every shape matched step for step; ZEsarUX started each
+// new shape at its own next step, which the model does not copy (the script's header).
+{
+  const FALL = '24 20 16 14 10 8 6 4 3 2:2 1:3', RISE = '0:2 1:3 2:2 3 4 6 8 10 14 16 20 24';
+  const ZEN = {
+    0: FALL + ' 0:6', 1: FALL + ' 0:6', 2: FALL + ' 0:6', 3: FALL + ' 0:6',
+    4: RISE + ' 0:6', 5: RISE + ' 0:6', 6: RISE + ' 0:6', 7: RISE + ' 0:6',
+    8: [FALL, '0:2', FALL, '0:2', FALL, '0:2'].join(' '), 9: FALL + ' 0:6',
+    10: [FALL, '0:2', RISE, FALL, '0:2', RISE].join(' '), 11: FALL + ' 0:2 24:8',
+    12: [RISE, RISE, RISE].join(' '), 13: RISE + ' 24:8',
+    14: [RISE, FALL, '0:2', RISE, FALL].join(' '), 15: RISE + ' 0:6',
+  };
+  const steps = runs => runs.split(' ').flatMap(r => { const [v, n = 1] = r.split(':').map(Number); return Array(n).fill(v); });
+  const off = [];
+  for (const [shape, runs] of Object.entries(ZEN)) {
+    const want = steps(runs), c = A.chip();
+    c.write(7, 0x3F); c.write(8, 16); c.write(11, 0); c.write(12, 1); c.write(13, +shape);
+    const got = [];
+    for (let i = 0; i < want.length; i++) { got.push(Math.round(c.step() * 48)); for (let k = 1; k < 512; k++) c.step(); }
+    if (got.join() !== want.join()) off.push(shape);
+  }
+  check(!off.length, `all 16 envelope shapes step by step as ZEsarUX played them${off.length ? ' (off: ' + off.join(', ') + ')' : ''}`);
+  // a step's length: ZEsarUX gave 36.25 samples at EP 256 and 141.8 at EP 1000, 15,600 a second
+  for (const [ep, zen] of [[256, 36.25], [1000, 141.8]]) {
+    const model = 16 * ep / A.CLOCK * 15600;
+    check(Math.abs(model - zen) / zen < 0.01, `an envelope step at EP ${ep} within 1% of ZEsarUX's ${zen} samples (${model.toFixed(2)})`);
+  }
+}
+
 // the same samples as live()
 {
   let Proc = null;

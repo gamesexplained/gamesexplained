@@ -31,16 +31,16 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-walk="1000">Walk 1,000 steps</button>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">The <a href="levels.html#map-43">mine shaft</a> (map 43) on the game's own code. A dig runs the routine the map runs when a Ranger has chipped silver out of a vein: <code>$3E39</code> for the north-west vein and <code>$3E2A</code> for the east one. Walk takes 1,000 steps and makes the game's roll for a wandering group after each (<span data-part="game"><code>$B015</code></span>), with random bytes from this browser where the C64 reads its raster line and a timer. Each group is taken off the map again before the next step.</p>
+    <p class="cap">The <a href="levels.html#map-43">mine shaft</a> (map 43) on the game's own code. A dig runs the routine the map runs when a Ranger has chipped silver out of a vein: <code>$3E39</code> for the north-west vein and <code>$3E2A</code> for the east one. Walk takes 1,000 steps and makes the game's roll for a wandering group after each (<span data-part="game"><code>random_encounter</code></span>), with random bytes from this browser where the C64 reads its raster line and a timer. Each group is taken off the map again before the next step.</p>
   </div>
 
-  <p>The mine has two veins. One is in the north-west corner of the map and the other is on its east side, and both squares say <q>There is a vein of silver here! Someone with a pickaxe could chip out a lot of money.</q> A Ranger who passes a Metallurgy check and then uses a pick ax reads <q>You get to work and chip out quite a bit of silver.</q>, and finds a bag holding 1 to 10 dollars. The map then fills the bag again (<code>$3E48</code>), so a vein can be dug for as long as the party likes.</p>
+  <p>The mine has two veins. One is in the north-west corner of the map and the other is on its east side, and both squares say <q>There is a vein of silver here! Someone with a pickaxe could chip out a lot of money.</q> A Ranger who passes a Metallurgy check and then uses a pick ax reads <q>You get to work and chip out quite a bit of silver.</q>, and finds a bag holding 1 to 10 dollars. The map then fills the bag again (<code>refill_silver_bag</code>), so a vein can be dug for as long as the party likes.</p>
 
-  <p>Every dig has a second effect that the game says nothing about. The mine's record has a count of the kinds of monster that a wandering group is picked from, and it starts at 13. A dig at the north-west vein adds 1 to the count, up to 16 (<code>$3E39</code>). Kinds 14, 15, and 16 are the Gecko, the Skink, and the Shell Cougar, and none of the groups that stand on the map are made of them. The Shell Cougar is the strongest animal in the mine, with 38 to 187 hit points and more armour than anything else there.</p>
+  <p>Every dig has a second effect that the game says nothing about. The mine's record has a count of the kinds of monster that a wandering group is picked from, and it starts at 13. A dig at the north-west vein adds 1 to the count, up to 16 (<code>mining_wakes_monsters</code>). Kinds 14, 15, and 16 are the Gecko, the Skink, and the Shell Cougar, and none of the groups that stand on the map are made of them. The Shell Cougar is the strongest animal in the mine, with 38 to 187 hit points and more armour than anything else there.</p>
 
-  <p>A dig at the east vein makes every kind come more often. The mine rolls for a wandering group after each step, and a group appears on 1 roll in 70. Each dig at the east vein takes 2 off the 70, down to 2 (<code>$3E2A</code>). After 34 digs a group appears on every second step, on average.</p>
+  <p>A dig at the east vein makes every kind come more often. The mine rolls for a wandering group after each step, and a group appears on 1 roll in 70. Each dig at the east vein takes 2 off the 70, down to 2 (<code>mining_draws_attacks</code>). After 34 digs a group appears on every second step, on average.</p>
 
-  <p>Neither change wears off. The game writes a map back to the disk when the party leaves it (<span data-part="engine"><code>$2856</code></span>), and the two counts are part of the map. A mine that has been dug stays dangerous for the rest of the game.</p>
+  <p>Neither change wears off. The game writes a map back to the disk when the party leaves it (<span data-part="engine"><code>save_map</code></span>), and the two counts are part of the map. A mine that has been dug stays dangerous for the rest of the game.</p>
 </section>
 
 <section id="wl-reactor" data-part="map-20">
@@ -63,12 +63,12 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-walk="1000">Walk 1,000 steps</button>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">The <a href="levels.html#map-20">reactor level</a> (map 20) on the game's own code. The two buttons run the routines that the panel's check leads to, <code>$405C</code> when it is passed and <code>$404D</code> when it is failed, and the text is the game's. Walk takes 1,000 steps with the game's roll for a wandering group after each (<span data-part="game"><code>$B015</code></span>).</p>
+    <p class="cap">The <a href="levels.html#map-20">reactor level</a> (map 20) on the game's own code. The two buttons run the routines that the panel's check leads to, <code>$405C</code> when it is passed and <code>$404D</code> when it is failed, and the text is the game's. Walk takes 1,000 steps with the game's roll for a wandering group after each (<span data-part="game"><code>random_encounter</code></span>).</p>
   </div>
 
   <p>The panel is in the south of the level and reads <q>There are eleven light plates on the panel and several are lit.</q> A Ranger can try Alarm Disarm, Electronics, luck, or IQ on it. Success prints <q>One of the light panels turned off.</q> and failure prints <q>Another light panel has turned on.</q> The game never says what a plate is for.</p>
 
-  <p>Each plate is one kind of robot. The reactor's record has the same count as the mine's, the number of kinds a wandering group is picked from, and it starts at 6: the Laser Pod Blaster, the Titanium Clawer, the Silver Strangler, the Silicon Sniper, the Hunter, and the Killer. A failure adds 1 to the count, up to 11 (<code>$404D</code>), and a success takes 1 off, down to 1 (<code>$405C</code>). The kinds come in a fixed order, so the plates that failures light are the VTOL Auto-fire Robot, the Threshing Crawler, the Steel Reaver, the Xenon Laser Cannon, and the Fusion Octotron.</p>
+  <p>Each plate is one kind of robot. The reactor's record has the same count as the mine's, the number of kinds a wandering group is picked from, and it starts at 6: the Laser Pod Blaster, the Titanium Clawer, the Silver Strangler, the Silicon Sniper, the Hunter, and the Killer. A failure adds 1 to the count, up to 11 (<code>more_monster_types</code>), and a success takes 1 off, down to 1 (<code>fewer_monster_types</code>). The kinds come in a fixed order, so the plates that failures light are the VTOL Auto-fire Robot, the Threshing Crawler, the Steel Reaver, the Xenon Laser Cannon, and the Fusion Octotron.</p>
 
   <p>The order matters because the list runs from weak to strong. The Fusion Octotron has 354 to 487 hit points, and a kill is worth more experience than any other in the game except the Night Terror's. A party that wants to meet one on its walks has to fail at the panel five times. A party that wants a quiet reactor can pass five times and meet nothing on its walks but the Laser Pod Blaster.</p>
 
@@ -107,7 +107,7 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-walk="1000">Walk 1,000 steps</button>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">The <a href="levels.html#map-19">robot assembly floor</a> (map 19) on the game's own code. Each button runs the routine that the map runs when a panel or a console has been wrecked (<code>$3CEE</code> to <code>$3D37</code>), as many times as the floor has panels or consoles of that sort, and the text is the game's. Walk takes 1,000 steps with the game's roll for a wandering group after each (<span data-part="game"><code>$B015</code></span>).</p>
+    <p class="cap">The <a href="levels.html#map-19">robot assembly floor</a> (map 19) on the game's own code. Each button runs the routine that the map runs when a panel or a console has been wrecked (<code>$3CEE</code> to <code>$3D37</code>), as many times as the floor has panels or consoles of that sort, and the text is the game's. Walk takes 1,000 steps with the game's roll for a wandering group after each (<span data-part="game"><code>random_encounter</code></span>).</p>
   </div>
 
   <p>A panel reads <q>A security monitor panel is set into the wall at this point.</q> Strength, a crowbar, a pick ax, a sledge hammer, or any explosive breaks it, and the game answers <q>You successfully damage it beyond any useful function.</q> A player would expect a blinded security system to send fewer robots. The game sends more. All 22 panels read the same, so there is no telling what a panel will do before it is smashed.</p>
@@ -204,14 +204,14 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-do="leave" disabled>Walk away and come back</button>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">The Pit Ghoul of the <a href="levels.html#map-31">waste pit in Needles</a> (map 31) and four Rangers with 250 CON each, on the game's own code. Walking up runs the scan that finds the monster and the routine that gives it hit points (<code>$94CC</code>, <code>$936E</code>). A round is the game's battle round with every Ranger attacking (<code>$B867</code>). Walking away puts the party at the far end of the map and runs the scan again. The game never shows a monster's hit points; the plate reads them from the game's memory.</p>
+    <p class="cap">The Pit Ghoul of the <a href="levels.html#map-31">waste pit in Needles</a> (map 31) and four Rangers with 250 CON each, on the game's own code. Walking up runs the scan that finds the monster and the routine that gives it hit points (<code>$94CC</code>, <code>$936E</code>). A round is the game's battle round with every Ranger attacking (<code>battle_round</code>). Walking away puts the party at the far end of the map and runs the scan again. The game never shows a monster's hit points; the plate reads them from the game's memory.</p>
   </div>
 
-  <p>A group of monsters lives in two places. The map holds the lasting part: where the group stands, what its monsters are, and how many of each are left. The hit points are kept apart, in a table that has room for the groups the party is dealing with at the moment (<code>$EE00</code>).</p>
+  <p>A group of monsters lives in two places. The map holds the lasting part: where the group stands, what its monsters are, and how many of each are left. The hit points are kept apart, in a table that has room for the groups the party is dealing with at the moment (<code>encounter_groups</code>).</p>
 
-  <p>The table is cleared of a group as soon as the party cannot reach it. Before every round the game scans the squares around the party for groups (<code>$94CC</code>). A group counts when the party can see its square and is within the distance written in the group's record. A group in the table that the scan did not find is dropped, and its place is free for another.</p>
+  <p>The table is cleared of a group as soon as the party cannot reach it. Before every round the game scans the squares around the party for groups (<code>scan_for_encounters</code>). A group counts when the party can see its square and is within the distance written in the group's record. A group in the table that the scan did not find is dropped, and its place is free for another.</p>
 
-  <p>When the scan finds the same group later, the game treats it as new. The routine that fills the table rolls hit points for every monster the map says is alive (<code>$936E</code>). The number of monsters was written back to the map after each round of the fight (<code>$B9F2</code>), so the ones the party killed are not rolled again.</p>
+  <p>When the scan finds the same group later, the game treats it as new. The routine that fills the table rolls hit points for every monster the map says is alive (<code>place_encounter_groups</code>). The number of monsters was written back to the map after each round of the fight (<code>groups_write_back</code>), so the ones the party killed are not rolled again.</p>
 
   <p>For most monsters the fresh roll changes little. For a monster with a wide range it changes the fight. The Pit Ghoul rolls anything from 64 to 318, and a party that has met a strong one can walk off and meet a weak one in the same pit.</p>
 </section>
@@ -235,7 +235,7 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-do="many" data-n="100">Meet 100</button>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">The same Pit Ghoul, met afresh each time. The party walks up, the game rolls the Ghoul's hit points and plans its move (<code>$83D7</code>), and the Rangers stand and evade for a round. A Pit Ghoul runs when it has fewer than 127 hit points, half of the 255 in its record.</p>
+    <p class="cap">The same Pit Ghoul, met afresh each time. The party walks up, the game rolls the Ghoul's hit points and plans its move (<code>plan_group_moves</code>), and the Rangers stand and evade for a round. A Pit Ghoul runs when it has fewer than 127 hit points, half of the 255 in its record.</p>
   </div>
 
   <p>The number in the record does two jobs. A monster's hit points are a quarter of the number plus a roll from 1 up to the whole of it (<code>$9483</code>). The Pit Ghoul's number is 255, so a Ghoul has 63 hit points plus a roll of 1 to 255. The same number is the mark for running. Before each round the game takes the average hit points of a line of monsters, and when the average is below half the number, the line runs (<code>$8448</code>).</p>
@@ -268,12 +268,12 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-do="provoke" data-n="100">Attack 100 Night Terrors</button>
       <p class="wl-xp-say wl-be-tally" role="status"></p>
     </div>
-    <p class="cap">The Night Terror of <a href="levels.html#map-23">Finster's mind</a> (map 23) and four Rangers, on the game's own code. Attack 100 meets a fresh Night Terror each time, has the Rangers attack it for one round, and reads the plan the game makes for the next round (<code>$83D7</code>).</p>
+    <p class="cap">The Night Terror of <a href="levels.html#map-23">Finster's mind</a> (map 23) and four Rangers, on the game's own code. Attack 100 meets a fresh Night Terror each time, has the Rangers attack it for one round, and reads the plan the game makes for the next round (<code>plan_group_moves</code>).</p>
   </div>
 
   <p>The Night Terror's number is 32,000, far above any other monster's. Its hit points are a quarter of that, 8,000, plus 256 times a roll of 1 to 125. That gives 125 different totals from 8,256 to 40,000, in steps of 256.</p>
 
-  <p>The Night Terror runs under the usual rule when it has fewer than 16,000 hit points, which is 31 of the 125 rolls. The other rule is the bug. To take a line's average, the game adds up its monsters' hit points with a routine made for adding and subtracting (<code>$86E9</code>). That routine reads a number above 32,767 as a negative one, and holds a sum that would go below 0 at 0 (<span data-part="engine"><code>$079D</code></span>). So a Night Terror with 32,768 hit points or more has an average of 0, and 0 is below 16,000. That is another 29 of the 125 rolls. Together 60 rolls in 125 make a Night Terror that runs: 48%.</p>
+  <p>The Night Terror runs under the usual rule when it has fewer than 16,000 hit points, which is 31 of the 125 rolls. The other rule is the bug. To take a line's average, the game adds up its monsters' hit points with a routine made for adding and subtracting (<code>line_average_hp</code>). That routine reads a number above 32,767 as a negative one, and holds a sum that would go below 0 at 0 (<span data-part="engine"><code>num1_add_clamped</code></span>). So a Night Terror with 32,768 hit points or more has an average of 0, and 0 is below 16,000. That is another 29 of the 125 rolls. Together 60 rolls in 125 make a Night Terror that runs: 48%.</p>
 
   <p>The Night Terror is also peaceful until it is attacked. Its meeting is marked as peaceful in the map, and the game plans no move for a peaceful group. A party that only waits beside it is never struck. The first Ranger to attack makes it hostile, and from the next round the Night Terror either fights or runs.</p>
 
@@ -334,7 +334,7 @@
         <tr><td class="wl-n">7</td><td>The portrait, which also picks <q>he</q>, <q>she</q>, or <q>it</q> for the fight's text.</td><td class="wl-n">7</td></tr>
       </tbody>
     </table></div>
-    <p class="cap">The eight bytes of a monster's record, as the game reads them (<code>$9EA4</code> and the routines after it), with the Pit Ghoul's as an example: 64 to 318 hit points, three attacks a round of 13 to 38 damage, and 1,020 experience.</p>
+    <p class="cap">The eight bytes of a monster's record, as the game reads them (<code>monster_record</code> and the routines after it), with the Pit Ghoul's as an example: 64 to 318 hit points, three attacks a round of 13 to 38 damage, and 1,020 experience.</p>
   </div>
 
   <p>A name is stored once and bent into its plural by the game. The text holds the part that both forms share, then the singular ending, then the plural one: <q>Gunm</q>, <q>a</q>, <q>e</q>, and <q>n</q> make Gunman and Gunmen. Most plurals just add an s, and a few do more: one Policeman and two Police, one Juvenile and two Juvies, one Rodento Grosso and two Rodento Grossi. The Woman in the Las Vegas jail has the plural <q>Womans</q>, which the game never prints, because she is one of the monsters with no meeting.</p>

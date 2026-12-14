@@ -97,7 +97,7 @@ a{color:var(--link)}
   </div>
   <p>The SID has three voices, and the driver gives each its own part. Each voice follows its own track list (<code>$E6CE</code>, <code>$E712</code> and <code>$E7CB</code>), a string of pattern numbers, and the 38 patterns hold the notes (pointers at <code>$E682</code> and <code>$E6A8</code>). The driver is called 50 times a second, and a note step falls on three calls in every eight (<code>$E570</code>-<code>$E572</code>): 18.75 steps a second. A note's first byte gives its length in steps and whether it is a rest; an instrument byte can come before it.</p>
   <p>Eleven instruments fill two tables of eight bytes each (<code>$E5CB</code> and <code>$E624</code>): the waveform, the envelope, a pulse width that sweeps between two limits, vibrato, and effects for a note's first frames, such as a burst of noise before a pulse tone. Four instruments are drums, which step through a table of waveforms and pitches a frame at a time (<code>$E5A2</code>, <code>$E9A9</code> and <code>$EB0A</code>). The SID's filter takes the high frequencies out of a sound above a cutoff that the music can move. Instrument 0, the bass on voice 3, lowers the cutoff by 3 on every call from the start of each note. Its resonance, a ringing at the cutoff, is at its highest (<code>$D417</code> = <code>$F4</code>).</p>
-  <p>The same driver silences the chip when a game starts. F5, held during play, switches between the music and the engine noises, which share the chip (<code>$11E9</code>).</p>
+  <p>The same driver silences the chip when a game starts. F5, held during play, switches between the music and the engine noises, which share the chip (<code>pass_shared</code>).</p>
 </section>
 
 <section id="frame">
@@ -111,8 +111,8 @@ a{color:var(--link)}
     <p class="cap">One frame of play, plane one over the sea and plane two over land, one player against the computer, drawn from every write the game made to the video chip, at the raster line and cycle it landed on.</p>
   </div>
   <p>Both views are multicolour character graphics, four colours to a cell. Each pilot has two character sets for the view. Each pass of the game's main loop draws the horizon, the enemy and the ground targets into the set that is not on show. Then the interrupt swaps them (<code>$6225</code>, <code>$4C5C</code>). The interrupt is a routine the video chip starts at set lines of every frame, whatever the main loop is doing. Plane one uses the sets at <code>$A000</code> and <code>$B000</code>, plane two those at <code>$A800</code> and <code>$B800</code>. The panels are drawn into the same sets, character by character: the bars, the dials and the message text are bitmaps written into the characters the panel's screen codes point at. The enemy, the missiles and the targets, at every angle and in every size the views draw them, are on the <a href="graphics.html">Graphics</a> tab.</p>
-  <p>The sky is the chip's first shared colour (<code>$D022</code>, light blue). The ground is the colour in colour RAM, the memory that holds a colour for each character on the screen. The game sets it to blue while the plane is over the sea and yellow while it is over land (<code>$46C8</code>). The cockpit frame round each view is made of sprites, small pictures the video chip draws over the screen, set again for each band.</p>
-  <p>A pass of the main loop does plane one's half, plane two's half and the work they share, and takes several frames. In a recorded one-player flight the game made 156 passes in 500 frames, about 16 a second. The music or the engine sounds, the fuel and the turn run in the interrupt instead, on a clock of 50 ticks a second (<code>$43FC</code>).</p>
+  <p>The sky is the chip's first shared colour (<code>$D022</code>, light blue). The ground is the colour in colour RAM, the memory that holds a colour for each character on the screen. The game sets it to blue while the plane is over the sea and yellow while it is over land (<code>redraw_half_one</code>). The cockpit frame round each view is made of sprites, small pictures the video chip draws over the screen, set again for each band.</p>
+  <p>A pass of the main loop does plane one's half, plane two's half and the work they share, and takes several frames. In a recorded one-player flight the game made 156 passes in 500 frames, about 16 a second. The music or the engine sounds, the fuel and the turn run in the interrupt instead, on a clock of 50 ticks a second (<code>play_irq</code>).</p>
 </section>
 
 <section id="map">
@@ -122,10 +122,10 @@ a{color:var(--link)}
   <div class="plate">
     <canvas id="a2-map" class="a2-cv a2-wide" width="960" height="384"></canvas>
     <p class="a2-out" id="a2-map-out">Move the pointer over the map.</p>
-    <p class="cap">The map picture, 30 by 12 characters at <code>$9800</code> in the character set at <code>$B000</code>, drawn by the page from the listing in the colours the video chip is given in plane one's map view: black, light blue (<code>$D022</code>), white (<code>$D023</code>) and yellow (colour RAM <code>$0F</code>). The read-out is <code>$14AF</code>'s lookup. The marks are the two ground targets (<code>$308C</code>) and where each plane takes off in the full-scale game (<code>$2F8E</code>).</p>
+    <p class="cap">The map picture, 30 by 12 characters at <code>$9800</code> in the character set at <code>$B000</code>, drawn by the page from the listing in the colours the video chip is given in plane one's map view: black, light blue (<code>$D022</code>), white (<code>$D023</code>) and yellow (colour RAM <code>$0F</code>). The read-out is <code>$14AF</code>'s lookup. The marks are the two ground targets (<code>place_targets</code>) and where each plane takes off in the full-scale game (<code>take_off</code>).</p>
   </div>
   <p>Once a pass, <code>$14AF</code> takes the plane's position, finds the character of the map picture under it and reads the pair of pixels inside that character's shape. Light blue pixels (binary <code>%01</code>) are sea and yellow ones (<code>%11</code>) are land. When the answer changes, the cockpit's ground changes colour, and each ground target appears in the view only over its own kind of ground (<code>$61E4</code>): the spy ship over the sea, the radar station over land. Black and white pixels, the map's north arrow, its scale bar and its border, change nothing.</p>
-  <p>Each position is a 24-bit number, three bytes, and the map shows only the top byte. The map runs from 4 to 235 across and from 4 to 91 down. A plane is held at the edge, and at its own edge it may land: the west edge for plane one, the east edge for plane two (<code>$3D57</code>). Below 1,024 feet with the nose near level the message panel says OK FOR LANDING, and with the wings level the plane lands and is refuelled, rearmed and repaired (<code>$1FAD</code>, <code>$208E</code>).</p>
+  <p>Each position is a 24-bit number, three bytes, and the map shows only the top byte. The map runs from 4 to 235 across and from 4 to 91 down. A plane is held at the edge, and at its own edge it may land: the west edge for plane one, the east edge for plane two (<code>move_object</code>). Below 1,024 feet with the nose near level the message panel says OK FOR LANDING, and with the wings level the plane lands and is refuelled, rearmed and repaired (<code>$1FAD</code>, <code>$208E</code>).</p>
 </section>
 
 <section id="messages">
@@ -137,9 +137,9 @@ a{color:var(--link)}
       <div class="a2-panel"><canvas id="a2-msg" class="a2-cv" width="168" height="78"></canvas></div>
       <div class="a2-scroll"><table class="a2-tbl" id="a2-msg-tbl"></table></div>
     </div>
-    <p class="cap">Each message is drawn by the page from the listing: the pointer for its number in pilot one's list (<code>$7432</code>), fourteen character codes there, and for each code the five-row picture that <code>$6F66</code> points at in the small font at <code>$9500</code>, as <code>$17D1</code> draws it. The table says which instruction raises each message; every instruction that raises a message gives <code>$34F8</code> its number written into the code itself, so the list is complete.</p>
+    <p class="cap">Each message is drawn by the page from the listing: the pointer for its number in pilot one's list (<code>messages_one</code>), fourteen character codes there, and for each code the five-row picture that <code>$6F66</code> points at in the small font at <code>$9500</code>, as <code>draw_message_text</code> draws it. The table says which instruction raises each message; every instruction that raises a message gives <code>$34F8</code> its number written into the code itself, so the list is complete.</p>
   </div>
-  <p>A message lives for as long as its timer runs (<code>$0350</code> for pilot one, <code>$0370</code> for pilot two), and every pass counts every timer down (<code>$11E9</code>). The panel cycles through the live ones (<code>$2E57</code>). Some messages carry figures that the game writes into the text before it is shown: the range of the enemy plane or missile, the altitude, and the flares and chaff left. Pilot two has its own copies of those, and its message 26 reads ENEMY SPYSHIP where pilot one's reads RADAR STATION.</p>
+  <p>A message lives for as long as its timer runs (<code>$0350</code> for pilot one, <code>$0370</code> for pilot two), and every pass counts every timer down (<code>pass_shared</code>). The panel cycles through the live ones (<code>message_rotation</code>). Some messages carry figures that the game writes into the text before it is shown: the range of the enemy plane or missile, the altitude, and the flares and chaff left. Pilot two has its own copies of those, and its message 26 reads ENEMY SPYSHIP where pilot one's reads RADAR STATION.</p>
   <p>Message 12, YOU TRAITOR, and message 19, a first copy of TARGET LOCKED, are in both lists, but no instruction in the game raises either (<a href="discoveries.html#traitor">Discoveries</a>).</p>
 </section>
 
@@ -150,15 +150,15 @@ a{color:var(--link)}
   <div class="plate a2-scroll">
     <table class="a2-tbl">
       <tr><th>Quantity</th><th>How the game works it out</th><th>Code</th></tr>
-      <tr><td>Throttle</td><td>0-255; holding a power key moves it by a step that grows from 4 to 16</td><td><code>$4252</code></td></tr>
-      <tr><td>Thrust</td><td>(throttle − bank) × (126 + altitude / 512) / 256, halved below throttle 192, then halved again</td><td><code>$4252</code></td></tr>
-      <tr><td>Drag</td><td>weight × speed / 8 / 256</td><td><code>$4252</code></td></tr>
+      <tr><td>Throttle</td><td>0-255; holding a power key moves it by a step that grows from 4 to 16</td><td><code>flight_model</code></td></tr>
+      <tr><td>Thrust</td><td>(throttle − bank) × (126 + altitude / 512) / 256, halved below throttle 192, then halved again</td><td><code>flight_model</code></td></tr>
+      <tr><td>Drag</td><td>weight × speed / 8 / 256</td><td><code>flight_model</code></td></tr>
       <tr><td>Speed</td><td>changes by half of thrust minus drag each pass; a nose-up attitude loses speed and nose-down gains it</td><td><code>$41FB</code>, <code>$4232</code></td></tr>
       <tr><td>Weight</td><td>the missiles carried plus the fuel / 64, plane one's fuel for both planes (<a href="discoveries.html#weight">Discoveries</a>)</td><td><code>$282F</code></td></tr>
-      <tr><td>Fuel</td><td>burnt by the throttle in the interrupt, at half the rate below 192</td><td><code>$43FC</code></td></tr>
-      <tr><td>Stall</td><td>below speed 140: STALL WARNING and the nose pushed down</td><td><code>$5A1C</code></td></tr>
-      <tr><td>Ceiling</td><td>above 58,880 feet: CEILING 60000 and the nose pushed down now and then</td><td><code>$5A1C</code></td></tr>
-      <tr><td>Turn</td><td>the heading turns by the bank (<code>$6ED6</code>: 0 level up to 150 at the steepest), more with the stick pulled back (<code>$6EE6</code>)</td><td><code>$5143</code></td></tr>
+      <tr><td>Fuel</td><td>burnt by the throttle in the interrupt, at half the rate below 192</td><td><code>play_irq</code></td></tr>
+      <tr><td>Stall</td><td>below speed 140: STALL WARNING and the nose pushed down</td><td><code>plane_limits</code></td></tr>
+      <tr><td>Ceiling</td><td>above 58,880 feet: CEILING 60000 and the nose pushed down now and then</td><td><code>plane_limits</code></td></tr>
+      <tr><td>Turn</td><td>the heading turns by the bank (<code>turn_by_bank</code>: 0 level up to 150 at the steepest), more with the stick pulled back (<code>turn_by_stick</code>)</td><td><code>turn_rate</code></td></tr>
     </table>
     <p class="cap">From the flight routine <code>$4252</code>, which both planes run, and the tables beside it.</p>
   </div>
@@ -180,7 +180,7 @@ a{color:var(--link)}
     <p class="cap">From <code>$23E0</code> (the lock), <code>$2243</code> (the launch), <code>$265B</code> (the flight), <code>$181B</code> (the cannon), <code>$2531</code> (a missile's hit), <code>$250C</code> (a target burning) and <code>$7009</code> (the damage by the MISSILE HITS TO KILL option). Ranges are in the units of the RANGE read-out. A plane killed is worth 200 points to the other pilot (<code>$282F</code>).</p>
   </div>
   <p>A plane's damage counts up to 255, and at 255 the plane is lost. A missile does 255, 128 or 96 by the option, so one, two or three hits kill. A hit also takes the stick away for a moment: the game shakes it left and right for 8 ticks after a cannon hit and 25 to 32 after a missile, and counts that down every fourth tick of the 50 a second clock (<code>$5A6F</code>), so a missile leaves the pilot without control for 2 to 2.6 seconds.</p>
-  <p>Each plane carries six flares and six chaff pods (<code>$208E</code>). The decoy key drops whichever fits the missile in the air: chaff against a radar missile, flares against a heat seeker (<code>$2531</code>). Chaff turns a radar missile away with a chance of 180 in 256, and a flare turns a heat seeker within range 2 with a chance of 220 in 256. Against the computer the odds go up: 200 in 256 for chaff, and 230 plus the skill level for flares (<code>$265B</code>).</p>
+  <p>Each plane carries six flares and six chaff pods (<code>reset_plane</code>). The decoy key drops whichever fits the missile in the air: chaff against a radar missile, flares against a heat seeker (<code>$2531</code>). Chaff turns a radar missile away with a chance of 180 in 256, and a flare turns a heat seeker within range 2 with a chance of 220 in 256. Against the computer the odds go up: 200 in 256 for chaff, and 230 plus the skill level for flares (<code>missile_fly</code>).</p>
 </section>
 
 <section id="computer">
@@ -191,7 +191,7 @@ a{color:var(--link)}
     <table class="a2-tbl" id="a2-skill"></table>
     <p class="cap">From <code>$5B47</code>: every other pass the computer draws a random byte. One time in four it acts. Otherwise it draws a number from 0 to 21, acts when the number is below the skill level, and centres the stick when it is not. The chance is worked out by the page from those two draws.</p>
   </div>
-  <p>Acting, the computer meets an enemy missile first: it drops decoys when the missile is close, or levels its wings and dives or climbs away from the missile's height (<code>$5B47</code>). With fuel low it goes home at 800 feet. In the full-scale game it may go low for the spy ship with air-to-ship missiles (<code>$5C43</code>). Close to the enemy it picks a move at random and keeps it for a while: a hard turn away, throttling back so the enemy overshoots, a roll and a loop, or a hard turn at 3,000 feet (<code>$5D30</code>). In the hangar it arms its own plane by chance with one of two loads (<code>$109D</code>).</p>
+  <p>Acting, the computer meets an enemy missile first: it drops decoys when the missile is close, or levels its wings and dives or climbs away from the missile's height (<code>computer_pilot</code>). With fuel low it goes home at 800 feet. In the full-scale game it may go low for the spy ship with air-to-ship missiles (<code>computer_plane_two</code>). Close to the enemy it picks a move at random and keeps it for a while: a hard turn away, throttling back so the enemy overshoots, a roll and a loop, or a hard turn at 3,000 feet (<code>computer_dogfight</code>). In the hangar it arms its own plane by chance with one of two loads (<code>plane2_hangar</code>).</p>
 </section>
 
 <section id="security">
@@ -201,15 +201,15 @@ a{color:var(--link)}
   <div class="plate">
     <div class="a2-bar"><button type="button" class="a2-btn" id="a2-ask">Ask a question</button><span id="a2-q" class="a2-out" style="margin:0"></span></div>
     <div class="a2-grid" id="a2-grid"></div>
-    <p class="cap">The 40 squares from the table at <code>$FA00</code> (column, row and colour, four bytes each), with the column and row names from <code>$675E</code> and <code>$679E</code> and the colours named as on the question screen (<code>$67C6</code>). The other squares of the inlay's grid are not in the game. A question picks a random byte below 64 until it is below 40, as <code>$37E1</code> does.</p>
+    <p class="cap">The 40 squares from the table at <code>$FA00</code> (column, row and colour, four bytes each), with the column and row names from <code>$675E</code> and <code>$679E</code> and the colours named as on the question screen (<code>colour_name_texts</code>). The other squares of the inlay's grid are not in the game. A question picks a random byte below 64 until it is below 40, as <code>security_check</code> does.</p>
   </div>
-  <p>The question screen lists 14 colours, and the cursor runs down them with the stick while the border shows the colour under it. Fire answers. Light green is taken for green and cyan for blue (<code>$37E1</code>). A right answer overwrites the checking code itself with random bytes, and the question is never asked again. A third wrong answer fills memory from <code>$CFFF</code> down to <code>$0100</code> with one random byte and jumps into the wreckage.</p>
+  <p>The question screen lists 14 colours, and the cursor runs down them with the stick while the border shows the colour under it. Fire answers. Light green is taken for green and cyan for blue (<code>security_check</code>). A right answer overwrites the checking code itself with random bytes, and the question is never asked again. A third wrong answer fills memory from <code>$CFFF</code> down to <code>$0100</code> with one random byte and jumps into the wreckage.</p>
 </section>
 
 <section id="controls">
   <p class="fig">10 · Controls</p>
   <h2 class="t">Plane two's power keys are the other way round from the manual</h2>
-  <p class="lede">Each pilot has a joystick and five keys on their own side of the keyboard. The game reads every key it uses from the keyboard's matrix itself (<code>$366B</code>).</p>
+  <p class="lede">Each pilot has a joystick and five keys on their own side of the keyboard. The game reads every key it uses from the keyboard's matrix itself (<code>read_controls</code>).</p>
   <div class="plate a2-scroll">
     <table class="a2-tbl">
       <tr><th>Action</th><th>Plane one</th><th>Plane two</th><th>Flag</th></tr>
@@ -223,9 +223,9 @@ a{color:var(--link)}
       <tr><td>End the game</td><td colspan="2">F3, held for ten passes</td><td><code>$0208</code></td></tr>
       <tr><td>Music or engine sounds</td><td colspan="2">F5, held for ten passes</td><td><code>$020D</code></td></tr>
     </table>
-    <p class="cap">The key flags at <code>$0200</code>-<code>$020D</code>, set by <code>$366B</code> from the keyboard rows, and the calls that hand them to the flight routine: plane one passes F as more and S as less (<code>$0D74</code>), plane two passes K as more and H as less (<code>$0FD8</code>).</p>
+    <p class="cap">The key flags at <code>$0200</code>-<code>$020D</code>, set by <code>read_controls</code> from the keyboard rows, and the calls that hand them to the flight routine: plane one passes F as more and S as less (<code>$0D74</code>), plane two passes K as more and H as less (<code>$0FD8</code>).</p>
   </div>
-  <p>Joystick port 1 shares its wires with the keyboard. A key pulls one row of the keyboard low, while the stick pulls all eight. So the game reads all eight rows and keeps only what is low in every one of them. That is the stick, because a key shows in one row only. Plane two's weapon selector slides down the panel to the weapon chosen, and plane two cannot fire until it arrives (<code>$4C1A</code>). Outside a game, in a one-player game, or when neither pilot has planes left, the stick in port 2 also drives plane one, so a lone player can use either port.</p>
+  <p>Joystick port 1 shares its wires with the keyboard. A key pulls one row of the keyboard low, while the stick pulls all eight. So the game reads all eight rows and keeps only what is low in every one of them. That is the stick, because a key shows in one row only. Plane two's weapon selector slides down the panel to the weapon chosen, and plane two cannot fire until it arrives (<code>weapon_selector_two</code>). Outside a game, in a one-player game, or when neither pilot has planes left, the stick in port 2 also drives plane one, so a lone player can use either port.</p>
 </section>
 
 </main>

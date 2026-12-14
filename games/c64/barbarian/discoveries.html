@@ -97,9 +97,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="bb-field" style="margin:18px 0 0"><label for="bb-bug-case">Every pose a list names twice</label><select id="bb-bug-case"></select></div>
     <div class="bb-out" id="bb-bug-out"></div>
     <div class="bb-wrapx"><table class="bb-tbl" id="bb-bug-tbl"></table></div>
-    <p class="cap">Side 1, with the two moves started on the pass before. The table comes from a port of <code>hit_test</code> (<code>$8662</code>).</p>
+    <p class="cap">Side 1, with the two moves started on the pass before. The table comes from a port of <code>hit_test</code>.</p>
   </div>
-  <p>Each blow has a list of pairs: a pose the victim may be in, and the number of a record of four bytes that says what happens (<a href="index.html#blows">How it works</a>). <code>hit_record_at</code> (<code>$86E0</code>) turns the number into the record's address: it multiplies the number by four by shifting it left twice, rolls the bits that fall off the top into <code>$88</code>, then adds <code>hit_records</code> (<code>$C69C</code>), <code>$C6</code> into <code>$88</code> for the high byte. <code>hit_test</code> clears <code>$88</code> once, before it starts down the list (<code>$8680</code>). The first record leaves <code>$C6</code> or <code>$C7</code> there, and the second call shifts that left too, so its address is wrong.</p>
+  <p>Each blow has a list of pairs: a pose the victim may be in, and the number of a record of four bytes that says what happens (<a href="index.html#blows">How it works</a>). <code>hit_record_at</code> turns the number into the record's address: it multiplies the number by four by shifting it left twice, rolls the bits that fall off the top into <code>$88</code>, then adds <code>hit_records</code>, <code>$C6</code> into <code>$88</code> for the high byte. <code>hit_test</code> clears <code>$88</code> once, before it starts down the list (<code>$8680</code>). The first record leaves <code>$C6</code> or <code>$C7</code> there, and the second call shifts that left too, so its address is wrong.</p>
   <p>Five of the twelve lists name a pose twice, the second time with a record meant for longer distances. Record 13, for the flying neck chop against a kick, belongs at <code>$C6D0</code> and is read at <code>$E2D1</code>, inside the music. Its first byte, <code>$B3</code>, says the blow reaches distances 0, 1, 4, 5 and 7. So a flying neck chop that meets a kick 4, 5 or 7 columns away lands, where the real record 13 reaches 2 and 3. The other three bytes were never meant as a record. The victim's move becomes <code>$BE</code>, a number past the game's 30 moves, so for a pass he is drawn from frames found in the wrong table, then from move <code>$F8</code>, before the computer takes him back.</p>
   <p>The other second records are read at <code>$DEC9</code>, <code>$DED1</code> and <code>$DEDD</code>, the input and output area for cartridges. With nothing plugged in, a read there returns whatever the video chip last fetched from memory, so whether such a blow lands changes from one moment to the next. In one fight a flying neck chop against a fighter guarding his body four columns away landed: a point of strength gone and his move <code>$FE</code>. By its records it should have missed.</p>
 </section>
@@ -111,10 +111,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="bb-pics">
       <figure><img src="reference/practice-ctrl-v.png" alt="Two barbarians stand in the arena, frozen; across the middle the text V 05 10 87 and below it HELLO CLAIRE" width="384" height="272"><figcaption>Side 1, CTRL and V held.</figcaption></figure>
-      <div class="bb-out" style="margin:0">The keyboard routine tests CTRL and V on every pass (<code>read_keys</code>, <code>$9246</code>). While both are down it stops the sprites and prints message <code>$81</code> in the bitmap's font: <code>V 05 10 87</code>, then <code>HELLO CLAIRE</code>. It waits until V is let go, then recolours the band the fighters are drawn in and play carries on. Both sides of the disk have it.</div>
+      <div class="bb-out" style="margin:0">The keyboard routine tests CTRL and V on every pass (<code>read_keys</code>). While both are down it stops the sprites and prints message <code>$81</code> in the bitmap's font: <code>V 05 10 87</code>, then <code>HELLO CLAIRE</code>. It waits until V is let go, then recolours the band the fighters are drawn in and play carries on. Both sides of the disk have it.</div>
     </div>
   </div>
-  <p>The message is stored with the game's other 23, among the score lines, YOUR END HAS COME and THANKS BIG BOY (<code>message_pointers</code>, <code>$B951</code>). The game does not say who Claire is.</p>
+  <p>The message is stored with the game's other 23, among the score lines, YOUR END HAS COME and THANKS BIG BOY (<code>message_pointers</code>). The game does not say who Claire is.</p>
 </section>
 
 <section id="unused-frames" data-part="practice">
@@ -125,7 +125,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="bb-bar" id="bb-unused-bar"></div>
     <canvas id="bb-unused" class="bb-cv" width="320" height="128"></canvas>
     <p class="bb-out" id="bb-unused-out"></p>
-    <p class="cap">Each frame drawn by the game's own routines on the page's 6502 (<code>compose_frame</code>, <code>$88E3</code>, and <code>draw_fighter</code>, <code>$8A10</code>), from its entry in <code>frames</code> (<code>$BC6A</code>), with the fighter at column 14.</p>
+    <p class="cap">Each frame drawn by the game's own routines on the page's 6502 (<code>compose_frame</code> and <code>draw_fighter</code>), from its entry in <code>frames</code> (<code>$BC6A</code>), with the fighter at column 14.</p>
   </div>
   <p>The roll forward runs frames <code>$23</code> to <code>$26</code>, then move <code>$98</code> shows <code>$28</code>. Frame <code>$27</code> sits between them. The roll back runs <code>$29</code>, then <code>$2B</code> to <code>$2E</code>, and skips <code>$2A</code>. Neither unused frame names a body piece for the right-hand fighter. Of the frames the moves show, only the last two of the fall to death and the last of the headless body go without one.</p>
   <p>Frames <code>$15</code> and <code>$47</code> are in no move's list either, but they share their picture with frames that are. And one move is never started: move <code>$95</code>, a list of one frame, <code>$3E</code>, which holds for ever. The joystick's rows, the hit records and the code on both sides never name it. Its frame shares its picture with the crouch down and the stand up.</p>
@@ -140,7 +140,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="bb-out" id="bb-pieces-out"></p>
     <p class="cap">The sprite shapes from the listing, at pointers <code>$63</code> to <code>$65</code> and <code>$6C</code> to <code>$6E</code>, drawn in the colour of skill level 4. The middle one of each three is unused.</p>
   </div>
-  <p>A frame's description names its sprites by shape (<code>place_overlays</code>, <code>$8E83</code>). Shapes <code>$33</code> to <code>$5F</code>, sprite pointers <code>$53</code> to <code>$7F</code>, are the body pieces. Every one but <code>$44</code> and <code>$4D</code> is named by at least one of the 71 descriptions, and both hold a picture.</p>
+  <p>A frame's description names its sprites by shape (<code>place_overlays</code>). Shapes <code>$33</code> to <code>$5F</code>, sprite pointers <code>$53</code> to <code>$7F</code>, are the body pieces. Every one but <code>$44</code> and <code>$4D</code> is named by at least one of the 71 descriptions, and both hold a picture.</p>
 </section>
 
 <section id="mariana" data-part="tournament">

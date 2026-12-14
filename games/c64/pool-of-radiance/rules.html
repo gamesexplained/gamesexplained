@@ -97,7 +97,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
         <div class="ru-sheet" id="ru-sheet"><p class="ru-miss">The sheet runs the game's own code, with the site's shared scripts that the built site serves.</p></div>
       </div>
     </div>
-    <p class="cap">Each change runs GEN's routines over the listing's bytes: <code>roll_ability</code> (<code>$0D1F</code>) and <code>adjust_ability</code> (<code>$0D4A</code>) for the scores, the code from <code>$0B26</code> for the hit points, gold and age, <code>best_to_hit</code> (<code>$1EF3</code>), <code>saving_throws</code> (<code>$1F44</code>), <code>set_thief_skills</code> (<code>$1FEC</code>), <code>con_hp_bonus</code> (<code>$2471</code>), <code>race_level_limit</code> (<code>$24A0</code>) with the training hall's <code>class_max_level</code> (<code>$1E5C</code>), and <code>cap_experience</code> (<code>$23D4</code>). The classes are those the race may take (<code>race_classes</code>, <code>$0E64</code>); a class whose lowest scores the roll misses is marked, as the game would leave it off its menu (<code>class_minimums</code>, <code>$0E75</code>).</p>
+    <p class="cap">Each change runs GEN's routines over the listing's bytes: <code>roll_ability</code> and <code>adjust_ability</code> for the scores, the code from <code>$0B26</code> for the hit points, gold and age, <code>best_to_hit</code>, <code>saving_throws</code>, <code>set_thief_skills</code>, <code>con_hp_bonus</code>, <code>race_level_limit</code> with the training hall's <code>class_max_level</code>, and <code>cap_experience</code>. The classes are those the race may take (<code>race_classes</code>); a class whose lowest scores the roll misses is marked, as the game would leave it off its menu (<code>class_minimums</code>).</p>
   </div>
 </section>
 
@@ -106,7 +106,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">A halfling never reaches the 6th fighter level the rulebook promises</h2>
   <p class="lede">The rulebook gives each race one limit as a fighter: 6th level for a halfling, 7th for an elf. GEN lowers it by a level for each point of strength below 18, two at most. A halfling man's strength can't go above 17 and a woman's above 14, so no halfling fighter gets past 5th level.</p>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-limits"><thead><tr><th>Race</th><th class="n">Rulebook</th><th class="n">Strongest man</th><th class="n">Strongest woman</th><th class="n">Strength 16 or less</th></tr></thead><tbody></tbody></table></div>
-  <p>The rulebook's limits are on page 3, and the training hall's, 8th level for a fighter, 9th for a thief and 6th for a cleric or a magic-user, on page 7. The race's limit comes from <code>race_level_table</code> (<code>$1E60</code>), and <code>race_level_limit</code> (<code>$24A0</code>) lowers it for each class part that training looks at (<code>level_limits</code>, <code>$1E21</code>). A character stopped there is told NO MORE ADVANCEMENT POSSIBLE.</p>
+  <p>The rulebook's limits are on page 3, and the training hall's, 8th level for a fighter, 9th for a thief and 6th for a cleric or a magic-user, on page 7. The race's limit comes from <code>race_level_table</code>, and <code>race_level_limit</code> lowers it for each class part that training looks at (<code>level_limits</code>). A character stopped there is told NO MORE ADVANCEMENT POSSIBLE.</p>
   <p>Intelligence lowers a magic-user's limit the same way, but the training hall's 6th level comes first: an elf's limit is 11th and a half-elf's 8th. A half-elf cleric stops at 5th level, which the rulebook leaves out, giving the half-elf's limits as a magic-user and a fighter only. Try the halfling fighter on the sheet.</p>
 </section>
 
@@ -114,14 +114,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">03 · Training</p>
   <h2 class="t">Training throws away experience past the next level</h2>
   <p class="lede">A character goes up one level each time it trains. Then GEN cuts its experience to one point short of the level after that. A 1st level fighter who saves up 100,000 points trains to 2nd level and keeps 4,000, and the other 96,000 are gone.</p>
-  <p>Experience is never cut as it is won (<span data-part="post-com"><code>add_exp</code>, <code>$0C69</code></span>), so it piles up until the character trains. Then <code>cap_experience</code> (<code>$23D4</code>) holds it to one point less than the next level needs, the highest such figure over the character's classes. It runs after every training, and also when a level limit stops the character. The rulebook says only that the character advances a level (page 7). The sheet's last line shows the most a character keeps.</p>
+  <p>Experience is never cut as it is won (<span data-part="post-com"><code>add_exp</code>, <code>$0C69</code></span>), so it piles up until the character trains. Then <code>cap_experience</code> holds it to one point less than the next level needs, the highest such figure over the character's classes. It runs after every training, and also when a level limit stops the character. The rulebook says only that the character advances a level (page 7). The sheet's last line shows the most a character keeps.</p>
 </section>
 
 <section id="half-orc">
   <p class="fig">04 · The seventh race</p>
   <h2 class="t">The half-orc is in every table and on no menu</h2>
   <p class="lede">The rulebook names six races. GEN's tables hold a seventh, the half-orc, with everything a race needs, and the race menu skips its number.</p>
-  <p>The menu reads its races from <code>race_numbers</code> (<code>$121A</code>): 1 to 5, then 7, the human. Race 6 has its own adjustments to the scores (strength +2, constitution +2, charisma −2) and limits (wisdom at most 14 and charisma 12), its classes (cleric, fighter, thief, cleric/fighter, cleric/thief and fighter/thief), its level limits (4th as a cleric, 8th as a thief, 10th as a fighter), its adjustments to the thief skills, a starting age of 16 and death of old age at 80. The engine's own words include HALF-ORC (<span data-part="resident"><code>messages</code>, <code>$3243</code></span>). The sheet offers it.</p>
+  <p>The menu reads its races from <code>race_numbers</code>: 1 to 5, then 7, the human. Race 6 has its own adjustments to the scores (strength +2, constitution +2, charisma −2) and limits (wisdom at most 14 and charisma 12), its classes (cleric, fighter, thief, cleric/fighter, cleric/thief and fighter/thief), its level limits (4th as a cleric, 8th as a thief, 10th as a fighter), its adjustments to the thief skills, a starting age of 16 and death of old age at 80. The engine's own words include HALF-ORC (<span data-part="resident"><code>messages</code>, <code>$3243</code></span>). The sheet offers it.</p>
 </section>
 
 <section id="classes">
@@ -129,7 +129,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Druids, paladins, rangers and monks were cut, with their rules left in</h2>
   <p class="lede">The class tables have 17 entries, and no race may take five of them: the druid, the paladin, the ranger, the monk and the cleric/ranger. A sixth, the cleric/thief, belongs to the half-orc alone. Each still has its lowest scores, its alignments, its first hit dice and its starting gold.</p>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-cut"><thead><tr><th>Class</th><th>Lowest scores</th><th>Alignments</th><th>First hit dice</th><th>Gold</th></tr></thead><tbody></tbody></table></div>
-  <p>None of the first five has a row in the experience, to-hit or saving throw tables, which have rows for the magic-user, the cleric, the thief and the fighter, and none has a prime ability for the experience bonus. The monk's row of alignments allows none at all. The engine's list of class names has DRUID and MONK, but PALADIN and RANGER have no words of their own: the pointers for those two names lead to MAGIC-USER (<span data-part="resident">messages 13 and 14, <code>$3439</code></span>). One piece of the adventure still looks for a ranger. The dungeon's surprise check notes whether anyone in the party has the ranger's bit in their class, for the area scripts to read (<span data-part="dungeon"><code>cmd_party_surprise</code>, <code>$1D6B</code></span>).</p>
+  <p>None of the first five has a row in the experience, to-hit or saving throw tables, which have rows for the magic-user, the cleric, the thief and the fighter, and none has a prime ability for the experience bonus. The monk's row of alignments allows none at all. The engine's list of class names has DRUID and MONK, but PALADIN and RANGER have no words of their own: the pointers for those two names lead to MAGIC-USER (<span data-part="resident">messages 13 and 14, <code>message_ptrs</code></span>). One piece of the adventure still looks for a ranger. The dungeon's surprise check notes whether anyone in the party has the ranger's bit in their class, for the area scripts to read (<span data-part="dungeon"><code>cmd_party_surprise</code>, <code>$1D6B</code></span>).</p>
 </section>
 
 <section id="thief">
@@ -137,14 +137,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Three of the eight thief skills are never used</h2>
   <p class="lede">Training sets a thief's eight skills from its level and race. The game reads five of them, most in one place only. Hide in shadows, hear noise and read languages are worked out and never looked at again, and dexterity changes none of the eight.</p>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-thief"><thead><tr><th>Skill</th><th class="n">1st level</th><th>Read by</th></tr></thead><tbody></tbody></table></div>
-  <p>Move silently counts in the surprise check only when every standing member of the party rolls under their own figure, and a member who is not a thief has 0, so a party with anyone else in it never passes that part (<span data-part="dungeon"><code>cmd_party_surprise</code>, <code>$1D43</code></span>). The skills come from <code>thief_skills</code> (<code>$102E</code>) and <code>race_thief_adjust</code> (<code>$1076</code>) in <code>set_thief_skills</code> (<code>$1FEC</code>).</p>
+  <p>Move silently counts in the surprise check only when every standing member of the party rolls under their own figure, and a member who is not a thief has 0, so a party with anyone else in it never passes that part (<span data-part="dungeon"><code>cmd_party_surprise</code>, <code>$1D43</code></span>). The skills come from <code>thief_skills</code> and <code>race_thief_adjust</code> in <code>set_thief_skills</code>.</p>
 </section>
 
 <section id="saves">
   <p class="fig">07 · Saving throws</p>
   <h2 class="t">Dwarves, gnomes and halflings save better against everything</h2>
   <p class="lede">The rulebook says dwarves and halflings save better against magic (page 23). GEN takes two-sevenths of the constitution off all five saving throws of a dwarf, a gnome or a halfling, so they also save better against breath, poison and petrification. A gnome fighter with constitution 18 saves against a dragon's breath on 12, where a human needs 17.</p>
-  <p><code>con_save_bonus</code> (<code>$2359</code>) does it for the races whose byte in <code>race_save_bonus</code> (<code>$2380</code>) is 1. The bonus is 2 for a constitution of 7 to 10, 3 for 11 to 13, 4 for 14 to 17 and 5 for 18 and 19. Try the gnome fighter on the sheet.</p>
+  <p><code>con_save_bonus</code> does it for the races whose byte in <code>race_save_bonus</code> is 1. The bonus is 2 for a constitution of 7 to 10, 3 for 11 to 13, 4 for 14 to 17 and 5 for 18 and 19. Try the gnome fighter on the sheet.</p>
 </section>
 
 <section id="hit-points">
@@ -152,14 +152,14 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">A new character's hit die never rolls low</h2>
   <p class="lede">A new character's first hit dice are raised to a floor near their top: a fighter's d10 gives 9 or 10, a cleric's d8 7 or 8, a thief's d6 5 or 6, and a magic-user's d4 always 4. When a fighter trains, its d10 never gives less than 4, where the rulebook says 1 to 10 (page 4).</p>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-hp"><thead><tr><th>Class</th><th class="n">First hit dice</th><th class="n">At least</th><th class="n">Constitution adds at most</th></tr></thead><tbody></tbody></table></div>
-  <p>CREATE NEW CHARACTER rolls <code>class_hp_dice</code> (<code>$0F7C</code>) dice of <code>class_hp_sides</code> (<code>$0F8D</code>) and raises the total to <code>class_hp_least</code> (<code>$0F9E</code>). A character of two or three classes rolls one die between its classes', some with 9, 7 or 5 sides. Training rolls a die for each class that goes up (4, 8, 6 or 10 sides), divides it by the number of classes, rounds a remainder up by chance, and gives a fighter of one class at least 4 (<code>train_hp</code>, <code>$2037</code>). Constitution adds to each die from 15 up.</p>
+  <p>CREATE NEW CHARACTER rolls <code>class_hp_dice</code> dice of <code>class_hp_sides</code> and raises the total to <code>class_hp_least</code>. A character of two or three classes rolls one die between its classes', some with 9, 7 or 5 sides. Training rolls a die for each class that goes up (4, 8, 6 or 10 sides), divides it by the number of classes, rounds a remainder up by chance, and gives a fighter of one class at least 4 (<code>train_hp</code>). Constitution adds to each die from 15 up.</p>
 </section>
 
 <section id="bonus">
   <p class="fig">09 · Experience</p>
   <h2 class="t">The experience bonus starts at 16, where the rulebook says 15</h2>
   <p class="lede">A character of one class with 16 or more in its class's prime ability gets a tenth more of every award. The rulebook puts the line at 15 (page 3). A character of two classes gets half of each award and one of three a third, and neither ever gets the bonus.</p>
-  <p><span data-part="post-com"><code>prime_bonus</code> (<code>$15E3</code>)</span> compares with 16. It works the tenth out in two pieces, from the award's low two bytes and from its high byte, and drops the high byte's remainder, so an award of 65,536 points gets no bonus and one of 100,000 gets 3,446.</p>
+  <p><span data-part="post-com"><code>prime_bonus</code></span> compares with 16. It works the tenth out in two pieces, from the award's low two bytes and from its high byte, and drops the high byte's remainder, so an award of 65,536 points gets no bonus and one of 100,000 gets 3,446.</p>
 </section>
 
 <section id="scores">
@@ -168,7 +168,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The rulebook says only that the computer generates the scores (page 3). GEN adds at least one to the strength of every race but the halfling, and to the constitution of every race but the elf, humans included. That comes on top of scores that start high: each is the best of six rolls of three dice (<a href="index.html#creating-a-character">How it works</a>), so 44 scores in 100 come out at 15 or more before the race's adjustment, and the average is 14.2.</p>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-abil"><thead><tr><th>Race</th><th>STR</th><th>INT</th><th>WIS</th><th>DEX</th><th>CON</th><th>CHR</th></tr></thead><tbody></tbody></table></div>
   <p class="ru-small">Each cell: the adjustment, then the lowest and highest score, and a woman's highest where it differs.</p>
-  <p><code>roll_ability</code> (<code>$0D1F</code>) keeps the best of the six; <code>adjust_ability</code> (<code>$0D4A</code>) adds <code>ability_adjust</code> (<code>$0D60</code>) and holds the score between <code>ability_minimum</code> (<code>$0DB4</code>) and <code>ability_maximum</code> (<code>$0E08</code>). An 18 strength rolls a percentage only in a class with a fighter's part, up to 75 for an elf man and 50 for a gnome (<code>strength_pct_cap</code>, <code>$0FC0</code>).</p>
+  <p><code>roll_ability</code> keeps the best of the six; <code>adjust_ability</code> adds <code>ability_adjust</code> and holds the score between <code>ability_minimum</code> and <code>ability_maximum</code>. An 18 strength rolls a percentage only in a class with a fighter's part, up to 75 for an elf man and 50 for a gnome (<code>strength_pct_cap</code>).</p>
 </section>
 
 <section id="age">
@@ -176,21 +176,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Every HASTE adds a year to its target's age</h2>
   <p class="lede">A character starts at a fixed age for its race and grows older with the days that pass. Each HASTE cast on it, in combat or in camp, and each potion of speed adds a year as well, which the rulebook's HASTE doesn't mention (page 27). At its race's limit a character dies of old age.</p>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-age"><thead><tr><th>Race</th><th class="n">Starts at</th><th class="n">Dies at</th><th class="n">HASTEs to get there</th></tr></thead><tbody></tbody></table></div>
-  <p>The ages come from <code>race_ages</code> (<code>$1004</code>) and POST.COM's <span data-part="post-com"><code>old_age</code> (<code>$215D</code>)</span>. HASTE in combat adds the year once for each casting (<span data-part="effects"><code>kind_haste</code>, <code>$A977</code></span>). In camp it adds one to every member it reaches, even one already hasted (<span data-part="camp-spells"><code>haste_member</code>, <code>$AAEA</code></span>). How the days are counted is on the Discoveries tab, in <a href="discoveries.html#time">A month of rest in camp ages the party one day</a>.</p>
+  <p>The ages come from <code>race_ages</code> and POST.COM's <span data-part="post-com"><code>old_age</code></span>. HASTE in combat adds the year once for each casting (<span data-part="effects"><code>kind_haste</code>, <code>$A977</code></span>). In camp it adds one to every member it reaches, even one already hasted (<span data-part="camp-spells"><code>haste_member</code>, <code>$AAEA</code></span>). How the days are counted is on the Discoveries tab, in <a href="discoveries.html#time">A month of rest in camp ages the party one day</a>.</p>
 </section>
 
 <section id="fee">
   <p class="fig">12 · The training fee</p>
   <h2 class="t">Training costs 1,000 gold at every level, and the change becomes platinum</h2>
   <p class="lede">The fee is the same 1,000 gold pieces for 2nd level as for 9th. The trainer adds up all of a character's coins, takes the fee, and pays the rest back as platinum, one piece for each 5 gold, keeping the change: a character with 1,234 gold leaves with 46 platinum, worth 230.</p>
-  <p><code>has_money</code> (<code>$1D50</code>) counts the five kinds of coin in copper and asks for 200,000. <code>pay_training</code> (<code>$1D63</code>) clears them all and gives back a platinum piece for each 1,000 copper left. Gems and jewellery stay as they are. A hired companion trains free: for a character who is not a player's, <code>has_money</code> always says yes and the payment is skipped (<code>train_choice</code>, <code>$1B84</code>).</p>
+  <p><code>has_money</code> counts the five kinds of coin in copper and asks for 200,000. <code>pay_training</code> clears them all and gives back a platinum piece for each 1,000 copper left. Gems and jewellery stay as they are. A hired companion trains free: for a character who is not a player's, <code>has_money</code> always says yes and the payment is skipped (<code>train_choice</code>, <code>$1B84</code>).</p>
 </section>
 
 <section id="pendragon">
   <p class="fig">13 · PENDRAGON</p>
   <h2 class="t">PENDRAGON is a player's fighter, saved onto a game disk</h2>
   <p class="lede">The copy of game disk 3 kept on archive.org holds a saved character, PENDRAGON, a 1st level human fighter. The C64 Preservation Project's images of that disk, of versions 1.0 and 1.1, end with three blocks free, and PENDRAGON's file takes exactly those three: its owner saved him there. The game lets that happen, because it never checks which disk is in the drive.</p>
-  <p>When CREATE NEW CHARACTER saves, it asks for the save disk and writes to whatever disk is there (<code>ask_save_disk</code>, <code>$22EF</code>; <code>save_character</code>, <code>$10F6</code>). ADD CHARACTER TO PARTY reads the directory the same way and lists every file whose name starts with the byte 1 (<code>dir_byte</code>, <code>$1825</code>), so with that copy of game disk 3 left in the drive, PENDRAGON is offered and joins the party with armour class 7 and 13 hit points. He has <span id="ru-pen-text">strength 17, intelligence 17, wisdom 12, dexterity 17, constitution 18 and charisma 13</span>, 80 gold, no items and no experience, and is neutral good. The Items tab's sheet uses him, and the button above puts him on this one.</p>
+  <p>When CREATE NEW CHARACTER saves, it asks for the save disk and writes to whatever disk is there (<code>ask_save_disk</code>; <code>save_character</code>). ADD CHARACTER TO PARTY reads the directory the same way and lists every file whose name starts with the byte 1 (<code>dir_byte</code>, <code>$1825</code>), so with that copy of game disk 3 left in the drive, PENDRAGON is offered and joins the party with armour class 7 and 13 hit points. He has <span id="ru-pen-text">strength 17, intelligence 17, wisdom 12, dexterity 17, constitution 18 and charisma 13</span>, 80 gold, no items and no experience, and is neutral good. The Items tab's sheet uses him, and the button above puts him on this one.</p>
 </section>
 
 <section id="tables">
@@ -205,7 +205,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-saves"></table></div>
   <h3 style="font-size:15px;margin:26px 0 8px">Thief skills by level, and each race's adjustments (grey: never read)</h3>
   <div class="ru-tbl-wrap"><table class="ru-tbl" id="ru-tlev"></table></div>
-  <p class="cap"><code>xp_table</code> (<code>$1DB5</code>), <code>to_hit_table</code> (<code>$1F1F</code>), <code>saving_throws</code> (<code>$1F44</code>) run for a human of constitution 10, <code>thief_skills</code> (<code>$102E</code>) and <code>race_thief_adjust</code> (<code>$1076</code>).</p>
+  <p class="cap"><code>xp_table</code>, <code>to_hit_table</code>, <code>saving_throws</code> run for a human of constitution 10, <code>thief_skills</code> and <code>race_thief_adjust</code>.</p>
 </section>
 
 </main>

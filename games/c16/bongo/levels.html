@@ -1,0 +1,216 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bongo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bg-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.bg-pair figure,figure.plate{margin:0}
+.bg-pair img,.bg-view,.bg-shot{display:block;width:100%;image-rendering:pixelated;height:auto}
+.bg-view,.bg-shot{background:#090909;max-width:768px;margin:0 auto}
+.bg-shot{max-width:576px}
+.bg-view{max-width:800px}
+.bg-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.bg-group label{display:inline-flex;align-items:center;gap:7px}
+.bg-group input[type=range]{min-width:80px;width:100%}
+.bg-group .bg-range{flex:auto}
+.bg-group button{padding:7px 13px}
+.bg-group output,.bg-result{font-variant-numeric:tabular-nums;font-weight:700}
+.bg-result{font-size:1.05em;margin:.75em 0 0}
+.bg-record{font-family:var(--fm);font-size:14px;color:var(--link);margin-bottom:0}
+.bg-pair .cap,.plate .cap{margin-bottom:0}
+.bg-controls{max-width:800px;margin:auto}
+.bg-data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.bg-data th,.bg-data td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.bg-data th{font-weight:700}
+.bg-data tr:last-child td{border:0}
+.bg-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bg-cast canvas{width:100%;image-rendering:pixelated;display:block;background:#090909}
+.bg-cast figure{margin:0}
+.bg-cast figcaption{font-size:14px;text-align:center;margin-top:6px}
+.bg-chip{font:14px var(--fm);font-variant-numeric:tabular-nums;color:var(--link)}
+.bg-shelf{background:#090909;padding:16px}
+.bg-shelf canvas{width:100%;display:block;image-rendering:pixelated}
+.bg-tape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bg-tape button{padding:7px 2px;font-size:15px}
+.bg-tape [aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+@media(max-width:720px){:root{--gx:20px;--pp:14px;--sy:30px;--h1:38px;--h2:24px;--fs:16px}
+.hero{padding-top:28px}.bg-pair{grid-template-columns:1fr}.bg-cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bg-data th,.bg-data td{padding:6px 5px;font-size:14px}.bg-tape button{font-size:13px}.bg-group{gap:9px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Anco · Commodore 16</p>
+  <h1>Bongo</h1>
+  <p class="sub">A ladder takes two bytes. So does a whole slide, however far Bongo has to go to reach the bottom.</p>
+</header>
+<main class="wrap">
+<p id="bg-load" hidden>The demonstrations need the shared scripts and the listing. They work on the built site.</p>
+<section id="pictures">
+<span id="picture-0"></span><span id="picture-1"></span><span id="picture-2"></span><span id="picture-3"></span><span id="picture-4"></span><span id="picture-5"></span>
+<p class="fig">01 · The picture editor</p>
+<h2 class="t">Six pictures in 300 bytes</h2>
+<p class="lede">Each picture has 25 slots. The blue squares show which cells the selected slot changes. Switch off the later objects to see the picture grow in the order the game draws it.</p>
+<div class="plate">
+<div class="bg-controls">
+<div class="pick">
+  <button class="step" aria-label="Previous picture">‹</button>
+  <select id="level" aria-label="Picture"></select>
+  <button class="step" aria-label="Next picture">›</button>
+</div>
+<canvas class="bg-view" id="picture" width="320" height="160" aria-label="Scenery on the chosen board with changes highlighted"></canvas>
+<div class="bg-group">
+<label class="bg-range">Slot <input type="range" min="1" max="25" value="1" id="record"></label>
+<output id="ordinal" for="record"></output>
+<label><input type="checkbox" id="rest" checked> Show later objects</label>
+</div>
+<p class="bg-record" id="pair"></p>
+<p class="bg-result" id="object" aria-live="polite"></p>
+<p id="meaning"></p>
+</div>
+<p class="cap">The four floors of the playing field, numbered from zero at the top. Column zero is one cell in from the left. The game adds the score panel, moving targets, and water separately.</p>
+</div>
+<p>Picture 0 starts with a ladder against the left wall. Its first byte is <code>$58</code>. The 8 selects the ladder script at <code>$1399</code>. The 5 sends the drawing loop back for another five rungs after the first. That gives Bongo a ladder six rows tall.</p>
+<p>The second byte gives the position. Its top two bits choose a starting row from <code>$1188</code>. The lower six move the drawing point across the floor. Both are zero here. The script takes care of stepping down to the first rung.</p>
+<p>Two objects can ask for the same space. The test at <code>$0441</code> can keep a tile that is there already. A long object near the edge can also run out of room. The highlights count the cells that actually change.</p>
+</section>
+<section id="designer">
+<p class="fig">02 · Building a picture</p>
+<h2 class="t">How to move a ladder</h2>
+<div class="bg-pair">
+<figure><img src="reference/choose.png" alt="The six commands across the top of picture zero"><figcaption class="cap">The picture itself sits under the menu. Play Game starts a turn.</figcaption></figure>
+<figure><img src="reference/next.png" alt="The second picture in the designer"><figcaption class="cap">Next Pic brings up picture 1. Its spring sits on the left.</figcaption></figure>
+</div>
+<p>Left and right on the keyboard select a command. In Put Obj., F1 advances to the next object and Shift with F1 goes back. The selected object flashes. The joystick moves the object between floors and along them.</p>
+<p>With fire held down, left and right change the object. Up and down change its length. Space removes it. The editor <a href="discoveries.html#survivors">protects the four letters</a> at the end of the list. Play Opt has its own screen number for starting a game.</p>
+<p class="cap">The editor selects a pair at <code>$2EAC</code>, changes its kind at <code>$2F3F</code>, and changes its size at <code>$2FBE</code>. The <a href="https://plus4world.com/dl/covers/b/bongo_anco_back.gif">Anco instructions</a> describe building a screen.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* boards */
+function board(source, picture, count = 25) {
+  const m = source.slice();
+  const cpu = new C64Cpu.CPU(m, { ramSize: 0x4000 });
+  m.fill(0xca, 0x800, 0xbe8);
+  m.fill(0, 0xc00, 0xfe8);
+  m[0xca0] = 3;
+  m[0xcc7] = 2;
+  cpu.call(0x2cba);
+  m[0x4a5] = picture;
+  let called = 0;
+  // Stop on entry to the next object. Nothing is drawn for that pair.
+  cpu.call(0x49d, {}, { hooks: { 0x382: () => called++ === count } });
+  return m;
+}
+function field(canvas, m) {
+  const pic = C16.render(m, [0,0,0,0,0,0,27,152,0,0,0,0,255,255,0,0,0,0,211,37,15,128,238,185,247,134]);
+  canvas.width = 320;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  ctx.putImageData(new ImageData(C16.rgba(pic),320,200),0,-32);
+  return ctx;
+}
+// end of boards
+const id = name => document.getElementById(name);
+function picker(name, labels, first, change) {
+  const select = id(name);
+  labels.forEach((label,i) => select.add(new Option(label,i)));
+  function choose(i) {
+    select.selectedIndex = (i + labels.length) % labels.length;
+    change(select.selectedIndex);
+  }
+  select.onchange = () => choose(select.selectedIndex);
+  select.previousElementSibling.onclick = () => choose(select.selectedIndex-1);
+  select.nextElementSibling.onclick = () => choose(select.selectedIndex+1);
+  choose(first);
+}
+function start(m) {
+const names = ['Empty','Post','Slide to the right','Slide to the left','Jump right','Jump left',
+    'Door','Door','Ladder','Conveyor','Spring shaft','Belt switch','B','O','N','G'];
+  const hex = (v,size=2) => '$'+v.toString(16).toUpperCase().padStart(size,'0');
+  const pos = id('record');
+  let current = null;
+  function show() {
+    const p = current, n = Number(pos.value), addr = 0x1d31+50*p+2*(n-1);
+    const kind = m[addr]&15, count = m[addr]>>4, place = m[addr+1];
+    const before = board(m,p,n-1), after = board(m,p,n);
+    const ctx = field(id('picture'), id('rest').checked ? board(m,p) : after);
+    let changed = 0;
+    for (let i=160;i<960;i++) {
+      if (before[0xc00+i] === after[0xc00+i] && before[0x800+i] === after[0x800+i]) continue;
+      const x = (i%40)*8, y = (Math.floor(i/40)-4)*8;
+      ctx.fillStyle = 'rgba(68,252,255,.36)';
+      ctx.fillRect(x,y,8,8);
+      ctx.strokeStyle = '#7ff';
+      ctx.strokeRect(x+.5,y+.5,7,7);
+      changed++;
+    }
+    id('ordinal').value = n+' / 25';
+    id('pair').textContent = hex(addr,4)+'   '+hex(m[addr])+' '+hex(place);
+    id('object').textContent = names[kind]+' · '+changed+(changed===1?' cell changed':' cells changed');
+    id('meaning').textContent = kind ? 'Kind '+kind+' starts at column '+(place&63)+
+      ' on floor '+(place>>6)+'. '+([1,2,3,8,9,10].includes(kind) ?
+      'The loop runs '+(count+1)+(count?' times.':' time.') : 'This shape has a fixed size.') :
+      'This pair reserves a slot without drawing anything.';
+  }
+  pos.oninput = id('rest').onchange = show;
+  const initial = Math.max(0, ['#picture-0','#picture-1','#picture-2','#picture-3','#picture-4','#picture-5'].indexOf(location.hash));
+  picker('level',Array.from({length:6},(_,i)=>'Picture '+i+'  ·  '+hex(0x1d31+i*50,4)),initial,p=>{
+    if (current !== null && p !== current && location.protocol !== 'file:') {
+      history.replaceState(null,'','#picture-'+p);
+    }
+    current=p;
+    show();
+  });
+  window.onhashchange = () => {
+    if (/^#picture-[0-5]$/.test(location.hash)) {
+      id('level').selectedIndex = Number(location.hash.slice(-1));
+      id('level').onchange();
+    }
+  };
+}
+
+function missing() {
+  id('bg-load').hidden = false;
+}
+if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') missing();
+else C16.load('listing.json').then(({ram}) => start(ram)).catch(err => {
+  missing();
+  if (location.protocol !== 'file:') throw err;
+});
+</script>
