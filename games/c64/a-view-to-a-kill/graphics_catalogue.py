@@ -336,8 +336,47 @@ def ch_icons(m, entries, back=1):
     return sheet(out, len(out), back=back)
 
 
-def ch_furniture(m, a, w, h):
-    return block(m, a, w, h, fg=14, bg=1, mc=True, c1=3, c2=2)
+CNAME = ["black", "white", "red", "cyan", "purple", "green", "blue", "yellow",
+         "orange", "brown", "light red", "dark grey", "grey", "light green", "light blue", "light grey"]
+ROOMS = 0x4222      # room n's record at ROOMS + 14n: byte 1 the wall colour, furniture at bytes 4-7 and 8-11
+
+
+def furniture_uses(m, type_):
+    """[(room, wall colour, object colour)] for every room whose record names this furniture type."""
+    out = []
+    for room in range(1, 76):
+        r = m[ROOMS + 14 * room: ROOMS + 14 * room + 14]
+        for t, c in ((r[4], r[7]), (r[8], r[11])):
+            if t == type_:
+                out.append((room, r[1], c))
+    return out
+
+
+def ch_furniture(m, a, w, h, type_):
+    """Drawn as in the first room that has it: the object's colour from the room record goes to
+    colour RAM, so below 8 the characters are hi-res in that colour on the wall, and from 8 up
+    they are multicolour, with the shared cyan and red ($D022/$D023) and the colour's low three bits."""
+    room, wall, c = furniture_uses(m, type_)[0]
+    if c < 8:
+        return block(m, a, w, h, fg=c, bg=wall)
+    return block(m, a, w, h, fg=c & 7, bg=wall, mc=True, c1=3, c2=2)
+
+
+def furn_note(m, type_, w, h):
+    uses = furniture_uses(m, type_)
+    room, wall, c = uses[0]
+    if c < 8:
+        how = "hi-res: its pixels take the object's colour, the rest show the wall"
+        look = "%s on %s" % (CNAME[c], CNAME[wall])
+    else:
+        how = "multicolour: the shared cyan and red, the wall, and the object's colour"
+        look = "%s, cyan and red on %s" % (CNAME[c & 7], CNAME[wall])
+    others = sorted(set(u[0] for u in uses[1:]))
+    more = (" Rooms %s have it too, in their own colours." % ", ".join(map(str, others))) if len(others) > 1 else \
+           (" Room %d has it too, in its own colours." % others[0]) if others else ""
+    return ("Furniture bitmap, %d x %d characters, copied into the room canvas by blit_object. The room record gives "
+            "it a colour, and this one is drawn %s. Shown as in room %d (%s).%s"
+            % (w, h, how, room, look, more))
 
 
 def mine_icons(m):
@@ -350,6 +389,13 @@ def mine_icons(m):
         out.append(im)
     return sheet(out, 12)
 
+
+FTYPE = {"ch-stairs": 10, "ch-stairs-up": 8, "ch-stairs-down": 9, "ch-table": 11, "ch-small-table": 12,
+         "ch-bookcase": 17, "ch-swivel-chair": 13, "ch-chair-side": 14, "ch-chair-front": 15,
+         "ch-filing-cabinet": 22, "ch-terminal": 18, "ch-desk": 19, "ch-desk-drawers": 20, "ch-plant": 5,
+         "ch-pot-plant": 16, "ch-cupboard-open": 2, "ch-cupboard": 2, "ch-vending-broken": 3, "ch-vending": 3,
+         "ch-water-cooler": 7, "ch-lift-shaft": 1, "ch-lift-doors": 6, "ch-box": 4}
+CH = None           # City Hall's memory from the cassette, set by main before catalogue() runs
 
 FURN = ("Furniture bitmap, %d x %d multicolour characters, copied into the room canvas by blit_object. "
         "Drawn on a white wall with the shared cyan and red; the blue is the object's own colour, "
@@ -474,9 +520,14 @@ def catalogue():
             ("ch-chair-front", "Chair from the front (type 15)", 0x4DC0, 3, 4), ("ch-unused-4e20", "Unused furniture piece", 0x4E20, 2, 4),
             ("ch-filing-cabinet", "Filing cabinet (type 22)", 0x4E60, 2, 5), ("ch-terminal", "Computer terminal (type 18)", 0x4EB0, 3, 5)]
     for id_, name, a, w, h in furn:
-        add("city-hall", id_, name, a, a + w * h * 8 - 1,
-            FURN % (w, h),
-            lambda m, a=a, w=w, h=h: ch_furniture(m, a, w, h), 3)
+        t = FTYPE.get(id_)
+        if t is None:
+            add("city-hall", id_, name, a, a + w * h * 8 - 1,
+                "%d x %d characters in the furniture bitmaps, which no furniture type points at, so no room gives it a colour; drawn hi-res in black on white." % (w, h),
+                lambda m, a=a, w=w, h=h: block(m, a, w, h, fg=0, bg=1), 3)
+            continue
+        add("city-hall", id_, name, a, a + w * h * 8 - 1, furn_note(CH, t, w, h),
+            lambda m, a=a, w=w, h=h, t=t: ch_furniture(m, a, w, h, t), 3)
     add("city-hall", "ch-buckets", "Fire buckets", 0x4F28, 0x4F67,
         "The empty and the full bucket, 2 x 2 multicolour characters in black and cyan (item colour 8).",
         lambda m: ch_icons(m, [(0x4F28, 8, True), (0x4F48, 8, True)]), 3)
@@ -487,14 +538,15 @@ def catalogue():
              ("ch-water-cooler", "Water cooler (type 7)", 0x5480, 3, 6), ("ch-lift-shaft", "Lift shaft doors (type 1)", 0x5510, 6, 6),
              ("ch-lift-doors", "Lift doors (type 6)", 0x5630, 6, 6), ("ch-box", "Box (type 4)", 0x5750, 5, 4)]
     for id_, name, a, w, h in furn2:
-        note = FURN % (w, h)
+        t = FTYPE[id_]
+        note = furn_note(CH, t, w, h)
         last = a + w * h * 8 - 1
         if id_ == "ch-cupboard-open":
-            note = "What use_cupboard_key switches a cupboard to: 4 x 6 characters from $5180, running on into the next bitmap."
+            note = "What use_cupboard_key switches a cupboard to: 4 x 6 characters from $5180, running on into the next bitmap. Shown in the cupboard's colours in room 5."
             last = 0x51FF
         if id_ == "ch-vending-broken":
-            note = "What use_crowbar shows in room 21 instead of the vending machine: 4 x 6 characters."
-        add("city-hall", id_, name, a, last, note, lambda m, a=a, w=w, h=h: ch_furniture(m, a, w, h), 3)
+            note = "What use_crowbar shows in room 21 instead of the vending machine: 4 x 6 characters, in room 21's colours."
+        add("city-hall", id_, name, a, last, note, lambda m, a=a, w=w, h=h, t=t: ch_furniture(m, a, w, h, t), 3)
     codes = [(0x57F0, "blank")] + [(0x5810 + i * 32, "code number %d" % (84 + i)) for i in range(6)] \
         + [(0x58D0, "mine security pass"), (0x58F0, "filing cabinet")]
     add("city-hall", "ch-icons-2", "More item icons", 0x57F0, 0x590F,
@@ -650,6 +702,8 @@ def main(argv):
     tape = tape_parts(argv[argv.index("--tape") + 1])
     os.makedirs(OUT, exist_ok=True)
     rows = {p: [] for p in PARTS}
+    global CH
+    CH = tape["city-hall"][0]
     for part, id_, name, first, last, note, draw, scale, _ in catalogue():
         t, known = tape[part]
         missing = [a for a in range(first, last + 1) if not known[a]]
