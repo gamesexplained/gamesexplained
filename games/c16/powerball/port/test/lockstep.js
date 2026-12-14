@@ -7,7 +7,7 @@
 // sees (1, CLR/HOME, CTRL, 2 and RUN/STOP); SPACE to pause and fire to go on; ESC for a new game;
 // at the game over, fire for a new game or the stick down to continue, with the cheat keys
 // (3, W, A and E) held now and then. Each session starts the map at a level of its own, by
-// Plus/4 World's pokes of start_map_at_level_1 (cheats.md), and some take the cheat at a pass's
+// the pokes of start_map_at_level_1 in cheats.md, and some take the cheat at a pass's
 // start, in both memories, and hold right to the level's end. The session from level 9 goes on to
 // where the map stops the ball, then gives up the cheat, the spare balls and the time there, so
 // that four game overs and their continues carry it past the map's end.

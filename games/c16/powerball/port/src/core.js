@@ -7,7 +7,7 @@
 //   the missile's and the meanie's pictures in page 3, the characters the game redraws, the panel's
 //   digits, and the operands the game changes as it runs (the map reader's at $1112, the four band
 //   reads' at $1178, the sound routines' JSRs at $10DE, $10EE, $11A3 and $11B2), which the port
-//   reads where the game's code has them. So do the operands Plus/4 World's pokes change (cheats.md):
+//   reads where the game's code has them. So do the operands the cheats in cheats.md change:
 //   the level the map starts at ($2C61-$2C6E), the time a ball starts with ($2EE3), and the RTS at
 //   lose_life ($21AD).
 // - P.io is TED and the keyboard: read(a) and write(a, v) for $FD30 and $FF00-$FF3F, irqByte(a),

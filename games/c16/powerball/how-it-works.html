@@ -35,35 +35,330 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
+.pb-screen{display:block;width:100%;image-rendering:pixelated;background:#000;border-radius:4px}
+.pb-scroll{overflow-x:auto;background:#000;border-radius:4px}
+.pb-scroll canvas{display:block;image-rendering:pixelated;background:#000}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:14px}
+.pb-bar button{font-size:13px;padding:5px 11px;touch-action:manipulation;white-space:nowrap}
+.pb-bar button[aria-pressed="true"]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.pb-bar span{color:var(--ink-soft)}
+.pb-state{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0;min-height:1.5em}
+.pb-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.pb-pair img,.pb-pair canvas{width:100%;display:block;image-rendering:pixelated;background:#000;border-radius:4px}
+.pb-pair figcaption,.pb-fig figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;line-height:1.45}
+.pb-pair figure,.pb-fig{margin:0}
+.pb-wide{overflow-x:auto;max-width:100%}
+.pb-table{border-collapse:collapse;font-size:14px;margin:10px 0;width:100%}
+.pb-table th,.pb-table td{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.pb-table th{font-weight:700;color:var(--ink-soft);font-size:13px}
+.pb-table td.n,.pb-table th.n{text-align:right}
+.pb-table canvas{image-rendering:pixelated;background:#000;border-radius:2px;display:block}
+.pb-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+.lv-icon{display:block;height:24px;width:auto;image-rendering:pixelated;background:#000;border-radius:2px;margin:0 0 4px auto}
+.pb-key .lv-icon{display:inline-block;height:16px;margin:0 6px 0 0;vertical-align:-3px}
+.pb-key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+blockquote{margin:16px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line);color:var(--ink-soft)}
+@media (max-width:700px){.pb-pair{grid-template-columns:1fr}:root{--gx:20px;--h1:36px}}
 </style>
-<!--
-  Template for the How it works page: the code explained, with something
-  to press in every section. The Overview, index.html, has already told
-  the reader what the game is. Keep it self-contained: inline CSS and JS,
-  fonts are the only external resource, opens from disk. The section below
-  shows the parts a section is made of, not which section comes first: the
-  kinds of section are listed in kit/skills/core/70-minisite, in no order,
-  and this page's order is its own. The best thing to press or hear goes
-  as high as the explanation lets it, and every section should have
-  something the reader can press. Copy follows kit/style.md and is written
-  last.
--->
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">The standfirst, which the agent writes: the most interesting thing inside this game, in a sentence or two.</p>
+  <p class="sub">How Powerball bounces its ball, why the joystick only counts when the ball lands, how its sounds keep time with the volume, and how the map of nine levels fits in under three kilobytes.</p>
 </header>
 <main class="wrap">
-<section>
-  <p class="fig">01 · What this section explains</p>
-  <h2 class="t">The finding, spelled out</h2>
-  <p class="lede">What a player would notice, in a sentence or two.</p>
-  <div class="plate"><canvas id="cv" width="320" height="200"></canvas><p class="cap">Caption: what the reader is looking at, and where the bytes came from.</p></div>
-  <p>The explanation, with the bytes, the table or the register beside each claim.</p>
+
+<section id="bounce">
+  <p class="fig">01 · The bounce</p>
+  <h2 class="t">Fire makes the next bounce higher</h2>
+  <p class="lede">The ball bounces by itself. Fire, held as the ball lands, sends it higher: 30 lines on the first bounce with fire, and 66 lines on every bounce after that while fire stays held. Without fire the ball rises 18 lines.</p>
+  <div class="plate">
+    <div class="pb-bar" id="bn-bar" role="group" aria-label="What fire does">
+      <button type="button" data-m="none" aria-pressed="true">No fire</button>
+      <button type="button" data-m="once" aria-pressed="false">Fire for one bounce</button>
+      <button type="button" data-m="held" aria-pressed="false">Fire held</button>
+    </div>
+    <canvas class="pb-screen" id="bn-cv" width="640" height="192" role="img" aria-label="The ball's path over a floor of bricks, one dot for each frame"></canvas>
+    <p class="pb-state" id="bn-state"></p>
+    <p class="cap">The ball's path, one dot a frame, from the game's own bounce routine, <code>bounce_ball</code>, run on a model of the Commodore 16's processor over a floor of bricks. Fire starts at the second bounce. The ball moves to the right as it does with right held, and the screen stands still here, where the game would scroll it.</p>
+  </div>
+  <p>When the ball lands, <code>bounce_off_floor</code> sets its speed up the screen. Without fire it is 2 lines a frame. With fire held it is 3 lines on the first bounce, and 5 on each bounce after that for as long as fire stays held. Letting go of fire for one bounce starts the count again (<code>big_bounce</code>).</p>
+  <p>Then gravity takes over. Every sixth frame <code>apply_gravity</code> adds the pull of gravity to the ball's speed, and the pull itself grows by one. So the speed changes by 1, then 2, then 3, then 4. Real gravity pulls the same at every moment. Powerball's pulls harder the longer the ball is in the air. The ball falls no faster than 5 lines a frame.</p>
+  <p>On the first bounce with fire the speed goes from 3 lines a frame to 2, then to 0. The ball hangs at the top for six frames, about a tenth of a second, before it falls. A bounce without fire takes 21 frames, 0.42 seconds. A high bounce takes 36 frames, 0.72 seconds.</p>
+  <p>Patrick Strassen, who wrote the game, said in 2024 that he "was studying Applied Maths A level at the time and wanted to try a few ideas out with some equations."</p>
 </section>
+
+<section id="steer">
+  <p class="fig">02 · Steering</p>
+  <h2 class="t">The joystick steers the ball only when it lands</h2>
+  <p class="lede">The ball's sideways speed is set at each bounce, from the joystick as it is at that moment. In the air, the joystick does nothing to the ball.</p>
+  <p><code>bounce_off_floor</code> copies the joystick's left or right into the ball's sideways speed: one of the game's wide pixels a frame to the left or right, or none. (The game draws in TED's multicolour mode, where each pixel is two dots of the screen wide.) Nothing else changes that speed while the ball is in the air, except a wall, which turns it round (<code>bounce_off_walls</code>). A push to the right in the air waits for the next bounce. That can be 21 frames on a low bounce and 36 on a high one, almost three-quarters of a second.</p>
+  <p>So a player steers a bounce ahead: the direction held at a landing decides where the next bounce goes. Warren Pilkington, reviewing the game for the Mastertronic Collectors Archive in 2024, put it this way: "Working out the right bounces to progress past the obstacles in the way does take practice." The <a href="play.html">Play tab</a> runs the game's own rules, so you can try it.</p>
+</section>
+
+<section id="music">
+  <p class="fig">03 · The jingle</p>
+  <h2 class="t">Music: One jingle, for each new level and each chalice</h2>
+  <div class="plate">
+    <div id="pb-music"></div>
+    <p class="cap">The jingle as the game plays it: its own sound routine, <code>run_sound_effects</code>, run once a frame on a model of the C16's processor, through a model of TED, the chip that makes the C16's sound and picture.</p>
+  </div>
+  <p>Powerball's only music is a jingle of seven notes, close to D, E, G, E, D, E and C in the octave above middle C, each a little flat. It plays at the start of each level, while the ball waits at the left of the screen (<code>start_ball_for_level</code>), and again when the ball touches a chalice (<code>take_chalice</code>).</p>
+  <p>The jingle keeps time with the volume. Each note starts loud, and <code>jingle_frame</code> turns the volume down one step a frame. When the volume reaches 0, the next note starts. So a note's starting volume (<code>jingle_lengths</code>) is also its length: a note that starts at 15 lasts 16 frames, and one that starts at 9 lasts 10. The first, the third and the last notes are the long ones.</p>
+  <p>Strassen named his model in 2024: "I had played Donkey Kong (listen to the music when the game starts) and Mario Brothers [...] and wanted to write a game that had that style and game play."</p>
+  <p id="pb-music-off" class="cap" hidden>The player needs the site's scripts, which did not load: open this page from the built site.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">04 · The sound effects</p>
+  <h2 class="t">Sound: A bounce during the jingle changes its rhythm</h2>
+  <div class="plate">
+    <div id="pb-sound"></div>
+    <p class="cap">Each sound from the game's own routines, as above. The last button plays the jingle with the ball bouncing every 21 frames, as it bounces when it takes a chalice. The bounce is a low note, about 110 Hz, which a laptop's or a phone's speaker plays quietly.</p>
+    <canvas class="pb-screen" id="jg-cv" width="640" height="150" role="img" aria-label="The jingle's notes on a line of frames, alone and with a bounce every 21 frames" style="margin-top:16px"></canvas>
+    <p class="cap">The jingle's seven notes frame by frame, alone and with a bounce every 21 frames, from the same two recordings. Each white tick on the lower line is a bounce.</p>
+  </div>
+  <p>TED has two voices and one volume for both. Every effect in Powerball works like the jingle: it sets the volume to 15 when it starts, turns it down one step a frame, and stops at 0. Voice 1 plays the bounce and the beep. Voice 2 plays the jingle and the noises.</p>
+  <p>When the ball takes a chalice, it is still bouncing. Then two routines turn the same volume down, two steps a frame in all, and the jingle's notes end sooner. Each new bounce also sets the volume back to 15, which makes the note playing at that moment longer. With a bounce every 21 frames, the jingle's last note starts at frame 60 rather than 72, and the notes between come at uneven times.</p>
+  <p>The noises warn about time and mark a lost ball. <code>tick_timer</code> plays a short noise at 90, 80 and each ten down to 10, and one at every unit below 10. <code>lose_ball</code> plays two noises one after the other.</p>
+  <p>The beeps belong to the end of a level: <code>level_bonus</code> plays four, then more while it counts the time left into the score. <code>resume_play</code> asks for a beep each time play starts, too, but the ball lands within a few frames, and its bounce takes voice 1 over. At the start of a level the ball lands before the beep begins, so that beep is never heard. After a lost ball it sounds for three frames, a click.</p>
+</section>
+
+<section id="box">
+  <p class="fig">05 · The ball's box</p>
+  <h2 class="t">The ball moves a pixel at a time inside a box of nine characters</h2>
+  <p class="lede">The C16 has no sprites. Powerball draws its ball in characters, and keeps a box of three by three of them for it, so that the ball can move by single pixels inside the box.</p>
+  <div class="plate">
+    <div class="pb-bar">
+      <label for="box-x">Across</label><input type="range" id="box-x" min="0" max="4" value="0" aria-label="How far right the ball is in its box, in wide pixels">
+      <label for="box-y">Down</label><input type="range" id="box-y" min="0" max="7" value="0" aria-label="How far down the ball is in its box, in lines">
+    </div>
+    <canvas class="pb-screen" id="box-cv" width="320" height="320" role="img" aria-label="The ball in its box of nine characters, with the cells the bounce looks at around it" style="max-width:320px"></canvas>
+    <div class="pb-key"><span><i style="background:#3fbf5f"></i>under the box: a floor here makes the ball bounce</span><span><i style="background:#4ad1ff"></i>over the box: a ceiling here turns it down</span><span><i style="background:#ff9f40"></i>beside the box: a wall here turns it round</span></div>
+    <p class="pb-state" id="box-state"></p>
+    <p class="cap">The ball's picture (<code>ball_bitmap</code>) moved inside its box as <code>move_ball</code> moves it, with the twelve cells around the box that <code>bounce_ball</code> looks at.</p>
+  </div>
+  <p>The ball's picture is 16 lines high and 8 wide pixels across: two characters by two. The game copies it into the nine characters of the box (<code>ball_shape</code>), moved right by up to four wide pixels and down by up to seven lines. Each frame, <code>move_ball</code> moves the picture inside the box by the ball's speed. When the picture would leave the box, the box moves one character and the picture moves back inside it.</p>
+  <p>The bounce looks at the cells around the whole box, not at the ball. Going down, it looks at the three cells under the box when the ball is about to move into a new row. Going up, it looks at the three over it. Going sideways, it looks at the three beside it when the ball is about to move into a new column. So a gap must be three characters high for the ball to pass through it sideways, and a hole three characters wide for the ball to drop through it, though the ball is only two by two. That is why the <a href="discoveries.html#gap">last level cannot be finished</a>.</p>
+</section>
+
+<section id="map">
+  <p class="fig">06 · The map</p>
+  <h2 class="t">Each level is 81 columns of four blocks</h2>
+  <p class="lede">A level is 243 characters long and 12 high. The map holds it in 324 bytes: one byte for each block of three by three characters.</p>
+  <div class="plate">
+    <div class="pb-bar" role="group" aria-label="What to draw over the screen">
+      <button type="button" id="map-blocks" aria-pressed="true">Show the blocks</button>
+    </div>
+    <canvas class="pb-screen" id="map-cv" width="640" height="192" role="img" aria-label="The first screen of level 1, drawn from the map, with each block outlined and numbered"></canvas>
+    <p class="cap">The first screen of level 1, drawn from the game's map with its own characters. Each outline is one block, and the number is the block's byte in the map.</p>
+  </div>
+  <p>The play area has four bands of three rows. A column of the map is four bytes, one block for each band, and each block names a tile of nine characters (<code>tile_ptr_lo</code> and <code>tile_ptr_hi</code>). The game has 40 tiles. The map of all nine levels takes 2,916 bytes (<code>level_map</code>), as many as there are characters in one level.</p>
+  <p>The screen scrolls only while the ball pushes at the 28th column. Each time it has moved a whole character, <code>draw_new_column</code> draws the next column of characters at the right edge. Every third column it reads the next four bytes of the map, and the level's event for that column, if it has one: a falling drop, a missile, a rising or a sinking platform, or a meanie. The <a href="levels.html">Levels tab</a> draws all nine levels whole, with their events.</p>
+</section>
+
+<section id="points">
+  <p class="fig">07 · Time and points</p>
+  <h2 class="t">A fast level and a slow one score almost the same</h2>
+  <p class="lede">The score grows by about ten points a second while the ball is in play, and by ten points for every unit of time left at the end of a level. The two are so close that speed hardly changes the score.</p>
+  <div class="pb-wide"><table class="pb-table">
+    <thead><tr><th>What</th><th class="n">Points</th><th>Routine</th></tr></thead>
+    <tbody>
+      <tr><td>Every fifth frame in play</td><td class="n">1</td><td><code>score_tick</code></td></tr>
+      <tr><td>Each unit left on the timer at the end of a level</td><td class="n">10</td><td><code>level_bonus</code></td></tr>
+      <tr><td>The chalice, once a level</td><td class="n">1,000</td><td><code>take_chalice</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>The timer starts each level at 100. One unit is 48 frames, just under a second (<code>tick_timer</code>). When it reaches 0, the ball is lost. A unit spent in play earns 48 ÷ 5 = 9.6 points, and a unit left at the end earns 10. So finishing a level 50 units sooner scores only 20 points more.</p>
+  <p>What counts is the chalice. It is worth 1,000 points, as much as a whole timer left over. Every level has one, and <a href="discoveries.html#chalices">each pays the same</a>.</p>
+</section>
+
+<section id="lost">
+  <p class="fig">08 · A lost ball</p>
+  <h2 class="t">A new ball lands on the first floor of bricks it finds</h2>
+  <p class="lede">After a lost ball, the next one does not start where the last one was. The game looks along the screen for a safe place to put it.</p>
+  <p>A ball is lost when it touches something deadly, falls off the bottom of the screen, or runs out of time. <code>lose_ball</code> shows the ball breaking up, plays two noises and waits about two seconds. Then <code>find_landing_place</code> looks along the screen's lowest row of play, from the seventh column, for three empty cells side by side with bricks under all three. The ball comes down above the first place it finds, with the timer back at 100.</p>
+  <p>Every screen of the nine levels' map has such a place. If a screen had none, <code>landing_place_fallback</code> would drop the ball in a column taken from one of TED's timers, an odd column from 1 to 15, whatever is under it. Only <a href="discoveries.html#beyond">past the last level</a> does that happen.</p>
+  <p>The game starts with four spare balls and gives no more. Up or down on the joystick at GAME OVER carries on from the same place, with four spare balls again (<a href="discoveries.html#shift">Discoveries</a>).</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/ted-sound.js"></script>
+<script src="reference/power.js"></script>
 <script>
-// Inline everything. Data extracted from the snapshot goes here as arrays.
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined' || typeof Power === 'undefined') {
+  $('bn-state').textContent = 'This page draws from the site\'s scripts, which did not load: open it from the built site.';
+  $('pb-music-off').hidden = false;
+  return;
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+C16.load('listing.json').then(L => {
+  // a picture onto a canvas at (x, y), s canvas pixels a pixel; the play area's black left out
+  function blit(ctx, pic, x, y, s) {
+    const img = ctx.getImageData(x, y, pic.w * s, pic.h * s), d = img.data;
+    for (let py = 0; py < pic.h * s; py++) for (let px = 0; px < pic.w * s; px++) {
+      const v = pic.px[Math.floor(py / s) * pic.w + Math.floor(px / s)] & 0x7F;
+      if (!v) continue;
+      const c = C16.rgb(v), o = 4 * (py * pic.w * s + px);
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+    ctx.putImageData(img, x, y);
+  }
+  // the ball's nine characters, moved xs wide pixels right and ys lines down, as a picture
+  const ballPics = {};
+  const ballPic = (xs, ys) => ballPics[xs + ',' + ys] || (ballPics[xs + ',' + ys] = Power.picture(
+    Power.withChars(L, Power.shapeChars(L, 0x1471, xs, ys)),
+    { cols: 3, rows: 3, at: (c, r) => 0x47 + 3 * c + r }));
+
+  // --- 01: the bounce, from bounce_ball run on the kit's 6502 -----------------------------------
+  // The picture is the play area, screen rows 7 to 18 (game rows 3 to 14), 2 canvas pixels a pixel.
+  // Bricks along game row 14, as Power.bounce lays them; the ball's box top at line y of the play
+  // screen, so at y - 24 in the picture.
+  const FIRE = { none: () => false, once: k => k === 1, held: k => k >= 1 };
+  const N = 148, S = 2;
+  const floor = Power.picture(L, { cols: 40, rows: 12, at: (c, r) => (r === 11 ? 0x55 : 0x20) });
+  const bg = document.createElement('canvas');
+  Power.draw(bg, floor, S);
+  let mode = 'none', arc = [], shown = 0, timer = null;
+  function bounceState() {
+    const heights = [], gaps = [];
+    let at = -1;
+    for (let f = 1; f < arc.length; f++) if (arc[f].dy < 0 && arc[f - 1].dy >= 0) {
+      if (at >= 0) gaps.push(f - at);
+      at = f;
+      let top = arc[f].y;
+      for (let g = f; g < arc.length && !(g > f && arc[g].dy < 0 && arc[g - 1].dy >= 0); g++) top = Math.min(top, arc[g].y);
+      heights.push(arc[f].y - top);
+    }
+    const shownH = heights.slice(0, gaps.length);
+    $('bn-state').textContent = 'Height of each bounce: ' + shownH.join(', ') + ' lines. Frames from one bounce to the next: ' + gaps.join(', ') + '.';
+  }
+  function drawBounce(n) {
+    const cv = $('bn-cv'), x = cv.getContext('2d');
+    cv.width = 640; cv.height = 192;
+    x.drawImage(bg, 0, 0);
+    x.fillStyle = '#ffd23f';
+    for (let f = 0; f <= n; f++) {
+      const bx = Math.max(0, f - 1);
+      x.fillRect((bx * 2 + 8) * S - 2, (arc[f].y - 24 + 8) * S - 2, 4, 4);
+    }
+    const bx = Math.max(0, n - 1), y = arc[n].y - 24;
+    blit(x, ballPic(bx & 3, y & 7), (bx >> 2) * 8 * S, (y >> 3) * 8 * S, S);
+  }
+  function startBounce(m) {
+    mode = m;
+    arc = Power.bounce(L, FIRE[m], N);
+    for (const b of document.querySelectorAll('#bn-bar button')) b.setAttribute('aria-pressed', String(b.dataset.m === m));
+    bounceState();
+    if (timer) { clearInterval(timer); timer = null; }
+    if (still) { drawBounce(N - 1); return; }
+    shown = 0;
+    timer = setInterval(() => {
+      if (!bnSeen) return;
+      drawBounce(Math.min(shown, N - 1));
+      shown++;
+      if (shown > N + 75) shown = 0;              // a second and a half at the end, then again
+    }, 20);
+  }
+  let bnSeen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { bnSeen = es[0].isIntersecting; }).observe($('bn-cv'));
+  $('bn-bar').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) startBounce(b.dataset.m); });
+  startBounce('none');
+
+  // --- 03 and 04: the jingle and the effects, from run_sound_effects on the kit's 6502 ----------
+  if (typeof TEDSound !== 'undefined') {
+    TEDSound.mount($('pb-music'), { tunes: [{ name: 'Jingle', log: Power.sound(L, 2, 1) }] });
+    const withBounces = [{ voice: 2, n: 1, at: 0 }];
+    for (let k = 0; k < 6; k++) withBounces.push({ voice: 1, n: 1, at: 21 * k });
+    TEDSound.mount($('pb-sound'), { bounce: false, tunes: [
+      { name: 'Bounce', log: Power.sound(L, 1, 1) },
+      { name: 'Beep, at a level\'s end', log: Power.sound(L, 1, 2, { set: { 0x22: 0xC4 } }) },
+      { name: 'Timer, at 90 to 10', log: Power.sound(L, 2, 2, { set: { 0x24: 0xBD } }) },
+      { name: 'Timer, below 10', log: Power.sound(L, 2, 2, { set: { 0x24: 0x02 } }) },
+      { name: 'Ball lost', log: Power.sound(L, 0, 0, { queue: [{ voice: 2, n: 2, set: { 0x24: 0x80 }, at: 0 }, { voice: 2, n: 2, set: { 0x24: 0x30 } }] }) },
+      { name: 'Jingle with bounces', log: Power.sound(L, 0, 0, { queue: withBounces }) }
+    ] });
+    // the jingle's notes on one line of frames, alone and with bounces: each note starts where
+    // jingle_frame writes voice 2's frequency ($FF0F), and the jingle ends where voice 2 goes off
+    const NOTE = { 0x42: 'D', 0x56: 'E', 0x71: 'G', 0x2A: 'C' };
+    const notes = log => {
+      const out = [];
+      let end = 0;
+      for (const [t, a, v] of log.writes) {
+        const f = Math.floor(t / Power.FRAME);
+        if ((a & 0x1F) === 0x0F) out.push({ f, v });
+        if ((a & 0x1F) === 0x11 && out.length && !(v & 0x60)) end = end || f;
+      }
+      out.forEach((n, i) => { n.to = i + 1 < out.length ? out[i + 1].f : (end || n.f + 16); });
+      return out;
+    };
+    const lanes = [['Alone', notes(Power.sound(L, 2, 1)), []],
+      ['With bounces', notes(Power.sound(L, 0, 0, { queue: withBounces })), withBounces.filter(q => q.voice === 1).map(q => q.at)]];
+    const jg = $('jg-cv'), j = jg.getContext('2d'), X = f => 110 + 5 * f;
+    j.fillStyle = '#111'; j.fillRect(0, 0, 640, 150);
+    j.font = '12px monospace'; j.textBaseline = 'middle';
+    lanes.forEach(([name, ns, bounces], i) => {
+      const y = 22 + 56 * i;
+      j.fillStyle = '#ccc'; j.fillText(name, 6, y + 14);
+      ns.forEach((n, k) => {
+        j.fillStyle = k % 2 ? '#ffd23f' : '#ff9f40';
+        j.fillRect(X(n.f), y, 5 * (n.to - n.f) - 2, 28);
+        j.fillStyle = '#111'; j.fillText(NOTE[n.v] || '?', X(n.f) + 4, y + 14);
+      });
+      j.fillStyle = '#fff';
+      for (const b of bounces) j.fillRect(X(b), y + 32, 2, 8);
+    });
+    j.fillStyle = '#888';
+    j.fillRect(X(0), 126, X(100) - X(0), 1);
+    for (let f = 0; f <= 80; f += 20) { j.fillRect(X(f), 126, 1, 5); j.fillText(String(f), X(f) - 3 * String(f).length, 140); }
+    j.fillText('frames', X(80) + 30, 140);
+  } else $('pb-music-off').hidden = false;
+
+  // --- 05: the ball in its box, and the cells bounce_ball looks at ------------------------------
+  function drawBox() {
+    const xs = +$('box-x').value, ys = +$('box-y').value;
+    const cv = $('box-cv'), x = cv.getContext('2d'), C = 64;
+    cv.width = 320; cv.height = 320;
+    x.fillStyle = '#000'; x.fillRect(0, 0, 320, 320);
+    const ring = [];
+    for (let i = 1; i <= 3; i++) { ring.push([i, 4, '#3fbf5f'], [i, 0, '#4ad1ff'], [0, i, '#ff9f40'], [4, i, '#ff9f40']); }
+    for (const [c, r, col] of ring) { x.fillStyle = col; x.globalAlpha = 0.35; x.fillRect(c * C, r * C, C, C); x.globalAlpha = 1; }
+    blit(x, ballPic(xs, ys), C, C, 8);
+    x.strokeStyle = '#666'; x.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) { x.beginPath(); x.moveTo(i * C + 0.5, 0); x.lineTo(i * C + 0.5, 320); x.moveTo(0, i * C + 0.5); x.lineTo(320, i * C + 0.5); x.stroke(); }
+    x.setLineDash([8, 6]); x.strokeStyle = '#ffd23f'; x.lineWidth = 2;
+    x.strokeRect(C + 1, C + 1, 3 * C - 2, 3 * C - 2); x.setLineDash([]);
+    const rows = Math.floor((ys + 15) / 8) + 1, cols = xs ? 3 : 2;
+    $('box-state').textContent = 'Moved ' + xs + ' wide pixel' + (xs === 1 ? '' : 's') + ' right and ' + ys + ' line' + (ys === 1 ? '' : 's') + ' down: the picture covers ' + cols + ' of the box\'s columns and ' + rows + ' of its rows.';
+  }
+  $('box-x').addEventListener('input', drawBox);
+  $('box-y').addEventListener('input', drawBox);
+  drawBox();
+
+  // --- 06: level 1's first screen, with its blocks --------------------------------------------
+  const lv1 = Power.level(L, 1);
+  function drawMap(blocks) {
+    const cv = $('map-cv');
+    Power.draw(cv, Power.picture(L, lv1, { cols: 40 }), 2);
+    if (blocks) {
+      const x = cv.getContext('2d');
+      x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1; x.fillStyle = '#ffd23f'; x.font = '11px monospace';
+      for (let j = 0; j < 14; j++) for (let k = 0; k < 4; k++) {
+        const w = Math.min(3, 40 - 3 * j) * 16;
+        x.strokeRect(3 * j * 16 + 0.5, 3 * k * 16 + 0.5, w - 1, 47);
+        if (w === 48) x.fillText(String(L.ram[Power.MAPS[1] + 4 * j + k]), 3 * j * 16 + 3, 3 * k * 16 + 12);
+      }
+    }
+    $('map-blocks').setAttribute('aria-pressed', String(blocks));
+  }
+  $('map-blocks').addEventListener('click', () => drawMap($('map-blocks').getAttribute('aria-pressed') !== 'true'));
+  drawMap(true);
+}, err => { $('bn-state').textContent = 'This page reads the game from listing.json, which the built site serves: open it from the site, not from disk. (' + err.message + ')'; });
+})();
 </script>

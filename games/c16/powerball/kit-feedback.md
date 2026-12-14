@@ -7,35 +7,37 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "Start each case where the game starts it, and feed it what the page feeds it": the sound test, started from a fresh machine, showed that the beep `resume_play` asks for at a level's start never sounds, because the ball's first bounce takes the voice first; the page's button for it became the level's-end beep.
+- `75-review`: "Fix each weakness that holds, check any claim a repair adds": the reader found the tunnel widget's GAME OVER buttons dropping the ball; redrawn, they showed the level ends with the ball outside the tunnel, which corrected a sentence on the Overview that said the ball goes through.
+- `75-review`: "A lead the reader found missing from the list joins it, with its outcome": the end-of-map check's aim, 908 bytes past the map, joined the leads and reached Discoveries.
+- `60-verify`: "Correct every comment the sample found wrong, and every other comment that says the same thing": the `$80` that GAME OVER's table was said to skip was also in `facts.md` and `draw_game_over`'s comment, and all three were corrected.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/lessons/2026-12-14-powerball.md`.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A page credited a source with a cheat it does not give: the Play tab's
+level picker said it made "Plus/4 World's poke for level 9", and Plus/4
+World gives only an unlimited-balls poke. Nothing failed; the reader
+review caught it by comparing the page with `features.md`'s list of what
+each source gives. A skill could say: when a page credits a source,
+check the credit against that source's entry in `features.md`.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A helper in `kit/c16` that cuts one effect's writes out of the
+Machine's sound log, from its start write to the write that ends or
+replaces it, would have saved the most time: `test_power.js` finds each
+effect's bounds by hand, and the beep after a lost ball took three tries.
+
+## Host
+
+Ubuntu 24.04 x86_64, Python 3.13.18, Node 22.23.5. plus4emu 1.2.11 (git
+939e652) with `kit/c16/codemap.patch`, built without libsndfile, in the
+kit's server; regenerator2000 0.9.20. Nothing new for the install notes.

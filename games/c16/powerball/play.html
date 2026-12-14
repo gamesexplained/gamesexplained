@@ -104,7 +104,7 @@ section table{margin:6px 0 18px}
       <li>At GAME OVER, <kbd data-key="cheat">3 W A E</kbd> held together turn on the game's own cheat</li>
     </ul>
     </div>
-    <p class="cap">The page runs the port, the game's code written again in JavaScript, and draws the screen from the port's memory as TED, the C16's video chip, would draw it, line by line: the score and the timer above, the play area in the middle and the panel below. The arrows and Space are a joystick in port 2. <b>Start a game at level</b> starts the map at the level chosen, with Plus/4 World's poke for level 9 made with each level's own addresses. <b>Unlimited balls</b> is Plus/4 World's poke for the game: the page makes it in the game's memory, as a machine-code monitor, a tool for changing memory, would make it.</p>
+    <p class="cap">The page runs the port, the game's code written again in JavaScript, and draws the screen from the port's memory as TED, the C16's video chip, would draw it, line by line: the panel above, the play area in the middle and the score and the timer below. The arrows and Space are a joystick in port 2. <b>Start a game at level</b> starts the map at the level chosen: the page changes the four bytes where the game's code keeps the start of the map. <b>Unlimited balls</b> is Plus/4 World's poke for the game: the page makes it in the game's memory, as a machine-code monitor, a tool for changing memory, would make it.</p>
   </div>
 </section>
 <section id="differences">
@@ -118,7 +118,7 @@ section table{margin:6px 0 18px}
     <li><b>The interrupt.</b> On the C16 the raster interrupt can come between any two instructions. On the page it comes between the port's steps: at each call <code>main_loop</code> makes, and at each turn of a loop that waits for the interrupt. The ball's moves, the scroll and the sound all run inside the interrupt, as they do on the C16, so they keep their place in the frame.</li>
     <li><b>The landing place.</b> When a new ball finds no floor to land on in its search along the screen, it lands in a column the game takes from TED's timer. The page reads that timer from its own clock, at about the point where the game's code reads it, so the column is one a C16 could give on some run, never the one a particular run gave.</li>
     <li><b>The sound.</b> The game's writes to TED's sound registers, the bounces, the beeps, the jingle and the noises, go to the site's model of TED's two voices, each write at the place in the frame where the page's clock made it.</li>
-    <li><b>The levels.</b> The game always starts at level 1. <b>Start a game at level</b> changes the four bytes where the game's code keeps the start of the map, as Plus/4 World's cheat for level 9 does, before the game starts. The game then plays from there exactly as from level 1, with a score of 0 and four spare balls.</li>
+    <li><b>The levels.</b> The game always starts at level 1. <b>Start a game at level</b> changes the four bytes where the game's code keeps the start of the map, before the game starts. The game then plays from there exactly as from level 1, with a score of 0 and four spare balls.</li>
     <li><b>The keys.</b> The arrows and Space are the joystick in port 2. The C16's SPACE, which pauses, is P, so that Space can be the fire button. Esc is ESC, and 3, W, A and E are the C16's own keys. On a C16 the keys 1, CLR/HOME, CTRL, 2 and RUN/STOP also steer the ball, since the game reads the joystick with that row of the keyboard still selected; the page leaves them out.</li>
   </ul>
 </section>
@@ -139,7 +139,7 @@ section table{margin:6px 0 18px}
 //   the missile's and the meanie's pictures in page 3, the characters the game redraws, the panel's
 //   digits, and the operands the game changes as it runs (the map reader's at $1112, the four band
 //   reads' at $1178, the sound routines' JSRs at $10DE, $10EE, $11A3 and $11B2), which the port
-//   reads where the game's code has them. So do the operands Plus/4 World's pokes change (cheats.md):
+//   reads where the game's code has them. So do the operands the cheats in cheats.md change:
 //   the level the map starts at ($2C61-$2C6E), the time a ball starts with ($2EE3), and the RTS at
 //   lose_life ($21AD).
 // - P.io is TED and the keyboard: read(a) and write(a, v) for $FD30 and $FF00-$FF3F, irqByte(a),
@@ -1753,8 +1753,8 @@ window.POWER_COST = {"seg":{"1244:in>out":0,"1689>168c":0,"168c>2e42":0,"2e42>2e
 <script>
 /* levels */
 // Where each level's map and events start, and the pokes that start a game there: the four
-// immediate operands of start_map_at_level_1 ($2C60), which Plus/4 World's level 9 cheat pokes
-// (cheats.md). PowerLevels.pokes(n) gives them for level n, as [address, value] pairs, for
+// immediate operands of start_map_at_level_1 ($2C60), which the level cheat in cheats.md
+// pokes. PowerLevels.pokes(n) gives them for level n, as [address, value] pairs, for
 // PowerPage.create (and for ../test_play.js, which runs this block in node).
 window.PowerLevels = (function () {
 'use strict';
