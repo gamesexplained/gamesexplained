@@ -634,13 +634,13 @@
   },
   {
    "address": 2,
-   "name": "script_cursor_low",
+   "name": "shared_pointer_low",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 3,
-   "name": "script_cursor_high",
+   "name": "shared_pointer_high",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -826,7 +826,7 @@
   },
   {
    "address": 34,
-   "name": "colour_search_destination_raster",
+   "name": "raster_byte_scratch",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -916,25 +916,25 @@
   },
   {
    "address": 57,
-   "name": "zero_colour_lookup_offset",
+   "name": "source_code_destination_map",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 58,
-   "name": "zpa_3A",
+   "name": "source_code_01_destination",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "auto"
   },
   {
    "address": 59,
-   "name": "zpa_3B",
+   "name": "source_code_10_destination",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "auto"
   },
   {
    "address": 60,
-   "name": "zpa_3C",
+   "name": "source_code_11_destination",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "auto"
   },
@@ -1102,7 +1102,7 @@
   },
   {
    "address": 88,
-   "name": "player_action_elapsed_ticks",
+   "name": "player_pose_ticks_left",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1180,7 +1180,7 @@
   },
   {
    "address": 101,
-   "name": "player_walk_pose_and_flags",
+   "name": "player_pose_number",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1192,7 +1192,7 @@
   },
   {
    "address": 103,
-   "name": "opponent_control_delay",
+   "name": "opponent_pose_number",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1258,7 +1258,7 @@
   },
   {
    "address": 114,
-   "name": "zpa_72",
+   "name": "opponent_variant",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "auto"
   },
@@ -1270,7 +1270,7 @@
   },
   {
    "address": 116,
-   "name": "bounded_random_low",
+   "name": "random_code_pointer_low",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1288,7 +1288,7 @@
   },
   {
    "address": 119,
-   "name": "pending_player_item_event",
+   "name": "chapter_effect_state",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1504,7 +1504,7 @@
   },
   {
    "address": 160,
-   "name": "temporary_status_ticks",
+   "name": "temporary_status_duration",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1648,19 +1648,19 @@
   },
   {
    "address": 188,
-   "name": "tape_prefix_pointer_high_or_colour_use",
+   "name": "tape_prefix_pointer_high_or_slot_1_used",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 189,
-   "name": "second_cell_colour_use",
+   "name": "second_cell_colour_used",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 190,
-   "name": "third_cell_colour_use",
+   "name": "third_cell_colour_used",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -1984,7 +1984,7 @@
   },
   {
    "address": 622,
-   "name": "bytes_after_timed_effect_start",
+   "name": "timing_channel_6_7_ticks",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2146,7 +2146,7 @@
   },
   {
    "address": 681,
-   "name": "room_entry_update_state",
+   "name": "pending_room_redraw",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -2194,7 +2194,7 @@
   },
   {
    "address": 694,
-   "name": "entrance_specific_boundary_action",
+   "name": "boundary_event_count",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -10494,17 +10494,17 @@
   {
    "address": 1,
    "type": "line",
-   "text": "6510 processor port. The loader and foreground renderer switch its bank-control bits before reading RAM under I/O."
+   "text": "6510 processor port. Many routines change its banking bits: the tape loader banks out ROM and I/O to store bytes, the IRQ and motor update rewrite it, and the item, caption, foreground-mask, pose and tape-buffer copies bank out I/O to reach RAM beneath it. The glyph copy switches in character ROM."
   },
   {
    "address": 2,
    "type": "line",
-   "text": "Low byte of the current script address. The action interpreter and the nested room-placement reader both index records through this pair."
+   "text": "Low byte of a shared zero-page pointer. The action interpreter and the room-placement reader keep their script address here; the inventory painter, collision-stream decoder, pose locators, message and game-over text, sprite bitmap selection, tape-buffer copy and the chapters' opponent lookup reuse the pair."
   },
   {
    "address": 3,
    "type": "line",
-   "text": "High byte of the shared script address. The room renderer saves it while entering a nested placement script."
+   "text": "High byte of the shared pointer at $02. The room renderer pushes the pair before entering a nested placement script and pulls it back at $6022."
   },
   {
    "address": 4,
@@ -10529,7 +10529,7 @@
   {
    "address": 8,
    "type": "line",
-   "text": "Low byte of the source auxiliary-colour array after the shape's screen colours. Sprite masking also uses this pointer."
+   "text": "Low byte of the source auxiliary-colour array after the shape's screen colours. The double-size text routine reuses the pair to point at a character ROM glyph."
   },
   {
    "address": 9,
@@ -10544,7 +10544,7 @@
   {
    "address": 11,
    "type": "line",
-   "text": "High byte of the first pointer-page base, set by room initialisation at $6700."
+   "text": "High byte of the first pointer-page base. configure_bitmap stores it at $6700, copying the byte at $0801."
   },
   {
    "address": 12,
@@ -10639,7 +10639,7 @@
   {
    "address": 30,
    "type": "line",
-   "text": "Holds the source bitmap row width in bytes during room drawing. The movement wrapper reuses it for the directional step flags."
+   "text": "Room drawing first holds the shape's bitmap bytes per row here (width times eight) to find its colour arrays, then uses it as the current row, counted up at $6001 against the height. The movement wrapper reuses it for the directional step flags."
   },
   {
    "address": 31,
@@ -10659,7 +10659,7 @@
   {
    "address": 34,
    "type": "line",
-   "text": "Working copy of the destination raster byte in the cell colour allocation loop."
+   "text": "Shared scratch byte. The cell colour allocation loop keeps its working copy of the destination raster byte here; the sprite pixel erase and mask routines, the palette fade and the collision tests reuse it."
   },
   {
    "address": 35,
@@ -10669,7 +10669,7 @@
   {
    "address": 36,
    "type": "line",
-   "text": "The chapter transition saves $0804 here, then uses that byte when setting up the next named tape read."
+   "text": "The chapter transition saves the tape letter from $0804 here. load_named_segment uses it as the second byte of every file name it requests, and $CEF7 compares the loaded byte $0805 with it, showing the tape error on a mismatch."
   },
   {
    "address": 37,
@@ -10684,7 +10684,7 @@
   {
    "address": 41,
    "type": "line",
-   "text": "The indexed room blitter writes the high nibble of each source colour byte into the slots at $2A\u2013$2C, using indices 1 to 3."
+   "text": "Third entry of the remap from-colour list at $27-$29 (the low nibble of the third remap byte). The same loop writes each remap byte's high nibble, the replacement colour, to $2A-$2C at index 1 to 3."
   },
   {
    "address": 45,
@@ -10699,7 +10699,7 @@
   {
    "address": 50,
    "type": "line",
-   "text": "Low nibble of the room's background byte. The room blitter also compares this value while assigning cell colours."
+   "text": "Colour of destination code 00, set to the low nibble of the room's background byte by draw_scene. The colour assignment compares source colours with it; the slot reclaim at $6367 sets it to $FF when no uncovered pixel of the cell uses code 00, and it stays so until the next scene."
   },
   {
    "address": 51,
@@ -10714,7 +10714,7 @@
   {
    "address": 53,
    "type": "line",
-   "text": "Current auxiliary colour or $FF when the renderer treats this destination slot as unavailable."
+   "text": "Current auxiliary colour of the destination cell, or $FF when the renderer treats the slot as unavailable. The bitmap message routine reuses it for the colour it writes behind each character."
   },
   {
    "address": 54,
@@ -10734,27 +10734,27 @@
   {
    "address": 57,
    "type": "line",
-   "text": "Initialised to zero before drawing a room. The colour merge uses this byte as its starting lookup value."
+   "text": "Base of the destination-code map at $3A-$3C, indexed by the source pixel code. draw_scene zeroes this byte, but the merge only indexes it with codes 1 to 3, so the byte itself is never read."
   },
   {
    "address": 58,
    "type": "line",
-   "text": "The first palette-allocation path writes 3 here at $613A when it increments the number of additional colour slots."
+   "text": "Destination pixel code for source pixel code 01 (the screen byte's high nibble), set by assign_first_cell_colour at $613A: 0 for the background, 1 to 3 for a matching or claimed slot, or $81 when no slot is free yet. The merge reads it through $39,X."
   },
   {
    "address": 59,
    "type": "line",
-   "text": "The palette-allocation path at $61A7 records 3 here after adding a slot and before testing the source auxiliary colour flags."
+   "text": "Destination pixel code for source pixel code 10 (the screen byte's low nibble), set by assign_second_cell_colour at $61A7: 0 for the background, 1 to 3 for a matching or claimed slot, or $82 when no slot is free yet. The merge reads it through $39,X."
   },
   {
    "address": 60,
    "type": "line",
-   "text": "The palette-allocation path at $6212 records 3 here before testing the number of source colour slots still needed."
+   "text": "Destination pixel code for source pixel code 11 (the auxiliary colour), set by assign_aux_cell_colour at $6212: 0 for the background, 1 to 3 for a matching or claimed slot, or $83 when no slot is free yet. The merge reads it through $39,X."
   },
   {
    "address": 61,
    "type": "line",
-   "text": "Counts destination code 00 in uncovered portions of the bitmap cell during colour allocation."
+   "text": "Count of destination code 00 in the pixels the source leaves uncovered, plus one for every pixel pair the source covers. Base of the four code counts at $3D-$40."
   },
   {
    "address": 62,
@@ -10779,12 +10779,12 @@
   {
    "address": 66,
    "type": "line",
-   "text": "Pixel clip bit mask for the first byte of each decoded sprite row."
+   "text": "Low byte of a sprite component's signed X offset while it is placed ($7A1F-$7A43), then the clip mask for the first byte of each sprite row."
   },
   {
    "address": 67,
    "type": "line",
-   "text": "Pixel clip mask for the middle byte of each three-byte sprite row."
+   "text": "High byte of a sprite component's signed X offset while it is placed ($7A25-$7A48), then the clip mask for the middle byte of each sprite row."
   },
   {
    "address": 68,
@@ -10819,12 +10819,12 @@
   {
    "address": 74,
    "type": "line",
-   "text": "Candidate whole-pixel X. The movement check updates this position, and the caller copies it back when the routine returns."
+   "text": "Candidate whole-pixel X. The movement check updates this position, and the caller copies it back when the routine returns. The bitmap message routine reuses it as the column of the next character, advancing it by two cells per character."
   },
   {
    "address": 75,
    "type": "line",
-   "text": "Candidate whole-pixel Y, copied back to the active actor after the movement check."
+   "text": "Candidate whole-pixel Y, copied back to the active actor after the movement check. The bitmap message routine reuses it as the row of the text it draws."
   },
   {
    "address": 76,
@@ -10889,7 +10889,7 @@
   {
    "address": 88,
    "type": "line",
-   "text": "Running pose time for the player. The pose reader indexes by actor displacement, using $5A for the opponent."
+   "text": "Ticks left in the player's current pose. Each record loads the pose duration here and every update subtracts the elapsed ticks; the next record is read when it runs out. The interpreter indexes it by actor, using $5A for the opponent."
   },
   {
    "address": 89,
@@ -10914,7 +10914,7 @@
   {
    "address": 93,
    "type": "line",
-   "text": "Player pose orientation saved from bit 1 of facing. The pose reader combines it with its current pose flags."
+   "text": "Bit 1 of the player's facing, saved when an action starts. When a pose record's flag bit 4 is set, draw_action_pose uses this instead of flag bit 6 to choose the mirrored pose. Chapter pose restores also set it."
   },
   {
    "address": 94,
@@ -10954,7 +10954,7 @@
   {
    "address": 101,
    "type": "line",
-   "text": "Walking and crouching share this pose byte. The input path changes its flags from the requested facing before the pose update."
+   "text": "The player's current pose number. Action scripts store each record's pose here, walking cycles its low three bits with bit 3 chosen from the current facing, and a new crouch sets $10 or $11."
   },
   {
    "address": 102,
@@ -10964,7 +10964,7 @@
   {
    "address": 103,
    "type": "line",
-   "text": "Scratch state written by the opponent movement update."
+   "text": "The opponent's current pose number, the opponent entry of $65. Action script records store it and draw_action_pose reads it; $5B2B sets $FF when the opponent leaves the playfield, and chapter events store poses here directly."
   },
   {
    "address": 104,
@@ -11009,22 +11009,22 @@
   {
    "address": 113,
    "type": "line",
-   "text": "A chapter event saves the player's action family at $6D here before a special effect. The pose reset copies it back."
+   "text": "The player's action family, saved by the chapter's hit-reaction routine before it switches the player to family $24. Pose event $20 copies it back to $6D."
   },
   {
    "address": 114,
    "type": "line",
-   "text": "Opponent variant used as an index to the approach-distance table at $6B8B. The Wilderness event at $A8AA sets it from the low two bits of the opponent type."
+   "text": "Opponent variant. Each chapter's set_room_opponent clears it, and chapter events set it, usually from the low two bits of the opponent type. It indexes the approach-distance table at $6D46, lengthens the wait at $6AFC, selects the opponent's pose graphics at $7659, and serves as the opponent's weapon entry ($70 + 2) in the contact check."
   },
   {
    "address": 115,
    "type": "line",
-   "text": "Saved opponent action family restored by Wilderness pose event $21. The event reads it at $A926 before writing the active action family."
+   "text": "The opponent's action family, saved by the chapter's hit-reaction routine (through $71,X) before it switches to family $24. Pose event $21 in each chapter copies it back to $6F."
   },
   {
    "address": 116,
    "type": "line",
-   "text": "Low byte of the arithmetic scratch used while the random selection routine mixes and advances its state."
+   "text": "Low byte of the pointer the random mixer reads engine code through. A reseed takes it from CIA 1 timer A's high byte, and each call advances it by one."
   },
   {
    "address": 117,
@@ -11039,7 +11039,7 @@
   {
    "address": 119,
    "type": "line",
-   "text": "Pickup writes the collected item's event here. Later stage logic consumes it and the new-room initialiser clears it."
+   "text": "The chapter's special-effect state. Chapter events set it (for example 2 or 4), collecting item 9 sets it to 9, and each chapter's effect updater acts on it every pass. Room initialisation clears it."
   },
   {
    "address": 120,
@@ -11049,17 +11049,17 @@
   {
    "address": 121,
    "type": "line",
-   "text": "Selected hardware sprite slot saved across the sprite and foreground routines."
+   "text": "Selected hardware sprite slot, saved across the sprite and foreground routines. The collision-segment decoder and the attack contact check reuse it to save X."
   },
   {
    "address": 122,
    "type": "line",
-   "text": "This scratch saves the input Y across sprite composition and preserves the auxiliary actor index while its sprite moves."
+   "text": "Scratch for Y. Sprite composition keeps its descriptor index here, the auxiliary actor routine its actor index, and the collision decoder and attack contact tests their Y."
   },
   {
    "address": 123,
    "type": "line",
-   "text": "Accumulated ticks while walking. The walk code subtracts the frame interval while advancing the pose."
+   "text": "Ticks accumulated while walking. The walk code adds the ticks each move used, and when the total reaches four it advances the walk frame and resets this byte to zero."
   },
   {
    "address": 124,
@@ -11164,7 +11164,7 @@
   {
    "address": 144,
    "type": "line",
-   "text": "A Cyberload progress byte incremented after successful header parsing. The waiting code polls it before returning."
+   "text": "Tape loader status. It is incremented as each data block starts, then set to $FD when the file is complete or $FF on a checksum or verify error. The waiting code polls it until it reaches $FD and compares it with $FE to report the result."
   },
   {
    "address": 145,
@@ -11219,7 +11219,7 @@
   {
    "address": 160,
    "type": "line",
-   "text": "Countdown for restoring the equipped item display after a temporary status message."
+   "text": "Duration in ticks of a temporary status message, or zero when none is shown. The restore routine compares the ticks since $026B with it, then clears it and redraws the equipped item."
   },
   {
    "address": 161,
@@ -11274,7 +11274,7 @@
   {
    "address": 174,
    "type": "line",
-   "text": "Saved destination group's byte count used when starting a payload block."
+   "text": "Low byte of the file length from the tape header. Once the full pages are done, the loader uses it as the length of the last, short block and then clears it."
   },
   {
    "address": 175,
@@ -11339,17 +11339,17 @@
   {
    "address": 188,
    "type": "line",
-   "text": "High byte of the prefix pointer during load. The cell merger reuses it for the use count of its first local colour slot."
+   "text": "High byte of the prefix pointer during a tape load. The cell merger reuses it as a flag, set to 1 when the incoming shape uses the first screen colour slot, so that slot is neither reclaimed nor discarded."
   },
   {
    "address": 189,
    "type": "line",
-   "text": "Count used when the palette merger frees or keeps the second local colour."
+   "text": "Set non-zero (to 2) when the incoming shape uses the second screen colour slot, so the merger neither reclaims nor discards that colour."
   },
   {
    "address": 190,
    "type": "line",
-   "text": "Count read by the test that frees or keeps the auxiliary colour slot."
+   "text": "Set non-zero (to 3) when the incoming shape uses the auxiliary colour slot, so the merger neither reclaims nor discards that colour."
   },
   {
    "address": 192,
@@ -11379,7 +11379,7 @@
   {
    "address": 203,
    "type": "line",
-   "text": "Opponent variant for the current room. Setup clears it when it finds no active opponent."
+   "text": "Type of the room's opponent, with bit 7 set while one is active. Chapter events set it to $80 plus the event code minus $10; room setup clears it, as do the opponent leaving the playfield and chapter setup for some types."
   },
   {
    "address": 204,
@@ -11514,7 +11514,7 @@
   {
    "address": 548,
    "type": "line",
-   "text": "Four working colour bytes for sprite slots 4\u20137. The item colour animation replaces the low nibble of slot 4."
+   "text": "Four working colour bytes for sprite slots 4-7. Chapter room setup stores the item's colour byte in slot 4, and the opponent recolour at $778A can replace its low nibble."
   },
   {
    "address": 552,
@@ -11619,7 +11619,7 @@
   {
    "address": 622,
    "type": "line",
-   "text": "Last sampled ticks for elapsed-time channels 6 and 7. The fade waits on channel 6 at $7D1C. The Wilderness room logic waits on channel 7 at $BEC9 and $BEE4. The shared timing routine reads and updates both through its $0268,X table."
+   "text": "Last sampled ticks for timing channels 6 and 7, read and updated through run_on_elapsed_ticks' $0268,X table. The fade waits on channel 6 at $7D1C; each chapter's boundary step and fall code waits on channel 7."
   },
   {
    "address": 624,
@@ -11629,12 +11629,12 @@
   {
    "address": 625,
    "type": "line",
-   "text": "The extra actor renderer saves the current tick in the slot selected by the descriptor or actor index."
+   "text": "Last update ticks of the two extra actors, timing channels 9 and 10. refresh_actor_three and refresh_actor_seven test them through run_on_elapsed_ticks, and the extra actor renderer stores the current tick here after drawing."
   },
   {
    "address": 629,
    "type": "line",
-   "text": "Saved value of the game tick at the beginning of an opponent wait. The difference is compared with $CC before attempting an approach."
+   "text": "Game tick at the start of an opponent wait. When the ticks since then reach $CC, state 3 starts the approach and state 4 a side move."
   },
   {
    "address": 630,
@@ -11749,7 +11749,7 @@
   {
    "address": 681,
    "type": "line",
-   "text": "Room setup clears this byte before drawing or after placing the next room's player position."
+   "text": "Pending room redraw. initialise_room_entry sets it to $FF after placing the player at the new room's entrance, each chapter's main loop redraws the room while it is set, and clear_playfield clears it."
   },
   {
    "address": 682,
@@ -11789,7 +11789,7 @@
   {
    "address": 694,
    "type": "line",
-   "text": "The boundary loader saves the high nibble of its table byte when the entrance matches the stored low nibble."
+   "text": "Boundary event count. The boundary loader sets it from the high nibble of its table byte when the entrance matches the low nibble, the collision test adds one each time the player crosses a flagged segment, and the chapter's boundary event routine acts while it is non-zero."
   },
   {
    "address": 695,
@@ -11809,27 +11809,27 @@
   {
    "address": 698,
    "type": "line",
-   "text": "Bootstrap residue at the handover. This is the high address byte of the KERNAL-loaded STA $D96A,X at $02B8. The byte is zero in the play capture."
+   "text": "Bootstrap residue at the handover: the high address byte ($D9) of the STA $D96A,X whose opcode is at $02B8. No code reads or writes it."
   },
   {
    "address": 699,
    "type": "line",
-   "text": "The new-life preparation code at $6DF8 clears this byte before zeroing the per-room wound array."
+   "text": "The chapter start routine at $6DF8, which also runs when a chapter restarts after the game-over screen, clears this byte before zeroing the per-room wound array. No code reads it."
   },
   {
    "address": 700,
    "type": "line",
-   "text": "The handover retains the two address bytes of the KERNAL-loaded STA $D992,X at $02BB. Both are zero in the play capture."
+   "text": "The handover keeps the two address bytes ($92, $D9) of the STA $D992,X whose opcode is at $02BB. No code reads or writes them."
   },
   {
    "address": 702,
    "type": "line",
-   "text": "Indexed base for the last byte of each three-byte decoded sprite row in the mirror loop. With Y starting at 62, its first access is $02FC."
+   "text": "Base for reading the first byte of each decoded sprite row in the mirror loop: indexed by the destination's last-byte offset, starting at 62, its first access is $02FC. That byte, bit-reversed, becomes the row's last byte."
   },
   {
    "address": 704,
    "type": "line",
-   "text": "Beginning of the temporary 63-byte sprite bitmap. Both the packed decoder and the direct sprite copy write here before publication."
+   "text": "Beginning of the temporary 63-byte sprite bitmap. The packed sprite decoder writes here, and the clipped copy and mirrored copy read it into the working buffer."
   },
   {
    "address": 706,
@@ -11869,12 +11869,12 @@
   {
    "address": 821,
    "type": "line",
-   "text": "First endpoint Y of an expanded collision segment. The decoder stores it from the room stream at $6797."
+   "text": "First endpoint Y of an expanded collision segment. A chain's first segment takes it from the room stream at $6797; later segments start at the previous segment's end, and a leftward segment computes it from its slope."
   },
   {
    "address": 822,
    "type": "line",
-   "text": "Second endpoint X of an expanded collision segment. The decoder adds the stored horizontal step to the first endpoint X."
+   "text": "Second endpoint X of an expanded collision segment, the right end. A rightward segment adds the stored horizontal step to the first X; a leftward one keeps the old first X here and subtracts the step from the first."
   },
   {
    "address": 823,
