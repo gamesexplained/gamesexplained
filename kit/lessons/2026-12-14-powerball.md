@@ -1,4 +1,4 @@
-## next · 2026-12-14 · Powerball (Commodore 16) · air with Claude
+## 0.0.381 · 2026-12-14 · Powerball (Commodore 16) · air with Claude
 
 - A gap that looks wide enough for the player is measured against the
   box the collision code tests, not the picture. Powerball's ball is
