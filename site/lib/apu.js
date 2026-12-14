@@ -51,7 +51,10 @@
 //                        cannot. The page styles the buttons: .nes-apu-playing is the tune
 //                        playing, [aria-pressed="true"] the view shown. opts.onTime(t, tune) is
 //                        called each animation frame while a tune plays, and with t = null when it
-//                        stops. Returns { play(i), stop(), draw(i) }.
+//                        stops. opts.message is the text the player
+//                        shows before a tune is chosen ('Choose a tune to start.' unless given;
+//                        'Choose an effect to start.' on a player of sound effects).
+//                        Returns { play(i), stop(), draw(i) }.
 globalThis.NESApu = (function () {
   'use strict';
   const CLOCK = 1789773;
@@ -428,7 +431,7 @@ globalThis.NESApu = (function () {
       if (view === 'roll' && playing < 0 && tunes.length) draw(shown, null);
     });
     if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
-      ball = NB.stage(box, { colors: COLOURS.slice(0, 3), font: getComputedStyle(root).getPropertyValue('--fb').trim() || undefined });
+      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 3), font: getComputedStyle(root).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.style.display = 'none'; views.hidden = false;

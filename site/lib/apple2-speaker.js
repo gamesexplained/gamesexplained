@@ -41,7 +41,10 @@
 //                        the drawing alone, which also shows until the ball has loaded and where it
 //                        cannot. opts.onTime(t, tune) is called each animation frame while a sound
 //                        plays, and with t = null when it stops. opts.buttons false leaves the buttons
-//                        out, for a page that starts them itself. Returns { play(i), stop(), draw(i),
+//                        out, for a page that starts them itself. opts.message is the text the player
+//                        shows before a tune is chosen ('Choose a tune to start.' unless given;
+//                        'Choose an effect to start.' on a player of sound effects).
+//                        Returns { play(i), stop(), draw(i),
 //                        set(i, log) }.
 (function (root) {
   'use strict';
@@ -300,7 +303,7 @@
       if (view === 'roll' && playing < 0) draw(shown, null);
     });
     if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the drawing stays
-      ball = NB.stage(box, { colors: ['#e8a33d'], font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
+      ball = NB.stage(box, { message: opts.message, colors: ['#e8a33d'], font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.hidden = true; views.hidden = false;
