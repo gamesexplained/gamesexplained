@@ -40,7 +40,7 @@ async function check(browser,base,width) {
     assert.match(await value('#pair'),new RegExp((0x1d31+50*i).toString(16).toUpperCase()));
     layouts.add(await picture('#picture'));
     await at('#level + button').click();
-    assert.equal(new URL(p.url()).hash,'#picture-'+(i+1)%6);
+    assert.equal(new URL(p.url()).hash,'#screen-'+(i+1)%6);
   }
   assert.equal(layouts.size,6);
   await at('#rest').uncheck();
@@ -62,7 +62,7 @@ async function check(browser,base,width) {
   assert.equal(sites.size,5);
   assert.match(await value('#reward'),/1,500/);
   await range('#time',120);
-  assert.match(await value('#paid'),/136 payments of 50 give 6,800/);
+  assert.match(await value('#paid'),/136 steps of 50 give 6,800/);
   console.log('Testing playback at '+width+'px');
   for (const box of ['song','cues']) {
     const buttons=at('#'+box+' .tedsnd-bar > button');
