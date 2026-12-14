@@ -2302,13 +2302,13 @@
   },
   {
    "address": 823,
-   "name": "f_0337",
+   "name": "collision_segment_y1",
    "type": "Field",
    "kind": "auto"
   },
   {
    "address": 824,
-   "name": "f_0338",
+   "name": "collision_segment_flags",
    "type": "Field",
    "kind": "auto"
   },
@@ -2332,7 +2332,7 @@
   },
   {
    "address": 1004,
-   "name": "inventory_first_two_slots",
+   "name": "inventory_by_item_code",
    "type": "Field",
    "kind": "user"
   },
@@ -2524,7 +2524,7 @@
   },
   {
    "address": 1298,
-   "name": "tape_end_address_high_operand",
+   "name": "tape_destination_high_immediate",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -2818,7 +2818,7 @@
   },
   {
    "address": 22039,
-   "name": "keyboard_row_bits",
+   "name": "single_bit_masks",
    "type": "Field",
    "kind": "user"
   },
@@ -3448,7 +3448,7 @@
   },
   {
    "address": 23588,
-   "name": "check_active_action_contact",
+   "name": "step_action_movement",
    "type": "Jump",
    "kind": "user"
   },
@@ -5164,7 +5164,7 @@
   },
   {
    "address": 25907,
-   "name": "weapon_bitmap_row_bytes",
+   "name": "weapon_picture_cells_per_row",
    "type": "Field",
    "kind": "user"
   },
@@ -5302,7 +5302,7 @@
   },
   {
    "address": 26031,
-   "name": "weapon_2_screen_palette_after_visible_cells",
+   "name": "weapon_1_screen_palette_refresh_cells",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -5314,7 +5314,7 @@
   },
   {
    "address": 26043,
-   "name": "weapon_2_aux_palette_after_visible_cells",
+   "name": "weapon_1_aux_palette_refresh_cells",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -6058,7 +6058,7 @@
   },
   {
    "address": 27981,
-   "name": "adjust_close_facing",
+   "name": "facing_component_headings",
    "type": "Field",
    "kind": "user"
   },
@@ -11879,12 +11879,12 @@
   {
    "address": 823,
    "type": "line",
-   "text": "Second endpoint Y of an expanded collision segment. The decoder stores the computed Y at $67EB and copies it into the following segment when the chain continues."
+   "text": "Y of the right-hand endpoint of an expanded collision segment (record bytes X0, Y0, X1, Y1, flags from $0334). On a rightward segment the decoder stores the computed Y here at $67EB and copies it to the next record's Y at $67F7; on a leftward segment it stores the stream's start Y here at $6820 and the computed Y goes to $0335 and the next record."
   },
   {
    "address": 824,
    "type": "line",
-   "text": "Flag byte for an expanded collision segment. The decoder combines bits from the two encoded steps, and the scan tests it when selecting segments."
+   "text": "Flag byte of an expanded collision segment. The decoder builds it from the pair's control byte with bit 0 replaced by bit 0 of the length byte, and clears bit 7 for a leftward segment, flipping bit 6. The scan at $689E uses bits 1-5 as the slope and bit 6 as its sign; a crossing of a segment with bit 0 set adds one to the boundary count $02B6 and blocks only when $02B5 is negative."
   },
   {
    "address": 825,
@@ -11904,7 +11904,7 @@
   {
    "address": 1004,
    "type": "line",
-   "text": "Item slots 0 and 1 at the front of the inventory. Pickup rejects either slot when its byte is already occupied."
+   "text": "Base of the 20-byte inventory at $03EC-$03FF, one byte per item code 0 to 19; this record holds the bytes for items 0 and 1. Pickup reads the byte for the room's item code at $5966 and refuses the item when it is nonzero. Chapter entry copies the saved copy at $03D8 here and chapter exit copies it back."
   },
   {
    "address": 1006,
@@ -11924,7 +11924,7 @@
   {
    "address": 1015,
    "type": "line",
-   "text": "The first three equipped weapon ownership bytes read by the status painter. A nonzero count in the low seven bits supplies display colours."
+   "text": "Ownership bytes of weapon items 11 to 13, the first three of the five weapon bytes at $03F7-$03FB that the colour painter at $65BF reads. A nonzero value in the low seven bits shows that weapon's colours, zero blanks them. The Space selection loop at $6F38 reads the same bytes."
   },
   {
    "address": 1018,
@@ -11934,7 +11934,7 @@
   {
    "address": 1027,
    "type": "line",
-   "text": "Set the reader mode and destination, install the tape IRQ, program CIA timer A, and wait for status $90 to reach $FD or higher."
+   "text": "Store the mode from A at $93 and patch the destination from X and Y into $0510 and $0512, install the tape IRQ, set CIA 1 timer A's latch to $0294 and enable the FLAG interrupt. Unless bit 1 of the mode is set, wait for status $90 to reach $FD or higher."
   },
   {
    "address": 1086,
@@ -11969,7 +11969,7 @@
   {
    "address": 1164,
    "type": "line",
-   "text": "This is the displacement of the branch at $048B. The tape pulse decoder patches it as it finds the next framed byte."
+   "text": "Displacement of the branch at $048B, which picks what each tape bit does. The reader sets it to 0 (sync hunt at $048D) at entry and after a bad marker, to $18 (byte assembly at $04A5) when the sync value $0F is found, and to $16 (return at $04A3, ignoring bits) when the file completes or fails."
   },
   {
    "address": 1165,
@@ -12009,12 +12009,12 @@
   {
    "address": 1286,
    "type": "line",
-   "text": "Reject a nonzero running XOR for the header and initialise the destination in load mode."
+   "text": "Reject a nonzero running XOR for the header. When bit 0 of the mode at $93 is clear, replace the header's destination in $AC/$AD with the address the caller passed in X and Y; when it is set, keep the header's address."
   },
   {
    "address": 1296,
    "type": "line",
-   "text": "The tape reader at $0406 patches this immediate byte. LDX at $050F loads it when the header has no buffered destination."
+   "text": "Immediate operand of the LDX at $050F, patched from X at $0406 on entry. When bit 0 of the mode at $93 is clear it becomes the low byte of the destination, replacing the one the header supplied."
   },
   {
    "address": 1297,
@@ -12024,7 +12024,7 @@
   {
    "address": 1298,
    "type": "line",
-   "text": "High-byte destination operand patched by the tape reader at entry, then read while validating the file header."
+   "text": "Immediate operand of the LDY at $0511, patched from Y at $0409 on entry. When bit 0 of the mode at $93 is clear it becomes the high byte of the destination, replacing the one the header supplied."
   },
   {
    "address": 1303,
@@ -12039,7 +12039,7 @@
   {
    "address": 1383,
    "type": "line",
-   "text": "Set the reader status to $FF and return its state to the sync scanner."
+   "text": "Set the reader status at $90 to $FF and point the bit branch at $048B to the return at $04A3, so the reader ignores further bits. The completion path at $0579 shares the store with status $FD."
   },
   {
    "address": 1395,
@@ -12049,7 +12049,7 @@
   {
    "address": 1405,
    "type": "line",
-   "text": "This captured boot image contains $20 bytes from the end of the reader to the end of its RAM page."
+   "text": "131 bytes of value $20 from the end of the reader at $057D to the end of page $05. No code in any part reads them."
   },
   {
    "address": 21504,
@@ -12084,7 +12084,7 @@
   {
    "address": 21586,
    "type": "line",
-   "text": "Set the eight working and pending sprite Y positions to zero, clear the 30 by 18 playfield cells, and initialise the corresponding staged colour cells to $10."
+   "text": "Zero the eight working and pending sprite Y positions and the eight working sprite flag bytes, clear the 30 by 18 playfield cells of the bitmap, set the matching staged colour cells to $10, and clear the pending room redraw byte $02A9."
   },
   {
    "address": 21732,
@@ -12134,7 +12134,7 @@
   {
    "address": 21918,
    "type": "line",
-   "text": "Decrement the displayed count and compare the sampled CIA 2 timer bytes at three mirrored addresses. Clear the selected power cell and its auxiliary colour if both checks pass."
+   "text": "Decrement the displayed count. Compare CIA 2 timer A's low byte ($DD84) with two reads of timer B's low byte ($DDF6, $DD36): only when the first matches and the second differs, clear the selected power cell's screen byte and both auxiliary colours. When a test fails, jump to $55E7 with the timer byte in A, which is written to the CPU port."
   },
   {
    "address": 21949,
@@ -12144,7 +12144,7 @@
   {
    "address": 21964,
    "type": "line",
-   "text": "Publish the sprite positions and colours, advance the raster subcounter, and step music when the track is enabled."
+   "text": "Publish the sprite colours and positions, then advance the pass counter $B2 through 0 to 5. When $AA is nonzero, step the music through $B003, except on the pass that wraps $B2 to zero while $AB is zero."
   },
   {
    "address": 21990,
@@ -12159,7 +12159,7 @@
   {
    "address": 22019,
    "type": "line",
-   "text": "Restore Y, X and A and return from the interrupt. The paths that come here have already restored the processor port."
+   "text": "Restore Y, X and A and return from the interrupt. The game-tick and raster paths restore the processor port before coming here and the loading-music path never changes it; the failing branch of the power-meter timer check reaches here with the saved port byte still on the stack."
   },
   {
    "address": 22025,
@@ -12174,7 +12174,7 @@
   {
    "address": 22039,
    "type": "line",
-   "text": "Eight single-bit masks. The keyboard reader complements each mask before writing it to CIA 1 port A to select one keyboard row."
+   "text": "Eight single-bit masks, $01 to $80, indexed 0 to 7. The keyboard scan at $6E99 complements each one to select a keyboard row on CIA 1 port A; the player redraw and the player and opponent movement routines take the mask for the requested direction ($68 or $6A)."
   },
   {
    "address": 22047,
@@ -12184,7 +12184,7 @@
   {
    "address": 22057,
    "type": "line",
-   "text": "With colour effect 2, retain the current colour until 250 game ticks have elapsed. Other effect values supply their colour directly."
+   "text": "Colour effect 2 writes colour 2 to the three actor sprites until 250 game ticks have passed since $026D; then it clears the effect at $7D and writes colour 0. Other effect values are written directly as the colour."
   },
   {
    "address": 22081,
@@ -12239,7 +12239,7 @@
   {
    "address": 22340,
    "type": "line",
-   "text": "While the entry flag is on, suppress changes more than one direction step away from the starting facing."
+   "text": "While the entry lock $02B8 is set, compare the requested heading with the facing by plain difference (no wrap from 7 to 0). A difference of two or more marks the player stationary and returns; a smaller one clears the lock and goes on to the turn check."
   },
   {
    "address": 22375,
@@ -12249,7 +12249,7 @@
   {
    "address": 22401,
    "type": "line",
-   "text": "Choose the walking action family and mirror flag according to the saved facing."
+   "text": "Clear the stationary flag. Keep the walk frame in bits 0-2 of the pose number $65 and set its bit 3 for facings 2 to 5, clear it for the others. Set the action family $6D to half the facing plus 8."
   },
   {
    "address": 22438,
@@ -12264,7 +12264,7 @@
   {
    "address": 22492,
    "type": "line",
-   "text": "Test the stick heading. The current heading and adjacent headings select the standing or forward action. Wider turns first try to pick up an item."
+   "text": "Look up the stick heading. A neutral stick marks the player stationary. For the facing or an adjacent heading, mark the player stationary and start action 4 (family $0C, the forward somersault) unless the action family is already $10-$13. For a wider turn, try to pick up an item, clear the fire latch and start action 0 (family $10)."
   },
   {
    "address": 22555,
@@ -12309,7 +12309,7 @@
   {
    "address": 22835,
    "type": "line",
-   "text": "Zero-terminated text for the transition message that says the quest continues."
+   "text": "Zero-terminated text \"CONTINUES...\". The Inner Sanctum end card draws it at $4CBA as the second line of the closing message, after \"THE QUEST\" from $7801."
   },
   {
    "address": 22848,
@@ -12329,7 +12329,7 @@
   {
    "address": 22909,
    "type": "line",
-   "text": "Item codes $10, $12 and $13 set effect or action state instead of taking an inventory slot. Item 1 checks the selected item before pickup."
+   "text": "Item codes $10, $12 and $13 start colour effects ($B1 = $23, effect 5, or effect 2 with its start tick) instead of taking an inventory slot. Item 1 is taken only when item 6 is selected; otherwise the routine sets $B6 to $FF and the target power to zero, requesting the player's death."
   },
   {
    "address": 22973,
@@ -12339,7 +12339,7 @@
   {
    "address": 23026,
    "type": "line",
-   "text": "Draw the collected item, show its status caption, and start a 150-tick display timer. Refresh the colours of the available weapons."
+   "text": "Draw the collected item (or clear the icon when A is 10), show the FOUND caption, and start a 150-tick message timer. Refresh the colours of the owned weapons. When the item is code 9, write 9 to $77, which starts the ending."
   },
   {
    "address": 23058,
@@ -12349,17 +12349,17 @@
   {
    "address": 23092,
    "type": "line",
-   "text": "If flag bit 3 is clear, look for new input while a pose script is active, then continue with either the old or the new script."
+   "text": "When flag bit 3 of the current action is clear, check the input with one elapsed tick. If that starts an action with flag bit 3 set, return. Otherwise a stationary player is redrawn when $9F asks, and a moving player walks, which ends the active script."
   },
   {
    "address": 23120,
    "type": "line",
-   "text": "Compute and commit collision-checked walking. Advance the walking frame when four ticks have accumulated or a redraw is pending."
+   "text": "Clear $61, ending any active script, and make a collision-checked walking move. Add the elapsed ticks the move used to $7B; when that reaches four or a redraw is pending, reset it and step the walk frame in bits 0-2 of $65 forward or back by one, then redraw."
   },
   {
    "address": 23181,
    "type": "line",
-   "text": "Select the mirror input and walking pose from the saved movement and facing values, then publish the sprite group with the foreground mask."
+   "text": "Build the mirror input from the requested direction's bit mask and the mirror mask for half the facing, draw the player's current pose $65, then apply the foreground masks at the player's Y."
   },
   {
    "address": 23212,
@@ -12384,7 +12384,7 @@
   {
    "address": 23403,
    "type": "line",
-   "text": "If a script is active, subtract the elapsed ticks from the current pose's timer. Decode the next record on expiry. Flag bit 2 requests a hit test while the timer is still running."
+   "text": "If a script is active, subtract the elapsed ticks from the current pose's timer and decode the next record on expiry. While the timer runs, flag bit 2 makes the actor take a collision-checked movement step."
   },
   {
    "address": 23440,
@@ -12409,7 +12409,7 @@
   {
    "address": 23588,
    "type": "line",
-   "text": "Run the player or opponent contact test according to the actor index and restore the index before returning to the pose interpreter."
+   "text": "Make the actor's collision-checked movement step for an action with flag bit 2: the player moves along the script's start heading $96, the opponent through $5AE9. Restore the actor index, then draw the pose, or return when called from the countdown for the player or an active opponent."
   },
   {
    "address": 23618,
@@ -13004,12 +13004,12 @@
   {
    "address": 24025,
    "type": "line",
-   "text": "Type $81 special action record at $5DD9. It selects pose $4B with flags $09."
+   "text": "Type $81 special action record at $5DD9. It selects pose $4B with flags $09 and sets event $24."
   },
   {
    "address": 24028,
    "type": "line",
-   "text": "Type $81 special action record at $5DDC. It selects pose $4B with flags $2A."
+   "text": "Type $81 special action record at $5DDC. It selects pose $4B with flags $2A for 255 ticks and branches back to $5DDC, holding the pose."
   },
   {
    "address": 24033,
@@ -13039,12 +13039,12 @@
   {
    "address": 24044,
    "type": "line",
-   "text": "Type $81 special action record at $5DEC. It selects pose $4B with flags $49."
+   "text": "Type $81 special action record at $5DEC. It selects pose $4B with flags $49 and sets event $24."
   },
   {
    "address": 24047,
    "type": "line",
-   "text": "Type $81 special action record at $5DEF. It selects pose $4B with flags $6A."
+   "text": "Type $81 special action record at $5DEF. It selects pose $4B with flags $6A for 255 ticks and branches back to $5DEF, holding the pose."
   },
   {
    "address": 24052,
@@ -13249,7 +13249,7 @@
   {
    "address": 25905,
    "type": "line",
-   "text": "Low byte of the screen destination used by the equipped-weapon colours refresh."
+   "text": "Low byte of the screen destination where the owned-weapon colour refresh at $65BF paints this weapon's colours."
   },
   {
    "address": 25906,
@@ -13259,7 +13259,7 @@
   {
    "address": 25907,
    "type": "line",
-   "text": "Number of bitmap bytes to copy per row of the weapon picture."
+   "text": "Number of character cells per row of the weapon picture. draw_weapon_picture copies this many screen and auxiliary colours per row and eight times this many bitmap bytes."
   },
   {
    "address": 25908,
@@ -13374,7 +13374,7 @@
   {
    "address": 26031,
    "type": "line",
-   "text": "Four stored bytes after the eight screen colours used by the single-row weapon picture. The descriptor's width limits the painter to the first eight."
+   "text": "Screen colours 9 to 12 of weapon picture 2's array at $65A7. The picture painter at $648E copies only the first eight, but the owned-weapon refresh at $65BF copies all twelve, these to $C384-$C387."
   },
   {
    "address": 26035,
@@ -13384,7 +13384,7 @@
   {
    "address": 26043,
    "type": "line",
-   "text": "Four stored zeros after the eight auxiliary colours used by this single-row weapon picture."
+   "text": "Auxiliary colours 9 to 12 (all zero) of weapon picture 2's array at $65B3. The picture painter at $648E uses only the first eight, but the owned-weapon refresh at $65BF copies all twelve, these into $C784-$C787 and colour RAM $DB84-$DB87."
   },
   {
    "address": 26047,
@@ -13399,12 +13399,12 @@
   {
    "address": 26214,
    "type": "line",
-   "text": "When the message timer at $A0 expires, redraw the selected weapon and its status icon."
+   "text": "When the message duration in $A0 has passed since the tick saved at $026B, clear $A0, redraw the selected weapon's picture in the Using panel (clearing it when unarmed) and draw the USING caption."
   },
   {
    "address": 26247,
    "type": "line",
-   "text": "After the current player pose ends, handle the depletion or forfeit request at $B6 by choosing the falling action cursor."
+   "text": "When $B6 requests depletion or forfeit and the player's action script has ended, set the facing to 3 (or 1 when bit 2 of the facing was set) and start the action script at $5D34."
   },
   {
    "address": 26273,
@@ -13524,7 +13524,7 @@
   {
    "address": 27320,
    "type": "line",
-   "text": "If the opponent has moved at least 32 pixels in the selected X direction, flip its horizontal facing and reissue the side movement action."
+   "text": "If the opponent has moved 32 or more X units from the start X saved at $D1 in its direction of travel, reverse its facing and reissue the sideways action $18. When the actors' summed distance falls below $70, start the approach."
   },
   {
    "address": 27384,
@@ -13544,7 +13544,7 @@
   {
    "address": 27486,
    "type": "line",
-   "text": "Choose a point to approach offset from the player according to the player's facing, then measure the distance from the opponent to that point."
+   "text": "Shift the player's X by 8 according to the player's requested direction $68 (not when it is neutral) and compare it with the opponent's X to choose a side; a shift past the screen edge enters the close state at once. Target the player's X plus or minus the spacing at $6D46 for the variant $72 on that side, measure the opponent's distance to it, and enter the close state when it is under 6."
   },
   {
    "address": 27553,
@@ -13554,7 +13554,7 @@
   {
    "address": 27585,
    "type": "line",
-   "text": "For opponent type $88, bring its X back within 4 to 247 before starting the close-range action."
+   "text": "For opponent type $88, clamp an X below 4 to 4 or above 247 to 247 and then enter the close state. Other types, and a type $88 opponent within range, go on to the long-range test."
   },
   {
    "address": 27613,
@@ -13564,7 +13564,7 @@
   {
    "address": 27712,
    "type": "line",
-   "text": "Compare the direction to the player with the direction to the target point. Rate-limit horizontal reversals and restart the walking action on a facing change."
+   "text": "Compare the direction to the player with the direction to the target point. When they lie on different sides, a random byte below 16 with a vertical gap under 8 enters the close state. Otherwise turn toward the target, allowing a reversal only 20 ticks after the last turn, restart the walking action on a facing change, and set the requested direction."
   },
   {
    "address": 27816,
@@ -13574,12 +13574,12 @@
   {
    "address": 27883,
    "type": "line",
-   "text": "Once in state 8, compare player X and Y with the saved close-range position. Time another decision if the player stays nearby, or restart the approach after movement."
+   "text": "In state 8, compare the player's X and Y with the position saved at $028A/$028B. When the player is within 8 in X and 4 in Y and fewer than three close actions have been made, choose another close action after a delay of 16 to 47 ticks; otherwise restart the approach."
   },
   {
    "address": 27956,
    "type": "line",
-   "text": "When state 9 is active, wait for both the current opponent pose and its extra actor to finish before starting another approach."
+   "text": "In state 9, wait until the opponent's action script has ended and extra actor 1 is idle, then start another approach."
   },
   {
    "address": 27974,
@@ -13589,7 +13589,7 @@
   {
    "address": 27981,
    "type": "line",
-   "text": "Map the eight direction values to the facing adjustment used by the approach decision."
+   "text": "Headings (0 up, 2 right, 4 down, 6 left) indexed by a diagonal facing (1, 3, 5, 7) to give its horizontal part, or by the facing minus one to give its vertical part. The approach at $6C98 stores the result as the opponent's requested direction."
   },
   {
    "address": 27989,
