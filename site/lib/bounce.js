@@ -8,10 +8,12 @@
 // on a second canvas, shrunk in steps and added back enlarged. No dependencies. Exposes
 // NoteBounce (window.NoteBounce on a page; globalThis.NoteBounce in node, for tests).
 //
-//   const view = NoteBounce.create(canvas, { colors })
+//   const view = NoteBounce.create(canvas, { colors, message })
 //     canvas  the canvas to draw on; its CSS size decides the shape, and the view follows it
 //     colors  optional: one CSS hex colour a voice ('#1f5fa8'), as the page's other displays
 //             colour them
+//     message optional: the text on the empty sheet before a tune is chosen, by default
+//             'Choose a tune to start.'
 //   view.score({ rate, voices, loop })   the tune: rate ticks a second, and per voice { notes,
 //             line, level }. notes: each { t, n }, the tick it starts on and its pitch in semitones
 //             (any origin; 0 = C0 in the SID player). line, optional: the voice's pitch at each
@@ -36,7 +38,7 @@
 // Everything drawn is a function of t alone, so a page can seek, pause or loop without telling
 // the view anything but the tick.
 // For a music player, which loads this file from beside its own when it first needs it:
-//   const view = NoteBounce.stage(box, { colors, font })
+//   const view = NoteBounce.stage(box, { colors, font, message })
 //             the view in box, an element of the player's: the canvas sized for the screen and a
 //             Full screen button, drawn again when the box changes size; view.box is box
 //   NoteBounce.voice({ hz, level, start })   one voice of a score, from what a chip with no gate
@@ -125,7 +127,7 @@
     let W = 0, H = 0, dpr = 1, portrait = false;
     let lanes = [], rate = 50, speed = 2, cam = null, last = [0, null];   // last: the tick and options drawn
     let wrap = (t) => t;                             // a tick of a loop to the same place in the repeats held
-    const view = { message: 'Choose a tune to start.', score, draw, redraw: () => view.draw(last[0], last[1]), ballAt, notesOf };
+    const view = { message: o.message || 'Choose a tune to start.', score, draw, redraw: () => view.draw(last[0], last[1]), ballAt, notesOf };
     const cams = { tall: Object.assign({}, CAMS.tall), wide: Object.assign({}, CAMS.wide) };
 
     // ------------------------------------------------------------------ the tune

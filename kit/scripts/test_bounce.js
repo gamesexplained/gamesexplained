@@ -21,7 +21,9 @@
 //   louder or is restarted;
 // - a loop goes on for ever: at any tick, however late, the ball is where it is at the same
 //   place in the first repeat, landing on each note of the repeat, and a voice held on one note
-//   with a line that never settles is ridden all the way.
+//   with a line that never settles is ridden all the way;
+// - the empty sheet asks for a tune, or says what the page gave as its message (a player of
+//   sound effects asks for an effect).
 //   node kit/scripts/test_bounce.js
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -205,6 +207,14 @@ check(s50 === s100 && s50 === '0.10:40 0.40:45 0.60:40 0.84:40',
   const rides = [100.5, 4000.5, 1e6 + 0.5].map((t) => zv.ballAt(0, t));
   check(rides.every((b) => b && b.y === 0 && b.i === 0 && Math.abs(b.lat - rides[0].lat) < 1e-6 && b.loud > 0.5),
     `a note held under a line that jumps every tick is ridden all the way, a million ticks on (${rides.map((b) => b.lat.toFixed(3)).join(', ')} across)`);
+}
+
+// The empty sheet's words: a tune by default, and what the page asks for when it gives a message
+{
+  const tune = NoteBounce.create(stub()).message;
+  const effect = NoteBounce.create(stub(), { message: 'Choose an effect to start.' }).message;
+  check(tune === 'Choose a tune to start.' && effect === 'Choose an effect to start.',
+    `the empty sheet says "${tune}", or "${effect}" when the page gives that message`);
 }
 
 if (fails) { console.log(`${fails} failed`); process.exit(1); }

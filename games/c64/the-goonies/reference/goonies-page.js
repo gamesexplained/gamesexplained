@@ -287,6 +287,7 @@ const GOON = (function () {
     if (!window.C64Sid || !window.GOONMUSIC) { root.textContent = 'This player needs lib/sid.js and reference/goonies-music.js.'; return; }
     let G; try { G = await load(); } catch (e) { root.textContent = e.message; return; }
     C64Sid.mount(root, {
+      message: 'Choose an effect to start.',
       driver: GOONMUSIC.createEffects,
       data: { sounds: Array.from(G.ram.slice(0x9384, 0x93EC)), driver: Array.from(G.ram.slice(0xBA00, 0xD000)), list: EFFECTS.map(e => e[0]) },
       tunes: EFFECTS.map(e => e[1]),
