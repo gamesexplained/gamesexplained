@@ -8,7 +8,7 @@ pulse over 400 cycles is a 1 bit, most significant bit first), which hold each p
 loads, draws each entry of CATALOGUE from them in the colours the game's code sets for it,
 writes reference/graphics/<id>.png and puts the table rows between the CATALOGUE markers of
 graphics.html. The addresses are the same in the disk release, whose listings the Source pages
-show; only City Hall's Bond, its energy gauge figure, its font, two icons and the screen's gauge
+show; only City Hall's Bond, its spare shapes $C2-$CF, its font, two icons and the screen's gauge
 box differ there. Pure Python, no packages.
 """
 import json, os, struct, sys, zlib, html
@@ -257,6 +257,19 @@ def ch_bond_tape(t, base):
     return sheet(frames, 8, back=12)
 
 
+def energy_figures(m):
+    """The outlines and filled figures, then each at half energy as the game builds it."""
+    def two(a):
+        return stack(m, [(a, 1, 0, False, 0, 0), (a + 64, 1, 21, False, 0, 0)])
+    def half(outline, filled):
+        mm = bytearray(m)
+        for y in range(0x7E, 0x7E - 21 * 3, -1):        # 21 rows from the bottom up
+            mm[outline + y] = m[filled + y]
+        return stack(mm, [(outline, 1, 0, False, 0, 0), (outline + 64, 1, 21, False, 0, 0)])
+    return sheet([two(0x8999), two(0x8A19), half(0x8A19, 0x8999),
+                  two(0x8A99), two(0x8B19), half(0x8B19, 0x8A99)], 6, back=12)
+
+
 def mine_bond(m, index, n=1):
     """Bond in the mine: layers 0-2 overlaid (0 on top) in cyan, brown and light red, the legs
     (layer 3) in cyan below; each layer holds 35 shapes from $5800, $58C0, $6980, $7240."""
@@ -433,13 +446,10 @@ def catalogue():
     add("city-hall", "ch-bond-still", "Bond standing", 0x3000, 0x307F,
         "Shapes $C0 and $C1, in the same colours.",
         lambda m: sheet([stack(m, [(0x3000, 0, 0, True, 10, 1), (0x3040, 0, 21, False, 0, 0)])], 1, back=12))
-    add("city-hall", "ch-gauge-figure", "Energy gauge figure", 0x3080, 0x33FF,
-        "Shapes $C2-$CF, seven pairs of sprites (the upper one multicolour, the legs hi-res), white with light red: the figure on sprites 4 and 5 that shows Bond's energy.",
+    add("city-hall", "ch-unused-c2", "Unused sprite shapes", 0x3080, 0x33FF,
+        "Shapes $C2-$CF: seven pairs of an upper and a lower half of Bond, the leftovers of an earlier set; no code points a sprite at them.",
         lambda m: sheet([stack(m, [(0x3080 + i * 128, 1, 0, True, 10, 1), (0x30C0 + i * 128, 1, 21, False, 0, 0)])
                          for i in range(7)], 7, back=12))
-    add("city-hall", "ch-figure", "Unused Bond figure", 0x3400, 0x347F,
-        "Shapes $D0 and $D1, a filled figure of Bond that sprites 4 and 5 point at when a game starts and no frame of play shows.",
-        lambda m: sheet([stack(m, [(0x3400, 8, 0, False, 0, 0), (0x3440, 8, 21, False, 0, 0)])], 1, back=12))
     add("city-hall", "ch-font", "Screen characters", 0x3800, 0x3A7F,
         "Characters $00-$4F: the frame and panel pieces, A-Z at $1A-$33, digits, the building's window ($19) and fire ($3E) characters, the thermometer and menu edges.",
         lambda m: charset(m, 0x3800, 80, fg=1, bg=6), 2)
@@ -493,9 +503,9 @@ def catalogue():
     add("city-hall", "ch-code-holder", "Empty code holder", 0x1210, 0x122F,
         "The code holder's icon at the start of a game (multicolour frame), copied to $4860; each code number found is ORed into it.",
         lambda m: ch_icons(m, [(0x1210, 8, True)]), 3)
-    add("city-hall", "ch-old-figures", "Unused Bond and Stacey figures", 0x8A19, 0x8B98,
-        "Three two-sprite figures nothing reads: Bond in outline, Stacey filled, Stacey in outline.",
-        lambda m: sheet([stack(m, [(a, 0, 0, False, 0, 0), (a + 64, 0, 21, False, 0, 0)]) for a in (0x8A19, 0x8A99, 0x8B19)], 3, back=12))
+    add("city-hall", "ch-energy-figures", "Energy figures", 0x8999, 0x8B98,
+        "Bond filled ($8999) and in outline ($8A19), Stacey filled ($8A99) and in outline ($8B19), two sprites each, white. As energy changes the game copies the outline into shapes $D0-$D3 ($3400-$34FF), which sprites 4-7 show, and fills it from the feet up, one row for each point of energy (Bond's at $1B5B, Stacey's at $1B5C; hers only while she is in the room). Last in each set: the figure at half energy.",
+        energy_figures, 3)
     add("city-hall", "ch-screen", "Room screen", 0x8D20, 0x94EF,
         "1000 screen codes ($8D20-$9107) and 1000 colours ($9108-$94EF); the game copies rows 0-18. The room view is a canvas of characters $50-$BF, empty here until a room is drawn. The filled box at the bottom right is where the energy gauge stands.",
         lambda m: text_screen(m, 0x8D20, 0x9108, 19, 0x3800, 6, mc=True, c1=3, c2=2), 2)

@@ -121,8 +121,9 @@ blocks (pilot $61, sync $DE, a pulse over 400 cycles a 1 bit; the kit's
 `tap.py` takes them for a page format and misreads them) and compared
 with the disk's listings byte for byte: every graphic sits at the same
 address with the same bytes except City Hall's Bond ($2000-$307F), the
-shapes $C2-$CF (the disk's detail overlay and menu shapes, the
-cassette's energy gauge figure), the font, the torch, the full bucket
+shapes $C2-$CF (the disk's detail overlay and menu shapes; unused
+on the cassette, whose energy figures are built from $8999-$8B98 into
+shapes $D0-$D3 at $3400), the font, the torch, the full bucket
 and the screen's gauge box. Colours come from the code that sets them
 (the `LDA #`/`STA $D0xx` pairs and the routines' comments); where a
 colour comes per cell from a table, the sheet picks one and says so.
