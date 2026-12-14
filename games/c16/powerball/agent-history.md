@@ -100,3 +100,18 @@ What was left, and why:
   loader details, kept off the pages.
 - What follows the tenth level: not traced; in `TODO.md`.
 - The banner went when the tier was set.
+
+## 14 December 2026, Opus 5.5: Skip to the tunnel
+
+Aaron asked for a skip on the Play tab to the place with the tunnel. A
+poke that starts the map part way into level 9 would also have to move
+`level_cols`, which `scroll_in_screen` zeroes at every level's start, so
+the skip plays the level instead. A search held the stick from one
+bounce to the next and searched depth first on the game's own code,
+from saved states of the kit's C16. A beam that kept the furthest states
+stalled where a meanie drops in as the screen scrolls; the depth-first
+search with states met before skipped got past it in seconds. A first
+target, level_cols 232, left the ball on the platform before the
+staircase, where right held stops it against the second step at 236, not
+in the tunnel's mouth; the run now ends at 239.
+

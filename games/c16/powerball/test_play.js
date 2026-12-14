@@ -18,6 +18,8 @@
 //   the map has moved on, as on the C16, down carries on from there, and 3, W, A and E held together
 //   turn the game's cheat on and the border red; with the page's Unlimited balls poke no ball is
 //   taken;
+// - Skip to the tunnel plays its run to the tunnel at level 9's end as the C16 plays the same
+//   stick, with no ball lost, and right held then keeps the ball there on both;
 // - played at random for a minute, the clock keeps to the frames.
 // No frame throws.
 //   node games/c16/powerball/test_play.js
@@ -192,6 +194,42 @@ first('level 9 with Unlimited balls: the first pass');
 run(1500, RIGHT_FIRE);
 if (rt.M[Z.lives] !== 4 || m.ram[Z.lives] !== 4 || gameOver(rt.M)) fail('with Unlimited balls, ' + rt.M[Z.lives] + ' spare balls on the page after 1500 frames, ' + m.ram[Z.lives] + ' on the C16');
 else console.log('Unlimited balls: 4 spare balls after 1500 frames of right and fire on level 9');
+
+// Skip to the tunnel: the page's run on a machine made for level 9, and the C16 given the stick
+// from the same run, counting its own bounces: the same frame at the end, the same play screen,
+// ball and time, the score within two points, and no ball lost, with the ball at the tunnel; then
+// right held keeps it there on both, short of the level's end
+both(9);
+{
+  const { TUNNEL, STICK } = PowerLevels;
+  let sk = null;
+  try { sk = PowerLevels.skip(rt); } catch (e) { threw = e; fail('Skip to the tunnel: ' + e.message); }
+  let k = 0, prev = m.ram[Z.ball_dy], n = 0;
+  while (!(m.ram[Z.level_cols] >= TUNNEL.until && m.ram[Z.level_cols] < 0xF3) && n < 4000) {
+    m.joy = STICK[+TUNNEL.run[Math.min(k, TUNNEL.run.length - 1)]];
+    m.runFrames(1); n++;
+    const dy = m.ram[Z.ball_dy];
+    if (!(prev & 0x80) && (dy & 0x80)) k++;
+    prev = dy;
+  }
+  // the score is counted in the main loop's pass, which the page's clock may put either side of a
+  // frame's end, so it may be a point or two behind or ahead
+  const score = M => +String.fromCharCode(...M.slice(T.score_digits, T.score_digits + 10));
+  const state = M => [Z.level_cols, Z.ball_col, Z.ball_row, Z.ball_x_shift, Z.ball_y_shift, Z.lives].map(a => M[a]).join() + '|' +
+    String.fromCharCode(...M.slice(T.score_digits, T.score_digits + 10)) + '|' + String.fromCharCode(...M.slice(T.timer_digits, T.timer_digits + 3));
+  if (sk) {
+    if (Math.abs(sk.frames - n) > 2) fail('Skip to the tunnel took ' + sk.frames + ' frames, the C16 ' + n);
+    else if (state(rt.M).replace(/\|\d+\|/, '|') !== state(m.ram).replace(/\|\d+\|/, '|') ||
+      Math.abs(score(rt.M) - score(m.ram)) > 2) fail('Skip to the tunnel ends at ' + state(rt.M) + ', the C16 at ' + state(m.ram));
+    else if (rt.M[Z.lives] !== 4 || rt.M[Z.level_cols] < TUNNEL.until) fail('Skip to the tunnel: level_cols ' + rt.M[Z.level_cols] + ', ' + rt.M[Z.lives] + ' spare balls');
+    else if (screen(rt.M) !== screen(m.ram)) fail('Skip to the tunnel: the play screen differs from the C16\'s');
+    else console.log('Skip to the tunnel: ' + sk.frames + ' frames, the C16 ' + n + '; level_cols, the ball, spare balls, score and time ' + state(rt.M));
+    run(200, RIGHT);
+    const at = M => M[Z.level_cols] + ',' + M[Z.ball_col];
+    if (at(rt.M) !== '239,26' || at(m.ram) !== '239,26' || rt.M[Z.lives] !== 4) fail('right held at the tunnel: level_cols and the ball\'s column ' + at(rt.M) + ' on the page, ' + at(m.ram) + ' on the C16');
+    else console.log('right held at the tunnel for 200 frames: the ball stays at column 26 with 239 of the level\'s 243 columns scrolled, on both');
+  }
+}
 
 // a minute at random: the passes against the C16's, and the clock against the frames
 {

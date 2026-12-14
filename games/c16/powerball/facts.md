@@ -308,6 +308,14 @@ fitted on sessions 1 to 6, 8 and 9, which it matches within 1.4% to
 3.1% of the C16's frames; session 7, left out of the fit, is within
 1.41%. `test_play.js` holds the published page to the game.
 
+The tab's Skip to the tunnel plays level 9 from its start with a
+recorded stick, one setting for each bounce, until `level_cols` reaches
+239 with the ball at the tunnel's mouth: 110 bounces, 2,976 frames, no
+ball lost, 42 units of time left. `port/scripts/tunnel-run.js` found the
+run on the game's own code on the kit's C16. Given the same stick, the
+C16 reaches the same frame, play screen, ball and time, and right held
+then keeps the ball at the mouth on both (`test_play.js`).
+
 ## Live tests
 
 All in plus4emu 1.2.11 from `work/entry.p4emu`, with the scripts kept in
