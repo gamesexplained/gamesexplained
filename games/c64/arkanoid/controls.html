@@ -85,31 +85,31 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
     <p class="cap">The menu with the joystick chosen, in an emulator.</p></figure>
   <div class="scroll"><table>
     <tr><th>Key</th><th>Where</th><th>Effect</th></tr>
-    <tr><td>N, J, K, P</td><td>menu</td><td>the device: Neos mouse, joystick, keyboard or paddles (<code>input_device</code>, <code>$093F</code>)</td></tr>
-    <tr><td>1, 2</td><td>menu</td><td>one or two players, taking turns (<code>$0939</code>)</td></tr>
-    <tr><td>D</td><td>menu</td><td>one device or two: with two, player 2 uses port 2 (<code>two_devices</code>, <code>$0940</code>)</td></tr>
-    <tr><td>Fire</td><td>menu</td><td>starts the game when it is let go, not when it is pressed (<code>menu_keys</code>, <code>$B59C</code>)</td></tr>
+    <tr><td>N, J, K, P</td><td>menu</td><td>the device: Neos mouse, joystick, keyboard or paddles (<code>input_device</code>)</td></tr>
+    <tr><td>1, 2</td><td>menu</td><td>one or two players, taking turns (<code>players_left</code>)</td></tr>
+    <tr><td>D</td><td>menu</td><td>one device or two: with two, player 2 uses port 2 (<code>two_devices</code>)</td></tr>
+    <tr><td>Fire</td><td>menu</td><td>starts the game when it is let go, not when it is pressed (<code>menu_keys</code>)</td></tr>
     <tr><td>Fire, a joystick direction, or a key of keyboard row 7</td><td>title</td><td>goes to the menu (<code>$B4E3</code>)</td></tr>
     <tr><td>The same</td><td>attract mode</td><td>back to the title (<code>$956B</code>-<code>$957C</code>)</td></tr>
   </table></div>
-  <p>The menu reads its keys by their places in the keyboard matrix (<code>menu_key_codes</code>, <code>$B5BD</code>), through one routine that tests a single key (<code>key_held</code>, <code>$0832</code>). A key counts once, when it changes from the last one held, so holding D does not flip the setting back and forth. While no key is down, the menu runs the chosen device's reader, the same one play uses, and waits for its fire button to be pressed and let go.</p>
+  <p>The menu reads its keys by their places in the keyboard matrix (<code>menu_key_codes</code>), through one routine that tests a single key (<code>key_held</code>). A key counts once, when it changes from the last one held, so holding D does not flip the setting back and forth. While no key is down, the menu runs the chosen device's reader, the same one play uses, and waits for its fire button to be pressed and let go.</p>
   <p>The title and the attract mode are left by anything on the row the game keeps selected, keyboard row 7, which holds SPACE, RUN/STOP, Q, 1, 2, CTRL, ← and the Commodore key, or by any line of either joystick port: the game reads both ports and ANDs them (<code>$956B</code>-<code>$9573</code>).</p>
 </section>
 
 <section id="devices">
   <p class="fig">02 · Four devices</p>
   <h2 class="t">One reader for each device</h2>
-  <p class="lede">Each frame the game jumps to the chosen device's reader through a table (<code>read_input_device</code>, <code>$FC9F</code>), in the menu's order: N, J, K, P.</p>
+  <p class="lede">Each frame the game jumps to the chosen device's reader through a table (<code>read_input_device</code>), in the menu's order: N, J, K, P.</p>
   <div class="scroll"><table>
     <tr><th>Device</th><th>Moves the Vaus</th><th>Fire</th></tr>
-    <tr><td>Joystick (<code>read_joystick</code>, <code>$FDA2</code>)</td><td>port 1, or port 2 for player 2 with two devices; left and right only, a step that grows with the ball's speed</td><td>the stick's button</td></tr>
-    <tr><td>Keyboard (<code>read_keyboard</code>, <code>$FD7B</code>)</td><td>left SHIFT left, right SHIFT right, the same steps as the joystick</td><td>SPACE, or fire on a joystick in port 1</td></tr>
-    <tr><td>Paddles (<code>read_paddle</code>, <code>$FE09</code>)</td><td>the paddle's position, read from the sound chip (<code>$D419</code> for player 1, <code>$D41A</code> for player 2)</td><td>the paddle's button (<code>$DC01</code> bit 2 or 3)</td></tr>
-    <tr><td>Neos mouse (<code>read_neos_mouse</code>, <code>$FE43</code>)</td><td>its movement, read as four 4-bit pieces through the port</td><td>the button, when <code>$D419</code> reads <code>$FF</code></td></tr>
+    <tr><td>Joystick (<code>read_joystick</code>)</td><td>port 1, or port 2 for player 2 with two devices; left and right only, a step that grows with the ball's speed</td><td>the stick's button</td></tr>
+    <tr><td>Keyboard (<code>read_keyboard</code>)</td><td>left SHIFT left, right SHIFT right, the same steps as the joystick</td><td>SPACE, or fire on a joystick in port 1</td></tr>
+    <tr><td>Paddles (<code>read_paddle</code>)</td><td>the paddle's position, read from the sound chip (<code>$D419</code> for player 1, <code>$D41A</code> for player 2)</td><td>the paddle's button (<code>$DC01</code> bit 2 or 3)</td></tr>
+    <tr><td>Neos mouse (<code>read_neos_mouse</code>)</td><td>its movement, read as four 4-bit pieces through the port</td><td>the button, when <code>$D419</code> reads <code>$FF</code></td></tr>
   </table></div>
-  <p>The joystick in port 1 is unusual: most games read port 2. Player 1's joystick and mouse are read on port 1, and with one device both players share it. Up and down are read and ignored. Pressing left and right together leaves the Vaus where it is (<code>joystick_step</code>, <code>$FDBF</code>).</p>
-  <p>The keyboard is the joystick by another route. <code>read_keyboard</code> turns the two SHIFT keys into the joystick's left and right bits (<code>$0203</code>) and hands them to the same step routine. Its fire is bit 4 of port 1, which is both SPACE and a joystick's fire, so a stick in port 1 can fire for the keyboard player.</p>
-  <p>Whatever the device, <code>place_vaus</code> (<code>$FCEE</code>) then keeps the Vaus between the walls, its left edge at X <code>$20</code> or more and its right edge below <code>$DB</code>, and reaching the right-hand limit is what lets it through an open Break exit (<code>$023E</code>).</p>
+  <p>The joystick in port 1 is unusual: most games read port 2. Player 1's joystick and mouse are read on port 1, and with one device both players share it. Up and down are read and ignored. Pressing left and right together leaves the Vaus where it is (<code>joystick_step</code>).</p>
+  <p>The keyboard is the joystick by another route. <code>read_keyboard</code> turns the two SHIFT keys into the joystick's left and right bits (<code>ctrl_bits</code>) and hands them to the same step routine. Its fire is bit 4 of port 1, which is both SPACE and a joystick's fire, so a stick in port 1 can fire for the keyboard player.</p>
+  <p>Whatever the device, <code>place_vaus</code> then keeps the Vaus between the walls, its left edge at X <code>$20</code> or more and its right edge below <code>$DB</code>, and reaching the right-hand limit is what lets it through an open Break exit (<code>vaus_at_wall</code>).</p>
 </section>
 
 <section id="speed">
@@ -119,7 +119,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
   <div class="plate">
     <div class="row"><label class="lab" for="ct-speed">Ball speed</label><input type="range" id="ct-speed" min="1" max="11" value="2"><span class="lab" id="ct-speed-v"></span></div>
     <div class="spd" id="ct-out"></div>
-    <p class="cap"><b>How many frames each device takes to move the Vaus 100 pixels</b>, at fifty frames a second. The joystick's step is 2 × (speed + 1) pixels a frame (<code>joystick_step</code>, <code>$FDBF</code>, from <code>ball_speed</code>, <code>$023A</code>). The paddle's new centre is (255 − reading + old centre) / 2, rounded down (<code>read_paddle</code>, <code>$FE09</code>), counted here until the Vaus is within a pixel of the target. A life starts at speed 2; the S capsule takes one off, the D capsule adds one, and the speed rises as the round goes on, up to 11 (<code>$ADE7</code>).</p>
+    <p class="cap"><b>How many frames each device takes to move the Vaus 100 pixels</b>, at fifty frames a second. The joystick's step is 2 × (speed + 1) pixels a frame (<code>joystick_step</code>, from <code>ball_speed</code>). The paddle's new centre is (255 − reading + old centre) / 2, rounded down (<code>read_paddle</code>), counted here until the Vaus is within a pixel of the target. A life starts at speed 2; the S capsule takes one off, the D capsule adds one, and the speed rises as the round goes on, up to 11 (<code>$ADE7</code>).</p>
   </div>
   <p>At the start of a life the stick moves the Vaus 6 pixels a frame, and late in a long round 24, so fine aiming gets harder as the ball gets faster. The paddle has no such limit: it covers most of a move in the first few frames whatever the ball is doing. Players on Lemon64 say the game is much better with paddles (<a href="index.html#reception">Reception</a>). How the Vaus sends the ball back once it gets there is on the <a href="mechanics.html">How it works</a> tab.</p>
 </section>
@@ -127,8 +127,8 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <section id="mouse">
   <p class="fig">04 · The Neos mouse</p>
   <h2 class="t">Bug: the mouse reader loses track of its port</h2>
-  <p>The Neos mouse sends its movement four bits at a time. The game sets bit 4 of the mouse's port to an output and toggles it between reads, with short delays between (<code>delay_y</code>, <code>$FEC9</code>), to collect the high and low halves of the X movement and then of the Y movement. Part way through, a <code>TAX</code> at <code>$FE86</code> puts the X movement in the register that held the port's number. The reads and writes after it, <code>$DC00</code>,X, then reach the CIA 1 register the movement happens to pick rather than the mouse's port. This was traced in the code and not tried with a mouse: the emulator's Neos mouse was not used.</p>
-  <p>An older copy of the same reader, left in memory and never run, reads port 2 only, by its fixed addresses, and does not have the bug (<code>old_build_mouse</code>, <code>$BEDF</code>).</p>
+  <p>The Neos mouse sends its movement four bits at a time. The game sets bit 4 of the mouse's port to an output and toggles it between reads, with short delays between (<code>delay_y</code>), to collect the high and low halves of the X movement and then of the Y movement. Part way through, a <code>TAX</code> at <code>$FE86</code> puts the X movement in the register that held the port's number. The reads and writes after it, <code>$DC00</code>,X, then reach the CIA 1 register the movement happens to pick rather than the mouse's port. This was traced in the code and not tried with a mouse: the emulator's Neos mouse was not used.</p>
+  <p>An older copy of the same reader, left in memory and never run, reads port 2 only, by its fixed addresses, and does not have the bug (<code>old_build_mouse</code>).</p>
 </section>
 
 </main>

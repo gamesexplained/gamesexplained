@@ -71,7 +71,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <figure><img src="reference/title.png" alt="The title screen: a wooden sign reading Welcome to KANE"><figcaption>The title screen.</figcaption></figure>
     <figure><img src="reference/stage2-ride.png" alt="The Marshall on a white horse riding through a desert with cacti"><figcaption>The ride to Kane, the second stage.</figcaption></figure>
   </div>
-  <p>The game reads a joystick in port 2. On a ride, F1 starts the ride again with no token lost. The RESTORE key does nothing: the game points the address that RESTORE jumps to at an instruction that only returns (<code>nmi_ignore</code>, <code>$3162</code>).</p>
+  <p>The game reads a joystick in port 2. On a ride, F1 starts the ride again with no token lost. The RESTORE key does nothing: the game points the address that RESTORE jumps to at an instruction that only returns (<code>nmi_ignore</code>).</p>
 </section>
 
 <section>
@@ -79,9 +79,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Music: the William Tell Overture</h2>
   <p class="lede">The game has one tune, the finale of Rossini's William Tell Overture, its trumpet call and then the galop. The tune plays on the title screen and on the ride to Kane, and again at the end of the game, slowing down as it goes.</p>
   <div class="plate"><div id="kn-sid"></div>
-  <p class="cap">The page runs the game's own music player, <code>music_step</code> at <code>$9492</code>, with its code and tables from the listing, once a frame, as the game's raster interrupt calls it. A raster interrupt is a routine the video chip starts when it reaches a chosen line of the screen. The filter is on, with the cutoff curve of one 6581 chip, since the game sets the filter for this tune (<code>$96A8</code>).</p></div>
+  <p class="cap">The page runs the game's own music player, <code>music_step</code> at <code>$9492</code>, with its code and tables from the listing, once a frame, as the game's raster interrupt calls it. A raster interrupt is a routine the video chip starts when it reaches a chosen line of the screen. The filter is on, with the cutoff curve of one 6581 chip, since the game sets the filter for this tune (<code>filter_setup</code>).</p></div>
   <p>Each voice reads two bytes an event. The first byte's top two bits pick one of three instruments and its low six bits give the note's length in steps. The second byte is the note, 0 for a rest. A step is six frames (<code>tempo</code>, <code>$9640</code>), so a note of length one lasts about an eighth of a second. The gate is turned off two frames before a note ends, which gives each note a short gap and the galop its bounce. When voice 1 reaches <code>$9A3C</code> the tune starts again.</p>
-  <p>At the end of the game the tune should slow at nine places, listed in <code>tune_slowdowns</code> (<code>$8E5D</code>). It slows at two: the ending's button above plays it as the game does, and <a href="discoveries.html">Discoveries</a> says why.</p>
+  <p>At the end of the game the tune should slow at nine places, listed in <code>tune_slowdowns</code>. It slows at two: the ending's button above plays it as the game does, and <a href="discoveries.html">Discoveries</a> says why.</p>
 </section>
 
 <section>
@@ -89,8 +89,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Sound: the effects</h2>
   <p class="lede">The canyon's drum, the arrow's whistle, the two kinds of gunshot and the train's hoofbeats are short routines that set the sound chip once a frame.</p>
   <div class="plate"><div id="kn-sfx"></div>
-  <p class="cap">The page runs each effect's own routine from the listing once a frame, as <code>play_effects</code> (<code>$91E7</code>) and <code>play_music</code> (<code>$9475</code>) call them, after setting the bytes the game sets when the effect starts. The drum is a low note: laptop and phone speakers play it quietly.</p></div>
-  <p>Each effect has a bit in <code>effects</code> (<code>$23</code>): bit 7 the Marshall's shot, bit 6 a gunman's, bit 5 the whistle, bit 4 the drum. The shots and the whistle clear their own bit when they end. The drum's bit stays set until the stage ends, so the drum beats for the whole canyon, every fifteen frames, a high note on one beat in four. The hoofbeats belong to the train. They are noise on all three voices, struck once a period that starts at 20 frames and shortens by a frame at each beat, so the train speeds up as the gallop does (<code>hoof_sound</code>, <code>$96FF</code>).</p>
+  <p class="cap">The page runs each effect's own routine from the listing once a frame, as <code>play_effects</code> and <code>play_music</code> call them, after setting the bytes the game sets when the effect starts. The drum is a low note: laptop and phone speakers play it quietly.</p></div>
+  <p>Each effect has a bit in <code>effects</code> (<code>$23</code>): bit 7 the Marshall's shot, bit 6 a gunman's, bit 5 the whistle, bit 4 the drum. The shots and the whistle clear their own bit when they end. The drum's bit stays set until the stage ends, so the drum beats for the whole canyon, every fifteen frames, a high note on one beat in four. The hoofbeats belong to the train. They are noise on all three voices, struck once a period that starts at 20 frames and shortens by a frame at each beat, so the train speeds up as the gallop does (<code>hoof_sound</code>).</p>
 </section>
 
 <section>
@@ -104,7 +104,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">The page runs the game's own sample player, with a model of the timer it waits on, and turns each bit into a level: voice 1 held high, or low, scaled by the volume. The interrupts that still run during a sample would delay a bit here and there; the page leaves them out.</p>
   </div>
   <p>The player turns voice 1 into a switch. It sets the voice to a pulse wave of width <code>$FFF</code> with a frequency of 0, so the oscillator never moves and the output sits low. Setting the voice's test bit forces the output high. Each bit of the sample sets or clears the test bit (<code>$93E9</code>, <code>$93F0</code>), and CIA 2's timer A times the bits. The stream comes in blocks of a volume byte and sixteen bytes of bits, so the volume can change every 128 bits.</p>
-  <p>Three of the cries are one recording, the hit sample at <code>$F3F0</code>, played at three speeds and three volumes: <code>sample_rate</code> (<code>$9449</code>) sets the length of a bit and <code>sample_volume</code> (<code>$9448</code>) is taken off each block's volume. A duck's cry is the same sound as the Marshall's death, played in about half the time and quieter.</p>
+  <p>Three of the cries are one recording, the hit sample at <code>$F3F0</code>, played at three speeds and three volumes: <code>sample_rate</code> sets the length of a bit and <code>sample_volume</code> is taken off each block's volume. A duck's cry is the same sound as the Marshall's death, played in about half the time and quieter.</p>
 </section>
 
 <section>
@@ -117,7 +117,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="kn-out" id="kn-band-out"></p>
     <p class="cap">Drawn by the site's C64 library from one whole frame: the memory as the frame began and every write to the video chip, with the line and cycle it happened on.</p>
   </div>
-  <p>The interrupts are a chain. Each handler sets the line of the next and puts the next handler's address in the interrupt vector (<code>$0314</code>), and the last one, <code>irq_ride_control</code> on line <code>$AF</code>, points back at the first. The top handler shows a screen of characters at <code>$4000</code> drawn from the ride's character set at <code data-part="">$7800</code>. Two lower down make the band of ground multicolour and change its colours. One at line <code>$9A</code> reuses all eight sprites, stretched to double width, as a black strip across the seam where the picture changes to the status lines. The handlers also do the ride's work, which is why the game's own loop can run without waiting for a frame: <code>irq_ride_control</code> reads the stick and scrolls the band, and the top handler counts the clock down.</p>
+  <p>The interrupts are a chain. Each handler sets the line of the next and puts the next handler's address in the interrupt vector (<code>irq_vector</code>), and the last one, <code>irq_ride_control</code> on line <code>$AF</code>, points back at the first. The top handler shows a screen of characters at <code>$4000</code> drawn from the ride's character set at <code data-part="">$7800</code>. Two lower down make the band of ground multicolour and change its colours. One at line <code>$9A</code> reuses all eight sprites, stretched to double width, as a black strip across the seam where the picture changes to the status lines. The handlers also do the ride's work, which is why the game's own loop can run without waiting for a frame: <code>irq_ride_control</code> reads the stick and scrolls the band, and the top handler counts the clock down.</p>
 </section>
 
 <section>
@@ -130,7 +130,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="kn-out" id="kn-pic-out"></p>
     <p class="cap">Drawn with the page's port of the game's three unpacking routines, from the packed bytes in the listing, at the pace the game's own routine runs.</p>
   </div>
-  <p>A picture is a multicolour bitmap of 8,000 bytes, 1,000 bytes of screen colours and 1,000 colours for colour memory, 9,500 bytes in all once two colours share a byte. The game keeps four, and keeps each packed in three streams. <code>unpack_bitmap</code> (<code>$0D84</code>) copies a byte as it is, unless the byte is <code>$00</code>, <code>$55</code>, <code>$AA</code> or <code>$FF</code>, the four bytes whose four pixels are all one colour; one of those is followed by a count of how many times to write it. <code>unpack_runs</code> (<code>$0DFB</code>) reads pairs of a count and a value, for the colours. After each byte of the bitmap the game waits a little (<code>short_delay</code>, <code>$0E31</code>), and that pause is what makes the drawing visible.</p>
+  <p>A picture is a multicolour bitmap of 8,000 bytes, 1,000 bytes of screen colours and 1,000 colours for colour memory, 9,500 bytes in all once two colours share a byte. The game keeps four, and keeps each packed in three streams. <code>unpack_bitmap</code> copies a byte as it is, unless the byte is <code>$00</code>, <code>$55</code>, <code>$AA</code> or <code>$FF</code>, the four bytes whose four pixels are all one colour; one of those is followed by a count of how many times to write it. <code>unpack_runs</code> reads pairs of a count and a value, for the colours. After each byte of the bitmap the game waits a little (<code>short_delay</code>), and that pause is what makes the drawing visible.</p>
   <table class="kn-tbl" id="kn-pic-tbl"><thead><tr><th>Picture</th><th>Bitmap</th><th>Screen colours</th><th>Colour memory</th><th>Packed</th><th>Unpacked</th></tr></thead><tbody></tbody></table>
   <p>The streams lie under the machine's ROMs and its input and output chips, where the processor cannot normally see. The routines switch them all out of the way (<code>cpu_port</code>, <code>$01</code>, set to 0) for each byte they read. Every picture is drawn on the <a href="levels.html">Levels</a> tab.</p>
 </section>
@@ -145,11 +145,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="kn-range"><span>start</span><input type="range" id="kn-course-pos" min="0" max="360" value="0" aria-label="Position along the course"><span id="kn-course-at">0.00 miles</span></div>
     <canvas id="kn-strip" class="kn-cv" width="800" height="10" style="margin-top:10px"></canvas>
     <p class="kn-out" id="kn-course-out"></p>
-    <p class="cap">The strip is built by the page's port of <code>build_ride_screen</code> (<code>$2D08</code>) from the placement lists in the listing, and drawn with the ride's character set and the colours its raster handlers set. A test beside this page builds both courses on the game's own code and compares them byte for byte.</p>
+    <p class="cap">The strip is built by the page's port of <code>build_ride_screen</code> from the placement lists in the listing, and drawn with the ride's character set and the colours its raster handlers set. A test beside this page builds both courses on the game's own code and compares them byte for byte.</p>
   </div>
-  <p>The obstacles are nine blocks of five by five characters (<code>ride_objects</code>, <code>$0EC2</code>). A placement list gives pairs of a step along the strip and an object number: ride 1's is at <code>$0B00</code> and the train's at <code>$0B70</code>. <code>place_object</code> (<code>$2F7B</code>) copies each object's five rows into the strip, whose rows are 400 bytes apart.</p>
-  <p>While the horse moves, <code>irq_ride_control</code> scrolls the band by the horse's speed, and <code>copy_map_window</code> (<code>$301B</code>) copies the next forty characters when it has moved a whole one. A character is 0.01 mile, so the ride's 4.00 miles are the strip's 400 characters. The <a href="levels.html">Levels</a> tab draws both strips whole.</p>
-  <p>The horse falls when sprites 5, 6 or 7, its legs, touch the band's characters (<code>irq_ride_sprites</code>, <code>$2980</code>). The video chip reports that touch itself, in its sprite-to-background collision register.</p>
+  <p>The obstacles are nine blocks of five by five characters (<code>ride_objects</code>). A placement list gives pairs of a step along the strip and an object number: ride 1's is at <code>$0B00</code> and the train's at <code>$0B70</code>. <code>place_object</code> copies each object's five rows into the strip, whose rows are 400 bytes apart.</p>
+  <p>While the horse moves, <code>irq_ride_control</code> scrolls the band by the horse's speed, and <code>copy_map_window</code> copies the next forty characters when it has moved a whole one. A character is 0.01 mile, so the ride's 4.00 miles are the strip's 400 characters. The <a href="levels.html">Levels</a> tab draws both strips whole.</p>
+  <p>The horse falls when sprites 5, 6 or 7, its legs, touch the band's characters (<code>irq_ride_sprites</code>). The video chip reports that touch itself, in its sprite-to-background collision register.</p>
 </section>
 
 <section>
@@ -162,7 +162,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="kn-out" id="kn-town-out"></p>
     <p class="cap">The town is drawn from the listing as the game unpacks it, and each place from the table at <code>$9169</code>: its x (whose lowest bit doubles as the ninth bit of the sprite's position), its y, and its kind. Each box is where the gunman's figure is drawn inside his sprite.</p>
   </div>
-  <p>Four sprites, 3 to 6, carry the gunmen. Every fifth pass of the shoot-out's loop, <code>gunmen_appear</code> (<code>$3E77</code>) counts down a delay for each free sprite, and gives it a place when the delay runs out. <code>gunmen_appear</code> picks the place at random by mixing CIA 1's timer with the raster line, the line the video chip is drawing. A gunman is tiny, eight pixels wide and five to eleven lines tall, and the game draws him into his sprite a row at a time as he comes out (<code>gunman_step</code>, <code>$8810</code>). He waits seven steps, fires once at the gunmen's aim, and goes back the way he came. The <a href="graphics.html">Graphics</a> tab runs the shoot-out itself, gunmen and all, on the 6502.</p>
+  <p>Four sprites, 3 to 6, carry the gunmen. Every fifth pass of the shoot-out's loop, <code>gunmen_appear</code> counts down a delay for each free sprite, and gives it a place when the delay runs out. <code>gunmen_appear</code> picks the place at random by mixing CIA 1's timer with the raster line, the line the video chip is drawing. A gunman is tiny, eight pixels wide and five to eleven lines tall, and the game draws him into his sprite a row at a time as he comes out (<code>gunman_step</code>). He waits seven steps, fires once at the gunmen's aim, and goes back the way he came. The <a href="graphics.html">Graphics</a> tab runs the shoot-out itself, gunmen and all, on the 6502.</p>
   <p>The check that a place is free reads the wrong byte, so two gunmen can share a place. <a href="discoveries.html">Discoveries</a> has the details.</p>
 </section>
 
@@ -648,7 +648,7 @@ function soundWidgets(ram) {
   const mem = KANE_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
   const rows = [{ k: 'Tempo', f: (v) => v.tempo === undefined ? '' : String(v.tempo) }];
   C64Sid.mount($('kn-sid'), { driver: createDriver, data: { mem, tunes: KANE_TUNES, step: KANE_STEP }, tunes: KANE_TUNES.map((t) => t.name), rows, filter: '6581' });
-  C64Sid.mount($('kn-sfx'), { driver: createDriver, data: { mem, tunes: KANE_EFFECTS, step: KANE_STEP }, tunes: KANE_EFFECTS.map((t) => t.name), rows: [] });
+  C64Sid.mount($('kn-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: KANE_EFFECTS, step: KANE_STEP }, tunes: KANE_EFFECTS.map((t) => t.name), rows: [] });
 }
 
 // ---- 09 the samples

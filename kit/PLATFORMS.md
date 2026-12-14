@@ -93,8 +93,8 @@ the core skills say about the processor's idioms is in
 `kit/skills/cpu/<processor>/`. The Spectrum's `cpu.py`
 re-exports `z80.py`, which moves to `kit/cpu/` when a second Z80 machine
 arrives, and adds `basic.py`, the machine's BASIC as the ROM keeps it. Two pieces are still the C64's: `site/lib/memmap.js`
-is one drawing for every machine but `kit/template/index.html` still names
-its colour tokens after the C64.
+is one drawing for every machine but the pages in `kit/template/` still
+name their colour tokens after the C64.
 
 A virtual machine that games on several machines share lives beside it,
 in `kit/zmachine/`: Infocom's Z-machine, whose story file is the same on

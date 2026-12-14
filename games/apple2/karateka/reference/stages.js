@@ -7,8 +7,8 @@
 // at $BFFA in Apple2TS. Each place is a flip of that run, after the changes it lists: a key pressed
 // (the latch at $C000 set, as a key does), or bytes of zero page set, to reach a room without
 // fighting the guards on the way, or the program counter sent to a routine. The run stops before the
-// stage calls the loader ($0338), when the hero has died or the stage is over. index.html and
-// levels.html load it after ../../lib/cpu6502.js and apple2.js; test_stages.js holds every place's
+// stage calls the loader ($0338), when the hero has died or the stage is over. levels.html
+// loads it after ../../lib/cpu6502.js and apple2.js; test_stages.js holds every place's
 // pages to the pages Apple2TS held at the same flip after the same changes (facts.md, "Live tests").
 //
 //   KarStages.STAGES          [{ part, name, places: [{ name, at, set }] }]: at, the flip shown;

@@ -196,3 +196,68 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   not past colour RAM; the sprite parked at X 503 runs on into the left
   of the screen and collides there ($C0 is 8); the seven junk bytes
   shift $0111, in the stack page.
+
+## 2026-12-12, Overview tab (Claude Opus 5.5)
+
+- Aaron asked for Overview pages for Mercenary and Encounter, after a
+  research pass on Paul Woakes and Novagen (sources read on 10 and 12
+  December 2026). The old index.html moved unchanged to
+  how-it-works.html, and every one of its section ids redirects there;
+  the tests that read the page and the Discoveries link to the title
+  screen follow it.
+- The new index.html is the Overview: the game, how Woakes began it, the
+  American release and the lost royalties, Novaload, the reception, the
+  later versions, and a pointer to Discoveries. Each section names its
+  sources. The quotes were checked against the scans of Zzap!64 issues 5
+  and 11, ST Action's pages 43 and 44, The One issue 41, and the
+  Mercenary Site's pages; the Synapse and Atlantis releases against
+  Atarimania.
+- Zzap!64's ratings box reads Lastability 87 % on the page scan; the
+  archive's OCR text gives 97 %.
+- The shield claims were checked in the listing: only $9F8B, $A927 and
+  $ABDF write the shield digit, so the missed-gate path at $A552 leaves
+  it alone, and the manual's "When the gate appears, an extra shield is
+  awarded" matches $A91D, where Zzap!64's "for entering a higher level"
+  does not.
+- Not settled: whether the 1984 cassette's loader is the routine of the
+  first tapes or the one Woakes spent a week extending; the year of the
+  Atlantis reissue; Your Commodore's and Amiga Joker's scores, which
+  only Wikipedia gives, were left out.
+
+## Names in place of addresses (13 December 2026)
+
+The pages now write a routine or a table by its label, and the build
+links each one to the Source tab. Every label the pages use (86) was read
+against its comment and, where the two disagreed, its code. 29 labels
+were renamed in `symbols.json` and the listing rebuilt with
+`listing.py --recomment` (TODO.md lists them for the disassembler
+project):
+
+- `sprite_noise_d0` to `sprite_noise_db` ($7400-$76FF) are not sprite
+  frames. `read_joystick_or_demo` replays the attract demo through the
+  pointer $72/$73, which the zero-page image ($8B72/$8B73) sets to
+  $7400, and the bytes there read as (joystick byte, passes) records,
+  383 of them and 3,966 passes, up to $76FD. facts.md already said the
+  demo script is at $7400; the listing's comment called the same bytes
+  noise sprites. They are now `demo_stick_script` and
+  `demo_stick_script_2` to `_12`, and facts.md's sprite list leaves them
+  out.
+- `missile_param_40_by_difficulty` is `missile_weave_ranges`: $40 is the
+  range code at or above which `state_homing_missile` weaves the missile
+  ($A84C, `cmp zpa_40; bcc`), as the Enemies tab says. The comment had
+  it as unknown.
+- The others now say what the data is in a sentence: `shields_digit`,
+  `aim_chance` and `aim_chance_default`, `saucer_points`,
+  `missile_points`, `enemies_left`, `saucer_colours`, `missile_speeds`,
+  `scene_records`, `warp_top_speeds`, `edge_and_masks`,
+  `edge_or_patterns`, `range_to_size_step`, `engine_pitch_loop`,
+  `engine_loop_starts`, `hum_pitch_loops`.
+
+Labels the port uses as function names (`finish_frame_mirror_ground`,
+`pal_check_loop`, `player_move_reverse`, `player_blocked_bump`,
+`irq_frame_counter_colour_flip`) kept their names, so the port and the
+listing still match. 63 address chips became names; 73 stay, where the
+sentence is about memory (the double-buffer layout, the title screen's
+hidden rows, the colour RAM address the NTSC machine parks at), gives a
+sound value rather than an address ($1414, $0800), or points inside a
+routine.

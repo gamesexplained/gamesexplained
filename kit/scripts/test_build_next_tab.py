@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The link at the end of a tab to the next one: it names the tab after it in the bar, skips a tab
 the game does not have, sits above the edit footer, and the last tab has none. And the bar's order:
-How it works, Play and Discoveries first, Source code and About last, whatever a game's own list says."""
+the Overview, How it works, Play and Discoveries first, Source code and About last, whatever a game's
+own list says; index.html is named Overview when how-it-works.html is beside it."""
 from pathlib import Path
 import json
 import re
@@ -22,13 +23,22 @@ def target(h):
 class NextTab(unittest.TestCase):
     def test_the_tab_after_in_the_bar(self):
         every = {f for f, _ in build.TABS}
-        self.assertEqual(target(build.next_tab({}, every, "index.html")), ("play.html", "Play"))
+        self.assertEqual(target(build.next_tab({}, every, "index.html")), ("how-it-works.html", "How it works"))
+        self.assertEqual(target(build.next_tab({}, every, "how-it-works.html")), ("play.html", "Play"))
         self.assertEqual(target(build.next_tab({}, every, "play.html")), ("discoveries.html", "Discoveries"))
         self.assertEqual(target(build.next_tab({}, every, "discoveries.html")), ("levels.html", "Levels"))
         self.assertEqual(target(build.next_tab({}, every, "levels.html")), ("graphics.html", "Graphics"))
         self.assertEqual(target(build.next_tab({}, every, "graphics.html")), ("source.html", "Source code"))
         self.assertEqual(target(build.next_tab({}, every, "source.html")), ("about.html", "About"))
         self.assertEqual(build.next_tab({}, every, "about.html"), "")
+
+    def test_index_is_the_overview_when_how_it_works_is_beside_it(self):
+        self.assertEqual(build.tab_order({}, {"index.html", "how-it-works.html", "about.html"}),
+                         [("index.html", "Overview"), ("how-it-works.html", "How it works"), ("about.html", "About")])
+        self.assertEqual(build.tab_order({}, {"index.html", "about.html"}),
+                         [("index.html", "How it works"), ("about.html", "About")])   # a game made before the Overview
+        game = {"tabs": [["index.html", "Story"], ["how-it-works.html", "How it works"]]}   # a list names its own
+        self.assertEqual(build.tab_order(game, {"index.html", "how-it-works.html"})[0], ("index.html", "Story"))
 
     def test_the_levels_tab_takes_the_name_the_game_gives_it(self):
         every = {f for f, _ in build.TABS}
@@ -83,8 +93,11 @@ class NextTab(unittest.TestCase):
                 shutil.copytree(Path(build.SITE) / "lib", out / "lib")
                 build.build_game(str(g), str(out))
                 index = (out / "c64" / "fixture" / "index.html").read_text()
-                self.assertEqual(target(index), ("about.html", "About"))   # no listing, so no Source tab
-                self.assertLess(index.index('<nav class="nexttab"'), index.index('<footer class="editfoot"'))
+                self.assertEqual(target(index), ("how-it-works.html", "How it works"))   # the template has both
+                self.assertIn('<a class="tab" href="./">Overview</a>', index)
+                how = (out / "c64" / "fixture" / "how-it-works.html").read_text()
+                self.assertEqual(target(how), ("about.html", "About"))   # no listing, so no Source tab
+                self.assertLess(how.index('<nav class="nexttab"'), how.index('<footer class="editfoot"'))
                 self.assertNotIn('class="nexttab"', (out / "c64" / "fixture" / "about.html").read_text())
         finally:
             build.shot_html = self.shot

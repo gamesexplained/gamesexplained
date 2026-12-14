@@ -434,11 +434,13 @@ for (const lines of [40, 320]) {
 
 // 12. IM 1 with no ROM: a hook stands in for the ROM's handler at $0038, counting the frames in $C001
 // as handler A does and returning at once, and the port's handler for $0038 does the same. The copy
-// irqBytes runs on ahead takes the game's hook with it.
+// irqBytes runs on ahead takes the game's hook with it, marked lookahead, so a probe that counts the
+// game's frames can leave the copy's out (#1061).
 {
   const ram = program();
   ram[0x8009] = 0x56;                                       // IM 2 becomes IM 1
-  const rom = q => { q.ram[0xC001] = (q.ram[0xC001] + 1) & 255; q.cpu.iff1 = q.cpu.iff2 = 1; q.ret(); };
+  const seen = { game: 0, copy: 0 };
+  const rom = q => { seen[q.lookahead ? 'copy' : 'game']++; q.ram[0xC001] = (q.ram[0xC001] + 1) & 255; q.cpu.iff1 = q.cpu.iff2 = 1; q.ret(); };
   const m = kempston(new Machine({ ram, pc: ADDR.ENTRY, passAt: ADDR.MAIN, hooks: { 0x38: rom } }));
   m.runUntilPass(q => q.passes >= 3);
   const P = port(), M = P.M, work = P.work;
@@ -446,9 +448,11 @@ for (const lines of [40, 320]) {
   P.rom_irq = function () { M[0xC001] = (M[0xC001] + 1) & 255; frames++; };
   P.work = function () { work(); M[0xC00A] = P.io.irqByte(0xC005); };
   const ls = new Lockstep(Object.assign({ machine: m, port: P, program: p => p.main_loop() }, OPTS, { irqs: { 0x38: 'rom_irq' }, irqBytes: [0xC005] }));
+  seen.game = seen.copy = 0;
   const r = ls.run({ passes: 20, onPass: input });
   check('IM 1 through a hook at $0038: 20 passes identical', r.ok && r.passes === 20, true);
   check('the port\'s handler for $0038 ran once a frame', frames, r.frames);
+  check('the hook ran on the copies too, which say lookahead, and once a frame on the game', [seen.copy > 0, seen.game, m.lookahead].join(), [true, r.frames, undefined].join());
   check('and the machine\'s own hook is back', m.hooks[0x38], rom);
 }
 

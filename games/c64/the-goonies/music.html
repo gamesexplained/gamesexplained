@@ -25,23 +25,23 @@
     <tr><td>2</td><td>two</td><td>50 seconds</td><td>scenes 3 and 4</td></tr>
     <tr><td>3</td><td>two</td><td>38 seconds</td><td>scene 2</td></tr>
   </table></div>
-  <p>Each scene’s tune comes from <code>scene_jingles</code> (<code>$09F9</code>), and scene 6 has no tune. The tunes do not loop by themselves. Each pass, the main loop checks whether the tune has ended and starts it again from the top (<code>$092C</code>). S switches the music off for every scene except the ending, whose tune plays regardless (<code>$0905</code>).</p>
+  <p>Each scene’s tune comes from <code>scene_jingles</code>, and scene 6 has no tune. The tunes do not loop by themselves. Each pass, the main loop checks whether the tune has ended and starts it again from the top (<code>$092C</code>). S switches the music off for every scene except the ending, whose tune plays regardless (<code>$0905</code>).</p>
   <p>Which tune, if any, is the film's song, Cyndi Lauper's "The Goonies 'R' Good Enough", has not been established. The <i>ZZap!64</i> panel was unimpressed, rating the sound 35 % with "Terrible tunes and few FX".<sup class="fn"><a href="about.html#src-3" title="ZZap!64 9, as transcribed on GameBase64">3</a></sup></p>
 </section>
 
 <section id="driver">
   <p class="fig">The driver</p>
   <h2 class="t">Each voice reads a stream of notes and commands</h2>
-  <p class="lede">A tune is three streams of bytes, one for each of the SID's voices (<code>f_C02E</code>). The player runs once a frame from the raster interrupt (<code>play_tune</code>, <code>$BBDB</code>). It counts down the tempo, and on each tick counts down every voice's note, releasing the note a step before its end and reading the voice's next bytes when the note is over (<code>voice_next</code>, <code>$BCC4</code>).</p>
-  <p>A byte with bit 7 clear is a note: 0 is a rest, and anything else picks one of 84 frequencies (<code>$BF81</code>, <code>$BFD5</code>) after the tune's transposition is added. A byte with bit 7 set is a command, numbered by bits 4 to 6, and <code>$FF</code> ends the tune (<code>voice_commands</code>, <code>$BD07</code>).</p>
+  <p class="lede">A tune is three streams of bytes, one for each of the SID's voices (<code>f_C02E</code>). The player runs once a frame from the raster interrupt (<code>play_tune</code>). It counts down the tempo, and on each tick counts down every voice's note, releasing the note a step before its end and reading the voice's next bytes when the note is over (<code>voice_next</code>).</p>
+  <p>A byte with bit 7 clear is a note: 0 is a rest, and anything else picks one of 84 frequencies (<code>$BF81</code>, <code>$BFD5</code>) after the tune's transposition is added. A byte with bit 7 set is a command, numbered by bits 4 to 6, and <code>$FF</code> ends the tune (<code>voice_commands</code>).</p>
   <div class="table-scroll" role="region" aria-label="Music reference table" tabindex="0"><table class="t">
     <tr><th>Command</th><th>What it sets</th><th>Where</th></tr>
     <tr><td>0 and 7</td><td>the length of the voice's notes, from a table that includes dotted and triplet values</td><td><code>$BD49</code></td></tr>
-    <tr><td>1</td><td>the filter</td><td><code>$BD63</code></td></tr>
-    <tr><td>2</td><td>the waveform, the envelope, or whether the note is held</td><td><code>$BD7C</code></td></tr>
-    <tr><td>3</td><td>one of eight instruments</td><td><code>$BE6C</code></td></tr>
+    <tr><td>1</td><td>the filter</td><td><code>cmd_filter</code></td></tr>
+    <tr><td>2</td><td>the waveform, the envelope, or whether the note is held</td><td><code>cmd_misc</code></td></tr>
+    <tr><td>3</td><td>one of eight instruments</td><td><code>cmd_instrument</code></td></tr>
     <tr><td>4</td><td>the pulse width, from the next two bytes</td><td><code>$BEAA</code></td></tr>
-    <tr><td>5</td><td>one of eight filter settings</td><td><code>$BEC5</code></td></tr>
+    <tr><td>5</td><td>one of eight filter settings</td><td><code>cmd_filter_set</code></td></tr>
     <tr><td>6</td><td>the tempo, from the next byte</td><td><code>$BEFE</code></td></tr>
   </table></div>
   <p>The four tunes use only command 0. Played from start to end, the driver reads 1,166 commands across the four tunes, and every one sets a note length.<sup class="fn"><a href="about.html#src-5" title="Measured on the game's own code">5</a></sup> The six other routines are there for tunes that this game does not have. The table of filter settings that command 5 would read even overlaps a tune's notes at <code>$C08E</code>.</p>
@@ -50,9 +50,9 @@
 <section id="effects">
   <p class="fig">The effects</p>
   <h2 class="t">Effects take a voice by priority</h2>
-  <p class="lede">The game asks for every sound by number, 0 to 24, through <code>start_sound</code> (<code>$92C7</code>). A table (<code>sound_table</code>, <code>$9384</code>) says which four of the 25 are tunes and gives each of the other 21 an effect, a priority, and whether it may restart over itself.</p>
+  <p class="lede">The game asks for every sound by number, 0 to 24, through <code>start_sound</code>. A table (<code>sound_table</code>) says which four of the 25 are tunes and gives each of the other 21 an effect, a priority, and whether it may restart over itself.</p>
   <p>An effect goes to one of the three voices. A free voice takes it. Otherwise it takes over a voice whose effect has a priority no higher than its own, and if every voice is busy with something more important, the effect is not played. A tune claims voices 1 and 2 at priority <code>$7F</code>, which an effect can never match, so during a scene every effect plays on voice 3. Tune 0 claims all three voices (<code>$9325</code>).</p>
-  <p>Each effect is a short script of its own commands, run by one of three effect players, a frame at a time (<code>effects_play</code>, <code>$C921</code>). Swapping the Goonies with fire, for example, plays sound 6 (<code>$0B62</code>).</p>
+  <p>Each effect is a short script of its own commands, run by one of three effect players, a frame at a time (<code>effects_play</code>). Swapping the Goonies with fire, for example, plays sound 6 (<code>goonie_waiting</code>).</p>
   <p>Press a button to hear an effect. Each starts the game’s way with every voice free, so it plays on voice 3.</p>
   <div class="plate" id="effects-widget"></div>
   <details class="reference-detail"><summary>How this player was checked</summary><p>The effect players were rewritten in JavaScript and compared with the game’s own code running on the listing’s bytes: every write to the sound chip matched, in order, for 3,000 frames of each of the 21 effects. Sounds 0, 8, and 19 have no caller that was found; they may be started through a table that was not traced.</p></details>

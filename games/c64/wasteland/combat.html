@@ -36,14 +36,14 @@
       <button type="button" class="wl-xp-btn wl-xp-ghost" data-rounds="50">Fight 50 rounds</button>
       <p class="wl-xp-say wl-fi-tally" role="status"></p>
     </div>
-    <p class="cap">A room in the Guardian Citadel's Outer Sanctum where six Guardians with guns wait (encounters 17 and 18 of map 36), with four Rangers on the square beside them. Press a Ranger to put them down or stand them up. Fight a round runs the game's own round from its code (<code>$B867</code>), with random bytes from this browser where the C64 reads its raster line and a timer. Every press starts from the same state. The Rangers on their feet evade, and have 250 CON each so that they last. In 400 such rounds with Hell Razor and Angela Deth down, 1,847 blows were aimed at those two and cost them no CON, and 1,864 were aimed at the other two and cost them 73,640.</p>
+    <p class="cap">A room in the Guardian Citadel's Outer Sanctum where six Guardians with guns wait (encounters 17 and 18 of map 36), with four Rangers on the square beside them. Press a Ranger to put them down or stand them up. Fight a round runs the game's own round from its code (<code>battle_round</code>), with random bytes from this browser where the C64 reads its raster line and a timer. Every press starts from the same state. The Rangers on their feet evade, and have 250 CON each so that they last. In 400 such rounds with Hell Razor and Angela Deth down, 1,847 blows were aimed at those two and cost them no CON, and 1,864 were aimed at the other two and cost them 73,640.</p>
   </div>
 
-  <p>When a monster's shot is on target, the game picks one of the party at random to take it, and a Ranger who is down can be picked (<code>$9DEC</code>). The routine that hands out the damage then looks at the victim. If the victim is already down and the attacker's weapon is a gun, the routine prints the Ranger's name and <q>but misses.</q>, and leaves the CON alone (<code>$A889-$A8AD</code>).</p>
+  <p>When a monster's shot is on target, the game picks one of the party at random to take it, and a Ranger who is down can be picked (<code>monster_shot_hits_member</code>). The routine that hands out the damage then looks at the victim. If the victim is already down and the attacker's weapon is a gun, the routine prints the Ranger's name and <q>but misses.</q>, and leaves the CON alone (<code>$A889-$A8AD</code>).</p>
 
   <p>The same routine has a rule for a claw or a club landing on a Ranger who is down: two dice, thrown again on a double, have to come in under the monster's number of damage dice (<code>$A899</code>). That rule never runs. A monster in melee picks its victim from the Rangers still on their feet, and makes no attack when there are none (<code>$81B7</code>). Two Mutants on the world map, fighting twelve rounds against a party with one Ranger unconscious, send all 25 of their blows to Rangers on their feet.</p>
 
-  <p>So an unconscious Ranger is the safest member of the party. From −1 to −10 CON a Ranger gets a point back after every round, and wakes with half the CON they had before the blow (<code>$B7BA-$B7DB</code>). From −11 down the Ranger loses a point after every round and dies below −50 (<code>$B842</code>). That count is the only danger in a fight, and a monster can do nothing to hurry it.</p>
+  <p>So an unconscious Ranger is the safest member of the party. From −1 to −10 CON a Ranger gets a point back after every round, and wakes with half the CON they had before the blow (<code>$B7BA-$B7DB</code>). From −11 down the Ranger loses a point after every round and dies below −50 (<code>con_worsen</code>). That count is the only danger in a fight, and a monster can do nothing to hurry it.</p>
 </section>
 
 <section id="wl-patrol" data-part="game">
@@ -77,7 +77,7 @@
     <p class="cap">One patrol (encounter 19 of map 28) with four Rangers of 60 CON on the square beside it, 14 feet away. The fight runs on the game's own code from round to round, and a new patrol comes when it ends. The switch moves one branch (<code>$9CAC</code>) so that a line without guns goes where an empty line goes (<code>$9DB9</code>). Over 30 patrols of up to 14 rounds with the Rangers attacking, the Guards fired no shot in the 217 rounds a Bloodbeast was alive and 126 shots in the 125 rounds after. With the Rangers evading, they fired 516 shots in 384 rounds with the switch on, and none in 407 rounds with the switch off.</p>
   </div>
 
-  <p>When the monsters shoot, the game goes through a group's three lines from the last to the first (<code>$9C65</code>). An empty line is skipped: the code jumps on to the next line (<code>$9CA0</code>). A line of monsters without guns takes a different jump, to the end of the whole group (<code>$9CAE</code>), which is where a peaceful group is sent. Every line still to come is passed over with it.</p>
+  <p>When the monsters shoot, the game goes through a group's three lines from the last to the first (<code>monsters_fire</code>). An empty line is skipped: the code jumps on to the next line (<code>$9CA0</code>). A line of monsters without guns takes a different jump, to the end of the whole group (<code>$9CAE</code>), which is where a peaceful group is sent. Every line still to come is passed over with it.</p>
 
   <p>A patrol's record lists the Guards first and the Bloodbeasts second, so the Bloodbeasts are looked at first and close the patrol's turn before the Guards are reached. The order in the record is all that decides it. With the two lines swapped in the record, the same patrols fired 616 shots in 420 rounds.</p>
 
@@ -110,7 +110,7 @@
     <p class="cap">The patrol of the section above, met again and again by four Rangers with the CON set here. The game's own code places the patrol, rolls its hit points, and plans its move (<code>$936E</code>, <code>$83D7</code>). In 420 meetings at seven levels of CON from 20 to 250, every plan followed the count of the Guards: a lone Guard ran when his hit points were under half the party's average CON, and a pair when their average was under a quarter of it.</p>
   </div>
 
-  <p>The test compares the line's average hit points with the party's average CON (<code>$869F</code>). The party's figure is to be halved first for cyborgs and halved twice for animals, mutants, and humanoids. Robots skip the test and never run (<code>$847F-$849E</code>).</p>
+  <p>The test compares the line's average hit points with the party's average CON (<code>line_weaker_than_party</code>). The party's figure is to be halved first for cyborgs and halved twice for animals, mutants, and humanoids. Robots skip the test and never run (<code>$847F-$849E</code>).</p>
 
   <p>The number of halvings waits in a spare byte while the two averages are worked out. The routine that averages the hit points uses the same byte, and leaves the number of monsters in the line there (<code>$8719</code>). When the halvings are read back (<code>$86A8</code>), the count of monsters comes out in their place.</p>
 
@@ -130,7 +130,7 @@
 
   <p>A lone Guard is a humanoid, so the party's CON should be quartered for him and is only halved: he runs from a party half as tough as the one he was meant to run from. Two Guards get the quartering by chance. The count is of the monsters still alive, so the survivors of a line that is being shot down grow more willing to run.</p>
 
-  <p>The whole group follows its first line. When the Guards run, their Bloodbeasts go with them, and a group that is on the move makes no attack that round (<code>$83D7</code>).</p>
+  <p>The whole group follows its first line. When the Guards run, their Bloodbeasts go with them, and a group that is on the move makes no attack that round (<code>plan_group_moves</code>).</p>
 </section>
 
 <section id="wl-heal" data-part="game">
@@ -162,16 +162,16 @@
       <button type="button" class="wl-xp-btn" id="wl-fi-heal-go">Walk</button>
       <p class="wl-xp-say wl-fi-tally" role="status">Walk runs the game's own clock for each step and fills the table with the Ranger's CON after it.</p>
     </div>
-    <p class="cap">One Ranger with 30 MAXCON, once as a member of the party that walks and once as a member of a party left elsewhere. Each step runs the game's clock routine on the map chosen (<code>$AF32</code>), which runs the health routine whenever it is due (<code>$B795</code>).</p>
+    <p class="cap">One Ranger with 30 MAXCON, once as a member of the party that walks and once as a member of a party left elsewhere. Each step runs the game's clock routine on the map chosen (<code>advance_clock</code>), which runs the health routine whenever it is due (<code>health_tick</code>).</p>
   </div>
 
-  <p>The clock that counts is a byte that goes up with every step, by an amount the map sets: 16 on the world map, 2 in a town such as Quartz, and 1 inside most buildings (<code>$AF32</code>). Each time the byte comes to a multiple of 16 the game looks at every Ranger in every party (<code>$B795</code>). A Ranger who is hurt and on their feet gets a point when the lowest six bits of the byte are all 0, which is every 64 ticks. For a Ranger in the party being led the test takes seven bits, which is every 128 (<code>$B7FD-$B810</code>).</p>
+  <p>The clock that counts is a byte that goes up with every step, by an amount the map sets: 16 on the world map, 2 in a town such as Quartz, and 1 inside most buildings (<code>advance_clock</code>). Each time the byte comes to a multiple of 16 the game looks at every Ranger in every party (<code>health_tick</code>). A Ranger who is hurt and on their feet gets a point when the lowest six bits of the byte are all 0, which is every 64 ticks. For a Ranger in the party being led the test takes seven bits, which is every 128 (<code>$B7FD-$B810</code>).</p>
 
   <p>On the world map that is a point every four steps for a party left behind and a point every eight for the party that walks. 64 steps on the world map take a party left behind from 6 CON to 22 and the walkers from 5 to 13.</p>
 
   <p>A Ranger who is down does not wait for those ticks. An unconscious Ranger, from −1 to −10, gets a point every time the game looks, in whichever party, and a Ranger who is worse off loses one. The game looks at every step on the world map, so a Ranger at −25 is dead 26 steps later. Inside the Citadel it looks every 16 steps, and the same Ranger lasts 416. It also looks after every round of a fight.</p>
 
-  <p>None of the healing reaches a Ranger who has stood in <a href="discoveries.html#wl-radiation">radiation</a>. A mark in the Ranger's record stops every point coming back, awake or unconscious, until a doctor clears it (<code>$B854</code>).</p>
+  <p>None of the healing reaches a Ranger who has stood in <a href="discoveries.html#wl-radiation">radiation</a>. A mark in the Ranger's record stops every point coming back, awake or unconscious, until a doctor clears it (<code>con_heal_one</code>).</p>
 </section>
 
 <section id="wl-chopter" data-part="game">
@@ -196,11 +196,11 @@
     <p class="cap">Chopters and VTOL Auto-fire Robots in one group outside Base Cochise (encounter 11 of map 16), 10 feet from four Rangers who fight with their fists and have 900 CON each so that they last. The round is the game's own, and every press starts from the same state. In 300 rounds the Rangers struck 1,800 blows at the Chopters and landed none. In 300 more they struck 1,800 at the robots beside them and landed 573.</p>
   </div>
 
-  <p>A blow lands when a throw from 1 to 100 comes in under the Ranger's chance. The chance starts at 50, or at 60 when the monster's group is on the move, and gains 4 for each level of Brawling and a bonus for AGL (<code>$8256</code>). The monster's skill byte is then taken off. For a monster that carries a gun, the code first adds 5.</p>
+  <p>A blow lands when a throw from 1 to 100 comes in under the Ranger's chance. The chance starts at 50, or at 60 when the monster's group is on the move, and gains 4 for each level of Brawling and a bonus for AGL (<code>melee_chance</code>). The monster's skill byte is then taken off. For a monster that carries a gun, the code first adds 5.</p>
 
   <p>The Chopter's skill byte is 0, the only 0 among the 398 monster records in the maps. To take the byte off, the code turns it into a negative number of 16 bits, and it gets 0 wrong: the low half stays 0 and the high half is set to <code>$FF</code> regardless, which makes −256 (<code>$828A-$8292</code>). The chance falls far below 0 and is held at 0.</p>
 
-  <p>The same byte is the Chopter's aim, added to its dice when it fires (<code>$9C65</code>). The other machines with guns outside the base have 30 or 40 there. So the worst shot on the map is the one enemy a chainsaw cannot touch. The Chopters of Las Vegas are a different record, with a skill of 2 and no gun, and a blow can land on them.</p>
+  <p>The same byte is the Chopter's aim, added to its dice when it fires (<code>monsters_fire</code>). The other machines with guns outside the base have 30 or 40 there. So the worst shot on the map is the one enemy a chainsaw cannot touch. The Chopters of Las Vegas are a different record, with a skill of 2 and no gun, and a blow can land on them.</p>
 </section>
 
 <section id="wl-lock" data-part="game">
@@ -219,7 +219,7 @@
     <p class="cap">The Outer Sanctum's room again, with one Ranger left at 1 CON, evading, in front of Master Paz, Brother Jackson, and Brother Nobel (encounter 18 of map 36; the room's other group is already wiped out). The first button plays a round with a fixed run of random bytes, one of three in 3,000 that froze. The others use this browser's random bytes. A round is called frozen here when the game's code has run 1,500,000 instructions without ending it, five times what a round takes.</p>
   </div>
 
-  <p>A monster's shot that is on target picks a Ranger at random. If that Ranger is dead it picks again, and it goes on picking until it finds one alive (<code>$9DFD-$9E26</code>). The game checks that somebody is alive before the monsters start to fire, and again after each burst or spray, but not after a single shot (<code>$9C65</code>).</p>
+  <p>A monster's shot that is on target picks a Ranger at random. If that Ranger is dead it picks again, and it goes on picking until it finds one alive (<code>$9DFD-$9E26</code>). The game checks that somebody is alive before the monsters start to fire, and again after each burst or spray, but not after a single shot (<code>monsters_fire</code>).</p>
 
   <p>A blow kills outright when it takes a Ranger to −50 or below, so the shot has to do the Ranger's CON and 50 more. Five monsters with single-shot guns roll enough dice for that: the Barkeep of Spade's Casino, and Brother Jackson, Brother Nobel, Redhawk, and Sister Faith in the Outer Sanctum. The Barkeep fights alone in his encounter, so no second shot follows his. The room staged above has two of the others side by side.</p>
 
@@ -241,23 +241,23 @@
         <tr><td>Other orders <code>$9EFD</code></td><td>Hire, Weapon, Evade, Load, and Use</td><td>Down the roster</td></tr>
       </tbody>
     </table></div>
-    <p class="cap">The four passes of a battle round (<code>$B867</code>). Rangers who run and parties that move go after the fourth pass (<code>$A276</code>), then the monsters' groups make their moves (<code>$872D</code>), and the clock and the health routine run once.</p>
+    <p class="cap">The four passes of a battle round (<code>battle_round</code>). Rangers who run and parties that move go after the fourth pass (<code>resolve_runs_and_moves</code>), then the monsters' groups make their moves (<code>move_groups</code>), and the clock and the health routine run once.</p>
   </div>
 
-  <p>In the melee, a Ranger's initiative is two dice plus SP plus 4 for each level of Brawling, and a monster's is two dice plus 8 times its skill byte (<code>$7F64</code>). The highest goes first, and a tie goes to the Ranger (<code>$8057</code>). On their turn a Ranger strikes once, and once more for every two levels of Brawling. A monster attacks as many times as its skill byte.</p>
+  <p>In the melee, a Ranger's initiative is two dice plus SP plus 4 for each level of Brawling, and a monster's is two dice plus 8 times its skill byte (<code>melee_round</code>). The highest goes first, and a tie goes to the Ranger (<code>melee_pick_next</code>). On their turn a Ranger strikes once, and once more for every two levels of Brawling. A monster attacks as many times as its skill byte.</p>
 
-  <p>That one byte of a monster's record does four jobs. It is added to the monster's dice when it shoots, it is the number of its attacks in melee, it sets its initiative, and it comes off a Ranger's chance to hit the monster or to avoid its blow, four times over when the monster has a melee weapon (<code>$8256</code>).</p>
+  <p>That one byte of a monster's record does four jobs. It is added to the monster's dice when it shoots, it is the number of its attacks in melee, it sets its initiative, and it comes off a Ranger's chance to hit the monster or to avoid its blow, four times over when the monster has a melee weapon (<code>melee_chance</code>).</p>
 
-  <p>A Ranger's order changes how hard they are to hit in melee. The chance to avoid a monster's blow starts at 60 for a Ranger who is evading, 50 for one who is attacking, and 40 for anyone else, such as a Ranger who is loading a gun or using an item (<code>$8177</code>). Evading also escapes any shot that would have hit by a margin under 6 (<code>$9DEC</code>).</p>
+  <p>A Ranger's order changes how hard they are to hit in melee. The chance to avoid a monster's blow starts at 60 for a Ranger who is evading, 50 for one who is attacking, and 40 for anyone else, such as a Ranger who is loading a gun or using an item (<code>melee_monster_attacks</code>). Evading also escapes any shot that would have hit by a margin under 6 (<code>monster_shot_hits_member</code>).</p>
 </section>
 
 <section id="wl-dice" data-part="">
 <p class="fig">08 · Checks and shots</p>
 <h2 class="t">Two dice that keep rolling</h2>
 
-<p class="lede" data-part="engine">Every skill check, attribute check, and party member's shot comes down to one throw: two six-sided dice, added up, and thrown again whenever they match. The repeats add on, so a pair of sixes followed by a 3 and a 4 makes 19 (<code>$0845</code>). Each repeat is a one-in-six chance, so high totals are rare but possible.</p>
+<p class="lede" data-part="engine">Every skill check, attribute check, and party member's shot comes down to one throw: two six-sided dice, added up, and thrown again whenever they match. The repeats add on, so a pair of sixes followed by a 3 and a 4 makes 19 (<code>roll_2d6_open</code>). Each repeat is a one-in-six chance, so high totals are rare but possible.</p>
 
-<p data-part="engine">A check has a target of 15 + 5 × its difficulty (<code>$0867</code>). For a skill check, the throw plus the attribute that goes with the skill plus 4 for each level of the skill must reach it (<code>$0C6A</code>). The table at <code>$0DD8</code> pairs each skill with its attribute, such as Climb with AGL, Picklock with DEX, and Medic with IQ. An attribute check adds the attribute alone (<code>$0D0A</code>). A throw under 5 fails whatever the bonus, which is one throw in nine.</p>
+<p data-part="engine">A check has a target of 15 + 5 × its difficulty (<code>target_15_plus_5x</code>). For a skill check, the throw plus the attribute that goes with the skill plus 4 for each level of the skill must reach it (<code>skill_roll_total</code>). The table at <code>$0DD8</code> pairs each skill with its attribute, such as Climb with AGL, Picklock with DEX, and Medic with IQ. An attribute check adds the attribute alone (<code>attribute_check</code>). A throw under 5 fails whatever the bonus, which is one throw in nine.</p>
 
 <p data-part="">Every throw of 5 or more is added to the character's experience, pass or fail (<code data-part="engine">$0C41</code>). A pass can also raise the skill a level, but only while the level is below the character's rank and below the difficulty. Then a d10 no higher than half of (difficulty − level), rounded down, plus 1 raises it (<code data-part="engine">$0CA2</code>). A new character has rank 1 (<code data-part="ranger">$7FDD</code>), so a skill never improves by use before the first promotion.</p>
 
@@ -303,15 +303,15 @@
   <p class="cap">The chance is exact for fair dice: every way the throw can reach each total is counted, doubles and all. The chart is the throw alone; red totals fail at once. Roll runs the game's own check, ported from the engine (<code>$0C29</code>, <code>$0D0A</code>).</p>
 </div>
 
-<p data-part="game">A shot uses the same throw (<code>$A584</code>). To it are added DEX, 4 for each level of the weapon's skill, and the fire mode: 4 for a burst, the rounds left in the gun for automatic fire, and 10 for an explosive (<code>$A5D6</code>). A full Uzi on automatic adds 40. The total must reach a target that grows with the distance, rounded up to 5 feet, at one of three rates (<code>$A793</code>, <code>$BD48</code>). Pistols, thrown weapons, and explosives start at 0 and add 5 for every 5 feet. SMGs, carbines, the Flamethrower, the Ion beamer, the Mangler, and the Sabot rocket start at 10 and add 2. Every other gun, from the rifles to the Meson cannon, the LAW, and the RPG-7, starts at 20 and adds 1, so beyond 25 feet a rifle is an easier shot than a pistol, and beyond 50 feet than an SMG.</p>
+<p data-part="game">A shot uses the same throw (<code>member_hit_roll</code>). To it are added DEX, 4 for each level of the weapon's skill, and the fire mode: 4 for a burst, the rounds left in the gun for automatic fire, and 10 for an explosive (<code>$A5D6</code>). A full Uzi on automatic adds 40. The total must reach a target that grows with the distance, rounded up to 5 feet, at one of three rates (<code>$A793</code>, <code>$BD48</code>). Pistols, thrown weapons, and explosives start at 0 and add 5 for every 5 feet. SMGs, carbines, the Flamethrower, the Ion beamer, the Mangler, and the Sabot rocket start at 10 and add 2. Every other gun, from the rifles to the Meson cannon, the LAW, and the RPG-7, starts at 20 and adds 1, so beyond 25 feet a rifle is an easier shot than a pistol, and beyond 50 feet than an SMG.</p>
 
-<p data-part="game">That total can never turn against the shooter. It is kept in 16 bits and stops at 65,535 (<span data-part="engine"><code>$079D</code></span>), each level of skill adds 4 however high the level goes, and the skill never enters a hit's damage. So every level of Energy weapon makes a shot likelier to hit. J. Webb wrote on the <a href="https://wastelandrangerhq.github.io/hq-grid/underground.html#energyweaponskill">HQ-Grid's Underground</a>, in an undated note, that an Energy Weapon skill level <q>above 8 seems detrimental</q>. The C64's code has no such turn.</p>
+<p data-part="game">That total can never turn against the shooter. It is kept in 16 bits and stops at 65,535 (<span data-part="engine"><code>num1_add_clamped</code></span>), each level of skill adds 4 however high the level goes, and the skill never enters a hit's damage. So every level of Energy weapon makes a shot likelier to hit. J. Webb wrote on the <a href="https://wastelandrangerhq.github.io/hq-grid/underground.html#energyweaponskill">HQ-Grid's Underground</a>, in an undated note, that an Energy Weapon skill level <q>above 8 seems detrimental</q>. The C64's code has no such turn.</p>
 
 <p data-part="game">The target is 7 higher when the monster the code looks at has no gun (<code>$A76E</code>). The line it looks at is the one numbered like the target's group, which is not always the line being shot at (<code>$A74B</code>, <code>$A766</code>).</p>
 
 <p data-part="game">A throw of 3 is not a miss by itself. One more die is thrown, and a 1 spoils the shot however easy it was: rockets and explosives fail to detonate, and any other gun jams and loses its rounds (<code>$A58D</code>). That is one shot in 108.</p>
 
-<p data-part="game">A burst that hits lands 1 to 3 hits (<code>$A0B3</code>), and automatic fire one d4 of hits for every 4 rounds (<code>$A98C</code>). A burst spends 3 rounds and automatic fire all of them, hit or miss (<code>$A02B</code>, <code>$A220</code>).</p>
+<p data-part="game">A burst that hits lands 1 to 3 hits (<code>$A0B3</code>), and automatic fire one d4 of hits for every 4 rounds (<code>auto_fire_hits</code>). A burst spends 3 rounds and automatic fire all of them, hit or miss (<code>$A02B</code>, <code>$A220</code>).</p>
 
 <p data-part="game">Each hit rolls the weapon's dice, adds the attacker's luck bonus, and takes off the monster's armour roll, stopping at 0 (<code>$A7DE</code>, <code>$A9AD</code>). Anti-tank weapons roll 2 × their dice − the armour when the armour is no more than their dice, and the armour roll is not taken off (<code>$A818</code>, <code>$A677</code>). An explosive rolls its damage once, without luck, and every monster in the group takes it less its own armour roll (<code>$A054</code>, <code>$AA90</code>). The luck bonus has no floor: a hit it takes below 0 kills, as <a href="discoveries.html#wl-unlucky">the throwing knife</a> shows on Discoveries.</p>
 
@@ -384,10 +384,10 @@
     </div>
     <p class="cap">The two places the game pays for a kill, from the Source tab: the end of a melee attack and the end of a shot. Step runs one line of each. The kill is worth 40 here, as each Shambler Ghoul is. Three kills in melee each take their killer's experience from 0 to 80, 40 at each of the two calls.</p>
   </div>
-  <p>The kill's worth comes from <code>$A9E8</code>: the base value in the monster's record, added once for each of its armour dice and once more. <span data-part="engine"><code>$03DD</code></span> adds that number to the experience of the character whose turn it is, and leaves the number in place. The melee code calls it at <code>$8163</code> and again at <code>$8166</code>, with nothing between that could change the number or the character. A shot calls it once (<code>$A719</code>), and so does an explosion for each monster it kills (<code>$A08A</code>).</p>
+  <p>The kill's worth comes from <code>$A9E8</code>: the base value in the monster's record, added once for each of its armour dice and once more. <span data-part="engine"><code>api_add_experience</code></span> adds that number to the experience of the character whose turn it is, and leaves the number in place. The melee code calls it at <code>$8163</code> and again at <code>$8166</code>, with nothing between that could change the number or the character. A shot calls it once (<code>$A719</code>), and so does an explosion for each monster it kills (<code>$A08A</code>).</p>
   <div class="wl-xp-fig">
     <img src="reference/melee-kill.png" width="384" height="272" alt="Map 1's graveyard: KIT hammers the Shambler Ghoul for 6 points of damage killing it.">
-    <p>The game prints the kill and not the experience, so the screen never shows the second payment. Experience brings promotion, the first at 1,024 for a new Ranger (<span data-part="radio"><code>$7F1B</code></span>). Each promotion gives two points to spend on attributes and a higher rank, and a skill improves with use only while its level is below the rank. Every kill made in melee counts twice toward the next promotion.</p>
+    <p>The game prints the kill and not the experience, so the screen never shows the second payment. Experience brings promotion, the first at 1,024 for a new Ranger (<span data-part="radio"><code>promote_check</code></span>). Each promotion gives two points to spend on attributes and a higher rank, and a skill improves with use only while its level is below the rank. Every kill made in melee counts twice toward the next promotion.</p>
   </div>
   <p>Players knew of the double payment. The <a href="https://wastelandrangerhq.github.io/hq-grid/underground.html#nightmare">Wasteland Ranger HQ-Grid's Underground</a> says the Night Terror in Finster's mind maze gives the most experience in the game, <q>and of course twice that if you beat it with melee weapons</q>, and K. Ballou wrote there (<a href="https://wastelandrangerhq.github.io/hq-grid/underground.html#promotions">14 May 1998</a>) that killing it with a proton axe paid 64,000. On the C64 its record has a base of 32,000 and no armour dice (<span data-part="map-23"><code>$42C1</code></span>), so the kill is worth 32,000, more than seven times the next monster's, and a proton ax pays it twice. For a new Ranger, 64,000 is ten promotions at the next radio call; <a href="party.html#wl-ranks">the ranks</a> show why each later kill brings fewer.</p>
 </section>
@@ -396,7 +396,7 @@
   <p class="fig">10 · Learning</p>
   <h2 class="t">A fight can never teach a weapon skill past level 7</h2>
   <p class="lede">A fight teaches as it goes: after an attack, the attacker may learn a level of the weapon's skill. How far a fight can teach depends on the target's armour, and no monster in the 42 maps has the armour to teach beyond level 7.</p>
-  <p>The lesson needs no check to pass (<code>$AA35</code>). It is the roll a passed check makes, at a difficulty of half the target's armour dice, rounded down, plus 1 (<code>$9ED7</code>, <span data-part="engine"><code>$0CA2</code></span>). The level must be at least 1, below the attacker's rank, and below that difficulty, and then a d10 decides, as it does after a check. A blow in melee that misses teaches nothing (<code>$8103-$810C</code>), and neither does an empty gun.</p>
+  <p>The lesson needs no check to pass (<code>attack_skill_improve</code>). It is the roll a passed check makes, at a difficulty of half the target's armour dice, rounded down, plus 1 (<code>$9ED7</code>, <span data-part="engine"><code>$0CA2</code></span>). The level must be at least 1, below the attacker's rank, and below that difficulty, and then a d10 decides, as it does after a check. A blow in melee that misses teaches nothing (<code>$8103-$810C</code>), and neither does an empty gun.</p>
   <div class="plate">
     <div class="wl-un-tw"><table class="wl-un-t">
       <thead><tr><th>Armour dice</th><th>Highest level a fight teaches</th><th>Monster records</th></tr></thead>

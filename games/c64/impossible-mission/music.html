@@ -40,15 +40,15 @@
   </table>
   <p>The line the game never plays is the shortest of the eight, a single "Ah" a fifth of a second long.</p>
   <h3>How a line is played</h3>
-  <p>None of the SID's voices sounds while a line plays. The driver at <code>$0880</code> writes each sample to the chip's master volume register, from a timer interrupt every 101 cycles: 9,755 times a second on a PAL machine and 10,126 on an NTSC one, so the same line is 3.8% faster in America (<code>$0C71</code>). While a line plays, the game swaps its raster interrupt for one that only counts frames, so the samples are not disturbed.</p>
-  <p>The samples are not stored as a recording. The driver builds each pitch period of the voice from a short window of decoded samples: it plays the window forwards, then backwards from where it stopped, then holds the volume at the middle level for a gap. The length of the gap sets the pitch, and a separate list of pitch commands for each line moves it up and down, a step every period (<code>$0B1D</code>). The lower strip of the player is a close-up of 600 interrupts that follows the playback: each period is a shape and its mirror image, then a flat stretch.</p>
+  <p>None of the SID's voices sounds while a line plays. The driver at <code>$0880</code> writes each sample to the chip's master volume register, from a timer interrupt every 101 cycles: 9,755 times a second on a PAL machine and 10,126 on an NTSC one, so the same line is 3.8% faster in America (<code>speech_start_timer</code>). While a line plays, the game swaps its raster interrupt for one that only counts frames, so the samples are not disturbed.</p>
+  <p>The samples are not stored as a recording. The driver builds each pitch period of the voice from a short window of decoded samples: it plays the window forwards, then backwards from where it stopped, then holds the volume at the middle level for a gap. The length of the gap sets the pitch, and a separate list of pitch commands for each line moves it up and down, a step every period (<code>speech_pitch_step</code>). The lower strip of the player is a close-up of 600 interrupts that follows the playback: each period is a shape and its mirror image, then a flat stretch.</p>
   <table class="d">
     <tr><th>Frame encoding</th><th>Used for</th><th>Decoder</th></tr>
-    <tr><td>Four bits a sample, two samples a byte</td><td>Most frames of every line, and every frame of the fall</td><td><code>$0AE5</code></td></tr>
-    <tr><td>One bit a sample: a step up or down around the middle level</td><td>Some frames of every line except the fall and the line over Elvin's face; the window slides along the samples a little every period (<code>$0951</code>)</td><td><code>$0B73</code></td></tr>
-    <tr><td>Two bits a sample, from one of three level tables</td><td>Nothing: the driver has it, and none of the frames of the eight lines uses it</td><td><code>$0A68</code></td></tr>
+    <tr><td>Four bits a sample, two samples a byte</td><td>Most frames of every line, and every frame of the fall</td><td><code>speech_dec_4bit</code></td></tr>
+    <tr><td>One bit a sample: a step up or down around the middle level</td><td>Some frames of every line except the fall and the line over Elvin's face; the window slides along the samples a little every period (<code>speech_shift_window</code>)</td><td><code>speech_dec_1bit</code></td></tr>
+    <tr><td>Two bits a sample, from one of three level tables</td><td>Nothing: the driver has it, and none of the frames of the eight lines uses it</td><td><code>speech_dec_2bit</code></td></tr>
   </table>
-  <p>Each frame header (<code>$09B6</code>) says how many periods the frame lasts, how it is encoded and where its samples are. Between two voiced frames the driver blends the old window into the new one, averaging the two (<code>$0BFD</code>), unless the header asks for a clean cut. A frame can also be a silence with no samples, and a flag marks the last one.</p>
+  <p>Each frame header (<code>speech_frame_header</code>) says how many periods the frame lasts, how it is encoded and where its samples are. Between two voiced frames the driver blends the old window into the new one, averaging the two (<code>speech_smooth</code>), unless the header asks for a clean cut. A frame can also be a silence with no samples, and a flag marks the last one.</p>
 </section>
 
 <section id="phone">
@@ -75,7 +75,7 @@
   <p class="lede">Two rooms hold a computer with a big chequered screen. Searching it starts a musical puzzle: find the hidden notes in rising order.</p>
   <div class="plate">
     <div class="ctl" id="ndiv"></div>
-    <p class="cap">The eight notes of <code>$A9F8</code>, played on three voices an octave apart as <code>$A950</code> does. At the NTSC clock they are C6 to C7 to within a cent; the second octave of tones is the same scale an octave lower. Sound plays in your browser through Web Audio.</p>
+    <p class="cap">The eight notes of <code>$A9F8</code>, played on three voices an octave apart as <code>play_tone</code> does. At the NTSC clock they are C6 to C7 to within a cent; the second octave of tones is the same scale an octave lower. Sound plays in your browser through Web Audio.</p>
   </div>
   <p>The first visit hides two notes among 32 squares. Each success adds a note, up to 14, and pays a password: a lift init for an even number of notes, a snooze for an odd one (<code>$A771</code>). A note lower than the last one pressed starts the count again.</p>
   <p>The phone on the pocket computer is the game's other musical instrument: it dials in touch tones (<a href="#phone">above</a>).</p>

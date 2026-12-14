@@ -107,7 +107,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div id="an-music"></div>
     <p class="cap">The page runs the game's own sound driver, its code and tables from the listing (<code>$AFC5</code>-<code>$C1A9</code>, the instruments at <code>$F7C9</code>-<code>$FBAA</code>), called from the two timers as the game sets them, and plays what it writes through a model of the SID. The tempo is the game's; the effects timer runs about half a per cent fast here, most likely because on the machine the raster interrupt can run inside the music routine and hold it back, which the player leaves out.</p>
   </div>
-  <p>The driver is called from two of CIA 1's timers instead of once a frame. Timer B is the tempo: each time it runs out, <code>music_tick</code> (<code>$AFC5</code>) moves each of the three voices one step through its track. Timer A runs out 98.5 times a second, and <code>sound_tick</code> (<code>$B47D</code>) then works each instrument's pitch slides, note steps and pulse sweeps and copies the game's own copy of the SID's registers (<code>$022F</code>) into the chip.</p>
+  <p>The driver is called from two of CIA 1's timers instead of once a frame. Timer B is the tempo: each time it runs out, <code>music_tick</code> moves each of the three voices one step through its track. Timer A runs out 98.5 times a second, and <code>sound_tick</code> then works each instrument's pitch slides, note steps and pulse sweeps and copies the game's own copy of the SID's registers (<code>sid_shadow</code>) into the chip.</p>
   <p>Before each part of the title tune starts, the game stores a new value in timer B's latch, which is the whole of a change of tempo.</p>
   <table class="an-tbl">
     <tr><th>Music</th><th>Timer B latch</th><th>Steps a second</th><th>Set by</th></tr>
@@ -130,7 +130,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>A sound is asked for by putting a track number in a voice's request byte (<code>$035E</code>-<code>$0360</code>), and the next tick of timer B starts it (<code>start_requests</code>).</p>
   <p>Each voice has its own sounds. Voice 1 plays Tal's footsteps and the suit's hum, voice 2 the effects of stones, shots, creatures and pick-ups (<code>play_effect</code>), and voice 3 the Geiger counter's clicks and the typing as each letter of a message appears. The power centre's drone plays on voice 2 and is the only sound that uses the filter. While the drone plays, <code>play_effect</code> drops every effect asked of voice 2.</p>
-  <p>While the suit is waking for the first time, the driver starts a request only when voice 1's is one of the three activation tunes (<code>activation_tracks</code>, <code>$C605</code>), and then starts the other voices' requests with it. Every other sound waits until the panel has powered up.</p>
+  <p>While the suit is waking for the first time, the driver starts a request only when voice 1's is one of the three activation tunes (<code>activation_tracks</code>), and then starts the other voices' requests with it. Every other sound waits until the panel has powered up.</p>
 </section>
 
 <section id="screen">
@@ -143,7 +143,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="an-out" id="an-band-out"></p>
     <p class="cap">One frame in room <code>$2B</code> with the suit worn, drawn here from the screen at <code>$4000</code>, the two character sets, colour RAM, the sprites and every register the game wrote during the frame, by the site's renderer.</p>
   </div>
-  <p>The interrupt comes three times a frame (<code>raster_bands</code>, <code>$AE92</code>). At line 250, in the bottom border, it sets up the playfield for the next frame and then runs the game's work for the frame: the timers, Tal's joystick, the creatures' paths and animations, the collisions and the Q key. At line 50, as the playfield starts, it scrolls the message strip and rolls the score. At line 178 it switches to the panel.</p>
+  <p>The interrupt comes three times a frame (<code>raster_bands</code>). At line 250, in the bottom border, it sets up the playfield for the next frame and then runs the game's work for the frame: the timers, Tal's joystick, the creatures' paths and animations, the collisions and the Q key. At line 50, as the playfield starts, it scrolls the message strip and rolls the score. At line 178 it switches to the panel.</p>
   <p>The playfield's character set is rebuilt for every room (section 05), so one screen code draws jungle in one room and rock in another. The panel keeps its own set at <code>$7000</code>. The message strip and the score's digits are characters in that set whose shapes the game rewrites as they move: the strip scrolls two pixels a frame, and each digit rolls up to the next like an odometer.</p>
 </section>
 
@@ -155,11 +155,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="an-bar" id="an-room-bar"></div>
     <canvas id="an-room" class="an-cv" width="640" height="256"></canvas>
     <p class="an-out" id="an-room-out">Click a tile to see where it comes from.</p>
-    <p class="cap">Room <code>$2B</code>, the one in the frame above, drawn from the listing by a port of <code>build_room</code> (<code>$852C</code>). The monkey is characters the game redraws every eight frames (<code>animate_tiles</code>, <code>$8C30</code>), as here. The <a href="levels.html">Map</a> tab draws every room.</p>
+    <p class="cap">Room <code>$2B</code>, the one in the frame above, drawn from the listing by a port of <code>build_room</code>. The monkey is characters the game redraws every eight frames (<code>animate_tiles</code>), as here. The <a href="levels.html">Map</a> tab draws every room.</p>
   </div>
   <p>The map of a room is 32 bytes at <code>$0B00</code> plus 32 times its number: four rows of eight tile numbers. A tile is 16 character codes, four by four, from the 256 tiles at <code>$1400</code>. <code>build_room</code> draws the room's tiles into screen columns 4 to 35, then the last tile column of the room to the left into columns 0 to 3 and the first of the room to the right into columns 36 to 39 (<code>draw_edge_column</code>).</p>
-  <p>The tiles name character codes, and the shapes behind the codes change from room to room. Each room picks one of nine character lists (<code>room_charset</code>, <code>$F761</code>), and a list copies runs of shapes and their colours out of a pool of 748 at <code>$2400</code> into the playfield's character set at <code>$7800</code>. The neighbours' lists are loaded first, so their strips keep their own shapes, and then the room's own.</p>
-  <p>The colours come with the shapes: each of the pool's shapes has one colour, and <code>colour_room</code> (<code>$869C</code>) writes it into colour RAM for every cell that uses the shape. A room has two more colours of its own for its multicolour characters (<code>room_mc_colours</code>, <code>$F71C</code>), and nineteen rooms have none, so they are drawn in high resolution.</p>
+  <p>The tiles name character codes, and the shapes behind the codes change from room to room. Each room picks one of nine character lists (<code>room_charset</code>), and a list copies runs of shapes and their colours out of a pool of 748 at <code>$2400</code> into the playfield's character set at <code>$7800</code>. The neighbours' lists are loaded first, so their strips keep their own shapes, and then the room's own.</p>
+  <p>The colours come with the shapes: each of the pool's shapes has one colour, and <code>colour_room</code> writes it into colour RAM for every cell that uses the shape. A room has two more colours of its own for its multicolour characters (<code>room_mc_colours</code>), and nineteen rooms have none, so they are drawn in high resolution.</p>
 </section>
 
 <section id="solid">
@@ -171,7 +171,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="an-bar" id="an-solid-bar"></div>
     <canvas id="an-solid" class="an-cv" width="640" height="256"></canvas>
     <p class="an-out" id="an-solid-out"></p>
-    <p class="cap">Each room as <code>build_room</code> leaves it, with every cell marked by what its colour-RAM nibble does in <code>open_colours_floor</code> (<code>$CE12</code>), <code>open_colours_wall</code> (<code>$CE1C</code>) and <code>hazard_colours</code> (<code>$CE2C</code>).</p>
+    <p class="cap">Each room as <code>build_room</code> leaves it, with every cell marked by what its colour-RAM nibble does in <code>open_colours_floor</code>, <code>open_colours_wall</code> and <code>hazard_colours</code>.</p>
   </div>
   <p>Ten colours let Tal and the suit pass up or down through a cell, and every other colour stops a fall or a climb (<code>check_floor</code>, <code>check_head</code>). Twelve colours let him pass sideways, and the other four stop a walk (<code>wall_left</code>). Colour 5, the green of the leaves in the high-resolution rooms, is in the second table and not the first, so a branch there holds Tal up and lets him walk through it.</p>
   <table class="an-tbl">
@@ -203,7 +203,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="pick"><button class="step" data-d="-1" aria-label="Previous message">‹</button><select id="an-msg" aria-label="Message"></select><button class="step" data-d="1" aria-label="Next message">›</button></div>
     <canvas id="an-strip" class="an-strip" width="264" height="24"></canvas>
     <p class="an-out" id="an-msg-out"></p>
-    <p class="cap">The messages from <code>message_ptrs</code> (<code>$C1AA</code>), scrolled as <code>scroll_message</code> (<code>$AA68</code>) scrolls them, two pixels a frame, in the panel's letters from its character set at <code>$7000</code>. The strip is in multicolour, as the lit panel shows it: dark grey and light blue from the panel band's <code>$D022</code> and <code>$D023</code>, and cyan from the strip's colour, 11.</p>
+    <p class="cap">The messages from <code>message_ptrs</code>, scrolled as <code>scroll_message</code> scrolls them, two pixels a frame, in the panel's letters from its character set at <code>$7000</code>. The strip is in multicolour, as the lit panel shows it: dark grey and light blue from the panel band's <code>$D022</code> and <code>$D023</code>, and cyan from the strip's colour, 11.</p>
   </div>
   <p>The text is plain ASCII. Each letter becomes a panel character (code + <code>$5B</code>), and every fourth frame the next one is copied into a buffer at <code>$0672</code> and rolled into the strip's eleven characters a pixel at a time (<code>shift_message</code>), twice a frame, so the letters move one multicolour pixel each frame. With each new letter, voice 3 types it if it is free.</p>
   <p>"YOU HAVE THREE" and "YOU HAVE TWO" both end by naming message <code>$94</code>, " REJUVENATIONS REMAINING", and most messages go on to <code>$92</code>, eleven spaces, which scroll the last words out of the strip.</p>
@@ -215,7 +215,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">A creature's damage is four times its hit points</h2>
   <p class="lede">The game keeps one number for how hard a creature hits Tal and works out from it how many hits the creature takes to kill.</p>
   <p>When a room is built, each creature's hit points are its damage divided by four (<code>set_enemy_stats</code>): 2 for one that takes 8 energy on contact, 1 for one that takes 4. A stone takes one hit point and a Pulsar Beam shot two (<code>sprite_hits</code>), so the creatures that hurt most take two stones or one shot, and the rest one of either.</p>
-  <p>A creature that touches Tal takes its damage from his energy, or half of it from the suit's, a quarter with the Particle Negator, and then dies, scoring its points. Sixteen animations cannot die: the drops and their splashes, the bomb-thrower, the empty armour, the recharge cells, the add-ons and the teleporter (<code>unkillable_anims</code>, <code>$C608</code>). A drop that splashes on the floor appears again where it started and falls again (<code>spawn_enemy</code>), so it costs 4 energy on every frame it touches Tal, for ever.</p>
+  <p>A creature that touches Tal takes its damage from his energy, or half of it from the suit's, a quarter with the Particle Negator, and then dies, scoring its points. Sixteen animations cannot die: the drops and their splashes, the bomb-thrower, the empty armour, the recharge cells, the add-ons and the teleporter (<code>unkillable_anims</code>). A drop that splashes on the floor appears again where it started and falls again (<code>spawn_enemy</code>), so it costs 4 energy on every frame it touches Tal, for ever.</p>
   <p>The round striped creature holds back everything listed after it in its room, and a stone kill pays double (<a href="discoveries.html">Discoveries</a>). Every creature, with its points, its damage and the rooms it is listed in, is on the <a href="graphics.html#cast">Graphics</a> tab.</p>
 </section>
 
@@ -230,7 +230,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <canvas id="an-rad-room" class="an-cv" width="320" height="128"></canvas>
       <div class="an-sprite"><canvas id="an-meter" width="72" height="63"></canvas><p class="an-out" id="an-rad-out"></p></div>
     </div>
-    <p class="cap">The rooms on the C64-Wiki's grid, columns A to O and rows 1 to 14, coloured by <code>room_radiation</code> (<code>$F7A6</code>), with the meter's sprite picture for the level (<code>$70</code> plus 3 minus the level, <code>panel_sprites</code>) and the wait between Geiger clicks (<code>radiation_click_waits</code>, <code>$06B4</code>).</p>
+    <p class="cap">The rooms on the C64-Wiki's grid, columns A to O and rows 1 to 14, coloured by <code>room_radiation</code>, with the meter's sprite picture for the level (<code>$70</code> plus 3 minus the level, <code>panel_sprites</code>) and the wait between Geiger clicks (<code>radiation_click_waits</code>).</p>
   </div>
   <p>Tal's energy runs from 0 to 31. On foot he loses the room's level every 50 frames (<code>energy_tick</code>), so level 3 empties him in about ten seconds. In the suit he gains a point every 100 frames and cannot die, and the suit's own energy is not spent on it. The suit loses energy only to creatures and harmful scenery, and 2 points every 100 frames in room <code>$00</code>.</p>
   <p>The two rooms at the top, <code>$00</code> and <code>$01</code>, empty the suit's energy as Tal enters them unless the Particle Negator is fitted (<code>room_change</code>), and in the top ten rooms the suit will not let him out (<code>leave_armour</code>).</p>
@@ -246,9 +246,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="an-border" id="an-end-box"><canvas id="an-end" class="an-cv" width="640" height="256"></canvas></div>
     <canvas id="an-end-strip" class="an-strip" width="264" height="24"></canvas>
     <p class="an-out" id="an-end-out"></p>
-    <p class="cap">Room <code>$00</code> drawn as in section 05, without its sprites, with the three cells <code>check_detonation</code> (<code>$9850</code>) looks for marked: screen codes <code>$C9</code>-<code>$CB</code> at row 12, columns 18 to 20. Set off, the panel's strip scrolls message <code>$93</code> as section 08 does, and then the playfield dissolves as <code>victory_sequence</code> (<code>$8AD9</code>) dissolves it.</p>
+    <p class="cap">Room <code>$00</code> drawn as in section 05, without its sprites, with the three cells <code>check_detonation</code> looks for marked: screen codes <code>$C9</code>-<code>$CB</code> at row 12, columns 18 to 20. Set off, the panel's strip scrolls message <code>$93</code> as section 08 does, and then the playfield dissolves as <code>victory_sequence</code> dissolves it.</p>
   </div>
-  <p>While the suit stands on the ground, <code>check_detonation</code> reads the screen code in the cell below and to the right of Tal. When it is one of the three in <code>detonator_chars</code> (<code>$CE30</code>) and the Implosion Mine is fitted, it starts message <code>$93</code>, "IMPLOSION MINE DETONATION SEQUENCE INITIALIZED", which counts down from FIVE to ZERO as it scrolls, about seven and a half seconds.</p>
+  <p>While the suit stands on the ground, <code>check_detonation</code> reads the screen code in the cell below and to the right of Tal. When it is one of the three in <code>detonator_chars</code> and the Implosion Mine is fitted, it starts message <code>$93</code>, "IMPLOSION MINE DETONATION SEQUENCE INITIALIZED", which counts down from FIVE to ZERO as it scrolls, about seven and a half seconds.</p>
   <p>When the message has gone, the ending tune plays and the playfield's characters dissolve in nine steps (<code>victory_sequence</code>). Each step ANDs all 2,048 bytes of the room's character set with a 64-byte mask from <code>$0800</code>, a new mask each step, and then flips the border and background between black and white and the fine scroll between 3 and 0, so the whole picture jumps three lines up and back. A step takes 17 or 18 frames: about eight while the processor works through the bytes, between the frame's other jobs, and then a wait of ten.</p>
   <p>After the ninth, the colours and scroll go back to normal and the panel repeats "THE OPPRESSORS ARE DEFEATED YOUR RACE IS FREE PRESS FIRE TO PLAY AGAIN" until fire starts a new game.</p>
   <p>There is no clock. The game ends only three ways: the mine, fire after the fifth death, and Q.</p>
@@ -739,7 +739,7 @@ function soundWidgets(ram) {
   const mem = ANT_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
   const rows = [{ k: 'Track', f: (v) => v.track ? hex(v.track) : '-' }, { k: 'At', f: (v) => v.track ? hex(v.at, 4) : '-' }];
   C64Sid.mount($('an-music'), { driver: createDriver, data: { mem, tunes: ANT_TUNES, step: ANT_STEP }, tunes: ANT_TUNES.map((c) => c.name), rows, period: ANT_STEP });
-  C64Sid.mount($('an-sfx'), { driver: createDriver, data: { mem, tunes: ANT_EFFECTS, step: ANT_STEP }, tunes: ANT_EFFECTS.map((c) => c.name), rows, period: ANT_STEP, filter: '6581' });
+  C64Sid.mount($('an-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: ANT_EFFECTS, step: ANT_STEP }, tunes: ANT_EFFECTS.map((c) => c.name), rows, period: ANT_STEP, filter: '6581' });
 }
 
 // ---- 04 the rooms

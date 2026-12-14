@@ -150,7 +150,7 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
   <h2 class="t">Music: David Dunn's title tune</h2>
   <p class="lede">The tune plays while the title picture waits for SPACE. It lasts two and a half minutes, then starts again.</p>
   <div class="plate"><div id="tfp-music"></div><p class="cap">The page runs the game's own player, <code>tune_play</code> at <code>$CCF5</code>, on a model of the Commodore's 6502 processor written in JavaScript, once a frame as the title's raster interrupt does. It reads the player and the tune from the title's listing, <code>$C388</code> to <code>$CF27</code>, and plays what the player writes to the sound chip through the site's model of the chip. A test beside the page runs the title's own interrupt on the same bytes for a whole pass of the tune and checks that every write matches. The filter's cutoff is one 6581's, and real chips differ. Voices 1 and 2 go down to 32 Hz, which laptop and phone speakers barely play.</p></div>
-  <p>The tune is a stream of bytes from <code>$C389</code>. A raster interrupt, a call the video chip makes each time it reaches a chosen line of the screen, runs <code>tune_play</code> once a frame from line 252 (<code>title_irq</code>, <code>$413F</code>). Every routine the tune can call sits in the 256 bytes from <code>$CD00</code>, and each command byte is the last two digits of its routine's address. The player writes the byte into a <code>JMP</code> instruction at <code>tune_dispatch</code> and jumps, so the commands need no table: command <code>$53</code> is the routine at <code>$CD53</code>.</p>
+  <p>The tune is a stream of bytes from <code>$C389</code>. A raster interrupt, a call the video chip makes each time it reaches a chosen line of the screen, runs <code>tune_play</code> once a frame from line 252 (<code>title_irq</code>). Every routine the tune can call sits in the 256 bytes from <code>$CD00</code>, and each command byte is the last two digits of its routine's address. The player writes the byte into a <code>JMP</code> instruction at <code>tune_dispatch</code> and jumps, so the commands need no table: command <code>$53</code> is the routine at <code>$CD53</code>.</p>
   <div class="plate tfp-wide"><table class="tfp-tbl">
     <tr><th>Command</th><th>What it does</th></tr>
     <tr><td class="tfp-n"><code>$0E</code> <code>$17</code> <code>$20</code></td><td>Start a note on voice 1, 2 or 3, its frequency in the next two bytes</td></tr>
@@ -183,7 +183,7 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
 <section data-part="resident">
   <p class="fig">04 · The operating system</p>
   <h2 class="t">25 of the operating system's 87 calls would crash the machine</h2>
-  <p class="lede">A program asks the operating system for something by calling <code>$EC00</code> with the number of what it wants in the accumulator, the processor's main register.</p>
+  <p class="lede">A program asks the operating system for something by calling <code>os_call</code> with the number of what it wants in the accumulator, the processor's main register.</p>
   <div class="plate">
     <div class="tfp-grid" id="tfp-os" data-own-look></div>
     <div class="tfp-key"><span><i style="background:var(--surface)"></i>a function</span><span><i style="background:#f6d8d3"></i>zero: a call jumps to <code>$0000</code></span><span><i style="background:#f7e3bf"></i>reaches <code>JMP $FC00</code></span></div>
@@ -202,7 +202,7 @@ h3.tfp-h{font-size:19px;margin:28px 0 8px}
     <div class="tfp-memo"><canvas id="tfp-memo"></canvas></div>
     <p class="tfp-out" id="tfp-memo-out"></p>
     <div class="tfp-codes" id="tfp-memo-codes"></div>
-    <p class="cap">The page unpacks each text from episode one's listing as <code>next_word</code> (<code>$642F</code>) does, and draws it in the operating system's own font (<code>font</code>, at <code>$FDB2</code> in its listing). Each grey chip is one word: the codes that stand for it, in hexadecimal (base 16, the digits 0 to 9 then A to F), then the word. A test beside the page runs the game's own <code>print_text</code> (<code>$63AC</code>) on all 121 texts and checks that the page prints the same characters.</p>
+    <p class="cap">The page unpacks each text from episode one's listing as <code>next_word</code> (<code>$642F</code>) does, and draws it in the operating system's own font (<code>font</code>, at <code>$FDB2</code> in its listing). Each grey chip is one word: the codes that stand for it, in hexadecimal (base 16, the digits 0 to 9 then A to F), then the word. A test beside the page runs the game's own <code>print_text</code> on all 121 texts and checks that the page prints the same characters.</p>
   </div>
   <p>A text is a run of four-bit codes, read from the low half of each byte first. The thirteen commonest things in English text, the space, eleven letters and the new line, take a single code each. Two codes give the rest of the letters and the commonest short pieces, and three codes give one of 256 whole words. The words themselves sit in a dictionary of 301 at <code>$96D0</code>, and the game finds word number n by counting n zero bytes from its start (<code>find_dictionary_word</code>).</p>
   <div class="plate tfp-wide"><table class="tfp-tbl">

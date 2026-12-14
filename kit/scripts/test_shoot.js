@@ -2,8 +2,8 @@
 // A self-test of kit/scripts/shoot.js on a stand-in for a Playwright page, so it needs no browser:
 // each section is scrolled into view and waited for before its picture is taken, the pictures are
 // named by id or heading, console errors and page errors are counted, --click clicks what can be
-// clicked and sets each select back, ListingReads.report() is read only with ?listing-reads, and an
-// element that shows though it is hidden is an error.
+// clicked and sets each select back, ListingReads.report() is read only with ?listing-reads, an
+// element that shows though it is hidden is an error, and so is a page that answers 404.
 // Exits 1 on any failure.  node kit/scripts/test_shoot.js
 const fs = require('fs');
 const os = require('os');
@@ -13,7 +13,7 @@ let fails = 0;
 const check = (what, ok, detail = '') => { if (!ok) { fails++; console.log('FAIL', what, detail); } else console.log('ok  ', what); };
 
 // What the page does is pushed to calls, in order
-function fakePage({ sections, buttons = [], selects = [], report = null, shown = [], onLoad = () => {} }) {
+function fakePage({ sections, buttons = [], selects = [], report = null, shown = [], status = null, onLoad = () => {} }) {
   const calls = [], on = {};
   let url = '';
   const message = (type, text, url = 'page.js') => ({ type: () => type, text: () => text, location: () => ({ url, lineNumber: 4 }) });
@@ -22,7 +22,7 @@ function fakePage({ sections, buttons = [], selects = [], report = null, shown =
     emit: { console: (type, text, url) => on.console(message(type, text, url)), error: text => on.pageerror(new Error(text)) },
     on(ev, fn) { on[ev] = fn; },
     url: () => url,
-    async goto(u) { calls.push(['goto', u]); url = u; onLoad(page); },
+    async goto(u) { calls.push(['goto', u]); url = u; onLoad(page); return status === null ? null : { status: () => status }; },
     async waitForTimeout(ms) { calls.push(['wait', ms]); },
     async evaluate(fn) {
       const src = String(fn);
@@ -126,6 +126,18 @@ const quiet = lines => s => lines.push(s);
     const page = fakePage({ sections: [] });
     const r = await shoot(page, { url: 'http://x/about.html', prefix: path.join(dir, 'about'), wait: 0 }, quiet(lines));
     check('a page with no sections gets one picture of its first screen', r.files.length === 1 && page.calls.some(c => c[0] === 'page' && c[1].endsWith('about-page.png')));
+  }
+
+  // A page that is not there (#1038): the address of a built page has no games/ in it
+  {
+    const lines = [];
+    const page = fakePage({ sections: [{ id: 'a', heading: '' }], status: 404 });
+    const r = await shoot(page, { url: 'http://x/games/c64/g/index.html', prefix: path.join(dir, 'missing'), wait: 0 }, quiet(lines));
+    check('a page that answers 404 is an error, and no pictures are taken', r.errors === 1 && r.files.length === 0
+      && !page.calls.some(c => c[0] === 'shot') && lines.some(l => l.startsWith('the page answered 404')), lines.join('\n'));
+    const ok = fakePage({ sections: [{ id: 'a', heading: '' }], status: 200 });
+    const r2 = await shoot(ok, { url: 'http://x/c64/g/index.html', prefix: path.join(dir, 'there'), wait: 0 }, quiet([]));
+    check('a page that answers 200 is pictured', r2.errors === 0 && r2.files.length === 1, JSON.stringify(r2));
   }
 
   fs.rmSync(dir, { recursive: true, force: true });

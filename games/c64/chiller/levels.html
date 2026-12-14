@@ -97,7 +97,7 @@ button.b{font-size:13px;padding:6px 11px}
 <section id="screen-data">
   <p class="fig">02 · Behind the maps</p>
   <h2 class="t">How each screen is built and saved</h2>
-  <p>Each of the ten screens has its own 128-byte settings record at <code>$7000</code>-<code>$757F</code>. <code>setup_screen</code> (<code>$5E19</code>) reads the fields below to build the play area, place the players and enemies, and set up the crosses. The first five levels keep their graphics at <code>$8000</code>-<code>$B1FF</code>, one <code>$A00</code> block each; the way back borrows them.</p>
+  <p>Each of the ten screens has its own 128-byte settings record at <code>$7000</code>-<code>$757F</code>. <code>setup_screen</code> reads the fields below to build the play area, place the players and enemies, and set up the crosses. The first five levels keep their graphics at <code>$8000</code>-<code>$B1FF</code>, one <code>$A00</code> block each; the way back borrows them.</p>
   <div class="table-scroll"><table class="t">
     <tr><th>Field</th><th>Offset</th><th>Read by</th></tr>
     <tr><td>Play area: source, end, destination</td><td><code>+$00</code></td><td><code>setup_screen</code>, <code>copy_block</code> <code>$2A80</code></td></tr>
@@ -109,7 +109,7 @@ button.b{font-size:13px;padding:6px 11px}
     <tr><td>Ten cross addresses, five blue then five red</td><td><code>+$5E</code>-<code>+$71</code></td><td><code>place_crosses</code> <code>$5FC0</code>, <code>colour_cycle</code> <code>$7F80</code></td></tr>
     <tr><td>Crosses needed, level byte, card</td><td><code>+$72</code>, <code>+$73</code>, <code>+$74</code></td><td><code>crosses_left</code> <code>$7F00</code>, <code>show_level_card</code></td></tr>
   </table></div>
-  <p>The way home reuses the first five levels, but keeps the changes you made on the way out. When the boy moves on, <code>next_screen</code> (<code>$7680</code>) saves screen rows 1 to 24. The forest goes to <code>$7800</code>. The other four are stored in RAM hidden under the KERNAL ROM, at <code>$E000</code>, <code>$E400</code>, <code>$E800</code> and <code>$EC00</code>. Writing there works with the ROM switched in; reading the saved screen back requires <code>copy_under_kernal</code> (<code>$72A4</code>) to set processor port <code>$01</code> to <code>$34</code> temporarily.</p>
+  <p>The way home reuses the first five levels, but keeps the changes you made on the way out. When the boy moves on, <code>next_screen</code> saves screen rows 1 to 24. The forest goes to <code>$7800</code>. The other four are stored in RAM hidden under the KERNAL ROM, at <code>$E000</code>, <code>$E400</code>, <code>$E800</code> and <code>$EC00</code>. Writing there works with the ROM switched in; reading the saved screen back requires <code>copy_under_kernal</code> to set processor port <code>$01</code> to <code>$34</code> temporarily.</p>
   <div class="table-scroll"><table class="t">
     <tr><th>Level on the way home</th><th>Settings at</th><th>Play area read from</th><th>Character set and colours from</th></tr>
     <tr><td>Haunted house</td><td><code>$7300</code></td><td><code>$EC28</code></td><td>the house's, <code>$A800</code>, <code>$B000</code></td></tr>

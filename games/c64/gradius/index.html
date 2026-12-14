@@ -109,9 +109,9 @@ sup.fn a{text-decoration:none}
       <tr><td>MULTI</td><td>An Option, which follows the ship's trail and fires with it</td><td>Two</td></tr>
       <tr><td>?</td><td>A shield worth four hits</td><td>While it lasts</td></tr>
     </table></div>
-    <p class="cap">What <code>take_powerup</code> (<code>$5200</code>) does for each box. A power-up that can go no further has its box blanked, and a blank box does nothing when taken.</p>
+    <p class="cap">What <code>take_powerup</code> does for each box. A power-up that can go no further has its box blanked, and a blank box does nothing when taken.</p>
   </div>
-  <p>A capsule moves the light one box on (<code>capsule_power</code>, <code>$5777</code>) and scores 500. Every seventh capsule dropped is blue instead (<code>drop_capsule</code>, <code>$5630</code>): picking it up destroys every small enemy on the screen and leaves the light where it is (<code>blue_capsule</code>, <code>$5D3D</code>). The fire button shoots every 17 frames while it is held (<code>fire_button</code>, <code>$4DAC</code>). An extra Vic Viper comes every 100,000 points (<code>extra_life</code>, <code>$6B8B</code>).</p>
+  <p>A capsule moves the light one box on (<code>capsule_power</code>) and scores 500. Every seventh capsule dropped is blue instead (<code>drop_capsule</code>): picking it up destroys every small enemy on the screen and leaves the light where it is (<code>blue_capsule</code>). The fire button shoots every 17 frames while it is held (<code>fire_button</code>). An extra Vic Viper comes every 100,000 points (<code>extra_life</code>).</p>
 </section>
 
 <section id="map">
@@ -137,8 +137,8 @@ sup.fn a{text-decoration:none}
     <img class="gr-shot" src="reference/big-core.png" alt="The Big Core, six double-size sprites, facing the Vic Viper">
     <p class="cap">The Big Core at the end of stage 6.</p>
   </div>
-  <p>The Big Core is six double-size sprites (shapes <code>$A7</code>-<code>$AC</code>) with five walls across its middle (<code>boss_phase</code>, <code>$7768</code>). A shot that strikes the two middle rows counts toward a wall, and every sixth such hit takes one away (<code>core_shots</code>, <code>$7829</code>); a laser takes one every eighth touch. As each wall goes, <code>core_walls_draw</code> rewrites the rows of two sprite shapes so the gap shows. With all five gone the stage is cleared for 500 points. If the Core's timer runs out first, the stage is cleared without them.</p>
-  <p>Stage 7's block takes 40 hits (<code>target_struck</code>, <code>$6A16</code>). The last boss is four double-size sprites whose shapes are cleared and then drawn in from a picture at <code>$9C49</code>, 25 dots a frame, until all 2,048 are in (<code>grow_brain</code>, <code>$9985</code>). It has six layers of 20 hits each (<code>brain_struck</code>, <code>$9A4B</code>). After it, the ending prints YOU HAVE SAVED THE PEOPLE OF NEMESIS over rolling bands of grey for 250 frames (<code>ending</code>, <code>$CE66</code>), and play goes back to stage 1.</p>
+  <p>The Big Core is six double-size sprites (shapes <code>$A7</code>-<code>$AC</code>) with five walls across its middle (<code>boss_phase</code>). A shot that strikes the two middle rows counts toward a wall, and every sixth such hit takes one away (<code>core_shots</code>); a laser takes one every eighth touch. As each wall goes, <code>core_walls_draw</code> rewrites the rows of two sprite shapes so the gap shows. With all five gone the stage is cleared for 500 points. If the Core's timer runs out first, the stage is cleared without them.</p>
+  <p>Stage 7's block takes 40 hits (<code>target_struck</code>). The last boss is four double-size sprites whose shapes are cleared and then drawn in from a picture at <code>$9C49</code>, 25 dots a frame, until all 2,048 are in (<code>grow_brain</code>). It has six layers of 20 hits each (<code>brain_struck</code>). After it, the ending prints YOU HAVE SAVED THE PEOPLE OF NEMESIS over rolling bands of grey for 250 frames (<code>ending</code>, <code>$CE66</code>), and play goes back to stage 1.</p>
 </section>
 
 <section id="splits">
@@ -149,9 +149,9 @@ sup.fn a{text-decoration:none}
     <div class="gr-bar"><button class="gr-btn" id="gr-ntsc" aria-pressed="true">NTSC</button><button class="gr-btn" id="gr-pal" aria-pressed="false">PAL</button><input type="range" class="gr-range" id="gr-frame" min="0" max="49" value="0" aria-label="Frame"><span id="gr-frame-n"></span></div>
     <canvas id="gr-split" class="gr-cv"></canvas>
     <div class="gr-out" id="gr-split-out"></div>
-    <p class="cap">The screen's 25 rows of characters, with the lines where each interrupt arrives, worked out from the timer's period (<code>$42C6</code>, 17,095 cycles) and the frame's length. Rows drawn in the playfield's mode are plain; rows drawn in the bar's mode are hatched, labelled B.<sup class="fn"><a href="about.html#src-3" title="Checked against frames recorded in VICE">3</a></sup></p>
+    <p class="cap">The screen's 25 rows of characters, with the lines where each interrupt arrives, worked out from the timer's period (<code data-nolink>$42C6</code>, 17,095 cycles) and the frame's length. Rows drawn in the playfield's mode are plain; rows drawn in the bar's mode are hatched, labelled B.<sup class="fn"><a href="about.html#src-3" title="Checked against frames recorded in VICE">3</a></sup></p>
   </div>
-  <p>The playfield is drawn in multicolour character mode, where a character has four colours. The power-up bar is drawn in extended colour mode, where a character has a background colour of its own but only 64 shapes. The game switches between the two with two timers on the second CIA chip, which fire non-maskable interrupts (NMIs), handled at <code>nmi_split</code> (<code>$0840</code>). <code>start_split_timers</code> (<code>$FD50</code>) starts timer A at raster line 70 and timer B at line 230, and gives both the same period: 17,095 cycles. The handlers' writes land about twelve lines later, at lines 82 and 242.</p>
+  <p>The playfield is drawn in multicolour character mode, where a character has four colours. The power-up bar is drawn in extended colour mode, where a character has a background colour of its own but only 64 shapes. The game switches between the two with two timers on the second CIA chip, which fire non-maskable interrupts (NMIs), handled at <code>nmi_split</code>. <code>start_split_timers</code> starts timer A at raster line 70 and timer B at line 230, and gives both the same period: 17,095 cycles. The handlers' writes land about twelve lines later, at lines 82 and 242.</p>
   <p>An NTSC C64 draws a frame in 263 lines of 65 cycles, 17,095 cycles: the timers come round at the same lines every frame. A PAL C64 draws a frame in 312 lines of 63 cycles, 19,656 cycles, so each timer comes 2,561 cycles, about 41 lines, earlier in each frame than in the last, and sometimes twice in one frame. The bar's mode creeps up over the playfield, where its 64 shapes turn the scenery into letters and digits. Press PAL and move through the frames.</p>
 </section>
 
@@ -161,7 +161,7 @@ sup.fn a{text-decoration:none}
   <p class="lede">The game carries a two-voice music player and two tunes for it. In the European Nemesis the M key switches between the music and the sound effects;<sup class="fn"><a href="about.html#src-7" title="C64-Wiki, Nemesis (Konami)">7</a></sup> in this Gradius the music player is never called, so the tunes are never heard.</p>
   <div class="plate">
     <div id="gr-sid"></div>
-    <p class="cap">The game's own tune player running on the page, over the bytes in the listing: <code>set_tune</code> (<code>$1C5B</code>) to start, as the stage's events do, then <code>tune_tick</code> (<code>$1AB5</code>) once a frame, as <code>music_tick</code> (<code>$6AA9</code>) would call it. The clock is an NTSC C64's.<sup class="fn"><a href="about.html#src-1" title="Checked against the game's own player">1</a></sup></p>
+    <p class="cap">The game's own tune player running on the page, over the bytes in the listing: <code>set_tune</code> to start, as the stage's events do, then <code>tune_tick</code> once a frame, as <code>music_tick</code> would call it. The clock is an NTSC C64's.<sup class="fn"><a href="about.html#src-1" title="Checked against the game's own player">1</a></sup></p>
   </div>
   <p>Each tune is two lists of notes, one for each voice, two bytes a note: the note and its length. Three more bytes are commands: <code>$FE</code> loads one of 15 instruments, <code>$FD</code> jumps to the tune's second section and <code>$FF</code> starts both voices again. Tune 1 steps every six frames and is played an octave up; tune 2 steps every four frames (<code>tune_tempo</code>, <code>tune_transpose</code>).</p>
   <p>The stages still start the tunes: event 15 calls <code>set_tune</code> for tune 1 and event 16 for tune 2. But <code>set_tune</code> only clears the chip and points the voices at the notes. The routine that would play a step each frame, <code>music_tick</code>, has no caller, and the M key that would switch the music on is cut off by a single byte (<a href="discoveries.html#music">Discoveries</a>).</p>
@@ -174,7 +174,7 @@ sup.fn a{text-decoration:none}
   <p class="lede">Every sound in the game is one of nine effects, each a waveform, an envelope and eight pitches played round and round.</p>
   <div class="plate">
     <div id="gr-sfx"></div>
-    <p class="cap">Each button runs the game's <code>play_effect</code> (<code>$9B71</code>) with the effect's number, then <code>effects_tick</code> (<code>$9BE1</code>) once a frame, as the play frame calls it, until the effect's time runs out.<sup class="fn"><a href="about.html#src-2" title="Checked against the game's own effects player">2</a></sup></p>
+    <p class="cap">Each button runs the game's <code>play_effect</code> with the effect's number, then <code>effects_tick</code> once a frame, as the play frame calls it, until the effect's time runs out.<sup class="fn"><a href="about.html#src-2" title="Checked against the game's own effects player">2</a></sup></p>
   </div>
   <p><code>play_effect</code> puts each new effect on the next of the three voices in turn, so three can sound at once and a fourth cuts off the oldest. Each frame <code>effects_tick</code> sets the voice's pitch to the next of the effect's eight steps in <code>effect_pitch</code> and counts down its time from <code>effect_time</code>. The explosions (effects 2, 5 and 6) use noise; the rest use triangle or sawtooth waves.</p>
 </section>
@@ -451,7 +451,7 @@ function puLaser(scr, colour, t, length, limit) {
       const mem = GR_DRIVER_RANGES.map(([a, b]) => [a, Array.from(ram.slice(a, b + 1))]);
       const rows = [{ k: 'Reading at', f: (v) => v.data || '' }, { k: 'Steps left', f: (v) => v.left === undefined ? '' : String(v.left) }];
       C64Sid.mount($('gr-sid'), { driver: createDriver, data: { mem, list: GR_TUNES }, tunes: GR_TUNES.map((t) => t.name), rows, ntsc: true });
-      C64Sid.mount($('gr-sfx'), { driver: createDriver, data: { mem, list: GR_EFFECTS }, tunes: GR_EFFECTS.map((t) => t.name), rows: [], ntsc: true });
+      C64Sid.mount($('gr-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: GR_EFFECTS }, tunes: GR_EFFECTS.map((t) => t.name), rows: [], ntsc: true });
     }
     // ---- 04: the splits
     let pal = false, frame = 0;

@@ -102,7 +102,8 @@ function findBlock(src, name, isScript) {
 }
 
 // The lib files the build serves from the kit (build.py, KIT_LIB), and the name each gives a page
-const KIT_LIB = { cpu6502: ['kit/cpu/cpu6502.js', 'C64Cpu'], sm5a: ['kit/gnw/sm5a.js', 'SM5A'] };
+const KIT_LIB = { cpu6502: ['kit/cpu/cpu6502.js', 'C64Cpu'], sm5a: ['kit/gnw/sm5a.js', 'SM5A'],
+                  z80: ['kit/spectrum/z80.js', 'Z80'], 'spectrum-machine': ['kit/spectrum/machine.js', 'SpectrumMachine'] };
 
 function game(dir) {
   dir = path.resolve(dir);

@@ -1,0 +1,269 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bongo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bg-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.bg-pair figure,figure.plate{margin:0}
+.bg-pair img,.bg-view,.bg-shot{display:block;width:100%;image-rendering:pixelated;height:auto}
+.bg-view,.bg-shot{background:#090909;max-width:768px;margin:0 auto}
+.bg-shot{max-width:576px}
+.bg-view{max-width:800px}
+.bg-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.bg-group label{display:inline-flex;align-items:center;gap:7px}
+.bg-group input[type=range]{min-width:80px;width:100%}
+.bg-group .bg-range{flex:auto}
+.bg-group button{padding:7px 13px}
+.bg-group output,.bg-result{font-variant-numeric:tabular-nums;font-weight:700}
+.bg-result{font-size:1.05em;margin:.75em 0 0}
+.bg-record{font-family:var(--fm);font-size:14px;color:var(--link);margin-bottom:0}
+.bg-pair .cap,.plate .cap{margin-bottom:0}
+.bg-controls{max-width:800px;margin:auto}
+.bg-data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.bg-data th,.bg-data td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.bg-data th{font-weight:700}
+.bg-data tr:last-child td{border:0}
+.bg-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bg-cast canvas{width:100%;image-rendering:pixelated;display:block;background:#090909}
+.bg-cast figure{margin:0}
+.bg-cast figcaption{font-size:14px;text-align:center;margin-top:6px}
+.bg-chip{font:14px var(--fm);font-variant-numeric:tabular-nums;color:var(--link)}
+.bg-shelf{background:#090909;padding:16px}
+.bg-shelf canvas{width:100%;display:block;image-rendering:pixelated}
+.bg-tape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bg-tape button{padding:7px 2px;font-size:15px}
+.bg-tape [aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+@media(max-width:720px){:root{--gx:20px;--pp:14px;--sy:30px;--h1:38px;--h2:24px;--fs:16px}
+.hero{padding-top:28px}.bg-pair{grid-template-columns:1fr}.bg-cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bg-data th,.bg-data td{padding:6px 5px;font-size:14px}.bg-tape button{font-size:13px}.bg-group{gap:9px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Anco · Commodore 16</p>
+  <h1>Bongo</h1>
+  <p class="sub">Bongo walks with only five drawings. The game plays them forwards and then backwards to make a stride of eight steps.</p>
+</header>
+<main class="wrap">
+<p id="bg-load" hidden>The demonstrations on this page could not load.</p>
+<section id="poses">
+<p class="fig">01 · The cast</p>
+<h2 class="t">Five poses make eight steps</h2>
+<div class="plate">
+<div id="cast" class="bg-cast"></div>
+<div class="bg-group">
+<button id="toggle">Pause</button><button id="advance">Step</button>
+<label><input type="checkbox" id="flip"> Reflect</label><output id="phase"></output>
+</div>
+<p>Every walking figure follows the same list of eight steps, <code>stepSequence</code>. From pose 0, Bongo goes through poses 1, 2, 3, and 4, then back through 3, 2, and 1. A pursuer uses the same list with five added to each number, which picks out its own five drawings. On a ladder, the game adds twelve to either list to pick the climbing drawings.</p>
+<canvas class="bg-view" id="special" width="144" height="42" aria-label="Bongo sliding, Bongo in flight and a pursuer in flight"></canvas>
+<p class="cap">The three other drawings: Bongo on a slide, Bongo in flight, and a pursuer in flight. When Bongo is caught, the game shows his middle walking pose. The figures above take a step every three frames, the speed at the start of screen 0. Pause also stops the moving scenery further down the page.</p>
+</div>
+<p>The game can show any drawing facing either way. To flip a drawing, it swaps the left and right columns of tiles and reverses each row of pixels. A pixel here is two bits wide, so the game reverses the bits in pairs, which keeps every coloured dot whole. <code>buildPixelTables</code> works out the reversed form of all 256 possible bytes in advance, so a flip is a lookup in that table.</p>
+</section>
+<section id="pieces">
+<p class="fig">02 · Shared pieces</p>
+<h2 class="t">Walking changes only part of the drawing</h2>
+<div class="plate">
+<div class="bg-shelf"><canvas id="tiles" width="200" height="80" aria-label="Pool of 158 tiles with the current walking tiles outlined"></canvas></div>
+<p id="pool" class="bg-chip"></p>
+<div class="bg-group"><button id="nextTile">Step through the walk</button></div>
+<p class="cap">The blue outlines mark the tiles that the first walking figure above is using as it steps. Poses 0 and 1 share seven tiles: 0, 4, 5, 6, 8, 9, and 10. The last two spaces on the shelf are empty, because the pool has 158 tiles.</p>
+</div>
+<p>Each pose is a list of twelve tile numbers in <code>poseDirectory</code>: four tiles down the left, four down the middle, and four down the right. Together they make a figure 24 pixels wide and 32 high.</p>
+<p>Stored whole, the 23 drawings would take 2,208 bytes. Built from shared tiles, they take 1,540: 1,264 bytes for the 158 tiles in <code>posePieces</code> and 276 for the lists. That saves 668 bytes, on a machine with 16 KB of memory in all.</p>
+<p>When Bongo stands between two columns of characters, his drawing is shifted sideways and spills into a fourth column. That is why the game works with a block of squares around him that is four wide, as the <a href="how-it-works.html#contact">contact test</a> shows.</p>
+</section>
+<section id="scenery">
+<p class="fig">03 · Moving scenery</p>
+<h2 class="t">One change moves every belt</h2>
+<div class="plate">
+<div class="bg-shelf"><canvas width="144" height="48" id="small" aria-label="Diamond, letter sequence, heart, belt switch, moving belt, spring rails and water"></canvas></div>
+<p class="cap">The diamond and the heart pulse in brightness. Between them, the flying letter cycles through its five forms, B, O, N, G, and O. Below them are a belt switch, a conveyor belt, and the two sides of a spring, and a strip of the bottom row shows the water.</p>
+</div>
+<p>Every square of every conveyor belt is the same character, number 40. To move the belts, the game redraws the stripes inside that one character (<code>beltTop</code>), so every belt on the screen moves at once. The belts also share one setting, so a belt switch switches all of them together.</p>
+<p>The water along the bottom uses seven characters. Each character is split into a left half and a right half, each with a wave height of its own. <code>animateWater</code> moves each height up or down and turns it back when it reaches either end of its range.</p>
+</section>
+<section id="banners">
+<p class="fig">04 · Signs</p>
+<h2 class="t">Every big sign is one striped tile and a pattern of bits</h2>
+<div class="plate">
+<div class="pick">
+  <button class="step" aria-label="Previous banner">‹</button>
+  <select id="banner" aria-label="Banner"></select>
+  <button class="step" aria-label="Next banner">›</button>
+</div>
+<canvas class="bg-view" id="mask" width="320" height="56" aria-label="Chosen message in stripes"></canvas>
+<p class="bg-chip" id="location"></p>
+<p class="cap">Each bit of the pattern tells the game whether to draw stripes in a square or to leave the screen behind it showing. Here the sign is drawn on black, so the gaps are easy to see.</p>
+</div>
+<p>The big signs say PLAYER 1 and PLAYER 2, although the score panel calls the players I and II. Before it puts up a sign, <code>banner</code> saves the seven rows of the screen behind it, and it puts them back when the player presses fire.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* art */
+function pose(source, n, mirror) {
+  const rows = new Uint8Array(96);
+  for (let x=0; x<3; x++) {
+    for (let y=0; y<32; y++) {
+      const tile = source[0x1981+n*12+x*4+(y>>3)];
+      const b = source[0x1491+8*tile+(y&7)];
+      rows[3*y+(mirror ? 2-x : x)] = mirror ?
+        ((b&3)<<6)|((b&12)<<2)|((b&48)>>2)|(b>>6) : b;
+    }
+  }
+  return rows;
+}
+function cycle(m, base) {
+  return Array.from(m.slice(0x1205,0x120d), n=>n+base);
+}
+function paint(ctx, rows, width, x0, y0, colour) {
+  const palette = [0x80,0xee,0xb9,colour & 0x77];
+  rows.forEach((b,i) => {
+    for (let k=0;k<4;k++) {
+      ctx.fillStyle = C16.css(palette[(b>>(6-k*2))&3]);
+      ctx.fillRect(x0+8*(i%width)+k*2, y0+Math.floor(i/width),2,1);
+    }
+  });
+}
+// end of art
+const id = name => document.getElementById(name);
+function picker(name, labels, first, change) {
+  const select = id(name);
+  labels.forEach((label,i) => select.add(new Option(label,i)));
+  function choose(i) {
+    select.selectedIndex = (i + labels.length) % labels.length;
+    change(select.selectedIndex);
+  }
+  select.onchange = () => choose(select.selectedIndex);
+  select.previousElementSibling.onclick = () => choose(select.selectedIndex-1);
+  select.nextElementSibling.onclick = () => choose(select.selectedIndex+1);
+  choose(first);
+}
+function start(m) {
+const names = ['Bongo walks','The pursuer walks','Bongo climbs','The pursuer climbs'];
+  const moving = [0,5,12,17].map(b => cycle(m,b));
+  const stills = [10,11,22];
+  let index = 0, running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = names.map((name,i) => {
+    const fig = document.createElement('figure'), c = document.createElement('canvas');
+    const caption = document.createElement('figcaption');
+    c.width=40; c.height=44;
+    fig.append(c,caption);
+    id('cast').append(fig);
+    return () => {
+      const n = moving[i][index];
+      paint(c.getContext('2d'),pose(m,n,id('flip').checked),3,8,6,0xca);
+      caption.textContent = name+' · '+n;
+    };
+  });
+  function draw() {
+    cards.forEach(f=>f());
+    const ctx = id('special').getContext('2d');
+    stills.forEach((n,x)=>paint(ctx,pose(m,n,id('flip').checked),3,12+x*48,5,0xca));
+    id('toggle').textContent = running ? 'Pause' : 'Animate';
+    const n=moving[0][index];
+    id('phase').textContent='Step '+(index+1)+' of 8';
+    const used=m.slice(0x1981+12*n,0x1981+12*n+12);
+    const sheet=id('tiles').getContext('2d');
+    sheet.clearRect(0,0,200,80);
+    for(let i=0;i<158;i++){
+      const x=(i%20)*10, y=Math.floor(i/20)*10;
+      if(used.includes(i)) {
+        sheet.fillStyle='#75ebed';
+        sheet.fillRect(x,y,10,10);
+      }
+      paint(sheet,m.slice(0x1491+i*8,0x1499+i*8),1,x+1,y+1,0xca);
+    }
+    id('pool').textContent = 'Walking pose '+n+' uses tiles '+Array.from(used).join(', ')+'.';
+  }
+  id('toggle').onclick = ()=>{ running=!running; draw(); };
+  id('nextTile').onclick = id('advance').onclick = ()=>{ running=false; index=(index+1)&7; draw(); };
+  id('flip').onchange = draw;
+  draw();
+  const v=m.slice(),cpu=new C64Cpu.CPU(v,{ramSize:0x4000});
+  const scene=id('small').getContext('2d');
+  function tile(c,x,y,a) { paint(scene,v.slice(0x2000+c*8,0x2008+c*8),1,x,y,a); }
+  let tick=0;
+  function scenery() {
+    const phase = Math.floor(tick/3);
+    if (tick%3===0) cpu.call(0x1be2);
+    if (tick%5===0) cpu.call(0x28de);
+    const white = 0x0c + 16*((phase+1)&15);
+    tile(0x58,8,4,white);
+    for(let i=0;i<5;i++) tile(m[0x2168+i],32+16*i,4,0xef);
+    for(let i=0;i<4;i++) tile(0x5d+i,116+(i%2)*8,Math.floor(i/2)*8,0x0a+16*((phase+1)&15));
+    for(let i=0;i<3;i++) tile(19+i,8+8*i,24,m[0x118c+11]);
+    for(let i=0;i<8;i++) tile(40,40+i*8,24,m[0x118c+9]);
+    tile(27,116,24,m[0x118c+10]); tile(28,132,24,m[0x118c+10]);
+    for(let i=0;i<18;i++) {
+      const wave=124+((17-i)%7);
+      const glyph=v.slice(0x2000+wave*8,0x2008+wave*8);
+      for(let y=0;y<8;y++) for(let x=0;x<8;x++) {
+        scene.fillStyle=C16.css((glyph[y]&(128>>x))?6:0);
+        scene.fillRect(i*8+x,y+40,1,1);
+      }
+    }
+  }
+  scenery();
+  setInterval(()=>{
+    if (!running || document.hidden) return;
+    ++tick;
+    if (tick%3===0) { index=(index+1)&7; draw(); }
+    if (tick%3===0 || tick%5===0) scenery();
+  },1000*35568/1773447);
+  picker('banner',['Bongo','Player 1','Player 2','Game over'],0,n=>{
+    const ctx=id('mask').getContext('2d');
+    const address=0x13f8+m[0x110b+n];
+    ctx.clearRect(0,0,320,56);
+    for(let i=0;i<280;i++) if(m[address+(i>>3)]&(128>>(i&7))) {
+      paint(ctx,m.slice(0x1101,0x1109).reverse(),1,(i%40)*8,Math.floor(i/40)*8,0x3e);
+    }
+    id('location').textContent=C16.hex(address)+' · 35 bytes';
+  });
+}
+
+function missing() {
+  id('bg-load').hidden = false;
+}
+if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') missing();
+else C16.load('listing.json').then(({ram}) => start(ram)).catch(err => {
+  missing();
+  if (location.protocol !== 'file:') throw err;
+});
+</script>

@@ -73,24 +73,24 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">02 · How the tune is stored</p>
   <h2 class="t">256 bytes of note numbers, read in pairs</h2>
 
-  <p>The tune is a list of note numbers with no durations. Each step of the music routine (<code>$8754</code>) takes two bytes from <code>$5FE8</code>: the first for voice 2 and the second for voice 1. Each number selects a 16-bit frequency from a table of 49 notes that rise by semitones from <b>$02DC</b> to <b>$2DC0</b> (<code>$86CA</code>). The step counter runs through 128 pairs and then wraps, and each wrap adds one to a second counter; when it reaches 2 and the demonstration flag is set, the title hands over to play, which runs the demonstration (<code>$87CA</code>).</p>
-  <p>The title step runs twice a frame, at both of the raster interrupt's lines (<code>$87EE</code>), and the music routine works on every other step, so once a frame. It holds each pair for eight of those calls, so a pair of notes lasts eight frames, about a sixth of a second on a PAL machine. In most pairs one voice repeats a note while the other moves: first voice 2 repeats a low note under short figures in voice 1, then voice 1 holds a high note while voice 2 moves.</p>
+  <p>The tune is a list of note numbers with no durations. Each step of the music routine (<code>music_step</code>) takes two bytes from <code>$5FE8</code>: the first for voice 2 and the second for voice 1. Each number selects a 16-bit frequency from a table of 49 notes that rise by semitones from <b>$02DC</b> to <b>$2DC0</b> (<code>sid_note_table</code>). The step counter runs through 128 pairs and then wraps, and each wrap adds one to a second counter; when it reaches 2 and the demonstration flag is set, the title hands over to play, which runs the demonstration (<code>$87CA</code>).</p>
+  <p>The title step runs twice a frame, at both of the raster interrupt's lines (<code>title_step</code>), and the music routine works on every other step, so once a frame. It holds each pair for eight of those calls, so a pair of notes lasts eight frames, about a sixth of a second on a PAL machine. In most pairs one voice repeats a note while the other moves: first voice 2 repeats a low note under short figures in voice 1, then voice 1 holds a high note while voice 2 moves.</p>
   <p>The same bytes double as the first 32 tile characters, <a href="discoveries.html#tune-bytes">as Discoveries shows</a>.</p>
 </section>
 <section id="effects">
   <p class="fig">03 · Sound: the effects</p>
   <h2 class="t">Short bursts on three voices</h2>
 
-  <p>Most effects are set by tables of SID register values and played by one routine every frame (<code>$7D09</code>). The explosion, the low-time beep and a few short ticks write the sound chip directly.</p>
+  <p>Most effects are set by tables of SID register values and played by one routine every frame (<code>sound_update</code>). The explosion, the low-time beep and a few short ticks write the sound chip directly.</p>
   <div class="bd-wrap"><table class="bd-t"><tr><th>Effect</th><th>Voice</th><th>Settings</th></tr>
-  <tr><td>Diamond picked up</td><td>1</td><td>Pitch <b>$1478</b>, waveform <code>$11</code> (<code>$7522</code>)</td></tr>
-  <tr><td>Diamond falling or landing, boulder into the magic wall</td><td>1</td><td>A random pitch, waveform <code>$11</code> (<code>$71C0</code>)</td></tr>
-  <tr><td>Boulder thud</td><td>1</td><td>Noise, pitch <b>$0932</b> (<code>$71E7</code>)</td></tr>
-  <tr><td>Explosion</td><td>2</td><td>Noise, pitch <b>$1432</b> (<code>$713D</code>)</td></tr>
+  <tr><td>Diamond picked up</td><td>1</td><td>Pitch <b>$1478</b>, waveform <code>$11</code> (<code>sid_diamond_regs</code>)</td></tr>
+  <tr><td>Diamond falling or landing, boulder into the magic wall</td><td>1</td><td>A random pitch, waveform <code>$11</code> (<code>diamond_sound</code>)</td></tr>
+  <tr><td>Boulder thud</td><td>1</td><td>Noise, pitch <b>$0932</b> (<code>sid_thud_regs</code>)</td></tr>
+  <tr><td>Explosion</td><td>2</td><td>Noise, pitch <b>$1432</b> (<code>sid_explosion_regs</code>)</td></tr>
   <tr><td>Quota reached, cave start</td><td>3</td><td>Noise, pitch <b>$2F32</b>, for 33 frames (<code>$7418</code>, <code>$7D13</code>)</td></tr>
-  <tr><td>Low time</td><td>2</td><td>A beep that rises as the last second digit falls (<code>$7424</code>)</td></tr></table></div>
+  <tr><td>Low time</td><td>2</td><td>A beep that rises as the last second digit falls (<code>low_time_check</code>)</td></tr></table></div>
   <div class="plate" style="margin-top:20px"><div id="bd-sfx"></div>
-    <p class="cap">Each button runs the game's own effect code on the listing's bytes, then its sound routine once a frame (<code>$7D09</code>), as play does. The falling diamond's random pitch comes from the page, not the C64's timers.</p></div>
+    <p class="cap">Each button runs the game's own effect code on the listing's bytes, then its sound routine once a frame (<code>sound_update</code>), as play does. The falling diamond's random pitch comes from the page, not the C64's timers.</p></div>
 </section>
 
 </main>
@@ -106,6 +106,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   let G; try { G = await C64.load('listing.json'); } catch (e) { root.textContent = 'The player needs listing.json: ' + e.message; return; }
   let s = ''; for (let i = 0; i < G.ram.length; i += 8192) s += String.fromCharCode.apply(null, G.ram.subarray(i, i + 8192));
   C64Sid.mount(root, {
+    message: 'Choose an effect to start.',
     driver: BDSFX.createDriver,
     data: { blocks: [[0, btoa(s)]] },
     tunes: ['A diamond picked up', 'A diamond falling', 'A boulder thud', 'An explosion', 'The quota reached', 'Low time: 3, 2, 1'],

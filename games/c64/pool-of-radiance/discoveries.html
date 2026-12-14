@@ -212,7 +212,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </table>
     <p class="cap">The game's own code for each, run 2,000 times from different random numbers: the gem's loop (<code>$1C80</code>) and the jewelry's (<code>$1CE6</code>) for each of its seven kinds.</p>
   </div>
-  <p>The gem's loop asks the random number routine for a number from 0 to 9 (<span data-part="resident"><code>$2DBC</code></span>), and doubles while it gets 0. The jewelry's loop asks a different routine, the one that rolls a die (<span data-part="resident"><code>$2DE0</code></span>), and doubles while that gives 0. A die starts at 1, so the loop ends on the first roll every time. A gem starts at a worth of 10 to 5,000, a piece of jewelry at 100 to 12,000.</p>
+  <p>The gem's loop asks the random number routine for a number from 0 to 9 (<span data-part="resident"><code>random_to</code></span>), and doubles while it gets 0. The jewelry's loop asks a different routine, the one that rolls a die (<span data-part="resident"><code>roll_die</code></span>), and doubles while that gives 0. A die starts at 1, so the loop ends on the first roll every time. A gem starts at a worth of 10 to 5,000, a piece of jewelry at 100 to 12,000.</p>
 </section>
 
 <section data-part="camp">
@@ -227,7 +227,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
         <tr><td>Resting in camp</td><td>each time the clock's day goes round from 30 to 0, once a month</td><td><code>$125A</code></td></tr>
       </tbody>
     </table>
-    <p class="cap">The clock keeps minutes, tens of minutes, hours, days and months as figures of their own, each with the number it comes round at (<code>$127D</code>). Both routines watch the day figure, but the adventure's counts when it moves and the camp's only when it comes back round to 0. The ages are added after each battle (<span data-part="post-com"><code>$1E1B</code></span>).</p>
+    <p class="cap">The clock keeps minutes, tens of minutes, hours, days and months as figures of their own, each with the number it comes round at (<code>clock_limits</code>). Both routines watch the day figure, but the adventure's counts when it moves and the camp's only when it comes back round to 0. The ages are added after each battle (<span data-part="post-com"><code>age_party</code></span>).</p>
   </div>
   <p>In the game, a rest of one day in the slums moved the clock on a day and left the count of days gone by at 0. One step in New Phlan with the clock at 23:59 put it at 1. A party can rest for thirty days and grow one day older.</p>
 </section>
@@ -255,7 +255,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section data-part="dungeon">
   <p class="fig">12 · The scripts</p>
   <h2 class="t">Bug: Three script commands would be skipped wrongly after an IF</h2>
-  <p class="lede">The script language has six IF commands. When an IF fails, the next command is skipped, and to skip it the game looks up how many operands it has in a table (<code>$1625</code>). For three commands the table is one short.</p>
+  <p class="lede">The script language has six IF commands. When an IF fails, the next command is skipped, and to skip it the game looks up how many operands it has in a table (<code>operand_counts</code>). For three commands the table is one short.</p>
   <div class="plate">
     <table class="por-tbl">
       <thead><tr><th>Command</th><th>Operands its routine reads</th><th>The table says</th></tr></thead>
@@ -274,7 +274,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">13 · The temple</p>
   <h2 class="t">Bug: the temple charges for curing blindness and disease whether or not it cures anything</h2>
   <p class="lede">At a temple, CURE BLINDNESS and CURE DISEASE cost 1,000 gold pieces each. Ask for either for a character with nothing wrong, and the temple takes the money and says CURED ... as if it had worked. Ask for it for a character blinded or diseased by an enemy cleric's spell, and the temple takes the money and leaves the character as it was.</p>
-  <p>Each cure is meant to look for one kind of spell effect on the character, remove it, and charge only if it found one. The instruction that resets its tally also wipes out which kind it is looking for, so it looks for an empty slot in the list of effects instead, and there is nearly always one (<code>$05DA</code>). CURE DISEASE still cures mummy rot. The Spells tab has a working copy of the temple to try (<a href="spells.html#temple">the temple</a>).</p>
+  <p>Each cure is meant to look for one kind of spell effect on the character, remove it, and charge only if it found one. The instruction that resets its tally also wipes out which kind it is looking for, so it looks for an empty slot in the list of effects instead, and there is nearly always one (<code>end_first_kind</code>). CURE DISEASE still cures mummy rot. The Spells tab has a working copy of the temple to try (<a href="spells.html#temple">the temple</a>).</p>
 </section>
 
 </main>

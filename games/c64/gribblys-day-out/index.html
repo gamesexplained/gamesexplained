@@ -61,6 +61,7 @@ ul.gdo-list li{margin:0 0 .5em}
 .gdo-shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gdo-shots img{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000}
 @media (max-width:640px){.gdo-shots,.gdo-face-row{grid-template-columns:1fr}}
+.plate + .gdo-tbl{margin-top:22px}   /* what follows a panel keeps clear of its edge */
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -128,10 +129,10 @@ ul.gdo-list li{margin:0 0 .5em}
   </div>
   <table class="gdo-tbl">
     <tr><th>Line</th><th>Handler</th><th>What it does</th></tr>
-    <tr><td class="n">44</td><td><code>$745A</code></td><td>Shows the play screen at <code>$0800</code> with the tiles at <code>$2800</code>, in multicolour, with the fine scroll and the level's background colour.</td></tr>
-    <tr><td class="n">182</td><td><code>$74E0</code></td><td>Latches the sprite-to-sprite collisions for the main loop. Two sprites touching also fire it early.</td></tr>
-    <tr><td class="n">189</td><td><code>$7424</code></td><td>Blacks out the line, then switches to the panel's screen at <code>$0400</code> and font at <code>$2000</code>.</td></tr>
-    <tr><td class="n">197</td><td><code>$74AF</code></td><td>Turns the display back on, hi-res and unscrolled, and tells the main loop the play view is finished.</td></tr>
+    <tr><td class="n">44</td><td><code>irq_top</code></td><td>Shows the play screen at <code>$0800</code> with the tiles at <code>$2800</code>, in multicolour, with the fine scroll and the level's background colour.</td></tr>
+    <tr><td class="n">182</td><td><code>irq_collide</code></td><td>Latches the sprite-to-sprite collisions for the main loop. Two sprites touching also fire it early.</td></tr>
+    <tr><td class="n">189</td><td><code>irq_blank</code></td><td>Blacks out the line, then switches to the panel's screen at <code>$0400</code> and font at <code>$2000</code>.</td></tr>
+    <tr><td class="n">197</td><td><code>irq_panel</code></td><td>Turns the display back on, hi-res and unscrolled, and tells the main loop the play view is finished.</td></tr>
   </table>
   <p>The black line hides the switch. <code>irq_blank</code> writes <code>$D011</code> = <code>$7F</code>, which asks for bitmap mode and extended colour mode at once. The video chip shows that invalid combination as black, so the moment the screen and font change is never seen.</p>
   <p>The view is 40 tiles wide and 18 high, redrawn from the map in full on every other frame (<code>draw_view</code> <code>$6702</code>), with the hardware's fine scroll for the pixels in between. Gribbly's sprite never moves sideways. He is always in the view's column 19, and the world scrolls round him: his speed is the scroll speed.</p>
@@ -171,7 +172,7 @@ ul.gdo-list li{margin:0 0 .5em}
 <section>
   <p class="fig">07 · Progress</p>
   <h2 class="t">The better you play, the further ahead the next level can be</h2>
-  <p class="lede">A level is over when each of its eight Gribblets is saved or lost. Save fewer than six and the same level is built again. Save six or more and the next level is chosen by <code>level_result</code> (<code>$64F3</code>).</p>
+  <p class="lede">A level is over when each of its eight Gribblets is saved or lost. Save fewer than six and the same level is built again. Save six or more and the next level is chosen by <code>level_result</code>.</p>
   <div class="plate">
     <div class="gdo-ctl">
       <label>Gribblets saved <input id="gdo-saved" type="range" min="0" max="8" value="6"> <span id="gdo-saved-n">6</span></label>
@@ -184,7 +185,7 @@ ul.gdo-list li{margin:0 0 .5em}
     <p class="cap">The routine, ported, with the random number drawn here in its place. Green levels are done; the outlined one is being played; press a level to mark it done or undone.</p>
   </div>
   <p>The performance starts at 0 and rises by the number saved beyond five, to at most 14. The routine takes a random number from 0 to 15, keeps the smaller of it and the performance, and picks the highest level not yet done at or below that. If every level there is done, the routine takes the first undone level counting up from 1. Level 0 always comes first, and since the performance never reaches 15, level 15 always comes last.</p>
-  <p>A player who saves exactly six every time raises the performance by one a level and meets the levels in order, 0 to 15. Saving all eight raises it by three, so later levels can come early. Finishing all sixteen adds 6,809 points and ends the game. The number turns up twice more: as the best score the game starts with, which <code>start_game</code> (<code>$42C0</code>) sets to 6809, and in the name of level 7, "Seon is the 6809 beast!".</p>
+  <p>A player who saves exactly six every time raises the performance by one a level and meets the levels in order, 0 to 15. Saving all eight raises it by three, so later levels can come early. Finishing all sixteen adds 6,809 points and ends the game. The number turns up twice more: as the best score the game starts with, which <code>start_game</code> sets to 6809, and in the name of level 7, "Seon is the 6809 beast!".</p>
 </section>
 
 <section>
@@ -504,6 +505,7 @@ ul.gdo-list li{margin:0 0 .5em}
       ['Game over', [[1, 0x11], [2, 0x11]]], ['Signature letter', [[1, 0x12]]], ['Psi-grub', [[2, 0x13]]], ['Gribblet saved', [[1, 0x94]]],
       ['Seon', [[1, 0x15]]], ['Seed pod', [[2, 0x17]]], ['Web power-down', [[1, 0x98], [2, 0x8D]]], ['Effect 22 alone', [[1, 0x16]]], ['Effect 13 alone', [[2, 0x0D]]]];
     C64Sid.mount(document.getElementById('gdo-fx'), {
+      message: 'Choose an effect to start.',
       driver: createDriver, data: Object.assign({ kind: 'fx', requests: FX.map(f => f[1]) }, D), tunes: FX.map(f => f[0]),
       rows: [{ k: 'Repeats left', f: v => String(v.left) }]
     });

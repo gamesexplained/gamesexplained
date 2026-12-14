@@ -20,7 +20,7 @@
 <section id="layers">
   <p class="fig">02 · Decryption</p>
   <h2 class="t">Each layer scrambles the one before</h2>
-  <p>The seventeen sectors are encrypted. A first pass undoes a running XOR over nearly 2,500 bytes. The code it reveals copies the KERNAL ROM into the RAM beneath it (<code>$0389</code>), resets the machine if a cartridge answers at <span data-part=""><code>$8000</code></span>, and points the NMI and RESET vectors at an RTI, so the RESTORE key does nothing.</p>
+  <p>The seventeen sectors are encrypted. A first pass undoes a running XOR over nearly 2,500 bytes. The code it reveals copies the KERNAL ROM into the RAM beneath it (<code>stage2_start</code>), resets the machine if a cartridge answers at <span data-part=""><code>$8000</code></span>, and points the NMI and RESET vectors at an RTI, so the RESTORE key does nothing.</p>
   <p>Then come four layers. A routine at <code>$0340</code> XORs the rest of the loader with the low byte of the address it was called from, and it is called four times, from four places (<code>$03BF</code> is the first). Each call reveals the code after it and scrambles the code that has just run, so at no moment is the whole loader in memory in the clear. Between layers, three checksums test that the erasing fill happened and that the code has not been patched; a failure jumps into garbage.</p>
   <figure class="sod-shot"><canvas id="logo" class="scr" style="max-width:640px"></canvas><figcaption>The screen the loader shows while it works: 49 characters of the EA logo at <code>$C800</code>, placed on the screen at <code>$C000</code>, drawn from the bytes still in memory when the title starts. The background steps from blue towards grey with each page that arrives from the disk.</figcaption></figure>
 </section>
@@ -34,17 +34,17 @@
   <p class="fig">04 · The hand-over</p>
   <h2 class="t">Wiping the loader behind it</h2>
   <p>The loader's own receive routine XORs every byte with <code>$A5</code> and turns the background up a shade with each page, which is the stepping colour behind the logo. The loader reads six sectors of track 3 to <code>$2000</code>, copies a wiper to <code>$EF00</code>, and the wiper clears the encrypted loader from memory before it returns into the new code.</p>
-  <p>That code, stage 3 (<code>$2000</code>), is 52 bytes. Stage 3 copies the resident disk loader up to <code>$F230</code>, where it stays for the rest of the game, loads file 0, the title, and jumps to it. <a href="levels.html#town-loading">Every later load</a> in the game goes through that resident loader and the server in the drive.</p>
+  <p>That code, stage 3 (<code>stage3_install</code>), is 52 bytes. Stage 3 copies the resident disk loader up to <code>$F230</code>, where it stays for the rest of the game, loads file 0, the title, and jumps to it. <a href="levels.html#town-loading">Every later load</a> in the game goes through that resident loader and the server in the drive.</p>
 </section>
 <section id="title" data-part="title">
   <p class="fig">05 · The title</p>
   <h2 class="t">A picture that moves only its colours</h2>
-  <p>The title program unpacks its picture first (<code>$4160</code>), so it is on screen while the samples for the music load behind it. The picture is a multicolour bitmap, packed on the disk with a simple run-length scheme (<code>$4338</code>): a byte below 128 is followed by that many plus one literal bytes, a byte of 128 or more by one byte to repeat.</p>
+  <p>The title program unpacks its picture first (<code>load_title_picture</code>), so it is on screen while the samples for the music load behind it. The picture is a multicolour bitmap, packed on the disk with a simple run-length scheme (<code>rle_unpack</code>): a byte below 128 is followed by that many plus one literal bytes, a byte of 128 or more by one byte to repeat.</p>
   <div class="plate">
     <canvas id="pic" class="scr" style="max-width:640px"></canvas>
-    <p class="cap">The title picture drawn from the title's memory: the bitmap at <code>$A000</code>, the screen colours at <code>$8800</code>, and the colour-RAM copy at <code>$8400</code>, as <code>$41CD</code> shows them.</p>
+    <p class="cap">The title picture drawn from the title's memory: the bitmap at <code>$A000</code>, the screen colours at <code>$8800</code>, and the colour-RAM copy at <code>$8400</code>, as <code>show_title_picture</code> shows them.</p>
   </div>
-  <p>Nothing on the screen moves; only colours change. Each frame the raster interrupt (<code>$4093</code>) plays <a href="music.html#title">Rob Hubbard's music</a>, with its sampled guitars, then uses a frame counter to step four colour effects: ELECTRONIC ARTS flips between white and yellow every 32 frames, white and greys roll down the three credit lines, a highlight sweeps across the EA logo, and the words SKATE, OR, and DIE! swap their colour with their shadow one after another (<code>$423E</code>, <code>$42BC</code>), 16 frames apart.</p>
+  <p>Nothing on the screen moves; only colours change. Each frame the raster interrupt (<code>title_frame</code>) plays <a href="music.html#title">Rob Hubbard's music</a>, with its sampled guitars, then uses a frame counter to step four colour effects: ELECTRONIC ARTS flips between white and yellow every 32 frames, white and greys roll down the three credit lines, a highlight sweeps across the EA logo, and the words SKATE, OR, and DIE! swap their colour with their shadow one after another (<code>$423E</code>, <code>$42BC</code>), 16 frames apart.</p>
 </section>
 <section id="exit" data-part="title">
   <p class="fig">06 · Leaving the title</p>

@@ -171,8 +171,11 @@ shift register clocked at clock / (16 × NP). ZEsarUX 13.0, measured on
 linear, each about 3 dB above the last from level 4 up. The beeper's step
 (bit 4 of port `$FE`) was 100 of the same units. `site/lib/ay.js` is the
 site's model of the chip, and `kit/spectrum/test_ay.js` holds it to those
-measurements. The envelope (R11–R13) was not measured, and the model
-leaves it out.
+measurements. Its envelope (R11–R13), measured the same way on 13
+December 2026, took the volume steps above, moved a step every 16 × EP
+clocks (EP the 16-bit period of R11–R12) and drew all 16 shapes as the
+data manual does. A write to R13 restarted the shape at ZEsarUX's next
+envelope step, so the old level played on for up to one step.
 
 ## Timing
 
@@ -337,6 +340,17 @@ variables are as the tape saved them.
 - **Contended memory is slow.** Code or data in `$4000`–`$7FFF` on the 48K,
   or in a contended bank on a 128K (Ports, `$7FFD`), loses cycles to the
   ULA, which changes what a timing measurement means.
+- **An undefined `ED` instruction is not a crash.** `ED` followed by a
+  byte the Z80 does not define (`$00`-`$3F`, `$80`-`$9F` and `$A4`-`$FF`
+  outside the block instructions) does nothing but take two opcode
+  fetches: 8 T-states, R up by 2, as two NOPs (Sean Young, *The
+  Undocumented Z80 Documented*, sections 3.4 and 6.1). Protected loaders
+  put them in on purpose, in code that reads R or builds a jump address
+  from it, where a disassembler or monitor that does not know the pair
+  reads the bytes after it wrongly. `kit/spectrum/z80.js` stops on one, as
+  in an ordinary trace it means the code has gone astray; before taking it
+  that way, look for `LD A,R` nearby, and build the machine with `edNop`
+  to run it as the chip does.
 - **A 48K `.sna` has no PC field.** The PC is pushed on the stack at the
   saved SP, so the two RAM bytes there are the snapshot's, not the game's
   (Snapshot formats, below).

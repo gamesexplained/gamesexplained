@@ -110,7 +110,7 @@ snapshots (`work/scripts/filemap.py`).
 | `SPY` | `$00DF`-`$0368` | 650 | at its address, 602 bytes equal (the KERNAL's work area) | 482 equal |
 | `S0` | `$6000`-`$624F` | 592 | whole | gone (screen matrix) |
 | `S1` | `$2000`-`$4800` | 10,241 | 4,861 equal: the title bitmap, partly overwritten | gone |
-| `S2` | `$4000`-`$5FFF` | 8,192 | whole: the title's colours | 4,636 equal (the play bitmap is drawn over it) |
+| `S2` | `$4000`-`$5FFF` | 8,192 | whole: the play screen's picture, loaded before play | 4,636 equal (the play bitmap is drawn over it) |
 | `S3` | **`$F700`**-`$FBFF` | 1,280 | whole | whole |
 | `S4` | `$6600`-`$BFFF` | 23,040 | whole | 22,650 equal |
 | `S5` | `$C000`-`$CFFF` | 4,096 | whole | 4,093 equal |
@@ -126,8 +126,10 @@ the KERNAL.
 the BASIC output vector at `$0326`, so that when the `LOAD` returns, the
 next character BASIC prints runs `$032C` instead. That code loads `S0`,
 puts the vectors back and jumps to `$6000`. `S0` loads `S1` (the title
-bitmap, `$2000`) and `S2` (its colours, which it copies to the screen and
-colour RAM), turns the picture on, and loads `S3` to `$F700`. Then comes
+bitmap at `$2000`, with its screen colours at `$4000` and colour RAM at
+`$4400`, which it copies to `$0400` and `$D800`), turns the picture on,
+loads `S2` (the play screen's picture, over those colours at `$4000`) and
+loads `S3` to `$F700`. Then comes
 the protection: it opens a buffer and the command channel, sends two
 block reads (`U1: 2 8 05 0` and `U1: 2 8 30 5`: channel 2, `8` where the drive
 number goes, track 5 sector 0 and track 30 sector 5) and after each reads the

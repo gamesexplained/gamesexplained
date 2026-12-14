@@ -53,15 +53,15 @@ table.ur-t td:first-child{white-space:nowrap;font-weight:700}
 <section id="joystick">
   <p class="fig">01 · Flying the Manta</p>
   <h2 class="t">One joystick, in either port</h2>
-  <p class="lede">The ship is flown with a single joystick. The game reads both ports and acts on either (<code>read_stick</code>, <code>$B019</code>), so it does not matter which one the stick is in &mdash; unless two players each have their own, which the F3 option sets up below. Up and down change the Manta's height; left and right are its throttle, not its steering.</p>
+  <p class="lede">The ship is flown with a single joystick. The game reads both ports and acts on either (<code>read_stick</code>), so it does not matter which one the stick is in &mdash; unless two players each have their own, which the F3 option sets up below. Up and down change the Manta's height; left and right are its throttle, not its steering.</p>
   <div class="ur-wrap"><table class="ur-t">
     <tr><th>Input</th><th>What it does</th></tr>
-    <tr><td>Up / down</td><td>Climb and dive. The stick nudges the vertical velocity one step a frame up to the level's limit; centred, the velocity halves back towards level each frame (<code>manta_vertical</code>, <code>$2576</code>). Vertical position is <code>$16</code>.</td></tr>
-    <tr><td>Left / right</td><td>Accelerate backwards and forwards. Left and right do not turn the ship; they add to its signed speed, so the Manta speeds up, slows, stops and reverses along the hull (<code>manta_speed</code>, <code>$2635</code>). Horizontal is <code>$17</code>.</td></tr>
-    <tr><td>Fire</td><td>Fire a pair of shots at once, one from each gun, on the press, and a second pair on the release (<code>manta_fire</code>, <code>$2959</code>; <code>fire_control</code>, <code>$292F</code>). Fire is <code>$18</code>, zero while the button is held.</td></tr>
+    <tr><td>Up / down</td><td>Climb and dive. The stick nudges the vertical velocity one step a frame up to the level's limit; centred, the velocity halves back towards level each frame (<code>manta_vertical</code>). Vertical position is <code>$16</code>.</td></tr>
+    <tr><td>Left / right</td><td>Accelerate backwards and forwards. Left and right do not turn the ship; they add to its signed speed, so the Manta speeds up, slows, stops and reverses along the hull (<code>manta_speed</code>). Horizontal is <code>$17</code>.</td></tr>
+    <tr><td>Fire</td><td>Fire a pair of shots at once, one from each gun, on the press, and a second pair on the release (<code>manta_fire</code>; <code>fire_control</code>). Fire is <code>$18</code>, zero while the button is held.</td></tr>
     <tr><td>Hold fire,<br>then up or down</td><td>Flip the ship. Once fire has been held for seven frames (<code>$49</code> counts down from 7 to 0), the next push of up or down rolls the Manta edge-on and through a half-loop to face the other way, so it can turn round and strafe back &mdash; as long as it is moving at speed 3 or more and not already in a manoeuvre (<code>manta_vertical</code>; the turn's own acceleration carries it through, <code>manta_speed</code>).</td></tr>
   </table></div>
-  <p>The Manta never collides through the video chip's sprite registers. Every hit &mdash; against the hull, a wall, a shot &mdash; is worked out from the map characters beneath it (<code>manta_collide</code>, <code>$27D5</code>; <a href="how-it-works.html#dreadnought">How it works</a>).</p>
+  <p>The Manta never collides through the video chip's sprite registers. Every hit &mdash; against the hull, a wall, a shot &mdash; is worked out from the map characters beneath it (<code>manta_collide</code>; <a href="how-it-works.html#dreadnought">How it works</a>).</p>
 </section>
 
 <section id="start">
@@ -73,21 +73,21 @@ table.ur-t td:first-child{white-space:nowrap;font-weight:700}
 <section id="keys">
   <p class="fig">03 · The title keys</p>
   <h2 class="t">Function keys set the game up before you start</h2>
-  <p class="lede">The function keys are read only on the title screens, into a bitfield (<code>read_keys</code>, <code>$B1FD</code>). Each of F1, F3, F5 and F7 pairs with its SHIFTed form (F2, F4, F6, F8). Each option shows a small icon in the status line.</p>
+  <p class="lede">The function keys are read only on the title screens, into a bitfield (<code>read_keys</code>). Each of F1, F3, F5 and F7 pairs with its SHIFTed form (F2, F4, F6, F8). Each option shows a small icon in the status line.</p>
   <div class="ur-wrap"><table class="ur-t">
     <tr><th>Key</th><th>Effect</th></tr>
-    <tr><td>F1</td><td>One player (<code>$5C = 1</code>) (<code>option_keys</code>, <code>$2342</code>).</td></tr>
+    <tr><td>F1</td><td>One player (<code>$5C = 1</code>) (<code>option_keys</code>).</td></tr>
     <tr><td>F2 <span style="font-weight:400;color:var(--ink-mute)">(SHIFT + F1)</span></td><td>Two players sharing one joystick (<code>$5C = 2</code>); the turn passes when a life is lost.</td></tr>
     <tr><td>F3</td><td>Two players with a joystick each (<code>$5C = 0</code>). This is the one setting that reads the two ports separately.</td></tr>
-    <tr><td>F5 / F6</td><td>Turn the music volume up (F5) and down (F6), 0 to 15, five at the start (<code>volume_keys</code>, <code>$B31B</code>). The reading is shown as <code>Volume&nbsp;nn</code>.</td></tr>
-    <tr><td>F7 / F8</td><td>Colour (F7) or black and white (F8) (<code>colour_keys</code>, <code>$23B5</code>). Black and white makes every Dreadnought use the plain scheme instead of its own colours.</td></tr>
+    <tr><td>F5 / F6</td><td>Turn the music volume up (F5) and down (F6), 0 to 15, five at the start (<code>volume_keys</code>). The reading is shown as <code>Volume&nbsp;nn</code>.</td></tr>
+    <tr><td>F7 / F8</td><td>Colour (F7) or black and white (F8) (<code>colour_keys</code>). Black and white makes every Dreadnought use the plain scheme instead of its own colours.</td></tr>
   </table></div>
 </section>
 
 <section id="pause">
   <p class="fig">04 · Pausing and quitting</p>
   <h2 class="t">RUN/STOP pauses; CLR/HOME abandons the game</h2>
-  <p class="lede">In play, only three keys are read, and they are read apart from the joystick (<code>read_pause_keys</code>, <code>$2F9D</code>; <code>pause_check</code>, <code>$2B6D</code>).</p>
+  <p class="lede">In play, only three keys are read, and they are read apart from the joystick (<code>read_pause_keys</code>; <code>pause_check</code>).</p>
   <div class="ur-wrap"><table class="ur-t">
     <tr><th>Key</th><th>Effect</th></tr>
     <tr><td>RUN/STOP</td><td>Pause. The word <code>Pause</code> appears in the status line and the sound stops. Press fire, or RUN/STOP again, to carry on; the frame counter is kept so nothing is lost.</td></tr>

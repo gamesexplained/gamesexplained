@@ -25,7 +25,7 @@ MKDRY    HEX 5F8C
 DOFLRS   LDX #$02
 DFL31    LDA PLAY,X
          BEQ DFL32</pre>
-  <p>The fragment is the source of scene 6, the cage, and it matches the finished game byte for byte. Its seven tables are the bytes at <code>$F405</code> to <code>$F412</code>, in the same order. DOORX and DOORY are the two mouths of the scene's hidden passage, DOORXOFF and DOORYOFF how far each mouth carries a Goonie, and DOORMASK the stick bit each one needs. MKDRX and MKDRY are the two levers that hold the door open. The three instructions are the start of <code>s6_platforms</code> (<code>$F413</code>), which works out which platforms are solid from the pads held down. In the game, the table the developers called PLAY is at <code>$F481</code>.</p>
+  <p>The fragment is the source of scene 6, the cage, and it matches the finished game byte for byte. Its seven tables are the bytes at <code>$F405</code> to <code>$F412</code>, in the same order. DOORX and DOORY are the two mouths of the scene's hidden passage, DOORXOFF and DOORYOFF how far each mouth carries a Goonie, and DOORMASK the stick bit each one needs. MKDRX and MKDRY are the two levers that hold the door open. The three instructions are the start of <code>s6_platforms</code>, which works out which platforms are solid from the pads held down. In the game, the table the developers called PLAY is at <code>$F481</code>.</p>
 </section>
 
 <section id="protection">
@@ -34,7 +34,7 @@ DFL31    LDA PLAY,X
   <p class="lede">A copy of the game loaded the wrong way slowly wrecks itself. Every pass, the routine that moves the Goonie checks for a value only the original disk loader leaves behind, and when it is missing the game starts to corrupt its own screen.</p>
   <p>The value is <code>$EF</code> in the processor’s data direction register at <code>$0000</code>; the C64’s own system software, the KERNAL, leaves <code>$2F</code> there instead. Every pass, after moving the Goonie the player controls, <code>goonie_active</code> reads that register (<code>$0B2D</code>). The read is disguised. The code loads an index from <code>$A14F</code>, which holds <code>$E3</code>, and reads <code>$1D</code> plus that index, an address that wraps round the zero page to <code>$00</code>. It then adds <code>$11</code> from <code>$A150</code>, which gives zero only for <code>$EF</code>. Both values sit among scene 8's tables, so neither the address nor the value it wants appears in the code that does the check.</p>
   <p>When the sum is not zero, the routine moves the Goonie a second time and calls into the middle of the interrupt handler (<code>$0A49</code>), whose pulls and return wreck the stack. With <code>$2F</code> in <code>$00</code>, the second move runs four times in 200 frames and then the screen is corrupted. With the loader's <code>$EF</code> it never runs. The game never writes <code>$00</code>, so the loader's value survives the whole game.</p>
-  <p>A second check runs once, at the hand-over from the loader (<code>game_start</code>, <code>$0800</code>). It compares eleven bytes at <code>$CF79</code> with eleven at <code>$CF99</code>, sixteen times over, and jumps to <code>$0000</code>, crashing the machine, if they ever agree. In an untouched load they differ. Then the routine wipes its own first 45 bytes, so in play the check is gone. What it is meant to catch is not known.</p>
+  <p>A second check runs once, at the hand-over from the loader (<code>game_start</code>). It compares eleven bytes at <code>$CF79</code> with eleven at <code>$CF99</code>, sixteen times over, and jumps to <code>$0000</code>, crashing the machine, if they ever agree. In an untouched load they differ. Then the routine wipes its own first 45 bytes, so in play the check is gone. What it is meant to catch is not known.</p>
 </section>
 
 <section id="guides">
@@ -43,12 +43,12 @@ DFL31    LDA PLAY,X
   <p class="lede">The C64-Wiki describes the Datasoft game and the U.S. Gold release side by side.<sup class="fn"><a href="about.html#src-1" title="C64-Wiki, The Goonies">1</a></sup> The disk analysed here is the Datasoft one, and in several places its code does what the wiki gives to U.S. Gold, or something else again.</p>
   <div class="table-scroll" role="region" aria-label="Discoveries reference table" tabindex="0"><table class="t">
     <tr><th>The wiki</th><th>The code</th><th>Where</th></tr>
-    <tr><td>The standard game starts with 8 lives</td><td>Five, shown as LIVES 5 in every scene</td><td><code>$0868</code></td></tr>
-    <tr><td>Two players take turns; playing at once is U.S. Gold's</td><td>Two players play at once, with a joystick each, and there are no turns</td><td><code>$172B</code></td></tr>
+    <tr><td>The standard game starts with 8 lives</td><td>Five, shown as LIVES 5 in every scene</td><td><code>new_game</code></td></tr>
+    <tr><td>Two players take turns; playing at once is U.S. Gold's</td><td>Two players play at once, with a joystick each, and there are no turns</td><td><code>read_stick</code></td></tr>
     <tr><td>5,000 points for each Goonie left at the end</td><td>5,000 for each life left and one more</td><td><code>$A4E6</code></td></tr>
     <tr><td>U.S. Gold: F7 skips ahead a scene a press</td><td>F7 always starts at scene 1</td><td><code>$0846</code></td></tr>
-    <tr><td>U.S. Gold: the lives are not capped</td><td>Scene 4's three extra lives stop at nine</td><td><code>$181B</code></td></tr>
-    <tr><td>Scene 8's tasks are fixed to one Goonie each</td><td>The task routines accept either; whether the taller figure’s size restricts access remains open</td><td><code>$9D33</code></td></tr>
+    <tr><td>U.S. Gold: the lives are not capped</td><td>Scene 4's three extra lives stop at nine</td><td><code>s4_exit</code></td></tr>
+    <tr><td>Scene 8's tasks are fixed to one Goonie each</td><td>The task routines accept either; whether the taller figure’s size restricts access remains open</td><td><code>s8_start</code></td></tr>
   </table></div>
   <p>The wiki also leaves out two keys the game reads. V prints the version line, V 1 BY SES, and L <a href="controls.html#keys">turns a player's joystick a quarter turn</a>. A third key, F5, is scanned with the others and the game never acts on it (<code>$161C</code>).</p>
 </section>
@@ -60,8 +60,8 @@ DFL31    LDA PLAY,X
   <ul>
     <li><b>RESTORE is switched off.</b> The non-maskable interrupt's vector points at a lone return (<code>$0A76</code>), so the RESTORE key cannot break into the game.</li>
     <li><b>The score messages hold one digit too many.</b> After each score's six digits the message keeps a seventh, a <code>0</code> marked as the end of the text, which is never printed because the sixth digit already carries that mark (<code>$84CD</code>, <code>$84D4</code>).</li>
-    <li><b>Code that the game never calls.</b> An object routine (<code>$0BF5</code>), a test for whether something is near a Goonie (<code>$0C04</code>), a routine that clears a screen buffer (<code>$68D9</code>), and one that silences an effect on a single voice (<code>$C912</code>). After the last effect's script, <code>$CF08</code>-<code>$CF78</code> hold an older copy of some of the game's code.</li>
-    <li><b>A fixed random table for the demonstrations.</b> In the attract mode the game swaps its random numbers, which it takes from the SID's noise, for a fixed table (<code>$F69B</code>), so each recorded demonstration plays out the same way every time (<code>$880D</code>).</li>
+    <li><b>Code that the game never calls.</b> An object routine (<code>unused_handler</code>), a test for whether something is near a Goonie (<code>unused_near_goonie</code>), a routine that clears a screen buffer (<code>unused_clear_buffer</code>), and one that silences an effect on a single voice (<code>effect_stop_voice</code>). After the last effect's script, <code>$CF08</code>-<code>$CF78</code> hold an older copy of some of the game's code.</li>
+    <li><b>A fixed random table for the demonstrations.</b> In the attract mode the game swaps its random numbers, which it takes from the SID's noise, for a fixed table (<code>demo_random</code>), so each recorded demonstration plays out the same way every time (<code>make_random_table</code>).</li>
   </ul>
 </section>
 

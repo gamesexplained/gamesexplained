@@ -977,7 +977,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The sum, the scramble, the save and the start-up’s check were each run against the game’s own code on a 6502 simulator, 1,549 cases, with no difference.
 - The game’s check ran on a 6502 simulator over 6,912 combinations of the three bytes, `$ED` and the side asked for, then from the start-up’s Utils and in play on all four sides of the masters and the copies.
 
-### index.html
+### how-it-works.html
 
 - Two frames of play, recorded in the emulator a moment apart, and drawn here by the site's model of the video chip from the 9,001 bytes it reads: the colours at `$5C00`, the bitmap at `$6000`, and one byte at `$7FFF`, with the colour memory.
 - Drawn the same way, every one of the 104,448 pixels of each frame, border included, matches the emulator's own picture.

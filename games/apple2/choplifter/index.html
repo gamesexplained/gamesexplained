@@ -124,8 +124,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="flight">
   <p class="fig">04 · The helicopter</p>
   <h2 class="t">A tilted helicopter rocks on its skids</h2>
-  <p>The stick leans the helicopter, a step a frame, and the lean sets the thrust: 0, 96, 180, 264, 348 or 420 256ths of a dot a frame (<code>thrust_table</code>, <code>$7418</code>). Each frame a sixteenth of the speed is taken off as drag, so the top speed is 21 dots a frame. Up and down, the speed closes by half the difference a frame on the stick's climb rate, one of sixteen from -10 to +6 dots a frame (<code>climb_table</code>, <code>$7424</code>).</p>
-  <p>A helicopter that comes down with a lean lands tilted, and the frames after rock it back to level on its skids (<code>rock</code>, <code>$7803</code>). Each tilt has a picture of its own, and the tilted ones are taller: 13 rows level, up to 18 with the nose right down. So each step of the rocking raises or lowers the helicopter by a table of heights (<code>land_height_table</code>, <code>$7895</code>) and slides it along by another (<code>rock_x_table</code>, <code>$787F</code>). Together they keep the end of one skid on the ground while the helicopter pivots: at every tilt, facing either way, its lowest dots are on the same screen line or the one above.</p>
+  <p>The stick leans the helicopter, a step a frame, and the lean sets the thrust: 0, 96, 180, 264, 348 or 420 256ths of a dot a frame (<code>thrust_table</code>). Each frame a sixteenth of the speed is taken off as drag, so the top speed is 21 dots a frame. Up and down, the speed closes by half the difference a frame on the stick's climb rate, one of sixteen from -10 to +6 dots a frame (<code>climb_table</code>).</p>
+  <p>A helicopter that comes down with a lean lands tilted, and the frames after rock it back to level on its skids (<code>rock</code>, <code>$7803</code>). Each tilt has a picture of its own, and the tilted ones are taller: 13 rows level, up to 18 with the nose right down. So each step of the rocking raises or lowers the helicopter by a table of heights (<code>land_height_table</code>) and slides it along by another (<code>rock_x_table</code>). Together they keep the end of one skid on the ground while the helicopter pivots: at every tilt, facing either way, its lowest dots are on the same screen line or the one above.</p>
   <div class="plate">
     <div class="ch-bar">
       <button type="button" id="ld-rock">▶ Rock it</button>
@@ -137,7 +137,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <canvas id="ld-cv" class="ch-screen" width="240" height="80"></canvas>
     <div class="ch-tilts" id="ld-strip" data-own-look></div>
-    <p class="cap">Every picture here is drawn by the game's own routines from the listing. The demonstration flight runs to its first frame, with the helicopter level on its pad. Then <code>rock</code> tips it to the tilt, and the helicopter's object (<code>heli_object</code>, <code>$8276</code>) draws its body and both rotors on that frame's screen. The amber helicopter behind is the same one level. A helicopter that lands at a tilt of 4 is level two frames later. Only a level helicopter opens its door (<code>door_open</code>, <code>$0D</code>), so a tilted landing neither picks up nor crushes anyone.</p>
+    <p class="cap">Every picture here is drawn by the game's own routines from the listing. The demonstration flight runs to its first frame, with the helicopter level on its pad. Then <code>rock</code> tips it to the tilt, and the helicopter's object (<code>heli_object</code>) draws its body and both rotors on that frame's screen. The amber helicopter behind is the same one level. A helicopter that lands at a tilt of 4 is level two frames later. Only a level helicopter opens its door (<code>door_open</code>, <code>$0D</code>), so a tilted landing neither picks up nor crushes anyone.</p>
   </div>
   <p>On the ground and level, the door opens and the hostages come. One that reaches 8 or 9 dots right of the helicopter's X, or 10 or 11 dots left, climbs in, up to sixteen aboard (<code>boarding</code>, <code>$6139</code>). One that is closer, from 7 dots right to 9 dots left, is under the helicopter and is crushed (<code>crush</code>, <code>$62D7</code>). Coming down at more than about 4.4 dots a frame bounces the helicopter, and touching the ground at full speed crashes it.</p>
 </section>
@@ -145,20 +145,20 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="enemies">
   <p class="fig">05 · Enemies</p>
   <h2 class="t">The level goes up with each trip home</h2>
-  <p>The level starts each game at 0 and goes up by one, to 3 at most, the first time a hostage is set down at the base after a pickup (<code>trip_flag</code>, <code>$731E</code>). Eight frames in every 256 an enemy may come (<code>spawn</code>, <code>$6884</code>): at level 0 only tanks; at level 1 a jet half the time, otherwise a tank; at levels 2 and 3 a drone one time in four, otherwise a jet half the time, otherwise a tank. Each kind comes only while fewer than its most are in play.</p>
+  <p>The level starts each game at 0 and goes up by one, to 3 at most, the first time a hostage is set down at the base after a pickup (<code>trip_flag</code>). Eight frames in every 256 an enemy may come (<code>spawn</code>, <code>$6884</code>): at level 0 only tanks; at level 1 a jet half the time, otherwise a tank; at levels 2 and 3 a drone one time in four, otherwise a jet half the time, otherwise a tank. Each kind comes only while fewer than its most are in play.</p>
   <div class="plate">
     <div class="ch-bar" id="lv-btns"></div>
     <div class="ch-scroll"><table class="ch-tbl" id="lv-tbl"></table></div>
-    <p class="cap">The most of each kind in play, read from <code>max_tanks</code> (<code>$68D9</code>), <code>max_jets</code> (<code>$68DD</code>) and <code>max_drones</code> (<code>$68E1</code>) in the listing, and the share of jets that are bold from <code>bold_masks</code> (<code>$6536</code>).</p>
+    <p class="cap">The most of each kind in play, read from <code>max_tanks</code>, <code>max_jets</code> and <code>max_drones</code> in the listing, and the share of jets that are bold from <code>bold_masks</code>.</p>
   </div>
   <p>Tanks drive towards the helicopter until they are 128 dots away, then decide every 8 to 23 frames: fire if the helicopter is inside the arc of the gun's aim, and stop, come on or back off (<code>tank_impl</code>, <code>$65C3</code>). The gun turns a step a frame towards the helicopter, through five aims. Only a blast in front of the ground's depth destroys a tank, and only a shot fired while the helicopter faces the viewer or is turning comes forward as it falls, so a side-on shot never reaches one.</p>
-  <p>Jets follow scripts of four-byte steps, each a picture and the steps in X, height and depth: a cruise, a turn towards the viewer, a pass coming forward, and the attack run, with missiles at a helicopter in the air and a bomb at one on the ground (<code>jet_scripts</code>, <code>$8262</code>). Drones turn their speed a dot a frame towards the helicopter and close on its height; one that touches it destroys it, and at level 3 they drop shells (<code>drone</code>, <code>$8C42</code>). Every picture of the helicopter, the hostages and the enemies, moving as the game moves them, is on the <a href="graphics.html">Graphics</a> tab.</p>
+  <p>Jets follow scripts of four-byte steps, each a picture and the steps in X, height and depth: a cruise, a turn towards the viewer, a pass coming forward, and the attack run, with missiles at a helicopter in the air and a bomb at one on the ground (<code>jet_scripts</code>). Drones turn their speed a dot a frame towards the helicopter and close on its height; one that touches it destroys it, and at level 3 they drop shells (<code>drone</code>, <code>$8C42</code>). Every picture of the helicopter, the hostages and the enemies, moving as the game moves them, is on the <a href="graphics.html">Graphics</a> tab.</p>
 </section>
 
 <section id="controls">
   <p class="fig">06 · Controls</p>
   <h2 class="t">Controls</h2>
-  <p>The joystick is two paddles read through the Monitor ROM's <code>PREAD</code>. Up and down is sixteen steps of climb rate (<code>read_stick_y</code>, <code>$7663</code>); left and right is eleven steps of lean, -5 to +5, with a dead band at each end (<code>read_stick_x</code>, <code>$769C</code>). Button 0 fires, one shot a press and at most five in flight (<code>fire</code>, <code>$0E0F</code>). Button 1 turns: a short press brings a side-on helicopter round to face the viewer, and a press held until the turn has passed the front carries it on to face the other way (<code>turn_button</code>, <code>$0E3B</code>).</p>
+  <p>The joystick is two paddles read through the Monitor ROM's <code>PREAD</code>. Up and down is sixteen steps of climb rate (<code>read_stick_y</code>, <code>$7663</code>); left and right is eleven steps of lean, -5 to +5, with a dead band at each end (<code>read_stick_x</code>, <code>$769C</code>). Button 0 fires, one shot a press and at most five in flight (<code>fire</code>, <code>$0E0F</code>). Button 1 turns: a short press brings a side-on helicopter round to face the viewer, and a press held until the turn has passed the front carries it on to face the other way (<code>turn_button</code>).</p>
   <div class="ch-scroll"><table class="ch-tbl">
     <tr><th>Key</th><th>What it does</th></tr>
     <tr><td>ESC</td><td>pause, until a second ESC</td></tr>
@@ -168,7 +168,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>CTRL-L, then a key</td><td>the level set to the key's low two bits (<a href="discoveries.html">Discoveries</a>)</td></tr>
     <tr><td>any other key</td><td>a new game, from the title or the demonstration</td></tr>
   </table></div>
-  <p class="cap">The keys are read by <code>read_keys</code> (<code>$0D92</code>).</p>
+  <p class="cap">The keys are read by <code>read_keys</code>.</p>
 </section>
 
 <section id="c64">

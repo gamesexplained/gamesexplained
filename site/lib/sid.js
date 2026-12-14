@@ -841,6 +841,7 @@ registerProcessor('c64-sid', C64SidProcessor);`;
   // ------------------------------------------------------------------ the player
   const CSS = `
 .sid-player{font-family:var(--fb,'Lato',system-ui,sans-serif);color:var(--ink,#2f3136);font-size:14px;line-height:1.5}
+:where(.sid-player) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
 .sid-player button{font-family:var(--btn-font,var(--fb,'Lato',system-ui,sans-serif));font-size:var(--btn-fs,14px);font-weight:var(--btn-fw,400);line-height:1.3;
   background:var(--btn-bg,#f1efea);color:var(--btn-ink,#2f3136);border:1px solid var(--btn-line,#d5d3cc);border-radius:var(--btn-r,6px);padding:6px 12px;cursor:pointer}
 .sid-player button:hover{border-color:var(--btn-line-hover,#80838a)}
@@ -928,6 +929,9 @@ registerProcessor('c64-sid', C64SidProcessor);`;
   //           the driver run a second into the loop and repeats it from there (NoteBounce's loop)
   //   noise   optional: true to give the ball a line where a voice plays noise, at the pitch its
   //           frequency gives the noise; by default noise has no line
+  //   message optional: the text the piano roll and the ball show before a tune is chosen,
+  //           'Choose a tune to start.' unless given; 'Choose an effect to start.' on a player of
+  //           sound effects
   function mount(root, o) {
     if (!document.querySelector('style.sid-style')) {
       const st = document.createElement('style');
@@ -942,6 +946,7 @@ registerProcessor('c64-sid', C64SidProcessor);`;
     const px = PX * PERIOD / (o.ntsc ? E.NTSC_FRAME_CYCLES : E.FRAME_CYCLES);   // piano roll: pixels a call
     const C0 = 440 * Math.pow(2, -57 / 12);
     const COLORS = o.colors || VOICE_COLORS, ROWS = o.rows || [];
+    const MESSAGE = o.message || 'Choose a tune to start.';
     const mark = o.mark || startsNote;
     const BOUNCE = o.bounce !== false, NOISE = !!o.noise;
     const loopOf = (t) => (o.loops && o.loops[t]) || null;
@@ -1211,7 +1216,7 @@ registerProcessor('c64-sid', C64SidProcessor);`;
       }
       if (!hist.length) {
         g.fillStyle = '#80838a'; g.font = '13px ' + FONT_B;
-        g.fillText('Choose a tune to start.', 40, H / 2);
+        g.fillText(MESSAGE, 40, H / 2);
         return;
       }
       const x0 = W - hist.length * px, starts = noteStarts(mark);
@@ -1245,7 +1250,7 @@ registerProcessor('c64-sid', C64SidProcessor);`;
     draw();
     window.addEventListener('resize', draw);
     if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
-      ball = NB.stage(box, { colors: COLORS, font: FONT_B });
+      ball = NB.stage(box, { colors: COLORS, font: FONT_B, message: MESSAGE });
       if (tune >= 0) ball.score(scores[tune]);
       view = 'ball';
       box.hidden = false; canvas.hidden = true;

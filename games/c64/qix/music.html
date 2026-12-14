@@ -84,7 +84,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Sound: twelve effects, and the Qix's hum tells you how it will move</h2>
   <p class="lede">Every noise in play comes from a sound-effect player at <code>$B800</code>, separate from the music. It stores twelve effects; the game plays eleven.</p>
   <div class="plate"><div id="qx-sfx"></div>
-    <p class="cap"><b>The game's own effect player, running in this page.</b> Each button starts an effect as the game does, with the player's reset (<code>$B800</code>) and its request entry (<code>$B806</code>), then runs its frame routine (<code>$B803</code>) once a frame, as the play interrupt does, and plays what it writes through the site's model of the SID. The two hums and the Fuse repeat until the game starts another effect; stop them with the player's stop button.</p></div>
+    <p class="cap"><b>The game's own effect player, running in this page.</b> Each button starts an effect as the game does, with the player's reset (<code>music_stop</code>) and its request entry (<code>$B806</code>), then runs its frame routine (<code>sfx_update_entry</code>) once a frame, as the play interrupt does, and plays what it writes through the site's model of the SID. The two hums and the Fuse repeat until the game starts another effect; stop them with the player's stop button.</p></div>
   <div class="plate qx-scroll" style="margin-top:18px">
     <table class="qx-tab">
       <tr><th>Effect</th><th>When it plays</th><th>Started by</th><th>Frames</th></tr>
@@ -101,10 +101,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <tr><td><code>$0A</code></td><td>The Fuse burns</td><td>fuse_tick <code>$8AD7</code></td><td>until replaced</td></tr>
       <tr><td><code>$0B</code></td><td>The Fuse goes out</td><td>fuse_off <code>$8B05</code></td><td>1</td></tr>
     </table>
-    <p class="cap"><b>Each effect and the code that asks for it</b>, from every call to <code>play_sfx</code> (<code>$8814</code>) in the program. Lengths in frames, 60 a second on the American machine this copy runs on.</p>
+    <p class="cap"><b>Each effect and the code that asks for it</b>, from every call to <code>play_sfx</code> in the program. Lengths in frames, 60 a second on the American machine this copy runs on.</p>
   </div>
-  <p>An effect is a list, for each voice it uses, of notes and commands (<code>sfx_scripts</code>, <code>$BA9C</code>). A note picks one of sixteen pitches and holds it for the voice's duration. Seven commands end the voice, set its waveform, its envelope, its duration or a pitch slide, jump back to repeat, or start another effect (<code>sfx_read</code>, <code>$B951</code>); the player applies the slide each frame (<code>sfx_voice</code>, <code>$B8BF</code>). The hums and the Fuse end in a jump back, so they repeat until the game asks for something else. An effect asked for during a frame waits in one of two slots until the next frame (<code>sfx_request</code>, <code>$B885</code>).</p>
-  <p>When the timer bar runs out, the game plays the alarm and locks it in for 255 frames, about four seconds (<code>sfx_lock</code>, <code>$8813</code>, set at <code>$86A0</code>). Until the lock runs down, the game drops any new effect except silence, the game's start, effect 2, the alarm and a death, so fills and the Qix's hum go unheard under the alarm.</p>
+  <p>An effect is a list, for each voice it uses, of notes and commands (<code>sfx_scripts</code>). A note picks one of sixteen pitches and holds it for the voice's duration. Seven commands end the voice, set its waveform, its envelope, its duration or a pitch slide, jump back to repeat, or start another effect (<code>sfx_read</code>); the player applies the slide each frame (<code>sfx_voice</code>). The hums and the Fuse end in a jump back, so they repeat until the game asks for something else. An effect asked for during a frame waits in one of two slots until the next frame (<code>sfx_request</code>).</p>
+  <p>When the timer bar runs out, the game plays the alarm and locks it in for 255 frames, about four seconds (<code>sfx_lock</code>, set at <code>$86A0</code>). Until the lock runs down, the game drops any new effect except silence, the game's start, effect 2, the alarm and a death, so fills and the Qix's hum go unheard under the alarm.</p>
   <p>The Qix's hum carries information. Each time the Qix draws a new turn time, its step picks effect 3 for a turn due within 4 steps and effect 4 for a longer one, and starts the hum only when the choice changes (<code>$94DB</code>). On level 1 every turn is due within 4 steps, so the hum never changes. From level 2, when the hum changes pitch, the Qix has started one of its long straight runs (<a href="mechanics.html#the-qix">How it works</a>). A fill sounds slow or fast by how the line ended, not by how it was drawn: <code>after_claim</code> plays effect 8 only for a line that ended with fire released, and effect 7 for every line once a Spritz has been walled in.</p>
   <p>Effect 2 is never asked for: <a href="discoveries.html#the-unused-sound">Discoveries</a>.</p>
 </section>
@@ -213,6 +213,7 @@ if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
 // ---- 02 the sound effects
 if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
   C64Sid.mount($('qx-sfx'), {
+    message: 'Choose an effect to start.',
     driver: createSfxDriver, data: SFX, ntsc: true,
     tunes: ["$00 Silence", "$01 A game begins", "$02 Never played", "$03 The Qix's hum, turning", "$04 The Qix's hum, running straight", "$05 The timer bar runs out", "$06 An extra life", "$07 A slow fill", "$08 A fast fill", "$09 A life lost", "$0A The Fuse burns", "$0B The Fuse goes out (silent)"],
     rows: [{ k: 'Script', f: (v) => v.at ? '$' + v.at.toString(16).toUpperCase() : '-' }],

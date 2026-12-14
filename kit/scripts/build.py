@@ -2,7 +2,8 @@
 """Build the static site into _site/.
 
 For every games/<platform>/<slug>/game.json:
-  index.html   copied through, tab bar injected  (How it works)
+  index.html   copied through, tab bar injected  (Overview; How it works on a game made before it)
+  how-it-works.html copied through if authored   (How it works)
   play.html    copied through if authored          (Play)
   discoveries.html copied through if authored    (Discoveries)
   levels.html  copied through if authored          (Levels, Maps or Map: game.json's "levels_tab")
@@ -48,8 +49,9 @@ the one word of game.json's "graphics_tab" (default_tabs). A game that wants
 others lists all of its tabs in game.json's "tabs" as [file, label] pairs; every
 authored page it names is copied through, and a page in the folder that no tab
 names is left out with a warning (about-layout.html, the game's own About
-template, aside). Whatever the list's order, the bar starts with How it works
-(index.html, then any other tab labelled How it works), Play and Discoveries,
+template, aside). Whatever the list's order, the bar starts with index.html (the
+Overview, named so by default when how-it-works.html is beside it), then any tab
+labelled How it works, Play and Discoveries,
 and ends with Source code and About; the game's other tabs sit between them in
 the order it lists them (tab_order).
 Every tab but Source lists its sections in the left margin (pagenav), and every
@@ -63,7 +65,7 @@ Plus a home page with the catalogue and the games most recently added or changed
 (from git history), a page for each platform with games, <platform>/index.html
 (from site/platform.html: its catalogue alone, the page the platform in a game's
 breadcrumb links to; both pages take the catalogue, with its search and filters,
-from site/catalogue.html), site/lib/ as lib/ (with lib/cpu6502.js from the kit:
+from site/catalogue.html), site/lib/ as lib/ (with lib/cpu6502.js, lib/z80.js and the others from the kit:
 KIT_LIB), status.html (from site/status.html +
 site/status.json: which kits work on which computers, and who has contributed),
 activity.html (from site/activity.html: what landed on main each day, from git
@@ -137,7 +139,8 @@ PLATFORM_MEM = {"c64": "the C64's 64 KB", "spectrum": "the Spectrum's 48 KB of R
                 "apple2": "the Apple II's main 64 KB", "c16": "the Commodore 16's 16 KB of RAM",
                 "nes": "the NES's 64 KB address space: 2 KB of RAM, the chips' registers and the cartridge",
                 "gnw": "the chip's 1,856 bytes of ROM, in the order it runs them"}
-TABS = [("index.html", "How it works"), ("play.html", "Play"), ("discoveries.html", "Discoveries"),
+TABS = [("index.html", "How it works"), ("how-it-works.html", "How it works"), ("play.html", "Play"),
+        ("discoveries.html", "Discoveries"),
         ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("source.html", "Source code"),
         ("about.html", "About")]
 _warned = set()
@@ -230,6 +233,149 @@ WIDE = set()
 def addr_link(s, page="source.html"):
     digits = r"[0-9A-Fa-f]{4,5}" if page in WIDE else r"[0-9A-Fa-f]{4}"
     return re.sub(rf"\$({digits})\b", lambda m: f'<a href="{page}#{m.group(1).upper()}">${m.group(1).upper()}</a>', s)
+
+
+# A word in a page's <code> that must be one of the game's labels: lower case, two words or more
+# joined by "_". A chip that holds one and names no label is a name the listing has dropped.
+LABEL_LIKE = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
+NAME_LINK = re.compile(r'href=\\?"(source(?:-[\w.-]+)?\.html)#([A-Za-z_]\w*)\\?"')
+_labels = {}
+
+
+def listing_labels(path):
+    """({label: address} for the labels of the listing at path, the first record of each, and the
+    set of the other names its operands use, a zero-page variable's, say, which have no row)."""
+    if path not in _labels:
+        out, ops = {}, set()
+        with open(path) as f:
+            recs = json.load(f)["records"]
+        for r in recs:
+            if r.get("l") and r["t"] != "gap":
+                out.setdefault(r["l"], r["a"])
+            if "oa" in r:
+                ops.update(re.findall(r"[A-Za-z_]\w*", r.get("o") or ""))
+        _labels[path] = out, ops
+    return _labels[path]
+
+
+def name_targets(gdir, game):
+    """Where a label written on one of the game's pages links to, as (chips, pages). chips:
+    {data-part value: [(Source page, {label: address})]}, None for text outside any data-part,
+    and "" for the whole game's text, whose labels are known and never linked. pages: {Source
+    page: [{label: address}]}, what each page can open by name. A part's page shows the parts it
+    is loaded over too. ({}, {}, set()) for a game with no Source page to link into. The set is
+    every name the listings hold, the names their operands use included."""
+    P = parts(gdir)
+    if withheld(game) or no_listing(gdir, P):
+        return {}, {}, set()
+    if not P:
+        lab, ops = listing_labels(os.path.join(gdir, "listing.json"))
+        return {None: [("source.html", lab)]}, {"source.html": [lab]}, ops | set(lab)
+    shown = [p for p in P if listed(p)]
+    both = {p["id"]: listing_labels(os.path.join(p["dir"], "listing.json")) for p in shown}
+    lab = {k: v[0] for k, v in both.items()}
+    known = set().union(*(set(a) | b for a, b in both.values()))
+    pages = {part_page(p): [lab[p["id"]]] + [lab[q["id"]] for q in under(P, p) if q["id"] in lab] for p in shown}
+    pages["source.html"] = pages[part_page(shown[0])]   # source.html is the first part's page again
+    chips = {p["id"]: [(part_page(p), x) for x in pages[part_page(p)]] for p in shown}
+    chips[None] = [(part_page(p), lab[p["id"]]) for p in shown]
+    chips[""] = [(None, lab[p["id"]]) for p in shown]
+    return chips, pages, known
+
+
+class NameChips(html.parser.HTMLParser):
+    """Each <code> with no attributes and one word in it, as (where its word starts in the page,
+    the word, its nearest data-part or None, bare, hidden): bare when it is not inside a link
+    or a <pre>, hidden inside a block hidden with the page editor (data-cut). The script's text
+    is not read, so a chip a script writes is left to the link the script gives it."""
+
+    def __init__(self, page):
+        super().__init__(convert_charrefs=False)
+        self.line = [0] + [m.end() for m in re.finditer("\n", page)]
+        self.open, self.code, self.chips = [], None, []
+
+    def at(self):
+        n, col = self.getpos()
+        return self.line[n - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if self.code:
+            self.code["word"] = None   # an element inside: not a plain chip
+        if tag in VOID_TAGS:
+            return
+        hidden = "data-cut" in a or bool(self.open and self.open[-1][2])
+        self.open.append((tag, a.get("data-part"), hidden))
+        if tag == "code" and not self.code and not attrs:
+            self.code = {"depth": len(self.open), "start": self.at() + len(self.get_starttag_text()), "word": "",
+                         "bare": not any(t in ("a", "pre") for t, _, _ in self.open[:-1]), "hidden": hidden}
+
+    def handle_startendtag(self, tag, attrs):
+        if self.code:
+            self.code["word"] = None
+
+    def handle_data(self, data):
+        if self.code and self.code["word"] is not None:
+            self.code["word"] += data
+
+    def handle_entityref(self, name):
+        if self.code:
+            self.code["word"] = None
+
+    handle_charref = handle_entityref
+
+    def handle_endtag(self, tag):
+        if all(t != tag for t, _, _ in self.open):
+            return
+        while self.open:
+            if self.code and len(self.open) == self.code["depth"]:
+                c, self.code = self.code, None
+                w = c["word"]
+                if w and re.fullmatch(r"[A-Za-z_]\w{2,}", w):
+                    part = next((p for _, p, _ in reversed(self.open) if p is not None), None)
+                    self.chips.append((c["start"], w, part, c["bare"], c["hidden"]))
+            if self.open.pop()[0] == tag:
+                break
+
+
+def name_links(page, targets, where):
+    """The page with each label written as a plain <code>choose_way</code> linked to its row on
+    the Source page, the address on hover; targets is name_targets(). The link is the build's,
+    marked data-auto so the page editor saves the plain chip back. Stops the build at a chip
+    whose word must be a label (LABEL_LIKE) and is no name in the listings (a label, or a name an
+    operand uses, which has no row to link to), and at a link by name to a label its
+    Source page does not have: both are a name a rename left behind. A chip that holds such a
+    word and is not one of the game's labels is written <code data-nolink>, left alone here."""
+    chips, pages, known = targets
+    if not pages:
+        return page
+    bad = []
+    for m in NAME_LINK.finditer(page):
+        src, name = m.groups()
+        if not any(name in lab for lab in pages.get(src, [])) and not re.fullmatch(r"[0-9A-Fa-f]{4,5}", name):
+            bad.append(f"the link to {src}#{name}")
+    p = NameChips(page)
+    p.feed(page)
+    p.close()
+    edits = []
+    for start, word, part, bare, hidden in p.chips:
+        has = [(pg, lab[word]) for pg, lab in chips.get(part, chips[None]) if word in lab]
+        if not has:
+            if bare and not hidden and LABEL_LIKE.fullmatch(word) and word not in known:
+                bad.append(f"<code>{word}</code>")
+            continue
+        where_to = {pg for pg, _ in has}
+        if not bare or None in where_to or len(where_to) > 1:
+            continue   # inside a link already, the whole game's text, or a label more than one part has
+        pg, a = has[0]
+        title = f"${a:04X}" if a < 0x10000 else f"${a:05X}"
+        edits.append((start, word, f'<a href="{pg}#{word}" title="{title}" data-auto>{word}</a>'))
+    if bad:
+        sys.exit(f"{where}: {', '.join(bad)} names no label in the game's listing. Write the label the listing has "
+                 "now (symbols.json), or, for a word that is not one of the game's labels, <code data-nolink>")
+    for start, word, link in reversed(edits):
+        page = page[:start] + link + page[start + len(word):]
+    return page
 
 
 def markdown(text, drop_h1=True, addr=True, shift=0, parts=None, urls=False):
@@ -441,12 +587,15 @@ def tab_place(f, n):
     return {"play.html": 2, "discoveries.html": 3, "source.html": 5, "about.html": 6}.get(f, 4)
 
 
-def default_tabs(game):
+def default_tabs(game, present=()):
     """TABS, with the levels tab named as game.json's "levels_tab" names it: the one word for what
     the page draws, Levels, Maps or Map, or another in the rare game neither fits. The graphics tab
-    is Graphics unless "graphics_tab" names its cast in one word (Fighters, Ships)."""
+    is Graphics unless "graphics_tab" names its cast in one word (Fighters, Ships). index.html is
+    the Overview when how-it-works.html is beside it, and How it works on a game without one."""
     names = {"levels.html": game.get("levels_tab") or "Levels",
              "graphics.html": game.get("graphics_tab") or "Graphics"}
+    if "how-it-works.html" in present:
+        names["index.html"] = "Overview"
     return [(f, names.get(f, n)) for f, n in TABS]
 
 
@@ -454,7 +603,7 @@ def tab_order(game, present):
     """The game's tabs as the bar shows them, in order: (file, label) for each one it has. The bar
     closes with Source code and About whatever a game's own list says, so a list that leaves either
     out cannot hide the listing or the record of how it was checked."""
-    tabs = list(game["tabs"] if "tabs" in game else default_tabs(game))
+    tabs = list(game["tabs"] if "tabs" in game else default_tabs(game, present))
     named = {f for f, _ in tabs}
     tabs += [(f, n) for f, n in TABS if f in ASSEMBLED and f not in named]
     return sorted(((f, n) for f, n in tabs if f in present), key=lambda t: tab_place(*t))
@@ -1371,12 +1520,14 @@ def authored_page(gdir, game, f, nav, ban, src=None, present=None):
     (new_game.py fills only the .md files), the tab bar, the banner, the link to the next tab,
     the edit footer and the section list added. src is the page's source, read from the game
     folder when not given; the page editor, kit/scripts/edit.py, passes a copy with its blocks
-    tagged. present is the game's tabs (present_tabs), worked out when not given."""
+    tagged. present is the game's tabs (present_tabs), worked out when not given. A label written
+    as <code>name</code> links to its row on the Source page (name_links)."""
     plat = game["platform"]
     head = dict(title=html.escape(game.get("title", game["slug"])), platform=PLATFORM_NAMES.get(plat, plat),
                 year=game.get("year") or "", publisher=html.escape(game.get("publisher") or ""))
     page = drop_platform(fill(read(os.path.join(gdir, f)) if src is None else src, **head), plat)
-    page = embed_listings(page, gdir, game, os.path.join(os.path.relpath(gdir, ROOT), f))
+    where = os.path.join(os.path.relpath(gdir, ROOT), f)
+    page = name_links(embed_listings(page, gdir, game, where), name_targets(gdir, game), where)
     present = present_tabs(gdir, game) if present is None else present
     nxt = next_tab(game, present, f)
     page = pagenav(at_end(under_title(inject(page, nav, LIB), ban), nxt + edit_footer(game, f)))
@@ -1429,14 +1580,31 @@ def listed(p):
 
 
 def bank_parts(P):
-    """The parts that are a cartridge's banks (kit/scripts/parts.py), in order."""
+    """The parts that are banks switched into a window of the CPU's addresses, a cartridge's
+    ROM or the machine's own RAM (kit/scripts/parts.py), in order."""
     return [p for p in P if p.get("bank") is not None]
 
 
+def ram_bank(p):
+    """Whether a bank part is a bank of the machine's own RAM (part.json "memory": "ram"), as
+    on a 128K Spectrum, rather than of a cartridge's ROM."""
+    return p.get("memory") == "ram"
+
+
+def banks_said(b):
+    """The banks of a game as its account counts them: "5 memory banks", "a cartridge of 11
+    banks", or both."""
+    ram = sum(map(ram_bank, b))
+    rom = len(b) - ram
+    s = lambda k: "s" if k != 1 else ""
+    return " and ".join(([f"{ram} memory bank{s(ram)}"] if ram else [])
+                        + ([f"a cartridge of {rom} bank{s(rom)}"] if rom else []))
+
+
 def made_of(P):
-    """How a game of several parts opens its account of itself: a cartridge's banks are
-    counted apart from the parts the machine runs in RAM, and a story apart from the program
-    that reads it."""
+    """How a game of several parts opens its account of itself: its banks are counted apart
+    from the parts the machine runs in RAM, a cartridge's ROM banks apart from the machine's
+    own RAM banks, and a story apart from the program that reads it."""
     b = bank_parts(P)
     v = [p for p in P if p.get("machine")]
     if v and not b:
@@ -1448,8 +1616,9 @@ def made_of(P):
     if not b:
         return f"This game is in {len(P)} parts"
     n = len(P) - len(b)
-    return (f"This game is a cartridge of {len(b)} bank{'s' if len(b) != 1 else ''} and "
-            f"{'one part' if n == 1 else f'{n} parts'} in RAM")
+    if not any(map(ram_bank, b)):
+        return f"This game is {banks_said(b)} and {'one part' if n == 1 else f'{n} parts'} in RAM"
+    return f"This game is {'one part' if n == 1 else f'{n} parts'} and {banks_said(b)}"
 
 
 def span_text(P):
@@ -1492,8 +1661,10 @@ def part_step(P, cur):
     opt = lambda p: f'<option value="{part_page(p)}"{" selected" if p is cur else ""}>{html.escape(p["title"])}</option>'
     cart = bank_parts(shown)
     opts = "".join(opt(p) for p in shown if p not in cart)
-    if cart:
-        opts += '<optgroup label="Cartridge banks">' + "".join(opt(p) for p in cart) + "</optgroup>"
+    for label, group in (("Memory banks", [p for p in cart if ram_bank(p)]),
+                         ("Cartridge banks", [p for p in cart if not ram_bank(p)])):
+        if group:
+            opts += f'<optgroup label="{label}">' + "".join(opt(p) for p in group) + "</optgroup>"
     return ('<div class="pick">' + arrow(shown[i - 1] if i else None, "\u2039", "prev", "Previous")
             + f'<select data-go aria-label="Part of the game">{opts}</select>'
             + arrow(shown[i + 1] if i + 1 < len(shown) else None, "\u203a", "next", "Next") + "</div>")
@@ -1586,9 +1757,13 @@ def game_footprint(P, out, hidden=False):
     else:
         said = (f"{made_of(P)}. The map is of {name}. " if cart else
                 f"{made_of(P)}, and the map is of one of them: {name}. ")
-    if cart:    # the map is the RAM; a bank switched in hides some of it, and is not drawn
-        said += (f"The cartridge's banks, switched in at {span_text(cart)} one at a time, are not on this map, "
+    rom = [p for p in cart if not ram_bank(p)]
+    ram = [p for p in cart if ram_bank(p)]
+    if rom:     # the map is the RAM; a cartridge's bank switched in hides some of it, and is not drawn
+        said += (f"The cartridge's banks, switched in at {span_text(rom)} one at a time, are not on this map, "
                  "though the RAM beneath them is. ")
+    if ram:     # a RAM bank is the RAM there while it is switched in: the map shows one of them
+        said += f"The memory banks, switched in at {span_text(ram)} one at a time, are not on this map. "
     if not hidden:
         said += f'The <a href="{part_page(root)}">Source tab</a> has the listing of each part that has one.'
     return totals, f'<p class="mute" style="margin-top:12px">{said}</p>', span
@@ -1775,8 +1950,10 @@ ANALYTICS = """<!-- Google Analytics 4. Only on the live domain, never on a loca
 
 # The lib files the site serves from the kit instead of site/lib/, each with one source: the 6502
 # a page runs a game's own code on, which sid.js also hands to a music driver in its worklet, is
-# the simulator the kit's tests hold pages to (kit/cpu/cpu6502.js, "On a page").
-KIT_LIB = {"cpu6502.js": "kit/cpu/cpu6502.js", "sm5a.js": "kit/gnw/sm5a.js"}
+# the simulator the kit's tests hold pages to (kit/cpu/cpu6502.js, "On a page"), and so are the Z80
+# and the 48K Spectrum a tape loads on (site/lib/spectrum-tape.js).
+KIT_LIB = {"cpu6502.js": "kit/cpu/cpu6502.js", "sm5a.js": "kit/gnw/sm5a.js",
+           "z80.js": "kit/spectrum/z80.js", "spectrum-machine.js": "kit/spectrum/machine.js"}
 
 def lib_versions(out_root):
     """{lib file: the first 8 hex digits of its SHA-1}, for every script and stylesheet in the
@@ -2703,8 +2880,9 @@ def unpublished_loads(out_root):
 class AddressLinks(html.parser.HTMLParser):
     """The links into a Source page that a built page carries, as (page, address): each
     <a href="source….html#XXXX">, and each bare <code>$XXXX</code> that site.js makes one of
-    when the page loads, sent where its nearest data-part says. Nothing inside a block hidden
-    with the page editor (data-cut) is read: a reader never sees it."""
+    when the page loads, sent where its nearest data-part says, unless it is marked data-nolink,
+    a value rather than an address. Nothing inside a block hidden with the page editor
+    (data-cut) is read: a reader never sees it."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -2724,8 +2902,8 @@ class AddressLinks(html.parser.HTMLParser):
             return
         self.open.append((tag, a.get("data-part"), hidden))
         if tag == "code" and not self.code:
-            self.code = {"depth": len(self.open), "text": "",
-                         "bare": not hidden and not any(t in ("a", "pre") for t, _, _ in self.open[:-1])}
+            self.code = {"depth": len(self.open), "text": "", "bare": not hidden and "data-nolink" not in a
+                         and not any(t in ("a", "pre") for t, _, _ in self.open[:-1])}
 
     def handle_data(self, data):
         if self.code:

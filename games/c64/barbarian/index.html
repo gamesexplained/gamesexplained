@@ -112,10 +112,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <div><h3>Joystick with fire</h3><div class="bb-grid" id="bb-stick-fire"></div></div>
     </div>
     <div class="bb-field" style="margin:16px 0 0"><label for="bb-move-pick">Or play any of the game's 30 moves</label><select id="bb-move-pick"></select></div>
-    <p class="cap">The game's own code, running on the page: each pass reads the joystick (<code>read_stick</code>, <code>$84C1</code>), then moves the fighter one frame on and draws it as the game's main loop does (<code>main_loop</code>, <code>$80BB</code>), five passes a second. The screen is the game's own picture of the volcano, from the listing, with the other fighter left out. Forward is towards the other fighter, so the left-hand fighter's forward is right and the right-hand fighter's is left.</p>
+    <p class="cap">The game's own code, running on the page: each pass reads the joystick (<code>read_stick</code>), then moves the fighter one frame on and draws it as the game's main loop does (<code>main_loop</code>), five passes a second. The screen is the game's own picture of the volcano, from the listing, with the other fighter left out. Forward is towards the other fighter, so the left-hand fighter's forward is right and the right-hand fighter's is left.</p>
   </div>
-  <p>The game picks a move from a row of nine, one for each position of the joystick (<code>move_rows</code>, <code>$CD3A</code>). Which row it uses depends on the move under way and on the fire button (<code>stick_row</code>, <code>$8508</code>). A standing fighter uses row 0 without fire and row 8 with it, the two grids above. A crouching fighter uses another row, so he can stand up or swing low but not jump.</p>
-  <p>Standing and the two walks give way at once to whatever the joystick says next. Every other move holds on until its last frame, whatever the joystick does (<code>stick_to_move</code>, <code>$853B</code>). A swing of the sword is a commitment of four or five frames, nearly a second.</p>
+  <p>The game picks a move from a row of nine, one for each position of the joystick (<code>move_rows</code>). Which row it uses depends on the move under way and on the fire button (<code>stick_row</code>). A standing fighter uses row 0 without fire and row 8 with it, the two grids above. A crouching fighter uses another row, so he can stand up or swing low but not jump.</p>
+  <p>Standing and the two walks give way at once to whatever the joystick says next. Every other move holds on until its last frame, whatever the joystick does (<code>stick_to_move</code>). A swing of the sword is a commitment of four or five frames, nearly a second.</p>
   <p>The list has 30 moves, more than the joystick starts. The others are started by the game: the recoil and the fall after a blow lands, the fall to death, the headless body, the victory, the taunt of a fighter left alone, and the turn when one fighter rolls past the other. One move, number <code>$95</code>, is never started at all (<a href="discoveries.html#unused-frames">Discoveries</a>).</p>
 </section>
 
@@ -125,11 +125,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">Richard Joseph's title tune plays when F3 is pressed. It runs for 6 minutes 16 seconds before it starts again, and two of its five parts are also the music for a fight.</p>
   <div class="plate">
     <div id="bb-music"></div>
-    <p class="cap">The game's own sound driver, running on the page over the bytes in the listing and called as the game calls it, from two timers: the sequencer (<code>sound_tick</code>, <code>$97F4</code>) at the tune's tempo, the effects and the copy into the sound chip (<code>effects_tick</code>, <code>$9D73</code>) 98.5 times a second. Each routine runs to its end before the other starts.</p>
+    <p class="cap">The game's own sound driver, running on the page over the bytes in the listing and called as the game calls it, from two timers: the sequencer (<code>sound_tick</code>) at the tune's tempo, the effects and the copy into the sound chip (<code>effects_tick</code>) 98.5 times a second. Each routine runs to its end before the other starts.</p>
   </div>
-  <p>The driver plays three voices, and each reads its own sequence: notes, their lengths, and commands to wait, repeat, jump to another sequence or call one and come back, change the instrument, the tempo or the filter (<code>do_command</code>, <code>$98EE</code>). A tune is three sequence numbers, one for each voice. The title tune is <code>$80</code>, <code>$81</code> and <code>$82</code>.</p>
-  <p>The tune has five parts, and each part's three sequences end by asking for the next three (command <code>$F5</code>). The fourth part, <code>$89</code> to <code>$8B</code>, is the music the game plays as the two fighters walk on (<code>walk_on</code>, <code>$8358</code>). The fifth, <code>$D4</code> to <code>$D6</code>, plays while the goblin drags a body off (<code>goblin_drags</code>, <code>$9576</code>). After the fifth comes <code>$80</code> again.</p>
-  <p>The note table holds 192 quarter tones (<code>note_freqs</code>, <code>$9D94</code>), and its numbers fit an American NTSC machine's clock: each semitone is within 10 cents of true pitch at 1,022,727 Hz. A European PAL machine runs at 985,248 Hz, so it plays the whole tune 65 cents flat, about two thirds of a semitone. The player above plays it as a PAL machine does.</p>
+  <p>The driver plays three voices, and each reads its own sequence: notes, their lengths, and commands to wait, repeat, jump to another sequence or call one and come back, change the instrument, the tempo or the filter (<code>do_command</code>). A tune is three sequence numbers, one for each voice. The title tune is <code>$80</code>, <code>$81</code> and <code>$82</code>.</p>
+  <p>The tune has five parts, and each part's three sequences end by asking for the next three (command <code>$F5</code>). The fourth part, <code>$89</code> to <code>$8B</code>, is the music the game plays as the two fighters walk on (<code>walk_on</code>). The fifth, <code>$D4</code> to <code>$D6</code>, plays while the goblin drags a body off (<code>goblin_drags</code>). After the fifth comes <code>$80</code> again.</p>
+  <p>The note table holds 192 quarter tones (<code>note_freqs</code>), and its numbers fit an American NTSC machine's clock: each semitone is within 10 cents of true pitch at 1,022,727 Hz. A European PAL machine runs at 985,248 Hz, so it plays the whole tune 65 cents flat, about two thirds of a semitone. The player above plays it as a PAL machine does.</p>
 </section>
 
 <section id="sound" data-part="practice">
@@ -140,7 +140,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div id="bb-sfx"></div>
     <p class="cap">The game's own sound driver, as in the title tune's player above, with each effect asked for as the game asks for it in a fight. The four marked unused are sequences in the driver's list that the game never asks for.</p>
   </div>
-  <p>A swing of the sword asks for its sound when the move reaches a set frame (<code>move_sound_moves</code>, <code>$C775</code>): the web of death, the body chop, the neck chop, the overhead chop and the leg chop all use sequence <code>$DD</code>, the flying neck chop its own, <code>$DE</code>. A blow that lands asks for one of four hit sounds through its record (<code>hit_sounds</code>, <code>$C738</code>), and the knocked-down fighter's fall has its own. On side 2, Drax's star uses the swing's sequence on all three voices.</p>
+  <p>A swing of the sword asks for its sound when the move reaches a set frame (<code>move_sound_moves</code>): the web of death, the body chop, the neck chop, the overhead chop and the leg chop all use sequence <code>$DD</code>, the flying neck chop its own, <code>$DE</code>. A blow that lands asks for one of four hit sounds through its record (<code>hit_sounds</code>), and the knocked-down fighter's fall has its own. On side 2, Drax's star uses the swing's sequence on all three voices.</p>
 </section>
 
 <section id="frame" data-part="practice">
@@ -153,7 +153,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="bb-out" id="bb-frame-out"></p>
     <p class="cap">One frame of side 1's demo, drawn by the page from memory and the video chip's registers, with the changes the game made during it.</p>
   </div>
-  <p>Each pass of the main loop starts from a clean copy of the band, kept since the backdrop was set up (<code>clear_strip</code>, <code>$8B2E</code>). It draws both fighters into it, then copies the whole band into the picture (<code>show_strip</code>, <code>$8B64</code>). The loop never waits for the screen, so this work sets its pace: a pass takes about ten frames of the screen's fifty a second, and the fighters move five times a second.</p>
+  <p>Each pass of the main loop starts from a clean copy of the band, kept since the backdrop was set up (<code>clear_strip</code>). It draws both fighters into it, then copies the whole band into the picture (<code>show_strip</code>). The loop never waits for the screen, so this work sets its pace: a pass takes about ten frames of the screen's fifty a second, and the fighters move five times a second.</p>
   <p>How a fighter's frame is put together from nine blocks and the sprites laid over it, and every frame of every move, are on the <a href="graphics.html">Graphics</a> tab.</p>
 </section>
 
@@ -165,11 +165,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="bb-bar" id="bb-blow-bar"></div>
     <div class="bb-out" id="bb-blow-head"></div>
     <div class="bb-wrapx"><table class="bb-tbl" id="bb-blow-tbl"></table></div>
-    <p class="cap">Read from the tables in the listing: <code>attack_poses</code> (<code>$C1B0</code>), <code>hit_lists</code> (<code>$C1BC</code>) and the 39 records of <code>hit_records</code> (<code>$C69C</code>). The distance is in columns of 8 pixels between the two fighters. The rows marked in yellow name a pose a second time, and the game reads that second record from the wrong place (<a href="discoveries.html#hit-record-bug">Discoveries</a>).</p>
+    <p class="cap">Read from the tables in the listing: <code>attack_poses</code>, <code>hit_lists</code> and the 39 records of <code>hit_records</code>. The distance is in columns of 8 pixels between the two fighters. The rows marked in yellow name a pose a second time, and the game reads that second record from the wrong place (<a href="discoveries.html#hit-record-bug">Discoveries</a>).</p>
   </div>
-  <p>Twelve poses are blows (<code>attack_poses</code>). Each pass the game looks up the attacker's pose there, then walks through that blow's list of pairs: a pose the victim may be in, and a record (<code>hit_test</code>, <code>$8662</code>). For the first pair that names the victim's pose, the record's first byte says at which distances the blow reaches, one bit for each distance from 0 to 7.</p>
+  <p>Twelve poses are blows (<code>attack_poses</code>). Each pass the game looks up the attacker's pose there, then walks through that blow's list of pairs: a pose the victim may be in, and a record (<code>hit_test</code>). For the first pair that names the victim's pose, the record's first byte says at which distances the blow reaches, one bit for each distance from 0 to 7.</p>
   <p>The other three bytes say what happens. The victim recoils, is knocked down, loses his head, or nothing happens at all. One of five sounds plays. Most records take a point of strength, add points to the attacker's score and draw blood. A record that takes nothing but plays the clash of swords is a parry: the victim's own pose blocked the blow.</p>
-  <p>Every record that hurts says one point, and the game takes one point whatever the record says (<code>hit_effect</code>, <code>$86F3</code>). So every blow is worth the same half circle of strength: a fighter dies on the twelfth blow that lands, and what the moves differ in is reach, speed and points.</p>
+  <p>Every record that hurts says one point, and the game takes one point whatever the record says (<code>hit_effect</code>). So every blow is worth the same half circle of strength: a fighter dies on the twelfth blow that lands, and what the moves differ in is reach, speed and points.</p>
 </section>
 
 <section id="computer" data-part="practice">
@@ -188,10 +188,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="bb-replies" id="bb-ai-replies"></div>
     <p class="bb-sub">The level's 32 picks, one a pass</p>
     <div class="bb-picks" id="bb-ai-picks"></div>
-    <p class="cap">A port of <code>computer_moves</code> (<code>$8598</code>), reading its tables from the listing. A move is named as it starts from standing; from another move the same push of the stick can start a different one.</p>
+    <p class="cap">A port of <code>computer_moves</code>, reading its tables from the listing. A move is named as it starts from standing; from another move the same push of the stick can start a different one.</p>
   </div>
-  <p>The opponent's pose picks a row of eight numbers (<code>ai_pose_rows</code>, <code>$C8CA</code>), and the distance picks one of them through eight distance classes (<code>distance_class</code>, <code>$C8A2</code>): one for each distance up to 4 columns, then 5 to 6, 7 to 13, and 14 or more. That number is a list of eight joystick positions (<code>ai_choices</code>, <code>$CA30</code>).</p>
-  <p>Which of the eight it takes comes from the skill level's list of 32 picks (<code>ai_level_picks</code>, <code>$C792</code>), read at a counter that goes up by one on every pass. The counter is never reset or shuffled in a game, so the computer reads its 32 picks in order, over and over, every 6.4 seconds. The picks are sorted, so at every level the computer starts each cycle with its low-numbered replies and ends with its high-numbered ones. In the demo the counter is taken from two of CIA 1's timers instead, so the demo fighters pick at random.</p>
+  <p>The opponent's pose picks a row of eight numbers (<code>ai_pose_rows</code>), and the distance picks one of them through eight distance classes (<code>distance_class</code>): one for each distance up to 4 columns, then 5 to 6, 7 to 13, and 14 or more. That number is a list of eight joystick positions (<code>ai_choices</code>).</p>
+  <p>Which of the eight it takes comes from the skill level's list of 32 picks (<code>ai_level_picks</code>), read at a counter that goes up by one on every pass. The counter is never reset or shuffled in a game, so the computer reads its 32 picks in order, over and over, every 6.4 seconds. The picks are sorted, so at every level the computer starts each cycle with its low-numbered replies and ends with its high-numbered ones. In the demo the counter is taken from two of CIA 1's timers instead, so the demo fighters pick at random.</p>
   <p>A pick that comes while the fighter is in the middle of a move is lost, because the move holds the stick until its last frame. What the computer does is the pick that comes on the first pass after each move ends.</p>
 </section>
 
@@ -201,10 +201,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">A level changes two things: the colour of the computer's clothes and its list of picks. Its speed, reach and strength are the same at every level.</p>
   <div class="plate">
     <div class="bb-wrapx"><table class="bb-tbl" id="bb-level-tbl"></table></div>
-    <p class="cap">From <code>level_colours</code> (<code>$C78A</code>) and <code>ai_level_picks</code> (<code>$C792</code>). The bars count how many of the level's 32 picks take each reply, 0 to 7.</p>
+    <p class="cap">From <code>level_colours</code> and <code>ai_level_picks</code>. The bars count how many of the level's 32 picks take each reply, 0 to 7.</p>
   </div>
   <p>Level 0 takes reply 6 or 7 on 22 of its 32 passes, and level 7 takes reply 0 or 1 on 22 of its. The lists put the attacks first and standing still or walking last. Close to a standing opponent, the list offers the overhead chop, the leg chop, the web of death, the neck chop and the body chop before standing still. Level 7 swings on all 32 passes, and level 0 stands still on 14.</p>
-  <p>The panel shows the level in place of the two-player clock, <code>00</code> to <code>07</code>. A win in a one-player game moves up a level and over to the side's other arena, and side 1 stops at level 7 (<code>walk_off</code>, <code>$83FA</code>; <a href="levels.html#bouts">Arenas</a>). On side 2 the win at level 7 is the last fight before Drax.</p>
+  <p>The panel shows the level in place of the two-player clock, <code>00</code> to <code>07</code>. A win in a one-player game moves up a level and over to the side's other arena, and side 1 stops at level 7 (<code>walk_off</code>; <a href="levels.html#bouts">Arenas</a>). On side 2 the win at level 7 is the last fight before Drax.</p>
 </section>
 
 <section id="ending" data-part="tournament">
@@ -220,15 +220,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <p class="cap">Side 2, after a win at level 7.</p>
   </div>
-  <p>Drax and Mariana are part of the picture until they move. When Drax steps out, the game swaps a 4 by 4 character block of the bitmap with a store of plain light blue (<code>swap_cells_13</code>, <code>$8D5B</code> on side 2), and swaps 13 sprite shapes in from under the system ROM, where they wait (<code>swap_shape_bank</code>, <code>$8E01</code>). Drax is then four sprites at the right of the arena.</p>
-  <p>Each time no star is in flight, Drax throws one, high or low, picked by the lowest bit of the video chip's raster line (<code>drax_throws</code>, <code>$84BD</code>). When the star reaches the barbarian, his move decides (<code>star_strikes</code>, <code>$8522</code>). A crouch, a leg chop or a roll lets a high star pass over him, and a jump clears a low one. Anything else, and he falls dead and the screen says YOUR END HAS COME. A crouch counts only once he is down: a star that arrives while he is still going down kills him.</p>
-  <p>Once the barbarian reaches column 28, Drax vanishes (<code>reach_drax</code>, <code>$8572</code>). There is no fight with Drax himself. The barbarian walks back to his mark to the walk-on tune, Mariana steps down from her arch, he walks over to her and raises his sword, and THANKS BIG BOY appears. Five seconds later the game goes back to the demo.</p>
+  <p>Drax and Mariana are part of the picture until they move. When Drax steps out, the game swaps a 4 by 4 character block of the bitmap with a store of plain light blue (<code>swap_cells_13</code>, <code>$8D5B</code> on side 2), and swaps 13 sprite shapes in from under the system ROM, where they wait (<code>swap_shape_bank</code>). Drax is then four sprites at the right of the arena.</p>
+  <p>Each time no star is in flight, Drax throws one, high or low, picked by the lowest bit of the video chip's raster line (<code>drax_throws</code>). When the star reaches the barbarian, his move decides (<code>star_strikes</code>). A crouch, a leg chop or a roll lets a high star pass over him, and a jump clears a low one. Anything else, and he falls dead and the screen says YOUR END HAS COME. A crouch counts only once he is down: a star that arrives while he is still going down kills him.</p>
+  <p>Once the barbarian reaches column 28, Drax vanishes (<code>reach_drax</code>). There is no fight with Drax himself. The barbarian walks back to his mark to the walk-on tune, Mariana steps down from her arch, he walks over to her and raises his sword, and THANKS BIG BOY appears. Five seconds later the game goes back to the demo.</p>
 </section>
 
 <section id="keys" data-part="practice">
   <p class="fig">10 · The keys</p>
   <h2 class="t">What the keys do</h2>
-  <p class="lede">The keyboard is read once a pass, a row of keys at a time, through CIA 1, the chip the joysticks share (<code>read_keys</code>, <code>$9246</code>).</p>
+  <p class="lede">The keyboard is read once a pass, a row of keys at a time, through CIA 1, the chip the joysticks share (<code>read_keys</code>).</p>
   <div class="plate">
     <div class="bb-wrapx"><table class="bb-tbl">
       <tr><th>Key</th><th>What it does</th></tr>
@@ -615,7 +615,7 @@ function soundWidgets(ram) {
   const mem = BB_DRIVER_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
   const rows = [{ k: 'Sequence', f: (v) => v.seq ? hex(v.seq) : '-' }];
   C64Sid.mount($('bb-music'), { driver: createDriver, data: { mem, tunes: BB_TUNES, step: BB_STEP }, tunes: BB_TUNES.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
-  C64Sid.mount($('bb-sfx'), { driver: createDriver, data: { mem, tunes: BB_EFFECTS, step: BB_STEP }, tunes: BB_EFFECTS.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
+  C64Sid.mount($('bb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: BB_EFFECTS, step: BB_STEP }, tunes: BB_EFFECTS.map((c) => c.name), rows, period: BB_STEP, filter: '6581' });
 }
 
 // ---- 04 the frame

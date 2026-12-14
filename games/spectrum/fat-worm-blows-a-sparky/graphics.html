@@ -76,9 +76,9 @@ a{color:var(--link)}
       <figure data-card="worm-turn" data-scale="4"><figcaption><b>Turning</b><br>right held down</figcaption></figure>
       <figure data-card="worm-bug" data-scale="4"><figcaption><b>A bug coming aboard</b><br>back a section a pass</figcaption></figure>
     </div>
-    <p class="cap">Each card is the game's own loop from the start of a game, with only the worm's records drawn, by <code>draw_object</code> (<code>$81DB</code>). An address such as <code>$81DB</code> is a numbered place in the Spectrum's memory, written in hexadecimal (base 16). The head is the point in the middle of the view, and the worm moves left.</p>
+    <p class="cap">Each card is the game's own loop from the start of a game, with only the worm's records drawn, by <code>draw_object</code>. An address such as <code>$81DB</code> is a numbered place in the Spectrum's memory, written in hexadecimal (base 16). The head is the point in the middle of the view, and the worm moves left.</p>
   </div>
-  <p>Each pass one section is drawn narrower than its neighbours. The loop sets a byte at <code>$8067</code> to the frame counter's two lowest bits plus one, and the section it names takes its width from further along a table of 31 widths (<code>$E48C</code>). So the thin place moves along the worm and comes back every four passes, and the worm ripples as it goes.</p>
+  <p>Each pass one section is drawn narrower than its neighbours. The loop sets a byte at <code>$8067</code> to the frame counter's two lowest bits plus one, and the section it names takes its width from further along a table of 31 widths (<code>worm_width_table</code>). So the thin place moves along the worm and comes back every four passes, and the worm ripples as it goes.</p>
   <p>The view follows the head and never turns. Steering turns the worm, so a turning worm swings round its own head on the screen: with right held, the heading goes down by 12 of the 256 steps of a circle each pass, a whole circle in about 21 passes. A section that carries a bug is filled with another pattern and gets a speckled disc. A bug moves one section toward the tail each pass, as long as the section behind it has none.</p>
 </section>
 
@@ -94,10 +94,10 @@ a{color:var(--link)}
       <figure data-card="crawly-small" data-scale="5"><figcaption><b>A small one</b><br>from an eruption point</figcaption></figure>
       <figure data-card="crawly-hit" data-scale="5"><figcaption><b>Hit by a sparky</b><br>then the explosion</figcaption></figure>
     </div>
-    <p class="cap">Each card is a Crawly put into the game's list of objects and moved by the game's own <code>walk_objects</code> (<code>$D691</code>), a pass at a time, and drawn by <code>draw_crawly</code> (<code>$840A</code>). It is held in the middle of the card; in the game it walks across the board.</p>
+    <p class="cap">Each card is a Crawly put into the game's list of objects and moved by the game's own <code>walk_objects</code>, a pass at a time, and drawn by <code>draw_crawly</code>. It is held in the middle of the card; in the game it walks across the board.</p>
   </div>
-  <p>Three bytes of a Crawly's record hold its legs, two legs to a byte and four bits to a leg. Each pass it walks, the game adds <code>$20</code> to each byte and then takes 2 away twice (<code>$D97D</code>, <code>$D996</code>), so each leg creeps round a few degrees a pass and springs back, out of step with the others. A turning Crawly gets only one of the two steps, which one depending on the way it turns. Each leg is a strip drawn out to a point at its angle (<code>$B491</code>), and the body is two discs, the smaller one, the head, set off toward the way it faces (<code>$B36A</code>).</p>
-  <p>Late in a game Crawlies come bigger. From pass 4,352 a Crawly that a pad lets out on every eighth pass is 14 units wide instead of 10, and the first sparky to hit it shrinks it to 10. The small Crawly an eruption point lets out is three stored pictures: a body that swaps between two pictures each pass, with a head and a tail set on either side of it by its heading (<code>$B4E0</code>). A sparky that hits a Crawly stops it, and it is drawn turned round until, two of its updates after the hit, it becomes an explosion: the first picture for three passes, the second and the third for one pass each, and then nothing.</p>
+  <p>Three bytes of a Crawly's record hold its legs, two legs to a byte and four bits to a leg. Each pass it walks, the game adds <code>$20</code> to each byte and then takes 2 away twice (<code>$D97D</code>, <code>$D996</code>), so each leg creeps round a few degrees a pass and springs back, out of step with the others. A turning Crawly gets only one of the two steps, which one depending on the way it turns. Each leg is a strip drawn out to a point at its angle (<code>leg_end_point</code>), and the body is two discs, the smaller one, the head, set off toward the way it faces (<code>draw_legged_creature</code>).</p>
+  <p>Late in a game Crawlies come bigger. From pass 4,352 a Crawly that a pad lets out on every eighth pass is 14 units wide instead of 10, and the first sparky to hit it shrinks it to 10. The small Crawly an eruption point lets out is three stored pictures: a body that swaps between two pictures each pass, with a head and a tail set on either side of it by its heading (<code>draw_small_creature</code>). A sparky that hits a Crawly stops it, and it is drawn turned round until, two of its updates after the hit, it becomes an explosion: the first picture for three passes, the second and the third for one pass each, and then nothing.</p>
 </section>
 
 <section>
@@ -109,7 +109,7 @@ a{color:var(--link)}
     <div class="fw-cards">
       <figure data-card="sputnik" data-scale="4"><figcaption><b>Coming down over the worm</b><br>5 units a pass</figcaption></figure>
     </div>
-    <p class="cap">A Sputnik moved by the game's <code>walk_objects</code> and drawn by <code>draw_sputnik</code> (<code>$8667</code>), seen from over the worm, which is in the middle of the card. It starts 12 units off the worm on each side.</p>
+    <p class="cap">A Sputnik moved by the game's <code>walk_objects</code> and drawn by <code>draw_sputnik</code>, seen from over the worm, which is in the middle of the card. It starts 12 units off the worm on each side.</p>
   </div>
   <p>A Sputnik is made at height 207 in one of the squares round the worm and homes in on it. Once it is within 20 units of the worm on both sides it drops 5 units a pass, still homing, so it swings past the worm and back as it falls. The view looks down from 384 units above the board, so the high ball is drawn further from the middle than its shadow, and the two meet as it lands. On the board it becomes a Crawly.</p>
   <p>Under 13 pixels wide the ball is the 12-row picture, under 16 the 15-row one, under 20 the 18-row one, and wider than that the 22-row one (<code>$86D9</code>). The routine keeps the smallest width it has drawn in the Sputnik's record and never draws it wider again.</p>
@@ -125,7 +125,7 @@ a{color:var(--link)}
       <figure data-card="sparky-sizes" data-scale="3"><figcaption><b>A sparky at every size</b><br>1 to 12 above, 13 to 20 below</figcaption></figure>
       <figure data-card="eruption" data-scale="4"><figcaption><b>An eruption point</b><br>a Crawly at the count of 0</figcaption></figure>
     </div>
-    <p class="cap">The sizes are drawn by <code>plot_spark</code> (<code>$B797</code>), one for each width. The eruption point is put into the game's list of objects and moved by <code>walk_objects</code>, and drawn by <code>$863F</code>.</p>
+    <p class="cap">The sizes are drawn by <code>plot_spark</code>, one for each width. The eruption point is put into the game's list of objects and moved by <code>walk_objects</code>, and drawn by <code>draw_type_fb_burst</code>.</p>
   </div>
   <p>To draw a sparky the game averages its outline at its two heights and gives the width to <code>plot_spark</code>, which takes that size's picture from a table at <code>$BF27</code>. A sparky wider than 20 pixels gets the 20-row picture, moved to stay centred. Its picture changes only when its size does.</p>
   <p>An eruption point can be put down at the worm when the pass before listed nothing from the board. It counts down from 20, a pass at a time. While the count is 9 or more it is not drawn; from 8 to 1 it is its first picture; at 0 it lets out a small Crawly and is its second picture from then on.</p>
@@ -145,8 +145,8 @@ a{color:var(--link)}
     </div>
     <p class="cap">Each is drawn by <code>draw_object</code> in the middle of the view, where only its top shows, with the frame counter going up by 1 a pass.</p>
   </div>
-  <p>A spindle is one of four stored pictures at <code>$CB4B</code>, 12 rows each, and turns a step every pass (<code>$860A</code>). The picture is the frame counter's two lowest bits, or the same bits of the counter's negative when the spindle's top height is an even number, so 27 of the board's 58 spindles turn one way and 31 the other.</p>
-  <p>The four triangles on an eruption pad, where Crawlies come out, grow and shrink over 32 passes (<code>$8786</code>). A de-bugger's stripes slide across its top, swapping colours as they go, and the picture repeats every 16 passes (<code>$8833</code>).</p>
+  <p>A spindle is one of four stored pictures at <code>$CB4B</code>, 12 rows each, and turns a step every pass (<code>draw_spindle</code>). The picture is the frame counter's two lowest bits, or the same bits of the counter's negative when the spindle's top height is an even number, so 27 of the board's 58 spindles turn one way and 31 the other.</p>
+  <p>The four triangles on an eruption pad, where Crawlies come out, grow and shrink over 32 passes (<code>$8786</code>). A de-bugger's stripes slide across its top, swapping colours as they go, and the picture repeats every 16 passes (<code>draw_debugger_block</code>).</p>
 </section>
 
 <section>
@@ -158,7 +158,7 @@ a{color:var(--link)}
     <div class="fw-cards">
       <figure data-card="ending" data-scale="3"><figcaption><b>The ending</b><br>the disk where the game leaves it in view</figcaption></figure>
     </div>
-    <p class="cap">Drawn by <code>draw_floppy_disk</code> (<code>$BB06</code>) a pass at a time, the hand's counter stepped as the ending loop (<code>$78EF</code>) steps it. Before it ends, the game slides the view until the worm is at the top edge of the disk's square, which puts the disk just below the middle of the view.</p>
+    <p class="cap">Drawn by <code>draw_floppy_disk</code> a pass at a time, the hand's counter stepped as the ending loop (<code>$78EF</code>) steps it. Before it ends, the game slides the view until the worm is at the top edge of the disk's square, which puts the disk just below the middle of the view.</p>
   </div>
   <p>The hub swaps between two pictures on the frame counter's lowest bit. In the ending a counter at <code>$BAAD</code> goes up by 1 a pass, and the hand is drawn that many rows down from the top, from a list of corners at <code>$BAAE</code>. When the hand passes the top of the disk the drawing routine sets the counter's top bit, and from then on it goes down by 3 a pass, with the disk drawn rising in the hand, until it is under <code>$80</code> and the menu comes back. The <a href="index.html">How it works</a> tab tells why the ending does not need a single spindle.</p>
 </section>

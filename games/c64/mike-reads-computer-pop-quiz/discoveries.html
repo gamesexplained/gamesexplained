@@ -74,15 +74,15 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <tr><td>18</td><td>17.3</td><td>12</td><td>27</td></tr>
 <tr><td>25</td><td>13.6</td><td>7</td><td>22</td></tr>
 </tbody></table>
-<p class="cap">The game's own <code>pick_question</code> (<code>$2C72</code>) run over the listing, for block 1's Pop questions, 200 times from 200 seeds of the game's random generator, with the group sizes, masks and counters set as the block loader sets them (<code>$2AE8</code>-<code>$2B19</code>).</p></div>
-<p><code>pick_question</code> draws a random question of the subject and, if its bit in <code>asked_questions</code> (<code>$1DC1</code>) is set, draws again. To stop it from looking for ever once every question is used, it counts down <code>subject_left</code> (<code>$0F09</code>), set to the subject's size when a block loads, and stops checking the bits when it reaches 0. But it counts every draw (<code>$2C96</code>), the rejected ones too, so the count reaches 0 after 43 draws, not after 43 different questions. From then on any question can come up, asked or not.</p>
+<p class="cap">The game's own <code>pick_question</code> run over the listing, for block 1's Pop questions, 200 times from 200 seeds of the game's random generator, with the group sizes, masks and counters set as the block loader sets them (<code>$2AE8</code>-<code>$2B19</code>).</p></div>
+<p><code>pick_question</code> draws a random question of the subject and, if its bit in <code>asked_questions</code> is set, draws again. To stop it from looking for ever once every question is used, it counts down <code>subject_left</code>, set to the subject's size when a block loads, and stops checking the bits when it reaches 0. But it counts every draw (<code>$2C96</code>), the rejected ones too, so the count reaches 0 after 43 draws, not after 43 different questions. From then on any question can come up, asked or not.</p>
 <p>The second row onwards comes from a second slip: the game never clears <code>asked_questions</code>. When the next block loads, the counters start again but the bits stay set, so the picker treats the new block's questions as asked wherever their numbers were asked in the last block, spends its draws rejecting them, and reaches 0 sooner.</p>
 </section>
 
 <section id="next"><p class="fig">02 · Secret</p><h2 class="t">Secret: a "What happened next" round is in the code, and the show never runs it</h2>
 <p class="lede">The game holds the heading and the answer buffers of a round called "What happened next", with a routine to fill them. The show never reaches any of it.</p>
 <div class="plate"><p class="pq-q" id="pq-wnh"></p>
-<p class="cap">The text at <code>wnh_text</code> (<code>$25F8</code>), as the printer would show it: the heading, then four answers read from buffers at <code>$B600</code>, <code>$B655</code>, <code>$B6AA</code> and <code>$7F40</code>. A routine to fill those buffers from a built question, <code>copy_to_wnh_buffer</code> (<code>$2640</code>), is there as well.</p></div>
+<p class="cap">The text at <code>wnh_text</code>, as the printer would show it: the heading, then four answers read from buffers at <code>$B600</code>, <code>$B655</code>, <code>$B6AA</code> and <code>$7F40</code>. A routine to fill those buffers from a built question, <code>copy_to_wnh_buffer</code>, is there as well.</p></div>
 <p>A search of all three parts finds no instruction or pointer that reaches either the text or the routine, and the show's table of 32 steps (<code>$338E</code>) has no step for the round. The buffers stay at zero in every snapshot taken during play.</p>
 </section>
 

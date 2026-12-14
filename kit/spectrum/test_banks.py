@@ -62,6 +62,7 @@ with tempfile.TemporaryDirectory() as d:
     check(part.get("bank") == 4, "a bank's part.json names its bank")
     check((part.get("kind"), part.get("seen_by"), part.get("window")) == ("bank", "main", [["$C000", "$FFFF"]])
           and not {"over", "ranges"} & set(part), "a bank's part.json says its kind, who sees it and its window")
+    check(part.get("memory") == "ram", "a bank's part.json says it is the machine's RAM, not a cartridge's ROM")
     blank0 = json.load(open(os.path.join(gdir, "parts", "bank-00", "part.json"))) if "bank-00" in made else {}
     check(["$C000", "$FFFF", "blank: every byte is $01"] in blank0.get("coverage", {}).get("exclude", [])
           and not any("blank" in e[2] for e in part.get("coverage", {}).get("exclude", [])),

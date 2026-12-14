@@ -349,3 +349,21 @@ at the crash site, against the game's own pace of 6.5 passes a second
 held to 8 frames a pass: the table's `most`, a new field in
 `site/lib/fast-cpu.js`. `test_fast.js` gained a part for it and its pace
 and repeats parts now compare with the C64's passes held to 8 frames.
+
+## 12 December 2026: an Overview tab
+
+Aaron asked for Overview pages for Mercenary and Encounter, after a
+research pass on Paul Woakes and Novagen (sources read on 10 December
+2026). The old index.html moved unchanged to how-it-works.html, apart
+from a new subtitle, and every one of its section ids redirects there.
+The new index.html is the Overview: the game, Woakes, Novagen and Bruce
+Jordan, the making, the reception, the names of the city's landmarks,
+the features the 1985 preview promised, the two building tools left in
+the game, and what came after. Each section names its sources. The
+quotes were checked against the scans of Zzap!64 issues 5, 11 and 17,
+ST Action's pages 43 and 44, The One issue 41, and the Mercenary Site's
+pages. Not settled: who Tyler Point is named after; Woakes's birth year
+and cause of death; whether any of the cut features left code in the
+Commodore 64 game. Andy Krouwel's Edge article was read only through a
+summarising fetch, because its site answers scripts with a check page,
+so the page quotes it in short phrases.

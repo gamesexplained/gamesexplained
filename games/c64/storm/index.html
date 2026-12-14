@@ -144,7 +144,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas id="st-mon-cv" class="st-cv" width="320" height="144"></canvas>
     <p class="st-out" id="st-mon-out"></p>
     <div class="st-slots" id="st-mon-slots"></div>
-    <p class="cap">Each pass runs <code>move_monster</code> (<code>$5FB6</code>) and then <code>spawn</code> (<code>$5E11</code>), as the main loop does, on the page's 6502, over the room <code>enter_room</code> drew, with Agravain where a new game puts him (<code>start_places</code>), standing still. Run plays 19 passes a second, the game's rate with six monsters out.</p>
+    <p class="cap">Each pass runs <code>move_monster</code> and then <code>spawn</code> (<code>$5E11</code>), as the main loop does, on the page's 6502, over the room <code>enter_room</code> drew, with Agravain where a new game puts him (<code>start_places</code>), standing still. Run plays 19 passes a second, the game's rate with six monsters out.</p>
   </div>
   <p><code>spawn</code> counts passes, and at the 50th (<code>spawn_period</code>) it takes the next generator in turn. If that generator still stands and fewer than ten monsters are out, it tries the space above it, then to its right, below, and to its left, and puts a monster of the generator's kind into the first slot of ten that is empty. Kinds 1 to 3 start with as many hit points as their number, kinds 4 to 6 with two fewer.</p>
   <p><code>move_monster</code> takes the slots in turn, one a pass, so with ten out each monster steps once in ten passes. An empty slot costs a busy wait (<code>delay</code>), which keeps a pass about as long however many monsters there are. The monster heads for Agravain, or in a two-player game for Storm when he is nearer, and <code>step_monster</code> tries the vertical step first, then the horizontal one, each only if nothing is in the way. There is no path finding: a wall between a monster and its target holds it there, which is why monsters gather against walls.</p>
@@ -167,7 +167,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <button type="button" class="st-btn" id="st-en-fifty">Take it 50 times</button>
     </div>
     <div class="st-out" id="st-en-out"></div>
-    <p class="cap">Runs the game's own <code>lose_energy</code> (<code>$7FB6</code>) on the page's 6502, in decimal mode as the game does, with the player's armour, energy, and drain set as the main loop sets them.</p>
+    <p class="cap">Runs the game's own <code>lose_energy</code> on the page's 6502, in decimal mode as the game does, with the player's armour, energy, and drain set as the main loop sets them.</p>
   </div>
   <p>Agravain starts with 2,000 energy and Storm with 2,500, kept as four decimal digits (<code>game_init</code>). Every 25 passes of the main loop, about 1.3 seconds, hunger takes 2 from Agravain and 1 from Storm. A monster's touch adds four times its kind byte to the drain, so 4 for kind 1 up to 24 for kind 6; the kind byte also carries some monsters' animation, which <a href="discoveries.html">makes some touches far worse</a>.</p>
   <p><code>lose_energy</code> looks at the armour first. If the armour is greater than the drain, nothing is lost and the armour stays. Otherwise the armour goes down by one and the player loses the drain less the armour that is left. Below 1,000 and again below 500 a warning scrolls along the message line with a sound, and below zero the player dies.</p>
@@ -186,7 +186,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">The same picture can be food or a trap</h2>
   <p class="lede">Every object in a room is one of 28 pictures. A second byte decides whether touching it takes it, stops the player, or springs a trap.</p>
   <div class="plate"><div class="st-gal" id="st-gal"></div>
-    <p class="cap">Each picture drawn by the game's <code>draw_object</code> (<code>$5D67</code>) on the page's 6502, in its colours from <code>colour_rows</code>. Under each, how many of the rooms' records use it, by class: taken, solid or a trap.</p></div>
+    <p class="cap">Each picture drawn by the game's <code>draw_object</code> on the page's 6502, in its colours from <code>colour_rows</code>. Under each, how many of the rooms' records use it, by class: taken, solid or a trap.</p></div>
   <p>An object record is three bytes: its place, its type (one of the pictures in <code>obj_shapes</code>) and its class. Class 1 is taken or opened by walking into it, class 2 is solid, and anything else is a cabbala symbol that springs the room's trap (<code>touch_object</code>). So the same picture can be food in one room and a trap in another: in room 97, four of the five plates of food are traps.</p>
   <p>Doors are objects too. A type <code>$0D</code> door takes a key, and there are ten of each. Types <code>$0F</code> and <code>$1A</code> need special keys 7 and 8, one door each, and the key is kept. The laboratory door, type <code>$1B</code> in room 3, opens for exactly three snake brooches, <a href="discoveries.html#brooches">and not for four</a>; three can be taken, and a fourth, in room 32, is solid. A refused door plays a sound and its message, and the player stops.</p>
   <p>A trap (<code>trap_fire</code>) erases every wall of its room marked for it and every object flagged the same way, the symbol included. Most open a way through walls; some take away food; the traps in rooms 17 and 41 remove nothing but themselves.</p>
@@ -534,6 +534,7 @@ function musicWidget(ram) {
 // ---- 09 the sound effects
 function sfxWidget(ram) {
   C64Sid.mount($('st-sfx'), {
+    message: 'Choose an effect to start.',
     driver: createSfxDriver, data: { mem: [[0x5632, ram.slice(0x5632, 0x5938)]] },
     tunes: ['0 Locked door', '1 Leaving a room', '2 Armour or chest', '3 Food', '4 Amulet or scroll', '5 Never played',
       '6 Shot', '7 Kill or magic', '8 Mask', '9 Brooch', '10 Death', '11 Trap', '12 Key', '13 Fluid', '14 Warning or Corrine'],

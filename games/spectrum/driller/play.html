@@ -4603,11 +4603,10 @@ function showAnswer() {
 }
 
 // --- sound: the beeper's edges in each frame of 48K time, streamed to the site's model of it
-// (site/lib/ay.js, register 16) as each frame is shown; its frames are the 128's 70,908 T-states,
-// so each edge's T-state in the 48K's frame is scaled to the same place in it
+// (site/lib/ay.js, register 16) as each frame is shown; the model is told the 48K's frame, and puts
+// each edge's T-state in it at the same place in its own
 const sound = (function () {
   let host = null, on = false, pending = new Map(), sent = 0;
-  const SCALE = SpectrumAY.FRAME_T / FRAME;
   function attach() {
     if (!rt) return;
     pending.clear(); sent = rt.shown + 1;
@@ -4615,14 +4614,14 @@ const sound = (function () {
       if (!on) return;
       const f = Math.max(sent, Math.floor(t / FRAME));
       let w = pending.get(f); if (!w) pending.set(f, w = []);
-      w.push(Math.max(0, Math.round((t - f * FRAME) * SCALE)), 16, v);
+      w.push(Math.max(0, t - f * FRAME), 16, v);
     });
   }
   async function set(want) {
     if (want && !on) { pending.clear(); sent = rt ? rt.shown + 1 : 0; }
     on = want;
     if (on && !host) {
-      try { host = await SpectrumAY.host({ gain: 0.5 }); }
+      try { host = await SpectrumAY.host({ gain: 0.5, frame: FRAME }); }
       catch (e) { on = false; say('No sound: ' + e.message); }
     }
     if (host) { if (on) host.ctx.resume(); else host.ctx.suspend(); }

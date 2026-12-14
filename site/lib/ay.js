@@ -27,10 +27,22 @@
 //     4 to 2 gave 1, 1 gave nothing), and VOLUME continues the curve at about 2.5 dB a step,
 //     within half a unit of each of those.
 //   - The beeper's swing is 100 units against 48 for a channel at full volume.
-// Not modelled: the envelope (R11-R13, and bit 4 of a volume, which decode() reports as env and
-// render() plays at the volume's low four bits); the taps of the noise's 17-bit shift register,
-// bits 0 and 3, which no measurement here checks; and everything after the chip. A high pass at
-// 20 Hz stands in for the speaker and amplifier, so that a held level fades and a step clicks.
+//   - The envelope, as General Instrument's AY-3-8910/8912 data manual describes it, measured in
+//     ZEsarUX 13.0 on 13 December 2026 with channel A's tone and noise off, so that the channel
+//     held the envelope's level: a volume with bit 4 set takes the envelope's level, 0 to 15 on
+//     the same steps as a volume; the level moves one step every 16 EP clocks, EP the 16-bit
+//     period of R11-R12 (0 counts as 1), so a whole ramp of 16 steps takes 256 EP (at EP 256 and
+//     1000 ZEsarUX's steps were 0.7 % longer, as its tones are lower); R13's four bits give the
+//     shape (3 continue, 2 attack, 1 alternate, 0 hold), and all sixteen shapes matched the model
+//     step for step over two to four ramps; a write to R13 starts the shape again from its first
+//     step, even when the value is the one already there, which is why pack() keeps every write
+//     to R13.
+// Not modelled: the taps of the noise's 17-bit shift register, bits 0 and 3, which no measurement
+// here checks; where the envelope's first step begins after a write to R13 (ZEsarUX keeps its
+// step counter running, so the old level plays on and the new shape's first level comes at the
+// next step, up to one step late; the model starts the new shape at once, with a full first
+// step, as the manual reads, and no real chip was measured); and everything after the chip. A high pass at 20 Hz stands in for the speaker and
+// amplifier, so that a held level fades and a step clicks.
 //
 //   decode(log)          [{ t, tone: [TP, TP, TP], noise, mixer, vol: [v, v, v], env: [b, b, b],
 //                        beeper }] after each call, t in seconds from the first
@@ -48,19 +60,26 @@
 //                        plays; opts.bounce false for the piano roll alone, which also shows until
 //                        the ball has loaded and where it cannot. opts.onTime(t, tune) is called
 //                        each animation frame while a tune plays, and with t = null when it stops.
+//                        opts.buttons false leaves out the tunes' buttons, keeping the stop button,
+//                        for a page that plays each tune from its own table with play(i).
+//                        opts.message is the text the player
+//                        shows before a tune is chosen ('Choose a tune to start.' unless given;
+//                        'Choose an effect to start.' on a player of sound effects).
 //                        Returns { play(i), stop(), draw(i) }.
 //
 // The sound of a game as it plays (a Play tab), on the same model as render():
-//   live(rate)           { push(frames, most), render(out, n), queued }: frames of writes as the
+//   live(rate, frame)    { push(frames, most), render(out, n), queued }: frames of writes as the
 //                        game made them, each a flat list [t, reg, value, ...] with t the T-state
-//                        within the 128K's frame of 70,908 (reg 16 the beeper, as above). They play
-//                        one a frame of the chip's own time, each write at its T-state; with none
-//                        waiting the registers hold. More than most waiting (default MOST, half a
-//                        second) and the oldest are applied at once, so that the sound keeps up
-//                        with the game.
-//   host({ gain, most }) an AudioContext playing live() in an AudioWorklet (or the older
-//                        ScriptProcessorNode), resolving to { ctx, mode, push(frames) }. Call it
-//                        inside a click or a key press, where a browser lets a page start sound.
+//                        within the game's frame (reg 16 the beeper, as above): frame T-states
+//                        long, the 128K's 70,908 by default, and 69,888 for a 48K game. They play
+//                        one a frame of the chip's own time, each write at its T-state, scaled to
+//                        the same place in the 128K's frame for a 48K's; with none waiting the
+//                        registers hold. More than most waiting (default MOST, half a second) and
+//                        the oldest are applied at once, so that the sound keeps up with the game.
+//   host({ gain, most, frame })  an AudioContext playing live(rate, frame) in an AudioWorklet (or
+//                        the older ScriptProcessorNode), resolving to { ctx, mode, push(frames) }.
+//                        Call it inside a click or a key press, where a browser lets a page start
+//                        sound. A 48K game passes frame: 69888 and pushes the T-states it made.
 globalThis.SpectrumAY = (function () {
 // The model's own source text goes into the worklet, so it refers to nothing outside itself.
 function spectrumAYModel() {
@@ -74,20 +93,38 @@ function spectrumAYModel() {
   const BEEPER = 100 / 48 * VOLUME[15];
   const tp = (r, ch) => (r[ch * 2] | (r[ch * 2 + 1] & 15) << 8) || 1;
   // The chip steps at clock / 8: a tone's output turns over every TP steps, so a cycle is 16 TP
-  // clocks, and the noise shifts every 2 NP. step() gives the output of one step.
+  // clocks, the noise shifts every 2 NP, and the envelope moves a level every 2 EP. step() gives
+  // the output of one step.
   function chip() {
     const reg = new Uint8Array(16), count = [0, 0, 0], bit = [0, 0, 0];
     let ncount = 0, lfsr = 1;
+    // the envelope: its level is estep XOR attack (15 or 0); a shape that does not continue is
+    // the one that holds, alternating when it rises, so it ends on 0 either way
+    let ecount = 0, estep = 15, attack = 0, hold = 1, alt = 0, holding = 0;
+    const shape = v => {
+      attack = v & 4 ? 15 : 0;
+      if (v & 8) { hold = v & 1; alt = v & 2; } else { hold = 1; alt = attack; }
+      estep = 15; holding = 0; ecount = 0;
+    };
     const c = {
       reg, beeper: 0,
-      write(r, v) { if (r === 16) c.beeper = v & 1; else reg[r & 15] = v; },
+      write(r, v) { if (r === 16) c.beeper = v & 1; else { reg[r & 15] = v; if ((r & 15) === 13) shape(v); } },
+      get envelope() { return estep ^ attack; },
       step() {
         for (let ch = 0; ch < 3; ch++) if (++count[ch] >= tp(reg, ch)) { count[ch] = 0; bit[ch] ^= 1; }
         if (++ncount >= 2 * ((reg[6] & 31) || 1)) { ncount = 0; lfsr = (lfsr >> 1) | (((lfsr ^ (lfsr >> 3)) & 1) << 16); }
+        if (!holding && ++ecount >= 2 * ((reg[11] | reg[12] << 8) || 1)) {
+          ecount = 0;
+          if (--estep < 0) {
+            if (hold) { if (alt) attack ^= 15; holding = 1; estep = 0; }
+            else { if (alt) attack ^= 15; estep = 15; }
+          }
+        }
         let x = c.beeper * BEEPER;
         for (let ch = 0; ch < 3; ch++) {
           const t = bit[ch] | (reg[7] >> ch & 1), n = (lfsr & 1) | (reg[7] >> (ch + 3) & 1);
-          x += (t & n) * VOLUME[reg[8 + ch] & 15];
+          const v = reg[8 + ch];
+          x += (t & n) * VOLUME[v & 16 ? estep ^ attack : v & 15];
         }
         return x;
       },
@@ -108,8 +145,8 @@ function spectrumAYModel() {
     };
     return { put(x) { acc += x; accN++; if (++i >= next) return last(); return undefined; }, last };
   }
-  function live(rate) {
-    const c = chip(), o = output(rate), queue = [];
+  function live(rate, frame = FRAME_T) {
+    const c = chip(), o = output(rate), queue = [], per = FRAME_T / frame / 16;   // steps a T-state
     let cur = null, wi = 0, pos = STEPS;
     const rest = () => { if (cur) for (; wi + 2 < cur.length; wi += 3) c.write(cur[wi + 1], cur[wi + 2]); };
     return {
@@ -122,7 +159,7 @@ function spectrumAYModel() {
       render(out, n) {
         for (let j = 0; j < n;) {
           if (pos >= STEPS) { pos -= STEPS; rest(); cur = queue.length ? queue.shift() : null; wi = 0; }
-          while (cur && wi + 2 < cur.length && cur[wi] / 16 <= pos) { c.write(cur[wi + 1], cur[wi + 2]); wi += 3; }
+          while (cur && wi + 2 < cur.length && cur[wi] * per <= pos) { c.write(cur[wi + 1], cur[wi + 2]); wi += 3; }
           const y = o.put(c.step());
           pos++;
           if (y !== undefined) out[j++] = y;
@@ -150,8 +187,11 @@ function spectrumAYModel() {
     for (const call of log.calls) {
       const before = Array.from(s.reg), bb = s.beeper;
       apply(s, call);
+      // a write to R13 starts the envelope again, so it is kept even when it changes nothing
+      let shape = false;
+      for (let k = 0; k < call.length; k += 2) if (call[k] === 13) shape = true;
       let w = '';
-      for (let r = 0; r < 16; r++) if (s.reg[r] !== before[r]) w += r.toString(16) + s.reg[r].toString(16).padStart(2, '0');
+      for (let r = 0; r < 16; r++) if (s.reg[r] !== before[r] || (r === 13 && shape)) w += r.toString(16) + s.reg[r].toString(16).padStart(2, '0');
       if (s.beeper !== bb) w += 'g0' + s.beeper;
       parts.push(w);
     }
@@ -188,7 +228,8 @@ function spectrumAYModel() {
       let cur = null;
       const close = t => { if (cur) { cur.dur = t - cur.t; out.push(cur); cur = null; } };
       for (const e of st) {
-        const on = !(e.mixer >> ch & 1) && e.vol[ch] > 0, p = e.tone[ch], v = e.vol[ch];
+        // a channel on the envelope is drawn at full volume
+        const v = e.env[ch] ? 15 : e.vol[ch], on = !(e.mixer >> ch & 1) && v > 0, p = e.tone[ch];
         if (cur && on && cur.tp === p && cur.vol === v) continue;
         close(e.t);
         if (on) cur = { ch, t: e.t, tp: p, hz: hz(p, log.clock), vol: v };
@@ -205,7 +246,7 @@ function spectrumAYModel() {
     st.forEach((e, k) => {
       for (let ch = 0; ch < 3; ch++) {
         voices[ch].hz[k] = e.mixer >> ch & 1 ? NaN : hz(e.tone[ch], log.clock);
-        voices[ch].level[k] = VOLUME[e.vol[ch]] / VOLUME[15];
+        voices[ch].level[k] = e.env[ch] ? 1 : VOLUME[e.vol[ch]] / VOLUME[15];
       }
     });
     return { rate: log.hz, voices };
@@ -252,7 +293,7 @@ class SpectrumAYProcessor extends AudioWorkletProcessor {
   constructor(o) {
     super();
     const q = o.processorOptions || {};
-    this.l = MODEL.live(sampleRate); this.gain = q.gain || 1; this.most = q.most || MODEL.MOST;
+    this.l = MODEL.live(sampleRate, q.frame || MODEL.FRAME_T); this.gain = q.gain || 1; this.most = q.most || MODEL.MOST;
     this.port.onmessage = (e) => { if (e.data && e.data.frames) this.l.push(e.data.frames, this.most); };
   }
   process(inputs, outputs) {
@@ -270,19 +311,19 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
     if (!AC) throw new Error('This browser has no Web Audio.');
     const ctx = new AC();
     ctx.resume();
-    const gain = o.gain || 1, most = o.most || MODEL.MOST, code = worklet();
+    const gain = o.gain || 1, most = o.most || MODEL.MOST, frame = o.frame || MODEL.FRAME_T, code = worklet();
     const urls = ['data:text/javascript;charset=utf-8,' + encodeURIComponent(code),
       () => URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))];
     let node = null, local = null;
     for (const u of ctx.audioWorklet ? urls : []) {
       try {
         await ctx.audioWorklet.addModule(typeof u === 'function' ? u() : u);
-        node = new AudioWorkletNode(ctx, 'spectrum-ay', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { gain, most } });
+        node = new AudioWorkletNode(ctx, 'spectrum-ay', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { gain, most, frame } });
         break;
       } catch (e) { node = null; }
     }
     if (!node) {                                             // no worklet: the older ScriptProcessorNode
-      local = live(ctx.sampleRate);
+      local = live(ctx.sampleRate, frame);
       node = ctx.createScriptProcessor(4096, 1, 1);
       node.onaudioprocess = (e) => {
         const out = e.outputBuffer.getChannelData(0);
@@ -321,7 +362,7 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
       const b = document.createElement('button');
       b.textContent = '▶ ' + t.name;
       b.onclick = () => play(i);
-      bar.appendChild(b);
+      if (opts.buttons !== false) bar.appendChild(b);
       return b;
     });
     const stopB = document.createElement('button');
@@ -433,7 +474,7 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
       if (view === 'roll' && playing < 0) draw(shown, null);
     });
     if (BOUNCE) noteBounce().then((NB) => {                  // where it cannot load, the piano roll stays
-      ball = NB.stage(box, { colors: COLOURS.slice(0, 3), font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
+      ball = NB.stage(box, { message: opts.message, colors: COLOURS.slice(0, 3), font: getComputedStyle(el).getPropertyValue('--fb').trim() || undefined });
       if (playing >= 0) ball.score(scoreOf(playing));
       view = 'ball';
       box.hidden = false; canvas.hidden = true; views.hidden = false;
@@ -441,5 +482,5 @@ registerProcessor('spectrum-ay', SpectrumAYProcessor);`;
     return { play, stop, draw: i => draw(i, null) };
   }
 
-  return { CLOCK, HZ, FRAME_T: MODEL.FRAME_T, VOLUME, BEEPER, NAMES, pack, unpack, decode, notes, hz, render, track, mount, live, host, worklet };
+  return { CLOCK, HZ, FRAME_T: MODEL.FRAME_T, VOLUME, BEEPER, NAMES, chip, pack, unpack, decode, notes, hz, render, track, mount, live, host, worklet };
 })();

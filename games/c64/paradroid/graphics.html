@@ -142,7 +142,7 @@ a{color:var(--link)}
       <p>Of shapes <code>$30</code> to <code>$A3</code>, from <code>$4C00</code> in the video bank at <code>$4000</code>, all but two are drawn above. <code>$48</code> would be sprite 0's numbered shape but is never written, because sprite 0 is the player's shot, and <code>$A3</code> is a striped block in no table or record.</p>
       <div class="gx-tiles" id="gx-unused"></div>
     </div>
-    <p class="cap">The robots' and the player's shapes are made by <code>sprite_number</code> (<code>$3C77</code>) and turned by <code>energy_symbols</code> (<code>$3CFB</code>) over the listing's memory, one memory for each robot, and the deck's characters by <code>animate_tiles</code> (<code>$2605</code>) and <code>rotate_chars</code> (<code>$38A5</code>) the same way. The console's pictures are <code>droid_picture</code> (<code>$3629</code>) as the page's port of it builds them. The robots' sprite settings are <code>droid_step</code>'s (<code>$18CA</code>); the shots' <code>shot_step</code>'s (<code>$1849</code>) and <code>player_shot</code>'s (<code>$32D9</code>); the explosions' <code>explosion_step</code>'s (<code>$17F4</code>) and <code>explode</code>'s (<code>$1BCA</code>). The two shared sprite colours in play, black and orange, are the ones <code>cold_start</code> and <code>ship_start</code> set.</p>
+    <p class="cap">The robots' and the player's shapes are made by <code>sprite_number</code> and turned by <code>energy_symbols</code> over the listing's memory, one memory for each robot, and the deck's characters by <code>animate_tiles</code> and <code>rotate_chars</code> the same way. The console's pictures are <code>droid_picture</code> as the page's port of it builds them. The robots' sprite settings are <code>droid_step</code>'s; the shots' <code>shot_step</code>'s and <code>player_shot</code>'s; the explosions' <code>explosion_step</code>'s and <code>explode</code>'s. The two shared sprite colours in play, black and orange, are the ones <code>cold_start</code> and <code>ship_start</code> set.</p>
   </div>
 </section>
 </main>
@@ -488,9 +488,9 @@ C64.load('listing.json').then((L) => {
   }
   const player = robot($('gx-player'), 0, 7, 'The 001', 'shape <code>$4F</code>, white');
   NOTE.set(0x48, 'sprite 0\'s numbered shape, never written: sprite 0 is the player\'s shot');
-  robot($('gx-player'), 0, 7, 'Below 8 energy', '<code>flash_mobile</code>', { energy: 5 });
+  robot($('gx-player'), 0, 7, 'Below 8 energy', '<code><a href="source.html#flash_mobile" title="$6D49">flash_mobile</a></code>', { energy: 5 });
   robot($('gx-player'), 0, 7, 'In transfer mode', 'the scheme\'s entry 6', { transfer: true });
-  robot($('gx-player'), 0, 7, 'In transfer mode, below 8', '<code>flash_hot</code>', { transfer: true, energy: 5 });
+  robot($('gx-player'), 0, 7, 'In transfer mode, below 8', '<code><a href="source.html#flash_hot" title="$6D51">flash_hot</a></code>', { transfer: true, energy: 5 });
   for (let n = 1; n <= 7; n++) use(0x48 + n);   // the numbered shapes of the robots on sprites 1-6 and the player on 7
   for (let w = 0; w < 3; w++) for (let d = 0; d < 4; d++) {
     shot($('gx-shots'), w, d);
@@ -510,12 +510,12 @@ C64.load('listing.json').then((L) => {
   for (const k of [1, 2, 3, 4]) { const r = ram.subarray(0x6B89 + 11 * k); use(r[10]); }
   // animate_tiles ($2605) with the entry's address in $1A/$1B and the count in A, once a pass
   const tilesStep = (a) => (M) => { M.m[0x1A] = a & 255; M.m[0x1B] = a >> 8; M.call(0x2605, { a: 1 }); };
-  deckChars($('gx-chars'), [ram[0x6C29]], 'The energiser', 'character ' + code(ram[0x6C29]) + ', <code>tiles_play</code>', tilesStep(0x6C28));
-  deckChars($('gx-chars'), [ram[0x6C4B]], 'The deck plan\'s marker', 'character ' + code(ram[0x6C4B]) + ', <code>tiles_play</code>', tilesStep(0x6C4A));
+  deckChars($('gx-chars'), [ram[0x6C29]], 'The energiser', 'character ' + code(ram[0x6C29]) + ', <code><a href="source.html#tiles_play" title="$6C28">tiles_play</a></code>', tilesStep(0x6C28));
+  deckChars($('gx-chars'), [ram[0x6C4B]], 'The deck plan\'s marker', 'character ' + code(ram[0x6C4B]) + ', <code><a href="source.html#tiles_play" title="$6C28">tiles_play</a></code>', tilesStep(0x6C4A));
   // animate_chars ($38C4) every second pass ($4A even): the two groups in rotate_list ($6C23)
   const rot = (M) => { M.m[0x4A] = pass & 255; M.call(0x38C4); };
-  deckChars($('gx-chars'), [0x4C, 0x4D, 0x4E, 0x4F], 'Turning characters', code(0x4C) + '-' + code(0x4F) + ', <code>animate_chars</code>', rot);
-  deckChars($('gx-chars'), [0x7A, 0x7B, 0x7C, 0x7D], 'Turning characters', code(0x7A) + '-' + code(0x7D) + ', <code>animate_chars</code>', rot);
+  deckChars($('gx-chars'), [0x4C, 0x4D, 0x4E, 0x4F], 'Turning characters', code(0x4C) + '-' + code(0x4F) + ', <code><a href="source.html#animate_chars" title="$38C4">animate_chars</a></code>', rot);
+  deckChars($('gx-chars'), [0x7A, 0x7B, 0x7C, 0x7D], 'Turning characters', code(0x7A) + '-' + code(0x7D) + ', <code><a href="source.html#animate_chars" title="$38C4">animate_chars</a></code>', rot);
   NOTE.set(0xA3, 'a striped block, in no table or record');
   const repaint = unused();
   $('gx-stat').textContent = tiles.length + ' pictures';

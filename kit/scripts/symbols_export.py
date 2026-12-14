@@ -29,6 +29,12 @@ A user label "start" at an address the machine names as its own (the C64's
 and the C16's $0000, the processor's port) is written under that name, from
 kit/<platform>/registers.py, and the export says so.
 
+A file read with --ctl or --project that gives one label name to two
+addresses is refused, naming the addresses: a link or a page that names a
+routine by its label would reach one of the two, and nothing would say
+which. The live regenerator2000 refuses such a label as it is set (#333);
+a file has no such guard (#1069).
+
 A program in BASIC is declared in game.json (a part's part.json) as
 "basic": [["$0801", "$1A2F", "the loader"]], its first line to the two zero
 bytes that end it, and the export types it "BASIC", which the disassembler
@@ -308,6 +314,15 @@ def read_file(plat, path, kind="project"):
     return platform_fn(plat, "read_file", ("skoolkit",) if kind == "ctl" else ("project",))(path)
 
 
+def names_twice(syms):
+    """{name: [addresses]} for each label name given to more than one address."""
+    at = {}
+    for s in syms:
+        if s.get("name"):
+            at.setdefault(s["name"], set()).add(s["address"])
+    return {n: sorted(a) for n, a in sorted(at.items()) if len(a) > 1}
+
+
 def losses(path, out, reg):
     """What writing out over the symbols.json at path would lose, as lines to print, or []: fewer
     user labels or comments, or fewer bytes the ledger tracks or explains, both counted in reg."""
@@ -469,9 +484,14 @@ def main():
     plat = platform_of(game)
     key = next((k for k in ("--project", "--ctl") if k in argv), None)
     if key:
-        blocks, syms, comments = read_file(plat, argv[argv.index(key) + 1],
-                                           "ctl" if key == "--ctl" else "project")
+        src = argv[argv.index(key) + 1]
+        blocks, syms, comments = read_file(plat, src, "ctl" if key == "--ctl" else "project")
         source = "regen2000proj" if key == "--project" else "control file"
+        twice = names_twice(syms)
+        if twice:
+            sys.exit(f"{src}: nothing written. {len(twice)} label name(s) stand at more than one address, so a "
+                     "link or a page that names one reaches only one of them. Give each address its own name:\n  "
+                     + "\n  ".join(f"{n}  " + "  ".join(f"${a:04X}" for a in at) for n, at in twice.items()))
     else:
         session = argv[argv.index("--from") + 1] if "--from" in argv else gdir
         blocks, syms, comments = read_live(plat, session)

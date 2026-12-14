@@ -1,0 +1,473 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bongo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bg-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.bg-pair figure,figure.plate{margin:0}
+.bg-pair img,.bg-view,.bg-shot{display:block;width:100%;image-rendering:pixelated;height:auto}
+.bg-view,.bg-shot{background:#090909;max-width:768px;margin:0 auto}
+.bg-shot{max-width:576px}
+.bg-view{max-width:800px}
+.bg-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.bg-group label{display:inline-flex;align-items:center;gap:7px}
+.bg-group input[type=range]{min-width:80px;width:100%}
+.bg-group .bg-range{flex:auto}
+.bg-group button{padding:7px 13px}
+.bg-group output,.bg-result{font-variant-numeric:tabular-nums;font-weight:700}
+.bg-result{font-size:1.05em;margin:.75em 0 0}
+.bg-record{font-family:var(--fm);font-size:14px;color:var(--link);margin-bottom:0}
+.bg-pair .cap,.plate .cap{margin-bottom:0}
+.bg-controls{max-width:800px;margin:auto}
+.bg-data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.bg-data th,.bg-data td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.bg-data th{font-weight:700}
+.bg-data tr:last-child td{border:0}
+.bg-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bg-cast canvas{width:100%;image-rendering:pixelated;display:block;background:#090909}
+.bg-cast figure{margin:0}
+.bg-cast figcaption{font-size:14px;text-align:center;margin-top:6px}
+.bg-chip{font:14px var(--fm);font-variant-numeric:tabular-nums;color:var(--link)}
+.bg-shelf{background:#090909;padding:16px}
+.bg-shelf canvas{width:100%;display:block;image-rendering:pixelated}
+.bg-tape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bg-tape button{padding:7px 2px;font-size:15px}
+.bg-tape [aria-pressed=true]{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+@media(max-width:720px){:root{--gx:20px;--pp:14px;--sy:30px;--h1:38px;--h2:24px;--fs:16px}
+.hero{padding-top:28px}.bg-pair{grid-template-columns:1fr}.bg-cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bg-data th,.bg-data td{padding:6px 5px;font-size:14px}.bg-tape button{font-size:13px}.bg-group{gap:9px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Anco · Commodore 16</p>
+  <h1>Bongo</h1>
+  <p class="sub">Each diamond appears fourteen columns to the left of the one before it, whatever the screen looks like. The rule holds even on a screen you build yourself.</p>
+</header>
+<main class="wrap">
+<p id="bg-load" hidden>The demonstrations on this page could not load.</p>
+<section id="diamonds">
+<p class="fig">01 · The chase</p>
+<h2 class="t">Each diamond appears fourteen columns left of the last</h2>
+<p class="lede">Bongo starts at the top right, and the first diamond appears near the middle. When he catches it, the next one appears a floor lower and fourteen columns to the left, near the left wall. Every diamond after that follows the same rule.</p>
+<div class="plate">
+<div class="bg-controls">
+<canvas class="bg-view" id="targets" width="320" height="160" aria-label="Screen zero with the selected diamond in a blue square"></canvas>
+<p class="bg-result" id="reward" aria-live="polite"></p>
+<p>Diamond on the first attempt</p>
+<div id="gemButtons" class="bg-tape">
+<button>1st</button><button>2nd</button><button>3rd</button><button>4th</button><button>5th</button>
+</div>
+</div>
+<p class="cap">The blue square marks the diamond you picked, and the white dots mark where the earlier ones were. Columns and rows count from 0 at the top left of the whole screen. The first four rows hold the score panel, which is above this view.</p>
+</div>
+<p>The column comes from <code>wrapItem</code>, which subtracts fourteen from the last diamond’s column. When that would put the diamond off the left edge, it adds 39 to bring it back on the right. From column 6, for example, fourteen to the left would be column −8, so the diamond appears at column 31 instead. The rule uses only the last diamond’s position, so the same places turn up on all <a href="levels.html">six screens</a>.</p>
+<p>The row comes from a list of four, <code>gemRows</code>. Each catch moves the next diamond down one floor, and the fifth diamond goes back to the top floor. Each diamond is also worth 100 points more than the one before, from 100 for the first to 500 for the fifth, so the five together make 1,500 points. The fifth catch ends the screen.</p>
+<p>Flying letters are worth less each, but they add up. Bongo gets 100 points for each one he catches, and the letters come in the order B, O, N, G, O. The fifth letter completes the word BONGO, and <code>showWord</code> adds a bonus of 2,000 points, so the whole word is worth 2,500, more than all five diamonds. Only the diamonds decide when the screen ends.</p>
+<p>The score panel spells out BONGO KINGSOFT, and the <a href="https://www.computinghistory.org.uk/det/19650/Bongo/">Centre for Computing History</a> gives that whole name as the word to collect. The game’s own list of letters, <code>wordCodes</code>, holds only the five letters of BONGO. <a href="https://plus4world.com/dl/covers/b/bongo_german_inlay.jpg">Kingsoft’s instructions</a> also name the word BONGO, and give its bonus as 1,000 points.</p>
+</section>
+<section id="bonus">
+<p class="fig">02 · The clock</p>
+<h2 class="t">The time bonus keeps counting after the clock reaches zero</h2>
+<div class="plate">
+<div class="bg-pair">
+<figure><img src="reference/bonus.png" alt="Bongo by the princess with the score counting up"><figcaption class="cap">The end of a screen. Bongo is back with the princess, the heart flashes, and the time left turns into points.</figcaption></figure>
+<div><p>When Bongo brings the fifth diamond home, <code>finishScreen</code> turns the time left into points. It takes one unit off the clock at a time and adds 50 to the score for each one. Move the slider to see what an amount of time is worth.</p>
+<div class="bg-group"><label class="bg-range">Time left <input id="time" type="range" min="0" max="120" value="0"></label><output id="units" for="time"></output></div>
+<p class="bg-result" id="paid" aria-live="polite"></p></div>
+</div>
+</div>
+<p>The count does not stop at zero. The clock is a single byte, so taking one from zero gives 255, and the game keeps counting down until the clock reads 240. That takes sixteen more steps after the clock is empty, worth 800 points. Whatever time Bongo has left, the bonus is 800 points more than that time alone would give.</p>
+<p>In play, the clock starts at 120 and loses one unit every fifteen times round the game’s main loop. When it runs out during play, it wraps round to 255 in the same way. The game treats any time of 200 or more as a catch, so Bongo tumbles and loses a life.</p>
+<p>Bongo gets an extra life each time the ten-thousands digit of the score changes. <code>checkLife</code> makes that test during play only, so points from the time bonus count towards an extra life when the next screen starts.</p>
+</section>
+<section id="music">
+<p class="fig">03 · The title</p>
+<h2 class="t">Music: the second voice starts alone</h2>
+<div class="plate">
+<div id="song"></div>
+<p class="cap">The title music, played once through by Bongo’s own music routine on a model of the Commodore 16’s sound chip. The second voice (orange in the piano roll) plays alone at first, and the first voice (blue) joins it about 7.7 seconds in.</p>
+</div>
+<p>The tune is built from short phrases. Two lists of twenty, <code>melodyOrder</code> for the first voice and <code>counterOrder</code> for the second, give the order of the phrases, and the game moves on to the next pair every 64 ticks. A tick is six television frames, so each pair of phrases lasts 384 frames, about 7.7 seconds. The first entry for the first voice is a rest, which is why the second voice plays the opening phrase on its own.</p>
+<p>For some phrases, the music routine rewrites one of its own instructions, <code>extraHold</code>, so that the first voice’s notes last longer. The notes of the phrases themselves are in <code>firstVoice</code> and <code>secondVoice</code>.</p>
+</section>
+<section id="effects">
+<p class="fig">04 · On the ladders</p>
+<h2 class="t">Sound: a second pair of footsteps</h2>
+<div class="plate">
+<div id="cues"></div>
+<p class="cap">Each button plays one of the game’s sounds on its own. Steps and Climb play the footsteps of Bongo and a pursuer moving together.</p>
+</div>
+<p>Bongo’s footsteps play on the first voice and a pursuer’s on the second, so you can hear two sets of steps at once. The footsteps follow the same eight-step cycle as the <a href="graphics.html#poses">walking drawings</a>. On a ladder, <code>movementSounds</code> takes its notes from higher up the pitch table, so climbing sounds higher than walking.</p>
+<p>The extra-life sound and the screen-cleared sound come from the same routine, <code>celebrationCue</code>, and start on the same notes, but the screen-cleared sound lasts twice as long. Diamonds and letters get a sound only when nothing else is playing: <code>ifQuiet</code> drops a new sound if another one has not finished.</p>
+</section>
+<section id="contact">
+<p class="fig">05 · Getting caught</p>
+<h2 class="t">Only six squares around Bongo can cost a life</h2>
+<div class="plate">
+<canvas class="bg-view" width="320" height="200" id="frame" aria-label="A frame rebuilt from the screen codes and characters with Bongo on the top platform"></canvas>
+<div class="bg-group"><label><input type="checkbox" id="hit" checked> Show the contact test</label></div>
+<p class="cap">Screen 0 after the first diamond, redrawn from the game’s display memory. The blue grid marks the twenty character squares around Bongo, and only the six orange squares in the middle can detect a pursuer.</p>
+</div>
+<p>Bongo collects a diamond that touches any of the twenty squares. The test for a pursuer is stricter. It leaves out the outside columns and the top and bottom rows, which leaves six squares, and in those six it looks only at the character number. Every character numbered 135 or above belongs to a moving figure, so a square that holds any part of a pursuer, even just a nose or a foot, counts as a catch.</p>
+<p>The bottom row of the grid is below Bongo’s feet, and the game reads its two middle squares to find out what he is standing on.</p>
+<p>To draw a figure over the scenery, the game saves the scenery in each of the twenty squares and builds new characters that combine the two (the <a href="graphics.html#pieces">Graphics tab</a> shows the pieces). It keeps two spare sets of characters for this and uses them in turn: while one set is on the display, the game builds the next frame in the other.</p>
+<p>While Bongo is on a slide, the game skips the pursuer test and the time test, although the clock keeps counting down. A pursuer cannot catch him on the way down, and if time runs out halfway, he reaches the bottom of the slide before he loses the life.</p>
+<script type="application/json" id="pixels">{"ted":[69,8,243,85,2,86,27,152,255,175,162,248,255,255,227,169,124,63,210,37,15,128,238,185,247,134,255,232,254,248,60,128],"codes":"5051005d5e00000043444546474800494a00343434353434003e3f4041420038002c0035000000005253005f6000000043444546474849494a00343434343434003e3f4041420038000000000066670054550000344b4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4e4d4d4f00006869005657000000000000000059005a005b005c005a0072737475767778797a7b0000000000000000000003020300000000000000000000000000afb4b9be0000000000009ba0a5aa0000001d1e1f0002030200000000000000000012000000000000b0b5babf0000000000009ca1a6ab0000002022210000000000000000000016000000000000000000b1b6bbc00000000000009da2a7ac00000020232100000000000a0b0c000017000008090000000000b2b7bcc10000000000009ea3a8ad0b0c0020242100000000000a0b0c0302030e2a28282828282828282828282828282913141502030a0b0c0302030203020300000a0b0c5900000d0e00000000000000000000000000000000000000000a0b0c000000001d1e1f00000a0b0c000058000d0e000000001200000066670000000000000012000a0b0c006e6f0020222100000a0b0c00000000000d0e0000000000000068690000000000160000000a0b0c0070710020232100000a0b0c0a0b0c0000000d0e00000809000000000000000000170008090a0b0c0000000020242100000203020a0b0c0203022b0d0e2b030203020302030203020f020302030a0b0c0302030203020300001d1e1f0a0b0c00000000000d0e0000000000000000000f10000000000a0b0c0000000000000000002025210a0b0c0000000000000d0e000000110000000f1000000000000a0b0c0000000012000000002026210a0b0c000000000000000d0e00000000000f100000000000000a0b0c0000160000000000002027210a0b0c00000000000a0b0c0d0e0809000f10000000000000000a0b0c0000170008090000000203020a0b0c02030203020a0b0c020302030f100203020313141503020302030f030203020300001d1e1f0a0b0c00000000000a0b0c0000000f1000000000001b001c000000000f10000000000000002025210a0b0c00000000000a0b0c00000f100000000000001b001c0000000f1000626300000000002026210a0b0c00000000000a0b0c000f10000000000000001b001c00000f100000646500000000002027210a0b0c00000000000a0b0c0f1000000000000000001b001c000f100000000000000000000002030203020302030203020302030203020302030203020318191a030203020302030203020300807f7e7d7c8281807f7e7d7c8281807f7e7d7c8281807f7e7d7c8281807f7e7d7c8281807f7e7d7c","colours":"cfcfca4a4a3232327f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f322c32ffcacacacacfcfca4a4a3232327f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f32323232cacacacacfcfcacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacfcfcacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacaca9a9acacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacaca9a9acaca9a9a9a9a9a9a9a9aba9a9a9a9a9a9acacacaca9a9a9a9a9a9acacacaca9a9a9acacaca9a9a9acaca9a9a9a9a9aca9a9a9a9a9a9a9a9a9acacacaca9a9a9a9a9a9acacacaca9a9a9acacaca9a9a9acacacacaca9a9aca9a9ababa9a9a9a9a9acacacaca9a9a9a9a9a9acacacacacaca9acacaca9a9a9acacacacaca9a9a9acaefefefefefefefefefefefefefefefefacacac9a9acacaca9a9a9a9a9a9a9acacacacacaef9a9acaca9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9acacaca9a9a9a9acacacacacacacaca9a9aac9acaca9a9a9a9aba9a9a9acaca9a9a9a9a9a9a9aba9acacaca9acaca9acacacacacacacaca9a9a9a9a9acaca9a9a9a9a9a9a9acaca9a9a9a9a9aca9a9a9acacaca9acaca9acacacacacacacacacacaca9a9a9acaca9a9ababa9a9a9a9a9a9a9a9a9aca9ababacacaca9a9a9a9acacacacaca9a9a9acacaca9a9a9acacacaca9a9a9a9a9a9a9a9a9a9aca9a9a9a9acacaca9a9a9a9a9a9a9acacacacacacacaca9a9a9a9a9acaca9a9a9a9a9a9a9a9a9acaca9a9a9a9acacaca9a9a9a9a9a9a9acacacacacacacaca9a9a9a9a9a9acaca9a9a9aba9a9a9acaca9a9a9a9a9acacaca9a9a9a9aba9a9acacacacacacacaca9a9a9a9a9a9a9acaca9a9a9a9a9acaca9a9a9a9a9a9acacaca9a9aca9a9a9a9acacacacacacacaca9a9a9a9a9acacacacacababa9acaca9a9a9a9a9a9a9acacaca9a9aca9ababa9acaca9a9a9acacaca9a9a9a9a9acacaca9a9a9a9acaca9a9a9a9aacacac9a9a9a9a9aca9a9a9a9a9acacacacacacacaca9a9a9a9a9acacaca9a9a9acaca9a9a9a9a9acc9acc9a9a9a9acaca9a9a9a9a9acacacacacacacaca9a9a9a9a9acacaca9a9acaca9a9a9a9a9a9acc9acc9a9a9acaca9acaca9a9a9acacacacacacacaca9a9a9a9a9acacaca9acaca9a9a9a9a9a9a9acc9acc9a9acaca9a9acaca9a9a9acacacacacacacaca9a9a9a9a9acacacacaca9a9a9a9a9a9a9a9acc9acc9acaca9a9a9a9a9a9a9a9acaca9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9acccccc9a9a9a9a9a9a9a9a9a9a9aca06060606060606060606060606060606060606060606060606060606060606060606060606060606","patch":{"19":"0f353f0f00000000","20":"fff55fff00000000","21":"f0fc5cf000000000","27":"0104010401040104","28":"4010401040104010","40":"5005ffaaaaff1441","78":"0055000000005500","114":"3fc0cfcccfc03f00","115":"c03030303030c000","116":"c3c3ccccf0ccc300","117":"3f0c0c0c0c0c3f00","118":"30303c3c33333000","119":"cfcccccfcccccf00","120":"cfcc0ccfc0c0cf00","121":"cf0c0ccccccccf00","122":"cfcccccfcccccc00","123":"ff0c0c0c0c0c0c00","124":"000000f0ffffffff","125":"00f0ffffffffffff","126":"ffffffffffffffff","127":"000fffffffffffff","128":"0000000fffffffff","129":"00000000000fffff","130":"0000000000f0ffff","155":"000000000003030f","156":"0f0f3c3000030000","157":"00030f0f0f030000","158":"0000000000000303","160":"030f0f3dfcfcfff3","161":"cf0c0003fffefa00","162":"022aeaeae8c11515","163":"1555555558a8a8f3","165":"f0fc5f5f1f7fffff","166":"3f3ffffefa8228a8","167":"a8a8a28a15555554","168":"5450401454a8ecf0","170":"000000c0c0c0c0c0","171":"c000000000808080","172":"8080800000000000","173":"10101f1a10101f1a","175":"030e3a3a3b3b0f03","176":"03a3f0a0fca8e9a9","177":"e1a1e0a8f2a0f000","178":"0000030303010300","180":"0cfbbafed7d3f7ff","181":"f3fcffbeaa7dddd7","182":"d555755fd5f5ff3f","183":"3ffcfcf3f34151d4","185":"0000c0c00000c0f0","186":"f034c400000040d2","187":"72565657c040c0c0","188":"30f0f0f0c04050d4","190":"0000000000000000","191":"0000000000000000","192":"80c0c00000000000","193":"0000000000000000"}}</script>
+</section>
+<section id="pursuit">
+<p class="fig">06 · Pursuit</p>
+<h2 class="t">A pursuer can walk past the nearer ladder</h2>
+<p class="lede">When Bongo is on a higher floor, a pursuer looks for a ladder up. If there is a ladder on each side, the distance to each one plays no part. The pursuer goes the way its own preference says, so it can walk past a close ladder to reach one at the far end of the floor.</p>
+<div class="plate">
+<div class="bg-controls">
+<canvas class="bg-view" id="chase" width="320" height="160" aria-label="Screen zero with the pursuer’s chosen direction marked by an arrow"></canvas>
+<div class="bg-group">
+<label class="bg-range">Centre column <input id="hunter" type="range" min="2" max="30" value="26"></label>
+<output id="col" for="hunter"></output>
+<label>Preference <select id="bias"><option value="4">Left</option><option value="8">Right</option></select></label>
+</div>
+<p class="bg-result" id="order" aria-live="polite"></p>
+</div>
+<p class="cap">Screen 0, with Bongo on the floor above. The blue marks are the ladders at columns 2 and 30. Move the slider to place the pursuer, and the arrow shows the way it chooses. The arrow is its choice before it checks the ground under its feet, so the slider can put it over a gap.</p>
+</div>
+<p><code>scanRoutes</code> looks along the floor on both sides of the pursuer for a way up. A rung directly above the pursuer wins at once. Otherwise, when both sides have a way up, the pursuer goes the way that <code>tieDirection</code> says. The two pursuers start with opposite preferences, and a pursuer that is blocked can change its preference.</p>
+<p>On Bongo’s own floor, a pursuer walks straight towards him, and when Bongo is lower down, it looks for a ladder down. To go up, it can use a spring as well as a ladder. Outside rows 5 to 24, the game gives the pursuer no direction at all.</p>
+</section>
+<section id="travel">
+<p class="fig">07 · Controls</p>
+<h2 class="t">The big letters are a shortcut that costs six units of time</h2>
+<p>On screen 0, Bongo lands at the top right on a big letter O. Press fire there and he travels straight down to the big B on the bottom floor, well away from the pursuers. The trip costs time: <code>letterTrip</code> takes six units off the clock, which would be worth 300 points in the time bonus if Bongo goes on to finish the screen.</p>
+<div class="bg-pair">
+<figure><img src="reference/playing.png" alt="Bongo over the O at the top right"><figcaption class="cap">Before the trip, Bongo stands on the O at the top right. The B is just above the lowest platform on the right.</figcaption></figure>
+<figure><img src="reference/arrival.png" alt="Bongo standing where the B was"><figcaption class="cap">After one press of fire, Bongo is standing on the B. He did not have to pass the pursuer to get there.</figcaption></figure>
+</div>
+<p>Fire on B takes Bongo to the other O, then to N, then to G, and from G back to the top corner. The two Os look the same, so the game tells them apart by Bongo’s height: the O at the height where he starts always leads to B. Doors cost nothing. <code>fireAction</code> checks for a door before it checks for a letter, and a trip through a door takes no time off the clock.</p>
+<div class="plate"><table class="bg-data">
+<thead><tr><th>Where</th><th>Control</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Credits</td><td>Space</td><td>Open the <a href="levels.html#designer">designer</a>.</td></tr>
+<tr><td>Play Opt</td><td>Up or down, then fire</td><td>Choose players, difficulty, lives, or the starting screen. Start opens the turn.</td></tr>
+<tr><td>Play Game</td><td>Return, then fire</td><td>Start play with the selected options.</td></tr>
+<tr><td>Platform</td><td>Joystick in port 2</td><td>Walk sideways. Up and down use a ladder.</td></tr>
+<tr><td>Door or launcher</td><td>Fire</td><td>Cross the field, or jump in the direction of the launcher.</td></tr>
+<tr><td>Belt switch</td><td>Step on it</td><td>Switch the belts. Down with fire at the switch lets Bongo drop.</td></tr>
+<tr><td>In play</td><td>Help/F7, then Space</td><td>Pause and resume. Run/Stop ends the game.</td></tr>
+<tr><td>Menu</td><td>M</td><td>Switch the music off or on.</td></tr>
+</tbody></table></div>
+<p>Kingsoft’s <a href="https://plus4world.com/dl/covers/b/bongo_german_inlay.jpg">German instructions</a> say to plug the joystick into port 1 and to press F1 or fire for one player and F3 for two. This copy reads the joystick in port 2 (<code>readStick</code>), and the number of players is set with the joystick in Play Opt. F1 has a different job, in the <a href="levels.html#designer">designer</a>.</p>
+</section>
+<section id="difficulty">
+<p class="fig">08 · Difficulty</p>
+<h2 class="t">Level 2 brings a second pursuer, but both slow down</h2>
+<p>Play Opt sets the screen that a game starts on, and the difficulty, which the menu calls Level. At levels 0 and 1 there is one pursuer. At level 0 it moves at half Bongo’s speed, and at level 1 it matches him. Level 2 adds a second pursuer, and both of them move at half speed. Levels 3 and 4 speed them up again.</p>
+<div class="plate"><table class="bg-data">
+<thead><tr><th>Level</th><th>First pursuer</th><th>Second pursuer</th><th>Bongo</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Hidden</td><td>2</td><td>4</td></tr>
+<tr><td>1</td><td>Hidden</td><td>4</td><td>4</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>4</td></tr>
+<tr><td>3</td><td>2</td><td>4</td><td>4</td></tr>
+<tr><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+</tbody></table>
+<p class="cap">Speeds are in eighths of a character per step. The game reads them from three tables with one entry for each level: <code>firstVisible</code> says whether the first pursuer appears, and <code>firstSpeeds</code> and <code>secondSpeeds</code> give the speeds. A jump can set a speed of its own.</p></div>
+<p>Each player has a screen number and a count of the screens they have cleared. <code>advanceScreen</code> moves both on by one after a win, and each wraps round after 5, so a player who starts on screen 5 goes on to screen 0. The difficulty goes up by one level each time the count wraps, which is after every six cleared screens.</p>
+<p>The level stops rising at 5, one level past the end of the tables. Each table has entries for levels 0 to 4, so at level 5 every lookup reads the byte that follows its table. A player who starts at level 4 and clears six screens reaches level 5, where the game reads 2 for the first pursuer’s setting and 2 and 94 for the two speeds. The fastest speed in the tables is 4. What a speed of 94 does to the chase in play is unknown.</p>
+<div class="bg-pair">
+<figure><img src="reference/second.png" alt="Player 2 entering the screen"><figcaption class="cap">In a game for two, losing a life passes the turn to the other player.</figcaption></figure>
+<figure><img src="reference/game-over.png" alt="Game Over across the screen"><figcaption class="cap">A player with no lives left is skipped, and the game ends when both players have run out.</figcaption></figure>
+</div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/ted-sound.js"></script>
+<script>
+/* boards */
+function board(source, picture, count = 25) {
+  const m = source.slice();
+  const cpu = new C64Cpu.CPU(m, { ramSize: 0x4000 });
+  m.fill(0xca, 0x800, 0xbe8);
+  m.fill(0, 0xc00, 0xfe8);
+  m[0xca0] = 3;
+  m[0xcc7] = 2;
+  cpu.call(0x2cba);
+  m[0x4a5] = picture;
+  let called = 0;
+  // Stop on entry to the next object. Nothing is drawn for that pair.
+  cpu.call(0x49d, {}, { hooks: { 0x382: () => called++ === count } });
+  return m;
+}
+function field(canvas, m) {
+  const pic = C16.render(m, [0,0,0,0,0,0,27,152,0,0,0,0,255,255,0,0,0,0,211,37,15,128,238,185,247,134]);
+  canvas.width = 320;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  ctx.putImageData(new ImageData(C16.rgba(pic),320,200),0,-32);
+  return ctx;
+}
+// end of boards
+
+/* paths */
+function route(m, x, y, target, preference) {
+  const ram = m.slice();
+  ram[0x1aa6] = 1;
+  ram[0xff7] = x;
+  ram[0xff8] = 32;
+  ram[0xffa] = y;
+  ram[0xffb] = target;
+  ram[0x1219] = preference;
+  const cpu = new C64Cpu.CPU(ram, { ramSize: 0x4000 });
+  cpu.call(0x3928);
+  return ram[0x1211];
+}
+function gems(source, n) {
+  const m = source.slice();
+  const cpu = new C64Cpu.CPU(m, { ramSize: 0x4000 });
+  m[0x3a90] = 1;
+  m[0x3d2d] = 0;
+  m[0x3d73] = 1;
+  m[0x3b6d] = 0;
+  m.fill(0x34, 0x115e, 0x1164);
+  const stops = [];
+  for (let i = 0; i < n; ++i) {
+    stops.push([m[0x3cb4], m[0x27fc + m[0x3cac]] + 5]);
+    cpu.call(0x3d29);
+    cpu.call(0x3bdf);
+  }
+  return { stops, score: m.slice(0x115e,0x1164).reduce((s,v) => s * 10 + v - 0x34, 0) };
+}
+function payout(time) {
+  return (time + 16) * 50;
+}
+// end of paths
+
+/* bongo-sound */
+function soundtrack(source) {
+  const program = [
+    ['Title'], ['Slide',1], ['Diagonal jump',2], ['Spring',4],
+    ['Letter',0x3e6b], ['Diamond',0x3e6f], ['Caught',0x3e4d],
+    ['Extra life',0x3da8], ['Screen clear',0x3da6], ['Steps',0], ['Climb',-1]
+  ];
+  const { CLOCK: clock, FRAME: frame } = TEDSound;
+  return program.map(([name, event]) => {
+    const m = source.slice(), writes = [];
+    let cycle = 0;
+    const io = C16.io(m, { log: writes, now: () => cycle });
+    const cpu = new C64Cpu.CPU(m, {ramSize:0x4000, ioPages:[0xff], io});
+    const call = (at, regs) => cpu.call(at, regs);
+    m.set([0,0,0x7c,0x2b,0xd1],0xff0e);
+    io.write(0xff11,0x2b);
+    let frames = 20 * 64 * 6;
+    if (event !== undefined) {
+      call(0x33f8);
+      if (event > 4) {
+        m[0x311b] = 1;
+        m[0x3e53] = 0;
+        call(event,{a:0x40});
+      } else if (event > 0) {
+        m[0x765] = event;
+        call(0x2020);
+        call(0x3e75);
+      }
+      frames = event > 0 ? 6 * m[0x33ee] + 2 : 96;
+    }
+    for (let f=0; f<frames; f++) {
+      cycle = f * frame;
+      if (event <= 0) {
+        // An actor pass every third interrupt. Both actors take the same steps.
+        m[0x1c85] = +(f % 3 === 0);
+        m[0x767] = m[0x768] = Math.floor(f/3) & 7;
+        if (m[0x1c85]) {
+          const base = event === 0 ? 0x1c79 : 0x1c7c;
+          m[base] = m[base+1] = 1;
+        }
+      }
+      call(0x33cc);
+      io.write(0xff12,io.read(0xff12)&0xfb);
+    }
+    return {name,log:{clock,frame,start:0,end:frames*frame,writes}};
+  });
+}
+// end of bongo-sound
+
+/* art */
+function pose(source, n, mirror) {
+  const rows = new Uint8Array(96);
+  for (let x=0; x<3; x++) {
+    for (let y=0; y<32; y++) {
+      const tile = source[0x1981+n*12+x*4+(y>>3)];
+      const b = source[0x1491+8*tile+(y&7)];
+      rows[3*y+(mirror ? 2-x : x)] = mirror ?
+        ((b&3)<<6)|((b&12)<<2)|((b&48)>>2)|(b>>6) : b;
+    }
+  }
+  return rows;
+}
+function cycle(m, base) {
+  return Array.from(m.slice(0x1205,0x120d), n=>n+base);
+}
+function paint(ctx, rows, width, x0, y0, colour) {
+  const palette = [0x80,0xee,0xb9,colour & 0x77];
+  rows.forEach((b,i) => {
+    for (let k=0;k<4;k++) {
+      ctx.fillStyle = C16.css(palette[(b>>(6-k*2))&3]);
+      ctx.fillRect(x0+8*(i%width)+k*2, y0+Math.floor(i/width),2,1);
+    }
+  });
+}
+// end of art
+
+/* captured */
+function restore(source, data) {
+  const m = source.slice();
+  const hex = s => Uint8Array.from(s.match(/../g), x => parseInt(x,16));
+  m.set(hex(data.colours),0x800);
+  m.set(hex(data.codes),0xc00);
+  for (const [code,rows] of Object.entries(data.patch)) m.set(hex(rows),0x2000+8*code);
+  return m;
+}
+// end of captured
+const id = name => document.getElementById(name);
+function picker(name, labels, first, change) {
+  const select = id(name);
+  labels.forEach((label,i) => select.add(new Option(label,i)));
+  function choose(i) {
+    select.selectedIndex = (i + labels.length) % labels.length;
+    change(select.selectedIndex);
+  }
+  select.onchange = () => choose(select.selectedIndex);
+  select.previousElementSibling.onclick = () => choose(select.selectedIndex-1);
+  select.nextElementSibling.onclick = () => choose(select.selectedIndex+1);
+  choose(first);
+}
+function start(m) {
+const map=board(m,0);
+  function marker(ctx,x,y,colour) {
+    ctx.strokeStyle=colour;
+    ctx.strokeRect(x+.5,y+.5,13,13);
+    ctx.strokeRect(x+1.5,y+1.5,11,11);
+  }
+  function target(n) {
+    const {stops,score} = gems(m,n);
+    const ctx = field(id('targets'),map);
+    stops.forEach(([x,y],i)=>{
+      const left=x*8, top=(y-4)*8;
+      if(i===n-1) {
+        marker(ctx,left-3,top-3,'#70ffff');
+        paint(ctx,m.slice(0x22c0,0x22c8),1,left,top,0x7c);
+      } else {
+        ctx.fillStyle='#fff';
+        ctx.fillRect(left+2,top+2,4,4);
+      }
+    });
+    const [x,y]=stops[n-1];
+    id('reward').textContent='Column '+x+', row '+y+' · '+(n*100)+' points · '+score.toLocaleString('en-GB')+' in all';
+    document.querySelectorAll('#gemButtons button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)));
+  }
+  document.querySelectorAll('#gemButtons button').forEach((b,i)=>b.onclick=()=>target(i+1));
+  target(1);
+  id('time').oninput=()=>{
+    const t=Number(id('time').value);
+    id('paid').textContent=(t+16)+' steps of 50 give '+payout(t).toLocaleString('en-GB')+' points';
+    id('units').value=String(t);
+  };
+  id('time').oninput();
+  const snap=JSON.parse(id('pixels').textContent);
+  const frame=restore(m,snap);
+  function showFrame() {
+    const canvas=id('frame'), ctx=canvas.getContext('2d');
+    C16.draw(canvas,frame,snap.ted);
+    if(id('hit').checked) {
+      ctx.lineWidth=1;
+      // The first character of the mouse is visible in this frame. The last
+      // row still shows the floor, so its screen codes cannot locate the test.
+      const origin=frame.indexOf(175,0xc00)-0xc00;
+      for(let tile=0;tile<20;tile++) {
+        const x=(origin%40+Math.floor(tile/5))*8;
+        const y=(Math.floor(origin/40)+tile%5)*8;
+        ctx.strokeStyle='#6effff';
+        ctx.strokeRect(x+.5,y+.5,7,7);
+        if ([6,7,8,11,12,13].includes(tile)) {
+          ctx.fillStyle='rgba(255,103,66,.67)';
+          ctx.fillRect(x+1,y+1,6,6);
+        }
+      }
+    }
+  }
+  id('hit').onchange=showFrame;
+  showFrame();
+  function chase() {
+    const x=Number(id('hunter').value)-2, direction=Number(id('bias').value);
+    const request=route(map,x,14,5,direction);
+    const ctx=field(id('chase'),map);
+    // The game's column is the left edge of the four-cell footprint.
+    const centre=(x+2)*8+4;
+    for (const col of [2,30]) {
+      ctx.fillStyle='rgba(84,238,255,.42)';
+      ctx.fillRect(col*8,64,8,8);
+    }
+    paint(ctx,pose(m,1,false),3,264,0,0xca);
+    paint(ctx,pose(m,6,request===8),3,x*8+8,40,0xca);
+    ctx.beginPath();
+    const dx=request===4?-1:request===8?1:0, dy=dx===0?-1:0;
+    ctx.save();
+    ctx.translate(centre,39);
+    ctx.rotate(Math.atan2(dy,dx));
+    ctx.moveTo(0,0);ctx.lineTo(17,0);ctx.lineTo(11,-6);ctx.moveTo(17,0);ctx.lineTo(11,6);
+    ctx.strokeStyle='#72ffff'; ctx.lineWidth=2; ctx.stroke();ctx.restore();
+    id('col').value=String(x+2);
+    id('order').textContent=request===1?'Climb. A rung is directly above.':
+      (request===4?'Left':'Right')+'. Both sides have a ladder, so the preference decides.';
+  }
+  id('hunter').oninput=id('bias').onchange=chase;
+  chase();
+  if (typeof TEDSound !== 'undefined') {
+    const tunes=soundtrack(m);
+    TEDSound.mount(id('song'),{tunes:tunes.slice(0,1)});
+    TEDSound.mount(id('cues'),{tunes:tunes.slice(1),bounce:false});
+  } else missing();
+}
+
+function missing() {
+  id('bg-load').hidden = false;
+}
+if (typeof C16 === 'undefined' || typeof C64Cpu === 'undefined') missing();
+else C16.load('listing.json').then(({ram}) => start(ram)).catch(err => {
+  missing();
+  if (location.protocol !== 'file:') throw err;
+});
+</script>

@@ -85,7 +85,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Music: Rob Hubbard's tune, played by the game's own driver</h2>
   <p class="lede">The title plays the music, and so does play if the player presses 1 on the title screen. Press 2 instead and the game plays its sound effects.</p>
   <div class="plate"><div id="ib-sid"></div><p class="cap">The game's music driver, <code>music_play</code> at <code>$E009</code>, run once a frame over the listing's bytes, as the title screen's interrupt calls it, through a model of the SID. The tune never ends: each voice's track goes back to its start.</p></div>
-  <p>The driver plays three voices, each from a <b>track</b>: a list of pattern numbers, with a transpose before some of them. A <b>pattern</b> is a run of notes with their lengths and instrument changes. There are 35 patterns (<code>pattern_ptrs</code>, <code>$E849</code>) and 18 <b>instruments</b> of 16 bytes (<code>instruments</code>, <code>$E70B</code>), whose flags switch on vibrato, a pulse-width sweep, an arpeggio, a filter sweep, or a drum table that changes the waveform and pitch each frame. C64-Wiki says the tune is a remix of Cabaret Voltaire's songs; Wikipedia names "Whip Blow" and "I Want You".</p>
+  <p>The driver plays three voices, each from a <b>track</b>: a list of pattern numbers, with a transpose before some of them. A <b>pattern</b> is a run of notes with their lengths and instrument changes. There are 35 patterns (<code>pattern_ptrs</code>) and 18 <b>instruments</b> of 16 bytes (<code>instruments</code>, <code>$E70B</code>), whose flags switch on vibrato, a pulse-width sweep, an arpeggio, a filter sweep, or a drum table that changes the waveform and pitch each frame. C64-Wiki says the tune is a remix of Cabaret Voltaire's songs; Wikipedia names "Whip Blow" and "I Want You".</p>
 </section>
 
 <section>
@@ -104,10 +104,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas id="ib-wave" class="ib-cv" width="900" height="120"></canvas>
     <div class="ib-range"><span>pitch</span><input id="ib-pitch" type="range" min="90" max="250" value="140"><span id="ib-pitch-out">$8C</span></div>
     <p class="ib-out" id="ib-samp-out">Press a word.</p>
-    <p class="cap">The game's own sample player, <code>say</code> (<code>$C1F3</code>) and <code>sample_nmi</code> (<code>$C199</code>), run over the listing's bytes, one call of <code>sample_nmi</code> for each timer interrupt. The picture is the volume of every interrupt. The game uses the pitch <code>$8C</code>; the title screen's stick moves it between <code>$5A</code> and <code>$FA</code>, as this slider does.</p>
+    <p class="cap">The game's own sample player, <code>say</code> (<code>$C1F3</code>) and <code>sample_nmi</code>, run over the listing's bytes, one call of <code>sample_nmi</code> for each timer interrupt. The picture is the volume of every interrupt. The game uses the pitch <code>$8C</code>; the title screen's stick moves it between <code>$5A</code> and <code>$FA</code>, as this slider does.</p>
   </div>
   <p>The SID has no way to play recorded sound, but changing its master volume makes a click, and changing it thousands of times a second makes a waveform. Each byte of a sample holds two four-bit volumes. CIA 2's timer interrupts the processor every <code>sample_pitch</code> + 1 cycles, and each interrupt writes the next volume into <code>$D418</code>. The three samples fill <code>$A000</code>-<code>$BFFF</code>. The game plays the first on the title screen, the second when Iball dies, and the third at the end of a game.</p>
-  <p>While a sample plays, the game stands still. <code>irq_panel_end</code> (<code>$4506</code>) checks <code>sample_busy</code> and, if it is set, does not hand on to the next interrupt of the frame, so none of the game's logic runs until the word has been said.</p>
+  <p>While a sample plays, the game stands still. <code>irq_panel_end</code> checks <code>sample_busy</code> and, if it is set, does not hand on to the next interrupt of the frame, so none of the game's logic runs until the word has been said.</p>
 </section>
 
 <section>
@@ -131,7 +131,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas id="ib-lv" class="ib-cv" width="384" height="400" style="max-width:384px"></canvas>
     <p class="cap">Level 1's map, built by the page from its tile list and the tile set as <code>build_level_map</code> builds it, 25 rows at a time, as the playfield shows them. The slider starts at the bottom, where Iball starts. The test beside this page holds the map of every level to the one the game's own code builds. Every level is drawn whole on the Levels tab.</p>
   </div>
-  <p>A level's description is 360 bytes: 60 rows of six tile numbers (<code>level_1</code> at <code>$7600</code>, and fifteen more after it). A tile is four characters by four, so a row of tiles is 24 characters wide, the width of the playfield. Before play, <code>build_level_map</code> (<code>$4B2F</code>) turns the tiles into a map of 240 rows of 24 characters, at <code>$097E</code>. The playfield is that map seen through a window of 25 rows. Each time the window moves by a whole row, <code>draw_playfield</code> copies all 600 characters again.</p>
+  <p>A level's description is 360 bytes: 60 rows of six tile numbers (<code>level_1</code> at <code>$7600</code>, and fifteen more after it). A tile is four characters by four, so a row of tiles is 24 characters wide, the width of the playfield. Before play, <code>build_level_map</code> turns the tiles into a map of 240 rows of 24 characters, at <code>$097E</code>. The playfield is that map seen through a window of 25 rows. Each time the window moves by a whole row, <code>draw_playfield</code> copies all 600 characters again.</p>
   <p>What a character does depends only on its number. Characters 1 to 5 are the shots and the lasers. Characters <code>$06</code> and up are walls, and characters <code>$EE</code> and up are electrified walls, which kill. Multicolour register 1 changes colour every frame, so whatever is drawn in that colour flashes.</p>
 </section>
 
@@ -168,9 +168,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="ib-bar"><button type="button" class="ib-btn" id="ib-take">Take a disc</button><button type="button" class="ib-btn" id="ib-die">Lose a life</button><button type="button" class="ib-btn" id="ib-reset">New game</button></div>
     <div class="ib-seq" id="ib-seq"></div>
     <p class="ib-out" id="ib-seq-out"></p>
-    <p class="cap">The 32 places of <code>disc_order</code> (<code>$62C3</code>). The highlighted place is the extra the next disc gives; dashed places are the checkpoints a death goes back to (<code>disc_checkpoints</code>, <code>$606B</code>). The test beside this page holds both buttons to the game's own code.</p>
+    <p class="cap">The 32 places of <code>disc_order</code>. The highlighted place is the extra the next disc gives; dashed places are the checkpoints a death goes back to (<code>disc_checkpoints</code>). The test beside this page holds both buttons to the game's own code.</p>
   </div>
-  <p>The first alien to form in a game is a disc. After that, a disc forms once 21 aliens have been killed (<code>disc_countdown</code>). Touching a disc gives the extra at the next place in the sequence; after the 32nd place the sequence repeats its last four. A death moves the sequence back to the last checkpoint and takes away the extra given at that checkpoint, so the next disc gives it again (<code>disc_rollback</code>, <code>$6648</code>).</p>
+  <p>The first alien to form in a game is a disc. After that, a disc forms once 21 aliens have been killed (<code>disc_countdown</code>). Touching a disc gives the extra at the next place in the sequence; after the 32nd place the sequence repeats its last four. A death moves the sequence back to the last checkpoint and takes away the extra given at that checkpoint, so the next disc gives it again (<code>disc_rollback</code>).</p>
   <table class="ib-tbl">
     <tr><th>Extra</th><th>What the game does</th></tr>
     <tr><td>Turbo Boost</td><td>vertical speed limit 4</td></tr>
@@ -466,7 +466,7 @@ function soundWidgets(ram) {
   const mem = IB_MUSIC_RANGES.map(([a, b]) => [a, ram.slice(a, b + 1)]);
   const rows = [{ k: 'Pattern', f: (v) => v.pattern === undefined ? '' : String(v.pattern) }];
   C64Sid.mount($('ib-sid'), { driver: createDriver, data: { mem, tunes: IB_TUNES, step: IB_STEP }, tunes: IB_TUNES.map((t) => t.name), rows, filter: '6581' });
-  C64Sid.mount($('ib-sfx'), { driver: createDriver, data: { mem, tunes: IB_EFFECTS, step: IB_STEP }, tunes: IB_EFFECTS.map((t) => t.name), rows: [] });
+  C64Sid.mount($('ib-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, tunes: IB_EFFECTS, step: IB_STEP }, tunes: IB_EFFECTS.map((t) => t.name), rows: [] });
 }
 
 // ---- 04 the speech
