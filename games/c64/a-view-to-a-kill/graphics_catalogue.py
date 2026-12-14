@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Draw every graphic of A View to a Kill from the five listings, for the Graphics tab.
+"""Draw every graphic of A View to a Kill from the cassette release, for the Graphics tab.
 
-  graphics_catalogue.py [--tape <image.tap>]
+  graphics_catalogue.py --tape <image.tap>
 
-Reads parts/<part>/listing.json, draws each entry of CATALOGUE from the listing's bytes in the
-colours the game's code sets for it, writes reference/graphics/<id>.png and puts the table rows
-between the CATALOGUE markers of graphics.html. With --tape, also reads the cassette release
-(its turbo blocks: pilot $61, sync $DE, first and end address, the bytes, a pulse over 400
-cycles a 1 bit, most significant bit first), compares each entry's bytes with it and draws the
-cassette's version of every entry whose bytes differ. Pure Python, no packages.
+Reads the cassette's turbo blocks (pilot $61, sync $DE, first and end address, the bytes; a
+pulse over 400 cycles is a 1 bit, most significant bit first), which hold each program as it
+loads, draws each entry of CATALOGUE from them in the colours the game's code sets for it,
+writes reference/graphics/<id>.png and puts the table rows between the CATALOGUE markers of
+graphics.html. The addresses are the same in the disk release, whose listings the Source pages
+show; only City Hall's Bond, its energy gauge figure, its font, two icons and the screen's gauge
+box differ there. Pure Python, no packages.
 """
 import json, os, struct, sys, zlib, html
 
@@ -23,21 +24,7 @@ PAL = ["000000", "ffffff", "813338", "75cec8", "8e3c97", "56ac4d", "2e2c9b", "ed
 RGB = [bytes.fromhex(c) for c in PAL]
 GAP = bytes((40, 40, 40))       # between frames on a sheet: darker than any C64 colour but black
 
-# Entries whose bytes differ from the cassette's only where play rewrote them before the
-# snapshot the listing was made from: the junction arrows and patched cells of the Paris map,
-# and the animated characters of the mine (belts and hazards).
-PLAY_CHANGES = {"paris-town-map", "mine-playfield-font"}
-
 # ---------------------------------------------------------------- memory
-
-def load_part(part):
-    L = json.load(open(os.path.join(HERE, "parts", part, "listing.json")))
-    m = bytearray(65536)
-    for x in L["records"]:
-        for i, v in enumerate(x.get("b") or []):
-            m[(x["a"] + i) & 0xFFFF] = v
-    return m
-
 
 def tape_parts(path):
     """Each part's memory as the cassette loads it, from its turbo blocks."""
@@ -387,7 +374,7 @@ def catalogue():
         "128 characters laid out like the ROM's lower-case set, glyph 0 a copyright sign; white on black.",
         lambda m: charset(m, 0x1800, 128, fg=1, bg=0), 2)
     add("intro", "intro-gun-barrel", "Gun barrel", 0x2000, 0x3F3F,
-        "Multicolour bitmap. The listing holds it as it is at the end of the intro, after blood_step has turned it red a pixel line at a time; the cassette's copy shows it as it loads, white on black. The swirl and the barrel sit at the two sides of the bitmap until the scroll brings them together.",
+        "Multicolour bitmap, white on black as it loads; blood_step later turns it red a pixel line at a time. The swirl and the barrel sit at the two sides of the bitmap until the scroll brings them together.",
         barrel, 2)
     add("intro", "intro-title-fragment", "Unused title picture", 0xB000, 0xB9FF,
         "Eight rows of a hi-res bitmap with 'A VIEW TO A KILL' in large letters; the intro never shows it.",
@@ -441,27 +428,20 @@ def catalogue():
     for d, a, label in (("left", 0x2000, "walking left"), ("right", 0x2400, "walking right"),
                         ("away", 0x2800, "walking into the room"), ("towards", 0x2C00, "walking towards you")):
         add("city-hall", "ch-bond-" + d, "Bond " + label, a, a + 0x3FF,
-            "Eight frames of two black sprites, one above the other (shapes $%02X-$%02X)." % (0x80 + (a - 0x2000) // 64, 0x8F + (a - 0x2000) // 64),
-            lambda m, a=a: ch_bond(m, a), 2, lambda t, a=a: ch_bond_tape(t, a))
+            "Eight frames of two sprites, one above the other (shapes $%02X-$%02X): the upper one multicolour in black, light red and white, the legs hi-res black." % (0x80 + (a - 0x2000) // 64, 0x8F + (a - 0x2000) // 64),
+            lambda m, a=a: ch_bond_tape(m, a), 2)
     add("city-hall", "ch-bond-still", "Bond standing", 0x3000, 0x307F,
-        "Shapes $C0 and $C1.", lambda m: sheet([stack(m, [(0x3000, 0, 0, False, 0, 0), (0x3040, 0, 21, False, 0, 0)])], 1, back=12),
-        3, lambda t: sheet([stack(t, [(0x3000, 0, 0, True, 10, 1), (0x3040, 0, 21, False, 0, 0)])], 1, back=12))
-    add("city-hall", "ch-bond-detail", "Bond's hi-res detail", 0x3080, 0x337F,
-        "Shapes $C2-$CD, laid over him by bond_overlay on sprites 4 (orange) and 5 (white): standing, facing up, and four each walking left and right. On the cassette these shapes hold a standing figure in six frames instead, the energy gauge that version shows on sprites 4 and 5.",
-        lambda m: sheet([sprite(m, 0x3080 + i * 64, 8 if i % 2 == 0 else 1) for i in range(12)], 12, back=12),
-        3, lambda t: sheet([stack(t, [(0x3080 + i * 128, 1, 0, True, 10, 1), (0x30C0 + i * 128, 1, 21, False, 0, 0)])
-                            for i in range(6)], 6, back=12))
-    add("city-hall", "ch-menu-bar", "Menu bar", 0x3380, 0x33BF,
-        "Shape $CE, a solid block, yellow and stretched across on sprites 2 and 3 behind the word menu. The cassette keeps one more upper half of the gauge figure here.",
-        lambda m: sprites(m, 0x3380, 1, 7, cols=1), 3, lambda t: sprites(t, 0x3380, 1, 1, True, 10, 1, cols=1))
-    add("city-hall", "ch-hand", "Pointing hand", 0x33C0, 0x33FF,
-        "Shape $CF, white, the ABORT screen's pointer. The cassette has no ABORT screen and keeps a lower half of the gauge figure here.", lambda m: sprites(m, 0x33C0, 1, 1, cols=1), 3,
-        lambda t: sprites(t, 0x33C0, 1, 1, cols=1))
+        "Shapes $C0 and $C1, in the same colours.",
+        lambda m: sheet([stack(m, [(0x3000, 0, 0, True, 10, 1), (0x3040, 0, 21, False, 0, 0)])], 1, back=12))
+    add("city-hall", "ch-gauge-figure", "Energy gauge figure", 0x3080, 0x33FF,
+        "Shapes $C2-$CF, seven pairs of sprites (the upper one multicolour, the legs hi-res), white with light red: the figure on sprites 4 and 5 that shows Bond's energy.",
+        lambda m: sheet([stack(m, [(0x3080 + i * 128, 1, 0, True, 10, 1), (0x30C0 + i * 128, 1, 21, False, 0, 0)])
+                         for i in range(7)], 7, back=12))
     add("city-hall", "ch-figure", "Unused Bond figure", 0x3400, 0x347F,
-        "Shapes $D0 and $D1, a filled figure of Bond; sprites 4 and 5 point here at the start but bond_overlay moves them on before a frame is seen.",
+        "Shapes $D0 and $D1, a filled figure of Bond that sprites 4 and 5 point at when a game starts and no frame of play shows.",
         lambda m: sheet([stack(m, [(0x3400, 8, 0, False, 0, 0), (0x3440, 8, 21, False, 0, 0)])], 1, back=12))
     add("city-hall", "ch-font", "Screen characters", 0x3800, 0x3A7F,
-        "Characters $00-$4F: the frame and panel pieces, A-Z at $1A-$33, digits, the building's window ($19) and fire ($3E) characters, the thermometer and menu edges. The cassette's letters are thinner.",
+        "Characters $00-$4F: the frame and panel pieces, A-Z at $1A-$33, digits, the building's window ($19) and fire ($3E) characters, the thermometer and menu edges.",
         lambda m: charset(m, 0x3800, 80, fg=1, bg=6), 2)
     add("city-hall", "ch-fire-frames", "Burning window", 0x6DF0, 0x6E07,
         "Three frames copied in turn into character $3E so the burning rooms on the building picture flicker.",
@@ -475,7 +455,7 @@ def catalogue():
              (0x4920, "crowbar"), (0x4940, "security pass"), (0x4960, "dynamite"),
              (0x4980, "Geiger counter"), (0x49A0, "safe comb 1"), (0x49C0, "safe comb 2")]
     add("city-hall", "ch-icons", "Item icons", 0x47A0, 0x49DF,
-        "2 x 2 hi-res characters each, drawn black on white: " + ", ".join(n for _, n in icons) + ". The disk's torch is damaged: its last seven bytes ($48F9-$48FF) are the letters TOPZOOM; the cassette's torch is whole.",
+        "2 x 2 hi-res characters each, drawn black on white: " + ", ".join(n for _, n in icons) + ".",
         lambda m: ch_icons(m, [(a, 0, False) for a, _ in icons]), 3)
     furn = [("ch-stairs", "Stairs, both ways (type 10)", 0x49E0, 6, 6), ("ch-stairs-up", "Stairs up (type 8)", 0x4B00, 3, 6),
             ("ch-stairs-down", "Stairs down (type 9)", 0x4B90, 3, 6), ("ch-table", "Table (type 11)", 0x4C20, 4, 3),
@@ -488,7 +468,7 @@ def catalogue():
             FURN % (w, h),
             lambda m, a=a, w=w, h=h: ch_furniture(m, a, w, h), 3)
     add("city-hall", "ch-buckets", "Fire buckets", 0x4F28, 0x4F67,
-        "The empty and the full bucket, 2 x 2 multicolour characters in black and cyan (item colour 8). Two bytes of the disk's full bucket ($4F54, $4F5B) differ from the cassette's.",
+        "The empty and the full bucket, 2 x 2 multicolour characters in black and cyan (item colour 8).",
         lambda m: ch_icons(m, [(0x4F28, 8, True), (0x4F48, 8, True)]), 3)
     furn2 = [("ch-desk", "Desk (type 19)", 0x4F68, 7, 3), ("ch-desk-drawers", "Desk with drawers (type 20)", 0x5010, 6, 3),
              ("ch-plant", "Plant (type 5)", 0x50A0, 2, 6), ("ch-pot-plant", "Pot plant (type 16)", 0x5100, 4, 4),
@@ -517,7 +497,7 @@ def catalogue():
         "Three two-sprite figures nothing reads: Bond in outline, Stacey filled, Stacey in outline.",
         lambda m: sheet([stack(m, [(a, 0, 0, False, 0, 0), (a + 64, 0, 21, False, 0, 0)]) for a in (0x8A19, 0x8A99, 0x8B19)], 3, back=12))
     add("city-hall", "ch-screen", "Room screen", 0x8D20, 0x94EF,
-        "1000 screen codes ($8D20-$9107) and 1000 colours ($9108-$94EF); the game copies rows 0-18. The room view is a canvas of characters $50-$BF, empty here until a room is drawn. The cassette's screen has a filled box at the bottom right, where its energy gauge stands.",
+        "1000 screen codes ($8D20-$9107) and 1000 colours ($9108-$94EF); the game copies rows 0-18. The room view is a canvas of characters $50-$BF, empty here until a room is drawn. The filled box at the bottom right is where the energy gauge stands.",
         lambda m: text_screen(m, 0x8D20, 0x9108, 19, 0x3800, 6, mc=True, c1=3, c2=2), 2)
     # ---- the mine
     add("mine", "mine-mayday", "May Day walking", 0x4400, 0x47FF,
@@ -589,7 +569,7 @@ def write_page(rows):
         out.append('    <tr><th>Graphic</th><th>Address</th><th>Picture</th></tr>')
         for r in rows[part]:
             imgs = []
-            for suffix, label in (("", "Disk" if r["tape"] else ""), ("-tape", "Cassette")):
+            for suffix, label in (("", ""),):
                 f = "reference/graphics/%s%s.png" % (r["id"], suffix)
                 if not os.path.exists(os.path.join(HERE, f)):
                     continue
@@ -606,28 +586,20 @@ def write_page(rows):
 
 
 def main(argv):
-    tape = None
-    if "--tape" in argv:
-        tape = tape_parts(argv[argv.index("--tape") + 1])
+    if "--tape" not in argv:
+        sys.exit("usage: graphics_catalogue.py --tape <the cassette's .tap>")
+    tape = tape_parts(argv[argv.index("--tape") + 1])
     os.makedirs(OUT, exist_ok=True)
-    mem = {p: load_part(p) for p in PARTS}
     rows = {p: [] for p in PARTS}
-    for part, id_, name, first, last, note, draw, scale, tdraw in catalogue():
-        m = mem[part]
-        write_png(os.path.join(OUT, id_ + ".png"), scaled(draw(m), scale))
-        diff = None
-        if tape and part in tape:
-            t, known = tape[part]
-            span = range(first, last + 1)
-            if all(known[a] for a in span):
-                diff = sum(1 for a in span if t[a] != m[a])
-                if diff and id_ not in PLAY_CHANGES:
-                    write_png(os.path.join(OUT, id_ + "-tape.png"), scaled((tdraw or draw)(t), scale))
-        rows[part].append(dict(id=id_, name=name, first=first, last=last, note=note, tape=diff))
+    for part, id_, name, first, last, note, draw, scale, _ in catalogue():
+        t, known = tape[part]
+        missing = [a for a in range(first, last + 1) if not known[a]]
+        if missing:
+            sys.exit("%s: $%04X is not on the cassette" % (id_, missing[0]))
+        write_png(os.path.join(OUT, id_ + ".png"), scaled(draw(t), scale))
+        rows[part].append(dict(id=id_, name=name, first=first, last=last, note=note))
     write_page(rows)
-    for p in PARTS:
-        for r in rows[p]:
-            print(p, r["id"], "$%04X-$%04X" % (r["first"], r["last"]), "tape diff", r["tape"])
+    print(sum(len(r) for r in rows.values()), "graphics drawn")
 
 
 if __name__ == "__main__":
