@@ -36,6 +36,11 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   following (`$1B57`). Then, with `$1BA0` set, it jumps to `mission_complete`
   (`$1300`): "CONGRATULATIONS 007 / MISSION COMPLETE / YOUR CODE FOR THE
   NEXT PROGRAM IS / DB4CT", fixed text at `$1334`, and a loop at `$1331`.
+  Its clearing loop branches back to `$1313` (`$1322`), past `LDA #$20` at
+  `$1311`, so every cell from `$0401` to `$05FF` gets `$01`, the letter a in
+  the ROM set `$D018 = $17` selects, and rows 13-24 keep the game's screen
+  drawn in the ROM letters. *Live*, 14 December 2026, VICE v4.0.0, on the
+  disk's listing and on the tape release's City Hall: both show it.
   Without it, `JMP $8600` starts a new game.
 - ABORT (`word_abort`, `$966A`) opens `menu_screen` (`$0C00`): RESTART GAME
   or RETURN TO MENU, chosen with a pointing hand (sprite shape `$CF`) and
@@ -44,8 +49,8 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   screen. RESTORE is not set up in this part: the only writes to `$0318`
   are in loader leftovers at `$095E`.
 - Room 76 is reached only through room 75's right doorway, which only
-  `use_kit` (`$8356`) opens: item 54 used in room `$4B` with all six kit
-  pieces found (`$1B58` = 6, counted at `$850C`).
+  `use_code_holder` (`$8356`) opens: the code holder (item 54) used in room `$4B` with all six code
+  numbers found (`$1B58` = 6, counted at `$850C`).
 - A burning current room also reaches the test: the `BNE` at `$706B` lands
   in the middle of the `BNE` at `$708F`, and the CPU runs `ORA $57AD`, the
   undocumented `SLO $0BF0,Y` (a write to `$0BFC`), then `LDA $1BA0`.
@@ -89,10 +94,11 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   icon, on-floor flag, colour, use code. Taking one is refused if the
   carried weight would reach `$65` (`$7D6A`).
 - USE jumps through 24 handlers (table `$7CA6`, a self-modified `JMP` at
-  `$7CA4`): buckets are filled at a tap and thrown to hold the fire back
+  `$7CA4`): buckets are filled at the vending machine in room 21 and thrown to hold the fire back
   (a 6-pass delay, `$84D6`); keys open doors between room pairs (`$7F47`,
-  `$7F7C`); a tool forces doors and uses up an item (`$8287`); openers
-  reveal items (`$8200`); energy items set an energy byte that nothing
+  `$7F7C`); the gun forces doors and uses up a bullet (`$8287`); cupboard keys
+  reveal items (`$8200`; keys 41 and 42 reveal none and write their room
+  number to stray addresses instead); energy items set an energy byte that nothing
   reads; exchange items turn into energy items in two rooms (`$83FA`).
 - Stacey follows only after item 21 is used in room 8 (`$7F00`). When she
   is in Bond's room, `show_stacey_text` (`$8990`) writes STACEY IS WITH
@@ -105,7 +111,7 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   blinks the burning windows (`$6A20`, `$6BC0`), and a thermometer shows the
   current room (`$69E0`).
 - There is no energy gauge. `$1B5B` (Bond) and `$1B5C` (Stacey) are set to
-  42 at the start (`$8691`) and by the energy items (`use_energy`, `$83DD`;
+  42 at the start (`$8691`) and by the energy items (`use_drink`, `$83DD`;
   `word_give`, `$8476`), and nothing reads them. The figures at
   `$89E0`-`$8B98` are never shown.
 - The clock starts at 10 00 00 (`$86DA`) and counts a second every 60
@@ -113,6 +119,17 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   `$6EA1`.
 - Looked for and not found: death by energy or by heat, a time limit, a
   score, and any routine that builds a code from play.
+
+- When room 5 of a floor catches, the floor below gets room 1 burning
+  and rooms 2-4 temperatures 12, 12 `AND` screen cell `$0404`
+  (`AND $03E9,Y` at `$95AD`, `AND #` probably meant), and that minus 3.
+  In play `$0404` holds 1, so room 3 starts at 0 and room 4 at 253:
+  room 4 catches 18 passes later. *Live*, VICE, 14 December 2026, disk
+  and cassette: rooms 17-19 read 13, 1 and 254 after one pass.
+- Door codes other than 0 and 6 are not drawn: `draw_left_door`
+  (`$418A`) and `draw_right_door` (`$41CC`) wall up only 0 and 6, so
+  locked doors (1, 2, 3, 5, 7) look like open ones (4). Kit simulator,
+  room 8 with each code: six identical pictures.
 
 ## Shared with the other parts
 
@@ -129,12 +146,12 @@ tune is the intro's too. `read_joystick` (`$4700`) is the mine's `$17A0`,
   leftovers at `$0800`-`$0AFF`.
 - Older fragments at `$6EC5`, `$852D`, `$6A79`, `$8142`, `$7200`, `$81A0`,
   `$85E9`, and a copy loop skipped at `$878C`.
-- `$972A`-`$9FFF` holds a machine's power-up RAM pattern and "MONITOR$C*"
-  text left by a machine-code monitor.
+- `$972A`-`$9FFF` holds a machine's power-up RAM pattern and the text
+  "MONITOR$C*" at `$9CF6` (on the cassette also at `$9FF6`), probably a
+  file name kept in a BASIC string when the file was saved (`../../facts.md`,
+  Leftovers).
 
 ## Open
 
-- `AND $03E9,Y` at `$95AD` reads a screen cell; `AND #` was probably meant.
-- Items 41 and 42 in `use_opener` take their store addresses from
-  `use_tool`'s code (`$8287`, `$828F`).
-- What door codes 1, 2, 3, 5 and 7 look like: the code draws only 0 and 6.
+- Items 41 and 42 in `use_cupboard_key` take their store addresses from
+  `use_gun`'s code (`$8287`, `$828F`).
