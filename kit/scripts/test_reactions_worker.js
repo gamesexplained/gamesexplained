@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The Worker behind readers' reactions (site/reactions/worker.mjs), run in Node against a stand-in
-// for Cloudflare's Durable Object storage: a press from the site's own pages is counted and shown in
-// the page's counts; a press from elsewhere, or one that is not {page, key, n} with n from 1 to the
-// press limit, counts nothing; one reader's presses stop at the daily cap while another's still
-// count; a new day starts the cap again and drops the old tallies; nothing stored holds the
-// reader's address; and a page cannot be filled with made-up keys.
+// for Cloudflare's Durable Object storage: a press from the site's own pages adds one reader to a
+// count, and a reader who presses again the same day adds nothing; the site's pages learn which
+// counts the reader is on, and other sites do not; a press from elsewhere, or one that is not
+// {page, key}, counts nothing; a new day lets a reader count again and drops the old day's readers;
+// nothing stored holds the reader's address; and a page cannot be filled with made-up keys.
 'use strict';
 const assert = require('assert');
 const path = require('path');
@@ -36,7 +36,7 @@ class Storage {
 
 (async () => {
   const W = await import(pathToFileURL(path.join(ROOT, 'site', 'reactions', 'worker.mjs')).href);
-  const { MAX_PRESS, DAILY, MAX_KEYS } = W.Page.LIMITS;
+  const { MAX_KEYS } = W.Page.LIMITS;
   // the runtime refuses a Worker module that exports anything but handlers and classes
   for (const [name, v] of Object.entries(W)) {
     assert.ok(typeof v === 'function' || (name === 'default' && typeof v.fetch === 'function'), `worker.mjs exports ${name}, which Cloudflare refuses`);
@@ -59,11 +59,14 @@ class Storage {
     },
   };
   const api = 'https://reactions.example.workers.dev';
-  async function counts(page = PAGE) {
-    const r = await W.default.fetch(new Request(`${api}/counts?page=${encodeURIComponent(page)}`), env);
+  const A = '203.0.113.7', B = '198.51.100.9';
+  async function counts(page = PAGE, { origin = '', ip = A } = {}) {
+    const headers = { 'CF-Connecting-IP': ip };
+    if (origin) headers.Origin = origin;
+    const r = await W.default.fetch(new Request(`${api}/counts?page=${encodeURIComponent(page)}`, { headers }), env);
     return { status: r.status, cors: r.headers.get('Access-Control-Allow-Origin'), body: await r.json() };
   }
-  async function press(body, { origin = SITE, ip = '203.0.113.7' } = {}) {
+  async function press(body, { origin = SITE, ip = A } = {}) {
     const headers = { 'Content-Type': 'text/plain;charset=UTF-8', 'CF-Connecting-IP': ip };
     if (origin) headers.Origin = origin;
     const r = await W.default.fetch(new Request(`${api}/react`, { method: 'POST', headers,
@@ -76,69 +79,76 @@ class Storage {
   assert.strictEqual(c.status, 200);
   assert.deepStrictEqual(c.body, { counts: {} });
   assert.strictEqual(c.cors, '*');
+  assert.deepStrictEqual((await counts(PAGE, { origin: SITE })).body, { counts: {}, mine: [] });
   assert.strictEqual((await counts('/c64/wizball/../index.html')).status, 400, 'only a game\'s tabs have counts');
   assert.strictEqual((await counts('/c64/wizball/index.html')).status, 200, 'How it works has counts too');
 
-  // a press from the site counts, and the page's counts show it
-  let p = await press({ page: PAGE, key: 'clock:new', n: 5 });
+  // a press from the site adds one reader, and the page's counts show it
+  let p = await press({ page: PAGE, key: 'clock:new' });
   assert.strictEqual(p.status, 200);
-  assert.deepStrictEqual(p.body, { count: 5, added: 5 });
+  assert.deepStrictEqual(p.body, { count: 1, mine: true });
   assert.strictEqual(p.cors, SITE);
-  await press({ page: PAGE, key: 'clock:new', n: 1 }, { origin: 'https://www.gamesexplained.com' });
-  assert.deepStrictEqual((await counts()).body.counts, { 'clock:new': 6 });
+
+  // the same reader pressing again that day adds nothing, from either address of the site
+  // and whatever else the press says
+  for (const [body, opts] of [
+    [{ page: PAGE, key: 'clock:new' }, {}],
+    [{ page: PAGE, key: 'clock:new' }, { origin: 'https://www.gamesexplained.com' }],
+    [{ page: PAGE, key: 'clock:new', n: 100 }, {}],
+  ]) {
+    assert.deepStrictEqual((await press(body, opts)).body, { count: 1, mine: true }, 'one reader is one');
+  }
+  // another reader adds one, and each reaction and section counts a reader on its own
+  assert.deepStrictEqual((await press({ page: PAGE, key: 'clock:new' }, { ip: B })).body, { count: 2, mine: true });
+  assert.deepStrictEqual((await press({ page: PAGE, key: 'clock:wow' })).body, { count: 1, mine: true });
+  assert.deepStrictEqual((await press({ page: PAGE, key: 'remember:new' })).body, { count: 1, mine: true });
+  assert.deepStrictEqual((await counts()).body.counts, { 'clock:new': 2, 'clock:wow': 1, 'remember:new': 1 });
+  // the same reader on another game is a reader there too
+  assert.deepStrictEqual((await press({ page: '/c64/paradroid/discoveries.html', key: 'x:new' })).body, { count: 1, mine: true });
+
+  // the site's pages learn which counts this reader is on; another site, or no Origin, does not
+  assert.deepStrictEqual((await counts(PAGE, { origin: SITE })).body.mine.sort(), ['clock:new', 'clock:wow', 'remember:new']);
+  assert.deepStrictEqual((await counts(PAGE, { origin: SITE, ip: B })).body.mine, ['clock:new']);
+  assert.ok(!('mine' in (await counts(PAGE, { origin: 'https://example.com' })).body), 'another site learns nothing of the reader');
+  assert.ok(!('mine' in (await counts()).body), 'a request with no Origin learns nothing of the reader');
 
   // presses from elsewhere, or that are not a press, count nothing
   for (const [why, body, opts, status] of [
-    ['another site', { page: PAGE, key: 'clock:new', n: 1 }, { origin: 'https://example.com' }, 403],
-    ['no Origin', { page: PAGE, key: 'clock:new', n: 1 }, { origin: '' }, 403],
-    ['n of 0', { page: PAGE, key: 'clock:new', n: 0 }, {}, 400],
-    ['n past a press', { page: PAGE, key: 'clock:new', n: MAX_PRESS + 1 }, {}, 400],
-    ['n not whole', { page: PAGE, key: 'clock:new', n: 1.5 }, {}, 400],
-    ['n as text', { page: PAGE, key: 'clock:new', n: '5' }, {}, 400],
-    ['not a game\'s tab', { page: '/c64/wizball/', key: 'clock:new', n: 1 }, {}, 400],
-    ['a page in a deeper folder', { page: '/c64/wizball/reference/a.html', key: 'clock:new', n: 1 }, {}, 400],
-    ['a key with no reaction', { page: PAGE, key: 'clock', n: 1 }, {}, 400],
-    ['a key with a space', { page: PAGE, key: 'clo ck:new', n: 1 }, {}, 400],
-    ['not JSON', 'clock:new', {}, 400],
+    ['another site', { page: PAGE, key: 'clock:new' }, { origin: 'https://example.com', ip: '192.0.2.1' }, 403],
+    ['no Origin', { page: PAGE, key: 'clock:new' }, { origin: '', ip: '192.0.2.1' }, 403],
+    ['not a game\'s tab', { page: '/c64/wizball/', key: 'clock:new' }, { ip: '192.0.2.1' }, 400],
+    ['a page in a deeper folder', { page: '/c64/wizball/reference/a.html', key: 'clock:new' }, { ip: '192.0.2.1' }, 400],
+    ['no key', { page: PAGE }, { ip: '192.0.2.1' }, 400],
+    ['a key with no reaction', { page: PAGE, key: 'clock' }, { ip: '192.0.2.1' }, 400],
+    ['a key with a space', { page: PAGE, key: 'clo ck:new' }, { ip: '192.0.2.1' }, 400],
+    ['not JSON', 'clock:new', { ip: '192.0.2.1' }, 400],
   ]) {
     assert.strictEqual((await press(body, opts)).status, status, why);
   }
-  assert.deepStrictEqual((await counts()).body.counts, { 'clock:new': 6 }, 'nothing refused was counted');
-
-  // one reader stops at the daily cap; another still counts
-  let added = 6;
-  while (added < DAILY) {
-    const n = Math.min(MAX_PRESS, DAILY - added);
-    assert.strictEqual((await press({ page: PAGE, key: 'clock:remember', n })).body.added, n);
-    added += n;
-  }
-  p = await press({ page: PAGE, key: 'clock:remember', n: 10 });
-  assert.deepStrictEqual(p.body, { count: DAILY - 6, added: 0 }, 'the cap holds');
-  p = await press({ page: PAGE, key: 'clock:remember', n: 10 }, { ip: '198.51.100.9' });
-  assert.strictEqual(p.body.added, 10, 'another reader is not capped by the first');
-  // the cap is a page's: the same reader can still react on another game
-  assert.strictEqual((await press({ page: '/c64/paradroid/discoveries.html', key: 'x:new', n: 3 })).body.added, 3);
+  assert.deepStrictEqual((await counts()).body.counts, { 'clock:new': 2, 'clock:wow': 1, 'remember:new': 1 }, 'nothing refused was counted');
 
   // nothing stored names the reader
   const stored = JSON.stringify([...objects.values()].flatMap(o => [...o.storage.m]));
-  assert.ok(!stored.includes('203.0.113.7') && !stored.includes('198.51.100.9'), 'no address is stored');
+  assert.ok(!stored.includes(A) && !stored.includes(B), 'no address is stored');
 
-  // a new day: the cap starts again, and the old day's tallies are gone
+  // a new day: the reader counts again, and only today's readers are kept
   const page = objects.get(PAGE);
-  const tallies = () => [...page.storage.m.keys()].filter(k => k.startsWith('u:'));
-  assert.strictEqual(tallies().length, 2);
-  for (let i = 0; i < 300; i++) page.storage.m.set('u:old' + i, 1);   // more than one delete() call's worth
+  const readers = () => [...page.storage.m.keys()].filter(k => k.startsWith('u:'));
+  assert.strictEqual(readers().length, 4);
+  for (let i = 0; i < 300; i++) page.storage.m.set('u:old' + i + ':x:new', 1);   // more than one delete() call's worth
   clock = new Date('2026-12-02T00:00:01Z');
-  assert.strictEqual((await press({ page: PAGE, key: 'clock:remember', n: 10 })).body.added, 10);
-  assert.strictEqual(tallies().length, 1, "only today's tally is kept");
+  assert.deepStrictEqual((await counts(PAGE, { origin: SITE })).body.mine, [], "yesterday's presses are not today's");
+  assert.deepStrictEqual((await press({ page: PAGE, key: 'clock:new' })).body, { count: 3, mine: true });
+  assert.deepStrictEqual((await press({ page: PAGE, key: 'clock:new' })).body, { count: 3, mine: true });
+  assert.strictEqual(readers().length, 1, "only today's readers are kept");
 
   // a page holds at most MAX_KEYS counts, so made-up keys cannot fill it
   const other = '/c64/uridium/discoveries.html';
   for (let i = 0; i < MAX_KEYS; i++) {
-    assert.strictEqual((await press({ page: other, key: `s${i}:new`, n: 1 }, { ip: 'ip' + i })).body.added, 1);
+    assert.deepStrictEqual((await press({ page: other, key: `s${i}:new` })).body, { count: 1, mine: true });
   }
-  assert.strictEqual((await press({ page: other, key: 'one-more:new', n: 1 })).body.added, 0);
-  assert.strictEqual((await press({ page: other, key: 's0:new', n: 1 })).body.added, 1, 'a count it has still grows');
+  assert.deepStrictEqual((await press({ page: other, key: 'one-more:new' })).body, { count: 0, mine: false });
+  assert.deepStrictEqual((await press({ page: other, key: 's0:new' }, { ip: B })).body, { count: 2, mine: true }, 'a count it has still grows');
 
   // the preflight a browser may send, and an address the Worker does not serve
   const pre = await W.default.fetch(new Request(`${api}/react`, { method: 'OPTIONS', headers: { Origin: SITE } }), env);
@@ -146,5 +156,5 @@ class Storage {
   assert.strictEqual(pre.headers.get('Access-Control-Allow-Origin'), SITE);
   assert.strictEqual((await W.default.fetch(new Request(`${api}/`), env)).status, 404);
 
-  console.log('OK - reactions Worker: counts presses from the site, refuses the rest, caps a reader a day, keeps no address');
+  console.log('OK - reactions Worker: counts each reader once a day, refuses presses from elsewhere, keeps no address');
 })().catch(e => { console.error('FAIL:', e && e.stack || e); process.exit(1); });
