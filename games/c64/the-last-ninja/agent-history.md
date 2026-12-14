@@ -181,3 +181,16 @@ that pictures do not overlap and every chapter opening is connected.
 The layout is for reading the connections; the original artwork retains
 its orientation. Browser checks cover selection, the chapter shortcut,
 zoom, scrolling and retaining all 135 pictures.
+
+
+## 14 December 2026 — the maintainer's sample
+
+The run was on GPT-6.2 Sol, which is not a proven model, so the
+listing needed the maintainer's check before Silver. Seed 1412 drew
+100 comments; one checker on Claude Opus 5.5 marked 10 wrong, and
+each finding held against the code. The run's own sample (seed 1124)
+had found none. Correcting the ten and every comment that repeated
+them changed 333 comments: the packed-sprite comments were rewritten
+from a decode of each sprite, and the pose-bank slots past each
+chapter's last descriptor were relabelled. The sample is over the
+mark, so the tier stays Bronze until a full audit and a new sample.

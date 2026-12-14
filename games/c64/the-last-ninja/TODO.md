@@ -19,7 +19,11 @@ ordinary playback reaching these tails remains unverified.
   test tools. The built site and the Node SID test passed. The browser
   runner stops on this host before opening a page because Playwright is
   absent.
-- The run’s independent sample found zero errors in 100 drawn
-  comments. The maintainer must draw a separate sample on a proven
-  model because GPT-6.2 Sol is outside the kit’s proven list. Record
-  that sample and any required audit in `game.json` before setting Silver.
+- Silver needs a full audit. The maintainer's sample (seed 1412, 100
+  comments, Claude Opus 5.5) found 10 wrong, over the mark of one in
+  30. Checkers on a proven model must audit every comment in all seven
+  listings and every claim in `facts.md`, then draw a new sample
+  (`kit/CHECKING.md`). The sample's errors were in details: callers
+  and paths, what a table's bytes are, and what a template says of
+  every record. Audit the template families by decoding their records,
+  as the packed-sprite comments now are.

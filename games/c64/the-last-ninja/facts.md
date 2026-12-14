@@ -244,6 +244,28 @@ The unweighted estimate was 0.0%, with a 95% Wilson interval of
 preceded the later annotations on the retained tables, game-state
 aliases and SID drivers. An audit of the full listing is recommended.
 
+Seed 1412 drew 100 of 8,717 comments across all seven listings for
+the maintainer's check, with eight template families drawn five at a
+time. A checker on Claude Opus 5.5 found 10 wrong, and each finding
+held when read against the code: 10.0%, with a 95% Wilson interval
+of 5.5–17.4%, or 9.5% weighted by stratum size. The checker may have
+missed some. Three were wrong in the main claim. Two pose-bank slots
+past each chapter's last descriptor were called poses, though no
+action names them and their bytes have no descriptor layout. The
+byte at `$B6AE` was called a block of initial values, though it is
+the high byte of each voice's note countdown. Seven were wrong in a
+detail. The packed-sprite comments credited every sprite with `$A0`
+escapes, which 23 of 192 use. The extra-actor and attack contact
+tests were said to skip attack and crouch families, where the
+families are the hit reaction `$24` and the forward somersault `$0C`.
+The reaction scripts from `$5D6C` were called the player's, though
+only the opponent path reaches them. The voice offsets' last byte
+was counted among the waveforms at `$B703`, and the Inner Sanctum's
+room-10 exception was missing from `$4D7E`. Correcting the ten and
+every comment that repeated them changed 333 comments in six
+listings. The sample is over the mark, so a full audit is needed
+before Silver.
+
 
 ## Interactive mechanics
 
