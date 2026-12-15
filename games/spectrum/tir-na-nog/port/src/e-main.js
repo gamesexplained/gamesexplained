@@ -11,7 +11,7 @@ const G = root.TNGroups = root.TNGroups || {};
 G.main = P => {
   const M = P.M, V = root.TNV;
   const FRAMES = 0x5C78, PASS_AT = 0xDF90;
-  P.CHECKPOINTS = [0xF48E, 0xF491, 0xF494, 0xF4A4, 0xF4A9, 0xF507, 0xF50A, 0xF50D, 0xF510];
+  P.CHECKPOINTS = [0xF48E, 0xF491, 0xF494, 0xF4A4, 0xF4A9, 0xF4AC, 0xF507, 0xF50A, 0xF50D, 0xF510, 0xF513];
   P.HALTS = [0x8F7E, 0x8FF9];
   P.PASS_AT = 0xF507;
 
@@ -113,6 +113,7 @@ G.main = P => {
         P.setw(0xF536, 0);
         if (P.w(V.X)) { yield { cp: 0xF4A4 }; P.resume_game({}); }
         else { yield { cp: 0xF4A9 }; P.new_game({}); }
+        yield { cp: 0xF4AC };
         P.wr(PASS_AT, P.irqByte(FRAMES));
       }
       for (;;) {
@@ -148,6 +149,7 @@ G.main = P => {
         P.sky_motion({});
         yield { cp: 0xF510 };
         P.hero_step({});
+        yield { cp: 0xF513 };
       }
     }
   });

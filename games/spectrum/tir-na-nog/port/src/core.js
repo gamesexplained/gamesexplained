@@ -19,8 +19,8 @@
 //   routine not yet written (in the tests only).
 // - A routine that polls the keys or the frame counter, or calls one that does, is a generator: it
 //   yields where time passes, as kit/spectrum/lockstep.js describes (a bare yield for each turn of
-//   a polling loop, { cp: a } at a checkpoint, { halt: true } after a HALT), and is called with
-//   yield*. P.GEN lists them.
+//   a polling loop, { cp: a } at a checkpoint, { halt: true, at } after a HALT, at the address
+//   past it), and is called with yield*. P.GEN lists them.
 // - The creatures' routines are named by the slots of the jump tables ($5E24, $6CFC, $7B0C,
 //   $891C, $DF82), each a JP: P.jump follows the JP, as the processor does.
 (function (root) {

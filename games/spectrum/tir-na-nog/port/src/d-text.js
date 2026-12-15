@@ -323,7 +323,7 @@ G.text = P => {
   // abandoned ($8FE6): the word, five seconds (250 frames), and the options again
   function* abandoned() {
     P.printInline(0x8FE9);
-    for (let i = 0; i < 250; i++) yield { halt: true };
+    for (let i = 0; i < 250; i++) yield { halt: true, at: 0x8FF9 };
   }
   // version_letter ($8FFF): asks for a letter, A to Z (either case), and keeps it in the file's
   // name ($8EB3)
@@ -342,7 +342,7 @@ G.text = P => {
     yield* key();
     let ok = after(yield* P.SA_BYTES(0x8EAF, 0x11, 0));
     if (ok === true) {
-      for (let i = 0; i < 40; i++) yield { halt: true };
+      for (let i = 0; i < 40; i++) yield { halt: true, at: 0x8F7E };
       ok = after(yield* P.SA_BYTES(P.w(0x8EAB), P.w(0x8EAD), 0xFF));
       if (ok === true) return;
     }

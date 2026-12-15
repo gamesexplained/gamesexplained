@@ -101,7 +101,8 @@ G.view = P => {
     // every second unit, the next column of scenery drawn off the edge it scrolls in from
     if (!(hl & 1)) a = P.draw_column({ hl: left ? 0xF608 : 0xF629, ix: left ? 0x5E5F : 0x5E7F }).a;
     hl = left ? P.stepLeft() : P.stepRight();
-    if (hl === 5 || hl === 0x1F6) a = P.cross_edge({}).a;
+    // the edges: the game subtracts 5 and then $1F6 from what that left, so the far edge is $1FB
+    if (hl === 5 || hl === 5 + 0x1F6) a = P.cross_edge({}).a;
     P.count('scroll');
     if (left) rrdChain(V.BUFFER, 0x880, a);
     else rldChain(V.BUFFER_END, 0x880, a);

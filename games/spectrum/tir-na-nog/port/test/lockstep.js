@@ -92,6 +92,14 @@ const SCENARIOS = {
     { after: 60, keys: ['SPACE'], frames: 5 }, { mark: 'options' },
     { after: 10, keys: ['2'], frames: 3 }, { mark: 'letter' }, { after: 5, keys: ['B'], frames: 3 },
     { mark: 'press' }, { after: 10, keys: ['SPACE'], frames: 8 }, { mark: 'options' }, { after: 10, keys: ['1'], frames: 3 }] },
+  // from the hand-over: 1 at the options, played on, then the game saved as T, played on,
+  // loaded back and played from there (test_play.js runs it on the page's memory)
+  handover: { passes: 400, maxFrames: 4000, steps: [
+    { after: 50, keys: ['1'], frames: 4 }, { pass: 120 },
+    ...OPTIONS, { after: 10, keys: ['2'], frames: 3 }, { mark: 'letter' }, { after: 5, keys: ['T'], frames: 3 },
+    { mark: 'press' }, { after: 10, keys: ['ENTER'], frames: 3 }, { mark: 'options' }, { after: 10, keys: ['1'], frames: 3 },
+    { pass: 200 }, ...OPTIONS, { after: 10, keys: ['3'], frames: 3 }, { mark: 'letter' }, { after: 5, keys: ['T'], frames: 3 },
+    { mark: 'options' }, { after: 10, keys: ['1'], frames: 3 }] },
   // 5 pauses until 5 is pressed again; 4 turns the walk-on on, and later off
   pause: { state: 'walk-00100', passes: 160, steps: [
     { pass: 10, keys: ['5'], frames: 4 }, { after: 30, keys: ['5'], frames: 4 }, { after: 10, keys: [], frames: 1 },
@@ -101,9 +109,9 @@ const SCENARIOS = {
 function run(o) {
   const TN = loadPort();
   const sc = o.scenario ? SCENARIOS[o.scenario] : null;
-  if (sc) o = Object.assign({ state: sc.state + '.json', passes: sc.passes }, ...Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => ({ [k]: v })));
+  if (sc) o = Object.assign({ state: sc.state ? sc.state + '.json' : undefined, passes: sc.passes }, ...Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => ({ [k]: v })));
   const boot = !o.state;
-  const m = boot ? lib.boot() : lib.restore(lib.readState(o.state));
+  const m = o.machine || (boot ? lib.boot() : lib.restore(lib.readState(o.state)));
   if (sc && sc.poke) sc.poke(m.ram);
   const steps = sc ? script(m, sc.steps, MARKS) : null;
   const saves = {};
