@@ -13,7 +13,7 @@ G.main = function (P) {
     0x381A,                                     // cold_start: irqs_off
     0x3840,                                     // defaults_set: karma_clear
     0x3849, 0x384C, 0x384F, 0x3852,             // game_restart: tune_start, screen_init, title_menu, game_setup
-    0x385E,                                     // area_enter: area_setup
+    0x385E, 0x3861,                             // area_enter: area_setup, and its return
     0x386D,                                     // main_loop: a pass starts
     0x387B, 0x3889, 0x388C, 0x3893, 0x3896,     // main_loop: figure_step, message_tick, chars_animate, area_check, keys_check
     0x38AC, 0x38B3, 0x38B8, 0x38C4, 0x38D6);    // game_over: karma_clear, screen_init, tune_start, hiscore_enter, karma_clear
@@ -65,6 +65,9 @@ G.main = function (P) {
   P.area_enter = function* () {
     if (M[0xAC] === 0xFF) return 'game_over';
     yield* P.cp(0x385E); P.area_setup({ a: M[0xAC] });
+    // area_setup turns interrupts on before it clears the frame count ($16); the frames the
+    // interrupt counts while it builds come in here, before the main loop reads the count
+    yield* P.cp(0x3861);
     if (M[0xDC]) M[0xAC] = 0xFF;
     return 'main_loop';
   };

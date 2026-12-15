@@ -35,11 +35,12 @@
 const G = root.SWGroups = root.SWGroups || {};
 // The routines that wait, or call one that does: the main program's flow, the title and its menu,
 // the pause and the waits for keys, the name entered for a high score, and the figures' steps,
-// since a script's turn (cmd_face) waits for raster line $B3.
+// since a script's turn (cmd_face) waits for raster line $B3, and a message (cmd_say, message_show),
+// whose colours are copied a byte to a checkpoint, as the interrupt's colour scroll may come between.
 const GEN = new Set(`
   main cold_start defaults_set game_restart area_enter main_loop game_over keys_check game_pause
   keys_released_wait title_menu frames3_wait title_irq_install screen_init hiscore_enter name_enter
-  figure_step command_call cmd_face
+  figure_step command_call cmd_face cmd_say message_show message_colours_save
 `.trim().split(/\s+/));
 const JUMP = function Jump(go) { this.go = go; };
 function makePort(M, io, opts = {}) {
