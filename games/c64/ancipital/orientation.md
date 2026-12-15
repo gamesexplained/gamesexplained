@@ -49,7 +49,8 @@ The listing is built from `work/entry.vsf`: it holds `$0800`-`$0817` as
   `$0318` = `$4045`, an `RTI` (RESTORE does nothing). The KERNAL's own
   vectors at `$FFFA`-`$FFFF` stay in force, so both go through the
   KERNAL's entry code.
-- One raster interrupt a frame, on line 1 (`$D012` = `$01`); CIA 1's timer
+- One raster interrupt a frame, on line 257 (`$D012` = `$01` with bit 7 of
+  `$D011` set), in the lower border; CIA 1's timer
   interrupt is turned off (`$DC0D` = `$7F`). The handler ends with a jump
   to the KERNAL's `$EA31`, which scans the keyboard and moves the jiffy
   clock.
