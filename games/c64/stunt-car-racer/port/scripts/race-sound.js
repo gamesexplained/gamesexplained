@@ -1,5 +1,5 @@
 'use strict';
-// The sound of a practice race on Little Ramp, for How it works (index.html, block sfx-race): the
+// The sound of a practice race on Little Ramp, for How it works (how-it-works.html, block sfx-race): the
 // Play tab's machine (page-machine.js) runs the game from the loader's hand-over through the main
 // menu, a name, Practise and Little Ramp, and drives a set way, as test_play.js's practice session
 // does. While it does, each call of the sound's routines is written down with the interrupt's

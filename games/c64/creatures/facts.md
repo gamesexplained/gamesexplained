@@ -328,7 +328,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_gallery.js` runs the engine's `animate_objects` and `object_colours` on a 6502 simulator beside the port for 3,000 frames of each script here and finds every frame and colour the same.
 - The cassette's own screen, recorded in VICE and drawn as the video chip draws it.
 
-### index.html
+### how-it-works.html
 
 - The page runs the game's own music player: its code and every tune's bytes, from the listings, on the kit's 6502 simulator, from the `cr-music` block, once a frame, through the site's model of the SID.
 - `test_music.js` calls the same code on the simulator directly and compares every write to the SID, frame by frame, for every tune: to its end, or for 20,000 frames where it repeats.

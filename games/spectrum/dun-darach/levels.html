@@ -1,0 +1,327 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dun Darach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mp-plan{display:block;width:100%;height:auto;border-radius:6px;cursor:pointer}
+.mp-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink-soft)}
+.mp-key i,.mp-kinds i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.mp-out{min-height:150px}
+.mp-out p{margin:0 0 8px;overflow:hidden}
+.mp-pic{float:left;margin:-6px 10px 0 0;background:#f1efea;border-radius:4px}
+.mp-kinds{border-collapse:collapse;font-size:14px;margin-top:22px}
+.mp-kinds td,.mp-kinds th{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--line-soft)}
+.mp-kinds td:last-child{text-align:right}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Gargoyle Games</p>
+  <h1>Dun Darach</h1>
+  <p class="sub">The whole city, drawn from the game's own tables: 49 stretches of street in eight districts, the 112 doors that open off them, and the 107 rooms behind.</p>
+</header>
+<main class="wrap">
+<section id="plan">
+  <p class="fig">01 · The city</p>
+  <h2 class="t">The city is a grid of streets in eight districts</h2>
+  <p class="lede">Every street is a straight line on a grid, and every door opens off one side of a street. Click a door to see the room behind it.</p>
+  <div class="plate">
+    <canvas id="mp-plan" class="mp-plan" width="1780" height="1500" role="img" aria-label="A plan of the city of Dun Darach: its districts, its streets with their names, and a mark for each door"></canvas>
+    <div class="mp-key" id="mp-key"></div>
+    <p class="cap">Drawn from <code>ew_streets</code> and <code>ns_streets</code>, the street names from <code>word_list</code>, the districts from <code>district_table</code>. North is at the top. Each door sits on the side of its street that the view shows it on, and a number beside it is the house number on its plate. The doors are the ones <code>draw_scenery_column</code> meets as it draws the view along every street, looking each way.</p>
+  </div>
+  <p>The castle in the north-east has eight short streets of its own, row a to row h, which no other street meets. They are reached only through doors. The game keeps a place in the city as two numbers: how far south it is, and how far east. A street running east and west is one south number with an east number for each end, and a street running north and south is the other way round.</p>
+</section>
+
+<section id="rooms">
+  <p class="fig">02 · The rooms</p>
+  <h2 class="t">Behind the doors are 107 rooms of twelve kinds</h2>
+  <p class="lede">Each room is one record in <code>room_graph</code>: its kind, what it sells, buys or shows, and its own doors, some of them locked until you carry a key.</p>
+  <div class="plate">
+    <div class="pick"><a class="step" id="mp-prev" aria-label="The room before">‹</a><select id="mp-room" aria-label="Room"></select><a class="step" id="mp-next" aria-label="The room after">›</a></div>
+    <div id="mp-out" class="mp-out" aria-live="polite"></div>
+    <p class="cap">A price is read the way the shop reads it: two bytes of binary-coded decimal, or, when the second byte is nought, one digit and a count of noughts. A key named on a door is a thing Cuchulainn must carry for the door to open.</p>
+  </div>
+  <table class="mp-kinds" id="mp-kinds"></table>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/spectrum.js"></script>
+<script type="application/json" id="mp-doors">[[1,700,1541,2,147,0],[2,911,1740,1,147,0],[3,965,860,1,149,0],[3,823,1340,3,149,0],[4,1420,1087,2,146,1],[5,1505,1180,3,146,2],[6,1580,1113,0,146,3],[7,1513,1020,1,146,4],[8,1340,775,0,146,1],[9,1340,1033,0,146,3],[10,1340,1411,0,146,5],[11,1340,1651,0,146,7],[12,1340,1993,0,146,9],[13,1340,1189,2,146,4],[14,1340,1429,2,146,6],[15,1340,1645,2,146,8],[16,1340,1989,2,146,10],[17,1500,1411,0,146,14],[18,1500,1345,2,146,12],[19,1109,700,3,146,1],[20,1251,1340,1,146,4],[21,1429,1340,3,146,1],[22,1411,1340,1,146,2],[23,1269,1500,3,146,26],[24,1251,1500,1,146,27],[25,1407,1500,3,146,28],[26,1415,1500,1,146,29],[27,1411,700,1,146,4],[28,1180,1407,2,146,2],[29,1180,1669,2,146,4],[30,1180,1823,0,146,5],[31,1820,1811,0,146,18],[32,1820,1971,0,146,20],[33,1980,1153,2,146,52],[34,1593,1900,1,146,32],[35,1585,1900,3,146,31],[36,1731,1900,1,146,34],[37,1727,1900,3,146,33],[38,1885,1900,3,146,35],[39,2127,1900,3,146,37],[40,1887,1100,3,146,42],[41,1980,1195,0,146,53],[41,1915,1100,1,146,41],[41,1820,1185,2,146,1],[41,1885,1260,3,146,15],[42,1500,771,0,146,79],[43,1660,795,0,146,81],[43,1575,700,1,146,6],[43,1500,765,2,146,80],[43,1565,860,3,146,66],[44,1407,860,3,146,64],[45,1411,860,1,146,65],[46,1571,860,1,146,67],[47,1091,700,1,146,2],[48,1411,1900,1,146,30],[49,2131,1420,1,146,15],[50,1980,1353,0,146,55],[51,1980,1491,0,146,57],[52,1980,1665,2,146,58],[53,1980,1811,0,146,59],[54,1980,1807,2,146,60],[55,1980,1301,2,148,0],[56,1820,1327,2,146,3],[57,1820,1175,0,146,2],[58,2060,1655,0,146,74],[59,2060,1337,2,146,71],[60,2060,1509,2,146,73],[61,2060,1805,2,146,75],[62,1913,1260,1,146,14],[63,1740,979,0,148,0],[64,1740,1173,0,146,2],[65,1660,935,0,146,83],[66,1660,1029,2,146,82],[68,589,2140,1,149,0],[69,589,2220,1,149,0],[70,609,2300,1,149,0],[71,609,2380,1,149,0],[72,599,2460,1,149,0],[73,599,2540,1,149,0],[74,589,2620,1,149,0],[75,579,2700,1,149,0],[76,591,2140,3,149,0],[80,1247,1740,3,146,12],[81,1421,1740,3,146,14],[82,2220,1673,0,146,82],[83,2220,1781,2,148,0],[84,2220,1473,2,147,0],[85,1909,1420,3,146,10],[86,1500,1993,0,146,38],[87,1500,1967,2,146,37],[88,1660,1971,0,146,58],[89,1660,1807,2,146,57],[90,1753,1740,1,146,21],[91,1913,1740,1,146,23],[92,2153,1740,1,146,25],[93,1905,1740,3,146,22],[94,2149,1740,3,146,24],[95,1020,819,0,148,0],[96,1020,607,2,146,29],[97,940,625,2,146,1],[98,940,789,2,146,3],[99,1180,633,0,146,85],[100,1180,767,2,146,86],[101,1113,540,1,146,59],[102,1820,1653,0,146,16],[103,1820,1805,2,146,19],[106,569,2140,1,149,0],[106,579,2140,1,149,0],[106,589,2300,1,149,0],[106,599,2140,1,149,0],[106,609,2140,1,149,0],[106,619,2140,1,149,0]]</script>
+<script>
+/* dd_city */
+// The city as the game's tables hold it, read from the listing's bytes: the street-name words, the
+// two street tables, the districts, the room graph, the item names and the item pictures.
+// A place is (x, y): x grows southwards and y eastwards.
+const DDCity = (() => {
+  const w = (ram, a) => ram[a] | ram[a + 1] << 8;
+  const str = (ram, a, n) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(ram[a + i]); return s; };
+  // find_word: word n of word_list, grouped by length at word_groups; the 9- and 10-letter words are
+  // copied at start-up from long_words, so they are read from there; a byte of $80 or more is a letter
+  function word(ram, n) {
+    if (n >= 0x80) return String.fromCharCode(n & 0x7F);
+    if (n === 0) return '';
+    if (n >= 110) return str(ram, 0x7A48 + 36 + 10 * (n - 110), 10);
+    if (n >= 104) return str(ram, 0x7A48 + 9 * (n - 104), 9);
+    let hl = 0x69D7, c = 0;
+    while (n >= ram[hl]) { hl += 3; c++; }
+    hl -= 3;
+    return str(ram, w(ram, hl + 1) + (n - ram[hl]) * c, c);
+  }
+  const name = (ram, a, b) => [word(ram, a), word(ram, b)].join(' ').trim();
+  function streets(ram) {
+    const out = [];
+    for (const [base, ew] of [[0x6BAE, true], [0x6CAC, false]]) {
+      for (let a = base; w(ram, a) !== 0xFFFF; a += 12)
+        out.push({ a, ew, cross: w(ram, a), from: w(ram, a + 2), to: w(ram, a + 4), name: name(ram, ram[a + 10], ram[a + 11]) });
+    }
+    return out;
+  }
+  function districts(ram) {
+    const out = [];
+    for (let a = 0x696B; ; a += 12) {
+      const r = [0, 1, 2, 3].map(i => w(ram, a + 2 * i));
+      if (r[2] === 0xFFFF) break;
+      out.push({ x1: r[0], y1: r[1], x2: r[2], y2: r[3], name: [name(ram, ram[a + 8], ram[a + 9]), name(ram, ram[a + 10], ram[a + 11])].filter(Boolean).join(' / ') });
+    }
+    return out;
+  }
+  function items(ram) {
+    const names = [];
+    let a = 0x76AE, cur = '';
+    while (names.length < 61) { const c = ram[a++]; if (c === 0x5E) { names.push(cur); cur = ''; } else cur += String.fromCharCode(c); }
+    return names;
+  }
+  // a price: two BCD bytes, or, when the second is nought, a digit and a count of noughts
+  function price(lo, hi) {
+    if (hi) return parseInt(hi.toString(16).padStart(2, '0') + lo.toString(16).padStart(2, '0'), 10);
+    return (lo & 15) * Math.pow(10, lo >> 4);
+  }
+  // room_graph: the records' lengths, kinds (high nibble), walls with doors (low nibble) and doors;
+  // door_list_offsets says where each kind's doors start
+  function rooms(ram) {
+    const out = [];
+    let ix = 0xB5C4;
+    for (let n = 0; n < 107; n++) {
+      const len = ram[ix], kind = ram[ix + 1] >> 4, walls = ram[ix + 1] & 15;
+      const r = { n, a: ix, kind, hdr: Array.from(ram.subarray(ix, ix + ram[0x85A0 + kind])), doors: [] };
+      let dp = ix + ram[0x85A0 + kind];
+      for (let b = 0; b < 4; b++) {
+        if (!(walls >> b & 1)) continue;
+        const t = ram[dp] & 15, size = t === 0 ? 7 : t === 1 ? 3 : 2;
+        const d = { wall: b, type: t, key: ram[dp + 1] };
+        if (t === 0) { d.x = w(ram, dp + 3); d.y = w(ram, dp + 5); }
+        if (t === 1) d.room = ram[dp + 2];
+        r.doors.push(d);
+        dp += size;
+      }
+      out.push(r);
+      ix += len;
+    }
+    return out;
+  }
+  // an item's picture: item_sprites gives its sprite; the sprite table's offsets are made addresses
+  // by adding $BF8E at start-up; height in character rows, width in bytes, lines one after another
+  function sprite(ram, s) {
+    const e = 0xBB8C + 4 * s;
+    return { a: (w(ram, e) + 0xBF8E) & 0xFFFF, h: (ram[e + 2] & 0x7F) * 8, wb: ram[e + 3] & 0x7F };
+  }
+  function drawSprite(ctx, ram, s, x0, y0, k, ink) {
+    const sp = sprite(ram, s);
+    ctx.fillStyle = ink;
+    for (let y = 0; y < sp.h; y++)
+      for (let b = 0; b < sp.wb; b++) {
+        const v = ram[sp.a + y * sp.wb + b];
+        for (let i = 0; i < 8; i++) if (v & (0x80 >> i)) ctx.fillRect(x0 + (b * 8 + i) * k, y0 + y * k, k, k);
+      }
+    return sp;
+  }
+  return { word, streets, districts, items, price, rooms, sprite, drawSprite, w };
+})();
+// end of dd_city
+
+(() => {
+  const $ = id => document.getElementById(id);
+  if (typeof Spectrum === 'undefined') { $('mp-out').textContent = 'The map is drawn by the site\'s shared scripts, which the built site serves.'; return; }
+  const DOORS = JSON.parse($('mp-doors').textContent).map(([room, x, y, hd, kind, num]) => ({ room, x, y, hd, kind, num }));
+  const KIND = ['passage', 'shop', 'buyer', 'house with a shelf', 'locked house', 'gaming house', 'hall with one shelf',
+    'gallery of four shelves', 'room with a text', 'bank', 'portal', 'room of the pearl'];
+  const COL = ['#8a8d93', '#1f5fa8', '#2a8a4a', '#c25a00', '#b0253a', '#7a3fb0', '#4a5bd6', '#d04a3a', '#55585f', '#a07800', '#00838a', '#000000'];
+  const STILL = { 95: 'dain', 83: 'teth', 79: 'loeg' };
+  const SIDE = ['the north side', 'the east side', 'the south side', 'the west side'];
+  Spectrum.load('listing.json').then(L => {
+    const ram = L.ram;
+    const S = DDCity.streets(ram), D = DDCity.districts(ram), R = DDCity.rooms(ram), IT = DDCity.items(ram);
+    const itemName = n => (IT[n & 0x7F] || '').split('+')[0] || 'a thing with no name';
+    // the whole name, its second line in quotes: the spell "show the lady!", the shield "midir"
+    const fullName = n => { const [a, b] = (IT[n & 0x7F] || '').split('+'); return a ? (b ? `${a} "${b}"` : a) : 'a thing with no name'; };
+    const streetAt = (x, y) => {
+      let best = null, bd = 1e9;
+      for (const s of S) {
+        const along = s.ew ? y : x, across = s.ew ? x : y;
+        const d = Math.abs(across - s.cross) + Math.max(0, s.from - along, along - s.to);
+        if (d < bd) { bd = d; best = s; }
+      }
+      return best;
+    };
+    const into = {};
+    for (const r of R) for (const d of r.doors) if (d.type === 1) (into[d.room] = into[d.room] || []).push(r.n);
+    const shown = DOORS.filter(d => !(d.x < 700 && d.y >= 2140));   // the castle rows' arches are left out
+
+    // the plan
+    const cv = $('mp-plan'), ctx = cv.getContext('2d');
+    const X0 = 500, Y0 = 480, K = 0.78;              // city units to canvas pixels
+    const px = y => (y - Y0) * K, py = x => (x - X0) * K;
+    let sel = null;
+    function draw() {
+      ctx.fillStyle = '#f6f3ea'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const tint = ['#e9dcc4', '#dfe6d4', '#d9e2ec', '#e6dbe8', '#efe3c8', '#e8d6d6', '#dfe9e6', '#e4e0d0'];
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      D.forEach((d, i) => {
+        if (d.x2 === 0xFFFF) return;
+        ctx.fillStyle = tint[i % tint.length];
+        ctx.fillRect(px(d.y1), py(d.x1), (d.y2 - d.y1) * K, (d.x2 - d.x1) * K);
+      });
+      ctx.lineCap = 'round';
+      for (const s of S) {
+        ctx.strokeStyle = '#b9b4a6'; ctx.lineWidth = 14;
+        ctx.beginPath();
+        if (s.ew) { ctx.moveTo(px(s.from), py(s.cross)); ctx.lineTo(px(s.to), py(s.cross)); }
+        else { ctx.moveTo(px(s.cross), py(s.from)); ctx.lineTo(px(s.cross), py(s.to)); }
+        ctx.stroke();
+      }
+      ctx.font = '600 17px "IBM Plex Mono", monospace'; ctx.fillStyle = '#3a3c40';
+      for (const s of S) {
+        const m = (s.from + s.to) / 2;
+        ctx.save();
+        if (s.ew) ctx.translate(px(m), py(s.cross)); else { ctx.translate(px(s.cross), py(m)); ctx.rotate(-Math.PI / 2); }
+        ctx.fillText(s.name, 0, 0);
+        ctx.restore();
+      }
+      // the districts' names over the streets, clear of the corner, on a halo of the plan's paper
+      ctx.font = '900 24px Lato, sans-serif'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+      D.forEach(d => {
+        if (d.x2 === 0xFFFF) return;
+        d.name.split(' / ').forEach((t, i) => {
+          const x = px(d.y1) + 22, y = py(d.x1) + 30 + i * 26;
+          ctx.strokeStyle = 'rgba(246,243,234,.9)'; ctx.lineWidth = 6; ctx.strokeText(t.toUpperCase(), x, y);
+          ctx.fillStyle = 'rgba(47,49,54,.5)'; ctx.fillText(t.toUpperCase(), x, y);
+        });
+      });
+      ctx.textAlign = 'center';
+      ctx.font = '600 15px "IBM Plex Mono", monospace';
+      for (const d of shown) {
+        const [dx, dy] = [[0, -13], [13, 0], [0, 13], [-13, 0]][d.hd];
+        const cx = px(d.y) + dx, cy = py(d.x) + dy;
+        ctx.fillStyle = COL[R[d.room].kind];
+        ctx.fillRect(cx - 6, cy - 6, 12, 12);
+        if (sel === d.room) { ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeRect(cx - 10, cy - 10, 20, 20); }
+        if (d.num) {
+          ctx.fillStyle = '#2f3136';
+          const [tx, ty] = [[0, -15], [17, 0], [0, 15], [-17, 0]][d.hd];
+          ctx.fillText(String(d.num), cx + tx, cy + ty);
+        }
+      }
+    }
+    cv.addEventListener('click', e => {
+      const b = cv.getBoundingClientRect(), mx = (e.clientX - b.left) * cv.width / b.width, my = (e.clientY - b.top) * cv.height / b.height;
+      let best = null, bd = 30;
+      for (const d of shown) {
+        const [dx, dy] = [[0, -13], [13, 0], [0, 13], [-13, 0]][d.hd];
+        const dd = Math.hypot(px(d.y) + dx - mx, py(d.x) + dy - my);
+        if (dd < bd) { bd = dd; best = d; }
+      }
+      if (best) { show(best.room); $('rooms').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    $('mp-key').innerHTML = KIND.map((k, i) => i ? `<span><i style="background:${COL[i]}"></i>${k}</span>` : '').join('');
+
+    // the rooms
+    const selEl = $('mp-room');
+    selEl.innerHTML = R.map(r => `<option value="${r.n}">Room ${r.n}: ${KIND[r.kind]}</option>`).join('');
+    function pic(n) {
+      const c = document.createElement('canvas'); c.width = 48; c.height = 48; c.className = 'mp-pic';
+      const sp = DDCity.sprite(ram, ram[0x7672 + (n & 0x7F) - 1]);
+      const k = Math.max(1, Math.min(3, Math.floor(44 / Math.max(sp.h, sp.wb * 8))));
+      DDCity.drawSprite(c.getContext('2d'), ram, ram[0x7672 + (n & 0x7F) - 1], (48 - sp.wb * 8 * k) / 2, (48 - sp.h * k) / 2, k, '#2f3136');
+      return c;
+    }
+    function show(n) {
+      sel = n; selEl.value = String(n); draw();
+      const r = R[n], h = r.hdr, out = $('mp-out');
+      out.innerHTML = '';
+      const p = (html) => { const e = document.createElement('p'); e.innerHTML = html; out.appendChild(e); return e; };
+      p(`<b>Room ${n}</b>, a ${KIND[r.kind]}.`);
+      const street = DOORS.filter(d => d.room === n);
+      for (const d of street) {
+        const s = streetAt(d.x, d.y);
+        p(`A door on ${SIDE[d.hd]} of ${s ? s.name : 'a street'}${d.num ? `, number ${d.num}` : ''}.`);
+      }
+      if (into[n]) p(`Reached from room${into[n].length > 1 ? 's' : ''} ${into[n].join(', ')}.`);
+      if (r.kind === 1 || r.kind === 2) {
+        const e = p(`${r.kind === 1 ? 'Sells' : 'Buys'} ${itemName(h[3])} for ${DDCity.price(h[4], h[5]).toLocaleString('en-GB')} iridi.`);
+        e.prepend(pic(h[3]));
+      }
+      if (r.kind === 8) {
+        let a = w(h[3], h[4]), t = '';
+        while (ram[a] !== 0x5E && t.length < 60) t += String.fromCharCode(ram[a++]);
+        p(t ? `The words on the screen: <q>${t.replace('+', ' / ')}</q>.` : 'Its line of text is empty.');
+      }
+      if (r.kind === 4) p(`Its far door opens when the three wheels show <q>${String.fromCharCode(h[6], h[7], h[8])}</q>. They start at <q>${String.fromCharCode(h[9], h[10], h[11])}</q>.`);
+      if (r.kind === 5) p('Two dice and a board: a minimum stake of 200, bet a at 2 to 1 on 2, 3, 4, 10, 11 and 12, bet b at evens on 5, 6, 8 and 9. <a href="discoveries.html#dice">Discoveries</a> has the dice.');
+      if (r.kind === 9) p('Drop money to put in 1,000 iridi at a time; pick up to take the whole balance out. <a href="how-it-works.html#bank">How it works</a> has the interest.');
+      if (r.kind === 10) p('Going through the far door costs 200 iridi.');
+      if (r.kind === 3) p('Leaving something on its shelf costs 50 iridi.');
+      if (r.kind === 11) p('The pearl cannot leave this room without the licence.');
+      if (r.kind === 7) p(`Its four shelves want the ${[6, 9, 12, 15].map((k) => fullName(h[k])).join(', the ')}. When all four are in place, the ${itemName(h[4])} appears.`);
+      if (r.kind === 6) p(`Its shelf wants the ${fullName(h[6])}${h[4] ? `, and turns it into the ${fullName(h[4])}` : ', and keeps it'}.`);
+      for (const d of r.doors) {
+        const key = d.key ? `, locked: it needs the ${fullName(d.key)}` : '';
+        if (d.type === 1) p(`A door to <a href="#rooms" data-room="${d.room}">room ${d.room}</a>${key}.`);
+        else if (d.type === 0 && d.x) { const s = streetAt(d.x, d.y); p(`A door out to ${s ? s.name : 'the city'}${key}.`); }
+        else if (d.type === 2 && d.key) p(`Its door to the street is locked: it needs the ${fullName(d.key)}.`);
+      }
+      if (STILL[n]) p(`${STILL[n]} stands here when the game starts.`);
+    }
+    const w = (lo, hi) => lo | hi << 8;
+    $('mp-out').addEventListener('click', e => { const a = e.target.closest('[data-room]'); if (a) { e.preventDefault(); show(+a.dataset.room); } });
+    selEl.addEventListener('change', () => show(+selEl.value));
+    $('mp-prev').addEventListener('click', () => show((sel + 106) % 107));
+    $('mp-next').addEventListener('click', () => show((sel + 1) % 107));
+    const count = {}; R.forEach(r => { count[r.kind] = (count[r.kind] || 0) + 1; });
+    $('mp-kinds').innerHTML = '<thead><tr><th>Kind</th><th>Rooms</th></tr></thead><tbody>' +
+      KIND.map((k, i) => `<tr><td><i style="background:${COL[i]}"></i>${k}</td><td>${count[i] || 0}</td></tr>`).join('') + '</tbody>';
+    const q = /[?&]room=(\d+)/.exec(location.search);
+    show(q ? Math.min(106, +q[1]) : 21);
+  });
+})();
+</script>

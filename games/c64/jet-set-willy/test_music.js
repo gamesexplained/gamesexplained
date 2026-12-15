@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's port of the two music players against the game's own. index.html's jswMusic block
+// Hold the page's port of the two music players against the game's own. how-it-works.html's jswMusic block
 // (createDriver) runs beside the title's player ($A0CD, $A139) and the in-game one ($2005, $2066) on the
 // kit's 6502 simulator, over the bytes of the committed listing. Each frame is the game's own music
 // code from its interrupt, $A821-$A831 or $3435-$3445, run with an RTS after it: every SID write of every
@@ -10,7 +10,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 const { createDriver } = g.run(page, 'jswMusic', 'createDriver');
 const L = g.listing(), image = L.ram;
 // The data as the page passes it: the title's voices $6C00-$7517, the in-game tune's $9C00-$9FA9.

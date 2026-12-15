@@ -20,3 +20,13 @@ Open questions are listed at the end of `features.md`.
   bytes to `round_to_paramset`'s span only because a data symbol's span
   runs to the next boundary or 64 bytes. Whether anything reads them is
   unknown. Cross-reference them and either name them or mark them unused.
+
+## Open from the Overview
+
+- On the cartridge, `red_rat_chase_axis` (`$FE01`–`$FE07`) is ROM, so the
+  `inc`/`dec` in `red_rat_chase_direction` (`$E24B`, `$E269`) are lost and
+  each red rat keeps its load-time axis; the disk copy studied here flips
+  them in RAM. The Overview's "The cartridge" section says so from the code.
+  Confirm it by running a cartridge image (`.crt`) of this build in VICE
+  beside the disk copy with the same input, and consider a Discoveries
+  entry once it is seen live.

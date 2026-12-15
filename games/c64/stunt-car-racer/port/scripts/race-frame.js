@@ -7,7 +7,7 @@
 // - the opponent: frames of the first race of a season, the opponent's car coming past.
 // The frames are carried as the Tracks tab carries its pictures: the first whole, among the bytes
 // the drawing reads, and each other only where it differs.
-// - How it works (index.html): sixteen frames of the practice race in a row, after the cockpit's.
+// - How it works (how-it-works.html): sixteen frames of the practice race in a row, after the cockpit's.
 //   node race-frame.js [out.json]          (default: print the sizes; with a file, write it)
 // make(SCRPage, data, cost, C64) is what build-graphics.js puts in the page and test_graphics.js
 // holds it to.
@@ -49,7 +49,7 @@ function make(SCRPage, data, cost, C64) {
   const sprites = {};
   for (const p of POINTERS) sprites[p.toString(16)] = b64(cockpit.mem.subarray(0x4000 + p * 64, 0x4000 + p * 64 + 63));
   const flame = Array.from(cockpit.mem.subarray(0xCF56, 0xCF68));
-  // two passes and more of the race, every frame, for How it works (index.html)
+  // two passes and more of the race, every frame, for How it works (how-it-works.html)
   const passes = [];
   for (let i = 0; i < PASS_FRAMES; i++) { const F = a.rt.runFrame(); passes.push(copy(F)); }
   // the opponent

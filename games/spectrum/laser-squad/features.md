@@ -15,7 +15,8 @@ Sources:
 - The Spectrum Games Database's inlay text, `https://sunsite2.icm.edu.pl/packages/sinclair/docs/game-database/L/LASERSQD.TXT`, read 3 November 2026 (AP costs, the weapon tables, scenarios 4 to 7)
 - Philippa Irving's review in Crash 59 (December 1988), `https://crashonline.org.uk/59/lasersquad.htm`, read 3 November 2026
 - Wikipedia, "Laser Squad", read 3 November 2026 (release history: the Blade release carries five scenarios)
-- Pavero's maps of all seven scenarios (2007, maps.speccy.cz), from Spectrum Computing: `reference/web-maps-all-scenarios.png`, `reference/web-map-paradise-valley.jpg`
+- Pavel Plíva's (Pavero's) map of all seven scenarios (2007, maps.speccy.cz), from Spectrum Computing: `reference/web-maps-all-scenarios.png`
+- Your Sinclair 83 (November 1992), Megamap, page 25, the hand-drawn map of Paradise Valley: `reference/web-map-paradise-valley.jpg`
 
 ## Features
 

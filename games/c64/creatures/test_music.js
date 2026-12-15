@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's music driver against the game's own code. index.html's cr-music block
+// Hold the page's music driver against the game's own code. how-it-works.html's cr-music block
 // (createDriver) runs Creatures' music player on the kit's 6502, handed in as sid.js hands it;
 // this runs the same player on the simulator itself over the same bytes, as the game starts a
 // tune (the hook operands music_set_hooks writes, then music_play) and plays it (music_frame once
@@ -10,7 +10,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 const { createDriver } = g.run(page, 'cr-music', 'createDriver');
 const mm = g.read(page).match(/const MUSIC = (\{.*?\});/);
 if (!mm) { console.error('no MUSIC data'); process.exit(1); }
