@@ -1,6 +1,6 @@
 'use strict';
 // Writes the How it works, Maps, Discoveries and Graphics tabs (games/spectrum/laser-squad/
-// index.html, levels.html, discoveries.html and graphics.html): each page's template
+// how-it-works.html, levels.html, discoveries.html and graphics.html): each page's template
 // (port/how.template.html, which Discoveries and Graphics share, and port/maps.template.html)
 // with, at <!-- standfirst --> and <!-- sections -->, the copy in its folder (how/, maps/, disc/,
 // graphics/), and at <!-- port -->, the port's
@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const script = (name, text) => '<script>\n/* port/' + name + ' */\n' + text.replace(/<\/script/gi, '<\\/script') + '</script>';
 const data = '<script type="application/json" id="ls-data">' + JSON.stringify(require('./pack-data.js').pack().state) + '</script>';
 const src = ['core.js'].concat(fs.readdirSync(path.join(ROOT, 'src')).filter(f => /^g-.*\.js$/.test(f)).sort());
-for (const [dir, out, tpl] of [['how', 'index.html', 'how'], ['maps', 'levels.html', 'maps'], ['disc', 'discoveries.html', 'how'], ['graphics', 'graphics.html', 'how']]) {
+for (const [dir, out, tpl] of [['how', 'how-it-works.html', 'how'], ['maps', 'levels.html', 'maps'], ['disc', 'discoveries.html', 'how'], ['graphics', 'graphics.html', 'how']]) {
   let html = fs.readFileSync(path.join(ROOT, tpl + '.template.html'), 'utf8');
   for (const f of ['standfirst', 'sections']) html = html.replace('<!-- ' + f + ' -->', () => fs.readFileSync(path.join(ROOT, dir, f + '.html'), 'utf8').trim());
   const own = path.join(ROOT, dir, 'page.js');
