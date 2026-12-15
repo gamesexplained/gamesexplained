@@ -1,5 +1,5 @@
 'use strict';
-// The spells table's pictures (the block loc-spells, index.html) against the game's own code, run on
+// The spells table's pictures (the block loc-spells, how-it-works.html) against the game's own code, run on
 // the kit's Z80 from the committed listings, in each of the three scenarios. For each of the 45
 // spells, cast_spell ($82D7) runs with the wizard's choices made for it, and the test notes what
 // reaches the screen, in order:
@@ -19,11 +19,11 @@ const { memory, call } = require('./port/test/game.js');
 const g = game(__dirname);
 g.sameBlock('loc-map');
 g.sameBlock('loc-gfx');
-const { LOCMap } = g.run('index.html', 'loc-map', 'LOCMap');
+const { LOCMap } = g.run('how-it-works.html', 'loc-map', 'LOCMap');
 globalThis.LOCMap = LOCMap;
-const { LOCGfx } = g.run('index.html', 'loc-gfx', 'LOCGfx');
+const { LOCGfx } = g.run('how-it-works.html', 'loc-gfx', 'LOCGfx');
 globalThis.LOCGfx = LOCGfx;
-const { LOCSpells } = g.run('index.html', 'loc-spells', 'LOCSpells');
+const { LOCSpells } = g.run('how-it-works.html', 'loc-spells', 'LOCSpells');
 
 const RET = (cpu, M) => { cpu.pc = M[cpu.sp] | M[(cpu.sp + 1) & 0xFFFF] << 8; cpu.sp = (cpu.sp + 2) & 0xFFFF; return true; };
 const STOP = cpu => { cpu.pc = 0; return true; };

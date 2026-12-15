@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's sound effects against the game's own code. index.html's cr-music block
+// Hold the page's sound effects against the game's own code. how-it-works.html's cr-music block
 // (createDriver) also runs the engine's sound effect routines on the kit's 6502, for each sound of
 // SFX: the pokes and calls that start it (sound_silence, sound_set_music_mode, then the requests
 // the game makes), the routines the game's frame runs for sound once a frame (sfx_play_pending
@@ -11,7 +11,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 const { createDriver } = g.run(page, 'cr-music', 'createDriver');
 const mm = g.read(page).match(/const SFX = (\{.*?\});/);
 if (!mm) { console.error('no SFX data'); process.exit(1); }

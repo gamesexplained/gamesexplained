@@ -173,6 +173,19 @@ extended colour mode.
   $382C sets only when $49 XOR $60 = $FE. $60 is never set and stays 0,
   so the test never passes (*live*: a watch on stores to $60 through a
   stretch of random play saw none).
+- The Wine Cellar (room 48): two of its six items, column 2 row 10 and
+  column 4 row 7 ($23C7, $23CB), can never be taken. Each sits in a
+  hollow of the left wall above a ledge, rows 11 and 8, columns 0-6. The
+  ledges are three cells (24 pixels) apart and a jump rises 20, so the
+  only way onto them is from the right, over the single floor cells in
+  columns 12 and 15 of rows 8 and 11. A jump carries Willy about five
+  columns: from column 15.0 he lands at 9.7 and falls, from 14.0 at 8.7,
+  and from 18.0 at 12.7, where he falls through, so he never stands on
+  the cells in column 12. *Live*, on the kit's C64 model running the
+  listing: `analyse_reach.js` from all 14 ways into the room, with its
+  guardians removed, found 697 places where Willy comes to rest and took
+  the other four items, never these two; with rows 8 and 11 under his
+  feet (heights 48 and 72) he stood only in columns 14-15 and 18-28.
 - The room-select cheat at $1BBC is switched off by an RTS ($60) in
   place of its first byte, $A5. With it restored, ↑ alone, then F, A, C,
   E, S, one at a time, turn the border white; two digits then choose a
@@ -267,6 +280,36 @@ colours ($D02A-$D02C), and the clearing loops at $2005, $2D13 and the
 title's $AA89 run on through the filter's cutoff, resonance and routing
 ($D415-$D417).
 
+## Against the Spectrum original
+
+Compared with Richard Dymond's disassembly of the Spectrum game,
+https://skoolkit.ca/disassemblies/jet_set_willy/ (read 15 December 2026).
+
+- Rooms 0-46 have the Spectrum's numbers, and rooms 47-59 are the
+  Spectrum's 48-60. The Spectrum never uses its room 47, and its Tree
+  Root's right exit points there; here Tree Root (46) has right exit 46.
+- A room's map ($20-$9F of its record) is the Spectrum room's 128 layout
+  bytes in the same order. The Wine Cellar matches the Spectrum's room
+  49 ($F100) byte for byte, and The Banyan Tree (30) and the Conservatory
+  Roof (43) match theirs except for one byte each, which holds the value
+  of Software Projects' official POKE: $E04C is 4 (POKE 56876,4; the
+  Spectrum has 8) and $ED67 is 0 (POKE 60231,0; the Spectrum has 12).
+- 80 items against the Spectrum's 83 (its item table, 173-255). All 80
+  are at the Spectrum's room, column and row. The three missing are
+  First Landing's (199, invisible and out of reach on the Spectrum; the
+  official POKE 42183,11 moves it to The Hall), the Swimming Pool's
+  (185, which the Spectrum collects by itself) and one of the two that
+  share a cell on The Beach (192 and 198).
+- Arrows: the Spectrum's The Attic has two, at pixel y 41 flying left
+  (213 before the official POKE 59901,82) and y 73 flying right, and We
+  Must Perform a Quirkafleeg one at y 66 flying right. Records 11, 12
+  and 7 ($242F, $2433, $241F) hold the same directions at rows 5, 9 and
+  8, and name room 99. The Attic has six guardians, on sprites 1-6, and
+  Quirkafleeg has a rope, on sprites 5-7; an arrow flies on sprite 6.
+- Tunes: the title plays the Moonlight Sonata, as the Spectrum's does;
+  in play this release plays Bach's first two-part Invention where the
+  Spectrum plays "If I Were a Rich Man".
+
 ## The listing's error rate
 
 The run's own sample, seed 20261016, drew 60 of the 781 comments in two
@@ -360,6 +403,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The swing is a port of `$16A2`, held against the game's code by `test_rooms.js`.
 
 ### index.html
+
+- Every score, date and quotation was read off the scanned page: Computer and Video Games 38, pages 38 and 45; Personal Computer Games 8 page 21, 13 page 23, 14 page 37 and 15 page 20; Sinclair User 33, pages 89, 90 and 92; Commodore User 15, page 69.
+- The table under "Where the history meets the code" rests on "Against the Spectrum original" above, and on the Discoveries and How it works checks below.
+- The Wine Cellar picture is drawn by `jswPicture` in `reference/jsw-rooms.js` from the listing, with the guardians at their starting places and rings drawn round the two items; its finding is the Wine Cellar entry under "Mechanics".
+
+### how-it-works.html
 
 - `test_music.js` holds the port against the game's own code on the kit's 6502 simulator: 11,652 frames of both tunes, every write to the chip the same.
 - The filter is on, with one 8580's cutoff, because the in-game tune's first voice depends on it: the model lets nothing of that voice through, where VICE's 8580 let it through about 19 dB down.

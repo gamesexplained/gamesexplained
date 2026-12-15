@@ -8,7 +8,7 @@ Tier: Silver. Coverage is 100 % over all fifteen parts, and the sample of
 
 ## For Gold
 
-- A human pass over `index.html`, section by section: rewrite or cut the
+- A human pass over each tab, section by section: rewrite or cut the
   agent's copy, expand what is interesting, add what it missed. Set
   `tier` to `silver-claimed` and `steward` to your GitHub login when the
   pass begins.

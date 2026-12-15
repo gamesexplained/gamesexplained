@@ -47,9 +47,11 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       await tap('Enter');
       await until((s) => s.M[FROZEN] === 0 && s.passes > help.passes, 4000, 'a key leaves the help');
 
-      // B: the body bomb costs a life
+      // B: the body bomb costs a life. The burst of noise and the death sweep come first, and the
+      // lives go down about 490 frames after the key, nearly 10 seconds at the game's speed, so the
+      // wait is longer than the others
       await tap('KeyB');
-      await until((s) => s.M[LIVES] === 8, 8000, 'the bomb costs a life');
+      await until((s) => s.M[LIVES] === 8, 30000, 'the bomb costs a life');
 
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
       await page.close();

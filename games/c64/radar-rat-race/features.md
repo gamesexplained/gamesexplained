@@ -49,7 +49,7 @@ rats (the chasers).
 | Sound effects for cheese, crash, level complete, Star Screen | **confirmed** — every cue mapped to its trigger (see the sound table in `facts.md`) |
 | Rounds add more red rats | **confirmed** — 3 → 7 across the 15-round table; red rats also get faster from round 8 |
 | Rounds add more cheese | **differs** — always 10 |
-| Black cats only delay | **differs**, **live** — in V.02 a cat kills the player (`player_collision_check`, `$F344`, treats cats and red rats identically); only red rats are delayed by cats. Placing the player on a cat during a SPEED RUN (red rats frozen elsewhere) cost a life and ended the SPEED RUN |
+| Black cats: bumping one costs a life (both manuals); a red rat that runs into one is only delayed (wiki) | **confirmed**, **live** — in V.02 a cat kills the player (`player_collision_check`, `$F344`, treats cats and red rats identically); only red rats are delayed by cats. Placing the player on a cat during a SPEED RUN (red rats frozen elsewhere) cost a life and ended the SPEED RUN |
 | Black cats hide behind corners | **confirmed** in effect — cats are never drawn on the radar, only in the 9×9-cell maze view |
 | Radar | **confirmed**, **live** — cheese as character blips; the player and red rats as hardware sprites 0–7 |
 

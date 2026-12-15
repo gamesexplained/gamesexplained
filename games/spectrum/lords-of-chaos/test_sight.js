@@ -1,5 +1,5 @@
 'use strict';
-// The page's lines of sight (the block loc-sight, index.html) against the game's own trace_line
+// The page's lines of sight (the block loc-sight, how-it-works.html) against the game's own trace_line
 // ($B416, flag 1: sight on the ground) and distance ($724D) run on the kit's Z80 from the committed
 // listings: 20,000 random pairs of squares in each scenario, and every pair from a few viewers,
 // compared on whether the line is blocked and on the distance in half squares.
@@ -8,7 +8,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { memory, call } = require('./port/test/game.js');
 const g = game(__dirname);
-const { LOCSight } = g.run('index.html', 'loc-sight', 'LOCSight');
+const { LOCSight } = g.run('how-it-works.html', 'loc-sight', 'LOCSight');
 
 let seed = 0x1234567;
 const rnd = n => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) % n; };
