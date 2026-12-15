@@ -720,9 +720,16 @@ def label_html(part, r):
     inside = sorted(a for a in labels if r["first"] <= a <= r["last"])
     if not inside:
         return ""
-    links = "".join('<a class="lbl" href="source-%s.html#%04X"><code>%s</code></a>' % (part, a, labels[a])
-                    for a in inside)
-    return '<div class="lbls%s">%s</div>' % (" many" if len(inside) > 4 else "", links)
+    links = ['<a class="lbl" href="source-%s.html#%04X"><code>%s</code></a>' % (part, a, labels[a])
+             for a in inside]
+    if len(links) <= SHOWN:
+        return '<div class="lbls">%s</div>' % "".join(links)
+    # a long list: the first few, then the rest behind a See all toggle
+    return ('<div class="lbls">%s</div><details class="lbls-all"><summary>See all %d names</summary>'
+            '<div class="lbls many">%s</div></details>' % ("".join(links[:SHOWN]), len(links), "".join(links[SHOWN:])))
+
+
+SHOWN = 4
 
 
 def address_html(part, r):
