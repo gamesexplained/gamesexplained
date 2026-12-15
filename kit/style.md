@@ -143,6 +143,11 @@ kind of compression.
 - Use the Oxford comma: a list of three or more items takes a comma before
   the final "and" or "or" ("the Doctor, a robot cat, and a mine"). The
   comma removes the doubt over whether the last two items are a pair.
+- A game scores points. A thing scores 500, is worth 500, or gives an
+  extra life; it never "pays" them or "pays out", because a reader hears
+  money changing hands. Keep "pay" for money and costs inside the game
+  (gold, credits, a shop, action points) and for people paid in the real
+  world.
 - No summary paragraph that restates the section.
 - Name the thing instead of "it" when the reader could mean two things.
   When a sentence opens with "it" ("It ...", "Once it is ..."), and the

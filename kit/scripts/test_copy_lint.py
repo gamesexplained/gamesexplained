@@ -90,6 +90,21 @@ class Rules(unittest.TestCase):
         self.fires("hype", "The renderer is elegant.")
         self.quiet("The renderer draws each row once.")
 
+    def test_pay(self):
+        self.fires("pay", "A star pays 500 points.")
+        self.fires("pay", "The bonus is paid when the chain stops growing.")
+        self.fires("pay", "A box that brings an extra life pays out twice.")
+        self.fires("pay", "The clock pays you in magazines.")
+        self.fires("pay", "The payout is worked out when the hero lands.")
+        self.quiet("A star scores 500 points.")
+        self.quiet("A shop pays half an item's price.")
+        self.quiet("The hero pays 20 gold to fill his life meter.")
+        self.quiet("Every step is paid for in action points.")
+        self.quiet("A trapped Slimer pays $300.")
+        self.quiet("Both sides will pay you in credits.")
+        self.quiet("Ocean's decision paid off.")
+        self.quiet("Taking the prize first scores 100 and leaves $06.")
+
     def test_length_is_not_a_rule(self):
         self.quiet(" ".join(["word"] * 60) + ".")
 
