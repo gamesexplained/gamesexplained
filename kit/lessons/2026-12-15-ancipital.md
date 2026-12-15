@@ -1,4 +1,4 @@
-## next · 2026-12-15 · Ancipital (Commodore 64) · air with Claude
+## 0.0.383 · 2026-12-15 · Ancipital (Commodore 64) · air with Claude
 
 - An outcome the game reaches with no input can still change from one
   load to the next. When the main program and the interrupt both take
