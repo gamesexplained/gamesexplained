@@ -1,5 +1,5 @@
 'use strict';
-// The map window the pages draw (the block loc-map, in index.html and levels.html) against the
+// The map window the pages draw (the block loc-map, in how-it-works.html and levels.html) against the
 // game's own draw_map ($A94C) run on the kit's Z80 from the committed listings: for each scenario,
 // 288 windows (every origin row, every fifth column, wrapping at 36), the cursor off, the screen's
 // 21 x 21 character cells compared byte for byte, pixels and attributes.
@@ -9,7 +9,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const { memory, call } = require('./port/test/game.js');
 const g = game(__dirname);
 g.sameBlock('loc-map');
-const { LOCMap } = g.run('index.html', 'loc-map', 'LOCMap');
+const { LOCMap } = g.run('how-it-works.html', 'loc-map', 'LOCMap');
 
 let fails = 0, cases = 0;
 const cells = [];

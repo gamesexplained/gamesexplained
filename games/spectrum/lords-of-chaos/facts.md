@@ -619,7 +619,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Each graphic stays for the time the game's sound after it takes, counted on the kit's Z80. draw_hit does not go through the table of things.
 - The two shapes as shapes (`$AD4E`) lists them, line and column offsets from the missile's place, and the seven styles in missile_styles (`$B60E`), eight bytes each. test_graphics.js plots each shape with the game's draw_shape (`$AD1D`) and compares the pixels. set_missile copies a style's eight bytes into place before the flight: the shape, how many pixels it moves a frame, how long its tail is, how far it reaches, its colour, its combat strength, whether it is magic, and its sound. draw_missile then steps along the line from the middle of the window and plots the shape at each place, keeping the last places in its tail and wiping the oldest.
 
-### index.html
+### how-it-works.html
 
 - Drawn by the page from the engine's character sets and the scenario's things, graphics and colour sets (`$A94C` draw_map, `$A7B6` draw_block). test_map.js runs the game's own draw_map on the kit's Z80 for 864 windows, every byte of the screen they cover.
 - Drawn from three play snapshots taken in ZEsarUX, with the creatures and objects in them, the window matches the emulator's screen with 0 pixels different.
@@ -627,6 +627,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The blow follows `$8645`; test_combat.js runs the game's code for every combat and defence from 0 to 255 with the random number fixed at each value it can take, and compares the damage with the page's.
 - A spell with nothing to leave shows its flight, the missile drawn in its colour. test_spells.js runs every spell's routine in the game's own code, in all three scenarios, and checks that it puts on the screen what this table says.
 - Played from the edges of the speaker that the page works out from each sound's eight bytes at `$C7B0`, timed as the game's loop at `$C856` takes them. test_sound.js runs the game's routine on the kit's Z80 for all sixteen and compares the time of every click.
+
+### index.html
+
+- The computer's routines: computer_turn (`$96EB`) to lies_here, which ends at `$A6FF`, 4,117 bytes. Called from outside the block only at computer_turn (from the turn loop, `$6144` and `$6174`), clear_plan (`$77A4`), find_in_wizard_list (`$77C6`), note_enemy (from see_entry, `$B3EA`) and add_to_wizard_list (`$8432`, `$8D99`); carries_type and lies_here are called only by computer_brew. debug_probe (`$96BA`) lies just before it.
+- The level check: start_game (`$6101`-`$610B`) compares byte 1 of the first wizard record (`$CEEB`, the level) with the scenario number (`$D03F`) in a one-player game and jumps to file_panel when they differ; a level of 0 (a random wizard, random_wizard `$C941`) skips it. game_over (`$8E2B`-`$8E4D`) adds one to `$CEEB` only in a game against the computer (`$D064`), with a score for player 1 (`$D05C`), player 1 the winner (`$FF05` = `$8D`) and a designed wizard.
+- The scenario files on the tapes, read from their bytes loaded at `$D003`: number (`$D03F`) 1 to 5; one player only (`$D048`) 0, 0, 1, 0, 1; portal turn (`$D040` plus a random number below `$D041`) 12 + 4, 20 + 5, 44 + 8, 26 + 4, 28 + 4; turns open (`$D042`) 12, 15, 10, 10, 15; escape bonus (`$D045`) 10, 10, 10, 5, 10; the computer's wizard (`$D0BD`) TORQUEMADA, ELBO SMOGG, RAGARIL, IBROX, HELIX. 4.GAM and 5.GAM are 12,285 bytes each, as load_scenario loads (`$2FFD`). 4.GAM's messages include WINKING TREE, 5.GAM's SHAZARDS TOMB and ENTOMBED DWARVES (decoded with LOCMap.text).
+- The Your Sinclair 52 cover tape's demo is one 41,536-byte block loaded at `$5DC0`, engine and scenario together; its computer wizard is MIGHTY ZOL (at `$BA10`).
+- Scenario 1's swamp `$32` cycles through graphics 159 to 163 by its frame table (LOCGfx.cycle); swamp `$33` has a count of `$FF` and stays still.
+- The whole computer turn runs with `$D066` set (computer_turn), which show_hit (`$798B`) and the sound routine (`$C851`) test before they draw or play anything.
 
 ### play.html
 
