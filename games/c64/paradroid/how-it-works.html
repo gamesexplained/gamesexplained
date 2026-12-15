@@ -132,7 +132,7 @@ a{color:var(--link)}
     <p class="cap">Drawn by the page from the listing: the plan found through <code>plan_ptrs</code>, unpacked into the map as <code>build_deck</code> does, each character in its own colour from the colour table (<code>colour_table</code>) and the deck's scheme (<code>colour_schemes</code>). Every deck is drawn on the <a href="levels.html">Maps tab</a>.</p>
   </div>
   <p>The plan is run-length packed: a byte with bit 7 set is a cell repeated as many times as the next byte says, and any other byte is one cell. The long corridors and empty space around a deck cost two bytes each, and the sixteen plans take 3,500 bytes for maps that unpack to 16 KB at <code>$8000</code>. Characters with bit 7 set are walls, which stop the player, the robots and line of sight alike.</p>
-  <p>Colour is a second table. Every character of the deck's set belongs to one of 16 groups (the high four bits of its entry in <code>colour_table</code>), and a deck's scheme, one of eight in <code>colour_schemes</code>, gives each group a colour. When the last robot on a deck is destroyed, the deck changes to scheme 7, the lights go out, and 500 points are paid (<code>update_droids</code>).</p>
+  <p>Colour is a second table. Every character of the deck's set belongs to one of 16 groups (the high four bits of its entry in <code>colour_table</code>), and a deck's scheme, one of eight in <code>colour_schemes</code>, gives each group a colour. When the last robot on a deck is destroyed, the deck changes to scheme 7, the lights go out, and the player scores 500 points (<code>update_droids</code>).</p>
 </section>
 
 <section id="robots">
@@ -179,7 +179,7 @@ a{color:var(--link)}
     <p class="cap">From <code>burn_masks</code>, <code>kill_points</code> and <code>ram_points</code>, by class. Seconds assume 16.5 passes a second, the pace of ordinary play; a busy deck runs slower.</p>
   </div>
   <p>Every 16 passes the alert routine (<code>alert_and_burn_out</code>) checks the pass count against the host's mask, and when it matches, the energy limit drops by one and the host's energy is held under it. A host whose energy reaches 0 burns out and leaves the 001 on its own with 7 points of energy (<code>burnt_out</code>). Taking a new host is the only way to stop the clock. The briefing says as much: "change the host robot often to prevent the device from burning out".</p>
-  <p>The same 16-pass tick runs the alert. Each robot destroyed adds its type to an alert count, which falls by one each tick, and its top two bits light the deck's alert panels green, yellow, amber or red. Each tick pays 0, 5, 10 or 25 points by that colour (<code>alert_points</code>), so a player who destroys big robots quickly is paid for keeping the alert up. Standing on an energiser gives a point of energy every fourth pass, up to the host's limit, and takes 5 points of score for each (<code>floor_cell</code>).</p>
+  <p>The same 16-pass tick runs the alert. Each robot destroyed adds its type to an alert count, which falls by one each tick, and its top two bits light the deck's alert panels green, yellow, amber or red. Each tick scores 0, 5, 10 or 25 points by that colour (<code>alert_points</code>), so a player who destroys big robots quickly is rewarded for keeping the alert up. Standing on an energiser gives a point of energy every fourth pass, up to the host's limit, and takes 5 points of score for each (<code>floor_cell</code>).</p>
 </section>
 
 <section id="transfer">
