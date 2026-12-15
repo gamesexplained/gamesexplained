@@ -29,7 +29,7 @@ G.scroll = function (P) {
   });
   // hide_edges ($7680): columns 0 and 31 of the screen's colours black on black, all 24 rows, so
   // that the column coming in and the one going out are never seen
-  P.def(0x7680, 'hide_edges', () => { for (let r = 0; r < 24; r++) { M[0x5800 + r * 32] = 0; M[0x581F + r * 32] = 0; } });
+  P.def(0x7680, 'hide_edges', () => { for (let r = 0; r < 24; r++) { P.wr(0x5800 + r * 32, 0); P.wr(0x581F + r * 32, 0); } });
 
   // tile_address ($882D): tile a's data, 144 bytes (4 rows of 4 characters, each its colour and
   // eight bytes) stored downwards from the level's base ($C4BC); the multiply by 4 is a byte's
@@ -161,7 +161,7 @@ G.scroll = function (P) {
       let e = M[ix], d = M[ix + 1];
       for (let k = 0; k < 8; k++) { M[d << 8 | e] = M[src]; src = (src & 0xFF00) | ((src + 1) & 255); d = (d + 1) & 255; }
       d = (M[ix + 3] + 0x20) & 255;
-      M[d << 8 | e] = M[src] & 0x7F;
+      P.wr(d << 8 | e, M[src] & 0x7F);
       d = (d + 6) & 255;
       M[d << 8 | e] = M[src] & 0x80 ? 0xFF : 0x00;
       src = (src & 0xFF00) | ((src + 1) & 255);
@@ -190,17 +190,19 @@ G.scroll = function (P) {
     setw(0x7A80, 0x5E00);
     M[0x7A82] = 0; M[0x7A83] = 0; M[0x7A9C] = 0; M[0x7A89] = 0;
     let hl = (col * 5 + w(0xC4BC)) & 0xFFFF;
-    const DRAW = [P.draw_sprite, P.draw_mirrored, P.draw_flipped, P.draw_both];
+    // each tile's drawer, by the top two bits, written into the CALL at $FF52
+    const DRAW = [0x8CFD, 0x8D65, 0x8DD3, 0x8E29];
     for (let c = 0; c < 32; c += 4) for (let b = 0; b < 20; b += 4) {
       const v = M[hl];
-      DRAW[v >> 6](b, c, 0x0404, P.tile_address(v & 0x3F));
+      setw(0xFF53, DRAW[v >> 6]);
+      P.callPlain(w(0xFF53), b, c, 0x0404, P.tile_address(v & 0x3F));
       hl = (hl + 1) & 0xFFFF;
     }
     setw(0x7A87, hl); setw(0x7A85, hl);
     for (let k = 0; k < 0x280; k++) {
-      const a = M[0x7800 + k];
+      const a = P.rd(0x7800 + k);
       if (a & 0x80) M[0x7E00 + k] = 0xFF;
-      M[0x7800 + k] = a & 0x7F;
+      P.wr(0x7800 + k, a & 0x7F);
     }
     P.set_sprite_clip(0x1F);
     P.draw_to_back();

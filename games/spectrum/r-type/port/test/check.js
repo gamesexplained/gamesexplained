@@ -11,7 +11,8 @@
 //   check({ addr: 0x8CFD, name: 'draw_sprite', call: (P, r) => P.draw_sprite(r.b, r.c, r.de, r.hl) });
 // Options: levels, seeds, frames, per (the most cases from each run), every, setup(c, rnd), show,
 // ignore (address ranges), stops ({ address: jump } where the game leaves by a jump the port throws),
-// readsR (the LD A,R instructions whose values the port's readR is handed, in order).
+// readsR (the LD A,R instructions whose values the port's readR is handed, in order), tstates (the
+// routine's T-states, which the port counts in P.T, compared too).
 const lib = require('./lib.js');
 const { loadPort } = require('./port.js');
 const RET = 0x5B00;     // a return address in the printer buffer, which the game never runs
@@ -94,7 +95,6 @@ function caseIO(c) {
     },
     out(port, v) { log.push(port.toString(16) + '=' + v.toString(16)); },
     irqByte: a => c.M[a], readR: () => c.regs.r, store: (a, v) => { c.M[a] = v; },
-    readAt: a => (a < 0x4000 ? lib.rom()[a] : c.M[a]),
   };
 }
 function runGame(c, addr, stops, readsR = []) {
@@ -118,9 +118,10 @@ function runGame(c, addr, stops, readsR = []) {
   const out = m.portOut.bind(m);
   m.portOut = (port, v) => { log.push(port.toString(16) + '=' + v.toString(16)); out(port, v); };
   m.cpu.iff1 = m.cpu.iff2 = 0;
+  const t0 = m.cpu.tstates;
   const done = m.runTStates(200000000) === false;
   if (!done) throw new Error('the game\'s routine at ' + lib.hex(addr) + ' did not return');
-  return { M, cpu: m.cpu, log, stopped, rs };
+  return { M, cpu: m.cpu, log, stopped, rs, t: m.cpu.tstates - t0 };
 }
 function check(o) {
   const addr = o.addr;
@@ -136,8 +137,11 @@ function check(o) {
     const rs = g.rs.slice();
     io.readR = () => (rs.length ? rs.shift() : 0);
     const PM = c.M.slice();
+    PM.set(lib.rom(), 0);   // the port's memory holds the ROM, as the page's holds its excerpt
+    io.irqByte = a => PM[a]; io.store = (a, v) => { PM[a] = v; };
     const P = loadPort(PM, io);
     let res, jumped = null;
+    const T0 = P.T;
     try {
       res = o.call(P, c.regs);
       if (res && typeof res.next === 'function') { let s; do { s = res.next(); } while (!s.done); res = s.value; }
@@ -153,6 +157,7 @@ function check(o) {
       if (g.M[a] !== PM[a]) diffs.push(lib.hex(a) + ' game ' + lib.hex(g.M[a], 2) + ' port ' + lib.hex(PM[a], 2));
     }
     if (g.stopped !== jumped) diffs.push('jump: game ' + g.stopped + ' port ' + jumped);
+    if (o.tstates && g.t !== P.T - T0) diffs.push('T-states: game ' + g.t + ' port ' + (P.T - T0));
     if (!o.noOut && g.log.join() !== io.log.join()) diffs.push('ULA writes: game ' + g.log.length + ' ' + g.log.slice(0, 6).join(' ') + ' port ' + io.log.length + ' ' + io.log.slice(0, 6).join(' '));
     if (o.outs && !g.stopped) {
       const outs = o.outs(g.cpu, res);

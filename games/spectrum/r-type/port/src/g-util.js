@@ -7,15 +7,15 @@ const G = root.RTGroups = root.RTGroups || {};
 G.util = function (P) {
   const M = P.M, w = P.w, setw = P.setw;
   // LDIR and LDDR as the processor does them, byte by byte (a count of 0 is 65,536)
-  P.ldir = (hl, de, bc) => { let n = bc || 0x10000; while (n--) { M[de] = M[hl]; hl = (hl + 1) & 0xFFFF; de = (de + 1) & 0xFFFF; } return { hl, de }; };
-  P.lddr = (hl, de, bc) => { let n = bc || 0x10000; while (n--) { M[de] = M[hl]; hl = (hl - 1) & 0xFFFF; de = (de - 1) & 0xFFFF; } return { hl, de }; };
+  P.ldir = (hl, de, bc) => { let n = bc || 0x10000; while (n--) { P.wr(de, P.rd(hl)); hl = (hl + 1) & 0xFFFF; de = (de + 1) & 0xFFFF; } return { hl, de }; };
+  P.lddr = (hl, de, bc) => { let n = bc || 0x10000; while (n--) { P.wr(de, P.rd(hl)); hl = (hl - 1) & 0xFFFF; de = (de - 1) & 0xFFFF; } return { hl, de }; };
 
   // ---- fills and waits
   // fill_zero ($FDEF) and fill_bytes ($FDF0): n bytes from a with 0 or v (LD (HL),A then LDIR)
   P.def(0xFDEF, 'fill_zero', (hl, bc) => P.fill_bytes(hl, bc, 0));
   // (both return where LDIR left hl and de)
   P.def(0xFDF0, 'fill_bytes', (hl, bc, a) => {
-    M[hl] = a;
+    P.wr(hl, a);
     P.N.clear += bc;
     return P.ldir(hl, (hl & 0xFF00) | ((hl + 1) & 255), (bc - 1) & 0xFFFF);
   });
@@ -108,13 +108,13 @@ G.util = function (P) {
     return { hl, z: (M[hl] & 0x3F) === 0x3F, a: M[hl] & 0x3F };
   });
   // random_byte ($C05D): the low five bits of the next byte along memory from the pointer at
-  // $7ACD that has any (the pointer starts at $0000: the ROM's bytes are the random numbers, and
-  // after them the screen's and everything else's)
+  // $7ACD that has any (the pointer starts at $0000 and is set back there when a boss is
+  // destroyed: the ROM's bytes, which P.M holds, are the random numbers)
   P.def(0xC05D, 'random_byte', () => {
     for (;;) {
       const hl = (w(0x7ACD) + 1) & 0xFFFF;
       setw(0x7ACD, hl);
-      const a = P.readAt(hl) & 0x1F;
+      const a = M[hl] & 0x1F;
       if (a) return a;
     }
   });

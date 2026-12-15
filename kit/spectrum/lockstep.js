@@ -121,6 +121,8 @@
 //   game reaches the LD A,R: R as its two opcode fetches leave it. On the page, outside the
 //   lockstep, the port's io gives readR a value of its own. An LD A,R inside an interrupt handler
 //   is named the same way: the port's handler, replayed, gets the values the game's handler loaded.
+//   An address is taken only while it holds LD A,R (ED 5F): a game that loads each level's code
+//   over the last names every level's, and another level's instruction there loads nothing.
 // - readsAt: the address of each instruction of the game's main program that reads one byte of RAM
 //   (or ROM) the port's memory may not hold the same: a random number generator that walks through
 //   all of memory reads the stack's bytes too, which are never compared and which a port does not
@@ -176,6 +178,7 @@ const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
 const LIST = 64;                                   // differing bytes kept per pass
 const ULA = 0xFE;                                  // the address a chip's difference is listed at
 const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+const isLdAR = (ram, a) => ram[a] === 0xED && ram[(a + 1) & 0xFFFF] === 0x5F;
 const R_KEY = -1;                                  // the refresh register's values, kept with irqBytes'
 // R as LD A,R loads it, from R before the instruction: its two opcode fetches each count R's low
 // seven bits on
@@ -419,7 +422,7 @@ class Lockstep {
       const prev = g.hooks[a];
       g.hooks[a] = q => {
         ints.close();
-        if (!ints.open.length) { if (!out.has(R_KEY)) out.set(R_KEY, []); out.get(R_KEY).push(rLoaded(cpu.r)); }
+        if (!ints.open.length && isLdAR(g.ram, a)) { if (!out.has(R_KEY)) out.set(R_KEY, []); out.get(R_KEY).push(rLoaded(cpu.r)); }
         return prev ? prev(q) : false;
       };
     }
@@ -477,6 +480,7 @@ class Lockstep {
       if (!Object.prototype.hasOwnProperty.call(s.hooks, a)) s.hooks[a] = prev;
       m.hooks[a] = q => {
         ints.close();
+        if (!isLdAR(m.ram, a)) return prev ? prev(q) : false;
         if (ls.irq === null && !ls.ib.list) { const L = ls.ib.live; if (!L.has(R_KEY)) L.set(R_KEY, []); L.get(R_KEY).push(rLoaded(cpu.r)); }
         else if (ls.irq !== null) (ls.irq.rs || (ls.irq.rs = [])).push(rLoaded(cpu.r));   // a handler's own
         return prev ? prev(q) : false;

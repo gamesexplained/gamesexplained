@@ -5,7 +5,9 @@
 // - P.M is the 64 KB the Z80 sees, read and written at the game's addresses, self-modified
 //   operands included (the shot lock at $95A5, the life-loss lock at $91F5, the sprite drawers'
 //   clip column, the Force's steps written as INC and DEC instructions). The level in play sits at
-//   $C4AE up, as the game's loader leaves it.
+//   $C4AE up, as the game's loader leaves it. Below $4000 it holds the ROM's bytes the game reads
+//   (its random numbers walk through them, the sound's noise plays them and an alien's path can
+//   point into them): the page holds an excerpt, the tests the whole ROM.
 // - P.io is the machine around the processor: in(port) (the keyboard on any even port, the
 //   Kempston joystick on port $1F), out(port, v) (the border and the beeper on port $FE),
 //   irqByte(a) for the bytes the frame's interrupt moves on under the main program (the frame
@@ -34,15 +36,24 @@ function makePort(M, io, opts = {}) {
   P.N = { char: 0, row: 0, cell: 0, scroll: 0, clear: 0 };
   P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
   P.readR = () => (IO.readR ? IO.readR() : 0);
-  P.readAt = a => (IO.readAt ? IO.readAt(a) : M[a]);
   P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };
   P.in = port => (IO.in ? IO.in(port) : 0xFF) & 255;
   P.out = (port, v) => { if (IO.out) IO.out(port, v & 255); };
   P.ints = on => { if (IO.ints) IO.ints(on); };
   P.w = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
   P.setw = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
-  P.fill = (a, n, v) => { for (let k = 0; k < n; k++) M[(a + k) & 0xFFFF] = v; };
-  P.copy = (s, d, n) => { for (let k = 0; k < n; k++) M[(d + k) & 0xFFFF] = M[(s + k) & 0xFFFF]; };
+  // The colours: the buffer at $7800-$7A7F, which the frame's interrupt colours stars in while the
+  // main program copies and shifts it, and the screen's at $5800-$5AFF, which the title's stripes
+  // paint from the interrupt. The main program reads the buffer through irqByte and writes both
+  // through store (kit/spectrum/lockstep.js: the game's own race, the interrupt landing between
+  // two of its reads); the interrupt's routines (P.inIrq) read and write M. Every block move and
+  // fill goes through rd and wr
+  const BUF = a => a >= 0x7800 && a < 0x7A80, COLOURS = a => (a >= 0x5800 && a < 0x5B00) || BUF(a);
+  P.inIrq = false;
+  P.rd = a => (!P.inIrq && BUF(a) ? P.irqByte(a) : M[a]);
+  P.wr = (a, v) => { if (!P.inIrq && COLOURS(a)) P.store(a, v); else M[a] = v & 255; };
+  P.fill = (a, n, v) => { for (let k = 0; k < n; k++) P.wr((a + k) & 0xFFFF, v); };
+  P.copy = (s, d, n) => { for (let k = 0; k < n; k++) P.wr((d + k) & 0xFFFF, P.rd((s + k) & 0xFFFF)); };
   // name a routine: its address, its function; a generator is listed in GEN
   P.def = (a, name, f) => {
     P[name] = f;

@@ -38,7 +38,7 @@ G.draw = function (P) {
   const markAndColour = (de, hl) => {
     M[de] = M[0x7A9C];
     const at = de - 0x0600;
-    M[at] = M[0x8EB1] ? M[0x8EB1] : M[hl];
+    P.wr(at, M[0x8EB1] ? M[0x8EB1] : M[hl]);
     return (((((de >> 8) - 6) & 3) << 3) + M[0x8EBF] & 255) << 8 | (de & 255);
   };
   P.def(0x8EA2, 'mark_and_colour', (de, hl) => markAndColour(de, hl));

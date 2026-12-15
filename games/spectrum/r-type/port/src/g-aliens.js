@@ -136,10 +136,10 @@ G.aliens = function (P) {
     },
     // the next step of the path, or at its end ($80 up) the next path of the type's record: a
     // zero high byte ends the alien, $FF starts the list again
-    // (DE can point into the ROM after a level's code has added a score, so the byte is read
-    // as the game read it)
+    // (DE can point into the ROM after a level's code has added a score: P.M holds the ROM's
+    // bytes the game reads)
     0x91A5: () => {
-      if (P.readAt(R.de()) < 0x80) { R.setde((R.de() + 1) & 0xFFFF); M[R.iy + 1] = R.e; M[R.iy + 2] = R.d; return 0x91DC; }
+      if (M[R.de()] < 0x80) { R.setde((R.de() + 1) & 0xFFFF); M[R.iy + 1] = R.e; M[R.iy + 2] = R.d; return 0x91DC; }
       return 0x91B3;
     },
     0x91AB: () => { M[R.iy + 1] = R.e; M[R.iy + 2] = R.d; return 0x91DC; },

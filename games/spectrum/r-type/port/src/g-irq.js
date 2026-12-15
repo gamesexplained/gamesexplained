@@ -10,14 +10,17 @@ G.irq = function (P) {
   // frame ($BE23): the frame counter ($7A8A) counts on, then each slot that is on counts down and
   // runs its routine when it reaches 0
   P.def(0xBE23, 'frame', () => {
-    M[0x7A8A] = (M[0x7A8A] + 1) & 255;
-    for (let s = 0xBE60, n = 5; n; n--, s += 5) {
-      if (!(M[s + 2] & 1)) continue;
-      M[s + 3] = (M[s + 3] - 1) & 255;
-      if (M[s + 3]) continue;
-      M[s + 3] = M[s + 4];
-      P.callPlain(P.w(s), s + 3);
-    }
+    P.inIrq = true;
+    try {
+      M[0x7A8A] = (M[0x7A8A] + 1) & 255;
+      for (let s = 0xBE60, n = 5; n; n--, s += 5) {
+        if (!(M[s + 2] & 1)) continue;
+        M[s + 3] = (M[s + 3] - 1) & 255;
+        if (M[s + 3]) continue;
+        M[s + 3] = M[s + 4];
+        P.callPlain(P.w(s), s + 3);
+      }
+    } finally { P.inIrq = false; }
   });
   // stars_on ($73BC) and stars_off ($73C2): slot 0's switch
   P.def(0x73BC, 'stars_on', () => { M[0xBE62] = 1; });
