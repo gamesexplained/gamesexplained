@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the witch's shop widget (index.html: cr-cpu, cr-shop, SHOP) against the game.
+// Hold the witch's shop widget (how-it-works.html: cr-cpu, cr-shop, SHOP) against the game.
 // 1. The page's 6502 (cr-cpu) against the kit's simulator, kit/cpu/cpu6502.js: random documented
 //    instructions from random states, with the registers, the flags, the cycles and the memory
 //    compared after each.
@@ -18,7 +18,7 @@
 const path = require('path'), crypto = require('crypto'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU, OPCODES } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 globalThis.atob = globalThis.atob || ((s) => Buffer.from(s, 'base64').toString('binary'));
 const { crCPU } = g.run(page, 'cr-cpu', 'crCPU');
 const { crShop } = g.run(page, 'cr-shop', 'crShop');
