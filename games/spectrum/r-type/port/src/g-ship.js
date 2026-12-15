@@ -122,8 +122,10 @@ G.ship = function (P) {
   // column c with a NOP in place of the RET at $8EDA, so that every character it cannot be drawn
   // over is noted as a hit
   const DRAWERS = [0x8CFD, 0x8DD3, 0x8D65, 0x8E29];
+  // (the sprite looked up by the routine whose address is at $9A1F: engine_sprite, or for one of
+  // level 4's aliens level_sprite)
   P.draw_noting = (a, b, c, kind) => {
-    const s = P.engine_sprite(a);
+    const s = P.callPlain(w(0x9A1F), a);
     M[0x8EDA] = 0;
     const r = P.callPlain(DRAWERS[kind], b, c, s.de, s.hl);
     M[0x8EDA] = 0xC9;

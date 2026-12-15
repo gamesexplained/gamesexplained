@@ -202,7 +202,8 @@ G.aliens = function (P) {
     M[iy + 8] &= 0x7F;
     if (M[iy] & 0x3F) { P.play_effect(0x0481); R.a = 1; R.zf = false; R.cf = false; return; }
     M[0x7ACF] = R.c; M[0x7AD0] = R.b;
-    P.explode_alien(R.de());
+    // the zero flag stays as add_score left it: set only for a score of nothing
+    R.zf = !(P.explode_alien(R.de()) & 255);
     R.cf = true;
   });
   // explode_alien ($A599): an explosion at ($7ACF) for the alien in IY, if one of the 20 is free,
@@ -212,6 +213,7 @@ G.aliens = function (P) {
     const s = P.explosion_slot();
     if (s.z) de = P.explosion_start(s.hl);
     P.add_score(de >> 8, de & 255);
+    return de;
   });
   // explosion_start ($A5B4): the explosion record at hl (noted at $7AD1) of the kind in the high
   // four bits of the type's record +2, with its sound, at ($7ACF); returns the score for the low
@@ -354,6 +356,38 @@ G.aliens = function (P) {
     M[(de & 0xFF00) | ((de + 2) & 255)] = 0x09;
     throw P.START_LIFE;
   });
+  // The levels' carriers drop their power-up the same way, each level with its own copy of the
+  // code: a carrier destroyed (its +0 cleared) leaves power-up l at its place in the first of the
+  // two power-up records free ($7AC1, else $7AC5) with its animation phase. back is where the
+  // level's code goes on (alive, when the carrier still lives); ret the return address its check
+  // pops into HL while it is alive.
+  P.drop_powerup = (l, back, ret, alive = back) => {
+    R.l = l;
+    if (M[R.iy]) { R.sethl(ret); return alive; }
+    const at = M[0x7AC1] ? 0x7AC5 : 0x7AC1;
+    M[at + 2] = R.c; M[at + 3] = R.b;
+    M[at] = l;
+    R.a = M[at + 1] = (M[0x7A89] - 1) & 7;
+    return back;
+  };
+  // boss_killed ($C19C): the level's boss is destroyed. The level is over ($7A8F), the scroll
+  // stopped ($7A8E), the boss's explosions start ($7AC9, $7ACA) walking from address 0 for their
+  // random places, their clearing of the map is skipped ($C138 aimed at a RET), the ship can no
+  // longer die or fire ($91F5 and $95A5 made RETs), the explosion records are emptied, and every
+  // filled place of the map becomes background ($FF)
+  P.def(0xC19C, 'boss_killed', () => {
+    M[0x7A8F] = 1; M[0x7AC9] = 1; M[0x7A8E] = 1;
+    M[0x7ACA] = 0x80;
+    setw(0xC138, 0xC1DF);
+    M[0x91F5] = 0xC9; M[0x95A5] = 0xC9;
+    setw(0x7ACD, 0); setw(0x7ACB, 0);
+    P.fill_zero(0x5FC1, 0x3C);
+    for (let a = 0x7E00; a < 0x8280; a++) if (M[a]) M[a] = 0xFF;
+  });
+  P.def(0xC1DF, 'nothing', () => {});
+  // what add_score ($C23F) leaves in DE after adding de: the digit's place from the right
+  // turned into an offset, or de itself for digit 0, which it ignores
+  P.de_after_score = de => ((de & 255) ? ((((de & 255) ^ 7) - 1) & 255) : de);
   // checkpoints ($C2D6): as the map column reaches one of the level's three checkpoints ($C4B1-
   // $C4B3), the start point moves there: eight columns back, with its attack table pointer
   P.def(0xC2D6, 'checkpoints', () => {
