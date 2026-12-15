@@ -24,7 +24,7 @@ G.actions = function (P) {
 
   // game_tick ($8121): the tick's work; see the file's head
   P.def(0x8121, 'game_tick', () => {
-    // day and night: FRAMES's bit 13 (about 164 seconds each); at each dawn the bank's interest, a
+    // day and night: FRAMES's bit 13 (about 164 seconds each); at each nightfall the bank's interest, a
     // hundredth of the balance, and the panel drawn again when there is a balance
     if (P.irqByte(0x5C79) & 0x20) M[0xB0D6] = 1;
     else if (M[0xB0D6]) {

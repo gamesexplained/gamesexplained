@@ -28,7 +28,7 @@ from reading the code in the snapshot named in `orientation.md`.
 | The view's two colour rows | $5E24 |
 | The view buffer | $5E68-$6907: 80 lines of 34 bytes (32 shown), drawn by `draw_view_column` and copied to the screen by `blit_play_area`. It ends at the byte before the game |
 | Locations, districts, the street-name words | `location_table` ($690B), `district_table` ($696B), `word_groups` ($69D7), `word_list` ($69F6), `long_words` ($7A48) |
-| The streets and their scenery | `ns_streets` ($6BAE, 21 segments), `ew_streets` ($6CAC, 28 segments), `scenery_ns_a` to `scenery_ew_b` ($6DFE-$7671), `scenery_macros` ($B2CE) |
+| The streets and their scenery | `ew_streets` ($6BAE, 21 segments), `ns_streets` ($6CAC, 28 segments), `scenery_ew_north` to `scenery_ns_west` ($6DFE-$7671), `scenery_macros` ($B2CE) |
 | The items | `item_sprites` ($7672), `item_names` ($76AE): 60 items |
 | Code | $7907-$B0D5, with tables among it |
 | The game's state, saved to tape | $B0D6-$BB81 (`save_block`): money, bank, carried things, the player's place, the room graph and the characters |
@@ -49,9 +49,14 @@ from reading the code in the snapshot named in `orientation.md`.
   five frames. A pass that draws the whole view again, on going through
   a door or turning the camera, took up to 2.2 million T-states, about
   30 frames.
-- Day and night: `day_flag` ($B0D6) follows bit 13 of FRAMES, so day and
-  night each last 8,192 frames, about 2 minutes 44 seconds. Each dawn
-  (`game_tick`), the bank adds its interest.
+- Day and night: `day_flag` ($B0D6) follows bit 13 of FRAMES, set by day
+  and clear by night, so day and night each last 8,192 frames, about 2
+  minutes 44 seconds. At each nightfall, as the flag clears
+  (`game_tick`), the bank adds its interest. The street torches
+  (`lamp_actor`) are out by day, drawn with the blank sprite $15, and by
+  night their flames flicker between sprites $A2 and $A3 a tick each.
+  Seen on the game itself: the same torch with bit 13 of FRAMES poked
+  set shows no flame.
 - Key 5 freezes the game in `main`: interrupts off until the key is
   released, pressed and released again. Key 6 returns to the options
   screen, key 4 switches the autorun.
@@ -91,13 +96,22 @@ he walks on.
   the flag.
 - A door's number is drawn into the door's sprite by `draw_door_number`;
   a street sign's name into the sign by `draw_street_sign`, in a
-  half-width font.
+  half-width font (sprite 213, two letters to a byte). As the tape holds
+  them, the sign (sprite 143) reads "great" and two letters, an R and a
+  letter that is a D or an O in that font, and the door's plate (sprite
+  146) reads 68. The street-name dictionary (`word_list` and the long
+  words at $7A48) has no "great", and the door table made for the Map tab
+  (112 street doors) has no 68.
 
 ## Mechanics
 
-- The city: 21 north-south and 28 east-west street segments, each with a
+- The city: 21 east-west and 28 north-south street segments, each with a
   scenery list for each side and two word numbers for its name. A name is
-  built from `word_list` by `build_sign_text`. Eight short east-west
+  built from `word_list` by `build_sign_text`. A place is (x, y), x growing
+  southwards and y eastwards: high gate is at x 700 and claw lane, the city's
+  south wall, at x 2220; west wall is at y 540 and east wall at y 2060, as on
+  the maps of the time. The view looks into the screen, north, east, south or
+  west, at one side of a street that runs across it. Eight short north-south
   segments in the castle, `row a` to `row h`, cross no other street, so
   only doors lead onto them.
 - Districts: `show_district` finds the rectangle of `district_table`
@@ -128,13 +142,14 @@ he walks on.
   Leaving unpaid: `exit_shop` keeps the player in ("locked") with the
   licence or platina, and lets him out with anything else, saying "stop
   thief!".
-- The yeoman: a character whose kind is in the table at $A630 catches a
-  player carrying unpaid goods. `caught_stealing` holds him 15 ticks
+- The yeoman is ryde, character number 2 (`draw_characters` tests +$0E at $A6D1, within 12 units): close
+  to the player while in one of the five states listed at $A630, he
+  catches a player carrying unpaid goods. `caught_stealing` holds him 15 ticks
   ("halt for the yeoman!"), then takes everything carried and all the
   money carried ("thievery is costly.."). Money in the bank is safe.
 - The bank: dropping (`drop`) moves 1,000 iridi a press from the money
   carried to `bank_balance` ($B0D7); picking up takes the whole balance
-  out. At each dawn `game_tick` adds the four BCD bytes from $B0D8 to the
+  out. At each nightfall `game_tick` adds the four BCD bytes from $B0D8 to the
   four from $B0D7: the balance moved one byte along, which is the
   balance divided by 100, so the interest is 1 % a day, rounded down.
   `bcd_add_capped` stops at 99,999,999.
@@ -184,7 +199,7 @@ he walks on.
   full" for a fourth.
 - Characters: each walks a route of waypoints through streets and rooms
   (`ai_next_waypoint`, `ai_plan_path`), greets the player once when near
-  ("good day", or "good evening" at night; bren "a map for a fur" or "a
+  ("good day" by day, "good evening" by night; bren "a map for a fur" or "a
   map for platinum"). Dain, teth and loeg start the game standing still
   in rooms 95, 83 and 79 (bit 6 of the flags, which `step_character`
   tests); `offer_exchange` clears the bit, so each walks off once he has
@@ -218,11 +233,11 @@ instruction:
 
 | Sound | Routine | DE, HL | Pitch | Length |
 |---|---|---|---|---|
-| a message | `show_message` | 5, $02BC | 600 Hz | 9.3 ms |
-| a district's name | `show_district` | 7, $015E | 1,153 Hz | 6.6 ms |
-| into a room | `enter_room` | 7, $0159 | 1,168 Hz | 6.5 ms |
-| picking up | `pick_up` | 5, $02EE | 561 Hz | 9.9 ms |
-| dropping, a bank deposit, a stake | `drop` | 5, $0190 | 1,019 Hz | 5.5 ms |
+| a message | `show_message` | 5, $02BC | 600 Hz | 8.3 ms |
+| a district's name | `show_district` | 7, $015E | 1,153 Hz | 6.1 ms |
+| into a room | `enter_room` | 7, $0159 | 1,168 Hz | 6.0 ms |
+| picking up | `pick_up` | 5, $02EE | 561 Hz | 8.9 ms |
+| dropping, a bank deposit, a stake | `drop` | 5, $0190 | 1,019 Hz | 4.9 ms |
 
 ## Cheats
 
@@ -248,6 +263,18 @@ of 2 in 60, so an audit of the whole listing is recommended.
 
 The port behind the Play tab corrected two comments before the sample:
 the direction of `bcd_subtract` and the address of `build_room_exits`.
+
+Building the Map and Graphics tabs, with the port's drawing code along
+every street and the game's own day and night, corrected twelve comments
+after the sample. The two street tables and their four scenery lists had
+north-south and east-west the wrong way round, and so did the location
+records' street lists and the player's two coordinates: the street names
+(the west wall at the smallest y, claw lane at the largest x) and the
+maps printed in 1985 put x southwards and y eastwards. `item_record` was
+said to return a price, when it returns the byte of `item_sprites` that
+the item is drawn with. `day_flag` and `lamp_actor` said the flag was set
+at night, when the greeting it picks is "good day" while it is set, so
+the bank's interest comes at nightfall and the torches burn by night.
 
 ## Live tests
 

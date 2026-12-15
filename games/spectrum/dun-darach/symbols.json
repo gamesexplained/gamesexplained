@@ -2239,37 +2239,37 @@
   },
   {
    "address": 27566,
-   "name": "ns_streets",
-   "type": "UserDefined",
-   "kind": "user"
-  },
-  {
-   "address": 27820,
    "name": "ew_streets",
    "type": "UserDefined",
    "kind": "user"
   },
   {
+   "address": 27820,
+   "name": "ns_streets",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 28158,
-   "name": "scenery_ns_a",
+   "name": "scenery_ew_north",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 28692,
-   "name": "scenery_ns_b",
+   "name": "scenery_ew_south",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 29251,
-   "name": "scenery_ew_a",
+   "name": "scenery_ns_east",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 29837,
-   "name": "scenery_ew_b",
+   "name": "scenery_ns_west",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -3915,7 +3915,7 @@
   {
    "address": 26891,
    "type": "line",
-   "text": "One 8-byte record for each of the 12 locations, location 1 first (location n at $6903+8n): the street list for walking north-south (+0) and for east-west (+2), the location's type (+4: 0 the city, 1-11 the kinds of building), the routine that decides whether the player may leave by a door (+5), and the view's colour attribute (+7). Location 1 is the city; 2-12 are the insides of buildings, which share the room street lists at $B1BE"
+   "text": "One 8-byte record for each of the 12 locations, location 1 first (location n at $6903+8n): the street list the view uses when looking north or south (+0: the east-west streets) and east or west (+2: the north-south streets), the location's type (+4: 0 the city, 1-11 the kinds of building), the routine that decides whether the player may leave by a door (+5), and the view's colour attribute (+7). Location 1 is the city; 2-12 are the insides of buildings, which share the room street lists at $B1BE"
   },
   {
    "address": 26987,
@@ -3935,32 +3935,32 @@
   {
    "address": 27566,
    "type": "line",
-   "text": "The city's north-south street segments: 12-byte records (the street's x, the y where it starts and where it ends, a scenery list for each side, and two word numbers for its name), ended by $FFFF. 21 segments"
+   "text": "The city's east-west street segments: 12-byte records (the street's x, which grows southwards; the y, which grows eastwards, where it starts and where it ends; the scenery list of the side seen looking north (+6) and of the side seen looking south (+8); and two word numbers for its name), ended by $FFFF. 21 segments"
   },
   {
    "address": 27820,
    "type": "line",
-   "text": "The city's east-west street segments, in the same 12-byte form as ns_streets (cross coordinate y, start and end x), ended by $FFFF. 28 segments; the last eight are short ones named row a to row h"
+   "text": "The city's north-south street segments, in the same 12-byte form as ew_streets (the street's y, its start and end x; +6 the side seen looking east, +8 the side seen looking west), ended by $FFFF. 28 segments; the last eight are short ones in the castle named row a to row h"
   },
   {
    "address": 28158,
    "type": "line",
-   "text": "The scenery of the north-south streets, first side: for each segment a byte list draw_scenery_column reads (gaps, shop fronts, doors, lamps, house numbers, macros from scenery_macros), ended by $FF"
+   "text": "The scenery of the east-west streets, the side seen looking north: for each segment a byte list draw_scenery_column reads (gaps, shop fronts, doors, lamps, house numbers, macros from scenery_macros), ended by $FF"
   },
   {
    "address": 28692,
    "type": "line",
-   "text": "The scenery of the north-south streets, other side, in the same form as scenery_ns_a"
+   "text": "The scenery of the east-west streets, the side seen looking south, in the same form as scenery_ew_north"
   },
   {
    "address": 29251,
    "type": "line",
-   "text": "The scenery of the east-west streets, first side, in the same form as scenery_ns_a"
+   "text": "The scenery of the north-south streets, the side seen looking east, in the same form as scenery_ew_north"
   },
   {
    "address": 29837,
    "type": "line",
-   "text": "The scenery of the east-west streets, other side, in the same form as scenery_ns_a"
+   "text": "The scenery of the north-south streets, the side seen looking west, in the same form as scenery_ew_north"
   },
   {
    "address": 30322,
@@ -4670,7 +4670,7 @@
   {
    "address": 36255,
    "type": "line",
-   "text": "another actor handler (shop sign? lamp?) colours attr buffer $5E24 cell, B0D6 night flag -> (ix+$0B) $15/$A2 toggles"
+   "text": "a torch in the street, kept while seen from the same heading and within the view: its cell of the attribute buffer ($5E24 on) given red ink; by day (day_flag set) sprite $15, which is blank, so the torch is out; by night the flame flickers between sprites $A2 and $A3 each tick (in a room it always flickers)"
   },
   {
    "address": 36372,
@@ -5315,7 +5315,7 @@
   {
    "address": 43234,
    "type": "line",
-   "text": "the first time (ix+$17) a character is close and no offer/caught state: message at row 5 col 10: map sellers (kind $0A) offer \"a map for a fur\" while bit 5 of the flags is set, \"a map for platinum\" when it is clear; others say \"good day\", or \"good evening\" at night (B0D6)"
+   "text": "the first time (ix+$17) a character is close and no offer/caught state: message at row 5 col 10: map sellers (kind $0A) offer \"a map for a fur\" while bit 5 of the flags is set, \"a map for platinum\" when it is clear; others say \"good day\" while day_flag is set, \"good evening\" while it is clear"
   },
   {
    "address": 43267,
@@ -5425,7 +5425,7 @@
   {
    "address": 44273,
    "type": "line",
-   "text": "A = item id: HL = 7672 + (id&$7F) - 1, the item's price/flags byte"
+   "text": "A = item id: HL = 7672 + (id&$7F) - 1, the item's byte in item_sprites: the sprite it is drawn with"
   },
   {
    "address": 44284,
@@ -5690,7 +5690,7 @@
   {
    "address": 45270,
    "type": "line",
-   "text": "Night: set while bit 13 of FRAMES is set, so day and night each last 8192 frames (about 2 minutes 44 seconds)"
+   "text": "Day: set while bit 13 of FRAMES is set, so day and night each last 8192 frames (about 2 minutes 44 seconds); the bank adds its interest as it clears, at nightfall"
   },
   {
    "address": 45271,
@@ -5820,12 +5820,12 @@
   {
    "address": 45402,
    "type": "line",
-   "text": "The player's x, east positive"
+   "text": "The player's x, which grows southwards (the city's streets run from about 536 in the north to 2224 in the south)"
   },
   {
    "address": 45404,
    "type": "line",
-   "text": "The player's y, north positive"
+   "text": "The player's y, which grows eastwards (about 536 in the west to 2224, and to 2700 in the castle)"
   },
   {
    "address": 45406,

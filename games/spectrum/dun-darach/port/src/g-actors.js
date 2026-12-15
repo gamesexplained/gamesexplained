@@ -102,8 +102,8 @@ G.actors = function (P) {
     P.draw_sprite_clipped(1, ix);
   });
   // lamp_actor ($8D9F): a lamp or sign in the street, kept while seen from the same heading and
-  // within the view: its square of colour lit red, its sprite at night ($15), flickering between
-  // two by day ($A2, $A3) or in a room
+  // within the view: its square of colour lit red, its sprite blank by day ($15), the flame flickering
+  // between two by night ($A2, $A3) or in a room
   P.def(0x8D9F, 'lamp_actor', ix => {
     const a = M[0xB160];
     if (a !== M[ix + 0x0A]) { M[ix + 2] = 0; return; }

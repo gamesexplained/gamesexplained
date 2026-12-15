@@ -45,7 +45,7 @@ Sources:
 | Iridi from gambling | live | `gaming_house`; a lockstep session started at the gaming house's door |
 | Iridi from selling at a profit | confirmed | buyers pay more than the shops charge: a relic 500 and 750, a gold bar 600 and 800 |
 | Iridi from stealing, very risky | confirmed | `exit_shop` lets most unpaid things out; `caught_stealing` takes everything |
-| Banking, at a reasonable rate of interest | confirmed | `game_tick` adds 1 % at each dawn; `bank_text` says "bank rate 1% per day" |
+| Banking, at a reasonable rate of interest | confirmed | `game_tick` adds 1 % at each nightfall; `bank_text` says "bank rate 1% per day" |
 | Buy: pick up the thing, offer money to the shopkeeper | live | `offer_countdown`, shop kind 1 |
 | Robbery | live | `pickpocket` |
 | Character notes on the card: loeg, skar (invisibility), teth (jailer), bren (mapmaker), dain, mhor, ryde (pilot who lost his charts), pita (jewels), kara, keli, kahn (pickpockets) | confirmed | the offer handlers: skar unseen until the spell, ryde takes the map "galicia is far", pita takes jewels, bren sells maps, kara, keli and kahn pick pockets |
