@@ -362,6 +362,11 @@ for (const lines of [40, 320]) {
   P.poll = function* () { const a = M[0xC001]; while (M[0xC001] !== ((a + 2) & 255)) yield; };
   const r = lockstep(P, { ignore: [0xC00A] }).run({ passes: 5 });
   check('polling past the game', !!r.diverged && r.diverged.port === 'poll' && r.diverged.game === ADDR.MAIN, true);
+  // the same loop counting T-states: it stops too, where it once ran for ever
+  const Q = port(), N = Q.M;
+  Q.poll = function* () { const a = N[0xC001]; while (N[0xC001] !== ((a + 2) & 255)) yield { tstates: 19 }; };
+  const r2 = lockstep(Q, { ignore: [0xC00A], maxFrames: 10 }).run({ passes: 5 });
+  check('polling past the game by T-states', !!r2.diverged && r2.diverged.port === 'poll' && r2.diverged.game === ADDR.MAIN, true);
 }
 
 // 8. The game's own code standing in for a routine and a handler, on the port's memory and keys.

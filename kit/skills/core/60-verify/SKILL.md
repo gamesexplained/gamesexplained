@@ -277,7 +277,10 @@ tested. Typical tests:
 
 - **Poke the variable, watch the screen.** Set the lives counter, the
   level number, the timer, and confirm the effect matches the claimed
-  meaning. Poke it before the code that reads it has run: a level
+  meaning. Test a flag in both of its states against something it
+  picks that a reader can see (a string, a picture, a sound), since a
+  flag named the wrong way round reads as right everywhere it is used.
+  Poke it before the code that reads it has run: a level
   number poked after the level was set up changes only what is read
   later, and the screen then mixes two levels. Where the game has its own
   way in (a level-select key, a continue feature), use it and poke only
