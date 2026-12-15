@@ -165,3 +165,24 @@ guardian cards with a count of forty; the records start at 38 frames.
 The three records of the face in Entrance to Hades share a card drawn as
 the room places them, and each card is drawn on its room's background
 colour, since the robot at frame $2A is black.
+
+## 15 December 2026: the Overview tab
+
+The page gains an Overview, `index.html`, and the old page moves to
+`how-it-works.html` with its section ids redirected, "The game" moving to
+the Overview. Its sources are the magazines of 1984 and 1985, read off
+the scans, Sinclair User's interview with Matthew Smith, Games That
+Weren't on Chris Lancaster's conversion, a 2012 interview with Shahid
+Ahmad, Aycock and Reinhard on the code card, and Richard Dymond's
+Spectrum disassembly, against which the rooms, items and arrows were
+compared byte by byte ("Against the Spectrum original" in `facts.md`).
+The Spectrum's four official POKEs are all in this release's data, or
+their item gone. A reader's letter in Personal Computer Games, February
+1985, said two Wine Cellar items cannot be reached on the 64; a search
+of every resting place in the room on the kit's C64 model,
+`analyse_reach.js`, agreed. The first search started Willy standing at
+each way in; a jump in from Tool Shed lands no lower than a standing
+start would, because a jump never ends below its take-off and a fall
+cannot be steered, and the ledges in question lie under the wall that
+such a jump crosses. Wikipedia's claim that the C64 plays Rondo alla
+Turca in some rooms does not match the code: the release has two tunes.
