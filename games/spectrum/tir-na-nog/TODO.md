@@ -2,3 +2,40 @@
 
 Current tier and what is missing for the next one. Coverage gaps from
 `coverage.py`. Article ideas.
+
+## Tier
+
+Working towards Platinum: coverage is 100 %, the media ledger has no open
+item, and the Play tab's port runs in lockstep with the game. Still to do
+in this run: the checker's sample (`60-verify`), the minisite, the reader
+review and the retrospective.
+
+## Shared with Dun Darach
+
+Dun Darach (Gargoyle Games, 1985) is built on this game's engine, and
+another run is analysing it. What this run found that is likely shared,
+for that run to check rather than work out again:
+
+- The groups of code each open with a jump table whose first entry jumps
+  to the start (`jt_view` $5E24, `jt_draw` $6CFC, `jt_c` $7B0C, `jt_d`
+  $891C, `jt_main` $DF82); the other groups call each other only through
+  these tables.
+- The scene is a 64-line play buffer 34 bytes wide, drawn a column at a
+  time from the world's lists and copied to the middle third of the screen
+  each pass; walking shifts it four pixels with RLD and RRD.
+- The shape table: 4 bytes a shape (offset from the bitmaps' start, height
+  in cells with bit 7, width in bytes with the facing in bit 7), and
+  `flip_shape` mirroring a bitmap in place when it is needed the other way.
+- The hero is drawn with a mask over a copy of what lies under him; the
+  OR at `hero_or` is changed by code.
+- `print_char` switches CHARS between the ROM's font and the game's for
+  each character; texts end with ^ and + starts a new line.
+- Save and load call SA-BYTES at $04C6 and enter LD-BYTES at $0562, past
+  its start.
+- The port's structure (`port/src`, one file per group, `port/test/lockstep.js`)
+  may serve as a starting point.
+
+## Ideas
+
+- Mark the hidden treasures' places on the Map tab.
+- A widget that types a scroll's text in the game's ogham strokes.
