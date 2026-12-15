@@ -35,7 +35,7 @@ if (!same(ranges, B.RANGES)) fail('the ranges are not the table at $42A9: ' + JS
 }
 // the odds the page quotes
 {
-  const { raceOdds } = g.run('index.html', 'race-odds', 'raceOdds');
+  const { raceOdds } = g.run('how-it-works.html', 'race-odds', 'raceOdds');
   const dd = 1 - raceOdds(120, 60).win, hf = 1 - raceOdds(120, 50).win;
   if (dd !== 1 / 512 || hf !== 0) fail('Dare Devil beats Hot Rod ' + dd + ' of the time and High Flyer ' + hf);
   else ok('Dare Devil beats Hot Rod once in 512 races and High Flyer never');
