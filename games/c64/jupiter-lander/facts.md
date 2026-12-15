@@ -454,7 +454,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Every pass shown here was replayed in the emulator with the game's control read redirected to this list of inputs; the positions matched to the byte, and the screen printed what the last step shows.
 
-### index.html
+### how-it-works.html
 
 - Run in this page against the decoded terrain and the sprite bitmap, not measured in the emulator.
 - The sideways landing of section 07, as the emulator printed it: a base of 127 whose tens digit is glyph `$3C`, because the printer expects one tens digit, times 2 in eight bits, 2540 on screen.
