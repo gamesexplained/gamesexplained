@@ -182,8 +182,8 @@
   independent prediction of the chosen script pointer and any call to
   the pickup routine. The test covered eight directions, four diagonal
   facings, six weapons, and boundary codes 0, 15, 16, 19 and 20.
-- A new press while stationary wrote crouch flags without starting a
-  pose script. While moving, a new press within one heading of the
+- A new press while stationary wrote a crouch pose number and a redraw
+  request without starting a pose script. While moving, a new press within one heading of the
   current facing chose the forward action. A wider turn checked for a
   pickup. With fire held, a changed heading started a four-tick wait.
   Boundary codes 16–19 sent the resulting input through the forward
@@ -192,8 +192,10 @@
 
 ## Contact ranges
 
-- `$7ECC` tests whether an active opponent is within the current
-  attack's X and Y ranges. Twenty-one attack classes supply
+- `$7ECC` tests whether the defender is within the current attack's
+  X and Y ranges. It returns 0 when no opponent is active, whichever
+  actor attacks, and when the defender is in the forward somersault
+  family `$0C`. Twenty-one attack classes supply
   inclusive lower and exclusive upper limits from four tables
   beginning at `$7E78`. The code then checks the target's guard.
   An independent calculation agreed with 13,824 calls using the
