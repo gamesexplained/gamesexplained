@@ -21,7 +21,8 @@ G['level-1'] = function (P) {
     if (M[0x7A89] & 7) return;
     R.c = (R.c - 1) & 255; M[R.iy + 3] = R.c;
   };
-  // the explosions drawn before the aliens ($8656) or after ($866B): the main loop's CALL $C40E
+  // the explosions drawn before the aliens ($8656), so that they cover them (a sprite is drawn only
+  // in cells the character map still has empty), or after ($866B): the main loop's CALL $C40E
   // written at one place and NOPs at the other
   const explosionsAt = (call, nops) => {
     M[call] = 0xCD; M[call + 1] = 0x0E; M[call + 2] = 0xC4;
@@ -42,11 +43,13 @@ G['level-1'] = function (P) {
   P.LEVELS[1] = {
     0xF3A5: () => (R.cf ? 0x9195 : 0x9168),
     0xF3AB: () => (R.cf ? 0x9195 : 0xF3AE),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xF3AE: () => (phase() ? 0x9168 : 0x916E),
     0xF3B9: () => (R.cf ? 0x9195 : 0xF3AE),
-    // the boss's parts: each destroyed takes a hit off the boss's explosion record and counts
-    // at $7DFA; at four the map goes on to column $73 and the attack table to $EC97
+    // the boss's parts: each destroyed has its explosion moved a column left (byte +1 of the
+    // explosion record just started, at ($7AD1), is its column) and counts at $7DFA; at four the
+    // map goes on to column $73 and the attack table to $EC97
     0xF3BE: () => {
       scroll();
       if (!R.cf) return 0x9168;
@@ -60,7 +63,7 @@ G['level-1'] = function (P) {
     },
     // the boss's heart: destroyed while the boss is right of the slot at $8555, it is marked 2;
     // left of it, the boss's death starts ($7DF9 = $1A, scoring 1,500, the explosions drawn
-    // before the aliens) and each pass an explosion goes off until $7DF9 counts down to the
+    // before the aliens, so that they cover the boss) and each pass an explosion goes off until $7DF9 counts down to the
     // alien's own number. Its sprite is three on from the path's.
     0xF3E3: () => {
       if (R.cf) {
@@ -93,8 +96,8 @@ G['level-1'] = function (P) {
     },
     // a part that gets in the way: every eighth pass a block of the map round it is cleared and
     // coloured, its characters marked as the boss's ($DC up), drawn straight to the screen, as
-    // sprite $45 when in line with the ship's nose and $44 else; destroyed, it takes a hit off
-    // the boss's explosion record
+    // sprite $45 when in line with the ship's nose and $44 else; destroyed, its explosion is
+    // moved a column left (byte +1 of the record at ($7AD1) is the explosion's column)
     0xF468: () => {
       if (R.cf) {
         P.clear_map_block(R.b, R.c, 0x0203);
@@ -118,7 +121,9 @@ G['level-1'] = function (P) {
       M[R.iy + 3] = R.c; M[R.iy + 4] = R.b;
       return 0x916F;
     },
-    // at its first step, a sound
+    // at its first step, a sound; the sound is marked as played by moving on the number of the
+    // alien's next path (IY+8, 1 to 2), so the alien skips its second path: types 9 and 21 run
+    // the path at $F219 three times where their records list it four times
     0xF4D8: () => {
       if (M[R.iy + 8] !== 1) return 0x9168;
       M[R.iy + 8]++;

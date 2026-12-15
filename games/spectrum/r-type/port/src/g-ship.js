@@ -304,8 +304,8 @@ G.ship = function (P) {
     for (let k = 0; k < n; k++) if (M[0x7AD8 + k] < 6) return P.collect(at);
   });
   // collect ($98BD): 400 points and the sound; the kind: 9 and 8 the bits below and above (8
-  // gives the lower one if the upper is there), 7 the homing missiles, 6 the speed-up flash and
-  // 600 more, any other a laser ($7ABD = kind - 2: 3 the reflecting, 4 the ring, 5 the counter-air)
+  // gives the lower one if the upper is there), 7 the homing missiles, 6 only a flash on the ship
+  // ($7A98 = $30, which appear_flash counts down; the ship's speed never changes) and 600 more, any other a laser ($7ABD = kind - 2: 3 the reflecting, 4 the ring, 5 the counter-air)
   // with the Force a level up (to 3), which is moved into the new level's record
   P.def(0x98BD, 'collect', at => {
     P.play_effect(0x0D83);

@@ -17,7 +17,8 @@ G['level-7'] = function (P) {
   P.LEVELS[7] = {
     0xF4EF: () => (R.cf ? 0x9195 : 0x9168),
     0xF4F5: () => (R.cf ? 0x9195 : 0xF4F8),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xF4F8: () => (phase() ? 0x9168 : 0x916E),
     0xF503: () => (R.cf ? 0x9195 : 0xF4F8),
     // every sixteenth pass, an alien from the entry at $F526 two columns to its left
@@ -36,11 +37,11 @@ G['level-7'] = function (P) {
       M[R.iy] = 0;
       if (M[0x7A84] >= 0x5D) return 0x9168;
       P.random_byte();
-      const at = w(0x7ACD);
-      M[0xF56F] = ((M[at] & 7) + 0xF9) & 255;
+      const v = P.readAt(w(0x7ACD));
+      M[0xF56F] = ((v & 7) + 0xF9) & 255;
       M[0xF56E] = M[R.iy + 3];
-      let a = (M[at] & 3) + 0x2A;
-      if (a === 0x2D) a = (M[at] & 0xC0) ? 0x2C : 0x2D;
+      let a = (v & 3) + 0x2A;
+      if (a === 0x2D) a = (v & 0xC0) ? 0x2C : 0x2D;
       M[0xF56D] = a;
       P.spawn_alien(0xF56D);
       return 0x9195;

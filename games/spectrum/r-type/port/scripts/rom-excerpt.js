@@ -18,7 +18,7 @@ const out = {
   rom: 'ZX Spectrum 48K ROM (© 1982 Sinclair Research Ltd)',
   source: '48.rom as ZEsarUX 13.0 and SkoolKit 10.2 ship it, sha1 ' + crypto.createHash('sha1').update(rom).digest('hex'),
   addresses: PIECES.map(([a, b, m]) => hex(a) + '-' + hex(b) + (m === 0xFF ? '' : ' (bits 3 and 4)')).join(', '),
-  why: 'An alien that has just scored follows a path from the address the score left behind, $00nn, which ends at the first byte of $80 or more; the random numbers walk from $0000 again after each boss. The noise effect plays bits 3 and 4 of the bytes from $0EFF and $1EFF downwards.',
+  why: 'An alien that has just scored follows a path from the address the score left behind, $00nn, which ends at the first byte of $80 or more; the random numbers walk from $0000 again after each boss (past $00FF the page gives numbers of its own). The noise effect plays bits 3 and 4 of the bytes from $0EFF and $1EFF downwards.',
   pieces: PIECES.map(([a, b, m]) => Object.assign({ from: a, bytes: Buffer.from(rom.subarray(a, b + 1).map(v => v & m)).toString('base64') }, m === 0xFF ? {} : { masked: m })),
 };
 fs.writeFileSync(path.join(lib.GAME, 'rom-excerpt.json'), JSON.stringify(out, null, 1) + '\n');

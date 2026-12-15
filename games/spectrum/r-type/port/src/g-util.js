@@ -77,7 +77,9 @@ G.util = function (P) {
       de = (de & 0xFF00 | (de & 255)) + 0x20 & 0xFFFF;
     }
   });
-  // colour_block ($C3F9): the same on the attribute buffer, with a
+  // colour_block ($C3F9): clear_map_block's work on the attribute buffer at $7800: a block l wide
+  // and h high from row b, column c set to the colour a (the byte at $C214 set to a and map_cell's
+  // page to $78, then put back to 0 and $7E)
   P.def(0xC3F9, 'colour_block', (b, c, hl, a) => {
     M[0xC214] = a; M[0xC0EB] = 0x78;
     P.clear_map_block(b, c, hl);
@@ -109,7 +111,8 @@ G.util = function (P) {
   });
   // random_byte ($C05D): the low five bits of the next byte along memory from the pointer at
   // $7ACD that has any (the pointer starts at $0000 and is set back there when a boss is
-  // destroyed: the ROM's bytes, which P.M holds, are the random numbers)
+  // destroyed, so the numbers come from the ROM's bytes from $0000 on; a dying boss's explosions
+  // take thousands of them, and nothing stops the walk at the ROM's end)
   P.def(0xC05D, 'random_byte', () => {
     for (;;) {
       const hl = (w(0x7ACD) + 1) & 0xFFFF;

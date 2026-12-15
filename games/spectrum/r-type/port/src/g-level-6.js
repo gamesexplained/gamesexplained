@@ -23,7 +23,8 @@ G['level-6'] = function (P) {
     0xE640: () => (R.cf ? 0x9195 : 0x9168),
     0xE643: () => 0x9168,
     0xE646: () => (R.cf ? 0x9195 : 0xE649),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xE649: () => (odd() ? 0x9168 : 0x916E),
     0xE654: () => (R.cf ? 0x9195 : 0xE649),
     // the alien with a second part on its left (its step's bit 0 cleared) or right (set)

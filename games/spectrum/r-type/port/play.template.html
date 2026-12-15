@@ -123,18 +123,22 @@ const W = 320, H = 256, BX = 32, BY = 32;
 let data = null, rt = null, running = false;
 
 // --- drawing: the frame the clock finished last, the screen as the beam reached the paper. While
-// a level comes from the tape the border shows the loader's stripes: the game's loader takes each
-// stripe's colour from the Z80's refresh register, so they change from one block of lines to the
-// next
+// a level comes from the tape the border shows the stripes the game's loader makes ($8FB3): red
+// and black on the tone that leads in to a block, blue and black on its data, each stripe an edge
+// on the tape (about nine lines of the beam on the tone, two to five on the data)
 const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
-let stripe = 1;
+const LEAD = 15;                                // of the 40 frames a block takes on the page
+let loadRun = 0, seed = 1;
 function draw(F) {
   F = F || (rt && rt.lastFrame());
   if (!F) return;
   const d = img.data, s = F.screen;
+  loadRun = F.loading ? loadRun + 1 : 0;
+  const lead = (loadRun - 1) % RTPage.LOAD < LEAD;
+  let on = 0, left = 0;
   for (let y = 0, o = 0; y < H; y++) {
-    if (F.loading && (y & 3) === 0) stripe = (stripe * 75 + 74) % 65537;
-    const b = RGB[F.loading ? stripe & 7 : F.border & 7];
+    if (F.loading && --left <= 0) { on ^= 1; seed = (seed * 75 + 74) % 65537; left = lead ? 9 : 2 + seed % 4; }
+    const b = RGB[F.loading ? (on ? (lead ? 2 : 1) : 0) : F.border & 7];
     for (let x = 0; x < W; x++, o += 4) { d[o] = b[0]; d[o + 1] = b[1]; d[o + 2] = b[2]; d[o + 3] = 255; }
   }
   for (let y = 0; y < 192; y++) {

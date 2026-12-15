@@ -101,8 +101,8 @@ G.draw = function (P) {
   P.def(0x8E85, 'level_sprite', a => sprite(a, P.w(0xC4BA)));
   P.def(0x8E8C, 'engine_sprite', a => { M[0x7A9C] = a; return sprite(a, 0xBC67); });
 
-  // note_hit ($8EDB): up to 14 hits a frame are noted at $7AD8 up (the count in $7A95) with what
-  // the cell at de held; a hit on an egg ($FA) also notes its column and row (c and b) in the list
+  // note_hit ($8EDB): up to 14 hits are noted at $7AD8 up (the count in $7A95), until
+  // hits_and_scores or clear_hit_records clears the list, with what the cell at de held; a hit on an egg ($FA) also notes its column and row (c and b) in the list
   // at $71E1 (the count in $71E0)
   P.def(0x8EDB, 'note_hit', (de, b, c) => {
     if (M[0x7A95] === 0x0E) return;

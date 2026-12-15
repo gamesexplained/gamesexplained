@@ -125,7 +125,8 @@ G.weapons = function (P) {
     P.missiles_fire();
   });
   // missiles_fire ($9C99): with the missiles collected, none out and $83ED run down, two
-  // missiles leave the ship, one up and one down
+  // missiles leave the ship: one from the row above it on the path at $7D82, whose first step
+  // moves it up a row, the other on the ship's own row on the path at $7D8D, which keeps its row
   P.def(0x9C99, 'missiles_fire', () => {
     if (M[0x7AA7] && !M[0x83ED] && !M[0x7AE7] && !M[0x7AED]) {
       M[0x83ED] = 0x20;
@@ -249,15 +250,16 @@ G.weapons = function (P) {
     if (!M[0x7AC0]) return end();
   });
 
-  // ---- the counter-air laser's bouncing shots: $83E5 and $83E9 (a step count, bit 7 going
-  // left; the column's limit; column; row), along the path of rows at $7DB1 (or $7DD6 going left),
-  // two rows apart, the lower one flipped; $63 ends the path
+  // ---- the counter-air laser's bouncing shots
+  // bounces ($9ED5): the two shots, $83E5 and $83E9 (four bytes each: a step count with bit 7 set
+  // going left, the column's limit, the column and the row), each moved along the path of rows at
+  // $7DB1 (or $7DD6 going left), two rows apart, the lower one flipped; $63 ends the path
   P.def(0x9ED5, 'bounces', () => {
     if (P.bounce(0x83E5) === 'out') return;
     if (P.bounce(0x83E9) === 'out') return;
     P.own_colours();
   });
-  // bounce ($9EE4). Its step ($9F6E) ends the shot at the path's end or past its column's limit,
+  // bounce ($9EE4): one shot moved a step. The step ($9F6E) ends the shot at the path's end or past its column's limit,
   // in sprites' own colours. Background ahead ends it too, but there the game clears the record's
   // second byte, the limit, in place of the first: the shot goes on one more step, and the return
   // taken off the stack is bounces' own, so the second shot is not moved in that pass ('out').

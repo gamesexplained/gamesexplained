@@ -25,7 +25,8 @@ G['level-2'] = function (P) {
   P.LEVELS[2] = {
     0xF4F3: () => (R.cf ? 0x9195 : 0x9168),
     0xF4F9: () => (R.cf ? 0x9195 : 0xF4FC),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xF4FC: () => (phase() ? 0x9168 : 0x916E),
     0xF507: () => (R.cf ? 0x9195 : 0xF4FC),
     // hit and still alive: drawn white ($47) as sprite $20 or $21 by the pass, noted at $7DFA
@@ -58,7 +59,8 @@ G['level-2'] = function (P) {
     },
     // a part of the boss: hit, it gives its hit points back ($3E); the core part (sprite $2C)
     // counts its hits at $7DF9 and at the sixteenth the boss is destroyed. Its first pass
-    // clears a block of the map for it.
+    // clears a block of the map for it, and marks that done by moving on the number of its next
+    // path (IY+8, 1 to 2), so it skips its second path.
     0xF566: () => {
       if (!R.zf) return 0xF57B;
       if (M[R.iy + 8] === 1) { M[R.iy + 8]++; R.sethl(0x0405); P.clear_map_block(R.b, R.c, 0x0405); }

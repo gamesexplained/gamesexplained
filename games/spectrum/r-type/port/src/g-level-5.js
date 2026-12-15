@@ -41,7 +41,8 @@ G['level-5'] = function (P) {
   P.LEVELS[5] = {
     0xE1E8: () => (R.cf ? 0x9195 : 0x9168),
     0xE1EE: () => (R.cf ? 0x9195 : 0xE1F1),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xE1F1: () => (phase() ? 0x9168 : 0x916E),
     0xE1FC: () => (R.cf ? 0x9195 : 0xE1F1),
     // destroyed, every alien of its group takes the next of eight records ($DD83 on, 15 bytes
@@ -186,8 +187,9 @@ G['level-5'] = function (P) {
     },
     0xE4FD: () => 0xE746,
     0xE500: () => { addSprite(3); return 0xE746; },
-    // at its second step it ends off the playfield; on it, it turns to whichever of two paths
-    // its routine number gives goes towards the ship
+    // once on its second path (IY+8, the number of its next path, is 2), it ends off the
+    // playfield; on it, it turns to whichever of two paths its routine number gives goes towards
+    // the ship
     0xE507: () => {
       if (M[R.iy + 8] !== 2) return 0xE706;
       const offC = R.c >= 0x28 && R.c < 0xF5, offB = R.b >= 0x1E && R.b < 0xF5;

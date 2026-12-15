@@ -10,14 +10,15 @@ G['level-8'] = function (P) {
   const M = P.M, w = P.w, setw = P.setw, R = P.R;
   const phase = () => M[0x7A89] & 1;
   const drop = l => P.drop_powerup(l, 0xF0B7, 0xF0EC);
-  // next_byte ($F11A): the byte after ($7ACD), which moves on (the ROM's bytes, held in P.M)
+  // next_byte ($F11A): the byte after ($7ACD), which moves on (the random walk through the ROM)
   const nextByte = () => { const hl = (w(0x7ACD) + 1) & 0xFFFF; setw(0x7ACD, hl); R.sethl(hl); return P.readAt(hl); };
   // the place along the map's scroll: $7A84 (the column of the map), $7A83 and $7A82
   const at = (c, b, a) => M[0x7A84] === c && M[0x7A83] === b && M[0x7A82] === a;
   P.LEVELS[8] = {
     0xEEEC: () => (R.cf ? 0x9195 : 0x9168),
     0xEEF2: () => (R.cf ? 0x9195 : 0xEEF5),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xEEF5: () => (phase() ? 0x9168 : 0x916E),
     0xEF00: () => (R.cf ? 0x9195 : 0xEEF5),
     // the boss's mouth: at map column $36 (with $7A82 and $7A83 at 0) the four aliens in slots
@@ -65,7 +66,8 @@ G['level-8'] = function (P) {
       M[0x8EB1] = ((a - 8) & 255) | 0x40;
       return 0x9168;
     },
-    // at its second step the stars go out and three sounds start; it flashes
+    // once on its second path (IY+8, the number of its next path, is 2) the stars go out and
+    // three sounds start, and IY+8 moves on to 3, so it skips its third path; it flashes
     0xEFF5: () => {
       if (M[R.iy + 8] === 2) {
         M[R.iy + 8]++;

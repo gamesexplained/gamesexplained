@@ -380,6 +380,11 @@
   },
   {
    "start": 62127,
+   "end": 62134,
+   "type": "Byte"
+  },
+  {
+   "start": 62135,
    "end": 62308,
    "type": "Byte"
   },
@@ -1427,12 +1432,17 @@
   {
    "address": 61527,
    "type": "line",
-   "text": "the paths: pairs of a sprite number and a move (bits 2-5 the move, bits 0-1 how the sprite is drawn); a move of $80 or more is the path's last step. paths of types 1-10, 12-43, 45-46"
+   "text": "the paths: pairs of a sprite number and a move (bits 2-5 the move, bits 0-1 how the sprite is drawn); a move of $80 or more is the path's last step. paths of types 1-3, 5-10, 12-33, 45-46"
   },
   {
    "address": 62127,
    "type": "line",
    "text": "4 steps that no record points at (sprites $15-$17), which run on into the path at $F2B7"
+  },
+  {
+   "address": 62135,
+   "type": "line",
+   "text": "more paths, to $F364, of types 4, 33-43"
   },
   {
    "address": 62309,
@@ -1457,7 +1467,7 @@
   {
    "address": 62382,
    "type": "line",
-   "text": "moved and drawn on odd passes only"
+   "text": "moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on even passes alien_draw draws it at the moved place without keeping it"
   },
   {
    "address": 62393,
@@ -1467,12 +1477,12 @@
   {
    "address": 62398,
    "type": "line",
-   "text": "moving routine 3: the boss's parts: each destroyed takes a hit off the boss's explosion record and counts at $7DFA; at four the map goes on to column $73 and the attack table to $EC97"
+   "text": "moving routine 3: the boss's parts: each destroyed has its explosion moved a column left (byte +1 of the explosion record just started, at ($7AD1), is its column) and counts at $7DFA; at four the map goes on to column $73 and the attack table to $EC97"
   },
   {
    "address": 62435,
    "type": "line",
-   "text": "moving routine 4: the boss's heart: destroyed while the boss is right of the slot at $8555, it is marked 2; left of it, the boss's death starts ($7DF9 = $1A, scoring 1,500, the explosions drawn before the aliens) and each pass an explosion goes off until $7DF9 counts down to the alien's own number. Its sprite is three on from the path's."
+   "text": "moving routine 4: the boss's heart: destroyed while the boss is right of the slot at $8555, it is marked 2; left of it, the boss's death starts ($7DF9 = $1A, scoring 1,500, the explosions drawn before the aliens, so that they cover the boss) and each pass an explosion goes off until $7DF9 counts down to the alien's own number. Its sprite is three on from the path's."
   },
   {
    "address": 62472,
@@ -1482,7 +1492,7 @@
   {
    "address": 62487,
    "type": "line",
-   "text": "while slot 24 still has a path ($85D8), the alien moves a column left every eighth pass, with the scroll; then moved and drawn on odd passes only ($F3AE)"
+   "text": "while slot 24 still has a path ($85D8), the alien moves a column left every eighth pass, with the scroll; then moved every other pass and drawn every pass ($F3AE)"
   },
   {
    "address": 62507,
@@ -1492,17 +1502,17 @@
   {
    "address": 62509,
    "type": "line",
-   "text": "the boss's death starts: $7DF9 set to $1A, the heart's hit points to $3F, the explosions drawn before the aliens and 1,500 points, then the dying ($F447)"
+   "text": "the boss's death starts: $7DF9 set to $1A, the heart's hit points to $3F, the explosions drawn before the aliens (so that they cover the boss) and 1,500 points, then the dying ($F447)"
   },
   {
    "address": 62568,
    "type": "line",
-   "text": "moving routine 6: a part that gets in the way: every eighth pass a block of the map round it is cleared and coloured, its characters marked as the boss's ($DC up), drawn straight to the screen, as sprite $45 when in line with the ship's nose and $44 else; destroyed, it takes a hit off the boss's explosion record"
+   "text": "moving routine 6: a part that gets in the way: every eighth pass a block of the map round it is cleared and coloured, its characters marked as the boss's ($DC up), drawn straight to the screen, as sprite $45 when in line with the ship's nose and $44 else; destroyed, its explosion is moved a column left (byte +1 of the record at ($7AD1) is the explosion's column)"
   },
   {
    "address": 62680,
    "type": "line",
-   "text": "moving routine 7: at its first step, a sound"
+   "text": "moving routine 7: at its first step, a sound; the sound is marked as played by moving on the number of the alien's next path (IY+8, 1 to 2), so the alien skips its second path: types 9 and 21 run the path at $F219 three times where their records list it four times"
   },
   {
    "address": 62700,
@@ -1617,7 +1627,7 @@
   {
    "address": 63347,
    "type": "line",
-   "text": "after-routine 14: a power-up carrier: destroyed, it leaves power-up kind 6 where it was: the speed-up"
+   "text": "after-routine 14: a power-up carrier: destroyed, it leaves power-up kind 6 where it was: a flash on the ship and 600 points (the ship's speed never changes)"
   },
   {
    "address": 63351,
@@ -1632,7 +1642,7 @@
   {
    "address": 63402,
    "type": "line",
-   "text": "the explosions drawn before the aliens, so that the aliens cover them: the main loop's CALL $C40E (run_explosions) written at $8656 and three zero bytes (NOPs) over the one at $866B"
+   "text": "the explosions drawn before the aliens, so that they cover the aliens (a sprite is drawn only in cells the character map still has empty, test_char_free): the main loop's CALL $C40E (run_explosions) written at $8656 and three zero bytes (NOPs) over the one at $866B"
   },
   {
    "address": 63411,

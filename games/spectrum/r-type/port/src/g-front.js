@@ -322,8 +322,8 @@ G.front = function (P) {
     P.play_effect(0x1B81); P.play_effect(0x1A81);
     yield* message(0x70BD, 9);
   });
-  // continue_game ($8BE8): the screen cleared in cyan on black, the texts, and a count from 10
-  // down: each number drawn large from the font at $7B60, with a sound, for 80 frames, row 19's
+  // continue_game ($8BE8): the screen cleared in cyan on black, the texts, and a count from 9
+  // down to 0: each digit drawn large by big_digit, with a sound, for 80 frames, row 19's
   // colours cycling; fire (read_controls bit 4) continues (true)
   P.def(0x8BE8, 'continue_game', function* () {
     P.fill_bytes(0x5800, 0x0300, 0x45);
@@ -349,8 +349,9 @@ G.front = function (P) {
     } while (b);
     return false;
   });
-  // big_digit ($8C5C): digit b of the font at $7B60, eight rows from row 8, each bit a character
-  // ($7AFB set, $7AFC clear) from column 11 to 18
+  // big_digit ($8C5C): the font's character at $7B60 + 8b, which is the digit b - 1 ('0' is at
+  // $7B68), eight rows from row 8, each bit a character ($7AFB set, $7AFC clear) from column 11
+  // to 18
   P.def(0x8C5C, 'big_digit', b0 => {
     let hl = (0x7B60 + ((b0 << 3) & 255)) & 0xFFFF;
     for (let b = 8; b < 0x10; b++, hl = (hl + 1) & 0xFFFF) {

@@ -115,7 +115,8 @@ G['level-4'] = function (P) {
   P.LEVELS[4] = {
     0xF2EE: () => (R.cf ? 0x9195 : 0x9168),
     0xF2F4: () => (R.cf ? 0x9195 : 0xF2F7),
-    // moved and drawn on odd passes only
+    // moved every other pass: on odd passes alien_place keeps the moved place and draws it there; on
+    // even passes alien_draw draws it at the moved place without keeping it
     0xF2F7: () => (phase() ? 0x9168 : 0x916E),
     0xF302: () => (R.cf ? 0x9195 : 0xF2F7),
     0xF307: () => wall(((0x14 - R.b) & 255) << 8 | 1),

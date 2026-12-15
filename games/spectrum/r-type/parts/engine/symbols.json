@@ -335,11 +335,11 @@
   },
   {
    "start": 31960,
-   "end": 32128,
+   "end": 32129,
    "type": "ZX"
   },
   {
-   "start": 32129,
+   "start": 32130,
    "end": 32176,
    "type": "Byte"
   },
@@ -927,7 +927,7 @@
    "kind": "user"
   },
   {
-   "address": 32129,
+   "address": 32130,
    "name": "missile_paths",
    "type": "UserDefined",
    "kind": "user"
@@ -2664,7 +2664,7 @@
   {
    "address": 31488,
    "type": "line",
-   "text": "the font, 8 bytes a character for codes 35 to 93 (the address of code n is $7AE8 + 8n): $23 the trademark sign TM, $24 an exclamation mark (! itself is never drawn), $25 one life's ship, $26 the copyright sign, $27 an apostrophe, $28-$2B four pieces of the best pilots' ship, $2C-$2E comma, dash and full stop, $2F a spark, $30-$39 the digits, $3A-$3E and $40 the beam meter's ends, empty, half and full pieces, $3F the ampersand, $41-$5A the letters, $5B a blank (a space is drawn with it), $5C a left arrow and $5D a mark"
+   "text": "the font, 8 bytes a character for codes 35 to 93 (the address of code n is $7AE8 + 8(n - 32)): $23 the trademark sign TM, $24 an exclamation mark (! itself is never drawn), $25 one life's ship, $26 the copyright sign, $27 an apostrophe, $28-$2B four pieces of the best pilots' ship, $2C-$2E comma, dash and full stop, $2F a spark, $30-$39 the digits, $3A-$3E and $40 the beam meter's ends, empty, half and full pieces, $3F the ampersand, $41-$5A the letters, $5B a blank (a space is drawn with it), $5C a left arrow and $5D a mark"
   },
   {
    "address": 31960,
@@ -2672,7 +2672,7 @@
    "text": "today's best pilots, nine records of 17 bytes: a name of 10 characters, a score of 6 digits and the end. At the start BOB PAPE 100000, MAK 075000, D JOLLIFF 070000, K JEFFREY 060000, R HYLANDS 050000, J SMART 040000, SUSAN H 030000, H CLARK 020000 and P HURN 010000. A tenth record past them is a blank, which place_score's LDDR moves the table down into"
   },
   {
-   "address": 32129,
+   "address": 32130,
    "type": "line",
    "text": "the homing missiles' paths, two bytes a step (the sprite, $45-$4A, and the move in bits 2-5 with how it is drawn in bits 0-1), each ended by $FF: straight ahead, and the turns up and down to chase an alien"
   },
@@ -2889,12 +2889,12 @@
   {
    "address": 35816,
    "type": "line",
-   "text": "the screen cleared in cyan on black, the texts, and a count from 10 down: each number drawn large from the font at $7B60, with a sound, for 80 frames, row 19's colours cycling; fire (read_controls bit 4) continues (true)"
+   "text": "the screen cleared in cyan on black, the texts, and a count from 9 down to 0: each digit drawn large by big_digit, with a sound, for 80 frames, row 19's colours cycling; fire (read_controls bit 4) continues (true)"
   },
   {
    "address": 35932,
    "type": "line",
-   "text": "digit b of the font at $7B60, eight rows from row 8, each bit a character ($7AFB set, $7AFC clear) from column 11 to 18"
+   "text": "the font's character at $7B60 + 8b, which is the digit b - 1 ('0' is at $7B68), eight rows from row 8, each bit a character ($7AFB set, $7AFC clear) from column 11 to 18"
   },
   {
    "address": 35979,
@@ -2954,7 +2954,7 @@
   {
    "address": 36571,
    "type": "line",
-   "text": "up to 14 hits a frame are noted at $7AD8 up (the count in $7A95) with what the cell at de held; a hit on an egg ($FA) also notes its column and row (c and b) in the list at $71E1 (the count in $71E0)"
+   "text": "up to 14 hits are noted at $7AD8 up (the count in $7A95), until hits_and_scores or clear_hit_records clears the list, with what the cell at de held; a hit on an egg ($FA) also notes its column and row (c and b) in the list at $71E1 (the count in $71E0)"
   },
   {
    "address": 36811,
@@ -3144,7 +3144,7 @@
   {
    "address": 39101,
    "type": "line",
-   "text": "400 points and the sound; the kind: 9 and 8 the bits below and above (8 gives the lower one if the upper is there), 7 the homing missiles, 6 the speed-up flash and 600 more, any other a laser ($7ABD = kind - 2: 3 the reflecting, 4 the ring, 5 the counter-air) with the Force a level up (to 3), which is moved into the new level's record"
+   "text": "400 points and the sound; the kind: 9 and 8 the bits below and above (8 gives the lower one if the upper is there), 7 the homing missiles, 6 only a flash on the ship ($7A98 = $30, which appear_flash counts down; the ship's speed never changes) and 600 more, any other a laser ($7ABD = kind - 2: 3 the reflecting, 4 the ring, 5 the counter-air) with the Force a level up (to 3), which is moved into the new level's record"
   },
   {
    "address": 39201,
@@ -3204,7 +3204,7 @@
   {
    "address": 40089,
    "type": "line",
-   "text": "with the missiles collected, none out and $83ED run down, two missiles leave the ship, one up and one down"
+   "text": "with the missiles collected, none out and $83ED run down, two missiles leave the ship: one from the row above it on the path at $7D82, whose first step moves it up a row, the other on the ship's own row on the path at $7D8D, which keeps its row"
   },
   {
    "address": 40178,
@@ -3249,12 +3249,12 @@
   {
    "address": 40661,
    "type": "line",
-   "text": "left; the column's limit; column; row), along the path of rows at $7DB1 (or $7DD6 going left), two rows apart, the lower one flipped; $63 ends the path"
+   "text": "the two shots, $83E5 and $83E9 (four bytes each: a step count with bit 7 set going left, the column's limit, the column and the row), each moved along the path of rows at $7DB1 (or $7DD6 going left), two rows apart, the lower one flipped; $63 ends the path"
   },
   {
    "address": 40676,
    "type": "line",
-   "text": ". Its step ($9F6E) ends the shot at the path's end or past its column's limit, in sprites' own colours. Background ahead ends it too, but there the game clears the record's second byte, the limit, in place of the first: the shot goes on one more step, and the return taken off the stack is bounces' own, so the second shot is not moved in that pass ('out')."
+   "text": "one shot moved a step. The step ($9F6E) ends the shot at the path's end or past its column's limit, in sprites' own colours. Background ahead ends it too, but there the game clears the record's second byte, the limit, in place of the first: the shot goes on one more step, and the return taken off the stack is bounces' own, so the second shot is not moved in that pass ('out')."
   },
   {
    "address": 40991,
@@ -3444,7 +3444,7 @@
   {
    "address": 49245,
    "type": "line",
-   "text": "the low five bits of the next byte along memory from the pointer at $7ACD that has any (the pointer starts at $0000 and is set back there when a boss is destroyed, so the ROM's bytes are the random numbers)"
+   "text": "the low five bits of the next byte along memory from the pointer at $7ACD that has any (the pointer starts at $0000 and is set back there when a boss is destroyed, so the numbers come from the ROM's bytes from $0000 on; a dying boss's explosions take thousands of them, and nothing stops the walk at the ROM's end)"
   },
   {
    "address": 49258,
@@ -3569,7 +3569,7 @@
   {
    "address": 50169,
    "type": "line",
-   "text": "the same on the attribute buffer, with a"
+   "text": "clear_map_block's work on the attribute buffer at $7800: a block l wide and h high from row b, column c set to the colour a (the byte at $C214 set to a and map_cell's page to $78, then put back to 0 and $7E)"
   },
   {
    "address": 50190,
