@@ -613,8 +613,39 @@ def png_size(path):
 
 
 def code(text, part=None):
-    """$ABCD in a note becomes a code chip, which the site links to the Source tab."""
-    return re.sub(r"\$([0-9A-F]{2,4})\b", r"<code>$\1</code>", html.escape(text, quote=False))
+    """$ABCD in a note becomes its name in the listing, linked to the Source tab; an address
+    with no name stays a code chip, which the site links itself."""
+    out = html.escape(text, quote=False)
+    if part is None:
+        return re.sub(r"\$([0-9A-F]{2,4})\b", r"<code>$\1</code>", out)
+    names = all_labels(part)
+
+    def name_link(a):
+        return '<a class="lbl" href="source-%s.html#%04X"><code>%s</code></a>' % (part, a, names[a])
+
+    def one_range(m):
+        a = int(m.group(1), 16)
+        if a not in names:
+            return "<code>$%s</code>-<code>$%s</code>" % (m.group(1), m.group(2))
+        return '%s <code data-nolink>$%s</code>-<code data-nolink>$%s</code>' % (name_link(a), m.group(1), m.group(2))
+
+    def one(m):
+        a = int(m.group(1), 16)
+        return name_link(a) if len(m.group(1)) == 4 and a in names else "<code>$%s</code>" % m.group(1)
+
+    out = re.sub(r"\$([0-9A-F]{4})-\$([0-9A-F]{4})\b", one_range, out)
+    return re.sub(r"(?<![>$])\$([0-9A-F]{2,4})\b", one, out)
+
+
+ALL = {}
+
+
+def all_labels(part):
+    """{address: name} for every label in the part's symbol map."""
+    if part not in ALL:
+        syms = json.load(open(os.path.join(HERE, "parts", part, "symbols.json")))["symbols"]
+        ALL[part] = {s["address"]: s["name"] for s in syms}
+    return ALL[part]
 
 
 # A screen of each playable part as the player sees it, with its parts numbered: (picture in
@@ -689,18 +720,15 @@ def label_html(part, r):
     inside = sorted(a for a in labels if r["first"] <= a <= r["last"])
     if not inside:
         return ""
-    shown = inside if len(inside) <= 4 else inside[:1]
-    links = "<br>".join('<a class="lbl" href="source-%s.html#%04X"><code>%s</code></a>' % (part, a, labels[a])
-                        for a in shown)
-    more = len(inside) - len(shown)
-    extra = '<br><span class="lblmore">and %d more names inside</span>' % more if more else ""
-    return links + extra + "<br>"
+    links = "".join('<a class="lbl" href="source-%s.html#%04X"><code>%s</code></a>' % (part, a, labels[a])
+                    for a in inside)
+    return '<div class="lbls%s">%s</div>' % (" many" if len(inside) > 4 else "", links)
 
 
 def address_html(part, r):
     """Names linked to the listing; the address range plain beside them, linked only when no name is shown."""
     names = label_html(part, r)
-    plain = ' data-nolink' if names.startswith("<a") else ""
+    plain = ' data-nolink' if 'class="lbl"' in names else ""
     return '%s<code%s>$%04X</code>-<code%s>$%04X</code>' % (names, plain, r["first"], plain, r["last"])
 
 
