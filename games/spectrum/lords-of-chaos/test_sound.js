@@ -1,5 +1,5 @@
 'use strict';
-// The page's sound effects (the block loc-sound, index.html) against the game's own play_sound
+// The page's sound effects (the block loc-sound, how-it-works.html) against the game's own play_sound
 // ($C856), run on the kit's Z80 from the committed listing for each of the sixteen sounds: the
 // T-state of every write to port $FE, counted from the routine's first instruction, and the
 // routine's whole length, compared with the page's clicks.
@@ -8,7 +8,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { memory, call } = require('./port/test/game.js');
 const g = game(__dirname);
-const { LOCSound } = g.run('index.html', 'loc-sound', 'LOCSound');
+const { LOCSound } = g.run('how-it-works.html', 'loc-sound', 'LOCSound');
 
 let fails = 0, clicks = 0;
 const base = memory(1);

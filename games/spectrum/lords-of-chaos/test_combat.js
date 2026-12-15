@@ -1,5 +1,5 @@
 'use strict';
-// The page's blow (the block loc-combat, index.html) against the game's own strike_hit from $8645,
+// The page's blow (the block loc-combat, how-it-works.html) against the game's own strike_hit from $8645,
 // run on the kit's Z80 from the committed listing: every combat and defence from 0 to 255, with the
 // random number (random_below_a $A734) fixed at each value below the limit the game asks for, in
 // steps; the damage the game passes to damage_and_rider ($78D6), or none, compared with the page's.
@@ -8,7 +8,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { memory, call } = require('./port/test/game.js');
 const g = game(__dirname);
-const { LOCCombat } = g.run('index.html', 'loc-combat', 'LOCCombat');
+const { LOCCombat } = g.run('how-it-works.html', 'loc-combat', 'LOCCombat');
 
 const ret = cpu => { cpu.pc = cpu.m[cpu.sp] | cpu.m[(cpu.sp + 1) & 0xFFFF] << 8; cpu.sp = (cpu.sp + 2) & 0xFFFF; return true; };
 const M = memory(1);
