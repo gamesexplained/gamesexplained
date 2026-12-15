@@ -697,6 +697,13 @@ def label_html(part, r):
     return links + extra + "<br>"
 
 
+def address_html(part, r):
+    """Names linked to the listing; the address range plain beside them, linked only when no name is shown."""
+    names = label_html(part, r)
+    plain = ' data-nolink' if names.startswith("<a") else ""
+    return '%s<code%s>$%04X</code>-<code%s>$%04X</code>' % (names, plain, r["first"], plain, r["last"])
+
+
 def write_page(rows):
     page = os.path.join(HERE, "graphics.html")
     text = open(page).read()
@@ -719,9 +726,9 @@ def write_page(rows):
                 cap = '<figcaption>%s</figcaption>' % label if label else ""
                 imgs.append('<figure><img src="%s" width="%d" height="%d" alt="%s%s">%s</figure>'
                             % (f, w, h, html.escape(r["name"]), " (%s)" % label.lower() if label else "", cap))
-            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad">%s<code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
-                       % (r["id"], html.escape(r["name"]), code(r["note"], part), label_html(part, r),
-                          r["first"], r["last"], "".join(imgs)))
+            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad">%s</td><td class="pic">%s</td></tr>'
+                       % (r["id"], html.escape(r["name"]), code(r["note"], part), address_html(part, r),
+                          "".join(imgs)))
         out.append('  </table>')
         out.append('</section>')
     text = text[:a] + "<!-- CATALOGUE -->\n" + "\n".join(out) + "\n" + text[b:]
