@@ -196,7 +196,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The protection screen, a screenshot from the emulator.
 - Run beside the game's code in a 6502 simulator on the play snapshot, the port left the same score and lives, and gave the same extra lives, in 27,648 cases: 432 scores (every digit at 0, 8 and 9, all nines, and 400 at random, weighted to 9) with each of the 16 awards and four multipliers.
 
-### index.html
+### how-it-works.html
 
 - One frame of Jellyland, recorded in VICE with every write to the video chip and the sprite pointers during the frame, drawn line by line with the state in force when the beam got there: at column 1, where it was recorded, 104,448 of 104,448 pixels match the emulator's own picture.
 - Each screen below is one frame recorded in the emulator: memory as the frame began and every write to the video chip during it, drawn again here.
@@ -213,6 +213,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - One frame of the title, recorded and drawn as the play frame is: 11 of its 104,448 pixels differ from the emulator's picture, all on line 202.
 - The recording keeps memory as the frame began, and two of the card's handlers scroll characters on screen before the beam reaches them; drawn from that memory, 860 pixels differ from the emulator's picture.
 - It matches the emulator's picture in all 104,448 pixels.
+
+### index.html
+
+- Every score, price, date and quotation from a magazine was read off the scanned page on the Internet Archive: Commodore Format 26 to 38 and 45 (the item commodore-format-hii-pdf-000), Commodore Force 12 and 64'er of August 1994. The diary's first nine parts were also read in Codetapper's transcription, which agrees with the scans where both were read.
+- The ties between the diary and the code were traced in the listings, not observed in play: the speed table from `$CF19` gives 3 at entry `$20`, where walking stops (`$3322`), and 8 at entry `$5D`, where charging stops (`$3370`); the thresholds `$9021` and `$9020` are `$2F`/`$39` in Jellyland, `$2F`/`$3C` in Pipeland, `$33`/`$43` in Spottyland, `$3C`/`$49` in Cherryland and `$4A`/`$4C` in Rockland, so characters `$16`-`$17` are walls and `$4C`-`$4D` are background in every land; the lightning byte `$903D` is 1 in Jellyland and Rockland and 0 in the other three.
+- The face at a platform's edge: Simon Forrester's review (Commodore Format 38, page 62) describes it, and `$E253` is the code that picks the second outline when one of the two characters under Mayhem is solid. It was not seen in the emulator.
+- Warren Pilkington's article on the Commodore Format Archive (26 September 2020) gives his fix as the operand of the `LDA #$00` at `$BDD1` changed to 9 (`POKE 48594,9` from an Action Replay), the instruction that Discoveries names; the listings printed in Commodore Format 45 were not typed in.
 
 ### levels.html
 
