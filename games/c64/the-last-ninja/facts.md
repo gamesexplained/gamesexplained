@@ -182,8 +182,8 @@
   independent prediction of the chosen script pointer and any call to
   the pickup routine. The test covered eight directions, four diagonal
   facings, six weapons, and boundary codes 0, 15, 16, 19 and 20.
-- A new press while stationary wrote crouch flags without starting a
-  pose script. While moving, a new press within one heading of the
+- A new press while stationary wrote a crouch pose number and a redraw
+  request without starting a pose script. While moving, a new press within one heading of the
   current facing chose the forward action. A wider turn checked for a
   pickup. With fire held, a changed heading started a four-tick wait.
   Boundary codes 16–19 sent the resulting input through the forward
@@ -192,8 +192,10 @@
 
 ## Contact ranges
 
-- `$7ECC` tests whether an active opponent is within the current
-  attack's X and Y ranges. Twenty-one attack classes supply
+- `$7ECC` tests whether the defender is within the current attack's
+  X and Y ranges. It returns 0 when no opponent is active, whichever
+  actor attacks, and when the defender is in the forward somersault
+  family `$0C`. Twenty-one attack classes supply
   inclusive lower and exclusive upper limits from four tables
   beginning at `$7E78`. The code then checks the target's guard.
   An independent calculation agreed with 13,824 calls using the
@@ -243,6 +245,47 @@ The unweighted estimate was 0.0%, with a 95% Wilson interval of
 0.0–3.7%. Weighting by stratum size also gave 0.0%. The sample
 preceded the later annotations on the retained tables, game-state
 aliases and SID drivers. An audit of the full listing is recommended.
+
+Seed 1412 drew 100 of 8,717 comments across all seven listings for
+the maintainer's check, with eight template families drawn five at a
+time. A checker on Claude Opus 5.5 found 10 wrong, and each finding
+held when read against the code: 10.0%, with a 95% Wilson interval
+of 5.5–17.4%, or 9.5% weighted by stratum size. The checker may have
+missed some. Three were wrong in the main claim. Two pose-bank slots
+past each chapter's last descriptor were called poses, though no
+action names them and their bytes have no descriptor layout. The
+byte at `$B6AE` was called a block of initial values, though it is
+the high byte of each voice's note countdown. Seven were wrong in a
+detail. The packed-sprite comments credited every sprite with `$A0`
+escapes, which 23 of 192 use. The extra-actor and attack contact
+tests were said to skip attack and crouch families, where the
+families are the hit reaction `$24` and the forward somersault `$0C`.
+The reaction scripts from `$5D6C` were called the player's, though
+only the opponent path reaches them. The voice offsets' last byte
+was counted among the waveforms at `$B703`, and the Inner Sanctum's
+room-10 exception was missing from `$4D7E`. Correcting the ten and
+every comment that repeated them changed 333 comments in six
+listings. The sample was over the mark.
+
+The audit that followed checked all 8,717 comments in the seven
+listings, with fresh checkers on Claude Opus 5.5 taking one range at
+a time: the 2,947 hand-written comments part by part, and the 5,770
+comments written from templates by decoding every record with the
+rules of the routine that reads it. It corrected 1,193 comments. The
+commonest errors were routine summaries that left out a branch,
+bytes named for one use, boundary actions called events, the
+chapter music drivers' filter-cutoff sweep called a clock with
+attack/decay and sustain/release swapped, and template sentences true
+of only some records: four edge intervals where the thresholds leave
+fewer, pose slots with no component entries, and sprite slots no pose
+selects. It also checked every claim in this file and corrected two.
+
+Seed 1512 then drew 100 of 8,717 comments for a checker on Claude
+Opus 5.5 that took no part in the audit. It found 1 wrong: 1.0%, with
+a 95% Wilson interval of 0.2–5.4%, or 1.1% weighted by stratum size,
+within the mark. The power-meter loop before each tape load was said
+to step from 1 to 31, where the displayed count runs from 1 to 32;
+the five copies of that comment were corrected.
 
 
 ## Interactive mechanics
