@@ -28,9 +28,6 @@ unorig went through every tab, page by page, with the agent; `copy` is
 - Which release the cracked copy came from: it shares City Hall, the music
   pace, the locator and the restart with the cassette, but its Paris
   rules and mine pace match neither the cassette nor the disk.
-- The mine's end screen on the cassette shows only IL of ILVCT, then stray
-  characters: seen in the kit's simulator from the cassette's bytes, not
-  yet on a real tape load or in VICE.
 - Bond's energy set to 128 by a drink is more rows than his figure has;
   what `draw_bond_figure` (`$8915`, city-hall) draws then was not tried.
 - The review texts of Zzap!64, Commodore User and Your Commodore, which

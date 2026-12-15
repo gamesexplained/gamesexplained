@@ -152,7 +152,7 @@ cleared at start), the mine's play buffer and counters.
 | four intro boots, start moved a tenth of a second each time | intro | the credits scrolled in all four (`parts/intro/facts.md`) |
 | Bond's room set burning, with and without CCPHJ | City Hall | the DB4CT screen; a new game |
 | `end_check` run with set digits, with and without DB4CT | mine (disk) | ILVCT; `game_over` |
-| `mission_complete` `$0A00` run (kit simulator, 15 December 2026) | mine (cassette) | IL, then 26 stray characters from `$0B00`-`$0B19` |
+| `mission_complete` `$0A00` run (kit simulator, and VICE 4.0.0 after loading the mine from the .tap, 15 December 2026) | mine (cassette) | IL, then 26 stray characters from `$0B00`-`$0B19` |
 | ABORT in City Hall | City Hall (disk) | `menu_screen` |
 | a chase with sound option 3, 30 s | Paris (disk) | no call of `locator_beep` |
 | the same on the cassette, 10 s | Paris (cassette) | `locator_beep` 534 calls; lamp colours 2 and 4 |

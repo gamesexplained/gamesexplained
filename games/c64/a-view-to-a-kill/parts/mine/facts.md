@@ -113,7 +113,9 @@ DOWN, PAUSE, ABORT. EXAMINE finds an object at Bond's feet or just ahead
   text has no `$FF`: the copy prints 26 bytes of `$0B00`-`$0B19` as stray
   characters up to the `$FF` at `$0B1A`. *Simulated*, kit's `machine.js`
   on the cassette listing, 15 December 2026: the screen read IL and the
-  stray characters. The disk shows ILVCT (*live*, VICE). Anything else goes to `game_over` (`$25D0`),
+  stray characters. *Live*, VICE 4.0.0, 15 December 2026: the mine loaded
+  from the cassette's .tap (fourth file) and sent to `$0A00` showed the
+  same. The disk shows ILVCT (*live*, VICE). Anything else goes to `game_over` (`$25D0`),
   four flashes of the explosion and a new start.
 - So the mine cannot be won without City Hall's code: after RETURN at the
   prompt, even the right digits set the bomb off.

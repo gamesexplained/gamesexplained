@@ -150,3 +150,7 @@ disk's behaviour were rewritten for the cassette, and the disk's
 differences gathered on the About tab; the intro's last credits picture was
 redrawn from a simulator run of the cassette's intro, and City Hall's
 pictures taken from the cassette in VICE.
+
+The mine's short end code was then seen live: VICE 4.0.0 loaded the mine
+from the cassette's .tap (fourth file), was sent to `$0A00` from its code
+prompt, and showed IL and the same stray characters as the simulator.
