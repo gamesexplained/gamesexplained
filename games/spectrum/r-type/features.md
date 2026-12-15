@@ -38,6 +38,7 @@ Sources:
 
 Found in the code or by Bob Pape after release, not in the instructions.
 
+- The lives counter ($7AA0) is never named where a life is set, taken or tested: those three routines load $79A0 and add 256 (`INC H`); the panel and the extra life name it. Pape sent Activision a list of POKEs for an invulnerable ship; the game's own switch for one is a RET at $91F5, which it writes when a boss dies.
 - The high-score table holds the team's names: BOB PAPE 100000, MAK, D JOLLIFF, K JEFFREY, R HYLANDS, J SMART, SUSAN H, H CLARK, P HURN.
 - Pape: an attract mode was written and dropped for lack of space. No leftover found: the string sweep finds no demo text and coverage left no unexplained code. Open, since a demo could be data only.
 - Pape: the code that removed the Level 4 eggs was lost from his backups late in development and rewritten in a hurry; the rewrite "does pretty much what it's supposed to but ... the detection is just a little bit off". Open: find it in level 4's code and see what is off.

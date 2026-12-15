@@ -46,12 +46,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .dc-pic{display:block;image-rendering:pixelated;background:#000;border-radius:6px;max-width:100%}
 .dc-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .dc-path{display:block;width:100%;max-width:512px;height:auto;image-rendering:pixelated;background:#000;border-radius:6px}
+.dc-code pre{margin:0;padding:12px 14px;background:#25272c;color:#e9e7e1;border-radius:8px;font-family:var(--fm);font-size:12.5px;line-height:1.55;overflow-x:auto}
+.dc-code pre .ad{color:#9aa0aa}
+.dc-code pre .c{color:#c9b98a}
+.dc-code pre a{color:#9cc4f0}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">{{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A copy that runs two bytes too far, a power-up that does nothing but flash, the leftovers of one level saved inside another, and an ending that is an alien flying across the screen.</p>
+  <p class="sub">A copy that runs two bytes too far, a power-up that does nothing but flash, the leftovers of one level saved inside another, a lives counter whose address the code disguises, and an ending that is an alien flying across the screen.</p>
 </header>
 <main class="wrap">
 <section id="mirror">
@@ -95,8 +99,25 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>When level 8's boss is destroyed, <code>level_end</code> turns the level's digit at <code>$719C</code> from 8 to 9. On level 9 the ship cannot be lost, and the level's attack table goes on. At map column 67 it sends type 40, whose only picture is the end message, 24 characters wide and 21 high, at the bottom row of the playfield. Its eleven paths hold it still for nine passes and move it up a character on the tenth, 44 times in all, so the message rises up the screen like a film's credits; the drawers leave out whatever is below the playfield. Behind it the table sends twelve other types in from the left. A command 5 at map column 82 ends the level, the digit goes to 0, and the game loads level 1 again.</p>
 </section>
+<section id="lives">
+  <p class="fig">05 · The lives counter</p>
+  <h2 class="t">Secret: the code that takes a life away disguises the address of the lives counter</h2>
+  <div class="plate dc-code">
+<pre data-game="spectrum" data-part="engine"><span class="ad">$91F2</span>  call clear_hit_records
+<span class="ad">$91F5</span>  nop               <span class="c">; a RET here: no life is lost</span>
+<span class="ad">$91F6</span>  ld   hl,$79A0     <span class="c">; 256 below the counter</span>
+<span class="ad">$91F9</span>  inc  h            <span class="c">; now $7AA0, the lives</span>
+<span class="ad">$91FA</span>  ld   b,$14        <span class="c">; replaced at $9208</span>
+<span class="ad">$91FC</span>  ld   c,$01        <span class="c">; replaced at $9208</span>
+<span class="ad">$91FE</span>  dec  (hl)         <span class="c">; a life taken away</span></pre>
+    <p class="cap">The start of <code>kill_ship</code>, from the listing.</p>
+  </div>
+  <p>A poke for infinite lives changes the instruction that takes a life away, and the quickest way to find that instruction is to search the code for the address of the lives counter. In R-Type the counter is at <code>$7AA0</code>. Three routines set it, take a life from it and test it for the last life: <code>new_game_setup</code>, <code>kill_ship</code> and <code>life_lost</code>. None of them names <code>$7AA0</code>. Each loads <code>$79A0</code>, an address 256 lower, and then adds 256 with <code>INC H</code>. No other routine in the game builds an address this way. In <code>kill_ship</code> two more loads put values in B and C, and the routine loads both again at <code>$9208</code> before it uses them.</p>
+  <p>The disguise has gaps. <code>draw_panel</code>, which draws the ships on the panel, and <code>show_score</code>, which gives an extra life, name <code>$7AA0</code> directly. A poke of 0 at <code>$91FE</code> turns the <code>DEC (HL)</code> into a <code>NOP</code>, and the game then keeps five lives through any number of crashes.</p>
+  <p>The game has its own switch for a ship that cannot be lost. A <code>RET</code> at <code>$91F5</code> makes <code>kill_ship</code> return before it takes a life. The game writes that <code>RET</code> when a boss dies and on the level after level 8, and <code>reset_screen</code> puts the <code>NOP</code> back each time a life starts. Bob Pape wrote that he sent Activision a list of pokes "so that Activision could play as invulnerable or through to any level required".</p>
+</section>
 <section id="paths">
-  <p class="fig">05 · Unused paths</p>
+  <p class="fig">06 · Unused paths</p>
   <h2 class="t">Secret: nine paths in levels 2 to 8 are never flown, because the alien types never name them</h2>
   <div class="plate">
     <div class="dc-ctl"><div class="pick" style="margin:0;flex:1"><a class="step" id="dp-prev" aria-label="Previous path">‹</a><select id="dp-pick" aria-label="Unused path"></select><a class="step" id="dp-next" aria-label="Next path">›</a></div></div>

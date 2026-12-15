@@ -135,6 +135,17 @@ timings, `work/rtype.tzx`, blocks 37-66).
   score, each taken with fire while a count shows 9 down to 0
   (continue_game, $8BE8: B runs 10 to 1 and big_digit draws the digit
   B - 1). *port*
+- The lives counter's address is built, not named, in the three
+  routines that set it, take a life from it and test it: new_game_setup
+  ($86AB), kill_ship ($91F6) and life_lost ($9278) each load $79A0 and
+  INC H; no other instruction pair in the nine listings builds an
+  address so. kill_ship also loads B and C ($91FA, $91FC) and loads both
+  again at $9208 before use (play_effect, between, takes only HL).
+  draw_panel ($C48D) and show_score ($FDAA) name $7AA0. A NOP at $91FE
+  kept five lives and five continues through six crashes on level 1
+  (*live*, the seeded player, 5,093 frames); a RET at $91F5 lost no life
+  from level 1's start to its stop (*live*, 10,720 frames), and
+  reset_screen writes the NOP back at every life's start. *port*
 - Checkpoints: as the map column reaches one of the level's three
   ($C4B1-$C4B3), the restart point moves to eight columns before it
   (checkpoints, $C2D6). *port*
@@ -239,3 +250,70 @@ over the mark, so an audit is recommended.
   passes: the credits, each control set, the pause, the continues, a
   best pilot, every boss destroyed and the next level loaded, and level
   8's end going on to level 1. *live*
+
+## Checks behind the pages
+
+How the pages' widgets, pictures and sounds were checked against the game.
+The pages say only what the reader is looking at.
+
+### play.html
+
+- `test_play.js`: the page's port in lockstep with the game built from
+  the listings, every byte the same at the start of every pass, through
+  the credits, each level loaded and its boss destroyed, the game over,
+  a continue, a best pilot and level 8's end going on to level 1; and
+  the page's own machine loading every level from the blocks it carries.
+- `port/test/t-battery.js`: 13 sessions from moments saved in `work/`,
+  1,500 to 3,000 passes each, against the game on the whole ROM.
+
+### how-it-works.html
+
+- `test_how_it_works.js`: every sound the page plays made again by the
+  game's own play_effect and frame interrupt on the kit's 48K machine,
+  edge for edge; the moment of play (screen and character map) made
+  again from the hand-over with the seeded player (seed 4, 500 frames).
+- The pass's 3.7 frames on level 1: 200 passes from five moments
+  (`port/test/t-page.js`).
+
+### levels.html and discoveries.html
+
+- `test_levels.js`: the game's four column builders run on the kit's
+  Z80, with the reversal table start_game makes (and spoils), against
+  the page's drawing of every character of every map column of every
+  level; and the sprite drawer against the game's for every sprite of
+  every level in all four ways of drawing it. The Discoveries map's red
+  pixels are where the game's spoiled table and the intended one draw
+  a character differently.
+- The mirror bug on level 1's first screen: the kit's 48K machine
+  running the game's code shows the empty line at row 16, column 14.
+
+### graphics.html
+
+- The sprites through `test_levels.js`, as above. The aliens move along
+  their own paths from the listings; the loading picture is blocks 11
+  and 13 of side 1 (`media.json`).
+
+### index.html
+
+- The scroll picture: the game's own code from level 1's start on the
+  kit's 48K machine, with RETs at $91F5 and $95A5 so the ship neither
+  dies nor fires, run to map column 40, once as it is and once with a
+  NOP at $8910 (seven PUSH HL, as the book's page assembles); rows 12 to
+  19 of the screen, through `port/test/lib.js` (atLevel(1), runFrames).
+- Pape's printed SCROLL (page 91) against update_screen ($8842-$8978),
+  instruction by instruction: the same but for the eighth PUSH HL. The
+  page's other two DO 7 loops match seven copies in the game.
+
+### c64.html
+
+- `test_c64_page.py`: each quoted instruction against both listings,
+  every link into the C64's listings and pages, the scroll figures, the
+  map figures and the attack lists' counts per level.
+- The Spectrum's scroll steps: the game's own code from `work/l1-start`
+  with a RET at $91F5 and the seeded player (seed 1), counting the frames
+  between changes of the pass counter $7A89 until the scroll stops
+  ($7A8E): 2,937 steps in 11,105 frames; five seeds took 219.0 to 227.1
+  seconds. The C64's: scroll_side ($34FB) moves a pixel every second
+  frame, 404 characters from $0201 = $27 to stage_end_column, 6,464
+  frames, read from the code.
+
