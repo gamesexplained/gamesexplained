@@ -16,9 +16,10 @@
 // AmcScenes.player(D, { canvas, out, labels, say, overlay }) gives { play(name, opts), to(name,
 // frame), stop(), stats, S }: D is C64.load's, canvas the screen, out an element for the readout,
 // labels() whether to name the sprites over the picture, say(S, frame, stats) the readout's text
-// in place of the usual one, overlay(ctx, S, frame) drawing over each frame. stats counts the
-// samples with the bullet on a camel's top half (touches) and the hits counted, in all and with
-// the camel at camel_x 128 or more (touchesRight, hitsRight). play's opts: sound (start the SID's
+// in place of the usual one, made(S) called with each new run of the port before it starts, overlay(ctx, S, frame) drawing over each frame. stats counts the
+// bullets that reached a camel's top half (bullets) and those that scored a hit (scored), in all and
+// with the camel at camel_x 128 or more when the bullet first reached it (bulletsRight,
+// scoredRight). play's opts: sound (start the SID's
 // model; the call must come from a click), from and to (a window of the scene), speed (1 is the
 // C64's), done (called at its end), still (stop at the first frame). to() runs a scene to a frame
 // and shows it, without sound.
@@ -38,6 +39,9 @@ globalThis.AmcScenes = (function () {
     fight: { steps: START.concat([[120, 0x07], [420, 0x0F]]), from: 480, to: 878 },
     // the same flight stopped 20 frames sooner: camel 1 stops on the right of the screen
     far: { steps: START.concat([[100, 0x07], [600, 0x0F]]), from: 480, to: 1058 },
+    // flying left, then fire alone: the ship slows and waits at the right of the screen, facing
+    // left, and camel 6 comes in from the left and walks right up to it, from camel_x 6 to 191
+    near: { steps: START.concat([[330, 0x1B], [800, 0x0F]]), from: 790, to: 1040 },
     // the hyperwarp: camel 1 under fire with the cheats' pokes, so that the next hit destroys it
     // and clears the sector; then the rockets, dodged, and the arrival in sector 2
     warp: { steps: START.concat([[120, 0x07], [100, 0x0F], [1, 0x0F, LAST], [900, 'dodge']]), from: 700, to: 1580 },
@@ -90,24 +94,28 @@ globalThis.AmcScenes = (function () {
   function player(D, o) {
     const cv = o.canvas;
     let S = null, keep = {}, list = [], f = 0, live = false, last = 0, target = 0, raf = 0, timer = 0, scene = null, st = {}, host = null, done = null, speed = 1;
-    // samples with the bullet on a camel's top half, and those counted as hits: all of them, and
-    // those with the camel at camel_x 128 or more
-    const stats = { touches: 0, hits: 0, touchesRight: 0, hitsRight: 0 };
+    // the bullets that reached a camel's top half, and those that scored: all of them, and those
+    // with the camel at camel_x 128 or more when the bullet first reached it
+    const stats = { bullets: 0, scored: 0, bulletsRight: 0, scoredRight: 0 };
+    let shot = null;
     function make() {
       keep = {};
       S = AmcPlay.create({ M: D.ram.slice(), groups: globalThis.AMC_GROUPS, keep });
-      // the bullet's test (move_bullet, through mid_jump_entry): a sample with the bullet on the
-      // camel's top half, and whether it counted as a hit
-      const P = S.P, read = P.mid_jump_entry;
+      // each bullet as launch_bullet sends it, and the bullet's test on every step (move_bullet,
+      // through mid_jump_entry): whether the sample has it on the camel's top half (sprite 3 or 4),
+      // and whether that counted as a hit
+      const P = S.P, read = P.mid_jump_entry, launch = P.launch_bullet;
+      P.launch_bullet = function () { shot = { on: false, right: false }; return launch.apply(this, arguments); };
       P.mid_jump_entry = function () {
         const a = read.apply(this, arguments);
-        if (S.M[0x23] !== 0xFF && (a & 2) && (a & 0x18)) {
-          const hit = (a & 0x7A) === 0x0A || (a & 0x7A) === 0x12, right = S.M[0x42] >= 128;
-          stats.touches++; if (hit) stats.hits++;
-          if (right) { stats.touchesRight++; if (hit) stats.hitsRight++; }
+        if (S.M[0x23] >= 1 && S.M[0x23] <= 6 && (a & 2) && (a & 0x18)) {
+          if (!shot) shot = { on: false, right: false };
+          if (!shot.on) { shot.on = true; shot.right = S.M[0x42] >= 128; stats.bullets++; if (shot.right) stats.bulletsRight++; }
+          if ((a & 0x7A) === 0x0A || (a & 0x7A) === 0x12) { stats.scored++; if (shot.right) stats.scoredRight++; }
         }
         return a;
       };
+      if (o.made) o.made(S);
     }
     function next() {
       const i = list[f] || { joy: 0x1F };
@@ -122,7 +130,8 @@ globalThis.AmcScenes = (function () {
       if (o.overlay) o.overlay(cv.getContext('2d'), S, f);
       if (o.labels && o.labels()) {
         const ctx = cv.getContext('2d'), v = F.vic, M = S.M;
-        ctx.font = '600 15px "IBM Plex Mono", monospace'; ctx.textBaseline = 'bottom';
+        ctx.font = '600 13px "IBM Plex Mono", monospace'; ctx.textBaseline = 'bottom';
+        const placed = [];   // the labels drawn so far: a label that would cover one moves a row further out
         for (let n = 0; n < 8; n++) {
           if (!(v[0x15] >> n & 1)) continue;
           const name = shapeName(M[0x07F8 + n], M);
@@ -131,8 +140,12 @@ globalThis.AmcScenes = (function () {
           const w = 24 * (v[0x1D] >> n & 1 ? 2 : 1) * 2, h = 21 * (v[0x17] >> n & 1 ? 2 : 1) * 2;
           if (x > 768 || y > 544 || x + w < 0 || y + h < 0) continue;
           ctx.strokeStyle = 'rgba(255,240,120,.9)'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
-          const tw = ctx.measureText(name).width + 8, ty = n >= 5 && n <= 6 ? y + h + 20 : y;
-          ctx.fillStyle = 'rgba(20,20,20,.8)'; ctx.fillRect(x, ty - 20, tw, 20);
+          // the legs' and the scanner box's names below their boxes, the rest above
+          const tw = ctx.measureText(name).width + 8, below = n >= 5 && n <= 7;
+          let ty = below ? y + h + 18 : y;
+          for (let k = 0; k < 4 && placed.some(r => x < r.x + r.w && r.x < x + tw && ty - 18 < r.y && r.y - 18 < ty); k++) ty += below ? 18 : -18;
+          placed.push({ x, y: ty, w: tw });
+          ctx.fillStyle = 'rgba(20,20,20,.8)'; ctx.fillRect(x, ty - 18, tw, 18);
           ctx.fillStyle = '#fff3a0'; ctx.fillText(name, x + 4, ty - 2);
         }
       }
@@ -144,9 +157,9 @@ globalThis.AmcScenes = (function () {
       let t = 'frame ' + f;
       if ((M[0x0314] | M[0x0315] << 8) === 0x1AA8) {
         t += ' · sector ' + M[0x6F] + ' · jets ' + M[0x6C] + ' · ship shields ' + M[0x61];
-        if (M[0x23] !== 0xFF) t += ' · camel ' + M[0x23] + ' at camel_x ' + M[0x42] + ', shield level ' + M[0x22E7 + M[0x23]] + ', ' + M[0x22DF + M[0x23]] + ' hits to the next';
+        // $23 is the camel in view, 1 to 6; $FF with none, and $10 in the hyperwarp
+        if (M[0x23] >= 1 && M[0x23] <= 6) t += ' · camel ' + M[0x23] + ' at camel_x ' + M[0x42] + ', shield level ' + M[0x22E7 + M[0x23]] + ', ' + M[0x22DF + M[0x23]] + ' hits to the next';
       }
-      t += ' · bullet on a camel\'s top half ' + stats.touches + ', hits counted ' + stats.hits;
       o.out.textContent = t;
     }
     function sound(push) {
@@ -188,7 +201,7 @@ globalThis.AmcScenes = (function () {
         try { host = await C64Sid.host({ live: true, gain: 0.5, period: FRAME / AmcPlay.SLICES }); } catch (e) { host = null; }
       }
       if (host) host.ctx.resume();
-      make(); list = inputs(scene); f = 0; st = {}; for (const k in stats) stats[k] = 0;
+      make(); list = inputs(scene); f = 0; st = {}; shot = null; for (const k in stats) stats[k] = 0;
       if (o.out) o.out.textContent = 'Running the game to the scene…';
       await new Promise((ok) => {
         const slice = () => {
@@ -210,7 +223,7 @@ globalThis.AmcScenes = (function () {
     }
     // run a scene to a frame without showing it, for a still
     function to(name, frame) {
-      stop(); scene = SCENES[name]; make(); list = inputs(scene); f = 0; st = {};
+      stop(); scene = SCENES[name]; make(); list = inputs(scene); f = 0; st = {}; shot = null;
       while (f < frame) { S.track = f >= frame - 3; next(); }
       sound(false); draw(); say();
     }

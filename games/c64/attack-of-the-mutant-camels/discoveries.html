@@ -79,19 +79,20 @@ ul.amc-list li{margin:0 0 10px}
 
 <section id="range">
   <p class="fig">01 · Range</p>
-  <h2 class="t">Secret: a camel on the right of the screen can't be hurt</h2>
+  <h2 class="t">Bug: a camel on the right of the screen can't be hurt</h2>
   <p class="lede">Fire at a camel on the right of the screen and the bullets pass straight through it, and no hit counts. The instructions warn about it as range. The cause is one missing instruction in the routine that places the camel's two halves.</p>
   <div class="plate">
     <div class="amc-bar" id="amc-range-bar">
-      <button type="button" class="amc-btn" data-range="far:580:1000">Fire as the camel walks away</button>
-      <button type="button" class="amc-btn" data-range="fight:575:720">Fire as the camel comes close</button>
+      <button type="button" class="amc-btn" data-range="far:580:1000">Ship at the left, camel far away</button>
+      <button type="button" class="amc-btn" data-range="near:790:1040">Ship at the right, camel close</button>
+      <button type="button" class="amc-btn" data-range="fight:575:720">Ship at the left, camel walking into range</button>
     </div>
-    <canvas id="amc-range" class="amc-screen" width="768" height="544" aria-label="The ship firing at a camel, with a line where the camel stops taking hits"></canvas>
-    <div class="amc-out" id="amc-range-out"></div>
-    <p class="cap"><b>The game's own routines</b>, written again in JavaScript and run with a script on the joystick. A green box round the camel's top half means a bullet there can score; a red one means it can't. The dashed line is where the camel's head starts when its place, <code>camel_x</code>, reaches 128. The readout counts the moments the bullet touched the camel's top half and the hits the game counted.</p>
+    <canvas data-nav-clear id="amc-range" class="amc-screen" width="768" height="544" aria-label="The ship firing at a camel, with a line where the camel stops taking hits"></canvas>
+    <div class="amc-out" data-nav-clear id="amc-range-out"></div>
+    <p class="cap"><b>The game's own routines</b>, written again in JavaScript and run with a script on the joystick. A green box round the camel's top half means a bullet there can score; a red one means it can't. The dashed line is where the camel's head starts when its place, <code>camel_x</code>, reaches 128. The readout counts the bullets that reached the camel's top half and the ones that scored a hit, on each side of <code>camel_x</code> 128.</p>
   </div>
-  <p>A hit counts only when the bullet touched the camel's back alone or its front alone, as the <a href="how-it-works.html#hits">How it works tab</a> explains. The video chip doesn't say which sprites touched which. It sets one bit for every sprite that touched any other. So if the camel's back and front touch each other, both their bits are set in every sample, and no sample can show the bullet against one half alone.</p>
-  <p>Most of the time the halves stand edge to edge. <code>colour_and_place_camel</code> puts the front at the camel's place doubled, and the back 24 steps, 48 pixels, to its left. It does this with <code>SBC #$17</code>, which subtracts 23. The 6502's subtract instruction also takes away one more unless the carry flag is set, so programs set the flag first with <code>SEC</code>. This routine has no <code>SEC</code>. The carry is whatever the doubling of the camel's place left in it a few instructions before, and doubling a number of 128 or more sets it. So from <code>camel_x</code> 128 the back goes only 23 steps behind the front, 46 pixels, and the two halves overlap by 2 pixels. The rump's last column and the neck's first are filled in the same rows, and so are the legs'. Move the camel below to see it. The one exception is the moment a camel comes into view, when its sprites are switched on where the last camel left them, for an instant before they move.</p>
+  <p>A hit counts only when the bullet touched the camel's back alone or its front alone, as the <a href="how-it-works.html#hits">How it works tab</a> explains. The video chip doesn't say which sprites touched which. It sets one bit for every sprite that touched any other. So if the camel's back and front touch each other, every sample holds both their bits, and a bullet that touches one half reads as if it touched both.</p>
+  <p>Most of the time the halves stand edge to edge. <code>colour_and_place_camel</code> puts the front at the camel's place doubled, and the back 24 steps, 48 pixels, to its left. It does this with <code>SBC #$17</code>, which subtracts 23. The 6502's subtract instruction also takes away one more unless the carry flag is set, so programs set the flag first with <code>SEC</code>. This routine has no <code>SEC</code>. The carry is whatever the doubling of the camel's place left in it a few instructions before, and doubling a number of 128 or more sets it. So from <code>camel_x</code> 128 the back goes only 23 steps behind the front, 46 pixels, and the two halves overlap by 2 pixels. The rump's last column and the neck's first are filled in the same rows, and so are the legs'. One hit can still count at <code>camel_x</code> 128 or more: in the instant a camel comes into view, its sprites are switched on where the last camel left them, before the game moves them into place. Move the camel below to see the overlap.</p>
   <div class="plate">
     <div class="amc-step">
       <button type="button" class="amc-btn" id="amc-x-down" aria-label="One step left">◀</button>
@@ -103,10 +104,10 @@ ul.amc-list li{margin:0 0 10px}
       <button type="button" class="amc-btn" data-x="10">10</button>
       <button type="button" class="amc-btn" data-x="21">21</button>
     </div>
-    <canvas id="amc-strip" class="amc-screen" width="768" height="200" aria-label="The camel's four sprites at the chosen place, across the whole width of the screen"></canvas>
+    <canvas data-nav-clear id="amc-strip" class="amc-screen" width="768" height="200" aria-label="The camel's four sprites at the chosen place, across the whole width of the screen"></canvas>
     <div class="amc-two" style="margin-top:16px">
       <canvas id="amc-zoom" class="amc-zoom" width="320" height="216" aria-label="The pixels where the camel's back meets its front, enlarged"></canvas>
-      <div class="amc-read" id="amc-x-read"></div>
+      <div class="amc-read" data-nav-clear id="amc-x-read"></div>
     </div>
     <p class="amc-key"><i style="background:#edf171"></i>the back, sprites 3 and 5 <i style="background:#75cec8"></i>the front, sprites 4 and 6 <i style="background:#ff5040"></i>both: the sprites touch</p>
     <p class="cap"><b>The camel's four sprites</b>, drawn from the shapes in the listing at the places <code>colour_and_place_camel</code> gives them, across the screen and its border. The enlargement shows the 32 pixels round the front's left edge, marked by the upright line: the camel's top half, then the first six rows of its legs.</p>
@@ -114,7 +115,7 @@ ul.amc-list li{margin:0 0 10px}
   <p>The same happens at the far left. Below <code>camel_x</code> 20, the back's place is less than zero and wraps round to X 464 to 502, past the right border. The chip draws a sprite there on across the end of the line, and its last 8 pixels come out at the left, on top of the front. From 20 to 23 the back is at X 504 to 510, where the chip never draws a sprite, and for those four steps the camel has no back half at all. So a camel can be hurt only from <code>camel_x</code> 20 to 127, a little over half of its way across.</p>
   <p>The instructions tell the player about it:</p>
   <blockquote class="amc-q">Range is critical. If you are too far away your shots may glance off the shielding. If you get too close, your shots may be deflected round. Note, however, that the closer you get the faster is your rate of fire.</blockquote>
-  <p>That matches the code. A ship flying right waits at the left of the screen, so a camel on the right is far away, and the shots glance off. A ship flying left waits at the right, so a camel on the right is close, and the shots are deflected round. The rate of fire is true as well: only one bullet flies at a time, so a short flight brings the next shot sooner. Whether Jeff Minter planned the rule, or found it in play and wrote it into the instructions, the code doesn't say.</p>
+  <p>That matches the code. A ship flying right waits at the left of the screen, so a camel on the right is far away, and the shots glance off. A ship flying left waits at the right, so a camel on the right is close, and the shots are deflected round. The replays above show both, and a camel walking into range from the right. The rate of fire is true as well: only one bullet flies at a time, so a short flight brings the next shot sooner. Whether Jeff Minter planned the rule, or found it in play and wrote it into the instructions, the code doesn't say.</p>
   <p class="cap">Sources: the instructions on Llamasoft's tape, <a href="https://archive.org/details/uta_Attack_of_the_Mutant_Camels_1983_Llamasoft_8843">archive.org, the Ultimate Tape Archive, item 8843</a> (Extras, Instructions.pdf, page 2).</p>
 </section>
 
@@ -122,30 +123,37 @@ ul.amc-list li{margin:0 0 10px}
   <p class="fig">02 · The camels' fire</p>
   <h2 class="t">Secret: the camels fire in two-second spells, timed by the C64's clock</h2>
   <p class="lede">A camel in view fires for about two seconds, then holds its fire for two, over and over. The pause comes from a comparison that reads the clock as a signed number.</p>
-  <div class="plate amc-two">
-    <canvas id="amc-dial" class="amc-cv" style="background:transparent" width="260" height="260" aria-label="The lowest byte of the C64's clock going round, with the half in which camels may fire marked"></canvas>
-    <div>
-      <div class="amc-read" id="amc-dial-read"></div>
-      <table class="amc-tab amc-bytes" style="margin-top:14px">
-        <thead><tr><th>Bytes</th><th>Instruction</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr><td>AD A2 00</td><td>LDA $00A2</td><td class="c">reads the clock's lowest byte</td></tr>
-          <tr><td>29 FF</td><td>AND #$FF</td><td class="c">keeps all eight bits, so changes nothing</td></tr>
-          <tr><td>C9 02</td><td>CMP #$02</td><td class="c">subtracts 2 to set the flags</td></tr>
-          <tr><td>30 E2</td><td>BMI</td><td class="c">fires when the result's top bit is set</td></tr>
-          <tr><td>60</td><td>RTS</td><td class="c">otherwise, no bolt</td></tr>
-        </tbody>
-      </table>
+  <div class="plate">
+    <div class="amc-bar">
+      <button type="button" class="amc-btn" id="amc-spell-go">Watch a camel fire</button>
     </div>
+    <div class="amc-two">
+      <canvas data-nav-clear id="amc-spell" class="amc-screen amc-small" width="768" height="544" aria-label="A camel firing at the ship while the clock turns"></canvas>
+      <div>
+        <canvas id="amc-dial" class="amc-cv" style="background:transparent" width="260" height="260" aria-label="The lowest byte of the C64's clock going round, with the half in which camels may fire marked, and a dot where each bolt started"></canvas>
+        <div class="amc-read" data-nav-clear id="amc-dial-read"></div>
+      </div>
+    </div>
+    <div class="amc-out" data-nav-clear id="amc-spell-out"></div>
+    <table class="amc-tab amc-bytes" style="margin-top:14px">
+      <thead><tr><th>Bytes</th><th>Instruction</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>AD A2 00</td><td>LDA $00A2</td><td class="c">reads the clock's lowest byte</td></tr>
+        <tr><td>29 FF</td><td>AND #$FF</td><td class="c">keeps all eight bits, so changes nothing</td></tr>
+        <tr><td>C9 02</td><td>CMP #$02</td><td class="c">subtracts 2 to set the flags</td></tr>
+        <tr><td>30 E2</td><td>BMI</td><td class="c">fires when the result's top bit is set</td></tr>
+        <tr><td>60</td><td>RTS</td><td class="c">otherwise, no bolt</td></tr>
+      </tbody>
+    </table>
   </div>
-  <p class="cap"><b>The clock's lowest byte</b>, counted up 60 times a second as the game's interrupt counts it, and <code>bolt_chance</code>'s ten bytes from the listing. The coloured half of the dial is where the branch to <code>bolt_if_camel</code> is taken.</p>
+  <p class="cap"><b>The clock's lowest byte</b>, counted up 60 times a second by the game's interrupt, and <code>bolt_chance</code>'s ten bytes from the listing. The coloured half of the dial is where the branch to <code>bolt_if_camel</code> is taken. The button runs the game's own routines, written again in JavaScript, with the ship waiting at the left and firing at a camel on the right. The dial then follows the game's clock, and a dot marks the clock's value each time a camel fires.</p>
   <p>Each time a bolt could start, <code>bolt_chance</code> reads the lowest byte of the clock that the C64 keeps for BASIC, at <code>$A2</code>. The interrupt counts it up 60 times a second, so it goes from 0 to 255 every 4.3 seconds. The routine compares it with 2 and branches when the result is negative. That is how a program tests a signed number for "below 2", a number in which the values from 128 to 255 stand for −128 to −1. The answer is yes for 0 and 1, and also for every value from 130 to 255. So half of every turn of the clock is open, and the other half is closed. The <code>AND #$FF</code> before the test keeps every bit and does nothing.</p>
-  <p>In play, a bolt that is ready waits for the open half. Over 96 seconds of play in sector 1, all 14 bolts started in an open half, six of them in its first two ticks. A camel that stops firing has not run out: it will start again within about two seconds.</p>
+  <p>In play, a bolt that is ready waits for the open half. In the replay, the camel fires four bolts, all in the open half. Two of them start in its first tick, at 130, after waiting through a closed half with nothing in flight. A camel that stops firing has not run out: it will start again within about two seconds.</p>
 </section>
 
 <section id="keys">
   <p class="fig">03 · The keyboard</p>
-  <h2 class="t">Secret: the keys 1, ←, CTRL, 2 and SPACE fly the ship</h2>
+  <h2 class="t">Secret: five keys fly the ship, and two more pause it</h2>
   <p>The instructions ask for a joystick in slot "A", and the game reads port 1. That port shares its wires with the keyboard. The keyboard is a grid of 8 rows and 8 columns, and the chip that reads the joystick in port 1 also reads the keyboard's columns. The KERNAL's keyboard scan, which runs on the game's interrupt, leaves row 7 selected. So the five keys of row 7 that share the joystick's five wires act as the stick:</p>
   <div class="plate" style="overflow-x:auto">
     <table class="amc-tab">
@@ -160,21 +168,22 @@ ul.amc-list li{margin:0 0 10px}
     </table>
   </div>
   <p>Other games that read port 1 have the same keys. Here it means the whole game can be played from the keyboard, though the keys sit in an odd shape for it: three at the top left, CTRL below them, and the space bar.</p>
+  <p>The game also has a pause that the instructions never mention. Hold the Commodore key and press F1, and the border and the background turn white and the game stops. Let go of F1 and press it again, and the game carries on. <code>commodore_key_check</code> looks for the Commodore key, alone, in the shift keys the KERNAL keeps, and <code>pause_check</code> waits for F1. On the <a href="play.html">Play tab</a>, P presses both.</p>
 </section>
 
 <section id="llama">
   <p class="fig">04 · The high score</p>
-  <h2 class="t">Secret: the first game over takes the high score, even with no points</h2>
+  <h2 class="t">Bug: the first game over takes the high score, even with no points</h2>
   <p class="lede">The high score starts as LLAMA. Any score at all replaces it, even 0000000.</p>
   <div class="plate">
     <div class="amc-bar">
       <button type="button" class="amc-btn" id="amc-llama-go">Let the camels through</button>
     </div>
-    <canvas id="amc-llama" class="amc-screen amc-small" width="768" height="544" aria-label="The camels getting through and the game ending with no points"></canvas>
-    <div class="amc-out" id="amc-llama-out"></div>
-    <p class="cap"><b>A game with no input at all</b>, from the game's routines written again in JavaScript. To save a minute, the leading camel's sign on the scanner is moved on 13 columns at the start. It gets through, and the game ends with a score of nothing. The high score at the top right changes from LLAMA to 0000000.</p>
+    <canvas data-nav-clear id="amc-llama" class="amc-screen amc-small" width="768" height="544" aria-label="The camels getting through and the game ending with no points"></canvas>
+    <div class="amc-out" data-nav-clear id="amc-llama-out"></div>
+    <p class="cap"><b>A game with no input at all</b>, from the game's routines written again in JavaScript. To save a minute, the leading camel's sign on the scanner is moved on 13 columns at the start. It gets through, and the game ends with a score of nothing. The high score at the top, after HI:, changes from LLAMA to 0000000.</p>
   </div>
-  <p>At the end of a game, <code>check_high_score</code> compares each player's seven digits with the high score's seven characters, from the left, and the first pair that differs decides. The high score starts as the text in <code>high_score_text</code>: a space and then LLAMA and another space. A space is code 32 to the C64's screen, and the digits are 48 to 57. Every digit is greater than a space, so whatever the score, it replaces LLAMA, and a game that scores nothing at all puts 0000000 on the panel.</p>
+  <p>At the end of a game, <code>check_high_score</code> compares each player's seven digits with the high score's seven characters, from the left, and the first pair that differs decides. The high score starts as the text in <code>high_score_text</code>: a space and then LLAMA and another space. A space is code 32 to the C64's screen, and the digits are 48 to 57. Every digit is greater than a space, so whatever the score, it replaces LLAMA. Even a score of 0 does, and puts 0000000 on the panel.</p>
 </section>
 
 <section id="midjump">
@@ -200,21 +209,28 @@ ul.amc-list li{margin:0 0 10px}
 
 <section id="old-bolt">
   <p class="fig">06 · Left in the game</p>
-  <h2 class="t">Secret: an earlier camel bolt is left in the game, never fired</h2>
+  <h2 class="t">Secret: the nasty bolt once had shapes and a flight of its own</h2>
+  <p class="lede">Three bolt shapes in the game never reach the screen. The code that flew them is still there, cut off by a jump, and the clues in it point to the nasty bolt.</p>
   <div class="plate amc-two">
-    <canvas id="amc-bolts" class="amc-cv" width="280" height="120" aria-label="The earlier bolt's shapes beside the bolt the game fires"></canvas>
-    <div class="amc-read" id="amc-bolts-read"></div>
+    <canvas id="amc-bolts" class="amc-cv" width="440" height="180" aria-label="The three shapes the game never shows beside the bolt the game fires"></canvas>
+    <div class="amc-read" data-nav-clear id="amc-bolts-read"></div>
   </div>
-  <p class="cap"><b>Both bolts</b>, drawn from the listing's shapes in the order each routine turns them, slowed to ten shapes a second: the earlier one through <code>old_bolt_shapes</code>, the one in play as <code>turn_bolt_shape</code> turns it.</p>
-  <p>Three sprite shapes, <code>$CD</code> to <code>$CF</code>, show nowhere in the game. The only code that names them is <code>old_bolt_mover</code>, 86 bytes of an earlier bolt that moved across and toward the ship on every move and turned through the three shapes and back. The only jump to it comes from another leftover routine, <code>old_bolt_restart</code>, and nothing reaches that. The bolt the game fires uses shapes <code>$D0</code>, <code>$D7</code> and <code>$D8</code> instead.</p>
+  <p class="cap"><b>Both bolts</b>, drawn from the listing's shapes in the order each routine turns them, slowed to ten shapes a second: on the left the shapes in <code>old_bolt_shapes</code>, on the right the bolt in play as <code>turn_bolt_shape</code> turns it.</p>
+  <p>Three sprite shapes, <code>$CD</code> to <code>$CF</code>, show nowhere in the game. The only code that names them is <code>old_bolt_mover</code>, 86 bytes that move sprite 2 across and a line toward the ship on every move, turn it through the three shapes and back, test it against the ship, and end it after a count of moves. The bolt the game fires uses shapes <code>$D0</code>, <code>$D7</code> and <code>$D8</code> instead.</p>
+  <p>Two clues tie that code to the nasty bolt:</p>
+  <ul class="amc-list">
+    <li>When a bolt turns nasty, <code>count_to_nasty</code> clears two counters, <code>$53</code> and <code>$54</code>. Only <code>old_bolt_mover</code> reads them: one picks the shape and the other counts the moves.</li>
+    <li>The first instruction of <code>old_bolt_mover</code> is a jump to <code>nasty_bolt_sound</code>, the routine that now raises the nasty bolt's pitch and moves it with the ordinary bolt's code. The rest of the 86 bytes sit after that jump, and no instruction reaches them.</li>
+  </ul>
+  <p>So the nasty bolt, which now looks like any other bolt and differs in its rising sound, its sharper aim and the ship it destroys at once, once had a look of its own. <a href="https://github.com/C64-Mark/Attack-of-the-Mutant-Camels">C64-Mark</a>, who rebuilt the game's code byte for byte, reads it the same way: their notes say a mistake in the code keeps the nasty bolt's shapes off the screen, and their tidied version of the game puts them back. Whether the jump was a mistake or a choice, the code doesn't say.</p>
   <p>Next to the camel's code sit 184 more leftover bytes, <code>leftover_camel_hit</code>. In part they decode as an earlier hit test, which read a different register: the one that records sprites touching the background graphics, not other sprites. It kept its own count of hits. The game as it was sold reads only sprites against sprites.</p>
-  <p>C64-Mark, who rebuilt the game's code byte for byte, also made a tidied version of it, and there he put the unused shapes back to work as the nasty bolt's.</p>
   <p class="cap">Sources: <a href="https://github.com/C64-Mark/Attack-of-the-Mutant-Camels">C64-Mark's disassembly and restructured version, on GitHub</a>.</p>
 </section>
 
 <section id="first-life">
   <p class="fig">07 · Two players</p>
-  <h2 class="t">Secret: every game starts by taking a life from player 2</h2>
+  <h2 class="t">Secret: every game opens as if a life had just been lost</h2>
+  <p class="lede">Start a game, even for one player, and before the ship appears the scanner's row says PLAY PLAYER ONE, with the falling sweeps the game plays after every lost life. The game starts by taking a life from player 2.</p>
   <p>Fire on the title page gives each player five lives. Then <code>set_player_count</code> gives player 2 one more in a game of two, six in all, or just one in a game for one player, and marks player 2 as the player in play. Then the game starts the way it carries on after every lost life: <code>count_down_lives</code> takes a life from the player in play, and <code>switch_players</code> hands the turn to player 1. In a game for one, that leaves player 2 with none, so they never get a turn. The start of every game runs the code for a lost life, and needs none of its own.</p>
 </section>
 
@@ -223,10 +239,11 @@ ul.amc-list li{margin:0 0 10px}
   <h2 class="t">Words spelt backwards, a SYS command, and a bonus that is never scored</h2>
   <ul class="amc-list">
     <li><b>ONE and TWO are stored backwards.</b> <code>turn_text</code> holds PLAY PLAYER, then ENO and OWT, because <code>show_whose_turn</code> writes the number's letters from the last place on the screen to the first.</li>
-    <li><b>A BASIC command nothing reads.</b> <code>sys_text_22a0</code> holds SYS32768 in the codes the screen uses. SYS starts a machine-code program, here at address 32768 ($8000).</li>
+    <li><b>A BASIC command left among the data.</b> <code>sys_text_22a0</code> holds SYS32768 in the codes the screen uses. SYS starts a machine-code program, here at address 32768 ($8000). The game itself starts with SYS 4096, at <code>$1000</code>, and the tape loads nothing at 32768.</li>
+    <li><b>The title page keeps its options on the screen.</b> The number of players, the starting sector and YES or NO for collisions are held only as the characters on the screen. When the game starts, <code>start_with_options</code> and <code>options_to_game</code> read them back from the screen's memory.</li>
     <li><b>The bonus can reach 6400 and never be scored.</b> The bonus starts at 100 with each life and doubles with each camel destroyed. <code>award_bonus</code> scores it and then doubles it, so the sixth camel scores 3200 and leaves 6400 on the panel. With no camels left, the next sector starts the bonus at 100 again. The code stops the doubling at 6400, a limit it never needs, as there is no seventh camel.</li>
     <li><b>Seven instructions that do nothing.</b> In <code>award_bonus</code>, seven <code>NOP</code> instructions sit between reading the bonus and scoring it.</li>
-    <li><b>Two checks that can never stop the cannon.</b> <code>fire_gate</code> loads 0 and branches if it is 0, which it always is, so the return after it never runs. Then <code>fire_if_ready</code> fires unless a flag at <code>$30</code> is set, and nothing in the game ever sets it.</li>
+    <li><b>Two checks that can never stop the cannon.</b> <code>fire_gate</code> loads 0 and branches if it is 0, which it always is, so the return after it never runs. Then <code>fire_if_ready</code> fires unless a flag at <code>$30</code> is set, and that flag stays at 0 for the whole game.</li>
   </ul>
 </section>
 
@@ -273,7 +290,7 @@ function rangeReplay(D) {
   const say = (S, f, st) => {
     const M = S.M;
     const cam = M[0x23] === 0xFF ? 'no camel in view' : `camel ${M[0x23]} at camel_x ${M[0x42]}: ` + (hittable(M[0x42]) ? 'a hit can count' : 'its halves touch, no hit counts');
-    return `${cam} · camel at 128 or more: bullet on its top half ${st.touchesRight} times, ${st.hitsRight} hits counted · below 128: ${st.touches - st.touchesRight} times, ${st.hits - st.hitsRight} hits counted`;
+    return `${cam} · camel at 128 or more: ${st.bulletsRight} bullets reached its top half, ${st.scoredRight} scored · below 128: ${st.bullets - st.bulletsRight} reached it, ${st.scored - st.scoredRight} scored`;
   };
   const p = AmcScenes.player(D, { canvas: $('amc-range'), out: $('amc-range-out'), overlay, say });
   const bar = $('amc-range-bar');
@@ -362,11 +379,11 @@ function stepper(D) {
     let t = `<b>camel_x ${cx}</b> (${hex(cx)})<br>doubled: ${2 * cx}, ${P.carry ? '256 or more, so the carry is set' : 'below 256, so the carry is clear'}<br>`;
     t += `front, sprites 4 and 6: <b>X ${P.front}</b><br>`;
     t += `back, sprites 3 and 5: ${cx} − ${take}` + (P.raw < 0 ? ` is below 0 and wraps round to ${P.v}` : '') + `, doubled: <b>X ${P.back}</b><br>`;
-    if (P.back >= 504) t += `X 504 or more: the chip never draws the back. A bullet on the front alone reads ${hex(0x12)}: <b>a hit</b>.`;
+    if (P.back >= 504) t += `X 504 or more: the chip never draws the back. A bullet on the front reads as the bullet and the front alone (sprites 1 and 4, ${hex(0x12)}): <b>a hit</b>.`;
     else if (width) {
       t += (P.back > P.front ? `The back runs on past the line's end and comes out at the left, over the front's first ${width} pixels. ` : `The halves are 46 pixels apart, so they overlap by <b>${width} pixels</b>. `) +
-        `In ${sharedRows} rows both have a pixel there, so the sample always holds ${legs ? `${hex(0x78)}, sprites 3, 4, 5 and 6` : `${hex(0x18)}, sprites 3 and 4`}. With the bullet it reads ${legs ? hex(0x7A) : hex(0x1A)}, never ${hex(0x0A)} or ${hex(0x12)}: <b>no hit</b>.`;
-    } else t += `48 pixels apart: edge to edge, no pixel shared. A bullet on the back alone reads ${hex(0x0A)}, on the front alone ${hex(0x12)}: <b>a hit</b>.`;
+        `In ${sharedRows} rows both have a pixel there, so every sample holds ${legs ? `all four camel sprites (3, 4, 5 and 6, ${hex(0x78)})` : `both halves (sprites 3 and 4, ${hex(0x18)})`}. With the bullet it reads ${legs ? `the bullet and all four (${hex(0x7A)})` : `the bullet and both halves (${hex(0x1A)})`}, never the bullet with one half alone: <b>no hit</b>.`;
+    } else t += `48 pixels apart: edge to edge, no pixel shared. A bullet on the back reads as the bullet and the back alone (sprites 1 and 3, ${hex(0x0A)}), and on the front as the bullet and the front alone (sprites 1 and 4, ${hex(0x12)}): <b>a hit</b>.`;
     $('amc-x-read').innerHTML = t;
   }
   slider.addEventListener('input', show);
@@ -383,12 +400,19 @@ function dial() {
   const open = (a) => a < 2 || a >= 0x82;
   const t0 = performance.now() - 100 / RATE * 1000; // start a little before an open half
   let raf = 0, seen = true;
+  // while a replay runs, the game's own clock and the values at which bolts started
+  const game = { a: null, dots: [] };
   function draw(a) {
     ctx.clearRect(0, 0, 260, 260);
     for (let i = 0; i < 256; i++) {
       const ang = -Math.PI / 2 + i / 256 * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang);
       ctx.strokeStyle = open(i) ? CORAL : MUTE; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(C + c * (R - 18), C + s * (R - 18)); ctx.lineTo(C + c * R, C + s * R); ctx.stroke();
+    }
+    for (const d of game.dots) {
+      const ang = -Math.PI / 2 + (d + .5) / 256 * Math.PI * 2;
+      ctx.fillStyle = '#d04a3a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(C + Math.cos(ang) * (R + 0), C + Math.sin(ang) * (R + 0), 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     const ang = -Math.PI / 2 + (a + .5) / 256 * Math.PI * 2;
     ctx.strokeStyle = INK; ctx.lineWidth = 3;
@@ -399,12 +423,13 @@ function dial() {
   }
   function tick(t) {
     raf = 0;
-    const a = Math.floor((t - t0) / 1000 * RATE) & 255;
+    const a = game.a !== null ? game.a : Math.floor((t - t0) / 1000 * RATE) & 255;
     draw(a);
     const left = open(a) ? (a >= 0x82 ? 256 - a + 2 : 2 - a) : 0x82 - a;
     $('amc-dial-read').innerHTML = `<b>$A2 = ${a}</b> (${hex(a)})<br>` +
       (open(a) ? '<span style="color:#d04a3a"><b>open</b></span>: a camel in view may fire' : '<b>closed</b>: no bolt starts') +
-      `<br>${open(a) ? 'closes' : 'opens'} in ${(left / RATE).toFixed(1)} s`;
+      `<br>${open(a) ? 'closes' : 'opens'} in ${(left / RATE).toFixed(1)} s` +
+      (game.dots.length ? `<br>bolts started at ${game.dots.join(', ')}` : '');
     if (seen) raf = requestAnimationFrame(tick);
   }
   if ('IntersectionObserver' in window) new IntersectionObserver((e) => {
@@ -412,6 +437,26 @@ function dial() {
     if (seen && !raf) raf = requestAnimationFrame(tick);
   }).observe(cv);
   raf = requestAnimationFrame(tick);
+  return game;
+}
+
+// ---- the camels' fire: the ship at the left firing at a camel on the right ('far'), the dial
+// following the game's clock, a dot where aim_bolt starts each bolt
+function spells(D, game) {
+  let p = null;
+  const made = (S) => {
+    const aim = S.P.aim_bolt;
+    S.P.aim_bolt = function () { if (p && p.frame >= FROM) game.dots.push(S.M[0xA2]); return aim.apply(this, arguments); };
+  };
+  const FROM = 560, TO = 940;
+  const say = (S, f) => { if (p && p.playing) game.a = S.M[0xA2]; return `frame ${f} · clock $A2 = ${S.M[0xA2]} · ship shields ${S.M[0x61]} · bolts started ${game.dots.length}`; };
+  p = AmcScenes.player(D, { canvas: $('amc-spell'), out: $('amc-spell-out'), say, made });
+  const b = $('amc-spell-go');
+  b.addEventListener('click', () => {
+    b.setAttribute('aria-pressed', 'true'); game.dots.length = 0;
+    p.play('far', { sound: true, from: FROM, to: TO, done: () => { b.setAttribute('aria-pressed', 'false'); } });
+  });
+  p.play('far', { from: FROM, to: FROM, still: true });
 }
 
 // ---- the high score: a game with no input, to the camels getting through and the game's end
@@ -436,20 +481,20 @@ function bolts(D) {
   const cur = [0xD0, 0xD7, 0xD8]; // turn_bolt_shape: $D1 becomes $D7 and $D9 becomes $D0
   let k = 0;
   function show() {
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 280, 120);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 440, 180);
     const a = old[k % old.length], b = cur[k % cur.length];
-    C64.drawSprite(ctx, D.ram.subarray(a * 64, a * 64 + 63), 4, 7, 5, C64.PAL[1]);
-    C64.drawSprite(ctx, D.ram.subarray(b * 64, b * 64 + 63), 156, 7, 5, C64.PAL[1]);
+    C64.drawSprite(ctx, D.ram.subarray(a * 64, a * 64 + 63), 12, 6, 8, C64.PAL[1]);
+    C64.drawSprite(ctx, D.ram.subarray(b * 64, b * 64 + 63), 236, 6, 8, C64.PAL[1]);
     const seq = (list, at) => list.map((s, i) => (i === at ? `<b>${hex(s)}</b>` : hex(s))).join(' → ');
-    $('amc-bolts-read').innerHTML = `<b>Left: the earlier bolt</b>, never shown<br>${seq(old, k % old.length)}<br><br><b>Right: the bolt in play</b><br>${seq(cur, k % cur.length)}`;
+    $('amc-bolts-read').innerHTML = `<b>Left: the shapes the game never shows</b><br>${seq(old, k % old.length)}<br><br><b>Right: the bolt in play</b><br>${seq(cur, k % cur.length)}`;
   }
   show();
   setInterval(() => { k = (k + 1) % 12; show(); }, 100);
 }
 
-dial();
-if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof AmcScenes === 'undefined' || typeof C64Collide === 'undefined' || !window.AMC_GROUPS) {
-  for (const id of ['amc-range', 'amc-strip', 'amc-zoom', 'amc-llama', 'amc-bolts']) {
+const clock = dial();
+if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof AmcScenes === 'undefined' || typeof C64Collide === 'undefined' || typeof AMC_GROUPS === 'undefined') {
+  for (const id of ['amc-range', 'amc-strip', 'amc-zoom', 'amc-llama', 'amc-bolts', 'amc-spell']) {
     const p = document.createElement('p'); p.className = 'amc-note';
     p.textContent = 'This runs the game\'s routines from the listing through the site\'s shared scripts; it works in the built site.';
     $(id).replaceWith(p);
@@ -457,6 +502,6 @@ if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPl
 } else C64.load('listing.json').then((D) => {
   stepper(D); bolts(D);
   // the replays' first pictures run the port to a frame, so they wait for the page to show
-  setTimeout(() => { rangeReplay(D); llama(D); }, 50);
+  setTimeout(() => { rangeReplay(D); llama(D); spells(D, clock); }, 50);
 }).catch((e) => { console.error(e); $('amc-range-out').textContent = 'The listing could not be read: ' + e.message; });
 </script>

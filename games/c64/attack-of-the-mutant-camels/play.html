@@ -76,7 +76,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
       <tr class="amc-keys-pad"><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>the joystick in port 1</td><td>speed up, slow down and turn, climb and dive</td></tr>
       <tr class="amc-keys-pad"><td><kbd>Z</kbd> or <kbd>Enter</kbd></td><td>fire</td><td>fire; on the title page, start the game</td></tr>
     </table>
-    <p class="cap"><b>The game as the port runs it</b>, from <code>$1000</code>, where the tape hands over. The game reads its keys from what the KERNAL's interrupt leaves: the key down in <code>$C5</code> and the shift keys in <code>$028D</code>. The port runs that part of the KERNAL (its clock and its keyboard scan) on its own memory, so the joystick in port 1 reads as keys there too, as it does on a C64.</p>
+    <p class="cap"><b>The game as the port runs it</b>, from <code>$1000</code>, where the tape hands over. The game reads its keys from what the KERNAL's interrupt leaves: the key down in <code>$C5</code> and the shift keys in <code>$028D</code>. The port runs that part of the KERNAL, its clock and its keyboard scan, on its own memory. So, as on a C64, moving the joystick in port 1 also shows up in the scan as the keys that share its wires (the <a href="discoveries.html#keys">Discoveries tab</a> lists them).</p>
   </div>
 </section>
 
@@ -114,7 +114,7 @@ const KEYS = { F1: [4], F3: [5], F5: [6], Space: [60], KeyP: [61, 4] };
 
 function start(D) {
   const keep = {};
-  const play = AmcPlay.create({ M: D.ram.slice(), groups: window.AMC_GROUPS, keep });
+  const play = AmcPlay.create({ M: D.ram.slice(), groups: AMC_GROUPS, keep });
   let target = 0;
 
   // ---- the keys and the joystick, while the game is on the screen. Each key stays down for HOLD of
@@ -196,7 +196,7 @@ function start(D) {
   requestAnimationFrame(frame);
 }
 
-if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof C64Collide === 'undefined' || !window.AMC_GROUPS) {
+if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof C64Collide === 'undefined' || typeof AMC_GROUPS === 'undefined') {
   const p = document.createElement('p'); p.className = 'amc-note';
   p.textContent = 'The game runs from the listing\'s bytes through the site\'s shared scripts; it works in the built site.';
   $('amc-screen').replaceWith(p);

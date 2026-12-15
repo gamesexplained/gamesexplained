@@ -5,7 +5,11 @@
 // - fight: camel 1 in view and hit (its shield falls at least two levels), the ship's four
 //   shields taken by bolts one at a time, and the ship destroyed, all between from and to;
 // - far: camel 1 standing at camel_x 128 or more for most of the scene, the bullet on its top half
-//   in many samples there, and none of them counted as a hit; some hits counted below 128;
+//   in many samples there, and none of them counted as a hit; some hits counted below 128; four
+//   bolts start between frames 560 and 940 (the Discoveries clock), each with the clock $A2 in the
+//   open half (0, 1 or $82-$FF) as aim_bolt starts it, and two of them at $82;
+// - near: the ship facing left at the right of the screen, camel 6 walking from the left to
+//   camel_x 128 and more, hits counted below 128, the bullet on its top half there and none counted;
 // - warp: the hyperwarp started by the last camel's destruction, the rockets dodged, and the ship
 //   arriving in sector 2 with all five jets;
 // - through: a camel's sign at the scanner's end ($04C6) and SECTOR DEFENCES PENETRATED written,
@@ -74,6 +78,24 @@ const vec = (M) => M[0x0314] | M[0x0315] << 8;
   check(hi > all / 2, `far: camel 1 at camel_x 128 or more in ${hi} of its ${all} frames in view`);
   check(t.touchHi >= 50 && t.hitHi === 0, `far: the bullet on its top half ${t.touchHi} times at 128 or more, ${t.hitHi} counted`);
   check(t.hitLo > 0, `far: ${t.hitLo} hits counted below 128`);
+  // the clock's value as aim_bolt starts each bolt, as the Discoveries dial marks it
+  const starts = []; let frame = 0;
+  run('far', (f, M, S) => {
+    frame = f;
+    if (f === 1) { const aim = S.P.aim_bolt; S.P.aim_bolt = function () { if (frame >= 559 && frame < 940) starts.push(M[0xA2]); return aim.apply(this, arguments); }; }
+  });
+  const open = (a) => a < 2 || a >= 0x82;
+  check(starts.length === 4 && starts.every(open) && starts.filter((a) => a === 0x82).length === 2, `far: bolts started at $A2 ${starts.join(', ')} between frames 560 and 940`);
+}
+{ // near
+  const sc = AmcScenes.SCENES.near; let right = 0, faceLeft = true;
+  const t = run('near', (f, M, S) => {
+    if (f < sc.from) return;
+    if (M[0x23] >= 1 && M[0x23] <= 6 && M[0x42] >= 128) right++;
+    if (M[0x11]) faceLeft = false;
+  });
+  check(faceLeft && right > 50, `near: the ship facing left, the camel at camel_x 128 or more in ${right} frames`);
+  check(t.touchHi >= 30 && t.hitHi === 0 && t.hitLo > 0, `near: the bullet on its top half ${t.touchHi} times at 128 or more, ${t.hitHi} counted; ${t.hitLo} hits below 128`);
 }
 { // warp
   const sc = AmcScenes.SCENES.warp; let warp = 0, end = 0;

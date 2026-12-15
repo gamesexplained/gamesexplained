@@ -23,7 +23,7 @@ OF THE MUTANT CAMELS and is otherwise the same program.
 | Entry (SYS 4096) | start_program, $1000 |
 | Title and options | show_title $2B5F to start_from_title $2DB6 |
 | A life's start | start_life $1400, start_life_part_2 $1F00 |
-| Main loop | main_loop $1500: 16 JSRs and a JMP back, no wait |
+| Main loop | main_loop $1500: 17 JSRs, 45 NOPs and a JMP back ($1560), no wait |
 | The interrupt | game_interrupt $1AA8, through the KERNAL's vector $0314 |
 | Hyperwarp | start_hyperwarp $2516 to end_arrival $270A |
 | Character set (64 characters) | game_charset $2000-$21FF |
@@ -45,6 +45,12 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
   pass with the interrupts).
 - count_pass_step counts $1D from 8 down to 1; most of the loop's
   routines act in one step of those eight.
+- A pass costs more when more is happening. In the port, whose costs are
+  fitted to the game's cycles (test_play.js): 37 to 39 passes a frame with
+  the ship at rest and no camel in view (scene 'through', frames 1000-1100
+  and 3000-3100), 30 with the ship flying over an empty desert ('fight',
+  480-560), 26 to 32 with a camel under fire ('fight', 580-660 and
+  620-700).
 - The interrupt is CIA 1's timer A as the KERNAL leaves it, about 60 a
   second. *Live*: 598 interrupts in 500 frames, game_interrupt's every
   sixteenth (36 calls of tick_animation, $1AAF) in the same frames.
@@ -80,8 +86,14 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
   2 the bolt ($D0, $D7, $D8) and in the hyperwarp the rocket ($DB-$DE),
   3 to 6 the camel ($C0-$C9 and the walking head $D9, $DA), 7 the
   scanner's box ($D1). A death shows $D2-$D4 and the debris.
-- Shapes $CD-$CF are an older bolt: only old_bolt_mover and
-  old_bolt_shapes, which no instruction reaches, name them.
+- Shapes $CD-$CF are never shown: only old_bolt_mover and
+  old_bolt_shapes, which no instruction reaches, name them. They were
+  probably the nasty bolt's: count_to_nasty clears $53 and $54 when a bolt
+  turns nasty, and only old_bolt_mover reads them ($54 picks the shape,
+  $53 counts the moves to the bolt's end); and old_bolt_mover's first
+  instruction is a JMP to nasty_bolt_sound, which now flies the nasty bolt
+  with move_bolt and the shapes $D0, $D7 and $D8. C64-Mark's restructured
+  version reads them the same way and shows them.
 - The title's logo is sprites 0 to 3 with shapes $DF-$E2: $DF and $E0
   hold the odd rows of the picture, $E1 and $E2 the even ones, and the
   two halves move in from above and below, wrapping round the screen,

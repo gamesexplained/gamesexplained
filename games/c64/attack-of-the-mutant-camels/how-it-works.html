@@ -55,7 +55,8 @@ table.amc-tab tr.g td{background:var(--surface-2)}
 ol.amc-loop{columns:2;column-gap:32px;padding-left:1.6em;margin:0;font-size:15px}
 ol.amc-loop li{break-inside:avoid;margin:0 0 6px}
 ol.amc-loop li span{color:var(--ink-mute)}
-@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.amc-two{grid-template-columns:1fr}ol.amc-loop{columns:1}}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.amc-two{grid-template-columns:1fr}ol.amc-loop{columns:1}#amc-sectors .amc-b i,#amc-sectors th code{display:none}#amc-sectors th{font-size:11px;letter-spacing:0}#amc-sectors th,#amc-sectors td{padding:4px 4px}}
+.amc-watch{font-size:15px;color:var(--ink);margin:10px 0 0;min-height:1.5em}
 </style>
 
 <!-- tabs -->
@@ -68,7 +69,7 @@ ol.amc-loop li span{color:var(--ink-mute)}
 
 <section id="scenes">
   <p class="fig">01 · The game at work</p>
-  <h2 class="t">Six scenes from the game, with every sprite named</h2>
+  <h2 class="t">Five scenes from the game, with every sprite named</h2>
   <p class="lede">Each button runs the game from the moment the tape hands over, with a script on the joystick, and plays the scene in time with the C64's clock. The yellow boxes show the eight sprites the video chip draws, named from the shape the game gave each one.</p>
   <div class="plate">
     <div class="amc-bar" id="amc-scene-bar">
@@ -80,9 +81,10 @@ ol.amc-loop li span{color:var(--ink-mute)}
       <button type="button" class="amc-btn" id="amc-labels" aria-pressed="true">Name the sprites</button>
       <button type="button" class="amc-btn" id="amc-sound" aria-pressed="true">🔊 Sound</button>
     </div>
-    <canvas id="amc-scene" class="amc-screen" width="768" height="544" aria-label="The game's screen in the chosen scene"></canvas>
-    <div class="amc-out" id="amc-scene-out"></div>
-    <p class="cap"><b>The game's own routines</b>, written again in JavaScript and run on the bytes the Source code tab shows, drawn through the site's model of the video chip. The joystick follows a fixed script. Two scenes use the cheats' pokes to save time: the hyperwarp starts with every camel one hit from destruction, and the nasty bolt is made the next bolt to fly. In the hyperwarp the page steers the ship off each rocket's line.</p>
+    <canvas data-nav-clear id="amc-scene" class="amc-screen" width="768" height="544" aria-label="The game's screen in the chosen scene"></canvas>
+    <p class="amc-watch" id="amc-scene-watch"></p>
+    <div class="amc-out" data-nav-clear id="amc-scene-out"></div>
+    <p class="cap"><b>The game's own routines</b>, written again in JavaScript and run on the bytes the Source code tab shows, drawn through the site's model of the video chip. The joystick follows a fixed script. Two scenes change the game's memory to save time: the hyperwarp starts with every camel one hit from destruction, and the nasty bolt is made the next bolt to fly. In the hyperwarp the page steers the ship off each rocket's line.</p>
   </div>
 </section>
 
@@ -92,7 +94,7 @@ ol.amc-loop li span{color:var(--ink-mute)}
   <p>The C64's video chip has eight sprites. A camel takes four of them: sprite 3 is its back and hump, sprite 4 its neck and head, and sprites 5 and 6 its back and front legs. The game sets the chip to draw all four at twice their width and twice their height, so each sprite covers 48 by 42 pixels and the whole camel 96 by 84, close to half the height of the play area.</p>
   <div class="plate amc-two">
     <canvas id="amc-walk" class="amc-cv" width="240" height="200" aria-label="The camel walking, drawn from the game's sprite shapes"></canvas>
-    <div class="amc-read" id="amc-walk-read"></div>
+    <div class="amc-read" data-nav-clear id="amc-walk-read"></div>
   </div>
   <p class="cap"><b>The camel's walk</b>, from the shapes in the listing at <code>$3000</code>, in the order <code>tick_animation</code> shows them: a pose every 16 interrupts, a stride in just over a second. The boxes are the four sprites.</p>
   <p>Six camels and only four sprites to draw them with means one camel on the screen at a time. The camels stand one page of the world apart: camel 1 is 256 steps ahead of the march position, camel 2 is 512, and so on. The screen shows 192 steps of the world, less than the gap, so two camels can never be in view together. As the world scrolls and the camels march, <code>find_camel_on_screen</code> looks through the 192 steps on the screen for a camel, and the four sprites go to the one it finds.</p>
@@ -111,31 +113,31 @@ ol.amc-loop li span{color:var(--ink-mute)}
         <button type="button" class="amc-btn" id="amc-hit-16">16 hits</button>
         <button type="button" class="amc-btn" id="amc-hit-next">The next camel</button>
       </div>
-      <div class="amc-read" id="amc-hit-read"></div>
+      <div class="amc-read" data-nav-clear id="amc-hit-read"></div>
     </div>
   </div>
   <p class="cap"><b>The game's own hit routine</b>, <code>score_hit</code> and the <code>hit_camel</code> it calls, written again in JavaScript, run on the game's memory as the scene "A camel under fire" leaves it at frame 600, with camel 1 on the screen. "The next camel" moves on to the next one, as flying along the desert would. After the flare the page marks the camel destroyed, as the game does at the end of the countdown.</p>
   <p>A hit takes one from the camel's count in <code>camel_hits</code>. When the count runs out it goes back to 16, the shield level in <code>shield_levels</code> drops by one, and the camel takes that level's colour from <code>shield_colours</code>: yellow at the start, then light grey, blue, red, light green and light grey again. Every hit scores one point. At level 0 the camel is destroyed, and <code>award_bonus</code> scores its bonus: 100 points for the first camel of a life, doubling for each camel after it. The destruction runs a countdown from 255 to 0 through <code>destroy_countdown</code>, and the camel's colour is the countdown itself, which is why it flickers through all sixteen colours. The instructions call this flaring "into irridescence".</p>
-  <p>A bullet counts as a hit only in a narrow case. The main loop reads the video chip's sprite collision register once in 32 passes (<code>sample_collisions</code>), which gathers every pair of sprites that touched since the last read. <code>move_bullet</code> then counts a hit only when the bullet touched the camel's back alone or its front alone, and none of its other sprites. Only one bullet can fly at a time, and a bullet ends at the edge of the screen or on a hit, so a camel close to the ship is hit more often. On the right of the screen the rule fails completely, which the <a href="discoveries.html#range">Discoveries tab</a> explains.</p>
+  <p>A bullet counts as a hit only in a narrow case. The main loop reads the video chip's sprite collision register once in 32 passes (<code>sample_collisions</code>), which holds one bit for every sprite that touched another since the last read, without saying which touched which. <code>move_bullet</code> then counts a hit only when the bullet touched the camel's back alone or its front alone, and none of its other sprites. Only one bullet can fly at a time, and a bullet ends at the edge of the screen or on a hit, so a camel close to the ship is hit more often. On the right of the screen the rule fails completely, which the <a href="discoveries.html#range">Discoveries tab</a> explains.</p>
 </section>
 
 <section id="march">
   <p class="fig">04 · The march</p>
   <h2 class="t">The camels walk the desert in a line until one reaches the end of the scanner</h2>
-  <p>The world is ten pages of 256 steps, and it wraps round. The six camels walk it in a line, moved on a step every few hundred passes of the main loop by <code>march_camels</code>. The delay comes from the sector: 128 passes in sector 1, 74 in sector 31. The scanner under the scores shows each camel as a sign, and <code>move_scanner_camels</code> moves all the signs one column to the right for every 64 steps of the march.</p>
-  <p>The signs start at columns 3, 7, 11, 15, 19 and 23 (<code>start_columns</code>). When the leading one reaches column 38, <code>camels_got_through</code> writes SECTOR DEFENCES PENETRATED, sets the player's lives to one and destroys the ship. That ends the player's game however many jets were left. With the ship left alone, the port reaches that point 69 seconds into sector 1 and 44 seconds into sector 31, and the scene "The camels get through" above shows it.</p>
+  <p>The world is ten pages of 256 steps, and it wraps round. The six camels walk it in a line, moved on a step by <code>march_camels</code> once in a number of passes of the main loop that the sector sets: once in 128 passes in sector 1, once in 74 in sector 31. The scanner under the scores shows each camel as a sign, and <code>move_scanner_camels</code> moves all the signs one column to the right for every 64 steps of the march.</p>
+  <p>The signs start at columns 3, 7, 11, 15, 19 and 23 (<code>start_columns</code>). When the leading one reaches column 38, <code>camels_got_through</code> writes SECTOR DEFENCES PENETRATED, sets the player's lives to one and destroys the ship. That ends the player's game however many jets were left. Left alone, the leading camel gets through 69 seconds into sector 1 and 44 seconds into sector 31, and the scene "The camels get through" above shows it.</p>
 </section>
 
 <section id="bolts">
   <p class="fig">05 · The camels' bolts</p>
   <h2 class="t">A bolt homes in on the ship a line at a time</h2>
-  <p>Every few passes, <code>camel_bolt</code> launches a bolt from the camel on the screen, if there is one and no bolt is already flying. The bolt starts 16 steps to the right of the camel's place and flies toward the ship. Every few moves <code>home_bolt</code> moves it one line nearer the ship's height. The bolt's shape turns through three shapes in <code>turn_bolt_shape</code>, and its sound falls in pitch on voice 2.</p>
+  <p>Every few passes, <code>camel_bolt</code> launches a bolt from the camel on the screen, if there is one and the last bolt has gone. The bolt starts 16 steps to the right of the camel's place and flies toward the ship. Every few moves <code>home_bolt</code> moves it one line nearer the ship's height. The bolt's shape turns through three shapes in <code>turn_bolt_shape</code>, and its sound falls in pitch on voice 2.</p>
   <p>A normal bolt that reaches the ship takes one of its four shields and flashes the background yellow and black (<code>shield_hit</code>). Every few bolts, as <code>count_to_nasty</code> counts them, a bolt is a nasty one: it homes in on every move, its pitch rises instead of falling, and it destroys the ship at once, whatever shields are left. Whether a camel fires at all depends on the KERNAL's clock, and the camels hold their fire for two seconds in every four, which the <a href="discoveries.html#clock">Discoveries tab</a> explains.</p>
 </section>
 
 <section id="sectors">
   <p class="fig">06 · The 31 sectors</p>
-  <h2 class="t">Five tables set each sector's speed, and they rise in steps of four</h2>
+  <h2 class="t">Five tables set each sector's speed, and three of them start again every four sectors</h2>
   <p class="lede">The instructions list five things a skill level may change, and the game has one table for each. <code>set_sector_speeds</code> reads every table at the sector's number when a life starts. A delay is counted in passes of the main loop or moves of the bolt, so a shorter bar is a faster sector.</p>
   <div class="plate" style="overflow-x:auto">
     <table class="amc-tab" id="amc-sectors">
@@ -144,14 +146,14 @@ ol.amc-loop li span{color:var(--ink-mute)}
     </table>
     <p class="cap"><b>Every entry of the five tables</b>, read from the listing at <code>$2A50</code>-<code>$2AEF</code>. The shading marks groups of four sectors.</p>
   </div>
-  <p>The tables are laid out in groups of four. Sectors 1 to 4 speed up the march and the bolts step by step, and sector 5 starts the same four steps again with bolts that home in more often. Sector 9 makes the bolts home in on every move, and sector 13 eases them back to every third. The nasty bolts follow a path of their own: one in seven up to sector 8, falling to one in three by sector 14. Sector 22 makes every bolt a nasty one, and sectors 23 and 24 go back to one in three. From sector 27 every bolt is nasty again, to the end.</p>
+  <p>The tables are laid out in groups of four. Sectors 1 to 4 speed up the march and the bolts step by step, and sector 5 starts the same four steps again with bolts that home in more often. Sectors 9 to 12 slow the march and the bolts back down, to 112 and 14 passes, slower than sectors 4 and 8, but make the bolts home in on every move. Sector 13 eases them back to every third. The rockets in the hyperwarp speed up steadily, from 64 passes a move in sector 1 to 32 from sector 28. The nasty bolts follow a path of their own: one in seven up to sector 8, falling to one in three by sector 14. Sector 22 makes every bolt a nasty one, and sectors 23 and 24 go back to one in three. From sector 27 every bolt is nasty again, to the end.</p>
   <p>The title page's F3 key picks the sector to start in, and after a hyperwarp the game moves on one sector, up to 31, where it stays.</p>
 </section>
 
 <section id="warp">
   <p class="fig">07 · The hyperwarp</p>
   <h2 class="t">The hyperwarp aims its rockets with the position of the screen's beam</h2>
-  <p>When the last camel of a sector is destroyed, <code>start_hyperwarp</code> writes TRANS SECTOR HYPERDRIVE ENGAGING and turns sprite 2, the bolt's sprite, into a rocket. Each rocket crosses the screen from the left. When one starts, <code>move_rocket</code> gives it a height near the ship's: 16 lines above the ship, plus the lowest five bits of the line the video chip is drawing at that moment, read from <code>$D012</code>. So a rocket starts anywhere from 16 lines above the ship to 15 below it. The game has no random number routine, and the beam's position stands in for one. On its way the rocket moves a line toward the ship every few moves, as a bolt does.</p>
+  <p>When the last camel of a sector is destroyed, <code>start_hyperwarp</code> writes TRANS SECTOR HYPERDRIVE ENGAGING and turns sprite 2, the bolt's sprite, into a rocket. Each rocket crosses the screen from the left. When one starts, <code>move_rocket</code> gives it a height near the ship's: 16 lines above the ship, plus the lowest five bits of the line the video chip is drawing at that moment, read from <code data-nolink>$D012</code>. So a rocket starts anywhere from 16 lines above the ship to 15 below it. The game has no random number routine, and the beam's position stands in for one. On its way the rocket moves a line toward the ship every few moves, as a bolt does.</p>
   <p>Meanwhile <code>warp_scroll</code> counts down to each step of the warp, and each count is one shorter than the last, so the steps come sooner and sooner. The ship drifts left a little at each one, and when it has drifted far enough the warp field engages: the ship flies off the screen, the screen flashes, and the ship arrives in the next sector. The scene "The hyperwarp" above runs all of it.</p>
 </section>
 
@@ -181,7 +183,7 @@ ol.amc-loop li span{color:var(--ink-mute)}
     </ol>
     <p class="cap"><b>The 17 calls of the main loop</b>, at <code>$1500</code>, in order, and when each one does its work.</p>
   </div>
-  <p>Because the loop never waits, the game's speed is the processor's. The march, the bolts, the bullet and the ship all count passes, and a pass takes longer when there is more to do. The camels' walk and the score's flashing are the exceptions: <code>game_interrupt</code> moves them on from the timer's interrupt, 60 times a second.</p>
+  <p>Because the loop never waits, the game's speed is the processor's. The march, the bolts, the bullet and the ship all count passes, and a pass takes longer when there is more to do. With the ship at rest and nothing in view, the loop runs 37 to 39 times a frame. With the ship flying and a camel under fire, it runs 26 to 32 times. So in a fight, everything that counts passes slows down, by up to a third. The camels' walk and the score's flashing are the exceptions: <code>game_interrupt</code> moves them on from the timer's interrupt, 60 times a second.</p>
 </section>
 
 <section id="players">
@@ -205,8 +207,8 @@ ol.amc-loop li span{color:var(--ink-mute)}
       <button type="button" class="amc-btn" data-fx="warp:800:1000">The hyperwarp's rockets</button>
       <button type="button" class="amc-btn" data-fx="fight:168:460">PLAY PLAYER ONE</button>
     </div>
-    <canvas id="amc-fx" class="amc-screen amc-small" width="768" height="544" aria-label="The scene each sound comes from"></canvas>
-    <div class="amc-out" id="amc-fx-out"></div>
+    <canvas data-nav-clear id="amc-fx" class="amc-screen amc-small" width="768" height="544" aria-label="The scene each sound comes from"></canvas>
+    <div class="amc-out" data-nav-clear id="amc-fx-out"></div>
     <p class="cap"><b>Each sound in the scene it comes from</b>, a few seconds of the replays above. The SID's writes come from the game's routines, written again in JavaScript, and play through the site's model of the SID.</p>
   </div>
 </section>
@@ -346,8 +348,15 @@ function scenes(D) {
   const fx = AmcScenes.player(D, { canvas: $('amc-fx'), out: $('amc-fx-out'), labels: () => false });
   for (const b of [lab, snd]) b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
   const mark = (bar, b) => { for (const x of bar.querySelectorAll('[data-scene],[data-fx]')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); };
+  const WATCH = {
+    title: 'The logo\'s two striped halves slide together, and the title page waits for F1, F3, F5 and fire.',
+    fight: 'The camel loses four shield levels to the bullets, changing colour at each. Its bolts take the ship\'s shields one by one, and the fourth destroys the ship.',
+    nasty: 'A nasty bolt rises in pitch as it flies and homes on the ship at every move. It destroys the ship with all four shields left.',
+    warp: 'The last camel takes its last hit and is destroyed. With the sector clear, the hyperwarp starts: the ship dodges rockets until it reaches sector 2.',
+    through: 'The leading camel\'s sign reaches the end of the scanner. SECTOR DEFENCES PENETRATED, and the ship is destroyed.',
+  };
   for (const b of document.querySelectorAll('[data-scene]')) b.addEventListener('click', () => {
-    fx.stop(); mark($('amc-scene-bar'), b);
+    fx.stop(); mark($('amc-scene-bar'), b); $('amc-scene-watch').textContent = WATCH[b.dataset.scene] || '';
     main.play(b.dataset.scene, { sound: snd.getAttribute('aria-pressed') === 'true', done: () => mark($('amc-scene-bar'), null) });
   });
   for (const b of document.querySelectorAll('[data-fx]')) b.addEventListener('click', () => {
@@ -359,7 +368,7 @@ function scenes(D) {
   fx.to('fight', 600);
 }
 
-if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof AmcScenes === 'undefined' || typeof C64Collide === 'undefined' || !window.AMC_GROUPS) {
+if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof AmcScenes === 'undefined' || typeof C64Collide === 'undefined' || typeof AMC_GROUPS === 'undefined') {
   for (const id of ['amc-scene', 'amc-walk', 'amc-hit', 'amc-fx']) {
     const p = document.createElement('p'); p.className = 'amc-note';
     p.textContent = 'This runs the game\'s routines from the listing through the site\'s shared scripts; it works in the built site.';
