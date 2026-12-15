@@ -58,8 +58,9 @@
       body: JSON.stringify({ page: page, key: key(b) })
     }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       // the counter's total, which has everyone else's presses too; it says whether this reader is
-      // on the count (a reader already on it from another tab, or a page full of counts)
+      // on the count (already, from another tab; or not, for a section it does not know yet)
       if (d && typeof d.count === 'number') { show(b, Math.max(0, d.count)); mark(b, !!d.mine); }
+      else { show(b, Math.max(0, b._n - 1)); mark(b, false); }   // the press did not reach it: take it back
     });
   }
 

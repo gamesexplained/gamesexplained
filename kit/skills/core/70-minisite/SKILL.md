@@ -345,7 +345,9 @@ its music or its maps can put that first instead.
   reworded or moved: readers' reactions to a section are counted by its
   page and that id, and a section without one is given an id made from
   its label line (or its heading), so rewording that starts its count
-  again.
+  again. Write it in letters, digits, `_`, `.` and `-`, at most 80
+  characters: the counter takes no other, and the build stops on an id
+  it would refuse.
 - Embed the data a widget needs in the page: extracted character set,
   level data, tables, tune bytes, the pictures a viewer shows. That is
   not what "No binaries" (`AGENTS.md`) forbids, which is files holding

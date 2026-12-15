@@ -8,14 +8,17 @@
 // which stores them in SQLite on Cloudflare (the Workers Free plan offers that backend). Nothing that
 // names a reader is kept: a reader is known by a hash of their address under a salt that is drawn at
 // random each day and dropped the next, kept only for the day against each count they added to.
+// A press counts only for a section the page has: the build writes each game's sections to
+// reactions.json beside its tabs, and a page's object reads it again when a press names a section it
+// does not know, at most once a minute, so made-up keys cannot fill a page.
 //
 // wrangler.toml beside this file names the Worker and its storage; .github/workflows/reactions.yml
 // deploys it when this folder changes on main. kit/scripts/test_reactions_worker.js tests it.
 
 const PAGE = /^\/[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\.html$/;   // a game's tab
 const KEY = /^[A-Za-z0-9_.-]{1,80}:[a-z]{1,20}$/;   // a section's id, then the reaction (build.py REACTIONS)
-const MAX_KEYS = 400;    // the most counts one page holds, so made-up keys cannot fill it
 const MAX_BODY = 1024;
+const REFRESH = 60 * 1000;   // the soonest a page's object reads the site's reactions.json again
 
 function reply(body, status, origin, extra = {}) {
   const headers = { "Cache-Control": "no-store", Vary: "Origin", ...extra };
@@ -59,7 +62,7 @@ export default {
       if (typeof page !== "string" || !PAGE.test(page) || typeof key !== "string" || !KEY.test(key)) {
         return reply({ error: "a press is {page, key}" }, 400, origin);
       }
-      const res = await page_of(env, page).fetch("https://page/add", { method: "POST", body: JSON.stringify({ key, who }) });
+      const res = await page_of(env, page).fetch("https://page/add", { method: "POST", body: JSON.stringify({ page, key, who }) });
       return reply(await res.json(), 200, origin);
     }
     return reply({ error: "not found" }, 404, "*");
@@ -75,17 +78,25 @@ function random_hex(n) {
   return Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// One page's counts. Storage keys: "c:<key>" a count, "keys" how many counts there are, "salt" the
-// day's {day, value}, and "u:<hash>:<key>" that the reader with that hash has added to that count
-// today. No other request runs while this one waits on its storage (the Durable Object's input
-// gate), and the hash is worked out before the first count is read, so a count read and the write
-// after it cannot interleave with another press.
+// One page's counts. Storage keys: "c:<key>" a count, "known" the keys the page has and when they were
+// read, "salt" the day's {day, value}, and "u:<hash>:<key>" that the reader with that hash has added
+// to that count today. Presses are taken one at a time (serial): reading reactions.json waits on the
+// network, and while it does the Durable Object's input gate lets other requests in, so without that a
+// count read and the write after it could interleave with another press.
 export class Page {
-  static LIMITS = { MAX_KEYS };   // for the test: a Worker module exports only handlers and classes
+  static LIMITS = { REFRESH };   // for the test: a Worker module exports only handlers and classes
 
-  constructor(state) {
+  constructor(state, env) {
     this.storage = state.storage;
+    this.site = String((env && env.SITE) || "").replace(/\/+$/, "");
     this.now = () => new Date();
+    this.queue = Promise.resolve();
+  }
+
+  serial(job) {
+    const run = this.queue.then(job, job);
+    this.queue = run.catch(() => {});
+    return run;
   }
 
   async fetch(request) {
@@ -97,8 +108,8 @@ export class Page {
       return Response.json(out);
     }
     if (path === "/add") {
-      const { key, who } = await request.json();
-      return Response.json(await this.add(key, who));
+      const { page, key, who } = await request.json();
+      return Response.json(await this.serial(() => this.add(page, key, who)));
     }
     return new Response(null, { status: 404 });
   }
@@ -121,9 +132,29 @@ export class Page {
     return [...(await this.storage.list({ prefix })).keys()].map(k => k.slice(prefix.length));
   }
 
+  // whether the page has this key: a section of the page, and a reaction, as the build published them
+  async known(page, key) {
+    const known = await this.storage.get("known");
+    if (known && known.keys.includes(key)) return true;
+    if (known && this.now() - known.at < REFRESH) return false;
+    const dir = page.slice(0, page.lastIndexOf("/") + 1), name = page.slice(dir.length);
+    let keys = known ? known.keys : [];
+    try {
+      const res = await fetch(this.site + dir + "reactions.json", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (res.ok) {
+        const game = await res.json();
+        keys = ((game.pages || {})[name] || []).flatMap(id => (game.reactions || []).map(r => id + ":" + r));
+      }
+    } catch (e) { /* the site did not answer: keep what was known, and try again after REFRESH */ }
+    await this.storage.put("known", { at: this.now().getTime(), keys });
+    return keys.includes(key);
+  }
+
   // one more reader on a count, unless this reader is on it already today; {count, mine}, where mine
-  // says whether the count holds this reader (it does not when the page is full of counts)
-  async add(key, who) {
+  // says whether the count holds this reader (it does not for a key the page does not have)
+  async add(page, key, who) {
+    let count = (await this.storage.get("c:" + key)) || 0;
+    if (!(await this.known(page, key))) return { count, mine: false };
     const day = this.today();
     let salt = await this.storage.get("salt");
     if (!salt || salt.day !== day) {   // a new day: a new salt, and the old day's readers go
@@ -133,13 +164,8 @@ export class Page {
       await this.storage.put("salt", salt);
     }
     const reader = "u:" + await digest(salt.value + "|" + who) + ":" + key;
-    let count = (await this.storage.get("c:" + key)) || 0;
+    count = (await this.storage.get("c:" + key)) || 0;
     if (await this.storage.get(reader)) return { count, mine: true };
-    if (!count) {
-      const keys = (await this.storage.get("keys")) || 0;
-      if (keys >= MAX_KEYS) return { count, mine: false };
-      await this.storage.put("keys", keys + 1);
-    }
     count += 1;
     await this.storage.put({ ["c:" + key]: count, [reader]: 1 });
     return { count, mine: true };

@@ -2065,6 +2065,10 @@ def add_analytics(out_root):
 # a key starts again. A button shows its emoji and count; the label is what a screen reader says and
 # a pointer's tooltip. The counter is site/reactions/worker.mjs; lib/reactions.js draws the counts.
 REACTIONS = (("love", "❤️", "Love it"), ("wow", "🤯", "Mind blown"))
+# What the counter takes: a section's id and a tab's path must match the Worker's KEY and PAGE, or a
+# press would show and never be kept (test_build_reactions.py holds the two to the same pattern).
+REACTION_ID = r"[A-Za-z0-9_.-]{1,80}"
+REACTION_PAGE = r"/[a-z0-9-]{1,40}/[a-z0-9-]{1,80}/[a-z0-9-]{1,80}\.html"
 
 
 class Sections(html.parser.HTMLParser):
@@ -2118,42 +2122,56 @@ def reaction_row(sid):
 
 
 def with_reactions(page, api, path):
-    """(page, how many sections): a built tab with a row of reactions closing each section, and
+    """(page, the ids of its sections that got a row): a built tab with a row of reactions closing each section, and
     the script that draws them, told the counter's address (api) and the page's path on the site
     (GitHub Pages serves discoveries.html at discoveries too, and index.html at the folder, and each
     pair must share one count)."""
     scan = Sections()
     scan.feed(page); scan.close()
     if not scan.found:
-        return page, 0
+        return page, []
     starts = [0] + [m.end() for m in re.finditer("\n", page)]
     for sid, (line, col) in reversed(scan.found):
         at = starts[line - 1] + col
         page = page[:at] + reaction_row(sid) + page[at:]
     tag = (f'<script src="{LIB}/reactions.js" defer data-api="{html.escape(api, quote=True)}" '
            f'data-page="{html.escape(path, quote=True)}"></script>')
-    return page + "\n" + tag + "\n", len(scan.found)
+    return page + "\n" + tag + "\n", [sid for sid, _ in scan.found]
 
 
 def add_reactions(out_root):
     """Close each section of every game's tabs with reactions, when site/config.json's "reactions"
     holds the address of the counter (site/reactions/worker.mjs, as deployed); the number of
     sections that got them. Source code is a listing and About the credits, so neither has any. An
-    empty "reactions" leaves every page as it was."""
+    empty "reactions" leaves every page as it was. Each game's reactions.json lists its tabs'
+    sections, which are the only ones the counter takes a press for; a section id the counter could
+    not take stops the build."""
     api = (json.load(open(os.path.join(SITE, "config.json"))).get("reactions") or "").strip()
     if not api:
         return 0
     if not re.fullmatch(r"https://[a-z0-9.-]+(?::\d+)?/?", api) and not re.fullmatch(r"http://(?:localhost|127\.0\.0\.1):\d+/?", api):
         sys.exit(f'site/config.json: "reactions" {api!r} is not the counter\'s address (https://<name>.<subdomain>.workers.dev)')
-    n = 0
+    n, games = 0, {}
     for p in sorted(glob.glob(os.path.join(out_root, "*", "*", "*.html"))):
         plat, slug, name = os.path.normpath(p).split(os.sep)[-3:]
         if name == "about.html" or name.startswith("source"):
             continue
-        page, k = with_reactions(open(p, encoding="utf-8").read(), api, f"/{plat}/{slug}/{name}")
-        if k:
-            open(p, "w", encoding="utf-8").write(page)
-            n += k
+        path = f"/{plat}/{slug}/{name}"
+        page, ids = with_reactions(open(p, encoding="utf-8").read(), api, path)
+        if not ids:
+            continue
+        if not re.fullmatch(REACTION_PAGE, path):
+            sys.exit(f"{path}: the reactions counter takes no page at this path (lower-case letters, digits and -)")
+        for sid in ids:
+            if not re.fullmatch(REACTION_ID, sid):
+                sys.exit(f'{path}: section id "{sid}" cannot be counted by the reactions counter: give the section '
+                         "an id of letters, digits, _, . and - (at most 80 characters)")
+        open(p, "w", encoding="utf-8").write(page)
+        games.setdefault((plat, slug), {})[name] = ids
+        n += len(ids)
+    for (plat, slug), pages in games.items():
+        with open(os.path.join(out_root, plat, slug, "reactions.json"), "w", encoding="utf-8") as f:
+            json.dump({"reactions": [k for k, _, _ in REACTIONS], "pages": pages}, f, separators=(",", ":"))
     return n
 
 
