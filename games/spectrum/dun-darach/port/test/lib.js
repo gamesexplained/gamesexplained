@@ -125,6 +125,28 @@ function explorer(seed, opts = {}) {
     }
   };
 }
+// The player's keys reach the game only outside a tick, from the pass's start at $7A3D to the wait
+// for the frame at $79D7: the port reads its keys when it runs a stretch, before the game does, so a
+// key the player presses part way through a tick would reach the game's read of the keys and miss
+// the port's. A key pressed during a tick waits for the first frame's end after it. Returns the
+// machine as the player sees it (its ram, press, release and releaseAll), and flush(), called at
+// each frame's end once the player has had its turn; hooks on the lookahead copy (q.lookahead) do
+// nothing
+function gateKeys(m) {
+  const want = new Set();
+  let busy = false, dirty = false;
+  const hook = (a, f) => { const prev = m.hooks[a]; m.hooks[a] = q => { if (!q.lookahead) f(); return prev ? prev(q) : false; }; };
+  hook(PASS_AT, () => { busy = true; });
+  hook(0x79D7, () => { busy = false; });
+  const key = k => (typeof k === 'string' ? KEY[k] : k);
+  return {
+    get ram() { return m.ram; },
+    press(k) { want.add(key(k)); dirty = true; },
+    release(k) { want.delete(key(k)); dirty = true; },
+    releaseAll() { want.clear(); dirty = true; },
+    flush() { if (dirty && !busy) { m.keys.clear(); for (const k of want) m.keys.add(k); dirty = false; } },
+  };
+}
 // Run a machine frames frames with the player, onFrame(f, m) after each
 function play(m, frames, seed = 1, onFrame, opts) {
   const p = (opts && opts.explore ? explorer : player)(seed, opts);
@@ -132,4 +154,4 @@ function play(m, frames, seed = 1, onFrame, opts) {
   return m;
 }
 const hex = (v, n = 4) => '$' + (v >>> 0).toString(16).toUpperCase().padStart(n, '0');
-module.exports = { boot, memory, rom, play, player, explorer, makeRnd, Machine, KEY, ROOT, GAME, ENTRY, PASS_AT, MOVES, hex };
+module.exports = { boot, memory, rom, play, player, explorer, gateKeys, makeRnd, Machine, KEY, ROOT, GAME, ENTRY, PASS_AT, MOVES, hex };

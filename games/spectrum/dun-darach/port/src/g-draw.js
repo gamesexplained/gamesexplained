@@ -47,6 +47,7 @@ G.draw = function (P) {
     let src = (w(0xB12D) + col) & 0xFFFF, dst = w(0x968F);
     const width = M[0xB130] & 0x7F;
     let n = rla3(M[0xB12F] & 0x7F);
+    P.count('srow', n || 256);
     do {
       M[dst] ^= M[src];
       dst = (dst + ROW) & 0xFFFF; src = (src + width) & 0xFFFF;
@@ -144,6 +145,7 @@ G.draw = function (P) {
     };
     for (;;) {
       const a = M[ix];
+      P.count('item');
       if (!(a & 0x80)) {
         const hi = a & 0xF0, lo = a & 0x0F;
         if (hi === 0x00) {
@@ -422,6 +424,7 @@ G.draw = function (P) {
     setw(0x5BE0, width);
     const half = (width >> 1) + (width & 1);
     M[0x5BE2] = half;
+    P.count('mbyte', 8 * (rows || 256) * (half || 256));
     do {
       for (let line = 0; line < 8; line++) {
         const next = (de + width) & 0xFFFF;

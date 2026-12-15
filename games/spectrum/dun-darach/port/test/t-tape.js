@@ -56,9 +56,11 @@ const SCRIPT = [
   [1320, ['6']], [1324, []], [1330, ['3']], [1334, []], [1340, ['A']], [1344, []],
   [1360, ['1']], [1364, []], [1380, ['X']], [1800, []],
 ];
-function run(passes = 700) {
-  const m = lib.boot();
-  const P = loadPort(new Uint8Array(65536), {});
+// o.makePort: the port to run (the page's, in ../test_play.js), by default port/src's; o.timing, as
+// t-lockstep.js's session takes it (scripts/time-stretches.js)
+function run(passes = 700, o = {}) {
+  const m = lib.boot({ sna: o.sna });
+  const P = o.makePort ? o.makePort(new Uint8Array(65536), {}) : loadPort(new Uint8Array(65536), {});
   const tm = tape('game'), tp = tape('port');
   trapTape(m, tm);
   P.io.tape = tp;
@@ -67,6 +69,7 @@ function run(passes = 700) {
     checkpoints: CHECKPOINTS, halts: [0xB025, 0xB0A0],
     irqs: { 0x0038: P.MASK_INT }, irqBytes: [0x5C78, 0x5C79, 0x5C08, 0x5C3B],
     stack: STACK, ignore: IGNORE, maxFrames: 4000,
+    timing: o.timing ? st => o.timing(st, P) : undefined,
   });
   let k = 0;
   const r = ls.run({ passes, onFrame: (f, mm) => {

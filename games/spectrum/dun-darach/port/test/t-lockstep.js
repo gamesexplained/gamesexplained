@@ -16,7 +16,9 @@ const CHECKPOINTS = [0x79B8, 0x79BB, 0x79CE, 0x7A3D, 0x7A40, 0x7A43, 0xAFC5, 0xB
 
 function session(o = {}) {
   const m = lib.boot({ sna: o.sna });
-  const P = loadPort(new Uint8Array(65536), {});
+  const keys = lib.gateKeys(m);
+  // o.makePort: the port to run (the page's, in ../test_play.js), by default port/src's
+  const P = o.makePort ? o.makePort(new Uint8Array(65536), {}) : loadPort(new Uint8Array(65536), {});
   const ls = new Lockstep({
     machine: m, port: P, program: P => P.program(), entry: lib.ENTRY, passAt: lib.PASS_AT,
     checkpoints: CHECKPOINTS, halts: [0xB025, 0xB0A0],
@@ -25,7 +27,7 @@ function session(o = {}) {
     timing: o.timing ? st => o.timing(st, P) : undefined, maxFrames: 3000,
   });
   const p = (o.explore === false ? lib.player : lib.explorer)(o.seed || 1, { option: o.option, start: o.start, mirrors: [P.M] });
-  const r = ls.run({ passes: o.passes || 1000, onFrame: (f, mm) => { p(f, mm); if (o.onFrame) o.onFrame(f, mm, ls); },
+  const r = ls.run({ passes: o.passes || 1000, onFrame: (f, mm) => { p(f, keys); keys.flush(); if (o.onFrame) o.onFrame(f, mm, ls); },
     onPass: (n, mm, l) => { if (o.onPass) o.onPass(n, mm, l); } });
   return { r, m, P, ls };
 }

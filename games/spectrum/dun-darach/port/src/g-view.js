@@ -14,12 +14,13 @@ G.view = function (P) {
   const ints = on => { if (P.io.ints) P.io.ints(on); };
 
   // step_moves ($7CA4): eight JRs, one for each heading forward ($7CA4) and backward ($7CAC): a
-  // step of one along the street, y up, x up, y down or x down. hl is the JR's address; the port
-  // follows the JR's own offset, and gives back the coordinate stepped (hl)
-  const STEP = { 0x7CB4: [0xB15C, 1], 0x7CBC: [0xB15A, 1], 0x7CC4: [0xB15C, -1], 0x7CCC: [0xB15A, -1] };
+  // step of one along the street, y up, x up, y down or x down. hl is the JR's address, and the
+  // table is where each JR goes ($7CB4 y up, $7CBC x up, $7CC4 y down, $7CCC x down); gives back
+  // the coordinate stepped (hl)
+  const Y_UP = [0xB15C, 1], X_UP = [0xB15A, 1], Y_DOWN = [0xB15C, -1], X_DOWN = [0xB15A, -1];
+  const STEP = { 0x7CA4: Y_UP, 0x7CA6: X_UP, 0x7CA8: Y_DOWN, 0x7CAA: X_DOWN, 0x7CAC: Y_DOWN, 0x7CAE: X_DOWN, 0x7CB0: Y_UP, 0x7CB2: X_UP };
   P.def(0x7CA4, 'step_moves', hl => {
-    const d = M[hl + 1], to = (hl + 2 + (d < 128 ? d : d - 256)) & 0xFFFF;
-    const [at, by] = STEP[to];
+    const [at, by] = STEP[hl];
     const v = (w(at) + by) & 0xFFFF;
     setw(at, v);
     return v;

@@ -84,7 +84,8 @@ G.main = function (P) {
       for (;;) {
         // wait_frame ($79D7)
         while (M[0xB11F] === P.irqByte(FRAMES)) yield { tstates: 44 };
-        if (!(M[0xB19A] | M[0xB0E8] | M[0xB0DC] | M[0xB0E9]) && !(P.io.in(0xEFFE) & 0x10)) break;
+        const modal = M[0xB19A] | M[0xB0E8] | M[0xB0DC] | M[0xB0E9];
+        if (!modal && !(P.io.in(0xEFFE) & 0x10)) break;
         let a = P.io.in(0xF7FE);
         if (!(a & 0x10)) {
           // freeze: until 5 is let go, pressed again and let go, with the interrupts off
@@ -100,7 +101,10 @@ G.main = function (P) {
           while (!(P.io.in(0xF7FE) & 0x08)) yield { tstates: 32 };
           ints(true);
         }
-        if (((P.irqByte(FRAMES) - M[0xB11F]) & 255) < 5) continue;
+        // fewer than five frames since the last tick: round again, a turn of 276 T-states ($79D7
+        // to $7A33, the frame changed and no key held), 244 when an offer, the yeoman, the
+        // telestone or a doorway is under way and the 6 is not read
+        if (((P.irqByte(FRAMES) - M[0xB11F]) & 255) < 5) { yield { tstates: modal ? 244 : 276 }; continue; }
         M[0xB11F] = (M[0xB11F] + 5) & 255;
         yield { cp: 0x7A3D };
         P.blit_play_area();
@@ -173,7 +177,7 @@ G.main = function (P) {
   // abandoned ($B08D): "abandoned", five seconds, and the options again
   const abandoned = function* () {
     P.print_inline(0xB090);
-    for (let b = 0xFA; b; b--) yield { halt: true };
+    for (let b = 0xFA; b; b--) yield { halt: true, at: 0xB0A0 };
   };
   // save_game ($AFE5): the version letter, "init tape then press a key", a key; the header at $AF2B
   // ("dun" and the letter), a pause of 40 frames, and the 2,732 bytes of the game's state from
@@ -185,7 +189,7 @@ G.main = function (P) {
     do yield { cp: 0xB00E, tstates: 35 }; while (!P.irqByte(LAST_K));
     let r = P.tape_save(0xAF2B, 0x11, 0);
     if (!r) return yield* abandoned();
-    for (let b = 0x28; b; b--) yield { halt: true };
+    for (let b = 0x28; b; b--) yield { halt: true, at: 0xB025 };
     r = P.tape_save(w(0xAF27), w(0xAF29), 0xFF);
     if (!r) return yield* abandoned();
   });
@@ -196,10 +200,11 @@ G.main = function (P) {
     for (;;) {
       const r = P.tape_load(0x5E68, 0x11, 0);
       if (r === null) return yield* abandoned();
-      if (!r) continue;
-      let same = true;
-      for (let k = 0; k < 0x11; k++) if (M[0x5E68 + k] !== M[0xAF2B + k]) { same = false; break; }
+      let same = !!r;
+      for (let k = 0; same && k < 0x11; k++) if (M[0x5E68 + k] !== M[0xAF2B + k]) same = false;
       if (same) break;
+      // another block, or another save's header: the tape plays on, and BREAK is read again
+      yield;
     }
     const r = P.tape_load(w(0xAF27), w(0xAF29), 0xFF);
     if (!r) return yield* abandoned();
