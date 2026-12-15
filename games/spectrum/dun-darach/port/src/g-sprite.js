@@ -3,7 +3,7 @@
 // it covers saved first) or copied; the saved backgrounds put back; the free list of actor records.
 //
 // A sprite's entry in the table at $BB8C is four bytes: its address, its height in character rows
-// (bit 7 a mark the game flips when it mirrors it) and its width in bytes.
+// and its width in bytes (bit 7 of the width a mark the game flips when it mirrors it).
 (function (root) {
 'use strict';
 const G = root.DDGroups = root.DDGroups || {};

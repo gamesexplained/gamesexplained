@@ -5,30 +5,42 @@ else must be able to follow this exactly.
 
 ## The image
 
-Which file, which release (original, re-release, crack with trainer),
-what the directory shows. Note anything that is not the original game.
+`work/dun-darach.tzx`, the TOSEC tape `Dun Darach (1985)(Gargoyle
+Games).tzx` (sha256
+15602ee3d46050b2558c6d0d47652e7a036bd824521f5ebf890f6f1b937c2ce8), the
+original Gargoyle Games release for the 48K Spectrum. It holds three
+files at the ROM's speed, with no loader of its own: `DUNDARACH`
+(BASIC), `DUNS` (the loading picture) and `DUNP` (the game).
+`media.json` lists them.
 
 ## From power-on to play
 
-1. Attach the image and start it, as the platform's `steps` skill
-   (`media`) and its tool skill say.
-2. Loader / trainer / menu: what appears, what was chosen.
-3. Key or button that starts play, and how long to wait.
-4. Snapshot taken: `work/<state>` in the platform's snapshot format
-   (`steps`, `snapshot`), at what point.
-
-## The parts
-
-Only for a game of several parts (`kit/skills/core/15-parts`): each part
-in the order it is played, the files it loads, and the route to its
-snapshot from power-on or from the part before. Delete this section for a
-game that is one load.
+1. Start ZEsarUX 13.0 as a 48K Spectrum (`kit/skills/spectrum/tool-zesarux`)
+   and `smartload` the tape: it types `LOAD ""` and the BASIC loader runs
+   by itself.
+2. The loader loads the picture onto the screen, then the game, and calls
+   it at $6908 (`RANDOMIZE USR 26888`). A breakpoint at PC $6908 stops
+   there: `work/entry.sna`, the hand-over, which the listing is built
+   from.
+3. The game clears the screen and shows its options: 1 enter Dun Darach,
+   2 save game, 3 restore game, 4 demo mode. `work/menu.sna` was saved
+   here.
+4. Key 1 starts play at once, in the street outside the city's first
+   door. `work/play.sna` was saved a few seconds into play.
 
 ## Steady state
 
-Interrupt vectors observed during play, the banking configuration, where
-the game's code and data sit, whether anything is reloaded per level.
+Interrupt mode 1: the ROM's own frame interrupt runs every frame,
+counting FRAMES and reading the keyboard into KSTATE and LAST_K, which
+the options screen reads. The game reads the keys itself through port
+$FE in play (`read_keyboard_rows`). The 48K has no banking. Code and data
+fill $6908-$FFFF; the screen buffer for the view is $5E68-$6907, below
+the game. Nothing is loaded again during play, except a saved game from
+tape (`restore_game`), which loads over $B0D6-$BB81.
 
 ## The loader, in a paragraph
 
-What it appears to do. Not annotated further, by policy.
+The BASIC line sets the border, paper and ink black, clears memory to
+26887, loads the picture with `LOAD ""SCREEN$`, sets the colours to
+magenta, prints at 0,0 and loads the game with `LOAD ""CODE` before
+calling it. Everything is at the ROM's speed and in the ROM's format.
