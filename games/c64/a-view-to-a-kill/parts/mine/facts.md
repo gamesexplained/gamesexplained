@@ -1,6 +1,6 @@
 # The mine: facts
 
-File D of Domark's disk. Every fact names the routine or table it
+The mine program of Domark's cassette (file D on the disk). Every fact names the routine or table it
 comes from, in this part's listing.
 
 ## Memory
@@ -11,8 +11,8 @@ is `raster_irq` (`$1022`) through `$0314`.
 
 | Range | What |
 |---|---|
-| `$0A00`-`$0AFF` | `mission_complete` and `win_text`, the code ILVCT at `$0AFA`-`$0AFE` |
-| `$0B00`-`$0D1E` | `menu_screen` and its pointer, the screen ABORT and RESTORE open |
+| `$0A00`-`$0AFF` | `mission_complete` and `win_text`, of whose code only IL fits, at `$0AFE` |
+| `$0B00`-`$0D1E` | `menu_screen`, a `JMP start_game`, and the rest of a menu screen nothing reaches |
 | `$1000`-`$3FFF` | the code, the panel screen (`$1D50`-`$1F17`), the variables (`$1B00`-`$1BA0`) |
 | `$4400`-`$47FF` | May Day's sprites (`$10`-`$1F`) |
 | `$5660`-`$575F` | `code_prompt`, `read_code` and "DB4CT" (`$5757`) |
@@ -30,10 +30,12 @@ characters with "DB4CT" (`$5757`): a match stores 1 in `$1BA0` (`$572D`),
 RETURN stores 0 (`$5747`), and both go on to `welcome_page` (`$7CD0`) and,
 on fire, `start_game` (`$2540`). A second "DB4CT" at `$575C` is never read.
 
-ABORT (`opt_abort`, `$3A90`) and RESTORE (`restart_vector`, `$1764`) open
-`menu_screen` (`$0C00`): RESTART GAME, or RETURN TO MAIN MENU, which loads
-the file MENU (`$0C54`) and comes back to the screen if the LOAD fails. A
-pointing hand, sprite shape `$FB` (`$7EC0`), chooses.
+ABORT (`opt_abort`, `$3A90`) and RESTORE (`restart_vector`, `$1764`) go
+to `menu_screen` (`$0C00`), which on the cassette is `JMP start_game`: the
+mine starts again at once. On the disk it opens a screen of RESTART GAME
+and RETURN TO MAIN MENU, which loads the file MENU, chosen with a
+pointing hand, sprite shape `$FB` (`$7EC0`); the cassette keeps that
+screen's code and the hand behind the jump, never reached.
 
 ## The screen
 
@@ -105,8 +107,13 @@ DOWN, PAUSE, ABORT. EXAMINE finds an object at Bond's feet or just ahead
   It compares the five digits with 6, 7, 1, 3, 4 (`$26F0`) and then reads
   `$1BA0` (`$25F2`), its only reader. The right digits with the code
   entered go to `mission_complete` (`$0A00`): "CONGRATULATIONS 007 /
-  MISSION COMPLETE / YOUR CODE FOR THE NEXT PROGRAM IS / ILVCT", fixed
-  text, and a loop at `$0A4D`. Anything else goes to `game_over` (`$25D0`),
+  MISSION COMPLETE / YOUR CODE FOR THE NEXT PROGRAM IS", then the code,
+  and a loop at `$0A4D`. The cassette sets the code's line four places
+  further right than the disk, so only IL fits before `$0B00` and the
+  text has no `$FF`: the copy prints 26 bytes of `$0B00`-`$0B19` as stray
+  characters up to the `$FF` at `$0B1A`. *Simulated*, kit's `machine.js`
+  on the cassette listing, 15 December 2026: the screen read IL and the
+  stray characters. The disk shows ILVCT (*live*, VICE). Anything else goes to `game_over` (`$25D0`),
   four flashes of the explosion and a new start.
 - So the mine cannot be won without City Hall's code: after RETURN at the
   prompt, even the right digits set the bomb off.
@@ -119,7 +126,8 @@ DOWN, PAUSE, ABORT. EXAMINE finds an object at Bond's feet or just ahead
 ## Music and sound
 
 Three voices of note triples (frequency high, frequency low, length) from
-`$E000`, `$EAD1` and `$F755`, stepping every third frame, and
+`$E000`, `$EAD1` and `$F755`, stepping after three frames and then two
+(`mus_tempo_phase`, `$7B21`; every third frame on the disk), and
 looping when voice 1 reaches `$EAD1` (`music_play`, `$7BAB`). `sound_ok`
 (`$3B7D`) and `sound_fail` (`$3B9C`) borrow voice 2 from the tune. No
 speech.
@@ -127,8 +135,7 @@ speech.
 ## Shared with the other parts
 
 `read_joystick` (`$17A0`) is City Hall's `$4700`; most of `win_text` is
-in City Hall's loader leftovers; the tune is Paris's; `menu_screen` is
-City Hall's, apart from its text and addresses. Only port 2 is read
+in City Hall's loader leftovers; the tune is Paris's. Only port 2 is read
 (`$DC00`); CIA 1's timer A is stopped, so the KERNAL never scans the keys.
 
 ## Open

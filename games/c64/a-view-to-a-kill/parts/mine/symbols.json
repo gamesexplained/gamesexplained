@@ -284,56 +284,6 @@
   },
   {
    "start": 3156,
-   "end": 3185,
-   "type": "Code"
-  },
-  {
-   "start": 3186,
-   "end": 3199,
-   "type": "Byte"
-  },
-  {
-   "start": 3200,
-   "end": 3208,
-   "type": "Code"
-  },
-  {
-   "start": 3209,
-   "end": 3215,
-   "type": "Undefined"
-  },
-  {
-   "start": 3216,
-   "end": 3224,
-   "type": "Code"
-  },
-  {
-   "start": 3225,
-   "end": 3231,
-   "type": "Undefined"
-  },
-  {
-   "start": 3232,
-   "end": 3234,
-   "type": "Code"
-  },
-  {
-   "start": 3235,
-   "end": 3244,
-   "type": "Byte"
-  },
-  {
-   "start": 3245,
-   "end": 3273,
-   "type": "Code"
-  },
-  {
-   "start": 3274,
-   "end": 3274,
-   "type": "Undefined"
-  },
-  {
-   "start": 3275,
    "end": 3279,
    "type": "Byte"
   },
@@ -1337,7 +1287,7 @@
    "kind": "user"
   },
   {
-   "address": 2815,
+   "address": 2814,
    "name": "win_code_text",
    "type": "UserDefined",
    "kind": "user"
@@ -1470,69 +1420,9 @@
   },
   {
    "address": 3156,
-   "name": "menu_load",
-   "type": "Branch",
-   "kind": "user"
-  },
-  {
-   "address": 3183,
-   "name": "menu_load_to_menu_screen",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 3186,
-   "name": "str_menu",
+   "name": "menu_leftovers",
    "type": "UserDefined",
    "kind": "user"
-  },
-  {
-   "address": 3200,
-   "name": "colour_restart_row",
-   "type": "Subroutine",
-   "kind": "user"
-  },
-  {
-   "address": 3202,
-   "name": "colour_restart_row_y_loop",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 3216,
-   "name": "colour_menu_row",
-   "type": "Subroutine",
-   "kind": "user"
-  },
-  {
-   "address": 3218,
-   "name": "colour_menu_row_y_loop",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 3232,
-   "name": "menu_highlight",
-   "type": "Subroutine",
-   "kind": "user"
-  },
-  {
-   "address": 3235,
-   "name": "menu_highlight_dead",
-   "type": "UserDefined",
-   "kind": "user"
-  },
-  {
-   "address": 3245,
-   "name": "menu_highlight_test",
-   "type": "Jump",
-   "kind": "user"
-  },
-  {
-   "address": 3263,
-   "name": "menu_highlight_test_case",
-   "type": "Branch",
-   "kind": "auto"
   },
   {
    "address": 3280,
@@ -7260,7 +7150,7 @@
   },
   {
    "address": 32448,
-   "name": "menu_hand",
+   "name": "unused_hand",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -7700,7 +7590,7 @@
   {
    "address": 792,
    "type": "line",
-   "text": "KERNAL NMI vector (RESTORE key), set to restart_vector ($1764) by start_level ($1770), so RESTORE opens menu_screen."
+   "text": "KERNAL NMI vector (RESTORE key), set to restart_vector ($1764) by start_level ($1770), so RESTORE reaches menu_screen, whose JMP start_game starts the mine again."
   },
   {
    "address": 793,
@@ -7770,22 +7660,22 @@
   {
    "address": 2640,
    "type": "line",
-   "text": "Mission-complete text, screen codes for the ROM upper/lower-case set, $FF-terminated at $0AFF, copied to $0428 by mission_complete: 'CONGRATULATIONS 007', 'MISSION COMPLETE', 'YOUR CODE FOR THE NEXT PROGRAM IS', 'ILVCT'. The code is a constant in this text ($0AFA-$0AFE); nothing computes it."
+   "text": "Mission-complete text, screen codes for the ROM upper/lower-case set, copied to $0428 by mission_complete until an $FF: 'CONGRATULATIONS 007', 'MISSION COMPLETE', 'YOUR CODE FOR THE NEXT PROGRAM IS', then the code. On the cassette the last line is set four places further right, so only 'IL' of the code 'ILVCT' fits before $0B00, and there is no $FF: the copy runs on into the code at $0B00 and prints 26 more bytes as characters, up to the first $FF at $0B1A. Read from the bytes, not seen in play."
   },
   {
-   "address": 2815,
+   "address": 2814,
    "type": "line",
-   "text": "The code for the finale, 'ILVCT' in screen codes ($49 $4C $56 $43 $54), the last five characters of win_text before its $FF. The finale's code check compares the same five letters."
+   "text": "The first two letters of the finale's code, 'IL' ($49 $4C), at the end of win_text; the other three, 'VCT', are not on the cassette here."
   },
   {
    "address": 2816,
    "type": "line",
-   "text": "For menu_screen: clears the fire flag $0BBA, shows only sprite 0 as the pointing hand (shape $FB, $7EC0, through the screen's pointer $43F8) at X $D8, Y $8A, behind the background ($D01B = $FF), and makes menu_irq the raster interrupt at line 0."
+   "text": "Not reached on the cassette, whose menu_screen starts the mine again at once: for menu_screen: clears the fire flag $0BBA, shows only sprite 0 as the pointing hand (shape $FB, $7EC0, through the screen's pointer $43F8) at X $D8, Y $8A, behind the background ($D01B = $FF), and makes menu_irq the raster interrupt at line 0."
   },
   {
    "address": 2877,
    "type": "line",
-   "text": "Raster interrupt of the menu screen: acknowledges it and reads joystick port 2: up and down move the hand two lines (between Y $8A and $A4), left and right two pixels (X $7A to $FE), fire sets $0BBA. Any other interrupt goes to the KERNAL's $EA31."
+   "text": "Not reached on the cassette, whose menu_screen starts the mine again at once: raster interrupt of the menu screen: acknowledges it and reads joystick port 2: up and down move the hand two lines (between Y $8A and $A4), left and right two pixels (X $7A to $FE), fire sets $0BBA. Any other interrupt goes to the KERNAL's $EA31."
   },
   {
    "address": 2940,
@@ -7815,17 +7705,17 @@
   {
    "address": 3002,
    "type": "line",
-   "text": "1 once fire is pressed on the menu screen (menu_irq), read by menu_screen; cleared by menu_pointer_setup. The bytes after it, to $0BFF, are never read."
+   "text": "1 once fire is pressed on the menu screen (menu_irq), read by menu_wait (never reached on the cassette); cleared by menu_pointer_setup. The bytes after it, to $0BFF, are never read."
   },
   {
    "address": 3072,
    "type": "line",
-   "text": "The screen ABORT (opt_abort) and RESTORE (restart_vector) open: menu_screen_setup, clears the screen at $4000 to character 0 and its colours to light blue, prints RESTART GAME on row 11 and RETURN TO MAIN MENU on row 14 (from $0D00 and $0D0C), then lights the option the hand points at (menu_highlight) until fire. With the hand above Y $9E it puts every sprite in front ($D01B = 0) and starts the mine again (start_game); lower down it loads the file MENU from drive 8 (secondary address 15, so to the file's own address) and jumps to $28C0, the menu program's start. A failed LOAD (carry set) shows this screen again."
+   "text": "The screen ABORT (opt_abort) and RESTORE (restart_vector) open: on the cassette a JMP start_game, so both restart the mine at once. The rest of a menu screen follows, never reached: menu_screen_setup, a cleared screen with RESTART GAME and RETURN TO MAIN MENU (from $0D00 and $0D0C), and the hand that picks one (menu_wait)."
   },
   {
    "address": 3132,
    "type": "line",
-   "text": "menu_screen's loop: menu_highlight until fire sets $0BBA."
+   "text": "Not reached on the cassette: the menu screen's loop, a JSR to $0CA0 (an RTS on the cassette) until fire sets $0BBA, then RESTART GAME starts the mine (start_game) and the other option falls through to the same JMP."
   },
   {
    "address": 3155,
@@ -7835,47 +7725,12 @@
   {
    "address": 3156,
    "type": "line",
-   "text": "RETURN TO MAIN MENU: SETLFS 15, 8, 15; SETNAM 'MENU' ($0C72); LOAD; JMP $28C0, or back to menu_screen on an error."
-  },
-  {
-   "address": 3186,
-   "type": "line",
-   "text": "File name 'MENU' in PETSCII, four bytes, for menu_load's SETNAM; the ten bytes after it to $0C7F are never read."
-  },
-  {
-   "address": 3200,
-   "type": "line",
-   "text": "Writes colour A to 33 cells of row 11 from column 12 ($D9C4-$D9E4), RESTART GAME's row. Then seven NOPs."
-  },
-  {
-   "address": 3216,
-   "type": "line",
-   "text": "Writes colour A to 33 cells of row 14 from column 12 ($DA3C-$DA5C), RETURN TO MAIN MENU's row. Then seven NOPs."
-  },
-  {
-   "address": 3232,
-   "type": "line",
-   "text": "Jumps over ten dead bytes, then lights the option the hand points at: above Y $9E RESTART GAME's row yellow and RETURN TO MAIN MENU's light blue, otherwise the other way round."
-  },
-  {
-   "address": 3235,
-   "type": "line",
-   "text": "Ten bytes menu_highlight's JMP skips: the end of a colour fill loop, never executed."
-  },
-  {
-   "address": 3245,
-   "type": "line",
-   "text": "menu_highlight proper: the hand's Y against $9E picks which row is yellow."
-  },
-  {
-   "address": 3275,
-   "type": "line",
-   "text": "Five bytes after an extra RTS, never executed or read."
+   "text": "Leftover bytes on the cassette, reached by nothing and read as no table: menu_wait's JSR $0CA0 would land on an RTS among them. Where the menu screen's loading and colour code would be."
   },
   {
    "address": 3280,
    "type": "line",
-   "text": "Menu screen set-up: a pause ($A0 x 256 loops), menu_pointer_setup, the panel character set at $4800 ($D018 low bits 2) and multicolour text off, then waits for the fire button to be let go (read_joystick, $033B)."
+   "text": "Not reached on the cassette, whose menu_screen starts the mine again at once: menu screen set-up: a pause ($A0 x 256 loops), menu_pointer_setup, the panel character set at $4800 ($D018 low bits 2) and multicolour text off, then waits for the fire button to be let go (read_joystick, $033B)."
   },
   {
    "address": 3326,
@@ -7885,12 +7740,12 @@
   {
    "address": 3328,
    "type": "line",
-   "text": "RESTART GAME in the panel letter codes (A = $AD, $00 a space), twelve bytes, printed by menu_screen at $41C4."
+   "text": "RESTART GAME in the panel letter codes (A = $AD, $00 a space), twelve bytes, for the menu screen at $41C4; never shown, since menu_screen restarts the mine at once."
   },
   {
    "address": 3340,
    "type": "line",
-   "text": "RETURN TO MAIN MENU in the panel letter codes, nineteen bytes, printed by menu_screen at $423C."
+   "text": "RETURN TO MAIN MENU in the panel letter codes, nineteen bytes, for the menu screen at $423C; never shown."
   },
   {
    "address": 4096,
@@ -8065,7 +7920,7 @@
   {
    "address": 5988,
    "type": "line",
-   "text": "BRK and NMI (RESTORE) handler, installed by start_level: LDX #$FF / SEI / TXS / CLD / JMP menu_screen ($0C00). Pressing RESTORE offers to restart the mine or load the menu."
+   "text": "BRK and NMI (RESTORE) handler, installed by start_level: LDX #$FF / SEI / TXS / CLD / JMP start_game. Pressing RESTORE starts the mine again."
   },
   {
    "address": 6000,
@@ -8605,7 +8460,7 @@
   {
    "address": 9536,
    "type": "line",
-   "text": "Start or restart the mine (from the welcome page, from menu_screen's RESTART GAME and after the mine blows up): game_init, then (from $2544, where start_level enters) draw the view, copy it to the screen, install the raster IRQ and fall into main_loop."
+   "text": "Start or restart the mine (from the welcome page, from menu_screen on ABORT and RESTORE and after the mine blows up): game_init, then (from $2544, where start_level enters) draw the view, copy it to the screen, install the raster IRQ and fall into main_loop."
   },
   {
    "address": 9549,
@@ -9225,7 +9080,7 @@
   {
    "address": 14992,
    "type": "line",
-   "text": "Action ABORT: drop the return address and open menu_screen ($0C00), which offers to restart the mine or load the menu."
+   "text": "Action ABORT: drop the return address and jump to menu_screen ($0C00), whose JMP start_game starts the mine again."
   },
   {
    "address": 14997,
@@ -10320,12 +10175,12 @@
   {
    "address": 31521,
    "type": "line",
-   "text": "Music: alternates 0 and 1; both phases step the voices every 3 frames, so the tune moves on every third frame."
+   "text": "Music: flips between 0 and 1 at each step: 0 waits three frames for the next step, 1 waits two."
   },
   {
    "address": 31522,
    "type": "line",
-   "text": "Music: frames counted towards the next step (3 in either phase)."
+   "text": "Music: frames counted towards the next step (3 or 2, by mus_tempo_phase)."
   },
   {
    "address": 31523,
@@ -10430,7 +10285,7 @@
   {
    "address": 31659,
    "type": "line",
-   "text": "Music, every frame from irq_panel: music_vibrato, then every third frame step the voices (music_voices), and restart the tune when voice 1's pointer has reached $EAD1."
+   "text": "Music, every frame from irq_panel: music_vibrato, then step the voices (music_voices) after three frames when $7B21 is 0 and after two when it is 1, flipping $7B21 at each step, so the notes fall three and two frames apart in turn; restart the tune when voice 1's pointer has reached $EAD1."
   },
   {
    "address": 31712,
@@ -10485,7 +10340,7 @@
   {
    "address": 32448,
    "type": "line",
-   "text": "Sprite shape $FB: the pointing hand of menu_screen."
+   "text": "Sprite shape $FB: a pointing hand for the menu screen that ABORT and RESTORE no longer reach (menu_screen starts the mine again at once); never shown."
   },
   {
    "address": 32640,

@@ -129,3 +129,24 @@ and the screen's gauge box. Colours come from the code that sets them
 colour comes per cell from a table, the sheet picks one and says so.
 May Day's mine colours are the ones seen in play, since the mine never
 sets them.
+
+On 15 December 2026, at the steward's request to use one reference
+everywhere, the whole site moved from Domark's disk to the cassette.
+`tape_snapshots.py` lays every byte the tape loads over each listing's
+memory and writes `work/tape.vsf`; `listing.py` rebuilt all five listings
+from those. The code that differs was re-read and re-commented: the
+intro's credits (80 lines, ending "RESET MACHINE AND....LOAD YOUR FIRST
+MISSION....", then a tape load at `$C4A7`), the music's alternating three-
+and two-frame steps in every driver (the port in `reference/avtak-music.js`
+changed and re-checked write for write against the cassette's driver run
+in `kit/c64/machine.js`), Paris's working locator, City Hall's energy
+figures (`$8900`-`$8B98`), two-sprite Bond, unused shapes `$C2`-`$CF` and
+missing ABORT screen, and the mine's ABORT and RESTORE restarting at once.
+One coverage range from the disk cut the intro's last credit string
+short; its start moved to `$94AF`. Running the cassette's mine end routine
+in the simulator showed that only IL of the code ILVCT fits in its text:
+the copy runs on into the next routine's bytes. Pages that described the
+disk's behaviour were rewritten for the cassette, and the disk's
+differences gathered on the About tab; the intro's last credits picture was
+redrawn from a simulator run of the cassette's intro, and City Hall's
+pictures taken from the cassette in VICE.

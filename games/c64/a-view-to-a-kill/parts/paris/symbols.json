@@ -3366,19 +3366,13 @@
   },
   {
    "address": 20969,
-   "name": "irq_sound_done",
+   "name": "irq_sound_locator",
    "type": "Return",
    "kind": "user"
   },
   {
-   "address": 20970,
-   "name": "dead_beep_call",
-   "type": "UserDefined",
-   "kind": "user"
-  },
-  {
    "address": 20978,
-   "name": "dead_beep_call_to_irq_exit",
+   "name": "irq_sound_exit",
    "type": "Branch",
    "kind": "auto"
   },
@@ -5401,7 +5395,7 @@
   {
    "address": 736,
    "type": "line",
-   "text": "Sound choice on the instruction page: 1 THEME TUNE ONLY, 2 SOUND EFFECTS ONLY, 3 BOTH (set to 3 by part_entry). Bit 0 enables the music in irq_sound; bit 1 the crash, gun and roadblock effects, which test it themselves. The locator beep that bit 1 would also cover never plays (irq_sound)."
+   "text": "Sound choice on the instruction page: 1 THEME TUNE ONLY, 2 SOUND EFFECTS ONLY, 3 BOTH (set to 3 by part_entry). Bit 0 enables the music in irq_sound; bit 1 the locator lamp and beep there, and the crash, gun and roadblock effects, which test it themselves."
   },
   {
    "address": 737,
@@ -5586,7 +5580,7 @@
   {
    "address": 845,
    "type": "line",
-   "text": "Locator beep interval: the distance to May Day / 16, plus 1 (mayday_distance). Read only by locator_beep, which never runs."
+   "text": "Locator beep interval: the distance to May Day / 16, plus 1 (mayday_distance). Read only by locator_beep."
   },
   {
    "address": 846,
@@ -6156,7 +6150,7 @@
   {
    "address": 18512,
    "type": "line",
-   "text": "Distance from the car to May Day for the locator: |object 0 X - $88 - car X $0338| + |object 0 Y - $32 - car Y $033A| (16 bits, via $EA-$ED), divided by 16 (divide_16_8); the quotient plus 1 becomes the beep interval $034D, which only the silent locator_beep reads."
+   "text": "Distance from the car to May Day for the locator: |object 0 X - $88 - car X $0338| + |object 0 Y - $32 - car Y $033A| (16 bits, via $EA-$ED), divided by 16 (divide_16_8); the quotient plus 1 becomes the beep interval $034D, which locator_beep reads."
   },
   {
    "address": 18688,
@@ -6196,7 +6190,7 @@
   {
    "address": 19024,
    "type": "line",
-   "text": "Locator lamp and beep: while the lamp (colour RAM $D803, row 0 column 3) is red, $034C counts down; at zero the lamp turns purple for two calls ($034E), $034C is reloaded from the interval $034D and voice 2 beeps (triangle, frequency $3A04, attack/decay $98, sustain/release $DF); when the lamp goes red again the gate is released. Its only caller is the dead tail of irq_sound ($51EF), so the lamp never blinks and the beep never sounds: no call in 30 seconds of a chase with sound option 3."
+   "text": "Locator lamp and beep: while the lamp (colour RAM $D803, row 0 column 3) is red, $034C counts down; at zero the lamp turns purple for two calls ($034E), $034C is reloaded from the interval $034D and voice 2 beeps (triangle, frequency $3A04, attack/decay $98, sustain/release $DF); when the lamp goes red again the gate is released. Called once a frame by irq_sound when sound option 2 or 3 is chosen; with option 1 (theme only) the lamp stays red and silent."
   },
   {
    "address": 19120,
@@ -6276,7 +6270,7 @@
   {
    "address": 20272,
    "type": "line",
-   "text": "The instruction page and its loop. Sets irq_lock $02FF to $98, text mode with character set $3000, sprites off, SID volume 0, clears the crash lock $0346, switches off CIA 1's interrupts ($DC0D = $7F, read to clear) and draws the page (show_title_page); the IRQ vector is left as it is, and no interrupt runs on the page. Loop: read_joystick; fire jumps to $FCE2, the KERNAL's reset entry, which finds the CBM80 signature at $8004 and enters the game through the cold-start vector at $8000 (= game_start, $5A00); stick down/up steps the sound option $02E0 between 1 and 3; a delay of $50 x $FF loops; the title colour $D9 steps; the page is redrawn (redraw_title_page). A non-zero $0313 (result of the last chase) sends it to speak_result first."
+   "text": "The instruction page and its loop. Sets irq_lock $02FF to $98, text mode with character set $3000, sprites off, SID volume 0, clears the crash lock $0346 and draws the page (show_title_page); the IRQ vector and CIA 1's interrupts are left as they are (eight NOPs fill $4F5A-$4F61). Loop: read_joystick; fire jumps to $FCE2, the KERNAL's reset entry, which finds the CBM80 signature at $8004 and enters the game through the cold-start vector at $8000 (= game_start, $5A00); stick down/up steps the sound option $02E0 between 1 and 3; a delay of $50 x $FF loops; the title colour $D9 steps; the page is redrawn (redraw_title_page). A non-zero $0313 (result of the last chase) sends it to speak_result first."
   },
   {
    "address": 20416,
@@ -6321,7 +6315,7 @@
   {
    "address": 20556,
    "type": "line",
-   "text": "Acknowledges the raster interrupt and splits the screen by the current line: below $8F raster_map_band, below $9C raster_map_colours, otherwise (line $FB, bottom of the map) this part: collision interrupts off, next compare $8D, Y scroll 3 with 25 rows, X scroll 0 with 40 columns, background light grey, multicolours 8 and 9, character set $3000 for the cockpit; then the frame's work: copy_3d_view, irq_sound, and, with interrupts allowed again (CLI), car_move_tick and update_clock."
+   "text": "Acknowledges the raster interrupt and splits the screen by the current line: below $8F raster_map_band, below $9C raster_map_colours, otherwise (line $FB, bottom of the map) this part: collision interrupts off, next compare $8D, Y scroll 3 with 25 rows, X scroll 0 with 40 columns, background light grey, multicolours 8 and 9, character set $3000 for the cockpit; then the frame's work, with interrupts kept off: copy_3d_view, car_move_tick, update_clock and, last, a JMP to irq_sound, whose own JMP irq_exit ends the interrupt."
   },
   {
    "address": 20655,
@@ -6366,12 +6360,7 @@
   {
    "address": 20960,
    "type": "line",
-   "text": "Sound, once a frame, called by raster_bands: the theme (music_tick) when $02E0 bit 0 is set (options 1 and 3), then RTS."
-  },
-  {
-   "address": 20970,
-   "type": "line",
-   "text": "Never runs: the rest of a locator beep call, cut off by the RTS at $51E9, which sits where LDA $02E0's opcode would be. The bytes decode as CPX #$02 (the LDA's operand), LSR, BEQ, JSR locator_beep, JMP irq_exit. This is locator_beep's only caller. On the cassette the call is intact: raster_bands ends with JMP irq_sound, $51E9 holds LDA $02E0, and the lamp flashes."
+   "text": "Sound, once a frame, the end of raster_bands: the theme (music_tick) when $02E0 bit 0 is set (options 1 and 3), then the locator lamp and beep (locator_beep) when bit 1 is set (options 2 and 3), then JMP irq_exit."
   },
   {
    "address": 20992,
@@ -6986,7 +6975,7 @@
   {
    "address": 31265,
    "type": "line",
-   "text": "Flips between 0 and 1 after each note step (music_tick). Both of music_tick's paths wait for three frames, so it changes nothing."
+   "text": "Flips between 0 and 1 after each note step (music_tick): 0 waits three frames for the next step, 1 waits two."
   },
   {
    "address": 31266,
@@ -7096,7 +7085,7 @@
   {
    "address": 31403,
    "type": "line",
-   "text": "Theme tune, once a frame when chosen: music_pitch_fx, then the frame counter $7A22 steps the notes (music_step_voices) on every third frame (about 16.7 steps a second on PAL), whichever value $7A21 holds, since both paths compare with 3; music_rewind restarts the tune when voice 1's stream pointer reaches $EAD1."
+   "text": "Theme tune, once a frame when chosen: music_pitch_fx, then the frame counter $7A22 steps the notes (music_step_voices) after three frames when $7A21 is 0 and after two when it is 1, and $7A21 flips at every step: notes alternate three and two frames apart (20 steps a second on PAL, with a swing). music_rewind restarts the tune when voice 1's stream pointer reaches $EAD1."
   },
   {
    "address": 31456,

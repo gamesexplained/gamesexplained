@@ -28,7 +28,19 @@ has no entry for the ending.
 
 A cracked copy (`VIEWKILL.D64`, "BOMBJACK LTD. presents A VIEW TO A
 KILL") was studied first and compared with this one; the About tab lists
-the differences. Every address and fact in these pages is from this disk.
+the differences.
+
+## The cassette, which the pages describe
+
+Every address and fact in the pages is from Domark's PAL cassette, a
+`.tap` recording of the contributor's tape (SHA-256 `10b87e0e…0807`, kept
+as `work/tape.tap`, not committed). Its turbo blocks (pilot `$61`, sync
+`$DE`, first and end address, data; a pulse over 400 cycles is a 1, most
+significant bit first) are read by `graphics_catalogue.tape_parts`.
+`python3 tape_snapshots.py --tape work/tape.tap` writes each part's
+`work/tape.vsf` (the listing's memory with every byte the tape loads laid
+over it), and `kit/scripts/listing.py` builds each listing from that. The
+disk's snapshots below are how the listings were first made.
 
 ## From power-on to play
 

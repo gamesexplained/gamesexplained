@@ -13,8 +13,9 @@ named with it. This file holds what spans the parts.
 
 ## Build
 
-Five programs, loaded one at a time from a menu, each unpacked over the
-whole of memory and started at its own entry (`orientation.md`):
+Five programs, loaded one at a time from the tape (on the disk from a
+menu, each unpacked over the whole of memory), each started at its own
+entry (`orientation.md`):
 
 | Part | Entry | Interrupt in play | Screen | Sound |
 |---|---|---|---|---|
@@ -24,10 +25,12 @@ whole of memory and started at its own entry (`orientation.md`):
 | mine | `$5660` | `$1022` | `$4000` | Paris's tune, effects |
 | finale | `$8000` | the KERNAL's | bitmap `$2000`, `$6000` | none |
 
-No part loads the next: the player goes back to the disk's menu for
-each. The intro loads the menu itself when it ends (`load_menu`, intro
-`$C4DB`), and ABORT in City Hall and the mine, and RESTORE in the mine,
-open a screen that can load it (`menu_screen`, `$0C00` in both).
+No mission loads the next: the player resets the computer and loads the
+next file from the tape, as the intro's last credit line says. The intro
+loads the next file itself when its credits end (`load_next_program`,
+intro `$C4A7`). ABORT in City Hall (`word_abort`, `$966A`) and the mine,
+and RESTORE in the mine (`menu_screen`, `$0C00`, a `JMP start_game`),
+restart the section at once.
 
 ## The codes
 
@@ -50,15 +53,16 @@ a wrong code is read again, with no limit on tries.
   once, at its end:
   - City Hall (`$7096`): with the code, reaching room 76 with Stacey shows
     DB4CT; without it the game starts again (`$8600`).
-  - mine (`$25F2`): with the code, the right bomb digits show ILVCT;
-    without it the bomb goes off, whatever the digits (`game_over`, `$25D0`).
+  - mine (`$25F2`): with the code, the right bomb digits show the end
+    screen, ILVCT on the disk, only IL on the cassette (`win_text`
+    `$0A50`, see `parts/mine/facts.md`); without it the bomb goes off, whatever the digits (`game_over`, `$25D0`).
   - finale: written, never read. The ending plays only after ILVCT.
 - *Live*, 8 October 2026: CCPHJ, DB4CT and ILVCT were each accepted at
   their prompts. City Hall's end with and without CCPHJ, and the mine's
   with and without DB4CT, behaved as above (`parts/city-hall/facts.md`,
   `parts/mine/facts.md`). Every prompt compares only the first five
   characters typed (finale `$8061`-`$806E`).
-- So a part can be played from the menu without its code, but only
+- So a part can be played without its code, but only
   Paris gives a code without one: City Hall and the mine can be finished
   only by a player who typed the code that came before.
 
@@ -112,11 +116,15 @@ which `patch_map` (`$4140`) overwrites with road at every start.
 
 ## The copies
 
-Every fact here comes from Domark's uncracked PAL disk. A cracked copy
-was studied as well and compared with it byte by byte; the About tab
-lists where the two differ. Domark's cassette (the contributor's
-recording, `work/tape.tap`, not committed) was compared with the disk on
-14 December 2026, all five programs:
+Every fact here comes from Domark's PAL cassette (the contributor's
+recording, `work/tape.tap`, not committed). Each part's listing is built
+from `work/tape.vsf`: the disk listing's memory with every byte the tape
+loads laid over it, so bytes the tape does not load (screen RAM, some
+zero page) keep the disk's values. Facts first found on Domark's
+uncracked PAL disk were rechecked against the cassette's code; a cracked
+copy was studied as well. The About tab lists where the three differ.
+The cassette was compared with the disk on 14 December 2026, all five
+programs:
 
 - as the crack: City Hall (gauges, two multicolour Bond sprites, thin
   letters, red/yellow blink, item 45 weight 2), no ABORT screen in City
@@ -143,9 +151,10 @@ cleared at start), the mine's play buffer and counters.
 | each code at its prompt | City Hall, mine, finale | accepted |
 | four intro boots, start moved a tenth of a second each time | intro | the credits scrolled in all four (`parts/intro/facts.md`) |
 | Bond's room set burning, with and without CCPHJ | City Hall | the DB4CT screen; a new game |
-| `end_check` run with set digits, with and without DB4CT | mine | ILVCT; `game_over` |
-| ABORT in City Hall | City Hall | `menu_screen` |
-| a chase with sound option 3, 30 s | Paris | no call of `locator_beep` |
+| `end_check` run with set digits, with and without DB4CT | mine (disk) | ILVCT; `game_over` |
+| `mission_complete` `$0A00` run (kit simulator, 15 December 2026) | mine (cassette) | IL, then 26 stray characters from `$0B00`-`$0B19` |
+| ABORT in City Hall | City Hall (disk) | `menu_screen` |
+| a chase with sound option 3, 30 s | Paris (disk) | no call of `locator_beep` |
 | the same on the cassette, 10 s | Paris (cassette) | `locator_beep` 534 calls; lamp colours 2 and 4 |
 | rooms 1-4 burning, room 5 at 14, one fire pass | City Hall (disk and cassette) | rooms 17-19: 13, 1, 254; `$0404` = 1 |
 | room 8 drawn with door codes 0-7 (kit simulator) | City Hall | 0 and 6 wall; 1-5 and 7 same as 4 |

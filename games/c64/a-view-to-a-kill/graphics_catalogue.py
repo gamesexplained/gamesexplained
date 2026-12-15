@@ -7,9 +7,8 @@ Reads the cassette's turbo blocks (pilot $61, sync $DE, first and end address, t
 pulse over 400 cycles is a 1 bit, most significant bit first), which hold each program as it
 loads, draws each entry of CATALOGUE from them in the colours the game's code sets for it,
 writes reference/graphics/<id>.png and puts the table rows between the CATALOGUE markers of
-graphics.html. The addresses are the same in the disk release, whose listings the Source pages
-show; only City Hall's Bond, its spare shapes $C2-$CF, its font, two icons and the screen's gauge
-box differ there. Pure Python, no packages.
+graphics.html. The Source pages' listings are built from the same cassette, so every address
+here is theirs. Pure Python, no packages.
 """
 import html, json, os, re, struct, sys, zlib
 
@@ -556,7 +555,7 @@ def catalogue():
         "The code holder's icon at the start of a game (multicolour frame), copied to $4860; each code number found is ORed into it.",
         lambda m: ch_icons(m, [(0x1210, 8, True)]), 3)
     add("city-hall", "ch-energy-figures", "Energy figures", 0x8999, 0x8B98,
-        "Bond filled ($8999) and in outline ($8A19), Stacey filled ($8A99) and in outline ($8B19), two sprites each, white. As energy changes the game copies the outline into shapes $D0-$D3 ($3400-$34FF), which sprites 4-7 show, and fills it from the feet up, one row for each point of energy (Bond's at $1B5B, Stacey's at $1B5C). Energy starts at 42, a full figure, and drains by one every 1024 frames ($9640, $8900), about 20 seconds, so the figure slowly empties from the head down. A drink sets Bond's energy to 128 ($83DD), far more than the 42 rows the figure has; giving one to Stacey sets hers to 42 ($84A7). Stacey's figure shows only while she is in Bond's room, and is cleared when she is not ($898E). Nothing happens when a figure is empty: no code but this one reads the energy. Last in each set: the figure at half energy.",
+        "Bond filled ($899E) and in outline ($8A19), Stacey filled ($8A99) and in outline ($8B19), two sprites each, white. As energy changes the game copies the outline into shapes $D0-$D3 ($3400-$34FF), which sprites 4-7 show, and fills it from the feet up, one row for each point of energy (Bond's at $1B5B, Stacey's at $1B5C). Energy starts at 42, a full figure, and drains by one every 1024 frames ($9640, $8900), about 20 seconds, so the figure slowly empties from the head down. A drink sets Bond's energy to 128 ($83DD), far more than the 42 rows the figure has; giving one to Stacey sets hers to 42 ($84A7). Stacey's figure shows only while she is in Bond's room, and is cleared when she is not ($898E). Nothing happens when a figure is empty: no code but this one reads the energy. Last in each set: the figure at half energy.",
         energy_figures, 3)
     add("city-hall", "ch-screen", "Room screen", 0x8D20, 0x94EF,
         "1000 screen codes ($8D20-$9107) and 1000 colours ($9108-$94EF); the game copies rows 0-18. The room view at the top left is a canvas of characters $50-$BF, empty here until a room is drawn, and the building below it lights the window of Bond's room and blinks the burning ones ($6A20). On the right, from the top: the item window and the word window that fire opens; the clock; the black box where the energy figures stand; and the thermometer, showing the heat of the room Bond is in ($69E0). The clock is a time of day, not a countdown: it starts at 10 00 00 ($86DA), counts up a second every 60 frames ($6E40) and goes back to 00 00 00 after 23 59 59, and nothing reads it. Nine NOPs sit where the code would act at midnight ($6EA1).",
@@ -569,7 +568,7 @@ def catalogue():
         "35 frames, each four hi-res sprites: three laid over each other in cyan, brown and light red, and the legs in cyan below. Layer 0 is shapes $60-$82, layer 1 $83-$A5, layer 2 $A6-$C8, the legs $C9-$EB. In order: standing, walking left (8 frames), walking right (8), jumping left and right (2 each), falling (4), climbing (8), hurt facing left and right.",
         lambda m: sheet(mine_bond(m, 0, 35), 12, back=0), 2)
     add("mine", "mine-hand", "Pointing hand", 0x7EC0, 0x7EFF,
-        "Shape $FB, the ABORT screen's pointer.", lambda m: sprites(m, 0x7EC0, 1, 1, cols=1))
+        "Shape $FB, the pointer of a menu screen that ABORT and RESTORE no longer reach: both restart the mine at once ($0C00).", lambda m: sprites(m, 0x7EC0, 1, 1, cols=1))
     add("mine", "mine-panel-font", "Panel characters", 0x4800, 0x4FFF,
         "256 characters for the status panel: hi-res or multicolour cell by cell; the item icons at $80-$AB, the action box's letters, the meter's needle ($6E). Drawn hi-res, white on black.",
         lambda m: charset(m, 0x4800, 256, fg=1, bg=0), 2)
@@ -707,9 +706,8 @@ def data_labels(part):
     return LISTED[part]
 
 
-# Graphics whose cassette bytes the listing (built from the disk) holds something else at
-NOT_IN_LISTING = {"ch-energy-figures": "not in the listing: on the disk it reads, these addresses hold "
-                  "the code that writes STACEY IS WITH YOU, and the figures are the cassette's own"}
+# Graphics the listing has no name for, with what the table says instead
+NOT_IN_LISTING = {}
 
 
 def label_html(part, r):

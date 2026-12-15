@@ -148,7 +148,7 @@
     "three spare RTS bytes after title_print and stale bytes up to credit_lines, never executed or read: filler or stale bytes left in the image"
    ],
    [
-    38041,
+    38063,
     39423,
     "stale bytes after the last credit string (fragments of screen and colour data), never executed or read: filler or stale bytes left in the image"
    ],
@@ -175,7 +175,7 @@
    [
     40875,
     40959,
-    "stale bytes after blank_top_colour, ending in the text 'MOZOOM1000', never executed or read"
+    "stale bytes after the leftovers at $9FA0, ending in the text 'MOZOOM1000', never executed or read"
    ],
    [
     43651,
@@ -354,6 +354,11 @@
   },
   {
    "start": 38041,
+   "end": 38062,
+   "type": "Byte"
+  },
+  {
+   "start": 38063,
    "end": 39423,
    "type": "Undefined"
   },
@@ -400,7 +405,7 @@
   {
    "start": 40864,
    "end": 40874,
-   "type": "Code"
+   "type": "Byte"
   },
   {
    "start": 40875,
@@ -569,11 +574,11 @@
   },
   {
    "start": 50224,
-   "end": 50424,
+   "end": 50389,
    "type": "Code"
   },
   {
-   "start": 50425,
+   "start": 50390,
    "end": 50431,
    "type": "Byte"
   },
@@ -590,7 +595,7 @@
   {
    "start": 50480,
    "end": 50493,
-   "type": "Code"
+   "type": "Byte"
   },
   {
    "start": 50494,
@@ -1520,32 +1525,20 @@
    "kind": "user"
   },
   {
-   "address": 36877,
-   "name": "credits_print_y_loop",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 36900,
-   "name": "credits_print_y_loop2",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 36901,
-   "name": "j_9025",
-   "type": "Jump",
-   "kind": "auto"
-  },
-  {
-   "address": 36911,
-   "name": "unused_jmp_902F",
+   "address": 36891,
+   "name": "credits_print_copy",
    "type": "UserDefined",
    "kind": "user"
   },
   {
+   "address": 36901,
+   "name": "credits_print_pad",
+   "type": "Jump",
+   "kind": "auto"
+  },
+  {
    "address": 36914,
-   "name": "unused_jmp_902f_case",
+   "name": "credits_print_next",
    "type": "Branch",
    "kind": "auto"
   },
@@ -1845,7 +1838,13 @@
   },
   {
    "address": 38014,
-   "name": "str_your_mission_begins",
+   "name": "str_reset_machine",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 38035,
+   "name": "str_load_first_mission",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1935,15 +1934,9 @@
   },
   {
    "address": 40864,
-   "name": "blank_top_colour",
-   "type": "Subroutine",
+   "name": "leftover_9FA0",
+   "type": "UserDefined",
    "kind": "user"
-  },
-  {
-   "address": 40868,
-   "name": "blank_top_colour_y_loop",
-   "type": "Branch",
-   "kind": "auto"
   },
   {
    "address": 40960,
@@ -2438,38 +2431,14 @@
    "kind": "auto"
   },
   {
-   "address": 50357,
-   "name": "sparkle_loop_x_loop3",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 50371,
-   "name": "end_irq",
+   "address": 50343,
+   "name": "load_next_program",
    "type": "UserDefined",
    "kind": "user"
   },
   {
-   "address": 50381,
-   "name": "end_irq_case",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 50395,
-   "name": "load_menu",
-   "type": "Jump",
-   "kind": "user"
-  },
-  {
-   "address": 50422,
-   "name": "load_menu_again",
-   "type": "Branch",
-   "kind": "auto"
-  },
-  {
-   "address": 50425,
-   "name": "str_menu",
+   "address": 50390,
+   "name": "filler_C4D6",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -2499,15 +2468,9 @@
   },
   {
    "address": 50480,
-   "name": "end_wait",
-   "type": "Subroutine",
+   "name": "zeros_C530",
+   "type": "UserDefined",
    "kind": "user"
-  },
-  {
-   "address": 50482,
-   "name": "end_wait_loop",
-   "type": "Branch",
-   "kind": "auto"
   },
   {
    "address": 50496,
@@ -3454,7 +3417,7 @@
   {
    "address": 141,
    "type": "line",
-   "text": "Number of credit lines printed (credits_print); at $54 (84) sparkle_loop ends the intro. Cleared by intro_init."
+   "text": "Number of credit lines printed (credits_print); at $50 (80) sparkle_loop ends the intro. Cleared by intro_init."
   },
   {
    "address": 163,
@@ -3589,7 +3552,7 @@
   {
    "address": 788,
    "type": "line",
-   "text": "KERNAL IRQ vector: irq_handler from intro_init; when the credits end, sparkle_loop points it at end_irq ($C4C3), which keeps only the music playing."
+   "text": "KERNAL IRQ vector: irq_handler from intro_init; when the credits end, load_next_program puts the KERNAL's $EA31 back."
   },
   {
    "address": 789,
@@ -3909,27 +3872,22 @@
   {
    "address": 36873,
    "type": "line",
-   "text": "Prints the next credit line on the bottom text row. Fills row 24 from column 4 with spaces ($47C4-$47E8, 37 bytes, the last one past the end of the screen), then reads the entry at ($FB) of credit_lines (address high byte, low byte, length) and copies that many screen codes to $47C4, last character first; an entry of length 1 copies nothing. Moves $FB/$FC on three bytes and counts the line in $8D. There is no end marker: sparkle_loop stops the scroll when $8D reaches 84, one short of the 85 entries."
-  },
-  {
-   "address": 36911,
-   "type": "line",
-   "text": "JMP $9025, three bytes no path reaches: the JMP before it always goes to $9032, and $9025 is the middle of the LDA at $9024."
+   "text": "Prints the next credit line on the bottom text row: reads the entry at ($FB) of credit_lines (address high byte, low byte, length), copies that many screen codes to $47C4 (row 24 from column 4), first character first, then fills the rest of the row with spaces up to column 39 (Y = $24). Moves $FB/$FC on three bytes and counts the line in $8D. There is no end marker: sparkle_loop stops the scroll when $8D reaches 80."
   },
   {
    "address": 36944,
    "type": "line",
-   "text": "Moves the text below the logo up one row: a three-page copy from $44E8 to $44C0, screen offsets $C0-$3BF, whose LDA/STA operands it resets first ($9067/$9068 and $906A/$906B) and then steps a page at a time. The first 192 bytes of the screen, rows 0 to 3 and most of row 4, are not moved; a line that scrolls into rows 4 and 5 disappears, since blank_top_colour has made their colour black. Then jumps to credits_print for the new bottom row."
+   "text": "Moves the whole text screen up one row: a four-page copy from $43E8 to $43C0, whose LDA/STA operands it resets first ($9067/$9068 and $906A/$906B) and then steps a page at a time. The copy starts 64 bytes below the screen ($4400), so row 0 moves off the top into $43D8-$43FF and every row of the title and the credits scrolls up together. Then jumps to credits_print for the new bottom row."
   },
   {
    "address": 36967,
    "type": "line",
-   "text": "Self-modified operands of credits_newline's copy loop: $9067/$9068 the LDA source ($44E8 at the start, high byte stepped per page), $906A/$906B the STA destination ($44C0, likewise)."
+   "text": "Self-modified operands of credits_newline's copy loop: $9067/$9068 the LDA source ($43E8 at the start, high byte stepped per page), $906A/$906B the STA destination ($43C0, likewise)."
   },
   {
    "address": 36968,
    "type": "line",
-   "text": "Source page of credits_newline's copy, reset to $44 each call and incremented for each of the three pages."
+   "text": "Source page of credits_newline's copy, reset to $43 each call and incremented for each of the four pages."
   },
   {
    "address": 36970,
@@ -3944,22 +3902,22 @@
   {
    "address": 36971,
    "type": "line",
-   "text": "Destination page of credits_newline's copy, reset to $44 each call and incremented with the source page."
+   "text": "Destination page of credits_newline's copy, reset to $43 each call and incremented with the source page."
   },
   {
    "address": 37024,
    "type": "line",
-   "text": "Writes the four 40-column title rows at title_rows ($9B00) to screen rows 15, 17, 19 and 21 ($4658, $46A8, $46F8, $4748): 'D O M A R K', 'presents you', 'as', 'JAMES BOND 007', under the finished logo. They then scroll up with the credits."
+   "text": "Writes the four 40-column title rows at title_rows ($9B00) to screen rows 15, 17, 19 and 21 ($4658, $46A8, $46F8, $4748): 'D O M A R K', 'presents you', 'as', 'JAMES BOND 007', under the finished logo. They then scroll up with the credits. Three NOPs at $90CD follow the third row."
   },
   {
    "address": 37120,
    "type": "line",
-   "text": "The credits, one three-byte entry per screen line: text address high byte, low byte, length. 85 entries ($9100-$91FE); credits_print takes them in order and sparkle_loop stops after 84, so the last (a blank line) is never printed. Blank lines point at the two spaces at $9200."
+   "text": "The credits, one three-byte entry per screen line: text address high byte, low byte, length. 85 entries ($9100-$91FE); credits_print takes them in order and sparkle_loop stops after 80, so the last five (blank lines) are never printed. Blank lines point at the two spaces at $9200."
   },
   {
    "address": 37376,
    "type": "line",
-   "text": "Two spaces, the text of every blank credit line (47 of the 84 printed entries point here)."
+   "text": "Two spaces, the text of every blank credit line (42 of the 80 printed entries point here)."
   },
   {
    "address": 37379,
@@ -4144,7 +4102,12 @@
   {
    "address": 38014,
    "type": "line",
-   "text": "Credit line 71, 27 screen codes: \"your mission begins........\" (upper case as $41-$5A, lower case as 1-26, $00 the copyright sign)."
+   "text": "Credit line 71, 21 screen codes: \"RESET MACHINE AND....\"."
+  },
+  {
+   "address": 38035,
+   "type": "line",
+   "text": "Credit line 72, 28 screen codes: \"LOAD YOUR FIRST MISSION....\" and a last character, the final words before the intro loads the next program from the cassette."
   },
   {
    "address": 39424,
@@ -4209,7 +4172,7 @@
   {
    "address": 40864,
    "type": "line",
-   "text": "Called once, from title_print ($90CD) between the third and fourth title rows: writes 0 (black) to colour RAM $D801-$D8F0, the top six rows of the screen apart from its first byte (the loop stops at Y = 0). Credit lines that scroll up into those rows go dark."
+   "text": "Eleven leftover bytes that no code calls or reads: title_print has three NOPs ($90CD) where a call could have stood."
   },
   {
    "address": 40960,
@@ -4399,22 +4362,17 @@
   {
    "address": 50294,
    "type": "line",
-   "text": "The intro's final loop: after a delay of $48 x 255, steps both sparkle shapes through $46, $47, $48. While no credit line has been printed ($8D = 0) it counts $02FD down from $10 and, on 0, switches the IRQ to mode 2 (the credits scroll). When 84 lines have been printed ($8D = $54) it points the IRQ vector at end_irq ($C4C3), so the scroll stops and the music plays on, calls end_wait ($C530) 255 times, about 15 seconds (928 jiffies, measured), sets the SID volume to 0 (A is 0 from end_wait) and goes to load_menu ($C4DB)."
+   "text": "The intro's final loop: after a delay of $48 x 255, steps both sparkle shapes through $46, $47, $48. While no credit line has been printed ($8D = 0) it counts $02FD down from $10 and, on 0, switches the IRQ to mode 2 (the credits scroll). When 80 lines have been printed ($8D = $50) it goes to load_next_program ($C4A7)."
   },
   {
-   "address": 50371,
+   "address": 50343,
    "type": "line",
-   "text": "Interrupt handler for the intro's last seconds, set by sparkle_loop: on a raster interrupt it acknowledges it, plays the music (tune_tick), sets the raster compare to line 0 and leaves through the KERNAL's interrupt exit at $EA7E (LDA $DC0D, then the registers back and RTI); any other interrupt goes to the KERNAL's $EA31."
+   "text": "The end of the intro: puts the IRQ vector back to the KERNAL's $EA31, sets the SID volume to 0, then loads the next file from the cassette (SETLFS 1, 1, 0: device 1, the tape, with no name: SETNAM length 0) and jumps to $0800, where the loaded program starts."
   },
   {
-   "address": 50395,
+   "address": 50390,
    "type": "line",
-   "text": "Loads the file MENU (str_menu, $C4F9) from drive 8 through the KERNAL's SETLFS, SETNAM and LOAD, with secondary address 15 so that it lands at the address in the file, $2000. On an error it tries again; on success it jumps to $28C0, the menu program's start, which offers the four missions."
-  },
-  {
-   "address": 50425,
-   "type": "line",
-   "text": "File name for load_menu, 'MENU' in PETSCII, followed by three $FE bytes of filler up to dead_copy."
+   "text": "Filler: ten $FF bytes, then $FE to $C4FF, read by nothing."
   },
   {
    "address": 50432,
@@ -4424,7 +4382,7 @@
   {
    "address": 50480,
    "type": "line",
-   "text": "A short wait for sparkle_loop's closing music: counts Y down from 20 while the raster register reads 0, several counts on each pass of line 0, then turns every sprite off (STY $D015 with Y = 0). Returns with A = 0."
+   "text": "Fourteen zero bytes, read by nothing."
   },
   {
    "address": 50496,
@@ -4494,12 +4452,12 @@
   {
    "address": 50697,
    "type": "line",
-   "text": "Tempo phase, flipped between 0 and 1 at each note step by tune_tick. Both of tune_tick's paths wait for three frames, so the phase changes nothing. $00 at the hand-over."
+   "text": "Tempo phase, flipped between 0 and 1 at each note step by tune_tick: 0 waits three frames for the next step, 1 waits two."
   },
   {
    "address": 50698,
    "type": "line",
-   "text": "Frames since the last note step, counted by tune_tick; $01 at the hand-over."
+   "text": "Frames since the last note step, counted by tune_tick."
   },
   {
    "address": 50699,
@@ -4604,7 +4562,7 @@
   {
    "address": 50859,
    "type": "line",
-   "text": "Once per raster interrupt: tune_vibrato, then the tempo divider. $C60A counts frames and the notes advance on every third (about 16.7 steps a second on PAL), on either value of tune_phase ($C609), since both paths compare with 3. On each step tune_step ($C6E0), then the end check tune_check_end."
+   "text": "Once per raster interrupt: tune_vibrato, then the tempo divider. $C60A counts frames: the notes advance after three frames when tune_phase ($C609) is 0 and after two when it is 1, and tune_phase flips at each step, so steps fall three and two frames apart in turn (20 a second on PAL). On each step tune_step ($C6E0), then the end check tune_check_end."
   },
   {
    "address": 50912,
@@ -4684,7 +4642,7 @@
   {
    "address": 51968,
    "type": "line",
-   "text": "Gun-barrel main loop. white_wipe ($C100) reveals the picture, clears the raster high bit, sets the scroll counter $3F = $90 (144 IRQ steps) and $40 = 3, switches the IRQ to mode 1 (INC $0313) with the raster compare at line $70 (irq_mode1 moves it to $F0 from its first run), marks bank 0 shown ($41 = 2, $42 = 0), then repeats scroll_copy ($CD00) and barrel_colour ($CE00) until $3F reaches 0. Then waits until blood_step's pointer high byte $A4 reaches $31 (about 13 character rows of blood), shakes the screen (shake, $C900) and goes on to after_barrel ($C300)."
+   "text": "Gun-barrel main loop. white_wipe ($C100) reveals the picture, clears the raster high bit, sets the scroll counter $3F = $90 (144 IRQ steps) and $40 = 3, switches the IRQ to mode 1 (INC $0313) with the raster compare at line $F0, marks bank 0 shown ($41 = 2, $42 = 0), then repeats scroll_copy ($CD00) and barrel_colour ($CE00) until $3F reaches 0. Then waits until blood_step's pointer high byte $A4 reaches $31 (about 13 character rows of blood), shakes the screen (shake, $C900) and goes on to after_barrel ($C300)."
   },
   {
    "address": 52048,

@@ -1,6 +1,6 @@
 # City Hall: facts
 
-File C of Domark's disk. Every fact names the routine or table it
+The City Hall program of Domark's cassette (file C on the disk). Every fact names the routine or table it
 comes from, in this part's listing.
 
 ## Memory
@@ -14,9 +14,9 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
 | `$1000`-`$10DC` | `code_prompt`, `read_code` and the code "CCPHJ" at `$10D8` |
 | `$1300`-`$13FF` | `mission_complete` and its text at `$1334` |
 | `$1800`-`$19FF` | `memo_page` and `memo_text` (`$1837`) |
-| `$0B00`-`$0D1D` | `menu_screen` and its pointer, the screen ABORT opens |
-| `$2000`-`$34FF` | sprites: Bond and the hi-res pieces laid over him, Stacey, the menu bars and the pointing hand |
-| `$8900`-`$89DF` | `bond_overlay` and `show_stacey_text` |
+| `$0B00`-`$0D1D` | `leftovers_0B00`: bytes nothing reaches (the disk's ABORT screen stands here) |
+| `$2000`-`$34FF` | sprites: Bond, unused shapes `$C2`-`$CF`, and the energy figures `$D0`-`$D3` |
+| `$8900`-`$899D` | `energy_tick`, `draw_bond_figure`, `draw_stacey_figure` |
 | `$4000`-`$9FFF` | the code, the room records (`$4222`), furniture bitmaps (`$49E0`-`$57EF`), the items (`$63D0`), the screen and colour images (`$8D20`, `$9108`) |
 | `$A000`-`$AA10` | pristine copies of the tables a new game restores |
 | `$C640`-`$C7B5` | the music player, the same bytes as the intro's |
@@ -40,13 +40,12 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   `$1311`, so every cell from `$0401` to `$05FF` gets `$01`, the letter a in
   the ROM set `$D018 = $17` selects, and rows 13-24 keep the game's screen
   drawn in the ROM letters. *Live*, 14 December 2026, VICE v4.0.0, on the
-  disk's listing and on the tape release's City Hall: both show it.
+  cassette's City Hall and the disk's: both show it.
   Without it, `JMP $8600` starts a new game.
-- ABORT (`word_abort`, `$966A`) opens `menu_screen` (`$0C00`): RESTART GAME
-  or RETURN TO MENU, chosen with a pointing hand (sprite shape `$CF`) and
-  fire. RETURN TO MENU loads the file MENU and jumps to `$28C0` without
-  checking the LOAD (`$0C53`). *Live*, 8 October 2026: ABORT showed the
-  screen. RESTORE is not set up in this part: the only writes to `$0318`
+- ABORT (`word_abort`, `$966A`) jumps to `game_start` (`$8600`): a new
+  game at once. On the disk it opens `menu_screen` (`$0C00`): RESTART GAME
+  or RETURN TO MENU, chosen with a pointing hand (sprite shape `$CF`), the
+  second loading the file MENU (*live*, 8 October 2026). RESTORE is not set up in this part: the only writes to `$0318`
   are in loader leftovers at `$095E`.
 - Room 76 is reached only through room 75's right doorway, which only
   `use_code_holder` (`$8356`) opens: the code holder (item 54) used in room `$4B` with all six code
@@ -72,14 +71,15 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
 - The room view is drawn by `$5E50`, `$40B0`, `$4100`, `$6000` and the blit
   at `$606B`; items on the floor by `$62A0`. Bond moves across and in depth
   (`move_bond`, `$66D0`) and goes behind the scenery on the right (`$69C0`).
-- Bond is four hi-res sprites. Sprites 0 and 1 are his figure; on every
-  pass of the game loop (`$703D`) `bond_overlay` (`$8900`) points sprites 4
-  (orange) and 5 (white) at the pieces for his direction and walking frame
-  (shapes `$C2`-`$CD`, tables `$8970` and `$8980`) and puts them where
-  sprite 0 is.
-- Room 38's record names a second piece of furniture of type `$A1`, with
-  no position (`$443E`, from `$A20E`). *Live*, 8 October 2026: running
-  `exit_left` (`$6781`) from room 39 drew room 38 and play went on.
+- Bond is two sprites (`set_bond_sprites`, `$6860`): sprite 0 his upper
+  half in multicolour, sprite 1 his legs in hi-res. Shapes `$C2`-`$CF` are
+  never shown. On the disk, Bond is four hi-res sprites: on every pass of
+  the game loop a routine at `$8900` points sprites 4 and 5 at detail
+  pieces in shapes `$C2`-`$CD`; the cassette has three `NOP`s there
+  (`$703D`).
+- Room 38 has one piece of furniture. On the disk its record names a
+  second of type `$A1`, with no position (`$443E`, from `$A20E`); *live*,
+  8 October 2026, room 38 was still drawn and play went on.
 
 ## Items and words
 
@@ -87,9 +87,9 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   scroll), then the word window (`word_menu`, `$8000`): RETURN, DROP,
   SEARCH, USE, FOLLOW, STAY, GIVE, ABORT (words at `$8095`, handlers at
   `$80E5`). Four more words are in the table and cannot be chosen.
-  While a window is open its edge row is coloured purple, from a choice of
-  two colours that are both 4, so it does not blink (`blink_item_edge`,
-  `$6D70`).
+  While a window is open its edge row blinks red (2) and yellow (7)
+  (`blink_item_edge`, `$6D70`); on the disk both colours are 4, purple, so
+  it does not blink.
 - 91 items of 8 bytes at `$63D0`: number, room (`$80` = carried), weight,
   icon, on-floor flag, colour, use code. Taking one is refused if the
   carried weight would reach `$65` (`$7D6A`).
@@ -100,9 +100,9 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   reveal items (`$8200`; keys 41 and 42 reveal none and write their room
   number to stray addresses instead); energy items set an energy byte that nothing
   reads; exchange items turn into energy items in two rooms (`$83FA`).
-- Stacey follows only after item 21 is used in room 8 (`$7F00`). When she
-  is in Bond's room, `show_stacey_text` (`$8990`) writes STACEY IS WITH
-  YOU in the panel.
+- Stacey follows only after item 21 is used in room 8 (`$7F00`). Her
+  energy figure shows while she is in Bond's room (`draw_stacey_figure`,
+  `$8953`). On the disk the panel says STACEY IS WITH YOU instead.
 
 ## Fire, energy and clock
 
@@ -110,10 +110,13 @@ The only interrupt is the KERNAL's, through `$0314` = `$4022`
   catches when its temperature reaches 15 (`$954E`). The building picture
   blinks the burning windows (`$6A20`, `$6BC0`), and a thermometer shows the
   current room (`$69E0`).
-- There is no energy gauge. `$1B5B` (Bond) and `$1B5C` (Stacey) are set to
-  42 at the start (`$8691`) and by the energy items (`use_drink`, `$83DD`;
-  `word_give`, `$8476`), and nothing reads them. The figures at
-  `$89E0`-`$8B98` are never shown.
+- Energy: `$1B5B` (Bond) and `$1B5C` (Stacey) start at 42 (`$8691`);
+  `use_drink` (`$83DD`) sets Bond's to 128 and GIVE of a drink (`$84A7`)
+  sets Stacey's to 42. `energy_tick` (`$8900`, from `irq_top` every 256
+  frames) takes one from each every fourth call, about 20 seconds, and
+  redraws the figures (outline copied to shapes `$D0`-`$D3`, filled from
+  the feet up, one row per point). Nothing else reads the energy: an empty
+  figure ends nothing. The disk has no figures and never reads energy.
 - The clock starts at 10 00 00 (`$86DA`) and counts a second every 60
   frames (`tick_clock`, `$6E40`). Nothing reads it: nine `NOP`s sit at
   `$6EA1`.
