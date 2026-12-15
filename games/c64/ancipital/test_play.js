@@ -34,7 +34,13 @@
 // 99 with the room's clock at its last count, so that the game is won. One session leaves the
 // title alone until the attract demo runs, which ends at the title again or on the room the game
 // cannot draw (room 68, when the demo picks it).
-//   node games/c64/ancipital/test_play.js [frames] [--cost]
+//
+// Then the page's runtime against the game's pace, with the video chip taking its cycles on both:
+// the start, the pace from the game's own state again and again (within 2 %), and a soak of the
+// page alone for 20 minutes of play that must never stop or meet a stretch with no cost.
+// PACE_DEBUG=1 prints each window of the pace, the interrupts' cycles apart from the main
+// program's; PACE_NODMA=1 runs the pace with no cycles taken by the video chip.
+//   node games/c64/ancipital/test_play.js [frames] [--cost] [--only <session>]
 // frames is each lockstep session's length (default 4000; every routine must run at 4000 or
 // more). With --cost it measures the costs the page's clock runs on and writes them into
 // reference/anc-play.js (COST).
@@ -140,6 +146,7 @@ const KEY = { F1: 4, F3: 5, RETURN: 1, A: 0x0A, H: 0x1D, B: 0x1C, D: 0x12, LEFT:
 
 // ---- one lockstep session
 const reached = new Set();
+const mainRows = [], irqRows = [];          // with --cost
 function session(name, seed, opts = {}) {
   let s = seed;
   const rnd = () => (s = (Math.imul(s, 1103515245) + 12345) & 0x7FFFFFFF) / 0x7FFFFFFF;
@@ -153,11 +160,39 @@ function session(name, seed, opts = {}) {
   const carries = [];
   let raced = 0, irqsN = 0;
   const take = m.take;
-  m.take = function (v) { if ((this.ram[0x314] | this.ram[0x315] << 8) === 0x4084) carries.push(this.cpu.c); return take.call(this, v); };
+  m.take = function (v) {
+    const h = this.ram[0x314] | this.ram[0x315] << 8;
+    if (h === 0x4084) carries.push(this.cpu.c);
+    if (COSTING) { irqT0 = this.cpu.cycles; irqKeyNow = AnPlay.irqKey(this.ram); }
+    return take.call(this, v);
+  };
+  // with --cost: each interrupt the game takes, its cycles from the take to the KERNAL's handler
+  // at $EA31, which the page works out for itself, and the routines the port's handler called
+  let irqT0 = -1, irqKeyNow = '', mainCalls = {}, irqCalls = null;
+  const gameIrqs = [], portIrqs = [];
+  if (COSTING) {
+    const hook = m.hooks[0xEA31];
+    m.hooks[0xEA31] = function (c) {
+      if (irqT0 >= 0) {
+        const R = m.ram, on = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => R[A.object_on + x]).length;
+        gameIrqs.push({ key: irqKeyNow, cycles: m.cpu.cycles - irqT0 });
+        irqT0 = -1;
+      }
+      return hook.call(this, c);
+    };
+    P.onCall = (k, args) => {
+      const t = P.inIrq ? irqCalls : mainCalls;
+      if (!t) return;
+      t[k] = (t[k] || 0) + 1;
+      const u = AnPlay.UNITS[k];
+      if (u) u(P.M, args).forEach((n, i) => { if (n) t[k + '#' + i] = (t[k + '#' + i] || 0) + n; });
+    };
+  }
+  const portIrq = (f) => { irqCalls = {}; const k = f(); if (COSTING) portIrqs.push(irqCalls); irqCalls = null; return k; };
   P.irq_kernal = P.irqs[0xEA31];
   const irqs = {
-    0x4084: () => { const c = carries.shift(); irqsN++; if (c !== P.C) raced++; if (c !== undefined) P.C = c; return P.irqs[0x4084](); },
-    0xEA31: 'irq_kernal',
+    0x4084: () => { const c = carries.shift(); irqsN++; if (c !== P.C) raced++; if (c !== undefined) P.C = c; return portIrq(() => P.irqs[0x4084]()); },
+    0xEA31: () => portIrq(() => P.irq_kernal()),
   };
   const seen = {}, forced = { leave: 0, life: 0, won: 0, room: 0, item: 0, crash: 0 }, pressed = {};
   const count = (k) => { seen[k] = (seen[k] || 0) + 1; };
@@ -258,7 +293,16 @@ function session(name, seed, opts = {}) {
     }
   })();
   const ls = new Lockstep({ machine: m, port: P, program, checkpoints: P.CHECKPOINTS, irqs,
-    irqBytes: P.irqBytes, chips: ['colour', 'vic', 'sid', 'cia'], entry: 0x0810, maxFrames: 1500, passAt: opts.passAt || 0x45C0 });
+    irqBytes: P.irqBytes, chips: ['colour', 'vic', 'sid', 'cia'], entry: 0x0810, maxFrames: 1500, passAt: opts.passAt || 0x45C0,
+    // with --cost: each stretch's cycles of the game's own, its interrupts out, less the port's own
+    // { cycles } and the turns of its polling loops (a line each, the interrupts in them out)
+    timing: COSTING ? (t) => {
+      if (t.from !== undefined && t.to !== undefined) {
+        const polled = Math.max(0, t.polls * AnPlay.LINE - t.irqCycles);
+        mainRows.push({ key: AnPlay.stretch(t.from, t.to), cycles: t.cycles - t.estimate - polled, calls: mainCalls });
+      }
+      mainCalls = {};
+    } : undefined });
   const t0 = Date.now(), frames = opts.frames || FRAMES;
   const r = ls.run({
     passes: 1e9,
@@ -270,6 +314,7 @@ function session(name, seed, opts = {}) {
   if (P.crashed) for (let f = 0; f < 10 && m.crashed === undefined; f++) m.runFrames(1);
   const crashed = !!P.crashed && m.crashed !== undefined && m.ram[A.room_number] === 68;
   if (crashed) r.ok = true;
+  if (COSTING) for (let i = 0; i < Math.min(gameIrqs.length, portIrqs.length); i++) irqRows.push({ key: gameIrqs[i].key, cycles: gameIrqs[i].cycles, calls: portIrqs[i] });
   const ok = (r.ok || crashed) && (m.frames >= frames || crashed);
   const n = (k) => seen[k] || 0;
   check(`${name}: ${r.passes} ${{ 0x45C0: 'turns of play', 0xCB29: 'turns of the demo', 0xC8DE: 'passes of the title' }[opts.passAt || 0x45C0]} in ${m.frames} frames, memory and chips the same at the start of each; ` +
@@ -297,4 +342,148 @@ if (!ONLY && FRAMES >= 4000) {
   const missed = ROUTINES.map(([, l]) => l).filter((l) => !reached.has(l) && !NEVER[l]);
   check('every routine of the game ran in a session' + (missed.length ? ': not ' + missed.join(', ') : ''), !missed.length);
 }
+
+// ---- --cost: the costs the page's clock runs on, fitted by least squares with every cost at least
+// 0 (projected coordinate descent on the normal equations): a base for each stretch and for each
+// interrupt handler, and a cost a call for each of the port's routines, shared by the main
+// program and the interrupt
+if (COSTING) {
+  const rows = [...mainRows.map((x) => Object.assign({ base: 'y:' + x.key }, x)), ...irqRows.map((x) => Object.assign({ base: 'i:' + x.key }, x))];
+  const bases = [...new Set(rows.map((x) => x.base))].sort(), fns = [...new Set(rows.flatMap((x) => Object.keys(x.calls)))].sort();
+  const d = bases.length + fns.length, G = Array.from({ length: d }, () => new Float64Array(d)), h = new Float64Array(d);
+  for (const x of rows) {
+    const row = [[bases.indexOf(x.base), 1], ...Object.entries(x.calls).map(([n, c]) => [bases.length + fns.indexOf(n), c])];
+    for (const [i, a] of row) { h[i] += a * x.cycles; for (const [j, b] of row) G[i][j] += a * b; }
+  }
+  const w = new Float64Array(d);
+  for (let it = 0; it < 4000; it++) for (let i = 0; i < d; i++) {
+    if (!G[i][i]) continue;
+    let g = -h[i];
+    for (let j = 0; j < d; j++) g += G[i][j] * w[j];
+    w[i] = Math.max(0, w[i] - g / G[i][i]);
+  }
+  const cost = { '@yield': {}, '@fn': {}, '@irq': {} };
+  bases.forEach((k, i) => { cost[k[0] === 'y' ? '@yield' : '@irq'][k.slice(2)] = Math.round(w[i]); });
+  fns.forEach((n, i) => { const c = Math.round(w[bases.length + i]); if (c) cost['@fn'][n] = c; });
+  const fit = (x) => cost[x.base[0] === 'y' ? '@yield' : '@irq'][x.base.slice(2)] + Object.entries(x.calls).reduce((t, [n, c]) => t + c * (cost['@fn'][n] || 0), 0);
+  for (const [name, rs] of [['stretches', rows.filter((x) => x.base[0] === 'y')], ['interrupts', rows.filter((x) => x.base[0] === 'i')]]) {
+    const got = rs.reduce((t, x) => t + x.cycles, 0), made = rs.reduce((t, x) => t + fit(x), 0);
+    const err = rs.reduce((t, x) => t + Math.abs(fit(x) - x.cycles), 0) / rs.length;
+    console.log(`     ${rs.length} ${name}: the fit's total ${((made / got - 1) * 100).toFixed(2)} % from the game's, ${err.toFixed(0)} cycles out on average`);
+  }
+  if (process.env.COST_DEBUG) {
+    const by = new Map();
+    for (const x of rows) { const b = by.get(x.base) || [0, 0, 0, 0]; b[0]++; b[1] += x.cycles; b[2] += fit(x); b[3] += Math.abs(fit(x) - x.cycles); by.set(x.base, b); }
+    for (const [k, b] of [...by].sort((a, c) => c[1][3] - a[1][3])) console.log(`     ${k}: ${b[0]} rows, game ${b[1]}, fit ${Math.round(b[2])} (${((b[2] / b[1] - 1) * 100).toFixed(1)} %), ${Math.round(b[3] / b[0])} out on average`);
+    console.log(JSON.stringify(cost));
+  }
+  const file = path.join(__dirname, 'reference/anc-play.js');
+  const src = fs.readFileSync(file, 'utf8');
+  const out = src.replace(/  const COST = .*;\n/, '  const COST = ' + JSON.stringify(cost) + ';\n');
+  check('the costs written into reference/anc-play.js: ' + Object.keys(cost['@yield']).length + ' stretches, ' + Object.keys(cost['@fn']).length + ' routines, ' + Object.keys(cost['@irq']).length + ' interrupt handlers', out !== src || src.includes(JSON.stringify(cost)));
+  fs.writeFileSync(file, out);
+}
+const P0 = AP.create(new Uint8Array(65536));
+const AnP = COSTING ? (delete require.cache[require.resolve('./reference/anc-play.js')], load('reference/anc-play.js')) : AnPlay;
+require(path.join(ROOT, 'site/lib/collide.js'));
+
+// ---- the pace: the page's runtime against the game, both from the SYS with the video chip taking
+// its cycles (machine.js, dma), as a C64's does. Fire starts the game from the title at frame 100;
+// in play the stick follows a pattern by the turn's number.
+const missingCost = new Set();
+const watch = (o, pre) => new Proxy(o, { get: (t, k) => { if (typeof k === 'string' && !(k in t)) missingCost.add(pre + k); return t[k]; } });
+const pageCost = () => ({ '@yield': watch(AnP.COST['@yield'], ''), '@irq': watch(AnP.COST['@irq'], 'irq '), '@fn': AnP.COST['@fn'] });
+const WALK = (n) => [0x1F, 0x1B, 0x17, 0x0F, 0x1E, 0x1D][(n >> 5) % 6];
+const startFire = (o) => { o.joy = o.frames >= 100 && o.frames < 130 ? 0x0F : 0x1F; };
+// The start: the two play the same game, turn by turn, until a creature's random choice or a
+// collision falls a line apart; the first turn must come at the same frame, and the two stay
+// within a frame of each other for a few hundred turns.
+function start(name, opts) {
+  const N = 500, F = AnP.FRAME, a = [], b = [];
+  const m = machine(true);
+  m.onPass = (g) => { a.push(g.cpu.cycles); g.joy = opts.stick(a.length); };
+  for (let f = 0; f < 20000 && a.length < N; f++) { if (!a.length) startFire(m); m.runFrames(1); }
+  const S = AnP.create({ M: RAM.slice(), Port: AP, Collide: globalThis.C64Collide, cost: pageCost(), onPass: (S) => { b.push(S.clock); S.joy = opts.stick(b.length); } });
+  for (let f = 0; f < 20000 && b.length < N; f++) { if (!b.length) startFire(S); S.run((f + 1) * F); }
+  let same = 0;
+  while (same < Math.min(a.length, b.length) - 1 && Math.abs((b[same + 1] - b[0]) - (a[same + 1] - a[0])) < F) same++;
+  check(`the start, ${name}: the page and the game reach the first turn at frames ${(b[0] / F).toFixed(1)} and ${(a[0] / F).toFixed(1)}, ` +
+    `and stay within a frame of each other for ${same} turns`, Math.abs((b[0] - a[0]) / F) < 3 && same >= opts.same);
+}
+// The pace in step. Played for longer, the two games part, so the pace is measured from the
+// game's own state over and over: at every 200th turn the page takes the game's memory and chips
+// as they stand at the start of the game's turn, then both run on for 100 turns, the same game,
+// and the cycles each took are added up. A window in which either side lost a life or left the
+// room is left out, as the two games have parted there.
+function paceInStep(name, opts) {
+  const K = 200, W = 100, N = opts.windows, dma = !process.env.PACE_NODMA;
+  const m = machine(dma);
+  let mp = 0, mTarget = 0, oddM = false, oddP = false;
+  m.onPass = (g) => { mp++; g.joy = opts.stick(mp); return mp === mTarget; };
+  for (const x of P0.CHECKPOINTS) if (x !== 0x45C0 && x !== 0x45DD) { const prev = m.hooks[x]; m.hooks[x] = (c) => { oddM = true; return prev ? prev(c) : false; }; }
+  const S = AnP.create({ M: RAM.slice(), Port: AP, Collide: globalThis.C64Collide, cost: pageCost(), dma, onPass: (S) => { S.joy = opts.stick(S.passes); },
+    onCheckpoint: (x) => { if (x !== 0x45C0 && x !== 0x45DD) oddP = true; } });
+  const toMachine = (n) => { mTarget = n; for (let f = 0; mp < n; f++) { if (!mp) startFire(m); m.runCycles(AnP.LINE * 8); if (f > 4e6) throw new Error('the game reached no turn ' + n); } };
+  const toPage = (n) => { for (let k = 0; S.passes < n; k++) { if (!S.passes) startFire(S); S.step(); if (k > 4e6) throw new Error('the page reached no turn ' + n); } };
+  let gm = 0, gp = 0, windows = 0, worst = 0, parted = 0, gi = 0, pi = 0, gn = 0, pn = 0;
+  const DBG = process.env.PACE_DEBUG, { Profiler, routines } = require(path.join(ROOT, 'kit/cpu/profile.js'));
+  const prof = DBG ? new Profiler({ machine: m, routines: routines(LISTING) }) : null;
+  let mIrqs = 0; if (DBG) { const prev = m.hooks[0x4084]; m.hooks[0x4084] = (c) => { mIrqs++; return prev ? prev(c) : false; }; }
+  for (let w = 1; w <= N; w++) {
+    const at = w * K;
+    toMachine(at); toPage(at);
+    // the page takes the game's memory, its chips' registers, its collisions and its carry (the
+    // machine keeps the raster's compare line and the interrupts enabled apart from the rest)
+    S.M.set(m.ram); S.vic.set(m.vic); S.colour.set(m.colour); S.sid.set(m.sidw);
+    S.vic[0x12] = m.cmp & 255; S.vic[0x11] = (S.vic[0x11] & 0x7F) | (m.cmp >> 1 & 0x80); S.vic[0x1A] = m.enable;
+    S.collide.load(m.collide.save()); S.collide.at(S.clock);
+    S.P.C = m.cpu.c; S.P.I = m.cpu.i;
+    const m0 = m.cpu.cycles, p0 = S.clock, pi0 = S.irqCycles, pn0 = S.irqs;
+    if (prof) prof.take(); const mn0 = mIrqs;
+    oddM = oddP = false;
+    toMachine(at + W); toPage(at + W);
+    const dm = m.cpu.cycles - m0, dp = S.clock - p0;
+    if (oddM || oddP) { parted++; continue; }
+    if (DBG) { const t = prof.take(); gi += t.irq; pi += S.irqCycles - pi0; gn += mIrqs - mn0; pn += S.irqs - pn0;
+      console.log(`     window ${w}: game ${dm} (irq ${t.irq} in ${mIrqs - mn0}), page ${dp} (irq ${S.irqCycles - pi0} in ${S.irqs - pn0}); main ${dm - t.irq} vs ${dp - (S.irqCycles - pi0)}`); }
+    gm += dm; gp += dp; windows++;
+    worst = Math.max(worst, Math.abs(dp / dm - 1));
+  }
+  const off = gp / gm - 1;
+  if (DBG) console.log(`     interrupts: game ${gi} in ${gn} (${(gi / gn).toFixed(0)} each), page ${pi} in ${pn} (${(pi / pn).toFixed(0)} each); main: game ${gm - gi}, page ${gp - pi} (${(((gp - pi) / (gm - gi) - 1) * 100).toFixed(2)} %)`);
+  check(`the pace in step, ${name}: ${windows} windows of ${W} turns of plain play from the game's own state (${parted} more left out), ` +
+    `the page ${(gp / AnP.FRAME).toFixed(1)} frames and the game ${(gm / AnP.FRAME).toFixed(1)} (${(off * 100).toFixed(2)} %; the worst window ${(worst * 100).toFixed(1)} %)`,
+    Math.abs(off) < 0.02 && worst < 0.08 && windows >= N / 2);
+}
+start('standing still', { stick: () => 0x1F, same: 300 });
+start('walking and jumping', { stick: WALK, same: 150 });
+paceInStep('standing still', { windows: 20, stick: () => 0x1F });
+paceInStep('walking and jumping', { windows: 20, stick: WALK });
+
+// ---- the soak: the page alone, as a reader plays it, for 20 minutes of the game's time: the stick
+// and fire at random, now and then a key (the help, the drums, the bomb, a new game, F1 and F3 on
+// the title), and long spells of nothing, so that the attract demo runs. It must keep going (or
+// stop where the game itself crashes, in room 68), and every stretch it meets must have a cost.
+{
+  let seed = 11;
+  const rnd = (n) => { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) % n; };
+  const SOAK = 20 * 60 * 50, F = AnP.FRAME;
+  const S = AnP.create({ M: RAM.slice(), Port: AP, Collide: globalThis.C64Collide, cost: pageCost() });
+  const T0 = Date.now();
+  let held = 0, idle = 0, key = -1, crashedAt = -1;
+  for (let f = 0; f < SOAK; f++) {
+    if (idle) { idle--; S.joy = 0x1F; }
+    else if (!held) {
+      held = 1 + rnd(120); S.joy = [0x1F, 0x1B, 0x17, 0x0F, 0x1E, 0x1D, 0x0B, 0x07][rnd(8)];
+      if (!rnd(40)) idle = 3000 + rnd(3000);
+      if (key < 0 && !rnd(12)) { key = [KEY.H, KEY.D, KEY.B, KEY.LEFT, KEY.F1, KEY.F3, KEY.SPACE, KEY.A][rnd(8)]; S.keys.add(key); }
+      else if (key >= 0) { S.keys.delete(key); key = -1; }
+    } else held--;
+    S.run((f + 1) * F);
+    if (S.crashed) { crashedAt = f; break; }
+  }
+  check(`the soak: the page played ${crashedAt < 0 ? '20 minutes of the game' : (crashedAt / 3000).toFixed(1) + ' minutes, to the crash in room 68,'} in ${((Date.now() - T0) / 1000).toFixed(0)} s, ` +
+    `${S.passes} turns and ${S.irqs} interrupts`, S.frames >= (crashedAt < 0 ? SOAK : crashedAt) && S.irqs > S.frames * 0.9);
+}
+check('every stretch and interrupt handler the page met has a cost' + (missingCost.size ? ': missing ' + [...missingCost].slice(0, 12).join(', ') : ''), !missingCost.size);
 process.exit(failed ? 1 : 0);

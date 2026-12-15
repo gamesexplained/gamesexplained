@@ -170,7 +170,7 @@ globalThis.AncipitalPort = (function () {
     const rd = (a) => { a &= 0xFFFF; return a >= 0xD000 && a < 0xE000 ? P.io.read(a) & 255 : a >= 0xE000 ? rom(a) : R(a); };
     const wr = (a, v) => { a &= 0xFFFF; v &= 255; if (a >= 0xD000 && a < 0xE000) P.io.write(a, v); else W(a, v); };
     const rom = (a) => { if (a >= 0xE000 && a < 0xE000 + KERNAL_E000.length) return KERNAL_E000[a - 0xE000]; throw new Error('the port reads ROM at $' + a.toString(16)); };
-        for (const a of [ground_state, turn_frames, sprite_bg_hits, sprite_hits, leave_flag, wall_request, wall_direction,
+    for (const a of [ground_state, turn_frames, sprite_bg_hits, sprite_hits, leave_flag, wall_request, wall_direction,
       landed_bits, touched_bits, shot_permit, hit_bits, hitting_shots, kernal_last_key, random_index,
       frame_counter, flash_count, death_sweep_delay, drift_x, drift_y, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B]) SH[a] = 1;
     for (let x = 0; x < 8; x++) for (const t of [object_x, object_y, slot_dx, slot_dy, slot_life, fall_speed, 0x07F8]) SH[t + x] = 1;
@@ -1284,7 +1284,7 @@ globalThis.AncipitalPort = (function () {
       for (let x = 0; x < 8; x++) { stack.push(rd(0xD027 + x)); wr(0xD027 + x, 0x0B); }
       for (let x = 0; x < 0x14; x++) { stack.push(R(0x054A + x)); stack.push(R(0x059A + x)); stack.push(R(0x05EA + x)); }
       write_help();
-      yield { cycles: 2400 };
+      yield { cycles: 0 };
       yield* wait_key_down();
       let a = M[kernal_last_key];
       while (a !== 0x40) { yield; a = M[kernal_last_key]; }
@@ -1298,7 +1298,7 @@ globalThis.AncipitalPort = (function () {
       wr(0xD027, 1);
       rd(0xD01F);
       W(sprite_bg_hits, 0);
-      yield { cycles: 1900 };
+      yield { cycles: 0 };
     }
     function keep_solid_char(a) { return a & 0x40 ? a : 0x20; }
     // the help text: 60 bytes for each room from $A000
@@ -1440,7 +1440,7 @@ globalThis.AncipitalPort = (function () {
       for (let x = 0; x < 0x11; x++) W(item_flags + x, 0);
       build_map_walls();
       W(west_count, 0); W(north_count, 0); W(goats_found, 0); W(goats_done, 0);
-      yield { cycles: 60000 };
+      yield { cycles: 0 };
       yield* title_screen();
       draw_panel();
       const d = R(drain_rates + R(difficulty));
@@ -1489,7 +1489,7 @@ globalThis.AncipitalPort = (function () {
       W(fall_delay, 3);
       reset_room_state();
       place_sprites();
-      yield { cycles: 45000 };
+      yield { cycles: 0 };
       yield* play_arrival(14, 1);
       W(hit_bits, 0); W(hitting_shots, 0); W(touched_bits, 0); W(sprite_bg_hits, 0); W(sprite_hits, 0);
       cli();
@@ -1583,7 +1583,7 @@ globalThis.AncipitalPort = (function () {
       }
       W(death_phase, 2);
       wr(0xD020, 0); wr(0xD021, 0);
-      yield { cycles: 900 };
+      yield { cycles: 0 };
       for (let x = 0x0F; x; x--) {
         wr(0xD405, 0); wr(0xD404, 0x81); wr(0xD401, (x + 2) & 255); wr(0xD418, x);
         for (let k = 0x40; k; k--) yield { cycles: 256 * 5 - 1 + 5 };
@@ -1614,7 +1614,7 @@ globalThis.AncipitalPort = (function () {
           W(frozen_flag, 1); W(difficulty, 2); W(game_running, 0xFF);
           write_title_text();
           show_title_sprites();
-          yield { cycles: 90000 };
+          yield { cycles: 0 };
           cli();
           yield* title_loop();
           W(bomb_bursts, 2); W(flash_colour, 1); W(room_number, 0);
@@ -1707,7 +1707,7 @@ globalThis.AncipitalPort = (function () {
         sei();
         clear_for_demo();
         load_room();
-        yield { cycles: 30000 };
+        yield { cycles: 0 };
         cli();
         do {
           yield { cp: 0xCB29 };
@@ -1741,7 +1741,7 @@ globalThis.AncipitalPort = (function () {
         W(0x054A + x, R(game_over_line_1 + x)); W(0x059A + x, R(game_over_line_2 + x)); W(0x05EA + x, R(game_over_line_3 + x));
       }
       wr(0xD404, 8);
-      yield { cycles: 20000 };
+      yield { cycles: 0 };
       cli();
       W(sweep_pitch, 0x10); wr(0xD401, 0x10); wr(0xD405, 0x0E); wr(0xD406, 0); wr(0xD404, 0x21);
       let x = 0;
@@ -1819,8 +1819,65 @@ globalThis.AncipitalPort = (function () {
       cli();
       for (let x = 0x10; x; x--) W(nmi_return + x, 0xFF);
       draw_panel();
-      yield { cycles: 30000 };
+      yield { cycles: 0 };
     }
+
+    // every routine, counted as it is called while P.onCall(name, args) is set: the page's clock
+    // charges each call its cost (anc-play.js), and test_play.js --cost fits those costs to the
+    // game's cycles.
+    // The handler's own two (frame_interrupt, frame_body) are its base cost
+    const GEN = Object.getPrototypeOf(function* () {}).constructor;
+    const counted = (name, f) => (f instanceof GEN
+      ? function* (...a) { if (P.onCall) P.onCall(name, a); return yield* f.apply(this, a); }
+      : function (...a) { if (P.onCall) P.onCall(name, a); return f.apply(this, a); });
+    const ROUTINES = {
+      next_random, build_row_tables, point_at_cell, read_cell, write_cell, clear_whole_screen,
+      write_brick, draw_room_walls, draw_openings, draw_wall_lights, draw_wall_light, draw_minimap,
+      draw_map_cell, roll_wall_strength, build_map_walls, place_locks, place_sprites,
+      free_slots_from_x, clear_play_area, next_source, next_dest, load_room, step_source,
+      unpack_from_source, unpack_sprites, silence_sid, hit_snare, hit_bass_drum, play_drums,
+      make_room_rhythm, play_ping, start_zap, sound_effects, run_player_flash, flash_screen,
+      colour_panel, colour_bricks, colour_help, animate_portals, drift_specks, put_speck,
+      shake_screen, shake_screen_rest, death_frame, scatter_frame, add_unless_high,
+      move_all_objects, negate, move_creature, expire_on_bounce, solid, count_opening,
+      probe_wall_contact, fall_toward_wall, landed_on_wall, request_wall_damage, apply_drift,
+      check_shot, box_test, find_touches, check_touch, read_fire, spawn_creature, check_item_flag,
+      start_on_type, become_type, random_speeds, special_start, aim_shot, read_stick_bit,
+      animate_creature, count_down_life, remove_creature, life_ended_special, chase_speed,
+      wait_turns, wait_above_player, wait_beside_player, check_landing, touch_creature,
+      resolve_shots, collect_item, take_goat, open_locks, add_points, add_digit, hurt_player,
+      drain, drain_strength, refill_strength, fill_strength, tick_room_clock, count_room_done,
+      draw_lives, draw_panel, damage_wall, redraw_wall_state, reset_room_state, run_creatures,
+      read_keys, wait_key_up, wait_key_down, show_help, keep_solid_char, write_help, set_off_bomb,
+      player_tick, jump_turn, animate_player, main_loop, restart_program, start_life, enter_room,
+      play_arrival, leave_room, lose_life, title_screen, write_title_text, show_title_sprites,
+      animate_title, title_loop, attract_demo, clear_for_demo, game_over, game_won,
+      check_best_score, start };
+    for (const k of Object.keys(ROUTINES)) ROUTINES[k] = counted(k, ROUTINES[k]);
+    ({
+      next_random, build_row_tables, point_at_cell, read_cell, write_cell, clear_whole_screen,
+      write_brick, draw_room_walls, draw_openings, draw_wall_lights, draw_wall_light, draw_minimap,
+      draw_map_cell, roll_wall_strength, build_map_walls, place_locks, place_sprites,
+      free_slots_from_x, clear_play_area, next_source, next_dest, load_room, step_source,
+      unpack_from_source, unpack_sprites, silence_sid, hit_snare, hit_bass_drum, play_drums,
+      make_room_rhythm, play_ping, start_zap, sound_effects, run_player_flash, flash_screen,
+      colour_panel, colour_bricks, colour_help, animate_portals, drift_specks, put_speck,
+      shake_screen, shake_screen_rest, death_frame, scatter_frame, add_unless_high,
+      move_all_objects, negate, move_creature, expire_on_bounce, solid, count_opening,
+      probe_wall_contact, fall_toward_wall, landed_on_wall, request_wall_damage, apply_drift,
+      check_shot, box_test, find_touches, check_touch, read_fire, spawn_creature, check_item_flag,
+      start_on_type, become_type, random_speeds, special_start, aim_shot, read_stick_bit,
+      animate_creature, count_down_life, remove_creature, life_ended_special, chase_speed,
+      wait_turns, wait_above_player, wait_beside_player, check_landing, touch_creature,
+      resolve_shots, collect_item, take_goat, open_locks, add_points, add_digit, hurt_player,
+      drain, drain_strength, refill_strength, fill_strength, tick_room_clock, count_room_done,
+      draw_lives, draw_panel, damage_wall, redraw_wall_state, reset_room_state, run_creatures,
+      read_keys, wait_key_up, wait_key_down, show_help, keep_solid_char, write_help, set_off_bomb,
+      player_tick, jump_turn, animate_player, main_loop, restart_program, start_life, enter_room,
+      play_arrival, leave_room, lose_life, title_screen, write_title_text, show_title_sprites,
+      animate_title, title_loop, attract_demo, clear_for_demo, game_over, game_won,
+      check_best_score, start } = ROUTINES);
+    P.onCall = null;
 
     // the whole program: the jumps that reset the stack are throws, caught here
     P.program = function* () {
