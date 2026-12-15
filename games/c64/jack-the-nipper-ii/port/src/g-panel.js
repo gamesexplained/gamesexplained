@@ -93,9 +93,11 @@ G.panel = function (P) {
       }
       return { c: 0 };
     }
+    // (a wait reads the tune's flag through irqByte until its first turn, and from M after: the
+    // game's loop reads it many times a line, kit/c64/lockstep.js)
     do {
       P.start_tune({ a: 4 });
-      while (P.irqByte(0xE006)) yield;
+      for (let v = P.irqByte(0xE006); v; v = M[0xE006]) yield;
       M[0x04B9] = (P.irqByte(0x04B9) + 1) & 255;
     } while (P.irqByte(0x04B9) !== 6);
     return { c: 1 };
@@ -110,7 +112,7 @@ G.panel = function (P) {
     P.print_game_over();
     P.start_tune({ a: 0x0C });
     M[0x8014] = 0;
-    while (P.irqByte(0xE006)) yield;
+    for (let v = P.irqByte(0xE006); v; v = M[0xE006]) yield;
     M[0x8014] = 1;
     P.swap_title_sprites();
     return { c: 1 };

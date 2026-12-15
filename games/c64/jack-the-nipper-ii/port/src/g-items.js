@@ -78,7 +78,7 @@ G.items = function (P) {
   const item13 = () => {
     if (!M[0x0461]) {
       if (M[0x045D] !== 0x0C) return;
-      P.clear_pocket({ x: 4 });
+      P.clear_pocket_x({ x: 4 });
     }
     P.throw_item();
   };
@@ -159,8 +159,9 @@ G.items = function (P) {
   };
   // clear_pocket ($C9B6, $C9B9 with X): the pocket's record emptied and its picture in the panel
   // ($5250 or $5270) cleared.
-  P.clear_pocket = function (r) {
-    const x = r && r.x !== undefined ? r.x : M[0x0464];
+  P.clear_pocket = () => P.clear_pocket_x({ x: M[0x0464] });
+  P.clear_pocket_x = function (r) {
+    const x = r.x;
     M[0x0459 + x] = 0; M[0x045A + x] = 0; M[0x045C + x] = 0; M[0x045B + x] = 0x70;
     const at = x ? 0x5270 : 0x5250;
     for (let i = 0x1F; i >= 0; i--) M[at + i] = 0;
@@ -205,7 +206,7 @@ G.items = function (P) {
   // shield ($CCB6), item 8 in the weapon pocket: Jack flashes, and every 150 frames one of its
   // sixteen uses goes.
   P.shield = function () {
-    vw(0x27, vr(0x27) + 1);
+    { const v = vr(0x27); vw(0x27, v); vw(0x27, v + 1); }   // INC: the old value written first
     if (inc(0x0462) !== 0x96) return;
     M[0x0462] = 0;
     if (!useUp()) return;

@@ -171,8 +171,9 @@ G.view = function (P) {
     M[0x02AE] = 1;
     M[0x02AB] = 7;
     M[0x02] = 0x80; M[0x03] = 0x08;
-    P.sw(0x8996, P.w(0x02A9));
+    M[0x8996] = P.irqByte(0x02A9); M[0x8997] = P.irqByte(0x02AA);
     for (;;) {
+      P.count('rows');
       for (let x = 0; x < 13; x++) {
         const t = M[(P.w(0x8996) + x) & 0xFFFF];
         const ta = 0x0F00 + t * 16;

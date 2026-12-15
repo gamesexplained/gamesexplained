@@ -13,6 +13,7 @@ G.spawn = function (P) {
   // spawn_creatures ($9C06)
   P.spawn_creatures = function () {
     if (M[0x02AE]) return;
+    P.count('scans');                                      // the search, counted for a page's pacing
     P.sw(0x9C22, P.w(0x02A9) + 0xD0);
     for (let y = 1; y < 7; y++) {
       if (y > 1) P.sw(0x9C22, P.w(0x9C22) + 0xD0);
@@ -25,6 +26,7 @@ G.spawn = function (P) {
     }
   };
   const spawnAt = function (col, row, tile) {
+    P.count('found');
     const type = (((tile & 0x1F) ^ 0x1F) + 1) & 255;
     M[0x02DD] = type;
     M[0x9C67] = col;
@@ -32,11 +34,12 @@ G.spawn = function (P) {
     const need = M[0x9F33 + type];
     M[0x02E0] = need;
     // enough free slots?
+    // (each slot looked at counted for a page's pacing, here and below)
     let y = need, x = 0, ok = false;
-    for (; x < 6; x++) if (!M[0x0340 + x]) { y = (y - 1) & 255; if (!y) { ok = true; break; } }
+    for (; x < 6; x++) { P.count('free_looks'); if (!M[0x0340 + x]) { y = (y - 1) & 255; if (!y) { ok = true; break; } } }
     if (!ok) return;
     // already in a slot?
-    for (x = 0; x < 6; x++) if (M[0x0340 + x] === type && M[0x034C + x] === M[0x02DA] && M[0x0352 + x] === M[0x02DB]) return;
+    for (x = 0; x < 6; x++) { P.count('held_looks'); if (M[0x0340 + x] === type && M[0x034C + x] === M[0x02DA] && M[0x0352 + x] === M[0x02DB]) return; }
     P.creature_screen_position({ x: col, y: row });
     if (type !== 7) {
       if ((M[0x04B0] && type === 0x10) || (M[0x04B1] && type === 0x11) || (M[0x04B5] && type === 0x13) ||
@@ -48,7 +51,7 @@ G.spawn = function (P) {
     M[0x02DC] = 1;
     x = 0;
     for (;;) {
-      while (M[0x0340 + x]) x++;
+      for (;;) { P.count('slot_looks'); if (!M[0x0340 + x]) break; x++; }
       fill(x, type);
       if (M[0x02DC] === M[0x02E0]) return;
       M[0x02DC]++;
@@ -56,6 +59,7 @@ G.spawn = function (P) {
     }
   };
   const fill = function (x, type) {
+    P.count('filled');
     const bit = M[0x9F2D + x], r = 4 + 2 * x;
     M[0x0340 + x] = type;
     M[0x0346 + x] = M[0x02DC];
@@ -82,7 +86,7 @@ G.spawn = function (P) {
     if (type === 2) {
       // an object's picture and colour from its record in the objects' table
       let y = 0;
-      while (!(M[0x0500 + y] === M[0x034C + x] && M[0x0501 + y] === M[0x0352 + x])) y = (y + 6) & 255;
+      for (;;) { P.count('object_looks'); if (M[0x0500 + y] === M[0x034C + x] && M[0x0501 + y] === M[0x0352 + x]) break; y = (y + 6) & 255; }
       M[0x02BE + x] = M[0x0504 + y];
       vw(0x29 + x, M[0x0505 + y]);
     }
@@ -93,7 +97,7 @@ G.spawn = function (P) {
   // across, $02D1 down. The map's row is counted from $1F00, 208 tiles a row.
   P.creature_screen_position = function (r) {
     let v = (P.w(0x02A9) - 0x1F00) & 0xFFFF, n = 0;
-    while (v >= 0xD0) { v -= 0xD0; n++; }
+    while (v >= 0xD0) { v -= 0xD0; n++; P.count('map_rows'); }
     P.sw(0x02D2, v);
     n = (n - 1) & 255;
     M[0x9EA2] = r.y;

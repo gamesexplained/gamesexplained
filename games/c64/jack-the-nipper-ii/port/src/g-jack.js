@@ -421,7 +421,8 @@ G.jack = function (P) {
     if (++M[0x02C4] === 0x0F) return backToStanding();
   };
 
-  P.JACK_STATES = [P.jack_standing, P.jack_walking, P.jack_climbing, P.jack_jumping, P.jack_falling,
-    P.jack_ducking, P.jack_sliding, P.jack_throwing, P.jack_slipping, P.jack_shooting];
+  // Jack's states' handlers by state, named so that a call goes through P (a page charges each)
+  P.JACK_STATES = ['jack_standing', 'jack_walking', 'jack_climbing', 'jack_jumping', 'jack_falling',
+    'jack_ducking', 'jack_sliding', 'jack_throwing', 'jack_slipping', 'jack_shooting'];
 };
 })(typeof window !== 'undefined' ? window : globalThis);

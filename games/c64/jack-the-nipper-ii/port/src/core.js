@@ -35,9 +35,9 @@ const GEN = new Set(`
 `.trim().split(/\s+/));
 // The bytes the interrupt writes that the main program reads after it (kit/c64/lockstep.js,
 // irqBytes): the tune's playing flag, the sound requests, the view's and the warp's state the
-// main loop reads, the decode request, Jack's death, the way out and the game's end, the pocket
+// main loop reads, the map pointer the decode starts from, the decode request, Jack's death, the way out and the game's end, the pocket
 // to draw, the points due, a trick, the lives and the tricks done.
-const IRQ_BYTES = [0xE006, 0x04BB, 0x04BC, 0x04BD, 0x02B9, 0x02F2, 0x02F3, 0x02F4, 0x02F5, 0x02F6,
+const IRQ_BYTES = [0xE006, 0x04BB, 0x04BC, 0x04BD, 0x02A9, 0x02AA, 0x02B9, 0x02F2, 0x02F3, 0x02F4, 0x02F5, 0x02F6,
   0x02FF, 0x02CB, 0x04B9, 0x04B8, 0x0485, 0x0465, 0x046D, 0x0499, 0x046E];
 const IRQ_SET = new Set(IRQ_BYTES);
 const RESTART = { restart: true };

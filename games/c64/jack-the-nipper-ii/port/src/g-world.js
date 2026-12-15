@@ -76,6 +76,7 @@ G.world = function (P) {
     for (const [timer, period, step, steps, tables, ops, dest] of GROUPS) {
       if (inc(timer) !== period) continue;
       M[timer] = 0;
+      P.count('groups');
       const x = (M[step] * 2) & 255;
       for (let k = 0; k < 3; k++) { M[ops[k]] = M[tables[k] + x]; M[ops[k] + 1] = M[tables[k] + 1 + x]; }
       for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) M[dest + 8 * k + i] = M[P.w(ops[k]) + i];
@@ -88,15 +89,21 @@ G.world = function (P) {
   // game saves the checkpoint a death goes back to.
   const deadlyFeet = a => (a >= 0x90 && a < 0x92) || (a >= 0x9A && a < 0xA0);
   const deadlyHead = a => a >= 0x92 && a < 0x94;
-  const mud = a => a >= 0x97 && a < 0x9A;
+  const mudCell = a => a >= 0x97 && a < 0x9A;
+  const mud = a => P.is_mud({ a }).a;
   const solid = a => P.is_solid({ a }).a;
+  // each test passed counted for a page's pacing, where the game's next test begins
   P.checkpoint_if_safe = function () {
     if (M[0x02AE]) return;
+    P.count('safe_tests');
     const t = M[0x02B3];
     if (t === 0 || t === 3) return;
+    P.count('safe_tests');
     if (((M[0x02B5] & 0x0F) >> 1) !== 4) return;
-    if (M[0x03C7] || M[0x02FF] || M[0x03DE] || M[0x0474]) return;
+    for (const a of [0x03C7, 0x02FF, 0x03DE, 0x0474]) { P.count('safe_tests'); if (M[a]) return; }
+    P.count('safe_tests');
     if (M[0x02C5] !== 1) return;
+    P.count('safe_tests');
     if (deadlyFeet(M[0x4643]) || deadlyFeet(M[0x4644])) return;
     if (mud(M[0x466B]) || mud(M[0x466C])) return;
     if (!solid(M[0x466B]) || !solid(M[0x466C])) return;
@@ -143,7 +150,7 @@ G.world = function (P) {
   };
   P.is_deadly_feet = r => ({ a: deadlyFeet(r.a) ? 1 : 0 });
   P.is_deadly_head = r => ({ a: deadlyHead(r.a) ? 1 : 0 });
-  P.is_mud = r => ({ a: mud(r.a) ? 1 : 0 });
+  P.is_mud = r => ({ a: mudCell(r.a) ? 1 : 0 });
   // sink_in_mud ($BEE2): mud ($97-$99) under all three of his feet's cells.
   P.sink_in_mud = function () {
     if (M[0x03C5] || M[0x03C7] || M[0x02FF] || fy()) return;
@@ -186,7 +193,7 @@ G.world = function (P) {
   P.creature_touch = function () {
     if (M[0x03C7] || M[0x02FF]) return;
     if (M[0x04B7]) {
-      vw(0x27, vr(0x27) + 1);
+      { const v = vr(0x27); vw(0x27, v); vw(0x27, v + 1); }   // INC: the old value written first
       if (!(M[0x04B7] = (M[0x04B7] - 1) & 255)) vw(0x27, 0x0A);
     }
     if (M[0x02EC]) return;

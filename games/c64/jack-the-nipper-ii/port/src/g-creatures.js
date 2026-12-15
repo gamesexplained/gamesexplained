@@ -31,9 +31,12 @@ G.creatures = function (P) {
   // the screen (across from $188 to $1D7, or down from $E0 to $EF) leaves its slots.
   P.despawn_far_creatures = function () {
     for (let x = 0, y = 0; x < 6; x++, y += 2) {
-      if (!M[0x0340 + x] || M[0x0346 + x] !== 1) continue;
+      if (!M[0x0340 + x]) continue;
+      P.count('typed');
+      if (M[0x0346 + x] !== 1) continue;
+      P.count('slot_checks');
       const sx = vr(4 + y);
-      if ((vr(0x10) & bit(x)) && sx >= 0x88 && sx < 0xD8) { P.free_creature({ x, y }); continue; }
+      if (vr(0x10) & bit(x)) { P.count('hi_checks'); if (sx >= 0x88 && sx < 0xD8) { P.free_creature({ x, y }); continue; } }
       const sy = vr(5 + y);
       if (sy >= 0xE0 && sy < 0xF0) P.free_creature({ x, y });
     }
@@ -49,7 +52,7 @@ G.creatures = function (P) {
 
   const handler = x => {
     const t = M[0x0340 + x];
-    return { lo: M[0xA1DF + t * 2], hi: M[0xA1E0 + t * 2], f: P.CREATURE_HANDLERS[t] };
+    return { lo: M[0xA1DF + t * 2], hi: M[0xA1E0 + t * 2], name: P.CREATURE_HANDLERS[t] };
   };
   // move_carriers ($A0A3): every carrier's handler (types 1, 3, 4), by its first sprite.
   P.move_carriers = function () {
@@ -59,7 +62,7 @@ G.creatures = function (P) {
       if (!t || (t !== 1 && t !== 3 && t !== 4) || M[0x0346 + x] !== 1) continue;
       const h = handler(x);
       M[0xA0DA] = h.lo; M[0xA0DB] = h.hi;
-      h.f(x, y);
+      if (h.name) P[h.name]({ x, y });
     }
   };
   // move_creatures ($A0E4): the next two slots in turn (creature_turn); a creature's handler, by
@@ -70,7 +73,7 @@ G.creatures = function (P) {
       if (t !== 1 && t !== 3 && t !== 4 && !M[0x0388 + x] && t && M[0x0346 + x] === 1) {
         const h = handler(x);
         M[0xA123] = h.lo; M[0xA124] = h.hi;
-        h.f(x, y);
+        if (h.name) P[h.name]({ x, y });
       }
       if (++M[0x04AE] === 6) M[0x04AE] = 0;
     }
@@ -79,21 +82,26 @@ G.creatures = function (P) {
   // screen_cell_under ($A13D): the screen address under slot X's sprite in $0B, carry clear; carry
   // set while the screen waits to be copied, and with off_screen set when the sprite is outside
   // the playfield. Types 8 and 9 stand three lines lower.
-  P.screen_cell_under = function (x, y) {
+  P.screen_cell_under = function ({ x, y }) {
     M[0x04C1] = 0;
     if (M[0x02E1]) return { c: 1 };
-    const hi = vr(0x10) & bit(x), sx = vr(4 + y), sy = vr(5 + y);
-    if (!hi ? sx < 0x18 : sx >= 0x30) { M[0x04C1] = 1; return { c: 1 }; }
-    if (sy < 0x30 || sy >= 0xC8) { M[0x04C1] = 1; return { c: 1 }; }
-    const col = ((hi ? 256 : 0) + sx - 0x18) >> 3;
+    // each register read where the game reads it, as often (a raster band that comes in between
+    // sees the same reads)
+    const off = () => { M[0x04C1] = 1; return { c: 1 }; };
+    if (!(vr(0x10) & bit(x)) ? vr(4 + y) < 0x18 : vr(4 + y) >= 0x30) return off();
+    const sy = vr(5 + y);
+    if (sy < 0x30 || sy >= 0xC8) return off();
+    const sx = vr(4 + y) - 0x18;
+    const hi = (sx < 0 ? vr(0x10) ^ bit(x) : vr(0x10)) & bit(x);
+    const col = ((hi ? 256 : 0) + (sx & 255)) >> 3;
     M[0x0473] = col;
     const t = M[0x0340 + x];
-    const row8 = ((sy - (t === 8 || t === 9 ? 0x35 : 0x32)) & 0xF8);
+    const row8 = ((vr(5 + y) - (t === 8 || t === 9 ? 0x35 : 0x32)) & 0xF8);
     const a = 0x4400 + row8 * 5 + col;
     M[0x0B] = a & 255; M[0x0C] = a >> 8;
     return { c: 0 };
   };
-  const cellOk = (x, y) => !P.screen_cell_under(x, y).c;
+  const cellOk = (x, y) => !P.screen_cell_under({ x, y }).c;
   const at = i => M[(P.w(0x0B) + i) & 0xFFFF];
 
   // type 1 ($A215), a swinging rope of two sprites, by the table at $A363: every eight frames the
@@ -249,7 +257,7 @@ G.creatures = function (P) {
     if (cellOk(x, y)) {
       if (t === 0x11) {
         if (!solid(at(0x7B))) { M[0x04B1]++; M[0x036A + x] = 6; return; }
-        M[0x0364 + x] = P.towards_jack_x(x, y).a;
+        M[0x0364 + x] = P.towards_jack_x({ x, y }).a;
       } else {
         let k;
         const ss = (t === 8 || t === 9);
@@ -285,7 +293,7 @@ G.creatures = function (P) {
         if (!M[0x02FD]) M[0x0364 + x] ^= 1;
       }
     }
-    const e = P.edge_of_screen(x, y).a;
+    const e = P.edge_of_screen({ x, y }).a;
     if (e) {
       M[0x0364 + x] |= 1;
       if (e !== 1) M[0x0364 + x] ^= 1;
@@ -307,9 +315,9 @@ G.creatures = function (P) {
     }
   };
   // towards_jack_x ($B182): 1 when the sprite is left of Jack, 0 otherwise.
-  P.towards_jack_x = (x, y) => ({ a: !(vr(0x10) & bit(x)) && vr(4 + y) < vr(0x00) ? 1 : 0 });
+  P.towards_jack_x = ({ x, y }) => ({ a: !(vr(0x10) & bit(x)) && vr(4 + y) < vr(0x00) ? 1 : 0 });
   // above_jack ($B198): 1 when the sprite is above Jack.
-  P.above_jack = (x, y) => ({ a: vr(5 + y) < vr(0x01) ? 1 : 0 });
+  P.above_jack = ({ y }) => ({ a: vr(5 + y) < vr(0x01) ? 1 : 0 });
   const thrown = () => { const p = M[0x02BD]; return p === 0x9F || p === 0xB7 || (p >= 0xD6 && p < 0xDB); };
   // hit_check ($B1A6): what Jack threw or shot (a stone $9F, a pea $B7, an explosion $D6-$DA)
   // touching this sprite kills the creature.
@@ -355,7 +363,7 @@ G.creatures = function (P) {
     if (!M[0x035E + x]) M[0x02BE + x] = M[(P.w(0x11) + ((M[0x0364 + x] * 4 + M[0x036A + x]) & 255)) & 0xFFFF];
   };
   // edge_of_screen ($B308): 1 near the screen's left edge, 2 past its right, 0 between.
-  P.edge_of_screen = (x, y) => ({ a: !(vr(0x10) & bit(x)) ? (vr(4 + y) < 0x20 ? 1 : 0) : (vr(4 + y) >= 0x28 ? 2 : 0) });
+  P.edge_of_screen = ({ x, y }) => ({ a: !(vr(0x10) & bit(x)) ? (vr(4 + y) < 0x20 ? 1 : 0) : (vr(4 + y) >= 0x28 ? 2 : 0) });
   // cell_outside_playfield ($B32A): 1 when ($0B)+Y is outside the playfield's screen rows.
   P.cell_outside_playfield = function (k) {
     M[0xB335] = k;
@@ -387,8 +395,8 @@ G.creatures = function (P) {
   const type6 = function (x, y) {
     P.hit_check(x);
     if (!(M[0x02FD] & 0x3F)) {
-      M[0x0364 + x] = P.towards_jack_x(x, y).a;
-      M[0x0376 + x] = P.above_jack(x, y).a ? 1 : 0xFF;
+      M[0x0364 + x] = P.towards_jack_x({ x, y }).a;
+      M[0x0376 + x] = P.above_jack({ x, y }).a ? 1 : 0xFF;
     }
     flyWith(x, y, 3, 0xA871);
   };
@@ -403,7 +411,7 @@ G.creatures = function (P) {
   };
   const type8 = function (x, y) {
     P.hit_check_any(x);
-    if (!(M[0x02FD] & 0x0F)) M[0x0364 + x] = P.towards_jack_x(x, y).a;
+    if (!(M[0x02FD] & 0x0F)) M[0x0364 + x] = P.towards_jack_x({ x, y }).a;
     walkWith(x, y, 2, 0xA8F7);
   };
   const type9 = (x, y) => { P.hit_check_any(x); walkWith(x, y, 2, 0xA91B); };
@@ -413,8 +421,8 @@ G.creatures = function (P) {
   const type12 = function (x, y) {
     P.hit_check(x);
     if (M[0x0340 + x] === 0x13 || !(M[0x02FD] & 0x3F)) {
-      M[0x0364 + x] = P.towards_jack_x(x, y).a;
-      M[0x0376 + x] = P.above_jack(x, y).a ? 1 : 0xFF;
+      M[0x0364 + x] = P.towards_jack_x({ x, y }).a;
+      M[0x0376 + x] = P.above_jack({ x, y }).a ? 1 : 0xFF;
     }
     M[0x049A] = 1; P.sw(0x11, 0xA9A8);
     P.fly_creature(x, y);
@@ -582,9 +590,18 @@ G.creatures = function (P) {
     if ((M[0x0358 + x] & 1) && M[0x046E] === 0x0A) { M[0x04B9] = 1; M[0x02CB] = 1; M[0x02F7] = 1; }
     if (M[0x0358 + x] & 2) M[0x0461] = 0x80;
   };
-  const none = () => {};
-  P.CREATURE_HANDLERS = [none, type1, type2, type3, type4, type5, type6, type7, type8, type9, type10, type11,
-    type12, type13, type14, type15, type16, type17, type18, type19, type20, type21, type22, type23, type24, none, none];
+  // Each type's handler, as P.<its label>(r) with the slot in X and twice it in Y; the names by
+  // type, so that a call goes through P (a page charges each). Types 25 and 26 have none: the
+  // table's entries point at an RTS.
+  const HANDLERS = [null, ['swinging_rope', type1], ['object_creature', type2], ['platform_creature', type3],
+    ['cart_native', type4], ['native_creature', type5], ['flying_creature', type6], ['coconut_creature', type7],
+    ['creature_type_8', type8], ['creature_type_9', type9], ['creature_type_10', type10], ['creature_type_11', type11],
+    ['swarm_creature', type12], ['creature_type_13', type13], ['creature_type_14', type14], ['creature_type_15', type15],
+    ['creature_type_16', type16], ['creature_type_17', type17], ['creature_type_18', type18], ['creature_type_19', type19],
+    ['creature_type_20', type20], ['creature_type_21', type21], ['creature_type_22', type22], ['creature_type_23', type23],
+    ['way_out_creature', type24], null, null];
+  for (const h of HANDLERS) if (h) { const f = h[1]; P[h[0]] = ({ x, y }) => { f(x, y); }; }
+  P.CREATURE_HANDLERS = HANDLERS.map(h => (h ? h[0] : null));
 
   // explode_creatures ($AE88): each creature in the dying list ($0388, by its slot) shown as an
   // explosion ($AF1B, from its sprite numbered dying_from on; the sprites before it vanish) for

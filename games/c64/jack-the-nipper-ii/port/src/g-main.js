@@ -138,13 +138,13 @@ G.main = function (P) {
         // the warp: the view moved two half pixels a step, with the frame held
         do {
           M[0x02AF] = 0; M[0x02B0] = 0;
-          if (M[0x02F3]) { M[0x02B1] = M[0x02F4]; M[0x02AF] = 2; M[0x02F3]--; }
-          if (M[0x02F5]) { M[0x02B2] = M[0x02F6]; M[0x02B0] = 2; M[0x02F5]--; }
+          if (P.irqByte(0x02F3)) { M[0x02B1] = P.irqByte(0x02F4); M[0x02AF] = 2; M[0x02F3] = (P.irqByte(0x02F3) - 1) & 255; }
+          if (P.irqByte(0x02F5)) { M[0x02B2] = P.irqByte(0x02F6); M[0x02B0] = 2; M[0x02F5] = (P.irqByte(0x02F5) - 1) & 255; }
           yield* P.cp(0x8BF7); P.scroll_view();
           yield* P.cp(0x8BFA); P.shift_sprites_with_view();
           yield* P.cp(0x8BFD); P.shift_buffer_window();
           yield* P.cp(0x8C00); yield* P.decode_if_asked();
-        } while (M[0x02F3] || M[0x02F5]);
+        } while (P.irqByte(0x02F3) || P.irqByte(0x02F5));
         M[0x02CB] = 0; M[0x02F2] = 0; M[0x02AF] = 0; M[0x02B0] = 0;
       }
       if (P.irqByte(0x02FF)) yield* P.restore_checkpoint();
@@ -210,9 +210,9 @@ G.main = function (P) {
     for (;;) {
       P.start_tune({ a: 1 });
       let fire = false;
-      for (;;) {
+      for (let turn = 0; ; turn++) {
         if (!(io.ciaRead(0x00) & 0x10)) { fire = true; break; }
-        if (!P.irqByte(0xE006)) break;
+        if (!(turn ? M[0xE006] : P.irqByte(0xE006))) break;  // as game_won_check reads it
         yield;
       }
       if (fire) break;
@@ -279,7 +279,7 @@ G.main = function (P) {
     if (M[0x02FF] || M[0x02F7]) return;
     const x = M[0x02C5] * 2;
     M[0x8FB7] = M[0x8F86 + x]; M[0x8FB8] = M[0x8F87 + x];
-    P.JACK_STATES[M[0x02C5]]();
+    P[P.JACK_STATES[M[0x02C5]]]();
   };
 };
 })(typeof window !== 'undefined' ? window : globalThis);

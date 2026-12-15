@@ -24,14 +24,14 @@ G.rope = function (P) {
         if (!(c & bit(x))) continue;
         const p = M[0x02BE + x];
         if (p >= 0xD6 && p < 0xDB) continue;
-        M[0x0358 + x] = P.touches_jack(x).a;
+        M[0x0358 + x] = P.touches_jack({ x }).a;
       }
       if (M[0x045D] === 8) {
         for (let x = 0; x < 6; x++) { const t = M[0x0340 + x]; if (t !== 1 && t !== 2 && t !== 3) M[0x0358 + x] = 0; }
       }
     }
     if (c & 2) {
-      for (let x = 0; x < 6; x++) if (c & bit(x)) M[0x0358 + x] = (M[0x0358 + x] + P.touches_thrown(x).a) & 255;
+      for (let x = 0; x < 6; x++) if (c & bit(x)) M[0x0358 + x] = (M[0x0358 + x] + P.touches_thrown({ x }).a) & 255;
     }
   };
   // touches_jack ($B3D6) and touches_thrown ($B453): 1 (or 2) when slot X's sprite is within a box
@@ -51,8 +51,8 @@ G.rope = function (P) {
     if (M[0x02E8] >= (vr(0x17) & bit(x) ? tall[1] : tall[0])) return { a: 0 };
     return { a: yes };
   };
-  P.touches_jack = x => near(x, 0, [0x14, 0x28], [0x18, 0x2C], 1);
-  P.touches_thrown = x => near(x, 1, [0x14, 0x2C], [0x12, 0x26], 2);
+  P.touches_jack = ({ x }) => near(x, 0, [0x14, 0x28], [0x18, 0x2C], 1);
+  P.touches_thrown = ({ x }) => near(x, 1, [0x14, 0x2C], [0x12, 0x26], 2);
 
   // ropes_and_lianas ($B4D1): on a rope, the swing (swing_on_rope); otherwise, jumping or
   // falling down at a character's top edge, a liana in front of him catches him (catch_liana), and a
