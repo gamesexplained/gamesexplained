@@ -11,7 +11,10 @@
 //   them (row x 8 + column, KEY below), the stick as the port's five bits, active low. Port A starts
 //   as the KERNAL leaves it, not as at power-on: $DC02 $FF (all outputs) and $DC00 $7F (row 7 low),
 //   read in VICE at the READY prompt (17 October 2026), so a game that writes a row to $DC00 and
-//   never sets $DC02 reads its keys here as it does on the machine;
+//   never sets $DC02 reads its keys here as it does on the machine. Scanned the other way round,
+//   with port B ($DC01, its direction $DC03) driven and port A read, a held key pulls its port A
+//   bit low while its port B bit is driven low, as on the machine (a game that checks each key
+//   both ways: games/c64/samurai-warrior, keyscan_verify);
 // - colour RAM ($D800-$DBFF, four bits, read with the upper four high);
 // - a SID that records: the last value of each register, and a log of [cycle, register, value]
 //   when sidLog is an array. A read of a register the chip does not answer returns the data bus,
@@ -165,7 +168,7 @@ class Machine {
     this.sidBus = createBus(this.sidChip);
     this.sidOsc = createOsc(this.sidChip);
     this.colour = new Uint8Array(0x400);
-    this.pra = 0x7F; this.ddra = 0xFF; this.ddrb = 0;   // CIA 1's ports as the KERNAL leaves them
+    this.pra = 0x7F; this.ddra = 0xFF; this.ddrb = 0; this.prb = 0xFF;   // CIA 1's ports as the KERNAL leaves them
     this.keys = new Set();
     this.joy = 0x1F;                    // port 2, active low: 1 up, 2 down, 4 left, 8 right, 16 fire
     this.joy1 = 0x1F;                   // port 1, the same bits, on $DC01
@@ -263,11 +266,21 @@ class Machine {
     if (a >= 0xD800 && a < 0xDC00) return this.colour[a - 0xD800] | 0xF0;
     if (a >= 0xDC00 && a < 0xDD00) {
       const r = a & 15;
-      if (r === 0) return (this.ddra ? (this.pra | ~this.ddra) & 0xFF : 0xE0 | this.joy) & (0xE0 | this.joy);
+      if (r === 0) {
+        let v = (this.ddra ? (this.pra | ~this.ddra) & 0xFF : 0xE0 | this.joy) & (0xE0 | this.joy);
+        // port B driven (a scan the other way round): a held key pulls its port A bit low when its
+        // port B bit is low
+        if (this.ddrb) {
+          const cols = (this.prb | ~this.ddrb) & 0xFF;
+          for (const k of this.keys) if (!(cols & (1 << (k & 7)))) v &= ~(1 << (k >> 3));
+        }
+        return v & 0xFF;
+      }
       if (r === 1) {
         let v = 0xFF;
         const rows = this.ddra ? this.pra & this.ddra : 0xFF;
         for (const k of this.keys) if (!(rows & (1 << (k >> 3)))) v &= ~(1 << (k & 7));
+        if (this.ddrb) v &= (this.prb | ~this.ddrb) & 0xFF;
         return v & (0xE0 | this.joy1) & 0xFF;
       }
       if (r === 2) return this.ddra;
@@ -354,7 +367,7 @@ class Machine {
     if (a >= 0xD800 && a < 0xDC00) { this.colour[a - 0xD800] = v & 15; return; }
     if (a >= 0xDC00 && a < 0xDD00) {
       const r = a & 15;
-      if (r === 0) this.pra = v; else if (r === 2) this.ddra = v; else if (r === 3) this.ddrb = v;
+      if (r === 0) this.pra = v; else if (r === 1) this.prb = v; else if (r === 2) this.ddra = v; else if (r === 3) this.ddrb = v;
       else if (this.cia) this.ciaTimerWrite(0, r, v);
       return;
     }
@@ -520,7 +533,7 @@ class Machine {
       sid: this.sidChip, sidBus: this.sidBus.save(), sidOsc: this.sidOsc.save(), colour: Buffer.from(this.colour).toString('base64'),
       cpu: { a: c.a, x: c.x, y: c.y, sp: c.sp, pc: c.pc, p: c.p, cycles: c.cycles, pdir: c.pdir, pdata: c.pdata, pout: c.pout },
       cmp: this.cmp, latch: this.latch, enable: this.enable, lastLine: this.lastLine, frames: this.frames, passes: this.passes,
-      pra: this.pra, ddra: this.ddra, ddrb: this.ddrb, skipOnce: this.skipOnce, joy: this.joy, keys: Array.from(this.keys), passAt: this.passAt,
+      pra: this.pra, ddra: this.ddra, ddrb: this.ddrb, prb: this.prb, skipOnce: this.skipOnce, joy: this.joy, keys: Array.from(this.keys), passAt: this.passAt,
       joy1: this.joy1, cia: this.cia ? JSON.parse(JSON.stringify(this.cia)) : null, pra2: this.pra2, ddra2: this.ddra2, lastCycles: this.lastCycles, nmiDue: !!this.nmiDue,
       dma: this.dma ? JSON.parse(JSON.stringify(this.dma)) : null, collide: this.collide ? this.collide.save() : null, legacyInterrupts: !this.nest,
       under: this.under.map(q => Object.assign({}, q)) };
@@ -535,7 +548,7 @@ class Machine {
     Object.assign(c, { a: s.cpu.a, x: s.cpu.x, y: s.cpu.y, sp: s.cpu.sp, pc: s.cpu.pc, cycles: s.cpu.cycles });
     c.p = s.cpu.p; c.pdir = s.cpu.pdir; c.pdata = s.cpu.pdata; c.pout = s.cpu.pout; c.mapPort();
     m.vic.set(s.vic); if (s.sidw) m.sidw.set(s.sidw); if (s.sidBus) m.sidBus.load(s.sidBus); if (s.sidOsc) m.sidOsc.load(s.sidOsc); else if (s.sidw) m.setSid(s.sidw); m.colour.set(Buffer.from(s.colour, 'base64'));
-    Object.assign(m, { cmp: s.cmp, latch: s.latch, enable: s.enable, lastLine: s.lastLine, frames: s.frames, passes: s.passes, pra: s.pra, ddra: s.ddra, ddrb: s.ddrb,
+    Object.assign(m, { cmp: s.cmp, latch: s.latch, enable: s.enable, lastLine: s.lastLine, frames: s.frames, passes: s.passes, pra: s.pra, ddra: s.ddra, ddrb: s.ddrb, prb: s.prb === undefined ? 0xFF : s.prb,
       skipOnce: !!s.skipOnce, joy: s.joy === undefined ? 0x1F : s.joy, keys: new Set(s.keys || []) });
     if (s.joy1 !== undefined) m.joy1 = s.joy1;
     if (s.cia) Object.assign(m, { cia: JSON.parse(JSON.stringify(s.cia)), pra2: s.pra2, ddra2: s.ddra2, lastCycles: s.lastCycles, nmiDue: s.nmiDue });

@@ -1,0 +1,35 @@
+// Made by port/scripts/names.js from symbols.json: the listing's names the port uses, by address.
+(function (root) {
+'use strict';
+root.SWNames = Object.freeze({
+  cold_start: 0x3800,
+  rti_only: 0x3820,
+  irqs_off: 0x3821,
+  defaults_set: 0x383A,
+  game_restart: 0x3843,
+  area_enter: 0x3855,
+  main_loop: 0x3869,
+  area_check: 0x389C,
+  game_over: 0x38A8,
+  keys_check: 0x38DC,
+  screen_init: 0x38F7,
+  game_pause: 0x3929,
+  karma_clear: 0x393B,
+  title_irq_install: 0x3944,
+  title_menu: 0x3BCB,
+  keys_released_wait: 0x3C18,
+  frames3_wait: 0x3C24,
+  game_setup: 0x3C67,
+  area_setup: 0x3C97,
+  hiscore_enter: 0x3D43,
+  name_enter: 0x3E89,
+  figure_step: 0x4916,
+  command_call: 0x4A99,
+  cmd_face: 0x4D97,
+  tune_start: 0x5400,
+  area_exit_test: 0x59BB,
+  message_tick: 0x60E2,
+  chars_animate: 0x6678,
+  tileset_load: 0x66FA,
+});
+})(typeof window !== 'undefined' ? window : globalThis);
