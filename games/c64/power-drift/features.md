@@ -55,8 +55,8 @@ Found in the code, not in the manual.
 
 | Feature | Status | Where |
 |---|---|---|
-| The time bonus is counted down in binary after being worked out in decimal, so it pays more than it shows, and shows letters A to F while it counts | live | `count_bonus`, `draw_score`'s `CLD`; `work/bonus_live.py`, `reference/bonus-hex.png` |
-| The bonus ignores the minutes: seconds 46 to 59 wrap to a bonus of 99 to 86, and exactly 45 pays 256,000 | traced | `show_bonus`; the kit's simulator (`work/bonus_test.js`) |
+| The time bonus is counted down in binary after being worked out in decimal, so it adds more than it shows, and shows letters A to F while it counts | live | `count_bonus`, `draw_score`'s `CLD`; `work/bonus_live.py`, `reference/bonus-hex.png` |
+| The bonus ignores the minutes: seconds 46 to 59 wrap to a bonus of 99 to 86, and exactly 45 is worth 256,000 | traced | `show_bonus`; the kit's simulator (`work/bonus_test.js`) |
 | The race clock counts race frames, so it runs about 1.4 times as fast as real time | live | `race_clock`; `work/clock_live.py` |
 | Effects 1 and 4 (an engine hum) are in the driver but never started | traced | references to `sound_effect`; `sound_engine_off` called by nothing |
 | The select screen is silent: its interrupts never call the sound driver | traced | `select_irq_top`, `select_irq_mid`; `sound_play`'s two callers |

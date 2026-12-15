@@ -51,7 +51,7 @@ Sources:
 | The jet is lightly armoured and flies; it cannot drill | confirmed | it starts with 29 of energy and 34 of shield against the probe's 48 and 50 (`$CF44`-`$CF47`); `drill` refuses in it |
 | A fall from too high ends the game | confirmed | `step_to`, `$9DCF`: a fall of more than `$8777` cells ends the game (`$8BF2` = 4), "NASTY FALL" |
 | Teleports to the opposite side of the moon | confirmed | objects whose script goes to another area (opcode `$12`), some hidden until a switch shows them; an area's edge takes the probe into its neighbour at the opposite edge (entrance 0, `set_start`) |
-| Switches that open doors and make buildings disappear | confirmed | objects whose script shows, hides or toggles others, in its area or another (opcodes 3-8), often with a flag so it pays once |
+| Switches that open doors and make buildings disappear | confirmed | objects whose script shows, hides or toggles others, in its area or another (opcodes 3-8), often with a flag so it happens only once |
 | Mines and danger zones | confirmed | flat rectangles that take 3 of energy each time the probe walks on them (Graphite, area 17) |
 | Plan view and side view indicators on the console | confirmed | the heading's and the pitch's dials, redrawn by `update_panel`, `$B72B` (the heading's not in areas 13 and 18) |
 | X, Y and height co-ordinates on the console | confirmed | `update_panel`, each coordinate over the area's scale |

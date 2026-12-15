@@ -59,7 +59,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1989 · Activision · Discoveries</p>
   <h1>Power Drift</h1>
-  <p class="sub">The time bonus is counted out in the wrong number system, so a stage that ends with the clock's seconds at exactly 45 pays 256,000 points, more than any other time.</p>
+  <p class="sub">The time bonus is counted out in the wrong number system, so a stage that ends with the clock's seconds at exactly 45 scores 256,000 points, more than any other time.</p>
 </header>
 <main class="wrap">
 
@@ -99,7 +99,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="bonus">
   <p class="fig">04 · The time bonus</p>
   <h2 class="t">Bug: the time bonus is counted out in hexadecimal</h2>
-  <p class="lede">After a stage won, the panel shows a bonus of 45 minus the seconds on the clock, and counts it into the score a thousand points at a time. The count runs in the wrong number system, so the bonus pays more than it shows, the panel shows letters, and 45 seconds exactly pays the most of all.</p>
+  <p class="lede">After a stage won, the panel shows a bonus of 45 minus the seconds on the clock, and counts it into the score a thousand points at a time. The count runs in the wrong number system, so the bonus adds more than it shows, the panel shows letters, and 45 seconds exactly scores the most of all.</p>
   <div class="plate">
     <div class="pd-bar">
       <label>Race time <select class="pd-sel" id="pd-min"></select></label>
@@ -110,12 +110,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas class="pd-cv" id="pd-panel" width="104" height="8" style="max-width:520px"></canvas>
     <p class="pd-out" id="pd-pay"></p>
     <p class="pd-out" id="pd-seq"></p>
-    <p class="cap">The line is drawn with the panel's own characters and colours, from <code>str_bonus</code> with the two bonus digits in its 9th and 10th places, as <code>draw_bonus_digits</code> writes them. What it shows, and what it pays, come from a port of <code>show_bonus</code> and <code>count_bonus</code> written for this page. With the seconds at 20, the bonus shows 25, counts 37 times and leaves 37,000 points.</p>
+    <p class="cap">The line is drawn with the panel's own characters and colours, from <code>str_bonus</code> with the two bonus digits in its 9th and 10th places, as <code>draw_bonus_digits</code> writes them. What it shows, and what it adds to the score, come from a port of <code>show_bonus</code> and <code>count_bonus</code> written for this page. With the seconds at 20, the bonus shows 25, counts 37 times and leaves 37,000 points.</p>
   </div>
   <div class="pd-shots" style="margin-top:18px;max-width:520px"><figure><img src="reference/bonus-hex.png" alt="The panel showing BONUS 1B000" width="384" height="272"><figcaption>The count partway through: BONUS 1B000. The bonus started at 25 and has counted down past 20 into 1F, 1E, 1D, 1C and 1B.</figcaption></figure></div>
   <p>The clock keeps its seconds as two decimal digits in one byte, a form called binary-coded decimal: 20 seconds is the byte <code>$20</code>. The processor has a decimal mode in which adding and subtracting work on such bytes. <code>show_bonus</code> turns it on and subtracts the seconds from <code>$45</code>, so 20 seconds leaves <code>$25</code>, which the panel shows as 25. It never looks at the minutes, so a race of 2 minutes 20 seconds earns the same bonus as one of 20 seconds. A race of more than 45 seconds into its minute wraps round below 0: 46 seconds shows 99 and 59 shows 86.</p>
-  <p><code>count_bonus</code> then repeats, once a frame: turn decimal mode on, add 1,000 points, draw the score, take 1 off the bonus, draw the bonus. But <code>draw_score</code> ends by turning decimal mode off (<code>CLD</code> at <code>$34AE</code>), so every subtraction is plain binary. Counted down in binary, the byte <code>$25</code> takes 37 steps to reach 0, not 25, and on the way the panel shows 1F, 1E and so on down to 1A, then 0F to 0A: the digits 10 to 15, which the panel's alphabet draws as the letters A to F. The bonus pays its two digits read as a hexadecimal number, counting in sixteens with A to F as the digits after 9, in thousands of points.</p>
-  <p>So a slow race pays best. Seconds of 46 to 59 show 99 to 86 and pay 153,000 to 134,000 points. Exactly 45 seconds shows 00; the count takes 1 off before it checks for 0, so the byte goes round through FF and the bonus pays 256,000 points, more than any other time. A race of 44 seconds shows 01 and pays 1,000.</p>
+  <p><code>count_bonus</code> then repeats, once a frame: turn decimal mode on, add 1,000 points, draw the score, take 1 off the bonus, draw the bonus. But <code>draw_score</code> ends by turning decimal mode off (<code>CLD</code> at <code>$34AE</code>), so every subtraction is plain binary. Counted down in binary, the byte <code>$25</code> takes 37 steps to reach 0, not 25, and on the way the panel shows 1F, 1E and so on down to 1A, then 0F to 0A: the digits 10 to 15, which the panel's alphabet draws as the letters A to F. The bonus adds its two digits read as a hexadecimal number, counting in sixteens with A to F as the digits after 9, in thousands of points.</p>
+  <p>So a slow race scores best. Seconds of 46 to 59 show 99 to 86 and score 153,000 to 134,000 points. Exactly 45 seconds shows 00; the count takes 1 off before it checks for 0, so the byte goes round through FF and the bonus adds 256,000 points, more than any other time. A race of 44 seconds shows 01 and scores 1,000.</p>
 </section>
 
 <section id="clock">
@@ -221,8 +221,8 @@ function pdRivals(ram, frames) {
     const s = +$('pd-sec').value, B = pdBonus(bcd(s));
     $('pd-time').textContent = $('pd-min').value + '′ ' + String(s).padStart(2, '0') + '″';
     if (draw) draw(B.shown);
-    $('pd-pay').textContent = 'Shows ' + hex2(B.shown) + ', counts ' + B.counts.length + ' times and pays ' + thousands(B.points) +
-      ' points. Counted in decimal it would pay ' + thousands(((B.shown >> 4) * 10 + (B.shown & 15)) * 1000) + '.';
+    $('pd-pay').textContent = 'Shows ' + hex2(B.shown) + ', counts ' + B.counts.length + ' times and adds ' + thousands(B.points) +
+      ' points. Counted in decimal it would add ' + thousands(((B.shown >> 4) * 10 + (B.shown & 15)) * 1000) + '.';
     const c = B.counts, list = c.length > 12 ? c.slice(0, 6).map(hex2).join(' ') + ' … ' + c.slice(-4).map(hex2).join(' ') : c.map(hex2).join(' ');
     $('pd-seq').textContent = 'The panel shows ' + hex2(B.shown) + ', then ' + list + '.';
   }
