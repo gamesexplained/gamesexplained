@@ -209,3 +209,15 @@ checked by an Opus checker that saw none of the audit, found 1 wrong
 in 100. One more checker settled the 16 bytes no comment covered:
 nothing found reads them, and they are described as unknown. The
 browser checks in `minisite-browser.js` passed in this container.
+
+The reader review (Claude Opus 5.5) found four places where a page
+contradicted facts.md. Three held and were fixed: the glove card now
+says the flower kills without it, `$CC00` is room collision data, and
+the engine starts at `$53F9`. The fourth, that the guard bypass at a
+close-action count of four could never happen, did not hold: only a
+new room (`$54FF`) or a hit on Armakuni (`$4D16`) clears the count, so
+it passes three when the opponent re-approaches; the page now says so.
+Three widget faults were fixed: the opponent's label no longer prints
+over Armakuni's, Step decision now runs the wait out, and Maps opens on
+the first chapter at a readable zoom. The rest is listed in TODO.md
+for the Gold pass.
