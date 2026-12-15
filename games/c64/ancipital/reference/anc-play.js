@@ -16,6 +16,8 @@
 //   sound     each frame's SID writes, in SLICES lists of [register, value, ...] by the part of
 //             the frame they came in, until the page takes them
 //   crashed   true once the port has stopped where the game crashes (room 68 in the attract demo)
+//   reads     how many times the game has read the keyboard or the joystick ($DC00, $DC01), for
+//             a page that holds a tapped key until the game has looked (PlayControls.hold)
 //   clock, frames, passes, vic, colour, sid, P
 //
 // The clock. Nothing here runs 6502 code: the port is JavaScript, so its main program moves the
@@ -91,7 +93,7 @@ globalThis.AncipitalPlay = (function () {
     vic[0x11] = 0x1B; vic[0x16] = 0xC8; vic[0x18] = 0x15;
     const cia = { pra: 0x7F, ddra: 0xFF, ddrb: 0, mask: 1, flags: 0, due: TIMER, pra2: 0x97, ddra2: 0x3F };
     const keys = new Set();
-    const S = { clock: 0, frames: 0, passes: 0, irqs: 0, irqCycles: 0, shown: null, sound: [], keys, joy: 0x1F, joy1: 0x1F, vic, colour, sid, M, crashed: false };
+    const S = { clock: 0, frames: 0, passes: 0, irqs: 0, irqCycles: 0, shown: null, sound: [], keys, joy: 0x1F, joy1: 0x1F, vic, colour, sid, M, crashed: false, reads: 0 };
     const bank = () => (3 - ((cia.pra2 | ~cia.ddra2) & 3)) << 14;
     const C = o.Collide.create(vic, (a) => M[bank() | a], (i) => colour[i]);
     let done = -1, latch = 0, inIrq = false, owed = 0, irqOwed = 0, badFrame = false, pending = false, irqLeft = 0;
@@ -145,8 +147,8 @@ globalThis.AncipitalPlay = (function () {
         if (a < 0xDC00) return colour[a - 0xD800] | 0xF0;
         if (a < 0xDD00) {
           const r = a & 15;
-          if (r === 0) return (cia.ddra ? (cia.pra | ~cia.ddra) & 0xFF : 0xE0 | S.joy) & (0xE0 | S.joy);
-          if (r === 1) return columns();
+          if (r === 0) { S.reads++; return (cia.ddra ? (cia.pra | ~cia.ddra) & 0xFF : 0xE0 | S.joy) & (0xE0 | S.joy); }
+          if (r === 1) { S.reads++; return columns(); }
           if (r === 2) return cia.ddra;
           if (r === 3) return cia.ddrb;
           if (r === 13) { const v = cia.flags | (cia.flags & cia.mask ? 0x80 : 0); cia.flags = 0; return v; }
