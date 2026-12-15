@@ -34,9 +34,9 @@ G.sound = function (P) {
   });
   P.def(0xF894, 'pick_channel', (h, l) => {
     let b = 3, hl = 0xFBD2;
-    if ((l & 3) !== 3 && M[0xFBD2]) {
+    if ((l & 3) !== 3 && P.rd(0xFBD2)) {
       hl = 0xFBD0; b = 2;
-      if (M[0xFBD0]) { hl = 0xFBCE; b = 1; if (M[0xFBCE]) return; }
+      if (P.rd(0xFBD0)) { hl = 0xFBCE; b = 1; if (P.rd(0xFBCE)) return; }
     }
     // the operand of the LD ($nnnn),HL at $F8DD: the CALL in the channel's slot that sets its voice
     setw(0xF8DE, 0xF8F1 + ((b - 1) << 4));
@@ -45,7 +45,10 @@ G.sound = function (P) {
     P.start_effect(hl - 1, h);
   });
   // start_effect ($F9D4): the channel's pointer (ix) at effect a's commands, from the table at $FC0B
-  P.def(0xF9D4, 'start_effect', (ix, a) => { setw(ix, w(0xFC0B + ((a << 1) & 255))); P.T += 108; });
+  P.def(0xF9D4, 'start_effect', (ix, a) => {
+    const at = w(0xFC0B + ((a << 1) & 255));
+    P.wr(ix, at & 255); P.wr(ix + 1, at >> 8); P.T += 108;
+  });
 
   // the voices: how long a note lasts, written into the beeper's code. The note's high byte,
   // shifted right 2 ($F952), 3 ($F963) or 4 ($F975) times, is how many times the speaker moves in

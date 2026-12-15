@@ -71,7 +71,9 @@ G.main = function (P) {
       P.check_extra_life();
       yield* P.level_end();
       P.checkpoints();
-      while (P.irqByte(0x7A8A) < 3) yield;
+      // the wait for the third frame ($868C): a turn is LD A,(nn), CP and JR C, 32 T-states, and
+      // reads the counter once, as the game's turns do
+      while (P.irqByte(0x7A8A) < 3) yield { tstates: 32 };
     }
   });
   // the whole program: where the game jumps back to, after a life (start_life), a game

@@ -11,7 +11,7 @@ G['level-8'] = function (P) {
   const phase = () => M[0x7A89] & 1;
   const drop = l => P.drop_powerup(l, 0xF0B7, 0xF0EC);
   // next_byte ($F11A): the byte after ($7ACD), which moves on (the ROM's bytes, held in P.M)
-  const nextByte = () => { const hl = (w(0x7ACD) + 1) & 0xFFFF; setw(0x7ACD, hl); R.sethl(hl); return M[hl]; };
+  const nextByte = () => { const hl = (w(0x7ACD) + 1) & 0xFFFF; setw(0x7ACD, hl); R.sethl(hl); return P.readAt(hl); };
   // the place along the map's scroll: $7A84 (the column of the map), $7A83 and $7A82
   const at = (c, b, a) => M[0x7A84] === c && M[0x7A83] === b && M[0x7A82] === a;
   P.LEVELS[8] = {

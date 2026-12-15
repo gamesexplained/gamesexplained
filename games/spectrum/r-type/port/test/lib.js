@@ -38,17 +38,21 @@ function makeRnd(seed) {
   return n => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; const x = s / 4294967296; return n === undefined ? x : Math.floor(x * n); };
 }
 // The player: a new direction every 25 frames, fire held in bursts, now and then a long hold (the
-// beam) and SPACE (the Force sent off or called back), on the Sinclair joystick keys 6 to 0
-function player(seed) {
+// beam) and the Force key (sent off or called back). The controls are the Sinclair joystick's
+// keys 6 to 0 unless ctl names others: each of left, right, down, up, fire and force a key's name
+// or a Kempston bit ({ joy: n })
+const SINCLAIR = { left: '6', right: '7', down: '8', up: '9', fire: '0', force: 'SPACE' };
+function player(seed, ctl = SINCLAIR) {
   const rnd = makeRnd(seed);
   let vy = 0, vx = 0, hold = 0;
   return (f, m) => {
     if (f % 25 === 0) { vy = rnd() < 0.33 ? -1 : rnd() < 0.5 ? 1 : 0; vx = rnd() < 0.3 ? 1 : rnd() < 0.4 ? -1 : 0; }
     if (hold > 0) hold--; else if (rnd() < 0.004) hold = 70;
-    m.releaseAll();
-    if (vy < 0) m.press('9'); if (vy > 0) m.press('8'); if (vx > 0) m.press('7'); if (vx < 0) m.press('6');
-    if (hold > 0 || (f & 4)) m.press('0');
-    if (rnd() < 0.002) m.press('SPACE');
+    m.releaseAll(); m.joy = 0;
+    const press = c => { if (typeof c === 'object') m.joy |= c.joy; else m.press(c); };
+    if (vy < 0) press(ctl.up); if (vy > 0) press(ctl.down); if (vx > 0) press(ctl.right); if (vx < 0) press(ctl.left);
+    if (hold > 0 || (f & 4)) press(ctl.fire);
+    if (rnd() < 0.002) press(ctl.force);
   };
 }
 function play(m, frames, seed = 1, onFrame, steer) {
@@ -57,4 +61,4 @@ function play(m, frames, seed = 1, onFrame, steer) {
   return m;
 }
 const hex = (v, n = 4) => '$' + (v >>> 0).toString(16).toUpperCase().padStart(n, '0');
-module.exports = { atLevel, fromState, rom, play, player, makeRnd, JMachine, Machine, KEY, ROOT, GAME, WORK, hex };
+module.exports = { atLevel, fromState, rom, play, player, SINCLAIR, makeRnd, JMachine, Machine, KEY, ROOT, GAME, WORK, hex };

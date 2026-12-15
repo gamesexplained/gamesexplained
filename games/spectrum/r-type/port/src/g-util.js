@@ -114,7 +114,7 @@ G.util = function (P) {
     for (;;) {
       const hl = (w(0x7ACD) + 1) & 0xFFFF;
       setw(0x7ACD, hl);
-      const a = M[hl] & 0x1F;
+      const a = P.readAt(hl) & 0x1F;
       if (a) return a;
     }
   });

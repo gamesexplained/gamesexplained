@@ -130,8 +130,9 @@
 //   game's instructions read there in the same stretch, as irqBytes hands over a byte (past those,
 //   its own byte); a read of another address than the game's stops the run. The byte is the
 //   instruction's first read past its operands, so an indexed load (LD A,(IX+d)), which reads its
-//   displacement first, and LD A,(nn) can be one. On the page, outside the lockstep, the port's io
-//   gives readAt: a => M[a].
+//   displacement first, and LD A,(nn) can be one. An entry may be [address, opcode], taken only
+//   while the address holds that opcode, for a game that loads each level's code over the last.
+//   On the page, outside the lockstep, the port's io gives readAt: a => M[a].
 //
 // run({ passes, onPass, onFrame, stopOnDiff }) runs until passes more passes have started (default
 // 1) and returns { passes, ok, diffs, diverged, frames }. At the start of each pass, once the
@@ -307,7 +308,9 @@ class Lockstep {
     this.irqBytes = new Set((o.irqBytes || []).map(a => a & 0xFFFF));
     this.irqRead = o.irqRead || null;
     this.readsR = new Set((o.readsR || []).map(a => a & 0xFFFF));
-    this.readsAt = new Set((o.readsAt || []).map(a => a & 0xFFFF));
+    // an entry [address, opcode] is taken only while the address holds that opcode, as readsR's
+    this.readsAt = new Set((o.readsAt || []).map(a => (Array.isArray(a) ? a[0] : a) & 0xFFFF));
+    this.atOp = new Map((o.readsAt || []).filter(Array.isArray).map(([a, op]) => [a & 0xFFFF, op & 255]));
     this.ib = { live: new Map(), list: null, used: new Map() };   // the stretch's reads of them
     this.io = this.makeIO(top);
     this.guard = new SpinGuard('Lockstep', o.spinLimit);          // a port's loop with no yield (kit/scripts/spin_guard.js)
@@ -368,6 +371,9 @@ class Lockstep {
     }
     return this.handed(R_KEY);
   }
+  // Whether readsAt's instruction at a is in memory: an entry given with its opcode is taken only
+  // while the address holds it.
+  holdsAt(ram, a) { const op = this.atOp.get(a); return op === undefined || ram[a] === op; }
   // A byte one of readsAt's instructions read, as the game read it at this point of the stretch.
   readAt(a) {
     if (!this.readsAt.size) throw this.annotate(new Error('Lockstep: the port read ' + hex(a) + ' through readAt, and readsAt names no instruction'));
@@ -416,7 +422,7 @@ class Lockstep {
     };
     for (const a of this.readsAt) {
       const prev = g.hooks[a];
-      g.hooks[a] = q => { ints.close(); if (!ints.open.length) { atNext = true; atSkip = operandReads(g.ram, a); } return prev ? prev(q) : false; };
+      g.hooks[a] = q => { ints.close(); if (!ints.open.length && ls.holdsAt(g.ram, a)) { atNext = true; atSkip = operandReads(g.ram, a); } return prev ? prev(q) : false; };
     }
     for (const a of this.readsR) {
       const prev = g.hooks[a];
@@ -492,7 +498,7 @@ class Lockstep {
     for (const a of this.readsAt) {
       const prev = m.hooks[a];
       if (!Object.prototype.hasOwnProperty.call(s.hooks, a)) s.hooks[a] = prev;
-      m.hooks[a] = q => { ints.close(); if (ls.irq === null && !ls.ib.list) { atNext = true; atSkip = operandReads(m.ram, a); } return prev ? prev(q) : false; };
+      m.hooks[a] = q => { ints.close(); if (ls.irq === null && !ls.ib.list && ls.holdsAt(m.ram, a)) { atNext = true; atSkip = operandReads(m.ram, a); } return prev ? prev(q) : false; };
     }
     // RAM read and written, by the main program and by the handlers
     const rd = cpu.rd, wr = cpu.wr, B = this.irqBytes;

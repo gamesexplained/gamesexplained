@@ -384,7 +384,7 @@ G.aliens = function (P) {
     M[0x91F5] = 0xC9; M[0x95A5] = 0xC9;
     setw(0x7ACD, 0); setw(0x7ACB, 0);
     P.fill_zero(0x5FC1, 0x3C);
-    for (let a = 0x7E00; a < 0x8280; a++) if (M[a]) M[a] = 0xFF;
+    for (let a = 0x7E00; a < 0x8080; a++) if (M[a]) M[a] = 0xFF;
   });
   P.def(0xC1DF, 'nothing', () => {});
   // what add_score ($C23F) leaves in DE after adding de: the digit's place from the right

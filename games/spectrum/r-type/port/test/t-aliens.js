@@ -12,5 +12,7 @@ t({ name: 'alien_fire', call: (P, r) => P.alien_fire(r.b, r.c, r.iy) });
 t({ name: 'move_bullets', call: P => { stub(P); P.move_bullets(); }, noOut: true, ignore: [[0xF87C, 0xFC0A]] });
 t({ name: 'boss_explosion', call: P => { stub(P); P.boss_explosion(); }, noOut: true, ignore: [[0xF87C, 0xFC0A]] });
 t({ name: 'checkpoints', call: P => P.checkpoints() });
+// a boss is destroyed seldom in seeded play: boss_killed on the moments checkpoints is called
+t({ name: 'boss_killed', addr: 0xC19C, at: A.checkpoints, call: P => P.boss_killed() });
 t({ name: 'kill_ship', call: P => { stub(P); P.kill_ship(); }, noOut: true, ignore: [[0xF87C, 0xFC0A]] });
 process.exitCode = f ? 1 : 0;

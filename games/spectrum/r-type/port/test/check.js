@@ -10,7 +10,8 @@
 //   const { check } = require('./check.js');
 //   check({ addr: 0x8CFD, name: 'draw_sprite', call: (P, r) => P.draw_sprite(r.b, r.c, r.de, r.hl) });
 // Options: levels, seeds, frames, per (the most cases from each run), every, setup(c, rnd), show,
-// ignore (address ranges), stops ({ address: jump } where the game leaves by a jump the port throws),
+// at (where the cases are taken, when the game seldom reaches the routine: the routine is then
+// called there), ignore (address ranges), stops ({ address: jump } where the game leaves by a jump the port throws),
 // readsR (the LD A,R instructions whose values the port's readR is handed, in order), tstates (the
 // routine's T-states, which the port counts in P.T, compared too).
 const lib = require('./lib.js');
@@ -126,7 +127,7 @@ function runGame(c, addr, stops, readsR = []) {
 function check(o) {
   const addr = o.addr;
   const name = o.name || lib.hex(addr);
-  const list = (o.cases0 || cases(addr, o)).slice(0, o.cases || 400);
+  const list = (o.cases0 || cases(o.at || addr, o)).slice(0, o.cases || 400);
   const rnd = lib.makeRnd(o.seed || 7);
   let fails = 0, shown = 0;
   for (const c0 of list) {

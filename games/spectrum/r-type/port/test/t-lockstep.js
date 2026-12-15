@@ -62,7 +62,7 @@ function session(o = {}) {
     machine: m, port: P, program: P => P.program(o.level ? 0x8649 : 0x85FD), passAt: 0x8649,
     entry: o.level ? undefined : 0x85FD,
     checkpoints: [0x8649, 0x77D5, 0x77F2], halts: [0xFDEC, 0x8189],
-    irqs: { 0x8383: 'frame' }, irqBytes: [0x7A8A, ...Array.from({ length: 0x280 }, (_, k) => 0x7800 + k)], readsR: READS_R,
+    irqs: { 0x8383: 'frame' }, irqBytes: [0x7A8A, ...Array.from({ length: 0x280 }, (_, k) => 0x7800 + k), 0xFBCD, 0xFBCE, 0xFBCF, 0xFBD0, 0xFBD1, 0xFBD2], readsR: READS_R, readsAt: [0xC064, [0xF121, 0x7E]],
     stack: [0xFF80, 0xFFFF], ignore: [[0xFBC9, 0xFBCA]],
     timing: o.timing ? st => o.timing(st, P) : undefined, maxFrames: 3000,
   });
@@ -75,12 +75,66 @@ function session(o = {}) {
   let hold = false;
   const gate = (a, v) => { const prev = m.hooks[a]; m.hooks[a] = q => { if (!q.lookahead) hold = v; return prev ? prev(q) : false; }; };
   gate(0x8649, true); gate(0x864D, false); gate(0x8650, true); gate(0x8662, false);
-  const p = lib.player(o.seed || 1);
-  const r = ls.run({ passes: o.passes || 2000, stopOnDiff: o.stopOnDiff !== false, onFrame: (f, mm) => { if (!hold) p(f, mm); if (o.onFrame) o.onFrame(f, mm, ls); },
-    onPass: (n, mm, l) => { if (o.onPass) o.onPass(n, mm, l); } });
+  // the pause's loop ($8B83) waits for CAPS SHIFT and 2: the keys move on there, and stay from its
+  // end ($8B8F) as in the pass around it
+  gate(0x8B83, false); gate(0x8B8F, true);
+  // At the title (from $7796 to the first life, $863D) the player chooses the controls (o.ctl) with
+  // their fire, or with ENTER first defines six keys (o.define: LEFT, RIGHT, UP, DOWN, FIRE, DETACH)
+  let title = -1;
+  const mark = (a, f) => { const prev = m.hooks[a]; m.hooks[a] = q => { if (!q.lookahead) f(); return prev ? prev(q) : false; }; };
+  // the title's frames count from its first look at the keys (title_keys, $BF92)
+  mark(0x7796, () => { title = -2; });
+  mark(0xBF92, () => { if (title === -2) title = 0; });
+  mark(0x863D, () => { title = -1; });
+  mark(0x8B7F, () => { seen.paused = (seen.paused || 0) + 1; });
+  mark(0xBFD4, () => { seen['key defined'] = (seen['key defined'] || 0) + 1; });
+  mark(0xC045, () => { seen['controls ' + m.ram[0x74FB]] = (seen['controls ' + m.ram[0x74FB]] || 0) + 1; });
+  mark(0xFE03, () => { const k = 'level ' + String.fromCharCode(m.ram[0x719C] + 1); seen[k] = (seen[k] || 0) + 1; });
+  const ctl = o.ctl || lib.SINCLAIR;
+  const press = (mm, c) => { if (typeof c === 'object') mm.joy |= c.joy; else mm.press(c); };
+  function atTitle(f, mm) {
+    mm.releaseAll(); mm.joy = 0;
+    const t = title++;
+    if (o.define && t >= 10 && t < 20) { mm.press('ENTER'); return; }
+    if (o.define && t < 50 + 6 * 30) { const k = t - 50; if (k >= 0 && k % 30 < 8) mm.press(o.define[Math.floor(k / 30)]); return; }
+    if (t > 20 && (t & 8)) press(mm, ctl.fire);
+  }
+  // o.pause: frames from the session's start at which CAPS SHIFT and 1 are held (the pause), 120
+  // frames later CAPS SHIFT and 2 (play again)
+  const pauses = new Map();
+  for (const f0 of o.pause || []) for (let k = 0; k < 8; k++) { pauses.set(f0 + k, '1'); pauses.set(f0 + 120 + k, '2'); }
+  // o.force: { pass: what } done to both machines at the start of that pass, where they hold the
+  // same memory: the port's routine run, and each byte it changed put in the game's memory too.
+  // 'boss' destroys the level's boss (boss_killed), 'score' gives 90,000 points (the second digit
+  // of the score, $71CA, made 9) so that the game's end enters a best pilot
+  const FORCE = { boss: P => P.boss_killed(), score: P => { P.M[0x71CA] = 0x39; } };
+  function force(what, mm) {
+    const M = P.M, before = M.slice();
+    FORCE[what](P);
+    for (let a = 0x4000; a < 0x10000; a++) if (M[a] !== before[a]) mm.ram[a] = M[a];
+  }
+  let f0 = -1;
+  const due = [];
+  const p = lib.player(o.seed || 1, ctl);
+  if (o.setup) o.setup(m, P, ls);
+  const r = ls.run({ passes: o.passes || 2000, stopOnDiff: o.stopOnDiff !== false,
+    onFrame: (f, mm) => {
+      if (f0 < 0) f0 = f;
+      if (title === -2) { mm.releaseAll(); mm.joy = 0; } else if (title >= 0) atTitle(f, mm);
+      else if (pauses.has(f - f0)) { mm.releaseAll(); mm.joy = 0; mm.press('CAPS'); mm.press(pauses.get(f - f0)); }
+      else if (!hold) p(f, mm);
+      if (o.onFrame) o.onFrame(f, mm, ls);
+    },
+    onPass: (n, mm, l) => {
+      if (o.force && o.force[n]) due.push(o.force[n]);
+      // a boss only while the ship is in play: no life being lost ($7A8D), the level not ending
+      const R = mm.ram, what = due[0];
+      if (what && (what !== 'boss' || (!R[0x7A8D] && !R[0x7A8F]))) { due.shift(); seen[what] = (seen[what] || 0) + 1; force(what, mm); }
+      if (o.onPass) o.onPass(n, mm, l);
+    } });
   return { r, m, P, ls, seen };
 }
-module.exports = { session, tape };
+module.exports = { session, tape, tapeHook };
 if (require.main === module) {
   const seed = +(process.argv[2] || 1), passes = +(process.argv[3] || 2000), level = +(process.argv[4] || 0);
   const t0 = Date.now();

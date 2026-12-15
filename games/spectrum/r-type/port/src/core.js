@@ -40,15 +40,21 @@ function makePort(M, io, opts = {}) {
   P.in = port => (IO.in ? IO.in(port) : 0xFF) & 255;
   P.out = (port, v) => { if (IO.out) IO.out(port, v & 255); };
   P.ints = on => { if (IO.ints) IO.ints(on); };
+  // a byte of the random walk through memory (random_byte, level 8's next_byte): the game's own
+  // stack is among what it walks, which the port does not keep, so the lockstep hands over what
+  // the game read (kit/spectrum/lockstep.js, readsAt); elsewhere, the port's memory
+  P.readAt = a => (IO.readAt ? IO.readAt(a) : M[a]) & 255;
   P.w = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
   P.setw = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };
   // The colours: the buffer at $7800-$7A7F, which the frame's interrupt colours stars in while the
   // main program copies and shifts it, and the screen's at $5800-$5AFF, which the title's stripes
-  // paint from the interrupt. The main program reads the buffer through irqByte and writes both
+  // paint from the interrupt; and the sound channels' pointers at $FBCD-$FBD2, which the
+  // interrupt moves on and clears as it plays and play_effect looks at for a free channel. The
+  // main program reads the buffer and the pointers through irqByte and writes all three
   // through store (kit/spectrum/lockstep.js: the game's own race, the interrupt landing between
   // two of its reads); the interrupt's routines (P.inIrq) read and write M. Every block move and
   // fill goes through rd and wr
-  const BUF = a => a >= 0x7800 && a < 0x7A80, COLOURS = a => (a >= 0x5800 && a < 0x5B00) || BUF(a);
+  const BUF = a => (a >= 0x7800 && a < 0x7A80) || (a >= 0xFBCD && a < 0xFBD3), COLOURS = a => (a >= 0x5800 && a < 0x5B00) || BUF(a);
   P.inIrq = false;
   P.rd = a => (!P.inIrq && BUF(a) ? P.irqByte(a) : M[a]);
   P.wr = (a, v) => { if (!P.inIrq && COLOURS(a)) P.store(a, v); else M[a] = v & 255; };
