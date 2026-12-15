@@ -80,7 +80,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
   </div>
   <p>The player's gravity is one number, <code>object_gravity</code>: 0 for the ceiling, 2 for the right wall, 4 for the floor and 6 for the left wall. A jump adds 4, which points it at the opposite wall. Pushed away from the wall, with the fire button up, the player leaves his wall and falls toward the other one.</p>
   <p>With the fire button held in flight, <code>jump_turn</code> turns the speed of the fall into a drift and gives the player the gravity of the wall the stick points at, from <code>gravity_by_stick</code>. He keeps drifting the way he was going while he falls toward the new wall, so a late turn can carry him into a corner.</p>
-  <p>The creatures fall the same way. Each type of creature has a wall to fall toward in its room's tables, and the interrupt moves every object, the player included, with one routine, <code>fall_toward_wall</code>. The fall speeds up a step at a time, to a top speed of 8 toward the floor and the ceiling and 7 toward the side walls.</p>
+  <p>The creatures fall the same way. Each type of creature has a wall to fall toward in its room's tables, and the interrupt moves every object, the player included, with one routine, <code>fall_toward_wall</code>. The fall speeds up a step at a time. Toward the floor or the ceiling it tops out at 8 pixels a frame. Toward a side wall it tops out at 7 steps a frame, and a step across the screen is two pixels wide, so that is 14 pixels a frame. A shot that falls always falls toward the wall opposite the player's, whatever its table says, as <code>aim_shot</code> gives it the player's gravity turned round.</p>
   <p>A wall is safe only to stand on. The interrupt reads the video chip's sprite-to-background collisions every frame, and when the player's sprite touches a brick any other way, <code>player_tick</code> takes a life.</p>
 </section>
 
@@ -92,7 +92,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
     <div id="an-drums"></div>
     <p class="cap">The game's own drum routines, <code>make_room_rhythm</code> and <code>play_drums</code>, running on the site's 6502, with the first 104 bytes of the KERNAL ROM from <code>$E000</code> that they read. The buttons are the rooms, in order. Both drums are bursts of noise.</p>
   </div>
-  <p>When the player enters a room, <code>make_room_rhythm</code> reads the bytes at <code>$E000</code> plus the room's number, from the first routine of the KERNAL ROM. It makes four bars for the snare drum and four for the bass drum, a bit for each beat. The first bar of the snare is the first byte, the second is the first two bytes added together, the third is the second turned upside down, and the fourth is the third masked by the third byte. The bass drum's four bars are the fourth and fifth bytes with every other bit set, so the bass plays at least every second beat.</p>
+  <p>When the player enters a room, <code>make_room_rhythm</code> reads the bytes at <code>$E000</code> plus the room's number, from the first routine of the KERNAL ROM. It makes four bars for the snare drum and four for the bass drum. A bar is one byte, and each of its eight bits is a beat: a 1 bit plays the drum. The snare's first bar is the first ROM byte as it is. Its second bar is the first two ROM bytes added together. Its third bar is the second bar with every bit flipped. Its fourth bar keeps only the beats of the third bar that are also 1 bits in the third ROM byte. The bass drum's bars are the fourth and fifth ROM bytes, each with every other bit set, so the bass plays on at least every second beat.</p>
   <p>The interrupt calls <code>play_drums</code> every frame, and it moves on a beat every six frames, eight and a third beats a second, with eight beats to a bar. Voice 2 plays the snare, a burst of high noise, and voice 3 plays the bass drum, a burst of low noise. D turns the drums off and on. On the title screen, every key but F1 and F3 makes a new rhythm from its key code in the same way.</p>
   <p>The bytes are machine code: the end of BASIC's routine for powers of e and the start of its routine for polynomials, which the BASIC interpreter keeps in the first bytes of the KERNAL ROM because they do not fit in the BASIC ROM. These 104 bytes are the same in all three revisions of the C64's KERNAL, so every C64 plays the same rhythms.</p>
 </section>
@@ -134,13 +134,14 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
     <p class="cap">The game ported to JavaScript, timed by the cycles the game's own code takes, the video chip's stolen cycles included. On a C64 emulator, with the player standing still for ten seconds and losing no life, room 13 gave him 149 turns a second and room 0 gave him 101.</p>
   </div>
   <p>The main program is <code>main_loop</code>, which calls <code>player_tick</code> for ever. <code>player_tick</code> counts <code>turn_delay</code> down from 192 and acts only when it reaches 0. Then it reads the stick, walks or jumps the player, and calls <code>run_creatures</code>, which makes new creatures, moves their animations and checks who has touched whom. Everything else runs in the interrupt, 50 times a second: the drums, the objects' movement and falls, the sprites, the panel's colours and the drifting specks.</p>
-  <p>Each frame the interrupt takes its share of the machine's time first, and the counting loop gets the rest. With no creatures, the interrupt is short and the player gets about 150 turns a second. Each creature on the screen costs the interrupt time on every frame, to move it and to check it against the walls, and the video chip takes time from the processor to fetch each sprite it shows. So the player's turns slow down as the room fills. The creatures' own spawning and animation run on the player's turns too, every eighth one, so a busy room slows everything the player does.</p>
+  <p>Each frame the interrupt takes its share of the machine's time first, and the counting loop gets the rest. With no creatures, the interrupt is short and the player gets about 150 turns a second. Each creature on the screen costs the interrupt time on every frame, to move it and to check it against the walls, and the video chip takes time from the processor to fetch each sprite it shows. So the player's turns slow down as the room fills. What a creature costs depends on its type as well: one that falls checks the walls under it on every frame, and one that drifts does less, so two rooms with the same number of creatures can give the player different numbers of turns.</p>
+  <p>The creatures' own spawning and animation run on the player's turns too, every eighth one, and so do the room's clock and the drain on his strength. The clock T moves on once every 256 turns, so it runs out after 4,096 turns: about 27 seconds in room 13 and about 41 in room 0. A busy room slows everything, its clock included.</p>
 </section>
 
 <section id="walls">
   <p class="fig">05 · Walls</p>
   <h2 class="t">Walls, keys and the room clock</h2>
-  <p class="lede">Every room starts closed. The player breaks its walls down, then waits for the room's clock to run out, when every open wall becomes a portal to the next room. The room counts as done when he leaves it.</p>
+  <p class="lede">Every room starts closed. The player breaks its walls down, then waits for the room's clock to run out. Then the room counts as done, and every open wall becomes a portal to the next room.</p>
   <div class="plate">
     <div class="an-row">
       <button type="button" class="an-b" data-w="bomb">The body bomb (B)</button>
@@ -149,9 +150,10 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
     </div>
     <canvas id="an-w" class="an-cv" width="768" height="544" aria-label="The first room"></canvas>
     <p class="an-read" id="an-w-out"></p>
-    <p class="cap">Room 0, FRUITFUL, as a new game starts it. The bomb opens every wall that has no lock and costs a life. Running the clock out sets the room's clock to 1, so the next count takes it to 0. The line below the picture reads the room's four walls and its clock from <code>wall_top</code>, <code>wall_left</code>, <code>wall_right</code>, <code>wall_bottom</code> and <code>room_clock</code>.</p>
+    <p class="cap">Room 0, FRUITFUL, as a new game starts it. The bomb opens every wall that has no lock and costs a life. Open a wall with the bomb first, then run the clock out to see the opening become a portal. Running the clock out sets the room's clock, and the T on the panel, to 1, so the next count takes it to 0. The line below the picture reads the room's four walls and its clock from <code>wall_top</code>, <code>wall_left</code>, <code>wall_right</code>, <code>wall_bottom</code> and <code>room_clock</code>.</p>
   </div>
-  <p>A wall is one byte, and each wall between two rooms is kept twice, once for each side. <code>build_map_walls</code> gives every wall a strength of 3 or 7 at the start of a game, rolling the two sides separately, so a wall can start at 3 from one side and 7 from the other. The first hit copies the weakened side's value to the other side, and from then on they agree. A wall at 0 is open. A wall of <code>$FF</code> can never be broken, and a wall with 9 to F in its high four bits is locked: the panel's wall lights show it as a camel.</p>
+  <p>A wall is one byte, and each wall between two rooms is kept twice, once for each side. <code>build_map_walls</code> gives every wall a strength of 3 or 7 at the start of a game, rolling the two sides separately, so a wall can start at 3 from one side and 7 from the other. The first hit copies the weakened side's value to the other side, and from then on they agree. So the side the player attacks from decides how hard the wall is: from its 3 side it opens after three hits, and from its 7 side it takes seven, and the first hit leaves the other side at 6. A wall at 0 is open. A wall of <code>$FF</code> can never be broken, and a wall with 9 to F in its high four bits is locked.</p>
+  <p>The four wall lights on the panel show the walls of the room. A strong wall's arrow is white, and as it weakens the arrow turns blue, red, purple, green, cyan and yellow, for strengths 7 down to 1. A wall that can never be broken shows no arrow, and a locked wall shows a camel in place of its arrow.</p>
   <p>In most rooms the player breaks a wall by shooting things that then fall onto it. The room's tables say which creatures damage a wall when they land, and each one that does takes a point off it and shakes the screen. A wall broken open gives the player three camels of strength. After the five goats, his own landings break walls too.</p>
   <p>The clock T on the panel starts at 16 when the player enters a room, and counts down once every 256 calls of <code>run_creatures</code>. At 0 the open walls become portals, the bricks start to change colour, and the rooms-done count goes up by one. To leave, the player must land on a portal from a jump or a Jump-Turn: walking onto one, or dropping onto it, does not count. A room the player has left is empty when he comes back. The hundredth room done wins the game.</p>
   <p>Seven walls are locked, with locks 9 to F, and each key is a creature in one room. Taking a key opens every wall with its lock and gives three lives. The keys come in a chain: the first is in the part of the map the player can reach without one, and each key opens the way to the next. The Map tab shows the chain.</p>
@@ -166,7 +168,8 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
     <div class="an-wrapx" style="overflow-x:auto"><table class="an-t" id="an-tables"></table></div>
     <p class="cap">The room's twenty tables, as <code>load_room</code> copies them from its record to <code>type_gravity</code> and on, with the eight types across. The Map tab shows every room running, with each type drawn and its tables read out.</p>
   </div>
-  <p>A type says how often a new creature of its kind appears, where, and how fast it moves. It says which wall it falls toward, if it falls, and what happens when it lands, when it is shot, when it touches the player and when its life runs out. Most of those answers are another type, so a creature can turn into another creature, and that one into a third. Shots are a type too: the type with a spawn period of <code>$FF</code> is made only when the fire button asks for one.</p>
+  <p>A type says how often a new creature of its kind appears, where, and how fast it moves. It says which wall it falls toward, if it falls, and what happens when it lands, when it is shot, when it touches the player and when its life runs out. Most of those answers are another type, so a creature can turn into another creature, and that one into a third. A creature that has an after-life but no lifetime turns at the next tick after it bounces off an edge of the room (<code>expire_on_bounce</code>), which is how room 88's devils run through types 1 to 4. Shots are a type too: the type with a spawn period of <code>$FF</code> is made only when the fire button asks for one.</p>
+  <p>The records are packed end to end, and one room has no space left for the byte that names its sprite set. Room 73's record ends with its tables, so <code>load_room</code> checks the room's number and gives it set B. The Map tab shows each type's tables read out, room by room.</p>
   <p>There are seven sprites for the creatures and the shots together, as the player has the eighth. <code>spawn_creature</code> gives a new creature the first free sprite from the one its type's <code>type_first_slot</code> names, so the creatures and the shots take sprites from the same seven. This is the sprite sharing a reviewer noticed in 1984: the more creatures on the screen, the fewer shots the player can fire.</p>
 </section>
 
@@ -176,7 +179,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
   <p class="lede">The screen is one simple picture: a text screen in multicolour mode with the eight sprites over it, and no splits, so every frame is drawn the same way from top to bottom.</p>
   <div class="plate">
     <canvas id="an-frame" class="an-cv" width="384" height="272" aria-label="One frame of the first room"></canvas>
-    <p class="cap">A frame of the first room, recorded on a C64 emulator with the video chip's registers and drawn here from the memory alone. It matches the emulator's own picture of the frame in 104,192 of its 104,448 pixels. The 256 that differ are the score's seven digits and the WEST digit, whose colours the interrupt changes as it cycles the panel's colours.</p>
+    <p class="cap">A frame of the first room, drawn from the memory and the video chip's registers alone. The score's seven digits and the WEST digit change colour from frame to frame, as the interrupt cycles the panel's colours.</p>
   </div>
   <p>The top three rows are the panel: the score and the GOATS letters, the strength bar of camels, the room's title, the map position NORTH and WEST, the clock T, the rooms done, the lives, the wall lights and a small map of the rooms around. Below it the room is 36 cells wide and 20 high inside its walls. The walls and the blocks are bricks, a pair of multicolour characters, and the drifting specks are characters too. Every moving thing is a sprite: the player in the first, and the creatures and the shots in the other seven. The Graphics tab draws every one of them.</p>
 </section>
@@ -313,7 +316,9 @@ function gravity() {
   v.frame = (sc) => {
     const g = sc.M[A.object_gravity];
     const where = sc.M[A.ground_state] === 1 ? 'standing on ' + WALL[g] : 'falling toward ' + WALL[g];
-    out.textContent = `object_gravity ${g}: ${where}. Lives ${sc.M[A.lives]}.`;
+    if (sc.lives0 === undefined) sc.lives0 = sc.M[A.lives];
+    const lost = sc.lives0 - sc.M[A.lives];
+    out.textContent = `object_gravity ${g}: ${where}. Lives ${sc.M[A.lives]}.` + (lost > 0 ? ' He touched a wall side-on and lost a life.' : '');
   };
   v.reset(); v.frame(v.sc);
   const ready = { wait: settled, limit: 400 };
@@ -321,7 +326,7 @@ function gravity() {
     const b = e.target.closest('button'); if (!b) return;
     const what = b.dataset.g, sc = v.sc, g = sc.M[A.object_gravity];
     if (what === 'reset') { v.reset(); v.frame(v.sc); return; }
-    if (what === 'walk') return v.run([{ ...ready }, { joy: stick(ALONG[g][0]), n: 25 }, { joy: stick(ALONG[g][1]), n: 25 }]);
+    if (what === 'walk') return v.run([{ ...ready }, { joy: stick(ALONG[g][0]), n: 12 }, { joy: stick(ALONG[g][1]), n: 12 }]);
     if (what === 'wall') return v.run([{ ...ready }, { joy: stick(ALONG[g][0]), n: 150 }]);
     if (what === 'jump') return v.run([{ ...ready }, { joy: stick(AWAY[g]), n: 4 }]);
     const w = +what.slice(1);
@@ -448,7 +453,7 @@ function walls() {
     const k = b.dataset.w;
     if (k === 'reset') { v.reset(); v.frame(v.sc); return; }
     if (k === 'bomb') v.run([{ keys: [0x1C], n: 3 }]);
-    if (k === 'clock') { const M = v.sc.M; M[A.room_clock + M[A.room_number]] = 1; }
+    if (k === 'clock') { const M = v.sc.M; M[A.room_clock + M[A.room_number]] = 1; M[0x041E] = 0x30; M[0x041F] = 0x31; }
   }));
 }
 

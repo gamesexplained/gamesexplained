@@ -65,6 +65,9 @@ from reading the code in the snapshot named in `orientation.md`.
 - `check_best_score` writes a 1 before a rooms count of 00, so a best game that left no room shows 100 rooms (`best_hundreds`). *Live*: a game ended with a score of 20000 and no rooms gave the title line BEST GAME SCORED 0020000 AND 100 %. The line the game starts with is 0010600 AND 00 %.
 - `run_creatures` uses one index for both the type and the slot: on a tick when type X's spawn timer has not run out, it runs `count_down_life` on slot X whether or not the slot is in use, and `remove_creature` leaves `slot_life` as it was. A slot freed with life left therefore comes back, when that life runs out, as type 0's after-life at the slot's last place. *Live*, set up by hand: in room 30, slot 1 made free with type 0 and three ticks of life came back as a type 1 fire extinguisher within 20 frames.
 
+- Room 6's types 5 and 6 never appear: both have a spawn period of 0, no type that appears turns into type 5, and only type 5 turns into type 6 (on landing). Type 5 carries item 15 (`$8F`), the only creature with that item, so item 15 never appears in a game. Both are drawn with the player's frames (`$ED`, `$EC-$EF`).
+- Room 68's help text reads FIRE PEACE SIGN@ AT CLOCKS: a 0 at `$AFFF`, shown as @. The copy on *Yak's Progress* has the same byte.
+
 ## Data tables
 
 - `room_data_lo`/`room_data_hi`: the 100 room records. A record is block runs (column, row, length; bit 7 of the length for a column) up to `$FF`, the two sprite multicolours, the wave title up to a 0, 160 bytes of wave tables, and a sprite-set byte (0, or the set's address high byte first).

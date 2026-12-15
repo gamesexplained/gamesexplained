@@ -45,6 +45,7 @@ button.an-b{font-size:13px;padding:6px 11px}
 table.an-t{border-collapse:collapse;width:100%;font-size:14.5px;margin:0}
 table.an-t th,table.an-t td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line-soft);vertical-align:top}
 table.an-t th{font-weight:700;color:var(--ink-soft)}
+table.an-t canvas{display:block;width:48px;height:42px;image-rendering:pixelated;background:#000;border-radius:3px}
 @media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.an-pair{grid-template-columns:1fr}}
 </style>
 <!-- tabs -->
@@ -74,7 +75,7 @@ table.an-t th{font-weight:700;color:var(--ink-soft)}
   </div>
   <p>The game loads in two files. The second, <code>ANC1</code>, ends with one byte that lands on <code>$9000</code>, in the middle of room 68's record, and in this copy that byte is 0. In the copy on Llamasoft's compilation <em>Yak's Progress</em> it is <code>$17</code>, the W of WAKEY WAKEY!, and every other byte of the program is the same.</p>
   <p>A 0 ends a room's title, so in this copy the title stops at WAKEY, and <code>load_room</code> reads the room's twenty tables six bytes too early. Read that way, one type's first sprite slot is <code>$80</code>. <code>spawn_creature</code> looks for a free slot from 128 upward, far past the eight it should use, and writes the new creature over the game's own code. The C64 then runs into a <code>BRK</code> at <code>$4100</code> and ends at BASIC's READY prompt.</p>
-  <p>The demo shows thirteen rooms in turn and picks each from the game's table of 256 random numbers, which every load starts reading at the same place. The options screen takes one number from the table on each of its passes, and the stars take one each time one of them wraps round the screen. How many the stars take before the demo begins depends on where in the screen's frame the game started, and that depends on the moment the disk drive finished loading. So the first room changes from one load to another. On a C64 emulator, with the game started at 20 different points of the frame, the demo went to room 68 first from 6 of them. From the others it went first to room 67, 51, 24 or 97. The demo picks rooms 0 to 98 only, so room 99 never appears in it.</p>
+  <p>The demo shows thirteen rooms in turn and picks each from the game's table of 256 random numbers, which every load starts reading at the same place. The options screen takes one number from the table on each of its passes, and the stars take one each time one of them wraps round the screen. How many the stars take before the demo begins depends on where in the screen's frame the game started, and that depends on the moment the disk drive finished loading. So the first room changes from one load to another: room 68 comes first about one time in three, and the rest of the time the demo starts in room 67, 51, 24 or 97. The demo picks rooms 0 to 98 only, so room 99 never appears in it.</p>
 </section>
 
 <section id="keys">
@@ -83,10 +84,10 @@ table.an-t th{font-weight:700;color:var(--ink-soft)}
   <p class="lede">The manual says there are six camel keys, each opening the walls locked with its colour. The game has seven locks, 9 to F, and a key for each, and each key is locked away behind the one before it.</p>
   <div class="plate">
     <table class="an-t" id="an-keys"></table>
-    <p class="cap">Each key is a creature in its room's tables, with the lock it opens in the high four bits of <code>type_item</code>. The last column counts the rooms the player can reach holding that key and the keys above it, with the walls as <code>place_locks</code> sets them at the start of a game. The Map tab shades the map the same way.</p>
+    <p class="cap">Each key is a camel, a creature in its room's tables drawn in its own colour, with the lock it opens in the high four bits of <code>type_item</code>. The last column counts the rooms the player can reach holding that key and the keys above it, with the walls as <code>place_locks</code> sets them at the start of a game. The Map tab shades the map the same way.</p>
   </div>
   <p>With no keys, the player can reach 16 rooms, and key 9 is among them, in room 32. It opens the walls that hold back key A, in room 7, and so on down the chain to key F in room 99, which opens the way to every room. A key also gives three lives.</p>
-  <p>The master map in the manual draws every wall that can never be broken where the code has it. Of the seven locked walls, it shades three, the walls of locks 9, E and B, and draws the other four as ordinary walls. Which version of the game the map was drawn from is unknown.</p>
+  <p>The <a href="https://archive.org/details/llamasoft-ancipital-c64-manual-scan">master map in the manual</a> draws every wall that can never be broken where the code has it. Of the seven locked walls, it shades three, the walls of locks 9, E and B, and draws the other four as ordinary walls.</p>
 </section>
 
 <section id="goat">
@@ -102,19 +103,19 @@ table.an-t th{font-weight:700;color:var(--ink-soft)}
     <p class="cap">The game ported to JavaScript. The player enters room 25 and waits until the goat is on the screen, and then B sets off the body bomb. The bomb and the death take about 15 seconds, so they run at four times the speed. He comes back in the same room with a life less, and the line below the picture reads the goat's flag in <code>item_flags</code>.</p>
   </div>
   <p>Each of the special items, the keys and the goats among them, has a flag. 0 lets it appear, <code>$0F</code> means it is on the screen or was seen this visit, and <code>$FF</code> means it has been taken. <code>check_item_flag</code> lets an item appear only while its flag is 0, and <code>enter_room</code> clears the <code>$0F</code> of the other items each time the player enters a room, so they can appear again.</p>
-  <p>The flags are in two groups of eight, items 0 to 7 and items 8 to 15. <code>enter_room</code> clears both groups in one loop that counts from 1 to 7, so the loop misses the first item of each group. The instruction after the loop clears item 0, the first of the first group. Item 8, the first of the second group, keeps its flag, and item 8 is the G goat. Dying puts the player back into the room through the same entry, so a death does not bring the goat back either. On a C64 emulator, from the player's arrival in room 25 with the keyboard alone, the goat came on the screen, the player died, and in the next minute, five entries to the room and four more deaths, the game refused the goat 419 times.</p>
+  <p>The flags are in two groups of eight, items 0 to 7 and items 8 to 15. <code>enter_room</code> clears both groups in one loop that counts from 1 to 7, so the loop misses the first item of each group. The instruction after the loop clears item 0, the first of the first group. Item 8, the first of the second group, keeps its flag, and item 8 is the G goat. Dying puts the player back into the room through the same entry, so a death does not bring the goat back either.</p>
 </section>
 
 <section id="reset">
   <p class="fig">04 · Reset</p>
   <h2 class="t">Secret: The reset button brings back the title</h2>
-  <p class="lede">A C64 with a reset button goes back to BASIC when the button is pressed, and the game stops. Ancipital hides a cartridge's start signature in its program, so a reset starts the game again instead.</p>
+  <p class="lede">A C64 with a reset button goes back to BASIC when the button is pressed, and the game stops. Ancipital hides a cartridge's start signature in its program, so a reset brings back the game's title instead.</p>
   <div class="an-pair">
-    <figure><img src="reference/reset-title.png" alt="Ancipital's title screen after a reset"><figcaption>On a C64 emulator, eight seconds after a reset during play: the game's title, where BASIC's READY would be.</figcaption></figure>
+    <figure><img src="reference/reset-title.png" alt="Ancipital's title screen after a reset"><figcaption>On a C64 emulator, eight seconds after a reset during play: the game's title, where BASIC's READY would be. The creatures of the room stay where they were, as the reset also stopped the interrupt that places the sprites.</figcaption></figure>
     <div><p style="margin-top:0">When the C64 starts or is reset, the KERNAL looks at <code>$8004</code> for the letters CBM80, which a cartridge plugged into the expansion port puts there. When it finds them, it jumps to the address at <code>$8000</code> and leaves the start of BASIC to the cartridge.</p>
-    <p>Ancipital has the same nine bytes in its program, <code>cartridge_signature</code>: two copies of <code>$4032</code>, the start of <code>restart_program</code>, and then CBM80. The memory survives a reset, so the reset finds the signature and starts the game again. RESTORE does nothing at all, as the game points the interrupt it causes at a single return instruction.</p></div>
+    <p>Ancipital has the same nine bytes in its program, <code>cartridge_signature</code>: two copies of <code>$4032</code>, the start of <code>restart_program</code>, and then CBM80. The memory survives a reset, so the reset finds the signature and goes to <code>restart_program</code>, which shows the title. RESTORE does nothing at all, as the game points the interrupt it causes at a single return instruction.</p></div>
   </div>
-  <p>The signature had to sit at <code>$8000</code>, which is in the middle of the room records. Room 45's record now starts just after it, at <code>$8009</code>. An earlier copy of the same record is still in the program in front of the signature, cut off where the signature begins. The game reads only the copy after the signature.</p>
+  <p>The signature had to sit at <code>$8000</code>, which is in the middle of the room records. Room 45's record, WHICH BEAST?, now starts just after it, at <code>$8009</code>. An earlier copy of the same record is still in the program in front of the signature, from <code>$7F6D</code>. Its first 147 bytes are there, the same as the record the game uses, and it is cut off where the signature begins. The game reads only the copy after the signature.</p>
 </section>
 
 <section id="freeze">
@@ -135,13 +136,13 @@ table.an-t th{font-weight:700;color:var(--ink-soft)}
   <p class="lede">F3 on the title screen switches between EASY and HARD. The game's table of difficulty settings has four entries, and the two it never uses would make the player's strength last two and four times as long as on EASY.</p>
   <div class="plate">
     <table class="an-t">
-      <tr><th>Setting</th><th><code>drain_rates</code></th><th>Damage for an eighth of a camel</th><th>On the title</th></tr>
-      <tr><td>0</td><td>8</td><td>8</td><td>never offered</td></tr>
-      <tr><td>1</td><td>4</td><td>4</td><td>never offered</td></tr>
-      <tr><td>2</td><td>2</td><td>2</td><td>EASY, the setting a game starts with</td></tr>
-      <tr><td>3</td><td>1</td><td>1</td><td>HARD</td></tr>
+      <tr><th>Setting</th><th>Points of damage for an eighth of a camel (<code>drain_rates</code>)</th><th>Time alone empties a full bar in</th><th>On the title</th></tr>
+      <tr><td>0</td><td>8</td><td>about 13 minutes 40 seconds</td><td>never offered</td></tr>
+      <tr><td>1</td><td>4</td><td>about 6 minutes 50 seconds</td><td>never offered</td></tr>
+      <tr><td>2</td><td>2</td><td>about 3 minutes 25 seconds</td><td>EASY, the setting a game starts with</td></tr>
+      <tr><td>3</td><td>1</td><td>about 1 minute 40 seconds</td><td>HARD</td></tr>
     </table>
-    <p class="cap"><code>drain_rates</code>, read by <code>difficulty</code>, which the title sets to 2 and F3 switches between 2 and 3.</p>
+    <p class="cap"><code>drain_rates</code>, read by <code>difficulty</code>, which the title sets to 2 and F3 switches between 2 and 3. The times are for a room where the player takes 100 turns a second and no creature touches him: a point every 128 turns, 80 eighths in a full bar.</p>
   </div>
   <p>The strength bar is ten camels, and it falls an eighth of a camel at a time. Each creature that hurts the player does some damage, given in its room's tables, and time does a point of damage every 128 calls of <code>run_creatures</code> once the player has been hit. The setting says how many points of damage take an eighth of a camel off the bar: 2 on EASY and 1 on HARD. The table also holds 8 and 4, but the game only ever sets the difficulty to 2 or 3.</p>
 </section>
@@ -226,8 +227,11 @@ function wakey() {
 // ---- 02 the keys: the keys from the rooms' type_item, and the rooms each opens, flooding from room 0
 function keys() {
   const sc = AncipitalScene.create(D); sc.play();
-  const M = sc.M, WALLS = { left: 0xC264, right: 0xC2C8, top: 0xC200, bottom: 0xC32C }, KEY = {};
-  for (let r = 0; r < 100; r++) for (const v of AncipitalScene.record(M, r).tables.item) if (v >> 4 >= 9) KEY[v >> 4] = r;
+  const M = sc.M, WALLS = { left: 0xC264, right: 0xC2C8, top: 0xC200, bottom: 0xC32C }, KEY = {}, LOOK = {};
+  for (let r = 0; r < 100; r++) {
+    const rec = AncipitalScene.record(M, r), T = rec.tables;
+    T.item.forEach((v, t) => { if (v >> 4 >= 9) { KEY[v >> 4] = r; LOOK[v >> 4] = { f: T.first_frame[t], col: T.colour[t], mc: rec.mc }; } });
+  }
   const pass = (a, b, have) => (b === a + 1 ? [M[WALLS.right + a], M[WALLS.left + b]] : [M[WALLS.bottom + a], M[WALLS.top + b]])
     .every((w) => w !== 0xFF && (!(w >> 4) || have.has(w >> 4)));
   const reach = (have) => {
@@ -242,14 +246,22 @@ function keys() {
     return seen.size;
   };
   const have = new Set();
-  const rows = [`<tr><th>Key</th><th>In room</th><th>Rooms the player can reach</th></tr><tr><td>none</td><td></td><td>${reach(have)}</td></tr>`];
+  const rows = [`<tr><th>Key</th><th></th><th>In room</th><th>Rooms the player can reach</th></tr><tr><td>none</td><td></td><td></td><td>${reach(have)}</td></tr>`];
   for (let l = 9; l <= 15; l++) {
     if (KEY[l] === undefined) continue;
     have.add(l);
     const r = KEY[l];
-    rows.push(`<tr><td>${l.toString(16).toUpperCase()}</td><td><a href="levels.html?room=${r}#rooms">${r}</a>, ${AncipitalScene.record(M, r).title.trim()}</td><td>${reach(have)}</td></tr>`);
+    rows.push(`<tr><td>${l.toString(16).toUpperCase()}</td><td><canvas width="48" height="42" data-k="${l}"></canvas></td><td><a href="levels.html?room=${r}#rooms">${r}</a>, ${AncipitalScene.record(M, r).title.trim()}</td><td>${reach(have)}</td></tr>`);
   }
   $('an-keys').innerHTML = rows.join('');
+  // each key is the same camel, frame $9B, in the colour its room's tables give it
+  const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+  for (const c of $('an-keys').querySelectorAll('canvas')) {
+    const k = LOOK[+c.dataset.k], g = c.getContext('2d'), data = M.subarray(k.f * 64, k.f * 64 + 63);
+    g.fillStyle = '#000'; g.fillRect(0, 0, 48, 42);
+    if (k.col & 0x40) C64.drawSpriteMC(g, data, 0, 0, 2, PAL[k.col & 15], PAL[k.mc[0] & 15], PAL[k.mc[1] & 15]);
+    else C64.drawSprite(g, data, 0, 0, 2, PAL[k.col & 15]);
+  }
 }
 
 // ---- 03 the G goat

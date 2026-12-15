@@ -32,7 +32,7 @@ answered 404 on 15 December 2026).
 |---|---|---|
 | Options screen: F1 turns stroboscopic effects on and off, F3 sets difficulty Easy or Hard, fire starts | live | `title_loop`; the options screen reads STROBO FX ENABLED and DIFFICULTY ON EASY, and fire started every game played |
 | Any other key on the options screen gives a random strobe effect (if enabled) and a sound | confirmed | `title_loop`: a random flash colour, burst count and length, the zap, and a new drum rhythm made from the key's code (`make_room_rhythm`) |
-| Attract mode after the options screen is left alone: a look at a few randomly chosen waves; a key returns to the options screen | live | `attract_demo`: 14 rooms picked from 0-98, back at a key or fire; seen running after the title was left |
+| Attract mode after the options screen is left alone: a look at a few randomly chosen waves; a key returns to the options screen | live | `attract_demo`: 13 rooms picked from 0-98 (`demo_rooms` starts at 14 and is counted down before each), back at a key or fire; seen running after the title was left |
 | The first Ancipital falls to the base of the screen at the start | live | `start_life` gives gravity 4 (the bottom wall) at `$80`,`$78` |
 | Walk by moving the stick parallel to the surface you stand on; stand on any of the four walls (multiple gravity) | traced | `player_tick` with `stick_walk_up` to `stick_walk_right`, one table entry per gravity direction |
 | Jump: push the stick toward the opposite wall; fire held at the start of the jump stops the take-off | traced | `player_tick` (`$45F8`-`$461E`): on the ground, with fire up and the stick away from the floor (`stick_away`), the gravity turns round |

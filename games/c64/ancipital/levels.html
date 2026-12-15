@@ -83,7 +83,7 @@ table.an-t canvas{display:block;width:48px;height:42px;image-rendering:pixelated
     <p class="cap">Touching a creature that hurts counts its number off the strength bar: two make an eighth of a camel on EASY, one on HARD (<code>drain_rates</code>). A tick is one of eight calls of <code>run_creatures</code>, and the player's turn calls it once. A shape on grey is drawn in black, which the black room hides.</p>
     <p class="cap">The game itself, ported to JavaScript, running from the loader's hand-over: fire on the title, then the player leaves the first room through a wall into the room picked, the way the game moves him from room to room (<code>leave_room</code>, <code>enter_room</code>). The help text is the room's own, from <code>help_00</code> on, as the H key shows it. The table is the room's wave: its eight creature types, each drawn in its first frame, from the twenty tables the room's record copies to <code>type_gravity</code> and on.</p>
   </div>
-  <p>A room's record holds three things. First come its blocks, runs of bricks inside the room, each a column, a row and a length. Then come the two colours its multicolour sprites share, the wave's title, and twenty tables of eight bytes: one byte for each of the room's eight creature types. Last comes the sprite set it unpacks, if it has one. Most rooms have no blocks. Twenty-one rooms name no sprite set and keep the shapes of the room before. The How it works tab explains <a href="how-it-works.html#waves">what the tables do</a>.</p>
+  <p>A room's record holds three things. First come its blocks, runs of bricks inside the room, each a column, a row and a length. Then come the two colours its multicolour sprites share, the wave's title, and twenty tables of eight bytes: one byte for each of the room's eight creature types. Last comes the sprite set it unpacks, if it has one. Most rooms have no blocks. Thirty-five rooms name no sprite set and keep the shapes of the room before. The How it works tab explains <a href="how-it-works.html#waves">what the tables do</a>.</p>
 </section>
 
 </main>
@@ -180,13 +180,36 @@ function start(D) {
     sc.draw(cv);
   }
   function types(M, rec) {
+    if (M[0x17] === 68 && M[0x9000] !== 0x17) {
+      $('an-types').innerHTML = '<tr><td>Room 68\'s tables are read six bytes early in this copy, from the end of its title and the start of the real tables, so they describe no wave. The Discoveries tab shows the room as it should be.</td></tr>';
+      return;
+    }
     const T = rec.tables, rows = ['<tr><th>Type</th><th>Shape</th><th>Appears</th><th>Shot</th><th>Touched</th><th>Lands</th><th>Points</th></tr>'];
     const typeName = (v) => 'type ' + v;
+    // the types each type can turn into: when shot, when touched, on landing, at the end of its life;
+    // a type shows up if its spawn timer makes it, or a type that shows up turns into it
+    const into = (t) => {
+      const out = [], ws = T.when_shot[t], we = T.when_touched[t] & 15, al = T.after_landing[t], af = T.after_life[t];
+      if (ws && ws !== 15) out.push(ws);
+      if (we && we !== 15) out.push(we);
+      if (T.lands[t] && al !== 0xFF && (al & 7)) out.push(al & 7);
+      if (!(af & 0xF0) && af) out.push(af);
+      if ((af & 0xF0) === 0x90 || (af & 0xF0) === 0xA0) out.push(af & 15);
+      return out.filter((v) => v < 8);
+    };
+    const seen = new Set(), todo = [];
+    for (let t = 0; t < 8; t++) if (T.spawn_period[t]) { seen.add(t); todo.push(t); }
+    while (todo.length) for (const n of into(todo.pop())) if (!seen.has(n)) { seen.add(n); todo.push(n); }
+    const made = new Set();
+    for (const t of seen) for (const n of into(t)) made.add(n);
+    const shows = (t) => seen.has(t);
     for (let t = 0; t < 8; t++) {
       if (!T.first_frame[t] && !T.spawn_period[t] && !T.colour[t]) { continue; }
       const sp = T.spawn_period[t], sx = T.start_x[t];
       const every = (n) => (n === 1 ? 'every tick' : `every ${n} ticks`);
-      const appears = sp === 0xFF ? 'when you fire: your shot' : (sx >> 4) === 15 && sp ? `on the first type ${sx & 15}, ${every(sp)}` : sp ? every(sp) : 'when another type turns into it';
+      const appears = sp === 0xFF ? 'when you fire: your shot'
+        : (sx >> 4) === 15 && sp ? `on the first type ${sx & 15}, ${every(sp)}` + (shows(sx & 15) ? '' : `, but no type ${sx & 15} ever appears`)
+        : sp ? every(sp) : made.has(t) ? 'when another type turns into it' : 'never: no type that appears turns into it';
       const ws = T.when_shot[t], shot = sp === 0xFF ? '' : ws === 0 ? 'dies' : ws === 15 ? 'nothing' : 'turns into ' + typeName(ws);
       const wt = T.when_touched[t], cost = wt >> 4, eff = wt & 15;
       const touched = sp === 0xFF ? '' : (cost ? `hurts ${cost}, ` : '') + (eff === 0 ? 'goes' : eff === 15 ? 'stays' : 'turns into ' + typeName(eff));
@@ -195,7 +218,8 @@ function start(D) {
       // add_points: the high nibble is how many times one is added to the digit the low nibble picks
       // (1 the millions, 7 the units)
       const sc = T.score[t], digit = sc & 15, pts = sp !== 0xFF && digit >= 1 && digit <= 7 ? ((sc >> 4) || 256) * Math.pow(10, 7 - digit) : '';
-      rows.push(`<tr><td>${t}</td><td><canvas width="48" height="42" data-t="${t}"></canvas></td><td>${appears}</td><td>${shot}</td><td>${touched}</td><td>${lands}</td><td>${pts}</td></tr>`);
+      const it = T.item[t], role = it >> 4 >= 9 ? ': key ' + (it >> 4).toString(16).toUpperCase() : it >> 4 === 8 && (it & 15) >= 8 && (it & 15) <= 12 ? ': the ' + 'GOATS'[(it & 15) - 8] + ' goat' : '';
+      rows.push(`<tr><td>${t}${role}</td><td><canvas width="48" height="42" data-t="${t}"></canvas></td><td>${appears}</td><td>${shot}</td><td>${touched}</td><td>${lands}</td><td>${pts}</td></tr>`);
     }
     const tb = $('an-types');
     tb.innerHTML = rows.join('');

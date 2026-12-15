@@ -60,10 +60,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="cast">
   <p class="fig">01 · The creatures</p>
   <h2 class="t">Every creature in the hundred rooms</h2>
-  <p class="lede">Each room has eight creature types, and each type names a first and a last sprite frame. The game shows the frames in turn, one more on each tick of the room. Each shape below moves the way the first room that uses it moves it. Pick one to see that room on the Map tab.</p>
+  <p class="lede">Each room has eight creature types, and each type names a first and a last sprite frame. The game shows the frames in turn, one more on each tick of the room. Each shape below is animated as it is in the first room that uses it, and the room's number is under it. Pick one to see that room on the Map tab.</p>
   <div class="plate">
     <div id="an-cast"></div>
-    <p class="cap">Every type of every room, read from the twenty tables each room's record copies to <code>type_gravity</code> and on, with the same frames shown once. Frames $20 to $3F come from one of two packed sprite sets, which <code>unpack_sprites</code> unpacks when the player enters a room that names one. Frames $90 to $FF stay in memory for the whole game (<code>sprite_frames_90</code>). Each moves a frame every 80 thousandths of a second, the pace of a room where the player takes 100 turns a second. A shape on grey is drawn in black, which hides it on the black room. Room 68's creatures are shown with the W that this copy of the game lacks put back (Discoveries).</p>
+    <p class="cap">Every type of every room, read from the twenty tables each room's record copies to <code>type_gravity</code> and on, with the same frames shown once. Frames $20 to $3F come from one of two packed sprite sets, which <code>unpack_sprites</code> unpacks when the player enters a room that names one. Frames $90 to $FF stay in memory for the whole game (<code>sprite_frames_90</code>). Each moves on a frame every 0.08 seconds, the pace of a room where the player takes 100 turns a second. A shape on grey is drawn in black, which hides it on the black room. Room 68's creatures are shown with the W that this copy of the game lacks put back (Discoveries).</p>
   </div>
   <p>A tick is one call in eight of <code>run_creatures</code>, and the player's turn makes the call. So the creatures move at the player's pace, and a busy room slows them as it slows him (How it works). <code>animate_creature</code> steps each one a frame on each tick. A type with <code>type_bounce_frames</code> set runs its frames forward and then back, and the others start again from the first.</p>
   <p>Many creatures are multicolour sprites, with pixels twice as wide and two colours shared by every sprite on the screen. The room's record sets the two shared colours, so the same frame can look different from room to room. Frames $90 and $91 are a cigarette and a lit one, $BD to $BF a pair of jeans, set A's $22 a flying saucer, and set B's $32 an orange with a leaf.</p>
@@ -76,7 +76,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="an-player" id="an-player"></div>
     <p class="cap">The frames as <code>animate_player</code> picks them from <code>player_frames</code>, twelve for each wall in the order <code>player_frame_sets</code> gives. It moves on a frame on every tenth turn (<code>walk_anim_wait</code>), shown here at the pace of a room where the player takes 100 turns a second. A landing runs the four landing frames in and out again, and the player then stands in the second of them.</p>
   </div>
-  <p>The C64's video chip cannot turn or flip a sprite, so the game keeps a separate picture of the player for each wall: 48 frames in all, from $C0 to $EF. Five rooms use these frames for their creatures. In room 9, MULTIPLICITY, the help text says "KEEP TRACK OF YOUR HAIRY SELF AMONGST SO MANY DECOYS!", and in room 36, SHEEP IN SPACE, and room 94, 1ST PHAGORIAN, the player meets more ancipitals.</p>
+  <p>The C64's video chip cannot turn or flip a sprite, so the game keeps a separate picture of the player for each wall: 48 frames in all, from $C0 to $EF. Five rooms' tables use these frames for creatures: 6, 9, 36, 94 and 99. In room 9, MULTIPLICITY, the help text says "KEEP TRACK OF YOUR HAIRY SELF AMONGST SO MANY DECOYS!", and in room 36, SHEEP IN SPACE, room 94, 1ST PHAGORIAN, and room 99, BEASTIOLOGY, the player meets more ancipitals. Room 6's two never appear, as no type that appears turns into them.</p>
 </section>
 <section id="screen">
   <p class="fig">03 · The screen</p>
@@ -180,7 +180,7 @@ function cast(M, frame, tiles) {
       const cv = document.createElement('canvas'); cv.width = 48; cv.height = 42;
       const span = document.createElement('span');
       const hx = (v) => '$' + v.toString(16).toUpperCase();
-      span.textContent = e.f === e.l ? hx(e.f) : hx(e.f) + '-' + e.l.toString(16).toUpperCase();
+      span.textContent = (e.f === e.l ? hx(e.f) : hx(e.f) + '-' + e.l.toString(16).toUpperCase()) + ' · room ' + e.rooms[0];
       a.title = `Room ${e.rooms[0]}, ${e.titles}` + (e.rooms.length > 1 ? `, and ${e.rooms.length - 1} more room${e.rooms.length > 2 ? 's' : ''}` : '') + (e.bounce ? '; runs its frames forward and back' : '');
       a.append(cv, span); grid.appendChild(a);
       const g2 = cv.getContext('2d');

@@ -33,3 +33,23 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - The drum effects' lengths were first measured on all SID writes; the
   drums keep writing gate-off bytes with the drums off, so the lengths
   came out long. Voice 1's writes alone gave the right ones.
+- The reader review (a fresh session of the same model, `work/reports/reader-review.md`)
+  found about thirty weaknesses. Fixed: How it works said a room counts as
+  done when it is left (it is when its clock reaches 0); the Walk button
+  walked the player into a wall and killed him; fall speeds had no unit
+  (sideways steps are two pixels); the drum bars' sentence; the clock and
+  the drain counting in turns; what the first hit on a wall means in play;
+  the wall lights' colours; room 73's sprite set; falling shots and
+  `expire_on_bounce` put on the page; the frame caption's pixel counts;
+  Discoveries' test narration (room 68, the goat), the reset's claim (it
+  brings back the title), the keys drawn as their camels, room 45's old
+  copy described, the difficulty table given times; the Map's types table
+  now says when a type never appears and marks keys and goats, room 68's
+  misread table replaced by a note, and the count of rooms with no sprite
+  set (35, not 21); the Graphics labels show each shape's room; the
+  rooms that use the player's frames (6, 9, 36, 94 and 99) on Overview
+  and Graphics; the demo's room count (13) in features.md and the listing.
+  Left: the shared Music:/Sound: labels (the site's standard), the raw
+  wave table (the Map shows every type drawn), the map's small labels on a
+  phone, `old_packer` run on a set, the manual's map drawn, the item `$8E`
+  trace and room 30 played (TODO.md).
