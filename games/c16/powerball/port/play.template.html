@@ -56,6 +56,7 @@ th{font-weight:700;color:var(--ink-soft)}
 .pl-levels{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
 .pl-levels span{font-size:14px;color:var(--ink-soft);margin-right:4px}
 .pl-levels button{font-size:13px;padding:6px 10px}
+.pl-levels button[data-skip]{margin-left:8px}
 section table{margin:6px 0 18px}
 .pl-list{margin:0 0 14px;padding-left:20px}
 .pl-list li{margin:0 0 6px}
@@ -92,6 +93,7 @@ section table{margin:6px 0 18px}
       <button type="button" data-level="7">7</button>
       <button type="button" data-level="8">8</button>
       <button type="button" data-level="9">9</button>
+      <button type="button" data-skip>Skip to the tunnel</button>
     </div>
     <div id="pl-keyset">
     <ul class="pl-keys" id="pl-keys">
@@ -104,7 +106,7 @@ section table{margin:6px 0 18px}
       <li>At GAME OVER, <kbd data-key="cheat">3 W A E</kbd> held together turn on the game's own cheat</li>
     </ul>
     </div>
-    <p class="cap">The page runs the port, the game's code written again in JavaScript, and draws the screen from the port's memory as TED, the C16's video chip, would draw it, line by line: the panel above, the play area in the middle and the score and the timer below. The arrows and Space are a joystick in port 2. <b>Start a game at level</b> starts the map at the level chosen: the page changes the four bytes where the game's code keeps the start of the map. <b>Unlimited balls</b> is Plus/4 World's poke for the game: the page makes it in the game's memory, as a machine-code monitor, a tool for changing memory, would make it.</p>
+    <p class="cap">The page runs the port, the game's code written again in JavaScript, and draws the screen from the port's memory as TED, the C16's video chip, would draw it, line by line: the panel above, the play area in the middle and the score and the timer below. The arrows and Space are a joystick in port 2. <b>Start a game at level</b> starts the map at the level chosen: the page changes the four bytes where the game's code keeps the start of the map. <b>Skip to the tunnel</b> starts level 9 and plays it in a moment to the tunnel at its end, with a recorded stick and no ball lost, then hands the stick to you, with the time that run leaves. The ball cannot get into the tunnel under the lowest step (<a href="discoveries.html#gap">Discoveries</a> says why). <b>Unlimited balls</b> is Plus/4 World's poke for the game: the page makes it in the game's memory, as a machine-code monitor, a tool for changing memory, would make it.</p>
   </div>
 </section>
 <section id="differences">
@@ -133,7 +135,30 @@ function pokes(n) {
   const [map, ev] = START[n];
   return [[0x2C61, ev & 0xFF], [0x2C65, ev >> 8], [0x2C69, map & 0xFF], [0x2C6E, map >> 8]];
 }
-return { START, pokes };
+// Skip to the tunnel: level 9 played from its start until level_cols reaches until, where the ball
+// has come to the tunnel under the staircase at the level's end, with no ball lost. The run was found on the game's own
+// code by port/scripts/tunnel-run.js: one digit for each bounce, the stick held from the bounce
+// before it, 0 right and fire, 1 right, 2 fire, 3 still, 4 left and fire, 5 left.
+const TUNNEL = { level: 9, until: 239,
+  run: '02300010000000124000100002323232400032323232400120000000023212222323232410232343234324012323232400000000000000' };
+const STICK = [0x07, 0x17, 0x0F, 0x1F, 0x0B, 0x1B];
+// plays the run on a page's machine made with pokes(9), from its first frame (PowerPage.create):
+// a bounce is the frame the ball's speed, ball_dy, turns from falling to rising. Returns the
+// frames run and the last of them.
+function skip(rt) {
+  const Z = window.PowerPort.Z, M = rt.M, run = TUNNEL.run;
+  let k = 0, prev = M[Z.ball_dy], fr = null, n = 0;
+  while (!(M[Z.level_cols] >= TUNNEL.until && M[Z.level_cols] < 0xF3) && n < 4000) {
+    rt.input.joy = STICK[+run[Math.min(k, run.length - 1)]];
+    fr = rt.runFrame(); n++;
+    const dy = M[Z.ball_dy];
+    if (!(prev & 0x80) && (dy & 0x80)) k++;
+    prev = dy;
+  }
+  rt.input.joy = 0x1F;
+  return { frames: n, frame: fr };
+}
+return { START, pokes, TUNNEL, STICK, skip };
 })();
 </script>
 <script>
@@ -256,18 +281,20 @@ function tick(now) {
 let sayTimer = 0;
 function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 6000); }
 // the game from the loader's hand-over, its map started at level n
-function start(n) {
+function start(n, tunnel) {
   rt = PowerPage.create({ ram: image, cost: window.POWER_COST, pokes: PowerLevels.pokes(n || 1) });
   for (const name in CHEATS) poke(name);
+  // the run to the tunnel, played at once: the stick is the reader's from its last frame
+  if (tunnel) draw(PowerLevels.skip(rt).frame);
   over.hidden = true;
   running = true; last = 0; acc = 0;
   sound.reset(); sound.hold(); input();
-  if (n > 1) say('Level ' + n);
+  if (tunnel) say('Level 9, at the tunnel'); else if (n > 1) say('Level ' + n);
   screen.focus();
 }
 $('pl-levels').addEventListener('click', e => {
-  const b = e.target.closest('button[data-level]'); if (!b || !image) return;
-  start(+b.dataset.level);
+  const b = e.target.closest('button[data-level], button[data-skip]'); if (!b || !image) return;
+  if (b.dataset.skip !== undefined) start(PowerLevels.TUNNEL.level, true); else start(+b.dataset.level);
 });
 $('pl-bar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
