@@ -14,7 +14,7 @@
 <section id="programs" data-part="">
   <p class="fig">01 · Five programs</p>
   <h2 class="t">Each section is a whole program that fills the memory</h2>
-  <p class="lede">A section never loads the next one. Each fills the whole of memory and runs until the player resets the computer and loads the next from the tape, as the intro's last line asks. Only the intro loads a program by itself: the next file on the tape, when its credits end (<a href="source-intro.html#C4A7"><code>$C4A7</code></a>).</p>
+  <p class="lede">A section never loads the next one. Each fills the whole of memory and runs until the player resets the computer and loads the next from the tape, as the intro's last line asks. Only the intro loads a program by itself: the next file on the tape, when its credits end (<a class="lbl" href="source-intro.html#C4A7" title="$C4A7"><code>load_next_program</code></a>).</p>
   <table class="t">
     <tr><th>Program</th><th>Starts at</th><th>Screen</th><th>Sound</th></tr>
     <tr><td><a href="source-intro.html">Intro</a></td><td><code>$C5A0</code></td><td>a scrolling bitmap on two banks</td><td>the Bond theme, speech</td></tr>
@@ -34,7 +34,7 @@
     <label class="f" for="code-in">Type a code, as at the prompt</label>
     <input id="code-in" class="tx" value="CCPHJ" maxlength="20" spellcheck="false">
     <div class="steps" id="code-out" style="margin-top:12px"></div>
-    <p class="cap">The prompt's check, the same routine in all three programs (City Hall <a href="source-city-hall.html#1088"><code>$1088</code></a>, the mine <a href="source-mine.html#5707"><code>$5707</code></a>, the finale <a href="source-finale.html#804C"><code>$804C</code></a>): the first five characters are compared, and what comes after them is ignored.</p>
+    <p class="cap">The prompt's check, the same routine in all three programs (City Hall <a class="lbl" href="source-city-hall.html#1088" title="$1088"><code>read_code</code></a>, the mine <a class="lbl" href="source-mine.html#5707" title="$5707"><code>read_code</code></a>, the finale <a class="lbl" href="source-finale.html#804C" title="$804C"><code>read_code</code></a>): the first five characters are compared, and what comes after them is ignored.</p>
   </div>
   <p>The check stores its answer at the same address in each program, <code>$1BA0</code>: 1 for the right code, 0 for RETURN. A wrong code is simply asked for again, as often as the player likes. The value is read once, at the very end.</p>
   <table class="t">
@@ -49,14 +49,14 @@
 <section id="reset" data-part="paris">
   <p class="fig">03 · Paris</p>
   <h2 class="t">Secret: Paris starts the chase by resetting the computer</h2>
-  <p>Fire on Paris's instruction page does not call the game. It jumps to the operating system's own reset routine (<code>$4FBB</code>). A reset checks the memory at <code>$8004</code> for the letters CBM80, the signature a cartridge carries, and if it finds them it starts the cartridge instead of BASIC. Paris keeps a cartridge header of its own at <code>$8000</code>, pointing at the chase (<code>$5A00</code>). So the reset sets up the machine from scratch and then hands straight back to the game.</p>
-  <p>RESTORE brings the instruction page back. Paris points the RESTORE key's interrupt at a short routine that resets the stack and shows the page (<code>$43D0</code>).</p>
+  <p>Fire on Paris's instruction page does not call the game. It jumps to the operating system's own reset routine (<a class="lbl" href="source-paris.html#4FBB" title="$4FBB"><code>title_page_to_kernal_reset</code></a>). A reset checks the memory at <code>$8004</code> for the letters CBM80, the signature a cartridge carries, and if it finds them it starts the cartridge instead of BASIC. Paris keeps a cartridge header of its own at <a class="lbl" href="source-paris.html#8000" title="$8000"><code>cbm80_header</code></a>, pointing at the chase (<a class="lbl" href="source-paris.html#5A00" title="$5A00"><code>game_start</code></a>). So the reset sets up the machine from scratch and then hands straight back to the game.</p>
+  <p>RESTORE brings the instruction page back. Paris points the RESTORE key's interrupt at a short routine that resets the stack and shows the page (<a class="lbl" href="source-paris.html#43D0" title="$43D0"><code>restart_to_menu</code></a>).</p>
 </section>
 
 <section id="menu" data-part="">
   <p class="fig">04 · Starting again</p>
   <h2 class="t">ABORT starts the section again at once</h2>
-  <p>ABORT in City Hall and the mine, and RESTORE in the mine, start the section again straight away (<a href="source-city-hall.html#966A"><code>$966A</code></a>, <a href="source-mine.html#0C00"><code>$0C00</code></a>). The mine's jump lands on the first instruction of a menu screen, with the words RESTART GAME and RETURN TO MAIN MENU and a pointing hand, and the rest of that screen's code stays behind the jump where nothing reaches it (<a href="source-mine.html#0B00"><code>$0B00</code></a>). In City Hall the same memory holds only leftover bytes (<a href="source-city-hall.html#0B00"><code>$0B00</code></a>).</p>
+  <p>ABORT in City Hall and the mine, and RESTORE in the mine, start the section again straight away (<a class="lbl" href="source-city-hall.html#966A" title="$966A"><code>word_abort</code></a>, <a class="lbl" href="source-mine.html#0C00" title="$0C00"><code>menu_screen</code></a>). The mine's jump lands on the first instruction of a menu screen, with the words RESTART GAME and RETURN TO MAIN MENU and a pointing hand, and the rest of that screen's code stays behind the jump where nothing reaches it (<a class="lbl" href="source-mine.html#0B00" title="$0B00"><code>menu_pointer_setup</code></a>). In City Hall the same memory holds only leftover bytes (<a class="lbl" href="source-city-hall.html#0B00" title="$0B00"><code>leftovers_0B00</code></a>).</p>
 </section>
 
 </main>
