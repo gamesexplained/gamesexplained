@@ -1,0 +1,278 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.an-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
+#an-map{max-width:640px;cursor:pointer;background:#fff;image-rendering:auto}
+#an-room{max-width:768px}
+.an-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--ink-soft);margin:12px 0 0}
+.an-key span{display:inline-flex;align-items:center;gap:6px}
+.an-key i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+.an-help{font-family:var(--fm);font-size:14px;background:#000;color:#fff;padding:10px 14px;border-radius:4px;white-space:pre;overflow-x:auto;margin:12px 0 0}
+.an-out{font-family:var(--fm);font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+.an-wrapx{overflow-x:auto}
+table.an-t{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0 0}
+table.an-t th,table.an-t td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+table.an-t th{font-weight:700;color:var(--ink-soft)}
+table.an-t canvas{display:block;width:48px;height:42px;image-rendering:pixelated;background:#000;border-radius:3px}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">A hundred rooms in a ten-by-ten grid, seven locked walls between them, and every room drawn and running here as the game runs it.</p>
+</header>
+<main class="wrap">
+
+<section id="map">
+  <p class="fig">01 · The map</p>
+  <h2 class="t">Each key opens the way to the next one</h2>
+  <p class="lede">The player starts in room 0, at the top left. Thick black walls can never be broken, and a coloured wall with a letter is locked until the player takes the key with that letter. The shading shows how many keys a player needs before a room can be reached.</p>
+  <div class="plate">
+    <canvas id="an-map" class="an-cv" width="640" height="640" aria-label="The map of the hundred rooms"></canvas>
+    <div class="an-key" id="an-map-key"></div>
+    <p class="cap" id="an-map-cap">The map as <code>build_map_walls</code> and <code>place_locks</code> leave it at the start of a game, read from <code>wall_top</code>, <code>wall_left</code>, <code>wall_right</code> and <code>wall_bottom</code>. Pick a room on the map to see it running below.</p>
+  </div>
+  <p>With no keys, the player can reach 16 rooms. Key 9 is among them, in room 32, and it opens the walls that hold back key A. Each key opens the way to the next in the same way, in the order 9, A, B, C, D, E, F, and key F, in room 99 at the far corner, opens the last locked walls. The manual says there are six keys. The Discoveries tab tells <a href="discoveries.html#keys">the story of the seventh</a>.</p>
+  <p>The five goats are in rooms 25, 56, 58, 81 and 85. Each one taken puts a letter of GOATS on the panel, and once all five are taken the player's own landings break walls. The goat in room 25 can be lost for good: the Discoveries tab shows <a href="discoveries.html#goat">how the G goat stays away</a>.</p>
+</section>
+
+<section id="rooms">
+  <p class="fig">02 · Every room</p>
+  <h2 class="t">Every room, running as the game runs it</h2>
+  <p class="lede">Pick a room and the page plays it from the moment the player walks in. The player stands still, so the creatures do what each room's tables tell them, until one of them gets him.</p>
+  <div class="plate">
+    <div class="pick"><button type="button" class="step" data-d="-1" aria-label="Previous room">‹</button><select id="an-sel" aria-label="Room"></select><button type="button" class="step" data-d="1" aria-label="Next room">›</button></div>
+    <canvas id="an-room" class="an-cv" width="768" height="544" aria-label="The room as the game runs it"></canvas>
+    <p class="an-out" id="an-out"></p>
+    <div class="an-help" id="an-help" aria-label="The room's help text"></div>
+    <div class="an-wrapx"><table class="an-t" id="an-types"></table></div>
+    <p class="cap">Touching a creature that hurts counts its number off the strength bar: two make an eighth of a camel on EASY, one on HARD (<code>drain_rates</code>). A tick is one of eight calls of <code>run_creatures</code>, and the player's turn calls it once. A shape on grey is drawn in black, which the black room hides.</p>
+    <p class="cap">The game itself, ported to JavaScript, running from the loader's hand-over: fire on the title, then the player leaves the first room through a wall into the room picked, the way the game moves him from room to room (<code>leave_room</code>, <code>enter_room</code>). The help text is the room's own, from <code>help_00</code> on, as the H key shows it. The table is the room's wave: its eight creature types, each drawn in its first frame, from the twenty tables the room's record copies to <code>type_gravity</code> and on.</p>
+  </div>
+  <p>A room's record holds three things. First come its blocks, runs of bricks inside the room, each a column, a row and a length. Then come the two colours its multicolour sprites share, the wave's title, and twenty tables of eight bytes: one byte for each of the room's eight creature types. Last comes the sprite set it unpacks, if it has one. Most rooms have no blocks. Twenty-one rooms name no sprite set and keep the shapes of the room before. The How it works tab explains <a href="how-it-works.html#waves">what the tables do</a>.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/collide.js"></script>
+<script src="reference/anc-port.js"></script>
+<script src="reference/anc-play.js"></script>
+<script src="reference/anc-scene.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const WALLS = { top: 0xC200, left: 0xC264, right: 0xC2C8, bottom: 0xC32C };
+const KEY_ROOMS = {};          // room -> the lock its key opens, from the rooms' type_item
+const GOAT_ROOMS = {};         // room -> the goat's letter
+const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+// the shading for the keys a room needs: none, then one more key each
+const SHADE = ['#ffffff', '#fff3c4', '#ffe2a0', '#fbd0b0', '#f2c0d8', '#d8c8f2', '#bcd8f0', '#bfe8d0'];
+const LOCK_COLOUR = { 9: '#2a8a4a', 10: '#1f5fa8', 11: '#c25a00', 12: '#8e3c97', 13: '#d04a3a', 14: '#6b6e75', 15: '#a07a00' };
+
+if (typeof C64 === 'undefined' || typeof AncipitalScene === 'undefined' || typeof C64Collide === 'undefined') {
+  $('an-out').textContent = 'The rooms are drawn by the site\'s shared scripts; they work in the built site.';
+} else C64.load('listing.json').then(start).catch((e) => { console.error(e); $('an-out').textContent = 'The rooms could not be drawn: ' + e.message; });
+
+function start(D) {
+  // the map as a new game leaves it: the walls once build_map_walls and place_locks have run
+  const first = AncipitalScene.create(D);
+  first.play();
+  const M = first.M;
+  const recs = [];
+  for (let r = 0; r < 100; r++) {
+    // room 68's record runs into the byte the loader leaves out (Discoveries): its tables are read
+    // where the game reads them, six bytes early
+    recs[r] = AncipitalScene.record(M, r);
+    recs[r].tables.item.forEach((v) => {
+      if (!v) return;
+      if (v >> 4 === 8 && (v & 15) >= 8 && (v & 15) <= 12) GOAT_ROOMS[r] = 'GOATS'[(v & 15) - 8];
+      else if (v >> 4 >= 9) KEY_ROOMS[r] = v >> 4;
+    });
+  }
+  const wall = (side, r) => M[WALLS[side] + r];
+  // the walls between two rooms, both copies: open to a player holding the keys in have
+  const passable = (a, b, have) => {
+    const pair = b === a + 1 ? [wall('right', a), wall('left', b)] : [wall('bottom', a), wall('top', b)];
+    return pair.every((v) => v !== 0xFF && (!(v >> 4) || have.has(v >> 4)));
+  };
+  // how many keys a player needs to reach each room: flood from room 0 with the keys taken so far
+  const need = new Array(100).fill(-1);
+  const have = new Set();
+  for (let k = 0; k < 8; k++) {
+    const seen = new Set([0]), todo = [0];
+    while (todo.length) {
+      const r = todo.pop();
+      for (const n of [r - 10, r + 10, r % 10 ? r - 1 : -1, r % 10 < 9 ? r + 1 : -1]) {
+        if (n < 0 || n > 99 || seen.has(n)) continue;
+        if (!passable(Math.min(r, n), Math.max(r, n), have)) continue;
+        seen.add(n); todo.push(n);
+      }
+    }
+    for (const r of seen) if (need[r] < 0) need[r] = k;
+    const next = Object.entries(KEY_ROOMS).filter(([r, l]) => seen.has(+r) && !have.has(l)).map(([, l]) => l).sort((a, b) => a - b)[0];
+    if (next === undefined) break;
+    have.add(next);
+  }
+  drawMap(M, wall, need, recs);
+  const order = Object.entries(KEY_ROOMS).sort((a, b) => a[1] - b[1]);
+  $('an-map-key').innerHTML = SHADE.map((c, i) => `<span><i style="background:${c}"></i>${i ? 'after key ' + order[i - 1][1].toString(16).toUpperCase() : 'no key'}</span>`).join('');
+
+  // ---- the room viewer
+  const sel = $('an-sel');
+  for (let r = 0; r < 100; r++) {
+    const o = document.createElement('option');
+    o.value = r; o.textContent = `${r} · ${r === 68 ? 'WAKEY' : recs[r].title.trim()}`;
+    sel.appendChild(o);
+  }
+  const cv = $('an-room');
+  let sc = null, room = -1, visible = false;
+  const io = new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); });
+  io.observe(cv);
+  function show(r) {
+    room = r; sel.value = r;
+    sc = AncipitalScene.create(D);
+    sc.play();
+    sc.enter(r);
+    const rec = AncipitalScene.record(sc.M, r);
+    const help = AncipitalScene.help(sc.M, r);
+    $('an-help').textContent = help.join('\n');
+    const bits = [];
+    if (KEY_ROOMS[r]) bits.push('key ' + KEY_ROOMS[r].toString(16).toUpperCase());
+    if (GOAT_ROOMS[r]) bits.push('the ' + GOAT_ROOMS[r] + ' goat');
+    const set = rec.set === 0x1000 ? 'sprite set A' : rec.set === 0x1700 ? 'sprite set B' : 'the last room\'s sprite set';
+    $('an-out').textContent = `Room ${r}, NORTH ${Math.floor(r / 10)} WEST ${r % 10}: ${rec.title.trim()}; ${rec.blocks.length ? rec.blocks.length + ' runs of bricks' : 'no bricks'}; ${set}` + (bits.length ? '; ' + bits.join(', ') : '') + '.';
+    types(sc.M, rec);
+    sc.draw(cv);
+  }
+  function types(M, rec) {
+    const T = rec.tables, rows = ['<tr><th>Type</th><th>Shape</th><th>Appears</th><th>Shot</th><th>Touched</th><th>Lands</th><th>Points</th></tr>'];
+    const typeName = (v) => 'type ' + v;
+    for (let t = 0; t < 8; t++) {
+      if (!T.first_frame[t] && !T.spawn_period[t] && !T.colour[t]) { continue; }
+      const sp = T.spawn_period[t], sx = T.start_x[t];
+      const every = (n) => (n === 1 ? 'every tick' : `every ${n} ticks`);
+      const appears = sp === 0xFF ? 'when you fire: your shot' : (sx >> 4) === 15 && sp ? `on the first type ${sx & 15}, ${every(sp)}` : sp ? every(sp) : 'when another type turns into it';
+      const ws = T.when_shot[t], shot = sp === 0xFF ? '' : ws === 0 ? 'dies' : ws === 15 ? 'nothing' : 'turns into ' + typeName(ws);
+      const wt = T.when_touched[t], cost = wt >> 4, eff = wt & 15;
+      const touched = sp === 0xFF ? '' : (cost ? `hurts ${cost}, ` : '') + (eff === 0 ? 'goes' : eff === 15 ? 'stays' : 'turns into ' + typeName(eff));
+      const al = T.after_landing[t];
+      const lands = !T.lands[t] ? '' : al === 0xFF ? 'bounces' : (al & 0x80 ? 'breaks the wall, ' : '') + ((al & 7) ? 'turns into ' + typeName(al & 7) : 'goes');
+      // add_points: the high nibble is how many times one is added to the digit the low nibble picks
+      // (1 the millions, 7 the units)
+      const sc = T.score[t], digit = sc & 15, pts = sp !== 0xFF && digit >= 1 && digit <= 7 ? ((sc >> 4) || 256) * Math.pow(10, 7 - digit) : '';
+      rows.push(`<tr><td>${t}</td><td><canvas width="48" height="42" data-t="${t}"></canvas></td><td>${appears}</td><td>${shot}</td><td>${touched}</td><td>${lands}</td><td>${pts}</td></tr>`);
+    }
+    const tb = $('an-types');
+    tb.innerHTML = rows.join('');
+    for (const c of tb.querySelectorAll('canvas')) {
+      const t = +c.dataset.t, f = T.first_frame[t], col = T.colour[t];
+      const g = c.getContext('2d');
+      const data = M.subarray(f * 64, f * 64 + 63);
+      // a creature drawn in black is unseen on the black room: it is drawn on grey here
+      const black = !(col & 15) && !(col & 0x40);
+      g.fillStyle = black ? '#4a4a4a' : '#000'; g.fillRect(0, 0, 48, 42);
+      if (black) c.title = 'Drawn in black: unseen on the black screen';
+      if (!data.some((v) => v)) c.title = 'An empty frame: nothing shows';
+      if (col & 0x40) C64.drawSpriteMC(g, data, 0, 0, 2, PAL[col & 15], PAL[rec.mc[0] & 15], PAL[rec.mc[1] & 15]);
+      else C64.drawSprite(g, data, 0, 0, 2, PAL[col & 15]);
+    }
+  }
+  sel.addEventListener('change', () => show(+sel.value));
+  for (const b of document.querySelectorAll('#rooms .step')) b.addEventListener('click', () => show((room + +b.dataset.d + 100) % 100));
+  $('an-map').addEventListener('click', (e) => {
+    const c = $('an-map'), r = c.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * 10), y = Math.floor((e.clientY - r.top) / r.height * 10);
+    if (x >= 0 && x < 10 && y >= 0 && y < 10) { show(y * 10 + x); $('rooms').scrollIntoView({ behavior: 'smooth' }); }
+  });
+  const q = /[?&#]room=(\d+)/.exec(location.search + location.hash);
+  show(q ? Math.min(99, +q[1]) : 0);
+  // the room runs while it is on the screen: a frame of the game's for each frame shown
+  let last = 0;
+  function frame(t) {
+    if (visible && sc && !sc.crashed) {
+      const n = last ? Math.min(3, Math.round((t - last) / 20)) : 1;
+      sc.frames(Math.max(1, n));
+      sc.draw(cv);
+      if (sc.crashed) $('an-out').textContent = 'Room 68: this copy has a 0 where the W of WAKEY WAKEY! belongs, and the game crashes back to BASIC here. The Discoveries tab shows the room with the W put back.';
+    }
+    last = t;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function drawMap(M, wall, need, recs) {
+  const c = $('an-map'), g = c.getContext('2d'), S = 64;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 640, 640);
+  for (let r = 0; r < 100; r++) {
+    const x = (r % 10) * S, y = Math.floor(r / 10) * S;
+    g.fillStyle = SHADE[Math.max(0, need[r])]; g.fillRect(x, y, S, S);
+    g.fillStyle = '#55585f'; g.font = '11px IBM Plex Mono, monospace'; g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillText(String(r), x + 5, y + 4);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (KEY_ROOMS[r]) { g.fillStyle = LOCK_COLOUR[KEY_ROOMS[r]]; g.font = 'bold 13px Lato, sans-serif'; g.fillText('key ' + KEY_ROOMS[r].toString(16).toUpperCase(), x + S / 2, y + S / 2 + 10); }
+    if (GOAT_ROOMS[r]) { g.fillStyle = '#2f3136'; g.font = 'bold 13px Lato, sans-serif'; g.fillText('goat ' + GOAT_ROOMS[r], x + S / 2, y + S / 2 + 10); }
+    if (r === 0) { g.fillStyle = '#2f3136'; g.font = 'bold 13px Lato, sans-serif'; g.fillText('start', x + S / 2, y + S / 2 + 10); }
+  }
+  // the walls: grey for a wall that breaks, thick black for one that never does, a lock's colour
+  const line = (x0, y0, x1, y1, v) => {
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+    if (v === 0xFF) { g.strokeStyle = '#000'; g.lineWidth = 5; }
+    else if (v >> 4) { g.strokeStyle = LOCK_COLOUR[v >> 4]; g.lineWidth = 7; }
+    else { g.strokeStyle = '#c8c6bf'; g.lineWidth = 1; }
+    g.stroke();
+    if (v !== 0xFF && v >> 4) {
+      g.fillStyle = '#fff'; g.beginPath(); g.arc((x0 + x1) / 2, (y0 + y1) / 2, 9, 0, 7); g.fill();
+      g.strokeStyle = LOCK_COLOUR[v >> 4]; g.lineWidth = 2; g.stroke();
+      g.fillStyle = LOCK_COLOUR[v >> 4]; g.font = 'bold 12px Lato, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText((v >> 4).toString(16).toUpperCase(), (x0 + x1) / 2, (y0 + y1) / 2 + 1);
+    }
+  };
+  const lines = [];
+  for (let r = 0; r < 100; r++) {
+    const x = (r % 10) * S, y = Math.floor(r / 10) * S;
+    lines.push([x, y, x + S, y, wall('top', r)], [x, y, x, y + S, wall('left', r)]);
+    if (r % 10 === 9) lines.push([x + S, y, x + S, y + S, wall('right', r)]);
+    if (r >= 90) lines.push([x, y + S, x + S, y + S, wall('bottom', r)]);
+  }
+  // breakable walls first, then the walls that never break, then the locks over them
+  const rank = (v) => (v === 0xFF ? 1 : v >> 4 ? 2 : 0);
+  lines.sort((a, b) => rank(a[4]) - rank(b[4]));
+  for (const l of lines) line(...l);
+}
+</script>
