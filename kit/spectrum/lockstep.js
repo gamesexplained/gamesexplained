@@ -106,8 +106,9 @@
 //   as when the game gets there: the copy is marked lookahead: true, and a hook that only counts or
 //   logs returns at once on it (if (q.lookahead) return false). A machine class that keeps more
 //   than Machine does extends save() and restore(), or the copy is not the game. Input onFrame
-//   gives inside the stretch, after the copy is made, is not in it. On the page, outside the
-//   lockstep, the port's io gives irqByte: a => M[a].
+//   gives inside the stretch, after the copy is made, is not in it: a wait for a key the player
+//   presses part way through it makes each of its reads a checkpoint, so the stretch is one read.
+//   On the page, outside the lockstep, the port's io gives irqByte: a => M[a].
 // - irqRead(cpu, a): which of the game's reads of irqBytes count (all, without it): for a byte the
 //   main program itself writes that the port cannot keep, such as the stack, which a game may read
 //   as noise, irqRead names the instruction that reads it (cpu.pc is past the whole instruction
@@ -329,7 +330,7 @@ class Lockstep {
     this.ints = null;                              // the machine's interrupts, followed while it runs
     this.irqTstates = 0; this.irqCount = 0;
     this.tstates0 = m.cpu.tstates;
-    this.passes = 0; this.syncs = 0; this.last = -1; this.lastAt = false; this.idle = 0; this.syncFrame = m.frames; this.since = 0;
+    this.passes = 0; this.syncs = 0; this.last = -1; this.lastAt = false; this.idle = 0; this.waitT = 0; this.syncFrame = m.frames; this.since = 0;
     this.halted = null; this.stopped = false; this.saved = null; this.res = null;
     this.from = o.entry === undefined ? -1 : o.entry & 0xFFFF; this.t0 = m.cpu.tstates; this.it0 = 0; this.in0 = 0; this.polls = 0; this.estimate = 0;
   }
@@ -595,7 +596,12 @@ class Lockstep {
     if (y && y.halt) return this.halt();
     if (y && y.tstates !== undefined) {
       this.estimate += y.tstates;
-      if (this.forTStates(y.tstates)) this.idle = 0;
+      if (this.forTStates(y.tstates)) this.idle = this.waitT = 0;
+      // the game waits at a stop and the port spends on without reaching it: a wait for a byte the
+      // game will never change again (a key read past the game's reads), which would run for ever
+      else if ((this.waitT += y.tstates) > this.maxFrames * this.m.FRAME) {
+        return this.diverge('the port spends ' + this.maxFrames + ' frames of T-states while the game waits at ' + hex(this.at), { game: this.at, port: 'poll' });
+      }
       this.settle();
       this.frameInput();
       return this.running();
@@ -656,7 +662,7 @@ class Lockstep {
     }
   }
   sync(a, halt) {
-    this.matched = true; this.idle = 0; this.syncFrame = this.m.frames;
+    this.matched = true; this.idle = 0; this.waitT = 0; this.syncFrame = this.m.frames;
     this.settle();
     this.lastWriters();
     const t = this.m.cpu.tstates;
