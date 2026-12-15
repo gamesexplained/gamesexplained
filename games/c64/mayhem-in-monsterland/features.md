@@ -15,6 +15,7 @@ Sources:
 - Games That Weren't, "Mayhem in Monsterland", https://www.gamesthatwerent.com/2020/11/mayhem-in-monsterland/, read 9 October 2026: the unreleased PC and Game Boy Color conversions only, nothing on the C64 code.
 - No manual scan was found: the Internet Archive's search for the title on 9 October 2026 listed only disk images and videos.
 - The game's own screens: the intro, the protection screen, the title, the stage cards and play in each land, recorded in `reference/`.
+- Commodore Format's diary of the game, "Let's Make a Monster" (issues 26 to 37), "Monstermind" and the reviews in issue 38, read in the scans on the Internet Archive on 15 December 2026, for the Overview (`index.html`).
 
 ## Features
 
@@ -56,7 +57,7 @@ Sources:
 | The intro: credits, and each dinosaur shown in two moods | differs | the dinosaur walks in in colour, then the scene flashes white and fades to grey while its name scrolls in (`$8064`, `$8AC2`, `$8ADE` in `menu`): happy to sad, not sad to happy. Ten dinosaur pages, each followed by a credits page; `reference/intro-*.png` |
 | VSP for fast scrolling | confirmed | `$2162` enters the NOP slide at `$B182` + column/2 and writes `$12` then `$1B` to `$D011` on line `$30`; live: one recorded frame shows the two writes five cycles apart on line 50 |
 | Sprites laid over the player for more detail | traced | Mayhem is sprites 6 and 7 at one position, X fixed at `$AC` (`$E426`, `$EE9E`); live: both rise together in a jump |
-| Interlaced mixed colours | open | the German wiki's trivia. In two frames of Jellyland's sad play recorded one after the other, the colour registers got the same 11 writes and no colour-memory cell changed, so colours do not alternate between frames there; the land's graphics use checkered patterns of two colours, which a scaled-down screenshot blends into the pastel shades the wiki shows. Happy lands were not recorded |
+| Interlaced mixed colours | traced | for sprites, in the happy land: at the end of each frame `$B62A` (called from `$22E9`) flips each object's colour with its own flash mask (`$F486`, from record byte 14), so a masked object shows two colours in turn, the sprite colour mixing that the makers' diary describes (Commodore Format 32), as the German wiki's trivia says. The background is different: in two frames of Jellyland's sad play recorded one after the other, the colour registers got the same 11 writes and no colour-memory cell changed, so colours do not alternate between frames there; the land's graphics use checkered patterns of two colours, which a scaled-down screenshot blends into the pastel shades the wiki shows. Happy lands were not recorded |
 | "A longer intro can be loaded separately" | open | the German wiki. The intro's only disk accesses are `2` loading "MENU", an Initialize (`$53E2`) and the loader's "GAME" (`$53DE`); no other file name is in `menu` (its "S0:MENU" at `$9FF9` lies in the uninitialised tail nothing reads). Such an intro would be on another disk or release |
 
 ## Beyond the documentation
