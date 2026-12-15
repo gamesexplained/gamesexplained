@@ -629,14 +629,18 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Rebuilt this way, the two sprite fighters of a game in progress match the bytes in the emulator's sprite memory.
 
-### index.html
+### how-it-works.html
 
-- Left: the first round of a one-player game, in the emulator.
 - A frame of a one-player fight, recorded in the emulator with every write to the video chip and the line it happened on, then drawn by `site/lib/c64.js`.
 - All 104,448 pixels match the emulator's own picture of the same frame.
 - Run against the original in the kit's 6502 simulator, the port wrote the same bytes over 4,000 steps, through every drift pattern.
 - In the emulator R, T and X stepped it, and so did P, O and N.
 - In the emulator, with that byte poked, the CPU returned into the stack page and stopped on an illegal opcode at `$01C5`.
+
+### index.html
+
+- The first round of a one-player game, in the emulator.
+- The demo's high-score table, with the initials the game ships with, in the emulator.
 
 ### sound.html
 
