@@ -29,7 +29,7 @@ class JMachine extends Machine {
   constructor(o) { super(o); this.joy = 0; }
   portIn(port) { return (port & 0xFF) === 0x1F ? this.joy : super.portIn(port); }
   save() { return Object.assign(super.save(), { joy: this.joy }); }
-  static restore(s, o = {}) { const m = super.restore(s, Object.assign({ rom: rom() }, o)); m.joy = s.joy || 0; return m; }
+  static restore(s, o = {}) { const m = super.restore(s, o.rom ? o : Object.assign({ rom: rom() }, o)); m.joy = s.joy || 0; return m; }
 }
 function fromState(name) { return JMachine.restore(JSON.parse(fs.readFileSync(path.join(WORK, name + '.json'), 'utf8'))); }
 function atLevel(n) { return fromState('level-' + n + '-play'); }

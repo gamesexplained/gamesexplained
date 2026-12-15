@@ -27,11 +27,11 @@ function tape(M) {
   };
 }
 // the game's side: at $8F1F the block put in place, the carry set and the loader's own return
-// ($FEC0: EI, RET C) taken
-function tapeHook(m) {
+// ($FEC0: EI, RET C) taken (T, the blocks: tape above, or a test's own)
+function tapeHook(m, T = tape) {
   m.hooks[0x8F1F] = q => {
     const c = q.cpu;
-    const ok = tape(q.ram)(c.ix, c.d << 8 | c.e);
+    const ok = T(q.ram)(c.ix, c.d << 8 | c.e);
     c.f = ok ? c.f | 1 : c.f & ~1;
     if (!ok) throw new Error('t-lockstep: no tape block for level ' + (q.ram[0x719C] - 0x30));
     c.iff1 = c.iff2 = 1;
@@ -44,17 +44,19 @@ function tapeHook(m) {
 
 const READS_R = [0xBEDB, 0xBF36, 0xF708, 0xF711, 0xF539, 0xF6C5, 0xF6CE, 0xE328, 0xE34C, 0xE385, 0xF6DC, 0xF6E5];
 
+// (o.machine, o.tape and o.port: a machine at the hand-over, the blocks and the port, where a test
+// brings its own, as ../../test_play.js does from the listings and the page)
 function session(o = {}) {
-  const m = o.state ? lib.fromState(o.state) : o.level ? lib.atLevel(o.level) : lib.fromState('start');
+  const m = o.machine || (o.state ? lib.fromState(o.state) : o.level ? lib.atLevel(o.level) : lib.fromState('start'));
   if (o.level || o.state) {
     // on to the top of the main loop
     m.hooks[0x8649] = () => true;
     if (m.runTStates(m.FRAME * 10) !== false) throw new Error('t-lockstep: level ' + o.level + ' never reached the main loop');
     delete m.hooks[0x8649];
   }
-  tapeHook(m);
-  const P = loadPort(new Uint8Array(65536), {});
-  P.io = { tape: tape(P.M) };
+  tapeHook(m, o.tape);
+  const P = o.port || loadPort(new Uint8Array(65536), {});
+  P.io = { tape: (o.tape || tape)(P.M) };
   const seen = { life_lost: 0, game_over: 0, continue_game: 0, load_level: 0, title: 0, enter_name: 0, pause: 0 };
   for (const k of Object.keys(seen)) {
     const f = P[k];
@@ -107,9 +109,10 @@ function session(o = {}) {
   for (const f0 of o.pause || []) for (let k = 0; k < 8; k++) { pauses.set(f0 + k, '1'); pauses.set(f0 + 120 + k, '2'); }
   // o.force: { pass: what } done to both machines at the start of that pass, where they hold the
   // same memory: the port's routine run, and each byte it changed put in the game's memory too.
-  // 'boss' destroys the level's boss (boss_killed), 'score' gives 90,000 points (the second digit
-  // of the score, $71CA, made 9) so that the game's end enters a best pilot
-  const FORCE = { boss: P => P.boss_killed(), score: P => { P.M[0x71CA] = 0x39; } };
+  // 'boss' destroys the level's boss (boss_killed), 'eye' gives level 8's boss its tenth hit ($7DF9:
+  // its own routine at $F07F then destroys it the level's way), 'score' gives 90,000 points (the
+  // second digit of the score, $71CA, made 9) so that the game's end enters a best pilot
+  const FORCE = { boss: P => P.boss_killed(), eye: P => { P.M[0x7DF9] = 0x0A; }, score: P => { P.M[0x71CA] = 0x39; } };
   function force(what, mm) {
     const M = P.M, before = M.slice();
     FORCE[what](P);

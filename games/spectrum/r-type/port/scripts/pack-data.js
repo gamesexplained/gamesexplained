@@ -24,8 +24,14 @@ const SRC = path.join(__dirname, '../src');
 // The addresses the port reads or writes in the game's code, as port/src names them: M[$xxxx] and
 // any helper given an address first (P.def's naming of a routine aside), each with the two bytes
 // after it (an instruction's operand, where the helper takes the instruction's address).
+// and the operands the port reads at an address it works out, which the search above cannot see:
+// the CALL in each sound channel's slot that sets its voice ($F8F0, $F900, $F910), read as iy + 9;
+// and the first three bytes of start_game ($85FD-$85FF), which alien_slot_full ($8FCB) reads as an
+// alien's record when an alien's bullet meets a character whose number points past the
+// last record
+const WORKED_OUT = [0xF8F1, 0xF8F2, 0xF901, 0xF902, 0xF911, 0xF912, 0x85FD, 0x85FE, 0x85FF];
 function named() {
-  const keep = new Set();
+  const keep = new Set(WORKED_OUT);
   for (const f of fs.readdirSync(SRC)) {
     const text = fs.readFileSync(path.join(SRC, f), 'utf8');
     for (const m of text.matchAll(/(?:\bM\[\(?\s*|\b([A-Za-z_][\w.]*)\((?:M,\s*)?)0x([0-9A-Fa-f]{4})\b/g)) {

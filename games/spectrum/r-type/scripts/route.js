@@ -9,6 +9,8 @@
 //   node scripts/route.js start        work/start.sna   at $85FD, after the start-up's relocation
 //   node scripts/route.js level N      work/level-N-loaded.sna  the game's loader has just loaded level N
 //                                      work/level-N-play.sna    a few seconds into level N
+//   node scripts/route.js boss N       work/level-N-boss.json   level N's boss on screen, for the
+//                                      port's tests (port/test/t-battery.js, t-levels.js)
 //   node scripts/route.js all          all of the above
 //
 // The tape is work/rtype.tzx (TOSEC "R-Type (1988)(Electric Dreams).tzx", SHA-256 5942fe28...). Its
@@ -94,12 +96,35 @@ function level(N) {
   save(m, `level-${N}-play`);
   console.log(`work/level-${N}-loaded.sna, work/level-${N}-play.sna`);
 }
+// Level N's boss: from level-N-play, a seeded player (port/test/lib.js) with the ship unkillable (the
+// calls that kill it, from a collision and from a bullet, made NOPs: the bytes at GOD) until the
+// attack table stops the scroll for the boss ($7A8E), and 150 frames on; then the game's own bytes
+// put back. A moment where the ship is about to die is kept: the battery waits for the next life
+const GOD = [0x956D, 0x956E, 0x956F, 0x9574, 0x9575, 0x9576, 0xC380, 0xC381];
+function boss(N) {
+  const lib = require('../port/test/lib.js');
+  const m = restore(`level-${N}-play`);
+  const own = GOD.map((a) => m.ram[a]);
+  for (const a of GOD) m.ram[a] = 0;
+  const p = lib.player(20 + N);
+  let f = 0, after = -1;
+  for (; f < 60000 && after !== 0; f++) {
+    p(f, m); m.runFrames(1);
+    if (after < 0 && m.ram[0x7A8E]) after = 150; else if (after > 0) after--;
+  }
+  if (after) throw new Error(`level ${N}: the scroll never stopped for the boss in ${f} frames`);
+  GOD.forEach((a, i) => { m.ram[a] = own[i]; });
+  m.releaseAll();
+  fs.writeFileSync(path.join(WORK, `level-${N}-boss.json`), JSON.stringify(m.save()));
+  console.log(`work/level-${N}-boss.json: the boss on screen, ${f} frames into level ${N}`);
+}
 module.exports = { writeSna, save, restore, playBlocks, TAPE, WORK, ROOT };
 if (require.main === module) {
   const [what, n] = process.argv.slice(2);
   if (what === 'entry') entry();
   else if (what === 'start') start();
   else if (what === 'level') level(Number(n));
-  else if (what === 'all') { entry(); start(); for (let k = 1; k <= 8; k++) level(k); }
-  else { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 21).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 2; }
+  else if (what === 'boss') boss(Number(n));
+  else if (what === 'all') { entry(); start(); for (let k = 1; k <= 8; k++) level(k); for (let k = 1; k <= 8; k++) boss(k); }
+  else { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 23).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 2; }
 }
