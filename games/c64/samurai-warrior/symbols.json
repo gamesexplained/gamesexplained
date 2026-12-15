@@ -12,14 +12,34 @@
     "stack"
    ],
    [
-    53248,
-    57343,
-    "I/O and colour RAM"
-   ],
-   [
     10240,
     11263,
     "screen RAM"
+   ],
+   [
+    0,
+    255,
+    "runtime: zero page, the game's pointers and counters (named in the listing)"
+   ],
+   [
+    256,
+    511,
+    "runtime: the stack"
+   ],
+   [
+    512,
+    3071,
+    "runtime: the figures' sprite buffers, built from the pieces as frames change; at the hand-over $0400-$07E7 still holds the loader's screen"
+   ],
+   [
+    9216,
+    10239,
+    "runtime: the panel's screen, the copy of colour RAM the messages cover, and the figures' variables ($26C0-$2756), all written as the game runs"
+   ],
+   [
+    11264,
+    12287,
+    "runtime: the second playfield screen, which the scroll fills from the first one"
    ]
   ],
   "extra": [
@@ -42,13 +62,44 @@
    49152,
    53248,
    57344
+  ],
+  "beneath": [
+   [
+    53248,
+    57343
+   ]
   ]
  },
  "blocks": [
   {
    "start": 0,
-   "end": 14335,
+   "end": 3071,
    "type": "Undefined"
+  },
+  {
+   "start": 3072,
+   "end": 3584,
+   "type": "Byte"
+  },
+  {
+   "start": 3585,
+   "end": 3839,
+   "type": "Undefined"
+  },
+  {
+   "start": 3840,
+   "end": 9215,
+   "type": "Byte"
+  },
+  {
+   "start": 9216,
+   "end": 12287,
+   "type": "Undefined"
+  },
+  {
+   "start": 12288,
+   "end": 14335,
+   "type": "Byte"
   },
   {
    "start": 14336,
@@ -258,7 +309,7 @@
   {
    "start": 24946,
    "end": 26231,
-   "type": "Undefined"
+   "type": "Byte"
   },
   {
    "start": 26232,
@@ -277,8 +328,13 @@
   },
   {
    "start": 26445,
-   "end": 57343,
+   "end": 26445,
    "type": "Undefined"
+  },
+  {
+   "start": 26446,
+   "end": 57343,
+   "type": "Byte"
   },
   {
    "start": 57344,
@@ -357,8 +413,18 @@
   },
   {
    "start": 59435,
-   "end": 65535,
+   "end": 59457,
    "type": "Undefined"
+  },
+  {
+   "start": 59458,
+   "end": 65529,
+   "type": "Byte"
+  },
+  {
+   "start": 65530,
+   "end": 65535,
+   "type": "Word"
   }
  ],
  "symbols": [
@@ -1599,76 +1665,88 @@
    "kind": "auto"
   },
   {
+   "address": 3072,
+   "name": "dev_boot_leftover",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 3840,
-   "name": "f_0F00",
+   "name": "frame_top_left",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 4047,
-   "name": "f_0FCF",
+   "name": "frame_top_right",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 4254,
-   "name": "f_109E",
+   "name": "frame_top_third",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 4461,
-   "name": "f_116D",
+   "name": "frame_mid_left",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 4668,
-   "name": "f_123C",
+   "name": "frame_mid_right",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 4875,
-   "name": "f_130B",
+   "name": "frame_mid_third",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 5082,
-   "name": "f_13DA",
+   "name": "frame_bottom_left",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 5289,
-   "name": "f_14A9",
+   "name": "frame_bottom_right",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 5496,
-   "name": "f_1578",
+   "name": "frame_bottom_third",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 5696,
+   "name": "logo_text",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 5787,
-   "name": "f_169B",
+   "name": "menu_text",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 5826,
-   "name": "f_16C2",
+   "name": "menu_words",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 5862,
-   "name": "f_16E6",
+   "name": "menu_word_offsets",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 5864,
@@ -1677,34 +1755,82 @@
    "kind": "auto"
   },
   {
+   "address": 5888,
+   "name": "area15_record",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 5916,
+   "name": "area15_lists",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 6144,
+   "name": "piece_low_a",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 6400,
+   "name": "piece_low_b",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 6656,
+   "name": "piece_high_a",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 6912,
+   "name": "piece_high_b",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 7168,
-   "name": "f_1C00",
+   "name": "tile_low",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 7296,
-   "name": "f_1C80",
+   "name": "tile_high",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 7424,
-   "name": "f_1D00",
+   "name": "pair_mirror",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 7680,
-   "name": "f_1E00",
+   "name": "band_timer_low",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 7936,
-   "name": "f_1F00",
+   "name": "band_timer_high",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 8192,
+   "name": "panel_font",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 8552,
+   "name": "logo_chars",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 9224,
@@ -2797,6 +2923,12 @@
    "name": "a_2FFF",
    "type": "AbsoluteAddress",
    "kind": "auto"
+  },
+  {
+   "address": 12288,
+   "name": "charset",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 14336,
@@ -7204,51 +7336,87 @@
   },
   {
    "address": 30949,
-   "name": "f_78E5",
+   "name": "area_low",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 30967,
-   "name": "f_78F7",
+   "name": "area_high",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 30985,
+   "name": "ground_lists",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 31175,
-   "name": "f_79C7",
+   "name": "ground_low",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 31190,
-   "name": "f_79D6",
+   "name": "ground_high",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 31205,
+   "name": "colour_tables",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 31229,
-   "name": "f_79FD",
+   "name": "colour_table_low",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 31232,
-   "name": "f_7A00",
+   "name": "colour_table_high",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 31235,
+   "name": "object_parts",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 31918,
-   "name": "f_7CAE",
+   "name": "object_low",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 31952,
-   "name": "f_7CD0",
+   "name": "object_high",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 53248,
+   "name": "charset_hidden",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 54784,
+   "name": "tile_low_hidden",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 55040,
+   "name": "tiles_hidden",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 55375,
@@ -8643,10 +8811,16 @@
    "kind": "auto"
   },
   {
+   "address": 59459,
+   "name": "order_lists",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 59867,
-   "name": "f_E9DB",
+   "name": "pattern_tables",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 59868,
@@ -8655,10 +8829,22 @@
    "kind": "auto"
   },
   {
+   "address": 59999,
+   "name": "patterns",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 60931,
+   "name": "instruments",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 61323,
-   "name": "f_EF8B",
+   "name": "instrument_list",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 61324,
@@ -8667,13 +8853,185 @@
    "kind": "auto"
   },
   {
+   "address": 61440,
+   "name": "tiles",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 65392,
-   "name": "f_FF70",
+   "name": "demo_input",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 65530,
+   "name": "cpu_vectors",
+   "type": "UserDefined",
+   "kind": "user"
   }
  ],
  "comments": [
+  {
+   "address": 3072,
+   "type": "line",
+   "text": "Left over from the developers' own start-up: code that loads the files PIC., BNK1A, BNK2B, BNK3B and BNK4A from disk and starts the game at $3800 (orientation.md). The released game never runs it; the portrait's sprites are built over its first part"
+  },
+  {
+   "address": 3840,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the top row, left column. A frame is a 3 \u00d7 3 grid of pieces (21 lines by 24 pixels each); piece 0 is empty. A figure drawn from the second set reads frame + $7E"
+  },
+  {
+   "address": 4047,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the top row, right column"
+  },
+  {
+   "address": 4096,
+   "type": "line",
+   "text": "Frames $31-$CE: the top-right pieces, continued past the $1000 boundary"
+  },
+  {
+   "address": 4254,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the top row, third column (a third column is drawn only for a figure wider than two sprites)"
+  },
+  {
+   "address": 4461,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the mid row, left column"
+  },
+  {
+   "address": 4668,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the mid row, right column"
+  },
+  {
+   "address": 4875,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the mid row, third column (a third column is drawn only for a figure wider than two sprites)"
+  },
+  {
+   "address": 5082,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the bottom row, left column"
+  },
+  {
+   "address": 5289,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the bottom row, right column"
+  },
+  {
+   "address": 5496,
+   "type": "line",
+   "text": "Frames $00-$CE: the piece in the bottom row, third column (a third column is drawn only for a figure wider than two sprites); frames $C8-$CE read their bottom third piece from the logo text that follows"
+  },
+  {
+   "address": 5696,
+   "type": "line",
+   "text": "The title's logo as a text record for text_print: the word USAGI and the \u2122 sign drawn with the panel font's characters $2D-$77, rows split by $99 (skip to the next row)"
+  },
+  {
+   "address": 5787,
+   "type": "line",
+   "text": "The title menu as a text record: F1 PRACTICE, F3 JOYSTICK, F7 START, in white"
+  },
+  {
+   "address": 5826,
+   "type": "line",
+   "text": "The words the title menu switches between: JOYSTICK and KEYBOARD (F3), PRACTICE and GAME (F1), each ended by 0"
+  },
+  {
+   "address": 5862,
+   "type": "line",
+   "text": "Where each menu choice's word starts in menu_words: KEYBOARD (9) when $C2 is 0, JOYSTICK (0) when it is 1; GAME ($1B) when $DE is 0, PRACTICE ($12) when it is 1. The 22 bytes after are zeros"
+  },
+  {
+   "address": 5864,
+   "type": "line",
+   "text": "The word offsets chosen by $DE: GAME and PRACTICE"
+  },
+  {
+   "address": 5888,
+   "type": "line",
+   "text": "Area 15's record (28 bytes: seven layer lists, objects, spawns, tile set, stage, start and end columns, two colours, next areas), kept here with its lists, away from the other areas' data"
+  },
+  {
+   "address": 5916,
+   "type": "line",
+   "text": "Area 15's seven layer lists, its object list and its spawn list (area_start)"
+  },
+  {
+   "address": 6144,
+   "type": "line",
+   "text": "Low bytes of the addresses of the first set's 256 packed sprite pieces (piece_unpack)"
+  },
+  {
+   "address": 6400,
+   "type": "line",
+   "text": "Low bytes of the second set's 256 packed sprite pieces, the set for figures whose type says so (type_piece_set)"
+  },
+  {
+   "address": 6656,
+   "type": "line",
+   "text": "High bytes of the first set's piece addresses"
+  },
+  {
+   "address": 6912,
+   "type": "line",
+   "text": "High bytes of the second set's piece addresses"
+  },
+  {
+   "address": 7168,
+   "type": "line",
+   "text": "Low bytes of the addresses of the tile set in use's tiles (up to 128): blocks of characters the scenery is built from (tile_column). Swapped with the hidden tile set's at $D600 by tileset_load"
+  },
+  {
+   "address": 7296,
+   "type": "line",
+   "text": "High bytes of the tile addresses"
+  },
+  {
+   "address": 7424,
+   "type": "line",
+   "text": "For each byte, the same four two-bit pixels in the opposite order: a multicolour sprite byte mirrored (piece_unpack_flip)"
+  },
+  {
+   "address": 7680,
+   "type": "line",
+   "text": "Low bytes of the timer counts the sprite multiplexer loads to reach a figure's first band: one count for each sprite Y, in CPU cycles from the top of the screen (raster chain at $41D1)"
+  },
+  {
+   "address": 7936,
+   "type": "line",
+   "text": "High bytes of the timer counts, by sprite Y"
+  },
+  {
+   "address": 8192,
+   "type": "line",
+   "text": "The panel's character set: 0 blank, 1-10 the digits 0-9, $0B a solid block (the health bars), $0C !, $0D comma, $0E full stop, $0F a cross, $10 ?, $11 the cursor's underline, $12-$2B the letters A-Z, $2C an apostrophe"
+  },
+  {
+   "address": 8552,
+   "type": "line",
+   "text": "Characters $2D-$7F of the panel font: the pieces of the title's USAGI logo and the \u2122 sign (logo_text)"
+  },
+  {
+   "address": 12288,
+   "type": "line",
+   "text": "The character set in use (tile set 0's at the hand-over): characters 0-191 at $3000-$35FF are the tile set's own and are swapped with the hidden set at $D000; characters 192-255 at $3600-$37FF stay for both. Multicolour characters: the scenery's grass, trees, walls and water"
+  },
+  {
+   "address": 13312,
+   "type": "line",
+   "text": "Characters 128-191 of the tile set in use, the last part tileset_load swaps"
+  },
+  {
+   "address": 13824,
+   "type": "line",
+   "text": "Characters 192-255, which both tile sets share: tileset_load leaves them in place"
+  },
   {
    "address": 14336,
    "type": "line",
@@ -8783,6 +9141,11 @@
    "address": 14869,
    "type": "line",
    "text": "The random generator's 16-bit shift register (low byte first), changed by every call of random_next"
+  },
+  {
+   "address": 14870,
+   "type": "line",
+   "text": "The random register's last byte (random_seed + 1)"
   },
   {
    "address": 14871,
@@ -8905,6 +9268,16 @@
    "text": "The low bytes (BCD) of the four karma thresholds of karma_rebirth"
   },
   {
+   "address": 15609,
+   "type": "line",
+   "text": "The fourth band's threshold, low byte (rebirth thresholds)"
+  },
+  {
+   "address": 15610,
+   "type": "line",
+   "text": "The fifth band's threshold, low byte"
+  },
+  {
    "address": 15611,
    "type": "line",
    "text": "The karma (BCD) each band starts the next game with: 95, 70, 50, 25 and 2"
@@ -8918,6 +9291,21 @@
    "address": 15621,
    "type": "line",
    "text": "The high-score table, \"THE TOP FIVE\": five records of 12 bytes, the karma (three BCD bytes, high byte first) and the name (nine characters in the font's numbering, 0 for a space). It starts as five Zen masters of the koans: JOSHU 200, MUMON 150, NANSEN 100, HYAKUJO 50, UMMON 25"
+  },
+  {
+   "address": 15622,
+   "type": "line",
+   "text": "The top score's middle byte"
+  },
+  {
+   "address": 15623,
+   "type": "line",
+   "text": "The top score's low byte"
+  },
+  {
+   "address": 15624,
+   "type": "line",
+   "text": "The high-score table from its second record on, which hiscore_enter reads to move records down"
   },
   {
    "address": 15681,
@@ -9160,6 +9548,21 @@
    "text": "The band-half periods: CIA 1's timers $028C cycles (low byte here, high byte at $4451), CIA 2's $0296 (low $4453, high $4455)"
   },
   {
+   "address": 17489,
+   "type": "line",
+   "text": "CIA 1's band-half period, high byte"
+  },
+  {
+   "address": 17491,
+   "type": "line",
+   "text": "CIA 2's band-half period, low byte"
+  },
+  {
+   "address": 17493,
+   "type": "line",
+   "text": "CIA 2's band-half period, high byte"
+  },
+  {
    "address": 17495,
    "type": "line",
    "text": "For sprite pairs 0-3, where its first sprite pointer is in each screen's last page ($F8, $FA, $FC, $FE)"
@@ -9195,14 +9598,59 @@
    "text": "For sprite pairs 0-3, the first sprite's first block (8, $12, $1C, $26: the buffers at $0200, $0480, $0700, $0980)"
   },
   {
+   "address": 17520,
+   "type": "line",
+   "text": "Pair 1's first sprite's first block, read by the raster chain for figure 1"
+  },
+  {
+   "address": 17521,
+   "type": "line",
+   "text": "Pair 2's first sprite's first block"
+  },
+  {
+   "address": 17522,
+   "type": "line",
+   "text": "Pair 3's first sprite's first block"
+  },
+  {
    "address": 17523,
    "type": "line",
    "text": "For sprite pairs 0-3, the second sprite's first block ($0D, $17, $21, $2B)"
   },
   {
+   "address": 17524,
+   "type": "line",
+   "text": "Pair 1's second sprite's first block"
+  },
+  {
+   "address": 17525,
+   "type": "line",
+   "text": "Pair 2's second sprite's first block"
+  },
+  {
+   "address": 17526,
+   "type": "line",
+   "text": "Pair 3's second sprite's first block"
+  },
+  {
    "address": 17527,
    "type": "line",
    "text": "The colour of each sprite pair (fig_place writes it from the figure's colour)"
+  },
+  {
+   "address": 17528,
+   "type": "line",
+   "text": "Pair 1's colour, which fig_place also sets for a wide figure's third column"
+  },
+  {
+   "address": 17529,
+   "type": "line",
+   "text": "Pair 2's colour"
+  },
+  {
+   "address": 17530,
+   "type": "line",
+   "text": "Pair 3's colour"
   },
   {
    "address": 17531,
@@ -9430,14 +9878,74 @@
    "text": "High bytes of row 0's block addresses (see buffer_block_low)"
   },
   {
+   "address": 18506,
+   "type": "line",
+   "text": "Block addresses, low bytes, for row 1 of buffer columns 0-9: the joining block between the top and middle pieces"
+  },
+  {
+   "address": 18516,
+   "type": "line",
+   "text": "Block addresses, high bytes, for row 1"
+  },
+  {
+   "address": 18526,
+   "type": "line",
+   "text": "Block addresses, low bytes, for row 2 (the middle piece)"
+  },
+  {
+   "address": 18536,
+   "type": "line",
+   "text": "Block addresses, high bytes, for row 2"
+  },
+  {
+   "address": 18546,
+   "type": "line",
+   "text": "Block addresses, low bytes, for row 3: the joining block between the middle and bottom pieces"
+  },
+  {
+   "address": 18556,
+   "type": "line",
+   "text": "Block addresses, high bytes, for row 3"
+  },
+  {
+   "address": 18566,
+   "type": "line",
+   "text": "Block addresses, low bytes, for row 4 (the bottom piece)"
+  },
+  {
+   "address": 18576,
+   "type": "line",
+   "text": "Block addresses, high bytes, for row 4"
+  },
+  {
    "address": 18586,
    "type": "line",
    "text": "For each of the 10 buffer columns, the piece its block 0 holds ($FF none); the same for block 2 at $48A4 and block 4 at $48AE"
   },
   {
+   "address": 18596,
+   "type": "line",
+   "text": "The piece each buffer column's block 2 (middle) holds"
+  },
+  {
+   "address": 18606,
+   "type": "line",
+   "text": "The piece each buffer column's block 4 (bottom) holds"
+  },
+  {
    "address": 18616,
    "type": "line",
    "text": "For each buffer column, whether the piece in its block 0 was built mirrored; block 2's at $48C2 and block 4's at $48CC"
+  },
+  {
+   "address": 18626,
+   "type": "line",
+   "text": "Whether each buffer column's middle piece was built mirrored"
+  },
+  {
+   "address": 18636,
+   "type": "line",
+   "text": "Whether each buffer column's bottom piece was built mirrored"
   },
   {
    "address": 18646,
@@ -9583,6 +10091,11 @@
    "address": 20169,
    "type": "line",
    "text": "The portrait's face now and the one before it (cmd_portrait)"
+  },
+  {
+   "address": 20170,
+   "type": "line",
+   "text": "The portrait's face before the one now (cmd_portrait: $FF goes back to it)"
   },
   {
    "address": 20171,
@@ -10025,9 +10538,49 @@
    "text": "The characters of the column being built, one per row 0 to 24 (tile_column, column_write)"
   },
   {
+   "address": 22754,
+   "type": "line",
+   "text": "The column's character at row 1"
+  },
+  {
+   "address": 22755,
+   "type": "line",
+   "text": "The column's characters from row 2, where column_write starts reading"
+  },
+  {
    "address": 22778,
    "type": "line",
    "text": "The colours of the column being built, one per row (tile_column, column_write)"
+  },
+  {
+   "address": 22779,
+   "type": "line",
+   "text": "The column's colour at row 1"
+  },
+  {
+   "address": 22780,
+   "type": "line",
+   "text": "The column's colour at row 2, kept for the message window's first row"
+  },
+  {
+   "address": 22781,
+   "type": "line",
+   "text": "The column's colour at row 3, kept for the message window's second row"
+  },
+  {
+   "address": 22782,
+   "type": "line",
+   "text": "The column's colour at row 4, kept for the message window's third row"
+  },
+  {
+   "address": 22783,
+   "type": "line",
+   "text": "The column's colour at row 5, kept for the message window's fourth row"
+  },
+  {
+   "address": 22784,
+   "type": "line",
+   "text": "The column's colours at row 6 on: the rows below the message window"
   },
   {
    "address": 22803,
@@ -10035,9 +10588,19 @@
    "text": "The ground's height under each of the 40 screen columns, raised by tiles' ground entries; a figure stands this much higher in that column (fig_place)"
   },
   {
+   "address": 22804,
+   "type": "line",
+   "text": "Ground heights from column 1, read by ground_shift as it moves them left"
+  },
+  {
    "address": 22844,
    "type": "line",
    "text": "The event the ground gives Usagi in each of the 40 screen columns, when he is low enough over it: 0 for none (fig_place)"
+  },
+  {
+   "address": 22845,
+   "type": "line",
+   "text": "Ground events from column 1, read by ground_shift as it moves them left"
   },
   {
    "address": 22885,
@@ -10320,6 +10883,1591 @@
    "text": "The tile set in use (tileset_load)"
   },
   {
+   "address": 26446,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) starts here. 1 pose step, then flags_set, sound, bars, controls_table, portrait, controls_jump"
+  },
+  {
+   "address": 26970,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 14. 6 pose steps, then height_21, portrait, sound, repeat, goto"
+  },
+  {
+   "address": 26995,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 0; type 0 (Usagi) on event 1. 1 pose step, then height_21, sound, portrait, hurt, listen, controls_jump"
+  },
+  {
+   "address": 27017,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 12. 11 pose steps, then listen, portrait, repeat, call, controls_jump"
+  },
+  {
+   "address": 27053,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 15. 6 pose steps, then frames, face, sound, gosub, say, repeat"
+  },
+  {
+   "address": 27099,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 16. 1 pose step, then portrait, sound, gosub, branch"
+  },
+  {
+   "address": 27114,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 17. 0 pose steps, then ryo_up, karma_down, event_done"
+  },
+  {
+   "address": 27118,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 8. 1 pose step, then if_state, karma_down, sound, state_set, event_done"
+  },
+  {
+   "address": 27131,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 9. 0 pose steps, then if_state, event_done"
+  },
+  {
+   "address": 27141,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 10. 3 pose steps, then height_21, sound, remove"
+  },
+  {
+   "address": 27152,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 11. 0 pose steps, then call_test, if_state, if_controls, event_done"
+  },
+  {
+   "address": 27182,
+   "type": "line",
+   "text": "Script: type 0 (Usagi) on event 13. 0 pose steps, then call_test, if_controls, event_done"
+  },
+  {
+   "address": 27203,
+   "type": "line",
+   "text": "Action table of type 0: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 27239,
+   "type": "line",
+   "text": "Usagi's peaceful control table: for each of the 32 joystick states (up 1, down 2, left/back 4, right/forward 8, fire 16), the script it starts (cmd_controls_jump)"
+  },
+  {
+   "address": 27303,
+   "type": "line",
+   "text": "Usagi's fighting control table: for each of the 32 joystick states (up 1, down 2, left/back 4, right/forward 8, fire 16), the script it starts (cmd_controls_jump)"
+  },
+  {
+   "address": 27367,
+   "type": "line",
+   "text": "Frame table of type 0: the sprite frame for each pose number (Usagi standing and walking; command $67 switches him to others)"
+  },
+  {
+   "address": 27395,
+   "type": "line",
+   "text": "A frame table at $6B03 that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $01"
+  },
+  {
+   "address": 27429,
+   "type": "line",
+   "text": "Script: type 2 (a bird) starts here. 4 pose steps, then nothing, face, if_random, branch"
+  },
+  {
+   "address": 27455,
+   "type": "line",
+   "text": "Action table of type 2: the script each event starts, two bytes an event, 0 for none. Frame table of type 2: the sprite frame for each pose number"
+  },
+  {
+   "address": 27457,
+   "type": "line",
+   "text": "Script: type 3 (a figure in a straw hat) starts here; type 6 (a figure in a straw hat) starts here. 0 pose steps, then face, call_test, gosub, if_distance, branch"
+  },
+  {
+   "address": 27483,
+   "type": "line",
+   "text": "Script: type 4 (a figure in a straw hat) starts here; type 5 (a figure in a straw hat) starts here. 0 pose steps, then face, call_test, gosub, if_distance, branch"
+  },
+  {
+   "address": 27507,
+   "type": "line",
+   "text": "Script: type 7 (a figure in a straw hat) starts here. 0 pose steps, then state_set, face, call_test, gosub, if_distance, branch"
+  },
+  {
+   "address": 27536,
+   "type": "line",
+   "text": "Script: type 8 (a figure in a straw hat) starts here. 0 pose steps, then state_set, face, call_test, if_distance, gosub, branch"
+  },
+  {
+   "address": 27578,
+   "type": "line",
+   "text": "Script: type 14 (a figure in a straw hat) on event 3; type 16 (a figure in a straw hat) on event 3; type 3 (a figure in a straw hat) on event 3; type 4 (a figure in a straw hat) on event 3. 0 pose steps, then if_state, karma_up, say, gosub, event_done"
+  },
+  {
+   "address": 27591,
+   "type": "line",
+   "text": "Script: type 3 (a figure in a straw hat) on event 4; type 4 (a figure in a straw hat) on event 4; type 5 (a figure in a straw hat) on event 4; type 8 (a figure in a straw hat) on event 4. 0 pose steps, then state_set, karma_up, say, face, gosub, pay"
+  },
+  {
+   "address": 27613,
+   "type": "line",
+   "text": "Script: type 5 (a figure in a straw hat) on event 3. 0 pose steps, then gosub, say, event_done"
+  },
+  {
+   "address": 27620,
+   "type": "line",
+   "text": "Script: type 6 (a figure in a straw hat) on event 3; type 6 (a figure in a straw hat) on event 4. 0 pose steps, then say, call_near, gosub, event_done"
+  },
+  {
+   "address": 27629,
+   "type": "line",
+   "text": "Script: type 7 (a figure in a straw hat) on event 4. 0 pose steps, then gosub, karma_up, if_random, say, ryo_up, event_done"
+  },
+  {
+   "address": 27648,
+   "type": "line",
+   "text": "Script: type 3 (a figure in a straw hat) on event 1; type 3 (a figure in a straw hat) on event 5; type 3 (a figure in a straw hat) on event 6; type 3 (a figure in a straw hat) on event 7. 0 pose steps, then karma_down, listen, face, gosub, branch"
+  },
+  {
+   "address": 27659,
+   "type": "line",
+   "text": "Script: type 3 (a figure in a straw hat) on event 2; type 4 (a figure in a straw hat) on event 2; type 5 (a figure in a straw hat) on event 2; type 6 (a figure in a straw hat) on event 2. 0 pose steps, then listen, face, gosub, branch"
+  },
+  {
+   "address": 27668,
+   "type": "line",
+   "text": "Script: type 3 (a figure in a straw hat) on event 0; type 4 (a figure in a straw hat) on event 0; type 5 (a figure in a straw hat) on event 0; type 6 (a figure in a straw hat) on event 0. 0 pose steps, then karma_down, if_state, goto"
+  },
+  {
+   "address": 27712,
+   "type": "line",
+   "text": "Action table of types 3, 4, 8: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 27728,
+   "type": "line",
+   "text": "Action table of type 5: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 27744,
+   "type": "line",
+   "text": "Action table of type 6: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 27760,
+   "type": "line",
+   "text": "Action table of type 7: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 27776,
+   "type": "line",
+   "text": "Frame table of types 3, 4, 5, 6, 7, 8, 14, 16: the sprite frame for each pose number"
+  },
+  {
+   "address": 27790,
+   "type": "line",
+   "text": "Script: type 9 (a man in red) starts here. 0 pose steps, then face, gosub, if_distance, branch"
+  },
+  {
+   "address": 27801,
+   "type": "line",
+   "text": "Script: type 9 (a man in red) on event 1; type 9 (a man in red) on event 4; type 9 (a man in red) on event 5. 1 pose step, then karma_down, say, listen, call_near, face, call_test"
+  },
+  {
+   "address": 27840,
+   "type": "line",
+   "text": "Script: type 9 (a man in red) on event 0. 0 pose steps, then karma_down, goto"
+  },
+  {
+   "address": 27845,
+   "type": "line",
+   "text": "Script: type 9 (a man in red) on event 2. 0 pose steps, then face, karma_up, listen, gosub, branch"
+  },
+  {
+   "address": 27847,
+   "type": "line",
+   "text": "Script: type 9 (a man in red) on event 3. 0 pose steps, then karma_up, listen, gosub, branch"
+  },
+  {
+   "address": 27869,
+   "type": "line",
+   "text": "Action table of type 9: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 27885,
+   "type": "line",
+   "text": "Frame table of type 9: the sprite frame for each pose number"
+  },
+  {
+   "address": 27897,
+   "type": "line",
+   "text": "Script: type 11 (the demon (high)) starts here. 1 pose step, then face, priority, flags_set, if_distance, branch"
+  },
+  {
+   "address": 27919,
+   "type": "line",
+   "text": "Script: type 10 (the demon) starts here. 0 pose steps, then bars, flags_set, face, call_table"
+  },
+  {
+   "address": 28060,
+   "type": "line",
+   "text": "Script: type 10 (the demon) on event 0; type 10 (the demon) on event 1; type 11 (the demon (high)) on event 0; type 11 (the demon (high)) on event 1. 1 pose step, then priority, height_21, karma_up, colour, hurt, listen"
+  },
+  {
+   "address": 28110,
+   "type": "line",
+   "text": "Action table of types 10, 11: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 28114,
+   "type": "line",
+   "text": "Frame table of types 10, 11: the sprite frame for each pose number"
+  },
+  {
+   "address": 28128,
+   "type": "line",
+   "text": "Script: type 12 (a ninja) starts here. 1 pose step, then face, priority, if_distance, repeat, gosub, branch"
+  },
+  {
+   "address": 28147,
+   "type": "line",
+   "text": "Script: type 13 (a ninja) starts here. 1 pose step, then face, if_distance, branch"
+  },
+  {
+   "address": 28172,
+   "type": "line",
+   "text": "Script: type 14 (a figure in a straw hat) starts here. 0 pose steps, then face, call_test, gosub, branch"
+  },
+  {
+   "address": 28189,
+   "type": "line",
+   "text": "Script: type 15 (a ninja) starts here. 1 pose step, then face, priority, if_distance, branch"
+  },
+  {
+   "address": 28207,
+   "type": "line",
+   "text": "Script: type 16 (a figure in a straw hat) starts here. 0 pose steps, then face, if_distance, call_test, gosub, branch"
+  },
+  {
+   "address": 28236,
+   "type": "line",
+   "text": "Script: type 17 (a ninja) starts here. 0 pose steps, then face, gosub, branch"
+  },
+  {
+   "address": 28243,
+   "type": "line",
+   "text": "Script: type 18 (a ninja) starts here. 0 pose steps, then state_set, gosub, branch"
+  },
+  {
+   "address": 28250,
+   "type": "line",
+   "text": "Script: type 14 (a figure in a straw hat) on event 5; type 14 (a figure in a straw hat) on event 7; type 16 (a figure in a straw hat) on event 5; type 16 (a figure in a straw hat) on event 7. 0 pose steps, then call_near, gosub, branch"
+  },
+  {
+   "address": 28385,
+   "type": "line",
+   "text": "Script: type 19 (a small thrown shape) starts here. 3 pose steps, then reach, sound, strike, branch"
+  },
+  {
+   "address": 28415,
+   "type": "line",
+   "text": "Script: type 19 (a small thrown shape) on event 0; type 19 (a small thrown shape) on event 1. 3 pose steps, then karma_up, sound, remove"
+  },
+  {
+   "address": 28626,
+   "type": "line",
+   "text": "Script: type 14 (a figure in a straw hat) on event 4; type 16 (a figure in a straw hat) on event 4. 0 pose steps, then karma_up, listen, say, face, gosub, pay"
+  },
+  {
+   "address": 28645,
+   "type": "line",
+   "text": "Script: type 12 (a ninja) on event 0; type 13 (a ninja) on event 0; type 14 (a figure in a straw hat) on event 0; type 15 (a ninja) on event 0. 1 pose step, then height_21, frames, priority, hurt, listen, flags_set"
+  },
+  {
+   "address": 28670,
+   "type": "line",
+   "text": "Script: type 12 (a ninja) on event 1; type 13 (a ninja) on event 1; type 14 (a figure in a straw hat) on event 1; type 15 (a ninja) on event 1. 2 pose steps, then frames, priority, height_21, listen, goto"
+  },
+  {
+   "address": 28686,
+   "type": "line",
+   "text": "Script: type 12 (a ninja) on event 2; type 13 (a ninja) on event 2; type 14 (a figure in a straw hat) on event 2; type 15 (a ninja) on event 2. 0 pose steps, then height_21, listen, face, gosub, branch"
+  },
+  {
+   "address": 28696,
+   "type": "line",
+   "text": "Action table of types 12, 13, 15, 17, 18: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 28702,
+   "type": "line",
+   "text": "Action table of types 14, 16: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 28718,
+   "type": "line",
+   "text": "Action table of type 19: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 28724,
+   "type": "line",
+   "text": "Frame table of types 12, 13, 15, 17, 18: the sprite frame for each pose number"
+  },
+  {
+   "address": 28771,
+   "type": "line",
+   "text": "Frame table of type 19: the sprite frame for each pose number"
+  },
+  {
+   "address": 28773,
+   "type": "line",
+   "text": "Script: type 20 (a rabbit samurai) starts here. 0 pose steps, then gosub, face, call_test, branch"
+  },
+  {
+   "address": 28788,
+   "type": "line",
+   "text": "Script: type 21 (a rabbit samurai) starts here. 0 pose steps, then gosub, colour, face, call_test, branch"
+  },
+  {
+   "address": 28805,
+   "type": "line",
+   "text": "Script: type 22 (a samurai) starts here. 1 pose step, then gosub, colour, face, call_test, branch"
+  },
+  {
+   "address": 28827,
+   "type": "line",
+   "text": "Script: type 22 (a samurai) on event 3; type 29 (a crouching rabbit) on event 3. 1 pose step, then listen, say, gosub, branch"
+  },
+  {
+   "address": 28846,
+   "type": "line",
+   "text": "Script: type 23 (a rhinoceros) starts here. 0 pose steps, then call_near, say, face, colour, if_random, gosub"
+  },
+  {
+   "address": 28865,
+   "type": "line",
+   "text": "Script: type 24 (a rabbit samurai) starts here. 1 pose step, then gosub, colour, face, call_test, if_random, repeat"
+  },
+  {
+   "address": 28899,
+   "type": "line",
+   "text": "Script: type 26 (a rabbit samurai) starts here. 1 pose step, then state_set, gosub, colour, face, call_test, if_distance"
+  },
+  {
+   "address": 28901,
+   "type": "line",
+   "text": "Script: type 25 (a rabbit samurai) starts here. 1 pose step, then gosub, colour, face, call_test, if_distance, branch"
+  },
+  {
+   "address": 28944,
+   "type": "line",
+   "text": "Script: type 25 (a rabbit samurai) on event 4; type 26 (a rabbit samurai) on event 4. 1 pose step, then listen, pay, karma_up, say, gosub, branch"
+  },
+  {
+   "address": 28960,
+   "type": "line",
+   "text": "Script: type 27 (a rhinoceros) starts here. 1 pose step, then face, if_distance, branch"
+  },
+  {
+   "address": 28983,
+   "type": "line",
+   "text": "Script: type 28 (a samurai) starts here. 1 pose step, then state_set, face, call_test, if_distance, branch"
+  },
+  {
+   "address": 29062,
+   "type": "line",
+   "text": "Script: type 20 (a rabbit samurai) on event 5; type 20 (a rabbit samurai) on event 6; type 22 (a samurai) on event 5; type 25 (a rabbit samurai) on event 5. 0 pose steps, then karma_down, listen, bars, gosub, flags_set, state_set"
+  },
+  {
+   "address": 29313,
+   "type": "line",
+   "text": "Script: type 20 (a rabbit samurai) on event 3; type 21 (a rabbit samurai) on event 3; type 23 (a rhinoceros) on event 3; type 24 (a rabbit samurai) on event 3. 0 pose steps, then if_state, karma_up, state_set, gosub, event_done"
+  },
+  {
+   "address": 29325,
+   "type": "line",
+   "text": "Script: type 21 (a rabbit samurai) on event 5; type 23 (a rhinoceros) on event 5; type 24 (a rabbit samurai) on event 5; type 27 (a rhinoceros) on event 5. 0 pose steps, then if_state, goto"
+  },
+  {
+   "address": 29332,
+   "type": "line",
+   "text": "Script: type 20 (a rabbit samurai) on event 0; type 21 (a rabbit samurai) on event 0; type 22 (a samurai) on event 0; type 23 (a rhinoceros) on event 0. 1 pose step, then height_21, hurt, if_state, listen, goto"
+  },
+  {
+   "address": 29368,
+   "type": "line",
+   "text": "Script: type 29 (a crouching rabbit) starts here. 13 pose steps, then sound, repeat, remove"
+  },
+  {
+   "address": 29404,
+   "type": "line",
+   "text": "Script: type 20 (a rabbit samurai) on event 1; type 21 (a rabbit samurai) on event 1; type 22 (a samurai) on event 1; type 23 (a rhinoceros) on event 1. 2 pose steps, then height_21, if_state, listen, goto"
+  },
+  {
+   "address": 29423,
+   "type": "line",
+   "text": "Script: type 21 (a rabbit samurai) on event 2; type 22 (a samurai) on event 2; type 23 (a rhinoceros) on event 2; type 24 (a rabbit samurai) on event 2. 0 pose steps, then listen, face, gosub, branch"
+  },
+  {
+   "address": 29432,
+   "type": "line",
+   "text": "Action table of type 20: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 29448,
+   "type": "line",
+   "text": "Action table of types 21, 23, 24, 27, 28: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 29464,
+   "type": "line",
+   "text": "Action table of types 22, 29: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 29480,
+   "type": "line",
+   "text": "Action table of types 25, 26: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 29496,
+   "type": "line",
+   "text": "Frame table of types 20, 21, 24, 25, 26: the sprite frame for each pose number"
+  },
+  {
+   "address": 29513,
+   "type": "line",
+   "text": "Frame table of types 22, 28: the sprite frame for each pose number"
+  },
+  {
+   "address": 29530,
+   "type": "line",
+   "text": "A frame table at $735A that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $01"
+  },
+  {
+   "address": 29561,
+   "type": "line",
+   "text": "A frame table at $7379 that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $37"
+  },
+  {
+   "address": 29592,
+   "type": "line",
+   "text": "Frame table of types 23, 27: the sprite frame for each pose number"
+  },
+  {
+   "address": 29623,
+   "type": "line",
+   "text": "Frame table of type 29: the sprite frame for each pose number"
+  },
+  {
+   "address": 29625,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) starts here. 0 pose steps, then face, call_test, gosub, branch"
+  },
+  {
+   "address": 29637,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) on event 5; type 31 (a hooded figure) on event 5; type 31 (a hooded figure) starts here. 1 pose step, then flags_set, listen, frames, bars, state_set, face"
+  },
+  {
+   "address": 29856,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) on event 0; type 31 (a hooded figure) on event 0. 1 pose step, then height_21, hurt, listen, gosub, if_state, goto"
+  },
+  {
+   "address": 29881,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) on event 1; type 31 (a hooded figure) on event 1. 2 pose steps, then height_21, listen, if_state, goto"
+  },
+  {
+   "address": 29897,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) on event 2; type 31 (a hooded figure) on event 2. 0 pose steps, then height_21, listen, face, gosub, branch"
+  },
+  {
+   "address": 29907,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) on event 3; type 31 (a hooded figure) on event 3. 0 pose steps, then gosub, event_done"
+  },
+  {
+   "address": 29914,
+   "type": "line",
+   "text": "Script: type 30 (a hooded figure) on event 4; type 31 (a hooded figure) on event 4. 0 pose steps, then gosub, say, event_done"
+  },
+  {
+   "address": 29921,
+   "type": "line",
+   "text": "Action table of types 30, 31: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 29937,
+   "type": "line",
+   "text": "Frame table of types 30, 31: the sprite frame for each pose number"
+  },
+  {
+   "address": 29949,
+   "type": "line",
+   "text": "A frame table at $74FD that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $14"
+  },
+  {
+   "address": 29983,
+   "type": "line",
+   "text": "Script: type 1 (a bush) starts here. 1 pose step, then face, call_test, branch"
+  },
+  {
+   "address": 29995,
+   "type": "line",
+   "text": "Script: type 1 (a bush) on event 0. 2 pose steps, then spawn, repeat, remove"
+  },
+  {
+   "address": 30008,
+   "type": "line",
+   "text": "Script: type 1 (a bush) on event 1. 3 pose steps, then face, event_done"
+  },
+  {
+   "address": 30018,
+   "type": "line",
+   "text": "Action table of type 1: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30022,
+   "type": "line",
+   "text": "Frame table of type 1: the sprite frame for each pose number"
+  },
+  {
+   "address": 30034,
+   "type": "line",
+   "text": "Script: type 35 (a pilgrim with a staff) starts here. 0 pose steps, then state_set, branch"
+  },
+  {
+   "address": 30038,
+   "type": "line",
+   "text": "Script: type 32 (a pilgrim with a staff) starts here. 0 pose steps, then state_set, face, call_test, gosub, branch"
+  },
+  {
+   "address": 30040,
+   "type": "line",
+   "text": "Script: type 34 (a pilgrim with a staff) starts here. 0 pose steps, then face, call_test, gosub, branch"
+  },
+  {
+   "address": 30052,
+   "type": "line",
+   "text": "Script: type 33 (a pilgrim with a staff) starts here. 0 pose steps, then flags_set, face, call_test, gosub, branch"
+  },
+  {
+   "address": 30103,
+   "type": "line",
+   "text": "Script: type 32 (a pilgrim with a staff) on event 0; type 33 (a pilgrim with a staff) on event 0; type 34 (a pilgrim with a staff) on event 0; type 35 (a pilgrim with a staff) on event 0. 1 pose step, then height_21, hurt, listen, if_state, goto"
+  },
+  {
+   "address": 30125,
+   "type": "line",
+   "text": "Script: type 32 (a pilgrim with a staff) on event 1; type 33 (a pilgrim with a staff) on event 1; type 34 (a pilgrim with a staff) on event 1; type 35 (a pilgrim with a staff) on event 1. 2 pose steps, then height_21, if_state, goto"
+  },
+  {
+   "address": 30138,
+   "type": "line",
+   "text": "Script: type 32 (a pilgrim with a staff) on event 2; type 33 (a pilgrim with a staff) on event 2; type 34 (a pilgrim with a staff) on event 2; type 35 (a pilgrim with a staff) on event 2. 0 pose steps, then height_21, listen, face, gosub, branch"
+  },
+  {
+   "address": 30176,
+   "type": "line",
+   "text": "Script: type 33 (a pilgrim with a staff) on event 3. 0 pose steps, then say, state_set, gosub, event_done"
+  },
+  {
+   "address": 30185,
+   "type": "line",
+   "text": "Script: type 33 (a pilgrim with a staff) on event 4. 0 pose steps, then if_state, branch"
+  },
+  {
+   "address": 30191,
+   "type": "line",
+   "text": "Script: type 32 (a pilgrim with a staff) on event 4; type 34 (a pilgrim with a staff) on event 4; type 35 (a pilgrim with a staff) on event 4. 0 pose steps, then gosub, karma_up, pay, event_done"
+  },
+  {
+   "address": 30198,
+   "type": "line",
+   "text": "Script: type 32 (a pilgrim with a staff) on event 3; type 34 (a pilgrim with a staff) on event 3; type 35 (a pilgrim with a staff) on event 3. 0 pose steps, then gosub, event_done"
+  },
+  {
+   "address": 30205,
+   "type": "line",
+   "text": "Action table of types 32, 34, 35: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30221,
+   "type": "line",
+   "text": "Action table of type 33: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30237,
+   "type": "line",
+   "text": "Frame table of types 32, 33, 34, 35: the sprite frame for each pose number"
+  },
+  {
+   "address": 30254,
+   "type": "line",
+   "text": "A frame table at $762E that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $23"
+  },
+  {
+   "address": 30290,
+   "type": "line",
+   "text": "Script: type 36 (a robed figure) starts here. 0 pose steps, then face, call_test, gosub, branch"
+  },
+  {
+   "address": 30343,
+   "type": "line",
+   "text": "Script: type 36 (a robed figure) on event 0; type 36 (a robed figure) on event 1. 0 pose steps, then karma_down, goto"
+  },
+  {
+   "address": 30348,
+   "type": "line",
+   "text": "Script: type 36 (a robed figure) on event 3. 0 pose steps, then listen, frames, gosub, if_state, state_set, branch"
+  },
+  {
+   "address": 30372,
+   "type": "line",
+   "text": "Script: type 36 (a robed figure) on event 4. 0 pose steps, then listen, say, gosub, pay, face, call_test"
+  },
+  {
+   "address": 30428,
+   "type": "line",
+   "text": "Script: type 36 (a robed figure) on event 5. 0 pose steps, then say, face, gosub, branch"
+  },
+  {
+   "address": 30438,
+   "type": "line",
+   "text": "Script: type 36 (a robed figure) on event 2. 0 pose steps, then face, frames, listen, gosub, branch"
+  },
+  {
+   "address": 30451,
+   "type": "line",
+   "text": "Action table of type 36: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30467,
+   "type": "line",
+   "text": "Frame table of type 36: the sprite frame for each pose number"
+  },
+  {
+   "address": 30475,
+   "type": "line",
+   "text": "A frame table at $770B that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $3B"
+  },
+  {
+   "address": 30483,
+   "type": "line",
+   "text": "Script: type 37 (a child) starts here. 1 pose step, then face, if_distance, branch"
+  },
+  {
+   "address": 30511,
+   "type": "line",
+   "text": "Script: type 38 (a child) starts here. 1 pose step, then face, call_test, branch"
+  },
+  {
+   "address": 30535,
+   "type": "line",
+   "text": "Script: type 37 (a child) on event 0; type 37 (a child) on event 1; type 38 (a child) on event 0; type 38 (a child) on event 1. 0 pose steps, then usagi_event, goto"
+  },
+  {
+   "address": 30540,
+   "type": "line",
+   "text": "Action table of types 37, 38: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30544,
+   "type": "line",
+   "text": "Frame table of types 37, 38: the sprite frame for each pose number"
+  },
+  {
+   "address": 30650,
+   "type": "line",
+   "text": "A frame table at $77BA that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $75"
+  },
+  {
+   "address": 30654,
+   "type": "line",
+   "text": "A frame table at $77BE that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $43"
+  },
+  {
+   "address": 30658,
+   "type": "line",
+   "text": "A frame table at $77C2 that script command $67 (frames) switches a figure to: the sprite frame for each pose number, starting with frame $06"
+  },
+  {
+   "address": 30659,
+   "type": "line",
+   "text": "Script: type 39 (a lizard) starts here. 0 pose steps, then face, call_test, if_distance, gosub, branch"
+  },
+  {
+   "address": 30726,
+   "type": "line",
+   "text": "Script: type 39 (a lizard) on event 2. 0 pose steps, then height_21, face, branch"
+  },
+  {
+   "address": 30731,
+   "type": "line",
+   "text": "Script: type 39 (a lizard) on event 5; type 39 (a lizard) on event 6; type 39 (a lizard) on event 7. 0 pose steps, then face, listen, gosub, branch"
+  },
+  {
+   "address": 30740,
+   "type": "line",
+   "text": "Script: type 39 (a lizard) on event 0; type 39 (a lizard) on event 1. 0 pose steps, then height_21, karma_down, goto"
+  },
+  {
+   "address": 30783,
+   "type": "line",
+   "text": "Action table of type 39: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30799,
+   "type": "line",
+   "text": "Frame table of type 39: the sprite frame for each pose number"
+  },
+  {
+   "address": 30811,
+   "type": "line",
+   "text": "Script: type 40 (a round lantern) starts here. 2 pose steps, then priority, face, repeat, colour, other_exit"
+  },
+  {
+   "address": 30831,
+   "type": "line",
+   "text": "Action table of type 40: the script each event starts, two bytes an event, 0 for none. Frame table of type 40: the sprite frame for each pose number"
+  },
+  {
+   "address": 30832,
+   "type": "line",
+   "text": "Script: type 41 (a hanging shape) starts here. 1 pose step, then face, reach, if_distance, branch"
+  },
+  {
+   "address": 30866,
+   "type": "line",
+   "text": "Script: type 41 (a hanging shape) on event 0; type 41 (a hanging shape) on event 1. 0 pose steps, then karma_up, remove"
+  },
+  {
+   "address": 30869,
+   "type": "line",
+   "text": "Action table of type 41: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30873,
+   "type": "line",
+   "text": "Frame table of type 41: the sprite frame for each pose number"
+  },
+  {
+   "address": 30875,
+   "type": "line",
+   "text": "Script: type 42 (a small dark shape) starts here. 1 pose step, then face, call_test, branch"
+  },
+  {
+   "address": 30894,
+   "type": "line",
+   "text": "Script: type 42 (a small dark shape) on event 4. 3 pose steps, then say, pay, colour, remove"
+  },
+  {
+   "address": 30909,
+   "type": "line",
+   "text": "Action table of type 42: the script each event starts, two bytes an event, 0 for none"
+  },
+  {
+   "address": 30925,
+   "type": "line",
+   "text": "Frame table of type 42: the sprite frame for each pose number"
+  },
+  {
+   "address": 30927,
+   "type": "line",
+   "text": "Script: type 43 (a dust cloud) starts here. 2 pose steps, then face, reach, strike, branch"
+  },
+  {
+   "address": 30947,
+   "type": "line",
+   "text": "Action table of type 43: the script each event starts, two bytes an event, 0 for none. Frame table of type 43: the sprite frame for each pose number"
+  },
+  {
+   "address": 30949,
+   "type": "line",
+   "text": "Low bytes of the 18 areas' records (area_start): area 0 the practice ground, 1 the start of a game and of the demo, 17 the beach at the end"
+  },
+  {
+   "address": 30967,
+   "type": "line",
+   "text": "High bytes of the areas' records"
+  },
+  {
+   "address": 30985,
+   "type": "line",
+   "text": "The ground entries tiles name (ground_adjust): a pair for each column of the tile: a rise in the ground's height and an event for Usagi (8 to $10) when he walks there low enough; 0 for none"
+  },
+  {
+   "address": 31175,
+   "type": "line",
+   "text": "Low bytes of the 15 ground entries' lists"
+  },
+  {
+   "address": 31190,
+   "type": "line",
+   "text": "High bytes of the ground entries' lists"
+  },
+  {
+   "address": 31205,
+   "type": "line",
+   "text": "Three colour tables of eight colours: a tile's colour index picks its characters' colour from the area's table (colour_table_set); the high nibble of an area's tile set byte chooses the table"
+  },
+  {
+   "address": 31229,
+   "type": "line",
+   "text": "Low bytes of the three colour tables"
+  },
+  {
+   "address": 31232,
+   "type": "line",
+   "text": "High bytes of the three colour tables"
+  },
+  {
+   "address": 31235,
+   "type": "line",
+   "text": "The 34 multi-part objects (buildings, gates, walls) objects_draw can place: each a width in columns, a count of parts, then three bytes a part: its first column, its row and its tile"
+  },
+  {
+   "address": 31252,
+   "type": "line",
+   "text": "Multi-part object $81: 5 columns wide, 2 tiles"
+  },
+  {
+   "address": 31260,
+   "type": "line",
+   "text": "Multi-part object $82: 30 columns wide, 6 tiles"
+  },
+  {
+   "address": 31280,
+   "type": "line",
+   "text": "Multi-part object $83: 20 columns wide, 6 tiles"
+  },
+  {
+   "address": 31300,
+   "type": "line",
+   "text": "Multi-part object $84: 15 columns wide, 3 tiles"
+  },
+  {
+   "address": 31311,
+   "type": "line",
+   "text": "Multi-part object $85: 30 columns wide, 4 tiles"
+  },
+  {
+   "address": 31325,
+   "type": "line",
+   "text": "Multi-part object $86: 20 columns wide, 5 tiles"
+  },
+  {
+   "address": 31342,
+   "type": "line",
+   "text": "Multi-part object $87: 40 columns wide, 3 tiles"
+  },
+  {
+   "address": 31353,
+   "type": "line",
+   "text": "Multi-part object $88: 40 columns wide, 14 tiles"
+  },
+  {
+   "address": 31397,
+   "type": "line",
+   "text": "Multi-part object $89: 30 columns wide, 17 tiles"
+  },
+  {
+   "address": 31450,
+   "type": "line",
+   "text": "Multi-part object $8A: 25 columns wide, 6 tiles"
+  },
+  {
+   "address": 31470,
+   "type": "line",
+   "text": "Multi-part object $8B: 50 columns wide, 8 tiles"
+  },
+  {
+   "address": 31496,
+   "type": "line",
+   "text": "Multi-part object $8C: 10 columns wide, 5 tiles"
+  },
+  {
+   "address": 31513,
+   "type": "line",
+   "text": "Multi-part object $8D: 5 columns wide, 6 tiles"
+  },
+  {
+   "address": 31533,
+   "type": "line",
+   "text": "Multi-part object $8E: 25 columns wide, 10 tiles"
+  },
+  {
+   "address": 31565,
+   "type": "line",
+   "text": "Multi-part object $8F: 10 columns wide, 12 tiles"
+  },
+  {
+   "address": 31603,
+   "type": "line",
+   "text": "Multi-part object $90: 25 columns wide, 6 tiles"
+  },
+  {
+   "address": 31623,
+   "type": "line",
+   "text": "Multi-part object $91: 5 columns wide, 2 tiles"
+  },
+  {
+   "address": 31631,
+   "type": "line",
+   "text": "Multi-part object $92: 5 columns wide, 2 tiles"
+  },
+  {
+   "address": 31639,
+   "type": "line",
+   "text": "Multi-part object $93: 20 columns wide, 4 tiles"
+  },
+  {
+   "address": 31653,
+   "type": "line",
+   "text": "Multi-part object $94: 20 columns wide, 6 tiles"
+  },
+  {
+   "address": 31673,
+   "type": "line",
+   "text": "Multi-part object $95: 30 columns wide, 3 tiles"
+  },
+  {
+   "address": 31684,
+   "type": "line",
+   "text": "Multi-part object $96: 25 columns wide, 10 tiles"
+  },
+  {
+   "address": 31716,
+   "type": "line",
+   "text": "Multi-part object $97: 20 columns wide, 8 tiles"
+  },
+  {
+   "address": 31742,
+   "type": "line",
+   "text": "Multi-part object $98: 15 columns wide, 2 tiles"
+  },
+  {
+   "address": 31750,
+   "type": "line",
+   "text": "Multi-part object $99: 15 columns wide, 2 tiles"
+  },
+  {
+   "address": 31758,
+   "type": "line",
+   "text": "Multi-part object $9A: 5 columns wide, 2 tiles"
+  },
+  {
+   "address": 31766,
+   "type": "line",
+   "text": "Multi-part object $9B: 5 columns wide, 2 tiles"
+  },
+  {
+   "address": 31774,
+   "type": "line",
+   "text": "Multi-part object $9C: 10 columns wide, 9 tiles"
+  },
+  {
+   "address": 31803,
+   "type": "line",
+   "text": "Multi-part object $9D: 15 columns wide, 12 tiles"
+  },
+  {
+   "address": 31841,
+   "type": "line",
+   "text": "Multi-part object $9E: 5 columns wide, 4 tiles"
+  },
+  {
+   "address": 31855,
+   "type": "line",
+   "text": "Multi-part object $9F: 5 columns wide, 2 tiles"
+  },
+  {
+   "address": 31863,
+   "type": "line",
+   "text": "Multi-part object $A0: 10 columns wide, 9 tiles"
+  },
+  {
+   "address": 31892,
+   "type": "line",
+   "text": "Multi-part object $A1: 10 columns wide, 8 tiles"
+  },
+  {
+   "address": 31918,
+   "type": "line",
+   "text": "Low bytes of the multi-part objects $80-$A1 (object_draw)"
+  },
+  {
+   "address": 31952,
+   "type": "line",
+   "text": "High bytes of the multi-part objects"
+  },
+  {
+   "address": 31986,
+   "type": "line",
+   "text": "Area 0's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32000,
+   "type": "line",
+   "text": "Area 0's objects: 0 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32002,
+   "type": "line",
+   "text": "Area 0's spawns: 1 figure (types 1), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32009,
+   "type": "line",
+   "text": "Area 0's record: its layer lists, objects and spawns, tile set 0, colour table 0, stage 0, columns 0 to 250, shared colours 5 and 0, next area none"
+  },
+  {
+   "address": 32037,
+   "type": "line",
+   "text": "Area 1's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32056,
+   "type": "line",
+   "text": "Area 1's objects: 16 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32122,
+   "type": "line",
+   "text": "Area 1's spawns: 10 figures (types 4, 2, 12, 13, 12, 30, 3, 39, 12, 2), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32174,
+   "type": "line",
+   "text": "Area 1's record: its layer lists, objects and spawns, tile set 0, colour table 0, stage 0, columns 0 to 453, shared colours 5 and 0, next area 5 (or 2)"
+  },
+  {
+   "address": 32202,
+   "type": "line",
+   "text": "Area 2's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32336,
+   "type": "line",
+   "text": "Area 3's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32349,
+   "type": "line",
+   "text": "Area 2's objects: 16 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32377,
+   "type": "line",
+   "text": "Area 4's objects: 9 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32415,
+   "type": "line",
+   "text": "Area 3's objects: 3 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32429,
+   "type": "line",
+   "text": "Area 2's spawns: 7 figures (types 30, 3, 21, 23, 23, 41, 41), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32449,
+   "type": "line",
+   "text": "Area 4's spawns: 3 figures (types 23, 41, 41), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32466,
+   "type": "line",
+   "text": "Area 3's spawns: 2 figures (types 10, 42), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32478,
+   "type": "line",
+   "text": "Area 2's record: its layer lists, objects and spawns, tile set 0, colour table 2, stage 0, columns 0 to 445, shared colours 9 and 0, next area 6 (or 3)"
+  },
+  {
+   "address": 32506,
+   "type": "line",
+   "text": "Area 3's record: its layer lists, objects and spawns, tile set 0, colour table 0, stage 0, columns 2 to 87, shared colours 9 and 0, next area 4 (or 4)"
+  },
+  {
+   "address": 32534,
+   "type": "line",
+   "text": "Area 4's record: its layer lists, objects and spawns, tile set 0, colour table 2, stage 0, columns 315 to 450, shared colours 9 and 0, next area 6 (or 6)"
+  },
+  {
+   "address": 32562,
+   "type": "line",
+   "text": "Area 5's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32594,
+   "type": "line",
+   "text": "Area 5's objects: 10 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32636,
+   "type": "line",
+   "text": "Area 5's spawns: 6 figures (types 32, 15, 3, 15, 15, 11), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32668,
+   "type": "line",
+   "text": "Area 5's record: its layer lists, objects and spawns, tile set 0, colour table 0, stage 0, columns 0 to 360, shared colours 9 and 0, next area 6 (or 6)"
+  },
+  {
+   "address": 32696,
+   "type": "line",
+   "text": "Area 11's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32708,
+   "type": "line",
+   "text": "Area 12's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 32742,
+   "type": "line",
+   "text": "Area 6's objects: 21 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32768,
+   "type": "line",
+   "text": "Area 6's objects, continued: the last two bytes of the end marker"
+  },
+  {
+   "address": 32770,
+   "type": "line",
+   "text": "Area 8's objects: 14 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32828,
+   "type": "line",
+   "text": "Area 6's spawns: 9 figures (types 39, 22, 22, 8, 21, 3, 28, 14, 33), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32848,
+   "type": "line",
+   "text": "Area 8's spawns: 5 figures (types 21, 3, 28, 14, 33), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32875,
+   "type": "line",
+   "text": "Area 7's objects: 2 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 32885,
+   "type": "line",
+   "text": "Area 7's spawns: 3 figures (types 7, 24, 36), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 32902,
+   "type": "line",
+   "text": "Area 6's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 1, columns 0 to 410, shared colours 9 and 0, next area 15 (or 7)"
+  },
+  {
+   "address": 32930,
+   "type": "line",
+   "text": "Area 7's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 1, columns 0 to 95, shared colours 9 and 0, next area 8 (or 8)"
+  },
+  {
+   "address": 32958,
+   "type": "line",
+   "text": "Area 8's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 1, columns 145 to 410, shared colours 9 and 0, next area 15 (or 7)"
+  },
+  {
+   "address": 32986,
+   "type": "line",
+   "text": "Area 11's objects: 26 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33030,
+   "type": "line",
+   "text": "Area 13's objects: 15 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33092,
+   "type": "line",
+   "text": "Area 11's spawns: 11 figures (types 25, 24, 43, 8, 30, 21, 34, 3, 23, 15, 34), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33117,
+   "type": "line",
+   "text": "Area 13's spawns: 6 figures (types 21, 34, 3, 23, 15, 34), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33149,
+   "type": "line",
+   "text": "Area 12's objects: 0 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33151,
+   "type": "line",
+   "text": "Area 12's spawns: 3 figures (types 36, 24, 24), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33168,
+   "type": "line",
+   "text": "Area 11's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 1, columns 0 to 395, shared colours 9 and 0, next area 16 (or 12)"
+  },
+  {
+   "address": 33196,
+   "type": "line",
+   "text": "Area 12's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 1, columns 0 to 95, shared colours 9 and 0, next area 13 (or 13)"
+  },
+  {
+   "address": 33224,
+   "type": "line",
+   "text": "Area 13's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 1, columns 160 to 395, shared colours 9 and 0, next area 16 (or 12)"
+  },
+  {
+   "address": 33252,
+   "type": "line",
+   "text": "Area 14's objects: 24 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33350,
+   "type": "line",
+   "text": "Area 14's spawns: 7 figures (types 16, 16, 14, 17, 17, 17, 18), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33387,
+   "type": "line",
+   "text": "Area 14's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 2, columns 0 to 335, shared colours 9 and 0, next area 11 (or 11)"
+  },
+  {
+   "address": 33415,
+   "type": "line",
+   "text": "Area 9's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 33465,
+   "type": "line",
+   "text": "Area 9's objects: 13 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33519,
+   "type": "line",
+   "text": "Area 9's spawns: 10 figures (types 4, 5, 14, 6, 14, 21, 3, 21, 14, 14), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33571,
+   "type": "line",
+   "text": "Area 9's record: its layer lists, objects and spawns, tile set 0, colour table 0, stage 1, columns 0 to 395, shared colours 5 and 0, next area 14 (or 14)"
+  },
+  {
+   "address": 33599,
+   "type": "line",
+   "text": "Area 10's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 33616,
+   "type": "line",
+   "text": "Area 10's objects: 8 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33650,
+   "type": "line",
+   "text": "Area 10's spawns: 10 figures (types 9, 20, 20, 39, 23, 3, 34, 23, 23, 23), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33702,
+   "type": "line",
+   "text": "Area 10's record: its layer lists, objects and spawns, tile set 0, colour table 0, stage 1, columns 0 to 350, shared colours 5 and 0, next area 14 (or 14)"
+  },
+  {
+   "address": 33730,
+   "type": "line",
+   "text": "Area 16's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 33771,
+   "type": "line",
+   "text": "Area 16's objects: 8 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33805,
+   "type": "line",
+   "text": "Area 16's spawns: 11 figures (types 23, 23, 18, 17, 23, 23, 23, 23, 38, 31, 31), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33862,
+   "type": "line",
+   "text": "Area 16's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 3, columns 0 to 256, shared colours 9 and 0, next area 16 (or 17)"
+  },
+  {
+   "address": 33890,
+   "type": "line",
+   "text": "Area 17's layer lists (and those it shares): tile numbers, one for every five columns, $FF to repeat"
+  },
+  {
+   "address": 33898,
+   "type": "line",
+   "text": "Area 17's objects: 6 placed tiles or multi-part objects, four bytes each (column, row, tile), ending $FF $FF"
+  },
+  {
+   "address": 33924,
+   "type": "line",
+   "text": "Area 17's spawns: 2 figures (types 40, 2), five bytes each (column, offset, limit, type), ending $FF $FF"
+  },
+  {
+   "address": 33936,
+   "type": "line",
+   "text": "Area 17's record: its layer lists, objects and spawns, tile set 1, colour table 0, stage 3, columns 0 to 41, shared colours 9 and 0, next area none"
+  },
+  {
+   "address": 33964,
+   "type": "line",
+   "text": "Unused: 20 zeros and 16 bytes of $FF between the areas' data and the sprite pieces"
+  },
+  {
+   "address": 34000,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $00 to $12 (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 34920,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $13 to $23 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 35008,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $15 to $26 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 35855,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $24 to $35 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 36019,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $27 to $39 (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 36812,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $36 to $45 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 37051,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $3A to $4B (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 37745,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $46 to $55 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 38096,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $4C to $5C (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 38671,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $56 to $64 (15 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 39112,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $5D to $6D (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 39578,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $65 to $80 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 40124,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $6E to $8A (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 40528,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $81 to $87 (7 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 40960,
+   "type": "line",
+   "text": "The end of the piece that crosses $A000"
+  },
+  {
+   "address": 40964,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $88 to $98 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 41142,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $8B to $9D (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 41885,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $99 to $A9 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 42183,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $9E to $AF (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 42833,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $AA to $B9 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 43193,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $B0 to $C2 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 43763,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $BA to $CA (15 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 44198,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $C3 to $D2 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 44707,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $CB to $DB (15 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 45209,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $D3 to $E5 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 45612,
+   "type": "line",
+   "text": "Packed sprite pieces of the first set, pieces $DC to $E5 (9 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 46167,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $02 to $13 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 47119,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $14 to $27 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 47183,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $15 to $2B (20 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 48040,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $28 to $38 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 48220,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $2C to $3D (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 48971,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $39 to $3C (4 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 49152,
+   "type": "line",
+   "text": "The end of the piece that crosses $C000"
+  },
+  {
+   "address": 49175,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $3D to $52 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 49239,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $3E to $55 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 50114,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $53 to $67 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 50273,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $56 to $6C (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 51034,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $68 to $7C (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 51297,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $6D to $87 (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 51988,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $7D to $96 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 52336,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $88 to $9F (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 52926,
+   "type": "line",
+   "text": "Packed sprite pieces of the second set, pieces $97 to $9F (5 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+  },
+  {
+   "address": 53235,
+   "type": "line",
+   "text": "Unused: 13 bytes after the last piece"
+  },
+  {
+   "address": 53248,
+   "type": "line",
+   "text": "The hidden tile set's characters, characters 0-191 (tile set 1, the one areas 6-8, 11-14, 16 and 17 use, swapped in by tileset_load)"
+  },
+  {
+   "address": 54272,
+   "type": "line",
+   "text": "The hidden character set, characters 128-191"
+  },
+  {
+   "address": 54784,
+   "type": "line",
+   "text": "The hidden tile set's tile addresses, low bytes then high bytes (swapped with $1C00)"
+  },
+  {
+   "address": 55040,
+   "type": "line",
+   "text": "The hidden tile set's tiles (swapped with $F000-$F8FF): header, colour index, ground entry, then the characters column by column"
+  },
+  {
+   "address": 56064,
+   "type": "line",
+   "text": "The hidden tile set's tiles, continued"
+  },
+  {
+   "address": 57088,
+   "type": "line",
+   "text": "The hidden tile set's tiles, the last page"
+  },
+  {
    "address": 57344,
    "type": "line",
    "text": "The music driver's entry, called once a frame: jumps to driver_frame"
@@ -10368,6 +12516,11 @@
    "address": 57365,
    "type": "line",
    "text": "The filter's cutoff, low then high byte, for $D415-$D416"
+  },
+  {
+   "address": 57366,
+   "type": "line",
+   "text": "The filter's cutoff, high byte"
   },
   {
    "address": 57367,
@@ -10490,6 +12643,31 @@
    "text": "Per voice, six bytes: the track's pattern table address plus one and the address itself (written into voice_play's instructions), then the instrument's address; found through voice_slot"
   },
   {
+   "address": 57440,
+   "type": "line",
+   "text": "Voice 0's pattern table plus one, high byte"
+  },
+  {
+   "address": 57441,
+   "type": "line",
+   "text": "Voice 0's pattern table, low byte"
+  },
+  {
+   "address": 57442,
+   "type": "line",
+   "text": "Voice 0's pattern table, high byte"
+  },
+  {
+   "address": 57443,
+   "type": "line",
+   "text": "Voice 0's instrument address, low byte"
+  },
+  {
+   "address": 57444,
+   "type": "line",
+   "text": "The instrument address's high byte in voice 0's slot; voices 1 and 2 follow at 6 and 12 bytes on"
+  },
+  {
    "address": 57457,
    "type": "line",
    "text": "Each voice's offset into instrument_slots: 0, 6, 12"
@@ -10520,9 +12698,19 @@
    "text": "The order list's four commands, by number: 0 stop the voice, 1 play a pattern, 2 jump to a place, 3 repeat a part"
   },
   {
+   "address": 57508,
+   "type": "line",
+   "text": "The high bytes of the order commands' handlers, read alongside order_commands"
+  },
+  {
    "address": 57515,
    "type": "line",
    "text": "Each track's order list (two bytes a track)"
+  },
+  {
+   "address": 57516,
+   "type": "line",
+   "text": "The order lists' high bytes, read alongside track_orders"
   },
   {
    "address": 57577,
@@ -10530,9 +12718,19 @@
    "text": "Each track's pattern table (two bytes a track): a pattern number from the order list picks a two-byte entry from it"
   },
   {
+   "address": 57578,
+   "type": "line",
+   "text": "The pattern tables' high bytes, read alongside track_patterns"
+  },
+  {
    "address": 57639,
    "type": "line",
    "text": "Each track's base address (two bytes a track): added to a pattern table entry to give the pattern's address"
+  },
+  {
+   "address": 57640,
+   "type": "line",
+   "text": "The base addresses' high bytes, read alongside track_bases"
   },
   {
    "address": 57699,
@@ -10605,6 +12803,11 @@
    "text": "Sets instrument A on voice X: finds it through instrument_list (its address plus $EE03), takes its control byte, attack-decay and sustain-release, and its filter settings when it uses the filter"
   },
   {
+   "address": 58520,
+   "type": "line",
+   "text": "Spare byte instrument_set uses to combine the filter bits"
+  },
+  {
    "address": 58521,
    "type": "line",
    "text": "The effects of the voice's instrument, each frame: the modulators (modulators_step), glide (glide_step), vibrato (vibrato_step), pulse width (pulse_step) and filter (filter_step)"
@@ -10650,6 +12853,16 @@
    "text": "$FF for each voice given a track this frame"
   },
   {
+   "address": 58666,
+   "type": "line",
+   "text": "Voice 1 given a track this frame ($FF)"
+  },
+  {
+   "address": 58667,
+   "type": "line",
+   "text": "Voice 2 given a track this frame ($FF)"
+  },
+  {
    "address": 58668,
    "type": "line",
    "text": "Scales modulator value A by shift entry Y (scale_shifts): the result in $E770-$E771, as a 16-bit amount"
@@ -10690,6 +12903,11 @@
    "text": "The addresses of the shifts mod_scale can use, entered at different points of the shift chains to give different scales"
   },
   {
+   "address": 58756,
+   "type": "line",
+   "text": "The shifts' high bytes, read alongside scale_shifts"
+  },
+  {
    "address": 58789,
    "type": "line",
    "text": "Returns the value of modulator source Y (0 to 2) for voice X: one of the five modulators (three per-voice, and voice 3's oscillator and envelope), chosen per voice by mod_routes"
@@ -10698,6 +12916,16 @@
    "address": 58820,
    "type": "line",
    "text": "For each voice, the modulator each of sources 0, 1 and 2 reads"
+  },
+  {
+   "address": 58823,
+   "type": "line",
+   "text": "The modulator source 1 reads, for each voice"
+  },
+  {
+   "address": 58826,
+   "type": "line",
+   "text": "The modulator source 2 reads, for each voice"
   },
   {
    "address": 58829,
@@ -10723,6 +12951,11 @@
    "address": 59248,
    "type": "line",
    "text": "The scaled amount mod_scale returns (two bytes) and two spare bytes"
+  },
+  {
+   "address": 59249,
+   "type": "line",
+   "text": "The scaled amount's high byte"
   },
   {
    "address": 59252,
@@ -10758,6 +12991,106 @@
    "address": 59453,
    "type": "line",
    "text": "The five modulator values: voices 0-2's own, then voice 3's oscillator and envelope"
+  },
+  {
+   "address": 59456,
+   "type": "line",
+   "text": "Modulator 3: voice 3's oscillator, copied from $D41B each frame"
+  },
+  {
+   "address": 59457,
+   "type": "line",
+   "text": "Modulator 4: voice 3's envelope, copied from $D41C each frame"
+  },
+  {
+   "address": 59458,
+   "type": "line",
+   "text": "Unused byte after the modulators"
+  },
+  {
+   "address": 59459,
+   "type": "line",
+   "text": "The tracks' order lists: commands (1 pattern N, 2 jump, 3 repeat, 0 stop), each with its bytes (order_commands)"
+  },
+  {
+   "address": 59867,
+   "type": "line",
+   "text": "The tracks' pattern tables: two-byte offsets from the track's base to each pattern"
+  },
+  {
+   "address": 59868,
+   "type": "line",
+   "text": "The pattern offsets' high bytes, read alongside pattern_tables"
+  },
+  {
+   "address": 59932,
+   "type": "line",
+   "text": "Pattern offsets, continued: the end of the first pattern table and the shorter tables that follow it (from $EA31)"
+  },
+  {
+   "address": 59999,
+   "type": "line",
+   "text": "The patterns: a note byte (octave in the high nibble, note in the low, 0 a rest) and a length byte (note_lengths in the low nibble, tie flags in bits 6-7); a byte $80 + n chooses instrument n; $FF ends the pattern"
+  },
+  {
+   "address": 60931,
+   "type": "line",
+   "text": "The 28 instruments, 14 bytes each: control byte, attack-decay, sustain-release, filter routing, filter mode, octave offset, glide rate, modulator shape, modulator speed, pulse settings (2), vibrato, filter cutoff settings (2)"
+  },
+  {
+   "address": 61323,
+   "type": "line",
+   "text": "The 28 instruments' offsets (two bytes each), from $EE03 (instrument_set)"
+  },
+  {
+   "address": 61324,
+   "type": "line",
+   "text": "The instrument offsets' high bytes, read alongside instrument_list"
+  },
+  {
+   "address": 61379,
+   "type": "line",
+   "text": "Unused: $FF and 0 fill to the end of the page"
+  },
+  {
+   "address": 61388,
+   "type": "line",
+   "text": "Unused fill, continued"
+  },
+  {
+   "address": 61440,
+   "type": "line",
+   "text": "The tile set in use's tiles (tile set 0 at the hand-over, the one areas 0-5, 9, 10 and 15 use): a header (width in columns, height in rows), a colour index, a ground entry, then the characters column by column"
+  },
+  {
+   "address": 62464,
+   "type": "line",
+   "text": "Tiles of the tile set in use, continued"
+  },
+  {
+   "address": 63488,
+   "type": "line",
+   "text": "Tiles of the tile set in use, the last part (to $F8FF the part tileset_load swaps)"
+  },
+  {
+   "address": 63744,
+   "type": "line",
+   "text": "Tile set 0's tiles past $F8FF, which the swap leaves in place: only tile set 0 points at them, since tile set 1's tiles fit in $F000-$F8FF"
+  },
+  {
+   "address": 64768,
+   "type": "line",
+   "text": "Tile set 0's tiles past $F8FF, continued, to $FF6A"
+  },
+  {
+   "address": 65392,
+   "type": "line",
+   "text": "The demo's recorded controls for Usagi: pairs of a number of his steps and the controls held for them (up 1, down 2, left 4, right 8, fire 16), ending $FF (usagi_input)"
+  },
+  {
+   "address": 65530,
+   "type": "line",
+   "text": "The CPU's NMI, reset and IRQ addresses with the KERNAL switched out: $39A9 (a plain return), $39A9, and the title's interrupt $3980"
   }
  ]
 }
