@@ -81,7 +81,7 @@ Addresses are the engine's (`parts/engine`) unless a part is named.
 Found in the code, not in the manual.
 
 - Every boss fight is timed: when the scroll stop ends, the boss blows
-  up by itself and pays as if it had been shot (`level_end`, `$AC20`;
+  up by itself and scores as if it had been shot (`level_end`, `$AC20`;
   *live* in level 1). The limits run from 29 seconds (level 8's first
   mid-level fight) to 245 (`facts.md`, "Timing").
 - The enemies a boss releases cannot be shot: in a boss fight the game

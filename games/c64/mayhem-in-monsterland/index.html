@@ -292,7 +292,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section data-part="engine">
   <p class="fig">08 · Stars</p>
   <h2 class="t">A star is worth more the faster it spins</h2>
-  <p class="lede">All the stars in a happy land spin together, and their speed rises and falls on a fixed cycle. A star pays what the spin is worth at the moment Mayhem touches it, from 500 points at the fastest to nothing at the slowest.</p>
+  <p class="lede">All the stars in a happy land spin together, and their speed rises and falls on a fixed cycle. A star scores what the spin is worth at the moment Mayhem touches it, from 500 points at the fastest to nothing at the slowest.</p>
   <div class="plate">
     <div class="mim-star">
       <canvas id="mim-star" width="16" height="16"></canvas>
@@ -307,9 +307,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>A star is a block of two by two characters, codes <code>$FB</code>-<code>$FE</code>, and every star on the map uses the same four. Spinning them all costs one copy: <code>star_animate</code> writes the next of the 20 images, 32 bytes, into those four characters of the character set, and every star on the screen turns at once.</p>
   <p>Each image stays for one frame more than the current speed, so a turn of 20 images takes 40 frames at speed 1 and 120 at speed 5. After each turn the speed takes the next of 26 steps from the table at <code>$EDF5</code>: 5 4 4 3 3 3 2 2 2 2 2 1 1 1 1 2 2 2 2 2 3 3 3 4 4 5, and round again. The whole cycle is 1,880 frames, about 37.5 seconds, of which the fastest spin lasts 3.2.</p>
-  <p>When Mayhem touches a star, <code>$38C4</code> removes it from both screens and from the map, and scores the current speed as a score event (<code>$3901</code>-<code>$3908</code>). Event 1 is 500 points, 2 is 200, 3 is 100 and 4 is 50; speed 5 is skipped, so a star taken at the slowest spin pays nothing, though it still counts towards the quota.</p>
+  <p>When Mayhem touches a star, <code>$38C4</code> removes it from both screens and from the map, and scores the current speed as a score event (<code>$3901</code>-<code>$3908</code>). Event 1 is 500 points, 2 is 200, 3 is 100 and 4 is 50; speed 5 is skipped, so a star taken at the slowest spin scores nothing, though it still counts towards the quota.</p>
   <div class="mim-wide"><table class="mim-tbl">
-    <tr><th>Speed (<code>$EE10</code>)</th><th>Frames a turn</th><th>Steps in the cycle</th><th>A star pays</th></tr>
+    <tr><th>Speed (<code>$EE10</code>)</th><th>Frames a turn</th><th>Steps in the cycle</th><th>A star scores</th></tr>
     <tr><td class="mim-n">1</td><td class="mim-n">40</td><td class="mim-n">4</td><td class="mim-n">500</td></tr>
     <tr><td class="mim-n">2</td><td class="mim-n">60</td><td class="mim-n">10</td><td class="mim-n">200</td></tr>
     <tr><td class="mim-n">3</td><td class="mim-n">80</td><td class="mim-n">6</td><td class="mim-n">100</td></tr>
@@ -323,7 +323,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Every score is one of 16 fixed awards</h2>
   <p class="lede">The score is nine decimal digits, one to a byte, and every award adds one fixed amount to one of them. A multiplier, collected as a bonus, repeats the award up to five times.</p>
   <div class="plate" id="mim-score1"></div>
-  <p>The awards are a pair of tables: the amount, <code>$34E7</code>, and the digit it is added to, <code>$34F7</code>, from 0 for the hundred-millions to 8 for the units. <code>$350B</code> adds the amount to that digit and carries upward one digit at a time. Monsters name their award in their record in the land's file (the low four bits of byte 10, read at <code>$EA2A</code>); the records in the five lands hold events 0 to 11, so a monster is never worth more than 20,000 points before the multiplier. Other awards come from fixed places: a bonus item pays 200 or 500 (<code>$BC34</code>), and a star pays by its spin.</p>
+  <p>The awards are a pair of tables: the amount, <code>$34E7</code>, and the digit it is added to, <code>$34F7</code>, from 0 for the hundred-millions to 8 for the units. <code>$350B</code> adds the amount to that digit and carries upward one digit at a time. Monsters name their award in their record in the land's file (the low four bits of byte 10, read at <code>$EA2A</code>); the records in the five lands hold events 0 to 11, so a monster is never worth more than 20,000 points before the multiplier. Other awards come from fixed places: a bonus item scores 200 or 500 (<code>$BC34</code>), and a star scores by its spin.</p>
   <div class="mim-wide"><table class="mim-tbl">
     <tr><th>Event</th><th>Points</th><th>Event</th><th>Points</th><th>Event</th><th>Points</th><th>Event</th><th>Points</th></tr>
     <tr><td class="mim-n">0</td><td class="mim-n">1</td><td class="mim-n">4</td><td class="mim-n">50</td><td class="mim-n">8</td><td class="mim-n">4,000</td><td class="mim-n">12</td><td class="mim-n">50,000</td></tr>
@@ -333,7 +333,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </table></div>
   <p>The biggest awards come at the end of a stage. Crossing the finish line in the happy land ends it, and while Mayhem skids on, each character he slides over adds one to a two-digit skid count (<code>$1EFD</code>-<code>$1F24</code>, with a rising sound). The stage-complete screen (<code>stage_complete</code>) then counts each line down into the score (<code>tally_loop</code>):</p>
   <div class="mim-wide"><table class="mim-tbl">
-    <tr><th>Line on the screen</th><th>Pays</th><th>When</th></tr>
+    <tr><th>Line on the screen</th><th>Scores</th><th>When</th></tr>
     <tr><td>TIME BONUS</td><td class="mim-n">100 a unit of time left</td><td>the clock shows time left</td></tr>
     <tr><td>SUPER TIME BONUS</td><td class="mim-n">100,000 once (event 14)</td><td>the clock reads 000 as the screen opens (<code>tally_time_line</code>)</td></tr>
     <tr><td>STAR BONUS</td><td class="mim-n">500 a star beyond the quota</td><td>the land's target less the count still on the panel (<code>$F2BF</code>-<code>$F2CF</code>)</td></tr>
