@@ -29,8 +29,7 @@ sample: the Source tab says the listing has not had one.
 ## Open
 
 - The open questions in `features.md`: whether a second game keeps the
-  first one's changes to the creatures, what actor `$2D` does to the
-  routes when nothing is dropped, whether areas 12 and 15 can be reached,
+  first one's changes to the creatures, whether areas 12 and 15 can be reached,
   what object 15 is for, and a month's end with no capture.
 - What the small font draws for code `$2C`, the mirrored O of the
   tribe's speech (`discoveries.html`, 02).

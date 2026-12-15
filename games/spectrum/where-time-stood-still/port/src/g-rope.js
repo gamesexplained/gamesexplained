@@ -1,6 +1,6 @@
 // The rope rescue and the end of the game (bank 3, $E4C2-$EA3C): Clive falling through ground
-// $74 and hanging, a rescuer throwing the rope, pulling and hauling him up; the turn marker; the
-// end reached and the end screen.
+// $75 (a plank of the bridge) and hanging, a rescuer throwing the rope, pulling and hauling him
+// up; the turn marker; the end reached and the end screen.
 //
 // $FA9C is 3 while a rescue is under way, $FA9D the address of Clive's actor, $FA9F the
 // rescuer's; $8D11 counts the passes Clive hangs ($FF once the rope is thrown), $8D12 asks for the
@@ -104,7 +104,7 @@ G.rope = function (P) {
     return P.state_haul_e5a4({});
   });
 
-  // clive_falls ($E609): Clive (DE) on ground $74, unless being hauled (state 5): a rescue under
+  // clive_falls ($E609): Clive (DE) on ground $75, unless being hauled (state 5): a rescue under
   // way, state 9; once the rope is taken he drops ($9306). The first pass he falls 24 units
   // shouting HELP (message $0E, sound effect 5) and the place he fell from is kept in object
   // record 18 ($ED50, $F818); then $8D11 counts on, his frame swinging ($8ED7), the rope timer
@@ -116,7 +116,7 @@ G.rope = function (P) {
     setw(0xFA9D, hl);
     let a = M[0x8D11];
     M[lo(hl, 1)] = 9;
-    if (a === 0xFF) return P.ground_7e_9306({ hl: lo(hl, 1), iy });
+    if (a === 0xFF) return P.ground_7f_9306({ hl: lo(hl, 1), iy });
     if (!a) {
       M[0x7006] = 5;
       setw(0x8ED5, 0xFFE8);

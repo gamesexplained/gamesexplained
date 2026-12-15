@@ -185,9 +185,10 @@ function wtssGround(G) {
 // +6 the route, 0 for none, +7 the point reached). zoneAt is the search of zones_pass ($FB9E):
 // the first zone in the leader's area whose ranges hold his place, from included, to left out, or
 // -1. place gives where a place is on its area's map, on its ground: projected at the height its
-// ground cell gives, the cell's byte times 8. Special ground ($72 on) holds no height: on $7C,
-// which sets an actor's height to 0 ($93EB), it is 0, and on the rest the page takes the height
-// of the nearest cell that has one, so that a river's zone lies at the height of its banks.
+// ground cell gives, the cell's byte times 8. Special ground ($72 on) holds no height. On $7D,
+// which sets an actor's height to 0 ($93EB), and on the swamp's $7C, where an actor at height 8
+// or more keeps falling ($9144), it is 0; on the rest the page takes the height of the nearest
+// cell that has one, so that a river's zone lies at the height of its banks.
 function wtssRoutes(D, ground) {
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const Z = b64(D.zones), R = b64(D.routes), P = b64(D.points), REC = b64(D.records);
@@ -223,7 +224,7 @@ function wtssRoutes(D, ground) {
   }
   function place(area, a, d) {
     const g = grounds[area] || (grounds[area] = ground.ground(area));
-    const c = ground.cell(g, 4 * a, 4 * d), h = c < 0x72 ? 8 * c : c === 0x7C ? 0 : nearest(g, 4 * a, 4 * d);
+    const c = ground.cell(g, 4 * a, 4 * d), h = c < 0x72 ? 8 * c : c === 0x7C || c === 0x7D ? 0 : nearest(g, 4 * a, 4 * d);
     return Object.assign(ground.project(4 * a, 4 * d, h), { cell: c, height: h });
   }
   return { zones, routes, records, zoneAt, place };
