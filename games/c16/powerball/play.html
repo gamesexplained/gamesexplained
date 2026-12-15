@@ -1,0 +1,1947 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+h3{font-size:19px;margin:22px 0 8px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+/* the game */
+.pl-first{padding-top:22px}
+.pl-plate{padding:18px}
+.pl-screen{position:relative;background:#000;border-radius:6px;overflow:hidden;outline:none;cursor:pointer;line-height:0}
+.pl-screen:focus-visible,.pl-screen.pl-focus{box-shadow:0 0 0 3px var(--accent)}
+.pl-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.pl-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:14px;line-height:1.4;text-align:center;padding:20px}
+.pl-over[hidden]{display:none}
+.pl-over button{font-size:16px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pl-bar button,.pl-over button{font-size:14px;padding:7px 12px}
+.pl-bar .pl-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.pl-status{font-family:var(--fm);font-size:12px;color:var(--ink-mute);margin-left:auto}
+.pl-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.pl-keys li{margin:0}
+.pl-keys .pl-keys-tap{display:none}
+.pl-keys.pc-keys-touch .pl-keys-tap{display:list-item}
+.pl-keys.pc-keys-touch .pl-keys-pad{display:none}
+.pl-levels{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
+.pl-levels span{font-size:14px;color:var(--ink-soft);margin-right:4px}
+.pl-levels button{font-size:13px;padding:6px 10px}
+.pl-levels button[data-skip]{margin-left:8px}
+section table{margin:6px 0 18px}
+.pl-list{margin:0 0 14px;padding-left:20px}
+.pl-list li{margin:0 0 6px}
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Play the whole game in your browser: all nine levels, the place near the end where the ball cannot get through, and the broken level the game builds after it.</p>
+</header>
+<main class="wrap">
+<section class="pl-first" id="game">
+  <div class="plate pl-plate">
+    <div class="pl-screen" id="pl-screen" tabindex="0" aria-label="The game's screen. Click it, then play with the keyboard.">
+      <canvas id="pl-cv" width="384" height="272" role="img" aria-label="The Commodore 16 screen of Powerball"></canvas>
+      <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's bytes…</span></div>
+    </div>
+    <div class="pl-bar" id="pl-bar">
+      <span class="pl-sep" aria-hidden="true"></span>
+      <button type="button" data-cheat="balls" aria-pressed="false" title="Plus/4 World's poke: an RTS at the start of the routine that takes a spare ball">Unlimited balls</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+      <span class="pl-status" id="pl-status" aria-live="polite"></span>
+    </div>
+    <div class="pl-levels" id="pl-levels" aria-label="Start a game at a level">
+      <span>Start a game at level</span>
+      <button type="button" data-level="1">1</button>
+      <button type="button" data-level="2">2</button>
+      <button type="button" data-level="3">3</button>
+      <button type="button" data-level="4">4</button>
+      <button type="button" data-level="5">5</button>
+      <button type="button" data-level="6">6</button>
+      <button type="button" data-level="7">7</button>
+      <button type="button" data-level="8">8</button>
+      <button type="button" data-level="9">9</button>
+      <button type="button" data-skip>Skip to the tunnel</button>
+    </div>
+    <div id="pl-keyset">
+    <ul class="pl-keys" id="pl-keys">
+      <li class="pl-keys-tap">Tap a key in this list to press it in the game.</li>
+      <li class="pl-keys-pad"><kbd>←</kbd> <kbd>→</kbd> steer the ball as it bounces</li>
+      <li class="pl-keys-pad"><kbd>Space</kbd> held makes the bounces higher</li>
+      <li><kbd data-key="P">P</kbd> is the game's SPACE: it pauses, and fire goes on</li>
+      <li><kbd data-key="Esc">Esc</kbd> starts a new game</li>
+      <li>At GAME OVER, fire starts a new game and <kbd>↓</kbd> carries on where the game ended</li>
+      <li>At GAME OVER, <kbd data-key="cheat">3 W A E</kbd> held together turn on the game's own cheat</li>
+    </ul>
+    </div>
+    <p class="cap">The page runs the port, the game's code written again in JavaScript, and draws the screen from the port's memory as TED, the C16's video chip, would draw it, line by line: the panel above, the play area in the middle and the score and the timer below. The arrows and Space are a joystick in port 2. <b>Start a game at level</b> starts the map at the level chosen: the page changes the four bytes where the game's code keeps the start of the map. <b>Skip to the tunnel</b> starts level 9 and plays it in a moment to the tunnel at its end, with a recorded stick and no ball lost, then hands the stick to you, with the time that run leaves. The ball cannot get into the tunnel under the lowest step (<a href="discoveries.html#gap">Discoveries</a> says why). <b>Unlimited balls</b> is Plus/4 World's poke for the game: the page makes it in the game's memory, as a machine-code monitor, a tool for changing memory, would make it.</p>
+  </div>
+</section>
+<section id="differences">
+  <p class="fig">01 · Differences</p>
+  <h2 class="t">What differs from a Commodore 16</h2>
+  <ul class="pl-list">
+    <li><b>The loading.</b> There is none: the page starts where the tape's loader hands over, at <code>start_game</code>, which sets the machine up, scrolls the first level in and drops the ball. A few bytes the loader leaves in memory, and that the game reads before it sets them, are added to the game's memory as the C16 holds them then. One of them is a counter that the timer starts from, so the first second the timer counts lasts 76 frames, not 48, as on the C16.</li>
+    <li><b>The KERNAL.</b> The KERNAL is the program built into the C16's ROM. TED's raster interrupt stops the game when the beam reaches a chosen line of the picture, and it goes through the KERNAL first. The KERNAL saves the processor's registers and jumps to the address held at <code>$0314</code>, the game's handler, <code>irq_handler</code>. The handler puts the registers back and returns by itself. The page does not carry the ROM. It calls the game's handler itself, and adds to its clock the cycles the ROM's code takes on the way in.</li>
+    <li><b>The BASIC ROM.</b> Once the map has run past its last level, the game takes its tiles from addresses inside the C16's BASIC ROM. The page carries the nine bytes it reads there, from BASIC 3.5 (ROM 318006-01, addresses <code data-nolink>$A514</code> to <code data-nolink>$A51C</code>), and no other byte of a ROM.</li>
+    <li><b>The screen.</b> TED reads the screen's memory as its beam meets it. The page keeps a copy of the memory as each row of characters began, and TED's registers line by line, with each write taking effect on the line after the one it was made on. It draws the frame from those. The game's raster interrupt changes the screen twice a frame: to the play area, with its scroll and colours, on line 57, and to the panel on line 153. The port makes those writes as its interrupt is taken, and the page puts each on the line where the game's own lands, from the cycles the game takes to reach it.</li>
+    <li><b>The interrupt.</b> On the C16 the raster interrupt can come between any two instructions. On the page it comes between the port's steps: at each call <code>main_loop</code> makes, and at each turn of a loop that waits for the interrupt. The ball's moves, the scroll and the sound all run inside the interrupt, as they do on the C16, so they keep their place in the frame.</li>
+    <li><b>The landing place.</b> When a new ball finds no floor to land on in its search along the screen, it lands in a column the game takes from TED's timer. The page reads that timer from its own clock, at about the point where the game's code reads it, so the column is one a C16 could give on some run, never the one a particular run gave.</li>
+    <li><b>The sound.</b> The game's writes to TED's sound registers, the bounces, the beeps, the jingle and the noises, go to the site's model of TED's two voices, each write at the place in the frame where the page's clock made it.</li>
+    <li><b>The levels.</b> The game always starts at level 1. <b>Start a game at level</b> changes the four bytes where the game's code keeps the start of the map, before the game starts. The game then plays from there exactly as from level 1, with a score of 0 and four spare balls. <b>Skip to the tunnel</b> does the same for level 9, then plays the level as fast as the page can, with the stick taken from a recording made on the game's own code, until the ball reaches the tunnel at the level's end. The score, the time and the four spare balls are what that minute of play left.</li>
+    <li><b>The keys.</b> The arrows and Space are the joystick in port 2. The C16's SPACE, which pauses, is P, so that Space can be the fire button. Esc is ESC, and 3, W, A and E are the C16's own keys. On a C16 the keys 1, CLR/HOME, CTRL, 2 and RUN/STOP also steer the ball, since the game reads the joystick with that row of the keyboard still selected; the page leaves them out.</li>
+  </ul>
+</section>
+</main>
+<script src="../../lib/c16.js"></script>
+<script src="../../lib/ted-sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/play-controls.js"></script>
+<script>
+/* port/src/core.js */
+// Powerball's port: P, the game's routines on the game's memory. Each group of routines is a file
+// of its own that adds its functions to P (PowerGroups); this makes P and installs them.
+//
+// The conventions every routine keeps:
+// - P.M is the game's memory, the C16's 16 KB at $0000-$3FFF of a Uint8Array(65536), read and
+//   written at the game's addresses: the play screen ($0800 colours, $0C00 characters), the ball's,
+//   the missile's and the meanie's pictures in page 3, the characters the game redraws, the panel's
+//   digits, and the operands the game changes as it runs (the map reader's at $1112, the four band
+//   reads' at $1178, the sound routines' JSRs at $10DE, $10EE, $11A3 and $11B2), which the port
+//   reads where the game's code has them. So do the operands the cheats in cheats.md change:
+//   the level the map starts at ($2C61-$2C6E), the time a ball starts with ($2EE3), and the RTS at
+//   lose_life ($21AD).
+// - P.io is TED and the keyboard: read(a) and write(a, v) for $FD30 and $FF00-$FF3F, irqByte(a),
+//   sei() and cli() (kit/c16/lockstep.js lists them). A DEC of $FF11 reads it and writes the old
+//   value back before the new one, as the 7501 does: P.rmw.
+// - A routine is P.<its listing label>(r): r holds the registers it is entered with ({ a, x, y }),
+//   and it returns the registers and flags its callers read ({ a, y, n, z }).
+// - A routine that waits, or calls one that does, is a generator, called with yield*: it yields
+//   P.POLL at each turn of a loop that polls a byte the interrupt changes, and { cp: a } at the
+//   checkpoints test/lockstep.js lists, as kit/c16/lockstep.js describes. P.GEN lists them.
+// - The game moves between its stages with JMPs: new_game runs into start_level, the main loop
+//   jumps to ball_lost, game_over jumps to new_game or continue_game. The port's stage routines
+//   return the name of the stage the game goes to next instead, and program runs it, so a long
+//   game does not grow the port's stack.
+// - Bytes the interrupt writes that the main program reads are read there through B(a),
+//   P.irqByte: on the page that is M[a]; in the lockstep it is what the game's code read there
+//   (P.IRQ_BYTES). Every read the main program makes of them goes through it, in the game's order.
+// - A read through a pointer the game builds from its data (a block's tile, the map) goes through
+//   P.rd, which sees what the 7501 sees there: the RAM repeated every 16 KB below $8000, and from
+//   $8000 the BASIC and KERNAL ROMs, of which the port keeps only the bytes the game reads after
+//   the map's last level (ROM_BYTES, below).
+// - N would count the work inside routines whose length varies, for the page's pacing
+//   (runtime.js); every routine here does the same work at each call, so the calls are enough.
+(function (root) {
+'use strict';
+const G = root.PowerGroups = root.PowerGroups || {};
+const POLL = Object.freeze({ poll: true });
+
+// The game's zero page, page 3 and tables, by the listing's names.
+const Z = Object.freeze({
+  joy_dx: 0x02, joy_dy: 0x03, joy_fire: 0x04, key_esc: 0x05, key_space: 0x06, scroll_request: 0x07, fine_scroll: 0x08,
+  tile_byte_index: 0x09, temp_ptr: 0x0A, cell_ptr: 0x0C, events_ptr: 0x0E, top_split_flag: 0x10, frame_flag: 0x11,
+  ball_col: 0x12, ball_row: 0x13, play_state: 0x14, ball_x_shift: 0x15, ball_y_shift: 0x16, freeze_request: 0x17,
+  start_request: 0x18, voice1_effect: 0x19, voice2_effect: 0x1A, ball_dy: 0x1B, ball_dx: 0x1C, step_count: 0x1D,
+  shape_ptr: 0x1E, ball_char_ptr: 0x20, voice1_pitch: 0x22, voice2_count: 0x23, noise_step: 0x24, fall_gravity: 0x25,
+  death_flag: 0x26, chalice_flag: 0x27, ball_screen_ptr: 0x28, gravity_tick: 0x2A, big_bounce: 0x2B, repeat_count: 0x2C,
+  lives: 0x2D, level_cols: 0x2E, riser_col: 0x2F, riser_row: 0x30, riser_line: 0x31, sinker_col: 0x32, sinker_row: 0x33,
+  sinker_line: 0x34, riser_on: 0x35, sinker_on: 0x36, mask_temp: 0x37, object_col: 0x38, object_row: 0x39,
+  object_cell_ptr: 0x3A, faller_col: 0x3C, faller_row: 0x3D, faller_line: 0x3E, faller_on: 0x3F, missile_on: 0x40,
+  missile_col: 0x41, missile_row: 0x42, missile_shift: 0x43, missile_new: 0x44, object_char: 0x45, object_gfx_ptr: 0x46,
+  object_bg_ptr: 0x48, object_char_ptr: 0x4A, object_mask_temp: 0x4C, meanie_on: 0x4D, meanie_col: 0x4E, meanie_row: 0x4F,
+  meanie_shift: 0x50, meanie_drop_line: 0x51, meanie_falling: 0x52, meanie_new: 0x53, timer_frames: 0x54,
+  chalice_taken: 0x55, score_frames: 0x56, landing_ptr: 0x58, cheat_on: 0x6A,
+});
+const T = Object.freeze({
+  ball_shape: 0x0333, ball_under: 0x037B, missile_shape: 0x0384, missile_under: 0x03A4, meanie_shape: 0x03A8,
+  meanie_under: 0x03F0, vector: 0x0314, play_colours: 0x0800, play_screen: 0x0C00, saved_play_area: 0x05F5,
+  map_read_ptr: 0x1112, band_tile: [0x1178, 0x117E, 0x1184, 0x118A], band_operand_lo: 0x11C6, tile_ptr_lo: 0x11CA,
+  tile_ptr_hi: 0x1202, band_row_offsets: 0x123A, ball_bitmap: 0x1471, jingle_notes: 0x1650, jingle_lengths: 0x1656,
+  sound_table_base: 0x11B4, game_over_block_char: 0x18D0, riser_chars: 0x1AB0, sinker_chars: 0x1AC0,
+  faller_chars: 0x1BA0, ball_cell_offsets: 0x2091, score_digits: 0x2772, life_icons_top: 0x277E, timer_digits: 0x2791,
+  timer_tens: 0x2792, timer_units: 0x2793, life_icons_bottom: 0x27A6, platform_gfx: 0x227F, faller_gfx: 0x27E8,
+  missile_gfx: 0x294C, meanie_gfx: 0x2991, cells_below_meanie: 0x2B5D, row_addr_hi: 0x2399, row_addr_lo: 0x23B0,
+  right_side_cells: 0x1799, left_side_cells: 0x179C, game_over_letters: 0x2D0F, explosion_gfx: 0x2F9A,
+  map_start: 0x2C60, full_time: 0x2EE3, lose_life: 0x21AD,
+});
+
+// The routines that are generators: those whose code can reach a wait, a poll or a checkpoint.
+const GEN = new Set(['program', 'start_game', 'new_game', 'start_level', 'resume_play', 'main_loop', 'ball_lost',
+  'restart_ball', 'game_over', 'continue_game', 'pause_and_clear_edges', 'check_pause', 'scroll_in_screen',
+  'start_ball_for_level', 'reset_ball_for_level', 'reset_ball', 'start_play', 'restart_ball_with_time',
+  'prepare_landing_search', 'lose_ball', 'play_noise_and_wait', 'level_bonus', 'shift_map_one_char',
+  'save_play_area_show_game_over']);
+// Bytes the interrupt writes that the main program reads.
+const IRQ_BYTES = [Z.joy_dx, Z.joy_dy, Z.joy_fire, Z.key_esc, Z.key_space, Z.scroll_request, Z.top_split_flag,
+  Z.frame_flag, Z.freeze_request, Z.start_request, Z.voice1_effect, Z.voice2_effect, Z.death_flag, Z.level_cols];
+
+// The bytes of the BASIC ROM that the game reads once the map has run past its last level: block
+// 255, which the events then read as a map give again and again, has its tile at $A514 (its
+// pointer is made of $12C9 and $1301, bytes of the game's code), and the nine bytes there are
+// drawn as its column. From BASIC 3.5, ROM 318006-01, as plus4emu 1.2.11 has it (p4_basic.rom,
+// offset $2514). The game reads no other byte of a ROM in the lockstep's sessions
+// (test/lockstep.js).
+const ROM_BYTES = Object.freeze({ 0xA514: 0x79, 0xA515: 0xA8, 0xA516: 0xA5, 0xA517: 0x85, 0xA518: 0x62,
+  0xA519: 0xE8, 0xA51A: 0xB0, 0xA51B: 0x04, 0xA51C: 0x10 });
+// The bytes of RAM below the game that the loader leaves and the game reads before writing them,
+// as plus4emu has them at the hand-over: voice1_pitch, which the first beep plays before
+// level_bonus has set it; gravity_tick and big_bounce, read at the first bounce; timer_frames and
+// score_frames, counted down from the first pass. So the first unit of the timer is 76 frames
+// long, not 48, and the first point comes after 256 frames.
+const LOADER_RAM = Object.freeze([[0x22, [0x03]], [0x2A, [0x00, 0x01]], [0x54, [0x4C]], [0x56, [0x00]]]);
+// TED's registers $FF00-$FF1F as the loader leaves them at the hand-over, read in plus4emu: the
+// game sets only some of them, and keeps the rest (the display's $FF06, the timers).
+const LOADER_TED = Object.freeze([0xCF, 0x11, 0x71, 0x9E, 0xFA, 0x18, 0x1B, 0x08, 0xFF, 0x7D, 0xA2, 0xA1, 0xFC, 0x00,
+  0x00, 0x00, 0x7C, 0x00, 0xC4, 0xD1, 0x0F, 0x81, 0xDB, 0xF5, 0xF7, 0x80, 0xFD, 0xE0, 0xFE, 0x64, 0xC8, 0xE0]);
+
+function makePort(M, io, opts = {}) {
+  const P = { M, Z, T, POLL, GEN, IRQ_BYTES };
+  // P.io is one object for good, so that a routine may keep it: giving P a new set of chips (the
+  // lockstep does) replaces its members
+  const IO = Object.assign({}, io);
+  Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
+    set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
+  P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
+  P.rmw = (a, f) => { const v = IO.read(a); IO.write(a, v); const w = f(v) & 0xFF; IO.write(a, w); return w; };
+  // what the 7501 reads at a: the RAM below $8000, repeated; the ROMs above, as far as kept; the
+  // chips at $FD00-$FF3F
+  P.rd = a => {
+    a &= 0xFFFF;
+    if (a < 0x8000) return M[a & 0x3FFF];
+    if (a >= 0xFD00 && a < 0xFF40) return IO.read(a);
+    const v = ROM_BYTES[a];
+    return v === undefined ? 0 : v;
+  };
+  // the address a pointer in zero page at z gives with Y added, as (z),y gives it
+  P.ind = (z, y) => ((M[z] | M[(z + 1) & 0xFF] << 8) + y) & 0xFFFF;
+  // a write through a pointer: the RAM it reaches
+  P.wr = (a, v) => {
+    a &= 0xFFFF;
+    if ((a >= 0xFF00 && a < 0xFF40) || a === 0xFD30) IO.write(a, v & 0xFF);
+    else if (a < 0xFD00 || a >= 0xFF40) M[a & 0x3FFF] = v & 0xFF;
+  };
+  P.N = {};
+  for (const name of Object.keys(G)) G[name](P);
+  return P;
+}
+root.PowerPort = { makePort, POLL, GEN, IRQ_BYTES, ROM_BYTES, LOADER_RAM, LOADER_TED, Z, T };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-irq.js */
+// The raster interrupt and what it runs. irq_handler takes turns between line 57 (the top split:
+// the play screen, its scroll and colours, then the sound and the controls) and line 153 (the
+// bottom split: the panel, then the ball's whole frame, move_ball, with the scroll of the play
+// area and the new column drawn from the map, which starts the moving objects).
+(function (root) {
+'use strict';
+(root.PowerGroups = root.PowerGroups || {}).irq = function (P) {
+const M = P.M, io = P.io, Z = P.Z, T = P.T, N = P.N;
+const ind = P.ind, rd = P.rd, wr = P.wr;
+
+// The interrupt (irq_handler, $1244), reached through the KERNAL's way in through $0314.
+P.irq_handler = function () {
+  io.write(0xFF09, io.read(0xFF09));
+  if (io.read(0xFF0B) >= 0x80) { P.irq_bottom_split(); return; }
+  io.write(0xFF15, 0x80);
+  P.set_screen_and_mode({ a: M[Z.fine_scroll] | 0x90, y: 0x0F });
+  io.write(0xFF16, 0xD2);
+  io.write(0xFF17, 0xF7);
+  M[Z.top_split_flag] = 0x01;
+  P.run_sound_effects();
+  io.write(0xFF0B, 0x99);
+};
+
+// The bottom split (irq_bottom_split, $1280): the panel, then the ball's frame.
+P.irq_bottom_split = function () {
+  io.write(0xFF16, 0xC6);
+  io.write(0xFF17, 0x86);
+  P.set_screen_and_mode({ a: 0x98, y: 0x27 });
+  io.write(0xFF15, 0xA6);
+  M[Z.frame_flag] = 0x01;
+  P.move_ball();
+  io.write(0xFF0B, 0x39);
+};
+
+P.set_screen_and_mode = function (r) { io.write(0xFF14, r.y); io.write(0xFF07, r.a); };
+
+// The controls: port 2's stick, ESC and SPACE (read_controls, $1010).
+P.read_controls = function () {
+  io.write(0xFF08, 0xFD);
+  const a = io.read(0xFF08);
+  let x = 0, y = 0;
+  if (!(a & 1)) y--;
+  if (!(a & 2)) y++;
+  if (!(a & 4)) x--;
+  if (!(a & 8)) x++;
+  M[Z.joy_dx] = x & 0xFF;
+  M[Z.joy_dy] = y & 0xFF;
+  M[Z.joy_fire] = ((a >> 4) & 0x08) ^ 0x08;
+  M[Z.key_esc] = P.read_key_column_4({ a: 0xBF }).a;
+  M[Z.key_space] = P.read_key_column_4({ a: 0x7F }).a;
+};
+
+P.read_key_column_4 = function (r) {
+  io.write(0xFD30, r.a);
+  io.write(0xFF08, r.a);
+  return { a: (io.read(0xFF08) & 0x10) ^ 0x10 };
+};
+
+// The two voices' effects, through the JSRs whose low bytes the game writes from its table.
+const SOUND = { 0x15C1: 'bounce_sound_frame', 0x15E2: 'beep_sound_frame', 0x161F: 'jingle_frame',
+  0x165C: 'noise_sweep_frame', 0x159A: 'start_bounce_sound', 0x15B1: 'start_beep', 0x15ED: 'start_jingle',
+  0x15FF: 'start_noise_sweep' };
+function jsr(op) {
+  const a = M[op] | M[op + 1] << 8, name = SOUND[a];
+  if (!name) throw new Error('a JSR to $' + a.toString(16).toUpperCase() + ', which the port has no routine for');
+  P[name]();
+}
+P.run_sound_effects = function () {
+  P.read_controls();
+  let e = M[Z.voice1_effect];
+  if (e) {
+    if (e & 0x80) P.start_voice1_effect({ a: e });
+    else { M[0x10DE] = M[T.sound_table_base + e]; jsr(0x10DE); }
+  }
+  e = M[Z.voice2_effect];
+  if (!e) return;
+  if (e & 0x80) { P.start_voice2_effect({ a: e }); return; }
+  M[0x10EE] = M[0x11B6 + e];
+  jsr(0x10EE);
+};
+P.start_voice1_effect = function (r) {
+  const x = r.a & 3;
+  M[Z.voice1_effect] = x;
+  M[0x11A3] = M[0x11B8 + x];
+  jsr(0x11A3);
+};
+P.start_voice2_effect = function (r) {
+  const x = r.a & 3;
+  M[Z.voice2_effect] = x;
+  M[0x11B2] = M[0x11BA + x];
+  jsr(0x11B2);
+};
+P.start_bounce_sound = function () {
+  io.write(0xFF12, 0xC0);
+  io.write(0xFF0E, 0x00);
+  P.add_sound_bits({ a: 0x1F });
+};
+P.add_sound_bits = function (r) { io.write(0xFF11, r.a | io.read(0xFF11)); };
+P.start_beep = function () {
+  io.write(0xFF12, 0xC3);
+  io.write(0xFF0E, M[Z.voice1_pitch]);
+  P.add_sound_bits({ a: 0x1F });
+};
+P.bounce_sound_frame = function () {
+  io.write(0xFF0E, (io.read(0xFF0E) + 7) & 0xFF);
+  if (!(io.read(0xFF11) & 0x0F)) { P.stop_voice1(); return; }
+  P.rmw(0xFF11, v => v - 1);
+};
+P.stop_voice1 = function () {
+  M[Z.voice1_effect] = 0;
+  io.write(0xFF11, io.read(0xFF11) & 0xEF);
+};
+P.beep_sound_frame = function () {
+  if (!(io.read(0xFF11) & 0x0F)) { P.stop_voice1(); return; }
+  P.rmw(0xFF11, v => v - 1);
+};
+P.start_jingle = function () {
+  M[Z.voice2_count] = 0xFF;
+  io.write(0xFF10, 0x7F);
+  io.write(0xFF0F, 0x42);
+  P.voice2_square_on();
+};
+P.start_noise_sweep = function () {
+  M[Z.voice2_count] = M[Z.noise_step];
+  io.write(0xFF0F, 0xF3);
+  io.write(0xFF10, 0xF3);
+  io.write(0xFF11, (0x4F | io.read(0xFF11)) & 0x5F);
+};
+P.voice2_square_on = function () { io.write(0xFF11, io.read(0xFF11) | 0x2F); };
+P.jingle_frame = function () {
+  if (io.read(0xFF11) & 0x0F) { P.rmw(0xFF11, v => v - 1); return; }
+  const c = M[Z.voice2_count] = (M[Z.voice2_count] + 1) & 0xFF;
+  if (c >= 6) { P.stop_voice2(); return; }
+  io.write(0xFF0F, M[T.jingle_notes + c]);
+  io.write(0xFF11, io.read(0xFF11) | M[T.jingle_lengths + c]);
+};
+P.stop_voice2 = function () {
+  M[Z.voice2_effect] = 0;
+  io.write(0xFF11, io.read(0xFF11) & 0x1F);
+};
+P.noise_sweep_frame = function () {
+  if (!(io.read(0xFF11) & 0x0F)) { P.stop_voice2(); return; }
+  P.rmw(0xFF11, v => v - 1);
+  io.write(0xFF0F, (io.read(0xFF0F) - M[Z.voice2_count]) & 0xFF);
+  M[Z.voice2_count] = (M[Z.voice2_count] - M[Z.noise_step]) & 0xFF;
+};
+
+// The ball's frame (move_ball, $14B9).
+P.move_ball = function () {
+  if (!(M[Z.play_state] & 0x80)) P.restore_ball_background();
+  if (M[Z.freeze_request]) P.freeze_play();
+  P.apply_scroll();
+  M[Z.scroll_request] = 0;
+  if (!(M[Z.play_state] & 0x80)) {
+    M[Z.step_count] = M[Z.ball_dx];
+    while (M[Z.step_count]) {
+      if (M[Z.step_count] & 0x80) { P.move_ball_left_shift(); M[Z.step_count] = (M[Z.step_count] + 1) & 0xFF; }
+      else { P.move_ball_right_shift(); M[Z.step_count]--; }
+    }
+    M[Z.step_count] = M[Z.ball_dy];
+    while (M[Z.step_count]) {
+      if (M[Z.step_count] & 0x80) { P.move_ball_up_line(); M[Z.step_count] = (M[Z.step_count] + 1) & 0xFF; }
+      else { P.move_ball_down_line(); M[Z.step_count]--; }
+    }
+  }
+  P.scroll_ball_with_screen();
+};
+
+P.freeze_play = function () { M[Z.play_state] = 0x80; M[Z.freeze_request] = 0; };
+
+// Puts back the nine characters under the ball (restore_ball_background, $12D2).
+P.restore_ball_background = function () {
+  if (M[Z.play_state] & 0x80) return;
+  const r = P.load_ball_position();
+  P.row_cell_ptr({ a: r.a, y: r.y });
+  for (let x = 8; x >= 0; x--) {
+    const c = P.check_char_under_ball({ a: M[T.ball_under + x], x });
+    wr(ind(Z.cell_ptr, c.y), c.a);
+  }
+};
+P.load_ball_position = function () { return { a: M[Z.ball_col], y: M[Z.ball_row] }; };
+P.row_cell_ptr = function (r) {
+  const s = r.a + M[T.row_addr_lo + r.y];
+  M[Z.cell_ptr] = s & 0xFF;
+  M[Z.cell_ptr + 1] = (M[T.row_addr_hi + r.y] + (s >> 8)) & 0xFF;
+};
+P.check_char_under_ball = function (r) {
+  const y = M[T.ball_cell_offsets + r.x], a = r.a;
+  if (a < 0x56) return { a, y };
+  if (a < 0x5A) return { a: 0x20, y };
+  if (a < 0x74 || a >= 0x84) return { a, y };
+  M[Z.death_flag] = 0x80;
+  return { a: 0x20, y };
+};
+
+// The scroll (apply_scroll, $1053): two multicolour pixels a frame, and a character's worth moves
+// the play area's twelve rows one place left and draws the new column.
+const ROWS = [0x0D18, 0x0D40, 0x0D68, 0x0D90, 0x0DB8, 0x0DE0, 0x0E08, 0x0E30, 0x0E58, 0x0E80, 0x0EA8];
+P.apply_scroll = function () {
+  const y = (M[Z.fine_scroll] + M[Z.scroll_request]) & 0xFF;
+  M[Z.fine_scroll] = y & 0x07;
+  if (!(y & 0x08)) return;
+  for (let x = 0; x < 0x27; x++) {
+    for (const b of ROWS) M[b + x] = M[b + x + 1];
+    P.shift_row_18({ x });
+  }
+  M[Z.level_cols] = (M[Z.level_cols] + 1) & 0xFF;
+  P.draw_new_column();
+};
+P.shift_row_18 = function (r) { M[0x0ED0 + r.x] = M[0x0ED1 + r.x]; };
+
+// The new column at the right edge (draw_new_column, $10FC): every third call a new block column
+// from the map, its four blocks' tiles put into the four band reads' operands, and its event.
+P.draw_new_column = function () {
+  if (M[Z.tile_byte_index] === 0x09) {
+    M[Z.tile_byte_index] = 0;
+    M[Z.temp_ptr + 1] = 0x11;
+    for (let x = 0; x < 4; x++) {
+      M[Z.temp_ptr] = M[T.band_operand_lo + x];
+      const blk = rd((M[T.map_read_ptr] | M[T.map_read_ptr + 1] << 8) + x);
+      M[Z.cell_ptr] = x;
+      wr(ind(Z.temp_ptr, 0), M[T.tile_ptr_lo + blk]);
+      wr(ind(Z.temp_ptr, 1), M[T.tile_ptr_hi + blk]);
+    }
+    const lo = M[T.map_read_ptr] + 4;
+    M[T.map_read_ptr] = lo & 0xFF;
+    if (lo > 0xFF) M[T.map_read_ptr + 1] = (M[T.map_read_ptr + 1] + 1) & 0xFF;
+    let y = 0;
+    const ev = rd(ind(Z.events_ptr, 0));
+    if (!(ev & 0x80)) {
+      if (ev === 1) y = P.start_faller({ y }).y;
+      else if (ev === 2) P.start_missile();
+      else if (ev === 3) P.start_riser();
+      else if (ev === 4) P.start_sinker();
+      else y = P.start_meanie({ y }).y;
+    }
+    y++;
+    if (P.advance_events_ptr({ y }).c) M[Z.events_ptr + 1] = (M[Z.events_ptr + 1] + 1) & 0xFF;
+  }
+  P.draw_column_rows({ x: 2 });
+};
+P.draw_column_rows = function (r) {
+  let x = r.x;
+  do {
+    M[Z.cell_ptr] = x;
+    const y = M[T.band_row_offsets + x], i = M[Z.tile_byte_index];
+    const op = k => M[T.band_tile[k]] | M[T.band_tile[k] + 1] << 8;
+    M[0x0D3F + y] = rd(op(0) + i);
+    M[0x0DB7 + y] = rd(op(1) + i);
+    M[0x0E2F + y] = rd(op(2) + i);
+    M[0x0EA7 + y] = rd(op(3) + i);
+    M[Z.tile_byte_index] = (M[Z.tile_byte_index] + 1) & 0xFF;
+    x = M[Z.cell_ptr] - 1;
+  } while (x >= 0);
+};
+P.advance_events_ptr = function (r) { return P.add_to_events_ptr({ a: r.y }); };
+P.add_to_events_ptr = function (r) {
+  const s = r.a + M[Z.events_ptr];
+  M[Z.events_ptr] = s & 0xFF;
+  return { c: s > 0xFF };
+};
+
+// The events: each starts its object at the right of the screen.
+P.start_faller = function (r) {
+  const y = r.y + 1;
+  M[Z.faller_col] = (rd(ind(Z.events_ptr, y)) + M[Z.level_cols]) & 0xFF;
+  for (let x = 0x1F; x >= 0; x--) M[T.faller_chars + x] = M[T.faller_gfx + x];
+  M[Z.faller_row] = 0;
+  M[Z.faller_line] = 0;
+  M[Z.faller_on] = 1;
+  return { y };
+};
+P.start_missile = function () {
+  M[Z.missile_col] = (0x25 + M[Z.level_cols]) & 0xFF;
+  let row = M[Z.ball_row];
+  if (row < 0x04 || row >= 0x09) row = 0x07;
+  M[Z.missile_row] = row;
+  for (let x = 0x1F; x >= 0; x--) M[T.missile_shape + x] = M[T.missile_gfx + x];
+  M[Z.missile_shift] = 0;
+  M[Z.missile_on] = 1;
+  M[Z.missile_new] = 1;
+};
+P.start_riser = function () {
+  M[Z.riser_col] = P.object_start_column().a;
+  M[Z.riser_row] = 0x07;
+  M[Z.riser_line] = 0;
+  for (let x = 0x0F; x >= 0; x--) M[T.riser_chars + x] = M[T.platform_gfx + x];
+  M[Z.riser_on] = 1;
+};
+P.start_sinker = function () {
+  M[Z.sinker_col] = P.object_start_column().a;
+  M[Z.sinker_row] = 0x07;
+  M[Z.sinker_line] = 0;
+  for (let x = 0x0F; x >= 0; x--) M[T.sinker_chars + x] = M[T.platform_gfx + x];
+  M[Z.sinker_on] = 1;
+};
+P.object_start_column = function () { return { a: (M[Z.level_cols] + 0x25) & 0xFF }; };
+P.start_meanie = function (r) {
+  M[Z.meanie_col] = (M[Z.level_cols] + 0x25) & 0xFF;
+  const y = r.y + 1;
+  M[Z.meanie_row] = rd(ind(Z.events_ptr, y));
+  M[Z.meanie_shift] = 0;
+  M[Z.meanie_drop_line] = 0;
+  M[Z.meanie_falling] = 0;
+  M[Z.meanie_on] = 1;
+  M[Z.meanie_new] = 1;
+  return { y };
+};
+
+// The ball's moves: a multicolour pixel left or right, a line up or down, in its picture of three
+// columns of 24 lines at ball_shape, and a character at a time in ball_col and ball_row.
+const S0 = T.ball_shape, S1 = T.ball_shape + 0x18, S2 = T.ball_shape + 0x30;
+P.move_ball_left_shift = function () {
+  if (M[Z.ball_x_shift] !== 0) { P.shift_ball_left_2bits(); return; }
+  if (M[Z.ball_col] < 0x02) return;
+  M[Z.ball_col]--;
+  for (let x = 0x17; x >= 0; x--) { M[S2 + x] = M[S1 + x]; M[S1 + x] = M[S0 + x]; M[S0 + x] = 0; }
+  P.shift_ball_left_2bits();
+  M[Z.ball_x_shift] = 0x03;
+};
+P.shift_ball_left_2bits = function () {
+  for (let k = 0; k < 2; k++) for (let x = 0x17; x >= 0; x--) {
+    const c2 = M[S2 + x] >> 7; M[S2 + x] = (M[S2 + x] << 1) & 0xFF;
+    const c1 = M[S1 + x] >> 7; M[S1 + x] = ((M[S1 + x] << 1) | c2) & 0xFF;
+    M[S0 + x] = ((M[S0 + x] << 1) | c1) & 0xFF;
+  }
+  M[Z.ball_x_shift] = (M[Z.ball_x_shift] - 1) & 0xFF;
+};
+P.move_ball_right_shift = function () {
+  if (M[Z.ball_col] >= 0x1B) { M[Z.scroll_request] = 0xFE; return; }
+  P.move_ball_right_in_place();
+};
+P.move_ball_right_in_place = function () {
+  if (M[Z.ball_x_shift] !== 0x04) { P.shift_ball_right_2bits(); return; }
+  M[Z.ball_col] = (M[Z.ball_col] + 1) & 0xFF;
+  for (let x = 0x17; x >= 0; x--) { M[S0 + x] = M[S1 + x]; M[S1 + x] = M[S2 + x]; M[S2 + x] = 0; }
+  P.shift_ball_right_2bits();
+  M[Z.ball_x_shift] = 0x01;
+};
+P.shift_ball_right_2bits = function () {
+  for (let k = 0; k < 2; k++) for (let x = 0x17; x >= 0; x--) {
+    const c0 = M[S0 + x] & 1; M[S0 + x] >>= 1;
+    const c1 = M[S1 + x] & 1; M[S1 + x] = (M[S1 + x] >> 1) | (c0 << 7);
+    M[S2 + x] = (M[S2 + x] >> 1) | (c1 << 7);
+  }
+  M[Z.ball_x_shift] = (M[Z.ball_x_shift] + 1) & 0xFF;
+};
+P.move_ball_up_line = function () {
+  if (M[Z.ball_y_shift] !== 0) {
+    M[Z.ball_y_shift]--;
+    for (let x = 0; x < 0x17; x++) { M[S0 + x] = M[S0 + 1 + x]; M[S1 + x] = M[S1 + 1 + x]; M[S2 + x] = M[S2 + 1 + x]; }
+    M[S0 + 0x17] = 0; M[S1 + 0x17] = 0; M[S2 + 0x17] = 0;
+    return;
+  }
+  if (M[Z.ball_row] < 0x02) return;
+  M[Z.ball_row]--;
+  for (let x = 0x0F; x >= 0; x--) { P.copy_ball_line({ x }); M[S1 + 7 + x] = M[S1 + x]; M[S2 + 7 + x] = M[S2 + x]; }
+  for (let x = 6; x >= 0; x--) { M[S0 + x] = 0; M[S1 + x] = 0; M[S2 + x] = 0; }
+  M[Z.ball_y_shift] = 0x07;
+};
+P.copy_ball_line = function (r) { M[S0 + 7 + r.x] = M[S0 + r.x]; };
+P.move_ball_down_line = function () {
+  if (M[Z.ball_y_shift] !== 0x07) {
+    M[Z.ball_y_shift]++;
+    for (let x = 0x16; x >= 0; x--) { M[S0 + 1 + x] = M[S0 + x]; M[S1 + 1 + x] = M[S1 + x]; M[S2 + 1 + x] = M[S2 + x]; }
+    M[S0] = 0; M[S1] = 0; M[S2] = 0;
+    return;
+  }
+  if (M[Z.ball_row] >= 0x0E) return;
+  M[Z.ball_row]++;
+  for (let x = 0; x < 0x17; x++) { M[S0 + x] = M[S0 + 7 + x]; M[S1 + x] = M[S1 + 7 + x]; M[S2 + x] = M[S2 + 7 + x]; }
+  let x = 0x17;
+  do { P.clear_ball_lines({ a: 0, x }); M[S2 + x] = 0; x--; } while (x >= 0x11);
+  P.check_landed_inside();
+  M[Z.ball_y_shift] = 0;
+};
+P.clear_ball_lines = function (r) { M[S0 + r.x] = r.a; M[S1 + r.x] = r.a; };
+// The ball has come down a row inside something solid (check_landed_inside, $3F57): it bounces.
+P.check_landed_inside = function () {
+  P.row_cell_ptr({ a: M[Z.ball_col], y: M[Z.ball_row] });
+  for (let y = 0x50; y < 0x53; y++) {
+    const v = rd(ind(Z.cell_ptr, y));
+    if (v >= 0x50 && v < 0x61) {
+      M[Z.ball_dy] = ((M[Z.ball_dy] ^ 0xFF) + 1) & 0xFF;
+      M[Z.ball_dx] = M[Z.joy_dx];
+      M[Z.fall_gravity] = 0;
+      M[Z.gravity_tick] = 0;
+      M[Z.voice1_effect] = 0x81;
+      return;
+    }
+  }
+};
+
+// The ball kept where it was while the play area scrolls under it (scroll_ball_with_screen, $1507),
+// then the start of play when the main program has asked for it, and the ball drawn.
+P.scroll_ball_with_screen = function () {
+  if (M[Z.scroll_request] && P.ball_right_for_scroll().a === 0x06) M[Z.ball_col]--;
+  P.handle_start_request();
+};
+P.ball_right_for_scroll = function () { P.move_ball_right_in_place(); return { a: M[Z.fine_scroll] }; };
+P.handle_start_request = function () {
+  if (M[Z.start_request]) { M[Z.start_request] = 0; M[Z.play_state] = 0; }
+  if (!(M[Z.play_state] & 0x80)) P.draw_ball();
+};
+
+// The ball drawn as nine characters, $47 to $4F (draw_ball, $1522): each the character under it
+// with the ball's pixels and an edge round them cut out, and the ball's pixels put in.
+P.draw_ball = function () {
+  M[Z.step_count] = 0x47;
+  const row = M[Z.ball_row];
+  const s = M[Z.ball_col] + M[T.row_addr_lo + row];
+  M[Z.temp_ptr] = s & 0xFF;
+  M[Z.temp_ptr + 1] = (M[T.row_addr_hi + row] + (s >> 8)) & 0xFF;
+  M[Z.shape_ptr] = 0x33; M[Z.shape_ptr + 1] = 0x03;
+  M[Z.ball_char_ptr] = 0x38; M[Z.ball_char_ptr + 1] = 0x1A;
+  for (let x = 8; x >= 0; x--) {
+    const ch = rd(ind(Z.temp_ptr, M[T.ball_cell_offsets + x]));
+    M[T.ball_under + x] = ch;
+    const v = ch << 3;
+    M[Z.cell_ptr] = v & 0xFF;
+    M[Z.cell_ptr + 1] = ((v >> 8) + 0x18) & 0xFF;
+    for (let y = 7; y >= 0; y--) {
+      let a = rd(ind(Z.shape_ptr, y));
+      if (a === 0) a = rd(ind(Z.cell_ptr, y));
+      else a = ((P.ball_mask({ a, y }).a ^ 0xFF) & rd(ind(Z.cell_ptr, y))) | rd(ind(Z.shape_ptr, y));
+      wr(ind(Z.ball_char_ptr, y), a);
+    }
+    const t = M[Z.shape_ptr] + 8;
+    M[Z.shape_ptr] = t & 0xFF;
+    M[Z.ball_char_ptr] = (M[Z.ball_char_ptr] + 8 + (t >> 8)) & 0xFF;
+    wr(ind(Z.temp_ptr, M[T.ball_cell_offsets + x]), M[Z.step_count]);
+    M[Z.step_count] = (M[Z.step_count] + 1) & 0xFF;
+  }
+};
+P.ball_mask = function (r) {
+  const s = rd(ind(Z.shape_ptr, r.y));
+  M[Z.mask_temp] = ((r.a << 1) & 0xFF) | s;
+  return { a: (s >> 1) | s | M[Z.mask_temp] };
+};
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-main.js */
+// The main program: the start, the stages of a game (a new game, a level's start, the main loop,
+// a lost ball, the game over and the continue), and the routines the main loop calls once a
+// frame: the timer, the ball's bounce, the platforms, the falling drop, the missile, the meanie,
+// the chalice and the score.
+(function (root) {
+'use strict';
+(root.PowerGroups = root.PowerGroups || {}).main = function (P) {
+const M = P.M, io = P.io, Z = P.Z, T = P.T, POLL = P.POLL;
+const ind = P.ind, rd = P.rd, wr = P.wr, B = a => P.irqByte(a);
+
+// The program: start_game, then each stage the last one names.
+P.program = function* () {
+  let next = yield* P.start_game();
+  for (;;) next = yield* P[next]();
+};
+
+// The start (start_game, $1677), as the loader's JSR $1677 enters it.
+P.start_game = function* () {
+  M[Z.freeze_request] = 0; M[Z.start_request] = 0; M[Z.voice1_effect] = 0; M[Z.voice2_effect] = 0;
+  M[Z.scroll_request] = 0; M[Z.fine_scroll] = 0;
+  M[Z.play_state] = 0x80;
+  yield { cp: 0x1689 }; P.init_game_video();
+  yield { cp: 0x168C }; P.fill_play_colours();
+  return 'new_game';
+};
+P.init_game_video = function () { P.init_video_and_irq(); M[Z.cheat_on] = 0; };
+P.init_video_and_irq = function () {
+  io.sei();
+  M[Z.fine_scroll] = 0;
+  io.write(0xFF12, 0xC0);
+  io.write(0xFF13, 0x19);
+  io.write(0xFF19, 0x80);
+  io.write(0xFF0A, 0x02);
+  M[T.vector] = 0x44; M[T.vector + 1] = 0x12;
+  io.cli();
+};
+P.fill_play_colours = function () {
+  for (let x = 0; x < 0x100; x++) for (let p = 0; p < 4; p++) M[T.play_colours + 0x100 * p + x] = 0x3E;
+};
+
+// A new game (new_game, $2E3E), which runs on into start_level.
+P.new_game = function* () {
+  M[Z.freeze_request] = 0x80;
+  yield { cp: 0x2E42 }; P.start_map_at_level_1();
+  yield { cp: 0x2E45 }; P.clear_play_screen();
+  yield { cp: 0x2E48 }; P.reset_score_and_lives();
+  yield { cp: 0x2E4B }; P.reset_tile_reader();
+  return 'start_level';
+};
+// A level's start (start_level, $2E4E), which runs on into resume_play and the main loop.
+P.start_level = function* () {
+  yield { cp: 0x2E4E }; yield* P.scroll_in_screen();
+  M[Z.chalice_taken] = 0;
+  M[Z.death_flag] = 0;
+  M[Z.chalice_flag] = 0;
+  yield { cp: 0x2E5B }; P.clear_objects_add_time();
+  yield { cp: 0x2E5E }; yield* P.start_ball_for_level();
+  return 'resume_play';
+};
+P.resume_play = function* () {
+  M[Z.voice1_effect] = 0x82;
+  return yield* P.main_loop();
+};
+
+// The main loop (main_loop, $2E65), once a frame, after the interrupt has moved the ball.
+P.main_loop = function* () {
+  for (;;) {
+    yield { cp: 0x2E65 }; yield* P.pause_and_clear_edges();
+    yield { cp: 0x2E68 };
+    if (B(Z.key_esc)) return 'new_game';
+    while (!B(Z.frame_flag)) yield POLL;
+    M[Z.frame_flag] = 0;
+    yield { cp: 0x2E74 }; P.tick_timer();
+    yield { cp: 0x2E77 }; P.bounce_ball();
+    yield { cp: 0x2E7A }; P.move_platforms();
+    yield { cp: 0x2E7D }; P.move_faller();
+    yield { cp: 0x2E80 }; P.move_missile();
+    yield { cp: 0x2E83 }; P.move_meanie_if_any();
+    yield { cp: 0x2E86 }; P.check_map_end();
+    yield { cp: 0x2E89 }; P.check_chalice();
+    yield { cp: 0x2E8C }; P.cheat_and_score_tick();
+    if (B(Z.death_flag) & 0x80) return 'ball_lost';
+    if (B(Z.level_cols) < 0xF3) continue;
+    M[Z.freeze_request] = 0x80;
+    yield { cp: 0x2E9D }; yield* P.level_bonus();
+    return 'start_level';
+  }
+};
+
+// A lost ball (ball_lost, $2EA3).
+P.ball_lost = function* () {
+  yield { cp: 0x2EA3 };
+  if ((yield* P.lose_ball()).n) return 'game_over';
+  M[Z.freeze_request] = 0x80;
+  return 'restart_ball';
+};
+// The ball's restart (restart_ball, $2EAC) and the search for a place to land it
+// (find_landing_place, $2EB6), then resume_play.
+P.restart_ball = function* () {
+  M[Z.death_flag] = 0;
+  M[Z.chalice_flag] = 0;
+  yield { cp: 0x2EB2 }; yield* P.prepare_landing_search();
+  M[Z.landing_ptr + 1] = 0x0E;
+  M[Z.ball_col] = 0x06;
+  search: for (;;) {
+    let ok = true;
+    for (let y = 2; y >= 0; y--) if (!P.is_space_over_floor({ a: rd(ind(Z.landing_ptr, y)), y }).z) { ok = false; break; }
+    if (ok) break;
+    M[Z.ball_col] = (M[Z.ball_col] + 1) & 0xFF;
+    M[Z.landing_ptr] = (M[Z.landing_ptr] + 1) & 0xFF;
+    if (M[Z.ball_col] >= 0x23) {                         // landing_place_fallback
+      M[Z.ball_col] = (io.read(0xFF00) & 0x0F) | 0x01;
+      break search;
+    }
+  }
+  P.clear_gravity();
+  yield* P.restart_ball_with_time();
+  return 'resume_play';
+};
+P.is_space_over_floor = function (r) {
+  if (r.a !== 0x20) return { z: false };
+  return { z: rd(ind(Z.landing_ptr, (r.y + 0x28) & 0xFF)) === 0x55 };
+};
+P.prepare_landing_search = function* () {
+  M[Z.landing_ptr] = 0xAE;
+  while (B(Z.freeze_request)) yield POLL;
+};
+P.clear_gravity = function () { M[Z.fall_gravity] = 0; };
+P.restart_ball_with_time = function* () { yield* P.reset_ball(); P.refill_timer(); };
+P.refill_timer = function () { P.clear_timer(); P.add_full_time(); };
+
+// The game over (game_over, $2F2D): fire starts a new game, the stick down continues.
+P.game_over = function* () {
+  M[Z.freeze_request] = 0x80;
+  while (B(Z.freeze_request)) yield POLL;
+  yield { cp: 0x2F35 }; yield* P.shift_map_one_char();
+  for (;;) {
+    if (B(Z.joy_fire)) return 'new_game';
+    if (B(Z.joy_dy)) return 'continue_game';
+    while (!B(Z.frame_flag)) yield POLL;
+    M[Z.frame_flag] = 0;
+    yield { cp: 0x2F4E };
+    const y = P.check_cheat_keys().y;
+    for (let x = 0; x < 7; x++) M[T.game_over_block_char + x] = M[T.game_over_block_char + 1 + x];
+    M[T.game_over_block_char + 7] = y;
+  }
+};
+P.continue_game = function* () {
+  yield { cp: 0x2F6B }; P.reset_for_continue();
+  return 'restart_ball';
+};
+P.reset_for_continue = function () {
+  P.reset_score_and_lives();
+  for (let x = 0; x < 0x100; x++) { M[0x0D18 + x] = M[T.saved_play_area + x]; M[0x0E18 + x] = M[T.play_colours + x]; }
+};
+P.shift_map_one_char = function* () {
+  M[Z.scroll_request] = 0xF8;
+  while (B(Z.scroll_request)) yield POLL;
+  yield { cp: 0x3F90 }; yield* P.save_play_area_show_game_over();
+};
+P.save_play_area_show_game_over = function* () {
+  for (let x = 0; x < 0x100; x++) { M[T.saved_play_area + x] = M[0x0D18 + x]; M[T.play_colours + x] = M[0x0E18 + x]; }
+  while (B(Z.joy_fire)) yield POLL;
+  P.clear_play_screen();
+  P.draw_game_over();
+};
+P.check_cheat_keys = function () {
+  io.sei();
+  io.write(0xFD30, 0xD1);
+  io.write(0xFF08, 0xD1);
+  const v = io.read(0xFF08);
+  io.cli();
+  if (v === 0xB8) P.turn_cheat_on();
+  return { y: M[T.game_over_block_char] };
+};
+P.turn_cheat_on = function () { M[Z.cheat_on] = 0x01; io.write(0xFF19, 0xA2); };
+P.draw_game_over = function () {
+  for (let x = 0xC1; x > 0; x--) { const a = M[T.game_over_letters + x]; if (!(a & 0x80)) M[0x0DBA + x] = a; }
+};
+
+// The screen, the map and the objects at a game's and a level's start.
+P.start_map_at_level_1 = function () {
+  M[Z.events_ptr] = M[T.map_start + 1];
+  M[Z.events_ptr + 1] = M[T.map_start + 5];
+  M[T.map_read_ptr] = M[T.map_start + 9];
+  M[T.map_read_ptr + 1] = M[T.map_start + 14];
+};
+P.clear_play_screen = function () {
+  for (let x = 0; x < 0x100; x++) for (let p = 0; p < 4; p++) M[T.play_screen + 0x100 * p + x] = 0x20;
+  for (let x = 0x27; x >= 0; x--) { M[0x0D18 + x] = 0x55; M[0x0ED0 + x] = 0x55; }
+};
+P.reset_tile_reader = function () {
+  M[Z.tile_byte_index] = 0x09;
+  for (const a of T.band_tile) { M[a] = 0xBD; M[a + 1] = 0x11; }
+};
+P.scroll_in_screen = function* () {
+  M[Z.level_cols] = 0;
+  for (;;) {
+    if (B(Z.frame_flag)) { M[Z.frame_flag] = 0; M[Z.scroll_request] = 0xF8; }
+    if (B(Z.level_cols) >= 0x28) return;
+    yield POLL;
+  }
+};
+P.clear_objects_add_time = function () { P.clear_objects(); P.add_full_time(); };
+P.clear_objects = function () {
+  M[Z.riser_on] = 0; M[Z.sinker_on] = 0; M[Z.faller_on] = 0; M[Z.missile_on] = 0; M[Z.meanie_on] = 0;
+};
+P.add_full_time = function () { P.add_to_timer({ a: M[T.full_time] }); };
+P.start_ball_for_level = function* () {
+  yield* P.reset_ball_for_level();
+  M[Z.ball_dy] = 0;
+  M[Z.voice2_effect] = 0x81;
+  while (B(Z.voice2_effect)) yield POLL;
+  M[Z.ball_dy] = 0x04;
+};
+P.reset_ball_for_level = function* () {
+  M[Z.fall_gravity] = 0;
+  M[Z.ball_col] = 0x02;
+  yield* P.reset_ball();
+};
+P.reset_ball = function* () {
+  M[Z.ball_row] = 0x0B;
+  M[Z.scroll_request] = 0;
+  M[Z.ball_x_shift] = 0; M[Z.ball_y_shift] = 0; M[Z.ball_dx] = 0;
+  M[Z.ball_dy] = 0x02;
+  for (let x = 0x47; x >= 0; x--) M[T.ball_shape + x] = M[T.ball_bitmap + x];
+  yield* P.start_play();
+};
+P.start_play = function* () {
+  M[Z.start_request] = 0x80;
+  while (B(Z.start_request)) yield POLL;
+};
+
+// SPACE pauses until fire (check_pause, $2C2E), and the hidden rows are cleared.
+P.pause_and_clear_edges = function* () {
+  yield* P.check_pause();
+  for (let x = 0x27; x >= 0; x--) for (const a of [0x0CA0, 0x0CC8, 0x0CF0, 0x0EF8, 0x0F20]) M[a + x] = 0x20;
+};
+P.check_pause = function* () {
+  if (!B(Z.key_space)) return;
+  M[Z.freeze_request] = 0x80;
+  while (!B(Z.joy_fire)) yield POLL;
+  M[Z.start_request] = 0x80;
+};
+
+// The timer (tick_timer, $2C80): a unit every 48 frames, the ball lost at 000, a noise each unit
+// below 10 and every tenth unit.
+P.tick_timer = function () {
+  M[Z.timer_frames] = (M[Z.timer_frames] - 1) & 0xFF;
+  if (M[Z.timer_frames]) return;
+  M[Z.timer_frames] = 0x30;
+  const r = P.count_timer_down();
+  if (r.a & 0x80) { M[Z.death_flag] = r.a; return; }
+  if (M[T.timer_tens] === 0x30 && M[T.timer_tens] < 0x35) {
+    if (B(Z.voice2_effect)) return;
+    M[Z.noise_step] = 0x02;
+    M[Z.voice2_effect] = 0x82;
+    return;
+  }
+  if (B(Z.voice2_effect)) return;
+  if (M[T.timer_units] !== 0x30) return;
+  M[Z.noise_step] = 0xBD;
+  M[Z.voice2_effect] = 0x82;
+};
+P.count_timer_down = function () {
+  for (let x = 2; x >= 0; x--) {
+    if (M[T.timer_digits + x] !== 0x30) { M[T.timer_digits + x]--; return { a: 0 }; }
+    M[T.timer_digits + x] = 0x39;
+  }
+  return P.clear_timer();
+};
+P.clear_timer = function () {
+  for (let x = 2; x >= 0; x--) M[T.timer_digits + x] = 0x30;
+  return { a: 0x80 };
+};
+P.add_to_timer = function (r) {
+  M[Z.repeat_count] = r.a;
+  for (;;) {
+    let x = 2;
+    for (;;) {
+      if (M[T.timer_digits + x] !== 0x39) { M[T.timer_digits + x]++; break; }
+      M[T.timer_digits + x] = 0x30;
+      if (--x < 0) return;
+    }
+    M[Z.repeat_count] = (M[Z.repeat_count] - 1) & 0xFF;
+    if (!M[Z.repeat_count]) return;
+  }
+};
+
+// The score and the spare balls.
+P.add_one_point = function () {
+  for (let x = 9; x >= 0; x--) {
+    if (M[T.score_digits + x] !== 0x39) { M[T.score_digits + x]++; return; }
+    M[T.score_digits + x] = 0x30;
+  }
+};
+P.add_points = function (r) {
+  M[Z.repeat_count] = r.a;
+  do { P.add_one_point(); M[Z.repeat_count] = (M[Z.repeat_count] - 1) & 0xFF; } while (M[Z.repeat_count]);
+};
+P.add_life_icon = function () {
+  if (M[Z.lives] === 0x04) return;
+  M[Z.lives] = (M[Z.lives] + 1) & 0xFF;
+  const y = (M[Z.lives] << 1) & 0xFF;
+  M[T.life_icons_top + y] = 0x28; M[T.life_icons_top + 1 + y] = 0x29;
+  M[T.life_icons_bottom + y] = 0x2A; M[T.life_icons_bottom + 1 + y] = 0x2B;
+};
+// A spare ball taken (lose_life, $21AD): n set when there was none. With Plus/4 World's RTS poked
+// in at its start it takes none, and n is as lose_ball left it, clear.
+P.lose_life = function () {
+  if (M[T.lose_life] === 0x60) return { n: false };
+  if (M[Z.lives] === 0) return { a: 0x80, n: true };
+  const y = (M[Z.lives] << 1) & 0xFF;
+  M[T.life_icons_top + y] = 0x20; M[T.life_icons_top + 1 + y] = 0x20;
+  M[T.life_icons_bottom + y] = 0x20; M[T.life_icons_bottom + 1 + y] = 0x20;
+  M[Z.lives] = (M[Z.lives] - 1) & 0xFF;
+  return { n: (M[Z.lives] & 0x80) !== 0 };
+};
+P.reset_score_and_lives = function () {
+  P.clear_timer();
+  M[Z.lives] = 0; P.add_life_icon();
+  M[Z.lives] = 1; P.add_life_icon(); P.add_life_icon(); P.add_life_icon();
+  for (let x = 9; x >= 0; x--) M[T.score_digits + x] = 0x30;
+};
+P.score_tick = function () {
+  M[Z.score_frames] = (M[Z.score_frames] - 1) & 0xFF;
+  if (M[Z.score_frames]) return;
+  M[Z.score_frames] = 0x05;
+  P.add_one_point();
+};
+P.cheat_and_score_tick = function () {
+  if (M[Z.cheat_on]) M[Z.death_flag] = 0;
+  P.score_tick();
+};
+P.check_chalice = function () {
+  if (!M[Z.chalice_flag]) return;
+  M[Z.chalice_flag] = 0;
+  P.take_chalice();
+};
+P.take_chalice = function () {
+  if (M[Z.chalice_taken]) return;
+  M[Z.chalice_taken]++;
+  M[Z.voice2_effect] = 0x81;
+  for (let k = 0; k < 4; k++) P.add_points({ a: 0xFA });
+};
+// Meant to start the map again at level 1 (check_map_end, $2CC1); it reads $1112 and $1111.
+P.check_map_end = function () {
+  if (M[T.map_read_ptr] !== 0x3F) return;
+  if (M[T.map_read_ptr - 1] < 0xF0) return;
+  P.start_map_at_level_1();
+};
+
+// A lost ball shown (lose_ball, $2CD3): the explosion, two noises, 104 frames, a spare ball taken.
+P.lose_ball = function* () {
+  M[Z.ball_dy] = 0; M[Z.ball_dx] = 0;
+  for (let x = 0x47; x >= 0; x--) M[T.ball_shape + x] = M[T.explosion_gfx + x];
+  yield* P.play_noise_and_wait({ a: 0x80 });
+  yield* P.play_noise_and_wait({ a: 0x30 });
+  for (let y = 0x68; y > 0; y--) {
+    while (!B(Z.top_split_flag)) yield POLL;
+    M[Z.top_split_flag] = 0;
+  }
+  return P.lose_life();
+};
+P.play_noise_and_wait = function* (r) {
+  M[Z.noise_step] = r.a;
+  M[Z.voice2_effect] = 0x82;
+  while (B(Z.voice2_effect)) yield POLL;
+};
+// The end of a level (level_bonus, $2DD1): four beeps, then the timer counted into the score.
+P.level_bonus = function* () {
+  for (let x = 3; x >= 0; x--) {
+    M[Z.voice1_pitch] = 0xC4;
+    M[Z.voice1_effect] = 0x82;
+    while (B(Z.voice1_effect)) yield POLL;
+  }
+  for (;;) {
+    if (!B(Z.voice1_effect)) { M[Z.voice1_pitch] = 0x7F; M[Z.voice1_effect] = 0x82; }
+    while (!B(Z.top_split_flag)) yield POLL;
+    M[Z.top_split_flag] = 0;
+    if (P.count_timer_down().a & 0x80) break;
+    P.add_points({ a: 0x0A });
+  }
+  for (let x = 0x60; x > 0; x--) {
+    while (!B(Z.top_split_flag)) yield POLL;
+    M[Z.top_split_flag] = 0;
+  }
+};
+
+// The ball's collision and bounce (bounce_ball, $1692).
+P.bounce_ball = function () {
+  const y0 = (M[Z.ball_row] - 1) & 0xFF, x0 = (M[Z.ball_col] - 1) & 0xFF;
+  const s = x0 + M[T.row_addr_lo + y0];
+  M[Z.ball_screen_ptr] = s & 0xFF;
+  M[Z.ball_screen_ptr + 1] = (M[T.row_addr_hi + y0] + (s >> 8)) & 0xFF;
+  const t = (M[Z.ball_y_shift] + M[Z.ball_dy]) & 0xFF;
+  if (t & 0x08) {
+    if (t & 0x80) { P.bounce_off_ceiling(); return; }
+    for (let y = 0xA1; y < 0xA4; y++) {
+      const a = P.classify_char({ a: rd(ind(Z.ball_screen_ptr, y)) }).a;
+      if (a & 0x80) return;
+      if (a) { P.bounce_off_floor(); return; }
+    }
+  }
+  P.bounce_off_walls();
+};
+P.bounce_off_floor = function () {
+  M[Z.fall_gravity] = 0;
+  M[Z.gravity_tick] = 0;
+  M[Z.voice1_effect] = 0x81;
+  let a;
+  if (B(Z.joy_fire)) {
+    if (M[Z.big_bounce]) a = 0xFB;
+    else { M[Z.big_bounce] = (M[Z.big_bounce] + 1) & 0xFF; a = 0xFD; }
+  } else { M[Z.big_bounce] = 0; a = 0xFE; }
+  M[Z.ball_dy] = a;
+  M[Z.ball_dx] = B(Z.joy_dx);
+  P.bounce_off_walls();
+};
+P.bounce_off_ceiling = function () {
+  for (let y = 1; y < 4; y++) {
+    const a = P.classify_char({ a: rd(ind(Z.ball_screen_ptr, y)) }).a;
+    if (a & 0x80) return;
+    if (a) { M[Z.ball_dy] = P.negate_a({ a: M[Z.ball_dy] }).a; break; }
+  }
+  P.bounce_off_walls();
+};
+P.bounce_off_walls = function () {
+  const s = (M[Z.ball_x_shift] + M[Z.ball_dx]) & 0xFF;
+  if (s & 0x80 || s >= 0x05) {
+    const cells = s & 0x80 ? T.left_side_cells : T.right_side_cells;
+    for (let x = 2; x >= 0; x--) {
+      const a = P.classify_char({ a: rd(ind(Z.ball_screen_ptr, M[cells + x])) }).a;
+      if (a & 0x80) return;
+      if (a) { M[Z.ball_dx] = P.negate_a({ a: M[Z.ball_dx] }).a; break; }
+    }
+  }
+  P.apply_gravity();
+};
+P.apply_gravity = function () {
+  let a = P.add_gravity_now({ a: M[Z.ball_dy] }).a;
+  if (a & 0x80) { if (a < 0xF9) a = 0xF9; } else if (a >= 0x06) a = 0x05;
+  M[Z.ball_dy] = a;
+  M[Z.fall_gravity] = P.step_gravity({ a: M[Z.fall_gravity] }).a;
+  if (M[Z.ball_row] >= 0x0E) P.fall_out_of_screen();
+};
+P.classify_char = function (r) {
+  const a = r.a;
+  if (a < 0x50 || a >= 0x84) return { a: 0 };
+  if (a < 0x61) return { a: 0x20 };
+  if (a < 0x6A) { M[Z.chalice_flag] = 0x80; return { a: 0 }; }
+  M[Z.death_flag] = 0x80;
+  return { a: 0x80 };
+};
+P.negate_a = function (r) { return { a: ((r.a ^ 0xFF) + 1) & 0xFF }; };
+P.step_gravity = function (r) {
+  let x = r.a;
+  M[Z.gravity_tick] = (M[Z.gravity_tick] + 1) & 0xFF;
+  if (M[Z.gravity_tick] >= 0x06) { M[Z.gravity_tick] = 0; x = (x + 1) & 0xFF; }
+  return { a: x };
+};
+P.add_gravity_now = function (r) {
+  return { a: M[Z.gravity_tick] ? r.a : (r.a + M[Z.fall_gravity]) & 0xFF };
+};
+P.fall_out_of_screen = function () {
+  if (M[Z.cheat_on]) { P.cheat_bounce_up(); return; }
+  M[Z.death_flag] = 0x80;
+};
+P.cheat_bounce_up = function () {
+  M[Z.ball_dy] = 0xFB;
+  M[Z.fall_gravity] = 0;
+  M[Z.ball_dx] = B(Z.joy_dx);
+};
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/src/g-objects.js */
+// The moving objects the map's events start (draw_new_column, in the interrupt), moved once a
+// frame by the main loop: the rising and the sinking platforms, the falling drop, the missile and
+// the meanie. Each is drawn in the play screen's characters at its column, counted as level_cols
+// counts, and is taken off once that column leaves the screen.
+(function (root) {
+'use strict';
+(root.PowerGroups = root.PowerGroups || {}).objects = function (P) {
+const M = P.M, Z = P.Z, T = P.T;
+const ind = P.ind, rd = P.rd, wr = P.wr, B = a => P.irqByte(a);
+const cell = y => ind(Z.object_cell_ptr, y);
+
+// A column, counted as level_cols counts, on the screen (column_on_screen, $22EC): n when off it.
+P.column_on_screen = function (r) {
+  const d = (r.a - B(Z.level_cols)) & 0xFF;
+  if (d >= 0x28) return { a: 0x80, n: true };
+  return { a: d, y: d, n: false };
+};
+P.point_at_object_cell = function (r) {
+  const c = P.column_on_screen({ a: r.a });
+  if (c.n) return { n: true };
+  const s = c.a + M[T.row_addr_lo + r.x];
+  M[Z.object_cell_ptr] = s & 0xFF;
+  M[Z.object_cell_ptr + 1] = (M[T.row_addr_hi + r.x] + (s >> 8)) & 0xFF;
+  return { n: false, y: 0 };
+};
+P.next_object_cell = function () { return P.point_at_object_cell({ a: M[Z.object_col], x: M[Z.object_row] }); };
+P.erase_object_cell = function () { wr(cell(0), 0x20); wr(cell(0x28), 0x20); };
+
+// The platforms.
+P.move_platforms = function () {
+  if (M[Z.riser_on]) P.move_riser();
+  if (M[Z.sinker_on]) P.move_sinker();
+};
+// Spaces in a platform's three columns of two rows: n when its right-hand column is off the screen.
+P.erase_platform = function (r) {
+  M[Z.object_row] = r.x;
+  M[Z.object_col] = r.a;
+  if (!P.point_at_object_cell({ a: r.a, x: r.x }).n) P.erase_object_cell();
+  M[Z.object_col]++;
+  if (!P.next_object_cell().n) P.erase_object_cell();
+  M[Z.object_col]++;
+  const c = P.next_object_cell();
+  if (c.n) return { n: true };
+  P.erase_object_cell();
+  return { n: false };
+};
+P.move_riser = function () {
+  if (M[Z.riser_line]) {
+    M[Z.riser_line]--;
+    for (let x = 0; x < 0x0F; x++) M[T.riser_chars + x] = M[T.riser_chars + 1 + x];
+    M[T.riser_chars + 0x0F] = 0;
+    return;
+  }
+  M[Z.riser_line] = 0x07;
+  if (!P.erase_platform({ x: M[Z.riser_row], a: M[Z.riser_col] }).n) { P.riser_up_a_row(); return; }
+  M[Z.riser_on] = 0;
+};
+P.riser_up_a_row = function () {
+  M[Z.riser_row] = (M[Z.riser_row] - 1) & 0xFF;
+  P.wrap_riser_row();
+  for (let x = 8; x >= 0; x--) M[T.riser_chars + 7 + x] = M[T.riser_chars + x];
+  for (let x = 7; x >= 0; x--) M[T.riser_chars + x] = 0;
+  P.draw_riser({ x: M[Z.riser_row], a: M[Z.riser_col] });
+};
+P.wrap_riser_row = function () { if (M[Z.riser_row] & 0x80) M[Z.riser_row] = 0x0E; };
+P.draw_riser = function (r) {
+  M[Z.object_row] = r.x;
+  M[Z.object_col] = r.a;
+  if (!P.point_at_object_cell({ a: r.a, x: r.x }).n) P.draw_riser_cell();
+  M[Z.object_col]++;
+  if (!P.next_object_cell().n) P.draw_riser_cell();
+  M[Z.object_col]++;
+  if (!P.next_object_cell().n) P.draw_riser_cell();
+};
+P.draw_riser_cell = function () { wr(cell(0), 0x56); wr(cell(0x28), 0x57); };
+P.move_sinker = function () {
+  if (M[Z.sinker_line] !== 0x07) {
+    M[Z.sinker_line]++;
+    for (let x = 0x0E; x >= 0; x--) M[T.sinker_chars + 1 + x] = M[T.sinker_chars + x];
+    M[T.sinker_chars] = 0;
+    return;
+  }
+  M[Z.sinker_line] = 0;
+  if (P.erase_platform({ x: M[Z.sinker_row], a: M[Z.sinker_col] }).n) { M[Z.sinker_on] = 0; return; }
+  M[Z.sinker_row]++;
+  if (M[Z.sinker_row] >= 0x0F) M[Z.sinker_row] = 0;
+  for (let x = 0; x < 9; x++) M[T.sinker_chars + x] = M[T.sinker_chars + 7 + x];
+  for (let x = 6; x >= 0; x--) M[T.sinker_chars + 9 + x] = 0;
+  M[Z.object_row] = M[Z.sinker_row];
+  M[Z.object_col] = M[Z.sinker_col];
+  if (!P.point_at_object_cell({ a: M[Z.sinker_col], x: M[Z.sinker_row] }).n) P.draw_sinker_cell();
+  M[Z.object_col]++;
+  if (!P.next_object_cell().n) P.draw_sinker_cell();
+  M[Z.object_col]++;
+  if (!P.next_object_cell().n) P.draw_sinker_cell();
+};
+P.draw_sinker_cell = function () { wr(cell(0), 0x58); wr(cell(0x28), 0x59); };
+
+// The falling drop (move_faller, $264F): two lines a frame, a row every fourth frame.
+const F0 = T.faller_chars, F1 = T.faller_chars + 0x10;
+P.move_faller = function () {
+  if (!M[Z.faller_on]) return;
+  if (M[Z.faller_line] !== 0x03) {
+    M[Z.faller_line]++;
+    for (let x = 0x0D; x >= 0; x--) { M[F0 + 2 + x] = M[F0 + x]; M[F1 + 2 + x] = M[F1 + x]; }
+    for (let x = 1; x >= 0; x--) { M[F0 + x] = 0; M[F1 + x] = 0; }
+    return;
+  }
+  M[Z.faller_line] = 0;
+  M[Z.object_row] = M[Z.faller_row];
+  M[Z.object_col] = M[Z.faller_col];
+  if (!P.point_at_object_cell({ a: M[Z.faller_col], x: M[Z.faller_row] }).n) P.erase_object_cell();
+  M[Z.object_col]++;
+  if (P.next_object_cell().n) { M[Z.faller_on] = 0; return; }
+  P.erase_object_cell();
+  M[Z.faller_row]++;
+  if (M[Z.faller_row] >= 0x0F) { M[Z.faller_on] = 0; return; }
+  for (let x = 0; x < 0x0A; x++) { M[F0 + x] = M[F0 + 6 + x]; M[F1 + x] = M[F1 + 6 + x]; }
+  for (let x = 5; x >= 0; x--) { M[F0 + 0x0A + x] = 0; M[F1 + 0x0A + x] = 0; }
+  M[Z.object_col] = M[Z.faller_col];
+  M[Z.object_row] = M[Z.faller_row];
+  if (!P.point_at_object_cell({ a: M[Z.faller_col], x: M[Z.faller_row] }).n) {
+    P.check_ball_below();
+    wr(cell(0), 0x74); wr(cell(0x28), 0x75);
+  }
+  M[Z.object_col]++;
+  if (P.next_object_cell().n) return;
+  P.check_ball_below();
+  wr(cell(0), 0x76); wr(cell(0x28), 0x77);
+};
+P.check_ball_below = function () {
+  const v = rd(cell(0x50));
+  if (v >= 0x47 && v < 0x50) M[Z.death_flag] = 0x80;
+  return { y: 0 };
+};
+
+// An object's picture drawn into the characters at object_char_ptr over those under it, one cell
+// at a time, as draw_ball draws the ball: each cell's character kept in under, the ball's own
+// characters ($47 to $4F) taken as a space and the ball lost.
+function drawCell(y, under) {
+  let a = rd(cell(y));
+  if (a >= 0x47 && a < 0x50) { M[Z.death_flag] = 0x80; a = 0x20; }
+  M[under] = a;
+  const v = (a | 0x03 << 8) << 3;
+  M[Z.object_bg_ptr] = v & 0xFF;
+  M[Z.object_bg_ptr + 1] = (v >> 8) & 0xFF;
+  for (let k = 7; k >= 0; k--) {
+    const g = rd(ind(Z.object_gfx_ptr, k));
+    let o;
+    if (g === 0) o = rd(ind(Z.object_bg_ptr, k));
+    else {
+      M[Z.object_mask_temp] = ((g << 1) & 0xFF) | g;
+      o = ((((g >> 1) | g | M[Z.object_mask_temp]) ^ 0xFF) & rd(ind(Z.object_bg_ptr, k))) | g;
+    }
+    wr(ind(Z.object_char_ptr, k), o);
+  }
+}
+
+// The missile (move_missile, $2845): a multicolour pixel left a frame, four cells in a row.
+const MS = T.missile_shape;
+P.move_missile = function () {
+  if (!M[Z.missile_on]) return;
+  if (!M[Z.missile_new]) {
+    M[Z.object_col] = M[Z.missile_col];
+    M[Z.object_row] = M[Z.missile_row];
+    if (!P.point_at_object_cell({ a: M[Z.missile_col], x: M[Z.missile_row] }).n) wr(cell(0), M[T.missile_under]);
+    M[Z.object_col]++;
+    if (!P.next_object_cell().n) wr(cell(0), M[T.missile_under + 1]);
+    M[Z.object_col]++;
+    if (!P.next_object_cell().n) wr(cell(0), M[T.missile_under + 2]);
+    M[Z.object_col]++;
+    if (P.next_object_cell().n) { M[Z.missile_on] = 0; return; }
+    wr(cell(0), M[T.missile_under + 3]);
+  }
+  M[Z.missile_new] = 0;
+  if (M[Z.missile_shift]) M[Z.missile_shift]--;
+  else {
+    M[Z.missile_shift] = 0x03;
+    M[Z.missile_col] = (M[Z.missile_col] - 1) & 0xFF;
+    for (let x = 7; x >= 0; x--) { M[MS + 0x18 + x] = M[MS + 0x10 + x]; M[MS + 0x10 + x] = M[MS + 8 + x]; M[MS + 8 + x] = M[MS + x]; M[MS + x] = 0; }
+  }
+  for (let k = 0; k < 2; k++) for (let x = 7; x >= 0; x--) {
+    let c = 0;
+    for (const o of [0x18, 0x10, 0x08, 0x00]) { const v = (M[MS + o + x] << 1) | c; c = v >> 8; M[MS + o + x] = v & 0xFF; }
+  }
+  if (P.point_at_object_cell({ a: M[Z.missile_col], x: M[Z.missile_row] }).n) { M[Z.missile_on] = 0; return; }
+  M[Z.object_gfx_ptr] = 0x9C; M[Z.object_gfx_ptr + 1] = 0x03;
+  M[Z.object_char_ptr] = 0xD8; M[Z.object_char_ptr + 1] = 0x1B;
+  M[Z.object_char] = 0x7B;
+  for (let x = 3; x >= 0; x--) {
+    drawCell(x, T.missile_under + x);
+    const s1 = M[Z.object_gfx_ptr] - 8;
+    M[Z.object_gfx_ptr] = s1 & 0xFF;
+    M[Z.object_char_ptr] = (M[Z.object_char_ptr] - 8 - (s1 < 0 ? 1 : 0)) & 0xFF;
+    wr(cell(x), M[Z.object_char]);
+    M[Z.object_char] = (M[Z.object_char] - 1) & 0xFF;
+  }
+};
+
+// The meanie (move_meanie, $29E0): walks left along a floor a multicolour pixel a frame, drops off
+// its end two lines a frame, and is drawn in nine cells as the ball is.
+const MN = T.meanie_shape, M1 = MN + 0x18, M2 = MN + 0x30;
+P.move_meanie_if_any = function () {
+  if (!M[Z.meanie_on]) return;
+  if (M[Z.meanie_new]) for (let x = 0x47; x >= 0; x--) M[MN + x] = M[T.meanie_gfx + x];
+  P.move_meanie();
+};
+function onFloor() {
+  for (let x = 2; x >= 0; x--) {
+    const v = rd(cell(M[T.cells_below_meanie + x]));
+    if (v >= 0x50 && v < 0x61) return true;
+  }
+  return false;
+}
+P.move_meanie = function () {
+  if (!M[Z.meanie_new]) {
+    if (P.point_at_object_cell({ a: M[Z.meanie_col], x: M[Z.meanie_row] }).n) { M[Z.meanie_on] = 0; return; }
+    for (let x = 8; x >= 0; x--) wr(cell(M[T.ball_cell_offsets + x]), M[T.meanie_under + x]);
+    if (M[Z.meanie_falling]) {
+      if (!M[Z.meanie_drop_line]) {
+        if (onFloor()) { M[Z.meanie_falling] = 0; return draw(); }
+        M[Z.meanie_row] = (M[Z.meanie_row] + 1) & 0xFF;
+        M[Z.meanie_drop_line] = 0x03;
+        for (let x = 0; x < 0x12; x++) { M[MN + x] = M[MN + 6 + x]; M[M1 + x] = M[M1 + 6 + x]; M[M2 + x] = M[M2 + 6 + x]; }
+        for (let x = 5; x >= 0; x--) P.clear_meanie_lines({ a: 0, x });
+      }
+      M[Z.meanie_drop_line]--;
+      for (let x = 0x15; x >= 0; x--) { M[MN + 2 + x] = M[MN + x]; M[M1 + 2 + x] = M[M1 + x]; M[M2 + 2 + x] = M[M2 + x]; }
+      for (let x = 1; x >= 0; x--) { M[MN + x] = 0; M[M1 + x] = 0; M[M2 + x] = 0; }
+    } else {
+      if (!M[Z.meanie_shift]) {
+        if (!onFloor()) { M[Z.meanie_falling] = 1; return draw(); }
+        M[Z.meanie_shift] = 0x04;
+        M[Z.meanie_col] = (M[Z.meanie_col] - 1) & 0xFF;
+        for (let x = 0x17; x >= 0; x--) { M[M2 + x] = M[M1 + x]; M[M1 + x] = M[MN + x]; M[MN + x] = 0; }
+      }
+      M[Z.meanie_shift]--;
+      for (let k = 0; k < 2; k++) for (let x = 0x17; x >= 0; x--) {
+        let c = 0;
+        for (const o of [M2, M1, MN]) { const v = (M[o + x] << 1) | c; c = v >> 8; M[o + x] = v & 0xFF; }
+      }
+      return draw();
+    }
+  }
+  M[Z.meanie_new] = 0;
+  return draw();
+};
+P.clear_meanie_lines = function (r) { M[MN + 0x12 + r.x] = r.a; M[M1 + 0x12 + r.x] = r.a; M[M2 + 0x12 + r.x] = r.a; };
+// the meanie drawn (from j_2AC5), or taken off at the screen's left edge or the bottom
+function draw() {
+  if (((M[Z.meanie_col] - B(Z.level_cols)) & 0xFF) < 0x02 || M[Z.meanie_row] >= 0x0E ||
+      P.point_at_object_cell({ a: M[Z.meanie_col], x: M[Z.meanie_row] }).n) { M[Z.meanie_on] = 0; return; }
+  M[Z.object_gfx_ptr] = 0xA8; M[Z.object_gfx_ptr + 1] = 0x03;
+  M[Z.object_char_ptr] = 0xD8; M[Z.object_char_ptr + 1] = 0x1B;
+  M[Z.object_char] = 0x7B;
+  for (let x = 8; x >= 0; x--) {
+    drawCell(M[T.ball_cell_offsets + x], T.meanie_under + x);
+    const s1 = M[Z.object_gfx_ptr] + 8;
+    M[Z.object_gfx_ptr] = s1 & 0xFF;
+    const s2 = M[Z.object_char_ptr] + 8 + (s1 >> 8);
+    M[Z.object_char_ptr] = s2 & 0xFF;
+    if (s2 > 0xFF) M[Z.object_char_ptr + 1] = (M[Z.object_char_ptr + 1] + 1) & 0xFF;
+    wr(cell(M[T.ball_cell_offsets + x]), M[Z.object_char]);
+    M[Z.object_char] = (M[Z.object_char] + 1) & 0xFF;
+  }
+}
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* port/page/runtime.js */
+// The Play page's machine: the port (src/) run as the Commodore 16 runs the game, on a TED of its
+// own. It runs in the browser and in node (../test_play.js), and needs PowerPort and its groups,
+// and site/lib/c16.js for TED's beam and its registers (C16.timing, C16.io).
+//
+//   const rt = PowerPage.create({ ram, cost, pokes })
+//     ram    the game's memory as the loader hands over at start_game ($1677), a Uint8Array of
+//            64 KB: listing.json's bytes (C16.load); the loader's bytes the game reads are added
+//            here (PowerPort.LOADER_RAM)
+//     cost   what the program's stretches cost, fitted on the game (scripts/fit-cost.js, cost.json),
+//            and when each band of the interrupt writes TED's registers (writes)
+//     pokes  [address, value] pairs made in the memory before the game starts (the level picker's)
+//   rt.runFrame()   runs the program until the clock reaches the end of the next frame, and returns
+//                   that frame: { n, bands, sound }, bands for C16.renderBands and sound the writes
+//                   to TED's sound registers in it, [tick in the frame, register, value, ...], for
+//                   TEDSound's host
+//   rt.input        the chips (C16.io), whose keys (a Set of key numbers, kit/c16/machine.js's
+//                   KEY) and joy (port 2's stick, active low: 1 up, 2 down, 4 left, 8 right,
+//                   16 fire) the page sets
+//   rt.M, rt.ted, rt.P, rt.beam, rt.t (the clock), rt.frame (the frame the clock is in),
+//   rt.passes (the main loop's passes: each counted once the clock reaches $2E65, the stretch
+//   that leads there paid)
+//
+// The clock is TED's: 312 lines of 114 ticks of the double clock a frame, the processor's cycles
+// placed on them as TED gives them (C16.timing.Beam: the single clock on the display's lines, the
+// bad lines' holds). Each stretch of the program between two checkpoints moves it on by what the
+// stretch cost the game (cost: its own cycles, by the checkpoints it runs between, and each
+// routine called in it at its own), and a turn of a polling loop moves it to the start of the next
+// line. TED raises its raster interrupt as the beam reaches the compare line ($FF0B, with $FF0A's
+// bit 0); the processor takes it when its interrupt flag is clear, at the port's next yield: the
+// handler the KERNAL's vector at $0314 names runs then, its own stretches costed the same way.
+// The interrupt flag is set at the hand-over, and init_video_and_irq's CLI clears it once the
+// stretch it ends is paid. irq_handler never lets interrupts in itself.
+//
+// The raster interrupt splits the screen in two: the play area from line 57 to line 153, the
+// panel from line 153 to line 57; each band's screen, scroll and colours take effect from the line
+// its writes to TED land on. The port makes a handler's writes all at once, as the interrupt is
+// taken, so each is put at the moment the game's own makes it: the interrupt's start and the
+// cycles the game takes to reach that write, band by band (cost.writes, measured by
+// scripts/fit-cost.js). The band is the line the interrupt was set for: the play area's when
+// $FF0B holds less than $80, the panel's when not.
+//
+// What the page shows is made as the beam goes: the memory as each row of the screen begins, and
+// TED's registers line by line, a write taking effect on the line after the one it was made on.
+// The timers count at the single clock, and only the raster interrupt is modelled: the game
+// enables no other. The game reads timer 1 once, for the column a ball lands in when the search
+// for a floor finds none.
+(function (root) {
+'use strict';
+const LINE = 114, LINES = 312, FRAME = LINE * LINES;
+const RASTER_AT = 1, HPOS_AT = 97;      // as kit/c16/machine.js has them, measured on plus4emu
+// the registers the picture is drawn from
+const SHOWN = new Set([0x06, 0x07, 0x0C, 0x0D, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19]);
+// the handlers, by the address the vector at $0314 holds
+const HANDLERS = { 0x1244: 'irq_handler' };
+// the least a stretch costs, for one the fit never saw
+const MIN_STRETCH = 10;
+// the start of a pass of the main loop
+const PASS = 0x2E65;
+// the frames kept after the clock has passed them, for the one shown
+const KEPT = 4;
+
+function create(o) {
+  const C16 = root.C16, Beam = C16.timing.Beam;
+  const M = new Uint8Array(new ArrayBuffer(0x10000));
+  M.set(o.ram);
+  for (const [a, bytes] of root.PowerPort.LOADER_RAM) M.set(bytes, a);
+  for (const [a, v] of o.pokes || []) M[a] = v;
+  // the chips: TED's registers, read back as TED reads them, and the keyboard and joystick latch
+  // are the site's (C16.io); the timers, the interrupt flags and the beam are this machine's, in
+  // tedRead and tedWrite below
+  const input = C16.io(M, { read: tedRead, write: tedWrite });
+  const ted = input.ted;
+  ted.set(root.PowerPort.LOADER_TED);
+  const beam = new Beam({ ff06: ted[0x06] });
+  let t = 0, lineSeen = 0, rasterSeen = -1, rasterMatch = false, flags = ted[0x09] & 0x5E;
+  let passes = 0;
+  // the timers: a count at tick t0, running or not
+  const timers = [0, 1, 2].map(i => ({ count: ted[2 * i] | ted[2 * i + 1] << 8, latch: ted[0] | ted[1] << 8, t0: 0, run: true }));
+  const timerAt = (i, x = t) => {
+    const T = timers[i];
+    if (!T.run) return T.count;
+    const n = Math.floor((x - T.t0) / 2), c = T.count;
+    if (i > 0) return ((c - n) % 0x10000 + 0x10000) % 0x10000;
+    if (n <= c) return c - n;
+    const P = T.latch || 0x10000;
+    return P - 1 - ((n - c - 1) % P);
+  };
+
+  // ---- the frames as the beam draws them: TED's registers as each began and the writes after,
+  // the memory as each of the screen's 25 rows began, and the writes to the sound registers
+  const pool = [];
+  function newFrame(n) {
+    const f = pool.pop() || { rows: Array.from({ length: 25 }, () => new Uint8Array(0x4000)) };
+    f.n = n; f.ted0 = ted.slice(0, 0x20); f.writes = []; f.sound = []; f.got = 0; f.bands = null;
+    return f;
+  }
+  let cur = newFrame(0);
+  const done = [];
+  function lineStart(L) {
+    const y = L % LINES;
+    if (y === 0) {
+      done.push(cur);
+      while (done.length > KEPT) pool.push(done.shift());
+      cur = newFrame(L / LINES);
+      beam.frame();
+    }
+    // the rows begin at lines 4, 12 ... 196 (25 rows with the vertical scroll at 3)
+    if (y >= 4 && y < 204 && (y - 4) % 8 === 0) { cur.rows[(y - 4) >> 3].set(M.subarray(0, 0x4000)); cur.got |= 1 << ((y - 4) >> 3); }
+  }
+  const compare = () => ted[0x0B] | (ted[0x0A] & 1) << 8;
+  function rasterCheck(line) {
+    const m = line === compare();
+    if (m && !rasterMatch) flags |= 0x02;
+    rasterMatch = m;
+  }
+  const nextEvent = () => Math.min((lineSeen + 1) * LINE, (rasterSeen + 1) * LINE + RASTER_AT);
+  // TED up to tick u: the lines begun, the raster flag raised as the count reaches the compare line
+  function events(u) {
+    for (;;) {
+      const a = (lineSeen + 1) * LINE, b = (rasterSeen + 1) * LINE + RASTER_AT;
+      if (Math.min(a, b) > u) return;
+      if (a <= b) { lineSeen++; lineStart(lineSeen); } else { rasterSeen++; rasterCheck(rasterSeen % LINES); }
+    }
+  }
+
+  // ---- the chips
+  // The tick a read of the timers or the beam's place sees: the clock moved on by what the run
+  // owes so far (the routines it has called since its last checkpoint) and by the reads of TED it
+  // has made since then, four cycles each, so that the landing search's read of timer 1 sees about
+  // the count the game's own sees.
+  const now = () => { const run = top(), n = Math.round(run.owe + run.seen); return n > 0 ? beam.after(t, n) : t; };
+  // A read of TED's registers the beam answers, before C16.io's own (undefined leaves it to them)
+  function tedRead(a) {
+    if (a < 0xFF00 || a >= 0xFF20) return undefined;
+    const r = a & 0x1F;
+    top().seen += 4;
+    if (r <= 5) { const v = timerAt(r >> 1, now()); return r & 1 ? v >> 8 : v & 0xFF; }
+    if (r === 0x09) { const f = flags | 0x25; return f | ((f & ted[0x0A] & 0x5E) ? 0x80 : 0); }
+    if (r === 0x13) return (ted[0x13] & 0xFE) | 1;
+    if (r === 0x1C || r === 0x1D) { const L = (Math.floor((now() - RASTER_AT) / LINE) % LINES + LINES) % LINES; return r === 0x1D ? L & 0xFF : 0xFE | (L >> 8); }
+    if (r === 0x1E) return (((now() + HPOS_AT) % LINE) * 2) & 0xFF;
+    if (r === 0x1F) return (ted[0x1F] & 0x78) | 0x80 | beam.charLine(now());
+    return undefined;
+  }
+  // What a write to TED starts, once C16.io has kept it
+  function tedWrite(a, v) {
+    if (a < 0xFF00 || a >= 0xFF20) return;
+    const r = a & 0x1F;
+    if (r <= 5) {
+      const i = r >> 1, T = timers[i];
+      T.count = timerAt(i); T.t0 = t;
+      if (r & 1) { T.count = (T.count & 0xFF) | v << 8; if (i === 0) T.latch = (T.latch & 0xFF) | v << 8; T.run = true; }
+      else { T.count = (T.count & 0xFF00) | v; if (i === 0) T.latch = (T.latch & 0xFF00) | v; T.run = false; }
+      return;
+    }
+    if (r === 0x09) { flags &= ~(v & 0x5E); return; }
+    if (r === 0x06) beam.ff06 = v;
+    if (r === 0x0A || r === 0x0B) rasterCheck((rasterSeen % LINES + LINES) % LINES);
+    if (r >= 0x0E && r <= 0x12) cur.sound.push(t - cur.n * FRAME, 0xFF00 | r, v);
+    if (SHOWN.has(r)) cur.writes.push([Math.floor(placed(r) / LINE) % LINES, r, v]);
+  }
+
+  // The tick a write to one of the registers the picture is drawn from takes effect at: in a band
+  // of the interrupt, the k-th such write the band makes goes at the cycle the game's makes it,
+  // counted from the interrupt's start; anything else, now.
+  function placed(r) {
+    const run = top(), w = run.at && run.k >= 0 && WRITES[run.band];
+    if (!w || run.k >= w.length || w[run.k][0] !== r) { if (run.at) run.k = -1; return t; }
+    return beam.after(run.t0, w[run.k++][1]);
+  }
+
+  // ---- the program: the main program and the interrupts it lets in, a stack of runs, each a
+  // generator with its interrupt flag, the checkpoint it last passed, and the cycles it owes
+  // a CLI lets the interrupt in once the run's debt is paid (step)
+  const io = { read: input.read, write: input.write, irqByte: a => M[a], sei: () => { const r = top(); r.I = 1; r.cli = false; }, cli: () => { top().cli = true; } };
+  const P = root.PowerPort.makePort(M, io);
+  const model = o.cost || { seg: {}, call: {} };
+  const WRITES = model.writes || {};
+  const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
+  const stack = [];
+  const top = () => stack[stack.length - 1];
+  for (const name of Object.keys(model.call)) {
+    const f = P[name];
+    if (typeof f !== 'function') continue;
+    const c = model.call[name];
+    P[name] = f instanceof GENERATOR
+      ? function* (...a) { top().owe += c; return yield* f.apply(this, a); }
+      : function (...a) { top().owe += c; return f.apply(this, a); };
+  }
+  // the stretch to checkpoint to: its own cycles, with the routines called in it (owed as they
+  // were called) and the counts of work since the last
+  function stretch(run, to) {
+    const key = (run.at ? run.at.toString(16) + ':' : '') + run.cp + '>' + to;
+    let c = model.seg[key];
+    if (c === undefined) c = MIN_STRETCH;
+    for (const k in P.N) { if (P.N[k]) c += (model.call['#' + k] || 0) * P.N[k]; P.N[k] = 0; }
+    run.cp = to;
+    return c;
+  }
+  const canTake = () => (flags & ted[0x0A] & 0x02) !== 0 && top().I === 0;
+  // the clock on to tick u, or to the tick an interrupt can be taken on, if that comes first
+  function runTo(u) {
+    for (;;) {
+      const ev = nextEvent();
+      if (ev > u) { if (u > t) t = u; return true; }
+      if (ev > t) t = ev;
+      events(t);
+      if (canTake()) return false;
+    }
+  }
+  // the cycles a run owes, paid on the clock a line at a time (the display switched off or on
+  // changes the cycles a line gives from the next frame): false when an interrupt came first.
+  // Where the debt ends is looked for only once it fits before the next event: a long stretch owes
+  // many lines at once, and looking each line for where that ends walks all of them every line.
+  function pay(run) {
+    for (;;) {
+      if (run.owe < 0.5) { run.owe = 0; return true; }
+      const ev = nextEvent(), c = beam.cycles(t, ev), n = Math.round(run.owe);
+      if (n <= c) { const u = beam.after(t, n); if (u <= ev) { if (u > t) t = u; run.owe = 0; return true; } }
+      run.owe -= c; t = ev; events(t);
+      if (canTake()) return false;
+    }
+  }
+  function take() {
+    const v = M[0x0314] | M[0x0315] << 8, name = HANDLERS[v];
+    if (!name) throw new Error('an interrupt with the vector at $' + v.toString(16).toUpperCase() + ', which the port has no handler for');
+    const f = P[name];
+    const gen = f instanceof GENERATOR ? f.call(P) : (function* () { f.call(P); })();
+    stack.push({ gen, at: v, I: 1, cp: 'in', owe: 0, seen: 0, done: false, poll: false, until: -1,
+      t0: t, band: ted[0x0B] >= 0x80 ? 1 : 0, k: 0 });
+  }
+  function step() {
+    const run = top();
+    if (run.owe > 0) { if (!pay(run)) take(); return; }
+    if (run.pass) { run.pass = false; passes++; }         // the clock has reached the pass's start
+    if (run.cli) { run.cli = false; run.I = 0; }
+    if (run.poll) {                                         // a turn of a polling loop: to the next line
+      if (run.until < 0) run.until = (Math.floor(t / LINE) + 1) * LINE;
+      if (runTo(run.until)) { run.poll = false; run.until = -1; } else take();
+      return;
+    }
+    if (run.done) { stack.pop(); return; }
+    if (canTake()) { take(); return; }
+    const r = run.gen.next();
+    if (r.done) {
+      if (!run.at) throw new Error('the program ended');
+      run.done = true; run.owe += stretch(run, 'out');
+      return;
+    }
+    const y = r.value;
+    run.seen = 0;
+    if (y && y.cp !== undefined) { run.owe += stretch(run, y.cp.toString(16)); if (y.cp === PASS) run.pass = true; }
+    else if (y && y.cycles !== undefined) run.owe += y.cycles;
+    else run.poll = true;                                   // the routines called in the turn are paid first
+  }
+  stack.push({ gen: P.program(), at: 0, I: 1, cp: 'start', owe: 0, seen: 0, done: false, poll: false, until: -1 });
+
+  let target = 0;
+  // one frame of time: the program runs until the clock reaches the frame's end
+  function runFrame() {
+    target += FRAME;
+    let guard = 0;
+    while (t < target) { step(); if (++guard > 5e6) throw new Error('runFrame: no progress'); }
+    return frameAt(target / FRAME - 1);
+  }
+  // the frame numbered n, its bands for C16.renderBands, or the nearest kept
+  function frameAt(n) {
+    let f = done.find(x => x.n === n) || done[done.length - 1];
+    if (!f) return null;
+    if (!f.bands) f.bands = bands(f);
+    return f;
+  }
+  // the frame's lines in bands, each with the memory its row began with and TED's registers then
+  function bands(f) {
+    const out = [], regs = f.ted0.slice();
+    let w = 0, start = 0, mem = null;
+    const rowOf = y => { const r = Math.min(24, y >> 3); return f.got & (1 << r) ? f.rows[r] : M; };
+    for (let y = 0; y < 200; y++) {
+      const L = y + 4;
+      let changed = false;
+      while (w < f.writes.length && f.writes[w][0] < L) { regs[f.writes[w][1]] = f.writes[w][2]; w++; changed = true; }
+      const m = rowOf(y);
+      if (y && (changed || m !== mem)) { out[out.length - 1].y1 = y - 1; start = y; }
+      if (!y || changed || m !== mem) out.push({ y0: start = y, y1: 199, mem: m, ted: regs.slice() });
+      mem = m;
+    }
+    return out;
+  }
+  return { M, ted, input, P, beam, runFrame, frameAt, get t() { return t; }, get frame() { return Math.floor(t / FRAME); }, get passes() { return passes; } };
+}
+root.PowerPage = { create, LINE, LINES, FRAME };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+window.POWER_COST = {"seg":{"1244:in>out":0,"1689>168c":0,"168c>2e42":0,"2e42>2e45":0,"2e45>2e48":0,"2e48>2e4b":0,"2e4b>2e4e":0,"2e5b>2e5e":0,"2e65>2e68":0,"2e68>2e42":11,"2e68>2e74":15,"2e74>2e77":0,"2e77>2e7a":0,"2e7a>2e7d":0,"2e7d>2e80":0,"2e80>2e83":0,"2e83>2e86":0,"2e86>2e89":0,"2e89>2e8c":0,"2e8c>2e65":10.6,"2e8c>2e9d":14.4,"2e8c>2ea3":0,"2f4e>2f6b":0,"2f6b>2eb2":0,"3f90>2e42":0,"3f90>2f4e":9,"start>1689":0},"call":{"add_full_time":3177,"add_gravity_now":63.3,"add_life_icon":91.5,"add_one_point":36.2,"add_points":1766.7,"add_sound_bits":78,"add_to_events_ptr":293,"apply_scroll":166.9,"ball_mask":47.4,"beep_sound_frame":37,"bounce_ball":70.4,"bounce_off_ceiling":0.5,"bounce_off_floor":42.9,"bounce_off_walls":21,"bounce_sound_frame":49,"cheat_and_score_tick":38,"cheat_bounce_up":17.5,"check_chalice":18,"check_char_under_ball":38.4,"check_cheat_keys":173,"check_map_end":21,"check_pause":1233,"classify_char":38.6,"clear_ball_lines":55.6,"clear_meanie_lines":48.9,"clear_play_screen":7018,"clear_timer":51.8,"column_on_screen":363.3,"copy_ball_line":9.8,"count_timer_down":67.2,"draw_ball":2925.4,"draw_game_over":8600,"fall_out_of_screen":19.4,"fill_play_colours":6423,"freeze_play":169.8,"init_game_video":74,"jingle_frame":39.3,"move_ball_down_line":798.8,"move_ball_left_shift":121.2,"move_ball_right_in_place":1478.7,"move_ball_up_line":816.7,"move_faller":19.3,"move_meanie":4888.4,"move_meanie_if_any":18,"move_missile":56.4,"move_platforms":23.9,"move_riser":72.2,"move_sinker":47.6,"negate_a":24.2,"noise_sweep_frame":59.9,"object_start_column":432.3,"program":25,"read_key_column_4":163.5,"reset_for_continue":6157,"reset_tile_reader":53,"shift_ball_left_2bits":1351.2,"shift_row_18":143.2,"start_beep":1,"start_faller":685.5,"start_jingle":11.1,"start_map_at_level_1":34,"start_meanie":114.5,"start_missile":502.4,"start_riser":34.2,"start_voice2_effect":69,"stop_voice1":9.8,"take_chalice":13,"tick_timer":23},"writes":{"0":[[21,64],[20,122],[7,126],[22,138],[23,144]],"1":[[22,65],[23,71],[20,126],[7,130],[21,142]]}};
+</script>
+<script>
+/* levels */
+// Where each level's map and events start, and the pokes that start a game there: the four
+// immediate operands of start_map_at_level_1 ($2C60), which the level cheat in cheats.md
+// pokes. PowerLevels.pokes(n) gives them for level n, as [address, value] pairs, for
+// PowerPage.create (and for ../test_play.js, which runs this block in node).
+window.PowerLevels = (function () {
+'use strict';
+const START = [null, [0x3100, 0x3C64], [0x3244, 0x3CB5], [0x3388, 0x3D06], [0x34CC, 0x3D59], [0x3610, 0x3DAC],
+  [0x3754, 0x3E00], [0x3898, 0x3E53], [0x39DC, 0x3EA7], [0x3B20, 0x3EFA]];
+function pokes(n) {
+  const [map, ev] = START[n];
+  return [[0x2C61, ev & 0xFF], [0x2C65, ev >> 8], [0x2C69, map & 0xFF], [0x2C6E, map >> 8]];
+}
+// Skip to the tunnel: level 9 played from its start until level_cols reaches until, where the ball
+// has come to the tunnel under the staircase at the level's end, with no ball lost. The run was found on the game's own
+// code by port/scripts/tunnel-run.js: one digit for each bounce, the stick held from the bounce
+// before it, 0 right and fire, 1 right, 2 fire, 3 still, 4 left and fire, 5 left.
+const TUNNEL = { level: 9, until: 239,
+  run: '02300010000000124000100002323232400032323232400120000000023212222323232410232343234324012323232400000000000000' };
+const STICK = [0x07, 0x17, 0x0F, 0x1F, 0x0B, 0x1B];
+// plays the run on a page's machine made with pokes(9), from its first frame (PowerPage.create):
+// a bounce is the frame the ball's speed, ball_dy, turns from falling to rising. Returns the
+// frames run and the last of them.
+function skip(rt) {
+  const Z = window.PowerPort.Z, M = rt.M, run = TUNNEL.run;
+  let k = 0, prev = M[Z.ball_dy], fr = null, n = 0;
+  while (!(M[Z.level_cols] >= TUNNEL.until && M[Z.level_cols] < 0xF3) && n < 4000) {
+    rt.input.joy = STICK[+run[Math.min(k, run.length - 1)]];
+    fr = rt.runFrame(); n++;
+    const dy = M[Z.ball_dy];
+    if (!(prev & 0x80) && (dy & 0x80)) k++;
+    prev = dy;
+  }
+  rt.input.joy = 0x1F;
+  return { frames: n, frame: fr };
+}
+return { START, pokes, TUNNEL, STICK, skip };
+})();
+</script>
+<script>
+/* the page: the port on TED's clock, drawn each frame, the keyboard and the joystick */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('pl-cv'), screen = $('pl-screen'), over = $('pl-over'), overMsg = $('pl-over-msg'), status = $('pl-status');
+const W = 384, H = 272, X0 = 32, Y0 = 36;                 // the 320 by 200 window in the border
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), pic = new Uint8Array(320 * 200);
+CRT.attach(cv, { button: document.querySelector('[data-crt]') });   // the CRT screen switch (site/lib/crt.js)
+const RGB = Array.from({ length: 128 }, (_, c) => C16.rgb(c));
+const FRAME_MS = 1000 * PowerPage.FRAME / 1773447;          // a PAL TED's frame, 20.06 ms
+let image = null, rt = null, running = false;
+
+// The poke (cheats.md): the byte of the game's code, with the poke and as the game has it.
+const CHEATS = { balls: [[0x21AD, 0x60, 0xA5]] };            // LDA lives at lose_life becomes RTS
+const cheats = { balls: false };
+function poke(name) { if (rt) for (const [a, on, off] of CHEATS[name]) rt.M[a] = cheats[name] ? on : off; }
+
+// --- the picture: the frame's bands as TED drew them, and the border's colour on each line ----
+const bandAt = new Array(200);
+function draw(fr) {
+  C16.renderBands(fr.bands, { size: 0x4000, px: pic });
+  for (const b of fr.bands) for (let y = b.y0; y <= b.y1; y++) bandAt[y] = b;
+  const d = img.data, top = RGB[fr.bands[0].ted[0x19] & 0x7F], bottom = RGB[fr.bands[fr.bands.length - 1].ted[0x19] & 0x7F];
+  for (let y = 0, o = 0; y < H; y++) {
+    const py = y - Y0, inside = py >= 0 && py < 200;
+    const edge = inside ? RGB[bandAt[py].ted[0x19] & 0x7F] : py < 0 ? top : bottom;
+    for (let x = 0; x < W; x++, o += 4) {
+      const px = x - X0, c = inside && px >= 0 && px < 320 ? RGB[pic[py * 320 + px] & 0x7F] : edge;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// --- sound: each frame's writes to TED's sound registers, played on site/lib/ted-sound.js -----
+const sound = (function () {
+  let host = null, on = false, fresh = true;
+  async function set(want) {
+    if (want && !host) {
+      try { host = await TEDSound.host({ gain: 0.5 }); } catch (e) { say('No sound: ' + e.message); return false; }
+    }
+    on = want; fresh = true;
+    hold();
+    return on;
+  }
+  // the registers as the frame began go first when the sound starts, so a voice already on sounds
+  function frame(fr) {
+    if (!on || !host || !fr) return;
+    let w = fr.sound;
+    if (fresh) {
+      const r = fr.ted0;
+      w = [0, 0xFF0E, r[0x0E], 0, 0xFF0F, r[0x0F], 0, 0xFF10, r[0x10], 0, 0xFF11, r[0x11], 0, 0xFF12, r[0x12]].concat(w);
+      fresh = false;
+    }
+    host.push([w]);
+  }
+  function hold() { if (host) { if (on && running) host.ctx.resume(); else host.ctx.suspend(); } }
+  return { set, frame, hold, reset() { fresh = true; } };
+})();
+Sound.attach(document.querySelector('[data-sound]'), sound.set);   // the sound switch (site/lib/sound.js)
+
+// --- input: the arrows and Space as the stick in port 2, and the C16's keys the game reads -----
+// The keys as the KERNAL numbers them, row times 8 plus column (kit/c16/machine.js, KEY).
+const KEY = { 3: 8, W: 9, A: 10, E: 14, ESC: 52, SPACE: 60 };
+// the stick's bits as the pad gives them: 1 up, 2 down, 4 left, 8 right, 16 fire
+const DIR = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16 };
+const TYPED = { KeyP: [KEY.SPACE], Escape: [KEY.ESC], Digit3: [KEY[3]], KeyW: [KEY.W], KeyA: [KEY.A], KeyE: [KEY.E] };
+const TAPS = { P: [KEY.SPACE], Esc: [KEY.ESC], cheat: [KEY[3], KEY.W, KEY.A, KEY.E] };
+// A key is held for at least three frames of the game's time: the game looks at the stick and at
+// ESC and SPACE once a frame, in its interrupt (site/lib/play-controls.js, hold)
+const HOLD = 3;
+const held = PlayControls.hold({ clock: () => (rt && running ? rt.frame : null), least: () => HOLD, change: input });
+let padBits = 0;
+function input() {
+  if (!rt) return;
+  let dir = padBits;
+  const keys = new Set();
+  for (const v of held.values()) { dir |= v.dir || 0; for (const k of v.keys || []) keys.add(k); }
+  rt.input.joy = 0x1F & ~dir; rt.input.keys = keys;
+}
+function onKey(e, down) {
+  if (!running || e.metaKey || e.altKey || e.ctrlKey) return;
+  const d = DIR[e.code], k = TYPED[e.code];
+  if (d === undefined && k === undefined) return;
+  e.preventDefault();
+  if (down) held.down(e.code, d !== undefined ? { dir: d } : { keys: k }); else held.up(e.code);
+}
+let active = false;
+screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(c => c.startsWith('tap:')); input(); });
+document.addEventListener('keydown', e => { if (active) onKey(e, true); });
+document.addEventListener('keyup', e => { if (active) onKey(e, false); });
+// keys tapped in the list under the picture (site/lib/play-controls.js, keys)
+PlayControls.keys($('pl-keys'), {
+  down(name) { if (running && rt && TAPS[name]) held.tap('tap:' + name, { keys: TAPS[name] }); },
+  up(name) { held.up('tap:' + name); },
+});
+// the row of switches over the screen, full screen, the touch joystick and the keys to tap with it
+// (site/lib/play-controls.js)
+PlayControls.attach({ screen, canvas: cv, bar: $('pl-bar'), keys: $('pl-keyset'), pad: true, onPad(bits) { padBits = bits; input(); } });
+
+// --- the loop: one frame of TED's time per frame of real time -------------------------------
+let acc = 0, last = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!running || !rt) { last = now; return; }
+  try {
+    acc += Math.min(250, now - (last || now)); last = now;
+    let n = 0, fr = null;
+    while (acc >= FRAME_MS && n < 10) { fr = rt.runFrame(); sound.frame(fr); acc -= FRAME_MS; n++; held.release(); }
+    if (n === 10) acc = 0;
+    if (fr) draw(fr);
+  } catch (e) { running = false; sound.hold(); overMsg.textContent = 'The port stopped: ' + e.message + '. Reloading the page starts it again.'; over.hidden = false; console.error(e); }
+}
+
+// --- controls ----------------------------------------------------------------------------------
+let sayTimer = 0;
+function say(t) { status.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = ''; }, 6000); }
+// the game from the loader's hand-over, its map started at level n
+function start(n, tunnel) {
+  rt = PowerPage.create({ ram: image, cost: window.POWER_COST, pokes: PowerLevels.pokes(n || 1) });
+  for (const name in CHEATS) poke(name);
+  // the run to the tunnel, played at once: the stick is the reader's from its last frame
+  if (tunnel) draw(PowerLevels.skip(rt).frame);
+  over.hidden = true;
+  running = true; last = 0; acc = 0;
+  sound.reset(); sound.hold(); input();
+  if (tunnel) say('Level 9, at the tunnel'); else if (n > 1) say('Level ' + n);
+  screen.focus();
+}
+$('pl-levels').addEventListener('click', e => {
+  const b = e.target.closest('button[data-level], button[data-skip]'); if (!b || !image) return;
+  if (b.dataset.skip !== undefined) start(PowerLevels.TUNNEL.level, true); else start(+b.dataset.level);
+});
+$('pl-bar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const cheat = b.dataset.cheat;
+  if (cheat) { cheats[cheat] = !cheats[cheat]; b.setAttribute('aria-pressed', String(cheats[cheat])); poke(cheat); }
+  screen.focus();
+});
+screen.addEventListener('click', () => { if (!running && image) start(1); });
+C16.load('listing.json').then(L => {
+  image = L.ram;
+  overMsg.textContent = 'Powerball, from where the tape\'s loader hands over: the first level scrolls in and the ball drops. Click to start, or pick a level below.';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
+  bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(1); };
+  over.appendChild(bt);
+  requestAnimationFrame(tick);
+}, err => { overMsg.textContent = 'This page reads the game from listing.json, which the built site serves: open it from the site, not from disk. (' + err.message + ')'; });
+window.PowerPlay = { get rt() { return rt; }, start };
+})();
+</script>

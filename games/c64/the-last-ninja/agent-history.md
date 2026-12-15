@@ -181,3 +181,43 @@ that pictures do not overlap and every chapter opening is connected.
 The layout is for reading the connections; the original artwork retains
 its orientation. Browser checks cover selection, the chapter shortcut,
 zoom, scrolling and retaining all 135 pictures.
+
+
+## 14 December 2026 — the maintainer's sample
+
+The run was on GPT-6.2 Sol, which is not a proven model, so the
+listing needed the maintainer's check before Silver. Seed 1412 drew
+100 comments; one checker on Claude Opus 5.5 marked 10 wrong, and
+each finding held against the code. The run's own sample (seed 1124)
+had found none. Correcting the ten and every comment that repeated
+them changed 333 comments: the packed-sprite comments were rewritten
+from a decode of each sprite, and the pose-bank slots past each
+chapter's last descriptor were relabelled. The sample is over the
+mark, so the tier stays Bronze until a full audit and a new sample.
+
+## 15 December 2026 — the audit and the second sample
+
+The contributor chose the full audit. Fresh Opus 5.5 checkers, one at
+a time, audited the hand-written comments in nine ranges (resident in
+three, then each chapter) and the template-written comments in four
+groups, decoding every record. They corrected 1,193 of 8,717 comments.
+Errors found in one chapter's copy of shared code were handed to the
+next chapter's checker to test against its own copy. A checker then
+read every claim in facts.md and the pages against the audited
+listings: two facts and one Graphics paragraph changed. Seed 1512,
+checked by an Opus checker that saw none of the audit, found 1 wrong
+in 100. One more checker settled the 16 bytes no comment covered:
+nothing found reads them, and they are described as unknown. The
+browser checks in `minisite-browser.js` passed in this container.
+
+The reader review (Claude Opus 5.5) found four places where a page
+contradicted facts.md. Three held and were fixed: the glove card now
+says the flower kills without it, `$CC00` is room collision data, and
+the engine starts at `$53F9`. The fourth, that the guard bypass at a
+close-action count of four could never happen, did not hold: only a
+new room (`$54FF`) or a hit on Armakuni (`$4D16`) clears the count, so
+it passes three when the opponent re-approaches; the page now says so.
+Three widget faults were fixed: the opponent's label no longer prints
+over Armakuni's, Step decision now runs the wait out, and Maps opens on
+the first chapter at a readable zoom. The rest is listed in TODO.md
+for the Gold pass.

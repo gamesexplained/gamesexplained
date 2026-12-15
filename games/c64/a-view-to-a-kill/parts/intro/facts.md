@@ -94,7 +94,9 @@ banked out (`$01` = `$36`, `$CA90`).
 
 `$9A00` (it sets the BRK and NMI vectors to `$9A2A`, ten bytes past its
 own return), `$9D00`, `$C500` and `$C5C3`. `$9FAB`-`$9FFF` holds stale
-bytes ending in the text "MOZOOM1000".
+bytes ending in the text "MOZOOM1000" ("MOBOTIMON*" on the cassette),
+probably a file name held in a BASIC string when the file was saved
+(`../../facts.md`, Leftovers).
 
 ## The credits
 

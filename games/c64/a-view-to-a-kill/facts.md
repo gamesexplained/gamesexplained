@@ -98,11 +98,43 @@ Each part carries bytes nothing in it runs or reads:
 - finale: memory nothing in the part reads, holding bytes that match
   Paris's code in part.
 
+The text leftovers end at the top of a page, most at `$9FFF`: disk intro
+"MOZOOM1000" (`$9FF6`), cassette intro "MOBOTIMON*" (`$9FF6`), cassette
+City Hall "MONITOR$C*" (`$9FF6`), mine "ZOOM" (`$9FFC`), disk City Hall
+"TOPZOOM" (`$48F9`-`$48FF`). `$9FFF` is the top of BASIC's memory, where
+BASIC stores string values downwards, and a shorter string written over a
+longer one leaves the longer one's first letters (MO + ZOOM1000, MO +
+BOTIMON*). So these are probably file names held in BASIC strings on the
+developers' machines when the programs were saved (MONITOR$C000 is
+Commodore's machine-code monitor). Not proven: nothing records how the
+files were saved. Paris's map file holds "MON*" at `$9EEF`,
+which `patch_map` (`$4140`) overwrites with road at every start.
+
 ## The copies
 
 Every fact here comes from Domark's uncracked PAL disk. A cracked copy
 was studied as well and compared with it byte by byte; the About tab
-lists where the two differ.
+lists where the two differ. Domark's cassette (the contributor's
+recording, `work/tape.tap`, not committed) was compared with the disk on
+14 December 2026, all five programs:
+
+- as the crack: City Hall (gauges, two multicolour Bond sprites, thin
+  letters, red/yellow blink, item 45 weight 2), no ABORT screen in City
+  Hall or the mine (mine `$0C00` is `JMP $2540`), music compare 2 instead
+  of 3 (Paris `$7AB9`, mine `$7BB9`, intro and City Hall `$C6B9`), the
+  Paris locator call intact (`$5099` jumps to `irq_sound`, `$51E9` is
+  `LDA $02E0`; ran 534 times in 10 s in VICE), intro `$90CD` NOPs;
+- as the disk: Paris landing table, damage limit, altimeter reload 21
+  (`$531E`), police; mine pace (`$254E` 10, `$2E5E` 128, `$2558` JSR) and
+  map; credits text; the whole finale;
+- the cassette's own: intro last line "RESET MACHINE AND....LOAD YOUR
+  FIRST MISSION...." (`$947E`), and the end loads the next tape file and
+  jumps to `$0800` (`$C4B3`); Paris lacks the disk's CIA interrupt
+  switch-off at `$4F5A`.
+
+Bytes that differ only because the game changes them in play were left
+out: Paris's 31 roadblock-site cells (arrows and junctions on the tape,
+cleared at start), the mine's play buffer and counters.
 
 ## Live tests
 
@@ -114,5 +146,9 @@ lists where the two differ.
 | `end_check` run with set digits, with and without DB4CT | mine | ILVCT; `game_over` |
 | ABORT in City Hall | City Hall | `menu_screen` |
 | a chase with sound option 3, 30 s | Paris | no call of `locator_beep` |
+| the same on the cassette, 10 s | Paris (cassette) | `locator_beep` 534 calls; lamp colours 2 and 4 |
+| rooms 1-4 burning, room 5 at 14, one fire pass | City Hall (disk and cassette) | rooms 17-19: 13, 1, 254; `$0404` = 1 |
+| room 8 drawn with door codes 0-7 (kit simulator) | City Hall | 0 and 6 wall; 1-5 and 7 same as 4 |
+| pause flag set to a digit / `$1C20` = 1 | mine (cassette) | clock stops / clock counts up |
 | the instruction page | Paris | no music |
 | main-loop passes against frames | mine | 494 passes in 503 frames |
