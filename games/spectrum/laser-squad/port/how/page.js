@@ -1,4 +1,4 @@
-// The How it works tab (../../index.html): its widgets run the Play tab's port, checked against the
+// The How it works tab (../../how-it-works.html): its widgets run the Play tab's port, checked against the
 // game's own code (port/test), on the memory the page carries (page/pages.js). The view is the
 // port's drawView; the sound effects are sound's writes to port $FE at the T-states its loops
 // take, played by the site's model of the beeper (site/lib/ay.js); a blast is the port's explode,
