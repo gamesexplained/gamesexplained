@@ -1,0 +1,277 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.an-grid{display:flex;flex-wrap:wrap;gap:10px 8px;margin:6px 0 0}
+.an-tile{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;font-family:var(--fm);font-size:11px;color:var(--ink-mute);text-decoration:none}
+.an-tile canvas{display:block;width:48px;height:42px;image-rendering:pixelated;background:#000;border-radius:3px}
+.an-tile:hover span{color:var(--link)}
+.an-group{font-weight:700;font-size:15px;margin:22px 0 2px}
+.an-group:first-child{margin-top:0}
+.an-player{display:grid;grid-template-columns:auto repeat(3,1fr);gap:10px 14px;align-items:center;font-size:14px}
+.an-player canvas{display:block;width:96px;height:84px;image-rendering:pixelated;background:#000;border-radius:4px}
+.an-player .h{font-weight:700;color:var(--ink-soft)}
+.an-pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.an-pieces figure{margin:0}
+.an-pieces canvas{display:block;image-rendering:pixelated;background:#000;border-radius:4px;max-width:100%}
+.an-pieces figcaption{font-size:13.5px;color:var(--ink-soft);margin:6px 0 0}
+.an-out{font-family:var(--fm);font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+@media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px}.an-player canvas{width:72px;height:63px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every creature the hundred rooms send at the player, the player himself on each of the four walls, and the characters the rooms are built from.</p>
+</header>
+<main class="wrap">
+<section id="cast">
+  <p class="fig">01 · The creatures</p>
+  <h2 class="t">Every creature in the hundred rooms</h2>
+  <p class="lede">Each room has eight creature types, and each type names a first and a last sprite frame. The game shows the frames in turn, one more on each tick of the room. Each shape below is animated as it is in the first room that uses it, and the room's number is under it. Pick one to see that room on the Map tab.</p>
+  <div class="plate">
+    <div id="an-cast"></div>
+    <p class="cap">Every type of every room, read from the twenty tables each room's record copies to <code>type_gravity</code> and on, with the same frames shown once. Frames $20 to $3F come from one of two packed sprite sets, which <code>unpack_sprites</code> unpacks when the player enters a room that names one. Frames $90 to $FF stay in memory for the whole game (<code>sprite_frames_90</code>). Each moves on a frame every 0.08 seconds, the pace of a room where the player takes 100 turns a second. A shape on grey is drawn in black, which hides it on the black room. Room 68's creatures are shown with the W that this copy of the game lacks put back (Discoveries).</p>
+  </div>
+  <p>A tick is one call in eight of <code>run_creatures</code>, and the player's turn makes the call. So the creatures move at the player's pace, and a busy room slows them as it slows him (How it works). <code>animate_creature</code> steps each one a frame on each tick. A type with <code>type_bounce_frames</code> set runs its frames forward and then back, and the others start again from the first.</p>
+  <p>Many creatures are multicolour sprites, with pixels twice as wide and two colours shared by every sprite on the screen. The room's record sets the two shared colours, so the same frame can look different from room to room. Frames $90 and $91 are a cigarette and a lit one, $BD to $BF a pair of jeans, set A's $22 a flying saucer, and set B's $32 an orange with a leaf.</p>
+</section>
+<section id="player">
+  <p class="fig">02 · The player</p>
+  <h2 class="t">The player walks on all four walls</h2>
+  <p class="lede">The player can stand on any of the four walls, and the game keeps twelve frames for each: four for walking each way along the wall, and four for landing.</p>
+  <div class="plate">
+    <div class="an-player" id="an-player"></div>
+    <p class="cap">The frames as <code>animate_player</code> picks them from <code>player_frames</code>, twelve for each wall in the order <code>player_frame_sets</code> gives. It moves on a frame on every tenth turn (<code>walk_anim_wait</code>), shown here at the pace of a room where the player takes 100 turns a second. A landing runs the four landing frames in and out again, and the player then stands in the second of them.</p>
+  </div>
+  <p>The C64's video chip cannot turn or flip a sprite, so the game keeps a separate picture of the player for each wall: 48 frames in all, from $C0 to $EF. Five rooms' tables use these frames for creatures: 6, 9, 36, 94 and 99. In room 9, MULTIPLICITY, the help text says "KEEP TRACK OF YOUR HAIRY SELF AMONGST SO MANY DECOYS!", and in room 36, SHEEP IN SPACE, room 94, 1ST PHAGORIAN, and room 99, BEASTIOLOGY, the player meets more ancipitals. Room 6's two never appear, as no type that appears turns into them.</p>
+</section>
+<section id="screen">
+  <p class="fig">03 · The screen</p>
+  <h2 class="t">Bricks, openings and camels are letters</h2>
+  <p class="lede">Everything that does not move is drawn in characters on the text screen. The game's character set at $2000 holds the letters it prints and the shapes of its walls and its panel.</p>
+  <div class="plate">
+    <div class="an-pieces" id="an-pieces"></div>
+    <p class="out an-out" id="an-gfx-out"></p>
+    <p class="cap">Drawn from the character set at $2000 in the colours the game gives them. The screen is in multicolour text mode (<code>$D016</code> = $18): a character whose colour is 8 or more has pixels twice as wide, and two of its colours come from <code>$D022</code> and <code>$D023</code>, which every such character shares. The openings move as <code>animate_portals</code> moves them, 50 times a second, once the room's clock has run out.</p>
+  </div>
+  <p>The bricks are a pair of multicolour characters, $40 and $41, side by side. Their second colour is <code>$D022</code>, so one write to that register recolours every brick in the room. <code>colour_bricks</code> keeps it dark grey while the room's clock runs, and then cycles it through the panel's sixteen colours. The openings are four hires characters, one for each wall, and <code>animate_portals</code> rolls their pixels outward: it rotates each row of the side ones a bit at a time, and moves the rows of the top and bottom ones up or down.</p>
+  <p>The strength bar on the panel is ten camels. Each camel is eight characters, a whole camel and then one with an eighth less, down to an eighth, so the bar can fall by an eighth of a camel at a time. The wall lights at the top right use the same whole camel for a locked wall.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="reference/anc-scene.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+// the pace shown: a room where the player makes 100 turns a second; a tick is one turn in eight
+// (creature_divider), and the player's frame moves on every tenth turn (walk_anim_wait)
+const TURNS = 100, TICK_MS = 1000 / (TURNS / 8), PLAYER_MS = 1000 / (TURNS / 10);
+const A = { player_frames: 0x4733, player_frame_sets: 0x4763, charset: 0x2000, cycle_colours: 0x58DC };
+
+if (typeof C64 === 'undefined' || typeof AncipitalScene === 'undefined') {
+  $('an-gfx-out').textContent = 'The shapes are drawn by the site\'s shared scripts; they work in the built site.';
+} else C64.load('listing.json').then(start).catch((e) => { console.error(e); $('an-gfx-out').textContent = 'The shapes could not be drawn: ' + e.message; });
+
+function start(D) {
+  const M = D.ram.slice();
+  M[0x9000] = 0x17;               // room 68 with its W put back (Discoveries)
+  const SETS = { A: AncipitalScene.unpack(M, 0x1000), B: AncipitalScene.unpack(M, 0x1700) };
+  const frame = (set, f) => (f < 0x40 ? SETS[set].subarray((f - 0x20) * 64, (f - 0x20) * 64 + 63) : M.subarray(f * 64, f * 64 + 63));
+  const tiles = [];
+  cast(M, frame, tiles);
+  player(M, tiles);
+  pieces(M, tiles);
+  // everything moves while it is on the screen
+  let visible = new Set();
+  const io = new IntersectionObserver((es) => { for (const e of es) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); });
+  for (const id of ['an-cast', 'an-player', 'an-pieces']) io.observe($(id));
+  let last = performance.now();
+  function tick(t) {
+    const dt = Math.min(200, t - last); last = t;
+    for (const k of tiles) if (visible.has(k.box)) k.run(dt);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// a creature's frames the way animate_creature steps them: on to the last and back to the first,
+// or, with type_bounce_frames, on to the last and back down, waiting a tick at each end
+function stepper(first, last, bounce) {
+  let f = first, way = bounce ? 2 : 0;
+  return () => {
+    if (!way) { f = f === last ? first : (f + 1) & 255; return f; }
+    if (!(way & 1)) { if (f !== last) { f = (f + 1) & 255; return f; } }
+    else if (f !== first) { f = (f - 1) & 255; return f; }
+    way ^= 0xFF; return f;
+  };
+}
+
+function drawShape(g, data, col, mc, s = 2) {
+  const black = !(col & 15) && !(col & 0x40);
+  g.fillStyle = black ? '#4a4a4a' : '#000'; g.fillRect(0, 0, 24 * s, 21 * s);
+  if (col & 0x40) C64.drawSpriteMC(g, data, 0, 0, s, PAL[col & 15], PAL[mc[0] & 15], PAL[mc[1] & 15]);
+  else C64.drawSprite(g, data, 0, 0, s, PAL[col & 15]);
+}
+
+function cast(M, frame, tiles) {
+  // every type of every room, each run of frames once, in the colours of the first room to use it
+  const seen = new Map();
+  for (let r = 0; r < 100; r++) {
+    const rec = AncipitalScene.record(M, r);
+    // a room without a set keeps the last one unpacked; room 39, the one such room that shows
+    // frames from a set, can be entered only from rooms with set A
+    const s = r === 73 ? 'B' : rec.set === 0x1000 ? 'A' : rec.set === 0x1700 ? 'B' : null;
+    const T = rec.tables;
+    for (let t = 0; t < 8; t++) {
+      const f = T.first_frame[t], l = T.last_frame[t];
+      if (!f || l < f) continue;
+      const grp = f < 0x40 ? (s || 'A') : 'M';
+      const key = grp + f + '-' + l + (T.bounce_frames[t] ? 'b' : '') + (T.colour[t] & 0x40 ? 'm' : '');
+      if (!seen.has(key)) seen.set(key, { grp, f, l, bounce: !!T.bounce_frames[t], col: T.colour[t], mc: rec.mc, rooms: [] });
+      const e = seen.get(key);
+      if (!e.rooms.includes(r)) e.rooms.push(r);
+      e.titles = e.titles || rec.title.trim();
+    }
+  }
+  const groups = [['A', 'Set A: frames $20 to $3F in the rooms that unpack set A'], ['B', 'Set B: frames $20 to $3F in the rooms that unpack set B'], ['M', 'Frames $90 to $FF, in memory for the whole game']];
+  const host = $('an-cast');
+  for (const [g, label] of groups) {
+    const list = [...seen.values()].filter((e) => e.grp === g).sort((a, b) => a.f - b.f || a.l - b.l);
+    const h = document.createElement('p'); h.className = 'an-group'; h.textContent = `${label} (${list.length})`; host.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'an-grid'; host.appendChild(grid);
+    for (const e of list) {
+      const a = document.createElement('a');
+      a.className = 'an-tile'; a.href = `levels.html?room=${e.rooms[0]}#rooms`;
+      const cv = document.createElement('canvas'); cv.width = 48; cv.height = 42;
+      const span = document.createElement('span');
+      const hx = (v) => '$' + v.toString(16).toUpperCase();
+      span.textContent = (e.f === e.l ? hx(e.f) : hx(e.f) + '-' + e.l.toString(16).toUpperCase()) + ' · room ' + e.rooms[0];
+      a.title = `Room ${e.rooms[0]}, ${e.titles}` + (e.rooms.length > 1 ? `, and ${e.rooms.length - 1} more room${e.rooms.length > 2 ? 's' : ''}` : '') + (e.bounce ? '; runs its frames forward and back' : '');
+      a.append(cv, span); grid.appendChild(a);
+      const g2 = cv.getContext('2d');
+      const next = stepper(e.f, e.l, e.bounce);
+      let fr = e.f, wait = 0;
+      drawShape(g2, frame(g, fr), e.col, e.mc);
+      if (e.f !== e.l) tiles.push({ box: host, run(dt) { wait += dt; if (wait < TICK_MS) return; wait %= TICK_MS; fr = next(); drawShape(g2, frame(g, fr), e.col, e.mc); } });
+    }
+  }
+}
+
+function player(M, tiles) {
+  // the walls in the order of the player's gravity >> 1, and the two ways he walks on each
+  const WALLS = [['On the ceiling', 'left', 'right'], ['On the right wall', 'down', 'up'], ['On the floor', 'left', 'right'], ['On the left wall', 'down', 'up']];
+  const host = $('an-player');
+  host.innerHTML = '<span></span><span class="h">Walking one way</span><span class="h">Walking the other way</span><span class="h">Landing</span>';
+  const order = [2, 0, 3, 1];
+  for (const y of order) {
+    const x = M[A.player_frame_sets + y];
+    const pf = (i) => M[A.player_frames + x + i];
+    const label = document.createElement('span'); label.textContent = WALLS[y][0]; host.appendChild(label);
+    // walk_facing is 4 for left and down, 8 for right and up; walk_phase runs 1, 2, 3, 0
+    const walks = [[1, 2, 3, 0].map((p) => pf(4 + p)), [1, 2, 3, 0].map((p) => pf(8 + p))];
+    // a landing: turn_frames counts 1, 2, 3 and back down to 0 from the set's first frame, then the
+    // player stands in the second
+    const land = [1, 2, 3, 2, 1, 0, 1, 1, 1, 1].map((a) => pf(0) + a);
+    for (const seq of [...walks, land]) {
+      const cv = document.createElement('canvas'); cv.width = 96; cv.height = 84; host.appendChild(cv);
+      const g = cv.getContext('2d');
+      let i = 0, wait = 0;
+      const draw = () => { g.fillStyle = '#000'; g.fillRect(0, 0, 96, 84); C64.drawSprite(g, M.subarray(seq[i] * 64, seq[i] * 64 + 63), 0, 0, 4, PAL[1]); };
+      draw();
+      tiles.push({ box: host, run(dt) { wait += dt; if (wait < PLAYER_MS) return; wait %= PLAYER_MS; i = (i + 1) % seq.length; draw(); } });
+    }
+  }
+}
+
+function pieces(M, tiles) {
+  const host = $('an-pieces');
+  const cs = M.subarray(A.charset, A.charset + 0x800);
+  const fig = (w, h, cap) => {
+    const f = document.createElement('figure'), cv = document.createElement('canvas');
+    cv.width = w; cv.height = h; cv.style.width = w + 'px';
+    const c = document.createElement('figcaption'); c.innerHTML = cap;
+    f.append(cv, c); host.appendChild(f); return cv.getContext('2d');
+  };
+  const S = 3;
+  // bricks: multicolour, colour 9 in colour memory; $D022 grey while the clock runs, then the cycle
+  const gb = fig(8 * S * 6, 8 * S * 3, 'Bricks, $40 and $41. Once the room\'s clock runs out, <code>$D022</code> cycles through <code>cycle_colours</code>.');
+  const cyc = M.subarray(A.cycle_colours, A.cycle_colours + 16);
+  let ci = 0, cw = 0, phase = 0;
+  const bricks = () => {
+    const d022 = phase ? cyc[ci & 15] : 0x0B;
+    gb.fillStyle = '#000'; gb.fillRect(0, 0, 144, 72);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) C64.drawGlyphMC(gb, cs, 0x40 + (c & 1), c * 8 * S, r * 8 * S, S, [PAL[0], PAL[d022 & 15], PAL[10], PAL[9 & 7]]);
+  };
+  bricks();
+  // colour_panel moves the cycle on every third frame; the page shows the grey for two seconds,
+  // then the cycle for two
+  tiles.push({ box: host, run(dt) { cw += dt; if (cw < 60) return; cw %= 60; ci++; phase = (ci % 66) >= 33 ? 1 : 0; bricks(); } });
+  // the openings: hires yellow, rolled outward by animate_portals once a frame
+  const go = fig(8 * S * 6, 8 * S * 4, 'Openings, $42 to $45: the left, right, top and bottom walls\' doorways, as <code>animate_portals</code> rolls them.');
+  const op = cs.slice(0x42 * 8, 0x46 * 8);
+  const roll = () => {
+    for (let i = 0; i < 8; i++) { const l = op[i]; op[i] = ((l << 1) & 255) | (l >> 7); const r = op[8 + i]; op[8 + i] = (r >> 1) | ((r & 1) << 7); }
+    const top = op[16]; for (let i = 0; i < 7; i++) op[16 + i] = op[17 + i]; op[23] = top;
+    const bottom = op[31]; for (let i = 7; i; i--) op[24 + i] = op[23 + i]; op[24] = bottom;
+  };
+  const openings = () => {
+    go.fillStyle = '#000'; go.fillRect(0, 0, 144, 96);
+    for (let r = 0; r < 4; r++) { C64.drawGlyph(go, op, 0, 0, r * 8 * S, S, PAL[7]); C64.drawGlyph(go, op, 1, 5 * 8 * S, r * 8 * S, S, PAL[7]); }
+    for (let c = 1; c < 5; c++) { C64.drawGlyph(go, op, 2, c * 8 * S, 0, S, PAL[7]); C64.drawGlyph(go, op, 3, c * 8 * S, 3 * 8 * S, S, PAL[7]); }
+  };
+  openings();
+  let ow = 0;
+  tiles.push({ box: host, run(dt) { ow += dt; if (ow < 20) return; ow %= 20; roll(); openings(); } });
+  // the strength bar's camels, $56 a whole one to $5D an eighth, hires in the bar's colour
+  const gc = fig(8 * S * 8, 8 * S * 2 + 4, 'The strength bar\'s camels, $56 to $5D: a whole camel, then an eighth less each, down to an eighth. <code>colour_panel</code> colours the bar red on one frame and blue on the next.');
+  gc.fillStyle = '#000'; gc.fillRect(0, 0, 192, 52);
+  for (let i = 0; i < 8; i++) { C64.drawGlyph(gc, cs, 0x56 + i, i * 8 * S, 0, S, PAL[2]); C64.drawGlyph(gc, cs, 0x56 + i, i * 8 * S, 8 * S + 4, S, PAL[6]); }
+  // the wall lights: arrows $1C to $1F, and the camel for a lock
+  const gw = fig(8 * S * 6, 8 * S * 3, 'Wall lights, $1C to $1F: an arrow for each wall, in the colour of its strength, black for a wall that never breaks, and the camel for a lock.');
+  gw.fillStyle = '#000'; gw.fillRect(0, 0, 144, 72);
+  C64.drawGlyph(gw, cs, 0x1E, 1 * 8 * S, 0, S, PAL[1]);
+  C64.drawGlyph(gw, cs, 0x1D, 0, 8 * S, S, PAL[7]);
+  C64.drawGlyph(gw, cs, 0x1F, 2 * 8 * S, 8 * S, S, PAL[5]);
+  C64.drawGlyph(gw, cs, 0x1C, 1 * 8 * S, 2 * 8 * S, S, PAL[2]);
+  C64.drawGlyph(gw, cs, 0x56, 4 * 8 * S, 8 * S, S, PAL[7]);
+  // the specks that drift across the room: multicolour, colour 9
+  const gs = fig(8 * S * 5, 8 * S, 'Specks, $23 to $26, which <code>drift_specks</code> moves up and to the left across the room.');
+  gs.fillStyle = '#000'; gs.fillRect(0, 0, 120, 24);
+  for (let i = 0; i < 4; i++) C64.drawGlyphMC(gs, cs, 0x23 + i, i * 10 * S, 0, S, [PAL[0], PAL[11], PAL[10], PAL[1]]);
+}
+</script>
