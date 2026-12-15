@@ -485,9 +485,10 @@ python3 kit/scripts/copy_lint.py games/<platform>/<slug>
 It prints each sentence that breaks a rule a pattern can catch: a dash
 joining two clauses, a sentence that announces the next one, an
 instruction to the reader, "it's not X, it's Y", "no X" or "nothing"
-in place of a thing ("nothing reads it", "found by no player"), and a
-hype word. Fix each line it prints, or keep it for a reason you can
-state. It skips the game's own words in a
+in place of a thing ("nothing reads it", "found by no player"), a hype
+word, and "pay" for points ("a star pays 500"). Fix each line it
+prints, or keep it for a reason you can state. It skips the game's own
+words in a
 `<blockquote>` or `<q>`, in quotation marks or in capitals; mark any
 other quotation with `data-copy-lint="off"`. It cannot see the strings a
 widget writes from script, so the edit reads those. Run it again after
@@ -597,7 +598,7 @@ One kind deserves a special look: a state the code accepts but the
 programmer never meant anyone to reach (the open questions `50-coverage`
 notes and `60-verify`, "What a test lets through", settles). It is classic
 tool-assisted-speedrun material, invisible in play and plain in the
-listing. Landing while climbing, and being paid more for it, is one. When
+listing. Landing while climbing, and scoring more for it, is one. When
 you find one, do not stop at the poke: prove a player could get there
 (`60-verify`, reachability), and build the section around a stepper the
 reader can walk through. It is one kind of discovery among several.

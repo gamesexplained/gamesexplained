@@ -1,7 +1,8 @@
 'use strict';
 // The Overview, How it works, Discoveries, Levels and Graphics tabs in Chromium: every widget draws,
-// answers its controls, and every sound button plays something that is not silence; no page
-// throws or logs an error, and none is wider than the window, at 1280 and at 390 pixels.
+// answers its controls, and every sound button plays something that is not silence; the Play
+// tab's Skip to the tunnel takes the ball to the tunnel; no page throws or logs an error, and none
+// is wider than the window, at 1280 and at 390 pixels.
 // Run after kit/scripts/build.py with node games/c16/powerball/pages-browser.js.
 const assert = require('node:assert/strict');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
@@ -94,6 +95,18 @@ async function check(browser, base, width) {
   const tiles = await picture('#bl-cv');
   await at('#bl-kind').click();
   assert.notEqual(await picture('#bl-cv'), tiles);
+
+  // the Play tab's Skip to the tunnel: level 9 played to the tunnel, every ball left, the ball
+  // kept there with right held
+  await open('play', () => document.querySelector('#pl-over button'));
+  await at('button[data-skip]').click();
+  await p.waitForFunction(() => /at the tunnel/.test(document.getElementById('pl-status').textContent));
+  const atTunnel = () => p.evaluate(() => { const M = PowerPlay.rt.M, Z = PowerPort.Z; return [M[Z.level_cols], M[Z.lives]].join(); });
+  assert.equal(await atTunnel(), '239,4');
+  await p.keyboard.down('ArrowRight');
+  await p.waitForTimeout(2000);
+  await p.keyboard.up('ArrowRight');
+  assert.equal(await atTunnel(), '239,4');
 
   await p.close();
   assert.deepEqual(errors, []);

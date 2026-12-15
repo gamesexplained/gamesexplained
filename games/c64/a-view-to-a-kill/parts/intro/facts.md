@@ -1,6 +1,6 @@
 # The intro: facts
 
-File A of Domark's disk. Every fact names the routine or table it
+The intro program of Domark's cassette (file A on the disk). Every fact names the routine or table it
 comes from, in this part's listing.
 
 ## Memory
@@ -26,12 +26,12 @@ comes from, in this part's listing.
   mode ends in `irq_music` (`$CCF7`), and every interrupt goes on to the
   KERNAL's `$EA31`.
 - Nothing in the part reads the joystick (`opcodes.py --refs $DC00`,
-  `$DC01`). When the last credit line is printed, `sparkle_loop` (`$C476`)
-  points the interrupt at `end_irq` (`$C4C3`), which plays the music on
-  while the credits stand, waits 255 times in `end_wait` (`$C530`), about
-  15 seconds (*live*, 928 jiffies), silences the SID and loads the file
-  MENU (`load_menu`, `$C4DB`), trying again on an error, then jumps to
-  `$28C0`, the menu program's start.
+  `$DC01`). `sparkle_loop` (`$C476`) waits for the
+  80th credit line (`$8D` = `$50`), then `load_next_program` (`$C4A7`)
+  puts the IRQ vector back to `$EA31`, silences the SID, loads the next
+  file from the tape (SETLFS 1, 1, 0, no name) and jumps to `$0800`. On the
+  disk the intro prints 84 lines, plays on for about 15 seconds (*live*,
+  928 jiffies) and loads the file MENU, then jumps to `$28C0`.
 
 ## The running order
 
@@ -51,7 +51,7 @@ real machine runs a little longer):
 | 1215 | the Domark logo flies together from six sprites (`logo_assemble`, `$C430`) |
 | 1485 | "D O M A R K / presents you / as / JAMES BOND 007" (`title_print`, `$90A0`) |
 | 1850 | the credits begin to scroll (`credits_scroll`, `$C54E`) |
-| 5171 | the last credit line, about 103 s in; then about 15 s more before the menu loads |
+| 5055 | the 80th and last credit line, about 101 s in; the next program loads at once (kit's `machine.js`, cassette listing, 15 December 2026) |
 
 - The barrel scrolls by fine scroll one pixel every two frames, over two
   VIC banks double-buffered: `scroll_copy` (`$CD00`) and `swap_bank`
@@ -67,9 +67,11 @@ real machine runs a little longer):
 
 - A three-voice driver of pulse waves (`$C640`-`$C7B5`). A note is three
   bytes, frequency high, frequency low and length (`voice_step`, `$C723`).
-- The notes step every third frame: about 16.7 steps a second on PAL
-  (`tune_tick`, `$C6AB`). The driver flips a phase byte after each step
-  (`$C609`), but both of its paths compare with 3. Vibrato adds 0, 4, 8 or 12 to the low
+- The notes step after three frames and then two, in turn: 20 steps a
+  second on PAL (`tune_tick`, `$C6AB`). The phase byte `$C609` flips after
+  each step and picks the wait (on the disk both paths compare with 3).
+  The port in `reference/avtak-music.js` matched every SID write of a whole
+  pass (5,106 frames) of the cassette's driver, 15 December 2026. Vibrato adds 0, 4, 8 or 12 to the low
   frequency byte each frame (`$C798`). Voice 1 alone goes through the
   low-pass filter (`$C66D`-`$C67E`).
 - The driver reads its notes with `$01` = 0, all RAM (`$C773`), and
@@ -118,4 +120,4 @@ music and everything else driven from `irq_handler` stop.
 Live, 8 October 2026, four boots with the start moved by a tenth of a
 second each time: all four reached `$C545` with the beam on lines 25 to
 29 and read `A` = `$17`, and the credits scrolled. Whether the stall can
-happen on this disk is not known.
+happen on a real machine is not known (the cassette's code here is the disk's).

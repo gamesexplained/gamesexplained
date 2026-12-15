@@ -74,9 +74,10 @@ for (let n = 0; n < 15; n++) {
     w(0x8ED1, 4 * p.a); w(0x8ED3, 4 * p.d);
     M.run({ pc: 0x90DE }, 0x9103);
     const c = M.cpu.a;
-    // the height: an ordinary cell's byte times 8, and 0 on $7C ($93EB); the page's own choice on
-    // the rest of the special ground, which holds no height
-    const h = c < 0x72 ? 8 * c : c === 0x7C ? 0 : P.height;
+    // the height: an ordinary cell's byte times 8, and 0 on $7D ($93EB) and the swamp's $7C (an
+    // actor at 8 or more falls, $9144); the page's own choice on the rest of the special ground,
+    // which holds no height
+    const h = c < 0x72 ? 8 * c : c === 0x7C || c === 0x7D ? 0 : P.height;
     if (c !== P.cell || h !== P.height) { badCell++; if (!first) first = ` (first: ${p.what}, cell ${c} against ${P.cell})`; }
     M.page(3);
     w(SCRATCH, 4 * p.a); w(SCRATCH + 2, 4 * p.d); w(SCRATCH + 4, h);

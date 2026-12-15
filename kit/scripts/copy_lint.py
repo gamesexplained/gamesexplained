@@ -12,6 +12,9 @@ fixes each line it prints or keeps it for a reason it can say. The rules are in 
                  leads to it", "nothing in the game calls it", "tunes nobody hears"), behind "by"
                  ("an exit found by no player"), or after "belongs to"
   hype           a hype word (elegant, clever, fascinating, remarkable, brilliant, ...)
+  pay            "pay", "paid" or "payout" for points, a bonus, a life or time ("a star pays 500", "the box
+                 pays out twice"), unless the sentence names money or a cost (gold, credits, a price, a
+                 shop, action points), where "pay" is the right word
 
 A heading is checked whole. Whether a heading is an inventory or a telegram (kit/style.md,
 "Section headings"), and whether a sentence is compressed (kit/style.md, "Sentences"), needs a
@@ -52,6 +55,10 @@ ACTS = (r"leads|reach(?:es|ed)|reads|tells|uses|plays|knows|sees|draws|calls|sel
         r"|comes|scales|mirrors|chooses|says|joined|heard?s?|wrote|noticed")
 STATES = (r"is|was|has|does|happens|happened|changes|changed|goes|matters|mattered|remains|remained|seems|seemed"
           r"|looks|works|worked|stays|stayed|means|fits|survives|else|less|needs|needed|exists|existed")
+# Words that make "pay" right: money, prices and costs in the game, or a person paid in the real world.
+MONEY = (r"money|cash|gold|silver|platinum|coins?|credits?|crowns?|dollars?|pounds|pence|cents?|wages?|salary"
+         r"|royalt(?:y|ies)|advance|fees?|fares?|prices?|costs?|costing|shops?|shopkeepers?|sells?|selling|sold"
+         r"|buys?|buying|bought|debts?|tickets?|purse|wallet|bills?|tax|action\s+points")
 NOTHING = r"(?:nothing|nobody|no\s+one)"
 WORD_ = r"(?!(?:it|its|what|which|who|he|she|they|we|you|that|this)\b)[\w'’-]+"
 PLACE = r"(?:\s+(?:in|on|of|at|from|inside|outside)\s+(?:the\s+|its\s+|this\s+|that\s+)?" + WORD_ + r"(?:\s+" + WORD_ + r")?)?"
@@ -93,6 +100,11 @@ RULES = [
         r"|\bbelong(?:s|ed|ing)?\s+to\s+(?:no\s+[a-z][\w-]*|nothing|nobody|no\s+one|none)\b",
         re.I)),
     ("hype", re.compile(r"\b(?:" + "|".join(HYPE) + r")\b", re.I)),
+    # "pay" for points: any form of the word, unless the sentence names money or a cost, or the
+    # word is in "pays off" or "pay attention"
+    ("pay", re.compile(
+        r"^(?!.*(?:\b(?:" + MONEY + r")\b|[£€¥]|\$\d{1,3}(?:,\d{3})+\b|\$[1-9]\d{2}\b(?![0-9A-Fa-f])))"
+        r".*\b(?:pay|pays|paid|paying|payouts?|pay-outs?)\b(?!\s+(?:off|attention)\b)", re.I)),
 ]
 
 

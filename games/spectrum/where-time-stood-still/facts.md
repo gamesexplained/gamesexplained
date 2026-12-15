@@ -167,13 +167,48 @@ address below `$C000` with no part named is `main`'s.
   `$2D` the ham (`$FE01`), a capture (`$FE5B`), the jewel on the altar
   (`$FEC8`), Clive hauled up the rope (`$E576`) and the dynamite in its
   place (`$FBED`).
-- At the end (bank 3 `$E910`, ground `$72` in area 5) the whole percent is
-  raised to 60 if below, and each character still within hailing distance
-  adds a quarter of what is left to 100.
+- At the end (bank 3 `$E910`, ground `$73`, the mountain pass in area 3)
+  each of the four characters, the leader among them, who is in play in a
+  state of 7 or less (`$FB7C`) adds a bonus to the score: a quarter of what the whole
+  percent lacks of 100, counted from 60 when the score is below 60. The
+  score itself stays as it is, so a party of four that arrives with less
+  than 60 % ends with 40 more, and 100 needs 60 or more first. The end
+  screen shows the score's first three digits.
+- Ground `$72` is the jetty by the canoes in area 5 (main `$937F`): only a
+  strip of it, across `$0209` to `$0210`, bears a character; the rest of
+  the cell is water. Ground `$75` and `$76` are the bridge in area 14,
+  where Clive falls through the plank of `$75` (bank 3 `$E609`).
 - Nine zones start events when the leader stands in them (bank 3
   `$FB1E`): the tribe's welcome, actor `$2D`, the capture, the altar, the
   dynamite's place and three rivers. In a river's zone the leader cannot
   walk towards its middle line (`$FCBD`).
+- Actor `$2D`, the arm on the cliff path in area 5, holds the leader at the
+  across that `$FFCE` gives for its frame: 748 to 758 for frames 0 to 5,
+  inside zone 1, and 724 for frames 6 and 7, below the path's ledge.
+  So a grab ends with the leader dropped about 13 levels, and a drop of
+  seven or more kills the leader (main `$9199`, state 8); played on the
+  Play tab's port, the throw came at count `$E9`, so the count never
+  reaches `$7B` while he is held. After the ham the count runs down from
+  `$7A` while the leader is in zones 1 and 2, and leaving them resets it
+  to 0, so the next time he enters zone 1 the arm grabs him again: on the
+  port, a leader walking back down after the ham was thrown to his death.
+- A search of every area's ground by the leader's rules (main `$9104`)
+  finds the cliff path past actor `$2D` on every way from the crash site
+  to the pass, and the ramp in area 7 past records `$2B` and `$2C` too;
+  from the top of the path, nothing leads back to area 8, the village or
+  the crash site except that path. The route was walked on the port with
+  the creatures held off: the bridge, the swamp maze, the path with the
+  ham dropped in zone 2 (10%), areas 1, 6, 10 and 11, the dynamite lit and
+  placed in zone 5 (10% at the blast), and the pass.
+- After the blast the rocks `$2B` and `$2C` roll down the ramp on route
+  `$17`; on the port they killed a leader standing on the ramp below
+  them. The fuse burnt 109 passes from lighting to the blast.
+- The end screen's PITY ABOUT line leaves out a captive in area 2 (state
+  0, `$E4BE`), and the captive adds no bonus: on the port, Jarret reached
+  the pass alone with 25% while Gloria was the captive, and the end read
+  PITY ABOUT DIRK CLIVE and 35%.
+- Jarret, never fed or watered and walking, died on the third day of play
+  on the port (pass 8,198), twice (`$D6DD`).
 - Records not in play walk their routes: twice a pass the game takes the
   next of the 46 in turn and, when it is not an actor, moves it a step
   (bank 3 `$E187`). Routes are numbered
@@ -267,6 +302,16 @@ through OpenAI's Codex CLI, at high reasoning effort.
   parts' facts.
 - The rate means about one comment in three or four may be wrong in a
   detail. An audit of every comment is recommended (`TODO.md`).
+- Reading the special ground's dispatch again (main `$9157`): the cell
+  less `$72` picks the routine, so the table's first word, `$937F`, is the
+  jetty's (`$72`), which the listing had taken for unread bytes, and every
+  routine after it serves the cell one higher than its comment said. 25
+  comments were corrected: the table, `ground_allows`, the fourteen
+  routines and their labels, the swamp's counter at `$A03F`, the four of
+  bank 1's ground and bank 3's `$E609`, `$E910` and `$FA02`. `$E910`'s also
+  said the score is raised to 60; only the bonus counts from 60. The Play
+  tab's port had no routine for the jetty, and stopped on it; it has one,
+  held to the game's code in `port/test/t-actor.js`.
 
 ## Live tests
 
