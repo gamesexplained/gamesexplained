@@ -16,13 +16,13 @@ G.util = function (P) {
   // (both return where LDIR left hl and de)
   P.def(0xFDF0, 'fill_bytes', (hl, bc, a) => {
     P.wr(hl, a);
-    P.N.clear += bc;
+    P.count('fill_bytes:byte', bc);
     return P.ldir(hl, (hl & 0xFF00) | ((hl + 1) & 255), (bc - 1) & 0xFFFF);
   });
   // clear_screen ($FDF8): the screen's pixels
   P.def(0xFDF8, 'clear_screen', () => P.fill_zero(0x4000, 0x1800));
   // wait_frames ($FDEB): B HALTs (0 is 256); wait_256 ($FDE9)
-  P.def(0xFDEB, 'wait_frames', function* (b) { let n = b || 256; while (n--) yield { halt: true }; });
+  P.def(0xFDEB, 'wait_frames', function* (b) { let n = b || 256; while (n--) yield { halt: true, at: 0xFDEC }; });
   P.def(0xFDE9, 'wait_256', function* () { yield* P.wait_frames(0); });
 
   // ---- printing
@@ -44,7 +44,7 @@ G.util = function (P) {
         d -= 8; e += 0x20; if (e > 255) { e &= 255; d += 8; }
         for (let k = 0; k < 4; k++) { M[d << 8 | e] = M[src]; d++; M[d << 8 | e] = M[src]; d++; src++; }
       }
-      P.N.char++;
+      P.count('print:char');
       c = (c + 1) & 255;
       const end = M[hl] & 0x80;
       hl = (hl + 1) & 0xFFFF;

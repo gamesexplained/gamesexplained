@@ -17,8 +17,10 @@
 //   and it returns what its callers read: a number when that is one register, or an object of
 //   registers. A routine that waits for the frame (a HALT) or reaches a checkpoint is a
 //   generator, called with yield*: it yields { cp: a } at each checkpoint of the main loop
-//   (kit/spectrum/lockstep.js), { halt: true } at each HALT and a bare yield at each turn of a loop
-//   that polls the frame counter. P.GEN lists them.
+//   (kit/spectrum/lockstep.js), { halt: true, at } at each HALT (at, the address after it, where the
+//   page's clock takes up the stretch again), { tstates: 32 } at each turn of the main loop's
+//   wait for the frame counter (what a turn costs the game) and a bare yield at each turn of a
+//   loop that polls the keys (the pause, a key being defined, a key waited for). P.GEN lists them.
 // - The game leaves a routine by a jump that drops its return addresses in three places: a life
 //   ends (JP $863D), a game ends (JP $8634) and the title starts a game (choose_controls pops two
 //   returns). The port throws P.START_LIFE, P.NEW_GAME and P.PLAY there; P.program catches them.
@@ -33,7 +35,10 @@ function makePort(M, io, opts = {}) {
   const IO = Object.assign({}, io);
   Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
     set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
-  P.N = { char: 0, row: 0, cell: 0, scroll: 0, clear: 0 };
+  // the work the page's clock pays by the piece, counted by routine ('routine:what'): characters,
+  // cells and bytes drawn, scrolled, copied and filled, and each step of an alien's moves
+  P.N = {};
+  P.count = (k, n = 1) => { P.N[k] = (P.N[k] || 0) + n; };
   P.irqByte = a => (IO.irqByte ? IO.irqByte(a) : M[a]);
   P.readR = () => (IO.readR ? IO.readR() : 0);
   P.store = (a, v) => { if (IO.store) IO.store(a, v & 255); else M[a] = v & 255; };

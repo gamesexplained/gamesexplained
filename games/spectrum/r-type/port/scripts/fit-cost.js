@@ -1,20 +1,24 @@
 'use strict';
-// The page's pacing, fitted on the game (scripts/time-stretches.js): the battery's sessions. Each
-// stretch's T-states (less the wait for the third frame's turns and the T-states the port counts
-// itself, P.T) as the stretch's own (seg, by the checkpoints it runs between) plus, for every
-// routine the port called in it, that routine's own T-states (call), and for each count of the
-// work inside them (P.N: characters, rows, cells, scrolled and cleared bytes, each level routine
-// an alien ran) its own, none below zero (non-negative least squares, Lawson and Hanson's, on the
-// normal equations). A stretch that polls holds the pause or a key being defined, which the page's
+// The page's pacing, from the game (scripts/time-stretches.js): the battery's sessions. Each
+// routine's own T-states are measured on the game's code (the rows' self, kit/cpu/profile.js), so a
+// fit cannot share the cycles of routines that always run together among them in the wrong
+// proportion. For each routine, its self over the rows against how often the port called it and its
+// counts of the work inside it (P.N, 'routine:what': characters and cells drawn, bytes scrolled and
+// filled), none below zero (non-negative least squares, Lawson and Hanson's, on the normal
+// equations): its T-states a call (call) and a piece of work ('#routine:what'). The routines that
+// share one body of code, the port calling none of the others, are fitted as one (GROUPS). Each
+// step of an alien's moves is costed the same way ('#at...' in the engine, '#l<level>_...' in a
+// level). What is left of a stretch, the T-states in no routine, is the stretch's own (seg), as its
+// mean over the rows. A stretch that polls holds the pause or a key being defined, which the page's
 // clock runs for itself, and a stretch that ends at a HALT holds the wait for the interrupt: both
-// are left out of the fit, and the second costs only its calls on the page. The interrupt ($BE23)
-// is fitted on the interrupts of every stretch: its own T-states each time (irq) and each slot
-// routine's (irqN), over what the port counts in it itself (the beeper's loops, P.Tirq). Prints
-// the error of a whole pass, and with --test the same on rows it was not fitted on.
+// are left out. The interrupt ($BE23) is fitted on the interrupts of every stretch: its own T-states
+// each time (irq) and each slot routine's (irqN), over what the port counts in it itself (the
+// beeper's loops, P.Tirq). Prints the error of a whole pass, and with --test the same on rows it was
+// not fitted on.
 //   node fit-cost.js out.json rows.jsonl... [--test rows.jsonl,...]
 // cost.json was made, from the game folder, with W=work/rows (README.md):
 //   for n in 1 2 ... 13; do node port/scripts/time-stretches.js $W/s$n.jsonl $n; done
-//   node port/scripts/fit-cost.js port/cost.json $W/s{1,2,3,5,6,7,8,9,10,11,13}.jsonl --test $W/s4.jsonl,$W/s12.jsonl
+//   node port/scripts/fit-cost.js port/cost.json $W/s{1,2,3,5,6,7,8,9,10,11,12,13}.jsonl --test $W/s4.jsonl
 const fs = require('fs');
 const args = process.argv.slice(2);
 const ti = args.indexOf('--test');
@@ -66,20 +70,54 @@ function nnls(data, n) {
   }
   return x;
 }
-const x = nnls(rows.map(r => ({ y: r.cycles,
-  v: Object.entries(r.calls).map(([k, c]) => [idx.get(k), c]).concat([[idx.get('@' + key(r)), 1]]) })), fns.length + segs.length);
+// the routines that share one body: the three ways into the printer run one loop
+const GROUPS = [['print_text', 'print_tall', 'print_tall_22']];
+const groupOf = new Map();
+for (const g of GROUPS) for (const n of g) groupOf.set(n, g);
+const unitOf = n => (groupOf.get(n) || [n]);
+const names = new Set();
+for (const r of rows) { for (const k of Object.keys(r.self || {})) names.add(k); for (const k of Object.keys(r.calls)) if (!k.includes(':')) names.add(k); }
+const units = new Map();
+for (const n of names) { const u = unitOf(n); units.set(u.join('+'), u); }
+const counters = [...new Set(rows.flatMap(r => Object.keys(r.calls).filter(k => k.includes(':'))))];
+// a counter belongs to the routine (or group) named before its colon
+const ownerOf = k => { const n = k.slice(1, k.indexOf(':')); if (n === 'print') return 'print_text+print_tall+print_tall_22'; return unitOf(n).join('+'); };
+const model = { seg: {}, call: {} };
+for (const [id, u] of units) {
+  const cs = counters.filter(k => ownerOf(k) === id);
+  const cols = u.concat(cs);
+  const data = [];
+  for (const r of rows) {
+    const y = u.reduce((t, n) => t + ((r.self || {})[n] || 0), 0);
+    const v = cols.map((k, i) => [i, r.calls[k] || 0]).filter(([, c]) => c);
+    if (y || v.length) data.push({ y, v });
+  }
+  if (!data.length) continue;
+  const xs = nnls(data, cols.length);
+  cols.forEach((k, i) => { if (xs[i] > 0) model.call[k] = Math.round(xs[i] * 10) / 10; });
+}
+// what no call pays for: a routine the game ran that the port never called in that stretch
+let selfAll = 0, paid = 0;
+for (const r of rows) for (const [k, v] of Object.entries(r.self || {})) { selfAll += v; }
+for (const r of rows) paid += Object.entries(r.calls).reduce((t, [k, c]) => t + (model.call[k] || 0) * c, 0);
+console.log('routines\' own T-states: ' + (paid / selfAll * 100).toFixed(1) + ' % of them paid for by the port\'s calls');
+// each stretch's own: what is left of it, on average
+const segSum = {}, segN = {};
+for (const r of rows) {
+  const k = key(r), c = Object.entries(r.calls).reduce((t, [n, v]) => t + (model.call[n] || 0) * v, 0);
+  segSum[k] = (segSum[k] || 0) + r.cycles - c; segN[k] = (segN[k] || 0) + 1;
+}
 // the interrupt: its own T-states each time (irq) and each slot routine's (irqN), over the port's
 const irqRows = all.filter(r => r.irq && r.irq.n);
 const ik = [...new Set(irqRows.flatMap(r => Object.keys(r.irq).filter(k => k[0] === '#')))].sort();
 const xi = nnls(irqRows.map(r => ({ y: r.irq.t - r.irq.T, v: [[0, r.irq.n]].concat(ik.map((k, i) => [i + 1, r.irq[k] || 0])) })), ik.length + 1);
-const model = { seg: {}, call: {}, irq: Math.round(xi[0]), irqN: {} };
+model.irq = Math.round(xi[0]); model.irqN = {};
 ik.forEach((k, i) => { if (xi[i + 1] > 0) model.irqN[k] = Math.round(xi[i + 1] * 10) / 10; });
 // every stretch a session met is in the model, at 0 when the fit gives it nothing of its own, when
 // it only ever polled (the page's clock runs those turns for itself) and when it ends at a HALT:
 // the page's test fails on a stretch the model does not name, which no session measured
-segs.forEach(s => { const v = x[idx.get('@' + s)]; model.seg[s] = v > 0 ? Math.round(v * 10) / 10 : 0; });
+for (const k of Object.keys(segSum)) { const v = segSum[k] / segN[k]; model.seg[k] = v > 0 ? Math.round(v * 10) / 10 : 0; }
 for (const r of all) if (!(key(r) in model.seg)) model.seg[key(r)] = 0;
-fns.forEach(f => { const v = x[idx.get(f)]; if (v > 0) model.call[f] = Math.round(v * 10) / 10; });
 // each pass of the main loop as the model has it, interrupts in, against the game's: the frames
 // it took, which is what the page shows (a pass lasts until the third interrupt after its start,
 // or until its work is done when that is later)

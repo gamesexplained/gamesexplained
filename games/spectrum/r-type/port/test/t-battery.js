@@ -23,7 +23,10 @@ const SESSIONS = {
 // each level from a moment with its boss on screen (work/level-N-boss.json), the boss destroyed
 // (level 8's moment is past its boss, in the last stretch: '9' at $719C, which ends in level 1
 // loaded again), and level 8 from its start with the boss destroyed early, which turns it '9'
-for (let n = 1; n <= 8; n++) SESSIONS[4 + n] = { seed: 10 + n, state: 'level-' + n + '-boss', force: { 1: 'boss!' }, passes: n === 8 ? 3000 : 1500 };
+// (on levels 3, 6 and 7 the moment saved has the ship about to die: the boss is destroyed once
+// the next life is under way, 'boss')
+const WAIT = new Set([3, 6, 7]);
+for (let n = 1; n <= 8; n++) SESSIONS[4 + n] = { seed: 10 + n, state: 'level-' + n + '-boss', force: { 1: WAIT.has(n) ? 'boss' : 'boss!' }, passes: n === 8 ? 3000 : 1500 };
 SESSIONS[13] = { seed: 18, level: 8, force: { 40: 'boss' }, passes: 1500 };
 
 module.exports = { SESSIONS };

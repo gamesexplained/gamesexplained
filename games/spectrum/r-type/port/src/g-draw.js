@@ -53,7 +53,7 @@ G.draw = function (P) {
   // then) and the registers the caller holds after it: the drawer leaves its own counting set in
   // place of the caller's (an odd number of EXX), b and h the end row, c and l the end column, d
   // the column each row starts at, e the width.
-  const drawer = (clipAt, mirror, flip) => (b, c, de, hl) => {
+  const drawer = (name, clipAt, mirror, flip) => (b, c, de, hl) => {
     const d = de >> 8, e = de & 255;
     let row = flip ? (b - 1 + d) & 255 : b;
     const rowEnd = flip ? (b - 1) & 255 : (b + d) & 255;
@@ -61,6 +61,7 @@ G.draw = function (P) {
     const colEnd = mirror ? (c - 1) & 255 : (c + e) & 255;
     let col = colStart;
     for (;;) {
+      P.count(name + ':char');
       if (M[hl] !== 0x36) {
         let ok = row < 0x14 && col < M[clipAt] && col !== 0;
         let t = null;
@@ -75,7 +76,7 @@ G.draw = function (P) {
             M[((hi + line) & 255) << 8 | lo] = v;
             if (k < 7) hl = (hl + 1) & 0xFFFF;
           }
-          P.N.cell++;
+          P.count(name + ':cell');
         } else hl = (hl + 8) & 0xFFFF;
       }
       hl = (hl + 1) & 0xFFFF;
@@ -86,10 +87,10 @@ G.draw = function (P) {
       col = colStart;
     }
   };
-  P.def(0x8CFD, 'draw_sprite', drawer(0x8D19, false, false));
-  P.def(0x8D65, 'draw_mirrored', drawer(0x8D83, true, false));
-  P.def(0x8DD3, 'draw_flipped', drawer(0x8DEF, false, true));
-  P.def(0x8E29, 'draw_both', drawer(0x8E49, true, true));
+  P.def(0x8CFD, 'draw_sprite', drawer('draw_sprite', 0x8D19, false, false));
+  P.def(0x8D65, 'draw_mirrored', drawer('draw_mirrored', 0x8D83, true, false));
+  P.def(0x8DD3, 'draw_flipped', drawer('draw_flipped', 0x8DEF, false, true));
+  P.def(0x8E29, 'draw_both', drawer('draw_both', 0x8E49, true, true));
 
   // level_sprite ($8E85, the level's table at ($C4BA)) and engine_sprite ($8E8C, the table at
   // $BC67, the number noted in $7A9C for the map): sprite a's size (d high, e wide) and data

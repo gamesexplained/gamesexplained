@@ -36,7 +36,7 @@ G.front = function (P) {
       for (let b = 4; b; b--) {
         P.scroll_row_left(0x50DF); P.scroll_row_left(0x50FF);
         P.scroll_row_left(0x50DF); P.scroll_row_left(0x50FF);
-        yield { halt: true };
+        yield { halt: true, at: 0x8189 };
       }
       M[hl] &= 0x7F;
       hl = (hl + 1) & 0xFFFF;

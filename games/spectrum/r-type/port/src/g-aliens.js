@@ -194,7 +194,7 @@ G.aliens = function (P) {
       if (!f) throw new Error('move_alien: no routine at $' + at.toString(16).toUpperCase() + ' (level ' + level() + ')');
       // counted for the page's clock, each level's routines on their own (P.N)
       const k = ENGINE[at] ? 'at' + at.toString(16) : 'l' + level() + '_' + at.toString(16);
-      P.N[k] = (P.N[k] || 0) + 1;
+      P.count(k);
       at = f(R, P);
     }
   });

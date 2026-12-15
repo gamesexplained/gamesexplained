@@ -105,7 +105,7 @@ G.scroll = function (P) {
               ll = (ll - 1) & 255;
             }
           }
-          P.N.scroll += b;
+          P.count('update_screen:scroll', b);
           e = ee; l = ee;
           continue;
         }
@@ -113,11 +113,11 @@ G.scroll = function (P) {
         if (a) {
           for (let k = 0; k < 8; k++) M[((sh + k) & 255) << 8 | l] = M[((sh + 0x20 + k) & 255) << 8 | l];
           M[shown] = 1;
-          P.N.char++;
+          P.count('update_screen:char');
         } else if (M[shown]) {
           for (let k = 0; k < 8; k++) M[((sh + k) & 255) << 8 | l] = 0;
           M[shown] = 0;
-          P.N.clear += 8;
+          P.count('update_screen:clear');
         }
         if (M[d << 8 | e] !== 0x9C || (M[0x7A89] & 7) === 7) M[d << 8 | e] = 0;
         e = (e - 1) & 255; l = (l - 1) & 255;
