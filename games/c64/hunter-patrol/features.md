@@ -35,7 +35,7 @@ Sources:
 ## Beyond the documentation
 
 - A second tune player at `$1000-$116F` with its own tune at `$8200` that nothing calls; the Music tab plays it.
-- The three better messages pay alike: 16 hits or more gives an extra life and the next level (`$2EA1`).
+- The three better messages bring the same reward: 16 hits or more gives an extra life and the next level (`$2EA1`).
 - Any hit on the target darkens its middle part (`$80BC`), and a colour read per level is thrown away (`$2BCF`).
 - The flak cannot crash the plane during a strafing run: the run's test looks for sprite 7 (`$2D86`).
 - The texts misspell "STRAFFING" and "TARTARGET".
