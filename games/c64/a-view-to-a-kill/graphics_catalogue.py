@@ -665,6 +665,38 @@ def screen_html(part):
     return out
 
 
+LISTED = {}
+
+
+def data_labels(part):
+    """{address: name} for the labels the part's listing puts on data, not on code."""
+    if part not in LISTED:
+        recs = json.load(open(os.path.join(HERE, "parts", part, "listing.json")))["records"]
+        LISTED[part] = {r["a"]: r["l"] for r in recs if r.get("l") and r["t"] != "code"}
+    return LISTED[part]
+
+
+# Graphics whose cassette bytes the listing (built from the disk) holds something else at
+NOT_IN_LISTING = {"ch-energy-figures": "not in the listing: on the disk it reads, these addresses hold "
+                  "the code that writes STACEY IS WITH YOU, and the figures are the cassette's own"}
+
+
+def label_html(part, r):
+    """The listing's name for the graphic, linked to it, with a count of the names inside."""
+    if r["id"] in NOT_IN_LISTING:
+        return '<span class="nolbl">%s</span><br>' % NOT_IN_LISTING[r["id"]]
+    labels = data_labels(part)
+    inside = sorted(a for a in labels if r["first"] <= a <= r["last"])
+    if not inside:
+        return ""
+    shown = inside if len(inside) <= 4 else inside[:1]
+    links = "<br>".join('<a class="lbl" href="source-%s.html#%04X"><code>%s</code></a>' % (part, a, labels[a])
+                        for a in shown)
+    more = len(inside) - len(shown)
+    extra = '<br><span class="lblmore">and %d more names inside</span>' % more if more else ""
+    return links + extra + "<br>"
+
+
 def write_page(rows):
     page = os.path.join(HERE, "graphics.html")
     text = open(page).read()
@@ -687,8 +719,9 @@ def write_page(rows):
                 cap = '<figcaption>%s</figcaption>' % label if label else ""
                 imgs.append('<figure><img src="%s" width="%d" height="%d" alt="%s%s">%s</figure>'
                             % (f, w, h, html.escape(r["name"]), " (%s)" % label.lower() if label else "", cap))
-            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad"><code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
-                       % (r["id"], html.escape(r["name"]), code(r["note"], part), r["first"], r["last"], "".join(imgs)))
+            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad">%s<code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
+                       % (r["id"], html.escape(r["name"]), code(r["note"], part), label_html(part, r),
+                          r["first"], r["last"], "".join(imgs)))
         out.append('  </table>')
         out.append('</section>')
     text = text[:a] + "<!-- CATALOGUE -->\n" + "\n".join(out) + "\n" + text[b:]
