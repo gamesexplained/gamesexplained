@@ -1,4 +1,4 @@
-## next · 2026-12-15 · Attack of the Mutant Camels (Commodore 64) · air with Claude
+## 0.0.384 · 2026-12-15 · Attack of the Mutant Camels (Commodore 64) · air with Claude
 
 - A rule the manual states and the code never tests may be a side effect.
   The instructions warn that range matters, and no routine measures
