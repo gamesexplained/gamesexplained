@@ -7,35 +7,28 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "a viewer that asks for every frame finds the shapes the listing missed": I drew every sprite on the tape, not only those a table points at, and found a street sign for a street the city does not have, a door plate numbered 68 that no door carries, the statue drawn with the rat's sitting picture and a blank sprite no thing uses.
+- `70-minisite`: "Draw every one of them as a picture from the extracted bytes": the Map tab draws every street with the port's own drawing routine, and holding that drawing against the maps printed in 1985 showed north-south and east-west swapped in two tables, four lists and the player's coordinates.
+- `70-minisite`: "a claim by a maker or a magazine that the code confirms or contradicts": I held Sinclair User's 55 streets against the code's 49 street segments, and the booklet's money "earned by working" against every routine that adds money, none of which pays a wage.
+- `60-verify`: "Poke the variable, watch the screen": a poke of bit 13 of FRAMES showed the torch out by day, which confirmed what the greeting strings had shown about the day flag.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/spectrum/lockstep.js`: a stretch in which the port reports T-states while the game waits at a stop now ends as a divergence after `maxFrames` frames of them, where it used to run for ever; its header says a wait for a key pressed part way through a stretch makes each read a checkpoint. `kit/spectrum/test_lockstep.js` holds the first. Why: the port's key wait, which counts T-states, hung the lockstep with no message when it ran past the game's last read.
+- `kit/skills/core/60-verify`, "Poke the variable, watch the screen": now says to test a flag in both of its states against something it picks that a reader can see. It would have mattered in games/c64/chuckie-egg-2, whose sample found three creature flags the wrong way round. Lesson: `kit/lessons/2026-12-15-dun-darach.md`.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+Direction names given the wrong way round. The listing named the two street tables, their scenery lists, the location records' street lists and the player's two coordinates with north-south and east-west swapped, and every comment agreed with the others, because each came from the same first guess. Nothing in the listing could show it; the Map tab did, when its drawing was held against the street names (the west wall at the smallest y) and the maps printed in 1985. A rule in `50-coverage` could say: when a comment gives a direction (north, east, left, up) to an axis, a table or a coordinate, check it against something in the game that names a direction, such as a street name, a compass on the screen or a printed map. No other game folder showed the same mistake, so it waits here.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- #1151: Have the reader review check phones with touch on
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+The 60-verify rule added on this branch, testing a flag in both states against what it picks, would have saved the most: the day flag's wrong meaning had spread into the listing, `facts.md`, How it works and the port's comments before the Graphics tab showed it.
+
+## Operating system and tools
+
+Linux x86_64 (Ubuntu 24.04, no display), a hosted cloud session. ZEsarUX 13.0 (release `ZEsarUX_linux-13.0-ubuntu24_x86_64.tar.gz`) and SkoolKit 10.2 behaved as `kit/skills/spectrum/tool-zesarux` and `tool-skoolkit` say. Python 3.13.18, Node 22.23.5.
