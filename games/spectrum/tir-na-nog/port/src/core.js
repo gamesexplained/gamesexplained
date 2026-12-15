@@ -21,17 +21,15 @@
 //   yields where time passes, as kit/spectrum/lockstep.js describes (a bare yield for each turn of
 //   a polling loop, { cp: a } at a checkpoint, { halt: true } after a HALT), and is called with
 //   yield*. P.GEN lists them.
-// - The game leaves its main loop for the options by a jump that keeps the stack as it is: the
-//   port throws P.MENU, which the main program catches.
+// - The creatures' routines are named by the slots of the jump tables ($5E24, $6CFC, $7B0C,
+//   $891C, $DF82), each a JP: P.jump follows the JP, as the processor does.
 (function (root) {
 'use strict';
 const G = root.TNGroups = root.TNGroups || {};
 const PAIRS = [['bc', 'b', 'c'], ['de', 'd', 'e'], ['hl', 'h', 'l']];
-const signal = name => ({ signal: name, toString: () => 'the game jumped: ' + name });
-const MENU = signal('options');
 
 function makePort(M, io, opts = {}) {
-  const P = { M, GEN: new Set(), CODE: {}, MENU, INLINE: new Set() };
+  const P = { M, GEN: new Set(), CODE: {}, INLINE: new Set() };
   const IO = Object.assign({}, io);
   Object.defineProperty(P, 'io', { enumerable: true, get: () => IO,
     set: v => { for (const k of Object.keys(IO)) delete IO[k]; Object.assign(IO, v); } });
@@ -80,6 +78,7 @@ function makePort(M, io, opts = {}) {
     return f;
   };
   P.jump = (a, r) => {
+    while (!P.CODE[a] && M[a] === 0xC3) a = P.w(a + 1);
     const name = P.CODE[a];
     if (name && P.GEN.has(name)) throw new Error('P.jump: $' + a.toString(16) + ' waits');
     if (name && P[name]) return P[name](r || {});
@@ -91,5 +90,5 @@ function makePort(M, io, opts = {}) {
   if (opts.standIn) opts.standIn(P);
   return P;
 }
-root.TNPort = { makePort, MENU };
+root.TNPort = { makePort };
 })(typeof window !== 'undefined' ? window : globalThis);
