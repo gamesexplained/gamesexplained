@@ -612,35 +612,9 @@ def png_size(path):
     return struct.unpack(">II", open(path, "rb").read()[16:24])
 
 
-# Addresses whose label in the disk listings names something else on the cassette: City Hall's
-# energy-figure code and the shapes the disk uses for Bond's detail overlay.
-NOT_NAMED = {"city-hall": set(range(0x3080, 0x3400)) | set(range(0x8900, 0x8B99))}
-GENERIC = re.compile(r"^(b|j|l|w|sub|loc|t)_[0-9A-F]{4}$")
-
-
-def labels(part):
-    """The part's labels from its symbols.json, address -> name, leaving out the made-up b_XXXX kind."""
-    syms = json.load(open(os.path.join(HERE, "parts", part, "symbols.json")))["symbols"]
-    skip = NOT_NAMED.get(part, set())
-    return {s["address"]: s["name"] for s in syms
-            if not GENERIC.match(s["name"]) and s["address"] not in skip}
-
-
-def label_chip(name):
-    return '<code class="lbl" data-nolink>%s</code>' % html.escape(name)
-
-
 def code(text, part=None):
-    """$ABCD in a note becomes a code chip, which the site links to the Source tab; an address
-    the part's listing names gets that name in front of it."""
-    names = labels(part) if part else {}
-    def chip(m):
-        a = m.group(1)
-        n = names.get(int(a, 16)) if len(a) == 4 and not m.group(0).startswith("-") \
-            and not text[m.end():m.end() + 2] == "-$" else None
-        return (label_chip(n) + " " if n else "") + "<code>$%s</code>" % a
-    esc = html.escape(text, quote=False)
-    return re.sub(r"-?\$([0-9A-F]{2,4})\b", lambda m: ("-" if m.group(0).startswith("-") else "") + chip(m), esc)
+    """$ABCD in a note becomes a code chip, which the site links to the Source tab."""
+    return re.sub(r"\$([0-9A-F]{2,4})\b", r"<code>$\1</code>", html.escape(text, quote=False))
 
 
 # A screen of each playable part as the player sees it, with its parts numbered: (picture in
@@ -713,10 +687,8 @@ def write_page(rows):
                 cap = '<figcaption>%s</figcaption>' % label if label else ""
                 imgs.append('<figure><img src="%s" width="%d" height="%d" alt="%s%s">%s</figure>'
                             % (f, w, h, html.escape(r["name"]), " (%s)" % label.lower() if label else "", cap))
-            lbl = labels(part).get(r["first"])
-            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad">%s<code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
-                       % (r["id"], html.escape(r["name"]), code(r["note"], part), label_chip(lbl) + "<br>" if lbl else "",
-                          r["first"], r["last"], "".join(imgs)))
+            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad"><code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
+                       % (r["id"], html.escape(r["name"]), code(r["note"], part), r["first"], r["last"], "".join(imgs)))
         out.append('  </table>')
         out.append('</section>')
     text = text[:a] + "<!-- CATALOGUE -->\n" + "\n".join(out) + "\n" + text[b:]
