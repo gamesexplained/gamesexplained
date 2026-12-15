@@ -94,6 +94,7 @@ function caseIO(c) {
     },
     out(port, v) { log.push(port.toString(16) + '=' + v.toString(16)); },
     irqByte: a => c.M[a], readR: () => c.regs.r, store: (a, v) => { c.M[a] = v; },
+    readAt: a => (a < 0x4000 ? lib.rom()[a] : c.M[a]),
   };
 }
 function runGame(c, addr, stops, readsR = []) {

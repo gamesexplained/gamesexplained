@@ -101,6 +101,7 @@ G['level-8'] = function (P) {
       P.fill_zero(0x8501, 0xFC);
       P.add_score(1, 5);
       P.add_score(5, 4);
+      R.setde(P.de_after_score(0x0504));
       return 0x9195;
     },
     0xF0AD: () => { M[R.iy] = 0x3E; return 0x9168; },

@@ -36,11 +36,11 @@ G['level-7'] = function (P) {
       M[R.iy] = 0;
       if (M[0x7A84] >= 0x5D) return 0x9168;
       P.random_byte();
-      const at = w(0x7ACD), v = P.readAt(at);
-      M[0xF56F] = ((v & 7) + 0xF9) & 255;
+      const at = w(0x7ACD);
+      M[0xF56F] = ((P.readAt(at) & 7) + 0xF9) & 255;
       M[0xF56E] = M[R.iy + 3];
-      let a = (v & 3) + 0x2A;
-      if (a === 0x2D) a = (v & 0xC0) ? 0x2C : 0x2D;
+      let a = (P.readAt(at) & 3) + 0x2A;
+      if (a === 0x2D) a = (P.readAt(at) & 0xC0) ? 0x2C : 0x2D;
       M[0xF56D] = a;
       P.spawn_alien(0xF56D);
       return 0x9195;

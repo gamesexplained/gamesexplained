@@ -9,7 +9,7 @@ let f = 0;
 for (const n of levels.length ? levels : [1, 2, 3, 4, 5, 6, 7, 8]) {
   const O = { levels: [n], seeds: [1, 2, 3], frames: 9000, per: 120, every: 23, god: true, gifts };
   f += check(Object.assign({
-    addr: 0x9109, name: 'move_aliens level ' + n, readsR: { 4: [0xF6C5, 0xF6CE], 5: [0xE328, 0xE34C, 0xE385], 7: [0xF6DC, 0xF6E5] }[n] || [], cases: 400, noOut: true, ignore: [[0xF87C, 0xFC0A]],
+    addr: 0x9109, name: 'move_aliens level ' + n, readsR: { 1: [0xF708, 0xF711], 3: [0xF539], 4: [0xF6C5, 0xF6CE], 5: [0xE328, 0xE34C, 0xE385], 7: [0xF6DC, 0xF6E5] }[n] || [], cases: 400, noOut: true, ignore: [[0xF87C, 0xFC0A]],
     call: P => { P.play_effect = () => {}; P.move_aliens(); },
   }, O)).fails ? 1 : 0;
 }
