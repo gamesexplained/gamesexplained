@@ -37,18 +37,22 @@ const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser
     const waitText = (sel, re, ms, what) => page.waitForFunction(([s, r]) => {
       const e = document.querySelector(s); return e && new RegExp(r).test(e.textContent);
     }, [sel, re.source], { timeout: ms }).catch(() => assert.fail(what));
+    // wait for a test on the page to come true, as a slower machine runs the port later
+    const until = async (test, ms, what) => {
+      for (const end = Date.now() + ms; !(await test()); await page.waitForTimeout(250)) {
+        if (Date.now() > end) assert.fail(what);
+      }
+    };
 
     // Play
     await page.goto(url('play.html'));
     await page.locator('#amc-screen').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2500);
     const GROUND = [74, 74, 74];
-    assert(await drawn('#amc-screen') > 20000, 'the title page is drawn');
+    await until(async () => await drawn('#amc-screen') > 20000, 30000, 'the title page is drawn');
     assert.equal(await colour('#amc-screen', GROUND), 0, 'the title page has no ground');
     await page.keyboard.down('KeyZ'); await page.waitForTimeout(300); await page.keyboard.up('KeyZ');
     await waitText('#amc-out', /sector 1 · player 1 · jets 5/, 10000, 'fire on the title starts a game');
-    await page.waitForTimeout(1000);
-    assert(await colour('#amc-screen', GROUND) > 50000, 'the game draws the ground');
+    await until(async () => await colour('#amc-screen', GROUND) > 50000, 30000, 'the game draws the ground');
 
     // How it works
     await page.goto(url('how-it-works.html'));
@@ -97,8 +101,8 @@ const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser
     await waitText('#amc-gfx-out', /frame/, 60000, 'the sprites scene shows a frame');
     assert.equal(await page.locator('#amc-gfx-seen span').count(), 35, 'a chip for every shape from $C0 to $E2');
     await page.click('[data-gfx="fight"]');
-    await page.waitForTimeout(6000);
-    assert(await page.locator('#amc-gfx-seen span.on').count() >= 14, 'the fight shows the camel, the ship and the bullet');
+    await until(async () => await page.locator('#amc-gfx-seen span.on').count() >= 14, 60000,
+      'the fight shows the camel, the ship and the bullet');
     for (const c of ['#amc-pieces', '#amc-logo', '#amc-charset']) {
       if (await page.locator(c).count()) assert(await drawn(c) > 500, c + ' is drawn');
     }
