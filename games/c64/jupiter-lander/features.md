@@ -9,7 +9,7 @@ observed in the emulator), **differs** (the code does something else).
 Sources:
 
 - The game's own instruction screen, read out of the binary at
-  `$E874`–`$E9F1` and captured in `reference/instructions-screen.png`.
+  `$E874`–`$E9F1` and captured in `reference/attract-control-demo.png`.
 - The documentation the cracker typed into the release, four pages reached
   by pressing space at the loader. It is a transcript of the manual.
 - The C64-Wiki entry for Jupiter Lander,
@@ -41,7 +41,7 @@ Sources:
 | Difficulty increases as the game goes on | **live** | `gravity_table` `$E0DE`, indexed by the landing number, capped at 16 |
 | "For a perfect landing on the 10x platform you can grab 7.000 points" (C64-Wiki) | **differs** | A perfect landing on the x10 pad scores 800, shown as **8000**. Measured live |
 | Attract sequence with a demonstration flight | **live** | `attract_demo` `$E9F2` |
-| Title screen with the Commodore wordmark | **live** | `draw_title_logo` `$F266`, `reference/boot-title-logo.png` |
+| Title screen with the Commodore wordmark | **live** | `draw_title_logo` `$F266`, `reference/instructions-screen.png` |
 
 ## Beyond the documentation
 

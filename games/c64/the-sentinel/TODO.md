@@ -12,7 +12,7 @@ is `agent-draft`: no human has read it yet.
 
 ## For Gold
 
-A human pass over `index.html`, section by section, under `kit/style.md`:
+A human pass over `index.html` (Overview) and `how-it-works.html`, section by section, under `kit/style.md`:
 cut what is dull, expand what is interesting, add what the agent missed.
 Set `tier` to `silver-claimed` and `steward` to your GitHub login when the
 pass begins, and `copy` to what the pass did when it ends.

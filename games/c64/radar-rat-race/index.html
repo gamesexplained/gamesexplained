@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar Rat Race</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -8,7 +10,6 @@
   --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
   --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
   --chip:#2f3136; --chip-ink:#ffffff;
-  --c64blue:#40318d; --c64grey:#686868;
   --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
   --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
   --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
@@ -23,7 +24,6 @@ h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var
 .hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
 .hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
 section{padding:var(--sy) 0 24px}
-section:last-of-type{border-bottom:none}
 .fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
 h2.t{font-size:var(--h2);margin-bottom:12px}
 .lede{color:var(--ink-soft);margin:0 0 30px}
@@ -31,651 +31,145 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
-
-/* screen render */
-.screenwrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
-#screenCv{image-rendering:pixelated;width:100%;max-width:620px;height:auto;aspect-ratio:8/5;
- border-radius:6px;border:1px solid var(--line);flex:1 1 400px;display:block;background:#000}
-.stats{flex:0 0 168px;display:flex;flex-direction:column;gap:9px;font-family:var(--fm)}
-.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
-.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-mute)}
-.stat .v{font-size:18px;color:var(--amber);font-variant-numeric:tabular-nums;margin-top:1px}
-
-/* cast */
-.castgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
-.castcard{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
-.castcard canvas{image-rendering:pixelated;width:96px;height:96px;background:#000;border-radius:6px;display:block;margin:0 auto 12px}
-.castcard h3{font-size:13.5px;margin-bottom:5px}
-.castcard p{font-size:12.5px;color:var(--ink-soft);margin:0}
-.castcard .codes{font-family:var(--fm);font-size:11px;color:var(--ink-mute);margin-top:8px}
-
-/* tables */
-table{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:13px}
-th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left;color:var(--ink-mute)}
-th{color:var(--ink-mute);font-weight:500;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em}
-tr.bonus td{color:var(--amber)}
-.tw{overflow-x:auto}
-.bar{display:inline-block;height:9px;border-radius:2px;background:var(--violet);vertical-align:middle;margin-right:7px}
-.bar.h{background:var(--coral)}
-
-/* charset */
-#charGrid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
-#charGrid canvas{width:100%;image-rendering:pixelated;background:#000;border-radius:2px;cursor:pointer;border:1px solid transparent}
-#charGrid canvas:hover,#charGrid canvas.sel{border-color:var(--cyan)}
-#charInfo{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft);margin-top:12px;min-height:20px}
-
-/* sound */
-.playerow{display:flex;gap:10px;flex-wrap:wrap}
-button.play{font-size:12.5px;padding:11px 16px;text-align:left}
-button.play small{display:block;color:var(--ink-mute);font-size:10.5px;margin-top:3px}
-.notes{display:flex;gap:3px;margin-top:14px;flex-wrap:wrap}
-.note{font-family:var(--fm);font-size:10px;color:var(--ink-mute);background:var(--surface-2);
- border:1px solid var(--line-soft);border-radius:4px;padding:3px 6px}
-.note.on{background:var(--cyan);color:#0b2b30;border-color:var(--cyan)}
-
-/* maze */
-.mazewrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
-#mazeCv{image-rendering:pixelated;width:100%;max-width:420px;height:auto;aspect-ratio:32/56;
- border-radius:6px;border:1px solid var(--line);background:#000;flex:1 1 280px;display:block}
-.mazemeta{flex:1 1 220px;font-family:var(--fm);font-size:12.5px;color:var(--ink-mute);line-height:1.75}
-.mazemeta b{color:var(--amber)}
-.mazekey{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
-.mazekey span{display:inline-flex;align-items:center;gap:6px}
-.mazekey i{width:11px;height:11px;border-radius:2px;display:inline-block}
-
-/* placement */
-.placewrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
-#placeCv{image-rendering:pixelated;width:100%;max-width:420px;height:auto;aspect-ratio:32/56;
- border-radius:6px;border:1px solid var(--line);flex:1 1 240px;display:block;background:#fff}
-.placectl{flex:1 1 260px;display:flex;flex-direction:column;gap:16px;font-family:var(--fm);font-size:12.5px;color:var(--ink-soft)}
-.placectl label{display:flex;flex-direction:column;gap:7px}
-.placectl label.inline{flex-direction:row;align-items:center;gap:9px}
-.placectl select{font-size:13px}
-.placectl input[type=range]{width:100%}
-.placectl output{color:var(--amber)}
-.placestats{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:11px 13px;line-height:1.7}
-.placestats b{color:var(--amber);font-weight:500}
-.placekey{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
-.placekey span{display:inline-flex;align-items:center;gap:8px}
-.placekey i{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid var(--line)}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
-.rule{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:16px 17px}
-.rule h3{font-size:14px;margin-bottom:6px}
-.rule p{font-size:13.5px;color:var(--ink-soft);margin:0}
-
-/* secrets */
-.secrets{list-style:none;counter-reset:s;padding:0;margin:0;display:flex;flex-direction:column;gap:26px}
-.secrets li{counter-increment:s;padding-left:46px;position:relative}
-.secrets li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:1px;
- font-family:var(--fm);font-size:12px;color:var(--amber);border:1px solid var(--line);
- border-radius:6px;padding:3px 7px;background:var(--surface-2)}
-.secrets h3{font-size:15px;margin-bottom:7px;color:var(--ink)}
-.secrets p{margin:0 0 9px;color:var(--ink-soft);font-size:14.5px;max-width:62ch}
-.secrets code{display:inline-block;font-family:var(--fm);font-size:11.5px;color:var(--cyan);
- background:var(--surface-2);border:1px solid var(--line-soft);border-radius:5px;padding:3px 8px}
-footer{padding:48px 0 0;color:var(--ink-mute);font-size:13.5px}
-footer ul{padding-left:1.1em}
-footer li{margin-bottom:9px}
-@media (prefers-reduced-motion:no-preference){.plate{animation:r .45s ease both}}
-@keyframes r{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+a{color:var(--link)}
+@media (max-width:760px){
+  :root{--gx:16px;--h1:36px;--pp:16px}
+}
+blockquote{margin:0 0 1em;padding:2px 0 2px 18px;border-left:3px solid var(--line);color:var(--ink-soft)}
+main ul{padding-left:1.2em;margin:0 0 1em}
+main li{margin:0 0 .5em}
+.ov-shots{display:flex;flex-wrap:wrap;gap:16px}
+.ov-shots figure{margin:0;flex:1 1 300px}
+.ov-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ov-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.ov-wrap{overflow-x:auto}
+.ov-tab{border-collapse:collapse;font-size:15px;width:100%}
+.ov-tab th,.ov-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.ov-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.ov-tab td.n{font-family:var(--fm);font-size:14px;white-space:nowrap}
+.plate{margin:0 0 22px}
 </style>
-
-<div class="hero">
+<!-- tabs -->
+<header class="hero">
   <p class="eyebrow">Commodore 64 &middot; 1982 &middot; Commodore</p>
   <h1>Radar Rat Race</h1>
-  <p class="sub">This game has no sprites for its cast. The rat, the cat, the cheese and the
-  death squeak are all letters: entries in a custom font, stamped onto the screen two
-  characters wide and two tall. Everything below is read straight out of a paused
-  snapshot of the running machine. What the manual never told you is on
-  <a href="discoveries.html">Discoveries</a>.</p>
-</div>
+  <p class="sub">Radar Rat Race is the arcade game Rally-X with its cars turned into rats and its flags into cheese. It began in Tokyo, where HAL Laboratory ported Rally-X to Commodore's computers, and the Commodore 64 cartridge still plays by the arcade game's rules.</p>
+</header>
+<main class="wrap">
 
-<div class="wrap">
-
-<section>
-  <p class="fig">01 &middot; The screen, as captured</p>
-  <h2 class="t">One frame, rebuilt from memory</h2>
-  <p class="lede">A reconstruction, not a screenshot. Every pixel here is computed from
-  three separate regions of the snapshot: the 1,000 bytes of screen RAM holding character codes,
-  the 1,000 bytes of colour RAM (which lives with the video chip, not in the CPU's address
-  space), and the 2KB custom font. Put them together and the frame reassembles itself.</p>
-  <div class="plate">
-    <div class="screenwrap">
-      <canvas id="screenCv" width="320" height="200"></canvas>
-      <div class="stats" id="stats"></div>
-    </div>
-    <p class="cap"><b>320&times;200</b>: 40 columns by 25 rows of 8&times;8 characters,
-    the C64's native text resolution, upscaled with no smoothing. The grey blocks are walls and
-    the white gaps between them are the corridors; the rat and a cheese are both visible among them,
-    drawn as characters like everything else. The black rectangle at right is the radar panel:
-    its white dots are cheese blips, drawn as characters. The cyan square and the purple X's
-    are the game's only hardware sprites: one for the rat and one for each red rat, drawn here
-    from the sprite positions in the snapshot. Stars and cats are never shown on the radar.</p>
-  </div>
+<section id="game">
+  <p class="fig">01 &middot; The game</p>
+  <h2 class="t">A hungry rat, ten cheeses and a maze much bigger than the screen</h2>
+  <p class="lede">You are a blue rat in a maze of grey blocks, and you want the cheese. Red rats want you.</p>
+  <div class="plate"><div class="ov-shots">
+    <figure><img src="reference/attract-title-screen.png" alt="The title screen: PUSH F1 TO RUN, BONUS RAT FOR 20000 PTS and COMMODORE V.02 in a black panel, with the keys for STAR SCREEN and MOVE RAT below, beside the radar" width="384" height="272"><figcaption>The title screen. The panel at the left shows the keys: S for the star screen, and P, L, semicolon and full stop to move.</figcaption></figure>
+    <figure><img src="reference/gameplay-round1.png" alt="Round 1: the blue rat in a white corridor between grey blocks, a yellow cheese at the left edge, and the radar panel at the right with white cheese dots" width="384" height="272"><figcaption>Round 1. The maze view shows nine cells by nine, and the radar at the right shows the whole maze.</figcaption></figure>
+  </div></div>
+  <p>The screen shows only the part of the maze around you, and it scrolls as you move (<a href="how-it-works.html#the-level-format">The maze is a bitmap</a>). A radar panel at the right shows the whole maze: every cheese, you, and the red rats that chase you (<a href="how-it-works.html#the-screen-as-captured">One frame, rebuilt from memory</a>). The rat never stops. You choose the way at each corner, and at a wall it turns by itself.</p>
+  <p>Each round hides ten cheeses, and eating all ten finishes the round. Each cheese scores more than the one before, from 100 up to 1,000, and the NEXT MEAL box shows what the next one is worth. One cheese has a red 2x in its corner, and from that one on every cheese scores double until you lose a life (<a href="discoveries.html#doubler">Discoveries</a>). Three to seven red rats chase you, and black cats sit still in the corridors. The cats never show on the radar. A red rat or a cat that touches you takes one of your three lives.</p>
+  <p>You have one weapon. Fire, or the S key, drops a trail of three stars behind you, and a red rat that runs into a star spins on the spot for a while (<a href="graphics.html#the-red-rats">Graphics</a>). Each star costs one unit from the TIME bar at the top. When TIME runs out you cannot drop stars, and you slow down. Every fourth round, starting with round 3, is a SPEED RUN, in which the red rats wait at their starting points until your TIME runs out (<a href="how-it-works.html#difficulty">Every fourth round is a SPEED RUN</a>). Two mazes take turns (<a href="levels.html">Maps</a>), and Three Blind Mice plays the whole time (<a href="how-it-works.html#sound">Music</a>). <a href="graphics.html">Graphics</a> draws the whole cast, and <a href="source.html">Source code</a> has the whole program, explained line by line.</p>
+  <p class="cap">Sources: the Commodore 64 manual (<a href="https://archive.org/details/Radar_Rat_Race_1982_Commodore/page/n1/mode/2up">the controls and the star screen</a>; <a href="https://archive.org/details/Radar_Rat_Race_1982_Commodore/page/n2/mode/2up">the cats and the extra life</a>) and the game's code, on the tabs linked above.</p>
 </section>
 
-<section>
-  <p class="fig">02 &middot; The cast</p>
-  <h2 class="t">The full cast</h2>
-  <p class="lede">Using the font for graphics costs almost no
-  memory, and the hardware draws it for free. The entire cast is font entries
-  <code>$40</code> through <code>$5F</code>, and the rat itself is four of them for each of the four
-  directions it can face. The <a href="graphics.html">Graphics</a> tab draws every one, turning and
-  spinning the rats as the game does.</p>
-  <p>Each one occupies four consecutive font entries, stamped as a 2&times;2 block
-  at screen offsets <code>0, 1, 40, 41</code>: the <code>40</code> is one screen row.</p>
+<section id="rally-x">
+  <p class="fig">02 &middot; The arcade game</p>
+  <h2 class="t">The cartridge keeps Rally-X's rules, with fuel turned into TIME</h2>
+  <p class="lede">Namco made the arcade game Rally-X, and Midway was selling it to American arcades by March 1981. Its player drives a blue car through a maze of city streets, and a radar shows where the flags and the red cars are. Midway's flyer called it "a maze, chase and race game all in one".</p>
+  <p>Rally-X's manual and Radar Rat Race's code can be laid side by side, and almost every rule has a twin:</p>
+  <div class="plate"><div class="ov-wrap"><table class="ov-tab">
+    <tr><th>Rally-X, from Midway's manual and flyer</th><th>Radar Rat Race, from the code</th></tr>
+    <tr><td>10 check-point flags a round, found with the radar</td><td>10 cheeses a round, shown on the radar (<a href="how-it-works.html#placement">Placement</a>)</td></tr>
+    <tr><td>100 points for the first flag, up to 1,000 for the tenth; an accident starts the count again at 100</td><td>100 points for the first cheese, up to 1,000 for the tenth; a lost life starts the count again at 100 (<code>check_meal_eaten</code>)</td></tr>
+    <tr><td>After the Special flag "all points double", and "the screen shows X2"; an accident wipes the doubling out</td><td>The 2x cheese doubles every cheese after it, X2 flashes, and a lost life ends the doubling (<a href="discoveries.html#doubler">Discoveries</a>)</td></tr>
+    <tr><td>A full tank of 60 litres; 100 points for each litre left at the end of the round</td><td>A TIME bar of 80 units; 60 points for each unit left at the end of the round (<code>time_bonus</code>)</td></tr>
+    <tr><td>A smoke screen costs 3 litres and makes the red cars "spin and stall"</td><td>A star screen is 3 stars at one unit of TIME each, and a red rat that hits one spins (<code>drop_star</code>; <a href="graphics.html#the-red-rats">Graphics</a>)</td></tr>
+    <tr><td>At 10 litres the gauge turns red and a warning sounds</td><td>At 12 units four warning beeps sound (<code>low_time_beep_timer</code>)</td></tr>
+    <tr><td>With the tank empty, the car slows down and comes to a stop</td><td>With TIME gone, the rat slows to a third of its speed, but it never stops and you lose no life (<a href="discoveries.html#out-of-time">Discoveries</a>)</td></tr>
+    <tr><td>3 to 8 red cars, "depending on the phase of the game"</td><td>3 to 7 red rats, set by the round (<code>round_to_red_rat_count_minus1</code>)</td></tr>
+    <tr><td>Rocks: "Don't crash into rocks"</td><td>Black cats: touching one costs a life (<code>player_collision_check</code>)</td></tr>
+    <tr><td>Rounds 3, 7, 11 and 15 are Challenging Stages, where 8 red cars "cannot run until the fuel in 'My Car' is used up"</td><td>Rounds 3, 7, 11 and 15 are SPEED RUNs, where 7 red rats wait at their starting points until TIME runs out (<a href="how-it-works.html#difficulty">Every fourth round is a SPEED RUN</a>)</td></tr>
+    <tr><td>After a Challenging Stage, "the scene changes" for the next round</td><td>After every SPEED RUN the other maze comes in (<a href="levels.html">Maps</a>)</td></tr>
+    <tr><td>A bonus car at 20,000 points, and a high score of 20,000 on the flyer's screen</td><td>BONUS RAT FOR 20000 PTS, once a game, and a high score that starts at 20,000 (<a href="discoveries.html#bonus-rat">Discoveries</a>)</td></tr>
+  </table></div></div>
+  <p>Where the numbers differ, the machine explains one of them. The radar draws you and each red rat with one of the Commodore 64's eight hardware sprites, so seven red rats are as many as it can show (<a href="graphics.html#the-radar">Graphics</a>). Rally-X fills its Challenging Stage with its largest pack of red cars, and every SPEED RUN brings out seven red rats, the largest pack this game has.</p>
+  <p class="cap">Sources: Midway's <a href="https://archive.org/details/ArcadeGameManualRallyx/page/n9/mode/2up">Rally-X manual</a>, page 9, "Playing Instructions"; Midway's Rally-X flyer, dated 1980, in <a href="https://archive.org/details/play-meter-volume-7-number-5-march-15th-1981/page/n71/mode/2up">Play Meter, 15 March 1981</a>; Bell-Fruit's British release in <a href="https://archive.org/details/leisure-play-2-5/page/n36/mode/2up">Leisure Play, May 1981</a>, page 31; the game's code, at the addresses linked above.</p>
 </section>
 
-<section>
-  <p class="fig">03 &middot; The level format</p>
-  <h2 class="t">The maze is a bitmap</h2>
-  <p class="lede">The whole maze is 224 bytes. One bit per cell, 32 cells across by 56 down,
-  four bytes to a row: a 1 means wall. What you see on screen is a nine-by-nine window
-  onto it, redrawn every time the rat moves, always centred on it. Here is the entire level, with the
-  visible window marked.</p>
-  <div class="plate">
-    <div class="mazewrap">
-      <canvas id="mazeCv" width="32" height="56"></canvas>
-      <div class="mazemeta" id="mazeMeta"></div>
-    </div>
-    <p class="cap">Two of these exist in the whole game, at <code>$F370</code> and
-    <code>$F450</code>: one for rounds 1&ndash;3 and 8&ndash;11, the other for rounds 4&ndash;7 and 12&ndash;15. Scrolling is done in single-character
-    steps, so when the rat sits on an odd cell the renderer draws half-tile slivers along the
-    edges to keep the motion smooth.</p>
-  </div>
-  <p class="lede" style="margin-top:30px">The red rats consult that bitmap to
-  decide where they can walk. The player does not. The player's own collision reads back the
-  <em>characters already drawn on screen</em> and checks them against two codes:
-  <code>$7F</code> for an interior wall, <code>$2A</code> for the border beyond the map's edge.
-  Two sources of truth for one maze: the bitmap the level is authored in, and the picture
-  rendered from it.</p>
-  <div class="plate">
-    <div class="castgrid" id="tileGrid"></div>
-    <p class="cap">The player's test is a blacklist: those two codes block, everything
-    else is walkable. Which is why a cheese needs no special handling when eaten: remove it from
-    the ten-slot table and the next redraw simply doesn't draw it.</p>
-  </div>
+<section id="hal">
+  <p class="fig">03 &middot; The makers</p>
+  <h2 class="t">HAL Laboratory ported Rally-X to Commodore's computers in Tokyo</h2>
+  <p>HAL Laboratory started on 21 February 1980 in Kanda, Tokyo, with Mitsuhiro Ikeda as its president. Its early products were for Commodore's PET. One was the PCG 6500, a board that gave the PET characters that a program could redraw, and with it HAL ported two Namco arcade games to the PET, Galaxian and Rally-X. HAL also sold a Rally-X for NEC's PC-8001 in 1981, and in 2020 it added that game to the PasocomMini, a small replica of the PC-8001.</p>
+  <p>Commodore sold the VIC-20 in Japan as the VIC-1001, and HAL wrote many of its first cartridges. VORC, a Japanese site about old computers, lists Jupiter Lander, Star Battle, Poker, Road Race and Money Wars as confirmed HAL games, and notes that the company was founded "just seven months before the VIC-1001 was announced". Michael Tomczyk, who managed the VIC-20 at Commodore, told VORC that at the time "there were very few if any groups in the world capable of programming cartridge based video games".</p>
+  <p>One of those cartridges was a Rally-X for the VIC-1001, cartridge VIC-1903. Its title screen reads "BY DODGING RED CARS AND ROCKS CLEAR 10 FLAGS BEFORE FUEL RUNS OUT", and its instruction card gives the A key for the smoke screen. The Japanese Vintage Computer Collection, which has photographed the cartridge, gives its fate in two sentences:</p>
+  <blockquote>"HAL released Rally-X for the VIC-1001 before Atari told them to stop. Much the same happened with VIC-1001 Pac-Man."</blockquote>
+  <p>HAL's Pac-Man went on sale in the West as Jelly Monsters. Rally-X, by the same account, "got re-imagined a bit and ultimately became Radar Rat Race".</p>
+  <p>A student called Satoru Iwata was one of the young people who called at Commodore's Tokyo office at that time. Yash Terakura, Commodore's engineering manager there, remembered that "in 1979 or 1980, Iwata was stopping by my office almost every day after school", and called Iwata and the other students "Commodore groupies". Iwata joined HAL full-time in April 1982, became its president in 1993, and later led Nintendo. None of these sources names the programmers of HAL's Rally-X, and none of them links Iwata to it.</p>
+  <p class="cap">Sources: HAL Laboratory, <a href="https://www.hallab.co.jp/company/history/">"沿革" (Our History)</a>, for the founding and the presidents; HAL's <a href="https://www.pcmini.jp/wp-content/uploads/2020/09/PCM_PC8001_PR_20200910.pdf">press release of 10 September 2020</a> for the PC-8001 Rally-X; VORC's <a href="https://www.commodore.ca/commodore-history/michael-tomczyk-commodore-vic-20-history-what-went-wrong/">interview with Michael Tomczyk</a>, reproduced on commodore.ca in February 2004, with VORC's notes 6 and 7; the Japanese Vintage Computer Collection, <a href="https://www.hachibitto.com/jvcc/articles/view_article.php?id=360">"Rally-X"</a>, for the VIC-1001 cartridge, its card and its title screen; John Andersen, <a href="https://www.gamedeveloper.com/design/a-former-mentor-recalls-the-early-career-of-satoru-iwata">"A former mentor recalls the early career of Satoru Iwata"</a>, Game Developer, 9 October 2015.</p>
 </section>
 
-<section>
-  <p class="fig">04 &middot; Placement</p>
-  <h2 class="t">Who goes where, and why</h2>
-  <p class="lede">Three kinds of thing share the maze with you, and the game places each one a
-  different way. The red rats always start from the same spots. The cats come from a hand-made list
-  that the game thins out at random. The cheese is rolled fresh every round and thrown back
-  until it lands somewhere legal. Pick a round below and watch the game's own placement code
-  lay it out.</p>
-  <div class="plate">
-    <div class="placewrap">
-      <canvas id="placeCv" width="512" height="896"></canvas>
-      <div class="placectl">
-        <label>Round
-          <select id="placeRound"></select></label>
-        <label>Seconds on the title screen before pressing F1
-          <input type="range" id="placeWait" min="0" max="30" step="1" value="0">
-          <output id="placeWaitOut">0 seconds</output></label>
-        <label class="inline"><input type="checkbox" id="placeGrid" checked>Show the radar's cells</label>
-        <div class="placestats" id="placeStats"></div>
-        <div class="placekey">
-          <span><i style="background:#686868"></i>wall</span>
-          <span><i style="background:#000"></i>black cat</span>
-          <span><i style="background:#fff;opacity:.35"></i>cat left out</span>
-          <span><i style="background:#883932"></i>red rat spawn</span>
-          <span><i style="background:#bfce72"></i>cheese (red: the 2&times; one)</span>
-          <span><i style="background:#40318d"></i>rat start</span>
-        </div>
-      </div>
-    </div>
-    <p class="cap">The whole maze at the game's own scale, one cell per 16 pixels. The view in
-    play only ever shows nine cells of it at a time. <b>This is the game's placement code</b>,
-    ported line for line from the routines at <code>$EE57</code> and <code>$EEA8</code>, random
-    number generator included. Starting from the state the game is in when it loads, it
-    reproduces exactly the cats and cheese found in the captured round 1.</p>
-  </div>
-  <div class="rules">
-    <div class="rule"><h3>Red rats</h3><p>Seven fixed spawn points: five in a row near the
-      bottom of the maze and two near the top. A round uses the first 3 to 7 of them. After every
-      lost life the red rats go back to their spawn points and wait about 1.3 seconds before setting
-      off. The rat always starts in the same cell, two rows above the bottom spawns.</p></div>
-    <div class="rule"><h3>Black cats</h3><p>Each maze has a hand-made list of 16 cat positions.
-      A normal round deletes 8 of them at random and keeps the rest, in list order; a SPEED RUN
-      keeps all 16. Cats never move, and they never appear on the radar.</p></div>
-    <div class="rule"><h3>Cheese</h3><p>Ten per round, rolled once when the round is set up, not
-      again after a lost life. The game draws a random cell and throws it back if it is inside a
-      wall, in the same radar cell as a cheese it has already placed, exactly on a cat, or in the
-      radar cell of a red rat spawn point. The last one placed is the 2&times; cheese.</p></div>
-    <div class="rule"><h3>The dice</h3><p>One 16-bit shift register. The game sets it when it
-      loads and only ever advances it while placing cats and cheese, and once per tick while the
-      title screen waits for F1. Never during play. That is why the slider above changes
-      every round except the first.</p></div>
-  </div>
+<section id="commodore">
+  <p class="fig">04 &middot; Commodore</p>
+  <h2 class="t">Commodore's version swapped the cars for rats</h2>
+  <p>Radar Rat Race came out first on the VIC-20, as cartridge VIC-1910. A Commodore report on its VIC-20 cartridges, dated 12 May 1982, gives "U.S." as the source of the program and lists no royalty for it. A footnote adds: "Ratrace &amp; Adventure games originally released to Japan Nov. 81." The report does not say which Japanese cartridge it means. Andrew Fisher's <i>The Commodore 64 Book</i> says that Commodore made its Rally-X for the VIC-20 "without a world-wide license from Bally", the owner of Midway, and gave it new graphics as Radar Rat Race.</p>
+  <p>Fisher credits the VIC-20 version to Bill Hindorff, one of the programmers in Commodore's Game Group at King of Prussia, Pennsylvania. Commodore's own magazine, Power/Play, printed Hindorff's tips for the VIC-20 games in its autumn 1982 issue. For Radar Rat Race they end:</p>
+  <blockquote>"If an enemy rat is on your tail, try to lead him into a cat. He won't be destroyed but it will gain you valuable time."</blockquote>
+  <p>The code agrees. A red rat that runs into a cat stops for 7 moves, and one that runs into a star stops for 15 (<code>red_rat_hit_test</code>; <a href="graphics.html#the-red-rats">Graphics</a>). Power/Play's first issue had already introduced "Commodore's own Bill Hindorff" to its readers as a Hall of Famer of Blackdragon, a role-playing game on the online service The Source, where Hindorff played a character called Thrash.</p>
+  <p>The sources disagree about who wrote the game. VORC's notes say that HAL's Rally-X came out in the United States as Radar Rat Race. Fisher names Hindorff, and the Japanese Vintage Computer Collection says only that Rally-X was "re-imagined". None of the Commodore papers of 1982 that this page uses names the game's programmer.</p>
+  <p>In 1982 Commodore Japan prepared the MAX Machine, a cheaper machine for cartridges (<a href="../clowns/#cartridge">Clowns</a> explains it). A MAX cartridge also runs on the Commodore 64, and the Japanese manual for MAX 3504, Radar Rat Race, explains how to set it up on either machine. Commodore's MAX software report of 30 July 1982 lists the game among the "VIC programs being converted to MAX" by Commodore Japan, with no royalty and with Tokai as the contact. Taro (Tony) Tokai was the vice-president of Commodore Japan.</p>
+  <p>On 9 August 1982 Bill Wade, who signed off the cartridges for production, sent a fax about them to Sam Tramiel in Hong Kong. Sam Tramiel, Jack Tramiel's eldest son, was the president of Commodore Japan. Wade was ready to release Road Race and Jupiter Lander, and asked for changes to Radar Rat Race:</p>
+  <blockquote>"Screen size is OK, we must correct random sprite glitches which appear in radar side of screen. Please try different color combo to reduce color bleed on copy on screen."</blockquote>
+  <p>The radar is the only place where the game uses sprites: one for you and one for each red rat (<a href="graphics.html#the-radar">Graphics</a>). The same fax asked whether Commodore had to share its copyright notice with HAL, because "all games received from Japan show copywrite Commodore &amp; Hal Labs". The Commodore 64 cartridge on this site names only Commodore, in "(C) 1982 COMMODORE ELECTRONICS LTD." (<code>str_copyright</code>), and its title screen signs itself COMMODORE V.02 (<code>str_version</code>; <a href="discoveries.html#build">Discoveries</a>). Which of Wade's changes went into V.02 is not known.</p>
+  <p>Michael Tomczyk's status memo to Wade of 1 September 1982 lists the Radar Rat Race cartridge, a "reduced screen version", as "released by you", with its manual and its box art to be adapted from the VIC-20's. In Britain, Computer and Video Games reported the Commodore 64 cartridge "in the shops now at £9.99" in November 1983. The news story got the game the wrong way round: "You are the cat searching for ten cheeses".</p>
+  <p>The manuals describe the game a little differently from the code. The Japanese manual gives the A key for the star screen, the key that HAL's Rally-X used for its smoke screen. This cartridge reads the S key, as the English manuals say and the title screen shows (<code>read_controls</code>). All three manuals call the player a mouse, and the Japanese one calls you a hungry blue nezumi, a word for rats and mice alike. The game's own text says MOVE RAT and BONUS RAT (<code>str_move_rat</code>).</p>
+  <p class="cap">Sources: Michael Tomczyk, <a href="https://archive.org/details/vic20maxsoftwarereport19820512/page/n1/mode/2up">"VIC-20 Cartridge Report"</a>, 12 May 1982; Commodore's <a href="https://archive.org/details/july-1982-commodore-max-software-report/page/n1/mode/2up">MAX Software Report</a>, 30 July 1982; Bill Wade, <a href="https://archive.org/details/maxt616119820809">fax to Sam Tramiel</a>, 9 August 1982; Michael Tomczyk, <a href="https://archive.org/details/maxturnover19820901">"MAX Product Status/Turnover"</a>, 1 September 1982; Andrew Fisher, <a href="https://archive.org/details/the-commodore-64-book-1982-to-199x/page/n15/mode/2up"><i>The Commodore 64 Book 1982&ndash;199x</i></a>, page 6; Bill Hindorff, "How To Succeed At VIC Games", <a href="https://archive.org/details/commodore-power-play-02/page/n37/mode/2up">Power/Play, autumn 1982</a>, page 36; "Play Black Dragon", <a href="https://archive.org/details/commodore-power-play-01/page/n17/mode/2up">Power/Play, 1982</a>, page 16; VORC's notes 4 and 6 to its <a href="https://www.commodore.ca/commodore-history/michael-tomczyk-commodore-vic-20-history-what-went-wrong/">Tomczyk interview</a>; the manuals for the <a href="https://archive.org/details/Radar_Rat_Race_1981_Commodore_en-fr/page/n1/mode/2up">VIC-20</a>, the <a href="https://archive.org/details/Radar_Rat_Race_1982_Commodore/page/n1/mode/2up">Commodore 64</a> and the <a href="https://archive.org/details/Radar_Rat_Race_1982_Commodore_Jp/page/n3/mode/2up">MAX Machine</a> (page 4, the keys; page 3, the mouse); "Radar Rats Chase the Cats", <a href="https://archive.org/details/Computer_and_Video_Games_Issue_0025a/page/n24/mode/2up">Computer and Video Games, November 1983</a>; the game's code.</p>
 </section>
 
-<section>
-  <p class="fig">05 &middot; Difficulty</p>
-  <h2 class="t">Every fourth round is a SPEED RUN</h2>
-  <p class="lede">A handful of tables indexed by one round counter set the whole difficulty curve.
-  The chasing red rats grow from 3 to 7 and get faster from round 8. On rounds 3, 7, 11 and 15 the
-  rules change: the SPEED RUN banner plays, all 16 black cats appear, the red rats are frozen at
-  their spawn points until the clock runs out, you can't drop stars, the rat moves faster and
-  the clock drains twice as fast. After round 15 the counter wraps, and round 16 plays exactly
-  like round 1.</p>
-  <div class="plate">
-    <div class="tw"><table id="progTable"></table></div>
-    <p class="cap">Cat positions come from two fixed 16-cat layouts: a normal round keeps a random 8,
-    a SPEED RUN keeps all 16. The ten cheeses are placed randomly every round, re-rolled if they
-    land in a wall, on a cat, near a red rat spawn point, or in the same radar cell as another
-    cheese. The first round after loading always gets the same layout, because the random
-    generator's state is set before the title screen ever waits for you.</p>
-  </div>
-</section>
-
-<section>
-  <p class="fig">06 &middot; The font</p>
-  <h2 class="t">All 256 entries</h2>
-  <p class="lede">The complete custom character set. Letters and digits are stored inverted:
-  drawn as holes punched in a solid block. That is why the game's text reads as white
-  letters on blue panels: the solid part takes the text colour and the holes show the white background.
-  Past the text you can find the cast, the maze blocks, and the radar dots. Click anything.</p>
-  <div class="plate">
-    <div id="charGrid"></div>
-    <div id="charInfo">Hover a tile to inspect it</div>
-  </div>
-</section>
-
-<section>
-  <p class="fig">07 &middot; Sound</p>
-  <h2 class="t">Music: every tune, from the stored bytes</h2>
-  <p class="lede">The game stores its music as bare frequency bytes, one per note, written
-  straight into the SID chip's registers. There is no player routine to speak of: no
-  envelopes, no pattern data, just a list of numbers and a countdown. These are those exact numbers,
-  converted to real frequencies with the formula the chip uses.</p>
-  <div class="plate" style="margin-bottom:14px">
-    <div class="playerow">
-      <button class="play" id="bgmBtn" style="border-color:var(--violet);color:var(--violet)">Play the background music
-        <small>loops forever, exactly as the interrupt drives it</small></button>
-    </div>
-    <div class="notes" id="bgmStrip"></div>
-    <p class="cap">It's <b>Three Blind Mice</b>. Convert the stored bytes to pitches and phrase A
-    comes out as G, C, C, B, A, B, C, G, G: note for note, the opening of "they all ran after the
-    farmer's wife". Phrase B is the descending tail. The interrupt advances one note
-    every fifth tick, walks each 16-note phrase <em>backwards</em>, and plays A three times then
-    B once: a 5.4-second loop, running under the entire game.
-    <br><br>The last note is held twice as long as the rest. That isn't in the data
-    as a long note. It is two ordinary entries at the same pitch. Because the engine
-    <b>never touches the chip's gate</b>, repeating a pitch doesn't restart the note, so the two
-    entries simply run together. The tune's phrasing is a side effect of what the code
-    <em>doesn't</em> do.</p>
-  </div>
-  <div class="plate">
-    <div class="playerow">
-      <button class="play" data-tune="game_start_tune" data-wave="square" data-step="0.1015">Game start
-        <small>47 steps &middot; one per 6 ticks</small></button>
-      <button class="play" data-tune="speed_run_tune" data-wave="square" data-step="0.1692">SPEED RUN
-        <small>16 notes &middot; one per 10 ticks</small></button>
-      <button class="play" data-tune="round_complete_tune" data-wave="square" data-step="0.2030">Round complete
-        <small>7 notes &middot; one per 12 ticks</small></button>
-      <button class="play" data-tune="cheese_tune" data-wave="square" data-step="0.0677">Cheese
-        <small>3 notes &middot; one per 4 ticks</small></button>
-      <button class="play" data-tune="bonus_2x_tune" data-wave="square" data-step="0.0169">2&times; cheese
-        <small>33 steps &middot; one per tick</small></button>
-    </div>
-    <div class="notes" id="noteStrip"></div>
-    <p class="cap">Frequency = stored byte &times; 256, then &times; 985248 &divide; 16777216
-    (the PAL clock divided by the chip's 24-bit accumulator). A stored 0 is a rest.
-    <b>The tempos are the game's own</b>. The game's clock is not the video frame: it is a timer
-    chip programmed for 16,667 cycles, which on a PAL machine ticks about 59 times a second. The
-    SPEED RUN tune advances every tenth tick, so each note lasts about a sixth of a second. Tunes
-    stored backwards are played here in the order you hear them. The game start fanfare is the
-    opening of the same tune.</p>
-  </div>
-</section>
-
-<footer>
-  <p class="fig">What we're still unsure of</p>
+<section id="cartridge">
+  <p class="fig">05 &middot; The cartridge</p>
+  <h2 class="t">On the original cartridge, each red rat keeps to one way of chasing</h2>
+  <p class="lede">Radar Rat Race was sold as a cartridge. The copy on this site came on a disk, and one table makes the two play differently.</p>
+  <p>The cartridge holds the whole game in 8 KB of ROM, the memory that a program can read but never change. The disk copy starts with a short loader that copies the game's 8 KB into RAM, to the places where the cartridge's ROM would appear. On the disk copy, the program can write over its own tables. On the cartridge, a write to the ROM changes nothing.</p>
+  <p>The game writes to only one table inside those 8 KB. A red rat closes in on you one axis at a time: across, or up and down. Each of the seven red rats has a byte in <code>red_rat_chase_axis</code> that says which axis it works on. When a red rat draws level with you on that axis, <code>red_rat_chase_direction</code> turns it to the other axis and flips its byte, so that it keeps to the new axis from then on.</p>
   <ul>
-    <li>Whether other releases behave differently: the published "cats only delay you" description
-      doesn't match this V.02 build, and may describe another version.</li>
-    <li>Two stray bytes, <code>$08</code> and <code>$F1</code>, sit in the filler at the top of
-      memory. The game never reads them.</li>
+    <li><b>On the disk copy</b> the table is in RAM and the flip sticks. Each red rat swaps axes every time it draws level with you, which is the chase that <a href="discoveries.html#chase">Discoveries</a> describes.</li>
+    <li><b>On the cartridge</b> the table is in ROM and the flip is lost. A red rat turns to the other axis only while it is level with you, and then goes back to its own axis. Five of the seven red rats always try up and down first, and two always try across first.</li>
   </ul>
-</footer>
-</div>
+  <p>So the same moves from you lead the red rats along different routes on the two copies. Players who bought the cartridge met the cartridge's red rats, and so does anyone who plays the game today from a cartridge image. The disk copy has the red rats that this site's other tabs describe.</p>
+  <p class="cap">Sources: the game's code (<code>red_rat_chase_direction</code> writes to <code>red_rat_chase_axis</code>, which sits in the cartridge's ROM); the loader at the start of the disk copy; the MAX software report above, which lists the game as a ROM cartridge.</p>
+</section>
 
+<section id="reception">
+  <p class="fig">06 &middot; The reception</p>
+  <h2 class="t">Reviewers called it charming and its tune pathetic</h2>
+  <p>Electronic Games reviewed the VIC-20 cartridge in November 1982. Henry Cohen found it "charming, juvenile and mildly entertaining all at the same time", and liked the radar "best of all". Cohen noticed that the mouse slows down as time runs short, and loses its "anti-rat capability". On the Commodore 64 both happen when the TIME bar runs out (<a href="discoveries.html#out-of-time">Discoveries</a>). The review warned that "the stiff VIC-20 joystick makes the game harder to play, while a well worn, older Atari joystick worked especially well with it". Cohen's verdict was that "VIC-20 owners should certainly try this very original game", though "adults find it amusing, but not addictive". The review does not mention Rally-X.</p>
+  <p>Players kept score as well. Power/Play's table of readers' best scores gave 95,060 for Radar Rat Race in autumn 1982, and 122,240 in summer 1983, the issue in which the magazine began to ask for a photograph of the screen as proof.</p>
+  <p>Computer and Video Games reviewed the Commodore 64 cartridge in January 1984, under the headline "Now race the nasty rodents". The reviewer gave it these marks out of 10:</p>
+  <div class="plate"><div class="ov-wrap"><table class="ov-tab">
+    <tr><th>Getting started</th><th>Graphics</th><th>Value</th><th>Playability</th></tr>
+    <tr><td class="n">8</td><td class="n">6</td><td class="n">7</td><td class="n">7</td></tr>
+  </table></div></div>
+  <p>Each of the reviewer's complaints can be checked in the code:</p>
+  <ul>
+    <li>"A speed control is not incorporated." At a block, the rat's direction "will be decided by the computer", which gives "a direction totally unrequested! Frustrating to say the least." The rat never stops, and at a wall it turns right, or left if right is blocked, every time (<code>move_player</code>; <a href="discoveries.html#out-of-time">Discoveries</a>).</li>
+    <li>The radar "shows you where the cheese is as well as opposing rats and cats!" It never shows the cats (<a href="how-it-works.html#the-screen-as-captured">One frame, rebuilt from memory</a>).</li>
+    <li>On the radar, the red rats "are represented by tiny red dots which are hard to detect". They are the sprites whose glitches Bill Wade wanted fixed (<a href="graphics.html#the-radar">Graphics</a>).</li>
+    <li>"The constant background sound is pathetic! It plays Three Blind Mice, using only one of the three available voices." The tune does use one voice of the SID sound chip. The other two play the sounds for the cheese, the stars and the warnings (<code>music_tick</code>; <a href="how-it-works.html#sound">Music</a>).</li>
+  </ul>
+  <p>The review still ended kindly: "Apart from the sound and few other irritating aspects, the game is quite exciting and amusing to play."</p>
+  <p>A later book was harder on it. Andrew Fisher's <i>The Commodore 64 Book</i> calls it "a blatant clone of Rally-X", and calls the tune the most memorable thing about the game: "It sounded bad, it looped repeatedly and it got stuck in the player's head for days afterwards." Fisher describes two versions that "played the same despite their cosmetic differences": the Japanese cartridge for the MAX Machine, and a later American one with different screen colours. The version on this site has white corridors between grey blocks, and the sources do not say which of the two it is.</p>
+  <p class="cap">Sources: Henry Cohen, "Radar Ratrace", <a href="https://archive.org/details/Electronic_Games_Volume_01_Number_09_1982-11_Reese_Communications_US/page/n72/mode/2up">Electronic Games, November 1982</a>, pages 73 and 74; "High Scores", <a href="https://archive.org/details/commodore-power-play-02/page/n41/mode/2up">Power/Play, autumn 1982</a>, page 40, and <a href="https://archive.org/details/commodore-power-play-05/page/n26/mode/2up">summer 1983</a>, page 25; "Now Race the Nasty Rodents", <a href="https://archive.org/details/computer-and-video-games-027-jan-84-fixed/page/n31/mode/2up">Computer and Video Games, January 1984</a>, page 32; Andrew Fisher, <a href="https://archive.org/details/the-commodore-64-book-1982-to-199x/page/n15/mode/2up"><i>The Commodore 64 Book 1982&ndash;199x</i></a>, edited by Andrew Rollings (hiive, 2007), page 6; the game's code.</p>
+</section>
+
+<section id="others">
+  <p class="fig">07 &middot; Other people's work</p>
+  <h2 class="t">A collector's photographs and Commodore's own memos are online</h2>
+  <ul>
+    <li><b>The Japanese Vintage Computer Collection</b> has photographed HAL's <a href="https://www.hachibitto.com/jvcc/articles/view_article.php?id=360">Rally-X for the VIC-1001</a>: the cartridge, its box, its instruction card and its title screen. The collection covers many more of the VIC-1001's cartridges, and its notes on each are the best way to see the Japanese side of this story.</li>
+    <li><b>Commodore Historical Documents</b>, a <a href="https://archive.org/details/commodorehistory">collection at the Internet Archive</a>, holds scans of Commodore's own papers, many of them memos by Michael Tomczyk. The reports, the fax and the memo that this page quotes are there, with the plans for the MAX Machine and the games that Commodore meant to sell for it.</li>
+    <li><b>VORC's interview with Michael Tomczyk</b>, <a href="https://www.commodore.ca/commodore-history/michael-tomczyk-commodore-vic-20-history-what-went-wrong/">reproduced on commodore.ca</a>, covers the VIC-20 from its start, and VORC's notes add what Japanese readers knew about HAL Laboratory and Commodore Japan.</li>
+    <li><b>Andrew Fisher's <i>The Commodore 64 Book 1982&ndash;199x</i></b>, edited by Andrew Rollings, goes through the machine's games year by year, and can be <a href="https://archive.org/details/the-commodore-64-book-1982-to-199x">read at the Internet Archive</a>.</li>
+  </ul>
+</section>
+
+</main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
-<script>
-const DATA = {"charset":[[0,0,0,0,0,0,0,0],[199,147,57,57,1,57,57,255],[3,153,153,131,153,153,3,255],[195,153,63,63,63,153,195,255],[7,155,153,153,153,155,7,255],[1,159,159,131,159,159,1,255],[1,159,159,131,159,159,15,255],[195,153,63,33,57,153,195,255],[57,57,57,1,57,57,57,255],[195,231,231,231,231,231,195,255],[225,243,243,243,51,51,135,255],[57,51,39,15,39,51,57,255],[15,159,159,159,159,159,1,255],[57,17,1,41,57,57,57,255],[57,25,9,33,49,57,57,255],[131,57,57,57,57,57,131,255],[3,153,153,131,159,159,15,255],[199,155,61,61,53,155,197,255],[3,57,57,3,39,51,57,255],[131,57,63,131,249,57,131,255],[129,165,231,231,231,231,195,255],[57,57,57,57,57,57,131,255],[57,57,57,147,147,199,199,255],[57,57,57,41,1,131,187,255],[57,57,147,199,147,57,57,255],[57,57,147,131,199,199,199,255],[1,57,243,199,159,57,1,255],[124,198,192,124,6,198,124,0],[252,102,102,124,96,96,240,0],[240,96,96,96,96,96,254,0],[0,24,24,0,24,24,32,0],[0,0,0,0,0,24,24,0],[255,255,255,255,255,255,255,255],[60,102,192,192,192,102,60,0],[254,96,96,124,96,96,254,0],[248,100,102,102,102,100,248,0],[252,198,198,252,216,204,198,0],[198,198,198,198,198,198,124,0],[198,230,246,222,206,198,198,0],[243,231,207,255,255,255,255,255],[249,243,231,231,231,243,249,255],[159,207,231,231,231,207,159,255],[16,84,56,254,56,84,16,0],[124,238,198,198,198,238,124,0],[255,255,255,255,231,231,207,159],[255,255,255,129,129,255,255,255],[255,255,255,255,255,231,231,255],[255,249,243,231,207,159,63,255],[131,57,57,57,57,57,131,255],[231,199,231,231,231,231,195,255],[131,57,57,243,199,31,1,255],[131,57,249,227,249,57,131,255],[243,227,211,179,1,243,243,255],[1,63,63,3,249,57,131,255],[227,207,159,3,57,57,131,255],[129,57,243,231,231,231,231,255],[131,57,57,131,57,57,131,255],[131,57,57,129,249,243,199,255],[255,231,231,255,231,231,255,255],[255,231,231,255,231,231,223,255],[60,102,192,222,198,102,60,0],[56,108,198,198,254,198,134,0],[198,238,254,214,198,198,198,0],[198,198,198,108,108,56,56,0],[1,13,31,31,31,15,3,3],[128,176,248,248,248,240,192,192],[7,7,7,3,1,1,0,0],[224,224,224,192,0,0,192,0],[0,0,0,0,0,7,15,127],[0,0,0,28,62,62,252,255],[143,143,7,0,0,0,0,0],[255,252,62,62,28,0,0,0],[0,0,1,1,3,7,7,7],[0,192,0,0,192,224,224,224],[3,3,15,31,31,31,13,1],[192,192,240,248,248,248,176,128],[0,0,0,56,124,124,63,255],[0,0,0,0,0,224,240,254],[255,63,124,124,56,0,0,0],[241,241,224,0,0,0,0,0],[2,7,13,31,63,91,255,255],[0,0,128,192,224,176,248,252],[247,156,254,248,220,254,244,254],[0,0,96,149,34,69,240,0],[0,0,16,16,56,254,56,16],[64,224,64,0,0,2,7,130],[17,64,224,64,0,8,28,8],[192,144,16,56,254,56,16,16],[4,6,7,5,7,7,3,3],[32,96,224,160,224,224,192,192],[7,7,7,31,31,95,143,127],[224,224,224,248,248,248,240,224],[0,128,66,59,0,238,136,238],[0,1,70,216,0,233,138,236],[136,238,0,31,36,72,128,0],[138,233,0,248,36,18,1,0],[15,15,15,15,255,255,255,255],[240,240,240,240,255,255,255,255],[255,255,255,255,15,15,15,15],[255,255,255,255,240,240,240,240],[254,242,224,224,224,240,252,252],[127,79,7,7,7,15,63,63],[248,248,248,252,254,254,255,255],[31,31,31,63,255,255,63,255],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[255,0,0,0,0,0,0,255],[255,127,127,127,127,127,127,255],[255,63,63,63,63,63,63,255],[255,31,31,31,31,31,31,255],[255,15,15,15,15,15,15,255],[255,7,7,7,7,7,7,255],[255,3,3,3,3,3,3,255],[255,1,1,1,1,1,1,255],[255,255,255,255,255,255,255,255],[240,0,0,240,0,0,240,0],[0,240,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[144,0,0,96,0,0,96,0],[0,144,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[123,163,203,243,27,67,107,147],[187,227,11,51,91,131,171,211],[251,35,4,4,4,4,5,5],[5,5,5,5,6,6,6,6],[6,6,6,7,216,216,216,216],[217,217,217,217,217,217,218,218],[218,218,218,218,218,219,87,127],[167,207,247,31,71,111,151,191],[231,15,55,95,5,5,5,5],[5,6,6,6,6,6,6,7],[7,7,128,64,32,16,8,4],[2,1,8,9,45,19,3,15],[18,5,19,3,15,18,5,32],[32,32,20,9,13,5,32,58],[32,119,119,119,119,119,119,119],[119,119,126,40,3,41,32,49],[57,56,50,32,3,15,13,13],[15,4,15,18,5,32,5,12],[5,3,20,18,15,14,9,3],[19,32,12,20,4,46,14,5],[24,20,13,5,1,12,18,15],[21,14,4,60,61,62,34,43],[63,34,36,0,0,0,0,27],[28,34,34,35,0,0,36,37],[38,0,0,0,0,32,32,38],[43,31,0,1,2,3,40,41],[42,43,16,21,19,8,39,6],[49,39,32,20,15,32,18,21],[14,32,32,2,15,14,21,19],[32,18,1,20,32,32,32,6],[15,18,32,50,48,48,48,48],[32,16,20,19,3,15,13,13],[15,4,15,18,5,32,22,46],[48,50,19,20,1,18,32,19],[3,18,5,5,14,13,15,22],[5,32,18,1,20,32,32,32],[0,1,2,3,4,40,41,42],[43,44,45,0,1,40,41,64],[65,66,67,68,69,70,71,72],[73,74,75,76,77,78,79,92],[93,94,95,155,197,19,194,5],[5,6,5,66,70,74,78,67],[71,75,79,64,68,72,76,65],[69,73,77,65,69,73,77,67],[71,75,79,64,68,72,76,66],[70,74,78,0,2,0,254,254],[0,2,0,26,30,34,38,22],[30,38,104,104,104,104,104,6],[6,0,1,0,1,0,1,1],[22,46,2,40,10,48,12,60],[40,34,2,22,2,14,56,12],[12,12,30,30,32,36,42,44],[46,56,60,66,72,86,88,106],[48,44,62,12,40,42,30,44],[62,24,16,38,52,6,46,58],[6,22,22,30,32,48,58,64],[64,72,80,80,80,84,96,100],[8,40,254,254,24,56,254,254],[30,32,35,35,32,27,24,0],[54,60,68,0,25,0,25,0],[33,0,31,28,31,0,33,0],[33,0,25,0,0,0,0,17],[17,0,19,0,19,0,21,0],[21,0,25,0,33,37,41,45],[49,65,95,125,33,37,41,45],[49,65,95,125,33,37,41,45],[49,65,95,125,33,37,41,45],[49,65,95,125,0,36,34,32],[30,38,36,34,32,30,40,38],[36,34,32,30,0,0,0,0],[21,22,0,22,0,0,25,0],[0,0,0,0,21,22,0,22],[0,0,25,0,0,0,0,0],[17,0,0,19,0,0,21,0],[0,0,0,0,17,0,0,19],[0,0,21,2,3,6,3,4],[5,6,4,5,6,6,6,6],[6,6,6,6,6,6,6,6],[6,5,5,5,5,5,5,5],[5,7,7,15,7,7,7,15],[7,7,7,15,7,7,7,15],[0,0,255,0,0,0,255,0],[0,0,255,0,0,0,255,0],[0,0,1,1,1,1,0,0],[0,0,1,1,1,1,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,0,255,0],[255,0,255,0,255,8,255,241],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,0,255,0,255,0,255],[0,255,33,238,55,224,16,238]],"screen":[32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,20,9,13,5,32,58,32,119,119,119,119,119,119,119,119,119,125,32,32,32,8,9,45,19,3,15,18,5,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,50,48,48,48,48,32,32,32,32,32,32,32,32,32,32,32,32,127,127,127,127,0,0,127,127,127,127,0,0,0,0,127,127,127,127,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,127,127,0,0,127,127,127,127,0,0,0,0,127,127,127,127,32,32,19,3,15,18,5,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,127,127,0,0,127,127,127,127,0,0,0,0,127,127,127,127,32,32,32,32,32,32,32,32,48,48,32,32,32,32,32,32,32,32,32,32,32,32,127,127,127,127,0,0,127,127,127,127,0,0,0,0,127,127,127,127,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,32,32,97,96,32,32,32,32,99,32,14,5,24,20,32,32,32,32,32,32,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,13,5,1,12,32,32,32,32,32,32,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,32,49,48,48,32,32,32,32,32,32,32,127,127,0,0,127,127,127,127,64,65,127,127,127,127,127,127,0,0,32,32,32,32,97,32,96,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,0,0,127,127,127,127,66,67,127,127,127,127,127,127,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,0,0,127,127,127,127,0,0,127,127,127,127,127,127,0,0,32,32,32,32,32,32,32,98,32,32,32,100,101,32,32,32,32,32,32,32,32,32,127,127,0,0,127,127,127,127,0,0,127,127,127,127,127,127,0,0,32,32,32,32,98,32,32,96,32,99,32,102,103,32,32,32,32,32,32,32,32,32,127,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,80,81,127,127,127,127,0,0,127,127,127,127,127,127,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,127,127,82,0,127,127,127,127,0,0,127,127,127,127,127,127,0,0,32,32,32,32,32,98,32,32,32,32,32,18,15,21,14,4,32,32,32,32,32,32,0,0,0,0,127,127,127,127,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,49,32,32,32,32,32,32,0,0,0,0,127,127,127,127,0,0,0,0,0,0,0,0,0,0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,40,3,41,32,49,57,56,50,32,3,15,13,13,15,4,15,18,5,32,5,12,5,3,20,18,15,14,9,3,19,32,12,20,4,46,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32],"colorram":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,0,0,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,6,6,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,6,6,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,7,7,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,7,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"state":{"rat_x":30,"rat_y":78,"round_number":1,"lives":2,"meals_remaining":9,"enemy_count":2,"enemy_x":[28,30,32,38,22,30,38,104],"enemy_y":[98,95,98,104,104,6,6,1]},"tables":{"meal_x_table":[62,60,14,20,16,18,24,42,32,40],"meal_y_table":[4,54,0,26,52,2,84,50,24,44],"hazard_x_table":[46,2,12,34,2,14,56,12,12,12,12,12,12,12,12,12],"hazard_y_table":[12,30,42,56,72,86,88,106,106,106,106,106,106,106,106,106],"round_to_enemy_count":[2,3,6,3,4,5,6,4,5,6,6,6,6,6,6],"round_to_hazard_count":[7,7,15,7,7,7,15,7,7,7,15,7,7,7,15],"round_to_paramset_flags":[0,0,-1,0,0,0,-1,0,0,0,-1,0,0,0,-1]},"music":{"speed_run_tune":[30,32,34,36,38,40,30,32,34,36,38,30,32,34,36,0],"round_complete_tune":[30,32,35,35,32,27,24,24,24,0],"cheese_tune":[68,60,54,0],"bonus_2x_tune":[125,95,65,49,45,41,37,33,125,95,65,49,45,41,37,33,125,95,65,49,45,41,37,33,125,95,65,49,45,41,37,33,0],"game_start_tune":[21,0,0,19,0,0,17,0,0,0,0,0,21,0,0,19,0,0,17,0,0,0,0,0,25,0,0,22,0,22,21,0,0,0,0,0,25,0,0,22,0,22,21,0,0,0,0]},"cast":{"rat_up":[64,65,66,67],"rat_right":[68,69,70,71],"rat_down":[72,73,74,75],"rat_left":[76,77,78,79],"cheese_2x":[80,81,82,83],"sparkle":[84,85,86,87],"cat":[88,89,90,91],"eeek":[92,93,94,95]},"bgm":{"melodyA":[0,25,0,25,0,33,0,31,28,31,0,33,0,33,0,25],"melodyB":[0,0,0,0,17,17,0,19,0,19,0,21,0,21,0,25],"noteTicks":5,"phrases":4,"tickHz":59.114},"maze":{"a":[0,1,254,0,0,1,254,0,119,216,30,254,119,216,30,0,0,0,0,238,126,248,30,238,0,1,222,0,15,215,222,254,160,87,0,0,175,87,119,253,168,87,116,5,171,87,116,5,43,80,117,245,104,87,117,245,107,208,4,5,8,23,103,61,107,247,103,61,96,7,103,60,127,247,0,0,3,0,0,59,123,127,63,59,120,7,63,3,123,119,3,57,3,112,51,57,191,127,51,61,128,0,48,1,191,127,63,61,191,127,63,61,128,0,0,0,187,123,59,61,187,123,59,61,187,96,3,49,187,107,59,53,128,3,56,53,183,123,3,4,55,123,59,62,0,27,59,62,61,192,0,0,61,192,0,54,0,118,239,54,55,118,239,54,55,112,15,48,55,118,224,54,48,6,11,54,55,222,235,54,55,222,235,54,0,0,8,6,221,190,235,54,221,190,235,54,192,0,3,54,221,170,171,0,221,170,171,62,12,42,168,62,97,170,171,6,111,170,171,54,0,0,0,0],"b":[255,248,0,0,255,250,175,158,128,10,175,158,189,234,160,2,160,42,174,218,173,170,174,218,168,168,0,0,168,170,219,250,170,170,218,2,138,130,218,250,170,170,218,130,168,168,0,186,168,170,218,130,173,170,218,250,160,42,218,2,189,234,219,250,128,8,0,0,191,250,219,122,128,2,219,122,253,238,192,2,128,14,251,218,173,238,251,218,45,238,251,218,40,0,3,218,171,247,224,0,171,1,0,0,131,125,123,190,184,125,123,190,187,124,123,190,187,0,113,176,184,60,117,182,129,188,117,182,189,188,0,6,189,188,117,182,189,188,117,182,129,188,113,176,0,0,123,190,51,236,123,190,48,236,120,0,48,236,123,254,48,0,3,0,127,174,219,118,0,14,24,6,109,174,251,254,109,160,0,0,0,46,239,187,109,174,239,187,109,160,3,187,0,0,0,0,239,106,171,190,239,42,168,0,239,170,171,246,1,170,170,6,108,0,2,246,109,190,250,246,0,0,0,240],"w":32,"h":56,"rat_cell":[15,39],"view":9}};
-const PAL=["#000000","#ffffff","#883932","#67b6bd","#8b3f96","#55a049","#40318d","#bfce72",
-"#8b5429","#574200","#b86962","#505050","#686868","#9ad284","#6c5eb5","#959595"];
-
-function glyphRows(code){
-  if(code<128) return DATA.charset[code];
-  return DATA.charset[code-128].map(r=>r^0xFF);
-}
-function drawGlyph(ctx,code,px,py,s,col){
-  const rows=glyphRows(code); ctx.fillStyle=col;
-  for(let y=0;y<8;y++){const r=rows[y];
-    for(let x=0;x<8;x++) if(r&(1<<(7-x))) ctx.fillRect(px+x*s,py+y*s,s,s);}
-}
-
-function renderScreen(){
-  const ctx=document.getElementById('screenCv').getContext('2d');
-  ctx.fillStyle=PAL[1]; ctx.fillRect(0,0,320,200);   // background colour 1, white
-  for(let r=0;r<25;r++) for(let c=0;c<40;c++){
-    const i=r*40+c;
-    drawGlyph(ctx,DATA.screen[i],c*8,r*8,1,PAL[DATA.colorram[i]&15]);
-  }
-  // Hardware sprites: the radar's moving dots. Register = (position AND $FC) + $D0 / $72,
-  // and sprite (24,50) is the top-left pixel of the screen. Sprite 0 = the rat, a 4x4
-  // square in cyan; sprites 1-7 = the red rats, a 4x4 X in purple.
-  const st=DATA.state, sq=[0xF0,0xF0,0xF0,0xF0], ex=[0x90,0x60,0x60,0x90];
-  const sprite=(wx,wy,rows,col)=>{
-    const sx=(wx&0xFC)+0xD0-24, sy=(wy&0xFC)+0x72-50;
-    ctx.fillStyle=col;
-    rows.forEach((bits,y)=>{ for(let x=0;x<8;x++) if(bits&(0x80>>x)) ctx.fillRect(sx+x,sy+y,1,1); });
-  };
-  for(let i=0;i<=st.enemy_count;i++) sprite(st.enemy_x[i],st.enemy_y[i],ex,PAL[4]);
-  sprite(st.rat_x,st.rat_y,sq,PAL[3]);
-}
-function renderStats(){
-  const s=DATA.state;
-  const items=[["Round",s.round_number],["Lives",s.lives],
-    ["Cheese left",(s.meals_remaining+1)+" / 10"],["Red rats chasing",s.enemy_count+1],
-    ["Rat position",s.rat_x+", "+s.rat_y]];
-  document.getElementById('stats').innerHTML=items.map(([k,v])=>
-    `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-}
-
-function renderMaze(){
-  const M=DATA.maze, cv=document.getElementById('mazeCv'), ctx=cv.getContext('2d');
-  const bit=(bm,cx,cy)=> (bm[cy*4+(cx>>3)] >> (7-(cx&7))) & 1;
-  ctx.fillStyle='#0a0b18'; ctx.fillRect(0,0,M.w,M.h);
-  for(let y=0;y<M.h;y++) for(let x=0;x<M.w;x++){
-    if(bit(M.a,x,y)){ ctx.fillStyle='#686868'; ctx.fillRect(x,y,1,1); }
-  }
-  // the 9x9 window currently on screen, centred on the rat
-  const [rx,ry]=M.rat_cell, h=(M.view-1)/2;
-  ctx.fillStyle='rgba(143,127,224,0.30)';
-  ctx.fillRect(rx-h,ry-h,M.view,M.view);
-  ctx.fillStyle='#e8a33d'; ctx.fillRect(rx,ry,1,1);
-  document.getElementById('mazeMeta').innerHTML=
-    `<b>224 bytes</b><br>${M.w} x ${M.h} cells, 1 bit each<br>4 bytes per row`+
-    `<br><br>rat at cell <b>${rx}, ${ry}</b><br>visible window ${M.view} x ${M.view} cells`+
-    `<div class="mazekey"><span><i style="background:#686868"></i>wall</span>`+
-    `<span><i style="background:#8f7fe0"></i>on screen now</span>`+
-    `<span><i style="background:#e8a33d"></i>the rat</span></div>`;
-}
-
-const TILES=[
-  [0x7F,"Interior wall","A wall inside the maze. Blocks the player.","#686868"],
-  [0x2A,"Border","Fills everything beyond the map's edge with little yellow stars. Also blocks.","#bfce72"],
-  [0x00,"Open floor","Anything that isn't one of the two wall codes is walkable.","#40318d"],
-];
-function renderTiles(){
-  const g=document.getElementById('tileGrid');
-  g.innerHTML=TILES.map(([code,name,desc])=>
-    `<div class="castcard"><canvas data-tile="${code}" width="64" height="64"></canvas>
-     <h3>${name}</h3><p>${desc}</p>
-     <div class="codes">$${code.toString(16).toUpperCase().padStart(2,'0')}</div></div>`).join('');
-  TILES.forEach(([code,,,col])=>{
-    const cv=g.querySelector(`canvas[data-tile="${code}"]`);
-    const ctx=cv.getContext('2d');
-    ctx.fillStyle="#000"; ctx.fillRect(0,0,64,64);
-    drawGlyph(ctx,code,16,16,4,col);
-  });
-}
-
-function renderProg(){
-  // round_index 0-14; the counter wraps after 15 rounds
-  const redRats=[3,4,7,4,5,6,7,5,6,7,7,7,7,7,7], cats=[8,8,16,8,8,8,16,8,8,8,16,8,8,8,16],
-        speed=[6,6,6,6,6,6,6,5,5,5,5,5,5,5,5], maze="AAABBBBAAAABBBB";
-  let html='<tr><th>Round</th><th>Red rats</th><th>Cats</th><th>Red rat move</th><th>Maze</th><th>Mode</th></tr>';
-  for(let i=0;i<15;i++){
-    const sr=(i%4)===2;
-    html+=`<tr class="${sr?'bonus':''}"><td>${i+1}</td>`+
-      `<td><span class="bar" style="width:${redRats[i]*9}px"></span>${redRats[i]}</td>`+
-      `<td><span class="bar h" style="width:${cats[i]*4}px"></span>${cats[i]}</td>`+
-      `<td>every ${speed[i]} ticks</td><td>${maze[i]}</td><td>${sr?'SPEED RUN':'normal'}</td></tr>`;
-  }
-  document.getElementById('progTable').innerHTML=html;
-}
-
-function renderCharGrid(){
-  const grid=document.getElementById('charGrid'), info=document.getElementById('charInfo');
-  for(let code=0;code<256;code++){
-    const cv=document.createElement('canvas');
-    cv.width=8;cv.height=8;
-    drawGlyph(cv.getContext('2d'),code,0,0,1,"#9ad284");
-    const hex="$"+code.toString(16).toUpperCase().padStart(2,'0');
-    cv.title=hex;
-    const show=()=>{
-      grid.querySelectorAll('canvas').forEach(x=>x.classList.remove('sel'));
-      cv.classList.add('sel');
-      const addr=(0x3800+code*8).toString(16).toUpperCase();
-      info.textContent=`${hex} (${code})  ->  font data at $${addr}`;
-    };
-    cv.addEventListener('mouseenter',show);
-    cv.addEventListener('click',show);
-    grid.appendChild(cv);
-  }
-}
-
-let actx, playTimers=[];
-function freqOf(b){return b*256*985248/16777216;}
-
-// The engine never writes a SID control register, so the gate is never
-// retriggered: a voice is one continuously-running oscillator whose pitch
-// changes, and a stored 0 simply stops it oscillating. Modelling it that way
-// means two adjacent entries at the same pitch become ONE sustained note,
-// exactly as the hardware does it -- not two re-articulated beeps.
-function renderVoice(freqs,wave,step,gainLevel,onStep){
-  const RAMP=0.004, lead=0.05;
-  const t0=actx.currentTime+lead;
-  const o=actx.createOscillator(), g=actx.createGain();
-  o.type=wave; g.gain.setValueAtTime(0,t0);
-  let prev=null;
-  freqs.forEach((f,i)=>{
-    const t=t0+i*step;
-    if(f>0){
-      o.frequency.setValueAtTime(f,t);
-      if(prev===null||prev===0){            // coming out of silence: open the gain
-        g.gain.setValueAtTime(0,t);
-        g.gain.linearRampToValueAtTime(gainLevel,t+RAMP);
-      }
-    }else if(prev!==null&&prev>0){          // entering silence: close it
-      g.gain.setValueAtTime(gainLevel,t);
-      g.gain.linearRampToValueAtTime(0,t+RAMP);
-    }
-    if(onStep) playTimers.push(setTimeout(()=>onStep(i),(lead+i*step)*1000));
-    prev=f;
-  });
-  const end=t0+freqs.length*step;
-  g.gain.setValueAtTime(g.gain.value,end);
-  g.gain.linearRampToValueAtTime(0,end+RAMP);
-  o.connect(g); g.connect(actx.destination);
-  o.start(t0); o.stop(end+0.05);
-  return {osc:o,end};
-}
-
-function playTune(bytes,wave,step){
-  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-  if(actx.state==='suspended') actx.resume();
-  playTimers.forEach(clearTimeout); playTimers=[];
-  const strip=document.getElementById('noteStrip');
-  strip.innerHTML=bytes.map(b=>`<span class="note">${b===0?'rest':Math.round(freqOf(b))+' Hz'}</span>`).join('');
-  const els=strip.querySelectorAll('.note');
-  renderVoice(bytes.map(freqOf),wave,step,0.17,i=>{
-    els.forEach(e=>e.classList.remove('on'));
-    if(els[i]) els[i].classList.add('on');
-  });
-  playTimers.push(setTimeout(()=>els.forEach(e=>e.classList.remove('on')),
-    (0.05+bytes.length*step)*1000+300));
-}
-document.querySelectorAll('button.play[data-tune]').forEach(b=>
-  b.addEventListener('click',()=>
-    playTune(DATA.music[b.dataset.tune], b.dataset.wave, parseFloat(b.dataset.step))));
-
-// --- background music: faithful to the interrupt's own structure ---
-// phrase counter runs 4,3,2,1; note index runs 15 down to 0; one note per 5 ticks.
-// sfx_voice1_trigger: phrase>=2 -> melodyA[y]; phrase==1 -> melodyB[y],
-// except y of 4 or 5 which forces freq hi=$10 / lo=$C4.
-function bgmNotes(){
-  const B=DATA.bgm, out=[];
-  for(let phrase=B.phrases; phrase>=1; phrase--){
-    for(let y=15;y>=0;y--){
-      let hi, lo=0;
-      if(phrase>=2){ hi=B.melodyA[y]; }
-      else if(y===4||y===5){ hi=0x10; lo=0xC4; }
-      else { hi=B.melodyB[y]; }
-      out.push(hi*256+lo);
-    }
-  }
-  return out;
-}
-let bgmOn=false, bgmTimers=[], bgmNodes=[];
-function stopBgm(){
-  bgmOn=false;
-  bgmTimers.forEach(clearTimeout); bgmTimers=[];
-  bgmNodes.forEach(n=>{try{n.stop();}catch(e){}}); bgmNodes=[];
-  document.getElementById('bgmBtn').innerHTML='Play the background music<small>loops forever, exactly as the interrupt drives it</small>';
-  document.querySelectorAll('#bgmStrip .note').forEach(e=>e.classList.remove('on'));
-}
-function startBgm(){
-  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-  if(actx.state==='suspended') actx.resume();
-  bgmOn=true;
-  document.getElementById('bgmBtn').innerHTML='Stop<small>playing &mdash; 5.4 second loop</small>';
-  const notes=bgmNotes(), step=DATA.bgm.noteTicks/DATA.bgm.tickHz;
-  const strip=document.getElementById('bgmStrip');
-  strip.innerHTML=notes.map(f=>`<span class="note">${f===0?'-':Math.round(f*985248/16777216)}</span>`).join('');
-  const els=strip.querySelectorAll('.note');
-  const hz=notes.map(f=>f>0?f*985248/16777216:0);
-  const loop=()=>{
-    if(!bgmOn) return;
-    const saved=playTimers; playTimers=bgmTimers;
-    const v=renderVoice(hz,'square',step,0.11,i=>{
-      els.forEach(e=>e.classList.remove('on'));
-      if(els[i]) els[i].classList.add('on');
-    });
-    playTimers=saved;
-    bgmNodes.push(v.osc); bgmNodes=bgmNodes.slice(-4);
-    bgmTimers.push(setTimeout(loop,notes.length*step*1000));
-  };
-  loop();
-}
-document.getElementById('bgmBtn').addEventListener('click',()=>bgmOn?stopBgm():startBgm());
-
-const PLACE={"mazeA":[0,1,254,0,0,1,254,0,119,216,30,254,119,216,30,0,0,0,0,238,126,248,30,238,0,1,222,0,15,215,222,254,160,87,0,0,175,87,119,253,168,87,116,5,171,87,116,5,43,80,117,245,104,87,117,245,107,208,4,5,8,23,103,61,107,247,103,61,96,7,103,60,127,247,0,0,3,0,0,59,123,127,63,59,120,7,63,3,123,119,3,57,3,112,51,57,191,127,51,61,128,0,48,1,191,127,63,61,191,127,63,61,128,0,0,0,187,123,59,61,187,123,59,61,187,96,3,49,187,107,59,53,128,3,56,53,183,123,3,4,55,123,59,62,0,27,59,62,61,192,0,0,61,192,0,54,0,118,239,54,55,118,239,54,55,112,15,48,55,118,224,54,48,6,11,54,55,222,235,54,55,222,235,54,0,0,8,6,221,190,235,54,221,190,235,54,192,0,3,54,221,170,171,0,221,170,171,62,12,42,168,62,97,170,171,6,111,170,171,54,0,0,0,0],"mazeB":[255,248,0,0,255,250,175,158,128,10,175,158,189,234,160,2,160,42,174,218,173,170,174,218,168,168,0,0,168,170,219,250,170,170,218,2,138,130,218,250,170,170,218,130,168,168,0,186,168,170,218,130,173,170,218,250,160,42,218,2,189,234,219,250,128,8,0,0,191,250,219,122,128,2,219,122,253,238,192,2,128,14,251,218,173,238,251,218,45,238,251,218,40,0,3,218,171,247,224,0,171,1,0,0,131,125,123,190,184,125,123,190,187,124,123,190,187,0,113,176,184,60,117,182,129,188,117,182,189,188,0,6,189,188,117,182,189,188,117,182,129,188,113,176,0,0,123,190,51,236,123,190,48,236,120,0,48,236,123,254,48,0,3,0,127,174,219,118,0,14,24,6,109,174,251,254,109,160,0,0,0,46,239,187,109,174,239,187,109,160,3,187,0,0,0,0,239,106,171,190,239,42,168,0,239,170,171,246,1,170,170,6,108,0,2,246,109,190,250,246,0,0,0,240],"catX":[[22,46,2,40,10,48,12,60,40,34,2,22,2,14,56,12],[48,44,62,12,40,42,30,44,62,24,16,38,52,6,46,58]],"catY":[[12,12,30,30,32,36,42,44,46,56,60,66,72,86,88,106],[6,22,22,30,32,48,58,64,64,72,80,80,80,84,96,100]],"spawnX":[26,30,34,38,22,30,38],"spawnY":[104,104,104,104,104,6,6],"paramset":[0,0,0,1,1,1,1,0,0,0,0,1,1,1,1],"speedRun":[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1],"redRatsMinus1":[2,3,6,3,4,5,6,4,5,6,6,6,6,6,6],"catsMinus1":[7,7,15,7,7,7,15,7,7,7,15,7,7,7,15]};
-
-// --- placement: a line-for-line port of setup_cats ($EE57) and place_meal_items ($EEA8) ---
-function Prng(state){ this.r=state; this.calls=0; }
-Prng.prototype.shift=function(){           // 11 steps of the shift register
-  let r=this.r;
-  for(let i=0;i<11;i++){ const fb=1^(((r>>15)^(r>>1)^r)&1); r=((r<<1)|fb)&0xFFFF; }
-  this.r=r;
-};
-Prng.prototype.next=function(n){           // prng_next: shift, then subtract n until below n, then double
-  this.calls++; this.shift();
-  let a=this.r&0xFF;
-  do{ a=(a-n)&0xFF; }while(a>=n);
-  return (a<<1)&0xFF;
-};
-function setupRound(p,idx){
-  const ps=PLACE.paramset[idx], maze=ps?PLACE.mazeB:PLACE.mazeA;
-  const hx=PLACE.catX[ps].slice(), hy=PLACE.catY[ps].slice(), keep=[...Array(16).keys()];
-  const rej={wall:0,radar:0,cat:0,spawn:0}, c0=p.calls;
-  if(!PLACE.speedRun[idx]){                 // normal round: delete 8 of the 16 cats at random
-    for(let n=16;n>8;n--){
-      let y=p.next(n)>>1;
-      while(++y<16){ hy[y-1]=hy[y]; hx[y-1]=hx[y]; keep[y-1]=keep[y]; }
-    }
-  }
-  const wall=(x,y)=>maze[(y>>1)*4+(x>>4)]&(0x80>>((x>>1)&7));
-  const mx=Array(10).fill(0), my=Array(10).fill(0);
-  for(let x=9;x>=0;x--){                    // ten cheeses, slot 9 first, slot 0 (the 2x) last
-    for(;;){
-      const cx=p.next(0x20), cy=p.next(0x38);
-      if(wall(cx,cy)){ rej.wall++; continue; }
-      let hit=false;
-      for(let y=x+1;y<10;y++) if((mx[y]>>3)===(cx>>3)&&(my[y]>>3)===(cy>>3)) hit=true;
-      if(hit){ rej.radar++; continue; }
-      for(let y=0;y<16;y++) if(hx[y]===cx&&hy[y]===cy) hit=true;
-      if(hit){ rej.cat++; continue; }
-      for(let y=0;y<7;y++) if((PLACE.spawnX[y]>>3)===(cx>>3)&&(PLACE.spawnY[y]>>3)===(cy>>3)) hit=true;
-      if(hit){ rej.spawn++; continue; }
-      mx[x]=cx; my[x]=cy; break;
-    }
-  }
-  return {round:idx+1, cats_kept:keep.slice(0,PLACE.catsMinus1[idx]+1),
-          cheese_x:mx, cheese_y:my, rejected:rej, calls:p.calls-c0};
-}
-// the first game after loading: round 1 is placed at load time, then the title screen stirs
-// the generator once per tick, then rounds 2-15 are placed as they are reached
-function placeRounds(ticks){
-  const p=new Prng(0x0011), out=[setupRound(p,0)];
-  for(let i=0;i<ticks;i++) p.shift();
-  for(let idx=1;idx<15;idx++) out.push(setupRound(p,idx));
-  return out;
-}
-const TICK_HZ=59.114;
-function renderPlacement(){
-  const r=+document.getElementById('placeRound').value, secs=+document.getElementById('placeWait').value;
-  const ticks=Math.round(secs*TICK_HZ), idx=r-1, res=placeRounds(ticks)[idx];
-  const ps=PLACE.paramset[idx], maze=ps?PLACE.mazeB:PLACE.mazeA, speed=PLACE.speedRun[idx];
-  document.getElementById('placeWaitOut').textContent=`${secs} second${secs===1?'':'s'} (${ticks} ticks)`;
-  const ctx=document.getElementById('placeCv').getContext('2d');
-  ctx.globalAlpha=1; ctx.fillStyle=PAL[1]; ctx.fillRect(0,0,512,896);
-  ctx.fillStyle=PAL[12];
-  for(let cy=0;cy<56;cy++) for(let cx=0;cx<32;cx++)
-    if(maze[cy*4+(cx>>3)]&(0x80>>(cx&7))) ctx.fillRect(cx*16,cy*16,16,16);
-  if(document.getElementById('placeGrid').checked){
-    ctx.fillStyle='rgba(143,127,224,.55)';
-    for(let x=64;x<512;x+=64) ctx.fillRect(x,0,1,896);
-    for(let y=64;y<896;y+=64) ctx.fillRect(0,y,512,1);
-  }
-  const halo=(wx,wy,col)=>{                 // a soft marker so small tiles read at display size
-    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(wx*8+8,wy*8+8,15,0,Math.PI*2); ctx.fill();
-  };
-  const tile=(codes,wx,wy,col,alpha)=>{
-    ctx.globalAlpha=alpha;
-    codes.forEach((c,i)=>drawGlyph(ctx,c,wx*8+(i%2)*8,wy*8+(i>>1)*8,1,col));
-    ctx.globalAlpha=1;
-  };
-  const kept=new Set(res.cats_kept), redRats=PLACE.redRatsMinus1[idx]+1;
-  for(let i=0;i<10;i++) halo(res.cheese_x[i],res.cheese_y[i],i===0?'rgba(214,72,60,.55)':'rgba(232,163,61,.6)');
-  for(let i=0;i<16;i++) if(kept.has(i)) halo(PLACE.catX[ps][i],PLACE.catY[ps][i],'rgba(143,127,224,.45)');
-  for(let i=0;i<redRats;i++) halo(PLACE.spawnX[i],PLACE.spawnY[i],'rgba(214,72,60,.35)');
-  halo(0x1E,0x64,'rgba(111,199,212,.55)');
-  for(let i=0;i<16;i++) tile([0x58,0x59,0x5A,0x5B],PLACE.catX[ps][i],PLACE.catY[ps][i],PAL[0],kept.has(i)?1:0.16);
-  for(let i=0;i<7;i++) tile([0x40,0x41,0x42,0x43],PLACE.spawnX[i],PLACE.spawnY[i],PAL[2],i<redRats?1:0.16);
-  tile([0x40,0x41,0x42,0x43],0x1E,0x64,PAL[6],1);
-  for(let i=0;i<10;i++){
-    tile([0x50,0x51,0x52,0x00],res.cheese_x[i],res.cheese_y[i],PAL[7],1);
-    if(i===0) tile([0x00,0x00,0x00,0x53],res.cheese_x[i],res.cheese_y[i],PAL[2],1);
-  }
-  const j=res.rejected, thrown=j.wall+j.radar+j.cat+j.spawn;
-  document.getElementById('placeStats').innerHTML=
-    `<b>Round ${r}</b> &middot; maze ${ps?'B':'A'} &middot; ${redRats} red rats &middot; `+
-    (speed?`<b>SPEED RUN</b>: all 16 cats kept`:`8 of the 16 cats kept`)+
-    `<br>Random numbers drawn: <b>${res.calls}</b><br>Cheese spots thrown back: <b>${thrown}</b>`+
-    ` &mdash; ${j.wall} in a wall, ${j.radar} sharing a radar cell, ${j.cat} on a cat, ${j.spawn} near a spawn point`+
-    (r===1?`<br>Round 1 is placed before the title screen appears, so the wait makes no difference: every first game after loading gets this layout.`:'');
-}
-function wirePlacement(){
-  const sel=document.getElementById('placeRound');
-  for(let i=0;i<15;i++){
-    const o=document.createElement('option'); o.value=i+1;
-    o.textContent=`Round ${i+1}`+(PLACE.speedRun[i]?' (SPEED RUN)':'');
-    sel.appendChild(o);
-  }
-  sel.value = 2;              // round 1 is placed before the title screen, so its wait slider does nothing
-  ['placeRound','placeWait','placeGrid'].forEach(id=>
-    document.getElementById(id).addEventListener('input',renderPlacement));
-  document.getElementById('placeGrid').addEventListener('change',renderPlacement);
-  renderPlacement();
-}
-
-renderScreen(); renderStats(); renderMaze(); renderTiles(); renderProg(); renderCharGrid(); wirePlacement();
-
-</script>

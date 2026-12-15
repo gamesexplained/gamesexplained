@@ -65,6 +65,39 @@ Script and room numbers are the game's resource numbers.
   15), palette 6; room 38's entry gives actors 10 to 12, the Shaman and
   two villagers (costume 21), palette 9. Costume 7 is worn by Melissa
   (palette 3, script 108) and Leslie (palette 10, script 5).
+- **Leslie's hair.** Costume 4 is Leslie's own: script 142 gives each kid
+  the costume of its actor number. In it her palette is `Var[196]`: 7 at
+  the start (script 108), and `getRandomNr(9)` (0-9) each time the helmet
+  is used while she wears it (room 26 object 66 'helmet', verb 255, when
+  `Var[170]` = 32). Script 5 puts `Var[196]` back on every room entry, or
+  palette 10 in any other costume. The palette colours her hair (drawn on
+  the Graphics tab with the colour buttons).
+- **Bad karma** (`Var[225]`, one count for all the kids): +12 the
+  squirrel killed (script 144, Zak only; "Uh oh, I killed it."), +10 Sushi
+  in the garbage disposal (script 21), +8 Sushi cooked in the lamp (room 1
+  object 105, and room 1's exit when the lamp is left on), +5 Sushi on a
+  plant (script 46). The Guru (script 42) sends a kid with a count to room
+  19 object 383, which waits `delay(600)` per point, sets the count to 0
+  and starts script 42 again.
+- **The jungle** (room 37; pseudo rooms 168-175; object 571 is every
+  path). The way in sets the kid's paths to go, `Var[216 + kid]`: 5 from
+  Kinshasa's airport (room 9 entry) and back from the village (room 38
+  object 576), 4 between Mexico City's airport (room 8 entry) and the
+  temple, 3 between Lima and the carving. Each path takes one off; at 0
+  the kid goes to `Var[219 + kid]` / `Var[222 + kid]`. Otherwise the next
+  clearing is `getRandomNr(7)` + 168, never the current room nor the
+  other kid's. The path the kid came in by (`Var[58]`) leads back out
+  from the first clearing (`Var[60]` not 0); further in it puts the count
+  back and goes on to a random clearing.
+- **The boss's assignment** (script 127): "The first UFO sighting happened
+  on Mt. Rainier 50 years ago. Write it up too."
+- **Verbs for animals**, set by verbOps: Sushi (room 1 object 99) Swim
+  forward, Swim backward, Smile; the squirrel (room 13 object 287) Left
+  head, Right head, Chatter; the yak (room 17 object 362) Chew, Poop; the
+  bird (script 49) Fly to. Headlines in script 130.
+- **Opening credits** (script 111, drawn as verbs): "Created and designed
+  by David Fox, Matthew Kane, David Spangler, and Ron Gilbert"; "Project
+  Directed by David Fox".
 - **The Lotto.** Reading the Lott-O-Dictor (room 10 object 237) the first
   time picks the digits again (seed 1: 7 0 3 0). Script 24 sells the
   ticket and starts 73, which sets bit 1455 after delay(14400); script 72
@@ -130,4 +163,4 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- Both from the game running in the emulator.
+- The three screenshots are from the game running in the emulator.

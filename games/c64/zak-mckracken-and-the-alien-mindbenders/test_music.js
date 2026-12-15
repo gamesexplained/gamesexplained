@@ -1,5 +1,5 @@
 'use strict';
-// Holds the page's sound players to the game's own code. index.html's zk-music block (createDriver)
+// Holds the page's sound players to the game's own code. how-it-works.html's zk-music block (createDriver)
 // runs the game's sound engine and music on the kit's 6502 from the listing over ZK_DRIVER_RANGES
 // alone, with the music's code (sound 1, from the listing of the part music) at $C300 and each tune
 // or effect at $9000. Here the same code runs over the listing's whole memory, with the resource
@@ -20,7 +20,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('zk-music');
 const P = g.run(page, 'zk-music', 'createDriver', 'ZK_DRIVER_RANGES'), ZK_DRIVER_RANGES = P.ZK_DRIVER_RANGES;
 // made from its source text alone, as the player's AudioWorklet makes it: a driver that leans on
