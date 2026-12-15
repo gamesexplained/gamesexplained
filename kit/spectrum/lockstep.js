@@ -119,7 +119,8 @@
 //   values the game's main program loaded at those addresses in the same stretch, as irqBytes hands
 //   over a byte (a read past those gives 0, and the difference shows). The value is taken when the
 //   game reaches the LD A,R: R as its two opcode fetches leave it. On the page, outside the
-//   lockstep, the port's io gives readR a value of its own.
+//   lockstep, the port's io gives readR a value of its own. An LD A,R inside an interrupt handler
+//   is named the same way: the port's handler, replayed, gets the values the game's handler loaded.
 // - readsAt: the address of each instruction of the game's main program that reads one byte of RAM
 //   (or ROM) the port's memory may not hold the same: a random number generator that walks through
 //   all of memory reads the stack's bytes too, which are never compared and which a port does not
@@ -357,6 +358,11 @@ class Lockstep {
   // The refresh register, as the game's main program loaded it at this point of the stretch.
   readR() {
     if (!this.readsR.size) throw this.annotate(new Error('Lockstep: the port read the refresh register, and readsR names no LD A,R'));
+    if (this.replaying) {                          // a handler: the values the game's handler loaded
+      const q = this.replayQ, rs = q && q.rs;
+      if (!rs || !rs.length) throw this.annotate(new Error('Lockstep: the port\'s handler read the refresh register more often than the game\'s did'));
+      return rs.shift();
+    }
     return this.handed(R_KEY);
   }
   // A byte one of readsAt's instructions read, as the game read it at this point of the stretch.
@@ -472,6 +478,7 @@ class Lockstep {
       m.hooks[a] = q => {
         ints.close();
         if (ls.irq === null && !ls.ib.list) { const L = ls.ib.live; if (!L.has(R_KEY)) L.set(R_KEY, []); L.get(R_KEY).push(rLoaded(cpu.r)); }
+        else if (ls.irq !== null) (ls.irq.rs || (ls.irq.rs = [])).push(rLoaded(cpu.r));   // a handler's own
         return prev ? prev(q) : false;
       };
     }
@@ -559,7 +566,7 @@ class Lockstep {
         }
         const put = [];
         for (const [a, v] of q.seen) if (M[a] !== v) { put.push(a, M[a]); M[a] = v; }
-        this.replaying = true;
+        this.replaying = true; this.replayQ = q;
         const r = f.call(P);
         this.replaying = false;
         if (r && typeof r.next === 'function') throw new Error('Lockstep: the handler for ' + hex(q.at) + ' is a generator; an interrupt runs to its end');
