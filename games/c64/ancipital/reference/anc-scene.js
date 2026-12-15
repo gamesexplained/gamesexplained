@@ -12,6 +12,9 @@
 //                                          stands on for the given room: the game's own way into a
 //                                          room (leave_room, then enter_room), with WEST and NORTH set
 //                                          for it; then runs until the room's first turn
+//   sc.go(room)                            the same way into a room, set up for the next turn only: the
+//                                          caller runs the frames (a page that plays the sound of
+//                                          leaving one room and arriving in the next as it goes)
 //   sc.draw(canvas, scale)                 the last whole frame, through C64.drawFrame
 //   sc.sid()                               the SID writes since the last call, as the Play tab feeds
 //                                          them to C64Sid's live host
@@ -52,17 +55,20 @@ globalThis.AncipitalScene = (function () {
         sc.frames(60); S.joy = 0x0F; sc.frames(4); S.joy = 0x1F;
         return sc.until(() => turns > 0);
       },
-      enter(room) {
+      go(room, then) {
         // leaving through the bottom wall goes ten rooms on, through the top ten rooms back
         const down = room >= 10, d = down ? 2 : 0, from = room - STEP[d];
-        let done = false;
         onTurn = () => {
           const M = S.M;
           M[A.object_gravity] = d * 2;
           M[A.room_number] = from; M[A.west_count] = room % 10; M[A.north_count] = (Math.floor(room / 10) - STEP[d] / 10) & 255;
           M[A.leave_flag] = 0xFF;
-          done = true;
+          if (then) then();
         };
+      },
+      enter(room) {
+        let done = false;
+        sc.go(room, () => { done = true; });
         sc.until(() => done);
         const t = turns;
         return sc.until(() => S.crashed || (turns > t + 1 && S.M[A.room_number] === room));

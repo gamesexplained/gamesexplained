@@ -1,7 +1,9 @@
 'use strict';
-// Drives Ancipital's pages in Chromium with real keys and checks what each one does.
+// Drives Ancipital's pages in Chromium with real keys and clicks and checks what each one does.
 // Play: the title from the loader's hand-over, fire to start, the help (H) and back, the bomb (B),
-// on a wide and a narrow window, with no errors.
+// on a wide and a narrow window, with no errors. The other tabs, wide and narrow: their pictures
+// load and their widgets answer (a Jump-Turn, room 68's crash, the G goat, the key chain, every
+// creature, the map).
 const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
 
@@ -53,6 +55,52 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       await page.close();
     }
     console.log('OK - Play: the title, fire, the help and the bomb, wide and narrow');
+
+    for (const width of [1100, 380]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const errors = [];
+      watchErrors(page, base, errors);
+      const open = async (tab) => {
+        await page.goto(`${base}/c64/ancipital/${tab}`, { waitUntil: 'load' });
+        const broken = await page.$$eval('main img', (ims) => ims.filter((im) => !(im.complete && im.naturalWidth > 0)).map((im) => im.getAttribute('src')));
+        assert.deepStrictEqual(broken, [], `${tab}: every picture loads, at width ${width}`);
+      };
+      const text = (sel) => page.locator(sel).textContent();
+      const until = async (f, ms, what) => {
+        for (let t = 0; t < ms; t += 250) { if (await f()) return; await page.waitForTimeout(250); }
+        assert.fail(`${what}, at width ${width}`);
+      };
+
+      await open('index.html');
+
+      // How it works: a Jump-Turn to the left wall lands the player there
+      await open('how-it-works.html');
+      await page.locator('#an-g').scrollIntoViewIfNeeded();
+      await until(async () => (await text('#an-g-out')).includes('object_gravity'), 15000, 'the gravity view starts');
+      await page.click('#an-g-btns [data-g="t6"]');
+      await until(async () => (await text('#an-g-out')).includes('standing on the left wall'), 15000, 'a Jump-Turn lands on the left wall');
+      assert.equal(await page.locator('#an-drums button').count() >= 100, true, 'a drum button for every room');
+
+      // Discoveries: the seven keys, room 68's crash, and the G goat that never comes back
+      await open('discoveries.html');
+      await until(async () => (await page.locator('#an-keys tr').count()) === 9, 15000, 'the key table has the seven keys');
+      await page.locator('#an-68').scrollIntoViewIfNeeded();
+      await page.click('#an-68-btns [data-r="asis"]');
+      await until(async () => (await text('#an-68-out')).includes('crashed'), 20000, 'room 68 crashes this copy');
+      await page.locator('#an-goat').scrollIntoViewIfNeeded();
+      await page.click('#an-goat-btns button');
+      await until(async () => /goat stays away.*\$0F/.test(await text('#an-goat-out')), 30000, 'the G goat stays away after a death');
+
+      // Map and Graphics: the map, a room, and every creature
+      await open('levels.html');
+      await until(async () => (await text('#an-out')).includes('Room'), 15000, 'the Map tab describes a room');
+      await open('graphics.html');
+      await until(async () => (await page.locator('#an-cast canvas').count()) > 100, 15000, 'the Graphics tab draws every creature');
+
+      assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
+      await page.close();
+    }
+    console.log('OK - Overview, How it works, Discoveries, Map and Graphics, wide and narrow');
   } finally {
     await stop();
   }

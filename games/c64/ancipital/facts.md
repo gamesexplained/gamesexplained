@@ -8,7 +8,7 @@ from reading the code in the snapshot named in `orientation.md`.
 ## Build
 
 - The TOSEC image "Ancipital (1984)(Llamasoft)", three files: `ANCIPITAL`, `ANC1` and `TU` (`media.json`). `ANCIPITAL` loads first and copies 63 pages to `$9000-$CEFF`; `ANC1` then loads `$0801-$9000`, starts at `program_start` (`$0810`) through its BASIC line `0 SYS2064`, and hands over at `copy_and_start` (`$B800`), which copies 24 bytes to `$0800` and jumps to `start_game` (`$4000`) (`orientation.md`).
-- `ANC1`'s last byte lands on `$9000` and is `$00`. The copy on Llamasoft's *Yak's Progress* compilation has `$17` (the W of WAKEY WAKEY!) there, and every other byte of the code the same: in this copy room 68's title stops at "WAKEY " and its wave tables are read six bytes early (`room_68_wakey`). Read that way, type 4's first slot is `$80`: `spawn_creature` looks for a free slot from 128 on, finds one 142 places into the object tables and writes the new creature's settings over its own code and the code after the object tables. *Live*: entering room 68 in this copy ends at a `BRK` at `$4100` and BASIC's READY. prompt within three seconds; with `$17` put back at `$9000`, the same entry gives the WAKEY WAKEY! wave of alarm clocks. *Live*, with no input at all: loaded and left on its options screen, this copy starts the attract demo about 1,100 frames (22 seconds) after the hand-over, `attract_demo` picks room 68 first, and the machine is at READY. a second later.
+- `ANC1`'s last byte lands on `$9000` and is `$00`. The copy on Llamasoft's *Yak's Progress* compilation has `$17` (the W of WAKEY WAKEY!) there, and every other byte of the code the same: in this copy room 68's title stops at "WAKEY " and its wave tables are read six bytes early (`room_68_wakey`). Read that way, type 4's first slot is `$80`: `spawn_creature` looks for a free slot from 128 on, finds one 142 places into the object tables and writes the new creature's settings over its own code and the code after the object tables. *Live*: entering room 68 in this copy ends at a `BRK` at `$4100` and BASIC's READY. prompt within three seconds; with `$17` put back at `$9000`, the same entry gives the WAKEY WAKEY! wave of alarm clocks. *Live*, with no input at all: left on its options screen from `entry.vsf`, this copy starts the attract demo 1,120 frames (22 seconds) after the hand-over, `attract_demo` picks room 68 first, and the machine is at READY. a second later. The first room depends on where in the frame the game starts: `title_loop` takes one number from `random_table` a pass, and `drift_specks`, in the interrupt, takes one each time a speck wraps, so the interleaving of the two moves with the raster's phase at the hand-over. *Live*, from `entry.vsf` with a delay loop of 0 to about 19,000 cycles run before the hand-over (20 starts, about one frame), the demo went first to room 68 from 6 starts, 67 from 7, 51 from 5, and 24 and 97 from one each. The page's runtime, which keeps the game's pace to within 2 % but not to the cycle, goes first to room 60.
 - `$CF00-$CFFF` is not loaded in this copy, and nothing reads it.
 
 ## Memory layout
@@ -68,14 +68,17 @@ from reading the code in the snapshot named in `orientation.md`.
 ## Data tables
 
 - `room_data_lo`/`room_data_hi`: the 100 room records. A record is block runs (column, row, length; bit 7 of the length for a column) up to `$FF`, the two sprite multicolours, the wave title up to a 0, 160 bytes of wave tables, and a sprite-set byte (0, or the set's address high byte first).
-- `$7F6D-$8008` holds an earlier copy of room 45's record that nothing reads.
-- `make_room_rhythm` takes five bytes of the KERNAL ROM from `$E000` plus the room number to make each room's drum rhythm.
+- `$7F6D-$7FFF` holds an earlier copy of room 45's record that nothing reads. It matches the record the game uses (`$8009`) as far as it goes, and stops where `cartridge_signature` begins.
+- `cartridge_signature` (`$8000-$8008`): two copies of `$4032` (`restart_program`) and `C3 C2 CD 38 30`, CBM80. The KERNAL's reset finds it and jumps through `$8000`, so a reset restarts the game. The NMI vector (`$0318`) points at an RTI at `$4045`, so RESTORE does nothing. *Live*: a soft reset in VICE during play, 100 frames on, was at the title screen (PC `$C938`); the screenshot in `reference/reset-title.png` was taken 400 frames after the reset.
+- `make_room_rhythm` takes five bytes of the KERNAL ROM from `$E000` plus the room number to make each room's drum rhythm. For rooms 0-99 these are `$E000-$E067`: the end of BASIC's `EXP` routine, then the `POLYX` (`$E043`) and `POLY` (`$E059`) routines. The pages carry those 104 bytes as `KERNAL_E000` (KERNAL revision 3, 901227-03).
 
 ## Sound
 
 - Voices 2 and 3 play the drums (`hit_snare`, `hit_bass_drum`), from patterns made per room (`make_room_rhythm`) and stepped every six frames (`play_drums`). Voice 1 plays the effects: the zap (`start_zap`, `sound_effects`), the ping (`play_ping`), and the sweeps of dying, leaving a room, arriving and the endings, which run in busy loops.
 
 ## Open questions
+
+- What a reset does on a real C64. In VICE, after the reset the title came back, but fire left the game frozen: the reset had cleared `$D01A`, and `restart_program` does not turn the raster interrupt on again. A real VIC-II has no reset line, so its interrupt enable may keep its value; untested on hardware.
 
 - `attract_demo` takes rooms 0-98 only (`next_random` below `$63`); whether that leaves room 99 out on purpose is unknown.
 - The goat flag left out of `enter_room`'s loop looks like an off-by-one (the loop clears items 1-7 and 9-15, and item 0 after it), but nothing in the code says which was meant.
@@ -92,5 +95,9 @@ Sample of 15 December 2026, seed 20261215: 85 of the listing's 661 comments, dra
 - Best game with no rooms: score digits set to 0020000, lives to 1, then `lose_life`; the title read 100 %.
 - G goat: `enter_room` with room 25 until the goat was on screen, then `enter_room` again with hit counts at `check_item_flag`'s two exits; the same in room 56.
 - Freed slot with life left: room 30, slot 1 set free with type 0 and a life of 3; slot read every 10 frames.
-- Attract demo: `entry.vsf` run with no input; the program counter and screen read every 50 frames.
+- Attract demo: `entry.vsf` run with no input; the program counter and screen read every 50 frames. Then 20 runs, each with a delay loop at `$CF00` run before the hand-over (`$B800`), the first room read when the demo began.
+- Reset: `play-fruitful.vsf`, a soft reset (`vice_machine_reset`), then 100 and 400 frames; PC, `$8004-$8008` and the screen read.
+- One frame: `play-fruitful.vsf` drawn by the pages' frame drawer from a recorded frame (`kit/c64/frame.py`) and compared with VICE's screenshot: 104,192 of 104,448 pixels match; the 256 that differ are the score digits and the WEST digit, which `colour_panel` recolours during the frame.
+- Turn rates: `play-fruitful.vsf` and rooms entered by `enter_room`, an exec checkpoint at `$45C0` counted until the first `lose_life` (`$47FD`): room 13 148.9 turns a second, room 0 101.4, room 39 114.9, room 69 126.8, room 76 123.7.
+- Drums: `make_room_rhythm` and `play_drums` run on `kit/cpu/cpu6502.js` from the listing, with the 104 ROM bytes: room 0's hits match the port's pattern, offset by 3 frames (first bass drum at frame 48 against 45).
 - G goat by the keyboard: `enter_room` with room 25, then B; hit counts at `check_item_flag`'s exits and at `enter_room`.

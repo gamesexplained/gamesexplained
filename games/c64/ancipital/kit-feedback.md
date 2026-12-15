@@ -7,35 +7,39 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `60-verify`: "every run from one snapshot makes the same "random" choice, so one result from it is one sample": when the port's attract demo went to room 60 and VICE's to room 68, I ran the demo from 20 start phases instead of trusting the one run, and the page now says room 68 comes first about one time in three.
+- `c64-reference`: "Test the reset as well (`vice_machine_reset`), because it is not the same path": I reset the game in VICE during play, saw the title come back, and kept the frozen game that followed off the page as an open question.
+- `70-minisite`: "A `Bug:` is shown happening in a state normal play reaches": the G goat bug is shown from an arrival in room 25 and the bomb, and the best-game-at-100 % lead stayed in `TODO.md`, as it needs a score set by hand.
+- `70-minisite`: "Read every score, date and quotation off the scanned page, not off the archive's text layer": the text layer of Personal Computer Games had lost the review's scores and misread the panel's names; the Overview's figures come from the page images.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **A no-input outcome depends on the start's phase within the frame.**
+  This game's attract demo draws its rooms from a table of random numbers
+  that the interrupt also draws from, so which room comes first depends on
+  where the raster is when the program is handed control, which a disk
+  load leaves to chance. One run from one snapshot showed room 68 first,
+  and a first draft called it certain; the port's different answer caught
+  it, and 20 starts with a delay loop of up to a frame before the
+  hand-over showed five different first rooms. `60-verify` says one run
+  from a snapshot is one sample and suggests waiting a different number of
+  frames, but a wait of whole frames keeps the phase. The skill would say:
+  for an outcome with no input, vary the start by part of a frame (a delay
+  loop of a few thousand cycles before the program starts), as whole
+  frames change nothing. The lesson is in `kit/lessons/2026-12-15-ancipital.md`.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A kit script that starts a snapshot at several phases of the frame and reports each outcome would have saved the hour spent on the attract demo's first room.
+
+## Operating system and tools
+
+Linux x86-64 (the cloud container), VICE vice-mcp v4.0.0, regenerator2000 0.9.20, Node and Chromium as installed in the container.
