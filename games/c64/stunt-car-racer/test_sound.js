@@ -1,5 +1,5 @@
 'use strict';
-// How it works (index.html), its sound player, on a clean checkout:
+// How it works (how-it-works.html), its sound player, on a clean checkout:
 // - the race it carries (block sfx-race) is what port/scripts/race-sound.js records from the Play
 //   tab's machine, call for call;
 // - its driver (block sfx), run as the AudioWorklet runs it, from its source text alone, on the
@@ -17,17 +17,17 @@ const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const { record, carried, START, ENGINE } = require('./port/scripts/race-sound.js');
 let fails = 0;
 const fail = (...w) => { fails++; console.log('FAIL', ...w); };
-const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8');
 const L = game(__dirname).listing();
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const hex = v => '$' + v.toString(16).toUpperCase().padStart(2, '0');
 
 // what the page carries and gives its driver
 const m = /<script type="application\/json" id="sfx-race">([^<]*)<\/script>/.exec(page);
-if (!m || !m[1]) { console.log('FAIL: index.html carries no race (sfx-race)'); process.exit(1); }
+if (!m || !m[1]) { console.log('FAIL: how-it-works.html carries no race (sfx-race)'); process.exit(1); }
 const race = JSON.parse(m[1]);
 const src = /^\/\* sfx \*\/\n[\s\S]*?^\/\/ end of sfx$/m.exec(page);
-if (!src) { console.log('FAIL: index.html has no block sfx'); process.exit(1); }
+if (!src) { console.log('FAIL: how-it-works.html has no block sfx'); process.exit(1); }
 const createDriver = vm.runInNewContext(src[0] + '\ncreateDriver', {});
 const lit = name => vm.runInNewContext('(' + new RegExp('const ' + name + ' = (\\[[^;]*\\]);').exec(page)[1] + ')');
 const PAGES = lit('SFX_PAGES'), LIST = lit('LIST');
@@ -38,8 +38,8 @@ const data = r => ({ mem, race: r, start: START, engine: ENGINE, list: LIST });
 
 // the race, recorded again
 const r = record(__dirname);
-if (!same(carried(r), race)) fail('the race index.html carries differs from what race-sound.js records from play.html');
-else console.log('ok   the race index.html carries is the Play tab\'s: ' + r.frames + ' frames, ' + r.events.length + ' calls');
+if (!same(carried(r), race)) fail('the race how-it-works.html carries differs from what race-sound.js records from play.html');
+else console.log('ok   the race how-it-works.html carries is the Play tab\'s: ' + r.frames + ' frames, ' + r.events.length + ' calls');
 if (r.split.length || r.other.length) fail('the race has calls no frame can give back: ' + JSON.stringify({ split: r.split, other: r.other }));
 
 // the driver against the port, every interrupt

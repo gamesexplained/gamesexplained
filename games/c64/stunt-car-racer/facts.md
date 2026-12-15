@@ -313,7 +313,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
 
-### index.html
+### how-it-works.html
 
 - Little Ramp from above, in VICE, before a practice race.
 - `test_sound.js` holds every frame of the race to the Play tab's, register by register.

@@ -1,5 +1,5 @@
 'use strict';
-// How it works (index.html) on a clean checkout:
+// How it works (how-it-works.html) on a clean checkout:
 // - the frames of a race it carries are the Play tab's (port/scripts/race-frame.js), the same byte
 //   for byte, and each, put together as the page does (its block race-frame) and drawn by
 //   site/lib/c64.js, is the Play tab's frame pixel for pixel; the frames it marks as a new view are
@@ -14,18 +14,18 @@ const { graphics } = require('./port/scripts/race-frame.js');
 const { load } = require('./port/scripts/page-machine.js');
 let fails = 0;
 const fail = (...w) => { fails++; console.log('FAIL', ...w); };
-const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8');
 const m = /<script type="application\/json" id="hw-data">([^<]*)<\/script>/.exec(page);
-if (!m || !m[1]) { console.log('FAIL: index.html carries no frames (hw-data)'); process.exit(1); }
+if (!m || !m[1]) { console.log('FAIL: how-it-works.html carries no frames (hw-data)'); process.exit(1); }
 const carried = JSON.parse(m[1]);
 const made = graphics(__dirname), passes = made._passes;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-if (!same(carried, made.index)) fail('the frames index.html carries differ from the Play tab\'s');
-else console.log('ok   the ' + passes.length + ' frames index.html carries are the Play tab\'s');
+if (!same(carried, made.index)) fail('the frames how-it-works.html carries differ from the Play tab\'s');
+else console.log('ok   the ' + passes.length + ' frames how-it-works.html carries are the Play tab\'s');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { raceFrame } = g.run('index.html', 'race-frame', 'raceFrame');
-const { raceOdds } = g.run('index.html', 'race-odds', 'raceOdds');
+const { raceFrame } = g.run('how-it-works.html', 'race-frame', 'raceFrame');
+const { raceOdds } = g.run('how-it-works.html', 'race-odds', 'raceOdds');
 let drawn = 0;
 passes.forEach((F, i) => {
   const a = C64.renderFrame(F).px, b = C64.renderFrame(raceFrame(carried, i ? carried.views[i - 1] : null)).px;
