@@ -93,7 +93,7 @@ Sources:
 
 | Feature | Status | Where |
 |---|---|---|
-| Treasures score when found and again when put in the trophy case; points for actions and for visiting places; a penalty for dying (the 1980 manual) | live | entering the kitchen and the cellar raised the score to 35; the egg put in the trophy case raised it by 5; dying in the dark cellar took 10 away. Property 13 pays for finding a thing or a place (story $61EA), property 12 for each treasure in the case (story $898C), and story $6467 takes the 10 (`facts.md`, "The score") |
+| Treasures score when found and again when put in the trophy case; points for actions and for visiting places; a penalty for dying (the 1980 manual) | live | entering the kitchen and the cellar raised the score to 35; the egg put in the trophy case raised it by 5; dying in the dark cellar took 10 away. Property 13 holds the points for finding a thing or a place (story $61EA), property 12 for each treasure in the case (story $898C), and story $6467 takes the 10 (`facts.md`, "The score") |
 | 350 points in all | live | the SCORE command |
 | Nineteen treasures (Wikipedia, of the game in general) | confirmed | 21 objects carry a property 12, the points they are worth in the trophy case. Two are the broken canary and the broken egg, which take the place of the canary and the egg, so nineteen treasures can be in the case at once, worth 129 (story $898C). Live, the egg in the case scored 5, its property 12 |
 | Time passes only when the player moves, a tick a move (the 1980 manual) | open | |

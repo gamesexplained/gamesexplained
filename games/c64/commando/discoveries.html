@@ -76,7 +76,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1985 · Elite Systems</p>
   <h1>Commando</h1>
-  <p class="sub">Commando's soldiers on one strip of the screen fire away from the player, a grenade box can pay out its extra life twice, and the skipped area 2 is still in the game, drawn in its font.</p>
+  <p class="sub">Commando's soldiers on one strip of the screen fire away from the player, a grenade box can give its extra life twice, and the skipped area 2 is still in the game, drawn in its font.</p>
 </header>
 <main class="wrap">
 
@@ -115,7 +115,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section id="the-grenade-box">
   <p class="fig">03 · The grenade box</p>
-  <h2 class="t">Bug: a box that brings an extra life pays out twice</h2>
+  <h2 class="t">Bug: a box that brings an extra life is collected twice</h2>
   <p class="lede">A box of grenades is worth three grenades and 1,000 points. When those points carry the score past a multiple of 10,000, Super Joe gets six grenades, 2,000 points and the life, and an enemy somewhere else on the screen disappears. Step through one pass of the enemy loop to see why.</p>
   <div class="plate" id="cm-box">
     <canvas class="cm-cv" width="640" height="16" role="img" aria-label="The score line"></canvas>
@@ -130,7 +130,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">Super Joe is standing on the box in slot 4, among four rifle soldiers. The loop is a port of the game's (<code>update_enemies</code>), and the score line uses the same port as the one above.</p>
   </div>
   <p>The box is one of the enemies. It sits in an enemy slot, and the enemy loop (<code>update_enemies</code>) runs every slot on each pass of the game's logic with the slot's number, 0 to 10, in the X register. When Super Joe stands on the box, its routine adds the grenades and the points, frees the slot whose number is in X (<code>free_enemy</code>), asks for its sound effect and returns (<code>beh_grenade_box</code>). The routine that takes a sound effect request hands back 0 in X (<code>request_effect</code>), so the loop always carries on from slot 1, and the slots below the box get a second turn in that pass.</p>
-  <p>When the points bring an extra life, the life asks for its own sound effect, inside the points routine, before the box frees its slot. X is 0 by then, so the box frees slot 0 instead of its own. The loop carries on from slot 1, comes to the box again in the same pass, and Super Joe is still standing on it, so it pays a second time; this time there is no carry, and the box frees its own slot. In one game, a box in slot 2 at 9,500 points left 11,500 points, eleven grenades from five and six lives from five, and the rifle soldier who had been in slot 0, up the screen, was gone. Whatever stands in slot 0 at that moment disappears, and only a box in slot 0 itself pays once.</p>
+  <p>When the points bring an extra life, the life asks for its own sound effect, inside the points routine, before the box frees its slot. X is 0 by then, so the box frees slot 0 instead of its own. The loop carries on from slot 1, comes to the box again in the same pass, and Super Joe is still standing on it, so it is collected a second time; this time there is no carry, and the box frees its own slot. In one game, a box in slot 2 at 9,500 points left 11,500 points, eleven grenades from five and six lives from five, and the rifle soldier who had been in slot 0, up the screen, was gone. Whatever stands in slot 0 at that moment disappears, and only a box in slot 0 itself is collected once.</p>
 </section>
 
 <section id="the-skipped-area">
@@ -167,7 +167,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td class="cm-n">200</td><td>a soldier in a foxhole</td></tr>
     <tr><td class="cm-n">300</td><td>most soldiers</td></tr>
     <tr><td class="cm-n">500</td><td>a soldier in a trench, a bomb thrower, the sniper</td></tr>
-    <tr><td class="cm-n">1,000</td><td>a guard, either half of the lorry, and a bunker's gun (paid by the grenade's own path, <code>bunker_destroyed</code>)</td></tr>
+    <tr><td class="cm-n">1,000</td><td>a guard, either half of the lorry, and a bunker's gun (scored by the grenade's own path, <code>bunker_destroyed</code>)</td></tr>
     <tr><td class="cm-n">1,400</td><td>the green soldier</td></tr>
   </tbody></table>
   <p>The green soldier's entry is <code>$14</code>, 1,400. After adding it, <code>$23E7</code> shows block <code>$BC</code>, the sprite that reads 2000. The guard's score sprite, block <code>$BD</code>, reads 1000 and matches his points. The green soldier appears once in each loop, when the screen reaches the top of the first area's map.</p>
@@ -536,7 +536,7 @@ function mountHud(root) {
       note = '';
       if (a === 'pts' && h.addScore(v)) note = 'The carry gave a life.';
       if (a === 'box' && h.box()) note = 'The carry gave a life.';
-      if (a === 'loop') note = h.boxInLoop(2) === 2 ? 'Paid twice: the enemy loop came back to the box, and enemy slot 0 was freed.' : 'Paid once.';
+      if (a === 'loop') note = h.boxInLoop(2) === 2 ? 'Collected twice: the enemy loop came back to the box, and enemy slot 0 was freed.' : 'Collected once.';
       if (a === 'throw' && !h.throwOne()) note = 'None left: the game does not throw.';
       if (a === 'life') h.st.lives = Math.max(0, Math.min(255, h.st.lives + v));
       if (a === 'near') { h.st.hi = 0x99; h.st.lo = 0x99; note = 'Now win an area.'; }
@@ -572,7 +572,7 @@ mountHud($('#cm-hud'));
       if (i >= run.length) {
         const extra = t.turns.map((n, k) => n > 1 ? k : -1).filter((k) => k >= 0);
         const paid = run.filter((r) => r.b === 22).length;
-        return `The pass is over. The loop ran ${run.length} slots, where a pass runs eleven: the box paid ${paid === 2 ? 'twice' : 'once'}` +
+        return `The pass is over. The loop ran ${run.length} slots, where a pass runs eleven: the box was collected ${paid === 2 ? 'twice' : 'once'}` +
           (SCENE[0] && !t.slots[0] ? ', the rifle soldier in slot 0 is gone' : '') +
           (extra.length ? `, and slots ${extra.join(' and ')} moved ${Math.max(...t.turns) > 2 ? 'three times' : 'twice'} in one pass.` : '.');
       }

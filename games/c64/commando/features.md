@@ -43,7 +43,7 @@ Sources:
 
 - An enemy fires only when he already faces the player's direction, classed into eight by a box 30 pixels across and 20 up and down (`$33B2`, `$310A`). Inside the box he neither turns nor fires.
 - The x test of that box adds 30 to the low byte of the soldier's x and drops the carry, so a soldier at x 226-255 takes a player on his left for one on his right, faces right and fires right. *Live:* a soldier held at x `$E8` with the player level at x `$64` fired every bullet to the right; at x `$C8` he fired at the player (`work/scripts/aimbug.py`).
-- A box of grenades whose 1,000 points bring an extra life pays out twice, six grenades and 2,000 points, and whatever is in enemy slot 0 vanishes: the extra life's sound request zeroes X before the box frees its slot (`$2A5A`, `$2495`). *Live:* 9,500 points and five grenades became 11,500 and eleven (`work/scripts/boxbug.py`).
+- A box of grenades whose 1,000 points bring an extra life is collected twice, giving six grenades and 2,000 points, and whatever is in enemy slot 0 vanishes: the extra life's sound request zeroes X before the box frees its slot (`$2A5A`, `$2495`). *Live:* 9,500 points and five grenades became 11,500 and eleven (`work/scripts/boxbug.py`).
 - The green soldier leaves a sprite reading 2000, and the score goes up by 1,400 (`$23E7`, `$254F`).
 - Shooting both guards frees the prisoner, who waves for 100 frames and earns nothing (`$23E7`, `$2ABC`).
 - A grenade's blast lasts 20 frames and kills whatever walks into it (`$371E`).
