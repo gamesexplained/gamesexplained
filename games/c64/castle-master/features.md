@@ -58,7 +58,7 @@ Sources:
   drunk 64 times, for a point of strength and 6,250 each (`stores.py`).
 - The escape's tour enters the Hospital without a redraw, so it is never
   shown (`tour.py`).
-- The escape replays a tour of ten areas, and each first visit pays
+- The escape replays a tour of ten areas, and each first visit scores
   17,500, the Wilderness included, which the start never marks as
   visited (`ending.py`).
 - Tunes 7 and 10 (effects 6 and 9) are in the driver and requested by
