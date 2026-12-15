@@ -11,7 +11,7 @@ G.jack = function (P) {
   const joy = () => io.ciaRead(0x00);
   const UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, FIRE = 16;
   const held = b => !(joy() & b);
-  const fx = () => (M[0x02B5] & 0x0F) >> 1;                // fine x in the tile's column, 0-7
+  const fx = () => (M[0x02B5] & 0x0F) >> 1;                // fine x within the character, 0-7 pixels
   const fy = () => (M[0x02B7] & 0x0F) >> 1;
   const rest = () => M[0x02BC] = M[0xFC20 + M[0x02C6]];   // the standing picture for his facing
   const idleReset = () => { M[0x03C0] = M[0x02FD] & 1; M[0x03C1] = 0; M[0x03C3] = 0; M[0x03C2] = 0xFA; };
@@ -300,7 +300,8 @@ G.jack = function (P) {
 
   // jack_falling ($971C), state 4: down four half pixels a frame (two under the parachute), a
   // tumbling picture from $FC9A once he has fallen too far ($32 frames: he dies on landing), and the
-  // nappy opened as a parachute with fire between frames $1E and $31, if fire was not held before.
+  // nappy opened as a parachute with fire between frames $1E and $31, if fire was not held before
+  // and he is not in the dark.
   P.jack_falling = function () {
     if (M[0x02C8] === 0xFF) {
       M[0x02C5] = 0; M[0x02AF] = 0;
@@ -361,7 +362,7 @@ G.jack = function (P) {
   };
 
   // jack_sliding ($98F4), state 6: down a slope ($FC32 one way, $FC4A the other: each frame's
-  // directions and speeds), first across to the tile's edge.
+  // directions and speeds), first across to the next half character.
   P.jack_sliding = function () {
     if (M[0x02CA] === 0xFF) { M[0x02C5] = 0; M[0x02AF] = 0; M[0x02BC] = 0x76; return P.jack_standing(); }
     M[0x02BC] = M[0xFC26 + ((M[0x02C8] - 1) & 255)];

@@ -11,8 +11,9 @@ G.world = function (P) {
   const fy = () => (M[0x02B7] & 0x0F) >> 1;
   const sfx = n => { M[0x04BB] = 1; M[0x04BC] = n; };
 
-  // nappy_landing ($B722): after the nappy lands Jack, nine pictures from $B778, each shown for
-  // the frames its pair gives, fold it away; then he may move again.
+  // nappy_landing ($B722): after the nappy lands Jack, eight frames with the open nappy hidden,
+  // then nine pictures from $B778 fold it away, the first eight each for the frames its pair
+  // gives; the ninth ends the fold at once, and he may move again.
   P.nappy_landing = function () {
     if (!M[0x03CD]) return;
     if (!M[0x03CE]) { M[0x02BD] = 0x70; M[0x03CF] = 8; M[0x03D0] = 0; inc(0x03CE); return; }
@@ -133,7 +134,8 @@ G.world = function (P) {
     if (M[P.w(0xBDF1) + 7] === 0xFF) return;
     die(2, false); sfx(2);
   };
-  // deadly_ceiling ($BE24): moving up or still, a deadly character at his head ($92-$93).
+  // deadly_ceiling ($BE24): with the last vertical scroll upward ($02B2 = 0), a deadly character
+  // at his head (row 12: $92-$93).
   P.deadly_ceiling = function () {
     if (M[0x03C7] || M[0x02FF] || M[0x02B2] || fy()) return;
     if (!deadlyHead(M[0x45F3]) && !deadlyHead(M[0x45F4])) return;
@@ -164,7 +166,7 @@ G.world = function (P) {
     }
   };
   // knock ($BFDD): a knock while Jack rides a mine cart: three are survived, each one costing the
-  // creature (it explodes, or, touched with its second sprite, stops), the fourth overturns him.
+  // creature (a cart explodes; its spear, the second sprite, stops and hides), the fourth overturns him.
   P.knock = function (r) {
     const x = r.x;
     if (M[0x0484] === 3) {
@@ -206,7 +208,7 @@ G.world = function (P) {
     }
   };
 
-  // find_ride ($C248): at a tile's row, the platform (type 3) Jack touches carries him.
+  // find_ride ($C248): at a character's row, the platform (type 3) Jack touches carries him.
   P.find_ride = function () {
     M[0x0474] = 0;
     if (fy()) return;
@@ -268,8 +270,8 @@ G.world = function (P) {
     M[0x02B0] = 0; inc(0x03C8);
     return true;
   };
-  // 1 ($C3C7), he fell too far: his picture squashed three rows a frame for eight frames.
-  const squash = () => {
+  // 1 ($C3C7), he fell too far: his picture moved down three rows a frame for eight frames.
+  const fellTooFar = () => {
     if (!M[0x03C8]) { copyPicture(M[0x02BC], 0xC3FB); M[0x02BC] = 0xA3; inc(0x03C8); }
     const s = M[0x03C8];
     if (s < 9) { shiftDown(0x33, 9); inc(0x03C8); return; }
@@ -351,7 +353,7 @@ G.world = function (P) {
     inc(0x03C8);
     if (a === 0x32) back(true);
   };
-  P.DEATHS = [null, squash, burnt, bumped, sink, drown, overturned, caught];
+  P.DEATHS = [null, fellTooFar, burnt, bumped, sink, drown, overturned, caught];
 
   // lose_life ($C79C): a life gone; with none left the game is over (game_over_check).
   P.lose_life = function () {

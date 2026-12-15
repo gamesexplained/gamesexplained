@@ -29,7 +29,7 @@ G.panel = function (P) {
     }
   };
 
-  // add_points ($CF3A): points due (100 for a trick) added to the score, a unit at a time at the
+  // add_points ($CF3A): points due (100 hundreds for a trick, a creature's tens) added to the score, one at the
   // digit $04BA names, the carry running up to the second digit; then the score drawn.
   P.add_points = function () {
     if (!P.irqByte(0x0465)) return;
@@ -54,7 +54,7 @@ G.panel = function (P) {
   P.draw_score = function () {
     for (let x = 0; x < 7; x++) M[0x478D + x] = (M[0x0466 + x] + 0x40) & 255;
   };
-  // trick_done ($CF7B): a trick scores 100 points at the hundreds, gives a life, plays its sound
+  // trick_done ($CF7B): a trick scores 10,000 points (100 at the hundreds), gives a life, plays its sound
   // and moves the Naughtyometer on.
   P.trick_done = function () {
     if (!P.irqByte(0x046D)) return;

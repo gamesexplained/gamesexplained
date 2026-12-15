@@ -55,7 +55,7 @@ G.rope = function (P) {
   P.touches_thrown = x => near(x, 1, [0x14, 0x2C], [0x12, 0x26], 2);
 
   // ropes_and_lianas ($B4D1): on a rope, the swing (swing_on_rope); otherwise, jumping or
-  // falling down at a tile's top edge, a liana in front of him catches him (catch_liana), and a
+  // falling down at a character's top edge, a liana in front of him catches him (catch_liana), and a
   // rope's sprite he touches catches him when he is $23 to $33 lines below its top.
   P.ropes_and_lianas = function () {
     if (M[0x02EC]) return P.swing_on_rope();
@@ -91,7 +91,7 @@ G.rope = function (P) {
   // swing_on_rope ($B5A2): the frame after the catch, the view is warped to put Jack where the
   // rope's swing has him ($F44E by his height on it, $F4BE down); then each frame the view moves
   // with the rope's step ($F4CE, $F4DE across, $F54E, $F55E down). Up lets go: the view is warped
-  // to the tile's edge, then he jumps.
+  // to the character's edge, then he jumps.
   P.swing_on_rope = function () {
     M[0x02BC] = M[0xFC26 + M[0x02C6]];
     if (M[0x02F0] === 1) {
