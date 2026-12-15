@@ -702,6 +702,14 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
+- The Overview's figures for all 10,000 landscapes come from the generator on `how-it-works.html`, run under node over every landscape on 15 December 2026. Sentries per landscape: 0: 286, 1: 582, 2: 871, 3: 1,072, 4: 1,251, 5: 1,473, 6: 1,862, 7: 2,603; the first with seven is 0340. Mean sentries in each thousand, 0000-0999 to 9000-9999: 1.91, 2.70, 3.49, 4.32, 5.07, 5.74, 6.01, 5.96, 5.99, 6.12. Landscapes 1000, 1057 and 0894 (the manual's picture) have the Sentinel and three, five and five sentries.
+- The start against the lowest flat ground, landscapes 0001-9999 (`place_player`): the same level 1,621, one level higher 4,404, two 2,961, three 876, four 137. Starts in each row of the map 294-343, in each column 296-357.
+- The drain wait: `$1835` sets an enemy's drain timer to 120 ticks, 9.0 s at the 13.38 ticks a second measured (7.2 s at the BBC's 16.7); not timed in play.
+- The C64 image holds none of the BBC source fragments Mark Moxon found: the listing's 31,975 bytes contain none of the labels MEANY, MEAN, COVER, ETEM, THEEND or PLAYERINDEX.
+- Quotations and scores were read off the scanned pages: Zzap!64 20 (archive.org `zzapp_64_issue_020_600dpi`, leaves n21-n23 for pages 22-24, n51-n52 for pages 52-53), Popular Computing Weekly 13 November 1986 (n25, page 26), Computer and Video Games 66 (n100, page 101) and 68 (n81-n82, pages 87-88), Next Generation 21 (n55, page 52) and 36 (n121-n122, pages 120-121), Computer Gaming World 39 (PDF page 42). Retro Gamer 69, pages 82-85, was read from a PDF of the issue; the page cites it without a link.
+
+### how-it-works.html
+
 - The port matches the tiles, objects and variables of eight landscapes recorded in the emulator byte for byte, and all 10,000 codes of Simon Owen's published list.
 - The port was held to the game's own code, run in a 6502 simulator on the analysed image: 20 runs, 4,718 frames, every SID register after every frame and every write in order, with no difference.
 - One frame of the first view of landscape 0000, drawn by the site's renderer from what the emulator recorded: the video registers, the five `$D018` writes and the memory the picture is made of.
