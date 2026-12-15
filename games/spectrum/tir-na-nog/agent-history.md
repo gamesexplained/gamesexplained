@@ -6,8 +6,8 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 
 ## 15 December 2026, one run (claude-opus-5-5)
 
-- The tape is the ROM's own format, so `tapefiles` split it into the
-  BASIC line and three code blocks at once. The hand-over at $5E24 was
+- The tape is in the ROM's own format: the BASIC line and three code
+  blocks were read straight off it. The hand-over at $5E24 was
   caught with a breakpoint in ZEsarUX and saved as `work/entry.sna`.
 - The code turned out to be five groups, each opening with a jump table.
   Reading went group by group; the creatures were found through the

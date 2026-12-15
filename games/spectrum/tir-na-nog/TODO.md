@@ -7,8 +7,12 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 Working towards Platinum: coverage is 100 %, the media ledger has no open
 item, and the Play tab's port runs in lockstep with the game. Still to do
-in this run: the checker's sample (`60-verify`), the minisite, the reader
-review and the retrospective.
+in this run: the minisite, the reader review and the retrospective.
+
+The checker's sample (seed 1984) found 7 of 60 comments wrong, over the
+mark; all were corrected with the comments that said the same. An audit
+of every comment by fresh checkers, then a new sample, is recommended
+(`kit/skills/core/60-verify`, steps 5 and 6).
 
 ## Shared with Dun Darach
 

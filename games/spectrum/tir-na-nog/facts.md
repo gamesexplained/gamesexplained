@@ -29,7 +29,7 @@ text or build number is in memory; the save header's type and name are
 | Area table, 23 records of 26 bytes | $E010-$E265 |
 | Area names | $E266-$E389 |
 | Substituted shapes | $E38A-$E3E7 |
-| Scenery, buildings, paths and speaking faces | $E3E5-$EF14 |
+| Scenery, buildings, paths and the Sidhes' records | $E3E5-$EF14 |
 | Cells of the loose objects' lists | $EF15-$EF90 |
 | Objects | $EF91-$F34A |
 | Hidden treasures | $F34B-$F394 |
@@ -116,8 +116,8 @@ read as one: the "corner" and top-row keys are read as keys.
 ## Mechanics
 
 - Areas: 23 records ($E010), each with scenery, buildings, two path lists,
-  the cell of its loose objects, a rotation, a speaking face, horizon, sky
-  and ground colours, four neighbours, a name and a table of substituted
+  the cell of its loose objects, a rotation, the record of its Sidhe (read
+  and moved in place), horizon, sky and ground colours, four neighbours, a name and a table of substituted
   shapes. Rooms behind doors use the templates at $893D (area $32) and
   passages $894D (area $33).
 - Positions are in units of four pixels; records keep them halved. An
@@ -144,9 +144,10 @@ read as one: the "corner" and top-row keys are read as keys.
   segment, calls "sidhe!" within 20 units and kills within six; a thrust
   with a strength of 2 or more stuns it (`sidhe_struck` $826E).
 - Hidden treasures (`hidden_treasure` $F395, table $F34B): with the camera
-  looking along X and within five units, the first carried object with
-  flag bit 4 put down there is taken and the treasure appears: the half
-  torc, Calum's hammer, the stone of Fal, the oak leaf.
+  looking along X and the hero within five units, the first object on his
+  carried list (the last one picked up) is asked for when it has flag bit
+  4; put down there, it is taken and the treasure appears: the half torc,
+  Calum's hammer, the stone of Fal, the oak leaf.
 - The seal (`seal_stone` $8DB6): the objects put down before it cut the
   letters "o", "g", "a", "m" (Nuada's sword, Lugh's spear, the stone of
   Fal, the cauldron); Calum's hammer then completes it and "gu leir"
@@ -181,7 +182,20 @@ message (5, $2BC). No music; the tape loads with the ROM's tones.
 
 ## The listing's error rate
 
-Filled in by `60-verify`.
+Sample 1 (seed 1984): 60 of the listing's 638 comments, drawn by
+`sample.py` and checked by a checker on claude-opus-5-5 that wrote none of
+them. 7 were wrong (11.7 %; 95 % interval 5.8 % to 22.2 %), over the mark
+of 2: one wrong outright, the record the area table points to at +11,
+which is the area's Sidhe and not a speaking face (with the other seven such
+records and the variable at $DFEA); six wrong in a detail: a label one
+branch early ($6B7A), which crossing-path pass hides which part of the
+hero's path ($70EE), the routine that writes a passage's length
+(through_door, not exits, with the four other comments that said the
+same), the hero's heading (in the camera's frame, not the compass's), an
+empty path list described as holding paths (with the three other empty
+lists), and which carried object a hidden treasure asks for (only the
+first on the list). All 7 were corrected, with the others that said the
+same thing. An audit of every comment is recommended.
 
 ## Live tests
 

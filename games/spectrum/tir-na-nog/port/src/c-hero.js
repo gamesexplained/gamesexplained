@@ -355,7 +355,7 @@ G.hero = P => {
   // short of the segment's end: its record in $818A (0 for none, carry set), its distance in
   // $818C (the end's when there is none)
   function nearestTurn(seg, a) {
-    const sp = P.w(V.SPEAKER);
+    const sp = P.w(V.SIDHE);
     let hl, bc, list;
     if (a & 1) { hl = P.w(V.X); bc = P.w(sp + 5); list = P.w(V.PATHS_EVEN); }
     else { hl = P.w(V.Y); bc = P.w(sp + 7); list = P.w(V.PATHS_ODD); }
@@ -413,7 +413,7 @@ G.hero = P => {
   // of a set) or c, turned round when the hero is ahead, with $818C units to go ($FF for 0)
   function setCourse(seg, a, b, c) {
     const hl0 = (2 * M[seg + 1]) & 0xFFFF;
-    const ix = P.w(V.SPEAKER);
+    const ix = P.w(V.SIDHE);
     P.setw(ix + 0x12, seg);
     let hl, de, d;
     if (a & 1) { P.setw(ix + 7, hl0); de = P.w(ix + 5); hl = P.w(V.X); d = b; }
@@ -429,7 +429,7 @@ G.hero = P => {
   // ($DFDA, axis $DFDC): along it when the Sidhe is on it, else along the crossing segment it
   // stands on to the nearest turn, else back along either
   function chooseCourse() {
-    let sp = P.w(V.SPEAKER);
+    let sp = P.w(V.SIDHE);
     const dir = M[V.LAST_PATH_DIR];
     let L = segmentLists(sp, dir);
     P.setw(0x82F2, 0);
@@ -441,7 +441,7 @@ G.hero = P => {
         if (P.w(0x818C) >= 3) return setCourse(P.w(0x82F2), dir, 0, 3);
       }
     }
-    sp = P.w(V.SPEAKER);
+    sp = P.w(V.SIDHE);
     L = segmentLists(sp, dir ^ 1);
     P.setw(0x82F4, 0);
     f = findSegment(L.ix, L.de, L.bc);
@@ -454,7 +454,7 @@ G.hero = P => {
       if (n > 1000) throw new Error('choose_course: the Sidhe finds no way (the game would hang)');
       if (at === 0x852A) {
         if (!nearestTurn(P.w(0x82F2), dir).cf) return setCourse(P.w(0x82F2), dir, 0, 3);
-        const on = P.w(P.w(V.SPEAKER) + 0x12);
+        const on = P.w(P.w(V.SIDHE) + 0x12);
         if (P.w(0x82F2) !== on) at = 0x8549;
         else if (!P.w(0x82F4) || P.w(0x82F4) === on) at = 0x8549;
         else at = 0x857A;
@@ -468,7 +468,7 @@ G.hero = P => {
     }
   }
 
-  // sidhe_move ($82F6): every second pass, the Sidhe (the area's speaker, $DFEA) moves a unit
+  // sidhe_move ($82F6): every second pass, the Sidhe (the record the area points to, $DFEA) moves a unit
   // along its course, or chooses the next; stunned, it waits. It calls "sidhe!" when the hero
   // comes within $14 units both ways and kills him within six, unless he is going through a door.
   // In the Forest of Cern (area 3) carrying an object with flag bit 5, the hero is not killed:
@@ -477,7 +477,7 @@ G.hero = P => {
     const t = M[0x82F1] ^ 1;
     P.wr(0x82F1, t);
     if (!t) return {};
-    const ix = P.w(V.SPEAKER);
+    const ix = P.w(V.SIDHE);
     if (M[ix + 0x0F]) { P.wr(ix + 0x0F, M[ix + 0x0F] - 1); return {}; }
     if (!M[ix + 0x0A]) {
       if (!M[ix + 0x0E]) { chooseCourse(); return {}; }
@@ -525,7 +525,7 @@ G.hero = P => {
   // sidhe_step ($859A): the Sidhe moved, then drawn when it is on the hero's line of sight and
   // within $24 units
   P.def(0x859A, 'sidhe_step', () => {
-    const ix = P.w(V.SPEAKER);
+    const ix = P.w(V.SIDHE);
     if (!ix) return {};
     P.sidhe_move({});
     if (M[ix + 0x0F]) return {};

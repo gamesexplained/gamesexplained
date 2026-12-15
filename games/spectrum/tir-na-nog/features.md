@@ -54,7 +54,7 @@ states in `work/states` (`port/test/lockstep.js`).
 | Objects buried under the ground | confirmed | `hidden_treasure` $F395 and `treasures` $F34B: the half torc, Calum's hammer, the stone of Fal and the oak leaf |
 | Objects in the keeping of other creatures | confirmed | the two speaking faces give the harp and Nuada's sword (`gift_harp` $6A41, `gift_sword` $6A4D) |
 | The Seal of Calum: four pieces reunited, then activated | confirmed | `seal_stone` $8DB6 and `seal_objects` $8DA7: the sword, the spear, the stone of Fal and the cauldron cut "ogam", Calum's hammer completes it and "gu leir" flashes (`seal_flash` $6CCC) |
-| Solution: the feather dropped at the shrine gives the oak leaf | confirmed | the feather has flag bit 4, so `hidden_treasure` takes it as a digging tool where the oak leaf is hidden |
+| Solution: the feather dropped at the shrine gives the oak leaf | confirmed | the feather has flag bit 4, so `hidden_treasure` takes it as a digging tool where the oak leaf is hidden, when it is the last object picked up |
 | Solution: the antlers to Cern give the harp; the oak leaf to Dhomnuil gives the sword | confirmed | `face_asks` $6B7A asks for shapes $79 and $7E |
 | Solution: the harp lets the hero pass the Sidhe in the forest | confirmed | `sidhe_close` $83D8: in area 3 with flag bit 5 (only the harp has it) the Sidhe is sent home |
 | Solution: the spade nine paces north of the cross in Stormbase gives Calum's hammer | traced | `hidden_treasure` with the spade (flag bit 4); not walked to in a run |

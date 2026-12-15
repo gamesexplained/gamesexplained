@@ -2,7 +2,7 @@
  "schema": 1,
  "platform": "spectrum",
  "game": "tir-na-nog",
- "build": "",
+ "build": "original 1984 Gargoyle Games tape for the 48K Spectrum, TOSEC image Tir Na Nog (1984)(Gargoyle Games)[aka Arabesque].tzx; a BASIC line loads the loading picture, the font and the game with the ROM's loader, and USR 24100 starts the game at $5E24",
  "source": "control file",
  "regions": {
   "exclude": [
@@ -10,6 +10,11 @@
     0,
     16383,
     "ROM"
+   ],
+   [
+    16384,
+    23295,
+    "screen RAM"
    ],
    [
     16384,
@@ -3439,6 +3444,12 @@
   },
   {
    "address": 27514,
+   "name": "face_greeted",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 27519,
    "name": "face_asks",
    "type": "UserDefined",
    "kind": "user"
@@ -5893,7 +5904,7 @@
   },
   {
    "address": 57322,
-   "name": "area_speaker",
+   "name": "area_sidhe",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -6253,7 +6264,7 @@
   },
   {
    "address": 58743,
-   "name": "face_e577",
+   "name": "sidhe_e577",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -6283,13 +6294,13 @@
   },
   {
    "address": 59530,
-   "name": "face_e88a",
+   "name": "sidhe_e88a",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 59550,
-   "name": "face_e89e",
+   "name": "sidhe_e89e",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -6319,19 +6330,19 @@
   },
   {
    "address": 60531,
-   "name": "face_ec73",
+   "name": "sidhe_ec73",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 60551,
-   "name": "face_ec87",
+   "name": "sidhe_ec87",
    "type": "UserDefined",
    "kind": "user"
   },
   {
    "address": 60571,
-   "name": "face_ec9b",
+   "name": "sidhe_ec9b",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -6415,7 +6426,7 @@
   },
   {
    "address": 60781,
-   "name": "face_ed6d",
+   "name": "sidhe_ed6d",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -6517,7 +6528,7 @@
   },
   {
    "address": 61185,
-   "name": "face_ef01",
+   "name": "sidhe_ef01",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -7220,6 +7231,11 @@
   {
    "address": 27514,
    "type": "line",
+   "text": "After \"greetings - now go!\", for a face whose gift was given already: the face is done (state 4)"
+  },
+  {
+   "address": 27519,
+   "type": "line",
    "text": "The gift still to give: ask for the thing (shape $79, the antlers, for the crown face; $7E, the oak leaf, for the ravens face) and keep the gift's record ready"
   },
   {
@@ -7455,7 +7471,7 @@
   {
    "address": 28910,
    "type": "line",
-   "text": "The hero's own path where this column shows it: the path under his feet (shape $CE) unless a crossing path was drawn, its far edge (shape $CD), and the marker at its end (shape $CB)"
+   "text": "The hero's own path where this column shows it: the path under his feet (shape $CE), left out when the second pass drew a crossing path's far edge; the path's far edge (shape $CD), left out when the first pass drew one; and the marker at its end (shape $CB)"
   },
   {
    "address": 29226,
@@ -7815,12 +7831,12 @@
   {
    "address": 35133,
    "type": "line",
-   "text": "The area record a room behind a door uses (area $32): its scenery, buildings and path lists below, the cell of its objects (filled in by exits at $8945), and horizon style 1"
+   "text": "The area record a room behind a door uses (area $32): its scenery, buildings and path lists below, the cell of its objects (filled in by through_door at $8945), and horizon style 1"
   },
   {
    "address": 35149,
    "type": "line",
-   "text": "The area record a passage between two doors uses (area $33): the same, with horizon style 2; exits fills in the cell at $8955"
+   "text": "The area record a passage between two doors uses (area $33): the same, with horizon style 2; through_door fills in the cell at $8955"
   },
   {
    "address": 35165,
@@ -7830,12 +7846,12 @@
   {
    "address": 35167,
    "type": "line",
-   "text": "A room's walls: one building around the hero with the door he came in by; exits fills in the door's way, its sign, where it leads and its place"
+   "text": "A room's walls: one building around the hero with the door he came in by; through_door fills in the door's way, its sign, where it leads and its place"
   },
   {
    "address": 35190,
    "type": "line",
-   "text": "A passage's walls: two buildings, one with the door at each end; exits sets the length (196, 140 or 222 units) and both doors"
+   "text": "A passage's walls: two buildings, one with the door at each end; through_door sets the length (196, 140 or 222 units) and both doors"
   },
   {
    "address": 35234,
@@ -7850,7 +7866,7 @@
   {
    "address": 35240,
    "type": "line",
-   "text": "A passage's path, north and south at across 100, from 100 to the length exits writes at $89AB"
+   "text": "A passage's path, north and south at across 100, from 100 to the length through_door writes at $89AB"
   },
   {
    "address": 35244,
@@ -9195,7 +9211,7 @@
   {
    "address": 57301,
    "type": "line",
-   "text": "The compass direction the hero faces, 0 to 3"
+   "text": "The direction the hero faces, 0 to 3, in the same frame as the camera's; the compass shows it turned by area_rotation"
   },
   {
    "address": 57302,
@@ -9265,7 +9281,7 @@
   {
    "address": 57322,
    "type": "line",
-   "text": "Its speaking face's record"
+   "text": "Its Sidhe's record, or 0: the Sidhe is moved and drawn there in place"
   },
   {
    "address": 57324,
@@ -9375,7 +9391,7 @@
   {
    "address": 57360,
    "type": "line",
-   "text": "[\"The 23 areas' records, 26 bytes each: the addresses of the scenery, the buildings, the two path lists and the cell of loose objects; the rotation; the speaking face; horizon, sky and ground; the four neighbours; the name; and the two tables of substituted shapes\"]"
+   "text": "[\"The 23 areas' records, 26 bytes each: the addresses of the scenery, the buildings, the two path lists and the cell of loose objects; the rotation; the Sidhe's record; horizon, sky and ground; the four neighbours; the name; and the two tables of substituted shapes\"]"
   },
   {
    "address": 57958,
@@ -9565,7 +9581,7 @@
   {
    "address": 58743,
    "type": "line",
-   "text": "The creature record of the speaking face in area 1 (central plain): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for area 1 (central plain) (frame $B4, X $01C6, Y $005E at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 58763,
@@ -9590,12 +9606,12 @@
   {
    "address": 59530,
    "type": "line",
-   "text": "The creature record of the speaking face in areas 2 (ceardach calum), 3 (forest of cern), 14 (dun dhomnuil): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for areas 2 (ceardach calum), 3 (forest of cern), 14 (dun dhomnuil) (frame $B4, X $00B6, Y $00B8 at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 59550,
    "type": "line",
-   "text": "The creature record of the speaking face in areas 11 (glasmarsh), 12 (lava flats): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for areas 11 (glasmarsh), 12 (lava flats) (frame $B4, X $00B6, Y $00B8 at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 59570,
@@ -9620,17 +9636,17 @@
   {
    "address": 60531,
    "type": "line",
-   "text": "The creature record of the speaking face in area 4 (plain of lies): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for area 4 (plain of lies) (frame $B4, X $0102, Y $00B4 at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 60551,
    "type": "line",
-   "text": "The creature record of the speaking face in area 6 (lon liath): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for area 6 (lon liath) (frame $B4, X $0102, Y $00B6 at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 60571,
    "type": "line",
-   "text": "The creature record of the speaking face in area 8 (slige warrens): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for area 8 (slige warrens) (frame $B4, X $0102, Y $00B6 at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 60591,
@@ -9640,7 +9656,7 @@
   {
    "address": 60595,
    "type": "line",
-   "text": "Paths of area 5 (altar of the seal) that run east and west: for each, the area it belongs to (0 for all), where it lies across, and where it starts and ends, halved; ended by $FF"
+   "text": "Area 5 (altar of the seal) has no paths that run east and west: only the end marker, $FF in the second byte"
   },
   {
    "address": 60597,
@@ -9660,7 +9676,7 @@
   {
    "address": 60634,
    "type": "line",
-   "text": "Paths of area 13 (cnoc suil) that run east and west: for each, the area it belongs to (0 for all), where it lies across, and where it starts and ends, halved; ended by $FF"
+   "text": "Area 13 (cnoc suil) has no paths that run east and west: only the end marker, $FF in the second byte"
   },
   {
    "address": 60636,
@@ -9700,7 +9716,7 @@
   {
    "address": 60781,
    "type": "line",
-   "text": "The creature record of the speaking face in area 22 (stormcave): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for area 22 (stormcave) (frame $B4, X $00FE, Y $00C8 at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 60801,
@@ -9740,7 +9756,7 @@
   {
    "address": 60995,
    "type": "line",
-   "text": "Paths of area 19 (the library) that run north and south: for each, the area it belongs to (0 for all), where it lies across, and where it starts and ends, halved; ended by $FF"
+   "text": "Area 19 (the library) has no paths that run north and south: only the end marker, $FF in the second byte"
   },
   {
    "address": 60997,
@@ -9760,7 +9776,7 @@
   {
    "address": 61075,
    "type": "line",
-   "text": "Paths of area 20 that run east and west: for each, the area it belongs to (0 for all), where it lies across, and where it starts and ends, halved; ended by $FF"
+   "text": "Area 20 has no paths that run east and west: only the end marker, $FF in the second byte"
   },
   {
    "address": 61077,
@@ -9785,7 +9801,7 @@
   {
    "address": 61185,
    "type": "line",
-   "text": "The creature record of the speaking face in area 21 (reading room): copied into a free record when the area is entered"
+   "text": "The Sidhe's record for area 21 (reading room) (frame $B4, X $00F6, Y $00CC at the start): the area's record points here, and the Sidhe is moved and drawn in this record itself"
   },
   {
    "address": 61205,
@@ -10095,7 +10111,7 @@
   {
    "address": 62357,
    "type": "line",
-   "text": "Where a treasure is hidden: put down a digging tool there and the treasure comes up in its place"
+   "text": "Where a treasure is hidden: with the camera looking along X and the hero within five units, the first object on his carried list (the last picked up) is asked for if it has flag bit 4; put down there, it is taken and the treasure comes up in its place"
   },
   {
    "address": 62478,

@@ -156,8 +156,8 @@ G.draw = P => {
   });
 
   // The rest of draw_column, from $6F32: the window of places this column of the buffer shows,
-  // then everything in it drawn from the farthest kind to the nearest: objects, the paths that
-  // cross the hero's, the ends of the hero's own path, buildings, and the area's creatures.
+  // then everything in it drawn from the farthest kind to the nearest: scenery, the paths that
+  // cross the hero's, the ends of the hero's own path, buildings, and the loose objects.
   // Returns A as the game leaves it.
   function columnRest(ix0) {
     const cam = M[V.CAMERA];
@@ -172,18 +172,18 @@ G.draw = P => {
     t = (P.w(V.Y) + P.w(ix + 6)) & 0xFFFF;
     if ((t & 0x8000) || !t) return cam * 8;
     P.setw(0x6F12, t);
-    columnObjects();
+    columnScenery();
     columnPaths();
     columnHeroPath();
     columnBuildings();
-    columnCreatures();
+    columnLoose();
     return 0;
   }
   const flags3 = s => M[(0x9037 + 4 * s) & 0xFFFF];
   // tagged to an area: drawn only there (bits 0-5 of the flags; 0 means every area it is listed in)
   const here = tag => !tag || tag === M[V.AREA];
 
-  function columnObjects() {
+  function columnScenery() {
     for (let ix = P.w(V.AREA_REC); M[ix] | M[ix + 1]; ix = (ix + 4) & 0xFFFF) {
       const tag = M[ix + 3] & 0x3F;
       if (!here(tag)) continue;
@@ -395,13 +395,13 @@ G.draw = P => {
     return false;
   }
 
-  // the area's creatures list ($DFE7, linked through +4): drawn when within four units in depth,
-  // turned to face the way the camera's direction says
-  function columnCreatures() {
+  // the area's loose objects (the list from the cell at $DFE7, linked through +4): drawn when
+  // within four units in depth, turned to face the way the camera's direction says
+  function columnLoose() {
     const cam = M[V.CAMERA];
     let p = (P.w(V.AREA_REC + 8) - 4) & 0xFFFF;
     for (let n = 0; ; n++) {
-      if (n > 0x4000) throw new Error('columnCreatures: no end to the list');
+      if (n > 0x4000) throw new Error('columnLoose: no end to the list');
       const nx = P.w(p + 4);
       if (!nx) return;
       p = nx;
@@ -510,7 +510,7 @@ G.draw = P => {
     return {};
   });
   // read_controls ($770D): the keys made into the control byte $DFBA (bit 0 walk right, 1 walk
-  // left, 2 and 3 turn, 4 jump, 5 take, 6 drop, 7 choose); while the walk-on switch ($DFB1) is on,
+  // left, 2 and 3 turn, 4 thrust, 5 take, 6 drop, 7 choose); while the walk-on switch ($DFB1) is on,
   // the switch's value instead
   P.def(0x770D, 'read_controls', () => {
     let b = M[V.AUTO];
