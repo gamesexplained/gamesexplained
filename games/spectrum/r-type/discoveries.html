@@ -68,13 +68,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap" id="dm-cap"></p>
   </div>
   <p>The game mirrors a character by reversing the bits of each of its eight bytes, and it looks the reversed byte up in a table of 256 at <code>$5D00</code>. <code>start_game</code> builds that table, and straight after, copies ten sound effects to <code>$5B64</code>, 414 bytes. They end at <code>$5D01</code>, two bytes into the table. The last two bytes of the copy are 0, so the table's entries for <code>$00</code> and <code>$01</code> are both 0. The first is right. The second should be <code>$80</code>: a line whose only pixel is its rightmost becomes a line with nothing in it.</p>
-  <p>The scenery shows it. Every tile drawn mirrored, or mirrored and upside down, loses the pixel at the left edge of each such line. The aliens are drawn by the same mirroring, and lose theirs too. It happens on the first screen of level 1, which the kit's model of the Spectrum showed with the game's own code: a character of tile 11 at row 16, column 14, has an empty line where the tile has a pixel. The red pixels on the map above are every one the game leaves out.</p>
+  <p>The scenery shows it. Every tile drawn mirrored, or mirrored and upside down, loses the pixel at the left edge of each such line. The aliens are drawn by the same mirroring, and lose theirs too. It happens on the first screen of level 1: a character of tile 11 at row 16, column 14, has an empty line where the tile has a pixel. The red pixels on the map above are every one the game leaves out.</p>
 </section>
 <section id="speed">
   <p class="fig">02 · A power-up</p>
   <h2 class="t">Secret: the speed-up power-up only flashes the ship and scores 600 points</h2>
-  <p>Shot carriers leave power-ups of seven kinds, numbered 3 to 9 in the game. <code>collect</code> scores 400 for any of them, then gives the weapon, the missiles or the bit that the kind stands for. Kind 6 gets two lines: it sets the ship flashing (<code>$7A98</code>, which <code>appear_flash</code> counts down) and adds 600 more points. Nothing else happens. The ship moves one character a pass whatever it has collected, and the game never reads a speed.</p>
-  <p>The tape's instructions list extra speed among the power-ups, and kind 6 is the only kind left for it. Levels 1, 2, 4, 5, 7 and 8 each have a carrier that drops it: on level 1 it is type 25.</p>
+  <p>Shot carriers leave power-ups of seven kinds, numbered 3 to 9 in the game. <code>collect</code> scores 400 for any of them, then gives the weapon, the missiles or the bit that the kind stands for. For kind 6 the routine does two things: it sets the ship flashing (<code>$7A98</code>, which <code>appear_flash</code> counts down) and adds 600 more points. Nothing else happens. The ship moves one character a pass whatever it has collected, and the game never reads a speed.</p>
+  <p>The tape's instructions list extra speed among the power-ups, and kind 6 is the only kind left for it. Levels 1, 2, 4, 5, 7 and 8 each have a carrier that drops it: on level 1 it is type 25. On the Commodore 64 the same power-up does make the ship faster (<a href="c64.html#pickups">C64 version</a>).</p>
 </section>
 <section id="leftovers">
   <p class="fig">03 · Leftovers</p>
@@ -83,21 +83,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <table>
       <tr><th>Level file</th><th>Bytes</th><th>The same as</th></tr>
       <tr><td>Level 8</td><td><code>$F12E</code> to <code>$F167</code>, 58 bytes, and <code>$F25E</code> to <code>$F293</code>, 54 bytes</td><td>Level 7 at the same addresses: the end of its alien types and the start of its types' table</td></tr>
-      <tr><td>Level 3</td><td><code>$F716</code> to <code>$F75A</code>, 69 bytes, and most of <code>$F6ED</code> to <code>$F715</code></td><td>Level 1's code at the same addresses</td></tr>
+      <tr><td>Level 3</td><td><code>$F716</code> to <code>$F75A</code>, 69 bytes, and most of <code>$F6ED</code> to <code>$F715</code></td><td data-part="level-1">Level 1's code at the same addresses: the end of <code>l1_move_14</code>, the walker that sends out aliens; the attack entry it sends them from; <code>l1_move_15</code>, which blows up an alien that runs into scenery; and the first of the level's after-routines</td></tr>
     </table>
     <p class="cap">Every level's file was compared with every other's, byte for byte at the same addresses; these are the runs of more than 24 equal bytes that hold no data of the level's own. The 28 zero bytes after each header are the same in every level.</p>
   </div>
-  <p>Each level loads to the same place, <code>$C4AE</code>, and was saved to tape from memory. Where a level's own data left a gap, the file kept whatever that memory held from the level before. Level 8 never reads those bytes. In level 3 they are where the guns' shells will be kept, cleared before they are used.</p>
+  <p>Each level loads to the same place, <code>$C4AE</code>, and was saved to tape from memory. Where a level's own data left a gap, the file kept whatever that memory held from the level before. Level 8 never reads those bytes. In level 3 they are where the battleship's gun turrets keep their shells (<span data-part="level-3"><code>l3_shells</code></span>), and the level clears them before the first shell is fired.</p>
   <p>Bob Pape wrote, in his book <a href="https://spectrumcomputing.co.uk/zxdb/sinclair/entries/2001502/ItsBehindYou-TheMakingOfAComputerGame.pdf">It's Behind You</a>, that the first tapes had a level 8 that was really level 7 with an 8 in its header. The tape here has a level 8 of its own, but its file shows how near level 7 it was saved.</p>
 </section>
 <section id="ending">
   <p class="fig">04 · The ending</p>
   <h2 class="t">Secret: the message at the end of the game is an alien, sent by the attack table</h2>
   <div class="plate">
-    <canvas class="dc-pic" id="de-pic" width="64" height="64" role="img" aria-label="Level 8's sprite $20, the end message"></canvas>
+    <canvas class="dc-pic" id="de-pic" width="64" height="64" role="img" aria-label="Level 8's sprite $20, the end message, rising up the playfield"></canvas>
     <p class="cap" id="de-cap">Level 8's sprite <code data-nolink>$20</code>, drawn from its listing.</p>
   </div>
-  <p>When level 8's boss is destroyed, <code>level_end</code> turns the level's digit at <code>$719C</code> from 8 to 9. On level 9 the ship cannot be lost, and the level's attack table goes on. At map column 67 it sends type 40, whose only picture is the end message, 24 characters wide and 21 high, at the bottom row of the playfield. Its eleven paths hold it still for nine passes and move it up a character on the tenth, 44 times in all, so the message rises up the screen like a film's credits; the drawers leave out whatever is below the playfield. Behind it the table sends twelve other types in from the left. A command 5 at map column 82 ends the level, the digit goes to 0, and the game loads level 1 again.</p>
+  <p>When level 8's boss is destroyed, <code>level_end</code> turns the level's digit at <code>$719C</code> from 8 to 9. On level 9 the ship cannot be lost, and the level's attack table goes on. At map column 67 it sends type 40, whose only picture is the end message, 24 characters wide and 21 high, at the bottom row of the playfield. Its eleven paths hold it still for nine passes and move it up a character on the tenth, 44 times in all, so the message rises up the screen like a film's credits; the drawing routines leave out whatever is below the playfield. Behind it the table sends twelve other types in from the left. A command 5 at map column 82 ends the level, the digit goes to 0, and the game loads level 1 again.</p>
 </section>
 <section id="lives">
   <p class="fig">05 · The lives counter</p>
@@ -112,7 +112,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <span class="ad">$91FE</span>  dec  (hl)         <span class="c">; a life taken away</span></pre>
     <p class="cap">The start of <code>kill_ship</code>, from the listing.</p>
   </div>
-  <p>A poke for infinite lives changes the instruction that takes a life away, and the quickest way to find that instruction is to search the code for the address of the lives counter. In R-Type the counter is at <code>$7AA0</code>. Three routines set it, take a life from it and test it for the last life: <code>new_game_setup</code>, <code>kill_ship</code> and <code>life_lost</code>. None of them names <code>$7AA0</code>. Each loads <code>$79A0</code>, an address 256 lower, and then adds 256 with <code>INC H</code>. No other routine in the game builds an address this way. In <code>kill_ship</code> two more loads put values in B and C, and the routine loads both again at <code>$9208</code> before it uses them.</p>
+  <p>A poke for infinite lives changes the instruction that takes a life away, and the quickest way to find that instruction is to search the code for the address of the lives counter. In R-Type the counter is at <code>$7AA0</code>. Three routines set it, take a life from it and test it for the last life: <code>new_game_setup</code>, <code>kill_ship</code> and <code>life_lost</code>. None of them names <code>$7AA0</code>. Each loads <code>$79A0</code>, an address 256 lower, and then adds 256 with <code>INC H</code>. No other routine in the game builds an address this way. <code>kill_ship</code> also loads two values into B and C that it never uses: it loads both registers again at <code>$9208</code> before anything reads them.</p>
   <p>The disguise has gaps. <code>draw_panel</code>, which draws the ships on the panel, and <code>show_score</code>, which gives an extra life, name <code>$7AA0</code> directly. A poke of 0 at <code>$91FE</code> turns the <code>DEC (HL)</code> into a <code>NOP</code>, and the game then keeps five lives through any number of crashes.</p>
   <p>The game has its own switch for a ship that cannot be lost. A <code>RET</code> at <code>$91F5</code> makes <code>kill_ship</code> return before it takes a life. The game writes that <code>RET</code> when a boss dies and on the level after level 8, and <code>reset_screen</code> puts the <code>NOP</code> back each time a life starts. Bob Pape wrote that he sent Activision a list of pokes "so that Activision could play as invulnerable or through to any level required".</p>
 </section>
@@ -331,15 +331,24 @@ const RS = {
   // the end message: level 8's sprite $20
   load(8).then(L => {
     const M = L.ram, sp = RS.cells(M, RT.w(M, 0xC4BA), 0x20, 0, asGame), cv = $('de-pic');
-    cv.width = sp.w * 16; cv.height = sp.h * 16; cv.style.width = sp.w * 16 + 'px';
-    const ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-    paint(ctx, sp, 0, 0, 2, true);
-    $('de-cap').textContent = `Level 8's sprite $20, ${sp.w} characters wide and ${sp.h} high, drawn from its listing: the end message, which the game draws as it draws any alien.`;
+    // the playfield's 20 rows; the message starts with its top row on the bottom row and moves up a
+    // character every tenth pass, 44 times (type 40's paths), as the game flies it
+    cv.width = sp.w * 16; cv.height = 20 * 16; cv.style.width = sp.w * 16 + 'px';
+    const ctx = cv.getContext('2d'); let pass = 0;
+    const frame = () => {
+      const up = Math.min(44, Math.floor(pass / 10));
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      paint(ctx, sp, 0, 19 - up, 2, true);
+      pass = pass >= 44 * 10 + 30 ? 0 : pass + 1;
+    };
+    frame(); setInterval(frame, 3.78 * 20);
+    $('de-cap').textContent = `Level 8's sprite $20, ${sp.w} characters wide and ${sp.h} high: the end message, which the game draws as it draws any alien, rising up the playfield's 20 rows at the game's pace.`;
   });
   // the unused paths: [level, address, what the listing says of it]
   const PATHS = [[2, 0xF2AF], [3, 0xEF74], [4, 0xF10C], [5, 0xDFDC], [6, 0xE496], [6, 0xE60A], [7, 0xF359], [7, 0xF433], [8, 0xECF0]];
-  const pp = $('dp-pick');
+  const pp = $('dp-pick'); let pathTimer = null;
   for (const [n, a] of PATHS) pp.add(new Option(`Level ${n}, the path at $${a.toString(16).toUpperCase()}`, n + ':' + a));
+  pp.value = '3:' + 0xEF74;   // the longest, 24 steps
   async function path() {
     const [n, a] = pp.value.split(':').map(Number), M = (await load(n)).ram, table = RT.w(M, 0xC4BA);
     const steps = []; for (let p = a, k = 0; k < 128; p += 2, k++) { steps.push({ sprite: M[p], move: M[p + 1] }); if (M[p + 1] >= 0x80) break; }
@@ -348,11 +357,22 @@ const RS = {
     const minB = Math.min(...at.map(p => p.b)), maxC = Math.max(...at.map(p => p.c));
     const b0 = 8 - minB, c0 = 26 - Math.max(0, maxC);
     const cv = $('dp-cv'), ctx = cv.getContext('2d');
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 160);
-    ctx.fillStyle = '#222'; for (let r = 0; r <= 20; r++) ctx.fillRect(0, r * 8, 256, 1); for (let k = 0; k <= 32; k++) ctx.fillRect(k * 8, 0, 1, 160);
-    steps.forEach((s, i) => { if (!s.sprite) return; paint(ctx, RS.cells(M, table, s.sprite, s.move & 3, asGame), c0 + at[i].c, b0 + at[i].b, 1, false); });
+    // a step a pass, as move_alien flies it: the route in blue dots, the alien at its step
+    clearInterval(pathTimer); let i = 0;
+    const frame = () => {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 160);
+      ctx.fillStyle = '#222'; for (let r = 0; r <= 20; r++) ctx.fillRect(0, r * 8, 256, 1); for (let k = 0; k <= 32; k++) ctx.fillRect(k * 8, 0, 1, 160);
+      ctx.fillStyle = 'rgba(120,160,255,.6)'; for (const p of at) ctx.fillRect((c0 + p.c) * 8 + 3, (b0 + p.b) * 8 + 3, 2, 2);
+      const k = i % (steps.length + 6), s = steps[Math.min(k, steps.length - 1)];
+      if (s.sprite) paint(ctx, RS.cells(M, table, s.sprite, s.move & 3, asGame), c0 + at[Math.min(k, steps.length - 1)].c, b0 + at[Math.min(k, steps.length - 1)].b, 1, false);
+      i++;
+    };
+    frame(); pathTimer = setInterval(frame, 3.78 * 20);
     const sprites = [...new Set(steps.map(s => s.sprite))].map(v => '$' + v.toString(16).toUpperCase());
-    $('dp-cap').textContent = `${steps.length} steps of ${sprites.length > 1 ? 'pictures' : 'picture'} ${sprites.join(', ')} from level ${n}'s sprite table, each drawn where its step leaves the alien; later steps are drawn over earlier ones.`;
+    const end = at[at.length - 1], way = (d, a, b) => d ? Math.abs(d) + ' character' + (Math.abs(d) > 1 ? 's ' : ' ') + (d < 0 ? a : b) : '';
+    const net = [way(end.c, 'left', 'right'), way(end.b, 'up', 'down')].filter(Boolean).join(' and ');
+    $('dp-cap').textContent = `${steps.length} steps of ${sprites.length > 1 ? 'pictures' : 'picture'} ${sprites.join(', ')} from level ${n}'s sprite table, flown a step a pass; the blue dots are its route, where the top left corner of its picture goes. ` +
+      (at.every(p => p.b === at[0].b && p.c === at[0].c) ? 'It stays in one place, changing its picture.' : net ? `From start to end it moves ${net}.` : 'It ends where it starts.');
   }
   const gp = d => { pp.selectedIndex = (pp.selectedIndex + d + PATHS.length) % PATHS.length; path(); };
   $('dp-prev').addEventListener('click', () => gp(-1)); $('dp-next').addEventListener('click', () => gp(1));

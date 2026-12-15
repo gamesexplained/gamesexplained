@@ -33,13 +33,32 @@ whole game ported to JavaScript, held to the game's code by
 - Level 1's attack table from checkpoint 2 has no end mark; an entry at
   $F6E4 is left over; level 5 has a second copy of an entry at $E33E.
   Whether play ever reaches past them is not checked.
-- Alien bullets that meet scenery read a slot byte (alien_slot_full).
-  Scenery hits were rare in play and none stopped a bullet.
+- Alien bullets that meet a boss part drawn as scenery ($DC-$F9) are
+  tested as if the mark were an alien's slot (alien_slot_full). Check it
+  at a boss: ordinary scenery ($FF) removes a bullet outright.
 - The dropped attract mode (Pape). The string sweep finds no demo text
   and coverage leaves no code unexplained; a demo kept as data only
   would not show in either.
 - Pape's frame times (4 or 5 frames, 7 or 8 on level 7) are measured on
   level 1 only (3.78 frames a pass). Levels 2 to 8 are not timed.
+- Level 1's types 9 and 21 fly the path at $F219 three times where
+  their records list it four (l1_move_7 moves the path number on to mark
+  its sound played); level 2's boss part (l2_move_7) and level 8
+  (l8_move_6) do the same. A Discoveries candidate: the flight as listed
+  beside the flight as flown.
+- `silence` ($8CC5) asks for effect 0 on channel 3 and then twice on
+  the first silent channel, which is channel 3 again, so channels 1 and
+  2 play on when a life is lost or a game starts. How it sounds in play
+  is not checked.
+- The ring laser's helper writes the pass counter plus $20 through BC
+  ($9C3E) into the ROM, where it changes nothing. What the value was for
+  is open.
+- A shot alien can fly a path read from the ROM (alien_step_91a5); what
+  the player sees is not checked.
+- Level 8's boss is ended by the level's own routine at the tenth hit on
+  the eye; no page tells it beyond the C64 version tab.
+- How it works: one attack-table entry shown byte by byte, and the
+  power-ups' pictures in their table (reader review).
 - Pape's printed source. His book shows pages of the Spectrum source;
   setting a page beside the listing on the C64 version tab, or on Source
   code, is a maintainer's call.

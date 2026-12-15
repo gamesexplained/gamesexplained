@@ -56,7 +56,9 @@ timings, `work/rtype.tzx`, blocks 37-66).
 - The main loop ($8649) runs every routine of play once, then waits
   until the frame counter $7A8A reaches 3 ($868C): a pass takes three
   frames at least. *port*. In play on level 1 a pass took 3.7 frames on
-  average, over 200 passes from five moments (*live*, `port/test/t-page.js`).
+  average, over 200 passes from five moments (*live*, `port/test/t-page.js`),
+  and 3.78 from the level's start to the scroll's stop at the boss (2,937
+  passes in 11,105 frames, seed 1; *live*). The pages give 3.78.
 - The scroll moves the background one pixel a pass (scroll_pass, $8979):
   the pass counter's low three bits are the pixel, and every eighth pass
   the map moves a character. Sprites are drawn a character at a time.
@@ -161,6 +163,14 @@ timings, `work/rtype.tzx`, blocks 37-66).
   eight boss sessions; levels 7 and 8 take their random aliens from it
   too, so on those levels the numbers come from the ROM past $0100.
   *live*
+- The refresh register R is the other source: the stars ($BEDB, $BF36);
+  the aliens that send out aliens on levels 1, 4 and 7 (l1_move_14,
+  l4_move_14, l7_move_13: one of two kinds); level 3's core
+  (l3_move_10: one of four, $26-$29); level 5's alien rows (l5_move_8)
+  and boss cells (l5_move_9: picture and attack). clear_actors, run when
+  a life is lost, clears the random_byte pointer at $7ACD with the rest
+  of $7AA1-$7AF5. *port* (the page takes R from the game's count of
+  instructions it cannot keep; `play.html`, Differences)
 - After level 8 the level digit turns '9' (level_end, $C25E): the ship
   cannot be lost, the end message flies in as an alien (level 8's type
   40, sprite $20), and the attack table's command 5 at map column $52
@@ -272,8 +282,8 @@ The pages say only what the reader is looking at.
   game's own play_effect and frame interrupt on the kit's 48K machine,
   edge for edge; the moment of play (screen and character map) made
   again from the hand-over with the seeded player (seed 4, 500 frames).
-- The pass's 3.7 frames on level 1: 200 passes from five moments
-  (`port/test/t-page.js`).
+- The pass's 3.78 frames on level 1: the whole run from the level's
+  start to the stop, as measured for the C64 version tab (below).
 
 ### levels.html and discoveries.html
 

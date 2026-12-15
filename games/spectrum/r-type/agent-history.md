@@ -48,4 +48,44 @@ none of the three routines that change or test it.
 
 ## The reader review
 
-See the section below, added when it ran.
+One reader, claude-opus-5-5 as a subagent that wrote none of the pages,
+read every tab at 1280 and 390 pixels wide (report in
+`work/reports/reader-review.md`). It found 23 weaknesses. What became of
+each:
+
+- P1, the Play tab never started: an apostrophe in a single-quoted
+  string stopped the page's controller script from parsing, and
+  `test_play.js` runs only the port's blocks. Fixed in the template and
+  the page; `pages-browser.js` now starts the game on every build.
+- H1 sound: each effect named by what starts it in play (the level-only
+  ones traced to their callers and to level 2's attack-table commands);
+  the caption says which numbers are tunes; the heading now states what
+  the paragraph shows (the caller picks the note length).
+- H2 tiles: opens on tile 11. H3 stepper: the move is decoded in the
+  caption, and the text says some types step every other pass.
+- H4 attack-table example, H5 power-up pictures: left for the Gold pass;
+  the Levels strip already places every attack entry, and the carrier's
+  pictures are now labelled on Graphics.
+- H6 and C2 random numbers: the refresh register is now the second
+  source on both pages and in `facts.md`; the test wording is gone; one
+  pass figure, 3.78, everywhere.
+- H7 playfield: the legend and text say what $DC up and $FA are; the
+  caption explains why a shot's mark is a character right of its picture
+  (the screen is a pass behind the map); "goes" is "is removed".
+- D1: the test wording is gone; the red-pixel map kept as it is (the
+  tile pair below it shows the loss large). D2: the C64 link added; no
+  picture of kind 6 (the power-up's own picture is the carrier's, now on
+  Graphics). D3: the leftover code named. D4: the end message now rises
+  at the game's pace. D5: the sentence rewritten. D6: each path flies a
+  step a pass over its route, opening on the longest.
+- L1: restart points marked on the strip and given in the table. L2: the
+  black gaps are left to the Overview's claim (a switch is Gold work).
+  L3: the boss sentence, the crash rule and the tile counts fixed.
+- G1: each card gives the type's hit points, whether it fires and its
+  score, from its record. G2: left as it is: the caption says the level's
+  own code draws those pictures by number. G3: the engine's sheet is
+  grouped and labelled from the sprite data's comments.
+- C1: the caption explains 6,316 against 13,262. O1: the tour names
+  Discoveries and C64 version; the 156 mark is named.
+- Leads: the 128K line is on How it works; the rest of the reader's
+  missing findings are in `TODO.md`.

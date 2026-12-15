@@ -70,7 +70,7 @@ th{font-weight:700;color:var(--ink-soft)}
   </div>
   <table class="rt-num" id="lv-table"></table>
   <p>Each map column is five bytes, one for each of the five tiles stacked in it, and each tile is four characters square, so a column of the map is 32 pixels wide and the 20 rows of the playfield high. The top two bits of a tile's byte choose how it is drawn: as stored, mirrored, upside down, or both. The bytes and the drawing are explained on <a href="how-it-works.html#tiles">How it works</a>.</p>
-  <p>The level's attack table, which starts at the address in the level's header at <span data-part="level-1"><code>$C4B4</code></span>, lists the aliens in the order the scroll reaches them: the map column, the character within it and the pixel at which each comes on, its type and its place on the screen. Each alien is drawn here with the first picture of its first path, at that place. Aliens that the level's own code starts, such as the parts of a boss, are not in the table and are not drawn.</p>
+  <p>The level's attack table, which starts at the address in the level's header at <span data-part="level-1"><code>$C4B4</code></span>, lists the aliens in the order the scroll reaches them: the map column, the character within it and the pixel at which each comes on, its type and its place on the screen. Each alien is drawn here with the first picture of its first path, at that place. Aliens that the level's own code starts, such as the extra parts a boss adds to itself, are not in the table and are not drawn.</p>
 </section>
 <section id="tiles">
   <p class="fig">02 · The tiles</p>
@@ -273,14 +273,23 @@ const RS = {
     }
     canvas.width = m.w; canvas.height = m.h;
     canvas.style.width = (m.w * 2) + 'px'; canvas.style.height = (m.h * 2) + 'px';
-    canvas.getContext('2d').putImageData(new ImageData(m.img, m.w, m.h), 0, 0);
+    const ctx = canvas.getContext('2d');
+    ctx.putImageData(new ImageData(m.img, m.w, m.h), 0, 0);
+    // where play starts again after a life is lost, once the scroll has reached each checkpoint:
+    // eight columns before it (checkpoints, $C2D6)
+    ctx.fillStyle = '#ffd040'; ctx.font = 'bold 8px sans-serif';
+    A.cps.slice(1).forEach((cp, k) => {
+      const x = (cp - 8 - from) * 32; if (x < 0 || x >= m.w) return;
+      for (let y = 0; y < m.h; y += 4) ctx.fillRect(x, y, 1, 2);
+      ctx.fillText('restart ' + (k + 1), x + 3, 9);
+    });
     const aliens = A.entries.filter(e => e.what !== 0x63).length;
     cap.textContent = `${L.name}: map columns ${from} to ${to - 1}, the ${to - from} columns the screen shows from the start to where the scroll stops` +
-      (showAliens.checked ? `, with the ${shown} aliens of the attack table that have a picture` : '') + '. Scroll the strip sideways. ' +
-      (showSolid.checked ? 'Red dots mark the characters whose colour byte has its top bit set: the background the ship and the shots crash into. ' : '');
+      (showAliens.checked ? `, with the ${shown} aliens of the attack table that have a picture` : '') + '. Scroll the strip sideways. ' + (A.cps.length > 1 ? 'Yellow dashes mark where play starts again after a life is lost, once the scroll has reached each checkpoint. ' : '') +
+      (showSolid.checked ? 'Red dots mark the characters whose colour byte has its top bit set. As each column comes in, the game marks those characters $FF in its character map: the background the ship and the shots crash into. ' : '');
     const rows = [
       ['Map', `${L.cols} columns stored from ${hex(A.map)} up; the screen shows ${from} to ${to - 1}`],
-      ['Start and checkpoints', A.cps.map((c, i) => i ? 'column ' + c : 'column ' + c + ' (the start)').join(', ')],
+      ['Start and checkpoints', A.cps.map((c, i) => i ? 'column ' + c + ' (play restarts at ' + (c - 8) + ')' : 'column ' + c + ' (the start)').join(', ')],
       ['Scroll stops', A.stop === null ? 'never: the level ends while it scrolls' : 'at column ' + A.stop + ', for the end of the level'],
       ['Aliens in the attack table', aliens + ' entries, from ' + hex(A.tabs[0])],
       ['Sprite table', hex(A.sprites)], ['Alien types', hex(A.types)]];
@@ -298,12 +307,12 @@ const RS = {
       const img = new Uint8ClampedArray(32 * 32 * 4);
       for (let k = 0; k < 4; k++) RT.tileColumn(M, t, k, rev).forEach((ch, r) => RT.putChar(img, 32, k * 8, r * 8, ch));
       c.getContext('2d').putImageData(new ImageData(img, 32, 32), 0, 0);
-      f.append(c, document.createTextNode(String(t)));
+      f.append(c, document.createTextNode(t + ' · ' + used.get(t) + '×'));
       f.title = `Tile ${t}: ${used.get(t)} of the strip's places, at ${hex(RT.tileAddress(M, t))}`;
       box.append(f);
     }
     document.getElementById('lt-h').textContent = `The ${ts.length} tiles of level ${L.n}`;
-    document.getElementById('lt-cap').textContent = `Each tile as it is stored, numbered as the map's bytes name it. Point at a tile to see how often the strip above uses it and where its 144 bytes start.`;
+    document.getElementById('lt-cap').textContent = `Each tile as it is stored, numbered as the map's bytes name it, with how many of the strip's places use it. Point at a tile to see where its 144 bytes start.`;
   }
   const go = d => { pick.selectedIndex = (pick.selectedIndex + d + LEVELS.length) % LEVELS.length; draw(); };
   document.getElementById('lv-prev').addEventListener('click', () => go(-1));

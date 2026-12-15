@@ -43,6 +43,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .rt-sheet{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:#000;border-radius:6px;padding:10px}
 .rt-sheet figure{margin:0;text-align:center;font-family:var(--fm);font-size:10px;color:#b0b0b0}
 .rt-sheet canvas{display:block;image-rendering:pixelated;margin:0 auto 3px}
+.rt-sheet .rt-lab{flex-basis:100%;font-family:var(--fm);font-size:11px;color:#e0e0e0;margin:6px 0 -2px}
 .rt-pic{display:block;width:100%;max-width:576px;height:auto;image-rendering:pixelated;border-radius:6px}
 </style>
 <!-- tabs -->
@@ -173,7 +174,7 @@ const RS = {
   const pick = document.getElementById('gr-pick'), cards = document.getElementById('gr-cards');
   for (let n = 1; n <= 8; n++) pick.add(new Option('Level ' + n, n));
   let timers = [];
-  const PASS = 3.7 * 20;    // a pass of level 1's main loop, 3.7 frames of 20 ms
+  const PASS = 3.78 * 20;   // a pass of level 1's main loop, 3.78 frames of 20 ms
   if (typeof Spectrum === 'undefined') { document.getElementById('gr-cap').textContent = 'The pictures need the site\'s script spectrum.js, which did not load.'; return; }
   const cache = {};
   const load = u => cache[u] || (cache[u] = Spectrum.load(u));
@@ -195,14 +196,19 @@ const RS = {
       const c = document.createElement('canvas'), s = cw > 6 || chh > 6 ? 1 : 2;
       c.width = cw * 8 * s; c.height = chh * 8 * s;
       const label = document.createElement('div');
-      const entry = { also: [], show: () => { label.textContent = `Type ${t}${entry.also.length ? ' (and ' + entry.also.join(', ') + ')' : ''} · ${st.length} step${st.length > 1 ? 's' : ''}`; } };
+      // the type's record: +1 hit points (bits 0-5, $3F cannot be destroyed) and bit 6 fires;
+      // +2 low nibble the score's kind (the table at $70DC: 1-9 score 100-900, 10 1,000, 11 5,000)
+      const rec = RS.record(M, types, t), hp = M[rec + 1] & 0x3F, sk = M[rec + 2] & 15;
+      const facts = [hp === 0x3F ? 'cannot be destroyed' : hp + ' hit' + (hp === 1 ? '' : 's'), M[rec + 1] & 0x40 ? 'fires' : '',
+        sk >= 1 && sk <= 9 ? 'scores ' + sk * 100 : sk === 10 ? 'scores 1,000' : sk === 11 ? 'scores 5,000' : ''].filter(Boolean).join(', ');
+      const entry = { also: [], show: () => { label.textContent = `Type ${t}${entry.also.length ? ' (and ' + entry.also.join(', ') + ')' : ''} · ${st.length} step${st.length > 1 ? 's' : ''} · ${facts}`; } };
       entry.show(); seen.set(key, entry);
       card.append(c, label); cards.append(card);
       const ctx = c.getContext('2d'); let i = 0;
       const frame = () => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height); const sp = sps[i % sps.length]; paint(ctx, sp, Math.floor((cw - sp.w) / 2), Math.floor((chh - sp.h) / 2), s); i++; };
       frame(); if (sps.length > 1) timers.push(setInterval(frame, PASS));
     }
-    document.getElementById('gr-cap').textContent = `Level ${n}: each alien type that flies a path of pictures, played a step a pass (3.7 fiftieths of a second, the average on level 1), in the colours its pictures carry. Types that share a list of steps share a card. Some types take a step only every second pass, and every alien also moves as it animates; here each stays in place.`;
+    document.getElementById('gr-cap').textContent = `Level ${n}: each alien type that flies a path of pictures, played a step a pass (3.78 fiftieths of a second, the average on level 1), in the colours its pictures carry. Types that share a list of steps share a card. Some types take a step only every second pass, and every alien also moves as it animates; here each stays in place.`;
     // the rest of the level's table
     const sheet = document.getElementById('go-sheet'); sheet.textContent = '';
     let k = 0;
@@ -237,6 +243,16 @@ const RS = {
       frame(); setInterval(frame, PASS);
     }
     const sheet = document.getElementById('ge-sheet'); let k = 0;
+    // what each run of sprites is, from the comments on the engine's sprite data ($A604-$BC5D)
+    const GROUPS = [[0x02, 0x04, 'The ship, level, climbing and diving'], [0x06, 0x0B, 'The Force at its first strength, turning'],
+      [0x0C, 0x15, 'The Force at its second and third strengths'], [0x16, 0x18, 'The charged beam at its three strengths'],
+      [0x1E, 0x25, 'The bits, turning'], [0x26, 0x2C, 'The R-TYPE logo and its trademark sign'], [0x2E, 0x30, 'The ship\'s shots: across, up and down'],
+      [0x33, 0x33, 'The bits\' counter-air shot'], [0x34, 0x3B, 'The reflecting laser and the ring laser\'s first pieces'],
+      [0x3E, 0x42, 'The ring laser\'s rings as they grow'], [0x45, 0x4A, 'The homing missiles'],
+      [0x5E, 0x5F, 'The big explosion when the ship is lost'], [0x61, 0x61, 'The big explosion when the ship is lost'], [0x62, 0x62, 'The flash as the ship appears'],
+      [0x63, 0x6A, 'The glow at the ship\'s nose as the beam charges'], [0x6B, 0x6F, 'The power-up carrier, turning']];
+    const group = s => GROUPS.find(g => s >= g[0] && s <= g[1]);
+    let last = null;
     for (let s = 1; s <= 111; s++) {
       if (used.has(s)) continue;
       const e = RS.entry(M, T, s);
@@ -245,6 +261,8 @@ const RS = {
       if (!sp.cells.length) continue;
       const f = document.createElement('figure'), c = document.createElement('canvas'), sc = e.w > 8 ? 1 : 2;
       c.width = e.w * 8 * sc; c.height = e.h * 8 * sc; paint(c.getContext('2d'), sp, 0, 0, sc);
+      const g = group(s), name = g ? g[2] : 'Others';
+      if (name !== last) { const lab = document.createElement('div'); lab.className = 'rt-lab'; lab.textContent = name; sheet.append(lab); last = name; }
       f.append(c, document.createTextNode(hex(s))); sheet.append(f); k++;
     }
     document.getElementById('ge-cap').textContent = `The engine's other ${k} pictures, from its sprite table at $BC67, numbered as the table numbers them. They stay the same in every level.`;

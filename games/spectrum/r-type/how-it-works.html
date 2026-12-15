@@ -78,19 +78,20 @@ th{font-weight:700;color:var(--ink-soft)}
   <h2 class="t">Music: three channels on a speaker that can only click</h2>
   <div class="plate">
     <div class="hw-btns" id="hw-tunes"></div>
-    <p class="cap">Each button plays the game's own clicks: the speaker's edges, recorded as the game's sound code ran on the kit's model of the 48K Spectrum, started with the same numbers the game starts them with. A tune is two or three effects started together, one on each channel.</p>
+    <p class="cap">Each button plays the game's own clicks: the speaker's edges as the game's sound code makes them, started with the same numbers the game starts them with. A tune is two or three effects started together, one on each channel.</p>
   </div>
   <p>The Spectrum's speaker is one bit: the program moves it in or out, and the sound is however fast it does so. R-Type plays three channels on it by taking turns. The frame's interrupt runs one channel in each fiftieth of a second, so each channel gets every third one. In its turn a channel plays its note by moving the speaker in a timed loop (<code>$FB5C</code>), and the game waits until the note ends. A chord is three notes played one after another, quickly enough to blur together.</p>
   <p>A sound is a list of two-byte commands (<code>sound_step</code>): play a note, rest, mark a place, go back to it, count a repeat, go on with another sound, or play noise. The noise is the ROM's own bytes sent to the speaker, two bits at a time, from <code>$0EFF</code> or <code>$1EFF</code> downwards.</p>
 </section>
 <section id="sound">
   <p class="fig">03 · Sound</p>
-  <h2 class="t">Sound: 34 effects, and the same one sounds different on each channel</h2>
+  <h2 class="t">Sound: 34 effects, and the code that starts one also chooses how long its notes are</h2>
   <div class="plate">
     <div class="hw-btns" id="hw-effects"></div>
-    <p class="cap" id="hw-eff-cap">Each effect started as the game's code first starts it. Point at a button to see what starts it.</p>
+    <p class="cap" id="hw-eff-cap">Each effect, named by what starts it in play, played with the note length the game's code first starts it with. The numbers left out are parts of the tunes above, and 23, which the game never starts.</p>
   </div>
-  <p>The value passed to <code>play_effect</code> carries more than the effect's number. Its top bits set the length of the effect's notes, long, middle or short, and its low bits ask for a channel. Most sounds take the first silent channel of three, two and one, and are lost when all three are busy. Some take channel 3 whatever is playing there, among them the beam charged and let go, the ship lost, a power-up, an extra life and the end of a level. Effects 23 and 24 start at the same address, and the game never starts effect 23.</p>
+  <p>The value passed to <code>play_effect</code> carries more than the effect's number. Its top bits set the length of the effect's notes, long, middle or short, and its low bits ask for a channel. Most sounds take the first silent channel, trying channel 3, then 2, then 1, and are lost when all three are busy. Some take channel 3 whatever is playing there, among them the beam charged and let go, the ship lost, a power-up, an extra life and the end of a level. Effects 23 and 24 start at the same address, and the game never starts effect 23.</p>
+  <p>Every sound is the beeper's, even on a 128K Spectrum, which has a sound chip of its own: the game never writes to that chip. As it starts, it writes <code data-nolink>$30</code> to the 128K's memory port, <code data-nolink>$7FFD</code>, which puts the 48K ROM in place and locks the memory as it is, so a 128K runs the game as a 48K.</p>
 </section>
 <section id="screen">
   <p class="fig">04 · The playfield</p>
@@ -100,10 +101,10 @@ th{font-weight:700;color:var(--ink-soft)}
     <div class="bar"><button type="button" id="hw-map" aria-pressed="false">Show the character map</button></div>
     <div class="hw-key" id="hw-key"></div>
     <p class="hw-cell" id="hw-cell">Point at the picture to read the character map's byte there.</p>
-    <p class="cap">A moment of level 1, the game's own screen and character map at the start of a pass of its main loop, as the game left them after 500 frames of play on the kit's model of the Spectrum.</p>
+    <p class="cap">A moment of level 1: the game's own screen and character map at the start of a pass of its main loop. The screen is a pass behind the map, because the first thing each pass does is copy to the screen what the pass before drew. A shot moves a character a pass, so its mark is a character to the right of where the screen shows it.</p>
   </div>
-  <p>The game draws nothing straight onto the screen during play. It draws into a copy of the playfield's 20 rows at <code>$6000</code>, laid out as the screen is, with the colours in a buffer of their own at <code>$7800</code>. Beside them is the character map at <code>$7E00</code>: 640 bytes, one for each character of the playfield. A drawer marks each character it draws with what drew it: 1 to 5 for the ship, an alien's slot number with its top bit set, other numbers for the shots, and <code>$FF</code> for background the ship cannot pass.</p>
-  <p>Every collision is a look-up in that map. A sprite is drawn into a character only if the map says the character is empty, so a sprite never overwrites scenery or another sprite. An alien's bullet that finds 1 to 5 where it is going destroys the ship (<code>move_bullets</code>), and one that finds background goes. The ship's shots note what they found (<code>note_hit</code>), and the hits are scored after the pass. Bob Pape described this himself: collisions in maps of 32 by 20, which saved testing pixels.</p>
+  <p>The game draws nothing straight onto the screen during play. It draws into a copy of the playfield's 20 rows at <code>$6000</code>, laid out as the screen is, with the colours in a buffer of their own at <code>$7800</code>. Beside them is the character map at <code>$7E00</code>: 640 bytes, one for each character of the playfield. Each drawing routine marks the characters it draws with what drew it: 1 to 5 for the ship, an alien's slot number with its top bit set, and other numbers below <code>$80</code> for the shots. Scenery gets <code>$FF</code>, and two things are drawn as scenery with marks of their own: the parts of a boss, from <code>$DC</code> up, and level 4's eggs, <code>$FA</code>. The ship is destroyed by any character marked <code>$FA</code> or more.</p>
+  <p>Every collision is a look-up in that map. A sprite is drawn into a character only if the map says the character is empty, so a sprite never overwrites scenery or another sprite. An alien's bullet that finds 1 to 5 where it is going destroys the ship (<code>move_bullets</code>), and one that finds scenery or a shot there is removed. The ship's shots note what they found (<code>note_hit</code>), and the hits are scored after the pass. Bob Pape described this himself: collisions in maps of 32 by 20, which saved testing pixels.</p>
   <p>Then <code>update_screen</code> brings the screen up to date. A sprite's characters are copied from the copy at <code>$6000</code>, a character a sprite has left is cleared, and every run of background is rotated a pixel to the left in place on the screen.</p>
 </section>
 <section id="tiles">
@@ -120,7 +121,7 @@ th{font-weight:700;color:var(--ink-soft)}
 <section id="pass">
   <p class="fig">06 · The pass</p>
   <h2 class="t">A pass of the main loop takes at least three fiftieths of a second, and moves the scenery one pixel</h2>
-  <p>The main loop (<code>main_loop</code>) runs every routine of play once: the scroll, the ship, its weapons, the aliens, the bullets, the hits and the scores. Then it waits for the frame counter, which the interrupt moves on fifty times a second, to reach 3. A pass therefore takes three frames at the least, and longer when there is more to draw. On level 1 a pass took 3.7 frames on average, over 200 passes from five moments of play. That is about 13.5 passes a second. Bob Pape wrote that a frame of the game took four or five fiftieths of a second, and seven or eight on level 7.</p>
+  <p>The main loop (<code>main_loop</code>) runs every routine of play once: the scroll, the ship, its weapons, the aliens, the bullets, the hits and the scores. Then it waits for the frame counter, which the interrupt moves on fifty times a second, to reach 3. A pass therefore takes three frames at the least, and longer when there is more to draw. From the start of level 1 to the stop at its boss, a pass takes 3.78 frames on average, about 13 passes a second (<a href="c64.html#race">C64 version</a>). Bob Pape wrote that a frame of the game took four or five fiftieths of a second, and seven or eight on level 7.</p>
   <p>The scroll moves the scenery one pixel each pass (<code>scroll_pass</code>). The pass counter's low three bits are the pixel, and on every eighth pass the colours and the character map move a character to the left (<code>shift_map</code>). Sprites cannot move by less than a character, because a sprite owns whole characters of the map and its colour. So the background glides while the ship and the aliens jump eight pixels at a time. Because the screen's colours are only per character, this keeps each sprite's colour from spilling onto its neighbours.</p>
 </section>
 <section id="aliens">
@@ -131,7 +132,7 @@ th{font-weight:700;color:var(--ink-soft)}
     <canvas class="hw-path" id="hw-apath" width="256" height="160" role="img" aria-label="The playfield with the path of the chosen alien traced across it"></canvas>
     <p class="cap" id="hw-acap"></p>
   </div>
-  <p>An alien lives in one of 28 slots of nine bytes at <code>$8501</code>: its hit points, its place on the screen, its place in its path and its type's record. A type's record, in the level's types table, gives the routines that move and draw it, its hit points, whether it fires, its explosion and its score, then the addresses of its paths. A path is pairs of bytes: the picture's number, then the move. Each pass, <code>move_alien</code> moves the alien by the step's move, draws the step's picture, and goes on to the next step. A move of <code>$80</code> or more ends the path, and the alien goes on to the next path of its type. A path address with a high byte of 0 removes the alien, and <code>$FF</code> starts the list of paths again.</p>
+  <p>An alien lives in one of 28 slots of nine bytes at <code>$8501</code>: its hit points, its place on the screen, its place in its path and its type's record. A type's record, in the level's types table, gives the routines that move and draw it, its hit points, whether it fires, its explosion and its score, then the addresses of its paths. A path is pairs of bytes: the picture's number, then the move. Each pass, <code>move_alien</code> moves the alien by the step's move, draws the step's picture, and goes on to the next step. Some types have a routine that lets the path move on only every other pass, so each of their steps takes two passes. A move of <code>$80</code> or more ends the path, and the alien goes on to the next path of its type. A path address with a high byte of 0 removes the alien, and <code>$FF</code> starts the list of paths again.</p>
   <p>The level's own code adds what a path cannot do. Its routines, listed in two tables in the level's header, run after the move: an alien that turns towards the ship, a part of a boss that follows the rest, a carrier that leaves a power-up when it is destroyed.</p>
 </section>
 <section id="attack">
@@ -154,8 +155,9 @@ th{font-weight:700;color:var(--ink-soft)}
 </section>
 <section id="random">
   <p class="fig">10 · Random numbers</p>
-  <h2 class="t">The game's random numbers are the Spectrum's ROM, read a byte at a time</h2>
-  <p>R-Type has no random number generator. <code>random_byte</code> returns the low five bits of the next byte along memory from a pointer, <code>$7ACD</code>, so its numbers are whatever bytes lie there. When a boss is destroyed, <code>boss_killed</code> sets the pointer to <code>$0000</code>, the start of the ROM, and the boss's explosions take their places from it, up to 256 tries a pass. In eight boss fights on the kit's model the pointer ended between <code>$04D6</code> and <code>$3423</code>. Levels 7 and 8 take their random aliens from the same pointer, so after level 6's boss their numbers come from the ROM's code. Every Spectrum 48K has the same ROM, so the same play gives the same explosions.</p>
+  <h2 class="t">The game's random numbers come from the ROM's bytes and from a register that the processor counts on by itself</h2>
+  <p>R-Type has no random number generator. It has two other sources of numbers that look random. The first is <code>random_byte</code>, which returns the low five bits of the next byte along memory from a pointer, <code>$7ACD</code>, so its numbers are whatever bytes lie there. The pointer goes back to <code>$0000</code>, the start of the ROM, when a life is lost and again when <code>boss_killed</code> runs. The boss's explosions then take their places from it, up to 256 tries a pass, and by the end of them it has walked a few thousand bytes into the ROM's code. Levels 7 and 8 take their random aliens from the same pointer. Every Spectrum 48K has the same ROM, so the same play gives the same explosions.</p>
+  <p>The second source is the Z80's refresh register, R. The processor adds to it with every instruction it runs, so its value depends on exactly how much work the game has done since the machine was switched on. The stars take a new speed from it (<code>$BEDB</code>, <code>$BF36</code>). Three aliens that send out other aliens choose between two kinds by it: level 1's walker (<code>l1_move_14</code>), level 4's (<code>l4_move_14</code>) and level 7's (<code>l7_move_13</code>). The core of level 3's battleship chooses one of four (<code>l3_move_10</code>). On level 5 it sets the row of some aliens (<code>l5_move_8</code>) and the picture of each of the boss's cells, and when a cell attacks (<code>l5_move_9</code>). The smallest difference in play changes these numbers.</p>
 </section>
 <section id="controls">
   <p class="fig">11 · Controls</p>
@@ -339,12 +341,12 @@ const RS = {
   }
   const TUNES = [['start', 'A game starts', 'choose_controls: effects 25, 29 and 30'], ['over', 'Game over', 'game_over: effects 27 and 26'],
     ['done', 'Level complete', 'level_end: effect 21'], ['cont', 'Continue?', 'continue_game: effect 34'], ['end8', 'The end of level 8', 'level 8\'s own code: its effects 31, 32 and 33']];
-  const EFFECTS = [[1, 'a shot'], [2, 'the beam charged'], [3, 'level 2 and 3'], [4, 'an alien hit'], [5, 'the beam let go'], [6, 'missiles'], [7, 'level 3'],
+  const EFFECTS = [[1, 'a shot'], [2, 'the beam charged'], [3, 'the eye\'s fan of bullets (level 2), an alien crashing (level 3)'], [4, 'an alien hit'], [5, 'the beam let go'], [6, 'missiles'], [7, 'the battleship\'s engines and mast (level 3)'],
     [8, 'a ring explosion'], [9, 'stars, the ship lost'], [10, 'a cloud explosion'], [11, 'a key on the title'], [12, 'a letter of a name'], [13, 'a power-up'],
-    [14, 'an extra life'], [15, 'an egg broken'], [16, 'level 2'], [17, 'levels 1, 4, 7'], [18, 'level 1'], [19, 'level 2'], [20, 'the Force docks'],
+    [14, 'an extra life'], [15, 'an egg broken'], [16, 'a wave arriving (level 2\'s attack table)'], [17, 'an alien sent out (levels 1, 4, 7)'], [18, 'the big walker firing (level 1)'], [19, 'a wave arriving (level 2\'s attack table)'], [20, 'the Force docks'],
     [22, 'a name entered'], [24, 'a laser bounces'], [28, 'the ring laser']];
   for (const [k, name, title] of TUNES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '▶ ' + name; b.title = title; b.addEventListener('click', () => play(b, k)); $('hw-tunes').append(b); }
-  for (const [n, name] of EFFECTS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n + ' · ' + name; b.title = 'Effect ' + n; b.addEventListener('click', () => play(b, 'e' + n)); $('hw-effects').append(b); }
+  for (const [n, name] of EFFECTS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n + ' · ' + name; b.addEventListener('click', () => play(b, 'e' + n)); $('hw-effects').append(b); }
 
   // ---- the moment of play and its character map
   if (typeof Spectrum === 'undefined') { $('hw-cell').textContent = 'The pictures need the site\'s script spectrum.js, which did not load.'; return; }
@@ -352,7 +354,7 @@ const RS = {
   const ram = new Uint8Array(0x10000); ram.set(b64(HW.moment.screen), 0x4000);
   const cmap = b64(HW.moment.map), scr = $('hw-scr'), B = 16;
   const KINDS = [[v => v === 0, null, 'empty'], [v => v >= 1 && v <= 5, '#ff4040', 'the ship (1 to 5)'], [v => v >= 0x80 && v < 0xDC, '#40ff40', 'an alien: its slot with the top bit set'],
-    [v => v >= 0xDC, '#4080ff', 'background ($DC up)'], [v => true, '#ffd040', 'a shot or a bullet']];
+    [v => v >= 0xDC, '#4080ff', 'scenery, a boss part or an egg ($DC up)'], [v => true, '#ffd040', 'a shot or a bullet']];
   const kind = v => KINDS.find(k => k[0](v));
   let showMap = false;
   function drawMoment() {
@@ -385,7 +387,7 @@ const RS = {
     for (let n = 6; n < 107; n++) for (const v of RT.mapColumn(M, n)) { const t = v & 0x3F; if (!used.has(t)) used.set(t, new Set()); used.get(t).add(v >> 6); }
     const ts = [...used.keys()].sort((a, b) => a - b), sel = $('hw-tsel');
     for (const t of ts) sel.add(new Option('Level 1, tile ' + t, t));
-    const pick = ts.find(t => used.get(t).size >= 3) ?? ts[0];
+    const pick = ts.includes(11) ? 11 : (ts.find(t => t && used.get(t).size >= 3) ?? ts[0]);
     sel.value = pick;
     const NAMES = ['As stored', 'Mirrored', 'Upside down', 'Both'];
     function drawTile() {
@@ -442,7 +444,8 @@ const RS = {
         }
       }
       const at = i ? (i - 1) % st.steps.length : 0, now = st.steps[at];
-      $('hw-acap').textContent = i ? `Step ${at + 1} of ${st.steps.length}, path ${now.path + 1}: picture $${now.sprite.toString(16).toUpperCase()}, move $${now.move.toString(16).toUpperCase().padStart(2, '0')}. The blue dots are its whole route once round, a character apart, and the white ones where it has been. Each step is one pass of the game.` +
+      const mm = ((now.move >> 2) | (now.move << 6)) & 255, way = [mm & 1 ? 'up' : '', mm & 2 ? 'down' : '', mm & 4 ? 'left' : '', mm & 8 ? 'right' : ''].filter(Boolean).join(' and ');
+      $('hw-acap').textContent = i ? `Step ${at + 1} of ${st.steps.length}, path ${now.path + 1}: picture $${now.sprite.toString(16).toUpperCase()}, move $${now.move.toString(16).toUpperCase().padStart(2, '0')}: ${way ? 'a character ' + way : 'it stays where it is'}, the picture drawn ${['as stored', 'mirrored', 'upside down', 'mirrored and upside down'][now.move & 3]}. The blue dots are its whole route once round, a character apart, and the white ones where it has been.` +
         (st.end === 'gone' && i >= st.steps.length ? ' Its paths are done and the alien goes.' : '') : '';
     }
     const stop = () => { clearInterval(timer); timer = null; $('hw-aplay').textContent = 'Play'; };
