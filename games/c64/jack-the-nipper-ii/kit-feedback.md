@@ -7,35 +7,27 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `75-review`: "check any claim a repair adds against the code or a live run": repairing the reader's finding that Jack was drawn hi-res, I checked why the reference frame had his sprite in hi-res before writing a caption about it, and found the start-of-game bug that draws him so in about one game in seven.
+- `70-minisite`: "is shown happening in a state normal play reaches": I reproduced the bug from power-on with one press of fire at chosen raster lines in VICE, with no pokes, before giving it a section on Discoveries.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/skills/core/60-verify`, "It was going to happen anyway": a wait of whole frames lands every input at the same point of the frame, so to see the spread move the input across a frame, and treat a reference screenshot or rebuilt frame as one sample; the same trap is in `games/c64/ancipital`, whose attract demo's route changed with the point of the frame the program started at. Lesson: `kit/lessons/2026-12-15-jack-the-nipper-ii.md`.
+- `kit/c64/lockstep.js`: `P.io.irqFlags()` gives a handler being run the status register of the code the game's interrupt came inside. This game's frame interrupt adds the timers with the carry it finds, with no CLC first, so a port cannot work the bit out; without this the lockstep stopped on the random number. The 'vic' comparison now stops at `$D02E`: `$D02F`-`$D03F` are not on the chip, and comparing them reported differences the game does not have.
+- `kit/c64/test_lockstep_irqflags.js`: a self-test of `irqFlags`, with nested interrupts and without, and of a port that takes the carry as 0 failing.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+None.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- #1158: vice.py: let a script press input at a chosen raster line
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A way in `kit/c64/vice.py` to give input at a chosen raster line (#1158) would have saved the most: the bug was in the reference frame from the first day, and finding the lines that show it took stepping instructions by hand.
+
+## Operating system and tools
+
+Linux 6.18 x86_64 (Ubuntu 24.04.5 in a cloud container); VICE v4.0.0 from github.com/barryw/vice-mcp, `check-emulator` 57 of 57; regenerator2000 0.9.20. Nothing the install notes need to add.

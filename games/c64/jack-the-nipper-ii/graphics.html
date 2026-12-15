@@ -61,7 +61,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="pick"><button type="button" class="step" data-d="-1" aria-label="Previous move">‹</button><select id="jg-move" aria-label="Move"></select><button type="button" class="step" data-d="1" aria-label="Next move">›</button></div>
     <div class="jg-stage"><canvas id="jg-jack" width="144" height="126" style="width:144px;height:126px" aria-label="Jack"></canvas><div><p class="jg-info" id="jg-jack-info"></p><canvas id="jg-strip" aria-label="The move's pictures in order"></canvas></div></div>
-    <p class="cap">Fifty frames a second, as the game shows them. Jack is a high-resolution sprite in light red, colour 10. The tables: <code>walk_pictures</code> (<code>$F970</code>), <code>climb_pictures</code> (<code>$F990</code>), <code>jump_pictures_left</code> (<code>$FBDA</code>) and <code>jump_pictures_right</code> (<code>$FBFA</code>) give a picture for each frame; <code>idle_sequence_1</code> (<code>$FC5E</code>), <code>idle_sequence_2</code> (<code>$FC7C</code>) and <code>nappy_fold_steps</code> (<code>$B778</code>) give pairs of frames and picture; <code>tumble_pictures</code> (<code>$FC9A</code>) and <code>splash_pictures</code> (<code>$C6AA</code>) a picture a frame; the eyes in the dark change every four frames in <code>sprites_band</code> (<code>$8302</code>).</p>
+    <p class="cap">Fifty frames a second, as the game shows them. Jack is a multicoloured sprite in light red, colour 10, with the shared dark grey and yellow; the splash is drawn in cyan. In about one game in seven the game draws him in high resolution by mistake (<a href="discoveries.html#stripes">Discoveries</a>). The tables: <code>walk_pictures</code> (<code>$F970</code>), <code>climb_pictures</code> (<code>$F990</code>), <code>jump_pictures_left</code> (<code>$FBDA</code>) and <code>jump_pictures_right</code> (<code>$FBFA</code>) give a picture for each frame; <code>idle_sequence_1</code> (<code>$FC5E</code>), <code>idle_sequence_2</code> (<code>$FC7C</code>) and <code>nappy_fold_steps</code> (<code>$B778</code>) give pairs of frames and picture; <code>tumble_pictures</code> (<code>$FC9A</code>) and <code>splash_pictures</code> (<code>$C6AA</code>) a picture a frame; the eyes in the dark change every four frames in <code>sprites_band</code> (<code>$8302</code>).</p>
   </div>
   <p class="jg-h">The pictures the game shows one at a time</p>
   <div class="plate"><div class="jg-sheet" id="jg-poses"></div>
@@ -98,9 +98,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section id="unused">
-  <p class="fig">05 · Unused pictures</p>
-  <h2 class="t">Pictures nothing shows</h2>
-  <p class="lede">A few sprite pictures are in memory with no table, record or instruction that ever puts them on the screen.</p>
+  <p class="fig">05 · An unused picture</p>
+  <h2 class="t">Picture $CD is in memory and left out of every table</h2>
+  <p class="lede">Picture $CD comes straight after the Tasmanian devil's pictures. Its number is in none of the game's tables or records, and none of its instructions loads it.</p>
   <div class="plate"><div class="jg-sheet" id="jg-unused"></div>
   <p class="cap" id="jg-unused-cap"></p></div>
 </section>
@@ -110,8 +110,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">One character set for the jungle, another for the panel</h2>
   <p class="lede">The playfield is 20 rows of multicoloured characters from the set at <code>$4800</code>. A raster interrupt at line <code>$CC</code> switches to the panel's set at <code>$5000</code> for the rows below.</p>
   <div class="plate"><canvas id="jg-set" aria-label="The playfield's character set"></canvas>
-  <p class="cap">All 256 characters of the playfield's set, in the jungle's colours: yellow, brown and green, with black from colour RAM. Walls are characters <code>$01</code> to <code>$2A</code>, lianas <code>$2B</code> to <code>$34</code>, ledges <code>$35</code> to <code>$53</code>; water, mud and the deadly floors (<code>$94</code> to <code>$A2</code>) are redrawn as the game runs by <code>animate_charset</code> (<code>$B962</code>); <code>$F5</code> to <code>$F9</code> are the rope bridge and <code>$FA</code> to <code>$FF</code> the dark passages. <a href="levels.html">Map</a> shows them put together.</p></div>
-  <p>Four raster interrupts share out each frame (<code>raster_bands</code>, <code>$810B</code>): <code>sprites_band</code> at line <code>$30</code> sets the sprite pointers, <code>game_frame_band</code> at <code>$CC</code> switches to the panel's look and then runs the whole of the game's frame, <code>panel_band</code> at <code>$D6</code> and <code>border_band</code> at <code>$F6</code> finish the panel. <a href="how-it-works.html#frame">How it works</a> rebuilds one frame from memory.</p>
+  <p class="cap">All 256 characters of the playfield's set, 32 to a row, in the jungle's colours: yellow, brown and green, with black from colour RAM. Walls are characters <code>$01</code> to <code>$2A</code>, lianas <code>$2B</code> to <code>$34</code>, ledges <code>$35</code> to <code>$53</code>; water, mud and the deadly floors (<code>$94</code> to <code>$A2</code>) are redrawn as the game runs by <code>animate_charset</code> (<code>$B962</code>); <code>$F5</code> to <code>$F9</code> are the rope bridge and <code>$FA</code> to <code>$FF</code> the dark passages. <a href="levels.html">Map</a> shows them put together.</p></div>
+  <p><a href="how-it-works.html#frame">How it works</a> rebuilds one frame from memory, with the lines where the raster interrupts change the look marked on it.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -135,7 +135,7 @@ function sprite(g, M, pic, x, y, s, attr, colour) {
   else C64.drawSprite(g, data, x, y, s, PAL[colour & 15], ex, ey);
 }
 function canvas(el, w, h, s) { el.width = w * s; el.height = h * s; el.style.width = w * s + 'px'; el.style.height = h * s + 'px'; const g = el.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
-function still(M, pic, label, attr = 0, colour = JACK, s = 2, data) {
+function still(M, pic, label, attr = 0x10, colour = JACK, s = 2, data) {
   const f = document.createElement('figure'), c = document.createElement('canvas'), g = canvas(c, 24 * (attr & 0x80 ? 2 : 1), 21 * (attr & 0x40 ? 2 : 1), s);
   if (data) { const keep = M.slice(0x4000 + pic * 64, 0x4000 + pic * 64 + 64); M.set(data, 0x4000 + pic * 64); sprite(g, M, pic, 0, 0, s, attr, colour); M.set(keep, 0x4000 + pic * 64); }
   else sprite(g, M, pic, 0, 0, s, attr, colour);
@@ -157,7 +157,7 @@ function moves(M) {
     ['Waiting, the other way', pairs(0xFC7C, 15), 'idle_sequence_2'],
     ['Tumbling after a fall too far', each(0xFC9A, 24), 'tumble_pictures'],
     ['Folding the nappy away after a parachute landing', pairs(0xB778, 9), 'nappy_fold_steps'],
-    ['The splash when he falls in water', each(0xC6AB, 20), 'splash_pictures'],
+    ['The splash when he falls in water', each(0xC6AB, 20), 'splash_pictures', 0x03],
     ['Eyes in the dark, facing left', [[0xA7, 4], [0xA8, 4]], 'sprites_band'],
     ['Eyes in the dark, facing right', [[0xA5, 4], [0xA6, 4]], 'sprites_band'],
   ];
@@ -205,10 +205,10 @@ function start(D) {
     for (const [p] of seq) if (!pics.includes(p)) pics.push(p);
     $('jg-jack-info').textContent = `${MOVES[move][2]}: ${seq.length} steps, ${frames} frames; pictures ${pics.map(hex).join(' ')}`;
     const sg = canvas($('jg-strip'), pics.length * 26, 21, 2);
-    pics.forEach((p, k) => sprite(sg, M, p, k * 26, 0, 2, 0, JACK));
+    pics.forEach((p, k) => sprite(sg, M, p, k * 26, 0, 2, 0x10, MOVES[move][3] ?? JACK));
     draw();
   }
-  function draw() { jg.clearRect(0, 0, 144, 126); sprite(jg, M, MOVES[move][1][step][0], 0, 0, 6, 0, JACK); }
+  function draw() { jg.clearRect(0, 0, 144, 126); sprite(jg, M, MOVES[move][1][step][0], 0, 0, 6, 0x10, MOVES[move][3] ?? JACK); }
   sel.addEventListener('change', () => show(+sel.value));
   for (const b of document.querySelectorAll('#jack .pick .step')) b.addEventListener('click', () => show(+sel.value + +b.dataset.d));
   tickers.push({ box: $('jack'), frame() { if (--left > 0) return; const seq = MOVES[move][1]; step = (step + 1) % seq.length; left = seq[step][1]; draw(); } });
@@ -217,7 +217,7 @@ function start(D) {
   const poses = $('jg-poses');
   const POSES = [[0xFC20, 'standing'], [0xFC22, 'falling'], [0xFC2C, 'going down'], [0xFC24, 'ducked'], [0xFC26, 'sliding'], [0xFC2A, 'slipping'], [0xFC28, 'throwing'], [0xFC2E, 'shooting'], [0xFC30, 'the shooter, sprite 1']];
   for (const [a, name] of POSES) for (const k of [0, 1]) poses.appendChild(still(M, M[a + k], `${name} ${k ? 'right' : 'left'} ${hex(M[a + k])}`));
-  for (const [p, name] of [[0x8C, 'the parachute'], [0x8D, 'the nappy above him'], [0xA0, 'in a cart, right'], [0xA1, 'in a cart, right'], [0xA2, 'in a cart, right'], [0xB8, 'in a cart, left'], [0xB9, 'in a cart, left'], [0xBA, 'in a cart, left'], [0xA4, 'burnt: leaping up'], [0xA9, 'lying down'], [0xAA, 'lying down'], [0xAB, 'bumped'], [0xB0, 'sinking in mud']]) poses.appendChild(still(M, p, `${name} ${hex(p)}`));
+  for (const [p, name, col] of [[0x8C, 'the parachute'], [0x8D, 'the nappy above him', 0x07], [0xA0, 'in a cart, right'], [0xA1, 'in a cart, right'], [0xA2, 'in a cart, right'], [0xB8, 'in a cart, left'], [0xB9, 'in a cart, left'], [0xBA, 'in a cart, left'], [0xA4, 'burnt: leaping up'], [0xA9, 'lying down'], [0xAA, 'lying down'], [0xAB, 'bumped'], [0xB0, 'sinking in mud']]) poses.appendChild(still(M, p, `${name} ${hex(p)}`, 0x10, col ?? JACK));
 
   // the creatures
   const CAST = cast(M), grid = $('jg-cast');
@@ -284,16 +284,21 @@ function start(D) {
   const l9 = $('jg-logo9');
   for (let k = 0; k < 9; k++) l9.appendChild(still(L, 0x4E + k, `${hex(0x4E + k)}${k < 2 ? ', never shown' : ''}`, 0x10, 0x0A));
 
-  // pictures nothing shows
+  // the picture no table names
   const UNUSED = [[0xCD, 'no use found']];
   const un = $('jg-unused');
-  for (const [p, why] of UNUSED) { un.appendChild(still(M, p, `${hex(p)} hi-res`, 0, 0x01)); un.appendChild(still(M, p, `${hex(p)} multicolour`, 0x10, 0x01)); }
-  $('jg-unused-cap').textContent = 'Each drawn both ways, since nothing says which it was meant to be.';
+  // the devil's two standing pictures (type_15_pictures, $AB44), then $CD, in the devil's colours (its record: multicolour, light green)
+  for (const [p, label] of [[0xCB, 'standing, $CB'], [0xCC, 'standing, $CC'], [0xCD, 'never shown, $CD']]) un.appendChild(still(M, p, label, 0x10, 0x0D, 4));
+  $('jg-unused-cap').textContent = 'The Tasmanian devil\'s two standing pictures, from type_15_pictures ($AB44), and picture $CD after them, drawn as the game draws the devil: in multicolour, in light green. $CD is the devil with its mouth wide open.';
 
   // the playfield's character set
-  const set = $('jg-set'), sg = canvas(set, 32 * 9, 8 * 9, 2), cols = [0, 1, 2].map((k) => PAL[M[0xF62E + 12 + k]]).concat(PAL[0]);
+  // 32 characters a row, with the first character's number at the left of each row and the offset above every fourth column
+  const SL = 20, ST = 9, set = $('jg-set'), sg = canvas(set, SL + 32 * 9, ST + 8 * 9, 2), cols = [0, 1, 2].map((k) => PAL[M[0xF62E + 12 + k]]).concat(PAL[0]);
   sg.fillStyle = '#16171b'; sg.fillRect(0, 0, set.width, set.height);
-  for (let i = 0; i < 256; i++) C64.drawGlyphMC(sg, M.subarray(0x4800, 0x5000), i, (i % 32) * 9 * 2, Math.floor(i / 32) * 9 * 2, 2, cols);
+  sg.fillStyle = '#9a9ca3'; sg.font = '12px "IBM Plex Mono", monospace'; sg.textBaseline = 'top';
+  for (let c = 0; c < 32; c += 4) sg.fillText('+' + c.toString(16).toUpperCase(), (SL + c * 9) * 2, 2);
+  for (let r = 0; r < 8; r++) sg.fillText(hex(r * 32), 2, (ST + r * 9) * 2 + 3);
+  for (let i = 0; i < 256; i++) C64.drawGlyphMC(sg, M.subarray(0x4800, 0x5000), i, (SL + (i % 32) * 9) * 2, (ST + Math.floor(i / 32) * 9) * 2, 2, cols);
 
   // everything moves while it is on the screen, at 50 frames a second
   const visible = new Set();

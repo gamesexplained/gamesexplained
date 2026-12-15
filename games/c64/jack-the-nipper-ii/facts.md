@@ -21,7 +21,8 @@ from reading the code in the snapshot named in `orientation.md`.
   `$E000`-`$F1FF`, under the KERNAL.
 - Credits on the title screen (*live*, `reference/live-title.png`):
   programming Andrew Green, graphics Terry Lloyd, game concept Greg
-  Holmes, music Ben Daglish; Gremlin Graphics, 1987.
+  Holmes, music Ben Daglish, assistance Rob and Chris; Gremlin
+  Graphics, 1987.
 
 ## Memory layout
 
@@ -133,8 +134,9 @@ Read by `jack_standing` (`$8FBA`) and the other states from `$DC00`
   fall, `jack_falling`), 2 a deadly floor, 3 a deadly ceiling, 4 mud,
   5 water, 6 the mine cart overturned, 7 a creature. Death 2 ends
   without calling `lose_life`: it costs no life. After a death Jack goes
-  back to the last checkpoint (`checkpoint_if_safe`, `$BC89`) and flashes
-  for 150 frames (`$04B7`).
+  back to the last checkpoint (`checkpoint_if_safe`, `$BC89`). Every
+  death but a burn also sets `flash_timer` (`$04B7`) to 150: he flashes
+  for 150 frames, and no creature can kill him in that time.
 - **Protection**: the flash, a dark passage and the shield (object 8 in
   the weapon pocket) keep every creature but the way out from killing
   him (`creature_touch`, `$C039`).
@@ -144,7 +146,9 @@ Read by `jack_standing` (`$8FBA`) and the other states from `$DC00`
   its picture is `$4E`), 22 and 23 always, 20 once awake (`$04A2` = 2).
 - **Objects**: 40 on the map (`object_records_start`, `$F880`): two mine
   carts, six extra lives, and 32 objects of 12 kinds for the two pockets.
-  Picking one up swaps it with what the pocket held (`pick_up`).
+  Picking one up swaps it with what the pocket held (`pick_up`): a
+  naughty object is left on the ground in its place; a weapon's record
+  gets the empty picture `$70` (`$CE05`), so the old weapon is lost.
   Weapons 7, 10 and the shield 8 have 16 uses.
 - **Mine carts**: objects 1 and 2 carry Jack along fixed paths
   (`ride_path`, `$C0F7`; 42 steps each at `$F72E` and `$F7D7`). Natives'
@@ -177,6 +181,15 @@ Read by `jack_standing` (`$8FBA`) and the other states from `$DC00`
 - The main program asks for a sound with a priority (`$04BC`); a lower
   priority than the sound playing is dropped (`main_loop`), and
   the table at `$8D8C` turns the priority into a tune number.
+- A pick-up asks for its object's number plus 7. Tune 8, the mouse's,
+  plays F♯ E D twice and then A G G F♯ twice on voice 2: the opening of
+  "Three Blind Mice". Tune 9, the pineapple's, plays A F♯ D D D,
+  D D D D C♯ D E, then G E C♯ C♯ C♯, C♯ C♯ C♯ C♯ B C♯ D on voice 1:
+  "Agadoo" ("push pineapple, shake the tree"). The notes are read from the driver's
+  frequency writes on the site's 6502 (`sound_effect_tunes`, `$8D8C`).
+- `test_music.js`: the page's player against `start_tune` and
+  `music_play` on the listing's memory, all 26 tunes, 9,009 frames, the
+  same SID writes in the same order on every frame.
 
 ## The listing's error rate
 
@@ -201,6 +214,52 @@ typed as code now.
 
 - The boot, the credits screen and the start of play, in VICE
   (`orientation.md`, `reference/live-title.png`,
-  `reference/live-play-start.png`).
+  `reference/live-play-start.png`, fire pressed on line 106).
 - 9 lives in the panel at the start of play (*live*,
   `reference/live-play-start.png`).
+- A frame of play a second after Jack lands (fire pressed on line 106,
+  32 frames on), recorded in VICE (`work/frame-play.json`) and drawn by
+  `C64.drawFrame` on How it works, matches VICE's own screenshot in all
+  104,448 pixels (`kit/c64/frame.py compare`).
+- The areas' colours: the Map tab's rule (`test_map.js`: six areas of
+  at least 500 characters, each touching passage characters of one
+  number) gave the colours VICE showed in 55 saved states, every one.
+- Burning on a deadly floor costs no life, on the game's own code
+  (`port/test/lib.js` boot with `kit/c64/machine.js`): fire on the
+  credits, then right held from frame 200 to 320 of play; death 2 at
+  frame 269 of play, over at frame 356, lives still 9 and
+  `flash_timer` 0. The port gives the same at frames 268 and 355.
+- C64-Wiki's invulnerability POKE (`$C04F`-`$C051` = `$4C $57 $C0`), on
+  the game's own code with 6,000 frames of scripted play (seed 3):
+  without it, 15 deaths (14 of type 2, one of type 7) and 8 lives left;
+  with it, `flash_timer` stays at 150 from the first death that sets it
+  to the end, and `$4CB7` goes from `$AA` to `$A4`.
+  The POKEs also leave an undocumented `SRE $C0,X` at `$C050`, run on
+  every frame `flash_timer` is not 0: X is 6 there on all 4,236 runs in
+  that play, so it halves zero-page `$C6` (the KERNAL's keyboard-buffer
+  count, which the game's code never reads or writes) and changes A, which
+  the `LDA #$0A` after it loads again. It does no harm.
+- Jack drawn in stripes (Discoveries, `#stripes`): `clear_game_variables`
+  (`$8AD8`) zeroes `map_pointer` (`$02A9`) and `start_position`
+  (`$8B50`) sets it to `$20A8` after `hide_all_sprites`. When the frame's
+  interrupt runs `spawn_creatures` in that gap, it scans from `$00D0`;
+  `$FF` bytes at `$01A2`-`$01A5` and `$01AA`-`$01AD` (left in the stack
+  page at the hand-over) read as creature tiles of type 1. Three are
+  placed, two slots each; the work overruns, the interrupt nests (stack
+  pointer `$E6` → `$D5` → `$C4`), and the outer `spawn_into_slots`, whose
+  free-slot search has no bound (`$9D2D`-`$9D35`), runs to x = 24 and 25.
+  `f_9F2D,24` and `,25` are `$01`, and `$9DED` clears bit 0 of `$D01C`:
+  Jack (sprite 0) is drawn hi-res. Only `b_8320` (`$832D`, the credits
+  and game over) sets the bit again; `restore_checkpoint` copies it back
+  from `checkpoint_multicolour` (`$8CD1`).
+  - On the game's own code (`port/test/lib.js`), fire pressed at every
+    third raster line of one frame (104 starts): 15 went wrong, those
+    pressed from line 279 to line 9. Jack stayed hi-res through 8,000
+    frames of scripted play, a death included.
+  - In VICE (`entry.vsf`, 250 frames, then `vice_execution_step` to the
+    press): lines 287, 311, 2, 4 and 7 went wrong; 14, 77, 106, 132,
+    158, 189, 205, 224, 236, 246, 258, 268 and 277 did not.
+    `vice_frame_advance` stops on line 311, so every whole-frame press in
+    VICE goes wrong (`reference/live-play-start-wrong-mode.png`).
+  - The Play tab, started with fire at ten moments from frame 20 to
+    frame 200 and three seeds each: Jack multicolour every time.

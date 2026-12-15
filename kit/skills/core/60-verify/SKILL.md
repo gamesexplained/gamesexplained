@@ -350,8 +350,15 @@ lies, all of which have cost real time:
   difference is the input's doing. The same exactness
   cuts the other way: every run from one snapshot makes the same "random"
   choice, so one result from it is one sample. To see the spread, start
-  from several snapshots, or wait a different number of frames before the
-  input.
+  from several snapshots, or move the input to a different point of the
+  frame by running part of a frame (some instructions or cycles) before
+  it. A wait of whole frames does not move it: a frame advance stops at
+  the same point of every frame, so every input lands there, and an
+  outcome that depends on where an interrupt falls comes out the same
+  each time and reads as the game's normal behaviour. A reference
+  screenshot or a frame a page rebuilds is one such sample: before a page
+  takes a sprite's mode, a colour or a route from it, repeat it with the
+  input moved across a frame.
 
 **A test must contain cases that have to succeed.** A port of a code
 checker (a password, an account number, a checksum) tested on random
