@@ -2375,13 +2375,15 @@ function updateLamps(t){
   hemi.intensity=!lampsOn?0.75:all?0.9:0.8;sun.intensity=lampsOn?0.04:0.55;
   scene.fog=lampsOn&&!all&&ambLevel<0.7?fog:null;
   if(!lampsOn){pool.forEach(L=>L.intensity=0);return;}
-  const tg=ctl.target,near=lamps.map((l,k)=>[Math.hypot(l.x-tg.x,(l.y-tg.y)*1.3),k]).sort((a,b)=>a[0]-b[0]).slice(0,pool.length);
+  const tg=ctl.target,near=lamps.map((l,k)=>[Math.hypot(l.x-tg.x,(l.y-tg.y)*1.3),k]).sort((a,b)=>a[0]-b[0]).slice(0,pool.length+1);
+  const dN=near.length>pool.length?near.pop()[0]:1e9;   // the next lamp out: a light fades to nothing before that lamp takes it over
   // every lamp light casts shadows, so no lamp lights rock through rock; a light only moves when its lamp leaves the nearest three (the baked light already shows the farther lamps, blocked by rock)
   const key=near.map(n=>n[1]).sort().join(',');
   if(key!==poolKey){poolKey=key;const want=near.map(n=>n[1]),keep=new Set(pool.map(L=>L.userData.k).filter(k=>want.includes(k)));const free=pool.filter(L=>!keep.has(L.userData.k));
     for(const k of want)if(!keep.has(k)){const L=free.pop();if(!L)break;const l=lamps[k];L.position.set(l.x,l.y-2.5,LZ+3);L.userData.k=k;}
     shadowDirty=true;shadowWait=0;}
-  pool.forEach(L=>{const l=lamps[L.userData.k];if(!l)return;const d=Math.hypot(l.x-tg.x,(l.y-tg.y)*1.3);L.intensity=(d<520?1.6*lampPow:0)*(0.97+0.03*Math.sin(t*7.3+L.userData.k*1.7)*Math.sin(t*3.1+L.userData.k));});}
+  pool.forEach(L=>{const l=lamps[L.userData.k];if(!l)return;const d=Math.hypot(l.x-tg.x,(l.y-tg.y)*1.3),sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+    L.intensity=1.6*lampPow*sm((dN-d)/(0.35*dN+20))*sm((560-d)/120)*(0.97+0.03*Math.sin(t*7.3+L.userData.k*1.7)*Math.sin(t*3.1+L.userData.k));});}
 function setLamps(on){lampsOn=on;sun.intensity=on?0.22:0.55;fill.intensity=on?0.25:0.7;
   if(lampParts){lampParts.bulbMat.color.set(on?0xffd590:0x6b5a40);lampParts.glows.visible=on;lampParts.beams.visible=on;}
   if(LM.length&&frontPlane){bakeLight();makeFront();makeBack();lit.forEach(relight);}
