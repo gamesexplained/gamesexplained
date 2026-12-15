@@ -11,7 +11,7 @@ graphics.html. The addresses are the same in the disk release, whose listings th
 show; only City Hall's Bond, its spare shapes $C2-$CF, its font, two icons and the screen's gauge
 box differ there. Pure Python, no packages.
 """
-import json, os, struct, sys, zlib, html
+import html, json, os, re, struct, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "reference", "graphics")
@@ -612,10 +612,35 @@ def png_size(path):
     return struct.unpack(">II", open(path, "rb").read()[16:24])
 
 
-def code(text):
-    """$ABCD in a note becomes a code chip, which the site links to the Source tab."""
-    import re
-    return re.sub(r"\$([0-9A-F]{2,4})\b", r"<code>$\1</code>", html.escape(text, quote=False))
+# Addresses whose label in the disk listings names something else on the cassette: City Hall's
+# energy-figure code and the shapes the disk uses for Bond's detail overlay.
+NOT_NAMED = {"city-hall": set(range(0x3080, 0x3400)) | set(range(0x8900, 0x8B99))}
+GENERIC = re.compile(r"^(b|j|l|w|sub|loc|t)_[0-9A-F]{4}$")
+
+
+def labels(part):
+    """The part's labels from its symbols.json, address -> name, leaving out the made-up b_XXXX kind."""
+    syms = json.load(open(os.path.join(HERE, "parts", part, "symbols.json")))["symbols"]
+    skip = NOT_NAMED.get(part, set())
+    return {s["address"]: s["name"] for s in syms
+            if not GENERIC.match(s["name"]) and s["address"] not in skip}
+
+
+def label_chip(name):
+    return '<code class="lbl" data-nolink>%s</code>' % html.escape(name)
+
+
+def code(text, part=None):
+    """$ABCD in a note becomes a code chip, which the site links to the Source tab; an address
+    the part's listing names gets that name in front of it."""
+    names = labels(part) if part else {}
+    def chip(m):
+        a = m.group(1)
+        n = names.get(int(a, 16)) if len(a) == 4 and not m.group(0).startswith("-") \
+            and not text[m.end():m.end() + 2] == "-$" else None
+        return (label_chip(n) + " " if n else "") + "<code>$%s</code>" % a
+    esc = html.escape(text, quote=False)
+    return re.sub(r"-?\$([0-9A-F]{2,4})\b", lambda m: ("-" if m.group(0).startswith("-") else "") + chip(m), esc)
 
 
 # A screen of each playable part as the player sees it, with its parts numbered: (picture in
@@ -661,7 +686,7 @@ def screen_html(part):
     out.append('  </div><figcaption>%s, with each part numbered.</figcaption></figure>' % html.escape(cap))
     out.append('  <ol class="keys">')
     for name_, (_, _, name, what) in zip(range(len(pins)), pins):
-        out.append('    <li><b>%s</b>: %s</li>' % (html.escape(name), code(what)))
+        out.append('    <li><b>%s</b>: %s</li>' % (html.escape(name), code(what, part)))
     out.append('  </ol>')
     return out
 
@@ -688,8 +713,10 @@ def write_page(rows):
                 cap = '<figcaption>%s</figcaption>' % label if label else ""
                 imgs.append('<figure><img src="%s" width="%d" height="%d" alt="%s%s">%s</figure>'
                             % (f, w, h, html.escape(r["name"]), " (%s)" % label.lower() if label else "", cap))
-            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad"><code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
-                       % (r["id"], html.escape(r["name"]), code(r["note"]), r["first"], r["last"], "".join(imgs)))
+            lbl = labels(part).get(r["first"])
+            out.append('    <tr id="%s"><td><b>%s</b><br>%s</td><td class="ad">%s<code>$%04X</code>-<code>$%04X</code></td><td class="pic">%s</td></tr>'
+                       % (r["id"], html.escape(r["name"]), code(r["note"], part), label_chip(lbl) + "<br>" if lbl else "",
+                          r["first"], r["last"], "".join(imgs)))
         out.append('  </table>')
         out.append('</section>')
     text = text[:a] + "<!-- CATALOGUE -->\n" + "\n".join(out) + "\n" + text[b:]
