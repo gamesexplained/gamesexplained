@@ -183,7 +183,7 @@ G.actor = function (P) {
   // under $72 is a height ($A039), compared with the new height over 8: a step of one is taken
   // (ground_slope sets the height on a slope), a climb of two or more is refused (but by types
   // from $28), a drop of two or more falls, and from 7 or more a character not falling already
-  // is refused (the leader falls, shouting). Cells $72 to $7E are special ground, each its own
+  // is refused (the leader falls, shouting). Cells $72 to $7F are special ground, each its own
   // routine ($9267). Types $2D and $14-$17 go anywhere; $10-$13 anywhere but $00 and $7B.
   P.def(0x9104, 'ground_allows', r => {
     const iy = r.iy;
@@ -254,9 +254,9 @@ G.actor = function (P) {
   });
 
   // --- the special ground, entered with DE at the actor and BC at its sink count ---
-  // ground_72 ($9283): only the leader steps on it: the end of the game (bank 3's $E910), his
-  // action cleared
-  P.def(0x9283, 'ground_72', r => {
+  // ground_73 ($9283): the mountain pass in area 3: only the leader steps on it: the end of the
+  // game (bank 3's $E910), his action cleared
+  P.def(0x9283, 'ground_73', r => {
     if (M[0x8D0A] !== M[r.de]) return P.turn_aside(r);
     P.page_bank_3();
     P.game_end({ a: M[0x8D0A], bc: r.bc, de: r.hl, hl: r.de, iy: r.iy });
@@ -264,23 +264,24 @@ G.actor = function (P) {
     P.page_bank_1();
     return yes();
   });
-  // ground_73 ($9298): only types from $28; their height becomes $A0
-  P.def(0x9298, 'ground_73', r => {
+  // ground_74 ($9298): only types from $28; their height becomes $A0
+  P.def(0x9298, 'ground_74', r => {
     if (M[r.de] < 0x28) return P.turn_aside(r);
     setw(0x8ED5, 0xA0);
     return yes();
   });
-  // ground_74 ($92A6): Clive falls through (bank 3's $E609); anyone else as on $75
-  P.def(0x92A6, 'ground_74', r => {
-    if (M[r.de] !== 3) return P.ground_75(r);
+  // ground_75 ($92A6): a plank of the bridge in area 14: Clive falls through (bank 3's $E609);
+  // anyone else as on $76
+  P.def(0x92A6, 'ground_75', r => {
+    if (M[r.de] !== 3) return P.ground_76(r);
     P.page_bank_3();
     P.clive_falls({ a: 3, bc: r.bc, de: r.de, hl: r.hl, iy: r.iy });
     P.page_bank_1();
     return yes();
   });
-  // ground_75 ($92B6): while the leader stands on $75 or $76, a party member walking (+1 under 4)
-  // takes the leader's action (less 5 if running), +4 set to 3
-  P.def(0x92B6, 'ground_75', r => {
+  // ground_76 ($92B6): the bridge: while the leader stands on $75 or $76, a party member walking
+  // (+1 under 4) takes the leader's action (less 5 if running), +4 set to 3
+  P.def(0x92B6, 'ground_76', r => {
     const s = M[0x8ED0];
     if (s === 0x75 || s === 0x76) {
       const iy = r.de;
@@ -296,30 +297,30 @@ G.actor = function (P) {
     }
     return yes();
   });
-  // ground_7e ($92E5): the leader, or the character in $8D0C, takes state $49 and the sink count
+  // ground_7f ($92E5): the leader, or the character in $8D0C, takes state $49 and the sink count
   // is cleared; others of types to $27 are turned aside; then action $80, the state's direction
   // plus $0C, and sound 4
-  P.def(0x92E5, 'ground_7e', r => {
+  P.def(0x92E5, 'ground_7f', r => {
     const iy = r.de, type = M[iy];
     const c = M[0x8D0C];
     if (((c & 0x80) && (c & 0x7F) === type) || M[0x8D0A] === type) {
       M[iy + 1] = 0x49;
       M[r.bc] = 0;
     } else if (type <= 0x27) return P.turn_aside(r);
-    return P.ground_7e_9306({ hl: iy + 1 });
+    return P.ground_7f_9306({ hl: iy + 1 });
   });
   // $9306: the actor whose +1 is at HL stops (action $80) and drops (state $0C plus its
   // direction), sound effect 4 on channel B
-  P.def(0x9306, 'ground_7e_9306', r => {
+  P.def(0x9306, 'ground_7f_9306', r => {
     const iy = lo(r.hl, -1);
     M[iy + 0x0C] = 0x80;
     M[iy + 0x0D] = (M[iy + 0x0D] & 3) + 0x0C;
     M[0x701F] = 4;
     return yes();
   });
-  // ground_76 ($931A), ground_77 ($934C), ground_78 ($9350): a ledge: refused at height 0 and to
-  // others than the leader of types to $1B ($76) or $27; facing the right way (state bits 0-1:
-  // 2 or 3 on $76, 3 on $77, 2 on $78) the actor climbs it: state $0C plus that, action $84 ($83),
+  // ground_77 ($931A), ground_78 ($934C), ground_79 ($9350): a ledge: refused at height 0 and to
+  // others than the leader of types to $1B ($77) or $27; facing the right way (state bits 0-1:
+  // 2 or 3 on $77, 3 on $78, 2 on $79) the actor climbs it: state $0C plus that, action $84 ($83),
   // bit 6 of +1; facing another way, the step is refused and +$18's bit 6 marks it
   const ledge = (r, ok, top, action) => {
     if (!M[0x8ED5]) return P.turn_aside(r);
@@ -334,17 +335,28 @@ G.actor = function (P) {
     M[r.iy + 1] |= 0x40;
     return yes();
   };
-  P.def(0x931A, 'ground_76', r => ledge(r, a => a >= 2, 0x1B, 0x84));
-  P.def(0x934C, 'ground_77', r => ledge(r, a => a === 3, 0x27, 0x83));
-  P.def(0x9350, 'ground_78', r => ledge(r, a => a === 2, 0x27, 0x83));
+  P.def(0x931A, 'ground_77', r => ledge(r, a => a >= 2, 0x1B, 0x84));
+  P.def(0x934C, 'ground_78', r => ledge(r, a => a === 3, 0x27, 0x83));
+  P.def(0x9350, 'ground_79', r => ledge(r, a => a === 2, 0x27, 0x83));
+  // ground_72 ($937F): the jetty by the canoes in area 5: an actor whose place across ($8ED1) is
+  // above $0208 and no more than $0210 stands on it as on level ground, its height kept
+  // (clear_ground_flag); anywhere else on the cell it is in the water ($93A5, then ground_7e)
+  P.def(0x937F, 'ground_72', r => {
+    const across = w(0x8ED1);
+    let hl = (0x0210 - across) & 0xFFFF;
+    if (across > 0x0210) return P.ground_7e(Object.assign({}, r, { hl }));
+    hl = (0x0208 - across) & 0xFFFF;
+    if (across <= 0x0208) return P.ground_7e(Object.assign({}, r, { hl }));
+    return P.clear_ground_flag(r);
+  });
   // clear_ground_flag ($9394): the sink count at BC cleared, and bit 4 of a state $10-$13
   const clearFlag = iy => { if ((M[iy + 0x0D] & 0xFC) === 0x10) M[iy + 0x0D] &= 0xEF; return yes(); };
   P.def(0x9394, 'clear_ground_flag', r => { M[r.bc] = 0; return clearFlag(r.iy); });
   P.def(0x9396, 'clear_ground_flag_9396', r => clearFlag(r.iy));
-  // ground_7d ($93A6): water: an actor filling a bottle (+1 state 7) has filled it (bank 3's
+  // ground_7e ($93A6): water: an actor filling a bottle (+1 state 7) has filled it (bank 3's
   // $FA02); else only the leader, his bit 6 of +1 cleared, who drops from height $10 or wades in:
   // state $10 plus his direction, the sink count $14 or $15, $8D1B cleared
-  P.def(0x93A6, 'ground_7d', r => {
+  P.def(0x93A6, 'ground_7e', r => {
     const iy = r.de;
     if ((M[iy + 1] & 0x1F) === 7) {
       P.page_bank_3();
@@ -360,13 +372,13 @@ G.actor = function (P) {
     M[0x8D1B] = 0;
     return yes();
   });
-  // ground_79 ($93E3): only types whose bits 2-5 are clear
-  P.def(0x93E3, 'ground_79', r => (M[r.de] & 0x3C ? P.turn_aside(r) : yes()));
-  // ground_7c ($93EB): the height becomes 0
-  P.def(0x93EB, 'ground_7c', () => { setw(0x8ED5, 0); return yes(); });
-  // ground_7b ($93F3): the leader, or an actor falling, falls: bit 6 of +1, action $80 unless it
+  // ground_7a ($93E3): only types whose bits 2-5 are clear
+  P.def(0x93E3, 'ground_7a', r => (M[r.de] & 0x3C ? P.turn_aside(r) : yes()));
+  // ground_7d ($93EB): the height becomes 0
+  P.def(0x93EB, 'ground_7d', () => { setw(0x8ED5, 0); return yes(); });
+  // ground_7c ($93F3): the leader, or an actor falling, falls: bit 6 of +1, action $80 unless it
   // is $0B, the sink count up
-  P.def(0x93F3, 'ground_7b', r => {
+  P.def(0x93F3, 'ground_7c', r => {
     const iy = r.de;
     if (M[0x8D0A] !== M[iy] && !(M[iy + 1] & 0x40)) return P.turn_aside(r);
     clearFlag(r.iy);
@@ -375,10 +387,10 @@ G.actor = function (P) {
     M[r.bc] = (M[r.bc] + 1) & 255;
     return yes();
   });
-  // ground_7a ($9413): swamp: with no menu up, an actor not falling whose sink count has reached
+  // ground_7b ($9413): swamp: with no menu up, an actor not falling whose sink count has reached
   // $10 starts to fall (bit 6, action $80); the count goes up, or down while the actor stands
   // still (no action)
-  P.def(0x9413, 'ground_7a', r => {
+  P.def(0x9413, 'ground_7b', r => {
     if (M[0x8D22]) return yes();
     const iy = r.de;
     if (!(M[iy + 1] & 0x40)) {

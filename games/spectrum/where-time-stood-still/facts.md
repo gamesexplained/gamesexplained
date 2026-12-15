@@ -167,9 +167,17 @@ address below `$C000` with no part named is `main`'s.
   `$2D` the ham (`$FE01`), a capture (`$FE5B`), the jewel on the altar
   (`$FEC8`), Clive hauled up the rope (`$E576`) and the dynamite in its
   place (`$FBED`).
-- At the end (bank 3 `$E910`, ground `$72` in area 5) the whole percent is
-  raised to 60 if below, and each character still within hailing distance
-  adds a quarter of what is left to 100.
+- At the end (bank 3 `$E910`, ground `$73`, the mountain pass in area 3)
+  each of the four characters, the leader among them, who is in play in a
+  state of 7 or less (`$FB7C`) adds a bonus to the score: a quarter of what the whole
+  percent lacks of 100, counted from 60 when the score is below 60. The
+  score itself stays as it is, so a party of four that arrives with less
+  than 60 % ends with 40 more, and 100 needs 60 or more first. The end
+  screen shows the score's first three digits.
+- Ground `$72` is the jetty by the canoes in area 5 (main `$937F`): only a
+  strip of it, across `$0209` to `$0210`, bears a character; the rest of
+  the cell is water. Ground `$75` and `$76` are the bridge in area 14,
+  where Clive falls through the plank of `$75` (bank 3 `$E609`).
 - Nine zones start events when the leader stands in them (bank 3
   `$FB1E`): the tribe's welcome, actor `$2D`, the capture, the altar, the
   dynamite's place and three rivers. In a river's zone the leader cannot
@@ -267,6 +275,16 @@ through OpenAI's Codex CLI, at high reasoning effort.
   parts' facts.
 - The rate means about one comment in three or four may be wrong in a
   detail. An audit of every comment is recommended (`TODO.md`).
+- Reading the special ground's dispatch again (main `$9157`): the cell
+  less `$72` picks the routine, so the table's first word, `$937F`, is the
+  jetty's (`$72`), which the listing had taken for unread bytes, and every
+  routine after it serves the cell one higher than its comment said. 25
+  comments were corrected: the table, `ground_allows`, the fourteen
+  routines and their labels, the swamp's counter at `$A03F`, the four of
+  bank 1's ground and bank 3's `$E609`, `$E910` and `$FA02`. `$E910`'s also
+  said the score is raised to 60; only the bonus counts from 60. The Play
+  tab's port had no routine for the jetty, and stopped on it; it has one,
+  held to the game's code in `port/test/t-actor.js`.
 
 ## Live tests
 
