@@ -59,8 +59,8 @@ G['level-1'] = function (P) {
       return 0x9195;
     },
     // the boss's heart: destroyed while the boss is right of the slot at $8555, it is marked 2;
-    // left of it, the boss's death starts ($7DF9 = $1A, scoring 15,000, the explosions drawn
-    // after the aliens) and each pass an explosion goes off until $7DF9 counts down to the
+    // left of it, the boss's death starts ($7DF9 = $1A, scoring 1,500, the explosions drawn
+    // before the aliens) and each pass an explosion goes off until $7DF9 counts down to the
     // alien's own number. Its sprite is three on from the path's.
     0xF3E3: () => {
       if (R.cf) {
