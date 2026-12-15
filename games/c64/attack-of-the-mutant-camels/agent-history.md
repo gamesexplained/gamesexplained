@@ -26,8 +26,8 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   KERNAL's interrupt code. The lockstep compares at every pass of the
   main loop, which has no frame wait, so a session is over 100,000
   passes. The kit's C64 needed hooks at $EA31 and $EA34 to run the port's
-  KERNAL copy; test_kernal.js holds that copy against the ROM at test
-  time. The page's clock is a cost per routine fitted to the game's
+  KERNAL copy; port/check_kernal.js holds that copy against the ROM, run
+  by hand where VICE is installed, since CI has no ROM. The page's clock is a cost per routine fitted to the game's
   cycles. No comment in the listing was found wrong while porting.
 - **The scenes.** How it works, Discoveries and Graphics replay the port
   from scripted input (reference/amc-scenes.js). Fast-forwarding with the

@@ -29,6 +29,14 @@ None. The lesson is in `kit/lessons/2026-12-15-attack-of-the-mutant-camels.md`.
   (about four a bullet), so "126 times, 35 hits" read as a poor hit rate.
   Counting bullets (from `launch_bullet`) made the two sides comparable.
 
+- **A test that reads a machine ROM fails in CI.** The check of the port's
+  copy of the KERNAL against the ROM was first `test_kernal.js`; CI installs
+  no emulator, so under `KIT_REQUIRE_TOOLS` it failed for want of the ROM.
+  It is now `port/check_kernal.js`, run by hand, as the Alter Ego port's
+  `t-kernal.js` is. A sentence in `kit/skills/core/70-minisite/play.md`
+  saying that a check against a ROM stays outside the test pattern would
+  have saved a CI round.
+
 ## Maintainer asks
 
 None.

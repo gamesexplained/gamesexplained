@@ -8,7 +8,7 @@
 // over (AmcPlay.HANDOVER, from work/entry.vsf) and CIA 1's timer A counting from $4025. The game's
 // interrupt ends in the KERNAL's code at $EA31 (or, on the first title page, runs it from $EA34): two
 // hooks run AmcCore.kernal there, the ROM's code as the port runs it, on the cpu they are given, and
-// go on to the exit at $EA81 (test_kernal.js holds that copy against the ROM's own code). A pass is
+// go on to the exit at $EA81 (port/check_kernal.js holds that copy against the ROM's own code). A pass is
 // a turn of the main loop ($1500); memory, colour RAM and the registers written to the video chip
 // and the SID are compared there, and at one in sixteen of the other checkpoints besides (the
 // title, the debris, the hyperwarp).

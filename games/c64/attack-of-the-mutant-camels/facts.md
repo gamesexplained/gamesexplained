@@ -244,7 +244,7 @@ of 2 in 60, and an audit of every comment is recommended.
   getting through, game over and the title again.
 - Its copy of the KERNAL's interrupt code (AmcCore.kernal: the clock, the
   keyboard scan) is held against the ROM's own code (kernal-901227-03.bin,
-  run at test time, not committed) by test_kernal.js: 6,000 frames with
+  read where VICE is installed, not committed) by port/check_kernal.js: 6,000 frames with
   random keys and stick, every stop, interrupt and memory compare identical.
 - The page's clock: the costs fitted to the game's cycles (test_play.js
   --cost) keep the pace within 0.1 % on the title, in play, in a death and

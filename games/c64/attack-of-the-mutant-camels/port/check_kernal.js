@@ -11,10 +11,11 @@
 // loops, the debris, the hyperwarp) the two must stand at the same cycle with the same registers
 // and keyboard bytes; all of memory must agree at the first stop of each frame; and every
 // interrupt must take the same cycles.
-// The ROM is read from the kit's emulator folder and never committed; without it the test says so,
-// and fails under KIT_REQUIRE_TOOLS.
-//   node games/c64/attack-of-the-mutant-camels/test_kernal.js [frames] [seed]
-const path = require('path'), fs = require('fs'), ROOT = path.resolve(__dirname, '../../..'), G = __dirname;
+// The ROM is read from the kit's emulator folder and never committed. CI installs no emulator, so
+// this check is named outside the kit's test pattern and is run by hand where VICE is installed;
+// without the ROM it says so, and fails under KIT_REQUIRE_TOOLS.
+//   node games/c64/attack-of-the-mutant-camels/port/check_kernal.js [frames] [seed]
+const path = require('path'), fs = require('fs'), ROOT = path.resolve(__dirname, '../../../..'), G = path.resolve(__dirname, '..');
 const { Machine, loadListing } = require(path.join(ROOT, 'kit/c64/machine.js'));
 globalThis.C64Sid = null; globalThis.C64 = null;
 const Core = require(path.join(G, 'reference/amc-core.js'));
