@@ -279,7 +279,8 @@ G.text = P => {
 
   // ---- the options and the tape ------------------------------------------------------------------
   const LAST_K = 0x5C08, DF_SZ = 0x5C6B, BORDCR = 0x5C48;
-  const key = function* () { P.store(LAST_K, 0); let k; while (!(k = P.irqByte(LAST_K))) yield; return k; };
+  // the loops that wait for a key read LAST_K where it is (its own byte), turn by turn
+  const key = function* () { P.store(LAST_K, 0); let k; while (!(k = M[LAST_K])) yield; return k; };
   const space = () => !(P.inp(0x7FFE) & 1);
   // The cassette. SA-BYTES ($04C6, entered past the push of SA/LD-RET) and LD-BYTES ($0562,
   // entered at LD-BREAK, after the game's own set-up) are the ROM's. Here a block takes half a
@@ -330,7 +331,7 @@ G.text = P => {
     P.printInline(0x9002);
     P.store(LAST_K, 0);
     let a;
-    for (;;) { a = P.irqByte(LAST_K) & 0xDF; if (a >= 0x41 && a < 0x5B) break; yield; }
+    for (;;) { a = M[LAST_K] & 0xDF; if (a >= 0x41 && a < 0x5B) break; yield; }
     P.wr(0x8EB3, a);
   }
   // save ($8F3E): the header ($8EAF, "TNN" and the letter) and then the game, $5E24 to $F535,

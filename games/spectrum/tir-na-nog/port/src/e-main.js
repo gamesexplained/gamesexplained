@@ -97,41 +97,49 @@ G.main = P => {
   // main_loop ($F489): the options; the lower screen cleared and the creatures; the game resumed
   // when the hero has a place (X not 0), or a new one; then a pass every fourth frame: the buffer
   // copied to the screen, the hero taken off it, the sky moved and the hero's step. Between passes
-  // 6 goes back to the options, 5 pauses until it is pressed again, 4 turns the auto-walk on or off
-  // ($DFB1 bit 1).
-  P.def(0xF489, 'main_loop', function* () {
-    P.setw(0xF487, 0x5E1B);
-    P.ints(true);
+  // 6 goes back to the options, 5 pauses until it is pressed again, 4 turns the walk-on switch on
+  // or off ($DFB1 bit 1). r.pass starts it at a pass, as the tests' moments of play are.
+  P.def(0xF489, 'main_loop', function* (r) {
+    let atPass = !!r.pass;
+    if (!atPass) { P.setw(0xF487, 0x5E1B); P.ints(true); }
     for (;;) {
-      yield { cp: 0xF48E };
-      yield* P.options({});
-      yield { cp: 0xF491 };
-      P.clear_lower({});
-      yield { cp: 0xF494 };
-      P.clear_creatures({});
-      P.setw(0xF536, 0);
-      if (P.w(V.X)) { yield { cp: 0xF4A4 }; P.resume_game({}); }
-      else { yield { cp: 0xF4A9 }; P.new_game({}); }
-      P.wr(PASS_AT, P.irqByte(FRAMES));
+      if (!atPass) {
+        yield { cp: 0xF48E };
+        yield* P.options({});
+        yield { cp: 0xF491 };
+        P.clear_lower({});
+        yield { cp: 0xF494 };
+        P.clear_creatures({});
+        P.setw(0xF536, 0);
+        if (P.w(V.X)) { yield { cp: 0xF4A4 }; P.resume_game({}); }
+        else { yield { cp: 0xF4A9 }; P.new_game({}); }
+        P.wr(PASS_AT, P.irqByte(FRAMES));
+      }
       for (;;) {
-        while (M[PASS_AT] === P.irqByte(FRAMES)) yield;
-        if (!(P.inp(0xEFFE) & 0x10)) break;
-        let a = P.inp(0xF7FE);
-        if (!(a & 0x10)) {
-          P.ints(false);
-          while (!((a = P.inp(0xF7FE)) & 0x10)) yield;
-          while ((a = P.inp(0xF7FE)) & 0x10) yield;
-          while (!((a = P.inp(0xF7FE)) & 0x10)) yield;
-          P.ints(true);
+        if (!atPass) {
+          // the wait for the frame count to move: read where it is (its own byte), turn by turn
+          while (M[PASS_AT] === M[FRAMES]) yield;
+          if (!(P.inp(0xEFFE) & 0x10)) break;
+          let a = P.inp(0xF7FE);
+          if (!(a & 0x10)) {
+            P.ints(false);
+            while (!((a = P.inp(0xF7FE)) & 0x10)) yield;
+            while ((a = P.inp(0xF7FE)) & 0x10) yield;
+            while (!((a = P.inp(0xF7FE)) & 0x10)) yield;
+            P.ints(true);
+          }
+          if (!(a & 8)) {
+            P.wr(V.AUTO, M[V.AUTO] ^ 2);
+            P.ints(false);
+            while (!(P.inp(0xF7FE) & 8)) yield;
+            P.ints(true);
+          }
+          // fewer than four frames since the last pass: round again (the game's loop runs on
+          // through the keys without waiting, until the count is four on)
+          if (((M[FRAMES] - M[PASS_AT]) & 255) < 4) { yield; continue; }
+          P.wr(PASS_AT, M[PASS_AT] + 4);
         }
-        if (!(a & 8)) {
-          P.wr(V.AUTO, M[V.AUTO] ^ 2);
-          P.ints(false);
-          while (!(P.inp(0xF7FE) & 8)) yield;
-          P.ints(true);
-        }
-        if (((P.irqByte(FRAMES) - M[PASS_AT]) & 255) < 4) continue;
-        P.wr(PASS_AT, M[PASS_AT] + 4);
+        atPass = false;
         yield { cp: 0xF507 };
         P.blit({});
         yield { cp: 0xF50A };
@@ -154,9 +162,10 @@ G.main = P => {
     P.rom_chan_open({ a: 1 });
     yield* P.main_loop({});
   });
+  // the whole game: from the hand-over ('entry'), or from a pass's start ('pass')
   P.program = function* (from = 'entry') {
     if (from === 'entry') yield* P.entry({});
-    else yield* P.main_loop({});
+    else yield* P.main_loop({ pass: true });
   };
 };
 })(typeof window !== 'undefined' ? window : globalThis);
