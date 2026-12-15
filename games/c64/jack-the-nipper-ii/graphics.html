@@ -1,0 +1,310 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.jg-stage{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.jg-stage canvas,.jg-grid canvas,.jg-sheet canvas{background:#000;border-radius:4px;image-rendering:pixelated;display:block}
+.jg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.jg-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:13px;color:var(--ink-soft)}
+.jg-cell b{color:var(--ink);font-weight:700}
+.jg-sheet{display:flex;flex-wrap:wrap;gap:12px}
+.jg-sheet figure{margin:0;font-size:12px;color:var(--ink-mute);font-family:var(--fm)}
+.jg-sheet figcaption{max-width:120px;line-height:1.35;margin-top:3px}
+.jg-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 12px;font-size:14px}
+.jg-info{font-size:14px;color:var(--ink-soft);margin:6px 0 0;font-family:var(--fm)}
+.jg-h{font-size:14px;font-weight:700;margin:20px 0 8px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Jack, the 26 kinds of creature, the objects and the title logo, drawn from the game's own sprite pictures and moved by its own tables of pictures.</p>
+</header>
+<main class="wrap">
+<section id="jack">
+  <p class="fig">01 · Jack</p>
+  <h2 class="t">Jack's every move</h2>
+  <p class="lede">Jack is one sprite that never moves on the screen: the world scrolls under him. What he does shows only in which picture the sprite shows, frame by frame, from a table for each move.</p>
+  <div class="plate">
+    <div class="pick"><button type="button" class="step" data-d="-1" aria-label="Previous move">‹</button><select id="jg-move" aria-label="Move"></select><button type="button" class="step" data-d="1" aria-label="Next move">›</button></div>
+    <div class="jg-stage"><canvas id="jg-jack" width="144" height="126" style="width:144px;height:126px" aria-label="Jack"></canvas><div><p class="jg-info" id="jg-jack-info"></p><canvas id="jg-strip" aria-label="The move's pictures in order"></canvas></div></div>
+    <p class="cap">Fifty frames a second, as the game shows them. Jack is a high-resolution sprite in light red, colour 10. The tables: <code>walk_pictures</code> (<code>$F970</code>), <code>climb_pictures</code> (<code>$F990</code>), <code>jump_pictures_left</code> (<code>$FBDA</code>) and <code>jump_pictures_right</code> (<code>$FBFA</code>) give a picture for each frame; <code>idle_sequence_1</code> (<code>$FC5E</code>), <code>idle_sequence_2</code> (<code>$FC7C</code>) and <code>nappy_fold_steps</code> (<code>$B778</code>) give pairs of frames and picture; <code>tumble_pictures</code> (<code>$FC9A</code>) and <code>splash_pictures</code> (<code>$C6AA</code>) a picture a frame; the eyes in the dark change every four frames in <code>sprites_band</code> (<code>$8302</code>).</p>
+  </div>
+  <p class="jg-h">The pictures the game shows one at a time</p>
+  <div class="plate"><div class="jg-sheet" id="jg-poses"></div>
+  <p class="cap">One picture for each state that holds still, from <code>standing_pictures</code> (<code>$FC20</code>) and the bytes after it, left then right; the mine cart's pictures; and the pictures of the deaths, which the death routines move down inside the sprite a row at a time.</p></div>
+</section>
+
+<section id="cast">
+  <p class="fig">02 · The creatures</p>
+  <h2 class="t">Every creature, moving as the game moves it</h2>
+  <p class="lede">Each kind of creature is one to four sprites, placed by its record and animated from its own table. A creature's routine runs every third frame, because the game moves two of the six creature slots each frame.</p>
+  <div class="plate">
+    <div class="jg-row"><span>Facing:</span><label><input type="radio" name="jg-face" value="0" checked> left</label><label><input type="radio" name="jg-face" value="1"> right</label></div>
+    <div class="jg-grid" id="jg-cast"></div>
+    <p class="cap">Drawn from the records at <code>creature_sprites</code> (<code>$9F4E</code>): each sprite's picture, its offsets, whether it is wide, tall or multicoloured, and its colour; the shared colours are dark grey and yellow (<code>$D025</code>, <code>$D026</code>). A walker takes the next picture from its table every <code>walk_speed</code> calls of its routine, which its routine sets (<code>native_creature</code>, <code>$A7E5</code>, sets 3); the coconut counts three calls, the bear two. The rope takes the next of 16 steps of <code>rope_swing_steps</code> (<code>$A363</code>) every eight frames, both sprites moving. Types 2, 4, 20 and 21 show nothing until something happens: an object's picture is its own, and the others start as the empty picture <code>$70</code>.</p>
+  </div>
+</section>
+
+<section id="things">
+  <p class="fig">03 · Objects and what flies</p>
+  <h2 class="t">Objects, missiles and the puff of smoke</h2>
+  <p class="lede">The objects lie on the ground as creatures of type 2, each in its own picture and colour. What Jack throws flies as sprite 1, and a creature that is killed turns into a puff of smoke.</p>
+  <div class="plate"><div class="jg-sheet" id="jg-things"></div>
+  <p class="cap">The objects' pictures and colours from <code>object_records_start</code> (<code>$F880</code>); the stone (<code>$9F</code>), the pea (<code>$B7</code>) and the native's spear (<code>$BF</code>, <code>$C0</code>). The puff plays <code>explosion_pictures</code> (<code>$AF1B</code>): pictures <code>$D6</code> to <code>$DA</code>, four frames each, here in the bird's colour.</p></div>
+</section>
+
+<section id="logo">
+  <p class="fig">04 · The title logo</p>
+  <h2 class="t">A logo of seven sprites, with two pictures to spare</h2>
+  <p class="lede">The credits screen spells the title with seven sprites in a row. Their pictures are kept out of the way at <code>$F200</code> and swapped into the sprite pictures <code>$4E</code> to <code>$56</code> while the credits show.</p>
+  <div class="plate"><canvas id="jg-logo" aria-label="The title logo"></canvas>
+  <p class="jg-h">The nine pictures at <code>$F200</code>, in order</p>
+  <div class="jg-sheet" id="jg-logo9"></div>
+  <p class="cap">Nine pictures are swapped (<code>swap_title_sprites</code>, <code>$8DD9</code>), but <code>sprites_band</code> (<code>$8302</code>) points the seven sprites at pictures <code>$50</code> to <code>$56</code> only, at the x positions of <code>title_logo_x</code> (<code>$83AF</code>), all multicoloured in light red. The first two of the nine are never shown.</p></div>
+</section>
+
+<section id="unused">
+  <p class="fig">05 · Unused pictures</p>
+  <h2 class="t">Pictures nothing shows</h2>
+  <p class="lede">A few sprite pictures are in memory with no table, record or instruction that ever puts them on the screen.</p>
+  <div class="plate"><div class="jg-sheet" id="jg-unused"></div>
+  <p class="cap" id="jg-unused-cap"></p></div>
+</section>
+
+<section id="screen">
+  <p class="fig">06 · The screen</p>
+  <h2 class="t">One character set for the jungle, another for the panel</h2>
+  <p class="lede">The playfield is 20 rows of multicoloured characters from the set at <code>$4800</code>. A raster interrupt at line <code>$CC</code> switches to the panel's set at <code>$5000</code> for the rows below.</p>
+  <div class="plate"><canvas id="jg-set" aria-label="The playfield's character set"></canvas>
+  <p class="cap">All 256 characters of the playfield's set, in the jungle's colours: yellow, brown and green, with black from colour RAM. Walls are characters <code>$01</code> to <code>$2A</code>, lianas <code>$2B</code> to <code>$34</code>, ledges <code>$35</code> to <code>$53</code>; water, mud and the deadly floors (<code>$94</code> to <code>$A2</code>) are redrawn as the game runs by <code>animate_charset</code> (<code>$B962</code>); <code>$F5</code> to <code>$F9</code> are the rope bridge and <code>$FA</code> to <code>$FF</code> the dark passages. <a href="levels.html">Map</a> shows them put together.</p></div>
+  <p>Four raster interrupts share out each frame (<code>raster_bands</code>, <code>$810B</code>): <code>sprites_band</code> at line <code>$30</code> sets the sprite pointers, <code>game_frame_band</code> at <code>$CC</code> switches to the panel's look and then runs the whole of the game's frame, <code>panel_band</code> at <code>$D6</code> and <code>border_band</code> at <code>$F6</code> finish the panel. <a href="how-it-works.html#frame">How it works</a> rebuilds one frame from memory.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+const MC = [0x0B, 0x07], JACK = 0x0A, FRAME_MS = 20;
+const hex = (v) => '$' + v.toString(16).toUpperCase().padStart(2, '0');
+const NAMES = ['', 'Swinging rope', 'Object', 'Moving plank', 'Native in a mine cart', 'Native', 'Bird', 'Coconut', 'Hunter', 'Second hunter', 'Lion', 'Rhino', 'Swarm of bees', 'Crocodile', 'Bear', 'Tasmanian devil', 'Tarzan', 'Native who sinks when hit', 'Native', 'Beehive', 'Native, hidden at first', 'Shown after a trick', 'Elephant', 'Second elephant', 'The way out', 'Natives at the way out', 'Jack\'s picture in grey'];
+
+if (typeof C64 === 'undefined') $('jg-jack-info').textContent = 'The pictures are drawn by the site\'s shared scripts; they work in the built site.';
+else C64.load('listing.json').then(start).catch((e) => { console.error(e); $('jg-jack-info').textContent = 'The pictures could not be drawn: ' + e.message; });
+
+// one sprite picture ($4000 + 64 x its number) at x, y; attr as in creature_sprites: bit 7 wide, 6 tall, 4 multicolour
+function sprite(g, M, pic, x, y, s, attr, colour) {
+  const data = M.subarray(0x4000 + pic * 64, 0x4000 + pic * 64 + 63);
+  const ex = attr & 0x80 ? 2 : 1, ey = attr & 0x40 ? 2 : 1;
+  if (attr & 0x10) C64.drawSpriteMC(g, data, x, y, s, PAL[colour & 15], PAL[MC[0]], PAL[MC[1]], ex, ey);
+  else C64.drawSprite(g, data, x, y, s, PAL[colour & 15], ex, ey);
+}
+function canvas(el, w, h, s) { el.width = w * s; el.height = h * s; el.style.width = w * s + 'px'; el.style.height = h * s + 'px'; const g = el.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
+function still(M, pic, label, attr = 0, colour = JACK, s = 2, data) {
+  const f = document.createElement('figure'), c = document.createElement('canvas'), g = canvas(c, 24 * (attr & 0x80 ? 2 : 1), 21 * (attr & 0x40 ? 2 : 1), s);
+  if (data) { const keep = M.slice(0x4000 + pic * 64, 0x4000 + pic * 64 + 64); M.set(data, 0x4000 + pic * 64); sprite(g, M, pic, 0, 0, s, attr, colour); M.set(keep, 0x4000 + pic * 64); }
+  else sprite(g, M, pic, 0, 0, s, attr, colour);
+  const cap = document.createElement('figcaption'); cap.textContent = label;
+  f.append(c, cap); return f;
+}
+
+// the moves: [name, [[picture, frames], ...], what drives it]
+function moves(M) {
+  const each = (a, n) => [...M.subarray(a, a + n)].map((p) => [p, 1]);
+  const pairs = (a, n) => { const out = []; for (let i = 0; i < n; i++) out.push([M[a + 2 * i + 1], M[a + 2 * i]]); return out; };
+  return [
+    ['Walking left', each(0xF970, 16), 'walk_pictures, the first 16'],
+    ['Walking right', each(0xF980, 16), 'walk_pictures, the second 16'],
+    ['Climbing a liana', each(0xF990, 10), 'climb_pictures'],
+    ['Jumping to the left', each(0xFBDA, 32), 'jump_pictures_left'],
+    ['Jumping to the right', each(0xFBFA, 32), 'jump_pictures_right'],
+    ['Waiting, and waving', pairs(0xFC5E, 15), 'idle_sequence_1'],
+    ['Waiting, the other way', pairs(0xFC7C, 15), 'idle_sequence_2'],
+    ['Tumbling after a fall too far', each(0xFC9A, 24), 'tumble_pictures'],
+    ['Folding the nappy away after a parachute landing', pairs(0xB778, 9), 'nappy_fold_steps'],
+    ['The splash when he falls in water', each(0xC6AB, 20), 'splash_pictures'],
+    ['Eyes in the dark, facing left', [[0xA7, 4], [0xA8, 4]], 'sprites_band'],
+    ['Eyes in the dark, facing right', [[0xA5, 4], [0xA6, 4]], 'sprites_band'],
+  ];
+}
+
+// the creatures' animations: for each type, the pictures of each sprite in each facing, and the frames for each
+function cast(M) {
+  const tbl = (a, n) => [...M.subarray(a, a + n)];
+  const walk = (at) => 3 * M[at];   // the operand of the LDA # before STA walk_speed, times the third frame
+  const one = (left, right) => [[left], [right]];
+  return {
+    5: { sprites: one(tbl(0xA83E, 4), tbl(0xA842, 4)), frames: walk(0xA82C) },
+    6: { sprites: one(tbl(0xA871, 4), tbl(0xA875, 4)), frames: walk(0xA861) },
+    7: { sprites: one(tbl(0xA8D3, 3), tbl(0xA8D3, 3)), frames: 9 },
+    8: { sprites: [[tbl(0xA8F7, 4), tbl(0xA8FF, 4)], [tbl(0xA8FB, 4), tbl(0xA903, 4)]], frames: walk(0xA8E7) },
+    9: { sprites: [[tbl(0xA91B, 4), tbl(0xA923, 4)], [tbl(0xA91F, 4), tbl(0xA927, 4)]], frames: walk(0xA90B) },
+    10: { sprites: [[tbl(0xA93F, 4), tbl(0xA947, 4)], [tbl(0xA943, 4), tbl(0xA94B, 4)]], frames: walk(0xA92F) },
+    11: { sprites: [[tbl(0xA963, 4), tbl(0xA96B, 4)], [tbl(0xA967, 4), tbl(0xA96F, 4)]], frames: walk(0xA953) },
+    12: { sprites: one(tbl(0xA9A8, 4), tbl(0xA9AC, 4)), frames: walk(0xA995) },
+    13: { sprites: one(tbl(0xA9F9, 4), tbl(0xA9FD, 4)), frames: walk(0xA9D9) },
+    14: { sprites: [[tbl(0xAA7D, 2), [0xDE]], [tbl(0xAA7D, 2), [0xDE]]], frames: 6 },
+    15: { sprites: one(tbl(0xAB46, 4), tbl(0xAB4A, 4)), frames: walk(0xAB34) },
+    18: { sprites: one(tbl(0xA83E, 4), tbl(0xA842, 4)), frames: walk(0xA82C) },
+  };
+}
+
+function records(M, type) {
+  const w = (a) => M[a] | M[a + 1] << 8;
+  const a = w(0x9F4E + type * 2), e = type < 26 ? w(0x9F4E + (type + 1) * 2) : 0xA034, out = [];
+  for (let p = a; p < e; p += 4) out.push({ pic: M[p], dx: M[p + 1], dy: M[p + 2], attr: M[p + 3] });
+  return out;
+}
+
+function start(D) {
+  const M = D.ram.slice();
+  const tickers = [];
+  // Jack
+  const MOVES = moves(M), sel = $('jg-move');
+  MOVES.forEach((m, i) => { const o = document.createElement('option'); o.value = i; o.textContent = m[0]; sel.appendChild(o); });
+  const jg = canvas($('jg-jack'), 24, 21, 6);
+  let move = 0, step = 0, left = 0;
+  function show(i) {
+    move = (i + MOVES.length) % MOVES.length; sel.value = move; step = 0; left = MOVES[move][1][0][1];
+    const seq = MOVES[move][1], frames = seq.reduce((n, s) => n + s[1], 0), pics = [];
+    for (const [p] of seq) if (!pics.includes(p)) pics.push(p);
+    $('jg-jack-info').textContent = `${MOVES[move][2]}: ${seq.length} steps, ${frames} frames; pictures ${pics.map(hex).join(' ')}`;
+    const sg = canvas($('jg-strip'), pics.length * 26, 21, 2);
+    pics.forEach((p, k) => sprite(sg, M, p, k * 26, 0, 2, 0, JACK));
+    draw();
+  }
+  function draw() { jg.clearRect(0, 0, 144, 126); sprite(jg, M, MOVES[move][1][step][0], 0, 0, 6, 0, JACK); }
+  sel.addEventListener('change', () => show(+sel.value));
+  for (const b of document.querySelectorAll('#jack .pick .step')) b.addEventListener('click', () => show(+sel.value + +b.dataset.d));
+  tickers.push({ box: $('jack'), frame() { if (--left > 0) return; const seq = MOVES[move][1]; step = (step + 1) % seq.length; left = seq[step][1]; draw(); } });
+  show(0);
+  // the poses
+  const poses = $('jg-poses');
+  const POSES = [[0xFC20, 'standing'], [0xFC22, 'falling'], [0xFC2C, 'going down'], [0xFC24, 'ducked'], [0xFC26, 'sliding'], [0xFC2A, 'slipping'], [0xFC28, 'throwing'], [0xFC2E, 'shooting'], [0xFC30, 'the shooter, sprite 1']];
+  for (const [a, name] of POSES) for (const k of [0, 1]) poses.appendChild(still(M, M[a + k], `${name} ${k ? 'right' : 'left'} ${hex(M[a + k])}`));
+  for (const [p, name] of [[0x8C, 'the parachute'], [0x8D, 'the nappy above him'], [0xA0, 'in a cart, right'], [0xA1, 'in a cart, right'], [0xA2, 'in a cart, right'], [0xB8, 'in a cart, left'], [0xB9, 'in a cart, left'], [0xBA, 'in a cart, left'], [0xA4, 'burnt: leaping up'], [0xA9, 'lying down'], [0xAA, 'lying down'], [0xAB, 'bumped'], [0xB0, 'sinking in mud']]) poses.appendChild(still(M, p, `${name} ${hex(p)}`));
+
+  // the creatures
+  const CAST = cast(M), grid = $('jg-cast');
+  const face = () => +document.querySelector('input[name="jg-face"]:checked').value;
+  for (let t = 1; t <= 26; t++) {
+    if (t === 2) continue;
+    const recs = records(M, t), anim = CAST[t];
+    const rope = t === 1 ? [...M.subarray(0xA363, 0xA363 + 128)] : null;
+    const box = { x0: 0, x1: 0, y0: 999, y1: 0 };
+    const place = (r, x = r.dx, y = r.dy) => { box.x1 = Math.max(box.x1, x + 24 * (r.attr & 0x80 ? 2 : 1)); box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y + 21 * (r.attr & 0x40 ? 2 : 1)); box.x0 = Math.min(box.x0, x); };
+    recs.forEach((r) => place(r));
+    let pos = recs.map((r) => [r.dx, r.dy]), ropeStep = 0;
+    if (rope) for (let s = 0; s < 16; s++) for (const k of [0, 1]) { const b = rope.slice(s * 8 + k * 4, s * 8 + k * 4 + 4); pos[k][0] += (b[1] & 1 ? 1 : -1) * b[2]; pos[k][1] += (b[1] & 2 ? 1 : -1) * b[3]; place(recs[k], pos[k][0], pos[k][1]); }
+    pos = recs.map((r) => [r.dx, r.dy]);
+    const pics = recs.map((r) => r.pic);
+    const cell = document.createElement('div'); cell.className = 'jg-cell';
+    const c = document.createElement('canvas'), s = 2, W = box.x1 - box.x0 + 4, H = box.y1 - box.y0 + 4, g = canvas(c, W, H, s);
+    const info = document.createElement('span');
+    cell.append(c); cell.insertAdjacentHTML('beforeend', `<span><b>${t}</b> ${NAMES[t]}</span>`); cell.append(info);
+    grid.appendChild(cell);
+    let frame = 0;
+    const draw = () => {
+      g.clearRect(0, 0, W * s, H * s);
+      recs.forEach((r, k) => { if (pics[k] !== 0x70) sprite(g, M, pics[k], (pos[k][0] - box.x0 + 2) * s, (pos[k][1] - box.y0 + 2) * s, s, r.attr, r.attr); });
+    };
+    if (anim) info.textContent = `a picture every ${anim.frames} frames`;
+    else if (rope) info.textContent = 'a step every 8 frames';
+    else info.textContent = recs.every((r) => r.pic === 0x70) ? 'hidden: picture $70' : 'one picture';
+    draw();
+    if (anim || rope) tickers.push({ box: $('cast'), frame() {
+      frame++;
+      if (rope) {
+        if (frame % 8) return;
+        for (const k of [0, 1]) { const b = rope.slice(ropeStep * 8 + k * 4, ropeStep * 8 + k * 4 + 4); pics[k] = b[0]; pos[k][0] += (b[1] & 1 ? 1 : -1) * b[2]; pos[k][1] += (b[1] & 2 ? 1 : -1) * b[3]; }
+        ropeStep = (ropeStep + 1) % 16;
+      } else {
+        if (frame % anim.frames) return;
+        const n = frame / anim.frames;
+        anim.sprites[face()].forEach((list, k) => { pics[k] = list[n % list.length]; });
+      }
+      draw();
+    } });
+  }
+
+  // objects and what flies
+  const things = $('jg-things'), NAMES_OB = ['', 'mine cart', 'mine cart', 'extra life', 'grease', 'termites', 'honey', 'blowpipe', 'shield', 'toffee', 'coconuts', 'mouse', 'dynamite', 'pineapple', 'rope', 'onion'];
+  const seenOb = new Set();
+  for (let k = 0; k < 40; k++) {
+    const a = 0xF880 + k * 6, num = M[a + 2], pic = M[a + 4], col = M[a + 5];
+    if (seenOb.has(num) || pic === 0x70) continue; seenOb.add(num);
+    things.appendChild(still(M, pic, `${NAMES_OB[num]} ${hex(pic)}`, 0x10, col));
+  }
+  things.appendChild(still(M, 0xBE, 'empty mine cart $BE', 0x10, 0x0A));
+  for (const [p, name] of [[0x9F, 'the stone'], [0xB7, 'the pea'], [0xBF, 'spear'], [0xC0, 'spear']]) things.appendChild(still(M, p, `${name} ${hex(p)}`, 0x10, 0x01));
+  const puff = document.createElement('figure'), pc = document.createElement('canvas'), pg = canvas(pc, 24, 21, 2), PUFF = [...M.subarray(0xAF1B, 0xAF1B + 21)];
+  const pcap = document.createElement('figcaption'); pcap.textContent = 'the puff, 20 frames'; puff.append(pc, pcap); things.appendChild(puff);
+  let pf = 0;
+  tickers.push({ box: $('things'), frame() { pf = (pf + 1) % (PUFF.length + 25); pg.clearRect(0, 0, 48, 42); if (pf < PUFF.length && PUFF[pf] !== 0x70) sprite(pg, M, PUFF[pf], 0, 0, 2, 0x10, 0x0E); } });
+
+  // the title logo, with its nine pictures swapped in as swap_title_sprites does
+  const L = M.slice(); L.set(M.subarray(0xF200, 0xF440), 0x5380);
+  const lg = canvas($('jg-logo'), 0xFE - 0x58 + 24 + 8, 21 + 8, 2);
+  for (let k = 0; k < 7; k++) sprite(lg, L, 0x50 + k, (M[0x83AF + k] - 0x58 + 4) * 2, 8, 2, 0x10, 0x0A);
+  const l9 = $('jg-logo9');
+  for (let k = 0; k < 9; k++) l9.appendChild(still(L, 0x4E + k, `${hex(0x4E + k)}${k < 2 ? ', never shown' : ''}`, 0x10, 0x0A));
+
+  // pictures nothing shows
+  const UNUSED = [[0xCD, 'no use found']];
+  const un = $('jg-unused');
+  for (const [p, why] of UNUSED) { un.appendChild(still(M, p, `${hex(p)} hi-res`, 0, 0x01)); un.appendChild(still(M, p, `${hex(p)} multicolour`, 0x10, 0x01)); }
+  $('jg-unused-cap').textContent = 'Each drawn both ways, since nothing says which it was meant to be.';
+
+  // the playfield's character set
+  const set = $('jg-set'), sg = canvas(set, 32 * 9, 8 * 9, 2), cols = [0, 1, 2].map((k) => PAL[M[0xF62E + 12 + k]]).concat(PAL[0]);
+  sg.fillStyle = '#16171b'; sg.fillRect(0, 0, set.width, set.height);
+  for (let i = 0; i < 256; i++) C64.drawGlyphMC(sg, M.subarray(0x4800, 0x5000), i, (i % 32) * 9 * 2, Math.floor(i / 32) * 9 * 2, 2, cols);
+
+  // everything moves while it is on the screen, at 50 frames a second
+  const visible = new Set();
+  const io = new IntersectionObserver((es) => { for (const e of es) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); });
+  for (const id of ['jack', 'cast', 'things']) io.observe($(id));
+  let last = performance.now(), acc = 0;
+  function tick(t) {
+    acc += Math.min(200, t - last); last = t;
+    while (acc >= FRAME_MS) { acc -= FRAME_MS; for (const k of tickers) if (visible.has(k.box)) k.frame(); }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+</script>

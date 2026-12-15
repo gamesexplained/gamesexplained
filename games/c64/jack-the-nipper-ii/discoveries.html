@@ -1,0 +1,176 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.jd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.jd-asm{color:var(--ink);font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:0}
+.jd-asm b{background:var(--hl);font-weight:500}
+.jd-asm i{font-style:normal;color:var(--ink-mute)}
+.jd-steps{margin:0;padding-left:1.3em}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">A death that costs nothing, a cheat that works only by accident, a sound effect nobody hears, and a father who never turns up.</p>
+</header>
+<main class="wrap">
+<section id="fires">
+  <p class="fig">01 · A free death</p>
+  <h2 class="t">Bug: Burning on a deadly floor costs no life</h2>
+  <p class="lede">Every way of dying in the game takes a life except one. When Jack burns on a deadly floor, such as the little flames just right of where he lands, he leaps up, falls, lies still, and is put back at his last checkpoint with all his lives.</p>
+  <div class="plate"><div class="jd-two">
+    <pre class="jd-asm"><i>; death_burn, a deadly floor: at frame 60</i>
+C4D1  lda #$00
+C4D3  sta death_type
+C4D6  sta $02F7
+C4D9  lda #$01
+C4DB  sta game_paused
+C4DE  sta restore_pending
+C4E1  rts</pre>
+    <pre class="jd-asm"><i>; death_bump, a deadly ceiling: at frame 70</i>
+C53D  lda #$00
+C53F  sta death_type
+C542  sta $02F7
+C545  lda #$01
+C547  sta game_paused
+C54A  sta restore_pending
+C54D  <b>jsr lose_life</b>
+C550  rts</pre></div>
+  <p class="cap">The ends of <code>death_burn</code> (<code>$C46C</code>) and <code>death_bump</code> (<code>$C4E2</code>). The other five deaths end like <code>death_bump</code>, with a call of <code>lose_life</code> (<code>$C79C</code>); this one leaves it out.</p></div>
+  <p>To see it on the <a href="play.html">Play</a> tab: start a game, let Jack land on the rock, then hold right. He walks off the edge, drops among the flames and burns. The panel still shows 9 lives afterwards. On the game's own code, from the start of play with that input alone, Jack burns 269 frames in, lies still until frame 356, and still has 9 lives. The deadly floors are characters <code>$90</code>, <code>$91</code> and <code>$9A</code> to <code>$9F</code>, which the game animates; a floor is harmless in the frames that show its flames down.</p>
+  <p>A burn gives him no protection afterwards either. Every other death sets <code>flash_timer</code> (<code>$04B7</code>) to 150 as it starts, and for those 150 frames Jack flashes and no creature can kill him. <code>deadly_floor</code> (<code>$BDB7</code>) does not set it, so after a burn Jack is put back at his checkpoint and can be caught at once.</p>
+</section>
+
+<section id="poke">
+  <p class="fig">02 · A cheat</p>
+  <h2 class="t">Secret: The invulnerability cheat works by accident</h2>
+  <p class="lede">A cheat for this game, POKE 49231,76: POKE 49232,87: POKE 49233,192, is meant to write a jump over the code that lets creatures kill Jack. In this release it lands in the middle of an instruction. It still protects him, though only after his first death that is not a burn, and only for a reason its author cannot have intended.</p>
+  <div class="plate"><div class="jd-two">
+    <pre class="jd-asm"><i>; creature_touch, as the game has it</i>
+C045  lda flash_timer
+C048  beq C057
+C04A  inc $D027      <i>; Jack's colour</i>
+C04D  dec flash_timer
+C050  bne C057
+C052  lda #$0A
+C054  sta $D027
+C057  lda on_rope     <i>; on to the creatures</i></pre>
+    <pre class="jd-asm"><i>; with the three POKEs at $C04F-$C051</i>
+C045  lda flash_timer
+C048  beq C057
+C04A  inc $D027
+C04D  <b>dec $4CB7</b>     <i>; a byte of a water character</i>
+C050  <b>sre $C0,X</b>     <i>; an undocumented opcode</i>
+C052  lda #$0A
+C054  sta $D027
+C057  lda on_rope</pre></div>
+  <p class="cap"><code>creature_touch</code> (<code>$C039</code>). The POKEs write <code>$4C $57 $C0</code>, JMP <code>$C057</code>, at <code>$C04F</code>, but there an instruction starts at <code>$C04D</code>, so the jump's first byte becomes the high byte of the DEC's address and the rest are read as an undocumented instruction.</p></div>
+  <p>After a death, <code>flash_timer</code> (<code>$04B7</code>) counts 150 frames down while Jack flashes, and no creature can kill him until it reaches 0. With the POKEs, the count is never decreased, so after the first death that sets it, it stays at 150 for the rest of the game, and creatures never kill him again. The flashing stops, because the colour is set back on every frame. Falls, water, mud and flames kill him as before. On the game's own code with the POKEs and 6,000 frames of play, the count stayed at 150 from the first such death to the end.</p>
+  <p>The decrease goes to <code>$4CB7</code> instead, which is the bottom row of character <code>$96</code>, part of the water. The game redraws the water's characters from its own copies as it animates them, so the damage seldom shows.</p>
+</section>
+
+<section id="tune24">
+  <p class="fig">03 · A silent sound effect</p>
+  <h2 class="t">Secret: A sound effect that nothing plays</h2>
+  <p class="lede">The table that turns the game's requests for sounds into tunes has an entry for request 1: tune 24. No routine asks for request 1, so this effect is never heard in the game.</p>
+  <div class="plate"><div id="jd-tune"></div>
+  <p class="cap">The game's own driver, as on <a href="how-it-works.html#sound">How it works</a>, playing tune 24, and tune 23 beside it, the sound of a creature exploding. Request numbers are written to <code>$04BC</code>: every store to it in the code is of 2 to 10, 21 or 23, or an object's number plus 7, from 8 to 22.</p></div>
+  <p>Tune 24 lasts 101 frames, about two seconds, and gives voice 3 the in-game tune's first order list, as the other effects from tune 15 up do. Request 1 ranks lowest of all, so if anything had asked for it, any other sound would have cut it off.</p>
+</section>
+
+<section id="dad">
+  <p class="fig">04 · What the manual promises</p>
+  <h2 class="t">Secret: The angry dad and the music key are not in this version</h2>
+  <p class="lede">The cassette's instructions warn that Jack's dad is after him, and that being caught ends the game with "the dreaded nappy rash". They also say that CTRL turns the music on and off. The Commodore 64 version has neither.</p>
+  <div class="plate"><p>None of the 26 kinds of creature (<a href="graphics.html#cast">Graphics</a>) follows Jack across the map: each one starts at its marker in the map and is dropped when it is far from the view. The game ends only in <code>game_over_check</code> (<code>$C344</code>), with no lives left, or at the way out. The main loop (<code>main_loop</code>, <code>$8B9F</code>) reads one column of the keyboard: the Commodore key for the pause and RUN/STOP to quit. No other key is read, and nothing turns the music off.</p>
+  <p class="cap">The instructions are one sheet for every version; the Commodore 64 has its own paragraph of controls, and the dad is in the story for all of them.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* jack-music */
+// createDriver for C64Sid (../../lib/sid.js): Ben Daglish's driver, the game's own code and data
+// ($E000-$F1FF, D.mem) run on the site's 6502. init(i) clears the machine, puts the driver back
+// as the listing has it and runs start_tune ($E000) with A the tune number D.list[i]; play() runs
+// music_play ($E003) once, as game_frame_band does each frame. Besides its own bytes the driver
+// uses zero page $4B-$50. tune_playing ($E006) is 0 once a tune has ended. The game never stops a
+// tune but by starting another, so stop() does what start_tune_body does first: it turns the
+// three voices' gates off.
+function createDriver(D, C64Cpu) {
+  'use strict';
+  const m = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], pending = [], pendingTimes = [], t0 = 0, bus = 0, env3 = 0, osc3 = 0, on = false;
+  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {
+    read(a) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : bus; } return 0; },
+    write(a, v) { if (a >= 0xD400 && a < 0xD800) { const r = a & 0x1F; if (r < 25) { sid[r] = v; writes.push(r, v); times.push(cpu.cycles - t0); } bus = v; } },
+  } });
+  return {
+    sid,
+    get writes() { return writes; }, get times() { return times; },
+    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
+    init(i) {
+      m.fill(0); m.set(D.mem, 0xE000);
+      writes = []; times = []; t0 = cpu.cycles;
+      cpu.call(0xE000, { a: D.list[i], x: 0, y: 0, d: 0 }, { maxSteps: 100000 });
+      pending = writes; pendingTimes = times; writes = []; times = []; on = true;
+    },
+    stop() {
+      writes = []; times = []; pending = []; pendingTimes = [];
+      for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); }
+      m[0xE006] = 0; on = false;
+    },
+    play() {
+      writes = pending; times = pendingTimes; pending = []; pendingTimes = [];
+      if (!on || !m[0xE006]) return;
+      t0 = cpu.cycles - (times.length ? times[times.length - 1] : 0);
+      cpu.call(0xE003, { d: 0 }, { maxSteps: 100000 });
+    },
+    playing() { return on && !!m[0xE006]; },
+  };
+}
+// end of jack-music
+</script>
+<script>
+'use strict';
+if (typeof C64 !== 'undefined' && typeof C64Sid !== 'undefined') C64.load('listing.json').then((D) => {
+  const list = [24, 23];
+  C64Sid.mount(document.getElementById('jd-tune'), { driver: createDriver, data: { mem: D.ram.slice(0xE000, 0xF200), list }, tunes: ['Tune 24: nothing asks for it', 'Tune 23: a creature explodes'], filter: '6581' });
+}).catch((e) => { console.error(e); });
+</script>
