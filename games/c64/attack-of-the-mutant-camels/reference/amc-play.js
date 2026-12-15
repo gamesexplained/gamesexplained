@@ -14,6 +14,9 @@
 //   sound     each frame's SID writes, in SLICES lists of [register, value, ...] by the part of the
 //             frame they came in, until the page takes them
 //   clock, frames, vic, colour, sid, M, P
+//   track     false while running to a frame that will not be drawn: the memory's changes are not
+//             followed then, which a page with keep would otherwise compare at every line. Set it
+//             true again two frames before the first frame to draw
 //
 // The clock. Nothing here runs 6502 code. The game paces itself with delay loops (the title's logo,
 // the explosion, the turn's sweep, the hyperwarp and the arrival), and the port names each delay's
@@ -60,7 +63,7 @@ globalThis.AmcPlay = (function () {
     const cia2 = [0x97, 0x3F];
     const cia1 = { pra: 0x7F, ddra: 0xFF, ddrb: 0 };
     const keys = new Set();
-    const S = { clock: 0, frames: 0, shown: null, sound: [], keys, joy: 0x1F, vic, colour, sid, M, yields: 0 };
+    const S = { clock: 0, frames: 0, shown: null, sound: [], keys, joy: 0x1F, vic, colour, sid, M, yields: 0, track: true };
     const bus = globalThis.C64Sid ? globalThis.C64Sid.engine().createBus('6581') : null;
     const coll = globalThis.C64Collide.create(vic, (a) => M[a & 0x3FFF], (i) => colour[i]);
     coll.at(0);
@@ -72,7 +75,7 @@ globalThis.AmcPlay = (function () {
     };
     const slices = () => Array.from({ length: SLICES }, () => []);
     let cur = begin(0), curSound = slices();
-    const moved = () => { if (vm) vm.at(S.clock, cur.writes, 0); };
+    const moved = () => { if (vm && S.track) vm.at(S.clock, cur.writes, 0); };
     const line = () => Math.floor((S.clock % FRAME) / LINE);
     const record = (a, v) => cur.writes.push([line(), S.clock % LINE + 1, a, v]);
     // CIA 1's port B: the keys in the rows port A selects pull their columns low, and so does the

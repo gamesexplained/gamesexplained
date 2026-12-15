@@ -9,8 +9,9 @@ from reading the code in the snapshot named in `orientation.md`.
 
 Llamasoft's cassette, as the Ultimate Tape Archive keeps it (item 8843): two
 files in the KERNAL's own tape format, CAMELS (a BASIC boot program,
-$0801-$0855) and AMC (the game, $1000-$38BF, 10,432 bytes). HesWare's
-cassette (item 16261) holds the same AMC byte for byte. The title screen
+$0801-$0855) and AMC (the game, $1000-$38BF, 10,432 bytes). A second
+Llamasoft cassette in the same archive (item 16261, its inlay and tape label
+Llamasoft's) holds the same AMC byte for byte. The title screen
 calls the game ADVANCE OF THE MEGACAMELS (title_options_text, $2C4F) on both
 tapes; a disk copy in the TOSEC set has those 27 bytes replaced with ATTACK
 OF THE MUTANT CAMELS and is otherwise the same program.
@@ -58,8 +59,10 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
   read_stick_move_ship, fire_button, title_fire_check. Port 1 shares its
   lines with the keyboard's columns, and the KERNAL's scan leaves row 7
   selected ($DC00 = $7F), so the keys of row 7 act as the stick: *live*,
-  1 moves the ship up, ← down, and SPACE starts the game from the title.
-  CTRL and 2 are left and right by the same wiring.
+  1 moves the ship up, ← down, CTRL left and 2 right, and SPACE fires and
+  starts the game from the title (work/scripts/row7_keys.py: from the
+  sector 1 snapshot, 2 turned the ship right, CTRL back left, 1 and ←
+  moved it up and down, SPACE launched a bullet).
 - The title reads the KERNAL's last key $C5: F1 (4) toggles one or two
   players, F3 (5) the starting sector, F5 (6) collisions with camels
   (title_keys). Each waits for the key to be let go (wait_key_release).
@@ -101,7 +104,34 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
   3 or sprite 4 and none of the camel's other sprites ($0A or $12 once
   masked with $7A, move_bullet). The sample is a read of $D01E once in 32
   passes (sample_collisions), so it gathers everything that touched in
-  between.
+  between: a bullet that touched both halves, or a leg, in those passes
+  does not count.
+- The camel's halves: colour_and_place_camel puts the front (sprites 4 and
+  6) at camel_x times two and the back (3 and 5) at camel_x less $17 times
+  two, with SBC and no SEC. The carry is the one ASL left: clear for
+  camel_x below 128, so the back is 24 steps (48 pixels) behind and the two
+  halves meet; set from 128, so it is 23 steps behind and the halves
+  overlap by 2 pixels. The rump's last column and the head's first are
+  filled in rows 9 to 20 ($C0 and $C1, and the walking and broken heads), and
+  the legs' in rows 0 to 2, so from camel_x 128 the camel's own sprites
+  touch (3 with 4, 5 with 6) and every sample holds $78. No sample can then
+  be $0A or $12: a camel whose camel_x is 128 or more (its front half's left
+  edge at X 256 or more, the right-hand 88 pixels of the screen) takes no
+  hits. The manual's "LIMITATIONS OF YOUR CANNON" (instruction sheet, page
+  2) says shots from too far away may glance off and shots from too close
+  may be deflected round; the code has no test of distance, and this is
+  where both happen: the ship facing right waits at the left of the screen
+  (place_by_speed, $0A plus its speed), so a camel on the right is far away,
+  and facing left it waits at the right ($A0 less its speed), so a camel on
+  the right is close. *Live*, below. The same happens at the left edge:
+  for camel_x 0 to 19 the back half is at X 464 to 502, and its last
+  pixels wrap round the line's end (X 504 is X 0 again) onto the front's
+  first 8; for camel_x 20 to 23 it is at X 504 to 510, which the chip never
+  draws, so the camel shows without its back half. Computed from the shapes
+  for every camel_x and pose: the halves touch for 0 to 19 and 128 to 191.
+- The rate of fire: one bullet at a time (fire_if_ready fires only when
+  bullet_direction is 0), and a bullet ends at the screen's edge or on a
+  counted hit, so a nearer camel is hit more often, as the manual says.
 - The bullet's call into read_collision_sample lands on the high byte of a
   JMP ($24E6), so the processor runs two instructions made of the jumps'
   bytes (ORA $7E4C,Y and AND #$EA) before the real code: *live*, the code
@@ -110,7 +140,7 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
   fire. Whether it may depends on the KERNAL clock's lowest byte $A2:
   bolt_chance fires when $A2 is below 2 in a signed comparison, that is
   for $A2 at 0, 1 and $82-$FF, 128 of every 256 interrupts, about two
-  seconds on and two off. A bolt homes on the ship a line every $52
+  seconds on and two off. *Live*, below. A bolt homes on the ship a line every $52
   steps (homing_delays); every $58-th bolt (nasty_counts) is a nasty one
   ($55 = $FF), which homes every step and destroys the ship at once.
   The ship has four shields ($61); each normal bolt takes one and
@@ -143,10 +173,14 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
   over replaces LLAMA with that game's score, even 0000000. *Live*.
 - Sector speeds: set_sector_speeds loads, by sector 1 to 31, the march's
   delay, the bolts' delay, the homing delay, the hyperwarp's rocket delay
-  and the count of bolts to a nasty one. The tables do not only get
-  harder: march delays go 80, 70, 60, 50 for sectors 1 to 4 and back to 80
-  at sector 5; sector 22 makes every bolt nasty, and sectors 23 and 24
-  go back to one in three.
+  and the count of bolts to a nasty one, each table read at its base plus
+  the sector (entry 0 unused). The tables do not only get harder: march
+  delays go $80, $70, $60, $50 (128, 112, 96, 80) for sectors 1 to 4 and
+  back to $80 at sector 5, and bolt delays 16, 14, 12, 10 and back to 16;
+  homing goes from every third move to every second at sector 5, to every
+  move at 9, and back to every third at 13; sector 22 makes every bolt
+  nasty, and sectors 23 and 24 go back to one in three. These are the five
+  things the instruction sheet says a skill level may change.
 - Debris after a death: the pieces' lines share $45 with the interrupt's
   countdown (fly_debris), which the interrupt moves on too; the death ends
   when its step count $20 runs out (count_debris_steps).
@@ -167,9 +201,12 @@ The KERNAL, BASIC and the chips stay banked in all game ($01 = $37).
 
 Every sound is written straight to the SID by the routine that makes it;
 there is no music and no sound driver. Voice 1 carries the engine
-($19 high byte), the bullet's falling noise and the camel's destruction;
-voice 2 the bolts, a shield hit and the hyperwarp's exit; voice 3 the
-footsteps and a hit.
+(switch_engine_sound, steer_ship), the bullet's falling noise
+(bullet_sound_step), the camel's destruction (camel_destroyed_step, with
+voice 3), the turn's sweeps (show_whose_turn) and the penetration;
+voice 2 the bolts (bolt_sound_step, nasty_bolt_sound), the footsteps
+(footstep_sound), a shield hit (flash_background) and the hyperwarp's
+exit; voice 3 the hits (hit_sound).
 
 ## The listing's error rate
 
@@ -184,6 +221,22 @@ All four were corrected, with the two comments that shared the third
 belief ($22C8, $22D0). The rate is 6.7 %, 95 % interval 2.6 % to 15.9 %
 (Wilson); the checker may have missed some. The sample is over the mark
 of 2 in 60, and an audit of every comment is recommended.
+
+## The Play tab's port
+
+- The port (reference/amc-core.js, amc-g1-ship.js, amc-g2-camels.js,
+  amc-g3-game.js) is held against the game's own code on the kit's C64 by
+  test_play.js, in lockstep at every pass of the main loop: two sessions of
+  6,000 frames each (one player and two), 115,117 and 106,206 passes
+  identical, with deaths, the pause, sector clears, hyperwarps, the camels
+  getting through, game over and the title again.
+- Its copy of the KERNAL's interrupt code (AmcCore.kernal: the clock, the
+  keyboard scan) is held against the ROM's own code (kernal-901227-03.bin,
+  run at test time, not committed) by test_kernal.js: 6,000 frames with
+  random keys and stick, every stop, interrupt and memory compare identical.
+- The page's clock: the costs fitted to the game's cycles (test_play.js
+  --cost) keep the pace within 0.1 % on the title, in play, in a death and
+  in the hyperwarp, on a session they were not fitted on.
 
 ## Live tests
 
@@ -207,6 +260,24 @@ snapshot, 15 December 2026:
   and down.
 - Rates: 14,443 passes, 598 interrupts and 36 calls of tick_animation in
   500 frames of sector 1.
+- Range (work/scripts/walk_away.py, input only): from the sector 1
+  snapshot, the ship turned right at line 150, flew until camel 1 was 30
+  steps past the screen's right edge and held fire alone, stopping at the
+  left of the screen. Over 600 frames the camel stood at camel_x 96 to 191:
+  17 hits counted while it was below 128, none from 128 to 191, though the
+  bullet was on the camel's top half in 84 of those frames' samples. One
+  exception shows in the port: a hit can count in the instant a camel comes
+  into view, when its sprites are switched on at their last places before
+  colour_and_place_camel moves them (frame 575 of the replay "fight"). Flying
+  left (rightside.py), 142 of the 146 frames with the camel at 128 or more
+  held $78 in the sample. The port, in the same kind of play, counted none of
+  about 1,000 touches at 128 or more (work/scripts/park_port.js).
+- Bolt spells (work/scripts/bolt_clock.py 3000 4800, input only): from the
+  sector 1 snapshot, flying right until a camel was in view and holding
+  fire alone while one was, 4,800 frames. All 14 bolts started with $A2 in
+  0-1 or $82-$FF, six of them at $82 or $83, the first interrupts of a
+  spell. Of the 338 frames with a camel in view and no bolt flying, 326 had
+  $A2 in $02-$81.
 - Code map: every instruction the sessions ran, recorded in codemap.json;
   what never ran is the leftover code named as such in the listing,
   box_step_right (start_life always sets the ship facing left first), and

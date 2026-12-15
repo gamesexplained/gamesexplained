@@ -10,7 +10,8 @@ https://archive.org/details/uta_Attack_of_the_Mutant_Camels_1983_Llamasoft_8843,
 `Attack_of_the_Mutant_Camels.tap` (503,304 bytes, SHA-256
 `198279b92d716f025d717ae729d25f5d9e2ae84e61510e3f3f756dab1250a827`), kept as
 `work/amc.tap`. Two files in the KERNAL's own format, CAMELS and AMC
-(`media.json`). The original release, no trainer. HesWare's tape
+(`media.json`). The original release, no trainer. A second Llamasoft tape in the
+same archive
 (https://archive.org/details/uta_Attack_of_the_Mutant_Camels_1983_Llamasoft_16261)
 holds the same AMC.
 
