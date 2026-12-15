@@ -19,7 +19,9 @@ would replace, or fewer bytes tracked or explained by the ledger, is not
 written: it says what would be lost. A session restarted on another snapshot
 than the listing's rebuilds from the file and that snapshot, and where their
 bytes differ it holds less than the file did (#562). A label renamed or a
-comment reworded loses nothing; deleting work on purpose needs --force.
+comment reworded loses nothing; deleting work on purpose needs --force. The export lists each
+comment whose words it changes, since a session seeded before symbols.json was corrected by hand
+puts its older words back without losing a count.
 
 A comment that names a routine or table by an automatic name the address
 no longer has (s_10B4, renamed show_bonus since) is printed after the
@@ -352,6 +354,22 @@ def losses(path, out, reg):
             + [f"  {x}" for x in gone[:8]] + ([f"  and {len(gone) - 8} more"] if len(gone) > 8 else []))
 
 
+def reworded(path, out):
+    """The comments whose words this export changes in the symbols.json at path, as (address, type,
+    the file's text, the export's text). A comment changed in the session belongs in the list; one
+    nobody changed there is the session's older text put back over an edit made to the file after
+    the session was seeded (a correction written straight into symbols.json), which the counts in
+    losses() cannot see."""
+    if not os.path.isfile(path):
+        return []
+    try:
+        old = {(x["address"], x["type"]): x["text"] for x in json.load(open(path))["comments"]}
+    except (ValueError, KeyError):
+        return []
+    return [(x["address"], x["type"], old[(x["address"], x["type"])], x["text"]) for x in out["comments"]
+            if (x["address"], x["type"]) in old and old[(x["address"], x["type"])] != x["text"]]
+
+
 def old_names(syms, comments):
     """[(old, new, comment address)]: an automatic name in a comment's text, such as s_10B4, where the
     export names that address otherwise, such as show_bonus. A reader finds no label by the old name."""
@@ -528,6 +546,7 @@ def main():
     })
     path = os.path.join(gdir, "symbols.json")
     lost = losses(path, out, reg)
+    changed = reworded(path, out)
     if lost and "--force" not in argv:
         sys.exit(f"{path} not written: this export holds less than the file it would replace.\n  " + "\n".join(lost)
                  + "\nThe session holds older or other work than the file: most often it was started on another "
@@ -539,6 +558,15 @@ def main():
         json.dump(out, f, indent=1)
     users = sum(1 for s in syms if s['kind'] == 'user')
     print(f"wrote {path}: {len(blocks)} blocks, {len(syms)} symbols ({users} user), {len(comments)} comments")
+    if changed:
+        print(f"{len(changed)} comment(s) now read differently from the file this replaced:")
+        for a, kind, was, now in changed[:8]:
+            print(f"  ${a:04X} {kind}: was \"{was[:70]}\"\n{' ' * (8 + len(kind))}now \"{now[:70]}\"")
+        if len(changed) > 8:
+            print(f"  and {len(changed) - 8} more")
+        print("Each one you changed in the session is meant. One you did not is the session's older text written "
+              "over a correction made to symbols.json since the session was seeded: restore the file (git checkout "
+              "-- symbols.json), seed the session with symbols_import.py, and export again.")
     if not users and not comments and from_hint(gdir, argv):
         print("no user label and no comment in it. " + from_hint(gdir, argv))
     for a, name in ported:

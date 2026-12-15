@@ -44,8 +44,8 @@ Sources:
   in-game tune (above). Only the title keys reach a later level.
 - `$6499` was meant to write the `CBM80` reset signature but reads instead
   of writing (`$64A8` is `LDA` where the Gremlin release has `STA`).
-- `ALL` carries an older build of `TOP` at `$9600`-`$9FFF` and a
-  disassembler at `$7800`-`$84FF`, left over from development.
+- `ALL` carries an older build of `TOP` at $9600-$9FFF and a
+  disassembler at $7800-$84FF, left over from development.
 - The music data at `$8500`-`$90B2` holds two tunes: the death tune
   (`$8500`-`$886B`) and the title tune (`$8900`-`$90B2`), whose melody and
   bass the unused in-game player also plays. What lies past each tune's
@@ -53,7 +53,7 @@ Sources:
 
 ## Open questions
 
-- What the walker is meant to be: its frames bend and stretch along
-  `walker_path`.
-- What the sprite frames no code shows were drawn for: a snail, a bench,
-  a walking man (`$C9`-`$CD`) and a 100 points sign (`$ED`-`$F2`).
+- What the sprite frames no code shows were drawn for: a snail
+  (`$C9`-`$CA`), a man with a handcart (`$CB`-`$CD`) and a coin turning
+  into a 100 points sign (`$ED`-`$F2`). The walker is the ferret
+  (Gremlin's advert, 1984: "starving ferret").

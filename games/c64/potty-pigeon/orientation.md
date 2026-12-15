@@ -26,8 +26,12 @@ British release of 1984. The directory holds four programs:
 To tell the release's own changes from the game, the same memory was
 compared with a crack of the Gremlin release ("cr ABC", archive.org item
 `Potty_Pigeon_1984_Gremlin_Graphics_cr_ABC`) at the title screen. The two
-agree except at the places listed under "The Cosmi changes", below. That
-crack was used for this comparison only.
+agree except at the places listed under "The Cosmi changes", below, and
+one byte of the character set: `$0DF2`, row 2 of character `$BE`, a tile
+of the house at map columns 221-231, is `$AB` here and `$6A` in the crack.
+Every other row of that tile is `$6A`. Which copy changed it is not known,
+since the crack is not Gremlin's own disk. That crack was used for these
+comparisons only.
 
 ## From power-on to play
 
@@ -92,7 +96,8 @@ Found by comparing the two releases' memory, and confirmed live:
   bytes in front of `$9C75`, so the intended call was probably
   `JSR $9C72`. As released, `$CF29` never runs: with the pigeon held over
   a twig for 40 passes it never picks it up, and with the two bytes at
-  `$C001` changed to `$72 $9C` it picks it up within 4 passes.
+  `$C001` changed to `$72 $9C` it picks it up within 4 passes. The crack
+  of the Gremlin release, unchanged, picks it up too.
 - `$64A8` reads `LDA $8003,X` where the Gremlin release has
   `STA $8003,X`, so the reset trap's `CBM80` signature is never written.
 - `$9FF2`-`$9FFF` holds the text `N:DEMO DISK,64` where the Gremlin

@@ -1,0 +1,282 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.pp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pp-out{font-size:15px;color:var(--ink-soft);min-height:1.6em;margin:12px 0 0}
+.pp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.pp-card{margin:0;background:var(--surface-2);border-radius:8px;padding:12px}
+.pp-card.pp-wide{grid-column:span 2}
+.pp-card canvas,.pp-sheet canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto;margin:0 0 8px}
+.pp-card figcaption,.pp-sheet figcaption{font-size:13px;line-height:1.45;color:var(--ink-mute)}
+.pp-card figcaption b{display:block;color:var(--ink);font-size:14px}
+.pp-sheet{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-end}
+.pp-sheet figure{margin:0}
+#pp-chars{display:block;width:100%;height:auto;image-rendering:pixelated}
+@media (max-width:520px){.pp-card.pp-wide{grid-column:auto}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every moving thing in the game is a sprite. Code steps each animation at its own pace, and 15 of the pictures in memory never appear: a snail, a man with a handcart and a 100 points sign among them.</p>
+</header>
+<main class="wrap">
+
+<section id="sprites">
+  <p class="fig">01 · Everything that moves</p>
+  <h2 class="t">Each animation steps at its own pace, from every fifth frame for the pigeon to every frame for a propeller</h2>
+  <div class="plate">
+    <div class="pp-row" style="margin:0 0 14px"><button type="button" id="pp-pause" aria-pressed="false">Pause</button></div>
+    <div class="pp-cards" id="pp-cards"></div>
+    <p class="cap">The sprite pictures from <code>$2000</code> to <code>$3FFF</code>, 64 bytes each, in their colours of play, stepped at the game's own speeds. The routines are named under each picture.</p>
+  </div>
+  <p>All sprites are multicolour. Each sprite has one colour of its own, and every sprite shares white and black, so the pigeon is yellow, the rival orange, the sparrows red and the cat brown. The pigeon's frames run downward through memory: <code>animate_pigeon</code> counts its sprite pointer down by one at each step and puts it back at the top of the loop. A turn runs the other way, a pointer count upward, until it meets the next loop. The rival pigeon uses the same 24 frames and the same turns, a little slower.</p>
+  <p>The cat and the ferret read tables. The cat walks until it is near the middle of the screen, and then takes its leap from <code>cat_leap</code>: 52 steps of an X move and a Y move, one a frame. The ferret follows <code>walker_path</code> for ever: 24 steps of an X move, a Y move and a picture, one every second frame. Four steps lift it 16 lines as it rears up, and four more bring it back down.</p>
+</section>
+
+<section id="stills">
+  <p class="fig">02 · Pictures that never change</p>
+  <h2 class="t">Clouds, balloons, hills and the title's letters move, but each has only one picture</h2>
+  <div class="plate">
+    <div class="pp-sheet" id="pp-stills"></div>
+    <p class="cap">The sprites the game moves without animating them, in their colours. The hills are drawn at double size in play.</p>
+  </div>
+  <p>The two clouds and the hills are two sprites and four sprites side by side. The hills sit behind the trees in band 2 of the screen (<a href="how-it-works.html#frame">How it works</a>), and <code>set_scenery_sprites</code> changes the set at level 5. The title screen spells POTTY PIGEON with six sprites, PO, TT, Y, PI, GE and ON, in cyan and yellow, and puts the sun in its sky. The GAME OVER screen shows the gravestone and the moon.</p>
+</section>
+
+<section id="unused">
+  <p class="fig">03 · Pictures that never appear</p>
+  <h2 class="t">A snail, a man with a handcart, another cat and a 100 points sign wait in memory, and the game never shows them</h2>
+  <div class="plate">
+    <div class="pp-cards" id="pp-unused-moving"></div>
+    <div class="pp-sheet" id="pp-unused" style="margin-top:16px"></div>
+    <p class="cap">Every frame that no instruction or table of the game ever puts in a sprite pointer. They have no colour and no pace of their own, so they are drawn here in the cat's brown and the coin in yellow, and they move at the pace of the cat's walk and of its 50 points sign. The Pause button above stops them too.</p>
+  </div>
+  <p>The handcart (<code data-nolink>$CB</code>) and the man (<code data-nolink>$CC</code> and <code data-nolink>$CD</code>) fit together side by side: the white handles in the man's two frames run back to the cart. What any of these were drawn for is not known. The 100 points sign turns from a coin into the number, as the car's 20 points and the cat's 50 do. One instruction names it: <code>dropping_hits_rival</code> loads <code data-nolink>$ED</code>, its first frame, and loads over it at once, so it never reaches a sprite (<a href="discoveries.html#unused">Discoveries</a>).</p>
+</section>
+
+<section id="charset">
+  <p class="fig">04 · The character set</p>
+  <h2 class="t">One character set draws the panel, the landscape and the road, and its last character holds code</h2>
+  <div class="plate">
+    <canvas id="pp-chars" aria-label="The 256 characters of the character set at $0800, in the colours of the landscape"></canvas>
+    <p class="pp-out" id="pp-char-out" aria-live="polite">Point at a character to see its number.</p>
+    <p class="cap">The 256 characters at <code>$0800</code>: the letters and digits in white, as the panel shows them, and the rest in the landscape's multicolour, the screen's blue with black, light blue and green.</p>
+  </div>
+  <p>Characters <code data-nolink>$01</code> to <code data-nolink>$1A</code> are the letters and <code data-nolink>$30</code> to <code data-nolink>$39</code> the digits, for the panel and the messages, in a slanted hand: the I leans like a backslash and the T looks like a 7. Characters <code data-nolink>$3A</code> to <code data-nolink>$C4</code> are the tiles of the landscape and the road, with the nest, a twig and the shop signs. Then come the time bar's pieces, the GAME OVER screen's drops and the title's picture.</p>
+  <p>Two characters hold more than a picture. The first byte of character <code data-nolink>$00</code> is the pause flag that Cosmi added: 1 while the game runs and 0 while it is paused. The last four bytes of character <code data-nolink>$FF</code> are code and a variable: <code>irq_later_band</code>, the jump into every band of the play interrupt after the first, and <code>irq_band</code>, the number of the next band. Neither character is ever on the screen.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const PAL = C64.PAL, hex = (n) => '$' + n.toString(16).toUpperCase().padStart(2, '0');
+  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  C64.load('listing.json').then((D) => {
+    const ram = D.ram;
+    // Sprite frame f (bank 0: f * 64) at (x, y) in game pixels, multicolour with $D025 white (the
+    // title screen's yellow where mc1 says) and $D026 black
+    function put(ctx, s, f, x, y, colour, wide, mc1 = 1) {
+      C64.drawSpriteMC(ctx, ram.subarray(f * 64, f * 64 + 63), Math.round(x) * s, Math.round(y) * s, s,
+        PAL[colour], PAL[mc1], PAL[0], wide ? 2 : 1, wide ? 2 : 1);
+    }
+    // A run of frames, each held n frames of the game: [[frame, n], ...] -> the frame at time t
+    const held = (steps) => {
+      const total = steps.reduce((a, [, n]) => a + n, 0);
+      return (t) => { let k = t % total; for (const [f, n] of steps) { if (k < n) return f; k -= n; } return steps[0][0]; };
+    };
+    const each = (frames, n) => frames.map((f) => [f, n]);
+    const down = (a, b) => { const r = []; for (let f = a; f >= b; f--) r.push(f); return r; };
+    const up = (a, b) => { const r = []; for (let f = a; f <= b; f++) r.push(f); return r; };
+
+    // The pigeon: animate_pigeon, a step every fifth frame. Facing the screen $85 down to $80; the
+    // turn right $86 up to $89, then $8E down to $89; back to the front $88 down to $85; the turn
+    // left $8F up to $92, then $97 down to $92; back to the front $91 down to $8F, then $80.
+    const PIGEON = [].concat(down(0x85, 0x80), down(0x85, 0x80), up(0x86, 0x89),
+      down(0x8E, 0x89), down(0x8E, 0x89), down(0x8E, 0x89), down(0x88, 0x85),
+      down(0x84, 0x80), down(0x85, 0x80), up(0x8F, 0x92),
+      down(0x97, 0x92), down(0x97, 0x92), down(0x97, 0x92), [0x91, 0x90, 0x8F, 0x80]);
+    const pigeon = held(each(PIGEON, 5)), rival = held(each(PIGEON, 7));
+    // The sparrow: step_bird, a wing step every eleventh call; hit, update_hit_things counts it
+    // from $D6 to $DB, a step every eighth frame, and it is a flying bird ($C8) again
+    const bird = held([].concat(each([0xC6, 0xC7, 0xC8, 0xC6, 0xC7, 0xC8, 0xC6, 0xC7, 0xC8], 11), [[0xD6, 1]], each(up(0xD7, 0xDB), 8)));
+    // The planes: move_cars steps the propeller every frame
+    const propL = held(each([0x9D, 0x9E, 0x9F], 1)), propR = held(each([0x99, 0x9A, 0x9B], 1));
+    // The cars: crash_cars, a step every eighth frame; then the 20 points, $F5 $F3 $F4, for 120 frames
+    const crash = (car, steps) => held([[car, 60]].concat(steps.map((p) => [p, 8]), each([].concat(...Array(5).fill([0xF5, 0xF3, 0xF4])), 8)));
+    const carL = crash([0xA7, 0xA6], [[0xE3, 0xE4], [0xE5, 0xE6], [0xE1, 0xE2]]);
+    const carR = crash([0xA4, 0xA5], [[0xDD, 0xDE], [0xDF, 0xE0], [0xE1, 0xE2]]);
+    // The cat hit: update_hit_things, $E7 to $EC a step every eighth frame, then walking again
+    const catHit = held([].concat(each(up(0xE7, 0xEC), 8), each([0xBA, 0xBB, 0xBC], 7)));
+    // The cat's leap: cat_leap from $1F40, an X step added and a Y step taken away, 52 steps
+    const LEAP = []; for (let i = 0; i < 52; i++) LEAP.push([ram[0x1F40 + 2 * i], (ram[0x1F41 + 2 * i] << 24) >> 24]);
+    // The ferret: walker_path, 24 steps of an X step taken away, a Y step taken away and a frame
+    const PATH = []; for (let i = 0; i < 0x47; i += 3) PATH.push([ram[0x1FAE + i], (ram[0x1FAF + i] << 24) >> 24, ram[0x1FB0 + i]]);
+
+    const CARDS = [
+      { name: 'The pigeon', note: 'turns to face the way it flies; $80-$97, a step every 5th frame: animate_pigeon', w: 24, h: 21, s: 4,
+        draw: (c, t) => put(c, 4, pigeon(t), 0, 0, 7) },
+      { name: 'The rival pigeon', note: 'rises and falls toward the pigeon’s height; the same frames, a step every 7th frame: move_rival', w: 24, h: 21, s: 4,
+        draw: (c, t) => put(c, 4, rival(t), 0, 0, 8) },
+      { name: 'A sparrow, and a sparrow hit', note: 'falls when the pigeon flies into it; $C6-$C8 every 11th frame: step_bird; $D6-$DB every 8th: update_hit_things', w: 24, h: 21, s: 4,
+        draw: (c, t) => put(c, 4, bird(t), 0, 0, 2) },
+      { name: 'The planes', note: 'kill the pigeon; tails $9C and $98, noses $9D-$9F and $99-$9B, a frame each: move_cars', w: 48, h: 46, s: 3,
+        draw: (c, t) => { put(c, 3, propL(t), 0, 0, 14); put(c, 3, 0x9C, 24, 0, 14); put(c, 3, 0x98, 0, 25, 14); put(c, 3, propR(t), 24, 25, 14); } },
+      { name: 'The cat', note: 'walks, then leaps at one place on the screen; $BA-$BC every 7th frame, then $BD along cat_leap, a step a frame: move_cat', w: 176, h: 52, s: 2, wide: true,
+        draw: (c, t) => {
+          const k = t % 110, base = 52 - 21;
+          if (k < 28) { put(c, 2, 0xBA + Math.floor(k / 7) % 3, 2 * k, base, 9); return; }
+          let x = 56, y = base; const n = Math.min(k - 28, 52);
+          for (let i = 0; i < n; i++) { x += LEAP[i][0]; y -= LEAP[i][1]; }
+          put(c, 2, n < 52 ? 0xBD : 0xBC, x, y, 9);
+        } },
+      { name: 'The cat, hit', note: 'a dropping knocks it over for 50 points; $E7-$EC every 8th frame: update_hit_things', w: 24, h: 21, s: 4,
+        draw: (c, t) => put(c, 4, catHit(t), 0, 0, 9) },
+      { name: 'The ferret', note: 'rears up 16 lines as it goes; $B0-$B8 from walker_path, a step every 2nd frame: move_walker', w: 176, h: 40, s: 2, wide: true,
+        draw: (c, t) => {
+          const k = Math.floor(t / 2) % 72;   // three times round the path, then back to the right
+          let x = 150, y = 40 - 21, f = PATH[0][2];
+          for (let i = 0; i <= k; i++) { const [dx, dy, fr] = PATH[i % PATH.length]; x -= dx; y -= dy; f = fr; }
+          put(c, 2, f, x, y, 2);
+        } },
+      { name: 'The left car crashing', note: 'a dropping crashes it for 20 points; $A7 $A6, then $E3-$E6 and $E1 $E2 every 8th frame: crash_cars', w: 96, h: 42, s: 2, wide: true,
+        draw: (c, t) => { const [a, b] = [].concat(carL(t)); put(c, 2, a, 0, 0, 4, true); if (b !== undefined) put(c, 2, b, 48, 0, 4, true); } },
+      { name: 'The right car crashing', note: 'the same from the other side; $A4 $A5, then $DD-$E0 and $E1 $E2 every 8th frame: crash_cars', w: 96, h: 42, s: 2, wide: true,
+        draw: (c, t) => { const [a, b] = [].concat(carR(t)); put(c, 2, a, 0, 0, 4, true); if (b !== undefined) put(c, 2, b, 48, 0, 4, true); } },
+      { name: 'A dropping', note: 'the pigeon’s only weapon; $B9 falling 4 lines a step, then the splat $CE-$D4, on four frames in five: update_dropping', w: 24, h: 110, s: 2,
+        draw: (c, t) => {
+          let k = t % 160, steps = 0; for (let i = 0; i < k; i++) if (i % 5 !== 4) steps++;
+          if (steps < 22) put(c, 2, 0xB9, 0, steps * 4, 2);
+          else if (steps < 29) put(c, 2, 0xCE + steps - 22, 0, 88, 2);
+        } },
+    ];
+
+    // The pictures no code shows, moved at the pace of their nearest kin: the cat's walk (every 7th
+    // frame) for the snail and the man, the cat's 50 points (every 8th) for the coin
+    const UNUSED_CARDS = [
+      { name: 'A snail', note: '$C9 $CA, moved every 7th frame here', w: 24, h: 21, s: 4,
+        draw: (c, t) => put(c, 4, held(each([0xC9, 0xCA], 7))(t), 0, 0, 9) },
+      { name: 'A man pushing a handcart', note: '$CB with $CC $CD, moved every 7th frame here', w: 48, h: 21, s: 4, wide: true,
+        draw: (c, t) => { put(c, 4, 0xCB, 0, 0, 9); put(c, 4, held(each([0xCC, 0xCD], 7))(t), 24, 0, 9); } },
+      { name: 'A coin turning into 100', note: '$ED-$F2, moved every 8th frame here', w: 24, h: 21, s: 4,
+        draw: (c, t) => put(c, 4, held(each(up(0xED, 0xF1), 8).concat([[0xF2, 40]]))(t), 0, 0, 7) },
+    ];
+    const live = [];
+    function addCards(box, cards) {
+    for (const C of cards) {
+      const card = document.createElement('figure'); card.className = 'pp-card' + (C.wide ? ' pp-wide' : '');
+      const cv = document.createElement('canvas'), ctx = C64.canvas(cv, C.w * C.s, C.h * C.s);
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', C.name + ', animated: ' + C.note);
+      const cap = document.createElement('figcaption');
+      cap.innerHTML = '<b></b><span></span>'; cap.firstChild.textContent = C.name; cap.lastChild.textContent = C.note;
+      card.append(cv, cap); box.appendChild(card);
+      live.push((t) => { ctx.fillStyle = PAL[6]; ctx.fillRect(0, 0, cv.width, cv.height); C.draw(ctx, t); });
+    }
+    }
+    addCards($('pp-cards'), CARDS);
+    addCards($('pp-unused-moving'), UNUSED_CARDS);
+    let t = 0, last = 0, on = !reduced;
+    const pause = $('pp-pause');
+    const paint = () => live.forEach((f) => f(Math.floor(t)));
+    function tick(ms) {
+      if (!on) return;
+      if (last) t += Math.min(0.2, (ms - last) / 1000) * 50.125;
+      last = ms; paint(); requestAnimationFrame(tick);
+    }
+    pause.setAttribute('aria-pressed', String(!on)); pause.textContent = on ? 'Pause' : 'Play';
+    pause.addEventListener('click', () => {
+      on = !on; last = 0; pause.setAttribute('aria-pressed', String(!on)); pause.textContent = on ? 'Pause' : 'Play';
+      if (on) requestAnimationFrame(tick);
+    });
+    paint(); if (on) requestAnimationFrame(tick);
+
+    // Sheets of still pictures: [frames side by side, colour, label, double size, $D025]
+    function sheet(el, items) {
+      for (const [frames, colour, label, wide, mc1] of items) {
+        const fig = document.createElement('figure'), cv = document.createElement('canvas');
+        const s = wide ? 1 : 2, w = wide ? 2 : 1, ctx = C64.canvas(cv, frames.length * 24 * s * w, 21 * s * w);
+        ctx.fillStyle = PAL[6]; ctx.fillRect(0, 0, cv.width, cv.height);
+        frames.forEach((f, i) => put(ctx, s, f, i * 24 * w, 0, colour, wide, mc1));
+        cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', label);
+        const cap = document.createElement('figcaption'); cap.textContent = label + ' (' + frames.map(hex).join(' ') + ')';
+        fig.append(cv, cap); el.appendChild(fig);
+      }
+    }
+    sheet($('pp-stills'), [
+      [[0xA0, 0xA1], 14, 'A cloud'], [[0xA2, 0xA3], 14, 'Another cloud'], [[0xC5], 14, 'A balloon'],
+      [[0xD5], 2, 'The twig the pigeon carries'],
+      [[0xA8, 0xA9, 0xAA, 0xAB], 13, 'Hills, levels 0 to 4', true], [[0xAC, 0xAD, 0xAE, 0xAF], 13, 'Hills, levels 5 to 9', true],
+      [[0xBF, 0xC0, 0xC1], 3, 'The title: POTTY', false, 7], [[0xC2, 0xC3, 0xC4], 3, 'The title: PIGEON', false, 7],
+      [[0xF7], 2, 'The title’s sun', false, 7], [[0xF6], 12, 'The gravestone'], [[0xF8], 11, 'The moon'],
+    ]);
+    sheet($('pp-unused'), [
+      [[0xBE], 9, 'Another cat pose'], [[0xDC], 9, 'Two dots'], [[0xF9], 9, 'Empty'], [[0xFF], 9, 'Stripes'],
+    ]);
+
+    // 04 · The character set: the letters and digits in white, as the panel shows them, the rest
+    // in the landscape's multicolour
+    const cs = $('pp-chars'), S = 2, PER = 32, cc = C64.canvas(cs, PER * 9 * S, 8 * 9 * S), glyphs = ram.subarray(0x0800, 0x1000);
+    const MC = [PAL[6], PAL[0], PAL[14], PAL[5]];
+    cc.fillStyle = '#e9e7e1'; cc.fillRect(0, 0, cs.width, cs.height);
+    for (let i = 0; i < 256; i++) {
+      const x = (i % PER) * 9 * S, y = Math.floor(i / PER) * 9 * S;
+      if (i < 0x3A) C64.drawGlyph(cc, glyphs, i, x, y, S, PAL[1], PAL[6]);
+      else C64.drawGlyphMC(cc, glyphs, i, x, y, S, MC);
+    }
+    const NOTE = (i) => i === 0 ? 'its first byte is the pause flag'
+      : i <= 0x1A ? 'the letter ' + String.fromCharCode(64 + i)
+      : i >= 0x30 && i <= 0x39 ? 'the digit ' + (i - 0x30)
+      : i === 0x20 ? 'the space' : i === 0x45 ? 'the nest spot, where a twig goes in'
+      : i === 0x46 || (i >= 0x48 && i <= 0x4B) ? 'the nest’s left half' : i === 0x47 || (i >= 0x4C && i <= 0x51) ? 'the nest’s right half'
+      : i >= 0x68 && i <= 0x70 ? 'the road' : i === 0x71 || i === 0x72 ? 'a twig on the road'
+      : i >= 0xC5 && i <= 0xCB ? 'the time bar' : i >= 0xCC && i <= 0xCF ? 'a GAME OVER drop'
+      : i >= 0xD0 && i <= 0xE7 ? 'the title’s picture' : i === 0xFF ? 'its last four bytes are code and a variable'
+      : i >= 0x3A && i <= 0xC4 ? 'a landscape tile' : 'blank or unused';
+    cs.addEventListener('mousemove', (e) => {
+      const r = cs.getBoundingClientRect(), cx = Math.floor((e.clientX - r.left) / r.width * PER), cy = Math.floor((e.clientY - r.top) / r.height * 8);
+      const i = cy * PER + cx; if (i < 0 || i > 255) return;
+      $('pp-char-out').textContent = 'Character ' + hex(i) + ', at $' + (0x800 + i * 8).toString(16).toUpperCase() + ': ' + NOTE(i) + '.';
+    });
+  });
+})();
+</script>

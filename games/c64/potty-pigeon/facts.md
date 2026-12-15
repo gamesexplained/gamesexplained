@@ -25,7 +25,14 @@ half reads `$51`, never ends one. Play goes on at the starting level
 until the time bar or the dangers take the last life. *Live*: a pigeon
 held over a twig for 40 passes never took it; with `$C001`-`$C002`
 changed to `$72 $9C` (`JSR $9C72`, the three bytes Cosmi left in front of
-`pause_check`) it took it within 4 passes.
+`pause_check`) it took it within 4 passes; on the crack of the Gremlin
+release (`orientation.md`), unchanged, the pigeon took it too.
+
+The older copy of `TOP` at `$9600`-`$9FF1` matches `$C000`-`$C9F1` byte for
+byte except in three places: its first instruction is `JSR $CF29` where
+`TOP` has `JSR $9C75`; one variable, `$9F55` against `$C955`, is `$00`
+where `TOP` has `$01`; and `$9C40`-`$9CB0`, where Cosmi's pause code is
+written over it (compared in `work/entry.vsf`).
 
 ## Memory layout
 
@@ -73,7 +80,10 @@ release's `JSR $CF29`, and notes past the tunes' ends.
   frames). Its 33 characters empty after 132 steps (four a character: a
   character that reaches the empty `$CB` also steps its left neighbour),
   15,840 frames: 5 minutes 16 seconds on a PAL machine, at 50.125 frames
-  a second.
+  a second. A lost life fills it again (`restart_level` goes back through
+  `start_level`, which draws it full). *Live* on the kit machine: 27
+  characters into the bar after 3,000 frames, full again after the pigeon
+  flew into the road.
 - `irq_play` runs six bands a frame, at lines 0, `$53`, `$78`, `$9B`,
   `$AF` and `$B3`.
 
@@ -95,6 +105,13 @@ joystick port 2 and the keyboard into one code in `$CB`: `$0C` left,
 | Start | fire | SPACE | `check_start` |
 | Start at level 1-9 | | 1 to 9 on the title | `choose_level`, `level_keys` |
 | Back to the title | | RESTORE | `on_restore` |
+
+Keys in two lists do both at once. *Live* on the kit machine
+(`kit/c64/machine.js`, the game's own code), 40 frames of each key held in
+play: V, N and cursor down sped the pigeon right and moved it down; C and
+F1 turned it left and dropped; X sped it right only; Z turned it left
+only; the slash moved it down only; SPACE dropped only; A moved it up; D
+did nothing.
 
 Left and right change the speed, 0 to 8 pixels a pass, one step every
 fifth pass; to turn, the pigeon slows to 0, stands for a fifth-pass and
@@ -130,9 +147,10 @@ and `$DA`.
   bird, `$CE`-`$D4` the splat, `$D5` the carried twig, `$D6`-`$DB` a
   falling bird, `$DD`-`$E6` the car crashes, `$E7`-`$EC` the cat's 50
   points, `$F3`-`$F5` the car's 20 points, `$F6` gravestone, `$F7` sun,
-  `$F8` moon. No instruction or table sets `$BE`, `$C9`-`$CD` (a snail, a
-  bench, a walking man), `$DC`, `$ED`-`$F2` (a 100 points sign), `$F9` or
-  `$FF` (the frames every store to a frame variable can give, listed
+  `$F8` moon. No instruction or table sets `$BE` (a cat pose), `$C9`-`$CA`
+  (a snail), `$CB`-`$CD` (a handcart, whose handles meet the hands of the
+  man in `$CC`-`$CD`), `$DC` (two dots), `$ED`-`$F2` (a coin turning into a
+  100 points sign), `$F9` (empty) or `$FF` (stripes): 15 frames (the frames every store to a frame variable can give, listed
   from the code; `$C925`'s dead `LDA #$ED` is the only mention of `$ED`).
 - Collisions are worked out from coordinates; the sprite collision
   registers `$D01E`-`$D01F` are never read.
@@ -152,11 +170,20 @@ and `$DA`.
   balloon, the walker, the cat, a car (with the pigeon at line `$BA` or
   lower), or the time bar running out. The rival pigeon and the birds do
   not kill: a bird the pigeon flies into falls (`pigeon_hits_birds`).
+- The rival pigeon knocks a carried twig away: `dropping_hits_rival`
+  tests the dropping sprite, which shows the carried twig (`$D5`) while
+  the pigeon holds one, so the hit scores 10 and `carry_twig` puts the
+  twig back where it lay. Only with the main loop's call repaired.
 - What comes with each level, by `set_*` routines from `$5976`: the cat
   from level 2, the walker from level 5, birds in more bands as the level
   rises, planes or balloons in the sky pairs, the scenery shapes, and the
   cars' and the rival pigeon's speeds (the rival's top speed is the level,
-  at most 8, `set_rival_speed`).
+  at most 8, `set_rival_speed`). On level 0 its top speed is 0, so it
+  never flies sideways. *Live*: over a level-0 game its X stayed at 235.
+- Levels 7 and 8 set the second sky pair and leave the first as the last
+  level set it. *Live*: after the attract demo, which ends on level 9,
+  level 7 has a plane flying left in the first pair; after a game ended
+  on level 0 and key 7 on the title, it has clouds.
 - The balloon steers toward the pigeon's column (X `$AC`) and its line
   (`balloon_chase`); the plane in the second pair steers toward the
   pigeon's line every third call (`steer_plane`).
@@ -194,11 +221,22 @@ and `$DA`.
   (`bird_fall_tone`, `$5DDE`), which lands in the stack page
   (`$012C`, `$013B`-`$013F`). Those bytes are the machine's power-on
   pattern there (`$FF` four times, `$00` four times, in VICE), so the
-  bird's sound depends on what was in that RAM.
+  bird's sound depends on what was in that RAM. Every game leaves bytes on
+  the stack (the title's `JSR` into the game never returns), so the stack
+  pointer falls by about 6 a game and the game's own return addresses
+  reach those bytes. *Live* on the kit machine, with a bot that crashes
+  into the road each game: `$013B`-`$013F` read `FF FF FF 00 00` up to
+  game 38, `00 2F 04 00 22` at game 39, `C9 05 C0 5E 60` at game 40 and
+  `CE 05 C0 5E 60` from game 41; `$012C` changes at game 44.
 - The cat's tumble writes its frame number to `$D415`, the filter's
   cutoff (`update_hit_things`, `$5D4B`), and no voice goes through the
   filter (`$D417` is never written): the tumble plays at whatever pitch
   voice 3 last had.
+- The tunes on the How it works tab are the game's own players run on the
+  kit's 6502: `test_music.js` checks that each tune writes the same values
+  to the same SID registers in the same order as the game on the kit
+  machine, and that the title tune and both death marches last as long,
+  to 2 %.
 
 ## Register census
 
@@ -262,16 +300,23 @@ every comment is recommended.
 
 ## Live tests
 
-- Twig pickup, as released and with the main loop's call repaired
-  (`orientation.md`, "The Cosmi changes").
+- Twig pickup, as released, with the main loop's call repaired, and on
+  the crack of the Gremlin release unchanged (`orientation.md`, "The Cosmi
+  changes").
+- Keys held in play on the kit machine (Controls).
+- The time bar full again after a life lost, on the kit machine.
 - Pause and resume keys, one per row, and `=` which does not pause.
 - RESTORE in play goes back to the title.
 - Keys 1 to 9 on the title start at levels 1 to 9 (key 5 tried, level 5).
 - Main-loop rate and the alternating jobs, counted with non-stopping
   checkpoints over 500 and 1,200 frames (Timing).
 
+## From other sources
+
+- The walker is the ferret: Gremlin's advert in Personal Computer Games,
+  September 1984, lists a "pigeon eating cat and starving ferret", and the
+  magazine's review (August 1984) names "weasels".
+
 ## Open questions
 
-- What the walker is meant to be: its frames bend and stretch along
-  `walker_path`.
 - What `$C9`-`$CD` and `$ED`-`$F2` were drawn for; no code shows them.
