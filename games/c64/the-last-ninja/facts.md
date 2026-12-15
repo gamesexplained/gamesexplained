@@ -265,8 +265,27 @@ only the opponent path reaches them. The voice offsets' last byte
 was counted among the waveforms at `$B703`, and the Inner Sanctum's
 room-10 exception was missing from `$4D7E`. Correcting the ten and
 every comment that repeated them changed 333 comments in six
-listings. The sample is over the mark, so a full audit is needed
-before Silver.
+listings. The sample was over the mark.
+
+The audit that followed checked all 8,717 comments in the seven
+listings, with fresh checkers on Claude Opus 5.5 taking one range at
+a time: the 2,947 hand-written comments part by part, and the 5,770
+comments written from templates by decoding every record with the
+rules of the routine that reads it. It corrected 1,193 comments. The
+commonest errors were routine summaries that left out a branch,
+bytes named for one use, boundary actions called events, the
+chapter music drivers' filter-cutoff sweep called a clock with
+attack/decay and sustain/release swapped, and template sentences true
+of only some records: four edge intervals where the thresholds leave
+fewer, pose slots with no component entries, and sprite slots no pose
+selects. It also checked every claim in this file and corrected two.
+
+Seed 1512 then drew 100 of 8,717 comments for a checker on Claude
+Opus 5.5 that took no part in the audit. It found 1 wrong: 1.0%, with
+a 95% Wilson interval of 0.2–5.4%, or 1.1% weighted by stratum size,
+within the mark. The power-meter loop before each tape load was said
+to step from 1 to 31, where the displayed count runs from 1 to 32;
+the five copies of that comment were corrected.
 
 
 ## Interactive mechanics

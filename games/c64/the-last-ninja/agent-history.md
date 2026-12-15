@@ -194,3 +194,18 @@ them changed 333 comments: the packed-sprite comments were rewritten
 from a decode of each sprite, and the pose-bank slots past each
 chapter's last descriptor were relabelled. The sample is over the
 mark, so the tier stays Bronze until a full audit and a new sample.
+
+## 15 December 2026 — the audit and the second sample
+
+The contributor chose the full audit. Fresh Opus 5.5 checkers, one at
+a time, audited the hand-written comments in nine ranges (resident in
+three, then each chapter) and the template-written comments in four
+groups, decoding every record. They corrected 1,193 of 8,717 comments.
+Errors found in one chapter's copy of shared code were handed to the
+next chapter's checker to test against its own copy. A checker then
+read every claim in facts.md and the pages against the audited
+listings: two facts and one Graphics paragraph changed. Seed 1512,
+checked by an Opus checker that saw none of the audit, found 1 wrong
+in 100. One more checker settled the 16 bytes no comment covered:
+nothing found reads them, and they are described as unknown. The
+browser checks in `minisite-browser.js` passed in this container.
