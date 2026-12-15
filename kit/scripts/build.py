@@ -86,7 +86,9 @@ It fails too on a file a page's script loads by name that it did not publish
 parts' draws nothing, and the page still builds.
 It lists pages with blocks hidden by the page editor (kit/scripts/edit.py), and
 fails on a Gold page that still has one. It stops on a Platinum game without a
-Play tab and the test_play.js beside it that holds the published page. It counts the links into a
+Play tab and the test_play.js beside it that holds the published page, and on a page
+whose copy of a file of the game's port differs from the file (kit/scripts/port_pages.py,
+which copies them in). It counts the links into a
 Source page at an address its listing holds no record of (a chip register, a
 stretch the coverage leaves out, another part's address): the page says so when
 one is followed, and --addresses lists them, page by page. It counts too the links
@@ -108,6 +110,7 @@ from parts import parts, load_game, started, under, above, ranges, left_out   # 
 from models import awaits_check, proven   # noqa: E402  which games still need a maintainer's check
 from accuracy import status as listing_status, table as accuracy_table, SILVER_UP   # noqa: E402  the work behind the listing
 from media import summary as media_summary   # noqa: E402  what each file on the game's disks is
+from port_pages import stale as port_stale   # noqa: E402  the port's copies on the pages, against its files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = os.path.join(ROOT, "site")
@@ -1825,6 +1828,15 @@ def build_game(gdir, out_root):
         sys.exit(f"{os.path.relpath(gdir, ROOT)} is {tier_name(tier)}, which needs a Play tab, play.html, and "
                  "test_play.js (or test_play.py) beside it, the test that holds the published page in CI "
                  "(AGENTS.md, Definition of done; kit/skills/core/70-minisite/play.md, The page's test).")
+    stale = port_stale(gdir)
+    if stale:
+        rel = os.path.relpath(gdir, ROOT)
+        page, name = stale[0]
+        more = f" (and {len(stale) - 1} more)" if len(stale) > 1 else ""
+        sys.exit(f"{rel}/{page}: the block /* {name} */ differs from {name}{more}, so the page draws with other "
+                 f"code than the file holds. Copy the files into the pages again:\n"
+                 f"  python3 kit/scripts/port_pages.py {rel}\n"
+                 "When a page holds the newer code, put it in the file first.")
     if P:
         game["_parts"] = (sum(1 for p in P if started(p)), len(P))
     present = present_tabs(gdir, game)

@@ -398,7 +398,13 @@ its music or its maps can put that first instead.
   line `// end of name`; the header is the manual. When more than one
   page carries the block, `g.sameBlock(name)` fails when any copy
   differs, so a page that gains a copy is checked without a change to
-  the test. Use the kit's simulator rather than writing one
+  the test. A page that draws with the Play tab's port carries a copy of
+  each file of it the page needs, in a `<script>` that opens with the
+  file's path from the game's folder, `/* port/src/core.js */`.
+  `python3 kit/scripts/port_pages.py <game folder>` writes each file into
+  every block that names it, an empty block included; run it again after
+  any change to the port, since the build stops on a copy that differs
+  from its file, which would show code the lockstep never ran. Use the kit's simulator rather than writing one
   (`kit/skills/<platform>/steps`, "simulator"); its header is the
   manual. For random cases in
   JavaScript, a generator written `seed * 1103515245 + 12345` overflows the
