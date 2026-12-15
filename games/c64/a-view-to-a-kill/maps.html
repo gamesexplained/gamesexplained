@@ -2337,7 +2337,7 @@ sh.rotation.x=-Math.PI/2;sh.scale.set(9,4,1);sh.raycast=()=>{};
 // ---------------- mine lamps (not in the game): caged bulbs under the tunnel roofs, each lighting the rock around it
 const lamps=[],LZ=-34;let lampsOn=true;
 const fog=new THREE.Fog(0x0b0704,360,900);
-const pool=[];for(let k=0;k<6;k++){const L=new THREE.PointLight(0xffc27a,0,300,2);if(k<2){L.castShadow=true;L.shadow.mapSize.set(512,512);L.shadow.camera.near=2;L.shadow.camera.far=300;L.shadow.bias=-0.004;}scene.add(L);pool.push(L);}
+const pool=[];for(let k=0;k<3;k++){const L=new THREE.PointLight(0xffc27a,0,300,2);{L.castShadow=true;L.shadow.mapSize.set(512,512);L.shadow.camera.near=2;L.shadow.camera.far=300;L.shadow.bias=-0.004;}scene.add(L);pool.push(L);}
 function buildLamps(){
   const air=(cx,cy)=>K[charAt(cx,cy)]!==1&&K[charAt(cx,cy)]!==2;
   for(let cy=2;cy<CH-6;cy++)for(let cx=1;cx<CW-2;cx++){
@@ -2376,10 +2376,11 @@ function updateLamps(t){
   scene.fog=lampsOn&&!all&&ambLevel<0.7?fog:null;
   if(!lampsOn){pool.forEach(L=>L.intensity=0);return;}
   const tg=ctl.target,near=lamps.map((l,k)=>[Math.hypot(l.x-tg.x,(l.y-tg.y)*1.3),k]).sort((a,b)=>a[0]-b[0]).slice(0,pool.length);
-  const key=near.slice(0,2).map(n=>n[1]).sort().join(',');
-  if(key!==poolKey){poolKey=key;near.forEach(([d,k],j)=>{const l=lamps[k];pool[j].position.set(l.x,l.y-2.5,LZ+3);pool[j].userData.k=k;});shadowDirty=true;}
-  else{const have=new Set(pool.slice(2).map(L=>L.userData.k)),want=near.slice(2).map(n=>n[1]);const free=pool.slice(2).filter(L=>!want.includes(L.userData.k));
-    for(const k of want)if(!have.has(k)){const L=free.pop();if(!L)break;const l=lamps[k];L.position.set(l.x,l.y-2.5,LZ+3);L.userData.k=k;}}
+  // every lamp light casts shadows, so no lamp lights rock through rock; a light only moves when its lamp leaves the nearest three (the baked light already shows the farther lamps, blocked by rock)
+  const key=near.map(n=>n[1]).sort().join(',');
+  if(key!==poolKey){poolKey=key;const want=near.map(n=>n[1]),keep=new Set(pool.map(L=>L.userData.k).filter(k=>want.includes(k)));const free=pool.filter(L=>!keep.has(L.userData.k));
+    for(const k of want)if(!keep.has(k)){const L=free.pop();if(!L)break;const l=lamps[k];L.position.set(l.x,l.y-2.5,LZ+3);L.userData.k=k;}
+    shadowDirty=true;shadowWait=0;}
   pool.forEach(L=>{const l=lamps[L.userData.k];if(!l)return;const d=Math.hypot(l.x-tg.x,(l.y-tg.y)*1.3);L.intensity=(d<520?1.6*lampPow:0)*(0.97+0.03*Math.sin(t*7.3+L.userData.k*1.7)*Math.sin(t*3.1+L.userData.k));});}
 function setLamps(on){lampsOn=on;sun.intensity=on?0.22:0.55;fill.intensity=on?0.25:0.7;
   if(lampParts){lampParts.bulbMat.color.set(on?0xffd590:0x6b5a40);lampParts.glows.visible=on;lampParts.beams.visible=on;}
