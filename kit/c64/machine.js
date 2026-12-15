@@ -467,7 +467,7 @@ class Machine {
       // PHA TYA PHA TSX LDA $0104,X AND #$10 BEQ; JMP ($0314)) or $FE43 (SEI; JMP ($0318)); and its
       // exits as hooks, where a game has none of its own (which stands in for what the ROM does
       // there first, then calls leave)
-      for (const a of [0xEA31, 0xEA81, 0xFEBC]) if (!(a in this.hooks)) this.hooks[a] = () => { if (this.throughKernal()) this.leave(); return false; };
+      this.kernalExits();
       if (v === 0xFFFE) {
         c.push(c.a); c.push(c.x); c.push(c.y);
         c.x = c.sp; c.a = 0; c.n = 0; c.z = 1; c.cycles += c.sp >= 0xFC ? 30 : 29;
@@ -475,6 +475,11 @@ class Machine {
       } else { c.cycles += 7; c.pc = c.word(0x0318); }
     } else c.pc = c.vector(v, v === 0xFFFA ? 'NMI' : 'IRQ');
     this.under.push({ v, sp, at: c0 });
+  }
+  // The KERNAL's exits from an interrupt as hooks, where a game has none of its own: put on when an
+  // interrupt is taken through its entry, and on a machine restored inside one (restore)
+  kernalExits() {
+    for (const a of [0xEA31, 0xEA81, 0xFEBC]) if (!(a in this.hooks)) this.hooks[a] = () => { if (this.throughKernal()) this.leave(); return false; };
   }
   // The KERNAL banked in at $E000-$FFFF, its ROM not given: an interrupt comes in through the
   // KERNAL's entry, and leaves by its exit (leave)
@@ -541,7 +546,11 @@ class Machine {
     if (s.cia) Object.assign(m, { cia: JSON.parse(JSON.stringify(s.cia)), pra2: s.pra2, ddra2: s.ddra2, lastCycles: s.lastCycles, nmiDue: s.nmiDue });
     else m.lastCycles = c.cycles;
     if (s.collide) { m.pra2 = s.pra2; m.ddra2 = s.ddra2; m.collide.load(s.collide); }
-    if (s.under && m.nest) { m.under = s.under.map(q => Object.assign({}, q)); m.depth = m.under.length; }
+    if (s.under && m.nest) {
+      m.under = s.under.map(q => Object.assign({}, q)); m.depth = m.under.length;
+      // saved inside an interrupt that came through the KERNAL: it leaves by the KERNAL's exit
+      if (m.under.length && m.throughKernal()) m.kernalExits();
+    }
     return m;
   }
 }

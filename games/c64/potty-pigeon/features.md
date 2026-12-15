@@ -24,19 +24,19 @@ Sources:
 | SPACE or fire on joystick port 2 starts play | live | `$6201`, `$623A`, start at `$621A` |
 | Keys 1 to 9 on the title screen start play at that level (not documented anywhere found) | live | key table `$64CB`, scan `$64E6`, `$650A` stores the level in `$562C`; key 0 is not in the table |
 | Attract mode shows each level in turn with "LEVEL n" | traced | `$60B5` loop, `$60DE` steps `$562C`, text at `$60F1` |
-| The pigeon flies at a fixed place on the screen; joystick up and down move it (2 pixels a pass, `$3C` to `$DA`) | confirmed | `$1485`, `$14BA`, `$14CE`; also keys D (up) and X (down) |
+| The pigeon flies at a fixed place on the screen; joystick up and down move it (2 pixels a pass, `$3C` to `$DA`) | confirmed | `$1485`, `$14BA`, `$14CE`; the keys drive every row but row 2 ($DC00 = $04), so every key in column 2 moves it up and every key in column 7 down except D and X, the two on row 2 that a $FB would have chosen alone: D and X tried live, no move; A and V moved it |
 | Left and right set the landscape scrolling: each push speeds it up in that direction or slows it, 8 speeds | confirmed | `$133C` turns the stick and keys into `$CB` = `$0C` or `$17`; `$C168` changes `$17BB` (direction) and `$17BC` (speed) |
 | Fire or SPACE drops a dropping (the Steam text says egg); it falls and splats | confirmed | `$14FD` state machine on `$17C1`, `$5654` starts it |
-| Dropping on cars, cats, birds and the plane scores | open | `$C7A7` checks, `$5B97` adds to the score |
+| Dropping on cars, cats, birds and the plane scores | differs | The dropping scores on a car (20, `score_car_hit` `$C82C`), the cat (50, `$C873`) and the rival pigeon (10, `$C8E1`). Birds are knocked down by flying into them (`$C966`) and score 10 when they land (`$5DC8`). Planes and balloons cannot be hit: touching one kills the pigeon (`$C9BB`, `$C9FC`) |
 | Pick up a twig from the ground and carry it to the nest; the nest grows | differs | `$56B1` and `$57D4`. In this Cosmi release they are never called (`$C001` calls `$9C75` where the Gremlin release calls `$CF29`), so the pigeon never takes a twig: held over a twig for 40 passes, `$5624` stayed 0. With `$C001`-`$C002` changed to `$72 $9C` it took the twig within 4 passes |
 | A level ends when the nest is built; the next is faster with more enemies | differs | `$6260` steps `$562C` when the nest's right half `$40C9` reaches `$51`. Unreachable in this release, for the reason above; levels 1 to 9 are reachable only by the title keys |
-| TIME bar runs down; when it is empty the pigeon dies | open | `$5642` counts passes, bar at `$042E` |
+| TIME bar runs down; when it is empty the pigeon dies | live | `step_time_bar` `$CB79`: a step every 120 frames (10 steps counted in 1,200 frames), 132 steps from full to empty, 5 minutes 16 seconds; then `start_dying` |
 | Enemies: cars on the road, cats, birds, a plane; more as the level rises | live | level set-up `$5996`-`$5B96` reads `$562C`; reference/level-*.png |
 | Lives (the panel shows 2 at the start); a hit makes the pigeon fall to the ground with a sound and the funeral march | live | `$CBE3`, `$CBFB`, tune `$CC3F` |
 | GAME OVER, letters falling, back to the title; high score kept | live | `$CD70`, `$62CE` high score |
 | In-game tune (All Creatures Great and Small, by the review) | differs | `$CF29` two-voice player; never called in this release, see the twig row |
 | Pause: added by Cosmi | live | `$9C75`. Any of F3, S, F, H, K, colon or C= pauses; any of F5, E, T, U, O, @ or Q resumes. `=` does nothing |
-| RESTORE | open | NMI `$1385` jumps to `$6305` |
+| RESTORE | live | NMI `$1385` jumps to `$6305`, which resets the stack, banks BASIC back in and goes back to the title; pressed in play, the title came back |
 
 ## Beyond the documentation
 
@@ -44,17 +44,16 @@ Sources:
   in-game tune (above). Only the title keys reach a later level.
 - `$6499` was meant to write the `CBM80` reset signature but reads instead
   of writing (`$64A8` is `LDA` where the Gremlin release has `STA`).
-- `ALL` carries an older build of `TOP` at `$9600`-`$9FFF` and a machine
-  code monitor at `$7800`-`$84FF`, left over from development.
-- The music data at `$8500`-`$90FF` is larger than the tunes the code was
-  seen to read.
+- `ALL` carries an older build of `TOP` at `$9600`-`$9FFF` and a
+  disassembler at `$7800`-`$84FF`, left over from development.
+- The music data at `$8500`-`$90B2` holds two tunes: the death tune
+  (`$8500`-`$886B`) and the title tune (`$8900`-`$90B2`), whose melody and
+  bass the unused in-game player also plays. What lies past each tune's
+  end is not read.
 
 ## Open questions
 
-- What each enemy scores, and what the bonus for a nest is.
-- What the RESTORE handler at `$6305` does.
-- Which tunes the music data holds beyond the death tune, the title tune
-  and the in-game tune.
-- Whether the Gremlin release's level end works as the code says (the nest
-  needs ten twigs by the code: `$40BB` from `$46` to `$4B`, `$40C9` from
-  `$4B` to `$51`).
+- What the walker is meant to be: its frames bend and stretch along
+  `walker_path`.
+- What the sprite frames no code shows were drawn for: a snail, a bench,
+  a walking man (`$C9`-`$CD`) and a 100 points sign (`$ED`-`$F2`).
