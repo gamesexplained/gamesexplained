@@ -11,8 +11,8 @@
 // - a game started with fire and played with a stick held as a player might, the same, and the
 //   C64's passes of the main loop within a percent;
 // - from three moments of that game, 600 frames each with the same stick, the same;
-// - the game with the twigs and nest put back (the switch), the same, until the pigeon has picked
-//   up a twig;
+// - the game with the twigs and nest put back (the switch), the same, until the rival pigeon has
+//   knocked off the twig the pigeon picked up;
 // - the keys: 5 on the title starts at level 5, S pauses and E goes on, RESTORE brings back the
 //   title;
 // - in play, the raster's six interrupts once each a frame;
@@ -160,14 +160,21 @@ const player = (f, m) => ({ joy: MENU(m) ? (f % 60 < 10 ? FIRE : 0) : stick(f) }
 }
 {
   // the twigs and nest put back: with no twig the pigeon flies low over the road, where the twigs
-  // lie; with one it climbs
+  // lie; with one it climbs. Compared until the rival pigeon knocks the first twig off and 30
+  // frames more: whether a twig is taken turns on two lines of height, so a pass a frame later,
+  // which the pacing allows, sends the two games apart once the pigeon goes down for the next
   const low = (f, m) => {
     if (MENU(m)) return { joy: f % 60 < 10 ? FIRE : 0 };
     return { joy: (m.ram[0x5624] ? UP : m.vic[1] < 0xD0 ? DOWN : 0) | (f % 700 < 350 ? LEFT : RIGHT) };
   };
-  const r = beside(3000, low, { repaired: true, what: 'twigs and nest' });
-  if (!r.A.twig.some(([, v]) => v === 1)) fail('twigs and nest: the pigeon picked up no twig in 3,000 frames');
-  sameEvents('twigs and nest, 3,000 frames', r.A, r.B, SLACK, HOW);
+  const r = beside(1500, low, { repaired: true, what: 'twigs and nest' });
+  const off = r.B.twig.find(([f, v], i) => v === 0 && i > 1 && r.B.twig[i - 1][1] === 1);
+  if (!off) fail('twigs and nest: no twig picked up and knocked off in 1,500 frames (' + JSON.stringify(r.B.twig) + ')');
+  else {
+    const upTo = (L, n) => Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.filter(([f]) => f <= n)]));
+    const end = off[0] + 30;
+    sameEvents('twigs and nest, ' + end + ' frames, to a twig knocked off by the rival', upTo(r.A, end + SLACK(end)), upTo(r.B, end), SLACK, HOW);
+  }
 }
 {
   // the keys: 5 on the title, S and E in play, then RESTORE

@@ -15,9 +15,12 @@
 //   thousandth of its rows' (PRIOR): the stretches decide where they can, the measurement where
 //   they cannot (a label the port does not call is counted to the routine entered before it,
 //   which is not always the one the port calls it from, so the measurement is the weaker);
-// - the interrupts, by handler and band: the median of each one's own cycles from the start of
-//   its line, the video chip's left out (own), and the writes to the chips of the path most of
-//   them took, each at the median of its cycle (writes: [address, cycles from the line's start]).
+// - the interrupts, by handler and band: the mean of each one's own cycles from the start of
+//   its line, the video chip's left out, less the cycles before the processor took it, which the
+//   main program's stretch already counts (own: the mean, since a band whose work comes every few
+//   frames, the title's top band, takes twice its median on average, and the page pays it every
+//   frame), and the writes to the chips of the path most of them took, each at the median of its
+//   cycle (writes: [address, cycles from the line's start]).
 // Prints the error of a whole pass (from main_loop, $C000, to the next) and of the interrupts, and
 // with --test the same on rows it was not fitted on.
 //   node fit-cost.js cost.json rows.jsonl... [--test rows.jsonl]
@@ -77,6 +80,7 @@ function nnls(rows, n) {
 }
 const round = v => Math.round(v * 10) / 10;
 const median = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 
 // The main program
 const model = { seg: {}, call: {}, irq: {} };
@@ -110,7 +114,7 @@ for (const [k, rs] of Object.entries(byKey)) {
   const paths = {};
   for (const r of rs) { const p = r.writes.map(w => w[0]).join(','); (paths[p] || (paths[p] = [])).push(r); }
   const top = Object.values(paths).sort((a, b) => b.length - a.length)[0];
-  model.irq[k] = { own: median(rs.map(r => r.own)), writes: top[0].writes.map((w, i) => [w[0], median(top.map(r => r.writes[i][1]))]) };
+  model.irq[k] = { own: round(mean(rs.map(r => r.own - (r.late || 0)))), writes: top[0].writes.map((w, i) => [w[0], median(top.map(r => r.writes[i][1]))]) };
 }
 
 const callCost = (m, calls) => Object.entries(calls).reduce((s, [k, v]) => s + (m[k] || 0) * v, 0);
@@ -138,7 +142,7 @@ function errors(rows, irqs) {
     if (r.key === 'other' || r.key === 'nmi') continue;
     const m = model.irq[r.key];
     if (!m) { missingIrq.add(r.key); continue; }
-    ei.push((m.own - r.own) / r.own);
+    ei.push((m.own - (r.own - (r.late || 0))) / (r.own - (r.late || 0)));
   }
   return 'passes ' + summary(e) + '; interrupts ' + summary(ei) +
     (missing.size ? '; stretches with no cost: ' + [...missing].join(' ') : '') +

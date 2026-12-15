@@ -4,14 +4,19 @@
 // scripts/fit-cost.js fits the page's pacing to. A row's calls are how often the port called each
 // of its routines, and its counts (P.N, src/core.js) of the work whose length varies. A row's dma
 // is the cycles the video chip took from the main program in the stretch, which its cycles count
-// (those it took while an interrupt ran are the interrupt's); its toPoll, the same
+// (those it took while an interrupt ran are the interrupt's). Its cycles are counted here, from
+// the moment the processor took each interrupt: the lockstep's own count starts an interrupt that
+// comes in through the KERNAL's entry after the entry, so the entry's cycles would fall to the main
+// program, which the page then pays them twice. Its toPoll, the same
 // two up to the main program's first read of $D011, $D012 or $D019 in the stretch (the raster
 // wait's loop), or null. The stretch before a wait's exit is its work and then the wait: the page
 // charges the work, then waits.
 // The interrupts go to a second file (out + '.irq'), a row for each one the game took: its
 // handler and band ('irq_play:3', by the band counter the handler moves on first; ':held' after it
 // while the run flag $0800 stops the play interrupt's work), its own cycles
-// from the start of the line it fell due on to its return, the video chip's left out (own), and
+// from the start of the line it fell due on to its return, the video chip's left out (own), the
+// cycles from the line's start to the moment the processor took it (late: the main program's, or
+// the video chip's, so the page leaves them out of what the handler adds), and
 // each write it made to the chips, as [address, own cycles from the line's start]: the page runs
 // a handler whole, and puts its writes on those cycles of their line, so the colours and the
 // sprites change where on the line the C64's do.
@@ -40,7 +45,7 @@ for (const st of sessions) {
   let depth = 0, irqOwn = 0, taken = 0, irqTaken = 0, at0 = null, poll = null, toPoll = null;
   // the interrupt under way: its key, the start of its line, the video chip's cycles then, its writes
   let cur = null;
-  const now = () => ({ c: m.cpu.cycles, irq: irqOwn, dma: taken - irqTaken - (cur ? taken - cur.dma0 : 0) });
+  const now = () => ({ c: m.cpu.cycles, irq: irqOwn, dma: taken - irqTaken });
   const timing = s => {
     n++;
     const calls = Object.assign({}, s.calls);
@@ -52,8 +57,23 @@ for (const st of sessions) {
   const watch = (p, machine) => {
     P = p; m = machine; at0 = now();
     prof = new Profiler({ machine: m, routines: table, port: P });
+    // each hold the video chip puts on the processor, credited by the cycle it began on: to the
+    // interrupt under way if it began once the processor took it, else to the main program (the
+    // machine applies a hold when it next looks, which can be after the interrupt is taken)
     const catchUp = m.dmaCatchUp;
-    m.dmaCatchUp = function () { const c = this.cpu.cycles; catchUp.call(this); taken += this.cpu.cycles - c; };
+    m.dmaCatchUp = function () {
+      const h = this.dma.holds;
+      if (!h.credited) {
+        const shift = h.shift;
+        h.shift = function () {
+          const x = shift.call(this);
+          if (x) { const n = x[1] - x[0] + 1; taken += n; if (cur && x[0] >= cur.at) { cur.dmaIn += n; irqTaken += n; } }
+          return x;
+        };
+        h.credited = true;
+      }
+      catchUp.call(this);
+    };
     m.onInterrupt = (mm, v) => {
       if (depth++ !== 0) return;
       const c = mm.cpu.cycles;
@@ -65,14 +85,13 @@ for (const st of sessions) {
         // before any game has been played
         if (h === 'irq_play' && !mm.ram[0x0800]) key += ':held';
       }
-      cur = { key, line: c - c % LINE, dma0: taken, writes: [] };
+      cur = { key, at: c, line: c - c % LINE, late: c % LINE, dmaIn: 0, writes: [] };
     };
     m.onReturn = (mm, v, c) => {
       if (--depth) return;
       irqOwn += c;
       if (cur) {
-        irqTaken += taken - cur.dma0;
-        fs.writeSync(fi, JSON.stringify({ st, key: cur.key, own: mm.cpu.cycles - cur.line - (taken - cur.dma0), writes: cur.writes }) + '\n');
+        fs.writeSync(fi, JSON.stringify({ st, key: cur.key, own: mm.cpu.cycles - cur.line - cur.dmaIn, late: cur.late, writes: cur.writes }) + '\n');
         cur = null;
       }
     };
@@ -83,7 +102,7 @@ for (const st of sessions) {
     };
     const ioWrite = m.ioWrite;
     m.ioWrite = function (a, v) {
-      if (depth === 1 && cur && a >= 0xD000 && a < 0xDC00 && !this.cpu.lookahead) cur.writes.push([a, this.cpu.cycles - cur.line - (taken - cur.dma0)]);
+      if (depth === 1 && cur && a >= 0xD000 && a < 0xDC00 && !this.cpu.lookahead) cur.writes.push([a, this.cpu.cycles - cur.line - cur.dmaIn]);
       return ioWrite.call(this, a, v);
     };
   };
@@ -92,9 +111,9 @@ for (const st of sessions) {
     ls.sync = function (a, wait) {
       const e = now(), cut = x => ({ cycles: x.c - at0.c - (x.irq - at0.irq), dma: x.dma - at0.dma });
       toPoll = poll ? cut(poll) : null;
-      const dma = e.dma - at0.dma;
+      const dma = e.dma - at0.dma, cycles = cut(e).cycles;
       const timing = this.timing;
-      this.timing = timing && (s => timing(Object.assign(s, { dma })));
+      this.timing = timing && (s => timing(Object.assign(s, { dma, cycles })));
       try { return sync.call(this, a, wait); } finally { this.timing = timing; at0 = e; poll = null; }
     };
   };
