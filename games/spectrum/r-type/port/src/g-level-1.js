@@ -150,7 +150,7 @@ G['level-1'] = function (P) {
       for (let k = 0x0E; k; k--) {
         let a;
         if (!(k & 1)) a = M[hl] & 0x0F;
-        else { hl++; a = (M[hl] >> 4) & 0x0F; }
+        else { a = (M[hl] >> 4) & 0x0F; hl++; }
         const m = P.move_by_step(a, R.b, R.c);
         R.b = m.b; R.c = m.c;
         const s = P.level_sprite(0x39);

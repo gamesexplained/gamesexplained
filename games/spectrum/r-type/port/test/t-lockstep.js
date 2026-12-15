@@ -3,6 +3,8 @@
 // (the credits, level 1's load, the title) or from a few seconds into a level, through seeded
 // play, compared at the start of every pass of the main loop.
 //   node test/t-lockstep.js [seed] [passes] [level: 0 for the hand-over, 1-8 from that level]
+// session(o) also takes state (a moment saved in work/, such as level-N-boss: the level's boss on
+// screen), ctl and define (the controls chosen at the title), pause and force (test/t-battery.js)
 // The tape: where the game's loader starts ($8F1F) the game is handed the block it asks for (the
 // header of the level whose digit is at $719C, then its data) from work/rtype.tzx, at once, and
 // the port the same bytes through io.tape.
@@ -43,8 +45,8 @@ function tapeHook(m) {
 const READS_R = [0xBEDB, 0xBF36, 0xF708, 0xF711, 0xF539, 0xF6C5, 0xF6CE, 0xE328, 0xE34C, 0xE385, 0xF6DC, 0xF6E5];
 
 function session(o = {}) {
-  const m = o.level ? lib.atLevel(o.level) : lib.fromState('start');
-  if (o.level) {
+  const m = o.state ? lib.fromState(o.state) : o.level ? lib.atLevel(o.level) : lib.fromState('start');
+  if (o.level || o.state) {
     // on to the top of the main loop
     m.hooks[0x8649] = () => true;
     if (m.runTStates(m.FRAME * 10) !== false) throw new Error('t-lockstep: level ' + o.level + ' never reached the main loop');
@@ -59,8 +61,8 @@ function session(o = {}) {
     P[k] = f.constructor.name === 'GeneratorFunction' ? function* (...a) { seen[k]++; return yield* f.apply(this, a); } : function (...a) { seen[k]++; return f.apply(this, a); };
   }
   const ls = new Lockstep({
-    machine: m, port: P, program: P => P.program(o.level ? 0x8649 : 0x85FD), passAt: 0x8649,
-    entry: o.level ? undefined : 0x85FD,
+    machine: m, port: P, program: P => P.program(o.level || o.state ? 0x8649 : 0x85FD), passAt: 0x8649,
+    entry: o.level || o.state ? undefined : 0x85FD,
     checkpoints: [0x8649, 0x77D5, 0x77F2], halts: [0xFDEC, 0x8189],
     irqs: { 0x8383: 'frame' }, irqBytes: [0x7A8A, ...Array.from({ length: 0x280 }, (_, k) => 0x7800 + k), 0xFBCD, 0xFBCE, 0xFBCF, 0xFBD0, 0xFBD1, 0xFBD2], readsR: READS_R, readsAt: [0xC064, [0xF121, 0x7E]],
     stack: [0xFF80, 0xFFFF], ignore: [[0xFBC9, 0xFBCA]],
@@ -89,7 +91,7 @@ function session(o = {}) {
   mark(0x8B7F, () => { seen.paused = (seen.paused || 0) + 1; });
   mark(0xBFD4, () => { seen['key defined'] = (seen['key defined'] || 0) + 1; });
   mark(0xC045, () => { seen['controls ' + m.ram[0x74FB]] = (seen['controls ' + m.ram[0x74FB]] || 0) + 1; });
-  mark(0xFE03, () => { const k = 'level ' + String.fromCharCode(m.ram[0x719C] + 1); seen[k] = (seen[k] || 0) + 1; });
+  mark(0x8F1F, () => { if (m.cpu.ix === 0x6000) { const k = 'level ' + String.fromCharCode(m.ram[0x719C]) + ' loaded'; seen[k] = (seen[k] || 0) + 1; } });
   const ctl = o.ctl || lib.SINCLAIR;
   const press = (mm, c) => { if (typeof c === 'object') mm.joy |= c.joy; else mm.press(c); };
   function atTitle(f, mm) {
@@ -129,7 +131,8 @@ function session(o = {}) {
       if (o.force && o.force[n]) due.push(o.force[n]);
       // a boss only while the ship is in play: no life being lost ($7A8D), the level not ending
       const R = mm.ram, what = due[0];
-      if (what && (what !== 'boss' || (!R[0x7A8D] && !R[0x7A8F]))) { due.shift(); seen[what] = (seen[what] || 0) + 1; force(what, mm); }
+      // ('boss!': at once, from a moment where the ship would run into the boss)
+      if (what && (what !== 'boss' || (!R[0x7A8D] && !R[0x7A8F]))) { due.shift(); seen[what] = (seen[what] || 0) + 1; force(what.replace('!', ''), mm); }
       if (o.onPass) o.onPass(n, mm, l);
     } });
   return { r, m, P, ls, seen };

@@ -9,7 +9,8 @@
 //
 //   const { check } = require('./check.js');
 //   check({ addr: 0x8CFD, name: 'draw_sprite', call: (P, r) => P.draw_sprite(r.b, r.c, r.de, r.hl) });
-// Options: levels, seeds, frames, per (the most cases from each run), every, setup(c, rnd), show,
+// Options: levels, seeds, state (a moment in work/ to start from in place of the level's, N its
+// level: level-N-boss), frames, per (the most cases from each run), every, setup(c, rnd), show,
 // at (where the cases are taken, when the game seldom reaches the routine: the routine is then
 // called there), ignore (address ranges), stops ({ address: jump } where the game leaves by a jump the port throws),
 // readsR (the LD A,R instructions whose values the port's readR is handed, in order), tstates (the
@@ -22,7 +23,7 @@ const regsOf = cpu => { const r = {}; for (const k of REGS) r[k] = cpu[k]; r.bc 
 const STOPS = { 0x863D: 'start_life', 0x8634: 'new_game' };
 
 const caseCache = new Map();
-const keyOf = (addr, o) => addr + ':' + JSON.stringify([o.levels, o.seeds, o.frames, o.per, o.every, o.gifts, o.after, o.god]);
+const keyOf = (addr, o) => addr + ':' + JSON.stringify([o.levels, o.seeds, o.frames, o.per, o.every, o.gifts, o.after, o.god, o.state]);
 // gifts: { seed: [kind, ...] }: the power-ups the ship is handed, one at the top of each of the
 // first passes of the main loop, by the game's own collect routine ($98BD; kinds 3-5 the Force and
 // its laser, 6 the flash, 7 the missiles, 8 and 9 the bits), so that the weapons have cases
@@ -60,7 +61,7 @@ function prefetch(addrs, o = {}) {
   if (!addrs.length) return;
   const outs = new Map(addrs.map(a => [a, []]));
   for (const level of o.levels || [1, 3, 4, 7]) for (const seed of o.seeds || [1, 2]) {
-    const m = lib.atLevel(level);
+    const m = o.state ? lib.fromState(o.state.replace('N', level)) : lib.atLevel(level);
     if (o.gifts && o.gifts[seed]) giver(m, o.gifts[seed]);
     const own = GOD.map(a => m.ram[a]);
     if (o.god) for (const a of GOD) m.ram[a] = 0;
@@ -98,7 +99,7 @@ function caseIO(c) {
     irqByte: a => c.M[a], readR: () => c.regs.r, store: (a, v) => { c.M[a] = v; },
   };
 }
-function runGame(c, addr, stops, readsR = []) {
+function runGame(c, addr, stops, readsR = [], watch = {}) {
   const M = c.M.slice();
   const sp = (c.regs.sp - 2) & 0xFFFF;
   M[sp] = RET & 255; M[sp + 1] = RET >> 8;
@@ -110,6 +111,7 @@ function runGame(c, addr, stops, readsR = []) {
   let stopped = null;
   // play_effect ends with EI: interrupts stay off here, as the routine is checked alone
   const hooks = { [RET]: () => true, 0xF893: q => { q.cpu.iff1 = q.cpu.iff2 = 0; return false; } };
+  for (const [a, f] of Object.entries(watch)) hooks[a] = q => { f(q); return false; };
   for (const [a, name] of Object.entries(stops)) hooks[a] = () => { stopped = name; return true; };
   // the refresh register as each LD A,R loads it (after its two opcode fetches)
   const rs = [];

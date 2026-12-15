@@ -3,7 +3,9 @@
 // the credits, the title with each of the four controls (keys 6 to 0, 1 to 5, the Kempston
 // joystick, six keys defined), the pause, the continue taken and refused, a best pilot's name
 // entered, and on each level its boss destroyed, the level's end and the next level loaded and
-// played (level 8's end going on to the game's last stretch and back to level 1).
+// played (level 8's end going on to the game's last stretch and back to level 1). The level
+// sessions start from moments with each boss on screen, made by a run in which the ship could
+// not be killed (work/level-N-boss.json).
 //   node test/t-battery.js [session ...] [--passes n]
 // Every byte the same at every pass in each, or the session's first difference is printed.
 const { session } = require('./t-lockstep.js');
@@ -18,8 +20,14 @@ const SESSIONS = {
   3: { seed: 3, ctl: KEYS15, force: { 300: 'score' } },
   4: { seed: 4, ctl: DEFINED, define: ['O', 'P', 'Q', 'A', 'M', 'N'] },
 };
-for (let n = 1; n <= 8; n++) SESSIONS[4 + n] = { seed: 10 + n, level: n, force: { 40: 'boss' }, passes: n === 8 ? 6000 : 1500 };
+// each level from a moment with its boss on screen (work/level-N-boss.json), the boss destroyed
+// (level 8's moment is past its boss, in the last stretch: '9' at $719C, which ends in level 1
+// loaded again), and level 8 from its start with the boss destroyed early, which turns it '9'
+for (let n = 1; n <= 8; n++) SESSIONS[4 + n] = { seed: 10 + n, state: 'level-' + n + '-boss', force: { 1: 'boss!' }, passes: n === 8 ? 3000 : 1500 };
+SESSIONS[13] = { seed: 18, level: 8, force: { 40: 'boss' }, passes: 1500 };
 
+module.exports = { SESSIONS };
+if (require.main === module) {
 const args = process.argv.slice(2);
 const pi = args.indexOf('--passes');
 const passes = pi >= 0 ? +args.splice(pi, 2)[1] : 0;
@@ -37,3 +45,4 @@ for (const n of which) {
   if (!ok) { const d = describe(r); console.log(Array.isArray(d) ? d.slice(0, 12).join('\n') : d); }
 }
 process.exitCode = fails ? 1 : 0;
+}

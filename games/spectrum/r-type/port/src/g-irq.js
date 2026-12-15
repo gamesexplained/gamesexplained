@@ -9,8 +9,13 @@ G.irq = function (P) {
   const M = P.M;
   // frame ($BE23): the frame counter ($7A8A) counts on, then each slot that is on counts down and
   // runs its routine when it reaches 0
+  // (for the page's clock: P.Tirq, the T-states the port counted in the interrupt, the sound's
+  // loops; P.NI, the slots' routines run)
+  P.Tirq = 0;
+  P.NI = {};
   P.def(0xBE23, 'frame', () => {
     P.inIrq = true;
+    const T0 = P.T;
     try {
       M[0x7A8A] = (M[0x7A8A] + 1) & 255;
       for (let s = 0xBE60, n = 5; n; n--, s += 5) {
@@ -18,9 +23,11 @@ G.irq = function (P) {
         M[s + 3] = (M[s + 3] - 1) & 255;
         if (M[s + 3]) continue;
         M[s + 3] = M[s + 4];
+        const name = P.CODE[P.w(s)];
+        P.NI[name] = (P.NI[name] || 0) + 1;
         P.callPlain(P.w(s), s + 3);
       }
-    } finally { P.inIrq = false; }
+    } finally { P.inIrq = false; P.Tirq += P.T - T0; }
   });
   // stars_on ($73BC) and stars_off ($73C2): slot 0's switch
   P.def(0x73BC, 'stars_on', () => { M[0xBE62] = 1; });
