@@ -182,6 +182,33 @@ address below `$C000` with no part named is `main`'s.
   `$FB1E`): the tribe's welcome, actor `$2D`, the capture, the altar, the
   dynamite's place and three rivers. In a river's zone the leader cannot
   walk towards its middle line (`$FCBD`).
+- Actor `$2D`, the arm on the cliff path in area 5, holds the leader at the
+  across that `$FFCE` gives for its frame: 748 to 758 for frames 0 to 5,
+  inside zone 1, and 724 for frames 6 and 7, below the path's ledge.
+  So a grab ends with the leader dropped about 13 levels, and a drop of
+  seven or more kills the leader (main `$9199`, state 8); played on the
+  Play tab's port, the throw came at count `$E9`, so the count never
+  reaches `$7B` while he is held. After the ham the count runs down from
+  `$7A` while the leader is in zones 1 and 2, and leaving them resets it
+  to 0, so the next time he enters zone 1 the arm grabs him again: on the
+  port, a leader walking back down after the ham was thrown to his death.
+- A search of every area's ground by the leader's rules (main `$9104`)
+  finds the cliff path past actor `$2D` on every way from the crash site
+  to the pass, and the ramp in area 7 past records `$2B` and `$2C` too;
+  from the top of the path, nothing leads back to area 8, the village or
+  the crash site except that path. The route was walked on the port with
+  the creatures held off: the bridge, the swamp maze, the path with the
+  ham dropped in zone 2 (10%), areas 1, 6, 10 and 11, the dynamite lit and
+  placed in zone 5 (10% at the blast), and the pass.
+- After the blast the rocks `$2B` and `$2C` roll down the ramp on route
+  `$17`; on the port they killed a leader standing on the ramp below
+  them. The fuse burnt 109 passes from lighting to the blast.
+- The end screen's PITY ABOUT line leaves out a captive in area 2 (state
+  0, `$E4BE`), and the captive adds no bonus: on the port, Jarret reached
+  the pass alone with 25% while Gloria was the captive, and the end read
+  PITY ABOUT DIRK CLIVE and 35%.
+- Jarret, never fed or watered and walking, died on the third day of play
+  on the port (pass 8,198), twice (`$D6DD`).
 - Records not in play walk their routes: twice a pass the game takes the
   next of the 46 in turn and, when it is not an actor, moves it a step
   (bank 3 `$E187`). Routes are numbered
