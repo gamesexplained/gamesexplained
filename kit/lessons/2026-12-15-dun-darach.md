@@ -1,4 +1,4 @@
-## next · 2026-12-15 · Dun Darach (ZX Spectrum) · air with Claude
+## 0.0.386 · 2026-12-15 · Dun Darach (ZX Spectrum) · air with Claude
 
 - A flag annotated the wrong way round looks right at every place that
   uses it, because every comment then follows the first guess. Dun
