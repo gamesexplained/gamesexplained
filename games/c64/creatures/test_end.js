@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the ending widget (index.html: cr-cpu, cr-end, END) against the game.
+// Hold the ending widget (how-it-works.html: cr-cpu, cr-end, END) against the game.
 // 1. Every byte the page carries for the ending is the ending's listing's, or the engine's.
 // 2. The run, from the hand-over with fire held on the text screen, against the emulator's
 //    (test_end.json): at every pass of the three scenes' frame loops the video chip's registers,
@@ -12,7 +12,7 @@
 //   node games/c64/creatures/test_end.js [page.html]
 const path = require('path'), crypto = require('crypto'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 globalThis.atob = globalThis.atob || ((s) => Buffer.from(s, 'base64').toString('binary'));
 const { crCPU } = g.run(page, 'cr-cpu', 'crCPU');
 const { crEnd } = g.run(page, 'cr-end', 'crEnd');
