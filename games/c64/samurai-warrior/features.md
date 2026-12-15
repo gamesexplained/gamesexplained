@@ -45,7 +45,7 @@ Sources (all read on 15 December 2026):
 | Alms to monks and beggars raise karma | open | |
 | Karma rises for good acts and falls for striking the helpless, hassling animals, killing priests | open | karma add `$3B41`, take `$3B55` |
 | Karma at zero: Usagi takes his own life (hara-kiri) and the game ends | open | |
-| Karma is carried forward to future lives | traced | `$3CC7` uses the last game's karma at the start |
+| Karma is carried forward to future lives | live | `karma_rebirth` (`$3CC7`): five bands of the last game's karma pick the first area and the starting karma (`work/scripts/rebirth.py`, facts.md) |
 | A ten-unit energy bar each for the player and the enemy; falling down a hole empties it | live (bars) | `$5FE4` |
 | Choices of path: under an entrance, up with fire takes the upper path or the doorway | traced | the area record's second exit `$AD` |
 | Push-scrolling landscape; a junction or a new stage flicks to the next screen | live | scroller `$5976`, `$5E62` |
@@ -73,13 +73,19 @@ Found in the code, not in the manual.
   colours, and two exits.
 - Two sets of background tiles: one in place, the other kept in the RAM under
   the I/O chips, exchanged when an area needs the other (`$66FA`).
+- The game's file on the disk is EORed with a key byte, `$7C`, that the
+  drive builds by timing a track a copier cannot copy, track 38. A copy
+  without that track would get another key, and the depacker would run on
+  bytes that are not its program (`media.json`,
+  GM1 and track 17).
+- The disk also holds files no loader reads: the developers' boot code,
+  the loading picture whole in a paint program's file, and an earlier
+  viewer for it that waits for a key (`media.json`, tracks 19-22).
 - Messages are stored as word numbers. A word can have alternatives, and one
   is picked at random each time.
 
 ## Open questions
 
-- How does the karma carried from the last game choose the starting karma
-  and the first area (`$3CC7`, tables `$3CF1`, `$3CF6`, `$3CFB`, `$3D00`)?
 - What makes the second exit `$AD` the one taken?
 - Can extra meals raise health above the bar's ten units (Vintage is the New
   Old says so)?

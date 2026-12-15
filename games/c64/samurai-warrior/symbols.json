@@ -2146,9 +2146,9 @@
   },
   {
    "address": 10040,
-   "name": "f_2738",
+   "name": "fig_piece_set",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 10044,
@@ -6172,7 +6172,7 @@
   },
   {
    "address": 22255,
-   "name": "type_priority",
+   "name": "type_piece_set",
    "type": "Field",
    "kind": "user"
   },
@@ -8930,7 +8930,7 @@
   {
    "address": 5696,
    "type": "line",
-   "text": "The title's logo as a text record for text_print: the word USAGI and the \u2122 sign drawn with the panel font's characters $2D-$77, rows split by $99 (skip to the next row)"
+   "text": "The title's logo as a text record for text_print: USAGI in large letters, YOJIMBO in small ones under it and the \u2122 sign, drawn with the panel font's characters $2D-$77 ($78 a blank), rows split by $99 (skip to the next row)"
   },
   {
    "address": 5787,
@@ -9065,7 +9065,7 @@
   {
    "address": 14441,
    "type": "line",
-   "text": "The main loop. Waits until the raster interrupt has counted at least one frame in $16, takes the count (capped: 9 or more counts as 6) into $17 and clears $16, then runs that many passes. Each pass steps the four figures in turn (figure_step, X = 0 to 3), stopping the pass early if Usagi (figure 0) has gone ($62 bit 6 clear), then times out the message window (message_timeout) and animates the background characters (chars_animate). After the passes it checks for the end of the area or of Usagi (area_check) and the keys (keys_check)"
+   "text": "The main loop. Waits until the raster interrupt has counted at least one frame in $16, takes the count (capped: 9 or more counts as 6) into $17 and clears $16, then runs that many passes. Each pass steps the four figures in turn (figure_step, X = 0 to 3), stopping the pass early if Usagi (figure 0) has gone ($62 bit 6 clear), then times out the message window (message_tick) and animates the background characters (chars_animate). After the passes it checks for the end of the area or of Usagi (area_check) and the keys (keys_check)"
   },
   {
    "address": 14492,
@@ -9090,7 +9090,7 @@
   {
    "address": 14633,
    "type": "line",
-   "text": "F7 in play: stops the scrolling ($B4 = 0), swaps a strip of the screen (pause_swap), waits for F7 again, swaps it back"
+   "text": "F7 in play pauses: stops the scrolling ($B4 = 0), waits for every key to be let go (keys_released_wait), waits for F7 (keyscan code 3), and waits for it to be let go. The interrupts carry on meanwhile"
   },
   {
    "address": 14651,
@@ -9105,7 +9105,7 @@
   {
    "address": 14720,
    "type": "line",
-   "text": "The title's raster interrupt, once a frame: counts down the frame counters $BF and $C0 to zero and plays a frame of sound (sound_tick). A CIA 1 interrupt (none is enabled) is just acknowledged"
+   "text": "The title's raster interrupt, once a frame: counts down the frame counters $BF and $C0 to zero and plays a frame of sound (music_tick). A CIA 1 interrupt (none is enabled) is just acknowledged"
   },
   {
    "address": 14761,
@@ -9250,7 +9250,7 @@
   {
    "address": 15511,
    "type": "line",
-   "text": "Builds the area A: blanks the screen with interrupts off, sets the camera to 0, resets the message window (message_window_reset), puts Usagi back alone (figures_reset) with his health kept, reads the area's record (area_load), fills the screens (scroll_reset), prints the panel (panel_print), installs the play interrupts (play_irq_install), clears the frame count and enables interrupts"
+   "text": "Builds the area A: blanks the screen with interrupts off, sets the camera to 0, resets the message window (message_reset), puts Usagi back alone (figures_reset) with his health kept, reads the area's record (area_start), fills the screens (scroll_reset), prints the panel (panel_start), installs the play interrupts (play_irq_install), clears the frame count and enables interrupts"
   },
   {
    "address": 15559,
@@ -9535,7 +9535,7 @@
   {
    "address": 16849,
    "type": "line",
-   "text": "The raster interrupt at line $FC, below the playfield, where a frame starts. Stops the four CIA timers, counts the frame in $16 for the main loop, scrolls (scroll_step), points each pair's timer at its first handler, and for each sprite pair from its variables ($1C-$2F, $4477): puts its X, Y, colour, pointers, X high bits and priority in the shadow registers $273C-$2756 (pair 3's go straight to the chip), loads its timer with the cycles from line $13 to its top (frame_delay_low/high by its Y, less 10) and its band count (2). Then sets the next interrupt at line $12 (timers_start_irq) and, with interrupts on again, flips the screens when a column is due (scroll_flip)"
+   "text": "The raster interrupt at line $FC, below the playfield, where a frame starts. Stops the four CIA timers, counts the frame in $16 for the main loop, scrolls (scroll_step), points each pair's timer at its first handler, and for each sprite pair from its variables ($1C-$2F, $4477): puts its X, Y, colour, pointers, X high bits and priority in the shadow registers $273C-$2756 (pair 3's go straight to the chip), loads its timer with the cycles from line $13 to its top (band_timer_low/high by its Y, less 10) and its band count (2). Then sets the next interrupt at line $12 (timers_start_irq) and, with interrupts on again, flips the screens when a column is due (scroll_flip)"
   },
   {
    "address": 17393,
@@ -9665,7 +9665,7 @@
   {
    "address": 17595,
    "type": "line",
-   "text": "The raster interrupt at line $28: shows the panel's portrait, a 2 \u00d7 3 block of sprites in blue at the top left (pointers $30-$35, the buffers at $0C00), then with interrupts on plays a frame of sound (sound_tick) and copies screen columns for the scroll (scroll_copy_step). Next: the line in $E8, playfield_irq"
+   "text": "The raster interrupt at line $28: shows the panel's portrait, a 2 \u00d7 3 block of sprites in blue at the top left (pointers $30-$35, the buffers at $0C00), then with interrupts on plays a frame of sound (music_tick) and copies screen columns for the scroll (screen_prepare). Next: the line in $E8, playfield_irq"
   },
   {
    "address": 17727,
@@ -9690,7 +9690,7 @@
   {
    "address": 17844,
    "type": "line",
-   "text": "Builds frame $35 into buffer columns $36 and $36 + 1. A frame is three columns of three pieces, each piece one sprite block of 21 lines (the frame_piece tables). The right column goes to $36 + 1 and the left to $36, or the other way round when mirrored ($37). With $3A set the piece numbers come from the second half of the piece pointer tables ($1900/$1B00) and the frame number is moved on $7E. With $39 set (a figure wider than two sprites) the third column goes to buffer column 2 or 3, which belongs to figure 3's sprite pair, and its neighbour there is blanked"
+   "text": "Builds frame $35 into buffer columns $36 and $36 + 1. A frame is three columns of three pieces, each piece one sprite block of 21 lines (the tables frame_top_left to frame_bottom_third). The right column goes to $36 + 1 and the left to $36, or the other way round when mirrored ($37). With $3A set the piece numbers come from the second half of the piece pointer tables ($1900/$1B00) and the frame number is moved on $7E. With $39 set (a figure wider than two sprites) the third column goes to buffer column 2 or 3, which belongs to figure 3's sprite pair, and its neighbour there is blanked"
   },
   {
    "address": 17999,
@@ -9760,7 +9760,7 @@
   {
    "address": 18304,
    "type": "line",
-   "text": "piece_unpack for a mirrored frame: each byte goes through bit_mirror ($1D00), which reverses the order of a multicolour byte's four pixels, and lands at its mirrored place in the row (mirror_index)"
+   "text": "piece_unpack for a mirrored frame: each byte goes through pair_mirror ($1D00), which reverses the order of a multicolour byte's four pixels, and lands at its mirrored place in the row (mirror_index)"
   },
   {
    "address": 18351,
@@ -9830,7 +9830,7 @@
   {
    "address": 18467,
    "type": "line",
-   "text": "Source block address, written by half_copy: the block below"
+   "text": "The block above the join, written by piece_place (the top piece's block for row 1, the middle piece's for row 3): half_copy takes its last 10 lines"
   },
   {
    "address": 18468,
@@ -9850,7 +9850,7 @@
   {
    "address": 18477,
    "type": "line",
-   "text": "Source address of the second part of the join (the block above)"
+   "text": "The block below the join (the middle piece's block for row 1, the bottom piece's for row 3): half_copy takes its first 11 lines"
   },
   {
    "address": 18478,
@@ -9880,7 +9880,7 @@
   {
    "address": 18506,
    "type": "line",
-   "text": "Block addresses, low bytes, for row 1 of buffer columns 0-9: the joining block between the top and middle pieces"
+   "text": "Block addresses, low bytes, for row 1 of buffer columns 0-9: for the figures' columns 0-7, the joining block between the top and middle pieces. The portrait's columns 8 and 9 hold row 0's addresses again; the portrait is built without joins, so they are never read"
   },
   {
    "address": 18516,
@@ -9935,7 +9935,7 @@
   {
    "address": 18616,
    "type": "line",
-   "text": "For each buffer column, whether the piece in its block 0 was built mirrored; block 2's at $48C2 and block 4's at $48CC"
+   "text": "For each buffer column, whether the piece in its block 0 was last built mirrored; block 2's at $48C2 and block 4's at $48CC. piece_place writes it only when the piece number already matches and the mirroring differs, so after a different piece is unpacked the entry can be stale (see facts)"
   },
   {
    "address": 18626,
@@ -10115,7 +10115,7 @@
   {
    "address": 20205,
    "type": "line",
-   "text": "Command $63: gives event N to every other figure that listens for calls and is not far off screen (offscreen_test)"
+   "text": "Command $63: gives event N to every other figure that listens for calls and is not far off screen (call_out_of_reach)"
   },
   {
    "address": 20254,
@@ -10185,7 +10185,7 @@
   {
    "address": 20505,
    "type": "line",
-   "text": "Command $72: brings figure type N into the area at screen column M (spawn_figure); M = $7F puts it where this figure stands. The new figure faces the same way as this one"
+   "text": "Command $72: brings figure type N into the area at screen column M (fig_spawn); M = $7F puts it where this figure stands. The new figure faces the same way as this one"
   },
   {
    "address": 20567,
@@ -10355,7 +10355,7 @@
   {
    "address": 21487,
    "type": "line",
-   "text": "Called by a script: puts the figure's sprites in front ($2738 = 1), clears its repeat count and its wide flag ($62 bit 1)"
+   "text": "Called by a script: switches the figure to the second set of sprite pieces ($2738 = 1), clears its repeat count and its wide flag ($62 bit 1)"
   },
   {
    "address": 21504,
@@ -10375,7 +10375,7 @@
   {
    "address": 21524,
    "type": "line",
-   "text": "A script test: carry set when any of figures 0 to 2 has flag $62 bit 5, the flag that holds the scroll and the exit (see area_exit_test)"
+   "text": "A script test: carry set when any of figures 0 to 2 has flag $62 bit 5, the flag that holds the exit (area_exit_test); Usagi's scripts also test it to turn round or draw his sword when such a figure is about"
   },
   {
    "address": 21538,
@@ -10390,7 +10390,7 @@
   {
    "address": 21558,
    "type": "line",
-   "text": "Starts a figure of type Y at column offset X (in eight-pixel steps from the camera; $EB) in the first free figure slot (flags $62 bit 6 clear). With no slot free, returns carry clear. Sets its place, its height (type height plus the slot's $571F), its flags ($40: active), and copies the type's tables into the figure: listening mask, script, action table, frame table, colour, health, width and sprite priority; its strike reach starts at 45 and its limit at $FFFF (none). Its sprite pair starts off screen. Returns carry set"
+   "text": "Starts a figure of type Y at column offset X (in eight-pixel steps from the camera; $EB) in the first free figure slot (flags $62 bit 6 clear). With no slot free, returns carry clear. Sets its place, its height (type height plus the slot's $571F), its flags ($40: active), and copies the type's tables into the figure: listening mask, script, action table, frame table, colour, health, width and piece set; its strike reach starts at 45 and its limit at $FFFF (none). Its sprite pair starts off screen. Returns carry set"
   },
   {
    "address": 21750,
@@ -10455,7 +10455,7 @@
   {
    "address": 22255,
    "type": "line",
-   "text": "Figure types 0 to 43: each type's sprite priority at the start ($2738): 1 in front of the scenery, 0 behind it"
+   "text": "Figure types 0 to 43: which set of sprite pieces each type starts with ($2738): 1 takes the piece numbers from the second half of the piece tables ($1900/$1B00) and moves the frame number on $7E (frame_build), 0 the first"
   },
   {
    "address": 22299,
@@ -10885,62 +10885,62 @@
   {
    "address": 26446,
    "type": "line",
-   "text": "Script: type 0 (Usagi) starts here. 1 pose step, then flags_set, sound, bars, controls_table, portrait, controls_jump"
+   "text": "Script: type 0 (Usagi) starts here. Records: flags_set, sound, bars, controls_table, portrait, 1 pose, controls_jump"
   },
   {
    "address": 26970,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 14. 6 pose steps, then height_21, portrait, sound, repeat, goto"
+   "text": "Script: type 0 (Usagi) on event 14. Records: height_21, portrait, sound, 6 poses, repeat, goto"
   },
   {
    "address": 26995,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 0; type 0 (Usagi) on event 1. 1 pose step, then height_21, sound, portrait, hurt, listen, controls_jump"
+   "text": "Script: type 0 (Usagi) on event 0; type 0 (Usagi) on event 1. Records: height_21, sound, portrait, 1 pose, hurt, listen, portrait, controls_jump"
   },
   {
    "address": 27017,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 12. 11 pose steps, then listen, portrait, repeat, call, controls_jump"
+   "text": "Script: type 0 (Usagi) on event 12. Records: listen, portrait, 10 poses, repeat, call, 1 pose, portrait, controls_jump"
   },
   {
    "address": 27053,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 15. 6 pose steps, then frames, face, sound, gosub, say, repeat"
+   "text": "Script: type 0 (Usagi) on event 15. Records: frames, face, sound, gosub, say, face, gosub, face, gosub, 1 pose, repeat, 4 poses, ..."
   },
   {
    "address": 27099,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 16. 1 pose step, then portrait, sound, gosub, branch"
+   "text": "Script: type 0 (Usagi) on event 16. Records: portrait, sound, gosub, gosub, 1 pose, branch"
   },
   {
    "address": 27114,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 17. 0 pose steps, then ryo_up, karma_down, event_done"
+   "text": "Script: type 0 (Usagi) on event 17. Records: ryo_up, karma_down, event_done"
   },
   {
    "address": 27118,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 8. 1 pose step, then if_state, karma_down, sound, state_set, event_done"
+   "text": "Script: type 0 (Usagi) on event 8. Records: if_state, karma_down, sound, 1 pose, state_set, event_done"
   },
   {
    "address": 27131,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 9. 0 pose steps, then if_state, event_done"
+   "text": "Script: type 0 (Usagi) on event 9. Records: if_state, event_done"
   },
   {
    "address": 27141,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 10. 3 pose steps, then height_21, sound, remove"
+   "text": "Script: type 0 (Usagi) on event 10. Records: height_21, sound, 3 poses, remove"
   },
   {
    "address": 27152,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 11. 0 pose steps, then call_test, if_state, if_controls, event_done"
+   "text": "Script: type 0 (Usagi) on event 11. Records: call_test, if_state, if_controls, event_done"
   },
   {
    "address": 27182,
    "type": "line",
-   "text": "Script: type 0 (Usagi) on event 13. 0 pose steps, then call_test, if_controls, event_done"
+   "text": "Script: type 0 (Usagi) on event 13. Records: call_test, if_controls, event_done"
   },
   {
    "address": 27203,
@@ -10970,7 +10970,7 @@
   {
    "address": 27429,
    "type": "line",
-   "text": "Script: type 2 (a bird) starts here. 4 pose steps, then nothing, face, if_random, branch"
+   "text": "Script: type 2 (a bird) starts here. Records: nothing, face, if_random, 1 pose, if_random, 3 poses, branch"
   },
   {
    "address": 27455,
@@ -10980,62 +10980,62 @@
   {
    "address": 27457,
    "type": "line",
-   "text": "Script: type 3 (a figure in a straw hat) starts here; type 6 (a figure in a straw hat) starts here. 0 pose steps, then face, call_test, gosub, if_distance, branch"
+   "text": "Script: types 3, 6 (a figure in a straw hat) starts here. Records: face, call_test, gosub, if_distance, branch"
   },
   {
    "address": 27483,
    "type": "line",
-   "text": "Script: type 4 (a figure in a straw hat) starts here; type 5 (a figure in a straw hat) starts here. 0 pose steps, then face, call_test, gosub, if_distance, branch"
+   "text": "Script: types 4, 5 (a figure in a straw hat) starts here. Records: face, call_test, gosub, if_distance, branch"
   },
   {
    "address": 27507,
    "type": "line",
-   "text": "Script: type 7 (a figure in a straw hat) starts here. 0 pose steps, then state_set, face, call_test, gosub, if_distance, branch"
+   "text": "Script: type 7 (a figure in a straw hat) starts here. Records: state_set, face, call_test, gosub, if_distance, branch"
   },
   {
    "address": 27536,
    "type": "line",
-   "text": "Script: type 8 (a figure in a straw hat) starts here. 0 pose steps, then state_set, face, call_test, if_distance, gosub, branch"
+   "text": "Script: type 8 (a figure in a straw hat) starts here. Records: state_set, face, call_test, if_distance, gosub, branch"
   },
   {
    "address": 27578,
    "type": "line",
-   "text": "Script: type 14 (a figure in a straw hat) on event 3; type 16 (a figure in a straw hat) on event 3; type 3 (a figure in a straw hat) on event 3; type 4 (a figure in a straw hat) on event 3. 0 pose steps, then if_state, karma_up, say, gosub, event_done"
+   "text": "Script: types 3, 4, 7, 8, 14, 16 (a figure in a straw hat) on event 3. Records: if_state, karma_up, say, gosub, event_done"
   },
   {
    "address": 27591,
    "type": "line",
-   "text": "Script: type 3 (a figure in a straw hat) on event 4; type 4 (a figure in a straw hat) on event 4; type 5 (a figure in a straw hat) on event 4; type 8 (a figure in a straw hat) on event 4. 0 pose steps, then state_set, karma_up, say, face, gosub, pay"
+   "text": "Script: types 3, 4, 5, 8 (a figure in a straw hat) on event 4. Records: state_set, karma_up, say, face, gosub, pay, say, gosub, face, event_done"
   },
   {
    "address": 27613,
    "type": "line",
-   "text": "Script: type 5 (a figure in a straw hat) on event 3. 0 pose steps, then gosub, say, event_done"
+   "text": "Script: type 5 (a figure in a straw hat) on event 3. Records: gosub, say, event_done"
   },
   {
    "address": 27620,
    "type": "line",
-   "text": "Script: type 6 (a figure in a straw hat) on event 3; type 6 (a figure in a straw hat) on event 4. 0 pose steps, then say, call_near, gosub, event_done"
+   "text": "Script: type 6 (a figure in a straw hat) on event 3; type 6 (a figure in a straw hat) on event 4. Records: say, call_near, gosub, event_done"
   },
   {
    "address": 27629,
    "type": "line",
-   "text": "Script: type 7 (a figure in a straw hat) on event 4. 0 pose steps, then gosub, karma_up, if_random, say, ryo_up, event_done"
+   "text": "Script: type 7 (a figure in a straw hat) on event 4. Records: gosub, karma_up, if_random, say, ryo_up, event_done"
   },
   {
    "address": 27648,
    "type": "line",
-   "text": "Script: type 3 (a figure in a straw hat) on event 1; type 3 (a figure in a straw hat) on event 5; type 3 (a figure in a straw hat) on event 6; type 3 (a figure in a straw hat) on event 7. 0 pose steps, then karma_down, listen, face, gosub, branch"
+   "text": "Script: types 3, 4, 5, 6, 7, 8 (a figure in a straw hat) on event 1; types 3, 4, 5, 6, 7, 8 (a figure in a straw hat) on event 5; types 3, 4, 5, 6, 7, 8 (a figure in a straw hat) on event 6; types 3, 4, 5, 6, 7, 8 (a figure in a straw hat) on event 7. Records: karma_down, listen, face, gosub, branch"
   },
   {
    "address": 27659,
    "type": "line",
-   "text": "Script: type 3 (a figure in a straw hat) on event 2; type 4 (a figure in a straw hat) on event 2; type 5 (a figure in a straw hat) on event 2; type 6 (a figure in a straw hat) on event 2. 0 pose steps, then listen, face, gosub, branch"
+   "text": "Script: types 3, 4, 5, 6, 7, 8 (a figure in a straw hat) on event 2. Records: listen, face, gosub, branch"
   },
   {
    "address": 27668,
    "type": "line",
-   "text": "Script: type 3 (a figure in a straw hat) on event 0; type 4 (a figure in a straw hat) on event 0; type 5 (a figure in a straw hat) on event 0; type 6 (a figure in a straw hat) on event 0. 0 pose steps, then karma_down, if_state, goto"
+   "text": "Script: types 3, 4, 5, 6, 7, 8 (a figure in a straw hat) on event 0. Records: karma_down, if_state, goto"
   },
   {
    "address": 27712,
@@ -11065,27 +11065,27 @@
   {
    "address": 27790,
    "type": "line",
-   "text": "Script: type 9 (a man in red) starts here. 0 pose steps, then face, gosub, if_distance, branch"
+   "text": "Script: type 9 (a man in red) starts here. Records: face, gosub, if_distance, branch"
   },
   {
    "address": 27801,
    "type": "line",
-   "text": "Script: type 9 (a man in red) on event 1; type 9 (a man in red) on event 4; type 9 (a man in red) on event 5. 1 pose step, then karma_down, say, listen, call_near, face, call_test"
+   "text": "Script: type 9 (a man in red) on event 1; type 9 (a man in red) on event 4; type 9 (a man in red) on event 5. Records: karma_down, say, listen, call_near, face, call_test, 1 pose, branch"
   },
   {
    "address": 27840,
    "type": "line",
-   "text": "Script: type 9 (a man in red) on event 0. 0 pose steps, then karma_down, goto"
+   "text": "Script: type 9 (a man in red) on event 0. Records: karma_down, goto"
   },
   {
    "address": 27845,
    "type": "line",
-   "text": "Script: type 9 (a man in red) on event 2. 0 pose steps, then face, karma_up, listen, gosub, branch"
+   "text": "Script: type 9 (a man in red) on event 2. Records: face, karma_up, listen, gosub, branch"
   },
   {
    "address": 27847,
    "type": "line",
-   "text": "Script: type 9 (a man in red) on event 3. 0 pose steps, then karma_up, listen, gosub, branch"
+   "text": "Script: type 9 (a man in red) on event 3. Records: karma_up, listen, gosub, branch"
   },
   {
    "address": 27869,
@@ -11100,17 +11100,17 @@
   {
    "address": 27897,
    "type": "line",
-   "text": "Script: type 11 (the demon (high)) starts here. 1 pose step, then face, priority, flags_set, if_distance, branch"
+   "text": "Script: type 11 (the demon (high)) starts here. Records: face, priority, flags_set, if_distance, 1 pose, branch"
   },
   {
    "address": 27919,
    "type": "line",
-   "text": "Script: type 10 (the demon) starts here. 0 pose steps, then bars, flags_set, face, call_table"
+   "text": "Script: type 10 (the demon) starts here. Records: bars, flags_set, face, call_table"
   },
   {
    "address": 28060,
    "type": "line",
-   "text": "Script: type 10 (the demon) on event 0; type 10 (the demon) on event 1; type 11 (the demon (high)) on event 0; type 11 (the demon (high)) on event 1. 1 pose step, then priority, height_21, karma_up, colour, hurt, listen"
+   "text": "Script: types 10, 11 (the demon; the demon (high)) on event 0; types 10, 11 (the demon; the demon (high)) on event 1. Records: priority, height_21, karma_up, colour, 1 pose, hurt, colour, listen, goto"
   },
   {
    "address": 28110,
@@ -11125,72 +11125,72 @@
   {
    "address": 28128,
    "type": "line",
-   "text": "Script: type 12 (a ninja) starts here. 1 pose step, then face, priority, if_distance, repeat, gosub, branch"
+   "text": "Script: type 12 (a ninja) starts here. Records: face, priority, if_distance, 1 pose, repeat, gosub, branch"
   },
   {
    "address": 28147,
    "type": "line",
-   "text": "Script: type 13 (a ninja) starts here. 1 pose step, then face, if_distance, branch"
+   "text": "Script: type 13 (a ninja) starts here. Records: face, if_distance, 1 pose, branch"
   },
   {
    "address": 28172,
    "type": "line",
-   "text": "Script: type 14 (a figure in a straw hat) starts here. 0 pose steps, then face, call_test, gosub, branch"
+   "text": "Script: type 14 (a figure in a straw hat) starts here. Records: face, call_test, call_test, gosub, branch"
   },
   {
    "address": 28189,
    "type": "line",
-   "text": "Script: type 15 (a ninja) starts here. 1 pose step, then face, priority, if_distance, branch"
+   "text": "Script: type 15 (a ninja) starts here. Records: face, priority, if_distance, 1 pose, branch"
   },
   {
    "address": 28207,
    "type": "line",
-   "text": "Script: type 16 (a figure in a straw hat) starts here. 0 pose steps, then face, if_distance, call_test, gosub, branch"
+   "text": "Script: type 16 (a figure in a straw hat) starts here. Records: face, if_distance, call_test, gosub, branch"
   },
   {
    "address": 28236,
    "type": "line",
-   "text": "Script: type 17 (a ninja) starts here. 0 pose steps, then face, gosub, branch"
+   "text": "Script: type 17 (a ninja) starts here. Records: face, gosub, branch"
   },
   {
    "address": 28243,
    "type": "line",
-   "text": "Script: type 18 (a ninja) starts here. 0 pose steps, then state_set, gosub, branch"
+   "text": "Script: type 18 (a ninja) starts here. Records: state_set, gosub, branch"
   },
   {
    "address": 28250,
    "type": "line",
-   "text": "Script: type 14 (a figure in a straw hat) on event 5; type 14 (a figure in a straw hat) on event 7; type 16 (a figure in a straw hat) on event 5; type 16 (a figure in a straw hat) on event 7. 0 pose steps, then call_near, gosub, branch"
+   "text": "Script: types 14, 16 (a figure in a straw hat) on event 5; types 14, 16 (a figure in a straw hat) on event 7. Records: call_near, gosub, branch"
   },
   {
    "address": 28385,
    "type": "line",
-   "text": "Script: type 19 (a small thrown shape) starts here. 3 pose steps, then reach, sound, strike, branch"
+   "text": "Script: type 19 (a small thrown shape) starts here. Records: reach, 1 pose, sound, strike, 1 pose, strike, 1 pose, branch"
   },
   {
    "address": 28415,
    "type": "line",
-   "text": "Script: type 19 (a small thrown shape) on event 0; type 19 (a small thrown shape) on event 1. 3 pose steps, then karma_up, sound, remove"
+   "text": "Script: type 19 (a small thrown shape) on event 0; type 19 (a small thrown shape) on event 1. Records: karma_up, sound, 3 poses, remove"
   },
   {
    "address": 28626,
    "type": "line",
-   "text": "Script: type 14 (a figure in a straw hat) on event 4; type 16 (a figure in a straw hat) on event 4. 0 pose steps, then karma_up, listen, say, face, gosub, pay"
+   "text": "Script: types 14, 16 (a figure in a straw hat) on event 4. Records: karma_up, listen, say, face, gosub, pay, say, goto"
   },
   {
    "address": 28645,
    "type": "line",
-   "text": "Script: type 12 (a ninja) on event 0; type 13 (a ninja) on event 0; type 14 (a figure in a straw hat) on event 0; type 15 (a ninja) on event 0. 1 pose step, then height_21, frames, priority, hurt, listen, flags_set"
+   "text": "Script: types 12, 13, 14, 15, 16, 17, 18 (a figure in a straw hat; a ninja) on event 0. Records: height_21, frames, priority, 1 pose, hurt, listen, flags_set, goto"
   },
   {
    "address": 28670,
    "type": "line",
-   "text": "Script: type 12 (a ninja) on event 1; type 13 (a ninja) on event 1; type 14 (a figure in a straw hat) on event 1; type 15 (a ninja) on event 1. 2 pose steps, then frames, priority, height_21, listen, goto"
+   "text": "Script: types 12, 13, 14, 15, 16, 17, 18 (a figure in a straw hat; a ninja) on event 1. Records: frames, priority, height_21, 2 poses, listen, goto"
   },
   {
    "address": 28686,
    "type": "line",
-   "text": "Script: type 12 (a ninja) on event 2; type 13 (a ninja) on event 2; type 14 (a figure in a straw hat) on event 2; type 15 (a ninja) on event 2. 0 pose steps, then height_21, listen, face, gosub, branch"
+   "text": "Script: types 12, 13, 14, 15, 16, 17, 18, 19 (a figure in a straw hat; a ninja; a small thrown shape) on event 2. Records: height_21, listen, face, gosub, branch"
   },
   {
    "address": 28696,
@@ -11220,92 +11220,92 @@
   {
    "address": 28773,
    "type": "line",
-   "text": "Script: type 20 (a rabbit samurai) starts here. 0 pose steps, then gosub, face, call_test, branch"
+   "text": "Script: type 20 (a rabbit samurai) starts here. Records: gosub, face, call_test, gosub, branch"
   },
   {
    "address": 28788,
    "type": "line",
-   "text": "Script: type 21 (a rabbit samurai) starts here. 0 pose steps, then gosub, colour, face, call_test, branch"
+   "text": "Script: type 21 (a rabbit samurai) starts here. Records: gosub, colour, face, call_test, gosub, branch"
   },
   {
    "address": 28805,
    "type": "line",
-   "text": "Script: type 22 (a samurai) starts here. 1 pose step, then gosub, colour, face, call_test, branch"
+   "text": "Script: type 22 (a samurai) starts here. Records: gosub, colour, face, call_test, 1 pose, call_test, branch"
   },
   {
    "address": 28827,
    "type": "line",
-   "text": "Script: type 22 (a samurai) on event 3; type 29 (a crouching rabbit) on event 3. 1 pose step, then listen, say, gosub, branch"
+   "text": "Script: types 22, 29 (a crouching rabbit; a samurai) on event 3. Records: listen, say, gosub, 1 pose, branch"
   },
   {
    "address": 28846,
    "type": "line",
-   "text": "Script: type 23 (a rhinoceros) starts here. 0 pose steps, then call_near, say, face, colour, if_random, gosub"
+   "text": "Script: type 23 (a rhinoceros) starts here. Records: call_near, say, face, colour, if_random, gosub, goto"
   },
   {
    "address": 28865,
    "type": "line",
-   "text": "Script: type 24 (a rabbit samurai) starts here. 1 pose step, then gosub, colour, face, call_test, if_random, repeat"
+   "text": "Script: type 24 (a rabbit samurai) starts here. Records: gosub, colour, face, call_test, if_random, 1 pose, repeat, branch"
   },
   {
    "address": 28899,
    "type": "line",
-   "text": "Script: type 26 (a rabbit samurai) starts here. 1 pose step, then state_set, gosub, colour, face, call_test, if_distance"
+   "text": "Script: type 26 (a rabbit samurai) starts here. Records: state_set, gosub, colour, face, call_test, 1 pose, if_distance, branch"
   },
   {
    "address": 28901,
    "type": "line",
-   "text": "Script: type 25 (a rabbit samurai) starts here. 1 pose step, then gosub, colour, face, call_test, if_distance, branch"
+   "text": "Script: type 25 (a rabbit samurai) starts here. Records: gosub, colour, face, call_test, 1 pose, if_distance, branch"
   },
   {
    "address": 28944,
    "type": "line",
-   "text": "Script: type 25 (a rabbit samurai) on event 4; type 26 (a rabbit samurai) on event 4. 1 pose step, then listen, pay, karma_up, say, gosub, branch"
+   "text": "Script: types 25, 26 (a rabbit samurai) on event 4. Records: listen, pay, karma_up, say, gosub, 1 pose, branch"
   },
   {
    "address": 28960,
    "type": "line",
-   "text": "Script: type 27 (a rhinoceros) starts here. 1 pose step, then face, if_distance, branch"
+   "text": "Script: type 27 (a rhinoceros) starts here. Records: face, if_distance, 1 pose, branch"
   },
   {
    "address": 28983,
    "type": "line",
-   "text": "Script: type 28 (a samurai) starts here. 1 pose step, then state_set, face, call_test, if_distance, branch"
+   "text": "Script: type 28 (a samurai) starts here. Records: state_set, face, 1 pose, call_test, if_distance, branch"
   },
   {
    "address": 29062,
    "type": "line",
-   "text": "Script: type 20 (a rabbit samurai) on event 5; type 20 (a rabbit samurai) on event 6; type 22 (a samurai) on event 5; type 25 (a rabbit samurai) on event 5. 0 pose steps, then karma_down, listen, bars, gosub, flags_set, state_set"
+   "text": "Script: types 20, 22, 25, 26, 29 (a crouching rabbit; a rabbit samurai; a samurai) on event 5; type 20 (a rabbit samurai) on event 6. Records: karma_down, listen, bars, gosub, flags_set, state_set, face, call_table"
   },
   {
    "address": 29313,
    "type": "line",
-   "text": "Script: type 20 (a rabbit samurai) on event 3; type 21 (a rabbit samurai) on event 3; type 23 (a rhinoceros) on event 3; type 24 (a rabbit samurai) on event 3. 0 pose steps, then if_state, karma_up, state_set, gosub, event_done"
+   "text": "Script: types 20, 21, 23, 24, 25, 26, 27, 28 (a rabbit samurai; a rhinoceros; a samurai) on event 3. Records: if_state, karma_up, state_set, gosub, event_done"
   },
   {
    "address": 29325,
    "type": "line",
-   "text": "Script: type 21 (a rabbit samurai) on event 5; type 23 (a rhinoceros) on event 5; type 24 (a rabbit samurai) on event 5; type 27 (a rhinoceros) on event 5. 0 pose steps, then if_state, goto"
+   "text": "Script: types 21, 23, 24, 27, 28 (a rabbit samurai; a rhinoceros; a samurai) on event 5. Records: if_state, goto"
   },
   {
    "address": 29332,
    "type": "line",
-   "text": "Script: type 20 (a rabbit samurai) on event 0; type 21 (a rabbit samurai) on event 0; type 22 (a samurai) on event 0; type 23 (a rhinoceros) on event 0. 1 pose step, then height_21, hurt, if_state, listen, goto"
+   "text": "Script: types 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 (a crouching rabbit; a rabbit samurai; a rhinoceros; a samurai) on event 0. Records: height_21, 1 pose, hurt, if_state, listen, if_state, goto"
   },
   {
    "address": 29368,
    "type": "line",
-   "text": "Script: type 29 (a crouching rabbit) starts here. 13 pose steps, then sound, repeat, remove"
+   "text": "Script: type 29 (a crouching rabbit) starts here. Records: 7 poses, sound, 3 poses, repeat, sound, 3 poses, remove"
   },
   {
    "address": 29404,
    "type": "line",
-   "text": "Script: type 20 (a rabbit samurai) on event 1; type 21 (a rabbit samurai) on event 1; type 22 (a samurai) on event 1; type 23 (a rhinoceros) on event 1. 2 pose steps, then height_21, if_state, listen, goto"
+   "text": "Script: types 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 (a crouching rabbit; a rabbit samurai; a rhinoceros; a samurai) on event 1. Records: height_21, 2 poses, if_state, listen, if_state, goto"
   },
   {
    "address": 29423,
    "type": "line",
-   "text": "Script: type 21 (a rabbit samurai) on event 2; type 22 (a samurai) on event 2; type 23 (a rhinoceros) on event 2; type 24 (a rabbit samurai) on event 2. 0 pose steps, then listen, face, gosub, branch"
+   "text": "Script: types 21, 22, 23, 24, 25, 26, 27, 28, 29 (a crouching rabbit; a rabbit samurai; a rhinoceros; a samurai) on event 2. Records: listen, face, gosub, branch"
   },
   {
    "address": 29432,
@@ -11360,37 +11360,37 @@
   {
    "address": 29625,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) starts here. 0 pose steps, then face, call_test, gosub, branch"
+   "text": "Script: type 30 (a hooded figure) starts here. Records: face, call_test, gosub, branch"
   },
   {
    "address": 29637,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) on event 5; type 31 (a hooded figure) on event 5; type 31 (a hooded figure) starts here. 1 pose step, then flags_set, listen, frames, bars, state_set, face"
+   "text": "Script: type 31 (a hooded figure) starts here; types 30, 31 (a hooded figure) on event 5. Records: flags_set, listen, frames, bars, state_set, 1 pose, face, call_table"
   },
   {
    "address": 29856,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) on event 0; type 31 (a hooded figure) on event 0. 1 pose step, then height_21, hurt, listen, gosub, if_state, goto"
+   "text": "Script: types 30, 31 (a hooded figure) on event 0. Records: height_21, 1 pose, hurt, listen, gosub, if_state, goto"
   },
   {
    "address": 29881,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) on event 1; type 31 (a hooded figure) on event 1. 2 pose steps, then height_21, listen, if_state, goto"
+   "text": "Script: types 30, 31 (a hooded figure) on event 1. Records: height_21, 2 poses, listen, if_state, goto"
   },
   {
    "address": 29897,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) on event 2; type 31 (a hooded figure) on event 2. 0 pose steps, then height_21, listen, face, gosub, branch"
+   "text": "Script: types 30, 31 (a hooded figure) on event 2. Records: height_21, listen, face, gosub, branch"
   },
   {
    "address": 29907,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) on event 3; type 31 (a hooded figure) on event 3. 0 pose steps, then gosub, event_done"
+   "text": "Script: types 30, 31 (a hooded figure) on event 3. Records: gosub, gosub, event_done"
   },
   {
    "address": 29914,
    "type": "line",
-   "text": "Script: type 30 (a hooded figure) on event 4; type 31 (a hooded figure) on event 4. 0 pose steps, then gosub, say, event_done"
+   "text": "Script: types 30, 31 (a hooded figure) on event 4. Records: gosub, say, event_done"
   },
   {
    "address": 29921,
@@ -11410,17 +11410,17 @@
   {
    "address": 29983,
    "type": "line",
-   "text": "Script: type 1 (a bush) starts here. 1 pose step, then face, call_test, branch"
+   "text": "Script: type 1 (a bush) starts here. Records: face, 1 pose, call_test, branch"
   },
   {
    "address": 29995,
    "type": "line",
-   "text": "Script: type 1 (a bush) on event 0. 2 pose steps, then spawn, repeat, remove"
+   "text": "Script: type 1 (a bush) on event 0. Records: spawn, 2 poses, repeat, remove"
   },
   {
    "address": 30008,
    "type": "line",
-   "text": "Script: type 1 (a bush) on event 1. 3 pose steps, then face, event_done"
+   "text": "Script: type 1 (a bush) on event 1. Records: face, 3 poses, event_done"
   },
   {
    "address": 30018,
@@ -11435,57 +11435,57 @@
   {
    "address": 30034,
    "type": "line",
-   "text": "Script: type 35 (a pilgrim with a staff) starts here. 0 pose steps, then state_set, branch"
+   "text": "Script: type 35 (a pilgrim with a staff) starts here. Records: state_set, branch"
   },
   {
    "address": 30038,
    "type": "line",
-   "text": "Script: type 32 (a pilgrim with a staff) starts here. 0 pose steps, then state_set, face, call_test, gosub, branch"
+   "text": "Script: type 32 (a pilgrim with a staff) starts here. Records: state_set, face, call_test, gosub, branch"
   },
   {
    "address": 30040,
    "type": "line",
-   "text": "Script: type 34 (a pilgrim with a staff) starts here. 0 pose steps, then face, call_test, gosub, branch"
+   "text": "Script: type 34 (a pilgrim with a staff) starts here. Records: face, call_test, gosub, branch"
   },
   {
    "address": 30052,
    "type": "line",
-   "text": "Script: type 33 (a pilgrim with a staff) starts here. 0 pose steps, then flags_set, face, call_test, gosub, branch"
+   "text": "Script: type 33 (a pilgrim with a staff) starts here. Records: flags_set, face, call_test, call_test, gosub, branch"
   },
   {
    "address": 30103,
    "type": "line",
-   "text": "Script: type 32 (a pilgrim with a staff) on event 0; type 33 (a pilgrim with a staff) on event 0; type 34 (a pilgrim with a staff) on event 0; type 35 (a pilgrim with a staff) on event 0. 1 pose step, then height_21, hurt, listen, if_state, goto"
+   "text": "Script: types 32, 33, 34, 35 (a pilgrim with a staff) on event 0. Records: height_21, 1 pose, hurt, listen, if_state, goto"
   },
   {
    "address": 30125,
    "type": "line",
-   "text": "Script: type 32 (a pilgrim with a staff) on event 1; type 33 (a pilgrim with a staff) on event 1; type 34 (a pilgrim with a staff) on event 1; type 35 (a pilgrim with a staff) on event 1. 2 pose steps, then height_21, if_state, goto"
+   "text": "Script: types 32, 33, 34, 35 (a pilgrim with a staff) on event 1. Records: height_21, 2 poses, if_state, goto"
   },
   {
    "address": 30138,
    "type": "line",
-   "text": "Script: type 32 (a pilgrim with a staff) on event 2; type 33 (a pilgrim with a staff) on event 2; type 34 (a pilgrim with a staff) on event 2; type 35 (a pilgrim with a staff) on event 2. 0 pose steps, then height_21, listen, face, gosub, branch"
+   "text": "Script: types 32, 33, 34, 35 (a pilgrim with a staff) on event 2. Records: height_21, listen, face, gosub, branch"
   },
   {
    "address": 30176,
    "type": "line",
-   "text": "Script: type 33 (a pilgrim with a staff) on event 3. 0 pose steps, then say, state_set, gosub, event_done"
+   "text": "Script: type 33 (a pilgrim with a staff) on event 3. Records: say, state_set, gosub, event_done"
   },
   {
    "address": 30185,
    "type": "line",
-   "text": "Script: type 33 (a pilgrim with a staff) on event 4. 0 pose steps, then if_state, branch"
+   "text": "Script: type 33 (a pilgrim with a staff) on event 4. Records: if_state, branch"
   },
   {
    "address": 30191,
    "type": "line",
-   "text": "Script: type 32 (a pilgrim with a staff) on event 4; type 34 (a pilgrim with a staff) on event 4; type 35 (a pilgrim with a staff) on event 4. 0 pose steps, then gosub, karma_up, pay, event_done"
+   "text": "Script: types 32, 34, 35 (a pilgrim with a staff) on event 4. Records: gosub, karma_up, pay, event_done"
   },
   {
    "address": 30198,
    "type": "line",
-   "text": "Script: type 32 (a pilgrim with a staff) on event 3; type 34 (a pilgrim with a staff) on event 3; type 35 (a pilgrim with a staff) on event 3. 0 pose steps, then gosub, event_done"
+   "text": "Script: types 32, 34, 35 (a pilgrim with a staff) on event 3. Records: gosub, gosub, event_done"
   },
   {
    "address": 30205,
@@ -11510,32 +11510,32 @@
   {
    "address": 30290,
    "type": "line",
-   "text": "Script: type 36 (a robed figure) starts here. 0 pose steps, then face, call_test, gosub, branch"
+   "text": "Script: type 36 (a robed figure) starts here. Records: face, call_test, gosub, branch"
   },
   {
    "address": 30343,
    "type": "line",
-   "text": "Script: type 36 (a robed figure) on event 0; type 36 (a robed figure) on event 1. 0 pose steps, then karma_down, goto"
+   "text": "Script: type 36 (a robed figure) on event 0; type 36 (a robed figure) on event 1. Records: karma_down, goto"
   },
   {
    "address": 30348,
    "type": "line",
-   "text": "Script: type 36 (a robed figure) on event 3. 0 pose steps, then listen, frames, gosub, if_state, state_set, branch"
+   "text": "Script: type 36 (a robed figure) on event 3. Records: listen, frames, gosub, if_state, state_set, gosub, branch"
   },
   {
    "address": 30372,
    "type": "line",
-   "text": "Script: type 36 (a robed figure) on event 4. 0 pose steps, then listen, say, gosub, pay, face, call_test"
+   "text": "Script: type 36 (a robed figure) on event 4. Records: listen, say, gosub, pay, face, call_test, gosub, branch"
   },
   {
    "address": 30428,
    "type": "line",
-   "text": "Script: type 36 (a robed figure) on event 5. 0 pose steps, then say, face, gosub, branch"
+   "text": "Script: type 36 (a robed figure) on event 5. Records: say, face, gosub, branch"
   },
   {
    "address": 30438,
    "type": "line",
-   "text": "Script: type 36 (a robed figure) on event 2. 0 pose steps, then face, frames, listen, gosub, branch"
+   "text": "Script: type 36 (a robed figure) on event 2. Records: face, frames, listen, gosub, branch"
   },
   {
    "address": 30451,
@@ -11555,17 +11555,17 @@
   {
    "address": 30483,
    "type": "line",
-   "text": "Script: type 37 (a child) starts here. 1 pose step, then face, if_distance, branch"
+   "text": "Script: type 37 (a child) starts here. Records: face, if_distance, 1 pose, branch"
   },
   {
    "address": 30511,
    "type": "line",
-   "text": "Script: type 38 (a child) starts here. 1 pose step, then face, call_test, branch"
+   "text": "Script: type 38 (a child) starts here. Records: face, call_test, 1 pose, branch"
   },
   {
    "address": 30535,
    "type": "line",
-   "text": "Script: type 37 (a child) on event 0; type 37 (a child) on event 1; type 38 (a child) on event 0; type 38 (a child) on event 1. 0 pose steps, then usagi_event, goto"
+   "text": "Script: types 37, 38 (a child) on event 0; types 37, 38 (a child) on event 1. Records: usagi_event, goto"
   },
   {
    "address": 30540,
@@ -11595,22 +11595,22 @@
   {
    "address": 30659,
    "type": "line",
-   "text": "Script: type 39 (a lizard) starts here. 0 pose steps, then face, call_test, if_distance, gosub, branch"
+   "text": "Script: type 39 (a lizard) starts here. Records: face, call_test, if_distance, gosub, branch"
   },
   {
    "address": 30726,
    "type": "line",
-   "text": "Script: type 39 (a lizard) on event 2. 0 pose steps, then height_21, face, branch"
+   "text": "Script: type 39 (a lizard) on event 2. Records: height_21, face, branch"
   },
   {
    "address": 30731,
    "type": "line",
-   "text": "Script: type 39 (a lizard) on event 5; type 39 (a lizard) on event 6; type 39 (a lizard) on event 7. 0 pose steps, then face, listen, gosub, branch"
+   "text": "Script: type 39 (a lizard) on event 5; type 39 (a lizard) on event 6; type 39 (a lizard) on event 7. Records: face, listen, gosub, branch"
   },
   {
    "address": 30740,
    "type": "line",
-   "text": "Script: type 39 (a lizard) on event 0; type 39 (a lizard) on event 1. 0 pose steps, then height_21, karma_down, goto"
+   "text": "Script: type 39 (a lizard) on event 0; type 39 (a lizard) on event 1. Records: height_21, karma_down, goto"
   },
   {
    "address": 30783,
@@ -11625,7 +11625,7 @@
   {
    "address": 30811,
    "type": "line",
-   "text": "Script: type 40 (a round lantern) starts here. 2 pose steps, then priority, face, repeat, colour, other_exit"
+   "text": "Script: type 40 (a round lantern) starts here. Records: priority, face, 1 pose, repeat, colour, 1 pose, repeat, other_exit"
   },
   {
    "address": 30831,
@@ -11635,12 +11635,12 @@
   {
    "address": 30832,
    "type": "line",
-   "text": "Script: type 41 (a hanging shape) starts here. 1 pose step, then face, reach, if_distance, branch"
+   "text": "Script: type 41 (a hanging shape) starts here. Records: face, reach, if_distance, 1 pose, branch"
   },
   {
    "address": 30866,
    "type": "line",
-   "text": "Script: type 41 (a hanging shape) on event 0; type 41 (a hanging shape) on event 1. 0 pose steps, then karma_up, remove"
+   "text": "Script: type 41 (a hanging shape) on event 0; type 41 (a hanging shape) on event 1. Records: karma_up, remove"
   },
   {
    "address": 30869,
@@ -11655,12 +11655,12 @@
   {
    "address": 30875,
    "type": "line",
-   "text": "Script: type 42 (a small dark shape) starts here. 1 pose step, then face, call_test, branch"
+   "text": "Script: type 42 (a small dark shape) starts here. Records: 1 pose, face, call_test, branch"
   },
   {
    "address": 30894,
    "type": "line",
-   "text": "Script: type 42 (a small dark shape) on event 4. 3 pose steps, then say, pay, colour, remove"
+   "text": "Script: type 42 (a small dark shape) on event 4. Records: say, pay, 1 pose, colour, 1 pose, colour, 1 pose, remove"
   },
   {
    "address": 30909,
@@ -11675,7 +11675,7 @@
   {
    "address": 30927,
    "type": "line",
-   "text": "Script: type 43 (a dust cloud) starts here. 2 pose steps, then face, reach, strike, branch"
+   "text": "Script: type 43 (a dust cloud) starts here. Records: face, reach, 2 poses, strike, branch"
   },
   {
    "address": 30947,
@@ -12233,19 +12233,9 @@
    "text": "Packed sprite pieces of the first set, pieces $13 to $23 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 35008,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $15 to $26 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 35855,
    "type": "line",
    "text": "Packed sprite pieces of the first set, pieces $24 to $35 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 36019,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $27 to $39 (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 36812,
@@ -12253,19 +12243,9 @@
    "text": "Packed sprite pieces of the first set, pieces $36 to $45 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 37051,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $3A to $4B (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 37745,
    "type": "line",
    "text": "Packed sprite pieces of the first set, pieces $46 to $55 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 38096,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $4C to $5C (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 38671,
@@ -12273,19 +12253,9 @@
    "text": "Packed sprite pieces of the first set, pieces $56 to $64 (15 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 39112,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $5D to $6D (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 39578,
    "type": "line",
    "text": "Packed sprite pieces of the first set, pieces $65 to $80 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 40124,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $6E to $8A (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 40528,
@@ -12303,19 +12273,9 @@
    "text": "Packed sprite pieces of the first set, pieces $88 to $98 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 41142,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $8B to $9D (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 41885,
    "type": "line",
    "text": "Packed sprite pieces of the first set, pieces $99 to $A9 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 42183,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $9E to $AF (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 42833,
@@ -12323,19 +12283,9 @@
    "text": "Packed sprite pieces of the first set, pieces $AA to $B9 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 43193,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $B0 to $C2 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 43763,
    "type": "line",
    "text": "Packed sprite pieces of the first set, pieces $BA to $CA (15 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 44198,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $C3 to $D2 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 44707,
@@ -12343,44 +12293,29 @@
    "text": "Packed sprite pieces of the first set, pieces $CB to $DB (15 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 45209,
-   "type": "line",
-   "text": "Packed sprite pieces of the first set, pieces $D3 to $E5 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 45612,
    "type": "line",
    "text": "Packed sprite pieces of the first set, pieces $DC to $E5 (9 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 46167,
+   "address": 46129,
    "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $02 to $13 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+   "text": "Packed sprite pieces of the second set, pieces $01 to $12 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 47119,
+   "address": 47055,
    "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $14 to $27 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+   "text": "Packed sprite pieces of the second set, pieces $13 to $26 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 47183,
+   "address": 48000,
    "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $15 to $2B (20 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+   "text": "Packed sprite pieces of the second set, pieces $27 to $37 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 48040,
+   "address": 48907,
    "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $28 to $38 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 48220,
-   "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $2C to $3D (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 48971,
-   "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $39 to $3C (4 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
+   "text": "Packed sprite pieces of the second set, pieces $38 to $3C (5 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 49152,
@@ -12393,19 +12328,9 @@
    "text": "Packed sprite pieces of the second set, pieces $3D to $52 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 49239,
-   "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $3E to $55 (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 50114,
    "type": "line",
    "text": "Packed sprite pieces of the second set, pieces $53 to $67 (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 50273,
-   "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $56 to $6C (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 51034,
@@ -12413,19 +12338,9 @@
    "text": "Packed sprite pieces of the second set, pieces $68 to $7C (18 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
-   "address": 51297,
-   "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $6D to $87 (19 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
    "address": 51988,
    "type": "line",
    "text": "Packed sprite pieces of the second set, pieces $7D to $96 (17 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
-  },
-  {
-   "address": 52336,
-   "type": "line",
-   "text": "Packed sprite pieces of the second set, pieces $88 to $9F (16 here): a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, until 63 bytes make one sprite block (piece_unpack)"
   },
   {
    "address": 52926,
@@ -12485,7 +12400,7 @@
   {
    "address": 57351,
    "type": "line",
-   "text": "The track each voice has been set up for: a voice whose track differs from it is set up afresh (voice_start)"
+   "text": "The track each voice has been set up for: a voice whose track differs from it is set up afresh (voice_play)"
   },
   {
    "address": 57354,
@@ -12670,7 +12585,7 @@
   {
    "address": 57457,
    "type": "line",
-   "text": "Each voice's offset into instrument_slots: 0, 6, 12"
+   "text": "Each voice's offset into voice_slots, six bytes to a voice: 0, 6, 12"
   },
   {
    "address": 57462,
@@ -12740,7 +12655,7 @@
   {
    "address": 57732,
    "type": "line",
-   "text": "How many voices each tune or sound uses: 3 for the tunes, 1 or 2 for the sounds"
+   "text": "How many voices each tune or sound uses, by its number: 3 for tunes 1-5, 1 for tune 6, 1 or 2 for the sounds 7-16 (entry 0 is never read)"
   },
   {
    "address": 57748,
