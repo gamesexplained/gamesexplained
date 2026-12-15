@@ -2,7 +2,7 @@
 // The Play tab as the page runs it, on a clean checkout: the page's own blocks (the port, the page's
 // machine, the pacing) and the memory the page carries, with nothing from work/. The port's own
 // tests (port/test) hold each routine and the whole program to the game's code from the loader's
-// hand-over and 520 moments of play; this one holds the page that is published.
+// hand-over and 518 moments of play; this one holds the page that is published.
 // 1. The port, as the page carries it, runs beside the game's own code (port/test/lockstep.js): the
 //    game is the page's memory at the hand-over with its code put back from listing.json, on the
 //    kit's 48K Spectrum with SkoolKit's ROM. From the hand-over: 1 at the options and 1,500

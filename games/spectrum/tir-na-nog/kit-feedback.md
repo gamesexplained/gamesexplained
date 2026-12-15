@@ -7,35 +7,45 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "each verified live, with the evidence beside it": every Discoveries section got a run on the game's own code before it was written: the hidden door walked through with its key and no crystal, the scorpion tried from all four sides, the antlers dropped before the face, the quartz dropped at Cnoc Suil, key 4 pressed alone.
+- `75-review`: "check any claim a repair adds against the code or a live run": the reader doubted the serpent section; running the solution's own route, rather than rereading the code, showed the solution right and turned the section round, and the guardian it pointed to was run live before a section was written.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/lessons/2026-12-15-tir-na-nog.md`.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A walkthrough's claim judged by the wrong test. The solution says the
+daisy keeps the serpent from harming you. A test that walked towards the
+serpent with the daisy, from the front, died, and the page said the
+solution was wrong. The solution's own route goes in by a hidden door
+that the daisy opens, past the serpent, where it cannot strike. The
+reader review caught it. A skill would say, in `60-verify` or the
+Discoveries part of `70-minisite`: when a claim from a manual or a
+walkthrough seems refuted, run it the way the source describes, from
+where it starts, before writing that it is wrong. No other game folder
+could be named where it mattered.
+
+A test that sees nothing because it moved one way only. The room
+guardian rises at one point and strikes only at the point one unit
+nearer the door, so a test that walked into the room saw no guardian at
+all; it strikes on the way out. A skill would say: when a creature or a
+trap shows nothing in a test, walk back the way you came as well. No
+other game folder could be named.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- **Add a kit script that puts a game's port into its non-Play pages.** A Platinum game's widgets on How it works, Discoveries, Graphics and Map should draw with the same port the Play tab runs. Tir Na Nog does it with a script of its own (`port/scripts/build-pages.js`, which writes each `port/src` file between `<!-- port:begin -->` and `<!-- port:end -->` markers) and a test that holds the copies equal (`test_pages.js`, with `g.sameBlock`). A kit script beside `kit/scripts/port_check.js` would save each Platinum run writing both, and `test_kit.py` could check that no page carries an old copy.
+- **Give the Spectrum kit a helper for live tests that places the hero.** Each live test here (a hidden door, the serpent, a guardian, a face, Cnoc Suil) began with a new script that called up the options, wrote the area, the place and the camera, put objects in the hero's hands and resumed (`games/spectrum/tir-na-nog/port/test/lib.js`, `teleport`, `teleportDoor`, `give`). A platform-level pattern in `kit/skills/spectrum/` for "put the player here with these things, then press keys and watch these addresses" would make the Discoveries tests cheaper for every game.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A kit pattern for live tests that put the player at a place with given objects and then press keys and watch addresses would have saved the most time, since every Discoveries claim needed one written from scratch.
+
+## Operating system and tools
+
+Linux x86_64 (Claude Code cloud container), Python 3.13, node 22,
+ZEsarUX 13.0 release build, SkoolKit 10.2. Nothing outside `tools/` and
+`/tmp`. The kit machine (`kit/spectrum/machine.js`) names keys in upper
+case: `'x'` pressed CAPS SHIFT and made the hero thrust, not walk.

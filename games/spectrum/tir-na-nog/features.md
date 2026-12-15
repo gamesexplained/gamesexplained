@@ -34,7 +34,7 @@ states in `work/states` (`port/test/lockstep.js`).
 | Animated scenes on the horizon | confirmed | `sky_motion` $7BDF: a shape cycling at the top (frames $D7-$DA) or birds ($DE, $DF); the horizon moves a pixel a step outdoors |
 | Carry up to four objects, shown in the status area | confirmed | `take_object` $7DC5, `show_carried` $7C63; `carried_n` $DFC9 |
 | Thrust with the chosen object in combat | confirmed | control bit 4, pose $14; `sidhe_struck` $826E stuns the Sidhe with a strength of 2 or more |
-| Combat rules use all objects carried and the one chosen | confirmed | `strength` $DFCF adds bits 0-1 of every carried object's flags; `sidhe_struck` reads it |
+| Combat rules use all objects carried and the one chosen | differs | `strength` $DFCF adds bits 0-1 of every carried object's flags and `sidhe_struck` reads only that total; which object is chosen plays no part |
 | Location shown in the status area | confirmed | `show_name` $6236 |
 | Compass showing the camera's direction | confirmed | shape $C9 and `compass_letters` $6372 in `draw_scene` |
 | Messages from other creatures | confirmed | `message` $89AF, `face_says` $6C2F |
@@ -49,7 +49,7 @@ states in `work/states` (`port/test/lockstep.js`).
 | The hero cannot die; his shade re-forms at the Gateway, dropping all he carries | confirmed | `reform_step` $690A; `reform` $E003 |
 | Creatures cannot be killed, only deterred | confirmed | the Sidhe is stunned for a while (`sidhe_struck`); no routine removes a creature for good |
 | Everyone moves only along the paths | confirmed | `find_path` puts the hero on a path record; `choose_course` $8456 moves the Sidhe along the path lists |
-| Doors to caves and tunnels, doors that move you elsewhere, locked doors, invisible doors | confirmed | door kinds 0-4 in `through_door` $8A93; locks in `exits` $89E0 (the door's +5 names the key's shape); doors with no shape drawn |
+| Doors to caves and tunnels, doors that move you elsewhere, locked doors, invisible doors | confirmed | door kinds 0-4 in `through_door` $8A93; locks in `exits` $89E0 (the door's +5 names the key's shape); seven doors drawn as wall unless the crystal is carried (+4 bit 7), and walked through without it |
 | A door must be on your pathway | confirmed | `exits` looks only at the two doors the hero last stood by, 12 units ahead |
 | Objects buried under the ground | confirmed | `hidden_treasure` $F395 and `treasures` $F34B: the half torc, Calum's hammer, the stone of Fal and the oak leaf |
 | Objects in the keeping of other creatures | confirmed | the two speaking faces give the harp and Nuada's sword (`gift_harp` $6A41, `gift_sword` $6A4D) |
@@ -58,23 +58,35 @@ states in `work/states` (`port/test/lockstep.js`).
 | Solution: the antlers to Cern give the harp; the oak leaf to Dhomnuil gives the sword | confirmed | `face_asks` $6B7A asks for shapes $79 and $7E |
 | Solution: the harp lets the hero pass the Sidhe in the forest | confirmed | `sidhe_close` $83D8: in area 3 with flag bit 5 (only the harp has it) the Sidhe is sent home |
 | Solution: the spade nine paces north of the cross in Stormbase gives Calum's hammer | traced | `hidden_treasure` with the spade (flag bit 4); not walked to in a run |
-| Solution: with the daisy the serpent does no harm | open | the daisy's flags are 0 and no instruction compares a shape with $95; `serpent` $7834 stays asleep only while the torc is chosen, and `serpent_coil` $798F hurts within three units whatever is carried |
+| Solution: with the daisy the serpent does no harm | confirmed | by another way than it says: the daisy has flags 0 and no instruction tests for it outside the door table. It is the key of the hidden door in the Slige Warrens ($EB1F), whose passage comes out at (428,268), beside the cauldron and past the serpent's line (Y 244). The serpent wakes within 33 units whatever is carried, but its coils strike only within three units of their line, so he takes the cauldron and leaves unharmed (live, facts.md). From the front, the daisy does not help; the whole torc, chosen, keeps the serpent asleep |
 | Solution: the ogham alphabet translates the scrolls in the library | confirmed | one scroll's description is printed in the font's ogham strokes (characters Q to `) |
 
 ## Beyond the documentation
 
 - The torc: two half torcs make a whole one (`torc` $7DBA). With the torc
   chosen, and nothing carried with flag bit 3 (the cauldron or the
-  crystal), the hero is drawn as his mask alone, a black shadow
+  crystal), only the hero's mask is cut out of the scene, so he shows as a hole the colour of the ground
   (`hero_or` $80BC), and the serpent does not wake.
 - The wraith (`wraith` $88C7) is drawn only in the first 51 frames of
-  every 512, about one second in ten, and kills the hero within five
-  units unless he carries the book (flag bit 2).
+  every 512, about one second in ten, and strikes the hero within five
+  units unless he carries the book (flag bit 2): he is knocked back, and
+  loses an object, or his life when he carries nothing (`reform_step`
+  $690A).
+- The room guardians ($87BF, six rooms): rise at Y $B7 and strike at $B6
+  as the hero walks back towards the door, knocking him back and taking
+  an object (killing him with none); carrying the gem of shape $28 plus
+  the floor's colour makes the blow a stun (live, facts.md). Gem shapes
+  $2D (cyan) and $2E (yellow) have no object.
+- Seven doors are hidden: drawn as wall unless the crystal is carried,
+  and open to anyone with the key, crystal or not (facts.md, Mechanics).
+- The Plain of Lies, Lon Liath, Tir Clachan and the Slige Warrens are one
+  map, turned and dressed differently (facts.md, Mechanics).
 - The shifter (`shifter` $7A64) changes shape with the frame counter.
 - The face of Cern asks for its crown, and the object it takes is the
   antlers: the crown in the game is another object.
-- One object has no name: a scorpion (shape $5A) in a room behind a door
-  (`obj_nameless` $F17D).
+- One object has no name: a scorpion (shape $5A) in the room behind the
+  snowflake door in the Slige Warrens (`obj_nameless` $F17D). It lies at
+  204, past the end of the room's path (196), and cannot be taken.
 - The game's font carries its own copy of the ROM's characters from the
   space to P; the play buffer is drawn over them, and `print_char`
   $8CFE takes those characters from the ROM.
@@ -82,6 +94,5 @@ states in `work/states` (`port/test/lockstep.js`).
 
 ## Open questions
 
-- What the daisy does for the serpent, as the solution says.
 - Whether the scroll "ykwbik mk koibr qehi eixvq hbtxvq" is a cipher and
   what it says.

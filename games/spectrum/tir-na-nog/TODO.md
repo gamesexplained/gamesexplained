@@ -5,9 +5,10 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-Working towards Platinum: coverage is 100 %, the media ledger has no open
-item, and the Play tab's port runs in lockstep with the game. Still to do
-in this run: the minisite, the reader review and the retrospective.
+Platinum: coverage is 100 %, the media ledger has no open item, the Play
+tab's port runs in lockstep with the game (`test_play.js`), and the
+minisite is built. Gold needs a person's pass over the copy, section by
+section; Diamond follows from Gold.
 
 The checker's sample (seed 1984) found 7 of 60 comments wrong, over the
 mark; all were corrected with the comments that said the same. An audit
@@ -38,6 +39,21 @@ for that run to check rather than work out again:
   its start.
 - The port's structure (`port/src`, one file per group, `port/test/lockstep.js`)
   may serve as a starting point.
+
+## Leads not on the site
+
+- The scroll "ykwbik mk koibr qehi eixvq hbtxvq": no Caesar shift, Atbash
+  or Vigenère with the game's names as keys reads it. Unknown.
+- The ogham scroll "UVWXYYVWXZ[\]Q__": the font's strokes run the full
+  height of a character, so groups of 4, 5, 2 / 5, 2, 1, 2, 3, 4 strokes
+  can be counted but not told apart by side. Unknown.
+- The riddles of the quartz, the feldspar and the mica: not read.
+- The guardians of the five rooms other than the red one: traced, with
+  their floors' colours; only the red room was run.
+- What finishing the ogham stone's word ("nene") does.
+- The crown: no code found that reads its shape; not checked further.
+- The face of Dun Dhomnuil: asks for the oak leaf and gives Nuada's
+  sword, traced in `face_ravens`; the face of Cern was run live.
 
 ## Ideas
 
