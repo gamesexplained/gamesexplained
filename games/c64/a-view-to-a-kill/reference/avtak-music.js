@@ -11,8 +11,8 @@
 //
 // data: { tunes: [intro, paris] }, each { notes: bytes from $E000 on, state: the driver's
 // variables as the program holds them (intro $C600-$C63F, Paris $7A18-$7A3F) }.
-// Checked against the game's own code run in kit/cpu/cpu6502.js (work/t_music.js): every SID
-// register write, in order, every frame, for a whole pass of each tune and into the next.
+// Checked against the game's own code from the cassette's listings, run in kit/c64/machine.js:
+// every SID register write, in order, every frame, for a whole pass of each tune.
 //
 // The games call the driver from the raster interrupt, once a frame. When voice 1 reaches the
 // end of its list the driver starts the whole tune again (tune_check_end $C786, $7B86); here
@@ -83,7 +83,7 @@ function createDriver(data) {
   function tick() {                                 // tune_tick $C6AB
     vibrato();
     frames = (frames + 1) & 0xFF;
-    if (frames >= 3) {                          // both paths compare with 3
+    if (frames >= (phase ? 2 : 3)) {                // phase 0 waits three frames, 1 waits two
       frames = 0;
       phase = (phase + 1) & 1;
       for (let x = 0; x < 3; x++) voiceStep(x);    // tune_step $C6E0

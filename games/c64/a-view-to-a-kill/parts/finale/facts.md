@@ -1,6 +1,6 @@
 # The finale: facts
 
-File F of Domark's disk. Every fact names the routine or table it
+The finale program of Domark's cassette (file F on the disk, the same in every byte). Every fact names the routine or table it
 comes from, in this part's listing.
 
 ## Memory

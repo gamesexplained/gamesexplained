@@ -54,7 +54,7 @@ Sources:
 | A clock, a damage gauge | paris | live | `update_clock` `$4170`, `add_damage` `$49A0` (paris) |
 | Police and road blocks | paris | confirmed | fourteen police cars follow the player's route; `place_roadblock` `$4900` (paris) |
 | Stick: forward accelerates, back is reverse and brake, left and right steer, fire shoots, back with fire is a handbrake turn | paris | confirmed | `$5AE0`, `$5B59`, `$5B9B`, `fire_bullet` `$4570` (paris) |
-| Room-to-room view of the burning City Hall, with the building in miniature beneath it | city-hall | live | `reference/city-hall-play.png` |
+| Room-to-room view of the burning City Hall, with the building in miniature beneath it | city-hall | live | `reference/city-hall-tape.png` |
 | Memos from M and Q before the section | city-hall | live | `reference/city-hall-memos.png`; `memo_page` `$1800` (city-hall) |
 | Collect and use objects (keys, buckets of water) from icon menus to get through the floors and rescue Stacey before the fire spreads | city-hall | confirmed | `item_menu` `$7A00`, `word_menu` `$8000`, 24 USE handlers at `$7CA6`; `fire_spread` `$94F0` (city-hall) |
 | A thermometer and a clock | city-hall | live | `$69E0`, `tick_clock` `$6E40` (city-hall); nothing reads the clock |
@@ -87,13 +87,18 @@ Found in the code, not in the manual.
   reaches and relies on a later write to undo it, which works only while
   the beam is on lines 0 to 255 (`$C540`, intro). On four boots of this
   disk it always was.
-- ABORT in City Hall and the mine, and RESTORE in the mine, open a screen
-  that restarts the section or loads the menu from the disk (`$0C00`,
-  city-hall and mine).
-- The intro loads the menu by itself 15 seconds after its last credit
-  line (`$C4DB`, intro).
-- Paris's locator lamp and beep never work: the only call to them is cut
-  off by an `RTS` (`$51E9`, paris).
+- ABORT in City Hall and the mine, and RESTORE in the mine, restart the
+  section at once (`$966A`, city-hall; `$0C00`, mine). On the disk they
+  open a screen that can also load the menu.
+- The intro loads the next file from the tape as soon as its last credit
+  line is printed (`$C4A7`, intro).
+- Paris's locator lamp flashes and beeps more often the closer May Day is
+  (`$4A50`, `$4850`, paris); on the disk the only call to it is cut off by
+  an `RTS` at `$51E9`.
+- City Hall's energy figures under the clock empty a row about every 20
+  seconds and end nothing (`$8900`, city-hall).
+- The mine's end screen shows only IL of the code ILVCT, then 26 stray
+  characters (`$0A50`, mine).
 - The police in Paris follow the route the player drove (`$4E80`, paris).
 - May Day's three lower landing points are 256 pixels above the map's two
   bottom ovals, probably a wrong high byte (`$4FD8`, paris).

@@ -109,3 +109,48 @@ pattern lets the match slide sideways. The
 scripts are kept outside the repository, with the contributor's project
 files; `test_mine_route.py` checks the published route's stops against
 the game's rules from the listing.
+
+The Graphics tab was added on 14 December 2026 as a catalogue: one row
+per graphic in each of the five programs, with its address range and a
+picture drawn by `graphics_catalogue.py`. At the steward's request the
+pictures are drawn from the cassette release, each program as it loads,
+which also avoids the states play leaves in the listings' snapshots (the
+gun barrel already red, the Paris map's arrows cleared, the mine's
+animated characters mid-step). The cassette was decoded from its turbo
+blocks (pilot $61, sync $DE, a pulse over 400 cycles a 1 bit; the kit's
+`tap.py` takes them for a page format and misreads them) and compared
+with the disk's listings byte for byte: every graphic sits at the same
+address with the same bytes except City Hall's Bond ($2000-$307F), the
+shapes $C2-$CF (the disk's detail overlay and menu shapes; unused
+on the cassette, whose energy figures are built from $8999-$8B98 into
+shapes $D0-$D3 at $3400), the font, the torch, the full bucket
+and the screen's gauge box. Colours come from the code that sets them
+(the `LDA #`/`STA $D0xx` pairs and the routines' comments); where a
+colour comes per cell from a table, the sheet picks one and says so.
+May Day's mine colours are the ones seen in play, since the mine never
+sets them.
+
+On 15 December 2026, at the steward's request to use one reference
+everywhere, the whole site moved from Domark's disk to the cassette.
+`tape_snapshots.py` lays every byte the tape loads over each listing's
+memory and writes `work/tape.vsf`; `listing.py` rebuilt all five listings
+from those. The code that differs was re-read and re-commented: the
+intro's credits (80 lines, ending "RESET MACHINE AND....LOAD YOUR FIRST
+MISSION....", then a tape load at `$C4A7`), the music's alternating three-
+and two-frame steps in every driver (the port in `reference/avtak-music.js`
+changed and re-checked write for write against the cassette's driver run
+in `kit/c64/machine.js`), Paris's working locator, City Hall's energy
+figures (`$8900`-`$8B98`), two-sprite Bond, unused shapes `$C2`-`$CF` and
+missing ABORT screen, and the mine's ABORT and RESTORE restarting at once.
+One coverage range from the disk cut the intro's last credit string
+short; its start moved to `$94AF`. Running the cassette's mine end routine
+in the simulator showed that only IL of the code ILVCT fits in its text:
+the copy runs on into the next routine's bytes. Pages that described the
+disk's behaviour were rewritten for the cassette, and the disk's
+differences gathered on the About tab; the intro's last credits picture was
+redrawn from a simulator run of the cassette's intro, and City Hall's
+pictures taken from the cassette in VICE.
+
+The mine's short end code was then seen live: VICE 4.0.0 loaded the mine
+from the cassette's .tap (fourth file), was sent to `$0A00` from its code
+prompt, and showed IL and the same stray characters as the simulator.

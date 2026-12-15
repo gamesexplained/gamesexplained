@@ -1,6 +1,6 @@
 # Paris: facts
 
-File B of Domark's disk. Every fact names the routine or table it
+The Paris program of Domark's cassette (file B on the disk). Every fact names the routine or table it
 comes from, in this part's listing.
 
 ## Memory
@@ -96,15 +96,14 @@ comes from, in this part's listing.
   is possible (`$02E1`); at 000 the chase is lost (`$0313` = `$40`).
 - A catch is the car touching her sprite while `$02E1` is set
   (`$5142`-`$514F`, `$0313` = `$80`).
-- The locator never works. `locator_beep` (`$4A50`) would flash the lamp
-  at colour RAM `$D803` and beep at an interval of (|dx| + |dy|) / 16 + 1
-  (`mayday_distance`, `$4850`), but its only call is cut off by an `RTS`
-  at `$51E9`, the end of `irq_sound`. *Live*, 8 October 2026: no call to
-  it in 30 seconds of a chase with sound option 3. On the cassette
-  `raster_bands` ends with `JMP irq_sound` (`$509F`) instead of
-  `JSR irq_sound`, `CLI` (`$5099`), and `$51E9` is `LDA $02E0`, so the
-  call runs: *live*, VICE, 14 December 2026, 534 calls in 10 s, lamp
-  colour cell 2 and 4 in turn.
+- The locator: `locator_beep` (`$4A50`) flashes the lamp at colour RAM
+  `$D803` purple and beeps at an interval of (|dx| + |dy|) / 16 + 1 frames
+  (`mayday_distance`, `$4850`). `raster_bands` ends with `JMP irq_sound`
+  (`$509F`), and `irq_sound` calls it when sound option bit 1 is set
+  (`$51E9`). *Live*, VICE, 14 December 2026: 534 calls in 10 s, lamp
+  colour cell 2 and 4 in turn. On the disk `raster_bands` does
+  `JSR irq_sound`, `CLI` (`$5099`) and an `RTS` at `$51E9` cuts the call
+  off: no call in 30 seconds (*live*, 8 October 2026).
 - `patch_map` (`$4140`) writes road over map cells `$9EEF`-`$9EF3` and
   `$9FFC`-`$A000` at every start. Before it runs, `$9EEF`-`$9EF2` hold
   "MON*" (PETSCII) on the disk and the cassette, so the patch removes text
@@ -142,9 +141,9 @@ comes from, in this part's listing.
 
 - The tune, based on Duran Duran's "A View to a Kill" (heard by the
   contributor), has three voices, noise, sawtooth and pulse, read from
-  under the KERNAL with `$01` = 0 (`$7B73`); its notes step every third
-  frame, about 16.7 steps a second on PAL (`music_tick`, `$7AAB`): both of
-  its paths compare with 3, so `$7A21` changes nothing.
+  under the KERNAL with `$01` = 0 (`$7B73`); its notes step after three
+  frames and then two, 20 steps a second on PAL (`music_tick`, `$7AAB`,
+  phase `$7A21`; every third frame on the disk).
 - The telex types each letter with a short note, sawtooth and pulse
   (`type_click`, `$4480`, control `$61`).
 - `play_speech` (`$1000`) plays one bit at a time by switching the SID's
