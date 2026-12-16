@@ -2170,8 +2170,8 @@ G.sprites = function (P) {
   // X high $20, Y $24, priority $2C, by pair) and its colour (pair_colour): its X, Y, colour and
   // first pointers in the shadow registers ($273C-$2756; pair 3's straight into the chip and the
   // screens), its X high bits and priority gathered ($2748, $2750), its timer loaded with the
-  // cycles from line $13 to its top (band_timer_low/high by its Y, less 10 on CIA 1) and its band
-  // count set to 2. Then the next interrupt at line $12 (timers_start_irq) and, with interrupts
+  // cycles from line $113 to its top (band_timer_low/high by its Y, less 10 on CIA 1) and its band
+  // count set to 2. Then the next interrupt at line $112 (timers_start_irq) and, with interrupts
   // on again, the screens flipped when a column is due (scroll_flip).
   P.frame_top_irq = function () {
     io.ciaWrite(0x0E, 0); io.ciaWrite(0x0F, 0); io.cia2Write(0x0E, 0); io.cia2Write(0x0F, 0);
@@ -2234,7 +2234,7 @@ G.sprites = function (P) {
     P.scroll_flip();
     return {};
   };
-  // timers_start_irq ($43F1, line $12): waits for line $13, starts the four timers together as
+  // timers_start_irq ($43F1, line $112): waits for line $113, starts the four timers together as
   // one-shots from the counts frame_top_irq loaded, then sets each timer's latch to the band-half
   // period (timer_periods: CIA 1's at $444F/$4451, CIA 2's at $4453/$4455) for when its pair's
   // first handler restarts it free-running. Next: line $28, panel_irq.
@@ -3769,10 +3769,10 @@ root.SWNames = Object.freeze({
 // and these left out (scripts/time-routines.js).
 //
 // The interrupts. Three sources, as kit/c64/machine.js has them: the raster (the title's one
-// handler, and in play the chain at lines $FC, $12, $28 and on, each setting the next), CIA 1's
+// handler, and in play the chain at lines $FC, $112, $28 and on, each setting the next), CIA 1's
 // timers A and B through the IRQ, and CIA 2's timers A and B through the NMI. In play each timer
 // carries one sprite pair down the screen: the raster handler at line $FC loads the four, the one
-// at line $12 starts them together on line $13, and each pair's handler, when its timer runs out,
+// at line $112 starts them together on line $113, and each pair's handler, when its timer runs out,
 // moves the pair's sprites and loads its timer for the next band. The timers count the clock's
 // cycles; an IRQ waits while the processor's flag holds it off, an NMI never does. The vector at
 // $FFFE or $FFFA names the handler, which the port runs whole when it comes; then its time passes,
