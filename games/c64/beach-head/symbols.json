@@ -14247,7 +14247,7 @@
   {
    "address": 8199,
    "type": "line",
-   "text": "Called once a frame in general quarters (through $235E): advances the diving whistle ($231D) and the strafing bursts ($23C0)."
+   "text": "Called once each pass of the main loop in general quarters (through $235E): advances the diving whistle ($231D) and the strafing bursts ($23C0)."
   },
   {
    "address": 8206,
@@ -14277,7 +14277,7 @@
   {
    "address": 8263,
    "type": "line",
-   "text": "Entry 7 of filter_cutoffs, the SID filter cutoff for the explosions. set_cutoff_save_entry7 ($21D3) copies it to $97CE, which play_two_voice_explosion ($1EEA) and $1F12 load into the filter when an explosion sounds. Saved with the other seven in the FILTER file by the menu."
+   "text": "Entry 7 of filter_cutoffs, the SID filter cutoff for the explosions. set_cutoff_save_entry7 ($21D0) copies it to $97CE, which play_two_voice_explosion ($1EEA) and $1F12 load into the filter when an explosion sounds. Saved with the other seven in the FILTER file by the menu."
   },
   {
    "address": 8264,
@@ -14657,7 +14657,7 @@
   {
    "address": 9610,
    "type": "line",
-   "text": "Called once a frame from the map's main loop at $6835: blinks multicolour 1 and plays the periodic tone ($24A4), then turns the fleet's hiss on or off by whether it moves ($256F)."
+   "text": "Called once each pass of the main loop, from the map's main loop at $6835: blinks multicolour 1 and plays the periodic tone ($24A4), then turns the fleet's hiss on or off by whether it moves ($256F)."
   },
   {
    "address": 9617,
@@ -14717,7 +14717,7 @@
   {
    "address": 9728,
    "type": "line",
-   "text": "General quarters' fighter planes, run once a frame (called from $8E30 in the main loop at $70B2). For each slot X = 7, 6, 5 (sprites 5-7): when its status $9718+X is 0 (waiting to launch) it sets the plane up ($264A); when the status is 1 (fighter flying) it runs the plane's state machine ($260D); any other status ($FF free, 2 the reconnaissance plane) is skipped. The status test after the launch is a patch at $8E63."
+   "text": "General quarters' fighter planes, run once each pass of the main loop (called from $8E30 in the main loop at $70B2). For each slot X = 7, 6, 5 (sprites 5-7): when its status $9718+X is 0 (waiting to launch) it sets the plane up ($264A); when the status is 1 (fighter flying) it runs the plane's state machine ($260D); any other status ($FF free, 2 the reconnaissance plane) is skipped. The status test after the launch is a patch at $8E63."
   },
   {
    "address": 9741,
@@ -14807,7 +14807,7 @@
   {
    "address": 10488,
    "type": "line",
-   "text": "Called once a frame from $8E33. For slots X = 7, 6, 5 changes each plane's speeds by its modes. X speed $9700+X (bit 7 = moving left) by mode $9658+X: 0 sets it to 0; 1 holds it; 2 and 4 accelerate left and right by one each time timer 8+X ($96B8+X) runs out, up to the target $9670+X; 3 and 5 slow down to 0 the same way. Y speed $9708+X (bit 7 clear = up) the same with mode $9660+X, timer 24+X and target $9678+X (2 and 3 upward, 4 and 5 downward). Frame speed $9710+X is set to 0 when mode $9668+X is 0. Mode $FF (the reconnaissance plane) skips the X ramp."
+   "text": "Called once each pass of the main loop, from $8E33. For slots X = 7, 6, 5 changes each plane's speeds by its modes. X speed $9700+X (bit 7 = moving left) by mode $9658+X: 0 sets it to 0; 1 holds it; 2 and 4 accelerate left and right by one each time timer 8+X ($96B8+X) runs out, up to the target $9670+X; 3 and 5 slow down to 0 the same way. Y speed $9708+X (bit 7 clear = up) the same with mode $9660+X, timer 24+X and target $9678+X (2 and 3 upward, 4 and 5 downward). Frame speed $9710+X is set to 0 when mode $9668+X is 0. Mode $FF (the reconnaissance plane) skips the X ramp."
   },
   {
    "address": 10490,
@@ -14822,7 +14822,7 @@
   {
    "address": 10769,
    "type": "line",
-   "text": "Called once a frame from $8E36. Once the plane last launched (slot $97B9) has reached frame 5, looks for a free slot among 5-7 ($8FDD, $8ECB: status $9718+X = $FF) and, if one is free, goes on at $2A23. So fighters come one after another, each launched when the one before has come nearer."
+   "text": "Called once each pass of the main loop, from $8E36. Once the plane last launched (slot $97B9) has reached frame 5, looks for a free slot among 5-7 ($8FDD, $8ECB: status $9718+X = $FF) and, if one is free, goes on at $2A23. So fighters come one after another, each launched when the one before has come nearer."
   },
   {
    "address": 10783,
@@ -14847,12 +14847,12 @@
   {
    "address": 10903,
    "type": "line",
-   "text": "Called once a frame from $8E39. While the reconnaissance plane flies, removes it when it has crossed the screen: flying right, at X $158 or more; flying left, at an X low byte below 4 with the high bit clear. Removing takes it off the mover, turns sprite 5 off, frees slot 5 ($971D = $FF) and clears recon_plane_active."
+   "text": "Called once each pass of the main loop, from $8E39. While the reconnaissance plane flies, removes it when it has crossed the screen: flying right, at X $158 or more; flying left, at an X low byte below 4 with the high bit clear. Removing takes it off the mover, turns sprite 5 off, frees slot 5 ($971D = $FF) and clears recon_plane_active."
   },
   {
    "address": 10964,
    "type": "line",
-   "text": "Called once a frame from $8E3C. While the reconnaissance plane flies and sprite 5 has collided with another sprite (bit 5 of $9615, the copy of $D01E), checks sprites 2 then 1 (the gun's shells): a shell that collided, has frame $BED0+X of $10 or more (far enough up) and is within 9 pixels of the plane's Y is turned off and its $9718+X cleared, the plane explodes ($2B1A) and 2,000 points are added ($3784)."
+   "text": "Called once each pass of the main loop, from $8E3C. While the reconnaissance plane flies and sprite 5 has collided with another sprite (bit 5 of $9615, the copy of $D01E), checks sprites 2 then 1 (the gun's shells): a shell that collided, has frame $BED0+X of $10 or more (far enough up) and is within 9 pixels of the plane's Y is turned off and its $9718+X cleared, the plane explodes ($2B1A) and 2,000 points are added ($3784)."
   },
   {
    "address": 11034,
@@ -14862,7 +14862,7 @@
   {
    "address": 11081,
    "type": "line",
-   "text": "Called once a frame from $8E3F. When recon_explosion_on is set and timer 18 has run out: turns sprite 5 off, its multicolour off and its colour to black, clears recon_plane_active and recon_explosion_on, and frees slot 5 ($971D = $FF)."
+   "text": "Called once each pass of the main loop, from $8E3F. When recon_explosion_on is set and timer 18 has run out: turns sprite 5 off, its multicolour off and its colour to black, clears recon_plane_active and recon_explosion_on, and frees slot 5 ($971D = $FF)."
   },
   {
    "address": 11124,
@@ -15862,12 +15862,12 @@
   {
    "address": 27081,
    "type": "line",
-   "text": "Called once a frame from the map's main loop ($6826). When the fleet (sprite 0) has touched the land (bit 0 of the sprite-background collision register $D01F, which the read clears), puts it back at the position saved before its last step: X from map_fleet_x_lo, its X high bit from map_fleet_x_hi ($6610) and Y from map_fleet_y. So the coast stops the fleet like a wall."
+   "text": "Called once each pass of the main loop, from the map's main loop ($6826). When the fleet (sprite 0) has touched the land (bit 0 of the sprite-background collision register $D01F, which the read clears), puts it back at the position saved before its last step: X from map_fleet_x_lo, its X high bit from map_fleet_x_hi ($6610) and Y from map_fleet_y. So the coast stops the fleet like a wall."
   },
   {
    "address": 27108,
    "type": "line",
-   "text": "Called once a frame from the map's main loop ($6829). While passage_flag is 0, when the fleet is at X $80-$87 (high bit clear) and Y $4A-$59, the mouth of the hidden passage, jumps to $2521, which sounds the alarm and starts the hidden passage ($6C29). Otherwise returns."
+   "text": "Called once each pass of the main loop, from the map's main loop ($6829). While passage_flag is 0, when the fleet is at X $80-$87 (high bit clear) and Y $4A-$59, the mouth of the hidden passage, jumps to $2521, which sounds the alarm and starts the hidden passage ($6C29). Otherwise returns."
   },
   {
    "address": 27146,
@@ -15877,7 +15877,7 @@
   {
    "address": 27186,
    "type": "line",
-   "text": "Called once a frame from the map's main loop ($682C), on the first visit only (map_first_visit set). With passage_flag 0, $8D1B sets it to $80 once the fleet sails south past the passage (Y $91 or more with X below $E8, Y $A1 or more with X $E8-$FF, Y exactly $A2 with X past 255); with passage_flag 1 (back from the passage) it becomes $81 at X low byte $A0 or more or Y $A2. Either change draws characters $52/$53 in a diagonal of three pairs, rows 11-13 at columns 26-27, 28-29, and 30-31 of the map ($8D39; what it shows is unknown). While the flag is $80 or $81, sprite 1 closes in on the fleet ($6A6D)."
+   "text": "Called once each pass of the main loop, from the map's main loop ($682C), on the first visit only (map_first_visit set). With passage_flag 0, $8D1B sets it to $80 once the fleet sails south past the passage (Y $91 or more with X below $E8, Y $A1 or more with X $E8-$FF, Y exactly $A2 with X past 255); with passage_flag 1 (back from the passage) it becomes $81 at X low byte $A0 or more or Y $A2. Either change draws characters $52/$53 in a diagonal of three pairs, rows 11-13 at columns 26-27, 28-29, and 30-31 of the map ($8D39; what it shows is unknown). While the flag is $80 or $81, sprite 1 closes in on the fleet ($6A6D)."
   },
   {
    "address": 27245,
@@ -15887,7 +15887,7 @@
   {
    "address": 27319,
    "type": "line",
-   "text": "Called once a frame from the map's main loop ($682F), on the first visit only. When both the fleet and sprite 1 are left of X 256, they meet when they are less than 8 pixels apart on both axes; when either is past 255, when the VIC's sprite-sprite collision register $D01E shows sprite 0 or 1. On a meeting, saves the fleet's X (map_fleet_x_lo, and the whole $D010 in map_fleet_x_hi) and Y ($2527, which also sounds the alarm), then jumps to $7076, general quarters."
+   "text": "Called once each pass of the main loop, from the map's main loop ($682F), on the first visit only. When both the fleet and sprite 1 are left of X 256, they meet when they are less than 8 pixels apart on both axes; when either is past 255, when the VIC's sprite-sprite collision register $D01E shows sprite 0 or 1. On a meeting, saves the fleet's X (map_fleet_x_lo, and the whole $D010 in map_fleet_x_hi) and Y ($2527, which also sounds the alarm), then jumps to $7076, general quarters."
   },
   {
    "address": 27402,
@@ -15907,17 +15907,17 @@
   {
    "address": 27445,
    "type": "line",
-   "text": "Called once a frame from the map's main loop ($6832), on the second visit only (map_first_visit clear). When the fleet is at X low byte $60-$67 and Y $B2-$B9, the landing beach: gives each player two tanks for each of their ships ($1F97 doubles player_ships into player_tanks for both slots), reloads the current player's state ($664C) so tank_count takes the new value, then jumps to $252E, which sounds the alarm and starts the beach ($811A)."
+   "text": "Called once each pass of the main loop, from the map's main loop ($6832), on the second visit only (map_first_visit clear). When the fleet is at X low byte $60-$67 and Y $B2-$B9, the landing beach: gives each player two tanks for each of their ships ($1F97 doubles player_ships into player_tanks for both slots), reloads the current player's state ($664C) so tank_count takes the new value, then jumps to $252E, which sounds the alarm and starts the beach ($811A)."
   },
   {
    "address": 27483,
    "type": "line",
-   "text": "Called through $24A4 once a frame on the map. Each time frame timer 2 runs out (every 32 frames), restarts it and flips multicolour register 1 ($D022) between yellow (7) and black (0): when its low four bits ($8C81) are nonzero it becomes 0, otherwise 7. Every map character drawn in that colour blinks."
+   "text": "Called through $24A4 once each pass of the main loop on the map. Each time frame timer 2 runs out (every 32 frames), restarts it and flips multicolour register 1 ($D022) between yellow (7) and black (0): when its low four bits ($8C81) are nonzero it becomes 0, otherwise 7. Every map character drawn in that colour blinks."
   },
   {
    "address": 27509,
    "type": "line",
-   "text": "Called once a frame from the map's main loop ($6847); does nothing outside the demo. Drives the fleet by CIA 2's time-of-day seconds ($DD09, restarted by $39EF at each cue). demo_mode 1: holds the stick left and down (joystick_latch = 6) until second 5, then puts the fleet at X $83, Y $4A, the passage mouth. demo_mode 2 (after the passage): puts the fleet at X $A0, Y $A2 every frame until second 20, then on sprite 1's position, which ends in general quarters. Any other value: left and down until second 3, then X $62, Y $B4, the landing beach."
+   "text": "Called once each pass of the main loop, from the map's main loop ($6847); does nothing outside the demo. Drives the fleet by CIA 2's time-of-day seconds ($DD09, restarted by $39EF at each cue). demo_mode 1: holds the stick left and down (joystick_latch = 6) until second 5, then puts the fleet at X $83, Y $4A, the passage mouth. demo_mode 2 (after the passage): puts the fleet at X $A0, Y $A2 every frame until second 20, then on sprite 1's position, which ends in general quarters. Any other value: left and down until second 3, then X $62, Y $B4, the landing beach."
   },
   {
    "address": 27619,
@@ -16052,7 +16052,7 @@
   {
    "address": 28410,
    "type": "line",
-   "text": "Called once a frame from $6C58. Unless ship_out_flag is set, when sprite 0 has touched a hazard or the banks (bit 0 of sprite_collisions_copy OR $D01F, $8CE5): stops the ship and plays a hit ($8CCA), flashes the playfield white for a frame, shows the explosion (shapes $4D, $4E, $4F in orange, 0.2 seconds each), hides the ship for 0.9 seconds ($8CBC) and takes one from fleet_ship_count. No ships left: the game-over panel ($39B6) and $2C15. When every ship left is through, the passage ends ($6F8E); in the demo it ends at the first loss ($7026); otherwise the next ship comes ($6F5B)."
+   "text": "Called once each pass of the main loop, from $6C58. Unless ship_out_flag is set, when sprite 0 has touched a hazard or the banks (bit 0 of sprite_collisions_copy OR $D01F, $8CE5): stops the ship and plays a hit ($8CCA), flashes the playfield white for a frame, shows the explosion (shapes $4D, $4E, $4F in orange, 0.2 seconds each), hides the ship for 0.9 seconds ($8CBC) and takes one from fleet_ship_count. No ships left: the game-over panel ($39B6) and $2C15. When every ship left is through, the passage ends ($6F8E); in the demo it ends at the first loss ($7026); otherwise the next ship comes ($6F5B)."
   },
   {
    "address": 28499,
@@ -16067,7 +16067,7 @@
   {
    "address": 28514,
    "type": "line",
-   "text": "Called once a frame from $6C5B. When the ship's X low byte is below $38 and its Y below $3E (top left), sets ship_out_flag, so hits no longer count. Once its Y or X low byte reaches 0 (off the screen), adds 3,000 points ($2400) and one to passage_ships_through ($8CA9); when that equals fleet_ship_count the passage ends ($6F8E), otherwise the next ship comes ($6DC7) and hazard 4 is re-aimed ($8CB0)."
+   "text": "Called once each pass of the main loop, from $6C5B. When the ship's X low byte is below $38 and its Y below $3E (top left), sets ship_out_flag, so hits no longer count. Once its Y or X low byte reaches 0 (off the screen), adds 3,000 points ($2400) and one to passage_ships_through ($8CA9); when that equals fleet_ship_count the passage ends ($6F8E), otherwise the next ship comes ($6DC7) and hazard 4 is re-aimed ($8CB0)."
   },
   {
    "address": 28558,
@@ -16077,12 +16077,12 @@
   {
    "address": 28568,
    "type": "line",
-   "text": "Called once a frame from $6C5E. For each hazard sprite 7 to 1, when it has left the screen (moving up and at Y 0, moving down and at Y $B8 or more, moving left and at X 0, moving right and at X $150 or more) puts it back at its start with a noise burst ($25D0). So the mines and torpedoes come round again and again from the same places."
+   "text": "Called once each pass of the main loop, from $6C5E. For each hazard sprite 7 to 1, when it has left the screen (moving up and at Y 0, moving down and at Y $B8 or more, moving left and at X 0, moving right and at X $150 or more) puts it back at its start with a noise burst ($25D0). So the mines and torpedoes come round again and again from the same places."
   },
   {
    "address": 28660,
    "type": "line",
-   "text": "Called once a frame from $6C73; does nothing outside the demo. By CIA 2's time-of-day seconds: during second 6 holds forward (joystick_latch = 1, the ship speeds up), during second 9 holds right (8, the ship turns toward due up), and at second 20 restarts the clock, sets demo_mode to 2, drops the loop's return address and returns."
+   "text": "Called once each pass of the main loop, from $6C73; does nothing outside the demo. By CIA 2's time-of-day seconds: during second 6 holds forward (joystick_latch = 1, the ship speeds up), during second 9 holds right (8, the ship turns toward due up), and at second 20 restarts the clock, sets demo_mode to 2, drops the loop's return address and returns."
   },
   {
    "address": 28705,
@@ -16102,7 +16102,7 @@
   {
    "address": 28754,
    "type": "line",
-   "text": "36 bytes of code that nothing reaches. Would draw one ball (screen code $71, light green) in row 24 of the panel for each ship in passage_ships_through, from column 28 every other column, then spaces up to column 35. With five or more ships it would never meet its end test and would write spaces over the 256 bytes from $07C0."
+   "text": "36 bytes of code that nothing reaches. Would draw one ball (screen code $71, light green) in row 24 of the panel for each ship in passage_ships_through, from column 28 every other column, then spaces up to column 35. With five or more ships it would never meet its end test and would write spaces over 254 of the 256 bytes from $07C0 (every offset but 36 and 37, where the end test would have stopped it)."
   },
   {
    "address": 28790,
@@ -16142,7 +16142,7 @@
   {
    "address": 28976,
    "type": "line",
-   "text": "The gun's controls, once a frame in general quarters ($70BB), battle stations ($7913) and the final battle ($8700). Each time frame timer 0 runs out: left moves the gun (sprite 0) one pixel left, stopping at X 24, right one pixel right, stopping at X 320. Each time timer 16 runs out: back lowers gun_aim by one (raises the barrel, to $20), forward raises it (to $99). Then sets sprite 0's shape to gun_shape_base + (gun_aim - $20) / 8, one of 16 barrel angles."
+   "text": "The gun's controls, once each pass of the main loop in general quarters ($70BB), battle stations ($7913) and the final battle ($8700). Each time frame timer 0 runs out: left moves the gun (sprite 0) one pixel left, stopping at X 24, right one pixel right, stopping at X 320. Each time timer 16 runs out: back lowers gun_aim by one (raises the barrel, to $20), forward raises it (to $99). Then sets sprite 0's shape to gun_shape_base + (gun_aim - $20) / 8, one of 16 barrel angles."
   },
   {
    "address": 29131,
@@ -16182,7 +16182,7 @@
   {
    "address": 29381,
    "type": "line",
-   "text": "Called once a frame from $8FAE in general quarters. For plane slots X = 5-7 (through $8F93, which returns at once while explosion_on $972B is set): a plane in state 4 or 5 (close, two sprites; tested at $72CA and $8FD0) goes to $72D7 to test it; states 0-3 and $FF are skipped."
+   "text": "Called once each pass of the main loop, from $8FAE in general quarters. For plane slots X = 5-7 (through $8F93, which returns at once while explosion_on $972B is set): a plane in state 4 or 5 (close, two sprites; tested at $72CA and $8FD0) goes to $72D7 to test it; states 0-3 and $FF are skipped."
   },
   {
    "address": 29386,
@@ -16212,22 +16212,22 @@
   {
    "address": 29552,
    "type": "line",
-   "text": "Called once a frame from $8FB1. While explosion_on $972B is set, waits for frame timer 35 to run out, then turns sprite 4 and the plane's sprite off, their multicolour off and colour black, clears explosion_on, and frees both slots ($9718+X and $971C = $FF, the value $8E43 returns after making sprite 4 black)."
+   "text": "Called once each pass of the main loop, from $8FB1. While explosion_on $972B is set, waits for frame timer 35 to run out, then turns sprite 4 and the plane's sprite off, their multicolour off and colour black, clears explosion_on, and frees both slots ($9718+X and $971C = $FF, the value $8E43 returns after making sprite 4 black)."
   },
   {
    "address": 29605,
    "type": "line",
-   "text": "Called once a frame from $70D5 in general quarters. When no bomb is falling (enemy_shot_active $972C = 0) and a close fighter's right half (sprite 4) shows shape $50, its nearest frame, drops a bomb: sprite 3 at sprite 4's X - 12 (between the two halves; X high bit copied from sprite 4, cleared on a borrow) and Y + 11, slot 3 status 1, sprite on, frame timer 3 at 1 frame, and $9006: enemy_shot_active = 1, shape $6B, frame counter $BED3 = 0, orange. The test CMP #$51 at $73B2 can never branch."
+   "text": "Called once each pass of the main loop, from $70D5 in general quarters. When no bomb is falling (enemy_shot_active $972C = 0) and a close fighter's right half (sprite 4) shows shape $50, its nearest frame, drops a bomb: sprite 3 at sprite 4's X - 12 (between the two halves; X high bit copied from sprite 4, cleared on a borrow) and Y + 11, slot 3 status 1, sprite on, frame timer 3 at 1 frame, and $9006: enemy_shot_active = 1, shape $6B, frame counter $BED3 = 0, orange. The test CMP #$51 at $73B2 can never branch."
   },
   {
    "address": 29693,
    "type": "line",
-   "text": "Called once a frame from $70D8 (and from $956D). While a bomb falls (enemy_shot_active = 1), each time frame timer 3 runs out moves sprite 3 down 4 pixels ($901F, which also counts its frame and sets its shape to $6B - frame / 4 down to $64, the shell shapes the other way round). When it reaches Y $B4 or below it ends: enemy_shot_active and slot 3 status cleared, sprite 3 off, $8BB0 (only an RTS), and damage_count $972D goes up by one."
+   "text": "Called once each pass of the main loop, from $70D8 (and from $956D). While a bomb falls (enemy_shot_active = 1), each time frame timer 3 runs out moves sprite 3 down 4 pixels ($901F, which also counts its frame and sets its shape to $6B - frame / 4 down to $64, the shell shapes the other way round). When it reaches Y $B4 or below it ends: enemy_shot_active and slot 3 status cleared, sprite 3 off, $8BB0 (only an RTS), and damage_count $972D goes up by one."
   },
   {
    "address": 29743,
    "type": "line",
-   "text": "Called once a frame from $70DB. Does nothing while the ship-lost flash runs ($9728). Prints damage_count ($9040) and DAMAGE ($219E) on the bottom line. When damage_count equals the limit (the operand at $7441: 20 at skill 1, 10 at skills 2-4, from $BF08 by $2D68) a ship is lost: $9059 starts the SHIP DESTROYED flash, fleet_ship_count goes down; at 0 it shows the game-over panel and jumps to end_gq_fleet_lost with A = 0, otherwise damage_count goes back to 0."
+   "text": "Called once each pass of the main loop, from $70DB. Does nothing while the ship-lost flash runs ($9728). Prints damage_count ($9040) and DAMAGE ($219E) on the bottom line. When damage_count equals the limit (the operand at $7441: 20 at skill 1, 10 at skills 2-4, from $BF08 by $2D68) a ship is lost: $9059 starts the SHIP DESTROYED flash, fleet_ship_count goes down; at 0 it shows the game-over panel and jumps to end_gq_fleet_lost with A = 0, otherwise damage_count goes back to 0."
   },
   {
    "address": 29761,
@@ -16417,12 +16417,12 @@
   {
    "address": 31150,
    "type": "line",
-   "text": "Called once a frame from $790A. When no enemy shot is active ($972C = 0) and timer 3 has run out, the ship at firing_ship $972E fires: sprite 2 at X $33, $6E, $FF or $132 for ships 1-4 (any other value, such as $FF once none is left, fires nothing), Y $8C with the gun blast ($215C), shape $5D, black, on ($91FF); its state $9720 = 1, enemy_shot_active = 1, slot 3 status 1."
+   "text": "Called once each pass of the main loop, from $790A. When no enemy shot is active ($972C = 0) and timer 3 has run out, the ship at firing_ship $972E fires: sprite 2 at X $33, $6E, $FF or $132 for ships 1-4 (any other value, such as $FF once none is left, fires nothing), Y $8C with the gun blast ($215C), shape $5D, black, on ($91FF); its state $9720 = 1, enemy_shot_active = 1, slot 3 status 1."
   },
   {
    "address": 31240,
    "type": "line",
-   "text": "Called once a frame from $7910. While an enemy shot is active ($972C = 1) runs its state $9720: 1 climbing ($7A27), 2 falling ($7A55), 3 the splash growing ($7A9C), 4 the splash dying ($7AC7)."
+   "text": "Called once each pass of the main loop, from $7910. While an enemy shot is active ($972C = 1) runs its state $9720: 1 climbing ($7A27), 2 falling ($7A55), 3 the splash growing ($7A9C), 4 the splash dying ($7AC7)."
   },
   {
    "address": 31271,
@@ -16467,7 +16467,7 @@
   {
    "address": 31558,
    "type": "line",
-   "text": "Called once a frame from $791E. While shell sprite 1 is in use ($9719): phase $9640 = 0, the shell climbs like an anti-aircraft shell ($9155 runs move_aa_shells with the shape cap 11 and keeps sprite 1 in use); 1, after the climb, turns sprite 1 on again and starts its fall: shot_elevation $961D = $B6 - gun_aim, landing height $961C = $A2 - elevation / 16, falling 4/60 pixel a frame on the mover ($9163), timer 17 at 4, phase 2."
+   "text": "Called once each pass of the main loop, from $791E. While shell sprite 1 is in use ($9719): phase $9640 = 0, the shell climbs like an anti-aircraft shell ($9155 runs move_aa_shells with the shape cap 11 and keeps sprite 1 in use); 1, after the climb, turns sprite 1 on again and starts its fall: shot_elevation $961D = $B6 - gun_aim, landing height $961C = $A2 - elevation / 16, falling 4/60 pixel a frame on the mover ($9163), timer 17 at 4, phase 2."
   },
   {
    "address": 31632,
@@ -16627,7 +16627,7 @@
   {
    "address": 32728,
    "type": "line",
-   "text": "Called once a frame from $793E. When splash_showing $9739 is set and frame timer 2 has run out, clears it and turns sprite 3 off: the splash stays up for timer 2's 20 counts."
+   "text": "Called once each pass of the main loop, from $793E. When splash_showing $9739 is set and frame timer 2 has run out, clears it and turns sprite 3 off: the splash stays up for timer 2's 20 counts."
   },
   {
    "address": 32750,
@@ -16637,7 +16637,7 @@
   {
    "address": 32865,
    "type": "line",
-   "text": "The carrier's escape, called once a frame from $792C while carrier_afloat $9738 is set. Each time frame timer 5 runs out (reload 15) restarts it and moves sprites 5, 6 and 7 one pixel left, each stopping at X 0. On the tick after sprite 7 reaches X 0 the carrier has escaped: sprites 5-7 off, and $92E0 clears carrier_afloat and bit 5 of battle_ship_mask. No points. From X $D8 that is 217 steps."
+   "text": "The carrier's escape, called once each pass of the main loop from $792C while carrier_afloat $9738 is set. Each time frame timer 5 runs out (reload 15) restarts it and moves sprites 5, 6 and 7 one pixel left, each stopping at X 0. On the tick after sprite 7 reaches X 0 the carrier has escaped: sprites 5-7 off, and $92E0 clears carrier_afloat and bit 5 of battle_ship_mask. No points. From X $D8 that is 217 steps."
   },
   {
    "address": 32916,
@@ -16932,7 +16932,7 @@
   {
    "address": 34972,
    "type": "line",
-   "text": "Called each pass from $8706 while shell_in_flight is set. Each time timer 1 runs out restarts it and counts the tick in $BED0. Until the shape reaches $8E it is $95 - ticks / 4, so the shell shrinks through eight shapes as it flies away. The shell climbs a quarter of shell_rise_left each tick (shell_rise_step), so it slows as it nears the aimed height and stops up to 3 pixels short of it. At tick 46 it would be turned off, but burst_fortress_shell always ends it at tick 30 first."
+   "text": "Called each pass from $8706 while shell_in_flight is set. Each time timer 1 runs out restarts it and counts the tick in $BED0. Until the shape reaches $8E it is $95 - ticks / 4, so the shell shrinks through eight shapes as it flies away. The shell climbs a quarter of shell_rise_left each tick (shell_rise_step), so it slows as it nears the aimed height and stops up to 3 pixels short of it. At tick 46 it would be turned off, but a miss is ended at tick 30 by burst_fortress_shell, and a hit from tick 25 on is ended sooner by check_fortress_target_hit ($8912), which runs earlier in the same pass."
   },
   {
    "address": 35058,
@@ -17407,7 +17407,7 @@
   {
    "address": 36782,
    "type": "line",
-   "text": "General quarters, once a frame (from $70CA): check_close_plane_hits, then end_plane_explosion."
+   "text": "General quarters, once each pass of the main loop (from $70CA): check_close_plane_hits, then end_plane_explosion."
   },
   {
    "address": 36789,
@@ -17537,7 +17537,7 @@
   {
    "address": 37144,
    "type": "line",
-   "text": "Battle stations, once a frame (from $7938): draws the fleet symbols, then reads the stick (port 2). Not held up or down: the gun's step timer (timer16_reload) goes back to 20 frames and $9718 to 0. Just pushed: $9718 = 1 and timer 38 starts at 4 frames. Held: each time timer 38 runs out it restarts and timer16_reload goes down by one, to 1 at the least. So holding the stick makes the elevation change faster and faster, as the manual says."
+   "text": "Battle stations, once each pass of the main loop (from $7938): draws the fleet symbols, then reads the stick (port 2). Not held up or down: the gun's step timer (timer16_reload) goes back to 20 frames and $9718 to 0. Just pushed: $9718 = 1 and timer 38 starts at 4 frames. Held: each time timer 38 runs out it restarts and timer16_reload goes down by one, to 1 at the least. So holding the stick makes the elevation change faster and faster, as the manual says."
   },
   {
    "address": 37205,
@@ -17602,7 +17602,7 @@
   {
    "address": 37354,
    "type": "line",
-   "text": "Battle stations, once a frame (from $790D): while sprite 1 (the shell) is at Y $98 or lower on the screen, ORs the sprite-background collisions $D01F into sprite_bg_collisions_copy, keeping earlier bits; higher up replaces the copy with a fresh read (copy_background_collisions)."
+   "text": "Battle stations, once each pass of the main loop (from $790D): while sprite 1 (the shell) is at Y $98 or lower on the screen, ORs the sprite-background collisions $D01F into sprite_bg_collisions_copy, keeping earlier bits; higher up replaces the copy with a fresh read (copy_background_collisions)."
   },
   {
    "address": 37375,
@@ -17642,7 +17642,7 @@
   {
    "address": 37453,
    "type": "line",
-   "text": "Battle stations, once a frame (from $7944): with sinking_ship 5 runs the carrier's sinking (sink_carrier_step), with 1-4 the battleship's (sink_battleship_step with X = the ship), and with $FF (none) returns."
+   "text": "Battle stations, once each pass of the main loop (from $7944): with sinking_ship 5 runs the carrier's sinking (sink_carrier_step), with 1-4 the battleship's (sink_battleship_step with X = the ship), and with $FF (none) returns."
   },
   {
    "address": 37472,
@@ -18457,92 +18457,92 @@
   {
    "address": 58420,
    "type": "line",
-   "text": "The left half of a fighter climbing straight overhead, frame $10 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 7 pixels. Shape $51 in general quarters (hires); packed record of 22 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter climbing straight overhead, frame $10 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), set by animate_close_plane as the pass begins, then shown by move_passing_plane. 21 by 7 pixels. Shape $51 in general quarters (hires); packed record of 22 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58442,
    "type": "line",
-   "text": "The right half of a fighter climbing straight overhead, frame $10 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 7 pixels. Shape $52 in general quarters (hires); packed record of 22 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter climbing straight overhead, frame $10 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), set by animate_close_plane as the pass begins, then shown by move_passing_plane. 21 by 7 pixels. Shape $52 in general quarters (hires); packed record of 22 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58464,
    "type": "line",
-   "text": "The left half of a fighter climbing straight overhead, frame $11 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 9 pixels. Shape $53 in general quarters (hires); packed record of 32 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter climbing straight overhead, frame $11 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by move_passing_plane. 21 by 9 pixels. Shape $53 in general quarters (hires); packed record of 32 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58496,
    "type": "line",
-   "text": "The right half of a fighter climbing straight overhead, frame $11 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 9 pixels. Shape $54 in general quarters (hires); packed record of 32 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter climbing straight overhead, frame $11 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by move_passing_plane. 21 by 9 pixels. Shape $54 in general quarters (hires); packed record of 32 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58528,
    "type": "line",
-   "text": "The left half of a fighter climbing straight overhead, frame $12 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 12 pixels. Shape $55 in general quarters (hires); packed record of 42 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter climbing straight overhead, frame $12 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by move_passing_plane. 21 by 12 pixels. Shape $55 in general quarters (hires); packed record of 42 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58570,
    "type": "line",
-   "text": "The right half of a fighter climbing straight overhead, frame $12 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 12 pixels. Shape $56 in general quarters (hires); packed record of 42 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter climbing straight overhead, frame $12 of its pass over the gun (frame * 2 + $31, sprite 4 one shape on), shown by move_passing_plane. 21 by 12 pixels. Shape $56 in general quarters (hires); packed record of 42 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58612,
    "type": "line",
-   "text": "The left half of a fighter turning away to the left, frame $10 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 19 by 10 pixels. Shape $57 in general quarters (hires); packed record of 26 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter turning away to the left, frame $10 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), set by animate_close_plane as the pass begins, then shown by move_passing_plane. 19 by 10 pixels. Shape $57 in general quarters (hires); packed record of 26 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58638,
    "type": "line",
-   "text": "The right half of a fighter turning away to the left, frame $10 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 8 pixels. Shape $58 in general quarters (hires); packed record of 24 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter turning away to the left, frame $10 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), set by animate_close_plane as the pass begins, then shown by move_passing_plane. 21 by 8 pixels. Shape $58 in general quarters (hires); packed record of 24 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58662,
    "type": "line",
-   "text": "The left half of a fighter turning away to the left, frame $11 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 19 by 14 pixels. Shape $59 in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter turning away to the left, frame $11 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by move_passing_plane. 19 by 14 pixels. Shape $59 in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58706,
    "type": "line",
-   "text": "The right half of a fighter turning away to the left, frame $11 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 19 by 13 pixels. Shape $5A in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter turning away to the left, frame $11 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by move_passing_plane. 19 by 13 pixels. Shape $5A in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58750,
    "type": "line",
-   "text": "The left half of a fighter turning away to the left, frame $12 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 15 by 16 pixels. Shape $5B in general quarters (hires); packed record of 46 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter turning away to the left, frame $12 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by move_passing_plane. 15 by 16 pixels. Shape $5B in general quarters (hires); packed record of 46 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58796,
    "type": "line",
-   "text": "The right half of a fighter turning away to the left, frame $12 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 17 by 16 pixels. Shape $5C in general quarters (hires); packed record of 54 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter turning away to the left, frame $12 of its pass over the gun (frame * 2 + $37, sprite 4 one shape on), shown by move_passing_plane. 17 by 16 pixels. Shape $5C in general quarters (hires); packed record of 54 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58850,
    "type": "line",
-   "text": "The left half of a fighter turning away to the right, frame $10 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 21 by 8 pixels. Shape $5D in general quarters (hires); packed record of 24 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter turning away to the right, frame $10 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), set by animate_close_plane as the pass begins, then shown by move_passing_plane. 21 by 8 pixels. Shape $5D in general quarters (hires); packed record of 24 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58874,
    "type": "line",
-   "text": "The right half of a fighter turning away to the right, frame $10 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 20 by 10 pixels. Shape $5E in general quarters (hires); packed record of 26 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter turning away to the right, frame $10 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), set by animate_close_plane as the pass begins, then shown by move_passing_plane. 20 by 10 pixels. Shape $5E in general quarters (hires); packed record of 26 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58900,
    "type": "line",
-   "text": "The left half of a fighter turning away to the right, frame $11 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 19 by 13 pixels. Shape $5F in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter turning away to the right, frame $11 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by move_passing_plane. 19 by 13 pixels. Shape $5F in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58944,
    "type": "line",
-   "text": "The right half of a fighter turning away to the right, frame $11 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 19 by 14 pixels. Shape $60 in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter turning away to the right, frame $11 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by move_passing_plane. 19 by 14 pixels. Shape $60 in general quarters (hires); packed record of 44 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 58988,
    "type": "line",
-   "text": "The left half of a fighter turning away to the right, frame $12 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 17 by 16 pixels. Shape $61 in general quarters (hires); packed record of 54 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The left half of a fighter turning away to the right, frame $12 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by move_passing_plane. 17 by 16 pixels. Shape $61 in general quarters (hires); packed record of 54 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 59042,
    "type": "line",
-   "text": "The right half of a fighter turning away to the right, frame $12 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by animate_close_plane and move_passing_plane. 15 by 16 pixels. Shape $62 in general quarters (hires); packed record of 46 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The right half of a fighter turning away to the right, frame $12 of its pass over the gun (frame * 2 + $3D, sprite 4 one shape on), shown by move_passing_plane. 15 by 16 pixels. Shape $62 in general quarters (hires); packed record of 46 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 59088,
@@ -18952,12 +18952,12 @@
   {
    "address": 61790,
    "type": "line",
-   "text": "The tank's shell: a 2-pixel dash at the left edge, single colour black (fire_tank_shell, sprite 1). 5 by 1 pixels. Shape $44 on the beach (hires); packed record of 4 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The tank's shell: a 5-pixel dash at the left edge, single colour black (fire_tank_shell, sprite 1). 5 by 1 pixels. Shape $44 on the beach (hires); packed record of 4 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 61794,
    "type": "line",
-   "text": "An enemy shot on the beach: a 2-pixel dash at the right edge, single colour black (fire_enemy_shot_beach, sprite 2). 5 by 1 pixels. Shape $45 on the beach (hires); packed record of 4 bytes ($40 then offset/value pairs to $FF)."
+   "text": "An enemy shot on the beach: a 5-pixel dash at the right edge, single colour black (fire_enemy_shot_beach, sprite 2). 5 by 1 pixels. Shape $45 on the beach (hires); packed record of 4 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 61798,
@@ -19142,7 +19142,7 @@
   {
    "address": 62880,
    "type": "line",
-   "text": "The fortress cannon's barrel, step 11 of 12 as it swings from level toward vertical (vertical), turning to point at the player; step_fortress_cannon moves sprite 3 on one shape each time timer 3 runs out. 4 by 12 pixels. Shape $5C in the final battle (hires); packed record of 26 bytes ($40 then offset/value pairs to $FF)."
+   "text": "The fortress cannon's barrel, step 11 of 12 as it swings from level toward vertical (still slanting; the next shape, $5D, is the vertical one where step_fortress_cannon pauses), turning to point at the player; step_fortress_cannon moves sprite 3 on one shape each time timer 3 runs out. 4 by 12 pixels. Shape $5C in the final battle (hires); packed record of 26 bytes ($40 then offset/value pairs to $FF)."
   },
   {
    "address": 62906,

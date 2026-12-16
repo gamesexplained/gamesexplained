@@ -7,35 +7,22 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `kit/skills/core/60-verify`: "A wrong comment is usually one belief written down more than once": settling the sample's one "once a frame" finding led to a search that found the same belief in 34 other comments, all corrected.
+- `kit/skills/core/75-review`: "A lead the reader found missing from the list joins it, with its outcome.": the reader found that the fortress gun's shot restarts the beach with more objects; it was added to the notes and to Discoveries.
+- `kit/skills/core/12-media`: "Answer them `data`, and `70-minisite` draws the picture": led to checking that the disk has no loading picture, only the loader's text, before answering every file.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+Nothing.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- Annotation agents assume that a routine a stage's main loop calls runs once a frame. In this game no main loop waits for the screen; the interrupt runs the movers and timers. The belief went into 35 comments and was caught only by the sample check. A line in `kit/skills/core/50-coverage` would say: before writing "once a frame", find what paces the caller's loop (a raster wait, a timer, the interrupt) and say "once a pass" when nothing does.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Reaching each stage for its reference screenshot without playing to it; a note in the C64 steps skill on entering a stage by setting PC from a safe point in a main loop would have saved it.
