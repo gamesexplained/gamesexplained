@@ -26,13 +26,19 @@ for (let t = 0; t < 12; t++) {
 }
 { // level 1's bytes are the ones the resident listing holds, taken while level 1 was loaded
   const h = HK_LEVELS[0]; let same = true;
-  for (let i = 0; i < 262; i++) if (parseInt(h.substr(2 * i, 2), 16) !== R.ram[(i < 6 ? 0x7B2C : 0x8FBF) + i]) same = false;
-  check(same, 'HK_LEVELS[0] differs from the resident listing at $7B2C and $8FC5');
+  for (let i = 0; i < 282; i++) if (parseInt(h.substr(2 * i, 2), 16) !== R.ram[i < 6 ? 0x7B2C + i : i < 262 ? 0x8FBF + i : 0x8475 + i - 262]) same = false;
+  check(same, 'HK_LEVELS[0] differs from the resident listing at $7B2C, $8FC5 and $8475');
 }
 const lv = new Set(); for (let t = 6; t < 12; t++) lv.add(run(game_, t, 600).writes);
 for (let t = 6; t < 12; t++) { const d = createDriver(game_, kit); d.init(t); let other = false;
   for (let f = 0; f < 3000; f++) { d.play(); const w = d.writes; for (let k = 0; k < w.length; k += 2) if (w[k] >= 7 && w[k] <= 20 && f > 0) other = true; }
   check(!other, `level tune ${t - 5} writes to the second or third voice`); }
+// every level tune is heard: the volume is up and the first voice's envelope holds a level
+// (level 4's tune was silent while its pattern addresses at $8475 were level 1's)
+for (let t = 6; t < 12; t++) { const d = createDriver(game_, kit); d.init(t); let vol = 0, env = 0;
+  for (let f = 0; f < 600; f++) { if (f) d.play(); const w = d.writes;
+    for (let k = 0; k < w.length; k += 2) { if (w[k] === 0x18) vol = w[k + 1] & 15; if (w[k] === 6 && w[k + 1] >> 4) env = 1; } }
+  check(vol > 0 && env, `level tune ${t - 5} sets volume ${vol} and no sustain: it would be silent`); }
 check(lv.size === 6, `the six level tunes give ${lv.size} different SID streams`);
 const mix = { kind: 'mix', ram: L.ram };
 const a = run(mix, HK_MIX(6, 3, 1, 6), 3000), b = run(mix, HK_MIX(0, 3, 1, 6), 3000), c = run(mix, HK_MIX(6, 3, 1, 0), 3000);
