@@ -1,4 +1,4 @@
-## next · 2026-12-15 · Potty Pigeon (Commodore 64) · air with Claude
+## 0.0.389 · 2026-12-15 · Potty Pigeon (Commodore 64) · air with Claude
 
 - An older copy of a game's own code, left in the file, shows where a
   later hand changed the game. Cosmi's release of Potty Pigeon carries
