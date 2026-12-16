@@ -1,0 +1,124 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawkeye: gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.plate{margin:0 0 22px}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-two .plate{margin:0;padding:12px}
+.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ft-scroll{overflow:auto;max-height:80vh;border-radius:6px;background:#222}
+.ft-scroll canvas{image-rendering:pixelated;display:block}
+.ft-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:10px 0 0;color:var(--ink-soft)}
+.ft-key span{display:inline-flex;align-items:center;gap:6px}
+.ft-key b{display:inline-block;min-width:22px;text-align:center;font:700 12px/18px var(--fm);border-radius:4px;color:#fff;padding:0 4px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Thalamus</p>
+  <h1>Gameplay</h1>
+  <p class="sub">How a level is won: eight items in a fixed order, four of them puzzle pieces, four weapons, a power meter that runs down, and a bonus room on the way to the next world.</p>
+</header>
+<main class="wrap" data-part="resident">
+
+<section id="items">
+  <p class="fig">01 · Items</p>
+  <h2 class="t">Eight items, one at a time</h2>
+  <p class="lede">Each level has eight items, and only one is on the map at a time. Picking it up brings on the next, and the hawk heads on the panel flash their eyes to show which way it lies.</p>
+  <p>The level file lists its eight items in order in <a href="source-level-01.html#BBA8"><code>item_kinds</code></a>, with their places in <a href="source-level-01.html#BB90"><code>item_columns</code></a>. An item whose kind has its top bit set gets one of four places at random each time the level starts, chosen by <a href="source-resident.html#68A3"><code>level_items</code></a> from <a href="source-level-01.html#BFE0"><code>item_spots_lo</code></a>, so its place changes from game to game. Touching it runs <a href="source-resident.html#1B58"><code>item_pickup</code></a>, which acts on the kind:</p>
+  <table class="ft-table"><thead><tr><th>Kind</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>0</td><td>Power: adds 32 to the power, up to the full 55</td></tr>
+    <tr><td>1</td><td>A <a href="#pieces">puzzle piece</a></td></tr>
+    <tr><td>2 to 4</td><td>Ammunition: refills one of the three <a href="#weapons">weapons</a> other than the pistol to 23 shots</td></tr>
+    <tr><td>5</td><td>Stronger shots: adds 1, 2, 3, and 4 to the four weapons' strengths (<a href="source-resident.html#2954"><code>weapon_tables</code></a>)</td></tr>
+    <tr><td>6</td><td>Sets the flag at <a href="source-resident.html#012F"><code>item_bonus_flag</code></a>, which <a href="source-resident.html#17F4"><code>player_fire</code></a> reads when a shot is fired</td></tr>
+    <tr><td>7</td><td>Mystery: a random choice of an extra life, the kind 6 flag, stronger shots, power, or nine points</td></tr>
+  </tbody></table>
+  <p>The title screen's own pages show the items with what they do, among them MYSTERY and RECHARGE YOUR STRENGTH. An extra life is given only while Hawkeye has fewer than nine (<a href="source-resident.html#16AE"><code>extra_life_check</code></a>).</p>
+</section>
+
+<section id="pieces">
+  <p class="fig">02 · The exit</p>
+  <h2 class="t">Four pieces open the way out</h2>
+  <p>Four of each level's eight items are puzzle pieces. <a href="source-resident.html#1BF5"><code>item_piece</code></a> counts them in <a href="source-resident.html#0124"><code>pieces_found</code></a>, and the fourth sets <a href="source-resident.html#0127"><code>level_won</code></a> and plays a sound. From then on the exit marker at the right flashes through sixteen colours (<a href="source-resident.html#286E"><code>exit_colours</code></a>), and when Hawkeye walks off the right edge of the map <a href="source-resident.html#18E4"><code>player_move</code></a> ends the level.</p>
+  <p>The level then ends in <a href="source-resident.html#1503"><code>level_finished</code></a>: the music stops, tune 1 plays, and "LEVEL 01 COMPLETED" appears in big letters with the level's number put in (<a href="source-resident.html#28B5"><code>messages</code></a>).</p>
+</section>
+
+<section id="weapons">
+  <p class="fig">03 · Weapons</p>
+  <h2 class="t">Four weapons, one unlimited</h2>
+  <p>Hawkeye has four weapons: a pistol, a machine gun, a laser, and a rocket launcher.<sup class="fn"><a href="about.html#src-1">1</a></sup> The pistol never runs out; the other three have their shots counted in <a href="source-resident.html#020C"><code>weapon_ammo</code></a>, and the panel's weapon window shows the count of the one in hand (<a href="source-resident.html#172B"><code>weapon_show</code></a>). Each level begins with all three back at 23 shots, which <a href="source-resident.html#5C0C"><code>level_complete</code></a> restores from <a href="source-resident.html#77AB"><code>$77AB</code></a> before the next level starts.</p>
+  <p>Each weapon has its own speed, size, strength, sound, and time between shots, in <a href="source-resident.html#2954"><code>weapon_tables</code></a> and <a href="source-resident.html#2A1D"><code>weapon_sounds</code></a>. How a weapon is chosen is on the <a href="controls.html#weapons">Controls</a> tab.</p>
+</section>
+
+<section id="power">
+  <p class="fig">04 · Power and lives</p>
+  <h2 class="t">A meter that drains as you play</h2>
+  <p>The panel's power meter is the cyborg's strength, <a href="source-resident.html#0201"><code>power</code></a>, full at 55 and shown as seven cells, one for every eight points (<a href="source-resident.html#109E"><code>power_meter_colour</code></a>). While a level is in play, <a href="source-resident.html#2532"><code>power_drain</code></a> takes one point away each time its counter runs round 256 calls, so the power falls even when nothing touches Hawkeye. When it reaches zero he dies.</p>
+  <p>A life lost runs <a href="source-resident.html#1CA5"><code>player_dies</code></a>: the dying animation, then a restart at the <a href="levels.html#maps">restart point</a> nearest where he fell (<a href="source-resident.html#1DAA"><code>restart_checkpoint</code></a>). Falling off the map kills him too. A game starts with three lives.<sup class="fn"><a href="about.html#src-1">1</a></sup> Each life lost is also counted in <a href="source-resident.html#98DE"><code>lives_lost</code></a>, which decides whether the <a href="discoveries.html#secret">secret level</a> comes after level 5.</p>
+</section>
+
+<section id="bonus">
+  <p class="fig">05 · Between levels</p>
+  <h2 class="t">The bonus room, and the next world loading</h2>
+  <figure class="overview-shot"><img src="reference/bonus-room.png" alt="The bonus room: Hawkeye stands on a pedestal between two great skulls in a grey stone hall, with the words WEAPON BONUS: MISSILE and a count across the top" width="384" height="272"><figcaption>The bonus room, counting the weapon bonus.</figcaption></figure>
+  <p>After each level <a href="source-resident.html#5C0C"><code>level_complete</code></a> shows the bonus room, a hall of skulls with tune 2 playing, and counts up a bonus a step at a time (<a href="source-resident.html#62DE"><code>bonus_tally</code></a>). The room is also a loading screen: while it runs in the interrupt, the game loads the next level from side 2 of the disk. Then it shows "WARPING TO" and the next level's name before play goes on.</p>
+  <figure class="overview-shot"><img src="reference/warping.png" alt="A black screen with the words WARPING TO WATERFALLS" width="384" height="272"><figcaption>On the way from level 1 to level 2.</figcaption></figure>
+</section>
+
+<section id="practice">
+  <p class="fig">06 · Game over</p>
+  <h2 class="t">Practice mode</h2>
+  <figure class="overview-shot"><img src="reference/practice-prompt.png" alt="The panel above a black play area with the words PRACTICE YES OR NO in large letters" width="384" height="272"><figcaption>The question after a game is over.</figcaption></figure>
+  <p>When the last life goes, "GAME OVER" is followed by "PRACTICE / YES OR NO" (<a href="source-resident.html#1D50"><code>game_over_wait</code></a>). Y on the keyboard says yes; N or the fire button goes back to the title screen. A practice game starts again on the level where the game ended. It scores nothing (<a href="source-resident.html#26AF"><code>score_add</code></a> skips it), it skips the bonus room, and it ends after that one level.</p>
+  <p>A real game's score goes to <a href="source-resident.html#7327"><code>hiscore_check</code></a>, which keeps seven entries of three letters and a score. A score high enough to enter is spelled with the joystick, up and down to change a letter and fire to move on, to <a href="music.html">tune 5</a>, and the table is then written back to the disk, so the scores outlast the session.</p>
+</section>
+
+<section id="ending">
+  <p class="fig">07 · The end</p>
+  <h2 class="t">A cigar, and a cyborg made flesh</h2>
+  <p>Finishing level 12 brings two messages, "GIVE THIS MAN A" and "CIGAR", and then the ending loads from side 2. It shows a picture of the grey cyborg standing on a pedestal; lightning strikes it, and it turns the colours of flesh (<a href="source-ending.html#A000"><code>end_start</code></a>). The ending also adds 100,000 points to the score (<a href="source-ending.html#A418"><code>end_bonus</code></a>).</p>
+  <figure class="overview-shot"><img src="reference/ending.png" alt="The ending: under the panel, a muscular figure stands on a pedestal in front of a white rock arch with a blue sky behind" width="384" height="272"><figcaption>The ending, after the lightning.</figcaption></figure>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

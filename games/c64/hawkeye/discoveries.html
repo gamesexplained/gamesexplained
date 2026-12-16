@@ -1,0 +1,126 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawkeye: discoveries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.plate{margin:0 0 22px}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-two .plate{margin:0;padding:12px}
+.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ft-scroll{overflow:auto;max-height:80vh;border-radius:6px;background:#222}
+.ft-scroll canvas{image-rendering:pixelated;display:block}
+.ft-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:10px 0 0;color:var(--ink-soft)}
+.ft-key span{display:inline-flex;align-items:center;gap:6px}
+.ft-key b{display:inline-block;min-width:22px;text-align:center;font:700 12px/18px var(--fm);border-radius:4px;color:#fff;padding:0 4px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Thalamus</p>
+  <h1>Discoveries</h1>
+  <p class="sub">A cheat in Dutch, a secret level with a clock that gives up, a cigar, the programmer's signatures, and a few slips in the side programs that nobody would see.</p>
+</header>
+<main class="wrap" data-part="resident">
+
+<section id="cheat">
+  <p class="fig">01 · The cheat</p>
+  <h2 class="t">VALSSPELER</h2>
+  <p class="lede">Type VALSSPELER on the title screen, Dutch for "cheater", and Hawkeye no longer loses lives. The price is the second half of the game: it ends after level 9.</p>
+  <p>The title's interrupt <a href="source-resident.html#70DF"><code>title_irq_main</code></a> compares each key typed with the ten key codes at <a href="source-resident.html#74DE"><code>game_tables</code></a> (31, 10, 42, 13, 13, 41, 14, 42, 14, 17, the keyboard's codes for V, A, L, S, S, P, E, L, E, R), and ten in a row set <a href="source-resident.html#98DD"><code>cheat_on</code></a>. The title then shows it by cycling a colour (<a href="source-resident.html#6F8E"><code>cheat_flash</code></a>). When a level starts the flag is copied to <a href="source-resident.html#21B9"><code>$21B9</code></a>, and three places read that copy. <a href="source-resident.html#1CA5"><code>player_dies</code></a> skips taking a life at <a href="source-resident.html#1D24"><code>$1D24</code></a>; <a href="source-resident.html#1503"><code>level_finished</code></a> refuses the secret level, and at <a href="source-resident.html#1551"><code>$1551</code></a>, after level 9, sends the game back to the title.</p>
+</section>
+
+<section id="secret">
+  <p class="fig">02 · The secret level</p>
+  <h2 class="t">A secret level with a clock</h2>
+  <figure class="overview-shot"><img src="reference/secret-level.png" alt="The secret level: Hawkeye stands on a striped floor before a pink sky and a great yellow sun between two pillars, with a clock in the panel" width="384" height="272"><figcaption>The secret level, with its clock in the panel's bottom-left corner.</figcaption></figure>
+  <p>Finish level 5 without losing a life, and without the cheat, and <a href="source-resident.html#1503"><code>level_finished</code></a> loads a thirteenth level instead of level 6: <a href="source-resident.html#98DE"><code>lives_lost</code></a> must be zero. Its map is on the <a href="levels.html#maps">Maps</a> tab and its creatures on the <a href="graphics.html#levels">Graphics</a> tab. When it is over, the game goes on to level 6.</p>
+  <p>The secret level is a race. Its file carries its own code, which the engine calls in place of moving the enemies, and <a href="source-secret.html#9903"><code>secret_clock</code></a> runs a clock on the panel: a main figure from 9 down to 0, each figure made of nine small steps, each step thirteen passes of the game's main loop, so 1,170 passes from start to end. When the figure goes below 0, the clock tells the engine that time is up, and the engine kills Hawkeye. Its eight items are worth points: 19 each for the first seven and 249 for the eighth, which ends the level (<a href="source-resident.html#1B58"><code>item_pickup</code></a>).</p>
+  <p>A player who keeps trying is let off. <a href="source-secret.html#994D"><code>secret_init</code></a> counts each start of the level, after every lost life too, in <a href="source-secret.html#999F"><code>secret_starts</code></a>, and from the ninth start on <a href="source-secret.html#9903"><code>secret_clock</code></a> no longer counts down.</p>
+</section>
+
+<section id="cigar">
+  <p class="fig">03 · The last level</p>
+  <h2 class="t">Give this man a cigar</h2>
+  <p>Level 12 is the only level that ends with two messages. <a href="source-resident.html#1503"><code>level_finished</code></a> shows "GIVE THIS / MAN A" and then "CIGAR" in the big sprite letters of <a href="source-resident.html#28B5"><code>messages</code></a>, before the <a href="gameplay.html#ending">ending</a> loads. The same table holds "SECRET / REVEALED", which <a href="source-resident.html#1503"><code>level_finished</code></a> shows when the <a href="#secret">secret level</a> is won, before the game goes on to level 6.</p>
+</section>
+
+<section id="signatures">
+  <p class="fig">04 · Signatures</p>
+  <h2 class="t">The programmer's name, twice</h2>
+  <p>Mario van Zeist left his name where only someone reading the bytes would find it. The boot file on side 1 holds the text "MVZ1988" at <a href="source-menu.html#03F1"><code>boot_signature</code></a>, and the ending's file starts with "MARIO VAN ZEIST" at <a href="source-ending.html#9900"><code>end_signature</code></a>. No code reads either. The fast loader's drive program carries a name of its own, "BWB-LOAD", the Boys Without Brains' loader (<a href="source-menu.html#04A7"><code>drive_code</code></a>).</p>
+</section>
+
+<section id="menu">
+  <p class="fig">05 · The side 1 menu</p>
+  <h2 class="t">"This game incorporates dodgy load"</h2>
+  <figure class="overview-shot"><img src="reference/menu.png" alt="The side 1 menu in the C64's own font: three choices, play HAWKEYE (YEAAHH), see TALK to me (HMMMMM), and see the MONSTER show (RHOAAR), then the credits and news of the next games" width="384" height="272"><figcaption>The menu that side 1 boots into.</figcaption></figure>
+  <p>Side 1 boots into a plain text menu in the C64's own font (<a href="source-menu.html#0800"><code>menu_screen</code></a>), with three programs to choose from: the game, the alien's talk, and the monster show. The screen ends with a warning, "this game incorporates dodgy load": a warning that the game loads with its own fast loader, which some disk drives and cartridges cannot follow. The boot file sends 481 bytes of its own loader to the disk drive (<a href="source-menu.html#0400"><code>drive_upload</code></a>), and from then on every file, on both sides, comes from sectors that the disk's directory does not list.</p>
+</section>
+
+<section id="talk">
+  <p class="fig">06 · TALK to me</p>
+  <h2 class="t">The alien's story, and a colour that goes astray</h2>
+  <figure class="overview-shot"><img src="reference/talk.png" alt="The alien's talk: a brown alien face in a grey frame on the left, and the story typed in large orange letters on the right" width="384" height="272"><figcaption>The first of the ten pages.</figcaption></figure>
+  <p>The second program on side 1 is the story, told by an alien face that moves its eyes and mouth while the text types out, ten pages in all. The typing was meant to leave a trail of colour behind it. <a href="source-talk.html#10E9"><code>colour_trail</code></a> stores a colour through a pointer whose high byte is worked out wrongly, so the bytes go to <code data-nolink>$A000</code>-<code data-nolink>$A3FF</code>, ordinary memory, and the screen's colours never change. After the tenth page the program stops and waits for the machine to be reset.</p>
+</section>
+
+<section id="monsters">
+  <p class="fig">07 · The monster show</p>
+  <h2 class="t">A bat that never shows its first shape</h2>
+  <figure class="overview-shot"><img src="reference/monster-show.png" alt="The monster show: a great grey rock arch with hanging shapes against a blue sky, over a green ground" width="384" height="272"><figcaption>The monster show's stage.</figcaption></figure>
+  <p>The third program parades eight of the game's creatures by name, WINGS, STRANGLERS, THE BATS, THE CRUSHER, STALKER, LEAP AND ROLL, STAMPEDE, and CLAWS, then shows THE END and starts again. It reads no keys at all. THE BATS have six shapes, but <a href="source-monsters.html#1469"><code>bat_shape</code></a> adds the carry left by a compare when its step wraps, so the first shape, <code>$D5</code>, is never shown (<a href="graphics.html#show">Graphics</a>). The <a href="music.html#show">show's tune</a> plays once, for nearly six minutes, and then the show goes on in silence.</p>
+</section>
+
+<section id="loading">
+  <p class="fig">08 · The loading picture</p>
+  <h2 class="t">Sprites in the border, and digits nobody sees</h2>
+  <p>The <a href="music.html#mixer">music mixer</a>'s digits sit under the picture, in the bottom border, where a C64 normally shows nothing. The interrupt <a href="source-loading.html#C8D5"><code>irq_border_music</code></a> switches to 24-row mode just before the border would begin, which keeps it open, and the digits are sprites placed there. The program also writes the four digits a second time, as text, to a screen at <code>$0400</code> that is never shown (<a href="source-loading.html#AC1F"><code>$AC1F</code></a>).</p>
+  <p>When the load is done, the program leaves through a known flaw of the 6502 processor. Its last instruction jumps to the address stored in the two bytes at <code>$01FF</code> and <code>$0200</code>. The processor fetches the second byte from the start of the same page, <code>$0100</code>, instead of from <code>$0200</code>. That byte is zero, so the jump lands at <code>$0010</code> instead (<a href="source-loading.html#C8C9"><code>$C8C9</code></a>). A short stub there makes the jump again the long way round, by writing a <code>jmp</code> instruction at <code data-nolink>$01FE</code> and running it, so the game still starts where it was meant to.</p>
+</section>
+
+<section id="music">
+  <p class="fig">09 · Music</p>
+  <h2 class="t">A level tune on one voice, and an effects digit that does nothing</h2>
+  <p>Each level loads <a href="music.html#game">its own tune</a> into the game's music player, and that tune plays on the first voice alone, leaving the other two to the sound effects. On the loading mixer, the effects digit changes an instrument that only lead tracks 0, 1, and 2 use: with the lead on 3, as the game starts it, or 4, the effects digit changes nothing that is heard (<a href="music.html#mixer">Music</a>).</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
