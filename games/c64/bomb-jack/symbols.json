@@ -9636,7 +9636,7 @@
   {
    "address": 2186,
    "type": "line",
-   "text": "The attract loop. Shows the title logo (draw_title_logo) with its credits scroller and waits about five seconds for fire on port 2 (wait_fire_or_timeout); then puts any new score into the table (insert_high_score), shows the TOP TEN BOMBJACKERS table (show_high_scores) and waits again; round and round. Fire at either wait silences the SID, clears the game screen (clear_game_screen) and starts a game at begin_game."
+   "text": "The attract loop. Shows the title logo (draw_title_logo) with its credits scroller and waits about six seconds for fire on port 2 (wait_fire_or_timeout); then puts any new score into the table (insert_high_score), shows the TOP TEN BOMBJACKERS table (show_high_scores) and waits again; round and round. Fire at either wait silences the SID, clears the game screen (clear_game_screen) and starts a game at begin_game."
   },
   {
    "address": 2250,
@@ -9646,12 +9646,12 @@
   {
    "address": 2251,
    "type": "line",
-   "text": "1 when wait_fire_or_timeout saw fire, 0 when it timed out."
+   "text": "Not 0 when wait_fire_or_timeout saw fire (it adds 1, so it can be 2 or more), 0 when it timed out."
   },
   {
    "address": 2252,
    "type": "line",
-   "text": "Polls port 2 ($DC00) for fire with nothing else held ($6F) inside a 18 x 255 x 255 delay loop, about five seconds. Returns with fire_pressed_flag 1 at the first fire, 0 at the timeout."
+   "text": "Polls port 2 ($DC00) for fire with nothing else held ($6F) inside an 18 x 255 x 255 delay loop, about six seconds. At the first fire it adds 1 to fire_pressed_flag and returns; at the timeout it clears the flag."
   },
   {
    "address": 2289,
@@ -9846,7 +9846,7 @@
   {
    "address": 2887,
    "type": "line",
-   "text": "Draws the TOP TEN BOMBJACKERS table on screen $5400: the heading at row 1 in colour $0B, then for each of the ten entries its six digits (bcd_high_digit and digit_to_char), three spaces and three initials, a character at a time with a short pause between (type_delay), so the table types itself out. Rows are two apart."
+   "text": "Draws the TOP TEN BOMBJACKERS table on screen $5400: the heading at row 1 in colour $0B, then for each of the ten entries its six digits (bcd_high_digit and digit_to_char), two blank cells and three initials. Rows are two apart."
   },
   {
    "address": 3064,
@@ -9961,7 +9961,7 @@
   {
    "address": 3948,
    "type": "line",
-   "text": "The main loop, once a frame or so. Prints the score, keeps the high score (update_hi_score), then in order: a cleared round goes to next_round; an ended power period to end_power; a lost life to lose_life; the round-clear dance to round_clear_screen; a dying Jack to the next pass. Otherwise, once the interrupt has moved the sprites (frame_done_flag), it checks Jack against the seven other sprites (check_jack_hits) and acts on what he touched: the P ($08) freezes every enemy for 150 passes; a frozen enemy ($07) scores 100, 200, 300 and up; the B ($0A) raises the multiplier; the E ($09) gives a life; an enemy kills Jack unless the start-of-life grace (extra_timer) is still running."
+   "text": "The main loop, once a frame or so. Prints the score, keeps the high score (update_hi_score), then in order: a cleared round goes to next_round; an ended power period to end_power; a lost life to lose_life; the round-clear dance to round_clear_screen; a dying Jack to the next pass. Otherwise, once the interrupt has moved the sprites (frame_done_flag), it checks Jack against the seven other sprites (check_jack_hits) and acts on what he touched: the P ($08) freezes every enemy for 150 passes; a frozen enemy ($07) scores 100 times its slot number (frozen_scores) and shows 100, 200, 300 and up in the order taken; the B ($0A) raises the multiplier; the E ($09) gives a life; an enemy kills Jack unless the start-of-life grace (extra_timer) is still running."
   },
   {
    "address": 4356,
@@ -10046,7 +10046,7 @@
   {
    "address": 4601,
    "type": "line",
-   "text": "Score of the nth frozen enemy, in hundreds: 1-6."
+   "text": "The score for taking a frozen enemy, in hundreds, by the slot Jack touched (hit_slot 0-5): 100 for slot 1 up to 600 for slot 6. The points sprite shows the count taken instead (points_frame), so the score added and the figure shown can differ."
   },
   {
    "address": 4607,
@@ -10366,7 +10366,7 @@
   {
    "address": 5866,
    "type": "line",
-   "text": "The colours the lit bomb cycles through (yellow, light red, light grey), ending 0."
+   "text": "The colour RAM values the lit bomb cycles through: $0F five times, $0C eight, $0A eleven and $0C eight, ending 0. On the multicolour screen these show as yellow, purple, red and purple."
   },
   {
    "address": 5899,
@@ -10386,7 +10386,7 @@
   {
    "address": 6071,
    "type": "line",
-   "text": "Reads the stick on port 2. With the round over goes to clear_dance; with Jack dying to jack_dying. Left and right walk him two pixels (walk_left, walk_right) and animate him; fire starts a jump (start_jump) or, held in the air, does nothing more; with nothing held he faces front."
+   "text": "Reads the stick on port 2. With the round over goes to clear_dance; with Jack dying to jack_dying. Left and right walk him two pixels (walk_left, walk_right) and animate him; fire on a platform starts a jump (start_jump); a fresh press in the air stops the rise so he falls again from rest, and fire held does nothing more. With nothing held in the air he shows frame $A8 while rising and $A9 while falling; on a platform the frame stays."
   },
   {
    "address": 6211,
@@ -10631,7 +10631,7 @@
   {
    "address": 7894,
    "type": "line",
-   "text": "Draws the round's background picture: sets the two shared colours $D022/$D023 from background_table, fills the five sky rows with the background's sky character (sky_chars) in colour $0E, copies 20 rows of 31 characters from the background's screen map (under the KERNAL) to $50A0 (copy_picture_rows), its colour map to colour RAM, and its 2 KB character set to $4800."
+   "text": "Draws the round's background picture: sets the two shared colours $D022/$D023 from background_table, fills the top five rows, 30 columns, with the background's sky character (sky_chars) in colour $0E, copies 20 rows of 31 characters from the background's screen map (under the KERNAL) to $50A0, row 4, over the last sky row, so four rows of sky remain (copy_picture_rows), its colour map to colour RAM, and its 2 KB character set to $4800."
   },
   {
    "address": 7981,
@@ -10696,7 +10696,7 @@
   {
    "address": 8665,
    "type": "line",
-   "text": "Runs as a round ends. With 20 or more bombs taken while lit (lit_taken), shows the bonus screen on screen $5400: \"YOU HAVE GOTTEN A nn FIREBOMB BONUS OF\" with the count, the bonus (fire_bomb_bonus_bcd: 20 = 20,000, 21 = 21,000, 22 = 22,000, 23 = 50,000), \"GIVING YOU A SCORE OF\" and the score after it, the scroller saying \"POINTS KEEP UP THE GOOD WORK JACK\", the power tune (start_power_tune), then waits about five seconds or for fire. The amount is added by add_fire_bomb_bonus, which adds only the first byte, so 21 and 22 add 20,000 like 20."
+   "text": "Runs as a round ends. With 20 or more bombs taken while lit (lit_taken), shows the bonus screen on screen $5400: \"YOU HAVE GOTTEN A nn FIREBOMB BONUS OF\" with the count, the bonus (fire_bomb_bonus_bcd: 20 = 20,000, 21 = 21,000, 22 = 22,000, 23 = 50,000), \"GIVING YOU A SCORE OF\" and the score after it, the scroller saying \"POINTS KEEP UP THE GOOD WORK JACK\", the power tune (start_power_tune), then waits about six seconds or for fire. The amount is added by add_fire_bomb_bonus, which adds only the first byte, so 21 and 22 add 20,000 like 20."
   },
   {
    "address": 8874,
@@ -10761,7 +10761,7 @@
   {
    "address": 9190,
    "type": "line",
-   "text": "Frozen enemies taken in this power period; it numbers the next one's points."
+   "text": "Frozen enemies taken in this power period; it picks the points sprite the next one shows (points_frame), not the score added."
   },
   {
    "address": 9191,
@@ -10806,7 +10806,7 @@
   {
    "address": 9963,
    "type": "line",
-   "text": "For a robot that has walked: finds a slot whose type is $0E (waiting) and makes it a robot at the turning robot's x (turn_x) and y, walking the turning robot's way."
+   "text": "For a robot that has walked: finds a slot whose type is $0E (waiting) and makes it a robot at the turning robot's x (turn_x) and y, walking the turning robot's way. Its search starts with Y = 7, one past the seven slot types, so it first tests $3887 (slot 1's x position)."
   },
   {
    "address": 10041,
@@ -10941,7 +10941,7 @@
   {
    "address": 11043,
    "type": "line",
-   "text": "Type 2: colour $0C, the frames for its heading (bird_frames_right or bird_frames_left), then home_in."
+   "text": "Type 2: colour $0C, the frames for its heading (snail_frames_right or snail_frames_left), then home_in."
   },
   {
    "address": 11082,
@@ -11086,12 +11086,12 @@
   {
    "address": 12894,
    "type": "line",
-   "text": "The letter's state per slot: 0 not placed, 1 walking left, 2 walking right, 3 falling."
+   "text": "Six bytes draw_platforms clears and nothing else uses: the letter is always in slot 7 (index 6), so letter_states,Y reads and writes the next byte."
   },
   {
    "address": 12900,
    "type": "line",
-   "text": "1 or 2, the way the letter last turned."
+   "text": "The letter's state (letter_states indexed by slot 7): 0 not placed, 1 walking left, 2 walking right, 3 falling."
   },
   {
    "address": 12901,
@@ -11281,7 +11281,7 @@
   {
    "address": 13222,
    "type": "line",
-   "text": "The character that fills each background's five sky rows."
+   "text": "The character that fills each background's sky rows above the picture."
   },
   {
    "address": 13227,
@@ -11331,7 +11331,7 @@
   {
    "address": 13359,
    "type": "line",
-   "text": "Round index 0's seven sprite types, the part of round_layout_00 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_00, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13385,
@@ -11341,7 +11341,7 @@
   {
    "address": 13427,
    "type": "line",
-   "text": "Round index 1's seven sprite types, the part of round_layout_01 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_01, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13453,
@@ -11351,7 +11351,7 @@
   {
    "address": 13489,
    "type": "line",
-   "text": "Round index 2, 17's seven sprite types, the part of round_layout_02 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_02, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13515,
@@ -11361,7 +11361,7 @@
   {
    "address": 13545,
    "type": "line",
-   "text": "Round index 3, 16's seven sprite types, the part of round_layout_03 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_03, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13571,
@@ -11371,7 +11371,7 @@
   {
    "address": 13577,
    "type": "line",
-   "text": "Round index 4's seven sprite types, the part of round_layout_04 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_04, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13603,
@@ -11381,7 +11381,7 @@
   {
    "address": 13639,
    "type": "line",
-   "text": "Round index 5's seven sprite types, the part of round_layout_05 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_05, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13665,
@@ -11391,7 +11391,7 @@
   {
    "address": 13707,
    "type": "line",
-   "text": "Round index 6's seven sprite types, the part of round_layout_06 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_06, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13733,
@@ -11401,7 +11401,7 @@
   {
    "address": 13787,
    "type": "line",
-   "text": "Round index 7's seven sprite types, the part of round_layout_07 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_07, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13813,
@@ -11411,7 +11411,7 @@
   {
    "address": 13861,
    "type": "line",
-   "text": "Round index 8's seven sprite types, the part of round_layout_08 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_08, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13887,
@@ -11421,7 +11421,7 @@
   {
    "address": 13893,
    "type": "line",
-   "text": "Round index 9, 14's seven sprite types, the part of round_layout_09 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_09, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13919,
@@ -11431,7 +11431,7 @@
   {
    "address": 13961,
    "type": "line",
-   "text": "Round index 10's seven sprite types, the part of round_layout_10 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_10, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 13987,
@@ -11441,7 +11441,7 @@
   {
    "address": 14029,
    "type": "line",
-   "text": "Round index 11's seven sprite types, the part of round_layout_11 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_11, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 14055,
@@ -11451,7 +11451,7 @@
   {
    "address": 14133,
    "type": "line",
-   "text": "Round index 12's seven sprite types, the part of round_layout_12 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_12, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 14159,
@@ -11461,7 +11461,7 @@
   {
    "address": 14189,
    "type": "line",
-   "text": "Round index 13's seven sprite types, the part of round_layout_13 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_13, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 14215,
@@ -11471,7 +11471,7 @@
   {
    "address": 14257,
    "type": "line",
-   "text": "Round index 15's seven sprite types, the part of round_layout_15 that end_power reads through round_types_table."
+   "text": "The second half of round_layout_15, 26 bytes: seven sprite types, the slots' starting x and y (14 bytes) and five morph types. end_power reaches it through round_types_table and reads the first six types and their positions."
   },
   {
    "address": 14283,
@@ -11746,7 +11746,7 @@
   {
    "address": 14537,
    "type": "line",
-   "text": "Bytes between two bombs of one entry: 2 for bombs side by side, 80 for bombs above each other."
+   "text": "Bytes between two bombs of one entry: 3 for bombs side by side with a gap, 120 for bombs three rows apart."
   },
   {
    "address": 14538,
@@ -12151,7 +12151,7 @@
   {
    "address": 28736,
    "type": "line",
-   "text": "Sprite frames $C1-$C6 (6 x 64 bytes, $7040-$71BF): the points a frozen enemy scores: 100, 200, 300, 400, 500 and 600 (show_points)."
+   "text": "Sprite frames $C1-$C6 (6 x 64 bytes, $7040-$71BF): the figures 100, 200, 300, 400, 500 and 600 that show_points puts where a frozen enemy was taken."
   },
   {
    "address": 29120,
@@ -12296,12 +12296,12 @@
   {
    "address": 29631,
    "type": "line",
-   "text": "Frames between two pulse-width steps."
+   "text": "Passes of the player between two pulse-width steps."
   },
   {
    "address": 29632,
    "type": "line",
-   "text": "Frames left until the next pulse-width step."
+   "text": "Passes of the player left until the next pulse-width step (play_music runs twice a frame)."
   },
   {
    "address": 29633,
@@ -12321,12 +12321,12 @@
   {
    "address": 29641,
    "type": "line",
-   "text": "Frames between two octave flips."
+   "text": "Passes of the player between two octave flips."
   },
   {
    "address": 29642,
    "type": "line",
-   "text": "Frames left until the next octave flip."
+   "text": "Passes of the player left until the next octave flip."
   },
   {
    "address": 29645,
@@ -12351,37 +12351,37 @@
   {
    "address": 29651,
    "type": "line",
-   "text": "Frames left until voice 1's next slide step."
+   "text": "Passes of the player left until voice 1's next slide step."
   },
   {
    "address": 29652,
    "type": "line",
-   "text": "Frames left until voice 2's next slide step."
+   "text": "Passes of the player left until voice 2's next slide step."
   },
   {
    "address": 29653,
    "type": "line",
-   "text": "Frames left until voice 3's next slide step."
+   "text": "Passes of the player left until voice 3's next slide step."
   },
   {
    "address": 29654,
    "type": "line",
-   "text": "Frames between voice 1's slide steps."
+   "text": "Passes of the player between voice 1's slide steps."
   },
   {
    "address": 29655,
    "type": "line",
-   "text": "Frames between voice 2's slide steps."
+   "text": "Passes of the player between voice 2's slide steps."
   },
   {
    "address": 29656,
    "type": "line",
-   "text": "Frames between voice 3's slide steps."
+   "text": "Passes of the player between voice 3's slide steps."
   },
   {
    "address": 29657,
    "type": "line",
-   "text": "Frames voice 3 waits after a note before it slides."
+   "text": "Passes of the player voice 3 waits after a note before it slides."
   },
   {
    "address": 29658,
@@ -12436,7 +12436,7 @@
   {
    "address": 29672,
    "type": "line",
-   "text": "Frames voice 1 waits after a note before it slides."
+   "text": "Passes of the player voice 1 waits after a note before it slides."
   },
   {
    "address": 29673,
@@ -12446,7 +12446,7 @@
   {
    "address": 29674,
    "type": "line",
-   "text": "Frames voice 2 waits after a note before it slides."
+   "text": "Passes of the player voice 2 waits after a note before it slides."
   },
   {
    "address": 29675,
@@ -12466,12 +12466,12 @@
   {
    "address": 29702,
    "type": "line",
-   "text": "Frames per music step, set by each tune's starter and by command $D9."
+   "text": "Passes of the player per music step (two a frame), set by each tune's starter and by command $D9."
   },
   {
    "address": 29703,
    "type": "line",
-   "text": "Frames left until the next music step."
+   "text": "Passes of the player left until the next music step."
   },
   {
    "address": 29710,
@@ -12601,7 +12601,7 @@
   {
    "address": 30724,
    "type": "line",
-   "text": "Every pulse_period passes, adds 1 to the pulse width's high byte of each voice whose bit is set in pulse_sweep_on, wrapping from pulse_top back to pulse_bottom."
+   "text": "Every sweep_period passes of the player, adds 1 to the pulse width's high byte of each voice whose bit is set in sweep_voices; when it reaches sweep_limit it starts again at sweep_start."
   },
   {
    "address": 30807,
@@ -12731,12 +12731,12 @@
   {
    "address": 32310,
    "type": "line",
-   "text": "The effects' working bytes: pulse width ($7E36-$7E37), step counter ($7E38), a second pulse width ($7E39-$7E3A), table index ($7E3B) and two toggles ($7E3C-$7E3D)."
+   "text": "Effects 2 and 7's pulse width low byte for voice 1; with $7E37-$7E3D the effects' working bytes."
   },
   {
    "address": 32311,
    "type": "line",
-   "text": "Effects 2 and 5's first counter."
+   "text": "Effect 2's voice 1 pulse width high byte; effect 5's voice 1 pitch counter."
   },
   {
    "address": 32312,
@@ -12746,27 +12746,27 @@
   {
    "address": 32313,
    "type": "line",
-   "text": "Effects 2 and 7's step counter."
+   "text": "Voice 2's pulse width low byte in effects 2 and 7."
   },
   {
    "address": 32314,
    "type": "line",
-   "text": "Effects 2 and 5's second counter."
+   "text": "Voice 2's pulse width high byte in effects 2 and 7; effect 5's voice 2 pitch counter."
   },
   {
    "address": 32315,
    "type": "line",
-   "text": "Effects 3 and 4's pitch."
+   "text": "The pitch index of effects 3, 4 and 6."
   },
   {
    "address": 32316,
    "type": "line",
-   "text": "Effect 4's counter."
+   "text": "Effect 4's toggle, flipping between 0 and 1."
   },
   {
    "address": 32317,
    "type": "line",
-   "text": "Effect 4's countdown."
+   "text": "Effect 4's countdown, reloaded with 2, so it steps every other frame."
   },
   {
    "address": 32318,
@@ -12836,7 +12836,7 @@
   {
    "address": 33071,
    "type": "line",
-   "text": "Effect 6 (the P or the B taken, a letter fixed in the name entry, and each frame of a power period's last 25 passes): a pulse note on voice 1 falling through sfx6_pitches."
+   "text": "Effect 6 (the P or the B taken, the first two letters fixed in the name entry, and a frozen enemy's handler while fewer than 25 counts of the power period are left): a pulse note on voice 1 falling through sfx6_pitches."
   },
   {
    "address": 33118,
