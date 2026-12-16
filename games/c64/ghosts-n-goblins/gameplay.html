@@ -1,0 +1,182 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghosts 'n Goblins — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.plate{margin:0 0 22px}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-two .plate{margin:0;padding:12px}
+.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ft-scroll{overflow:auto;max-height:80vh;border-radius:6px;background:#222}
+.ft-scroll canvas{image-rendering:pixelated;display:block}
+.ft-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:10px 0 0;color:var(--ink-soft)}
+.ft-key span{display:inline-flex;align-items:center;gap:6px}
+.ft-key b{display:inline-block;min-width:22px;text-align:center;font:700 12px/18px var(--fm);border-radius:4px;color:#fff;padding:0 4px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two{grid-template-columns:1fr}}
+kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--surface-2);color:var(--ink);white-space:nowrap}
+.nm-compass{max-width:520px;table-layout:fixed}
+.nm-compass td{text-align:center;padding:10px 6px;border:1px solid var(--line-soft)}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Elite Systems</p>
+  <h1>Gameplay</h1>
+  <p class="sub">How the levels, the armour, the weapons, the pots and the enemies work, from the game's own code.</p>
+</header>
+<main class="wrap" data-part="">
+
+<section id="levels">
+  <p class="fig">01 · The levels</p>
+  <h2 class="t">Four levels, eight areas</h2>
+  <p class="lede">Every level scrolls from left to right as the knight walks. The second and fourth levels are taller than the screen and scroll up and down as well.</p>
+  <table class="ft-table">
+    <thead><tr><th>Level</th><th>Areas</th><th>What lives there</th><th>At the end</th></tr></thead>
+    <tbody>
+      <tr><td><a href="levels.html#level-0">1</a></td><td>the graveyard and the forest</td><td><a href="#zombie">zombies</a>, <a href="#raven">ravens</a>, <a href="#plant">man-eating plants</a>, the <a href="#demon">demon</a>, a <a href="#bobbing-knight">ghostly knight</a>, a <a href="#monk">flying monk</a>, a <a href="#platforms">moving platform</a> over a pool</td><td>the <a href="#giant">giant</a></td></tr>
+      <tr><td><a href="levels.html#level-1">2</a></td><td>the ice palace and the ghost town</td><td><a href="#flitter">flitters</a>, <a href="#platforms">falling platforms and lifts</a>, <a href="#red-raven">red ravens</a>, <a href="#ogre">ogres</a>, <a href="#raven">ravens</a>, <a href="#armour">new armour</a></td><td>the giant</td></tr>
+      <tr><td><a href="levels.html#level-2">3</a></td><td>the caverns and the bridge</td><td><a href="#platforms">sliding platforms</a>, the demon, <a href="#flames">flame spouts</a>, flitters</td><td>the giant</td></tr>
+      <tr><td><a href="levels.html#level-3">4</a></td><td>the passages and the Demon King's castle</td><td><a href="#bat">bats</a>, zombies, six demons, <a href="#statue">spitting statues</a>, a flying monk, new armour</td><td>the <a href="#dragon">dragon</a></td></tr>
+    </tbody>
+  </table>
+  <p>The game counts the levels from 0 (<a href="source.html#3536" title="$3536"><code>level_number</code></a>), and the tables it reads by that number put the first level at the top of the <a href="levels.html">map</a>, the third under it, the fourth under that and the second at the bottom. What appears where comes from three lists per level, of map columns, rows and kinds of thing (<a href="source.html#1E93" title="$1E93"><code>spawn_types_0</code></a> and the rest): as a point in a list scrolls into view, <a href="source.html#1E02" title="$1E02"><code>run_spawn_points</code></a> calls the routine for its kind, which puts up the creature, platform or pickup.</p>
+</section>
+
+<section id="panel">
+  <p class="fig">02 · The panel</p>
+  <h2 class="t">Time, weapon, score and lives</h2>
+  <p>The panel under the play area shows the clock, the weapon held, the score, the top score of the high score table, and one small knight for each spare life. The game starts with five lives (<a href="source.html#087E" title="$087E"><code>new_game</code></a>), so four knights stand in the panel.</p>
+  <p>The clock starts at 2:59 for every life (<a href="source.html#08B0" title="$08B0"><code>start_life</code></a>) and counts down once a second (<a href="source.html#0F28" title="$0F28"><code>tick_timer</code></a>). At 0:00 the knight turns to a skeleton and the life is lost, just as if something had killed him.</p>
+  <p>Scores are kept in hundreds (<a href="source.html#0F88" title="$0F88"><code>add_score</code></a>), so every score ends in 00. Reaching 50,000 points gives <a href="discoveries.html#extra-life">the one extra life</a> of the game.</p>
+</section>
+
+<section id="armour">
+  <p class="fig">03 · Armour</p>
+  <h2 class="t">One hit to lose the armour, two to die</h2>
+  <p>When something harmful touches the knight in armour (<a href="source.html#1129" title="$1129"><code>check_knight_hit</code></a>), he is knocked back and up, and loses the armour: from then on he is drawn in his underwear, with the second set of twenty poses on the <a href="graphics.html#knight">Graphics</a> tab. For 150 frames, three seconds, he flashes and nothing can touch him. A second hit, without armour, kills him (<a href="source.html#2DEC" title="$2DEC"><code>knight_set_block</code></a>).</p>
+  <p>Armour lies ready to be picked up twice in the game, on the second level and on the fourth (<a href="source.html#1FDC" title="$1FDC"><code>spawn_armour</code></a>); touching it puts the armour back on (<a href="source.html#123F" title="$123F"><code>obj_armour_pickup</code></a>). A life lost always starts again in armour (<a href="source.html#289E" title="$289E"><code>reset_knight</code></a>).</p>
+</section>
+
+<section id="weapons">
+  <p class="fig">04 · Weapons</p>
+  <h2 class="t">Five weapons, one in the air at a time</h2>
+  <p>Fire throws the weapon held (<a href="source.html#26C4" title="$26C4"><code>throw_weapon</code></a>). Only one can be in the air, and fire has to be let go before it throws again. Each weapon flies for at most 25 frames, half a second, in its own way (<a href="source.html#269E" title="$269E"><code>weapon_handlers</code></a>):</p>
+  <table class="ft-table">
+    <thead><tr><th>Weapon</th><th>Flight</th><th>Speed</th><th>On a wall</th></tr></thead>
+    <tbody>
+      <tr><td>Lance (to start with)</td><td>straight (<a href="source.html#276B" title="$276B"><code>lance_flight</code></a>)</td><td>6 pixels a frame</td><td>stops in a <a href="graphics.html#weapons">spark</a></td></tr>
+      <tr><td>Torch</td><td>an arc (<a href="source.html#27AC" title="$27AC"><code>torch_flight</code></a>)</td><td>6</td><td>burns on the ground for 30 frames</td></tr>
+      <tr><td>Dagger</td><td>straight, like the lance</td><td>8, the fastest</td><td>stops in a spark</td></tr>
+      <tr><td>Axe</td><td>an arc, spinning (<a href="source.html#280B" title="$280B"><code>axe_flight</code></a>)</td><td>6</td><td>stops in a spark</td></tr>
+      <tr><td>Shield</td><td>straight (<a href="source.html#282A" title="$282A"><code>shield_flight</code></a>)</td><td>6</td><td><a href="discoveries.html#shield">flies on through it</a></td></tr>
+    </tbody>
+  </table>
+  <p>Every weapon but the shield stops at the first thing it hits (<a href="source.html#1085" title="$1085"><code>weapon_hits_object</code></a>). The torch and the axe rise and then fall, gaining a pixel of fall every 8 frames (<a href="source.html#2840" title="$2840"><code>weapon_arc_step</code></a>).</p>
+</section>
+
+<section id="pots">
+  <p class="fig">05 · Pots and bonuses</p>
+  <h2 class="t">What the pots hold</h2>
+  <p>Some creatures carry a pot (<a href="source.html#1014" title="$1014"><code>spawn_carried_pot</code></a>): one zombie in eight as it rises, one flitter in eight, and some flying monks and ghostly knights. When the carrier dies the pot falls to the ground (<a href="source.html#1902" title="$1902"><code>obj_pot</code></a>) and turns into what it holds, drawn at random from <a href="source.html#1995" title="$1995"><code>pot_contents</code></a>:</p>
+  <table class="ft-table">
+    <thead><tr><th>Content</th><th>Chance</th><th>Worth</th></tr></thead>
+    <tbody>
+      <tr><td>a money bag</td><td>2 in 4</td><td>200 points</td></tr>
+      <tr><td>a statuette</td><td>1 in 4</td><td>200 points</td></tr>
+      <tr><td>the next weapon after the one held: lance, torch, dagger, axe, shield, then the lance again</td><td>1 in 4</td><td>the weapon, in place of the one held</td></tr>
+    </tbody>
+  </table>
+  <p>Picking up a weapon is the only way to change weapon (<a href="source.html#16F8" title="$16F8"><code>obj_pickup</code></a>), so a pot that falls with a weapon the knight does not want is best left lying. A few pots and money bags lie on the ground from the start, placed by the spawn lists (<a href="source.html#25CA" title="$25CA"><code>spawn_pot</code></a>, <a href="source.html#25C1" title="$25C1"><code>spawn_money_bag</code></a>).</p>
+</section>
+
+<section id="enemies">
+  <p class="fig">06 · Enemies</p>
+  <h2 class="t">Who is who</h2>
+  <table class="ft-table">
+    <thead><tr><th>Enemy</th><th>What it does</th><th>Hits</th><th>Points</th></tr></thead>
+    <tbody>
+      <tr id="zombie"><td>Zombie</td><td>rises out of the ground, walks while there is ground, and sinks back (<a href="source.html#1C16" title="$1C16"><code>obj_zombie</code></a>)</td><td>1</td><td>100</td></tr>
+      <tr id="raven"><td>Raven</td><td>sits, then flies left, dipping as it flaps (<a href="source.html#1C84" title="$1C84"><code>obj_raven</code></a>)</td><td>1</td><td>100</td></tr>
+      <tr id="plant"><td>Man-eating plant</td><td>opens and spits a ball at the knight every 64 frames (<a href="source.html#1CCA" title="$1CCA"><code>obj_plant</code></a>)</td><td>1</td><td>300</td></tr>
+      <tr id="bobbing-knight"><td>Ghostly knight</td><td>bobs up and down (<a href="source.html#1814" title="$1814"><code>obj_bobbing_knight</code></a>)</td><td>1</td><td>200</td></tr>
+      <tr id="monk"><td>Flying monk</td><td>flies in from the right, drops spears straight down when the knight is below, throws them forward otherwise (<a href="source.html#1737" title="$1737"><code>obj_monk</code></a>)</td><td>1</td><td>200</td></tr>
+      <tr id="flitter"><td>Flitter</td><td>a small winged creature that changes direction at random every 32 frames (<a href="source.html#16B9" title="$16B9"><code>obj_flitter</code></a>)</td><td>1</td><td>200</td></tr>
+      <tr id="red-raven"><td>Red raven</td><td>dives at the knight or flies level toward him (<a href="source.html#163E" title="$163E"><code>obj_red_raven</code></a>)</td><td>1</td><td>200</td></tr>
+      <tr id="bat"><td>Bat</td><td>hangs until disturbed, then flutters down (<a href="source.html#1395" title="$1395"><code>obj_bat</code></a>)</td><td>1</td><td>100</td></tr>
+      <tr id="ogre"><td>Ogre</td><td>paces, steps toward the knight when he is level with it, and throws (<a href="source.html#1533" title="$1533"><code>obj_ogre</code></a>)</td><td>10</td><td>400</td></tr>
+      <tr id="demon"><td>Demon</td><td>flies a set pattern, firing at the knight each time it starts it (<a href="source.html#1999" title="$1999"><code>obj_demon</code></a>)</td><td>4</td><td>400</td></tr>
+      <tr id="statue"><td>Spitting statue</td><td>turns every 128 frames and spits a ball (<a href="source.html#13D3" title="$13D3"><code>obj_statue</code></a>)</td><td>6</td><td>200</td></tr>
+      <tr id="giant"><td>Giant</td><td>guards the end of the first three levels: jumps at the knight and fires at him (<a href="source.html#1A23" title="$1A23"><code>obj_giant</code></a>); beaten, it drops the key</td><td>7</td><td>500</td></tr>
+      <tr id="dragon"><td>Dragon</td><td>ten parts winding round a loop at the end of the last level, its head firing (<a href="source.html#1307" title="$1307"><code>obj_dragon_body</code></a>)</td><td>10</td><td>200 a part, 300 more at the end</td></tr>
+    </tbody>
+  </table>
+  <p id="flames">On the bridge, flame spouts send up flames at regular times (<a href="source.html#1252" title="$1252"><code>obj_flame_spout</code></a>). Shots, spears and balls cannot be destroyed. Enemies that take more than one hit count them in <a href="source.html#3533" title="$3533"><code>boss_hits</code></a>, one count for whichever of them is on screen.</p>
+  <p>Three kinds never run out. While their spawn point is within reach of the screen, a red raven comes every 256 frames, a flitter every 128 and a flying monk every 64, timed from the frame counter (<a href="source.html#2228" title="$2228"><code>spawn_red_raven</code></a>, <a href="source.html#2257" title="$2257"><code>spawn_flitter</code></a>, <a href="source.html#2294" title="$2294"><code>spawn_monk</code></a>).</p>
+  <p>The game never asks the video chip which sprites touch. Every hit is worked out from the objects' positions: the weapon hits anything within 10 pixels across and 12 up or down of it (<a href="source.html#1085" title="$1085"><code>weapon_hits_object</code></a>), and <a href="source.html#1030" title="$1030"><code>knight_touches_object</code></a> tests the knight with a box 12 pixels either side of him, smaller when he crouches.</p>
+</section>
+
+<section id="platforms">
+  <p class="fig">07 · Platforms and ladders</p>
+  <h2 class="t">Things to stand on</h2>
+  <p>Four kinds of platform carry the knight: one that shuttles to and fro over a pool in the forest (<a href="source.html#1891" title="$1891"><code>obj_shuttle_platform</code></a>), the ice palace's platforms that all fall once one is stood on (<a href="source.html#1470" title="$1470"><code>obj_falling_platform</code></a>), the ghost town's lifts that ride up and down (<a href="source.html#14D1" title="$14D1"><code>obj_lift_platform</code></a>), and the caverns' sliding platforms (<a href="source.html#1840" title="$1840"><code>obj_slide_platform</code></a>). Ladders are part of the scenery: a map character marked as ladder in <a href="source.html#2E2A" title="$2E2A"><code>char_attributes</code></a> lets the knight climb, up and down at a pixel a frame (<a href="source.html#2BAA" title="$2BAA"><code>knight_control</code></a>).</p>
+</section>
+
+<section id="restart">
+  <p class="fig">08 · Lives</p>
+  <h2 class="t">Halfway points</h2>
+  <p>A life is lost to a second hit, to the clock reaching 0:00, or to a fall off the bottom of the screen (<a href="source.html#2B4E" title="$2B4E"><code>knight_airborne</code></a>). It starts again at the start of the level, or further on once the knight has passed a halfway point. The halfway points are invisible spawn points (<a href="source.html#1FFB" title="$1FFB"><code>spawn_restart_point</code></a>): when one comes into view, the map position and the knight's height there become where the next life starts. The first level has two, the second two, the third one and the fourth four.</p>
+</section>
+
+<section id="key">
+  <p class="fig">09 · The key</p>
+  <h2 class="t">The gate at the end</h2>
+  <p>The giant, and at the last the dragon, drops a key (<a href="source.html#1B23" title="$1B23"><code>drop_key</code></a>). When the knight touches it, he walks right by himself (<a href="source.html#2C23" title="$2C23"><code>knight_on_foot</code></a>), nothing can hurt him, and once through the gate the next level starts.</p>
+</section>
+
+<section id="ending">
+  <p class="fig">10 · The ending</p>
+  <h2 class="t">Round again</h2>
+  <p>After the fourth level the princess waits on an empty screen, and the knight walks to her under the words WELL DONE YOU HAVE SAVED THE PRINCESS (<a href="source.html#0DA1" title="$0DA1"><code>ending_sequence</code></a>). Then play goes on from the first level (<a href="source.html#0914" title="$0914"><code>check_end_of_life</code></a>), with the score and the lives kept, until the lives run out.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

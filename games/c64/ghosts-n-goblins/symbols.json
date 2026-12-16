@@ -7118,7 +7118,7 @@
   {
    "address": 2662,
    "type": "line",
-   "text": "Name entry: puts the cursor (object 0, block $74, light blue) at $F0,$80, fills the name buffer hiscore_name ($359F-$35A6) with spaces ($66), sets the name length hiscore_name_len ($35A8) to 0, and positions and sorts the objects once."
+   "text": "Name entry: puts the cursor (object 0, block $74, light blue) at $F0,$80, fills the name buffer name_typed ($359F-$35A6) with spaces ($66), sets the name length name_length ($35A8) to 0, and positions and sorts the objects once."
   },
   {
    "address": 2727,
@@ -7133,7 +7133,7 @@
   {
    "address": 2829,
    "type": "line",
-   "text": "The NEW HIGH SCORE screen. It silences the sound (sound_init $3800, with the three effect slots $C08C-$C08E cleared), sets the fine scroll, loads the colours of the title layout (set_level_colours with level 4), prints hiscore_screen_text ($0B88) from screen row 1 ($F432), where $FF starts a new row and $FE ends, then runs the entry loop: music, frame wait, joystick, fire (hiscore_fire), move and sort, until the letter chosen is END ($65)."
+   "text": "The NEW HIGH SCORE screen. It clears the drum slots ($C08C-$C08E) and starts the high score tune (tune_hiscore), sets the fine scroll, loads the colours of the title layout (set_level_colours with level 4), prints hiscore_screen_text ($0B88) from screen row 1 ($F432), where $FF starts a new row and $FE ends, then runs the entry loop: music, frame wait, joystick, fire (hiscore_fire), move and sort, until the letter chosen is END ($65)."
   },
   {
    "address": 2952,
@@ -7143,7 +7143,7 @@
   {
    "address": 3073,
    "type": "line",
-   "text": "Name entry: acts on fire once per press (hiscore_fire_held, $352C, waits for release). It reads the letter under the cursor (hiscore_cell_under_cursor); END ($65) does nothing here (the loop sees it), rub-out ($64) takes the last letter back off hiscore_name and the screen ($F63F), and any other letter is added to hiscore_name and written to the screen at $F63F while fewer than eight are entered."
+   "text": "Name entry: acts on fire once per press (fire_held, $352C, waits for release). It reads the letter under the cursor (hiscore_cell_under_cursor); END ($65) does nothing here (the loop sees it), rub-out ($64) takes the last letter back off name_typed and the screen ($F63F), and any other letter is added to name_typed and written to the screen at $F63F while fewer than eight are entered."
   },
   {
    "address": 3155,
@@ -7243,7 +7243,7 @@
   {
    "address": 3976,
    "type": "line",
-   "text": "Adds A, in BCD hundreds, to the score (score_lo $3599, carry into score_hi $3598) and prints it at $F719-$F71C. When the high byte reaches exactly 5, that is 50,000 points, it adds a life ($359A): the only extra life in the game."
+   "text": "Adds A, in BCD hundreds, to the score (the low byte, $3599, carry into score, $3598) and prints it at $F719-$F71C. When the high byte reaches exactly 5, that is 50,000 points, it adds a life ($359A): the only extra life in the game."
   },
   {
    "address": 4003,
@@ -7343,7 +7343,7 @@
   {
    "address": 4871,
    "type": "line",
-   "text": "Object type 27, a part of the final dragon's body, and the rest of obj_dragon_head. Each part moves round a loop: its timer / 8 indexes the x speeds dragon_dx ($1355) and y speeds dragon_dy ($1375). A part the weapon hits explodes for 200 points, and dragon_part ($3590) counts it; the tenth gives 300 more and drops the key (drop_key). Every part hit moves the next unused object number (dragon_parts_hit, starting at 0) to the hit part's position and explodes that object instead."
+   "text": "Object type 27, a part of the final dragon's body, and the rest of obj_dragon_head. Each part moves round a loop: its timer / 8 indexes the x speeds dragon_dx ($1355) and y speeds dragon_dy ($1375). When the weapon hits a part, the part flies on: the object numbered dragon_part ($3590, from 0) is moved to the hit part's place and turned into a flash (explode_object), so the dragon loses objects 0, 1, 2 and so on in turn, whichever part was hit. Each hit gives 200 points; the tenth gives 300 more and drops the key (drop_key)."
   },
   {
    "address": 4949,
@@ -7523,7 +7523,7 @@
   {
    "address": 7067,
    "type": "line",
-   "text": "Object type 5, a zombie coming out of the ground: blocks $64, $65, $66 (zombie_rise_blocks), one every 8 frames. Then it becomes a walking zombie (type 4): one time in eight (next_random and 7 = 0) it gets a pot (spawn_shot), and it walks right (block $60, pot 16 pixels ahead) when its x is below $AA, else left (block $62, pot 14 pixels ahead)."
+   "text": "Object type 5, a zombie coming out of the ground: blocks $64, $65, $66 (zombie_rise_blocks), one every 8 frames. Then it becomes a walking zombie (type 4): one time in eight (next_random and 7 = 0) it gets a pot (spawn_carried_pot), and it walks right (block $60, pot 16 pixels ahead) when its x is below $AA, else left (block $62, pot 14 pixels ahead)."
   },
   {
    "address": 7186,
@@ -8183,12 +8183,12 @@
   {
    "address": 12153,
    "type": "line",
-   "text": "The vertical counterpart of scroll_or_walk_x for the knight's y move ($3535 plus $3531). The map scrolls up or down when the knight is past y $57 (going up) or below $86 (going down) and map_row ($344C) has not reached the level's top or bottom limit (map_row_top $3588, map_row_bottom $3589); otherwise the knight moves ($34D1). Whole characters move map_row and set redraw_flag ($352D); the rest stays in scroll_fine_y ($344A)."
+   "text": "The vertical counterpart of scroll_or_walk_x for the knight's y move ($3535 plus $3531). The map scrolls up or down when the knight is past y $57 (going up) or below $86 (going down) and map_row ($344C) has not reached the level's top or bottom limit (map_row_top $3588, map_row_bottom $3589); otherwise the knight moves ($34D1). Whole characters move map_row and set screen_moved ($352D); the rest stays in scroll_fine_y ($344A)."
   },
   {
    "address": 12264,
    "type": "line",
-   "text": "Decides whether the knight's horizontal move ($3534 walk speed plus $3530 push) moves the knight or scrolls the map. It scrolls when the knight is at x $AC-$AD, nothing holds the scroll ($358F), and the map is not at its left edge (map_col $344B = 0, moving left) or right edge ($DA, moving right). Otherwise it stops the knight at the screen edges (x below $1E with the high bit clear, or $3C and up with it set) and moves him, setting scroll_dx ($344D) and $352D to 0. When it scrolls, the speed goes into scroll_dx, the knight's own x speed $34C1 is 0, and the fine scroll (scroll_fine_x, $3449) takes the low three bits; whole characters move map_col and set redraw_flag ($352D) for the next copy_map_to_screen."
+   "text": "Decides whether the knight's horizontal move ($3534 walk speed plus $3530 push) moves the knight or scrolls the map. It scrolls when the knight is at x $AC-$AD, nothing holds the scroll ($358F), and the map is not at its left edge (map_col $344B = 0, moving left) or right edge ($DA, moving right). Otherwise it stops the knight at the screen edges (x below $1E with the high bit clear, or $3C and up with it set) and moves him, setting scroll_dx ($344D) and $352D to 0. When it scrolls, the speed goes into scroll_dx, the knight's own x speed $34C1 is 0, and the fine scroll (scroll_fine_x, $3449) takes the low three bits; whole characters move map_col and set screen_moved ($352D) for the next copy_map_to_screen."
   },
   {
    "address": 12411,
@@ -8198,7 +8198,7 @@
   {
    "address": 12441,
    "type": "line",
-   "text": "Moves every object by its speed less the scroll. The knight (object 15) gets his own speeds, $34C1 into x ($3461) with the x high bit ($3481) flipped when the add crosses $80, and $34D1 into y ($3471). Every other active object (14 to 0) gets x += obj_dx ($34B2) - scroll_dx ($344D), with the same flip of obj_xmsb ($3472), and y += obj_dy ($34C2) - scroll_dy ($344E). An object therefore stays still on the map while the screen scrolls past it."
+   "text": "Moves every object by its speed less the scroll. The knight (object 15) gets his own speeds, $34C1 into x ($3461) with the x high bit ($3481) flipped when the add crosses $80, and $34D1 into y ($3471). Every other active object (14 to 0) gets x += obj_dx ($34B2) - scroll_dx ($344D), with the same flip of obj_x_msb ($3472), and y += obj_dy ($34C2) - scroll_dy ($344E). An object therefore stays still on the map while the screen scrolls past it."
   },
   {
    "address": 12538,
@@ -8208,12 +8208,12 @@
   {
    "address": 12561,
    "type": "line",
-   "text": "Seeds the random number generator: random_seed ($3450) from the raster line $D012, $3451 from twice that, retrying while the doubled value is 0."
+   "text": "Seeds the random number generator: random ($3450) from the raster line $D012, $3451 from twice that, retrying while the doubled value is 0."
   },
   {
    "address": 12574,
    "type": "line",
-   "text": "Sorts the sixteen object numbers in sort_order ($4B-$5A) by obj_y ($3462), top first, with alternating forward and backward bubble passes until a pass swaps nothing ($D7 counts the swaps). It then copies the x high bits of the first eight sorted objects into obj_xmsb_bits ($34F2), each masked to the bit of the hardware sprite it will get (bit_masks, sprite 7 for the first, down to sprite 0), for irq_sprites_more."
+   "text": "Sorts the sixteen object numbers in sort_order ($4B-$5A) by obj_y ($3462), top first, with alternating forward and backward bubble passes until a pass swaps nothing ($D7 counts the swaps). It then copies the x high bits of the first eight sorted objects into obj_msb_bit ($34F2), each masked to the bit of the hardware sprite it will get (bit_masks, sprite 7 for the first, down to sprite 0), for irq_sprites_more."
   },
   {
    "address": 12691,
@@ -8248,17 +8248,17 @@
   {
    "address": 12867,
    "type": "line",
-   "text": "Raster handler at line $CE, the status panel. It turns the invalid mode back off, and every 16th frame (frame_counter and 15 = 0) swaps the eight bytes at $FFE0 with the eight at $FFE8. It then places sprites 1-4 at y $D9, x $1E, $37, $50 and $69, light blue, with block $FE (blank), and sets the first lives-1 of sprites 0-4 to block $40, the knight icon (lives in $359A), so the panel shows one knight per spare life. Sprite 0 is then moved to $AA,$D7 under WEAPON and given the weapon's block and colour from weapon_sprite_blocks ($26B8) and weapon_colours ($26AC), indexed by weapon ($3528). Chains irq_play_top at line $2F."
+   "text": "Raster handler at line $CE, the status panel. It turns the invalid mode back off, and every 16th frame (frame_counter and 15 = 0) swaps the eight bytes at $FFE0 with the eight at $FFE8. It then places sprites 1-4 at y $D9, x $1E, $37, $50 and $69, light blue, with block $FE (blank), and sets the first lives-1 of sprites 0-4 to block $40, the knight icon (lives in $359A), so the panel shows one knight per spare life. Sprite 0 is then moved to $AA,$D7 under WEAPON and given the weapon's block and colour from weapon_blocks ($26B8) and weapon_colours ($26AC), indexed by weapon ($3528). Chains irq_play_top at line $2F."
   },
   {
    "address": 13054,
    "type": "line",
-   "text": "Raster handler at line $2F, the top of the play area. It sets the fine scroll from scroll_fine_y ($344A, eor'd into $D011) and scroll_fine_x ($3449, eor 7, or'd into $D016), selects the level's character set from charset_now ($359E), and writes the first eight objects in sort_order ($4B-$52) to the eight sprites: y from obj_y ($3462), x from obj_x ($3452), block from obj_block ($3492), colour from obj_colour ($3482) and the x high bit from obj_xmsb ($3472) through bit_masks ($3436). It then aims the next interrupt five lines above the ninth object's y (sort_order+8, $53) and chains irq_sprites_more: the sprite multiplexer."
+   "text": "Raster handler at line $2F, the top of the play area. It sets the fine scroll from scroll_fine_y ($344A, eor'd into $D011) and scroll_fine_x ($3449, eor 7, or'd into $D016), selects the level's character set from charset_now ($359E), and writes the first eight objects in sort_order ($4B-$52) to the eight sprites: y from obj_y ($3462), x from obj_x ($3452), block from obj_block ($3492), colour from obj_colour ($3482) and the x high bit from obj_x_msb ($3472) through bit_masks ($3436). It then aims the next interrupt five lines above the ninth object's y (sort_order+8, $53) and chains irq_sprites_more: the sprite multiplexer."
   },
   {
    "address": 13218,
    "type": "line",
-   "text": "The sprite multiplexer's reuse handler. Each call takes the next object in sort_order (index in $06) and, if obj_active ($34A2) is set, moves the hardware sprite counted down in $08 (7 to 0) onto it: y, x, block, colour and the x high bit, cleared with bit_masks_clear ($343E) and set from obj_xmsb_bits ($34F2). It repeats at once while the next object's y is equal or within 8 lines, else sets the raster five lines above the next object and returns. When the sprites or the objects run out it chains irq_panel_blank at line $C5."
+   "text": "The sprite multiplexer's reuse handler. Each call takes the next object in sort_order (index in $06) and, if obj_type ($34A2) is set, moves the hardware sprite counted down in $08 (7 to 0) onto it: y, x, block, colour and the x high bit, cleared with bit_masks_clear ($343E) and set from obj_msb_bit ($34F2). It repeats at once while the next object's y is equal or within 8 lines, else sets the raster five lines above the next object and returns. When the sprites or the objects run out it chains irq_panel_blank at line $C5."
   },
   {
    "address": 13366,
@@ -8468,7 +8468,7 @@
   {
    "address": 13505,
    "type": "line",
-   "text": "Object 15's x speed, cleared at each life's start; the knight moves by knight_dx ($3534) instead."
+   "text": "The knight's x move this frame, which move_objects adds to his x: scroll_or_walk_x sets it from knight_dx and the platform push when the screen does not scroll, and reset_knight clears it."
   },
   {
    "address": 13506,
@@ -8483,7 +8483,7 @@
   {
    "address": 13521,
    "type": "line",
-   "text": "Object 15's y speed, cleared at each life's start; the knight moves by knight_dy ($3535) instead."
+   "text": "The knight's y move this frame, which move_objects adds to his y: scroll_or_climb_y sets it from knight_dy when the screen does not scroll, and reset_knight clears it."
   },
   {
    "address": 13522,
