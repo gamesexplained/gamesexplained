@@ -122,8 +122,8 @@
 //   a game that keeps tables in the stack page names the part its stack does not reach).
 //   ignore: addresses and ranges left out, for a race shown, not guessed (the skill).
 // - chips: which chips are compared too: 'colour' (the default, colour RAM), 'vic' (the registers
-//   as written, $D000-$D02E, the raster compare and the enable bits), 'sid' (as written) and 'cia' (CIA 1's port
-//   A and the two directions).
+//   as written, $D000-$D02E, the raster compare and the enable bits), 'sid' (as written) and 'cia'
+//   (CIA 1's ports A and B and their directions).
 // - timing(stretch): called for every stretch between two checkpoints, or a checkpoint and a
 //   wait's exit, with { pass, from, to, wait, cycles, irqs, irqCycles, calls, polls, estimate }:
 //   the game's cycles from one to the other with its interrupts' taken out (irqCycles, irqs); how
@@ -324,7 +324,7 @@ function differ(R, g, M, p, runs, chips) {
     } else if (chip === 'sid') {
       for (let r = 0; r < 0x20; r++) if (g.sidw[r] !== p.sidw[r]) add(0xD400 + r, g.sidw[r], p.sidw[r], chip);
     } else {
-      for (const [k, a] of [['pra', 0xDC00], ['ddra', 0xDC02], ['ddrb', 0xDC03]]) if (g[k] !== p[k]) add(a, g[k], p[k], chip);
+      for (const [k, a] of [['pra', 0xDC00], ['prb', 0xDC01], ['ddra', 0xDC02], ['ddrb', 0xDC03]]) if (g[k] !== p[k]) add(a, g[k], p[k], chip);
     }
   }
   return count ? { count, bytes } : null;
@@ -375,7 +375,7 @@ function asWritten(c, a) {
   if (a < 0xD800) return c.sidw[a & 0x1F];
   if (a < 0xDC00) return c.colour[a - 0xD800];
   const r = a & 15;
-  if (a < 0xDD00) return r === 0 ? c.pra : r === 2 ? c.ddra : c.ddrb;
+  if (a < 0xDD00) return r === 0 ? c.pra : r === 1 ? c.prb : r === 2 ? c.ddra : c.ddrb;
   return r === 0 ? c.pra2 : c.ddra2;
 }
 
@@ -421,7 +421,7 @@ class Lockstep {
     c.vic.set(m.vic); c.colour.set(m.colour); c.sidw.set(m.sidw);
     c.sidBus.chip(m.sidChip); c.sidBus.load(m.sidBus.save());
     c.sidOsc.chip(m.sidChip); c.sidOsc.load(m.sidOsc.save());
-    for (const k of ['cmp', 'latch', 'enable', 'pra', 'ddra', 'ddrb', 'pra2', 'ddra2']) c[k] = m[k];
+    for (const k of ['cmp', 'latch', 'enable', 'pra', 'ddra', 'ddrb', 'prb', 'pra2', 'ddra2']) c[k] = m[k];
     if (m.cia) c.cia = JSON.parse(JSON.stringify(m.cia));   // CIA 2's port and the timers' latches; they never count here
     this.irqBytes = new Set((o.irqBytes || []).map(a => a & 0xFFFF));
     this.ib = { live: new Map(), list: null, used: new Map() };   // the stretch's reads of them
@@ -1004,7 +1004,7 @@ class Lockstep {
       if (chip === 'colour') p.colour.set(g.colour);
       else if (chip === 'vic') { p.vic.set(g.vic); p.cmp = g.cmp; p.enable = g.enable; }
       else if (chip === 'sid') { p.sidw.set(g.sidw); p.sidBus.load(g.sidBus.save()); p.sidOsc.load(g.sidOsc.save()); }
-      else { p.pra = g.pra; p.ddra = g.ddra; p.ddrb = g.ddrb; }
+      else { p.pra = g.pra; p.prb = g.prb; p.ddra = g.ddra; p.ddrb = g.ddrb; }
     }
   }
 
