@@ -1,0 +1,184 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawkeye: graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.plate{margin:0 0 22px}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-two .plate{margin:0;padding:12px}
+.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ft-scroll{overflow:auto;max-height:80vh;border-radius:6px;background:#222}
+.ft-scroll canvas{image-rendering:pixelated;display:block}
+.ft-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:10px 0 0;color:var(--ink-soft)}
+.ft-key span{display:inline-flex;align-items:center;gap:6px}
+.ft-key b{display:inline-block;min-width:22px;text-align:center;font:700 12px/18px var(--fm);border-radius:4px;color:#fff;padding:0 4px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two{grid-template-columns:1fr}}
+.gx-grid{display:flex;flex-wrap:wrap;gap:10px}
+.gx-cell{display:flex;flex-direction:column;align-items:center;font:12px/1.3 var(--fm);color:var(--ink-soft)}
+.gx-cell canvas{background:#2e2c9b;border-radius:4px;image-rendering:pixelated}
+.gx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.gx-tabs button{font:inherit;font-size:14px;padding:3px 10px}
+.gx-tabs button[aria-pressed="true"]{font-weight:700;outline:2px solid var(--ink)}
+.mix{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px;font-size:15px}
+.mix select{font:inherit;margin-left:6px}
+.mix button{font:inherit;padding:4px 12px}
+.mix-player [data-tune]{display:none}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Thalamus</p>
+  <h1>Graphics</h1>
+  <p class="sub">Every sprite shape the game draws its moving things with: Hawkeye's frames, both ways round, each level's creatures, the monster show's cast, and the cyborg of the ending.</p>
+</header>
+<main class="wrap" data-part="resident">
+
+<section id="hawkeye">
+  <p class="fig">01 · Hawkeye</p>
+  <h2 class="t">Hawkeye's 32 frames</h2>
+  <p class="lede">Hawkeye is two sprites, a top half and a bottom half, and each half shows one of 32 shapes. The disk holds them facing left only; the right-facing set is made when a level loads.</p>
+  <div class="plate">
+    <div class="gx-tabs" role="group" aria-label="Facing"><button type="button" data-face="0" aria-pressed="true">Facing left, as stored</button><button type="button" data-face="1" aria-pressed="false">Facing right, as mirrored</button></div>
+    <div class="gx-grid" id="gxPlayer"></div>
+    <p class="cap">The 32 shapes of <a href="source-resident.html#3800"><code>player_shapes</code></a>, numbered as <a href="source-resident.html#1C52"><code>player_shape_copy</code></a> numbers them, drawn in the play area's colours: the first shared colour black, the second light grey, and Hawkeye's own orange (<a href="source-resident.html#12BE"><code>$12BE</code></a>). The backdrop is not the game's. The right-facing set is the left-facing one put through the game's mirroring, ported to the page and checked against the game's own routine.</p></div>
+  <p>The game never draws from <a href="source-resident.html#3800"><code>player_shapes</code></a> directly. Each frame <a href="source-resident.html#1C52"><code>player_shape_copy</code></a> copies the one shape it needs into sprite block 0 (and, entered at <a href="source-resident.html#1C55"><code>player_shape_copy_x</code></a>, block 1) of the play area's video bank, so Hawkeye's two sprite pointers never change. A frame number picks the shape: its low two bits pick the quarter of a page and the rest the page above <code>$3800</code>, and a Hawkeye facing right has <code>$20</code> added, which moves the copy's source to <code>$4000</code>.</p>
+  <p>That second set is made by <a href="source-resident.html#6886"><code>player_mirror_shapes</code></a> whenever a level loads. It copies the eight pages to <code>$4000</code> and turns each shape round with <a href="source-resident.html#68D1"><code>sprite_mirror</code></a>, which swaps the first and third byte of every row and reverses the four two-bit pixels in each byte (<a href="source-resident.html#6903"><code>mirror_pixels</code></a>). It has to be made again each time because the title screen and the bonus room write their own data over the same memory.</p>
+  <p>The run is a cycle of frame numbers in <a href="source-resident.html#2A3B"><code>player_frames</code></a>, 0 up to 7 and back down to 1; the numbers after it pick the other poses.</p>
+</section>
+
+<section id="levels">
+  <p class="fig">02 · The levels' creatures</p>
+  <h2 class="t">A new cast on every level</h2>
+  <p class="lede">Each level file brings its own sprite shapes, up to 96 of them, into video bank 3 at <code>$C800</code>-<code>$DFFF</code>, over the shapes of the level before.</p>
+  <div class="plate">
+    <div class="gx-tabs" id="gxLevelTabs" role="group" aria-label="Level"></div>
+    <div class="gx-grid" id="gxLevel"></div>
+    <p class="cap" id="gxLevelCap">Every shape of the chosen level that is not empty, as the level's listing holds it once loaded, labelled with the sprite pointer that shows it. A shape marked "mirrored" was turned round as the level loaded. Drawn with the play area's shared colours, black and light grey, and white for each creature's own colour, which the game takes from the creature's record.</p></div>
+  <p>Some creatures are stored facing the other way. Twelve bytes in each level, <a href="source-level-01.html#9DDC"><code>mirror_masks</code></a>, hold one bit for each of the 96 shapes, and <a href="source-resident.html#66BB"><code>level_unpack</code></a> mirrors every shape whose bit is set with the same <a href="source-resident.html#68D1"><code>sprite_mirror</code></a> that turns Hawkeye round. A creature is up to six sprites, which <a href="source-resident.html#2FA9"><code>enemy_sprites_place</code></a> sets out at the offsets its record gives, so many shapes are only a part of one.</p>
+  <p>Levels 7 to 12 and the secret level have shapes of their own, unlike their music. In the secret level only Hawkeye's two sprites are multicolour (<a href="source-resident.html#1F3C"><code>$1F3C</code></a>), so its creatures are shown in one colour at full resolution, and they are drawn that way here.</p>
+</section>
+
+<section id="show">
+  <p class="fig">03 · The monster show</p>
+  <h2 class="t">The monster show's cast</h2>
+  <p class="lede">The monster show on side 1 carries its own shapes for its eight acts, in video bank 1.</p>
+  <div class="plate">
+    <div class="gx-tabs" id="gxShowTabs" role="group" aria-label="Creature"></div>
+    <div class="gx-grid" id="gxShow"></div>
+    <p class="cap">Each act's shapes from the monster show's listing, from <a href="source-monsters.html#6800"><code>wings_shapes</code></a> to <a href="source-monsters.html#4880"><code>claws_shapes</code></a>, labelled with their pointers. Drawn in black, light grey, and white; the show gives each act colours of its own. THE BATS's first shape, <code>$D5</code>, is never shown.</p></div>
+</section>
+
+<section id="ending">
+  <p class="fig">04 · The ending</p>
+  <h2 class="t">The cyborg on the pedestal</h2>
+  <p class="lede">The ending builds a large figure out of all eight sprites and strikes it with lightning.</p>
+  <div class="plate">
+    <div class="gx-grid" id="gxEnd"></div>
+    <p class="cap">The figure's 32 shapes, <a href="source-ending.html#C800"><code>end_figure_shapes</code></a> (pointers <code>$20</code>-<code>$3F</code>), and the lightning's 16, <a href="source-ending.html#D000"><code>end_bolt_shapes</code></a> (<code>$40</code>-<code>$4F</code>), drawn in the flesh colours the figure ends on: brown, light red, and orange.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+function hkMirror(src) {
+  // sprite_mirror ($68D1) with mirror_pixels ($6903): a 64-byte multicolour shape turned round
+  // left to right. Each row's first and third bytes trade places and the four two-bit pixels of
+  // every byte are reversed; the 64th byte is left as it is.
+  const out = Uint8Array.from(src);
+  const rev = b => ((b << 6) | (b >> 6) | ((b >> 2) & 0x0C) | ((b << 2) & 0x30)) & 0xFF;
+  for (let r = 0; r < 21; r++) { const a = src[r * 3], b = src[r * 3 + 1], c = src[r * 3 + 2];
+    out[r * 3] = rev(c); out[r * 3 + 1] = rev(b); out[r * 3 + 2] = rev(a); }
+  return out;
+}
+// end of hkMirror
+const HK_LEVEL_NAMES = ['Orange Gold', 'Waterfalls', 'The Moon', 'Blue Monday', 'The Forest', 'Goldrush', 'The Temple', 'The City', 'Waterpipes', 'The Castle', 'Home Planet', 'Victory'];
+const HK_SHOW = [['WINGS', 0x6800, 0xA0, 4], ['STRANGLERS', 0x73C0, 0xCF, 6], ['THE BATS', 0x7540, 0xD5, 6], ['THE CRUSHER', 0x5000, 0x40, 16],
+  ['STALKER', 0x6A00, 0xA8, 14], ['LEAP AND ROLL', 0x7040, 0xC1, 14], ['STAMPEDE', 0x76C0, 0xDB, 30], ['CLAWS', 0x4880, 0x22, 30]];
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined') { for (const id of ['gxPlayer', 'gxLevel', 'gxShow', 'gxEnd']) $(id).textContent = 'This needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const P = C64.PAL, S = 3;
+  const hx = (v, n) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
+  function cell(root, data, label, own, mc1, mc2, hires) {
+    const d = document.createElement('div'); d.className = 'gx-cell';
+    const c = document.createElement('canvas'); const ctx = C64.canvas(c, 24 * S + 8, 21 * S + 8);
+    if (hires) C64.drawSprite(ctx, data, 4, 4, S, P[own]); else C64.drawSpriteMC(ctx, data, 4, 4, S, P[own], P[mc1], P[mc2]);
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Sprite shape ' + label);
+    const t = document.createElement('span'); t.textContent = label;
+    d.append(c, t); root.append(d);
+  }
+  const empty = b => b.slice(0, 63).every(x => x === 0);
+  C64.load('parts/resident/listing.json').then(R => {
+    const draw = face => { const g = $('gxPlayer'); g.textContent = '';
+      for (let f = 0; f < 32; f++) { const a = 0x3800 + f * 64, b = R.ram.slice(a, a + 64);
+        cell(g, face ? hkMirror(b) : b, 'frame ' + (face ? f + 32 : f), 8, 0, 15); } };
+    draw(0);
+    document.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-face]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); draw(+b.dataset.face); }));
+  });
+  const parts = HK_LEVEL_NAMES.map((n, i) => ['level-' + String(i + 1).padStart(2, '0'), (i + 1) + ': ' + n]).concat([['secret', 'Secret level']]);
+  const cache = {};
+  function level(i) {
+    const [id, name] = parts[i];
+    [...$('gxLevelTabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    (cache[id] = cache[id] || C64.load('parts/' + id + '/listing.json')).then(L => {
+      const g = $('gxLevel'); g.textContent = ''; let n = 0;
+      for (let k = 0; k < 96; k++) { const a = 0xC800 + k * 64, b = L.ram.slice(a, a + 64); if (empty(b)) continue;
+        const m = L.ram[0x9DDC + (k >> 3)] & (0x80 >> (k & 7));
+        cell(g, b, hx(0x20 + k, 2) + (m ? ' mirrored' : ''), 1, 0, 15, id === 'secret'); n++; }
+      g.setAttribute('aria-label', name + ': ' + n + ' shapes');
+    });
+  }
+  parts.forEach(([id, name], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.addEventListener('click', () => level(i)); $('gxLevelTabs').append(b); });
+  level(0);
+  C64.load('parts/monsters/listing.json').then(M => {
+    const show = i => { const [name, at, ptr, n] = HK_SHOW[i], g = $('gxShow'); g.textContent = '';
+      [...$('gxShowTabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+      for (let k = 0; k < n; k++) cell(g, M.ram.slice(at + k * 64, at + k * 64 + 64), hx(ptr + k, 2), 1, 0, 15); };
+    HK_SHOW.forEach(([name], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.addEventListener('click', () => show(i)); $('gxShowTabs').append(b); });
+    show(0);
+  });
+  C64.load('parts/ending/listing.json').then(E => {
+    const g = $('gxEnd');
+    for (let k = 0; k < 48; k++) { const a = 0xC800 + k * 64; cell(g, E.ram.slice(a, a + 64), hx(0x20 + k, 2), 8, 9, 10); }
+  });
+})();
+</script>
