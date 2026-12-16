@@ -58,7 +58,7 @@ There is no interrupt.
   the time and sleeps again.
 - **A game:** the chip never sleeps. game_loop ($0280) reads left and
   right, waits a fixed time (pass_wait), counts the pass and keeps time.
-  When the passes reach the period ($00, $01) a step runs (step, $0257):
+  When the passes reach the period ($00, $01) a step runs (game_step, $0257):
   the pans go down, the click, the cat may change, and one column's food
   moves (col_step, $0580), in the order column 1, 3, 2, 4. Game A passes
   over column 4.
