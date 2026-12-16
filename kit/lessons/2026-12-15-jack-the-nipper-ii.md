@@ -1,4 +1,4 @@
-## next · 2026-12-15 · Jack the Nipper II: In Coconut Capers (Commodore 64) · air with Claude
+## 0.0.390 · 2026-12-15 · Jack the Nipper II: In Coconut Capers (Commodore 64) · air with Claude
 
 - Input given between two frame advances always lands at the same point
   of the frame, because a frame advance stops on the same raster line
