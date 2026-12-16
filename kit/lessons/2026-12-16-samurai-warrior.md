@@ -1,4 +1,4 @@
-## next · 2026-12-16 · Samurai Warrior (Commodore 64) · air with Claude
+## 0.0.392 · 2026-12-16 · Samurai Warrior (Commodore 64) · air with Claude
 
 - To make a game routine run in a test (an event given, a counter
   printed), stop the machine at a pass of the main loop, save the
