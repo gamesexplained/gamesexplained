@@ -267,7 +267,7 @@
       if(fig&&(!e.h2||fig.compareDocumentPosition(e.h2)&Node.DOCUMENT_POSITION_FOLLOWING)){
         var f=bare(fig), m=/^(\d+)\s*[·:.–—-]\s*(.*)$/.exec(f); num=m?m[1]:''; label=m?m[2]:f;
       }
-      var head=(e.h2?bare(e.h2):'')||label, p=/^(bug|secret|music|sound)\s*:\s*/i.exec(head);
+      var head=(e.h2?bare(e.h2):'')||label, p=/^(bug|secret|music|sound)\s*(?::\s*|$)/i.exec(head);
       if(p){ tag=p[1].toLowerCase(); head=head.slice(p[0].length); head=head.charAt(0).toUpperCase()+head.slice(1); }
       return {num:num,label:label,head:head,tag:tag};
     }
@@ -276,7 +276,7 @@
       links.forEach(function(a){ have[decodeURIComponent(a.hash.slice(1))]=a.parentNode; });
       outline().forEach(function(e){
         if(e.el.id&&have[e.el.id]){ prev=have[e.el.id]; return; }
-        var d=entry(e); if(!d.head) return;
+        var d=entry(e); if(!d.head&&!d.tag) return;
         if(!e.el.id){ var base=slug(d.label||d.head)||'section', id=base, n=2; while(document.getElementById(id)) id=base+'-'+n++; e.el.id=id; }
         var li=document.createElement('li'), a=document.createElement('a'), num=document.createElement('span'), h=document.createElement('span');
         a.href='#'+e.el.id; num.className='n'; num.textContent=d.num; h.className='h';

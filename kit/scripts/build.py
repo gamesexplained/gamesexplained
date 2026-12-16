@@ -1111,10 +1111,11 @@ def section_tag(label, heading):
     """(tag, heading) as the margin list shows a section.
 
     A tag comes only from the heading's own prefix, "Bug:", "Secret:", "Music:" or "Sound:",
-    which the list shows as a tag in front of the rest of the heading. Nothing is guessed from
-    the label or the wording: the page's author decides.
+    which the list shows as a tag in front of the rest of the heading, or from a heading that is
+    the word alone ("Music"), shown as the tag alone. Nothing is guessed from the label or the
+    wording: the page's author decides.
     """
-    m = re.match(r"(bug|secret|music|sound)\s*:\s*", heading, re.I)
+    m = re.match(r"(bug|secret|music|sound)\s*(?::\s*|$)", heading, re.I)
     if m:
         rest = heading[m.end():]
         return m.group(1).lower(), rest[:1].upper() + rest[1:]
