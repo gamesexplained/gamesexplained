@@ -18447,12 +18447,12 @@
   {
    "address": 31548,
    "type": "line",
-   "text": "Clears each voice's step counters and the pattern positions, then stores A in $7B99 (the play state: 0 off, 1 playing, 2 ended)."
+   "text": "Clears each voice's step counters and the pattern positions, then stores A in $7B99 (the play state: 0 playing, 1 start on the next call of music_play, 2 ended)."
   },
   {
    "address": 31578,
    "type": "line",
-   "text": "Starts tune X: sets the play state $7B99 to 1, copies the tune's six track pointers from $83FC (indexed by X) into the driver, sets the speed from $83F5, resets the voices, and silences the SID by setting each voice's frequency and clearing the filter and volume."
+   "text": "Starts tune X: sets the play state $7B99 to 1 (start on the next call of music_play), copies the tune's six track pointers from $83FC (indexed by X) into the driver, sets the speed from $83F5, resets the voices, and silences the SID by setting each voice's frequency and clearing the filter and volume."
   },
   {
    "address": 31595,
@@ -18462,7 +18462,7 @@
   {
    "address": 31640,
    "type": "line",
-   "text": "The music driver, called once a frame from the interrupt while the play state $7B99 is 1. It counts the tune's speed down in $9116, and on each step reads every voice's track (track bytes at $8FC5, from the pointers at $8403/$8406): $FE ends the tune (state 2), $FF starts the track again, $80 and up set the voice's transpose ($90F9), $60-$7F the instrument offset ($9139), $40-$5F a repeat count ($9118), and below $40 a pattern number (pointers at $8409). In the pattern (read through $FD/$FE by music_next_byte), bytes with the top bits $F0 set the filter resonance, $E0 a slide, $C0 the instrument, $70 a value from $8580/$8589, and $80 the note length; other bytes are notes, transposed and looked up in the frequency table at $8337/$8396. Between steps it runs each voice's effects from its instrument (eight bytes at $860C): attack, sustain, pulse width and its sweep, arpeggio from $8596, vibrato and the filter sweep ($D416-$D418), then writes the voice at music_write_voice."
+   "text": "The music driver, called once a frame from the interrupt. Its first instruction loads the play state $7B99: 0 plays a step, 1 resets the voices and sets 0 (a tune starts one frame after music_start), and 2 (ended) returns. While playing it counts the tune's speed down in $9116, and on each step reads every voice's track (bytes at $8FC5): $FE ends the tune (state 2), $FF starts the track again, $80 and up set the voice's transpose ($90F9), $60-$7F the instrument offset ($9139), $40-$5F a repeat count ($9118), and below $40 a pattern number (pointers at $8409). In the pattern, bytes with the top bits $F0 set the filter resonance, $E0 a slide, $C0 the instrument, $70 a value from $8580/$8589, and $80 the note length; other bytes are notes, transposed and looked up in the frequency table at $8337/$8396. Between steps it runs each voice's effects from its instrument (eight bytes at $860C): envelope, pulse sweep, arpeggio ($8596), vibrato and filter sweep, then writes the voice at music_write_voice."
   },
   {
    "address": 31641,
