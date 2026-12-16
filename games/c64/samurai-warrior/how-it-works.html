@@ -53,6 +53,8 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
 .sw-frame{display:block;width:100%;max-width:700px;height:auto;border-radius:4px}
 .sw-two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .sw-two h3{font-size:16px;margin:0 0 8px}
+.sw-two>div{min-width:0}
+.sw-two select{min-width:0;max-width:100%}
 @media (max-width:760px){:root{--gx:20px;--h1:34px;--pp:16px} .sw-two{grid-template-columns:1fr}}
 </style>
 <!-- tabs -->
@@ -68,10 +70,11 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
   <h2 class="t">Music: two finished tunes that the game never plays</h2>
   <p class="lede">The music driver has six slots for tunes, and slot 5 is empty. The game asks for only three of the five tunes: one for the title and the road, one for a fight and one for Usagi's death. Tunes 2 and 3 are complete, with all three voices, but the game never asks for them.</p>
   <div class="plate"><div id="sw-music"></div>
-    <p class="cap">The player runs the game's own driver, <code>music_play</code>, once a frame on the listing's bytes. It asks for each tune through <code>tune_start</code>, as the game does. Under each voice is the track it plays and the track's priority.</p>
+    <p class="cap">The player runs the game's own driver, <code>music_play</code>, once a frame on the listing's bytes. It asks for each tune through <code>tune_start</code>, as the game does. Under each voice is the tune it plays, the track and the track's priority.</p>
   </div>
   <p>The start-up asks for tune 1, and so does Usagi's script at the start of each area and each time he puts his sword away. Drawing the sword asks for tune 6, the fight. A death asks for tune 4, and the end of the game asks for it again before the high-score table. Every request goes through <code>tune_start</code>, which hands the number to the driver. The game's code gives it 1 and 4, and the figures' scripts give it 1, 4, 6 and the numbers of the sound effects. Neither ever gives it 2 or 3.</p>
   <p>Tune 2 plays for 77 seconds before it repeats. Tune 3 plays for 46 seconds and then repeats its last 31 seconds. The empty slot, tune 5, has three tracks with no notes and the highest priority of all. A request for it would take all three voices and stop them, which would silence the music. The game never asks for it either.</p>
+  <p>Each instrument can bend its pulse width, pitch or filter with a modulator, a wave of its own: a triangle, a square, or a ramp up or down. The driver also reads two more modulators from the sound chip itself, the output of voice 3's oscillator and its envelope (<code>modulators_step</code>). No instrument in any tune or effect uses these two.</p>
 </section>
 
 <section id="sound">
@@ -79,7 +82,7 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
   <h2 class="t">Sound: while the road's tune plays, most sounds have no voice</h2>
   <p class="lede">The sound chip has three voices, and the road's tune uses all three. A sound effect takes a voice only from a track whose priority is the same as its own or lower. The road's tune has priority 4, and nine of the ten effects have 3 or less. So while Usagi walks with his sword away, a throwing star, a blow from a staff or a step into a stream makes no sound.</p>
   <div class="plate"><div id="sw-sound"></div>
-    <p class="cap">The same driver plays each sound effect alone, and then three short scenes that ask for tunes and effects in the order the game asks for them. In the scenes, watch the track numbers under the voices. An effect that does not get a voice does not show there.</p>
+    <p class="cap">The same driver plays each sound effect alone, and then three short scenes that ask for tunes and effects in the order the game asks for them. Under each voice is the tune or effect it plays, with its track and the track's priority. In the scenes, an effect that does not get a voice does not show there.</p>
   </div>
   <p>The one effect with a higher priority is the sword being drawn, at 5. It takes two voices from the road's tune. Six frames later, Usagi's script asks for the fight tune, which has priority 4 and needs one voice, so it takes the third. When the sound of the draw ends, two voices are free for the sounds of the fight: the cuts, the blows and the clash of blades. When Usagi puts his sword away, his script asks for the road's tune again, and the tune takes all three voices back.</p>
   <p>The driver picks a voice for each track of a request in <code>voice_pick</code>: the voice whose track has the lowest priority (<code>voice_priority</code>), among those not already given a track that frame. Each track's priority is in <code>track_priorities</code>.</p>
@@ -92,25 +95,44 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
   <div class="plate"><div class="sw-scroll"><table class="sw-t" id="sw-karma"><thead><tr><th></th><th>Who</th><th>When</th><th>Karma</th><th>In the script</th></tr></thead><tbody></tbody></table></div>
     <p class="cap">Each row is one <code>cmd_karma_up</code> or <code>cmd_karma_down</code> in the figures' scripts, with the amount it carries. The picture is the figure's first pose, drawn from its frames in its own colour.</p>
   </div>
-  <p>Most of what karma rewards is good manners. A bow scores 1, once for each peasant. A ryo given to a peasant scores 10, and a ryo given to a monk scores 20. Killing ninja, samurai and guards scores 10 each, and the demon 20. Cutting a peasant, a monk or the innkeeper costs 10 to 20. Drawing the sword near a samurai or a guard costs 3 and starts a fight. The biggest gain in the game is saving the child at the end of area 16, for 50.</p>
-  <p>Karma that falls to zero ends the game. <code>cmd_karma_down</code> then gives Usagi the event of his shame, and he atones for it. The Discoveries tab has one way that this fails (<a href="discoveries.html#stream">Discoveries</a>).</p>
+  <p>Most of what karma rewards is good manners. A bow scores 1, once for each peasant. A ryo given to a peasant scores 10, and a ryo given to a monk scores 20. Killing ninja, samurai and guards scores 10 each, and the demon 20. Cutting a peasant, a monk or the innkeeper costs 10 to 20. Drawing the sword with a samurai or a guard on the screen costs 3 and starts a fight, because every figure on the screen hears the sword come out (section 04). Each ryo that flies back to Usagi from a figure he has cut costs him 1. The biggest gain in the game is saving the child at the end of area 16, for 50.</p>
+  <p>Karma that falls to zero ends the game. <code>cmd_karma_down</code> then gives Usagi the event of his shame, and he atones for it. The Discoveries tab has two places where this fails: a stream (<a href="discoveries.html#stream">Discoveries</a>) and the child at the end (<a href="discoveries.html#child">Discoveries</a>).</p>
   <div class="plate">
     <div class="sw-row"><label for="sw-rebirth">Karma at the end of the last game</label><input type="range" id="sw-rebirth" min="0" max="250" value="0"><span class="sw-out" id="sw-rebirth-n">0</span></div>
     <table class="sw-t" id="sw-bands"><thead><tr><th>Last game's karma</th><th>The next game starts in</th><th>With karma</th></tr></thead><tbody></tbody></table>
     <p class="sw-out" id="sw-rebirth-out"></p>
-    <p class="cap"><b>Karma carried into the next game.</b> At the start of a game, <code>karma_rebirth</code> compares the karma that the last game ended with to four thresholds (<code>rebirth_karma_high</code>, <code>rebirth_karma_low</code>). The band it falls in chooses the first area and the starting karma (<code>rebirth_start_area</code>, <code>rebirth_start_karma</code>). A game that reaches the end clears the karma first, and so does the demo, so the next game starts from area 1.</p>
+    <p class="cap"><b>Karma carried into the next game.</b> At the start of a game, <code>karma_rebirth</code> compares the karma that the last game ended with to four thresholds (<code>rebirth_karma_high</code>, <code>rebirth_karma_low</code>). The band it falls in chooses the first area and the starting karma (<code>rebirth_start_area</code>, <code>rebirth_start_karma</code>). A game that reaches the end clears the karma first, so the next game starts from area 1. The demo and the practice ground clear it too (<a href="discoveries.html#demo">Discoveries</a>).</p>
   </div>
   <p>The manual promises that karma is carried forward to future lives, and it is. A game that ends with 190 karma or more starts the next one in area 14, the third area from the end, with 95 karma. The high-score table starts with the names of five Zen masters from the koans: JOSHU with 200, MUMON 150, NANSEN 100, HYAKUJO 50 and UMMON 25 (<code>hiscore_table</code>).</p>
 </section>
 
+<section id="events">
+  <p class="fig">04 · Events</p>
+  <h2 class="t">How the people on the road hear Usagi</h2>
+  <p class="lede">Each figure on the road runs a script, and Usagi does too. What Usagi does reaches the others as events, and each figure's script says what it does with each one. So the same bow or drawn sword can please one figure, scare another and start a fight with a third.</p>
+  <div class="plate"><div class="sw-scroll"><table class="sw-t">
+    <thead><tr><th>What Usagi does</th><th>Who hears it</th><th>The event</th></tr></thead>
+    <tbody>
+      <tr><td>Draws his sword</td><td>Every figure on the screen that listens for calls</td><td>5, from <code>cmd_call_near</code></td></tr>
+      <tr><td>Bows</td><td>Each figure that faces him from up to 129 pixels away and listens for calls</td><td>3, from <code>cmd_call_close</code></td></tr>
+      <tr><td>Cuts</td><td>The figure his blade reaches, when it listens for strokes</td><td>0, from <code>cmd_strike</code></td></tr>
+      <tr><td>Parries</td><td>The figure his blade reaches, when it listens for strokes</td><td>1, from <code>cmd_strike</code></td></tr>
+    </tbody></table></div>
+    <p class="cap">Read from Usagi's two control tables, which pick a script for each position of the stick (<code>$6A67</code> with the sword away, <code>$6AA7</code> with it drawn). A call reaches as far as 320 pixels to the right of the screen's left edge (<code>call_out_of_reach</code>).</p>
+  </div>
+  <p>A peasant answers event 5 by running away, and the script takes 2 karma from Usagi as he goes. A samurai answers it by taking 3 karma and turning to fight. So drawing the sword costs karma wherever they stand on the screen, close by or at the far edge.</p>
+  <p>A figure hears an event only when it listens for that kind (<code>cmd_listen</code>). The test is made at the figure's next step, not when the event arrives (<code>figure_step</code>). While a figure answers one event, it listens for nothing, until its answer ends with <code>cmd_event_done</code>. Usagi gets events too: from the ground (a stream, a fork, a pit), from the ryo of a fallen figure, and from <code>cmd_karma_down</code> when his karma reaches zero.</p>
+  <p>That timing decides two cases that look the same. A ryo from a fallen figure is Usagi's event 17. Its script adds the ryo, takes 1 karma and ends in the same step. A stream is his event 8. Its script takes 5 karma, holds a pose for the splash, and only then ends. If either takes the last karma, Usagi gets the order to atone. After the ryo, he listens again before his next step, so he hears the order and the game ends. In the stream, his next step comes during the splash, when he hears nothing, so the order is lost and he walks on (<a href="discoveries.html#stream">Discoveries</a>).</p>
+</section>
+
 <section id="fight">
-  <p class="fig">04 · The fight</p>
+  <p class="fig">05 · The fight</p>
   <h2 class="t">The length of a press picks the stroke</h2>
   <p class="lede">With the sword drawn, fire starts a swing. The swing starts the same way every time. Fire let go during its first two poses gives a parry, during the next two a side cut, and after that an overhead cut. Held longer, Usagi keeps the sword raised and cuts overhead when fire is let go.</p>
-  <div class="plate"><div class="sw-scroll"><table class="sw-t" id="sw-strokes"><thead><tr><th>The stroke</th><th>Fire let go</th><th>Reach</th><th>Damage</th><th>In Usagi's script</th></tr></thead><tbody></tbody></table></div>
+  <div class="plate"><div class="sw-scroll"><table class="sw-t" id="sw-strokes"><thead><tr><th>The stroke</th><th>Fire let go</th><th>Reach, in pixels</th><th>Damage</th><th>In Usagi's script</th></tr></thead><tbody></tbody></table></div>
     <p class="cap">Read from Usagi's scripts: each stroke sets its reach with <code>cmd_reach</code> and strikes with <code>cmd_strike</code>, whose first byte is the damage. The poses of the swing are held 3 passes of the main loop each, and between pairs of poses <code>fire_released</code> tests whether fire is still held.</p>
   </div>
-  <p>A blow that lands takes its damage from the figure's health (<code>cmd_hurt</code>). Each kind of figure starts with its own health (<code>type_health</code>). Usagi has 6, a ninja 3 or 5, a samurai or a guard 7, the duellist 9, and the lord and the demon 12. A parry does no damage. It reaches the figure as a different event from a cut, and the figure's script decides what that does.</p>
+  <p>A blow that lands takes its damage from the figure's health (<code>cmd_hurt</code>). Usagi starts each game with 9 (<code>game_setup</code>), and a change of area keeps what he has. Each other kind of figure starts with its own health (<code>type_health</code>): a ninja 3 or 5, a samurai or a guard 7, the duellist 9, and the lord and the demon 12. The overhead cut does twice the damage of the side cut, but it reaches less far. A parry does no damage. It reaches the figure as event 1, where a cut is event 0, and the figure's script decides what that does: a peasant runs from it, as he runs from a drawn sword (section 04).</p>
   <div class="plate">
     <div class="sw-two">
       <div>
@@ -123,17 +145,17 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
       <div>
         <h3>Usagi</h3>
         <canvas class="sw-bar" id="sw-usagi-bar" width="136" height="24"></canvas>
-        <div class="sw-row" style="margin-top:12px"><button type="button" id="sw-meal">Eat a meal</button><button type="button" id="sw-blow">Take a blow of 2</button><button type="button" id="sw-fresh">Start at 6</button></div>
+        <div class="sw-row" style="margin-top:12px"><button type="button" id="sw-meal">Eat a meal</button><button type="button" id="sw-blow">Take a blow of 2</button><button type="button" id="sw-fresh">Start at 9</button></div>
         <p class="sw-out" id="sw-usagi-out"></p>
       </div>
     </div>
-    <p class="cap">The bars are drawn as <code>health_bar</code> draws them under the playfield: ten blocks, white for health and blue for none. Usagi's bar fills from the left and the opponent's from the right. A meal at the inn adds 3 to 6 to Usagi's health (<code>health_regain</code>), with nothing to hold it at ten.</p>
+    <p class="cap">The bars are drawn as <code>health_bar</code> draws them under the playfield: ten blocks, white for health and blue for none. Usagi's bar fills from the left and the opponent's from the right. A meal at the inn adds between 3 and 6 points of health, at random (<code>health_regain</code>), with nothing to hold it at ten.</p>
   </div>
   <p>The bars show ten blocks at most. The lord and the demon start with 12, so the first blow against them leaves the bar full. Usagi's health can also pass ten, from meals at the inn. The bar stays full, and the health over ten is kept out of sight until blows bring it down again.</p>
 </section>
 
 <section id="messages">
-  <p class="fig">05 · The messages</p>
+  <p class="fig">06 · The messages</p>
   <h2 class="t">Forty-two messages, with some words chosen at random</h2>
   <p class="lede">Figures speak in a window that opens at the top of the screen. The game holds 42 messages, built from a list of 160 words. Some words have a second choice, which the game picks at random each time the message shows. So Usagi is called SAMURAI or RONIN, and life is HARD or SAD.</p>
   <div class="plate">
@@ -148,15 +170,16 @@ table.sw-t td.sw-pic{width:1%;min-width:96px;background:#706deb;border-bottom-co
 </section>
 
 <section id="screen">
-  <p class="fig">06 · The screen</p>
+  <p class="fig">07 · The screen</p>
   <h2 class="t">Seven interrupts a frame, and timers for the figures</h2>
   <p class="lede">The screen is three parts: a panel of text at the top, the scrolling playfield, and a strip with the health bars at the bottom. A chain of raster interrupts switches the chip between them as it draws each frame. When a message opens, its window pushes the start of the playfield down by eight lines for each row of text.</p>
   <div class="plate">
     <div class="sw-row"><label for="sw-rows">Rows of the message window</label><input type="range" id="sw-rows" min="0" max="5" value="0"><span class="sw-out" id="sw-rows-n">0</span></div>
-    <canvas class="sw-frame" id="sw-frame" width="700" height="440"></canvas>
+    <div class="sw-scroll"><canvas class="sw-frame" id="sw-frame" width="700" height="440"></canvas></div>
     <p class="cap">One frame, top to bottom, with each raster interrupt at its line. Each line number is the one the game's code writes to the raster register, read from the listing: the playfield's line comes from <code>message_lines</code>.</p>
   </div>
-  <p>The playfield has four figures, and each is drawn with two sprites side by side. A figure is three sprites tall, but the chip has only eight sprites. The game shows each pair of sprites three times down the screen, 21 lines apart. Four timers in the two CIA chips do the moving. <code>timers_start_irq</code> starts them all together at line 275, each with a count that depends on where its figure stands on the screen. After that, each timer runs out every half band, 652 cycles for the first two pairs and 662 for the other two (<code>timer_periods</code>). At each run-out, the game moves its pair down or points it at the next shapes. The first CIA's timers interrupt through the same line as the raster interrupts. The second CIA's interrupt through the NMI line, which can break into any of the others.</p>
+  <p>The playfield has four figures, and each is drawn with two sprites side by side. A figure is three sprites tall, but the chip has only eight sprites. The game shows each pair of sprites three times down the screen, 21 lines apart. Four timers in the two CIA chips do the moving. <code>timers_start_irq</code> runs at line 274, waits for line 275 and starts them all together there, each with a count that depends on where its figure stands on the screen. After that, each timer runs out every half band, 652 cycles for the first two pairs and 662 for the other two (<code>timer_periods</code>). At each run-out, the game moves its pair down or points it at the next shapes. The first CIA's timers interrupt through the same line as the raster interrupts. The second CIA's interrupt through the NMI line. NMI stands for non-maskable interrupt: the processor takes it even in the middle of another interrupt, so these timers can break into any of the others.</p>
+  <p>For the player, this means that the road can hold Usagi and three others at once, no more. Figures start where the area's list places them (<code>figures_spawn</code>). When all four places are taken as the road reaches one, that figure is passed over and does not come back. A frame wider than two sprites, such as Usagi's widest strokes, borrows the fourth figure's pair for its third column (<code>wide_test</code>).</p>
 </section>
 
 </main>
@@ -966,10 +989,23 @@ const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 
 // ---- 01, 02: the music and the sound effects, on the game's own driver
 const SOUND = 'The player runs the game\'s own code through the site\'s shared scripts, ../../lib/sid.js and ../../lib/cpu6502.js, which the built site serves.';
-const rows = [{ k: 'Track', f: v => (v.track ? String(v.track) : '-') }, { k: 'Priority', f: v => (v.track ? String(v.priority) : '-') }];
+// what each track belongs to: the tune or effect whose request puts it on a voice (tune_start, then
+// one music_play), found by asking the driver for each of the 16 in turn
+const SW_SHORT = ['', 'road tune', 'tune 2', 'tune 3', 'death tune', 'tune 5', 'fight tune', 'side cut', 'overhead cut',
+  'parry or coin', 'blow', 'sword drawn', 'sword away', 'thud', 'star', 'smoke', 'stream'];
+const trackOwner = [];
+function owners(mem) {
+  for (let n = 1; n < SW_SHORT.length; n++) {
+    const d = createDriver({ mem, tunes: [{ asks: [[0, n]] }] }, C64Cpu);
+    d.init(0); d.play();
+    for (let x = 0; x < 3; x++) { const v = d.voice(x); if (v.track && !trackOwner[v.track]) trackOwner[v.track] = SW_SHORT[n]; }
+  }
+}
+const rows = [{ k: 'Plays', f: v => (v.track ? trackOwner[v.track] || '?' : '-') }, { k: 'Track', f: v => (v.track ? String(v.track) : '-') }, { k: 'Priority', f: v => (v.track ? String(v.priority) : '-') }];
 function players(M) {
   if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { say('sw-music', SOUND); say('sw-sound', SOUND); return; }
   const mem = [[0x5400, M.slice(0x5400, 0x5410)], [0xE000, M.slice(0xE000, 0xF000)]];
+  owners(mem);
   C64Sid.mount($('sw-music'), { driver: createDriver, data: { mem, tunes: SW_TUNES }, tunes: SW_TUNES.map(t => t.name),
     filter: '6581', loops: SW_LOOPS, rows });
   C64Sid.mount($('sw-sound'), { driver: createDriver, data: { mem, tunes: SW_SOUNDS }, tunes: SW_SOUNDS.map(t => t.name),
@@ -1080,14 +1116,15 @@ function fight() {
     foe = swHurt(foe, +b.dataset.hit); blows++; showFoe();
   }));
   pick();
-  let usagi = M[N.type_health];
+  const START = 0x3C8E;   // game_setup's lda #$09: Usagi's health at the start of a game
+  let usagi = M[START];
   const showUsagi = (note) => {
     bar($('sw-usagi-bar'), swBar(usagi, true), 'PLAYER', true);
     $('sw-usagi-out').textContent = 'Health ' + usagi + (usagi > 10 ? ': the bar can show only ten.' : '.') + (note || '');
   };
   $('sw-meal').addEventListener('click', () => { const r = Math.floor(Math.random() * 256); const before = usagi; usagi = swMeal(usagi, r); showUsagi(' The meal added ' + (usagi - before & 0xFF) + '.'); });
   $('sw-blow').addEventListener('click', () => { usagi = swHurt(usagi, 2); showUsagi(usagi ? '' : ' That blow killed him.'); });
-  $('sw-fresh').addEventListener('click', () => { usagi = M[N.type_health]; showUsagi(); });
+  $('sw-fresh').addEventListener('click', () => { usagi = M[START]; showUsagi(); });
   showUsagi();
 }
 

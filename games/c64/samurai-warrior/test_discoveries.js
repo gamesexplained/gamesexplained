@@ -11,7 +11,10 @@
 //   karma_up 50, other_exit, then usagi_event $0F, the line its action table gives events 0 and 1.
 // - #stream: a new game walked to the right from area 1. At the stream the karma goes from 2 to 0
 //   ($69F2, 5 karma), the order to atone is given while Usagi's mask is 0, no game over follows,
-//   and the game goes on to area 5.
+//   and the game goes on to area 5. Given event 17 (a ryo) at 1 karma Usagi hears the order and the
+//   game ends; given event 8 (a stream) at 1 karma the order is lost.
+// - #demo: 190 karma at the title gives area 14 and 95 at once, area 1 and 2 after the demo.
+// - Maps #road: walking on past the last guard of area 16 starts the area again.
 // - #gamble: a new game put in area 7, walked to the gambler and eight ryo offered: each bet adds
 //   one karma, the ryo go up or down by one, and he answers with message 5 or 6.
 // - #ryo: ryo_print for 9, 19, 20, 21 and 27: the characters it leaves on the panel.
@@ -124,6 +127,71 @@ const karma = m => bcd(m.ram[0xCB]) * 10000 + bcd(m.ram[0xCA]) * 100 + bcd(m.ram
   ok(/In eight bets in a row, the karma went from 2 to 10, and the ryo went up and down between 3 and 5/.test(page) && k === 10, 'gamble: the page\'s eight bets end at ' + k + ' karma');
 }
 
+// ---- #stream, the rule behind it: the order to atone is tested at Usagi's next step. Given his
+// event 17 (a ryo from a fallen figure: ryo_up, karma_down 1, event_done in one step) at 1 karma,
+// he hears the order and the game ends; given event 8 (a stream: karma_down 5, a pose, then
+// event_done) at 1 karma, the order is lost and the game goes on.
+{
+  const give = (event, k) => {
+    const m = start(1);
+    m.runFrames(150);
+    let f = 0;
+    const ev = watch(m, () => f);
+    m.runUntilPass(() => true);
+    m.ram[0xC9] = k; m.ram[0xCA] = 0; m.ram[0xCB] = 0;
+    const c = m.cpu, saved = { pc: c.pc, a: c.a, x: c.x, y: c.y, sp: c.sp, p: c.p };
+    c.call(0x5130, { a: event }, { maxSteps: 100000 });                                 // usagi_event
+    Object.assign(c, saved);
+    for (; f < 900 && !ev.some(e => e.e === 'over'); f++) { m.joy = 0x1F; if (m.ram[0x2714] < 5 && m.ram[0x2714] > 0) m.ram[0x2714] = 5; m.runFrames(1); }
+    return ev;
+  };
+  const coin = give(17, 1), wade = give(8, 1);
+  const over = coin.find(e => e.e === 'over'), order = coin.find(e => e.e === 'order');
+  ok(order && order.a === 15 && over && over.f - order.f > 450 && over.f - order.f < 560,
+    'stream: a ryo at 1 karma did not end the game about 500 frames after the order', JSON.stringify(coin.filter(e => e.e !== 'say')));
+  ok(wade.some(e => e.e === 'order' && e.a === 15) && !wade.some(e => e.e === 'over'), 'stream: a stream at 1 karma ended the game', JSON.stringify(wade.filter(e => e.e !== 'say')));
+  ok(/Usagi's atonement takes about ten seconds, 500 frames/.test(page), 'child: the page does not give the atonement as 500 frames');
+}
+
+// ---- #demo: a game ended with 190 karma. Started at once from the title, the next game starts in
+// area 14 (its first exit is area 11) with 95 karma. Left 12 seconds at the title, the demo starts
+// and clears the karma; a key ends it, and a game started then begins in area 1 (first exit 5)
+// with 2. Practice (the menu's first setting) starts with the karma cleared.
+{
+  const title = () => { const m = lib.boot(); m.runFrames(60); m.ram[0xC9] = 0x90; m.ram[0xCA] = 0x01; m.ram[0xCB] = 0; return m; };
+  const toGame = m => { m.press(KEY.F1); m.runFrames(4); m.release(KEY.F1); m.runFrames(10); };
+  const fire = m => { m.joy = 0x1F & ~16; m.runFrames(4); m.joy = 0x1F; m.runFrames(60); };
+  let m = title(); toGame(m); fire(m);
+  ok(m.ram[0xAC] === 11 && karma(m) === 95, 'demo: started at once, next area ' + m.ram[0xAC] + ' with ' + karma(m) + ' karma');
+  m = title(); m.press(KEY.F1); m.runFrames(4); m.release(KEY.F1);
+  let f = 0;
+  for (; f < 20 * SEC && !m.ram[0xDC]; f++) m.runFrames(1);
+  ok(f >= 11 * SEC && f <= 13 * SEC, 'demo: the demo started after ' + (f / SEC).toFixed(1) + ' seconds');
+  m.runFrames(150);
+  ok(karma(m) === 0, 'demo: the demo kept ' + karma(m) + ' karma');
+  toGame(m); m.runFrames(50);
+  if (m.ram[0xDE]) toGame(m);
+  fire(m);
+  ok(m.ram[0xAC] === 5 && karma(m) === 2, 'demo: after the demo, next area ' + m.ram[0xAC] + ' with ' + karma(m) + ' karma');
+  m = title(); fire(m);
+  ok(m.ram[0xDE] && karma(m) === 0, 'demo: practice kept ' + karma(m) + ' karma');
+}
+
+// ---- Maps #road: a new game put in area 16 with 8 karma, played by the test player (seed 42). The
+// last guard falls and the player walks on to the end of the area before the child has thanked
+// him: the road takes the first exit and area 16 starts again.
+{
+  const m = start(16);
+  m.runFrames(50); m.ram[0xC9] = 8; m.ram[0xCA] = 0; m.ram[0xCB] = 0;
+  const play = lib.bot(42);
+  let f = 0;
+  const ev = watch(m, () => f);
+  for (; f < 9000 && !ev.some(e => e.e === 'area'); f++) { if (m.ram[0x2714] < 5 && m.ram[0x2714] > 0) m.ram[0x2714] = 5; play(m); m.runFrames(1); }
+  const fell = ev.find(e => e.e === 'down' && e.by === 0x74B5), again = ev.find(e => e.e === 'area');
+  ok(fell && again && again.a === 16 && again.f - fell.f < 150 && !ev.some(e => e.e === 'exit'),
+    'road: area 16 did not start again before the child\'s thanks', JSON.stringify(ev.filter(e => e.e !== 'say')));
+}
+
 // ---- #ryo
 {
   const m = lib.boot();
@@ -145,4 +213,4 @@ const karma = m => bcd(m.ram[0xCB]) * 10000 + bcd(m.ram[0xCA]) * 100 + bcd(m.ram
 }
 
 if (fails) { console.log(fails + ' failed'); process.exit(1); }
-console.log('ok: the child cuts short the atonement (seed 42), the stream takes the last karma unheard, eight bets of a karma point each, ryo 20 and up, the disk\'s sizes');
+console.log('ok: the child cuts short the atonement (seed 42), the stream takes the last karma unheard where a ryo is heard, the demo clears the carried karma, area 16 loops, eight bets of a karma point each, ryo 20 and up, the disk\'s sizes');

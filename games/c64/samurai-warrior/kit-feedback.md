@@ -7,35 +7,29 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `75-review`: "check any claim a repair adds against the code or a live run": giving Usagi a ryo at 1 karma, to test the stream section's rule on a second case, ended the game, so the section's explanation was rewritten to the test at the next step.
+- `70-minisite`: "a claim by a maker or a magazine that the code confirms or contradicts": the Overview sets Zzap!64's four sentences about karma beside the code, which found the spider and the gambler as exceptions.
+- `70-minisite`: "A fan's or a researcher's work on the game": the Overview gives Hardcore Gaming 101's article and the Time Extension feature a section of their own.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/c64/machine.js` answers a key scan made the other way round (port B driven, port A read) as the machine does, and `kit/c64/lockstep.js` compares port B too, held by `kit/c64/test_machine_keys_reverse.js`. The game checks every key both ways, so no key worked on the kit's C64 until then; the failure showed itself.
+- `kit/lessons/2026-12-16-samurai-warrior.md`: the run's three lessons (calling a routine at a pass, checking an explanation on a second case, a starting value the setup code replaces).
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- A table of starting values read as the truth. The page gave Usagi 6 health from the table of each kind's health; the code that starts a game sets 9. The reader review caught it from the screenshots. A skill could say: when a page gives a starting value from a table, read it live at that moment. No other game folder shows the same mistake yet, so the lesson file holds it.
+- A call injected into a running game by pushing a return address. It changed A at the main loop's pass check and made the loop run many passes a frame, which produced a false finding (`agent-history.md`). Other games' tests call routines with `cpu.call`, but none is known to have met this; #1162 asks for a helper that removes the chance.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- #1162: kit/c64: Add a machine.js helper that calls a game routine at a pass
+- #1163: kit: List the comments symbols_export.py rewords before it writes
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A helper in `kit/c64/machine.js` that calls a game routine at a pass with the registers kept (#1162) would have saved the hours spent on a false finding about the child's thanks.
+
+## Operating system and tools
+
+Linux x86_64 (Ubuntu 24.04, cloud container), with the emulator and disassembler releases `game.json` names, and Node 22. `python3 kit/scripts/test_kit.py --changed` ran 133 tests and took more than ten minutes, because this branch changes `kit/c64/machine.js`, which every C64 game's tests load. One of them, `games/spectrum/the-lords-of-midnight/test_play.js`, failed in this container for want of SkoolKit's 48K ROM, which the container lacks and CI installs.

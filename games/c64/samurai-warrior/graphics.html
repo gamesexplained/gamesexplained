@@ -62,7 +62,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="usagi">
   <p class="fig">01 · Usagi</p>
   <h2 class="t">Usagi's moves</h2>
-  <p class="lede">Every move Usagi makes is a short script: a list of poses, each held for a few passes of the game's main loop, with commands between them. The stick picks which script runs. Here the same scripts play at one pass every fiftieth of a second, which is the game's speed while the screen is still.</p>
+  <p class="lede">Every move Usagi makes is a short script: a list of poses, each held for a few passes of the game's main loop, with commands between them. The stick picks which script runs. Here the same scripts play at one pass every fiftieth of a second, the speed the game runs them at.</p>
   <div class="plate"><div class="sw-grid" id="sw-moves"></div>
     <p class="cap">Each move is read from Usagi's scripts (his two control tables, <code>$6A67</code> for peace and <code>$6AA7</code> for a fight, and his events), with the frame table each one uses: <code>$6AE7</code> with the sword away, <code>$6B03</code> with it drawn. A pose holds for 9, 3, 6 or 7 passes (<code>step_waits</code>), and can lift him or let him down a few lines, which is all a jump is. The swing starts the same way every time. When fire is let go, the pose he has reached picks the stroke, so a tap parries and a long press cuts overhead (<a href="how-it-works.html#fight">How it works</a>).</p>
   </div>
@@ -823,7 +823,16 @@ function showType(t) {
   for (const c of box.querySelectorAll('canvas')) { const i = players.findIndex(p => p.cv === c); if (i >= 0) players.splice(i, 1); }
   box.textContent = '';
   const k = typeInfo(t);
-  for (const r of RUNS[t]) tile(box, '$' + r.at.toString(16).toUpperCase(), r.steps.length + (r.steps.length === 1 ? ' pose' : ' poses') + (r.loop ? ', a loop' : ''), r.steps, k.set, k.colour, false, r.loop, base(t));
+  // name a run by what starts it: the type's first script, or the event its action table sends there
+  const first = M[N.type_script_low + t] | M[N.type_script_high + t] << 8;
+  const acts = M[N.type_actions_low + t] | M[N.type_actions_high + t] << 8;
+  const EV = { 0: 'When cut', 1: 'When parried', 3: 'When Usagi bows', 5: 'When Usagi draws' };
+  const starts = [[first, 'Its first moves']];
+  for (let e = 0; e < 16; e++) { const a = M[acts + 2 * e] | M[acts + 2 * e + 1] << 8; if (a) starts.push([a, EV[e] || 'On event ' + e]); }
+  // a run is named by the first of those scripts whose poses, as it plays them, include the run's first
+  const played = starts.map(([a, name]) => [new Set(SWCast.line(M, a, k.frames, 60).map(st => st.at)), name]);
+  const label = r => { const hit = played.find(([ats]) => ats.has(r.steps[0].at)); return hit ? hit[1] : 'Further on in a script'; };
+  for (const r of RUNS[t]) tile(box, label(r), '$' + r.at.toString(16).toUpperCase() + ' · ' + r.steps.length + (r.steps.length === 1 ? ' pose' : ' poses') + (r.loop ? ', a loop' : ''), r.steps, k.set, k.colour, false, r.loop, base(t));
   const health = M[N.type_health + t];
   $('sw-type-out').textContent = 'Type ' + t + ': colour ' + k.colour + ', piece set ' + (k.set + 1) + ', health ' + health + ', frame table $' + k.frames.toString(16).toUpperCase() + ', ' + RUNS[t].length + (RUNS[t].length === 1 ? ' run.' : ' runs.');
 }

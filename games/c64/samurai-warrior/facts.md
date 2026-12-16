@@ -106,7 +106,12 @@ from reading the code in the snapshot named in `orientation.md`.
   time (`column_build`, `$5976`) into the hidden screen, which is copied
   shifted one column (`screen_prepare`) and shown when the fine scroll
   passes a column (`scroll_flip`). Colour RAM is shifted in place
-  (`colours_scroll`).
+  (`colours_scroll`), but only one column in five moves each time, since
+  a tile's colour fills all five of its columns. `ground_shift` (`$583A`)
+  copies column 39 over 38. `objects_draw` drops the list's first entry,
+  not the one it is passed; no object was seen missing in the 18 areas as
+  the port draws them (the port runs the same routine, so this is not a
+  test).
 - Two tile sets are in memory: the one in use at `$3000`/`$1C00`/`$F000`
   and the other under the I/O area at `$D000`/`$D600`/`$D700`;
   `tileset_load` (`$66FA`) swaps them. Tile set 0: areas 0-5, 9, 10, 15;
@@ -173,11 +178,41 @@ from reading the code in the snapshot named in `orientation.md`.
   passed by −20 (`$7687`, `$78AA`), a hooded guard who dies −5 (`$74B4`),
   a step into a stream −5 (`$69F2`), the child's thanks +50 (`$7744`).
 - A figure that takes an event saves its listening mask and sets it to 0
-  until `cmd_event_done` (`figure_step`). A step into a stream is Usagi's
-  event 8, and its script takes the karma: at 0 karma the order to atone
-  (event 15) is lost. *Live* from a cold start (`test_discoveries.js`): a
-  new game walked right reaches the first stream after 68 seconds, karma
-  2 to 0, the order given with mask 0, no game over, on to area 5.
+  until `cmd_event_done` (`figure_step`). An event waits in bits 2-3 of
+  `$62` and is tested against the mask at the figure's next step, where it
+  is cleared whether heard or not (`$492E`-`$4940`). A step into a stream
+  is Usagi's event 8 (`$69EE`): `karma_down` 5, a pose, then
+  `cmd_event_done`, so his next step comes while his mask is 0 and the
+  order to atone (event 15) is lost. His event 17 (`$69EA`, a ryo from a
+  fallen figure) is `ryo_up`, `karma_down` 1, `cmd_event_done` in one
+  step, so the order is heard. *Live* from a cold start
+  (`test_discoveries.js`): a new game walked right reaches the first stream
+  after 68 seconds, karma 2 to 0, no game over, on to area 5. *Live*
+  (`test_discoveries.js`, the event
+  given at a pass): event 17 at 1 karma, the order and the game over 501
+  frames later; event 8 at 1 karma, the order and no game over. Streams:
+  area 1 columns 429-445 and area 15 columns 329-344 (`SWMaps.area`).
+- Usagi's atonement (event 15, `$69AD`): about 500 frames from the order to
+  `game_over` (501 in the run above).
+- Calls (`cmd_listen` bit 2): drawing the sword (fire and up at peace,
+  `$6831`) is `cmd_call_near` event 5, heard by every figure from the
+  camera to 320 pixels right of it (`call_out_of_reach`); a bow (fire and
+  down, `$688B`) is `cmd_call_close` event 3, heard by figures facing Usagi
+  from 1 to 129 pixels. Peasants answer event 5 with `karma_down` 2
+  (`$6C00`), samurai and guards with `karma_down` 3 (`$7186`).
+- The demo and practice clear the carried karma: `game_setup` calls
+  `karma_clear` when `$DC` (demo) or `$DE` (practice) is set; only a real
+  game calls `karma_rebirth`. `title_menu` starts the demo after 200 steps
+  of 3 frames. *Live* (`test_discoveries.js`): 190 karma at the title gives
+  area 14 (first exit 11) and 95 karma when started at once; the demo
+  starts after 12.0 seconds and clears it, and a game started after it
+  begins in area 1 (first exit 5) with 2; practice starts with 0.
+- Area 16 loops: *live* (`test_discoveries.js`, seed 42, 8 karma), the last
+  guard falls and `area_setup` 16 follows 37 frames later, before the
+  child's thanks.
+- `figures_spawn` (`$5AC0`) passes over a spawn entry for good when all
+  three slots for other figures are taken. Which figures can be lost this
+  way was not measured.
 - The child of area 16 (type 38, `$772F`) waits until figures 1-3 are gone
   (`others_gone_test`), says message `$27`, waits, `cmd_karma_up` 50,
   `cmd_other_exit`, and runs on into `$7747`, its struck line
@@ -194,10 +229,17 @@ from reading the code in the snapshot named in `orientation.md`.
 - `ryo_print` (`$5FCD`) writes the tens at `$2408` and the units at `$2409`
   as text codes; 20 or more prints 1 and the code after 9, so 20 shows a
   solid block, 21 an exclamation mark and 27 an A (`test_discoveries.js`).
-- Health: `type_health` (`$5697`) gives Usagi 6; the bars cap at 10
-  (`health_bar`, `$DBC9` for Usagi from the left, `$DBD6` for the enemy
-  from the right); `health_regain` (`$53BC`) adds 3 with no cap; `cmd_hurt`
-  floors at 0 (`test_how.js`).
+- Health: Usagi starts every game with 9 (`game_setup`, `lda #$09` at
+  `$3C8D`), and `area_setup` keeps it from area to area; *live* from a cold
+  start, 9 after the first area's setup. `type_health` (`$5697`) gives the
+  other types' health (its entry for Usagi, 6, does not show at a game's
+  start). The bars cap at 10 (`health_bar`, `$DBC9` for Usagi from the
+  left, `$DBD6` for the enemy from the right); `health_regain` (`$53BC`)
+  adds 3 plus a random 0-3 with no cap; `cmd_hurt` floors at 0
+  (`test_how.js`).
+- A parry is `cmd_strike` with damage 0 and event 1 (`$68F8`); cuts give
+  event 0. Each figure's action table decides what event 1 does (a peasant
+  flees, `$6C00`). Whether a parry also protects Usagi from a blow is open.
 
 ## Data tables
 
@@ -209,8 +251,9 @@ from reading the code in the snapshot named in `orientation.md`.
 - Figure types: 44, with tables at `$550B`-`$5722` (`fig_spawn`).
 - Messages: 42, made of 160 words with alternatives picked at random
   (`message_show`, `word_next`); text is ASCII less `$2F`. The text starts
-  at column 9 of row `$2450`; a word that would reach column 39 goes to the
-  next row. The 42 messages take up to 4 rows, and the window has one blank
+  at column 9 of row `$2450`; a word goes to the next row when its start
+  column plus its length reaches 39 (`cmp #$27` at `$6099`), that is when
+  its last letter would reach column 38. The 42 messages take up to 4 rows, and the window has one blank
   row more than the text, up to 5. The panel ends lower and the message stays
   longer for each row of the window (`message_lines`, `message_times`).
   Checked over every message, and every random choice of words, against

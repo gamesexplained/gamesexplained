@@ -192,5 +192,22 @@ for (const [name, at] of D.SW_LINES) {
 }
 if (M[0x4521] !== 0xA5 || M[0x4522] !== 0xE8 || M[0x4523] !== 0x8D || w(0x4524) !== 0xD012) fail('the playfield\'s line is not $E8 at $4521');
 
+// the events table (section 04), read from Usagi's two control tables: with the sword away, fire with
+// up (draw) reaches cmd_call_near with event 5 and fire with down (bow) cmd_call_close with event 3;
+// with it drawn, the strokes give event 0 (cuts) and 1 (the parry). And Usagi's health at the start
+// of a game, as the fight section and its widget give it: game_setup's lda #$09.
+{
+  const page = g.read('how-it-works.html');
+  const found = (table, stick, op) => { const out = new Set(); for (const a of reach([w(table + 2 * stick)]).keys()) if (M[a] === op) out.add(M[a + 1]); return out; };
+  if (!found(0x6A67, 17, 0x63).has(5)) fail('drawing the sword does not call event 5 to every figure (cmd_call_near)');
+  if (!found(0x6A67, 18, 0x64).has(3)) fail('a bow does not call event 3 to the figure ahead (cmd_call_close)');
+  const strikes = new Set(); for (let st = 16; st < 32; st++) for (const a of reach([w(0x6AA7 + 2 * st)]).keys()) if (M[a] === 0x5C) strikes.add(M[a + 3]);
+  if (!strikes.has(0) || !strikes.has(1)) fail('the strokes do not give events 0 and 1: ' + [...strikes]);
+  for (const [ev, what] of [[5, 'cmd_call_near'], [3, 'cmd_call_close'], [0, 'cmd_strike'], [1, 'cmd_strike']])
+    if (!page.includes('<td>' + ev + ', from <code>' + what + '</code></td>')) fail('the events table does not give event ' + ev + ' from ' + what);
+  if (M[0x3C8D] !== 0xA9 || M[0x3C8E] !== 9 || M[0x3C8F] !== 0x8D || w(0x3C90) !== 0x2714) fail('game_setup does not set Usagi\'s health to 9 at $3C8D');
+  if (!/Usagi starts each game with 9/.test(page) || !page.includes('>Start at 9<')) fail('the fight section does not start Usagi at 9');
+}
+
 if (bad) { console.log(`test_how: ${bad} failed`); process.exit(1); }
-console.log(`ok - the How it works tab: ${cases} cases of karma_rebirth, health_bar, cmd_hurt, health_regain and message_show the same as the game's code (messages take up to ${rowsMax} rows); ${karmaAt.size} karma commands, who says each of the 42 messages, the three strokes and the raster lines read from the scripts and the code`);
+console.log(`ok - the How it works tab: ${cases} cases of karma_rebirth, health_bar, cmd_hurt, health_regain and message_show the same as the game's code (messages take up to ${rowsMax} rows); ${karmaAt.size} karma commands, who says each of the 42 messages, the three strokes, the events Usagi gives and the raster lines read from the scripts and the code`);

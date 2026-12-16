@@ -36,6 +36,8 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sw-cv{display:block;image-rendering:pixelated;background:#706deb}
 #sw-road{width:100%;height:auto;background:#fff;cursor:pointer;image-rendering:auto}
+.sw-roadbox{overflow-x:auto}
+@media (max-width:760px){#sw-road{width:720px;max-width:none}}
 .sw-over{width:100%;height:auto;cursor:pointer;margin:0 0 10px;border-radius:4px}
 .sw-scroll{overflow-x:auto;overflow-y:hidden;border-radius:4px;background:#706deb;cursor:grab;touch-action:pan-x}
 .sw-scroll.sw-drag{cursor:grabbing}
@@ -66,7 +68,7 @@ table.sw-t canvas{display:block;width:160px;height:84px;image-rendering:pixelate
   <h2 class="t">A road that forks, and loops back on itself</h2>
   <p class="lede">Each area names two areas to go to next. Walk to its end and the road goes on to the first. The second is a fork or a doorway on the way: stand under it, push the stick up, and Usagi takes it, unless someone close by threatens him.</p>
   <div class="plate">
-    <canvas id="sw-road" width="960" height="300" aria-label="The areas and the exits between them"></canvas>
+    <div class="sw-roadbox"><canvas id="sw-road" width="960" height="300" aria-label="The areas and the exits between them"></canvas></div>
     <div class="sw-key">
       <span><i style="background:#2f3136"></i>walk to the end</span>
       <span><i style="background:#c25a00"></i>fork or doorway</span>
@@ -75,7 +77,7 @@ table.sw-t canvas{display:block;width:160px;height:84px;image-rendering:pixelate
     <p class="cap">The exits are the last two bytes of each area's record, read by <code>area_start</code>. Pick an area to draw it below. A new game starts in area 1. Later lives can start further on, by the karma the last life ended with (<a href="how-it-works.html#karma">How it works</a>).</p>
   </div>
   <p>Two pairs of areas lead into each other. The doorway near the start of area 8 goes back to area 7, and area 7 runs into area 8 again. Areas 12 and 13 do the same. A player who takes those doorways goes round until they walk to the end instead.</p>
-  <p>Area 16 names itself as its first exit. At its end, two hooded men guard a child, and while either guards the way the scroll stops. When both have fallen, the child thanks Usagi, his karma rises by 50 and the child's script takes the second exit, to area 17 and the end of the game (<a href="discoveries.html#child">Discoveries</a>).</p>
+  <p>Area 16 names itself as its first exit. At its end, two hooded men guard a child, and while either guards the way the scroll stops. When both have fallen, the child thanks Usagi, his karma rises by 50 and the child's script takes the second exit, to area 17 and the end of the game (<a href="discoveries.html#child">Discoveries</a>). The thanks come less than three seconds after the last guard falls. A player who walks straight on can reach the end of the area first. Then the road takes the first exit, and area 16 starts again, guards and all.</p>
 </section>
 
 <section id="areas">
@@ -1371,7 +1373,7 @@ function show(n) {
   g.drawImage(map, 0, 0, over.width, over.height);
   scroll.scrollLeft = 0;
   const screens = (A.cols.length / 40).toFixed(1).replace('.0', '');
-  const next = n === 0 ? 'back to the title' : n === 17 ? 'the end of the game' : 'area ' + A.next[0] + (A.next[1] !== A.next[0] ? ', or area ' + A.next[1] + ' by the fork or doorway' : '');
+  const next = n === 0 ? 'back to the title' : n === 17 ? 'the end of the game' : 'area ' + A.next[0] + (A.next[1] === A.next[0] ? '' : n === 16 ? ', or area ' + A.next[1] + ' when the child thanks Usagi' : ', or area ' + A.next[1] + ' by the fork or doorway');
   $('sw-out').textContent = label(n) + ': ' + A.cols.length + ' columns (' + screens + ' screens), tile set ' + A.tileset + ', ' +
     (A.spawns.length - (n === 0 ? 0 : 1)) + ' people sent, then ' + next + '. Record at ' + hex(M0[N.area_low + n] | M0[N.area_high + n] << 8) + '.';
   drawRoad();

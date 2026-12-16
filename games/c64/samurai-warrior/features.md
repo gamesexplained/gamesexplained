@@ -44,7 +44,7 @@ Sources (all read on 15 December 2026):
 | Bow (fire and down); must bow to higher status, should to equal status; an insulted lord sets his guards on Usagi | open | |
 | A passer-by may speak after a bow: a clue or a saying at the top of the screen | live | messages `$605A`, words `$6172` |
 | Ryo: money, 3 at the start; taken from defeated enemies | live (3 shown) | `$F1`, panel `$5FCD` |
-| Food at an inn: bow, offer money, the innkeeper brings a meal, Usagi eats and recovers | traced | the meal's script calls `health_regain` (`$53BC`, +3, at `$69A5`); not played live |
+| Food at an inn: bow, offer money, the innkeeper brings a meal, Usagi eats and recovers | traced | the meal's script calls `health_regain` (`$53BC`, 3 plus a random 0-3, at `$69A5`); not played live |
 | Gambling: pay the gambler, win or lose ryo | live | `$6BF0`: +1 karma, then `cmd_if_random`: `cmd_ryo_up` or `cmd_pay`; eight bets from a cold start in area 7 (`test_discoveries.js`) |
 | Alms to monks and beggars raise karma | traced | `cmd_karma_up` at `$75F2` (monks) and `$6BC9` (peasants) after a ryo is taken; not played live |
 | Karma rises for good acts and falls for striking the helpless, hassling animals, killing priests | confirmed | 29 karma commands in the scripts (How it works `#karma`, `test_how.js`); the spider is an exception: striking it gives +2 (`$7892`) |
@@ -90,23 +90,33 @@ Found in the code, not in the manual.
 - Messages are stored as word numbers. A word can have alternatives, and one
   is picked at random each time.
 
-## Open questions
-
-- What makes the second exit `$AD` the one taken?
-- Can extra meals raise health above the bar's ten units (Vintage is the New
-  Old says so)?
-- What decides who bows first, and how the game tells a disguised bandit
-  from a peasant?
-- A step into a stream costs 5 karma inside Usagi's event script, while his
-  listening mask is 0, so the order to atone that karma at zero gives is
-  lost: a new game wades the first stream with 0 karma and goes on
-  (Discoveries `#stream`).
+- The second exit `$AD` is taken from the ground: Usagi's events 11 (a
+  fork, `$6A10`) and 13 (a doorway, `$6A2E`) run a test routine and look
+  for up on the stick (`cmd_call_test`, `cmd_if_controls`); area 16's
+  second exit is taken by the child's `cmd_other_exit` (Maps `#road`).
+- Extra meals raise health above the bar's ten units, as Vintage is the
+  New Old says: `health_regain` has no cap, and the bar stays full (How it
+  works `#fight`).
+- A step into a stream costs 5 karma inside Usagi's event script and the
+  order to atone is lost, at either stream; a ryo from a fallen figure at
+  1 karma is heard and ends the game (Discoveries `#stream`).
 - The child's script runs on after `cmd_other_exit` into its struck line,
   the order to atone; the area change in the same frame hides it. A
   player whose last karma goes on the last guard starts to atone and is
   saved by the child's exit (Discoveries `#child`).
+- The demo and the practice ground clear the karma carried from the last
+  game (Discoveries `#demo`).
 - Each bet with the gambler adds a karma point, win or lose (Discoveries
   `#gamble`); 20 ryo or more print as 1 and a font character
   (`ryo_print`, Discoveries `#ryo`).
 - While the road's tune plays at priority 4 on all three voices, a sound
   effect of priority 3 or less gets no voice (How it works `#sound`).
+
+## Open questions
+
+- What decides who bows first, and how the game tells a disguised bandit
+  from a peasant?
+- Does a parry protect Usagi from a blow, or only reach the figure as
+  event 1?
+- Which figures can `figures_spawn` pass over for good when all four
+  figures are on screen?
