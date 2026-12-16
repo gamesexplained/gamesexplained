@@ -1,0 +1,321 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.jm-box{overflow:auto;max-height:70vh;background:#000;border-radius:6px}
+.jm-box canvas{display:block;image-rendering:pixelated}
+#jm-mini{width:100%;height:auto;display:block;image-rendering:pixelated;cursor:crosshair;background:#000;margin:0 0 10px}
+.jm-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 10px;font-size:14px}
+.jm-sw{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);vertical-align:-3px;margin-right:3px}
+.jm-tbl{border-collapse:collapse;width:100%;font-size:14px}
+.jm-tbl td,.jm-tbl th{padding:6px 8px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+.jm-tbl th{font-size:12px;color:var(--ink-mute);font-weight:700}
+.jm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.jm-tbl canvas{background:#000;border-radius:3px;image-rendering:pixelated;vertical-align:middle}
+.jm-out{font-size:14px;color:var(--ink-mute)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">The whole jungle is one map of 208 by 40 tiles. Here it is drawn from the game's own tiles, with every creature and object where the game starts it, and each area in the colours its dark passages give it.</p>
+</header>
+<main class="wrap">
+<section id="world">
+  <p class="fig">01 · The world</p>
+  <h2 class="t">The whole jungle on one map</h2>
+  <p class="lede">The game never flips from screen to screen. It scrolls over one map of 832 by 160 characters, and Jack can walk, climb and fall to any part of it.</p>
+  <div class="plate">
+    <canvas id="jm-mini" width="832" height="160" aria-label="The whole map, small: press a place to show it below"></canvas>
+    <div class="pick"><button type="button" class="step" data-d="-1" aria-label="Previous place">‹</button><select id="jm-sel" aria-label="Place"></select><button type="button" class="step" data-d="1" aria-label="Next place">›</button></div>
+    <div class="jm-row"><label><input type="checkbox" id="jm-cr" checked> Creatures</label><label><input type="checkbox" id="jm-ob" checked> Objects</label><label><input type="checkbox" id="jm-big"> Full size</label></div>
+    <div class="jm-box" id="jm-box"><canvas id="jm-map" aria-label="The map"></canvas></div>
+    <p class="jm-out" id="jm-out"></p>
+    <p class="cap">The map from <code>world_map</code> (<code>$1F00</code>): 40 rows of 208 tile numbers. Each tile is four rows of four characters from <code>tiles</code> (<code>$0F00</code>), drawn with the playfield's character set at <code>$4800</code> in multicolour. The creatures stand where their marker tiles lie, drawn from the records of <code>creature_sprites</code> (<code>$9F4E</code>): picture, offsets from the tile's corner, size and colour. The objects use their own records at <code>object_records_start</code> (<code>$F880</code>). The white ring is where Jack starts each game, in the air above the rock he falls onto. A place pressed in the tables below gets a yellow ring.</p>
+  </div>
+  <p>The map is decoded a piece at a time as the view moves: <code>decode_map_to_buffer</code> (<code>$896C</code>) turns a window of 8 by 13 tiles into characters in a buffer at <code>$0880</code>, and the screen is copied from that buffer. <a href="how-it-works.html#map">How it works</a> shows one tile taken apart.</p>
+</section>
+
+<section id="areas">
+  <p class="fig">02 · The areas</p>
+  <h2 class="t">Six areas in five sets of colours</h2>
+  <p class="lede">The jungle has three colours of its own, and so has every area Jack reaches through a dark passage. The map does not record which area a place belongs to: the colours come from the passage Jack last came out of.</p>
+  <div class="plate"><div class="jm-scroll"><table class="jm-tbl" id="jm-areas"><thead><tr><th>Area</th><th>Colours</th><th>Size</th><th>Creatures</th><th>Objects</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="cap">Each area is found the way Jack would find it: every open character that can be reached from another without crossing a wall (characters <code>$01</code>-<code>$2A</code> and <code>$C1</code>) or a passage character (<code>$FA</code>-<code>$FF</code>). Every large region found that way touches passage characters of one number only, and that number picks its colours from <code>passage_fade_in</code> (<code>$F62E</code>). The small regions that touch two numbers are the insides of the passages, drawn black on the map. A wall takes the colours of the nearest open character.</p></div>
+  <p>Six characters, <code>$FA</code> to <code>$FF</code>, mark the passages. When one of them is behind Jack's chest, <code>dark_passage</code> (<code>$B78A</code>) fades the area's colours to black in four steps, jumps the view through the wall and, at the passage character on the far side, fades in the colours that character names. The passage's number, <code>$FF</code> less the character, picks a row of 16 bytes in the tables of colours. Character <code>$FA</code> has a row of colours too, and a tile that holds it, but that tile is never placed on the map.</p>
+  <p>Two areas share the yellow, brown and green of row 3. The jungle's own colours are row 0, the colours the game starts with, so the main map needs no passage to get them.</p>
+</section>
+
+<section id="objects">
+  <p class="fig">03 · The objects</p>
+  <h2 class="t">Forty things lying on the ground</h2>
+  <p class="lede">Jack picks up an object by ducking over it, and it goes into one of his two pockets. A naughty object already in the pocket is left on the ground in its place. A weapon already in the pocket is lost.</p>
+  <div class="plate"><div class="jm-scroll"><table class="jm-tbl" id="jm-objs"><thead><tr><th></th><th>Object</th><th>Number</th><th>Pocket</th><th>Places (tile across, down)</th></tr></thead><tbody></tbody></table></div>
+  <p class="cap">From <code>object_records_start</code> (<code>$F880</code>), six bytes for each object: its place on the map, its number, the pocket it goes in (0 the naughty pocket, 1 the weapon pocket, 2 used at once), its picture and its colour. Press a place to show it on the map.</p></div>
+</section>
+
+<section id="creatures">
+  <p class="fig">04 · The creatures</p>
+  <h2 class="t">Where every creature starts</h2>
+  <p class="lede">A creature is a tile in the map. When a marker tile comes near the edge of the view, <code>spawn_creatures</code> (<code>$9C06</code>) starts a creature of its type in a free slot, and when the creature is far off the screen again its slot is freed.</p>
+  <div class="plate"><div class="jm-scroll"><table class="jm-tbl" id="jm-crs"><thead><tr><th></th><th>Type</th><th>What it is</th><th>Kills on touch</th><th>Points when shot</th><th>On the map</th><th>Places (tile across, down)</th></tr></thead><tbody></tbody></table></div>
+  <p class="cap">The type of a marker tile from <code>$E0</code> to <code>$FF</code> is the tile's low five bits, inverted, plus one. The pictures are the first ones in each type's records at <code>creature_sprites</code>; picture <code>$70</code> is empty, so types 4, 20 and 21 start hidden. Which creatures kill comes from <code>creature_touch</code> (<code>$C039</code>); a dark passage, the flash after a death and the shield keep all of them off Jack but the native at the way out. The points, from <code>creature_points</code> (<code>$AF30</code>), are scored when a creature Jack has hit with a weapon finishes exploding. Type 25 is four natives standing at the way out. Type 26, Jack's picture in grey, has one marker in the map, and the ending moves its sprite as Jack walks out (<code>game_won_check</code>, <code>$C2CB</code>). Press a place to show it on the map; <a href="graphics.html">Graphics</a> shows every creature moving.</p></div>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+'use strict';
+/* jack-map */
+// The world as the game builds it. world_map ($1F00) holds 40 rows of 208 tile numbers; a tile
+// ($0F00 + 16 x its number) is four rows of four characters of the playfield's set at $4800.
+// JackMap.build(M) gives the 832 x 160 characters (chars), and the areas: the open characters
+// reached from one another without crossing a wall ($01-$2A, $C1) or a passage character
+// ($FA-$FF), each with the passage numbers ($FF less the character) it touches. An area touching
+// one number takes that row's colours from passage_fade_in ($F62E, the last of its four steps); one
+// touching two is a passage's inside (row -1, dark). Every other character, walls and passages
+// included, takes the row of the nearest open character (row[] by character), so a wall between
+// two areas is split between them. JackMap.colours(M, row) gives the three shared colours
+// ($D021-$D023) of a row; the fourth colour, the characters' own, is black (colour RAM 8).
+const JackMap = (() => {
+  const TW = 208, TH = 40, W = TW * 4, H = TH * 4;
+  const wall = (c) => (c >= 0x01 && c <= 0x2A) || c === 0xC1;
+  const passage = (c) => c >= 0xFA;
+  function chars(M) {
+    const ch = new Uint8Array(W * H);
+    for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) {
+      const t = 0x0F00 + M[0x1F00 + ty * TW + tx] * 16;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) ch[(ty * 4 + r) * W + tx * 4 + c] = M[t + r * 4 + c];
+    }
+    return ch;
+  }
+  function build(M) {
+    const ch = chars(M), comp = new Int32Array(W * H).fill(-1), areas = [];
+    const near = (i, f) => { const x = i % W; if (x > 0) f(i - 1); if (x < W - 1) f(i + 1); if (i >= W) f(i - W); if (i < W * (H - 1)) f(i + W); };
+    for (let i = 0; i < W * H; i++) {
+      if (comp[i] >= 0 || wall(ch[i]) || passage(ch[i])) continue;
+      const a = { id: areas.length, size: 0, rows: new Set(), x0: W, x1: 0, y0: H, y1: 0 }, stack = [i];
+      comp[i] = a.id;
+      while (stack.length) {
+        const j = stack.pop(), x = j % W, y = (j / W) | 0;
+        a.size++; if (x < a.x0) a.x0 = x; if (x > a.x1) a.x1 = x; if (y < a.y0) a.y0 = y; if (y > a.y1) a.y1 = y;
+        near(j, (k) => {
+          if (passage(ch[k])) a.rows.add(ch[k] ^ 0xFF);
+          else if (comp[k] < 0 && !wall(ch[k])) { comp[k] = a.id; stack.push(k); }
+        });
+      }
+      a.row = a.rows.size === 1 ? [...a.rows][0] : a.rows.size ? -1 : null;
+      areas.push(a);
+    }
+    // every character without a row of its own takes the nearest one's, breadth first
+    const row = new Int8Array(W * H).fill(-2);
+    let q = [];
+    for (let i = 0; i < W * H; i++) if (comp[i] >= 0 && areas[comp[i]].row !== null) { row[i] = areas[comp[i]].row; q.push(i); }
+    while (q.length) {
+      const next = [];
+      for (const j of q) near(j, (k) => { if (row[k] === -2) { row[k] = row[j]; next.push(k); } });
+      q = next;
+    }
+    return { W, H, chars: ch, comp, areas, row };
+  }
+  const colours = (M, r) => [0, 1, 2].map((k) => M[0xF62E + r * 16 + 12 + k]);
+  return { TW, TH, W, H, build, colours, chars };
+})();
+// end of jack-map
+
+const $ = (id) => document.getElementById(id);
+const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+const RGB = PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+const SPRITE_MC = [0x0B, 0x07];   // $D025, $D026 in play (passage_in_done)
+const NAMES = ['', 'a swinging rope', 'an object', 'a moving plank', 'a native in a mine cart', 'a native', 'a bird', 'a coconut', 'a hunter', 'a second hunter', 'a lion', 'a rhino', 'a swarm of bees', 'a crocodile', 'a bear', 'a Tasmanian devil', 'Tarzan', 'a native who sinks when hit', 'a native', 'a beehive', 'a native', 'the rope, once a trick puts it there', 'an elephant', 'a second elephant', 'the way out, a native', 'four natives at the way out', 'Jack\'s picture in grey'];
+const OBJECTS = ['', 'a mine cart', 'a mine cart', 'an extra life', 'grease', 'termites', 'honey', 'a blowpipe', 'a shield', 'toffee', 'coconuts', 'a mouse', 'dynamite', 'a pineapple', 'a rope', 'an onion'];
+const POCKETS = ['naughty', 'weapon', 'used at once'];
+const hex = (v, n = 2) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
+
+if (typeof C64 === 'undefined') $('jm-out').textContent = 'The map is drawn by the site\'s shared scripts; it works in the built site.';
+else C64.load('listing.json').then(start).catch((e) => { console.error(e); $('jm-out').textContent = 'The map could not be drawn: ' + e.message; });
+
+function records(M, type) {
+  const w = (a) => M[a] | M[a + 1] << 8;
+  const a = w(0x9F4E + type * 2), e = type < 26 ? w(0x9F4E + (type + 1) * 2) : 0xA034, out = [];
+  for (let p = a; p < e; p += 4) out.push({ pic: M[p], dx: M[p + 1], dy: M[p + 2], attr: M[p + 3] });
+  return out;
+}
+
+function sprite(g, M, pic, x, y, attr, colour) {
+  const data = M.subarray(0x4000 + pic * 64, 0x4000 + pic * 64 + 63);
+  const ex = attr & 0x80 ? 2 : 1, ey = attr & 0x40 ? 2 : 1;
+  if (attr & 0x10) C64.drawSpriteMC(g, data, x, y, 1, PAL[colour & 15], PAL[SPRITE_MC[0]], PAL[SPRITE_MC[1]], ex, ey);
+  else C64.drawSprite(g, data, x, y, 1, PAL[colour & 15], ex, ey);
+}
+
+function start(D) {
+  const M = D.ram, map = JackMap.build(M), W = map.W, H = map.H;
+  const rows = [0, 1, 2, 3, 4].map((r) => JackMap.colours(M, r));
+  // the map, one canvas pixel to the C64's pixel
+  const base = document.createElement('canvas'); base.width = W * 8; base.height = H * 8;
+  const bg = base.getContext('2d'), img = bg.createImageData(W * 8, H * 8), px = img.data;
+  for (let cy = 0; cy < H; cy++) for (let cx = 0; cx < W; cx++) {
+    const i = cy * W + cx, r = map.row[i], code = map.chars[i];
+    const cols = r < 0 ? [0, 0, 0, 0] : [rows[r][0], rows[r][1], rows[r][2], 0];
+    for (let y = 0; y < 8; y++) {
+      const bits = M[0x4800 + code * 8 + y];
+      for (let x = 0; x < 4; x++) {
+        const c = RGB[cols[(bits >> (6 - 2 * x)) & 3] & 15], o = ((cy * 8 + y) * W * 8 + cx * 8 + x * 2) * 4;
+        px[o] = px[o + 4] = c[0]; px[o + 1] = px[o + 5] = c[1]; px[o + 2] = px[o + 6] = c[2]; px[o + 3] = px[o + 7] = 255;
+      }
+    }
+  }
+  bg.putImageData(img, 0, 0);
+  // the markers and the objects
+  const objects = [];
+  for (let k = 0; k < 40; k++) {
+    const a = 0xF880 + k * 6, at = (M[a] | M[a + 1] << 8) - 0x1F00;
+    objects.push({ k, tx: at % 208, ty: (at / 208) | 0, num: M[a + 2], pocket: M[a + 3], pic: M[a + 4], col: M[a + 5] });
+  }
+  const markers = [];
+  for (let ty = 0; ty < 40; ty++) for (let tx = 0; tx < 208; tx++) {
+    const t = M[0x1F00 + ty * 208 + tx];
+    if (t >= 0xE0) markers.push({ tx, ty, type: ((t & 0x1F) ^ 0x1F) + 1 });
+  }
+  const areaOf = (tx, ty) => { for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const k = map.comp[(ty * 4 + r) * W + tx * 4 + c]; if (k >= 0) return k; } return -1; };
+  // the start: the view as start_position ($8B50) sets it, Jack's chest 19 across and 13 down from its corner
+  const sx = 0x20A8 - 0x1F00, sb = 0x0989 - 0x0880;
+  const startAt = { cx: (sx % 208) * 4 + sb % 52 + 19, cy: ((sx / 208) | 0) * 4 + ((sb / 52) | 0) + 13 };
+
+  const view = $('jm-map'), vg = view.getContext('2d');
+  function draw() {
+    const big = $('jm-big').checked;
+    view.width = W * 8; view.height = H * 8;
+    view.style.width = (big ? W * 8 : W * 4) + 'px'; view.style.height = (big ? H * 8 : H * 4) + 'px';
+    vg.imageSmoothingEnabled = false;
+    vg.drawImage(base, 0, 0);
+    if ($('jm-cr').checked) for (const m of markers) {
+      if (m.type === 2) continue;
+      for (const r of records(M, m.type)) if (r.pic !== 0x70) sprite(vg, M, r.pic, m.tx * 32 + r.dx, m.ty * 32 + r.dy, r.attr, r.attr);
+    }
+    if ($('jm-ob').checked) {
+      const r = records(M, 2)[0];
+      for (const o of objects) sprite(vg, M, o.pic, o.tx * 32 + r.dx, o.ty * 32 + r.dy, r.attr, o.col);
+    }
+    vg.strokeStyle = '#fff'; vg.lineWidth = 3;
+    vg.beginPath(); vg.arc(startAt.cx * 8 + 4, startAt.cy * 8 + 4, 26, 0, 2 * Math.PI); vg.stroke();
+    if (mark) { vg.strokeStyle = '#ffe14d'; vg.lineWidth = 4; vg.beginPath(); vg.arc(mark.tx * 32 + 16, mark.ty * 32 + 16, 30, 0, 2 * Math.PI); vg.stroke(); }
+  }
+  let mark = null;
+  // the small map: one pixel to a character
+  const mini = $('jm-mini'), mg = mini.getContext('2d');
+  mg.imageSmoothingEnabled = true; mg.drawImage(base, 0, 0, W, H);
+  const box = $('jm-box');
+  function show(cx, cy) {
+    const s = $('jm-big').checked ? 8 : 4;
+    box.scrollTo({ left: cx * s - box.clientWidth / 2, top: cy * s - box.clientHeight / 2, behavior: 'smooth' });
+  }
+  mini.addEventListener('click', (e) => { const b = mini.getBoundingClientRect(); show((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); });
+  for (const id of ['jm-cr', 'jm-ob']) $(id).addEventListener('change', draw);
+  $('jm-big').addEventListener('change', () => { const s0 = $('jm-big').checked ? 4 : 8, cx = (box.scrollLeft + box.clientWidth / 2) / s0, cy = (box.scrollTop + box.clientHeight / 2) / s0; draw(); const s = 12 - s0; box.scrollLeft = cx * s - box.clientWidth / 2; box.scrollTop = cy * s - box.clientHeight / 2; });
+  draw();
+
+  // the areas
+  const big = map.areas.filter((a) => a.row !== null && a.row >= 0 && a.size >= 500).sort((a, b) => b.size - a.size);
+  const AREA_NAMES = ['The jungle', 'Area 2', 'Area 3', 'Area 4', 'Area 5', 'Area 6'];
+  const places = [{ label: 'Where Jack lands', cx: startAt.cx, cy: startAt.cy }];
+  const tb = $('jm-areas').querySelector('tbody');
+  big.forEach((a, i) => {
+    a.name = i ? `Area ${i + 1}, ${a.x0 < W / 4 ? 'in the west' : a.x0 > W / 2 ? 'in the east' : 'in the middle'}, ${a.y0 > H / 2 ? 'low down' : 'high up'}` : 'The jungle';
+    const cr = markers.filter((m) => m.type !== 2 && areaOf(m.tx, m.ty) === a.id).length;
+    const ob = objects.filter((o) => areaOf(o.tx, o.ty) === a.id).length;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${a.name}</td><td>${rows[a.row].map((c) => `<span class="jm-sw" style="background:${PAL[c]}" title="colour ${c}"></span>`).join('')} row ${a.row}, passage character ${hex(0xFF - a.row)}</td><td>${a.size.toLocaleString('en-GB')} open characters</td><td>${cr}</td><td>${ob}</td><td><button type="button">Show</button></td>`;
+    const p = { label: a.name, cx: (a.x0 + a.x1) / 2, cy: (a.y0 + a.y1) / 2 };
+    tr.querySelector('button').addEventListener('click', () => { pick(places.indexOf(p)); });
+    places.push(p);
+    tb.appendChild(tr);
+  });
+  const way = markers.find((m) => m.type === 24);
+  places.push({ label: 'The way out', cx: way.tx * 4 + 2, cy: way.ty * 4 + 2 });
+  const sel = $('jm-sel');
+  places.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.label; sel.appendChild(o); });
+  function pick(i) { i = (i + places.length) % places.length; sel.value = i; show(places[i].cx, places[i].cy); }
+  sel.addEventListener('change', () => pick(+sel.value));
+  for (const b of document.querySelectorAll('#world .pick .step')) b.addEventListener('click', () => pick(+sel.value + +b.dataset.d));
+  setTimeout(() => pick(0), 0);
+  const goTo = (tx, ty, label) => { mark = { tx, ty }; draw(); $('jm-out').textContent = `${label}, at tile ${tx} across and ${ty} down, has the yellow ring.`; $('world').scrollIntoView({ behavior: 'smooth' }); show(tx * 4 + 2, ty * 4 + 2); };
+
+  // a picture in a table cell
+  function cell(pics, w = 48, h = 42) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.style.width = w + 'px'; c.style.height = h + 'px';
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    pics(g); return c;
+  }
+  function links(list, label) {
+    const td = document.createElement('td');
+    list.forEach(([tx, ty], i) => { const a = document.createElement('a'); a.href = '#world'; a.textContent = `${tx},${ty}`; a.addEventListener('click', (e) => { e.preventDefault(); goTo(tx, ty, label); }); if (i) td.append(' '); td.append(a); });
+    return td;
+  }
+  // the objects, one row for each number
+  const ob = $('jm-objs').querySelector('tbody');
+  for (let n = 1; n <= 15; n++) {
+    const list = objects.filter((o) => o.num === n); if (!list.length) continue;
+    const o = list[0], tr = document.createElement('tr'), td = document.createElement('td');
+    // a mine cart's record has the empty picture $70: the cart is drawn by its own routine, as picture $BE
+    td.appendChild(cell((g) => (o.pic === 0x70 && n <= 2 ? sprite(g, M, 0xBE, 0, 0, 0x10, o.col) : sprite(g, M, o.pic, 0, 0, 0x10, o.col)), 48, 21)); tr.appendChild(td);
+    tr.insertAdjacentHTML('beforeend', `<td>${OBJECTS[n]}${list.length > 1 ? ` (${list.length})` : ''}</td><td>${n}</td><td>${POCKETS[o.pocket]}</td>`);
+    tr.appendChild(links(list.map((x) => [x.tx, x.ty]), OBJECTS[n][0].toUpperCase() + OBJECTS[n].slice(1)));
+    ob.appendChild(tr);
+  }
+  // the creatures, one row for each type
+  const cb = $('jm-crs').querySelector('tbody');
+  for (let t = 1; t <= 26; t++) {
+    if (t === 2) continue;
+    const list = markers.filter((m) => m.type === t), recs = records(M, t), tr = document.createElement('tr'), td = document.createElement('td');
+    const shown = recs.filter((r) => r.pic !== 0x70);
+    let w = 24, h = 21; for (const r of shown) { w = Math.max(w, r.dx + 24 * (r.attr & 0x80 ? 2 : 1)); h = Math.max(h, r.dy - Math.min(...shown.map((s) => s.dy)) + 21 * (r.attr & 0x40 ? 2 : 1)); }
+    const y0 = shown.length ? Math.min(...shown.map((s) => s.dy)) : 0;
+    td.appendChild(cell((g) => { for (const r of shown) sprite(g, M, r.pic, r.dx, r.dy - y0, r.attr, r.attr); }, Math.min(w, 64), Math.min(h, 90)));
+    tr.appendChild(td);
+    const kills = t >= 5 && t <= 19 ? (t === 13 ? 'with its jaws open' : 'yes') : t === 22 || t === 23 ? 'yes' : t === 20 ? 'once awake' : t === 24 ? 'unless all ten tricks are done' : 'no';
+    const points = t <= 20 ? (M[0xAF30 + t] * 10).toLocaleString('en-GB') : '';
+    tr.insertAdjacentHTML('beforeend', `<td>${t}</td><td>${NAMES[t]}${shown.length ? '' : ' (hidden at first)'}</td><td>${kills}</td><td>${points}</td><td>${list.length}</td>`);
+    tr.appendChild(links(list.map((m) => [m.tx, m.ty]), NAMES[t][0].toUpperCase() + NAMES[t].slice(1)));
+    cb.appendChild(tr);
+  }
+  $('jm-out').textContent = `${markers.length - objects.length} creature markers and ${objects.length} objects; ${big.length} areas.`;
+  // a link from another page: #type=13 rings the first marker of that creature type
+  const want = /^#type=(\d+)$/.exec(location.hash);
+  if (want) { const m = markers.find((x) => x.type === +want[1]); if (m) setTimeout(() => goTo(m.tx, m.ty, NAMES[m.type][0].toUpperCase() + NAMES[m.type].slice(1)), 300); }
+}
+</script>

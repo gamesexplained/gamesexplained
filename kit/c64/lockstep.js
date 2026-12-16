@@ -109,6 +109,11 @@
 //   turn, and a stand-in handler (standIn, irq) reads it so too. A port's handler that reads one
 //   through irqByte reads it so every time the game's does: the lockstep stops when the counts
 //   differ, since a read made from P.M first would take the game's first value.
+// - P.io.irqFlags(): in a handler being run, the status register of the code the game's interrupt
+//   came inside, as the processor pushed it (B clear); undefined outside one. A handler that adds
+//   or shifts with the carry it found (a random number summed from the timers, with no CLC first)
+//   reads the carry of whatever it interrupted, which a port cannot work out: it takes the bit
+//   from here. On the page, outside the lockstep, the port picks the bit itself.
 // - The raster: between yields the port reads the line the game was on at the last one. A bare
 //   yield runs the game on to its next line, taking any interrupt that falls due, so a polling
 //   loop in the port sees the flags and lines the game's loop does, when it does.
@@ -117,7 +122,7 @@
 //   a game that keeps tables in the stack page names the part its stack does not reach).
 //   ignore: addresses and ranges left out, for a race shown, not guessed (the skill).
 // - chips: which chips are compared too: 'colour' (the default, colour RAM), 'vic' (the registers
-//   as written, the raster compare and the enable bits), 'sid' (as written) and 'cia' (CIA 1's port
+//   as written, $D000-$D02E, the raster compare and the enable bits), 'sid' (as written) and 'cia' (CIA 1's port
 //   A and the two directions).
 // - timing(stretch): called for every stretch between two checkpoints, or a checkpoint and a
 //   wait's exit, with { pass, from, to, wait, cycles, irqs, irqCycles, calls, polls, estimate }:
@@ -312,7 +317,8 @@ function differ(R, g, M, p, runs, chips) {
     if (chip === 'colour') {
       for (let i = 0; i < 0x400; i++) if ((g.colour[i] & 15) !== (p.colour[i] & 15)) add(0xD800 + i, g.colour[i] & 15, p.colour[i] & 15, chip);
     } else if (chip === 'vic') {
-      for (let r = 0; r < 0x40; r++) if (r !== 0x12 && r !== 0x19 && r !== 0x1A && g.vic[r] !== p.vic[r]) add(0xD000 + r, g.vic[r], p.vic[r], chip);
+      // $D02F-$D03F are not on the chip: a write there is lost and a read gives $FF
+      for (let r = 0; r < 0x2F; r++) if (r !== 0x12 && r !== 0x19 && r !== 0x1A && g.vic[r] !== p.vic[r]) add(0xD000 + r, g.vic[r], p.vic[r], chip);
       if (g.cmp !== p.cmp) add(0xD012, g.cmp, p.cmp, chip);
       if (g.enable !== p.enable) add(0xD01A, g.enable, p.enable, chip);
     } else if (chip === 'sid') {
@@ -460,6 +466,7 @@ class Lockstep {
   makeIO() {
     return Object.assign(chipIO(this.chips, a => this.portRead(a & 0xFFFF)), {
       colourRead: i => this.portRead(0xD800 | (i & 0x3FF)) & 15, irqByte: a => this.irqByte(a & 0xFFFF), irqBytes: this.m.nest ? this.irqBytes : null,
+      irqFlags: () => (this.replaying !== null ? this.replaying.p : undefined),
       store: (a, v) => { a &= 0xFFFF; this.P.M[a] = v & 0xFF; if (this.replaying === null) this.stored.add(a); } });
   }
   // A byte an interrupt writes, as the game's main program read it at this point of the stretch.
@@ -604,6 +611,7 @@ class Lockstep {
       flags: new Map(), seen: new Map(), wrote: new Map(), seq: new Map(), cseq: new Map(), cval: new Map(), ib: new Map(), ibUsed: new Map(), chip: new Map(), under: new Set(), sp: -1, up: null });
     cpu.irq = function (handler, opts) {
       const c = this, q = newIrq(handler != null ? handler & 0xFFFF : c.vector(0xFFFE, 'IRQ'), c.cycles);
+      q.p = c.p & ~0x10;
       const reads = new Proxy({}, { set(t, k) {
         const a = +k;
         if ((a < 0x100 ? a > 1 : c.rk[a >>> 8] === RAM_R) && !q.seen.has(a) && !q.wrote.has(a)) q.seen.set(a, c.m[a]);
@@ -643,8 +651,10 @@ class Lockstep {
     if (m.nest) {
       const take = m.take;
       m.take = function (v) {
+        const p = this.cpu.p & ~0x10;
         take.call(this, v);
         const q = newIrq(this.cpu.pc, this.cpu.cycles - 7), u = this.under;
+        q.p = p;
         // the stack as the interrupt's own push left it, below what the KERNAL's entry pushes
         q.sp = u.length ? u[u.length - 1].sp : this.cpu.sp; q.up = ls.irq; ls.irq = q; q.nmi = v === 0xFFFA;
       };
