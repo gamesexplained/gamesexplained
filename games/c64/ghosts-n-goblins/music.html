@@ -85,7 +85,7 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
   <p class="fig">03 · Sound effects</p>
   <h2 class="t">Twelve effects, five heard</h2>
   <div class="plate"><div id="sfxRoot"></div>
-    <p class="cap">The same routine, asked for each effect through <a href="source.html#CAF2" title="$CAF2"><code>effect_request</code></a> as the game asks, with the music silent.</p></div>
+    <p class="cap">The same routine, asked for each effect through <a href="source.html#CAF2" title="$CAF2"><code>effect_request</code></a> as the game asks, over the volume and filter the music sets, with the tune itself silent.</div>
   <table class="ft-table" id="sfxTable"><thead><tr><th>Effect</th><th>Where the game plays it</th><th>Length</th></tr></thead><tbody></tbody></table>
   <p>The effects borrow voices 1 and 2 from the music while they play and give them back at their end (<a href="source.html#CAFA" title="$CAFA"><code>effect_play</code></a>), so two of the tune's three voices drop out for a moment under a kill. The table of effects (<a href="source.html#CC20" title="$CC20"><code>effect_table</code></a>) has twelve, numbered 0 to 11, but the game asks for only five. Effect 0 could never play anyway, since 0 is how the game says it wants no effect, and it has the same address as effect 1. The other six are finished sounds that nothing in the game ever calls for.</p>
 </section>
@@ -102,7 +102,7 @@ function createDriver(M, C64Cpu) {
   // over the game's memory (M.ram, from the listing): tune 0 is tune_game ($3B14), tune 1
   // tune_hiscore ($3800), each started as the game starts it and then play_sound ($C9B1) once a
   // frame; with M.effects set, tune n is sound effect n + 1 asked for through effect_request
-  // ($CAF2), with the music silent. An effect has ended when effect_running ($CAF3) is 0 again.
+  // ($CAF2), over the volume and filter the game tune sets, with its voices silent. An effect has ended when effect_running ($CAF3) is 0 again.
   const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
   let writes = [], times = [], on = false, fresh = false, t0 = 0, fx = false;
   const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
@@ -113,8 +113,10 @@ function createDriver(M, C64Cpu) {
     init(n) {
       mem.set(M.ram); sid.fill(0); writes = []; times = []; fx = !!M.effects; t0 = cpu.cycles;
       mem[0xC08C] = mem[0xC08D] = mem[0xC08E] = 0; mem[0xCAF2] = mem[0xCAF3] = 0;
+      // An effect plays over the music's volume and filter, which tune_start writes to the SID:
+      // start the game tune for those, then stop its voices so only the effect sounds.
+      cpu.call(fx || n !== 1 ? 0x3B14 : 0x3800, {}, { maxSteps: 1e6 });
       if (fx) { mem[0xC085] = 0; mem[0xC086] = 0; mem[0xCAF2] = n + 1; }
-      else cpu.call(n === 1 ? 0x3800 : 0x3B14, {}, { maxSteps: 1e6 });
       on = true; fresh = true;
     },
     stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
