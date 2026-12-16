@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "platform": "c64",
+  "slug": "robin-of-the-wood",
+  "title": "Robin of the Wood",
+  "year": 1985,
+  "publisher": "Odin Computer Graphics",
+  "developer": "Odin Computer Graphics",
+  "title_image": "reference/title.png",
+  "build": "Gamebase64 entry 6,409, ROBINOTW.T64: a cracked tape release whose intro and trainer menu were left unarmed, so the code analysed is the game as published",
+  "tier": "bronze",
+  "coverage_percent": 76.8,
+  "copy": "agent-draft",
+  "tabs": [
+    ["index.html", "How it works"],
+    ["discoveries.html", "Discoveries"],
+    ["levels.html", "Maps"],
+    ["graphics.html", "Graphics"]
+  ],
+  "levels_tab": "Maps",
+  "graphics_tab": "Graphics",
+  "steward": "",
+  "credits": [
+    {
+      "by": "Marc Dawson",
+      "role": "programmer (Gamebase64 entry 6,409; not read from the binary)"
+    },
+    {
+      "by": "Fred Gray",
+      "role": "musician (Gamebase64 entry 6409 for this release; a retrogames.biz page credits the music to Odin Computer Graphics instead)"
+    }
+  ],
+  "tools": {
+    "emulator": "release v4.0.0, v4.0.0-linux-x86_64-gui.zip (vice-mcp); check-emulator 57 of 57, with Ubuntu 24.04's libflac12t64 and libportaudio2 unpacked into tools/vice-libs",
+    "disassembler": "regenerator2000 0.9.20 (crates.io, built with cargo 1.100.1)",
+    "host": "Linux x86_64, Ubuntu 26.04.1, desktop session on :0",
+    "python": "3.14.4",
+    "node": "22.22.1"
+  },
+  "model": "unknown",
+  "step_models": {
+    "10-orient": [
+      "unknown"
+    ],
+    "12-media": [
+      "unknown"
+    ],
+    "20-features": [
+      "unknown"
+    ],
+    "40-sweep": [
+      "unknown"
+    ],
+    "80-retro": [
+      "unknown"
+    ],
+    "50-coverage": [
+      "unknown"
+    ]
+  },
+  "accuracy": [
+    {
+      "step": "research",
+      "web": true,
+      "models": [
+        "unknown"
+      ],
+      "note": "C64-Wiki read directly; Lemon64 refused automated access, so its review was not read and no claim rests on it"
+    },
+    {
+      "step": "annotate",
+      "models": [
+        "unknown"
+      ],
+      "note": "Bronze: the interrupt handler, the joystick decode, the voice-3 effect, the display chain (play_game, draw_screen, draw_picture_block, the picture lists), the item tables and their collection, the creature spawn and its row shifts and five data structures (the map's row pointers, the screen-picture table, the picture-block table and its blocks, the creature table and its records) annotated; no comment sampled by a second model"
+    }
+  ],
+  "kit_version": "0.0.365",
+  "created": "2026-12-10",
+  "video": {
+    "screen": "",
+    "charset": ""
+  },
+  "coverage": {
+    "exclude": [
+      [
+        "$080B",
+        "$08A0",
+        "not the game's: the release's loading stages. At the file's load the bootstrap at $080B copies a depacker to $00F0; after it the front end's start-up sits at $0820 (SCINIT, a fill of $D800-$DBFF), and the space at the title runs a stub there that copies 233 bytes to $0100 and jumps to it, the copy that puts the game in place. At the hand-over the game's own image holds a BASIC stub and a copier at $080D-$0836 that this release never runs. In play the bytes are zero to $087F and sprite bitmap from $0880, copied from $3746-$379F, and 30 s of play executed nothing here at all. orientation.md, \"The hand-over\""
+      ],
+      [
+        "$D000",
+        "$DFFF",
+        "the I/O area, not memory: $01 reads $15 at play, so this is the VIC's registers mirrored every 64 bytes, the SID's every 32, colour RAM and the two CIAs, and $DE00/$DF00 read zero. The one STA $01 in the game's own code ($8CBE) clears HIRAM, sets LORAM and leaves CHAREN alone, so the I/O is never banked out and the RAM under it is never addressed. What the dump held is that register file; the RAM behind it, which only the emulator's own bank shows, holds a copy of $BCCE-$C2B5 at $D639-$DC20 and nothing reads it. facts.md, \"Data tables\" and \"The `$D8xx` cluster is the loaded image twice\""
+      ],
+      [
+        "$0400",
+        "$07E7",
+        "the colour matrix the VIC reads over the bitmap ($D018 = $19 puts it at $0400): drawn, not loaded. All 1,000 bytes differ between the hand-over snapshot (work/entry.vsf) and play (work/play-forest.vsf), and the game writes the cells as it paints a screen - $9A0D copies a screen's cells, $AA9F the wipe's, and the block renderer at $8FC7 a picture's. facts.md, \"Graphics\""
+      ],
+      [
+        "$2000",
+        "$3F3F",
+        "the bitmap the VIC shows ($D018 = $19, 320 by 200 at $2000): drawn, not loaded. 7,108 of its 8,000 bytes differ between the hand-over snapshot and play, and every screen is painted into it from the picture blocks at $4466. The symbols minted here by operands name cells the drawing code writes and say nothing about the game. facts.md, \"Graphics\""
+      ]
+    ],
+    "extra": [],
+    "include": []
+  },
+  "io": [],
+  "regions": [],
+  "links": {
+    "wiki": {
+      "title": "Robin of the Wood – C64-Wiki",
+      "url": "https://www.c64-wiki.com/wiki/Robin_of_the_Wood"
+    },
+    "longplay": {
+      "title": "C64 Longplay - Robin Of the Wood (DerSchmu; tool-assisted)",
+      "url": "https://www.youtube.com/watch?v=pbJMj1vH1rY"
+    },
+    "manual": {
+      "title": "Robin of the Wood - documentation and controls (Lemon64; the text is uncredited there)",
+      "url": "https://www.lemon64.com/game/robin-of-the-wood"
+    }
+  }
+}

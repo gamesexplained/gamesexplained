@@ -1,0 +1,541 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin of the Wood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:22px;--h1:34px}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+.rw-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px}
+.rw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.rw-bar .rw-k{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-right:2px}
+.rw-read{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin-top:12px;line-height:1.7}
+.rw-read b{color:var(--ink)}
+.rw-map{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px;cursor:crosshair}
+.rw-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.rw-grid2{grid-template-columns:1fr}}
+.rw-state{font-family:var(--fm);font-size:13px;line-height:1.9;color:var(--ink-soft)}
+.rw-state b{color:var(--ink);font-weight:500}
+.rw-say{min-height:2.6em;color:var(--ink-soft);margin-top:10px}
+.rw-say b{color:var(--ink)}
+.rw-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.rw-pair{grid-template-columns:1fr}}
+.rw-note{font-size:14px;color:var(--ink-mute);margin-top:10px}
+.rw-fig{width:100%;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Odin Computer Graphics</p>
+  <h1>Robin of the Wood</h1>
+  <p class="sub">A forest of 320 screens, one walking figure, and a colour code that decides what hurts. The game's own map, pictures and music, read from its bytes.</p>
+</header>
+<main class="wrap">
+
+<section>
+  <p class="fig">01 · The game</p>
+  <h2 class="t">A wood that arrives one screen at a time</h2>
+  <p class="lede">Walk off an edge and the next screen is already there. The Sheriff of Nottingham has hung a silver arrow as the prize of an archery contest, and the wood is full of his soldiers.</p>
+  <div class="two">
+    <figure><img src="reference/title.png" alt="The title picture: a Robin Hood figure drawing a bow in a green wood"><figcaption class="cap">The title picture, captured from the tape release in the emulator.</figcaption></figure>
+    <figure><img src="reference/play-forest.png" alt="A play screen: a forest path, Robin in green, a creature above him and the status panel below"><figcaption class="cap">A play screen. Robin is the green figure on the path; the head and numbers along the bottom are painted into the picture.</figcaption></figure>
+  </div>
+  <p>Robin begins with nothing. The Ent who keeps the wood's shop sells three things, three sacks of gold at a time: a sword, then a bow with ten arrows, then one of the three charmed arrows that let him enter the tournament unrecognised. Three charmed arrows and the castle door are the whole of the win condition.</p>
+  <p>A life has 38 points of energy. A hazard painted into the ground takes five of them; the figure that walks each path takes one each time it passes. When the energy runs out a life goes: the screen blanks for about three seconds, the panel is redrawn and Robin is put back on the same screen with a fresh 38 points. Three lives are what a game starts with, and the last one ends on the game-over panel. The last life ends on the game-over panel.</p>
+</section>
+
+<section>
+  <p class="fig">02 · The wood</p>
+  <h2 class="t">The forest is a 16 by 20 table of screens</h2>
+  <p>The whole wood is one table of 320 bytes at <code>$E9E8</code>, sixteen columns by twenty rows. Each byte names the picture the screen is drawn from; its top bit asks for the mirrored copy of that picture. Two more bytes, <code>$87</code> for the column and <code>$88</code> for the row, say where Robin is. A step off an edge moves one of them and redraws, which is why the forest flips rather than scrolls.</p>
+  <div class="plate">
+    <div class="rw-grid2">
+      <div>
+        <canvas id="rw-screen" class="rw-canvas" width="640" height="256" aria-label="A wood screen drawn from the game's picture lists"></canvas>
+        <div class="rw-bar">
+          <span class="rw-k">Walk</span>
+          <button type="button" data-step="up" aria-label="One screen up">↑</button>
+          <button type="button" data-step="down" aria-label="One screen down">↓</button>
+          <button type="button" data-step="left" aria-label="One screen left">←</button>
+          <button type="button" data-step="right" aria-label="One screen right">→</button>
+          <span class="rw-k" style="margin-left:8px">Layers</span>
+          <button type="button" data-layer="both" aria-pressed="true">Picture and path</button>
+          <button type="button" data-layer="picture" aria-pressed="false">Picture only</button>
+        </div>
+        <p class="rw-read" id="rw-pos">Loading the wood…</p>
+      </div>
+      <div>
+        <canvas id="rw-map" class="rw-map" width="640" height="320" aria-label="The 16 by 20 map of the wood; click a screen to draw it"></canvas>
+        <p class="cap">All 320 screens, north at the top, each drawn from its own picture list. Click one to draw it at the left.</p>
+      </div>
+    </div>
+    <p class="cap"><b>Rebuilt from the game's bytes.</b> The screen comes from the 41 picture lists at <code>$E000</code> and the 85 picture blocks the table at <code>$43BC</code> names. The path is a second list, one per map column, drawn over the picture. The little map is the same drawing at a quarter of the size. Held against the machine: on the screen at row 16, column 1, 771 of the 1000 tiles come out byte for byte what the game's own drawing left in memory, and every tile that differs sits in one drawn object (rows 1 to 8, columns 15 to 24) or in the panel below the play area. Those objects, and the three landmark buildings, come from tables the game changes as it plays, and the page draws none of them.</p>
+  </div>
+  <p>Two bytes are not like the rest: the map holds two <code>$FF</code> entries, both in column 9, whose picture number is past the 38 the game uses. What the game draws when Robin reaches one of those cells has not been seen.</p>
+</section>
+
+<section>
+  <p class="fig">03 · One screen</p>
+  <h2 class="t">A screen is a list of forty-byte cell rows</h2>
+  <p>A picture is a count byte and that many pairs of a cell and a block number. A cell is a place in the 40 by 25 grid of eight-by-eight tiles, written as the row times eight plus the block column, which counts groups of five tiles across; a block is five tiles wide and one to four tiles tall, forty bytes to a row, and each tile's eight bytes stand together. The block carries its own colour byte, so every tile it covers takes that colour from colour RAM, and the block's byte may ask for the mirrored copy, which swaps each pair of pixels as it reverses the row.</p>
+  <div class="plate">
+    <canvas id="rw-strips" class="rw-canvas" width="640" height="256" aria-label="The same screen drawn with its two lists separated"></canvas>
+    <div class="rw-bar">
+      <span class="rw-k">Show</span>
+      <button type="button" data-strip="both" aria-pressed="true">Both lists</button>
+      <button type="button" data-strip="picture" aria-pressed="false">The picture list</button>
+      <button type="button" data-strip="ground" aria-pressed="false">The path list</button>
+    </div>
+    <p class="cap">The picture list is drawn first, then the path. Each map row's word at <code>$126C</code> points at sixteen column lists from <code>$EB28</code>, and a screen draws the one its column names. The 41 picture lists run from <code>$E000</code> to the three <code>$FF</code> bytes at <code>$E9BD</code> that stop the walk. <b>The screen here is row 2, column 9</b>, not the one above: rows 16 to 19 draw no path list at all, and this is a screen that has two strips of its own.</p>
+  </div>
+</section>
+
+<section>
+  <p class="fig">04 · Robin</p>
+  <h2 class="t">One figure, drawn from two sprites and a swing that paints the ground</h2>
+  <p>Robin is sprites 0 and 1, at the same x with one 21 rows above the other: the top sprite carries the point of his hood, the bottom one his body, and together they stand 42 rows tall. The three creature slots are sprite pairs of their own, 2/3, 4/5 and 6/7, each switched on when its slot is placed. The joystick is read from control port 2; fire starts an eleven-step swing, one frame every six interrupts, and the swing has no projectile of its own.</p>
+  <div class="plate">
+    <div class="rw-pair">
+      <div>
+        <canvas id="rw-walk" class="rw-fig" width="192" height="256" aria-label="Robin's walk pictures cycling"></canvas>
+        <p class="cap"><b>Walk.</b> The ten rightward pictures of the bank at <code>$79E5</code>. In play a new picture comes every four steps of the walk, so this pace is a stand-in for movement, not a clock the game keeps.</p>
+      </div>
+      <div>
+        <canvas id="rw-swing" class="rw-fig" width="192" height="336" aria-label="Robin's attack pictures cycling"></canvas>
+        <p class="cap"><b>Swing.</b> The thirteen 128-byte pictures at <code>$841D</code>, one every six interrupts, which is about eight a second. The swing also exclusive-ORs its 80-byte frame into the bitmap, so it leaves a mark on the ground and puts it back.</p>
+      </div>
+    </div>
+  </div>
+  <p>That mark is the weapon. Every strike paints ten map cells with the terrain code <code>$A9</code> and gives them colour 5, then restores them when the swing ends. A creature standing in those cells dies when the game's creature test reads the painted code. A creature's own sprite never touches Robin: the video chip's collision registers are never read, and a sprite passing over him does nothing.</p>
+  <p>The bow is the other way to fight. With the bow bought, fire spends one of the ten arrows on a flying object that starts three columns to his left and is stepped one cell a frame, exclusive-ORing a whole cell into the picture as it goes; it ends when its column count reaches 40 or falls below zero. Which of the three attacks fire starts depends on the weapon byte <code>$A9</code> and the arrows left: no weapon runs the plain swing, the sword runs a longer one, and the bow launches the arrow. A staff swing stays with Robin, and the painted cell sets a creature's counter.</p>
+</section>
+
+<section>
+  <p class="fig">05 · Damage</p>
+  <h2 class="t">Three lives, 38 points each, and a colour code for harm</h2>
+  <p>A life starts with 38 points of energy in <code>$F7</code>. The game reads four cells around Robin's feet every frame and looks only at the low nibble of their colour: a cell whose nibble is <code>1</code> takes five points. Nothing else in the picture, and no sprite, is consulted. The other wound is the figure that walks each path: when it reaches his column, when his x lies within twelve pixels of it and when his y is between <code>$35</code> and <code>$4A</code>, it takes one point.</p>
+  <div class="plate">
+    <div class="rw-grid2">
+      <canvas id="rw-reach" class="rw-canvas" width="640" height="240" aria-label="The five-row block a swing paints, against the row the creature test reads"></canvas>
+      <div>
+        <div class="rw-state" id="rw-reach-read"></div>
+        <p class="rw-bar" style="display:block"><label for="rw-row" class="rw-k">Robin's y, <code>$76</code></label><br><input id="rw-row" type="range" min="0" max="191" value="66" step="1" style="width:100%"></p>
+      </div>
+    </div>
+    <p class="cap">The swing paints rows (<code>$76</code> divided by eight) plus one to plus five. The creature test reads row 12. A swing from y 56 or lower reaches the row; a swing from y 48 paints rows 7 to 11 and can never touch a creature standing on the path, however close it looks.</p>
+  </div>
+  <p>That is why the same swing kills on one screen and misses on another. The path is row 12, so where Robin stands on the bank above it decides whether his staff arrives.</p>
+</section>
+
+<section>
+  <p class="fig">06 · The shop</p>
+  <h2 class="t">The Ent sells in one order, and only when Robin stands in one band</h2>
+  <p>The three gates are polled every frame. Standing on the right screen with three bags is not enough: the buyer must also stand inside a band forty pixels wide whose position the game takes from a byte of the Ent's own drawing script. The sword must come before the bow, and both before the charmed arrows.</p>
+  <div class="plate">
+    <div class="rw-state" id="rw-shop-state"></div>
+    <div class="rw-bar">
+      <button type="button" data-buy="sword">Buy the sword</button>
+      <button type="button" data-buy="bow">Buy the bow</button>
+      <button type="button" data-buy="magic">Buy a charmed arrow</button>
+      <label class="rw-k" style="margin-left:8px"><input type="checkbox" id="rw-band" checked> standing in the band</label>
+      <button type="button" data-buy="reset">Start again</button>
+    </div>
+    <p class="rw-say" id="rw-shop-say">Eight sacks of gold, and no weapons yet.</p>
+    <p class="cap">The rules are the game's: three bags a purchase, the gates at <code>$CDF8</code>, <code>$CCA4</code> and <code>$CCF2</code>, and the band test at <code>$CD6F</code>. All three purchases were run from the play snapshot with five sacks in the carried list, Robin inside the band and outside it. The four screens the game can pick for the shop all carry the same picture.</p>
+  </div>
+</section>
+
+<section>
+  <p class="fig">07 · Music</p>
+  <h2 class="t">Two voices, twenty-one tunes, and one tune that is silence</h2>
+  <p>The interrupt calls the music player once a frame. Each tune is a ten-byte record: two pointers to note tables, the number of steps, how many frames a step lasts, attack and decay for both voices, a waveform flag byte, and the tune to play next. The bytes make two loops, tunes 1 to 10 back to 1 and 12 to 20 back to 12; tune 11 is twelve steps that name no note, so the voices hold what tune 10 left them. The third voice is kept for effects.</p>
+  <div class="plate">
+    <div id="rw-music"></div>
+    <p class="cap"><b>The game's own driver.</b> The player at <code>$A0F2</code> runs on the kit's 6502 over the tune records and note tables in <code>listing.json</code>, and its writes to the sound chip go through a model of the SID. The frequencies are one table of 77 semitones tuned for a PAL machine; the two voices are detuned against each other by up to a quarter of a semitone. The tunes are the game's, not a recording.</p>
+  </div>
+  <p>The music has no name in the binary. Gamebase64 credits Fred Gray; a retrogames.biz page names Odin Computer Graphics instead. Neither claim can be settled from the image. Nor does the code say which tune plays at the title: the game sets tune 1 as a play starts and tune 21 when one ends.</p>
+</section>
+
+<section>
+  <p class="fig">08 · Where this page stands</p>
+  <h2 class="t">A first full read, honestly labelled</h2>
+  <p class="note">This is a run below Silver: the game boots, the loader is described, every feature is listed, the controls are settled on the emulator, and 76.8 % of the game's own bytes are explained (35,563 of 46,302: 71.8 % of the code and 78.8 % of the data). The rest is open work: 1,709 bytes of loaded data in 31 stretches, the largest undescribed run a 105-byte routine at <code>$B947</code>, and 513 comments in the listing that a second model has not yet sampled. The tabs beside this one are built from the same reading.</p>
+  <p>The map, the picture library, the sprite banks, the panel's alphabet and every moving shape are drawn from the bytes the Source tab shows. Where a widget rests on a live measurement, the caption says so; where a reading is open, the page says that too.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* robin-draw */
+// The wood's screens as the game draws them, from the picture lists at $E000, the block table at
+// $43BC and the wood's row lists at $126C/$EB28. rwScreen gives the bitmap, the colour RAM and the
+// shadow screen matrix in the 40 by 25 cell grid the game draws into.
+function rwLists(ram) {
+  const out = []; let p = 0xE000;
+  while (ram[p] !== 0xFF) { out.push([p, ram[p]]); p += 1 + 2 * ram[p]; }
+  return out;
+}
+function rwBlock(ram, num) {
+  const a = ram[0x43BC + 2 * (num & 0x7F)] | ram[0x43BD + 2 * (num & 0x7F)] << 8;
+  const h = ram[a], rows = h & 0x0F, width = (h >> 4) * 8, raw = ram[a + 1];
+  let q = a + 2, colour = raw, second = 0;
+  if (raw >= 0x10) {
+    second = ram[a + 2]; q = a + 3; colour = raw & 0x0F;
+    if (second === 0) q += 5 * rows;
+  } else q += 5 * rows;
+  return { rows, width, colour, second, pix: ram.subarray(q, q + width * rows) };
+}
+// The game keeps a 256-byte table at $0300-$03FF: each byte with its four two-pixel pairs
+// reversed, so a fat pixel can be flipped on its own. The listing annotates the first 64 bytes of
+// it; the rest is the same rule all the way, and the page works it out rather than carry a table
+// the game already derives (test_screen_render checks it against the bytes that are annotated).
+const RW_REV = (() => {
+  const t = new Uint8Array(256);
+  for (let v = 0; v < 256; v++) { let o = 0; for (let p = 0; p < 4; p++) o |= ((v >> (2 * p)) & 3) << (6 - 2 * p); t[v] = o; }
+  return t;
+})();
+function rwMirror(ram, pix, rows) {
+  // $9597's flip: every byte's four pixel pairs are reversed through the table at $0300, then the
+  // row's first eight bytes swap with its last eight and the next eight with the eight before the
+  // last. The middle eight - the block's centre cell - stay put: $966C swaps $1000 with $1020 and
+  // $1008 with $1018 and never touches $1010, so the centre cell is not mirrored within itself.
+  const out = new Uint8Array(rows * 40);
+  for (let y = 0; y < rows; y++) {
+    const row = out.subarray(y * 40, y * 40 + 40);
+    for (let k = 0; k < 40; k++) row[k] = RW_REV[pix[y * 40 + k]];
+    for (let k = 0; k < 8; k++) {
+      let t = row[k]; row[k] = row[k + 32]; row[k + 32] = t;
+      t = row[k + 8]; row[k + 8] = row[k + 24]; row[k + 24] = t;
+    }
+  }
+  return out;
+}
+function rwList(ram, bmp, cram, p, mirror) {
+  const n = ram[p];
+  for (let i = 0; i < n; i++) {
+    const cell = ram[p + 1 + 2 * i], num = ram[p + 2 + 2 * i];
+    const b = rwBlock(ram, num & 0x7F);
+    const pix = (mirror ^ (num >> 7)) ? rwMirror(ram, b.pix, b.rows) : b.pix;
+    // a mirrored screen puts the five-cell group on the other side, so the group number flips
+    const group = mirror ? 7 - (cell & 7) : cell & 7;
+    let dst = group * 40 + (cell >> 3) * 320;
+    for (let y = 0; y < b.rows; y++) {
+      bmp.set(pix.subarray(y * 40, y * 40 + 40), dst);
+      dst += 320;
+    }
+    // and the block gives its five cells of each row one colour
+    for (let y = 0; y < b.rows; y++) {
+      const row = (cell >> 3) + y;
+      if (row > 24) break;
+      for (let k = 0; k < 5; k++) cram[row * 40 + group * 5 + k] = b.colour;
+    }
+  }
+}
+function rwScreen(ram, row, col, ground) {
+  const bmp = new Uint8Array(8000), cram = new Uint8Array(1000), matrix = new Uint8Array(1000);
+  const lists = rwLists(ram), picb = ram[0xE9E8 + row * 16 + col];
+  const num = picb & 0x7F, mirror = picb >> 7, ok = num < lists.length;
+  if (ok) {
+    rwList(ram, bmp, cram, lists[num][0], mirror);
+    if (ground !== false && row < 16) {
+      let p = ram[0x126C + 2 * row] | ram[0x126D + 2 * row] << 8;
+      for (let c = 0; c < col; c++) p += 1 + 2 * ram[p];
+      rwList(ram, bmp, cram, p, mirror);
+    }
+  }
+  return { bmp, cram, matrix, picture: picb, ok };
+}
+// The play area (text rows 2 to 17) as 320 by 128 palette indices, 0 for the background.
+//
+// The picture is stored a cell at a time, not a scanline at a time: cell (row, column) is the
+// eight bytes at $2000 + (row * 40 + column) * 8, one byte to a line of that cell, four fat pixels
+// across. Measured on the machine with the processor stopped: one byte written at $2005 changed
+// the eight pixels of the sixth line of cell 0, 0, and a byte at $2000 + 41 * 8 the same line of
+// cell 1, 1. Each cell's four-colour pixel takes the cell's colour from colour RAM ($D800), which
+// is what the drawing writes; the two colours of the %01 and %10 pixels come from registers and a
+// per-cell table of the block's own, and the page draws every lit pixel in the cell's colour.
+function rwPixels(s) {
+  const out = new Uint8Array(320 * 128);
+  for (let y = 0; y < 128; y++) {
+    const row = 2 + (y >> 3), line = y & 7;
+    for (let c = 0; c < 40; c++) {
+      const byte = s.bmp[(row * 40 + c) * 8 + line], colour = s.cram[row * 40 + c] & 0x0F;
+      for (let k = 0; k < 4; k++) {
+        const bits = (byte >> (6 - 2 * k)) & 3;
+        const v = bits === 0 ? 0 : colour;
+        const x = c * 8 + k * 2;
+        out[y * 320 + x] = v; out[y * 320 + x + 1] = v;
+      }
+    }
+  }
+  return out;
+}
+function rwPaint(ctx, px, scale, sx, sy) {
+  const img = ctx.createImageData(320 * scale, 128 * scale), PAL = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  for (let y = 0; y < 128 * scale; y++) for (let x = 0; x < 320 * scale; x++) {
+    const v = px[(y / scale | 0) * 320 + (x / scale | 0)], c = PAL[v], o = (y * 320 * scale + x) * 4;
+    img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, sx | 0, sy | 0);
+}
+// A picture of a fixed-size bank: bytes a row, rows, in the screen's multicolour colours.
+function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour) {
+  const PAL = C64.PAL;
+  for (let y = 0; y < rows; y++) for (let b = 0; b < bytesPerRow; b++) {
+    const byte = data[y * bytesPerRow + b];
+    for (let k = 0; k < 4; k++) {
+      const bits = (byte >> (6 - 2 * k)) & 3;
+      if (bits === 0) continue;
+      ctx.fillStyle = bits === 1 ? PAL[9] : bits === 2 ? PAL[10] : PAL[colour || 5];
+      ctx.fillRect(px + (b * 4 + k) * 2 * scale, py + y * scale, 2 * scale, scale);
+    }
+  }
+}
+// end of robin-draw
+</script>
+<script>
+/* robin-music */
+// The game's music player at $A0F2, run as the game runs it: one call a frame on the interrupt. The
+// tune's number goes in $46 and the player's own zero page; the driver patches its note-table
+// operands and writes the two voices of the SID. A tune's last record byte names the next tune, so
+// the player never stops by itself; Stop is the page's.
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  base.set(D.mem, D.base);
+  const sid = new Uint8Array(25);
+  let mem, cpu, writes = [];
+  const io = {
+    read(ad) { return 0; },
+    write(ad, val) { if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); } },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      mem = base.slice();
+      cpu = new C64Cpu.CPU(mem, { port: 0x15, io });
+      sid.fill(0); writes = [];
+      mem[0x46] = D.tunes[t] & 0xFF;
+      mem[0x53] = 0xFF;   // the pulse width the game sets so a pulse voice keeps sounding
+    },
+    stop() { cpu = null; },
+    play() {
+      if (!cpu) return;
+      writes = [];
+      cpu.call(0xA0F2, {}, { maxSteps: 30000 });
+    },
+    playing() { return !!cpu; },
+  };
+}
+// end of robin-music
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') {
+    for (const el of document.querySelectorAll('canvas')) el.replaceWith(Object.assign(document.createElement('p'), { className: 'note', textContent: 'This drawing uses the site\'s shared C64 library; it works in the built site.' }));
+    return;
+  }
+  let L, lists;
+  const start = { row: 16, col: 1 };
+  let at = { ...start }, layer = 'both';
+
+  function drawScreen() {
+    const s = rwScreen(L.ram, at.row, at.col, layer !== 'picture');
+    const px = rwPixels(s);
+    const ctx = C64.canvas($('rw-screen'), 640, 256);
+    rwPaint(ctx, px, 2, 0, 0);
+    const picb = s.picture, num = picb & 0x7F, mx = picb >> 7;
+    const names = ['the picture list', 'a mirrored picture'];
+    $('rw-pos').innerHTML = 'Screen <b>column ' + at.col + ', row ' + at.row + '</b> · picture <b>$' + num.toString(16).padStart(2, '0') + '</b>' +
+      (mx ? ' · <b>mirrored</b>' : '') + ' · ' + (s.ok ? 'drawn from ' + lists.length + ' picture lists' : '<b>a map byte past the picture table</b>');
+    for (const b of document.querySelectorAll('[data-step]')) b.disabled = !s.ok;
+  }
+  function drawMap() {
+    const el = $('rw-map'), ctx = C64.canvas(el, 640, 320);
+    const img = ctx.createImageData(640, 320);
+    const PAL = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+    for (let row = 0; row < 20; row++) for (let col = 0; col < 16; col++) {
+      const s = rwScreen(L.ram, row, col, true), px = rwPixels(s);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 40; x++) {
+        const c = PAL[px[(y * 8) * 320 + x * 8]], o = ((row * 16 + y) * 640 + col * 40 + x) * 4;
+        img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    ctx.strokeStyle = '#f1efea'; ctx.lineWidth = 2;
+    ctx.strokeRect(at.col * 40 + 1, at.row * 16 + 1, 38, 14);
+    el.onclick = (e) => {
+      const r = el.getBoundingClientRect();
+      const col = Math.floor((e.clientX - r.left) / r.width * 16), row = Math.floor((e.clientY - r.top) / r.height * 20);
+      if (col < 0 || col > 15 || row < 0 || row > 19) return;
+      at = { row, col }; drawScreen(); drawMap();
+    };
+  }
+  function step(dir) {
+    const d = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[dir];
+    at = { row: (at.row + d[0] + 20) % 20, col: (at.col + d[1] + 16) % 16 };
+    drawScreen(); drawMap();
+  }
+  for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => step(b.dataset.step);
+  for (const b of document.querySelectorAll('[data-layer]')) b.onclick = () => {
+    layer = b.dataset.layer;
+    for (const o of document.querySelectorAll('[data-layer]')) o.setAttribute('aria-pressed', String(o === b));
+    drawScreen();
+  };
+
+  // The two lists, separated. The screen here is not the one above: rows 16 to 19 draw no path
+  // list at all, so the screen the page opens on would show the same drawing either way. Row 2,
+  // column 9 has two strips of its own.
+  const stripAt = { row: 2, col: 9 };
+  let strip = 'both';
+  function drawStrips() {
+    const ctx = C64.canvas($('rw-strips'), 640, 256);
+    const s = rwScreen(L.ram, stripAt.row, stripAt.col, strip !== 'picture');
+    const bmp = strip === 'ground' ? new Uint8Array(8000) : s.bmp;
+    if (strip === 'ground') {
+      // only the path: clear the picture list and redraw the row list
+      const picb = L.ram[0xE9E8 + stripAt.row * 16 + stripAt.col], mirror = picb >> 7;
+      let p = L.ram[0x126C + 2 * stripAt.row] | L.ram[0x126D + 2 * stripAt.row] << 8;
+      for (let c = 0; c < stripAt.col; c++) p += 1 + 2 * L.ram[p];
+      rwList(L.ram, bmp, s.cram, p, mirror);
+    }
+    const px = rwPixels({ bmp, cram: s.cram });
+    rwPaint(ctx, px, 2, 0, 0);
+  }
+  for (const b of document.querySelectorAll('[data-strip]')) b.onclick = () => {
+    strip = b.dataset.strip;
+    for (const o of document.querySelectorAll('[data-strip]')) o.setAttribute('aria-pressed', String(o === b));
+    drawStrips();
+  };
+
+  // the two sprite animations
+  function animateRobin() {
+    const walk = $('rw-walk'), swing = $('rw-swing');
+    const wctx = C64.canvas(walk, 192, 256), sctx = C64.canvas(swing, 192, 336);
+    let f = 0;
+    setInterval(() => {
+      wctx.fillStyle = '#15171b'; wctx.fillRect(0, 0, 192, 256);
+      const a = L.sym('figure_picture_bank');
+      // the first ten pictures at $79E5 are 96 bytes each
+      rwFigure(wctx, L.ram.subarray(0x79E5 + (f % 10) * 96, 0x79E5 + (f % 10 + 1) * 96), 3, 32, 12, 8, 6, 5);
+      sctx.fillStyle = '#15171b'; sctx.fillRect(0, 0, 192, 336);
+      const p = L.ram[0x83E5 + 2 * (f % 13)] | L.ram[0x83E6 + 2 * (f % 13)] << 8;
+      rwFigure(sctx, L.ram.subarray(p, p + 128), 3, 42, 12, 0, 6, 5);
+      // the xors of the swing into the bitmap are not drawn: this is the sprite window
+      f++;
+    }, 125);
+  }
+
+  // the swing's reach
+  function drawReach() {
+    const ctx = C64.canvas($('rw-reach'), 640, 240);
+    const y = +$('rw-row').value, base = (y >> 3) + 1;
+    ctx.fillStyle = '#15171b'; ctx.fillRect(0, 0, 640, 240);
+    for (let row = 0; row < 24; row++) {
+      const top = 6 + row * 9.4;
+      const inBlock = row >= base && row <= base + 4;
+      ctx.fillStyle = row === 12 ? '#e3c46b' : inBlock ? '#3f6f43' : '#252a31';
+      ctx.fillRect(40, top, 560, 8);
+      ctx.fillStyle = row === 12 ? '#15171b' : '#cfd3d8';
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.fillText(String(row), 12, top + 8);
+    }
+    ctx.fillStyle = '#cfd3d8'; ctx.font = '12px "IBM Plex Mono", monospace';
+    ctx.fillText('a creature stands here: row 12 is the row the test reads', 300, 236);
+    const hit = base <= 12 && 12 <= base + 4;
+    $('rw-reach-read').innerHTML = 'Robin at y <b>' + y + '</b> paints rows <b>' + base + ' to ' + (base + 4) + '</b>.<br>' +
+      (hit ? 'The block covers row 12, so a creature there is <b>hit</b>.' : 'The block stops above row 12, so a creature there is <b>not reached</b>.');
+  }
+
+  // the shop
+  const shop = { bags: 8, weapons: 0, arrows: 0, magic: 0 };
+  function drawShop(say) {
+    const s = shop, sword = s.weapons & 1, bow = s.weapons & 2;
+    $('rw-shop-state').innerHTML =
+      'Sword <b>' + (sword ? 'held' : '—') + '</b> · Bow <b>' + (bow ? 'held' : '—') + '</b> · arrows <b>' + (bow ? s.arrows : 0) + '</b> · charmed arrows <b>' + s.magic + '</b> · gold <b>' + s.bags + '</b>';
+    if (say) $('rw-shop-say').innerHTML = say;
+  }
+  function buy(what) {
+    if (what === 'reset') { shop.bags = 8; shop.weapons = 0; shop.arrows = 0; shop.magic = 0; drawShop('Eight sacks of gold, and no weapons yet.'); return; }
+    const inBand = $('rw-band').checked;
+    if (!inBand) { drawShop('The Ent does not look up. Robin is outside the forty-pixel band.'); return; }
+    if (shop.bags < 3) { drawShop('Three bags are the price. Robin has ' + shop.bags + '.'); return; }
+    if (what === 'sword') {
+      if (shop.weapons & 1) { drawShop('He already carries the sword.'); return; }
+      shop.weapons |= 1; shop.bags -= 3; drawShop('Three bags go to the poor of the parish. The sword is his.');
+    } else if (what === 'bow') {
+      if (!(shop.weapons & 1)) { drawShop('The Ent keeps the bow back until the sword has been paid for.'); return; }
+      if (shop.weapons & 2) { drawShop('He already carries the bow, and ten arrows with it.'); return; }
+      shop.weapons |= 2; shop.arrows = 10; shop.bags -= 3; drawShop('Three bags, the bow and ten arrows. Each swing spends one arrow.');
+    } else {
+      if ((shop.weapons & 3) !== 3) { drawShop('The charmed arrows need both weapons in hand first.'); return; }
+      if (shop.magic >= 3) { drawShop('Three is all the game will carry.'); return; }
+      shop.magic += 1; shop.bags -= 3; drawShop('One charmed arrow. Three, and the castle door, end the game.');
+    }
+  }
+  for (const b of document.querySelectorAll('[data-buy]')) b.onclick = () => buy(b.dataset.buy);
+
+  function boot() {
+    L = null;
+    C64.load('listing.json').then((l) => {
+      L = l;
+      lists = rwLists(L.ram);
+      drawScreen(); drawMap(); drawStrips(); drawReach(); drawShop();
+      $('rw-row').oninput = drawReach;
+      animateRobin();
+      // the music
+      if (typeof C64Sid !== 'undefined' && typeof C64Cpu !== 'undefined') {
+        const mem = L.ram.slice(0xA083, 0xA62B + 1);
+        C64Sid.mount($('rw-music'), {
+          driver: createDriver,
+          data: { mem: Array.from(mem), base: 0xA083, tunes: Array.from({ length: 21 }, (_, n) => n + 1) },
+          tunes: Array.from({ length: 21 }, (_, n) => 'Tune ' + (n + 1)),
+        });
+      } else {
+        $('rw-music').innerHTML = '<p class="note">The tune player needs the site\'s shared sound scripts; it works in the built site.</p>';
+      }
+    }).catch((e) => { console.error(e); $('rw-pos').textContent = 'The listing could not be loaded; this widget works in the built site.'; });
+  }
+  boot();
+})();
+</script>

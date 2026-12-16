@@ -1,0 +1,322 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin of the Wood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --accent:#1f5fa8;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate) + :is(p,ul,ol,dl,table,figure,div){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.mw-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px;cursor:crosshair}
+.mw-canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mw-wide{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px}
+.mw-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.mw-k{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+.mw-read{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);margin-top:12px;line-height:1.7}
+.mw-read b{color:var(--ink)}
+.mw-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:760px){:root{--gx:22px;--h1:34px}.mw-grid2{grid-template-columns:1fr}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Odin Computer Graphics</p>
+  <h1>Robin of the Wood</h1>
+  <p class="sub">The wood as the game stores it: 320 screens, sixteen across and twenty down, each drawn from its own picture list.</p>
+</header>
+<main class="wrap">
+
+<section id="wood">
+  <p class="fig">01 · The wood</p>
+  <h2 class="t">Every screen of the forest, drawn from the map</h2>
+  <p class="lede">One 320-byte table at <code>$E9E8</code> holds the whole forest: sixteen columns by twenty rows, each byte the number of the picture list the screen is drawn from, with its top bit asking for the mirrored copy. Click a screen to look at it below.</p>
+  <div class="plate">
+    <canvas class="mw-canvas" id="mw-map" width="1280" height="640" role="img" aria-label="All 320 screens of the wood, sixteen columns by twenty rows"></canvas>
+    <p class="cap">All 320 screens, north at the top. Each is drawn by the same code the game uses: the picture list the map byte names, then the row's own path list for that column, from the sixteen lists each map row holds at <code>$EB28</code>. The two cells at rows 5 and 6 of column 9 read <code>$FF</code> and are drawn here as black: their picture number is past the 38 the game uses.</p>
+  </div>
+  <p>The map names 38 different pictures and asks for the mirrored copy on 116 of its 320 screens. Two of its rows take a different road: rows 16 to 19 branch at <code>$9222</code> and draw no path list at all, so those screens are picture only in this drawing as well.</p>
+</section>
+
+<section id="screen">
+  <p class="fig">02 · One screen</p>
+  <h2 class="t">A screen is a picture list, a path list and the map byte's mirror bit</h2>
+  <div class="plate">
+    <div class="mw-grid2">
+      <div>
+        <canvas class="mw-wide" id="mw-view" width="640" height="256" role="img" aria-label="One screen of the wood, drawn from its picture lists"></canvas>
+        <div class="mw-bar">
+          <div class="pick">
+            <button type="button" id="mw-prev" aria-label="The screen before this one">‹</button>
+            <select id="mw-pick" aria-label="Choose a screen of the wood"></select>
+            <button type="button" id="mw-next" aria-label="The screen after this one">›</button>
+          </div>
+          <span class="mw-k">Layers</span>
+          <button type="button" data-mw-layer="both" aria-pressed="true">Picture and path</button>
+          <button type="button" data-mw-layer="picture" aria-pressed="false">Picture only</button>
+        </div>
+      </div>
+      <div class="mw-read" id="mw-read">Loading the wood…</div>
+    </div>
+    <p class="cap">The picker walks the wood in the order the table holds it: a row of sixteen, then the next row down. <b>The path is a second list.</b> A map row's word at <code>$126C</code> points at sixteen column lists, and the screen draws the one its column names over the picture, before the game adds the things lying in the wood.</p>
+  </div>
+</section>
+
+<section id="places">
+  <p class="fig">03 · The places the code names</p>
+  <h2 class="t">Four shop screens, one tournament room, and two cells with no picture</h2>
+  <p>A few cells of the map are pointed at by name in the code or in the notes.</p>
+  <div class="plate">
+    <table>
+      <thead><tr><th>Place</th><th>Row, column</th><th>What the game does there</th></tr></thead>
+      <tbody>
+        <tr><td>The shop, one of four screens</td><td>2, 0 · 2, 6 · 6, 3 · 9, 14</td><td><code>$9400</code> picks one of the four at the start of a game, and the three gold counters only sell there (<a href="discoveries.html#shop">Discoveries</a>). All four are the same picture, <code>$04</code>, and the one at row 2 column 6 is its mirrored copy.</td></tr>
+        <tr><td>The tournament room</td><td>7, 9</td><td>Three magic arrows held and Robin on this screen is the win (<code>$8F2C</code>), drawn from picture <code>$21</code>: a masonry wall with a green arched door.</td></tr>
+        <tr><td>Two cells with no picture</td><td>5, 9 · 6, 9</td><td>Both read <code>$FF</code>. The low seven bits, <code>$7F</code>, are past the 38 pictures the map otherwise uses; what the game draws there has not been seen.</td></tr>
+        <tr><td>The hollow, the hut and the seller</td><td>drawn on a screen, not stored in the map</td><td>Three drawn landmarks the game places with picture blocks rather than with the map byte (<a href="index.html#wood">How it works, 02</a>).</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">The map does not say which of its pictures is the blue castle or the yellow-red one, so this page leaves them unlabelled. The built-up region the montage shows, rows 2 to 10 and columns 5 to 12, is where both castles and the tournament room sit.</p>
+  </div>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* robin-draw */
+// The wood's screens as the game draws them, from the picture lists at $E000, the block table at
+// $43BC and the wood's row lists at $126C/$EB28. rwScreen gives the bitmap, the colour RAM and the
+// shadow screen matrix in the 40 by 25 cell grid the game draws into.
+function rwLists(ram) {
+  const out = []; let p = 0xE000;
+  while (ram[p] !== 0xFF) { out.push([p, ram[p]]); p += 1 + 2 * ram[p]; }
+  return out;
+}
+function rwBlock(ram, num) {
+  const a = ram[0x43BC + 2 * (num & 0x7F)] | ram[0x43BD + 2 * (num & 0x7F)] << 8;
+  const h = ram[a], rows = h & 0x0F, width = (h >> 4) * 8, raw = ram[a + 1];
+  let q = a + 2, colour = raw, second = 0;
+  if (raw >= 0x10) {
+    second = ram[a + 2]; q = a + 3; colour = raw & 0x0F;
+    if (second === 0) q += 5 * rows;
+  } else q += 5 * rows;
+  return { rows, width, colour, second, pix: ram.subarray(q, q + width * rows) };
+}
+// The game keeps a 256-byte table at $0300-$03FF: each byte with its four two-pixel pairs
+// reversed, so a fat pixel can be flipped on its own. The listing annotates the first 64 bytes of
+// it; the rest is the same rule all the way, and the page works it out rather than carry a table
+// the game already derives (test_screen_render checks it against the bytes that are annotated).
+const RW_REV = (() => {
+  const t = new Uint8Array(256);
+  for (let v = 0; v < 256; v++) { let o = 0; for (let p = 0; p < 4; p++) o |= ((v >> (2 * p)) & 3) << (6 - 2 * p); t[v] = o; }
+  return t;
+})();
+function rwMirror(ram, pix, rows) {
+  // $9597's flip: every byte's four pixel pairs are reversed through the table at $0300, then the
+  // row's first eight bytes swap with its last eight and the next eight with the eight before the
+  // last. The middle eight - the block's centre cell - stay put: $966C swaps $1000 with $1020 and
+  // $1008 with $1018 and never touches $1010, so the centre cell is not mirrored within itself.
+  const out = new Uint8Array(rows * 40);
+  for (let y = 0; y < rows; y++) {
+    const row = out.subarray(y * 40, y * 40 + 40);
+    for (let k = 0; k < 40; k++) row[k] = RW_REV[pix[y * 40 + k]];
+    for (let k = 0; k < 8; k++) {
+      let t = row[k]; row[k] = row[k + 32]; row[k + 32] = t;
+      t = row[k + 8]; row[k + 8] = row[k + 24]; row[k + 24] = t;
+    }
+  }
+  return out;
+}
+function rwList(ram, bmp, cram, p, mirror) {
+  const n = ram[p];
+  for (let i = 0; i < n; i++) {
+    const cell = ram[p + 1 + 2 * i], num = ram[p + 2 + 2 * i];
+    const b = rwBlock(ram, num & 0x7F);
+    const pix = (mirror ^ (num >> 7)) ? rwMirror(ram, b.pix, b.rows) : b.pix;
+    // a mirrored screen puts the five-cell group on the other side, so the group number flips
+    const group = mirror ? 7 - (cell & 7) : cell & 7;
+    let dst = group * 40 + (cell >> 3) * 320;
+    for (let y = 0; y < b.rows; y++) {
+      bmp.set(pix.subarray(y * 40, y * 40 + 40), dst);
+      dst += 320;
+    }
+    // and the block gives its five cells of each row one colour
+    for (let y = 0; y < b.rows; y++) {
+      const row = (cell >> 3) + y;
+      if (row > 24) break;
+      for (let k = 0; k < 5; k++) cram[row * 40 + group * 5 + k] = b.colour;
+    }
+  }
+}
+function rwScreen(ram, row, col, ground) {
+  const bmp = new Uint8Array(8000), cram = new Uint8Array(1000), matrix = new Uint8Array(1000);
+  const lists = rwLists(ram), picb = ram[0xE9E8 + row * 16 + col];
+  const num = picb & 0x7F, mirror = picb >> 7, ok = num < lists.length;
+  if (ok) {
+    rwList(ram, bmp, cram, lists[num][0], mirror);
+    if (ground !== false && row < 16) {
+      let p = ram[0x126C + 2 * row] | ram[0x126D + 2 * row] << 8;
+      for (let c = 0; c < col; c++) p += 1 + 2 * ram[p];
+      rwList(ram, bmp, cram, p, mirror);
+    }
+  }
+  return { bmp, cram, matrix, picture: picb, ok };
+}
+// The play area (text rows 2 to 17) as 320 by 128 palette indices, 0 for the background. The
+// picture is stored a cell at a time: cell (row, column) is the eight bytes at
+// $2000 + (row * 40 + column) * 8, one byte to a line of the cell (index.html, "robin-draw").
+function rwPixels(s) {
+  const out = new Uint8Array(320 * 128);
+  for (let y = 0; y < 128; y++) {
+    const row = 2 + (y >> 3), line = y & 7;
+    for (let c = 0; c < 40; c++) {
+      const byte = s.bmp[(row * 40 + c) * 8 + line], colour = s.cram[row * 40 + c] & 0x0F;
+      for (let k = 0; k < 4; k++) {
+        const bits = (byte >> (6 - 2 * k)) & 3;
+        const v = bits === 0 ? 0 : colour;
+        const x = c * 8 + k * 2;
+        out[y * 320 + x] = v; out[y * 320 + x + 1] = v;
+      }
+    }
+  }
+  return out;
+}
+function rwPaint(ctx, px, scale, sx, sy) {
+  const img = ctx.createImageData(320 * scale, 128 * scale), PAL = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  for (let y = 0; y < 128 * scale; y++) for (let x = 0; x < 320 * scale; x++) {
+    const v = px[(y / scale | 0) * 320 + (x / scale | 0)], c = PAL[v], o = (y * 320 * scale + x) * 4;
+    img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, sx | 0, sy | 0);
+}
+// A picture of a fixed-size bank: bytes a row, rows, in the screen's multicolour colours.
+function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour) {
+  const PAL = C64.PAL;
+  for (let y = 0; y < rows; y++) for (let b = 0; b < bytesPerRow; b++) {
+    const byte = data[y * bytesPerRow + b];
+    for (let k = 0; k < 4; k++) {
+      const bits = (byte >> (6 - 2 * k)) & 3;
+      if (bits === 0) continue;
+      ctx.fillStyle = bits === 1 ? PAL[9] : bits === 2 ? PAL[10] : PAL[colour || 5];
+      ctx.fillRect(px + (b * 4 + k) * 2 * scale, py + y * scale, 2 * scale, scale);
+    }
+  }
+}
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') {
+    for (const el of document.querySelectorAll('canvas')) el.replaceWith(Object.assign(document.createElement('p'), { className: 'cap', textContent: 'These drawings use the site\'s shared C64 library; they work in the built site.' }));
+    return;
+  }
+  let L, lists;
+  let at = { row: 16, col: 1 }, layer = 'both';
+
+  function drawMap() {
+    const el = $('mw-map'), ctx = C64.canvas(el, 1280, 640);
+    const img = ctx.createImageData(1280, 640);
+    const PAL = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+    for (let row = 0; row < 20; row++) for (let col = 0; col < 16; col++) {
+      const s = rwScreen(L.ram, row, col, true), px = rwPixels(s);
+      // sixteen samples down and forty across cover the play area, two by two pixels each
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 40; x++) {
+        const c = PAL[px[(y * 8) * 320 + x * 8]];
+        for (let dy = 0; dy < 2; dy++) {
+          const o = ((row * 32 + y * 2 + dy) * 1280 + col * 80 + x * 2) * 4;
+          for (let dx = 0; dx < 2; dx++) {
+            img.data[o + dx * 4] = c[0]; img.data[o + dx * 4 + 1] = c[1];
+            img.data[o + dx * 4 + 2] = c[2]; img.data[o + dx * 4 + 3] = 255;
+          }
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    ctx.strokeStyle = '#e9e7e1'; ctx.lineWidth = 3;
+    ctx.strokeRect(at.col * 80 + 1, at.row * 32 + 1, 78, 30);
+  }
+  function drawView() {
+    const ctx = C64.canvas($('mw-view'), 640, 256);
+    const s = rwScreen(L.ram, at.row, at.col, layer !== 'picture');
+    rwPaint(ctx, rwPixels(s), 2, 0, 0);
+    const picb = s.picture, num = picb & 0x7F, mirror = picb >> 7;
+    $('mw-read').innerHTML =
+      'Map row <b>' + at.row + '</b>, column <b>' + at.col + '</b><br>' +
+      'byte <b>$' + picb.toString(16).padStart(2, '0') + '</b> · picture <b>$' + num.toString(16).padStart(2, '0') + '</b>' +
+      (mirror ? ' with the <b>mirrored</b> copy' : '') + '<br>' +
+      (at.row < 16 ? 'a path list of its own' : '<b>no path list</b>: rows 16 to 19 draw the picture alone') +
+      (s.ok ? '' : '<br><b>past the picture table</b>');
+    $('mw-pick').value = String(at.row * 16 + at.col);
+  }
+  function show(row, col) {
+    at = { row, col };
+    drawView(); drawMap();
+  }
+  function sync() { drawView(); drawMap(); }
+
+  const pick = $('mw-pick');
+  for (let i = 0; i < 320; i++) {
+    const o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = 'row ' + (i >> 4) + ', column ' + (i & 15);
+    pick.append(o);
+  }
+  pick.onchange = () => show(+pick.value >> 4, +pick.value & 15);
+  $('mw-prev').onclick = () => { const i = (at.row * 16 + at.col + 319) % 320; show(i >> 4, i & 15); };
+  $('mw-next').onclick = () => { const i = (at.row * 16 + at.col + 1) % 320; show(i >> 4, i & 15); };
+  for (const b of document.querySelectorAll('[data-mw-layer]')) b.onclick = () => {
+    layer = b.dataset.mwLayer;
+    for (const o of document.querySelectorAll('[data-mw-layer]')) o.setAttribute('aria-pressed', String(o === b));
+    drawView();
+  };
+  const canvas = $('mw-map');
+  canvas.tabIndex = 0;
+  canvas.onclick = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const col = Math.floor((e.clientX - r.left) / r.width * 16), row = Math.floor((e.clientY - r.top) / r.height * 20);
+    if (col < 0 || col > 15 || row < 0 || row > 19) return;
+    show(row, col);
+  };
+  canvas.onkeydown = (e) => {
+    const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    show((at.row + d[0] + 20) % 20, (at.col + d[1] + 16) % 16);
+  };
+
+  C64.load('listing.json').then((l) => {
+    L = l; lists = rwLists(L.ram);
+    sync();
+  }).catch((e) => {
+    console.error(e);
+    $('mw-read').textContent = 'The listing could not be loaded; this drawing works in the built site.';
+  });
+})();
+</script>

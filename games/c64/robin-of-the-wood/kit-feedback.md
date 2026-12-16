@@ -1,0 +1,44 @@
+# Robin of the Wood — kit feedback
+
+Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
+changed what the run did, what the skills and kit got wrong or left out,
+what was changed, what needs a maintainer's decision, what cost the most
+time, operating system and tool versions.
+
+## Skill text that changed what I did
+
+- `tool-vice-mcp`: "Do not wait for them, or restart the emulator hoping they appear": the `vice_*` tools were not in this session's tool list at all, so every call went through `kit/c64/vice.py` over HTTP from the first one, and no time went into looking for the MCP registration.
+- `10-orient`: "read `$01` (on the C64) at the stop": reading it gave `$05`, which explained why `$0314` held a graphics address and sent the reading to `$FFFE` instead. Without it I would have disassembled sprite data for an hour.
+- `c64/steps`: "a `.vsf`, saved by VICE without ROMs (`tool-vice-mcp`)": the snapshot was saved with `include_roms: false` and is 193 KB.
+- `12-media`: "A machine whose kit has no reader, `kit/<platform>/media.py`, has no ledger": the C64 reader exists but has no `.t64` reader, so `media.json` holds the unread note, the tape's single file is listed by hand in `orientation.md`, and no time went into forcing the ledger.
+- `tool-regen2000`: "Its native HTTP server binds port 3000 with no option to change it": started with `tools.py r2000 <snapshot>` and never fought the port.
+
+## What was changed in the kit
+
+- `kit/c64/INSTALL.md`, "The v3.13.2 zip needed nothing outside that set": says that the v4.0.0 release also needs `libportaudio.so.2` on Ubuntu 26.04, that 24.04's `libportaudio2` lives in `universe` and its `main` path 404s, and that the release then passes 57 of 57 with both packages in `tools/vice-libs`. This run spent about ten minutes on the 404 and on the second missing library.
+
+## Candidates
+
+- The kit has no `.t64` reader: `kit/c64/media.py` lists a `.t64` as unread, and a tape image in that container is the commonest form a Gamebase64 C64 release takes. This run's ledger is empty because of it, and the tape's own blocks and turbo format could not be examined. Another game in `games/` would have the same shape as soon as a contributor supplies a `.t64` rather than a `.dap` or `.tap`.
+- **A counting checkpoint has to be armed on a stopped machine, and few at a time.** Two attempts at a census of the 89 stretches the listing does not count gave different answers before the third agreed with itself. Arming 89 load checkpoints at once starved the emulator, so stretches came back quiet that were busy; and arming on a running machine misses the reads in the frames right after a snapshot loads, which is where a screen redraw lives. Pausing first and arming ten at a time turned four stretches from "not identified" into code and one from silent into read. `tool-vice-mcp` says a checkpoint can fire with neither ignore nor condition in place on a slow host, but not this: that a census wants a stopped machine and a small batch.
+- A screen that is waiting on a keypress reads exactly like a screen that has finished a load: two title screens here cost about two minutes of "wait and see" twice over. `10-orient` says to press whatever starts the game, but not that a still screen after a load is the normal state rather than a fault.
+
+- **A project file left older than `symbols.json` makes every export refuse, and the
+  message does not say how cheap the fix is.** `tools.py r2000 <game>/work/<slug>.regen2000proj`
+  started happily on a project the previous session had not saved after its last
+  annotations, so the session held fewer labels than `symbols.json`;
+  `symbols_export.py` refused, correctly, naming 21 labels it would have lost.
+  `tools.py stop r2000 <folder> --force`, `symbols_import.py <game> <snapshot>`, start
+  again and re-apply the annotation file lost nothing and took one minute. A line of
+  `tools.py r2000` that compares the project's mtime with `symbols.json` and starts
+  from `symbols_import.py` instead would save the next run the detour, and the
+  export's message could name that command.
+
+## Maintainer asks
+
+- **Teach `kit/c64/media.py` to read a `.t64`.** `media.py` answers "not listed (the kit has no reader for a .t64 yet)" for the commonest Gamebase64 container, so a C64 game supplied that way gets an empty `media.json` and cannot answer the Silver row that asks every item on the media to be answered. The format is 64 header bytes, 32 bytes per directory entry and one load address per file; `work/mapfile.py` in this game's folder reads it in forty lines and could be the start. Cost: the whole media step of this run.
+- **Add `libportaudio2` to the Ubuntu 26.04 note in `kit/c64/INSTALL.md`.** It is now in the file (see above), but the passage that lists the `apt-get` line for the release still names only the 24.04 set, so a reader who skips to it will miss the second package. A maintainer may prefer one sentence in both places to the note added here.
+
+## What cost the most time
+
+The `.t64` having no reader: with one, the media list, the file-to-memory map and the guess at what the loader does would have come from the kit rather than from a hand-written parser.
