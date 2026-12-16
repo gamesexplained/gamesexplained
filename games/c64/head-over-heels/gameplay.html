@@ -1,0 +1,190 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head over Heels — Gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.ft-grid{display:grid;gap:6px}
+.ft-grid button{padding:0;position:relative;line-height:0}
+.ft-grid canvas{width:100%;image-rendering:pixelated;display:block}
+.ft-tag{position:absolute;left:3px;top:3px;font:500 11px/1.3 var(--fm);background:rgba(255,255,255,.88);color:var(--ink);border-radius:3px;padding:1px 4px}
+.ft-mark{position:absolute;right:3px;bottom:3px;font:500 10px/1.3 var(--fm);background:var(--chip);color:var(--chip-ink);border-radius:3px;padding:1px 4px}
+.ft-big canvas{width:100%;max-width:768px;image-rendering:pixelated;display:block;margin:0 auto}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-four{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+.ft-four .plate,.ft-two .plate{margin:0;padding:12px}
+.ft-shot,.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-wide{max-width:960px;margin:0 auto}
+.plate{margin:0 0 22px}
+.ft-scroll{overflow-x:auto}
+.ft-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:6px 0}
+.ft-range{width:100%;max-width:520px;display:block}
+.ft-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 0}
+.ft-read{font-family:var(--fm);font-size:14px;background:var(--surface-2);border-radius:6px;padding:10px 12px;margin:12px 0 0}
+.ft-bar-out{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 0;max-width:520px}
+.ft-bar-out div{height:100%;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#e08a3c 6px 12px)}
+.ft-meter{position:relative;width:110px;height:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ft-meter span{position:absolute;left:0;top:0;bottom:0;background:var(--cyan);opacity:.35}
+.ft-meter b{position:relative;font:500 12px/18px var(--fm);padding-left:6px}
+.ft-objs{white-space:nowrap}
+.ft-obj{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px 0 0;padding:2px;background:#222;border-radius:4px;vertical-align:top}
+.ft-obj i{font:500 10px/1.2 var(--fm);color:#fff;font-style:normal}
+.ft-swapped{outline:2px dashed var(--amber);outline-offset:-2px}
+.ft-swapped i{text-decoration:line-through;text-decoration-color:var(--amber)}
+.ft-table canvas{background:#222;border-radius:4px;image-rendering:pixelated}
+.ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ft-dead button{font-size:12px;padding:4px 8px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.ft-table td code{white-space:nowrap}
+.hoh-sheet canvas{image-rendering:pixelated;display:block;max-width:100%}
+.hoh-map{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.hoh-key{display:inline-block;min-width:1.6em;text-align:center;font:500 12px/1.6 var(--fm);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin:0 2px 0 0;background:var(--surface)}
+button.hoh-b{font-size:13px;padding:4px 10px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1987 · Ocean</p>
+  <h1>Gameplay</h1>
+  <p class="sub">Two characters with different gifts, the items that change what they can do, and the rules the code keeps for lives, crowns, and the score.</p>
+</header>
+<main class="wrap">
+<section id="heroes">
+  <p class="fig">01 · Head and Heels</p>
+  <h2 class="t">One jumps, one runs</h2>
+  <p class="lede">The player controls Head, Heels, or both at once when Head sits on Heels. The game keeps which in one byte (<a href="source.html#7678"><code>character_played</code></a>): 1 for Heels, 2 for Head, 3 for both.</p>
+  <div class="ft-two">
+    <figure class="overview-shot" style="margin:0"><img src="reference/head-start-room.png" width="384" height="272" alt="Head alone in a yellow room with wall bars on the left wall and an arched door on the right"><figcaption>Head's cell at the start. The bars on the wall are the ladder the manual says he must learn to climb.</figcaption></figure>
+    <figure class="overview-shot" style="margin:0"><img src="reference/heels-start-room.png" width="384" height="272" alt="Heels in a cyan room with an inner wall, a door in the far wall, and a row of blocks along the front"><figcaption>Heels' cell, the room next door, when Heels is played.</figcaption></figure>
+  </div>
+  <p>Head jumps higher. A jump sets a counter of how long the character keeps rising (<a href="source.html#7F99"><code>set_jump_height</code></a>), and it gets one more step when Head is in play, and another when a spring is under the character's feet or Heels has a spring bonus to spend (<a href="source.html#7F20"><code>do_jump</code></a>). Heels runs. His normal step is Head's fast step, and Head runs that fast only while he has a <a href="#bunnies">speed bonus</a>, which drops by one every second fast step (<a href="source.html#7E63"><code>move_char</code></a>). Each has a job only they can do: Heels <a href="#carrying">carries things</a> and Head <a href="#hooter">fires doughnuts</a>.</p>
+</section>
+
+<section id="joining">
+  <p class="fig">02 · Swapping and joining</p>
+  <h2 class="t">Head on Heels, then the swap key</h2>
+  <p>The swap key changes who is played (<a href="source.html#5D92"><code>switch_character</code></a>). Apart, it toggles between Head and Heels. When the two are in the same room and Head stands on Heels, within one step either way and exactly one character's height above, the swap key joins them: if they are not quite lined up, the game nudges Head into place over the next turns before it sets the byte to 3. Joined, the key goes round Heels, both, Head, both, as the manual says.<sup class="fn"><a href="about.html#src-manual">1</a></sup> A swap is refused with a buzz, the "nope" sound, during a teleport or a death, or when the other character has no lives left (<a href="source.html#5D73"><code>check_swop</code></a>).</p>
+</section>
+
+<section id="carrying">
+  <p class="fig">03 · The purse</p>
+  <h2 class="t">Heels carries one thing at a time</h2>
+  <p>With the purse picked up (bit 0 of <a href="source.html#766F"><code>inventory_bits</code></a>) and Heels in play, alone or carrying Head, the carry key picks up what the character stands on and draws it in the panel above the purse's icon (<a href="source.html#7FD4"><code>do_carry</code></a>). Pressing it again puts the object down. Without the purse, or without Heels, or with nothing underfoot, the key gives the "nope" sound. The manual adds that nothing can be put down in a doorway.<sup class="fn"><a href="about.html#src-manual">1</a></sup></p>
+</section>
+
+<section id="hooter">
+  <p class="fig">04 · The hooter and the doughnuts</p>
+  <h2 class="t">Head fires one doughnut at a time</h2>
+  <p>Fire works only when Head is in play and holds both the hooter and a tray of doughnuts (bits 1 and 2 of <a href="source.html#766F"><code>inventory_bits</code></a>), and only one doughnut can be in flight (<a href="source.html#768D"><code>fired_obj</code></a>). A shot starts from Head's position in the direction he faces, takes one off the doughnut count, and plays the doughnut sound, request <code>$48</code> (<a href="music.html#sounds">hear it</a>). The last doughnut takes the tray away, and the icon goes dark. The manual says a doughnut freezes the monster it hits while the monster licks it off its face.<sup class="fn"><a href="about.html#src-manual">1</a></sup></p>
+</section>
+
+<section id="bunnies">
+  <p class="fig">05 · The pickups</p>
+  <h2 class="t">Bunnies, trays, and how much each gives</h2>
+  <p class="lede">Every pickup in the game is one of 52 records in <a href="source.html#70C5"><code>special_items</code></a>, each with its room, its place, and its kind. Touching one runs the handler for its kind (<a href="source.html#72C8"><code>special_fns</code></a>), and adds a fixed amount from <a href="source.html#7594"><code>def_counts</code></a> to a counter that is capped at 99. The <a href="levels.html#items">Maps tab lists every one</a> and draws its room.</p>
+  <div class="ft-scroll"><table class="ft-table">
+    <thead><tr><th>Pickup</th><th>How many</th><th>Who can use it</th><th>What it gives</th></tr></thead>
+    <tbody>
+      <tr><td>The purse</td><td>1</td><td>Heels</td><td><a href="#carrying">Carrying</a></td></tr>
+      <tr><td>The hooter</td><td>1</td><td>Head</td><td><a href="#hooter">Firing</a>, with a tray of doughnuts</td></tr>
+      <tr><td>A tray of doughnuts</td><td>6</td><td>Head only</td><td>6 doughnuts</td></tr>
+      <tr><td>Speed bunny</td><td>4</td><td>Head; wasted on Heels</td><td>99 fast steps' worth, one used every second fast step</td></tr>
+      <tr><td>Spring bunny</td><td>3</td><td>Heels; wasted on Head</td><td>10 higher jumps</td></tr>
+      <tr><td>Shield bunny</td><td>6</td><td>Whoever touches it, both when joined</td><td>A shield counter of 99, one used every third turn of the game</td></tr>
+      <tr><td>Lives bunny</td><td>10</td><td>Whoever touches it, both when joined</td><td>2 lives</td></tr>
+      <tr><td>Reincarnation fish</td><td>11</td><td>Either</td><td>A <a href="#fish">restart point</a></td></tr>
+      <tr><td>Crown</td><td>5</td><td>Either</td><td>A <a href="#crowns">planet liberated</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">The handlers are <a href="source.html#72E4"><code>pick_up_item</code></a>, <a href="source.html#72FF"><code>boost_donuts</code></a>, <a href="source.html#7310"><code>boost_speed</code></a>, <a href="source.html#731B"><code>boost_spring</code></a>, <a href="source.html#7330"><code>boost_invuln</code></a>, <a href="source.html#7336"><code>boost_lives</code></a>, <a href="source.html#739A"><code>save_continue</code></a>, and <a href="source.html#737E"><code>get_crown</code></a>. A bunny touched while the room is changing gives 3 instead (<a href="source.html#7586"><code>get_count_addr</code></a>).</p>
+</section>
+
+<section id="fish">
+  <p class="fig">06 · Reincarnation fish</p>
+  <h2 class="t">A fish remembers the game</h2>
+  <p>Eating a live fish plays the hornpipe and saves a restart point in the next of eleven slots, one for each fish (<a href="source.html#739A"><code>save_continue</code></a>, <a href="source.html#759C"><code>continue_data</code></a>): which pickups have been taken, who is played, both characters' lives, and the room. After the game ends, the main menu offers to carry on the old game, and that restores the last fish eaten (<a href="source.html#7425"><code>do_continue</code></a>). The manual warns that a dead fish kills;<sup class="fn"><a href="about.html#src-manual">1</a></sup> in the code it is a separate object, marked deadly, not a pickup.</p>
+</section>
+
+<section id="lives">
+  <p class="fig">07 · Lives and death</p>
+  <h2 class="t">Eight lives each</h2>
+  <p>Each character starts with 8 lives (<a href="source.html#7665"><code>status_reinit</code></a>), shown under their icons in the panel. Touching anything deadly, a monster, spikes, a dead fish, or a deadly floor, marks the character for death, unless their shield is running (<a href="source.html#91CC"><code>deadly_contact</code></a>). Joined, both die together. The death sound plays, and twelve turns of the game later, about a second, since the game moves everything 12.5 times a second (<a href="source.html#5C1F"><code>wait_frame</code></a>), the character vanishes and loses a life (<a href="source.html#7A74"><code>handle_death</code></a>). Any carried object is lost. When both characters have no lives left, the game ends (<a href="source.html#5B33"><code>finish_game</code></a>).</p>
+</section>
+
+<section id="crowns">
+  <p class="fig">08 · The crowns</p>
+  <h2 class="t">Five planets to free</h2>
+  <figure class="overview-shot"><img src="reference/blacktooth-empire.png" width="384" height="272" alt="The Blacktooth Empire screen: five planets labelled Egyptus, Penitentiary, Blacktooth, Safari, and Book World, each with a crown above it"><figcaption>The crowns screen, shown at the start of a game and after each crown (<a href="source.html#AB1E"><code>crown_screen</code></a>). Here at the start of a game no crown is won yet; a won crown is drawn in its bright colour.</figcaption></figure>
+  <p>One crown lies on each of Egyptus, the Penitentiary, Safari, Book World, and Blacktooth. Taking one sets its bit in <a href="source.html#70C4"><code>world_mask</code></a>, plays the fanfare, and shows the crowns screen (<a href="source.html#737E"><code>get_crown</code></a>). One creature watches that byte. It stands in Blacktooth room <a href="levels.html#map"><code>$4730</code></a>, the room beside the Blacktooth crown's room <code>$3730</code>, and it is deadly to touch. Until the four slave planets' crowns are won it comes towards the player, and after that it backs away (<a href="source.html#B23D"><code>obj_fn_crowny</code></a>). This is the manual's Emperor's guardian, whom "only a true hero may pass".<sup class="fn"><a href="about.html#src-manual">1</a></sup> With all five, nothing can kill the pair any more (<a href="discoveries.html#crowns-immortal">untouchable</a>).</p>
+</section>
+
+<section id="things">
+  <p class="fig">09 · Things in the rooms</p>
+  <h2 class="t">Teleports, springs, switches, and sleeping dogs</h2>
+  <ul>
+    <li><b>Teleports.</b> Standing on one starts its warning hum, request <code>$47</code> (<a href="source.html#AFA9"><code>obj_fn_teleport</code></a>), and jumping on it sends the character to the other room of its pair (<a href="source.html#676B"><code>teleport_room</code></a>). There are 22 pairs (<a href="levels.html#teleports">every pair</a>).</li>
+    <li><b>Springs.</b> A jump from a spring goes one step higher (<a href="source.html#7F20"><code>do_jump</code></a>).</li>
+    <li><b>Switches.</b> Pushing one switches the room's switchable objects on or off (<a href="source.html#B0B3"><code>obj_fn_switch</code></a>). The manual warns that a deadly monster switched off stops moving but still kills.<sup class="fn"><a href="about.html#src-manual">1</a></sup></li>
+    <li><b>Hush puppies.</b> These sleeping creatures, used as tables and building blocks, fade away as soon as Head is in play in their room (<a href="source.html#B164"><code>obj_fn_hush_puppy</code></a>), so some climbs can only be made by Heels alone.</li>
+    <li><b>Floors.</b> A room with no floor drops the character into the room below, and some floors kill (<a href="levels.html#format">the room format</a>).</li>
+  </ul>
+</section>
+
+<section id="score">
+  <p class="fig">10 · The end</p>
+  <h2 class="t">Freedom, the score, and the rank</h2>
+  <p>A teleport in the castle leads to the victory room on Freedom (<a href="levels.html#teleports">the last teleport pair</a>). There the controls stop, the fanfare plays, and FREEDOM flashes on the screen for about five seconds before the game ends (<a href="source.html#5B8E"><code>do_victory_room</code></a>). The game-over screen then gives the rooms explored, the planets liberated, the score, and a rank (<a href="source.html#61CE"><code>game_over_screen</code></a>).</p>
+  <p>The score is worked out from scratch at the end (<a href="source.html#8F9A"><code>get_score</code></a>): 16 points for each room seen, 500 for the purse and for the hooter, 636 for each crown, and 501 for reaching Freedom, 1,002 if both characters are there. The rank comes from the thousands. A game that sees 200 rooms, takes the purse and the hooter, wins two crowns, and ends with both characters on Freedom scores 3,200 + 1,000 + 1,272 + 1,002 = 6,474, a MASTER SPY. The most the C64 allows is 3,680 + 1,000 + 3,180 + 1,002 = 8,862, with all five crowns, so EMPEROR.</p>
+  <div class="ft-scroll"><table class="ft-table">
+    <thead><tr><th>Score</th><th>Rank</th></tr></thead>
+    <tbody>
+      <tr><td>0 to 999</td><td>DUMMY</td></tr>
+      <tr><td>1,000 to 2,999</td><td>NOVICE</td></tr>
+      <tr><td>3,000 to 4,999</td><td>SPY</td></tr>
+      <tr><td>5,000 to 6,999</td><td>MASTER SPY</td></tr>
+      <tr><td>7,000 and up</td><td>HERO</td></tr>
+      <tr><td>All five crowns, whatever the score</td><td>EMPEROR</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">The rooms count can never pass 230 on the C64 (<a href="discoveries.html#room-count">rooms that share a tick</a>), which caps that part of the score at 3,680.</p>
+</section>
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
