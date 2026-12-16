@@ -6,7 +6,53 @@
     "charset": ""
   },
   "coverage": {
-    "exclude": [],
+    "exclude": [
+      [
+        "$0000",
+        "$07FF",
+        "runtime: the zero page (the interrupt saves A, X and Y at $50-$52, the name printer's text pointer is at $FB-$FC, the tune player's state flag is $F8 and its work bytes $F0-$F7), the stack, and the default screen page, which this program does not show"
+      ],
+      [
+        "$0800",
+        "$083F",
+        "zeros: when the file loads, $0801 holds the BASIC line SYS 2064 and the unpacker's start, which ran there; the unpacker then writes the unpacked program's 64 zero bytes over them, and the program proper begins at $0840"
+      ],
+      [
+        "$4400",
+        "$47FF",
+        "runtime: the screen, which setup ($1000) and print_name fill every byte of $4400-$47E7 at run time (what the file holds there is overwritten), and the sprite pointers at $47F8-$47FF, which the monster routines write"
+      ],
+      [
+        "$8000",
+        "$8FFF",
+        "the tune player and its tune as the file loads them: the start routine at $0850 copies these 4,096 bytes to $EFF8-$FFF7, where they run and are explained"
+      ],
+      [
+        "$9000",
+        "$CFFF",
+        "zeros: nothing in this program reads or writes these addresses"
+      ],
+      [
+        "$D000",
+        "$DFFF",
+        "the I/O chips (VIC-II, SID, colour RAM, CIAs), which the program keeps switched in; the RAM beneath holds zeros nobody reads"
+      ],
+      [
+        "$E006",
+        "$EFF7",
+        "leftovers of the packed file, which its unpacker moved to the top of memory; nothing reads them once the program runs"
+      ],
+      [
+        "$FD7E",
+        "$FFF7",
+        "zeros copied from $8D86-$8FFF along with the tune; the player never reads them"
+      ],
+      [
+        "$FFF8",
+        "$FFFF",
+        "runtime: the CPU's NMI and IRQ vectors, which the start code at $1068 and the raster interrupt handlers write"
+      ]
+    ],
     "extra": [],
     "include": []
   },
