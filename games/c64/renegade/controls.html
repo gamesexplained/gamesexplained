@@ -1,0 +1,97 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renegade — controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.rg-two{grid-template-columns:1fr}}
+.rg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.rg-table{border-collapse:collapse;font-size:14px;width:100%}
+.rg-table td,.rg-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.rg-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.rg-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.rg-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.rg-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.rg-sheet canvas{image-rendering:pixelated;display:block}
+.rg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.rg-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1987 · Imagine Software</p>
+  <h1>Renegade: controls</h1>
+  <p class="sub">A joystick to walk and three keys to fight: one hits to the left, one to the right, and one jumps.</p>
+</header>
+<main class="wrap">
+
+<section id="keys">
+  <p class="fig">01 · The keys</p>
+  <h2 class="t">Joystick to move, keys to fight</h2>
+  <p>The arcade machine had a stick and three buttons. The Commodore 64 version keeps the stick for walking, in port 2, and moves the buttons to the keyboard. The joystick's fire button does nothing during a fight: <a href="source.html#90EB"><code>read_input</code></a> shifts its bit out and keeps only the four directions.</p>
+  <table class="rg-table">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Joystick, port 2</td><td>walk along the street and up and down its depth; walk onto a floored man to <a href="gameplay.html#floor">sit on him</a>, into a reeling one to <a href="gameplay.html#collar">grab his collar</a></td></tr>
+      <tr><td><code>←</code> (top left)</td><td>attack to the left of the screen</td></tr>
+      <tr><td><code>2</code></td><td>attack to the right of the screen</td></tr>
+      <tr><td><code>1</code></td><td>jump; hold <code>2</code> or <code>←</code> early in the jump for a <a href="gameplay.html#kick">flying kick</a> that way</td></tr>
+      <tr><td>SPACE</td><td>music on or off</td></tr>
+      <tr><td>RUN/STOP</td><td>pause; the clock stops too</td></tr>
+      <tr><td>RUN/STOP and RESTORE</td><td>back to the title</td></tr>
+      <tr><td>Fire</td><td>start a game from the title; pick a letter of your initials on the hi-score page</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sides">
+  <p class="fig">02 · Left and right</p>
+  <h2 class="t">Keys for the screen's sides, moves for Wayne's</h2>
+  <p>The game turns a new key press into a request in <a href="source.html#002B"><code>$2B</code></a>: 1 for <code>←</code>, 2 for <code>1</code>, 3 for <code>2</code>. Wayne's moves, though, are kept as "behind" and "in front", in a table of four routines at <a href="source.html#8ED7"><code>player_input_normal</code></a>: walk, attack behind, jump, attack in front. When he faces left, <a href="source.html#A962"><code>player_handler</code></a> swaps requests 1 and 3 before it looks the routine up. So <code>2</code> is a punch when he faces right and a back attack when he faces left, but it always strikes to the right of the screen: a key never changes its side.</p>
+  <p>The same four slots mean other things when Wayne is busy. Three more tables are swapped in: <a href="source.html#8EDF"><code>player_input_sitting</code></a> when he sits on a man (only the punch in front works), <a href="source.html#8EE7"><code>player_input_held</code></a> when he is held from behind (a kick in front or an elbow behind), and <a href="source.html#8EEF"><code>player_input_collar</code></a> when he holds a man by the collar (the knee in front).</p>
+</section>
+
+<section id="keyboard">
+  <p class="fig">03 · The keyboard</p>
+  <h2 class="t">One row of the keyboard</h2>
+  <p>All the keys the game reads in play, <code>1</code>, <code>←</code>, <code>2</code>, SPACE and RUN/STOP, sit on the same row of the keyboard's wiring, row 7, so <a href="source.html#90E2"><code>read_keys_row</code></a> reads them with a single look at the keyboard. That row's wires are also the ones a joystick in port 1 drives: up, down, right and fire would read as <code>1</code>, <code>←</code>, <code>2</code> and SPACE. Whether a second stick in port 1 works as an attack pad was not tried.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

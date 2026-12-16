@@ -1,0 +1,132 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renegade — discoveries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.rg-two{grid-template-columns:1fr}}
+.rg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.rg-table{border-collapse:collapse;font-size:14px;width:100%}
+.rg-table td,.rg-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.rg-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.rg-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.rg-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.rg-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.rg-sheet canvas{image-rendering:pixelated;display:block}
+.rg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.rg-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.rg-cells{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.rg-cells figure{margin:0}
+.rg-cells canvas{image-rendering:pixelated;display:block;border:1px solid var(--line)}
+.rg-cells figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;max-width:220px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1987 · Imagine Software</p>
+  <h1>Renegade: discoveries</h1>
+  <p class="sub">What the code does that a player would not notice: a clock shared by two fights, a bullet no jump can clear, a cheat that backfires, and a copy that is one byte out.</p>
+</header>
+<main class="wrap">
+
+<section id="clock">
+  <p class="fig">01 · Time</p>
+  <h2 class="t">Secret: two fights share one clock, twice</h2>
+  <p>Every level seems to get its own 2:15. Two do not. When the last biker's record is reached on level 2, <a href="source.html#A318"><code>advance_level</code></a> starts level 3 by loading a new wave script and nothing else: the pier is not redrawn, no tune plays, and the clock is not reset, so the gang of level 3 has to be beaten in whatever time the bikers left.</p>
+  <p>The warehouse does the same. Level 5 ends when Wayne is <a href="gameplay.html#door">walked to the door</a>, which neither stops nor resets the clock, and <a href="source.html#A35F"><code>setup_level_5</code></a> pauses the clock only while it draws the room, then lets it run on. Time spent fighting the knife gang in the yard is time lost for the boss with the gun inside. Only after a lost life does a level start again with a full clock.</p>
+</section>
+
+<section id="bullet">
+  <p class="fig">02 · The gun</p>
+  <h2 class="t">Secret: the boss's bullet cannot be jumped</h2>
+  <p>Two attacks in the game miss a high jump: an enemy's kick and a charging bike, whose handlers check Wayne's height before they hit, and enemies duck rather than strike when he jumps at them (<a href="source.html#B33E"><code>enemy_duck</code></a>). The bullet's test, <a href="source.html#B6F7"><code>projectile_hit</code></a>, like the punch's and the knife's, compares only the distance along the street and the depth, never Wayne's height above the ground, so a jump over it is still a hit. And a hit is the end: the bullet does 255 damage, more than Wayne's whole bar.</p>
+</section>
+
+<section id="lives">
+  <p class="fig">03 · A cheat that backfires</p>
+  <h2 class="t">Secret: the obvious infinite-lives poke ends the game</h2>
+  <p>A life is taken by one instruction, <code>DEC $21</code> at <code>$A4CB</code> in <a href="source.html#A4B8"><code>lose_life</code></a>, and the classic way to make a cheat is to replace it with two NOPs. Here that sends Wayne to the hi-score page at the first death. The branch after the instruction, <code>BEQ</code>, was meant to test whether the lives have run out, but with the decrement gone it tests what the routine before it left, <a href="source.html#91A9"><code>wait_music_end</code></a>, which always returns with the zero flag set. A poke that keeps the flags honest works: <code>$A4CB</code> = <code>$A5</code> turns the decrement into a load of the same byte. With that poke the first death goes straight to the hi-score page.</p>
+</section>
+
+<section id="copy">
+  <p class="fig">04 · Characters</p>
+  <h2 class="t">Bug: every level's characters are copied one byte out</h2>
+  <p>Before a level is drawn, <a href="source.html#9EA0"><code>draw_level</code></a> copies its 1,416 bytes of character shapes to <code data-part="">$F000</code> with the general copier <a href="source.html#923B"><code>memcpy</code></a>. Five whole pages go first. The last 136 bytes go in a loop that counts its index down from 136 and stops when it reaches 0, so it copies bytes 1 to 136 instead of 0 to 135. Byte 0 of the last page, <code data-part="">$F500</code>, is never written and keeps the <code>$FF</code> it was loaded with, and one byte too many lands at <code>$F588</code>, the top row of the first character of the status panel's font.</p>
+  <p><code data-part="">$F500</code> is the top row of character 160. On the subway and on the red-light street the map uses that character once, so those levels show a stray line of solid colour across its top; on the subway it is a purple bar over the graffiti on the train. Here is that character both ways:</p>
+  <div class="plate"><div class="rg-cells" id="cells"></div></div>
+  <p class="cap">Character 160 of the subway, drawn eight times life size in its own colours from the listing: as the game shows it, and as the copy meant it. Only the top row differs. The same top row was found in the memory of a saved moment of level 1, where <code data-part="">$F000</code> to <code data-part="">$F587</code> matches the subway's shapes in every byte but <code data-part="">$F500</code>.<sup class="fn"><a href="about.html#src-4" title="How the pages were checked">4</a></sup></p>
+</section>
+
+<section id="bounds">
+  <p class="fig">05 · Tables</p>
+  <h2 class="t">A table one row short</h2>
+  <p>The walls and drops at each end of a street come from <a href="source.html#8EF7"><code>level_walk_bounds</code></a>, four bytes a level. The table has six rows, and level 7 reads a seventh, which is really the first four bytes of the next table, the addresses of the wave scripts. Those bytes, <code>$1D $8F $3B $8F</code>, make both ends walls with both limits at the same x, so the strip anyone could walk along is empty. It does no harm: on Lucy's level the game walks Wayne in itself (<a href="source.html#A284"><code>rescue_walk_in</code></a>).</p>
+</section>
+
+<section id="falls">
+  <p class="fig">06 · Edges</p>
+  <h2 class="t">Secret: the tracks and the water kill anyone</h2>
+  <p>The right end of the subway and the left end of the pier are drops, not walls (<a href="source.html#A612"><code>check_position</code></a>). A fighter who goes over one, walking or knocked, falls, and when he lands <a href="source.html#A6E4"><code>fall_arc</code></a> kills him whatever energy he has left. It works on the gang as well as on Wayne: a knockdown aimed at the edge is a kill.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  const root = document.getElementById('cells');
+  if (typeof C64 === 'undefined') { root.textContent = 'This picture needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const rgb = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, src = ram[0x9E7D] | ram[0x9E84] << 8, col = ram[(ram[0x9E8B] | ram[0x9E92] << 8) + 160] & 15;
+    const rows = Array.from(ram.subarray(src + 160 * 8, src + 160 * 8 + 8));
+    [['As the game shows it: top row $FF', [0xFF, ...rows.slice(1)]], [`As the copy meant it: top row ${C64.hex(rows[0], 2)}`, rows]].forEach(([cap, r]) => {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64; c.setAttribute('role', 'img'); c.setAttribute('aria-label', cap);
+      const x = c.getContext('2d'), im = x.createImageData(64, 64);
+      for (let y = 0; y < 8; y++) for (let p = 0; p < 4; p++) {
+        const v = [0, 0x0C, 0x0F, col & 7][(r[y] >> (6 - 2 * p)) & 3];
+        for (let dy = 0; dy < 8; dy++) for (let dx = 0; dx < 16; dx++) im.data.set([...rgb[v], 255], ((y * 8 + dy) * 64 + p * 16 + dx) * 4);
+      }
+      x.putImageData(im, 0, 0);
+      const f = document.createElement('figure'); f.appendChild(c);
+      const fc = document.createElement('figcaption'); fc.textContent = cap; f.appendChild(fc); root.appendChild(f);
+    });
+  });
+})();
+</script>

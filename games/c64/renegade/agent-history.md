@@ -1,0 +1,11 @@
+# Renegade — agent history
+
+16 December 2026, one thread on claude-opus-5-5, Silver run.
+
+- Orient: the disk has one game file; the fast loader `F` loads it by name with the screen blank, so there is no loading picture. The hand-over snapshot was taken at `$A3CB`. The codemap marked zero page as executed (the sweep's spurious run), which was filtered out.
+- Levels: worked out `$20` and the per-level pointers from `advance_level`, then reached every level by calling `advance_level` from a forced state in `play-round1.vsf`. A first try with the lives decrement NOPed went to game over; reading `lose_life` showed why (the cheat on Discoveries).
+- Annotation: data first with generator scripts (maps, colour tables, charsets, animation tables, frame lists and records, shapes, music patterns and instruments), then code in ranges by helper agents one at a time, patches applied to `symbols.json` by script once the disassembler was stopped. The shared `callers.py` read RAM at the wrong offset for VICE 4.0.0 snapshots; a fixed copy was used.
+- Verify: sample 1612 (80 comments) found 9 wrong, all corrected.
+- Minisite: story-first layout. The map renderer and the fighter viewer both draw from the game's own routines or a copy of them, checked against the emulator and the frame records. Checking the map against the emulator's screen led to the charset copy that misses `$F500`. Reading `advance_level` for the Gameplay page showed that level 3 keeps level 2's clock, like level 6 with level 5's.
+- Discord claim skipped at the contributor's request.
+- Reader review (75-review) on claude-opus-5-5, an agent that wrote none of the pages: 8 findings, all fixed. The knockdown count is a budget in damage points, not a count of hits (Gameplay, facts and the two listing comments corrected); a sitting punch kills at 0 energy; only the elbow frees Wayne from a hold, and the drain can kill; the bullet contrast on Discoveries was wrong (the kick and the bike check height, the punch and knife do not); the gunman also fires from range; wave-script pauses are one byte; two Discoveries sections ended on test narrative. Leads it listed that stay in TODO.md: the `build_sprites` read at `$9C56`, the bikes' height check, the music driver's two unindexed accesses.
