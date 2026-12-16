@@ -1,0 +1,168 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bomb Jack: controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.ft-grid{display:grid;gap:6px}
+.ft-grid button{padding:0;position:relative;line-height:0}
+.ft-grid canvas{width:100%;image-rendering:pixelated;display:block}
+.ft-tag{position:absolute;left:3px;top:3px;font:500 11px/1.3 var(--fm);background:rgba(255,255,255,.88);color:var(--ink);border-radius:3px;padding:1px 4px}
+.ft-mark{position:absolute;right:3px;bottom:3px;font:500 10px/1.3 var(--fm);background:var(--chip);color:var(--chip-ink);border-radius:3px;padding:1px 4px}
+.ft-big canvas{width:100%;max-width:768px;image-rendering:pixelated;display:block;margin:0 auto}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-four{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+.ft-four .plate,.ft-two .plate{margin:0;padding:12px}
+.ft-shot,.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-wide{max-width:960px;margin:0 auto}
+.plate{margin:0 0 22px}
+.ft-scroll{overflow-x:auto}
+.ft-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:6px 0}
+.ft-range{width:100%;max-width:520px;display:block}
+.ft-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 0}
+.ft-read{font-family:var(--fm);font-size:14px;background:var(--surface-2);border-radius:6px;padding:10px 12px;margin:12px 0 0}
+.ft-bar-out{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 0;max-width:520px}
+.ft-bar-out div{height:100%;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#e08a3c 6px 12px)}
+.ft-meter{position:relative;width:110px;height:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ft-meter span{position:absolute;left:0;top:0;bottom:0;background:var(--cyan);opacity:.35}
+.ft-meter b{position:relative;font:500 12px/18px var(--fm);padding-left:6px}
+.ft-objs{white-space:nowrap}
+.ft-obj{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px 0 0;padding:2px;background:#222;border-radius:4px;vertical-align:top}
+.ft-obj i{font:500 10px/1.2 var(--fm);color:#fff;font-style:normal}
+.ft-swapped{outline:2px dashed var(--amber);outline-offset:-2px}
+.ft-swapped i{text-decoration:line-through;text-decoration-color:var(--amber)}
+.ft-table canvas{background:#222;border-radius:4px;image-rendering:pixelated}
+.ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ft-dead button{font-size:12px;padding:4px 8px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.bj-spr{width:48px;height:42px;image-rendering:pixelated;background:#2e2c9b;border-radius:4px;vertical-align:middle}
+.bj-tab{border-collapse:collapse;font-size:15px;width:100%}
+.bj-tab td,.bj-tab th{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:middle}
+.bj-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.bj-strip{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.bj-strip figure{margin:0;text-align:center;font-size:12px;color:var(--ink-mute)}
+.bj-strip figcaption{margin-top:2px}
+
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Elite Systems</p>
+  <h1>Bomb Jack: controls</h1>
+  <p class="sub">One joystick, in port 2, and the fire button does three different things.</p>
+</header>
+<main class="wrap">
+
+<section id="stick">
+  <p class="fig">01 · The stick</p>
+  <h2 class="t">Walking</h2>
+  <p class="lede">The game reads the joystick in port 2 once a frame, at the top of the screen, in <a href="source.html#17B7"><code>jack_controls</code></a>. No key does anything in play.</p>
+  <table class="bj-tab">
+    <thead><tr><th>Input</th><th>What Jack does</th></tr></thead><tbody>
+    <tr><td>Left or right</td><td>Walks two pixels a frame, on a platform or in the air (<a href="source.html#1843"><code>walk_left</code></a>, <a href="source.html#18EB"><code>walk_right</code></a>). A platform beside him stops him, and so do the walls at the screen's edges.</td></tr>
+    <tr><td>Fire, standing</td><td>Jumps, for 10 points (<a href="source.html#1993"><code>start_jump</code></a>).</td></tr>
+    <tr><td>Up and fire, standing</td><td>Jumps higher.</td></tr>
+    <tr><td>Fire again, in the air</td><td>Stops the rise, or the fall, and Jack drops again from rest.</td></tr>
+    <tr><td>RESTORE</td><td>Starts the program again from the title screen (<a href="source.html#140C"><code>nmi_restart</code></a>).</td></tr>
+  </tbody></table>
+  <p>Jack's direction in the air is his own to change: left and right work the same in the middle of a jump as on a platform. One thing does not: when a wall or the side of a platform stops him, <a href="source.html#1843"><code>walk_left</code></a> and <a href="source.html#18EB"><code>walk_right</code></a> return before the fire button is read. So pushing into a wall, Jack cannot jump, and in the air fire does not stop his fall, until the stick is let go of or turned away.</p>
+</section>
+
+<section id="jump">
+  <p class="fig">02 · The jump</p>
+  <h2 class="t">How high Jack jumps</h2>
+  <p>A jump starts at a rise speed of 5 pixels a frame, or 6 with up held as fire is pressed. After ten frames, and then every seven, the speed drops by one, and when it reaches nothing the rise ends (<a href="source.html#19C5"><code>jack_rise</code></a>). Worked through, an ordinary jump lifts Jack 115 pixels in under a second and a high one 159, more than half the height of the play area, which is 24 rows of characters, 192 pixels. A platform above his head or the top of the screen ends the rise sooner.</p>
+  <p>Then gravity takes over (<a href="source.html#1766"><code>jack_gravity</code></a>). With no platform under any of the three cells beneath his feet, Jack falls, starting from rest and falling one pixel a frame faster every seven frames, up to eight.</p>
+</section>
+
+<section id="float">
+  <p class="fig">03 · Fire in the air</p>
+  <h2 class="t">Tapping fire to float</h2>
+  <p>The game remembers whether fire was already held, so only a fresh press counts. A fresh press in the air, rising or falling, sets the fall speed back to nothing and ends the rise. After a press he hangs still for five frames before the fall begins again at one pixel a frame. So one tap at the top of a jump holds Jack where he is, and tapping fire again and again on the way down keeps him drifting slowly while he steers left or right to the bomb he wants. Fire held down does nothing more.</p>
+</section>
+
+<section id="frames">
+  <p class="fig">04 · Jack's frames</p>
+  <h2 class="t">What Jack looks like doing it</h2>
+  <p>Jack is sprite 0, and each frame below is the shape the game shows for each thing he does, drawn from the listing.</p>
+  <div class="bj-strip" id="jackFrames"></div>
+  <p>He walks through four frames each way, changing every fourth step. In the air the game picks one frame: rising or falling, and facing left, right or neither. After a round's last bomb he dances through his three celebration frames until fire is pressed or the dance ends (<a href="source.html#1AEB"><code>clear_dance</code></a>). Hit in the air, he blinks between two frames until he lands; on the ground, a winged spirit rises from him (<a href="source.html#1B61"><code>jack_dying</code></a>).</p>
+</section>
+
+<section id="name-entry">
+  <p class="fig">05 · The name entry</p>
+  <h2 class="t">Three letters for the table</h2>
+  <p>A score good enough for the TOP TEN BOMBJACKERS table asks for a name: left and right step the letter through A to Z, and fire fixes it and moves to the next, three in all (<a href="source.html#0C00"><code>end_of_game</code></a>). On the title screen, fire starts a game.</p>
+</section>
+
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  // Jack's frames, each at $4000 + 64 x frame in the listing, drawn multicolour with the colours play uses:
+  // Jack's own colour 1, $D025 black and $D026 red.
+  const FRAMES = [
+    ['A8', 'standing; rising'], ['A9', 'falling'], ['AC', 'rising right'], ['AA', 'falling right'],
+    ['AD', 'rising left'], ['AB', 'falling left'],
+    ['B2', 'walk right 1'], ['B3', '2'], ['B4', '3'], ['B5', '4'],
+    ['B6', 'walk left 1'], ['B7', '2'], ['B8', '3'], ['B9', '4'],
+    ['AF', 'dance'], ['B0', 'dance'], ['B1', 'dance'], ['AE', 'hit in the air'],
+    ['BA', 'spirit 1'], ['BB', 'spirit 2'], ['BC', 'spirit 3']];
+  if (typeof C64 === 'undefined') return;
+  const box = document.getElementById('jackFrames');
+  C64.load('listing.json').then(L => {
+    const P = C64.PAL;
+    for (const [f, name] of FRAMES) {
+      const fig = document.createElement('figure'), cv = document.createElement('canvas');
+      cv.className = 'bj-spr'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Frame $' + f + ': ' + name);
+      fig.appendChild(cv);
+      const cap = document.createElement('figcaption'); cap.textContent = '$' + f + ' ' + name; fig.appendChild(cap);
+      box.appendChild(fig);
+      const n = parseInt(f, 16), ctx = C64.canvas(cv, 24, 21);
+      C64.drawSpriteMC(ctx, L.ram.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63), 0, 0, 1, P[1], P[0], P[2]);
+    }
+  });
+})();
+</script>

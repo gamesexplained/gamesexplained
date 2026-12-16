@@ -1,0 +1,115 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bomb Jack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.ft-grid{display:grid;gap:6px}
+.ft-grid button{padding:0;position:relative;line-height:0}
+.ft-grid canvas{width:100%;image-rendering:pixelated;display:block}
+.ft-tag{position:absolute;left:3px;top:3px;font:500 11px/1.3 var(--fm);background:rgba(255,255,255,.88);color:var(--ink);border-radius:3px;padding:1px 4px}
+.ft-mark{position:absolute;right:3px;bottom:3px;font:500 10px/1.3 var(--fm);background:var(--chip);color:var(--chip-ink);border-radius:3px;padding:1px 4px}
+.ft-big canvas{width:100%;max-width:768px;image-rendering:pixelated;display:block;margin:0 auto}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-four{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+.ft-four .plate,.ft-two .plate{margin:0;padding:12px}
+.ft-shot,.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-wide{max-width:960px;margin:0 auto}
+.plate{margin:0 0 22px}
+.ft-scroll{overflow-x:auto}
+.ft-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:6px 0}
+.ft-range{width:100%;max-width:520px;display:block}
+.ft-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 0}
+.ft-read{font-family:var(--fm);font-size:14px;background:var(--surface-2);border-radius:6px;padding:10px 12px;margin:12px 0 0}
+.ft-bar-out{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 0;max-width:520px}
+.ft-bar-out div{height:100%;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#e08a3c 6px 12px)}
+.ft-meter{position:relative;width:110px;height:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ft-meter span{position:absolute;left:0;top:0;bottom:0;background:var(--cyan);opacity:.35}
+.ft-meter b{position:relative;font:500 12px/18px var(--fm);padding-left:6px}
+.ft-objs{white-space:nowrap}
+.ft-obj{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px 0 0;padding:2px;background:#222;border-radius:4px;vertical-align:top}
+.ft-obj i{font:500 10px/1.2 var(--fm);color:#fff;font-style:normal}
+.ft-swapped{outline:2px dashed var(--amber);outline-offset:-2px}
+.ft-swapped i{text-decoration:line-through;text-decoration-color:var(--amber)}
+.ft-table canvas{background:#222;border-radius:4px;image-rendering:pixelated}
+.ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ft-dead button{font-size:12px;padding:4px 8px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Elite Systems</p>
+  <h1>Bomb Jack</h1>
+  <p class="sub">A caped hero leaps over the Sphinx, the Acropolis and a castle, collecting 24 bombs a round. Elite's licensed conversion of Tehkan's arcade game, written by one programmer, scored 47 per cent in ZZAP!64.</p>
+</header>
+<main class="wrap">
+
+<section id="game">
+  <h2 class="t">Twenty-four bombs and a cape</h2>
+  <p>Each round scatters 24 <a href="gameplay.html#bombs">bombs</a> over a picture of a famous place, with a few platforms floating in front of it, and Jack must collect every one while <a href="gameplay.html#enemies">robots, birds, saucers and stranger things</a> close in. Take the bombs in the order they light and they are worth twice as much, and at the end of the round a <a href="gameplay.html#fire-bomb-bonus">fire-bomb bonus</a> pays for taking 20 or more of them lit.</p>
+  <figure class="overview-shot"><img src="reference/title.png" width="384" height="272" alt="The title screen: the BOMB JACK logo in yellow and purple stripes on a blue panel, THE OFFICIALLY LICENSED CBM 64 VERSION, COPYRIGHT ELITE SYSTEMS LTD 1986, PRESS FIRE TO PLAY, and the scroller below"><figcaption>The title screen. The game has no loading picture: the disk loads with the computer's own routines, about two and a half minutes on a 1541, and this logo is the first thing it shows. The <a href="#makers">scroller</a> along the bottom names the people who made it.</figcaption></figure>
+  <p>Every sixth bomb sends a <a href="gameplay.html#bonus-b">B</a> walking across the platforms, which raises the score multiplier. Later a <a href="gameplay.html#power">P</a> bounces in, and taking it freezes every enemy into a smiling face that Jack can collect for points. On some rounds an <a href="gameplay.html#extra-life">E</a> gives an extra life.</p>
+  <p>There are <a href="levels.html">18 rounds</a> on <a href="graphics.html#backgrounds">five backgrounds</a>: the Sphinx and the pyramids, a Greek temple, a castle, a city of tower blocks and a field drawn in perspective. After the 18th round the game goes back to the fourth and plays on for ever, with the backgrounds still turning over.</p>
+  <figure class="overview-shot"><img src="reference/round-1-start.png" width="384" height="272" alt="Round 1: Jack at the bottom of the screen in front of the Sphinx and a pyramid, red bombs round the edges, platforms, a robot and a bird, and the panel on the right with the score, ROUND 01, HI SCORE 100000, two spare heads and the multiplier box x1"><figcaption>Round 1, the Sphinx. On the right, <a href="gameplay.html#panel">the panel</a>: the score, the round, the high score, Jack's spare lives and the multiplier.</figcaption></figure>
+</section>
+
+<section id="makers">
+  <h2 class="t">The people behind the game</h2>
+  <p>Bomb Jack began as an arcade game by Tehkan, the Japanese company later called Tecmo, in 1984.<sup class="fn"><a href="about.html#src-1" title="C64-Wiki, Bomb Jack">1</a></sup> Elite Systems bought the home computer licence and released it in 1986 for the Commodore 64 and other machines, at £9.95 on cassette and £14.95 on disk.<sup class="fn"><a href="about.html#src-2" title="ZZAP!64 14, as transcribed on GameBase64 and Codetapper">2</a></sup></p>
+  <p>The game names its makers itself, in the scroller under the title: "coded by Chris Harvey", "thanks to Rory Green for the graphics", "and to Mark Cooksey for the music", and "also to Gavin Harvey and Clare Pomeroy for all their help". The same text welcomes the player to "the 64 version of the Tekhan arcade game", with the company's name spelt wrong (<a href="source.html#3CB6"><code>title_scroll_text</code></a>).</p>
+  <p>Mark Cooksey's music borrows. C64-Wiki names the tune that plays through every round as Jean-Michel Jarre's "Magnetic Fields Part II", and the tune after a lost game as the Badinerie from Bach's second Orchestral Suite.<sup class="fn"><a href="about.html#src-1" title="C64-Wiki, Bomb Jack">1</a></sup> The <a href="music.html">Music</a> tab plays all six of the game's tunes through its own player, one of which the game never plays.</p>
+</section>
+
+<section id="reception">
+  <h2 class="t">"Aarggh! What have Elite done?"</h2>
+  <p><i>ZZAP!64</i> reviewed the Commodore 64 version in issue 14, on sale on 8 May 1986, and gave it 47 per cent: "a below average game and a disappointing arcade conversion".<sup class="fn"><a href="about.html#src-2" title="ZZAP!64 14, as transcribed on GameBase64 and Codetapper">2</a></sup> Julian Rignall wrote that Elite had "got the licence to a brilliant arcade game and completely ruined the conversion", and Gary Liddon that it "doesn't look, sound or play anything like the original". Gary Penn found it "rather annoying and not very interesting to play". The ratings were 62 per cent for presentation, 56 for graphics and 63 for sound, and 40 for value. <a href="https://gb64.com/oldsite/gameofweek/14/gotw_bombjack.htm">Read the review at GameBase64<span aria-hidden="true"> ↗</span></a>.</p>
+  <p>What they played is a careful piece of work underneath. Each enemy has its own way of moving: the orb and the spotted ball <a href="gameplay.html#enemies">home in on Jack with momentum</a>, braking before they turn; the bird flies straight at him, along one axis at a time; the robots walk the platforms, drop off the edges and turn into something else when they reach the bottom.</p>
+</section>
+
+<section id="explore">
+  <h2 class="t">What the reviewers did not see</h2>
+  <p>Some of it does not work as written. The fire-bomb bonus screen promises 21,000 points for 21 lit bombs and <a href="discoveries.html#fire-bomb-bonus">adds 20,000</a>. The points a frozen enemy shows are <a href="discoveries.html#frozen-points">not the points it scores</a>. Three rounds bring the enemies back <a href="discoveries.html#wrong-round">from a different round</a> after a P wears off. And the panel carries a word nobody sees, <a href="discoveries.html#side-2">SIDE 2</a>.</p>
+  <p><a href="levels.html">Step through all 18 rounds and the order their bombs light</a>, <a href="graphics.html">see every sprite the game draws, and some it never does</a>, or <a href="music.html">listen to the six tunes</a>.</p>
+</section>
+
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

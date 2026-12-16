@@ -1,0 +1,177 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bomb Jack: gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.ft-grid{display:grid;gap:6px}
+.ft-grid button{padding:0;position:relative;line-height:0}
+.ft-grid canvas{width:100%;image-rendering:pixelated;display:block}
+.ft-tag{position:absolute;left:3px;top:3px;font:500 11px/1.3 var(--fm);background:rgba(255,255,255,.88);color:var(--ink);border-radius:3px;padding:1px 4px}
+.ft-mark{position:absolute;right:3px;bottom:3px;font:500 10px/1.3 var(--fm);background:var(--chip);color:var(--chip-ink);border-radius:3px;padding:1px 4px}
+.ft-big canvas{width:100%;max-width:768px;image-rendering:pixelated;display:block;margin:0 auto}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-four{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+.ft-four .plate,.ft-two .plate{margin:0;padding:12px}
+.ft-shot,.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-wide{max-width:960px;margin:0 auto}
+.plate{margin:0 0 22px}
+.ft-scroll{overflow-x:auto}
+.ft-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:6px 0}
+.ft-range{width:100%;max-width:520px;display:block}
+.ft-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 0}
+.ft-read{font-family:var(--fm);font-size:14px;background:var(--surface-2);border-radius:6px;padding:10px 12px;margin:12px 0 0}
+.ft-bar-out{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 0;max-width:520px}
+.ft-bar-out div{height:100%;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#e08a3c 6px 12px)}
+.ft-meter{position:relative;width:110px;height:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ft-meter span{position:absolute;left:0;top:0;bottom:0;background:var(--cyan);opacity:.35}
+.ft-meter b{position:relative;font:500 12px/18px var(--fm);padding-left:6px}
+.ft-objs{white-space:nowrap}
+.ft-obj{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px 0 0;padding:2px;background:#222;border-radius:4px;vertical-align:top}
+.ft-obj i{font:500 10px/1.2 var(--fm);color:#fff;font-style:normal}
+.ft-swapped{outline:2px dashed var(--amber);outline-offset:-2px}
+.ft-swapped i{text-decoration:line-through;text-decoration-color:var(--amber)}
+.ft-table canvas{background:#222;border-radius:4px;image-rendering:pixelated}
+.ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ft-dead button{font-size:12px;padding:4px 8px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.bj-spr{width:48px;height:42px;image-rendering:pixelated;background:#2e2c9b;border-radius:4px;vertical-align:middle}
+.bj-tab{border-collapse:collapse;font-size:15px;width:100%}
+.bj-tab td,.bj-tab th{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:middle}
+.bj-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Elite Systems</p>
+  <h1>Bomb Jack: gameplay</h1>
+  <p class="sub">How the bombs light, what each letter does, how the enemies move and change, and what the score is made of.</p>
+</header>
+<main class="wrap">
+
+<section id="bombs">
+  <p class="fig">01 · Bombs</p>
+  <h2 class="t">Bombs and the lit chain</h2>
+  <p class="lede">Every round has 24 bombs. The first one Jack takes lights another, and that one, once taken, lights the next: a chain through the round in an order the round sets.</p>
+  <p>Jack collects a bomb by touching any of its four characters. Every frame, <a href="source.html#1D05"><code>collect_bomb</code></a> looks at the character two rows above Jack's feet. If it is a quarter of a bomb (the table <a href="source.html#3B42"><code>char_kinds</code></a> says which characters are), it finds the bomb's top-left corner, puts the background picture back over it from the map under the KERNAL, and looks the bomb up in the <a href="#bomb-map">bomb map</a>.</p>
+  <p>An unlit bomb scores 100 times the multiplier and a lit one 200 times. The first bomb Jack takes lights the bomb its entry in the round's <a href="levels.html">light order</a> names. Each time he takes the lit one, the game follows the order on from it to the first bomb still there and lights that, trying up to 25 times; when no bomb is left, the round is over. A lit bomb flashes yellow, purple and red (<a href="source.html#16EA"><code>lit_bomb_colours</code></a>). So the best round takes the lit bomb every time, and the <a href="levels.html">Maps</a> tab shows each round's chain.</p>
+  <figure class="overview-shot"><img src="reference/round-1-play.png" width="384" height="272" alt="Round 1 in play"><figcaption>Round 1 a few seconds in.</figcaption></figure>
+</section>
+
+<section id="bomb-map">
+  <p class="fig">02 · The bomb map</p>
+  <h2 class="t">A second screen that only holds bombs</h2>
+  <p>The game keeps a copy of the screen's layout at <code>$0400-$07E7</code>, one byte for each character cell of the play screen at <code data-nolink>$5000</code>. As <a href="source.html#20A1"><code>place_bombs</code></a> draws each bomb, it writes a 1 into the bomb's cell of this map (present, not lit) and, in the cell beside it, the number of the bomb that lights after it. It also keeps each bomb's address in a table at <code data-nolink>$5400</code>, in the corner of the title screen's memory, which play does not show. So the game finds a bomb's state from its position on screen with one subtraction: the screen address less <code data-nolink>$4C00</code>.</p>
+</section>
+
+<section id="bonus-b">
+  <p class="fig">03 · The B</p>
+  <h2 class="t">The B and the multiplier</h2>
+  <p><canvas class="bj-spr" data-f="7C" data-c="7" width="24" height="21"></canvas> Every sixth bomb Jack takes puts a B into the seventh sprite slot, the extra slot. Bombs taken while a letter is already in that slot do not count towards it (<a href="source.html#1D05"><code>collect_bomb</code></a>). It drops from a random place near the top and walks along the platforms, falling off their edges (<a href="source.html#30CC"><code>move_bonus_letter</code></a>), until its timer runs out. Taking it raises the multiplier in the panel's box by one and scores 500 (<a href="source.html#11FF"><code>take_bonus_b</code></a>).</p>
+</section>
+
+<section id="power">
+  <p class="fig">04 · The P</p>
+  <h2 class="t">The P: every enemy frozen for six seconds</h2>
+  <p><canvas class="bj-spr" data-f="94" data-c="7" width="24" height="21"></canvas> A P comes after its own count of bombs (<code>power_count</code>). Bombs count towards it, as they do towards the B, only while no letter is in the extra slot, and a bomb that brings a B is not counted; the tenth that is counted brings the P. It bounces round the screen (<a href="source.html#2C19"><code>bounce_move</code></a>). When Jack takes it, the game plays the power tune, turns the sprites' second shared colour from red to yellow, and turns every enemy on screen into a smiling face that does not move: type 7, <canvas class="bj-spr" data-f="81" data-c="8" data-m2="7" width="24" height="21"></canvas>.</p>
+  <p>The freeze lasts 150 counts of <code>power_timer</code>, which the interrupt at the bottom of the screen counts down every other frame: 300 frames, six seconds. In the last 25 counts the faces flash and sound effect 6 plays. Robots still waiting off screen are not frozen. Then <a href="source.html#1149"><code>end_power</code></a> starts the in-game tune again and turns every face Jack left back into the enemy it was, where it stands. Every other slot, each enemy Jack ate and each robot still waiting, goes back to the type and starting place the round began with.</p>
+  <p>Each frozen enemy Jack takes leaves a figure where it was, 100 for the first, then 200 and up to 600 (<a href="source.html#239F"><code>show_points</code></a>). The score added is worked out differently: see <a href="discoveries.html#frozen-points">Discoveries</a>.</p>
+</section>
+
+<section id="extra-life">
+  <p class="fig">05 · The E</p>
+  <h2 class="t">The E: an extra life</h2>
+  <p><canvas class="bj-spr" data-f="7F" data-c="7" width="24" height="21"></canvas> On rounds 4, 8, 12 and 16 (the round indexes 3, 7, 11 and 15, whose two lowest bits are set), after the sixth bomb, the game rolls a number from 0 to 255 once a frame, and on a roll below 10 puts an E into the extra slot, once a round (<a href="source.html#1107"><code>maybe_offer_extra_life</code></a>). Taken, it flies to the panel as <canvas class="bj-spr" data-f="C7" data-c="1" width="24" height="21"></canvas> and adds a spare life (<a href="source.html#23E7"><code>fly_to_lives</code></a>).</p>
+</section>
+
+<section id="enemies">
+  <p class="fig">06 · Enemies</p>
+  <h2 class="t">Seven slots, fifteen kinds of thing</h2>
+  <p class="lede">Besides Jack, the game moves seven sprites. Each slot has a type, and the type decides which routine moves it each frame (<a href="source.html#230B"><code>move_enemies</code></a>).</p>
+  <table class="bj-tab" id="bjTypes"><thead><tr><th>Type</th><th>Looks</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>1</td><td><canvas class="bj-spr" data-f="89" data-c="15" width="24" height="21"></canvas></td><td>The robot. It appears, then walks along its platform, turning at walls; with nothing under it, it falls, faster every seven frames. When it lands on the bottom it turns, through the appearing animation, into the next of the round's five <a href="levels.html">morph types</a> (<a href="source.html#246C"><code>walk_robot</code></a>). A robot walking off an edge can wake a waiting one.</td></tr>
+    <tr><td>2</td><td><canvas class="bj-spr" data-f="6D" data-c="12" width="24" height="21"></canvas></td><td>The snail, a flier that homes in on Jack with momentum: it speeds up towards him and has to brake before it can turn (<a href="source.html#2B23"><code>dive_left_or_right</code></a>, <a href="source.html#2748"><code>home_in</code></a>).</td></tr>
+    <tr><td>3</td><td><canvas class="bj-spr" data-f="78" data-c="12" width="24" height="21"></canvas></td><td>The television, bouncing diagonally off walls and platforms, one pixel across and two down a step, every other frame.</td></tr>
+    <tr><td>4</td><td><canvas class="bj-spr" data-f="60" data-c="1" width="24" height="21"></canvas></td><td>The orb, homing in like type 2.</td></tr>
+    <tr><td>5</td><td><canvas class="bj-spr" data-f="66" data-c="11" width="24" height="21"></canvas></td><td>The spotted ball, homing in the same way.</td></tr>
+    <tr><td>6</td><td><canvas class="bj-spr" data-f="A4" data-c="12" width="24" height="21"></canvas></td><td>The flying saucer. It spends 255 frames homing in like type 2, then 255 bouncing like the television, by turns (<a href="source.html#2DDB"><code>alternate_flight</code></a>).</td></tr>
+    <tr><td>$0B</td><td><canvas class="bj-spr" data-f="6A" data-c="11" width="24" height="21"></canvas></td><td>The bird. It flies up or down until it is level with Jack, or across until it is level with him, and changes its plan after a while or when it meets a platform (<a href="source.html#2E30"><code>chase_jack</code></a>).</td></tr>
+    <tr><td>$0E</td><td></td><td>A robot waiting off screen to be woken.</td></tr>
+  </tbody></table>
+  <p>Types 7 to $0F are the frozen face, the P, the E, the B, the appearing animation, the E flying to the panel and the points figure.</p>
+  <p>Early rounds are slower. Before round 10, robots move only every other frame; before round 11 the flier and the saucer do the same; before round 6 the bird moves on two frames in four. The tests compare the round number, which is kept in binary-coded decimal, with <code>$0B</code>, <code>$11</code> and <code>$06</code>. In binary-coded decimal <code>$11</code> is eleven, but <code>$0B</code> is no number at all: it lies between 9 (<code>$09</code>) and 10 (<code>$10</code>), so the robots speed up at round 10.</p>
+</section>
+
+<section id="fire-bomb-bonus">
+  <p class="fig">07 · The fire-bomb bonus</p>
+  <h2 class="t">Twenty lit bombs or more</h2>
+  <p>When a round ends with 20 or more bombs taken lit, <a href="source.html#21D9"><code>fire_bomb_bonus</code></a> shows a screen of its own with the power tune: "YOU HAVE GOTTEN A 21 FIREBOMB BONUS OF 21000 POINTS", and the new score. The bonus is 20,000 for 20 lit bombs, 21,000 for 21, 22,000 for 22 and 50,000 for 23, the most a round allows, since the first bomb is never lit. What it adds is another matter: <a href="discoveries.html#fire-bomb-bonus">Discoveries</a>.</p>
+</section>
+
+<section id="panel">
+  <p class="fig">08 · The panel</p>
+  <h2 class="t">The panel and the lives</h2>
+  <p>The panel on the right shows the score and the high score as six digits, the round, up to six spare lives as Jack's head, and the multiplier in a box. A game starts with two spare lives. Each new life gives Jack 100 frames in which nothing can kill him (<code>extra_timer</code>), and the round's caption, START!, slides in from both sides. Jumping scores 10 points.</p>
+  <p>When the last life goes, a score high enough for the TOP TEN BOMBJACKERS table brings up the name entry: "YOUR AN ACE BOMBJACKER YOUR NAME PLEASE", three letters chosen with the stick (<a href="source.html#0C00"><code>end_of_game</code></a>). The table is kept only until the computer is switched off.</p>
+  <figure class="overview-shot"><img src="reference/high-scores.png" width="384" height="272" alt="The TOP TEN BOMBJACKERS table"><figcaption>The high-score table the title shows between turns of the logo.</figcaption></figure>
+</section>
+
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  // Each sprite canvas draws one frame from the listing: data-f the frame number (at $4000 + 64 x frame),
+  // data-c its colour; multicolour, with the shared colours the game sets in play: $D025 black, $D026 red.
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => {
+    const P = C64.PAL;
+    for (const cv of document.querySelectorAll('canvas.bj-spr')) {
+      const f = parseInt(cv.dataset.f, 16), ctx = C64.canvas(cv, 24, 21);
+      C64.drawSpriteMC(ctx, L.ram.subarray(0x4000 + f * 64, 0x4000 + f * 64 + 63), 0, 0, 1, P[+cv.dataset.c], P[0], P[cv.dataset.m2 ? +cv.dataset.m2 : 2]);
+    }
+  });
+})();
+</script>
