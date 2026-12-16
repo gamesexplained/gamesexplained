@@ -173,8 +173,8 @@ G.sprites = function (P) {
   // X high $20, Y $24, priority $2C, by pair) and its colour (pair_colour): its X, Y, colour and
   // first pointers in the shadow registers ($273C-$2756; pair 3's straight into the chip and the
   // screens), its X high bits and priority gathered ($2748, $2750), its timer loaded with the
-  // cycles from line $13 to its top (band_timer_low/high by its Y, less 10 on CIA 1) and its band
-  // count set to 2. Then the next interrupt at line $12 (timers_start_irq) and, with interrupts
+  // cycles from line $113 to its top (band_timer_low/high by its Y, less 10 on CIA 1) and its band
+  // count set to 2. Then the next interrupt at line $112 (timers_start_irq) and, with interrupts
   // on again, the screens flipped when a column is due (scroll_flip).
   P.frame_top_irq = function () {
     io.ciaWrite(0x0E, 0); io.ciaWrite(0x0F, 0); io.cia2Write(0x0E, 0); io.cia2Write(0x0F, 0);
@@ -237,7 +237,7 @@ G.sprites = function (P) {
     P.scroll_flip();
     return {};
   };
-  // timers_start_irq ($43F1, line $12): waits for line $13, starts the four timers together as
+  // timers_start_irq ($43F1, line $112): waits for line $113, starts the four timers together as
   // one-shots from the counts frame_top_irq loaded, then sets each timer's latch to the band-half
   // period (timer_periods: CIA 1's at $444F/$4451, CIA 2's at $4453/$4455) for when its pair's
   // first handler restarts it free-running. Next: line $28, panel_irq.
@@ -454,6 +454,7 @@ G.sprites = function (P) {
   P.piece_unpack = function (r) {
     let y = r.a;
     if (M[0x37]) return P.piece_unpack_flip({ y });
+    P.count('piece_unpack_plain');
     const lo = M[P.ind(0x3B, y)], hi = M[P.ind(0x3D, y)];
     M[0x4749] = M[0x4758] = M[0x476C] = lo;
     M[0x474A] = M[0x4759] = M[0x476D] = hi;
@@ -472,7 +473,6 @@ G.sprites = function (P) {
         a = M[(src + x) & 0xFFFF];
         x = (x + 1) & 255;
         M[0x03] = x;
-        P.count('piece_unpack_fill', n || 256);
         do { M[(dst + y) & 0xFFFF] = a; y = (y + 1) & 255; n = (n - 1) & 255; } while (n);
         x = M[0x03];
       } else {
@@ -516,7 +516,6 @@ G.sprites = function (P) {
         x = (x + 1) & 255;
         M[0x03] = x;
         y = M[0x04];
-        P.count('piece_unpack_flip_fill', n || 256);
         do { x = M[mirror_index + y]; M[(dst + x) & 0xFFFF] = a; y = (y + 1) & 255; } while (y !== M[0x4806]);
         x = M[0x03];
       } else {

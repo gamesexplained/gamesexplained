@@ -53,8 +53,9 @@ from reading the code in the snapshot named in `orientation.md`.
   four figures (`figure_step`), then the message timer and the character
   animation.
 - A pose's wait is 9, 3, 6 or 7 passes (`step_waits`, `$4CB8`).
-- Raster chain in play: `$FC` `frame_top_irq`, `$12` `timers_start`, `$28`
-  the portrait, `$E8`-variable line (`$41` plus 8 per message row,
+- Raster chain in play: `$FC` `frame_top_irq`, `$112` (line 274: `frame_top_irq`
+  sets `$D011` bit 7, the compare's ninth bit) `timers_start_irq`, which waits
+  for line `$113` and clears the bit, `$28` the portrait, `$E8`-variable line (`$41` plus 8 per message row,
   `message_lines` `$610B`) the playfield's start, `$7A` `shadows_copy_irq`,
   `$E4` `sprites_hide_irq`, `$EA` `panel_end_irq`.
 - The sprite multiplexer moves each figure's sprite pair down in bands of

@@ -37,10 +37,10 @@
 // and these left out (scripts/time-routines.js).
 //
 // The interrupts. Three sources, as kit/c64/machine.js has them: the raster (the title's one
-// handler, and in play the chain at lines $FC, $12, $28 and on, each setting the next), CIA 1's
+// handler, and in play the chain at lines $FC, $112, $28 and on, each setting the next), CIA 1's
 // timers A and B through the IRQ, and CIA 2's timers A and B through the NMI. In play each timer
 // carries one sprite pair down the screen: the raster handler at line $FC loads the four, the one
-// at line $12 starts them together on line $13, and each pair's handler, when its timer runs out,
+// at line $112 starts them together on line $113, and each pair's handler, when its timer runs out,
 // moves the pair's sprites and loads its timer for the next band. The timers count the clock's
 // cycles; an IRQ waits while the processor's flag holds it off, an NMI never does. The vector at
 // $FFFE or $FFFA names the handler, which the port runs whole when it comes; then its time passes,
@@ -92,6 +92,11 @@ function create(o) {
   // the video chip's next look at its registers (cycle 12 or 55 of a line), whether line 48 saw the
   // display on, the lines left of each sprite's fetches, and the holds it has set
   let dma = { at: -1, holds: [], bad: false, rows: [0, 0, 0, 0, 0, 0, 0, 0] };
+  // The registers the video chip's fetches look at (the sprites' lines, their enables and the
+  // display's), as they are at the beam: a handler's write reaches them as far into it as the
+  // write comes (beam), not as the handler starts, so that a sprite whose line the handler moves
+  // on from is still fetched on the line it began on. dvq: the writes the beam has not yet reached.
+  const dv = new Uint8Array(0x40), dvq = [];
   const bank = () => 3 - ((pra2 | ~ddra2) & 3);
   const keep = {};
   const vm = root.C64 ? root.C64.videoMemory(M, colour, { keep, frames: AHEAD + 2 }) : null;
@@ -124,7 +129,7 @@ function create(o) {
     if (d.at < 0) {
       const o = t % LINE;
       d.at = t - o + (o <= 11 ? 11 : o <= 54 ? 54 : LINE + 11);
-      d.bad = (vic[0x11] & 0x10) !== 0;
+      d.bad = (dv[0x11] & 0x10) !== 0;
     }
     return d.holds.length ? Math.min(d.at, d.holds[0][0]) : d.at;
   }
@@ -136,16 +141,17 @@ function create(o) {
       t += last - first + 1;
       return;
     }
+    while (dvq.length && dvq[0][0] <= d.at) { const [, r, v] = dvq.shift(); dv[r] = v; }
     const ls = d.at - d.at % LINE, ln = (ls / LINE) % LINES;
     if (d.at % LINE === 11) {
       if (ln === 0) d.bad = false;
-      if (ln === 48 && (vic[0x11] & 0x10)) d.bad = true;
-      if (d.bad && ln >= 48 && ln <= 247 && (ln & 7) === (vic[0x11] & 7)) d.holds.push([ls + 11, ls + 53]);
+      if (ln === 48 && (dv[0x11] & 0x10)) d.bad = true;
+      if (d.bad && ln >= 48 && ln <= 247 && (ln & 7) === (dv[0x11] & 7)) d.holds.push([ls + 11, ls + 53]);
       d.at = ls + 54;
     } else {
       let hold = null;
       for (let n = 0; n < 8; n++) {
-        if (!d.rows[n] && (vic[0x15] >> n & 1) && vic[1 + 2 * n] === (ln & 255)) d.rows[n] = vic[0x17] >> n & 1 ? 42 : 21;
+        if (!d.rows[n] && (dv[0x15] >> n & 1) && dv[1 + 2 * n] === (ln & 255)) d.rows[n] = dv[0x17] >> n & 1 ? 42 : 21;
         if (!d.rows[n]) continue;
         d.rows[n]--;
         const first = ls + 54 + 2 * n, last = first + 4;
@@ -296,6 +302,10 @@ function create(o) {
     if (a >= 0xD000 && a < 0xD400) {
       const r = a & 0x3F, b = beam();
       if (r < 47 && r !== 0x19 && r !== 0x1A) cur.writes.push([Math.floor(b / LINE) % LINES, b % LINE + 1, 0xD000 + r, v]);
+      if (r === 0x11 || r === 0x15 || r === 0x17 || (r < 16 && (r & 1))) {
+        if (b <= t) dv[r] = v;
+        else { let i = dvq.length; while (i && dvq[i - 1][0] > b) i--; dvq.splice(i, 0, [b, r, v]); }
+      }
       if (r === 0x12) cmp = (cmp & 0x100) | v;
       else if (r === 0x11) {
         cmp = (cmp & 0xFF) | ((v & 0x80) << 1); vic[r] = v;
@@ -344,13 +354,22 @@ function create(o) {
   const P = SP.makePort(M, io);
   const model = o.cost || { call: {}, seg: {} };
   const missing = new Set();
+  // A routine's cycles are paid as it is called, so that a chip it reads or writes sees the beam
+  // where the game's would be once its work is done. timers_start_irq is the exception: it polls
+  // for raster line $113 as soon as it starts, on the line after its interrupt's, and its cycles
+  // paid first would put the beam past that line before its first look, so that it waited for the
+  // next frame's. Its cycles are paid once it returns; its turns are counted as they pass.
+  const AFTER = new Set(['timers_start_irq']);
   let calls = Object.create(null), counting = true, owed = 0, depth = 0, icalls = Object.create(null);
   const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
   for (const name of Object.keys(model.call)) {
     const f = P[name];
     if (typeof f !== 'function' || name[0] === '#' || f instanceof GENERATOR) continue;
     const c = model.call[name];
-    P[name] = function (...a) { if (counting) called(name, c); else icalls[name] = (icalls[name] || 0) + 1; return f.apply(this, a); };
+    const pay = () => { if (counting) called(name, c); else icalls[name] = (icalls[name] || 0) + 1; };
+    P[name] = AFTER.has(name)
+      ? function (...a) { const r = f.apply(this, a); pay(); return r; }
+      : function (...a) { pay(); return f.apply(this, a); };
   }
   // a routine called: its cycles, and what was called before it, are paid for once they come to a
   // line's time, before it runs, all of them: so a routine's work is done when the game's is, and
@@ -494,7 +513,8 @@ function create(o) {
   function restore(s, entry) {
     M.set(b64(s.ram)); colour.set(b64(s.colour).subarray(0, 0x400));
     M[0] = s.cpu.pdir; M[1] = s.cpu.pdata;
-    for (let r = 0; r < 0x40; r++) vic[r] = s.vic[r];
+    for (let r = 0; r < 0x40; r++) vic[r] = dv[r] = s.vic[r];
+    dvq.length = 0;
     for (let r = 0; r < 0x20; r++) sidw[r] = s.sidw ? s.sidw[r] : 0;
     if (bus && s.sidBus) bus.load(s.sidBus);
     cmp = s.cmp; latch = s.latch; enable = s.enable;

@@ -10,8 +10,12 @@
 const G = root.SWGroups = root.SWGroups || {};
 // The camera, which the raster interrupt's scroll_step moves on in the middle of a figure's step,
 // and the sprite pairs' speeds ($28-$2B), which it counts down there: fig_place reads one back
-// after writing it, for figure 3's pair.
-root.SWIrqBytes = (root.SWIrqBytes || []).concat([0xA4, 0xA5, 0x28, 0x29, 0x2A, 0x2B]);
+// after writing it, for figure 3's pair. And the ground's heights and events by column
+// ($5913-$5963), which the interrupt's scroll_flip moves a column left (ground_shift): fig_place
+// reads them after the camera, and an interrupt between the two reads gives the game the column
+// beside the one under the figure.
+root.SWIrqBytes = (root.SWIrqBytes || []).concat([0xA4, 0xA5, 0x28, 0x29, 0x2A, 0x2B],
+  Array.from({ length: 0x5964 - 0x5913 }, (_, i) => 0x5913 + i));
 G.figures = function (P) {
   const M = P.M, B = P.B, io = P.io, N = root.SWNames;
   // The figures' variables, by figure (+ X): in zero page ...
@@ -189,12 +193,12 @@ G.figures = function (P) {
     }
     const col = M[0x06] = P.screen_column({ x }).a;
     let a = (0xB7 - M[FH + x]) & 255;
-    a = (a - M[ground_height + col]) & 255;
+    a = (a - B(ground_height + col)) & 255;
     if (a < 0x7F) a = 0x7F;
     M[0x48] = a;
     x = M[0x43];
     if ((M[FL + x] & 0x80) && M[FH + x] < 0x16) {
-      const e = M[ground_event + M[0x06]];
+      const e = B(ground_event + M[0x06]);
       if (e) {
         x = M[0x43];
         M[FA + x] = e;

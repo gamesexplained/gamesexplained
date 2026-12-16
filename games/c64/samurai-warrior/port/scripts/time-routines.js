@@ -51,6 +51,10 @@ const COUNTS = {
   message_colours_restore: { colour_byte: [[0x5CFE, 1]] },
   word_next: { word_turn: [[0x6133, 1], [0x614A, 1]] },
   timers_start_irq: { timers_start_wait: [[0x43F3, 1]] },
+  // a piece is always 63 bytes, so of its bytes only the copied are counted: a repeated byte's
+  // cycles are in the call's own
+  piece_unpack: { piece_unpack_plain: [[0x471A, 1]], piece_unpack_runs: [[0x4748, 1]], piece_unpack_copy: [[0x4757, 1]] },
+  piece_unpack_flip: { piece_unpack_flip_runs: [[0x47AE, 1]], piece_unpack_flip_copy: [[0x47C6, 1]] },
 };
 const countAt = new Map();
 for (const [name, c] of Object.entries(COUNTS)) for (const [k, as] of Object.entries(c)) for (const [a, u] of as) countAt.set(a, [name, k, u]);

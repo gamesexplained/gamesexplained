@@ -23,7 +23,7 @@ const OPS = {
 };
 const pick = (rnd, l) => l[rnd(l.length)];
 // the operands set (sometimes), the CIAs' flags and the video chip's latch at random, and the raster
-// at line $13, which timers_start_irq waits for
+// on a line whose low byte is $13 ($113 in play), which timers_start_irq waits for
 function chips(M, c, rnd) {
   for (const [a, l] of Object.entries(OPS)) if (rnd(4)) { const v = pick(rnd, l); M[+a] = v & 255; M[+a + 1] = v >> 8; }
   if (c.cia) for (const k of [0, 1]) { c.cia[k].icr = rnd(4); c.cia[k].mask = rnd(8) ? 3 : rnd(4); }

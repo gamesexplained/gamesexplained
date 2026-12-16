@@ -8,7 +8,7 @@
 // To reach the table the game needs more karma than its fifth score (25) when it ends, which the
 // test player never earns: at a pass of the second game the karma is set to 300 and Usagi's health
 // to 1, in the game's memory and the port's alike, so that the game ends soon with a high score;
-// and in the third, 99 for a fifth place.
+// and in the third 99, held there at each pass until the game ends, for a fifth place.
 const path = require('path');
 const lib = require('./lib.js');
 const { describe } = require(path.join(lib.REPO, 'kit/c64/lockstep.js'));
@@ -39,7 +39,7 @@ function session(seed = 1, verbose = false) {
   };
   const karma = () => [0xCB, 0xCA, 0xC9].map(a => m.ram[a].toString(16).padStart(2, '0')).join('');
   // The steps: each waits for its condition, then acts; `after` counts frames from the step before.
-  let last = 0, step = 0, cheat = 0, done = false;
+  let last = 0, step = 0, cheat = 0, hold = 0, done = false;
   const press = k => () => m.press(k), release = k => () => m.release(k);
   const fire = on => () => { m.joy = on ? 0x0F : 0x1F; };
   const after = n => () => m.frames - last >= n;
@@ -72,7 +72,7 @@ function session(seed = 1, verbose = false) {
     // the third game, started with F7, from the karma the second left; set to 99 and lost, a fifth
     // place, its name left empty (RETURN at once), and the table ended by an F key
     [on('title', 3, 20), press(KEY.F7)], [after(4), release(KEY.F7)],
-    [on('area', 3, 30), () => { cheat = 0x0099; playing = true; }],
+    [on('area', 3, 30), () => { cheat = hold = 0x0099; playing = true; }],
     [on('game_over', 2), () => { playing = false; m.joy = 0x1F; }],
     [on('name', 2, 2), press(KEY.RETURN)], [after(8), release(KEY.RETURN)], ...tap(KEY.F3, 20),
     // practice again (F1), then the demo after 200 steps of the title, ended by fire
@@ -96,6 +96,7 @@ function session(seed = 1, verbose = false) {
       note('karma ' + cheat.toString(16) + ', health 1');
       cheat = 0;
     }
+    if (hold && (seen.game_over || []).length < 2) for (const M of [mm.ram, l.P.M]) { M[0xCB] = 0; M[0xCA] = hold >> 8; M[0xC9] = hold & 255; }
     if (done || mm.frames > LIMIT) l.stopped = true;
   };
   const onPort = (p, mm) => {

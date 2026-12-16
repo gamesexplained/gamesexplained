@@ -143,6 +143,7 @@ root.SWNames = Object.freeze({
   step_waits: 0x4CB8,
   cmd_goto: 0x4CBC,
   cmd_branch_y: 0x4CC8,
+  cmd_branch: 0x4CD4,
   cmd_call_table: 0x4CEA,
   cmd_call_test: 0x4CF3,
   cmd_gosub: 0x4CFF,

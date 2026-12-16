@@ -3610,9 +3610,9 @@
   },
   {
    "address": 15739,
-   "name": "b_3D7B",
+   "name": "record_move_down",
    "type": "Branch",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 15741,
@@ -5131,6 +5131,12 @@
    "name": "b_4CD2",
    "type": "Branch",
    "kind": "auto"
+  },
+  {
+   "address": 19668,
+   "name": "cmd_branch",
+   "type": "UserDefined",
+   "kind": "user"
   },
   {
    "address": 19678,
@@ -9080,7 +9086,7 @@
   {
    "address": 14556,
    "type": "line",
-   "text": "Reads the keyboard once (keyscan): F1 (code 4) restarts the game, F7 (code 3) pauses (game_pause). In the demo, any stick direction or fire (controls_read returns negative) ends it by restarting"
+   "text": "Reads the keyboard once (keyscan): F1 (code 4) restarts the game, F7 (code 3) pauses (game_pause). In the demo, fire held in either port (bit 7 of what controls_read returns) ends it by restarting; a stick direction alone does not"
   },
   {
    "address": 14583,
@@ -9150,7 +9156,7 @@
   {
    "address": 14871,
    "type": "line",
-   "text": "Reads the controls into $C3 (port 1 or the keyboard) and $C4 (the stick in port 2), each as up 1, down 2, left 4, right 8, fire 16. With $C2 set, $C3 is the stick in port 1; with $C2 clear, five keys are read instead (key_columns, key_rows, key_bits). $C5 and $C6 get bit 7 set when fire is held in each. Returns A = $C5 OR $C6: negative while fire is held in either, and (in the demo test) whenever any input..."
+   "text": "Reads the controls into $C3 (port 1 or the keyboard) and $C4 (the stick in port 2), each as up 1, down 2, left 4, right 8, fire 16. With $C2 set, $C3 is the stick in port 1; with $C2 clear, five keys are read instead (key_columns, key_rows, key_bits). Fire's state is shifted into bit 7 of $C5 and $C6 each call, so their lower bits hold the last seven reads. Returns A = $C5 OR $C6: negative while fire is held in either; a stick direction never sets it"
   },
   {
    "address": 14948,
@@ -9190,7 +9196,7 @@
   {
    "address": 15084,
    "type": "line",
-   "text": "Prints a text record (X = low, Y = high byte of its address) on the panel's screen. Record: screen offset (2 bytes, from $2400; the same offset in colour RAM from $D800), a colour (bit 7 set leaves colour RAM alone), then characters as ASCII, each printed less $C8 ($2F), so \"/\" is a space. A byte with bit 7 set skips that many columns less 128; 0 ends the record"
+   "text": "Prints a text record (X = low, Y = high byte of its address) on the panel's screen. Record: screen offset (2 bytes, from $2400; the same offset in colour RAM from $D800), a colour (bit 7 set leaves colour RAM alone), then characters as ASCII, each printed less the value at $C8 ($2F), so \"/\" is a space. A byte with bit 7 set moves on that many columns less 128, plus one for its own place (so $91 moves on 18 columns); 0 ends the record"
   },
   {
    "address": 15169,
@@ -9320,7 +9326,12 @@
   {
    "address": 15683,
    "type": "line",
-   "text": "At the end of a real game: if the karma ($C9-$CB) beats a score in the table, moves the lower records down one, puts the karma in its place with an empty name, highlights that row in white (the row address it keeps at hiscore_row_colour) and takes the name (name_enter). Then shows the table for up to 200 frames, or until fire or an F key; another key cuts the wait to 2 frames"
+   "text": "At the end of a real game: if the karma ($C9-$CB) beats a score in the table, moves the lower records down one, puts the karma in its place with an empty name, highlights that row in white (the row address it keeps at hiscore_row_colour) and takes the name (name_enter). Then shows the table for up to 200 frames, or until fire or an F key. Another key held keeps the count at 2 or more, so the table stays while it is held and goes at most 2 frames after it is let go"
+  },
+  {
+   "address": 15739,
+   "type": "line",
+   "text": "Moves one record down: copies 12 bytes, from the byte before the record above to the record's own last byte but one, into the 12 bytes one record further on. Each record's first byte (its karma's top byte) so follows one move later, and the first move writes the fifth record's first byte into name_length ($3D41), which name_enter clears before use. The table ends up right"
   },
   {
    "address": 15790,
@@ -9375,7 +9386,7 @@
   {
    "address": 16390,
    "type": "line",
-   "text": "Turns all eight sprites on in multicolour (shared colours white and black), moves the playfield font to $3000 ($D018 bits 4-7 = $C) and clears the fine scroll. Parks the four figures' sprite pairs off the right edge, colour light blue, empty (frame $CE), and draws the panel's portrait as frame $22"
+   "text": "Turns all eight sprites on in multicolour (shared colours white and black), points the screen matrix at $3000 ($D018 bits 4-7 = $C, the character bits kept; the raster chain sets $D018 again each frame) and clears the fine scroll. Parks the four figures' sprite pairs off the right edge (X $C8 with the X high byte 1, Y $89), colour light blue, empty (frame $CE, no third column), and draws the panel's portrait as frame $22"
   },
   {
    "address": 16502,
@@ -9535,12 +9546,12 @@
   {
    "address": 16849,
    "type": "line",
-   "text": "The raster interrupt at line $FC, below the playfield, where a frame starts. Stops the four CIA timers, counts the frame in $16 for the main loop, scrolls (scroll_step), points each pair's timer at its first handler, and for each sprite pair from its variables ($1C-$2F, $4477): puts its X, Y, colour, pointers, X high bits and priority in the shadow registers $273C-$2756 (pair 3's go straight to the chip), loads its timer with the cycles from line $13 to its top (band_timer_low/high by its Y, less 10) and its band count (2). Then sets the next interrupt at line $12 (timers_start_irq) and, with interrupts on again, flips the screens when a column is due (scroll_flip)"
+   "text": "The raster interrupt at line $FC, below the playfield, where a frame starts. Stops the four CIA timers and reads both CIAs' interrupt data, counts the frame in $16 for the main loop, scrolls (scroll_step), points each pair's timer at its first handler (pair0_top to pair3_top) and turns sprite expansion off. For each sprite pair, from its variables (X $1C, X high $20, Y $24, priority $2C, by pair) and its colour ($4477): its X, Y, colour and first pointers go into the shadow registers $273C-$2756 (pair 3's straight into the chip and both screens), its X high bits and priority are gathered in $2748 and $2750, its timer is loaded with the cycles from line $113 to its top in the next frame (band_timer_low/high by its Y, less 10 on CIA 1's timers only, pairs 0 and 1) and its band count set to 2. Then the next interrupt at line $112 (274: $D011's bit 7 set gives the compare its ninth bit; timers_start_irq) and, with interrupts on again, the screens flipped when a column is due (scroll_flip)"
   },
   {
    "address": 17393,
    "type": "line",
-   "text": "The raster interrupt at line $12: waits for line $13 and starts all four timers together as one-shots, then sets each timer's latch to the band-half period (timer_periods) for when it free-runs. Next interrupt: line $28, panel_irq"
+   "text": "The raster interrupt at line $112 (274, the compare's ninth bit in $D011 set by frame_top_irq): waits for line $113 (275; $D012 reads $13) and starts all four timers together as one-shots, then sets each timer's latch to the band-half period (timer_periods) for when it free-runs. Clears $D011's bit 7. Next interrupt: line $28, panel_irq"
   },
   {
    "address": 17487,
@@ -9600,7 +9611,7 @@
   {
    "address": 17520,
    "type": "line",
-   "text": "Pair 1's first sprite's first block, read by the raster chain for figure 1"
+   "text": "Pair 1's first sprite's first block ($12, the buffer at $0480), read by the raster chain for pair 1, which is figure 3's"
   },
   {
    "address": 17521,
@@ -9965,7 +9976,7 @@
   {
    "address": 19102,
    "type": "line",
-   "text": "Places figure X on screen. More than 120 pixels left of the camera, or 440 or more to its right, it is hidden (fig_hide). Otherwise works out its screen X (screen_column) and its Y: line $B7 less its height less the ground's height in its column (ground_height), at most $7F. Usagi, lower than height $16 over a column that has an event (ground_event), gets that event (an entrance, a pit). Writes the sprite pair's X, Y, speed and colour, and, when the frame is wider than two sprites, puts figure 3's sprite pair 48 pixels on (or back, facing left) as the third column. Then builds the pose's frame (fig_frame_build) from the figure's frame table ($2724/$2728) at its pose ($26C0), mirrored when it faces left"
+   "text": "Places figure X on screen. More than 120 pixels left of the camera, or 440 or more to its right, it is hidden (fig_hide). Otherwise works out its screen X (screen_column) and its Y: line $B7 less its height less the ground's height in its column (ground_height), no less than $7F (a smaller result is raised to $7F). Usagi, lower than height $16 over a column that has an event (ground_event), gets that event (an entrance, a pit). Writes the sprite pair's X, Y, speed and colour, and, when the frame is wider than two sprites, puts figure 3's sprite pair 48 pixels on (or back, facing left) as the third column. Then builds the pose's frame (fig_frame_build) from the figure's frame table ($2724/$2728) at its pose ($26C0), mirrored when it faces left"
   },
   {
    "address": 19375,
@@ -10018,6 +10029,11 @@
    "text": "Moves the script on Y bytes, then by the signed byte there: a relative jump. Command $51 enters at $4CD4 with Y = 0"
   },
   {
+   "address": 19668,
+   "type": "line",
+   "text": "Command $51: a relative jump, the script moved on by the signed byte it points at (cmd_branch_y comes here with Y = 0 after moving the script on Y bytes)"
+  },
+  {
    "address": 19690,
    "type": "line",
    "text": "Command $52: calls the routine its next two bytes name, then jumps to the address the routine's result A picks from the table named by the two bytes after"
@@ -10060,7 +10076,7 @@
   {
    "address": 19863,
    "type": "line",
-   "text": "Command $5A: turns the figure: $FF towards Usagi, $FE away from him, $FD to a random side, $FC round; 0 or 1 faces right or left. A turn moves it by its frame offset ($2720) so it turns on the spot, and waits for raster line $B3 first (see facts)"
+   "text": "Command $5A: turns the figure: $FF towards Usagi, $FE away from him, $FD to a random side, $FC round; a byte below $80 is ORed into its flags with bit 0 cleared first (0 faces right, 1 left); $80-$FB change nothing. A turn moves it by its frame offset ($2720, negated facing left) so it turns on the spot, and then waits for raster line $B3 (see facts)"
   },
   {
    "address": 20004,
@@ -10120,7 +10136,7 @@
   {
    "address": 20254,
    "type": "line",
-   "text": "Command $64: gives event N to every other figure that listens for calls and stands ahead of this one, 1 to 129 pixels off (figure_gap)"
+   "text": "Command $64: gives event N to every other active figure that listens for calls and has this one 1 to 129 pixels ahead of it, the way it faces (figure_gap from that figure to this one)"
   },
   {
    "address": 20318,
@@ -10390,7 +10406,7 @@
   {
    "address": 21558,
    "type": "line",
-   "text": "Starts a figure of type Y at column offset X (in eight-pixel steps from the camera; $EB) in the first free figure slot (flags $62 bit 6 clear). With no slot free, returns carry clear. Sets its place, its height (type height plus the slot's $571F), its flags ($40: active), and copies the type's tables into the figure: listening mask, script, action table, frame table, colour, health, width and piece set; its strike reach starts at 45 and its limit at $FFFF (none). Its sprite pair starts off screen. Returns carry set"
+   "text": "Starts a figure of type A (the routine moves A into Y) at column offset X (in eight-pixel steps from the camera; $EB) in the first free figure slot (flags $62 bit 6 clear). With no slot free, returns carry clear. Sets its place, its height (type height plus the slot's $571F), its flags ($40: active), and copies the type's tables into the figure: listening mask, script, action table, frame table, colour, health, width and piece set; its strike reach starts at 45 and its limit at $FFFF (none). Its sprite pair starts off screen (X $196), set with interrupts held off. Returns carry set, with the slot in X"
   },
   {
    "address": 21750,
@@ -10490,7 +10506,7 @@
   {
    "address": 22586,
    "type": "line",
-   "text": "Moves the 40 columns of ground heights ($5913) and events ($593C) one place left, as the screen scrolls one column"
+   "text": "Moves the ground heights ($5913) and events ($593C) of columns 1 to 39 one place left, as the screen scrolls one column; column 39 keeps its own. scroll_flip calls it after column_build has written the new column's ground at column 39, so the new column's ground ends in columns 38 and 39 and the column before it loses its own"
   },
   {
    "address": 22607,
@@ -10625,7 +10641,7 @@
   {
    "address": 22971,
    "type": "line",
-   "text": "Carry set when Usagi leaves the area: either $AE is set (the demo ended, or a script ended the area), or the scroll has reached the area's end, Usagi's sprites are on, no figure holds the exit ($5414), and his sprite's X is 40 or more"
+   "text": "Carry set when Usagi leaves the area: either $AE is set (the demo ended, or a script ended the area), or the scroll has reached the area's end, no figure holds the exit (boss_test, $5414), and his sprite pair's X is 296 or more: its high byte ($20) set and its low byte ($1C) 40 or more"
   },
   {
    "address": 22998,
@@ -10635,12 +10651,12 @@
   {
    "address": 23153,
    "type": "line",
-   "text": "Draws the objects that fall in this column, from the area's object list at ($93): four bytes each (column high, column low, row, tile or multi-part object), in column order. An object is drawn while the column is inside it; the list pointer moves past objects the scroll has left behind"
+   "text": "Draws the objects that fall in this column, from the area's object list at ($93): four bytes each (column high, column low, row, tile or multi-part object), in column order. An entry is drawn while the column is inside it. An entry the column has passed, or whose drawing returns carry clear, moves the pointer at ($93) on one entry, which drops the list's first entry whichever entry it was, and the list is read again from there"
   },
   {
    "address": 23232,
    "type": "line",
-   "text": "Starts the figures that the area's spawn list at ($95) places at this column: five bytes each (column high, column low, column offset, limit, type). Each figure is started by fig_spawn; a limit that is not zero gives it a limit X (the camera plus 8 \u00d7 limit) past which it gets event 8. The list is read in order and stops at the first entry still ahead"
+   "text": "Starts the figures that the area's spawn list at ($95) places at this column: five bytes each (column high, column low, column offset, limit, type). Each figure is started by fig_spawn; a limit that is not zero gives it a limit X (the camera plus 8 \u00d7 limit) past which it gets event 8. The list is read in order and stops at the first entry still ahead; when every slot is taken, the entry is passed over for good and the list stops for this column"
   },
   {
    "address": 23301,
@@ -10650,7 +10666,7 @@
   {
    "address": 23462,
    "type": "line",
-   "text": "Scrolls colour RAM one column left, in the frame the playfield screens swap, since colour RAM has only one copy. Rows kept for the message window ($E9 of them) move in the copy at $2590; the rest move in colour RAM in bands of rows. Each row's 40 bytes move in five-byte groups"
+   "text": "Moves colour RAM one column left as the playfield screens swap ($BD counts the swaps), but only one column in every five: eight bytes a row, the columns the sub-column $A0 brings to a tile's edge, since a tile's colour fills all five of its columns. Rows the message window keeps ($E9 of them) move in their copy at $2590; the playfield's other rows move in colour RAM, in bands, down to row 22"
   },
   {
    "address": 23799,
@@ -10680,7 +10696,7 @@
   {
    "address": 23902,
    "type": "line",
-   "text": "The offsets colours_scroll starts the rows kept in the copy at, for 0 to 5 rows kept"
+   "text": "Where colours_scroll starts the rows kept in the copy at $2590 (5 plus 40 \u00d7 n), by $B0. scroll_reset sets $B0 to 0 and nothing else writes it, so only the first, 5, is ever read"
   },
   {
    "address": 23908,
@@ -10820,7 +10836,7 @@
   {
    "address": 24946,
    "type": "line",
-   "text": "The words messages are made of, 160 of them: a length byte (bit 7 set when another way of saying it follows, to pick from at random), then the letters in ASCII, a slash for a space. Punctuation is a character below \"A\" (\";\" an exclamation mark, \"<\" a comma, \"=\" a full stop, \"[\" an apostrophe), printed without a space before it"
+   "text": "The words messages are made of: an empty entry, then 146 words numbered 1 to 146 (word_next skips N entries for word N), ending at $64A5 where the messages' word lists begin. Each is a length byte (bit 7 set when another way of saying it follows, to pick from at random), then the letters in ASCII, a slash for a space. \";\" (an exclamation mark), \"<\" (a comma), \"=\" (a full stop) and \"?\" are words of their own, below \"A\", so message_show prints them a column back, with no space before them. \"[\" (an apostrophe) is above \"A\" and only appears inside a word (IT[S), where it is printed in its place"
   },
   {
    "address": 25766,
