@@ -1,7 +1,7 @@
 'use strict';
 // The figures' scripts, walked in the game's memory the way figure_step reads them, for the tests
 // of src/g-figures.js: every record reachable from the 44 figure types' first scripts, their action
-// tables (the actions the game gives: 0 to 17 for Usagi's, 0, 2 and 5 to 7 for the others), the two
+// tables (the actions the game gives: 0 to 17 for Usagi's, 0 to 7 for the others), the two
 // control tables Usagi's scripts set and the tables command $52 picks from. A record is a pose or a
 // command, at the address of its first byte (a speed byte before it when bit 7 is set).
 //   const { walk } = require('./scripts-figures.js'); const W = walk(M);
@@ -61,7 +61,7 @@ function walk(M) {
     entry(M[0x5563 + t] | M[0x558F + t] << 8);
     const acts = M[0x55BB + t] | M[0x55E7 + t] << 8;
     if (acts) actionTables.add(acts);
-    for (const e of t === 0 ? Array.from({ length: 18 }, (_, i) => i) : [0, 2, 5, 6, 7]) { const v = w(acts + 2 * e); if (v) entry(v); }
+    for (const e of Array.from({ length: t === 0 ? 18 : 8 }, (_, i) => i)) { const v = w(acts + 2 * e); if (v) entry(v); }
   }
   run();
   for (let k = 0; k < 3; k++) {

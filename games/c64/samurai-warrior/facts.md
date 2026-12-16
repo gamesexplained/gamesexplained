@@ -13,8 +13,10 @@ from reading the code in the snapshot named in `orientation.md`.
   title's wait (`title_menu`), with `$01` = `$35`: the KERNAL and BASIC
   switched out, I/O in. The game's own cold start is `cold_start` at
   `$3800`, reached by the developers' start-up code left at `$0C00`
-  (`dev_boot_leftover`), which loads files named PIC., BNK1A, BNK2B,
-  BNK3B and BNK4A and jumps to `$3800`. The released loader never runs it.
+  (`dev_boot_leftover`), which loads eight files by name (PIC.TITLE to
+  `$4000`, shown at once, then BNK4B, BNK4A, BNK3B, BNK3A, BNK1A, BNK2B and
+  BNK2A, three of them copied on to `$D000`, `$A000` and `$8000`) and jumps
+  to `$3800`. The released loader never runs it.
 
 ## Memory layout
 
@@ -109,6 +111,23 @@ from reading the code in the snapshot named in `orientation.md`.
   and the other under the I/O area at `$D000`/`$D600`/`$D700`;
   `tileset_load` (`$66FA`) swaps them. Tile set 0: areas 0-5, 9, 10, 15;
   tile set 1: areas 6-8, 11-14, 16, 17.
+- Frame table entries `$00`-`$7D` are the first piece set's frames and
+  `$7E`-`$CE` the second set's (frame + `$7E`); a figure of either set
+  shows only its own range. 193 frames have pieces; they fill 769 piece
+  places with 361 different pieces.
+- 16 frames with pieces are shown by no figure: first set `$38` `$3D`
+  `$43` `$45` `$57` `$58` `$60` `$68`, second set `$16` `$18` `$19` `$1D`
+  `$21` `$33` `$4A` `$4E` (frame + `$7E` in the tables). No pose reaches
+  them under any frame table a script chooses, through calls, events,
+  `cmd_call_table` and `cmd_controls_table` (`port/page/cast.js`,
+  `SWCast.shown`); random play of every area, 45,000 frames, never builds
+  them (`test_graphics.js`).
+- The portrait's faces are frames `$21`-`$24`, the only values
+  `cmd_portrait` is given in the scripts (and `$FF`, the face before).
+- The loading picture: the viewer file (chain 22/0) unpacks to `$E000`
+  (bitmap) and `$CC00` (screen colours), and the unloaded paint file
+  (chain 19/1) holds the same picture whole; their 10,000 bytes (screen
+  colours, colour memory, bitmap) are the same, sha256 `bd7e7672…cbe5`.
 
 ## Mechanics
 
@@ -116,6 +135,14 @@ from reading the code in the snapshot named in `orientation.md`.
   follows), a byte of wait (bits 6-7) and height change (bits 0-5, bit 5
   down); commands `$50`-`$7D` through `command_low`/`command_high`
   (`$5139`/`$5167`); `$66` removes the figure (`figure_step`, `$4916`).
+- Usagi's moves, checked on the game's own code (`test_graphics.js`): with
+  the sword drawn, fire alone starts the swing (`$689D`); released after
+  its first two poses it parries (`$68F2`), after four a side cut
+  (`$6908`), after six an overhead cut (`$692F`); held longer, he keeps
+  the raised pose until it is let go (`fire_released`, `$51FC`). Fire
+  with up draws the sword, fire with down bows, fire with back and down
+  sheathes it. Usagi stands at height 20; a jump at peace rises 6 lines,
+  with the sword drawn 28.
 - Events: a stroke sets bit 3 of the target's flags and its action
   (`cmd_strike`); a call sets bit 2 (`cmd_call_near`, `cmd_call_close`).
   A figure takes an event only when its listening mask (`$6E`) has the
@@ -136,8 +163,41 @@ from reading the code in the snapshot named in `orientation.md`.
   (`game_over`).
 - High scores (`hiscore_table`, `$3D05`) start with five Zen masters:
   JOSHU 200, MUMON 150, NANSEN 100, HYAKUJO 50, UMMON 25.
-- Ryo prints as one digit, or 1 and a digit from 10 up (`ryo_print`), so
-  20 or more would print wrongly.
+
+- Karma commands: 29 in the figures' scripts (16 `cmd_karma_up`, 13
+  `cmd_karma_down`), each listed with its figure and amount on How it works
+  (`test_how.js` walks every figure's scripts and finds the same 29).
+  Amounts are BCD: a struck spider +2 (`$7892`), a struck lizard −5
+  (`$7815`), a cut peasant or monk −10 (`$6C14`, `$75A8`), the duellist
+  passed by −10 (`$7178`), the innkeeper struck and the head on a cloud
+  passed by −20 (`$7687`, `$78AA`), a hooded guard who dies −5 (`$74B4`),
+  a step into a stream −5 (`$69F2`), the child's thanks +50 (`$7744`).
+- A figure that takes an event saves its listening mask and sets it to 0
+  until `cmd_event_done` (`figure_step`). A step into a stream is Usagi's
+  event 8, and its script takes the karma: at 0 karma the order to atone
+  (event 15) is lost. *Live* from a cold start (`test_discoveries.js`): a
+  new game walked right reaches the first stream after 68 seconds, karma
+  2 to 0, the order given with mask 0, no game over, on to area 5.
+- The child of area 16 (type 38, `$772F`) waits until figures 1-3 are gone
+  (`others_gone_test`), says message `$27`, waits, `cmd_karma_up` 50,
+  `cmd_other_exit`, and runs on into `$7747`, its struck line
+  (`usagi_event` `$0F`, the order to atone, then its vanishing). The area
+  changes to 17 in the same frame, so it is never seen. *Live* from a cold
+  start (`test_discoveries.js`, test player seed 42): the last guard's fall
+  takes Usagi's last karma, he hears the order and shows message `$15`,
+  and 129 frames later the child's exit moves the game to area 17 with
+  no game over; Usagi walks there with 50 karma.
+- The gambler (type 7, area 7 only) adds 1 karma per bet, then
+  `cmd_if_random` picks `cmd_ryo_up` (message 5) or `cmd_pay` (message 6).
+  *Live* from a cold start: eight bets, karma 2 to 10, ryo 3 to 3 by way of
+  5 (`test_discoveries.js`).
+- `ryo_print` (`$5FCD`) writes the tens at `$2408` and the units at `$2409`
+  as text codes; 20 or more prints 1 and the code after 9, so 20 shows a
+  solid block, 21 an exclamation mark and 27 an A (`test_discoveries.js`).
+- Health: `type_health` (`$5697`) gives Usagi 6; the bars cap at 10
+  (`health_bar`, `$DBC9` for Usagi from the left, `$DBD6` for the enemy
+  from the right); `health_regain` (`$53BC`) adds 3 with no cap; `cmd_hurt`
+  floors at 0 (`test_how.js`).
 
 ## Data tables
 
@@ -148,9 +208,13 @@ from reading the code in the snapshot named in `orientation.md`.
 - Stages (`$55`): 0 for areas 0-5, 1 for 6-13 and 15, 2 for 14, 3 for 16-17.
 - Figure types: 44, with tables at `$550B`-`$5722` (`fig_spawn`).
 - Messages: 42, made of 160 words with alternatives picked at random
-  (`message_show`, `word_next`); text is ASCII less `$2F`. A message
-  takes up to 5 rows, and the panel ends lower and the message stays
-  longer for each row it takes (`message_lines`, `message_times`).
+  (`message_show`, `word_next`); text is ASCII less `$2F`. The text starts
+  at column 9 of row `$2450`; a word that would reach column 39 goes to the
+  next row. The 42 messages take up to 4 rows, and the window has one blank
+  row more than the text, up to 5. The panel ends lower and the message stays
+  longer for each row of the window (`message_lines`, `message_times`).
+  Checked over every message, and every random choice of words, against
+  `message_show` on the kit's 6502 (`test_how.js`).
 
 ## Sound
 
@@ -162,6 +226,27 @@ from reading the code in the snapshot named in `orientation.md`.
 - Each instrument has a modulator (triangle, square, ramp up or down) for
   pulse width, vibrato and filter; voice 3's oscillator and envelope
   (`$D41B`, `$D41C`) are read as two more modulators (`modulators_step`).
+  No instrument uses those two: replacing the reads with any value changes
+  no write to the SID in any of tunes and sounds 1-16.
+- Tune t's first track is `M[$E163 + 2t]` − `$94`, its count of tracks
+  `tune_voices` (`$E184`), its priorities `track_priorities` (`$E194`).
+  Tunes 1-4 and 6 have priority 4 on every track; tune 5 has three tracks
+  of priority 5 and no notes. Sounds 7-16 have priority 3, but for sound 11
+  (5, the draw) and sound 14 (2). So while a tune plays on all three
+  voices, sounds of priority 3 or less get no voice.
+- Asked for: tune 1 (`cold_start` `$3849`, and the scripts at each area's
+  start and each sheathing), tune 4 (`game_over` `$38B8`, and the scripts
+  for a death and the end), tune 6 (the draw), sounds 7-16 (the scripts,
+  `cmd_sound`). Tunes 2, 3 and 5 are never asked for: `tune_start`'s only
+  callers are `$3849`, `$38B8` and `cmd_sound` (`$50F9`), the only stores
+  to `$FF` are `$540C` and `$E201`, and the scripts' sound arguments are
+  1, 4, 6 and 7-16.
+- Lengths, in calls of `music_play` (frames): tune 1 repeats from 146 every
+  5,760; tune 2 from 14 every 3,840 (77 s); tune 3 from 745 every 1,536 (46 s
+  long, its last 31 s repeating); tune 4 from 100 every 5,760; tune 6 from 2
+  every 768. *Live*: drawing the sword asks for sound 11 and, six frames
+  later, tune 6; sheathing asks for sound 12 and, twelve frames later,
+  tune 1. All checked on the kit's 6502 and C64 (`test_music.js`).
 
 ## The listing's error rate
 
@@ -201,3 +286,11 @@ model is recommended before the listing is trusted in detail.
   right (`work/scripts/areas.py`), screenshots in `reference/`.
 - Karma carried into the next game, five bands (`work/scripts/rebirth.py`):
   see Mechanics.
+- The finds on Discoveries, from the game's cold start on the kit's C64
+  with nothing from `work/` (`test_discoveries.js`): the first stream, the
+  child's thanks after the last guard, eight bets with the gambler, and
+  `ryo_print` for 9 to 27. The pictures on that tab were drawn by the Play
+  tab's port from the same moments.
+- The music and the sound effects, frame by frame against the game's own
+  driver on the kit's 6502, and the draw and the sheathe live on the C64
+  (`test_music.js`).
