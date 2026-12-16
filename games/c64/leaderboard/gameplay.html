@@ -1,0 +1,171 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leader Board: gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.gg-px{image-rendering:pixelated;display:block;max-width:100%;height:auto;margin:0 auto 10px}
+.gg-wide{width:100%}
+.gg-read{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:8px 12px;margin:8px 0 10px}
+.gg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.gg-two figure{margin:0}
+.gg-two figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);text-align:center}
+.gg-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 4px}
+.gg-range{width:100%;max-width:520px;display:block}
+.gg-table{border-collapse:collapse;font-size:15px;width:100%;margin:0 0 12px}
+.gg-table td,.gg-table th{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.gg-scroll{overflow-x:auto}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.gg-two{grid-template-columns:1fr}}
+.gg-map{display:block;image-rendering:pixelated;cursor:crosshair;max-width:none}
+.gg-check{display:flex;align-items:center;gap:6px;margin-left:10px;font-family:var(--fm);font-size:13px}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Access Software</p>
+  <h1>Leader Board: gameplay</h1>
+  <p class="sub">How a round is set up, how a swing becomes a shot, what the wind and the slope do to the ball, how it drops into the cup, and how the scores are kept.</p>
+</header>
+<main class="wrap">
+
+<section id="setup">
+  <p class="fig">01 · Before the first tee</p>
+  <h2 class="t">Names, levels, holes and courses</h2>
+  <p>The title asks how many will play, one to four (<a href="source.html#A0C5" title="$A0C5"><code>choose_players</code></a>). Each player types a name of up to eight letters (<a href="source.html#A453" title="$A453"><code>enter_names</code></a>) and picks a level (<a href="source.html#A548" title="$A548"><code>choose_skill</code></a>), so a professional can play an amateur or a novice in the same round. Then F1, F3, F5 or F7 picks 18, 36, 54 or 72 holes (<a href="source.html#A59D" title="$A59D"><code>choose_holes</code></a>), and for each 18 holes a number picks which of the <a href="levels.html">four courses</a> they are played on (<a href="source.html#A5DD" title="$A5DD"><code>choose_courses</code></a>). The keys for every menu are on <a href="controls.html#menus">Controls</a>.</p>
+  <figure class="overview-shot"><img src="reference/menu-level.png" width="384" height="272" alt="The level menu on the leader board sign: PLAYER 1, then PROFESSIONAL, AMATEUR and NOVICE, each with its first letter picked out as the key"><figcaption>The level menu. Every menu is printed on the sign of the title screen.</figcaption></figure>
+</section>
+
+<section id="levels">
+  <p class="fig">02 · Three levels</p>
+  <h2 class="t">What a level takes away</h2>
+  <p>The level decides two things. A novice's snap does nothing, so every shot flies straight: <a href="source.html#3574" title="$3574"><code>snap_spin</code></a> gives no spin when the player's level is 0. Only a professional feels the <a href="#wind">wind</a>: <a href="source.html#A817" title="$A817"><code>draw_wind</code></a> draws the wind arrow with no length at the other two levels, and the arrow's length is the push the ball gets.</p>
+  <div class="plate gg-scroll"><table class="gg-table">
+    <tr><th>Level</th><th>Key</th><th>Hook and slice</th><th>Wind</th></tr>
+    <tr><td>Novice</td><td>N</td><td>no: every shot straight</td><td>no</td></tr>
+    <tr><td>Amateur</td><td>A</td><td>yes</td><td>no</td></tr>
+    <tr><td>Professional</td><td>P</td><td>yes</td><td>yes, a new wind for every hole</td></tr>
+  </table>
+  <p class="cap">The level is kept per player in <a href="source.html#A544" title="$A544"><code>skill</code></a>: 0 novice, 1 amateur, 2 professional. <i>Zzap!64</i> describes the same three levels.<sup class="fn"><a href="about.html#src-1" title="Zzap!64 15">1</a></sup></p></div>
+</section>
+
+<section id="clubs">
+  <p class="fig">03 · Thirteen clubs and a putter</p>
+  <h2 class="t">Power, loft and spin for each club</h2>
+  <p>Up and down on the joystick step through thirteen clubs: the 1, 3 and 5 woods, the irons from 1 to 9 and a pitching wedge (<a href="source.html#1096" title="$1096"><code>change_club</code></a>). The putter is never on that list: the game hands it over on the <a href="#green">green</a>. Each club has three numbers in the code: how much it adds to the swing's power (<a href="source.html#362A" title="$362A"><code>club_power</code></a>), the angle the ball leaves at, stored as its cosine and sine (<a href="source.html#3637" title="$3637"><code>club_cos</code></a>, <a href="source.html#3644" title="$3644"><code>club_sin</code></a>), and how much a mistimed snap bends the shot (<a href="source.html#35B2" title="$35B2"><code>spin_per_club</code></a>).</p>
+  <div class="plate">
+    <label class="gg-lab" for="cPow">Power from the swing: <span id="cPowV"></span> of 15</label>
+    <input class="gg-range" type="range" id="cPow" min="0" max="15" value="15">
+    <div class="gg-scroll"><table class="gg-table" id="cTab"></table></div>
+    <p class="cap">Worked out in the page from the game's own tables, as <a href="source.html#35D1" title="$35D1"><code>power_to_launch</code></a> does: the power plus the club's bonus, times 42/256 (<a href="source.html#95B3" title="$95B3"><code>times_42</code></a>), times the cosine for the speed forward and the sine for the speed upward. The numbers beside the bars are those speeds in the game's units; the flight itself also depends on gravity, the bounce and the roll. Spin is added per step of a mistimed snap.</p>
+  </div>
+  <p>The speed grows in a straight line with the power plus the bonus, so even a full swing with the wedge leaves at well under half the driver's speed. The driver hits lowest, at about 14 degrees, and the wedge at about 54, so its ball climbs steeply and comes down short. The 1 iron has a bigger bonus than the 5 wood (35 against 32) at the 3 wood's loft. A mistimed snap adds 16 to the driver's spin per step and 3 to the wedge's.</p>
+</section>
+
+<section id="swing">
+  <p class="fig">04 · The swing</p>
+  <h2 class="t">Power on the way up, snap on the way down</h2>
+  <p>Before the swing, left and right move an aiming mark across the view (<a href="source.html#3466" title="$3466"><code>move_aim</code></a>). Pressing fire starts the <a href="graphics.html#swing">golfer's 32 frames</a>, and a bar rises in the POWER box of the panel. Letting go of fire sets the power (<a href="source.html#113B" title="$113B"><code>watch_power_release</code></a>): the higher the bar, the harder the shot, up to 15, and a release on the way back down counts less. A player who never lets go gets a swing power of 0 (<a href="source.html#1174" title="$1174"><code>power_missed</code></a>), but the club's bonus still sends the ball off.</p>
+  <figure class="overview-shot"><img src="reference/play-swing.png" width="384" height="272" alt="The golfer at the end of his follow-through on hole 1, the club behind his head, with the POWER and SNAP bars filled in the panel"><figcaption>The end of a swing on hole 1, with the power and snap bars in the panel.</figcaption></figure>
+  <p>As the club comes down, the bar runs through the SNAP box, and a second press of fire takes the snap (<a href="source.html#10E4" title="$10E4"><code>watch_snap</code></a>). The middle of the box, position 7 of 0 to 14, is a straight shot. Every step away from it adds that club's spin to the ball, early to one side and late to the other; <i>Zzap!64</i> calls early a hook to the left and late a slice to the right.<sup class="fn"><a href="about.html#src-1" title="Zzap!64 15">1</a></sup> Missing the snap altogether counts as the latest possible, 14 (<a href="source.html#1114" title="$1114"><code>snap_missed</code></a>). The ball leaves at frame 19 of the swing, and that is when the stroke is counted (<a href="source.html#9E87" title="$9E87"><code>count_stroke</code></a>).</p>
+</section>
+
+<section id="flight">
+  <p class="fig">05 · The ball in the air</p>
+  <h2 class="t">Spin, wind, gravity and the bounce</h2>
+  <p>The swing becomes three speeds: forward, up, and across (<a href="source.html#95ED" title="$95ED"><code>work_out_shot</code></a>). The forward speed is split along the line from the ball to the aiming mark, so the mark is where the ball heads, not where it lands. From then on <a href="source.html#3651" title="$3651"><code>ball_physics</code></a> moves the ball a step at a time, and three timers change its speeds while it flies: one adds the snap's spin to the speed across, one adds the <a href="#wind">wind</a>, and one takes gravity off the speed upward.</p>
+  <p>The ball is drawn as a small sprite with a shadow under it, both projected into the view each step (<a href="source.html#381A" title="$381A"><code>place_ball_sprites</code></a>, <a href="graphics.html#ball">Graphics</a>). When it comes down on land it bounces, its upward speed turned round and cut to about 30 per cent, and rolls until it stops.</p>
+</section>
+
+<section id="wind">
+  <p class="fig">06 · Wind</p>
+  <h2 class="t">A new wind every hole</h2>
+  <p>At the start of each hole <a href="source.html#133A" title="$133A"><code>set_wind</code></a> reads a timer that runs all the time and takes from it a direction, one of 256, and a strength from 0 to 7. An arrow in the WINDS box of the panel shows it, turned to the way the player is facing (<a href="source.html#A817" title="$A817"><code>draw_wind</code></a>). The routine that draws the arrow also stores how far its tip lies from its tail, across and ahead, and that is what <a href="source.html#3651" title="$3651"><code>ball_physics</code></a> adds to the ball's speed while it flies. Below professional the arrow is drawn with no length, and the wind adds nothing (<a href="discoveries.html#arrow">Discoveries</a>).</p>
+</section>
+
+<section id="water">
+  <p class="fig">07 · Water</p>
+  <h2 class="t">A splash, and the same shot again</h2>
+  <p>The game keeps a height for the ground under the ball, from the colour of the picture under its shadow: land stands higher than the water (<a href="source.html#2D23" title="$2D23"><code>check_ball_ground</code></a>). A ball that comes down to the water's level is lost (<a href="source.html#2E19" title="$2E19"><code>check_ball_landing</code></a>), and so is one that hits the bank of an island from below the land's height, or stops where its sprite is not on screen (<a href="source.html#3651" title="$3651"><code>ball_physics</code></a>). Its sprite becomes a <a href="graphics.html#splash">splash</a> whose size depends on how far away it is (<a href="source.html#3C48" title="$3C48"><code>start_splash</code></a>), a splash sounds, and the player swings again from the same place. The lost shot has already been counted at frame 19, so the water costs one stroke.</p>
+  <figure class="overview-shot"><img src="reference/demo-water-hazard.png" width="384" height="272" alt="The demo on hole 1 with the 5 wood and 81 yards to go: the flag stands ahead on green land, and the sea cuts in on the right"><figcaption>The demo on hole 1, 81 yards out, with the sea cutting in to the right of the flag.</figcaption></figure>
+</section>
+
+<section id="green">
+  <p class="fig">08 · The green</p>
+  <h2 class="t">Putting, the slope and the cup</h2>
+  <p>Distances are kept in inches, and <a href="source.html#3AE4" title="$3AE4"><code>to_shown_units</code></a> shows them in yards, feet or inches. Once the ball is less than 64 feet from the hole the distance is shown in feet, and the next turn is a putt (<a href="source.html#19D9" title="$19D9"><code>take_putt</code></a>): a closer view, the golfer in his putting stance, and the flag replaced by the hole. The putting meter falls through eight bars while fire is held, and letting go sets the strength (<a href="source.html#1AA1" title="$1AA1"><code>putt_stroke</code></a>). Each bar is about eight feet, by <i>Zzap!64</i>'s reckoning.<sup class="fn"><a href="about.html#src-1" title="Zzap!64 15">1</a></sup></p>
+  <p>Every hole has a slope on its green, a direction and a strength (<a href="source.html#B1A7" title="$B1A7"><code>green_slope_dir</code></a>, <a href="source.html#B1EF" title="$B1EF"><code>green_slope_strength</code></a>), drawn as an arrow in a box at the left (<a href="source.html#A6B7" title="$A6B7"><code>draw_green_slope</code></a>). The same arrow routine as the <a href="#wind">wind</a>'s turns it into a push, and <a href="source.html#A7DC" title="$A7DC"><code>apply_slope</code></a> adds that push to the rolling ball again and again, so a putt curls more the slower it rolls.</p>
+  <p>Near the hole, <a href="source.html#969C" title="$969C"><code>check_hole</code></a> decides whether the ball drops. The further off line it passes, the slower it has to be going: three speed limits, for the middle of the hole and two widths either side (<a href="source.html#97FC" title="$97FC"><code>hole_speed_limit</code></a>). Too fast, and on the green it bounces up off the rim (<a href="source.html#97BE" title="$97BE"><code>lip_out</code></a>). A ball that drops plays the cup's rattle, or the holed jingle for a putt.</p>
+</section>
+
+<section id="scoring">
+  <p class="fig">09 · Turns and the score</p>
+  <h2 class="t">Furthest away plays first</h2>
+  <p>On each tee the players go in the order of the last hole's scores, best first (<a href="source.html#A269" title="$A269"><code>rank_players</code></a>). After everyone has driven, the player whose ball is furthest from the hole plays next, as in real golf (<a href="source.html#A2BF" title="$A2BF"><code>next_turn</code></a>). The panel shows each player's strokes on the hole and their score against par so far (<a href="source.html#9A0A" title="$9A0A"><code>print_to_par</code></a>).</p>
+  <p>When the last player holes out, the <a href="graphics.html#sign">leader board</a> comes up (<a href="source.html#9802" title="$9802"><code>show_leaderboard</code></a>): every player's name, the strokes for every hole of the front and back nine, and the totals. The board also colours the squares of each hole played over or under par (<a href="source.html#9BDA" title="$9BDA"><code>mark_over_par_holes</code></a>), and the numbers in them say the same. After the 18th hole the next round starts, until the 18, 36, 54 or 72 holes chosen are done.</p>
+</section>
+
+<section id="demo">
+  <p class="fig">10 · The demo and the range</p>
+  <h2 class="t">A player that needs no one</h2>
+  <p>A minute without a key on the title, or D, starts the demo: one amateur plays hole 1 of course 1 by itself (<a href="source.html#2AFD" title="$2AFD"><code>demo_driver</code></a>). The demo player is a list of moves pressed at fixed points of the swing meter: aim right, release at full power, snap at a set step, change to the wedge, and so on. R on the title opens the driving range, where every shot is followed and then <a href="discoveries.html#range">played again from the same tee</a>.</p>
+  <figure class="overview-shot"><img src="reference/demo-approach.png" width="384" height="272" alt="The demo player with the pitching wedge, 58 yards from the flag, on green land with the sea beyond"><figcaption>The demo with the pitching wedge and 58 yards to go.</figcaption></figure>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined') { document.getElementById('cTab').insertAdjacentHTML('afterend', '<p class="cap">The table needs the site\'s c64.js, which loads only on the built site.</p>'); return; }
+  const $ = id => document.getElementById(id);
+  const NAMES = ['1 wood', '3 wood', '5 wood', '1 iron', '2 iron', '3 iron', '4 iron', '5 iron', '6 iron', '7 iron', '8 iron', '9 iron', 'Pitching wedge'];
+  C64.load('listing.json').then(L => {
+    const m = L.ram, A = n => L.byName.get(n);
+    const pw = A('club_power'), co = A('club_cos'), si = A('club_sin'), sp = A('spin_per_club');
+    const bar = (v, max, pat) => `<div style="display:flex;align-items:center;gap:6px"><div style="height:12px;width:${Math.max(1, Math.round(120 * v / max))}px;background:${pat};border:1px solid #2f3136"></div><span>${Math.round(v)}</span></div>`;
+    function draw() {
+      const p = +$('cPow').value; $('cPowV').textContent = p;
+      const rows = NAMES.map((n, c) => { const s = (p + m[pw + c]) * 42 / 256; return [n, m[pw + c], Math.round(Math.acos(m[co + c] / 256) * 180 / Math.PI), s * m[co + c] / 256, s * m[si + c] / 256, m[sp + c]]; });
+      const fx = Math.max(...rows.map(r => r[3])), fy = Math.max(...rows.map(r => r[4]));
+      $('cTab').innerHTML = '<tr><th>Club</th><th>Bonus</th><th>Loft</th><th>Speed forward</th><th>Speed up</th><th>Spin</th></tr>' +
+        rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}°</td><td>${bar(r[3], fx, '#1f5fa8')}</td><td>${bar(r[4], fy, 'repeating-linear-gradient(45deg,#c25a00 0 4px,#f2c79d 4px 8px)')}</td><td>${r[5]}</td></tr>`).join('');
+    }
+    $('cPow').oninput = draw; draw();
+  });
+})();
+</script>

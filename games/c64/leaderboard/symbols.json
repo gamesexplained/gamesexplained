@@ -2,7 +2,7 @@
  "schema": 1,
  "platform": "c64",
  "game": "leaderboard",
- "build": "",
+ "build": "A crack of the Access Software disk, its security key's checks replaced by calls to an RTS: one directory entry, *, a fast loader that reads one 250-sector chain from track 17 sector 1 into $0800-$FFFE and starts the game at $081D. One memory image; nothing loads after it.",
  "source": "regenerator2000 live",
  "regions": {
   "exclude": [
@@ -28,8 +28,8 @@
    ],
    [
     25600,
-    26367,
-    "runtime: sprite blocks $90-$9B, cleared and drawn by setup_ball_and_aim and draw_splash_shape"
+    26495,
+    "runtime: sprite blocks $90-$9D, cleared and drawn by setup_ball_and_aim and draw_splash_shape"
    ],
    [
     26624,
@@ -6808,7 +6808,13 @@
   },
   {
    "address": 26368,
-   "name": "picture_colour_leftover",
+   "name": "splash_blocks_9c",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 26496,
+   "name": "sprite_blocks_9e_unused",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -9352,7 +9358,7 @@
   },
   {
    "address": 43962,
-   "name": "redraw_and_cli",
+   "name": "print_count_cli",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -11206,7 +11212,7 @@
   {
    "address": 2080,
    "type": "line",
-   "text": "A lone RTS. Thirty-odd JSRs across the program call it and return at once; they sit where the original disk version called its copy-protection checks of the cassette-port dongle, which the crack pointed here (see dongle_check_cut at $1125)."
+   "text": "A lone RTS. 181 JSRs across the program call it and return at once. They are calls the crack made harmless, most likely the original disk version's checks of the cassette-port dongle (see dongle_check_cut at $1125); what each one called is not known."
   },
   {
    "address": 2081,
@@ -11216,7 +11222,7 @@
   {
    "address": 2134,
    "type": "line",
-   "text": "The IRQ handler, reached through the RAM copy of the KERNAL's $FF48 entry. On the raster interrupt (line $FB): tick_timers, show_golfer_frame and update_ball_sprite ($38D6). On any other cause, CIA 1's timer A: meter_tick, which moves the power/snap meter. Then pulls the registers the KERNAL entry pushed and returns."
+   "text": "The IRQ handler, reached through the RAM copy of the KERNAL's $FF48 entry. On the raster interrupt (line $FB): tick_timers, show_golfer_frame and move_ball_step ($38D6). On any other cause, CIA 1's timer A: meter_tick, which moves the power/snap meter. Then pulls the registers the KERNAL entry pushed and returns."
   },
   {
    "address": 2203,
@@ -11251,12 +11257,12 @@
   {
    "address": 2408,
    "type": "line",
-   "text": "X position of sprite 0 for each of the 32 golfer frames (read by place_club_sprites)."
+   "text": "X position of sprite 0 for each of the 32 golfer frames (read by place_frame_sprites)."
   },
   {
    "address": 2440,
    "type": "line",
-   "text": "Y position of sprite 0 for each of the 32 golfer frames (read by place_club_sprites)."
+   "text": "Y position of sprite 0 for each of the 32 golfer frames (read by place_frame_sprites)."
   },
   {
    "address": 2472,
@@ -11451,7 +11457,7 @@
   {
    "address": 3293,
    "type": "line",
-   "text": "Reads one key: banks the KERNAL in ($01=$36), scans the keyboard (scan_keyboard) and calls GETIN, banks it out again, resets the key-repeat flag $028A to $40 (no repeat), and clicks (key_click, $AB65) if a key came. Returns the PETSCII code in A, 0 for none."
+   "text": "Reads one key: banks the KERNAL in ($01=$36), scans the keyboard (scan_keyboard) and calls GETIN, banks it out again, resets the key-repeat flag $028A to $40 (no repeat), and clicks (sfx_click, $AB65) if a key came. Returns the PETSCII code in A, 0 for none."
   },
   {
    "address": 3323,
@@ -11501,7 +11507,7 @@
   {
    "address": 3466,
    "type": "line",
-   "text": "Three more helpers of the same form with no caller: set the bits of A in $D01D (double width), in $D017 (double height) and in $D010 (X high bit). A fourth at $0DBB calls the first two."
+   "text": "Three more helpers of the same form: set the bits of A in $D01D (double width), in $D017 (double height) and in $D010 (X high bit). sprite_helpers_tail at $0DBB calls the first two, but nothing calls $0DBB, so none of them runs."
   },
   {
    "address": 3475,
@@ -11851,7 +11857,7 @@
   {
    "address": 3998,
    "type": "line",
-   "text": "The game's start-up: disables RESTORE (disable_restore), sets the port directions, copies the KERNAL's top page into RAM, banks BASIC out, switches the VIC to bank 1 ($4000), bitmap mode, screen $6000, multicolour, black border and background, fills all colours with 0, resets the sound (init_sound $A8E4), installs the interrupts, clears the scoreboard (clear_scores $A1CB), presets the tables at $9FFD (32 bytes of $0A) and $A544 (four 2s), banks out the KERNAL ($01=$35) and falls into new_game ($1018)."
+   "text": "The game's start-up: disables RESTORE (disable_restore), sets the port directions, copies the KERNAL's top page into RAM, banks BASIC out, switches the VIC to bank 1 ($4000), bitmap mode, screen $6000, multicolour, black border and background, fills all colours with 0, resets the sound (sound_init $A8E4), installs the interrupts, clears the scoreboard (clear_scores $A1CB), presets the tables at $9FFD (32 bytes of $0A) and $A544 (four 2s), banks out the KERNAL ($01=$35) and falls into new_game ($1018)."
   },
   {
    "address": 4000,
@@ -11861,7 +11867,7 @@
   {
    "address": 4120,
    "type": "line",
-   "text": "Starts a game from the title: keeps the player count and names across clear_scores (keep_names_clear), stops the meter, runs the title menus (title_menus $A027), clears the swing and round state and jumps to the play loop at play_round ($1448)."
+   "text": "Starts a game from the title: keeps the player count and names across clear_scores (keep_names_clear), stops the meter, runs the title menus (title_menus $A027), clears the swing and round state and jumps to the play loop at play_hole ($1448)."
   },
   {
    "address": 4185,
@@ -11891,7 +11897,7 @@
   {
    "address": 4389,
    "type": "line",
-   "text": "The copy-protection check of the disk version, cut by the crack: an RTS now stands on its first byte. The rest reads: set the port's direction bits ($00=$2F), clear bit 3 of $01 (cassette motor), test bit 4 of $01 (cassette sense, which the dongle in the cassette port pulls) and, if it is clear, write 0 to $9298. Nothing calls it."
+   "text": "The copy-protection check of the disk version, cut by the crack: an RTS now stands on its first byte. The rest reads: set the port's direction bits ($00=$2F), clear bit 3 of $01 (cassette motor), test bit 4 of $01 (cassette sense, which the dongle in the cassette port pulls) and, if it is set (no key pulling it), write 0 to $9298, the first byte of project_point, which turns that routine into a BRK. Nothing calls it."
   },
   {
    "address": 4411,
@@ -11986,12 +11992,12 @@
   {
    "address": 5017,
    "type": "line",
-   "text": "Prints the distance to the hole (show_distance_value) after selecting font 1 and clearing the field (clear_distance $3AA3)."
+   "text": "Selects font 1, measures the distance and direction to the flag (measure_to_flag $3AA3), and prints the distance (show_distance_value)."
   },
   {
    "address": 5025,
    "type": "line",
-   "text": "Prints the distance at row $25 column X as three digits: distance_lo ($3AE2) and distance_hi ($3AE3, 0-2), converted by subtracting 200/100 and 10, then adding 256 or 512 as digits from add_256_digits; leading zeros print as code $0A (blank)."
+   "text": "Prints the distance at row $25 column X as three digits: distance_lo ($3AE2) and distance_hi ($3AE3, 0-2), converted by subtracting 200/100 and 10, then adding 256 or 512 as digits from add_hi_units, add_hi_tens and add_hi_hundreds ($143F-$1447); leading zeros print as code $0A (blank)."
   },
   {
    "address": 5180,
@@ -12026,7 +12032,7 @@
   {
    "address": 5192,
    "type": "line",
-   "text": "Plays one hole for every player: clears the hole flags ($C181, $C185), sets up the hole (setup_hole $A269, $A19C), takes a random seed from CIA timer A, sets $C182 from $1DB6 less one and $C17A to 0, then loops for ever over next_turn ($A2BF) and take_turn ($2504); the hole ends when hole_done ($148E) is jumped to."
+   "text": "Plays one hole for every player: clears the hole flags ($C181, $C185), sets up the hole (rank_players $A269, start_hole_players $A19C), takes a random seed from CIA timer A, sets $C182 from $1DB6 less one and $C17A to 0, then loops for ever over next_turn ($A2BF) and take_turn ($2504); the hole ends when hole_done ($148E) is jumped to."
   },
   {
    "address": 5262,
@@ -12161,7 +12167,7 @@
   {
    "address": 6324,
    "type": "line",
-   "text": "Colours the view in bands (layouts 3 to 7: sky, hills, and three ground bands, screen colours $31, $3A, $6E, $6D, $6D with colour RAM 0 or 5), on the first hole marks two cells at $639E/$63AF, and sets the background to brown (9)."
+   "text": "Colours the view in bands (layouts 3 to 7: sky, hills, and three ground bands, screen colours $31, $3A, $6E, $6D, $6D with colour RAM 0 or 5); while the ball is on the tee ($C181 clear, at the start of every hole) marks the two tee-marker cells at $639E/$63AF; and sets the background to brown (9)."
   },
   {
    "address": 6410,
@@ -12231,7 +12237,7 @@
   {
    "address": 7303,
    "type": "line",
-   "text": "Builds the current hole's outlines in world coordinates. From the course's hole table (hole_table_addr, two bytes per hole) it takes the number of shapes ($1DB6) and the tee's height ($C134). For each shape it reads the origin (shape_origin_addr: X and Y, 16 bits each) and the pointer to its outline (shape_ptr_addr), whose first byte is the vertex count (kept in shape_vertex_counts $AF30,X) followed by signed (dx, dy) pairs; it adds them up from the origin and stores each vertex's X and Y (16 bits) in the arrays the shape's slot in $AF00-$AF2F points to. Then it converts the tee position ($1DB9-$1DBC) into the view (to_view_units $29D9), and transforms every vertex into the golfer's view (transform_hole) at the player's aim."
+   "text": "Builds the current hole's outlines in world coordinates. From the course's hole table (hole_table_addr, two bytes per hole) it takes the number of shapes ($1DB6) and the flag's set-back ($C134). For each shape it reads the origin (shape_origin_addr: X and Y, 16 bits each) and the pointer to its outline (shape_ptr_addr), whose first byte is the vertex count (kept in shape_vertex_counts $AF30,X) followed by signed (dx, dy) pairs; it adds them up from the origin and stores each vertex's X and Y (16 bits) in the arrays the shape's slot in $AF00-$AF2F points to. Then it puts the flag at the last shape's origin ($1DB9-$1DBC) moved back towards the tee by the set-back, in view units (to_view_units $29D9), into flag_world ($2657-$265A), and transforms every vertex into the golfer's view (transform_hole) at the player's aim."
   },
   {
    "address": 7474,
@@ -12271,7 +12277,7 @@
   {
    "address": 7522,
    "type": "line",
-   "text": "Operand of the STA at $1D60, high byte. load_hole_shapes then moves to the next vertex until vertex_count, to the next shape until shape_count, and at the end turns the hole's origin into view units ($2658-$265A) and rotates the hole to the player's aim through transform_hole."
+   "text": "Operand of the STA at $1D60, high byte. load_hole_shapes then moves to the next vertex until vertex_count, to the next shape until shape_count, and at the end turns the last shape's origin, the flag's position, into view units in flag_world ($2657-$265A) and rotates the hole to the player's aim through transform_hole."
   },
   {
    "address": 7602,
@@ -12371,7 +12377,7 @@
   {
    "address": 7650,
    "type": "line",
-   "text": "X/Y = $B117 + course*36: the course's 18 two-byte hole entries (shape count, tee height)."
+   "text": "X/Y = $B117 + course*36: the course's 18 two-byte hole entries (shape count, flag set-back in feet)."
   },
   {
    "address": 7663,
@@ -12441,7 +12447,7 @@
   {
    "address": 8064,
    "type": "line",
-   "text": "The point rotate_point turns: X low, X high, Y low, Y high ($1F80-$1F83)."
+   "text": "Four bytes of shared work space: the point rotate_point turns (X low, X high, Y low, Y high, $1F80-$1F83), and also the length in step_along_angle, the divisor in putt_speed, the multiplier in scale_by_direction and the target point in ball_to_hole_distance."
   },
   {
    "address": 8065,
@@ -12451,12 +12457,12 @@
   {
    "address": 8066,
    "type": "line",
-   "text": "point_x, byte 2 (from $1F80)."
+   "text": "point_x's Y, low byte (rotate_point reads $1F82/$1F83 as the point's Y)."
   },
   {
    "address": 8067,
    "type": "line",
-   "text": "point_x, byte 3 (from $1F80)."
+   "text": "point_x's Y, high byte."
   },
   {
    "address": 8068,
@@ -12881,7 +12887,7 @@
   {
    "address": 10963,
    "type": "line",
-   "text": "Operand of the CPX at $2AD2: the right edge ($78) beyond which draw_line stops; draw_wind raises it to $A0 while drawing the wind arrow."
+   "text": "Operand of the CPX at $2AD2: the right edge ($78); draw_line plots no point at or beyond it but carries on along the line. draw_wind raises it to $A0 while drawing the wind arrow."
   },
   {
    "address": 10992,
@@ -12946,12 +12952,12 @@
   {
    "address": 11004,
    "type": "line",
-   "text": "Selects what plot_point draws (0 outline, 2 ball marker, 3 flag)."
+   "text": "The colour plot_pixel puts into each pixel, 0-3 (the multicolour bit pair): 3 fills shape areas, 2 draws edge lists, the ball marker and the green's arrow, 0 outlines and the flag line, and 1 the wind arrow."
   },
   {
    "address": 11005,
    "type": "line",
-   "text": "Plays a shot for the demo, by stage (demo_input 1-9): 1 holds right until the aim ($C137) reaches $30, then fire; 2 releases fire when meter_step reaches 15 (the power); 3 presses fire again for the snap when meter_step reaches demo_snap_step ($2BB1); 5 holds down until the club is the 12th (PW), then fire with the snap at $24; 6 and 7 repeat 2 and 3; 9 holds right until the aim reaches $58, then fire. Stages 4 and 8 do nothing. Nothing happens when the demo is off."
+   "text": "Plays a shot for the demo, by stage (demo_input 1-9): 1 holds right until the aim ($C137) reaches $30, then fire; 2 releases fire when meter_step reaches 15 (the power); 3 presses fire again for the snap when meter_step reaches demo_snap_step ($2BB1); 5 holds down until the club is 12 (PW, the thirteenth and last of clubs 0-12), then fire with the snap at $24; 6 and 7 repeat 2 and 3; 9 holds right until the aim reaches $58, then fire. Stages 4 and 8 do nothing. Nothing happens when the demo is off."
   },
   {
    "address": 11185,
@@ -12971,7 +12977,7 @@
   {
    "address": 11242,
    "type": "line",
-   "text": "Ten bytes of code nothing calls: reads $2BEB, multiplies by 4 into $9C and stores $BC/4 at ($9C),Y."
+   "text": "Seventeen bytes of code nothing calls ($2BEA-$2BFA): reads $2BEB, multiplies by 4 into $9C and stores $BC/4 at ($9C),Y."
   },
   {
    "address": 11259,
@@ -13061,7 +13067,7 @@
   {
    "address": 11555,
    "type": "line",
-   "text": "Watches the ball's sprite (sprite 7) against the ground under it (sprite_ground $39CD): the first time it is over land (colour below 2) or over the far edge it records the bounce height ($C1A1) and drops the ball's height to 0; on later frames, over water (3) or the background, it either puts the ball back in the air or, when it is low enough, marks a hazard ($C186) and stops it ($C101, $C13C clear)."
+   "text": "Keeps the ground's height under the ball ($C142) from the bitmap colour under sprite 7, the ball's shadow (ground_under_sprite $39CD: 3 is land, 1 water, 0 an outline). In state 0 ($C187, over land, ground $18) a pixel below 2 under the shadow, other than at the flag's foot, starts state 1: the ground drops to 0, the water's level, and the shadow's offset is kept in $C1A1. In state 1 land under the shadow, and at that offset above it, puts the ground back to land; anything else moves on to state 2. From state 2, land or an outline under the shadow (unless sprite 7 is brown, 9) puts the ground back to $18; if the ball is lower than that by then, it has hit the bank: it is marked lost ($C186) and stopped ($C101, $C13C clear)."
   },
   {
    "address": 11748,
@@ -13076,7 +13082,7 @@
   {
    "address": 11801,
    "type": "line",
-   "text": "While no bounce is pending ($C151 clear): while the ball is in the air ($C140/$C162) shows the shadow only when low; when it lands with no height left ($C142) it checks the ground under it ($3C48) and, if it is a hazard, stops the ball, marks $C186 and hides the shadow."
+   "text": "While no splash is running ($C151 clear): while the ball is in the air ($C140/$C162) sets $C193 to $80 when it is lower than $18 over water (state 1 of check_ball_ground), $C0 otherwise; when its height reaches 0 with the ground at 0 ($C142, set by check_ball_ground over water) it starts the splash (start_splash), stops the ball, marks it lost ($C186) and hides sprite 7."
   },
   {
    "address": 11870,
@@ -13286,22 +13292,22 @@
   {
    "address": 13746,
    "type": "line",
-   "text": "Spin added per step away from a straight snap, per club: $10 for the driver down to 3 for the 9 iron, 0 for the wedge."
+   "text": "Spin added per step away from a straight snap, per club 0-12: $10 for the driver down to 3 for the 9 iron and 3 for the wedge (club 12); the two zeros after are beyond the last club."
   },
   {
    "address": 13761,
    "type": "line",
-   "text": "Starts frame timer 6 for 10 frames and sets timer 1 running."
+   "text": "Starts frame timer 6 for 10 frames and sets its running flag ($C017)."
   },
   {
    "address": 13775,
    "type": "line",
-   "text": "Two zero bytes between start_flight's RTS and power_to_launch."
+   "text": "Two zero bytes between start_flight_timers' RTS and power_to_launch."
   },
   {
    "address": 13777,
    "type": "line",
-   "text": "The ball's launch speeds from power_value and the club: (power + club_power,X) squared ($95B3), times club_cos,X for the forward speed ($C145/$C169) and times club_sin,X for the upward speed ($C144/$C168), through multiply_8x16 ($93FF)."
+   "text": "The ball's launch speeds from power_value and the club: (power + club_power,X) times $2A / 256 (times_42 $95B3), times club_cos,X for the forward speed ($C145/$C169) and times club_sin,X for the upward speed ($C144/$C168), through multiply_16 ($93FF)."
   },
   {
    "address": 13866,
@@ -13321,7 +13327,7 @@
   {
    "address": 13905,
    "type": "line",
-   "text": "Moves the flying or rolling ball on by one step of its rules, from the main loop while the ball is moving ($C101). In the air (height $C140/$C162 above the ground level $C142) it applies, each once per tick of its frame timer, the snap's sideways spin (timer 4, $C016: added to or taken from the across speed by snap side), the wind (timer 5, $C017: wind_x/wind_y at $A813-$A816 added to the across and forward speeds) and gravity (timer 7, $C019: $26 taken from the upward speed). On the ground: a falling ball bounces, its upward speed reversed and scaled by $4C/256 (scale_signed $95D2) and its other speeds by the bounce factor $C139; a bounce too small (upward speed above -$40) turns into a roll, which each tick of timer 6 ($C018) scales the saved speeds ($C149/$C174, $C14A/$C175) by $C139 and lowers $C139 by the friction $C13B. When every speed is 0 the ball stops; if its sprite is not showing then, the ball is marked lost ($C186)."
+   "text": "Moves the flying or rolling ball on by one step of its rules, from the main loop while the ball is moving ($C101). In the air (height $C140/$C162 above the ground level $C142) it applies, each once per tick of its frame timer, the snap's sideways spin (timer 5, $C016: added to or taken from the across speed by snap side), the wind (timer 6, $C017: wind_x/wind_y at $A813-$A816 added to the across and forward speeds) and gravity (timer 8, $C019: $26 taken from the upward speed). On the ground: a falling ball bounces, its upward speed reversed and scaled by $4C/256 (scale_signed $95D2) and its other speeds by the bounce factor $C139; a bounce too small (upward speed above -$40) turns into a roll, which each tick of timer 7 ($C018) scales the saved speeds ($C149/$C174, $C14A/$C175) by $C139 and lowers $C139 by the friction $C13B. When every speed is 0 the ball stops; if its sprite is not showing then, the ball is marked lost ($C186)."
   },
   {
    "address": 14362,
@@ -13451,7 +13457,7 @@
   {
    "address": 15579,
    "type": "line",
-   "text": "Clears sprite blocks $99-$9A ($6640-$677F) and writes the splash into block $9A, picking one of four sizes by the ball's distance ahead (ball_y high byte below $0A, $0F, $14 or above): each is a list of offsets and bytes (splash_offsets_N / splash_bytes_N)."
+   "text": "Clears sprite blocks $99-$9D ($6640-$677F) and writes the splash into blocks $9A-$9D (offsets up to $D6 from $6680), picking one of four sizes by the ball's distance ahead (ball_y high byte below $0A, $0F, $14 or above): each is a list of offsets and bytes (splash_offsets_N / splash_bytes_N)."
   },
   {
    "address": 15625,
@@ -13476,7 +13482,7 @@
   {
    "address": 15689,
    "type": "line",
-   "text": "Offsets into sprite block $9A of the largest splash's bytes."
+   "text": "Offsets from $6680 (sprite block $9A on) of the largest splash's bytes."
   },
   {
    "address": 15729,
@@ -13531,7 +13537,12 @@
   {
    "address": 26368,
    "type": "line",
-   "text": "Sprite blocks $9C-$9F: the last quarter of the loading picture's colours, which the loader at $CB00 copied from $6400-$67FF to colour RAM. Nothing in the game writes them; animate_splash steps sprite 6's pointer up to $9D."
+   "text": "Sprite blocks $9C-$9D, part of the splash, cleared and drawn by draw_splash_shape; the hand-over image holds other bytes here until the first splash."
+  },
+  {
+   "address": 26496,
+   "type": "line",
+   "text": "Sprite blocks $9E-$9F. Nothing in the game reads or writes them; what the bytes were for is unknown (the load sequence at $CB00 copies $6400-$67FF to colour RAM, so they may be colours left from a load)."
   },
   {
    "address": 28160,
@@ -13821,7 +13832,7 @@
   {
    "address": 38914,
    "type": "line",
-   "text": "The leaderboard after each hole: turns the sprites off, draws the board's picture and the round and hole numbers, adds up the scores (sum_scores), then prints one line per player ($99E0-$9BDA, from the last player up), and waits ($A215)."
+   "text": "The leaderboard after each hole: turns the sprites off, draws the board's picture and the round and hole numbers, adds up the scores (sum_scores), then prints one line per player ($99E0-$9BDA, from the last player up), and turns the screen back on (screen_on $A215); hole_done then waits for fire."
   },
   {
    "address": 38987,
@@ -13836,12 +13847,12 @@
   {
    "address": 39134,
    "type": "line",
-   "text": "For each player adds up the strokes of the holes so far on each nine (front nine to $9FB0/$9FB4, back nine to $9FB8/$9FBC, through add_decimal), the round's total less the course par so far to date ($9FC0/$9FC4), and the running total over all rounds ($9FE0/$9FE4); then ranks the players by total ($9FE8-$9FEB, the count of players ahead of each) and orders them ($9C3E)."
+   "text": "For each player adds up the strokes of the holes so far on each nine (front nine to $9FB0/$9FB4, back nine to $9FB8/$9FBC), the round's total less the course par so far to date ($9FC0/$9FC4), and the running total over all rounds ($9FE0/$9FE4); then ranks the players by total ($9FE8-$9FEB, the count of players ahead of each) and orders them ($9C3E)."
   },
   {
    "address": 39168,
    "type": "line",
-   "text": "Operand of the ADC at $98FF, low byte: sum_scores patches it with the address of the course's par table (from table_b237_addr)."
+   "text": "Operand of the ADC at $98FF, low byte: sum_scores patches it with the address of the course's par table (from par_table_addr)."
   },
   {
    "address": 39169,
@@ -14001,7 +14012,7 @@
   {
    "address": 40583,
    "type": "line",
-   "text": "Adds a stroke to the current player's count for this hole ($9FF0,X, held below 50), prints it at column $21 of their panel line, and plays the stroke sounds ($ABB5, $ABBA)."
+   "text": "Adds a stroke to the current player's count for this hole ($9FF0,X, capped at 50), and prints it at column $21 of their panel line with interrupts off (sei_select_font, then print_count_cli, which prints the count and enables interrupts)."
   },
   {
    "address": 40634,
@@ -14016,7 +14027,7 @@
   {
    "address": 40720,
    "type": "line",
-   "text": "Prints the hole number (two digits, a blank for the tens below 10) at row 0 column $26 and the hole's par at row 2 column $27, read from the course's par table (table_b237_addr: hole_pars at $B237 + course*18)."
+   "text": "Prints the hole number (two digits, a blank for the tens below 10) at row 0 column $26 and the hole's par at row 2 column $27, read from the course's par table (par_table_addr: par_c1 at $B237 + course*18)."
   },
   {
    "address": 40788,
@@ -14261,7 +14272,7 @@
   {
    "address": 41433,
    "type": "line",
-   "text": "Gives players 0-3 their starting order (0, 1, 2, 3) in $C0FE+x and $C1AD+x, clears the 128-byte scorecards, then starts the first hole through start_hole_players."
+   "text": "Gives players 0-3 their starting order (0, 1, 2, 3) in hole_strokes_spare ($9FF4+x) and rank_ahead ($9FE8+x), clears the 128-byte scorecards, then starts the first hole through start_hole_players."
   },
   {
    "address": 41454,
@@ -14391,7 +14402,7 @@
   {
    "address": 42972,
    "type": "line",
-   "text": "Once per shot ($C017), while lie is below 2, adds the push at $A813-$A816 to the ball's x and y velocity ($C149/$C174, $C14A/$C175)."
+   "text": "While lie is below 2 (on the green), each time frame timer 6 has run out ($C017 clear) restarts it and adds the push at $A813-$A816 to the ball's x and y velocity ($C149/$C174, $C14A/$C175): the slope keeps pushing the ball as it rolls."
   },
   {
    "address": 43027,
@@ -14671,7 +14682,7 @@
   {
    "address": 43962,
    "type": "line",
-   "text": "Calls $9D97, then enables interrupts again."
+   "text": "Prints the stroke count through print_number_from_3 ($9D97), then enables interrupts again."
   },
   {
    "address": 43967,
@@ -14721,22 +14732,22 @@
   {
    "address": 45335,
    "type": "line",
-   "text": "Course 1's hole table: two bytes per hole, the number of shapes and the tee's height ($C134). Shapes per hole: 6 6 3 4 6 3 3 4 5 5 3 3 6 5 6 4 5 5."
+   "text": "Course 1's hole table: two bytes per hole, the number of shapes and how many feet the flag stands back from the last shape's origin towards the tee (load_hole_shapes subtracts it from that origin's Y). Shapes per hole: 6 6 3 4 6 3 3 4 5 5 3 3 6 5 6 4 5 5."
   },
   {
    "address": 45371,
    "type": "line",
-   "text": "Course 2's hole table: two bytes per hole, the number of shapes and the tee's height ($C134). Shapes per hole: 6 5 5 4 4 4 6 3 6 5 5 4 3 6 5 5 5 5."
+   "text": "Course 2's hole table: two bytes per hole, the number of shapes and the flag's set-back in feet from the last shape's origin, as for course 1 (hole_table_c1). Shapes per hole: 6 5 5 4 4 4 6 3 6 5 5 4 3 6 5 5 5 5."
   },
   {
    "address": 45407,
    "type": "line",
-   "text": "Course 3's hole table: two bytes per hole, the number of shapes and the tee's height ($C134). Shapes per hole: 5 4 5 5 5 3 4 5 6 5 5 4 6 6 4 6 6 6."
+   "text": "Course 3's hole table: two bytes per hole, the number of shapes and the flag's set-back in feet from the last shape's origin, as for course 1 (hole_table_c1). Shapes per hole: 5 4 5 5 5 3 4 5 6 5 5 4 6 6 4 6 6 6."
   },
   {
    "address": 45443,
    "type": "line",
-   "text": "Course 4's hole table: two bytes per hole, the number of shapes and the tee's height ($C134). Shapes per hole: 5 4 4 6 5 5 6 5 4 6 6 4 5 6 4 4 6 5."
+   "text": "Course 4's hole table: two bytes per hole, the number of shapes and the flag's set-back in feet from the last shape's origin, as for course 1 (hole_table_c1). Shapes per hole: 5 4 4 6 5 5 6 5 4 6 6 4 5 6 4 4 6 5."
   },
   {
    "address": 45479,
@@ -15166,7 +15177,7 @@
   {
    "address": 51968,
    "type": "line",
-   "text": "The load sequence left in memory: loads file K (the loading picture), copies its colours from $6400-$67FF to colour RAM, switches to VIC bank 1 and the multicolour bitmap, then loads files L, H, B, S and P one by one through the KERNAL's SETNAM and LOAD, and jumps to $081D."
+   "text": "A load sequence left in memory: loads file K, copies $6400-$67FF to colour RAM, switches to VIC bank 1 and the multicolour bitmap, then loads files L, H, B, S and P one by one through the KERNAL's SETNAM and LOAD, and jumps to $081D. Nothing in this image runs it, and the disk has none of those files."
   },
   {
    "address": 52118,
@@ -15176,7 +15187,7 @@
   {
    "address": 57344,
    "type": "line",
-   "text": "Text stream 3: 8 rows of 30 tile codes in font 2 (a byte $FF is a run: count, then code). Drawn, it is a large grey mound with two white marks. Only print_green_unused reads it, and nothing calls that."
+   "text": "Text stream 3: 8 rows of 30 tile codes in font 2 (a byte $FF is a run: count, then code). Drawn, it is a large grey mound with two white marks. Only print_mound_unused reads it, and nothing calls that."
   },
   {
    "address": 57460,

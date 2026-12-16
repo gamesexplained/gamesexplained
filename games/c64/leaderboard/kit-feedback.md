@@ -7,35 +7,28 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `60-verify`: "search the listing for every comment that says the same, and correct them together": three comments outside the sample repeated a wrong belief (club positions, the splash's blocks, the slope push), and facts.md did too; all were corrected with the sample's 15.
+- `50-coverage`: "Resolve every pointer table before excluding a region": the RAM under the KERNAL looked like one block of graphics; its stream pointer tables split it into sixteen picture streams and three fonts, and one stream (the mound) that nothing prints.
+- `12-media`: "Every file, every stray sector, every cartridge bank": the 265 sectors that no file holds were traced to one chain read by the loader, and the rest answered as unused, instead of being left out of the ledger.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+None.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Working out that the pictures are text printed into the bitmap through
+three fonts; a line in the C64 skill on recognising run-length tile
+streams under the KERNAL (`$FF` marker, count, code) would have saved
+most of an hour.
+
+Host: Linux x86_64 cloud container; VICE 4.0.0 (vice-mcp), regenerator2000
+0.9.20.
