@@ -1,0 +1,208 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bomb Jack: graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.ft-grid{display:grid;gap:6px}
+.ft-grid button{padding:0;position:relative;line-height:0}
+.ft-grid canvas{width:100%;image-rendering:pixelated;display:block}
+.ft-tag{position:absolute;left:3px;top:3px;font:500 11px/1.3 var(--fm);background:rgba(255,255,255,.88);color:var(--ink);border-radius:3px;padding:1px 4px}
+.ft-mark{position:absolute;right:3px;bottom:3px;font:500 10px/1.3 var(--fm);background:var(--chip);color:var(--chip-ink);border-radius:3px;padding:1px 4px}
+.ft-big canvas{width:100%;max-width:768px;image-rendering:pixelated;display:block;margin:0 auto}
+.ft-table{border-collapse:collapse;font-size:14px;width:100%}
+.ft-table td,.ft-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.ft-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ft-four{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+.ft-four .plate,.ft-two .plate{margin:0;padding:12px}
+.ft-shot,.ft-px{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ft-wide{max-width:960px;margin:0 auto}
+.plate{margin:0 0 22px}
+.ft-scroll{overflow-x:auto}
+.ft-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:6px 0}
+.ft-range{width:100%;max-width:520px;display:block}
+.ft-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 0}
+.ft-read{font-family:var(--fm);font-size:14px;background:var(--surface-2);border-radius:6px;padding:10px 12px;margin:12px 0 0}
+.ft-bar-out{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 0;max-width:520px}
+.ft-bar-out div{height:100%;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#e08a3c 6px 12px)}
+.ft-meter{position:relative;width:110px;height:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ft-meter span{position:absolute;left:0;top:0;bottom:0;background:var(--cyan);opacity:.35}
+.ft-meter b{position:relative;font:500 12px/18px var(--fm);padding-left:6px}
+.ft-objs{white-space:nowrap}
+.ft-obj{display:inline-flex;flex-direction:column;align-items:center;margin:0 3px 0 0;padding:2px;background:#222;border-radius:4px;vertical-align:top}
+.ft-obj i{font:500 10px/1.2 var(--fm);color:#fff;font-style:normal}
+.ft-swapped{outline:2px dashed var(--amber);outline-offset:-2px}
+.ft-swapped i{text-decoration:line-through;text-decoration-color:var(--amber)}
+.ft-table canvas{background:#222;border-radius:4px;image-rendering:pixelated}
+.ft-dead{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ft-dead button{font-size:12px;padding:4px 8px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two,.ft-four,.ft-controls{grid-template-columns:1fr}}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.bj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:14px 0}
+.bj-grid figure{margin:0;text-align:center;font-size:12px;color:var(--ink-mute)}
+.bj-grid canvas{width:72px;height:63px;image-rendering:pixelated;background:#2e2c9b;border-radius:4px;border:2px solid transparent}
+.bj-grid figure.unused canvas{border:2px dashed var(--ink-mute)}
+.bj-grid figure.unused figcaption::after{content:" · never shown";font-weight:700}
+.bj-group{margin-top:22px}
+.bj-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.bj-bg figure{margin:0}
+.bj-bg canvas{width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
+.bj-chars canvas{image-rendering:pixelated;background:#000;border-radius:4px;vertical-align:middle}
+
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1986 · Elite Systems</p>
+  <h1>Bomb Jack: graphics</h1>
+  <p class="sub">Every sprite frame in memory, the five backgrounds and the bombs, drawn from the listing's bytes.</p>
+</header>
+<main class="wrap">
+
+<section id="sprites">
+  <p class="fig">01 · Sprites</p>
+  <h2 class="t">105 sprite frames</h2>
+  <p class="lede">The sprite frames sit at <code>$5800-$723F</code>, in the video chip's bank at <code>$4000</code>, so frame <i>n</i> is at <code>$4000</code> + 64 × <i>n</i>, from <code>$60</code> to <code>$C8</code>.</p>
+  <p>All are multicolour sprites: each sprite's own colour, plus black and red shared by all of them. During a <a href="gameplay.html#power">P</a> the second shared colour turns yellow, and the frozen faces are drawn that way here. The frames are drawn here in the colours the game gives each one, on the blue of the first round's sky so that the black shows. Frames with a dashed border are in memory, but no instruction or frame table of the game ever shows them: see <a href="discoveries.html#unused-sprites">Discoveries</a>.</p>
+  <div id="bjSprites"></div>
+</section>
+
+<section id="backgrounds">
+  <p class="fig">02 · Backgrounds</p>
+  <h2 class="t">Five pictures, each with its own character set</h2>
+  <p>Each background is a 2 KB multicolour character set, a picture of 20 rows of 31 characters and a colour for each cell (<a href="source.html#1ED6"><code>draw_background</code></a>). The pictures and three of the colour maps sit under the KERNAL ROM at <code>$E000-$FFFF</code>, and the character sets under the BASIC ROM, so the game switches the ROMs out to copy them. Above the picture, four rows of sky are filled with one character (<a href="source.html#33A6"><code>sky_chars</code></a>). Each round copies its background's character set to <code data-nolink>$4800</code>, where the bombs and platforms take the last 19 characters.</p>
+  <p>Drawn here without bombs, platforms or sprites, from the maps the game copies:</p>
+  <div class="bj-bg" id="bjBgs"></div>
+</section>
+
+<section id="bombs">
+  <p class="fig">03 · Bombs and platforms</p>
+  <h2 class="t">One bomb, three ways</h2>
+  <p>A bomb is a block of 2 × 2 characters, in one of three shapes (<a href="source.html#38B8"><code>bomb_shapes</code></a>, characters <code>$ED-$F8</code>). The three are the same red bomb and differ in the pixels round it, drawn in the background's two shared colours; platforms are made from characters <code>$F9-$FF</code>, drawn here last in round 1's first platform colour. The table <a href="source.html#3B42"><code>char_kinds</code></a> tells the game which characters are a platform and which are a quarter of a bomb. A lit bomb stays the same shape and flashes through yellow, purple, red and purple (<a href="source.html#16EA"><code>lit_bomb_colours</code></a>).</p>
+  <p class="bj-chars" id="bjChars"></p>
+</section>
+
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  // Sprite groups: first frame, last frame, colour the game gives that thing, name; frames in UNUSED are never shown.
+  const GROUPS = [
+    [0x60, 0x65, 1, 'The orb (type 4)'], [0x66, 0x68, 11, 'The spotted ball (type 5)'],
+    [0x69, 0x69, 1, 'A "200" figure'],
+    [0x6A, 0x6C, 11, 'The bird flying right'], [0x75, 0x77, 11, 'The bird flying left'], [0x86, 0x88, 11, 'The bird climbing'],
+    [0x6D, 0x70, 12, 'The snail heading left (type 2)'], [0x71, 0x74, 12, 'The snail heading right'],
+    [0x78, 0x7B, 12, 'The television (type 3)'],
+    [0x7C, 0x7E, 7, 'The B, turning'], [0x7F, 0x80, 7, 'The E, turning'], [0x94, 0x96, 7, 'The P, turning'],
+    [0x81, 0x85, 8, 'A frozen enemy'],
+    [0x89, 0x8C, 15, 'The robot walking right (type 1)'], [0x8D, 0x90, 15, 'The robot walking left'], [0x91, 0x91, 15, 'The robot falling'],
+    [0x92, 0x93, 15, 'Two robots, front on'],
+    [0x97, 0x99, 8, 'Appearing'], [0x9A, 0xA2, 1, 'The START! caption, in slices'], [0xA3, 0xA3, 1, 'A "200 x3" figure'],
+    [0xA4, 0xA6, 12, 'The flying saucer (type 6)'], [0xA7, 0xA7, 1, 'A Jack figure'],
+    [0xA8, 0xAE, 1, 'Jack standing, in the air and hit'], [0xAF, 0xB1, 1, 'Jack dancing after a round'],
+    [0xB2, 0xB5, 1, 'Jack walking right'], [0xB6, 0xB9, 1, 'Jack walking left'], [0xBA, 0xBC, 1, 'The spirit that rises when Jack dies'],
+    [0xBD, 0xBE, 1, 'A "2000" figure and a jagged figure'], [0xBF, 0xC0, 1, 'GAME OVER'],
+    [0xC1, 0xC6, 1, 'The points a frozen enemy shows'], [0xC7, 0xC7, 1, 'The E flying to the panel'], [0xC8, 0xC8, 7, 'The name entry\'s letter marker']];
+  const UNUSED = new Set([0x69, 0x92, 0x93, 0x9E, 0xA3, 0xA7, 0xBD, 0xBE]);
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => {
+    const m = L.ram, P = C64.PAL, w = a => m[a] | m[a + 1] << 8;
+    const root = document.getElementById('bjSprites');
+    for (const [a, b, col, name] of GROUPS) {
+      const h = document.createElement('h3'); h.className = 'bj-group';
+      h.textContent = name + ' · $' + a.toString(16).toUpperCase() + (b > a ? '-$' + b.toString(16).toUpperCase() : '');
+      const grid = document.createElement('div'); grid.className = 'bj-grid';
+      root.appendChild(h); root.appendChild(grid);
+      for (let f = a; f <= b; f++) {
+        const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+        if (UNUSED.has(f)) fig.classList.add('unused');
+        cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name + ', frame $' + f.toString(16).toUpperCase());
+        cap.textContent = '$' + f.toString(16).toUpperCase();
+        fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+        C64.drawSpriteMC(C64.canvas(cv, 24, 21), m.subarray(0x4000 + f * 64, 0x4000 + f * 64 + 63), 0, 0, 1, P[col], P[0], P[a === 0x81 ? 7 : 2]);
+      }
+    }
+    // One character cell: colour RAM bit 3 set means multicolour (pairs of bits: $D021, $D022, $D023, colour & 7),
+    // clear means hires in the cell's colour.
+    function cell(ctx, cs, code, x, y, colour, bg, c1, c2) {
+      const o = code * 8, mc = colour & 8;
+      for (let r = 0; r < 8; r++) {
+        const row = cs[o + r];
+        if (mc) for (let k = 0; k < 4; k++) {
+          const v = (row >> (6 - 2 * k)) & 3; ctx.fillStyle = P[[bg, c1, c2, colour & 7][v]]; ctx.fillRect(x + 2 * k, y + r, 2, 1);
+        } else for (let k = 0; k < 8; k++) { ctx.fillStyle = P[row & (0x80 >> k) ? colour & 15 : bg]; ctx.fillRect(x + k, y + r, 1, 1); }
+      }
+    }
+    const NAMES = ['The Sphinx and the pyramids', 'The Greek temple', 'The castle', 'The city of tower blocks', 'The field in perspective'];
+    const bgs = document.getElementById('bjBgs');
+    for (let i = 0; i < 5; i++) {
+      const scr = w(0x3392 + 4 * i), c1 = m[0x3394 + 4 * i], c2 = m[0x3395 + 4 * i];
+      const colmap = w(0x33AB + 2 * i), cs = m.subarray(w(0x33B5 + 2 * i), w(0x33B5 + 2 * i) + 0x800), sky = m[0x33A6 + i];
+      const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Background ' + i + ': ' + NAMES[i]);
+      cap.textContent = i + ' · ' + NAMES[i];
+      fig.appendChild(cv); fig.appendChild(cap); bgs.appendChild(fig);
+      const ctx = C64.canvas(cv, 31 * 8, 24 * 8);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 30; c++) cell(ctx, cs, sky, c * 8, r * 8, 0x0E, 0, c1, c2);
+      for (let r = 0; r < 20; r++) for (let c = 0; c < 31; c++)
+        cell(ctx, cs, m[scr + r * 40 + c], c * 8, (r + 4) * 8, m[colmap + r * 40 + c], 0, c1, c2);
+    }
+    // The three bombs (colour $0A: multicolour, red) and the platform characters in round 1's first line colour,
+    // from background 0's character set with its shared colours.
+    const cs0 = m.subarray(w(0x33B5), w(0x33B5) + 0x800), c1 = m[0x3394], c2 = m[0x3395], line = m[0x340B + 1];
+    const chars = document.getElementById('bjChars');
+    for (let s = 0; s < 3; s++) {
+      const cv = document.createElement('canvas'); cv.style.width = '64px'; cv.style.height = '64px'; cv.style.marginRight = '12px';
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Bomb shape ' + s);
+      chars.appendChild(cv);
+      const ctx = C64.canvas(cv, 16, 16), q = 0x38B8 + 4 * s;
+      cell(ctx, cs0, m[q], 0, 0, 0x0A, 0, c1, c2); cell(ctx, cs0, m[q + 1], 8, 0, 0x0A, 0, c1, c2);
+      cell(ctx, cs0, m[q + 2], 0, 8, 0x0A, 0, c1, c2); cell(ctx, cs0, m[q + 3], 8, 8, 0x0A, 0, c1, c2);
+    }
+    const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Platform characters $F9 to $FF');
+    chars.appendChild(cv);
+    const ctx = C64.canvas(cv, 7 * 9, 8);
+    for (let k = 0; k < 7; k++) cell(ctx, cs0, 0xF9 + k, k * 9, 0, line, 0, c1, c2);
+    cv.style.width = (7 * 9 * 4) + 'px'; cv.style.height = '32px';
+  });
+})();
+</script>

@@ -66,7 +66,16 @@ from reading the code in the snapshot named in `orientation.md`.
 - A joystick in port 2 (jack_controls reads `$DC00`). Left and right walk
   Jack two pixels a step; fire jumps (10 points a jump, start_jump);
   up held with fire gives the higher jump (rise speed 6 rather than 5).
-  A fresh press of fire in the air stops the rise, so Jack drops from rest; fire held does nothing more (jack_controls). RESTORE starts the program
+  A fresh press of fire in the air stops the rise, or the fall, and Jack
+  drops from rest: the fall speed is 0 and fall_delay 6, so he hangs for
+  five frames before falling at one pixel a frame; fire held does nothing
+  more (jack_controls). When a wall, a platform's side or the screen's edge
+  stops a walk, walk_left and walk_right return before fire is read, so
+  pushing into a wall Jack can neither jump nor stop a fall.
+- Jump heights, worked from jack_rise: rise speed 5 (or 6), less 1 after
+  ten frames and then every seven, gives 115 pixels (or 159) over 45 (or
+  52) frames, unless a platform or the top of the screen ($40) ends it.
+  The fall gains a pixel a frame every seven frames, up to 8. RESTORE starts the program
   again (nmi_restart, through the NMI vector `$0318`).
 - The name entry after a game: left and right step the letter through
   A-Z, fire fixes it (end_of_game).
@@ -117,7 +126,13 @@ from reading the code in the snapshot named in `orientation.md`.
   "GIVING YOU A SCORE OF 020000" (reference/fire-bomb-bonus-21.png).
 - Round indexes 14, 16 and 17 take their enemy types and starting places
   for end_power from round_types_table entries that belong to layouts 4,
-  1 and 0, while they draw layouts 9, 3 and 2.
+  1 and 0, while they draw layouts 9, 3 and 2; their bombs and light
+  orders are round index 1's, 1's and 2's, so round 18 repeats round 3.
+- end_power: faces left frozen (type 7) get their saved type back where
+  they stand; every other slot 1-6 (eaten enemies, waiting robots, empty
+  slots) takes its type and position from round_types_table. The P
+  freezes every slot 1-6 except empty ones and waiting robots ($0E).
+- All 18 light orders are single loops through the 24 bombs.
 
 ## Data tables
 
