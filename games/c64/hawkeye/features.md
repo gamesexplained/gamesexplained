@@ -27,7 +27,7 @@ Sources:
 | High scores saved to disk | traced | hiscore_check $7327 sends the table with serial_send |
 | Parallax: background characters shifted per fine-scroll position | confirmed | four character sets at $E000-$FFFF, $D018 chosen by fine scroll |
 | Bonus room between levels with its own tune | live | level_complete $5C0C |
-| Ending: the cyborg turned flesh by lightning, a million points | live | ending part, end_start $A000, end_bonus $A418 |
+| Ending: the cyborg turned flesh by lightning, 100,000 points | live | ending part, end_start $A000, end_bonus $A418 |
 | Alien's story in ten pages | live | talk part, page_text_ptrs $1528 |
 | Monster show: eight monsters by name | live | monsters part, monster_routines $1306 |
 
