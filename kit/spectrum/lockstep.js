@@ -120,7 +120,10 @@
 //   values the game's main program loaded at those addresses in the same stretch, as irqBytes hands
 //   over a byte (a read past those gives 0, and the difference shows). The value is taken when the
 //   game reaches the LD A,R: R as its two opcode fetches leave it. On the page, outside the
-//   lockstep, the port's io gives readR a value of its own.
+//   lockstep, the port's io gives readR a value of its own. An LD A,R inside an interrupt handler
+//   is named the same way: the port's handler, replayed, gets the values the game's handler loaded.
+//   An address is taken only while it holds LD A,R (ED 5F): a game that loads each level's code
+//   over the last names every level's, and another level's instruction there loads nothing.
 // - readsAt: the address of each instruction of the game's main program that reads one byte of RAM
 //   (or ROM) the port's memory may not hold the same: a random number generator that walks through
 //   all of memory reads the stack's bytes too, which are never compared and which a port does not
@@ -128,8 +131,9 @@
 //   game's instructions read there in the same stretch, as irqBytes hands over a byte (past those,
 //   its own byte); a read of another address than the game's stops the run. The byte is the
 //   instruction's first read past its operands, so an indexed load (LD A,(IX+d)), which reads its
-//   displacement first, and LD A,(nn) can be one. On the page, outside the lockstep, the port's io
-//   gives readAt: a => M[a].
+//   displacement first, and LD A,(nn) can be one. An entry may be [address, opcode], taken only
+//   while the address holds that opcode, for a game that loads each level's code over the last.
+//   On the page, outside the lockstep, the port's io gives readAt: a => M[a].
 //
 // run({ passes, onPass, onFrame, stopOnDiff }) runs until passes more passes have started (default
 // 1) and returns { passes, ok, diffs, diverged, frames }. At the start of each pass, once the
@@ -176,6 +180,7 @@ const GENERATOR = Object.getPrototypeOf(function* () {}).constructor;
 const LIST = 64;                                   // differing bytes kept per pass
 const ULA = 0xFE;                                  // the address a chip's difference is listed at
 const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+const isLdAR = (ram, a) => ram[a] === 0xED && ram[(a + 1) & 0xFFFF] === 0x5F;
 const R_KEY = -1;                                  // the refresh register's values, kept with irqBytes'
 // R as LD A,R loads it, from R before the instruction: its two opcode fetches each count R's low
 // seven bits on
@@ -304,7 +309,9 @@ class Lockstep {
     this.irqBytes = new Set((o.irqBytes || []).map(a => a & 0xFFFF));
     this.irqRead = o.irqRead || null;
     this.readsR = new Set((o.readsR || []).map(a => a & 0xFFFF));
-    this.readsAt = new Set((o.readsAt || []).map(a => a & 0xFFFF));
+    // an entry [address, opcode] is taken only while the address holds that opcode, as readsR's
+    this.readsAt = new Set((o.readsAt || []).map(a => (Array.isArray(a) ? a[0] : a) & 0xFFFF));
+    this.atOp = new Map((o.readsAt || []).filter(Array.isArray).map(([a, op]) => [a & 0xFFFF, op & 255]));
     this.ib = { live: new Map(), list: null, used: new Map() };   // the stretch's reads of them
     this.io = this.makeIO(top);
     this.guard = new SpinGuard('Lockstep', o.spinLimit);          // a port's loop with no yield (kit/scripts/spin_guard.js)
@@ -358,8 +365,16 @@ class Lockstep {
   // The refresh register, as the game's main program loaded it at this point of the stretch.
   readR() {
     if (!this.readsR.size) throw this.annotate(new Error('Lockstep: the port read the refresh register, and readsR names no LD A,R'));
+    if (this.replaying) {                          // a handler: the values the game's handler loaded
+      const q = this.replayQ, rs = q && q.rs;
+      if (!rs || !rs.length) throw this.annotate(new Error('Lockstep: the port\'s handler read the refresh register more often than the game\'s did'));
+      return rs.shift();
+    }
     return this.handed(R_KEY);
   }
+  // Whether readsAt's instruction at a is in memory: an entry given with its opcode is taken only
+  // while the address holds it.
+  holdsAt(ram, a) { const op = this.atOp.get(a); return op === undefined || ram[a] === op; }
   // A byte one of readsAt's instructions read, as the game read it at this point of the stretch.
   readAt(a) {
     if (!this.readsAt.size) throw this.annotate(new Error('Lockstep: the port read ' + hex(a) + ' through readAt, and readsAt names no instruction'));
@@ -408,13 +423,13 @@ class Lockstep {
     };
     for (const a of this.readsAt) {
       const prev = g.hooks[a];
-      g.hooks[a] = q => { ints.close(); if (!ints.open.length) { atNext = true; atSkip = operandReads(g.ram, a); } return prev ? prev(q) : false; };
+      g.hooks[a] = q => { ints.close(); if (!ints.open.length && ls.holdsAt(g.ram, a)) { atNext = true; atSkip = operandReads(g.ram, a); } return prev ? prev(q) : false; };
     }
     for (const a of this.readsR) {
       const prev = g.hooks[a];
       g.hooks[a] = q => {
         ints.close();
-        if (!ints.open.length) { if (!out.has(R_KEY)) out.set(R_KEY, []); out.get(R_KEY).push(rLoaded(cpu.r)); }
+        if (!ints.open.length && isLdAR(g.ram, a)) { if (!out.has(R_KEY)) out.set(R_KEY, []); out.get(R_KEY).push(rLoaded(cpu.r)); }
         return prev ? prev(q) : false;
       };
     }
@@ -472,7 +487,9 @@ class Lockstep {
       if (!Object.prototype.hasOwnProperty.call(s.hooks, a)) s.hooks[a] = prev;
       m.hooks[a] = q => {
         ints.close();
+        if (!isLdAR(m.ram, a)) return prev ? prev(q) : false;
         if (ls.irq === null && !ls.ib.list) { const L = ls.ib.live; if (!L.has(R_KEY)) L.set(R_KEY, []); L.get(R_KEY).push(rLoaded(cpu.r)); }
+        else if (ls.irq !== null) (ls.irq.rs || (ls.irq.rs = [])).push(rLoaded(cpu.r));   // a handler's own
         return prev ? prev(q) : false;
       };
     }
@@ -482,7 +499,7 @@ class Lockstep {
     for (const a of this.readsAt) {
       const prev = m.hooks[a];
       if (!Object.prototype.hasOwnProperty.call(s.hooks, a)) s.hooks[a] = prev;
-      m.hooks[a] = q => { ints.close(); if (ls.irq === null && !ls.ib.list) { atNext = true; atSkip = operandReads(m.ram, a); } return prev ? prev(q) : false; };
+      m.hooks[a] = q => { ints.close(); if (ls.irq === null && !ls.ib.list && ls.holdsAt(m.ram, a)) { atNext = true; atSkip = operandReads(m.ram, a); } return prev ? prev(q) : false; };
     }
     // RAM read and written, by the main program and by the handlers
     const rd = cpu.rd, wr = cpu.wr, B = this.irqBytes;
@@ -560,7 +577,7 @@ class Lockstep {
         }
         const put = [];
         for (const [a, v] of q.seen) if (M[a] !== v) { put.push(a, M[a]); M[a] = v; }
-        this.replaying = true;
+        this.replaying = true; this.replayQ = q;
         const r = f.call(P);
         this.replaying = false;
         if (r && typeof r.next === 'function') throw new Error('Lockstep: the handler for ' + hex(q.at) + ' is a generator; an interrupt runs to its end');

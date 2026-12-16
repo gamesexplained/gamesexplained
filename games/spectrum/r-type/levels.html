@@ -1,0 +1,324 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-weight:700;color:var(--ink-soft)}
+.rt-strip{overflow-x:auto;background:#000;border-radius:6px;line-height:0}
+.rt-strip canvas{image-rendering:pixelated;display:block}
+.rt-opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0 0;font-size:14px;color:var(--ink-soft)}
+.rt-opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.rt-tiles{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.rt-tiles figure{margin:0;text-align:center;font-family:var(--fm);font-size:11px;color:var(--ink-mute)}
+.rt-tiles canvas{display:block;width:64px;height:64px;image-rendering:pixelated;background:#000;border-radius:3px}
+.rt-num td:not(:first-child){font-family:var(--fm);font-size:14px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">All eight levels, drawn from the bytes each one loads from the tape, with every alien the level's attack table sends drawn where it comes on.</p>
+</header>
+<main class="wrap">
+<section id="maps">
+  <p class="fig">01 · The levels</p>
+  <h2 class="t">Each level is one strip of tiles, and an alien comes on when the strip reaches its column</h2>
+  <div class="plate">
+    <div class="pick"><a class="step" id="lv-prev" aria-label="Previous level">‹</a><select id="lv-pick" aria-label="Level"></select><a class="step" id="lv-next" aria-label="Next level">›</a></div>
+    <div class="rt-strip" id="lv-strip"><canvas id="lv-map" width="32" height="160" role="img" aria-label="The level's whole map, drawn from its tiles"></canvas></div>
+    <div class="rt-opts">
+      <label><input type="checkbox" id="lv-aliens" checked> Aliens where they come on</label>
+      <label><input type="checkbox" id="lv-solid"> Mark what the ship crashes into</label>
+    </div>
+    <p class="cap" id="lv-cap"></p>
+  </div>
+  <table class="rt-num" id="lv-table"></table>
+  <p>Each map column is five bytes, one for each of the five tiles stacked in it, and each tile is four characters square, so a column of the map is 32 pixels wide and the 20 rows of the playfield high. The top two bits of a tile's byte choose how it is drawn: as stored, mirrored, upside down, or both. The bytes and the drawing are explained on <a href="how-it-works.html#tiles">How it works</a>.</p>
+  <p>The level's attack table, which starts at the address in the level's header at <span data-part="level-1"><code>$C4B4</code></span>, lists the aliens in the order the scroll reaches them: the map column, the character within it and the pixel at which each comes on, its type and its place on the screen. Each alien is drawn here with the first picture of its first path, at that place. Aliens that the level's own code starts, such as the extra parts a boss adds to itself, are not in the table and are not drawn.</p>
+</section>
+<section id="tiles">
+  <p class="fig">02 · The tiles</p>
+  <h2 class="t" id="lt-h">The tiles of level 1</h2>
+  <div class="plate">
+    <div class="rt-tiles" id="lt-tiles"></div>
+    <p class="cap" id="lt-cap"></p>
+  </div>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* rt-tiles */
+// The level's tiles and map as the game's column builders read them (tile_column $8741 and its
+// mirrored, flipped and rotated forms): a map column is five bytes from the map's base up, one a
+// tile, bits 0-5 the tile and bits 6-7 the builder; a tile is 144 bytes stored downwards from the
+// base, four rows of four characters, each a colour byte and eight bytes of pixels.
+const RT = {
+  // the bit-reversal table at $5D00 as start_game builds it; the game's has 0 for $01 as well as
+  // $00, because the copy of the sound effects ends two bytes into it
+  reversal(asGame) {
+    const t = new Uint8Array(256);
+    for (let b = 0; b < 256; b++) { let r = 0; for (let i = 0; i < 8; i++) if (b & (1 << i)) r |= 0x80 >> i; t[b] = r; }
+    if (asGame) { t[0] = 0; t[1] = 0; }
+    return t;
+  },
+  w(M, a) { return M[a] | M[(a + 1) & 0xFFFF] << 8; },
+  tileAddress(M, t) { return (RT.w(M, 0xC4BC) - ((((t + 1) * 4) & 255) * 36)) & 0xFFFF; },
+  // the four characters, top to bottom, of column col (0-3) of the tile byte v: each { colour, lines }
+  tileColumn(M, v, col, rev) {
+    const tile = RT.tileAddress(M, v & 0x3F), mirror = !!(v & 0x40), flip = !!(v & 0x80);
+    const c = mirror !== flip ? col ^ 3 : col, out = [];
+    for (let r = 0; r < 4; r++) {
+      const lines = new Uint8Array(8);
+      let colour;
+      if (!flip) {
+        const at = (tile + c * 9 + r * 36) & 0xFFFF;
+        colour = M[at];
+        for (let k = 0; k < 8; k++) { const b = M[(at + 1 + k) & 0xFFFF]; lines[k] = mirror ? rev[b] : b; }
+      } else {
+        const at = (tile + 0x8F - c * 9 - r * 36) & 0xFFFF;
+        for (let k = 0; k < 8; k++) { const b = M[(at - k) & 0xFFFF]; lines[k] = mirror ? rev[b] : b; }
+        colour = M[(at - 8) & 0xFFFF];
+      }
+      out.push({ colour, lines });
+    }
+    return out;
+  },
+  // the map column n's five tile bytes
+  mapColumn(M, n) { const a = (RT.w(M, 0xC4BC) + n * 5) & 0xFFFF; return [0, 1, 2, 3, 4].map(k => M[(a + k) & 0xFFFF]); },
+  // one character's 8x8 pixels into RGBA at (x, y) of an image w wide; the colour's bit 7 marks
+  // background the ship cannot pass, and the screen gets the colour without it
+  PAL: [[0,0,0],[0,0,215],[215,0,0],[215,0,215],[0,215,0],[0,215,215],[215,215,0],[215,215,215],
+        [0,0,0],[0,0,255],[255,0,0],[255,0,255],[0,255,0],[0,255,255],[255,255,0],[255,255,255]],
+  putChar(img, w, x, y, ch, opts = {}) {
+    const a = ch.colour & 0x7F, br = (a >> 6) & 1, ink = RT.PAL[(a & 7) | br << 3], paper = RT.PAL[((a >> 3) & 7) | br << 3];
+    for (let k = 0; k < 8; k++) for (let i = 0; i < 8; i++) {
+      const on = (ch.lines[k] >> (7 - i)) & 1, c = on ? ink : paper, o = ((y + k) * w + x + i) * 4;
+      img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; img[o + 3] = 255;
+    }
+  },
+  // the whole map, columns from..to-1, as RGBA, 32 pixels a map column and 160 high
+  drawMap(M, from, to, rev) {
+    const w = (to - from) * 32, h = 160, img = new Uint8ClampedArray(w * h * 4);
+    for (let n = from; n < to; n++) {
+      const col = RT.mapColumn(M, n);
+      for (let t = 0; t < 5; t++) for (let c = 0; c < 4; c++) {
+        const chars = RT.tileColumn(M, col[t], c, rev);
+        for (let r = 0; r < 4; r++) RT.putChar(img, w, (n - from) * 32 + c * 8, (t * 4 + r) * 8, chars[r]);
+      }
+    }
+    return { w, h, img };
+  },
+};
+// end of rt-tiles
+
+</script>
+<script>
+/* rt-sprites */
+// A sprite as the drawers at $8CFD-$8F1E read it: width and height in characters and the address
+// of its picture, from four bytes in a sprite table (the level's at ($C4BA), the engine's at
+// $BC67), numbered from 1. The picture is the characters row by row: the byte $36 for a character
+// left empty, or its colour and its eight bytes. Bits 0-1 of a path's move choose the drawer:
+// 0 as stored, 1 mirrored (columns right to left, each byte reversed through the table at $5D00),
+// 2 flipped (rows bottom up, each character upside down), 3 both.
+const RS = {
+  entry(M, table, n) {
+    const at = (table + ((n - 1) & 255) * 4) & 0xFFFF;
+    return { w: M[at], h: M[(at + 1) & 0xFFFF], data: M[(at + 2) & 0xFFFF] | M[(at + 3) & 0xFFFF] << 8 };
+  },
+  // the characters of sprite n, each { row, col, colour, lines }, placed as drawer mode draws them
+  cells(M, table, n, mode, rev) {
+    const s = RS.entry(M, table, n), mirror = mode & 1, flip = mode & 2, out = [];
+    let hl = s.data;
+    for (let r = 0; r < s.h; r++) for (let c = 0; c < s.w; c++) {
+      if (M[hl] === 0x36) { hl = (hl + 1) & 0xFFFF; continue; }
+      const colour = M[hl], lines = new Uint8Array(8);
+      for (let k = 0; k < 8; k++) {
+        const b = M[(hl + 1 + k) & 0xFFFF];
+        lines[flip ? 7 - k : k] = mirror ? rev[b] : b;
+      }
+      hl = (hl + 9) & 0xFFFF;
+      out.push({ row: flip ? s.h - 1 - r : r, col: mirror ? s.w - 1 - c : c, colour, lines });
+    }
+    return { w: s.w, h: s.h, cells: out, end: hl };
+  },
+  // a type's record, following one that names another type's paths (its first two path bytes equal
+  // and below $80), as start_alien ($9013) does
+  record(M, types, t) {
+    const at = n => (types + ((n - 1) & 255) * 2) & 0xFFFF;
+    let rec = M[at(t)] | M[at(t) + 1] << 8;
+    if (M[rec + 3] === M[rec + 4] && M[rec + 3] < 0x80) rec = M[at(M[rec + 3])] | M[at(M[rec + 3]) + 1] << 8;
+    return rec;
+  },
+  // the steps of a record's paths in order, as the engine takes them ($91A5, $91B3): each path's
+  // pairs up to the move of $80 or more that ends it, then the record's next path, until a path
+  // address whose high byte is 0 (the alien goes: end 'gone') or $FF (the list starts again: 'again')
+  steps(M, rec) {
+    const out = [];
+    for (let i = 0; i < 32; i++) {
+      const at = rec + 3 + i * 2, p = M[at] | M[at + 1] << 8;
+      if ((p >> 8) === 0) return { steps: out, end: 'gone' };
+      if ((p >> 8) === 0xFF) return { steps: out, end: 'again' };
+      for (let a = p, n = 0; n < 256; a += 2, n++) { out.push({ sprite: M[a], move: M[a + 1], path: i }); if (M[a + 1] >= 0x80) break; }
+    }
+    return { steps: out, end: 'more' };
+  },
+};
+// end of rt-sprites
+
+</script>
+<script>
+/* levels page */
+(function () {
+  const LEVELS = [
+    { n: 1, name: 'Level 1', cols: 107 }, { n: 2, name: 'Level 2', cols: 67 }, { n: 3, name: 'Level 3', cols: 64 },
+    { n: 4, name: 'Level 4', cols: 74 }, { n: 5, name: 'Level 5', cols: 74 }, { n: 6, name: 'Level 6', cols: 62 },
+    { n: 7, name: 'Level 7', cols: 74 }, { n: 8, name: 'Level 8', cols: 184 }];
+  const pick = document.getElementById('lv-pick'), canvas = document.getElementById('lv-map'), cap = document.getElementById('lv-cap');
+  const showAliens = document.getElementById('lv-aliens'), showSolid = document.getElementById('lv-solid');
+  if (typeof Spectrum === 'undefined') { cap.textContent = 'The map needs the site\'s script spectrum.js, which did not load.'; return; }
+  for (const l of LEVELS) pick.add(new Option(l.name, l.n));
+  const cache = {}, rev = RT.reversal(true);
+  const load = n => cache[n] || (cache[n] = Spectrum.load('parts/level-' + n + '/listing.json'));
+  const hex = (v, d = 4) => '$' + v.toString(16).toUpperCase().padStart(d, '0');
+  // The level's numbers, all from its header at $C4AE: the three checkpoints ($C4B1-$C4B3, $FF for
+  // none) and their attack tables ($C4B4 up), the sprites ($C4BA), the map ($C4BC), the types ($C4BE).
+  function about(M) {
+    const w = a => RT.w(M, a), cps = [], tabs = [];
+    for (let k = 0; k < 3; k++) if (M[0xC4B1 + k] !== 0xFF) { cps.push(M[0xC4B1 + k]); tabs.push(w(0xC4B4 + k * 2)); }
+    // the attack table from the level's start, five bytes an entry, $FF at the end; read only up to
+    // the command that ends the level (5)
+    const entries = [];
+    for (let a = tabs[0]; M[a] !== 0xFF && entries.length < 400; a += 5) {
+      const e = { col: M[a], tcol: (M[a + 1] >> 3) & 3, px: M[a + 1] & 7, what: M[a + 2], d: M[a + 4], e: M[a + 3], at: a };
+      entries.push(e);
+      if (e.what === 0x63 && e.e === 5) break;
+    }
+    const stop = (entries.find(e => e.what === 0x63 && e.e === 1) || { col: null }).col;
+    return { cps, tabs, entries, stop, sprites: w(0xC4BA), map: w(0xC4BC), types: w(0xC4BE) };
+  }
+  // a type's record, following a record that names another type's paths (its first two path bytes
+  // equal and below $80), as start_alien does
+  function firstStep(M, types, t) {
+    let rec = RT.w(M, (types + ((t - 1) & 255) * 2) & 0xFFFF);
+    if (M[rec + 3] === M[rec + 4] && M[rec + 3] < 0x80) rec = RT.w(M, (types + ((M[rec + 3] - 1) & 255) * 2) & 0xFFFF);
+    const path = RT.w(M, rec + 3);
+    return { sprite: M[path], mode: M[path + 1] & 3 };
+  }
+  async function draw() {
+    const L = LEVELS[pick.selectedIndex];
+    const R = await load(L.n), M = R.ram, A = about(M);
+    const from = A.cps[0], to = A.stop || L.cols;
+    const m = RT.drawMap(M, from, to, rev);
+    const empty = new Uint8Array((to - from) * 4 * 20);
+    for (let n = from; n < to; n++) {
+      const col = RT.mapColumn(M, n);
+      for (let t = 0; t < 5; t++) for (let c = 0; c < 4; c++) RT.tileColumn(M, col[t], c, rev).forEach((ch, r) => {
+        const i = (t * 4 + r) * (to - from) * 4 + (n - from) * 4 + c;
+        empty[i] = ch.lines.every(b => !b) ? 1 : 0;
+        if (showSolid.checked && (ch.colour & 0x80)) for (let k = 0; k < 8; k++) for (let x = 0; x < 8; x++) {
+          const o = (((t * 4 + r) * 8 + k) * m.w + (n - from) * 32 + c * 8 + x) * 4;
+          if (((x + k) & 3) === 0) { m.img[o] = 255; m.img[o + 1] = 60; m.img[o + 2] = 60; }
+        }
+      });
+    }
+    let shown = 0;
+    if (showAliens.checked) for (const e of A.entries) {
+      if (e.what === 0x63) continue;
+      const s = firstStep(M, A.types, e.what);
+      if (!s.sprite) continue;
+      const sp = RS.cells(M, A.sprites, s.sprite, s.mode, rev);
+      const x0 = (e.col - from) * 4 + e.tcol - 32 + e.e;
+      for (const ch of sp.cells) {
+        const cx = x0 + ch.col, cy = e.d + ch.row;
+        if (cx < 0 || cx >= (to - from) * 4 || cy < 0 || cy >= 20 || !empty[cy * (to - from) * 4 + cx]) continue;
+        RT.putChar(m.img, m.w, cx * 8, cy * 8, ch);
+      }
+      shown++;
+    }
+    canvas.width = m.w; canvas.height = m.h;
+    canvas.style.width = (m.w * 2) + 'px'; canvas.style.height = (m.h * 2) + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.putImageData(new ImageData(m.img, m.w, m.h), 0, 0);
+    // where play starts again after a life is lost, once the scroll has reached each checkpoint:
+    // eight columns before it (checkpoints, $C2D6)
+    ctx.fillStyle = '#ffd040'; ctx.font = 'bold 8px sans-serif';
+    A.cps.slice(1).forEach((cp, k) => {
+      const x = (cp - 8 - from) * 32; if (x < 0 || x >= m.w) return;
+      for (let y = 0; y < m.h; y += 4) ctx.fillRect(x, y, 1, 2);
+      ctx.fillText('restart ' + (k + 1), x + 3, 9);
+    });
+    const aliens = A.entries.filter(e => e.what !== 0x63).length;
+    cap.textContent = `${L.name}: map columns ${from} to ${to - 1}, the ${to - from} columns the screen shows from the start to where the scroll stops` +
+      (showAliens.checked ? `, with the ${shown} aliens of the attack table that have a picture` : '') + '. Scroll the strip sideways. ' + (A.cps.length > 1 ? 'Yellow dashes mark where play starts again after a life is lost, once the scroll has reached each checkpoint. ' : '') +
+      (showSolid.checked ? 'Red dots mark the characters whose colour byte has its top bit set. As each column comes in, the game marks those characters $FF in its character map: the background the ship and the shots crash into. ' : '');
+    const rows = [
+      ['Map', `${L.cols} columns stored from ${hex(A.map)} up; the screen shows ${from} to ${to - 1}`],
+      ['Start and checkpoints', A.cps.map((c, i) => i ? 'column ' + c + ' (play restarts at ' + (c - 8) + ')' : 'column ' + c + ' (the start)').join(', ')],
+      ['Scroll stops', A.stop === null ? 'never: the level ends while it scrolls' : 'at column ' + A.stop + ', for the end of the level'],
+      ['Aliens in the attack table', aliens + ' entries, from ' + hex(A.tabs[0])],
+      ['Sprite table', hex(A.sprites)], ['Alien types', hex(A.types)]];
+    document.getElementById('lv-table').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+    drawTiles(L, M, A, from, to);
+  }
+  function drawTiles(L, M, A, from, to) {
+    const used = new Map();
+    for (let n = from; n < to; n++) for (const v of RT.mapColumn(M, n)) used.set(v & 0x3F, (used.get(v & 0x3F) || 0) + 1);
+    const box = document.getElementById('lt-tiles'); box.textContent = '';
+    const ts = [...used.keys()].sort((a, b) => a - b);
+    for (const t of ts) {
+      const f = document.createElement('figure'), c = document.createElement('canvas');
+      c.width = 32; c.height = 32;
+      const img = new Uint8ClampedArray(32 * 32 * 4);
+      for (let k = 0; k < 4; k++) RT.tileColumn(M, t, k, rev).forEach((ch, r) => RT.putChar(img, 32, k * 8, r * 8, ch));
+      c.getContext('2d').putImageData(new ImageData(img, 32, 32), 0, 0);
+      f.append(c, document.createTextNode(t + ' · ' + used.get(t) + '×'));
+      f.title = `Tile ${t}: ${used.get(t)} of the strip's places, at ${hex(RT.tileAddress(M, t))}`;
+      box.append(f);
+    }
+    document.getElementById('lt-h').textContent = `The ${ts.length} tiles of level ${L.n}`;
+    document.getElementById('lt-cap').textContent = `Each tile as it is stored, numbered as the map's bytes name it, with how many of the strip's places use it. Point at a tile to see where its 144 bytes start.`;
+  }
+  const go = d => { pick.selectedIndex = (pick.selectedIndex + d + LEVELS.length) % LEVELS.length; draw(); };
+  document.getElementById('lv-prev').addEventListener('click', () => go(-1));
+  document.getElementById('lv-next').addEventListener('click', () => go(1));
+  pick.addEventListener('change', draw); showAliens.addEventListener('change', draw); showSolid.addEventListener('change', draw);
+  draw().catch(e => { cap.textContent = 'The map could not be drawn: ' + e.message; });
+})();
+// end of levels page
+</script>

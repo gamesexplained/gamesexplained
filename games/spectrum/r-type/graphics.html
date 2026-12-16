@@ -1,0 +1,282 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+@media (max-width:700px){:root{--gx:16px;--pp:14px;--h1:36px;--sy:36px}}
+.rt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rt-card{background:#000;border-radius:6px;padding:8px 6px 6px;text-align:center;color:#d7d7d7;font-family:var(--fm);font-size:11px;line-height:1.35}
+.rt-card canvas{display:block;margin:0 auto 6px;image-rendering:pixelated}
+.rt-sheet{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:#000;border-radius:6px;padding:10px}
+.rt-sheet figure{margin:0;text-align:center;font-family:var(--fm);font-size:10px;color:#b0b0b0}
+.rt-sheet canvas{display:block;image-rendering:pixelated;margin:0 auto 3px}
+.rt-sheet .rt-lab{flex-basis:100%;font-family:var(--fm);font-size:11px;color:#e0e0e0;margin:6px 0 -2px}
+.rt-pic{display:block;width:100%;max-width:576px;height:auto;image-rendering:pixelated;border-radius:6px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Every picture the aliens are drawn with, played from their own paths, then the pictures of the ship, its weapons and the explosions, and the loading picture.</p>
+</header>
+<main class="wrap">
+<section id="aliens">
+  <p class="fig">01 · The aliens</p>
+  <h2 class="t">An alien's path names a picture for every step, so the path is the animation</h2>
+  <div class="plate">
+    <div class="pick"><a class="step" id="gr-prev" aria-label="Previous level">‹</a><select id="gr-pick" aria-label="Level"></select><a class="step" id="gr-next" aria-label="Next level">›</a></div>
+    <div class="rt-cards" id="gr-cards"></div>
+    <p class="cap" id="gr-cap"></p>
+  </div>
+  <p>A path is a list of pairs: a picture's number in the level's sprite table, then a move. The move's bits 2 to 5 step the alien a character up, down, left or right, its bits 0 and 1 say whether the picture is drawn as stored, mirrored, upside down or both, and a move of <code data-nolink>$80</code> or more ends the path. An alien type's record lists its paths one after another, and the game goes on to the next path when one ends. So the same picture turned round, or drawn upside down, is a second frame that costs no memory.</p>
+</section>
+<section id="others">
+  <p class="fig">02 · The rest of the level</p>
+  <h2 class="t" id="go-h">Pictures that the paths never name</h2>
+  <div class="plate">
+    <div class="rt-sheet" id="go-sheet"></div>
+    <p class="cap" id="go-cap"></p>
+  </div>
+</section>
+<section id="engine">
+  <p class="fig">03 · The ship and everything it fires</p>
+  <h2 class="t">The ship, the Force, the shots and the explosions stay in memory for all eight levels</h2>
+  <div class="plate">
+    <div class="rt-cards" id="ge-anim"></div>
+    <p class="cap">The three explosions, each played as <code>run_explosions</code> plays it, one picture a pass from the table <code>explosion_frames</code>: a ring for most aliens, stars, and a cloud.</p>
+  </div>
+  <div class="plate">
+    <div class="rt-sheet" id="ge-sheet"></div>
+    <p class="cap" id="ge-cap"></p>
+  </div>
+</section>
+<section id="loading">
+  <p class="fig">04 · The loading picture</p>
+  <h2 class="t">The loader counts down the time left on the loading picture</h2>
+  <div class="plate">
+    <canvas class="rt-pic" id="gl-pic" width="288" height="224" role="img" aria-label="The loading picture: Dobkeratops, the first level's boss, under the R-TYPE logo"></canvas>
+    <p class="cap">The picture from side 1 of the tape: its pixels and then its colours, loaded as two blocks and put on the screen together. Bottom left, the picture itself has <b>XmXXsX</b>, and the loader writes the minutes and seconds of loading left over the four X's as the tape plays. MaK, bottom right, is Mark A. Jones, who drew the game's graphics.</p>
+  </div>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* rt-sprites */
+// A sprite as the drawers at $8CFD-$8F1E read it: width and height in characters and the address
+// of its picture, from four bytes in a sprite table (the level's at ($C4BA), the engine's at
+// $BC67), numbered from 1. The picture is the characters row by row: the byte $36 for a character
+// left empty, or its colour and its eight bytes. Bits 0-1 of a path's move choose the drawer:
+// 0 as stored, 1 mirrored (columns right to left, each byte reversed through the table at $5D00),
+// 2 flipped (rows bottom up, each character upside down), 3 both.
+const RS = {
+  entry(M, table, n) {
+    const at = (table + ((n - 1) & 255) * 4) & 0xFFFF;
+    return { w: M[at], h: M[(at + 1) & 0xFFFF], data: M[(at + 2) & 0xFFFF] | M[(at + 3) & 0xFFFF] << 8 };
+  },
+  // the characters of sprite n, each { row, col, colour, lines }, placed as drawer mode draws them
+  cells(M, table, n, mode, rev) {
+    const s = RS.entry(M, table, n), mirror = mode & 1, flip = mode & 2, out = [];
+    let hl = s.data;
+    for (let r = 0; r < s.h; r++) for (let c = 0; c < s.w; c++) {
+      if (M[hl] === 0x36) { hl = (hl + 1) & 0xFFFF; continue; }
+      const colour = M[hl], lines = new Uint8Array(8);
+      for (let k = 0; k < 8; k++) {
+        const b = M[(hl + 1 + k) & 0xFFFF];
+        lines[flip ? 7 - k : k] = mirror ? rev[b] : b;
+      }
+      hl = (hl + 9) & 0xFFFF;
+      out.push({ row: flip ? s.h - 1 - r : r, col: mirror ? s.w - 1 - c : c, colour, lines });
+    }
+    return { w: s.w, h: s.h, cells: out, end: hl };
+  },
+  // a type's record, following one that names another type's paths (its first two path bytes equal
+  // and below $80), as start_alien ($9013) does
+  record(M, types, t) {
+    const at = n => (types + ((n - 1) & 255) * 2) & 0xFFFF;
+    let rec = M[at(t)] | M[at(t) + 1] << 8;
+    if (M[rec + 3] === M[rec + 4] && M[rec + 3] < 0x80) rec = M[at(M[rec + 3])] | M[at(M[rec + 3]) + 1] << 8;
+    return rec;
+  },
+  // the steps of a record's paths in order, as the engine takes them ($91A5, $91B3): each path's
+  // pairs up to the move of $80 or more that ends it, then the record's next path, until a path
+  // address whose high byte is 0 (the alien goes: end 'gone') or $FF (the list starts again: 'again')
+  steps(M, rec) {
+    const out = [];
+    for (let i = 0; i < 32; i++) {
+      const at = rec + 3 + i * 2, p = M[at] | M[at + 1] << 8;
+      if ((p >> 8) === 0) return { steps: out, end: 'gone' };
+      if ((p >> 8) === 0xFF) return { steps: out, end: 'again' };
+      for (let a = p, n = 0; n < 256; a += 2, n++) { out.push({ sprite: M[a], move: M[a + 1], path: i }); if (M[a + 1] >= 0x80) break; }
+    }
+    return { steps: out, end: 'more' };
+  },
+};
+// end of rt-sprites
+
+</script>
+<script type="application/json" id="gl-data">"EQBAKqAH///8AAA//////////////////AH///////9BV/1KqAAoih1VQAFCiKKIqioi0FEdLEQNFUwQgAAqKAAAH7AAAD9FBYKgAAvvov9AAL9F/0AvowZFqxBERUDAqogAEAABAAAAAI4AcAgAQAAAAgAQAQAAAAGIAAAAXwAAAAAK1AAvRQtEFgAACxRAAAADutAAL1UAAAsRVERR+lUFCEAAA7//Mv/zAADf/9wAUDP/8wP////0///p///6QQQFEQASAAAAAgioAAAAAqV1AAACgAAFIAIAAACkABFFVBVRKogVQCAKCIAUvDQVEBtAAK+h1AAAPoADQAVUVSoioEVFA////8AAP//////////4///////A////////oK/upRQAPVfuq0ABdVVVFVosFWiqqzqr+qrKqv//zWgAAfVCIAAvqwVV4AAP/1XfQAC/qv/AL1cFqquqqqrAAFFAAUgYANVVVVViqsAIqMAAAAIikADRFFEVCRR/+svAoAAAACIAL6sLqquAAAuqQAAIAlXQAC+p+AALoiIqqvoIAACgAADv/sL/zAIAN/8wCKQM/8wAz///9Dv/P5//+gIACAiACIAAAEUVQIgCACiK/KAAFUCAKgADQAAAQgIKqioqolVAAKAAFQBAuX56KqhfgABf1KoRIhUAAqACqioUFEESqgDRBEX4ABwQBBEQBEEEYDEIAACA+DEQIAAAAlBX1EqhACrrH92gAKuru6v0Fq7o13YvVR3dbd1AAPfQAB+qBQAAL18PqqAABe+q3oAAf9f+gC/rDV3rVVVVwADqAAIgIABqqqqqsdeADRVAAAADVVAAaqqqrgqqwAVHYFQRAAAAAC99B1VV//ALXcABAAKu0AAvdUcAC1VVVVX6AUQAAQAAN/8D/7AQAA3+wAJQA3+wADf8f+gO/ODn//RABAAVIAQAAAAiAqgAACRBJTpAIAuHUAEAB6gAAJFRVQVUFUSqqAYJAAoAoFT/PBU9K0AQL6FQCBACIAcgFFVViqqqBRCAaigqvgAeoqqgqqqqqsAcVVVVVW4aioqoqq6ov8KhQgAtXwtvoAB3X299qAt1Va20LusLdq63wADO0OD9UCIAAF/7F/fgAALvff0AAC++/QBffRu3q+7q+8AAIAAUAgIAdd1111j/AAq6wAAAAquwAHVddXgLXUACxdCKqCAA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JQQAAAIBagIqoANQAAbABYog//4SoAKqAoBQCPf/6D0AAAAAOTifxAqoAoADqgCqqiIL/+pAL6EFAFkin+/qodAIEEA4AAAC9C+IEAIAQAD/+qq+gH0AAFAAX+r/v//qXgACAKl+/9gfABCKqAA/UL//+oBUVAEQAAV/6vqqr+jAGEAAFBgkIA1BAABAGRAAf+qABdAAFABd///qP//qhsAAAAAB+AAgHQAUVFABAAD/6BfUAAoAVX+v/6gA///QF0ABFB8A/gAfAABKqAAVfaoAFUAIABX/+qv6KqAC/0BAAAMUHBkqqeAAAP/UAUAAQRf+ohVdAvABAqVQ+/9DoAIKAAAJQvAIXUAhogAPQAIUBX//CVAF9EUACFBv//QegBQAIODYPx6BRVQgB9AAVRcQlf/1AFfAAgC/VT/f1dCgECABHgHgSGoUVAAQQCAA///dfQC6IACAALe0/1//9GCAAAVEPyfinoAEVRAB/qB//70AqioCAAAK39D9VX/QxACAACA++QaPgkiQAAAAAP/1IALoAAoAN///3B//1QEAgQAiA+ASCDqACqgqEAAA/9QP6kAUAKu/V/9VAH//gCqAACg+AD+B/8AEFUAECqpVQAKgFIAL//1V9RUUBf+ABAAVIBoARRPYAAf6oAKoICgAoAApABb/+ovooqgC/1AAEAMQHAAqo/YAP1UAFUAA+gPoAIAFf//6iqogoIBCEAieABQb/Rgm0eGgB3VQAAD6CVEEEV/////qqICKqoAdZgAAAAAgKKaAaDo/BUAAKKoqgChF//////+qAoKraggAIB6AFV/xUODoeAIFf1AK6i4BAFVEX/////v///v/+qIgAFD//wvwOqvgF1dQAACqAABAb7+/+////////////6ke+D7gKqiO/6EFdgVACqC/AUBf////v//////////6Af/j4AQAKqCkiAAAUAErAAAAAAAA///ov////////2oF1QMOAAAIpCqhKAQZgABEAVQAUAAr//VF8EVFAf+oABAFKBoAlRP9B/6oIKqCIPQF8AIAKv///VVUAQVAMAABbwAKHfo/WanR0I+qgAqA9BbACAqv////9UVQURRADgAUAAUCigRHQnQdPgogABDcFUBQCv/+////RQRRFf1VAAAHAIKr+CTQ0HQACr6iEPRdAAAiir/////////9/+1UFAXp5j8Beh1VwK/qoAEBVFIAIL////3///////////70PvwH8BfVDX9ACKogpBUQXoCAr////V///////////QC34P8AARVASBQAAiQCFQAAAAAAAP//0H/////////VA37IHUAgIhAVUBAAHcBsAALoACgAF//qguqiogL/QAAgAhAUACCh/p/VQAFVUAD6AqgFABV///6iqgCCAA4AROcAFBv/OqBw6Ogd9QFVQPoLqEAVX////+qKCKgqoA0AAgAAEFSAB4RoGhwhABAouiqAKCF//////6oCqKLqqAAAwQAkVXpQ6ehoCAV/UCjqOgBAVVRX////////3//6gqgC0Tg/AL0b66AfVUAAAIolAEBf///a////////////qD5+QfCrqob+oARwEUCqqD8BQF////6r/////////+oBXfA/gEAKAKCqAABQBStEaEREOET//+iv///////+qAfvIBqAAAAACqAoAB/AbEkBdIBQAK3/9EVVVUUBu6gAABUIGyAVUB1CqgEKqooK/QFQAgAr////VUQAARABwQtBgAoFVv9AKNDwP64CqqD0F0AAK7/+///3UFBBFdQHARSABAqqgBtAdBwYUACiFPQEAFACv//////QFFVV/dQBgTqICIo9CHHQ8ABK/oEQ1V0AgKqqr///////////9VVUAQfgHiReHV3Aj+qAKAFUeiCgv////f///////////VJ/PynwFfVFv0CAqAKQVVBagIAv////Ff/////////1AKr4H4AIgEBIFAAAhApVKFQoKEAo//+0V////////1QB/9ofQAAAAoVYFAAax3igAugAoAB//+qiqCKoAVVQAAgKFB7UKqAGpUAQFVVRAPoAoAUAV////qqqACIgADhVgMARAoj6hhToaD14FVVA+iugIBXf/////oCgoIvqA4AKwAQVVVIDpGgaAKAHUCr4IQKgFVf/////6gqu4vtoAPDlCAAhPhBp6OgABf0gIOo+gEBdVVf///////////rqqAYf2ABAP5r/oBXVQBQCgL0IQF///+r///////////6gfx8U4Cr+hvqgBHAVQA8AJQFAX////qq/////////+gFVPh+AAiIQIAIAAiAVLhBUEBA4EP//6Cv///////+oCv/4rqgASFVLvEoADG28VAXwEEAAt//8RUFVQQEK5AEUJCgfqgUBI8AAqGqqgAD9AAgCAK////9VVQABFAACrwAgEAQAPU8I8HQ/4CqqqNQXQAArf/7///9BQQUVtAHAJGAAD/qog8D0PAEAH6oU/BQFUAqqv////7VVe9X/1AA/CAAmAF8CcVDQACv6gEDVVQCgO6q////////////3vVQB/+AAFRcf/0AP6gCoBUB6AoCv///1f//////////7UP+fiAAVXUNVUAigqoBVhHoggC////9V3////////9QCqo+PABBVQFABQAEAAgYoVCgoBCj//9Re///////+0gX//QVVIAKqBVYFQAxttqgC6AIAAH//6oKAIIIAhVAALAoUH/VAUNOg4EHVVAAQ+gUABABf////6qIgAqIANVQAABECATqOkOg6PsERFVDuL5AoVf/////+gKACi/gAwApwgD/vUlGg6DoAAH9RKuouIKBFVV/////qqr/i/+oAByEA+QAvwDrp4AFW9RCgKiqAQF99W///////////+/eqGf/gCQKHjv+BBfUAUgKAvQFAX///+j///////////oD/z8UAAr+iqqgAQRQgL0i9CABX////6v/////////qAVUHgAYBKigqAoAAABQIRFRERHhE///qK////////6gK//wgqogJQSLuIoAMZ/bUBfABAAC///0BQQFEAIikBBYECh/6AoEh0dKiqqgACPwCoAIAr/////VFAFUEABr4AAAABAAUTwh0ND+AoAKA1BdAECr//////0FARQXVACAAPQBK/agh0NQ0AQC/ohT0HQRAKii/////1fd/1f/VAAAGKP7eB+Q1WdAKq/oAUFUVACC/6+///////////+//dB3h2AJVUU9/QIrqAKgVQHoCgL////9f//////////1A/8fIQABPwVEQAAApANegegKAL////1Ff////////9AKqp4ABAEVAFQBAAAAAAAAAAAAAAP//VBVv//////1QFV9ZChVSIAAAfQVAAAAAQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRQYGBgYGR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHBgYGBgZCQkJCQkJCQkJCQkZGQkJCQkJCQkJCQkJCQkJBQUEGBgNDQ0NDQ0NDQ0NDRkZDQ0NDQ0NDQ0NDQ0NDQ0FBQUFBA0NDQ0NDRkNDQ0NGRkNDQ0NDQ0NDQ0NDQ0NDQUFBQUEGBgYGQUFBRkZGBgYGBgYGBgYGBgYGBgZBQUFBQUFBQUEGBgZBQUFGRkYGBgYGBgYGBgYGBgYGBkFBQUFBQUFBQQYGBkFBQUZGRgYGBgYGBgYGBgYGBgYGBgZBQUFBQUFBBgYGBkFBRkZGRgYGBgYGBgYGBgYGBgYGBkFBQUFBQUEGBgYGQUFGfkZGRkYGBgYGBgYGBgYGBgZBQUFBQUFBBgYGBgZBQUZ+RkZGRgYGBgYGBgYGBgYGBgYGQUFBQQYGBgYGQUFBfn5+RlZGBgYGBgYGBgYGBgYGBgZBQUEGBgYGBkFBQUFGfkZGRkYGBgYGBgYGBgYGBgYGBkFBBgYGBgZBQUFBQUZGRkZGRkIGBgYGBgYGBgYGBgYGQUEGBgYGQUFBQUFBQUZGRgYGQgYGBgYGBgYGBgYGBgZBBgYGBkFBQUFBQUFBRkZGBkdCBgYGBgYGBgYGBgYGBkEGBgYGQUFBQUFBQUFBRkdHR0cGBgYGBgYGBgYGBgYGQQYGBkFBQUFBQUFBQUFBR0dCBwYGBgYGBgYGBgYGBgZBBgYGQUFBQUFBQUFBQUFBBwcHBgYGBgYGBgYGBgYGBkEGBgZBQUFBQUFBQUFBQUFBQQYGBgYGBgYGBgYGBgZBQQYGBkFBQUFBQUFBQUFBQUFBBgYGBgYGBgYGBgYGBkFBBgYGQUFBQUFBQUFBQUFBQQYGBgYGBgYGBgYGBgZBQUUHRUUHRUFBQUFBQUFBQUFBBgYGBgYGBgYGBgYGRUVF"</script>
+<script>
+/* graphics page */
+(function () {
+  const PAL = ['#000000', '#0000d7', '#d70000', '#d700d7', '#00d700', '#00d7d7', '#d7d700', '#d7d7d7',
+               '#000000', '#0000ff', '#ff0000', '#ff00ff', '#00ff00', '#00ffff', '#ffff00', '#ffffff'];
+  const hex = (v, d = 2) => '$' + v.toString(16).toUpperCase().padStart(d, '0');
+  const w = (M, a) => M[a] | M[(a + 1) & 0xFFFF] << 8;
+  // the game's reversal table at $5D00 (Discoveries: its entry for $01 is 0)
+  const rev = new Uint8Array(256);
+  for (let b = 0; b < 256; b++) { let r = 0; for (let i = 0; i < 8; i++) if (b & (1 << i)) r |= 0x80 >> i; rev[b] = r; }
+  rev[1] = 0;
+  // one sprite into a 2D context at character (x, y), each pixel s by s
+  function paint(ctx, sp, x, y, s) {
+    for (const ch of sp.cells) {
+      const a = ch.colour & 0x7F, br = (a >> 6) & 1, ink = PAL[(a & 7) | br << 3], paper = PAL[((a >> 3) & 7) | br << 3];
+      for (let k = 0; k < 8; k++) for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = (ch.lines[k] >> (7 - i)) & 1 ? ink : paper;
+        ctx.fillRect(((x + ch.col) * 8 + i) * s, ((y + ch.row) * 8 + k) * s, s, s);
+      }
+    }
+  }
+  const COUNT = { 1: 0x46, 2: 0x34, 3: 0x6A, 4: 0x67, 5: 0x27, 6: 0x21, 7: 0x36, 8: 0x2E };
+  const TYPES = { 1: 46, 2: 46, 3: 42, 4: 54, 5: 60, 6: 57, 7: 53, 8: 48 };
+  const pick = document.getElementById('gr-pick'), cards = document.getElementById('gr-cards');
+  for (let n = 1; n <= 8; n++) pick.add(new Option('Level ' + n, n));
+  let timers = [];
+  const PASS = 3.78 * 20;   // a pass of level 1's main loop, 3.78 frames of 20 ms
+  if (typeof Spectrum === 'undefined') { document.getElementById('gr-cap').textContent = 'The pictures need the site\'s script spectrum.js, which did not load.'; return; }
+  const cache = {};
+  const load = u => cache[u] || (cache[u] = Spectrum.load(u));
+  async function level() {
+    timers.forEach(clearInterval); timers = [];
+    const n = +pick.value, M = (await load('parts/level-' + n + '/listing.json')).ram;
+    const table = w(M, 0xC4BA), types = w(M, 0xC4BE);
+    cards.textContent = '';
+    const seen = new Map(), named = new Set();
+    for (let t = 1; t <= TYPES[n]; t++) {
+      const st = RS.steps(M, RS.record(M, types, t)).steps.filter(s => s.sprite && s.sprite <= COUNT[n] && RS.entry(M, table, s.sprite).w);
+      st.forEach(s => named.add(s.sprite));
+      if (!st.length) continue;
+      const key = st.map(s => s.sprite + ':' + (s.move & 3)).join(' ');
+      if (seen.has(key)) { seen.get(key).also.push(t); seen.get(key).show(); continue; }
+      const sps = st.map(s => RS.cells(M, table, s.sprite, s.move & 3, rev));
+      const cw = Math.max(...sps.map(s => s.w)), chh = Math.max(...sps.map(s => s.h));
+      const card = document.createElement('div'); card.className = 'rt-card';
+      const c = document.createElement('canvas'), s = cw > 6 || chh > 6 ? 1 : 2;
+      c.width = cw * 8 * s; c.height = chh * 8 * s;
+      const label = document.createElement('div');
+      // the type's record: +1 hit points (bits 0-5, $3F cannot be destroyed) and bit 6 fires;
+      // +2 low nibble the score's kind (the table at $70DC: 1-9 score 100-900, 10 1,000, 11 5,000)
+      const rec = RS.record(M, types, t), hp = M[rec + 1] & 0x3F, sk = M[rec + 2] & 15;
+      const facts = [hp === 0x3F ? 'cannot be destroyed' : hp + ' hit' + (hp === 1 ? '' : 's'), M[rec + 1] & 0x40 ? 'fires' : '',
+        sk >= 1 && sk <= 9 ? 'scores ' + sk * 100 : sk === 10 ? 'scores 1,000' : sk === 11 ? 'scores 5,000' : ''].filter(Boolean).join(', ');
+      const entry = { also: [], show: () => { label.textContent = `Type ${t}${entry.also.length ? ' (and ' + entry.also.join(', ') + ')' : ''} · ${st.length} step${st.length > 1 ? 's' : ''} · ${facts}`; } };
+      entry.show(); seen.set(key, entry);
+      card.append(c, label); cards.append(card);
+      const ctx = c.getContext('2d'); let i = 0;
+      const frame = () => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height); const sp = sps[i % sps.length]; paint(ctx, sp, Math.floor((cw - sp.w) / 2), Math.floor((chh - sp.h) / 2), s); i++; };
+      frame(); if (sps.length > 1) timers.push(setInterval(frame, PASS));
+    }
+    document.getElementById('gr-cap').textContent = `Level ${n}: each alien type that flies a path of pictures, played a step a pass (3.78 fiftieths of a second, the average on level 1), in the colours its pictures carry. Types that share a list of steps share a card. Some types take a step only every second pass, and every alien also moves as it animates; here each stays in place.`;
+    // the rest of the level's table
+    const sheet = document.getElementById('go-sheet'); sheet.textContent = '';
+    let k = 0;
+    for (let s = 1; s <= COUNT[n]; s++) {
+      if (named.has(s)) continue;
+      const e = RS.entry(M, table, s);
+      if (!e.w || !e.h) continue;
+      const sp = RS.cells(M, table, s, 0, rev);
+      if (!sp.cells.length) continue;
+      const f = document.createElement('figure'), c = document.createElement('canvas'), sc = e.w > 8 || e.h > 8 ? 1 : 2;
+      c.width = e.w * 8 * sc; c.height = e.h * 8 * sc; paint(c.getContext('2d'), sp, 0, 0, sc);
+      f.append(c, document.createTextNode(hex(s))); sheet.append(f); k++;
+    }
+    document.getElementById('go-h').textContent = `Level ${n}: ${k} pictures that the paths never name`;
+    document.getElementById('go-cap').textContent = `The pictures in level ${n}'s sprite table that the alien types' paths never step through, numbered as the table numbers them. The level's own code draws pictures by number, and the end-of-level aliens are drawn that way.`;
+  }
+  async function engine() {
+    const M = (await load('parts/engine/listing.json')).ram, T = 0xBC67;
+    const anim = document.getElementById('ge-anim');
+    // run_explosions ($C40E): the timer starts at the kind with 8 and counts down a pass at a time,
+    // drawing the frame at kind + timer in the table at $75DD; kinds $10, $20 and $40
+    const kinds = [[0x10, 'Ring'], [0x20, 'Stars'], [0x40, 'Cloud']], used = new Set();
+    for (const [k, name] of kinds) {
+      const frames = [];
+      for (let t = 7; t >= 0; t--) { const f = M[0x75DD + (((k >> 1) - 8) & 255) + t]; used.add(f); frames.push(RS.cells(M, T, f, 0, rev)); }
+      const card = document.createElement('div'); card.className = 'rt-card';
+      const cw = Math.max(...frames.map(f => f.w)), chh = Math.max(...frames.map(f => f.h));
+      const c = document.createElement('canvas'); c.width = cw * 16; c.height = chh * 16;
+      card.append(c, document.createTextNode(name + ' · 8 passes')); anim.append(card);
+      const ctx = c.getContext('2d'); let i = 0;
+      const frame = () => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height); if (i % 12 < 8) { const f = frames[i % 12]; paint(ctx, f, (cw - f.w) >> 1, (chh - f.h) >> 1, 2); } i++; };
+      frame(); setInterval(frame, PASS);
+    }
+    const sheet = document.getElementById('ge-sheet'); let k = 0;
+    // what each run of sprites is, from the comments on the engine's sprite data ($A604-$BC5D)
+    const GROUPS = [[0x02, 0x04, 'The ship, level, climbing and diving'], [0x06, 0x0B, 'The Force at its first strength, turning'],
+      [0x0C, 0x15, 'The Force at its second and third strengths'], [0x16, 0x18, 'The charged beam at its three strengths'],
+      [0x1E, 0x25, 'The bits, turning'], [0x26, 0x2C, 'The R-TYPE logo and its trademark sign'], [0x2E, 0x30, 'The ship\'s shots: across, up and down'],
+      [0x33, 0x33, 'The bits\' counter-air shot'], [0x34, 0x3B, 'The reflecting laser and the ring laser\'s first pieces'],
+      [0x3E, 0x42, 'The ring laser\'s rings as they grow'], [0x45, 0x4A, 'The homing missiles'],
+      [0x5E, 0x5F, 'The big explosion when the ship is lost'], [0x61, 0x61, 'The big explosion when the ship is lost'], [0x62, 0x62, 'The flash as the ship appears'],
+      [0x63, 0x6A, 'The glow at the ship\'s nose as the beam charges'], [0x6B, 0x6F, 'The power-up carrier, turning']];
+    const group = s => GROUPS.find(g => s >= g[0] && s <= g[1]);
+    let last = null;
+    for (let s = 1; s <= 111; s++) {
+      if (used.has(s)) continue;
+      const e = RS.entry(M, T, s);
+      if (!e.w || !e.h) continue;
+      const sp = RS.cells(M, T, s, 0, rev);
+      if (!sp.cells.length) continue;
+      const f = document.createElement('figure'), c = document.createElement('canvas'), sc = e.w > 8 ? 1 : 2;
+      c.width = e.w * 8 * sc; c.height = e.h * 8 * sc; paint(c.getContext('2d'), sp, 0, 0, sc);
+      const g = group(s), name = g ? g[2] : 'Others';
+      if (name !== last) { const lab = document.createElement('div'); lab.className = 'rt-lab'; lab.textContent = name; sheet.append(lab); last = name; }
+      f.append(c, document.createTextNode(hex(s))); sheet.append(f); k++;
+    }
+    document.getElementById('ge-cap').textContent = `The engine's other ${k} pictures, from its sprite table at $BC67, numbered as the table numbers them. They stay the same in every level.`;
+  }
+  // the loading picture: 6,144 bytes of pixels and 768 of colours, as the screen holds them
+  const pic = Uint8Array.from(atob(JSON.parse(document.getElementById('gl-data').textContent)), ch => ch.charCodeAt(0));
+  const ram = new Uint8Array(0x10000); ram.set(pic, 0x4000);
+  Spectrum.paintScreen(document.getElementById('gl-pic'), ram, { borderColour: 0, border: 16 });
+  const go = d => { pick.selectedIndex = (pick.selectedIndex + d + 8) % 8; level(); };
+  document.getElementById('gr-prev').addEventListener('click', () => go(-1));
+  document.getElementById('gr-next').addEventListener('click', () => go(1));
+  pick.addEventListener('change', level);
+  level().catch(e => { document.getElementById('gr-cap').textContent = 'The pictures could not be drawn: ' + e.message; });
+  engine().catch(e => { document.getElementById('ge-cap').textContent = 'The pictures could not be drawn: ' + e.message; });
+})();
+// end of graphics page
+</script>

@@ -1,0 +1,514 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.cv-tab{border-collapse:collapse;font-size:15px;width:100%}
+.cv-tab th,.cv-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.cv-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.cv-tab td.n{font-family:var(--fm);font-size:14px;white-space:nowrap}
+.cv-tab td:first-child{color:var(--ink-soft)}
+.cv-wrap{overflow-x:auto;margin:0 0 18px}
+.cv-race{display:grid;gap:14px}
+.cv-row{display:grid;gap:6px}
+.cv-row .who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.cv-row .who b{color:var(--ink);font-family:var(--fb);font-size:15px}
+.cv-row canvas{display:block;background:#000;border-radius:4px;image-rendering:pixelated;max-width:100%}
+.cv-bar{height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden}
+.cv-bar i{display:block;height:100%;width:0;background:var(--ink-soft)}
+.cv-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--ink-soft)}
+.cv-chart{position:relative;margin-top:6px}
+.cv-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.cv-chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-family:var(--fm);font-size:12px;padding:4px 8px;border-radius:4px;white-space:nowrap;opacity:0;transform:translate(-50%,-120%)}
+.cv-code{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:0 0 18px}
+.cv-code figure{margin:0;min-width:0}
+.cv-code figcaption{font-size:14px;color:var(--ink-mute);margin:0 0 6px}
+.cv-code pre{margin:0;padding:12px 14px;background:#25272c;color:#e9e7e1;border-radius:8px;font-family:var(--fm);font-size:12.5px;line-height:1.55;overflow-x:auto}
+.cv-code pre .ad{color:#9aa0aa}
+.cv-code pre .c{color:#c9b98a}
+.cv-code pre .gap{color:#9aa0aa;font-style:italic}
+.cv-code pre a{color:#9cc4f0}
+.cv-maps{display:grid;grid-template-columns:1fr;gap:22px}
+.cv-maps .lab{font-size:15px;font-weight:700;margin:0 0 6px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Bob Pape's Spectrum R-Type and Manfred Trenz's Commodore 64 R-Type came out in the same year, from the same arcade game. Set side by side, their listings answer every question of a scrolling shooter in opposite ways, and the two games play differently because of it.</p>
+</header>
+<main class="wrap">
+
+<section id="race" data-part="engine">
+  <p class="fig">01 · The scroll, timed</p>
+  <h2 class="t">The Commodore 64 scrolls through level 1 in 129 seconds, and the Spectrum takes about 222</h2>
+  <p>Both versions draw level 1 from a map of about the same length, and both stop the scenery when the boss arrives. From the first screen to that stop, the Spectrum's scenery moves 2,937 pixels and the Commodore 64's moves 3,232. The strips below move each machine's map at the pace of its own game.</p>
+  <div class="plate">
+    <div class="cv-race" id="cv-race">
+      <div class="cv-row">
+        <div class="who"><b>Spectrum</b><span id="cv-zx-read">0:00.0</span></div>
+        <canvas id="cv-zx" width="240" height="160" role="img" aria-label="Level 1 of the Spectrum version, the scenery moving at the game's own pace"></canvas>
+        <div class="cv-bar"><i id="cv-zx-bar"></i></div>
+      </div>
+      <div class="cv-row">
+        <div class="who"><b>Commodore 64</b><span id="cv-c64-read">0:00.0</span></div>
+        <canvas id="cv-c64" width="304" height="152" role="img" aria-label="Stage 1 of the Commodore 64 version, the scenery moving at the game's own pace"></canvas>
+        <div class="cv-bar"><i id="cv-c64-bar"></i></div>
+      </div>
+      <div class="cv-ctl">
+        <button type="button" id="cv-go">▶ Start</button>
+        <button type="button" id="cv-again">Start again</button>
+        <span>Speed</span>
+        <button type="button" data-speed="1" aria-pressed="false">×1</button>
+        <button type="button" data-speed="4" aria-pressed="true">×4</button>
+        <button type="button" data-speed="16" aria-pressed="false">×16</button>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Level 1 of the Spectrum version, drawn from the bytes of its level file, above stage 1 of the Commodore 64 version, from the map on <a href="../../c64/r-type/levels.html#stage-1">its Maps tab</a>. Each strip shows the play area at the same scale, without the aliens. The Commodore 64's strip moves a pixel every second frame. Each step of the Spectrum's strip takes as many frames as the same step took in one flight through the level without a death.</p>
+  <p>On the Commodore 64 the scroll is part of the raster interrupt. The video chip raises this interrupt when it reaches a set line of the screen, in every frame, fifty times a second. The routine <a href="../../c64/r-type/source-game.html#scroll_side"><code>scroll_side</code></a> moves the screen one pixel every second frame, whatever else is going on. The scroll of stage 1 therefore takes 6,464 frames, or 129 seconds, in every game.</p>
+  <p>On the Spectrum the scenery moves one pixel each time round the main loop (<code>main_loop</code>). The loop moves the ship, the shots and the aliens, draws them and scrolls the scenery. Then it waits until the interrupt has counted three frames since the loop began. When the screen is busy the loop takes longer than three frames, and the scroll slows down with it. In the flight shown, the 2,937 steps took 11,105 frames, which is 222 seconds and an average of 3.78 frames a step. In five flights the same scroll took between 219 and 227 seconds.</p>
+  <div class="plate">
+    <div class="cv-chart" id="cv-chart"><div class="tip" id="cv-tip"></div></div>
+  </div>
+  <p class="cap">The Spectrum's frames for each pixel of scroll in the same flight, averaged over each column of the map (32 pixels). The dashed lines mark the Spectrum's wait of three frames and the Commodore 64's two frames a pixel.</p>
+  <div class="cv-wrap"><table class="cv-tab" style="max-width:420px">
+    <tr><th>Frames that a step took</th><th>Steps on the Spectrum</th></tr>
+    <tr><td>1 or 2</td><td class="n">36</td></tr>
+    <tr><td>3</td><td class="n">1,287</td></tr>
+    <tr><td>4</td><td class="n">1,076</td></tr>
+    <tr><td>5</td><td class="n">414</td></tr>
+    <tr><td>6</td><td class="n">92</td></tr>
+    <tr><td>7 to 10</td><td class="n">32</td></tr>
+  </table></div>
+  <p>A step can take fewer than three frames when the loop before it ran late. The loop counts its three frames from its own start, and the scroll comes near the end of its work, so the gap between two scroll steps varies a little either side of the time the loop takes.</p>
+</section>
+
+<section id="glance" data-part="engine">
+  <p class="fig">02 · At a glance</p>
+  <h2 class="t">The two versions, part by part</h2>
+  <p>Numbers that start with $ are memory addresses, written in hexadecimal. A name or an address in a dark box opens that place in the listing: the Spectrum's on this site's <a href="source.html">Source code</a> tab, the Commodore 64's on the <a href="../../c64/r-type/index.html">Commodore 64 game's pages</a>.</p>
+  <div class="cv-wrap"><table class="cv-tab">
+    <tr><th></th><th>Spectrum</th><th>Commodore 64</th></tr>
+    <tr><td>Written by</td><td>Bob Pape, with graphics by Mark A. Jones and sound by Rob Hylands</td><td>Manfred Trenz, with graphics by Andreas Escher and Trenz, and music and sound by Ramiro Vaca and Chris Hülsbeck</td></tr>
+    <tr><td>Play area</td><td>30 by 20 characters</td><td>38 by 19 characters</td></tr>
+    <tr><td><a href="#memory">Loading</a></td><td>The engine, then one file for each level</td><td>The resident code, then three files for each stage, and a ninth load for the ending</td></tr>
+    <tr><td><a href="#scroll">Scroll</a></td><td>Every byte of scenery shifted one pixel, once each time round the main loop</td><td>The video chip's fine scroll, one pixel every second frame</td></tr>
+    <tr><td><a href="#maps">Map</a></td><td>Tiles, built a column at a time during play</td><td>Overlapping blocks, built into a whole map before the stage</td></tr>
+    <tr><td><a href="#sprites">Ship and aliens</a></td><td>Pictures made of character cells, moved a character at a time, about 13 times a second</td><td>Hardware sprites, moved by the pixel 50 times a second; five sprites serve 15 enemies</td></tr>
+    <tr><td><a href="#hits">Collisions</a></td><td>A byte for each character of the playfield says what is there</td><td>Positions compared every frame, and screen cells read for shots and scenery</td></tr>
+    <tr><td><a href="#attack">Attack list</a></td><td>Five bytes for each alien</td><td>Two bytes for each enemy</td></tr>
+    <tr><td><a href="#bosses">Bosses</a></td><td>Aliens of the level, some of them drawn as scenery</td><td>Up to 35 sprites; stages 3, 6 and 7 have none</td></tr>
+    <tr><td><a href="#pickups">Speed-up</a></td><td>A flash and 600 points</td><td>The ship one step faster, up to speed 5</td></tr>
+    <tr><td><a href="#lives">Lives</a></td><td>Five, an extra one at 50,000 and every 100,000, and five continues</td><td>Three, and an extra one every 100,000</td></tr>
+    <tr><td><a href="#random">Random numbers</a></td><td>Bytes of the ROM, read in turn</td><td>A timer of the input and output chip</td></tr>
+    <tr><td><a href="#sound">Sound</a></td><td>Three channels taking turns on the speaker; only effects during play</td><td>The sound chip, with the stage's own music during play</td></tr>
+    <tr><td><a href="#ending">Ending</a></td><td>A message flown in as an alien by level 8</td><td>A ninth file loaded from the tape</td></tr>
+  </table></div>
+  <p>The Commodore 64 version on this site is the first tape version, copied to disk by a cracking group. The crackers replaced its tape loader and added a key that wins a stage, so its loader cannot be set against Pape's.</p>
+</section>
+
+<section id="memory" data-part="engine">
+  <p class="fig">03 · Memory</p>
+  <h2 class="t">The Spectrum loads each level into the same 13,262 bytes, and the Commodore 64 loads three files for each stage</h2>
+  <div class="plate"><div class="cv-maps">
+    <div><p class="lab">Spectrum, 48K of memory, with the engine in place</p><div id="cv-map-zx"></div></div>
+    <div><p class="lab">Commodore 64, 64K of memory, with the resident code in place</p><div id="cv-map-c64"></div></div>
+  </div></div>
+  <p class="cap">Each map runs from the lowest address on the left to the highest on the right, a column for every 128 bytes. The parts marked "varies with the part loaded" hold a level of the Spectrum game or a stage of the Commodore 64 game. On the Spectrum's map the level's 13,262 bytes show as two kinds: 6,912 bytes in the middle hold the technical specification picture until the first level loads over it, and the other 6,316 vary with the level. Point at a map for the address, and click to open the listing there.</p>
+  <p>The Spectrum's engine stays in memory from the start of the game: the code of play, the ship, the Force, the shots, the explosions, the font and the sound. Each level is one file on side 2 of the tape, loaded by <code>load_level</code> over the same 13,262 bytes from <code>$C4AE</code> to <code>$F87B</code>. A level file holds the level's sprites, tiles, map, attack table, alien types and paths, and the level's own routines. Level 1 is the longest, at 13,228 bytes.</p>
+  <p>The Commodore 64's resident code runs from <code data-nolink>$0800</code> to <code data-nolink>$62FF</code>. Each stage then loads three files. The first, at <code data-nolink>$6370</code>, holds a copy of the music driver, the stage's music, its boss, its enemy types and its attack script. The second, at <code data-nolink>$86AC</code>, holds the stage's characters, their colours, the blocks the map is built from and the stage's own routine for each frame. The third, at <code data-nolink>$E000</code>, holds the shapes of the stage's sprites. Every stage carries its own copy of the music driver, 2,512 bytes long. After stage 8 a ninth file holds the ending.</p>
+  <p>Both games keep the code that every level shares in memory and bring the rest with each level. The Commodore 64's resident part holds 20,212 bytes of code, the crackers' loader among them, and the Spectrum's engine holds 11,292.</p>
+</section>
+
+<section id="scroll" data-part="engine">
+  <p class="fig">04 · The scroll</p>
+  <h2 class="t">To scroll one pixel, the Spectrum shifts every byte of scenery and the Commodore 64 changes one register</h2>
+  <div class="cv-code">
+    <figure><figcaption>Spectrum, <code>update_screen</code>: rotating a run of scenery one pixel left</figcaption>
+<pre data-game="spectrum" data-part="engine"><span class="ad">$88E6</span>  ld   bc,$8974  <span class="c">; after the eighth line</span>
+<span class="ad">$88E9</span>  push bc
+<span class="ad">$88EA</span>  push hl        <span class="c">; the run's right-hand end</span>
+<span class="ad">$88EB</span>  ld   b,$01
+<span class="ad">$88ED</span>  dec  e         <span class="c">; one character to the left</span>
+<span class="ad">$88EE</span>  ld   a,e
+<span class="ad">$88EF</span>  and  $1F
+<span class="ad">$88F1</span>  jp   z,$88FB   <span class="c">; the screen's left edge</span>
+<span class="ad">$88F4</span>  inc  b
+<span class="ad">$88F5</span>  ld   a,(de)    <span class="c">; the character map there</span>
+<span class="ad">$88F6</span>  cp   $DC
+<span class="ad">$88F8</span>  jp   nc,$88ED  <span class="c">; scenery ($DC up): go on</span>
+<span class="ad">$88FB</span>  ld   a,b       <span class="c">; b characters to rotate</span>
+<span class="ad">$88FC</span>  xor  $1F
+<span class="ad">$88FE</span>  ld   l,a
+<span class="ad">$88FF</span>  add  a,a
+<span class="ad">$8900</span>  add  a,l       <span class="c">; 3 bytes a character</span>
+<span class="ad">$8901</span>  ld   l,a
+<span class="ad">$8902</span>  ld   h,$00
+<span class="ad">$8904</span>  ld   bc,$8914  <span class="c">; the chain of rotates</span>
+<span class="ad">$8907</span>  add  hl,bc     <span class="c">; where to enter it</span>
+<span class="ad">$8908</span>  pop  bc
+<span class="ad">$8909</span>  push hl        <span class="c">; the entry, once for each line</span>
+<span class="ad">$890A</span>  push hl
+<span class="ad">$890B</span>  push hl
+<span class="ad">$890C</span>  push hl
+<span class="ad">$890D</span>  push hl
+<span class="ad">$890E</span>  push hl
+<span class="ad">$890F</span>  push hl
+<span class="ad">$8910</span>  push hl        <span class="c">; the eighth</span>
+<span class="ad">$8911</span>  ld   h,b
+<span class="ad">$8912</span>  ld   l,c
+<span class="ad">$8913</span>  ret            <span class="c">; into the chain</span>
+<span class="ad">$8914</span>  rl   (hl)      <span class="c">; one byte a pixel left,</span>
+<span class="ad">$8916</span>  dec  l         <span class="c">; its top bit into the next</span>
+<span class="gap">        … 29 more rl (hl) and dec l …</span>
+<span class="ad">$896E</span>  rl   (hl)
+<span class="ad">$8970</span>  inc  h         <span class="c">; the next line down</span>
+<span class="ad">$8971</span>  ld   l,c
+<span class="ad">$8972</span>  and  a
+<span class="ad">$8973</span>  ret            <span class="c">; into the chain again</span>
+<span class="ad">$8974</span>  ld   h,b
+<span class="ad">$8975</span>  ld   l,e
+<span class="ad">$8976</span>  jp   $8869     <span class="c">; on along the row</span></pre></figure>
+    <figure><figcaption>Commodore 64, <a href="../../c64/r-type/source-game.html#scroll_side"><code>scroll_side</code></a>: one pixel every second frame, and a character every eighth pixel</figcaption>
+<pre data-game="c64" data-part="game"><span class="ad">$34FB</span>  dec  $36A8     <span class="c">; frames to the next pixel</span>
+<span class="ad">$34FE</span>  beq  $3503
+<span class="ad">$3500</span>  jmp  $0DCA     <span class="c">; not yet: on with the interrupt</span>
+<span class="ad">$3503</span>  lda  #$02
+<span class="ad">$3505</span>  sta  $36A8     <span class="c">; the next pixel in two frames</span>
+<span class="ad">$3508</span>  dec  $020C     <span class="c">; the fine scroll, one pixel left</span>
+<span class="ad">$350B</span>  bpl  $3500     <span class="c">; still inside the character</span>
+<span class="ad">$350D</span>  lda  $020C
+<span class="ad">$3510</span>  and  #$07
+<span class="ad">$3512</span>  sta  $020C     <span class="c">; back to 7</span>
+<span class="ad">$3515</span>  cli            <span class="c">; let the other interrupts in</span>
+<span class="ad">$3516</span>  inc  $0225     <span class="c">; the screen is moving</span>
+<span class="ad">$3519</span>  ldx  #$D9      <span class="c">; 39 characters, $D9 up to $FF</span>
+<span class="ad">$351B</span>  lda  $CB28,x   <span class="c">; a character of the top row</span>
+<span class="ad">$351E</span>  sta  $CB27,x   <span class="c">; one place to the left</span>
+<span class="ad">$3521</span>  lda  $D728,x   <span class="c">; and its colour</span>
+<span class="ad">$3524</span>  sta  $D727,x
+<span class="ad">$3527</span>  inx
+<span class="ad">$3528</span>  bne  $351B
+<span class="gap">        … the same for the other 18 rows …</span></pre></figure>
+  </div>
+  <p>The Spectrum's screen is a plain block of memory, and to move a picture the program has to move its bytes. <code>update_screen</code> goes along each row of the playfield from the right, reading the character map, which holds a byte for each character of the playfield. Where it finds a run of scenery, it rotates every byte of the run one pixel to the left, on each of the character's eight lines. The rotate instruction, <code data-nolink>RL (HL)</code>, carries the pixel that falls off the left of one byte into the right of the next. The code works out where to enter a chain of 31 rotates so that exactly the run's length is rotated, puts that address on the stack eight times and returns into the chain. Each pass through the chain ends by moving down a line and returning into the chain again, so the eight lines take one jump each and no loop counter. A screen filled with scenery would take 4,800 rotates for one pixel.</p>
+  <p>The Commodore 64's video chip has a register that sets where the picture sits within a character, from 0 to 7 pixels. <a href="../../c64/r-type/source-game.html#scroll_side"><code>scroll_side</code></a> lowers that value by one every second frame, and the whole picture moves a pixel to the left with no bytes copied. Only when the value passes 0 does the program move the characters: the 19 rows of the play area, 39 characters each, shift one place to the left in the screen and in the colour memory, and the new column comes in at the right from the map. Before the copy, the routine lets the other raster interrupts in again, so the ones further down the screen still run while it copies.</p>
+  <p>Pape printed his scroll routine, which he called SCROLL, in his book in 2013. It matches <code>update_screen</code> instruction for instruction, with one difference: the book pushes the entry seven times, and the game pushes it eight (<a href="index.html#scroll">Overview</a>).</p>
+</section>
+
+<section id="maps" data-part="level-1">
+  <p class="fig">05 · The maps</p>
+  <h2 class="t">The Spectrum builds its map a column at a time during play, and the Commodore 64 builds it all before the stage starts</h2>
+  <div class="cv-wrap"><table class="cv-tab">
+    <tr><th></th><th>Spectrum, level 1</th><th>Commodore 64, stage 1</th></tr>
+    <tr><td>The map as stored</td><td>107 columns of 5 bytes, 535 bytes (<code>l1_map</code>)</td><td>A list of 98 entries that place 20 blocks, 311 bytes (<a href="../../c64/r-type/source-level-1.html#block_list"><code>block_list</code></a>), and the blocks, 912 bytes (<a href="../../c64/r-type/source-level-1.html#map_blocks"><code>map_blocks</code></a>)</td></tr>
+    <tr><td>What it is drawn with</td><td>22 tiles of 4 by 4 characters, each character with its own pixels and colour, 3,168 bytes (<code>l1_tiles</code>)</td><td>192 characters of the stage's own, 1,536 bytes (<a href="../../c64/r-type/source-level-1.html#stage_chars"><code>stage_chars</code></a>), with a colour for each</td></tr>
+    <tr><td>When it is built</td><td>During play: the next column comes in over five steps of the scroll</td><td>Before the stage: a whole map, 444 columns by 19 rows, from <code data-nolink>$9A00</code> (<a href="../../c64/r-type/source-game.html#build_map"><code>build_map</code></a>)</td></tr>
+    <tr><td>The ceiling and the floor</td><td>53 of the 107 tiles along the top are drawn upside down</td><td>The lower half of the screen uses a copy of the characters stored upside down</td></tr>
+  </table></div>
+  <p>A column of the Spectrum's map is five bytes, one for each of its five tiles, top to bottom. The low six bits of a byte choose the tile, and the top two choose how to draw it: as stored, mirrored, upside down, or both (<span data-part="engine"><code>tile_column</code>, <code>tile_column_mirrored</code>, <code>tile_column_flipped</code> and <code>tile_column_rotated</code></span>). The engine draws the picture of one column at a time, while the column before it scrolls on. On the first of every eight steps of the scroll it starts a new column (<span data-part="engine"><code>new_column</code></span>), and on five of the next steps it builds one tile of it each (<span data-part="engine"><code>build_tile</code></span>), so that the work is spread over the steps of the scroll.</p>
+  <p>The Commodore 64 lays out the whole of a stage before it begins. <a href="../../c64/r-type/source-game.html#build_map"><code>build_map</code></a> reads the stage's list, in which each entry names a block and its place and can repeat it across and down, and copies the blocks into a map with rows 512 bytes apart. A block can leave a cell empty, and then the cell keeps whatever an earlier block put there, so blocks overlap. During play the scroll only copies the next column of that map onto the screen.</p>
+  <p>Level 1's space station has a ceiling and a floor of the same machinery, and each version avoids storing it twice. The Spectrum stores the floor's tiles and draws the ceiling with the same tiles upside down. The Commodore 64 stores the ceiling's characters and, at a raster interrupt partway down the play area, switches to a second character set that holds them upside down (<a href="../../c64/r-type/source-level-1.html#stage1_chars_flipped"><code>stage1_chars_flipped</code></a>).</p>
+</section>
+
+<section id="sprites" data-part="engine">
+  <p class="fig">06 · Moving things</p>
+  <h2 class="t">Every Spectrum alien moves a whole character at a time, and every Commodore 64 enemy is a hardware sprite</h2>
+  <p>The Spectrum has no sprites, so everything that moves is drawn by the program. Pape made every moving thing a picture of whole character cells, each cell a colour byte and eight bytes of pixels. The drawing routines, such as <code>draw_sprite</code>, put the cells into a second screen in memory at <code>$6000</code> and mark each one in the character map, and <code>update_screen</code> copies the marked cells to the screen. An alien's path is a list of steps, and each step moves it one character, eight pixels. The ship moves a character a step too. Only the scenery moves by the pixel. The game keeps 28 records for aliens (<code>alien_records</code>): the attack table fills the first 24, and the bosses use the other four for their parts.</p>
+  <p>The Commodore 64's video chip draws eight sprites, pictures 24 pixels wide and 21 high, over the screen wherever the program places them. Trenz gives sprite 0 to the Force and sprites 1 and 2 to the ship, which carries its bits drawn into its own sprite shapes (<a href="../../c64/r-type/source-game.html#draw_bits"><code>draw_bits</code></a>). Sprites 3 to 7 are the enemies. Once the chip has drawn a sprite, the program can move it further down the screen and the chip draws it again. Raster interrupts down the screen do this twice in every frame (<a href="../../c64/r-type/source-game.html#irq_band1_y"><code>irq_band1_y</code></a>), so the five sprites show fifteen enemies, five in each of three bands. The enemies move by the pixel, every frame.</p>
+  <p>The two versions agree on one thing. The player's shots, the beam, the lasers and the enemies' bullets are characters on the Commodore 64 too, drawn into the screen and moved a character at a time (<a href="../../c64/r-type/source-game.html#update_objects"><code>update_objects</code></a>).</p>
+</section>
+
+<section id="hits" data-part="engine">
+  <p class="fig">07 · Collisions</p>
+  <h2 class="t">The Spectrum finds hits while it draws, and the Commodore 64 compares positions</h2>
+  <p>On the Spectrum the character map at <code>$7E00</code> answers every question of collision. Its byte for each character says what is there: 0 for nothing, 1 to 5 for the ship, <code data-nolink>$80</code> and up for an alien by its record, <code data-nolink>$FA</code> for an egg and <code data-nolink>$FF</code> for scenery. A shot, the Force or the beam is drawn by a routine that notes every filled cell it covers (<code>draw_noting_plain</code>), and <code>hits_and_scores</code> then takes a hit point from each alien noted. The ship is drawn the same way: anything under it, or scenery just ahead of its nose, destroys it (<code>ship</code>). A hit is a matter of sharing a character cell.</p>
+  <p>The Commodore 64 tests every enemy once a frame, from the interrupt (<a href="../../c64/r-type/source-game.html#check_hits"><code>check_hits</code></a>). It compares the enemy's position with the Force's, the bits' and the ship's, and an enemy whose position falls inside a box around one of them is hit. The box is the same size for every enemy, small or large. For the shots, the routine turns the enemy's position into a place on the screen and reads the characters there: a shot is a character from <code data-nolink>$CC</code> up. For the scenery, the ship's routine reads the two characters at the ship's place and looks each up in the stage's table of characters (<a href="../../c64/r-type/source-level-1.html#char_flags"><code>char_flags</code></a>). Any character with a flag destroys the ship (<a href="../../c64/r-type/source-game.html#player_frame"><code>player_frame</code></a>).</p>
+</section>
+
+<section id="attack" data-part="engine">
+  <p class="fig">08 · The attack lists</p>
+  <h2 class="t">An alien's entry in the attack list is five bytes on the Spectrum and two on the Commodore 64</h2>
+  <p>Each level of the Spectrum game has a table of the aliens to send, in the order that the scroll reaches them (<code>attack_table</code>). An entry is five bytes: the map column, the character in it and the pixel at which the alien comes on, then its type and its place on the screen. An entry can also hold a command instead, to stop or start the scroll, end the level or set how many bullets may be out. An alien type lists paths, and a path lists steps, each a picture and a move of one character (<a href="how-it-works.html#aliens">How it works</a>). The level's own routines add what a path cannot do, such as a gun that turns to face the ship.</p>
+  <p>The Commodore 64's attack script gives each enemy two bytes: the column of the scroll at which it comes, and its type (<a href="../../c64/r-type/source-game.html#attack_script"><code>attack_script</code></a>). The column byte holds only the low eight bits of the column, so the script relies on its order once the scroll passes column 255. Everything else comes from the stage's tables of types: where the enemy starts, its colour, its hit points, and three programs for it to run, one for moving across, one for moving up and down, and one for its animation (<a href="../../c64/r-type/source-game.html#move_enemies"><code>move_enemies</code></a>). A step of a program moves by a fixed amount, wanders at random, heads for the ship or follows a table. A type can also start at a random place, taken from a timer.</p>
+  <div class="cv-wrap"><table class="cv-tab" style="max-width:640px">
+    <tr><th>Level</th><th>Aliens in the Spectrum's attack table</th><th>Entries in the Commodore 64's attack script</th></tr>
+    <tr><td>1</td><td class="n">227</td><td class="n">137</td></tr>
+    <tr><td>2</td><td class="n">248</td><td class="n">240</td></tr>
+    <tr><td>3</td><td class="n">50</td><td class="n">55</td></tr>
+    <tr><td>4</td><td class="n">203</td><td class="n">152</td></tr>
+    <tr><td>5</td><td class="n">207</td><td class="n">187</td></tr>
+    <tr><td>6</td><td class="n">112</td><td class="n">292</td></tr>
+    <tr><td>7</td><td class="n">213</td><td class="n">503</td></tr>
+    <tr><td>8</td><td class="n">33</td><td class="n">199</td></tr>
+  </table></div>
+  <p class="cap">The Spectrum's counts are the aliens each table sends from the start of the level to its end, and the Commodore 64's are the entries in each stage's script, the boss's entry among them (<a href="../../c64/r-type/source-level-1.html#stage_script"><code>stage_script</code></a> in each stage's listing). On the Commodore 64, stages 6 and 7 send their last waves round again after the scroll stops, and on the Spectrum, level 8's boss sends aliens of its own.</p>
+</section>
+
+<section id="bosses" data-part="engine">
+  <p class="fig">09 · Bosses</p>
+  <h2 class="t">A Spectrum boss is built from aliens and scenery, and a Commodore 64 boss from up to 35 sprites</h2>
+  <p>A Spectrum boss is a group of the level's aliens with pictures far larger than the rest: level 1's boss is 14 characters wide and 18 high (<span data-part="level-1"><code>l1_sprite_08</code></span>). Its parts are separate aliens, moved by the level's own routines. Some parts are drawn straight onto the screen and marked in the character map as scenery, with values from <code data-nolink>$DC</code> up, so the scroll carries them along with the rest of the scenery (<span data-part="level-1"><code>l1_move_6</code></span>). When the boss is destroyed, <code>boss_killed</code> ends the level, or the level's routine moves the map and the attack table on.</p>
+  <p>A Commodore 64 boss replaces the three bands of enemies with raster interrupts of its own, which reuse sprites 3 to 7 on up to seven rows, 35 sprites in all (<a href="../../c64/r-type/source-game.html#start_boss"><code>start_boss</code></a>, <a href="../../c64/r-type/source-game.html#boss_irq_row"><code>boss_irq_row</code></a>). Each stage describes its boss in a record at the same address, <a href="../../c64/r-type/source-level-1.html#boss_record"><code>boss_record</code></a>: its rows, its shapes and colours, its own routine, its weak row and its hit points. Stages 3, 6 and 7 have no boss. Stage 3 is the battleship itself, a map 130 bytes wide that the screen moves over in all four directions (<a href="../../c64/r-type/source-game.html#scroll_battleship"><code>scroll_battleship</code></a>). Stages 6 and 7 end when their last waves are gone (<a href="../../c64/r-type/gameplay.html#bosses">the Commodore 64's Gameplay tab</a>).</p>
+</section>
+
+<section id="pickups" data-part="engine">
+  <p class="fig">10 · Power-ups</p>
+  <h2 class="t">The speed-up power-up speeds up the ship only on the Commodore 64</h2>
+  <p>On both machines every power-up scores 400 points, and its kind decides the rest (<code>collect</code> on the Spectrum, <a href="../../c64/r-type/source-game.html#collect"><code>collect</code></a> on the Commodore 64). On the Spectrum the speed-up flashes the ship and scores 600 more, and the ship goes on moving one character a step (<a href="discoveries.html#speed">Discoveries</a>). On the Commodore 64 the speed-up raises the ship's speed by one, up to five.</p>
+  <div class="cv-wrap"><table class="cv-tab">
+    <tr><th>Power-up</th><th>Spectrum</th><th>Commodore 64</th></tr>
+    <tr><td>Laser</td><td>Three kinds, each from its own carrier: the reflecting laser, the ring laser and the counter-air laser; each raises the Force a level, up to 3</td><td>A crystal in one of three colours: red the wave, blue the reflecting lasers and yellow the crawling lasers; each raises the Force a level, up to 4</td></tr>
+    <tr><td>Bits</td><td>Two, above and below the ship</td><td>Two, above and below the ship</td></tr>
+    <tr><td>Missiles</td><td>Homing missiles, two at a time</td><td>Homing missiles</td></tr>
+    <tr><td>Speed-up</td><td>A flash and 600 points</td><td>One step faster, up to five</td></tr>
+  </table></div>
+  <p class="cap">Sources: <code>collect</code> and the levels' after-routines on the Spectrum; <a href="../../c64/r-type/source-game.html#collect"><code>collect</code></a> and <a href="../../c64/r-type/source-game.html#weapon_lo"><code>weapon_lo</code></a> on the Commodore 64.</p>
+</section>
+
+<section id="lives" data-part="engine">
+  <p class="fig">11 · Lives</p>
+  <h2 class="t">The Spectrum gives five lives and five continues, and the Commodore 64 gives three lives</h2>
+  <div class="cv-wrap"><table class="cv-tab">
+    <tr><th></th><th>Spectrum</th><th>Commodore 64</th></tr>
+    <tr><td>Lives at the start</td><td>5 (<code>new_game_setup</code>)</td><td>3 (<a href="../../c64/r-type/source-game.html#lives"><code>lives</code></a>)</td></tr>
+    <tr><td>Extra lives</td><td>At 50,000 points, then every 100,000 (<code>check_extra_life</code>)</td><td>Every 100,000 points (<a href="../../c64/r-type/source-game.html#add_score"><code>add_score</code></a>)</td></tr>
+    <tr><td>Continues</td><td>Five, each taken with fire while a count runs from 9 to 0, on the same level with a new score (<code>continue_game</code>)</td><td>None: the game ends and asks for the tape to be rewound (<a href="../../c64/r-type/source-game.html#game_over"><code>game_over</code></a>)</td></tr>
+    <tr><td>Where a life starts again</td><td>The last of the level's restart points that the ship has passed, up to three, the first of them the level's start (<code>checkpoints</code>)</td><td>The start of the stage, or a point partway through it (<a href="../../c64/r-type/source-game.html#restart_point"><code>restart_point</code></a>)</td></tr>
+    <tr><td>Players</td><td>One</td><td>One; the code for two players is there, but the title screen never starts it (<a href="../../c64/r-type/discoveries.html#two-players">its Discoveries tab</a>)</td></tr>
+  </table></div>
+</section>
+
+<section id="random" data-part="engine">
+  <p class="fig">12 · Random numbers</p>
+  <h2 class="t">The Spectrum takes its random numbers from the ROM, and the Commodore 64 from a timer</h2>
+  <p>The Spectrum game has no random number generator. <code>random_byte</code> returns the low five bits of the next byte along memory from a pointer, which starts at address 0, so its numbers are the bytes of the Spectrum's ROM, in order. The pointer goes back to 0 when a life is lost and whenever a boss is destroyed. The stars and some of the levels' aliens read the Z80's refresh register instead, a count the processor keeps by itself, which changes with every instruction the game runs (<a href="how-it-works.html#random">How it works</a>).</p>
+  <p>The Commodore 64 reads a timer in one of its input and output chips, which counts down all the time. The value depends on the moment it is read, so it changes from game to game. The timer decides how long an enemy waits before it fires again (<a href="../../c64/r-type/source-game.html#enemy_fire"><code>enemy_fire</code></a>), where some enemies start (<a href="../../c64/r-type/source-game.html#attack_script"><code>attack_script</code></a>) and how a loose Force drifts (<a href="../../c64/r-type/source-game.html#force_wander"><code>force_wander</code></a>).</p>
+</section>
+
+<section id="sound" data-part="engine">
+  <p class="fig">13 · Sound</p>
+  <h2 class="t">The Commodore 64 plays music during play, and the Spectrum plays only sound effects</h2>
+  <p>The Spectrum's speaker is one bit, which the program moves in and out. The game plays three channels on it by taking turns: the interrupt runs one channel in each frame, so each channel gets every third frame (<code>irq_slots</code>, <code>beeper</code>). While the ship flies, the channels play only effects, started by <code>play_effect</code>. The tunes play at the start of a game, at the end of a level, at the offer of a continue, at the end of the game and after level 8 (<a href="how-it-works.html#music">How it works</a>).</p>
+  <p>The Commodore 64's sound chip plays three voices by itself, and the program only sets them up. Every stage file starts with the same five entries into its own copy of the music driver, and the driver runs once a frame from the raster interrupt (<a href="../../c64/r-type/source-level-1.html#music_play"><code>music_play</code></a>). A new life starts the stage's music, and a sound effect takes a voice from the music while it plays (<a href="../../c64/r-type/source-game.html#play_sound"><code>play_sound</code></a>, <a href="../../c64/r-type/music.html">the Commodore 64's Music tab</a>).</p>
+</section>
+
+<section id="ending" data-part="level-8">
+  <p class="fig">14 · The ending</p>
+  <h2 class="t">The ending is an alien on the Spectrum and a ninth load on the Commodore 64</h2>
+  <p>On the Spectrum, destroying level 8's boss turns the level's number into 9, and level 8's attack table goes on. At map column 67 it sends an alien whose only picture is the end message, 24 characters wide and 21 high, the largest picture in the game. Then level 1 loads again (<a href="discoveries.html#ending">Discoveries</a>).</p>
+  <p>On the Commodore 64, after stage 8 the loader fetches one more file and runs it (<a href="../../c64/r-type/source-ending.html#ending_start"><code>ending_start</code></a>). The ending brings its own copy of the music driver, moved up in memory, and scrolls the story and the credits up the screen over a field of stars. A press of space then clears the whole of memory and resets the machine (<a href="../../c64/r-type/index.html#ending">its Overview</a>).</p>
+</section>
+
+<section id="pape" data-part="engine">
+  <p class="fig">15 · What Pape wrote</p>
+  <h2 class="t">Bob Pape wrote that the Commodore 64's level 5 has no boss, and its code has one</h2>
+  <p>In his book Pape compares the Commodore 64 version with the unreleased one that Dave Jolliff and Jim Smart were writing when Activision dropped it (<a href="index.html#katakis">Overview</a>):</p>
+  <blockquote>"The rotating Alien Wheel of Level One doesn't rotate, the Level Three Big Ship is missing 90% of its guns, there's no Boss Alien at the end of Level Five, the Pistons that move around Level Six look more like cabbages and so on."</blockquote>
+  <p>The boss of level 5 is in the code. Stage 5's attack script ends with the entry that starts its boss (<a href="../../c64/r-type/source-level-5.html#stage_script"><code>stage_script</code></a>), and its boss record and routine describe twenty blobs that drift together and take 211 hit points (<a href="../../c64/r-type/source-level-5.html#boss5_routine"><code>boss5_routine</code></a>). The other three claims are about how things look and move on the screen.</p>
+  <p>Pape also gives Trenz's account that the conversion took seven weeks. The credits at the end of the Commodore 64 game say six (<a href="../../c64/r-type/source-ending.html#ending_credits"><code>ending_credits</code></a>).</p>
+  <p class="cap">Sources: Bob Pape, <a href="http://www.bizzley.com/">It's Behind You</a>, the chapter "Aftermath", pages 124 and 125; the Commodore 64 listings linked above.</p>
+</section>
+</main>
+<script src="../../lib/memmap.js"></script>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* rt-tiles */
+// The level's tiles and map as the game's column builders read them (tile_column $8741 and its
+// mirrored, flipped and rotated forms): a map column is five bytes from the map's base up, one a
+// tile, bits 0-5 the tile and bits 6-7 the builder; a tile is 144 bytes stored downwards from the
+// base, four rows of four characters, each a colour byte and eight bytes of pixels.
+const RT = {
+  // the bit-reversal table at $5D00 as start_game builds it; the game's has 0 for $01 as well as
+  // $00, because the copy of the sound effects ends two bytes into it
+  reversal(asGame) {
+    const t = new Uint8Array(256);
+    for (let b = 0; b < 256; b++) { let r = 0; for (let i = 0; i < 8; i++) if (b & (1 << i)) r |= 0x80 >> i; t[b] = r; }
+    if (asGame) { t[0] = 0; t[1] = 0; }
+    return t;
+  },
+  w(M, a) { return M[a] | M[(a + 1) & 0xFFFF] << 8; },
+  tileAddress(M, t) { return (RT.w(M, 0xC4BC) - ((((t + 1) * 4) & 255) * 36)) & 0xFFFF; },
+  // the four characters, top to bottom, of column col (0-3) of the tile byte v: each { colour, lines }
+  tileColumn(M, v, col, rev) {
+    const tile = RT.tileAddress(M, v & 0x3F), mirror = !!(v & 0x40), flip = !!(v & 0x80);
+    const c = mirror !== flip ? col ^ 3 : col, out = [];
+    for (let r = 0; r < 4; r++) {
+      const lines = new Uint8Array(8);
+      let colour;
+      if (!flip) {
+        const at = (tile + c * 9 + r * 36) & 0xFFFF;
+        colour = M[at];
+        for (let k = 0; k < 8; k++) { const b = M[(at + 1 + k) & 0xFFFF]; lines[k] = mirror ? rev[b] : b; }
+      } else {
+        const at = (tile + 0x8F - c * 9 - r * 36) & 0xFFFF;
+        for (let k = 0; k < 8; k++) { const b = M[(at - k) & 0xFFFF]; lines[k] = mirror ? rev[b] : b; }
+        colour = M[(at - 8) & 0xFFFF];
+      }
+      out.push({ colour, lines });
+    }
+    return out;
+  },
+  // the map column n's five tile bytes
+  mapColumn(M, n) { const a = (RT.w(M, 0xC4BC) + n * 5) & 0xFFFF; return [0, 1, 2, 3, 4].map(k => M[(a + k) & 0xFFFF]); },
+  // one character's 8x8 pixels into RGBA at (x, y) of an image w wide; the colour's bit 7 marks
+  // background the ship cannot pass, and the screen gets the colour without it
+  PAL: [[0,0,0],[0,0,215],[215,0,0],[215,0,215],[0,215,0],[0,215,215],[215,215,0],[215,215,215],
+        [0,0,0],[0,0,255],[255,0,0],[255,0,255],[0,255,0],[0,255,255],[255,255,0],[255,255,255]],
+  putChar(img, w, x, y, ch, opts = {}) {
+    const a = ch.colour & 0x7F, br = (a >> 6) & 1, ink = RT.PAL[(a & 7) | br << 3], paper = RT.PAL[((a >> 3) & 7) | br << 3];
+    for (let k = 0; k < 8; k++) for (let i = 0; i < 8; i++) {
+      const on = (ch.lines[k] >> (7 - i)) & 1, c = on ? ink : paper, o = ((y + k) * w + x + i) * 4;
+      img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; img[o + 3] = 255;
+    }
+  },
+  // the whole map, columns from..to-1, as RGBA, 32 pixels a map column and 160 high
+  drawMap(M, from, to, rev) {
+    const w = (to - from) * 32, h = 160, img = new Uint8ClampedArray(w * h * 4);
+    for (let n = from; n < to; n++) {
+      const col = RT.mapColumn(M, n);
+      for (let t = 0; t < 5; t++) for (let c = 0; c < 4; c++) {
+        const chars = RT.tileColumn(M, col[t], c, rev);
+        for (let r = 0; r < 4; r++) RT.putChar(img, w, (n - from) * 32 + c * 8, (t * 4 + r) * 8, chars[r]);
+      }
+    }
+    return { w, h, img };
+  },
+};
+// end of rt-tiles
+
+</script>
+<script>
+/* c64 page: the scroll race, the chart and the two memory maps */
+(function () {
+  // Frames between one step of the Spectrum's scroll and the next, one character a step in base 36,
+  // from the start of level 1's play to the stop for the boss: one flight without a death
+  const STEPS = '14444446244444463354354545454545634334376456454554454544333333342333333333333344453433343233333443343434334343344433433443334344334434354334433433334334333433343343343534334344343434443433433434243454444233333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333334333334333334333433333333333333333333333333333333333343333344454533333345334443453433333333334334433334344333433533333334334334343424343434343444454534453444334333333434434343344344434433433434343334344333433443343334333434344434443453444343342334333333333434434664545433433344435453535344434434343333333433333333343333343333343334435334433433334344445555544434544343434243233433333334333333434443433433433343334332343323433424333334343334343334333443333333333333334333332433344445343344454343333432333333333333333343434433333324233333333333333333334333433333333343333443333343433333443345545443333435343333343333333443433434334343443343343433433434343343344333433443334334343444454343343565644445444434343434455564444344444343343434433434344455445665454665534434453533423333434343433333343333433333343333333333333333333333333333333333433445454444344343343434334334433434454544343344444536443423333333333333333333333333334233333342333333333333334235344535443445444343343333333443434333433333333333333343333444433333333333333333333334323333343333333433433333434343444344343534433333333333343333343343333343433334334445656684434434444344343333433535454444343434353433643433432334334333344343334443434334444344344443444443433434434343444434443534444345443444445444453544444455545344445444444544443445434444454444444544454445545454455545454654554545554545464555545555555456554554555455454645545555556554555454545554545455454545554554545645554545545454555555556665665557667a88a97779a79a776555554544444545554555564545455454556554544556555556556645554564555656655454555454445454544445454556555545444444343434443434344434343444444344443434444344434444444445444444444443445454444435453444344333333433333333433333343343334443343434443343444434343453434434443434355545554445554546433333343333333443333334543443343333433443434444453555554443343534434444444444445555546565545544544343443434334344444435555544444333343434334334343434445343445554343234334343343333323433233334334334333344343434332343334333434343444443444457655433333333333333333334333333454433433333333324333233343333333333324444443333333333433434333324333323343333233433333245444333343434343432333334353444444444333434344444444434353434344545444435443445454544745734443334433433344344566554544444543434544434334375553444454664454534454534343343534564567665466664443444344445453454444344544444434434443444333334444434344444544444444444344535454454446566456555534344444334344434434555655565655555545454354464455555544534466464434543444556645686666545546655444444544444457545444555454556855445446354545565455546645444657545454564554444745555567555556675545445765455556';
+  const d = Array.from(STEPS, c => parseInt(c, 36));
+  const cum = [0]; for (const x of d) cum.push(cum[cum.length - 1] + x);
+  const ZX = { x0: 240, w: 240, h: 160, steps: d.length, frames: cum[cum.length - 1] };
+  const C64 = { x0: 8, w: 304, h: 152, steps: 3232, frames: 6464 };
+  const $ = id => document.getElementById(id);
+  const zxStep = f => { let lo = 0, hi = d.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= f) lo = m; else hi = m - 1; } return lo; };
+  const time = f => { const s = f / 50; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
+  const zxCv = $('cv-zx'), c64Cv = $('cv-c64');
+  let zxMap = null, c64Map = null, speed = 4, frame = 0, running = false, last = 0;
+  function size() {
+    const box = $('cv-race').clientWidth, s = Math.max(1, Math.min(2, box / C64.w));
+    zxCv.style.width = Math.round(ZX.w * s) + 'px'; c64Cv.style.width = Math.round(C64.w * s) + 'px';
+  }
+  function draw() {
+    const zs = zxStep(frame), cs = Math.min(C64.steps, Math.floor(frame / 2));
+    if (zxMap) zxCv.getContext('2d').drawImage(zxMap, ZX.x0 + zs, 0, ZX.w, ZX.h, 0, 0, ZX.w, ZX.h);
+    if (c64Map) c64Cv.getContext('2d').drawImage(c64Map, C64.x0 + cs, 0, C64.w, C64.h, 0, 0, C64.w, C64.h);
+    $('cv-zx-read').textContent = (zs >= ZX.steps ? 'reached the stop at ' + time(ZX.frames) : time(Math.min(frame, ZX.frames)) + ' · ' + zs.toLocaleString() + ' of ' + ZX.steps.toLocaleString() + ' pixels');
+    $('cv-c64-read').textContent = (cs >= C64.steps ? 'reached the stop at ' + time(C64.frames) : time(Math.min(frame, C64.frames)) + ' · ' + cs.toLocaleString() + ' of ' + C64.steps.toLocaleString() + ' pixels');
+    $('cv-zx-bar').style.width = (100 * zs / ZX.steps) + '%'; $('cv-c64-bar').style.width = (100 * cs / C64.steps) + '%';
+    marker(zs);
+  }
+  function tick(t) {
+    if (!running) return;
+    frame += Math.min(0.25, (t - last) / 1000) * 50 * speed; last = t;
+    if (frame >= ZX.frames) { frame = ZX.frames; running = false; $('cv-go').textContent = '▶ Start'; }
+    draw();
+    if (running) requestAnimationFrame(tick);
+  }
+  $('cv-go').addEventListener('click', () => {
+    if (running) { running = false; $('cv-go').textContent = '▶ Start'; return; }
+    if (frame >= ZX.frames) frame = 0;
+    running = true; $('cv-go').textContent = '❚❚ Pause'; last = performance.now(); requestAnimationFrame(tick);
+  });
+  $('cv-again').addEventListener('click', () => { frame = 0; draw(); });
+  for (const b of document.querySelectorAll('[data-speed]')) b.addEventListener('click', () => {
+    speed = +b.dataset.speed;
+    for (const o of document.querySelectorAll('[data-speed]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+  });
+  size(); window.addEventListener('resize', size);
+  if (typeof Spectrum !== 'undefined') Spectrum.load('parts/level-1/listing.json').then(R => {
+    const m = RT.drawMap(R.ram, 0, 107, RT.reversal(true)), c = document.createElement('canvas');
+    c.width = m.w; c.height = m.h; c.getContext('2d').putImageData(new ImageData(m.img, m.w, m.h), 0, 0);
+    zxMap = c; draw();
+  });
+  const img = new Image();
+  img.onload = () => { c64Map = img; draw(); };
+  img.src = '../../c64/r-type/reference/maps/stage-1.png';
+
+  // The chart: frames a pixel, averaged over each map column of the Spectrum's level 1
+  const START = 488, cols = new Map();
+  d.forEach((x, i) => { const c = (START + i) >> 5; const e = cols.get(c) || [0, 0]; e[0] += x; e[1]++; cols.set(c, e); });
+  const pts = [...cols].filter(([, e]) => e[1] >= 16).map(([c, e]) => [c, e[0] / e[1]]);
+  const W = 720, H = 220, L = 34, R = 12, T = 12, B = 30, x0 = pts[0][0], x1 = pts[pts.length - 1][0], ymax = 7;
+  const X = c => L + (c - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - v / ymax) * (H - T - B);
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'The Spectrum\'s frames for each pixel of scroll across level 1, between 3 and 6.5, against the Commodore 64\'s steady 2');
+  const el = (n, a, txt) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; };
+  const txt = { 'font-family': 'IBM Plex Mono, monospace', 'font-size': 11, fill: '#80838a' };
+  for (let v = 0; v <= ymax; v++) { el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#e0ded8', 'stroke-width': 1 }); el('text', Object.assign({ x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, txt), String(v)); }
+  for (let c = 20; c <= x1; c += 10) el('text', Object.assign({ x: X(c), y: H - 10, 'text-anchor': 'middle' }, txt), String(c));
+  const ref = (v, label) => { el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#55585f', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }); el('text', Object.assign({}, txt, { x: L + 8, y: Y(v) + 14, fill: '#55585f' }), label); };
+  ref(2, 'Commodore 64: 2 frames a pixel'); ref(3, 'Spectrum: the loop waits for 3 frames');
+  el('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(''), fill: 'none', stroke: '#257de0', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  el('text', Object.assign({}, txt, { x: X(x0), y: Y(6.6), fill: '#55585f' }), 'Spectrum, frames a pixel, by map column');
+  const mark = el('line', { x1: X(x0), x2: X(x0), y1: T, y2: H - B, stroke: '#2f3136', 'stroke-width': 1, opacity: 0 });
+  const dot = el('circle', { r: 4, fill: '#257de0', stroke: '#fff', 'stroke-width': 2, opacity: 0 });
+  function marker(step) {
+    const c = (START + Math.min(step, d.length - 1)) >> 5, p = pts.find(q => q[0] === c);
+    if (!p || step === 0) { mark.setAttribute('opacity', 0); return; }
+    mark.setAttribute('x1', X(c)); mark.setAttribute('x2', X(c)); mark.setAttribute('opacity', 0.5);
+  }
+  const box = $('cv-chart'), tip = $('cv-tip');
+  box.insertBefore(svg, tip);
+  svg.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+    let best = pts[0]; for (const p of pts) if (Math.abs(X(p[0]) - x) < Math.abs(X(best[0]) - x)) best = p;
+    dot.setAttribute('cx', X(best[0])); dot.setAttribute('cy', Y(best[1])); dot.setAttribute('opacity', 1);
+    tip.textContent = 'map column ' + best[0] + ': ' + best[1].toFixed(2) + ' frames a pixel';
+    tip.style.left = (X(best[0]) / W * r.width) + 'px'; tip.style.top = (Y(best[1]) / H * r.height) + 'px'; tip.style.opacity = 1;
+  });
+  svg.addEventListener('mouseleave', () => { tip.style.opacity = 0; dot.setAttribute('opacity', 0); });
+  draw();
+
+  // The two memory maps, each linked to its own listing
+  if (globalThis.makeMemMap) {
+    const zx = globalThis.SpectrumMap || globalThis.makeMemMap({ code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text',
+      tables: 'tables', variables: 'variables', runtime: 'screen, attributes and working memory', rom: "ROM (the machine's routines)", unused: 'unused' });
+    zx.render($('cv-map-zx'), 'memmap.json', { source: 'source-engine.html' });
+    if (window.C64Map) C64Map.render($('cv-map-c64'), '../../c64/r-type/memmap.json', { source: '../../c64/r-type/source-game.html' });
+  }
+})();
+</script>
