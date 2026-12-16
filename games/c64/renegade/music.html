@@ -107,7 +107,8 @@ sup.fn + sup.fn::before{content:","}
 // them, the interrupt's music_play ($B989) and then sequencer ($BF74); tune 3 as irq_title plays
 // it, sequencer and then music_play; tune 4 as in play, music_play every frame and music_tick
 // ($BF0B, which restarts the tune) every second frame. A tune has ended when the music state
-// $0152 is 0; tune 4 never ends.
+// $0152 is 0; tune 4 never ends. The sound worklet runs createDriver from its source text alone, so
+// the tune table reaches it in M (M.tunes), never as a page global.
 const RG_TUNES = [[0, 3, 'jingle'], [1, 3, 'jingle'], [2, 4, 'jingle'], [3, 4, 'title'], [4, 2, 'play']];
 function createDriver(M, C64Cpu) {
   const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
@@ -119,7 +120,7 @@ function createDriver(M, C64Cpu) {
   const run = a => cpu.call(a, {}, { maxSteps: 1e6 });
   return {
     init(n) {
-      const [tune, tempo, how] = RG_TUNES[n];
+      const [tune, tempo, how] = M.tunes[n];
       mem.set(M.ram); sid.fill(0); writes = []; times = []; t0 = cpu.cycles; mode = how; f = 0;
       run(0xC156); mem[0x39] = 1; cpu.call(0xBF1B, { a: tune, x: tempo }, { maxSteps: 1e6 }); on = true; fresh = true;
     },
@@ -144,7 +145,7 @@ const RG_TUNE_NAMES = ['Tune 0: a level starts', 'Tune 1: a level won, and the r
 // One sound effect: sound_reset ($C156) with the music off ($39 = 0), the effect's number stored
 // in $0150 (the request for voice 2, as the attack records have the game do), then music_play
 // ($B989) every frame and sequencer ($BF74), which services the requests, every second frame, as
-// main_loop calls it. After 75 frames the effect is stopped: the gate bit of each voice is cleared.
+// main_loop calls it; the effect table reaches the driver in M (M.effects). After 75 frames the effect is stopped: the gate bit of each voice is cleared.
 const RG_EFFECTS = [[0x0E, 'a punch'], [0x0F, 'a back attack or a kick'], [0x10, 'an enemy\'s kick'], [0x11, 'a riderless bike stops'], [0x12, 'a hit while held, a knee or a knife'], [0x13, 'the gunshot']];
 function createEffectDriver(M, C64Cpu) {
   const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
@@ -156,7 +157,7 @@ function createEffectDriver(M, C64Cpu) {
   const run = a => cpu.call(a, {}, { maxSteps: 1e6 });
   return {
     init(n) { mem.set(M.ram); sid.fill(0); writes = []; times = []; t0 = cpu.cycles; f = 0;
-              run(0xC156); mem[0x39] = 0; mem[0x0150] = RG_EFFECTS[n][0]; on = true; fresh = true; },
+              run(0xC156); mem[0x39] = 0; mem[0x0150] = M.effects[n][0]; on = true; fresh = true; },
     stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
     play() { if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
              t0 = cpu.cycles; run(0xB989); if (!(f & 1)) run(0xBF74);
@@ -194,8 +195,8 @@ const RG_EFFECT_NAMES = RG_EFFECTS.map(([n, what]) => `Effect $${n.toString(16).
   C64.load('listing.json').then(L => {
     const ram = L.ram;
     piano(ram);
-    C64Sid.mount($('sidRoot'), { driver: createDriver, data: { ram }, tunes: RG_TUNE_NAMES, rows: [{ k: 'Gate', f: v => v.gate }] });
-    C64Sid.mount($('fxRoot'), { message: 'Choose an effect to start.', driver: createEffectDriver, data: { ram }, tunes: RG_EFFECT_NAMES, rows: [{ k: 'Gate', f: v => v.gate }] });
+    C64Sid.mount($('sidRoot'), { driver: createDriver, data: { ram, tunes: RG_TUNES }, tunes: RG_TUNE_NAMES, rows: [{ k: 'Gate', f: v => v.gate }] });
+    C64Sid.mount($('fxRoot'), { message: 'Choose an effect to start.', driver: createEffectDriver, data: { ram, effects: RG_EFFECTS }, tunes: RG_EFFECT_NAMES, rows: [{ k: 'Gate', f: v => v.gate }] });
     const WHEN = ['as each level starts', 'when a level is won, and at the rescue', 'when Wayne loses a life', 'while a new hi score is entered', 'all through the fight'];
     const tb = $('tuneTable').tBodies[0];
     RG_TUNES.forEach(([n, tempo, how], i) => { const tr = tb.insertRow(); [String(n), WHEN[i], how === 'play' ? `every ${tempo} calls, every 4 frames` : `every ${tempo} frames`].forEach(t => { tr.insertCell().textContent = t; }); });

@@ -10,8 +10,13 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const kit = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, RG_TUNES } = g.run('music.html', 'renegade-music', 'createDriver', 'RG_TUNES');
-const { createEffectDriver, RG_EFFECTS } = g.run('music.html', 'renegade-effects', 'createEffectDriver', 'RG_EFFECTS');
+const music = g.run('music.html', 'renegade-music', 'createDriver', 'RG_TUNES');
+const effects = g.run('music.html', 'renegade-effects', 'createEffectDriver', 'RG_EFFECTS');
+const { RG_TUNES } = music, { RG_EFFECTS } = effects;
+// sid.js's AudioWorklet rebuilds each driver from its source text alone, so the drivers are rebuilt
+// the same way here: one that reads a page global fails in this test as it would in the browser.
+const alone = f => new Function('return (' + f.toString() + ');')();
+const createDriver = alone(music.createDriver), createEffectDriver = alone(effects.createEffectDriver);
 const ram = g.listing().ram;
 let bad = 0;
 function machine() {
@@ -37,11 +42,11 @@ function check(name, d, n, start, frame, ended, frames, voices) {
   if (heard.join('') !== want) { console.log(`${name}: voices heard ${heard.join('')}, want ${want}`); bad++; return; }
   console.log(`${name}: agrees with the game, voices ${heard.join('')}`);
 }
-RG_TUNES.forEach(([tune, tempo, how], n) => check(`Tune ${tune}`, createDriver({ ram }, kit), n,
+RG_TUNES.forEach(([tune, tempo, how], n) => check(`Tune ${tune}`, createDriver({ ram, tunes: RG_TUNES }, kit), n,
   G => { G.run(0xC156); G.m[0x39] = 1; G.cpu.call(0xBF1B, { a: tune, x: tempo }, { maxSteps: 1e6 }); },
   (G, f) => { if (how === 'jingle') { G.run(0xB989); G.run(0xBF74); } else if (how === 'title') { G.run(0xBF74); G.run(0xB989); } else { G.run(0xB989); if (!(f & 1)) G.run(0xBF0B); } },
   (m, f) => how === 'play' ? false : m[0x0152] === 0, how === 'play' ? 4200 : 3000, [1, 1, 1]));
-RG_EFFECTS.forEach(([fx], n) => check(`Effect $${fx.toString(16)}`, createEffectDriver({ ram }, kit), n,
+RG_EFFECTS.forEach(([fx], n) => check(`Effect $${fx.toString(16)}`, createEffectDriver({ ram, effects: RG_EFFECTS }, kit), n,
   G => { G.run(0xC156); G.m[0x39] = 0; G.m[0x0150] = fx; },
   (G, f) => { G.run(0xB989); if (!(f & 1)) G.run(0xBF74); if (f === 74) for (const r of [4, 11, 18]) G.w.push(r, G.sid[r] & 0xFE); },
   (m, f) => f >= 74, 75, [0, 1, 0]));
