@@ -43,6 +43,12 @@ Joystick in port 2. Weapons by function key, read in irq_mid ($20CA) against the
 
 ## Sound
 
+- *traced*: one resident player, music_start $7B5A (X = tune) and music_play $7B98 once a frame from irq_top; play state in the operand at $7B99 (0 playing, 1 start on the next call, 2 ended). Tunes 0, 2, 5 and 6 loop; 1, 3 and 4 end after 577, 129 and 382 frames (test_music.js).
+- *traced*: tune 6 is the level tune: level_unpack $66BB copies six header bytes to $7B2C-$7B31 and 256 bytes to music_tracks $8FC5-$90C4; it plays on voice 1 only ($7AFF+6 = 0). Six distinct tunes: levels 7-12 carry the bytes of levels 1-6, the secret level those of level 3.
+- *traced*: music on/off: F1 on the title toggles bit 7 of $98DB (set = off), copied to $207B when a level starts; F3 the same for effects at $98DC.
+- *traced*: the loading part's player, music_init $AB24 and music_play_frame $AB46, state $AAD6 (2 = stopped); choices at $AA74-$AA77 (bass 0-7, lead 0-4, drums 0-7, effects 0-7), starting at 6, 3, 1, 6; the effects choice copies an instrument into instrument 15, which only leads 0-2 use.
+- *traced*: the monster show's tune_start $EFF8 and tune_play $F009 end after 17,444 frames ($F8 bit 7), once.
+
 ## The listing's error rate
 
 Sample, seed 1612: 100 comments drawn from 4,957 over all 19 parts (60 written, 40 from eight template families), checked by a separate agent on claude-opus-5-5. 41 were wrong or wrong in a detail (95 % interval 31.9 % to 50.8 %). Most came from one filler template ("Inside ... The engine names this address: ...") that cited indexed stores and I/O accesses as uses of RAM bytes, and from read/write lists that read as complete but missed indexed loops; the character-set template gave the fine-scroll positions in reverse order; nine engine comments were wrong one by one. All 41 were corrected, the templates across every part (`/mnt/project-files/hawkeye/tools/fix_sample_1612.py`). The sample is far over the mark: a full audit is recommended before Gold.

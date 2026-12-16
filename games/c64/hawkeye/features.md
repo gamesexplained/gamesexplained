@@ -19,7 +19,7 @@ Sources:
 | Four weapons (pistol, machine gun, laser, rocket launcher); pistol unlimited | traced | ammunition $020C-$020F, shot strength $0208-$020B; weapon keys read in irq_mid $20CA |
 | Weapon chosen with function keys | traced | irq_mid matches the keyboard row against $2A5D |
 | Raw materials give extra lives (more cyborgs) | traced | item kind 7 (mystery) can give a life; see item_pickup |
-| Ammunition refilled on level completion | open | |
+| Ammunition refilled on level completion | traced | level_complete copies 23 shots each from $77AB to $020C-$020F at $5DFE, except before the ending |
 | Practice mode | confirmed | "PRACTICE / YES OR NO" after game over, $1D50; the level restarts and the game ends after it |
 | Secret level after level 5 with no life lost | live | level_finished $1528; secret part (countdown clock) |
 | Title keys: music, effects, demo | differs | C64-Wiki says F1 music, F2 effects, F3 demo; the code reads F1, F3 and F5 (key codes 4, 5, 6) to flip $98DB, $98DC and $6CDB |
