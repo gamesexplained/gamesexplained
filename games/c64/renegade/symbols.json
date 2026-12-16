@@ -2209,7 +2209,7 @@
   },
   {
    "address": 200,
-   "name": "hw_sprite_reuse_line",
+   "name": "sprite_mux_lines",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -13289,7 +13289,7 @@
   {
    "address": 200,
    "type": "line",
-   "text": "Raster line at which each sprite is reused lower down (multiplexing), 0 = not reused; sprites_to_shadow copies them to $E8-$EF."
+   "text": "Multiplex raster lines, a pair for each even hardware sprite X (6, 4, 2, 0), 0 = not reused: $C8,x is the line at which sprite X's pointer is bumped to its lower shape, and $C9,x the line at which sprite X is moved down to its second y (irq_multiplex $A1DD-$A1F3). sprites_to_shadow copies them to $E8-$EF."
   },
   {
    "address": 208,
@@ -13324,7 +13324,7 @@
   {
    "address": 512,
    "type": "line",
-   "text": "Level map 0, used on level 0: 16 rows of 80 character codes (80 columns), row 0 is the top play row (screen row 7) and row 15 screen row 22. draw_map_column ($9829) reads one column at a time from the bottom row up, starting at page $972F[level] + $B0 (row 15) and stepping back $50 per row, at column $1D/2. This symbol: row 0 to row 3 (screen rows 7-10), 75 different codes, highest 162. Rows 0-8 also take their colour from the level colour table at $1B00."
+   "text": "Level map 0, used on level 0: 16 rows of 80 character codes (80 columns), row 0 is the top play row (screen row 7) and row 15 screen row 22. draw_map_column ($983B) reads one column at a time from the bottom row up, stepping back $50 per row: entered through draw_left_edge_column ($9829, falls into it) with low byte $B0, so the column is $1D/2, and from $9978 with low byte $D8 for the right edge, column $1D/2 + 40. This symbol: row 0 to row 3 (screen rows 7-10), 75 different codes, highest 162. Rows 0-8 also take their colour from the level colour table at $1B00."
   },
   {
    "address": 832,
@@ -17359,7 +17359,7 @@
   {
    "address": 36954,
    "type": "line",
-   "text": "Fighter +5 ($905A,x): hits left before a knockdown, from ($66)[type]; refilled when +6 counts down to 0 ($9C12)."
+   "text": "Fighter +5 ($905A,x): hits left before a knockdown. Enemies take it from ($66)[type] when placed ($A54F) and again when +6 counts down to 0 ($9C12); the player's is set to the constant $0F by level_start ($A00F) though ($66)[0] holds 14 in play, refilled from ($66)[0] at a knockdown ($A8BB), and zeroed by hold_player ($B333)."
   },
   {
    "address": 36955,
@@ -17429,7 +17429,7 @@
   {
    "address": 36968,
    "type": "line",
-   "text": "Fighter +$13 ($9068,x): y step of the approach."
+   "text": "Fighter +$13 ($9068,x): depth offset of an engaged enemy's stand-off point, +8 or -8 (set by set_approach; the target depth is the player's $9064 + this, at $B0EE). Bit 3 doubles as a flag that the enemy is still going round the player (tested at $B0DB). The enemy itself steps 1 unit at a time."
   },
   {
    "address": 36969,
@@ -17859,7 +17859,7 @@
   {
    "address": 40150,
    "type": "line",
-   "text": "Depth sort and sprite lists. $02 = sprite pointer base ($9F*4 EOR $80: $80 for buffer $E000, $90 for $E400); $36 = $FF; $A7 (X-MSB bits) = 0. Four times it picks the slot with the smallest key in fighter_sort_keys (farthest back), marks it taken with $FD, records the pair number in $57 when it is the player (slot 0), and fills hardware sprites X and X+1 (X = 6, 4, 2, 0): no shape 2: shapes 1 and 3 side by side at $3A/$3C, same y; shape 3 absent: two sprites stacked at $3A (pointers base, base+1); all three shapes: sprite X+1 at ($3C, $48) and sprite X reused lower down by the multiplexing IRQ (lines in $C8/$C9,x, keys $E0/$E1,x, $36 += 2). Pointer = slot*3 OR $02 (+1, +2)."
+   "text": "Depth sort and sprite lists. $02 = sprite pointer base ($9F*4 EOR $80: $80 for buffer $E000, $90 for $E400); $36 = $FF; $A7 (X-MSB bits) = 0. Four times it picks the slot with the smallest key in fighter_sort_keys (farthest back), marks it taken with $FD, stores in $57 the even sprite number X (6, 4, 2 or 0) when it is the player (slot 0), which main_loop uses as a sprite index (ldy $9727,x), and fills hardware sprites X and X+1: no shape 2: shapes 1 and 3 side by side at $3A/$3C, same y; shape 3 absent: two sprites stacked at $3A (pointers base, base+1); all three shapes: sprite X+1 at ($3C, $48) and sprite X reused lower down by the multiplexing IRQ (lines in $C8/$C9,x, keys $E0/$E1,x, $36 += 2). A slot whose fighter_shape_flags+0 is 0 is not drawn. Pointer = slot*3 OR $02 (+1, +2)."
   },
   {
    "address": 40403,
@@ -18074,7 +18074,7 @@
   {
    "address": 41245,
    "type": "line",
-   "text": "Raster IRQ at line $6A (set by irq_bottom), the top of the play area. Saves A/X/Y in $A0-$A2; sprite multicolours $D022 = $0C, $D023 = $0F; if $1C bit 7, shows TIME OVER instead (irq_top_time_over). Otherwise ORs the fine-scroll operand at $A135 into $D016, runs timer_tick, copies the 8 sprite y shadows $78-$7F to $D001-$D00F and the pointer shadows $80-$87 to $EFF8-$EFFF. If $A6 holds a multiplex index, stores it in $37 and chains irq_multiplex at the line $E8 of the first entry ($F0,y); otherwise chains irq_bottom at line $EA. Installed by irq_bottom ($A24A/$A24F)."
+   "text": "Raster IRQ at line $6A (set by irq_bottom), the top of the play area. Saves A/X/Y in $A0-$A2; character multicolours (background colours 1 and 2) $D022 = $0C, $D023 = $0F; if $1C bit 7, shows TIME OVER instead (irq_top_time_over). Otherwise ORs the fine-scroll operand at $A135 into $D016, runs timer_tick, copies the 8 sprite y shadows $78-$7F to $D001-$D00F and the pointer shadows $80-$87 to $EFF8-$EFFF. If $A6 holds a multiplex index, stores it in $37 and chains irq_multiplex at the line $E8 of the first entry ($F0,y); otherwise chains irq_bottom at line $EA. Installed by irq_bottom ($A24A/$A24F)."
   },
   {
    "address": 41269,
@@ -18319,7 +18319,7 @@
   {
    "address": 43326,
    "type": "line",
-   "text": "Turns the player toward the enemy that matters: the held or pinned one ($2D), else the nearest ($2E), else the boss ($30); facing bit 7 of $9061 is set when the player's x is at or right of that enemy's. Does nothing while the player's flag bit 4 (just hit) is set or no slot is found. Keeps Y. 3 jsr callers ($9FD1, $A4FC, $A9A9)."
+   "text": "Turns the player toward the nearest enemy ($2E), else the boss ($30); facing bit 7 of $9061 is set when the player's x is at or right of that enemy's. Leaves the facing alone while the player's flag bit 4 (just hit) is set, while $2D is non-zero ($A949 exits) or when neither slot is set. Keeps Y. 3 jsr callers ($9FD1, $A4FC, $A9A9)."
   },
   {
    "address": 43362,
@@ -18524,7 +18524,7 @@
   {
    "address": 44857,
    "type": "line",
-   "text": "Resting handler of enemy types 1-3 on every level (the handler tables at $8E9F, 12 entries): an enemy not engaged (flag bit 2 clear, see set_approach) faces the player and drifts toward the point player x + $905C (the offset random_wander_offset sets), one pixel every second run (half-step toggle bit 7 of $9066), advancing the walk frame; when check_position refuses the step (carry set) it negates $905C. Returns at once when engaged or already at the point. X = slot."
+   "text": "Resting handler of enemy types 1-3 (15 entries of the handler tables at $8E9F; the exceptions are level $20 = 1 types 1 and 2, $B76A and $A2F8, level 4 type 2, $B88E, and level 6 (the rescue) types 1-3, null_handler $A987): an enemy not engaged (flag bit 2 clear, see set_approach) faces the player and drifts toward the point player x + $905C (the offset random_wander_offset sets), one pixel every second run (half-step toggle bit 7 of $9066), advancing the walk frame; when check_position refuses the step (carry set) it negates $905C. Returns at once when engaged or already at the point. X = slot."
   },
   {
    "address": 44949,
@@ -19999,7 +19999,7 @@
   {
    "address": 63488,
    "type": "line",
-   "text": "Screen of the hi-score page, 1000 character codes in the title charset ($D018 = $E6): the same picture as the title screen with the middle rows left as background, where the IRQ ($9669) puts the scores, names and rank digits as sprites. Not written by the game."
+   "text": "Screen of the hi-score page, 1000 character codes in the title charset ($D018 = $E6). It matches the title screen only in rows 0-2 and 22-24; rows 12-18 carry graphics on the right (about columns 25-39) where the title has background, and the IRQ ($9669) puts the scores, names and rank digits over it as sprites. Not written by the game."
   },
   {
    "address": 64488,
