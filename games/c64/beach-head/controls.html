@@ -1,0 +1,101 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach-Head: controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.gg-px{image-rendering:pixelated;display:block;max-width:100%;height:auto;margin:0 auto 10px}
+.gg-wide{width:100%}
+.gg-read{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:8px 12px;margin:8px 0 10px}
+.gg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.gg-two figure{margin:0}
+.gg-two figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);text-align:center}
+.gg-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 4px}
+.gg-range{width:100%;max-width:520px;display:block}
+.gg-table{border-collapse:collapse;font-size:15px;width:100%;margin:0 0 12px}
+.gg-table td,.gg-table th{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.gg-scroll{overflow-x:auto}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.gg-two{grid-template-columns:1fr}}
+.gg-map{display:block;image-rendering:pixelated;cursor:crosshair;max-width:none}
+.gg-check{display:flex;align-items:center;gap:6px;margin-left:10px;font-family:var(--fm);font-size:13px}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1983 · Access Software</p>
+  <h1>Beach-Head: controls</h1>
+  <p class="sub">A joystick in port 2 for every sequence, two keys during play, and a handful of keys at the menu, some of which the menu does not mention.</p>
+</header>
+<main class="wrap">
+
+<section id="stick">
+  <h2 class="t">The joystick, sequence by sequence</h2>
+  <p>The interrupt reads the joystick in port 2 every frame and keeps what it saw in <code>joystick_latch</code> until a sequence's code uses it (<code>latch_joystick_input</code>). The same stick means something different in each sequence.</p>
+  <div class="plate gg-scroll"><table class="gg-table">
+    <tr><th>Sequence</th><th>Left and right</th><th>Up and down</th><th>Button</th></tr>
+    <tr><td><a href="gameplay.html#recon">Map</a></td><td>change the fleet's heading across; it keeps sailing until pushed back</td><td>change its heading up or down the same way</td><td>nothing</td></tr>
+    <tr><td><a href="gameplay.html#passage">Hidden passage</a></td><td>turn the ship</td><td>forward speeds it up, back stops it</td><td>nothing</td></tr>
+    <tr><td><a href="gameplay.html#gq">General quarters</a></td><td>move the gun along the deck, one pixel at a time</td><td>back raises the barrel, forward lowers it</td><td>fire</td></tr>
+    <tr><td><a href="gameplay.html#battle">Battle stations</a></td><td>move the gun</td><td>raise or lower the barrel; held, it speeds up</td><td>fire</td></tr>
+    <tr><td><a href="gameplay.html#beach">The beach</a></td><td>nothing: the tank's speed forward is fixed</td><td>steer the tank up and down the screen</td><td>fire</td></tr>
+    <tr><td><a href="gameplay.html#fortress">The fortress</a></td><td>move the gun</td><td>raise or lower the barrel</td><td>fire</td></tr>
+  </table>
+  <p class="cap">From <code>steer_fleet_on_map</code>, the passage's ship routines, <code>aim_aa_gun</code> (shared by general quarters, battle stations and the fortress), <code>speed_up_held_elevation</code> and the beach's tank routines, and the manual.<sup class="fn"><a href="about.html#src-1" title="the manual">1</a></sup></p></div>
+  <p>Holding the stick up or down in battle stations makes the barrel move faster: the wait between steps starts at 20 frames and drops by one every 4 frames, down to 1, and goes back to 20 when the stick is let go (<code>speed_up_held_elevation</code>).</p>
+</section>
+
+<section id="keys">
+  <h2 class="t">Keys during play</h2>
+  <p>The Commodore key pauses the game: every sprite stops where it is and both time-of-day clocks stop (<code>check_pause_key</code>, <code>freeze_for_pause</code>). After 48 frames, pressing the key again carries on, and since the game only looks for the key being down, holding it for more than about a second ends the pause at once. CTRL ends the game and goes back to the menu without a score entry (<code>check_abort_keys</code>). The pause has <a href="discoveries.html#pause">a side effect</a>.</p>
+</section>
+
+<section id="menus">
+  <h2 class="t">Keys at the menu</h2>
+  <p>The menu is the <a href="discoveries.html#basic">BASIC program</a> MAIN, and it reads the keyboard itself. Keys 1 to 4 start a game for one player at skills one to four, keys 5 to 8 for two players. Three letters do things the menu screen does not mention; the manual lists them.<sup class="fn"><a href="about.html#src-1" title="the manual">1</a></sup></p>
+  <div class="plate gg-scroll"><table class="gg-table">
+    <tr><th>Key</th><th>What it does</th><th>BASIC lines</th></tr>
+    <tr><td>F</td><td>changes the filter cutoff the sound chip uses for the game's sounds. F1 raises it, F3 lowers it, space plays the anti-aircraft gun to test it, and / leaves and offers to save the settings to the disk</td><td>2000-2280</td></tr>
+    <tr><td>B</td><td>steps the border colour through the fifteen colours other than black</td><td>2600-2630</td></tr>
+    <tr><td>T</td><td>shows the top ten</td><td>575-580, 1300</td></tr>
+  </table>
+  <p class="cap">The setting lets a player tune the game's sounds to the filter of their own machine's sound chip. The eight numbers are kept on the disk in the file FILTER and read into <code>filter_cutoffs</code> before each game.</p></div>
+  <p>After a game, a player whose score made the top ten enters three initials with the stick: left and right step through A to Z and a full stop, and the button takes the letter. The game then asks whether to save the table to the disk.</p>
+</section>
+</main>

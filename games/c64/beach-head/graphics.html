@@ -1,0 +1,157 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach-Head: graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.gg-px{image-rendering:pixelated;display:block;max-width:100%;height:auto;margin:0 auto 10px}
+.gg-wide{width:100%}
+.gg-read{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:8px 12px;margin:8px 0 10px}
+.gg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.gg-two figure{margin:0}
+.gg-two figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);text-align:center}
+.gg-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 4px}
+.gg-range{width:100%;max-width:520px;display:block}
+.gg-table{border-collapse:collapse;font-size:15px;width:100%;margin:0 0 12px}
+.gg-table td,.gg-table th{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.gg-scroll{overflow-x:auto}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.gg-two{grid-template-columns:1fr}}
+.gg-map{display:block;image-rendering:pixelated;cursor:crosshair;max-width:none}
+.gg-check{display:flex;align-items:center;gap:6px;margin-left:10px;font-family:var(--fm);font-size:13px}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1983 · Access Software</p>
+  <h1>Beach-Head: graphics</h1>
+  <p class="sub">Every shape the game's sprites are drawn with, unpacked in this page from the sprite store the way the game unpacks them at the start of each sequence.</p>
+</header>
+<main class="wrap">
+
+<section id="store">
+  <h2 class="t">A store under the ROM</h2>
+  <p>The sprite shapes travel on the disk as one file, SPRITES, and live during play in the 7.5 KB of memory under the KERNAL ROM, from <code>$E000</code>, where the processor can read them only with the ROM switched out. No sequence keeps them all. As each one starts, <code>setup_stage_sprites</code> takes its own list of shapes from the store and copies them, in order, to the 64-byte slots the video chip reads, numbered from $40 up (<code>copy_sprite_shape</code>). The fortress takes 86, which fill the space to the last byte.</p>
+  <p>Most shapes are small, and the store keeps them packed. A record that starts with $40 is a list of (place, byte) pairs over a blank shape, ended by $FF; one that starts with 0 is a whole shape of 63 bytes. The far fighter, a few pixels across, takes 4 bytes. Shapes that several sequences use, such as the explosion, are stored once and named in more than one list.</p>
+</section>
+
+<section id="key">
+  <h2 class="t">How the sheets are drawn</h2>
+  <p>Each shape is drawn in its 24 by 21 box with its number in that sequence. The game colours a sprite as it places it, and different sprites show the same shape in different colours, so the sheets draw every shape in the same greys. A shape the sequence draws in multicolour, with double-wide pixels in three colours, is drawn here in three greys and marked MC. Shapes the sequence copies but no code of that sequence shows are marked UNUSED.</p>
+</section>
+
+<section id="map">
+  <p class="fig">01 · Aerial reconnaissance</p>
+  <h2 class="t">Aerial reconnaissance</h2>
+  <p>The fleet as a formation of dots, the enemy ship that chases it, and the formations the map never shows.</p>
+  <div class="plate"><canvas id="sh-map" class="gg-px" role="img" aria-label="Every sprite shape the aerial reconnaissance sequence copies, each labelled with its shape number"></canvas>
+  <p class="cap" id="cap-map">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_map</code> and <code>shape_list_hi_map</code>.</p></div>
+</section>
+<section id="passage">
+  <p class="fig">02 · The hidden passage</p>
+  <h2 class="t">The hidden passage</h2>
+  <p>The ship at five headings, the mines and torpedoes, and the explosion the beach and battle stations borrow.</p>
+  <div class="plate"><canvas id="sh-passage" class="gg-px" role="img" aria-label="Every sprite shape the hidden passage sequence copies, each labelled with its shape number"></canvas>
+  <p class="cap" id="cap-passage">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_passage</code> and <code>shape_list_hi_passage</code>.</p></div>
+</section>
+<section id="gq">
+  <p class="fig">03 · General quarters</p>
+  <h2 class="t">General quarters</h2>
+  <p>Fighters from a speck to a plane filling two sprites, their three ways of pulling away, the twin gun at 16 angles, its shells shrinking with distance, and the explosions.</p>
+  <div class="plate"><canvas id="sh-gq" class="gg-px" role="img" aria-label="Every sprite shape the general quarters sequence copies, each labelled with its shape number"></canvas>
+  <p class="cap" id="cap-gq">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_gq</code> and <code>shape_list_hi_gq</code>.</p></div>
+</section>
+<section id="battle">
+  <p class="fig">04 · Battle stations</p>
+  <h2 class="t">Battle stations</h2>
+  <p>The heavy gun, the shells and their splashes, the carrier in three parts and the warships.</p>
+  <div class="plate"><canvas id="sh-battle" class="gg-px" role="img" aria-label="Every sprite shape the battle stations sequence copies, each labelled with its shape number"></canvas>
+  <p class="cap" id="cap-battle">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_battle</code> and <code>shape_list_hi_battle</code>.</p></div>
+</section>
+<section id="beach">
+  <p class="fig">05 · The beach</p>
+  <h2 class="t">The beach</h2>
+  <p>The player's tank, both kinds of shot, the four kinds of target and the numbers each leaves behind.</p>
+  <div class="plate"><canvas id="sh-beach" class="gg-px" role="img" aria-label="Every sprite shape the beach sequence copies, each labelled with its shape number"></canvas>
+  <p class="cap" id="cap-beach">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_beach</code> and <code>shape_list_hi_beach</code>.</p></div>
+</section>
+<section id="fortress">
+  <p class="fig">06 · The final battle</p>
+  <h2 class="t">The final battle</h2>
+  <p>The gun, the fortress cannon swinging round and foreshortening, the target, the debris, the shot that grows as it comes, and the flag.</p>
+  <div class="plate"><canvas id="sh-fortress" class="gg-px" role="img" aria-label="Every sprite shape the final battle sequence copies, each labelled with its shape number"></canvas>
+  <p class="cap" id="cap-fortress">Copied by <code>setup_stage_sprites</code> from the lists <code>shape_list_lo_fortress</code> and <code>shape_list_hi_fortress</code>.</p></div>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined') { document.querySelectorAll('canvas').forEach(c => c.insertAdjacentHTML('afterend', '<p class="cap">The drawing needs the site\'s c64.js, which loads only on the built site.</p>')); return; }
+  // Shapes each sequence draws in multicolour, from the sprites' multicolour bits it sets.
+  const MC = { gq: [0x88, 0x89, 0x8A], beach: [0x41, 0x42, 0x43, 0x46, 0x47, 0x48, 0x49],
+    fortress: [...Array(20).keys()].map(i => 0x6A + i) };
+  // Shapes copied but never stored in a sprite pointer by the sequence's code.
+  const UNUSED = { map: [0x40, 0x41, 0x42, 0x44, 0x45, 0x46, 0x47], passage: [0x40, 0x41, 0x42, 0x45, 0x46, 0x47],
+    gq: [0x63, 0x6E, 0x6F, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87], battle: [0x40, 0x5E, 0x60, 0x61, 0x62],
+    beach: [0x4A], fortress: [0x40, 0x84] };
+  C64.load('listing.json').then(L => {
+    const m = L.ram, A = n => L.sym(n), G = ['#2f3136', '#9a9a9a', '#d4d4d4'];
+    function shape(a) { const d = new Uint8Array(64);
+      if (m[a] & 0x40) { for (let p = a + 1; m[p] !== 0xFF; p += 2) d[m[p]] = m[p + 1]; }
+      else for (let i = 0; i < 63; i++) d[i] = m[a + 1 + i];
+      return d; }
+    for (const k of ['map', 'passage', 'gq', 'battle', 'beach', 'fortress']) {
+      const lo = A('shape_list_lo_' + k), hi = A('shape_list_hi_' + k), recs = [];
+      for (let i = 0; m[hi + i]; i++) recs.push(m[lo + i] | m[hi + i] << 8);
+      const per = 10, s = 2, cw = 24 * s + 24, ch = 21 * s + 30, rows = Math.ceil(recs.length / per);
+      const ctx = C64.canvas(document.getElementById('sh-' + k), per * cw, rows * ch);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, per * cw, rows * ch);
+      recs.forEach((a, i) => { const n = 0x40 + i, x = (i % per) * cw + 8, y = Math.floor(i / per) * ch + 16, d = shape(a);
+        const mc = (MC[k] || []).includes(n), un = (UNUSED[k] || []).includes(n);
+        ctx.fillStyle = '#f1efea'; ctx.fillRect(x - 2, y - 2, 24 * s + 4, 21 * s + 4);
+        if (mc) C64.drawSpriteMC(ctx, d, x, y, s, G[0], G[1], G[2]); else C64.drawSprite(ctx, d, x, y, s, G[0]);
+        ctx.fillStyle = '#2f3136'; ctx.font = '500 10px IBM Plex Mono, monospace';
+        ctx.fillText('$' + n.toString(16).toUpperCase() + (mc ? ' MC' : '') + (un ? ' UNUSED' : ''), x - 2, y - 5); });
+      const bytes = recs.reduce((t, a) => { let p = a + 1; if (m[a] & 0x40) { while (m[p] !== 0xFF) p += 2; p++; } else p += 63; return t + (p - a); }, 0);
+      document.getElementById('cap-' + k).insertAdjacentText('beforeend', ' ' + recs.length + ' shapes, ' + bytes + ' bytes in the store for ' + recs.length * 64 + ' in the slots.');
+    }
+  });
+})();
+
+</script>

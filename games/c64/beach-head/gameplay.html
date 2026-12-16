@@ -1,0 +1,169 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach-Head: gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.gg-px{image-rendering:pixelated;display:block;max-width:100%;height:auto;margin:0 auto 10px}
+.gg-wide{width:100%}
+.gg-read{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:8px 12px;margin:8px 0 10px}
+.gg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.gg-two figure{margin:0}
+.gg-two figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-mute);text-align:center}
+.gg-lab{display:block;font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 4px}
+.gg-range{width:100%;max-width:520px;display:block}
+.gg-table{border-collapse:collapse;font-size:15px;width:100%;margin:0 0 12px}
+.gg-table td,.gg-table th{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.gg-scroll{overflow-x:auto}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.gg-two{grid-template-columns:1fr}}
+.gg-map{display:block;image-rendering:pixelated;cursor:crosshair;max-width:none}
+.gg-check{display:flex;align-items:center;gap:6px;margin-left:10px;font-family:var(--fm);font-size:13px}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1983 · Access Software</p>
+  <h1>Beach-Head: gameplay</h1>
+  <p class="sub">The six sequences in the order they are played, what each one asks of the player, how the points are scored, and what the four skill levels change.</p>
+</header>
+<main class="wrap">
+
+<section id="recon">
+  <p class="fig">01 · Aerial reconnaissance</p>
+  <h2 class="t">Find the passage, or be found</h2>
+  <p>The game opens on a <a href="levels.html#map">map of the coast</a> with the fleet, ten ships drawn as one cluster of dots (<code>setup_new_game_players</code>), near the top right. The stick does not steer the fleet directly: each push adds to its heading across or down, and the fleet keeps sailing that way until pushed back (<code>steer_fleet_on_map</code>). Land stops it like a wall (<code>return_fleet_off_land</code>).</p>
+  <figure class="overview-shot"><img src="reference/map.png" width="384" height="272" alt="The map: blue sea, a long green peninsula across the top, land at the bottom left, the fleet as a small cluster of dots at the top right, and AERIAL RECON on the panel"><figcaption>The map at the start of a game.</figcaption></figure>
+  <p>Two things can end the map. If the fleet reaches the mouth of the hidden passage, along the peninsula's edge, an alarm sounds and the <a href="#passage">passage</a> begins (<code>check_passage_entrance</code>). If instead an enemy ship, which sets out after the fleet once it sails south (<code>start_enemy_chase</code>), catches it, the alarm sounds and the fleet goes straight into <a href="#gq">general quarters</a>, the frontal attack (<code>check_fleet_caught</code>). After the sea battle the map returns, and this time the fleet sails for the landing beach (<code>check_beach_landing</code>).</p>
+</section>
+
+<section id="passage">
+  <p class="fig">02 · The hidden passage</p>
+  <h2 class="t">One ship at a time</h2>
+  <p>The passage is a winding channel through rock, crossed by seven moving hazards: mines and torpedoes that drift and turn at speeds set by the <a href="#skill">skill level</a>. Each ship of the fleet runs it alone, from the bottom right to the top left. Left and right turn the ship, forward speeds it up and back stops it.<sup class="fn"><a href="about.html#src-1" title="the manual">1</a></sup> A ship that touches a hazard or the rock blows up (<code>check_ship_hit</code>), and one that leaves the screen at the top left scores 3,000 (<code>check_ship_through</code>, <code>award_passage_ship</code>). When the last ship is through or lost, the fleet returns to the map at the passage's exit. The enemy ship sets out again from there, and when it catches the fleet, general quarters begins, with 20 fewer fighters than a frontal attack meets.</p>
+  <figure class="overview-shot"><img src="reference/passage.png" width="384" height="272" alt="The hidden passage: a black channel walled by yellow and green rock with red cliffs, scattered coloured marks on the water, and a ship at the right"><figcaption>The hidden passage, with its hazards on the water.</figcaption></figure>
+</section>
+
+<section id="gq">
+  <p class="fig">03 · General quarters</p>
+  <h2 class="t">Fighters over the fleet</h2>
+  <p>The view turns to the sea from the deck of the fleet, with an anti-aircraft gun at the bottom of the screen. Left and right move the gun along the deck, back raises the barrel and forward lowers it, through 16 angles (<code>aim_aa_gun</code>); the button fires. Fighters appear far off, grow as they close in, dive at the gun and pull away, climbing straight up or turning left or right (<code>run_plane_slots</code>). Each one shot down is worth 400 points (<code>score_plane_kill</code>). A surveillance plane crosses now and then, high up, for 2,000 (<code>check_recon_plane_hit</code>).</p>
+  <figure class="overview-shot"><img src="reference/general-quarters.png" width="384" height="272" alt="General quarters: a cyan sky with white clouds over a blue sea, the enemy fleet on the horizon, a small fighter in the sky and the twin-barrelled gun at the bottom, with DAMAGE 00 on the panel"><figcaption>General quarters: a fighter far off, and the gun at the bottom of the screen.</figcaption></figure>
+  <p>The fighters strafe and drop bombs. Every hit adds to the damage count on the panel (<code>update_damage_meter</code>), and when it reaches the limit, 20 hits at skill one and 10 above, a ship is lost and the count starts again. Ammunition runs down with each shot and comes back slowly, one round every 32 frames, up to a cap that falls with the skill level (<code>refill_ammunition</code>). The stage runs until its count of fighters, <code>gq_planes_left</code>, is used up: 30 after a frontal attack at skill one, 20 fewer for a fleet that came through the passage.</p>
+</section>
+
+<section id="battle">
+  <p class="fig">04 · Battle stations</p>
+  <h2 class="t">Long or short</h2>
+  <p>The same view, with heavier guns. Now the enemy fleet on the horizon fires back: four warships take turns to shell the fleet, each shell landing nearer than the last (<code>fire_enemy_shell</code>, <code>move_enemy_shell</code>). The player raises the barrel to set the range and fires a shell that climbs, falls and splashes (<code>move_heavy_shell</code>). The panel says how far it fell: so many metres LONG or SHORT, 100 metres for each half degree.<sup class="fn"><a href="about.html#src-1" title="the manual">1</a></sup> The angle shown beside it is <a href="discoveries.html#readout">not quite the true one</a>.</p>
+  <figure class="overview-shot"><img src="reference/battle-stations.png" width="384" height="272" alt="Battle stations: the same sea view with the carrier and four warships on the horizon, two white shells at the bottom by the gun, and 47.5 DEG ELEV on the panel"><figcaption>Battle stations, with the elevation readout on the panel.</figcaption></figure>
+  <p>Each warship sunk is worth 2,000 (<code>pay_battleship_sunk</code>). The aircraft carrier does not fire: it sails away to the left, and if it reaches the edge of the screen it has escaped (<code>move_carrier_escape</code>); sunk, it is worth 10,000 (<code>finish_carrier_sinking</code>). Only four ships fit in the harbour at the beach. Every ship over four is counted off as the stage ends, a click for each 100 points, 2,000 a ship (<code>count_extra_ship_bonus</code>).</p>
+</section>
+
+<section id="beach">
+  <p class="fig">05 · The beach</p>
+  <h2 class="t">Two tanks for every ship</h2>
+  <p>Back on the map, the fleet sails to the landing beach, and each ship in the harbour lands two tanks (<code>check_beach_landing</code>). One tank at a time drives up the beach, which <a href="levels.html#beach">scrolls past from left to right</a>: the tank's speed forward is fixed, and the stick moves it up and down the screen to steer around the scenery, while the button fires its gun (<code>start_beach</code>). In its way are bunkers, enemy tanks, machine guns and towers, worth 800, 1,000, 400 and 600; each one hit leaves its value <a href="discoveries.html#points">written where it stood</a> (<code>check_shell_hits_object</code>). They fire back, and touching any of them, or the walls and rubble of the beach, destroys the tank.</p>
+  <figure class="overview-shot"><img src="reference/beach.png" width="384" height="272" alt="The beach: grey sand under a green treeline, diagonal red and green walls, black shapes, small blue marks, an enemy tank at the right, and the tanks remaining as icons on the panel"><figcaption>The beach, from the demo, with an enemy tank at the right.</figcaption></figure>
+</section>
+
+<section id="fortress">
+  <p class="fig">06 · The final battle</p>
+  <h2 class="t">Ten targets and one gun</h2>
+  <p>A tank that reaches the end of the beach faces the fortress of Kuhn-Lin, a mound with a big gun on top and ten openings in its face. One opening at a time shows a white target; the player moves the gun, sets the elevation, and fires. A shell that strikes the white target after it has flown far enough scores 2,000 and lights the next (<code>check_fortress_target_hit</code>). Meanwhile the fortress's gun turns toward the player and fires when it is ready, <a href="discoveries.html#cannon">whatever the player does</a>. When all ten targets are hit, the fortress blows apart and a flag waves (<code>award_fortress_bonus</code>).</p>
+  <figure class="overview-shot"><img src="reference/fortress.png" width="384" height="272" alt="The fortress: a red mound with a gun turret on top, under a cyan sky and a green treeline, on yellow sand, with the player's gun at the bottom and 44.0 DEG ELEV on the panel"><figcaption>The fortress from the demo.</figcaption></figure>
+</section>
+
+<section id="scoring">
+  <p class="fig">07 · Scoring</p>
+  <h2 class="t">Points</h2>
+  <div class="plate gg-scroll"><table class="gg-table">
+    <tr><th>What</th><th>Points</th><th>Where in the code</th></tr>
+    <tr><td>A ship through the hidden passage</td><td>3,000</td><td><code>award_passage_ship</code></td></tr>
+    <tr><td>A fighter</td><td>400</td><td><code>score_plane_kill</code></td></tr>
+    <tr><td>The surveillance plane</td><td>2,000</td><td><code>check_recon_plane_hit</code></td></tr>
+    <tr><td>A warship</td><td>2,000</td><td><code>pay_battleship_sunk</code></td></tr>
+    <tr><td>The aircraft carrier</td><td>10,000</td><td><code>finish_carrier_sinking</code></td></tr>
+    <tr><td>Each ship over four at the end of battle stations</td><td>2,000</td><td><code>count_extra_ship_bonus</code></td></tr>
+    <tr><td>Bunker, enemy tank, machine gun, tower</td><td>800, 1,000, 400, 600</td><td><code>check_shell_hits_object</code></td></tr>
+    <tr><td>A fortress target</td><td>2,000</td><td><code>check_fortress_target_hit</code></td></tr>
+    <tr><td>The fortress</td><td>10,000 × (skill + 1)</td><td><code>award_fortress_bonus</code></td></tr>
+  </table></div>
+  <p>Scores are kept as decimal digits, two to a byte, and every value the game adds is a whole number of hundreds (<code>add_100_points</code> to <code>add_9000_points</code>). After the game the <a href="discoveries.html#basic">BASIC menu</a> reads the score and offers the top ten.</p>
+</section>
+
+<section id="skill">
+  <p class="fig">08 · Skill levels</p>
+  <h2 class="t">What the four levels change</h2>
+  <p>The menu offers four skill levels, for one player or two. The level is a set of numbers: at the start of each game <code>apply_skill_settings</code> takes one from each of seventeen four-entry tables and writes it straight into the instructions that use it. The table below is read from those bytes.</p>
+  <div class="plate gg-scroll"><table class="gg-table" id="skillTab"><tr><th>Setting</th><th>Skill 1</th><th>Skill 2</th><th>Skill 3</th><th>Skill 4</th></tr></table>
+  <p class="cap">Read in the page from the skill tables in the listing (<code>skill_passage_s1_x</code> to <code>skill_fortress_gun_delay</code>). Hazard speeds are in 60ths of a pixel a frame. The seven hazards' sideways speeds are summed into one row here.</p></div>
+  <p>Most of the step is between skill one and skill two; the passage's hazards, for one, nearly double their speed there and then barely change. Two players take turns: each keeps a fleet, a score and a place in the game of their own, and <code>switch_to_next_player</code> hands over between turns.</p>
+</section>
+
+<section id="demo">
+  <p class="fig">09 · The demo</p>
+  <h2 class="t">The game plays itself</h2>
+  <p>Left at the menu, the BASIC program starts a demo, in which an autopilot plays the map, the passage, general quarters, battle stations, the beach and the fortress by the clock (<code>run_map_demo</code>, <code>demo_play_gq</code>, <code>demo_play_fortress</code>). Moving the stick during the demo hands the game to the player at the stage it has reached. In a real game, a player who leaves the stick alone for a minute <a href="discoveries.html#idle">is sent back to the menu</a>.</p>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => {
+    const m = L.ram, A = n => L.sym(n), t = document.getElementById('skillTab');
+    const sx = v => (v & 0x80) ? (v & 0x7F) : v;
+    const row = (name, vals) => { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + name + '</td>' + vals.map(v => '<td>' + v + '</td>').join(''); t.appendChild(tr); };
+    const four = n => [0, 1, 2, 3].map(i => m[A(n) + i]);
+    const hz = [1, 2, 3, 4, 5, 6, 7].map(k => four('skill_passage_s' + k + '_x'));
+    row('Passage hazards: the seven sideways speeds added up (60ths of a pixel a frame)', [0, 1, 2, 3].map(i => hz.reduce((s, h) => s + sx(h[i]), 0)));
+    row('Most rounds the ammunition refills to', four('skill_ammo_cap'));
+    const pl = four('skill_gq_planes');
+    row('Fighters in general quarters, frontal attack', pl);
+    row('Fighters in general quarters, after the passage', pl.map(v => v - 20));
+    row('Hits before a ship is lost', four('skill_damage_limit'));
+    row('Pixels each enemy shell lands nearer', four('skill_enemy_shell_step'));
+    row('Beach objects skipped between those placed (fewer means a busier beach)', four('skill_beach_spawn_skip'));
+    row('Beach guns hold fire while left of this sprite position (smaller means from further away)', four('skill_shooter_min_x'));
+    row('Frames before the fortress gun starts to turn', four('skill_fortress_gun_delay'));
+    row('Fortress bonus', [1, 2, 3, 4].map(s => (s + 1) * 10000).map(v => v.toLocaleString('en-GB')));
+  });
+})();
+</script>
