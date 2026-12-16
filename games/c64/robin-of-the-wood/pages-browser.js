@@ -27,6 +27,21 @@ async function check(browser, base, out = null) {
     });
     assert(colours > 1, `#${id} is blank`);
   }
+  // A figure is copied 32 bytes into its two-sprite window, so the window's first ten rows are
+  // empty above it: ink at the top of the canvas means the picture was drawn from its own first
+  // byte, which shears it. rows is how many 42-row window rows to check, rowPx their height.
+  async function emptyTop(id, rows, rowPx) {
+    const ink = await page.locator('#' + id).evaluate((el, [rows, rowPx]) => {
+      const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+      let n = 0;
+      for (let y = 0; y < rows * rowPx; y++) for (let x = 0; x < el.width; x++) {
+        const i = (y * el.width + x) * 4;
+        if (d[i] !== 0x15 || d[i + 1] !== 0x17 || d[i + 2] !== 0x1b) n++;
+      }
+      return n;
+    }, [rows, rowPx]);
+    assert.equal(ink, 0, `#${id} draws in the empty top of the sprite window`);
+  }
   async function settled() {
     await page.waitForFunction(() => {
       const el = document.getElementById('mw-read') || document.getElementById('rw-pos');
@@ -85,7 +100,17 @@ async function check(browser, base, out = null) {
   for (const id of ['rw-screen', 'rw-map', 'rw-strips', 'rw-reach']) await drawn(id);
   await page.waitForTimeout(400);
   for (const id of ['rw-walk', 'rw-swing']) await drawn(id);
-  assert(await page.locator('#rw-music canvas, #rw-music button').count() > 0, 'the tune player mounted');
+  // the walk picture is copied 32 bytes into its two-sprite window, so nothing above row 10
+  await emptyTop('rw-walk', 10, 6);
+  await page.waitForFunction(() => document.querySelectorAll('#rw-music [data-tune]').length > 0, null, { timeout: 15000 });
+  await page.locator('#rw-music [data-tune="0"]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('#rw-music [data-g="vol"]');
+    return el && /^\d+$/.test(el.textContent.trim());
+  }, null, { timeout: 15000 });
+  // $8DD4 sets $D418 = $1F, so the player has volume 15 to play a tune with
+  assert.equal((await page.locator('#rw-music [data-g="vol"]').textContent()).trim(), '15', 'the player sets the chip\'s volume');
+  await page.locator('#rw-music [data-stop]').click();
   await photos('index');
 
   // 02 · Maps. The picker walks the table in order and the readout names the map byte.

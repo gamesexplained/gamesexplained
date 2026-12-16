@@ -1749,3 +1749,62 @@ checks every canvas is drawn and every tab fits 375 and 768 pixels.
 The Maps and Graphics tabs and the Discoveries page were written in this pass,
 `game.json` now names the four tabs, and the build publishes them. What no
 browser here could do is in `TODO.md`: the screenshots and the browser check.
+
+## The pictures were half out of step, and the music was turned down
+
+The contributor reported two faults in the minisite on 16 December 2026: the
+animated pictures of Robin and the walkers looked as if their left and right
+halves were swapped, and the music player made no sound because its volume
+read 0. Both were real, and chasing the second one turned up a third fault
+that would have kept the page silent even with the volume fixed.
+
+- **A picture is the window, not the picture.** The 96-byte walk pictures are
+  copied to `$0820` by `$99F3`, and the page drew each one as 32 rows of three
+  bytes from its own first byte. The window at `$0800` is two sprites of 63
+  bytes, so `$083F` is never displayed and the lower sprite's first row is
+  `$0840`: a bank saved in the window's order has its rows two bytes apart
+  from where the bytes alone put them, and drawn from byte 0 each row lands
+  one row over from the one above. A scan of all 35 walk pictures, the 8
+  walkers and the 12 creature pictures over placement offsets 0 to 32 put
+  offset 32 first on every family (row-to-row change 2.30 bits a byte against
+  2.46 for the picture read on its own), and a live dump of `$0800`-`$087F`
+  with the sprites on showed a coherent figure only in the window's rows: the
+  hood's point in sprite 0's last three rows, the body in sprite 1. The page
+  now builds the window and draws its 42 rows, skipping byte 63 of each half,
+  for Robin's walk, the swing, the creatures and the walkers. The walker's
+  picture goes 32 bytes into the buffer at `$1BDC` (`$B9B0` clears 32 and
+  copies to `$1BFC`), which no note had said before.
+- **The volume.** The game's `sound_init` at `$8DD3` writes `$D418` = `$1F`,
+  and `facts.md` had called that register `$D417` — the filter routing the
+  image never writes. The image holds two stores to `$D418` and no other, so
+  a page that runs only the tune's driver feeds the chip volume 0: the notes
+  are written and nothing is heard. The page's driver now writes the same
+  five registers `$8DD3` does, in its `init`.
+- **The gate, which was the second silence.** With the volume in, a render of
+  the driver through the kit's SID model was still exactly zero. A trace of
+  the player's own writes showed why: `$A13D` stores a waveform byte in the
+  voice's control register and `$A142` does `INC` on the same register to
+  switch the gate on, and the page's `io.read` answered 0, so the `INC` wrote
+  `$01` — gate on, no waveform — where the chip's bus read gives `$11`. The
+  driver's zero page was missing too: the play screen sets `$47` = 1, `$53` =
+  `$FF` and `$46` = 1 at `$A8B8`, and `sound_init` leaves the voices'
+  waveform bytes `$4F` = `$40` and `$50` = `$10`. With both in place, two
+  seconds of tune 1 render at peak 0.725 and rms 0.069; with `$D418` put back
+  to 0, or the bus read put back to 0, the same two seconds are silent.
+  `test_music.py` is that measurement, run as a kit test.
+- **Three wrong turns corrected in place.** `$D417` became `$D418` in
+  `facts.md` and in the comment on `$8DD3`; the walker pictures' destination
+  became `$1BFC`, 32 bytes into the buffer, in eight comments, the picture
+  table's comment and the facts table; and the note that made `$CE9C` a
+  drawing routine was replaced with what the bytes say — `$CE9C` reads a cell
+  and sets `$FB` and copies nothing, while the two 24-byte strips belong to
+  `$CF0D` (a frame number of 7) and to `draw_corpse` at `$BB40`. The same
+  bullet had the `$FC` flag rubbing a figure out; `$CBF1` twice with `$04` is
+  the Bishop's two sacks of gold, which the facts' own section on the Bishop
+  says.
+- **What the check holds.** `pages-browser.js` now also insists that no ink
+  appears in the top ten rows of the walk canvas — the window's empty top,
+  where a picture drawn from its own first byte would show — and that the
+  player's volume reads 15 once a tune is started. `test_music.py` renders
+  the page's own driver text, so a driver edited into silence fails before
+  the page ships.

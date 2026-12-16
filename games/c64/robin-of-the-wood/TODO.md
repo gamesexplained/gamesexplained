@@ -842,6 +842,16 @@ Everything Bronze has, plus:
 - **The media step.** `media.json` still records the tape as unread by the
   kit's reader, and the Graphics tab shows the loading screens as screenshots
   for that reason.
+- **The walker's eighth frame.** The Graphics tab cycles the eight pictures
+  the table at `$69ED` names, but the game does not draw frame 7 from a
+  picture: `$CED6` sends it to `$CF0D`, which copies two 24-byte strips
+  (`$F788`, `$F7A0`) over the six cells instead. Until those strips are
+  placed on a screen the page's eighth frame is the bank's, not the game's.
+- **Where a figure sits on the screen.** The page draws each picture in the
+  two-sprite window the game copies it into, which is the shape the video
+  chip shows for Robin, a creature and a swing. What the walker's window
+  becomes on the screen was not captured: it is drawn into the picture and
+  not by a sprite, so a live frame of a walker mid-row would be the check.
 
 ## Article ideas
 

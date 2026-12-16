@@ -370,6 +370,19 @@ longer ships (`libFLAC.so.12`, `libportaudio.so.2`) were unpacked into
     the same redraw earlier notes called `$0830`-`$087E`, seen from its
     start: the attack replaces the window from `$0800` upward, so the top
     of the hood is the attack frame's own first rows.
+- **The window is two sprites of 63 bytes, and byte 63 is never shown.**
+  A sprite is 21 rows of three bytes, so `$0800`-`$083E` is sprite 0 and
+  `$0840`-`$087E` sprite 1: **`$083F` and `$087F` are the two bytes of the
+  buffer the video chip never displays.** That is why the 96 bytes at
+  `$0820` cannot be read as 32 rows of their own: a picture saved in the
+  order the window shows it has its rows two bytes apart from where the
+  bytes alone would put them, and drawn from its own first byte each row
+  lands one row over from the one above. Every picture bank here is saved
+  that way and every copy puts it in the window at the same place — a walk
+  frame at `$0820` (`$99F3`), a walker's picture at `$1BFC`, 32 bytes into
+  the buffer at `$1BDC` (`$B9B0`), a creature's 104 bytes after 24 zeros
+  (`$B44A`) — except the attack, whose picture is a whole window and goes
+  to `$0800`. A page that draws any of them has to draw the window.
 
 ## Starting a play screen
 
@@ -382,9 +395,17 @@ game and a drawn screen, and one of them explains the table at `$1294`.
   reads `$FF` — the three at `$E9BD`. That is the whole reason the table is
   garbage in the hand-over image and pointers in play: play builds it.
 - `$8DD3` (`sound_init`) silences the SID — zero into each of the 29
-  register addresses from `$D400` — then sets `$D417` = `$1F`, both voices'
-  attack/decay, two pulse widths, and primes the player's own zero page
-  (`$4A` = `$80`, `$4E` = `$20`, `$4F` = `$40`, `$50` = `$10`, `$51` = 1).
+  register addresses from `$D400` to `$D41C` — and then writes five
+  registers, each once: `$D405` = `$09` and `$D40C` = `$0B` (voice 1's and
+  voice 2's attack/decay), `$D418` = `$1F` (volume 15, with the low-pass
+  filter bit that nothing routes to, since `$D417` is never written in the
+  image), `$D409` = `$64` (voice 2's frequency, low byte) and `$D402` =
+  `$FF` (voice 1's pulse width, low byte). It then primes the player's own
+  zero page (`$4A` = `$80`, `$4E` = `$20`, `$4F` = `$40`, `$50` = `$10`,
+  `$51` = 1). The volume is the reason a player that runs the tune's
+  driver without this set-up is silent: the driver writes `$D418` nowhere,
+  and the whole image writes it twice — here, and at `$094B` in the
+  release's own front end, which puts `$0F` there.
 - `$8E22` (`reset_play_counters`) puts `$A9` = 0, `$5D` = 3 (`$5D` is the
   lives), `$D7` = 0 and `$F7` = `$26`, then clears the bytes after it.
 - `$8D4A` (`start_play`) calls all three behind `$4215` and `$424B`,
@@ -399,12 +420,18 @@ game and a drawn screen, and one of them explains the table at `$1294`.
 The figures that walk a row are the only moving things drawn into the
 picture rather than by sprites, and four routines settle them.
 
-- `$CE9C` draws one: it reads the cell under the figure from the screen
-  matrix at `$05E0`, gives up if that cell is `$A9`, and otherwise copies
-  two 24-byte strips — `$F788` and `$F7A0` — into the bitmap at `($B6)`,
-  writes `$9A` into the six cells the figure covers (rows at `$05E0` and
-  `$0608`) and `$0F` into their colour cells at `$D9E0`/`$DA08`. With `$FC`
-  set it calls `$CBF1` twice to rub the figure out again.
+- `$CE9C` (`walker_b_meet`) is a test, not a draw: it reads the cell
+  under the figure from the screen matrix at `$05E0`, gives up if that
+  cell is `$A9`, and otherwise sets `$FB` (`$CED1`) where the flying
+  object's column stands on the figure's or on the one either side of it.
+  It copies no picture.
+- **The figure's last frame draws two strips, not a picture.** `$CED6`
+  sends a frame number of 7 to `$CF0D`, which copies two 24-byte strips —
+  `$F788` and `$F7A0`, the pair `draw_corpse` at `$BB40` copies for a
+  corpse — into the bitmap at `($B6)`, paints the six cells the figure
+  covers (`$0F` into the colour cells at `$D9E0` and `$DA08`, `$9A` into
+  the matrix at `$05E0` and `$0608`), and then spends `$FC`: two `$CBF1`
+  calls with `$04`, the Bishop's two sacks of gold.
 - `$B937` steps it: `$1C8F` holds a three-bit frame with the direction in
   bit 7, `$1C8E` its place down the screen (2 to `$9F`) and `$1C8D` which of
   sixteen columns it is in; the direction flips when the pair matches
@@ -428,7 +455,7 @@ that knows what it is.
 | The attack's pictures | `$841D`-`$8B4D` (13) | 128 bytes | 14 words at `$83E5` (`attack_picture_table`) | `$9E17`, copied to `$0800` |
 | The attack's frames | `$861D`-`$8C7D` (13 scripts) | 24 to 52 bytes | 14 words at `$83C9` (`attack_frame_table`) | `$9B47`, unpacked into the 80 bytes at `$FD90` |
 | The figures that walk | `$69FD`-`$707C` (16) | 104 bytes | 8 words at `$69BD`, 8 at `$69CD` | `copy_creature_picture` `$B44A`, after 24 zero bytes |
-| The walker of the row | `$707D`-`$737C` (8) | 96 bytes | 8 words at `$69ED` (`walker_picture_table`) | `$B9B0`, copied to `$1BDC` |
+| The walker of the row | `$707D`-`$737C` (8) | 96 bytes | 8 words at `$69ED` (`walker_picture_table`) | `$B9B0`, copied to `$1BFC`, 32 bytes into the buffer at `$1BDC` |
 | Five bitmap frames | `$75C7`-`$7846` (5) | 128 bytes | 5 words at `$75BD` (`bitmap_frame_table`) | `$BE7B`, blitted four rows of 32 into the picture |
 | The panel's glyphs | `$F108`-`$F447` (26) | 32 bytes | 26 words at `$F0A0` (`panel_picture_table`) | `$AE37` for the lettering, `$A86C` for the cells the matrix names |
 | The numerals | `$F448`-`$F587` (10) | 32 bytes | 10 words at `$F0D4` (`numeral_table`) | `$C6CE` for the lives count, and `$AFE6`, `$B026`, `$B075` |
@@ -1906,6 +1933,21 @@ three vectors there, not the KERNAL's.
   (`$D407`/`$D408`/`$D40B`), each followed by an `INC` of its control
   register to retrigger the gate. `$47` at zero stops the stepping, and a
   voice on the pulse waveform also stops when `$53` is zero.
+- **Two things outside the player decide whether a tune is heard.** The
+  first is the volume: `sound_init` at `$8DD3` writes `$D418` = `$1F`, and
+  the player writes `$D418` nowhere — the image holds two stores to it and
+  no more, this one and the release's front end at `$094B` — so a run of
+  the player without the set-up is silent whatever notes it writes. The
+  second is the gate: the `INC` that retriggers a voice reads its control
+  register before it writes, and the chip answers no register in
+  `$D400`-`$D418`, so the read hands back the data bus, the last value
+  written, which is the waveform byte `$A13F` has just stored. A player
+  whose read answers 0 leaves the control register at `$01` — gate on, no
+  waveform chosen, silence — where the chip gets `$11`. The play screen
+  primes the player's own zero page at `$A8B8`-`$A8C5`: `$47` = 1, `$53` =
+  `$FF` and `$46` = 1, and `sound_init` leaves `$4A` = `$80`, `$4E` =
+  `$20`, `$4F` = `$40` (voice 2's waveform, pulse) and `$50` = `$10`
+  (voice 1's, triangle) behind it.
 - **The frequencies are one table of 77 semitones**, high bytes at
   `$A19B` and low at `$A1E8`, from `$0226` (32.3 Hz) upward, with entry
   12 exactly twice entry 0. The player reads both twelve entries in — its
@@ -2070,7 +2112,8 @@ What the readers say, stretch by stretch:
   sits at `$43BC`; the blocks nearest `$4466` are named in `symbols.json`
   and this is the rest of the same library.
 - `$5419`-`$737B` (8,035) is reached through the 8-word table at `$69ED`:
-  `$B9C2` copies 96 bytes from the block each entry names into `$1BDC`.
+  `$B9C2` copies 96 bytes from the block each entry names into `$1BFC`,
+  32 bytes into the buffer at `$1BDC`.
   The block the ten seconds read was `$7087`, and no other byte of the
   stretch was read in that time: a library of frames behind a table, not
   a table the game walks.

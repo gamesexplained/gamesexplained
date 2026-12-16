@@ -132,7 +132,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <div class="plate">
     <div class="rw-pair">
       <div>
-        <canvas id="rw-walk" class="rw-fig" width="192" height="256" aria-label="Robin's walk pictures cycling"></canvas>
+        <canvas id="rw-walk" class="rw-fig" width="192" height="264" aria-label="Robin's walk pictures cycling"></canvas>
         <p class="cap"><b>Walk.</b> The ten rightward pictures of the bank at <code>$79E5</code>. In play a new picture comes every four steps of the walk, so this pace is a stand-in for movement, not a clock the game keeps.</p>
       </div>
       <div>
@@ -316,11 +316,12 @@ function rwPaint(ctx, px, scale, sx, sy) {
   }
   ctx.putImageData(img, sx | 0, sy | 0);
 }
-// A picture of a fixed-size bank: bytes a row, rows, in the screen's multicolour colours.
-function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour) {
+// One picture of a fixed size, bytesPerRow bytes a row, at (px, py), scale pixels a pixel. rowAt
+// names the byte a row starts at, for a picture whose rows are not one after another.
+function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour, rowAt) {
   const PAL = C64.PAL;
   for (let y = 0; y < rows; y++) for (let b = 0; b < bytesPerRow; b++) {
-    const byte = data[y * bytesPerRow + b];
+    const byte = data[(rowAt ? rowAt(y) : y * bytesPerRow) + b];
     for (let k = 0; k < 4; k++) {
       const bits = (byte >> (6 - 2 * k)) & 3;
       if (bits === 0) continue;
@@ -328,6 +329,15 @@ function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour) {
       ctx.fillRect(px + (b * 4 + k) * 2 * scale, py + y * scale, 2 * scale, scale);
     }
   }
+}
+// The two-sprite window, 21 rows of three bytes for each sprite, byte 63 of it never shown. A
+// figure is copied into this window and not drawn from its bank on its own: $99F3 puts a walk
+// picture at $0820 and $9E17 an attack picture over the whole of $0800. The banks are saved in the
+// window's order, so a picture read from its own first byte comes out a row out of step.
+function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
+  const win = new Uint8Array(128);
+  win.set(pic.subarray(0, 128 - at), at);
+  rwFigure(ctx, win, 3, 42, px, py, scale, colour, (r) => (r < 21 ? 3 * r : 64 + 3 * (r - 21)));
 }
 // end of robin-draw
 </script>
@@ -341,10 +351,17 @@ function createDriver(D, C64Cpu) {
   const base = new Uint8Array(0x10000);
   base.set(D.mem, D.base);
   const sid = new Uint8Array(25);
-  let mem, cpu, writes = [];
+  let mem, cpu, writes = [], bus = 0;
   const io = {
-    read(ad) { return 0; },
-    write(ad, val) { if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); } },
+    // The chip answers no register in $D400-$D418, so a read of one hands back the data bus: the
+    // last value written. The player leans on it. $A13D loads the waveform byte, stores it in the
+    // voice's control register and then does INC on the same register to switch the gate on, and
+    // that INC reads the register before it writes — without the bus the gate comes on with no
+    // waveform chosen ($01 instead of $11), which is silence.
+    read(ad) { return ad >= 0xD400 && ad <= 0xD418 ? bus : 0; },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; bus = val; writes.push(ad - 0xD400, val); }
+    },
   };
   return {
     sid,
@@ -353,8 +370,22 @@ function createDriver(D, C64Cpu) {
       mem = base.slice();
       cpu = new C64Cpu.CPU(mem, { port: 0x15, io });
       sid.fill(0); writes = [];
+      // The game's own sound set-up at $8DD4 sits outside the bytes this page carries, and it is
+      // what makes the chip audible: it zeroes $D400-$D41C, then writes voice 1's attack/decay,
+      // $D418 = $1F (volume 15 and the low-pass filter), voice 2's attack/decay, voice 2's low
+      // frequency and voice 1's pulse width. Without $D418 the driver runs and the chip is silent.
+      for (const [reg, val] of [[0x05, 0x09], [0x18, 0x1f], [0x0c, 0x0b], [0x09, 0x64], [0x02, 0xff]]) io.write(0xd400 + reg, val);
+      writes = [];                    // the set-up is not a frame of the driver's work
+      // The rest of $8DFC-$8E21: the player's own zero page, which the driver reads for its voices'
+      // control bytes ($4F = $40 pulse for voice 2, $50 = $10 triangle for voice 1), its counters
+      // ($4A = $80, $4E = $20, $51 = 1) and the flags it clears on the way in.
+      mem[0x4a] = 0x80; mem[0x4e] = 0x20; mem[0x4f] = 0x40; mem[0x50] = 0x10; mem[0x51] = 0x01;
+      for (const z of [0x48, 0x49, 0x4b, 0x4c, 0x4d, 0x52]) mem[z] = 0;
+      // $A8B8 sets these three as the play screen starts: $47 = 1 stands the voices on the first
+      // pattern, $53 = $FF is the flag that stops the driver clearing $47 again, and $46 = 1 is the
+      // tune. $A115 sets $46 to $80 once a tune has been started, which is what keeps it running.
+      mem[0x47] = 0x01; mem[0x53] = 0xff;
       mem[0x46] = D.tunes[t] & 0xFF;
-      mem[0x53] = 0xFF;   // the pulse width the game sets so a pulse voice keeps sounding
     },
     stop() { cpu = null; },
     play() {
@@ -451,16 +482,17 @@ function createDriver(D, C64Cpu) {
   // the two sprite animations
   function animateRobin() {
     const walk = $('rw-walk'), swing = $('rw-swing');
-    const wctx = C64.canvas(walk, 192, 256), sctx = C64.canvas(swing, 192, 336);
+    const wctx = C64.canvas(walk, 192, 264), sctx = C64.canvas(swing, 192, 336);
+    const word = (a) => L.ram[a] | L.ram[a + 1] << 8;
     let f = 0;
     setInterval(() => {
-      wctx.fillStyle = '#15171b'; wctx.fillRect(0, 0, 192, 256);
-      const a = L.sym('figure_picture_bank');
-      // the first ten pictures at $79E5 are 96 bytes each
-      rwFigure(wctx, L.ram.subarray(0x79E5 + (f % 10) * 96, 0x79E5 + (f % 10 + 1) * 96), 3, 32, 12, 8, 6, 5);
+      wctx.fillStyle = '#15171b'; wctx.fillRect(0, 0, 192, 264);
+      // the bank at $799F holds the ten rightward walk pictures in its first ten words
+      const bank = L.sym('figure_picture_bank'), pic = word(bank + 2 * (f % 10));
+      rwWindowFigure(wctx, L.ram.subarray(pic, pic + 96), 32, 12, 6, 6, 5);
       sctx.fillStyle = '#15171b'; sctx.fillRect(0, 0, 192, 336);
-      const p = L.ram[0x83E5 + 2 * (f % 13)] | L.ram[0x83E6 + 2 * (f % 13)] << 8;
-      rwFigure(sctx, L.ram.subarray(p, p + 128), 3, 42, 12, 0, 6, 5);
+      const p = word(L.sym('attack_picture_table') + 2 * (f % 13));
+      rwWindowFigure(sctx, L.ram.subarray(p, p + 128), 0, 12, 0, 6, 5);
       // the xors of the swing into the bitmap are not drawn: this is the sprite window
       f++;
     }, 125);
