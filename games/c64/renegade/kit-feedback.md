@@ -1,41 +1,27 @@
 # Renegade — kit feedback
 
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
+Written in the retrospective (`kit/skills/core/80-retro`). Linux x86_64
+cloud container, VICE 4.0.0 (x64sc, GUI build under Xvfb), regenerator2000
+0.9.20, Python 3, Node 22.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "A map or screen a page draws from the game's data takes its character set, colour mode and shared colours from the registers the game sets for that band of the screen": I compared the map renderer's pixels with the emulator's screenshot, and that comparison found the charset copy that leaves `$F500` unwritten.
+- `70-minisite`: "Draw from the memory the game draws from": the renderer copies each level's charset the way `memcpy` does, its missed byte included, instead of reading the shapes straight from the source table.
+- `70-minisite`: "A shape the game paints into the screen itself is drawn by the game's own routine on the kit's processor": the fighter viewer runs `build_sprites` rather than a port of its placement rules, which have three cases and a multiplexed sprite.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+None.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+The project helper that lists callers read VICE 4.0.0 snapshots at the wrong offset until it was switched to the kit's `snapshot.read`; the kit's own reader would have saved the hour.
