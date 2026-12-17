@@ -288,17 +288,19 @@ function scene(room, prepare) {
   sc.play();
   if (room) sc.enter(room);
   if (prepare) prepare(sc);
+  // no frame on the way to the scene is drawn (track, anc-play.js)
+  sc.S.track = false;
   sc.until(() => settled(sc), 600);
+  sc.S.track = true;
   return sc;
 }
 
+// each demonstration runs the game to its scene first: one at a time, so the page paints between them
 function start() {
-  gravity();
-  drums();
-  turns();
-  walls();
-  tables();
   requestAnimationFrame(loop);
+  const work = [gravity, drums, turns, walls, tables];
+  const next = () => { const f = work.shift(); if (!f) return; f(); setTimeout(next); };
+  next();
 }
 
 // ---- 01 gravity

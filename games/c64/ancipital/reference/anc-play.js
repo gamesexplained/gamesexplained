@@ -16,6 +16,9 @@
 //   sound     each frame's SID writes, in SLICES lists of [register, value, ...] by the part of
 //             the frame they came in, until the page takes them
 //   crashed   true once the port has stopped where the game crashes (room 68 in the attract demo)
+//   track     false while running to a frame that will not be drawn: the memory's changes in the
+//             frame are not logged for C64.drawFrame, which until a page has drawn a frame means
+//             comparing all of memory at every line. The frame after tracking resumes is whole
 //   reads     how many times the game has read the keyboard or the joystick ($DC00, $DC01), for
 //             a page that holds a tapped key until the game has looked (PlayControls.hold)
 //   clock, frames, passes, vic, colour, sid, P
@@ -93,7 +96,7 @@ globalThis.AncipitalPlay = (function () {
     vic[0x11] = 0x1B; vic[0x16] = 0xC8; vic[0x18] = 0x15;
     const cia = { pra: 0x7F, ddra: 0xFF, ddrb: 0, mask: 1, flags: 0, due: TIMER, pra2: 0x97, ddra2: 0x3F };
     const keys = new Set();
-    const S = { clock: 0, frames: 0, passes: 0, irqs: 0, irqCycles: 0, shown: null, sound: [], keys, joy: 0x1F, joy1: 0x1F, vic, colour, sid, M, crashed: false, reads: 0 };
+    const S = { clock: 0, frames: 0, passes: 0, irqs: 0, irqCycles: 0, shown: null, sound: [], keys, joy: 0x1F, joy1: 0x1F, vic, colour, sid, M, crashed: false, reads: 0, track: true };
     const bank = () => (3 - ((cia.pra2 | ~cia.ddra2) & 3)) << 14;
     const C = o.Collide.create(vic, (a) => M[bank() | a], (i) => colour[i]);
     let done = -1, latch = 0, inIrq = false, owed = 0, irqOwed = 0, badFrame = false, pending = false, irqLeft = 0;
@@ -104,9 +107,9 @@ globalThis.AncipitalPlay = (function () {
     };
     // the interrupt's handler runs at once, as it is taken, and its cycles are spent after it,
     // while irqLeft counts them down; the memory it changes is logged where they end
-    const moved = () => { if (vm && irqLeft <= 0) vm.at(S.clock, cur.writes, bank() >> 14); };
+    const moved = () => { if (vm && S.track && irqLeft <= 0) vm.at(S.clock, cur.writes, bank() >> 14); };
     const irqEnded = () => {
-      if (!vm) return;
+      if (!vm || !S.track) return;
       const n = cur.writes.length, w = [line(), S.clock % LINE + 1];
       vm.at(S.clock, cur.writes, bank() >> 14);
       for (let i = n; i < cur.writes.length; i++) { cur.writes[i][0] = w[0]; cur.writes[i][1] = w[1]; }
