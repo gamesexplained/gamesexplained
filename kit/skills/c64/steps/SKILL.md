@@ -27,7 +27,7 @@ JavaScript file's header is its manual.
 | `frame` | `10-orient`, step 3; `70-minisite`, "One frame, rebuilt from memory" | `python3 kit/c64/frame.py capture`, `compare` and `trim` ("The frame", below) |
 | `sound` | `70-minisite`, "The sound" | the SID, `site/lib/sid.js`, playing the game's own driver run on the kit's 6502 or ported, or for a game with no driver a recording of its writes played by `kit/c64/sid_record.js` ("The sound", below); a Play tab hands it its game's writes with `C64Sid.host({ live: true })` and `push` |
 | `fixes` | `60-verify`, the checker's corrections | `python3 kit/c64/r2000.py --apply fixes.json` sends them to the disassembler, keeps each comment's kind, and refuses a label given to two addresses before anything is sent |
-| `page` | `70-minisite`, "Building it" | `site/lib/c64.js` (`C64.load`, the glyph, screen and sprite drawing, `C64.renderFrame`, `C64.drawFrame`, `C64.videoMemory`), `site/lib/sid.js`, `site/lib/collide.js`, and `lib/cpu6502.js` as `C64Cpu` |
+| `page` | `70-minisite`, "Building it" | `site/lib/c64.js` (`C64.load`, the glyph, screen and sprite drawing, `C64.renderFrame`, `C64.drawFrame`, `C64.videoMemory`), `site/lib/sid.js`, `site/lib/collide.js`, `lib/cpu6502.js` as `C64Cpu`, `lib/c64-machine.js` as `C64Machine` and `lib/c64-screen.js` as `C64Screen` ("The machine") |
 
 ## The simulator
 
@@ -56,6 +56,14 @@ and `onReturn` to watch and a hook at the KERNAL's exit that ends with
 `leave()` where the game needs one: a `tick` or `take` of the test's own
 runs each handler whole, and the collisions a handler latches after its
 `cli` are lost. `kit/c64/lockstep.js` runs a port beside it.
+
+A page runs the same machine as `lib/c64-machine.js` (`C64Machine`,
+loaded after `lib/cpu6502.js`, `lib/sid.js` and `lib/c64.js`) to show
+what the game's own code draws on the listing's bytes, such as an ending
+too long to rebuild by hand: `screen()` records each frame as
+`C64.renderFrame` draws it, and `lib/c64-screen.js` (`C64Screen`) runs it
+in real time in a canvas, with the SID heard through the widget's sound
+switch.
 
 A game that keeps the KERNAL and reads whole lines through `CHRIN` needs
 neither: `kit/c64/kernal_lines.js` runs it a typed line at a time on the
@@ -130,10 +138,16 @@ with `kit/c64/sid_record.js`, load it from a script beside the page,
 and play it with that file's `replayDriver`, copied into the page as it
 is there. A test beside the page makes the recording again from the port
 and fails where it differs, so a change to the port cannot leave the
-page playing old sound. `C64Sid.host({ live: true })` is for a Play tab
-only, where the game runs as the reader plays it: a page of effects that
-streams a port live has no seek bar, no ball and no piano roll, and its
-sound depends on the reader's frame rate.
+page playing old sound. Each button is one effect alone, as on a game
+with a driver: of the writes to a voice's frequency and control
+registers, keep only those of the effect's own routines (the port's
+innermost routine on the call stack names the writer), and start every
+voice with its waveform and gate off, because a moment of play mixes the
+sounds of everything happening in it. `C64Sid.host({ live: true })` is
+for a picture that runs as the reader watches, such as a Play tab or an
+ending (`C64Screen`), where the sound keeps time with it: a page of
+effects that streams a port live has no seek bar, no ball and no piano
+roll, and its sound depends on the reader's frame rate.
 
 Writes that match the game's frame by frame can still be silent: the chip
 plays nothing while the low four bits of `$D418` are 0, and many games

@@ -65,10 +65,97 @@
   <p class="fig">05 · The order</p>
   <h2 class="t">After level 12, any level at all</h2>
   <p class="lede">The levels come in order once. After the twelfth, <a href="source.html#9B1C"><code>next_level</code></a> sets a flag and picks every level after that at random.</p>
-  <p>Finishing level 12 plays the ending, WELL DONE, once. From then on each new level is a random number from 1 to 12, so a level can come up twice running and another not at all (<a href="source.html#9B1C"><code>next_level</code></a>).</p>
+  <p>Finishing level 12 plays <a href="#ending">the ending, WELL DONE</a>, once. From then on each new level is a random number from 1 to 12, so a level can come up twice running and another not at all (<a href="source.html#9B1C"><code>next_level</code></a>).</p>
+</section>
+
+<section id="ending">
+  <p class="fig">06 · The ending</p>
+  <h2 class="t">WELL DONE, in colours that pour down the letters</h2>
+  <p class="lede">The first time level 12 is finished, the game clears the screen and spells WELL DONE in big blocks. The colours run down through the letters while Jumpman dances in the O and the ending tune plays.</p>
+  <div class="plate" id="jj-end">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="jj-end-play" disabled>▶ Play the ending</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="jj-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;background:#000" aria-label="The ending, WELL DONE, played by the game's own code"></canvas>
+    <p id="jj-end-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab, from its own start and sent from the title straight to the ending (<a href="source.html#9CF9"><code>ending</code></a>). The game runs beside a copy of the KERNAL that its boot makes in RAM; the page stands in for the three pieces of it the game calls, the interrupt's entry, the NMI's return and the keyboard scan. The letters are the one character the ending takes from the C64's character ROM, the reversed space, eight bytes of <code>$FF</code>, which the page carries.</p>
+  </div>
+  <p><a href="source.html#BF00"><code>ending_screen</code></a> reads the banner from <a href="source.html#BFC9"><code>well_done</code></a>, 15 rows of 24 bits, three bytes to a row, and puts a reversed space on the text screen for each bit that is set. It fills 36 cells of the row above the letters with colours in turn, and starts <a href="source.html#BF79"><code>ending_colours</code></a>: every other frame that row turns one cell, and each row of the colour memory takes the colours of the row above it, so the colours fall through the letters.</p>
+  <p>Jumpman is sprite 1, placed in the O (<a href="source.html#9EE3"><code>ending_sprites</code></a>). While the tune plays, <a href="source.html#9D2A"><code>ending_task</code></a> gives him the next of his dance shapes every 16 frames. The ending waits 128 frames, plays <a href="music.html#music">the ending tune</a>, and waits 128 frames more, about 15 seconds in all. Then the next turn begins, on a level chosen at random.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
 <script src="reference/jj-page.js"></script>
 <script>JJ.mountMap(document.getElementById('mapRoot'));</script>
+<script>
+/* jj-end: the ending after level 12, run by the game's own code */
+(() => {
+  const box = document.getElementById('jj-end'), cv = document.getElementById('jj-end-cv');
+  const play = document.getElementById('jj-end-play'), stat = document.getElementById('jj-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // The game runs with a copy of the KERNAL in RAM, which its boot makes. Ours, in its place: the
+  // interrupt's entry at $FF48 (save A, X and Y, jump through $0314), an RTI for the NMI at $FE43,
+  // an RTS for the keyboard scan at $FF9F, the vectors, and a loop at $FF40 to park in at the end
+  const ENTRY = [0x48, 0x8A, 0x48, 0x98, 0x48, 0x6C, 0x14, 0x03], PARK = 0xFF40;
+  // The one character the ending takes from the C64's character ROM (901225-01): the reversed space,
+  // screen code $A0, eight bytes of $FF at $D500-$D507, the ROM's offset $500
+  const CHAR = new Uint8Array(4096); CHAR.fill(0xFF, 0x500, 0x508);
+  const SCENES = [[0xBF00, 'WELL DONE, a reversed space for each lit cell of a 24 by 15 picture'],
+    [0xBF6A, 'The ending tune, while the colours run down the letters and Jumpman dances'],
+    [0xBF73, 'The tune is over, and the colours run on for 128 frames more'],
+    [0x9D20, 'Then the next turn, on a level drawn at random from now on']];
+  let ram = null, v = null, scene = -1, last = -1, parked = -1;
+
+  function machine() {
+    const r = ram.slice();
+    r.set(ENTRY, 0xFF48); r[0xFE43] = 0x40; r[0xFF9F] = 0x60; r.set([0x4C, PARK & 255, PARK >> 8], PARK);
+    r.set([0x43, 0xFE, 0x00, 0x00, 0x48, 0xFF], 0xFFFA);
+    const m = new C64Machine.Machine({ ram: r, pc: 0x8009, port: { dir: 0x2F, data: 0x35 }, cia: true, rom: { char: CHAR } });
+    m.cpu.sp = 0xFF;
+    // cold_start: IOINIT, which it finds by reading the KERNAL's code, and the copy of the
+    // character ROM to $2000, which the ending does not show, are left out
+    m.hooks[0x8159] = () => { m.cpu.pc = 0x8178; return true; };
+    m.hooks[0x81CA] = () => { m.cpu.pc = 0x81F2; return true; };
+    // the title: straight on to the ending, as if level 12 had just been finished
+    m.hooks[0x958D] = () => { m.cpu.pc = 0x9CF9; return true; };
+    scene = -1; parked = -1;
+    SCENES.forEach(([a], i) => {
+      m.hooks[a] = () => { if (i > scene) scene = i; if (a === 0x9D20) { m.cpu.pc = PARK; return true; } return false; };
+    });
+    return m;
+  }
+  function onFrame(m, n) {
+    if (scene !== last && scene >= 0) { last = scene; stat.textContent = SCENES[scene][1]; }
+    if (scene === 3 && parked < 0) parked = n;
+    if (parked >= 0 && n - parked >= 25) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => { last = -1; stat.textContent = 'Level 12 is done: the screen goes blank'; v.show(machine(), { onFrame }); play.textContent = '▶ Start again'; });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(300);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The ending, part way through its tune';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>

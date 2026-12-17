@@ -174,9 +174,83 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
 
 <section id="ending">
   <p class="fig">10 · The ending</p>
-  <h2 class="t">Round again</h2>
-  <p>After the fourth level the princess waits on an empty screen, and the knight walks to her under the words WELL DONE YOU HAVE SAVED THE PRINCESS (<a href="source.html#0DA1" title="$0DA1"><code>ending_sequence</code></a>). Then play goes on from the first level (<a href="source.html#0914" title="$0914"><code>check_end_of_life</code></a>), with the score and the lives kept, until the lives run out.</p>
+  <h2 class="t">The knight walks to the princess, and the game starts again</h2>
+  <p class="lede">After the fourth level the play screen empties. WELL DONE YOU HAVE SAVED THE PRINCESS appears at the top, and the knight walks across to the princess. Then the first level begins again.</p>
+  <div class="plate" id="gng-end">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="gng-end-play" disabled>▶ Play the ending</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="gng-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;background:#000" aria-label="The ending, the knight walking to the princess, played by the game's own code"></canvas>
+    <p id="gng-end-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab, from its entry with the title skipped. On the first frame of play the page marks the fourth level complete (<code>level_number</code>, <code>level_complete</code>), as the knight does when he walks through its gate with the key, and the rest is the game's. The page stops when the ending hands back, before the first level is drawn again.</p>
+  </div>
+  <p><code>ending_sequence</code> loads the title's layout, which has an empty play area (<code>set_level_colours</code> with level 5), and takes every object off the screen. Then it puts up two: the princess on the right (<code>spr_princess</code>) and the knight on the left. It copies <code>ending_text</code> to the top of the screen, and each frame it moves the knight a pixel to the right and gives him the next of his four walking shapes. When his position byte wraps round to 0, after 226 frames, about four and a half seconds, he is beside her and the ending is over.</p>
+  <p>Then play goes on from the first level (<code>check_end_of_life</code>), with the score and the lives kept, until the lives run out.</p>
 </section>
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* gng-end: the ending after the fourth level, run by the game's own code */
+(() => {
+  const box = document.getElementById('gng-end'), cv = document.getElementById('gng-end-cv');
+  const play = document.getElementById('gng-end-play'), stat = document.getElementById('gng-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // show_game_over ($0E34) is code nothing calls: the page puts a loop there to park in
+  const PARK = 0x0E34;
+  let ram = null, v = null, phase = 0, parked = -1;
+
+  function machine() {
+    const r = ram.slice();
+    r.set([0x4C, PARK & 255, PARK >> 8], PARK);
+    // the loader's hand-over: the game's entry, with the screen on as the KERNAL leaves it
+    const m = new C64Machine.Machine({ ram: r, pc: 0x0850, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.sp = 0xFF; m.ioWrite(0xD011, 0x1B);
+    phase = 0; parked = -1;
+    // the title is skipped; on the first frame of play the fourth level is marked complete, as the
+    // knight walking through its gate with the key marks it
+    m.hooks[0x0892] = () => { m.cpu.pc = 0x0895; return true; };
+    m.hooks[0x08E0] = () => { if (phase === 0) { phase = 1; m.ram[0x3536] = 3; m.ram[0x3591] = 1; } return false; };
+    m.hooks[0x0DA1] = () => { phase = 2; return false; };
+    // the ending hands back to the main loop, which would start the first level again
+    m.hooks[0x092E] = () => { phase = 3; m.cpu.pc = PARK; return true; };
+    return m;
+  }
+  function onFrame(m, n) {
+    if (phase === 2 && stat.dataset.p !== '2') { stat.dataset.p = '2'; stat.textContent = 'The knight walks to the princess, a pixel a frame'; }
+    if (phase === 3 && parked < 0) { parked = n; stat.textContent = 'He has reached her: next, the first level again'; }
+    if (parked >= 0 && n - parked >= 25) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    stat.dataset.p = ''; stat.textContent = 'The fourth level is done';
+    v.show(machine(), { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(120);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The ending, half way across';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>

@@ -32,7 +32,8 @@ Sources:
 | High-score table of ten entries with three-letter initials | live | `$83E8`, `game_over_scores` (`$97F0`) |
 | Pause with F7 | live | `pause_check` (`$21CF`): the clock stopped while it was held |
 | F5 abandons a game | live | `abort_key_check` (`$9B3A`): the attract mode came back |
-| Escape in a truck at the end of part one | open | message 46 says the truck has already left; the ending that uses it was not reached |
+| Part two's ending: No. 5 goes behind a van, the decoy robot walks out and a helicopter shoots it; YOU HAVE SUCCESSFULLY CONSTRUCTED A DECOY ROBOT, THE END | confirmed | `part_two_win_sequence` (`$39F5`) and the six steps of `end_sequence_table` (`$3AE0`), run to their end on the page's machine on 17 December 2026 |
+| Escape in a truck at the end of part one | open | message 46 says the truck has already left; the ending that uses it was not reached. A van does appear in part two's ending (row above) |
 
 ## Beyond the documentation
 

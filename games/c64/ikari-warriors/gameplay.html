@@ -140,8 +140,20 @@ sup.fn + sup.fn::before{content:","}
 
 <section id="ending">
   <p class="fig">10 · The end</p>
-  <h2 class="t">The end of the road</h2>
-  <p>Twelve rows before the road ends, its script puts eight figures on the screen (<a href="source.html#2EC1"><code>ending_setup</code></a>). At the last row it hands over to <a href="source.html#C77C"><code>route_finished</code></a>, which gives each player with lives left 100,000 points, in twenty steps of 5,000, and prints the message at <a href="source.html#B7F7"><code>ending_text</code></a>: "Congratulations, you have rescved Colonel Cook and received 100,000 pts. Continue to fight hard and bring freedom to the people you protect." The spelling is the game's own (<a href="discoveries.html#rescved">Discoveries</a>).</p>
+  <h2 class="t">The road ends in a village, under a soldier four times your height</h2>
+  <p class="lede">The last stretch of the road is a red carpet between the buildings of a village. At its top waits a soldier four times the height of yours, and when the road runs out, the game writes its congratulations around the figure.</p>
+  <div class="plate" id="ik-end">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="ik-end-play" disabled>▶ Walk the last stretch</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="ik-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;background:#000" aria-label="The last stretch of the road and the ending, played by the game's own code"></canvas>
+    <p id="ik-end-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab. The page starts a game for one player and, while the game draws the start of the road, runs the road's script on through its first 1,805 rows with the game's own <a href="source.html#7F80"><code>draw_map_row</code></a>. It moves the scroll position on to match and passes over the soldiers and tanks of the road behind. From there the stick is held up with fire pressed, and the rest is the game's.</p>
+  </div>
+  <p>Twelve rows before the road ends, its script calls <a href="source.html#2EC1"><code>ending_setup</code></a>, which clears away the soldiers and puts up the figure: eight sprites, two across and four down, all in green (<a href="source.html#2EF5"><code>ending_figures</code></a>). Every eight frames five of them change shape, so that its face and hands move. The game does not name the figure, but the message it writes around it says the player has rescued Colonel Cook.</p>
+  <p>At the last row the script hands over to <a href="source.html#C77C"><code>route_finished</code></a>, which gives each player with lives left 100,000 points, in twenty steps of 5,000, and prints the message at <a href="source.html#B7F7"><code>ending_text</code></a>: "Congratulations, you have rescved Colonel Cook and received 100,000 pts. Continue to fight hard and bring freedom to the people you protect." The spelling is the game's own (<a href="discoveries.html#rescved">Discoveries</a>). About ten seconds later the game waits for fire, then ends as any other game does, with GAME OVER.</p>
   <p>A top-ten score at the end of a game is entered in the high-score table with a name of nine letters (<a href="source.html#CA90"><code>enter_high_score</code></a>).</p>
 </section>
 </main>
@@ -175,6 +187,104 @@ sup.fn + sup.fn::before{content:","}
     td.appendChild(sw); td.appendChild(document.createTextNode(name + ' (kind ' + kind + ')'));
     tr.insertCell().textContent = does;
   });
+})();
+</script>
+
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* ik-end: the last stretch of the road and the ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('ik-end'), cv = document.getElementById('ik-end-cv');
+  const play = document.getElementById('ik-end-play'), stat = document.getElementById('ik-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // The page starts its game this many rows along the road, and shows it from this many frames
+  // after play begins, once the start's scenery has scrolled away
+  const ROWS = 1805, SHOW = 165;
+  // Ours, at $CF80, where the listing has no bytes: a loop that runs draw_map_row ($7F80) as many
+  // times as the counter at $CFF0 says, then goes back to the intro's last draw (draw_rows_48, $2317)
+  const LOOP = [0x20, 0x80, 0x7F, 0xCE, 0xF0, 0xCF, 0xD0, 0xF8, 0xCE, 0xF1, 0xCF, 0x10, 0xF3, 0x4C, 0x17, 0x23];
+  const SCENES = ['The last stretch of the road: grey ground and a red carpet between buildings',
+    'The ending\'s figure: eight sprites, two across and four down',
+    'The end of the road: 100,000 points, counted up in twenty steps, and the message',
+    'About ten seconds on, the game waits for fire, then ends as any other does, with GAME OVER and the high scores'];
+  let ram = null, v = null, start = null, scene = 0, last = -1, fin = -1;
+
+  // a game for one player, its road's script run through the first ROWS rows, the stick held up
+  // with fire: the machine saved SHOW frames after play begins
+  function prepare(done) {
+    const r = ram.slice(), n = ROWS - 34;
+    r.set(LOOP, 0xCF80); r[0xCFF0] = n & 255; r[0xCFF1] = (n & 255) ? n >> 8 : (n >> 8) - 1;
+    const m = new C64Machine.Machine({ ram: r, pc: 0x0F80, port: { dir: 0x2F, data: 0x37 }, cia: true, tod: true });
+    m.cpu.sp = 0xFF;
+    const M = m.ram;
+    let stage = 0, skip = false, live = false, after = 0, f = 0;
+    // title_loop: start a game for one player at once, as fire on the title does
+    m.hooks[0x1419] = () => { M[0x12] = 1; m.cpu.pc = 0x145A; return true; };
+    // the intro has drawn its first 34 rows: run the script on for the rest, then let the intro's
+    // last draw carry on from there, skipping its restart of the script ($39A1)
+    m.hooks[0x2317] = () => { if (stage === 0) { stage = 1; m.cpu.pc = 0xCF80; return true; } if (stage === 1) { stage = 2; skip = true; } return false; };
+    m.hooks[0x39A1] = () => { if (skip) { skip = false; m.cpu.pc = 0x39A3; return true; } return false; };
+    // the intro done: the scroll position moved on 8 for each row, and the soldiers and tanks of
+    // the road behind passed over, in route_list and tank_list
+    m.hooks[0x1468] = () => {
+      if (stage !== 2) return false;
+      stage = 3; live = true;
+      const s = (M[0x0C] | M[0x0D] << 8) + 8 * ROWS; M[0x0C] = s & 255; M[0x0D] = s >> 8;
+      let p = M[0x94] | M[0x95] << 8; while ((M[p] | M[p + 1] << 8) < s) p += 4; M[0x94] = p & 255; M[0x95] = p >> 8;
+      let t = 0; while ((M[0x2A2A + t] | M[0x2A2B + t] << 8) < s) t += 4; M[0x4E] = t;
+      m.joy = 0x0E;
+      return false;
+    };
+    (function step() {
+      const t0 = Date.now();
+      while (Date.now() - t0 < 25) {
+        m.runFrames(1); f++;
+        if (live && ++after >= SHOW) { done(m.save()); return; }
+        if (f > 3000) { stat.textContent = 'The game did not reach the road.'; return; }
+      }
+      stat.textContent = 'Starting a game and running the road\'s script to its last stretch: ' + Math.min(99, Math.round(f / 12.3)) + ' %';
+      setTimeout(step, 0);
+    })();
+  }
+  function machine() {
+    const m = C64Machine.Machine.restore(start);
+    scene = 0; fin = -1;
+    m.hooks[0x2EC1] = () => { if (scene < 1) scene = 1; return false; };
+    m.hooks[0xC77C] = () => { if (scene < 2) scene = 2; return false; };
+    return m;
+  }
+  function onFrame(m, n) {
+    if (scene === 2 && fin < 0) { fin = n; m.joy = 0x1F; }
+    if (fin >= 0 && n - fin >= 300) scene = 3;
+    if (scene !== last) { last = scene; stat.textContent = SCENES[scene]; }
+    if (scene === 3) { play.textContent = '▶ Walk it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => { last = -1; v.show(machine(), { onFrame }); play.textContent = '▶ Start again'; });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      prepare((s) => {
+        start = s;
+        v.show(machine(), { onFrame: () => true });
+        stat.textContent = SCENES[0];
+        play.disabled = false;
+      });
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
 })();
 </script>
 

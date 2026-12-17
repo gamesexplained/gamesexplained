@@ -32,7 +32,7 @@ from reading the code in the snapshot named in `orientation.md`.
 
 - Raster IRQ `$95E1` each frame calls `sound_tick` and decrements `$5B2E`; `wait_frame` `$5C1F` waits for 0 and sets 4, so the main loop runs at most 12.5 times a second on PAL.
 - Death: `deadly_contact` sets `$9011` = 12 turns; `handle_death` `$7A74` counts it down.
-- Victory room: countdown `$AF6F` from `$40`; fanfare at `$30`, FREEDOM flashes on even counts, game ends when negative (`do_victory_room` `$5B8E`).
+- Victory room: countdown `$AF6F` from `$40`, one step a main-loop pass; fanfare at `$30`, FREEDOM flashes on even counts, game ends when negative (`do_victory_room` `$5B8E`). Six objects of function 36 (`switch_obj_to_fire` `$AFC2`, sprite `$4C`, the ball) sit hidden in the room; each time the count is 0 one of them becomes a fired shot (function 25) and sets the count to `$60`, so the game ends after 64 + 6 × 96 + 1 = 641 passes, about 83 s on the page machine (fires 409, 1,050, 1,685, 2,314, 2,937, 3,554 frames after the first pass; `finish_game` at 4,166). The fanfare plays seven times. The crowd is drawn with `sprite_head1` (code `$1E`): the only sprite codes drawn in the room are `$1E`, `$1F`, `$2F` and `$4C`, and filling `$1E`'s image with `$FF` turns most of the crowd solid. *page machine*
 
 ## Controls
 
@@ -84,3 +84,4 @@ Sample seed 1612, 65 comments checked by an agent that wrote none of them: 12 wr
 
 - 16 December 2026, VICE x64sc v4.0.0 PAL: boot, menus, joystick port 1, start rooms of Head and Heels, crowns screen, lives counters (`reference/`).
 - Music: `test_music.js` (35 requests, 3,000 frames each).
+- 17 December 2026, the page machine (`lib/c64-machine.js`): `gameplay.html`'s ending widget skips `init_stick` (`$5B20`), `go_main_menu` (`$5B39`) and `crown_screen` (`$5B4A`), sets `room_id` `$8D30`, `next_room` 7 and `world_mask` `$1F` at `main_go_room` (`$5B52`), and runs the victory room to the game-over screen (EMPEROR, 5 planets). `ending-browser.js` checks it in Chromium.

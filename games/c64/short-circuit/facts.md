@@ -130,6 +130,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - All 104,448 pixels match the emulator's picture of the same frame, for both parts (`test_frame.js` holds the drawing to the pictures in `reference/`).
 - The five tunes are played by a three-voice script interpreter, and the Music tab plays them by running that driver, taken from the listing, on a 6502 simulator.
+- The ending's widget runs the game's own code on the listing's bytes from `boot_entry` (`$9548`): F3 at frame 60 starts part two, the first pass of `part_two_main_loop` (`$26BC`) moves the scroll column `$02AE` to `$E8`, and the stick is held right, with up for 20 frames in every 60, while `$029A` and `$029B` are kept at 6. Run in node on the page's machine on 17 December 2026: the column reached `$F6` and `part_two_win_sequence` began at frame 687; the steps (`$0310`) moved on 78, 379, 567, 589 and 624 frames after it, and `wait_240_frames` began 814 frames after it, with the music still playing (`any_voice_playing` non-zero) when the run stopped. The page stops there. Without the energy kept full, runs from columns `$C0`, `$D0` and `$E0` lost all their energy before the end. Runs from `$D0` and `$E8` showed the same scenery on the last screen, compared by eye; from `$E8` the game draws 14 new tiles of 4 characters, more than the 40 columns of the screen, before the end.
 
 ### levels.html
 

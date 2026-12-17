@@ -30,7 +30,7 @@ pass over every page.
   colour bytes embedded in the Graphics page.
 - From the reader review: draw the eighth token and the 25 unused tile
   shapes on Discoveries; animate the sprites and show the figures built
-  from several sprites assembled; say who the ending's eight figures are.
+  from several sprites assembled; say who the ending's figure is, which the game never names.
 - A Play tab (Platinum): every routine ported and run in lockstep.
 
 ## Article ideas

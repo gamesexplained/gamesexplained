@@ -106,12 +106,30 @@ sup.fn + sup.fn::before{content:","}
 <section id="fortress">
   <p class="fig">06 · The final battle</p>
   <h2 class="t">Ten targets and one gun</h2>
-  <p>A tank that reaches the end of the beach faces the fortress of Kuhn-Lin, a mound with a big gun on top and ten openings in its face. One opening at a time shows a white target; the player moves the gun, sets the elevation, and fires. A shell that strikes the white target after it has flown far enough scores 2,000 and lights the next (<code>check_fortress_target_hit</code>). Meanwhile the fortress's gun turns toward the player and fires when it is ready, <a href="discoveries.html#cannon">whatever the player does</a>. When all ten targets are hit, the fortress blows apart and a flag waves (<code>award_fortress_bonus</code>).</p>
+  <p>A tank that reaches the end of the beach faces the fortress of Kuhn-Lin, a mound with a big gun on top and ten openings in its face. One opening at a time shows a white target; the player moves the gun, sets the elevation, and fires. A shell that strikes the white target after it has flown far enough scores 2,000 and lights the next (<code>check_fortress_target_hit</code>). Meanwhile the fortress's gun turns toward the player and fires when it is ready, <a href="discoveries.html#cannon">whatever the player does</a>. When all ten targets are hit, the fortress <a href="#victory">blows apart</a>.</p>
   <figure class="overview-shot"><img src="reference/fortress.png" width="384" height="272" alt="The fortress: a red mound with a gun turret on top, under a cyan sky and a green treeline, on yellow sand, with the player's gun at the bottom and 44.0 DEG ELEV on the panel"><figcaption>The fortress from the demo.</figcaption></figure>
 </section>
 
+<section id="victory">
+  <p class="fig">07 · Victory</p>
+  <h2 class="t">The fortress blows apart and a white flag goes up</h2>
+  <p class="lede">The tenth target hit wins the war. The fortress blows apart, its pieces land on the sand, and a white flag waves over the ruins for twelve seconds. Then the game is over.</p>
+  <div class="plate" id="bh-win">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="bh-win-play" disabled>▶ Hit the last target</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="bh-win-cv" width="320" height="150" style="width:100%;max-width:640px;height:auto;background:#000" aria-label="The fortress's end, played by the game's own code"></canvas>
+    <p id="bh-win-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab, from the start of the final battle with one target left. The tenth hit is the game's own (<code>$890D</code>), made for the player. The panel under the playfield is drawn in the C64's own character set, which this page does not carry, so only the playfield is shown.</p>
+  </div>
+  <p>The tenth hit scores its 2,000 points and then the fortress's bonus: 10,000 points as many times as the skill level plus one, so 20,000 at skill 1 and 50,000 at skill 4 (<code>award_fortress_bonus</code>). Then <code>play_fortress_destruction</code> turns every sprite off and makes five of them pieces of the fortress, and a sixth the fire. Three pieces are thrown upwards and all five sideways. Every second frame the game pulls each one down a little more (<code>apply_debris_gravity</code>), so they rise, slow down and fall faster and faster, tumbling through four shapes each, until each stops at its own height on the sand. The top of the mound is drawn as rubble, and a second after the explosion the fire turns black, to smoke.</p>
+  <p>When the last piece has landed, <code>show_victory_animation</code> puts up sprite 1, a white flag on a pole, and steps it through six shapes, one every ten frames, so that it waves. It waits ten seconds on the first time-of-day clock, which the game sets for 60 Hz mains, so on a European machine the flag <a href="discoveries.html#pal">waves for twelve seconds</a>. Then the game ends and returns to the BASIC program, which brings back the menu.</p>
+</section>
+
 <section id="scoring">
-  <p class="fig">07 · Scoring</p>
+  <p class="fig">08 · Scoring</p>
   <h2 class="t">Points</h2>
   <div class="plate gg-scroll"><table class="gg-table">
     <tr><th>What</th><th>Points</th><th>Where in the code</th></tr>
@@ -129,7 +147,7 @@ sup.fn + sup.fn::before{content:","}
 </section>
 
 <section id="skill">
-  <p class="fig">08 · Skill levels</p>
+  <p class="fig">09 · Skill levels</p>
   <h2 class="t">What the four levels change</h2>
   <p>The menu offers four skill levels, for one player or two. The level is a set of numbers: at the start of each game <code>apply_skill_settings</code> takes one from each of seventeen four-entry tables and writes it straight into the instructions that use it. The table below is read from those bytes.</p>
   <div class="plate gg-scroll"><table class="gg-table" id="skillTab"><tr><th>Setting</th><th>Skill 1</th><th>Skill 2</th><th>Skill 3</th><th>Skill 4</th></tr></table>
@@ -138,12 +156,18 @@ sup.fn + sup.fn::before{content:","}
 </section>
 
 <section id="demo">
-  <p class="fig">09 · The demo</p>
+  <p class="fig">10 · The demo</p>
   <h2 class="t">The game plays itself</h2>
   <p>Left at the menu, the BASIC program starts a demo, in which an autopilot plays the map, the passage, general quarters, battle stations, the beach and the fortress by the clock (<code>run_map_demo</code>, <code>demo_play_gq</code>, <code>demo_play_fortress</code>). Moving the stick during the demo hands the game to the player at the stage it has reached. In a real game, a player who leaves the stick alone for a minute <a href="discoveries.html#idle">is sent back to the menu</a>.</p>
 </section>
 </main>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
 <script>
 (function () {
   if (typeof C64 === 'undefined') return;
@@ -165,5 +189,71 @@ sup.fn + sup.fn::before{content:","}
     row('Frames before the fortress gun starts to turn', four('skill_fortress_gun_delay'));
     row('Fortress bonus', [1, 2, 3, 4].map(s => (s + 1) * 10000).map(v => v.toLocaleString('en-GB')));
   });
+})();
+</script>
+<script>
+/* bh-win: the final battle's last hit, the fortress blowing apart and the white flag, run by the game's own code */
+(() => {
+  const box = document.getElementById('bh-win'), cv = document.getElementById('bh-win-cv');
+  const play = document.getElementById('bh-win-play'), stat = document.getElementById('bh-win-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // Ours, in the BASIC input buffer, which the listing leaves empty: $D011 and $D016 as the KERNAL
+  // leaves them; playfield_d018 $20, the value the copy protection checks it against ($1F4F: $45 at
+  // $029E, less $25); skill 1 and one player, as the menu sets them; play_one_game's set-up ($33C7)
+  // without its copy of the KERNAL's last page, which needs the ROM; one target left; the final
+  // battle ($86C9)
+  const START = [0xA9, 0x1B, 0x8D, 0x11, 0xD0, 0xA9, 0xC8, 0x8D, 0x16, 0xD0,
+    0xA9, 0x20, 0x8D, 0x2C, 0x96, 0xA9, 0x01, 0x8D, 0x00, 0x96, 0x8D, 0x01, 0x96,
+    0x20, 0x5F, 0x39, 0x20, 0x00, 0x30, 0xA9, 0x35, 0x85, 0x01, 0x20, 0x19, 0x39,
+    0xA9, 0x01, 0x8D, 0x10, 0x96, 0x4C, 0xC9, 0x86];
+  // and in place of that copy: an interrupt entry that saves A, X and Y and jumps through $0314, as
+  // the KERNAL's does; an RTI for the NMI; and a loop to park the processor in when the game ends
+  const ENTRY = [0x48, 0x8A, 0x48, 0x98, 0x48, 0x6C, 0x14, 0x03], PARK = 0x0240;
+  const SCENES = [[0x8975, 'The fortress blows apart: 2,000 for the hit and 20,000 for the fortress, at skill 1'],
+    [0x8B85, 'A white flag waves over the ruins, for ten seconds of the clock: twelve on a European machine'],
+    [0x8537, 'The game is over, and goes back to the menu']];
+  let ram = null, v = null, scene = -1, last = -1, after = 0;
+
+  function machine() {
+    const r = ram.slice();
+    r.set(START, 0x0200); r.set([0x4C, PARK & 255, PARK >> 8], PARK);
+    r.set(ENTRY, 0xFF48); r[0xFF40] = 0x40; r.set([0x40, 0xFF, 0x00, 0x02, 0x48, 0xFF], 0xFFFA);
+    const m = new C64Machine.Machine({ ram: r, pc: 0x0200, port: { dir: 0x2F, data: 0x37 }, cia: true, tod: true });
+    m.cpu.sp = 0xFF;
+    let battle = false;
+    m.hooks[0x86F4] = () => { battle = true; return false; };
+    for (let f = 0; f < 200 && !battle; f++) m.runFrames(1);
+    delete m.hooks[0x86F4];
+    m.runFrames(25);
+    scene = -1;
+    SCENES.forEach(([a], i) => { m.hooks[a] = () => { if (i > scene) scene = i; return false; }; });
+    // the game goes back to BASIC from here, which the page does not have
+    m.hooks[0x8537] = () => { scene = 2; m.cpu.pc = PARK; return true; };
+    return m;
+  }
+  // the hit, at the battle's next pass: check_fortress_target_hit's own path for a shell on the target
+  function hit(m) { m.hooks[0x86F4] = () => { delete m.hooks[0x86F4]; m.ram[0x9719] = 1; m.cpu.pc = 0x890D; return true; }; }
+  function onFrame(m, n) {
+    if (n === 40) hit(m);
+    if (scene !== last) { last = scene; stat.textContent = scene < 0 ? 'The final battle: the last of the ten targets is lit' : SCENES[scene][1]; }
+    if (scene === 2 && ++after > 100) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => { last = -1; after = 0; v.show(machine(), { onFrame }); play.textContent = '▶ Start again'; });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 150], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      v.show(machine(), { onFrame: () => true });
+      stat.textContent = 'The final battle: the last of the ten targets is lit';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
 })();
 </script>

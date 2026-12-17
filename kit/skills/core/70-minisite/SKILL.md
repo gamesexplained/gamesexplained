@@ -119,6 +119,13 @@ is often the best thing in the game, so none is dropped without its
 line. The list, each lead with its outcome, goes in the pull request's
 description, and the leads that stay go in `TODO.md`.
 
+Find out from the code whether the game can be finished, since a test
+run rarely plays to the end. When it has an intended ending that rewards
+the player with a picture or an animation that nothing else in the game
+shows, put that reward on the minisite, drawn or played from the game's
+own data, on whichever tab it fits best: most readers never finished the
+game, so it is often the one part of it they have never seen.
+
 Then outline the pages in the same file. For each proposed section, name
 the reader's question, the verified finding that answers it, its
 consequence during play, and the example or demonstration that will

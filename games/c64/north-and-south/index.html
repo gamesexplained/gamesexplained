@@ -196,10 +196,22 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>Both are maps of tiles. A tile is 2 by 2 characters, and a character is a block of 8 by 8 pixels drawn from a set of shapes in memory: the fort nine rows of 400 tiles (<code>fort_map</code>), the train six rows of 240 (<span data-part="train"><code>train_map</code>, <code>$2610</code></span>). The <a href="levels.html">Maps</a> tab draws both whole, and the <a href="graphics.html">Graphics</a> tab poses the fighters with the game's own routines.</p>
 </section>
 
-<section data-part="ending">
+<section data-part="ending" id="ending">
   <p class="fig">11 · The ending</p>
-  <h2 class="t">The ending names a rank and counts the months</h2>
+  <h2 class="t">A picture for the winner, another for the loser</h2>
   <p>When one side has no army left, the map loads the ending. It shows the winner's screen with the victory tune, the loser's with the defeat, or both when two people played (<code>ending_main</code>). A message scrolls along a text row above the picture. It names the player's rank, CORPORAL, SERGEANT or CAPTAIN, from the level picked on the menu (<code>rank_words</code>), and puts the number of months the war lasted over its XX (<span data-part="resident"><code>$0399</code></span>, <span data-part="resident"><code>$039A</code></span>). There are four messages, one for each side winning and losing (<code>$847B</code>-<code>$86BF</code>).</p>
+  <div class="plate" id="ns-end">
+    <div class="ns-bar">
+      <button type="button" id="ns-end-union" disabled>▶ The Union wins</button>
+      <button type="button" id="ns-end-confed" disabled>▶ The Confederacy wins</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="ns-end-cv" class="ns-cv" width="320" height="200" aria-label="The ending's two screens, played by the ending's own code: the winner's, a lady in a red dress meeting a man in a blue coat, and the loser's, a riderless horse over a fallen soldier"></canvas>
+    <p id="ns-end-stat" style="font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the ending's bytes</p>
+    <p class="cap">The ending's own code and tunes, run here on the bytes on the Source tab from <code>ending_main</code>. The page sets up a war that two people played, both at the sergeant's level, which lasted 17 months (<span data-part="resident"><code>$0399</code></span>, <span data-part="resident"><code>$039A</code></span>), and the side that won (<span data-part="resident"><code>winner</code></span>). The rest is the game's: each screen goes by itself six seconds after its message has scrolled out.</p>
+  </div>
+  <p>Whichever side wins, the pictures are the same. The winner's screen has a yellow sky and the victory tune: a lady in a wide red dress meets a man in a blue coat, a family in their best clothes beside them and a crowd waving in silhouette behind. The loser's has a pale blue sky and the defeat tune: a saddled horse with no rider grazes over a fallen soldier, a wrecked cannon in front. Only the message changes with the winner. The winner's picture is stored in place in the file, and the loser's is copied into the video chip's memory before it shows (<code>defeat_screen</code>).</p>
 </section>
 
 <section data-part="resident">
@@ -450,4 +462,67 @@ function gauge() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 26, 8, 8); ctx.beginPath(); ctx.arc(4 + x, 30, 3, 0, 7); ctx.fill();
 }
 $('ns-gauge').addEventListener('input', gauge); gauge();
+</script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* ns-end: the ending's two screens, run by the ending's own code */
+(() => {
+  const box = document.getElementById('ns-end'), cv = document.getElementById('ns-end-cv');
+  const btn = [document.getElementById('ns-end-union'), document.getElementById('ns-end-confed')];
+  const stat = document.getElementById('ns-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const SIDE = ['The Union', 'The Confederacy'];
+  // a JMP-self in the cassette buffer for ending_main to return to
+  const PARK = 0x02A0;
+  let ram = null, v = null, screen = -1, done = -1, side = 0;
+
+  function machine(winner) {
+    const r = ram.slice();
+    // two people played, both sergeants (level 1); the war lasted 17 months; the winner
+    r[0x0380] = 1; r[0x0381] = 1; r[0x0382] = 0; r[0x0383] = 0;
+    r[0x0398] = winner; r[0x0399] = 1; r[0x039A] = 7;
+    r.set([0x4C, PARK & 255, PARK >> 8], PARK);
+    r[0x01FF] = (PARK - 1) >> 8; r[0x01FE] = (PARK - 1) & 255;
+    const m = new C64Machine.Machine({ ram: r, pc: 0x8000, port: { dir: 0x2F, data: 0x37 }, cia: true });
+    m.cpu.sp = 0xFD;
+    screen = -1; done = -1;
+    m.hooks[0x8050] = () => { screen = 0; return false; };   // victory_screen
+    m.hooks[0x80BF] = () => { screen = 1; return false; };   // defeat_screen
+    m.hooks[PARK] = () => { screen = 2; return false; };     // back from ending_main
+    return m;
+  }
+  function onFrame(m, n) {
+    if (screen === 0 && stat.dataset.p !== '0') { stat.dataset.p = '0'; stat.textContent = `${SIDE[side]} has won: the winner's screen`; }
+    if (screen === 1 && stat.dataset.p !== '1') { stat.dataset.p = '1'; stat.textContent = `${SIDE[1 - side]} has lost: the loser's screen`; }
+    if (screen === 2 && done < 0) { done = n; stat.textContent = 'Both screens shown: next the game loads its menu again'; }
+    if (done >= 0) { btn[side].textContent = '▶ ' + SIDE[side] + ' wins again'; return true; }
+    return false;
+  }
+  btn.forEach((b, i) => b.addEventListener('click', () => {
+    side = i; stat.dataset.p = '';
+    btn.forEach((x, j) => { x.textContent = '▶ ' + SIDE[j] + ' wins'; });
+    v.show(machine(i), { onFrame });
+  }));
+
+  function load() {
+    Promise.all([C64.load('parts/resident/listing.json'), C64.load('parts/ending/listing.json')]).then(([R, E]) => {
+      ram = R.ram.slice();
+      for (let a = 0; a < 65536; a++) if (E.has[a]) ram[a] = E.ram[a];
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine(0);
+      m.runFrames(500);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = "The winner's screen, ten seconds in";
+      btn.forEach((b) => { b.disabled = false; });
+    }).catch((e) => { stat.textContent = 'The ending did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
 </script>
