@@ -97,7 +97,89 @@
   <p class="fig">11 · The ending</p>
   <h2 class="t">The ending is kept for a game played straight through</h2>
   <p class="lede">With the Queen gone, the game shows Bishop's picture, the hypersleep text, and The End, to tune 2. A player who skipped a level sees none of it.</p>
+  <div class="plate" id="al-end">
+    <div class="al-ctl">
+      <button type="button" id="al-end-play" disabled>▶ Play the ending</button>
+      <button type="button" id="al-end-next" disabled>Skip to the next picture</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="al-end-cv" class="al-canvas" width="384" height="272" style="width:100%;max-width:768px" aria-label="The game's ending, played by its own code"></canvas>
+    <p class="al-out" id="al-end-stat">Loading the Queen's stage and the engine</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab, from the moment the player lets go of fire over the open airlock. The Queen drops through it (<a href="source-queen.html#8493"><code>$8493</code></a>), and the ending (<a href="source-queen.html#88da"><code>$88DA</code></a>) plays tune 2 over the empty airlock, then Bishop's picture, the hypersleep text, and The End. The tune runs for about 55 seconds, and then the game waits for RETURN to start a new game (<a href="source-engine.html#3b44"><code>$3B44</code></a>).</p>
+  </div>
   <p>The manual says a level can be skipped by holding a key and pressing RESTORE, at the cost of the ending. The code agrees. <code>stage_abort</code>, reached with the up-arrow key held, sets <code>$0202</code>, and the ending (<a href="source-queen.html#88da"><code>$88DA</code></a>) goes straight to the wait for RETURN when it is set. Every status code after a skip shows as five asterisks. The <a href="discoveries.html#skip">Discoveries tab</a> has what this cracked disk changes about it.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* al-ending: the ending, run by the game's own code on the engine's and the Queen stage's bytes */
+(() => {
+  const box = document.getElementById('al-end'), cv = document.getElementById('al-end-cv');
+  const play = document.getElementById('al-end-play'), next = document.getElementById('al-end-next'), stat = document.getElementById('al-end-stat');
+  // Two calls of our own at $02A7, which the game leaves alone: the engine's install_vectors and
+  // the fight's start, then (at $02B0) the airlock's opening, the drop through it (the end of
+  // grip_tick, $8493) and the ending.
+  const START = [0x20, 0xA4, 0x0A, 0x4C, 0x28, 0x80], DROP = [0x20, 0x04, 0x85, 0x20, 0x93, 0x84, 0x4C, 0xDA, 0x88];
+  const SCENES = [[0x02B0, 'The airlock opens, and the Queen drops through it'], [0x88DA, 'Tune 2, over the empty airlock'],
+    [0x8900, 'Bishop\'s picture'], [0x8943, 'The hypersleep text'], [0x895A, 'The End']];
+  const WAIT = [0x3B49, 0x3B4F];          // the loop that waits for RETURN
+  let ram = null, v = null, scene = 0, shown = false;
+
+  function machine() {
+    const r = ram.slice();
+    r.set(START, 0x02A7); r.set(DROP, 0x02B0);
+    const m = new C64Machine.Machine({ ram: r, pc: 0x02A7, port: { dir: 0x2F, data: 0x35 }, cia: true, passAt: 0x8114 });
+    m.cpu.sp = 0xFF;
+    m.runPasses(1, 400);                  // the fight set up, to its main loop's first pass
+    m.cpu.pc = 0x02B0; m.cpu.sp = 0xFF;
+    scene = 0;
+    SCENES.forEach(([a], i) => { m.hooks[a] = () => { if (i > scene) scene = i; return false; }; });
+    return m;
+  }
+  const quiet = m => !(m.sidw[4] & 1) && !(m.sidw[11] & 1) && !(m.sidw[18] & 1);
+  const waiting = m => m.cpu.pc >= WAIT[0] && m.cpu.pc <= WAIT[1];
+  let last = -1, hush = 0;
+  // done when the game waits for RETURN and the tune has been silent for two seconds: it rests
+  // for a frame or two between its notes
+  function onFrame(m) {
+    if (scene !== last) { last = scene; stat.textContent = SCENES[scene][1]; next.disabled = scene >= 4; }
+    hush = waiting(m) && quiet(m) ? hush + 1 : 0;
+    if (hush >= 100) { stat.textContent = 'The tune has ended, and the game waits for RETURN'; play.textContent = '▶ Play it again'; next.disabled = true; return true; }
+    return false;
+  }
+  function start() {
+    v.show(machine(), { onFrame });
+    last = -1; hush = 0; play.textContent = '▶ Start again';
+  }
+  play.addEventListener('click', start);
+  next.addEventListener('click', () => {
+    if (!v.machine || scene >= 4) return;
+    const want = scene < 2 ? 2 : scene + 1;
+    v.skip(4000, () => scene >= want);
+  });
+
+  function load() {
+    Promise.all([C64.load('parts/engine/listing.json'), C64.load('parts/queen/listing.json')]).then(([engine, queen]) => {
+      ram = engine.ram.slice();
+      for (let a = 0; a < 0x10000; a++) if (queen.has[a]) ram[a] = queen.ram[a];
+      v = C64Screen.attach(cv, { sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      v.show(machine(), { onFrame: () => true });   // its first frame, still
+      stat.textContent = 'The Queen in the loader\'s claws, over the airlock';
+      play.disabled = false;
+    }).catch(e => { stat.textContent = 'The listings did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>

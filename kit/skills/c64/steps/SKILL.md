@@ -27,7 +27,7 @@ JavaScript file's header is its manual.
 | `frame` | `10-orient`, step 3; `70-minisite`, "One frame, rebuilt from memory" | `python3 kit/c64/frame.py capture`, `compare` and `trim` ("The frame", below) |
 | `sound` | `70-minisite`, "The sound" | the SID, `site/lib/sid.js`, playing the game's own driver run on the kit's 6502 or ported ("The sound", below); a Play tab hands it its game's writes with `C64Sid.host({ live: true })` and `push` |
 | `fixes` | `60-verify`, the checker's corrections | `python3 kit/c64/r2000.py --apply fixes.json` sends them to the disassembler, keeps each comment's kind, and refuses a label given to two addresses before anything is sent |
-| `page` | `70-minisite`, "Building it" | `site/lib/c64.js` (`C64.load`, the glyph, screen and sprite drawing, `C64.renderFrame`, `C64.drawFrame`, `C64.videoMemory`), `site/lib/sid.js`, `site/lib/collide.js`, and `lib/cpu6502.js` as `C64Cpu` |
+| `page` | `70-minisite`, "Building it" | `site/lib/c64.js` (`C64.load`, the glyph, screen and sprite drawing, `C64.renderFrame`, `C64.drawFrame`, `C64.videoMemory`), `site/lib/sid.js`, `site/lib/collide.js`, `lib/cpu6502.js` as `C64Cpu`, `lib/c64-machine.js` as `C64Machine` and `lib/c64-screen.js` as `C64Screen` ("The machine") |
 
 ## The simulator
 
@@ -56,6 +56,14 @@ and `onReturn` to watch and a hook at the KERNAL's exit that ends with
 `leave()` where the game needs one: a `tick` or `take` of the test's own
 runs each handler whole, and the collisions a handler latches after its
 `cli` are lost. `kit/c64/lockstep.js` runs a port beside it.
+
+A page runs the same machine as `lib/c64-machine.js` (`C64Machine`,
+loaded after `lib/cpu6502.js`, `lib/sid.js` and `lib/c64.js`) to show
+what the game's own code draws on the listing's bytes, such as an ending
+too long to rebuild by hand: `screen()` records each frame as
+`C64.renderFrame` draws it, and `lib/c64-screen.js` (`C64Screen`) runs it
+in real time in a canvas, with the SID heard through the widget's sound
+switch.
 
 A game that keeps the KERNAL and reads whole lines through `CHRIN` needs
 neither: `kit/c64/kernal_lines.js` runs it a typed line at a time on the
