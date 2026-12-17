@@ -232,12 +232,16 @@ function sprites(D) {
     overlay: (ctx, S) => cellsFrom(S),
   });
   const bar = $('amc-gfx-bar'), slow = $('amc-gfx-slow');
-  slow.addEventListener('click', () => slow.setAttribute('aria-pressed', slow.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
   const mark = (b) => { for (const x of bar.querySelectorAll('[data-gfx]')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); };
-  for (const b of bar.querySelectorAll('[data-gfx]')) b.addEventListener('click', () => {
-    mark(b);
-    p.play(b.dataset.gfx, { speed: slow.getAttribute('aria-pressed') === 'true' ? 0.25 : 1, done: () => mark(null) });
+  const rate = () => slow.getAttribute('aria-pressed') === 'true' ? 0.25 : 1;
+  let chosen = bar.querySelector('[data-gfx="fight"]');
+  const start = (b) => { chosen = b; mark(b); p.play(b.dataset.gfx, { speed: rate(), done: () => mark(null) }); };
+  // the speed changes the scene that is playing, or starts the last one chosen at that speed
+  slow.addEventListener('click', () => {
+    slow.setAttribute('aria-pressed', slow.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    if (p.playing) p.speed = rate(); else start(chosen);
   });
+  for (const b of bar.querySelectorAll('[data-gfx]')) b.addEventListener('click', () => start(b));
   p.play('fight', { from: 640, to: 640, still: true });
 }
 
