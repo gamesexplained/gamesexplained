@@ -34,22 +34,24 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
 th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
-.gx-fig{width:100%;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
-.gx-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;align-items:start}
-.gx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.gx-fig{width:100%;max-width:168px;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
+.gx-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:700px){.gx-row{grid-template-columns:1fr}}
+.gx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
 .gx-k{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
-.gx-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}
+.gx-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;margin-top:18px;max-width:560px}
 .gx-sheet figure{margin:0}
 .gx-sheet canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:4px}
 .gx-sheet figcaption{font-family:var(--fm);font-size:11px;color:var(--ink-mute);margin-top:4px;text-align:center}
 .gx-shot{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
-@media (max-width:760px){:root{--gx:22px;--h1:34px}}
+.gx-shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){:root{--gx:22px;--h1:34px}.gx-shots{grid-template-columns:1fr}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1985 · Odin Computer Graphics</p>
   <h1>Robin of the Wood</h1>
-  <p class="sub">Every shape the wood moves with, drawn from the game's own picture banks: Robin's walk and swing, three creatures, the figures that walk a row, and the letters the panel spells with.</p>
+  <p class="sub">Every shape the wood moves with, drawn from the game's own picture banks in the colours its registers hold: Robin's walk and swing, the creatures of three slots, the figures that walk a row, and the screens before the game.</p>
 </header>
 <main class="wrap">
 
@@ -74,90 +76,89 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section id="robin">
   <p class="fig">02 · Robin</p>
   <h2 class="t">Ten pictures to walk right, ten to walk left, six each way up and down</h2>
-  <p>The bank at <code>$799F</code> holds 35 words, and the five bases at <code>$97EF</code> start a run of pictures for each way he faces: entries 0 to 9 the rightward walk, 10 to 19 the leftward, 20 to 25 the six frames down, 26 to 31 the six frames up, and the last three entries, two copies of <code>$7DA5</code> and <code>$FCC0</code>, which the direction table at <code>$97DF</code> reaches only for a stick held on two axes or on none. A frame is 96 bytes, and <code>$99F3</code> copies it to <code>$0820</code>, 32 bytes into the two-sprite window at <code>$0800</code>. Each of these three drawings is that window: 24 pixels by 42 scanlines, with the figure low in it and the pointed top of the hood in the last three rows of the upper sprite.</p>
-  <p>A bank's 96 bytes are not a picture on their own. The window is two sprites of 63 bytes and the 64th byte of a sprite is never displayed, so the lower sprite begins at byte 64; the game saves each picture in the order the window shows it, which puts a row of the picture at the second byte of a window row and not at its first. Read from its own first byte, then, every row of the picture lands one row over from the one above it: the figure comes out sheared, and its halves look swapped. The window is drawn whole here; <code>$9E17</code> fills the same window with an attack picture, which is why that one does start at its first byte.</p>
+  <p>A frame is 96 bytes, and <code>$99F3</code> copies it to <code>$0820</code>, 32 bytes into the two-sprite window at <code>$0800</code>. The window is two sprites of 63 bytes and the 64th byte of a sprite is never displayed, so the lower sprite begins at byte 64. The picture is copied whole, in the order the window shows it, and the window is what this page draws.</p>
   <div class="plate">
     <div class="gx-row">
-      <figure>
-        <canvas class="gx-fig" id="gx-walk-right" width="288" height="504" aria-label="Robin's rightward walk pictures cycling"></canvas>
-        <figcaption class="cap"><b>Right, ten frames.</b> The pictures at <code>$79E5</code>.</figcaption>
-      </figure>
-      <figure>
-        <canvas class="gx-fig" id="gx-walk-left" width="288" height="504" aria-label="Robin's leftward walk pictures cycling"></canvas>
-        <figcaption class="cap"><b>Left, ten frames.</b> The run at <code>$F900</code>, which the bank keeps apart from the rightward one.</figcaption>
-      </figure>
-      <figure>
-        <canvas class="gx-fig" id="gx-walk-ud" width="288" height="504" aria-label="Robin's upward and downward walk pictures cycling"></canvas>
-        <figcaption class="cap"><b>Down on the left, up on the right, six frames each.</b> The runs at entries 20 to 31.</figcaption>
-      </figure>
+      <canvas class="gx-fig" id="gx-walk" width="144" height="252" aria-label="Robin's walk pictures for the chosen direction cycling"></canvas>
+      <div>
+        <div class="gx-bar">
+          <span class="gx-k">Direction</span>
+          <button type="button" data-dir="0" aria-pressed="true">Right</button>
+          <button type="button" data-dir="1" aria-pressed="false">Left</button>
+          <button type="button" data-dir="2" aria-pressed="false">Down</button>
+          <button type="button" data-dir="3" aria-pressed="false">Up</button>
+        </div>
+        <div class="gx-bar">
+          <span class="gx-k">Pace</span>
+          <button type="button" data-walk-pace="move" aria-pressed="true">As he walks</button>
+          <button type="button" data-walk-pace="slow" aria-pressed="false">One frame a second</button>
+        </div>
+        <p class="cap"><b>The walk.</b> The bank at <code>$799F</code> holds 35 words, and the five bases at <code>$97EF</code> start a run of pictures for each way he faces: entries 0 to 9 the rightward walk at <code>$79E5</code>, 10 to 19 the leftward at <code>$F900</code>, 20 to 25 the six frames down, 26 to 31 the six frames up. The last three entries are two copies of <code>$7DA5</code> and <code>$FCC0</code>, which the direction table at <code>$97DF</code> reaches only for a stick held on two axes or on none. The picture changes with movement, not with the clock: <code>$98D2</code> adds one to a counter <code>$74</code>, shifts it right twice and reads the frame number from a table, so a frame lasts four steps of the walk. This pace is a reading of the walk, not a clock the game keeps.</p>
+      </div>
     </div>
-    <div class="gx-bar">
-      <span class="gx-k">Pace</span>
-      <button type="button" data-walk-pace="move" aria-pressed="true">As he walks</button>
-      <button type="button" data-walk-pace="slow" aria-pressed="false">One frame a second</button>
-    </div>
-    <p class="cap">In play the picture changes with movement, not with the clock: <code>$98D2</code> adds one to a counter <code>$74</code>, shifts it right twice and reads the frame number from a table, so a frame lasts four steps of the walk and the run starts over at <code>$FF</code>. These three are timed to a walk of about six steps a second, which is a reading of the game's pace rather than a measurement of it.</p>
   </div>
   <p>The swing is a different bank. Fire runs an 11-step animation of <code>$AA</code> from 4 to <code>$0E</code>, one step every six interrupts, and each step copies one of thirteen 128-byte pictures to the whole two-sprite window at <code>$0800</code>. The same step XORs one of thirteen 24-byte script frames into the bitmap beside him, which is what leaves and rubs out the mark on the ground.</p>
   <div class="plate">
-    <canvas class="gx-fig" id="gx-swing" width="288" height="504" aria-label="Robin's attack pictures, one every six frames"></canvas>
-    <p class="cap"><b>Thirteen pictures, one every six frames.</b> A picture is the whole 24 by 42 two-sprite window. The game shows eleven of them in one swing, from <code>$AA</code> 4 to <code>$0E</code>, then holds the last for six frames.</p>
+    <div class="gx-row">
+      <canvas class="gx-fig" id="gx-swing" width="144" height="252" aria-label="Robin's attack pictures, one every six frames"></canvas>
+      <div>
+        <p class="cap"><b>The swing, thirteen pictures, one every six frames.</b> A picture is the whole 24 by 42 two-sprite window, and it starts at the window's first byte, which is why this one is not sheared like a walk picture. The game shows eleven of them in one swing, from <code>$AA</code> 4 to <code>$0E</code>, then holds the last for six frames.</p>
+      </div>
+    </div>
   </div>
+  <p>Both windows are drawn in the colours the game writes into the video chip: <code>$D025</code> is <code>$09</code> and <code>$D026</code> is <code>$0A</code> at <code>$9A7D</code> and <code>$9A82</code>, and Robin's own sprite colour is <code>$05</code> at <code>$9A75</code> and <code>$9A78</code>. A multicolour sprite's pixel pairs mean <code>%01</code> the register <code>$D025</code>, <code>%10</code> the sprite's own colour and <code>%11</code> the register <code>$D026</code>, so his tunic is the green of <code>$05</code>, his hood the brown of <code>$09</code> and his face the light red of <code>$0A</code>.</p>
 </section>
 
 <section id="creatures">
   <p class="fig">03 · The creatures</p>
   <h2 class="t">Sixteen pictures behind three pairs of sprites</h2>
-  <p>A creature is not one picture but a pair of sprites 21 rows apart, the same shape Robin has. <code>copy_creature_picture</code> at <code>$B44A</code> clears 24 bytes at the front of a 128-byte window and copies one 104-byte picture after them, so the figure starts eight rows down the upper sprite, and <code>$B0EE</code> copies the window into the sprite data when a slot is placed. The 16 pictures run from <code>$69FD</code> upward with no gap between them, and three word tables name them: eight at <code>$69BD</code>, eight at <code>$69CD</code>, and four at <code>$69E5</code> that the first table's last four repeat.</p>
+  <p>A creature is not one picture but a pair of sprites 21 rows apart, the same shape Robin has. <code>copy_creature_picture</code> at <code>$B44A</code> clears 24 bytes at the front of a 128-byte window and copies one 104-byte picture after them, so the figure starts eight rows down the upper sprite, and <code>$B0EE</code> copies the window into the sprite data when a slot is placed. The 16 pictures run from <code>$69FD</code> upward with no gap between them, and two word tables name them: twelve at <code>$69BD</code> and four at <code>$69E5</code>.</p>
   <div class="plate">
     <div class="gx-row">
-      <figure>
-        <canvas class="gx-fig" id="gx-creature" width="288" height="504" aria-label="A creature's sprite pair, the walking frames cycling"></canvas>
-        <figcaption class="cap"><b>One slot, the whole 128-byte window.</b> The figure is the 104 bytes after the 24 zeros.</figcaption>
-      </figure>
+      <canvas class="gx-fig" id="gx-creature" width="144" height="252" aria-label="A creature's sprite pair, the walking frames cycling"></canvas>
       <div>
         <div class="gx-bar">
-          <span class="gx-k">Kind</span>
-          <button type="button" data-kind="0" aria-pressed="true">First eight</button>
-          <button type="button" data-kind="1" aria-pressed="false">Second eight</button>
+          <span class="gx-k">Bank</span>
+          <button type="button" data-kind="0" aria-pressed="true">First twelve</button>
+          <button type="button" data-kind="1" aria-pressed="false">Last four</button>
         </div>
-        <p class="cap">Two of the three creature kinds read all eight pictures of a table and one masks the index to four, which is why the last four pictures sit behind two tables. Which creature is which kind is not read yet: the pictures are what the game copies, and the records that choose them are in the creature table at <code>$737D</code>.</p>
+        <div class="gx-bar">
+          <span class="gx-k">Slot colour</span>
+          <button type="button" data-slot="0" aria-pressed="true">15</button>
+          <button type="button" data-slot="1" aria-pressed="false">2</button>
+          <button type="button" data-slot="2" aria-pressed="false">1</button>
+        </div>
+        <p class="cap"><b>One slot, the whole 128-byte window.</b> The figure is the 104 bytes after the 24 zeros. A slot's own colour is set when it is placed: <code>$0F</code> for the first kind at <code>$B41B</code>, <code>$02</code> for the second at <code>$B50A</code> and <code>$01</code> for the third at <code>$BA45</code>, written to <code>$D029</code> and <code>$D02A</code>, <code>$D02B</code> and <code>$D02C</code>, <code>$D02D</code> and <code>$D02E</code>. The brown of <code>$D025</code> and the light red of <code>$D026</code> are shared with Robin. Which of the three kinds reads which pictures is not read yet, so the two banks are shown apart from the colours rather than paired up.</p>
       </div>
     </div>
     <div class="gx-sheet" id="gx-creature-sheet"></div>
-    <p class="cap">All sixteen pictures as the window shows them, 24 pixels by 42 scanlines, in the sprite's multicolour pair. Their colours in play come from the slot's own two colour bytes, so these are the shapes, not the palette a particular creature wears.</p>
+    <p class="cap"><b>All sixteen pictures</b>, each drawn as the window shows it, in the first slot's colour <code>$0F</code>. Their order is the tables' order.</p>
   </div>
 </section>
 
 <section id="walkers">
   <p class="fig">04 · The figures that walk a row</p>
   <h2 class="t">Eight pictures the game paints into the picture, not into a sprite</h2>
-  <p>The two figures that keep to a map row are the only moving things the game draws straight into the bitmap. Their eight 96-byte pictures sit at <code>$707D</code> to <code>$737C</code>, directly before the creature table, and <code>$B9B0</code> chooses one by the low three bits of the frame byte while the top bit says which way the figure faces. The eighth of those frames is not drawn from a picture: <code>$CED6</code> sends a frame number of 7 to <code>$CF0D</code>, which copies two 24-byte strips — <code>$F788</code> and <code>$F7A0</code>, the pair a corpse is drawn from — into the picture and paints the six cells the figure covers (<code>$9A</code> in the matrix, colour <code>$0F</code>), which is why a figure crossing the scenery turns it brown.</p>
+  <p>The two figures that keep to a map row are the only moving things the game draws straight into the bitmap. Their eight 96-byte pictures sit at <code>$707D</code> to <code>$737C</code>, directly before the creature table, and <code>$B9B0</code> chooses one by the low three bits of the frame byte while the top bit says which way the figure faces. The eighth of those frames is not drawn from a picture: <code>$CED6</code> sends a frame number of 7 to <code>$CF0D</code>, which copies two 24-byte strips, <code>$F788</code> and <code>$F7A0</code>, the pair a corpse is drawn from, into the picture and paints the six cells the figure covers with colour <code>$0F</code> at <code>$CF59</code>.</p>
   <div class="plate">
     <div class="gx-row">
-      <figure>
-        <canvas class="gx-fig" id="gx-walker" width="288" height="504" aria-label="The row walker's pictures cycling"></canvas>
-        <figcaption class="cap"><b>The eight frames.</b> Each is drawn in the same 24 by 42 window as one of Robin's pictures.</figcaption>
-      </figure>
+      <canvas class="gx-fig" id="gx-walker" width="144" height="252" aria-label="The row walker's pictures cycling"></canvas>
       <div>
+        <p class="cap"><b>The eight frames.</b> Each is drawn here as a shape in one colour, because a figure painted into the picture does not wear a sprite's colours: its pixels take the colours of the cells they cover. What the game paints there is the picture's own business, and the colour <code>$0F</code> it writes for a corpse's frame is the one cell colour this page can name.</p>
         <p class="cap">The figure's frame byte lives at <code>$1C8F</code>: three bits of frame and bit 7 for the direction. Nothing here is a sprite, so a figure can pass over Robin's sprites without any collision the game could read: what hurts is the cell it paints, and only through the same colour test as the scenery (<a href="index.html#damage">How it works, 05</a>).</p>
       </div>
     </div>
   </div>
 </section>
 
-
-
 <section id="loading">
   <p class="fig">05 · The screens before the game</p>
   <h2 class="t">The title picture, the menu and the release's own trainer</h2>
   <p>This copy of the game is a tape release that arrives packed, with a short introduction and a trainer menu of its own before the game. The panels are screenshots from the emulator, not drawings from the listing: the release's loading stages sit outside the game's ledger and are excluded from it.</p>
   <div class="plate">
-    <div class="gx-row">
+    <div class="gx-shots">
       <figure><img class="gx-shot" src="reference/cracktro.png" alt="The release's introduction: a picture with text"><figcaption class="cap">The introduction the release runs while its front end unpacks.</figcaption></figure>
       <figure><img class="gx-shot" src="reference/trainer-menu.png" alt="A trainer menu listing three patches and a start option"><figcaption class="cap">The trainer menu. None of its patches was armed for this analysis.</figcaption></figure>
-    </div>
-    <div class="gx-row" style="margin-top:18px">
       <figure><img class="gx-shot" src="reference/title.png" alt="The title picture: a Robin Hood figure drawing a bow in a green wood"><figcaption class="cap">The game's own title picture.</figcaption></figure>
       <figure><img class="gx-shot" src="reference/menu.png" alt="The main menu: 1 keyboard, 2 redefine keys, 3 joystick, 4 start game"><figcaption class="cap">The menu, drawn in the game's own character set.</figcaption></figure>
     </div>
@@ -170,14 +171,20 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <script src="../../lib/c64.js"></script>
 <script>
 /* robin-shapes */
-// The picture banks of the wood, drawn as the game copies them: three bytes a row, in the
-// multicolour a sprite is shown in. Every bank here is fixed-size and named by a word table, so a
-// viewer needs the table and nothing else.
-const RW_SPRITE = { size: 42, row: 3 };   // a two-sprite window: 42 rows of three bytes
+// What a multicolour sprite's pixel pairs mean on the chip, measured on this emulator: a test
+// sprite whose first row holds 00 01 10 11 four times drew %01 in $D025's colour, %10 in the
+// sprite's own colour and %11 in $D026's (facts.md, "Graphics"). The game writes $D025 = $09 and
+// $D026 = $0A at $9A7D and $9A82, Robin's sprite colour $05 at $9A75 and $9A78, and each creature
+// slot its own colour when it is placed: $0F, $02 and $01 from $B41B, $B50A and $BA45.
+const RW_PAIR = { mc0: 9, mc1: 10 };              // $D025 and $D026, shared by every sprite
+const RW_ROBIN = 5;                               // $D027 and $D028
+const RW_SLOT = [15, 2, 1];                       // $D029-$D02E, one pair a slot
+const RW_SPRITE = { size: 42, row: 3 };           // a two-sprite window: 42 rows of three bytes
 
-// One picture of a fixed size, bytesPerRow bytes a row, at (px, py), scale pixels a pixel. rowAt
-// names the byte a row starts at, for a picture whose rows are not one after another.
-function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour, rowAt) {
+// One picture of a fixed size, bytesPerRow bytes a row, at (px, py), scale pixels a pixel. colours
+// is {mc0, own, mc1}: the two registers and the figure's own colour. rowAt names the byte a row
+// starts at, for a picture whose rows are not one after another.
+function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colours, rowAt) {
   const PAL = C64.PAL;
   for (let y = 0; y < rows; y++) for (let b = 0; b < bytesPerRow; b++) {
     const byte = data[(rowAt ? rowAt(y) : y * bytesPerRow) + b];
@@ -185,7 +192,7 @@ function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour, rowAt) {
     for (let k = 0; k < 4; k++) {
       const bits = (byte >> (6 - 2 * k)) & 3;
       if (bits === 0) continue;
-      ctx.fillStyle = bits === 1 ? PAL[9] : bits === 2 ? PAL[10] : PAL[colour === undefined ? 5 : colour];
+      ctx.fillStyle = PAL[bits === 1 ? colours.mc0 : bits === 2 ? colours.own : colours.mc1];
       ctx.fillRect(px + (b * 4 + k) * 2 * scale, py + y * scale, 2 * scale, scale);
     }
   }
@@ -194,14 +201,12 @@ function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour, rowAt) {
 // The window every moving figure is shown in: two sprites, 21 rows of three bytes each, and the
 // 64th byte of a sprite is not displayed, so window row 21 starts at byte 64 and not at 63. The
 // game copies a picture into this window rather than drawing it on its own: $99F3 puts a walk
-// frame at $0820, $B9B0 puts a walker's picture 32 bytes into a window at $1BDC, $B44A puts a
-// creature's 104 bytes after 24 zeros, and $9E17 an attack picture over the whole of $0800. Each
-// bank is saved in the order the window shows it, so a picture read from its own first byte comes
-// out a row out of step with itself: the whole window is what has to be drawn.
-function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
+// frame at $0820, $B9B0 puts a walker's picture 32 bytes into a buffer at $1BDC, $B44A puts a
+// creature's 104 bytes after 24 zeros, and $9E17 an attack picture over the whole of $0800.
+function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
   const win = new Uint8Array(128);
   win.set(pic.subarray(0, 128 - at), at);
-  rwFigure(ctx, win, 3, 42, px, py, scale, colour, (r) => (r < 21 ? 3 * r : 64 + 3 * (r - 21)));
+  rwFigure(ctx, win, 3, 42, px, py, scale, colours, (r) => (r < 21 ? 3 * r : 64 + 3 * (r - 21)));
 }
 // end of robin-shapes
 </script>
@@ -216,6 +221,7 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
   let L;
   const word = (a) => L.ram[a] | L.ram[a + 1] << 8;
   const blank = (ctx, w, h) => { ctx.fillStyle = '#15171b'; ctx.fillRect(0, 0, w, h); };
+  const ROBIN = { mc0: RW_PAIR.mc0, own: RW_ROBIN, mc1: RW_PAIR.mc1 };
 
   // The five runs of the walk bank, from the bases $97EF gives.
   function walkRuns() {
@@ -232,50 +238,44 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
   }
 
   function drawWalk() {
-    const runs = walkRuns();
-    const ctxR = C64.canvas($('gx-walk-right'), 288, 504);
-    const ctxL = C64.canvas($('gx-walk-left'), 288, 504);
-    const ctxU = C64.canvas($('gx-walk-ud'), 288, 504);
-    blank(ctxR, 288, 504); blank(ctxL, 288, 504); blank(ctxU, 288, 504);
-    const f = Math.floor(tick / walkPace) % 10;
-    // a window at twelve pixels a pixel is 288 by 504, and $99F3 puts the 96 bytes at $0820
-    rwWindowFigure(ctxR, L.ram.subarray(runs[0][f], runs[0][f] + 96), 32, 0, 0, 12, 5);
-    rwWindowFigure(ctxL, L.ram.subarray(runs[1][f], runs[1][f] + 96), 32, 0, 0, 12, 5);
-    // up and down share the box: down on the left, up on the right, six frames each, at six
-    rwWindowFigure(ctxU, L.ram.subarray(runs[2][f % 6], runs[2][f % 6] + 96), 32, 0, 126, 6, 5);
-    rwWindowFigure(ctxU, L.ram.subarray(runs[3][f % 6], runs[3][f % 6] + 96), 32, 144, 126, 6, 5);
+    const runs = walkRuns(), frames = runs[dir];
+    const ctx = C64.canvas($('gx-walk'), 144, 252);
+    blank(ctx, 144, 252);
+    const f = Math.floor(tick / walkPace) % frames.length;
+    // a window at six pixels a pixel is 144 by 252, and $99F3 puts the 96 bytes at $0820
+    rwWindowFigure(ctx, L.ram.subarray(frames[f], frames[f] + 96), 32, 0, 0, 6, ROBIN);
   }
 
   // The attack's thirteen 128-byte pictures, one every six frames, over the whole window.
   function drawSwing() {
-    const ctx = C64.canvas($('gx-swing'), 288, 504);
-    blank(ctx, 288, 504);
+    const ctx = C64.canvas($('gx-swing'), 144, 252);
+    blank(ctx, 144, 252);
     const t = L.sym('attack_picture_table');
     const f = Math.floor(tick / swingPace) % 13;
-    rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 128), 0, 0, 0, 12, 5);
+    rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 128), 0, 0, 0, 6, ROBIN);
   }
 
-  // The creature bank: 16 pictures of 104 bytes from $69FD, one per entry of the chain.
+  // The creature bank: 16 pictures of 104 bytes from $69FD, in the order the two tables name them.
   function creaturePictures() {
     const out = [];
-    for (let i = 0; i < 8; i++) out.push(word(0x69BD + 2 * i));   // the two four-frame walks
-    for (let i = 0; i < 4; i++) out.push(word(0x69CD + 2 * i));   // the next four
-    for (let i = 0; i < 4; i++) out.push(word(0x69E5 + 2 * i));   // the last four
+    for (let i = 0; i < 12; i++) out.push(word(0x69BD + 2 * i));   // the twelve at $69BD
+    for (let i = 0; i < 4; i++) out.push(word(0x69E5 + 2 * i));    // the four at $69E5
     return out;
   }
+  function slotColours() { return { mc0: RW_PAIR.mc0, own: RW_SLOT[slot], mc1: RW_PAIR.mc1 }; }
   function drawCreature() {
-    const ctx = C64.canvas($('gx-creature'), 288, 504);
-    blank(ctx, 288, 504);
+    const ctx = C64.canvas($('gx-creature'), 144, 252);
+    blank(ctx, 144, 252);
     const pics = creaturePictures();
-    const eight = creatureKind === 0 ? pics.slice(0, 8) : pics.slice(8, 16);
-    const at = Math.floor(tick / creaturePace) % 8;
-    // the window: 24 zero bytes, then the 104-byte picture
-    rwWindowFigure(ctx, L.ram.subarray(eight[at], eight[at] + 104), 24, 0, 0, 12, 5);
+    const bank = creatureKind === 0 ? pics.slice(0, 12) : pics.slice(12, 16);
+    const at = Math.floor(tick / creaturePace) % bank.length;
+    rwWindowFigure(ctx, L.ram.subarray(bank[at], bank[at] + 104), 24, 0, 0, 6, slotColours());
   }
   function drawCreatureSheet() {
     const host = $('gx-creature-sheet');
     if (host.childElementCount) return;
     const pics = creaturePictures();
+    const sheet = { mc0: RW_PAIR.mc0, own: RW_SLOT[0], mc1: RW_PAIR.mc1 };
     for (let i = 0; i < 16; i++) {
       const fig = document.createElement('figure');
       const cv = document.createElement('canvas');
@@ -286,23 +286,25 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
       fig.append(cv, cap); host.append(fig);
       const ctx = C64.canvas(cv, 24, 42);
       blank(ctx, 24, 42);
-      rwWindowFigure(ctx, L.ram.subarray(pics[i], pics[i] + 104), 24, 0, 0, 1, 5);
+      rwWindowFigure(ctx, L.ram.subarray(pics[i], pics[i] + 104), 24, 0, 0, 1, sheet);
     }
   }
 
-  // The row walkers: eight 96-byte pictures at $707D, each 32 bytes into a window at $1BDC.
+  // The row walkers: eight 96-byte pictures at $707D, each 32 bytes into a buffer at $1BDC. The
+  // figure is painted into the picture, so it wears no sprite colours; it is drawn in one colour.
   function drawWalker() {
-    const ctx = C64.canvas($('gx-walker'), 288, 504);
-    blank(ctx, 288, 504);
+    const ctx = C64.canvas($('gx-walker'), 144, 252);
+    blank(ctx, 144, 252);
     const t = L.sym('walker_picture_table');
     const f = Math.floor(tick / walkerPace) % 8;
-    rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 96), 32, 0, 0, 12, 5);
+    const shape = { mc0: 15, own: 15, mc1: 15 };
+    rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 96), 32, 0, 0, 6, shape);
   }
 
   // A clock in milliseconds, so a pause of the tab does not fast-forward the loops.
   let tick = 0, last = 0;
   let walkPace = 160, swingPace = 120, creaturePace = 150, walkerPace = 150;
-  let creatureKind = 0;
+  let dir = 0, creatureKind = 0, slot = 0;
   function loop(now) {
     if (!last) last = now;
     tick += Math.min(now - last, 250);
@@ -313,6 +315,11 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
     requestAnimationFrame(loop);
   }
 
+  for (const b of document.querySelectorAll('[data-dir]')) b.onclick = () => {
+    for (const o of document.querySelectorAll('[data-dir]')) o.setAttribute('aria-pressed', String(o === b));
+    dir = +b.dataset.dir;
+    drawWalk();
+  };
   for (const b of document.querySelectorAll('[data-walk-pace]')) b.onclick = () => {
     for (const o of document.querySelectorAll('[data-walk-pace]')) o.setAttribute('aria-pressed', String(o === b));
     walkPace = b.dataset.walkPace === 'slow' ? 1000 : 160;
@@ -320,11 +327,18 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
   for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => {
     for (const o of document.querySelectorAll('[data-kind]')) o.setAttribute('aria-pressed', String(o === b));
     creatureKind = +b.dataset.kind;
+    drawCreature();
+  };
+  for (const b of document.querySelectorAll('[data-slot]')) b.onclick = () => {
+    for (const o of document.querySelectorAll('[data-slot]')) o.setAttribute('aria-pressed', String(o === b));
+    slot = +b.dataset.slot;
+    drawCreature();
   };
 
   C64.load('listing.json').then((l) => {
     L = l;
     drawCreatureSheet();
+    drawWalk(); drawSwing(); drawCreature(); drawWalker();
     requestAnimationFrame(loop);
   }).catch((e) => {
     console.error(e);

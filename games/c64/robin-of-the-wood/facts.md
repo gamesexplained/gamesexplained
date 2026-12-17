@@ -235,6 +235,29 @@ longer ships (`libFLAC.so.12`, `libportaudio.so.2`) were unpacked into
   his head, and the two cells together are the one figure. Held on the
   stick, both moved by the same amount every time, which is what makes
   them one figure rather than two.
+- **A multicolour sprite's pixel pairs, measured, not recalled.** The
+  play screen runs with `$D025` = `$09`, `$D026` = `$0A`, `$D027` =
+  `$D028` = `$05` and `$D021` = 0, the values `new_game` writes at
+  `$9A73`-`$9A82`, read back from the running VIC-II through the
+  emulator's monitor. Which pair takes which register comes from the
+  game's own picture: Robin's window at `$0800` holds 51 pixels of `%01`,
+  34 of `%10` and 14 of `%11`, and the same window in the emulator's
+  screenshot holds 51 brown, 34 green and 14 light red, so `%01` is
+  `$D025`, `%10` the sprite's own colour and `%11` `$D026`
+  (`work/sprite_colours.py`, which fails on any other arrangement;
+  VICE 3.10 through vice-mcp v4.0.0, 17 December 2026). Robin's tunic is
+  therefore the green of `$05`, his hood the brown of `$09` and his face
+  the light red of `$0A`, which is what the play screen shows, and the
+  Graphics tab draws the shapes in those three.
+- **Each creature slot's own colour.** The placing code stores one byte
+  into a pair: `$0F` at `$B41B`, `$02` at `$B50A` and `$01` at `$BA45`,
+  written to `$D029`/`$D02A`, `$D02B`/`$D02C` and `$D02D`/`$D02E` at
+  `$B11B`, `$B163` and `$B1AE`. The shared pair `$D025`/`$D026` is
+  Robin's, so a creature is brown, light red and its slot's own colour.
+  Which of the three kinds reads which of the sixteen pictures is not
+  read: the tables at `$69BD` (twelve) and `$69E5` (four) are named by
+  the draw code, and the creature records that choose them are not
+  followed to a kind here.
 - **The creatures' picture data is built in three 128-byte windows.** Each
   slot's window is at `$1934`, `$19B4` or `$1A34`, filled by
   `copy_creature_picture` at `$B44A` from the 104-byte pictures of the

@@ -1808,3 +1808,56 @@ that would have kept the page silent even with the volume fixed.
   player's volume reads 15 once a tune is started. `test_music.py` renders
   the page's own driver text, so a driver edited into silence fails before
   the page ships.
+
+## 17 December 2026: the pull request's review, and where the colours came from
+
+Air's comment on pull request #1166 asked for three things: coverage at
+100 %, the sprites' colours, and the widgets that did not work or filled
+the screen. The colours were the interesting one.
+
+- **Every sprite on the Graphics and How it works tabs was drawn with the
+  pixel pairs mapped wrongly.** Both pages treated `%10` as `$D026` and
+  `%11` as the sprite's own colour. The game's own screen said otherwise:
+  its picture has a green tunic, a brown hood and a light red face, and the
+  registers say `$D025` = 9, `$D026` = `$0A` and `$D027` = 5. Counting the
+  pairs in Robin's window at `$0800` gave 51 `%01`, 34 `%10` and 14 `%11`,
+  and counting the same window's colours in the emulator's screenshot gave
+  51 brown, 34 green and 14 light red: `%01` is `$D025`, `%10` the sprite's
+  own colour and `%11` `$D026`. Both pages now use that order, and
+  `work/sprite_colours.py` re-runs the comparison and fails on any other
+  arrangement.
+- **A first attempt to measure it with a test sprite on the emulator
+  produced nothing useful**, and cost an hour: writes to `$D000`/`$D001`
+  through the monitor's `>` command were sometimes lost when the machine
+  was left running between two commands, and a hard reset clears the VIC's
+  registers a moment after it is asked for. One `>` command can write a run
+  of registers (`> d000 50 50`), and that is the shape to use. The lesson
+  is the chapter's: measure the game's own output before inventing a rig.
+- **The creature slots have colours of their own** that the placing code
+  writes as constants: `$0F` at `$B41B`, `$02` at `$B50A` and `$01` at
+  `$BA45`, into `$D029`/`$D02A`, `$D02B`/`$D02C` and `$D02D`/`$D02E`.
+  The Graphics tab shows them, and says that which kind reads which
+  pictures is not yet read.
+- **The walker's picture is not a sprite's.** It is painted into the
+  bitmap, so it takes the colours of the cells it covers; the page now
+  draws it as a shape in one colour rather than pretending it wears a
+  sprite's pair.
+- **Sizes.** The swing view was laid out at 818 by 1432 pixels in the built
+  page, and the walk pair at 430 by 600 each: a canvas set to `width:100%`
+  takes the width of its column whatever its own pixels are. The figures
+  are now drawn at 144 by 252 and capped by `max-width`, side by side with
+  their controls.
+- **The dead widget.** The Maps tab's two layer buttons changed nothing on
+  the screen the page opens on, because rows 16 to 19 draw no path list at
+  all. They are now out of use on those rows and live on the others, and
+  `pages-browser.js` asserts both states.
+- **Coverage.** Ten more runs described: the shop's two gates, the
+  interrupt set-up at `$8C81`, the game-over panel's row copy at `$AE32`,
+  the third walking figure's draw at `$BA21`, and five operand addresses
+  the disassembler minted inside commented routines. 76.8 % to 78.5 %.
+  The rest of the queue is 705 runs: most are the same kind of operand,
+  and the 64-byte data blocks in the loader's pages need a decision about
+  what the game leaves there in play before they can be described or
+  excluded.
+- **One wrong claim corrected in place.** `index.html` ended its first
+  section with "The last life ends on the game-over panel." twice.

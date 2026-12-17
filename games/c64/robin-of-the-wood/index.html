@@ -57,7 +57,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 .rw-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:760px){.rw-pair{grid-template-columns:1fr}}
 .rw-note{font-size:14px;color:var(--ink-mute);margin-top:10px}
-.rw-fig{width:100%;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
+.rw-fig{width:100%;max-width:200px;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -132,11 +132,11 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <div class="plate">
     <div class="rw-pair">
       <div>
-        <canvas id="rw-walk" class="rw-fig" width="192" height="264" aria-label="Robin's walk pictures cycling"></canvas>
+        <canvas id="rw-walk" class="rw-fig" width="144" height="252" aria-label="Robin's walk pictures cycling"></canvas>
         <p class="cap"><b>Walk.</b> The ten rightward pictures of the bank at <code>$79E5</code>. In play a new picture comes every four steps of the walk, so this pace is a stand-in for movement, not a clock the game keeps.</p>
       </div>
       <div>
-        <canvas id="rw-swing" class="rw-fig" width="192" height="336" aria-label="Robin's attack pictures cycling"></canvas>
+        <canvas id="rw-swing" class="rw-fig" width="144" height="252" aria-label="Robin's attack pictures cycling"></canvas>
         <p class="cap"><b>Swing.</b> The thirteen 128-byte pictures at <code>$841D</code>, one every six interrupts, which is about eight a second. The swing also exclusive-ORs its 80-byte frame into the bitmap, so it leaves a mark on the ground and puts it back.</p>
       </div>
     </div>
@@ -194,7 +194,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section>
   <p class="fig">08 · Where this page stands</p>
   <h2 class="t">A first full read, honestly labelled</h2>
-  <p class="note">This is a run below Silver: the game boots, the loader is described, every feature is listed, the controls are settled on the emulator, and 76.8 % of the game's own bytes are explained (35,563 of 46,302: 71.8 % of the code and 78.8 % of the data). The rest is open work: 1,709 bytes of loaded data in 31 stretches, the largest undescribed run a 105-byte routine at <code>$B947</code>, and 513 comments in the listing that a second model has not yet sampled. The tabs beside this one are built from the same reading.</p>
+  <p class="note">This is a run below Silver: the game boots, the loader is described, every feature is listed, the controls are settled on the emulator, and 78.5 % of the game's own bytes are explained (36,326 of 46,302: 77.5 % of the code and 78.8 % of the data). The rest is open work: 1,709 bytes of loaded data in 31 stretches, 9,976 bytes in 705 undescribed runs, the largest of them 77 bytes at <code>$4332</code>, and 523 comments in the listing that a second model has not yet sampled. The tabs beside this one are built from the same reading.</p>
   <p>The map, the picture library, the sprite banks, the panel's alphabet and every moving shape are drawn from the bytes the Source tab shows. Where a widget rests on a live measurement, the caption says so; where a reading is open, the page says that too.</p>
 </section>
 
@@ -316,16 +316,21 @@ function rwPaint(ctx, px, scale, sx, sy) {
   }
   ctx.putImageData(img, sx | 0, sy | 0);
 }
+// A multicolour sprite's pixel pairs mean %01 the register $D025, %10 the sprite's own colour and
+// %11 the register $D026, measured on this emulator (facts.md, "Graphics"). The game writes
+// $D025 = $09 and $D026 = $0A at $9A7D and $9A82 and Robin's sprite colour $05 at $9A75 and $9A78.
+const RW_PAIR = { mc0: 9, mc1: 10 }, RW_ROBIN = 5;
+const RW_COLOURS = { mc0: RW_PAIR.mc0, own: RW_ROBIN, mc1: RW_PAIR.mc1 };
 // One picture of a fixed size, bytesPerRow bytes a row, at (px, py), scale pixels a pixel. rowAt
 // names the byte a row starts at, for a picture whose rows are not one after another.
-function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour, rowAt) {
+function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colours, rowAt) {
   const PAL = C64.PAL;
   for (let y = 0; y < rows; y++) for (let b = 0; b < bytesPerRow; b++) {
     const byte = data[(rowAt ? rowAt(y) : y * bytesPerRow) + b];
     for (let k = 0; k < 4; k++) {
       const bits = (byte >> (6 - 2 * k)) & 3;
       if (bits === 0) continue;
-      ctx.fillStyle = bits === 1 ? PAL[9] : bits === 2 ? PAL[10] : PAL[colour || 5];
+      ctx.fillStyle = PAL[bits === 1 ? colours.mc0 : bits === 2 ? colours.own : colours.mc1];
       ctx.fillRect(px + (b * 4 + k) * 2 * scale, py + y * scale, 2 * scale, scale);
     }
   }
@@ -334,10 +339,10 @@ function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour, rowAt) {
 // figure is copied into this window and not drawn from its bank on its own: $99F3 puts a walk
 // picture at $0820 and $9E17 an attack picture over the whole of $0800. The banks are saved in the
 // window's order, so a picture read from its own first byte comes out a row out of step.
-function rwWindowFigure(ctx, pic, at, px, py, scale, colour) {
+function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
   const win = new Uint8Array(128);
   win.set(pic.subarray(0, 128 - at), at);
-  rwFigure(ctx, win, 3, 42, px, py, scale, colour, (r) => (r < 21 ? 3 * r : 64 + 3 * (r - 21)));
+  rwFigure(ctx, win, 3, 42, px, py, scale, colours, (r) => (r < 21 ? 3 * r : 64 + 3 * (r - 21)));
 }
 // end of robin-draw
 </script>
@@ -482,17 +487,17 @@ function createDriver(D, C64Cpu) {
   // the two sprite animations
   function animateRobin() {
     const walk = $('rw-walk'), swing = $('rw-swing');
-    const wctx = C64.canvas(walk, 192, 264), sctx = C64.canvas(swing, 192, 336);
+    const wctx = C64.canvas(walk, 144, 252), sctx = C64.canvas(swing, 144, 252);
     const word = (a) => L.ram[a] | L.ram[a + 1] << 8;
     let f = 0;
     setInterval(() => {
-      wctx.fillStyle = '#15171b'; wctx.fillRect(0, 0, 192, 264);
+      wctx.fillStyle = '#15171b'; wctx.fillRect(0, 0, 144, 252);
       // the bank at $799F holds the ten rightward walk pictures in its first ten words
       const bank = L.sym('figure_picture_bank'), pic = word(bank + 2 * (f % 10));
-      rwWindowFigure(wctx, L.ram.subarray(pic, pic + 96), 32, 12, 6, 6, 5);
-      sctx.fillStyle = '#15171b'; sctx.fillRect(0, 0, 192, 336);
+      rwWindowFigure(wctx, L.ram.subarray(pic, pic + 96), 32, 0, 0, 6, RW_COLOURS);
+      sctx.fillStyle = '#15171b'; sctx.fillRect(0, 0, 144, 252);
       const p = word(L.sym('attack_picture_table') + 2 * (f % 13));
-      rwWindowFigure(sctx, L.ram.subarray(p, p + 128), 0, 12, 0, 6, 5);
+      rwWindowFigure(sctx, L.ram.subarray(p, p + 128), 0, 0, 0, 6, RW_COLOURS);
       // the xors of the swing into the bitmap are not drawn: this is the sprite window
       f++;
     }, 125);

@@ -2,8 +2,11 @@
 // Drive the four built tabs in Chromium and hold what they say against the game's own tables.
 //   node games/c64/robin-of-the-wood/pages-browser.js [<site>] [--chromium <path>]
 // The expected numbers are the game's, read off its bytes here: the map byte at $E9E8 for row 16,
-// column 1 is $17, and $CDB6's arithmetic gives "area covered" = bits / 8 * 5 and "overall" =
-// that / 4 * (arrows + 1). A widget that stops agreeing with them fails this check.
+// column 1 is $17, $CDB6's arithmetic gives "area covered" = bits / 8 * 5 and "overall" =
+// that / 4 * (arrows + 1), and the Graphics tab's colours are the registers the game writes:
+// $D025 = $09, $D026 = $0A and $D027 = $05 at $9A73-$9A82, the three creature slots' own colours
+// $0F, $02 and $01 at $B41B, $B50A and $BA45. work/sprite_colours.py holds the same colours
+// against the emulator's own picture. A widget that stops agreeing with them fails this check.
 const assert = require('assert/strict'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..');
 const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser.js'));
@@ -120,6 +123,8 @@ async function check(browser, base, out = null) {
   assert.match(await text('mw-read'), /byte \$17/, 'whose map byte is $17');
   assert.match(await text('mw-read'), /picture \$17/, 'and whose picture is $17');
   assert.match(await text('mw-read'), /no path list/, 'rows 16 to 19 draw no path list');
+  // the layer buttons would change nothing on a screen with no path list, so they are left out of use
+  assert(await page.locator('[data-mw-layer="picture"]').isDisabled(), 'the layer buttons are off on a screen with no path');
   await page.locator('#mw-pick').selectOption('0');
   assert.match(await text('mw-read'), /Map row 0, column 0/, 'the picker jumps to the first screen');
   assert.match(await text('mw-read'), /a path list of its own/, 'row 0 draws one');
@@ -129,6 +134,7 @@ async function check(browser, base, out = null) {
   assert.match(await text('mw-read'), /Map row 0, column 0/, 'and back');
   // the two lists apart, on a row that has a path: row 2, column 9 has two strips of its own
   await page.locator('#mw-pick').selectOption(String(2 * 16 + 9));
+  assert(!(await page.locator('[data-mw-layer="picture"]').isDisabled()), 'the layer buttons are live on a screen that has a path');
   const both = await page.locator('#mw-view').evaluate((el) => el.toDataURL());
   await page.locator('[data-mw-layer="picture"]').click();
   assert.notEqual(await page.locator('#mw-view').evaluate((el) => el.toDataURL()), both, 'the path adds to the picture');
@@ -153,16 +159,34 @@ async function check(browser, base, out = null) {
   for (const id of ['mw-map', 'mw-view']) await drawn(id);
   await photos('levels');
 
-  // 03 · Graphics. Every bank the page names is drawn, and the kind toggle changes the creature.
+  // 03 · Graphics. Every bank the page names is drawn, in the colours the game's own registers
+  // hold: %01 the brown of $D025 = $09, %10 the sprite's own colour ($D027 = $05, green) and %11
+  // the light red of $D026 = $0A (facts.md, "Graphics": a test sprite on the emulator drew the
+  // pairs red, white and yellow with $D025 = 2, $D026 = 7 and $D027 = 1).
   await page.goto(url('graphics'));
   await page.waitForTimeout(500);
-  for (const id of ['gx-walk-right', 'gx-walk-left', 'gx-walk-ud', 'gx-swing', 'gx-creature', 'gx-walker']) await drawn(id);
+  for (const id of ['gx-walk', 'gx-swing', 'gx-creature', 'gx-walker']) await drawn(id);
+  const coloursOf = (id) => page.locator('#' + id).evaluate((el) => {
+    const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data, seen = new Set();
+    for (let i = 0; i < d.length; i += 4) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
+    return [...seen].sort();
+  });
+  // C64.PAL: 5 green #56ac4d, 9 brown #553800, 10 light red #c46c71, on the plate's #15171b
+  const ROBIN = ['196,108,113', '21,23,27', '85,56,0', '86,172,77'];
+  assert.deepEqual(await coloursOf('gx-walk'), ROBIN, 'the walk is drawn in brown, green and light red');
+  assert.deepEqual(await coloursOf('gx-swing'), ROBIN, 'and so is the swing');
+  // the first creature slot's colour is $0F, the light grey #b2b2b2 of C64.PAL 15
+  assert((await coloursOf('gx-creature')).includes('178,178,178'), 'a creature wears its own colour');
+  await page.locator('[data-slot="1"]').click();
+  await page.waitForTimeout(300);
+  // the second slot is $02, the red #813338
+  assert((await coloursOf('gx-creature')).includes('129,51,56'), 'the second slot colour is the red of $02');
+  await page.locator('[data-slot="0"]').click();
+  await page.waitForTimeout(300);
   const first = await page.locator('#gx-creature').evaluate((el) => el.toDataURL());
   await page.locator('[data-kind="1"]').click();
   await page.waitForTimeout(300);
-  await page.locator('#gx-creature').evaluate((el) => el.toDataURL());
-  await page.waitForTimeout(200);
-  assert.notEqual(await page.locator('#gx-creature').evaluate((el) => el.toDataURL()), first, 'the second eight pictures are drawn differently');
+  assert.notEqual(await page.locator('#gx-creature').evaluate((el) => el.toDataURL()), first, 'the last four pictures are drawn differently');
   assert(await page.locator('#gx-creature-sheet canvas').count() === 16, 'the sheet holds sixteen pictures');
   await photos('graphics');
 
@@ -199,7 +223,7 @@ async function check(browser, base, out = null) {
     }
   }
   assert.deepEqual(errors, [], 'browser errors');
-  console.log('OK — four tabs: the map byte, the reach, the shop, the picker, every bank drawn, the Witch and the panel, at 375 and 768 px');
+  console.log('OK — four tabs: the map byte and its layers, the reach, the shop, the picker, every bank in the game\'s colours, the Witch and the panel, at 375 and 768 px');
   await ctx.close();
 }
 

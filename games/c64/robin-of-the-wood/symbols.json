@@ -13555,6 +13555,11 @@
    "text": "A jump to $8E3E, then the set-up the game's own vectors point at. $8C81 sends $80/$8C to $FFFA-$FFFD, so NMI and RESET become $8C80 - a lone RTI, an empty handler - and $CC/$8C to $FFFE/$FFFF, so IRQ becomes $8CCC. It then puts $01 in $D01A, $2F in both CIAs' interrupt masks, clears bit 7 of $D011, sets $D012 to $C8 and leaves $01 as ($01 & $FC) | 1. In play those four vectors hold exactly these values."
   },
   {
+   "address": 35969,
+   "type": "line",
+   "text": "Starts the game's own interrupt: writes the NMI and RESET vectors `$8C80` and the IRQ vector `$8CCC` into `$FFFA`-`$FFFF`, enables the raster interrupt at `$D01A`, clears bit 7 of `$D011`, puts the compare into `$D012`, banks out the KERNAL and BASIC through `$01`, and clears the interrupt flag with `cli`."
+  },
+  {
    "address": 36044,
    "type": "line",
    "text": "the game's interrupt handler: the RAM vector at $FFFE points here while the KERNAL is banked out"
@@ -13613,6 +13618,11 @@
    "address": 36807,
    "type": "line",
    "text": "Draws one picture block. A is the block number, bit 7 asking for it mirrored, and X the cell. The header holds two counts - the high nibble times eight bytes a row, the low nibble the rows - then a colour byte: below $10 one colour for the block, from $10 a colour in the low nibble and one colour a cell after it in the next byte's. The rows are built at $10A0-$10C7, mirroring through $9597 when bit 7 is set, then copied into the bitmap at the address the cell gives, 40 bytes a row, and the colours into the video-matrix shadow at $1394 and the colour-RAM shadow at $1664, which $918F copies to $0400 and $D800 once the screen is drawn."
+  },
+  {
+   "address": 37033,
+   "type": "line",
+   "text": "The high byte of the 16-bit counter at `$90A8`, which the loop at `$90AF` adds `$5F` to on every pass and carries into here at `$90BA`."
   },
   {
    "address": 37102,
@@ -13690,6 +13700,11 @@
    "text": "Draws the seller, the face in the tree the contributor identifies as the Ent, and only on the screen in $20 and $21, which is the one where $CCA4, $CCF2 and $CDF8 spend three bags of gold. The script is the nine bytes at $9386. Because the four picture blocks take their colours from the cells of the screen being drawn, the same figure is green on one screen and brown on another."
   },
   {
+   "address": 38452,
+   "type": "line",
+   "text": "Not an entry: the second byte of the `cpy #$BB` at `$9633`, inside the mirror at `$9597`."
+  },
+  {
    "address": 38569,
    "type": "line",
    "text": "81 bytes that decode as instructions - $96A9 opens with JSR $96B0, JSR $96E1 and RTS - but are typed as data and that nothing reached in ten seconds of play. What they compute is open."
@@ -13728,6 +13743,11 @@
    "address": 39318,
    "type": "line",
    "text": "Reads the three colour cells at his column into $3B-$3D, turns a $0F into zero, and ORs them into $3A, which is what the walk reads; the carry comes back clear when all three are zero."
+  },
+  {
+   "address": 39319,
+   "type": "line",
+   "text": "Not an entry: the second byte of the `lda $8D` at `$9996`, inside `read_cells_at_feet`."
   },
   {
    "address": 39437,
@@ -14055,6 +14075,11 @@
    "text": "Compares $44 with the five key codes at $1CD6 and returns carry set when one matches, clear when none does."
   },
   {
+   "address": 44594,
+   "type": "line",
+   "text": "Copies one row of the game-over panel's lettering. Its index names a picture through `$AD7A` and the word table at `$F0A0`, and a destination through the word table at `$AE28`; 16 bytes go to the destination, `$4036` waits, and the next 16 go on by `$140` (by `$240` when the low byte wraps)."
+  },
+  {
    "address": 44663,
    "type": "line",
    "text": "Five, the number of rows of lettering the game-over panel draws, and pair 0 of the descriptor table below it. It is also the immediate `cpx` at $AF4D is patched with, so the count and the table must agree."
@@ -14170,6 +14195,11 @@
    "text": "Steps the first walking figure one pixel a frame: increments its x at $1D18 unless bit 7 of $1D1A says it is walking the other way, and at $A0 (160) calls place_walkers again to put it somewhere else. Called from the play loop at $8E96."
   },
   {
+   "address": 46548,
+   "type": "line",
+   "text": "The immediate of the `ora #$00` at `$B5D3`, which `$B5CA` fills in with the walking figure's column before this code runs."
+  },
+  {
    "address": 46626,
    "type": "line",
    "text": "Mirrors a figure's 104 bytes when $1D1A's bit 7 says it faces the other way: every byte from $18 to $7F is put through the reverse table at $0300, and then each byte is swapped with the one two further on, three bytes at a time - which reverses a 3-byte row, the width the pictures are laid out at."
@@ -14220,9 +14250,19 @@
    "text": "Steps the walking figure's animation and its place on the screen. $1C8F holds a three-bit frame with the direction in bit 7; while that bit is set it advances $1C8E from 2 towards $9F, wraps to the next of the sixteen columns in $1C8D, flips the direction when $1C8D/$1C8E match $1C92/$1C93, and copies the picture it lands on with $B9B0."
   },
   {
+   "address": 47431,
+   "type": "line",
+   "text": "The low byte of the `sta $1C8F` at `$B948`, which `$B93D` fills in with the direction bit of `$1C8F` before this code runs: the store writes the frame byte back with its direction kept."
+  },
+  {
    "address": 47578,
    "type": "line",
    "text": "Mirrors the figure in the buffer at $1BDC: from byte $18 up, each byte is replaced by the one the table at $0300 names, which turns its four two-bit pixels around, and the routine then falls into the swap at $B9EB that puts each three-byte row back to front, so a row is flipped left to right. Nothing else calls it: it runs at the end of the copy at $B9B0, which is how the figure faces the way bit 7 of $1C8F says."
+  },
+  {
+   "address": 47649,
+   "type": "line",
+   "text": "Draws the third walking figure when its row `$1C8C` is Robin's `$88` and its column (`$1C8D` below the high nibble) his `$87`: fills slot 3 of the creature records at `$B0AB` with kind 3, x from `$1C8E`, y `$78` and colour `$01`, copies the 128-byte buffer at `$1BDC` into the sprite data `($97)` points at, and steps that pointer on by `$80`."
   },
   {
    "address": 47728,
@@ -14480,6 +14520,11 @@
    "text": "Walks the carried list at $1C84 and removes every entry that is not kind 4 - the flowers and any other carried thing, never the gold bag - shifting the rest down one place, and stops once it has taken six. The number it took is left in $F0, which witch_scene reads: none and the weapons and quiver go, one to six and $C0C3 turns the count into a tier of the eight words at $C0B3. Redraws the carried list and returns."
   },
   {
+   "address": 52388,
+   "type": "line",
+   "text": "The bow's gate, polled every frame. It gives up unless `$A9` holds the sword (bit 0) and not the bow (bit 1), Robin stands on the shop's screen (`$88`/`$87` against `$20`/`$21`) inside the band `$CD6F` tests, and the carried list at `$1C84` holds three kind-4 bags. At three it calls `$CD37` to take them, redraws the carried list and the weapon, sets `$D7` = `$0A` for ten arrows, and adds bit 1 to `$A9`."
+  },
+  {
    "address": 52466,
    "type": "line",
    "text": "Counts the kind-4 bags in the carried list to three and, at three, calls $CD37 to take them and adds one magic arrow: $D6 up one, stopped at three, then the magic arrow pictures and the carried list redrawn and sound $5F. Wants $A9 bits 0 and 1 both set - a sword and a bow - and $D6 under three, and deals only on screen column 33 row 32. Called every frame from $8EC0."
@@ -14503,6 +14548,11 @@
    "address": 52703,
    "type": "line",
    "text": "Works out the number the game-over panel prints as \"overall\", in $3F: the area percentage $3E divided by four, added once for each magic arrow held plus one, so (arrows + 1) x (area / 4) with both divisions dropping the remainder. Held live with 16 bits covered and two arrows: 10 for the area and 6 in $3F, and the panel drew \"area covered 10\" and \"overall 06\". Its only caller is $B05C."
+  },
+  {
+   "address": 52728,
+   "type": "line",
+   "text": "The sword's gate, polled every frame. It gives up if `$A9` already holds the sword, and otherwise needs Robin on the shop's screen (`$88`/`$87` against `$20`/`$21`) inside the band `$CD6F` tests with three kind-4 bags in the carried list at `$1C84`. At three it calls `$CD37` to take them, redraws the carried list and the weapon, adds bit 0 to `$A9` and sets `$5A` = `$DF`."
   },
   {
    "address": 52892,

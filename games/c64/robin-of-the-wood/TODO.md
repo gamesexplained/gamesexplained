@@ -236,18 +236,27 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 15 December 2026 it is 77.0 %: 35,637 of
-  46,274 bytes explained, code 9,625 of 13,273 (72.5 %) and data 26,012 of
-  33,001 (78.8 %). The queue is the code the code map exposed:
-  `$918F` (269 bytes), `$CE9C` (250), `$8FC7` (225), `$8E54` (173),
-  `$BF5E` (165), `$90EE` (151), `$B6C9` (140), `$C67B` (138) and
-  `$CA7B` (130), then the same order of magnitude down to 60-byte runs.
-  Six runs of the stretch are still unread: `$AC16`-`$ACE2` (the three
-  menu routines the table at `$A905` names), `$AE32`-`$AEC8` and
-  `$AEFE`-`$AF60` (the panel's counters and the ending's pictures).
+- **Coverage at 100 %.** On 17 December 2026 it is 78.5 %: 36,326 of
+  46,302 bytes explained, code 10,314 of 13,301 (77.5 %) and data 26,012 of
+  33,001 (78.8 %), with 9,976 bytes bare in 705 runs. The largest are
+  `$4332` (77 bytes, in the release's own loading code), then the 64-byte
+  data blocks at `$0300`, `$0900`-`$09FF` and `$0A00`-`$0F80`, which the
+  hand-over snapshot holds as the release's loader and the game overwrites
+  in play: read what each becomes at play and either describe it or exclude
+  it, the way `$080B`-`$08A0` already is. Most of the rest are "no comment
+  on a_XXXX" for an operand address the disassembler minted inside a
+  commented routine (`$9997`, `$9634`, `$B5D4`): a one-line comment saying
+  which instruction owns the byte clears each. The 17 December pass did ten
+  of these and took the figure from 76.8 % to 78.5 %; the work left is the
+  same shape, several hundred runs long.
+- **Hand edits in `symbols.json`.** The ten comments of the 17 December
+  pass were written straight into `symbols.json` and the listing built
+  again from `work/play-forest.vsf`, since no disassembler project was open
+  in that session. Whoever next opens the project should carry them into
+  it, or its export will drop them.
 - `facts.md` complete, with the listing's error rate measured: a sample of
   the comments checked by a model that wrote none of them (`60-verify`).
-  No sample has been taken; the listing now carries 48 comments, and a
+  No sample has been taken; the listing now carries 523 comments, and a
   sample of them is the next step for `60-verify`.
 - Every feature in `features.md` confirmed, traced or explicitly open: 16
   of 18 are open.
@@ -255,10 +264,11 @@ Everything Bronze has, plus:
   (`kit/c64/media.py` has no `.t64` reader), so the one file it holds is
   listed by hand in `orientation.md` and the ledger stays empty. The tape's
   blocks and any turbo format inside it are unexamined.
-- The minisite: `discoveries.html`, `levels.html` (16 by 20 screens is
-  more than one level), `graphics.html` (the game has moving things), and a
-  player for each tune. Only `index.html` exists, cut down to what this run
-  learned.
+- The minisite: the four tabs exist (`index.html`, `discoveries.html`,
+  `levels.html` for the 16 by 20 screens and `graphics.html`), with a
+  player for each of the 21 tunes and every picture bank drawn from the
+  listing in the colours the game's own registers hold. What is left for
+  Silver here is the reader review (`75-review`).
 - The reader review (`75-review`) of a site that stands on its own.
 
 ## Open work, in the order it would be done

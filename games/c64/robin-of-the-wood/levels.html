@@ -274,6 +274,10 @@ function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colour) {
       (at.row < 16 ? 'a path list of its own' : '<b>no path list</b>: rows 16 to 19 draw the picture alone') +
       (s.ok ? '' : '<br><b>past the picture table</b>');
     $('mw-pick').value = String(at.row * 16 + at.col);
+    // Rows 16 to 19 draw no path list, so the layer buttons would change nothing there: say that
+    // by leaving them out of use, rather than by doing nothing when they are pressed.
+    const noPath = at.row >= 16;
+    for (const b of document.querySelectorAll('[data-mw-layer]')) b.disabled = noPath;
   }
   function show(row, col) {
     at = { row, col };
