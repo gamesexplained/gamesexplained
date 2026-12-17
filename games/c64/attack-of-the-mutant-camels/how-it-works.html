@@ -197,19 +197,8 @@ ol.amc-loop li span{color:var(--ink-mute)}
   <h2 class="t">Sound: each routine writes its own sound to the chip</h2>
   <p class="lede">The game has no music. It has no sound routine either: each routine that makes a noise writes the SID's registers itself, at the moment it happens. Voice 1 carries the engine, the cannon and a camel's destruction, voice 2 the bolts, the footsteps and a lost shield, and voice 3 the hits.</p>
   <div class="plate">
-    <div class="amc-bar" id="amc-sound-bar">
-      <button type="button" class="amc-btn" data-fx="fight:470:560">The engine and the cannon</button>
-      <button type="button" class="amc-btn" data-fx="fight:596:640">Hits on a camel</button>
-      <button type="button" class="amc-btn" data-fx="fight:688:745">A bolt, and a shield lost</button>
-      <button type="button" class="amc-btn" data-fx="nasty:684:760">A nasty bolt</button>
-      <button type="button" class="amc-btn" data-fx="fight:790:878">The ship destroyed</button>
-      <button type="button" class="amc-btn" data-fx="warp:730:800">A camel destroyed</button>
-      <button type="button" class="amc-btn" data-fx="warp:800:1000">The hyperwarp's rockets</button>
-      <button type="button" class="amc-btn" data-fx="fight:168:460">PLAY PLAYER ONE</button>
-    </div>
-    <canvas data-nav-clear id="amc-fx" class="amc-screen amc-small" width="768" height="544" aria-label="The scene each sound comes from"></canvas>
-    <div class="amc-out" data-nav-clear id="amc-fx-out"></div>
-    <p class="cap"><b>Each sound in the scene it comes from</b>, a few seconds of the replays above. The SID's writes come from the game's routines, written again in JavaScript, and play through the site's model of the SID.</p>
+    <div id="amc-sid"></div>
+    <p class="cap"><b>Each effect as the game plays it.</b> Each button plays what the game's own routines write to the SID in one of the replays above. The routines are ported to JavaScript, and their writes play through the site's model of the SID, twelve times a frame.</p>
   </div>
 </section>
 
@@ -224,6 +213,7 @@ ol.amc-loop li span{color:var(--ink-mute)}
 <script src="reference/amc-g3-game.js"></script>
 <script src="reference/amc-play.js"></script>
 <script src="reference/amc-scenes.js"></script>
+<script src="reference/amc-sounds.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -345,9 +335,8 @@ function sectors(D) {
 function scenes(D) {
   const lab = $('amc-labels'), snd = $('amc-sound');
   const main = AmcScenes.player(D, { canvas: $('amc-scene'), out: $('amc-scene-out'), labels: () => lab.getAttribute('aria-pressed') === 'true' });
-  const fx = AmcScenes.player(D, { canvas: $('amc-fx'), out: $('amc-fx-out'), labels: () => false });
   for (const b of [lab, snd]) b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
-  const mark = (bar, b) => { for (const x of bar.querySelectorAll('[data-scene],[data-fx]')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); };
+  const mark = (bar, b) => { for (const x of bar.querySelectorAll('[data-scene]')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); };
   const WATCH = {
     title: 'The logo\'s two striped halves slide together, and the title page waits for F1, F3, F5 and fire.',
     fight: 'The camel loses four shield levels to the bullets, changing colour at each. Its bolts take the ship\'s shields one by one, and the fourth destroys the ship.',
@@ -356,20 +345,42 @@ function scenes(D) {
     through: 'The leading camel\'s sign reaches the end of the scanner. SECTOR DEFENCES PENETRATED, and the ship is destroyed.',
   };
   for (const b of document.querySelectorAll('[data-scene]')) b.addEventListener('click', () => {
-    fx.stop(); mark($('amc-scene-bar'), b); $('amc-scene-watch').textContent = WATCH[b.dataset.scene] || '';
+    mark($('amc-scene-bar'), b); $('amc-scene-watch').textContent = WATCH[b.dataset.scene] || '';
     main.play(b.dataset.scene, { sound: snd.getAttribute('aria-pressed') === 'true', done: () => mark($('amc-scene-bar'), null) });
   });
-  for (const b of document.querySelectorAll('[data-fx]')) b.addEventListener('click', () => {
-    main.stop(); mark($('amc-sound-bar'), b);
-    const [name, from, to] = b.dataset.fx.split(':');
-    fx.play(name, { sound: true, from: +from, to: +to, done: () => mark($('amc-sound-bar'), null) });
-  });
   main.to('fight', 640);
-  fx.to('fight', 600);
+}
+
+// ---- the sound effects: the recording of each (reference/amc-sounds.js, made by test_sounds.js),
+// played by kit/c64/sid_record.js's driver, copied here as it is there; the player calls it twelve
+// times a frame, as the recording was made
+function replayDriver(data) {
+  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
+  let tune = null, i = 0, quiet = null;
+  const d = { sid, writes: [],
+    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
+    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
+    playing() { return !!tune || !!quiet; },
+    play() {
+      let w = [];
+      if (tune) {
+        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
+        const s = tune.list[i++];
+        for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
+        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
+      } else if (quiet) { w = quiet; quiet = null; }
+      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
+      d.writes = w;
+    } };
+  return d;
+}
+if (typeof C64Sid !== 'undefined' && typeof AMC_SOUNDS !== 'undefined') {
+  C64Sid.mount($('amc-sid'), { driver: replayDriver, data: { tunes: AMC_SOUNDS.map((e) => ({ regs: e.regs, calls: e.calls })) },
+    tunes: AMC_SOUNDS.map((e) => e.name), period: 19656 / 12, noise: true, message: 'Choose an effect to start.' });
 }
 
 if (typeof C64 === 'undefined' || typeof AmcCore === 'undefined' || typeof AmcPlay === 'undefined' || typeof AmcScenes === 'undefined' || typeof C64Collide === 'undefined' || typeof AMC_GROUPS === 'undefined') {
-  for (const id of ['amc-scene', 'amc-walk', 'amc-hit', 'amc-fx']) {
+  for (const id of ['amc-scene', 'amc-walk', 'amc-hit']) {
     const p = document.createElement('p'); p.className = 'amc-note';
     p.textContent = 'This runs the game\'s routines from the listing through the site\'s shared scripts; it works in the built site.';
     $(id).replaceWith(p);

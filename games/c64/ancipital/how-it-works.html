@@ -102,19 +102,8 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
   <h2 class="t">Sound: the effects</h2>
   <p class="lede">Voice 1 plays every sound effect. A shot zaps and a touch pings, and the longer sounds, a death, a portal and the game's two endings, are sweeps the main program plays in loops while the action waits.</p>
   <div class="plate">
-    <div class="an-row" id="an-fx-btns">
-      <button type="button" class="an-b" data-fx="shot">A shot</button>
-      <button type="button" class="an-b" data-fx="hurt">A creature hurts the player</button>
-      <button type="button" class="an-b" data-fx="wall">A wall loses strength</button>
-      <button type="button" class="an-b" data-fx="bomb">The body bomb</button>
-      <button type="button" class="an-b" data-fx="portal">Through a portal</button>
-      <button type="button" class="an-b" data-fx="over">Game over</button>
-      <button type="button" class="an-b" data-fx="won">The hundredth room</button>
-      <button type="button" class="an-b" data-fx="stop">Stop</button>
-    </div>
-    <canvas id="an-fx" class="an-cv" width="768" height="544" aria-label="The game as it makes the sound"></canvas>
-    <p class="an-read" id="an-fx-out">Choose an effect to start.</p>
-    <p class="cap">The game itself, ported to JavaScript, playing to the moment each sound starts, with the drums turned off as D turns them off. Its writes to the sound chip go to the site's model of the SID, twelve times a frame.</p>
+    <div id="an-sid"></div>
+    <p class="cap"><b>Each effect as the game plays it.</b> Each button plays what the game's own routines write to the SID from the moment the sound starts, with the drums turned off as D turns them off. The routines are ported to JavaScript, and their writes play through the site's model of the SID, twelve times a frame.</p>
   </div>
   <p>A shot's zap and a touch's ping are short, and the interrupt plays them out: <code>start_zap</code> and <code>play_ping</code> set voice 1 going. Each frame <code>sound_effects</code> works out the zap's pitch from its step, the room's number and the player's place across the screen, so a shot sounds different in every room and from every place. The ping is high when a creature hurts the player and low when a wall loses a point of strength.</p>
   <p>The long sounds run in the main program, which does nothing else until they end. <code>lose_life</code> sweeps voice 1's pitch down from the top sixteen times, each sweep quicker than the one before. <code>set_off_bomb</code> first plays a burst of noise by writing a random pitch to the chip every 28 cycles, about 35,000 times a second. <code>leave_room</code> sweeps upward fifteen times as it lowers the volume, and <code>play_arrival</code> plays a warbling tone as the player's sprite flashes through the colours.</p>
@@ -194,6 +183,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 <script src="../../lib/collide.js"></script>
 <script src="reference/anc-play.js"></script>
 <script src="reference/anc-scene.js"></script>
+<script src="reference/anc-sounds.js"></script>
 <script>
 /* anc-frame */
 // One frame of play recorded on a C64 emulator with kit/c64/frame.py (capture, then trim): every
@@ -254,11 +244,13 @@ const stick = (bits) => 0x1F & ~bits;
 let D = null;
 
 if (typeof C64 === 'undefined' || typeof AncipitalScene === 'undefined' || typeof C64Collide === 'undefined') {
-  for (const id of ['an-g-out', 'an-fx-out', 'an-w-out']) $(id).textContent = 'The demonstrations run on the site\'s shared scripts; they work in the built site.';
+  for (const id of ['an-g-out', 'an-w-out']) $(id).textContent = 'The demonstrations run on the site\'s shared scripts; they work in the built site.';
 } else {
   C64.drawFrame($('an-frame'), ANC_FRAME, 1);
   C64.load('listing.json').then((d) => { D = d; start(); }).catch((e) => { console.error(e); $('an-g-out').textContent = 'The game could not start: ' + e.message; });
 }
+
+effects();
 
 // ---- a view: a scene of the game on a canvas, run at the game's pace while it is on the screen,
 // with a list of steps: hold the stick for n frames, or wait until something is so
@@ -303,7 +295,6 @@ function scene(room, prepare) {
 function start() {
   gravity();
   drums();
-  effects();
   turns();
   walls();
   tables();
@@ -348,66 +339,33 @@ function drums() {
     loops: rooms.map(() => ({ from: 48, period: 192 })), message: 'Choose a room to start its drums.' });
 }
 
-// ---- 03 the effects: the port played to each sound, its writes to the SID played live
-let host = null;
-async function sidHost() {
-  if (!host) host = await C64Sid.host({ live: true, gain: 0.5, period: AncipitalPlay.FRAME / AncipitalPlay.SLICES });
-  host.ctx.resume();
-  return host;
+// ---- 03 the effects: the recording of each (reference/anc-sounds.js, made by test_sounds.js), played
+// by kit/c64/sid_record.js's driver, copied here as it is there; the player calls it twelve times a
+// frame, as the recording was made
+function replayDriver(data) {
+  const sid = new Uint8Array(25), QUIET = [4, 0, 11, 0, 18, 0, 24, 0];
+  let tune = null, i = 0, quiet = null;
+  const d = { sid, writes: [],
+    init(t) { tune = data.tunes[t]; tune.list = tune.list || tune.calls.split(','); i = 0; quiet = null; },
+    stop() { if (tune || quiet) { tune = null; quiet = QUIET; } },
+    playing() { return !!tune || !!quiet; },
+    play() {
+      let w = [];
+      if (tune) {
+        if (i === 0) for (let r = 0; r < 25; r++) w.push(r, tune.regs[r]);
+        const s = tune.list[i++];
+        for (let k = 0; k + 3 < s.length; k += 4) w.push(parseInt(s.substr(k, 2), 16), parseInt(s.substr(k + 2, 2), 16));
+        if (i >= tune.list.length) { tune = null; quiet = QUIET; }
+      } else if (quiet) { w = quiet; quiet = null; }
+      for (let k = 0; k + 1 < w.length; k += 2) sid[w[k]] = w[k + 1];
+      d.writes = w;
+    } };
+  return d;
 }
 function effects() {
-  const out = $('an-fx-out');
-  let streaming = 0;
-  const v = view($('an-fx'), () => scene(0));
-  v.reset();
-  const regs = (sid) => { const all = []; for (let r = 0; r < 25; r++) all.push(r, sid[r]); return all; };
-  v.frame = (sc) => {
-    const slices = [];
-    for (const f of sc.S.sound.splice(0)) for (const s of f) slices.push(s);
-    if (streaming > 0 && host) { host.push(slices); if (--streaming === 0) out.textContent += ' The sound has ended.'; }
-  };
-  // runs the scene with no sound until the frame whose writes hold the pattern, then plays from it
-  const upTo = (sc, test, limit) => {
-    for (let i = 0; i < limit; i++) {
-      const before = sc.S.sid.slice();
-      sc.S.sound.splice(0);
-      sc.frames(1);
-      const f = sc.S.sound.flat(2);
-      if (test(f)) { host.push([regs(before)]); host.push(f.length ? sc.S.sound.splice(0).flat(1) : []); return true; }
-    }
-    return false;
-  };
-  const ping = (pitch) => (f) => { for (let i = 0; i + 3 < f.length; i += 2) if (f[i] === 1 && f[i + 1] === pitch && f.slice(i + 2).some((x, j) => j % 2 === 0 && x === 4 && f[i + 3 + j] === 0x81)) return true; return false; };
-  const FX = {
-    shot: { room: 0, n: 60, say: 'A shot: fire pressed for three frames in the first room.', steps: [{ joy: stick(FIRE), n: 3 }] },
-    hurt: { room: 97, n: 50, say: 'A creature touches the player in room 97, BLEATING HECK!', find: ping(0x20) },
-    wall: { room: 2, n: 50, say: 'A creature lands on a wall in room 2 and takes a point off it.', find: ping(0x02) },
-    bomb: { room: 0, n: 800, say: 'B in the first room: the burst of noise, the walls opening, the death and the new life.', steps: [{ keys: [0x1C], n: 3 }] },
-    portal: { room: 0, n: 600, say: 'The player leaves the first room through its right wall and arrives in room 1.', go: 1 },
-    over: { room: 0, n: 850, say: 'B on the last life: the death, then the game\'s end.', prep: (sc) => { sc.M[A.lives] = 1; }, steps: [{ keys: [0x1C], n: 3 }] },
-    won: { room: 0, n: 720, say: 'The hundredth room done: the rooms count set to 99 and the first room\'s clock to 1, until the count goes up.', prep: (sc) => { sc.M[0x0446] = 0x39; sc.M[0x0447] = 0x39; sc.M[A.room_clock] = 1; }, done: (sc) => sc.M[0x0447] !== 0x39 },
-  };
-  $('an-fx-btns').addEventListener('click', async (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    const k = b.dataset.fx;
-    if (k === 'stop') { streaming = 0; v.steps = []; if (host) host.ctx.suspend(); out.textContent = 'Stopped.'; return; }
-    const fx = FX[k];
-    out.textContent = 'Getting there…';
-    try { await sidHost(); } catch (err) { out.textContent = 'No sound: ' + err.message; return; }
-    streaming = 0;
-    const sc = scene(fx.room);
-    sc.M[A.drums_off] = 1;
-    if (fx.prep) fx.prep(sc);
-    v.sc = sc; v.steps = [];
-    sc.S.sound.splice(0);
-    if (fx.done) { sc.until(() => fx.done(sc), 3000); host.push([regs(sc.S.sid)]); }
-    else if (fx.find) { if (!upTo(sc, fx.find, 3000)) { out.textContent = 'The sound did not come this time: press again.'; return; } }
-    else host.push([regs(sc.S.sid)]);
-    if (fx.go !== undefined) sc.go(fx.go);
-    if (fx.steps) v.run(fx.steps.map((s) => ({ ...s })));
-    out.textContent = fx.say;
-    streaming = fx.n;
-  });
+  if (typeof C64Sid === 'undefined' || typeof ANC_SOUNDS === 'undefined' || typeof AncipitalPlay === 'undefined') return;
+  C64Sid.mount($('an-sid'), { driver: replayDriver, data: { tunes: ANC_SOUNDS.map((e) => ({ regs: e.regs, calls: e.calls })) },
+    tunes: ANC_SOUNDS.map((e) => e.name), period: AncipitalPlay.FRAME / AncipitalPlay.SLICES, noise: true, message: 'Choose an effect to start.' });
 }
 
 // ---- 04 turns a second
