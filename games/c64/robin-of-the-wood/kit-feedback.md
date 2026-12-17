@@ -34,10 +34,41 @@ time, operating system and tool versions.
   from `symbols_import.py` instead would save the next run the detour, and the
   export's message could name that command.
 
+- **The coverage figure is bytes, but the remaining work is comments.** At 93.4 %
+  the game has 2,884 bare bytes in 254 runs, an average of 11 bytes a run, and 251 of
+  those runs begin at their own symbol. So the last few per cent cost one reading each
+  however small the run is, and the queue's "largest runs first" order stops being the
+  useful order: two recent passes cleared about 410 bytes each (roughly 40 bytes a
+  comment) while the tail offers 11. `50-coverage` could say that, and could print a
+  second column - comments the figure still needs - so an agent can tell a queue of
+  twenty 60-byte tables from a queue of 250 one-byte operands.
+- **What would turn the operand-byte tail into review work.** Most of the 254 runs are
+  a byte or two inside a routine that patches itself: `$B5A7` is the operand of the
+  `lda` at `$B5A6`, `$C3C7` of the `lda` at `$C3C6`, `$419D`/`$419E` of the store at
+  `$419C`. For each one the work is identical: find the instruction the byte belongs to,
+  find the instruction that writes it, name the routine round it. A script that printed
+  those three things for a range of addresses - one line a symbol - would have halved
+  this run's reading, and it is the same script the references search in `steps` already
+  half describes. Doing it by hand 254 times is where the next ten passes go.
+- **`coverage.py --live` and `symbols_export.py drop_strays` would have saved the
+  housekeeping.** Eleven tables here had been split at their first byte and named
+  `f_XXXX`, and each split cost a comment on the fragment until it was folded in by
+  hand; the export's own `drop_strays` is written for exactly that shape. The session
+  had no Regen2000 running (the tools are stopped between passes), so every annotation
+  went into `symbols.json` by hand and the listing was rebuilt from the snapshot, which
+  is correct but slower than the loop `50-coverage` describes.
+
 ## Maintainer asks
 
 - **Teach `kit/c64/media.py` to read a `.t64`.** `media.py` answers "not listed (the kit has no reader for a .t64 yet)" for the commonest Gamebase64 container, so a C64 game supplied that way gets an empty `media.json` and cannot answer the Silver row that asks every item on the media to be answered. The format is 64 header bytes, 32 bytes per directory entry and one load address per file; `work/mapfile.py` in this game's folder reads it in forty lines and could be the start. Cost: the whole media step of this run.
 - **Add `libportaudio2` to the Ubuntu 26.04 note in `kit/c64/INSTALL.md`.** It is now in the file (see above), but the passage that lists the `apt-get` line for the release still names only the 24.04 set, so a reader who skips to it will miss the second package. A maintainer may prefer one sentence in both places to the note added here.
+
+- **Add a symbol-work helper to `kit/scripts/`.** Something like
+  `coverage.py --needs` that, for each bare run, prints the symbol at its address, the
+  instruction the bytes belong to, every instruction that writes that address and the
+  commented routine round it. Every one of this game's last 254 runs needs exactly those
+  three facts, and gathering them by hand is the whole cost of the remaining passes; the
+  pieces exist in `kit/cpu/opcodes` and in the references search `c64/steps` describes.
 
 ## What cost the most time
 

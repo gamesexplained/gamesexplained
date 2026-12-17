@@ -236,9 +236,23 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 93.4 %: 40,625 of
-  43,509 bytes explained, code 11,691 of 13,287 (88.0 %) and data 28,934 of
-  30,222 (95.7 %), with 2,884 bytes bare in about 270 runs. The pass after
+- **Coverage at 100 %.** On 17 December 2026 it is 94.6 %: 41,166 of
+  43,509 bytes explained, code 11,937 of 13,287 (89.8 %) and data 29,229 of
+  30,222 (96.7 %), with 2,343 bytes bare in 239 runs, an average of ten
+  bytes a run. The pass after the 93.4 % one worked from a helper that
+  printed, for every run, the symbol at its address, the bytes, the
+  commented routine round it and every absolute reference to it, and took
+  the picture decoder at `$9597`, the release's screen build at `$4229`,
+  `$424B` and `$426D`, the byte `$81CA` the random generator folds in, the
+  hedgehog's step and draw tails at `$BC2D` and `$BCBF`, the shuffled ramp
+  at `$C01B`, the SID writes at `$A148`, the map's row pointers at
+  `$E9C1`, the spot tables at `$C2E6`, `$C337` and `$C513`, the warp's
+  choice at `$BE5D` and the start of the attack at `$9B62`. What is left
+  is 239 runs of ten bytes on average, each one reading: the release's
+  loading code at `$439B`, the two `draw_mark_shop` halves at `$94EC` and
+  `$951A`, the `unread_code_b` tables at `$97A0` and `$97C0`, the spell
+  tails at `$B7B2`/`$B80A`/`$B408`, and then the long tail of operand
+  bytes. The pass after
   the 92.4 % one took the code between `$94CC` and `$C513`: the picture
   copier and shot at `$B44C`, the character step's patched operand at
   `$B5A7`, the Hermit's placement at `$B90C`, the twelve-position search

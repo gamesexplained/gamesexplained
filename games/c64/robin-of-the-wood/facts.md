@@ -1734,6 +1734,40 @@ not what a player is likely to meet:
   direction bit - so a soldier placed on the screen takes his shot in the
   same call.
 
+- **The picture decoder.** `$9597` is called from `$90D1`: the pointer
+  table at `$958D` names the block, `$64` and `$65` give its size (their
+  product times eight, patched into the length compare at `$95CE`), and
+  every byte is brought into `$1000` and translated through the table at
+  `$0300`, which turns one-bit patterns into the two-bit ones the bitmap
+  takes. `$95D1` then points `$70`/`$71` at `$10C8`, the second half of
+  the buffer. `$4229` clears `$1000`-`$1FFF` first, by patching its own
+  store operand.
+- **The release's screen build.** `$424B` clears the video chip's sprite
+  registers (`$D000`-`$D010` and the enables, expand bits, priority and
+  multicolour bit) and then flashes the border with `inc $D020` until it
+  is interrupted; `$426D` expands sixteen sixteen-byte blocks from
+  `$10EC` into `$2280`, stepping the source by sixteen and the
+  destination by `$138` a round.
+- **The random generator eats picture data.** `random` at `$4003` does
+  `lda $81CA` and exclusive-ors it with `$DC04`, so a byte of the picture
+  bank is part of every number the game draws. The sequence changes when
+  the picture does.
+- **The mark the shop leaves.** `$94EC` and `$951A` are the two halves of
+  `draw_mark_shop`: each writes a `$BB` and a colour into the two cells a
+  mark covers, one for the column above the other, and both patch
+  themselves at `$94DA` and `$9508`.
+- **The spots are emptied and filled a byte at a time.** `$C2E6` zeroes
+  the forty-eight kind bytes at `$1CDB` (the half of `wipe_column` that
+  empties a column), `$C337` finds the first zero in the same table when a
+  small thing has to be placed, and `$C513` zeroes the thirty-two kind
+  bytes at `$1CA8` for the big things.
+- **The warp's choice.** `$BE5D` sets `$F1` to zero and compares Robin's x
+  `$75` with `$50`, which is how `choose_warp_destination` decides which
+  screen he lands on. `$C01B` is a ramp of 0 to 31 that `$C064` shuffles
+  by writing X and Y into the operands at `$C085`/`$C087` and reading the
+  table at both, so the order the warp draws its columns in is mixed
+  rather than fixed.
+
 ## The game's own words
 
 The lettering is not a character set: each letter is a picture, and a row of

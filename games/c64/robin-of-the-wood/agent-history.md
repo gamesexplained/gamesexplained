@@ -2271,3 +2271,33 @@ One of those was not code at all in the usual sense: `$92F1` had been typed
 as data by the disassembler and is the routine that fills `$126C`, which is
 worth knowing because the row table's contents then need no separate
 explanation.
+
+## 17 December 2026, the helper, and what it bought
+
+93.4 % to 94.6 % (41,166 of 43,509, code 89.8 %, data 96.7 %, 2,343 bytes
+bare in 239 runs) with fifteen comments, and for the first time a tool of
+this run's own: a scratch script that prints, for every bare run, the
+symbol at its address, the bytes, the commented routine round it and every
+absolute reference to it. Doing the same by hand cost most of the last two
+passes; the script is forty lines and turned the queue into a list to
+review. It is written up in `kit-feedback.md` as a candidate for
+`kit/scripts/`, because every game that gets past 90 % will want it.
+
+What it found, in the order the queue gave it: `$9597`, the picture
+decoder that brings a block into `$1000` and translates every byte through
+`$0300`, with `$4229` clearing that buffer first; `$424B` and `$426D`, the
+release's own screen build - the sprite registers cleared and the border
+flashed, then sixteen sixteen-byte blocks expanded from `$10EC` into
+`$2280`; `$81CA`, which turns out to be part of the random generator's
+diet, because `random` exclusive-ors a byte of the picture bank into every
+number it draws; `$BC2D` and `$BCBF`, the hedgehog's step and draw tails;
+`$A148`, where `music_frame` writes voice 2's frequency to `$D407`/`$D408`
+and voice 3's high byte to `$D40B`; `$E9C1`, the high half of
+`map_row_pointers`; `$C01B`, a ramp of 0 to 31 that the warp shuffles by
+reading it at two patched operands; `$C2E6`, `$C337` and `$C513`, the three
+places a screen's spots are emptied or filled a byte at a time; `$BE5D`,
+the warp's destination choice; and `$9B62`, the start of an attack.
+
+The random-generator finding is the one with consequences beyond coverage:
+the game's numbers depend on the picture in memory, so a plan drawn from a
+snapshot with different pictures in `$799F` would not match another run's.
