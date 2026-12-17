@@ -271,7 +271,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>Rockland: Column 21<br><code data-part="rockland">$9867</code></td><td>happy Rockland, from the tune marker at map column 21</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
     <tr><td>Rockland: Column 121<br><code data-part="rockland">$97DA</code></td><td>happy Rockland, from the tune marker at map column 121</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
     <tr><td>Rockland: Column 158<br><code data-part="rockland">$9967</code></td><td>happy Rockland, from the tune marker at map column 158</td><td>the map's marker (<code>$2A20</code>), then <code>$2003</code> and <code>$E4C5</code>/<code>$E4D0</code></td></tr>
-    <tr><td>Ending<br><code data-part="ending">$6CEE</code></td><td>the ending; 6 min 9 s, then it stops</td><td><code data-part="ending">$5B15</code>-<code data-part="ending">$5B19</code></td></tr>
+    <tr><td>Ending<br><code data-part="ending">$6CEE</code></td><td><a href="#ending">the ending</a>; 6 min 9 s, then it stops</td><td><code data-part="ending">$5B15</code>-<code data-part="ending">$5B19</code></td></tr>
   </table></div>
 </section>
 
@@ -401,10 +401,35 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The routines run from the raster interrupts that also set the sky and ground colours, and stop when the dinosaur arrives. The clouds and the mountains take turns, one on odd frames and one on even. A page's set-up takes two frames, and the main loop does not count frames while it runs, so both of them are even: the mountains move twice and the clouds not at all.</p>
 </section>
 
+<section data-part="ending" id="ending">
+  <p class="fig">12 · The ending</p>
+  <h2 class="t">The credits roll between two strips of scenery, and then "the end"</h2>
+  <p class="lede">After the fifth land the game loads one more file, the ending. Eight pages of credits roll between two strips of the lands' scenery, each page with a portrait between its lines. Then the strips run out, and a big green dinosaur stands under the words "the end". The whole ending takes 5 minutes 17 seconds, and this page runs it on the ending's own code.</p>
+  <div class="plate" id="mim-end">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="mim-end-play" disabled>▶ Play the ending</button>
+      <button type="button" id="mim-end-next" disabled>⏭ Next page</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="mim-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;background:#000" aria-label="The ending's credits and the end, played by the game's own code"></canvas>
+    <p id="mim-end-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab: the engine's, with the ending's file loaded over them at <code>$5A00</code>-<code>$B0FF</code>. It starts where the engine hands over to the ending once the file has loaded (<code data-part="engine">$CE5B</code>), which sets the music driver to play all three voices (<code data-part="engine">music_all_voices</code>) and jumps to <code>ending_entry</code>, with the screen on as the loader leaves it. The page stands in for the one piece of the KERNAL the ending's interrupt uses, its exit at <code data-part="">$EA7E</code>. Next page runs the ending on at full speed to the next page's lines.</p>
+  </div>
+  <p>The ending runs its own interrupt routines, its own printer for the big font and its own tune (<code>ending_tune</code>); from the engine it takes only the music driver. Two strips of scenery scroll across the top and the bottom of the screen, the top one to the left (<code>strip_top_scroll</code>) and the bottom one to the right (<code>strip_bottom_scroll</code>), both from one map six rows high and 256 columns long. Each time the top strip reaches the end of its map, the ending copies the next set of scenery into it (<code>strip_set_copy_block</code>), five sets in all.</p>
+  <p>Each page prints its two lines into buffers a fragment a frame, and they scroll in from the sides, the first from the right and the second from the left, pushing the last page's lines off the screen (<code>credit_line1_scroll</code>, <code>credit_line2_scroll</code>). Meanwhile the portrait between them fades to grey, two black shutters close over it, and they open again on the next portrait in colour (<code>page_shutters</code>). A page stays up for about 1,878 frames, 37 seconds.</p>
+  <p>After the eighth page, "congratulations!! game complete", the lines scroll away and the strips run out of scenery. The main loop then sets <code>ending_finished</code>, and the interrupt turns to the last scene (<code>irq_the_end_frame</code>): a big green dinosaur, drawn from the same sprite images as the one in Theo's cave, with a small one beside it. Above them is "the end" (<code>the_end_steps</code>). Its letters are holes in black characters, and two plain sprites behind them show through, in colours that cycle (<code>colour_cycle_table</code>). The tune plays on for almost a minute more and then stops. Fire takes the game back to its title the way game over does, by loading Jellyland again, whose file holds the title (<code>ending_exit_restart</code>). There is no score screen, and the intro does not play again.</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
-<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
 <script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
 <script>
 (function () {
 'use strict';
@@ -2459,3 +2484,93 @@ const MIMS = (function () {
 })();
 </script>
 <!-- /mims-script -->
+<script>
+/* mim-end: the ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('mim-end'), cv = document.getElementById('mim-end-cv');
+  const play = document.getElementById('mim-end-play'), next = document.getElementById('mim-end-next');
+  const stat = document.getElementById('mim-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // the two lines of each page, as the ending prints them from its fragments at $65D0
+  const PAGES = ['programming by john rowlands', 'grafix and sound by steve rowlands', 'additional bytes by andy roberts',
+    'clever arty bits by ollie alderton', 'moral support andy smith', 'immoral support tracy matheussen',
+    'many thanks to the cf crew', 'congratulations!! game complete'];
+  const AFTER = 600;   // frames of "the end" shown before the run stops, 12 seconds
+  let ram = null, v = null, m = null, busy = false;
+
+  function machine() {
+    // the engine's hand-over to the ending once its file has loaded ($CE5B): the stack reset, the
+    // music driver set to play all three voices, then JMP $5A00. The loader leaves the screen on
+    const mm = new C64Machine.Machine({ ram: ram.slice(), pc: 0xCE5B, port: { dir: 0x2F, data: 0x36 }, cia: true });
+    mm.cpu.sp = 0xFF; mm.ioWrite(0xD011, 0x1B);
+    // the KERNAL's interrupt exit, which the ending's interrupt leaves through: acknowledge CIA 1,
+    // then the exit at $EA81 that the machine runs for the KERNAL
+    mm.hooks[0xEA7E] = () => { mm.ioRead(0xDC0D); mm.cpu.pc = 0xEA81; return true; };
+    mm.t = { n: 0, hold: 1, page: -1, end: -1, news: true };
+    return mm;
+  }
+  // after each frame: a page starts when its text hold is released ($5A29), the end when $5A17 is set
+  function watch(mm) {
+    const t = mm.t, h = mm.ram[0x5A29];
+    t.n++;
+    if (t.hold && !h) { t.page++; t.news = true; }
+    t.hold = h;
+    if (t.end < 0 && mm.ram[0x5A17]) { t.end = t.n; t.news = true; }
+  }
+  function report(t) {
+    t.news = false;
+    if (t.end >= 0) stat.textContent = '"the end": fire here takes the game back to its title';
+    else if (t.page < 0) stat.textContent = 'The two strips of scenery scroll in from the sides';
+    else if (t.page < 8) stat.textContent = 'Page ' + (t.page + 1) + ' of 8: ' + PAGES[t.page];
+    else stat.textContent = 'The last lines scroll away, and the strips run out of scenery';
+    next.textContent = t.page >= 7 ? '⏭ On to the end' : '⏭ Next page';
+    next.disabled = t.end >= 0;
+  }
+  function onFrame(mm) {
+    watch(mm);
+    if (mm.t.news) report(mm.t);
+    if (mm.t.end >= 0 && mm.t.n - mm.t.end >= AFTER) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  // runs the machine on at full speed, a slice at a time so the page stays live, until f(t) holds
+  function runOn(f, then) {
+    busy = true; play.disabled = next.disabled = true;
+    (function slice() {
+      const t0 = performance.now();
+      while (performance.now() - t0 < 25) {
+        m.runFrames(1); watch(m);
+        if (f(m.t)) { busy = false; play.disabled = false; report(m.t); then(); return; }
+      }
+      setTimeout(slice, 0);
+    })();
+  }
+  play.addEventListener('click', () => {
+    if (busy) return;
+    m = machine(); report(m.t);
+    v.show(m, { onFrame }); play.textContent = '▶ Start again';
+  });
+  next.addEventListener('click', () => {
+    if (busy || !m || m.t.end >= 0) return;
+    v.stop();
+    const want = m.t.page + 1;
+    stat.textContent = 'Running on to the next page';
+    runOn((t) => t.page >= want || t.end >= 0, () => { v.show(m, { onFrame }); play.textContent = '▶ Start again'; });
+  });
+
+  function load() {
+    Promise.all([C64.load('parts/engine/listing.json'), C64.load('parts/ending/listing.json')]).then(([R, E]) => {
+      ram = R.ram.slice();
+      for (let a = 0; a < 65536; a++) if (E.has[a]) ram[a] = E.ram[a];
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      // the still: the first page, once its portrait has faded into colour
+      m = machine();
+      runOn((t) => t.n >= 900, () => { v.show(m, { onFrame: (mm) => { watch(mm); return true; } }); });
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>

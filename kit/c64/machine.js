@@ -42,8 +42,16 @@
 //   bit), a second write while one shifts follows it, and the end of each byte sets bit 3 of the
 //   interrupt data, which interrupts as the timers' bits do (a copy-protection check reads it: the
 //   LAX at $0100 in games/c64/green-beret).
-//   Not modelled: counting CNT or timer A's underflows with timer B, the time of day clocks, the
-//   serial port as input, the one-cycle delays of the real chip. Without cia the CIA timers and
+//   With tod: true as well, the time-of-day clocks ($DC08-$DC0B, $DD08-$DD0B; kit/skills/c64/
+//   c64-reference, "The time-of-day clock counts in decimal digits"): tenths, then seconds, minutes
+//   and hours in BCD, hours 1-12 with bit 7 for PM, counted from a 50 Hz mains input, as a PAL
+//   machine's, a tenth every 5 pulses with control register A's bit 7 set and every 6 with it
+//   clear. Reading the hours holds all four until the tenths are read; writing the hours stops the
+//   clock and writing the tenths starts it; with control register B's bit 7 set the writes set the
+//   alarm. Each clock starts at 0:00:00.0, running. Checked by kit/c64/test_machine_tod.js.
+//   Not modelled: counting CNT or timer A's underflows with timer B, the alarm's interrupt, the
+//   serial port as input, the one-cycle delays of the real chip; without tod, the time-of-day
+//   registers read 0. Without cia the CIA timers and
 //   CIA 2 read 0. Underflows that raise no interrupt are worked out when the chip is next read.
 // - With dma: true, the cycles the video chip takes from the processor (kit/skills/c64/c64-reference,
 //   "The video chip, cycle by cycle"): on a bad line, a line from 48 to 247 whose low three bits
@@ -91,8 +99,10 @@
 //   handler's own read of $D01E or $D01F first, and so never be latched.
 // Not modelled: the VIC-II's timing beyond that and whole lines, the disk and the ROMs (the
 // simulator stops on a ROM read; a hook can stand in, or rom: { char } gives the character ROM,
-// read from the emulator's own file at run time and never committed). Reads of other VIC
-// registers return what was last written.
+// read from the emulator's own file at run time and never committed, or on a page the few glyphs
+// the game shows from it, in a 4 KB array that is 0 elsewhere: AGENTS.md's excerpt of a ROM.
+// screen() passes it to the drawing, as F.charrom). Reads of other VIC registers return what was
+// last written.
 //
 // const { Machine, KEY, loadListing } = require('kit/c64/machine.js');
 // const m = new Machine({ ram: loadListing('games/c64/<slug>/listing.json'), pc: 0x1000, passAt: 0x2000 });
@@ -168,6 +178,19 @@ const KEY = {
   '1': 0x38, LEFT: 0x39, CTRL: 0x3A, '2': 0x3B, SPACE: 0x3C, CBM: 0x3D, Q: 0x3E, STOP: 0x3F,
 };
 const LINE = 63, LINES = 312, FRAME = LINE * LINES;
+// the time-of-day clocks' mains input: 50 pulses a second, on a PAL machine's 985,248 cycles
+const TOD_PULSE = 985248 / 50;
+const bcdUp = v => ((v & 0x0F) === 9 ? (v & 0xF0) + 0x10 : v + 1);
+function todTenth(t) {
+  if (t[0] < 9) { t[0]++; return; }
+  t[0] = 0;
+  if (t[1] !== 0x59) { t[1] = bcdUp(t[1]); return; }
+  t[1] = 0;
+  if (t[2] !== 0x59) { t[2] = bcdUp(t[2]); return; }
+  t[2] = 0;
+  const pm = t[3] & 0x80, h = t[3] & 0x1F;
+  t[3] = h === 0x11 ? 0x12 | (pm ^ 0x80) : h === 0x12 ? 0x01 | pm : bcdUp(h) | pm;
+}
 
 class Machine {
   constructor(opts = {}) {
@@ -185,7 +208,8 @@ class Machine {
     this.keys = new Set();
     this.joy = 0x1F;                    // port 2, active low: 1 up, 2 down, 4 left, 8 right, 16 fire
     this.joy1 = 0x1F;                   // port 1, the same bits, on $DC01
-    this.cia = opts.cia ? [0, 1].map(() => ({ lat: [0xFFFF, 0xFFFF], cnt: [0xFFFF, 0xFFFF], cr: [0, 0], mask: 0, icr: 0 })) : null;
+    this.cia = opts.cia ? [0, 1].map(() => Object.assign({ lat: [0xFFFF, 0xFFFF], cnt: [0xFFFF, 0xFFFF], cr: [0, 0], mask: 0, icr: 0 },
+      opts.tod ? { tod: { t: [0, 0, 0, 0], alarm: [0, 0, 0, 0], run: true, held: null, acc: 0, div: 0 } } : {})) : null;
     this.pra2 = 0x3F; this.ddra2 = 0x3F; this.nmis = 0;
     this.nest = !opts.legacyInterrupts;
     // the video chip's fetches (dma): the cycle of the next look at its registers (-1 until the
@@ -314,6 +338,13 @@ class Machine {
     if (r >= 4 && r <= 7) { const t = (r - 4) >> 1; return r & 1 ? c.cnt[t] >> 8 : c.cnt[t] & 255; }
     if (r === 13) { const v = c.icr | ((c.icr & c.mask) ? 0x80 : 0); c.icr = 0; return v; }
     if (r === 14 || r === 15) return c.cr[r - 14];
+    if (r >= 8 && r <= 11 && c.tod) {
+      const d = c.tod;
+      if (r === 11 && !d.held) d.held = d.t.slice();
+      const v = (d.held || d.t)[r - 8];
+      if (r === 8) d.held = null;
+      return v;
+    }
     return 0;
   }
   ciaTimerWrite(n, r, v) {
@@ -327,6 +358,11 @@ class Machine {
     } else if (r === 12) { if (c.cr[0] & 0x40) { if (c.sp) c.spNext = true; else c.sp = 16; } }
     else if (r === 13) { if (v & 0x80) c.mask |= v & 0x1F; else c.mask &= ~v & 0x1F; }
     else if (r === 14 || r === 15) { const t = r - 14; if (v & 0x10) c.cnt[t] = c.lat[t]; c.cr[t] = v & 0xEF; }
+    else if (r >= 8 && r <= 11 && c.tod) {
+      const d = c.tod, w = v & [0x0F, 0x7F, 0x7F, 0x9F][r - 8];
+      if (c.cr[1] & 0x80) d.alarm[r - 8] = w;
+      else { d.t[r - 8] = w; if (r === 11) d.run = false; if (r === 8) d.run = true; }
+    }
   }
   // Moves the timers on to the processor's cycle count, raising what their underflows raise.
   ciaCatchUp() {
@@ -334,6 +370,17 @@ class Machine {
     if (!this.cia || dt <= 0) return;
     for (let n = 0; n < 2; n++) {
       const c = this.cia[n];
+      if (c.tod) {
+        const d = c.tod;
+        d.acc += dt;
+        const pulses = Math.floor(d.acc / TOD_PULSE);
+        d.acc -= pulses * TOD_PULSE;
+        if (d.run && pulses) {
+          d.div += pulses;
+          const per = c.cr[0] & 0x80 ? 5 : 6;
+          while (d.div >= per) { d.div -= per; todTenth(d.t); }
+        }
+      }
       for (let t = 0; t < 2; t++) {
         if (!(c.cr[t] & 1)) continue;
         let left = dt;
@@ -576,6 +623,7 @@ class Machine {
         const f = vm.begin();
         cur = { lines: LINES, cycles: LINE, vic: Array.from(self.vic.subarray(0, 47)), cia2: [self.pra2, self.ddra2],
           writes: [], mem: f.mem, colourMem: f.colour, keep };
+        if (self.charRom) cur.charrom = self.charRom;
         while (c.cycles < end) {
           const ran = self.runCycles(Math.min(LINE - c.cycles % LINE, end - c.cycles));
           vm.at(c.cycles, cur.writes);
@@ -603,7 +651,7 @@ class Machine {
   static restore(s, opts = {}) {
     const dma = opts.dma !== undefined ? !!opts.dma : !!s.dma;
     const m = new Machine({ ram: fromB64(s.ram), passAt: opts.passAt !== undefined ? opts.passAt : s.passAt,
-      cia: !!s.cia, rom: opts.rom, sid: s.sid, dma, collide: !!s.collide, legacyInterrupts: !!s.legacyInterrupts });
+      cia: !!s.cia, tod: !!(s.cia && s.cia[0].tod), rom: opts.rom, sid: s.sid, dma, collide: !!s.collide, legacyInterrupts: !!s.legacyInterrupts });
     if (dma && s.dma) m.dma = JSON.parse(JSON.stringify(s.dma));
     const c = m.cpu;
     Object.assign(c, { a: s.cpu.a, x: s.cpu.x, y: s.cpu.y, sp: s.cpu.sp, pc: s.cpu.pc, cycles: s.cpu.cycles });

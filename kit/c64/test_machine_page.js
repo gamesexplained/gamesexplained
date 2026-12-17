@@ -58,6 +58,21 @@ ok(xs[1] === ((xs[0] + 1) & 255), 'the sprite moves on a pixel a frame, as the p
 const sx = F2.vic[0] + (F2.vic[0x10] & 1 ? 256 : 0) - r.x0 + 4, sy = 0x78 + 1;
 ok(px(sx, sy) === 1, 'the sprite is drawn white where its registers put it');
 
+// a reversed space (screen code $A0) in yellow on the text screen, whose characters the chip takes
+// from the character ROM at $1000 ($D018 $15): drawn only when the machine is given the glyph
+const glyph = new Uint8Array(4096); glyph.fill(0xFF, 0x500, 0x508);
+const lit = (opts) => {
+  const r3 = ram.slice(); r3[0x0400 + 2 * 40 + 5] = 0xA0;
+  const m3 = new page.C64Machine.Machine(Object.assign({ ram: r3, pc: 0x1000 }, opts));
+  m3.colour[2 * 40 + 5] = 7;
+  const rec3 = m3.screen(); rec3.frame();
+  const F = rec3.frame(), d = page.C64.renderFrame(F);
+  return { F, n: d.px.filter(c => c === 7).length };
+};
+const without = lit({}), given = lit({ rom: { char: glyph } });
+ok(without.n === 0 && !without.F.charrom, 'without the character ROM a character from it draws nothing');
+ok(given.F.charrom === glyph && given.n === 64, 'given the glyph, screen() passes it on and the cell is drawn solid');
+
 // C64Screen: a canvas and a clock the test turns by hand, and a sound host that keeps what it is sent
 async function screenTests() {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'site/lib/c64-screen.js'), 'utf8'), page, { filename: 'site/lib/c64-screen.js' });

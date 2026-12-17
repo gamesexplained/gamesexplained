@@ -35,11 +35,33 @@
 <section id="scenery-swap" data-part="resident">
 <h2>The street can change its scenery as you scroll</h2>
 <p>The <a href="source-resident.html#62FD">camera check</a> asks for different tile drawings when L0 reaches column 77 or L1 reaches column 53. The <a href="source-resident.html#60C5">transfer</a> replaces the drawings and their colour table. Later loads keep the alternate drawings that L1 brought into memory. The reconstruction above shows the character set in use at each scene’s opening.</p>
-<p>The <a href="https://uta.pokefinder.org/Ultimate_Tape_Archive/Double_Dragon_%281988_Melbourne_House%29_%5B10075%5D/Extras/Instructions.pdf">manual</a> counts five stages. The loader has six numbered scene files, L0 to L5, followed by the separate ending.</p>
+<p>The <a href="https://uta.pokefinder.org/Ultimate_Tape_Archive/Double_Dragon_%281988_Melbourne_House%29_%5B10075%5D/Extras/Instructions.pdf">manual</a> counts five stages. The loader has six numbered scene files, L0 to L5, followed by the separate <a href="#ending">ending</a>.</p>
+</section>
+
+<section id="ending" data-part="ending">
+<h2>The ending: a woman walks to the hero, and they embrace</h2>
+<p>After the last scene the game loads ED, the ending, over it. It draws a room of its own, the title tune starts again, and a woman walks in from the left to the fighter waiting in the middle of the floor. When she reaches him the two embrace, and the game waits for fire on either joystick to go back to the title.</p>
+<div class="plate" id="dd-end">
+<div class="dd-controls" style="margin:0 0 12px">
+<button type="button" id="dd-end-play" disabled>▶ Play the ending</button>
+<button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+<button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+</div>
+<canvas id="dd-end-cv" width="320" height="200" style="display:block;width:100%;max-width:640px;height:auto;background:#000" aria-label="The ending, played by the game's own code"></canvas>
+<p id="dd-end-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+<p class="cap">The game's own code, run here on the bytes on the Source tab: the shared part's sound driver and ED, entered where the last scene's transition enters it (<a href="source-ending.html#B500">its first instruction</a>). It stops when the embrace has held for two seconds, where the game waits for fire.</p>
+</div>
+<p><a href="source-ending.html#B50B">The ending's set-up</a> switches the video chip to a bank of its own and copies a 1,000-character picture and its colours to the screen. Its interrupt (<a href="source-ending.html#B653">the raster routine</a>) plays the tune and, every second frame, moves the woman's four sprites one pixel to the right, stepping her through two walking poses. When her sprites reach X <code>$93</code>, <a href="source-ending.html#B679">the walk</a> gives her four sprites the shapes of the embrace, drawn over the waiting fighter, and sets the flag that lets fire end the game. The walk takes about six seconds.</p>
 </section>
 </main>
 
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
 <script>
 /* ddMap */
 const SCENES = [
@@ -62,7 +84,7 @@ function mapCell(ram, base, col, row) {
   $('grid').disabled = i === 6;
   $('colour-link').href = i === 6 ? 'source-l0.html#8E00' : 'source-l' + i + '.html#8E00';
   $('position').hidden = i === 6;
-  if (i === 6) { $('note').textContent = 'The ending uses its own renderer.'; return; }
+  if (i === 6) { $('note').innerHTML = 'The ending uses its own renderer: <a href="#ending">it plays below</a>, in the game\'s own code.'; return; }
   $('map-title').textContent = title + ' background';
   try {
    const {ram,has} = await C64.load('parts/l' + i + '/listing.json');
@@ -103,4 +125,47 @@ function mapCell(ram, base, col, row) {
  for (const el of [$('column'), $('row')]) el.addEventListener('input', show);
  resetPosition();
 }());
+</script>
+<script>
+/* dd-end: the ending, run by the game's own code on the shared part's and ED's bytes */
+(() => {
+  const box = document.getElementById('dd-end'), cv = document.getElementById('dd-end-cv');
+  const play = document.getElementById('dd-end-play'), stat = document.getElementById('dd-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  let ram = null, v = null, arrived = -1;
+
+  // ED over the shared part, with the memory banked as play leaves it ($01 = $35), from ED's entry
+  function machine() {
+    const m = new C64Machine.Machine({ ram: ram.slice(), pc: 0xB500, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.sp = 0xFF;
+    return m;
+  }
+  function onFrame(m, n) {
+    if (arrived < 0 && m.ram[0xB508]) { arrived = n; stat.textContent = 'She has reached him: the embrace, and the game waits for fire'; }
+    if (arrived >= 0 && n - arrived > 100) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    arrived = -1; stat.textContent = 'The ending room and the title tune: the woman walks in';
+    v.show(machine(), { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    Promise.all([C64.load('parts/resident/listing.json'), C64.load('parts/ending/listing.json')]).then(([R, E]) => {
+      ram = R.ram.slice();
+      for (let a = 0; a < 65536; a++) if (E.has[a]) ram[a] = E.ram[a];
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(2);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The ending room, before the walk';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
 </script>
