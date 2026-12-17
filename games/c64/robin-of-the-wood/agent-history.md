@@ -2323,3 +2323,29 @@ code 92.2 %, data 96.9 %), 1,968 bytes bare in 226 runs. The next list is
 headed by the two `unread_code_b` tables at `$97A0` and `$97C0`, which need
 reading as their own thing rather than as fragments of the routine round
 them.
+
+**17 December 2026, the top of the list from the last pass.** The two runs
+the listing called `unread_code_b` tables were the interesting find:
+`$97A0` and `$97C0` are the high halves of two tables of addresses that
+`play_tick` copies over its own operands, so there is no call to any of the
+eight walk routines and the bytes read as junk. `facts.md` now has the
+section. The routine they sit in was not unread at all — `$8D43` calls it —
+so it was renamed `decode_attack_pictures` and given a comment.
+
+The rest of the pass named the hedgehog's sixteen-byte picture at `$758D`
+and the seeding of its twenty slots at `$BC90`, the six sprite pointers
+`start_play` sets at `$B0C3`, the four twenty-four-byte lists `play_strips`
+copies at `$AAD2`, `$AAEA`, `$AB08` and `$AB20`, the column clear at
+`$C23E`, the strike-mark wipe at `$A05E`, the zero-page clear at `$4215`
+(which parks `$30` in an operand before clearing, then puts it back), the
+picture copy's tail at `$B756` and six more patched operands: `$A12D`,
+`$9548`, `$B58E`, `$9DA9`, `$A8F0` and `$C312`. Twenty-two comments,
+95.5 % to 96.7 % (42,076 of 43,509, code 94.2 %, data 97.8 %), 1,433 bytes
+bare in 204 runs.
+
+Four runs stay hard on purpose: the block shuffle at `$9605` writes a byte
+into the opcode of the store below it, the second hedgehog picture at
+`$7575` has one reference and no reading yet, `$BBBB` is the address the
+snapshot happens to hold in a `jsr` that is always patched first, and the
+pointer tables at `$696D`-`$69A9` are read only by a routine at `$A67E`
+that has not been read.

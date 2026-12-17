@@ -2488,7 +2488,7 @@ What the readers say, stretch by stretch:
 
 Not measured. This is a Bronze run: no sample of the listing's comments
 was checked by a second model (`60-verify`), so nothing is claimed about
-the comments' accuracy. The listing carries 688 comments, all
+the comments' accuracy. The listing carries 710 comments, all
 written by this run.
 
 ## Live tests
@@ -2532,3 +2532,24 @@ Two more, `$C085` and `$C5EF`, are written the same way and were already
 commented. A search for code that reads such a byte finds nothing, because
 the reader is the instruction the byte sits inside; the reference to look
 for is a store to the byte's own address.
+
+## The walk routines are patched in, not called
+
+`play_tick` has no eight-way branch over the directions. It takes the
+direction from the low nibble of `$2F`, stores it at `$9896` or `$98AE`
+(two copies of the same immediate, one per path), doubles it, and reads a
+pair of bytes from `$979F`/`$97A0` for the address of the drawing routine
+and another pair from `$97BF`/`$97C0` for the picture table, storing the
+first over the operands at `$98C6`/`$98C7` and the second at `$95`/`$96`.
+The call below then runs that direction's own routine, though no `jsr` in
+the listing names one.
+
+The consequence for a reader: the two `Field` symbols at `$97A0` and
+`$97C0` disassemble as nonsense (`sta $991C,y`, `slo $9814,y`) because
+they are the high halves of addresses, not instructions, and a search for
+a call to a walk routine finds nothing. The pairs to look for are stores
+to `$98B4`, `$98B7`, `$98A5`, `$98A8`, `$9895` and `$98AD`.
+
+The routine at `$96FA` is `decode_attack_pictures`: `$8D43` calls it on
+every screen build, and it expands the thirteen attack pictures, so it is
+read, not unread.

@@ -236,9 +236,9 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 95.5 %: 41,541 of
-  43,509 bytes explained, code 12,253 of 13,287 (92.2 %) and data 29,288 of
-  30,222 (96.9 %), with 1,968 bytes bare in 226 runs, an average of nine
+- **Coverage at 100 %.** On 17 December 2026 it is 96.7 %: 42,076 of
+  43,509 bytes explained, code 12,513 of 13,287 (94.2 %) and data 29,563 of
+  30,222 (97.8 %), with 1,433 bytes bare in 204 runs, an average of seven
   bytes a run. The pass after the 94.6 % one took the operand bytes first,
   because most of what the helper put at the top of the list was code the
   routines write into themselves: the fallen character's number at `$B408`,
@@ -248,11 +248,23 @@ Everything Bronze has, plus:
   Beside them it named the twenty-six screens `random_spot` refuses at
   `$9428`, the fill of the hedgehog's cell table at `$439B`, the mark's two
   drawing halves at `$94EC` and `$951A`, the walk-picture picker at `$99E8`
-  and the blit's two waits at `$BEF3`. What is left at the top of the list
-  is the `unread_code_b` runs at `$97A0` and `$97C0`, the
-  `character_a_draw` and `character_a_step` tails at `$B53D` and `$B58E`,
-  the picture bank at `$B0C3`, `$BBBB` and `$7575`, the panel's row copies
-  at `$9548` and `$AA7D`, and the music's note block at `$A12D`. The pass
+  and the blit's two waits at `$BEF3`. The pass after that one took the
+  list from the top and found the two runs the listing had called unread
+  data, `$97A0` and `$97C0`, to be the high halves of the walk tables
+  `play_tick` patches into its own operands, with the two direction stores
+  at `$9896` and `$98AE` beside them; it went on to name the hedgehog's
+  sixteen-byte picture at `$758D`, the seeding of its twenty slots at
+  `$BC90`, the sprite pointers `start_play` sets at `$B0C3`, the four
+  twenty-four-byte lists `play_strips` copies at `$AAD2`, `$AAEA`, `$AB08`
+  and `$AB20`, the column clear at `$C23E`, the strike-mark wipe at
+  `$A05E`, the zero-page clear at `$4215`, the picture copy's tail at
+  `$B756` and six more patched operands (`$A12D`, `$9548`, `$B58E`,
+  `$9DA9`, `$A8F0`, `$C312`), and renamed `$96FA` from `unread_code_b` to
+  `decode_attack_pictures`, which `$8D43` calls on every screen. What is
+  left at the top of the list is the block shuffle at `$9605`, the
+  hedgehog's second picture at `$7575`, the picture routine the menu
+  reaches through `$BBBB`, the pointer tables at `$696D`-`$69A9` and the
+  `$CD6F` block. The pass
   after the 93.4 % one worked from a helper that
   printed, for every run, the symbol at its address, the bytes, the
   commented routine round it and every absolute reference to it, and took

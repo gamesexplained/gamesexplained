@@ -6351,9 +6351,10 @@
   },
   {
    "address": 38650,
-   "name": "unread_code_b",
+   "name": "decode_attack_pictures",
    "type": "Subroutine",
-   "kind": "user"
+   "kind": "user",
+   "comment": "Builds the thirteen attack pictures: for each record it takes the two source blocks from `attack_picture_table` and `sprite_source_table_b`, passes the 128 bytes of the first through the 256-byte table at `$0300` into the second, and then calls `$972F`, which swaps every neighbouring pair of bytes so the two halves of the picture interleave. `$8D43` calls it whenever a screen is built."
   },
   {
    "address": 38749,
@@ -12863,6 +12864,11 @@
    "text": "The high byte of that patched operand, started at `$20` and stepped up to `$40`, and the rest of `$4190`'s tail after it - the compare, the branch and the `rts` - which is why this run is seventeen bytes."
   },
   {
+   "address": 16917,
+   "type": "line",
+   "text": "The routine `start_play` calls first: it keeps `$30` - the joystick bits latched so far - in the operand at `$4225`, clears zero page from `$0002` up with a `sta $0000,y` loop, and then puts the kept value back into `$30`, so the clear does not cost the stick its state."
+  },
+  {
    "address": 16937,
    "type": "line",
    "text": "Clears `$1000` to `$1FFF` by patching its own store: the operand at `$4236`/`$4237` starts at `$1000` and the low byte is stepped until it wraps, then the high byte until it reaches `$20`. Four thousand bytes, which is where the picture blocks are decoded to. `$8D31` calls it."
@@ -13533,6 +13539,11 @@
    "text": "The hedgehog itself: four 16-byte frames, 24 bytes apart, each two columns of eight rows, the same animal at four phases of its walk. It is painted, not sprited - $BCA8 picks the frame, shifts it (x and 3) times and $BD23 XORs the 24-byte patch into the bitmap at $2F00 plus eight times the column, so the hedgehog is eight rows tall and two cells wide, the smallest moving thing in the game."
   },
   {
+   "address": 30093,
+   "type": "line",
+   "text": "The hedgehog's sixteen-byte picture: `$BCE0` copies these to `$1AB4`, the frame `hedgehog_draw` then shifts left by the low two bits of `$A3` and puts on the screen, which is how the animal keeps its place between the map's cells while the screen scrolls."
+  },
+  {
    "address": 30141,
    "type": "line",
    "text": "5 words, read at $BF33-$BF38 into $04/$05 and handed to $BE7B, which copies 128 bytes to $1000 and blits four rows of 32 into the bitmap."
@@ -14113,6 +14124,11 @@
    "text": "The second half of the mark's drawing: it ORs `$BB` into the value it built and stores it at `$1484,y`, then takes the low nibble of `$1754,y` and writes the colour back, which is how the mark's two cells get their letter and their colour. `$9508` is the reference that steps it."
   },
   {
+   "address": 38216,
+   "type": "line",
+   "text": "A value written into the code: `$9536` stores the mapped low nibble of the byte at `$1574,y` here over the immediate of the `ora` at `$9547`, and the byte is stored back with its two nibbles swapped, each of them having been through the table at `$94BC` on the way."
+  },
+  {
    "address": 38241,
    "type": "line",
    "text": "Acts only when Robin is on map row 11 and column 11 - it returns unless `$87` and `$88` are both `$0B` - and then clears eight rows of eight bytes at `$1691`, `$16B9`, `$16E1` and on, forty bytes apart, which is an eight by eight block of the low RAM the screen's cells are built in."
@@ -14143,6 +14159,16 @@
    "text": "The rest of the word table at `$976D`, which five routines read as `lda $976D,y` and `lda $976E,y` together: twenty-four pointers to the colour RAM rows the picture is drawn in, `$D828`, `$D850` and on, forty bytes - one screen row - apart. `$99A5`, `$9CBF`, `$9E3D`, `$9F2E` and `$A7ED` are the readers."
   },
   {
+   "address": 38816,
+   "type": "line",
+   "text": "The high bytes of the walk routines `play_tick` patches in: `$98B7` reads one here by the direction doubled, `$979F` holds the low byte beside it, and the pair goes over the operands at `$98C6` and `$98C7` so the call below runs that direction's own drawing."
+  },
+  {
+   "address": 38848,
+   "type": "line",
+   "text": "The high bytes of the second address the walk needs: with the direction doubled `$98A5` reads one here beside the low byte at `$97BF` and stores it at `$96`, which is the pointer the step finds that direction's pictures through. `$9A46` reads the same byte pair."
+  },
+  {
    "address": 38895,
    "type": "line",
    "text": "The table of kind bases `$99E8` reads: 0, 10, 20, 26 and 32, the first picture of each run in the bank at `$799F`, added to the frame `$92` before the sum is doubled. Four zeros follow the five bases, then a run of 0 to 9 with `$FF` after it, then 0, 1, 2 and 3: small tables of their own that other code reads at its own offsets."
@@ -14156,6 +14182,16 @@
    "address": 39007,
    "type": "line",
    "text": "The per-frame play update: the interrupt reaches it at $8D01, once a frame, when the byte patched into $8CFE leaves the BEQ at $8CFF untaken and $B8 is set. It clears $37, runs harm_test, and then takes one of three roads - run_object for the walking object when $DF is set, run_attack when the swing is under way ($A8), otherwise start_attack if bit 4 of $2F is held. The tail reads the four joystick bits of $2F into $94 and, when the direction has changed, sets $74 to $FF and patches the two table bases at $9896 and $98AE with the direction, taking the step from $979F/$97A0 and the object's speed from $97BF/$97C0 with the index at $97DF; $75 is the column that follows from it."
+  },
+  {
+   "address": 39062,
+   "type": "line",
+   "text": "A value written into the code: `$9885` stores the new direction here over the immediate of the `lda` at `$9895`. Doubled it indexes the table at `$97DF` for how many pictures the direction has and the tables at `$97BF` and `$97C0` for where they are, the walk routine's own address is patched in at `$98C6` and `$98C7`, and `$74` set to `$FF` starts the walk at its first picture."
+  },
+  {
+   "address": 39086,
+   "type": "line",
+   "text": "A value written into the code: `$9888` stores the direction here over the immediate of the `lda` at `$98AD`, on the path where Robin keeps walking the way he was. Doubled and used as Y it copies the pair at `$979F` and `$97A0` over `$98C6` and `$98C7`, so this pass draws him with the same direction's routine."
   },
   {
    "address": 39111,
@@ -14273,6 +14309,11 @@
    "text": "Makes room in the attack's script buffer: the eighty bytes at `$FD90` are first translated through the table at `$0300`, then rows are walked from the bottom and each is copied down one through the patched store at `$9DA9`, so a fresh row lands at the top of the buffer for the next step of the attack's picture."
   },
   {
+   "address": 40361,
+   "type": "line",
+   "text": "A value written into the code, and the trick that swaps two bytes in place: `$9D9F` parks the byte from `$FD90,y` here so the `lda` at `$9DA8` can bring it back after `$FD98,y` has been moved down into `$FD90,y`."
+  },
+  {
    "address": 40383,
    "type": "line",
    "text": "Exclusive-ORs the strike's 80-byte picture at $FD90 into the bitmap at ($AE), sixteen bytes a row over five bitmap rows, then falls through to $9DFE to stamp the block."
@@ -14328,6 +14369,11 @@
    "text": "The counter `$A00F` decrements, and then the two loops that finish the dissolve: the first `lda` before its branch is loaded with zero, so the branch is never taken and the counter has no effect; the second loop walks the index list at `$9FDF` again and stores zero in `$0800`, `$0820` and `$0850`, with `$4111` pausing two rounds a step. The thirty-six bytes here are the operand of the counter and that whole tail."
   },
   {
+   "address": 41054,
+   "type": "line",
+   "text": "Takes the strike marks off the screen: of the forty bytes at `$D9E0` every one whose low nibble is one is cleared to zero, which is the mark the hit test writes there. `$9FB8` is the call."
+  },
+  {
    "address": 41091,
    "type": "line",
    "text": "Applies one tune's record: reads its ten bytes from $A235 at the offset in X and patches them into the player's own operands, the two note table pointers ($A147/$A12C), the steps ($4A), the passes a step lasts ($48), both attack/decay registers ($D403/$D405), the waveform flags ($47) and the tune to come ($A169), then clears the step and its counter and returns."
@@ -14336,6 +14382,11 @@
    "address": 41202,
    "type": "line",
    "text": "The music's per-frame step, called from the interrupt at $8CF3: when $46 holds a tune number it applies that tune's record through music_tune_setup and sets $46 to $80, so a record is read once; it then counts passes against $48 and, on each step, takes the two voices' note numbers from the tables the record pointed at and writes voice 1's frequency and control and voice 2's, holding a voice whose byte is 0, stopping when $47 is zero or a pulse finds $53 zero, and stepping $4B/$4C as the portamento at $51 runs. Each control-register write is followed by an INC of the same register, which retriggers the gate, and that INC reads the register first: the chip answers no register in $D400-$D418, so the read returns the data bus, the value the write before it left. A port that answers such a read with 0 leaves the control register at $01, the gate on with no waveform, and a tune that is written and never heard."
+  },
+  {
+   "address": 41261,
+   "type": "line",
+   "text": "A value written into the code: `$A09C` stores the high byte of a voice's note table here over the last byte of the address in the `ldy` at `$A12B`, and `$A095` writes the low byte immediately before it - the pair of stores that gives each of the music's tunes its own notes."
   },
   {
    "address": 41288,
@@ -14508,6 +14559,11 @@
    "text": "Starts a game and then serves the menu: clears $B8 and the sprite enable, calls the start-up at $40F1, $40D2 and $4190, sets $47 to 1 and $53 to $FF so the music runs, sets the tune to 1 ($A8C2) and calls map_rows_draw, $AB38 and status_panel_draw; then waits for fire to be released, and from $A8D3 on polls key_or_fire. A zero keeps polling; 2 jumps back to the top for a new game; 4 sets the tune to 21 and calls $AA19 and the redraw at $8E54; anything else calls the routine its low two bits pick from the word table at $A905 ($A904, $AC16, $AC26, $AC1E), through a JSR whose operand it patches. Called from $8E47 and from its own $A8F7."
   },
   {
+   "address": 43248,
+   "type": "line",
+   "text": "A value written into the code: `$A8EB` stores the high byte of a copy routine here over the second byte of the address in the `jsr` at `$A8EE`, and `$A8E5` writes the low byte at `$A8EF`; the pair comes from the table at `$A905` by the entry the menu chose. `$BBBB`, the address the snapshot happens to hold, is never the one called."
+  },
+  {
    "address": 43277,
    "type": "line",
    "text": "Fills two runs of two times $E9 bytes, ($08) with the byte in $28 and ($06) with the byte in $29, patching its own CPY count at $A91F. Called twice by draw_row, with the two pointers it read from the descriptor."
@@ -14556,6 +14612,26 @@
    "address": 43679,
    "type": "line",
    "text": "Copies one column of 18 cells: the eight bytes at $AA97 load $02-$09, and each row copies one byte from ($02) to ($04) and one from ($06) to ($08), adding $28 (40, a screen row) to all four pointers between rows. Called by screen_wipe with the column in Y."
+  },
+  {
+   "address": 43730,
+   "type": "line",
+   "text": "The first of the two picture halves `play_strips` lays down: `$AB7F` copies these twenty-four bytes to `$2720` and clears the colour bytes at `$2EA0`, the path where the strip keeps the screen's own colours."
+  },
+  {
+   "address": 43754,
+   "type": "line",
+   "text": "The second half of that strip: `$AB85` copies these twenty-four bytes to `$2860` beside `$AAD2`'s at `$2720`, and the two together make one strip eight pixels deep."
+  },
+  {
+   "address": 43784,
+   "type": "line",
+   "text": "The colour bytes that go with the two picture halves: `$AB3E` copies them to `$2EA0` and `$AB44` takes the partner at `$AB20` to `$2FE0`, the path where the strip is drawn in its own colours rather than the screen's."
+  },
+  {
+   "address": 43808,
+   "type": "line",
+   "text": "The partner of `$AB08`: `$AB44` copies these twenty-four bytes to `$2FE0` beside the first half's colour bytes at `$2EA0`."
   },
   {
    "address": 43832,
@@ -14693,6 +14769,11 @@
    "text": "Draws the \"overall\" number on the game-over panel. It computes $3F through $CDDF, splits it at $4162, and copies the tens and units pictures the numeral table at $F0D4 names into $3270 and $33B0, rows 14 and 15 at column 30 of the bitmap, the line below \"area covered\". Its only caller is $AF5A, in the panel."
   },
   {
+   "address": 45251,
+   "type": "line",
+   "text": "Not data but a routine, which `start_play` calls at `$8D53`: it points the six sprites at their pictures by storing `$22` to `$27` in the pointer bytes at `$07FA`-`$07FF`, so sprites 1 to 6 show the six pictures from `$0880` up."
+  },
+  {
    "address": 45277,
    "type": "line",
    "text": "Switches Robin's two sprites on, keeps only their X MSB bits in $D010, and goes on to place the three character sprite pairs whose records start at $B0AB: each live slot copies its 128 bytes from $1934, $19B4 or $1A34 into the sprite data at $0880, $0900 or $0980, sets both sprites' x and y 21 apart and its two colours at $D029, then ORs its bits into $D015 - $0C, $30 or $C0 - so the pair is switched on. Live at play: $D015 reads $0F for sprites 0-3 with a pair at x 6 to 14, and $03 while no character is on the screen."
@@ -14798,6 +14879,11 @@
    "text": "Steps the first character one pixel a frame: increments its x at $1D18 unless bit 7 of $1D1A says it is walking the other way, and at $A0 (160) calls place_characters again to put it somewhere else. Called from the play loop at $8E96."
   },
   {
+   "address": 46478,
+   "type": "line",
+   "text": "A value written into the code: `$B584` keeps the high nibble of `$1D19` here over the immediate of the `ora` at `$B58D`; it goes back over the low nibble that was stepped on by one, so the frame count moves on without disturbing the flags in the high nibble."
+  },
+  {
    "address": 46503,
    "type": "line",
    "text": "The operand of the `lda` at `$B5A6`, which `character_a_step` patches with the frame number, and the rest of that step: the shift that writes it back into `$1D19`, and the walking-off-the-end branch at `$B5AE`, which counts `$1D18` down instead and turns the figure round at `$FF` (or calls `place_characters` when `$FB` is 7). The disassembler minted its symbol at the operand rather than at the routine."
@@ -14826,6 +14912,11 @@
    "address": 46852,
    "type": "line",
    "text": "Draws the second character: kind 1 in the object record at $B0AB, x from $1BCD, y $78, its picture patched in from the table at $69BD by $B730-$B742 and copied 104 bytes at a time. It refuses when $1BCC does not match Robin's column, and hands over to $CED6 instead of drawing when $FB is set, which is the state the bow's flying object puts it in."
+  },
+  {
+   "address": 46934,
+   "type": "line",
+   "text": "The copy into the sprite window: the eighteen bytes above cleared it, and this loop moves the hundred and four bytes of the picture at `$BBBB,x` in, stopping at X of `$68`."
   },
   {
    "address": 46965,
@@ -14958,6 +15049,11 @@
    "text": "Writes the stepped record back to $1B44/$1B45 for the row the entry patched into the operand at $BC84."
   },
   {
+   "address": 48272,
+   "type": "line",
+   "text": "Seeds the hedgehog's twenty slots: each gets a random number `$80` to `$8F` at `$1B45,x` - the row it walks in the low nibble with the top bit set - and a cleared position at `$1B44,x`. `start_play` calls it at `$8D56`."
+  },
+  {
    "address": 48296,
    "type": "line",
    "text": "Builds the hedgehog's picture: the three video-matrix cells at $05E0 + ($A3 >> 2) into $A0/$A1, the same cells' bitmap bytes at $2F00 + 8 x ($A3 >> 2) into $9E/$9F, and a 16-byte frame from $7555 shifted (x and 3) times by $BD6B. With $D8 set it returns and leaves the paint to the caller; with $D8 clear it erases the last patch and falls through into $BD23 to paint the new one."
@@ -15043,6 +15139,11 @@
    "text": "Six records of four bytes: a row and a column, then two bytes no code reads. (0, 2) $00 $0D, (3, 4) $04 $0E, (7, 4) $08 $0E, (9, 5) $0A $03, (12, 4) $0F $07, (18, 7) $0C $0B. arm_witch_screen reads the pair at 2 x ((v & 3) + v) where v is random masked to $07, so every record is reachable and the sum never exceeds 10."
   },
   {
+   "address": 49156,
+   "type": "line",
+   "text": "The second byte of each two-byte entry in `witch_screens`: `$C04F` reads it into `$A6` where `$C04A` has just read the first into `$A7`, and `$C043` picks one of the four entries by the two low bits of a random number."
+  },
+  {
    "address": 49179,
    "type": "line",
    "text": "A ramp of 0 to 31 that `$C064` shuffles rather than reads: X and Y are stored into the operands at `$C085` and `$C087` and the table is then read at both, so the two entries trade places. `$C060` runs the loop with `$DC` and the ramp is the order the warp draws its columns in. `$C06A`, `$C06E`, `$D9D5` and `$D9D9` are the readers."
@@ -15118,6 +15219,11 @@
    "text": "Copies the four-byte pointer at $02 into $06 and then clears eighteen cells at ($06),y and ($08),y, stepping $28 bytes between them with $4052: a one-cell column rubbed out of two buffers at once."
   },
   {
+   "address": 49726,
+   "type": "line",
+   "text": "Clears a column with the game's own table: the 128 bytes at `$1000` are passed one at a time through the table at `$0300`, then `$65` is set to four and the shuffle at `$9605` runs, which moves the picture down a block and fills the top with `$BB`. `$BE8B` and `$D7F6` are the calls."
+  },
+  {
    "address": 49750,
    "type": "line",
    "text": "Forty-eight map columns, one for each small thing in the wood: `place_small_items` at `$C357` walks all 48 and draws the ones whose column is on the screen Robin stands on. Its row and cell tables follow at `$C286` and `$C2B6`."
@@ -15141,6 +15247,11 @@
    "address": 49926,
    "type": "line",
    "text": "Puts a fresh item of kind 4 into the first free spot of the small-item table at $1CDB, searching from a random index between $11 and $20 and wrapping at $30. $C40F calls it when a kind 4 is collected, so the forest refills itself: kind 4 is the entry the weapon shop spends three at a time ($CCA4, $CCF2, $CDF8), and the one the game-over screen counts."
+  },
+  {
+   "address": 49938,
+   "type": "line",
+   "text": "A value written into the code: `$C30B` stores the low half of a random number here over the immediate of the `adc` at `$C311`; with `$11` added it is the slot where the new item is tried, and the loop walks `$1CDB` from there to the first empty one, wrapping at `$30`."
   },
   {
    "address": 49963,
