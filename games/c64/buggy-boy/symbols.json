@@ -17259,7 +17259,7 @@
   {
    "address": 1,
    "type": "line",
-   "text": "The processor port: $35 in play (ROMs out, I/O in), $34 while the interrupts are set, $30 during the course swap, $36 for a moment at each new game."
+   "text": "The processor port: the game writes $34 at $0906 and keeps it through the title and the race, which with the data direction $22 reads back and banks as $35 (ROMs out, I/O in); $30 during the course swap ($ED73), $36 for a moment at each new game ($0DF0)."
   },
   {
    "address": 65,
@@ -17784,7 +17784,7 @@
   {
    "address": 825,
    "type": "line",
-   "text": "While not 0, flags count in any order: after a set of five, or during a flag change."
+   "text": "While not 0, flags count in any order: for the first 240 frames of every game ($F0 from $0D68), after a set of five ($A0), or during a flag change ($FF)."
   },
   {
    "address": 826,
@@ -17829,12 +17829,12 @@
   {
    "address": 834,
    "type": "line",
-   "text": "The tunnel's far row; not 0 while a tunnel is under way."
+   "text": "The tunnel's near row: the road drawer leaves the rows from $0343 up to this one to the tunnel; not 0 while a tunnel is under way."
   },
   {
    "address": 835,
    "type": "line",
-   "text": "The tunnel's near row."
+   "text": "The tunnel's far row: the first road row the tunnel covers; it moves only once $0342 has reached $48."
   },
   {
    "address": 836,
@@ -17909,7 +17909,7 @@
   {
    "address": 2048,
    "type": "line",
-   "text": "The game's first instruction: the loader jumps here with the stack reset, and the two ends of a game ($C0C2, $C19A) jump back here to start over. It clears the game's variables ($0D68), resets the music driver ($C800), shows the title and runs the course menu until the player picks a course ($0821), then sets up the race screen and its interrupts ($9C72, $10C0, $0E84, $14E1, $B5AC), starts the start-line tune ($C80C), prepares the other buggy ($EE71) and goes to the race loop at $2700."
+   "text": "The game's first instruction: the loader jumps here with the stack reset, and the two ends of a game ($C0C2, $C19A) jump back here to start over. It clears the game's variables ($0D68), resets the sound ($C800), shows the title and runs the course menu until the player picks a course ($0821), then sets up the race screen and its interrupts ($9C72, $10C0, $0E84, $14E1, $B5AC), starts the engine's voices ($C80C), places the buggy ($EE71) and goes to the race loop at $2700."
   },
   {
    "address": 2081,
@@ -18079,7 +18079,7 @@
   {
    "address": 3716,
    "type": "line",
-   "text": "Builds the race screen's top panel in text mode. Clears the screen at $4400 and its colours, draws the horizon rows from $F014/$F019 for the chosen course, marks the course's start on the map from $108A, draws the map ($25C0 with the course's entry in $1080), prints TIME, LEG and SCORE from $9100-$913B, the score digits as 1 and 00000, the five flags from $EF8D-$EFA4, the course's name ($2638), the course's map caption through the run-length string at $C75F ($20 n skips n cells, $FF ends), and the colours of the panel and the course's ground ($F000-$F00A, $F01E/$F023)."
+   "text": "Builds the race screen's top panel in text mode. Clears the screen at $4400 and its colours, draws the horizon rows from $F014/$F019 for the chosen course, marks the course's start on the map from $108A, draws the map ($25C0 with the course's entry in $1080), prints TIME, LEG and SCORE and the empty flag boxes from $9100-$913B, the leg number 1 at $44DB and the score's five zeros at $44DE, the start lights from $EF8D-$EFA4, the course's name ($2638), the course's map caption through the run-length string at $C75F ($20 n skips n cells, $FF ends), and the colours of the panel and the course's ground ($F000-$F00A, $F01E/$F023)."
   },
   {
    "address": 4224,
@@ -18139,7 +18139,7 @@
   {
    "address": 4549,
    "type": "line",
-   "text": "The race's first interrupt, on raster line 0, and the heart of the game: everything the game does each frame is called from here. It sets the panel's text mode and colours ($D011=$1B, $D018=$1A), keeps the sprite collisions ($D01E into $14C1), and reads the keyboard with every row selected: a key in column 1 (RETURN among them, $FD) abandons the game ($9C4E and $0337 to 0); a key in column 7 (RUN/STOP or SPACE among them, $7F) pauses it ($0354: the speed in $4B is saved in $126A, the music stopped), and a second press after a release resumes it with the start-line tune and 32 frames of grace. When not paused it runs the frame: the driving controls ($1577), then $B62E, $9BF7, $9A2A, $1BBF, $9A95, $9B60, $251F, $B781, the music and sound ($C812, $C809, $C80F), $EF21 and $0720. Last it places the sprites for the upper part ($132F tables when $CFEC or $02E9 is set, otherwise $1452), and when $9C4E and $0337 are both 0 (the game is over or abandoned) it stops the music and goes to $BF7E. Then it chains to $134C on line $7B."
+   "text": "The race's first interrupt, on raster line 0, and the heart of the game: everything the game does each frame is called from here. It sets the panel's text mode and colours ($D011=$1B, $D018=$1A), keeps the sprite collisions ($D01E into $14C1), and reads the keyboard with every row selected: a key in column 1 (RETURN among them, $FD) abandons the game ($9C4E and $0337 to 0); a key in column 7 (RUN/STOP or SPACE among them, $7F) pauses it ($0354: the speed in $4B is saved in $126A, the music stopped), and a second press after a release resumes it with the engine's voices restarted and 32 frames of grace. When not paused it runs the frame: the driving controls ($1577), then $B62E, $9BF7, $9A2A, $1BBF, $9A95, $9B60, $251F, $B781, the music and sound ($C812, $C809, $C80F), $EF21 and $0720. Last it places the sprites for the upper part ($132F tables when $CFEC or $02E9 is set, otherwise $1452), and when $9C4E and $0337 are both 0 (the game is over or abandoned) it stops the music and goes to $BF7E. Then it chains to $134C on line $7B."
   },
   {
    "address": 4713,
@@ -19254,7 +19254,7 @@
   {
    "address": 15936,
    "type": "line",
-   "text": "The left edge's X on rows $40-$47, read by the hill drawing."
+   "text": "The left edge's X on rows $40-$47 (the end of $3E00's table), read by the road drawer through $3E00,X. The hill code's reads at $3E40,Y always have Y of 8 or more, so they land in the second line's table."
   },
   {
    "address": 15944,
@@ -19354,22 +19354,22 @@
   {
    "address": 16546,
    "type": "line",
-   "text": "Sprite shape 2, row 11, byte 0: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 2, row 11, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16549,
    "type": "line",
-   "text": "Sprite shape 2, row 12, byte 0: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 2, row 12, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16552,
    "type": "line",
-   "text": "Sprite shape 2, row 13, byte 0: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 2, row 13, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16555,
    "type": "line",
-   "text": "Sprite shape 2, row 14, byte 0: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 2, row 14, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16593,
@@ -19399,42 +19399,42 @@
   {
    "address": 16677,
    "type": "line",
-   "text": "Sprite shape 4, row 12, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 4, row 12, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16680,
    "type": "line",
-   "text": "Sprite shape 4, row 13, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 4, row 13, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16683,
    "type": "line",
-   "text": "Sprite shape 4, row 14, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 4, row 14, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16686,
    "type": "line",
-   "text": "Sprite shape 4, row 15, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 4, row 15, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16724,
    "type": "line",
-   "text": "Sprite shape 5, row 6, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 5, row 6, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16727,
    "type": "line",
-   "text": "Sprite shape 5, row 7, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 5, row 7, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16730,
    "type": "line",
-   "text": "Sprite shape 5, row 8, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 5, row 8, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16733,
    "type": "line",
-   "text": "Sprite shape 5, row 9, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 5, row 9, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16797,
@@ -19464,27 +19464,27 @@
   {
    "address": 16860,
    "type": "line",
-   "text": "Sprite shape 7, row 9, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 7, row 9, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16863,
    "type": "line",
-   "text": "Sprite shape 7, row 10, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 7, row 10, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16866,
    "type": "line",
-   "text": "Sprite shape 7, row 11, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 7, row 11, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16869,
    "type": "line",
-   "text": "Sprite shape 7, row 12, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 7, row 12, byte 1: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16870,
    "type": "line",
-   "text": "Sprite shape 7, row 12, byte 0: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
+   "text": "Sprite shape 7, row 12, byte 2: a byte of the tipped buggy's tyre that $B0B7 switches between two values each time it turns the wheels."
   },
   {
    "address": 16896,
@@ -19494,22 +19494,22 @@
   {
    "address": 16930,
    "type": "line",
-   "text": "Sprite shape 8, row 11, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 8, row 11, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 16933,
    "type": "line",
-   "text": "Sprite shape 8, row 12, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 8, row 12, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 16936,
    "type": "line",
-   "text": "Sprite shape 8, row 13, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 8, row 13, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 16939,
    "type": "line",
-   "text": "Sprite shape 8, row 14, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 8, row 14, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 16975,
@@ -19539,42 +19539,42 @@
   {
    "address": 17061,
    "type": "line",
-   "text": "Sprite shape 10, row 12, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 10, row 12, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17064,
    "type": "line",
-   "text": "Sprite shape 10, row 13, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 10, row 13, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17067,
    "type": "line",
-   "text": "Sprite shape 10, row 14, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 10, row 14, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17070,
    "type": "line",
-   "text": "Sprite shape 10, row 15, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 10, row 15, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17106,
    "type": "line",
-   "text": "Sprite shape 11, row 6, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 11, row 6, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17109,
    "type": "line",
-   "text": "Sprite shape 11, row 7, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 11, row 7, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17112,
    "type": "line",
-   "text": "Sprite shape 11, row 8, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 11, row 8, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17115,
    "type": "line",
-   "text": "Sprite shape 11, row 9, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 11, row 9, byte 0: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17152,
@@ -19604,22 +19604,22 @@
   {
    "address": 17244,
    "type": "line",
-   "text": "Sprite shape 13, row 9, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 13, row 9, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17247,
    "type": "line",
-   "text": "Sprite shape 13, row 10, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 13, row 10, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17250,
    "type": "line",
-   "text": "Sprite shape 13, row 11, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 13, row 11, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17253,
    "type": "line",
-   "text": "Sprite shape 13, row 12, byte 2: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
+   "text": "Sprite shape 13, row 12, byte 1: a byte of the buggy tipped the other way that $B16E switches between two values to turn the tyre."
   },
   {
    "address": 17317,
@@ -19729,7 +19729,7 @@
   {
    "address": 26368,
    "type": "line",
-   "text": "Sprite shapes $9C to $9F: the splash when the buggy drives into water ($9C/$9D) and the plume when it hits a wall or a tunnel ($9E/$9F)."
+   "text": "Sprite shapes $9C to $9F: the plume when the buggy is stopped by a wall ($9C/$9D) and the splash in water or the dust in a tunnel ($9E/$9F), chosen at $B7E3."
   },
   {
    "address": 26624,
@@ -19799,7 +19799,7 @@
   {
    "address": 33092,
    "type": "line",
-   "text": "One column of stage 2 of the rising hill: rows $4630-$4680 and their colour RAM."
+   "text": "One column of stage 2 of the rising hill: rows $4630-$4680, with the colour RAM of rows $4658 and $4680."
   },
   {
    "address": 33208,
@@ -20034,7 +20034,7 @@
   {
    "address": 36864,
    "type": "line",
-   "text": "Turns a road line's X (in A, pairs of pixels, negative off the left) into a screen column: A/4 through $9318 for a positive X, -A/4 through $9330 for a negative one. Called by the tunnel, wall, water and hill code."
+   "text": "Turns a road line's X (in A, pairs of pixels, negative off the left) into a screen column: A/4 through $9318 for a positive X, -A/4 through $9330 for a negative one. Called by the tunnel ($395A, $3B73), the wall ($3C20), the water ($9019), the log ($F8E9) and the bridge rails ($FB2C); the hill code reads the two tables itself."
   },
   {
    "address": 36889,
@@ -20299,7 +20299,7 @@
   {
    "address": 38480,
    "type": "line",
-   "text": "High bytes of each road row's start, copied into the road drawer's records at the race's start."
+   "text": "High bytes of each road row's start: copied into the road drawer's records at the race's start ($27DE), and read by the road drawer on every row of every pass and by $F886 and $FD76."
   },
   {
    "address": 38544,
@@ -20719,12 +20719,12 @@
   {
    "address": 41871,
    "type": "line",
-   "text": "Stored shape 0 of the raised buggy (row 5, byte 0): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 0, row 5, byte 0: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 41874,
    "type": "line",
-   "text": "Stored shape 0 of the raised buggy (row 6, byte 0): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 0, row 6, byte 0: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 41938,
@@ -20734,12 +20734,12 @@
   {
    "address": 41954,
    "type": "line",
-   "text": "Stored shape 1 of the raised buggy (row 11, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 1, row 11, byte 1: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 41958,
    "type": "line",
-   "text": "Stored shape 1 of the raised buggy (row 12, byte 0): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 1, row 12, byte 2: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 41984,
@@ -20749,12 +20749,12 @@
   {
    "address": 42008,
    "type": "line",
-   "text": "Stored shape 2 of the raised buggy (row 8, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 2, row 8, byte 0: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42011,
    "type": "line",
-   "text": "Stored shape 2 of the raised buggy (row 9, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 2, row 9, byte 0: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42075,
@@ -20764,12 +20764,12 @@
   {
    "address": 42083,
    "type": "line",
-   "text": "Stored shape 3 of the raised buggy (row 11, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 3, row 11, byte 2: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42086,
    "type": "line",
-   "text": "Stored shape 3 of the raised buggy (row 12, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 3, row 12, byte 2: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42112,
@@ -20779,22 +20779,22 @@
   {
    "address": 42143,
    "type": "line",
-   "text": "Stored shape 4 of the raised buggy (row 10, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 4, row 10, byte 1: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42185,
    "type": "line",
-   "text": "Stored shape 5 of the raised buggy (row 3, byte 2): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 5, row 3, byte 0: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42217,
    "type": "line",
-   "text": "Stored shape 5 of the raised buggy (row 13, byte 1): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 5, row 13, byte 2: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42220,
    "type": "line",
-   "text": "Stored shape 5 of the raised buggy (row 14, byte 1): a byte of the tyre that $B306 switches between two values."
+   "text": "Stored raised-buggy shape 5, row 14, byte 2: a byte of the tyre that $B306 switches between two values."
   },
   {
    "address": 42240,
@@ -21019,7 +21019,7 @@
   {
    "address": 46977,
    "type": "line",
-   "text": "The buggy's state each frame, from $11C5: the crash ($9806), the jump ($995F), the ride up the side ($B223), the bridge's side ($2677). Then, unless crashing: if $02C8 is 0 it steers and animates the buggy ($B94D); otherwise the buggy is stopped by water, a wall or a tunnel's side: speed to 0, the splash shapes $9C/$9D (or $9E/$9F in a tunnel or on water) for 24 frames, sinking ($B8A4), then put back on the road at $B9D9 in the wrecked shapes ($B920) with the start-line tune."
+   "text": "The buggy's state each frame, from $11C5: the crash ($9806), the jump ($995F), the ride up the side ($B223), the bridge's side ($2677). Then, unless crashing: if $02C8 is 0 it steers and animates the buggy ($B94D); otherwise the buggy is stopped by water, a wall or a tunnel's side: speed to 0, the shapes $9C/$9D (stopped by a wall) or $9E/$9F (in water or a tunnel) for 24 frames, sinking ($B8A4), then put back on the road at $B9D9 in shapes $86/$87 with the engine restarted ($B920)."
   },
   {
    "address": 47243,
@@ -21054,12 +21054,12 @@
   {
    "address": 47392,
    "type": "line",
-   "text": "Ends a stop: the buggy on its place ($B8D3), $02C8 to 0, the stick straight ($02D4=6), animation rate $0E, then the wrecked shapes in red ($B937) and the start-line tune."
+   "text": "Ends a stop: the buggy on its place ($B8D3), $02C8 to 0, the stick straight ($02D4=6), animation rate $0E, $02BA to $38, then shapes $86/$87 in red and the engine's voices restarted ($B937)."
   },
   {
    "address": 47415,
    "type": "line",
-   "text": "Gives the buggy the shapes $86/$87 in red and plays the start-line tune ($C80C)."
+   "text": "Gives the buggy the shapes $86 and $87 in red and starts the engine's voices again ($C80C)."
   },
   {
    "address": 47437,
@@ -21144,7 +21144,7 @@
   {
    "address": 48646,
    "type": "line",
-   "text": "Type $1B's state ($BE00 onwards): a saved offset."
+   "text": "Type $1B's state ($BE00 onwards): its movement mode, from the second byte of each $BE0C pair: 1 holds its height, 2 raises $BE03 by 2, 0 lowers it by 2, every second pass."
   },
   {
    "address": 48647,
@@ -22324,7 +22324,7 @@
   {
    "address": 61376,
    "type": "line",
-   "text": "Takes one from the time left on the bonus screen, with effect 9, and adds 250 points ($F4C6)."
+   "text": "Takes one from the time left on the bonus screen, plays tune 9, and adds 260 points to the score ($F4C6 with A=$19 adds 26 tens), though the screen says 250 a unit."
   },
   {
    "address": 61440,
@@ -22334,7 +22334,7 @@
   {
    "address": 61445,
    "type": "line",
-   "text": "Five bytes, one per course: the panel's second ground row (see $F000)."
+   "text": "Five bytes, one per course: the colour of screen row 14, the sky's lower rows in the horizon band ($DA30), also kept as $90F5 and as the hill's row colour $8F41 (see $F000)."
   },
   {
    "address": 61450,
@@ -22394,12 +22394,12 @@
   {
    "address": 62145,
    "type": "line",
-   "text": "The bonus screen at the end of a run, when a leg was finished or a time gate taken: prints the headings and texts from $C299-$C2FD, the leg bonuses earned so far by $C251 (1ST to 4TH, GOAL at 5), the time left and the gates taken. Then it counts them into the score at $466E, a step every second wrap of 32 raster lines, with effect 9 each step: each leg's bonus 500 at a time ($C213, $F4C6), then the time gates, then the time left ($EFC0). The rows' colours cycle meanwhile. On Offroad it shows 2 for each completed lap. At the end the score is kept in $C25E."
+   "text": "The bonus screen at the end of a run, when a leg was finished or a time gate taken: prints the headings and texts from $C299-$C2FD, the leg bonuses earned so far by $C251 (1ST to 4TH, GOAL at 5), the time left and the gates taken. Then it counts them into the score at $466E, a step every second wrap of 32 raster lines, with tune 9 each step: each leg's bonus, which the screen counts down 500 at a time ($C213) while $F4C6 adds 510 each step, then the time gates, then the time left ($EFC0). The rows' colours cycle meanwhile. On Offroad it shows 2 for each completed lap. At the end the score is kept in $C25E."
   },
   {
    "address": 62508,
    "type": "line",
-   "text": "Shown before a race: plays effect 4 and, until the sound ends ($02CF), cycles the course menu frame's colours from $F498 every 12 frames, through $F49D."
+   "text": "Shown before a race: plays tune 4 and, until it ends ($02CF), cycles the course menu frame's colours from $F498 every 12 frames, and the map's cells through $F49D."
   },
   {
    "address": 62616,
@@ -22414,12 +22414,12 @@
   {
    "address": 62621,
    "type": "line",
-   "text": "Every eighth frame of the course menu ($0D30), cycles the colours of the eight cells at the course's address in $C6C9, so the chosen course's map flashes."
+   "text": "Cycles the colours of the eight cells at the course's address in $C6C9 when $0D30's low three bits are all set: every eighth frame of the course menu ($0B61), and each time $F42C's count of 12 passes such a value."
   },
   {
    "address": 62662,
    "type": "line",
-   "text": "Adds A+1 times 100 points to the score on the bonus screen ($466E, four digits, carrying)."
+   "text": "Adds A+1 tens of points to the score on the bonus screen ($466E, four digits before a fixed 0, carrying): $19 adds 260, $32 adds 510."
   },
   {
    "address": 62692,
@@ -22609,7 +22609,7 @@
   {
    "address": 63721,
    "type": "line",
-   "text": "Each pass while $033C counts or $FB2A is between 0 and 9: draws the next stage ($FB2A) of a structure that crosses the road (it saves the horizon row, sets the road drawer's limits $02BE/$02BF/$02C0-$02C5 and $96E2 from the stage tables at $971F-$975B and the second line, and draws into the bitmap); when it is done it puts the horizon row back from $3FA1."
+   "text": "Each pass while $033C counts or $FB2A is between 0 and $13: draws the next stage ($FB2A) of a structure that crosses the road (it saves the horizon row, sets the road drawer's limits $02BE/$02BF/$02C0-$02C5 and $96E2 from the stage tables at $971F-$975B and the second line, and draws into the bitmap); at stage $13 it puts the horizon row back from $3FA1 and sets $FB2A to $FF."
   },
   {
    "address": 64293,
@@ -22634,12 +22634,12 @@
   {
    "address": 64298,
    "type": "line",
-   "text": "The stage of $F8E9's structure, 0 to 9; $FF when there is none."
+   "text": "The stage of $F8E9's structure, 0 to $13 (held at 9 while $0351 is set); $FF when there is none."
   },
   {
    "address": 64299,
    "type": "line",
-   "text": "A copy of $FB25."
+   "text": "$FB25 less 1, kept by $F969."
   },
   {
    "address": 64300,
