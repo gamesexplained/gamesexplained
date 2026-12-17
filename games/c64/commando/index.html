@@ -174,7 +174,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The box makes the straight shots narrow. A soldier fires straight up or straight down only at a player within 30 pixels to either side of him, and that bullet flies straight. A diagonal shot goes one pixel across for each pixel down, whatever the angle to the player (<code>$3517</code>, <code>$3527</code>).</p>
 </section>
 
-<section>
+<section id="progression">
   <p class="fig">07 · Progression</p>
   <h2 class="t">Soldiers fire faster in each area, until the third loop starts over</h2>
   <p class="lede">A rifle soldier may fire once every 64 frames in the first area, every 32 in the second and every 16 in the third. The game keeps counting areas after the third, and the rate follows the count.</p>
@@ -188,8 +188,25 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>The fire rate is the only thing that gets harder. The maps, the spawn lists and the twenty gate soldiers are the same in every loop, and so is the chance that the next gate soldier comes out: one in 128 a frame for each free enemy slot (<code>beh_free_slot</code>).</p>
 </section>
 
+<section id="ending">
+  <p class="fig">08 · The ending</p>
+  <h2 class="t">The fortress burns, and the first area starts again</h2>
+  <p class="lede">When the last of the fortress's twenty soldiers is down, Super Joe walks in through its door. Eleven fires flicker along the roof and in the windows for about five seconds, and then CONGRATULATIONS and MISSION COMPLETE are typed on a black screen.</p>
+  <div class="plate" id="cm-end">
+    <div class="cm-row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" id="cm-end-play" disabled>▶ Play the ending</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="cm-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;display:block;background:#000" aria-label="The ending, played by the game's own code: Super Joe walks into the fortress, fires flicker along it, and the screen says CONGRATULATIONS, MISSION COMPLETE"></canvas>
+    <p id="cm-end-stat" style="font-family:var(--fm,'IBM Plex Mono',monospace);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab. The page starts a game from the title in the third area played, with the screen at the top of its map and none of the twenty gate soldiers left to come (<code>area_counter</code> 3, <code>$0403</code> 0, <code>$04EF</code> 0), so the area is won at once. The walk through the door, the fires and the message are the game's. The page stops as the next area begins.</p>
+  </div>
+  <p>The area ends when Super Joe reaches y <code>$5A</code> inside the door (<code>area_complete</code>). At the fortress, the third area of every loop, the game then plays sound effect 9 and runs the ending (<code>ending</code>). It empties the enemy slots and puts eleven sprites across the fortress, seven along the roof and four in its windows, all red, all showing the same burst (<code>ending_x</code>, <code>ending_y</code>). For 255 frames each of them is hidden on about one frame in four, picked at random, so the fires flicker (<code>ending_flicker</code>). Then tune 2 plays and the area's message is typed, and the area counter moves on, after the first loop to 4: the first map again, where the soldiers fire at the fastest rate (<a href="#progression">Progression</a>).</p>
+</section>
+
 <section>
-  <p class="fig">08 · The play screen</p>
+  <p class="fig">09 · The play screen</p>
   <h2 class="t">One frame, rebuilt from memory</h2>
   <p class="lede">The first area at the start of play, drawn by this page from the game's memory and the video chip's registers.</p>
   <div class="plate"><canvas id="cm-frame" class="cm-cv" width="768" height="544" role="img" aria-label="The play screen rebuilt from one frame of memory"></canvas>
@@ -201,7 +218,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">09 · Weapons</p>
+  <p class="fig">10 · Weapons</p>
   <h2 class="t">Super Joe's weapons</h2>
   <p class="lede">A press of fire gives two bullets and no more until the button is let go (<code>shot_ready</code>). Space throws a grenade.</p>
   <p>A counter set to <code>$FF</code> while fire is up counts once a frame for each free bullet slot. A bullet goes when the counter reaches 0 and again when it reaches 8, two frames later with all four shot slots free, and there the counter stops. Held down for 40 frames at a time, four presses make eight bullets. A bullet flies for 15 frames and stops at a wall.</p>
@@ -216,7 +233,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 </section>
 
 <section>
-  <p class="fig">10 · This copy</p>
+  <p class="fig">11 · This copy</p>
   <h2 class="t">What REMEMBER's crack changed in the game</h2>
   <p class="lede">Set beside the 1985 release, this copy differs in 29 of the game's 19,450 bytes. The maps, the character sets and the sprites are the same, apart from two bytes of a glyph that is not used by any map. Everything else REMEMBER added sits in memory the 1985 game never uses: a menu, two pages of instructions, a trainer, and a saver for the high scores.</p>
   <div class="plate cm-scroll"><table class="cm-tbl"><thead><tr><th>Where</th><th>The 1985 release</th><th>This copy</th></tr></thead><tbody>
@@ -900,5 +917,67 @@ function createNovaloadTune(D, C64Cpu) {
   if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { el.textContent = 'The player needs the site\'s shared scripts, which the built site serves.'; return; }
   C64Sid.mount(el, { driver: createNovaloadTune, data: JSON.parse(document.getElementById('cm-loader-data').textContent),
     tunes: ['The loading tune'], loops: [{ from: 354, period: 3300 }] });
+})();
+</script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* cm-end: the ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('cm-end'), cv = document.getElementById('cm-end-cv');
+  const play = document.getElementById('cm-end-play'), stat = document.getElementById('cm-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  let saved = null, v = null, phase = 0, over = -1;
+
+  // a game started from the title in the third area played, its play screen built at the top of the
+  // map with none of the gate's twenty soldiers left to come
+  function atTheFortress(ram) {
+    const m = new C64Machine.Machine({ ram, pc: 0x0850, port: { dir: 0x2F, data: 0x36 }, cia: true });
+    m.cpu.sp = 0xF0; m.ioWrite(0xD011, 0x1B);
+    let started = false, built = false;
+    m.hooks[0x08B8] = () => { if (!started) { started = true; m.ram[0x04F3] = 3; } return false; };   // area_start
+    m.hooks[0x08C5] = () => { if (started && !built) { built = true; m.ram[0x0403] = 0; m.ram[0x04EF] = 0; } return false; };
+    for (let f = 0; f < 1000 && !built; f++) { m.joy = f >= 300 && f < 310 ? 0x0F : 0x1F; m.runFrames(1); }
+    if (!built) throw new Error('the game did not start');
+    m.joy = 0x1F;
+    return m.save();
+  }
+  function machine() {
+    const m = C64Machine.Machine.restore(saved);
+    phase = 0; over = -1;
+    m.hooks[0x3CB2] = () => { phase = 1; return false; };            // ending
+    m.hooks[0x0939] = () => { phase = 2; return false; };            // next_area: the message
+    m.hooks[0x08B8] = () => { phase = 3; return false; };            // area_start
+    return m;
+  }
+  const SAY = ['Super Joe walks in through the door', 'The fortress burns: eleven fires for 255 frames', 'CONGRATULATIONS'];
+  function onFrame(m, n) {
+    if (phase < 3 && stat.dataset.p !== String(phase)) { stat.dataset.p = String(phase); stat.textContent = SAY[phase]; }
+    if (phase === 3 && over < 0) { over = n; stat.textContent = 'Next: the first area again, with the soldiers firing faster'; play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    stat.dataset.p = '';
+    v.show(machine(), { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      saved = atTheFortress(L.ram.slice());
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(200);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The fortress burns';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The ending did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
 })();
 </script>
