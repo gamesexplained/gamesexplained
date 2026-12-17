@@ -175,13 +175,16 @@ const SC_FRAME2 = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"
     return m;
   }
   function onFrame(m, n) {
-    if (step >= 0 && step < STEPS.length && stat.dataset.p !== String(step)) { stat.dataset.p = String(step); stat.textContent = STEPS[step]; }
+    if (step >= 0 && step < STEPS.length && stat.dataset.p !== String(step)) {
+      stat.dataset.p = String(step); stat.textContent = STEPS[step];
+      stat.dataset.seen = (stat.dataset.seen ? stat.dataset.seen + ',' : '') + step;   // every step shown, in order
+    }
     if (waiting === 0) { waiting = n; stat.textContent = 'THE END: next, the high-score table'; }
     if (waiting > 0 && n - waiting >= 100) { play.textContent = '▶ Play it again'; return true; }
     return false;
   }
   play.addEventListener('click', () => {
-    stat.dataset.p = ''; stat.textContent = STEPS[0];
+    stat.dataset.p = ''; stat.dataset.seen = ''; stat.textContent = STEPS[0];
     v.show(machine(), { onFrame }); play.textContent = '▶ Start again';
   });
 

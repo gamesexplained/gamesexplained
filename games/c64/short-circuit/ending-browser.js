@@ -40,12 +40,19 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       await page.click('#sc-end-play');
       await until(async () => (await stat()).startsWith('No. 5 reaches the end'), 6000, 'the ending starts');
       if (width > 1000) {
-        await until(async () => (await stat()).startsWith('The field and the van'), 8000, 'the field and the van are drawn about 2 seconds in');
-        await until(async () => (await stat()).startsWith('Out of sight'), 12000, 'the decoy walks out about 8 seconds in');
-        await until(async () => (await stat()).startsWith('The helicopter'), 8000, 'the helicopter flies in about 11 seconds in');
+        // the page lists every step it has shown, in order (data-seen): the helicopter's step
+        // lasts under half a second, too short to be sure of catching by looking at the text
+        const seen = async () => ((await page.locator('#sc-end-stat').getAttribute('data-seen')) || '').split(',').filter(Boolean).map(Number);
+        const reached = async (n) => (await seen()).some((s) => s >= n);
+        await until(() => reached(1), 8000, 'the field and the van are drawn about 2 seconds in');
+        await until(() => reached(2), 12000, 'the decoy walks out about 8 seconds in');
+        await until(() => reached(3), 8000, 'the helicopter flies in about 11 seconds in');
         await until(async () => (await stat()).startsWith('THE END'), 12000, 'THE END is printed about 16 seconds in');
         await until(async () => (await page.textContent('#sc-end-play')) === '▶ Play it again', 6000, 'the run stops before the high-score table');
         assert((await brown()) > 0.003, `the van is still there at the end, at width ${width}`);
+        const steps = await seen();
+        assert(steps.every((s, i) => i === 0 || s > steps[i - 1]), `the steps come in order, at width ${width}: ${steps}`);
+        for (const n of [1, 2, 3, 4, 5]) assert(steps.includes(n), `step ${n} is shown, at width ${width}: ${steps}`);
       }
 
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
