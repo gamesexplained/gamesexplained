@@ -236,9 +236,19 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 92.4 %: 40,216 of
-  43,509 bytes explained, code 11,322 of 13,287 (85.2 %) and data 28,894 of
-  30,222 (95.6 %), with 3,293 bytes bare in about 280 runs. The pass after
+- **Coverage at 100 %.** On 17 December 2026 it is 93.4 %: 40,625 of
+  43,509 bytes explained, code 11,691 of 13,287 (88.0 %) and data 28,934 of
+  30,222 (95.7 %), with 2,884 bytes bare in about 270 runs. The pass after
+  the 92.4 % one took the code between `$94CC` and `$C513`: the picture
+  copier and shot at `$B44C`, the character step's patched operand at
+  `$B5A7`, the Hermit's placement at `$B90C`, the twelve-position search
+  at `$B34D`, the hedgehog's step tail at `$BCE2`, the panel block at
+  `$CC48` and the energy bar at `$CC69`, the row table builder at `$92F1`,
+  the attack's choice at `$9B23` and its script shift at `$9D88`. Every
+  remaining run is its own symbol, so the rest is one reading each: about
+  270 fragments, most of them a single operand byte of an instruction that
+  patches itself, and `$426D`/`$4229`/`$424B`/`$439B` in the release's
+  loading code. The pass after
   the 91.5 % one took the row-pointer tables (`$8F75`, `$8F95`, `$976D`,
   `$982D`), the Hermit's window builder `$B9B0`, the attack's two source
   tables at `$9B90`, the placement `$B1CA`, the dissolve's tail at

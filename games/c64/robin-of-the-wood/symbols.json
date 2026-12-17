@@ -14023,6 +14023,11 @@
    "text": "Steps a list pointer past one whole list to the next one: the count byte and two bytes for each pair. The column walk at $9238 uses it."
   },
   {
+   "address": 37617,
+   "type": "line",
+   "text": "Builds the wood's row table at `$126C`: `$02`/`$03` start at `$EB28`, the pair is stored into the table for every second byte of Y from 0 to `$28` - twenty rows - and between one row and the next `list_next` is called sixteen times, once past each column's list, which is how a row's pointer is stepped over all the lists it holds. `$92F1` is the routine; the disassembler typed its bytes as data."
+  },
+  {
    "address": 37657,
    "type": "line",
    "text": "Runs on every screen draw: blanks the 24-byte object record at $B0AB, then compares the map column and row with the special screen at $FD20/$FD21 - if they match it calls $BE5D, and otherwise clears $DA and $A5."
@@ -14153,6 +14158,11 @@
    "text": "Starts a swing: refuses while $75 is $8C or more, snaps his column and row to whole cells, sets the strike block's origin through $9E29, saves the cells it will paint through $9E91 and clears the 80-byte picture buffer at $FD90 before setting $A8."
   },
   {
+   "address": 39715,
+   "type": "line",
+   "text": "Picks what Robin's attack is: with the bow held (`$A9` bit 1) and an arrow left in `$D7`, it sets `$AA` to zero, takes one arrow off, redraws the count with `draw_arrow_count` and returns; with the sword (`$A9` bit 0) it sets `$AA` to 8; with neither it sets `$AA` to 4, which is the unarmed swing. So `$AA` is the picture run the attack is drawn from."
+  },
+  {
    "address": 39824,
    "type": "line",
    "text": "Chooses which picture table the attack is drawn from: it doubles `$AA`, reads `$981B`, and takes the pointer from `$83E5` when that byte is not 2 and from `$8401` when it is, writing the pair into the operand at `$9E1A`/`$9E1B`. The picture copier at `$9E17` reads the patched address, which is why the two tables can share one copy routine."
@@ -14201,6 +14211,11 @@
    "address": 40260,
    "type": "line",
    "text": "The swing's stepper for $AA = 4 to 7: six frames a step, each step a strike block, a sprite frame and a picture frame, then $AA up by one."
+  },
+  {
+   "address": 40328,
+   "type": "line",
+   "text": "Makes room in the attack's script buffer: the eighty bytes at `$FD90` are first translated through the table at `$0300`, then rows are walked from the bottom and each is copied down one through the patched store at `$9DA9`, so a fresh row lands at the top of the buffer for the next step of the attack's picture."
   },
   {
    "address": 40383,
@@ -14653,6 +14668,11 @@
    "text": "The rightward half of the walk: $1BA9 up by one, the map column up by one when it passes $A0, then the frame in $1BAA advances."
   },
   {
+   "address": 45901,
+   "type": "line",
+   "text": "Looks for a character next to Robin: X runs over the twelve positions round him, `$1C77` and `$1C79` are patched with the row and the column, the row is worked out as `X + $88 - 1` and wrapped from `$13` to 0 and from `$14` to 0, and `character_picture_bytes` is called for each. `$16` steps by four every time - the four bytes of one slot record."
+  },
+  {
    "address": 45957,
    "type": "line",
    "text": "Fetches one character's picture entry: the word table at $737D indexed by the slot, then $1BAB x 4 into it, keeping the two bytes it finds in $F3 and $F4."
@@ -14678,6 +14698,11 @@
    "text": "Copies $68 bytes of the chosen picture into the slot's own 128-byte window, after moving $97/$98 on by $80 to it, and hands over at $B482."
   },
   {
+   "address": 46156,
+   "type": "line",
+   "text": "The high byte of `copy_character_picture`'s source address, which `$B438` patches with the picture to copy - the low byte is the `$3D` of `$6D3D` - and then the rest of that routine: the copy ends at 104 bytes, `$B455` steps the window pointer `$80` on to the next slot, and `$B462` reads the record at `$1BA9`/`$1BAA` and jumps to `fire_shot_right` or `fire_shot_left` by its direction bit."
+  },
+  {
    "address": 46221,
    "type": "line",
    "text": "Arms both characters at once from one placing, and is called again whenever either reaches an edge of its row. The row goes to $1D17: random ($4003) masked to $0F gives the value the $B492 store patches into the adc at $B498, while the accumulator keeps that value's low two bits, so the row is (v & 3) + v and always even - 0, 2, 4, 6, 8, 10, 12, 14, 16 or 18. The row's word in character_table names six four-byte records, the same spots the characters spawn from; a second random byte masked to $0F indexes the 16-byte table at $B208, which cycles 0 to 5, and that number times four plus two is the record's offset. Its bytes land in $1D19 (a column in the low nibble, a picture number in the high one) and $1D18 (an x in pixels). $1BCC takes the same column byte, $1BCD the x minus ten, and $1BCE is cleared, so the two figures stand ten pixels apart on one row, on a spot a character could have taken; $FC is then set to 1 and $FB to 0."
@@ -14696,6 +14721,11 @@
    "address": 46433,
    "type": "line",
    "text": "Steps the first character one pixel a frame: increments its x at $1D18 unless bit 7 of $1D1A says it is walking the other way, and at $A0 (160) calls place_characters again to put it somewhere else. Called from the play loop at $8E96."
+  },
+  {
+   "address": 46503,
+   "type": "line",
+   "text": "The operand of the `lda` at `$B5A6`, which `character_a_step` patches with the frame number, and the rest of that step: the shift that writes it back into `$1D19`, and the walking-off-the-end branch at `$B5AE`, which counts `$1D18` down instead and turns the figure round at `$FF` (or calls `place_characters` when `$FB` is 7). The disassembler minted its symbol at the operand rather than at the routine."
   },
   {
    "address": 46548,
@@ -14751,6 +14781,11 @@
    "address": 47255,
    "type": "line",
    "text": "Not an entry: this byte falls inside start_shot's STA $1BD0,x, whose code begins at $B88F. The address type here is an artefact of the auto-analysis."
+  },
+  {
+   "address": 47372,
+   "type": "line",
+   "text": "The last byte of the table at `$B8F8` and the code that places the Hermit for a screen: `$B90D` takes the table's entry for the map row in X into `$1C8C`, shifts the row to a four-byte offset and copies four bytes from `$B8FC` into `$1C90`-`$1C93` - the two bound counters - then seeds `$1C8D`/`$1C8E` with them and sets `$1C8F` to `$80`, which is frame 0 facing one way."
   },
   {
    "address": 47415,
@@ -14836,6 +14871,11 @@
    "address": 48296,
    "type": "line",
    "text": "Builds the hedgehog's picture: the three video-matrix cells at $05E0 + ($A3 >> 2) into $A0/$A1, the same cells' bitmap bytes at $2F00 + 8 x ($A3 >> 2) into $9E/$9F, and a 16-byte frame from $7555 shifted (x and 3) times by $BD6B. With $D8 set it returns and leaves the paint to the caller; with $D8 clear it erases the last patch and falls through into $BD23 to paint the new one."
+  },
+  {
+   "address": 48354,
+   "type": "line",
+   "text": "The tail of the hedgehog's step: it finishes the loop that copies the sixteen bytes of a frame into `$1AC4`, clears the first eight bytes of the patch, takes `$A3` under its low two bits and calls `hedgehog_frame_shift` that many times, so the patch lands on the sub-cell the hedgehog is standing at. When `$D8` is zero it then hands over to `hedgehog_erase`."
   },
   {
    "address": 48393,
@@ -15126,6 +15166,16 @@
    "address": 52237,
    "type": "line",
    "text": "Walks the carried list at $1C84 and removes every entry that is not kind 4 - the flowers and any other carried thing, never the gold bag - shifting the rest down one place, and stops once it has taken six. The number it took is left in $F0, which witch_scene reads: none and the weapons and quiver go, one to six and $C0C3 turns the count into a tier of the eight words at $C0B3. Redraws the carried list and returns."
+  },
+  {
+   "address": 52296,
+   "type": "line",
+   "text": "Paints one picture of the status panel: `$02`/`$03` is set to `$3900` and the sixteen-byte pattern at `$CC94` is copied twenty times, the pointer stepped by sixteen each round with `$4036`, so a 16 by 20 block of the bitmap - the shape the panel's decorations are made of - is filled with it."
+  },
+  {
+   "address": 52329,
+   "type": "line",
+   "text": "Draws the energy bar: it takes `$F7` and writes the character `$A2` into screen memory from `$0720` once for each point of energy, stopping at `$27` cells or at the end of the row, and then fills the rest of the forty cells with zeros. A negative energy is set to zero first at `$CC8D` and the whole bar is then drawn empty."
   },
   {
    "address": 52388,

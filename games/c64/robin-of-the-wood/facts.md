@@ -1703,6 +1703,37 @@ not what a player is likely to meet:
   through `$A7D8`. No jump or call in the image names it, so this copy is
   never run.
 
+- **Where the row table comes from.** `$92F1` builds the twenty words at
+  `$126C`: the pointer starts at `$EB28`, is stored for each row, and
+  `list_next` is called sixteen times between one row and the next, once
+  past each column's list, so a row's pointer steps over all the lists it
+  holds. `$9222` then reads that table.
+- **What the attack is picked by.** `$9B23` sets `$AA`: with the bow held
+  and an arrow left it writes zero and takes an arrow off (redrawing the
+  count with `draw_arrow_count`), with the sword it writes 8, and with
+  neither it writes 4 - so `$AA` names the picture run the attack is drawn
+  from, and the unarmed swing is its own run.
+- **The attack's script is shifted, not rewritten.** `$9D88` translates the
+  eighty bytes at `$FD90` through the table at `$0300` and then copies
+  each row of the buffer down one through the patched store at `$9DA9`, so
+  a fresh row arrives at the top for the next step of the picture.
+- **The energy bar is a run of screen cells.** `$CC69` writes the
+  character `$A2` into screen memory from `$0720` once for every point of
+  energy in `$F7`, stops at `$27` cells, and fills the rest of the forty
+  with zeros; a negative energy is set to zero at `$CC8D` and the bar is
+  drawn empty. `$CC48` paints the panel block above it, copying the
+  sixteen-byte pattern at `$CC94` twenty times from `$3900`.
+- **The Hermit's placement.** `$B90D` takes the table entry at `$B8F8` for
+  the map row into `$1C8C`, copies four bytes from `$B8FC` into
+  `$1C90`-`$1C93` for the bounds, seeds `$1C8D`/`$1C8E` from them and sets
+  `$1C8F` to `$80`, which is frame 0 facing one way.
+- **The picture copier and the shot.** `copy_character_picture` at `$B44A`
+  copies 104 bytes into the window `($97)` after 24 zeros, steps the
+  pointer `$80` on to the next slot, and then reads the record at
+  `$1BA9`/`$1BAA` and jumps to `fire_shot_right` or `fire_shot_left` by its
+  direction bit - so a soldier placed on the screen takes his shot in the
+  same call.
+
 ## The game's own words
 
 The lettering is not a character set: each letter is a picture, and a row of

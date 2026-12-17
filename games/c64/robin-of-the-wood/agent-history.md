@@ -2240,3 +2240,34 @@ symbol, so there is no tail to fold into a described neighbour, and the
 work is one reading per run - the code between `$94CC` and `$C513` first,
 then about 250 small fragments, most of them an operand byte of an
 instruction that patches itself.
+
+## 17 December 2026, the code between $94CC and $C513
+
+92.4 % to 93.4 % (40,625 of 43,509, code 88.0 %, data 95.7 %, 2,884 bytes
+bare in about 270 runs) with ten comments, all of them routines the passes
+before had listed but not read.
+
+Two are the status panel's drawing: `$CC48` fills a 16 by 20 block from
+`$3900` with the pattern at `$CC94`, and `$CC69` draws the energy bar by
+writing the character `$A2` into screen memory from `$0720` once for each
+point of `$F7` and zeroing the rest of the row - so the bar is screen
+cells, not the bitmap.
+
+`copy_character_picture` at `$B44A` turned out to do more than its name:
+it copies the 104 bytes after the 24 zeros, steps the window pointer `$80`
+on, and then reads the soldier's record and jumps to `fire_shot_right` or
+`fire_shot_left`. A soldier placed on a screen takes his shot in the same
+call, which is why the pair is never seen without one.
+
+The rest: `$B5A7`, the operand `character_a_step` patches with the frame
+number and the walking-off-the-end branch beside it; `$B90C`, the four
+bytes `$B8FC` that seed the Hermit's bounds and frame; `$B34D`, the search
+over the twelve positions round Robin; `$BCE2`, the tail of the hedgehog's
+step; `$92F1`, which builds the row table at `$126C`; `$9B23`, which picks
+the attack by what is carried; and `$9D88`, which shifts the attack's
+script buffer down a row.
+
+One of those was not code at all in the usual sense: `$92F1` had been typed
+as data by the disassembler and is the routine that fills `$126C`, which is
+worth knowing because the row table's contents then need no separate
+explanation.
