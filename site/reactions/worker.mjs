@@ -1,7 +1,8 @@
 // Readers' reactions on gamesexplained.com: the count behind each button that closes a section of a
 // game's tabs. site/lib/reactions.js asks for a page's counts once (GET /counts?page=) and sends a
 // press as {page, key} (POST /react, as text/plain so that no preflight is needed). The build adds the
-// buttons when site/config.json's "reactions" holds this Worker's address.
+// buttons when site/config.json's "reactions" holds this Worker's address. GET /all returns every
+// nonzero count in one request, for looking at what readers have pressed across the site.
 //
 // A count is a number of readers: each reader adds at most one to each count in a day, however often
 // they press. Each page's counts live in a Durable Object of their own, named by the page's path,
@@ -12,12 +13,24 @@
 // reactions.json beside its tabs, and a page's object reads it again when a press names a section it
 // does not know, at most once a minute, so made-up keys cannot fill a page.
 //
+// The dump comes from one more Durable Object, Aggregate. A page's object stays the record for its
+// page; after a press that counts (or a repeat press by a reader already on the count), the Worker
+// tells Aggregate the count's new total. Counts never fall, so Aggregate keeps the largest total it
+// has seen for each count: a repeated or out-of-order telling cannot put a count back. If telling
+// Aggregate fails, the press still counts on its page, and a later press on the same count, or the
+// seed below, brings the dump back into line. POST /all/seed takes a list of pages and copies their
+// counts from their own objects into Aggregate, which is how counts from before Aggregate existed,
+// or any it missed, get in: kit/scripts/seed_reactions.py sends every page the site has. The seed
+// can only copy what a page's object already holds, so it cannot invent a count.
+//
 // wrangler.toml beside this file names the Worker and its storage; .github/workflows/reactions.yml
 // deploys it when this folder changes on main. kit/scripts/test_reactions_worker.js tests it.
 
 const PAGE = /^\/[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\.html$/;   // a game's tab
 const KEY = /^[A-Za-z0-9_.-]{1,80}:[a-z]{1,20}$/;   // a section's id, then the reaction (build.py REACTIONS)
 const MAX_BODY = 1024;
+const MAX_SEED_BODY = 16 * 1024;
+const MAX_SEED_PAGES = 40;   // one seed request reads this many page objects, inside the subrequest limit
 const REFRESH = 60 * 1000;   // the soonest a page's object reads the site's reactions.json again
 
 function reply(body, status, origin, extra = {}) {
@@ -33,6 +46,20 @@ function from_site(origin, env) {
 
 function page_of(env, page) {
   return env.PAGES.get(env.PAGES.idFromName(page));
+}
+
+function aggregate_of(env) {
+  return env.ALL.get(env.ALL.idFromName("all"));
+}
+
+// Tell Aggregate a count's new total. The page's object has already counted the press, so a failure
+// here must not fail the press: the dump catches up on a later press on this count, or on a seed.
+async function tell_aggregate(env, page, key, count) {
+  try {
+    await aggregate_of(env).fetch("https://all/set", { method: "POST", body: JSON.stringify({ page, key, count }) });
+  } catch (e) {
+    console.error("reactions: telling the aggregate failed", page, key, e && e.message);
+  }
 }
 
 export default {
@@ -53,6 +80,29 @@ export default {
       const res = await page_of(env, page).fetch("https://page/counts", { method: "POST", body: JSON.stringify({ who: site ? who : null }) });
       return reply(await res.json(), 200, "*");
     }
+    if (url.pathname === "/all" && request.method === "GET") {   // public: the same counts /counts shows, all at once
+      const res = await aggregate_of(env).fetch("https://all/dump");
+      return reply(await res.json(), 200, "*");
+    }
+    if (url.pathname === "/all/seed" && request.method === "POST") {
+      if (Number(request.headers.get("Content-Length") || 0) > MAX_SEED_BODY) return reply({ error: "too long" }, 413, "*");
+      let seed = null;
+      try { seed = JSON.parse((await request.text()).slice(0, MAX_SEED_BODY)); } catch (e) { seed = null; }
+      const pages = seed && seed.pages;
+      if (!Array.isArray(pages) || pages.length > MAX_SEED_PAGES || pages.some(p => typeof p !== "string" || !PAGE.test(p))) {
+        return reply({ error: `a seed is {pages: [a game's tab, ...]}, at most ${MAX_SEED_PAGES} pages` }, 400, "*");
+      }
+      const entries = [];
+      for (const page of [...new Set(pages)]) {
+        const res = await page_of(env, page).fetch("https://page/counts", { method: "POST", body: JSON.stringify({ who: null }) });
+        const { counts } = await res.json();
+        for (const [key, count] of Object.entries(counts || {})) {
+          if (KEY.test(key) && Number.isInteger(count) && count > 0) entries.push({ page, key, count });
+        }
+      }
+      const res = await aggregate_of(env).fetch("https://all/seed", { method: "POST", body: JSON.stringify({ entries }) });
+      return reply(await res.json(), 200, "*");
+    }
     if (url.pathname === "/react" && request.method === "POST") {
       if (!site) return reply({ error: "presses come from the site's own pages" }, 403, "");
       if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY) return reply({ error: "too long" }, 413, origin);
@@ -63,7 +113,10 @@ export default {
         return reply({ error: "a press is {page, key}" }, 400, origin);
       }
       const res = await page_of(env, page).fetch("https://page/add", { method: "POST", body: JSON.stringify({ page, key, who }) });
-      return reply(await res.json(), 200, origin);
+      const body = await res.json();
+      // a reader already on the count tells Aggregate too, so a missed telling heals on their next press
+      if (body.mine && Number.isInteger(body.count) && body.count > 0) await tell_aggregate(env, page, key, body.count);
+      return reply(body, 200, origin);
     }
     return reply({ error: "not found" }, 404, "*");
   },
@@ -76,6 +129,59 @@ async function digest(text) {
 
 function random_hex(n) {
   return Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Every page's counts in one object, for GET /all. Storage keys: "c:<page>\t<key>" a count's total,
+// as its page's object last told it. Totals only ever rise, so a telling sets the larger of the old
+// total and the new one; tellings are taken one at a time (serial) so two at once cannot read the
+// same old total and write back the smaller. Nothing here names a reader.
+export class Aggregate {
+  constructor(state, env) {
+    this.storage = state.storage;
+    this.queue = Promise.resolve();
+  }
+
+  serial(job) {
+    const run = this.queue.then(job, job);
+    this.queue = run.catch(() => {});
+    return run;
+  }
+
+  async fetch(request) {
+    const path = new URL(request.url).pathname;
+    if (path === "/dump") return Response.json(await this.dump());
+    if (path === "/set" || path === "/seed") {
+      const body = await request.json();
+      const entries = path === "/set" ? [body] : body.entries;
+      return Response.json(await this.serial(() => this.take(entries || [])));
+    }
+    return new Response(null, { status: 404 });
+  }
+
+  async take(entries) {
+    let kept = 0;
+    for (const { page, key, count } of entries) {
+      if (!PAGE.test(page || "") || !KEY.test(key || "") || !Number.isInteger(count) || count <= 0) continue;
+      const at = "c:" + page + "\t" + key;
+      if (count > ((await this.storage.get(at)) || 0)) await this.storage.put(at, count);
+      kept++;
+    }
+    return { entries: kept };
+  }
+
+  async dump() {
+    const counts = {};
+    const reactions = {};
+    let total = 0;
+    for (const [at, count] of await this.storage.list({ prefix: "c:" })) {
+      const [page, key] = at.slice(2).split("\t");
+      (counts[page] ||= {})[key] = count;
+      const reaction = key.slice(key.lastIndexOf(":") + 1);
+      reactions[reaction] = (reactions[reaction] || 0) + count;
+      total += count;
+    }
+    return { total, reactions, pages: Object.keys(counts).length, counts };
+  }
 }
 
 // One page's counts. Storage keys: "c:<key>" a count, "known" the keys the page has and when they were

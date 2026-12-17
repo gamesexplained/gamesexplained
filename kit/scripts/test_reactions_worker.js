@@ -6,7 +6,9 @@
 // on, and other sites do not; a press from elsewhere, one that is not {page, key}, or one naming a
 // section the page does not have counts nothing, so made-up keys cannot fill a page; a section the
 // site gains later counts once its reactions.json says so; a new day lets a reader count again and
-// drops the old day's readers; and nothing stored holds the reader's address.
+// drops the old day's readers; the aggregate dump holds every page's totals in one answer, catches
+// up after a failed telling, and takes a seed copied from the pages' own objects; and nothing
+// stored holds the reader's address.
 'use strict';
 const assert = require('assert');
 const path = require('path');
@@ -68,6 +70,8 @@ class Storage {
   };
 
   const objects = new Map();
+  const aggregate = new W.Aggregate({ storage: new Storage() }, {});
+  let aggregate_down = false;
   let clock = new Date('2026-12-01T10:00:00Z');
   const env = {
     ORIGINS: SITE + ',https://www.gamesexplained.com',
@@ -83,6 +87,13 @@ class Storage {
         const o = objects.get(id);
         return { fetch: (u, init) => o.fetch(new Request(u, init)) };
       },
+    },
+    ALL: {
+      idFromName: name => name,
+      get: () => ({ fetch: (u, init) => {
+        if (aggregate_down) throw new Error('aggregate down');
+        return aggregate.fetch(new Request(u, init));
+      } }),
     },
   };
   const api = 'https://reactions.example.workers.dev';
@@ -100,6 +111,15 @@ class Storage {
       body: typeof body === 'string' ? body : JSON.stringify(body) }), env);
     return { status: r.status, cors: r.headers.get('Access-Control-Allow-Origin'), body: await r.json() };
   }
+  async function dump() {
+    const r = await W.default.fetch(new Request(`${api}/all`), env);
+    return { status: r.status, cors: r.headers.get('Access-Control-Allow-Origin'), body: await r.json() };
+  }
+  async function seed(pages) {
+    const r = await W.default.fetch(new Request(`${api}/all/seed`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pages }) }), env);
+    return { status: r.status, body: await r.json() };
+  }
 
   // a page nobody has pressed on has no counts, and anyone may read them
   let c = await counts();
@@ -109,6 +129,7 @@ class Storage {
   assert.deepStrictEqual((await counts(PAGE, { origin: SITE })).body, { counts: {}, mine: [] });
   assert.strictEqual((await counts('/c64/wizball/../index.html')).status, 400, 'only a game\'s tabs have counts');
   assert.strictEqual((await counts('/c64/wizball/index.html')).status, 200, 'How it works has counts too');
+  assert.deepStrictEqual((await dump()).body, { total: 0, reactions: {}, pages: 0, counts: {} }, 'the dump starts empty');
 
   // a press from the site adds one reader, and the page's counts show it
   let p = await press({ page: PAGE, key: 'clock:new' });
@@ -133,6 +154,28 @@ class Storage {
   // the same reader on another game is a reader there too
   assert.deepStrictEqual((await press({ page: '/c64/paradroid/discoveries.html', key: 'x:new' })).body, { count: 1, mine: true });
 
+  // the dump holds every page's totals in one answer, and anyone may read it
+  let dumped = await dump();
+  assert.strictEqual(dumped.status, 200);
+  assert.strictEqual(dumped.cors, '*');
+  assert.deepStrictEqual(dumped.body, { total: 5, reactions: { new: 4, wow: 1 }, pages: 2, counts: {
+    '/c64/paradroid/discoveries.html': { 'x:new': 1 },
+    '/c64/wizball/discoveries.html': { 'clock:new': 2, 'clock:wow': 1, 'remember:new': 1 },
+  } });
+
+  // a press still counts on its page when the aggregate cannot be told, and the reader's next
+  // press on that count brings the dump back into line
+  aggregate_down = true;
+  const quiet = console.error;
+  console.error = () => {};
+  try {
+    assert.deepStrictEqual((await press({ page: PAGE, key: 'remember:new' }, { ip: B })).body, { count: 2, mine: true });
+  } finally { console.error = quiet; }
+  aggregate_down = false;
+  assert.strictEqual((await dump()).body.counts[PAGE]['remember:new'], 1, 'the dump missed the telling');
+  assert.deepStrictEqual((await press({ page: PAGE, key: 'remember:new' }, { ip: B })).body, { count: 2, mine: true });
+  assert.strictEqual((await dump()).body.counts[PAGE]['remember:new'], 2, 'the repeat press healed the dump');
+
   // presses that arrive at once: one reader's are still one, and many readers' are each counted
   const burst = (key, ip) => Promise.all(Array.from({ length: 20 }, (_, i) => press({ page: PAGE, key }, { ip: ip || `192.0.2.${i + 1}` })));
   let all = await burst('remember:wow', A);
@@ -144,7 +187,7 @@ class Storage {
 
   // the site's pages learn which counts this reader is on; another site, or no Origin, does not
   assert.deepStrictEqual((await counts(PAGE, { origin: SITE })).body.mine.sort(), ['clock:new', 'clock:wow', 'remember:new', 'remember:wow']);
-  assert.deepStrictEqual((await counts(PAGE, { origin: SITE, ip: B })).body.mine, ['clock:new']);
+  assert.deepStrictEqual((await counts(PAGE, { origin: SITE, ip: B })).body.mine.sort(), ['clock:new', 'remember:new']);
   assert.ok(!('mine' in (await counts(PAGE, { origin: 'https://example.com' })).body), 'another site learns nothing of the reader');
   assert.ok(!('mine' in (await counts()).body), 'a request with no Origin learns nothing of the reader');
 
@@ -192,8 +235,16 @@ class Storage {
   // a game with no reactions.json takes no presses
   assert.deepStrictEqual((await press({ page: '/c64/uridium/discoveries.html', key: 'x:new' })).body, { count: 0, mine: false });
 
+  // a seed copies a page's counts from its own object, for counts the aggregate never heard of;
+  // it takes only a game's tabs, and only so many pages at once
+  objects.get('/c64/uridium/discoveries.html').storage.m.set('c:x:new', 5);
+  assert.deepStrictEqual((await seed(['/c64/uridium/discoveries.html'])).body, { entries: 1 });
+  assert.strictEqual((await dump()).body.counts['/c64/uridium/discoveries.html']['x:new'], 5);
+  assert.strictEqual((await seed(['/c64/uridium/'])).status, 400, 'a seed names tabs');
+  assert.strictEqual((await seed(Array.from({ length: 41 }, () => PAGE))).status, 400, 'a seed is bounded');
+
   // nothing stored names the reader
-  const stored = JSON.stringify([...objects.values()].flatMap(o => [...o.storage.m]));
+  const stored = JSON.stringify([...objects.values(), aggregate].flatMap(o => [...o.storage.m]));
   assert.ok(!stored.includes(A) && !stored.includes(B), 'no address is stored');
 
   // a new day: the reader counts again, and only today's readers are kept
@@ -206,11 +257,19 @@ class Storage {
   assert.deepStrictEqual((await press({ page: PAGE, key: 'clock:new' })).body, { count: 4, mine: true });
   assert.strictEqual(readers().length, 1, "only today's readers are kept");
 
+  // after all of that, the dump is the pages' counts added up
+  assert.deepStrictEqual((await dump()).body, { total: 37, reactions: { new: 14, wow: 23 }, pages: 3, counts: {
+    '/c64/paradroid/discoveries.html': { 'x:new': 1 },
+    '/c64/uridium/discoveries.html': { 'x:new': 5 },
+    '/c64/wizball/discoveries.html': { 'clock:new': 4, 'clock:wow': 2, 'late:new': 1, 'later:new': 1,
+      'remember:new': 2, 'remember:wow': 21 },
+  } });
+
   // the preflight a browser may send, and an address the Worker does not serve
   const pre = await W.default.fetch(new Request(`${api}/react`, { method: 'OPTIONS', headers: { Origin: SITE } }), env);
   assert.strictEqual(pre.status, 204);
   assert.strictEqual(pre.headers.get('Access-Control-Allow-Origin'), SITE);
   assert.strictEqual((await W.default.fetch(new Request(`${api}/`), env)).status, 404);
 
-  console.log('OK - reactions Worker: counts each reader once a day, also at once, takes only the sections a page has, keeps no address');
+  console.log('OK - reactions Worker: counts each reader once a day, also at once, takes only the sections a page has, dumps every total at once, keeps no address');
 })().catch(e => { console.error('FAIL:', e && e.stack || e); process.exit(1); });
