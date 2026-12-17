@@ -236,10 +236,24 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 94.6 %: 41,166 of
-  43,509 bytes explained, code 11,937 of 13,287 (89.8 %) and data 29,229 of
-  30,222 (96.7 %), with 2,343 bytes bare in 239 runs, an average of ten
-  bytes a run. The pass after the 93.4 % one worked from a helper that
+- **Coverage at 100 %.** On 17 December 2026 it is 95.5 %: 41,541 of
+  43,509 bytes explained, code 12,253 of 13,287 (92.2 %) and data 29,288 of
+  30,222 (96.9 %), with 1,968 bytes bare in 226 runs, an average of nine
+  bytes a run. The pass after the 94.6 % one took the operand bytes first,
+  because most of what the helper put at the top of the list was code the
+  routines write into themselves: the fallen character's number at `$B408`,
+  the two shot numbers at `$B7B2` and `$B80A`, the picture's low byte at
+  `$B53D`, the mirrored column of the screen wipe at `$AA7D`, the witch's
+  place in her sprite tables at `$C087` and the big-item pair at `$C5CF`.
+  Beside them it named the twenty-six screens `random_spot` refuses at
+  `$9428`, the fill of the hedgehog's cell table at `$439B`, the mark's two
+  drawing halves at `$94EC` and `$951A`, the walk-picture picker at `$99E8`
+  and the blit's two waits at `$BEF3`. What is left at the top of the list
+  is the `unread_code_b` runs at `$97A0` and `$97C0`, the
+  `character_a_draw` and `character_a_step` tails at `$B53D` and `$B58E`,
+  the picture bank at `$B0C3`, `$BBBB` and `$7575`, the panel's row copies
+  at `$9548` and `$AA7D`, and the music's note block at `$A12D`. The pass
+  after the 93.4 % one worked from a helper that
   printed, for every run, the symbol at its address, the bytes, the
   commented routine round it and every absolute reference to it, and took
   the picture decoder at `$9597`, the release's screen build at `$4229`,

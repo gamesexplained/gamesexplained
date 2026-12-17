@@ -2301,3 +2301,25 @@ the warp's destination choice; and `$9B62`, the start of an attack.
 The random-generator finding is the one with consequences beyond coverage:
 the game's numbers depend on the picture in memory, so a plan drawn from a
 snapshot with different pictures in `$799F` would not match another run's.
+
+**17 December 2026, a pass over the operand bytes.** The helper listed
+thirteen runs, and seven of them turned out to be bytes the routine above
+writes into its own code rather than instructions: `$B408` (the fallen
+character's number, stored there by `$B3F9`), `$B7B2` and `$B80A` (the two
+shot numbers, `$B79A` and `$B7F2`), `$B53D` (the low byte of the picture
+address, `$B529`), `$AA7D` (the column the screen wipe mirrors, `$AA76`),
+`$C087` (how far the witch's sprite build has got, `$C067`) and `$C5CF`
+(which pair of blocks the big-item copy moves, `$C5B4`). Each reads as
+nonsense under a disassembler, which is what made them look hard; the way
+to find one is to search for a store to the byte's own address rather than
+for code that reads across it. `facts.md` carries the table.
+
+The other six were ordinary: the twenty-six screens `random_spot` leaves
+alone at `$9428`, the fill of the hedgehog's cell table at `$439B`, the
+mark's two halves at `$94EC` and `$951A`, the walk-picture picker at
+`$99E8` and the pair of waits `bitmap_blit` spends between quarters of the
+picture at `$BEF3`. Thirteen comments, 94.6 % to 95.5 % (41,541 of 43,509,
+code 92.2 %, data 96.9 %), 1,968 bytes bare in 226 runs. The next list is
+headed by the two `unread_code_b` tables at `$97A0` and `$97C0`, which need
+reading as their own thing rather than as fragments of the routine round
+them.

@@ -2488,7 +2488,7 @@ What the readers say, stretch by stretch:
 
 Not measured. This is a Bronze run: no sample of the listing's comments
 was checked by a second model (`60-verify`), so nothing is claimed about
-the comments' accuracy. The listing carries 551 comments, all
+the comments' accuracy. The listing carries 688 comments, all
 written by this run.
 
 ## Live tests
@@ -2510,3 +2510,25 @@ written by this run.
 | The panel's two counters are `$3E` and `$3F` | `work/area_panel.py`: 16 bits of `$1C70` poked in and `$D6` to 2, the energy and the lives poked down until the run ended, screenshot `work/shots/area-panel.png` | `$3E` 10, `$3F` 6, and the panel drew `area covered 10` and `overall 06` beside `magic arrows 2` |
 | The win needs three arrows and one cell | `work/win_condition.py`: `$D6`, `$88` and `$87` poked to each of nine combinations from `work/play-safe.vsf`, a checkpoint armed on every store to `$D4` | 0, 1 and 2 arrows on the cell wrote nothing to `$D4`, so the loop ran on with nothing drawn, said or taken; 3 arrows on it wrote `$FF` at `$8F44` and stopped at `$8F46`; one column short, one row short and three arrows at the start of the wood wrote nothing |
 | A win on the last life still wins | `work/win_condition.py`, its last two scenarios: energy `$F7` at 0 and `$5D` at 1, then `$5D` at 2, three arrows on the cell | both won. On the last life the first store to `$D4` in the pass is `lose_life`'s 0 at `$9FA7`, and the win test's `$FF` at `$8F44` follows it before the loop reads `$D3` |
+
+## Operands the routines write into themselves
+
+Seven of the bytes the ledger counted on 17 December 2026 are not
+instructions: they are the immediate or address operand of an instruction
+the routine above overwrites, and reading them as code gives nonsense
+(`tya`, `and ($97),y`, `brk`). Each is set from the number being drawn:
+
+| Byte | Written by | Sets |
+|---|---|---|
+| `$B408` | `$B3F9` | which `ldx` the drawing below works from: the fallen character's own entry |
+| `$B7B2` | `$B79A` | the row a shot flying left starts on, read from `$D9E0` |
+| `$B80A` | `$B7F2` | the same for a shot flying right |
+| `$B53D` | `$B529` | the low byte of the picture address the walk table chose |
+| `$AA7D` | `$AA76` | the column the screen wipe mirrors to the other side |
+| `$C087` | `$C067` | how far the witch's nine-round sprite build has got |
+| `$C5CF` | `$C5B4` | which pair of blocks the big-item copy moves |
+
+Two more, `$C085` and `$C5EF`, are written the same way and were already
+commented. A search for code that reads such a byte finds nothing, because
+the reader is the instruction the byte sits inside; the reference to look
+for is a store to the byte's own address.

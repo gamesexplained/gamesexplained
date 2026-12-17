@@ -12888,6 +12888,11 @@
    "text": "Clears three blocks to zero: 1,440 bytes at `$1394` - the buffer of letter numbers the panel's lettering is drawn from at `$AE37` and `$A86C` - then 720 bytes at `$0400` and 720 at `$D800`, ten rounds of 144 and ten of 72 stepped on by the pointer helpers at `$4060` and `$406E`. `$9203` calls it, and its seventy-seven bytes end at `$437E`."
   },
   {
+   "address": 17307,
+   "type": "line",
+   "text": "Fills eighty bytes at `$1AF4` - the table that holds the cell number of the hedgehog's patch - with `$40` and `$30` alternately, stepping its own store operand by eight each round and stopping at Y of `$50`. It is part of the release's screen build and `$8D40` calls it."
+  },
+  {
    "address": 17340,
    "type": "line",
    "text": "85 words, one per picture block at $4466-$682C: $8FC7 reads the one the screen's list names and draws it, and bit 7 of a block's number asks for the mirrored copy ($9011-$902D)"
@@ -14073,6 +14078,11 @@
    "text": "Sets $24/$25 from the map row $88 and column $87, then takes one of four entries from the tables at $93A7 and $93AF with random & 3 and writes the four words into the operands at $937E to $9384. It is the chooser that decides what the screen puts down: the values it patches are the ones the code from $9370 onward copies."
   },
   {
+   "address": 37928,
+   "type": "line",
+   "text": "The twenty-six screens `random_spot` will not use: it builds a value from the map row `$88` and the column `$87` (the row shifted up four places and the column ORed in) and compares it with each entry here, leaving the spot alone when one matches. Row `$13` is not in the list because the routine tests it separately."
+  },
+  {
    "address": 37954,
    "type": "line",
    "text": "Builds a screen number from the row times sixteen plus the column, row $13 excepted, and searches the twenty-six entries at $9428 for it: the carry comes back set when the screen is in the table."
@@ -14091,6 +14101,16 @@
    "address": 38034,
    "type": "line",
    "text": "Draws the seller, the face in the tree the contributor identifies as the Ent, and only on the screen in $20 and $21, which is the one where $CCA4, $CCF2 and $CDF8 spend three bags of gold. The script is the nine bytes at $9386. Because the four picture blocks take their colours from the cells of the screen being drawn, the same figure is green on one screen and brown on another."
+  },
+  {
+   "address": 38124,
+   "type": "line",
+   "text": "The first half of the mark's drawing: it takes the two cells the mark covers, writes the letter number it built into the panel's buffer at `$1394,y`, and then the attribute bytes beside it at `$1484,y` and `$1664,y` - the three buffers the panel's lettering is drawn out of. `$94DA` is the reference that steps it."
+  },
+  {
+   "address": 38170,
+   "type": "line",
+   "text": "The second half of the mark's drawing: it ORs `$BB` into the value it built and stores it at `$1484,y`, then takes the low nibble of `$1754,y` and writes the colour back, which is how the mark's two cells get their letter and their colour. `$9508` is the reference that steps it."
   },
   {
    "address": 38241,
@@ -14166,6 +14186,11 @@
    "address": 39319,
    "type": "line",
    "text": "Not an entry: the second byte of the `lda $8D` at `$9996`, inside `read_cells_at_feet`."
+  },
+  {
+   "address": 39400,
+   "type": "line",
+   "text": "Picks Robin's walk picture: the kind `$93` indexes the bases at `$97EF`, the frame `$92` is added, the sum is doubled and the address is read from the bank at `$799F` - then patched into the copy at `$9A02`/`$9A03` so `$99F3` can move the 96 bytes to `$0820`."
   },
   {
    "address": 39437,
@@ -14523,6 +14548,11 @@
    "text": "Wipes the display in from both edges: a counter from $FF to $13, so twenty passes, and each pass copies column n and column $27-n through column_copy, writes $80 to $5A for the sound and waits for the interrupt to clear $FA. Called from $8E75 when a screen is drawn."
   },
   {
+   "address": 43645,
+   "type": "line",
+   "text": "A value written into the code: `$AA76` stores the column the wipe has just copied over the immediate of the `sbc` at `$AA7C`, so `$27` minus the column gives the same column from the other side of the screen, and both are wiped together."
+  },
+  {
    "address": 43679,
    "type": "line",
    "text": "Copies one column of 18 cells: the eight bytes at $AA97 load $02-$09, and each row copies one byte from ($02) to ($04) and one from ($06) to ($08), adding $28 (40, a screen row) to all four pointers between rows. Called by screen_wipe with the column in Y."
@@ -14723,6 +14753,11 @@
    "text": "Draws one character: the next picture of the fall while its death counter runs, otherwise the walking frame its kind chooses."
   },
   {
+   "address": 46088,
+   "type": "line",
+   "text": "A value written into the code, not an instruction of its own: `$B3F9` stores the number of the character that has just fallen over the immediate of the `ldx` at `$B407`, so the drawing below works on that character's own entry in the tables at `$1BA9` and `$1D0B`."
+  },
+  {
    "address": 46118,
    "type": "line",
    "text": "Picks the character's picture by the top nibble of $1BAA through the word table at $69BD and patches the source of the copy that follows."
@@ -14751,6 +14786,11 @@
    "address": 46308,
    "type": "line",
    "text": "Draws the first character, and only on Robin's own row and column - $1D17 against $88, $1D19's low nibble against $87, else on to character_b_draw at $B704. It fills the object record at $B0AB with kind 2, the x from $1D18 and $78 for y, copies 104 bytes of the picture that $69E5 names into a 128-byte buffer whose first 24 bytes it zeroes, mirrors them through character_mirror when the direction asks, and moves the buffer pointer on by $80 for the second figure."
+  },
+  {
+   "address": 46397,
+   "type": "line",
+   "text": "The low byte of the picture's address, written into the code by `$B529`: the `lda` at `$B53B` reads from the picture the walk table picked, and this copy of the byte is what it reads."
   },
   {
    "address": 46433,
@@ -14793,9 +14833,19 @@
    "text": "Starts a shot for a character walking left. Nothing happens while its record already holds one in flight, or while the gate at $4003 does not fall on this frame; then the cell pointer is set to $2F00 and the column."
   },
   {
+   "address": 47026,
+   "type": "line",
+   "text": "A value written into the code: `$B79A` stores the new shot's number over the immediate of the `ldy` at `$B7B1`, so the row the shot starts on is taken from `$D9E0` by the shot's own number rather than by a fixed row."
+  },
+  {
    "address": 47053,
    "type": "line",
    "text": "The same for a character walking right, from the other side of its cell."
+  },
+  {
+   "address": 47114,
+   "type": "line",
+   "text": "The right-hand shot's copy of the same trick: `$B7F2` stores the shot's number over the immediate of the `ldy` here, and the row from `$D9E0` is read by it, which is how a shot fired to the right starts at the right height."
   },
   {
    "address": 47141,
@@ -14963,6 +15013,11 @@
    "text": "Copies 128 bytes from ($04) to $1000, calls $C23E, then blits four rows of 32 bytes into the bitmap at ($02), stepping the source with $4044. This is what the five 128-byte frames at $75C7 are drawn by."
   },
   {
+   "address": 48883,
+   "type": "line",
+   "text": "The end of the blit's four rounds: once X reaches four the routine returns, and until then it spends `$28` frames in each of `$4036` and `$4044` before writing the next quarter, the pair of waits that spread the picture over the screen."
+  },
+  {
    "address": 48911,
    "type": "line",
    "text": "Steps the animation of the thing that walks the picture itself - the arrow bundle or the figure on a covered screen. `$DA` says whether anything is being animated at all and `$DB` which of the five 128-byte frames it is on; when the pacing counter `$A5` runs out, the frame goes up one, the frame's address comes from the table at `$75BD`, the destination from the pointer at `$FD22`, and `bitmap_blit` paints it. A frame number of 4 hands over to `character_facing` at `$B6C9`."
@@ -15001,6 +15056,11 @@
    "address": 49237,
    "type": "line",
    "text": "The Witch's visit, called every frame from $8EB4 and returning at once unless $DD is set - which only the screen draw at $9319 sets, and only on the screen arm_witch_screen picked. While $DC counts down from $20 it rebuilds the figure from the three byte tables at $7847, $784F and $7857, indexed through the 31 bytes at $C01B, into the 96 bytes at $FD28 and draws it; at zero it hands to the tier the number of things she took decides, and every path ends by arming her next screen."
+  },
+  {
+   "address": 49287,
+   "type": "line",
+   "text": "An operand the witch's loop writes into itself: `$C067` stores a value here over the immediate of the `ldy` at `$C086`, which is how each of the nine rounds of the sprite build picks up where the one before left off."
   },
   {
    "address": 49317,
@@ -15146,6 +15206,11 @@
    "address": 50533,
    "type": "line",
    "text": "Draws the big items lying on this screen: 32 spots with a kind each in $1CA8, the map column at $C4B3, the map row at $C4D3 and the cell at $C4F3. For each spot on this screen with a non-zero kind it copies a 24-byte picture, three bytes a row, into the two cells from the word tables at $C47F and $C47B, writes three colour cells from the shadow planes $D9E0 and $05E0, and keeps the kind in $40, the spot in $41 and the x window in $42/$43. Its only caller is $9319."
+  },
+  {
+   "address": 50639,
+   "type": "line",
+   "text": "An operand patched by `$C5B4`, which stores an item's number here over the immediate of the `lda` at `$C5CE`; the byte is doubled twice and stored over the operand at `$C5EF`, the two patches that choose which pair of blocks the copy below moves."
   },
   {
    "address": 50683,
