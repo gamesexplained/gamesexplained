@@ -342,6 +342,14 @@ hand-over image. Indexed accesses with a base outside a chip
 - `STX $150C` at `$FCF6` (patched to `$1515` at `$FD50`/`$FD6F`) writes
   into unused code; purpose unknown.
 - The ending's dissolve walks 61 character codes over 60 saved (`$970B`).
+- The ending's last page is meant to stay 250 ticks (`$96A2`), but
+  `frame_ticks` (`$0200`) is not cleared before that wait, as it is before
+  every other timed wait (`$9704`, `$9BC8`, `$B9A4`, `$B9B2`, `$F06C`), and
+  `title_wait_loop` never takes a tick off. The page stays 250 frames less
+  the frames the title picture was up, counted modulo 256: measured on the
+  page machine (`kit/c64/machine.js`, 17 December 2026) as 229, 149, 49, 9
+  and 2 frames for fire after 20, 100, 200, 240 and 250 frames, and 245 and
+  105 frames for 260 and 400.
 
 ## Live tests
 

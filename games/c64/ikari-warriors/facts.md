@@ -95,8 +95,8 @@ reads the map objects and the ground pattern under the I/O chips lowers
   reaches them, objects started at columns (118 objects, some built from
   others with a repeat count), the ground laid under them from a 64-row
   pattern, guns, breakable scenery, helicopters and the soldiers' fire
-  rate. The route is 1,891 rows long: row 1,878 starts the ending's
-  figures (`ending_setup`) and row 1,890 ends the game
+  rate. The route is 1,891 rows long: row 1,878 puts up the ending's
+  figure (`ending_setup`) and row 1,890 ends the game
   (`route_finished`). *Live*: the 49 rows the game had drawn in
   `play-area1.vsf` match a Python port of `draw_map_row` exactly,
   characters and colours, row for row.
@@ -213,5 +213,16 @@ reads the map objects and the ground pattern under the I/O chips lowers
   each threshold.
 - Ending: map script pointer set to `$97EF` in `play-area1.vsf`, joystick
   up; `ending_text` shown, score 100,000, `zpa_AD` set.
+- The walk to the ending (page machine, 17 December 2026): a one-player
+  game from `title_loop`, the map script run through its first 1,805 rows
+  by `draw_map_row` before the intro's last `draw_rows`, the scroll
+  position moved on 8 a row, the passed entries of `route_list` and
+  `tank_list` skipped, then the stick held up with fire. The road's last
+  stretch is grey ground and a red carpet between buildings (background
+  colour 12, set by the script at row 1,516). `ending_setup` ran 334
+  frames after play began and `route_finished` 96 frames later. The
+  figure is one soldier drawn with eight sprites, two across and four
+  down, and five of them change shape every 8 frames. With fire still
+  held, `game_over` began about 500 frames after `route_finished`.
 - Power-up slips: `player_shot` and `throw_grenade` on the simulator with
   each player's power-up set in turn.
