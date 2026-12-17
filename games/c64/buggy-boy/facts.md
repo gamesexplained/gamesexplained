@@ -50,7 +50,9 @@ RTI (`$0932`), so RESTORE does nothing. Video bank `$4000` throughout.
   road, the hills and the structures as fast as it can.
 - The clock (`count_down_clock`, `$9BF7`) takes one from TIME every 36 to
   56 frames, by course and leg (`clock_rates`, `$ECB0`): one unit of TIME
-  is shorter than a second on every course. Offroad's is 48 frames.
+  lasts 0.72 to 1.12 seconds, under a second on every leg but North's and
+  West's first (52 and 56 frames) and West's second (50). Offroad's is
+  48 frames.
 - The engine steps the speed every 1, 2 or 4 frames by gear and speed
   (`speed_and_gears`, `$B4A2`).
 
@@ -59,9 +61,10 @@ RTI (`$0932`), so RESTORE does nothing. Video bank `$4000` throughout.
 Port 2 only (`$DC90`, a mirror of `$DC00`, is read for the stick). Up
 raises the target speed, down lowers it, left and right steer, fire
 changes gear (`change_gear`, `$B586`). The keyboard is read once a
-frame with every row selected (`$11C5`): a key in column 1 (RETURN among
-them) abandons the game; a key in column 7 (RUN/STOP, SPACE and others)
-pauses, and a second press after a release resumes.
+frame with every row selected (`$11C5`): a key on keyboard line PB1 (RETURN, W, R, Y, I, P, * or the
+left arrow) abandons the game; a key on line PB7 (RUN/STOP, /, comma, N,
+V, X, left SHIFT or cursor down) pauses, and a second press after a
+release resumes.
 
 ## Graphics
 
@@ -73,9 +76,13 @@ pauses, and a second press after a release resumes.
   from straight lines in perspective (`compute_road_lines`, `$3508`)
   plus a per-row bend offset (`$0490`). Only the edges are drawn; each
   pass rubs out last pass's strips first.
-- The rushing grass is not drawn: 13 raster splits change the
-  background colour (`irq_ground_stripes`, `$10E3`), and the set of
-  lines moves through five sets (`band_line_sets`, `$ECC9`).
+- The rushing kerb stripes are not drawn: the kerbs are in the
+  bitmap's background colour, 13 raster splits change that colour
+  between the course's two kerb colours (`irq_ground_stripes`, `$10E3`;
+  `kerb_colour_1`/`kerb_colour_2`, `$F01E`/`$F023`: red or orange, and
+  white), and the set of lines moves through five sets
+  (`band_line_sets`, `$ECC9`). The grass is its own colour (`$F019`) and
+  does not change. Each colour swap also adds ten points (`$119C`).
 - Every object on the road is a sprite; it grows by stepping through
   larger shapes as it nears (`$1905` and the other update routines), and
   the perspective table (`$913C`) gives its line. The upper part of the
@@ -152,7 +159,15 @@ over the mark; an audit of every comment is recommended.
   detached, the game went through course selection and raced East: the
   game is one load.
 - *live*: up on the stick from the start line gave 51 km/h after 4
-  seconds and 135 km/h after 8 seconds in LO.
+  seconds and 135 km/h after 8 seconds. Those figures match HI from a
+  standstill (every fourth frame below 90, then every frame), not LO:
+  the buggy starts a race in HI.
 - *live* (17 December 2026): from `work/play-offroad.vsf`, 480 frames took
   TIME from 37 to 27 on Offroad's first leg: 48 frames a unit, as
   `clock_rates` (`$ECB0`) says.
+- *live* (17 December 2026): from `work/play-offroad.vsf`, RUN/STOP set
+  `pause_state` to 2 and the speed to 0, TIME stayed at 36 for 3 seconds,
+  and a second press resumed at speed 19 (the speed before the pause).
+  SPACE did nothing.
+- The bonus additions, on the kit's 6502 from the listing: `$F4C6` with
+  A=`$19` added 260 to a score of 0, with A=`$32` it added 510.

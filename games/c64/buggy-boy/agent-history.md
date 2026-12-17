@@ -37,3 +37,37 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 Annotations were written in batches as plain files (`work/ann/*.txt`) and
 sent with `r2000.py --apply`; the files are the quickest way to rebuild a
 session's comments if the project is lost.
+
+## Checking, pages and review
+
+- The sample check (seed 1217, 60 comments) ran on claude-opus-5-5: the
+  model first chosen for checking needed usage credits the account did
+  not have. 20 comments were wrong; all were corrected with the comments
+  that said the same thing (`facts.md`, "Error rate").
+- `$0720` was first described as a routine the game never calls. A
+  search for writes to `$0774` found `$F2AF`, which sets it at the end of
+  the fifth leg: it flashes GOAL! in large letters. It is drawn on How it
+  works, "finish".
+- The keyboard test was first written as "column 1 and 7, with SPACE".
+  Live, SPACE did nothing; RUN/STOP paused and RETURN ended the race.
+  The comments now name the keyboard's lines PB7 and PB1.
+- The bonus quirk (`$F4C6` adds A+1 tens) was found by the checker
+  running the routine on the kit's 6502 and confirmed with a second run.
+- A web search in the retrospective found that Mark Cooksey wrote the
+  ZX Spectrum version's music (Spectrum Computing) and that the High
+  Voltage SID Collection files the C64 tunes under Dave Thomas. The
+  Overview says so; who wrote the C64 music stays open.
+- The reader review (17 December 2026) found the How it works, Levels
+  and Graphics widgets empty on the built site: the pages never loaded
+  `c64.js`, `cpu6502.js` and `sid.js`, and `#bb-frame` was a `div`.
+  `pages-browser.js` now fails on any blank canvas.
+- The same review found that the 13 colour bands are the kerbs' stripes,
+  not the grass: the bytes read are red (2) and white (1), the grass is
+  `$F019`. Every page, comment and note said grass; all corrected. The
+  live speed test was first written as LO; its figures fit HI only.
+- Listing every writer of `score_tens_to_add` found a write in
+  `irq_ground_stripes` (`$119C`): ten points each time the stripes swap,
+  points for distance that no note had.
+- The reader (claude-opus-5-5) wrote `work/reports/reader-review.md`;
+  how each finding was settled is in `reader-review-settled.md` beside
+  it. Drawings it asked for that were left are listed in `TODO.md`.

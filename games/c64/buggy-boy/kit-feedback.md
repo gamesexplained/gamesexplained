@@ -7,35 +7,44 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `60-verify`: "Correct every comment the sample found wrong, and every other comment that says the same thing": after the 20 wrong comments I searched the listing for each wrong belief (effect numbers read as tune numbers, the sprite-byte row arithmetic, near and far swapped) and corrected about 30 more comments that repeated them.
+- `70-minisite`: "Find out from the code whether the game can be finished, since a test": I traced the fifth leg's checkpoint to the routine that flashes GOAL! and drew the message on How it works, where it had been listed as code nothing reaches.
+- `80-retro`: "first search the web for each question you would leave them": one search showed that Mark Cooksey's music credit belongs to the ZX Spectrum version, which settled half of the credits question before it reached the contributor.
+- `tool-vice-mcp`: "`dump` leaves it out unless given `--under-rom`": the game runs code under the KERNAL, and the code map would have typed it as data without the option.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None. The run met no failure that a script or skill on this branch should
+catch; what it met is below.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A routine was written up as unreached because no `JSR` or `JMP` called it
+and the code map never saw it run. It was reached all along: the frame
+interrupt calls it every frame, and it does nothing until a flag is set,
+which only the end of the last leg does. The draft Discoveries section
+called it unused code. It was caught when a search for the flag's writers
+(`opcodes.py --refs` on the flag's address) found the setter at the end of
+the course. A skill would say, in `50-coverage` beside unreached code:
+before calling a routine unused, find the writers of every flag it tests
+first; a routine gated by a flag that one rare event sets looks unreached
+in any short play session.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- **Name a fallback checker when the model the contributor chose for checking has no usage left.** The run chose a stronger model for the 60-verify checker; its first call failed because the account needed usage credits for it, and the run had to decide by itself to check on its own model (claude-opus-5-5, which is proven). `AGENTS.md`, "Another provider's model", already says what to do when a Codex plan runs down ("go on with the next proven model down, and record both ids"); the same sentence in `kit/skills/core/60-verify` for any provider would make the choice the kit's rather than the run's, and would ask the run to record in the sample's row that the checker was the author's own model.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+The sample check's 20 wrong comments, a third of those drawn: a second,
+independent pass over each annotation batch before the sample, on another
+model, would have cost less than correcting the beliefs afterwards.
+
+## Operating system and tools
+
+Ubuntu 24.04.5 in a Claude cloud container, x86_64. VICE through vice-mcp
+v4.0.0 (`v4.0.0-linux-x86_64-gui.zip`), with the missing libraries
+unpacked into `tools/vice-libs` as `kit/c64/INSTALL.md` describes.
+regenerator2000 0.9.20 built with cargo into `tools/cargo`. Playwright's
+client was installed globally in the container; `kit/scripts/chromium.js`
+exports `playwright` as a function, which a one-off script has to call.

@@ -1,0 +1,119 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy Boy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+canvas{image-rendering:pixelated;max-width:100%}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Elite Systems</p>
+  <h1>Buggy Boy</h1>
+  <p class="sub">Everything that moves is a sprite in two colours shared by all and one of its own. An object has three to eight shapes, one per size, and the bigger sizes reuse the small shapes stretched to double size. The buggy's two sprites are redrawn in place for a crash or a jump.</p>
+</header>
+<main class="wrap">
+<section id="growing">
+  <p class="fig">01 · Things on the road</p>
+  <h2 class="t">Each object steps through its sizes as it comes down the road</h2>
+  <div class="plate"><canvas id="bb-grow" width="640" height="660"></canvas><p class="cap">Each object's shapes in the order its update routine uses them, from the far end of the road to the buggy, drawn from the listing's bytes in the colour its start routine gives it; from the fifth size a tree or a boulder goes back to an earlier shape and is stretched instead. One step every eight frames here; in the game the step comes every 16 places of progress, sooner the faster the buggy goes.</p></div>
+</section>
+<section id="buggy">
+  <p class="fig">02 · The buggy</p>
+  <h2 class="t">The buggy is two sprites that jiggle between two pairs of shapes</h2>
+  <div class="plate"><canvas id="bb-buggy" width="640" height="130"></canvas><p class="cap">Left: the buggy going straight on, alternating its two pairs of shapes from <code>buggy_shapes_bump</code> and <code>buggy_shapes_level</code> as <code>steer_buggy</code> does, faster the faster it goes. Right: the four pairs of a crash, <code>crash_shapes_1</code> to <code>crash_shapes_4</code>, which <code>crash_sequence</code> copies over shapes 0 and 1 in turn.</p></div>
+  <p>The buggy sits in the middle of the screen and the road swings round it. It is two multicolour sprites side by side, each 12 pixels wide. For a crash, a ride up the side of the road or a fall off a bridge the game does not point the sprites at other shapes: it copies new bytes over shapes 0 and 1 from its stores at <code>$9200</code> and <code>$A000</code>-<code>$A4FF</code>. On two wheels it switches a few bytes of the tyres between two values each time the wheels turn (<code>spin_wheels_left</code>).</p>
+</section>
+<section id="vehicle">
+  <p class="fig">03 · Another vehicle</p>
+  <h2 class="t">One kind of object on the road is a red vehicle drawn from 23 frames of its own</h2>
+  <div class="plate"><canvas id="bb-other" width="640" height="150"></canvas><p class="cap">Every frame at <code>$A500</code> (top) and <code>$A800</code> (bottom), in red as <code>start_type_1B</code> colours it, two pixels to each of the sprite's.</p></div>
+  <p>Object type $1B has no shapes of its own in the sprite sheet: <code>start_type_1B</code> gives it sprite shape 255, and while it is on the road <code>update_type_1B</code> copies one frame after another into that shape from the stores drawn here. The frames look like a buggy and its driver, from behind and from the side, in four sizes. The arcade game has other buggies on the road. Whether this is the C64's version of them, and how it moves, the listing does not settle. Each course has three or four of them (the <a href="levels.html">Levels tab</a> lists where).</p>
+</section>
+<section id="sheet">
+  <p class="fig">04 · Every shape</p>
+  <h2 class="t">The sprite shapes in the video bank, all 160 of them</h2>
+  <div class="plate"><canvas id="bb-sheet" width="640" height="560"></canvas><p class="cap">Shapes 0 to $0F (<code>$4000</code>-<code>$43FF</code>), $20 to $9F (<code>$4800</code>-<code>$67FF</code>) and $C0 to $CF (<code>$7000</code>-<code>$73FF</code>), as the listing holds them at the game's start, in multicolour with black and white as the shared colours and grey as each sprite's own. Shapes $10 to $1F are the screen and $A0 to $BF the character set. The courses other than Offroad swap two or three pages of these for their own trees and bushes (<code>swap_course_graphics</code>).</p></div>
+</section>
+<section id="screen">
+  <p class="fig">05 · The screen</p>
+  <h2 class="t">A text panel, a scrolling band of hills and a bitmap road</h2>
+  <p>The top of the screen is text, the panel with its map, flags and big digits drawn in the character set at <code>charset_panel</code>. Below it a band of text holds three rows of hills that <code>irq_horizon</code> scrolls sideways a pixel at a time as the road bends. From line 179 the screen is a multicolour bitmap with only the road in it, and the kerbs, drawn in the background colour, get their red and white stripes from that colour changed 13 times down the screen. The character set lives inside the bitmap's memory, in rows the screen never shows as bitmap. The How it works tab draws one whole frame.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('bb-grow').replaceWith('This widget runs on the site\'s shared scripts; it works in the built site.'); return; }
+  const PAL = ['#000000','#ffffff','#813338','#75cec8','#8e3c97','#56ac4d','#2e2c9b','#edf171','#8e5029','#553800','#c46c71','#4a4a4a','#7b7b7b','#a9ff9f','#706deb','#b2b2b2'];
+  C64.load('listing.json').then((L) => {
+    const R = L.ram;
+    const spr = (ctx, n, x, y, s, col, ex, ey, base) => C64.drawSpriteMC(ctx, R.subarray((base || 0x4000) + n * 64, (base || 0x4000) + n * 64 + 63), x, y, s, PAL[col], PAL[0], PAL[1], ex || 1, ey || 1);
+    // each family: its shapes per size, [shape, stretched] as its update routine sets them
+    const seq = (base, steps, back4, stretchFrom) => { const out = []; let n = base; for (let i = 0; i <= steps; i++) { const p = i * 16; let s = n; if (back4 && p >= 0x40) s -= 4; out.push([s, p >= stretchFrom]); n++; } return out; };
+    const FAM = [['Small tree', seq(0x27, 7, true, 0x40), 6], ['Tall tree', seq(0x2B, 7, true, 0x40), 6], ['Flag', seq(0x2F, 7, false, 0x60), 2], ['Boulder', seq(0x47, 7, true, 0x40), 12],
+      ['Bush', seq(0x4B, 7, true, 0x40), 13], ['Fence', seq(0x3F, 7, true, 0x40), 1], ['Log', [[0x4F,0],[0x50,0],[0x51,0],[0x52,0]], 8], ['Brick wall', [[0x53,0],[0x54,0],[0x55,0],[0x56,0],[0x57,0],[0x58,0]], 10],
+      ['Stones', [[0x59,0],[0x5A,0],[0x5B,0],[0x5C,0]], 12], ['Barrel', [[0x61,0],[0x62,0],[0x63,0],[0x64,0],[0x65,0]], 7], ['Football', [[0x66,0],[0x67,0],[0x68,0],[0x69,0]], 7]];
+    { const o = $('bb-other').getContext('2d'); o.fillStyle = PAL[12]; o.fillRect(0, 0, 640, 150);
+      for (let i = 0; i < 12; i++) spr(o, i, 6 + i * 52, 6, 2, 2, 1, 1, 0xA500);
+      for (let i = 0; i < 11; i++) spr(o, i, 6 + i * 52, 78, 2, 2, 1, 1, 0xA800); }
+    const g = $('bb-grow').getContext('2d'); let t = 0;
+    const bg = $('bb-buggy').getContext('2d');
+    const bumpL = R[0x14C5 + 6], bumpR = R[0x14C6 + 6], levL = R[0x14D3 + 6], levR = R[0x14D4 + 6];
+    function tick() {
+      t++;
+      if (t % 8 === 0) {
+        g.fillStyle = PAL[5]; g.fillRect(0, 0, 640, 660); g.font = '13px Lato, sans-serif';
+        FAM.forEach(([name, s, col], i) => { const x = (i % 3) * 213 + 16, y = Math.floor(i / 3) * 165 + 6; const k = Math.floor(t / 8) % (s.length + 2), [n, big] = s[Math.min(k, s.length - 1)];
+          spr(g, n, x + (big ? 40 : 64), y + (big ? 20 : 62), 2, col, big ? 2 : 1, big ? 2 : 1); g.fillStyle = '#fff'; g.fillText(name, x, y + 150); });
+      }
+      if (t % 6 === 0) {
+        bg.fillStyle = PAL[12]; bg.fillRect(0, 0, 640, 130);
+        const a = Math.floor(t / 6) % 2; spr(bg, a ? bumpL : levL, 60, 30, 3, 2); spr(bg, a ? bumpR : levR, 132, 30, 3, 2);
+        const c = Math.floor(t / 30) % 4, base = 0xA000 + c * 128; spr(bg, 0, 360, 30, 3, 2, 1, 1, base); spr(bg, 1, 432, 30, 3, 2, 1, 1, base);
+        bg.fillStyle = '#fff'; bg.font = '13px Lato, sans-serif'; bg.fillText('straight on', 60, 120); bg.fillText('crash, pair ' + (c + 1), 360, 120);
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+    const sh = $('bb-sheet').getContext('2d'); sh.fillStyle = PAL[6]; sh.fillRect(0, 0, 640, 560); sh.font = '10px IBM Plex Mono, monospace';
+    const list = []; for (let n = 0; n < 16; n++) list.push(n); for (let n = 0x20; n < 0xA0; n++) list.push(n); for (let n = 0xC0; n < 0xD0; n++) list.push(n);
+    list.forEach((n, i) => { const x = (i % 16) * 40 + 4, y = Math.floor(i / 16) * 50 + 4; spr(sh, n, x + 4, y, 1, 12); sh.fillStyle = '#edf171'; sh.fillText('$' + n.toString(16).toUpperCase().padStart(2, '0'), x + 6, y + 34); });
+  });
+})();
+</script>

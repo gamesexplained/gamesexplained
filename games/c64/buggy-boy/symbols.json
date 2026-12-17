@@ -1825,7 +1825,7 @@
   },
   {
    "address": 1824,
-   "name": "flash_big_message",
+   "name": "flash_goal_message",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -1861,7 +1861,7 @@
   },
   {
    "address": 1908,
-   "name": "big_message_state",
+   "name": "goal_message_state",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -11521,7 +11521,7 @@
   },
   {
    "address": 45951,
-   "name": "show_extend_digits",
+   "name": "add_leg_time",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -15811,19 +15811,19 @@
   },
   {
    "address": 61470,
-   "name": "f_F01E",
+   "name": "kerb_colour_1",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 61475,
-   "name": "f_F023",
+   "name": "kerb_colour_2",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 61480,
-   "name": "start_overhead_beam",
+   "name": "start_checkpoint",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -15847,7 +15847,7 @@
   },
   {
    "address": 61619,
-   "name": "update_overhead_beam",
+   "name": "update_checkpoint",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -17874,12 +17874,12 @@
   {
    "address": 1824,
    "type": "line",
-   "text": "Flashes a three-row message of 14 characters ($0776, $0784, $0792, drawn in the characters $E2-$FE) at $459E, every 16 frames ($0775), while $0774 is not 0; at 1 it rubs it out. Nothing found in the code sets $0774 to anything but 0 ($0DE7), so in this copy it never shows."
+   "text": "Flashes a three-row message of 14 characters ($0776, $0784, $0792, drawn in the big characters $E2-$FE) at $459E every 16 frames ($0775) while $0774 is not 0. $F2AF sets it when the fifth leg's checkpoint is passed, the end of the course; each flash steps it between 1 and 2, drawing and rubbing out."
   },
   {
    "address": 1908,
    "type": "line",
-   "text": "The state of $0720's message: 0 off. Only cleared by the game."
+   "text": "0 off; set to 1 by $F2AF at the end of the course, then stepped between 1 and 2 by $0720 to flash the message."
   },
   {
    "address": 1909,
@@ -18104,12 +18104,12 @@
   {
    "address": 4244,
    "type": "line",
-   "text": "Two colour bytes taken from $F01E and $F023 for the chosen course and copied seven times into $14B3 by $0E84."
+   "text": "The course's two kerb colours, taken from $F01E and $F023 for the chosen course and copied seven times into $14B3 by $0E84."
   },
   {
    "address": 4245,
    "type": "line",
-   "text": "The second grass colour (see $1094)."
+   "text": "The second kerb colour (see $1094)."
   },
   {
    "address": 4246,
@@ -18134,17 +18134,22 @@
   {
    "address": 4323,
    "type": "line",
-   "text": "The race's fourth interrupt, run again and again down the ground: the 13 raster lines in $14A6 split the bitmap's background colour ($D021) into the light and dark bands of grass that rush towards the player, each band's colour taken from $14B3. After the 13th band it hands the next frame back to $11C5 on line 0 and moves the ground on: $14C2 counts down by the speed in $4B, and each time it passes zero (a step of 32) the 16-bit distance $6A/$6B goes up, $14C3 counts the step against the course's length in $1347 (advancing $9D2F when it is reached), and the band pattern moves on: $47 steps by 13 through the band lines at $ECC9, and every fifth step the two colours swap ($1094/$1095 into $14B3), so the bands appear to roll forward. While the game is paused ($0354 = 1 or 2) it leaves the ground alone; $CFEE counts down frames that add to $CFEC."
+   "text": "The race's fourth interrupt, run again and again down the ground: the 13 raster lines in $14A6 split the bitmap's background colour ($D021) into bands, each band's colour taken from $14B3. The kerbs are drawn in the background colour, so the bands are the kerbs' red and white stripes (orange and white on North), narrow at the horizon and wide at the bottom; the grass is a colour of its own and does not change. After the 13th band it hands the next frame back to $11C5 on line 0 and moves the ground on: $14C2 counts down by the speed in $4B, and each time it passes zero (a step of 32) the 16-bit distance $6A/$6B goes up, $14C3 counts the step against the course's length in $1347 (advancing $9D2F when it is reached), and the band pattern moves on: $47 steps by 13 through the band lines at $ECC9, and every fifth step the two colours swap ($1094/$1095 into $14B3), so the stripes appear to roll towards the player. While the game is paused ($0354 = 1 or 2) it leaves the ground alone; $CFEE counts down frames that add to $CFEC."
+  },
+  {
+   "address": 4508,
+   "type": "line",
+   "text": "Each time the stripes' two colours swap (every fifth step of the ground), ten more points to add: the score rises with distance driven."
   },
   {
    "address": 4549,
    "type": "line",
-   "text": "The race's first interrupt, on raster line 0, and the heart of the game: everything the game does each frame is called from here. It sets the panel's text mode and colours ($D011=$1B, $D018=$1A), keeps the sprite collisions ($D01E into $14C1), and reads the keyboard with every row selected: a key in column 1 (RETURN among them, $FD) abandons the game ($9C4E and $0337 to 0); a key in column 7 (RUN/STOP or SPACE among them, $7F) pauses it ($0354: the speed in $4B is saved in $126A, the music stopped), and a second press after a release resumes it with the engine's voices restarted and 32 frames of grace. When not paused it runs the frame: the driving controls ($1577), then $B62E, $9BF7, $9A2A, $1BBF, $9A95, $9B60, $251F, $B781, the music and sound ($C812, $C809, $C80F), $EF21 and $0720. Last it places the sprites for the upper part ($132F tables when $CFEC or $02E9 is set, otherwise $1452), and when $9C4E and $0337 are both 0 (the game is over or abandoned) it stops the music and goes to $BF7E. Then it chains to $134C on line $7B."
+   "text": "The race's first interrupt, on raster line 0, and the heart of the game: everything the game does each frame is called from here. It sets the panel's text mode and colours ($D011=$1B, $D018=$1A), keeps the sprite collisions ($D01E into $14C1), and reads the keyboard with every row selected: a key on keyboard line PB1 (RETURN, W, R, Y, I, P, * or the left arrow, $FD) abandons the game ($9C4E and $0337 to 0); a key on line PB7 (RUN/STOP, /, comma, N, V, X, left SHIFT or cursor down, $7F) pauses it ($0354: the speed in $4B is saved in $126A, the music stopped), and a second press after a release resumes it with the start-line tune and 32 frames of grace. When not paused it runs the frame: the driving controls ($1577), then $B62E, $9BF7, $9A2A, $1BBF, $9A95, $9B60, $251F, $B781, the music and sound ($C812, $C809, $C80F), $EF21 and $0720. Last it places the sprites for the upper part ($132F tables when $CFEC or $02E9 is set, otherwise $1452), and when $9C4E and $0337 are both 0 (the game is over or abandoned) it stops the music and goes to $BF7E. Then it chains to $134C on line $7B."
   },
   {
    "address": 4713,
    "type": "line",
-   "text": "The keyboard byte read by $11C5 with all rows selected ($DC00=0): $FF for no key, $FD for column 1, $7F for column 7."
+   "text": "The keyboard byte read by $11C5 with all rows selected ($DC00=0): $FF for no key, $FD for a key on line PB1 (RETURN among them), $7F for one on line PB7 (RUN/STOP among them)."
   },
   {
    "address": 4714,
@@ -18369,7 +18374,7 @@
   {
    "address": 5299,
    "type": "line",
-   "text": "The 13 ground colours $10E3 sets, alternating the course's two grass colours ($1094, $1095)."
+   "text": "The 13 background colours $10E3 sets down the ground, alternating the course's two kerb colours ($1094, $1095)."
   },
   {
    "address": 5300,
@@ -20519,7 +20524,7 @@
   {
    "address": 39872,
    "type": "line",
-   "text": "The column of the next TIME flag drawn in the panel."
+   "text": "Twice the TIME gates taken on this leg: the column of the next TIME flag in the panel, and the extra units of time the next checkpoint adds ($B37F)."
   },
   {
    "address": 39873,
@@ -20539,7 +20544,7 @@
   {
    "address": 39925,
    "type": "line",
-   "text": "Points still to add, in tens: 3 for a flag, 10, 25 or 50 for a gate."
+   "text": "Points still to add, in tens: 3 for a flag, 10, 25 or 50 for a gate, and 1 each time the kerb stripes swap ($119C)."
   },
   {
    "address": 39926,
@@ -20889,17 +20894,17 @@
   {
    "address": 45951,
    "type": "line",
-   "text": "Draws the extra time's digits in the panel during EXTEND TIME."
+   "text": "At a checkpoint: adds to TIME the leg's base from $B3E0 plus the TIME gates taken ($9BC0, two units each), turning the clock's digits up one unit at a time, and puts EXTEND TIME up ($B450=$0E)."
   },
   {
    "address": 46043,
    "type": "line",
-   "text": "Characters $B37F draws for the extra time's digits."
+   "text": "By leg, the tens digit of the next leg's time (7, 6, 5, 5, 5), which $B37F reads."
   },
   {
    "address": 46048,
    "type": "line",
-   "text": "Offsets $B37F adds by digit."
+   "text": "By leg, the units of TIME a leg gives: 70 for the first (the start's TIME), 60 for the second, 50 for the last three."
   },
   {
    "address": 46053,
@@ -22329,7 +22334,7 @@
   {
    "address": 61440,
    "type": "line",
-   "text": "Colours for each course, five bytes a table: $F000, $F005, $F00A the ground's rows on the panel, $F00F the sky, $F014 the horizon character, $F019 the ground colour, $F01E/$F023 the two grass bands."
+   "text": "Colours for each course, five bytes a table: $F000, $F005, $F00A the ground's rows on the panel, $F00F the sky, $F014 the horizon character, $F019 the grass (green; light grey on North, yellow on South), $F01E/$F023 the kerbs' two stripe colours."
   },
   {
    "address": 61445,
@@ -22359,22 +22364,22 @@
   {
    "address": 61470,
    "type": "line",
-   "text": "Five bytes, one per course: the first grass band (see $F000)."
+   "text": "Five bytes, one per course: the first kerb stripe colour (red; orange on North). See $F000."
   },
   {
    "address": 61475,
    "type": "line",
-   "text": "Five bytes, one per course: the second grass band (see $F000)."
+   "text": "Five bytes, one per course: the second kerb stripe colour (white). See $F000."
   },
   {
    "address": 61480,
    "type": "line",
-   "text": "Start routine of object type $1D: a beam over the road made of the six upper sprites (shape $6A in yellow, at $9154 and 21 lines above), shown through the upper sprite set ($CFEE=1); clears and refills the beam's shape bytes ($5A80-$5ABF) and sets the lower sprite split to line $9E."
+   "text": "Start routine of object type $1D: the checkpoint at the end of a leg, a beam over the road made of the six upper sprites (shape $6A in yellow, from the perspective line at $9154 and 21 lines above), shown through the upper sprite set ($CFEE=1); clears and refills the beam's shape bytes ($5A80-$5ABF) and sets the lower sprite split to line $9E."
   },
   {
    "address": 61619,
    "type": "line",
-   "text": "Update routine of the beam (type $1D): moves the six upper sprites down the perspective table with the object in slot 2 and lowers them ($CFF1) until they pass the top of the screen."
+   "text": "Update routine of the checkpoint (type $1D): moves the six upper sprites down the perspective table with the object in slot 2 and lifts them ($CFF1) until the buggy has passed under; then ($F244) clears them, plays tune 1, adds the next leg's time ($B37F, except after the last leg), puts up the leg number, points the readers at the next leg's streams ($F4E5) and starts the distance again. After the fifth leg it stops the objects, shows the course's end message ($0774) and sets TIME to 0, which ends the game with the bonus screen."
   },
   {
    "address": 62049,

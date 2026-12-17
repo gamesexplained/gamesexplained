@@ -11,6 +11,7 @@ Sources:
 
 - Buggy Boy – C64-Wiki, https://www.c64-wiki.com/wiki/Buggy_Boy, read 17 December 2026
 - Buggy Boy – Wikipedia, https://en.wikipedia.org/wiki/Buggy_Boy, read 17 December 2026 (a stored copy of 28 September 2026)
+- Buggy Boy (ZX Spectrum) – Spectrum Computing, https://spectrumcomputing.co.uk/alt/746/ZX-Spectrum/Buggy_Boy, read 17 December 2026: Mark Cooksey wrote the Spectrum version's music; the C64-Wiki gives the HVSC file as MUSICIANS/T/Thomas_Dave/Buggy_Boy.sid
 - Buggy Boy (Tatsumi/Taito, 1985) – FRGCB (Finnish Retro Game Comparison Blog), https://frgcb.blogspot.com/2022/11/buggy-boy-tatsumitaito-1985.html, read 17 December 2026
 - Buggy Boy (Encore) – Centre for Computing History, https://www.computinghistory.org.uk/det/26584/, read 17 December 2026 (search summary)
 - Zzap!64 issue 32 review, through a search summary of https://everygamegoing.com/larticle/Buggy-Boy-1-000/28559 (the page itself came back empty), 17 December 2026
@@ -28,35 +29,31 @@ says only "© Taito Corporation 1987, developed by Tatsumi".
 | Feature | Status | Where |
 |---|---|---|
 | Five courses chosen on a menu: Offroad, North, East, West, South | live | course menu after fire on the title |
-| Offroad is one circuit raced five times; the other four have five legs each | open | |
-| A clock counts down; a leg not finished in time ends the game | open | `TIME` at the top of the panel |
-| Time gates add two seconds to the next leg (C64-Wiki); FRGCB says collected TIME flags show in the panel | open | |
-| Gates score 100 (yellow), 250 (blue) or 500 (red) points | open | |
-| Flags score points, and the five flags collected in the order the panel shows give a bonus (about 2,000 by the C64-Wiki) | open | the five numbered flags at the top right |
-| Kicking a football off the track scores a bonus (about 2,000) | open | |
-| A second buggy, driven by the game, gets in the way | open | |
-| Logs and stumps throw the buggy into the air; it cannot be steered in the air; points for air time (arcade) | open | |
-| Small stones tip the buggy onto two wheels for a while; points for it (arcade) | open | |
-| Tunnels, bridges, banked bends, water on some legs | open | |
-| Any impact stops the buggy (FRGCB) | open | |
-| Left and right steer; up accelerates | live | up held from the start line: 51 km/h after 4 s, 135 km/h after 8 s, 17 December 2026 |
-| Down slows; fire changes gear between LO and HI | open | the LO/HI marker in the panel |
-| RETURN abandons the game | open | |
-| A separate bonus screen counts the bonuses (FRGCB) | open | |
-| A high-score table for each course, scrolled on the title screen, with name entry | open | the title shows a NORTH table with 9000, 8000, 7000, 6000 |
-| A tune on the high-score screen, short fanfares and flag jingles, no title tune | open | |
+| Offroad is one circuit raced five times; the other four have five legs each | traced | Offroad's five legs share one bend stream; every course has five legs, and legs 4 and 5 replay legs 2 and 3 (`$9F8C`, `$9FBE`) |
+| A clock counts down; a leg not finished in time ends the game | live | 48 frames a unit on Offroad (`$ECB0`), 17 December 2026; time out ends the game at `$1329` |
+| Time gates add two seconds to the next leg (C64-Wiki); FRGCB says collected TIME flags show in the panel | traced | a TIME gate adds a flag in the panel and two units to the next leg's time (`$9BC1`, EXTEND TIME!) |
+| Gates score 100 (yellow), 250 (blue) or 500 (red) points | traced | 500, 250 and 100 gate types; colours not checked |
+| Flags score points, and the five flags collected in the order the panel shows give a bonus (about 2,000 by the C64-Wiki) | traced | 30 a flag, 2,000 for the set, then the order turns round (`$9A95`, `$9B0C`) |
+| Kicking a football off the track scores a bonus (about 2,000) | traced | 2,000 |
+| A second buggy, driven by the game, gets in the way | open | object type $1B is a red sprite whose 23 frames (`$A500`, `$A800`) look like a buggy and its driver; how it moves is not traced and it has not been seen live |
+| Logs and stumps throw the buggy into the air; it cannot be steered in the air; points for air time (arcade) | traced | `jump_sequence` (`$995F`); steering is skipped while `$02CD` is set; air-time points not found |
+| Small stones tip the buggy onto two wheels for a while; points for it (arcade) | traced | the two-wheel shapes at `$4100`-`$42FF`; points for it not found |
+| Tunnels, bridges, banked bends, water on some legs | traced | object types for water, bridges and tunnels; banked bends not found |
+| Any impact stops the buggy (FRGCB) | traced | `crash_sequence` (`$9806`), 96 frames |
+| Left and right steer; up accelerates | live | up held from the start line, in HI: 51 km/h after 4 s, 135 km/h after 8 s, 17 December 2026 |
+| Down slows; fire changes gear between LO and HI | traced | gear flag and the two lever drawings; LO tops out at 165 km/h, HI at 226 (`$B4A2`) |
+| RETURN abandons the game | live | RETURN (keyboard line PB1) ends the race; RUN/STOP (PB7) pauses, 17 December 2026 |
+| A separate bonus screen counts the bonuses (FRGCB) | traced | `$F2C1`; it adds a little more than it shows |
+| A high-score table for each course, scrolled on the title screen, with name entry | traced | the title shows a NORTH table with 9000, 8000, 7000, 6000 |
+| A tune on the high-score screen, short fanfares and flag jingles, no title tune | traced | ten tunes and five effects in the driver at `$C800`; tune 5 for a new high score, tune 4 the start screen |
 | The top panel: course name, a map of the course with the buggy's place, time, leg, score, speed in km/h, the five flags, the gear | live | race screenshots |
 | Control port 2 | live | fire on port 1 did nothing on the title |
 
 ## Beyond the documentation
 
-Found in the code, not in the manual.
+Found in the code, not in the manual: the bonus screen adds more than it shows, RUN/STOP pauses, legs 4 and 5 replay legs 2 and 3, and six routines the game never calls (`discoveries.html`).
 
 ## Open questions
 
-- How is the road drawn: a bitmap the game scrolls, characters, or both? The raster interrupts switch from text to bitmap at line 179.
-- How does the game turn the course data into the road and the objects on it?
-- Where are the legs, gates and flags of each course stored, and how long is each leg?
-- What does the clock count, and how much time does each leg give?
-- How does the other buggy move?
-- What happens with nobody touching the stick on the title screen, and in a race?
+- Does the C64 version have the arcade's second buggy? No routine for one was found; an encoding the search missed is possible.
+- Does the arcade's air-time and two-wheel scoring exist on the C64? No score was found in the jump or tip routines.
