@@ -125,7 +125,7 @@ table.gx-rows td .gx-tile{background:#000}
         <p class="hw-out" id="hw-view-out">Point at a square.</p>
       </div>
     </div>
-    <p class="cap">The view drawn by the Play tab's port of <code>drawView</code> (<code>$612A</code>) on the scenario as the tape loads it, before any unit is placed. Fire mode draws through the scenario's second table of squares, as the game does while a unit aims.</p>
+    <p class="cap">The view drawn by the Play tab's port of <code>drawView</code> on the scenario as the tape loads it, before any unit is placed. Fire mode draws through the scenario's second table of squares, as the game does while a unit aims.</p>
   </div>
   <p>The map is 4,000 bytes at <code>$D6BF</code>, a byte for each square, 80 to a row. A byte below <code>$6E</code> is terrain, from <code>$6E</code> to <code>$8B</code> an object lying there, and from <code>$8C</code> to <code>$9F</code> one of the scenario's 20 units. Each byte has two bytes in the scenario's table of squares: its colours and its tile. A tile is 16 pixels by 16, two character cells by two, so each square has its own colours and the colours on the map never clash.</p>
   <p>The name of every square comes from the same number. The scenario's messages are a list, and the name of map byte <i>n</i> is message <i>n</i> + 1 of it, which is how the readout beside the view in the game says WALL, BUSH or CORPORAL JONLAN under the cursor. A message is mostly the numbers of words in a dictionary the scenario carries, so WALL AND CABINET is four bytes: three words and a new line.</p>
@@ -161,7 +161,7 @@ table.gx-rows td .gx-tile{background:#000}
       <tr><td>Big bush</td><td>cannot</td><td>6</td><td>cannot</td></tr>
       <tr><td>Little bush</td><td>cannot</td><td>5</td><td>cannot</td></tr>
     </table>
-    <p class="cap">Bytes 0 to 2 of each terrain's twelve at the scenario's table of terrain (<code>$B726</code> points to it), read by <code>stepCost</code> (<code>$6EBF</code>) with the unit's byte <code>$04</code>.</p>
+    <p class="cap">Bytes 0 to 2 of each terrain's twelve at the scenario's table of terrain (<code>$B726</code> points to it), read by <code>stepCost</code> with the unit's byte <code>$04</code>.</p>
   </div>
   <p>The menus charge a share of the unit's whole allowance rather than a fixed price, so a slow unit pays fewer points for the same job. <code>divRound</code> works the share out, rounding to the nearest.</p>
   <table>
@@ -186,7 +186,7 @@ table.gx-rows td .gx-tile{background:#000}
     <p class="hw-out" id="hw-blast-out"></p>
     <p class="cap">The Play tab's port of <code>explode</code> (<code>$9696</code>) run whole on the scenario's map, then the fires it lit, as the game sets off a primed grenade: a picture of the view each time the game's clock has moved on a frame, played at that rate with the routine's writes to the beeper, and the table of strengths it fills at <code>$5B00</code> caught before the first square takes its blow. The view is where the game puts it, centred on the blast; the squares left without a number got nothing. Blasts add up until Start again.</p>
   </div>
-  <p>An explosion has the strength of what went off: 90 for an AP50 grenade, 160 for a rocket or an AP75 grenade, 170 for the miners' explosive. <code>explode</code> sets out a box five squares each way from the centre, cut at the map's edges, and draws a line from the centre to every square of the box's edge (<code>blastRay</code>, <code>$980E</code>). Along each line the strength falls by two sixteenths of the blast's own strength at every straight step and three sixteenths at every diagonal one, and each square it crosses takes a toll as well, its terrain's byte <code>$05</code>. A square keeps the most that reached it by any line.</p>
+  <p>An explosion has the strength of what went off: 90 for an AP50 grenade, 160 for a rocket or an AP75 grenade, 170 for the miners' explosive. <code>explode</code> sets out a box five squares each way from the centre, cut at the map's edges, and draws a line from the centre to every square of the box's edge (<code>blastRay</code>). Along each line the strength falls by two sixteenths of the blast's own strength at every straight step and three sixteenths at every diagonal one, and each square it crosses takes a toll as well, its terrain's byte <code>$05</code>. A square keeps the most that reached it by any line.</p>
   <p>Then every square of the box takes the blow of its number. Terrain breaks when the blow is at least its byte <code>$03</code>, into the terrain its byte <code>$04</code> names, and goes on breaking while the blow lasts. A wall in The Assassins needs 120 and takes 120 off a blast that crosses it, so a grenade cannot break one and nothing of it reaches the room behind; a rocket can. Terrain whose byte <code>$08</code> is 7, a vidi-screen or a control console, catches fire as it breaks, and the fire goes off after the blast as a blast of its own. The first unit standing on a square is hurt through its armour, and an object lying there is destroyed by a blow of at least its kind's byte <code>$11</code>. A primed grenade goes off at the end of the half-turn its timer names, where it lies or wherever its carrier has walked to.</p>
 </section>
 
