@@ -79,16 +79,16 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="dw-read" id="dw-witch-read"></p>
     <p class="cap">The tier table at <code>$C0B3</code> read out, and run in the emulator on 15 December 2026 with <code>work/witch_tiers.py</code>: one run a count, the carried list filled with that many flowers and one sack of gold, and where Robin ended read back. The sack stayed in every run, and the energy of 80 the runs started with came back as 38 only at six flowers. The tier is how many flowers the list holds when she is met, so a player who has picked up three meets the castle tier and a player who has picked up one meets the fixed screen.</p>
   </div>
-  <p>What arms her is the screen draw and nothing else. <code>$9319</code> compares the row and column being drawn with <code>$A7</code> and <code>$A6</code>, which <code>arm_witch_screen</code> at <code>$C03B</code> set from one of six records at <code>$C003</code>, and a match sets <code>$DD</code> with <code>$DC</code> at 32. She is re-rolled after every visit, so the screen she waits on changes each time she has been met.</p>
+  <p>What arms her is the screen draw and nothing else. <code>screen_arm</code> compares the row and column being drawn with <code>$A7</code> and <code>$A6</code>, which <code>arm_witch_screen</code> at <code>$C03B</code> set from one of six records at <code>$C003</code>, and a match sets <code>$DD</code> with <code>$DC</code> at 32. She is re-rolled after every visit, so the screen she waits on changes each time she has been met.</p>
 </section>
 
 <section id="bishop">
   <p class="fig">02 · The Bishop</p>
-  <h2 class="t">Secret: the two sacks of gold are a flag, and any kill pays them</h2>
-  <p class="lede">The instructions give the Bishop of Peterborough a guard, and killing the guard is said to pay. The code pays a flag, and the first thing Robin kills while the Bishop is about collects it.</p>
-  <p><code>place_characters</code> at <code>$B48D</code> puts the pair on a row, picks one of that row's records for the column and the x, and sets <code>$FC</code> to 1. The kill path reads <code>$FC</code> at <code>$CF7F</code>, clears it and calls <code>$CBF1</code> twice with a 4, which puts two sacks of gold at the front of the carried list. The flag says only that the Bishop is about, so it does not say which corpse paid: the guard is what pays because the guard is what the staff can reach.</p>
+  <h2 class="t">Secret: the two sacks of gold are a flag, and any kill collects them</h2>
+  <p class="lede">The instructions give the Bishop of Peterborough a guard, and killing the guard is said to bring the sacks. The code sets a flag instead, and the first thing Robin kills while the Bishop is about collects them.</p>
+  <p><code>place_characters</code> at <code>$B48D</code> puts the pair on a row, picks one of that row's records for the column and the x, and sets <code>$FC</code> to 1. The kill path reads <code>$FC</code> at <code>$CF7F</code>, clears it and calls <code>$CBF1</code> twice with a 4, which puts two sacks of gold at the front of the carried list. The flag says only that the Bishop is about, so it does not say which corpse brought the gold: the guard is what brings it, because the guard is what the staff can reach.</p>
   <p>The staff's hit test walks the three character slots at <code>$1BB4</code>, <code>$1BB8</code> and <code>$1BBC</code> and never the walker's own record at <code>$1BCC</code>, while the bow's flying object reads the walker's own x. So the guard, an ordinary creature, is what the staff can kill, and the Bishop himself is what the arrow can reach. <code>$FB</code> reaching 7 moves him somewhere else and arms the flag again.</p>
-  <p>The tool-assisted longplay in <code>game.json</code> shows the same thing from outside the code: the run killed the guard and not the Bishop and was paid two sacks. Which of the two pictures is the Bishop is still not named.</p>
+  <p>The tool-assisted longplay in <code>game.json</code> shows the same thing from outside the code: the run killed the guard and not the Bishop and was given two sacks. Which of the two pictures is the Bishop is still not named.</p>
 </section>
 
 <section id="ctrl">
@@ -96,7 +96,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <h2 class="t">Secret: CTRL ends the game, and the instructions never say so</h2>
   <p class="lede">Pause is RETURN, which the game's own documentation lists as "Pause/Restart Game". The key beside it ends the run outright.</p>
   <p><code>pause_key</code> at <code>$8F47</code> drives row 0 of the keyboard matrix and tests column 1, which is RETURN, and clears <code>$B8</code> while the key is held. The interrupt tests <code>$B8</code> at <code>$8CF9</code> and skips its per-frame work, so play and the joystick freeze while the music carries on. The routine then waits for the key to come up, waits for it to go down again and sets <code>$B8</code> back, so one press pauses and the next resumes.</p>
-  <p><code>$8F17</code> is called every pass of the play loop. It drives row 7 and tests column 2, which is CTRL, and sets <code>$D3</code> to 1 with <code>$D4</code> at 0, the pair that runs the game-over panel. One press ends the run.</p>
+  <p><code>ctrl_ends_run</code> is called every pass of the play loop. It drives row 7 and tests column 2, which is CTRL, and sets <code>$D3</code> to 1 with <code>$D4</code> at 0, the pair that runs the game-over panel. One press ends the run.</p>
   <p>Held live from the play snapshot with <code>work/pause_keys.py</code>: RETURN took <code>$B8</code> from 1 to 0, CTRL set <code>$D3</code>, and 3, SPACE and Q left both alone. C64-Wiki's "Enter pauses, CTRL restarts" is what the machine does, and the instructions mention only RETURN.</p>
 </section>
 
@@ -133,7 +133,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <p class="fig">06 · The picture bank</p>
   <h2 class="t">Secret: a loop that would hang the machine sits between two pictures</h2>
   <p class="lede">Twenty-eight bytes of the picture bank are not a picture. They are a routine that clears 20 kilobytes and then clears the interrupt flag and jumps back to itself.</p>
-  <p><code>$7EC5</code> writes <code>256</code> zeroes through the pointer at <code>($02)</code> eighty times over and never moves the pointer, so the same 256 bytes are written eighty times over. Then it clears the interrupt flag and jumps to its own start, and nothing will ever interrupt it again.</p>
+  <p><code>fill_and_hang</code> writes <code>256</code> zeroes through the pointer at <code>($02)</code> eighty times over and never moves the pointer, so the same 256 bytes are written eighty times over. Then it clears the interrupt flag and jumps to its own start, and nothing will ever interrupt it again.</p>
   <p>The game never calls it, and the three vectors point at other code. It sits between the last of the ten rightward walk pictures, which ends at <code>$7EC4</code>, and the run of pictures that begins at <code>$8009</code>, and the bytes between are the routine and its zero padding. Whether it is a leftover of a screen wipe or a routine the programmers never wired up is not in the image.</p>
 </section>
 
