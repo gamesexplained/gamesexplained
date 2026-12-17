@@ -334,9 +334,10 @@ its music or its maps can put that first instead.
   `<h2>` gets an entry of its own, and so does a section or heading the
   page's script adds), so the headings are what a reader scans to choose
   where to go. A heading that begins `Bug:`, `Secret:`, `Music:` or
-  `Sound:` is tagged in that list, and nothing else is: the prefix is the
-  only way to get a tag. Head the section about the tunes `Music:` and the
-  one about sound effects `Sound:`. A section off the screen is skipped,
+  `Sound:`, or is one of those words alone, is tagged in that list, and
+  nothing else is: the word is the only way to get a tag. Head the
+  section about the tunes `Music:` and the one about sound effects
+  `Sound:`. A section off the screen is skipped,
   not laid out or painted (`section.cv` in `site.css`), which makes each
   section a box its contents stay inside: nothing in it can be
   `position: fixed`, and nothing it shows, a tooltip or a pop-up, can

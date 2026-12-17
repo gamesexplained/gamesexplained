@@ -64,6 +64,26 @@ check a tune that uses it against ZEsarUX before saying it plays as the
 each call, so a tune made by toggling the speaker inside a timing loop
 needs the times of its edges, which no shared script plays yet.
 
+Head the section about the tunes `Music`, and add to it (`Music: ...`)
+only what is truly unusual on this machine, as
+`games/spectrum/where-time-stood-still/index.html` does for a tune that
+comes back a semitone higher every time round. Nearly every Spectrum
+game does the following, so none of it goes in a heading:
+
+- on the 48K, a speaker of one bit that the program turns over in a
+  timed loop, a click at each turn;
+- the game standing still while a tune plays, often with the interrupts
+  off, so its clock stops too;
+- two or three voices on that one bit, by interleaving their clicks or
+  by taking turns;
+- the border flashing with the notes, because its colour and the speaker
+  share port `$FE`;
+- a note kept in one byte, its pitch from a table and its length;
+- any key stopping the title tune;
+- on the 128, the sound chip written once a frame from the interrupt,
+  with chords played as fast arpeggios, drums from its noise and each
+  note's volume shaped by the driver rather than by the chip's envelope.
+
 ## The tape load
 
 A game that came on tape loads live on How it works, in a section of
@@ -72,7 +92,10 @@ its own: the first, when "The game" is on the Overview tab
 Spectrum switched on a moment before types `LOAD ""` and plays the start
 of the tape, with its sound and the border's stripes in step, because
 readers remember the noise and the stripes as much as the loading
-picture.
+picture. Head it `Listen to the loader` on every game: every tape loads
+in much the same way, so a heading of its own tells the reader nothing,
+and only a loader that does something truly unusual earns one that says
+what.
 
 The page carries the tape only up to a cut before the game's code,
 because the whole tape is the game (AGENTS.md, "No binaries, ever"):
