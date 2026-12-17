@@ -236,9 +236,9 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 85.4 %: 37,152 of
-  43,509 bytes explained, code 10,438 of 13,287 (78.6 %) and data 26,714 of
-  30,222 (88.4 %), with 6,357 bytes bare. The pass that day verified the
+- **Coverage at 100 %.** On 17 December 2026 it is 85.5 %: 37,211 of
+  43,509 bytes explained, code 10,497 of 13,287 (79.0 %) and data 26,714 of
+  30,222 (88.4 %), with 6,298 bytes bare. The pass that day verified the
   contributor's reading of the memory below the game and settled it: four
   ranges the game writes or clears before anything reads them are now
   excluded (`$0000`-`$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF`,
@@ -262,7 +262,11 @@ Everything Bronze has, plus:
   plumed sheriff's men, which is where 84.7 % to 85.4 % came from, and
   renamed the cast in `symbols.json`: the hedgehog's cluster is
   `hedgehog_*` (it was `object_*`), the men are `character_*` (they were
-  `creature_*` and `walker_*`).
+  `creature_*` and `walker_*`). The pass after that named the row walker
+  the Hermit, found his cure (`hermit_heal` at `$CE64` with
+  `hermit_box_test` at `$CE39`) and took the figure from 85.4 % to 85.5 %;
+  it also fixed four drawings in `graphics.html` the contributor reported,
+  which is page work and does not move the figure.
 - **Hand edits in `symbols.json`.** The fourteen comments of the 17
   December passes were written straight into `symbols.json` and the listing
   built again from `work/play-forest.vsf`, since no disassembler project was

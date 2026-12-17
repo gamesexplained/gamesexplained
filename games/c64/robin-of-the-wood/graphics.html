@@ -67,8 +67,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <table>
       <tr><th>What moves</th><th>Drawn with</th><th>Where the bytes are</th></tr>
       <tr><td>Robin</td><td>sprites 0 and 1, 21 rows apart at one x</td><td>walk pictures <code>$79E5</code>, the attack's <code>$841D</code></td></tr>
-      <tr><td>A character (three slots)</td><td>a pair, 2/3, 4/5 or 6/7</td><td>sixteen 104-byte pictures at <code>$69FD</code></td></tr>
-      <tr><td>A character that walks a row (three of them)</td><td>the bitmap, two 24-byte strips</td><td>eight 96-byte pictures at <code>$707D</code></td></tr>
+      <tr><td>A soldier (three character slots)</td><td>a pair of sprites, 2/3, 4/5 or 6/7</td><td>twelve 104-byte pictures at <code>$69FD</code></td></tr>
+      <tr><td>The figure that walks with a soldier</td><td>the same pair of sprites</td><td>four 104-byte pictures at <code>$6EDD</code></td></tr>
+      <tr><td>The Hermit, walking his row</td><td>the picture, in the buffer at <code>$1BDC</code></td><td>eight 96-byte pictures at <code>$707D</code></td></tr>
       <tr><td>The hedgehog</td><td>the bitmap, an exclusive-ORed patch 24 bytes wide</td><td>four 16-byte frames at <code>$755D</code></td></tr>
       <tr><td>A soldier's shot</td><td>one bitmap byte, exclusive-ORed on and off</td><td>no picture at all</td></tr>
       <tr><td>A corpse</td><td>two 24-byte strips painted into rows 12 and 13</td><td><code>$F788</code> and <code>$F7A0</code></td></tr>
@@ -148,17 +149,18 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 </section>
 
 <section id="creatures">
-  <p class="fig">04 · The Sheriff's men</p>
-  <h2 class="t">Sixteen pictures of two kinds of soldier, behind three pairs of sprites</h2>
-  <p>A character is not one picture but a pair of sprites 21 rows apart, the same shape Robin has. <code>copy_character_picture</code> at <code>$B44A</code> clears 24 bytes at the front of a 128-byte window and copies one 104-byte picture after them, so the figure starts eight rows down the upper sprite, and <code>$B0EE</code> copies the window into the sprite data when a slot is placed. The 16 pictures run from <code>$69FD</code> to <code>$707C</code> with no gap between them, and the word tables at <code>$69BD</code> and <code>$69E5</code> name them: twelve of a soldier with a crossbow at his side, and four of one in a plumed hat. Drawn from the listing's bytes, both are men.</p>
+  <p class="fig">04 · The soldiers, and the Bishop</p>
+  <h2 class="t">Twelve pictures of a soldier, and four more that walk with one</h2>
+  <p>A soldier is not one picture but a pair of sprites 21 rows apart, the same shape Robin has. <code>copy_character_picture</code> at <code>$B44A</code> clears 24 bytes at the front of a 128-byte window and copies one 104-byte picture after them, so the figure starts eight rows down the upper sprite, and <code>$B0EE</code> copies the window into the sprite data when a slot is placed. The 16 pictures run from <code>$69FD</code> to <code>$707C</code> with no gap between them: the word table at <code>$69BD</code> names the first twelve, soldiers with a crossbow held across them, and the one at <code>$69E5</code> the last four.</p>
+  <p>The last four come from the other table, <code>$69E5</code>, and take the same copy and the same window, so they are drawn the way the twelve are. They are a different shape from the soldiers: the window draws them as a bearded figure in a tall pointed hat with a staff at his side, which is what a bishop wears and carries, and the Bishop of Peterborough is the one character the documentation names. The name stays a reading of 24 pixels rather than a label, and the sixteen thumbnails below are there for you to weigh it: the four are the last. <code>$FC</code> is set the moment this pair is placed, and it is the first kill made while they are about that pays the two sacks of gold (<a href="index.html#gold">How it works</a>).</p>
   <div class="plate">
     <div class="gx-row">
       <canvas class="gx-fig" id="gx-creature" width="144" height="252" aria-label="A character's sprite pair, the walking frames cycling"></canvas>
       <div>
         <div class="gx-bar">
           <span class="gx-k">Bank</span>
-          <button type="button" data-kind="0" aria-pressed="true">First twelve</button>
-          <button type="button" data-kind="1" aria-pressed="false">Last four</button>
+          <button type="button" data-kind="0" aria-pressed="true">The twelve (soldiers)</button>
+          <button type="button" data-kind="1" aria-pressed="false">The other four</button>
         </div>
         <div class="gx-bar">
           <span class="gx-k">Slot colour</span>
@@ -170,20 +172,20 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       </div>
     </div>
     <div class="gx-sheet" id="gx-creature-sheet"></div>
-    <p class="cap"><b>All sixteen pictures</b>, each drawn as the window shows it, in the first slot's colour <code>$0F</code>. Their order is the tables' order.</p>
+    <p class="cap"><b>All sixteen pictures</b>, each drawn as the window shows it, in the first slot's colour <code>$0F</code> and the wood's shared pair. Their order is the tables' order: the twelve of <code>$69BD</code> first, the four of <code>$69E5</code> last.</p>
   </div>
 </section>
 
 <section id="walkers">
-  <p class="fig">05 · The characters that walk a row</p>
-  <h2 class="t">Eight pictures of a walking man, which the game paints into the picture rather than into a sprite</h2>
-  <p>The characters that keep to a map row are the ones drawn straight into the bitmap. Their eight 96-byte pictures sit at <code>$707D</code> to <code>$737C</code>, directly before the character table, and <code>$B9B0</code> chooses one by the low three bits of the frame byte while the top bit says which way the figure faces. The eighth of those frames is not drawn from a picture: <code>$CED6</code> sends a frame number of 7 to <code>$CF0D</code>, which copies two 24-byte strips, <code>$F788</code> and <code>$F7A0</code>, the pair a corpse is drawn from, into the picture and paints the six cells the figure covers with colour <code>$0F</code> at <code>$CF59</code>.</p>
+  <p class="fig">05 · The Hermit</p>
+  <h2 class="t">Eight pictures of the Hermit, walking his row in the wood</h2>
+  <p>The Hermit keeps to a map row. His eight 96-byte pictures sit at <code>$707D</code> to <code>$737C</code>, directly before the character table at <code>$737D</code>, and <code>$B9B0</code> chooses one by the low three bits of the frame byte while the top bit says which way he faces; <code>$B9DA</code> turns the picture round for the other way. The eighth frame is not drawn from a picture at all: <code>$CED6</code> sends a frame number of 7 to <code>$CF0D</code>, which copies two 24-byte strips, <code>$F788</code> and <code>$F7A0</code>, the pair a corpse is drawn from, into the picture and paints the six cells the figure covers with colour <code>$0F</code> at <code>$CF59</code>.</p>
   <div class="plate">
     <div class="gx-row">
-      <canvas class="gx-fig" id="gx-walker" width="144" height="252" aria-label="The row character's pictures cycling"></canvas>
+      <canvas class="gx-fig" id="gx-walker" width="144" height="252" aria-label="The Hermit's pictures cycling, walking his row"></canvas>
       <div>
-        <p class="cap"><b>The eight frames.</b> Each is drawn here as a shape in one colour, because a character painted into the picture does not wear a sprite's colours: its pixels take the colours of the cells they cover. What the game paints there is the picture's own business, and the colour <code>$0F</code> it writes for a corpse's frame is the one cell colour this page can name.</p>
-        <p class="cap">The character's frame byte lives at <code>$1C8F</code>: three bits of frame and bit 7 for the direction. Nothing here is a sprite, so a figure can pass over Robin's sprites without any collision the game could read: what hurts is the cell it paints, and only through the same colour test as the scenery (<a href="index.html#damage">How it works, 05</a>).</p>
+        <p class="cap"><b>The eight frames, in the game's sprite colours.</b> A figure here is a pair of sprites like Robin's, so its pixels mean <code>%01</code> the shared <code>$D025</code> (brown, <code>$09</code>), <code>%10</code> its own colour and <code>%11</code> <code>$D026</code> (light red, <code>$0A</code>). <code>$B41B</code> gives the first slot the light grey <code>$0F</code>, which is the white of his robe, and <code>$B9B0</code> puts a picture 32 bytes into the buffer at <code>$1BDC</code>, which is what fixes the row each picture starts on.</p>
+        <p class="cap">His frame byte lives at <code>$1C8F</code>: three bits of frame and bit 7 for the direction. A sprite passing over Robin cannot hurt him, because the chip's collision registers are never read; what a figure does to him is in the tests that read his column (<a href="index.html#damage">How it works, 05</a>), and the Hermit's own test at <code>$CE64</code> is the one that gives energy back rather than taking it.</p>
       </div>
     </div>
   </div>
@@ -305,9 +307,15 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
     const ctx = C64.canvas($('gx-creature'), 144, 252);
     blank(ctx, 144, 252);
     const pics = characterPictures();
-    const bank = characterKind === 0 ? pics.slice(0, 12) : pics.slice(12, 16);
-    const at = Math.floor(tick / characterPace) % bank.length;
-    rwWindowFigure(ctx, L.ram.subarray(bank[at], bank[at] + 104), 24, 0, 0, 6, slotColours());
+    if (characterKind === 0) {
+      const at = Math.floor(tick / characterPace) % 12;
+      rwWindowFigure(ctx, L.ram.subarray(pics[at], pics[at] + 104), 24, 0, 0, 6, slotColours());
+    } else {
+      // The four behind $69E5 are drawn by the same copy into a two-sprite window, so the same
+      // renderer shows them as the game does: 24 pixels, eight rows down a 42-row window.
+      const at = Math.floor(tick / characterPace) % 4;
+      rwWindowFigure(ctx, L.ram.subarray(pics[12 + at], pics[12 + at] + 104), 24, 0, 0, 6, slotColours());
+    }
   }
   function drawCharacterSheet() {
     const host = $('gx-creature-sheet');
@@ -318,7 +326,7 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
       const fig = document.createElement('figure');
       const cv = document.createElement('canvas');
       cv.width = 24; cv.height = 42;
-      cv.setAttribute('aria-label', 'Creature picture ' + i);
+      cv.setAttribute('aria-label', 'Character picture ' + i);
       const cap = document.createElement('figcaption');
       cap.textContent = '#' + i;
       fig.append(cv, cap); host.append(fig);
@@ -328,8 +336,8 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
     }
   }
 
-  // The characters that walk a row: eight 96-byte pictures at $707D, each 32 bytes into a buffer at $1BDC. The
-  // figure is painted into the picture, so it wears no sprite colours; it is drawn in one colour.
+  // The Hermit: eight 96-byte pictures at $707D, each placed 32 bytes into the two-sprite window at
+  // $1BDC, so he is drawn in sprite colour: $D025 brown, $D026 light red, and $0F for his own slot.
   // The hedgehog: four 16-byte frames at $755D, built into a 24-byte patch and shifted by
   // $BD6B ($A3 and 3), then exclusive-ORed into the bitmap at $2F00 ($BD23). The band behind it
   // is a stand-in for the cells it walks over: the game's own pixels there are the ground's.
@@ -352,9 +360,9 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
     // The band stands for the cells the hedgehog walks over; the frame's own 2-bit values are
     // drawn on it, which is the shape the game exclusive-ors into the picture.
     const PAL = C64.PAL;
-    const INK = { 1: PAL[15], 2: PAL[1], 3: PAL[7] };
+    const INK = { 1: PAL[9], 2: PAL[9], 3: PAL[8] };   // the wood's brown, and its lighter shade
     for (let r = 0; r < 8; r++) for (let x = 0; x < 24; x++) {
-      ctx.fillStyle = x < 16 ? PAL[9] : PAL[11];    // the third cell is the room the shift needs
+      ctx.fillStyle = PAL[0];                       // the black of the path it walks on
       ctx.fillRect(x * S, r * S, S, S);
       if (!hogOn) continue;
       const cell = x >> 2, k = x & 3;
@@ -368,9 +376,11 @@ function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
   function drawWalker() {
     const ctx = C64.canvas($('gx-walker'), 144, 252);
     blank(ctx, 144, 252);
-    const t = L.sym('character_walk_picture_table');
+    const t = L.sym('hermit_picture_table');
     const f = Math.floor(tick / walkerPace) % 8;
-    const shape = { mc0: 15, own: 15, mc1: 15 };
+    // The shared pair $D025 = $09 and $D026 = $0A, and the light grey the first slot is placed
+    // with at $B41B: a white-clad figure with a brown edge and a light red shadow.
+    const shape = { mc0: RW_PAIR.mc0, own: RW_SLOT[0], mc1: RW_PAIR.mc1 };
     rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 96), 32, 0, 0, 6, shape);
   }
 

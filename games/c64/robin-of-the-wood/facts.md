@@ -552,8 +552,8 @@ that knows what it is.
 | Robin's walk pictures | `$79E5`-`$7EC4`, `$8009`-`$83C8` (23) | 96 bytes | the 35-word bank at `$799F` (`figure_picture_bank`) | `$99E8`-`$9A0A`, copied to `$0820` |
 | The attack's pictures | `$841D`-`$8B4D` (13) | 128 bytes | 14 words at `$83E5` (`attack_picture_table`) | `$9E17`, copied to `$0800` |
 | The attack's frames | `$861D`-`$8C7D` (13 scripts) | 24 to 52 bytes | 14 words at `$83C9` (`attack_frame_table`) | `$9B47`, unpacked into the 80 bytes at `$FD90` |
-| The characters' slot pictures | `$69FD`-`$707C` (16) | 104 bytes | 8 words at `$69BD`, 8 at `$69E5` | `copy_character_picture` `$B44A`, after 24 zero bytes |
-| The characters that walk a row | `$707D`-`$737C` (8) | 96 bytes | 8 words at `$69ED` (`character_walk_picture_table`) | `$B9B0`, copied to `$1BFC`, 32 bytes into the buffer at `$1BDC` |
+| The soldiers' and the Bishop's pictures | `$69FD`-`$707C` (16) | 104 bytes | 8 words at `$69BD` (twelve soldiers), 8 at `$69E5` (four Bishop) | `copy_character_picture` `$B44A`, after 24 zero bytes |
+| The Hermit's walk pictures | `$707D`-`$737C` (8) | 96 bytes | 8 words at `$69ED` (`hermit_picture_table`) | `$B9B0`, copied to `$1BFC`, 32 bytes into the buffer at `$1BDC` |
 | The hedgehog | `$755D`-`$75B4` (4) | 16 bytes | 4 words at `$7555` (`hedgehog_frame_table`) | `$BCA8`, built into a 24-byte patch and XORed into the bitmap |
 | Five bitmap frames | `$75C7`-`$7846` (5) | 128 bytes | 5 words at `$75BD` (`bitmap_frame_table`) | `$BE7B`, blitted four rows of 32 into the picture |
 | The panel's glyphs | `$F108`-`$F447` (26) | 32 bytes | 26 words at `$F0A0` (`panel_picture_table`) | `$AE37` for the lettering, `$A86C` for the cells the matrix names |
@@ -594,10 +594,17 @@ that knows what it is.
   `2 * (kind - 1)` from `$1BCC` and hands the record to `$B745`. `copy_character_picture` clears the 24 bytes in
   front of the picture in the figure's 128-byte window and then copies the
   104, so the two together fill the window exactly.
-- **The character of the row.** Its eight 96-byte pictures at `$707D`-`$737C`
-  sit directly before the character table at `$737D`, and `$B9B0` chooses
-  one by `$1C8F & 7`: the low three bits of that byte are the frame, and
-  its bit 7 is the direction, which `$B937` flips as the figure turns.
+- **The Hermit, walking his row.** His eight 96-byte pictures at
+  `$707D`-`$737C` sit directly before the character table at `$737D`, and
+  `$B9B0` chooses one by `$1C8F & 7`: the low three bits of that byte are
+  the frame, and its bit 7 is the direction, which `$B937` flips as the
+  figure turns. It is a row window figure drawn 32 bytes into the buffer
+  at `$1BDC`, with the same write mirrored at `$B9DA`, not a sprite window
+  like Robin's: three bytes a row, and 32 rows to make the man. He wears
+  the colours the wood's other figures share, `$D025` = `$09` (brown) and
+  `$D026` = `$0A` (light red), and the first slot is placed with `$0F`
+  (light grey) at `$B41B`, which is why he reads as a white-clad bearded
+  man in the longplay's capture.
 - **The panel's own alphabet.** The 26 words at `$F0A0` name 26 pictures of
   32 bytes, one 32 bytes after the other from `$F108` to `$F447`, and the
   game draws its lettering from them rather than from a character set. Two
@@ -1017,7 +1024,14 @@ What it says, and where each claim stands against the code:
   this saintly man will allow no weapons near his home." He is the figure
   the notes have called the Druid, which is C64-Wiki's name for him; the
   documentation calls him a hermit and gives him a home to stand at, with
-  no weapons near it.
+  no weapons near it. The cure is `hermit_heal` at `$CE64`, called every
+  pass from `$8ECB`: Robin's row `$88` must be `$22` and his column `$87`
+  `$23`, the screen and column the hut stands on, the Hermit's own column
+  byte `$1C8D` under its high nibble must be Robin's column too, and the
+  box test `hermit_box_test` at `$CE39`, which patches its own operands
+  from the hut's picture byte `$937E`, must return the carry set. Then
+  `INC $F7`, capped at `$26`, a full 38 points of energy, and that is the
+  only `INC $F7` in the image.
 - **The witches.** "There are witches about at this time of the year ...
   If you should meet one it would be well if you could pay tribute to her
   ... many kinds of woodland plant which they often seek and are always
@@ -1092,12 +1106,17 @@ What it says, and where each claim stands against the code:
   colour: the bytes in that position are `$00 $3C $00 $03 $EA $80`, not
   0 to 15. `work/character_pictures.py` writes the sixteen out
   (`work/character-frames.png`).
-- **What those shapes are is a reading, not a fact.** The twelve from
-  `$69BD` differ from one another only slightly, like poses of one thing,
-  and the four from `$69E5` are visibly a different shape. Both are drawn
-  as characters on a row, so a figure is what to expect; but naming the
-  character from a 24-pixel picture was not done here, and the live pair
-  below are one picture from each group.
+- **What those shapes are.** The twelve from `$69BD` differ from one
+  another only slightly, like poses of one thing: men in a helmet with a
+  crossbow held across them. The four from `$69E5` are a different shape,
+  and differ from each other: the window draws them as a bearded figure
+  in a tall pointed hat with a staff at his side, which is what a bishop
+  wears and carries. That is a reading of 24 pixels and not a label - the
+  game never names a picture - and the Bishop of Peterborough is the one
+  character the documentation names, so it is the reading to weigh. The
+  sixteen thumbnails in `graphics.html`, section 04, are the pictures as
+  the window shows them. The live pair below are one picture from each
+  group.
 - **What the two live records say.** In `work/play-forest.vsf`: `$1D17` =
   `$10` (row 16), `$1D18` = 5, `$1D19` = `$0A` (column 10, picture 0, so
   `$6EDD`), `$1D1A` = `$83` (direction bit set, record 3); `$1BCC` = 9,
@@ -1113,8 +1132,8 @@ What it says, and where each claim stands against the code:
   contributor's run killed the guard and not the Bishop and was paid two
   sacks, which is what `$CF7F` does with `$FC` - the first kill made while
   the pair is about pays, whoever the corpse is. Which of the two pictures
-  is the Bishop is not settled: the two shapes differ, and a mitre would be
-  the Bishop's, but that is a reading of a 24-pixel picture, not a label.
+  is the Bishop is not settled: the two shapes differ, but naming either
+  from 24 pixels is a reading, not a label.
   What the code does say is which half can be killed: every hit test that
   reads a character's record reads `$1BCC`/`$1BCD` (`$CE8B`, `$CE9C`, `$CEF0`,
   `$CF17`, `$CF51`), and nothing reads `$1D17`/`$1D18` for a hit. So the
@@ -2072,8 +2091,8 @@ three vectors there, not the KERNAL's.
   row is the layout that works (`work/character-frames.png`,
   `work/character_pictures.py`): the geometry is in "The second character, and
   the characters", with the second figure that walks ten pixels from this
-  one. Nothing here yet says the character is the Bishop; it says it is the
-  one thing in the wood that is not a picture, a character or an item.
+  one. The four are the figure that walks with a soldier, ten pixels away,
+  and nothing here names it beyond that.
 - **A capture is not a walk.** The screens were drawn by poking the map
   position, not by walking into them, so what is in a picture is what the
   first draw of that screen puts there. A character, the character at

@@ -2062,3 +2062,63 @@ pass.
   bitmap in any order but the last 96 bytes of a two-sprite window, copied
   32 bytes into the buffer at `$1BDC`. The page's existing
   `rwWindowFigure` had the answer in it all along.
+
+## 17 December 2026, later: the cast panel, and the Hermit's cure
+
+The contributor read the cast panel on the Graphics tab and reported four
+things wrong with it, all of them display mistakes rather than analysis
+mistakes: the four pictures behind `$69E5` came out as the upper half of a
+figure, the eight 96-byte pictures at `$707D` were captioned a "walking
+man" and drawn in one grey, the hedgehog came out in reverse video over a
+grey third cell, and the soldier's palette was in doubt.
+
+The first and the last needed the same check and gave different answers.
+All sixteen 104-byte pictures go through `copy_character_picture` (`$B44A`),
+which clears 24 bytes of a 128-byte window and copies the picture after
+them, so a picture is drawn eight rows down a window of two sprites - and
+that is how the page already drew all sixteen. The four therefore were
+right, and the drawing was left alone; what changed is the copy, which
+said the four were the Bishop on no evidence, and the thumbnail sheet,
+whose canvases are 42 rows now and which draws the four with the colour of
+the slot they wear. A first attempt at the four as rows of three bytes,
+which is the layout a 104-byte picture looks like from the outside, put
+them back as a different wrong shape and was taken out again. The
+contributor's reading is the better one and stays a reading: the window
+draws a bearded figure in a tall pointed hat with a staff, and the game
+never names a picture.
+
+The hedgehog was the page's own doing, twice over: a grey block stood for
+the third cell the sub-cell shift needs, which is not what the game puts
+behind the animal, and the frame's 1, 2 and 3 were painted in three
+colours, so the spines came out white on grey. It is brown on black now,
+with the lighter brown for the highlights, which is what the contributor
+sees in play.
+
+Naming the row walker went further than the drawing. `$B9B0` builds a
+128-byte window at `$1BDC` - 32 bytes of a 0..31 ramp, then the 96-byte
+picture - and `$B9DA` translates each byte through the table at `$0300`
+and reverses every three-byte row in two loops that skip byte 63, which is
+the byte a sprite does not display. So it is a sprite window and not a
+picture painted into the bitmap, and the figure wears the shared pair
+`$D025` = `$09` and `$D026` = `$0A` plus whatever colour the slot was
+placed with. `$B41B` places the first slot with `$0F`, the light grey,
+which is the white the longplay's capture shows on him. That is the
+Hermit: the record at `$1C8C`-`$1C8F` is his, and the cure reads it.
+
+The cure is `hermit_heal` at `$CE64`, called every pass of the play loop
+from `$8ECB`, four instructions after the shop's three gates. It asks four
+things - Robin's row `$88` is `$22`, his column `$87` is `$23`, the
+Hermit's own column byte `$1C8D` under its high nibble is Robin's column,
+and the box test at `$CE39` returns the carry set - and then does `INC
+$F7`, capped at `$26`. That single increment is the whole of the
+documentation's "though thou be near death can cure thee of all ails", and
+it is the only `INC $F7` in the image; it is also why the longplay met the
+Hermit and came away with nothing, because he heals one point a pass while
+Robin is standing still inside the box, and a tool-assisted route does not
+stand still. `$CE39` patches its own operands from the hut's picture byte
+`$937E`, the same trick the shop's `$CD6F` uses.
+
+Two comments went in with the symbols (`hermit_heal`, `hermit_box_test`),
+and the symbols were renamed to match: `character_walk_picture_00`-`07`
+are `hermit_picture_0`-`7` and their table is `hermit_picture_table`. The
+figure went from 85.4 % to 85.5 %.
