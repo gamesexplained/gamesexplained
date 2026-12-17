@@ -236,9 +236,22 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 88.5 %: 38,506 of
-  43,509 bytes explained, code 10,774 of 13,287 (81.1 %) and data 27,732 of
-  30,222 (91.8 %), with 5,003 bytes bare in about 330 runs. The pass that
+- **Coverage at 100 %.** On 17 December 2026 it is 91.5 %: 39,804 of
+  43,509 bytes explained, code 11,121 of 13,287 (83.7 %) and data 28,683 of
+  30,222 (94.9 %), with 3,705 bytes bare in about 290 runs. The pass after
+  the 88.5 % one took the targets the previous pass had listed: the five
+  112-byte weapon pictures at `$C81B`-`$C9DB` with the routine at `$CA7B`
+  that composes them, the Witch's four bitmap rows at `$FD28`-`$FD70`
+  with `draw_witch_figure` at `$C127`, the pieces of `place_small_items`
+  the disassembler had split, the stepper `$BF0F` for the figure that
+  walks the picture, the dissolve at `$A00F`, the letter buffer clear at
+  `$4332`, the split colour and pointer tables at `$78A7`-`$78B0` and
+  `$C47B`-`$C480`, the three row entries nothing follows at
+  `$F04E`/`$F5D6`/`$F754`, and the collected gold at `$CD37`. What is left
+  is the ten eight-byte records at `$AC16`-`$AD19`, four more 64-byte
+  blocks in the panel and row-list banks (`$AC26`, `$8F96`, `$976E`,
+  `$982E`), and the code between `$94CC` and `$C513` - `$B5A7`, `$B90C`,
+  `$CC69`, `$9561`, `$B34D`, `$9B23` and about 250 smaller runs. The pass that
   took 85.5 % to 88.5 % worked the queue from the top: the release's
   support page at `$4000`-`$419E` (the random seed, the five pointer
   helpers, the two fills, the pause, the keyboard scan, the decimal split

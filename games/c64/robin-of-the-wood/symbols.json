@@ -12868,6 +12868,11 @@
    "text": "117 bytes that decode as instructions - $42BD opens with JSR $437F, LDX #$00, LDA #$E5, STA $02, LDA #$79, STA $03 - and are typed as data because nothing reached them in play. $4229 and $426D, the routines either side of them, are in the same low-page group."
   },
   {
+   "address": 17202,
+   "type": "line",
+   "text": "Clears three blocks to zero: 1,440 bytes at `$1394` - the buffer of letter numbers the panel's lettering is drawn from at `$AE37` and `$A86C` - then 720 bytes at `$0400` and 720 at `$D800`, ten rounds of 144 and ten of 72 stepped on by the pointer helpers at `$4060` and `$406E`. `$9203` calls it, and its seventy-seven bytes end at `$437E`."
+  },
+  {
    "address": 17340,
    "type": "line",
    "text": "85 words, one per picture block at $4466-$682C: $8FC7 reads the one the screen's list names and draws it, and bit 7 of a block's number asks for the mirrored copy ($9011-$902D)"
@@ -13560,17 +13565,22 @@
   {
    "address": 30887,
    "type": "line",
-   "text": "The start of the first of the two word tables the small things are pictured from. `place_small_items` at `$C357` reads `$78AF` and `$78A7` for the kind's 16-byte picture, so both tables are read and this address is one of them."
+   "text": "The first colour byte of each small thing's kind, one a kind, and half of a table split across two addresses: `place_small_items` reads `$78A7,x` into `$28` and the byte beside it at `$78A8` into `$29`, then writes both into the two shadow planes at `$D9E0` and `$05E0`, so a kind's picture is drawn in two colours."
   },
   {
    "address": 30888,
    "type": "line",
-   "text": "The rest of the first table above `$78A7`: its remaining words, which `$C387`-`$C396` step through to find the 16-byte picture of each small thing's kind."
+   "text": "The second colour byte of each small thing's kind: the high half of the table whose low half is at `$78A7`, read by `place_small_items` with the same index and written into the second shadow plane at `$05E0`."
   },
   {
    "address": 30895,
    "type": "line",
-   "text": "The first word of the second table the small things are pictured from, the pair `$C357` reads beside `$78A7`. The two tables hold the same kinds, one picture each, and `place_small_items` draws one of them per kind."
+   "text": "The low bytes of the small things' picture pointers, one a kind: `place_small_items` puts `$78AF,x` into `$02` and `$78B0,x` into `$03`, so the two addresses together are one pointer table and the picture it names is 16 bytes, two cells wide."
+  },
+  {
+   "address": 30896,
+   "type": "line",
+   "text": "The high bytes of that pointer table: the byte `place_small_items` reads into `$03` beside the low byte at `$78AF`, one a kind. The two together name the 16-byte picture of whatever is lying at a spot - a flower, a bag of gold, a bundle of arrows."
   },
   {
    "address": 31055,
@@ -14068,6 +14078,11 @@
    "text": "99 bytes that decode as instructions and are typed as data; they follow $96A9 and nothing reached them in the play census either."
   },
   {
+   "address": 38895,
+   "type": "line",
+   "text": "The table of kind bases `$99E8` reads: 0, 10, 20, 26 and 32, the first picture of each run in the bank at `$799F`, added to the frame `$92` before the sum is doubled. Four zeros follow the five bases, then a run of 0 to 9 with `$FF` after it, then 0, 1, 2 and 3: small tables of their own that other code reads at its own offsets."
+  },
+  {
    "address": 39007,
    "type": "line",
    "text": "The per-frame play update: the interrupt reaches it at $8D01, once a frame, when the byte patched into $8CFE leaves the BEQ at $8CFF untaken and $B8 is set. It clears $37, runs harm_test, and then takes one of three roads - run_object for the walking object when $DF is set, run_attack when the swing is under way ($A8), otherwise start_attack if bit 4 of $2F is held. The tail reads the four joystick bits of $2F into $94 and, when the direction has changed, sets $74 to $FF and patches the two table bases at $9896 and $98AE with the direction, taking the step from $979F/$97A0 and the object's speed from $97BF/$97C0 with the index at $97DF; $75 is the column that follows from it."
@@ -14201,6 +14216,16 @@
    "address": 40846,
    "type": "line",
    "text": "The lost life, called once from $8EF3 when the energy $F7 has reached zero and $D5 counts the passes since. It zeroes $F7, redraws the energy bar, sets the sound $5A to $ED, takes one off the lives in $5D and, when that reaches zero, sets $D3 to 1 and $D4 to 0 for the game over. Then it clears $B8 and $D5, puts the energy back to $26, ends a swing in progress through $A074, wipes the colour cells whose low nibble is 1 ($A05E), scrambles forty bytes of the sprite bitmap ($A00F), writes $60 over the NOP at $C1B0 so witch_blank returns and blanks the screen, and puts $EA back. Unless that was the last life, it redraws the panel, warps through warp_draw - which leaves Robin where he stood, since $87/$88 and $75/$76 are untouched - and sets the two sprite colours to 5, which play already had."
+  },
+  {
+   "address": 40927,
+   "type": "line",
+   "text": "The index list `$A00F` walks while it dissolves Robin's pictures: a byte an entry, each one the offset into the two 48-byte sprite windows at `$0820` and `$0850` that is rubbed out next."
+  },
+  {
+   "address": 40975,
+   "type": "line",
+   "text": "Rubs Robin's sprite pictures out, which is what plays when the last life goes. It walks the index bytes at `$9FDF` and ANDs the byte at `$0820,y` and the byte at `$0850,y` - the two halves of his pictures - with a fresh number from `random`, a pause of two rounds between entries; then it walks the same list again and zeroes those bytes in `$0800`, `$0820` and `$0850`, so the figure wears away and then goes. The counter at `$A03A` is meant to say how many dissolves to run, but `$A039` loads A with zero and the branch after it is never taken, so one pass of each is what happens."
   },
   {
    "address": 41091,
@@ -14453,6 +14478,11 @@
    "text": "The mask column that pairs with `$AD1A`: each entry is the bit `$DC01` is tested with when the key column beside it is written to `$DC00`, and `$0140`/`$0240` at the end test two bits of a column at once."
   },
   {
+   "address": 44410,
+   "type": "line",
+   "text": "The letter numbers of one row of the panel's lettering, a byte a cell: `$AE37` reads `2 * $AD7A[x]` and takes the picture that number names from the table at `$F0A0`, so this is the text of one of the panel's rows written as numbers rather than letters."
+  },
+  {
    "address": 44594,
    "type": "line",
    "text": "Copies one row of the game-over panel's lettering. Its index names a picture through `$AD7A` and the word table at `$F0A0`, and a destination through the word table at `$AE28`; 16 bytes go to the destination, `$4036` waits, and the next 16 go on by `$140` (by `$240` when the low byte wraps)."
@@ -14643,6 +14673,11 @@
    "text": "Steps the second character one pixel a frame: decrements its pixel at $1BCD, and turns it at the x the row's own record names by flipping bit 0 of $1BCE. Called from the play loop at $8E99."
   },
   {
+   "address": 46793,
+   "type": "line",
+   "text": "Decides whether the figure that walks with a soldier is on Robin's screen: it takes `$1D17`, the row that figure stands on, into the slot table at `$737D` to find its record, adds the facing bit of `$1D1A` and the carry of `$1BCE` to the record's offset, and compares the column there with `$1BCC` under its high nibble. `$B6C5` and `$D025` call it; when the columns match it goes on to draw the figure."
+  },
+  {
    "address": 46852,
    "type": "line",
    "text": "Draws the second character: kind 1 in the object record at $B0AB, x from $1BCD, y $78, its picture patched in from the table at $69BD by $B730-$B742 and copied 104 bytes at a time. It refuses when $1BCC does not match Robin's column, and hands over to $CED6 instead of drawing when $FB is set, which is the state the bow's flying object puts it in."
@@ -14793,6 +14828,11 @@
    "text": "Copies 128 bytes from ($04) to $1000, calls $C23E, then blits four rows of 32 bytes into the bitmap at ($02), stepping the source with $4044. This is what the five 128-byte frames at $75C7 are drawn by."
   },
   {
+   "address": 48911,
+   "type": "line",
+   "text": "Steps the animation of the thing that walks the picture itself - the arrow bundle or the figure on a covered screen. `$DA` says whether anything is being animated at all and `$DB` which of the five 128-byte frames it is on; when the pacing counter `$A5` runs out, the frame goes up one, the frame's address comes from the table at `$75BD`, the destination from the pointer at `$FD22`, and `bitmap_blit` paints it. A frame number of 4 hands over to `character_facing` at `$B6C9`."
+  },
+  {
    "address": 48990,
    "type": "line",
    "text": "The last step of a warp: resets the characters, moves the two characters' records on to the screen's own row ($FD21), sets $EC = $30 and clears the play tick gate."
@@ -14908,9 +14948,19 @@
    "text": "Draws the small items lying on this screen. The table at $1CDB holds 48 kinds, one a spot: the spot's map column at $C256, its map row at $C286 and the cell it is drawn at in $C2B6. For each spot on the current $87/$88 with a non-zero kind it copies the kind's 16-byte picture into the two cells at that cell from the word tables at $78AF and $78A7, writes two colours from $C2B6's neighbour into the shadow planes $D9E0 and $05E0, and keeps the kind in $FF, the spot in $59 and the x window in $FD/$FE for $C40F. Its only caller is $9319."
   },
   {
+   "address": 50119,
+   "type": "line",
+   "text": "The byte `$C3A6` stores into the immediate operand of the `lda` at `$C3C6`, and then the rest of `place_small_items`: the shifts that turn the cell number into an offset in the colour planes, and the copies of a 16-byte picture into `$D9E0`/`$05E0` and the two cells beside them. The disassembler minted its symbol at the operand rather than at the routine, which is why this run starts in the middle of one."
+  },
+  {
    "address": 50191,
    "type": "line",
    "text": "Collects the small item Robin stands on, run every pass from the play loop. When $FF holds a kind and his x ($75) is inside $FD-$FE and his y ($76) between $35 and $53, it blanks the picture and its colours, sounds $5A = $0E and gives the kind to the carried list at $1C84 through $CBF1, which shifts the eight slots up and puts the new kind first. It then puts a fresh item of the same class back into the table - $C32B for kinds 1 to 3, $C306 for kind 4 - blanks the spot and clears $FF."
+  },
+  {
+   "address": 50304,
+   "type": "line",
+   "text": "The second colour byte of each big thing's kind, one a kind: `place_big_items` puts `$C47F,x` into `$28` and `$C480,x` into `$29` and writes both into the shadow planes, while the low and high bytes of the picture pointer are the pair at `$C47B`/`$C47C`. The run continues past the 32 entries into the rest of the record area."
   },
   {
    "address": 50355,
@@ -14983,6 +15033,31 @@
    "text": "Redraws the arrow count's indicator in the panel - three columns from $C760 - while the count $D7 is not zero, and clears it away when it is."
   },
   {
+   "address": 51227,
+   "type": "line",
+   "text": "The bow's top row: 112 bytes of bitmap that `draw_weapon` at `$CA7B` copies to `$3B10`, the first of the four rows the weapons occupy in the status strip, when `$A9` bit 1 says the bow is carried. With no weapon held the row stays cleared."
+  },
+  {
+   "address": 51339,
+   "type": "line",
+   "text": "The bow's second row, 112 bytes, which `draw_weapon` ORs into `$3C50` rather than copying: the sword's body is already there when both weapons are held, and the OR is what lets the two share the row instead of one erasing the other."
+  },
+  {
+   "address": 51451,
+   "type": "line",
+   "text": "The sword's first row of bitmap, 112 bytes: copied to `$3C50`, the second of the weapon's four rows, when `$A9` bit 0 says the sword is carried."
+  },
+  {
+   "address": 51563,
+   "type": "line",
+   "text": "The sword's second row, 112 bytes, copied to `$3D90`, the third of the weapon's four rows."
+  },
+  {
+   "address": 51675,
+   "type": "line",
+   "text": "The sword's third row, 112 bytes, copied to `$3ED0`, the lowest of the four rows the weapons occupy. The sword is three rows of bitmap below the row the bow's hilt sits in."
+  },
+  {
    "address": 51835,
    "type": "line",
    "text": "Clears the weapon panel - 112 bytes of four character rows from $3B10, which is columns 26 to 39 of rows 21 to 24 - then draws the frame from the four 14-byte pictures at $CA43, $CA51, $CA5F and $CA6D with colour $0B, the sword over it when $A9 bit 0 is set and the bow exclusive-ORed on top when bit 1 is, and clears one colour cell at $DBE7. $C671 calls it while a game starts, $C09F and the shop routines when a weapon is gained."
@@ -15016,6 +15091,11 @@
    "address": 52466,
    "type": "line",
    "text": "Counts the kind-4 bags in the carried list to three and, at three, calls $CD37 to take them and adds one magic arrow: $D6 up one, stopped at three, then the magic arrow pictures and the carried list redrawn and sound $5F. Wants $A9 bits 0 and 1 both set - a sword and a bow - and $D6 under three, and deals only on screen column 33 row 32. Called every frame from $8EC0."
+  },
+  {
+   "address": 52535,
+   "type": "line",
+   "text": "Spends three bags of gold. It walks the eight slots of the carried list at `$1C84`, counts the kind 4 bags in `$F0`, drops each from the list by shifting the slots above it down, and comes back with the count, which the shop's gate at `$CD61` compares with three. The piece after `$CD66` is what runs when the count is not three."
   },
   {
    "address": 52634,
@@ -15453,9 +15533,19 @@
    "text": "Row 15's list for the wood screens: 16 column lists, $F024 to $F04D, 13 block placements in 7 non-empty columns. draw_screen walks it at $922C by the map column in $87 and draws the one it lands on through draw_list, right after the picture and before the marks; rows 16 to 19 skip the step at $9222. The first is column 2, 1 placement(s) of block 79 mirrored at cell $54."
   },
   {
+   "address": 61518,
+   "type": "line",
+   "text": "Eighty-two bytes between the last of the drawn row lists and the letter table at `$F0A0`, and the word the wood row table holds for one of rows 16 to 19 points here. Those rows branch to `$9244` and draw no second list, so nothing reads these bytes; the picture data runs on into the letters beside them."
+  },
+  {
    "address": 61600,
    "type": "line",
    "text": "26 words, 32 bytes apart from $F108 to $F447. $AE37 reads one as 2 * $AD7A[x] for the panel's lettering and $A86C as 2 * $1394[x] for the cells the matrix names, and both copy a picture as two 16-byte halves, so each entry is a 32-byte glyph."
+  },
+  {
+   "address": 61601,
+   "type": "line",
+   "text": "The rest of the twenty-six words of `panel_picture_table` at `$F0A0`: the addresses of the 26 letter pictures, 32 bytes each, that `$AE37` and `$A86C` draw the panel's lettering from. The first word is at `$F0A0` and the disassembler split it off."
   },
   {
    "address": 61652,
@@ -15648,9 +15738,19 @@
    "text": "The digit 9: 32 bytes, two 16-byte halves that $C6C8 copies to $3BC0 and $3D00 for the lives count. Entry 9 of the table at $F0D4 names it."
   },
   {
+   "address": 62934,
+   "type": "line",
+   "text": "The bytes the second of the four unused row entries points at. Rows 16 to 19 draw no second list (`$9222` sends them to `$9244`), so this address is never followed, and what lies here is the picture data of the bank that ends at the letter table."
+  },
+  {
    "address": 62998,
    "type": "line",
    "text": "314 bytes between the numerals and the character pictures that no table names and nothing read in the play census. They read like multicolour picture rows rather than code; what they draw is open."
+  },
+  {
+   "address": 63316,
+   "type": "line",
+   "text": "The bytes the last of the four unused row entries points at, after `$F04E` and `$F5D6`: no second list is drawn for rows 16 to 19, so nothing follows this address either."
   },
   {
    "address": 63368,
@@ -15731,6 +15831,26 @@
    "address": 64704,
    "type": "line",
    "text": "Bank picture 10 of 11: 96 bytes, the last 96 bytes of the two-sprite window at $0800, the last entry of the bank at $799F (entry 34) and copied to $0820 by $99F3 exactly like the walk pictures at $79E5."
+  },
+  {
+   "address": 64832,
+   "type": "line",
+   "text": "The Witch's second row of bitmap, 24 bytes: `draw_witch_figure` at `$C127` copies four such rows into `$2BD8`, `$2D18`, `$2E58` and `$2F98`, which is how the figure that appears on a witch screen is drawn, and then gives its colour cells `$07`."
+  },
+  {
+   "address": 64856,
+   "type": "line",
+   "text": "The Witch's third row of bitmap, 24 bytes, copied to `$2E58` with the others."
+  },
+  {
+   "address": 64880,
+   "type": "line",
+   "text": "The Witch's fourth and last row of bitmap, 24 bytes, copied to `$2F98`. The four rows at `$FD28`, `$FD40`, `$FD58` and `$FD70` together are the figure, 24 bytes a row."
+  },
+  {
+   "address": 64920,
+   "type": "line",
+   "text": "The second sixty-four bytes of the eighty-byte work area at `$FD90` into which `$9B47` unpacks an attack script, ten rows of up to eight bytes: `$9DA2` reads it back a row at a time when the attack is drawn. It is workspace, not a picture, and the snapshot holds whatever the last attack left in it."
   },
   {
    "address": 64992,

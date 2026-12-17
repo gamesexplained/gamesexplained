@@ -2163,3 +2163,41 @@ arrow and head at `$794F`-`$798F`.
 
 Sixty-four comments took the figure from 85.5 % to 88.5 %: code 81.1 %,
 data 91.8 %, 5,003 bytes still bare in about 330 runs.
+
+## 17 December 2026, the targets the last pass listed
+
+The next run took the list the coverage pass left in `TODO.md` rather than
+hunting the queue again, and it moved the figure from 88.5 % to 91.5 %
+(code 83.7 %, data 94.9 %, 3,705 bytes bare in about 290 runs) with
+twenty-four comments.
+
+The five 112-byte blocks at `$C81B`-`$C9DB` were the largest thing on the
+list and turned out to be the weapons: `draw_weapon` at `$CA7B` clears
+four bitmap runs at `$3B10`, `$3C50`, `$3D90` and `$3ED0`, draws the four
+14-byte cell pictures that hold the lettering of the strip, and then fills
+the runs from the five blocks - three rows of the sword when `$A9` bit 0
+is set, and the bow's top row plus an OR of its second row when bit 1 is.
+The bow is ORed into the row the sword occupies, not exclusive-ORed, and
+that is worth saying because the two weapons can then be seen together.
+The first search for readers of those addresses returned two false
+positives, at `$9E9D` and `$B4C0`, which are operands of instructions the
+disassembler had decoded inside a data block; the real readers are the
+`lda $C8FB,y`-style instructions inside `$CA7B`, and finding them meant
+reading the routine rather than trusting the scan.
+
+The rest of the list: the Witch's four bitmap rows at `$FD28`-`$FD70`
+with `draw_witch_figure` at `$C127`; `$BF0F`, which steps the figure that
+walks the picture itself through the five frames at `$75BD`; `$A00F`,
+which is the dissolve of Robin's own sprite pictures when the last life
+goes, and the index list at `$9FDF` it walks; `$4332`, the clear of the
+1,440-byte letter buffer at `$1394`; `$CD37`, which spends three bags of
+gold out of the carried list; and `$C3C7`, which is not a routine at all
+but the immediate operand of a `lda` that `place_small_items` patches, so
+the disassembler had split a routine at its own operand.
+
+Two comments from the previous pass were corrected while reading: the
+tables at `$78A7`/`$78A8` and `$78AF`/`$78B0` are not word tables but
+byte pairs, a pointer split low and high and two colour bytes, and the
+big things are the same shape at `$C47B`-`$C480`. The three row entries
+at `$F04E`, `$F5D6` and `$F754` are written up as never followed, which
+is what rows 16 to 19 drawing no second list means.

@@ -1626,6 +1626,53 @@ not what a player is likely to meet:
   eight slots of the carried list, each placed by the eight-byte record at
   `$CB11` and pictured from the four-word records at `$CAFF`.
 
+- **How the weapons are composed.** `draw_weapon` at `$CA7B` clears
+  four 112-byte bitmap runs at `$3B10`, `$3C50`, `$3D90` and `$3ED0`,
+  draws the four 14-byte cell pictures at `$CA43`, `$CA51`, `$CA5F` and
+  `$CA6D` into `$0762`, `$078A`, `$07B2` and `$07DA`, sets those colour
+  cells to `$0B`, and then fills the runs from five stored pictures: with
+  the sword held (`$A9` bit 0) `$C8FB`, `$C96B` and `$C9DB` are copied to
+  the lower three rows, and with the bow held (`$A9` bit 1) `$C81B` is
+  copied to the top row and `$C88B` is ORed into the second. The OR is
+  what lets both weapons share the row, and it is an OR, not an
+  exclusive-or.
+- **What the Witch is drawn from.** `draw_witch_figure` at `$C127` copies
+  four 24-byte rows of bitmap from `$FD28`, `$FD40`, `$FD58` and `$FD70`
+  into `$2BD8`, `$2D18`, `$2E58` and `$2F98` and then gives the cells
+  round them colour `$07`: the figure that appears on a witch screen is
+  pictures in the bitmap, not a sprite.
+- **The figure that walks the picture.** `$BF0F` steps it: `$DA` says
+  whether anything is being animated and `$DB` which of the five
+  128-byte frames it is on, the pacing counter `$A5` counts down, and the
+  next frame goes through `bitmap_blit` from the table at `$75BD` to the
+  address in the pointer at `$FD22`. Frame 4 hands over to `$B6C9`, which
+  is the column test that decides whether the figure walking with a
+  soldier is on Robin's screen.
+- **Robin dissolving.** `$A00F` is what the game plays when the last life
+  goes: it walks the index bytes at `$9FDF` and ANDs the byte at
+  `$0820,y` and the byte at `$0850,y` - the two halves of his sprite
+  pictures - with a fresh number from `random`, so the figure wears away a
+  pixel at a time, `$4111` pausing two rounds between entries; then it
+  walks the same list again and zeroes those bytes in `$0800`, `$0820` and
+  `$0850`, which is the figure going. The counter at `$A03A` looks like it
+  should repeat the dissolve, but `$A039` loads A with zero and the branch
+  after it is never taken, so each pass happens once.
+- **The panel's letter buffer.** `$4332` clears 1,440 bytes at `$1394`,
+  the buffer of letter numbers the panel's lettering is drawn from, and
+  then 720 bytes at `$0400` and 720 at `$D800`. `$9203` is its one call.
+- **The small things' tables are split in two.** `place_small_items`
+  reads `$78AF,x` into `$02` and `$78B0,x` into `$03` - one pointer, made
+  of the low bytes at one address and the high at the next - and
+  `$78A7,x` into `$28` and `$78A8,x` into `$29`, the two colour bytes it
+  writes into the shadow planes at `$D9E0` and `$05E0`. The big things
+  are the same shape: `$C47B`/`$C47C` the pointer, `$C47F`/`$C480` the
+  colours.
+- **Three row entries nothing follows.** The word the wood row table
+  holds for map rows 16 to 19 points at `$F04E`, `$F3C8`, `$F5D6` and
+  `$F754`, and those rows draw no second list, so none of the four is
+  ever read. `$F04E`, `$F5D6` and `$F754` are the picture data that fills
+  the bank before the letter table at `$F0A0`.
+
 ## The game's own words
 
 The lettering is not a character set: each letter is a picture, and a row of
