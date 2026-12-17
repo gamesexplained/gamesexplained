@@ -1,0 +1,146 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ball (Game &amp; Watch)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root{--lcd:#c9cdbf;--seg:#1d1f1c}
+.pp-lcd{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;border-radius:6px}
+.pp-lcd-bg{fill:var(--lcd)}
+.pp-seg-on{fill:var(--seg);opacity:.92}
+.pp-seg-off{fill:var(--seg);opacity:.07}
+.pp-seg-mark{fill:var(--coral);opacity:1}
+.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.photo{display:block;width:100%;height:auto;border-radius:6px}
+.pp-frame{grid-template-columns:3fr 2fr;align-items:start}
+@media (max-width:760px){.pp-two,.pp-frame{grid-template-columns:1fr}:root{--gx:16px}}
+.pp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pp-bar button{font-size:14px;padding:5px 12px}
+.pp-bar input[type=range]{flex:1;min-width:140px}
+.pp-mono{font-family:var(--fm);font-size:13px;color:var(--ink-soft)}
+.pp-read,.pp-tab,.pp-cells{border-collapse:collapse;margin-top:12px;font-size:14px}
+.pp-read th,.pp-read td,.pp-tab th,.pp-tab td{padding:4px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+.pp-read th,.pp-tab th{color:var(--ink-mute);font-weight:700}
+.pp-read td{font-family:var(--fm);font-size:13px}
+.pp-cells th,.pp-cells td{padding:2px 6px;text-align:center;font-family:var(--fm);font-size:13px}
+.pp-bit{cursor:pointer;color:var(--ink-mute);border:1px solid var(--line-soft)}
+.pp-bit.on{background:var(--ink);color:var(--surface)}
+.pp-bit.hit{outline:2px solid var(--coral)}
+.pp-na{background:var(--surface-2)}
+#curve{width:100%;height:auto;margin-top:10px}
+.pp-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pp-sheet figure{margin:0}
+.pp-sheet figcaption{font-size:13px;color:var(--ink-soft);margin-top:4px}
+
+@media (max-width:600px){.pp-read{display:block;overflow-x:auto}}
+
+.pp-q{margin:0 0 1em;padding-left:14px;border-left:3px solid var(--line)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1980 · Nintendo</p>
+  <h1>Ball</h1>
+  <p class="sub">Nintendo's first Game &amp; Watch: a juggler, three balls and a clock, run by a calculator chip. Its makers said they made the catch "a little loose" so the game would feel fair, and the code shows exactly how.</p>
+</header>
+<main class="wrap">
+
+<section id="game">
+  <p class="fig">01 · The game</p>
+  <h2 class="t">Juggle the balls, and do not drop one</h2>
+  <p class="lede">A juggler stands in the middle of the screen with balls flying over his head. You lean him left and right so that a hand is under each ball as it comes down.</p>
+  <div class="plate"><img class="photo" src="reference/photo-unit.jpg" width="640" height="480" alt="Ball switched off, in front of its box and instruction booklet: a silver front with GAME &amp; WATCH and BALL printed on it, a grey screen, red LEFT and RIGHT buttons, and GAME A, GAME B and TIME buttons">
+    <p class="cap">Ball, model AC-01, with its box and booklet. Photo by Joshua Murphy, put in the public domain, from <a href="https://commons.wikimedia.org/wiki/File:Game_%26_Watch_Ball.jpg">Wikimedia Commons</a>.</p></div>
+  <p>Ball came out on 28 April 1980. It was the first Game &amp; Watch, a line of small games with a clock that Nintendo went on to make for eleven years. The front is silver, so the first units are called the Silver series. In the United States the toy company Mego sold it as Toss-Up.</p>
+  <div class="plate"><div class="pp-two"><img class="photo" src="reference/game-a.png" width="966" height="624" alt="Ball's screen in Game A: the juggler upright with two balls in the air and a score of 2"><img class="photo" src="reference/game-b.png" width="966" height="624" alt="Ball's screen in Game B: three balls in the air and a score of 40"></div>
+    <p class="cap"><b>Left:</b> Game A, two balls. <b>Right:</b> Game B, three balls. Both pictures come from the program itself, run on the kit's model of the chip and drawn on MAME's copy of the screen.</p></div>
+  <p>Game A has two balls and scores one point for each catch. Game B has three balls and scores ten. The balls speed up as the score goes up. If one ball hits the ground, the screen shows CRUSH! and the game is over: there are no second chances. You can <a href="play.html">play it here</a>.</p>
+  <p>Between games Ball is a clock. One ball floats to and fro over the juggler's head, a step a second, while he leans to catch it.</p>
+  <p class="cap">Sources: <a href="https://www.mariowiki.com/Ball">Ball, Super Mario Wiki</a>; <a href="https://en.wikipedia.org/wiki/Ball_(video_game)">Ball (video game), Wikipedia</a>; MAME 0.289's notes on the unit (<code data-nolink>src/mame/handheld/hh_sm510.cpp</code>).</p>
+</section>
+
+<section id="makers">
+  <p class="fig">02 · The people who made it</p>
+  <h2 class="t">A handful of people at Nintendo did everything</h2>
+  <p>The Game &amp; Watch was the idea of Gunpei Yokoi, who ran Nintendo's first research and development team. The story Nintendo tells is that he got the idea on a bullet train, watching someone pass the time by playing with a calculator.</p>
+  <p>In 2009 Nintendo's president, Satoru Iwata, talked with three people who made the Game &amp; Watch. Makoto Kano was the designer: the screen, the case, the box and the little juggler, who much later became the fighter Mr. Game &amp; Watch. He said he joined when Ball was already under way, and that Yokoi and Satoru Okada had started its first model. The two others, Izushi and Yamamoto, wrote the programs of later games in turns, about one game a month. Everyone did a bit of everything: they drew, wrote programs, built models, and helped in the shops at Christmas.</p>
+  <p>Kano also said that Ball held "a special place in Yokoi-san's heart".</p>
+  <p class="cap">Sources: <a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/0">Iwata Asks: Game &amp; Watch</a>, pages 1, 2 and 5.</p>
+</section>
+
+<section id="made">
+  <p class="fig">03 · How it was made</p>
+  <h2 class="t">A calculator chip, with game pictures in place of numbers</h2>
+  <p>A calculator's screen shows each number with seven bars, called segments. The chip in Ball was made for calculators too. It could switch 72 segments on and off, and the team used them for pictures instead of numbers.</p>
+  <blockquote class="pp-q">"In the upper right-hand corner of the screen for Game &amp; Watch: Ball was a four digit counter for points and time. There, we used 28 segments."</blockquote>
+  <p>That left 44 for the juggler and the balls. Kano noticed that the clock has no colon between the hours and the minutes, and guessed that the clock came late in the making, or that the team did not want to spend a segment on it.</p>
+  <p>The team tested each game on a big model of the screen lit by tiny bulbs, and changed it until it felt right. The makers said they cared most that a miss should never feel unfair:</p>
+  <blockquote class="pp-q">"We decided to make it so that in situations where the players were likely to think they had caught it, the game would also recognize it as such. They hadn't caught it according to the signal, but we made the game's judgment a little loose."</blockquote>
+  <p class="cap">Sources: <a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/1">Iwata Asks: Game &amp; Watch, page 2</a> and <a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/2">page 3</a>.</p>
+</section>
+
+<section id="code">
+  <p class="fig">04 · Where the history meets the code</p>
+  <h2 class="t">The "loose" catch is a ball that waits at the hand</h2>
+  <p><b>The loose judgment.</b> The program does not check a catch at the moment a ball arrives. A ball waits at the hand's place until its next move, and any lean before then still catches it. At the start of Game A that is about three quarters of a second (<a href="how-it-works.html#catch">How it works, section 03</a>).</p>
+  <p><b>The segments.</b> The makers counted 28 segments for the counter and 44 for the game. The screen has 66 in all: the 28, and 38 for the game. The chip's other six have no shape on Ball's screen (<a href="how-it-works.html#screen">How it works, section 06</a>).</p>
+  <p><b>The four digits.</b> The makers said that from the second game, Flagman, the first digit could only show a 1, so those scores stop at 1999. Ball's first digit is a whole one, and its score runs to 9999 before it starts again from 0000 (<a href="discoveries.html#d05">Discoveries, section 05</a>).</p>
+  <p><b>No colon, and no off switch for the sound.</b> The program draws the time with the same four digits as the score, and has no segment for a colon. It has no way to turn the sound off either. As Kano said of the remake: "you couldn't shut off the sound in the old one, but this time you can."</p>
+  <p><b>The test pad.</b> MAME's notes list a factory test pad on the board, "Invincibility". The program reads it once, when the unit is switched on, and then runs a second copy of its catching code with the tests of the juggler's pose taken out (<a href="discoveries.html#d02">Discoveries, section 02</a>).</p>
+  <p class="cap">Sources: <a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/1">Iwata Asks: Game &amp; Watch, page 2</a> and <a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/4">page 5</a>; MAME 0.289's driver for AC-01.</p>
+</section>
+
+<section id="reception">
+  <p class="fig">05 · How it was received</p>
+  <h2 class="t">Thirty years on, a reviewer found it slow to get going</h2>
+  <p>In 2010 Nintendo sold Ball again as a download for the DSi. Jon Wahlgren reviewed it for Nintendo Life and gave it 3 out of 10. He thought it was the place to start for anyone curious about Nintendo's history, but a dull game today:</p>
+  <blockquote class="pp-q">"The problem is that until you're hundreds of points deep the game poses next to no challenge for anyone accustomed to more taxing fare."</blockquote>
+  <p>The code bears him out, and goes further. Game A starts slow on purpose, gets faster every ten points, and reaches its top speed at 390. From 400 on, every hundred points starts at the same speed again, so the game never gets harder than it is in its first few hundred (<a href="how-it-works.html#speed">How it works, section 04</a>).</p>
+  <p class="cap">Source: Jon Wahlgren, <a href="https://www.nintendolife.com/reviews/2010/04/game_and_watch_ball_dsiware">Game &amp; Watch Ball Review (DSiWare)</a>, Nintendo Life, 20 April 2010.</p>
+</section>
+
+<section id="later">
+  <p class="fig">06 · Ball again</p>
+  <h2 class="t">A remake with a mute button, on a different chip</h2>
+  <p>For its 30th birthday, Nintendo made Ball again as a gift for members of its Club Nintendo, in Japan in 2010 and later in North America and Europe. Kano worked on it from memory, because none of the old papers were left. He kept the black bars at the sides of the screen, which once hid stray wiring, and added one thing: a way to turn the sound off. "If you mute it, you can play on the train."</p>
+  <p>MAME's notes say the remake runs on a different kind of chip, an ATmega169PV, so it is not the program on this site.</p>
+  <p>Ball also came back in colour as Mario the Juggler in 1991, the last Game &amp; Watch, and on the Game Boy Color in Game &amp; Watch Gallery 2.</p>
+  <p class="cap">Sources: <a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/4">Iwata Asks: Game &amp; Watch, page 5</a>; MAME 0.289's notes (<code data-nolink>hh_sm510.cpp</code>, "RGW-001"); <a href="https://en.wikipedia.org/wiki/Ball_(video_game)">Ball (video game), Wikipedia</a>; <a href="https://www.mariowiki.com/Ball">Ball, Super Mario Wiki</a>.</p>
+</section>
+
+<section id="others">
+  <p class="fig">07 · Other people's work</p>
+  <h2 class="t">MAME keeps the program and the screen</h2>
+  <p>This site starts from MAME's copy of Ball: the chip's program and a drawing of the screen with each segment as a shape of its own. MAME's Game &amp; Watch driver is by hap and Henrik Algestam, with thanks to Sean Riddle, Igor, Lee Robson and Milan Galcik. Its notes name the buttons, the test pad and the chip, and its model of the chip is the one the kit's own model is held to, instruction for instruction.</p>
+  <p class="cap">Source: <a href="https://github.com/mamedev/mame/blob/master/src/mame/handheld/hh_sm510.cpp">MAME, hh_sm510.cpp</a>.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

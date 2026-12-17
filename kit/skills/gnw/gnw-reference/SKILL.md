@@ -156,10 +156,12 @@ loads a different value; that is how a table of values is written.
 - A 15-bit divider counts the crystal, 32,768 a second. When it wraps,
   once a second, it sets the **1 Hz flag** (gamma; `sm510base.cpp`,
   `div_timer_cb`). `TG` skips when the flag is clear, and clears it:
-  the clock's seconds. `IDIV` clears the divider's low 9 bits (on the
-  SM5A; `sm500op.cpp`), and `DTA` reads its bits 11-14 into A, a value
-  that steps 16 times a second, which a game uses as a timer or a
-  random number.
+  the clock's seconds. `IDIV` clears the divider's bits 6-14 and keeps
+  bits 0-5 on the SM5A (`sm500op.cpp`, `m_div &= 0x3f`; the comment
+  beside it says "low 9 bits", which the code does not do), so `DTA`
+  reads 0 just after it. `DTA` reads bits 11-14 into A, a value that
+  steps 16 times a second, which a game uses as a timer (ADX $C after
+  DTA carries a quarter second after an `IDIV`) or a random number.
 - **CEND** stops the clock: the chip sleeps until a button is pressed
   (any K input of a selected row) or the 1 Hz flag is set, then wakes at
   page 0, step 0, with CB 0 (`sm500.h`, `wakeup_vector`). A watch's
