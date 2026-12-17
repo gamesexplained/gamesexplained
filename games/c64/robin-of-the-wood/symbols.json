@@ -13978,6 +13978,11 @@
    "text": "Polls key 3 - CIA1's column 0, row 1 - and holds the game while it is held: clearing $B8 stops the interrupt's per-frame work at $8CF9, so play and the joystick freeze while the music plays on. It then waits for the key to come up, waits for it to go down again and sets $B8 back to 1. The other writers of $B8 are the play loop's own $8E8E and the set-up at $A8A2."
   },
   {
+   "address": 36758,
+   "type": "line",
+   "text": "The rest of the word table at `$8F95`: pointers to the rows of the letter buffer at `$1394`, five bytes apart, `$1394`, `$1399`, `$139E` and on. The table before it at `$8F75` is the same shape for the bitmap rows at `$2000`, forty bytes apart, and `$9126` reads both."
+  },
+  {
    "address": 36807,
    "type": "line",
    "text": "Draws one picture block. A is the block number, bit 7 asking for it mirrored, and X the cell. The header holds two counts - the high nibble times eight bytes a row, the low nibble the rows - then a colour byte: below $10 one colour for the block, from $10 a colour in the low nibble and one colour a cell after it in the next byte's. The rows are built at $10A0-$10C7, mirroring through $9597 when bit 7 is set, then copied into the bitmap at the address the cell gives, 40 bytes a row, and the colours into the video-matrix shadow at $1394 and the colour-RAM shadow at $1664, which $918F copies to $0400 and $D800 once the screen is drawn."
@@ -14063,6 +14068,11 @@
    "text": "Draws the seller, the face in the tree the contributor identifies as the Ent, and only on the screen in $20 and $21, which is the one where $CCA4, $CCF2 and $CDF8 spend three bags of gold. The script is the nine bytes at $9386. Because the four picture blocks take their colours from the cells of the screen being drawn, the same figure is green on one screen and brown on another."
   },
   {
+   "address": 38241,
+   "type": "line",
+   "text": "Acts only when Robin is on map row 11 and column 11 - it returns unless `$87` and `$88` are both `$0B` - and then clears eight rows of eight bytes at `$1691`, `$16B9`, `$16E1` and on, forty bytes apart, which is an eight by eight block of the low RAM the screen's cells are built in."
+  },
+  {
    "address": 38452,
    "type": "line",
    "text": "Not an entry: the second byte of the `cpy #$BB` at `$9633`, inside the mirror at `$9597`."
@@ -14078,9 +14088,19 @@
    "text": "99 bytes that decode as instructions and are typed as data; they follow $96A9 and nothing reached them in the play census either."
   },
   {
+   "address": 38766,
+   "type": "line",
+   "text": "The rest of the word table at `$976D`, which five routines read as `lda $976D,y` and `lda $976E,y` together: twenty-four pointers to the colour RAM rows the picture is drawn in, `$D828`, `$D850` and on, forty bytes - one screen row - apart. `$99A5`, `$9CBF`, `$9E3D`, `$9F2E` and `$A7ED` are the readers."
+  },
+  {
    "address": 38895,
    "type": "line",
    "text": "The table of kind bases `$99E8` reads: 0, 10, 20, 26 and 32, the first picture of each run in the bank at `$799F`, added to the frame `$92` before the sum is doubled. Four zeros follow the five bases, then a run of 0 to 9 with `$FF` after it, then 0, 1, 2 and 3: small tables of their own that other code reads at its own offsets."
+  },
+  {
+   "address": 38958,
+   "type": "line",
+   "text": "The rest of the word table at `$982D`: twenty-four pointers to the rows of a picture in the bitmap at `$2000`, `$2040`, `$2180`, `$22C0` and on, a row of 320 bytes apart, which is the shape a picture block is copied into. Five routines read it, the same ones as the colour table at `$976D`."
   },
   {
    "address": 39007,
@@ -14131,6 +14151,11 @@
    "address": 39616,
    "type": "line",
    "text": "Starts a swing: refuses while $75 is $8C or more, snaps his column and row to whole cells, sets the strike block's origin through $9E29, saves the cells it will paint through $9E91 and clears the 80-byte picture buffer at $FD90 before setting $A8."
+  },
+  {
+   "address": 39824,
+   "type": "line",
+   "text": "Chooses which picture table the attack is drawn from: it doubles `$AA`, reads `$981B`, and takes the pointer from `$83E5` when that byte is not 2 and from `$8401` when it is, writing the pair into the operand at `$9E1A`/`$9E1B`. The picture copier at `$9E17` reads the patched address, which is why the two tables can share one copy routine."
   },
   {
    "address": 39863,
@@ -14226,6 +14251,11 @@
    "address": 40975,
    "type": "line",
    "text": "Rubs Robin's sprite pictures out, which is what plays when the last life goes. It walks the index bytes at `$9FDF` and ANDs the byte at `$0820,y` and the byte at `$0850,y` - the two halves of his pictures - with a fresh number from `random`, a pause of two rounds between entries; then it walks the same list again and zeroes those bytes in `$0800`, `$0820` and `$0850`, so the figure wears away and then goes. The counter at `$A03A` is meant to say how many dissolves to run, but `$A039` loads A with zero and the branch after it is never taken, so one pass of each is what happens."
+  },
+  {
+   "address": 41018,
+   "type": "line",
+   "text": "The counter `$A00F` decrements, and then the two loops that finish the dissolve: the first `lda` before its branch is loaded with zero, so the branch is never taken and the counter has no effect; the second loop walks the index list at `$9FDF` again and stores zero in `$0800`, `$0820` and `$0850`, with `$4111` pausing two rounds a step. The thirty-six bytes here are the operand of the counter and that whole tail."
   },
   {
    "address": 41091,
@@ -14458,6 +14488,11 @@
    "text": "Reads the keyboard matrix and the fire line and leaves a code in $EB: 1, 2, 3 or 4 for the four keys it tests, choosing each row by writing $DC00 and reading $DC01, 4 also for fire (bit 4 of $2F), and 0 when none is held. Called from $A8D3 in the menu loop."
   },
   {
+   "address": 44070,
+   "type": "line",
+   "text": "Sixty-four bytes the disassembler typed as data that are a routine: it clears `$45`, sets X to `$12` and calls `$CE41`, then walks eighteen entries - the count it loads from `$AE19` - taking a pointer each time from the pair at `$AE1A`/`$AE1B` and drawing it with `$A7D8`, which is the panel's object list. It also stores the count into its own operand at `$AC4C`. No jump or call in the image names `$AC26`, so as far as the bytes show this copy is never run."
+  },
+  {
    "address": 44259,
    "type": "line",
    "text": "Scans the whole keyboard: X from $2F down, each row selected by $DC00 from $AD1A,X inverted and tested against the mask at $AD4A,X with interrupts off, and the first key down stops it with its code in $44; the loop repeats until a key is found. key_match compares $44 with the five codes at $1CD6."
@@ -14581,6 +14616,11 @@
    "address": 45277,
    "type": "line",
    "text": "Switches Robin's two sprites on, keeps only their X MSB bits in $D010, and goes on to place the three character sprite pairs whose records start at $B0AB: each live slot copies its 128 bytes from $1934, $19B4 or $1A34 into the sprite data at $0880, $0900 or $0980, sets both sprites' x and y 21 apart and its two colours at $D029, then ORs its bits into $D015 - $0C, $30 or $C0 - so the pair is switched on. Live at play: $D015 reads $0F for sprites 0-3 with a pair at x 6 to 14, and $03 while no character is on the screen."
+  },
+  {
+   "address": 45514,
+   "type": "line",
+   "text": "Places the three figures on a new screen: `$99` is set to 1, the twenty-four bytes at `$B0AB` are zeroed (one frame counter a row), the window pointer `$97`/`$98` is set to `$1934`, and then `character_a_draw`, `$BA21` and `draw_character_slots` put the figures and their pictures in place."
   },
   {
    "address": 45554,
@@ -14721,6 +14761,11 @@
    "address": 47431,
    "type": "line",
    "text": "The low byte of the `sta $1C8F` at `$B948`, which `$B93D` fills in with the direction bit of `$1C8F` before this code runs: the store writes the frame byte back with its direction kept."
+  },
+  {
+   "address": 47536,
+   "type": "line",
+   "text": "Builds the window the Hermit is drawn from: it writes a ramp of 0 to 31 into the 32 bytes at `$1BDC`, picks `$1C8F & 7` into the table at `$69ED` and copies that 96-byte picture into `$1BFC`, 32 bytes into the window. `$B9DA` then translates every byte from 24 on through the table at `$0300` and reverses each three-byte row in two loops that skip byte 63, the byte a sprite does not display. `$B980` and `$B984` are its callers."
   },
   {
    "address": 47578,

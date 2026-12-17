@@ -2201,3 +2201,42 @@ byte pairs, a pointer split low and high and two colour bytes, and the
 big things are the same shape at `$C47B`-`$C480`. The three row entries
 at `$F04E`, `$F5D6` and `$F754` are written up as never followed, which
 is what rows 16 to 19 drawing no second list means.
+
+## 17 December 2026, the row tables and the last named targets
+
+This run took the rest of the list: 91.5 % to 92.4 % (40,216 of 43,509,
+code 85.2 %, data 95.6 %, 3,293 bytes bare in about 280 runs) with nine
+comments.
+
+Four of them are word tables and their readers. `$8F75` points at the
+bitmap rows from `$2000` forty bytes apart, `$8F95` at the rows of the
+letter buffer at `$1394` five bytes apart, `$976D` at the colour RAM rows
+from `$D828`, and `$982D` at the rows of a picture block, `$2040`, `$2180`
+and on, 320 bytes a row. The first two are read together at `$9126`; the
+last two by `$99A5`, `$9CBF`, `$9E3D`, `$9F2E` and `$A7ED`. Each was
+found the same way: search the address in every absolute addressing mode,
+then read the routine that came back.
+
+`$B9B0` is the window builder behind the Hermit and it settles a question
+the graphics page raised: it writes a ramp of 0 to 31 into the 32 bytes at
+`$1BDC` and then the 96-byte picture at `$1BFC`, where `copy_character_picture`
+writes 24 zeros and a 104-byte picture. Two pieces of code build the same
+slot's window in two different shapes, which is why the Hermit's picture
+does not line up with the character pictures'.
+
+The rest: `$9B90`, which patches the attack's source pointer from `$83E5`
+or `$8401`; `$B1CA`, which places the three figures on a new screen;
+`$A03A`, the dissolve's counter and the two clearing loops after it; and
+`$9561`, a clear that only acts on row 11 column 11 of the map.
+
+`$AC26` was the last of the named targets and is a routine the
+disassembler had typed as data: it clears `$45`, calls `$CE41` and draws
+eighteen entries through `$A7D8`, and no jump or call in the image names
+it. It is written up as code that never runs, which is a different claim
+from a gap and had to be checked rather than assumed.
+
+What is left has no shortcuts: every remaining bare run is its own
+symbol, so there is no tail to fold into a described neighbour, and the
+work is one reading per run - the code between `$94CC` and `$C513` first,
+then about 250 small fragments, most of them an operand byte of an
+instruction that patches itself.

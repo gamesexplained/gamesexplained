@@ -236,9 +236,19 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 91.5 %: 39,804 of
-  43,509 bytes explained, code 11,121 of 13,287 (83.7 %) and data 28,683 of
-  30,222 (94.9 %), with 3,705 bytes bare in about 290 runs. The pass after
+- **Coverage at 100 %.** On 17 December 2026 it is 92.4 %: 40,216 of
+  43,509 bytes explained, code 11,322 of 13,287 (85.2 %) and data 28,894 of
+  30,222 (95.6 %), with 3,293 bytes bare in about 280 runs. The pass after
+  the 91.5 % one took the row-pointer tables (`$8F75`, `$8F95`, `$976D`,
+  `$982D`), the Hermit's window builder `$B9B0`, the attack's two source
+  tables at `$9B90`, the placement `$B1CA`, the dissolve's tail at
+  `$A03A`, the row-11 screen clear at `$9561`, and the routine at `$AC26`
+  that nothing calls. Every remaining run has its own symbol - none is a
+  tail the disassembler split off a described neighbour - so the rest is
+  one piece of work per run: the code between `$94CC` and `$C513`
+  (`$B5A7`, `$B44C`, `$B90C`, `$CC69`, `$B34D`, `$9B23`, `$BCE2`, `$9597`,
+  `$92F1`) and then the long tail of small fragments, most of them a single
+  operand byte of an instruction that patches itself. The pass after
   the 88.5 % one took the targets the previous pass had listed: the five
   112-byte weapon pictures at `$C81B`-`$C9DB` with the routine at `$CA7B`
   that composes them, the Witch's four bitmap rows at `$FD28`-`$FD70`

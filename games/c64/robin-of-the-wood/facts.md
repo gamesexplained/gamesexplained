@@ -1673,6 +1673,36 @@ not what a player is likely to meet:
   ever read. `$F04E`, `$F5D6` and `$F754` are the picture data that fills
   the bank before the letter table at `$F0A0`.
 
+- **The row pointers.** Three word tables point at the rows of a picture
+  the panel and the status strip are drawn in: `$8F75` at the bitmap rows
+  from `$2000` forty bytes apart, `$8F95` at the letter buffer's rows from
+  `$1394` five bytes apart, `$976D` at the colour RAM rows from `$D828`,
+  and `$982D` at the bitmap rows of a picture block, `$2040`, `$2180` and
+  on, a row of 320 bytes apart. `$9126` reads the two at `$8F75` and
+  `$8F95`; `$99A5`, `$9CBF`, `$9E3D`, `$9F2E` and `$A7ED` read the other
+  two.
+- **The Hermit's window is built, not copied.** `$B9B0` writes a ramp of
+  0 to 31 into the 32 bytes at `$1BDC` and then copies the 96-byte picture
+  that `$1C8F & 7` names into `$1BFC`; `$B9DA` translates every byte from
+  24 on through `$0300` and reverses each three-byte row, skipping byte
+  63, the byte a sprite does not display. So the figure is a window of two
+  sprites and the ramp is filler where the character pictures carry 24
+  zeros - the two are built by different code for the same slot.
+- **Two tables the attack can be drawn from.** `$9B90` doubles `$AA`,
+  reads `$981B` and patches the operand at `$9E1A`/`$9E1B` with a pointer
+  from `$83E5` or, when that byte is 2, from `$8401`. The copier at
+  `$9E17` reads the patched address, so one routine serves both.
+- **A third way the figures are placed.** `$B1CA` is what a new screen
+  goes through: `$99` is set to 1, the twenty-four frame counters at
+  `$B0AB` are zeroed, `$97`/`$98` are pointed at `$1934`, and
+  `character_a_draw`, `$BA21` and `draw_character_slots` then put the
+  three figures and their pictures in place.
+- **A routine nothing calls.** `$AC26` is sixty-four bytes the
+  disassembler typed as data. It is code: it clears `$45`, calls `$CE41`,
+  and draws eighteen entries from the pointer table at `$AE1A`/`$AE1B`
+  through `$A7D8`. No jump or call in the image names it, so this copy is
+  never run.
+
 ## The game's own words
 
 The lettering is not a character set: each letter is a picture, and a row of
