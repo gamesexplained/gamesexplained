@@ -1959,3 +1959,59 @@ pass.
   the page's provenance by the boot checkpoint. A first, plain boot probe
   armed its checkpoint and then waited 240 seconds at the cracktro's key
   wait without pressing a key, which is 240 seconds spent proving nothing.
+
+## 17 December 2026: the win condition, and what it does not ask
+
+- **The win is one test of three values and nothing else.** `$8F2C` reads
+  `$D6` (magic arrows), `$88` (map row) and `$87` (map column) and sets
+  `$D3` = 1 with `$D4` = `$FF` only at 3, 7 and 9. `$8EF6` calls it every
+  pass of the play loop, so the test belongs to the frame and not to a
+  door: whatever brings Robin to row 7 column 9, the next pass ends the
+  run.
+
+- **Nine scenarios, and seven of them are nothing at all.**
+  `work/win_condition.py` pokes the three values from `work/play-safe.vsf`
+  and arms a checkpoint on every store to `$D4`, so a scenario that stops
+  names the ending it reached. With 0, 1 or 2 arrows on the cell no store
+  happens: no message, no barrier, no death, the loop simply keeps going,
+  which is the answer the contributor asked for. One column short, one row
+  short and three arrows at the start of the wood are the same nothing.
+
+- **A win on the last life wins.** `$8EF6` runs the death test, then
+  `lose_life`, then the win test in the same pass, so a run whose energy
+  runs out standing on the winning cell gets `$D4` = 0 from `$9FA7` and
+  `$FF` from `$8F44` before the loop reads `$D3`. Held live with `$F7` at
+  0 and `$5D` at 1, and again with two lives.
+
+- **The room is not the marker.** Picture 33 sits at nine map cells - six
+  straight (row 3 columns 8 and 12, row 4 column 6, row 7 columns 6 and 9,
+  row 9 column 8) and three mirrored at `$A1` (row 4 columns 10 and 11,
+  row 7 column 7) - and only row 7 column 9 wins. A player who reads the
+  room as the goal will walk through the door eight other times and be
+  told nothing.
+
+- **The ending's frame, and the only lit pixels in the game.** Reading the
+  panel's tail to close its last bare bytes found `ending_lines` (`$AF77`)
+  painting a frame twice: `$0C` along the top and bottom colour-RAM rows
+  and down the first and last column, then four lines through `line_draw`
+  along the edges of the bitmap, from the endpoint pairs at `$AF61`. The
+  plotter `pixel_plot` at `$A9CF` masks a pixel's two bits away, so the
+  lines `aim_lines` draws during play wipe pixels out; `ending_lines`
+  patches the mask instruction at `$AA0B` to `ORA $AA11,X` for its four
+  lines and puts `AND $AA15,X` back afterwards. That patch is the only
+  writer of a lit pixel in the image.
+
+- **Two comments were wrong and are corrected in place.** `pixel_plot`'s
+  said the row's low two bits picked the mask and stopped there; it is the
+  column's low two bits, and the row's low three bits are added to a base
+  from the 25-word table at `$982D` that walks the bitmap `$2000`-`$3F3F`
+  in 320-byte steps, which is how 40 four-pixel strips of eight rows are
+  laid out. `ending_lines`' said it restored the pointers "as it goes";
+  it stores the `AND` once, after the last line.
+
+- **Coverage.** The last 42 bare bytes of the ending are described - the
+  high halves of the panel's row table at `$AE79`, the eleven glyph
+  indexes the disassembler had typed as code at `$AEB4`, and the frame and
+  its two patch operands at `$AF61` - and the two blocks are typed as data
+  so the Source tab stops showing glyph indexes as instructions. The
+  figure went from 84.1 % to 84.7 %, 36,832 of 43,509 bytes.

@@ -154,6 +154,16 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <p>The left-hand set is built at every screen whether or not a swing happens, and the tape carries none of it: at the hand-over, <code>$0A00</code> still holds a piece of code. The Graphics tab draws the thirteen pictures as the file carries them, which is the right-hand set.</p>
 </section>
 
+<section id="win">
+  <p class="fig">09 · The win</p>
+  <h2 class="t">Secret: the room that wins is drawn nine times, and only one of its cells counts</h2>
+  <p class="lede">Three charmed arrows on one square of the map end the game in Robin's favour. The same room stands at eight other places in the wood, and standing on any of them does nothing at all.</p>
+  <p><code>win_test</code> at <code>$8F2C</code> is the whole of it, and it asks three questions of three bytes: <code>$D6</code>, the charmed arrows, must read 3; <code>$88</code>, the map row, 7; and <code>$87</code>, the map column, 9. Any other answer returns at once. The play loop calls it at <code>$8EF6</code>, once a pass, so the test belongs to the frame rather than to a door in the drawing: whatever brings Robin onto row 7 column 9, the next pass ends the run, and a life, a sword or a bow plays no part in it.</p>
+  <p>Run live with <code>work/win_condition.py</code>, which pokes the three bytes and watches every store to <code>$D4</code>, the byte that says which ending to run. With none, one or two arrows on the square the game does nothing whatsoever: no message, no barrier, no death, and <code>$D3</code> stays 0, so play simply carries on. A column short, a row short, or three arrows anywhere else in the wood is the same nothing. Nor is the square marked in any way for the player.</p>
+  <p>Picture 33, the tournament room with the arched door, is what the map holds at nine cells: row 3 columns 8 and 12, row 4 column 6, row 7 columns 6 and 9, row 9 column 8, and its mirrored copy at row 4 columns 10 and 11 and row 7 column 7. Only row 7 column 9 wins, so a player who takes the room as the goal can walk through that door eight more times and be told nothing.</p>
+  <p>A win on the last life still wins. The death test, <code>lose_life</code> and the win test run one after another in the same pass, so a run whose energy gives out on the winning square has <code>$D4</code> set to 0 at <code>$9FA7</code> and overwritten with <code>$FF</code> at <code>$8F44</code> before the loop reads it. Either way the run ends on the same panel, with its first row reading "CONGRATULATIONS" instead of "GAME OVER"; the Maps tab draws the wood the nine cells sit in.</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script>

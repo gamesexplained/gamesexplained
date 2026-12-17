@@ -236,9 +236,9 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 84.1 %: 36,551 of
-  43,442 bytes explained, code 10,314 of 13,298 (77.6 %) and data 26,237 of
-  30,144 (87.0 %), with 6,891 bytes bare. The pass that day verified the
+- **Coverage at 100 %.** On 17 December 2026 it is 84.7 %: 36,832 of
+  43,509 bytes explained, code 10,438 of 13,287 (78.6 %) and data 26,394 of
+  30,222 (87.3 %), with 6,677 bytes bare. The pass that day verified the
   contributor's reading of the memory below the game and settled it: four
   ranges the game writes or clears before anything reads them are now
   excluded (`$0000`-`$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF`,
@@ -253,7 +253,11 @@ Everything Bronze has, plus:
   wants one sentence saying which structure it belongs to. Most of the
   rest are "no comment on a_XXXX" for an operand address the disassembler
   minted inside a commented routine: a one-line comment saying which
-  instruction owns the byte clears each.
+  instruction owns the byte clears each. The ending is now closed: the
+  last pass described the panel's row table, the glyph indexes the
+  disassembler had typed as code at `$AEB4`, the frame `ending_lines`
+  draws and the two operands it patches into `pixel_plot`, and typed those
+  two blocks as data, which is where 84.1 % to 84.7 % came from.
 - **Hand edits in `symbols.json`.** The fourteen comments of the 17
   December passes were written straight into `symbols.json` and the listing
   built again from `work/play-forest.vsf`, since no disassembler project was

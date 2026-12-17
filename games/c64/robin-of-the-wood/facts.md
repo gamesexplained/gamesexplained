@@ -224,7 +224,7 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
 - **The ledger counts none of the four.** `game.json` excludes `$0000`-
   `$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF` and `$1000`-`$1FFF`, each
   because the game writes or clears it before anything reads it, and
-  coverage is 84.1 % on 17 December 2026, 36,551 of 43,442 bytes. The
+  coverage is 84.7 % on 17 December 2026, 36,832 of 43,509 bytes. The
   sprite area at `$0800`-`$09FF` stays counted, because the game does not
   write all of it: what the file holds in a slot no picture has taken is
   still there.
@@ -1744,6 +1744,27 @@ text is a list of picture numbers.
   column 9 of the captures (`work/screens/07_09.bin`) is a white masonry
   wall with a green arched door, inside the built-up region the montage
   reads as rooms (rows 2 to 10, columns 5 to 12).
+- **Nothing else in the ending is conditional.** Nine scenarios were run
+  from the play snapshot with `work/win_condition.py`, which pokes the
+  three values the test reads and arms a checkpoint on every store to
+  `$D4` (*live*). With 0, 1 or 2 arrows on the cell nothing happens at
+  all: no message, no barrier, no death, and `$D3` stays 0, so the play
+  loop runs on. One column short (8, 7), one row short (9, 6) and three
+  arrows anywhere else are the same nothing. Three arrows on the cell is
+  the win, and the pass that wins stops at `$8F46`, the instruction after
+  the store. Three arrows with no energy left on the last life also wins:
+  `$8EF6` calls the win test after the death test in the same pass, so
+  `lose_life` writes 0 to `$D4` at `$9FA7` and `$8F44` writes `$FF` over
+  it before the loop compares `$D3`.
+- **The winning room is drawn nine times.** Picture 33, the tournament
+  room, is the map cell's content at six places - row 3 columns 8 and 12,
+  row 4 column 6, row 7 columns 6 and 9, row 9 column 8 - and its
+  mirrored twin `$A1` at row 4 columns 10 and 11 and row 7 column 7. Only
+  row 7 column 9 wins: that cell at `$EA61` reads `$21`, and `$E7D5` is
+  the 31 (cell, block) pairs that build picture 33 wherever it is named.
+  So the room is not the marker: the door, which the *longplay* walks
+  through, is drawn on nine screens, and the cell that ends the game is
+  one of them.
 - **The ending screen is the game-over panel with its first row changed.**
   `$AF16` reads `$D4`; non-zero and it moves the panel's own row pointer at
   `$AE78`/`$AE79` to `$AE82`, the "CONGRATULATIONS" descriptor, and jumps
@@ -1753,6 +1774,29 @@ text is a list of picture numbers.
   on, with "GAME OVER" replaced by "CONGRATULATIONS" - nothing else is
   drawn, which is what the *longplay* shows: the screen changes and the run
   is over.
+- **The panel's five rows, and the frame round them.** `$AE77` holds the
+  count, 5, copied over the `CPX` operand at `$AF4E`; `$AE78`/`$AE79` hold
+  the five row addresses as low bytes then high bytes, which the loop at
+  `$AF3D` and `$AF42` reads as one pair at a time. The
+  call after the loop, `ending_lines` at `$AF77`, paints the frame: `$0C` into the forty
+  colour-RAM bytes of the top screen row at `$D800` and of the bottom at
+  `$DBC0`, then into the first and last byte of each of the first
+  twenty-four rows, and then four lines through `line_draw` from the
+  endpoint pairs at `$AF61` - (0,0) to (159,0), (0,199) to (159,199),
+  (0,0) to (0,199) and (159,0) to (159,199), the four edges of the bitmap
+  at `$2000`. The plotter writes a lit pixel only here:
+  `pixel_plot` at `$A9CF` masks a pixel's two bits away, so every line
+  `aim_lines` draws during play wipes one out, and `ending_lines` patches
+  the mask instruction at `$AA0B` to `ORA $AA11,X` before its first line
+  and back to `AND $AA15,X` after its last.
+- The two mask tables sit beside the plotter: `$AA11`-`$AA14` is `$C0`,
+  `$30`, `$0C`, `$03`, one per pixel of a byte, and `$AA15`-`$AA18` is
+  their complement, `$3F`, `$CF`, `$F3`, `$FC`. `pixel_plot` picks between
+  them with the column's low two bits and reaches its byte with the column
+  shifted right twice and multiplied by eight, so the bitmap is held as
+  40 four-pixel strips of eight rows each; the row's top three bits choose
+  one of the 25 words at `$982D`, 320 bytes apart from `$2000` to `$3E00`,
+  and its low three bits are added to that base.
 - The magic-arrow count is drawn through the numeral table at `$F0D4`,
   indexed by `$D6` times two (`$AFE2`-`$AFF0`), so the display changes with
   every arrow bought: entries 0 to 3 of that table are the digits 0 to 3,
@@ -2230,7 +2274,7 @@ What the readers say, stretch by stretch:
 
 Not measured. This is a Bronze run: no sample of the listing's comments
 was checked by a second model (`60-verify`), so nothing is claimed about
-the comments' accuracy. There are eight comments in the listing, all
+the comments' accuracy. The listing carries 546 comments, all
 written by this run.
 
 ## Live tests
@@ -2250,3 +2294,5 @@ written by this run.
 | The map has a screen above and below | `work/rows_probe.py`: `$88` poked to 14, 15, 16 and 17 at column 1, `$8F` set so `$918F` draws it | four different pictures: `$03`, `$96`, `$17` and `$00` |
 | Walking north and south | `work/north_probe.py` and `work/ns_probe.py`: up and down held for up to eight presses from `play-forest.vsf` and `play-safe.vsf` | he moved from y 66 to 48 on the first and from 66 to 40 on the second, and down to 86 on the second, then stopped: the scenery refused the edge on both screens, so these two walks did not cross |
 | The panel's two counters are `$3E` and `$3F` | `work/area_panel.py`: 16 bits of `$1C70` poked in and `$D6` to 2, the energy and the lives poked down until the run ended, screenshot `work/shots/area-panel.png` | `$3E` 10, `$3F` 6, and the panel drew `area covered 10` and `overall 06` beside `magic arrows 2` |
+| The win needs three arrows and one cell | `work/win_condition.py`: `$D6`, `$88` and `$87` poked to each of nine combinations from `work/play-safe.vsf`, a checkpoint armed on every store to `$D4` | 0, 1 and 2 arrows on the cell wrote nothing to `$D4`, so the loop ran on with nothing drawn, said or taken; 3 arrows on it wrote `$FF` at `$8F44` and stopped at `$8F46`; one column short, one row short and three arrows at the start of the wood wrote nothing |
+| A win on the last life still wins | `work/win_condition.py`, its last two scenarios: energy `$F7` at 0 and `$5D` at 1, then `$5D` at 2, three arrows on the cell | both won. On the last life the first store to `$D4` in the pass is `lose_life`'s 0 at `$9FA7`, and the win test's `$FF` at `$8F44` follows it before the loop reads `$D3` |

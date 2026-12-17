@@ -577,12 +577,12 @@
   {
    "start": 44724,
    "end": 44734,
-   "type": "Code"
+   "type": "Byte"
   },
   {
    "start": 44735,
    "end": 44797,
-   "type": "Undefined"
+   "type": "Byte"
   },
   {
    "start": 44798,
@@ -5541,9 +5541,9 @@
   },
   {
    "address": 36631,
-   "name": "s_8F17",
+   "name": "ctrl_ends_run",
    "type": "Subroutine",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 36651,
@@ -5553,9 +5553,9 @@
   },
   {
    "address": 36652,
-   "name": "s_8F2C",
+   "name": "win_test",
    "type": "Subroutine",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 36678,
@@ -7905,15 +7905,21 @@
   },
   {
    "address": 43531,
-   "name": "f_AA0B",
+   "name": "pixel_mask_op",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
+  },
+  {
+   "address": 43537,
+   "name": "pixel_set_masks",
+   "type": "Field",
+   "kind": "user"
   },
   {
    "address": 43541,
-   "name": "f_AA15",
+   "name": "pixel_clear_masks",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 43545,
@@ -8211,27 +8217,69 @@
   },
   {
    "address": 44663,
-   "name": "a_AE77",
-   "type": "AbsoluteAddress",
-   "kind": "auto"
+   "name": "panel_row_count",
+   "type": "Field",
+   "kind": "user"
   },
   {
    "address": 44664,
-   "name": "a_AE78",
-   "type": "AbsoluteAddress",
-   "kind": "auto"
+   "name": "panel_row_table",
+   "type": "Field",
+   "kind": "user"
   },
   {
    "address": 44665,
-   "name": "a_AE79",
-   "type": "AbsoluteAddress",
-   "kind": "auto"
+   "name": "panel_row_table_hi",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44674,
+   "name": "panel_row_congratulations",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44696,
+   "name": "panel_row_game_over",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44712,
+   "name": "panel_row_magic_arrows",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44724,
+   "name": "panel_row_magic_arrows_glyphs",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44735,
+   "name": "panel_row_area_covered",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44758,
+   "name": "panel_row_overall",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 44781,
+   "name": "panel_row_press_fire",
+   "type": "Field",
+   "kind": "user"
   },
   {
    "address": 44798,
-   "name": "s_AEFE",
+   "name": "end_of_run",
    "type": "Subroutine",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 44839,
@@ -8253,27 +8301,27 @@
   },
   {
    "address": 44878,
-   "name": "a_AF4E",
+   "name": "panel_row_limit",
    "type": "AbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 44897,
-   "name": "f_AF61",
+   "name": "ending_frame",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 44913,
-   "name": "f_AF71",
+   "name": "ending_frame_plot_clear",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 44916,
-   "name": "f_AF74",
+   "name": "ending_frame_plot_set",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 44919,
@@ -13640,6 +13688,16 @@
    "text": "Redraws the screen between two steps of the play loop when $8F is set, which $9185 does when Robin walks off an edge. $918F draws the new screen with $8CFE patched to 0, so the interrupt's test at $8CFD skips its $985F call while the picture is drawn, and back to 1 after."
   },
   {
+   "address": 36631,
+   "type": "line",
+   "text": "Reads CIA1's row 7, column 2 - CTRL on its own - and sets $D3 = 1 with $D4 = 0 while it is down, so CTRL ends the run the way a lost last life does, on the panel the ending routine draws with its first row left as GAME OVER. The pass runs it at $8EE6, after the pause key at $8EE3."
+  },
+  {
+   "address": 36652,
+   "type": "line",
+   "text": "The whole of the win: $D6 must be exactly 3, $88 exactly 7 and $87 exactly 9, and then $D3 reads 1 and $D4 $FF. The play loop runs it at $8EF6 every pass, after the lost-life test at $8EF3 - so the test is the pass's, not the door's, and it fires however Robin came to the cell: walked in, warped by the Witch, or standing there when the third arrow was bought. Two things follow that the code states and work/win_condition.py measured: with two arrows or fewer nothing at all happens - no message, no barrier, no death, and the test runs again on the next pass, so a later visit with three wins; and a last life lost on the cell is overwritten in the same pass, $D4 going 0 then $FF, so the panel says CONGRATULATIONS where the lost life had asked for GAME OVER."
+  },
+  {
    "address": 36679,
    "type": "line",
    "text": "Polls key 3 - CIA1's column 0, row 1 - and holds the game while it is held: clearing $B8 stops the interrupt's per-frame work at $8CF9, so play and the joystick freeze while the music plays on. It then waits for the key to come up, waits for it to go down again and sets $B8 back to 1. The other writers of $B8 are the play loop's own $8E8E and the set-up at $A8A2."
@@ -14067,7 +14125,22 @@
   {
    "address": 43471,
    "type": "line",
-   "text": "Plots one pixel of the display at the column in $D1 and the row in $D2: the row shifted right three picks a bitmap row, $982D gives the base, $D2's low two bits pick the mask at $AA15, and the byte at ($02) is ANDed with the mask and stored back. Its tail at $A9F7 handles the carry into the next byte."
+   "text": "Plots one pixel of the 160 by 200 bitmap at $2000-$3F3F, at the column in $D1 and the row in $D2. The column is read twice: column >> 2 times eight is the eight-byte strip that holds it, and column & 3 picks one of the four masks at $AA15. The row's top three bits pick one of the twenty-five words at $982D, each 320 bytes on from the last and naming the start of eight pixel rows, and the row's low three bits are added to it. The mask is ANDed into the byte and stored back, which clears the pixel."
+  },
+  {
+   "address": 43531,
+   "type": "line",
+   "text": "The opcode and operand of the mask pixel_plot applies to the byte it read: as the file holds it AND $AA15,X clears the pixel's two bits. ending_lines patches the three bytes together to ORA $AA11,X, which sets both, and stores the AND back when its four lines are drawn."
+  },
+  {
+   "address": 43537,
+   "type": "line",
+   "text": "The four masks, one per pixel of a byte, that pixel_plot ORs in when ending_lines has patched it to write rather than clear: $C0, $30, $0C and $03, the complement of each mask at $AA15."
+  },
+  {
+   "address": 43541,
+   "type": "line",
+   "text": "The four masks, one per pixel of a byte from left to right, that pixel_plot ANDs in as the file holds it: $3F, $CF, $F3 and $FC. Each clears the two bits of its pixel, so every line the game draws wipes one out until ending_lines patches the opcode to the ORA at $AA11."
   },
   {
    "address": 43545,
@@ -14112,12 +14185,57 @@
   {
    "address": 44663,
    "type": "line",
-   "text": "Five, the number of rows of lettering the game-over panel draws, and pair 0 of the descriptor table below it. It is also the immediate `cpx` at $AF4D is patched with, so the count and the table must agree."
+   "text": "The ending panel's row count, 5: game_over_panel copies it into the CPX operand at $AF4E so the loop draws five rows from the table at $AE78."
   },
   {
    "address": 44664,
    "type": "line",
-   "text": "Five word pointers, one a row of the game-over panel's lettering, each to a descriptor draw_row reads: byte 0 the column, byte 1 the row, byte 2 the letter count, and the letters after seven bytes of header, themselves indexes into the letter pictures at $F0A0. In this image's own order they read $AE98 \"GAME OVER\" (9 letters), $AEA8 \"MAGIC ARROWS\" (16, the last four spaces), $AEBF \"AREA COVERED\" (16), $AED6 \"OVERALL\" (16) and $AEED \"PRESS FIRE\" (10)."
+   "text": "Five words, one a row of the ending panel, each naming a record that draw_row draws: the first is patched by $AF1A or $AF27 to the win's row at $AE82 or the game over's at $AE98, and the four that follow are fixed - $AEA8, $AEBF, $AED6 and $AEED."
+  },
+  {
+   "address": 44665,
+   "type": "line",
+   "text": "The high bytes of the five words at $AE78: game_over_panel reads $AE78,X for each row's low half and $AE79,X for its high, X stepping by two, so the five records it draws sit at $AE98, $AEA8, $AEBF, $AED6 and $AEED until the patch at $AF27, or $AF1A on a win, rewrites the first word to $AE82."
+  },
+  {
+   "address": 44674,
+   "type": "line",
+   "text": "The win's first panel row: x cell 5, panel line 2, fifteen byte indexes into the alphabet's word table at $F0A0, which spell CONGRATULATIONS. $AF1A points the table's first word here, so this record is drawn only on a win."
+  },
+  {
+   "address": 44696,
+   "type": "line",
+   "text": "The game over's first panel row: x cell 11, panel line 2, nine byte indexes into the alphabet at $F0A0, which spell GAME OVER - the blank is index $24, the all-zero glyph at $F588. $AF27 points the table's first word here whenever $D4 reads 0."
+  },
+  {
+   "address": 44712,
+   "type": "line",
+   "text": "The ending panel's second row: x cell 4, line 8, sixteen indexes into the alphabet at $F0A0, MAGIC ARROWS. The same record is drawn on a win and on a lost run."
+  },
+  {
+   "address": 44724,
+   "type": "line",
+   "text": "The last eleven of the MAGIC ARROWS row's sixteen glyph indexes, the rest of the record at $AEA8: the blank after MAGIC, then A, R, R, O, W, S and four more blanks, each a word index into the alphabet at $F0A0."
+  },
+  {
+   "address": 44735,
+   "type": "line",
+   "text": "The ending panel's third row: x cell 4, line 11, sixteen indexes that spell AREA COVERED, with the figure itself drawn beside it by counters_draw at $B00D."
+  },
+  {
+   "address": 44758,
+   "type": "line",
+   "text": "The ending panel's fourth row: x cell 4, line 14, sixteen indexes that spell OVERALL, with the figure drawn beside it by overall_draw at $B05C."
+  },
+  {
+   "address": 44781,
+   "type": "line",
+   "text": "The ending panel's fifth row: x cell 10, line 21, ten indexes that spell PRESS FIRE, the wait at $42AA that the panel's last call runs."
+  },
+  {
+   "address": 44798,
+   "type": "line",
+   "text": "The screen a run ends on, entered from $8E4A after the play loop returns with $D3 set. It puts out the sprites and the mode byte, sets the screen up ($40F1, $40D2, $4190), then reads $D4 to choose the panel's first row - $AE82 for the win, $AE98 for the game over - before falling into game_over_panel at $AF31. When its press-fire wait returns, $8E4D clears $D4 and jumps back into $8E44."
   },
   {
    "address": 44849,
@@ -14125,9 +14243,19 @@
    "text": "Draws the panel a run ends on. It takes the row count at $AE77 and the row descriptors at $AE78, five rows of lettering, draws each through draw_row, then the two rules at ending_lines, the magic-arrow count, \"area covered\" through counters_draw and \"overall\" through $B05C, and hands on to $42AA for the \"press fire\" wait. The three numbers it prints are $D6, $3E and $3F, and the middle one is what $CDB6 makes of the covered map at $1C70."
   },
   {
+   "address": 44878,
+   "type": "line",
+   "text": "The operand of the CPX that ends game_over_panel's row loop: $AF31 stores the count at $AE77 over it, so the five words at $AE78 are the five rows drawn."
+  },
+  {
+   "address": 44897,
+   "type": "line",
+   "text": "The frame ending_lines draws round the ending, as four lines and the two operands it patches into pixel_plot. The four endpoint pairs are one line each, given to line_draw as ($B9,$BA) to ($BB,$BC): (0,0) to (159,0) across the top, (0,199) to (159,199) across the bottom, (0,0) down to (0,199) and (159,0) down to (159,199), the four edges of the bitmap at $2000. The three bytes at $AF71, $3D $15 $AA, are AND $AA15,X, the operand the routine stores back before it returns; those at $AF74, $1D $11 $AA, are ORA $AA11,X, which it stores first so the four lines come out colour 3."
+  },
+  {
    "address": 44919,
    "type": "line",
-   "text": "Fills colour RAM from $D800 to $D827 and from $DBC0 to $DBE7 with $0C, then draws lines through line_draw from the coordinates at $AF61, four at a time until $10, restoring the pointers from $AF71 as it goes."
+   "text": "Draws the ending's frame twice over: $0C into the forty bytes of colour RAM that hold the top screen row at $D800 and the bottom at $DBC0, then into the first and last byte of each of the first twenty-four rows at $D800, and then the four edges of the bitmap, a pair of endpoints at a time from $AF61 through line_draw, with pixel_plot's mask switched to the ORA at $AF74 before the first line and put back to the AND at $AF71 after the last."
   },
   {
    "address": 45026,
