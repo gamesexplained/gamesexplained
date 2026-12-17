@@ -93,7 +93,7 @@ h3{font-size:19px;margin:22px 0 8px}
     <table id="fx-table"><thead><tr><th>Sound</th><th>Writes</th><th>Delay turns</th><th>Pitch</th><th>Length</th></tr></thead><tbody></tbody></table>
     <p class="cap">Each sound is the game's own beep routine, written again from the listing: the speaker written the given number of times, 16 × the delay turns + 33 T-states apart, played through the site's model of the speaker. They are high and short, from 7 to 17 thousandths of a second.</p>
   </div>
-  <p>The bell (<code>$A09E</code>) rings for every event of the day and for an alarm. The main loop calls it three times a pass. Each call draws the bell on the screen in turn ringing and still, and each ringing picture sounds a beep of 37 writes. The button plays 20 rings evenly spaced, which is about how an ordinary event's 40 calls sound. The other sounds come from the people: a beep when the hero picks an item up or drops one, two beeps as someone appears in the room the hero is in, and a beep as someone on the screen goes through a door.</p>
+  <p>The bell (<code>ring_bell</code>) rings for every event of the day and for an alarm. The main loop calls it three times a pass. Each call draws the bell on the screen in turn ringing and still, and each ringing picture sounds a beep of 37 writes. The button plays 20 rings evenly spaced, which is about how an ordinary event's 40 calls sound. The other sounds come from the people: a beep when the hero picks an item up or drops one, two beeps as someone appears in the room the hero is in, and a beep as someone on the screen goes through a door.</p>
 </section>
 
 <section id="escape">
@@ -109,9 +109,9 @@ h3{font-size:19px;margin:22px 0 8px}
     <p class="out" id="es-out"></p>
     <p class="cap">The screen the game leaves while it waits for a key, drawn by the page from the game's own lines of text and font. The rest of the screen is the moment the hero wakes, below.</p>
   </div>
-  <p>The escape routine (<code>$A51C</code>) gives each item in a hand a value (<code>$A5A3</code>): the compass 1, the papers 2, the purse 4 and the uniform 8. Every other item is worth 0, the empty hand too. It adds the two values together. A sum of 3, the compass with the papers, or 5, the compass with the purse, crosses the border, and a new game starts. Any other sum is recaptured. With the uniform in hand, the sum is 8 or more, and the hero is shot as a spy, whatever else he carries; a new game starts then too. Every other recapture goes to solitary, and the hero carries on from the cell with his hands empty.</p>
-  <p>The uniform is the item the hero wears to walk past the guards, and the one that ruins an escape. Only the papers' use at the main gate needs it (<code>$EFCB</code>): there the papers get him through only while he wears the uniform, and send him to solitary otherwise. He wears it only while he holds it: dropping it turns him back into a prisoner (<code>$7B8B</code>). So beyond the gate he still holds the papers and the uniform, a sum of 10.</p>
-  <p>An escape scores nothing. The new game that follows a way home, or a death as a spy, starts the score again from 0 (<code>$B75A</code>).</p>
+  <p>The escape routine (<code>$A51C</code>) gives each item in a hand a value (<code>item_bit</code>): the compass 1, the papers 2, the purse 4 and the uniform 8. Every other item is worth 0, the empty hand too. It adds the two values together. A sum of 3, the compass with the papers, or 5, the compass with the purse, crosses the border, and a new game starts. Any other sum is recaptured. With the uniform in hand, the sum is 8 or more, and the hero is shot as a spy, whatever else he carries; a new game starts then too. Every other recapture goes to solitary, and the hero carries on from the cell with his hands empty.</p>
+  <p>The uniform is the item the hero wears to walk past the guards, and the one that ruins an escape. Only the papers' use at the main gate needs it (<code>use_papers</code>): there the papers get him through only while he wears the uniform, and send him to solitary otherwise. He wears it only while he holds it: dropping it turns him back into a prisoner (<code>drop_item</code>). So beyond the gate he still holds the papers and the uniform, a sum of 10.</p>
+  <p>An escape scores nothing. The new game that follows a way home, or a death as a spy, starts the score again from 0 (<code>reset_game</code>).</p>
   <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas's annotated disassembly</a> of the game gives the same two pairs.</p>
 </section>
 
@@ -127,9 +127,9 @@ h3{font-size:19px;margin:22px 0 8px}
     <p class="cap">The timetable's ticks and events, read from the game's table, and each event's message in the game's font. Dark is night, from tick 100, when the searchlights come on.</p>
   </div>
   <p>A pass takes as long as its work, usually 3 to 10 frames and 4.75 on average over five days of play left alone, so a tick lasts about six seconds and a whole day about 14 minutes. The ten people listed at <code>$A27F</code> keep the timetable with the hero: four of the guards, and the six prisoners who sleep in rooms 3 and 5. At each walking event every one of them is given a route, the hero included.</p>
-  <p>The hero walks his route by himself whenever the player leaves the controls alone. Each pass without input counts down from 31 (<code>$A139</code>), and at 0 the game steers him. Touching the controls gives them back at once, and gets him out of bed or up from the breakfast bench if he is there. A player who goes to make a cup of tea comes back to find the hero has been to roll call and to breakfast without them.</p>
-  <p>Two events also open and close the camp. At tick 46, exercise time, the game unlocks the two gates on the way to the exercise yard (<code>$A206</code>), and at tick 79, bedtime, it locks them again (<code>$A219</code>).</p>
-  <p>Missing a roll call is the one event that comes looking for the hero. If he is not standing in the roll call area when the roll is taken, at ticks 20 and 78, the game shows MISSED ROLL CALL and sets the bell ringing. While the bell rings like that, every guard on the screen chases him (<code>$C892</code>).</p>
+  <p>The hero walks his route by himself whenever the player leaves the controls alone. Each pass without input counts down from 31 (<code>idle_count</code>), and at 0 the game steers him. Touching the controls gives them back at once, and gets him out of bed or up from the breakfast bench if he is there. A player who goes to make a cup of tea comes back to find the hero has been to roll call and to breakfast without them.</p>
+  <p>Two events also open and close the camp. At tick 46, exercise time, the game unlocks the two gates on the way to the exercise yard (<code>ev_exercise_walk</code>), and at tick 79, bedtime, it locks them again (<code>ev_bed_walk</code>).</p>
+  <p>Missing a roll call is the one event that comes looking for the hero. If he is not standing in the roll call area when the roll is taken, at ticks 20 and 78, the game shows MISSED ROLL CALL and sets the bell ringing. While the bell rings like that, every guard on the screen chases him (<code>run_suspicion</code>).</p>
 </section>
 
 <section id="morale">
@@ -140,8 +140,8 @@ h3{font-size:19px;margin:22px 0 8px}
     <thead><tr><th>What happens</th><th>Morale</th><th></th><th>Points</th></tr></thead>
     <tbody id="mo-rows"></tbody>
   </table>
-  <p>Morale goes up only with steps towards an escape, so a hero who never tries anything loses it a day at a time. When it falls below 2 the game shows MORALE IS ZERO (<code>$9DCF</code>) and takes the controls away for good, as the instructions warn: "our hero will become just another member of the camp prisoners." The controls come back only with a new game.</p>
-  <p>The flag's colour is decided each pass by where the hero is (<code>$9F21</code>). It is red while he picks a lock or cuts the wire, red at night anywhere outside his own hut, and red when he is away from the places his route of the moment allows. Turning green again stops the bell.</p>
+  <p>Morale goes up only with steps towards an escape, so a hero who never tries anything loses it a day at a time. When it falls below 2 the game shows MORALE IS ZERO (<code>check_morale</code>) and takes the controls away for good, as the instructions warn: "our hero will become just another member of the camp prisoners." The controls come back only with a new game.</p>
+  <p>The flag's colour is decided each pass by where the hero is (<code>check_bounds</code>). It is red while he picks a lock or cuts the wire, red at night anywhere outside his own hut, and red when he is away from the places his route of the moment allows. Turning green again stops the bell.</p>
 </section>
 
 <section id="guards">
@@ -154,7 +154,7 @@ h3{font-size:19px;margin:22px 0 8px}
     <p class="out" id="gd-out">Point at a square to put the hero there.</p>
     <p class="cap">The guard stands in the middle square, shown by his own standing picture for each direction, on the squares of the map round him. Shaded squares are those where he sees the hero, by the game's own rule written again from the listing. One square is the camp's position divided by 8, about the width of a person.</p>
   </div>
-  <p>The rule (<code>$CC37</code>) compares the guard's square with the hero's. The hero must be in the guard's own line or the next line over, and ahead of him. Facing up the screen, a guard does not see a hero level with him. Facing down, he does. When the flag is green, a guard who has seen the hero walks towards him while the player is at the controls, waits when he reaches him, and goes back to his route once the game steers the hero again. When the flag is red, the first guard to see him sets the bell ringing and calls every guard and dog on the screen after him, and the one who reaches him sends him to solitary.</p>
+  <p>The rule (<code>notice_hero</code>) compares the guard's square with the hero's. The hero must be in the guard's own line or the next line over, and ahead of him. Facing up the screen, a guard does not see a hero level with him. Facing down, he does. When the flag is green, a guard who has seen the hero walks towards him while the player is at the controls, waits when he reaches him, and goes back to his route once the game steers the hero again. When the flag is red, the first guard to see him sets the bell ringing and calls every guard and dog on the screen after him, and the one who reaches him sends him to solitary.</p>
   <p>The guard's uniform stops all of this. A hero wearing it is passed over by every guard but the commandant, who checks everyone. A guard on his way to the prisoner with the bribe sees nothing at all.</p>
 </section>
 
@@ -168,7 +168,7 @@ h3{font-size:19px;margin:22px 0 8px}
     <ol class="tg-parts" id="sc-list"></ol>
     <p class="cap">The screen at the moment TIME TO WAKE UP comes up, drawn by the page from the 6,912 bytes of the Spectrum's screen memory at that moment. It matches the emulator's own picture of the same moment to the pixel.</p>
   </div>
-  <p>The window is built in a buffer of 24 bytes a line at <code>$F290</code>, not on the screen. Each pass the game puts the scenery's tiles back where the people stood (<code>$BB98</code>), then draws each person and item, masked by whatever stands in front of them. The finished buffer is copied to the screen at the end of the pass (<code>$EED3</code>). The game runs with the interrupts off and has no fixed frame rate: a pass takes as long as its drawing. Indoors each pass also waits in a loop for about a frame and a half more (<code>$A095</code>).</p>
+  <p>The window is built in a buffer of 24 bytes a line at <code>$F290</code>, not on the screen. Each pass the game puts the scenery's tiles back where the people stood (<code>restore_tiles</code>), then draws each person and item, masked by whatever stands in front of them. The finished buffer is copied to the screen at the end of the pass (<code>blit_window</code>). The game runs with the interrupts off and has no fixed frame rate: a pass takes as long as its drawing. Indoors each pass also waits in a loop for about a frame and a half more (<code>indoor_delay</code>).</p>
 </section>
 
 </main>

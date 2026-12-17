@@ -227,7 +227,9 @@ globalThis.AmcScenes = (function () {
       while (f < frame) { S.track = f >= frame - 3; next(); }
       sound(false); draw(); say();
     }
-    return { play, stop, to, stats, get S() { return S; }, get frame() { return f; }, get playing() { return live; } };
+    // speed can change while a scene plays: the next frame runs at the new one
+    return { play, stop, to, stats, get S() { return S; }, get frame() { return f; }, get playing() { return live; },
+      get speed() { return speed; }, set speed(v) { speed = v; } };
   }
   return { SCENES, player, inputs, dodge, shapeName, LAST, START };
 })();

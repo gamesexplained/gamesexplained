@@ -15,13 +15,13 @@
   <p class="fig">Secret</p>
   <h2 class="t">Secret: the game runs as two tasks</h2>
   <p class="lede">The fighting and the scrolling are two separate programs, each with its own stack, and the raster interrupt switches between them.</p>
-  <p>The main loop (<code>$21E2</code>) runs the fighters, the opponent and the rules. The scrolling needs a whole new screen built every time the view moves a character's width, which is far more work than fits between two frames. So the game gives it a task of its own (<code>$1503</code>): it shifts the hidden screen one column at a time and draws the new edge, and when its time is up it gives the processor back.</p>
-  <p>The switch is made by patching an interrupt handler. When the scroll task has work, the routine at <code>$12CA</code> writes a <code>NOP</code> over the <code>RTI</code> that ends the status-band interrupt (<code>$3D86</code>), so instead of returning, the handler falls into a jump to the other task and its stack. A second routine switches back (<code>$14E8</code>), and a third puts the <code>RTI</code> back (<code>$12E0</code>) when the work is done. The first task is started by an <code>RTI</code> from a stack frame the game builds itself (<code>$0133</code>).</p>
+  <p>The main loop (<code>play_loop</code>) runs the fighters, the opponent and the rules. The scrolling needs a whole new screen built every time the view moves a character's width, which is far more work than fits between two frames. So the game gives it a task of its own (<code>switch_to_main</code>): it shifts the hidden screen one column at a time and draws the new edge, and when its time is up it gives the processor back.</p>
+  <p>The switch is made by patching an interrupt handler. When the scroll task has work, the routine at <code>$12CA</code> writes a <code>NOP</code> over the <code>RTI</code> that ends the status-band interrupt (<code>status_band_exit</code>), so instead of returning, the handler falls into a jump to the other task and its stack. A second routine switches back (<code>switch_to_background</code>), and a third puts the <code>RTI</code> back (<code>$12E0</code>) when the work is done. The first task is started by an <code>RTI</code> from a stack frame the game builds itself (<code>bg_task_frame_p</code>).</p>
 </section>
 <section id="samples">
   <p class="fig">Secret</p>
   <h2 class="t">Secret: the sound effects hide behind the font</h2>
-  <p>The status-band font takes the first 272 bytes of its block of memory (<code>$E800</code>). The 1,200 bytes after it, from <code>$E910</code>, look like spare room, but they are the game's sound effects: every sample's start and end (<code>$FFCB</code>) is an offset from <code>$C8D0</code> that lands there (<code>$3F09</code>). The samples are read with an indirect address the player builds at run time (<code>$3D9A</code>), which is why a search for readers of those bytes finds none. Nine sample numbers share four stretches of these bytes, each played at its own rate and loudness; the tenth reads past the end of its table and plays bytes elsewhere. <a href="music.html#effects">All ten can be heard on the Music tab</a>.</p>
+  <p>The status-band font takes the first 272 bytes of its block of memory (<code data-address>$E800</code>). The 1,200 bytes after it, from <code>$E910</code>, look like spare room, but they are the game's sound effects: every sample's start and end (<code>$FFCB</code>) is an offset from <code>$C8D0</code> that lands there (<code>load_sample</code>). The samples are read with an indirect address the player builds at run time (<code>$3D9A</code>), which is why a search for readers of those bytes finds none. Nine sample numbers share four stretches of these bytes, each played at its own rate and loudness; the tenth reads past the end of its table and plays bytes elsewhere. <a href="music.html#effects">All ten can be heard on the Music tab</a>.</p>
 </section>
 <section id="second-player">
   <p class="fig">Secret</p>
@@ -36,7 +36,7 @@
 <section id="respawn">
   <p class="fig">Secret</p>
   <h2 class="t">Secret: after thirty defeats, beaten opponents come back</h2>
-  <p>Beating an opponent marks his place done, and a done place stays empty until the hero has beaten 30 opponents in all. After that, each time the game checks a done place as the hero reaches it, it brings the opponent back one time in four (<code>$2820</code>). Scrolls never come back: their records are skipped (<code>$27F5</code>). A player on Lemon64<sup class="fn"><a href="about.html#src-5" title="A player's comments on Lemon64">5</a></sup> worked this out from play on the cassette version; the <a href="gameplay.html#return">Gameplay</a> tab sets the two side by side.</p>
+  <p>Beating an opponent marks his place done, and a done place stays empty until the hero has beaten 30 opponents in all. After that, each time the game checks a done place as the hero reaches it, it brings the opponent back one time in four (<code>$2820</code>). Scrolls never come back: their records are skipped (<code>scan_encounters</code>). A player on Lemon64<sup class="fn"><a href="about.html#src-5" title="A player's comments on Lemon64">5</a></sup> worked this out from play on the cassette version; the <a href="gameplay.html#return">Gameplay</a> tab sets the two side by side.</p>
 </section>
 <section id="meditation">
   <p class="fig">Quirk</p>
@@ -47,15 +47,15 @@
   <p class="fig">Quirk</p>
   <h2 class="t">The trapdoor below the volcano</h2>
   <p>Bill McIntosh, who joined Beam in 1985, remembered Fist II for one thing a later rule would forbid: when Nintendo insisted that games be "complete-able", he pointed to the trapdoor in the floor of Fist II's last level, which "killed the player instantly". A player who played through again and jumped it, he said, met nine warriors who could not be beaten.<sup class="fn"><a href="about.html#src-15" title="Helen Stuckey, PhD thesis, 2016">15</a></sup></p>
-  <p>The trapdoor is in the code. Room 76, the last room before the volcano, has two drops in its floor, at columns 10 and 19, and they are the only way down into the volcano (<code>$4AEC</code>). Falling through either one tests the third scroll (<code>$0659</code>): if it has not been delivered, the hero's energy is set to nothing (<code>$0660</code>). With it, the fall is simply the way in. Kan, the trigram of danger that "can also afford protection", is what turns the trap into a door.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup></p>
-  <p>The nine warriors are not in this copy. The game can field a horde, an opponent followed by up to nine more (<code>$2875</code>, <code>$27A1</code>), but none of the 54 encounter records asks for one (<code>$E609</code>), and nothing changes a record except the bit that marks it beaten (<code>$3524</code>). Three of the volcano's four rooms hold one opponent each.</p>
+  <p>The trapdoor is in the code. Room 76, the last room before the volcano, has two drops in its floor, at columns 10 and 19, and they are the only way down into the volcano (<code>screen_exit_lists</code>). Falling through either one tests the third scroll (<code>$0659</code>): if it has not been delivered, the hero's energy is set to nothing (<code>$0660</code>). With it, the fall is simply the way in. Kan, the trigram of danger that "can also afford protection", is what turns the trap into a door.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup></p>
+  <p>The nine warriors are not in this copy. The game can field a horde, an opponent followed by up to nine more (<code>$2875</code>, <code>$27A1</code>), but none of the 54 encounter records asks for one (<code>obj_list</code>), and nothing changes a record except the bit that marks it beaten (<code>$3524</code>). Three of the volcano's four rooms hold one opponent each.</p>
 </section>
 <section id="manual">
   <p class="fig">Quirk</p>
   <h2 class="t">Three more places where the manual and the code part</h2>
   <p>The manual warns that "you will be unable to smash through strong barriers ... with insufficient Chi".<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The test that decides whether a blow breaks a barrier (<code>$0A2E</code>) asks only for the right move at the right frame and the scroll for that kind of barrier, stone heaps (<code>$0A59</code>) or trees (<code>$0A44</code>). It never reads the hero's energy.</p>
-  <p>It also says that a poisoned hero "will not regain Chi" until a meditation cures him.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The routine that gives energy back, a point every 128 frames (<code>$2D14</code>), tests no poison flag; it pauses only while a room's barriers are being read again. The one place energy drains steadily is area 5, and there the drain stops when the eighth scroll is delivered (<code>$2CE4</code>), not after a meditation. The search found no poison state anywhere in the code, which is a statement about the search.</p>
-  <p>And F5, the manual says, ends the game and returns to the demo.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The Mindscape disk has no demo: F5 starts a new game at once (<code>$2444</code>).</p>
+  <p>It also says that a poisoned hero "will not regain Chi" until a meditation cures him.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The routine that gives energy back, a point every 128 frames (<code>$2D14</code>), tests no poison flag; it pauses only while a room's barriers are being read again. The one place energy drains steadily is area 5, and there the drain stops when the eighth scroll is delivered (<code>energy_regen</code>), not after a meditation. The search found no poison state anywhere in the code, which is a statement about the search.</p>
+  <p>And F5, the manual says, ends the game and returns to the demo.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The Mindscape disk has no demo: F5 starts a new game at once (<code>check_f5_restart</code>).</p>
 </section>
 <section id="leftovers">
   <p class="fig">Leftovers</p>
@@ -64,9 +64,9 @@
     <tr><th>What</th><th>Why it seems unused</th></tr>
     <tr><td>29 uncompressed head sprites, side-on (<code>$B746</code>)</td><td>the search found no instruction or pointer table reaching them</td></tr>
     <tr><td>A full character set of 193 glyphs (<code>$E000</code>)</td><td>the start-up points the video chip at it for a moment, and the game reads it nowhere else</td></tr>
-    <tr><td>Four of the ten sound samples, numbers 5, 6, 7, and 9 (<code>$BEC6</code>); <a href="music.html#effects">hear them on the Music tab</a></td><td>every call to the sample player (<code>$3DB8</code>) asks for 1, 2, 3, 4, 8, or 10</td></tr>
-    <tr><td>An older start-up routine (<code>$C280</code>)</td><td>the game never calls it, and it calls an address where there is no routine</td></tr>
-    <tr><td>27 blank sprite images (<code>$AF10</code>)</td><td>none of the entries in the frame tables points at them</td></tr>
+    <tr><td>Four of the ten sound samples, numbers 5, 6, 7, and 9 (<code>sample_params</code>); <a href="music.html#effects">hear them on the Music tab</a></td><td>every call to the sample player (<code>play_sample</code>) asks for 1, 2, 3, 4, 8, or 10</td></tr>
+    <tr><td>An older start-up routine (<code>old_setup_entry</code>)</td><td>the game never calls it, and it calls an address where there is no routine</td></tr>
+    <tr><td>27 blank sprite images (<code>sprite_frame_spare_blank</code>)</td><td>none of the entries in the frame tables points at them</td></tr>
     <tr><td>The Adventure loader (<code>$C000</code>)</td><td>its work is done before the game starts</td></tr>
   </table>
   <p>"No reader found" is a statement about the search: code reached through a pointer computed at run time can still use these bytes.</p>
@@ -76,8 +76,8 @@
   <h2 class="t">What the code does not settle</h2>
   <ul class="odd">
     <li><b>Music.</b> Only the first voice restarts its vibrato when a new note starts: the store that asks for it (<code>$F6F0</code>) is not indexed; the other two keep a free-running vibrato. It may not be audible.</li>
-    <li><b>A step that loses its sign.</b> One routine (<code>$4A39</code>) stores the absolute value of a fighter's step back into the step, so a step to the left becomes a step to the right on the next call.</li>
-    <li><b>The ending.</b> A final scene (<code>$2DB5</code>) starts in room 122; it has not been reached in testing.</li>
+    <li><b>A step that loses its sign.</b> One routine (<code>move_fighter_x</code>) stores the absolute value of a fighter's step back into the step, so a step to the left becomes a step to the right on the next call.</li>
+    <li><b>The ending.</b> A final scene (<code>final_scene</code>) starts in room 122; it has not been reached in testing.</li>
   </ul>
 </section>
 </main>
