@@ -14,7 +14,7 @@ time, operating system and tool versions.
 
 ## What was changed in the kit
 
-- `kit/lessons/2026-12-17-rescue-on-fractalus.md`: the run's lessons (a map that one routine indexes as a single byte and another as rows and columns; a finding that stays in a listing comment and never reaches the notes).
+- `kit/lessons/2026-12-17-rescue-on-fractalus.md`: the run's lessons (a map that one routine indexes as a single byte and another as rows and columns; a finding that stays in a listing comment and never reaches the notes; a comment comparing a random byte with a threshold, checked on all 256 values).
 
 ## Candidates
 
