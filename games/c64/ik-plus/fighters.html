@@ -15,7 +15,7 @@
 <section id="poses">
   <p class="fig">01 · Moves and poses</p>
   <h2 class="t">Every move, pose by pose</h2>
-  <p class="lede">Eight directions, with and without fire, give sixteen moves. Press a direction to see the move it starts, each of its frames drawn from the tiles the game stores, and what each attack is worth.</p>
+  <p class="lede">Eight directions, with and without fire, give sixteen moves. Press a direction to play the move it starts, each of its frames drawn from the tiles the game stores, and what each attack is worth.</p>
   <div class="plate">
     <div class="ik-joywrap">
       <div>
@@ -285,12 +285,15 @@ const IK_MC = [10,0];
   DIRS.forEach(([ch, , label], i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', label);
-    b.onclick = () => { dir = i; joyShow(false); };
+    b.onclick = () => { dir = i; joyShow(false); startPlay(); };
     joy.appendChild(b);
   });
-  fire.onclick = () => { fire.setAttribute('aria-pressed', String(!pressed(fire))); joyShow(false); };
-  play.onclick = () => {
-    if (timer) { stopPlay(); return; }
+  fire.onclick = () => { fire.setAttribute('aria-pressed', String(!pressed(fire))); joyShow(false); startPlay(); };
+  play.onclick = () => { if (timer) stopPlay(); else startPlay(); };
+  // A move plays as soon as it is picked, and the button stops it or starts it again.
+  function startPlay() {
+    stopPlay();
+    if (play.disabled || framePoses.length < 2) return;
     play.setAttribute('aria-pressed', 'true');
     let i = -1, rest = 0;
     timer = setInterval(() => {
@@ -299,7 +302,7 @@ const IK_MC = [10,0];
       showFrame(i, false);
       if (i === framePoses.length - 1) rest = 4;          // a pause before it starts again
     }, 100);
-  };
+  }
   function fromHash() {
     const m = /^#pose-([0-9A-Fa-f]{2})$/.exec(location.hash);
     if (m && parseInt(m[1], 16) < NPOSE) {
