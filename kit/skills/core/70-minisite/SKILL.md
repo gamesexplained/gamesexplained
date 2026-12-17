@@ -61,7 +61,10 @@ sentence is about memory rather than what the bytes are: a range, where
 something sits, a byte to patch, a chip register, an address in another
 game. Where the label at an address names less than the sentence means
 (the first of a run of records), give the address and say how the rest
-follow.
+follow. `check_listing.py` refuses an address in a sentence about the
+code where the listing has a name for it, and `names.py --write` puts
+the names in; an address it flags that the sentence needs is written
+`<code data-address>$1CAD</code>`, which still opens the Source tab.
 
 Every `$XXXX` inside a `<code>` element on any tab becomes a link into the
 Source tab, so write addresses in code spans and the evidence links itself.
