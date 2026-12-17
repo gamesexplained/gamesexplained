@@ -236,9 +236,23 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 85.5 %: 37,211 of
-  43,509 bytes explained, code 10,497 of 13,287 (79.0 %) and data 26,714 of
-  30,222 (88.4 %), with 6,298 bytes bare. The pass that day verified the
+- **Coverage at 100 %.** On 17 December 2026 it is 88.5 %: 38,506 of
+  43,509 bytes explained, code 10,774 of 13,287 (81.1 %) and data 27,732 of
+  30,222 (91.8 %), with 5,003 bytes bare in about 330 runs. The pass that
+  took 85.5 % to 88.5 % worked the queue from the top: the release's
+  support page at `$4000`-`$419E` (the random seed, the five pointer
+  helpers, the two fills, the pause, the keyboard scan, the decimal split
+  and the `$2000`-`$3FFF` clear), the tails of every table the disassembler
+  had split (`$69BE`, `$69E6`, `$69EE`, `$737E`, `$7556`, `$75BE`,
+  `$83CA`, `$83E6`, `$8402`), the thirty-five-word figure bank at `$799F`,
+  the small and big item tables at `$C256`-`$C4F3`, the four patterns of
+  the arrow indicator at `$C760`, the control tables at `$AD1A`/`$AD4A`,
+  the carried-list records at `$CB11`, the corpse strips at `$F788` and
+  `$F7A0`, and the panel's arrow and head pictures at `$794F`-`$798F`.
+  What is left is mostly the five 112-byte blocks at `$C81B`-`$C9DB`, the
+  five 64-byte blocks in the panel banks at `$AC26`-`$AD7A` and
+  `$F04E`-`$FD98`, the picture-bank run at `$78B0`, and the code between
+  `$92B0` and `$C5CF`. The pass that day verified the
   contributor's reading of the memory below the game and settled it: four
   ranges the game writes or clears before anything reads them are now
   excluded (`$0000`-`$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF`,

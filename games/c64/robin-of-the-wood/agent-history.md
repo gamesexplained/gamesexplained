@@ -2122,3 +2122,44 @@ Two comments went in with the symbols (`hermit_heal`, `hermit_box_test`),
 and the symbols were renamed to match: `character_walk_picture_00`-`07`
 are `hermit_picture_0`-`7` and their table is `hermit_picture_table`. The
 figure went from 85.4 % to 85.5 %.
+
+## 17 December 2026, the coverage pass
+
+The maintainer's comment on the pull request asks for another pass towards
+100 % explained, so this one worked `coverage.py`'s queue from the top
+rather than following a feature. It started at 85.5 % with 6,298 bytes
+bare in 361 runs, most of them small: the disassembler had split eleven
+tables at their first byte and named the rest `f_XXXX`, and the queue
+counted each fragment as its own undescribed thing.
+
+The biggest single run was the release's own support page. `$4000` is
+`jmp startup_vectors`; `$4003` is the random generator, which counts
+`$4020`/`$4021` and folds it with the timer at `$DC04` and a byte of
+`$81CA`; `$4036`, `$4044`, `$4052`, `$4060` and `$406E` are five copies
+of one four-instruction routine, each adding the byte in A to a different
+sixteen-bit pointer; `$40D2` and `$40F1` fill screen memory from `$0400`
+and colour RAM from `$D800` in four chunks of 250; `$4111` is the pause
+the game spends seven calls in; `$412E` scans five keys of the keyboard
+matrix into `$2F` through the three tables at `$414F`, `$4154` and
+`$4159`; `$4162` splits a byte into hundreds, tens and ones for the
+panel's numbers; and `$4190` clears `$2000`-`$3FFF` by patching its own
+store operand. `$402E` holds eight one-bit masks, and the first search
+over the plain `lda`/`sta` forms found no reader at all; widening the
+search to every absolute addressing mode found two, `mark_area` at
+`$CDA6` and `area_percent` at `$CDB6`, which set and count the bits of the
+covered map at `$1C70`. The comment was corrected before the commit, which
+is the whole reason the skill asks for the search rather than the guess.
+
+The rest of the pass was data whose structure the code already gives: the
+tails of the table at `$69BD`, the corpse words at `$69D5`, the four
+pictures at `$69E5`, the Hermit's eight at `$69ED`, the slot records at
+`$737D`, the hedgehog's frames and the bitmap frames' table, the attack
+tables at `$83C9`-`$8401`, the thirty-five-word figure bank at `$799F`,
+the small things' 48 columns, rows and cells at `$C256`-`$C2B6` and the
+big things' 32 at `$C4B3`-`$C4F3`, the four 24-byte patterns of the arrow
+indicator at `$C760`, the control tables at `$AD1A`/`$AD4A`, the eight
+carried-list records at `$CB11`, the corpse's two strips, and the panel's
+arrow and head at `$794F`-`$798F`.
+
+Sixty-four comments took the figure from 85.5 % to 88.5 %: code 81.1 %,
+data 91.8 %, 5,003 bytes still bare in about 330 runs.

@@ -154,6 +154,35 @@ longer ships (`libFLAC.so.12`, `libportaudio.so.2`) were unpacked into
   and sprite bitmap from `$0880`. A counting checkpoint on the range saw
   no hit in 30 s of play, against 9,377 on `$4000`-`$40FF` in five.
 
+- **The helpers at `$4000`.** The game's own page of support code, read
+  rather than guessed at: `$4000` is a three-byte `jmp startup_vectors`
+  at `$8C7D`, the entry the loader hands over to; `random` at `$4003`
+  counts a sixteen-bit number at `$4020`/`$4021`, carries its wrap into
+  the high byte, holds the high byte under `$CF`, and folds the pair with
+  the timer at `$DC04` and a byte of `$81CA` into what it returns. Five
+  copies of one four-instruction routine add the byte in A to a
+  sixteen-bit pointer - `$4036` for `$02`/`$03`, `$4044` for `$04`/`$05`,
+  `$4052` for `$06`/`$07`, `$4060` for `$08`/`$09` and `$406E` for
+  `$0A`/`$0B` - and the game calls `$4036` from twelve places.
+- **The fills, the pause and the keyboard.** `$40D2` fills the thousand
+  bytes of screen memory from `$0400` with `$2E` and `$40F1` fills colour
+  RAM from `$D800` with `$28`, each in four chunks of 250 stepped by
+  `$4036`, and three places call each. `$4111` is the game's pause: the
+  byte in A says how many rounds of 256 passes of two `nop`s, and seven
+  places call it. `$412E` scans five keys of the keyboard matrix into
+  `$2F`, one bit a key, through the three five-byte tables at `$414F`,
+  `$4154` and `$4159`; `$4162` splits the byte at `$415E` into hundreds,
+  tens and ones at `$415F`-`$4161`. `$4190` clears `$2000`-`$3FFF` by
+  patching its own store operand at `$419D`/`$419E`, eight thousand bytes,
+  and four places call it.
+- **The eight masks.** `$402E` holds `$80` down to `$01`, one bit a mask,
+  and two routines read them as a table: `mark_area` at `$CDA6` sets one
+  bit of the covered map at `$1C70` for the half-column Robin stands in,
+  and `area_percent` at `$CDB6` tests all twenty bytes and all eight bits
+  through it to count how much of the wood has been walked. Searching for
+  the address in every absolute addressing mode is what found them: the
+  first search, over the plain `lda`/`sta` forms alone, found none.
+
 ## The bytes below the game
 
 Nothing below `$0801` is loaded: the tape's one file starts there. What
