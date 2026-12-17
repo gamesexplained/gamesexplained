@@ -236,27 +236,34 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 78.5 %: 36,326 of
-  46,302 bytes explained, code 10,314 of 13,301 (77.5 %) and data 26,012 of
-  33,001 (78.8 %), with 9,976 bytes bare in 705 runs. The largest are
-  `$4332` (77 bytes, in the release's own loading code), then the 64-byte
-  data blocks at `$0300`, `$0900`-`$09FF` and `$0A00`-`$0F80`, which the
-  hand-over snapshot holds as the release's loader and the game overwrites
-  in play: read what each becomes at play and either describe it or exclude
-  it, the way `$080B`-`$08A0` already is. Most of the rest are "no comment
-  on a_XXXX" for an operand address the disassembler minted inside a
-  commented routine (`$9997`, `$9634`, `$B5D4`): a one-line comment saying
-  which instruction owns the byte clears each. The 17 December pass did ten
-  of these and took the figure from 76.8 % to 78.5 %; the work left is the
-  same shape, several hundred runs long.
-- **Hand edits in `symbols.json`.** The ten comments of the 17 December
-  pass were written straight into `symbols.json` and the listing built
-  again from `work/play-forest.vsf`, since no disassembler project was open
-  in that session. Whoever next opens the project should carry them into
-  it, or its export will drop them.
+- **Coverage at 100 %.** On 17 December 2026 it is 84.1 %: 36,551 of
+  43,442 bytes explained, code 10,314 of 13,298 (77.6 %) and data 26,237 of
+  30,144 (87.0 %), with 6,891 bytes bare. The pass that day verified the
+  contributor's reading of the memory below the game and settled it: four
+  ranges the game writes or clears before anything reads them are now
+  excluded (`$0000`-`$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF`,
+  `$1000`-`$1FFF`, each with the routine named in `game.json`), and the
+  sprite area at `$0800`-`$09FF` is described instead, because the game
+  does not write all of it. What is left is `$4332` (77 bytes, in the
+  release's own loading code) and about twenty 64-byte data blocks in the
+  picture banks - `$6EDD`, `$6F45`, `$6FAD`, `$7015` (creature pictures),
+  `$7857`, `$78B0`, `$79A0` (the bank at `$799F`), `$AC26`, `$AD7A`,
+  `$C81B`, `$C88B`, `$C8FB`, `$C96B`, `$C9DB`, `$CB11` - each the start of
+  a structure whose description exists elsewhere in the listing, so each
+  wants one sentence saying which structure it belongs to. Most of the
+  rest are "no comment on a_XXXX" for an operand address the disassembler
+  minted inside a commented routine: a one-line comment saying which
+  instruction owns the byte clears each.
+- **Hand edits in `symbols.json`.** The fourteen comments of the 17
+  December passes were written straight into `symbols.json` and the listing
+  built again from `work/play-forest.vsf`, since no disassembler project was
+  open in those sessions. Four symbols were also renamed by hand -
+  `sprite_pointers` at `$07F8`, `sprite_slot2` at `$0900`, `sprite_slot3`
+  at `$0980` and `attack_mirror` at `$0A00`. Whoever next opens the project
+  should carry all of it into it, or its export will drop them.
 - `facts.md` complete, with the listing's error rate measured: a sample of
   the comments checked by a model that wrote none of them (`60-verify`).
-  No sample has been taken; the listing now carries 523 comments, and a
+  No sample has been taken; the listing now carries 530 comments, and a
   sample of them is the next step for `60-verify`.
 - Every feature in `features.md` confirmed, traced or explicitly open: 16
   of 18 are open.

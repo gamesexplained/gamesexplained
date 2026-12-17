@@ -171,8 +171,11 @@ captures of it, minutes apart, are byte-identical (0 bytes differ).
 Compared with the play snapshot, `$4000`-`$9FFF` is 99.8 % equal and
 `$A000`-`$BFFF` 99.5 %, so the same code is in both images and the
 hand-over is where it can be read whole. What play does not hold is
-`$0800`-`$09FF`, which the game overwrites with sprite bitmaps as it
-starts, the colour matrix at `$0400`, and 88 stretches of loaded data
+`$0800`-`$087F`, which the game overwrites with sprite bitmaps as it
+starts, the rest of `$0880`-`$09FF` in the slots a picture has taken - an
+unused slot still holds the file's own bytes, among them a tape routine at
+`$0900` that nothing runs (`facts.md`, "The bytes below the game") - the
+colour matrix at `$0400`, and 88 stretches of loaded data
 (42,443 bytes) the ledger counts as nothing that the hand-over names
 when it is given to `listing.py` as `--entry` (`TODO.md`). The ledger
 does not count this range either: `game.json` excludes `$080B`-`$08A0`,

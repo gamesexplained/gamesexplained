@@ -154,6 +154,81 @@ longer ships (`libFLAC.so.12`, `libportaudio.so.2`) were unpacked into
   and sprite bitmap from `$0880`. A counting checkpoint on the range saw
   no hit in 30 s of play, against 9,377 on `$4000`-`$40FF` in five.
 
+## The bytes below the game
+
+Nothing below `$0801` is loaded: the tape's one file starts there. What
+the play snapshot holds under it is what the game wrote as it ran, with
+one exception, a page of tape routine that nothing reads and nothing
+calls. Every screen runs the same three routines in order: `$8E3E` calls
+`$8D72` (the video set-up), then `$8D31` `screen_setup`, then `$8D4A`
+`start_play`.
+
+| Address | What it holds | Written by | Read by |
+|---|---|---|---|
+| `$0000`-`$00FF` | the game's variables | `$4215` clears `$0002`-`$00FF` at every screen, keeping `$30` through the patch it makes at `$4225` | the whole game |
+| `$0200`-`$02FF` | each byte's bits in reverse order | `$96E1`, 256 entries, at every `screen_setup` | nothing found |
+| `$0300`-`$03FF` | each byte's four pixel pairs, rearranged | `$96B0`, 256 entries, at every `screen_setup` | `$96FA`, turning a picture round |
+| `$07F8`-`$07FF` | the eight sprite pointers, `$20`-`$27` | `$9A4B` and `$9A50` (Robin's pair, `$20`/`$21`), `$B0C3` (`$22`-`$27`, the creatures') | the VIC-II |
+| `$0800`-`$09FF` | the eight sprites' data | `$9E19` copies Robin's 128 bytes in, `$B126`, `$B16E` and `$B1B9` a creature's | the VIC-II |
+| `$0A00`-`$0FFF` | twelve of Robin's thirteen attack pictures, turned round | `$96FA`, at every `screen_setup` | `$9B90` |
+| `$1000`-`$1FFF` | the work area | `$4229` zeroes all sixteen pages at every `screen_setup`, then the game builds what it needs | the game |
+
+- **The sprite pointers name `$0800`-`$09FF`.** `$07F8`-`$07FF` read `$20`
+  to `$27` in the play snapshot, and `$DD00` reads `$97`, which puts the
+  VIC's bank at `$0000`-`$3FFF`, so pointer `$20` is `$0800` and each step
+  of one is 64 bytes. Sprites 0 and 1 are Robin's pair; sprites 2 to 7 are
+  the three creature slots, at `$0880`, `$0900` and `$0980`, two sprites
+  each. `$D015` reads `$0F` at play, which is Robin and one creature's
+  pair switched on.
+
+- **`$0900`-`$09FF` is a tape routine that nothing calls.** It sets device
+  1 and calls SAVE (`$FFD8`) for the block at `$CC49`, then silences the
+  SID, sets CIA2's timer A to `$0096` and plays a delta-coded stream from
+  the tables at `$CE00` and `$CF00` out through `$D401`, with the NMI
+  vector at `$CC07`. The routines it calls are not where it expects them:
+  `$CBEB` and `$CBA2` land in the middle of two of the game's own, so it
+  was written for a memory image this one does not match. No instruction
+  in the image names the page, the game's entry is `$4000`, and the
+  release hands over to it from `$08DB`. `work/low_memory.py 4` booted
+  the tape from power-on through the cracktro, the trainer menu, the title
+  and the menu into play with a checkpoint on the page and saw it run not
+  once, while the checkpoint on `$4000` stopped the run at the hand-over
+  as it should.
+
+- **The page is also two sprite slots.** `$B16E` copies a creature's 128
+  bytes over `$0900`-`$097F` and `$B1B9` over `$0980`-`$09FF`, so the tape
+  routine's bytes stay only while those slots are empty. The rest of the
+  sprite area is the same: what the game draws over is gone, and a slot no
+  picture has taken keeps the file's bytes.
+
+- **`$0A00`-`$0FFF` is Robin turned round.** `$96FA`, called from `$8D43`,
+  walks the thirteen attack pictures the table at `$83E5` names (`$841D`
+  to `$8B4D`), sends each byte through the pixel table at `$0300` and
+  stores the 128-byte result where the table at `$8401` says: `$0A00`,
+  `$0A80`, `$0B00` and so on to `$0F80` for the first twelve, and `$FDE0`
+  for the thirteenth. `$972F` then swaps the first and third byte of every
+  three-byte row, which mirrors the picture. `$9B90` picks between the
+  two: the step-left routine at `$995A` stores 2 in `$981B` and the
+  step-right routine at `$993A` stores 1, and when `$9B90` reads 2 it
+  patches the source of the copy at `$9E19` from the `$83E5` entry to the
+  `$8401` one, so a swing to the left is drawn from the mirror and a swing
+  to the right from the picture itself.
+
+- **The work area is cleared before every screen.** `$4229`-`$424A` stores
+  zero over pages `$10` to `$1F`, and every table the game keeps there is
+  built afterwards: the row table at `$126C` by `$92F1`, the picture lists
+  at `$1294` by `$8DA2`, the row buffer at `$1000`-`$105F` by `$9605` and
+  `$9670`, and the three creature records at `$1934`, `$19B4` and `$1A34`.
+  What the file carries there is gone before the game reads the area.
+
+- **The ledger counts none of the four.** `game.json` excludes `$0000`-
+  `$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF` and `$1000`-`$1FFF`, each
+  because the game writes or clears it before anything reads it, and
+  coverage is 84.1 % on 17 December 2026, 36,551 of 43,442 bytes. The
+  sprite area at `$0800`-`$09FF` stays counted, because the game does not
+  write all of it: what the file holds in a slot no picture has taken is
+  still there.
+
 ## Timing
 
 - The handler runs from the processor's own vector, not the KERNAL's:

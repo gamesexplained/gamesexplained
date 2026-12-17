@@ -9,7 +9,7 @@
   "title_image": "reference/title.png",
   "build": "Gamebase64 entry 6,409, ROBINOTW.T64: a cracked tape release whose intro and trainer menu were left unarmed, so the code analysed is the game as published",
   "tier": "bronze",
-  "coverage_percent": 78.5,
+  "coverage_percent": 84.1,
   "copy": "agent-draft",
   "tabs": [
     ["index.html", "How it works"],
@@ -72,7 +72,7 @@
       "models": [
         "unknown"
       ],
-      "note": "Bronze: the interrupt handler, the joystick decode, the voice-3 effect, the display chain (play_game, draw_screen, draw_picture_block, the picture lists), the item tables and their collection, the creature spawn and its row shifts and five data structures (the map's row pointers, the screen-picture table, the picture-block table and its blocks, the creature table and its records) annotated; no comment sampled by a second model; a further pass on 17 December 2026 described the shop's two gates, the interrupt set-up, the game-over panel's row copy, the third walking figure and five self-modified operand bytes, which took the figure from 76.8 % to 78.5 %"
+      "note": "Bronze: the interrupt handler, the joystick decode, the voice-3 effect, the display chain (play_game, draw_screen, draw_picture_block, the picture lists), the item tables and their collection, the creature spawn and its row shifts and five data structures (the map's row pointers, the screen-picture table, the picture-block table and its blocks, the creature table and its records) annotated; no comment sampled by a second model; a further pass on 17 December 2026 described the shop's two gates, the interrupt set-up, the game-over panel's row copy, the third walking figure and five self-modified operand bytes, which took the figure from 76.8 % to 78.5 %. The same day, a pass over the memory below the game described the sprite pointers at $07F8, the leftover tape routine the second and third creature slots hold, the status panel's two 160-byte pictures and the thirteenth mirror at $FDE0, and excluded the four ranges the game writes or clears before reading them ($0000-$00FF, $0200-$03FF, $0A00-$0FFF, $1000-$1FFF), which took the figure from 78.5 % to 84.1 %; still no comment sampled by a second model"
     }
   ],
   "kit_version": "0.0.365",
@@ -102,6 +102,26 @@
         "$2000",
         "$3F3F",
         "the bitmap the VIC shows ($D018 = $19, 320 by 200 at $2000): drawn, not loaded. 7,108 of its 8,000 bytes differ between the hand-over snapshot and play, and every screen is painted into it from the picture blocks at $4466. The symbols minted here by operands name cells the drawing code writes and say nothing about the game. facts.md, \"Graphics\""
+      ],
+      [
+        "$0000",
+        "$00FF",
+        "the zero page, the game's own variables: nothing is loaded below $0801, and start_play ($8D4A) calls $4215 at every screen, which stores zero over $0002-$00FF and puts the mode byte $30 back through the patch it made at $4225. What the loader leaves at $00F0-$00FF is gone by the time the game runs, and every byte here is one the game writes as it plays. facts.md, \"The bytes below the game\""
+      ],
+      [
+        "$0200",
+        "$03FF",
+        "two tables the game builds, not data it carries: screen_setup ($8D31) calls $96A9 first, whose $96B0 writes the 256-byte pixel-pair table at $0300 and whose $96E1 writes the bit-reversal table at $0200, and both are read only after they are written - $96FA through $0300, and the mirror build through both. At the hand-over the area holds the KERNAL's vectors and the loader's leftovers, and nothing reads them. facts.md, \"The bytes below the game\""
+      ],
+      [
+        "$0A00",
+        "$0FFF",
+        "the mirror buffer the game builds at every screen_setup: $96FA, called from $8D43, takes each of the thirteen attack pictures the table at $83E5 names, passes its 128 bytes through the pixel table at $0300 and stores them at the address the table at $8401 gives - $0A00, $0A80 and on to $0F80, and $FDE0 for the thirteenth - and $972F then swaps the first and third byte of every row to turn the picture round. Every byte is written before it is read, and the only reader is $9B90, which patches the copy at $9E19 to these addresses when $981B reads 2, the value the step-left routine at $995A stores. facts.md, \"The bytes below the game\""
+      ],
+      [
+        "$1000",
+        "$1FFF",
+        "the game's work area, cleared before it is used: screen_setup ($8D31) begins with $4229, which stores zero over all sixteen pages from $1000 to $1FFF, and every table here is built afterwards - the row table at $126C by $92F1, the picture lists at $1294 by $8DA2, the row buffer at $1000-$105F by $9605 and $9670, and the three creature records at $1934, $19B4 and $1A34. Whatever the file carries here is gone before the game reads the area. facts.md, \"The bytes below the game\""
       ]
     ],
     "extra": [],

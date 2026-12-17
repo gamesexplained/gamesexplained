@@ -118,6 +118,17 @@ function rwLists(ram) {
   while (ram[p] !== 0xFF) { out.push([p, ram[p]]); p += 1 + 2 * ram[p]; }
   return out;
 }
+// The wood's sixteen row lists begin at $EB28, one after another, and each is really sixteen column
+// lists: a count byte and then that many cell-and-block pairs, sixteen of them in a row, which is
+// how the game's own build at $92F1 walks them (sixteen steps of 1 + 2 x count per table entry).
+// Row r's first column list is r of those runs in: the table at $126C holds the same addresses, but
+// the game builds it at every screen and the ledger leaves that work area out, so walk the lists.
+function rwRowList(ram, row) {
+  let p = 0xEB28;
+  for (let r = 0; r < row; r++)
+    for (let i = 0; i < 16; i++) p += 1 + 2 * ram[p];
+  return p;
+}
 function rwBlock(ram, num) {
   const a = ram[0x43BC + 2 * (num & 0x7F)] | ram[0x43BD + 2 * (num & 0x7F)] << 8;
   const h = ram[a], rows = h & 0x0F, width = (h >> 4) * 8, raw = ram[a + 1];
@@ -181,7 +192,7 @@ function rwScreen(ram, row, col, ground) {
   if (ok) {
     rwList(ram, bmp, cram, lists[num][0], mirror);
     if (ground !== false && row < 16) {
-      let p = ram[0x126C + 2 * row] | ram[0x126D + 2 * row] << 8;
+      let p = rwRowList(ram, row);
       for (let c = 0; c < col; c++) p += 1 + 2 * ram[p];
       rwList(ram, bmp, cram, p, mirror);
     }

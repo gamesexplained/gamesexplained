@@ -2337,9 +2337,9 @@
   },
   {
    "address": 2040,
-   "name": "a_07F8",
-   "type": "AbsoluteAddress",
-   "kind": "auto"
+   "name": "sprite_pointers",
+   "type": "Field",
+   "kind": "user"
   },
   {
    "address": 2041,
@@ -2379,21 +2379,21 @@
   },
   {
    "address": 2304,
-   "name": "f_0900",
+   "name": "sprite_slot2",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 2432,
-   "name": "f_0980",
+   "name": "sprite_slot3",
    "type": "Field",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 2560,
-   "name": "a_0A00",
-   "type": "AbsoluteAddress",
-   "kind": "auto"
+   "name": "attack_mirror",
+   "type": "Field",
+   "kind": "user"
   },
   {
    "address": 2688,
@@ -12610,6 +12610,26 @@
  ],
  "comments": [
   {
+   "address": 2040,
+   "type": "line",
+   "text": "The eight sprite pointers, $07F8-$07FF: the VIC-II reads one per sprite at the screen's base plus $3F8, so with $DD00 reading $97 at play the bank is $0000-$3FFF and the pointers name $0800-$09FF. The game fills all eight - $9A4B and $9A50 write $20 and $21 for Robin's pair and $9A53 bumps the second, then s_B0C3 at $B0C3 writes $22 to $27 one per sprite for the three creature pairs - and they read $20-$27 in the play snapshot."
+  },
+  {
+   "address": 2304,
+   "type": "line",
+   "text": "The second creature slot's sprite data, the pair behind pointers $24 and $25, and while the slot is empty the first half of a tape routine that nothing calls. It sets device 1 and calls SAVE ($FFD8) for the block at $CC49, then silences the SID and plays a delta-coded stream from the tables at $CE00 and $CF00 out through $D401 in step with CIA2's timer A, with an NMI vector at $CC07. Nothing refers to it: the game's entry is $4000 and the release hands over from $08DB, the helpers it calls are not routines here - $CBEB and $CBA2 land in the middle of two of the game's own - and a boot from power-on to play ran none of the page (work/low_memory.py 4). $B16E copies a creature's 128 bytes over $0900-$097F when the slot is used, so these bytes stay only until then."
+  },
+  {
+   "address": 2432,
+   "type": "line",
+   "text": "The third creature slot's sprite data, the pair behind pointers $26 and $27, and while the slot is empty the rest of the tape routine that starts at $0900: the level calibration at $0993, the table walk at $09A2 that reads one byte of memory per step, and the interrupt entry at $09EB. $B1B9 copies a creature's 128 bytes over $0980-$09FF when a third creature appears; until then nothing reads or runs these bytes."
+  },
+  {
+   "address": 2560,
+   "type": "line",
+   "text": "Twelve of the thirteen mirrored copies of Robin's attack pictures, built by $96FA at every screen_setup: for each picture the table at $83E5 names it reads 128 bytes and stores each byte through the pixel table at $0300 to the address the table at $8401 gives - $0A00, $0A80 and on to $0F80 here, and $FDE0 for the thirteenth - then $972F swaps the first and third byte of every three-byte row, which turns the picture round. $9B90 reads them: the step-left routine at $995A stores 2 in $981B, and $9B90 patches the source of the copy at $9E19 from the $83E5 entry to the $8401 one, so a swing to the left is drawn from here."
+  },
+  {
    "address": 4716,
    "type": "line",
    "text": "20 words, a map row each, pointing at that row's 16 column lists in the RAM under the KERNAL. draw_screen takes the row from $88, doubles it and reads the pair at $922C-$9234, then walks down the column lists by the map column in $87. The first 16 point into the lists from $EB28 to $F04D; rows 16 to 19 point past them, into the letter pictures from $F0A0, and $9222 skips the step for those rows anyway."
@@ -13093,6 +13113,16 @@
    "address": 26577,
    "type": "line",
    "text": "The picture block at $67D1, 92 bytes: header $52 $06: 2 rows of 40 bytes, colour 6 written with every byte of it ($914F-$9151) after 10 bytes copied to $10C8 ($9075-$9084). It is indexes 83 and 84 of the 85-word table at $43BC, which $9025 reads low half and $902A high half; draw_picture_block draws it and bit 7 of an index asks for its mirror. Placed by picture 0, picture 6, picture 7, picture 8, picture 9, picture 13 and 21 more."
+  },
+  {
+   "address": 26669,
+   "type": "line",
+   "text": "The status panel's first picture: 160 bytes, four bitmap rows of 40, which status_panel_draw ($A67C) copies to $3680 and, with its 8-byte cells reversed by $A710, 8 bytes lower at $37B8."
+  },
+  {
+   "address": 26829,
+   "type": "line",
+   "text": "The status panel's second picture: the 160 bytes from $68CD to $696C, four more bitmap rows, which status_panel_draw ($A67C) copies to $37C0 and, cells reversed by $A710, to $37F8."
   },
   {
    "address": 27069,
@@ -15218,6 +15248,11 @@
    "address": 64704,
    "type": "line",
    "text": "Bank picture 10 of 11: 96 bytes, the last 96 bytes of the two-sprite window at $0800, the last entry of the bank at $799F (entry 34) and copied to $0820 by $99F3 exactly like the walk pictures at $79E5."
+  },
+  {
+   "address": 64992,
+   "type": "line",
+   "text": "The thirteenth mirror: the last entry of the table at $8401, so the mirror build at $96FA stores the turned copy of $83E5's last picture, $8B4D, here, and $9B90 reads it when Robin swings left on the frame that names it."
   },
   {
    "address": 65120,

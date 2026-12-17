@@ -1861,3 +1861,101 @@ the screen. The colours were the interesting one.
   excluded.
 - **One wrong claim corrected in place.** `index.html` ended its first
   section with "The last life ends on the game-over panel." twice.
+
+## 17 December 2026: what the bytes below the game were
+
+The contributor read the memory dump and brought five readings of the
+stretch under `$1000`, with the instruction to verify each before
+believing it. Four held and one was half right, and checking them settled
+what the ledger had been calling "no comment on `f_0900`" since the first
+pass.
+
+- **`$07F8`-`$07FF` are the eight sprite pointers.** Confirmed from three
+  directions: the VIC-II reads them at the screen base plus `$3F8`;
+  `$DD00` reads `$97` at play, which puts the bank at `$0000`-`$3FFF`, so
+  `$20`-`$27` is `$0800`-`$09FF`; and the game writes all eight, `$9A4B`
+  and `$9A50` for Robin's pair and `s_B0C3` at `$B0C3` for the three
+  creature pairs. Found by scanning the raw byte stream for stores into
+  the page: the listing calls `s_B0C3` a subroutine but never worked out
+  that its six `STX $07Fx` are the pointers.
+
+- **`$0900`-`$09BF` is a tape routine, and it is not the game's.** The
+  contributor was right that it is mastered-tape code and never runs.
+  What it is took reading: it sets device 1, calls SAVE for the block at
+  `$CC49`, then silences the SID, sets CIA2's timer A to `$0096` and plays
+  a delta-coded stream from the tables at `$CE00`/`$CF00` out through
+  `$D401`, with an NMI vector at `$CC07`. The proof that it is foreign is
+  not that nothing names it - the game is one file and its entry is
+  `$4000` - but that the helpers it calls are not where it expects them:
+  `$CBEB` and `$CBA2` land in the middle of two of the game's own
+  routines. It was written against a memory image that this one does not
+  match, so it is a leftover of whatever mastered the tape.
+
+- **`$0900`-`$09FF` is also live sprite data**, which the finding did not
+  say and which matters more than the code: the page is the second and
+  third creature slots, behind pointers `$24`-`$27`, and `$B16E`/`$B1B9`
+  copy a creature's 128 bytes over it when a slot is used. The play
+  snapshot shows the mechanism: `$08C0`, the first slot's second sprite,
+  holds a creature's picture while `$0900` still holds the tape routine,
+  because no creature has taken the second slot yet. So the bytes are
+  "left over" and the addresses are in use.
+
+- **`$0A00`-`$0FBF` renders as Robin swinging, and it is not the file's.**
+  The rendering was right and the provenance was not: at the hand-over
+  `$0A00` holds code, and in play it holds twelve mirrored copies of
+  Robin's thirteen attack pictures, which `$96FA` builds at every
+  `screen_setup`. Each byte goes through the pixel table at `$0300`, each
+  result is stored where the table at `$8401` says, and `$972F` swaps the
+  first and third byte of every three-byte row to turn the picture round.
+  The thirteenth goes to `$FDE0`. They are read: `$9B90` tests `$981B`,
+  which the step-left routine at `$995A` sets to 2, and patches the source
+  of the copy at `$9E19` to the mirror, so a swing to the left is drawn
+  from `$0A00` and a swing to the right from `$841D`.
+
+- **`$1000`-`$105F` is a row buffer, and `$1216` onward is zero because
+  the game zeroed it.** `$9605` and `$9670` shift rows through
+  `$1000`-`$105F` while a screen is drawn, and `$4229`-`$424A` stores zero
+  over all sixteen pages of `$1000`-`$1FFF` at every `screen_setup`. The
+  contributor's "nothing references it" was half right: nothing references
+  it by address, which is why the listing shows no reader, but it is read
+  all the same through pointers the game sets up. A checkpoint armed on
+  the range from the hand-over caught the first read at `$B4D1`.
+
+- **The measurements, and the tool that made them.** `work/low_memory.py`
+  does the five jobs: which routine writes a range, whether anything reads
+  it, whether anything runs it, and from which snapshot. The answer to
+  "does anything run `$0900`-`$09FF`" needed a boot from power-on with the
+  tape's own keys, the sequence `run_boot.py` already had: a checkpoint on
+  the page and one on `$4000`, then space, RETURN, space and 4. The
+  `$4000` checkpoint stopped once - the game was reached - and the page's
+  ran zero times, through the cracktro, the trainer menu, the title, the
+  menu and twelve seconds of play.
+
+- **Coverage.** The four ranges the game writes or clears before reading
+  them are now excluded, each with its routine named: `$0000`-`$00FF`
+  (`$4215` clears it at every screen), `$0200`-`$03FF` (`$96E1` and
+  `$96B0` build both tables), `$0A00`-`$0FFF` (`$96FA` fills it) and
+  `$1000`-`$1FFF` (`$4229` zeroes it). The sprite area at `$0800`-`$09FF`
+  stayed counted and is now described, because the game does not write all
+  of it. Together with four comments outside those ranges - the pointers,
+  the two empty slots, the status panel's two 160-byte pictures and the
+  thirteenth mirror - the figure went from 78.5 % to 84.1 %, 36,551 of
+  43,442 bytes.
+
+- **The pages had to stop reading the work area.** Excluding
+  `$1000`-`$1FFF` took its bytes out of `listing.json`, and the Levels tab
+  and the How it works tab drew the wood's path from the row table at
+  `$126C`, which lives there: the browser check caught it at once with
+  "the path adds to the picture", because with the table zeroed both layer
+  buttons drew the same picture. Both pages now walk the sixteen row lists
+  at `$EB28` themselves, sixteen steps of `1 + 2 x count` per row, which is
+  how `$92F1` builds the table, and the walk was checked against the table
+  in the play snapshot for rows 0 to 16 before it went in.
+
+- **What went wrong on the way.** The emulator's `joy` call reaches no
+  game here: holding left and fire on four different play snapshots left
+  `$981B` at 1 and the player still, so the probe could not make Robin
+  swing. The mirror's reader was settled by reading the code instead, and
+  the page's provenance by the boot checkpoint. A first, plain boot probe
+  armed its checkpoint and then waited 240 seconds at the cracktro's key
+  wait without pressing a key, which is 240 seconds spent proving nothing.

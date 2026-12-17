@@ -194,7 +194,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section>
   <p class="fig">08 · Where this page stands</p>
   <h2 class="t">A first full read, honestly labelled</h2>
-  <p class="note">This is a run below Silver: the game boots, the loader is described, every feature is listed, the controls are settled on the emulator, and 78.5 % of the game's own bytes are explained (36,326 of 46,302: 77.5 % of the code and 78.8 % of the data). The rest is open work: 1,709 bytes of loaded data in 31 stretches, 9,976 bytes in 705 undescribed runs, the largest of them 77 bytes at <code>$4332</code>, and 523 comments in the listing that a second model has not yet sampled. The tabs beside this one are built from the same reading.</p>
+  <p class="note">This is a run below Silver: the game boots, the loader is described, every feature is listed, the controls are settled on the emulator, and 84.1 % of the game's own bytes are explained (36,551 of 43,442: 77.6 % of the code and 87.0 % of the data). The rest is open work: 1,709 bytes of loaded data in 31 stretches, 6,891 bytes in undescribed runs, the largest of them 77 bytes at <code>$4332</code>, and 530 comments in the listing that a second model has not yet sampled. The tabs beside this one are built from the same reading.</p>
   <p>The map, the picture library, the sprite banks, the panel's alphabet and every moving shape are drawn from the bytes the Source tab shows. Where a widget rests on a live measurement, the caption says so; where a reading is open, the page says that too.</p>
 </section>
 
@@ -212,6 +212,17 @@ function rwLists(ram) {
   const out = []; let p = 0xE000;
   while (ram[p] !== 0xFF) { out.push([p, ram[p]]); p += 1 + 2 * ram[p]; }
   return out;
+}
+// The wood's sixteen row lists begin at $EB28, one after another, and each is really sixteen column
+// lists: a count byte and then that many cell-and-block pairs, sixteen of them in a row, which is
+// how the game's own build at $92F1 walks them (sixteen steps of 1 + 2 x count per table entry).
+// Row r's first column list is r of those runs in: the table at $126C holds the same addresses, but
+// the game builds it at every screen and the ledger leaves that work area out, so walk the lists.
+function rwRowList(ram, row) {
+  let p = 0xEB28;
+  for (let r = 0; r < row; r++)
+    for (let i = 0; i < 16; i++) p += 1 + 2 * ram[p];
+  return p;
 }
 function rwBlock(ram, num) {
   const a = ram[0x43BC + 2 * (num & 0x7F)] | ram[0x43BD + 2 * (num & 0x7F)] << 8;
@@ -276,7 +287,7 @@ function rwScreen(ram, row, col, ground) {
   if (ok) {
     rwList(ram, bmp, cram, lists[num][0], mirror);
     if (ground !== false && row < 16) {
-      let p = ram[0x126C + 2 * row] | ram[0x126D + 2 * row] << 8;
+      let p = rwRowList(ram, row);
       for (let c = 0; c < col; c++) p += 1 + 2 * ram[p];
       rwList(ram, bmp, cram, p, mirror);
     }
@@ -471,7 +482,7 @@ function createDriver(D, C64Cpu) {
     if (strip === 'ground') {
       // only the path: clear the picture list and redraw the row list
       const picb = L.ram[0xE9E8 + stripAt.row * 16 + stripAt.col], mirror = picb >> 7;
-      let p = L.ram[0x126C + 2 * stripAt.row] | L.ram[0x126D + 2 * stripAt.row] << 8;
+      let p = rwRowList(L.ram, stripAt.row);
       for (let c = 0; c < stripAt.col; c++) p += 1 + 2 * L.ram[p];
       rwList(L.ram, bmp, s.cram, p, mirror);
     }

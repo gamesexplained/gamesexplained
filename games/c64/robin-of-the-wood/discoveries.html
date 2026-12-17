@@ -145,6 +145,15 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <p>What the game draws on those two screens has not been seen. Poking the map position and letting <code>$918F</code> draw the screen would settle it, and until then the honest answer is that the picture is unknown. The two cells are not on a route the longplay took.</p>
 </section>
 
+<section id="mirror">
+  <p class="fig">08 · The sprite memory</p>
+  <h2 class="t">Robin's left-hand sword frames are copies the game makes of his right-hand ones</h2>
+  <p class="lede">Thirteen pictures hold the swing, and the sprite memory shows one at a time. At every screen the game builds a second set, turned round, so a swing to the left has something to draw.</p>
+  <p>The thirteen pictures sit end to end from <code>$841D</code> to <code>$8C7C</code>, 128 bytes each, named by the word table at <code>$83E5</code>. <code>screen_setup</code> at <code>$8D31</code> sends each of them through <code>$96FA</code>, which reads a byte at a time, passes it through the 256-byte table that <code>$96B0</code> writes at <code>$0300</code>, and stores the result where the second table, at <code>$8401</code>, says: <code>$0A00</code>, <code>$0A80</code> and on to <code>$0F80</code> for the first twelve, and <code>$FDE0</code> for the last. A pass at <code>$972F</code> then swaps the first and third byte of every three-byte row, and that is what turns the picture round.</p>
+  <p>Which set is drawn comes from <code>$981B</code>. The step-left routine at <code>$995A</code> stores 2 there and the step-right routine at <code>$993A</code> stores 1; when <code>$9B90</code> reads 2 it patches the source address of the copy at <code>$9E19</code> from the <code>$83E5</code> entry to the <code>$8401</code> one. The copy puts 128 bytes at <code>$0800</code>, which the two sprite pointers at <code>$07F8</code> and <code>$07F9</code> name as sprites 0 and 1.</p>
+  <p>The left-hand set is built at every screen whether or not a swing happens, and the tape carries none of it: at the hand-over, <code>$0A00</code> still holds a piece of code. The Graphics tab draws the thirteen pictures as the file carries them, which is the right-hand set.</p>
+</section>
+
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script>
