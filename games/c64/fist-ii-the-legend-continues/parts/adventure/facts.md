@@ -252,9 +252,9 @@ once scroll 1 or 4 has been delivered.
 |---|---|---|
 | 9, 1, 15 | the stick within 2 columns of the exit | down |
 | 10, 2, 4, 14, 20 | the stick within 2 columns | up |
-| 3, 5 | the stick within 2 columns | up and right |
+| 5 | the stick within 2 columns | up and right |
 | 18, 19, 12 | walking off the room's edge | right, left |
-| 11 | a hole: within 2 columns of it | falls |
+| 11, 3 | a hole: within 2 columns of it (type 3 shares type 11's test, `$06E3`; *live*, page machine: rooms 62 and 63, walking) | falls |
 | 16 | a drop 7 columns wide (column to column + 6) | falls |
 | 17 | a drop 11 columns wide | falls |
 | 21 | every column left of the exit | falls |
@@ -308,8 +308,18 @@ drop blinks the scroll-6 icon as a hint (`$0491`/`$0492`, `blink_icons`
 delivered. With that crossing modelled, the search (`solver/solve.py`,
 reading the committed listing) finds all eight scrolls in the order 1, 8,
 2, 4, 3, 6, 7, 5 and reaches room 122 through rooms 34, 97-99, 76 and
-60-63. The crossing, scrolls 3, 7 and 5 and the ending have not been
-driven in the emulator. Two outside sources agree: the key of a
+60-63. The crossing and scrolls 3, 7 and 5 have not been driven in the
+emulator. The last two volcano rooms and the ending have been played on
+the page machine (`lib/c64-machine.js`) from a game started in room 62
+with every non-scroll encounter in `obj_list` marked done: the type-3
+exits at column 69 are holes (`scan_room_exits` sends type 3 to `$06E3`
+with type 11, which sets exit bit 4 when the hero is within two columns),
+so walking left in room 62 dropped the hero into room 63 at column 35,
+and walking right there dropped him into room 122 at column 78. Room 122
+has an empty exit list; `$218C` sends it to `final_scene` (`$2DB5`),
+which moves the hero off screen, places a brown peak (frame `$7B`) and a
+yellow flame (frames `$7C`/`$7D`, swapped every 30 passes of its delay
+loop) and loops on `check_f5_restart` for good. Two outside sources agree: the key of a
 hand-drawn map by Master Lee and hiTCH-HiKER (December 2008, given by
 the contributor) names scroll 6 "crossing the rock crevice", and Magnus
 Andersson's GameFAQs walkthrough (2007) has "a middle plattform at the

@@ -173,7 +173,8 @@ globalThis.C64 = (function () {
   //   F.mem     a 64 KB Uint8Array used in place of F.ram     F.colourMem  1024 bytes, for F.colour
   //             (both as the frame began, with the changes after in F.writes: videoMemory below)
   //   F.keep    an object kept from frame to frame: the chip's state carries over from the last
-  //             call, so the frame is run once, not twice
+  //             call, so the frame is run once, not twice. A keep with no state yet runs it twice;
+  //             a caller that runs frames it does not draw deletes F.keep.S, or the state is stale
   // Returns {w, h, px, x0, line0, reads, romReads}: px holds w * h colour indices of VICE's
   // visible area (PAL raster lines 16-287, NTSC 28-262 and 0-11; sprite X -8 to 375); reads marks each RAM address the
   // drawing read.
@@ -204,12 +205,13 @@ globalThis.C64 = (function () {
     // made since the clock last moved (videoMemory), though it was made before them
     for (const ws of byLine) if (ws) ws.sort((a, b) => a[1] - b[1]);
     // what the chip keeps between lines, and between the two runs of the frame
-    const S = K && K.S ? K.S : { vcbase: 0, vc: 0, rc: 0, display: false, den30: false, vborder: true, mborder: true,
+    const settled = !!(K && K.S);              // a keep's first frame is run twice, as without one
+    const S = settled ? K.S : { vcbase: 0, vc: 0, rc: 0, display: false, den30: false, vborder: true, mborder: true,
       spr: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ dma: false, on: false, mcbase: 0, mc: 0, ff: true,
         row: [0, 0, 0], rowOn: false, next: [0, 0, 0], nextOn: false })),
       seq: { byte: 0, code: 0, cc: 0, idx: 8 } };   // the graphics shift register
     if (K) K.S = S;
-    for (let pass = K ? 1 : 0; pass < 2; pass++) {
+    for (let pass = settled ? 1 : 0; pass < 2; pass++) {
       const draw = pass === 1;
       const R = F.vic.slice(), mem = start.slice(), col = colour.slice();
       let pra = F.cia2[0], ddra = F.cia2[1];
