@@ -42,7 +42,7 @@ Sources:
 | Springs, switches, conveyor belts | traced (springs, switches); conveyors open | do_jump $7F20, obj_fn_switch $B0B3 |
 | Hush puppies vanish when Head enters a room | traced | obj_fn_hush_puppy $B164 |
 | Emperor's guardian blocks the throne room, ignores doughnuts | traced (an object that backs away after four crowns); doughnuts open | obj_fn_crowny $B23D |
-| Crowns on Egyptus, Penitentiary, Safari, Book World and Blacktooth; escape to Freedom ends the game | traced | get_crown $737E, do_victory_room $5B8E |
+| Crowns on Egyptus, Penitentiary, Safari, Book World and Blacktooth; escape to Freedom ends the game | traced | get_crown $737E, do_victory_room $5B8E, switch_obj_to_fire $AFC2; the victory room run to the game-over screen on the page machine (Gameplay, "The end") |
 | Over 300 rooms; worlds: Blacktooth castle and market, Moonbase, four slave planets | confirmed (301 rooms decoded, 8 worlds) | find_room $8CCF |
 | Final score screen; any key skips display screens | traced | game_over_screen $61CE |
 | No save; restart from last fish | traced | do_continue $7425 |

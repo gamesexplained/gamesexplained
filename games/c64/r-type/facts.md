@@ -218,6 +218,20 @@ lower bound, and a full audit is recommended.
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
+### index.html
+
+- The ending's widget runs the ending file's own code on the ending
+  part's listing bytes, from `ending_start` (`$8000`) with the KERNAL
+  banked in as `crack_start` leaves it. `$D016` is set to `$18`, as the
+  end of every stage leaves it (`stage_end_fade`, `$0A0C`): nothing on the
+  way from there to `$8000` writes it, and the ending does not, so the
+  screen is 40 columns wide and the F of FASTLOADING in column 0 shows.
+  Run in node on the page's machine on 17 December 2026: the last text
+  leaves the top at frame 1,600, the fade starts at frame 1,611 (`$8094`)
+  and the wait for space at frame 1,971 (`$80A1`), 39 seconds at 50
+  frames a second. The ships match `reference/ending-1.png` and
+  `ending-2.png` in shape and colours.
+
 ### graphics.html
 
 - The disk's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them.
