@@ -2,7 +2,7 @@
 // Drives Ancipital's pages in Chromium with real keys and clicks and checks what each one does.
 // Play: the title from the loader's hand-over, fire to start, the help (H) and back, the bomb (B),
 // on a wide and a narrow window, with no errors. The other tabs, wide and narrow: their pictures
-// load and their widgets answer (a Jump-Turn, room 68's crash, the G goat, the key chain, every
+// load and their widgets answer (a Jump-Turn, the win, room 68's crash, the G goat, the key chain, every
 // creature, the map).
 const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
@@ -82,6 +82,10 @@ const lit = (px) => { let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i
       await page.click('#an-g-btns [data-g="t6"]');
       await until(async () => (await text('#an-g-out')).includes('standing on the left wall'), 15000, 'a Jump-Turn lands on the left wall');
       assert.equal(await page.locator('#an-drums button').count() >= 100, true, 'a drum button for every room');
+      // the win: room 68, with its byte put back, as the hundredth room
+      await page.locator('#an-won').scrollIntoViewIfNeeded();
+      await page.click('#an-won-go');
+      await until(async () => (await text('#an-won-out')).includes('SIMULATION: COMPLETE'), 30000, 'the hundredth room wins the game');
 
       // Discoveries: the seven keys, room 68's crash, and the G goat that never comes back
       await open('discoveries.html');

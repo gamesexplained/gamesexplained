@@ -160,8 +160,24 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
   <p>Seven walls are locked, with locks 9 to F, and each key is a creature in one room. Taking a key opens every wall with its lock and gives three lives. The keys come in a chain: the first is in the part of the map the player can reach without one, and each key opens the way to the next. The Map tab shows the chain.</p>
 </section>
 
+<section id="won">
+  <p class="fig">06 · The win</p>
+  <h2 class="t">The hundredth room wins the game</h2>
+  <p class="lede">When the clock of the hundredth room runs out, the game stops the action and flashes the screen, tells the player FAR OUT! YOU DID IT!, counts a bonus into the score, and plays a rising arpeggio under SIMULATION: COMPLETE. Then it goes back to the title. The copy this site was made from can never get there, because room 68 crashes it.</p>
+  <div class="plate">
+    <div class="an-row">
+      <button type="button" class="an-b" id="an-won-go">▶ Finish the hundredth room</button>
+    </div>
+    <canvas id="an-won" class="an-cv" width="768" height="544" aria-label="Room 68 as the hundredth room, and the win"></canvas>
+    <p class="an-read" id="an-won-out">Room 68, WAKEY WAKEY!, with 99 rooms done.</p>
+    <p class="cap">The game itself, ported to JavaScript, with the byte that room 68 lacks in this copy put back (<a href="discoveries.html#wakey">Discoveries</a>). The player has just entered room 68 with 99 rooms done and the room's clock T at 2. When the clock reaches 0, about two seconds later, room 68 is the hundredth room done. The game's writes to the sound chip go to the site's model of the SID.</p>
+  </div>
+  <p><code>count_room_done</code> keeps the rooms-done count as two digits on the panel. When the tens digit passes 9, it sets both back to 0 and goes to <code>game_won</code>. That sets <code>frozen_flag</code>, which stops the creatures, and <code>flash_count</code>, which flashes the screen, and writes the three lines from <code>won_line_1</code> to <code>won_line_3</code> into the room. The bonus goes into the score a point at a time: <code>add_bonus_point</code> runs 256 times for each of twice five plus the lives left, 7,168 points for a player with nine lives.</p>
+  <p>Then <code>won_final_line</code>, SIMULATION: COMPLETE, appears in white, and voice 1 plays five notes again and again, each round four steps higher in <code>arpeggio_offset</code>, 48 rounds in all, while the screen flashes in random colours. When the arpeggio ends, <code>check_best_score</code> keeps the score if it is the best so far, and <code>restart_program</code> goes back to the title. The rooms-done count reads 00 again by then, and <code>check_best_score</code> puts a 1 in front of a count of 00, so the title shows a winning best game as 100 %. A best game that did no rooms at all gets the same 1.</p>
+</section>
+
 <section id="waves">
-  <p class="fig">06 · Waves</p>
+  <p class="fig">07 · Waves</p>
   <h2 class="t">Eight creature types and twenty tables to a room</h2>
   <p class="lede">The game has no code for any one creature. Each room's record holds twenty tables of eight bytes, a byte for each of eight creature types, and the same routines run every room from them.</p>
   <div class="plate">
@@ -175,7 +191,7 @@ kbd{font-family:var(--fm);font-size:.8em;background:var(--surface-2);border:1px 
 </section>
 
 <section id="frame">
-  <p class="fig">07 · The screen</p>
+  <p class="fig">08 · The screen</p>
   <h2 class="t">One frame, rebuilt from memory</h2>
   <p class="lede">The screen is one simple picture: a text screen in multicolour mode with the eight sprites over it, and no splits, so every frame is drawn the same way from top to bottom.</p>
   <div class="plate">
@@ -269,7 +285,7 @@ function view(cv, make) {
   v.run = (steps) => { v.steps = steps.slice(); };
   v.tick = () => {
     const sc = v.sc;
-    if (!sc || sc.crashed) return;
+    if (!sc || sc.crashed || v.done) return;
     const s = v.steps[0];
     if (s) {
       if (s.wait) { if (s.wait(sc) || --s.limit <= 0) { v.steps.shift(); } }
@@ -306,6 +322,7 @@ function start() {
   effects();
   turns();
   walls();
+  won();
   tables();
   requestAnimationFrame(loop);
 }
@@ -458,7 +475,49 @@ function walls() {
   }));
 }
 
-// ---- 06 the twenty tables
+// ---- 06 the win: room 68, with its byte put back, as the hundredth room
+function won() {
+  const out = $('an-won-out');
+  const make = () => {
+    const sc = AncipitalScene.create(D);
+    sc.M[0x9000] = 0x17;                                  // room 68 with its W put back (Discoveries)
+    sc.play(); sc.enter(68);
+    sc.until(() => settled(sc), 600);
+    const M = sc.M;
+    M[0x0446] = 0x39; M[0x0447] = 0x39;                    // the rooms-done count: 99
+    M[A.room_clock + 68] = 2; M[0x041E] = 0x30; M[0x041F] = 0x32;   // the room's clock, and T on the panel: 2
+    sc.frames(1);                                         // the panel drawn with them
+    return sc;
+  };
+  const v = view($('an-won'), make);
+  let phase = 'room', streaming = false;
+  const regs = (sid) => { const all = []; for (let r = 0; r < 25; r++) all.push(r, sid[r]); return all; };
+  v.frame = (sc) => {
+    const M = sc.M, slices = [];
+    for (const f of sc.S.sound.splice(0)) for (const s of f) slices.push(s);
+    if (streaming && host) host.push(slices);
+    if (phase === 'room' && M[0x0447] !== 0x39) { phase = 'won'; out.textContent = 'The hundredth room is done: game_won, and the bonus counted into the score.'; }
+    if (phase === 'won' && M[0x063A] === 0x13) { phase = 'complete'; out.textContent = 'SIMULATION: COMPLETE, and the arpeggio.'; }
+    if (phase === 'complete' && !(sc.S.sid[4] & 1)) {
+      phase = 'end'; v.done = true; streaming = false;
+      out.textContent = 'The arpeggio is over, and the game goes back to the title.';
+      $('an-won-go').textContent = '▶ Finish it again';
+    }
+  };
+  v.reset(); v.done = true;              // still, until the button
+  $('an-won-go').addEventListener('click', async () => {
+    out.textContent = 'Getting there…';
+    try { await sidHost(); } catch (err) { out.textContent = 'No sound: ' + err.message; }
+    v.done = true;
+    v.reset();
+    v.sc.S.sound.splice(0);
+    if (host) host.push([regs(v.sc.S.sid)]);
+    phase = 'room'; streaming = !!host; v.done = false;
+    out.textContent = 'Room 68, WAKEY WAKEY!: 99 rooms done, and the clock T at 2.';
+  });
+}
+
+// ---- 07 the twenty tables
 function tables() {
   const sel = $('an-w-sel');
   const ABOUT = {
