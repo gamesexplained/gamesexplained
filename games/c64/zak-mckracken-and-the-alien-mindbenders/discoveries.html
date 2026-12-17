@@ -173,7 +173,7 @@ button.zk-note{padding:0}
     <p>After 162 frames of sound 36, its two voices end and its count, which a script reads to ask whether the sound is still playing, drops to 0. Its third part, which works the chip's filter, is still on its channel, and the engine goes on stepping it every frame. There is no voice left to be heard through the filter.</p>
     <p class="cap">Seen on the game's own sound engine, run on the site's model of the processor for every effect on the disks (the test beside the <a href="how-it-works.html#sfx">Sound</a> player). Sound 36 is the only one.</p>
   </div>
-  <p>Each voice a sound starts adds one to the sound's count (<code>$3F3A</code>), and each voice that ends takes one off (<code>$3EB6</code>). A filter part is started by another routine, which leaves the count alone (<code>$3E4C</code>), and its end takes nothing off. isSoundRunning, which scripts use to wait for a sound, reads that count (<code>$571C</code>). So the count follows a sound's voices only, and a filter part that outlasts them runs on uncounted.</p>
+  <p>Each voice a sound starts adds one to the sound's count (<code>$3F3A</code>), and each voice that ends takes one off (<code>$3EB6</code>). A filter part is started by another routine, which leaves the count alone (<code>$3E4C</code>), and its end takes nothing off. isSoundRunning, which scripts use to wait for a sound, reads that count (<code>op_is_sound_running</code>). So the count follows a sound's voices only, and a filter part that outlasts them runs on uncounted.</p>
 </section>
 <section id="room-47">
   <p class="fig">08 · The music's room</p>
@@ -208,7 +208,7 @@ button.zk-note{padding:0}
 3BF1  rts</pre>
     <p class="cap">Traced in the code: disk_write (<code>$3AD1</code>) and bus_write_sector (<code>$3BCB</code>).</p>
   </div>
-  <p>The game saves by sending each sector to its own program in the disk drive (<code>$3BCB</code>). A read waits for the drive's program to answer, and an error code from the drive sets the carry (<code>$3BF8</code>). A write sends the command and the 256 bytes and returns with the carry clear, which disk_write (<code>$3AD1</code>) takes to mean the sector went on to the disk. So whatever happens at the drive, the game takes every sector as written and says nothing.</p>
+  <p>The game saves by sending each sector to its own program in the disk drive (<code>bus_write_sector</code>). A read waits for the drive's program to answer, and an error code from the drive sets the carry (<code>bus_read_sector</code>). A write sends the command and the 256 bytes and returns with the carry clear, which disk_write (<code>$3AD1</code>) takes to mean the sector went on to the disk. So whatever happens at the drive, the game takes every sector as written and says nothing.</p>
 </section>
 <section id="actor-xy">
   <p class="fig">10 · A wrong index</p>
@@ -222,7 +222,7 @@ button.zk-note{padding:0}
 5CA5  lda FCE6,y          <i>; in the room: X from its walk slot</i>
 5CA8  jmp 5CAE
 5CAB  <b>lda FFB7,y</b>          <i>; not: meant to be FFB7,x</i></pre>
-    <p class="cap">Traced in the code: getActorX (<code>$5C99</code>) and getActorY (<code>$5CB2</code>).</p>
+    <p class="cap">Traced in the code: getActorX (<code>op_get_actor_x</code>) and getActorY (<code>op_get_actor_y</code>).</p>
   </div>
   <p>An actor in the room has a walk slot, and its position is read from there (<code>$FCE6</code>). An actor elsewhere keeps its position in its own table, one byte for each of the 13 actors (<code>$FFB7</code> for X, <code>$FFAA</code> for Y). The instructions index that table with Y, which holds the walk slot, <code>$FF</code>, instead of with X, which holds the actor. The address runs past the top of memory and wraps round: getActorX reads <code>$00B6</code>, a flag for the message line, and getActorY reads <code>$00A9</code>, the same for every actor.</p>
 </section>
@@ -246,9 +246,9 @@ button.zk-note{padding:0}
         <tr class="bad"><td>Left in a room, while the room shown has no objects</td><td>A $FF, Y 0</td><td>Walks to the walk-to point of room object 0</td></tr>
       </tbody>
     </table></div>
-    <p class="cap">Traced in the code: find_object (<code>$0767</code>) and the three instructions, walkActorToObject (<code>$57F1</code>), putActorAtObject (<code>$580D</code>), and loadRoomWithEgo (<code>$548D</code>). Whether any of the game's scripts asks for a carried object is not known.</p>
+    <p class="cap">Traced in the code: find_object (<code>$0767</code>) and the three instructions, walkActorToObject (<code>op_walk_actor_to_object</code>), putActorAtObject (<code>op_put_actor_at_object</code>), and loadRoomWithEgo (<code>op_load_room_with_ego</code>). Whether any of the game's scripts asks for a carried object is not known.</p>
   </div>
-  <p>find_object (<code>$0767</code>) answers in two of the processor's registers, A and Y. A says where the object is: 0 for an object someone carries and 1 for one in the room. Y says which slot: the inventory slot for a carried object, the index among the room's objects for one in the room, and <code>$FF</code> when the object is not found. The three instructions look only at Y, and take anything but <code>$FF</code> to mean an object in the room. They then read the walk-to point from the room's object tables at index Y (<code>$08D8</code>).</p>
+  <p>find_object (<code>$0767</code>) answers in two of the processor's registers, A and Y. A says where the object is: 0 for an object someone carries and 1 for one in the room. Y says which slot: the inventory slot for a carried object, the index among the room's objects for one in the room, and <code>$FF</code> when the object is not found. The three instructions look only at Y, and take anything but <code>$FF</code> to mean an object in the room. They then read the walk-to point from the room's object tables at index Y (<code>room_object_walk_point</code>).</p>
   <p>For a carried object, Y is its slot in the inventory, so the actor walks to, or is put at, the room object that sits at that index. And in a room with no objects, find_object gives up before its search with Y still 0, so the walk goes to whatever the tables hold for object 0. loadRoomWithEgo, which takes the actor into a new room and puts it at an object there, makes the same test after it has loaded the room (<code>$54DE</code>), so a carried object puts the actor at the point of the room object with its slot number.</p>
 </section>
 <section id="music-rooms">
@@ -262,7 +262,7 @@ button.zk-note{padding:0}
       <span>The 3,000 frames after the tune starts, with three changes of room</span>
       <div class="track"><div class="b" style="width:100%"></div></div>
     </div>
-    <p class="cap">The opening, frame by frame. Before tune 95 starts, the frame interrupt (<code>$117C</code>) runs 6,354 times in 7,780 frames: the red is the time the picture and the interrupts are off while rooms load. In the 3,000 frames after it, the room changes three times (58 to 51, 55, and 49), video_off (<code>$13F3</code>) is called three times, and the interrupt runs in all 3,000 frames, with the picture on throughout.</p>
+    <p class="cap">The opening, frame by frame. Before tune 95 starts, the frame interrupt (<code>frame_irq</code>) runs 6,354 times in 7,780 frames: the red is the time the picture and the interrupts are off while rooms load. In the 3,000 frames after it, the room changes three times (58 to 51, 55, and 49), video_off (<code>$13F3</code>) is called three times, and the interrupt runs in all 3,000 frames, with the picture on throughout.</p>
   </div>
   <p>When the game changes room, video_off (<code>$13F3</code>) blanks the screen and stops the raster interrupts, the routines the video chip calls at set lines of every frame, and video_on (<code>$142F</code>) brings them back. But the frame interrupt is what plays the sound (<a href="how-it-works.html#music">How it works</a>). Stopping it would stop the music, so video_off checks the music's flag (<code>$43E8</code>) first and does nothing while a tune plays.</p>
   <p>In the first minute of tune 95, the opening changes room three times, and each new room comes up with the picture on and the music running through the load.</p>
@@ -285,10 +285,10 @@ button.zk-note{padding:0}
       <button type="button" class="zk-btn" id="zk-idle-space">Press space</button>
     </div>
     <div class="zk-screen" id="zk-idle-screen">Walk to</div>
-    <p class="cap">The count and what resets it, as the game does them: the frame interrupt counts <code>$FC20</code>/<code>$FC21</code> down by one a frame, and the input routine (<code>$1BAF</code>) sets it back to 18,000 on any move or press of the joystick, and files a space when it reaches 0. The count falls by 300 in 300 frames even while keys are typed, and at 0 the game pauses with this line.</p>
+    <p class="cap">The count and what resets it, as the game does them: the frame interrupt counts <code>$FC20</code>/<code>$FC21</code> down by one a frame, and the input routine (<code>read_keys</code>) sets it back to 18,000 on any move or press of the joystick, and files a space when it reaches 0. The count falls by 300 in 300 frames even while keys are typed, and at 0 the game pauses with this line.</p>
   </div>
-  <p>The game keeps a count of frames with nothing done (<code>$FC20</code>, <code>$FC21</code>). At the end of every frame the screen draws, fifty or sixty times a second, the game's frame interrupt takes one off. The input routine sets it back to 18,000 whenever the joystick moves or its button is pressed, and while a cut-scene runs, but not when a key is typed (<code>$1BAF</code>). When the count runs out, the routine acts as if the space bar had been pressed, and the space bar pauses the game (<code>$234D</code>).</p>
-  <p>18,000 frames is five minutes on an American machine, which draws 60 frames a second, and six on a European one, which draws 50. So a player in Europe gets a minute more than the manual says, and a player who only types, changing the message speed with <code>+</code> and <code>-</code> or pressing a key a script listens for, is paused all the same. The count stops while the disk is read (<code>$13DA</code>).</p>
+  <p>The game keeps a count of frames with nothing done (<code>$FC20</code>, <code>$FC21</code>). At the end of every frame the screen draws, fifty or sixty times a second, the game's frame interrupt takes one off. The input routine sets it back to 18,000 whenever the joystick moves or its button is pressed, and while a cut-scene runs, but not when a key is typed (<code>read_keys</code>). When the count runs out, the routine acts as if the space bar had been pressed, and the space bar pauses the game (<code>handle_key</code>).</p>
+  <p>18,000 frames is five minutes on an American machine, which draws 60 frames a second, and six on a European one, which draws 50. So a player in Europe gets a minute more than the manual says, and a player who only types, changing the message speed with <code>+</code> and <code>-</code> or pressing a key a script listens for, is paused all the same. The count stops while the disk is read (<code>busy_cursor</code>).</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

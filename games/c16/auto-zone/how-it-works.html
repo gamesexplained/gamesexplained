@@ -82,7 +82,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="cap">Each run starts with a tap on fire at the slow speed. Drag the slider to follow the jump one pass at a time. Each pass takes the game once through the instructions that move the buggy and check for a crash. The four numbers are the character codes below the buggy, from front to back.</p>
   </div>
   <p>The game treats a square as solid if its code is $E5 or higher (<code>$227F</code>). The dollar sign marks a number in base sixteen. At the edge, the first three squares hold $20, the code for sky. The fourth holds $F6, the rounded end of the platform. That last square lets the driver jump.</p>
-  <p>At <b>Last chance</b> the ground has almost moved out from under the back wheel. One frame later, all four squares hold sky. The buggy starts to fall. Fire can start a jump only while the buggy is on the ground (<code>$21B5</code>).</p>
+  <p>At <b>Last chance</b> the ground has almost moved out from under the back wheel. One frame later, all four squares hold sky. The buggy starts to fall. Fire can start a jump only while the buggy is on the ground (<code>jump_input</code>).</p>
   <div class="plate az-pair">
   <figure><img src="reference/edge-12.png" alt="The buggy overhangs the left end of a platform"><figcaption class="cap">Before takeoff, with one square left.</figcaption></figure>
   <figure><img src="reference/after-12.png" alt="The buggy has landed on the next platform above a tree"><figcaption class="cap">After a short press on left and fire, the back wheel is clear of the gap.</figcaption></figure>
@@ -109,10 +109,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Sound: The pitch follows the jump</h2>
   <div class="plate"><div id="effects"></div>
   <p class="cap">The sounds that TED makes during each event. The melody continues behind the jump. The title sample lasts just over three seconds.</p></div>
-  <p>The noise in <b>Title</b> comes from the preview of the road on the <a href="index.html#game">title screen</a>. The game keeps the address of the next section in two bytes. It sends the low byte to TED to set the pitch of the noise. As the preview moves to the next section, that number changes (<code>$2987</code>).</p>
+  <p>The noise in <b>Title</b> comes from the preview of the road on the <a href="index.html#game">title screen</a>. The game keeps the address of the next section in two bytes. It sends the low byte to TED to set the pitch of the noise. As the preview moves to the next section, that number changes (<code>title_sound</code>).</p>
   <p>The jump starts the second voice at $300. The game raises the low byte of the pitch by one on each pass up and lowers it by one on the way down. This byte counts from $00 to $FF. One more step up takes it back to $00. On landing the game sets the pitch to $3FE, where TED stops alternating the signal (<code>$1AE0</code>, <code>$28B7</code>).</p>
   <div class="plate az-pair"><figure><img src="reference/intro.png" alt="The coloured line of text between the title and zone 1"><figcaption class="cap">Each colour that moves right supplies a pitch.</figcaption></figure><figure><img src="reference/burst.png" alt="A cloud replaces the buggy on impact"><figcaption class="cap">The beam that draws the picture supplies the crash noise.</figcaption></figure></div>
-  <p>Between the title and zone 1 the game lays forty colours along a line of text. It rotates a strip of forty colours one place to the right, starting one square to the left of the text. The last colour stays put. As each of the other 39 moves right, the game adds $80 to its value to set the pitch of the noise (<code>$2A75</code>).</p>
+  <p>Between the title and zone 1 the game lays forty colours along a line of text. It rotates a strip of forty colours one place to the right, starting one square to the left of the text. The last colour stays put. As each of the other 39 moves right, the game adds $80 to its value to set the pitch of the noise (<code>colour_chase</code>).</p>
   <p>In a crash, the game samples the horizontal position of the television beam. It sends that number to the noise generator 2,560 times between flashes of the screen (<code>$24AD</code>, <code>$24E7</code>).</p>
 </section>
 <section id="road">

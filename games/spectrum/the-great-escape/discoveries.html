@@ -63,7 +63,7 @@ h3{font-size:19px;margin:22px 0 8px}
     <canvas id="gu-chart" style="width:100%;display:block" aria-label="Morale and score at each new day of a game left alone"></canvas>
     <p class="cap">A game started at TIME TO WAKE UP on the first morning and left without a key pressed, run on the kit's model of the Spectrum: the hero's morale, and the score under it, at the start and at each ANOTHER DAY DAWNS after it. The sixth morning comes 44,343 passes of the main loop after the start, about 70 minutes of play.</p>
   </div>
-  <p>Morale starts at 112, the top of the flagpole. The new day's event (<code>$A1D3</code>) takes 25, so the mornings leave 87, 62, 37 and 12, and the sixth leaves 0. Below 2 the game takes the controls away for good (<a href="how-it-works.html#morale">How it works, morale</a>): the hero goes on living by the timetable, and the player can only watch.</p>
+  <p>Morale starts at 112, the top of the flagpole. The new day's event (<code>ev_new_day</code>) takes 25, so the mornings leave 87, 62, 37 and 12, and the sixth leaves 0. Below 2 the game takes the controls away for good (<a href="how-it-works.html#morale">How it works, morale</a>): the hero goes on living by the timetable, and the player can only watch.</p>
   <p>The score goes up all the same, by 7 or 8 points a day. The game gives a point each time the hero walks into a room (<code>$6917</code>), and the timetable walks him through the same doors every day.</p>
 </section>
 
@@ -75,8 +75,8 @@ h3{font-size:19px;margin:22px 0 8px}
     <div id="pa-items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px"></div>
     <p class="cap">The four items a parcel can hold, in the order the game offers them (the list at <code>$A25F</code>), drawn from the game's own pictures in the colours the hands panel gives them.</p>
   </div>
-  <p>The parcel is item 12. At tick 12 of each day (<code>$A228</code>) the game looks at where it is. If it is still in the camp, unopened, nothing happens. Otherwise the game takes the first of the purse, the wire snips, the bribe and the compass that is not in play, puts it in the parcel, and puts the parcel in room 20, with RED CROSS PARCEL on the message line. When all four are in play, the morning passes without a parcel.</p>
-  <p>The four have no home to go back to (<code>$CD6A</code>). A guard who finds one out of place takes it out of play, so the next parcel brings it back. In a game left alone, the first morning's parcel holds the purse. It stays in room 20, unopened, and it is the only parcel in the five days.</p>
+  <p>The parcel is item 12. At tick 12 of each day (<code>ev_parcel</code>) the game looks at where it is. If it is still in the camp, unopened, nothing happens. Otherwise the game takes the first of the purse, the wire snips, the bribe and the compass that is not in play, puts it in the parcel, and puts the parcel in room 20, with RED CROSS PARCEL on the message line. When all four are in play, the morning passes without a parcel.</p>
+  <p>The four have no home to go back to (<code>item_homes</code>). A guard who finds one out of place takes it out of play, so the next parcel brings it back. In a game left alone, the first morning's parcel holds the purse. It stays in room 20, unopened, and it is the only parcel in the five days.</p>
   <p>All four start the game out of play (their records at <code>$76C8</code> name no room), and the compass is last in the list. Every way home needs the compass (<a href="how-it-works.html#escape">How it works, escaping</a>), so it comes in the fourth parcel at the earliest: on the fourth morning, and only if the three parcels before it have been opened and the purse, the snips and the bribe are all still in play. A bribe handed over before then leaves play, and the next parcel brings another bribe in place of the compass.</p>
 </section>
 
@@ -88,7 +88,7 @@ h3{font-size:19px;margin:22px 0 8px}
     <canvas id="rn-chart" style="width:100%;display:block" aria-label="How often each of the eight places of a group is chosen"></canvas>
     <p class="cap">For each of the eight places in a group: the share of the 256 bytes at <code>$9000</code> to <code>$90FF</code> that choose it, read from the game's own tiles (blue), and the share of the 2,250 places chosen in one day of a game left alone, counted on the kit's model of the Spectrum (orange).</p>
   </div>
-  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>$C651</code>). Of these 256 bytes, only one ends in the bits 001. So the second place of every group is chosen once for every 66 times the first is.</p>
+  <p>The routine at <code>$CB85</code> gives a number from the byte at its pointer (<code>$C41A</code>) and moves the pointer's low byte on, so it reads the same 256 bytes round and round: the end of one bank of tiles and the start of the next. A wanderer's next place is the low three bits of that number, added to the first place of his group (<code>route_target</code>). Of these 256 bytes, only one ends in the bits 001. So the second place of every group is chosen once for every 66 times the first is.</p>
   <p><a href="https://dpt.github.io/The-Great-Escape/">David Thomas's annotated disassembly</a> of the game recorded first where the numbers come from.</p>
 </section>
 
@@ -108,8 +108,8 @@ h3{font-size:19px;margin:22px 0 8px}
   <h2 class="t">Secret: The game has a routine for a fourth joystick that the menu never offers</h2>
   <p class="lede">The menu offers the keyboard and three joysticks: Kempston, Sinclair and Protek. A routine for a fourth joystick, the Fuller interface, sits among them in memory.</p>
   <table><thead><tr><th>In memory</th><th>Reads</th><th>On the menu</th></tr></thead><tbody id="fu-rows"></tbody></table>
-  <p>The menu's list of routines (<code>$F43D</code>) has four addresses. When the player presses 0 the menu copies the chosen routine to <code>$F075</code>, where the game calls it. The Fuller routine at <code>$FEA3</code> reads its joystick from port <code>$7F</code>. No instruction or table in the game refers to it. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
-  <p>The choice is made once a load. In play the game builds its window in a buffer at <code>$F290</code> to <code>$FE8F</code>, over the menu, its tune, the key choice and three of the input routines; the chosen routine survives because the menu copied it to <code>$F075</code>. A new game, after BREAK or an escape, starts straight in the hut with the same controls (<code>$B75A</code>).</p>
+  <p>The menu's list of routines (<code>control_routines</code>) has four addresses. When the player presses 0 the menu copies the chosen routine to <code>$F075</code>, where the game calls it. The Fuller routine at <code>$FEA3</code> reads its joystick from port <code>$7F</code>. No instruction or table in the game refers to it. <a href="https://dpt.github.io/The-Great-Escape/">David Thomas</a> recorded it first.</p>
+  <p>The choice is made once a load. In play the game builds its window in a buffer at <code>$F290</code> to <code>$FE8F</code>, over the menu, its tune, the key choice and three of the input routines; the chosen routine survives because the menu copied it to <code>$F075</code>. A new game, after BREAK or an escape, starts straight in the hut with the same controls (<code>reset_game</code>).</p>
 </section>
 
 <section id="font">

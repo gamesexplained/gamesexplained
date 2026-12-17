@@ -84,9 +84,9 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
     </table>
     <p class="cap">The left-hand column is what the game showed on Corleth's think page. The right-hand column puts Morkin's distance in place of Luxor's, as the manual describes. The <a href="how-it-works.html#fear">Ice Fear calculator</a> on How it works gives the same words for both sums.</p>
   </div>
-  <p>The fear at a place is a sum of four numbers (<code>ice_fear</code>, <code>$E7FD</code>). The routine loads Morkin by his number, 1, and adds his distance from the Ice Crown. Then it loads Luxor by his number, 0, and adds his distance from the place. When Luxor is dead it adds 127 instead, the largest distance the game uses. The routine takes Luxor's distance whoever carries the Ring. Morkin can wear it from the moment he picks it up, and the sum is the same as if it still lay on the ground.</p>
+  <p>The fear at a place is a sum of four numbers (<code>ice_fear</code>). The routine loads Morkin by his number, 1, and adds his distance from the Ice Crown. Then it loads Luxor by his number, 0, and adds his distance from the place. When Luxor is dead it adds 127 instead, the largest distance the game uses. The routine takes Luxor's distance whoever carries the Ring. Morkin can wear it from the moment he picks it up, and the sum is the same as if it still lay on the ground.</p>
   <p>The manual says: "The closer a character or army is to Luxor, the less will be the demoralising effect of the ice-fear. The same applies if Morkin is the wearer of the Moon Ring." The first sentence is true. The second is never true. The fear matters, because it wears down every lord's courage, and a lord with no courage left will not go into battle.</p>
-  <p>The Ring on Morkin does do the other thing that the manual promises. Each time night falls while he carries it, the check for the end of the war (<code>end_check</code>, <code>$8EAF</code>) gives the lords who stayed loyal back to the player (<code>change_allegiance</code>, <code>$8E8C</code>).</p>
+  <p>The Ring on Morkin does do the other thing that the manual promises. Each time night falls while he carries it, the check for the end of the war (<code>end_check</code>) gives the lords who stayed loyal back to the player (<code>change_allegiance</code>).</p>
 </section>
 
 <section id="hunted">
@@ -103,7 +103,7 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
     </table>
     <p class="cap">Read from the armies' table in the game's memory (<code>armies</code>, <code>$6A00</code>, the fourth byte of each). </p>
   </div>
-  <p>A third of Doomdark's 128 armies have orders to hunt a lord (<a href="how-it-works.html#armies">How it works</a>). Each night such an army steps towards the square where its lord stands, wherever that is (<code>hunt_lord</code>, <code>$EBDF</code>). The three armies that hunt Morkin start at the Citadel of Ushgarak, Doomdark's home in the far north, about 30 squares from him, and close in by two or three squares a night. If no lord moves, the first of Doomdark's armies reaches the Tower of the Moon, where Luxor and Morkin start the war, between day 9 and day 12. Morkin cannot hide from them either (<a href="#morkin-hide">below</a>).</p>
+  <p>A third of Doomdark's 128 armies have orders to hunt a lord (<a href="how-it-works.html#armies">How it works</a>). Each night such an army steps towards the square where its lord stands, wherever that is (<code>hunt_lord</code>). The three armies that hunt Morkin start at the Citadel of Ushgarak, Doomdark's home in the far north, about 30 squares from him, and close in by two or three squares a night. If no lord moves, the first of Doomdark's armies reaches the Tower of the Moon, where Luxor and Morkin start the war, between day 9 and day 12. Morkin cannot hide from them either (<a href="#morkin-hide">below</a>).</p>
   <p>When an army's lord is dead, it turns to Luxor, and when Luxor is dead too, it turns to Morkin. The routine does not ask about the Ring. In the play above, all ten of Luxor's hunters were riding after Morkin on the morning he picked the Ring up. "Once he does this, Morkin will immediately become known to Doomdark," says the manual. In the game Doomdark knows from the start.</p>
 </section>
 
@@ -118,7 +118,7 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
     </div>
     <p class="cap">Both pages are from the game at the start of the war, with Choose pressed for Luxor and then for Morkin. Neither of them leads an army.</p>
   </div>
-  <p>The list of choices (<code>choose_options</code>, <code>$FDA8</code>) offers Hide to a lord with no riders and no warriors, unless he is lord number 1, Morkin. A lord who hides cannot move until he comes out, but the game leaves him out when it counts who stands on a square: he is missing from other lords' views and from the night's battles there. Morkin, the lord sent to take the Ice Crown, never gets that shelter. The manual does not mention the rule.</p>
+  <p>The list of choices (<code>choose_options</code>) offers Hide to a lord with no riders and no warriors, unless he is lord number 1, Morkin. A lord who hides cannot move until he comes out, but the game leaves him out when it counts who stands on a square: he is missing from other lords' views and from the night's battles there. Morkin, the lord sent to take the Ice Crown, never gets that shelter. The manual does not mention the rule.</p>
 </section>
 
 <section id="new-game-key">
@@ -129,8 +129,8 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
     <div class="dv-keys" id="dv-keys"></div>
     <p class="cap">The third row of the overlay that came with the game, the keys A to J. Each box says what the game does with the key; the marked one does nothing.</p>
   </div>
-  <p>"When loading is complete, you will be asked whether you want to start a NEW GAME or continue an OLD GAME," says the manual, and the overlay puts NEW GAME on A. The tape's game starts on Luxor's view as soon as it has loaded (<code>start</code>, <code>$6075</code>). The loop that reads the keys (<code>main_loop</code>, <code>$61B6</code>) has no entry for A, and at the end of the war the game waits for D and no other key (<code>$8FCB</code>).</p>
-  <p>OLD GAME on D loads a saved game. The manual explains why that is the only way to start again: "The Lords of Midnight contains so much data that there is no room in RAM to hold a copy of the start-up conditions." A player who wants a new war loads the tape again, or a game saved on the first day. A load that fails ends the war in progress too: the game says "Loading failed! Press OLD GAME to try again.", and from then on it takes D and no other key (<code>load_game_now</code>, <code>$614B</code>). The <a href="index.html#views">Overview</a> tells how short of memory the game was: Singleton cut three rows off the map to make it fit.</p>
+  <p>"When loading is complete, you will be asked whether you want to start a NEW GAME or continue an OLD GAME," says the manual, and the overlay puts NEW GAME on A. The tape's game starts on Luxor's view as soon as it has loaded (<code>start</code>, <code>$6075</code>). The loop that reads the keys (<code>main_loop</code>) has no entry for A, and at the end of the war the game waits for D and no other key (<code>$8FCB</code>).</p>
+  <p>OLD GAME on D loads a saved game. The manual explains why that is the only way to start again: "The Lords of Midnight contains so much data that there is no room in RAM to hold a copy of the start-up conditions." A player who wants a new war loads the tape again, or a game saved on the first day. A load that fails ends the war in progress too: the game says "Loading failed! Press OLD GAME to try again.", and from then on it takes D and no other key (<code>load_game_now</code>). The <a href="index.html#views">Overview</a> tells how short of memory the game was: Singleton cut three rows off the map to make it fit.</p>
 </section>
 
 <section id="unused-words">
