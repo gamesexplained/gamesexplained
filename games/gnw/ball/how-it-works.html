@@ -85,7 +85,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap" id="arc-cap"></p>
   </div>
   <p>The inner path has 8 places, the middle one 10 and the outer one 12. The chip keeps each ball as a number: its place, counted from 1 at the left hand. One more number for each ball says which way it is going. That is all a ball is: two small numbers in memory (<code>inner_ball</code>, <code>middle_ball</code>, <code>outer_ball</code> and <code>ball_dirs</code>).</p>
-  <p>The juggler is one number too, <code>juggler_pose</code>: 0 leaning right, 1 upright, 2 leaning left. Left adds one and right takes one away. Holding a button does nothing more: each lean is a new press (<code>read_pad</code>).</p>
+  <p>The juggler is one number too, <code>juggler_pose</code>: 0 leaning right, 1 upright, 2 leaning left. Left adds one and right takes one away. Holding a button does nothing more: each lean is a new press. A press while the other button is still held is not acted on (<code>read_pad</code>).</p>
   <p>A ball one place past a hand lands on the ground. The screen shows CRUSH! and a broken ball on that side, and the game is over. There are no lives in Ball. The units that came after it gave you three misses, but here the first drop ends the game.</p>
 </section>
 
@@ -111,10 +111,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="pp-two"><div id="catch-a"></div><div id="catch-b"></div></div>
     <div class="pp-bar"><label class="pp-mono" for="catch-n">press left after</label><input id="catch-n" type="range" min="0" max="24" value="8"><span id="catch-nv" class="pp-mono"></span><button type="button" id="catch-run">Run</button></div>
-    <p class="cap" id="catch-cap">Left: the moment the outer ball reaches the left hand. Right: the screen after the press.</p>
+    <p class="cap" id="catch-cap">Left: the moment the outer ball reaches the left hand. Right: the screen after the press. At this speed the middle ball moves 0.39 s later, and the outer ball 0.39 s after that: a press before then catches it.</p>
   </div>
   <p>The chip does not judge a catch at the moment the ball arrives. It checks after every step and after every lean (<code>catch_check</code>). If a ball is at a hand's place, going toward the hand, and the pose has a hand there, the ball turns round and you score.</p>
-  <p>So a ball that arrives at an empty place waits there until its own next move. Any time before that, a lean that brings the hand still catches it. Only on its next move does it fall. On the real unit, in Game A at the start, that is about three quarters of a second.</p>
+  <p>So a ball that arrives at an empty place waits there until its own next move. Any time before that, a lean that brings the hand still catches it. Only on its next move does it fall. In Game A at the start, at the program's speed, that is about three quarters of a second.</p>
   <p>Nintendo's makers said they wanted this. In an interview, they said that when a player felt sure they had caught a ball, the game should agree: "we made the game's judgment a little loose" (<a href="https://iwataasks.nintendo.com/interviews/clubn/game-and-watch-ball-reward/0/2">Iwata Asks, page 3</a>). In the code, the loose judgment is this waiting time.</p>
   <p>There is one small hole in it. A lean in the very last pass before the ball moves is too late: the lean counts a pass, and the chip checks for a step before it checks for a catch. At one speed, a late catch also slows the next step down (<a href="discoveries.html#d01">Discoveries, section 01</a>).</p>
 </section>
@@ -126,11 +126,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <svg id="chart" viewBox="0 0 640 260" role="img" aria-label="The period against the score, for Game A and Game B"></svg>
     <div class="pp-bar"><label class="pp-mono" for="speed-s">score</label><input id="speed-s" type="range" min="0" max="999" value="0"><span id="speed-out" class="pp-mono"></span></div>
-    <p class="cap">Worked out by the port's own <code>set_period</code> and <code>slow_start</code> for each score. <b>Dark:</b> Game A. <b>Faint:</b> Game B, whose points come ten at a time.</p>
+    <p class="cap">Worked out by the port's own <code>set_period</code> and <code>slow_start</code> for each score. <b>Dark:</b> Game A. <b>Faint:</b> Game B at ten times the score, so both lines count catches; it shows only where Game A's slow start lifts the dark line off it.</p>
   </div>
-  <p>In Game A the period starts at 30 passes, slow enough to learn on. At 5 points it drops to 25, and at 10 points to 17 (<code>slow_start</code>). From there, each new ten points takes one pass off, and each new hundred takes two. So at 100 points the period jumps back up from 9 to 16, and the game feels slower for a moment.</p>
+  <p>In Game A the period starts at 30 passes, slow enough to learn on. At 5 points it drops to 25, and at 10 points to 17 (<code>slow_start</code>). From there, each new ten points takes one pass off, and each new hundred takes two. So at 100 points the period jumps back up from 9 to 16: the balls slow down, and then speed up again over the next hundred.</p>
   <p>At 390 points the period reaches 3, the fastest the game goes. Then something changes. From 400 on, each new hundred starts at 8 and falls to 3 by its fifties. So the game never gets harder after 400: at 1,000 points the balls fly just as fast as at 400.</p>
-  <p>Game B uses the same rule one digit up, because a catch there is worth ten. Its period starts at 18, falls by one every hundred points, and reaches the 8-and-down pattern at 4,000.</p>
+  <p>Game B uses the same rule one digit up, because a catch there is worth ten. So counted in catches, both games have the same speeds, and on the chart Game B's line lies under Game A's from ten catches on. Only Game A's slow start sticks out above it.</p>
+  <p>The speed is a count of passes, so a pass must always take the same time, or the game would run faster when the balls are in some places than in others. The drawing makes sure of that (<a href="#screen">section 06</a>).</p>
   <p>A pass takes about 185 cycles of the chip, and a step about 900 more, so a period of 30 is a step every 0.39 seconds and a period of 3 a step every 0.09 seconds.</p>
 </section>
 
@@ -152,7 +153,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The screen is a sheet of liquid crystal with 66 shapes in it. Click a shape to see what it is and where the chip keeps it.</p>
   <div class="plate"><div id="map-screen"></div><p class="cap" id="map-cap">Click a shape.</p></div>
   <p>The chip can drive 72 shapes. Ball's screen has 66: 28 for the four digits, and 38 for the game. The juggler's three poses are one shape each, with both arms in it, so the chip changes the whole pose with one bit.</p>
-  <p>To draw, the chip clears ten cells of memory, sets one bit for the juggler and one for each ball (<code>draw_balls</code>), and then copies the cells out to the screen. Each ball's place is turned into its bit by a ladder of tests: is it 8? is it 7? and so on down. A ladder takes longer the further down it finds the ball, so the chip waits a little for each small place (<code>even_out</code>). Every pass then takes the same time, wherever the balls are.</p>
+  <p>To draw, the chip clears ten cells of memory, sets one bit for the juggler and one for each ball (<code>draw_balls</code>), and then copies the cells out to the screen. Each ball's place is turned into its bit by a ladder of tests: is it 8? is it 7? and so on down. A ladder takes longer the further down it finds the ball, so the chip waits a little for each small place (<code>even_out</code>). Every pass then takes the same time, 634 to 640 cycles from a step to the next look for a catch, wherever the balls are. Without it, a ball near the start of its path would move a little faster than one near the end.</p>
 </section>
 
 <section id="clock">
@@ -1310,7 +1311,7 @@ function startGame(key) {
   const svg = document.getElementById('chart'), NS = 'http://www.w3.org/2000/svg';
   const X = s => 40 + s * 0.58, Y = p => 230 - p * 7;
   const line = (arr, cls, op) => { const p = document.createElementNS(NS, 'polyline'); p.setAttribute('points', arr.map((v, s) => X(s) + ',' + Y(v)).join(' ')); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('opacity', op); svg.appendChild(p); };
-  const text = (x, y, t, a) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('font-size', '12'); e.setAttribute('fill', 'currentColor'); if (a) e.setAttribute('text-anchor', a); e.textContent = t; svg.appendChild(e); };
+  const text = (x, y, t, a) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('font-size', '18'); e.setAttribute('fill', 'currentColor'); if (a) e.setAttribute('text-anchor', a); e.textContent = t; svg.appendChild(e); };
   for (const p of [3, 10, 20, 30]) text(34, Y(p) + 4, p, 'end');
   for (const s of [0, 200, 400, 600, 800, 999]) text(X(s), 250, s, 'middle');
   line(B, 'b', 0.3); line(A, 'a', 1);

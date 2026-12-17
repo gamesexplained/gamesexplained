@@ -78,6 +78,12 @@ Sources, read on 16 December 2026:
   the divider (set_loop $0590).
 - turn_ball ($0451), dir_to_carry ($04DA) and period_carry ($0534) never
   run.
+- Counted in catches, Game A and Game B have the same periods after
+  Game A's first ten catches (set_period uses the digit a catch adds
+  to); a Game B ball still moves two thirds as often, waiting for two
+  others.
+- Past 9999 the score reads 0000 and Game A goes back to its slow start,
+  period 30 (slow_start $0680).
 
 ## Open questions
 

@@ -86,11 +86,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="pp-bar"><button type="button" id="late-12">catch after 12 passes</button><button type="button" id="late-13">catch after 13 passes</button></div>
     <div class="pp-bars" id="late-bars"></div>
-    <p class="cap" id="late-cap">Game A at 30 points, run by the port. The outer ball waits at the left hand and the juggler stands upright. Left is pressed when the count reaches 12, or 13. The bars show how long until the next step.</p>
+    <p class="cap" id="late-cap">Game A at 30 points, run by the port. The outer ball waits at the left hand and the juggler stands upright. Left is pressed when the count reaches 12, or 13, and catches the ball. The bars show how long until the next step, counted from the same moment. With the press at 13 the count goes 13, then 14 for the lean, then 16 for the catch, and climbs from there to 31.</p>
   </div>
   <p>At 30 to 39 points in Game A, a step comes every 15 passes. The chip compares the count with 15 one hex digit at a time (<code>step_due</code>). In hex, 15 is <b>0F</b>: a high digit of 0 and a low digit of 15. The count has to reach both digits.</p>
   <p>Normally the count goes up by one, so it meets 0F on its way. But a lean that catches a ball adds three: one for the lean and two for the catch (<code>score_catch</code>). From 13 that makes 16, which is <b>10</b> in hex. Now the low digit is 0, and it will not be 15 again until the count reaches <b>1F</b>, which is 31. So the next step waits 31 passes instead of 15, and the balls hang in the air for twice as long.</p>
-  <p>15 is the only period in the game with a low digit of 15, so this happens at 30 to 39 points and 110 to 119 points in Game A, and at 300 to 399 and 1,100 to 1,199 in Game B. In a test on the chip itself, set up the same way from a moment early in a game, the next step came 2,583 cycles after that moment with the press at 12, and 5,578 with the press at 13.</p>
+  <p>15 is the only period in the game with a low digit of 15, so this can happen at 30 to 39 points and 110 to 119 points in Game A, and at 300 to 399 and 1,100 to 1,199 in Game B. Even then the window is one pass in fifteen: the lean has to come when the count is exactly 13, just before the step. A player would see the balls hang in the air for about a fifth of a second longer than usual, once.</p>
 </section>
 
 <section id="d02">
@@ -110,7 +110,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   </div>
   <p>When the unit is switched on, the chip reads its buttons once (<code>power_on</code>). If the pad is held then, it sets a flag, <code>pad_cheat</code>. It never reads the pad again for that, so pressing it later does nothing, just as MAME's note says: "disable after boot".</p>
   <p>With the flag set, the main loop does not run the normal catching code (<code>catch_check</code>). It jumps to a second copy of it, near the end of the program (<code>pad_catch</code>, <code>pad_outer</code>). The copy is the same instruction for instruction, except that each jump that acted on the juggler's pose is a SKIP. The pose is still tested, but the answer is thrown away. So every ball that reaches the end of its path is caught, wherever the juggler is.</p>
-  <p>The programmers did not add one more test to the normal code. They kept a whole second copy, 87 bytes of the program's 1,856, used only on the factory floor. You can try it on the <a href="play.html">Play</a> tab: tick "switch on with the test pad held" and reload. On the port, a game of Game B left alone for two minutes scored 580 points and never ended.</p>
+  <p>The programmers did not add one more test to the normal code. They kept a whole second copy, 87 bytes of the program's 1,856, used only on the factory floor. You can try it on the <a href="play.html">Play</a> tab: tick "switch on with the test pad held" and reload. A game of Game B then plays itself, scoring ten points at every catch, and never ends.</p>
   <p>The pad has one more effect. A game starts when you let go of its key, and the chip waits until nothing at all is held, the pad included (<code>key_let_go</code>). So with the pad held, the game will not start.</p>
 </section>
 
@@ -120,25 +120,25 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">When the period drops below 7, the chip draws the ball that just moved in its old place as well as its new one. Count the ball shapes on the screen.</p>
   <div class="plate">
     <div id="trail-screen"></div>
-    <div class="pp-bar"><button type="button" id="trail-90" aria-pressed="true">at 90 points</button><button type="button" id="trail-390">at 390 points</button><span class="pp-mono" id="trail-out"></span></div>
-    <p class="cap">Game A run by the port, with the computer playing and the score held. At 90 points the period is 9. At 390 it is 3, the fastest the game goes.</p>
+    <div class="pp-bar"><button type="button" id="trail-390" aria-pressed="true">at 390 points</button><button type="button" id="trail-90">at 90 points</button><span class="pp-mono" id="trail-out"></span></div>
+    <p class="cap">Game A run by the port, with the computer playing and the score held. At 390 points the period is 3, the fastest the game goes, and three ball shapes are lit for two balls: the two that sit side by side on one path are one ball, in its old place and its new one. At 90 points the period is 9, and only two are lit.</p>
   </div>
   <p>After a step, the chip draws every ball in its place (<code>draw_balls</code>). Then it looks at the period. Under 7, it copies the balls' saved places back in and draws them over the picture without clearing it first (<code>old_places</code>, <code>draw_trail</code>). So two shapes are lit for the ball that moved: where it was and where it is.</p>
   <p>The saved places come from a neat trick. At each step, before a ball moves, the chip saves the place of a ball that is <em>not</em> moving (<code>save_place</code>). That is the ball that moves next. So by the time it moves, its saved place is the one it had just before.</p>
-  <p>At top speed a step comes about every tenth of a second, and an LCD is slow to change. The double shape is probably there to make a fast ball easier to follow, like a blur in a photo.</p>
+  <p>At top speed a step comes about every tenth of a second. Both shapes are drawn equally dark, so on the screen the moving ball looks stretched across two places.</p>
 </section>
 
 <section id="d04">
   <p class="fig">04 · The two games</p>
-  <h2 class="t">At the start, Game B's balls move as fast as Game A's</h2>
-  <p>Game B has three balls, so each ball waits for two others before it moves again. Game A has two, so each waits for one. To make up for it, Game A starts slow: its period is 30 passes, against 18 for Game B (<code>slow_start</code>, <code>set_period</code>).</p>
-  <p>Put together, a ball moves once every 0.79 seconds in Game A and once every 0.77 seconds in Game B. But after 10 points Game A's period drops to 17, and its balls move once every half second. Game B's stay slow until 100 points, which is ten catches there too.</p>
+  <h2 class="t">Counted in catches, both games run at the same speeds</h2>
+  <p>Game B scores ten points a catch, and its speed follows the hundreds and thousands where Game A's follows the tens and hundreds (<code>set_period</code>). So after the same number of catches, both games have the same period: 17 after 10 catches, 3 after 39, and from 40 catches on the same pattern of 8 down to 3. Game A's slow start, 30 and then 25 passes for its first ten catches (<code>slow_start</code>), is the only difference.</p>
+  <p>The balls are another matter. Game B has three, so each ball waits for two others before it moves again, and Game A's wait for one. At the start the slow start makes up for it: a ball moves once every 0.79 seconds in Game A and once every 0.77 seconds in Game B. After ten catches, at the same period, each Game B ball moves only two thirds as often as a Game A ball: about every 0.73 seconds, against 0.49.</p>
 </section>
 
 <section id="d05">
   <p class="fig">05 · The counter</p>
   <h2 class="t">The score runs to 9999, then starts again from 0000</h2>
-  <p>The counter has four whole digits. When the score passes 9999, the carry out of the last digit is simply dropped (<code>add_point</code>), and the score reads 0000. On the port, a score of 9998 and three catches made 0001.</p>
+  <p>The counter has four whole digits. When the score passes 9999, the carry out of the last digit is simply dropped (<code>add_point</code>), and the score reads 0000. The speed follows the score, so in Game A a player who passes 9999 goes back to the slow start: 30 passes between steps, the slowest the game has.</p>
   <p>In Nintendo's interview, the makers said that from the next unit, Flagman, the first digit could only show a 1, to save segments for the game. So those counters stop at 1999. Ball is the one unit with a full fourth digit.</p>
 </section>
 
@@ -146,6 +146,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">06 · Leftovers</p>
   <h2 class="t">Three pieces of code the program never uses</h2>
   <p><b>A helper with no caller.</b> The chip's table of helpers has an entry for one that picks the ball whose turn it is, and points at its place (<code>turn_ball</code>). The entry is never used. The program works out whose turn it is in other ways, so this looks like a helper from an earlier version.</p>
+  <div class="plate"><table class="pp-tab pp-code"><tr><th>Address</th><th>Instruction</th><th>What it does</th></tr><tr><td><code>$0451</code></td><td>LB 7</td><td>look at <code>turn_flags</code></td></tr><tr><td><code>$0452</code></td><td>TM 1</td><td>is it the outer ball's turn?</td></tr><tr><td><code>$0454</code></td><td>LBL $02</td><td>yes: point at the outer ball's place, and return</td></tr><tr><td><code>$0457</code></td><td>TM 0</td><td>is it the middle ball's turn?</td></tr><tr><td><code>$0459</code></td><td>LBL $01</td><td>yes: point at the middle ball's place, and return</td></tr><tr><td><code>$045C</code></td><td>LBL $00</td><td>no: point at the inner ball's place, and return</td></tr></table><p class="cap">The helper's instructions from the listing, with the jumps and returns between them left out.</p></div>
   <p><b>A test with no caller.</b> A five-instruction helper sets the chip's carry flag from the inner ball's way (<code>dir_to_carry</code>). It has no caller either.</p>
   <p><b>A carry that never happens.</b> The sum that builds the period could carry into the next digit, and the program has code for that (<code>period_carry</code>). But for every score from 0 to 9999 in both games, run on the kit's model of the chip, the sum stays under 16. The code never runs.</p>
 </section>
@@ -153,7 +154,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="d07">
   <p class="fig">07 · After a game</p>
   <h2 class="t">Five to six minutes after a game, Ball turns back into a clock</h2>
-  <p>When a game ends, the juggler can still lean, and the chip waits for a game key. It sets a counter of 6 (<code>game_over</code>) and takes one off at each new minute of the clock (<code>over_minute</code>). At 0, it goes back to the clock. The first minute may be nearly over when the game ends, so the wait is between five and six minutes. On the port, the clock came back 339 seconds after a ball fell.</p>
+  <p>When a game ends, the juggler can still lean, and the chip waits for a game key. It sets a counter of 6 (<code>game_over</code>) and takes one off at each new minute of the clock (<code>over_minute</code>). At 0, it goes back to the clock. The first minute may be nearly over when the game ends, so the wait is between five and six minutes.</p>
   <p>The clock never stops during a game. The chip adds a second whenever its one-second flag is set, between steps (<code>after_step</code>, <code>second_tick</code>). So the time is right when the game ends.</p>
 </section>
 
@@ -161,9 +162,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">08 · Setting the time</p>
   <h2 class="t">A held button repeats on the chip's own timer</h2>
   <p>When you switch Ball on, it shows 12:00 and waits for you to set the time. Right adds a minute and left adds an hour. Hold one, and it repeats four times a second (<code>set_loop</code>).</p>
-  <p>The chip has a timer that counts the crystal's ticks. After each change it clears most of the timer (IDIV), and then it waits until the timer's top bits reach 4 (DTA). That is a quarter of a second. On the port, right held for 2 seconds added nine minutes, one at once and then one every quarter second.</p>
-  <p>The kit's notes on the chip said IDIV clears the timer's "low 9 bits", copied from a comment in MAME. MAME's code clears the bits above the lowest 6, and the quarter second here only works out that way.</p>
-</section>
+  <p>The chip has a timer that counts the crystal's ticks. After each change it clears most of the timer (IDIV), and then it waits until the timer's top bits reach 4 (DTA). That is a quarter of a second. So right held for 2 seconds adds nine minutes: one at once, and then one every quarter second.</p>
+  </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script>
@@ -1270,6 +1270,6 @@ function startGame(key) {
     } catch (e) { document.getElementById('trail-out').textContent = 'the port stopped: ' + e.message; return; }
     requestAnimationFrame(tick);
   }
-  begin([0, 0, 9, 0]); requestAnimationFrame(tick);
+  begin([0, 3, 9, 0]); requestAnimationFrame(tick);
 })();
 </script>

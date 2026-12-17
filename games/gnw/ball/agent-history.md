@@ -51,3 +51,23 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   widget first counted passes for its slider, which reset at every step;
   it now counts time, and agrees with the chip: caught at 0.70 s, too
   late at 0.75 s.
+
+## 16 December 2026: the reader review
+
+- claude-fable-5-2 read the five tabs at 1100 and 390 pixels
+  (`work/reports/reader-review.md`). What changed: Discoveries 04 now
+  compares the games in catches, where both have the same speeds, and
+  the How it works chart says Game B's line lies under Game A's; the
+  period-15 bug gives one set of figures, the count's path and how
+  narrow the window is; "on the real unit" became the program's speed,
+  since MAME's model of a chip not decapped sets it; the kit's history
+  and the tests' narration left the Discoveries tab; turn_ball is shown
+  as a table; the trail opens at 390 points and says which shapes are
+  one ball, without the guess at why; the catch demo gives its timeline;
+  even_out says why a pass must take the same time; the wrap past 9999
+  sends Game A back to its slow start (checked on the port); the Play
+  tab mentions the best score, and How it works a press ignored while
+  the other button is held.
+- Left: "87 bytes" stays (56 at $06C0-$06F7 and 31 at $0700-$071E; the
+  reader added the listing's records, which include the filler); the
+  interview's smaller claims stay on the Overview with their page links.
