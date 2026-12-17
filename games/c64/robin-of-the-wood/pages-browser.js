@@ -4,7 +4,7 @@
 // The expected numbers are the game's, read off its bytes here: the map byte at $E9E8 for row 16,
 // column 1 is $17, $CDB6's arithmetic gives "area covered" = bits / 8 * 5 and "overall" =
 // that / 4 * (arrows + 1), and the Graphics tab's colours are the registers the game writes:
-// $D025 = $09, $D026 = $0A and $D027 = $05 at $9A73-$9A82, the three creature slots' own colours
+// $D025 = $09, $D026 = $0A and $D027 = $05 at $9A73-$9A82, the three character slots' own colours
 // $0F, $02 and $01 at $B41B, $B50A and $BA45. work/sprite_colours.py holds the same colours
 // against the emulator's own picture. A widget that stops agreeing with them fails this check.
 const assert = require('assert/strict'), path = require('path'), fs = require('fs');
@@ -75,7 +75,7 @@ async function check(browser, base, out = null) {
   assert.match(await text('rw-pos'), /row 0/, 'the row wraps at 20');
   for (let i = 0; i < 3; i++) await page.locator('[data-step="up"]').click();
   assert.match(await text('rw-pos'), /column 2, row 17/, 'and back down again');
-  // the swing's reach: ($76 >> 3) + 1 to + 5, against the creature row 12
+  // the swing's reach: ($76 >> 3) + 1 to + 5, against the character row 12
   await range('rw-row', 48);
   assert.match(await text('rw-reach-read'), /rows 7 to 11/, 'y 48 paints rows 7 to 11');
   assert.match(await text('rw-reach-read'), /not reached/, 'and stops above row 12');
@@ -165,7 +165,7 @@ async function check(browser, base, out = null) {
   // pairs red, white and yellow with $D025 = 2, $D026 = 7 and $D027 = 1).
   await page.goto(url('graphics'));
   await page.waitForTimeout(500);
-  for (const id of ['gx-walk', 'gx-swing', 'gx-creature', 'gx-walker']) await drawn(id);
+  for (const id of ['gx-hog', 'gx-walk', 'gx-swing', 'gx-creature', 'gx-walker']) await drawn(id);
   const coloursOf = (id) => page.locator('#' + id).evaluate((el) => {
     const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data, seen = new Set();
     for (let i = 0; i < d.length; i += 4) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
@@ -175,8 +175,8 @@ async function check(browser, base, out = null) {
   const ROBIN = ['196,108,113', '21,23,27', '85,56,0', '86,172,77'];
   assert.deepEqual(await coloursOf('gx-walk'), ROBIN, 'the walk is drawn in brown, green and light red');
   assert.deepEqual(await coloursOf('gx-swing'), ROBIN, 'and so is the swing');
-  // the first creature slot's colour is $0F, the light grey #b2b2b2 of C64.PAL 15
-  assert((await coloursOf('gx-creature')).includes('178,178,178'), 'a creature wears its own colour');
+  // the first character slot's colour is $0F, the light grey #b2b2b2 of C64.PAL 15
+  assert((await coloursOf('gx-creature')).includes('178,178,178'), 'a character wears its own colour');
   await page.locator('[data-slot="1"]').click();
   await page.waitForTimeout(300);
   // the second slot is $02, the red #813338
@@ -188,6 +188,12 @@ async function check(browser, base, out = null) {
   await page.waitForTimeout(300);
   assert.notEqual(await page.locator('#gx-creature').evaluate((el) => el.toDataURL()), first, 'the last four pictures are drawn differently');
   assert(await page.locator('#gx-creature-sheet canvas').count() === 16, 'the sheet holds sixteen pictures');
+  const hog = await page.locator('#gx-hog').evaluate((el) => el.toDataURL());
+  await page.waitForTimeout(400);
+  assert.notEqual(await page.locator('#gx-hog').evaluate((el) => el.toDataURL()), hog, 'the hedgehog walks through its four frames');
+  const shifted = await page.locator('#gx-hog').evaluate((el) => el.toDataURL());
+  await page.locator('[data-shift="2"]').click();
+  assert.notEqual(await page.locator('#gx-hog').evaluate((el) => el.toDataURL()), shifted, 'the sub-cell shift moves the patch');
   await photos('graphics');
 
   // 04 · Discoveries. The Witch's five tiers and the panel's two figures.
@@ -223,7 +229,7 @@ async function check(browser, base, out = null) {
     }
   }
   assert.deepEqual(errors, [], 'browser errors');
-  console.log('OK — four tabs: the map byte and its layers, the reach, the shop, the picker, every bank in the game\'s colours, the Witch and the panel, at 375 and 768 px');
+  console.log('OK — four tabs: the map byte and its layers, the reach, the shop, the picker, the hedgehog walking with its sub-cell shift, every bank in the game\'s colours, the Witch and the panel, at 375 and 768 px');
   await ctx.close();
 }
 

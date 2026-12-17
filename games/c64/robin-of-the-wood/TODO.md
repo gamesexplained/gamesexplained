@@ -88,7 +88,7 @@ three arrows over. The recording is tool-assisted - its description says
 so - so the route is chosen: the notes take from it what the game allows
 and nothing about what a player meets, which is said in `facts.md`'s
 header and repeated wherever a fact rests on it. Reading for them named eight routines and tables -
-`place_walkers` `$B48D`, the two steps `$B561`/`$B667`, the two draws
+`place_characters` `$B48D`, the two steps `$B561`/`$B667`, the two draws
 `$B4E4`/`$B704`, the mirror `$B622` and the picture tables `$69BD`/`$69E5`
 - settled the walkers' picture geometry at 3 bytes a row, put the winning
 cell's room in the captures, and found the ending's screen to be the
@@ -226,7 +226,7 @@ A fifteenth pass cleared four more of the code queue: `$9319`
 the special one at `$FD20`/`$FD21`), `$B9DA` (`picture_translate`, the colour
 translation through `$0300` that finishes the copy at `$B9B0`), `$C1EB`
 (`wipe_column`, a one-cell column cleared out of two buffers) and `$BE7B`'s
-neighbours. A sixteenth pass added `$B499` (where place_walkers puts the first figure, from the creature table and the sixteen entries at $B208) and `$CBA9` (the two-cell column fill). Coverage is 77.0 % (35,637 of 46,274), code 72.5 %, data 78.8 %.
+neighbours. A sixteenth pass added `$B499` (where place_characters puts the first figure, from the creature table and the sixteen entries at $B208) and `$CBA9` (the two-cell column fill). Coverage is 77.0 % (35,637 of 46,274), code 72.5 %, data 78.8 %.
 
 Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 (yes), `orientation.md` (yes), `features.md` (yes), coverage below 100 %
@@ -236,9 +236,9 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 84.7 %: 36,832 of
-  43,509 bytes explained, code 10,438 of 13,287 (78.6 %) and data 26,394 of
-  30,222 (87.3 %), with 6,677 bytes bare. The pass that day verified the
+- **Coverage at 100 %.** On 17 December 2026 it is 85.4 %: 37,152 of
+  43,509 bytes explained, code 10,438 of 13,287 (78.6 %) and data 26,714 of
+  30,222 (88.4 %), with 6,357 bytes bare. The pass that day verified the
   contributor's reading of the memory below the game and settled it: four
   ranges the game writes or clears before anything reads them are now
   excluded (`$0000`-`$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF`,
@@ -257,7 +257,12 @@ Everything Bronze has, plus:
   last pass described the panel's row table, the glyph indexes the
   disassembler had typed as code at `$AEB4`, the frame `ending_lines`
   draws and the two operands it patches into `pixel_plot`, and typed those
-  two blocks as data, which is where 84.1 % to 84.7 % came from.
+  two blocks as data, which is where 84.1 % to 84.7 % came from. The
+  pass after that one described the four 104-byte pictures at `$6EDD`, the
+  plumed sheriff's men, which is where 84.7 % to 85.4 % came from, and
+  renamed the cast in `symbols.json`: the hedgehog's cluster is
+  `hedgehog_*` (it was `object_*`), the men are `character_*` (they were
+  `creature_*` and `walker_*`).
 - **Hand edits in `symbols.json`.** The fourteen comments of the 17
   December passes were written straight into `symbols.json` and the listing
   built again from `work/play-forest.vsf`, since no disassembler project was
@@ -653,7 +658,7 @@ Everything Bronze has, plus:
   green beside it (`work/shots/walker-live.png`, `work/walker-zoom.png`).
   That is the docs' Bishop-with-his-guard in everything but name.
   **Settled on 15 December 2026: the guard is a second walker, not only a
-  creature.** `place_walkers` at `$B48D` arms two records from one placing
+  creature.** `place_characters` at `$B48D` arms two records from one placing
   ten pixels apart, with a picture table each, and both are stepped every
   frame - so the figure and its companion are drawn by the game, and the
   picture geometry is 3 bytes a row, 24 pixels by 34 scanlines
@@ -740,7 +745,7 @@ Everything Bronze has, plus:
   bytes nobody reads fell out too: `$DE`, and the last two of each `$C003`
   record.
 
-- **The warp copies, half named.** `reset_creatures` `$B1F2`,
+- **The warp copies, half named.** `reset_characters` `$B1F2`,
   `warp_draw` `$C1CD`, `place_robin_sprites` `$9A89` and
   `choose_warp_destination` `$BE36` are named now (`facts.md`, "What a
   warp does once it has picked the screen"). The eight bytes at `$FD20` are
@@ -802,13 +807,13 @@ Everything Bronze has, plus:
   nothing that run noticed, the Witch is never met, and the castle is
   entered only to hand the three arrows over. Its route is chosen, so each
   of those is a floor - the game allows this - and not a rate. What the run's account opens, in order:
-  - **Which picture is the Bishop.** `place_walkers` at `$B48D` arms the
+  - **Which picture is the Bishop.** `place_characters` at `$B48D` arms the
     pair; the shapes differ but neither has been named. The next step is
     the same one that was queued before - let the game place the pair on
     Robin's screen and photograph it by difference, with the object's
     column not his as the control - and then read `$1BCE`'s high nibble,
     which can name sixteen pictures where `$69BD` holds twelve: what lives
-    at 12 to 15 is one of the questions (`work/walker_pictures.py`).
+    at 12 to 15 is one of the questions (`work/character_pictures.py`).
   - **Whether the hermit is one of the pair.** A white-clad bearded walker
     on the hut's row is a shape nobody has drawn yet: the pair's two
     pictures are the only walkers the code has, so either that is one of
@@ -828,7 +833,7 @@ Everything Bronze has, plus:
     `$9222` path was never followed.
 - **The instruments are in `work/`.** `rows_probe.py` draws any screen by
   poking `$87`/`$88` and `$8F`, `ns_probe.py` crosses edges,
-  `walker_pictures.py` renders a picture table at 3 bytes a row, `woods.py`
+  `character_pictures.py` renders a picture table at 3 bytes a row, `woods.py`
   builds the montage, and PIL is available for rendering into a montage.
 
 ## What the minisite needs next

@@ -168,8 +168,8 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
 | `$0000`-`$00FF` | the game's variables | `$4215` clears `$0002`-`$00FF` at every screen, keeping `$30` through the patch it makes at `$4225` | the whole game |
 | `$0200`-`$02FF` | each byte's bits in reverse order | `$96E1`, 256 entries, at every `screen_setup` | nothing found |
 | `$0300`-`$03FF` | each byte's four pixel pairs, rearranged | `$96B0`, 256 entries, at every `screen_setup` | `$96FA`, turning a picture round |
-| `$07F8`-`$07FF` | the eight sprite pointers, `$20`-`$27` | `$9A4B` and `$9A50` (Robin's pair, `$20`/`$21`), `$B0C3` (`$22`-`$27`, the creatures') | the VIC-II |
-| `$0800`-`$09FF` | the eight sprites' data | `$9E19` copies Robin's 128 bytes in, `$B126`, `$B16E` and `$B1B9` a creature's | the VIC-II |
+| `$07F8`-`$07FF` | the eight sprite pointers, `$20`-`$27` | `$9A4B` and `$9A50` (Robin's pair, `$20`/`$21`), `$B0C3` (`$22`-`$27`, the characters') | the VIC-II |
+| `$0800`-`$09FF` | the eight sprites' data | `$9E19` copies Robin's 128 bytes in, `$B126`, `$B16E` and `$B1B9` a character's | the VIC-II |
 | `$0A00`-`$0FFF` | twelve of Robin's thirteen attack pictures, turned round | `$96FA`, at every `screen_setup` | `$9B90` |
 | `$1000`-`$1FFF` | the work area | `$4229` zeroes all sixteen pages at every `screen_setup`, then the game builds what it needs | the game |
 
@@ -177,8 +177,8 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
   to `$27` in the play snapshot, and `$DD00` reads `$97`, which puts the
   VIC's bank at `$0000`-`$3FFF`, so pointer `$20` is `$0800` and each step
   of one is 64 bytes. Sprites 0 and 1 are Robin's pair; sprites 2 to 7 are
-  the three creature slots, at `$0880`, `$0900` and `$0980`, two sprites
-  each. `$D015` reads `$0F` at play, which is Robin and one creature's
+  the three character slots, at `$0880`, `$0900` and `$0980`, two sprites
+  each. `$D015` reads `$0F` at play, which is Robin and one character's
   pair switched on.
 
 - **`$0900`-`$09FF` is a tape routine that nothing calls.** It sets device
@@ -195,7 +195,7 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
   once, while the checkpoint on `$4000` stopped the run at the hand-over
   as it should.
 
-- **The page is also two sprite slots.** `$B16E` copies a creature's 128
+- **The page is also two sprite slots.** `$B16E` copies a character's 128
   bytes over `$0900`-`$097F` and `$B1B9` over `$0980`-`$09FF`, so the tape
   routine's bytes stay only while those slots are empty. The rest of the
   sprite area is the same: what the game draws over is gone, and a slot no
@@ -218,13 +218,13 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
   zero over pages `$10` to `$1F`, and every table the game keeps there is
   built afterwards: the row table at `$126C` by `$92F1`, the picture lists
   at `$1294` by `$8DA2`, the row buffer at `$1000`-`$105F` by `$9605` and
-  `$9670`, and the three creature records at `$1934`, `$19B4` and `$1A34`.
+  `$9670`, and the three character records at `$1934`, `$19B4` and `$1A34`.
   What the file carries there is gone before the game reads the area.
 
 - **The ledger counts none of the four.** `game.json` excludes `$0000`-
   `$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF` and `$1000`-`$1FFF`, each
   because the game writes or clears it before anything reads it, and
-  coverage is 84.7 % on 17 December 2026, 36,832 of 43,509 bytes. The
+  coverage is 85.4 % on 17 December 2026, 37,152 of 43,509 bytes. The
   sprite area at `$0800`-`$09FF` stays counted, because the game does not
   write all of it: what the file holds in a slot no picture has taken is
   still there.
@@ -324,18 +324,18 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
   therefore the green of `$05`, his hood the brown of `$09` and his face
   the light red of `$0A`, which is what the play screen shows, and the
   Graphics tab draws the shapes in those three.
-- **Each creature slot's own colour.** The placing code stores one byte
+- **Each character slot's own colour.** The placing code stores one byte
   into a pair: `$0F` at `$B41B`, `$02` at `$B50A` and `$01` at `$BA45`,
   written to `$D029`/`$D02A`, `$D02B`/`$D02C` and `$D02D`/`$D02E` at
   `$B11B`, `$B163` and `$B1AE`. The shared pair `$D025`/`$D026` is
-  Robin's, so a creature is brown, light red and its slot's own colour.
+  Robin's, so a character is brown, light red and its slot's own colour.
   Which of the three kinds reads which of the sixteen pictures is not
   read: the tables at `$69BD` (twelve) and `$69E5` (four) are named by
-  the draw code, and the creature records that choose them are not
+  the draw code, and the character records that choose them are not
   followed to a kind here.
-- **The creatures' picture data is built in three 128-byte windows.** Each
+- **The characters' picture data is built in three 128-byte windows.** Each
   slot's window is at `$1934`, `$19B4` or `$1A34`, filled by
-  `copy_creature_picture` at `$B44A` from the 104-byte pictures of the
+  `copy_character_picture` at `$B44A` from the 104-byte pictures of the
   bank at `$69FD`-`$707C` after clearing the 24 bytes in front of it
   ("The picture banks the figures come from"), and `$B0EE` copies the
   window straight into the sprite data at `$0880`, `$0900` or `$0980`
@@ -477,8 +477,8 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
   bytes alone would put them, and drawn from its own first byte each row
   lands one row over from the one above. Every picture bank here is saved
   that way and every copy puts it in the window at the same place — a walk
-  frame at `$0820` (`$99F3`), a walker's picture at `$1BFC`, 32 bytes into
-  the buffer at `$1BDC` (`$B9B0`), a creature's 104 bytes after 24 zeros
+  frame at `$0820` (`$99F3`), a character's picture at `$1BFC`, 32 bytes into
+  the buffer at `$1BDC` (`$B9B0`), a character's 104 bytes after 24 zeros
   (`$B44A`) — except the attack, whose picture is a whole window and goes
   to `$0800`. A page that draws any of them has to draw the window.
 
@@ -507,18 +507,18 @@ game and a drawn screen, and one of them explains the table at `$1294`.
 - `$8E22` (`reset_play_counters`) puts `$A9` = 0, `$5D` = 3 (`$5D` is the
   lives), `$D7` = 0 and `$F7` = `$26`, then clears the bytes after it.
 - `$8D4A` (`start_play`) calls all three behind `$4215` and `$424B`,
-  `place_walkers`, `choose_warp_destination`, `arm_witch_screen`, `$B8EC`,
+  `place_characters`, `choose_warp_destination`, `arm_witch_screen`, `$B8EC`,
   `clear_1C70`, `$C2E6` and `$C513`; `$8D31` (`screen_setup`) runs eight
   steps with `$8DA2` fourth; `$8D72` (`play_video_setup`) sets the VIC for
   play — background and border 0, `$D011` = `$3B`, `$D016` = `$18`,
   `$D018` = `$18` — after the vector set-up at `$8C81`.
 
-## The two walking figures
+## The characters that walk a row
 
 The figures that walk a row are the only moving things drawn into the
 picture rather than by sprites, and four routines settle them.
 
-- `$CE9C` (`walker_b_meet`) is a test, not a draw: it reads the cell
+- `$CE9C` (`character_b_meet`) is a test, not a draw: it reads the cell
   under the figure from the screen matrix at `$05E0`, gives up if that
   cell is `$A9`, and otherwise sets `$FB` (`$CED1`) where the flying
   object's column stands on the figure's or on the one either side of it.
@@ -535,7 +535,7 @@ picture rather than by sprites, and four routines settle them.
   sixteen columns it is in; the direction flips when the pair matches
   `$1C92`/`$1C93`, and the new picture comes from `$B9B0`.
 - `$BF5E` (`arrive_warp`) is the last step of a warp: it resets the
-  creatures, moves the two figures' records to the screen's own row
+  characters, moves the two characters' records to the screen's own row
   (`$FD21`), sets `$EC` = `$30` and clears the tick gate.
 - `$BF9B` sets bit 0 of `$1BB6` or `$1BBA` from Robin's x `$75` against
   `$1BB5`/`$1BB9`, which is how the figures face him.
@@ -552,8 +552,9 @@ that knows what it is.
 | Robin's walk pictures | `$79E5`-`$7EC4`, `$8009`-`$83C8` (23) | 96 bytes | the 35-word bank at `$799F` (`figure_picture_bank`) | `$99E8`-`$9A0A`, copied to `$0820` |
 | The attack's pictures | `$841D`-`$8B4D` (13) | 128 bytes | 14 words at `$83E5` (`attack_picture_table`) | `$9E17`, copied to `$0800` |
 | The attack's frames | `$861D`-`$8C7D` (13 scripts) | 24 to 52 bytes | 14 words at `$83C9` (`attack_frame_table`) | `$9B47`, unpacked into the 80 bytes at `$FD90` |
-| The figures that walk | `$69FD`-`$707C` (16) | 104 bytes | 8 words at `$69BD`, 8 at `$69CD` | `copy_creature_picture` `$B44A`, after 24 zero bytes |
-| The walker of the row | `$707D`-`$737C` (8) | 96 bytes | 8 words at `$69ED` (`walker_picture_table`) | `$B9B0`, copied to `$1BFC`, 32 bytes into the buffer at `$1BDC` |
+| The characters' slot pictures | `$69FD`-`$707C` (16) | 104 bytes | 8 words at `$69BD`, 8 at `$69E5` | `copy_character_picture` `$B44A`, after 24 zero bytes |
+| The characters that walk a row | `$707D`-`$737C` (8) | 96 bytes | 8 words at `$69ED` (`character_walk_picture_table`) | `$B9B0`, copied to `$1BFC`, 32 bytes into the buffer at `$1BDC` |
+| The hedgehog | `$755D`-`$75B4` (4) | 16 bytes | 4 words at `$7555` (`hedgehog_frame_table`) | `$BCA8`, built into a 24-byte patch and XORed into the bitmap |
 | Five bitmap frames | `$75C7`-`$7846` (5) | 128 bytes | 5 words at `$75BD` (`bitmap_frame_table`) | `$BE7B`, blitted four rows of 32 into the picture |
 | The panel's glyphs | `$F108`-`$F447` (26) | 32 bytes | 26 words at `$F0A0` (`panel_picture_table`) | `$AE37` for the lettering, `$A86C` for the cells the matrix names |
 | The numerals | `$F448`-`$F587` (10) | 32 bytes | 10 words at `$F0D4` (`numeral_table`) | `$C6CE` for the lives count, and `$AFE6`, `$B026`, `$B075` |
@@ -590,11 +591,11 @@ that knows what it is.
   behind `$69CD` and four behind `$69E5`. Two more of the same size sit at
   the top of memory, behind the eight words at `$69D5`: `$F7B8` three
   times, `$F820`, `$F888` twice and `$F788`. `$CED6` reads that table as
-  `2 * (kind - 1)` from `$1BCC` and hands the record to `$B745`. `copy_creature_picture` clears the 24 bytes in
+  `2 * (kind - 1)` from `$1BCC` and hands the record to `$B745`. `copy_character_picture` clears the 24 bytes in
   front of the picture in the figure's 128-byte window and then copies the
   104, so the two together fill the window exactly.
-- **The walker of the row.** Its eight 96-byte pictures at `$707D`-`$737C`
-  sit directly before the creature table at `$737D`, and `$B9B0` chooses
+- **The character of the row.** Its eight 96-byte pictures at `$707D`-`$737C`
+  sit directly before the character table at `$737D`, and `$B9B0` chooses
   one by `$1C8F & 7`: the low three bits of that byte are the frame, and
   its bit 7 is the direction, which `$B937` flips as the figure turns.
 - **The panel's own alphabet.** The 26 words at `$F0A0` name 26 pictures of
@@ -678,9 +679,9 @@ that knows what it is.
   an index into page 3 (`LDA $0300,X`) and replaced by what it finds, then
   rows of eight are shifted down one row. What the buffer holds — cell codes
   or object indices — was not established.
-- The melee path has no hit test of its own: it reads no creature's position
+- The melee path has no hit test of its own: it reads no character's position
   and never the VIC's collision registers. It kills by painting the ten map
-  cells of its block with `$A9`, which the creature test at `$BA90` reads
+  cells of its block with `$A9`, which the character test at `$BA90` reads
   ("That is the kill", below).
 - Held live at the opening state (`$A9` = 0, `$D7` = 0), fire takes `$AA` from
   `5` to `8` and back, `$A8` `1` to `0`, and `$E5` through `1`, `2`, `6`: the
@@ -689,10 +690,10 @@ that knows what it is.
 - The bank above the path is where Robin is out of the way: once he is
   up there the picture does not change and he is not hurt. Idling on it
   for ten minutes left him at the same x and y, and the only movement
-  was a passing creature whose two cells crossed his column twice. The
+  was a passing character whose two cells crossed his column twice. The
   start position is not safe, and a long enough wait there ends the run
   on the game over panel (`features.md`).
-- The creatures that walk the screen are not all harmful, or not harmful
+- The characters that walk the screen are not all harmful, or not harmful
   at every row: the pair drawn by sprites 2 and 3 crossed the column
   Robin stood in, at rows one below his, without ending the run or
   changing his position.
@@ -729,7 +730,7 @@ that knows what it is.
   anything off it: `$9F80`-`$9F8B` charges five, and `$BBC1` takes one.
   `$9F80` has one route in, the `beq` at the end of the cell test at
   `$9F46`-`$9F7D`, run every frame from the player's update at `$9863`.
-  `$BBC1` has one too, the walking object's own test at `$BB98`-`$BBCF`,
+  `$BBC1` has one too, the hedgehog's own test at `$BB98`-`$BBCF`,
   run every pass of the main loop from `$8ECF` (`facts.md`, "The object
   that walks the row").
 - The test names four cells. It builds a pointer from his row `$76` (a word
@@ -742,7 +743,7 @@ that knows what it is.
   each cell). Nothing else about it matters, and no other thing in the game
   is consulted.
 - Four sprites are switched on at play, not two. Robin is sprites 0 and
-  1, and each live creature slot of the three is a pair of its own:
+  1, and each live character slot of the three is a pair of its own:
   `$B0EE` copies 128 bytes into `$0880` for the first and ORs `$0C` into
   `$D015`, `$B136` copies into `$0900` and ORs `$30`, and `$B17E` copies
   into `$0980` and ORs `$C0`, so the pairs are 2/3, 4/5 and 6/7, each two
@@ -751,25 +752,25 @@ that knows what it is.
   `$03` in 29 - the first slot's pair at x 6 to 14, y 120 and 141, with
   `$D01C` `$FF` - and `$00` in 128, which is a screen being drawn.
 - The things painted into the bitmap instead are the shot (`facts.md`,
-  "The soldiers' arrows"), the corpse, the two walkers of a row and the
-  swing's own mark. A creature is a sprite pair and its cell colour is
-  the mark that hurts, so a creature over Robin's sprite does nothing
+  "The soldiers' arrows"), the corpse, the two characters of a row and the
+  swing's own mark. A character is a sprite pair and its cell colour is
+  the mark that hurts, so a character over Robin's sprite does nothing
   while the cell it covers takes the five (`facts.md`, "There is no
   sprite collision in the game").
 - **There is no sprite collision in the game.** `$D01E` and `$D01F`, the
   video chip's two collision registers, are never read. The one place that
-  compares a creature with him is the death test at `$BA70` and `$BA90`:
-  it compares the creature's column with a flying object's, and its own
+  compares a character with him is the death test at `$BA70` and `$BA90`:
+  it compares the character's column with a flying object's, and its own
   counter is what it sets, never his energy (below). The only writes to the sprite
   position registers are his own two cells (`$9A58`-`$9A61`,
   `$9AA3`-`$9AB4`) and three pairs at `$B106`-`$B115`, `$B14E`-`$B15D` and
-  `$B199`-`$B1A8`. A creature's sprite therefore cannot hurt him by
+  `$B199`-`$B1A8`. A character's sprite therefore cannot hurt him by
   touching his sprite, whatever it is drawn as: what hurts is the cell.
-- The three creature pairs mark their cells with the *drawing* colour, not
+- The three character pairs mark their cells with the *drawing* colour, not
   the harm code: `$D4D7` puts `$0F` into the six colour cells of its two
   rows and clears the screen cells beside them, `$CF57` and `$BB6B` do the
   same, and the pair at `$DCF3`-`$DD1B` writes the code it took from `$28`
-  and `$29`. None of them writes the `1` the test looks for, so a creature
+  and `$29`. None of them writes the `1` the test looks for, so a character
   crossing his column is not what takes the five.
 - **A soldier's shot writes that `1`.** The shot is one bitmap byte
   exclusive-ORed on and off ("The soldiers' arrows", below), and the cell
@@ -780,31 +781,31 @@ that knows what it is.
   snapshots are still pictures (`%11` pixels in 45 of 63 cells), so both
   routes exist: a hazard drawn into a screen, and a shot passing over.
 - **The death counter, and its two triggers.** `$BA70`-`$BA8F` walks the
-  creature slots — `x` = `$0C`, `$10` and `$14`, so their four-byte
+  character slots — `x` = `$0C`, `$10` and `$14`, so their four-byte
   records start at `$1BB4`, `$1BB8` and `$1BBC` — and calls `$BA90` for a
   slot whose `$1BA8,x` low nibble equals `$87`, the map column Robin is
   in. `$BA90` sets that slot's counter at `$1D0B + (x >> 2)` — `$1D0E` to
   `$1D10` for the three — on either of two conditions:
-  - the terrain cell at the creature's own column, in the row Robin
+  - the terrain cell at the character's own column, in the row Robin
     walks on, reads `$A9`: `$05E0,y`, where y is `$1BA9,x` shifted down
     two, less one when that is not zero. `$05E0` is the play row's
     screen-RAM cells, which the bitmap mode leaves free: the game keeps
     its terrain map in `$04F0`-`$06CF`, 12 rows of 40 cells, and the row
     Robin walks on is the one at `$05E0`, the same cells the bitmap holds
     at `$2F00`.
-  - a **flying object of Robin's** is one cell from the creature: `$AD`,
-    that object's column, within one of the creature's, with `$E1` — the
+  - a **flying object of Robin's** is one cell from the character: `$AD`,
+    that object's column, within one of the character's, with `$E1` — the
     object's row index — between `$0B` and `$10` and `$DF` not zero.
 
-  That counter is the creature's death, and it does three things:
+  That counter is the character's death, and it does three things:
   - `$B2E3` reads it before the walk update and jumps past the whole
-    move, so a struck creature **stops** where it stood;
+    move, so a struck character **stops** where it stood;
   - `$B3F4` sends the slot to `$BADC` instead of drawing the walking
     frame, and `$BADC` steps the counter and draws the next picture of
     the fall from the table at `$69D7` — `$F7B8`, `$F820` and `$F888`,
     three 24-byte rows each — so it **falls over**;
   - at 7, `$BB1E`-`$BB90` paints the two 24-byte pictures at `$F788`
-    (upper row) and `$F7A0` (lower row) at the dead creature's column in
+    (upper row) and `$F7A0` (lower row) at the dead character's column in
     rows 12 and 13 and gives their six cells `$9A` with colour RAM
     `$0F`: the **corpse**, twelve multicolour pixels wide and about ten
     scanlines tall, in brown, pink and light grey.
@@ -840,7 +841,7 @@ that knows what it is.
   table at `$982D` gives for index 9 — plus 24 × 8. With `$76` = `$30`
   at the walking row, `$E1` = 9, and **the death test's window of `$0B`
   to `$0F` does not contain it**: an object launched from that row can
-  never set a creature's counter as the test is written. Either the
+  never set a character's counter as the test is written. Either the
   window is meant for other rows, or the row test is not what it seems;
   that is open, and it is the next thing to read.
 - **Robin's arrows are not the soldiers' arrows.** A shot of the
@@ -868,34 +869,34 @@ that knows what it is.
     Held live at column 20 with `$76` = `$36`, the block lands on columns
     23 and 24 of map rows 1 to 5 (`$052F` upward), and 1.2 s later the
     map is byte-identical to before.
-- **That is the kill.** `$BA90`'s first branch reads the cell a creature
+- **That is the kill.** `$BA90`'s first branch reads the cell a character
   stands on and finds `$A9` while the strike has it stamped, and the
-  swing therefore kills the creature in the block. Held end to end: a
-  creature placed in the strike's columns with `$76` = `$3E` died to one
+  swing therefore kills the character in the block. Held end to end: a
+  character placed in the strike's columns with `$76` = `$3E` died to one
   swing — branch 1 ran once, the counter went to 1 and the fall carried
   it to 7, and the corpse's `$9A` cell appeared at row 12 beside the
   `$A9` the strike had just written. The same swing with `$76` = `$36`
   killed nothing, and `$76` = `$46` killed again.
 - **So the reach depends on his row.** The block covers bitmap rows
   (`$76` >> 3) + 1 to (`$76` >> 3) + 5, and the death test reads bitmap
-  row 12, the row `$05E0` names. A swing reaches a creature there only
+  row 12, the row `$05E0` names. A swing reaches a character there only
   when `$76` >> 3 is 7 or more, i.e. `$76` from 56 up. The two play
   snapshots in `work/` sit on either side of that line: `play-forest.vsf`
   has `$76` = `$42` = 66, a block of rows 9 to 13, which reaches row 12,
   and `play-safe2.vsf` has `$30` = 48, a block of rows 7 to 11, which
   does not. A drive of minutes of swinging from the second spot
-  connected nothing, however close the creature, and `$76` is worth
+  connected nothing, however close the character, and `$76` is worth
   reading before calling a swing a miss.
 - **A staff swing starts no flying object.** Three swings with a
-  creature in Robin's own map column one to three cells away, `$BA90`
+  character in Robin's own map column one to three cells away, `$BA90`
   running on it all the while, left `$DF` at zero and never reached the
   launch at `$9BF9`. Branch 2 of the death test belongs to the arrow.
 - `$A9` also occurs in a level's own map data: one snapshot's map holds
   ten of them at columns 23 and 24 of rows 1 to 5 with `$AA` and `$A8`
-  both zero, so nothing had been struck. A creature that walks onto one
+  both zero, so nothing had been struck. A character that walks onto one
   of those dies the same way, with no swing of his involved.
 
-## The object that walks the row
+## The hedgehog that walks the row
 
 - **One record a map row, twenty of them, at `$1B44`.** Two bytes each:
   `$1B44` + 2 row is the object's x in pixels, 0 to `$8F`, and `$1B45` +
@@ -949,15 +950,38 @@ that knows what it is.
   row `$76` lies in `$35` to `$4A`. Then `DEC $F7`, clamped at zero by
   `$BBC5`-`$BBC9`, and `$5A` = `$0F`. Run once a pass of the main loop,
   so the point repeats while he stays in the window.
-- **What the picture is has not been seen.** The object is painted, walks
-  its row, covers three cells and gives them back — which is the
-  contributor's description of a hedgehog passing through scenery, and
-  the reason it survives a staff blow: it is not one of the three
-  creature slots (`$1BB4`, `$1BB8`, `$1BBC`) that `$BA90` kills. The
-  shape itself has not been read off the screen yet, so the listing calls
-  it the walking object and not the hedgehog. The next instrument is a
-  store checkpoint on `$BD10` and the 24 bytes at `$2F00` + 8 x
-  (`$A3` >> 2) rendered when it stops.
+- **The shape is a hedgehog, read from the listing's own bytes.** The
+  four 16-byte frames at `$755D` laid out as two cells of eight rows are a
+  round animal with a spiny back, a snout at the front and four short
+  legs, the same animal in four phases of a walk: the hedgehog, eight
+  rows high and two cells wide, the smallest moving thing in the game
+  (`graphics.html`, "The hedgehog"). It survives a staff blow because it
+  is not one of the three character slots (`$1BB4`, `$1BB8`, `$1BBC`)
+  that `$BA90` kills, and nothing else in the image draws it: its own
+  24-byte patch is the whole of its picture.
+- **What the reviews make of it.** Lemon64's reader review of 14 October
+  2025, by CheekyCommodoreGamer, is the plainest: "One discovery that
+  stuck with me as a kid.... hedgehogs are far deadlier than the
+  Sheriff's men! (haha it's true!) Those little spikes will drain your
+  energy and kill you faster than any guard." Its summary repeats the
+  claim as "Hedgehogs are more dangerous than the guards", and its advice
+  is to walk a little high or low of the path, "especially if there a
+  Hedgehog present". Zzap!64's review praised "characters who
+  are all excellently defined and animated" and singled out the "cute
+  little hedgehogs". Both are quoted in `graphics.html`, "The hedgehog".
+  The Lemon64 page refuses automated access, so its text was read from
+  the Wayback Machine's copy of 26 April 2026
+  (`web.archive.org/web/20260426060912/https://www.lemon64.com/review/robin-of-the-wood/1449`);
+  Zzap!64's was read at everygamegoing.com, which carries the review page
+  (`everygamegoing.com/larticle/Robin-Of-The-Wood-000/27896`).
+- **C64-Wiki's advice agrees on the mechanism.** "The soldiers always walk
+  in the middle of the path on the same height, same as the hedgehog. So
+  Robin should always walk a bit higher to avoid getting caught." The
+  wiki also states the damage in the game's own terms: "Hedgehog - they
+  can subtract life points when you walk over them", against "Soldiers -
+  They are everywhere in the forest and shoot." The code says the same:
+  the shot costs five points through the cell it marks, the hedgehog one
+  through `$BB98`.
 
 ## What the documentation says
 
@@ -1001,7 +1025,7 @@ What it says, and where each claim stands against the code:
   bags alone.
 - **The Bishop.** "the evil Bishop of Peterborough", whose tithes the gold
   is. The documentation gives him no guard; the guard is C64-Wiki's
-  account, and the pair `place_walkers` arms is read in "The second walker,
+  account, and the pair `place_characters` arms is read in "The second character,
   and the characters".
 - **What it does not have.** No king: its only royal is Prince John as
   Regent, and C64-Wiki's king who moves Robin to a blue castle stays that
@@ -1013,9 +1037,9 @@ What it says, and where each claim stands against the code:
   direction to stab, and RETURN to pause. See "Controls" for the read and
   the live test.
 
-## The second walker, and the characters
+## The second character, and the others
 
-- **Two walking figures go together, ten pixels apart.** `place_walkers`
+- **Two characters go together, ten pixels apart.** `place_characters`
   at `$B48D` arms both records at once from one placing, and both are
   stepped every frame from the play loop (`$8E96` calls `$B561` for the
   first, `$8E99` calls `$B667` for the second). What it does:
@@ -1023,10 +1047,10 @@ What it says, and where each claim stands against the code:
     two bits of the same byte are added to v (`$B495`-`$B49A`, the `adc`
     immediate patched at `$B492`), so the row is `(v & 3) + v` - 0, 2, 4,
     6, 8, 10, 12, 14, 16 or 18, always even and anywhere in the wood.
-  - the row's own word in `creature_table` at `$737D` (20 words, one a row,
+  - the row's own word in `character_table` at `$737D` (20 words, one a row,
     read at `$B49F`) names six four-byte records, and it is the same table
-    the creatures spawn from (`$B260`): a walker always stands where a
-    creature could have. A second `random` masked to `$0F` indexes the
+    the characters spawn from (`$B260`): a character always stands where a
+    character could have. A second `random` masked to `$0F` indexes the
     16-byte table at `$B208`, which cycles the values 0 to 5
     (`$B4A9`-`$B4B2`), and that is the record's number, kept in `$1D1A`
     with bit 7 set for the direction.
@@ -1066,12 +1090,12 @@ What it says, and where each claim stands against the code:
   by row-to-row difference puts 3 bytes a row first, at 1.64 bits changed a
   byte against 2.20 for 6 and 2.76 for 12, and a fourth byte a row is not a
   colour: the bytes in that position are `$00 $3C $00 $03 $EA $80`, not
-  0 to 15. `work/walker_pictures.py` writes the sixteen out
-  (`work/walker-frames.png`).
+  0 to 15. `work/character_pictures.py` writes the sixteen out
+  (`work/character-frames.png`).
 - **What those shapes are is a reading, not a fact.** The twelve from
   `$69BD` differ from one another only slightly, like poses of one thing,
   and the four from `$69E5` are visibly a different shape. Both are drawn
-  as walkers on a row, so a figure is what to expect; but naming the
+  as characters on a row, so a figure is what to expect; but naming the
   character from a 24-pixel picture was not done here, and the live pair
   below are one picture from each group.
 - **What the two live records say.** In `work/play-forest.vsf`: `$1D17` =
@@ -1092,7 +1116,7 @@ What it says, and where each claim stands against the code:
   is the Bishop is not settled: the two shapes differ, and a mitre would be
   the Bishop's, but that is a reading of a 24-pixel picture, not a label.
   What the code does say is which half can be killed: every hit test that
-  reads a walker's record reads `$1BCC`/`$1BCD` (`$CE8B`, `$CE9C`, `$CEF0`,
+  reads a character's record reads `$1BCC`/`$1BCD` (`$CE8B`, `$CE9C`, `$CEF0`,
   `$CF17`, `$CF51`), and nothing reads `$1D17`/`$1D18` for a hit. So the
   pair is one killable figure and one that is not, which is the shape of a
   guard walking with the Bishop he guards.
@@ -1124,7 +1148,7 @@ not what a player is likely to meet:
   is affordable on bags alone - not that a player will find them so
   directly.
 - **The hermit was met walking, and nothing came of it.** The contributor
-  reads one of the walkers as a white-clad bearded man, and saw it walking
+  reads one of the characters as a white-clad bearded man, and saw it walking
   on the row the hut stands on - the ground the documentation gives the
   hermit, who "can cure thee of all ails" but "will allow no weapons near
   his home". Approaching him did nothing the run noticed: no heal, no
@@ -1132,7 +1156,7 @@ not what a player is likely to meet:
   standing at the hut does was not seen to do anything. A tool-assisted
   route does not linger, so this is weaker than it looks: a heal that fires
   only when Robin stands still at the door, or only when he carries no
-  weapon, would never have shown. Whether that walker is the pair of
+  weapon, would never have shown. Whether that character is the pair of
   `$B48D`, one of them, or something else was not settled (`TODO.md`).
 - **The Witch was never seen, in the whole run.** Her scene and her figure
   are in the image and both were photographed from a poked state
@@ -1161,21 +1185,21 @@ not what a player is likely to meet:
   erases it on the next. It is four multicolour pixels on **one
   scanline** — line 2 of the character cell, so scanline 98 of row 12 —
   eight screen pixels wide and one pixel tall: a dash, not a shape.
-- Each of the three creature slots has a four-byte shot record, at
+- Each of the three character slots has a four-byte shot record, at
   `$1BD0`, `$1BD4` and `$1BD8`. Byte 0 is the state — bit 7 a shot is in
   flight, bit 6 its direction, bits 0-5 its column in character cells;
   byte 1 is the colour-RAM byte it displaced, kept so the cell can be
   restored; bytes 2-3 are the bitmap pointer of the byte it is drawing.
 - Shots fly along **row 12 of the bitmap**, the row of the path:
-  `$B783`-`$B78A` builds the pointer as `$2F00` plus the firing creature's
+  `$B783`-`$B78A` builds the pointer as `$2F00` plus the firing character's
   column times eight, and `$2F00` is scanlines 96 to 103.
 - **Firing is a dice roll, not a countdown.** A shot starts only when the
   slot has none in flight and `$4003 & $0F` reads zero, so about one
   frame in sixteen. There are two entry points and they are the **two
-  directions**, not two kinds of creature: `$B7F5`-`$B818` picks between
-  `$B775` and `$B7CD` on bit 0 of the creature's `$1BAA`, the same bit
+  directions**, not two kinds of character: `$B7F5`-`$B818` picks between
+  `$B775` and `$B7CD` on bit 0 of the character's `$1BAA`, the same bit
   `$B2E8` uses to decide whether it walks left or right. `$B775` starts
-  the shot one cell left of the creature and marks bit 6 of the record,
+  the shot one cell left of the character and marks bit 6 of the record,
   which `$B847` reads as "move left"; `$B7CD` starts it three cells right
   and marks bit 6 clear, "move right", and refuses when the column it
   computes has already reached 39.
@@ -1192,7 +1216,7 @@ not what a player is likely to meet:
 - Seen live: with the stick worked and the fire button used from the safe
   snapshot, `$B775` ran 45 times in 25 s, `$B847` 3,441 times, and the
   colour cells of rows 12 and 13 were written 1,484 times. `$B7CD` never
-  ran in that time, so on that screen every creature that fired was
+  ran in that time, so on that screen every character that fired was
   walking left.
 
 ## The things lying in the wood
@@ -1226,11 +1250,11 @@ not what a player is likely to meet:
   below shows.
 - **The replacement can write past the big table.** `$C533` and `$C54C`
   search 64 spots (`AND #$3F`) where `$C565` scans 32, and the next six
-  bytes, `$1CC8`-`$1CCD`, are the used flags `spawn_creatures` clears and
+  bytes, `$1CC8`-`$1CCD`, are the used flags `spawn_characters` clears and
   sets: an index of 32 to 37 sets one of those flags, 38 to 50 lands in
   bytes nothing reads, and 51 to 63 writes over the small things' kinds at
   `$1CDB`. A flag set that way is cleared again by the next spawn, and six
-  of them at once would leave `spawn_creatures` no free slot to find.
+  of them at once would leave `spawn_characters` no free slot to find.
   Whether play ever reaches those indices is open.
 - **What the six pictures are.** The contributor read the naming sheet
   (`work/kinds.png`, one kind drawn at a time by `work/kinds.py`) and
@@ -1349,9 +1373,9 @@ not what a player is likely to meet:
   twin `$D9B2` reads `$00`, the `ADC` immediate `arm_witch_screen` patches;
   `$C1B0` reads `$60` where `$DB1B` reads `$EA`, the blank's `RTS` that the
   fixed and shop tiers bend; and `$BCE1`-`$BCE2` read `$8D $75` where
-  `$D64C`-`$D64D` read `$BB $BB`, the operand `object_draw` fills before it
+  `$D64C`-`$D64D` read `$BB $BB`, the operand `hedgehog_draw` fills before it
   reads through it - `$BCD5` stores the low byte of the pointer at
-  `object_frames,y` and `$BCD8` the high one from the next byte - so the
+  `hedgehog_frame_table,y` and `$BCD8` the high one from the next byte - so the
   live pair holds the pointer of its last call, `$758D` here, while the twin
   keeps `$BBBB`, the address the image ships there and nothing ever reads.
   So the copy is the image as it stood before the game began patching, which
@@ -1405,13 +1429,13 @@ not what a player is likely to meet:
   both Robin sprites at his position: `$75` plus `$0C`, doubled, into
   `$D000` and `$D002` with the ninth bit in `$D010`, and `$76` plus `$32`
   into `$D001` and `$D003`. The twins at `$BFD6` and `$D941` add two more:
-  `reset_creatures` at `$B1F2`, which spawns all three rows and zeroes the
+  `reset_characters` at `$B1F2`, which spawns all three rows and zeroes the
   twelve counters at `$1D0B` the game keeps for them, and
   `choose_warp_destination` at `$BE36`, which picks one of the eight
   screens listed as pairs at `$BE20` and writes its row and column to
   `$FD20` and `$FD21`, then the destination's bitmap pointer `$2BD8` to
   `$FD22`; then `$8CFE` is set to 1. So the twin is the harder warp: a
-  random screen out of eight, new creatures, a new picture pointer and a
+  random screen out of eight, new characters, a new picture pointer and a
   flag, where the Witch's copies warp to a fixed screen and only redraw.
   `$9319` and `start_attack` both compare the current screen against
   `$FD20` and `$FD21`, so the destination is drawn through `$BE5D` and
@@ -1818,7 +1842,7 @@ text is a list of picture numbers.
   run: `irq`, `read_joystick`, `sfx_voice3`, the renamed `cpu_port_ddr`
   at `$0000`, and the five data symbols the map and the pictures are
   named by (`screen_list_table`, `picture_block_table`, `picture_blocks`,
-  `creature_table`, `creature_records`). The rest are the disassembler's
+  `character_table`, `character_records`). The rest are the disassembler's
   own.
 - `$D000`-`$DFFF` is the I/O area to the CPU at play, not memory, and no
   buffer is ever read from under it. `$01` reads `$15` — LORAM on, HIRAM
@@ -1942,7 +1966,7 @@ three vectors there, not the KERNAL's.
   `$8D`, the position down the screen, reaches 10, where it wraps to 99 and
   a row below 0 becomes 19; `$991C` increments it when `$8D` reaches 100,
   where it wraps to 11 and a row of 20 becomes 0. Each then shifts the
-  creature records (`creatures_shift_up` / `creatures_shift_down`) and
+  character records (`characters_shift_up` / `characters_shift_down`) and
   increments `$37`, which asks for the redraw. The neighbour above and below
   is a real and different screen: poked to rows 14, 15, 16 and 17 of column
   1 and drawn by `$918F`, the picture numbers came out `$03`, `$96`, `$17`
@@ -1992,42 +2016,42 @@ three vectors there, not the KERNAL's.
   castles each part is, and where the archery ground sits, is still open.
   The empty band at row 3 is empty the same way at this scale: those
   screens draw no walls and no scenery at all.
-- **The walker, seen.** Poking its row and column to Robin's (`$1D17`,
+- **The character, seen.** Poking its row and column to Robin's (`$1D17`,
   `$1D19`'s low nibble) puts it on his screen, and it draws as a robed
   figure in pink and red with a wide flat headpiece, about 16 by 16
-  pixels: `work/shots/walker-live.png` and `work/walker-zoom.png`. **That
+  pixels: `work/shots/character-live.png` and `work/character-zoom.png`. **That
   reading is not safe yet.** The contributor, watching the same machine,
-  saw no second figure, and a later placing shows the object record the
+  saw no second figure, and a later placing shows the hedgehog record the
   draw uses (`$B0AB` = 2, x 53, `$B0AD` = `$78`) without a test that
   separates him from the scenery: a crop of 65 by 70 pixels around his
   recorded x holds 1,597 lit pixels, which the forest supplies by itself.
-  So the pink figure may have been a creature or part of the picture, and
-  the honest state is: the object record is placed, the picture is not
+  So the pink figure may have been a character or part of the picture, and
+  the honest state is: the hedgehog record is placed, the picture is not
   confirmed. The
   green figure in the same frame is Robin, not a companion - soldiers are
   drawn in iron grey armour and a helmet, the contributor's reading of
-  every one seen - so the picture shows the walker alone. It stays a lead:
+  every one seen - so the picture shows the character alone. It stays a lead:
   what would settle it is the promised two sacks of gold, below.
 - **The Bishop's two sacks of gold are a flag, and it is his presence that
   sets it.** `$B48D` places the pair: a row built from one random byte, a
   random one of that row's six records for its column and x (the formula is
-  in "The second walker, and the characters"), and then `$FC` = 1
+  in "The second character, and the characters"), and then `$FC` = 1
   (`$B4DB`) and `$FB` = 0 (`$B4DF`). The kill path spends it:
   `$CF7F` reads `$FC`, clears it and calls `$CBF1` twice with `$04`
   (`$CF89`, `$CF8E`), which puts two type-4 entries - two sacks of gold -
   at the front of the carried list at `$1C84`. So the payment is once per
-  placing of the walker, for the first kill made while he is on the
+  placing of the character, for the first kill made while he is on the
   screen. `$FB` reaching 7 puts him somewhere else (`$B572` calls
   `$B48D`), which sets the flag again.
 - **Which body pays, and with what.** The flag says "the Bishop is about",
   not which corpse pays, so the code alone does not separate the Bishop
   from his guard; the documentation does, and says the guard's death is
   what pays. What the code does settle is the weapon: the staff's hit test
-  (`hit_test_creature` at `$BA90`) walks the three creature slots at
-  `$1BB4`, `$1BB8` and `$1BBC` and never the walker's own record at
+  (`hit_test_character` at `$BA90`) walks the three character slots at
+  `$1BB4`, `$1BB8` and `$1BBC` and never the character's own record at
   `$1BCC`, while the flying object's test at `$CE9C` reads `$1BCD`, the
-  walker's own x. So the guard, an ordinary creature, is what the staff can
-  kill, and the walker himself is what the bow's object can reach. Neither
+  character's own x. So the guard, an ordinary character, is what the staff can
+  kill, and the character himself is what the bow's object can reach. Neither
   was run through to the gold here. *Longplay*: killing the guard and not
   the Bishop was paid two sacks, which is what `$FC` says should happen -
   the first kill while the pair is about pays.
@@ -2037,22 +2061,22 @@ three vectors there, not the KERNAL's.
   by `$B520`-`$B529`; `$B549`-`$B554` then moves the pointer `$80` further
   on, so a screen holds two of these buffers at a time. The block the table
   names is 104 bytes, and it is 3 bytes a row (`facts.md`, "The second
-  walker, and the characters").
-- **The walker is not on Robin's screen.** In the play snapshot the walker
+  character, and the characters").
+- **The character is not on Robin's screen.** In the play snapshot the character
   is live: `$1D17` (its row) is 16, `$1D18` (its x) is 5 and `$1D19` is
   `$0A`, its column 10 with kind 0 - the same row Robin stands on, ten
   columns east of him. `$B4EC` draws it only when that column is his, which
   is why no walk of the first screen ever showed it. Its four pictures are
   at `$6EDD`, `$6F45`, `$6FAD` and `$7015`, 104 bytes each. Drawn out as
-  8 by 13 bytes (`work/walker-8x13.png`) they read as noise, and 3 bytes a
-  row is the layout that works (`work/walker-frames.png`,
-  `work/walker_pictures.py`): the geometry is in "The second walker, and
+  8 by 13 bytes (`work/character-8x13.png`) they read as noise, and 3 bytes a
+  row is the layout that works (`work/character-frames.png`,
+  `work/character_pictures.py`): the geometry is in "The second character, and
   the characters", with the second figure that walks ten pixels from this
-  one. Nothing here yet says the walker is the Bishop; it says it is the
-  one thing in the wood that is not a picture, a creature or an item.
+  one. Nothing here yet says the character is the Bishop; it says it is the
+  one thing in the wood that is not a picture, a character or an item.
 - **A capture is not a walk.** The screens were drawn by poking the map
   position, not by walking into them, so what is in a picture is what the
-  first draw of that screen puts there. A creature, the walker at
+  first draw of that screen puts there. A character, the character at
   `$1BCC`-`$1BCE`, or anything the play loop moves is not in these images.
 
 ## Sound
@@ -2138,7 +2162,7 @@ three vectors there, not the KERNAL's.
   caller is the menu at `$A901`. `$9A0D` clears the two sprites and puts
   Robin at one of the four places the table at `$975D` names, chosen by
   `$4003 & 3`; then `$93BF` picks the screen's ground, `$B1F2` clears the
-  creature slots, `status_panel_draw` and `$C668` draw the panel and its
+  character slots, `status_panel_draw` and `$C668` draw the panel and its
   counters, `$918F` draws the picture, and the wipe at `$AA66` follows with
   `$BDFC` and `$9319`. `$8CFE` is 1 except while a screen is drawn: it is
   the operand byte of the `LDA #$01` at `$8CFD`, and the `BEQ` at `$8CFF`
@@ -2231,12 +2255,12 @@ census and the readers say about them:
 
 | Stretch | Bytes | Read by | What it is so far |
 |---|---|---|---|
-| `$682D`-`$737C` | 2,896 | `$A67C`, `$B44A`, `$B9C2` | the status area's pictures and colours, and tables the code after `sfx_voice3` reads: 20 bytes each from `$696D`, `$6981`, `$6995` and `$69A9` copied to `$06D0`, `$06F8` and colour RAM at `$DAD0`/`$DAF8`, then 160 bytes each from `$682D` to `$3680` and `$68CD` to `$37C0` in the bitmap (`$A69D`-`$A6AC`). `$B44A` copies 104 bytes from `$6D3D` - since named: the sixteen 104-byte creature pictures at `$69FD`-`$707C` and the eight 96-byte walker pictures at `$707D`-`$737C`, behind the tables at `$69BD`-`$69ED` |
+| `$682D`-`$737C` | 2,896 | `$A67C`, `$B44A`, `$B9C2` | the status area's pictures and colours, and tables the code after `sfx_voice3` reads: 20 bytes each from `$696D`, `$6981`, `$6995` and `$69A9` copied to `$06D0`, `$06F8` and colour RAM at `$DAD0`/`$DAF8`, then 160 bytes each from `$682D` to `$3680` and `$68CD` to `$37C0` in the bitmap (`$A69D`-`$A6AC`). `$B44A` copies 104 bytes from `$6D3D` - since named: the sixteen 104-byte character pictures at `$69FD`-`$707C` and the eight 96-byte character pictures at `$707D`-`$737C`, behind the tables at `$69BD`-`$69ED` |
 | `$E000`-`$F8FF` | 6,400 | `$920A`, `$92B3`, `$92C1` | the map at `$E9C0`-`$EB27`, the 41 screen lists at `$E000`-`$E9B4` (above), the numeral table at `$F0D4` with its ten pictures, and the three vectors at `$FFFA`. Read in play when a screen or a number is drawn; what else is in here is open |
 | `$4199`-`$5413` | 4,731 | `$9025`, `$A67C` | two stretches of different kinds: `$4199`-`$43BB` runs, and `$4866`-`$5413` is read. The tail holds the block table at `$43BC` and the start of the blocks at `$4466` (above) |
 | `$7585`-`$799E` | 1,050 | `$BF33`, `$C387` | since named: the five 128-byte bitmap frames at `$75C7` to `$77C7`, which the table at `$75BD` names and `$BF33`-`$BF38` read; then word tables at `$78A7` and `$78AF` (`$C387`-`$C396`), at `$7847`, `$784F` and `$7857` (`$C072`-`$C07E`), and at `$794F`, `$797F` and `$798F` (`$C74B`, `$C67D`-`$C683`). The three near `$794F` are the status panel's pictures: the 48-byte arrow `$C705` stacks, and the two 16-byte halves of Robin's head. What the rest draws is open |
 | `$800E`-`$8CC1` | 3,252 | `$99F3`-`$9A0A` | since named: the ten walk pictures ending at `$83C8` (the first starts at `$8009`, just above this stretch), the three tables at `$83C9`-`$841C`, the thirteen attack pictures and thirteen frames from `$841D` to `$8C7C`, and the vector set-up at `$8C7D` (`facts.md`, "The picture banks the figures come from") |
-| `$BBD0`-`$C75F` | 2,960 | it runs | code; `$BBD0`-`$BE1F` is read and named — the object that walks the row — and the rest is not annotated |
+| `$BBD0`-`$C75F` | 2,960 | it runs | code; `$BBD0`-`$BE1F` is read and named — the hedgehog — and the rest is not annotated |
 | `$A6BA`-`$B0AA` | 2,545 | nothing in 10 s | follows the voice-3 effect at `$A62B`; silent in every pass so far |
 | `$B1CA`-`$B824` | 1,627 | it runs | code, not yet annotated |
 | `$C976`-`$CFA9` | 1,588 | it runs | code, not yet annotated |
@@ -2274,7 +2298,7 @@ What the readers say, stretch by stretch:
 
 Not measured. This is a Bronze run: no sample of the listing's comments
 was checked by a second model (`60-verify`), so nothing is claimed about
-the comments' accuracy. The listing carries 546 comments, all
+the comments' accuracy. The listing carries 551 comments, all
 written by this run.
 
 ## Live tests
@@ -2286,7 +2310,7 @@ written by this run.
 | The stick is port 2 | each of the five lines held on port 2, then on port 1, reading `$33` and sprite 1's position | port 2: `$33` 1, 2, 4, 8, 16 and Robin moved; port 1: no movement on any of the five, and `$33` latched at 1 after the first press without following it |
 | Walking and the screen flip | every direction held 0.5 s from `work/play-safe.vsf`, sprite positions and a picture each time | four directions move him (26 px up and down, 50 px left and right per press), and a fifth press to the left redraws the neighbouring screen |
 | Fire changes his pose | fire held 0.4 s, then with right | both halves of the figure drop 4 pixels; no projectile appeared in any capture |
-| A safe place to think | up twice from the start, then a sprite census and a photograph every few minutes | he stayed at x 184, y 98 and 119 for ten minutes or more, and the only pixels that moved were a creature crossing below him; `work/play-safe2.vsf` is that state |
+| A safe place to think | up twice from the start, then a sprite census and a photograph every few minutes | he stayed at x 184, y 98 and 119 for ten minutes or more, and the only pixels that moved were a character crossing below him; `work/play-safe2.vsf` is that state |
 | The same place, further right | three quarter-second presses right, then a census every 5 s for a minute | x 262, y 98 and 119 throughout; sprites 2 and 3 crossed to x 262 twice without hurting him; `work/play-bank.vsf` is that state |
 | The run's first screen, twice | a fresh boot to play, photographed 10 s after the menu's 4 | the two runs drew the same screen: the same partial picture as it arrived, and the same finished picture a minute later |
 | No patch armed | `CR` past the loading sequence's three options | the game runs and its own menu appears; whether the three are installed in the code with their options off was not checked against another release |

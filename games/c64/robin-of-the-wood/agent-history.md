@@ -2015,3 +2015,50 @@ pass.
   its two patch operands at `$AF61` - and the two blocks are typed as data
   so the Source tab stops showing glyph indexes as instructions. The
   figure went from 84.1 % to 84.7 %, 36,832 of 43,509 bytes.
+
+## 17 December 2026: the cast gets its names, and the hedgehog its page
+
+- **The contributor was right about the hedgehog and the pictures say
+  which one it is.** Every moving thing had been called a walker or a
+  creature, and neither word was the game's. Rendering the banks settled
+  it: the eight 96-byte pictures at `$707D` are a man walking with a hat
+  and a cloak, the sixteen 104-byte pictures at `$69FD`-`$707C` are two
+  kinds of sheriff's man (twelve with a crossbow at the side, four in a
+  plumed hat), and the four 16-byte frames at `$755D` are a small round
+  animal with a spiny back, a snout and short legs, eight rows tall and
+  two cells wide. That last one is the thing `$BBD0` walks along Robin's
+  map row, XORs into the bitmap at `$2F00` and charges a point of energy
+  for: the hedgehog, and the only true creature in the wood.
+
+- **The rename, and what it cost.** `symbols.json` now names the hedgehog
+  cluster `hedgehog_*` (it was `object_*`), the men `character_*` (they
+  were `creature_*` and `walker_*`), and the pages and the notes follow.
+  The pages' one `sym()` call for a renamed symbol,
+  `character_walk_picture_table`, was updated with it. `facts.md` and
+  `features.md` were rewritten in place; `agent-history.md` keeps the old
+  names, since its earlier entries describe the sessions that used them.
+
+- **Four pictures the ledger had not described.** The four 104-byte
+  pictures at `$6EDD`, `$6F45`, `$6FAD` and `$7015` had been left bare at
+  64 bytes each, and `$F7B8`, `$F820` and `$F888` had been called "character
+  pictures 12 and 13", which they are not: the sixteen slot pictures run
+  `$69FD`-`$707C` with no gap, so `$6EDD`'s four are pictures 12 to 15,
+  and the three at the top of memory are the frames a dying character
+  falls through. Describing them took the figure from 84.7 % to 85.4 %.
+
+- **Two reviews, read rather than recalled.** Lemon64 refuses automated
+  access, so its reader review of 14 October 2025 by CheekyCommodoreGamer
+  was read from the Wayback Machine's copy of 26 April 2026; it says
+  "hedgehogs are far deadlier than the Sheriff's men!" and repeats, in its
+  summary, "Hedgehogs are more dangerous than the guards". Zzap!64's
+  review was read at everygamegoing.com, which carries it, and calls them
+  "cute little hedgehogs". Both are quoted on the Graphics tab, whose new
+  second section draws the four frames with the game's own sub-cell shift;
+  C64-Wiki's advice about walking a little high or low of the path is in
+  `facts.md` with the quotes.
+
+- **What went wrong on the way.** Six layouts of the 96-byte bank were
+  rendered before the right one was found, because the pictures are not a
+  bitmap in any order but the last 96 bytes of a two-sprite window, copied
+  32 bytes into the buffer at `$1BDC`. The page's existing
+  `rwWindowFigure` had the answer in it all along.
