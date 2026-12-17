@@ -24,7 +24,7 @@ Sources:
   plane, each edge split at its midpoint and moved by a quarter of its
   length, decided by two bits of the sum of its end points' tags.
 - C64-Wiki has no page for the game (404 on 17 December 2026).
-- The game's own messages (24 of them, at `$3C3F`), and the emulator.
+- The game's own messages (24 of them, text from `$3C46`), and the emulator.
 
 ## Features
 

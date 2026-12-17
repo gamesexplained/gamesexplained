@@ -38,6 +38,11 @@ from reading the code in the snapshot named in `orientation.md`.
 
 - PAL, 50 frames a second. `frame_loop` (`$1BCE`) draws one bank while
   the interrupt shows the other, then swaps: two halves, one per bank.
+- A new view about 3.6 times a second in flight. *Live:* from play1.vsf,
+  `prepare_view` (`$2A87`, once a view) ran 109 times in 1,500 frames,
+  between 17 and 20 times in each 250.
+- Levels: the title offers 1 to 16 (F3 and F5); play climbs to 99
+  (`next_level_range`, `$BF30`).
 - `flight_jobs_c` (`$324D`) runs every fourth frame and adds one point
   to the score each 13 of its runs, 52 frames, unless the ship is
   landed: about a point a second.
@@ -72,6 +77,12 @@ from reading the code in the snapshot named in `orientation.md`.
   and the Jaggi's face are drawn into the bitmap of the bank at `$8000`
   over a copy of the landscape from the bank at `$4000`
   (`figure_runs_to_ship`, `$E892`; `jaggi_attack`, `$EA9E`).
+- The ridges: `draw_fractal_edge` (`$2B67`) splits each projected ridge
+  line at its middle until every piece is one column wide. At each split
+  the two end points' tags are added with the carry set (`$2BD8`); when
+  the sum's bit 7 is clear the middle point stays on the line, when it is
+  set the middle point moves by half the piece's width, down with the
+  carry clear (`$2BEE`) and up with it set (`$2C08`). Read in the code.
 - Night: from level 16 the time of day (`$18B9`, level - 16, at most
   23) picks the sky and ground colours (`sky_colours`, `$8DA9`;
   `time_of_day_steps`, `$8DD1`).
@@ -82,12 +93,20 @@ from reading the code in the snapshot named in `orientation.md`.
   mission, kept only when a level is repeated: all 256 points high
   (`$80-$BF`), then canyons dug two points at a time by a maze
   generator's backtracking walk from a random point. It checks the two
-  points ahead and only one beside, so canyons can touch and meet; every
-  valley point is joined to the start. In play1.vsf the 153 valley
-  points form one connected network. `flatten_quarter` (`$E79D`), on
-  level 1 and on one other mission in eight, lowers 50 % to 94 % of the
-  points in one quarter of the map (rows 0-7, columns 0-7) to valley
-  height.
+  points ahead and only one beside, so canyons can touch and meet.
+  `flatten_quarter` (`$E79D`), on level 1 and on one other mission in
+  eight, lowers 50 % to 94 % of the points in one quarter of the map
+  (rows 0-7, columns 0-7) to valley height.
+- **The map's edges.** The digger steps through the map as one row of
+  256 points (an 8-bit index), but the game draws and flies it as a grid
+  that wraps each row and each column on itself (`ground_height`,
+  `$48CC`, and the projection at `$8A5E` mask the column to 0-15). So a
+  dig over the left or right edge lands one row off. In the digger's
+  view every valley point is joined to the start; on the map as drawn,
+  over 9,363 seeds (every seventh, level 5), 5,910 maps (63 %) are one
+  network of valleys and the rest are split into 2 to 7, and every map
+  has at least one dig over a side edge (4.5 on average). Valley points
+  per map: 129 to 180. Checked with the page's port (`test_landscape.js`).
 - **Objects** (`place_pilots_and_guns`, `$1FD0`): eight pilots (sixteen on
   level 1) on valley points below `$30`; from level 4 one empty wreck
   (value 1); a gun (`$64`) on each high point a random number below the
@@ -97,7 +116,9 @@ from reading the code in the snapshot named in `orientation.md`.
 - **Pilots, aces and Jaggi** (`landed_systems_off`, `$C39C`): the wreck's
   map value decides who runs out: `$C8` a pilot (white), `$C9` an ace
   (purple, IT'S THE ACE!), `$80` a Jaggi (green, or white like a pilot
-  when a random number is below the level's `$0F6B`). Replacement pilots
+  when the random byte `$10` is above the level's `$0F6B`: never on
+  levels 1 to 10, where it is 255, one time in eight from level 11, and
+  three times in four from level 21, where it is 64). Replacement pilots
   (`place_next_pilot`, `$C6AB`) exist only when the quota is six or more
   (level 8 and up), and the last of them is the level's one ace.
 - **Pilot aboard** (`pilot_aboard`, `$C663`): 200 points and 28 energy, or
@@ -147,7 +168,7 @@ from reading the code in the snapshot named in `orientation.md`.
 
 ## Data tables
 
-- `message_addresses` (`$3D82`): 24 messages; their text at `$3C46`,
+- `message_addresses` (`$3D82`): 24 messages; their text from `$3C46`,
   ASCII - 32, last letter with bit 7 set.
 - `sound_scripts_lo` (`$95B4`) and `sound_priorities` (`$9624`): 56 sounds.
 - `saucer_picture_addresses` (`$CE98`): 74 saucer pictures.
@@ -204,7 +225,8 @@ tables). A full audit is recommended (`TODO.md`).
   (`reference/author-easter-egg.png`).
 - The old score screen, drawn by its own routine
   (`reference/old-high-scores.png`).
-- The landscape of play1.vsf: 153 valley points, one connected network,
+- The landscape of play1.vsf: 153 valley points, one connected network
+  in the digger's view and on the map as drawn,
   with the passages of a maze two points apart.
 - F1, F3, F5, F7, the score screen, the demo, landing, systems, pause and
   RESTORE (`orientation.md`).

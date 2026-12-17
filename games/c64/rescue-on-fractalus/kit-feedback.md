@@ -7,35 +7,28 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "Sweep the whole input space, not a few plausible values": the levels table's Jaggi colour was run on the game's own instructions for every random byte at every level from 1 to 99, which found the listing's comment backwards (white when the random byte is above the threshold, not below) and the first level with white Jaggi as 11, not 12.
+- `70-minisite`: "A widget that runs a mechanic is a claim too": the landscape digger was ported and held to `build_landscape` and `flatten_quarter` on 3,666 seeds and levels before the page used it, and the page's numbers come from the same port in `test_landscape.js`.
+- `75-review`: "An author reads past the gaps in their own pages": the reader found `draw_fractal_edge`, the routine that makes the mountains jagged, described in the listing and on no page.
+- `70-minisite`: "Read every score, date and quotation off the scanned page": the three reviews' scores were read off the scans; Commodore User's ratings are bars, which the archive's text layer drops.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+- `kit/lessons/2026-12-17-rescue-on-fractalus.md`: the run's lessons (a map that one routine indexes as a single byte and another as rows and columns; a finding that stays in a listing comment and never reaches the notes).
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- A finding that lives only in a listing comment. `70-minisite`'s "Plan the explanation" builds the leads from `features.md`, `facts.md`, `cheats.md`, `orientation.md` and `media.json`. This run's description of the fractal ridges was in the comment of `draw_fractal_edge` and in none of those, so it missed the pages until the reader review. A skill could say: before the leads list, read the longest routine comments in `symbols.json` for findings the notes do not hold. No other game folder shows the same miss yet.
+- Two routines that read one table with different arithmetic. The landscape digger here steps through a 16 by 16 map with a one-byte index, so a step off a row's end lands on the next row; the drawing wraps each row on itself. A claim made from the digger's view ("every valley is joined") was false for the map as drawn in 37 % of maps. A skill could say: when one routine builds a map and another reads it, check a claim about the map in the reader's indexing. No other game folder is known to have the same shape.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+The 60-comment sample found 16 wrong, and fixing every comment that held the same wrong belief took longer than the annotation pass it corrected. The single change that would have saved the most is the first candidate above: a step that reads the listing's own long comments when the leads are listed, so the run's best finding about the graphics reaches the page without waiting for the reader.
+
+## Operating system and tools
+
+Linux x86_64 (Ubuntu 24.04, cloud container), VICE 4.0.0 (the kit's GUI build, driven headless), regenerator2000 0.9.20, the kit's Chromium for the browser checks. Nothing new for the install notes.
