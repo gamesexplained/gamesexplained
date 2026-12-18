@@ -7,7 +7,10 @@
 //   const sc = AncipitalScene.create(D)   D from C64.load('listing.json')
 //   sc.S, sc.M, sc.keep                    the machine (AncipitalPlay), its memory, its drawing record
 //   sc.frames(n)                           runs n frames (a PAL frame of the machine's clock each)
-//   sc.play()                              fire on the title, then on to the first turn of play
+//   sc.play()                              fire on the title, then on to the first turn of play. Here
+//                                          and in enter() the frames run untracked (anc-play.js,
+//                                          track), so a frame drawn just after shows the memory as
+//                                          the frame began; the next frames are whole
 //   sc.enter(room)                         at the next turn, the player leaves through the wall he
 //                                          stands on for the given room: the game's own way into a
 //                                          room (leave_room, then enter_room), with WEST and NORTH set
@@ -51,9 +54,13 @@ globalThis.AncipitalScene = (function () {
       frames(n) { for (let i = 0; i < n; i++) { target += F; S.run(target); if (S.crashed) break; } },
       until(f, limit = 3000) { for (let i = 0; i < limit && !f(); i++) sc.frames(1); return f(); },
       play() {
-        // the title waits a moment, then fire, held for a few frames, starts the game
+        // the title waits a moment, then fire, held for a few frames, starts the game; no frame on
+        // the way is drawn (track, anc-play.js)
+        S.track = false;
         sc.frames(60); S.joy = 0x0F; sc.frames(4); S.joy = 0x1F;
-        return sc.until(() => turns > 0);
+        const ok = sc.until(() => turns > 0);
+        S.track = true;
+        return ok;
       },
       go(room, then) {
         // leaving through the bottom wall goes ten rooms on, through the top ten rooms back
@@ -68,10 +75,13 @@ globalThis.AncipitalScene = (function () {
       },
       enter(room) {
         let done = false;
+        S.track = false;
         sc.go(room, () => { done = true; });
         sc.until(() => done);
         const t = turns;
-        return sc.until(() => S.crashed || (turns > t + 1 && S.M[A.room_number] === room));
+        const ok = sc.until(() => S.crashed || (turns > t + 1 && S.M[A.room_number] === room));
+        S.track = true;
+        return ok;
       },
       draw(cv, scale = 2) {
         const f = S.shown;

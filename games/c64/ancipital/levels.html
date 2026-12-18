@@ -109,9 +109,11 @@ if (typeof C64 === 'undefined' || typeof AncipitalScene === 'undefined' || typeo
 } else C64.load('listing.json').then(start).catch((e) => { console.error(e); $('an-out').textContent = 'The rooms could not be drawn: ' + e.message; });
 
 function start(D) {
-  // the map as a new game leaves it: the walls once build_map_walls and place_locks have run
+  // the map as a new game leaves it: the walls once build_map_walls and place_locks have run, a
+  // frame or two after the loader's hand-over (lock F on room 69's left wall is the last one set).
+  // Each game rolls the walls' strengths again, and the map does not show them
   const first = AncipitalScene.create(D);
-  first.play();
+  first.until(() => first.M[WALLS.left + 69] === 0xF6, 200);
   const M = first.M;
   const recs = [];
   for (let r = 0; r < 100; r++) {
@@ -244,7 +246,8 @@ function start(D) {
     if (x >= 0 && x < 10 && y >= 0 && y < 10) { show(y * 10 + x); $('rooms').scrollIntoView({ behavior: 'smooth' }); }
   });
   const q = /[?&#]room=(\d+)/.exec(location.search + location.hash);
-  show(q ? Math.min(99, +q[1]) : 0);
+  // the room runs its game for a second or so before it shows: draw the map first
+  requestAnimationFrame(() => setTimeout(() => show(q ? Math.min(99, +q[1]) : 0)));
   // the room runs while it is on the screen: a frame of the game's for each frame shown
   let last = 0;
   function frame(t) {
