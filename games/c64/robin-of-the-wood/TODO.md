@@ -1036,6 +1036,22 @@ Everything Bronze has, plus:
   becomes on the screen was not captured: it is drawn into the picture and
   not by a sprite, so a live frame of a walker mid-row would be the check.
 
+- **The zero page is named.** The pass of 18 December 2026 named all 205
+  addresses between `$01` and `$FF`, so the listing no longer shows
+  `zpa_02` and its like: `facts.md`, "The zero page", has the table of the
+  ones that matter and the four oddities it turned up (the six scratch
+  pointers, `$30` doing two jobs, the `$70`/`$71` slip in the picture
+  decoder, and the six bytes nothing reads). The two title-menu entries
+  that switch the input were named `music_off`/`music_on` and are now
+  `keyboard_mode`/`joystick_mode`, which is the correction the pass made
+  in place.
+- **Thirty-eight routines still carry the disassembler's name.** The
+  listing build says so on every run: `s_4036`, `s_4044` and the rest are
+  the six address adders, the release's own support code at `$4000`-`$419E`
+  and a scattering of entries the disassembler named before the passes
+  read them. Each wants a name that says what it does, and a name change
+  is enough: the comments are already there.
+
 ## Article ideas
 
 - A map of the forest: 16 by 20 screens is a real map, and no site page

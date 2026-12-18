@@ -2405,3 +2405,70 @@ still bare: `$9605`'s self-patched store is described as a swap through an
 immediate, `$7575` is the hedgehog's second frame, `$BBBB` is an entry
 three operands are patched to, and the tables at `$696D`-`$69A9` are the
 ground band's colours, read by `status_panel_draw`.
+## The pass of 18 December 2026: naming the zero page
+
+The contributor asked for the zero-page variables to be named, the
+essential ones if not all of them, so this pass worked the 205 addresses
+the ledger had as `zpa_01`-style placeholders and named every one, with a
+comment on each saying what the code does to it and which routines do it.
+
+No disassembler was running, so the reading came from the snapshot. Two
+helpers did most of the work and are worth keeping. `work/zp.py` decodes
+every block `symbols.json` types as code from `work/play-forest.vsf` and
+counts the accesses to each zero-page address, with the routine each
+access lies in; its `census` output is a table of reads, writes and the
+routines that do them, and that table is what split the area into groups
+before a line of code was read. `work/ctx.py` then printed the accesses
+to one address with three instructions of context and the routine's own
+header comment, which is what turned "`$A2` is used by the hedgehog" into
+"`$A2` is the hedgehog's record: the low nibble its map column, the high
+bits the phase of its walk".
+
+The listing's existing comments carried a lot of the answer already, so
+the pass began by collecting them: `work/zpdoss.py` gathers, for every
+address, every comment in the listing and every line of `facts.md` and
+`features.md` that names it. That docket said at once which addresses
+were already understood (`$A9` the weapon, `$F7` the energy, `$33` the
+decoded stick) and which were blank.
+
+What the pass found:
+
+- **Six scratch pointers, not variables.** `$02`-`$0B` and `$14`/`$15`
+  are six 16-bit pointers with an adder each, and no routine keeps a
+  meaning in one: the same pair is the screen fill, a picture source and
+  a column wipe in three different callers. They are named
+  `copy_pointer_one` to `copy_pointer_six` for what they are, and each
+  comment lists where its routines point them. `$14`/`$15` is the pair
+  nothing uses: its adder at `$407C` has no caller and no instruction
+  reads or writes either byte. `$11` has no access at all, so its symbol
+  is `unread_pointer` and says so.
+- **`$30` is two flags.** `read_joystick` tests it to choose the keyboard
+  path or control port 2, and `play_strips` tests the same byte to choose
+  one of two pairs of strips round the play row. That also corrects two
+  committed names: the title menu's entries at `$AC16` and `$AC1E` were
+  `music_off` and `music_on`, from a comment that read the call to
+  `play_strips` as a music switch. Nothing in the music player reads
+  `$30` - `music_frame` reads `$46`-`$53` - so they are now
+  `keyboard_mode` and `joystick_mode`. `play_video_setup` sets the byte
+  to `$FF` at `$8D7D`, which the old comment did not mention.
+- **The decoder writes `$70` twice.** At `$95D1`-`$95D7` it loads `$C8`
+  and `$10` and stores both into `$70`, where the second store was meant
+  to be `$71`: the pair it builds for the second half of the buffer is
+  never `$10C8`. The bytes were checked against the snapshot rather than
+  trusted from the disassembly, and the tail at `$9642` works on `$10C8`
+  by absolute address, so the slip does no harm.
+- **Five bytes are written and never read**: `$38`, `$39`, `$8E`, `$EC`
+  and `$EF`, with `$DE` a sixth. Each is named for what the code does to
+  it and its comment says nothing reads it, rather than being given an
+  invented purpose.
+
+The pass added 207 comments and renamed 207 symbols, plus the two menu
+entries. Nothing was deleted and no byte changed type, so coverage stayed
+where the previous pass left it: 100.0 %, 45,116 of 45,116 bytes.
+
+Two things a later pass can take. The listing's own build note still
+lists 38 routines that keep the disassembler's name (`s_4036`, `s_4044`,
+`s_4052` and the rest), which are the six adders and the release's own
+support code; they are in `TODO.md`. And the `$70`/`$71` slip, the six
+unread bytes and the unused `$14`/`$15` pair are all harmless, so none of
+them needs a code change: they are in `facts.md` under "The zero page".

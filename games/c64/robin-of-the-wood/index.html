@@ -123,6 +123,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     </div>
     <p class="cap">The picture list is drawn first, then the path. Each map row's word at <code>$126C</code> points at sixteen column lists from <code>$EB28</code>, and a screen draws the one its column names. The 41 picture lists run from <code>$E000</code> to the three <code>$FF</code> bytes at <code>$E9BD</code> that stop the walk. <b>The screen here is row 2, column 9</b>, not the one above: rows 16 to 19 draw no path list at all, and this is a screen that has two strips of its own.</p>
   </div>
+
+  <p>Almost none of the game's state is where a programmer would keep it. The zero page, the 256 bytes from <code>$0000</code> that the processor can reach with a shorter instruction, holds six 16-bit addresses for copying a block of memory, and the game steps them one byte at a time through six copies of a four-instruction routine at <code>$4036</code>. A drawing routine loads one of those addresses with whatever it is about to copy and leaves it there, so the same two bytes point at the screen in one call and at a picture in the next. What the game really keeps sits beside them: his column and row on the table of screens, his place in the play area, the lives, the energy and the byte that says which weapon he carries.</p>
+  <p>Between two screens a routine at <code>$4215</code> clears the zero page from <code>$0002</code> upward and keeps exactly one byte. It patches its own instruction to do it: before the clear it stores the address of the byte it wants in place of the operand of a <code>lda</code>, and after the clear that <code>lda</code> loads the byte back. The byte is <code>$30</code>, and it says whether the game reads the keyboard or the stick. The same byte chooses which of two pairs of strips the game draws round the play area, so the panel and the control change together.</p>
 </section>
 
 <section>

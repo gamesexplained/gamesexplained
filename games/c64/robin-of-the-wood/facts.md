@@ -253,10 +253,78 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
 - **The ledger counts none of the four.** `game.json` excludes `$0000`-
   `$00FF`, `$0200`-`$03FF`, `$0A00`-`$0FFF` and `$1000`-`$1FFF`, each
   because the game writes or clears it before anything reads it, and
-  coverage is 85.4 % on 17 December 2026, 37,152 of 43,509 bytes. The
+  coverage was 85.4 % on 17 December 2026, 37,152 of 43,509 bytes, and the coverage pass of 18 December 2026 closed the rest: 100.0 %, 45,116 of 45,116 bytes. The
   sprite area at `$0800`-`$09FF` stays counted, because the game does not
   write all of it: what the file holds in a slot no picture has taken is
   still there.
+
+## The zero page
+
+The game's own variables live at `$0000`-`$00FF`, and the listing names
+205 of the addresses between `$01` and `$FF` (18 December 2026). Two
+things shape the area. The first is that it is cleared: `$4215` stores
+zero over `$0002`-`$00FF` at every screen, and it saves the one byte it
+means to keep by patching itself, `$30` written over the operand of its
+own `lda #$FF` at `$4225` before the clear and read back into `$30` at
+`$4226` after it. The second is that most of the area is scratch: a
+routine loads a pointer or a counter where it needs one, and nothing
+expects to find it there later. The interrupt knows this, and copies
+`$02`-`$0B` aside at `$8CE5` before its work and puts them back at
+`$8D14`.
+
+Twelve of the addresses are six 16-bit pointers for copying, `$02`,
+`$04`, `$06`, `$08`, `$0A` and `$14`, with an adder apiece at `$4036`,
+`$4044`, `$4052`, `$4060`, `$406E` and `$407C`: the adder takes a byte in
+A, adds it to the low half and carries into the high. Nothing keeps one
+meaning in a pair. `$02`/`$03` is the screen fill at `$40D2`, a picture
+source at `$A712`, a sixteen-byte copy at `$AE51` and the column a wipe
+reads at `$C1EF`. The listing names each pair for what it is, a copy
+pointer, and its comment says where each routine points it.
+
+| Name | Address | What it holds |
+|---|---|---|
+| `map_column`, `map_row` | `$87`, `$88` | his place in the 16 by 20 table of screens |
+| `robin_x`, `robin_y` | `$75`, `$76` | his place in the play area, the position a step has reached |
+| `robin_step_x`, `robin_step_y` | `$8C`, `$8D` | the position a step is trying, copied out of `$75`/`$76` and back when the step stands |
+| `walk_direction`, `walk_frame`, `walk_kind` | `$94`, `$74`, `$93` | which way he is walking, how far into the walk picture, which run of pictures |
+| `input_bits` | `$2F` | the five controls, one a bit: 1 up, 2 down, 4 right, 8 left, 16 fire |
+| `input_mode` | `$30` | keyboard when zero, control port 2 when not |
+| `stick_direction` | `$33` | the stick's five lines decoded into that same five-bit code |
+| `lives`, `energy` | `$5D`, `$F7` | three at the start; 38 points, five off for each harmful cell stepped on |
+| `arrows`, `magic_arrows` | `$D7`, `$D6` | the quiver, and the three magic arrows the win needs |
+| `weapon` | `$A9` | bit 0 the sword, bit 1 the bow |
+| `attack_picture` | `$AA` | the run of attack pictures: 0 the bow, 4 a plain swing, 8 the sword |
+| `swing_running` | `$A8` | a swing is painting its frames |
+| `area_percent`, `overall_score` | `$3E`, `$3F` | the two numbers the game-over panel prints |
+| `run_over`, `run_result` | `$D3`, `$D4` | the run has ended, and `$FF` for the win against 0 for a game over |
+| `play_running` | `$B8` | the play loop is running; the interrupt does no play work without it |
+
+- **`$30` is two flags in one byte.** `read_joystick` tests it at `$4090`
+  and takes the keyboard path at `$412E` when it is zero and the joystick
+  path at `$4097` when it is not, and `play_strips` tests the same byte at
+  `$AB38` to choose one of two pairs of strips round the play row, so the
+  panel and the control are switched together. `play_video_setup` puts
+  `$FF` here at `$8D7D` as the video is set up, the title menu's two
+  entries at `$AC16` and `$AC1E` switch it to 0 and back, and `$4215` is
+  the one byte the screen clear keeps.
+- **The picture decoder writes `$70` where it meant `$71`.** At
+  `$95D1`-`$95D7` it loads `$C8` and `$10` and stores each into `$70`, so
+  the pointer it is building for the second half of the buffer holds `$10`
+  and whatever its high byte already held, never `$10C8`. Nothing reads
+  the pair afterwards and the tail at `$9642` works on `$10C8` by absolute
+  address, so the slip does no harm: it is a copy of the two stores above
+  it that kept the wrong operand.
+- **Five bytes are written and never read.** `$38` and `$39` take a copy
+  of his x and y in the ground test at `$99E0`; `$8E` is cleared after a
+  step at `$98F9`; `$EC` is set to `$30` when a warp lands at `$BF93`; and
+  `$EF` takes the last kind of the carried list at `$CBF7`. Each is left
+  in the listing as the address it is, named for what the code does to
+  it, with the comment saying nothing reads it. `$DE`, cleared when the
+  Witch's screen is armed at `$9352`, is the sixth.
+- **Two pointers the game never uses.** The pair at `$14`/`$15` has its
+  adder at `$407C`, which nothing calls, and no instruction reads or
+  writes either byte. `$11` has no access at all: the symbol there stands
+  for a pattern the disassembler saw in bytes that are not code.
 
 ## Timing
 
@@ -315,6 +383,17 @@ calls. Every screen runs the same three routines in order: `$8E3E` calls
   alone. The documentation lists RETURN as "Pause/Restart Game" and says
   nothing of CTRL; C64-Wiki's "Enter pauses, CTRL restarts" is what the
   machine does.
+
+- **The mode byte draws as well as reads.** `$30` is what `$408A` tests to
+  choose the keyboard path or the joystick, and `play_strips` at `$AB38`
+  reads the same byte to choose one of two pairs of 24-byte strips above
+  and below the play row, so the panel shows the control the game is
+  listening to. Three places write it: `play_video_setup` puts `$FF` in it
+  at `$8D7D`, and the title menu's entries at `$AC16` and `$AC1E` switch it
+  to 0 and back. Those two entries were called `music_off` and `music_on`
+  until 18 December 2026, from a comment that read their call to
+  `play_strips` as a music switch; nothing in the music player reads `$30`,
+  which keeps the tune in `$46`-`$53`.
 
 ## Graphics
 
