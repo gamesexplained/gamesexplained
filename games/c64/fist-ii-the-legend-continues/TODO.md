@@ -20,8 +20,7 @@ Worth doing, found in the run and not done:
 - Sample 10 (`$2BCA`) reads its entry from `$FFEF`, where the table runs
   into `$FF`/`$00` fill: check in the emulator what it sounds like in play,
   and what the bytes at `$FFEF-$FFF2` are while the game runs.
-- Live tests not run: area 5 without scroll 8; the ending scene from room
-  `$7A`; setting `$0455` to 0 for a second joystick; combination 8's store
+- Live tests not run: area 5 without scroll 8; setting `$0455` to 0 for a second joystick; combination 8's store
   into the hero's slot; readers of the head sprites at `$B746`.
 - The solution: drive the legs the search found and the emulator has not
   run: scroll 3 (room 114, from the stairs of room 113), the crevice in
@@ -143,4 +142,13 @@ addresses are Training's:
   starts, the band and its colours already hold the river picture, byte
   for byte as the game unpacks it, left in memory from the developers'
   machine; every mode starts at location 0, so it is unpacked over.
-
+- For unorig, 17 December 2026 (the endings pass Aaron asked for): the
+  Solution tab gained a section, The ending, that plays the last two
+  volcano rooms and room 122 on the page machine with the fights switched
+  off. The route's wording for exits of type 3, on the Solution and Maps
+  tabs, changed from "push the
+  joystick up and right" to "fall into the hole": `scan_room_exits` sends
+  type 3 down the hole path (`$06E3`, with type 11), and the hero fell
+  through the type-3 exits of rooms 62 and 63 live. The game has fifteen
+  type-3 exits, several on the route. The Warlord fight and the final leg from room 72 are
+  still not played.

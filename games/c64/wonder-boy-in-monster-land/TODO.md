@@ -22,6 +22,7 @@ The game is at Silver: all 490,491 counted bytes have descriptions, every commen
 - The type-`$28` shape differs between loads 2–5 and 6–31; find what the object is.
 - Load 19's `$9892` shows “Oh?”; no caller was found.
 - Pages: the Graphics tab could name each creature on the sprite sheet from the load's messages, put the hero's walk, raised sword and attack frames in one moving row, and show the 17 room screens as a grid placed where the game uses them; How it works could draw the seven hourglass pictures from `$5127`–`$51B2`.
+- The resident listing has no byte at `$3BCC`, `$3C05` and `$3C27`, the opcodes of three `LDA #` instructions in the title's raster interrupt, whose operands the interrupt patches (`a_3BCD`, `a_3C06`, `a_3C28`). `parts/resident/symbols.json` holds a one-byte `Undefined` block at each, so `listing.py` writes a gap there. A program run from the listing alone hits a `BRK` in the first title interrupt; the Ending section's widget puts `$A9` back at all three. Mark the three bytes as code in the disassembler project and rebuild the listing from the snapshot.
 
 ## For a later run
 
