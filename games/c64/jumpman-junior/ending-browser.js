@@ -35,8 +35,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         return { lit: lit / (d.length / 4), sum };
       });
       await until(async () => !(await page.locator('#jj-end-play').isDisabled()), 20000, 'the ending loads');
-      const first = await look();
-      assert(first.lit > 0.08, `the still shows the letters lit (${first.lit.toFixed(3)}), at width ${width}`);
+      // the still is drawn on a later animation frame, and only while the canvas is on the screen
+      await until(async () => (await look()).lit > 0.08, 4000, 'the still shows the letters lit');
 
       await page.click('#jj-end-play');
       await until(async () => (await stat()).startsWith('WELL DONE'), 6000, 'the letters are drawn');

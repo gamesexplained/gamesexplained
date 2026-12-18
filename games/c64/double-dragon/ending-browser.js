@@ -35,7 +35,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         return n / (d.length / 4);
       });
       await until(async () => !(await page.locator('#dd-end-play').isDisabled()), 20000, 'the ending loads');
-      assert((await red()) > 0.2, `the room's floor is drawn (${(await red()).toFixed(3)}), at width ${width}`);
+      // the still is drawn on a later animation frame, and only while the canvas is on the screen
+      await until(async () => (await red()) > 0.2, 4000, 'the room\'s floor is drawn');
 
       await page.click('#dd-end-play');
       await until(async () => (await stat()).startsWith('She has reached him'), 15000, 'the woman reaches the fighter');

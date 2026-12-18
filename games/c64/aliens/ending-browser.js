@@ -39,8 +39,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         return { lit: lit / (d.length / 4), yellow: yellow / (d.length / 4) };
       });
       await until(async () => !(await page.locator('#al-end-play').isDisabled()), 20000, 'the ending loads');
-      const first = await look();
-      assert(first.yellow > 0.02, `the fight screen shows the loader's yellow (${first.yellow.toFixed(3)}), at width ${width}`);
+      // the still is drawn on a later animation frame, and only while the canvas is on the screen
+      await until(async () => (await look()).yellow > 0.02, 4000, 'the fight screen shows the loader\'s yellow');
 
       await page.click('#al-end-play');
       await until(async () => (await stat()).startsWith('Tune 2'), 5000, 'the Queen drops and tune 2 starts');
