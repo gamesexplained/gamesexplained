@@ -100,6 +100,11 @@ release resumes.
   white), and the set of lines moves through five sets
   (`band_line_sets`, `$ECC9`). The grass is its own colour (`$F019`) and
   does not change. Each colour swap also adds ten points (`$119C`).
+- In a crash the buggy's two sprites stand one above the other
+  (`crash_sequence`, `$9806`): pairs 1 and 4 put the second sprite 16
+  lines above the first and 2 pixels right, pairs 2 and 3 21 lines above
+  at the same X (`$98CF`, `$98F7`, `$9929`); read from VICE's sprite
+  registers in a crash on Offroad, 18 December 2026, counts 2 to 96.
 - Every object on the road is a sprite; it grows by stepping through
   larger shapes as it nears (`$1905` and the other update routines), and
   the perspective table (`$913C`) gives its line. The upper part of the

@@ -95,3 +95,6 @@ session's comments if the project is lost.
   holds the speed (77 km/h for three seconds, live). The tunes and
   effects moved to a Music tab at the contributor's request, with
   redirects from the old sections.
+- The contributor saw that Graphics drew the crash pairs side by side. In
+  a live crash the game stacks them, the second sprite 16 or 21 lines
+  above the first (`crash_sequence`); the drawing now places them so.
