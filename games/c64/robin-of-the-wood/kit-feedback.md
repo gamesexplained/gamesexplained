@@ -73,3 +73,37 @@ time, operating system and tool versions.
 ## What cost the most time
 
 The `.t64` having no reader: with one, the media list, the file-to-memory map and the guess at what the loader does would have come from the kit rather than from a hand-written parser.
+
+## What the 18 December 2026 coverage pass asked for
+
+- **A fragment-chain line in the work queue.** `50-coverage`'s advice that
+  "a description belongs to a routine, not to every branch target inside
+  it" has a data-side twin that costs far more: an automatic data symbol
+  *is* a boundary in `ledger.py` (`BOUNDARY_TYPES` includes `Field` and
+  `AbsoluteAddress`), so a table the disassembler cut at a byte an operand
+  named costs one comment per fragment. This game's queue hid thirty such
+  tables behind single rows: `$CA43` was four `Field` symbols fourteen
+  bytes apart, `$696D`-`$69A9` four twenty-byte blocks, `$C81B`-side
+  pictures three fragments each. The queue should print, under each run,
+  the chain of symbols inside it. Deleting the fragments and describing the
+  table once closed about 300 bytes in the time one cluster of comments
+  took, and no rule in the skill says which of the two fixes is wanted.
+- **A block splitter.** When a symbol needs the long reach, `ledger.py`
+  gives it only if `typed[a]`, so the block has to be typed - and typing a
+  block types every byte in it. Typing the 608-byte block at
+  `$C81B`-`$CA7A` to describe 56 bytes of it turned 350 bytes bare at once.
+  `symbols_import.py`/`symbols_export.py` have no "split this block here",
+  and a hand edit to `symbols.json` that needs one is a place to lose an
+  afternoon: `block.py` in this game's `work/` is twenty lines and could
+  live in `kit/scripts/`.
+- **The "data the ledger cannot see" list wants the same context.** It
+  prints 25 rows with a reason and no address of the block or of the symbol
+  before it, which is what decides the fix. Printing, per row, the block it
+  lies in and the symbol before it would have saved reading `ledger.py`.
+- **Two of the rows were code, and the queue never said so.** `$9CF2`-
+  `$9D43`, the bow's whole attack, and `$95DC`-`$9604`, the decoder's
+  width-4 tail, were reached only by a `jmp` whose operand the game
+  patches, so no cross-reference names them and both sat as untyped bytes
+  that "decode as instructions". A `listing.py` hint that a stretch on the
+  uncounted list *decodes* as valid code and is the target of a patched
+  jump would have pointed at them before the last pass.

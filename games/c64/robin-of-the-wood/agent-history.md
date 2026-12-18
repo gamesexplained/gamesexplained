@@ -2349,3 +2349,59 @@ into the opcode of the store below it, the second hedgehog picture at
 snapshot happens to hold in a `jsr` that is always patched first, and the
 pointer tables at `$696D`-`$69A9` are read only by a routine at `$A67E`
 that has not been read.
+
+## The pass of 18 December 2026: coverage to 100 %
+
+The contributor asked for the remaining gaps to be closed. The emulator
+and the disassembler were both stopped, and the launcher would have rebuilt
+the project from `symbols.json` anyway, so this pass worked from the three
+files that are committed: `symbols.json` for what is known, `listing.json`
+for the disassembly and every cross-reference, and `work/play-forest.vsf`
+for the bytes. That is the loop `50-coverage` describes with the last step
+replaced: `symbols.json` edited directly, then `listing.py <game>
+work/play-forest.vsf` to rebuild, then `coverage.py` to measure. Every hand
+edit is named in `TODO.md`.
+
+Three small tools carried the pass, and each is the shape of a kit script
+that does not exist yet:
+
+- `work/covqueue.py` prints the bare runs with, for each, the symbol that
+  owns it, the instruction its bytes belong to, and every instruction that
+  names the address. The queue's own wording ("no comment on `a_9634`")
+  names a fragment; the instruction under it is what says whether the
+  fragment is an operand byte, a variable, or a table's first byte.
+- `work/frag.py` prints, for each bare run, the chain of symbols inside it
+  and the block type it lies in. This was the discovery of the pass: most
+  of the 96 runs were not separate work at all but one table the
+  disassembler had cut at a byte an operand named, and each cut symbol
+  started a span of its own, so the run could only be closed by either
+  writing a comment on every fragment or deleting the fragments. Deleting
+  them and describing the table once closed 300 bytes in one batch, and
+  the chain printout is what makes the choice visible.
+- `work/unc.py` prints, for each stretch on the listing's "data the ledger
+  cannot see" list, the block it lies in and the symbol before it. That
+  list is printed under the coverage figure but is easy to read as advice
+  rather than as work: it was 25 stretches and 1,244 bytes, and six of
+  them were code reached only through a patched `jmp`, including the bow's
+  whole attack at `$9CF2`.
+
+Two traps took time. Typing a block to give a symbol the long reach also
+counts every other byte in it, so typing the 608-byte block at
+`$C81B`-`$CA7A` to describe 56 bytes made 350 bytes bare at once: the fix
+is `block.py`, which splits the covering block instead of retyping it.
+And a `"type"` key in the edit file meant a symbol's type in one branch of
+the writer and a block's type in another, which silently turned the bow's
+attack block from code into data and moved 82 bytes from the code column
+to the data one; the block types were checked against the ledger's two
+totals afterwards.
+
+The pass added 85 comments and deleted 79 fragment symbols. Coverage went
+from 96.7 % to 100.0 % (43,794 of 43,794 tracked bytes at the time), and
+the uncounted list from 25 stretches, 1,244 bytes, to nothing, which took
+the denominator to 45,116 bytes with every one of them explained. No
+comment of this pass has been sampled by a second model, and none of the
+four "hard on purpose" runs listed at the end of the previous entry is
+still bare: `$9605`'s self-patched store is described as a swap through an
+immediate, `$7575` is the hedgehog's second frame, `$BBBB` is an entry
+three operands are patched to, and the tables at `$696D`-`$69A9` are the
+ground band's colours, read by `status_panel_draw`.

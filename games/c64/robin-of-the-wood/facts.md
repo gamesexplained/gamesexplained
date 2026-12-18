@@ -1673,14 +1673,31 @@ not what a player is likely to meet:
   ever read. `$F04E`, `$F5D6` and `$F754` are the picture data that fills
   the bank before the letter table at `$F0A0`.
 
-- **The row pointers.** Three word tables point at the rows of a picture
-  the panel and the status strip are drawn in: `$8F75` at the bitmap rows
-  from `$2000` forty bytes apart, `$8F95` at the letter buffer's rows from
-  `$1394` five bytes apart, `$976D` at the colour RAM rows from `$D828`,
-  and `$982D` at the bitmap rows of a picture block, `$2040`, `$2180` and
-  on, a row of 320 bytes apart. `$9126` reads the two at `$8F75` and
-  `$8F95`; `$99A5`, `$9CBF`, `$9E3D`, `$9F2E` and `$A7ED` read the other
-  two.
+- **The row pointers.** Four word tables point at the rows of a picture
+  the panel and the status strip are drawn in: `$8F75`, eight words, the
+  bitmap address of each of a block's eight rows, `$2000`, `$2028` and on
+  forty bytes apart; `$8F85`, eight words, the shadow screen matrix's
+  address for the same eight rows, `$1394`, `$1399` and on five apart;
+  `$8F95`, twenty words, the column offset added to that address, 0, 40,
+  80 and on to 760; `$976D`, twenty-four words, the colour RAM rows from
+  `$D800` forty apart; and `$982D`, twenty-four words, the bitmap rows of
+  a picture block, `$2000`, `$2140` and on 320 apart. `$9115` reads
+  `$8F85` and `$9126` adds the entry from `$8F95` to it; `$8FE3` reads
+  `$8F75`; `$A9D6` reads `$982D` for `pixel_plot`, with `$9C94`, `$9E33`
+  and `$A7DE` beside it; `$99A5`, `$9CBF`, `$9E3D`, `$9F2E` and `$A7ED`
+  read `$976D`.
+- **A cell's two colours come from two bytes, and the third from a
+  third.** The panel's ground band at rows 18 and 19 is the one place in
+  the game where all three are copied from tables the code names, so it
+  settles what the picture blocks do by arithmetic: `$696D`'s twenty bytes
+  go to the colour matrix at `$06D0`, `$6995`'s to colour RAM at `$DAD0`,
+  and in multicolour bitmap mode the matrix byte's high nibble is the
+  %01 colour and its low nibble the %10 colour, while colour RAM's low
+  nibble is the %11 colour (`c64-reference`, "The video chip"). The
+  bytes read `$08` and `$88` for the first cell, which draws it in black,
+  light grey and light grey. Each block of the four is a row of the band;
+  `status_panel_draw` copies them to the left half and again backwards
+  into the right half, so the band is mirrored.
 - **The Hermit's window is built, not copied.** `$B9B0` writes a ramp of
   0 to 31 into the 32 bytes at `$1BDC` and then copies the 96-byte picture
   that `$1C8F & 7` names into `$1BFC`; `$B9DA` translates every byte from
@@ -2553,3 +2570,47 @@ to `$98B4`, `$98B7`, `$98A5`, `$98A8`, `$9895` and `$98AD`.
 The routine at `$96FA` is `decode_attack_pictures`: `$8D43` calls it on
 every screen build, and it expands the thirteen attack pictures, so it is
 read, not unread.
+
+## What the coverage pass of 18 December 2026 found
+
+- **The attack has three handlers, and the code patches which one runs.**
+  The four words at `$9AB8` name `$9CF2`, `$9D44`, `$9EDB` and `$9EDB`,
+  and `$9B06` chooses between them with `($AA >> 2) & 3`: the bow's
+  `$AA` 0 takes the first, the unarmed swing's `$AA` 4 the second and the
+  sword's `$AA` 8 the third. `$9B0E` and `$9B14` patch the pair into the
+  `jmp` at `$9CEF`, which is why nothing in the listing calls `$9CF2`:
+  the bytes there were typed as the game's data and were code all along.
+  The bow's handler is eighty-two bytes, counts the frames before the
+  arrow moves in `$E6`, redraws the attack every sixth frame of `$E5`,
+  shifts its script at `$9D88` when Robin faces left, and ends when `$AA`
+  reaches four.
+- **The walk is sixteen direction codes, not eight.** `$979F` and `$97A0`
+  hold sixteen words, the routine each code is sent to; `$97BF` and
+  `$97C0` sixteen more, the picture bank it draws from; `$97DF` sixteen
+  bytes, the kind of walk picture, which `$99E8` uses as the index into
+  the five bases at `$97EF`. Eight of the sixteen codes point at `$98FF`,
+  the instruction straight after the patched `jsr`, so those directions
+  move without a step routine of their own.
+- **Code the release loaded into the sprite windows.** `$0941`-`$097F`
+  silences the SID - voice 1's frequency high byte to `$F0`, its control
+  to `$0F`, the filter cleared and the volume written - and
+  `$09C0`-`$09FF` is the tail of the music player's own entry, reaching
+  `$CBA2` and a second path that clears voice 2. Both sit inside the
+  eight sprite windows at `$0800`-`$09FF`, where the chip never shows
+  them: no pointer at `$07F8` names those windows, and nothing calls the
+  code by address.
+- **Two clear loops on the release's support page, called by nothing.**
+  `$41AF` fills ten runs of `$E0` bytes from `$1680` with zero; `$41CE`
+  zeroes sixty-four bytes at a time from `$2000` up, its destination
+  patched into its own operands at `$41E0`/`$41E1` and the count in X,
+  which is the clear `$4215` would have been if the game had used it.
+- **`$BBBB` is an entry, not a routine.** Three operands are patched to
+  it - the `jmp` at `$9CEF`, the `jsr` at `$A8EE` and the `jmp` at
+  `$C0D6` - and it lands on a `bcc` in the middle of the hedgehog's own
+  code, so what it does depends on the carry and A its caller left.
+- **`$F0D5` and `$F5A9` are past their neighbours' reach, not unused.**
+  The numeral pictures run `$F448`-`$F587` and `$F588`-`$F5C3` holds
+  picture data in the same style that no table in the image names.
+- **The four unused row entries point at real bytes.** `$F04E`, `$F3C8`,
+  `$F5D6` and `$F754` each name picture data, and `$F750`-`$F753` between
+  them is four zero bytes.

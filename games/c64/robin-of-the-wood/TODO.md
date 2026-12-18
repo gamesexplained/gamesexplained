@@ -232,14 +232,67 @@ Matched against `AGENTS.md`, "Definition of done", Bronze needs: boots
 (yes), `orientation.md` (yes), `features.md` (yes), coverage below 100 %
 (yes), `symbols.json` and `listing.json` committed (yes).
 
+## Hand edits made to `symbols.json` on 18 December 2026
+
+No disassembler was running for this pass: `symbols.json` was edited
+directly and `listing.json` built from the snapshot with
+`python3 kit/scripts/listing.py games/c64/robin-of-the-wood
+games/c64/robin-of-the-wood/work/play-forest.vsf`. Whoever holds the
+regen2000 project next should start it from this export rather than
+reopen the old project, and should know what changed:
+
+- **Twenty-nine fragment symbols were deleted**, because each one split a
+  table the disassembler had cut at a byte an operand named and each cut
+  cost a comment on the fragment: `$938E`-side of the mark tables, the
+  four `$94B4`/`$94C4` halves of the colour translation, `$975E`, `$975F`,
+  `$9760`, `$976D`, `$976E`, `$9684`'s neighbours, the operand bytes
+  `$9C68`, `$9C69`, `$9C6F`, `$9C70`, `$9CF0`, `$9CF1`, `$9E1A`, `$9E1B`,
+  `$A12C`, `$A147`, `$A7D4`, `$A8EF`, `$A904`-`$A906`, `$A91F`, `$B055`,
+  `$B0A4`, `$B285`, `$B377`, `$B379`, `$B44B`, `$B483`, `$B489`, `$B53C`,
+  `$B557`, `$B559`, `$B755`, `$B76D`, `$B773`, `$BA6A`, `$BC50`, `$BC71`,
+  `$BC84`, `$BCE1`, `$BF4C`, `$C047`, `$C085`, `$C1B0`, `$C403`, `$C5EF`,
+  `$CC05`, `$CC3C`, `$CD83`, `$CD8F`, `$CD93`, `$CDF1`, `$CE4D`, `$CE59`,
+  `$CE5D`, `$FD21`-`$FD27`, `$FD30`, `$FD38`, `$8F76`, `$8F86`, `$8F95`,
+  `$9A03`, `$AB05`, `$AE29`, `$AF74`, `$B0AC`-`$B0BF`, `$BE30`, `$C0D7`,
+  `$C0D8`, `$C47C`, `$C47F`, `$CA51`, `$CA5F`, `$CA6D`, `$CAFE`-`$CB00`
+  and `$976E`. In each case a comment on the table's own symbol now
+  describes the bytes they used to split.
+- **Block types changed** where bytes were mistyped: `$95DC`-`$9604` and
+  `$9CF2`-`$9D43` from untyped to `Code` (both are routines reached only
+  by a patched `jmp`), `$41AF`-`$4214`, `$437F`-`$439A`, `$0941`-`$097F`
+  and `$09C0`-`$09FF` likewise, `$9AB8`-`$9ABF`, `$A7AA`-`$A7B6`,
+  `$B0AB`-`$B0C2` and `$AC16`-`$AC25` from untyped to `Byte`/`Code`, and
+  the two blocks at `$BC12`-`$BC1D` and `$BC1E`-`$BC8F` merged into one
+  routine's worth of `Code`. The dispatcher at `$C0C3` was inside an
+  untyped block with the table above it; the block now starts at `$C0C3`
+  only after the two halves were separated.
+- **Two symbols keep the wrong idea of the code and should be revisited**:
+  `$96A9` and `$96FA` are typed as `Byte` and described as "bytes that
+  decode as instructions", but `$8D34` and `$8D43` call them and their
+  own comments say so: `$96A9` builds the pixel-pair table at `$0300`
+  through `$96B0` and the `$0200` table through `$96E1`, and `$96FA`
+  expands the thirteen attack pictures. They need to be typed as code and
+  described as routines, and their present comments read as a warning
+  that the typing is wrong.
+
 ## For Silver
 
 Everything Bronze has, plus:
 
-- **Coverage at 100 %.** On 17 December 2026 it is 96.7 %: 42,076 of
-  43,509 bytes explained, code 12,513 of 13,287 (94.2 %) and data 29,563 of
-  30,222 (97.8 %), with 1,433 bytes bare in 204 runs, an average of seven
-  bytes a run. The pass after the 94.6 % one took the operand bytes first,
+- **Coverage at 100 %.** On 18 December 2026 it is 43,794 of 43,794 bytes
+  explained - code 13,545 of 13,545 and data 30,249 of 30,249, every region
+  of the map at 100 % and no run left in the work queue - and the listing's
+  "data the ledger cannot see" list is empty: the twenty-five stretches,
+  1,244 bytes, that were outside the count have each been typed, named and
+  described, which took the denominator to 45,117 bytes with all of them
+  explained. The paragraphs below are the history of the passes that got
+  there, kept because each names a routine by what it turned out to be.
+
+- **The passes of 17 December 2026**, in order. At 96.7 % the ledger held
+  42,076 of 43,509 bytes explained, code 12,513 of 13,287 (94.2 %) and data
+  29,563 of 30,222 (97.8 %), with 1,433 bytes bare in 204 runs, an average
+  of seven bytes a run. The pass after the 94.6 % one took the operand
+  bytes first,
   because most of what the helper put at the top of the list was code the
   routines write into themselves: the fallen character's number at `$B408`,
   the two shot numbers at `$B7B2` and `$B80A`, the picture's low byte at
@@ -936,7 +989,13 @@ Everything Bronze has, plus:
   and which byte of the block names them has not been followed. The block
   header's third byte (`$97` in block 0) is the place to start; the colour RAM
   of a drawn screen differs from the page's in 262 of 1000 tiles, so the answer
-  is visible on any screen.
+  is visible on any screen. The 18 December 2026 pass settled what the three
+  colours come *from* - the shadow screen matrix gives %01 in its high nibble
+  and %10 in its low one, and the shadow colour RAM gives %11, as the ground
+  band's tables at `$696D`-`$69A9` show cell by cell (`facts.md`, "A cell's two
+  colours come from two bytes") - so what is still open is only where in a
+  block's own data the game keeps those two numbers before they reach the
+  shadow.
 - **The marks the game puts on.** The page's rebuild of the screen at row 16,
   column 1 leaves 771 of 1000 tiles identical to the machine's and every
   difference lies in one object on rows 1 to 8, columns 15 to 24, and in the
