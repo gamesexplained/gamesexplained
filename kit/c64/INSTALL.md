@@ -631,11 +631,18 @@ source build passed 57 of 57. Or keep the release and give it the old
 library inside the repository: download Ubuntu 24.04's `libflac12t64`
 package (`apt-get download libflac12t64` on a machine with the 24.04
 archive, or the `.deb` from packages.ubuntu.com) and unpack it with
-`dpkg-deb -x libflac12t64_*.deb tools/vice-libs`. The launcher adds
+`dpkg-deb -x libflac12t64_*.deb tools/vice-libs`. The v4.0.0 release
+wants one package more on 26.04: `libportaudio.so.2`, which 26.04 no
+longer carries, from 24.04's `libportaudio2` in **universe**, not main,
+so the archive path is `pool/universe/p/portaudio19/` and the `main`
+path answers 404. Unpack that the same way, into the same folder. The
+launcher adds
 `tools/vice-libs/usr/lib/x86_64-linux-gnu` to the emulator's library
 path, and to the check that names missing libraries, whenever that
 folder exists; nothing is installed on the system. On 6 October 2026,
-on Ubuntu 26.04.1, the v3.13.2 release run that way passed 57 of 57.
+on Ubuntu 26.04.1, the v3.13.2 release run that way passed 57 of 57, and
+on 10 December 2026 the v4.0.0 release did too, with both packages in
+`tools/vice-libs` and `check-emulator` reporting 57 of 57.
 `ldd tools/vice-mcp/bin/x64sc | grep "not found"` lists what another
 machine lacks. `verify-footprint` was clean with the release zip and with
 the source build. Its `SHA256SUMS` file checks every file but itself (it lists
