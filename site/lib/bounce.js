@@ -3,7 +3,9 @@
 // note lights up when the ball hits it. Where a voice's pitch moves while a note sounds (a bend,
 // a vibrato, a slide), a line on the sheet shows it, and the ball rides the line until it hops
 // to the next note. The camera keeps one angle and moves with the music: time runs away from
-// the viewer on a canvas taller than wide (a phone) and to the right on a wider one. Glow, bloom
+// the viewer on a canvas taller than wide (a phone) and to the right on a wider one. For a short
+// sound of one note a voice, as most sound effects are, it holds still over the whole sound
+// instead, so that the ball is seen to travel along it. Glow, bloom
 // and the ball's reflection are drawn with the 2D canvas alone: the bright parts are drawn again
 // on a second canvas, shrunk in steps and added back enlarged. No dependencies. Exposes
 // NoteBounce (window.NoteBounce on a page; globalThis.NoteBounce in node, for tests).
@@ -35,6 +37,8 @@
 //             for tests; in a loop, the note is counted in the repeats the view holds
 //   view.notesOf(x)                voice x's notes as the view takes them, given and found in
 //             the line, [{ t, n }], for tests
+//   view.eyeAt(t)                  the tick the camera looks at when tick t is drawn: t while it
+//             follows the ball, and one tick for the whole of a sound it holds still over, for tests
 // Everything drawn is a function of t alone, so a page can seek, pause or loop without telling
 // the view anything but the tick.
 // For a music player, which loads this file from beside its own when it first needs it:
@@ -68,6 +72,10 @@
                                                    // that a chip read faster or slower gets the same notes
   const GROOVE = 0.011, LIT = 0.013, LIT_GLOW = 0.045;   // half-widths of the line, world units
   const TRAIL = 0.3;                               // seconds of the ball's path drawn behind it
+  const STILL_MOST = 3, STILL_SPAN = 3, STILL_AT = 0.6;   // a sound of one note a voice this many seconds
+                                                   // long at most is seen whole by a still camera,
+                                                   // spanning STILL_SPAN world units of time centred
+                                                   // STILL_AT ahead of where a moving camera has the ball
   const GLOW_FALL = 0.25;                          // seconds: how fast a glow fades after its voice goes quiet
   const GLOW_LEAST = 0.15;                         // the glow of a silent voice, against a voice at full volume
   const LOOP_BACK = 3, LOOP_AHEAD = 24;            // seconds: more than the picture shows behind the ball and
@@ -126,8 +134,10 @@
     let grain = null;
     let W = 0, H = 0, dpr = 1, portrait = false;
     let lanes = [], rate = 50, speed = 2, cam = null, last = [0, null];   // last: the tick and options drawn
+    let still = null;                                // seconds: where a still camera looks, or null
     let wrap = (t) => t;                             // a tick of a loop to the same place in the repeats held
-    const view = { message: o.message || 'Choose a tune to start.', score, draw, redraw: () => view.draw(last[0], last[1]), ballAt, notesOf };
+    const view = { message: o.message || 'Choose a tune to start.', score, draw, redraw: () => view.draw(last[0], last[1]), ballAt, notesOf,
+      eyeAt: (t) => still === null ? t : still * rate };
     const cams = { tall: Object.assign({}, CAMS.tall), wide: Object.assign({}, CAMS.wide) };
 
     // ------------------------------------------------------------------ the tune
@@ -137,6 +147,7 @@
     function score(s) {
       lanes = [];
       wrap = (t) => t;
+      still = null;
       if (!s || !s.voices) return;
       rate = s.rate || 50;
       const gaps = [];
@@ -218,6 +229,16 @@
       gaps.sort((a, b) => a - b);
       const typical = gaps.length ? gaps[gaps.length >> 1] : 0.25;
       speed = clamp(0.3 / Math.max(typical, 0.02), 0.8, 2.6);
+      // a short sound of one note a voice, as most sound effects are: a camera that followed the
+      // ball would hold it in one place, with no next note for it to hop to, so the camera holds
+      // still over the whole sound and the ball is seen to travel along it
+      if (!lp && lanes.length && lanes.every((l) => l.notes.length === 1)) {
+        const a = Math.min(...lanes.map((l) => l.ts[0])), b = Math.max(...lanes.map((l) => l.lp ? l.lp.length / rate : l.ends[0]));
+        if (b - a <= STILL_MOST) {
+          speed = clamp(STILL_SPAN / Math.max(b - a, 0.1), 0.8, 2.6);
+          still = (a + b) / 2 - STILL_AT / speed;
+        }
+      }
       lanes.forEach((l, k) => { l.cx = ((lanes.length - 1) / 2 - k) * (LANE + GAP); });
       cam = null;
     }
@@ -474,7 +495,7 @@
       if (!resize()) return;
       const muted = (opts && opts.muted) || [];
       if (!cam) cam = camera();
-      const now = wrap(t || 0) / rate;
+      const now = wrap(t || 0) / rate, eye = still === null ? now : still;   // eye: where the camera looks
       const key = [W, H, lanes.length, ...lanes.map((l) => muted[l.x] ? 1 : 0)].join();
       if (key !== baseKey) { baseKey = key; g = bctx; sheet(muted); g = main; }
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -501,25 +522,25 @@
       // higher notes lie toward +x: up and to the left on a tall canvas, as on a page seen from
       // its left edge, and up (farther) on a wide one, as on a page seen from its foot
       const lxOf = (l) => (p) => l.cx + p * SPAN * LANE;
-      lanes.forEach((l) => { if (l.lp) line(l, now, back, ahead, muted[l.x] ? 0.3 : 1, lxOf(l)); });
+      lanes.forEach((l) => { if (l.lp) line(l, now, eye, back, ahead, muted[l.x] ? 0.3 : 1, lxOf(l)); });
 
       // everything that stands up, far to near, so that nearer things cover farther ones
       const items = [];
       lanes.forEach((l) => {
         const dim = muted[l.x] ? 0.3 : 1;
         const lx = lxOf(l);
-        const i0 = Math.max(0, before(l.ts, now - back / speed));
+        const i0 = Math.max(0, before(l.ts, eye - back / speed));
         for (let i = i0; i < l.ts.length; i++) {
-          const z = (l.ts[i] - now) * speed;
+          const z = (l.ts[i] - eye) * speed;
           if (z > ahead) break;
           items.push({ z, kind: 0, l, i, x: lx(l.ps[i]), dim });
         }
         const b = ball(l, now);
-        items.push({ z: (b.at - now) * speed, kind: 1, l, b, x: lx(b.lat), dim, lx });
+        items.push({ z: (b.at - eye) * speed, kind: 1, l, b, x: lx(b.lat), dim, lx });
       });
       items.sort((a, b) => b.z - a.z || a.kind - b.kind);
       for (const it of items) {
-        if (it.kind === 0) note(it, now); else drawBall(it, now);
+        if (it.kind === 0) note(it, now); else drawBall(it, now, eye);
       }
 
       // the glow: added as drawn, and again as the bloom
@@ -603,16 +624,16 @@
     // Ahead of the ball it is a groove in the sheet; behind, it is lit, brighter where the voice
     // was louder and where the ball has just passed. Drawn in bands of depth, each a stroke of
     // the width the camera sees there, and behind the ball by brightness too.
-    function line(l, now, back, ahead, dim, lx) {
+    function line(l, now, eye, back, ahead, dim, lx) {
       const { lp, lv, join } = l, C = l.color, kn = now * rate;
-      const k0 = Math.max(0, Math.floor((now - back / speed) * rate));
-      const k1 = Math.min(lp.length - 1, Math.ceil((now + ahead / speed) * rate));
+      const k0 = Math.max(0, Math.floor((eye - back / speed) * rate));
+      const k1 = Math.min(lp.length - 1, Math.ceil((eye + ahead / speed) * rate));
       const groups = new Map();
-      const pt = (k, v) => proj(cam, lx(v), 0, (k / rate - now) * speed);
+      const pt = (k, v) => proj(cam, lx(v), 0, (k / rate - eye) * speed);
       const add = (ka, va, kb, vb, k) => {
         const A = pt(ka, va), B = pt(kb, vb);
         if (!A || !B) return;
-        const band = Math.floor(((ka + kb) / 2 / rate - now) * speed);
+        const band = Math.floor(((ka + kb) / 2 / rate - eye) * speed);
         let key = band;
         if (kb <= kn + 1e-6) {                       // behind the ball: lit
           const age = now - kb / rate;
@@ -702,7 +723,7 @@
 
     // The ball: its light on the sheet, its reflection in it, the path it has just flown and the
     // ball itself, a glowing sphere.
-    function drawBall(it, now) {
+    function drawBall(it, now, eye) {
       const { l, b, x, z, dim, lx } = it, C = l.color;
       const y = b.y + BALL_R;
       const p = proj(cam, x, y, z);
@@ -745,7 +766,7 @@
       let last = null;
       for (let k = 0; k <= 14; k++) {
         const s = now - TRAIL * k / 14, bb = ball(l, s);
-        const pp = proj(cam, lx(bb.lat), bb.y + BALL_R, (bb.at - now) * speed);
+        const pp = proj(cam, lx(bb.lat), bb.y + BALL_R, (bb.at - eye) * speed);
         if (pp && last) {
           gg.strokeStyle = css(C.core, 0.55 * gl * (1 - k / 14));
           gg.lineWidth = Math.max(1, BALL_R * pp[3] * 0.5 * (1 - k / 16));
