@@ -11,6 +11,13 @@ lists what the documentation says with a status per row, coverage was
 51.2 % (5,088 of 9,933 tracked bytes, and 52.1 % of 11,467 after the fifth
 pass) and `symbols.json` and `listing.json` are committed for what the run decoded.
 
+On 18 December 2026 coverage reached 100 % (`For Silver`, below), and the
+tier stays Bronze for three reasons that a later pass has to settle: the
+media list, whose `.t64` the kit has no reader for; the listing sample that
+`60-verify` asks for, which no model has taken; and the model itself, which
+is recorded as `unknown`, so a maintainer has to sample the listing on a
+proven model before the game can be called Silver (`kit/CHECKING.md`).
+
 The hand-over was found after the Bronze commit and is part of the same
 run: `work/entry.vsf` is the game stopped before its first instruction,
 and `listing.json` was built again with it as `--entry` (`Open work`,
