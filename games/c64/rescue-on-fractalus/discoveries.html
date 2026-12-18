@@ -1,0 +1,73 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.rf-shot{display:block;width:100%;max-width:640px;image-rendering:pixelated;border-radius:4px}
+.rf-steps{margin:0;padding-left:1.3em}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Two secrets about the people behind the Commodore 64 version: the converter's name, hidden behind a word typed on the score screen, and an older score table with the makers' names, still in the game but never shown.</p>
+</header>
+<main class="wrap">
+
+<section id="author">
+  <p class="fig">01 · The converter's name</p>
+  <h2 class="t">Secret: typing AUTHOR on the score screen shows the converter's name</h2>
+  <p class="lede">The Commodore 64 version names nobody on screen. Typing one word on its score screen brings up the name of the programmer who converted it.</p>
+  <div class="plate"><img class="rf-shot" src="reference/author-easter-egg.png" alt="The score screen with JACK L. THORNTON at the bottom" width="384" height="272"><p class="cap">The score screen after AUTHOR is typed, in the emulator: the name appears on the bottom line.</p></div>
+  <ol class="rf-steps">
+    <li>Wait for the score screen. It comes up before the first game and after every game.</li>
+    <li>Type A, U, T, H, O, R. A wrong letter starts the word again.</li>
+  </ol>
+  <p>The score screen hands every key it has no other use for to <code>score_screen_key</code>, which compares it with the next letter of the word kept at <code>$CB43</code>. On the sixth right letter it copies <code data-nolink>JACK L. THORNTON</code> to the bottom line of the screen.</p>
+  <p>The secret word comes from the Atari original, where AUTHOR on the title shows the names of Fox, Carpenter, Kellner and Langston. The conversion kept the word and the trick and put its own programmer's name behind it. None of the sources on the <a href="index.html#makers">Overview</a> names him, so this line in the code is his only credit there.</p>
+</section>
+
+<section id="old-table">
+  <p class="fig">02 · The old score table</p>
+  <h2 class="t">Secret: an older high-score table with the makers' names is left in the game</h2>
+  <p class="lede">Beside the score screen's letters, in memory the game never shows, sits a finished high-score table and the routine that drew it.</p>
+  <div class="plate"><img class="rf-shot" src="reference/old-high-scores.png" alt="HIGHEST SCORING ACES, with eight names, levels and scores" width="384" height="272"><p class="cap">The table drawn by the game's own unused routine, in the emulator, after the table was copied to where the routine reads it.</p></div>
+  <p>The table, at <code>$DAE0</code>, is headed HIGHEST SCORING ACES, with columns for name, level and score. Its eight entries, best first, are JACK T at level 7 with 35,000, S HALES 17,000, D FOX 10,000, LOREN 2,037, DRAGON 1,138, PSL 525, GARY 421 and K ROSE 327. D FOX, LOREN, PSL and GARY fit David Fox, Loren Carpenter, Peter S. Langston and Gary Winnick of the <a href="index.html#makers">Lucasfilm team</a>, and JACK T fits the converter. The others are not named in any source here.</p>
+  <p>The routine that drew it, <code>old_score_screen</code>, clears the text screen, prints the two headings and copies the entries, each letter printed twice side by side as the score screen's wide letters are. The game copies it to <code>$ABE4</code> with the score screen's other routines, and there it stays, uncalled. It also reads its table from <code>$6900</code>, where the finished game keeps start-up code: by the time the game was finished, the table no longer sat where the routine looks for it. The released score screen shows the starting level, a ranking level, and the last and best scores instead.</p>
+  <p>Players cannot reach it in the game: the picture above needed the table copied by hand to <code>$6900</code> first.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
