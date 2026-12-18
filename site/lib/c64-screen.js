@@ -13,7 +13,8 @@
 //             filter the SID's filter as C64Sid.host takes it
 //   v.show(machine, { onFrame })  shows the machine from its next frame on, in place of any shown
 //             before. onFrame(machine, n) runs after each frame, n counting from 0, and returning true
-//             stops the run there, with that frame drawn
+//             stops the run there, with that frame drawn. Its first frame is drawn on a later
+//             animation frame, never at once, so a browser check waits for the canvas to change
 //   v.skip(n, until)  runs up to n frames at once, without sound, drawing the last: a page's button
 //             past a long wait. until(machine), when given, stops it at the first frame it is true
 //   v.stop()  stops; v.machine and v.frames are the machine and the frames it has run

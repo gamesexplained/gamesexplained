@@ -39,8 +39,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       });
       await until(async () => !(await page.locator('#bh-win-play').isDisabled()), 20000, 'the battle loads');
       assert(/last of the ten targets/.test(await stat()), `the still is the final battle, at width ${width}`);
-      const first = await look();
-      assert(first.sky > 0.2, `the battle's sky is drawn (${first.sky.toFixed(3)}), at width ${width}`);
+      // the still is drawn on a later animation frame, and only while the canvas is on the screen
+      await until(async () => (await look()).sky > 0.2, 4000, 'the battle\'s sky is drawn');
 
       await page.click('#bh-win-play');
       await until(async () => (await stat()).startsWith('The fortress blows apart'), 6000, 'the tenth hit blows the fortress apart');

@@ -37,7 +37,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       });
       await until(async () => !(await page.locator('#ak-end-play').isDisabled()), 20000, 'the ending loads');
       assert(/Doh/.test(await stat()), `the still shows Doh, at width ${width}`);
-      assert((await lit()) > 0.1, `Doh is drawn on the canvas, at width ${width}`);
+      // the still is drawn on a later animation frame, and only while the canvas is on the screen
+      await until(async () => (await lit()) > 0.1, 4000, 'Doh is drawn on the canvas');
       assert(await page.locator('#ak-end-fire').isDisabled(), 'no fire before the title picture');
 
       await page.click('#ak-end-play');
