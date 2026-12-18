@@ -1,5 +1,5 @@
 'use strict';
-// Opens Buggy Boy's How it works, Levels and Graphics tabs in Chromium, wide and narrow, brings each
+// Opens Buggy Boy's How it works, Music, Controls, Levels and Graphics tabs in Chromium, wide and narrow, brings each
 // widget into view and checks that it drew: every canvas has lit pixels, every table and player
 // holds rows or buttons, and no page throws. A page whose shared scripts fail to load shows only
 // its fallback line, and this check fails on it.
@@ -7,8 +7,10 @@ const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
 
 const PAGES = {
-  'how-it-works.html': ['#bb-tunes button', '#bb-sfx button', 'canvas#bb-frame', 'canvas#bb-bands', 'canvas#bb-obj',
+  'how-it-works.html': ['canvas#bb-frame', 'canvas#bb-bands', 'canvas#bb-road', 'canvas#bb-obj',
     '#bb-clock tr', 'canvas#bb-gears', '#bb-points tr', 'canvas#bb-goal'],
+  'music.html': ['#bb-tunes button', '#bb-sfx button'],
+  'controls.html': ['#bb-kb .k', '#bb-st-stages div', 'canvas#bb-st-rates'],
   'levels.html': ['canvas#bb-map', '#bb-legs tr'],
   'graphics.html': ['canvas#bb-grow', 'canvas#bb-buggy', 'canvas#bb-other', 'canvas#bb-sheet'],
 };
@@ -38,11 +40,13 @@ const PAGES = {
             assert.ok(lit > 0.002, `${file}: ${sel} is blank, at width ${width}`);
           }
         }
+        const text = await page.locator('main').textContent();
+        assert.ok(!/did not run|shared scripts/.test(text), `${file}: a widget fell back to its message, at width ${width}`);
         assert.deepStrictEqual(errors, [], `${file}: errors at width ${width}`);
         await page.close();
       }
     }
-    console.log('OK - every widget on How it works, Levels and Graphics draws, wide and narrow');
+    console.log('OK - every widget on How it works, Music, Controls, Levels and Graphics draws, wide and narrow');
   } finally {
     await stop();
   }

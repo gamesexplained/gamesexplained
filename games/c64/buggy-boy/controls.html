@@ -1,0 +1,140 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy Boy: controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bb-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.bb-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.bb-tbl th,.bb-tbl td{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.bb-bar{display:inline-block;height:10px;background:var(--accent);border-radius:2px;vertical-align:middle}
+canvas{image-rendering:pixelated;max-width:100%}
+.bb-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bb-shots img{width:100%;image-rendering:pixelated;border-radius:4px}@media(max-width:600px){.bb-shots{grid-template-columns:1fr 1fr}}
+.kb{display:flex;flex-direction:column;gap:5px;font-family:var(--fm);font-size:11px;overflow-x:auto;padding-bottom:4px}
+.kb .r{display:flex;gap:5px}
+.kb .k{flex:0 0 auto;min-width:30px;height:32px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;padding:0 5px;cursor:pointer;color:var(--ink-soft)}
+.kb .k.pause{background:#dbe7f7;border-color:var(--cyan);color:var(--ink)}
+.kb .k.quit{background:#f8dcd7;border-color:var(--coral);color:var(--ink)}
+.kb .k.none{background:#eee;border-style:dashed}
+.kb .k.sel{outline:2px solid var(--amber)}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 0}
+.st div{border:1px solid var(--line);border-radius:6px;padding:6px;text-align:center;font-family:var(--fm);font-size:13px;background:var(--surface-2)}
+.st div.on{background:var(--hl);border-color:var(--amber)}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Elite Systems</p>
+  <h1>Buggy Boy: controls</h1>
+  <p class="sub">A joystick in port 2 drives the buggy. Up and down set a speed that the buggy holds by itself, and the longer the stick is held to one side, the harder the buggy turns. On the keyboard, eight keys pause the race and eight end the game.</p>
+</header>
+<main class="wrap">
+
+<section id="stick">
+  <p class="fig">01 · The joystick</p>
+  <h2 class="t">Up and down set a speed to hold; fire changes gear once a press</h2>
+  <p class="lede">Only port 2 is read, through <code>$DC90</code>, a copy of the joystick register that the chip repeats every 16 bytes.</p>
+  <p>Up does not press an accelerator. It raises <code>target_speed</code>, the speed the speedometer moves to, and down lowers it. Let go and the target stays where it is, so the buggy keeps its speed with the stick at rest. In the emulator on 18 December 2026, with the stick let go at 77 km/h the buggy was still at 77 three seconds later. With up held, the target rises a step each time the engine steps the speed, and <a href="how-it-works.html#gears">the gears</a> decide how often that is. Down brakes hard: one second of it took the buggy from 127 km/h to 78.</p>
+  <p>Fire changes gear, between LO and HI, and the lever on the panel moves. <code>change_gear</code> acts only on a new press: <code>fire_held_gear</code> stays set while the button is held, so holding fire changes gear once. Before a race, up and down choose the course and fire starts it.</p>
+</section>
+
+<section id="steering">
+  <p class="fig">02 · Steering</p>
+  <h2 class="t">Holding the stick to one side turns gently, then normally, then sharply</h2>
+  <div class="plate"><div class="bb-row" style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start"><div style="flex:1 1 280px"><label>Speed <input id="bb-st-speed" type="range" min="0" max="226" step="1" value="160"> <span id="bb-st-kmh"></span></label><br><label>Frames held left <input id="bb-st-held" type="range" min="0" max="66" value="12"> <span id="bb-st-n"></span></label><br><label><input type="checkbox" id="bb-st-bridge"> On the double bridge</label><div class="st" id="bb-st-stages"></div><p id="bb-st-note" class="out"></p></div><canvas id="bb-st-rates" width="340" height="170" style="flex:0 1 340px"></canvas></div><p class="cap">From the game's tables in the listing: the speed on the speedometer becomes the road speed through <code>speed_to_road_speed</code>, and <code>steer_from_stick</code> reads the turn rate for that road speed from <code>turn_rates</code>. The chart shows the three rates at every speed; the line marks the one chosen. The turn sharpens one step every <code>buggy_anim_rate</code> frames, worked out from the speed as <code>speed_and_gears</code> does, and counted here from the moment the stick is pushed.</p></div>
+  <p>The stick does not turn the buggy straight away. <code>steer_buggy</code> keeps a direction, <code>stick_direction</code>, from 0 for sharp left to 12 for sharp right, with 6 for straight on. Every few frames it moves the direction one step towards the stick: two steps to a gentle turn, four to a normal one, six to a sharp one. How many frames is <code>buggy_anim_rate</code>, which the engine sets from the speed, the road speed (0 to 32) taken from 32, divided by four, plus three. So at full speed the turn tightens every 3 frames and a sharp turn comes in a third of a second; near a standstill it takes 11 frames a step, over a second in all. Let go and it steps back to straight on the same way. The buggy's sprite leans with it, from shapes picked by the direction.</p>
+  <p>Each pass of the race, <code>steer_from_stick</code> turns the direction and the speed into a turn rate, and <code>turn_road_left</code> or <code>turn_road_right</code> changes the slopes of the road's four lines by that much (<a href="how-it-works.html#road">how the road turns</a>). The rate grows with speed, from 1, 2 or 3 at a crawl to 4, 8 or 12 at full speed, and the road turns only while the buggy moves. On the double bridge the speed used is capped, so the buggy turns no faster than at about four fifths of full speed. There is no steering in the air after a log, and none during a crash.</p>
+</section>
+
+<section id="keyboard">
+  <p class="fig">03 · The keyboard</p>
+  <h2 class="t">Eight keys pause the race and eight end the game, because the game reads them a line at a time</h2>
+  <div class="plate"><div class="kb" id="bb-kb"></div><p class="cap"><span class="key" style="background:#dbe7f7;border:1px solid var(--cyan)"></span>pauses <span class="key" style="background:#f8dcd7;border:1px solid var(--coral)"></span>ends the game <span class="key" style="background:#eee;border:1px dashed var(--line)"></span>does nothing. The keyboard is a grid of eight rows by eight lines; the game selects every row at once and reads which of the eight lines, PB0 to PB7, is low, so every key on one line does the same thing.</p><p id="bb-kb-note" class="out">Choose a key.</p></div>
+  <p>Once a frame, <code>irq_top_of_frame</code> selects every row of the keyboard and reads the result into <code>keyboard_column_read</code>. A key on line PB7 pauses: RUN/STOP, but also /, the comma, N, V, X, the left SHIFT key and cursor down. A second press after a release starts the race again, with the speed it had (<code>speed_before_pause</code>). A key on line PB1 ends the game: RETURN, W, R, Y, I, P, * and the left arrow. RESTORE is not on the grid; it makes an interrupt of its own, which the game points at a routine that returns at once (<a href="discoveries.html#pause">Discoveries</a>).</p>
+</section>
+
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  // 03 the keyboard: the C64's keys in their places, coloured by the output line the game reads
+  const PB7 = ['RUN/STOP', '/', ',', 'N', 'V', 'X', 'SHIFT', 'CRSR ↓', 'SHIFT LOCK'], PB1 = ['RETURN', 'W', 'R', 'Y', 'I', 'P', '*', '←'];
+  const ROWS = [['←', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '+', '-', '£', 'HOME', 'DEL', '', 'F1'],
+    ['CTRL', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '@', '*', '↑', 'RESTORE', '', 'F3'],
+    ['RUN/STOP', 'SHIFT LOCK', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', ';', '=', 'RETURN', '', 'F5'],
+    ['C=', 'SHIFT', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'R SHIFT', 'CRSR ↓', 'CRSR →', '', 'F7'],
+    ['SPACE']];
+  const kb = $('bb-kb'), note = $('bb-kb-note');
+  ROWS.forEach((row) => { const r = document.createElement('div'); r.className = 'r';
+    row.forEach((k) => { const d = document.createElement('div');
+      if (!k) { d.style.width = '14px'; r.appendChild(d); return; }
+      d.className = 'k' + (PB7.includes(k) ? ' pause' : PB1.includes(k) ? ' quit' : k === 'RESTORE' ? ' none' : '');
+      d.textContent = k; if (k === 'SPACE') d.style.minWidth = '260px';
+      d.onclick = () => { kb.querySelectorAll('.sel').forEach((e) => e.classList.remove('sel')); d.classList.add('sel');
+        note.textContent = k === 'SHIFT LOCK' ? 'SHIFT LOCK holds down the left SHIFT key, which is on line PB7: it pauses the race.' : PB7.includes(k) ? k + ' is on line PB7: it pauses the race, and a second press resumes it.'
+          : PB1.includes(k) ? k + ' is on line PB1: it ends the game.'
+          : k === 'RESTORE' ? 'RESTORE is not on the grid. Its interrupt goes to nmi_ignore, which returns at once.'
+          : k + ' is on another line; in a race the game ignores it.'; };
+      r.appendChild(d); });
+    kb.appendChild(r); });
+  // 02 steering
+  const out = $('bb-st-note');
+  if (typeof C64 === 'undefined') { out.textContent = 'This widget runs on the site\'s shared scripts; it works in the built site.'; return; }
+  C64.load('listing.json').then((L) => {
+    const R = L.ram, cv = $('bb-st-rates'), ctx = cv.getContext('2d');
+    const names = ['straight on', 'gentle', 'normal', 'sharp'];
+    $('bb-st-stages').innerHTML = names.map((n) => '<div>' + n + '</div>').join('');
+    const idx = (kmh, bridge) => { let rs = R[0x91B9 + (kmh >> 3)]; if (kmh && kmh < 8) rs = 1; let x = (rs >> 1) * 4; if (x < 4) x = 4; if (bridge && x >= 0x34) x = 0x34; return { rs, x }; };
+    function draw() {
+      const kmh = +$('bb-st-speed').value, held = +$('bb-st-held').value, bridge = $('bb-st-bridge').checked;
+      $('bb-st-kmh').textContent = kmh + ' km/h'; $('bb-st-n').textContent = held;
+      const { rs, x } = idx(kmh, bridge), every = ((32 - rs) >> 2) + 3, steps = Math.min(6, Math.floor(held / every)), stage = steps >> 1;
+      [...$('bb-st-stages').children].forEach((d, i) => d.classList.toggle('on', i === stage));
+      const rate = stage ? R[0x90B0 + x + stage - 1] : 0;
+      out.textContent = 'One step every ' + every + ' frames. Direction ' + (6 - steps) + ' (6 is straight on): ' + names[stage] + '. Road speed ' + rs + ', so the turn rate is ' + (rs ? rate : 0) + (rs ? ': each pass every road line\'s slope changes by ' + rate + '.' : ': the buggy is not moving, so the road does not turn.');
+      ctx.clearRect(0, 0, 340, 170); ctx.font = '11px monospace'; ctx.fillStyle = '#80838a';
+      ctx.fillText('turn rate', 4, 12); ctx.fillText('12', 4, 34); ctx.fillText('0', 8, 152); ctx.fillText('km/h →', 290, 166);
+      const cols = ['#4a5bd6', '#2a8a4a', '#c25a00'];
+      for (let k = 0; k < 3; k++) { ctx.strokeStyle = cols[k]; ctx.beginPath();
+        for (let v = 0; v <= 226; v++) { const p = idx(v, bridge), r = p.rs ? R[0x90B0 + p.x + k] : 0, X = 20 + v * 1.4, Y = 150 - r * 10; v ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+        ctx.stroke(); ctx.fillStyle = cols[k]; ctx.fillText(names[k + 1], 110 + k * 62, 12); }
+      ctx.strokeStyle = '#2f3136'; ctx.beginPath(); ctx.moveTo(20 + kmh * 1.4, 18); ctx.lineTo(20 + kmh * 1.4, 152); ctx.stroke();
+    }
+    ['bb-st-speed', 'bb-st-held', 'bb-st-bridge'].forEach((id) => $(id).addEventListener('input', draw)); draw();
+  });
+})();
+</script>

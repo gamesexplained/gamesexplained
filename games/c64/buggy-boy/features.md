@@ -38,7 +38,7 @@ says only "© Taito Corporation 1987, developed by Tatsumi".
 | A second buggy, driven by the game, gets in the way | open | object type $1B is a red sprite whose 23 frames (`$A500`, `$A800`) look like a buggy and its driver; how it moves is not traced and it has not been seen live |
 | Logs and stumps throw the buggy into the air; it cannot be steered in the air; points for air time (arcade) | traced | `jump_sequence` (`$995F`); steering is skipped while `$02CD` is set; air-time points not found |
 | Small stones tip the buggy onto two wheels for a while; points for it (arcade) | traced | the two-wheel shapes at `$4100`-`$42FF`; points for it not found |
-| Tunnels, bridges, banked bends, water on some legs | traced | object types for water, bridges and tunnels; banked bends not found |
+| Tunnels, bridges, banked bends, water on some legs | live | tunnels are types $13/$25 then $14 (`$8003`, `$8852`), on every course but North's legs 1, 2 and 4; water with one bridge ($15) or two ($28/$29); seen in the emulator 18 December 2026. Banked bends not found: a bend moves only the road's far end (`$9288`) |
 | Any impact stops the buggy (FRGCB) | traced | `crash_sequence` (`$9806`), 96 frames |
 | Left and right steer; up accelerates | live | up held from the start line, in HI: 51 km/h after 4 s, 135 km/h after 8 s, 17 December 2026 |
 | Down slows; fire changes gear between LO and HI | traced | gear flag and the two lever drawings; LO tops out at 165 km/h, HI at 226 (`$B4A2`) |

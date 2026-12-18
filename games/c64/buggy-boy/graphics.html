@@ -54,8 +54,8 @@ canvas{image-rendering:pixelated;max-width:100%}
 <section id="buggy">
   <p class="fig">02 · The buggy</p>
   <h2 class="t">The buggy is two sprites that jiggle between two pairs of shapes</h2>
-  <div class="plate"><canvas id="bb-buggy" width="640" height="130"></canvas><p class="cap">Left: the buggy going straight on, alternating its two pairs of shapes from <code>buggy_shapes_bump</code> and <code>buggy_shapes_level</code> as <code>steer_buggy</code> does, faster the faster it goes. Right: the four pairs of a crash, <code>crash_shapes_1</code> to <code>crash_shapes_4</code>, which <code>crash_sequence</code> copies over shapes 0 and 1 in turn.</p></div>
-  <p>The buggy sits in the middle of the screen and the road swings round it. It is two multicolour sprites side by side, each 12 pixels wide. For a crash, a ride up the side of the road or a fall off a bridge the game does not point the sprites at other shapes: it copies new bytes over shapes 0 and 1 from its stores at <code>$9200</code> and <code>$A000</code>-<code>$A4FF</code>. On two wheels it switches a few bytes of the tyres between two values each time the wheels turn (<code>spin_wheels_left</code>).</p>
+  <div class="plate"><canvas id="bb-buggy" width="640" height="200"></canvas><p class="cap">Left: the buggy going straight on, alternating its two pairs of shapes from <code>buggy_shapes_bump</code> and <code>buggy_shapes_level</code> as <code>steer_buggy</code> does, faster the faster it goes. Right: the four pairs of a crash, <code>crash_shapes_1</code> to <code>crash_shapes_4</code>, which <code>crash_sequence</code> copies over shapes 0 and 1 in turn, placed as it places them: the second sprite 16 lines above the first and 2 pixels to the right for pairs 1 and 4, and 21 lines above, a whole sprite's height, for pairs 2 and 3.</p></div>
+  <p>The buggy sits in the middle of the screen and the road swings round it. It is two multicolour sprites side by side, each 12 pixels wide. For a crash the buggy flips onto its end, and <code>crash_sequence</code> stands the two sprites one above the other. For a crash, a ride up the side of the road or a fall off a bridge the game does not point the sprites at other shapes: it copies new bytes over shapes 0 and 1 from its stores at <code>$9200</code> and <code>$A000</code>-<code>$A4FF</code>. On two wheels it switches a few bytes of the tyres between two values each time the wheels turn (<code>spin_wheels_left</code>).</p>
 </section>
 <section id="vehicle">
   <p class="fig">03 · Another vehicle</p>
@@ -103,10 +103,11 @@ canvas{image-rendering:pixelated;max-width:100%}
           spr(g, n, x + (big ? 40 : 64), y + (big ? 20 : 62), 2, col, big ? 2 : 1, big ? 2 : 1); g.fillStyle = '#fff'; g.fillText(name, x, y + 150); });
       }
       if (t % 6 === 0) {
-        bg.fillStyle = PAL[12]; bg.fillRect(0, 0, 640, 130);
-        const a = Math.floor(t / 6) % 2; spr(bg, a ? bumpL : levL, 60, 30, 3, 2); spr(bg, a ? bumpR : levR, 132, 30, 3, 2);
-        const c = Math.floor(t / 30) % 4, base = 0xA000 + c * 128; spr(bg, 0, 360, 30, 3, 2, 1, 1, base); spr(bg, 1, 432, 30, 3, 2, 1, 1, base);
-        bg.fillStyle = '#fff'; bg.font = '13px Lato, sans-serif'; bg.fillText('straight on', 60, 120); bg.fillText('crash, pair ' + (c + 1), 360, 120);
+        bg.fillStyle = PAL[12]; bg.fillRect(0, 0, 640, 200);
+        const a = Math.floor(t / 6) % 2; spr(bg, a ? bumpL : levL, 60, 100, 3, 2); spr(bg, a ? bumpR : levR, 132, 100, 3, 2);
+        const c = Math.floor(t / 30) % 4, base = 0xA000 + c * 128, dx = c === 1 || c === 2 ? 0 : 2, dy = c === 1 || c === 2 ? 21 : 16;
+        spr(bg, 0, 400, 100, 3, 2, 1, 1, base); spr(bg, 1, 400 + dx * 3, 100 - dy * 3, 3, 2, 1, 1, base);
+        bg.fillStyle = '#fff'; bg.font = '13px Lato, sans-serif'; bg.fillText('straight on', 60, 190); bg.fillText('crash, pair ' + (c + 1), 400, 190);
       }
       requestAnimationFrame(tick);
     }

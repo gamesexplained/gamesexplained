@@ -24,12 +24,12 @@ stored. A stray text after the course tables, `N0:BUGGFSPHASE3` at
 | Course map drawing, course names | `$25C0`-`$2676` |
 | Race set-up and main loop | `$2700`-`$2896` |
 | Road drawing into the bitmap | `$289C`-`$3502`; geometry `$3508` |
-| Steering, tunnels, walls | `$3628`-`$3F71`; road line tables `$3E00`-`$3F1F` |
+| Steering, bends, ramps, walls | `$3628`-`$3F71`; road line tables `$3E00`-`$3F1F` |
 | Sprite shapes (bank `$4000`) | `$4000`-`$43FF` (shapes 0-`$0F`), `$4800`-`$67FF` (`$20`-`$9F`), `$7000`-`$73FF` (`$C0`-`$CF`), `$7FC0` (`$FF`) |
 | Text screen | `$4400`-`$47E7`, sprite pointers `$47F8` |
 | Character set | `$6800`-`$6FFF`, inside the bitmap's unused rows |
 | Bitmap shown as the road | `$7400`-`$7F3F` (rows 16-24 of the bitmap at `$6000`) |
-| Hills and crests | `$8003`-`$8FFF` |
+| Tunnels: entrance, exit and their tables | `$8003`-`$8FFF` |
 | Tables, timing, flags, score, clock, map marker | `$9000`-`$9D31` |
 | Graphics stores (crash, riding up, course swaps) | `$A000`-`$AFFF` |
 | Buggy, engine, end of game, high scores | `$B000`-`$C7FF` |
@@ -76,6 +76,23 @@ release resumes.
   from straight lines in perspective (`compute_road_lines`, `$3508`)
   plus a per-row bend offset (`$0490`). Only the edges are drawn; each
   pass rubs out last pass's strips first.
+- A bend is a record of the leg's bend stream (two distance bytes and a
+  signed size in steps); `apply_bend` (`$3929`) makes one step a pass
+  through `bend_rows_right`/`bend_rows_left` (`$9288`/`$92B7`), which add
+  to each row's offset less the nearer the row: run on the site's 6502
+  from `race_start`, eight steps one way moved the far row 42 pairs of
+  pixels, the middle row (36) 3 and the bottom row 0; six the other way,
+  36, 3 and 0. Offroad's eleven bends sum to 0 and stay within 9 steps
+  either way. Nothing reads `bend_rate` (`$02B5`); the bend is read only
+  by `compute_road_lines`, the hills' scroll (`$B62E`) and type $1B's
+  update (`$BA41`).
+- Steering (`turn_road_left`/`turn_road_right`, `$36F4`/`$3808`) changes
+  only the four lines' slopes by the turn rate, so the far row stays and
+  the near rows swing; three steps at the race's turn rate of 8 took the
+  heading `$02B4` from 128 to 152.
+- `race_start` (`$2700`), run from the listing's bytes on the site's
+  6502 until its loop at `$2861`, gives the same four line tables and the
+  same bitmap `$7400`-`$7F3F` as `work/play-offroad.vsf` (0 bytes differ).
 - The rushing kerb stripes are not drawn: the kerbs are in the
   bitmap's background colour, 13 raster splits change that colour
   between the course's two kerb colours (`irq_ground_stripes`, `$10E3`;
@@ -83,13 +100,31 @@ release resumes.
   white), and the set of lines moves through five sets
   (`band_line_sets`, `$ECC9`). The grass is its own colour (`$F019`) and
   does not change. Each colour swap also adds ten points (`$119C`).
+- In a crash the buggy's two sprites stand one above the other
+  (`crash_sequence`, `$9806`): pairs 1 and 4 put the second sprite 16
+  lines above the first and 2 pixels right, pairs 2 and 3 21 lines above
+  at the same X (`$98CF`, `$98F7`, `$9929`); read from VICE's sprite
+  registers in a crash on Offroad, 18 December 2026, counts 2 to 96.
 - Every object on the road is a sprite; it grows by stepping through
   larger shapes as it nears (`$1905` and the other update routines), and
   the perspective table (`$913C`) gives its line. The upper part of the
   screen reuses sprites for the start banner and the overhead beam.
-- Hills raise or lower the horizon by recolouring cells of the screen
-  (which above the bitmap are characters, and in the bitmap are colour
-  cells) (`$8003`, `$8852`).
+- A tunnel is object type $13 (or $25) and then type $14. The entrance
+  (`draw_tunnel_entrance`, `$8003`) recolours the screen's cells from the
+  bottom up in ten stages (above the bitmap characters, in the bitmap its
+  colour cells), leaving road cells alone; when complete it sets
+  `sky_colour` (`$02B8`) to 0, so the panel goes black, unless
+  `tunnel_lit` (`$033D`, type $25) is set. The exit (`draw_tunnel_exit`,
+  `$8852`) puts the saved sky rows and the ground back and restores the
+  sky colour. Seen live on Offroad leg 1 (record 39, types $13 then $14)
+  and North leg 3 (type $25), 18 December 2026; frames in `reference/`.
+- Types $28/$29 are a double bridge: water drawn into the road rows from
+  the horizon down with a bridge on each side; a buggy in the middle lane
+  splashed (North leg 1, 18 December 2026). Type $17 is a big wall over
+  one side of the road (Offroad leg 1). Type $16 drives the ramp at
+  `$395A` (`ramp_stage` 0 to 9 seen on East leg 1). No object type draws
+  a hill.
+- Tunnels by leg: every course, except North's legs 1, 2 and 4.
 - Each course swaps two or three pages of sprite graphics into place
   (`swap_course_graphics`, `$F6B1`), so its trees and bushes differ.
 
@@ -101,7 +136,7 @@ release resumes.
   (`$9F8C`, `$9FBE`); Offroad's five legs use one bend stream.
 - 43 object types (`$16E1`): trees, bushes, boulders, logs, walls,
   stones, posts, barrels, a football, five coloured flags, four gates
-  (500, 250, 100, TIME), water, bridges, tunnels, hills, ramps, walls and
+  (500, 250, 100, TIME), water, bridges, tunnels, ramps, walls and
   logs across the road, a beam overhead.
 - Gates add 500, 250 or 100 points when driven between their posts; a
   TIME gate adds to `$9BC1`, shown as a flag in the panel. Flags add 30
