@@ -71,3 +71,27 @@ session's comments if the project is lost.
 - The reader (claude-opus-5-5) wrote `work/reports/reader-review.md`;
   how each finding was settled is in `reader-review-settled.md` beside
   it. Drawings it asked for that were left are listed in `TODO.md`.
+- Follow-up, 18 December 2026, on the contributor's question how the road
+  bends and the tunnels work. Running `bend_rows_right` in a model showed
+  the step shrinks down the road (6 pairs of pixels on the far row, 0 on
+  the bottom one); the comment had said the opposite. Running
+  `race_start` from the listing's bytes on the site's 6502 gave the play
+  snapshot's line tables and bitmap byte for byte, so the How it works
+  widget runs the game's own bend, steering and road routines.
+- Watching each "tunnel" type live overturned the labels. Types $28/$29,
+  named tunnel and dark tunnel, drew water with two bridges (North leg 1:
+  the buggy splashed between them). Type $17 was a big wall on one side.
+  The tunnel was the code named for hills: type $13 ("hill rising") drew
+  a wall with a black mouth over the horizon, type $14 ("crest") the dark
+  inside and the window of daylight (Offroad leg 1, record 39); type $25
+  is the same with the sky left lit (North leg 3). The routine named
+  `draw_tunnel_or_bridge` is stepped by the ramp, type $16 (East leg 1).
+  The C64-Wiki's lap notes matched every placement. 66 labels and 96
+  comments were renamed (`work/ann/fix7.txt`); the Levels names, the
+  Overview's "hills on Offroad" and `facts.md` were corrected.
+- `steer_from_stick`'s "slower in a tunnel" was the double bridge's row;
+  the turn rate and `buggy_anim_rate` (from the speed, (32 - road speed)
+  / 4 + 3 frames a step) went on a new Controls tab. The stick left alone
+  holds the speed (77 km/h for three seconds, live). The tunes and
+  effects moved to a Music tab at the contributor's request, with
+  redirects from the old sections.

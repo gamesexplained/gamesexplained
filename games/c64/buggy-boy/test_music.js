@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's music and effect players against the game's own code. The page's
+// Hold the Music page's music and effect players against the game's own code. The page's
 // bb-music block (createDriver) runs the driver over the bytes in BB_DRIVER_RANGES only. Here the same
 // calls run on the kit's simulator over the whole listing: sound_reset ($C800), then play_tune ($C803)
 // with the tune, or play_effect ($C806) with the effect; then update_tune ($C812) or update_effect
@@ -12,7 +12,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
-const { createDriver, BB_TUNES, BB_SFX, BB_DRIVER_RANGES } = g.run('how-it-works.html', 'bb-music', 'createDriver', 'BB_TUNES', 'BB_SFX', 'BB_DRIVER_RANGES');
+const { createDriver, BB_TUNES, BB_SFX, BB_DRIVER_RANGES } = g.run('music.html', 'bb-music', 'createDriver', 'BB_TUNES', 'BB_SFX', 'BB_DRIVER_RANGES');
 const L = g.listing();
 const isolated = require('vm').runInNewContext('(' + createDriver + ')', {});
 const N = 3000;

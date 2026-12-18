@@ -48,3 +48,16 @@ unpacked into `tools/vice-libs` as `kit/c64/INSTALL.md` describes.
 regenerator2000 0.9.20 built with cargo into `tools/cargo`. Playwright's
 client was installed globally in the container; `kit/scripts/chromium.js`
 exports `playwright` as a function, which a one-off script has to call.
+
+## Follow-up run, 18 December 2026
+
+- `70-minisite`: "Every claim shows its evidence: the table, the bytes, the register, the screenshot from `reference/`": I went to the emulator for the tunnel screenshots and found that the routines the listing called tunnels drew water, and those it called hills drew the tunnel.
+- `75-review` had passed the old labels: a reader checks the pages against the notes, and the notes carried the same wrong names.
+
+Kit changes: none. Candidate for a lesson: a structure the game draws
+into the screen (water, a wall, a tunnel) was named from its code alone,
+and the sample in `60-verify` checked comments against code, which agreed
+with itself. Watching each object type that has no sprite once in the
+emulator, and naming it from what it draws, would have caught all of
+them at once.
+
