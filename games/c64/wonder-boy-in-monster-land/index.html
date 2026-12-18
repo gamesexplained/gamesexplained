@@ -36,6 +36,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 
 .wb-controls{display:flex;gap:1rem;flex-wrap:wrap}.wb-controls label{display:grid;gap:.3rem;font-weight:700}.wb-controls input{padding:.45rem}.wb-result{font-weight:700;font-size:1.2rem;color:#225f3d}.wb-map-preview{display:flex;align-items:flex-start;gap:1.5rem;flex-wrap:wrap}.wb-map-preview img{max-width:100%;width:384px;image-rendering:pixelated}.wb-map-preview>div{flex:1;min-width:240px}.wb-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.wb-pair figure{margin:0}.wb-pair img,.wb-shots img{width:100%;image-rendering:pixelated;border-radius:4px}.wb-pair figcaption{font-size:14px;color:var(--ink-mute);margin-top:.3rem}.wb-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}.wb-shots figure{margin:0}.wb-shots figcaption{font-size:13px;color:var(--ink-soft);line-height:1.35;margin-top:.2rem}table.wb{border-collapse:collapse;width:100%;font-size:15px}table.wb th,table.wb td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--line-soft);vertical-align:top}table.wb th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute)}.wb-quote{font-family:var(--fm);font-size:14px}.wb-bars{display:flex;align-items:flex-end;gap:4px;margin-top:14px;min-height:56px;flex-wrap:wrap}.wb-bars-label{width:5.5rem;font-weight:700;font-size:14px;align-self:center}.wb-bar{width:22px;background:var(--line);border-radius:3px 3px 0 0;position:relative;display:flex;justify-content:center}.wb-bar b{position:absolute;top:-1.2rem;font-size:12px;color:var(--ink-soft)}.wb-bar.up{background:#c0392b}.wb-bar.down{background:#2f6f9f}
+.wb-end-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.wb-end-note{font-size:14px;color:var(--ink-soft);font-family:var(--fm);margin:10px 0 0}
 </style>
 
 <!-- tabs -->
@@ -159,6 +160,20 @@ tier.addEventListener('change',show);show()})();
   <h2 class="t">One map byte becomes four characters</h2>
   <div class="plate wb-map-preview"><img src="reference/round1.png" alt="The opening landscape and status panel"><div><p>A map byte selects a top-left, top-right, bottom-left and bottom-right character. The game writes those four characters into a two-by-two block and looks up a colour for each one. A map of 96 bytes across and 15 down fills the whole of round 1.</p><p><a href="levels.html">Explore the maps →</a></p><p class="cap">The drawing loop is at <a href="source-resident.html#6D41"><code>$6D41–$6D63</code></a>; in load 2 the four character tables begin at <a href="source-stage-02.html#81CF"><code>$81CF</code></a>.</p></div></div>
 </section>
+<section id="ending">
+  <p class="fig">07 · The ending</p>
+  <h2 class="t">A flying saucer rises over the castle when the Meka Dragon falls</h2>
+  <p class="lede">The dragon waits behind a door in the last of the 31 loads. Beaten once, it turns into the Meka Dragon. Beaten again, it gives way to a picture of a castle on a green hill under a blue sky, where a small flying saucer rises from the grass and climbs out of sight. Then come the congratulations, 30,000 points, and 1,000 more for every gold coin the hero still carries.</p>
+  <div class="plate" id="wb-end">
+    <div class="wb-end-row"><button type="button" id="wb-end-play" disabled>▶ Play the ending</button><button type="button" data-sound aria-pressed="true">🔊 Sound</button><button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button></div>
+    <canvas id="wb-end-cv" width="320" height="219" style="width:100%;max-width:640px;height:auto;display:block;background:#000;image-rendering:pixelated" aria-label="The ending, played by the game's own code: the dragon turns into the Meka Dragon, the Meka Dragon is beaten, and a flying saucer rises over a castle on a green hill"></canvas>
+    <p id="wb-end-stat" class="wb-end-note">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the page. To reach the end quickly, the page starts a new game and sends it straight to the last load, as the game does when the hero leaves load 30. It walks the hero to the left end of the castle and presses Space at the door. In the fight it empties the dragon's strength twice, so that no sword is needed, and it gives the hero 100 gold coins, so that the count at the end can be seen. It also presses fire to close the two messages and to leave the last screen.</p>
+  </div>
+  <p>The door is a spot on load 31's map, at column 6 of row 10. Pressing Space there runs the load's one special object: it shows “THE DRAGON!!!” and puts the dragon in the room, with a strength of 125 (<a href="source-stage-31.html#91C2"><code>$91C2</code></a>). Each blow of the hero's sword takes some of it away. When a blow leaves none, the game looks at which form it has hit (<a href="source-stage-31.html#type2e_contact_other_state" title="$96FA"><code>type2e_contact_other_state</code></a>). The green dragon changes into the grey Meka Dragon, with the message “The Dragon appears!!” and its strength back at 125. In both forms it walks and leaps about the room and throws up to five fireballs at a time, each aimed at the hero. One item changes the fight: with the right value in the hero's item flags, his first blow shows “The Ruby starts to glow..” and halves the dragon's strength.</p>
+  <p>When the Meka Dragon's strength runs out, it lasts 50 more passes of the game's loop, about three seconds. Then <a href="source-stage-31.html#type2e_state5_setup" title="$98CE"><code>type2e_state5_setup</code></a> adds 30,000 to the score, clears the sprites and the message box, and draws the castle picture. It sets two sprites one on top of the other near the foot of the picture: a light grey outline and an orange body with two lights underneath, which together make the saucer. Once a frame it moves them left and up. The step to the left starts at 8 pixels and shrinks to nothing, and the step up grows from nothing to 2, so the saucer swings away from the castle and then climbs straight up. After 62 frames it has reached the top of the picture (<a href="source-stage-31.html#type2e_state5_raster_motion" title="$9934"><code>type2e_state5_raster_motion</code></a>).</p>
+  <p>The two messages, “Congratulations!!! By killing the Meka Dragon, you” and “have saved Wonderland from destruction.”, each wait for fire. Then the game turns the hero's gold into points: it takes one coin, adds 1,000 to the score and redraws the status panel, about three frames for each coin, until the purse is empty (<a href="source-stage-31.html#type2e_state5_finish_loop" title="$9987"><code>type2e_state5_finish_loop</code></a>). A last press of fire goes back to the title screen.</p>
+</section>
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -205,4 +220,127 @@ function createSoundDriver(data) {
 }
 /* SOUND_DRIVER_END */
 (()=>{const data=JSON.parse(document.getElementById('wb-sound-data').textContent);if(!window.C64Sid){document.getElementById('wb-sid').textContent='The sound player is unavailable.';return;}C64Sid.mount(document.getElementById('wb-sid'),{driver:createSoundDriver,data,tunes:data.buttons.map(b=>b.name),loops:data.buttons.map(b=>data.tracks[b.track].loop),bounce:false});})();
+</script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script id="wb-end-widget">
+/* wb-end: the Meka Dragon and the ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('wb-end'), cv = document.getElementById('wb-end-cv');
+  const play = document.getElementById('wb-end-play'), stat = document.getElementById('wb-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen || !globalThis.C64) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // the two loads the run needs, by the number the game passes to its loader, and the addresses each fills
+  const RANGES = { 1: [[0x7EDF, 0xBE6B], [0xEB40, 0xFABF]], 31: [[0x7EDF, 0xA31E], [0xEB40, 0xFB3F]] };
+  let loads = null, saved = null, v = null, step = 0, at = 0, said = 0, pending = false;
+  // read_transition_serial_data ($7AFF) reads a load from the disk drive; here the load's bytes come
+  // from its listing, and the game carries on at $7B07 with carry set, as after a good read
+  function loader(m) {
+    m.hooks[0x7AFF] = (c) => {
+      const k = m.ram[0x2A91], P = loads[k];
+      for (const [a, e] of RANGES[k]) for (let x = a; x <= e; x++) if (P.has[x]) m.ram[x] = P.ram[x];
+      c.c = 1; c.pc = 0x7B07; return false;
+    };
+  }
+  // a new game sent straight to load 31, as advance_stage_counter ($0732) does when the hero leaves
+  // load 30; the hero walked to the left end of the castle and back to the door at column 6, and
+  // Space pressed there (the game reads Space at $3C8F through the line that port 1's fire button
+  // also pulls low); saved a second after "THE DRAGON!!!"
+  function atTheDoor(ram) {
+    // the listing has no byte for the opcode of three LDA # instructions in the title's raster
+    // interrupt, at $3BCC, $3C05 and $3C27; without them the interrupt runs into a BRK
+    for (const a of [0x3BCC, 0x3C05, 0x3C27]) ram[a] = 0xA9;
+    const m = new C64Machine.Machine({ ram, pc: 0x0203, port: { dir: 0x2F, data: 0x35 }, cia: true });
+    m.cpu.sp = 0xFF; loader(m);
+    let phase = 0, last = -1, same = 0, mark = 0, f = 0;
+    m.hooks[0x03F1] = (c) => {                                        // main_update_loop
+      if (phase === 0) { phase = 1; m.ram[0x073E] = 30; c.pc = 0x0732; }
+      else if (phase === 1 && m.ram[0x2A91] === 31) phase = 2;
+      return false;
+    };
+    m.hooks[0x77E0] = (c) => { if (c.x === 0x01 && c.y === 0x92) { phase = 5; mark = f; } return false; };   // "THE DRAGON!!!"
+    for (; f < 4000; f++) {
+      let j = 0x1F, j1 = 0x1F;
+      if (phase === 0) j = f % 100 > 80 ? 0x0F : 0x1F;                // fire on the title screen
+      else if (phase === 2) {                                         // left, until the hero stops
+        j = 0x1B; const col = m.ram[0x6F3C];
+        same = col === last ? same + 1 : 0; last = col;
+        if (same > 20) phase = 3;
+      } else if (phase === 3) { j = 0x17; if (m.ram[0x6F3C] >= 6) { phase = 4; mark = f; } }   // right, to column 6
+      else if (phase === 4) j1 = f - mark >= 10 && f - mark < 15 ? 0x0F : 0x1F;               // Space
+      else if (phase === 5 && f - mark > 60) break;
+      m.joy = j; m.joy1 = j1; m.runFrames(1);
+    }
+    if (phase !== 5) throw new Error('the door did not open');
+    m.joy = m.joy1 = 0x1F;
+    return m.save();
+  }
+  function machine() {
+    const m = C64Machine.Machine.restore(saved); loader(m);
+    m.ram[0x4DC7] = 0x01; m.ram[0x4DC9] = 0x00;                       // 100 gold coins, in decimal digits
+    step = 0; at = 0; said = 0; pending = false;
+    const go = (s) => () => { if (s > step) step = s; return false; };
+    m.hooks[0x9711] = go(1);       // the first form beaten: state 4, "The Dragon appears!!"
+    m.hooks[0x970B] = go(2);       // the Meka Dragon beaten: state 5
+    m.hooks[0x98CE] = go(3);       // type2e_state5_setup: the castle and the saucer
+    m.hooks[0x9972] = go(4);       // the two messages
+    m.hooks[0x9987] = go(5);       // the gold counted into points
+    m.hooks[0x99AA] = go(6);       // waiting for fire
+    m.hooks[0x0203] = go(7);       // initialize_title_state
+    m.hooks[0x77E0] = () => { said = drive.n; return false; };
+    // a blow: the contact test for the dragon's slot (16) reports a hit with its strength emptied
+    m.hooks[0x9665] = (c) => { if (pending && c.x === 16) { pending = false; m.ram[0x1A6D + 16] = 0; c.pc = 0x966A; } return false; };
+    return m;
+  }
+  function drive(m, n) {
+    drive.n = n;
+    if (step !== drive.was) { drive.was = step; at = n; }
+    const t = n - at;
+    if ((step === 0 && t === 60) || (step === 1 && t === 340)) pending = true;
+    const msg = step === 4 && n - said >= 150 && n - said < 154;
+    m.joy = msg || (step === 6 && t >= 60 && t < 64) ? 0x0F : 0x1F;
+  }
+  const bcd = (b) => (b >> 4) * 10 + (b & 15);
+  const SAY = ['The dragon waits at the end of the castle', 'The page empties its strength: the dragon turns into the Meka Dragon',
+    'The page empties its strength again: the Meka Dragon is beaten', '30,000 points, and a flying saucer rises over the castle',
+    'Congratulations!', '', 'The game waits for fire', 'Fire takes the game back to the title screen'];
+  function say(m) {
+    const t = step === 5 ? 'Gold into points, 1,000 a coin: ' + (bcd(m.ram[0x4DC7]) * 100 + bcd(m.ram[0x4DC9])) + ' coins left' : SAY[step];
+    if (stat.textContent !== t) stat.textContent = t;
+    const seen = (stat.dataset.seen || '').split(' ').filter(Boolean);
+    if (!seen.includes(String(step))) { seen.push(String(step)); stat.dataset.seen = seen.join(' '); }
+  }
+  function onFrame(m, n) {
+    drive(m, n); say(m);
+    if (step === 7) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    stat.dataset.seen = ''; drive.was = -1;
+    v.show(machine(), { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    Promise.all(['parts/resident/listing.json', 'parts/stage-01/listing.json', 'parts/stage-31/listing.json'].map((u) => C64.load(u))).then(([R, S1, S31]) => {
+      loads = { 1: S1, 31: S31 };
+      saved = atTheDoor(R.ram.slice());
+      // the score and its label are sprites in the border above the picture, from line 16 of the frame
+      v = C64Screen.attach(cv, { crop: [32, 16, 320, 219], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      // the still: the same ending, played out of sight until the saucer is half way up the sky
+      const m = machine(); drive.was = -1;
+      for (let n = 0; n < 3000; n++) { drive(m, n); if (step === 3 && n - at >= 27) break; m.runFrames(1); }
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The flying saucer over the castle';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The ending did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
 </script>

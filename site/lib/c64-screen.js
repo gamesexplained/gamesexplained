@@ -48,7 +48,13 @@
     }
     if (o.sound && root.Sound) root.Sound.attach(o.sound, set);
 
+    // the drawing carries the chip's state from the frame it drew last (F.keep): after frames run
+    // and not drawn, that state is stale, and a sprite in the top border goes missing, so the
+    // frame is drawn from a fresh state instead
+    let undrawn = 0;
     function draw(F) {
+      if (undrawn > 1 && F.keep) delete F.keep.S;
+      undrawn = 0;
       const r = root.C64.renderFrame(F), d = img.data;
       for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
         const c = rgb[r.px[(y + cy) * r.w + x + cx]], q = (y * cw + x) * 4;
@@ -65,7 +71,7 @@
       for (const e of m.sidLog) w.push(e[1], e[2]);
       m.sidLog = null;
       if (sound && on && host) host.push([w]);
-      if (F) v.frames++;
+      if (F) { v.frames++; undrawn++; }
       return F;
     }
     function tick(t) {

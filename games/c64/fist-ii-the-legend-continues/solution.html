@@ -38,6 +38,23 @@
   <div id="legs"></div>
   <p class="cap">Each step names the room, the column of the exit taken and how it is taken, from the exit's type: pushing the joystick up or pulling it down when the hero stands within two columns of the exit, walking off an edge, or falling into a hole or a drop (<code>scan_room_exits</code>). Press a room to find it on the map on the Maps tab. Where a room needs something more, a note says what.</p>
 </section>
+<section id="ending">
+  <p class="fig">The ending</p>
+  <h2 class="t">Out of the volcano and into the jungle</h2>
+  <p class="lede">The last room inside the volcano has a hole in its floor. The hero drops through it into room 122, a jungle under a blue sky with the volcano in the distance and a flame on its top, and there the game stops. There is no message and no score screen: the flame on the volcano flickers until F5 starts a new game.</p>
+  <div class="plate" id="f2-end">
+    <div class="row">
+      <button class="b" type="button" id="f2-end-play" disabled>▶ Play the ending</button>
+      <button class="b" type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button class="b" type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="f2-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;display:block;background:#000;image-rendering:pixelated" aria-label="The ending, played by the game's own code: the hero walks into the hole in the last room of the volcano and the screen changes to a jungle with a smoking volcano in the distance"></canvas>
+    <p id="f2-end-stat" class="note" style="font-family:var(--fm);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab. The page starts a game in room 62, the third room inside the volcano, with the fights switched off (<code>obj_list</code>), and walks the hero left into its hole. He lands in room 63, and from there the page walks him right, into the last hole. The fall and the jungle are the game's.</p>
+  </div>
+  <p>Room 122 has no way out: its list of exits is empty (<code>screen_exit_lists</code>). When the hero arrives in it, the game draws the room as it draws any other and then hands over to <code>final_scene</code>, which never returns. It moves the hero off the screen and puts two sprites behind the scenery: a dark brown peak in the distance between the palm trees, and a yellow flame on its top that swaps between two pictures. Then it loops, checking only whether F5 is pressed.</p>
+  <p>The holes in the four volcano rooms all sit at column 69 (<code>scan_room_exits</code> treats their exit type, 3, the same way as a hole: the hero falls when he is within two columns of it). Room 60 drops into 61, 61 into 62, 62 into 63 and 63 into 122, so the way through the volcano is down, one floor at a time, and the jungle is where the last fall lands.</p>
+</section>
 </main>
 <script src="../../lib/c64.js"></script>
 <script src="reference/fist-page.js"></script>
@@ -58,8 +75,8 @@
   }
   const enc = []; for (let i = 0; i < 54; i++) enc.push({ f: d[0xE609 + 3 * i], room: d[0xE60A + 3 * i], pos: d[0xE60B + 3 * i] });
   const SCROLL = {}; enc.forEach(e => { if ((e.f & 0x60) === 0x60) SCROLL[e.room] = (e.f & 7) + 1; });
-  const how = t => [1, 9, 15].includes(t) ? 'pull the joystick down (go down)' : [2, 4, 10, 14, 20].includes(t) ? 'push the joystick up (go up)' : [3, 5].includes(t) ? 'push the joystick up and right'
-    : t === 18 ? 'walk off the right edge' : (t === 19 || t === 12) ? 'walk off the left edge' : t === 11 ? 'fall into the hole' : t === 16 ? 'fall into the drop (7 columns)'
+  const how = t => [1, 9, 15].includes(t) ? 'pull the joystick down (go down)' : [2, 4, 10, 14, 20].includes(t) ? 'push the joystick up (go up)' : t === 5 ? 'push the joystick up and right'
+    : t === 18 ? 'walk off the right edge' : (t === 19 || t === 12) ? 'walk off the left edge' : (t === 11 || t === 3) ? 'fall into the hole' : t === 16 ? 'fall into the drop (7 columns)'
     : t === 17 ? 'fall into the drop (11 columns)' : t === 21 ? 'fall: everything left of it drops' : t === 13 ? 'fall: it drops left of its column' : 'type ' + t;
   function label(r) {
     if (r === 94) return 'room 94, the start';
@@ -95,5 +112,84 @@
     const b = e.target.closest('[data-room]'); if (b) { location.href = 'levels.html?room=' + b.dataset.room + '#map'; return; }
     const l = e.target.closest('[data-leg]'); if (l) { e.preventDefault(); location.href = 'levels.html?leg=' + l.dataset.leg + '#map'; }
   });
+})();
+</script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* f2-end: the ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('f2-end'), cv = document.getElementById('f2-end-cv');
+  const play = document.getElementById('f2-end-play'), stat = document.getElementById('f2-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  let saved = null, v = null, step = 0, at = 0;
+
+  // a game started in room 62 with every fight switched off; the hero walked left into its hole,
+  // landed in room 63 and walked right to column 56
+  function inTheVolcano(ram) {
+    const m = new C64Machine.Machine({ ram, pc: 0xC3FD, port: { dir: 0x2F, data: 0x15 }, cia: true });
+    m.cpu.sp = 0xFF; m.ioWrite(0xD011, 0x1B);
+    let started = false;
+    m.hooks[0x2181] = () => {                                   // the first enter_room
+      if (started) return false;
+      started = true;
+      m.ram[0x046B] = 62; m.ram[0x046A] = m.ram[0x4A71 + 62];   // the room and its area (screen_area_table)
+      for (let i = 0; i < 54; i++) { const a = 0xE609 + 3 * i; if ((m.ram[a] & 0x60) !== 0x60) m.ram[a] |= 0x80; }   // obj_list: fights done
+      return false;
+    };
+    for (let f = 0; f < 3000; f++) {
+      const room = m.ram[0x046B], col = m.ram[0xE5];            // exit_target_room, fighter_column
+      if (room === 63 && col >= 56) return m.save();
+      m.joy = f < 300 ? 0x1F : room === 62 ? 0x1B : 0x17;       // left in room 62, right in room 63
+      m.runFrames(1);
+    }
+    throw new Error('the hero did not reach room 63');
+  }
+  function machine() {
+    const m = C64Machine.Machine.restore(saved);
+    step = 0; at = -1;
+    m.hooks[0x2DB5] = () => { step = 2; return false; };      // final_scene
+    return m;
+  }
+  const SAY = ['Room 63, the last room inside the volcano', 'The hero drops through the hole', 'Room 122: the jungle, and the volcano in the distance'];
+  function onFrame(m, n) {
+    if (step === 0 && m.ram[0x0473] & 4) step = 1;               // exit_scan_bits: a hole
+    m.joy = step === 0 ? 0x17 : 0x1F;
+    if (stat.dataset.p !== String(step)) {
+      stat.dataset.p = String(step); stat.textContent = SAY[step];
+      const seen = (stat.dataset.seen || '').split(' ').filter(Boolean); seen.push(String(step)); stat.dataset.seen = seen.join(' ');
+    }
+    if (step === 2 && at < 0) at = n;
+    if (step === 2 && n - at > 450) { stat.textContent = 'The end: the game stays on this picture until F5 starts a new one'; play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    stat.dataset.p = ''; stat.dataset.seen = '';
+    const m = machine(); m.joy = 0x17;
+    v.show(m, { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    FIST.load().then((G) => {
+      saved = inTheVolcano(G.ram.slice());
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      // the still: the same walk, played out of sight to the jungle
+      const m = machine();
+      for (let n = 0; n < 1500 && step < 2; n++) { m.joy = (m.ram[0x0473] & 4) ? 0x1F : 0x17; m.runFrames(1); }
+      m.joy = 0x1F; m.runFrames(60);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'Room 122: the jungle, and the volcano in the distance';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The ending did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
 })();
 </script>

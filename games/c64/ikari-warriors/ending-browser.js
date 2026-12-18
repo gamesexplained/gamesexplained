@@ -41,8 +41,8 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       });
       await until(async () => !(await page.locator('#ik-end-play').isDisabled()), 30000, 'the game reaches the last stretch of the road');
       assert(/last stretch of the road/.test(await stat()), `the still is the last stretch, at width ${width}`);
-      // the still is drawn on a later animation frame, and only while the canvas is on the screen
-      await until(async () => { const s = await look(); return s.red > 0.05 && s.grey > 0.05; }, 4000, 'the carpet and the ground are drawn');
+      // the button is ready as the still is handed to the screen, a frame or two before it is drawn
+      await until(async () => { const first = await look(); return first.red > 0.05 && first.grey > 0.05; }, 4000, 'the carpet and the ground are drawn');
 
       await page.click('#ik-end-play');
       await until(async () => (await stat()).startsWith('The ending\'s figure'), 12000, 'the script puts up the ending\'s figure');

@@ -167,3 +167,7 @@ the pages stay with their steward, unorig. An agent run for him made
 - The manual says a two-player game is eight rounds; the code plays four.
   Findings like that went to `TODO.md` for unorig, since every page is
   theirs.
+
+## 17 December 2026: the ending on the Solution tab
+
+Aaron asked for every game's reward picture to be on its pages. Fist II's ending, room 122, had never been watched. A first try on the page machine, putting the hero straight into room 122 at the start of a game, showed a stray black shape at the bottom of the screen: the hero's sprites left half-built. Starting instead in room 62 with the fights switched off and walking through the last two volcano rooms gave the clean scene, and showed that the type-3 exits there are holes, not "up and right" exits: the code sends type 3 down the same path as type 11. The Solution tab's route wording for type 3 was corrected and a note left for the steward in TODO.md.
