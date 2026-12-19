@@ -2,7 +2,7 @@
 // The attract mode for the page's first look inside: the game's own code from the listing, run from
 // start ($0800) on the kit's 6502 (C64Cpu, bare), stopping each time the game shows a page
 // (gfx_show_page_impl, $12E3), so the page can draw that frame from memory with Apple2.draw.
-// index.html loads it after ../../lib/cpu6502.js; test_demo.js holds its frames to the frames
+// how-it-works.html loads it after ../../lib/cpu6502.js; test_demo.js holds its frames to the frames
 // Apple2TS showed (facts.md, "Live tests").
 //
 // What the run is given besides the listing: A = $31 at the jump to start, as the loader leaves it,
