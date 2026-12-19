@@ -292,7 +292,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The page runs the flight's own interrupt, the sprite part of `irq_bottom` from `$92F9` to `$944D`, on the kit's 6502 simulator over the flight's listing (the `gs-sprites` block).
 - The cross and the helicopter are the big map's own interrupt (`irq_map`) and `heading_sprite` run on the kit's 6502 simulator, the page turning the heading.
 
-### index.html
+### how-it-works.html
 
 - The site's model of the video chip shows the bitmap the routine drew inside a frame of the cockpit recorded in the emulator, the program that plays the part of a C64.
 - One whole frame of the game in flight, recorded in the emulator, the program that plays the part of a C64 (every write to the video chip with the line it came on, and the memory the chip reads), and drawn here by the site's model of the video chip.
