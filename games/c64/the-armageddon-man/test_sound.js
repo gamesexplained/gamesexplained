@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The two players' driver (am-sound, index.html) against the game's own sound code on the
+// The two players' driver (am-sound, how-it-works.html) against the game's own sound code on the
 // listing's bytes in the kit's 6502: for each of the 24 buttons (four tunes, 17 effects and the
 // alarm at three periods), the same entry with the same A, then sound_irq ($413A) once a frame for
 // 3,000 frames, every write to the SID compared, frame by frame, and where each sound ends. The
@@ -12,7 +12,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('sid', 'cpu6502');
 const CPU6502 = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
-const { createDriver: pageDriver, AM_TUNES, AM_EFFECTS } = g.run('index.html', 'am-sound', 'createDriver', 'AM_TUNES', 'AM_EFFECTS');
+const { createDriver: pageDriver, AM_TUNES, AM_EFFECTS } = g.run('how-it-works.html', 'am-sound', 'createDriver', 'AM_TUNES', 'AM_EFFECTS');
 const createDriver = vm.runInNewContext('(' + pageDriver + ')', {});
 const L = g.listing();
 const FRAMES = 3000;

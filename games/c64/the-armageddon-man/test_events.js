@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The events widget (am-events, index.html) against the game's own country_events ($AE77) on the
+// The events widget (am-events, how-it-works.html) against the game's own country_events ($AE77) on the
 // listing's bytes in the kit's 6502, with random ($7BAE) answered by the test and the run stopped
 // where an event starts (run_event, $B161: X the event, $8A A, $8B B) or where none was found
 // (relations_row_up, $7E23):
@@ -15,7 +15,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
-const { amEvent, amCountryEvents, amExpand } = g.run('index.html', 'am-events', 'amEvent', 'amCountryEvents', 'amExpand');
+const { amEvent, amCountryEvents, amExpand } = g.run('how-it-works.html', 'am-events', 'amEvent', 'amCountryEvents', 'amExpand');
 const L = g.listing();
 const LEVELS = L.ram.slice(0x958C, 0x958C + 512);
 let bad = 0, cases = 0;

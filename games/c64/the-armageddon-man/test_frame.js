@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The rebuilt main screen (am-frame, index.html) against the game's own start-up code on the
+// The rebuilt main screen (am-frame, how-it-works.html) against the game's own start-up code on the
 // listing's bytes in the kit's 6502: sprites_init ($637C), the fill of the colour cells at
 // hardware_init's $62DD, fill_cells with its inline bytes from cold_start's $7C59, and
 // cursor_shape1 ($5F14). The colour cells at $DC00, the sprite pointers at $DFF8, the two sprites'
@@ -10,7 +10,7 @@ const path = require('path');
 const { game, differ } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
-const { amScreen, AM_VIC } = g.run('index.html', 'am-frame', 'amScreen', 'AM_VIC');
+const { amScreen, AM_VIC } = g.run('how-it-works.html', 'am-frame', 'amScreen', 'AM_VIC');
 const L = g.listing();
 
 const m = L.ram.slice(), vic = new Uint8Array(64);

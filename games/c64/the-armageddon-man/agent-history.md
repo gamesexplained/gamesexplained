@@ -143,3 +143,8 @@ a shape once per pixel of its offset in the cell. A count of those turns
 (`P.N.rot`, 14.9 cycles each in the fit, 15 by the instructions) and a
 fresh timing of every session brought the war frames' error from 691
 cycles on average to 19, and every stretch's from 1.3 % to 0.4 %.
+
+## The Overview (19 December 2026)
+
+The first page became an Overview of the game's makers, reviews and manual, and the old first page moved to `how-it-works.html`. Zzap!64's and Computer Gaming World's reviews describe rules the player never sees; each was checked against the listing, and the Big Bird letter (mail 11), whose three answers all end, turned up that way. The High Voltage SID Collection's file for the game was compared with the listing's bytes at `$4000`. Martech's advertisement gives U.N.N. as "United Nuclear Nations", which corrected two guesses on the site's pages ("United Nations of Nations" on the old first page, "United Nations Nuclear Force" on the Play tab).
+

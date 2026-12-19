@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The satellite widget's test of cover (amInCover, am-cover, index.html) against the game's own
+// The satellite widget's test of cover (amInCover, am-cover, how-it-works.html) against the game's own
 // in_cover ($C0AC) on the listing's bytes in the kit's 6502, with $80/$81 pointing at a country's
 // record and $82/$83 at a satellite's record, as cover_report and sdi_check set them:
 // - for each of the 16 countries' boxes from the listing ($5DA4), every satellite x from 0 to 255
@@ -12,7 +12,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
-const { amInCover } = g.run('index.html', 'am-cover', 'amInCover');
+const { amInCover } = g.run('how-it-works.html', 'am-cover', 'amInCover');
 const L = g.listing();
 const m = L.ram.slice();
 const cpu = new C64Cpu.CPU(m, { port: { dir: 0x2F, data: 0x04 } });
