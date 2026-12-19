@@ -345,6 +345,19 @@ unless named, in VICE 3.10 (the vice-mcp release v3.14.0) with the kit's client.
 - Recalled for incompetence: `$5D34` = 117, China's level for event 18;
   Neutral chosen.
 
+## Overview sources
+
+The Overview (`index.html`) rests on these; each score and quotation was read off the page image.
+
+- Zzap!64 issue 31, November 1987: `zzapp_64_issue_031_600dpi`, leaf n120 (page 121, Philippa Irving's "Manoeuvres" column) and n121 (page 122, the review): Martech, £12.95 cassette, £14.95 disk; Presentation 90%, Graphics 80%, Authenticity 55%, Playability 70%, Overall 65%; "a bank of six filters".
+- Computer Gaming World issue 51, September 1988, page 23 (cgwmuseum.org `cgw_51.pdf`, PDF page 23): M. Evan Brooks, "Global Commander", C-64/128, $19.95, DataSoft; designers J. Wilson, D. Martin, B. Notarianni and R. France.
+- Dragon issue 140, December 1988, pages 74 and 75 (`dragon-magazine`, `Dragon Magazine #140[ocr].pdf`, PDF pages 76 and 77): the Lessers, Global Commander, Commodore 64/128, $29.95, four stars.
+- Crash issue 28, May 1986, pages 48 to 50 (`crash-magazine-28`, leaves n47 to n49): Graeme Kidd, "Programming in Pevensey Bay".
+- Crash issue 43, August 1987, leaf n20 (`crash-magazine-43`): Martech's advertisement; "UNN (United Nuclear Nations)", the satellite Olympus, the "colour vinyl map of the World 2032 Edition" and the prices.
+- The C64 booklet (`Armageddon_Man_The_1987_Martech_Games`): leaf n1 maps, flags and credits; n2 information and missiles; n3 satellites, radio, the force and wars. The map is `Armageddon_Man_The_1987_Martech_Games_map`.
+- The High Voltage SID Collection's `MUSICIANS/W/Whittaker_David/Armageddon_Man.sid` (PSID v2, four songs, init `$4005`, play `$413A`, author "David Whittaker", released "1987 Martech") loads 3,564 bytes at `$4000`. They match the listing's bytes but for 79, all working bytes the driver writes: `$40C3`-`$4139` (the three voices' state), `$4455`-`$4456` (the operand of `mus_command_jump`) and `$4DE8`-`$4DEB` (`random_seed`).
+- Code ties the Overview states: events 6 to 9 call `ev6_9_1`, which rolls 240 in 256 for `ev6_9_2`; with a Big Bird over A, `ev6_9_3` takes 10 from A's confidence and posts mail 11, otherwise A gains 5. Mail 11's three answers, `$9E0D`-`$9E0F`, are each `$15`, the end command. The eight Big Bird scripts, `bigbird_script_ends` `$57C9`-`$57D0`, are each `$15`; message 2, "Secret Missile Bases", is picked by level 100 of `bigbird_levels`. `force_country` (`$5B56`) and `force_weeks` (`$5B57`) are read only by `force_menu`, `force_report`, `force_refused_why`, `force_init`, `force_test`, `week_end` and the script commands `$23` and `$24`.
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -360,7 +373,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
 
-### index.html
+### how-it-works.html
 
 - The video chip's registers are those of a frame recorded in VICE, where the cursor stood.
 - Compared with VICE's picture of that frame, none of its 104,448 pixels differ.
