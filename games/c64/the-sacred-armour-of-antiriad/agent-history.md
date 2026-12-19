@@ -309,3 +309,16 @@ How it works had a viewer of Tal's and the suit's animations and a grid
 of the 25 creatures with their points and damage. Both moved to the new
 tab, which now has every animation rather than the left-facing half, and
 How it works keeps the rules in its prose, with a link.
+
+## Follow-up: the Overview tab (19 December 2026)
+
+The first page became How it works (`how-it-works.html`), without its
+section on the game, which moved to a new Overview (`index.html`). The
+Overview gathers the December 1986 reviews and guides (Zzap!64, C+VG,
+Commodore User), Lee Paddon's interview with Dan Malone in Crash and
+Neil Carr's and Chris Abbott's interviews with Richard Joseph on
+Remix64, and sets their claims beside the code. The leaves and figures
+are in `facts.md`, "index.html (Overview sources)". The guides' alarm
+droid matches the round striped creature by behaviour alone; the guides
+never picture it.
+
