@@ -337,7 +337,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The cassette's own bytes, recorded in VICE with the picture up, 150 seconds into the tape, and drawn as the video chip draws them.
 
-### index.html
+### how-it-works.html
 
 - One frame of level 1 at tile column 36, recorded in VICE with every write to the video chip during the frame, and drawn here line by line with the state in force when the beam got there: 104,448 of 104,448 pixels match the emulator's own picture.
 - Run beside the game's code in a 6502 simulator, the port made the same writes to the SID, in the same order, in every frame of each tune (ten minutes of the two that repeat) and of 200 random tunes, which with the four run every instruction of the routine.
