@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's loading tune player (the blocks gb-loader-tune and gb-loader-data) to the
+// Hold how-it-works.html's loading tune player (the blocks gb-loader-tune and gb-loader-data) to the
 // cassette. The page runs the tune's own code on the kit's 6502 over the bytes in gb-loader-data:
 // the RAM at $A000-$ACED as VICE 3.10 (vice-mcp 3.14.0) held it on 11 November 2026 when the Imagine
 // cassette, the Ultimate Tape Archive's "Green_Beret.tap" (724,171 bytes, SHA-256
@@ -24,13 +24,13 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createLoaderTune } = g.run('index.html', 'gb-loader-tune', 'createLoaderTune');
+const { createLoaderTune } = g.run('how-it-works.html', 'gb-loader-tune', 'createLoaderTune');
 const sha = (b) => crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
 
-const m = /<script type="application\/json" id="gb-loader-data">([^<]*)<\/script>/.exec(g.read('index.html'));
-if (!m) { console.log('index.html has no gb-loader-data block'); process.exit(1); }
+const m = /<script type="application\/json" id="gb-loader-data">([^<]*)<\/script>/.exec(g.read('how-it-works.html'));
+if (!m) { console.log('how-it-works.html has no gb-loader-data block'); process.exit(1); }
 const D = JSON.parse(m[1]);
 check('blocks', D.blocks.map(([a, s]) => a + ':' + Buffer.from(s, 'base64').length).join(), '40960:3310');
 check('bytes $A000-$ACED', sha(Buffer.from(D.blocks[0][1], 'base64')), 'c4208358f273af89882ff3f96dbd6e91e4a8180838768f903242493ee3ad025a');
