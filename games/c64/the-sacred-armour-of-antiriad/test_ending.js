@@ -18,7 +18,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 g.sameBlock('ant-room');
-const { ANT } = g.run('index.html', 'ant-room', 'ANT');
+const { ANT } = g.run('how-it-works.html', 'ant-room', 'ANT');
 const L = g.listing(), sym = L.sym, FRAMES = 1500;
 let bad = 0;
 const fail = (...w) => { if (bad++ < 20) console.log('DIFFERS', ...w); };
