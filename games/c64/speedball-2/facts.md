@@ -218,7 +218,38 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Every frame here is made from the listing's bytes by the game's own code, run on the kit's 6502 in this page: `match_setup` (`$2657`) from its first unpack to its last mirror image, and the second unpack after the run-out (`$29B6`-`$29DE`).
 
-### index.html
+### how-it-works.html
 
 - `test_music.js` runs the same player over the intro's whole listing, as the intro calls it, and checks that every frame's writes are the same, for 6,000 frames of each button.
 - One frame of a match, drawn by the site's model of the video chip from the game's memory as the frame began and every register write made during it, recorded in VICE.
+
+## Overview sources
+
+The figures, scores and quotations on the Overview (`index.html`), each
+read off the page image. Leaves count from 0.
+
+- Commodore Format 11, August 1991, interview with Carl Muller by
+  Stevie J, pages 14-15: archive.org `commodore-format-hii-pdf-000`,
+  file `CommodoreFormatHiPdf011`, leaves n13-n14 (page = leaf + 1).
+  The Craig_M flag, the multiplexer, every fourth frame, the gym box
+  "Sqeezing it all in", the 1K and the defeat picture's caption.
+- Commodore Format 12, September 1991: Powertest, 94%, a Corker, signed
+  STEVE, pages 16-17, leaves n15-n16; cover tape Power Pack 12, page 4,
+  leaf n3. Prices £10.99 cassette, £14.99 disk.
+- Zzap!64 78, October 1991, Stuart Wynne, Sizzler, pages 66-68:
+  `zzapp_64_issue_078_600dpi` leaves n65-n67. Presentation 84%,
+  Graphics 76%, Sound 78%, Hookability 91%, Lastability 90%, Overall
+  90%. Credits box: Code Carl Muller, Graphics Alan Tomkins, Music/FX
+  Martin Walker.
+- Coaching manual (the Amiga and ST edition), `c64man_speedball2`:
+  credits page 1 = n2, page 4 = n5, page 13 = n14, page 14 = n15,
+  page 16 = n17.
+- Code ties checked for the Overview: `$0AB0` is 0 for a cup tie's first
+  leg ($70EF) and flipped for the second ($7103), and is the low bit of
+  the half-season count $0AAD in the league ($71F5); `play_match` copies
+  it to $3E ($7480). The defeat picture is $7AFC-$7D71, 630 bytes: a
+  13-byte list, 476 bytes of bitmap, 83 of screen colours, 58 of colour
+  RAM. The gym makes nine mirror frames ($5FB3: $26 = 9 before
+  `sprite_rows`). `electro_charges_1`/`_2` ($1C82) are 3,2,1,1,1 and
+  1,1,1,2,3; the manual's rule is the same. `token_start` sets $4E to
+  10 ($31A6).
