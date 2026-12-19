@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the pages' map drawing against the game's own code. The gb-stage block, which index.html
+// Hold the pages' map drawing against the game's own code. The gb-stage block, which how-it-works.html
 // and levels.html share, builds each stage's memory (gbStageMem), each map column's characters and
 // colours (gbColumn) and the mines (gbMines). Here the game builds them on the kit's simulator over
 // the listing: for stage s, stage_swaps ($15CB) runs with stage set to each of 1 to s, as
@@ -16,7 +16,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game, differ } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('gb-stage');
 const { gbStageMem, gbColumn, gbMines } = g.run(page, 'gb-stage', 'gbStageMem', 'gbColumn', 'gbMines');
 const L = g.listing();

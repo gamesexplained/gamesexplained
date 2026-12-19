@@ -333,7 +333,10 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
-- The title page and the first stage, the Missile Base, in the emulator.
+- The title page, the opening scene, the first stage, the Missile Base, and the ending, in the emulator.
+
+### how-it-works.html
+
 - `test_music.js` holds every button to the game's code, every write to the sound chip in order, for 3,000 frames each.
 - Each button runs the game's own routine that starts the effect (`sfx_hit`, `sfx_gun` and the rest), then the driver once a frame until the sound has died away, checked by `test_music.js` like the tunes.
 - The player runs the tune's own code and notes, as the cassette leaves them in memory, on the kit's 6502 simulator, once a frame as the cassette calls it.
