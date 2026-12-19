@@ -1,6 +1,6 @@
 'use strict';
 // The page's half of a test that holds a page's port against the game's own code (kit/skills/core/
-// 70-minisite, "A widget that runs a mechanic is a claim too"). Such a test cuts the port out of the
+// 70-minisite, "Testing a ported mechanic"). Such a test cuts the port out of the
 // page, runs it in node, runs the game's routine on the committed listing.json in the kit's
 // simulator, and compares the two. This file does the cutting, the running and the listing, the
 // same way for every game, so a test holds only its cases and its comparison. A test written in
