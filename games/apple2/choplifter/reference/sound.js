@@ -2,7 +2,7 @@
 // Choplifter's sound effects for the Sound section, from the game's own code: each effect is the code
 // in the listing that makes it in the game, run on the kit's 6502 (C64Cpu, bare) over the listing's
 // memory, with every access to the speaker ($C030) kept in the log that site/lib/apple2-speaker.js
-// plays (kit-apple2-sound, cycles from the start of the code). index.html loads it after
+// plays (kit-apple2-sound, cycles from the start of the code). how-it-works.html loads it after
 // ../../lib/cpu6502.js; test_sound.js holds the logs to the clicks the game made in Apple2TS
 // (facts.md, "Live tests").
 //
