@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold How it works' port of level_result (nextLevel in index.html, the level-choice widget)
+// Hold How it works' port of level_result (nextLevel in how-it-works.html, the level-choice widget)
 // against the game's own routine at $64F3, run in kit/cpu/cpu6502.js on the bytes of the committed
 // listing.json: every performance (0-14), saved count (0-8) and every seventh random byte, from
 // levels 0, 3 and 15, on 45 sets of levels done (all, none, all but the first, all but the last,
@@ -15,7 +15,7 @@ const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 g.lib('c64');
 
-const { nextLevel } = g.run('index.html', 'nextLevel');
+const { nextLevel } = g.run('how-it-works.html', 'nextLevel');
 
 (async () => {
   const base = (await C64.load('listing.json')).ram;
