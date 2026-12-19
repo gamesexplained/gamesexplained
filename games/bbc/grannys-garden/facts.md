@@ -288,7 +288,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Typed in jsbeeb on 14 October 2026 at the first question of Part 1, the answer read from the game's variable in$.
 - The route that calls the bee in the wood was played to the dog in jsbeeb.
 
-### index.html
+### how-it-works.html
 
 - alt="The emulator's picture of the City of the Dragons">The emulator's picture of the same moment.
 - Left, the page's own drawing of the 1,000 bytes jsbeeb showed at this moment, with `BBC.drawTeletext` from the site's library.
