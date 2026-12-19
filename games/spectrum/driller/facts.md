@@ -293,6 +293,20 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
+The Overview's two tables set what was said against the code. Each code side was read off the listing and the port:
+
+- Painting: `sort_faces` orders the faces in view farthest first and `fill_face` fills each over the view buffer; no depth is kept for a pixel.
+- Shades: the fill patterns at `$CF48` are 15, four rows each; colour 1 is empty and colour 2 solid.
+- Multiplying and dividing: `make_multipliers` writes nine multiply routines from the view matrix's signed bytes, `$40` standing for 1; `project_vertices` calls `div_24_16` and `clip_edge` calls `div_32_16`.
+- Objects of the game's own: eight at `$87A5`, drawn in every area; `place_rig` places the five of the rig, and `load_area` hides the other three, the visitor.
+- Scripts: `run_script` has no instruction that moves an object; the shared scripts are at `$D04C`.
+- Shapes: `draw_object_list` dispatches on 14 object types (1 to 14).
+- The clock: `init_game_data` copies the text 04:00:00 at `$CFF2` to `$88A4`; the frame interrupt counts 50 frames before it takes a second off. The screen the tape loads at `$4000` (block 8) has 11:59:59 drawn on its clock.
+- Areas: sectors 1 to 18 are named AMETHYST to TRACHYTE in their records; area 32 is MITRAL. Amethyst's gas is at 100,100 and its objects 17 and 18, each 6 by 6 at 97,97, make the X; object 28 is the platform on the pole (shot: destroyed and 1,000 points; touched: energy and shield to 63).
+- The disc: `TAPE OR DISC ?` at `$C838` is referred to by no instruction.
+
+### how-it-works.html
+
 - The port is held to the game's own code byte for byte in the lockstep test, and its drawing of the view at a moment saved from the emulator matches the game's screen in every pixel.
 
 ### play.html

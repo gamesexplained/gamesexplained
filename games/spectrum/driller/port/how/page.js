@@ -1,4 +1,4 @@
-// The How it works tab (../../index.html): its widgets run the Play tab's port, checked against the
+// The How it works tab (../../how-it-works.html): its widgets run the Play tab's port, checked against the
 // game's own code (port/test), on the memory the page carries (scripts/pack-data.js, the code left
 // out), started as the game starts a game (new_game). The painter wraps the port's fill_face to
 // copy the view to the screen after each face; the sound effects are play_sound's writes to port
