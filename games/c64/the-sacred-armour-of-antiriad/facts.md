@@ -585,7 +585,42 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - In the emulator the first game after switching on began in `$38`.
 - In the emulator, from this build's start with no stone thrown, Tal walked out of room `$3E` at the right and was in `$40` seven frames later.
 
-### index.html
+### index.html (Overview sources)
+
+Scan leaves on the Internet Archive, each read off the page image; the
+printed page is given beside the leaf.
+
+- Zzap!64 issue 20, December 1986 (`zzapp_64_issue_020_600dpi`): review
+  on pages 34-36 (leaves n33-n35), Sizzler, Presentation 97 %, Graphics
+  98 %, Sound 91 %, Hookability 95 %, Lastability 90 %, Value 93 %,
+  Overall 93 %; reviewers' caricatures marked JR, R.E and GP (staff list
+  on leaf n2: Gary Penn editor; Julian Rignall, Richard Eddy, Sean
+  Masterson staff writers); headline "over 100 graphically stunning
+  locations". Map on pages 90-91 (leaves n89-n90), key: transporter,
+  implosion mine, shields, start, armour, boots, energy. Tips page 79
+  (leaf n78) thanks "Gazza" for the map.
+- Computer and Video Games issue 62, December 1986
+  (`Computer_Video_Games_Issue_062_1986-12_EMAP_Publishing_GB`): review
+  pages 82-83 (leaves n81-n82; page 85 is leaf n84), Game of the Month,
+  version tested CBM 64, reviewer "Paul", Graphics 10, Sound 9, Value 9,
+  Playability 10; map by Dan Malone with "Hints and help" on page 83;
+  profile of Malone and Schembri on page 85.
+- Commodore User issue 39, December 1986 (`CommodoreUserIssue391986Dec`):
+  pull-out poster, painting and 1987 calendar on leaf n150, "Play to Win:
+  Antiriad" with the story, a map and the "Nasties" on leaf n151 (the
+  poster is scanned twice, n148-n149 and n150-n151).
+- Crash issue 35, December 1986 (`Crash_Magazine_035`): Lee Paddon's
+  interview with Dan Malone on pages 62-63 (leaves n63-n64), with the
+  sketches ("names for" jet boots, force field, lazers, bomb, energy
+  cells) and the "Idea 2" note printed behind it.
+- Code ties checked for the Overview: `hold_back_group` waits 100 frames
+  (this file, Rooms); `set_enemy_stats` hit points = damage / 4; the
+  bomb has no hit points (`place_bomb`); only track `$9B` sets the
+  filter (Sound); `start_room` holds `$38` and `$44`; `room_links` has
+  69 entries; a dragon's tile script chains jaws, fire and jaws; each
+  sprite list entry is X, Y, path byte and animation.
+
+### how-it-works.html
 
 - The page runs the game's own sound driver, its code and tables from the listing (`$AFC5`-`$C1A9`, the instruments at `$F7C9`-`$FBAA`), on the kit's 6502, called from the two timers as the game sets them, and plays what it writes through a model of the SID.
 - `test_music.js` checks every write of 60 seconds of each button against the same driver run on the simulator over the game's whole memory.
@@ -594,7 +629,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - One frame in room `$2B` with the suit worn, recorded in the emulator and drawn here from the screen at `$4000`, the two character sets, colour RAM, the sprites and every register the game wrote during the frame, by the site's renderer.
 - All 104,448 pixels of the drawing match the emulator's own picture of the frame.
 - `test_rooms.js` checks the screen, colour RAM, every character's shape and the multicolours of all 69 rooms against the routine itself run on the simulator, and the sprites against `place_room_sprites`.
-- Set off, the panel's strip scrolls message `$93` as section 08 does, and then the playfield dissolves as `victory_sequence` (`$8AD9`) dissolves it, which `test_ending.js` holds to the routine step by step.
+- Set off, the panel's strip scrolls message `$93` as section 07 does, and then the playfield dissolves as `victory_sequence` (`$8AD9`) dissolves it, which `test_ending.js` holds to the routine step by step.
 
 ### levels.html
 
