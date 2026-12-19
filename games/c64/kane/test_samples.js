@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Hold the page's sample player against the game's own sample data. The kane-samples block of
-// index.html (kaneSample) runs the game's sample player on the kit's 6502 for each of the five
+// how-it-works.html (kaneSample) runs the game's sample player on the kit's 6502 for each of the five
 // sounds in KANE_SAMPLES. The test runs the same routine on the simulator with its own log of every
 // write to voice 1's control register ($D404) and the volume ($D418), and checks:
 // - that the bits voice 1 is given are the sample's own bytes from the listing, read in blocks of a
@@ -14,7 +14,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { KANE_SAMPLES, kaneSample } = g.run(page, 'kane-samples', 'KANE_SAMPLES', 'kaneSample');
 const L = g.listing();
 // Where each routine reads its sample: the start and end it stores ($9337-$9369)
