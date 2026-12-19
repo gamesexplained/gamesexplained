@@ -76,8 +76,11 @@ bitmap `$2000`.
   the same in every level): the stick's five bits in bits 0 to 4 of `$7C`,
   and the second button in bit 5. The second button is a joystick button
   wired to port 2's POTX line, read as `$D419` below `$80` after `$DC00`
-  is set to `$80` to select that port's paddle lines, as on the C64GS's
-  three-button pad.
+  is set to `$80` to select that port's paddle lines, as on Cheetah's
+  Annihilator, the joystick that came with the C64GS, which has a second
+  fire button on its base (Retro Gamer 180, page 42; Zzap!64, November
+  1990, page 8, describes Cheetah's two-button joystick reading its B
+  button through the paddle lines).
 - Whichever button starts play becomes the fire button: the credits card
   that starts a level and comes back after a GAME OVER waits for a button,
   and the second button sets `$AC` (`$8EE8`-`$8EF9` in Central Park); the scan
@@ -241,7 +244,12 @@ bitmap `$2000`.
   JOHN! The title parts' facts give each text.
 - The intro has a driver of its own at intro `$B000` (`$B000` to start,
   `$B003` every frame), with its own pattern and instrument formats
-  (`parts/intro/facts.md`).
+  (`parts/intro/facts.md`). Its 3,139 bytes, `$B000-$BC42`, driver and
+  tune, are the same, byte for byte, as The Last Ninja's tune for play in
+  the Dungeons, as `games/c64/the-last-ninja/music.html` carries it (its
+  eighth track, at `$B000`). Chris Abbott's Remix64 article "Last Ninja 2
+  vs Ninja Remix - what's the deal?" credits that tune, and the driver,
+  to Anthony Lees.
 
 ## The listing's error rate
 
@@ -360,13 +368,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The leftover routine at `$6000`, run in the page on the kit's 6502 over the engine and the title load, up to its wait for the fire button at `$606B`, and drawn by the site's renderer.
 - `test_discoveries.js` runs it the same way and checks that it reaches the wait with the text drawn, its interrupt vector set to `$60A0`, and an `RTI` at `$4002`.
 
-### index.html
+### how-it-works.html
 
 - Each button runs the tune's own player on the kit's 6502 in the page and plays what it writes to the sound chip through a model of the SID.
 - `test_music.js` checks every write of 6,000 frames of each tune against the same player run on the kit's simulator over the listing.
-- The picture beside them is the panel's USING box, drawn by the level's own `DrawUiImageRecord` (`$B411`) on the kit's 6502 into the frame of section 04.
+- The picture beside them is the panel's USING box, drawn by the level's own `DrawUiImageRecord` (`$B411`) on the kit's 6502 into the frame of section 03.
 - `test_index.js` holds each port against the game's routine in all seven levels: every stick direction and heading with every weapon, each of the player's 36 animations record by record, every frame they show with each weapon, and 41,520 placings of the two fighters in each level.
-- Each area is drawn by the level's own renderer on the kit's 6502, with the objects not yet taken (`DrawInactiveObject`), as in section 05.
+- Each area is drawn by the level's own renderer on the kit's 6502, with the objects not yet taken (`DrawInactiveObject`), as in section 04.
 - One frame of Central Park, recorded in the emulator and drawn here by the site's renderer from the bitmap at $2000, the screen colours at $0400, colour RAM and the sprites.
 - All 104,448 pixels of the drawing match the emulator's own picture of the frame; the game changes none of the video chip's registers while the frame is drawn.
 - The level's own renderer runs on the kit's 6502 in the page and stops at each call of `RenderUiSceneRecord` (`$8B49` in Central Park), which draws one picture.
