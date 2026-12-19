@@ -1,12 +1,12 @@
 'use strict';
-// Holds index.html's port of the game's drawing routine ($0640), litFromCells, to the chip's own
+// Holds how-it-works.html's port of the game's drawing routine ($0640), litFromCells, to the chip's own
 // picture: the game, rebuilt from listing.json, runs on the kit's SM5A through the clock, Game A and
 // Game B and the bonus's blinking, and on every screen it draws the port must light the same
 // segments from the same cells. Also the page's own frame, its recorded cells against its segments.
 const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { litFromCells } = g.run('index.html', 'draw-from-cells', 'litFromCells');
+const { litFromCells } = g.run('how-it-works.html', 'draw-from-cells', 'litFromCells');
 g.lib('sm5a'); const SM5A = globalThis.SM5A;
 const L = g.listing(), step = pl => ((pl >> 1 ^ pl) & 1 ? 0 : 0x20) | (pl >> 1 & 0x1f);
 const order = []; let pl = 0; for (let i = 0; i < 63; i++) { order.push(pl); pl = step(pl); }
@@ -32,7 +32,7 @@ press(4, 0.3); play(80);                  // Game A
 press(2, 0.3); play(80);                  // Game B
 press(4, 0.3); run(1);                    // Game A again, the bonus at 200 with a spare lost
 m.ram[0x15] = 1; m.ram[0x16] = 9; m.ram[0x17] = 9; m.ram[0x04] &= ~2; m.ram[0x0b] |= 1; run(8);
-const rec = JSON.parse(g.read('index.html').match(/const REC = (\{.*\});\n/)[1]);
+const rec = JSON.parse(g.read('how-it-works.html').match(/const REC = (\{.*\});\n/)[1]);
 const okPage = litFromCells(rec.cells).sort().join() === rec.frameLit.slice().sort().join();
 console.log(frames + ' screens drawn (' + blinking + ' with the bonus blinking), ' + bad + ' differ; the page\'s own frame ' + (okPage ? 'agrees' : 'DIFFERS'));
 if (first) console.log('first difference at cycle ' + first.cycles + '\n port ' + first.port + '\n chip ' + first.chip);
