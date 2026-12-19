@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold reference/puni.js, the engine index.html, graphics.html, discoveries.html and levels.html run, to the game's
+// Hold reference/puni.js, the engine how-it-works.html, graphics.html, discoveries.html and levels.html run, to the game's
 // own code in the committed listing and to what the game did in plus4emu (facts.md, "Live tests").
 // The engine runs the game's routines on the kit's 6502; what it adds is how it calls them and how
 // it draws, and that is what this checks.
@@ -12,7 +12,7 @@
 // - The tune: Puni.tune writes what plus4emu's sound log of the title wrote in its first 774 frames,
 //   register, value and frame (2,238 writes, held here as a digest of the live log, which stays in
 //   work/).
-// - The effects: index.html's #puni-sounds is what port/scripts/sounds.js makes from the listing,
+// - The effects: how-it-works.html's #puni-sounds is what port/scripts/sounds.js makes from the listing,
 //   and each effect writes the values plus4emu wrote, in order, each within a fifth of a frame of
 //   it (the live logs' values held as digests and their times as offsets from the first write).
 // - Puni.record: facts.md's counts of objects, drains and record lengths, and the five exits that
@@ -102,7 +102,7 @@ const base = Puni.fresh(L), first = Puni.start(base.slice());
 }
 // The effects
 {
-  const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8');
   const S = JSON.parse(page.match(/<script type="application\/json" id="puni-sounds">([^<]*)<\/script>/)[1]);
   const lib = require('./port/test/lib.js');
   const made = require('./port/scripts/sounds.js').make(lib.boot());
