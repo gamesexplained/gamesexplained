@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the moves section's fighter (index.html's bb-fighter block, which runs the game's own
+// Hold the moves section's fighter (how-it-works.html's bb-fighter block, which runs the game's own
 // routines on the kit's 6502) to the game's tables and to what it must draw. For each fighter and
 // each of the 18 joystick positions with and without fire, from standing, after one pass: the move
 // it has started is the one bbStickMove (bb-rules, held to the game by test_rules.js) reads from
@@ -11,7 +11,7 @@
 //   node games/c64/barbarian/test_fighter.js [page.html]
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('bb-fighter');
 const { bbArena, BB_FRAME } = Object.assign(g.run(page, 'bb-fighter', 'bbArena'), g.run(page, 'bb-frame', 'BB_FRAME'));
 const { bbStickMove } = g.run(page, 'bb-rules', 'bbStickMove');

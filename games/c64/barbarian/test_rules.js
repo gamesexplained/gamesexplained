@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's three lookups (index.html's bb-rules block) against the game's own code, run on
+// Hold the page's three lookups (how-it-works.html's bb-rules block) against the game's own code, run on
 // the kit's 6502 over side 1's listing:
 // - bbStickMove against find_stick ($84FA), stick_row ($8508) and stick_to_move ($853B), called as
 //   computer_moves calls them, for every move $80-$9D and every stick value 0-$1F, with next_move
@@ -19,7 +19,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('bb-rules');
 const { bbStickMove, bbAiPick, bbHit } = g.run(page, 'bb-rules', 'bbStickMove', 'bbAiPick', 'bbHit');
 const L = g.listing('parts/practice/listing.json');
