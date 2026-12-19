@@ -249,6 +249,19 @@ tested. Typical tests:
   later, and the screen then mixes two levels. Where the game has its own
   way in (a level-select key, a continue feature), use it and poke only
   its limit.
+- **Put the player somewhere through the game's own way in.** A test of
+  one room, door or creature starts with the player there. Find the
+  routine the game runs when the player arrives: a new game, a door or
+  exit, a restart after a death, a level's start; the new-game routine
+  often holds the whole recipe. Write the variables it reads, by their
+  labels, run it until it returns or reaches the main loop, then press
+  keys and watch. `kit/scripts/live.js` does each step on the platform's
+  machine (`kit/skills/<platform>/steps`, "machine"). A copy of the
+  routine's work written by hand misses what the routine does on the
+  way, such as a record copied or a heading turned, and a test that then
+  walks the player measures the copy
+  (`kit/lessons/2026-12-19-hero-placement.md`). In a lockstep, write the
+  port's memory too.
 - **Break on the routine.** A breakpoint at the entry with a hit count
   proves when it runs (once at start, every frame, only on collision).
 - **Watch the address.** A watchpoint on a table entry shows who reads it
