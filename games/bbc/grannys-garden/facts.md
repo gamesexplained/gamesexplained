@@ -297,6 +297,20 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Checked against the game in jsbeeb on 30 games of random throws, 208 in all: before every throw the port's counters and its c() and e() matched the game's, and each game ended the same way, in the Witch, four collars or neither.
 - The counts at each visit and each journey, read from BASIC's own counters (&24 for REPEATs, &25 for GOSUBs) in jsbeeb, on routes that go in and out of the backroom and back and forth across the map.
 
+### index.html
+
+- The Overview's table of what reviewers and players said, read against
+  the listing (parts/part-1 and parts/part-2): the five questions with
+  one way on, Part 1 lines 590-700 and 820-830; the secret word, PROCfig,
+  lines 1200-1240; the green broomstick, line 1500 (cup%, set at line
+  1580), with the note at lines 1680-1690; the Witch in the Giant's
+  garden, lines 2960 and 3020, and the bee after the dog, lines
+  2770-2780; the road from the cottage to the lake, Part 2 line 1740; the
+  Witch's words, Part 1 line 2310 and Part 2 line 710; the comments at
+  line 120 (`(C) 4MAT 1983`) and line 130 (`MIKE MATSON`) of both parts.
+- The hill in The Learning Machine clip (BBC Archive, 2018) is Part 2
+  line 2010, read from a frame of the clip.
+
 ### levels.html
 
 - The map, as the page draws it from the 1,000 bytes jsbeeb showed on arriving.
