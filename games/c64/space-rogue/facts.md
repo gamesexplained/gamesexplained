@@ -233,6 +233,33 @@ Tests for a later run, each from a snapshot named in `orientation.md`:
 - In HIVE!, being caught on drop 5 pays 8 credits; on drop 4, nothing.
 - A base's cargo check finds contraband about one visit in two.
 
+## Overview sources
+
+The Overview (`index.html`) rests on these, each read on 19 December
+2026; every score, date and quotation was read off the page image.
+Archive.org leaves are 0-based (`/page/n<leaf>`).
+
+| Source | Item and leaf | Used for |
+|---|---|---|
+| Zzap!64 issue 58, February 1990, pages 8-9 | `zzapp_64_issue_058_600dpi`, n7-n8 | Gold Medal; Presentation 97, Graphics 95, Sound 58, Hookability 97, Lastability 95, Overall 97 %; reviewers Robin (Hogg), Phil (King), Stu (Stuart Wynne); £19.99 disk only; "at least eight star systems"; ten tactics |
+| Zzap!64 issue 58, page 35 | same, n34 | the CD compilations article: disk-only games "couldn't be converted" |
+| Zzap!64 issue 58, page 43 | same, n42 | competition question 3, the number of tactics |
+| QuestBusters vol. 6 no. 11, November 1989, pages 3 and 5 | `questbusters-v6n11`, n2 and n4 | Lisa Michaels, PC version; eight systems; HIVE! "after the fifth drop"; the 16-page booklet as protection |
+| Computer Gaming World 66, December 1989, page 38 | `Computer_Gaming_World_Issue_66`, n37 | Omar DeWitt, Apple II version; eight systems |
+| Computer Gaming World 66, Origin's advertisement | same, n46 (also in issue 64, October 1989) | "seamless integration", "first ORIGIN Cinematic Experience", "We create worlds", $49.95, C-64/128 |
+| Compute!'s Gazette 82, April 1990, page 78 | `Compute_Gazette_Issue_82_1990_Apr`, n79 | Jeff Seiken |
+| RUN 76, April 1990, page 16 | `run-magazine-76`, n17 | Art Lewis Kimball, B−; HIVE! prize after "four levels" |
+| The Games Machine, June 1990, page 60 | `thegamesmachine199006`, n59 | readers' solution; "Manchi will always attack you" |
+| Commodore User 75, December 1989, page 6 | `commodore-user-magazine-75`, n5 | UK release "at the end of December" |
+| HIVE! leaflet | `space-rogue-hive`, n0 | "Survive five or more drops"; "ORIGIN Interworld Megacorp" |
+
+Code ties behind the Overview's table, each checked against the listings:
+the planet tiles 100-107 of `NAV.TIL` have frame bits 3 in
+`nav_tile_kinds` (`$5064`, `$5068`), four pictures each; `tactic_names`
+(engine `$0CAE`) holds cruise, follow, pursue, close, swerve, stand,
+circle, flee, elude, ram; `ai_fight_score` gives faction 3 a fixed 2;
+`hive_game_over` pays (n − 4) × 8 credits from drop 5.
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -246,7 +273,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `test_discoveries.js` runs `hive_raise_mound` for every drop from 0 to 255 and every result.
 - `test_discoveries.js` runs `distress_call` (`$7359`) and compares every tone and silence with this timeline.
 
-### index.html
+### how-it-works.html
 
 - The title, from a clean boot in VICE.
 - Each picture is a frame recorded in VICE, the memory and the video chip's registers at the start of a frame and every write to them during it, drawn by the site's renderer.
