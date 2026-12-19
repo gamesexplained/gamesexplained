@@ -142,16 +142,34 @@ structure. Write the final prose after the demonstrations work.
 
 ## Design the demonstrations
 
+Make each demonstration gorgeous, full of animation, sound and life, and
+put real effort into it: it is where the reader plays with the game, so
+give it the care of a small game of its own. Aim at
+`games/c64/stunt-car-racer/opponents.html`, the best on the site: the
+computer's car, rendered in 3D, leaps a ramp on its three springs, and
+on the road, seen from high behind your car as the game never shows it,
+the reader drags both cars to see what the other driver does. Sound
+would make even those better. How to get there is yours to choose; the
+points below are what a demonstration needs, not a recipe.
+
 - **Show the thing the widget is about.** A widget about how a game
-  element moves or behaves shows that element: drawn the way the game
-  draws it, as `games/c64/ancipital/how-it-works.html#gravity` shows the
-  player jumping between the walls of one of the game's rooms, or in a
-  picture that shows it better, as the custom 3D renders of the
-  computer's car on its springs do in
-  `games/c64/stunt-car-racer/opponents.html`. A rule about movement
-  shows the figures moving on a piece of the map. Numbers can go beside
-  the picture, never in its place: a slider that moves a number or a
-  plain rectangle leaves the reader to imagine the game for themselves.
+  element moves or behaves shows that element, recognisable from the
+  game, and often puts the game's own sprites in a new setting where
+  the reader plays with the mechanic freely: two figures whose beams
+  must not cross teach the rule best as their animated sprites, walking
+  where the reader drags them, and least as two sliders, two rectangles
+  and a line. Numbers can go beside the picture, never in its place,
+  because a slider that moves a number or a plain rectangle leaves the
+  reader to imagine the game for themselves.
+- **Frame it to show the rule.** The whole screen as the game draws it
+  is one way. A crop, a close-up, the element lifted out of the game, or
+  a view the game never gives is often better:
+  `games/spectrum/manic-miner/how-it-works.html#guardians` enlarges the
+  screen around the player and a guardian, each in its own colour, so
+  the reader sees the touch of pixels that kills, and
+  `games/c64/wizball/graphics.html#cast` lifts every sprite out of play
+  and moves it with the game's own code. A rule about movement shows the
+  figures moving on a piece of the map.
 - **Use actions the reader understands.** Let them move a character,
   place a target, throw an object, or step a decision when those actions
   explain the rule. Sliders suit quantities such as time or score.
