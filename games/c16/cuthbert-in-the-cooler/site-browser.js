@@ -7,7 +7,7 @@ async function check(browser,base,out=null) {
   const ctx=await browser.newContext({viewport:{width:1280,height:900}}),page=await ctx.newPage(),errors=[];
   watchErrors(page, base, errors);
   const url=file=>`${base}/c16/cuthbert-in-the-cooler/${file}.html`;
-  async function go(file){await page.goto(url(file));await page.waitForFunction(()=>globalThis.coolerReady===true);}
+  async function go(file){await page.goto(url(file));if(file==='index')await page.waitForLoadState('load');else await page.waitForFunction(()=>globalThis.coolerReady===true);}
   async function range(id,value){await page.locator('#'+id).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));},value);}
   async function nonblank() {
     assert(await page.locator('main canvas').count()>0);
@@ -28,6 +28,11 @@ async function check(browser,base,out=null) {
     await page.screenshot({path:path.join(out,`${file}-desktop.png`)});
   }
   await go('index');
+  assert.equal(await page.locator('main canvas').count(),0,'the Overview has no widgets');
+  for(const id of ['game','history','makers','reception','others'])assert.equal(await page.locator('#'+id).count(),1,`Overview section ${id}`);
+  await photos('index');
+
+  await go('how-it-works');
   await range('ct-packet',23);assert.match(await page.locator('#ct-packet-readout').textContent(),/24\/24/);
   await page.locator('#ct-packet-next').click();assert.match(await page.locator('#ct-packet-readout').textContent(),/1\/24/);
   await page.locator('#ct-packet-prev').click();
@@ -46,7 +51,7 @@ async function check(browser,base,out=null) {
   await page.locator('#ct-ai-roll').click();assert.match(await page.locator('#ct-ai-values').textContent(),/First timer read \d+ · fresh read \d+/);
   for(const name of ['Walking','Bomb and detonation','Held fire at the exit'])await page.getByRole('button',{name:new RegExp(name)}).click();
   const stop=page.getByRole('button',{name:/stop/i});if(await stop.count())await stop.last().click();
-  await nonblank();await photos('index');
+  await nonblank();await photos('how-it-works');
 
   await go('discoveries');
   await page.locator('#ct-add-pickup').click();assert.equal(await page.locator('#ct-score').textContent(),'001000');
@@ -104,7 +109,7 @@ async function check(browser,base,out=null) {
   await page.locator('#ct-cast').selectOption('0');await nonblank();await photos('graphics');
   for(const width of [375,768]) {
     await page.setViewportSize({width,height:900});
-    for(const file of ['index','discoveries','levels','graphics']) {
+    for(const file of ['index','how-it-works','discoveries','levels','graphics']) {
       await go(file);
       const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
       assert(size.scroll<=size.viewport+1,`${file} overflows at ${width}: ${JSON.stringify(size)}`);
@@ -137,7 +142,7 @@ async function check(browser,base,out=null) {
   assert.match(await animation.locator('#ct-cast-label').textContent(),/frame 2\/4/);
   await paced.close();
   assert.deepEqual(errors,[],'browser errors');
-  console.log('OK — four tabs, every level/shape, all controls, sound, 375/768px layouts, and actual animation pacing/boundaries');
+  console.log('OK — five tabs, every level/shape, all controls, sound, 375/768px layouts, and actual animation pacing/boundaries');
   await ctx.close();
 }
 

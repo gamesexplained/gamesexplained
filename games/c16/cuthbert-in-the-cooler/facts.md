@@ -154,7 +154,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The five deaths occur at polls 8–12 in plus4emu, an emulator, and in a replay of the original code on a second C16 model.
 - The final boundary is also verified in plus4emu by setting the preceding value to `$FF`.
 
-### index.html
+### how-it-works.html
 
 - The held-fire excerpt matches the input checks recorded in plus4emu, the emulator used for the reference screenshots.
 - With the grid off, 0 of 64,000 display pixels differ from the frozen plus4emu reference.
