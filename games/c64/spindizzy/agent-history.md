@@ -108,3 +108,6 @@ depth is above the object's, not below; `sort_sprites` puts the deepest
 (nearest) first. The snapshot's $C2A9 is 0; `init_and_title` sets it to
 3, Gerald's cyan, which the page sets as the game does.
 
+## Follow-up: the Overview (19 December 2026)
+
+The old first page became `how-it-works.html`, opening on the room drawing, and a new `index.html` gathers the game's makers, reviews and the claims against the code. Drawing every room's grid from above showed that the floors spell SPINDIZZY, HAWKWIND and HI MUM, which Games That Weren't had reported in a preview build. The German instructions give ESC for the credits screen, so `features.md` now says the manual mentions it. C64-Wiki answered automated reads with an error page and was not used.

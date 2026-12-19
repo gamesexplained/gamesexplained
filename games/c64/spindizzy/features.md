@@ -51,7 +51,7 @@ Found in the code, not in the manual.
 | Feature | Status | Where |
 |---|---|---|
 | A cheat: "I LIED!" in the RAM at $DF00 when the game starts stops the time going down; the credits screen says there is no cheat mode | live | `check_cheat_password` $6076 |
-| RUN/STOP on the title shows a screen of credits and hints, which the title does not mention | live | `credits_screen` $70F0 |
+| RUN/STOP on the title shows a screen of credits and hints, which the title does not mention; the German instructions give the Amstrad's ESC key for it ("ESC von der Titelseite drücken") | live | `credits_screen` $70F0 |
 | RESTORE, alone or with RUN/STOP, goes back to the title from anywhere | live | `cbm80_cold_vector` $8000 |
 | Inhabitants are drawn from Gerald's two spare shapes, so I changes their shape as well as his | live | `draw_object` $A535, `change_shape` $7223 |
 | The clock counts passes of the main loop, not frames, so at the fast speed it runs about twice as fast in real time | live | `main_loop` $8DA1 |
