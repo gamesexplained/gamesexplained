@@ -69,3 +69,10 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   clock page shared with three games, the limit of four against Arcade
   History's nine, and points kept for a person missed late. Sources and
   photo credits are in features.md.
+- 19 December 2026, the Overview. index.html moved to how-it-works.html;
+  "The game", "The unit", "The makers" and "After 1981" moved to the new
+  Overview with their ids, and the other thirteen ids redirect. The
+  tests that read the page (test_frame, test_sound, test_speed) now read
+  how-it-works.html. No scan of the 1981 leaflet and no review of the
+  time turned up: Electronic Games of 1981 to 1983 names Parachute,
+  Octopus and Popeye among game watches, never Fire.
