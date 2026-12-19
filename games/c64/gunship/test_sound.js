@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own code. index.html's gs-music block
+// Hold the page's two sound players against the game's own code. how-it-works.html's gs-music block
 // (createDriver) runs the title's tune player and the flight's effect player on the kit's 6502,
 // handed in as sid.js hands it, from the listings over GS_TUNE_RANGES and GS_SFX_RANGES alone.
 // Here the same routines run on the kit's simulator over each listing's whole memory: for the tune,
@@ -13,7 +13,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { createDriver, GS_TUNES, GS_EFFECTS, GS_TUNE_RANGES, GS_SFX_RANGES } =
   g.run(page, 'gs-music', 'createDriver', 'GS_TUNES', 'GS_EFFECTS', 'GS_TUNE_RANGES', 'GS_SFX_RANGES');
 const T = g.listing('parts/title/listing.json'), F = g.listing('parts/flight/listing.json');

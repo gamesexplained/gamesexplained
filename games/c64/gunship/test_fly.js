@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's flight over the theatres to the game. index.html's gs-fly block
+// Hold the How it works page's flight over the theatres to the game. how-it-works.html's gs-fly block
 // (gsFlyMemory, gsFlyView) runs the flight's own view_frame ($8F01) on the kit's 6502. With the
 // flight's listing, Western Europe's bytes and the eye where the recorded cockpit frame
 // (GS_COCKPIT) had it (x $3F00, y $B000, height $09E4, heading, pitch and roll 0), the window it
@@ -12,7 +12,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const f = g.run(page, 'gs-fly', 'gsFlyMemory', 'gsFlyView', 'GS_COCKPIT', 'GS_VIEWS');
 const { GS_THEATRES } = g.run(page, 'gs-levels', 'GS_THEATRES');
 g.sameBlock('gs-levels', page, 'levels.html');
