@@ -1,20 +1,8 @@
 # Rescue on Fractalus! — TODO
 
-Tier recorded: **bronze**. Coverage is 100 %, the facts are verified and
-every step ran on a proven model (claude-opus-5-5), but two of Silver's
-requirements were left out by choice:
-
-- **A player for the tunes.** The game has three (the title's, the score
-  screen's, the flight back into the mother ship), each three sounds on
-  the sound player at `$918C`. How it works describes them in words.
-- **A Graphics tab.** The shapes of the moving things (the running
-  figures, the saucers, the torpedo, the horizon's frames, the Jaggi's
-  face) and the loading pictures. The pages show the game through a few
-  emulator screenshots only.
-
-This run kept the game's music and art off the pages beyond those
-screenshots. Whether to add them is the maintainers' call; with both in,
-and the reader review's remaining points below, the game meets Silver.
+Tier recorded: **silver**. Gold needs a person's pass over the copy,
+section by section. Platinum needs a Play tab, a playable port of the
+game, which this run did not build.
 
 ## The listing
 
@@ -39,5 +27,13 @@ and the reader review's remaining points below, the game meets Silver.
 
 - How it works #guns gives the aim in the game's units, with no time
   scale (the open question above).
-- Pictures of the pilot, the ace and the Jaggi beside #wrecks and
-  #airlock (the Graphics tab above).
+- How it works #sound: a view of the saucer sound's pulse width, the
+  thing that changes as it comes near (the kit's player shows
+  frequency only).
+- Graphics #cast: a strip of every picture under each tile, with the
+  current one marked, as Wizball's cast has; the launch bay, tunnel
+  and stars drawn as one scene with the level sign over them.
+- Discoveries #road-race: the car and the noise of the Road Race
+  title sequence (only the two cards are drawn).
+- Whether the droid's name is new for each demo, seen live (F7 does not
+  register through VICE's keyboard matrix; the code says it is).

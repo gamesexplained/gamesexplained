@@ -53,3 +53,55 @@ quoted, the phone tables, the booklet's promise and the repeated-level
 call. Left, with reasons: pictures of the figures and a tune player (as
 above); a `Bug:` section for the edges (shown on How it works, and the
 ship flies over the ridges); the guns in seconds (open in `TODO.md`).
+
+## 19 December 2026, claude-opus-5-5
+
+The contributor asked for the site's usual standard: the music, the
+sound effects and the game's art. This pass added them and took the
+game to Silver.
+
+Sound: the game's own sound player cut from the listing into How it
+works, five tunes and 30 effects, one effect a button, each held
+against the game's routines on the kit's 6502 (`test_sound.js`). The
+score screen's tune is cut off by the title tune after 14.5 seconds; a
+second button plays it on, and it loops from frame 1,369 with a period
+of 1,280 frames, a part no player hears.
+
+Graphics: a new tab that runs the game's own drawing routines over the
+listing's memory: the saucer (every entry of its table), the running
+figures, the Jaggi at the window, the guns, wrecks and explosions, the
+torpedo, the level sign and the demo's droid names, the cockpit's
+horizon and altimeter in a made-up flight, and the two loading
+pictures from the disk's bytes (`test_graphics.js`).
+
+Wrong turns: the Jaggi's "eyes" and "mouth" were its arms with fists
+and its head (the reader review saw it; the labels are renamed). The
+torpedo is drawn every other frame, not every fourth: two of the four
+interrupt jobs call it. The demo's droid name is new for each demo,
+not once per power-on: `start_descent` clears `$1132`. The saucer's 66
+pictures are 66 addresses; six are mirrored copies of pictures that
+are the same both ways, so 60 look different. The F7 key never
+registered through VICE's keyboard matrix, so the droid name rests on
+the code, not a live run.
+
+Finds: TITLE1-3 are the opening titles of The Great American
+Cross-Country Road Race, loaded at every boot and never run
+(Discoveries #road-race). Night is a clock in flight from level 16,
+seen live with the clock poked; `set_level_rules` gives levels 17-39 a
+later start that `start_descent` clears before it is read
+(Discoveries #night).
+
+Reader review 2 (claude-opus-5-5, `work/reports/reader-review-2.md`).
+Fixed: the arms and blows, the saucer's wording and its whole table,
+the heading narrowed to what the tab draws, the level sign held whole
+before it splits, a white Jaggi beside the pilot, the cockpit's
+instruments zoomed and its still parts said, the loading pictures
+started when seen and the Activision screen described as it is made,
+the score tune's unheard ending, the `return_only` count, the process
+in the sound caption, the Road Race prose. Left, with reasons: the
+pulse width view for the saucer's sound (the kit's player has no such
+view); a button for the gun's empty second sound (there is nothing to
+hear); the Road Race car and noise (only the title cards are drawn);
+picture strips under every tile, as Wizball has (the saucer table and
+the blow counter only); the launch bay scene (the heading now names
+what the tab draws).

@@ -10,7 +10,8 @@
 //   queue_sound ($950D), the stops through stop_all_sounds ($958D), and the bytes written, then
 //   start_queued ($951F) and sound_player ($918C) once a frame, as the frame interrupt calls them;
 //   no voice gated on at volume 0;
-// - the tunes: the title's repeat from frame 641 every 1,280 frames and at no frame before; the
+// - the tunes: the title's repeat from frame 641 every 1,280 frames and at no frame before, and
+//   the score screen's tune, played past the cut, from frame 1,369 every 1,280 frames; the
 //   jingle ends after 170 frames and sets bit 7 of $14B8 on its last, which the loader waits for;
 //   the level-complete tune sets $D3 on its first frame and clears it on its last, the 154th, which
 //   return_to_mother_ship waits for; the score screen's tune clears $D4 after 728 frames, where
@@ -96,24 +97,26 @@ function compare(list, label, most) {
     if (gateOnSilent) fail(`${label} ${b.name}: ${gateOnSilent} gates turned on at volume 0`);
   });
 }
-compare(D.RF_TUNES, 'tune', [0, 641 + 2 * 1280, 0, 0]);
+compare(D.RF_TUNES, 'tune', [0, 641 + 2 * 1280, 0, 0, 1369 + 2 * 1280]);
 compare(D.RF_SOUNDS, 'sound', []);
 
 // ---- the tunes
 const names = D.RF_TUNES.map(t => t.name);
-{
-  const lp = D.RF_LOOPS[1], o = original(D.RF_TUNES[1].ev);
+for (const t of [1, 4]) {
+  const lp = D.RF_LOOPS[t], o = original(D.RF_TUNES[t].ev);
   const state = () => Buffer.from(o.m.subarray(0x9F80, 0xA000)).toString('hex') + Buffer.from(o.m.subarray(0x70, 0x80)).toString('hex') + o.m[0x1A] + ',' + o.m[0x1B];
   const seen = new Map();
   for (let f = 1; f <= lp.from + lp.period; f++) {
     o.frame();
     const s = state();
-    if (f === lp.from + lp.period) { if (seen.get(s) !== lp.from) fail(`the title's state at frame ${f} is ${seen.has(s) ? 'that of frame ' + seen.get(s) : 'new'}, not that of frame ${lp.from}`); }
-    else if (seen.has(s)) { fail(`the title's frame ${f} repeats frame ${seen.get(s)}, before the loop the page gives`); break; }
+    if (f === lp.from + lp.period) { if (seen.get(s) !== lp.from) fail(`${D.RF_TUNES[t].name}: the state at frame ${f} is ${seen.has(s) ? 'that of frame ' + seen.get(s) : 'new'}, not that of frame ${lp.from}`); }
+    else if (seen.has(s)) { fail(`${D.RF_TUNES[t].name}: frame ${f} repeats frame ${seen.get(s)}, before the loop the page gives`); break; }
     else seen.set(s, f);
   }
-  if (lp.from !== 641 || lp.period !== 1280 || D.RF_LOOPS.filter(Boolean).length !== 1) fail('the loops are', JSON.stringify(D.RF_LOOPS));
 }
+if (JSON.stringify(D.RF_LOOPS) !== JSON.stringify([null, { from: 641, period: 1280 }, null, null, { from: 1369, period: 1280 }])) fail('the loops are', JSON.stringify(D.RF_LOOPS));
+// the score screen's tune in full is the score screen's three sounds with no stop
+if (JSON.stringify(D.RF_TUNES[4].ev) !== JSON.stringify(D.RF_TUNES[3].ev.filter(e => e[1] >= 0))) fail('the full score tune is not the score tune without its stop');
 // a byte the tune writes, frame by frame: [frame, value] at each change, and the frame it ends
 function watch(t, a, most = 3000) {
   const o = original(D.RF_TUNES[t].ev.filter(e => e[1] >= 0));

@@ -14,12 +14,14 @@ time, operating system and tool versions.
 
 ## What was changed in the kit
 
-- `kit/lessons/2026-12-17-rescue-on-fractalus.md`: the run's lessons (a map that one routine indexes as a single byte and another as rows and columns; a finding that stays in a listing comment and never reaches the notes; a comment comparing a random byte with a threshold, checked on all 256 values).
+- `kit/lessons/2026-12-17-rescue-on-fractalus.md`: the run's lessons (a map that one routine indexes as a single byte and another as rows and columns; a finding that stays in a listing comment and never reaches the notes; a comment comparing a random byte with a threshold, checked on all 256 values; a setting cleared by the next routine before it is read; a count of pictures taken from addresses rather than pixels).
 
 ## Candidates
 
 - A finding that lives only in a listing comment. `70-minisite`'s "Plan the explanation" builds the leads from `features.md`, `facts.md`, `cheats.md`, `orientation.md` and `media.json`. This run's description of the fractal ridges was in the comment of `draw_fractal_edge` and in none of those, so it missed the pages until the reader review. A skill could say: before the leads list, read the longest routine comments in `symbols.json` for findings the notes do not hold. No other game folder shows the same miss yet.
 - Two routines that read one table with different arithmetic. The landscape digger here steps through a 16 by 16 map with a one-byte index, so a step off a row's end lands on the next row; the drawing wraps each row on itself. A claim made from the digger's view ("every valley is joined") was false for the map as drawn in 37 % of maps. A skill could say: when one routine builds a map and another reads it, check a claim about the map in the reader's indexing. No other game folder is known to have the same shape.
+
+- A key pressed through `vice.py`'s matrix call may never reach a game that reads its own keys. On 19 December 2026 F7 held this way left the game's key byte at 0, while F1 and F5 gave `$81` and `$85`. The cause was not found, so the claim it was meant to test (a new droid name for each demo) rests on the code. If another game meets it, the matrix tool's F7 is the first suspect.
 
 ## Maintainer asks
 

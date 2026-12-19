@@ -17,3 +17,15 @@
   listing said a Jaggi was disguised when the random byte was below the
   level's threshold; the code disguises it when the byte is above, so
   the rate ran the other way across the levels.
+- A value one routine sets can be cleared by the next before anything
+  reads it, and each routine read alone looks right. Rescue on
+  Fractalus gives late levels a later time of day in its level rules,
+  then the routine that starts the descent clears every flight
+  variable, the clock among them. Before writing what a setting does,
+  find the first read after the write and check that no clear sits
+  between them.
+- A picture count taken from a table of addresses counts addresses, not
+  what is drawn. Six of the saucer's 66 addresses hold mirrored copies
+  of pictures that are the same both ways, so the table draws 60
+  different pictures. Compare the pixels before saying how many
+  pictures a reader will see.

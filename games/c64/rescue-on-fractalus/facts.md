@@ -77,15 +77,87 @@ from reading the code in the snapshot named in `orientation.md`.
   and the Jaggi's face are drawn into the bitmap of the bank at `$8000`
   over a copy of the landscape from the bank at `$4000`
   (`figure_runs_to_ship`, `$E892`; `jaggi_attack`, `$EA9E`).
+- The saucer is sprites 6 and 7 side by side (frames `$68` and `$69`,
+  `$5A00` and `$5A40`), both stretched to double width. `draw_saucer`
+  (`$5180`) fills them again every fourth frame (from `flight_jobs_a`,
+  `$31CE`). Its table of pictures, by distance and bank angle, has 74
+  entries that point at 66 different addresses; the nearer sizes are
+  widened four or two times. Tilts 5 to 8 of each size are mirrored
+  copies of tilts 3 to 0, made at start-up (`mirror_pictures`), and
+  six of those copies are of pictures that are the same both ways, so the
+  74 entries draw 60 different pictures. Each time it is drawn its colour is the next
+  of `saucer_colours` (`$538B`: blue, cyan, light blue, grey). After a
+  torpedo hit `saucer_whole` (`$0942`) is 0 and every row is ANDed with
+  a random byte, so the saucer breaks up until it is taken away;
+  `aim_saucer` gives it a new drift and speed as it is hit (`$45EF`).
+  *Run:* `test_graphics.js` runs `draw_saucer` on the kit's 6502 and
+  checks every row against the pictures.
+- The running figure: `figure_runs_to_ship` draws 8 steps a call, a
+  step every third frame: it waits at `$E899` for the frame counter `$FD`
+  to reach 3, and a step's drawing takes about half a frame. The pixels that take
+  their colour from colour RAM are its head and hands: white for a pilot,
+  purple for an ace (`$C9`), green for a Jaggi, and white again for a
+  disguised Jaggi from level 11 (`$0F6B`).
+- The Jaggi at the window is four parts (`draw_jaggi_face`, `$EB5D`): two
+  raised arms with their fists (`jaggi_arms`, one picture, the left one
+  mirrored), the head between them (`jaggi_heads`) and the body below
+  (`jaggi_body`). A blow lands as an arm's script starts again or shows
+  its last-blow frame. It rises into the window in five steps
+  (`$EB58`), then is redrawn every fifth frame: it waits at `$EB3A` for
+  `$FD` to reach 5, and one redraw takes about 70,000 to 80,000 cycles,
+  about four frames. `$1217`
+  counts the blows; the break-in is at `$ED6C`.
+- The guns, the wrecks (also drawn mirrored) and the explosion
+  (pictures `$8CB1`, `$8CE1`, `$8D11`, `$8D41`) are drawn into the view
+  by `draw_scaled_picture` (`$28DE`), each bit of the picture one dot,
+  scaled by distance.
+- The torpedo moves a step every other frame: `draw_torpedo` runs from
+  `flight_jobs_a` and `flight_jobs_c` (`$320D`, `$3283`), two frames
+  apart, and each call steps `$34` (`$C8BA`). Its picture shrinks over
+  seven steps as it flies; a burst is drawn at double size only when
+  the hit is near (`$CD` bit 5).
+- The panel: `panel_colours` (`$34E2`) turns the background blue at
+  raster line `$AC`, line 121 of the cockpit picture; the start-up
+  (`start_cockpit_title`, `$CD1E`) shows the picture from the bank at
+  `$4000` with `$D018` = `$78`.
+- The Activision loading screen is drawn by `  1985   `: 136 characters
+  of its own at `$C000`-`$C43F` (character 0 all `$FF`), the screen's
+  rows 7 to 12 from `$C648`-`$C737`, `$D018` = `$31`. Every other cell
+  is character 0, solid, in its colour RAM colour: black, and blue in
+  rows 7 to 12, columns 1 to 36. The letters are gaps in the solid cells
+  that show the background colour, light grey (`$D021` = `$0F`).
+  120 frames later PRESENTS appears at row 15, from the inverted letters
+  E, N, P, R, S and T copied from the character ROM (901225-01, `$DA28`
+  to `$DAA7`) to `$C440`; 180 frames after that the screen goes blank.
+  *Live:* VICE, boot from the disk.
+- The Lucasfilm Games logo is LOGO: a multicolour bitmap, its screen
+  colours, colour RAM and background (10,001 bytes). A star sprite
+  twinkles on it from the jingle's frame 124: three frames held in
+  LOADER at `$13D1`-`$1490`, shown in the order of the table at
+  `$13C1`.
 - The ridges: `draw_fractal_edge` (`$2B67`) splits each projected ridge
   line at its middle until every piece is one column wide. At each split
   the two end points' tags are added with the carry set (`$2BD8`); when
   the sum's bit 7 is clear the middle point stays on the line, when it is
   set the middle point moves by half the piece's width, down with the
   carry clear (`$2BEE`) and up with it set (`$2C08`). Read in the code.
-- Night: from level 16 the time of day (`$18B9`, level - 16, at most
-  23) picks the sky and ground colours (`sky_colours`, `$8DA9`;
-  `time_of_day_steps`, `$8DD1`).
+- Night: from level 16 a clock runs in flight. `time_of_day` (`$18B9`)
+  goes up by one every 256 frames (`$319A`-`$319F`), except while the
+  game is paused (`$41`) or the ship is landed (`$3B`); divided by 8 it
+  picks a step of `time_of_day_steps` (`$8DD1`): eight steps of full
+  day, then dusk, night (steps 11 and 12) and dawn, about 41 seconds a
+  step. With the ship's height band (`$32`, four bands, `$315C`) it
+  picks the sky and ground colours (`sky_colours`, `$8DA9`;
+  `ground_colours`, `$8DBD`). Below level 16 `set_level_rules` stops
+  the clock (`day_clock_off`, `$1861`, = the level). *Live:* with the
+  clock started in flight, `$18B9` went up every 5.1 seconds, and the
+  view turned to dusk at `$40` and to night at `$68`
+  (`reference/clock-*.png`).
+- `set_level_rules` sets `time_of_day` to level - 16, at most 23, from
+  level 16; `start_descent` then sets it to 0 (`$1B19`) before it is
+  read, so every descent starts at the start of the day and dusk comes
+  64 counts in, about 5.5 minutes of flight. *Live:* starting a game,
+  `set_level_rules` ran 4.6 seconds before the store at `$1B19`.
 
 ## Mechanics
 
@@ -164,7 +236,9 @@ from reading the code in the snapshot named in `orientation.md`.
   level + 1 to level + 4 after a success (`next_level_range`, `$BF00`).
   Choosing a lower level clears the score.
 - **Demo droid** (`droid_steer`, `$463A`): a random name of letter, digit,
-  letter, digit (`$185D-$1860`), picked once per power-on.
+  letter, digit (`$185D-$1860`), picked by `start_demo` while `$1132` is
+  0; `start_descent` sets `$1132` to 0 on every descent (`$1B40`), so
+  each demo picks a new name. Read in the code.
 
 ## Data tables
 
@@ -196,7 +270,9 @@ from reading the code in the snapshot named in `orientation.md`.
     for that at `$BECF`;
   - the score screen after a game (`$22`-`$24`), which sets `$D4` and
     clears it 728 frames in; `score_screen` waits for that at `$CA30`
-    and then starts the title tune, so the rest is never heard.
+    and then starts the title tune, so the rest is never heard. Played
+    on, the tune goes on and repeats from frame 1,369 every 1,280 frames
+    (`test_sound.js`, run on the game's sound player).
 - Sounds that read bytes the game changes as they play: the engine
   `$2B`, the launch tunnel `$06` and the boosters `$36` read their pitch
   at `$18B3`/`$18B4` (from the speed at `$4040`, or `tunnel_speed_up`);
@@ -209,8 +285,10 @@ from reading the code in the snapshot named in `orientation.md`.
 - Seven sounds share an empty script (`sound_00`, `$9687`): among them
   `$07`: an ordinary gun shot starts sounds `$07` and `$02`, so only `$02`
   is heard.
-- Calls to `return_only` (`$9136`), a lone RTS, sit where sound calls
-  would be (`stub_calls`, `$460E`; `saucer_hits_ship`).
+- `return_only` (`$9136`), a lone RTS, is called from eight places and
+  jumped to from one: `fly_boosters` (twice), `saucer_hits_ship`,
+  `torpedo_hits_saucer`, `stub_calls` and `stub_calls_y` (three),
+  `use_energy`, and the jump-table entry at `$18E4`.
 
 ## Unused things in the game
 
@@ -223,6 +301,15 @@ from reading the code in the snapshot named in `orientation.md`.
   *Live:* with the table copied to `$6900` and `$ABE4` called on the
   score screen, it draws the screen in `reference/old-high-scores.png`.
 - `copy_view_to_bank4000` (`$BC32`): never called.
+- TITLE1 (`$3E00`), TITLE2 (`$63F0`) and TITLE3 (`$7C00`) are the
+  opening titles of another Activision game of 1985, The Great American
+  Cross-Country Road Race: started at `$3E00` they show a car, noise,
+  the title and a credits card naming Kevin Kalkut and Alex DeMeo, then
+  jump to `$8009`. *Live:* memory read when LOADER starts (`$1200`) and
+  when the jingle starts (`$1304`) holds all three files byte for byte;
+  execute checkpoints at `$3E00`, `$3E83`, `$751B`, `$7C24`, `$7C84`,
+  `$7CF2` and `$7D27` were not hit before `$18C0`, and by then ACTIVISION
+  has loaded over them.
 - Two copies of the fast loader on the disk, `  1985 L ` and `  1985  R`.
 
 ## The listing's error rate

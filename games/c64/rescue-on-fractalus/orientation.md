@@ -32,8 +32,8 @@ loader of its own.
 1. Hard reset, then autostart the image, file 1 (COPYRIGHT). In
    `kit/c64/vice.py`: `vice.reset(rpc, "hard")`, then
    `vice.autostart(rpc, <image>, 1)`.
-2. The loading pictures (TITLE1 to TITLE3, then the Lucasfilm logo) show
-   while the rest loads. About 28 seconds after the autostart the LOADER
+2. The Activision screen (drawn by `  1985   `), then the Lucasfilm logo
+   (LOGO), show while the rest loads. About 28 seconds after the autostart the LOADER
    file is in memory: `$137E` holds `JMP $18C0`.
 3. Arm an execute checkpoint on `$18C0` and let it run. It stops about 89
    seconds after the autostart, with `$01` = `$36`. Save
@@ -88,7 +88,7 @@ pieces (`kit/skills/core/10-orient`, step 7):
 | CODE5 | `$C000` | all |
 | CODE6 | `$E000` | all |
 | LOADER | `$1200` | 878 of 880 |
-| TITLE1, TITLE2, TITLE3 | nowhere: the loading pictures, overwritten | |
+| TITLE1, TITLE2, TITLE3 | nowhere: another game's opening titles, in memory while the logo shows, then loaded over by ACTIVISION | |
 | `  1985 L `, `  1985  R` | nowhere | |
 
 The bytes that differ in ACTIVISION and CODE1 are working state the
