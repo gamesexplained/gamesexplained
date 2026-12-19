@@ -139,7 +139,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <canvas id="pu-rest" class="pu-screen" width="640" height="288" aria-label="Room 18, whose walls spell REST ROOM."></canvas>
     <p class="cap">Room 18 as the game's <code>draw_room</code> draws it from its record, run on the page's 6502.</p>
   </div>
-  <p>A room's walls are a bitmap of 45 bytes, one bit for two cells (<a href="index.html#rooms">How it works</a>), so a room can be drawn as freely as a picture. Room 18 is on the fourth row of the map, in the fourth column. It fills the EGY bar a step every pass, as fast as any room, and its only objects are three crushers. Its floor has nine gaps that lead out to room 0, each under a block of wall (<a href="#offmap">Five exits</a>).</p>
+  <p>A room's walls are a bitmap of 45 bytes, one bit for two cells (<a href="how-it-works.html#rooms">How it works</a>), so a room can be drawn as freely as a picture. Room 18 is on the fourth row of the map, in the fourth column. It fills the EGY bar a step every pass, as fast as any room, and its only objects are three crushers. Its floor has nine gaps that lead out to room 0, each under a block of wall (<a href="#offmap">Five exits</a>).</p>
 </section>
 
 <section id="offmap">
@@ -155,7 +155,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="pu-state" id="pu-xstate"></p>
     <p class="cap">Both rooms drawn by the game's own <code>draw_room</code>. On the left, the exit's cells: the blank cells on that edge, which <code>draw_room_objects</code> turns into exits. On the right, the cells on the opposite edge, where <code>leave_room</code> moves his block: 15 rows up or down, or 38 columns across, in the same column or row. In play, room 2's pit and room 24's corridor and ladder each take him to the room shown.</p>
   </div>
-  <p>Each room's record names four rooms, one for each edge, and any gap the walls leave on an edge is an exit to that room (<a href="index.html#rooms">How it works</a>). An exit byte of 0 is room 0 like any other number. Room 2's pit drops him into room 0, at the top left of the map, not into room 7 below it. In room 24, at the bottom right, the corridor along the foot of the screen leads left into room 0, and the ladder at the right climbs into room 14, two rows up.</p>
+  <p>Each room's record names four rooms, one for each edge, and any gap the walls leave on an edge is an exit to that room (<a href="how-it-works.html#rooms">How it works</a>). An exit byte of 0 is room 0 like any other number. Room 2's pit drops him into room 0, at the top left of the map, not into room 7 below it. In room 24, at the bottom right, the corridor along the foot of the screen leads left into room 0, and the ladder at the right climbs into room 14, two rows up.</p>
   <p>The gaps in the floors of rooms 18 and 19 also lead to room 0. Each of room 18's nine gaps lies under a block of wall, and room 19's lies under the foot of a ladder, which holds him when he lands on it.</p>
 </section>
 
@@ -186,7 +186,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">A column of character <code>$BC</code> beside itself, four rows high, as <code>draw_column</code> would draw it, moved by the game's <code>animate_chars</code> on the page's 6502 twenty times a second, as often as the main loop calls it. Drawn in the colours of room 24's ladder.</p>
   </div>
   <p>Three routines know about the lift. <code>animate_chars</code> scrolls the picture of character <code>$BC</code> up a line every third pass, as it scrolls the force field, so a lift would seem to rise. <code>draw_column</code>, which draws the ladders and the force fields, puts a second character beside each one for its right half. For the lift, as for the blank, that second character is the same one again, and every other column gets a different character beside it. Last, <code>player_move</code>, finding <code>$BC</code> under his feet, moves him up two lines a pass with <code>move_up</code>, the routine a jump uses.</p>
-  <p>A room would place a lift as a piece of scenery (<a href="index.html#objects">How it works</a>). Scenery is made by <code>make_decor</code>, which draws a row of floor for the characters <code>$A0</code> to <code>$BB</code> and from <code>$C8</code> up, and a column for any other. So <code>$BC</code> would be a column. The records place 18 pieces of scenery, and every one of them is something other than a lift.</p>
+  <p>A room would place a lift as a piece of scenery (<a href="how-it-works.html#objects">How it works</a>). Scenery is made by <code>make_decor</code>, which draws a row of floor for the characters <code>$A0</code> to <code>$BB</code> and from <code>$C8</code> up, and a column for any other. So <code>$BC</code> would be a column. The records place 18 pieces of scenery, and every one of them is something other than a lift.</p>
 </section>
 
 <section id="oldtune">
@@ -224,7 +224,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">10 · Bug</p>
   <h2 class="t">Bug: the title's colours are whatever the tape left behind</h2>
   <p class="lede">The game never sets the title screen's colours. Once a frame, the game's interrupt routine copies three bytes into TED, the chip that draws the picture, as the colours for the top of the screen. On the title, those bytes still hold what loading the tape left in them.</p>
-  <p>The top of the screen takes its colours from <code>room_colours</code> (<code>$0339</code>-<code>$033B</code>), which <code>draw_room</code> fills each time it draws a room (<a href="index.html#frame">How it works</a>). Those three bytes lie in the cassette buffer, a part of memory that the C16's built-in program, the KERNAL, uses when it reads a tape. Until the first room is drawn, they hold what the tape's loader left there: <code>$4C</code>, <code>$4A</code> and <code>$F0</code>, a blue-green, a yellow-green and black. A loader that left other bytes behind would give the title other colours.</p>
+  <p>The top of the screen takes its colours from <code>room_colours</code> (<code>$0339</code>-<code>$033B</code>), which <code>draw_room</code> fills each time it draws a room (<a href="graphics.html#frame">Graphics</a>). Those three bytes lie in the cassette buffer, a part of memory that the C16's built-in program, the KERNAL, uses when it reads a tape. Until the first room is drawn, they hold what the tape's loader left there: <code>$4C</code>, <code>$4A</code> and <code>$F0</code>, a blue-green, a yellow-green and black. A loader that left other bytes behind would give the title other colours.</p>
 </section>
 
 </main>
