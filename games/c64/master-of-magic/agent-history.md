@@ -244,3 +244,17 @@ works keeps a short section on the entry tables and a link, its
 `MOM_DATA` lost the sheet, the descriptions and the picture tables that
 only the cast read, and `weaponOf` and `attackMask` stay there for the
 combat section.
+
+## The Overview (19 December 2026)
+
+The first page became How it works (`how-it-works.html`) and a new
+Overview took `index.html`: the game, the reviewers' claims set against the
+code, the makers, the reception and other people's work. The sources and
+the scan leaves are in `facts.md`, "Overview sources". Commodore Horizons'
+scan is low resolution and its text layer misses the review; the page
+was found from the contents page ("Soft Hits", page 15) and read off the
+image. The one new code check was the demonstration flag `$03D3`, read
+only by the input routine and the title. Lemon64, Spectrum Computing and
+web.archive.org refused automated reads, so the Spectrum inlay's credit
+comes from the reading recorded in `features.md` on 24 September 2026.
+
