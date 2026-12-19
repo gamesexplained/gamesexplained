@@ -451,11 +451,16 @@ shape and is dead code: no `20 68 8B` or `4C 68 8B` appears anywhere in
   `$00xx`, off the left-hand end of a world that begins at `$02B0`, and
   `$A16B` deletes it on its first update. Roughly half of tank spawns take
   that branch.
-- **A shot fired anywhere but fully side-on can never hit anything.**
-  `$AD24` gives a new shot a per-frame base-row step from `$AD86`
-  (`-2, -2, -1, 0`, indexed by `|$59|`). `$B344` refuses any actor whose
-  base row is not `$58`, so only a shot fired at a full side facing keeps
-  its row and stays collidable.
+- **A shot fired anywhere but fully side-on can hit only a tank.** This is
+  the manual's "tank attack" posture, not a bug. `$AD24` gives a new shot
+  a per-frame base-row step from `$AD86` (`-2, -2, -1, 0`, indexed by
+  `|$59|`). `$B344` refuses any shot whose base row is not `$58`, so only a
+  side-on shot can hit a shed, a jet or the mine. A turned shot falls
+  towards the front of the screen, and when its height drops under 4
+  `$B1CC` turns it into a ground burst unless its base row has reached 3.
+  `$B4AF` sends a burst below `$58` to `$B552`, which destroys a tank whose
+  base row is within about ten and whose world X is within 13 units. A
+  side-on shot bursts at `$58` and is never tested against the tanks.
 - `$B652` admits shed indices 0 to 2 while the identical box test at
   `$B369` admits 0 to 3, so an explosion over the fourth shed could never
   open it. `$BE63` writes 1 into `$0CF7` before play, so it is always
@@ -489,7 +494,7 @@ shape and is dead code: no `20 68 8B` or `4C 68 8B` appears anywhere in
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
-### index.html
+### how-it-works.html
 
 - The same moment out of the emulator, for comparison.
 

@@ -40,22 +40,30 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">Commodore 64 &middot; 1982 &middot; Br&oslash;derbund Software</p>
   <h1>Choplifter</h1>
-  <p class="sub">What Choplifter does that the manual does not say: a shot fired while the helicopter is turning flies through everything it meets, and half the tanks the game sends never arrive.</p>
+  <p class="sub">What Choplifter does that the manual does not say: a shot fired towards the player flies through the jets and can hit only a tank, and half the tanks the game sends never arrive.</p>
 </header>
 <main class="wrap">
 
 <section id="shot">
   <p class="fig">01 &middot; The shot</p>
-  <h2 class="t">Bug: a shot fired while turning cannot hit anything</h2>
+  <h2 class="t">Secret: only a shot fired towards the player can destroy a tank</h2>
   <p>Objects carry two vertical numbers: a
-    height and a base row, which stand in for depth. Everything that can be hit sits on the
-    player's base row, <code>$58</code>, and the first thing the collision code at
-    <code>$B344</code> does is check that a shot is still on it. When the helicopter fires,
-    <code>$AD24</code> gives the shot a per-frame base-row step from the table at
-    <code>$AD86</code>, indexed by how far round the machine has turned: <code>-2, -2, -1,
-    0</code>. Only a shot fired from a full side-on facing gets zero and stays on the player's
-    row. Every other shot walks off it within a frame or two and is refused for the rest of its
-    life. It still flies, it still looks right, and it passes through everything.</p>
+    height and a base row, which stands in for depth. The helicopter, the jets, the mine and
+    the sheds sit on the player's base row, <code>$58</code>. The tanks drive nearer the
+    player, on base rows 5 to 12. When the helicopter fires, <code>$AD24</code> gives the shot
+    a per-frame base-row step from the table at <code>$AD86</code>, indexed by how far round
+    the machine has turned: <code>-2, -2, -1, 0</code>.</p>
+  <p>A shot fired from a full side-on facing gets zero and stays on the player's row. The
+    collision code at <code>$B344</code> tests it against the sheds, the jets and the mine, and
+    when it bursts on the ground it can open a shed or kill a hostage. A burst on the player's
+    row is never tested against the tanks, so a side-on shot cannot hurt one.</p>
+  <p>Every other shot walks off the player's row within a frame or two, and <code>shot_hit_test</code>
+    refuses it from then on, so it flies straight through a jet. It falls towards the front of
+    the screen at the same time. When it lands, <code>$B4AF</code> sees a burst below the
+    player's row and sends it to the tank test at <code>$B552</code>, which destroys a tank
+    close to the burst. This is the "tank attack" posture of the manual: the helicopter turns
+    to face the player, and only then can it shoot back at the tanks. A shot fired from high
+    up reaches base row 3 before it lands, and the game throws it away without a burst.</p>
 </section>
 
 <section id="tanks">
@@ -109,12 +117,12 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     pass counter <code>$89</code>, the message timers), so a busy frame stretches one and not
     the other.</p>
 
-    <h3 style="font-size:16px;margin-bottom:6px">Sixteen to a shed, not eighteen</h3>
+    <h3 style="font-size:16px;margin-bottom:6px">Eight of the fourth shed's sixteen are already outside</h3>
     <p style="color:var(--ink-soft);margin:0 0 6px">The manual says the hostages are locked in
-    barracks, eighteen per barracks. <code>start_sortie_world</code> puts 16 in each of the first three sheds
-    and 8 in the fourth, which starts a sortie already open, with its other 8 walking about
-    outside. That is 64, the number the game ends on when <code>hostages_saved</code> reaches
-    <code>$40</code>.</p>
+    barracks, 16 per barracks, and that one barracks has already been blown open.
+    <code>start_sortie_world</code> puts 16 in each of the first three sheds and 8 in the fourth,
+    which starts a sortie already open, with its other 8 walking about outside. That is 64, the
+    number the game ends on when <code>hostages_saved</code> reaches <code>$40</code>.</p>
   </div>
 </section>
 
