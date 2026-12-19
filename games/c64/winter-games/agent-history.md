@@ -131,3 +131,23 @@ in the listing gives nothing. Hot Dog's frame 47 reads 11 bytes past its
 own, into frame 48's: every other packed frame ends exactly where the next
 begins. The drawing paragraph under Skating on How it works moved to the
 new tab's second part, which shows a frame's two layers apart.
+
+## 19 December 2026: the Overview tab
+
+The first page became How it works (`how-it-works.html`), and a new
+Overview (`index.html`) took its place, with "The game" moved onto it and
+the other nine sections redirected. The research read the manual, Zzap!64
+7, 12 and 13, Commodore User 26 and Compute!'s Gazette 54 off archive.org's
+page images, David Thiel's C64.COM interview, Chris Oberth's three-part
+interview in Retrogaming Times Monthly (the PDFs in the classicplastic.net
+archive; the tomheroes.com copies are gone) and GGB Magazine's history of
+Incredible Technologies. The credits question was settled from the makers'
+words: Ditton designed and wrote the game, Oberth wrote Speed Skating and
+the ceremonies and put the events together. Oberth's remark that he used
+Summer Games II's Rowing as the guide led to comparing the two listings:
+the same load address and entry, `pacer_adjust` identical but for two
+numbers, and Rowing's ripple marks still written under each skater. The
+loader's record 2, `?`, turned out to hold Summer Games II's closing
+ceremony's addresses, which the November 1985 advertisement promised.
+The disk images were not in this worktree, so the 47 unlisted sectors on
+side 1 stay open (`TODO.md`).

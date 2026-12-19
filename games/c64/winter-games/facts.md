@@ -238,15 +238,78 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - In the emulator `$878A` took values from 1 to 8 during a run, and each of them turns two or three of the four dots black: a dash in the sky that stays until the view turns again.
 - The bit stays set until every sound is stopped at the end of the run, and in the emulator the engine's copy of `$D418` held `$8F` from the crash on.
 
+### index.html
+
+- Each event at its start, the title and the menu, from the emulator (`reference/`).
+
 ### graphics.html
 
 - Every frame is made from the listing's bytes by the event's own code, run on the kit's 6502 in this page.
 
-### index.html
+### how-it-works.html
 
-- Each event at its start, from the emulator.
 - `test_marks.js` checks the page against the routine.
 - `test_music.js` runs every button against the game's code and checks every write to the sound chip, frame by frame.
 - `test_music.js` checks every write against the game's code.
 - Drawn by the site's model of the video chip from the frame's memory and the 30 writes the game made to the chip during it, recorded in the emulator in the left-hand bend from stretch 21, the sled high on the right wall.
 - The drawing matches the emulator's picture of the same frame pixel for pixel, but for the player's name on the bottom row: the video chip draws that row's letters from the character ROM, where the C64 keeps its own letters, and the page does not carry it.
+
+## Overview sources
+
+What the Overview (`index.html`) rests on, with the scan leaves read off
+the page images (archive.org leaf `n` numbers).
+
+- Manual, `Winter_Games_1985_Epyx`: n0 cover ("Game program designed by
+  Action Graphics, Inc."), n1 "Moment of Truth" (1988 Winter Games at
+  Calgary), n12 page 11 (Awards and Champion ceremonies; RUN/STOP with
+  RESTORE), n15 back cover (the Summer Games and Summer Games II
+  advertisement, "sixteen exciting events", "Combine the events").
+- Zzap!64 7, November 1985, `zzapp_64_issue_007_600dpi`: n1 the
+  advertisement ("six action-packed events", Speed Skating not among them;
+  "Opening, Closing and Awards Ceremonies"); n103 to n105 the review,
+  pages 104 to 106, a Sizzler: Presentation 95, Graphics 98, Sound 97,
+  Hookability 97, Lastability 94, Value for Money 95, Overall 94; comments
+  marked JR, P.S. and GP. Leaf n is page n + 1.
+- Zzap!64 12, April 1986, `zzapp_64_issue_012_600dpi` n61, page 63
+  (leaf n is page n + 2 here): readers' awards for 1985, Best Graphics
+  Winter Games 39 % (Summer Games II 14 %), Best Sports Simulation Summer
+  Games II 46 %, Winter Games 26 %.
+- Zzap!64 13, May 1986, `zzapp_64_issue_013_600dpi` n59, page 60: the
+  Figure Skating tip (falling to 6.0).
+- Commodore User 26, November 1985, `commodore-user-magazine-26` n25 and
+  n26, pages 26 and 27: Screen Star, Mike Pattenden; Graphics 5 stars,
+  Sound 3, Toughness 4, Staying Power 4, Value 4.
+- Compute!'s Gazette 54, December 1987, `1987-12-computegazette` n19,
+  page 20: Epyx's best sellers, Winter Games first, Summer Games II
+  second (Noreen Lovoi).
+- David Thiel's interview, C64.COM, 15 July 2013
+  (`http://www.c64.com/?type=4&id=31`, text served by
+  `gt_display_interview.php?interview=31`): Ditton designed and wrote the
+  game; Action Graphics' end; the six-channel sound system with a stack
+  per channel; the DX7 and the editor used on Winter Games.
+- Retrogaming Times Monthly 21 (February 2006), 24 (May) and 27 (August),
+  the PDFs in the classicplastic.net archive: Alan Hewston's interview
+  with Chris Oberth (Speed Skating, the opening and closing ceremonies,
+  putting the events together; Rowing as the guide) and "The Many Faces of
+  Winter Games". Part 3's list files Winter Games under the Apple II.
+- Frank Legato, "Just Incredible", GGB Magazine, 23 October 2024:
+  Ditton and Hodgson as Action Graphics' contractors on Winter Games, and
+  Ditton's quotation.
+
+Code ties, each checked on the listings of both games:
+
+- Speed Skating and Summer Games II's Rowing both sit at `$4C00` with
+  their entry at `$9400` (Winter Games resident `ldr_files` record 6;
+  Summer Games II resident `ldr_files` record 5). `pacer_adjust` is 34
+  bytes in each (speed-skating `$A289`, rowing `$A1D2`), identical but
+  for the floor (`$38` against `$58`) and the threshold for a double
+  step (`$A0` against `$90`). Both keep the skill at `$23` and the pacer's
+  flag at `$49`. Rowing's ripple timers at `$8800` are the marks that
+  Speed Skating's `draw_edge_top` writes and `trail_fade`, never called,
+  would count down.
+- Winter Games' `$087F` is Summer Games II's `sg1_events` (resident
+  symbol at the same address). File record 2, named `?`, holds Summer
+  Games II's closing ceremony's addresses: `$8100`, `$1000`, `$D010`,
+  `$1000`. The menu asks the loader for files 1 and 4 to 10 only, and the
+  resident for file 3.
+

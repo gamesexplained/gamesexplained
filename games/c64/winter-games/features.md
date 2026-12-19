@@ -87,7 +87,9 @@ Found in the code, not in the manual.
 
 ## Open questions
 
-- Who programmed the C64 version: Wikipedia names Richard A. Ditton
-  (artists Lonnie D. Ropp and Michael Kosaka, music David Thiel); C64-Wiki
-  names Chris Oberth, whom Wikipedia credits with the Apple II version.
-  The title screen says only "Action Graphics".
+- Who programmed the C64 version is answered from the makers' own words
+  (the Overview, `facts.md`, "Overview sources"): Richard Ditton designed
+  and wrote it (David Thiel, C64.COM, 2013; GGB Magazine, 2024), and Chris
+  Oberth wrote Speed Skating and the opening ceremony and put the events
+  together (Retrogaming Times Monthly 21, 2006). Wikipedia's graphics
+  credits for Lonnie D. Ropp and Michael Kosaka rest on Wikipedia alone.
