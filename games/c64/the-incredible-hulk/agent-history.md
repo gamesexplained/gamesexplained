@@ -141,3 +141,7 @@ plug the gas outlet and lift the ring instead.
 letters, missed "What shall I do?" (its capitals are $61-$7A), and the
 fast-forward pressed Return at the restore question for ever. The tail
 now reads both ranges.
+
+## 19 December 2026: the Overview
+
+The first page moved to `how-it-works.html` (its sections keep their old links through `game.json`'s redirects) and a new `index.html` became the Overview: the game, the people, the Chief Examiner, a table of claims beside the code, the making, the reception and other people's work. Every quotation and score was read off the scanned pages (leaves in `facts.md`). Checking the claims against the database found two the earlier pages had not made: LIGHT, one of the manual's "useful words", is in neither word list, and the only JUMP action is JUMP UP. Spatterlight's GitHub API was refused from the container, but raw.githubusercontent.com served its source files.
