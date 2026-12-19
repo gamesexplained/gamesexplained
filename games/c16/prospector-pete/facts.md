@@ -473,7 +473,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Pete digging is the game's `move_pete` (`$1F89`), called every other frame with the joystick held right and then left, and the figures are drawn by `stamp_figures`, `draw_figures` and `unstamp_figures`, all run on the kit's 6502 over a mine that `start_level` built.
 - The game's `stamp_figures`, `draw_figures` and `unstamp_figures`, as `irq_play` calls them before and after copying the view, run on the kit's 6502 over frames that `build_figures` made at start-up.
 
-### index.html
+### how-it-works.html
 
 - The title screen and level 1, in plus4emu.
 - The game's own routines, run on the kit's 6502 over the listing: `start_level` (`$1C54`) builds the mine with random numbers in place of TED's timers.
