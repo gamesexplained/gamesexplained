@@ -1,6 +1,6 @@
 'use strict';
 // Holds Turrican's pages to the game's own code and bytes:
-// - every tune and sound effect button: the page's driver (index.html and discoveries.html share it)
+// - every tune and sound effect button: the page's driver (how-it-works.html and discoveries.html share it)
 //   gives, call for call, the SID writes of the game's own player run on the whole listing of its
 //   part, and each button sounds when the exact AudioWorklet module renders it;
 // - the music's bytes are the listings' bytes, and the loading tune's (which no listing holds, since
@@ -24,10 +24,10 @@ function image(id) {           // a part's memory as its listing holds it, over 
   for (const r of g.json('parts/' + id + '/listing.json').records) if (r.b) m.set(r.b, r.a);
   cache.set(id, m); return m;
 }
-const I = data('index.html', 'tu-data'), S = data('discoveries.html', 'tu-sig-data');
-const block = g.sameBlock('createDriver', 'index.html', 'discoveries.html');
-assert.deepStrictEqual(block.pages.sort(), ['discoveries.html', 'index.html']);
-const port = g.run('index.html', 'createDriver', 'createDriver').createDriver;
+const I = data('how-it-works.html', 'tu-data'), S = data('discoveries.html', 'tu-sig-data');
+const block = g.sameBlock('createDriver', 'how-it-works.html', 'discoveries.html');
+assert.deepStrictEqual(block.pages.sort(), ['discoveries.html', 'how-it-works.html']);
+const port = g.run('how-it-works.html', 'createDriver', 'createDriver').createDriver;
 // the worklet's scope holds only the function's text, the data, atob and the shared CPU
 const createDriver = vm.runInNewContext('(' + port.toString() + ')', { atob: s => Buffer.from(s, 'base64').toString('binary') });
 
@@ -160,7 +160,7 @@ console.log('Sound:', calls, 'calls of the game\'s players,', matched, 'SID writ
 // The recorded frames: the screen split on How it works and the loading picture on Graphics.
 {
   g.lib('c64');
-  for (const [page, F, full, want] of [['index.html', I.frame, 'frame-1-1.json', '8cdfb92a9328b4836f4244e2a8c6812ec9dac8da10894cc04306081f80516228'], ['graphics.html', data('graphics.html', 'tu-loadpic'), 'frame-loadpic.json', '01ab484233063576d5a0f1b7b365235b43dc10a79e4b2b7792966af1c353c22e']]) {
+  for (const [page, F, full, want] of [['how-it-works.html', I.frame, 'frame-1-1.json', '8cdfb92a9328b4836f4244e2a8c6812ec9dac8da10894cc04306081f80516228'], ['graphics.html', data('graphics.html', 'tu-loadpic'), 'frame-loadpic.json', '01ab484233063576d5a0f1b7b365235b43dc10a79e4b2b7792966af1c353c22e']]) {
     const px = C64.renderFrame(F).px;
     assert.equal(sha(px), want, page + ': the recorded frame');
     const f = path.join(__dirname, 'work', full);
@@ -175,7 +175,7 @@ console.log('Sound:', calls, 'calls of the game\'s players,', matched, 'SID writ
 // level's table of object routines jumps to the routine the page cites for the level.
 {
   const TYPE = { '1-1': 11, '1-2': 6, '1-3': 6, '2-1': 7, '2-2': 5, '3-2': 3, '4-1': 7, '4-2': 5, '4-3': 5, '5-1': 5, '5-2': 3 };
-  const table = g.read('index.html').match(/<table class="tu-blocks">([\s\S]*?)<\/table>/)[1];
+  const table = g.read('how-it-works.html').match(/<table class="tu-blocks">([\s\S]*?)<\/table>/)[1];
   const shown = {}, cited = {};
   for (const row of table.match(/<tr><td><a[\s\S]*?<\/tr>/g)) {
     const lv = [...row.matchAll(/level=(\d-\d)/g)].map(x => x[1]), n = row.match(/<\/td><td>([\d, ]+)<\/td>/)[1].split(', ').map(Number);
@@ -202,7 +202,7 @@ console.log('Sound:', calls, 'calls of the game\'s players,', matched, 'SID writ
       assert.equal(m[e + 1] | m[e + 2] << 8, cited[lv], lv + ': type ' + t + ' runs the routine the page cites');
     }
   }
-  assert.match(g.read('index.html'), new RegExp('The ' + total + ' blocks are objects'));
+  assert.match(g.read('how-it-works.html'), new RegExp('The ' + total + ' blocks are objects'));
   console.log('Hidden blocks:', total, 'in', Object.keys(TYPE).length, 'levels, each count and cited routine as the listings have them');
 }
 require('../../../site/lib/sid.js'); globalThis.C64Cpu = C64Cpu;
