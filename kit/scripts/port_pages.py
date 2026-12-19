@@ -2,7 +2,7 @@
 """Put the port's files into the game's pages, so that every page draws with the code the Play tab runs.
 
 A Platinum game's widgets on How it works, Discoveries, Graphics and Levels draw with the port the
-Play tab runs (kit/skills/core/70-minisite, "A widget that runs a mechanic is a claim too"). Each
+Play tab runs (kit/skills/core/70-minisite, "Testing a ported mechanic"). Each
 page carries its own copy, since a page is one self-contained file. A copy is a block inside a
 <script> that opens with a line naming the file it copies, by its path from the game's folder:
 

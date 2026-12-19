@@ -160,10 +160,10 @@ structure. Write the final prose after the demonstrations work.
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does
   in the game, and make animation visible without a search for settings.
-- **Keep the demonstration faithful.** Verify its rules as described
-  under "Building it". When it leaves out something that changes what a
-  reader would conclude (the walls, the real speed), its caption says
-  what. A mechanic demo can be small; it need not become a full Play
+- **Keep the demonstration faithful.** Verify its rules as "Testing a
+  ported mechanic" describes. When it leaves out something that changes
+  what a reader would conclude (the walls, the real speed), its caption
+  says what. A mechanic demo can be small; it need not become a full Play
   port.
 
 ## Sections
@@ -389,71 +389,6 @@ its music or its maps can put that first instead.
   comments: a test that matches only the screen codes passes with the
   wrong font or mode. Hold the drawing's sources to the frame's registers
   in its test, or compare its pixels with the emulator's picture.
-- A widget that runs a mechanic is a claim too. Port the routine, then
-  test the port against the game itself before it goes on the page:
-  against a pass-by-pass trace of the game's own variables recorded in
-  the emulator (the platform's tool notes say how) while the mechanic
-  runs, its objects alive and its counters moving, since a trace taken
-  between waves passes any port (`60-verify`, "A test must contain cases
-  that have to succeed"); or, for a routine that
-  only computes, against the original code run in the kit's simulator
-  for the machine's processor on the snapshot's memory. Write node tests that do the comparison, and say
-  in `facts.md` how it was checked; the caption says what the widget
-  shows, since the reader came for the game. A test that needs only the committed
-  listing goes beside the page as `test_<what>.js`, where CI runs it, and
-  takes the port from the page itself, so the two cannot drift apart:
-  `kit/scripts/port_check.js` cuts the block out, runs it and gives the
-  listing's memory, and `kit/scripts/port_check.py` does the same for a
-  test whose simulator is in Python. Open the block with a line
-  `/* name */`, or end a function inside the page's own script with a
-  line `// end of name`; the header is the manual. When more than one
-  page carries the block, `g.sameBlock(name)` fails when any copy
-  differs, so a page that gains a copy is checked without a change to
-  the test. A page that draws with the Play tab's port carries a copy of
-  each file of it the page needs, in a `<script>` that opens with the
-  file's path from the game's folder, `/* port/src/core.js */`.
-  `python3 kit/scripts/port_pages.py <game folder>` writes each file into
-  every block that names it, an empty block included; run it again after
-  any change to the port, since the build stops on a copy that differs
-  from its file, which would show code the lockstep never ran. Use the kit's simulator rather than writing one
-  (`kit/skills/<platform>/steps`, "simulator"); its header is the
-  manual. For random cases in
-  JavaScript, a generator written `seed * 1103515245 + 12345` overflows the
-  doubles' 53 bits and loses its low bits, so its "random" inputs repeat far
-  sooner than they seem to; use `Math.imul(seed, 1103515245)` or xorshift. A trace is a copy of game memory, so it
-  and the tests that read it stay in the game's gitignored `work/`, like
-  the snapshots.
-  Porting is work that splits well across agents: one mechanic each, each
-  with its own trace and its own files.
-  **Sweep the whole input space, not a few plausible values.** A port that
-  is right on the game's own numbers can still be wrong at the edges of the
-  arithmetic. Run the routine and the port over every boundary value of each
-  input register, plus a few hundred random ones, and record in `facts.md`
-  how many cases there were. One port of a shift-and-add masked its accumulator
-  to 16 bits *before* taking the carry out of the top for the routine's
-  final fold, so the carry was always zero: it agreed with the game on the
-  page's own inputs and returned 29 where the routine returns 285. A sweep
-  of 789 cases found it in one run; reading the two implementations side by
-  side had not.
-  **Start each case where the game starts it, and feed it what the page
-  feeds it.** Every value the test sets before it calls the routine, a
-  flag, a timer, the frame a request arrives on, is a case of its own
-  choosing, and the port is checked only for that choice. List what the
-  routine reads that the test sets, and take each from where the game sets
-  it (the object's spawn record, the routine that resets it) and from where
-  the page sends it (its own button data). One sound driver's port matched
-  the game on 99,762 calls while every effect button on its page stayed
-  silent: the test asked a frame after the mode change, and the page on the
-  same frame. One animation port matched the engine on every script while
-  the page ran two enemies that stand still until shot: the test started
-  every object running, and their spawn records start them stopped.
-  The page's own state counts the same way: before a widget calls the
-  routine, do what the game's code does before it calls it (a table it
-  builds from the map, squares it clears, a level it finishes), the way
-  the game does it. One blast widget, its routine in lockstep with the
-  game, ran on the map as the tape loads it, and its readout turned a
-  bush into a unit and a square for placing units into an object: the
-  map no player ever plays on.
 - **Draw from the memory the game draws from.** A renderer fed from the
   listing reads the hand-over image, and a game that swaps character
   shapes per area or per level has different glyphs there than in play:
@@ -483,6 +418,67 @@ its music or its maps can put that first instead.
   of them all, the one after. Write it as the build writes the parts'
   (`<div class="pick">`, a `step` either side of a `select`; `site.css`
   styles it), so the reader meets the same control on every page.
+
+### Testing a ported mechanic
+
+A widget that runs a mechanic is a claim too. Port the routine, then
+test the port against the game itself before it goes on the page.
+
+- **Test against the game while the mechanic runs.** Compare the port
+  with a pass-by-pass trace of the game's own variables, recorded in the
+  emulator (the platform's tool notes say how) while its objects are
+  alive and its counters moving, since a trace taken between waves
+  passes any port (`60-verify`, "A test must contain cases that have to
+  succeed"). A routine that only computes can be held instead to the
+  original code, run in the kit's simulator for the machine's processor
+  on the snapshot's memory.
+- **Use the kit's simulator rather than writing one**
+  (`kit/skills/<platform>/steps`, "simulator"); its header is the manual.
+- **Write node tests that do the comparison**, and say in `facts.md` how
+  the widget was checked. The caption says what the widget shows, since
+  the reader came for the game.
+- **Put a test that needs only the committed listing beside the page**
+  as `test_<what>.js`, where CI runs it. It takes the port from the page
+  itself, so the two cannot drift apart: `kit/scripts/port_check.js`
+  cuts the block out of the page, runs it and gives the listing's memory,
+  and `kit/scripts/port_check.py` does the same for a test whose
+  simulator is in Python. The header of `port_check.js` is the manual:
+  how a page marks a block, and how a test holds every page's copy of it
+  to the same text.
+- **Copy the Play tab's port into a page with `port_pages.py`.**
+  `python3 kit/scripts/port_pages.py <game folder>` writes each file of
+  the port into every block on a page that names it; its header says how
+  a page names one. Run it again after any change to the port, since the
+  build stops on a copy that differs from its file, which would show code
+  the lockstep never ran.
+- **Keep a trace in the game's `work/`.** A trace is a copy of game
+  memory, so it and the tests that read it stay in the gitignored
+  `work/`, like the snapshots.
+- **Split porting by mechanic** when the contributor allows several
+  agents (`AGENTS.md`, "Subagents"): one mechanic to each agent, with its
+  own trace and its own files.
+- **Sweep the whole input space, not a few plausible values.** Run the
+  routine and the port over every boundary value of each input register,
+  plus a few hundred random ones, and record in `facts.md` how many cases
+  there were. A port that is right on the game's own numbers can still
+  be wrong at the edges of the arithmetic, and reading the two side by
+  side does not show it.
+- **Make random cases with `Math.imul(seed, 1103515245)` or xorshift.**
+  In JavaScript, `seed * 1103515245 + 12345` overflows the doubles' 53
+  bits and loses its low bits, so its inputs repeat far sooner than they
+  seem to.
+- **Start each case where the game starts it, and feed it what the page
+  feeds it.** Every value the test sets before it calls the routine (a
+  flag, a timer, the frame a request arrives on) is a case of its own
+  choosing, and the port is checked only for that choice. List what the
+  routine reads that the test sets, and take each from where the game
+  sets it (the object's spawn record, the routine that resets it) and
+  from where the page sends it (its own button data).
+- **Set up the page's state the way the game does.** Before a widget
+  calls the routine, do what the game's code does before it calls it (a
+  table it builds from the map, squares it clears, a level it finishes),
+  the way the game does it: a port in lockstep with the game proves
+  nothing about the memory it is handed.
 
 ## Copy
 
