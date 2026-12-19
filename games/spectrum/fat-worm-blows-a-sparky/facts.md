@@ -859,7 +859,7 @@ Two checks by agents that wrote none of it, on a second proven model
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
-### index.html
+### how-it-works.html
 
 - The port was held against the game's code in a Z80 simulator for 102,656 values of the multiply and 3,000 outlines, with no difference.
 - The count of flips was checked against the game's loop in a simulator for all 256 values of n.
