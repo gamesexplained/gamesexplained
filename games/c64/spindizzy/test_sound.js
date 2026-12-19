@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The sound effects player's driver (sp-sound, index.html), which starts each effect with the game's
+// The sound effects player's driver (sp-sound, how-it-works.html), which starts each effect with the game's
 // own instructions on the listing's bytes in the kit's 6502 and then runs raster_irq ($7066) once a
 // frame. Checks what the page says about each effect against the game's tables and routines:
 //   - every effect writes only the SID, plays for its length and stops;
@@ -13,8 +13,8 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
-const { createDriver } = g.run('index.html', 'sp-sound', 'createDriver');
-const page = g.read('index.html');
+const { createDriver } = g.run('how-it-works.html', 'sp-sound', 'createDriver');
+const page = g.read('how-it-works.html');
 const L = g.listing();
 let bad = 0;
 const fail = (...w) => { bad++; console.log('FAIL', ...w); };
@@ -50,6 +50,6 @@ const hum = regs(runs[1], 15).slice(1).map((v) => v[v.length - 1]);
 if (new Set(hum).size !== 2 || hum.some((v, i) => i && v === hum[i - 1])) fail(`voice 3's pitch did not alternate every frame: ${hum.slice(0, 6)}`);
 
 // the page's list of effects names the effects tested here
-for (const want of ["kind: 'jewel', frames: 90", "kind: 'noise', a: 7,", "kind: 'noise', a: 15,"]) if (!page.includes(want)) fail('index.html lost the effect ' + want);
+for (const want of ["kind: 'jewel', frames: 90", "kind: 'noise', a: 7,", "kind: 'noise', a: 15,"]) if (!page.includes(want)) fail('how-it-works.html lost the effect ' + want);
 if (bad) { console.log(`test_sound: ${bad} failed`); process.exit(1); }
 console.log(`test_sound: ${effects.length} effects, each from the game's own code, as the page describes them`);
