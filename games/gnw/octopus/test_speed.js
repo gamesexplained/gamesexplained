@@ -1,12 +1,12 @@
 'use strict';
-// Holds index.html's port of set_wait ($00C0), ocDelay, to the game's own routine: for every score
+// Holds how-it-works.html's port of set_wait ($00C0), ocDelay, to the game's own routine: for every score
 // from 000 to 999, in Game A and Game B, with a take of treasure under way and not, the routine
 // runs on the kit's SM5A, on the program rebuilt from listing.json, from $00C0 until it stores the
 // wait in delay ($49), and the wait must equal the port's.
 const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { ocDelay } = g.run('index.html', 'speed', 'ocDelay');
+const { ocDelay } = g.run('how-it-works.html', 'speed', 'ocDelay');
 g.lib('sm5a'); const SM5A = globalThis.SM5A;
 const L = g.listing(), step = pl => ((pl >> 1 ^ pl) & 1 ? 0 : 0x20) | (pl >> 1 & 0x1f);
 const order = []; let pl = 0; for (let i = 0; i < 63; i++) { order.push(pl); pl = step(pl); }
