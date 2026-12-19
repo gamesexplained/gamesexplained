@@ -235,6 +235,41 @@ October 2026.
 | the defusing, step by step | episode three | as `parts/sas-assault/facts.md`, ending in the good epilogue |
 | the 144th command, odd and even counts at an explosion, PUSH ALL, CUT BOX, CUT BLUE, USE FIRST, EIOK, LOOK, HIDE | episode three | `parts/sas-assault/facts.md`, "Live tests" |
 
+## Overview sources
+
+What the Overview (`index.html`) rests on, read off the page images on
+19 December 2026:
+
+- Zzap!64 issue 4, August 1985, the Gold Medal review: archive.org
+  `zzapp_64_issue_004_600dpi`, leaves n95 to n97 (printed pages 96 to
+  98). Reviewers Paul Sumner, Julian Rignall and Gary Penn; Presentation
+  97 %, Graphics 90 %, Sound 98 %, Hookability 95 %, Lastability 96 %,
+  Value for Money 91 %, Overall 95 %; £12.95 cassette, £15.95 disk. Page
+  97's screenshots show the EPC report and a WAREHOUSE PLAN that matches
+  the hint book's Spectrum episode three.
+- Zzap!64 issue 6, October 1985, Jeremy Spencer, "Can I play with your
+  Zoid...?", leaves n44 and n45 (printed pages 45 and 46), first printed
+  in Crash issue 20, September 1985.
+- Gordon Paterson and John Lambshead, *The Fourth Protocol: Playing the
+  Game*, Century Communications, 1986 (mocagh.org scan): page 17 (icons,
+  the versions, the American font), page 22 (25 watchers "guaranteed"),
+  page 23 (a day every two minutes), page 29 (the photograph), page 31
+  (the vanished official, "Cynthia"), page 132 (the alarm shot out first,
+  12 May 1987, SVETOFOR). The scan has two book pages to a PDF page: book
+  pages 16 and 17 are PDF page 10, 22 and 23 page 13, 28 and 29 page 16,
+  30 and 31 page 17, 132 and 133 page 68.
+- The Bantam manual (mocagh.org), PDF page 3: the credits, "the episodes
+  must be solved in order".
+
+Code ties: report 3 is `text_electronic_pencil_co` (`$A8F1`), from
+`report_texts` entry 3, posted by `post_report_3`; the Cencom console is
+`pic_epc` (`$8111`); the lift's EPC is token `$25` in episode two's
+`lift`. 25 watchers, the most `add_watchers` allows, beat
+`watcher_chance`'s 1 to 50 when `random` gives 0 to 49, 50 of its 99
+values. `pic_maras` is 640 bytes at `$9DF2`, ten bytes to a row, shown
+by `maras_photo` with colour `$10`, set bits white; `reference/maras-photo.png`
+is drawn from those bytes. WARBURTON's day is 99 until `psa_phone`.
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -251,7 +286,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - In VICE v3.14.0, CUT RED, CUT BOX and CUT GREEN with the timer showing counted the wires 1, 2 and 3, and the bomb was defused.
 - In VICE v3.14.0: an empty line, USE FIRST and 12051987 set the bomb off on the third line, with the first epilogue; `commands_typed` set to 143 and an empty line gave A CLICK ISSUES FROM WITHIN THE CABINET and the second.
 
-### index.html
+### how-it-works.html
 
 - The page draws this from one frame of episode one, recorded in the emulator: the video chip's registers, the bitmap at `$2000`, its colours at `$0C00` and the two sprites of the pointer, run through the site's model of the video chip.
 - All 104,448 pixels match the emulator's own picture of the same frame.

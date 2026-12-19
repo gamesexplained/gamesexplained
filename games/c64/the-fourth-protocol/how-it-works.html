@@ -1,0 +1,479 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fourth Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+h3.tfp-h{font-size:19px;margin:28px 0 8px}
+.tfp-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tfp-pics figure{margin:0}
+.tfp-pics img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+.tfp-pics figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;line-height:1.45}
+.tfp-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;border-radius:4px}
+.tfp-stack{position:relative}
+.tfp-stack canvas+canvas{position:absolute;left:0;top:0;width:100%;height:100%;background:transparent;pointer-events:none}
+.tfp-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.tfp-btn{font-size:12.5px;padding:5px 11px;line-height:1.3}
+.tfp-out{font-size:15px;color:var(--ink);margin:12px 0 0;min-height:3em;line-height:1.55}
+.tfp-tbl{border-collapse:collapse;font-size:14px;width:100%;margin:4px 0 0}
+.tfp-tbl th,.tfp-tbl td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
+.tfp-tbl th{font-weight:700;color:var(--ink-soft)}
+.tfp-tbl td.tfp-n{font-family:var(--fm);font-size:13px;white-space:nowrap}
+.tfp-tbl tr.tfp-on td{background:var(--hl)}
+.tfp-wide{overflow-x:auto}
+.tfp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
+.tfp-grid[data-own-look] button{font-family:var(--fm);font-size:12px;border:1px solid var(--line);border-radius:5px;padding:5px 0;cursor:pointer;background:var(--surface)}
+.tfp-grid[data-own-look] button.tfp-zero{background:#f6d8d3;border-color:#e2a99f}
+.tfp-grid[data-own-look] button.tfp-dead{background:#f7e3bf;border-color:#e0bd7c}
+.tfp-grid[data-own-look] button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.tfp-key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+.tfp-key i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:5px}
+.tfp-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.tfp-pick select{font-size:14px;max-width:100%}
+.tfp-memo{background:#000;border-radius:4px;padding:10px;overflow-x:auto}
+.tfp-memo canvas{display:block;image-rendering:pixelated;margin:0 auto}
+.tfp-codes{font-family:var(--fm);font-size:12.5px;line-height:1.9;margin:12px 0 0;word-break:break-word}
+.tfp-codes span{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:0 3px 3px 0;background:var(--surface-2)}
+.tfp-codes span b{font-weight:500;color:var(--ink-mute);margin-right:4px}
+.tfp-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.tfp-icons figure{margin:0;text-align:center}
+.tfp-icons canvas{display:block;margin:0 auto 4px;image-rendering:pixelated;background:#000;border-radius:3px;max-width:100%}
+.tfp-icons figcaption{font-size:12px;color:var(--ink-mute);line-height:1.35}
+.tfp-line{font-family:var(--fm);font-size:15px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-transform:uppercase;background:#40318d;color:#a5a5ff}
+.tfp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tfp-chips button{font-size:12px;padding:3px 8px}
+.tfp-parse{font-family:var(--fm);font-size:13.5px;line-height:1.7;margin:12px 0 0;min-height:5em}
+.tfp-parse .tfp-hit{background:var(--hl);border-radius:3px}
+@media (max-width:640px){ .tfp-pics{grid-template-columns:minmax(0,1fr)} :root{--gx:16px;--pp:14px} }
+.lv-info{margin:14px 0 0}
+.lv-info .tfp-tbl th{width:10em}
+.lv-map{display:block;width:100%;min-width:480px;max-width:668px;height:auto;margin:0 auto;cursor:pointer}
+.lv-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.lv-tiles figure,.lv-plans figure{margin:0}
+.lv-tiles figcaption,.lv-plans figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;line-height:1.45}
+.lv-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lv-doors{font-size:14px;margin:8px 0 0;padding-left:22px;line-height:1.6}
+.lv-doors li{cursor:default}
+.lv-doors li:hover{background:var(--hl)}
+.lv-scroll{max-height:560px;overflow:auto}
+.lv-scroll .tfp-tbl a{color:var(--link)}
+@media (max-width:640px){ .lv-plans{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:640px){ .lv-info .tfp-tbl th{width:auto} }
+.tfp-tl{display:grid;grid-template-columns:11em repeat(40,minmax(15px,1fr));min-width:760px;font-size:12px;row-gap:2px;margin:0 0 4px}
+.tfp-tl>div{min-height:26px;position:relative}
+.tfp-tl .tfp-d0,.tfp-tl [class^="tfp-d"]{font-family:var(--fm);font-size:10.5px;color:var(--ink-mute);text-align:center;min-height:18px;border-bottom:1px solid var(--line)}
+.tfp-tl .tfp-d0{text-align:left;padding-left:6px}
+.tfp-tl .tfp-r{font:inherit;font-size:13px;text-align:left;background:none;border:0;border-radius:5px;padding:3px 6px;cursor:pointer;color:var(--ink);line-height:1.25}
+.tfp-tl .tfp-r:hover{background:var(--surface-2)}
+.tfp-tl .tfp-r[aria-pressed="true"]{background:var(--accent);color:#fff}
+.tfp-tl .tfp-c{border-left:1px solid var(--line-soft);cursor:pointer}
+.tfp-tl .tfp-d5{border-right:1px solid var(--line)}
+.tfp-tl .tfp-c.tfp-w{background:#dce8f5}
+.tfp-tl .tfp-c.tfp-sel{box-shadow:inset 0 -2px 0 var(--accent)}
+.tfp-tl .tfp-m{position:absolute;left:1px;right:1px;top:4px;bottom:4px;display:flex;align-items:center;justify-content:center;background:var(--amber);color:#fff;border-radius:4px;font-family:var(--fm);font-size:9px;letter-spacing:-.4px;overflow:hidden;z-index:1}
+.tfp-tl .tfp-wl{position:absolute;left:3px;top:2px;white-space:nowrap;font-size:11px;color:var(--cyan);font-weight:700;z-index:2;pointer-events:none}
+.tfp-tl .tfp-wl.tfp-wl2{top:auto;bottom:-3px}
+.tfp-tl>div.tfp-c{min-height:30px}
+.tfp-key i.tfp-key-m{background:var(--amber);border-color:var(--amber)}
+.tfp-key i.tfp-key-w{background:#dce8f5}
+#tfp-story-out{margin:18px 0 0}
+#tfp-story-out h3.tfp-h{margin-top:0}
+.tfp-steps{margin:10px 0 0;padding-left:24px}
+.tfp-steps>li{margin:0 0 16px}
+.tfp-steps p{margin:4px 0 6px}
+.tfp-st{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.tfp-when{font-size:13px;color:var(--ink-mute)}
+.tfp-code{font-size:13px;color:var(--ink-mute);margin-left:auto}
+.tfp-fx{display:inline-block;font-size:12.5px;line-height:1.35;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:2px 2px 2px 0;background:var(--surface-2);color:var(--ink-soft)}
+.tfp-fx.tfp-up{background:#e1f2e6;border-color:#a9d6b6;color:#1d6b36}
+.tfp-fx.tfp-down{background:#f8e1dd;border-color:#e2a99f;color:#a1352a}
+.tfp-fx.tfp-none{font-style:italic}
+.tfp-ch{margin:6px 0 0}
+.tfp-ch td.tfp-ans{font-family:var(--fm);font-size:12.5px;width:34%}
+.tfp-best{display:block;font-family:var(--fb);font-size:11.5px;font-weight:700;color:var(--green);margin-top:2px}
+@media (max-width:640px){ .tfp-ch td.tfp-ans{width:auto} .tfp-code{margin-left:0} }
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Hutchinson Computer Publishing (UK); Bantam Software (US)</p>
+  <h1>The Fourth Protocol</h1>
+  <p class="sub">What the three episodes share, shown working from the game's own code: David Dunn's title tune, played by the title's own player; an operating system of the game's own, which draws every screen of episodes one and two and has 25 calls that would crash the machine; and the packing that fits their memos on the disk four bits at a time.</p>
+</header>
+<main class="wrap">
+
+<section data-part="title">
+  <p class="fig">01 · The title tune</p>
+  <h2 class="t">Music: David Dunn's title tune</h2>
+  <p class="lede">The tune plays while the title picture waits for SPACE. It lasts two and a half minutes, then starts again.</p>
+  <div class="plate"><div id="tfp-music"></div><p class="cap">The page runs the game's own player, <code>tune_play</code> at <code>$CCF5</code>, on a model of the Commodore's 6502 processor written in JavaScript, once a frame as the title's raster interrupt does. It reads the player and the tune from the title's listing, <code>$C388</code> to <code>$CF27</code>, and plays what the player writes to the sound chip through the site's model of the chip. A test beside the page runs the title's own interrupt on the same bytes for a whole pass of the tune and checks that every write matches. The filter's cutoff is one 6581's, and real chips differ. Voices 1 and 2 go down to 32 Hz, which laptop and phone speakers barely play.</p></div>
+  <p>The tune is a stream of bytes from <code>$C389</code>. A raster interrupt, a call the video chip makes each time it reaches a chosen line of the screen, runs <code>tune_play</code> once a frame from line 252 (<code>title_irq</code>). Every routine the tune can call sits in the 256 bytes from <code>$CD00</code>, and each command byte is the last two digits of its routine's address. The player writes the byte into a <code>JMP</code> instruction at <code>tune_dispatch</code> and jumps, so the commands need no table: command <code>$53</code> is the routine at <code>$CD53</code>.</p>
+  <div class="plate tfp-wide"><table class="tfp-tbl">
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td class="tfp-n"><code>$0E</code> <code>$17</code> <code>$20</code></td><td>Start a note on voice 1, 2 or 3, its frequency in the next two bytes</td></tr>
+    <tr><td class="tfp-n"><code>$29</code> <code>$38</code></td><td>Start notes on voices 1 and 2, or on all three</td></tr>
+    <tr><td class="tfp-n"><code>$53</code></td><td>End the step</td></tr>
+    <tr><td class="tfp-n"><code>$5B</code> <code>$8D</code> <code>$D4</code></td><td>Set the three voices' envelopes, pulse widths or waveforms</td></tr>
+    <tr><td class="tfp-n"><code>$CB</code></td><td>Set the length of a step, in frames</td></tr>
+    <tr><td class="tfp-n"><code>$E9</code></td><td>Set the filter and the volume</td></tr>
+    <tr><td class="tfp-n"><code>$82</code></td><td>Go back to the start of the stream</td></tr>
+    <tr><td class="tfp-n"><code>$4D</code> <code>$B4</code></td><td>Count and stop, which this tune never uses</td></tr>
+  </table></div>
+  <p>Every step lasts 17 frames, and each note's gate goes off three frames before the step ends, so the notes never quite join (<code>tune_step_length</code>). Within a step, <code>tune_effects</code> makes two voices warble: voice 2 flips between its note and the note plus <code>$30</code> every fifth frame, and voice 3 between its note and the note plus <code>$40</code> every sixth. The filter, its resonance at full, works on voice 2 or voice 3 by turns, and its mode and cutoff change as the tune goes on. The stream is 438 steps long, 7,446 frames. That is 2 minutes 29 seconds on a European machine, and then command <code>$82</code> sends the player back to the start.</p>
+</section>
+
+<section data-part="nato-documents">
+  <p class="fig">02 · One frame, rebuilt from memory</p>
+  <h2 class="t">Cencom, drawn by an operating system of the game's own</h2>
+  <p class="lede">Episodes one and two never print a character the Commodore's way. Everything on the screen is drawn into a high-resolution bitmap by a small operating system that the game keeps in the memory under the Commodore's own.</p>
+  <div class="plate">
+    <div class="tfp-bar" id="tfp-cen-bar"></div>
+    <div class="tfp-stack"><canvas class="tfp-cv" id="tfp-cen" width="768" height="544"></canvas><canvas id="tfp-cen-ov" width="768" height="544"></canvas></div>
+    <p class="tfp-out" id="tfp-cen-out">Point at an icon to see its record.</p>
+    <div class="tfp-wide"><table class="tfp-tbl" id="tfp-cen-tbl"></table></div>
+    <p class="cap">The page draws this from one frame of episode one: the video chip's registers, the bitmap at <span data-part=""><code>$2000</code></span>, its colours at <span data-part=""><code>$0C00</code></span> and the two sprites of the pointer, run through the site's model of the video chip. The boxes come from the operating system's tables in the same frame, <code>window_table</code> at <code>$0200</code> and <code>icon_table</code> at <code>$0300</code>.</p>
+  </div>
+  <p>The operating system, the file <code>XXXMYOS1</code>, copies itself to <span data-part=""><code>$EB00</code>-<code>$FFFF</code></span>, the memory under the KERNAL (the Commodore's own operating system in ROM), and the game then switches the KERNAL out of sight. It keeps one picture of 320 by 200 pixels, a bitmap at <span data-part=""><code>$2000</code></span>, with a byte of colours for each 8 by 8 cell at <span data-part=""><code>$0C00</code></span>. Its background is a pattern of white and black stripes (<code>clear_screen</code>).</p>
+  <p>On that picture it keeps two lists. The 16 windows are rectangles of cells, each with a double frame, black outside and white inside; windows 8 to 14 save what they cover and put it back when they close. The 32 icons are pictures, one bit to a pixel, placed in a rectangle of cells inside a window or on the whole screen (window <code>$10</code>). The pointer is two sprites, small pictures the video chip draws over the screen by itself: a shape and its black outline. In episode one it is a yellow hand, and SPACE moves it from icon to icon.</p>
+</section>
+
+<section data-part="resident">
+  <p class="fig">03 · The operating system</p>
+  <h2 class="t">25 of the operating system's 87 calls would crash the machine</h2>
+  <p class="lede">A program asks the operating system for something by calling <code>os_call</code> with the number of what it wants in the accumulator, the processor's main register.</p>
+  <div class="plate">
+    <div class="tfp-grid" id="tfp-os" data-own-look></div>
+    <div class="tfp-key"><span><i style="background:var(--surface)"></i>a function</span><span><i style="background:#f6d8d3"></i>zero: a call jumps to <code>$0000</code></span><span><i style="background:#f7e3bf"></i>reaches <code>JMP $FC00</code></span></div>
+    <p class="tfp-out" id="tfp-os-out">Press a number to read what the listing says about its function.</p>
+    <p class="cap">Read from <code>os_function_table</code> at <code>$EC22</code> in the operating system's listing: two bytes, an address, for each number from <code>$00</code> to <code>$56</code>.</p>
+  </div>
+  <p>Some functions take what they need from the bytes that follow the call: a window's position and size, or an icon's picture and colour. The function then returns past them (<code>os_inline_args</code>). Thirteen of the numbers have no function, and their entries in the table are zero, so a call would jump to address 0. Twelve more lead to <code>JMP $FC00</code>, eleven of them at once and function <code>$03</code> by way of <code>draw_to_second_bitmap</code>. <code>$FC00</code> falls in the middle of another instruction, so the processor would run on through bytes that were never meant as code (<code>os_dead_stub</code>). Functions <code>$03</code> and <code>$21</code> were meant to send the drawing to a second bitmap at <span data-part=""><code>$C000</code></span>, which was never finished. The game is safe from all 25: each of its 335 calls names its function with a number written into the code, and every one of those numbers has a working function.</p>
+</section>
+
+<section data-part="nato-documents">
+  <p class="fig">04 · Text</p>
+  <h2 class="t">Every memo, packed four bits at a time</h2>
+  <p class="lede">Episode one is mostly reading: 46 memos, 16 reports, the watchers' situation reports (sitreps), and the Blenheim files, which a telephone call with the code of the week releases. They fit on the disk because each word is stored as a number, often in just four bits, half a byte.</p>
+  <div class="plate">
+    <div class="tfp-pick" id="tfp-memo-pick"></div>
+    <div class="tfp-memo"><canvas id="tfp-memo"></canvas></div>
+    <p class="tfp-out" id="tfp-memo-out"></p>
+    <div class="tfp-codes" id="tfp-memo-codes"></div>
+    <p class="cap">The page unpacks each text from episode one's listing as <code>next_word</code> (<code>$642F</code>) does, and draws it in the operating system's own font (<code>font</code>, at <code>$FDB2</code> in its listing). Each grey chip is one word: the codes that stand for it, in hexadecimal (base 16, the digits 0 to 9 then A to F), then the word. A test beside the page runs the game's own <code>print_text</code> on all 121 texts and checks that the page prints the same characters.</p>
+  </div>
+  <p>A text is a run of four-bit codes, read from the low half of each byte first. The thirteen commonest things in English text, the space, eleven letters and the new line, take a single code each. Two codes give the rest of the letters and the commonest short pieces, and three codes give one of 256 whole words. The words themselves sit in a dictionary of 301 at <code>$96D0</code>, and the game finds word number n by counting n zero bytes from its start (<code>find_dictionary_word</code>).</p>
+  <div class="plate tfp-wide"><table class="tfp-tbl">
+    <tr><th>Codes</th><th>Word number</th><th>What those words are</th></tr>
+    <tr><td class="tfp-n">3 to F</td><td class="tfp-n">288 to 300</td><td>The space, the eleven commonest letters, E A I S R T N O L D C, and the new line</td></tr>
+    <tr><td class="tfp-n">1, then n</td><td class="tfp-n">256 to 271</td><td>256 ends the text; then short pieces such as AND, THE and ING</td></tr>
+    <tr><td class="tfp-n">0, then n</td><td class="tfp-n">272 to 287</td><td>The rarer letters, an asterisk, FROM:, the full stop and the comma</td></tr>
+    <tr><td class="tfp-n">2, then l, h</td><td class="tfp-n">0 to 255</td><td>Word h × 16 + l: whole words, digits and punctuation</td></tr>
+  </table></div>
+  <p>Episode two packs its texts the same way with a dictionary of its own (<span data-part="the-bomb"><code>dictionary</code> at <code>$C91C</code></span> in its listing). Episode three, written by another programmer, keeps its 188 messages as plain capitals.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* tfp-music */
+// createDriver for C64Sid: David Dunn's title tune, played by the game's own player on the kit's
+// 6502 (C64Cpu, from ../../lib/cpu6502.js, which sid.js passes to createDriver), its code and the
+// tune taken from the title's listing over TFP_DRIVER_RANGES. The title's raster interrupt at line
+// 252 (title_irq, $413F) calls tune_play ($CCF5) once a frame, after start_tune has called
+// tune_init ($CE74). init() runs tune_init on the bytes as loaded and play() runs tune_play once;
+// stop() does what the title does when SPACE is pressed: its interrupts go off (stop_interrupts,
+// $4075), so tune_play is never called again, and the 25 registers are cleared from $D418 down to
+// $D400 ($4078). After that play() writes nothing and playing() is false. Until then, after 7,446
+// frames command $82 sends the player back to the start of the stream, as on the title, so the
+// tune runs on.
+const TFP_DRIVER_RANGES = [[0xC388, 0xCF27]];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], on = false;
+  const io = {                                                  // the chips at $D000-$DFFF
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; writes.push(ad - 0xD400, val); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  const run = (ad) => cpu.call(ad, {}, { maxSteps: 100000 });
+  return {
+    sid,
+    get writes() { return writes; },
+    init() { m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io }); sid.fill(0); writes = []; on = true; run(0xCE74); },
+    stop() { on = false; writes = []; for (let r = 24; r >= 0; r--) { sid[r] = 0; writes.push(r, 0); } },
+    play() { writes = []; if (on) run(0xCCF5); },
+    playing() { return on; },
+  };
+}
+// end of tfp-music
+</script>
+<script>
+/* tfp-text */
+// Episode one's packed text, read as next_word ($642F) reads it and printed as print_text ($63AC)
+// prints it. A text is a stream of four-bit codes, the low half of each byte first; a code or a
+// group of codes is a word number into the dictionary at $96D0, 301 zero-terminated words counted
+// from its start (find_dictionary_word): 3-15 alone are words 288-300, 1 n words 256-271 (256 ends
+// the text), 0 n words 272-287, and 2 l h words h * 16 + l. print_word drops a space that comes at
+// the start of the text or of a line ($1969), and print_text_joined ($63A5), which the room names of
+// Building 17 are printed with, keeps the one at the start (joined). The tables hold each text's
+// address, low byte first.
+// Episode two packs its texts the same way (next_word_number, $AA8B) against its own dictionary of
+// 301 words at $C91C (find_word), and print_string ($AA58) drops the same spaces.
+const TFP_TEXT_TABLES = [
+  { name: 'Memos', at: 0x5A4F, n: 46 },
+  { name: 'Reports', at: 0x5AAB, n: 16 },
+  { name: 'Sitreps', at: 0x5ACB, n: 16 },
+  { name: 'Calls', at: 0x5AEB, n: 16 },
+  { name: 'Sitreps with nothing seen', at: 0x5B0B, n: 7 },
+  { name: 'Blenheim files', at: 0x5B19, n: 26 },
+];
+const TFP_DICTIONARY = 0x96D0;
+function tfpWords(ram, at = TFP_DICTIONARY) {
+  const w = [];
+  for (let a = at, i = 0; i < 301; i++) {
+    const at = a; let text = '';
+    while (ram[a]) text += String.fromCharCode(ram[a++]);
+    w.push({ at, text }); a++;
+  }
+  return w;
+}
+function tfpUnpack(ram, ad) {
+  let low = true;
+  const nib = () => { const v = low ? ram[ad] & 15 : ram[ad++] >> 4; low = !low; return v; };
+  const out = [];
+  for (;;) {
+    const c = nib(), codes = [c];
+    let n;
+    if (c === 0) { const x = nib(); codes.push(x); n = 272 + x; }
+    else if (c === 1) { const x = nib(); codes.push(x); n = 256 + x; }
+    else if (c === 2) { const l = nib(), h = nib(); codes.push(l, h); n = h * 16 + l; }
+    else n = 285 + c;
+    if (n === 256) break;
+    out.push({ codes, word: n });
+  }
+  return { words: out, end: low ? ad : ad + 1 };
+}
+function tfpText(ram, words, ad, joined = false) {
+  let drop = !joined, s = '';
+  for (const w of tfpUnpack(ram, ad).words) for (const ch of words[w.word].text) {
+    const c = ch.charCodeAt(0);
+    if (c === 0x20 && drop) continue;
+    drop = c === 13;
+    s += ch;
+  }
+  return s;
+}
+// end of tfp-text
+</script>
+<script>
+// The frames: kit/c64/frame.py capture, trimmed to the memory the drawing reads, in VICE v3.14.0.
+// TFP_CENCOM is episode one's Cencom screen on the first day; TFP_CENCOM_ICONS and _WINDOWS are the
+// used entries of icon_table ($0300, 8 bytes: x, y, width, height, picture, colour, window) and
+// window_table ($0200, 16 bytes: x, y, width, height, two pattern bytes, colour) in the same frame.
+// TFP_ROOM is episode three with the drawer open and the alarm ringing; its text window shows
+// the character ROM, so rom_excerpt holds the glyphs it shows and no others.
+const TFP_CENCOM = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[96,138,96,138,0,0,0,0,0,0,0,0,0,0,0,0,16,59,0,209,0,3,200,0,61,118,241,0,0,0,3,3,246,246,241,242,243,244,240,247,240,243,244,245,246,247,252],"cia2":[199,63],"cpu":[47,21],"writes":[],"colour":"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":2944,"b":"AAAAAAGAAAOAAAPAAAPAAAHgAAHwAAD4P//8f//+P4B+AD++AD++AAB+AB++AB++AAB+AA++AA++AAD+AAAA"},{"a":3008,"b":"AAPAAAfgAAfgAAfgAAfwAAf4AAP8f//+////////////f///AH//AH//AD//AD//AD//AB//AB//AB//AAH/"},{"a":3072,"b":"EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBABEAEQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEA=="},{"a":4088,"b":"Li8="},{"a":8192,"b":"/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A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/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/A/44/wD/A/7gAAD/AP/4AAAAwP8A/x8AAAAD/wD/wH8HAAD/AP8A/8B/HP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/zDgQP9Az1D/AAAA/wD/AP8AAAD/AP8A/wAAAP8A/AL/gICA/4CAgP8AAAD/AAD8/wAAAP8AAA//AQEB/wEB+f8AAAD/AD9A/wAAAP8A/wD/AAAA/wD/AP8MBwL/AvMK/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/xjzF/8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/GM/o/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A4cCAgICAg8wBQSIUKMQACGcYAAAZAAAA5hgAAJgAAACAgkQoFCMAOIcDAQEBgXEP/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDQUNFS0lXSUiDYJCJy/XIiAQYJERMvExECwiISkvqSEoeFgoKEh4CAh3oBAQD/AACIiQoJiokICAlJqUmpSQkJQENESElXSUiAYJCIyPTIiAQbJEROv05ICwqLSkuqS0r/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/APYW9hb2FvYWf+D7+/v7+8v/u7u7u7u7k/57Oztba3Nzb21hZWFhYW3/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDQYPIf/wD/ACCIGHj4GPAQbW0AbW0AbW22tgC2tgC2th8RHxAfGA8IA+b/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/ANFQ0FDPQO9AJNg2AP8A/wAJBtsA/wD/ACLCAgL8AP0AgICAgICAgN8AAAAAAAAA/wgPAAAAAAD/CfkBAQEBAftEQ0BAPwC/AJBg2wD/AP8AJBtsAP8A/wCLCgsK8wL3Av8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A9hb3E/gT9xbjfwD/AP8Af8f/AP8A/zyZe/4A/wD/AP5vaO/IH8jvbf8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A8BDwEPAw6CIADQ0AAAAAqgCwsAAAAACqDwgPCA8MF6T/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8AwEDAQMBAwEA2AAAAAAAAANsAAAAAAAAAAAAAAAAAAACAgICAgICAgAAAAAAADwgIAAAAAAC+IiIBAQEBAfmJgQAAAAAAAAAA2wAAAAAAAABsAAAAAAAAAAMCAwIDAgMC/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD2FvYW9hb2Fh4zMzMzMx6A29vb29vb25kwcDAwMDD8AWFlYWFhbW9o/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDgIPAY/gL/AAAAAAC/IP8AAAAAAP0E/wAHBA8Yf0D/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDAQMBAwH/wEAAAAAAA/wAAAAAAAAD/AAAAAAAAAP8DAoCAgICA/+AgDwwMDwD/AAA+MDCwAP8AAMHByfkB/wcEAAAAAAD/wEAAAAAAAP8AAAAAAAAA/wAAAwIDAgP+Dwj/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/APdzwJ+4uJ/AAP8A/wF8/wA8/wD/wwD/AAD/AP+APv8A784D+R0d+QP/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/w74GPER8zP/AAD///////8AAP///////wAA////////AAD///////9wHxiPiM/M/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/DvgY8RHzM/8AAP/8/f39/wAA/wD/v1//AAD/AP////8AAP8/v7+//3AfGI+Iz8z/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8O+BjxEfMz/wAA//+Av7P/AAD//wD+5v8AAP//AP+V/wAA//8B/XX/cB8Yj4jPzP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDjI+Mj42PDQ///////////////////////////////////////////x8THxMfGw8L/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AOMj4yPjY8ND/f39/f39/f2/vL29vV29/P8D+1v7u/sDv7+/v7+/v7/HxMfEx8bDwv8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A4yPjI+Njw0O1tre3t7e/v9a2dvb29v7+/6r/AP/////9nf0B/f39/cfEx8THxsPC/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AMNDw8ODg4OD///////////////////////////////////////////DwsPDwcHBwf8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8Aw0PDw4ODg4P9/f39/f39/f+/X7+/v7+//////+fbpdu/v7+/v7+/v8PCw8PBwcHB/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDDQ8PDg4ODg4C/v7q/vb+6AP//qv9V/6r///+q/1X/qv39/a39Xf2tw8LDw8HBwcH/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8Ag4OBgcBA4Dj//////z8AAP///////wAA////////AAD///////wAAMHBgYEDAgcc/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wCDg4GBwEDgOP39/fz/PwAAX7//AP//AADn//8A//8AAL+/vz///AAAwcGBgQMCBxz/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AIODgYHAQOA4v7+A//8/AAD//wD///8AAP//AP///wAA/f0B///8AADBwYGBAwIHHP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/xjxYP+AwGD/ALYA/wAAAP8A2wD/AAAA/wBtAP8BAwb/ALYA/wD/AP8Yzwb/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/GPFg/4DAYP8AtgD/AAAA/wDbAP8AAAD/AG0A/wEDBv8AtgD/AP8A/xjPBv8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8Y8WD/gMBg/wC2AP8AAAD/ANsA/wAAAP8AbQD/AQMG/wC2AP8A/wD/GM8G/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AMaA/4CAwP8A2wD/AAAA/wBtAP8AAAD/ALYA/wAAAP8A2wH/AAAA/wBjAP8BAQP/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8AxoD/gIDA/wDbAP8AAAD/AG0A/wAAAP8AtgD/AAAA/wDbAf8AAAD/AGMA/wEBA/8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wDGgP+AgMD/ANsA/wAAAP8AbQD/AAAA/wC2AP8AAAD/ANsB/wAAAP8AYwD/AQED/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wA="},{"a":16383,"b":"AA=="}],"capture":{"phase_cycles_uncertain":2,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":3,"colour_cells_changed_during_frame":0}};
+const TFP_CENCOM_ICONS = [[0,7,17,6,6,221,135,16,16],[1,17,17,6,6,221,135,16,16],[2,27,17,6,6,221,135,16,16],[3,4,10,6,5,197,132,16,16],[4,14,10,12,5,17,129,16,16],[5,30,10,5,5,165,134,16,16],[6,2,3,6,5,241,130,16,16],[7,12,3,6,5,181,133,16,16],[8,22,3,4,4,187,145,16,16],[9,22,3,4,4,187,145,16,16],[10,31,3,6,5,225,131,16,16],[11,255,255,4,4,9,137,16,0],[12,255,255,4,4,9,138,16,1]];
+const TFP_CENCOM_WINDOWS = [[0,28,17,4,4,255,0,16],[1,18,17,4,4,255,0,16],[2,8,17,4,4,255,0,16]];
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const hex = (n, w = 4) => '$' + n.toString(16).toUpperCase().padStart(w, '0');
+const src = (part, a) => `<code><a href="source-${part}.html#${a.toString(16).toUpperCase().padStart(4, '0')}">${hex(a)}</a></code>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function lacks(el, what) { el.textContent = 'This needs ' + what + ', which the built site serves: open the page from the site.'; }
+function button(bar, label, on, pressed) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tfp-btn'; b.textContent = label;
+  b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+  b.addEventListener('click', () => { for (const o of bar.querySelectorAll('.tfp-btn')) o.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-pressed', 'true'); on(); });
+  bar.appendChild(b);
+  return b;
+}
+function comment(L, a) {
+  const r = L.listing.records.find((x) => x.a === a);
+  return r && r.c ? r.c : '';
+}
+
+// ---- the title tune
+function musicWidget(L) {
+  const mem = TFP_DRIVER_RANGES.map(([a, b]) => [a, L.ram.slice(a, b + 1)]);
+  C64Sid.mount($('tfp-music'), { driver: createDriver, data: { mem }, tunes: ['Title tune'], filter: '6581' });
+}
+
+// ---- Cencom
+const TFP_ICON_NAMES = ['the left monitor', 'the middle monitor', 'the right monitor', 'the telephone', 'the EPC box',
+  'the calendar', 'the filing cabinet', 'the camera', 'the disk', 'the disk, added a second time', 'the assessment graph',
+  'the memo waiting, over the right monitor', 'the report waiting, over the middle monitor'];
+function cencomWidget() {
+  const S = 2, X0 = 32, Y0 = 35, cv = $('tfp-cen'), ov = $('tfp-cen-ov'), out = $('tfp-cen-out'), bar = $('tfp-cen-bar');
+  C64.drawFrame(cv, TFP_CENCOM, S);
+  ov.width = cv.width; ov.height = cv.height;
+  const ctx = ov.getContext('2d');
+  const wins = new Map(TFP_CENCOM_WINDOWS.map((w) => [w[0], w]));
+  const icons = TFP_CENCOM_ICONS.map(([n, x, y, w, h, lo, hi, col, win]) => {
+    let cx = x, cy = y;
+    if (win !== 16) { const W = wins.get(win); cx = W[1] + 1 + (x << 24 >> 24); cy = W[2] + 1 + (y << 24 >> 24); }
+    return { n, x, y, w, h, pic: lo | hi << 8, col, win, cx, cy };
+  });
+  let mode = 'icons', hot = -1;
+  const tbl = $('tfp-cen-tbl');
+  tbl.innerHTML = '<tr><th>Icon</th><th>Record</th><th>Picture</th><th>What</th></tr>' + icons.map((i) =>
+    `<tr data-i="${i.n}"><td class="tfp-n">${i.n}</td><td class="tfp-n">x ${i.x}, y ${i.y}, ${i.w} by ${i.h}, window ${i.win === 16 ? '$10' : i.win}</td>` +
+    `<td class="tfp-n">${src('nato-documents', i.pic)}</td><td>${TFP_ICON_NAMES[i.n] || ''}</td></tr>`).join('');
+  function draw() {
+    ctx.clearRect(0, 0, ov.width, ov.height);
+    ctx.lineWidth = 3; ctx.font = 'bold 22px ' + getComputedStyle(document.body).getPropertyValue('--fm');
+    if (mode === 'windows') for (const W of TFP_CENCOM_WINDOWS) {
+      ctx.strokeStyle = '#1f9fd0';
+      ctx.strokeRect((X0 + W[1] * 8) * S, (Y0 + W[2] * 8) * S, W[3] * 8 * S, W[4] * 8 * S);
+      ctx.fillStyle = '#1f9fd0'; ctx.fillText('W' + W[0], (X0 + W[1] * 8) * S + 4, (Y0 + W[2] * 8) * S - 6);
+    }
+    if (mode === 'icons') for (const i of icons) {
+      ctx.strokeStyle = i.n === hot ? '#d04a3a' : '#e08a00';
+      ctx.strokeRect((X0 + i.cx * 8) * S + 2, (Y0 + i.cy * 8) * S + 2, i.w * 8 * S - 4, i.h * 8 * S - 4);
+      ctx.fillStyle = ctx.strokeStyle; ctx.fillText(i.n, (X0 + i.cx * 8) * S + 6, (Y0 + i.cy * 8) * S + 22);
+    }
+    for (const r of tbl.querySelectorAll('tr[data-i]')) r.classList.toggle('tfp-on', +r.dataset.i === hot);
+  }
+  function say(i) {
+    if (!i) { out.textContent = 'Point at an icon to see its record.'; return; }
+    out.innerHTML = `<b>Icon ${i.n}</b>, ${TFP_ICON_NAMES[i.n]}: ${i.w} by ${i.h} cells at column ${i.cx}, row ${i.cy}` +
+      `${i.win === 16 ? ', on the whole screen (window $10)' : ', inside window ' + i.win}; its picture is ${i.w * i.h * 8} bytes at ${src('nato-documents', i.pic)}, one bit a pixel.`;
+  }
+  button(bar, 'Icons', () => { mode = 'icons'; draw(); }, true);
+  button(bar, 'Windows', () => { mode = 'windows'; draw(); });
+  button(bar, 'Neither', () => { mode = ''; draw(); });
+  cv.addEventListener('mousemove', (e) => {
+    const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * 384 / r.width, py = (e.clientY - r.top) * 272 / r.height;
+    const col = Math.floor((px - X0) / 8), row = Math.floor((py - Y0) / 8);
+    const hit = icons.filter((i) => col >= i.cx && col < i.cx + i.w && row >= i.cy && row < i.cy + i.h).pop();
+    const n = hit ? hit.n : -1;
+    if (n !== hot) { hot = n; say(hit); draw(); }
+  });
+  tbl.addEventListener('click', (e) => { const r = e.target.closest('tr[data-i]'); if (!r || e.target.closest('a')) return; hot = +r.dataset.i; say(icons.find((i) => i.n === hot)); draw(); });
+  draw();
+}
+
+// ---- the operating system's calls
+function osWidget(R) {
+  const T = R.sym('os_function_table'), grid = $('tfp-os'), out = $('tfp-os-out');
+  const fns = [];
+  for (let n = 0; n < 87; n++) {
+    const a = R.ram[T + 2 * n] | R.ram[T + 2 * n + 1] << 8;
+    const stub = (x) => x === 0xFC00 || (R.ram[x] === 0x4C && R.ram[x + 1] === 0x00 && R.ram[x + 2] === 0xFC);
+    // dead: the function is a JMP $FC00, or its first instruction calls one (function $03)
+    const kind = a === 0 ? 'zero' : (stub(a) || (R.ram[a] === 0x20 && stub(R.ram[a + 1] | R.ram[a + 2] << 8))) ? 'dead' : '';
+    fns.push({ n, a, kind });
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = hex(n, 2); b.className = kind ? 'tfp-' + kind : '';
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      for (const o of grid.children) o.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', 'true');
+      if (kind === 'zero') { out.innerHTML = `<b>Function ${hex(n, 2)}</b>: its entry is zero, so a call jumps to ${src('resident', 0)} and runs whatever is there.`; return; }
+      const name = R.names.get(a), c = comment(R, a);
+      out.innerHTML = `<b>Function ${hex(n, 2)}</b> at ${src('resident', a)}${name ? ' (' + esc(name) + ')' : ''}` +
+        (kind === 'dead' ? ': it reaches <code>JMP $FC00</code>, which lands inside an instruction. ' : ': ') + esc(c);
+    });
+    grid.appendChild(b);
+  }
+  const z = fns.filter((f) => f.kind === 'zero').length, d = fns.filter((f) => f.kind === 'dead').length;
+  out.textContent = `${87 - z - d} of the 87 numbers lead to a function; ${z} are zero and ${d} reach JMP $FC00. Press a number to read what the listing says about it.`;
+}
+
+// ---- the memo reader
+function memoWidget(L, R) {
+  const W = tfpWords(L.ram), font = R.sym('font'), pick = $('tfp-memo-pick'), cv = $('tfp-memo');
+  const tsel = document.createElement('select'), nsel = document.createElement('select');
+  tsel.setAttribute('aria-label', 'Which texts'); nsel.setAttribute('aria-label', 'Which one');
+  TFP_TEXT_TABLES.forEach((t, i) => tsel.add(new Option(t.name + ' (' + t.n + ')', i)));
+  const prev = document.createElement('button'), next = document.createElement('button');
+  prev.type = next.type = 'button'; prev.className = next.className = 'tfp-btn'; prev.textContent = '◀'; next.textContent = '▶';
+  prev.setAttribute('aria-label', 'The one before'); next.setAttribute('aria-label', 'The one after');
+  pick.append(tsel, prev, nsel, next);
+  const addr = (t, i) => L.ram[t.at + 2 * i] | L.ram[t.at + 2 * i + 1] << 8;
+  function fill() {
+    const t = TFP_TEXT_TABLES[tsel.value]; nsel.length = 0;
+    for (let i = 0; i < t.n; i++) nsel.add(new Option((t.name === 'Blenheim files' ? 'File ' : 'Number ') + i + (addr(t, i) ? '' : ' (none)'), i));
+  }
+  function show() {
+    const t = TFP_TEXT_TABLES[tsel.value], i = +nsel.value, a = addr(t, i);
+    const ctx = cv.getContext('2d');
+    if (!a) { cv.width = 320; cv.height = 16; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 320, 16);
+      $('tfp-memo-out').innerHTML = `Entry ${i} of ${src('nato-documents', t.at)} is zero: there is no such text.`; $('tfp-memo-codes').textContent = ''; return; }
+    const text = tfpText(L.ram, W, a), lines = text.split('\r');
+    const cols = Math.max(20, ...lines.map((l) => l.length)), S = 2;
+    cv.width = (cols + 2) * 8 * S; cv.height = (lines.length + 2) * 8 * S;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#000';
+    lines.forEach((l, y) => { for (let x = 0; x < l.length; x++) {
+      let c = l.charCodeAt(x); if (c < 0x20 || c > 0x61) c = 0x20;
+      for (let r = 0; r < 8; r++) { const b = R.ram[font + (c - 0x20) * 8 + r];
+        for (let p = 0; p < 8; p++) if (b & (0x80 >> p)) ctx.fillRect(((x + 1) * 8 + p) * S, ((y + 1) * 8 + r) * S, S, S); }
+    } });
+    const u = tfpUnpack(L.ram, a);
+    $('tfp-memo-out').innerHTML = `${esc(t.name)}, number ${i}: ${text.replace(/\r/g, '').length} characters packed into ${u.end - a} bytes at ${src('nato-documents', a)}, ${u.words.length} words.`;
+    const show = u.words.slice(0, 48).map((w) => {
+      const s = W[w.word].text.replace(/\r/g, '⏎').replace(/ /g, '␣');
+      return `<span><b>${w.codes.map((c) => c.toString(16).toUpperCase()).join('·')}</b>${esc(s)}</span>`;
+    }).join('');
+    $('tfp-memo-codes').innerHTML = show + (u.words.length > 48 ? ' …' : '');
+  }
+  tsel.addEventListener('change', () => { fill(); show(); });
+  nsel.addEventListener('change', show);
+  prev.addEventListener('click', () => { nsel.selectedIndex = (nsel.selectedIndex + nsel.length - 1) % nsel.length; show(); });
+  next.addEventListener('click', () => { nsel.selectedIndex = (nsel.selectedIndex + 1) % nsel.length; show(); });
+  fill(); show();
+}
+
+(function () {
+  const need = (id, what) => { lacks($(id), what); };
+  if (typeof C64 === 'undefined') { ['tfp-music', 'tfp-cen-out', 'tfp-os-out', 'tfp-memo-out'].forEach((i) => need(i, 'the site’s c64.js')); return; }
+  try { cencomWidget(); } catch (e) { $('tfp-cen-out').textContent = 'The frame did not draw: ' + e.message; }
+  C64.load('parts/title/listing.json').then((L) => {
+    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') { need('tfp-music', 'the site’s sid.js and cpu6502.js'); return; }
+    musicWidget(L);
+  }).catch((e) => { $('tfp-music').textContent = 'The title’s listing did not load: ' + e.message; });
+  C64.load('parts/resident/listing.json').then((R) => {
+    osWidget(R);
+    return C64.load('parts/nato-documents/listing.json').then((L) => memoWidget(L, R));
+  }).catch((e) => { $('tfp-os-out').textContent = 'A listing did not load: ' + e.message; });
+})();
+</script>

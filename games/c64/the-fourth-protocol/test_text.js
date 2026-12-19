@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's memo reader against episode one's own printing. index.html's tfp-text block
+// Hold the page's memo reader against episode one's own printing. how-it-works.html's tfp-text block
 // unpacks a text as next_word ($642F) reads it and prints it as print_text ($63AC) does. Here the
 // game's print_text runs on the kit's simulator over episode one's listing for every text of every
 // table the page offers (TFP_TEXT_TABLES), with a hook on the operating system's print-a-character
@@ -9,7 +9,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { TFP_TEXT_TABLES, tfpWords, tfpText } = g.run(page, 'tfp-text', 'TFP_TEXT_TABLES', 'tfpWords', 'tfpText');
 const L = g.listing('parts/nato-documents/listing.json');
 const W = tfpWords(L.ram);

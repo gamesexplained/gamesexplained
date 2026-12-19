@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player against the title's own code. index.html's tfp-music block
+// Hold the page's tune player against the title's own code. how-it-works.html's tfp-music block
 // (createDriver) runs tune_init and tune_play on the kit's 6502 over TFP_DRIVER_RANGES alone, as
 // the player's AudioWorklet runs it. Here the title runs on the kit's simulator over the title's
 // whole listing as it runs on the machine: start_tune ($4137), which sets the raster interrupt up
@@ -16,7 +16,7 @@
 const path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const B = g.run(page, 'tfp-music', 'createDriver', 'TFP_DRIVER_RANGES');
 const createDriver = vm.runInNewContext('(' + B.createDriver.toString() + ')', {});
 const L = g.listing('parts/title/listing.json');
