@@ -59,42 +59,12 @@ bring that kind's `c64` cell in `site/status.json` into line with it.
 `check-emulator` counts `watch-store`, `watch-load`,
 `checkpoints-survive-load` and `warp` against the test program's own
 passes, not the host's clock, and reports the host's speed on a line of
-its own, so a slow host does not fail them. Before 26 September 2026,
-v3.13.1 on Linux failed the same few checks whichever way the build was
-made: `determinism-running-save` and `determinism-restart`, and once
-`step-instruction`, more of them while a compile was loading the host.
-Each went on straight after `vice_execution_pause`, two to load a
-snapshot and one to read the PC, and that pause there stopped four to
-seven times in thirty inside the vertical sync, part way through an
-instruction, where the registers read stale and a load keeps the old
-ones. From 26 September 2026 `check-emulator` measures
-that as `pause-at-instruction`, and the three stop with `pause()` in
-`kit/c64/vice.py`; on the release they then passed in five runs out of
-five. Stop the machine the same way on a build that fails it. Pull
-request #30 on `barryw/vice-mcp` fixes the pause in the server, and
-v3.13.2 carries it: on 2 October 2026 its Linux and macOS arm64 releases
-lost no register set in thirty pauses, in each of five runs. What the
-v3.11.0 release fails, by phase, is below. A contributor who declines to
-build is offered the newest release with a build for their machine, and
-on 24 September 2026 that was v3.11.0 for a Mac. On an emulator that has
-already been driven, `ping-running` passes as well.
-
-| Phase | Passes | Fails |
-|---|---|---|
-| 1 static inspection | all: reads of any size with a bank argument; registers and chip state; snapshot RAM at a fixed offset, which `listing.py` reads | |
-| 2 state management | save from a running or a stopped machine; warp on and off | a load does not stop where a checkpoint armed before it says; a load kills every checkpoint when the snapshot was saved with none (`checkpoints-survive-load`); determinism cannot be shown at a stop, because the stop is late |
-| 3 live measurement | non-stopping exec checkpoints count, and agree with the program's own counter; the cycle stopwatch | `vice_watch_add` ignores `load`, `store` and `stop` and makes a stopping write watchpoint, which opens the monitor window and freezes the machine |
-| 4 frame stepping | keys by matrix and by host name reach the program | stops land up to a frame late; run after a stop, `run_until` and step do not do what they say; no frame advance; joystick port numbers are off by one and input lands up to a frame late |
-| transport | a call during a stop answers; 1600 unpaced calls | `vice_ping` has reported `paused` on a fresh, running machine |
-
-The failures are small changes inside the server's own code, and the
-project asks for contributions: pull requests #6, #7, #11 and #14 to #24
-on `barryw/vice-mcp` fix them, and all of them are merged, from v3.13.0
-on. Fixing them upstream is the path, so that contributors keep
-installing a release rather than compiling. The v3.11.0 figures were
-measured before `stopwatch` and `determinism-running-save` were changed
-to stop racing the host (see `check_emulator.py`); those two rows are not
-re-measured on it.
+its own, so a slow host does not fail them. A build that fails
+`pause-at-instruction` can stop part way through an instruction, where
+the registers read stale and a snapshot load keeps the old ones: stop the
+machine with `pause()` in `kit/c64/vice.py`, as the kit's own checks do.
+On an emulator that has already been driven, `ping-running` passes as
+well.
 
 ### Using a build of your own
 
@@ -227,9 +197,9 @@ path is their answer, never a default.
      is a fine answer.
   2. **Download the newest release that has a build for this machine**,
      `tools.py get-vice download <tag>`, which the plain command names.
-     It is older, so it may fail checks the newest passes; the table at
-     the top of this file says what v3.11.0 fails, and `workarounds.md`
-     is written for it.
+     It is older, so it may fail checks the newest passes:
+     `check-emulator` names each one, and `workarounds.md` says what to
+     do about it.
 
 The compile took two minutes on a ten-core Apple silicon Mac and about
 ten on a four-core Linux container. Run `check-emulator` afterwards, whichever path was taken.

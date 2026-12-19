@@ -28,32 +28,23 @@ and it is the worked example for the next one.
 These already read `platform` from `game.json` and need one entry each:
 
 - `kit/scripts/build.py`, the platform's display name.
-- `kit/scripts/symbols_export.py`, the standard coverage exclusions (stack,
-  I/O) and the screen and character set sizes. `coverage.py` and
-  `listing.py` take their regions from here. `cpu` names the processor
-  (`6502`, `z80`), which the shared 6502 tools in `kit/cpu/` check before
-  they read a game, and `edges` the addresses where the ledger always
-  starts a new region, so that one region never spans two of the
-  machine's areas: the bottom of each memory bank, the screen, the ROMs. Two more entries serve
-  `listing.py`'s check for data the ledger cannot see: `hidden`, RAM a
-  default exclusion covers but a game can still use, and `system`, the
-  machine's own work area, never reported as the game's. `hidden` is also
-  where an operand has two meanings, the chips' and the RAM's, and
-  `listing.py` picks one per instruction (on the C64,
-  `kit/skills/c64/c64-reference`, "Code and tables under the I/O area"). `io_only` is where only the chips
-  answer, with no RAM beneath (the BBC Micro's $FC00-$FEFF), so an operand
-  there always gets the register's name. `chips_over` is where chip
-  registers lie over RAM a game may count (the C64's $D000-$DFFF): the
-  disassembler names every register an instruction touches there, and
-  the ledger passes over those automatic names, outside code and with no
-  comment, so they never cut the description of the data beneath. A
-  machine whose RAM lies under ROMs, where a game's own code refers to
-  its tables, leaves it out. A machine whose screen always
-  ends at the top of RAM gives `screen_top`, that address, in place of
-  `screen_size`. `basic_start` is where BASIC's program starts, on a
-  machine whose BASIC links each line to the next as Commodore's does:
-  `check_listing.py` asks that a game's bytes there that hold such a
-  link be named BASIC's.
+- `kit/scripts/symbols_export.py`, the platform's entry in
+  `PLATFORM_DEFAULTS`. `coverage.py` and `listing.py` take their regions
+  from here. Copy an existing platform's entry and set each field:
+
+  | Field | What it holds |
+  |---|---|
+  | `cpu` | the processor (`6502`, `z80`), which the shared 6502 tools in `kit/cpu/` check before they read a game |
+  | `exclude`, `extra` | the standard coverage exclusions (the stack, I/O), and the authored data every game on the machine counts, as a game's own `coverage.extra` does |
+  | `screen_size`, `charset_size` | the screen's and the character set's sizes; a machine whose screen always ends at the top of RAM gives `screen_top`, that address, in place of `screen_size` |
+  | `snapshot_ext` | the snapshot's extension, for the hand-over default `work/entry.<ext>` |
+  | `edges` | the addresses where the ledger always starts a new region, so that one region never spans two of the machine's areas: the bottom of each memory bank, the screen, the ROMs |
+  | `hidden` | RAM a default exclusion covers but a game can still use, which `listing.py` reports when it holds data; also where an operand has two meanings, the chips' and the RAM's, and `listing.py` picks one per instruction (on the C64, `kit/skills/c64/c64-reference`, "Code and tables under the I/O area") |
+  | `system` | the machine's own work area, never reported as the game's |
+  | `io_only` | where only the chips answer, with no RAM beneath (the BBC Micro's $FC00-$FEFF), so an operand there always gets the register's name |
+  | `chips_over` | where chip registers lie over RAM a game may count (the C64's $D000-$DFFF): the ledger passes over the automatic names the disassembler gives them, outside code and with no comment, so they never cut the description of the data beneath. A machine whose RAM lies under ROMs, where a game's own code refers to its tables, leaves it out |
+  | `basic_start` | where BASIC's program starts, on a machine whose BASIC links each line to the next as Commodore's does: `check_listing.py` asks that a game's bytes there that hold such a link be named BASIC's |
+
 - `kit/scripts/check_binaries.py`, the extensions and magic bytes of the
   platform's images and snapshots, so that none can ever be committed.
   Several platforms are listed already; check yours is.
