@@ -142,11 +142,19 @@ structure. Write the final prose after the demonstrations work.
 
 ## Design the demonstrations
 
+- **Show the thing the widget is about.** A widget about how a game
+  element moves or behaves shows that element: drawn the way the game
+  draws it, as `games/c64/ancipital/how-it-works.html#gravity` shows the
+  player jumping between the walls of one of the game's rooms, or in a
+  picture that shows it better, as the custom 3D renders of the
+  computer's car on its springs do in
+  `games/c64/stunt-car-racer/opponents.html`. A rule about movement
+  shows the figures moving on a piece of the map. Numbers can go beside
+  the picture, never in its place: a slider that moves a number or a
+  plain rectangle leaves the reader to imagine the game for themselves.
 - **Use actions the reader understands.** Let them move a character,
   place a target, throw an object, or step a decision when those actions
-  explain the rule. Sliders suit quantities such as time or score. A
-  rule about movement shows the figures moving on a piece of the map,
-  not their distances as numbers.
+  explain the rule. Sliders suit quantities such as time or score.
 - **Start with an informative case.** Show the relevant objects and an
   outcome on arrival or after one obvious action. Make the controls and
   the meaning of colours clear. Provide a contrasting case or boundary

@@ -62,11 +62,12 @@ become; borrow the treatment, not the page's structure.
 | `facts.md` calls a block of shapes, rooms or tunes "retained" or unreferenced. | The content itself, drawn or played from its bytes, beside the search that found nothing uses it. | `games/c64/hammerfist/discoveries.html` |
 | `features.md` traces a region drawn another way, or a switch that can lock the game; Discoveries has neither. | A section for each: what the player sees, then the rule behind it. | `games/c64/fantasy-world-dizzy/discoveries.html` |
 | A finding ends with what a test did or did not establish. | The finding as fact. | `games/c64/count-duckula/discoveries.html` |
-| Two sliders report a decision as numbers. | The figures on a piece of the map, a step, and the decision the code makes. | `games/spectrum/ant-attack/index.html` |
+| A widget about how something moves or behaves shows a slider and numbers, or plain rectangles where the game's figures belong. | The thing itself, drawn as the game draws it or in a picture that shows it better, with any numbers beside it. | `games/c64/ancipital/how-it-works.html`, `games/c64/stunt-car-racer/opponents.html` |
+| Two sliders report a decision as numbers. | The figures on a piece of the map, a step, and the decision the code makes. | `games/spectrum/ant-attack/how-it-works.html` |
 | A sound picker lists numbered effects. | Each effect named by what sets it off, beside that event, message or picture. | `games/c64/impossamole/index.html` |
-| A table names the monsters, spells or items in words. | The game's own picture in each row. | `games/spectrum/lords-of-chaos/index.html` |
+| A table names the monsters, spells or items in words. | The game's own picture in each row. | `games/spectrum/lords-of-chaos/how-it-works.html` |
 | Each animation hides behind a selector. | Related figures moving together, each with its part in play. | `games/c64/count-duckula/graphics.html` |
-| A switch changes an internal state and the picture stays the same. | A scene on which the switch's effect shows. | `games/spectrum/ant-attack/index.html` |
+| A switch changes an internal state and the picture stays the same. | A scene on which the switch's effect shows. | `games/spectrum/ant-attack/how-it-works.html` |
 
 ## Report
 
