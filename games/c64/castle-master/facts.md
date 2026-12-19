@@ -471,7 +471,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The disk's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them.
 
-### index.html
+### how-it-works.html
 
 - The driver's code and its state, `$C800-$CFFF`, and its tables, `$065A-$1046`, run on the kit's 6502 simulator inside the page, called as the game calls them: `SID_PLAYER_INITIALIZE` (`$CF1B`) with the tune in A, then `SID_PLAYER_TICK` (`$C885`) once a frame.
 - `test_music.js` makes the same calls on the simulator directly and finds every SID write the same, in the same order, for all 17 tunes: 16,457 frames.
