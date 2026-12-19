@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player against the intro's own. index.html's sb-music block (createDriver)
+// Hold the page's tune player against the intro's own. how-it-works.html's sb-music block (createDriver)
 // runs the intro's music player on the kit's 6502, handed in as sid.js hands it, over the bytes
 // SB_MUSIC_RANGES names alone, for every button (SB_TUNES). Here the same player runs on the kit's
 // simulator over the intro's whole listing, called as the intro calls it: music_init ($0200) with
@@ -13,7 +13,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { createDriver, SB_TUNES, SB_MUSIC_RANGES } = g.run(page, 'sb-music', 'createDriver', 'SB_TUNES', 'SB_MUSIC_RANGES');
 const L = g.listing('parts/intro/listing.json');
 for (const [a, b] of SB_MUSIC_RANGES) for (let x = a; x <= b; x++) if (!L.has[x]) { console.log('the listing has no byte at $' + x.toString(16)); process.exit(1); }
