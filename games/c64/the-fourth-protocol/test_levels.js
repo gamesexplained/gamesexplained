@@ -16,14 +16,14 @@
 // - tfp-plans, on nato-documents.html: tfpPlan against draw_plan ($7F97) on episode one's listing, and
 //   TFP_PLANS' windows against the arguments building_17 opens them with. The room names, joined,
 //   against show_room_name ($7F65).
-// - The tfp-text block must be the same in index.html, nato-documents.html and the-bomb.html.
+// - The tfp-text block must be the same in how-it-works.html, nato-documents.html and the-bomb.html.
 // It exits 1 on any difference.
 //   node games/c64/the-fourth-protocol/test_levels.js [the-bomb.html] [nato-documents.html]
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname), page = process.argv[2] || 'the-bomb.html', one = process.argv[3] || 'nato-documents.html';
-g.sameBlock('tfp-text', 'index.html', one, page);
+g.sameBlock('tfp-text', 'how-it-works.html', one, page);
 const { tfpWords, tfpText } = g.run(page, 'tfp-text', 'tfpWords', 'tfpText');
 const { tfpLocation, tfpPrintName, tfpGeiger } = g.run(page, 'tfp-names', 'tfpLocation', 'tfpPrintName', 'tfpGeiger');
 const { TFP_TILE_PICTURES, tfpTilePicture } = g.run(page, 'tfp-tiles', 'TFP_TILE_PICTURES', 'tfpTilePicture');
