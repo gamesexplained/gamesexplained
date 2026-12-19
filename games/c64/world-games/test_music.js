@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's music players against the game's own music drivers. index.html's wg-music block
+// Hold the page's music players against the game's own music drivers. how-it-works.html's wg-music block
 // (createDriver) runs each part's driver on the kit's 6502 over the part's ranges in WG_MUSIC
 // alone; here the same driver runs on the kit's simulator over the part's whole listing, with the
 // SID's data bus answering reads as VICE's does (C64Sid.engine().createBus) and voice 3's
@@ -15,7 +15,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { createDriver, WG_MUSIC } = g.run(page, 'wg-music', 'createDriver', 'WG_MUSIC');
 const { createAnthems, WG_ANTHEM_RANGES, WG_ANTHEMS } = g.run(page, 'wg-anthems', 'createAnthems', 'WG_ANTHEM_RANGES', 'WG_ANTHEMS');
 g.lib('sid');
