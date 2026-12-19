@@ -6,7 +6,7 @@ the page is built and checked in a browser. The copy is `agent-draft`.
 
 ## For Gold
 
-- A human pass over every section of the three tabs (`index.html`,
+- A human pass over every section of the four tabs (`index.html`, `how-it-works.html`,
   `levels.html` and `characters.html`), cutting what is dull,
   expanding what is interesting and adding what the agent missed; `copy`
   in `game.json` records what the pass did.
