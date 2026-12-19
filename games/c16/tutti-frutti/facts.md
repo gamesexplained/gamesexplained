@@ -223,6 +223,28 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
+- The Overview's table of claims rests on the listing.
+  `check_player_hits` ($1E50) tests fruit slots 5–0 and enemy slots
+  5–1 against the player and never reads the ball's position.
+  `erase_previous_ball_cell` ($2570) clears `ball_state` when a ball
+  that has left the player's tile returns to it.
+  `hit_enemies_with_ball_or_fruit` ($1D8C) sets the cooldown to a
+  random value ANDed with $3F and ORed with $80 (128–191).
+  `advance_ball_cooldown` ($1DA4) starts the ready effect at $20, and
+  `launch_ball` ($2707) fires only when `ball_state` is zero.
+- `lives_digit` is written by `reset_hud_digits` ($2927, digit 5) and
+  decremented by `take_life_and_restart` ($1F50); the same routine's
+  test at $1F53 only reads it, and no other instruction names it. `tick_orchard_bonus` calls `enter_death_state` at 000
+  ($1A2C). `rank_current_score` ($20FA) is the last call in
+  `run_play_tick` ($23C9).
+- The title credits at $18C0 and $18D8 decode as "© MR CHIP SOFTWARE
+  1985" and "BY SHAUN SOUTHERN".
+- Plus/4 World's monitor cheats land on $1F50 (`DEC lives_digit`),
+  $1A0C (`DEC bonus_hundreds,X`) and $20D2 (`BCS run_death_from_irq`
+  inside `game_raster_irq`).
+
+### how-it-works.html
+
 - The 320×200 reconstruction matches every pixel of the emulator’s display window.
 
 ### discoveries.html

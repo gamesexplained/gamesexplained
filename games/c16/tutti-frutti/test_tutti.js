@@ -117,7 +117,7 @@ function readPitches(writes) {
   return voices;
 }
 
-const tracks = embedded('index.html', 'tf-audio-data');
+const tracks = embedded('how-it-works.html', 'tf-audio-data');
 const soundCases = [
   [0x2B00, 1550, {0xE0: 255, 0xE1: 255}],
   [0x1780, 1550, {0xE0: 255, 0xE1: 255}],
