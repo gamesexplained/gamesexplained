@@ -610,6 +610,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - The pictures come from an emulator, a program that behaves like the console.
+
+### how-it-works.html
+
 - Both run on this page, on the kit's model of the console's 6502 processor.
 - The page was checked against the emulator.
 - Compared pixel by pixel with the emulator's own picture of the same frame, 0 of 61,440 pixels differ.
