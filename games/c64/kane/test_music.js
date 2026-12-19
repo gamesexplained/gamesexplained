@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own code. index.html's kane-music block
+// Hold the page's two sound players against the game's own code. how-it-works.html's kane-music block
 // (createDriver) runs the game's music and effects on the kit's 6502, handed in as sid.js hands
 // it, for every button of the music player (KANE_TUNES) and of the effects player (KANE_EFFECTS).
 // The same calls on the kit's simulator over the listing's bytes, with the sound chip's data bus
@@ -19,7 +19,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { createDriver, KANE_TUNES, KANE_EFFECTS, KANE_DRIVER_RANGES, KANE_STEP } =
   g.run(page, 'kane-music', 'createDriver', 'KANE_TUNES', 'KANE_EFFECTS', 'KANE_DRIVER_RANGES', 'KANE_STEP');
 g.lib('sid');
