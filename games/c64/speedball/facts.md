@@ -301,6 +301,47 @@ in `orientation.md`.
 - Read from `work/files`, the disk's files `0` and `1`: the game state
   bytes listed under Build.
 
+## Overview sources
+
+What the Overview (`index.html`) rests on, each read off the scanned page
+image on 19 December 2026 (Internet Archive identifier, leaf `nN`, printed
+page):
+
+- Zzap!64 issue 50, June 1989 (`zzapp_64_issue_050_600dpi`): review n29-n30,
+  pages 30-31, Sizzler, presentation 86, graphics 87, sound 80,
+  hookability 91, lastability 90, overall 90 %; reviewers shown as Randy,
+  Gordo and Kati, named Paul Rand, Gordon Houghton and Kati Hamza from the
+  staff list, n3, page 4; prices £9.99 cassette, £14.99 disk. Its tile
+  and bribe boxes are the boxes of the Amiga review. Image Works' advert,
+  n26, page 27: COMING SOON with a band "AVAILABLE ON C64/128 NOW!".
+- Zzap!64 issue 45, January 1989 (`zzapp_64_issue_045_600dpi`): the Amiga
+  review, n92, page 93, by G.H. and M.E., overall 91 %; its prematch
+  screenshot reads "PRESS FIRE TO PLAY OR F10 FOR MAIN MENU".
+- Zzap!64 issue 47, March 1989 (`zzapp_64_issue_047_600dpi`): n24, page 25,
+  Gordon Houghton: Speedball on "the Image Works' label" of Mirrorsoft.
+- Zzap!64 issue 54, October 1989 (`zzapp_64_issue_054_600dpi`): a reader's
+  letter, n27, page 28: "after a 50-week league as Lacata, I won ALL 50
+  games". `sbLeagueWeeks` (Discoveries) gives 66 weeks for the 50-week
+  choice, 60 of them with a match.
+- Commodore User issue 68, May 1989 (`commodore-user-magazine-68`): n28,
+  page 29, Tony Dillon, Screen Star, graphics 82, sound 91, playability
+  95, lastability 80, overall 88 %; £8.95 cassette, £12.95 disk.
+- The Games Machine issue 19, June 1989 (`The_Games_Machine_Issue_019`):
+  n32, page 33, unsigned Star Update, 87 %; "Amiga 86% - TGM014"; £9.99
+  cassette, £12.99 disk.
+- Computer and Video Games issue 92, June 1989
+  (`ComputerAndVideoGamesIssue092Jun89`): n61-n62, pages 62-63, Golden
+  Joysticks: Game of the Year 16 bit Speedball, Programmer of the Year
+  16 bit the Bitmap Brothers, Software House of the Year 16 bit
+  Mirrorsoft, presented at the Roof Gardens on 6 April.
+- The manual (`c64man_speedball`): n2 page 1 (the fist), n4 page 3 (the
+  credits, the pitch, DEMO GAME), n5 page 4 (the knockout and leagues).
+- Kati Hamza's complaint about control: `players_update` (`$9B6E`) skips
+  side 0's choice while `ball_holder` (`$1EE1`) is set; otherwise
+  `ball_distances` (`$3589`, units of 4 pixels) and `nearest_player`
+  (`$35D5`, strictly smallest) pick the controlled player, with no
+  preference for the one in control.
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -313,7 +354,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The players here are moved by the game's own animation code, run a pass at a time on the kit's 6502 in this page, and so is the team choice screen.
 
-### index.html
+### how-it-works.html
 
 - Drawn by the site's C64 library from one frame recorded in the emulator: the video chip's registers at the top of the frame, every change the game makes to them during it, at lines of the screen it chooses, and the memory the chip reads.
 - All 104,448 pixels match the emulator's own picture of the same frame, for both screens.
