@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The terrain widget's copy of terrain_at (ex-terrain, index.html) against the game's own routine
+// The terrain widget's copy of terrain_at (ex-terrain, how-it-works.html) against the game's own routine
 // ($32D6), on the listing's bytes in the kit's 6502, with zero page as zp_init copies it from
 // zp_image ($0C92). For 72 edge pairs (0, 1, 127, 128, 255, 256, $7FFF, $8000, $FFFF and the like)
 // and 200,000 random ones, the probe ($20-$23) is set to east and north, the routine is called
@@ -12,7 +12,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
-const { makeTerrain } = g.run('index.html', 'ex-terrain', 'makeTerrain');
+const { makeTerrain } = g.run('how-it-works.html', 'ex-terrain', 'makeTerrain');
 const L = g.listing();
 const m = L.ram;
 for (let i = 0; i < 256; i++) m[i] = m[0x0C92 + i];
