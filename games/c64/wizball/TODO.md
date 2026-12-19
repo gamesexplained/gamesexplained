@@ -1,14 +1,15 @@
 # Wizball — TODO
 
-Tier: Silver (100 % of 60,134 tracked bytes explained; facts, features,
-listing and minisite built; copy `agent-draft`).
+Tier: Gold (100 % of 60,134 tracked bytes explained; facts, features,
+listing and minisite built; copy `human-edited`: the steward, `air`, read the
+Overview, How it works, Discoveries, Levels and Graphics tabs in December
+2026 and the pages were changed from those notes).
 
-## For Gold
+## For Diamond
 
-A human pass over the How it works page, section by section: cut what is
-dull, expand what is interesting, rewrite the clichés, add what the agent
-missed. Set `steward` and `tier: silver-claimed` when the pass begins, and
-record the outcome in `copy`.
+A Play tab that is the whole game: every routine ported to JavaScript and
+run in lockstep with the game's own code, with `test_play.js` beside the
+page (`kit/skills/core/70-minisite/play.md`).
 
 ## Open questions
 
