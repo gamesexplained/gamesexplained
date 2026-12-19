@@ -748,6 +748,43 @@ Run on VICE via vice-mcp (build in `game.json`), from the snapshots in
 | The trainer's two patches (cheats.md) | body 5 kept through twelve of the minotaur's hits; MAGIC MISSILE left mind at 30 (24 without) |
 | Wearing armour and two shields (60), PICK UP a shield, a mace, a potion | the shield refused with the weight message; the mace (68) and the potion (69) taken; PUT DOWN, SWAP and DRINK then offered |
 
+## Overview sources
+
+The Overview (`index.html`) rests on these, each score and quotation read
+off the page image (archive.org leaf numbers count from 0):
+
+- Zzap!64 issue 12, April 1986, `zzapp_64_issue_012_600dpi`: review on
+  leaf 104 (printed page 106), strategy section; the contents page, leaf 3
+  (page 5), names Sean Masterson for that section. Presentation 85,
+  Graphics 83, Instructions 70, Authenticity 65, Playability 84, Value for
+  money 98, Overall 88. Leaf = page − 2 in this issue.
+- Zzap!64 issue 11, March 1986, `zzapp_64_issue_011_600dpi`, leaf 87
+  (page 88): Gary Penn's Game Maker review calls David and Richard Darling
+  "authors of many early Mastertronic classics" (Games Creator, Mirrorsoft).
+- Commodore User issue 30, March 1986, `Commodore_User_Magazine_Issue_030`:
+  leaf 40 (page 41), Mike Pattenden, stars Graphics 4, Sound 5, Toughness 4,
+  Staying Power 4, Value 5; leaf 23 (page 24), Eugene Lacey's Zoids review
+  naming Master of Magic among Hubbard's tunes.
+- Commodore Horizons, March 1986, `commodore-horizons-27`, leaf 17
+  (page 18), unsigned: stars Graphics 6, Sonics 8, Gameplay 8; £3.50; "around
+  eight voices"; the quest given as "a potion of immortality".
+- Crash issue 31, August 1986, `crash-magazine-31`, leaves 71-72 (pages
+  72-73), Derek Brewster, Spectrum version by "Tim Miller, Richard Darling":
+  Atmosphere 84, Logic 82, Addictive quality 85, Overall 86.
+- HVSC STIL v85 (28 June 2026): tune 1 is Synergy's "Shibolet [from
+  Audion]"; comment "MOM was inspired from the Synergy album Audion." (RH).
+  Songlengths: 5:21 0:12 0:24. CSDb SID 14325 listed 193 releases using the
+  rip on 19 December 2026 (147 dated, 65 of them 1986 and 43 1987).
+- David Darling to PocketGamer.biz (Joseph Barron, 16 January 2013):
+  Vancouver, Somerset, London and Mastertronic, the sale of half the
+  company owned with Mastertronic, Codemasters in Banbury.
+- The CRPG Addict, 13 May 2016: 8 hours, 8 characters, GIMLET 18.
+
+Checked against the code for the Overview: the demonstration's game is an
+ordinary new game. `$03D3` (the input source) is read only at `$17A0`,
+`$5BDF` and `$5C72`, never by the new-game set-up, so Crash's "less objects
+and monsters" in the demonstration does not hold for this copy.
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -762,7 +799,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
 
-### index.html
+### how-it-works.html
 
 - In the emulator, pushing up level 3's long corridor from five neighbouring columns, only the middle one moved.
 - The comparison picture on the Play tab is a VICE screenshot.
