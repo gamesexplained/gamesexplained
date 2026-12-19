@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player against the game's own players. index.html's lnr-music block
+// Hold the page's tune player against the game's own players. how-it-works.html's lnr-music block
 // (createDriver) runs each tune's player on the kit's 6502, handed in as sid.js hands it, for every
 // button (LNR_TUNES): a level's player at $4000 of its title load, the intro's at $B000. The same
 // calls on the kit's simulator over the part's whole listing, with the SID's data bus answering
@@ -12,7 +12,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { createDriver, LNR_TUNES } = g.run(page, 'lnr-music', 'createDriver', 'LNR_TUNES');
 g.lib('sid');
 const Z = { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 };
