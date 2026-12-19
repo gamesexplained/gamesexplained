@@ -50,17 +50,9 @@ table.d td.n{font-family:var(--fm);font-size:13px;text-align:right}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid rgba(0,0,0,.25)}
 .wrapx{overflow-x:auto}
 .wrapx table{min-width:600px}
-.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:620px}
-.key{border:1px solid var(--line);border-radius:5px;padding:5px 2px;text-align:center;font-family:var(--fm);font-size:12px;background:var(--surface-2);color:var(--ink-mute)}
-.key.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.key small{display:block;font-size:10px;opacity:.8}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:18px;--pp:14px}}
 img.ref{display:block;max-width:100%;border-radius:6px;image-rendering:pixelated}
-.bars{display:flex;gap:18px;align-items:flex-end;height:150px;margin:6px 0 0}
-.bar{width:46px;height:120px;border:2px solid var(--ink-soft);border-top:none;border-radius:0 0 12px 12px;position:relative;overflow:hidden;background:var(--surface-2)}
-.bar i{position:absolute;left:0;right:0;bottom:0}
-.barl{text-align:center;font-family:var(--fm);font-size:12px;margin-top:4px}
 input[type=range]{width:100%}
 .sliders{display:grid;grid-template-columns:70px 1fr 40px;gap:4px 10px;align-items:center;font-size:14px;max-width:460px}
 </style>
@@ -122,21 +114,8 @@ input[type=range]{width:100%}
   <p>Gravity adds 1/16 of a pixel a frame to the falling speed (<code>$B27C</code>), and the bounce at line 200 sends the ball up at the speed it came down at, so it bounces for ever at the same height: once every 128 frames, rising 126 lines. With anti-grav, the second option of the first icon, <code>$8BEA</code> replaces all this: the stick moves the ball up and down directly and it stops bouncing. Only with both thrust and anti-grav does a spin die away when the stick is let go.</p>
 </section>
 
-<section id="controls">
-  <p class="fig">04 · Controls</p>
-  <h2 class="t">Nine keys in play, and a joystick chosen by its fire button</h2>
-  <p class="lede">The game scans the keyboard itself, twice over: all 64 keys on the title and menu screens, and only nine during play.</p>
-  <div class="plate">
-    <div class="row" style="margin:0 0 12px"><button class="btn" id="kFull" aria-pressed="false">Title scan <code>$73D4</code></button><button class="btn" id="kPlay" aria-pressed="true">Play scan <code>$7429</code></button></div>
-    <div class="keys" id="keys"></div>
-    <p class="cap">The keyboard matrix: rows are the lines the game drives low through <span class="mono">$DC00</span>, columns the lines it reads back through <span class="mono">$DC01</span>. The small number is the code the scan gives a key. In play only rows 7-5 and columns 7-5 are read.</p>
-  </div>
-  <p>The play scan's nine keys are RUN/STOP (pause), Q (quit, while paused), C=, /, up-arrow and = (firing volume), comma, @ and colon. They sit in columns 7 to 5 of the matrix, the three lines a joystick in port 1 cannot pull low, so the port-1 stick can never be read as a key.</p>
-  <p>Neither port belongs to a player. On the "get ready!" screen before every life, <code>$6965</code> notes which port the fire button was pressed on, and that stick drives the Wiz until the life ends (<code>wizard_port</code>); the other stick drives the cat. In a one-player game with the catelite, holding fire for ten frames hands the stick to the cat while the Wiz fires by itself.</p>
-</section>
-
 <section id="map">
-  <p class="fig">05 · Landscapes</p>
+  <p class="fig">04 · Landscapes</p>
   <h2 class="t">Eight landscapes in one map</h2>
   <p class="lede">All eight levels are one map of 16 rows by 96 tiles at <code>$0532</code>. Four rows make a landscape's height, and each band of four rows holds two landscapes side by side.</p>
   <div class="plate">
@@ -149,22 +128,21 @@ input[type=range]{width:100%}
     <p class="cap">Each tile is 5 × 5 characters from the table at <code>$2642</code>, and each level brings its own 95 glyphs, copied to <code>$FD00</code> by <code>copy_level_glyphs</code> from the block the table <code>$B31C</code> names. Drawn from the game's bytes; the sky's stars are plotted by the game while it runs and are left out here. Checked against the game: for two stopped frames of level 1, every one of the 445 scenery characters on screen is the character this drawing puts there.</p>
   </div>
   <p>The top strip is the whole map, one square a tile, with each level's landscape outlined. Columns 0-44 of a band are one landscape and columns 45-89 another; each opens and closes with the same two tiles. Columns 92-95 hold halves of two pictures, the Wiz-lab and the one shown after the last level: the drawing code (<code>draw_jump_blocks</code>) jumps four rows down and four columns back after four tiles, so two half-pictures in different bands make one screen.</p>
+  <p>The red square in level 5 is a tile that does not exist. The tile table has 192 entries, but one byte of the map, at <code>$092B</code>, holds tile number <span class="mono">$F8</span>. The drawing code does not check, so it reads that tile's 25 characters from the middle of two sound-effect records. Most of those bytes draw as sky, and two draw a scrap of pattern just to the right of level 5's first well. Pick level 5 above to see them in the red box, and <a href="discoveries.html#stray-tile">Discoveries</a> has the game's own screen of it.</p>
   <p>The view scrolls across one landscape at up to 2 pixels a frame. The game keeps three copies of the landscape screen at <code>$E000</code>, <code>$E400</code> and <code>$E800</code>: the one on show and two made ready one column to the left and right, a quarter of each rebuilt every frame (<code>build_scroll_buffer</code>). A coarse step of the scroll is a switch of screen, not a copy.</p>
 </section>
 
 <section id="colour">
-  <p class="fig">06 · Colour</p>
+  <p class="fig">05 · Colour</p>
   <h2 class="t">Three cauldrons, and a fourth that keeps score</h2>
   <p class="lede">A level is finished when three colours have been made. Each colour has a recipe of red, green and blue units, and the fourth cauldron at the bottom right shows how much of the recipe the three cauldrons hold.</p>
   <div class="plate">
     <div class="row" id="mixLvl" style="margin:0 0 10px"></div>
     <div class="row" id="mixTarget" style="margin:0 0 14px"></div>
-    <div class="two">
-      <div class="sliders" id="mixSliders"></div>
-      <div><div class="bars" id="mixBars"></div></div>
-    </div>
+    <div class="sliders" id="mixSliders"></div>
+    <div class="scroller" style="margin-top:14px;max-width:560px"><canvas id="cauldronCv" width="534" height="99" style="width:100%" aria-label="The four cauldrons at the bottom of the screen"></canvas></div>
     <p class="cap" id="mixCap"></p>
-    <p class="cap">A port of the mix at <code>$9E2C</code>: for each of red, green and blue, the smaller of the cauldron and the recipe (<code>$B2C0</code>, three bytes for each of the C64's 16 colours), added up into <code>$B12E</code>.</p>
+    <p class="cap">The cauldrons are drawn by the game's own <code>init_cauldrons</code> and <code>update_cauldrons</code>, run on a copy of its memory. Each frame the game redraws one row of each cauldron from its full or empty picture, so a new level takes 21 frames to show, and a cauldron holding n units has its bottom n + 1 rows full. The mix (<code>$9E2C</code>) adds up, for each of red, green and blue, the smaller of the cauldron and the recipe (<code>$B2C0</code>, three bytes for each of the C64's 16 colours) into <code>$B12E</code>.</p>
   </div>
   <p>The colour sphere's droplets come in the level's own colour: red on levels 1, 4 and 7, green on 2, 5 and 8, blue on 3 and 6 (<code>level_droplet_colour</code>). Only the cat can catch them. More units than the recipe needs are wasted, so filling red to 20 on a purple level gives half the mix.</p>
   <p>The game does not compare the mix with 20. <code>draw_cauldron_row</code> draws the fourth cauldron's sprite a row a frame, and <code>$9E26</code> copies one byte of its top row into <code>$B874</code>. When that row is drawn full the byte is <code>$AA</code>, and the frame loop leaves for "colour completed". With the red cauldron at 20 on level 1, that takes 22 frames.</p>
@@ -174,14 +152,14 @@ input[type=range]{width:100%}
 </section>
 
 <section id="aliens">
-  <p class="fig">07 · The aliens</p>
+  <p class="fig">06 · The aliens</p>
   <h2 class="t">Eighteen kinds of alien, all worth 50</h2>
   <p class="lede">Aliens come from two tables of templates: 18 for the landscapes at <code>$3ECF</code> and 20 for the bonus stage at <code>$39DC</code>. Six at most are on screen, one in each of six 42-byte slots at <code>$0200</code>.</p>
   <div class="plate">
     <div class="row" style="margin:0 0 12px"><button class="btn" id="aLand" aria-pressed="true">Landscape</button><button class="btn" id="aBonus" aria-pressed="false">Bonus stage</button></div>
     <div class="wrapx"><table class="d" id="alienTable"></table></div>
     <p class="note" id="aliensMsg"></p>
-    <p class="cap">Each template's movement, shots and points, read from the listing; the points are byte 22 of the template times ten. These are the templates as loaded: for every list it builds, the game rewrites the landscape ones in place, setting each type's shot interval from the level's entry in <code>$A12A</code>, the colour spheres' shots by level (<code>$A027</code>), and sometimes turning a faller into a riser (<code>randomise_alien_type</code>). Every kind, moved and animated by the game's own code, is on <a href="graphics.html#cast">Graphics</a>.</p>
+    <p class="cap">Each template's pictures, movement, shots and points, read from the listing. The pictures are the sprite shapes the alien steps through, in its template's colour. The colour spheres take the level's colour, red here as on level 1, and a template with the colour <code>$10</code> flashes, shown here in its first colour, light green. The points are byte 22 of the template times ten. These are the templates as loaded: for every list it builds, the game rewrites the landscape ones in place, setting each type's shot interval from the level's entry in <code>$A12A</code>, the colour spheres' shots by level (<code>$A027</code>), and sometimes turning a faller into a riser (<code>randomise_alien_type</code>). Every kind, moved and animated by the game's own code, is on <a href="graphics.html#cast">Graphics</a>.</p>
   </div>
   <p><code>create_alien</code> copies 23 bytes of a template into a slot and then applies its random fields, each a mask, an offset and the byte to change, so two aliens of one kind start in different places. A landscape's aliens come from a list of (column, type) pairs made for it when it opens (<code>make_alien_list</code>): groups of 4, 6 or 12 of one type, spawned as the view uncovers their column. Only the highest level open and the two below it get lists. Clearing a list scores 1,000 points and makes a new one.</p>
   <p>Every landscape alien is worth 50 points, where the manual says 10 to 500. The ninth alien killed since the last pearl leaves a pearl, and every molecule does (<code>$A9AA</code> = 9; colour spheres do not count). The reviews say eighth.</p>
@@ -189,7 +167,7 @@ input[type=range]{width:100%}
 </section>
 
 <section id="levels">
-  <p class="fig">08 · Difficulty</p>
+  <p class="fig">07 · Difficulty</p>
   <h2 class="t">What changes from level to level</h2>
   <p class="lede">Four tables set a level's difficulty. Level access is a fifth rule: a level opens only when every level three below it and lower is done.</p>
   <div class="plate"><table class="d" id="diffTable"></table>
@@ -389,6 +367,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { wizLands
 
 </script>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
 <script src="../../lib/sid.js"></script>
 <script>
 /* Wizball's music: Martin Galway's driver, ported from the game's 6502 code (work/music/driver.js,
@@ -1080,6 +1059,17 @@ mountMusic(document.getElementById('music'));
   const hex = (n, w) => '$' + n.toString(16).toUpperCase().padStart(w || 2, '0');
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const signed = b => b & 0x80 ? b - 256 : b;
+  // One 24 x 21 sprite from its 63 bytes: multicolour pairs are [none, m0, colour, m1].
+  function paintSprite(ctx, d, x, y, s, c, mc, m0, m1) {
+    for (let row = 0; row < 21; row++) for (let bx = 0; bx < 3; bx++) {
+      const v = d[row * 3 + bx];
+      if (!v) continue;
+      if (mc) for (let k = 0; k < 4; k++) {
+        const q = (v >> (6 - 2 * k)) & 3;
+        if (q) { ctx.fillStyle = PAL[[0, m0, c, m1][q]]; ctx.fillRect(x + (bx * 8 + 2 * k) * s, y + row * s, 2 * s, s); }
+      } else for (let k = 0; k < 8; k++) if (v & (0x80 >> k)) { ctx.fillStyle = PAL[c]; ctx.fillRect(x + (bx * 8 + k) * s, y + row * s, s, s); }
+    }
+  }
 
   /* ---------------------------------------------------------------- 01 the frame */
   const F = { mem: new Uint8Array(0x4000), colour: b64(WIZ_FRAME.colour), bands: WIZ_FRAME.bands.map(b => ({ from: b.from, vic: Array.from(b64(b.vic)), ptrs: b.ptrs })) };
@@ -1200,33 +1190,16 @@ mountMusic(document.getElementById('music'));
   $('ballReset').onclick = resetBall;
   resetBall(); drawBall(); requestAnimationFrame(tick);
 
-  /* ---------------------------------------------------------------- 03 the keys */
-  const MATRIX = [['DEL', 'RETURN', 'CRSR →', 'F7', 'F1', 'F3', 'F5', 'CRSR ↓'], ['3', 'W', 'A', '4', 'Z', 'S', 'E', 'SHIFT'],
-    ['5', 'R', 'D', '6', 'C', 'F', 'T', 'X'], ['7', 'Y', 'G', '8', 'B', 'H', 'U', 'V'], ['9', 'I', 'J', '0', 'M', 'K', 'O', 'N'],
-    ['+', 'P', 'L', '-', '.', ':', '@', ','], ['£', '*', ';', 'HOME', 'SHIFT', '=', '↑', '/'], ['1', '←', 'CTRL', '2', 'SPACE', 'C=', 'Q', 'STOP']];
-  function drawKeys(full) {
-    $('kFull').setAttribute('aria-pressed', String(full)); $('kPlay').setAttribute('aria-pressed', String(!full));
-    let h = '';
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-      const play = r >= 5 && c >= 5, code = full ? 1 + 8 * (7 - r) + (7 - c) : play ? 1 + 3 * (7 - r) + (7 - c) : null;
-      h += `<div class="key${full || play ? ' on' : ''}">${esc(MATRIX[r][c])}<small>${code == null ? '&nbsp;' : code}</small></div>`;
-    }
-    $('keys').innerHTML = h;
-  }
-  $('kFull').onclick = () => drawKeys(true); $('kPlay').onclick = () => drawKeys(false);
-  drawKeys(false);
-
   /* ---------------------------------------------------------------- 05 the mixer */
   const REC = WIZ_TABLES.recipes, LC = WIZ_TABLES.levelColours;
-  let mixLevel = 0, mixTarget = LC[0], units = [0, 0, 0];
+  let mixLevel = 0, mixTarget = LC[0], units = [0, 0, 0], cauldrons = null;
   const mixOf = (t, u) => [0, 1, 2].reduce((s, k) => s + Math.min(REC[3 * t + k], u[k]), 0);   // $9E2C
   function drawMix() {
     $('mixLvl').innerHTML = '<span class="k">Level</span>' + [0, 1, 2, 3, 4, 5, 6, 7].map(l => `<button class="btn" data-l="${l}" aria-pressed="${l === mixLevel}">${l + 1}</button>`).join('');
     $('mixTarget').innerHTML = '<span class="k">Colour</span>' + [0, 1, 2].map(k => { const c = LC[4 * mixLevel + k]; return `<button class="btn" data-t="${c}" aria-pressed="${c === mixTarget}"><span class="sw" style="background:${PAL[c]}"></span> ${NAMES[c]}</button>`; }).join('');
     $('mixSliders').innerHTML = ['red', 'green', 'blue'].map((n, k) => `<label>${n}</label><input type="range" min="0" max="20" value="${units[k]}" data-u="${k}"><span class="mono">${units[k]}</span>`).join('');
-    const m = mixOf(mixTarget, units), rc = [2, 5, 6];
-    $('mixBars').innerHTML = [0, 1, 2].map(k => `<div><div class="bar"><i style="height:${units[k] * 5}%;background:${PAL[rc[k]]}"></i></div><div class="barl">${units[k]}</div></div>`).join('') +
-      `<div><div class="bar" style="border-color:var(--ink)"><i style="height:${m * 5}%;background:${PAL[mixTarget]}"></i></div><div class="barl">${m} / 20</div></div>`;
+    const m = mixOf(mixTarget, units);
+    if (cauldrons) cauldrons();
     const r = [0, 1, 2].map(k => REC[3 * mixTarget + k]);
     $('mixCap').innerHTML = `<b>${NAMES[mixTarget]}</b>: recipe ${r[0]} red, ${r[1]} green, ${r[2]} blue. Mix ${m} of 20` + (m >= 20 ? ': the colour is complete.' : '.');
     $('mixLvl').querySelectorAll('button').forEach(b => b.onclick = () => { mixLevel = +b.dataset.l; mixTarget = LC[4 * mixLevel]; drawMix(); });
@@ -1250,6 +1223,33 @@ mountMusic(document.getElementById('music'));
   if (!window.C64) { $('landMsg').textContent = needSite; $('aliensMsg').textContent = needSite; return; }
   C64.load('listing.json').then(G => {
     const ram = G.ram;
+    /* the cauldrons: the game's init_cauldrons ($9DE9) once, then update_cauldrons ($9E0D) a frame at a time */
+    if (window.C64Cpu) {
+      const m = ram.slice();
+      const cpu = new C64Cpu.CPU(m, { port: 0x35, io: { read: (a, c) => a === 0xD012 ? Math.floor(c.cycles / 63) % 312 & 0xFF : 0, write() {} } });
+      const call = a => cpu.call(a, {}, { maxSteps: 3e5 });
+      call(0x9DE9);
+      const cv = $('cauldronCv'), cx = cv.getContext('2d'), S = 3, X = [0, 0xAC - 0x82, 0xD6 - 0x82, 0x114 - 0x82], P0 = 4;
+      let frames = 0, acc = 0, prev = 0, running = false;
+      const show = () => {
+        cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
+        [0xB9, 0xBA, 0xBB, 0xBC].forEach((b, i) => paintSprite(cx, m.subarray(0xC000 + 64 * b, 0xC000 + 64 * b + 63), (P0 + X[i]) * S, P0 * S, S, [2, 5, 6, mixTarget][i], true, 0x0F, 0x0B));
+        cx.fillStyle = '#d5d3cc'; cx.font = '14px "IBM Plex Mono", monospace'; cx.textAlign = 'center';
+        [m[0xB12B], m[0xB12C], m[0xB12D], m[0xB12E] + ' / 20'].forEach((v, i) => cx.fillText(String(v), (P0 + X[i] + 12) * S, (P0 + 21) * S + 20));
+      };
+      const tick = now => {
+        acc += Math.min(100, now - (prev || now)); prev = now;
+        while (acc >= 20 && frames > 0) {
+          acc -= 20; frames--;
+          m[0xB12B] = units[0]; m[0xB12C] = units[1]; m[0xB12D] = units[2]; m[0xB51A] = mixTarget;
+          call(0x9E0D);
+        }
+        show();
+        if (frames > 0) requestAnimationFrame(tick); else { running = false; prev = 0; acc = 0; }
+      };
+      cauldrons = () => { frames = 22; if (!running) { running = true; requestAnimationFrame(tick); } };
+      cauldrons();
+    }
     /* the map overview */
     const mapCv = $('mapCv'), mctx = mapCv.getContext('2d');
     const LVL = [0, 1, 2, 3, 4, 5, 6, 7].map(l => wizLandscape(ram, l));
@@ -1315,14 +1315,32 @@ mountMusic(document.getElementById('music'));
       $('aLand').setAttribute('aria-pressed', String(!bonus)); $('aBonus').setAttribute('aria-pressed', String(bonus));
       const base = bonus ? 0x39DC : 0x3ECF, n = bonus ? 20 : 18;
       const MOVE = ['falls under its own gravity', 'rises under its own gravity', 'follows a path', 'accelerates along a path'], FIRE = ['no shots', 'aimed shots', 'turning shots', 'eight-way bursts'];
-      let h = '<tr><th>Type</th><th>Template</th><th>Points</th><th>Moves</th><th>Shoots</th><th>Note</th></tr>';
+      let h = '<tr><th>Type</th><th>Pictures</th><th>Template</th><th>Points</th><th>Moves</th><th>Shoots</th><th>Note</th></tr>';
+      const pics = [];
       for (let i = 0; i < n; i++) {
         const p = ram[base + 2 * i] | ram[base + 2 * i + 1] << 8, t = ram.subarray(p, p + 24);
         const sphere = t[21] === 1;
         const kind = t[16] & 0x80 ? 'police ship' : sphere ? 'colour sphere, coloured by the level' : t[21] === 6 ? 'lookalike: a Wizball when shot' : t[21] === 0xFF ? 'shots bounce off' : t[16] & 0x20 ? 'always a pearl' : '';
-        h += `<tr><td class="n">${i}</td><td><code>${hex(p, 4)}</code></td><td class="n">${t[22] * 10}</td><td>${MOVE[t[8] & 3]}</td><td>${sphere ? 'set by the level' : FIRE[t[14] & 3]}</td><td>${kind}</td></tr>`;
+        pics.push(bonus && i === 10 ? null : t);
+        h += `<tr><td class="n">${i}</td><td><canvas class="alpic" data-i="${i}"></canvas></td><td><code>${hex(p, 4)}</code></td><td class="n">${t[22] * 10}</td><td>${MOVE[t[8] & 3]}</td><td>${sphere ? 'set by the level' : FIRE[t[14] & 3]}</td><td>${kind}</td></tr>`;
       }
       $('alienTable').innerHTML = h;
+      // the pictures the template animates through: one shape (byte 18), or the list at bytes 19-20 up to $FF;
+      // its colour is byte 16's low bits ($10 flashes, 0 is the level's colour, red on level 1), hires if bit 6
+      $('alienTable').querySelectorAll('canvas.alpic').forEach(cv => {
+        const t = pics[+cv.dataset.i];
+        if (!t) { cv.remove(); return; }
+        const list = [];
+        if (t[17] === 0) list.push(t[18]);
+        else for (let a = t[19] | t[20] << 8, k = 0; ram[a] !== 0xFF && k < 32; a++, k++) if (!list.includes(ram[a])) list.push(ram[a]);
+        const s = 2, per = Math.min(4, list.length), col = t[16] & 0x1F;
+        cv.width = per * 26 * s - 2 * s; cv.height = Math.ceil(list.length / per) * 23 * s - 2 * s;
+        cv.style.width = cv.width + 'px'; cv.style.background = '#000';
+        const cx = cv.getContext('2d');
+        list.forEach((b, n) => paintSprite(cx, ram.subarray(0xC000 + 64 * b, 0xC000 + 64 * b + 63), (n % per) * 26 * s, Math.floor(n / per) * 23 * s, s,
+          col === 0x10 ? 13 : col || 2, !(t[16] & 0x40), 0x0B, 0x0D));
+        cv.setAttribute('aria-label', list.length + (list.length > 1 ? ' pictures' : ' picture'));
+      });
     }
     $('aLand').onclick = () => aliens(false); $('aBonus').onclick = () => aliens(true);
     aliens(false);
