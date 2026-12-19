@@ -461,6 +461,6 @@ at `$5582` alone.
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
-### index.html
+### how-it-works.html
 
 - The port was checked against the game's own routines running in a 6502 simulator on the game's bytes.
