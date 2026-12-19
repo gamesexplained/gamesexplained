@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The radio widget's scrambling (am-radio, index.html) against the game's own code on the
+// The radio widget's scrambling (am-radio, how-it-works.html) against the game's own code on the
 // listing's bytes in the kit's 6502:
 // - random ($7BAE): 100 seeds, random_init's ($7BFF) $AD and $CE with twice a raster line, and 100
 //   more of any three bytes, 1,000 numbers each, the number and the state after it;
@@ -12,7 +12,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
-const { amRandom, amScramble } = g.run('index.html', 'am-radio', 'amRandom', 'amScramble');
+const { amRandom, amScramble } = g.run('how-it-works.html', 'am-radio', 'amRandom', 'amScramble');
 const L = g.listing();
 const m = L.ram.slice();
 const cpu = new C64Cpu.CPU(m, { port: { dir: 0x2F, data: 0x04 } });
