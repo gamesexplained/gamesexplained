@@ -104,13 +104,37 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
   <div class="plate"><img src="reference/round33-doh.png" alt="Round 33: Doh" width="384">
     <p class="cap">Round 33, reached by setting the round number and the bricks-left count so that the next brick broken in round 1 ended the round.</p></div>
   <p>Doh is not a sprite. The round copies a 26 × 24 screen of characters from <code>$7B90</code> into the playfield and swaps in its own character set (<code>doh_setup</code>). The bricks-left counter becomes a hit counter, set to 22 (<code>$95F4</code>); every ball hit on one of Doh's characters takes one off (<code>$B11E</code>), and the ending starts when it goes below zero (<code>$9637</code>): the 23rd hit. Doh fires one shot per cycle of its mouth, aimed at the Vaus (<code>$9819</code>-<code>$987B</code>).</p>
-  <p>After the last hit Doh dissolves, the ending tune and the title picture play, and the story's last page is printed (<code>ending_text</code>): "DIMENSION CONTROLLING FORT DOH HAS NOW BEEN DEMOLISHED AND TIME STARTED FLOWING BACKWARDS". Then the game sets the player's lives to none and goes to game over (<code>$96B7</code>).</p>
+</section>
+
+<section id="ending">
+  <p class="fig">05 · The ending</p>
+  <h2 class="t">Doh crumbles away, and the story ends on the title picture</h2>
+  <p class="lede">After the 23rd hit, Doh's face dissolves into the background a few dots at a time. The title picture comes back with Martin Galway's ending tune, and stays until the player presses fire. Then the last page of the story is printed, and the game is over.</p>
+  <div class="plate" id="ak-end">
+    <div class="row" style="margin:0 0 12px">
+      <button type="button" id="ak-end-play" disabled>▶ Play the ending</button>
+      <button type="button" id="ak-end-fire" disabled>Press fire</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="ak-end-cv" width="384" height="272" style="width:100%;max-width:768px;height:auto;background:#000" aria-label="The game's ending, played by its own code"></canvas>
+    <p class="lab" id="ak-end-stat" style="margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab. It is played through round 32 into round 33, and the 23rd hit on Doh is the game's own (<code>$B11E</code>), made for the player. The drums under the ending tune are samples played through the volume register, which the site's model of the sound chip does not play.</p>
+  </div>
+  <p>When Doh's counter goes below zero, <code>doh_defeated</code> lets Doh's last flash finish and starts the "Doh destroyed" sound. Then <code>doh_dissolve</code> copies the 60 character codes of Doh's face and, every seven frames, masks away more of each character's dots, until only the background is left. The ending tune and its drum track start, and <code>show_title_picture</code> brings back the loading picture. <code>title_wait_loop</code> then waits for a key or the joystick. On the title screen it would go to the attract mode when its tune ended, but the ending tune loops, so the picture stays until the player presses.</p>
+  <p>Then the story's last page is printed (<code>ending_text</code>): "DIMENSION CONTROLLING FORT DOH HAS NOW BEEN DEMOLISHED AND TIME STARTED FLOWING BACKWARDS". It is meant to stay for 250 ticks, about five seconds (<code>$96A2</code>), before the game sets the player's lives to none and goes to game over (<code>$96B7</code>). But the tick count kept running while the picture waited for fire, so the five seconds are counted from when the picture appeared. A player who looks at the picture for five seconds sees the last page for a moment only (<a href="discoveries.html#ending">Discoveries</a>). The line under the widget says how long the page will stay if fire is pressed now.</p>
 </section>
 
 </main>
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
 <script>
 // One frame of round 1, recorded with kit/c64/frame.py and trimmed to the memory it reads.
 const ARK_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[128,236,136,236,0,0,0,0,0,0,140,0,128,0,136,0,0,27,0,209,0,255,216,0,3,112,241,0,252,0,255,255,240,240,252,254,240,241,254,240,240,251,251,241,251,242,242],"cia2":[144,63],"cpu":[47,53],"writes":[[21,16,65534,238],[21,22,65535,251],[22,21,53263,224],[23,29,53261,224],[24,37,53259,232],[25,45,53257,255],[26,12,65534,32],[26,18,65535,247],[52,46,65530,85],[52,52,65531,248],[245,18,53263,0],[245,30,53261,0],[245,42,53259,0],[245,54,53257,0],[246,48,65530,3],[246,54,65531,249],[247,55,65534,94]],"colour":"Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgICAgICAgICAgICDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgEBAQEBAQEBAQEBAQ4JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ4ODgEBAQEBAQEBAQ4OCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsODg4ODg4ODg4ODg4JDgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKDg4ODg4ODg4ODg4ODg4PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4OAQEBAQEBAQEBDg4NDQ0NDQ0NDQ0NDQ0ODg0NDg4NDQ0NDQ0ODg4ODgEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4OAQEBAQEBAQEBDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgEBAQEBAQEBAQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4BAQEBAQEBAQEODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4LCwYGBgYGBgYGBgYGBgYGDAAAAAAAAA==","ram":[{"a":49152,"b":"+/z8/Pz86+zr/Pz8/Pz8/Pz8/P3+/fz8/Pz8/xyoqaqrHR4fILfIHPVUVVZXVFVWV1RVVldUVVZXVFVWV1RVVldUVfocKCcmJSMiIbS6yRzxWElKS0hJSktISUpLSElKS0hJSktISUpLSEn2HBwcHBwcHBwcHBwc8lxNTk9MTU5PTE1OT0xNTk9MTU5PTE1OT0xN9xwICQcIHBwTAw8SBfOFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFifgcHBwwMDAxMzMwHBz0gIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIH5HL2+v8DBw8TFxhw+9YCBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCB+hwcHBwcHBwcHBwcHPGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgfYcsrOzs7Ozs7OzszzygIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCBgIH3HDscHBMDDxIFHBw784CBgIGAgYCBgIGAgYCBgIGAgYCBgIGAgYCB+Bw7HDAwMDEzMzAcO/SAgYCBgIGAgYCBgIFYWYCBWFmAgYCBgIFYWfkcOxwMCRYFExwcMzv1XF1eX1xdXl9cXV5fXE1OX1xNTl9cXV5fXE36HDscEg8VDgQcMDE78VBBQkNAQUJDQEFCQ0BBQkNAQUJDQEFCQ0BB9hy4ubm5ubm5ubm5PfJURUZHREVGR0RFRkdERUZHREVGR0RFRkdERfccHBwcHBwcHBwcHBzzWElKS0hJSktISUpLSElKS0hJSktISUpLSEn4HL2+v8DBw8TFxhw/9FxNTk9MTU5PTE1OT0xNTk9MTU5PTE1OT0xN+RwcHBwcHBwcHBwcHPVQQUJDQEFCQ0BBQkNAQUJDQEFCQ0BBQkNAQfocsrOzs7Ozs7OzszzxVEVGR0RFRkdERUZHREVGR0RFRkdERUZHREX2HDscHBMDDxIFHBw78lhJSktISUpLSElKS0hJSktISUpLSElKS0hJ9xw7HDAwMDAwMDAcO/NcTU5PTE1OT0xNTk9MTU5PTE1OT0xNTk9MTfgcOxwMCRYFExwcHDv0UEFCQ0BBQkNAQUJDQEFCQ0BBQkNAQUJDQEH5HDscEg8VDgQcMDE79VRFRkdERUZHREVGR0RFRkdERUZHREVGR0RF+hy4ubm5ubm5ubm5PfFYSUpLSElKS0hJSktISUpLSElKS0hJSktISegcHBwcHBwcHBwcHBzyXE1OT0xNTk9MTU5PTE1OT0xNTk9MTU5PTE3pHBwcHBwcHBwcHBwc81BBQkNAQUJDQEFCQ0BBQkNAQUJDQEFCQ0BB6hwcHBwcHBwcHBwcHA=="},{"a":50168,"b":"lpdCQkBCQEE="},{"a":51224,"b":"foDAwMCAfgD8jsbGxo78AH6AwDjAgH4A"},{"a":51256,"b":"foDAzsaGfADGxsa6xsbGAAgYGBgYGAgA"},{"a":51296,"b":"wMDAwMCAfgA="},{"a":51312,"b":"xub2ms7GxgB8gsbGxoJ8AA=="},{"a":51344,"b":"/MbGvMbGxgD+gOD+BgL+AA=="},{"a":51368,"b":"xsbGxsaC/gDGxsbGgmw4AA=="},{"a":51424,"b":"AAAAAAAAAAAobO7u7+/v7wAABwcHh4fHAAMPHz07eXsA4Ph8Xu5X9wV3NTkeDwMAAOf3fz4cCAAA7u7u7u4AAA=="},{"a":51496,"b":"AA+evNzudyIADw8PD47MiAC+vr+/uzEgAD9783M7HAg="},{"a":51584,"b":"fILO1uaCfABoGBgYGBgIAA=="},{"a":51608,"b":"/gYGHAYG/gA="},{"a":51672,"b":"Vmtra2traz9Wq6urq6vra6trq6urq6v/FHx8LCwsX38Uv7MLDCy+v/83ytoqaqqqVf////y/s7//f3/f3Pf3/MzzPP////8A/39/39z39/zM8zz//P//AM0xxgbaGmpqVf///Lyzo6MxxjbaGmpqqlX////8v7O//39/39z39/zM8zz//P//AP9/f9/c9/f8zPM8//z//wDNMcYG2hpqalX////8v7O/AwwMPz////8="},{"a":51872,"b":"/8DAMDMDDAz/MMzMAwMAAP8DDA8/P////wAAAwPMzPADDAw/P/////8AAAMDzMzw"},{"a":51936,"b":"/8DAMDMPDAD/MMzMAwMAAv8DDA8/P////wAAAwPMzPA="},{"a":52224,"b":"/////////wD8/Pz8/Pz8AA=="},{"a":52264,"b":"VVVVVVVV/wA="},{"a":52296,"b":"VFxcXFxc/AA="},{"a":52544,"b":"AAEDAwcPHx+AuLu/u7m7vwAODo7O7s+PAAAYPHnz588="},{"a":52624,"b":"VWpqampqa2tVqqqqqqr/AFD3Vs48+OAA"},{"a":52664,"b":"AAB3d3d3d3dra2pqampqfwBVqqqqqqr/AHd3d3d3ZkQ="},{"a":52712,"b":"Vb+ytr+wsPDFy8vLywsLDwAAAAAAAFT8Vb+ytr+ysvPFy8vPwMDAwA=="},{"a":52760,"b":"FCwsvLCwsLBVv7C1v7C1/yUvLC0vLCw8cPCwcMCwsPA="},{"a":52800,"b":"YPB4PB48ePAA4MCAAAAAAA=="},{"a":53056,"b":"/O/v7+/v7+/7M/sz+zP7M//v7+/v7+zs/KhU///8qPyIiMz//8yIzA=="},{"a":53128,"b":"P/v7+/v7+/vvzO/M78zvzP/7+/v7+zs7Pzs7Ozs7Ozs7Ozs7Ozs7O/zv7+/v7+/v+zP7M/sz+zP/7+/v7+/s7Pzs7Ozs7Ozs7Ozs7Ozs7OwADz47Ozs7PwD/qlX///8A/KhU///8qPyIiMz//8yIzADwvOz8/Pz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK///K///6///1VVVa///6///6///K///K///"},{"a":53312,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//+g//+g//+sVVVc//+k//+s//+s//+g//+g"},{"a":53376,"b":"EAAAdAAAdAAAEIAAAqAAAqAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58752,"b":"A///AgAAAgAAAgAAAgAAAgAAAgAAAgAAA///FVVVGqqqBVVVBBqqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":58816,"b":"//8AAAEAAAEAAAEAAAEAAAEAAAEAAAEE//8EVVVVqqqqVVVUqqoUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"a":65535,"b":"9w=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19656,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":17,"colour_cells_changed_during_frame":0}};
@@ -205,5 +229,69 @@ function buildRound(ram, idx){
   if (!C) { ['roundCv'].forEach(id => $(id).replaceWith(document.createTextNode(needSite))); frame(); return; }
   frame();
   C.load('listing.json').then(L => { rounds(L.ram); });
+})();
+</script>
+<script>
+/* ak-ending: round 32 into Doh, the 23rd hit and the ending, run by the game's own code */
+(() => {
+  const box = document.getElementById('ak-end'), cv = document.getElementById('ak-end-cv');
+  const play = document.getElementById('ak-end-play'), fire = document.getElementById('ak-end-fire'), stat = document.getElementById('ak-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // Ours, in the 94 bytes at $945F the game never uses: the game's own hit on Doh (the end of
+  // brick_hit, $B11E), then back to doh_loop
+  const HIT = [0x20, 0x1E, 0xB1, 0x4C, 0xF9, 0x95];
+  const SCENES = [[0x9646, 'The 23rd hit, and Doh\'s last flash'], [0x9674, 'Doh dissolves'],
+    [0x9692, 'The title picture and the ending tune: the game waits for fire'], [0x969F, 'The story\'s last page'], [0x96BF, 'Game over']];
+  let ram = null, v = null, scene = -1, last = -1, held = 0, over = 0, shown = -1, page = 0;
+
+  function machine(hit) {
+    const r = ram.slice(); r.set(HIT, 0x945F);
+    const m = new C64Machine.Machine({ ram: r, pc: 0x9400, port: { dir: 0x2F, data: 0x37 }, cia: true });
+    m.cpu.sp = 0xFF;
+    // the title, fire, J for the joystick in the menu, fire again, the story, and round 1
+    m.runFrames(300); m.joy = 0x0F; m.runFrames(5); m.joy = 0x1F; m.runFrames(200);
+    m.press('J'); m.runFrames(5); m.releaseAll(); m.runFrames(20);
+    m.joy1 = 0x0F; m.runFrames(10); m.joy1 = 0x1F; m.runFrames(700);
+    // round 31 cleared at the game loop's next pass, so round 32 is drawn and played; then round
+    // 32 cleared, so round 33 is Doh
+    const clear = (round) => { m.hooks[0x957F] = () => { if (round !== null) m.ram[0x093D] = round; m.ram[0x0455] = 0; delete m.hooks[0x957F]; return false; }; m.runFrames(600); };
+    clear(0x1E); clear(null);
+    // the next pass of doh_loop with the counter at 0 takes the 23rd hit
+    if (hit) m.hooks[0x95F9] = () => { delete m.hooks[0x95F9]; m.ram[0x0455] = 0; m.cpu.pc = 0x945F; return true; };
+    scene = -1;
+    SCENES.forEach(([a], i) => { m.hooks[a] = () => { if (i > scene) scene = i; return false; }; });
+    return m;
+  }
+  function onFrame(m) {
+    if (held && !--held) m.joy1 = 0x1F;
+    if (scene !== last) { last = scene; stat.textContent = scene < 0 ? 'Round 33: Doh' : SCENES[scene][1]; fire.disabled = scene !== 2; }
+    // the ticks piled up while the picture waits come off the last page's 250 (frame_ticks, $0200)
+    if (scene === 2) {
+      const left = Math.max(0, 250 - ((m.ram[0x0200] + 1) & 0xFF));
+      if (left !== shown) { shown = left; stat.textContent = SCENES[2][1] + '. Fire now, and the last page ' + (left < 10 ? 'flashes past' : 'stays ' + (left / 50).toFixed(1) + ' seconds'); }
+    }
+    if (scene === 3) page++;
+    if (scene === 4 && !over++) stat.textContent = 'Game over. The last page stayed ' + (page / 50).toFixed(1) + ' seconds';
+    if (scene === 4 && over > 150) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  function start() { last = -1; held = 0; over = 0; shown = -1; page = 0; v.show(machine(true), { onFrame }); play.textContent = '▶ Start again'; }
+  play.addEventListener('click', start);
+  fire.addEventListener('click', () => { if (v.machine && scene === 2) { v.machine.joy1 = 0x0F; held = 10; } });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      ram = L.ram;
+      v = C64Screen.attach(cv, { sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      v.show(machine(false), { onFrame: () => true });   // Doh, still, before the hit
+      stat.textContent = 'Round 33: Doh, with one hit left';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The game did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
 })();
 </script>

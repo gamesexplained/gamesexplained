@@ -16,7 +16,7 @@ const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
 g.sameBlock('ex-names');
-const { namePlace } = g.run('index.html', 'ex-names', 'namePlace');
+const { namePlace } = g.run('how-it-works.html', 'ex-names', 'namePlace');
 const { doorwayEnergy } = g.run('discoveries.html', 'ex-refill', 'doorwayEnergy');
 const L = g.listing();
 const m = L.ram;

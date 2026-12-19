@@ -700,7 +700,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Each picture here is chosen, coloured and placed by the game's own routines, run on the kit's 6502 in this page over the listing's memory, a frame of play at a time: a fiftieth of a second.
 
-### index.html
+### how-it-works.html
 
 - It matches the emulator's picture of the same frame in all but 13 of its 104,448 pixels.
 - It was checked against the game's own code run in a 6502 simulator: all 25 registers after every frame, and the order of the writes within each frame, for 3,000 to 22,000 frames of each tune, past every loop point, and for 400 random tunes that use every command of every voice.
@@ -709,3 +709,35 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Checked against the game's own code run in a 6502 simulator on 6,400 random cauldron states across the 16 colours: they agree on every one.
 - In the emulator, with the red cauldron set to 20 on level 1, that took 22 frames.
 - In the emulator, on level 1, the tune started at frame 2,200 and the ship at 2,250.
+
+## Overview sources
+
+What `index.html` (the Overview) rests on, with the archive.org leaf of
+each scanned page. Every score and quotation was read off the page image.
+
+- Zzap!64 23, March 1987, pp. 50-51 (`zzapp_64_issue_023_600dpi`, n49-n50):
+  Gary Penn's interview with Chris Yates and Jon Hare ("John Hare").
+- Zzap!64 26, June 1987, p. 65 (n64): the preview.
+- Zzap!64 27, July 1987, pp. 14-16 (n13-n15): review by Julian Rignall,
+  Gary Penn and Steve Jarratt; Presentation 98, Graphics 92, Sound 96,
+  Hookability 81, Lastability 92, Value 95, Overall 96 %; Sizzler.
+- Zzap!64 29, September 1987, p. 38 (n37): Sean York's letter and LM's reply
+  ("usually a Gold Medal has been awarded at 97%").
+- Zzap!64 36, April 1988, pp. 91-92 (n90-n91): readers' awards for 1987.
+- Zzap!64 43, November 1988, pp. 105-106 (n104-n105): DEF guide, 98 %,
+  signed "(Paul)" and "(Gordon)"; the issue's staff list has Paul Glancey
+  and Gordon Houghton.
+- Zzap!64 107, March 2002, p. 10 (n9): readers' vote, second to Paradroid.
+- Commodore User 45, June 1987, pp. 34-35 (`commodore-user-magazine-45`,
+  n33-n34): Mike Pattenden, 8 overall, Screen Star.
+- Computer and Video Games 69, July 1987, p. 23
+  (`Computer_Video_Games_Issue_069_1987-07_EMAP_Publishing_GB`, n22):
+  reviewer "Paul"; graphics 10, sound 10, value 8, playability 8; Hit!
+- Martin Galway, `wizball.asm` header and README of 14 April 2026; VICE
+  `vice/src/6510core.c` line 1530 on 19 December 2026 (`LXA_MAGIC 0xee`
+  "needs to be 0xee for wizball"); CSDb releases 6071 (Remember, December
+  1997) and 154156 (Onslaught, "Wizzball - Test Version", 6 March 2017);
+  Retrospec's remake (January 2007).
+- The Wiz-lab bonus: with no weapon chosen, `$ADBB`-`$ADCB` adds 1,000
+  points (`#$64` to `add_score`) from `current_level` up to 9, so
+  (9 - level) x 1,000 with the level counted from 0.

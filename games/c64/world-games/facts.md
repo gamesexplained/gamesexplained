@@ -257,6 +257,38 @@ in `work/scripts/`.
   changed (`live_ct_inch.py`); three throws in play each read the speed
   up's entry from `$1DC7` (`live_ct_release.py`).
 
+## Overview sources
+
+The Overview (`index.html`) rests on these. Every score, quotation and
+name was read off the page image, not the archive's text layer.
+
+| Source | Where | What it gave |
+|---|---|---|
+| Zzap!64 issue 19, November 1986, pages 20-22 | `zzapp_64_issue_019_600dpi`, leaves n19-n21 (leaf n = page n + 1) | Gold Medal; presentation, graphics, sound 99 %, hookability 98 %, lastability and value 97 %, overall 98 %; comments by P.S., GP and JR (Paul Sumner, Gary Penn, Julian Rignall, by the initials on their caricatures); "one of six heights"; "eight gruelling seconds"; the bagpipe quote |
+| Zzap!64 issue 22, February 1987, page 68 | `zzapp_64_issue_022_600dpi`, leaf n67 | high scores: cliff diving 101, weightlifting total 370 kg, barrel jumping 17, log rolling 594, bull riding 89, sumo 340, all Gary Penn; slalom 42.9 (Tim Croton); caber 37' 6" (a reader) |
+| Commodore User issue 39, December 1986, pages 56-57 | `commodore-user-magazine-39`, leaves n55-n56 | Ferdy Hamilton; Screen Star; 9 overall; "Only the crazy Germans"; the flags-and-trees and bagpipe quotes |
+| Computer and Video Games issue 63, January 1987, pages 18-19 | `Computer_Video_Games_Issue_063_1987-01_EMAP_Publishing_GB`, leaves n17-n18 (page printed on n20 as 21); the text layer of `ComputerAndVideoGamesIssue063Jan87` is the readable one | Game of the Month; reviewer Tim (Tim Metcalfe in the masthead box); 9, 9, 9, 9; the Lumberjack quote |
+| Computer Gaming World issue 35, March 1987, page 14 | cgwmuseum.org `cgw_35.pdf`, PDF page 14 | Rick Teverbaugh; the strength, slalom and log rolling quotes |
+| Matt Householder's comments, 6 January 2026 (`#comment-1030192`) and 27 April 2026 (`#comment-1053266`) | filfre.net, "The Evolution of the (Epyx) Games", 19 June 2015 | chose the events, first design document, ABC's Wide World of Sports, Germany, caber scored on distance, airline sponsor, Bob Vieira's Lumberjack tune |
+
+Ties to the code checked for the Overview, 19 December 2026:
+
+- Caber toss tune 1, run on the part's own driver over its listing for
+  1,500 frames: voice 2 is gated once on A3 and its frequency never
+  changes; voice 3 holds A4; voice 1 plays the melody with changes two
+  frames apart (grace notes).
+- Log rolling tune 7 starts at `$1104` and plays until the bout starts
+  (`lr_join`, `$2F0E`).
+- The menu's line "NELSON S.  PICK YOUR COUNTRY" (`pick_country_text`,
+  `$3CE9`, the text at `$3CEF`) is at `$3CAF` in the menus of Summer
+  Games II and Winter Games; Summer Games' resident has "B.B.MCGHIE" at
+  `$3559`. The country codes from USA to BRA are the same in all four.
+  Of the World Games menu's 13,312 bytes (`$1000`-`$43FF`), 8,945 match
+  Summer Games II's menu in runs of 32 bytes or more (difflib, runs of
+  one repeated byte left out), 67.2 %.
+- Butch Badorsik: a web search on 19 December 2026 found no page with
+  the name.
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -287,7 +319,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Every pose is made from the listing's bytes by the event's own code, run on the kit's 6502 in this page, with the video chip's registers caught as the code writes them.
 
-### index.html
+### how-it-works.html
 
 - `test_music.js` holds every button to the game's code over the part's whole listing, every write to the sound chip in order, for a minute of each tune or until it ends.
 - `test_music.js` holds every button to the menu's code, write for write, to each tune's end.

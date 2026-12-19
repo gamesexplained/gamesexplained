@@ -124,6 +124,9 @@ Sources:
 
 ## Open questions
 
-- Was "a possible 210" carried over from a version with 21 treasures?
-  Only this build was examined.
+- Where does "a possible 210" come from? John Elliott's page on the
+  Spectrum version (https://www.seasip.info/ZX/adventure1.html, 10 October
+  2016) gives 150 for the treasures plus 60 for the end game. In this
+  build the winning blast sets flag 9 (command rule 407) and `act_score`
+  never reads it. The Spectrum's own score routine was not examined.
 - The Pavloda tape and its loader: not in this image.

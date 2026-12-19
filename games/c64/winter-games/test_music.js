@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's three sound players against the game's own code. index.html's wg-music block
+// Hold the page's three sound players against the game's own code. how-it-works.html's wg-music block
 // (createDriver) runs the game's players on the kit's 6502 over the bytes WG_RANGES names, for
 // every button: the anthems and the ceremony's tunes (WG_ANTHEMS), each event's tune
 // (WG_EVENT_TUNES) and the effects (WG_EFFECTS). The game's own code runs here on the kit's
@@ -18,7 +18,7 @@
 const path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const B = g.run(page, 'wg-music', 'createDriver', 'WG_RANGES', 'WG_ANTHEMS', 'WG_EVENT_TUNES', 'WG_EFFECTS');
 const { WG_RANGES, WG_ANTHEMS, WG_EVENT_TUNES, WG_EFFECTS } = B;
 const createDriver = vm.runInNewContext('(' + B.createDriver.toString() + ')', {});

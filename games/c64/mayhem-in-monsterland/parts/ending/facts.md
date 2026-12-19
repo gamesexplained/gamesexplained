@@ -55,3 +55,20 @@ Then "the end" (`$677A`).
 - `$5A73` is `AND $E0` (zero page) where `AND #$E0` was presumably meant;
   `$E0` is 0, so `$D018` gets 0 until the handlers set it each frame.
 - `$5F6B` clears `$68B4`-`$6953`, one byte past the table `$68B3`-`$6952`.
+
+## Live
+
+- *live* (page machine, 17 December 2026): the engine's listing with this
+  file's loaded over it, run from the engine's hand-over `$CE5B` with the
+  screen on (`$D011` = `$1B`, as the loader leaves it). Each page's lines
+  start to scroll in when `$5A29` falls to 0: frames 501, 2,378, 4,256,
+  6,134, 8,012, 9,890, 11,767 and 13,645, about 1,878 apart; at 15,523 the
+  last lines scroll away, and `$5A17` is set at frame 15,893 (5 min 17 s at
+  50.12 frames a second). The "the end" letters are holes in the
+  characters: with sprites 6 and 7 turned off in the drawing they vanish,
+  and with only those two on they stay.
+- *live*: started at `$5A00` instead, without the hand-over's
+  `music_all_voices` (`$12AF`), the music driver keeps the voice limit
+  `$FF` that `$045E` holds in the engine's listing and runs a fourth voice
+  with X = `$FF`, which writes over `$09A0`; the machine crashed at frame
+  15,664 on a JSR to `$000F`. The hand-over sets the limit to 0 first.

@@ -98,3 +98,18 @@ jump alone; `ball_frame` turns the ball's speed along the pitch round at
 an end wall, not its height's speed; and `match_sprites` now says which
 frames nothing shows. How it works links to the new tab from the frame
 and the pickups.
+
+## 19 December 2026: the Overview tab
+
+The first page moved to `how-it-works.html`, which now opens on the
+arena, and a new `index.html` holds the Overview. The best source was
+Commodore Format 11's interview with Carl Muller (August 1991), found
+by grepping the archive's `commodore-format-hii-pdf-000` text: every
+description of the game's insides in it, from the multiplexer to the
+gym's delta map, matched the code, and his "Craig_M" home-or-away flag
+fits the byte at `$0AB0`. Zzap!64 78 and the coaching manual disagree
+with the code on the electric ball, the electrobounce count, the team
+colours and the tokens' time; the table on the Overview sets them out.
+No source was found for BRADFORD-ON-AVON or for whose face MARTIN shows.
+readonlymemory.com answered with a Cloudflare check, and c64-wiki was
+not tried.

@@ -119,6 +119,13 @@ is often the best thing in the game, so none is dropped without its
 line. The list, each lead with its outcome, goes in the pull request's
 description, and the leads that stay go in `TODO.md`.
 
+Find out from the code whether the game can be finished, since a test
+run rarely plays to the end. When it has an intended ending that rewards
+the player with a picture or an animation that nothing else in the game
+shows, put that reward on the minisite, drawn or played from the game's
+own data, on whichever tab it fits best: most readers never finished the
+game, so it is often the one part of it they have never seen.
+
 Then outline the pages in the same file. For each proposed section, name
 the reader's question, the verified finding that answers it, its
 consequence during play, and the example or demonstration that will
@@ -153,10 +160,10 @@ structure. Write the final prose after the demonstrations work.
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does
   in the game, and make animation visible without a search for settings.
-- **Keep the demonstration faithful.** Verify its rules as described
-  under "Building it". When it leaves out something that changes what a
-  reader would conclude (the walls, the real speed), its caption says
-  what. A mechanic demo can be small; it need not become a full Play
+- **Keep the demonstration faithful.** Verify its rules as "Testing a
+  ported mechanic" describes. When it leaves out something that changes
+  what a reader would conclude (the walls, the real speed), its caption
+  says what. A mechanic demo can be small; it need not become a full Play
   port.
 
 ## Sections
@@ -202,34 +209,40 @@ in `kit/style.md`.
 - **Progression and difficulty.** The tables, as tables, and what they
    do to play.
 - **The sound.** The player for the stored tunes and effects, tied to
-   the bytes that produce each note. When the game has music, the player
-   is required, with a button for every tune the game stores, unused
-   ones too: a run that names the music driver and leaves the player to
-   `TODO.md` has not built the page. A tune the loader plays while the
-   game loads gets its button here too, played from the bytes
-   `media.json` found on the tape or disk (`12-media`), with its driver
-   and data embedded in the page, since no listing holds them. It plays through the site's model
-   of the machine's sound chip, and what drives the model is the game's
-   own music: its driver ported, or run on the kit's processor, on the
-   page or ahead of time into a recording of what it wrote to the chip,
-   which a test beside the page makes again from the listing. The game's
-   own driver run on the kit's processor counts as a port, its code and
-   tables embedded in the page as data like any widget's. Music the
-   machine's own ROM plays for the game, from a queue the game fills, is
-   recorded at the chip in the emulator. The platform's steps skill names
-   the model and how its pages drive it (`kit/skills/<platform>/steps`,
-   "sound"). Say in the caption what the reader hears: the game's own
-   tune, from its own driver. How it was checked against the game goes
-   in the test's header and `facts.md`. Say beside a sound below about 100 Hz that laptop
-   and phone speakers barely play it: a reader who hears nothing reports
-   it missing. Before believing such a report, render the writes through
-   the model in node and measure the output. In the text, say what is
-   unusual about the game's sound, such as two drivers or a tune timed
-   apart from the frame, and leave out what nearly every game does, such
-   as one driver for all its music: a reader learns nothing from it.
+   the bytes that produce each note ("The sound", below).
 - **Secrets, quirks and bugs.** These have a tab of their own,
    Discoveries (below). A section here whose mechanic leads to one links
    to it.
+
+### The sound
+
+- **Give every tune the game stores a button**, unused ones too. A run
+  that names the music driver and leaves the player to `TODO.md` has not
+  built the page.
+- **A tune the loader plays** while the game loads gets its button here
+  too, played from the bytes `media.json` found on the tape or disk
+  (`12-media`), with its driver and data embedded in the page, since no
+  listing holds them.
+- **The game's own music drives the site's model of the sound chip**: its
+  driver ported, or run on the kit's processor, on the page or ahead of
+  time into a recording of what it wrote to the chip, which a test beside
+  the page makes again from the listing. The driver run on the kit's
+  processor counts as a port, its code and tables embedded in the page as
+  data like any widget's. Music the machine's own ROM plays for the game,
+  from a queue the game fills, is recorded at the chip in the emulator.
+  The platform's steps skill names the model and how its pages drive it
+  (`kit/skills/<platform>/steps`, "sound").
+- **The caption says what the reader hears**: the game's own tune, from
+  its own driver. How it was checked against the game goes in the test's
+  header and `facts.md`.
+- **Say beside a sound below about 100 Hz that laptop and phone speakers
+  barely play it**, since a reader who hears nothing reports it missing.
+  Before believing such a report, render the writes through the model in
+  node and measure the output.
+- **Say what is unusual about the game's sound**, such as two drivers or
+  a tune timed apart from the frame, and leave out what nearly every game
+  does, such as one driver for all its music: a reader learns nothing
+  from it.
 
 ## The order
 
@@ -382,71 +395,6 @@ its music or its maps can put that first instead.
   comments: a test that matches only the screen codes passes with the
   wrong font or mode. Hold the drawing's sources to the frame's registers
   in its test, or compare its pixels with the emulator's picture.
-- A widget that runs a mechanic is a claim too. Port the routine, then
-  test the port against the game itself before it goes on the page:
-  against a pass-by-pass trace of the game's own variables recorded in
-  the emulator (the platform's tool notes say how) while the mechanic
-  runs, its objects alive and its counters moving, since a trace taken
-  between waves passes any port (`60-verify`, "A test must contain cases
-  that have to succeed"); or, for a routine that
-  only computes, against the original code run in the kit's simulator
-  for the machine's processor on the snapshot's memory. Write node tests that do the comparison, and say
-  in `facts.md` how it was checked; the caption says what the widget
-  shows, since the reader came for the game. A test that needs only the committed
-  listing goes beside the page as `test_<what>.js`, where CI runs it, and
-  takes the port from the page itself, so the two cannot drift apart:
-  `kit/scripts/port_check.js` cuts the block out, runs it and gives the
-  listing's memory, and `kit/scripts/port_check.py` does the same for a
-  test whose simulator is in Python. Open the block with a line
-  `/* name */`, or end a function inside the page's own script with a
-  line `// end of name`; the header is the manual. When more than one
-  page carries the block, `g.sameBlock(name)` fails when any copy
-  differs, so a page that gains a copy is checked without a change to
-  the test. A page that draws with the Play tab's port carries a copy of
-  each file of it the page needs, in a `<script>` that opens with the
-  file's path from the game's folder, `/* port/src/core.js */`.
-  `python3 kit/scripts/port_pages.py <game folder>` writes each file into
-  every block that names it, an empty block included; run it again after
-  any change to the port, since the build stops on a copy that differs
-  from its file, which would show code the lockstep never ran. Use the kit's simulator rather than writing one
-  (`kit/skills/<platform>/steps`, "simulator"); its header is the
-  manual. For random cases in
-  JavaScript, a generator written `seed * 1103515245 + 12345` overflows the
-  doubles' 53 bits and loses its low bits, so its "random" inputs repeat far
-  sooner than they seem to; use `Math.imul(seed, 1103515245)` or xorshift. A trace is a copy of game memory, so it
-  and the tests that read it stay in the game's gitignored `work/`, like
-  the snapshots.
-  Porting is work that splits well across agents: one mechanic each, each
-  with its own trace and its own files.
-  **Sweep the whole input space, not a few plausible values.** A port that
-  is right on the game's own numbers can still be wrong at the edges of the
-  arithmetic. Run the routine and the port over every boundary value of each
-  input register, plus a few hundred random ones, and record in `facts.md`
-  how many cases there were. One port of a shift-and-add masked its accumulator
-  to 16 bits *before* taking the carry out of the top for the routine's
-  final fold, so the carry was always zero: it agreed with the game on the
-  page's own inputs and returned 29 where the routine returns 285. A sweep
-  of 789 cases found it in one run; reading the two implementations side by
-  side had not.
-  **Start each case where the game starts it, and feed it what the page
-  feeds it.** Every value the test sets before it calls the routine, a
-  flag, a timer, the frame a request arrives on, is a case of its own
-  choosing, and the port is checked only for that choice. List what the
-  routine reads that the test sets, and take each from where the game sets
-  it (the object's spawn record, the routine that resets it) and from where
-  the page sends it (its own button data). One sound driver's port matched
-  the game on 99,762 calls while every effect button on its page stayed
-  silent: the test asked a frame after the mode change, and the page on the
-  same frame. One animation port matched the engine on every script while
-  the page ran two enemies that stand still until shot: the test started
-  every object running, and their spawn records start them stopped.
-  The page's own state counts the same way: before a widget calls the
-  routine, do what the game's code does before it calls it (a table it
-  builds from the map, squares it clears, a level it finishes), the way
-  the game does it. One blast widget, its routine in lockstep with the
-  game, ran on the map as the tape loads it, and its readout turned a
-  bush into a unit and a square for placing units into an object: the
-  map no player ever plays on.
 - **Draw from the memory the game draws from.** A renderer fed from the
   listing reads the hand-over image, and a game that swaps character
   shapes per area or per level has different glyphs there than in play:
@@ -476,6 +424,67 @@ its music or its maps can put that first instead.
   of them all, the one after. Write it as the build writes the parts'
   (`<div class="pick">`, a `step` either side of a `select`; `site.css`
   styles it), so the reader meets the same control on every page.
+
+### Testing a ported mechanic
+
+A widget that runs a mechanic is a claim too. Port the routine, then
+test the port against the game itself before it goes on the page.
+
+- **Test against the game while the mechanic runs.** Compare the port
+  with a pass-by-pass trace of the game's own variables, recorded in the
+  emulator (the platform's tool notes say how) while its objects are
+  alive and its counters moving, since a trace taken between waves
+  passes any port (`60-verify`, "A test must contain cases that have to
+  succeed"). A routine that only computes can be held instead to the
+  original code, run in the kit's simulator for the machine's processor
+  on the snapshot's memory.
+- **Use the kit's simulator rather than writing one**
+  (`kit/skills/<platform>/steps`, "simulator"); its header is the manual.
+- **Write node tests that do the comparison**, and say in `facts.md` how
+  the widget was checked. The caption says what the widget shows, since
+  the reader came for the game.
+- **Put a test that needs only the committed listing beside the page**
+  as `test_<what>.js`, where CI runs it. It takes the port from the page
+  itself, so the two cannot drift apart: `kit/scripts/port_check.js`
+  cuts the block out of the page, runs it and gives the listing's memory,
+  and `kit/scripts/port_check.py` does the same for a test whose
+  simulator is in Python. The header of `port_check.js` is the manual:
+  how a page marks a block, and how a test holds every page's copy of it
+  to the same text.
+- **Copy the Play tab's port into a page with `port_pages.py`.**
+  `python3 kit/scripts/port_pages.py <game folder>` writes each file of
+  the port into every block on a page that names it; its header says how
+  a page names one. Run it again after any change to the port, since the
+  build stops on a copy that differs from its file, which would show code
+  the lockstep never ran.
+- **Keep a trace in the game's `work/`.** A trace is a copy of game
+  memory, so it and the tests that read it stay in the gitignored
+  `work/`, like the snapshots.
+- **Split porting by mechanic** when the contributor allows several
+  agents (`AGENTS.md`, "Subagents"): one mechanic to each agent, with its
+  own trace and its own files.
+- **Sweep the whole input space, not a few plausible values.** Run the
+  routine and the port over every boundary value of each input register,
+  plus a few hundred random ones, and record in `facts.md` how many cases
+  there were. A port that is right on the game's own numbers can still
+  be wrong at the edges of the arithmetic, and reading the two side by
+  side does not show it.
+- **Make random cases with `Math.imul(seed, 1103515245)` or xorshift.**
+  In JavaScript, `seed * 1103515245 + 12345` overflows the doubles' 53
+  bits and loses its low bits, so its inputs repeat far sooner than they
+  seem to.
+- **Start each case where the game starts it, and feed it what the page
+  feeds it.** Every value the test sets before it calls the routine (a
+  flag, a timer, the frame a request arrives on) is a case of its own
+  choosing, and the port is checked only for that choice. List what the
+  routine reads that the test sets, and take each from where the game
+  sets it (the object's spawn record, the routine that resets it) and
+  from where the page sends it (its own button data).
+- **Set up the page's state the way the game does.** Before a widget
+  calls the routine, do what the game's code does before it calls it (a
+  table it builds from the map, squares it clears, a level it finishes),
+  the way the game does it: a port in lockstep with the game proves
+  nothing about the memory it is handed.
 
 ## Copy
 
@@ -525,28 +534,18 @@ came for the code.
    opens with something the last one gave the reader; and replace any
    "it" that could mean more than one thing. Do this first, before
    polishing sentences that are about to move.
-2. Read each heading for a list: two or more things joined by commas or
-   "and", with no verb saying what they do, is an inventory of the
-   section ("Five digits, one key and one column: how the bomb is
-   defused"). Rewrite it as the one finding, or as the plain name of
-   the subject, never a tautology ("Every character is a character").
-   Then read each heading alone, as the section list shows it, and
-   wherever it needs the section to make sense ("Secret: the dungeon's
-   hawk can be killed, the palace's only driven off"), put back the
-   words it squeezed out: who acts, on what, with a plain verb
-   (`kit/style.md`, "Section headings").
+2. Read each heading where it stands, then alone, as the section list
+   shows it, and rewrite any that is an inventory of the section or a
+   telegram that needs the section to make sense (`kit/style.md`,
+   "Section headings"). Never write a tautology ("Every character is a
+   character").
 3. Collapse triplets written for rhythm into a plain list or two
    sentences. Three genuine items are fine; three arranged for a
    drumbeat are not.
 4. Read each sentence for compression, which a pattern cannot catch
-   (`kit/style.md`, "Sentences"): a phrase made up for the page; a
-   thing given a person's verb; a noun used as a verb; a subject held
-   apart from its verb; a "that" left out; a term used before the page
-   explains it, since a reader can open any tab first; two names for one
-   thing; a passive that hides who acts; a stack of nouns. Length is not
-   the test: rewrite the sentence a reader would have to read twice,
-   long or short. Keep the code, the addresses and the numbers, which
-   are the evidence.
+   (`kit/style.md`, "Sentences"). Length is not the test: rewrite the
+   sentence a reader would have to read twice, long or short. Keep the
+   code, the addresses and the numbers, which are the evidence.
 5. Read the standfirst, the captions, the table cells and the text the
    widgets write. They are copy too, and follow `kit/style.md` like the
    rest.
@@ -578,12 +577,8 @@ Before/after, from real drafts:
   sent to do. The second is who else is there, ending on that enemy and
   why it looks the way it does.
 
-Set `copy` in `game.json` honestly: `agent-draft` when the agent wrote it
-and no human has read it yet, `agent` once a human has read it and left it
-as it was, `human-edited` when a human changed it, `human` when a human
-wrote it. An unattended run ends at `agent-draft` and at Silver. Gold is
-a human going through it section by section, whether or not that changes
-anything: `agent` records a pass that found nothing to cut or add.
+Set `copy` in `game.json` as `kit/style.md`, "Declare provenance", says.
+An unattended run ends at `agent-draft` and at Silver.
 
 The page is titled with the game's name and nothing else, in both the
 `<title>` and the `<h1>`, with the year and publisher in the
@@ -726,68 +721,36 @@ Omit the tab only if there is genuinely nothing playable to put on it.
 Only Platinum needs the Play tab (`AGENTS.md`, "Definition of done"),
 so it never blocks Silver or Gold.
 
-Every Play tab that draws on a canvas offers the site's CRT screen, on
-by default: load `../../lib/crt.js`, put a "📺 CRT screen" button with
-`data-crt` and `aria-pressed="true"` in the page's bar, and call
-`CRT.attach(canvas, { button })` once the canvas exists. It draws the
-picture again on the GPU each time the page draws, so the page adds
-nothing to its loop; the header of
-`site/lib/crt.js` says what to pass for a picture scaled into the canvas
-from another (`source`), one drawn at twice the size (`pixel`), and a
-view at the screen's own resolution, which goes off when the CRT screen
-goes on (`onChange`). `kit/scripts/test_crt_screen.js` fails a Play page that
-leaves it out, and a CRT button on any page that starts unpressed.
+Every Play tab has the site's own switches and controls, so a reader
+meets them in the same place on every game. Each script's header says
+how to attach it, and a kit test fails a Play page that leaves one out
+or works against it:
 
-Every Play tab whose game makes a sound offers the site's sound switch,
-on by default: load `../../lib/sound.js`, put
-`<button type="button" data-sound aria-pressed="true">🔊 Sound</button>`
-in the page's bar, and call `Sound.attach(button, set)` with the page's
-own `set(on)`, which starts or stops its sound and resolves to whether
-it is on. A browser lets a page start sound only inside a click or a key
-press, so the switch starts it at the viewer's first one and keeps the
-viewer's choice for every Play tab; the page starts no sound of its own,
-neither when its game starts nor in its key handlers.
-`kit/scripts/test_sound_switch.js` fails a Play page that leaves it out.
-The page hands its game's writes to the sound chip's model through the
-site's live queue (`kit/skills/<platform>/steps`, "sound") and keeps no
-queue of its own: the site's holds half a second, since a page's frames
-come unevenly and the audio device can take 100 ms at once, and a
-shorter queue runs dry and overflows by turns, which is heard as the
-music skipping. `kit/scripts/test_live_sound.js` fails a Play page with
-a queue of its own.
-
-Every Play tab that draws on a canvas loads `../../lib/play-controls.js`
-and calls `PlayControls.attach({ screen, canvas, bar })` once the two
-switches above exist, `screen` being the element that holds the canvas
-(the CRT screen puts its canvas in the same parent, so a bare canvas
-gets a `<div>` round it). It moves the sound and CRT switches into a
-row over the picture, adds Full screen after them, and carries the
-screen, the row and the bar into full screen, so every Play tab keeps
-its switches in the same place. It also marks `screen` and the thumb
-joystick with `data-nav-clear`, so the floating Contents button steps
-aside while either is in its corner of a phone's window; a Play tab whose screen is
-not a canvas (an SVG, a text screen) puts that attribute on it itself.
-A game played with a joystick passes
-`pad: true` and an `onPad(bits)` that feeds the bits to the game as its
-keys are fed: a touch screen then gets a thumb joystick under the
-picture and a bigger one in full screen, and the page keeps no pad of
-its own. A game played another way leaves the joystick off, since one
-the game does not read only gets in the way. The page's text says
-nothing about how the joystick or Full screen works, since each shows
-what it does and a paragraph about them is one more for the reader to
-skip. A page holds
-the keys the player presses with `PlayControls.hold`: each stays down
-for a least time of the game's own, a key tapped in the page's list
-until the game has looked at the keys as well, and what is due is let go
-at every refresh of the display by the holder itself, since a key let go
-only after the game's frames or loops stays down through a screen that
-runs none (`games/c64/castle-master`, `games/spectrum/driller`). The header of
-`site/lib/play-controls.js` gives the bits and the other options.
-No key of a Play tab is Right Ctrl, since a MacBook has none.
-`kit/scripts/test_play_controls.js` fails a Play page that does not
-attach it, a page with the joystick that keeps its own pad, a page
-whose text explains the joystick or Full screen, a page that uses
-Right Ctrl, and a page with a button that starts the game again.
+- **The CRT screen**, `site/lib/crt.js`, on by default on a tab that
+  draws on a canvas (`kit/scripts/test_crt_screen.js`).
+- **The sound switch**, `site/lib/sound.js`, on by default on a tab whose
+  game makes a sound (`kit/scripts/test_sound_switch.js`). A browser lets
+  a page start sound only inside a click or a key press, so the page
+  starts no sound of its own, neither when its game starts nor in its key
+  handlers.
+- **The site's live sound queue** (`kit/skills/<platform>/steps`,
+  "sound") takes the game's writes to the sound chip, and the page keeps
+  no queue of its own: the site's holds half a second, and a shorter
+  queue is heard as the music skipping (`kit/scripts/test_live_sound.js`).
+- **The controls**, `site/lib/play-controls.js`, attached on a tab that
+  draws on a canvas once the two switches exist
+  (`kit/scripts/test_play_controls.js`). They put the switches in a row
+  over the picture with Full screen, and give a game played with a
+  joystick (`pad: true`) a thumb joystick on a touch screen, so the page
+  keeps no pad of its own; a game played another way leaves the joystick
+  off, since one the game does not read only gets in the way. Hold the
+  keys the player presses with `PlayControls.hold`, so that each stays
+  down until the game has seen it, even on a screen that runs no frames.
+  A Play tab whose screen is not a canvas (an SVG, a text screen) marks
+  it `data-nav-clear` itself, so the page's Contents button steps aside.
+- **The text says nothing about how the joystick or Full screen works**,
+  since each shows what it does, and no key of a Play tab is Right Ctrl,
+  since a MacBook has none. The controls' test fails both.
 
 A Play tab has no Start again or Reset button, since reloading the page
 starts the game again. It has a Pause button only for a game whose

@@ -3,7 +3,7 @@
 // ../../lib/cpu6502.js, with the C16's 16 KB of RAM repeating through the 64 KB, { ramSize: 0x4000 },
 // and TED's registers at $FF00 plain bytes) over the memory the listing records (C16.load), and draw
 // the map with the site's TED screen (C16.render).
-// index.html, discoveries.html and levels.html load it after those two. test_pete.js beside the
+// how-it-works.html, discoveries.html and levels.html load it after those two. test_pete.js beside the
 // pages holds it to the listing; the traces in work/ hold it to the game running in plus4emu.
 //
 //   Pete.fresh(L) -> m                a copy of the listing's memory to run the game in

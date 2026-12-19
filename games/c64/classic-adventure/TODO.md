@@ -16,8 +16,11 @@ Open, for anyone with the tape:
 
 - The Pavloda loader of the tape release, and whether its program
   matches this transfer byte for byte apart from the wrapper.
-- Whether an earlier version had 21 treasures, which would explain "a
-  possible 210".
+- Where "a possible 210" comes from. John Elliott's page on the Spectrum
+  version (https://www.seasip.info/ZX/adventure1.html, 2016) explains it
+  as 150 for the treasures plus 60 for the end game. On the C64 the
+  winning blast (command rule 407) sets flag 9, and `act_score` never
+  reads it; the Spectrum's score routine has not been checked.
 
 For the page:
 

@@ -14,7 +14,7 @@
 //   eight corners the page draws, each a multiple of 64.
 // - Every script's tokens fill its declared length exactly, and every opcode used has a length in
 //   FCL_TOKEN_LENGTHS ($13AE).
-// index.html and discoveries.html carry the same block, and must carry it unchanged.
+// how-it-works.html and discoveries.html carry the same block, and must carry it unchanged.
 // It exits 1 on any difference.
 //   node games/c64/castle-master/test_world.js [page.html]
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');

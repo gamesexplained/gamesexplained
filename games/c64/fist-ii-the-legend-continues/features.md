@@ -60,7 +60,7 @@ Sources:
 | Meditation chambers: refill, respawn point, progress kept | traced: rooms `$44`-`$4B`; meditation raises the maximum by beaten opponents; respawn in the last chamber | `$396F`, `$2D33` |
 | Lives | live: 1 at the start; traced: +1 per scroll delivered | `$2D32` |
 | Puzzles around scrolls and shrines | traced in part: area 5 drains the hero unless scroll 8 is delivered | `$2CE4` |
-| The Warlord in the volcano | open: an ending scene is reached from room `$7A` (`$2DB5`), not tested | |
+| The Warlord in the volcano | open: the fights in the volcano rooms were switched off; the ending scene that follows, room `$7A`, was played live on the page machine by falling through the holes of rooms 62 and 63 (Solution tab, The ending) | `$218C`, `$2DB5` |
 | Score and high score | confirmed (score rises on a hit, live) | `$CC01`, `$CC21` |
 | Music, three tunes by zone | confirmed (tune 3 in the jungle) | `$F400` |
 | Sampled sound effects | traced | `$3D8B`, `$3DB8` |
@@ -115,9 +115,11 @@ See `parts/adventure/facts.md`, Open questions.
   pitch-black place (scroll 7, `$10E5`, agrees); and "Fall down into the
   hole, and the game is completed". Checked against the tables: the
   volcano rooms 60, 61 and 63 each hold an opponent record, and the way
-  on from 63 to the ending, room 122, is an exit of type 3 (stick up and
-  right at column 69), not a hole; what the player sees there has not been
-  watched. The RESTORE key pauses the game (`$3C23`); how a pause would
+  on from 63 to the ending, room 122, is an exit of type 3 at column 69,
+  which `scan_room_exits` treats as a hole (`$06E3`, as type 11): played
+  live on the page machine, the hero walking over it falls into room 122,
+  so the walkthrough's hole is right. Room 122 shows a jungle with the
+  volcano and a flickering flame in the distance, and nothing else. The RESTORE key pauses the game (`$3C23`); how a pause would
   help at the waterfalls is open. The count of 39 has not been compared:
   the encounter table has 40 opponent records (flags bit 6 clear), and
   hordes add opponents beyond them.

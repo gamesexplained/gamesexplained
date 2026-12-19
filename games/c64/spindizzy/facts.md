@@ -389,6 +389,18 @@ PLP restores.
   poked to 1: the screens in `work/shots/live-survey.png` and
   `live-timeout-*.png` (`live4.py`).
 
+## Overview sources
+
+Read off the page images on 19 December 2026 (archive.org leaf = `nN`):
+
+- Zzap!64 14, June 1986, `zzapp_64_issue_014_600dpi` n107-n108 (pages 108-109): Gold Medal; Presentation 99, Graphics 96, Sound 44, Hookability 97, Lastability 98, Value 97, Overall 98; "429 different sections"; reviewers JR, GL, GP (masthead: Rignall, Liddon, Penn).
+- Commodore User 33, June 1986, n16 (page 17): Mike Pattenden, Screen Star, overall 9; graphics 8, sound 2, toughness 10, endurance 8, value 8. Issue 34, July 1986: chart n52 (page 53, C64 chart new at 3); map by David Conti and Adrian Bott n67-n68 (pages 68-69).
+- ACE 10, July 1988, `ace-27` file `ACE/ACE10` n36 (page 37): Oric, Amstrad 6128, eight months, Cities in Flight.
+- Commodore Force 11 (Zzap!64 101), autumn 1993, `zzapp_64_issue_101_600dpi` n32 (page 33): number 10 of 100.
+- Computer Gaming World 34, January-February 1987, page 39 (cgwmuseum PDF page 39): Roy Wagner on Activision's release, "386 piece maze", "a very catchy tune that plays continuously".
+- The instructions scan (one leaf, German text): "ESC von der Titelseite drücken"; "Idee von GARG".
+- The words: every room's grid at $B700 after `enter_room` (the pages' `sp-room` on the listing), top cell of each of the 64 columns, rooms placed by map row and column (`reference/world-from-above.png`). SPINDIZZY row 57 cols 49-57, HAWKWIND col 61 rows 52-45, HI MUM row 56 cols 75-80. The C64 world is 12,839 bytes of rooms ($0A00-$3C26) and 1,436 of structures ($0400-$099B).
+
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -399,6 +411,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Room (53, 61), built by the game's routines on the kit's 6502 as the Map tab builds it, with Gerald moved to and fro along a line one cell from its front edge.
 - The cassette's own screen, recorded in VICE and drawn as the video chip draws it.
 
-### index.html
+### how-it-works.html
 
 - `test_sound.js` holds the first frames of each against the game's own instructions.

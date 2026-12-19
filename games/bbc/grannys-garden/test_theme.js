@@ -10,8 +10,8 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { themeSteps } = g.run('index.html', 'ports', 'themeSteps');
-const { TUNES } = g.run('index.html', 'data', 'TUNES');
+const { themeSteps } = g.run('how-it-works.html', 'ports', 'themeSteps');
+const { TUNES } = g.run('how-it-works.html', 'data', 'TUNES');
 g.lib('sn76489');
 
 let bad = 0;

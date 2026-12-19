@@ -7,9 +7,9 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { CPU } = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { unpackPicture } = g.run('index.html', 'sr-unpack', 'unpackPicture');
+const { unpackPicture } = g.run('how-it-works.html', 'sr-unpack', 'unpackPicture');
 g.sameBlock('sr-unpack');   // every page's copy is the one tested
-const pics = JSON.parse(g.read('index.html').match(/<script type="application\/json" id="sr-pacs">([^<]*)<\/script>/)[1]);
+const pics = JSON.parse(g.read('how-it-works.html').match(/<script type="application\/json" id="sr-pacs">([^<]*)<\/script>/)[1]);
 const I = g.listing('parts/intro/listing.json'), E = g.listing('parts/engine/listing.json');
 const T = g.listing('parts/title/listing.json'), N = g.listing('parts/ending/listing.json');
 const CASES = [

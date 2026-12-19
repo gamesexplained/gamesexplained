@@ -23,7 +23,10 @@
 //   place in the first repeat, landing on each note of the repeat, and a voice held on one note
 //   with a line that never settles is ridden all the way;
 // - the empty sheet asks for a tune, or says what the page gave as its message (a player of
-//   sound effects asks for an effect).
+//   sound effects asks for an effect);
+// - the camera follows the ball through a tune, and holds still over a short sound of one note
+//   a voice (a sound effect's slide), which would otherwise hold the ball in one place on the
+//   screen, with no next note to hop to.
 //   node kit/scripts/test_bounce.js
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -215,6 +218,25 @@ check(s50 === s100 && s50 === '0.10:40 0.40:45 0.60:40 0.84:40',
   const effect = NoteBounce.create(stub(), { message: 'Choose an effect to start.' }).message;
   check(tune === 'Choose a tune to start.' && effect === 'Choose an effect to start.',
     `the empty sheet says "${tune}", or "${effect}" when the page gives that message`);
+}
+
+// The camera: still over a one-note slide of a second (Buggy Boy's jump), and over three voices of
+// one note each; following the ball through a tune of several notes, a one-note sound longer than
+// three seconds, and a loop
+{
+  const slide = (n) => { const a = new Float32Array(n).fill(NaN); for (let k = 1; k < n - 2; k++) a[k] = 38.5 + 4.5 * k / n; return a; };
+  const one = (n) => ({ notes: [{ t: 1, n: 38.5 }], line: slide(n), level: new Float32Array(n).fill(0.9) });
+  const eyes = (v, ticks) => ticks.map((t) => v.eyeAt(t));
+  const jump = NoteBounce.create(stub()); jump.score({ rate: 50, voices: [one(51)] });
+  const splash = NoteBounce.create(stub()); splash.score({ rate: 50, voices: [one(130), one(130), one(130)] });
+  const tune = NoteBounce.create(stub()); tune.score({ rate: 50, voices: [{ notes: [{ t: 1, n: 40 }, { t: 20, n: 45 }], line: slide(51) }] });
+  const long = NoteBounce.create(stub()); long.score({ rate: 50, voices: [one(200)] });
+  const loop = NoteBounce.create(stub()); loop.score({ rate: 50, loop: { from: 1, period: 40 }, voices: [one(51)] });
+  const held = (v, ticks) => eyes(v, ticks).every((e) => e === v.eyeAt(ticks[0]));
+  const follows = (v, ticks) => eyes(v, ticks).every((e, i) => e === ticks[i]);
+  check(held(jump, [0, 10, 30, 50]) && held(splash, [0, 60, 129]) && follows(tune, [0, 10, 30]) &&
+    follows(long, [0, 100, 190]) && follows(loop, [0, 30, 300]),
+    `the camera holds still over a short sound of one note a voice (at tick ${jump.eyeAt(0).toFixed(1)} for a one-second slide), and follows the ball otherwise`);
 }
 
 if (fails) { console.log(`${fails} failed`); process.exit(1); }

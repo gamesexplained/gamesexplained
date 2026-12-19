@@ -1,0 +1,228 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy Boy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bb-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.bb-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.bb-tbl th,.bb-tbl td{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.bb-bar{display:inline-block;height:10px;background:var(--accent);border-radius:2px;vertical-align:middle}
+canvas{image-rendering:pixelated;max-width:100%}
+.bb-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bb-shots img{width:100%;image-rendering:pixelated;border-radius:4px}@media(max-width:600px){.bb-shots{grid-template-columns:1fr 1fr}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Elite Systems</p>
+  <h1>Buggy Boy</h1>
+  <p class="sub">The road is never moved: each pass the game rubs out the kerbs it drew and draws them again a little to one side, the kerb stripes that rush past are 13 colour changes the video chip makes as it draws the screen, and every tree, flag and gate is a sprite that swaps to a bigger shape as it comes nearer.</p>
+</header>
+<main class="wrap">
+
+<section id="frame">
+  <p class="fig">01 · One frame</p>
+  <h2 class="t">One frame, rebuilt from memory: text at the top, a bitmap below</h2>
+  <div class="plate"><canvas id="bb-frame"></canvas><p class="cap">A frame of the Offroad course, drawn by the site's renderer from memory and the 42 writes the game made to the video chip during the frame, recorded in the emulator. From the top: the panel in text, the hills in a band of text that scrolls sideways, and from line 179 the road in a bitmap.</p></div>
+  <p>Four raster interrupts share the frame, each setting the address of the next in <code>$FFFE</code>. <code>irq_top_of_frame</code> runs on line 0: the panel in text mode, then everything the game does each frame. <code>irq_horizon</code> runs on line 123 and scrolls three rows of hills sideways by the fine scroll in <code>$D016</code>. <code>irq_lower_sprites</code> places the eight sprites again for the lower half, so the screen can show more than eight. <code>irq_ground_stripes</code> runs 13 times, once for each band of the kerbs' stripes. The bitmap starts at line 179 and holds only the road.</p>
+</section>
+
+<section id="ground">
+  <p class="fig">02 · The kerbs</p>
+  <h2 class="t">The kerbs' stripes rush past without a byte of the road being redrawn: they are 13 colour changes</h2>
+  <div class="plate"><div class="bb-row"><canvas id="bb-bands" width="320" height="80"></canvas><div><label>Speed <input id="bb-band-speed" type="range" min="0" max="32" value="12"></label><p id="bb-band-note" class="cap"></p></div></div><p class="cap">The 13 band lines of the five sets in <code>band_line_sets</code>, on Offroad's green grass with its red and white kerb colours (<code>kerb_colour_1</code>, <code>kerb_colour_2</code>), played the way <code>irq_ground_stripes</code> plays them: the speed is taken from a counter each frame, every time it passes zero the next set comes in, and every fifth set the two colours swap.</p></div>
+  <p>The road's edges are drawn in the bitmap's background colour, and the grass in a colour of its own. <code>irq_ground_stripes</code> changes the background colour, <code>$D021</code>, on each of 13 raster lines, alternating red and white, so the kerbs come in stripes that are narrow at the horizon and wide at the bottom. To make the stripes rush towards the player the game draws nothing: it takes the next of five sets of 13 lines, each a little lower than the last, and after the fifth it swaps the two colours, so a white stripe has moved into the place of a red one. North's kerbs are orange and white, and its grass is light grey, for snow.</p>
+</section>
+
+<section id="road">
+  <p class="fig">03 · Bends and steering</p>
+  <h2 class="t">A bend swings the far end of the road; steering swings the near end</h2>
+  <p class="lede">The road is four lines drawn into 72 rows of the bitmap. A bend moves the lines' far ends and leaves the road under the buggy where it is. Steering does the opposite, so the buggy stays in the middle of the screen and the road moves round it.</p>
+  <div class="plate"><div class="bb-row"><canvas id="bb-road" width="320" height="72" style="width:100%;max-width:640px"></canvas><div><label>Bend <input id="bb-road-bend" type="range" min="-10" max="10" value="0"></label><br><label>Steer <input id="bb-road-steer" type="range" min="-6" max="6" value="0"></label><p id="bb-road-note" class="cap"></p></div></div><p class="cap">The game's own routines, run on the site's model of the 6502 over the listing's bytes. <code>race_start</code> sets up the Offroad course and draws its road. Then each step of a bend calls <code>bend_rows_right</code> or <code>bend_rows_left</code>, <code>compute_road_lines</code> and <code>draw_road_rows</code>, and each step of steering calls <code>turn_road_right</code> or <code>turn_road_left</code> and <code>draw_road_rows</code>, one step a pass as the race loop does. The picture is the 72 rows of the bitmap those routines write, coloured as in the recorded frame, with the kerbs in the first of the stripes' five sets.</p></div>
+  <p><code>compute_road_lines</code> works out where the four lines cross each row: the left edge, the two lane lines and the right edge. Each is a straight line in perspective, an offset plus the row's number times a slope, and to that it adds the row's bend offset, one byte per row at <code>$0490</code>. Each pass, <code>draw_road_rows</code> rubs out the edge strips it drew last time and draws them again where the lines now are.</p>
+  <p>Bends come from a list for each leg: two bytes of distance and a size in steps, positive one way and negative the other. <code>read_bend_stream</code> takes the next one when the distance reaches it, and <code>apply_bend</code> makes one step of it each pass. A step adds to every row's offset an amount that shrinks down the road: five or six pairs of pixels on the far row, less than one halfway down, and none on the bottom row. So the far end swings across the screen and the road under the buggy barely moves. Offroad's eleven bends add up to nothing, so its road ends each leg straight, and it never bends more than nine steps either way.</p>
+  <p>Steering changes the four lines' slopes instead. <code>turn_road_left</code> and <code>turn_road_right</code> add the turn rate to each slope or take it away: 4, 8 or 12 at full speed for a gentle, a normal or a sharp turn, from <code>turn_rates</code>, and less when the buggy is slower. The far ends stay where they are and the near ends swing, so the buggy's sprite stays in the middle of the screen and the road moves under it. When the near edge reaches the buggy, the turn stops (<code>edge_touch</code>). The bend acts on the road alone, so the buggy goes where it is steered. Besides <code>compute_road_lines</code>, only two routines read the bend: <code>horizon_scroll_rate</code>, which scrolls the hills by its size, and the red vehicle's routine. <code>apply_bend</code> also sets <code>bend_rate</code>, a value the rest of the code leaves unread.</p>
+</section>
+
+<section id="tunnel">
+  <p class="fig">04 · Tunnels</p>
+  <h2 class="t">A tunnel is the horizon painted over cell by cell, and the sky colour set to black</h2>
+  <div class="plate"><div class="bb-shots"><img src="reference/tunnel-approach.png" alt="Offroad, leg 1: a grey wall with a black opening rises over the horizon"><img src="reference/tunnel-mouth.png" alt="The wall covers the screen down to the road, which runs into the black opening"><img src="reference/tunnel-inside.png" alt="Inside the tunnel: everything black except the panel's text, the road and its kerbs"><img src="reference/tunnel-exit.png" alt="A small window of sky and grass at the far end of the road"><img src="reference/tunnel-lit.png" alt="North, leg 3: a tunnel whose opening shows the sky beyond"><img src="reference/double-bridge.png" alt="North, leg 1: water covers the road and the verges, leaving two bridges"></div><p class="cap">Frames from the emulator, 18 December 2026. The first four are one tunnel on Offroad's first leg: the entrance, the mouth, inside and the exit. The fifth is a tunnel of type $25 on North's third leg. The sixth is not a tunnel: it is the double bridge at the start of North's first leg.</p></div>
+  <p>A tunnel is two records in the leg's list of objects: type $13, <code>start_tunnel_entrance</code>, and a little later type $14, <code>start_tunnel_exit</code>. Every course has them; only North's legs 1, 2 and 4 go without one. Nothing about a tunnel is a sprite or a picture. <code>draw_tunnel_entrance</code> recolours the screen in ten stages, from the bottom of the screen up into the sky. Above line 179 the screen is characters, and below it the cells that colour the road's bitmap. Changing a colour cell turns the grass under it into wall without a pixel being drawn. Cells that hold road are left alone, so the road runs on into a black mouth. Each stage waits until the raster has passed line 240, near the bottom of the screen, before it starts.</p>
+  <p>When the entrance is complete, the routine sets <code>sky_colour</code> to 0. The top-of-frame interrupt writes that colour into the background, so the panel goes black too. Only the road is left, and its kerbs, which are still the raster's stripes. <code>draw_tunnel_exit</code> gives the screen back in the same way: before the tunnel, <code>prepare_tunnel</code> saved the sky's three rows, and stage by stage the exit puts them back with the grass beside the road. Daylight appears as a window at the far end of the road that grows until the buggy is out, and the last stage puts the sky colour back. Type $25, <code>start_tunnel_lit</code>, is the same entrance with <code>tunnel_lit</code> set. It skips the black sky and draws an edge of its own, so daylight shows at the far end all the way through.</p>
+  <p>Water works another way. Types $28 and $29, <code>start_double_bridge</code> and <code>start_double_bridge_end</code>, change how <code>draw_road_rows</code> fills the rows the water has reached, from the horizon down, and leave two bridges, one on each side. A buggy that stays in the middle drives into the water.</p>
+</section>
+
+<section id="objects">
+  <p class="fig">05 · Things on the road</p>
+  <h2 class="t">An object grows by changing its sprite's shape every 16 steps down the road</h2>
+  <div class="plate"><div class="bb-row"><canvas id="bb-obj" width="352" height="160"></canvas><div><label>Object <select id="bb-obj-kind"></select></label><br><label>Steps down the road <input id="bb-obj-prog" type="range" min="0" max="118" step="2" value="72"></label><p id="bb-obj-note" class="cap"></p></div></div><p class="cap">The object's line comes from <code>perspective_lines</code> by its progress, and its shape steps up at the progress each update routine tests (every 16 steps for most); from step 64 a tree or a boulder goes back four shapes and is stretched instead, so the bigger sizes are the small shapes doubled. The sprites are drawn from the listing's bytes, in multicolour, in the colour each start routine gives them.</p></div>
+  <p>Each course is a list of records, three bytes each: when the distance driven reaches the first byte, the second byte's object comes onto the road in the slot and lane the third byte gives (<code>roadside_objects_frame</code>). An object starts at the far end, line $A4, and every frame the buggy moves it steps two places down <code>perspective_lines</code>, whose lines are close together at the top and far apart at the bottom, so it speeds up as it comes. Its X comes from the road line its lane names, read on its row from the tables the road drawer works out (<code>place_object_sideways</code>), so it follows the bends. The Levels tab lists every object of every leg.</p>
+</section>
+
+<section id="clock">
+  <p class="fig">06 · The clock</p>
+  <h2 class="t">A unit of TIME lasts from 36 to 56 frames: under a second on most legs, a little over on two</h2>
+  <div class="plate"><div style="overflow-x:auto"><table class="bb-tbl" id="bb-clock" style="white-space:nowrap"></table></div><p class="cap">Frames per unit of TIME on each leg, from <code>clock_rates</code>. At 50 frames a second, 36 frames is 0.72 seconds, 48 is 0.96 and 56 is 1.12.</p></div>
+  <p><code>count_down_clock</code> counts frames, and when the count runs out it takes one from TIME and loads the next count from <code>clock_rates</code> by course and leg. A race starts with 70 units, and each checkpoint adds the next leg's 60 or 50 (<code>add_leg_time</code>, from <code>extend_digit_offsets</code>), plus two units for every TIME gate driven through on the leg just ended. The game ends when TIME is 0 and the buggy has stopped rolling (<code>irq_top_of_frame</code>).</p>
+</section>
+
+<section id="gears">
+  <p class="fig">07 · The engine</p>
+  <h2 class="t">LO pulls hard up to 165 km/h and then holds the buggy back; HI is slow to start</h2>
+  <div class="plate"><canvas id="bb-gears" width="640" height="220"></canvas><p class="cap">Speed against time with up held from a standstill, from the moment the race lets the buggy go, worked out from the steps in <code>speed_and_gears</code>: one step of the speedometer every 1, 2 or 4 frames by gear and speed, as the code lays them out. The lines stop at the top speed each gear holds.</p></div>
+  <p>The speedometer is <code>$0337</code>, and the road moves by an eighth of it through <code>speed_to_road_speed</code>. <code>speed_and_gears</code> decides how often the speedometer may go up a step. In LO it is every frame up to 80, every second frame to 110, every fourth to 165, and above that it falls. In HI it is every fourth frame below 90, every frame from 90 to 180, then slower again up to 226. The fastest start is LO to about 90 and then HI.</p>
+</section>
+
+<section id="scoring">
+  <p class="fig">08 · Points</p>
+  <h2 class="t">The score climbs ten points a frame, so a gate's 500 takes a second to add up</h2>
+  <div class="plate"><table class="bb-tbl" id="bb-points"></table><p class="cap">The points each thing on the road gives, from the code that sets <code>score_tens_to_add</code> and <code>score_hundreds_to_add</code>, with each thing's largest sprite from the listing; a gate's banner is two sprites side by side. Every routine that adds points during a race is in the table: the flag, gate and football routines, the flag set, and the kerb stripes' interrupt.</p></div>
+  <p><code>add_to_score</code> adds ten points a frame while <code>score_tens_to_add</code> counts down and a hundred a frame while <code>score_hundreds_to_add</code> does, so the panel's score rolls up. Five flags taken in the order the panel shows earn 2,000 and turn the order round for the next set (<code>show_taken_flags</code>, <code>rotate_flag_order</code>). The Discoveries tab shows what the bonus screen at the end really adds.</p>
+</section>
+
+<section id="finish">
+  <p class="fig">09 · The finish</p>
+  <h2 class="t">Passing the last checkpoint flashes GOAL! in letters three characters high</h2>
+  <div class="plate"><canvas id="bb-goal" width="448" height="96" style="width:100%;max-width:672px;image-rendering:pixelated;background:#000"></canvas><p class="cap">The message as <code>flash_goal_message</code> draws it: <code>big_message_rows</code>, three rows of 14 characters, in the race's character set at <code>$6800</code>. Drawn here in white on black.</p></div>
+  <p>The fifth leg's checkpoint is the end of the course. There the checkpoint routine (<code>$F2AF</code>) sets <code>goal_message_state</code>, and <code>flash_goal_message</code> draws the message on the screen at <code>$459E</code> and rubs it out again every 16 frames. The same code sets TIME to 0, so the race ends as it would when time runs out and the bonus screen counts the finish's 10,000. The letters are built from characters <code>$E2</code> to <code>$FE</code>.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* bb-goal */
+(function(){const D={"rows":[247,252,32,247,252,32,247,252,32,229,32,32,32,229,248,253,32,248,251,32,228,227,32,248,32,32,32,232,249,250,32,249,250,32,232,233,32,249,254,32,32,226],"chars":{"32":[0,0,0,0,0,0,0,0],"226":[0,0,252,252,204,204,252,252],"227":[51,51,243,243,3,3,243,243],"228":[204,204,207,207,192,192,207,207],"229":[252,252,204,204,204,204,204,204],"232":[204,204,204,204,204,204,252,252],"233":[51,51,51,51,51,51,63,63],"247":[255,255,192,192,207,207,204,204],"248":[204,204,204,204,204,204,204,204],"249":[204,204,207,207,192,192,255,255],"250":[51,51,243,243,3,3,255,255],"251":[51,51,51,51,51,51,51,51],"252":[255,255,3,3,243,243,51,51],"253":[63,63,0,0,255,255,195,243],"254":[0,0,255,255,3,3,255,255]}};const cv=document.getElementById('bb-goal');if(!cv)return;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,448,96);g.fillStyle='#fff';
+for(let k=0;k<42;k++){const c=D.chars[D.rows[k]];const cx=(k%14)*8,cy=Math.floor(k/14)*8;for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(c[y]&(128>>x))g.fillRect((cx+x)*4,(cy+y)*4,4,4);}})();
+</script>
+<script>
+const BB_FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[160,224,184,224,136,165,0,0,0,0,72,174,188,176,112,165,0,59,0,209,0,255,208,56,27,255,241,0,255,24,24,255,240,242,251,252,243,240,241,242,254,252,246,246,246,247,252],"cia2":[150,63],"cpu":[34,53],"writes":[[0,46,53281,254,14],[0,52,53282,240,0],[0,58,53283,241,1],[1,8,53265,27,27],[53,46,53263,166,166],[54,19,53260,190,190],[54,28,53261,177,177],[55,1,53258,70,70],[55,10,53259,175,175],[56,28,53254,112,112],[56,37,53255,156,156],[56,46,18427,47,47],[57,19,53253,166,166],[59,60,53277,16,16],[60,5,53271,48,48],[60,25,65535,19,19],[60,31,65534,76,76],[124,35,53282,251,11],[124,41,53283,252,12],[124,47,53265,19,19],[125,36,53270,212,20],[125,42,65535,20,20],[125,48,65534,26,26],[151,56,65535,16,16],[151,62,65534,227,227],[179,59,53265,59,59],[180,15,53270,208,16],[180,23,53281,242,2],[184,30,53281,241,1],[189,12,53281,242,2],[192,21,53281,241,1],[196,1,53281,242,2],[200,20,53281,241,1],[203,59,53281,242,2],[209,17,53281,241,1],[214,17,53281,242,2],[221,7,53281,241,1],[230,14,53281,242,2],[242,15,53281,241,1],[253,7,53281,242,2],[253,36,65535,17,17],[253,42,65534,197,197]],"colour":"CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJAQEBAQEBAQkJCQkJCQkJCQEBAQEJCgoKCwsLDAwMDw8PDg4OCQkJCQkJCQkJCQkJCQkJCQkJCQkLCwsLCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQEBAQkBAQEBAQkJCQ8PDw8PDwEBCQkJCQkJCQkJCQkKCgoJCQkJCQkJAQkJAQEBAQEJCQEJCQkJCQkJCQkJCQkJCQkJCQkJCQkKCQkJCQkJCQkJCQkJCQkJCQ8JDg4ODg4ODQgICQkJCQkJCQkJCQkJCgoKCgoJCQkJCQkJCQkJCQkPCQkICAgIDQ0ICAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQEJCAgICAgICAgJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUBAQEBAQEBAQ==","ram":[{"a":17408,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwYGEg8BBAAAfGsAAAAAABQJDQUgc0FhY0BbY0BbY0BbY0BbAAAAAAAAAAAAAACkpV9+awAAAABNTkdIIF0+dHYgcXYgcnYgXHYgZwAAAAAApKVpbGxpkZIAAHsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfJGSAAAAAAAAAAB/AAAAAAwFByATAw8SBSAgIElKS0xVVicoAAAAAHsAAAB8bGmmaWsAe3xpawAAMQAAMDEzOTAAICIAAAAAAAAAAAAAAAB7AKSlXwCTgAB7AH5fAHsAAAAAAAAAAAAAAC4AAAAAAAAAAAAAAAAAfmmRkgAAAAAAfmxsbGlfAAAAAAAAAAAAAABeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaiMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPO/4AAAAAAAAAAAAPO/0uAAAAAAAAAAAAAAAAAAAAAA87/S4AAAAPMAAAAAAAAAAAAAAAAAAAAAuszNu7rMzQAAAAAAAAAAAAAAAAC6zM0AvM+9AAAAAAAAAAAAAAAAuT8/0D8/vtC8z70AAAAAAAAAALu5P77QvG9vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vbw=="},{"a":18424,"b":"hodJfn8pM0k="},{"a":19008,"b":"AAAAAAAAAAAAKIAArrAAvfAAesAAaQAAFAAABAAABAAABAAABAAABAAABAAABAAABAAABAAABAAABAAABAAA"},{"a":19392,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYgAAaQAAVAAAQAAASgAARQAAQAAA"},{"a":19648,"b":"AAAAAAAAmgAgmqCglqqQkqqAmqpAmmkAlRQAkAAAkAAAkoqAkYmAkoiAkYiAkoqAkUVAkAAAkAAAkAAAkAAA"},{"a":21056,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAKAAApgAAmgACpoAKaoAKaaAJqagppWgZpmgZppgqZqgmaqUKqpUGqlABVUA"},{"a":24448,"b":"aqqqa/6/aq66aq66a/6/a6qqa6qqa/6/aqqqQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAA"},{"a":24512,"b":"qqqQq/6Qq66Qq66Q666Q666Q666Q6/6QqqqQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQAAAQ"},{"a":24960,"b":"AAAVAAEwAAR1ADzDADzDADzVAHzpAAflAFPqAVfuAVTqAfTtAVT/AVfqAVX/AVRpAVRJAVRCAVRVAFAAAAAA"},{"a":25024,"b":"VAAADEAAXRAAwzwAwzwAVzwAaz0AW9AAq8UAu9VAqxVAex9A/xVAq9VA/1VAaRVAYRVAgRVAVRVAAAUAAAAA"},{"a":26624,"b":"AAAAAAAAAAAQOGzu/u7uAA=="},{"a":26648,"b":"PHbg4OB2PAD47Obm5uz4AP7g4Pzg4P4A/uDg/ODg4AA8duDu5nY8AA=="},{"a":26696,"b":"/jg4ODg4/gA="},{"a":26720,"b":"4ODg4ODg/gDu/v7WxsbGAA=="},{"a":26744,"b":"fO7u7u7ufAA="},{"a":26768,"b":"/O7u+Pzu7gA8ZvB8PsZ8AP44ODg4ODgA"},{"a":26880,"b":"AAAAAAAAAAA="},{"a":26896,"b":"AAAAj4mJie+UlPSUlAAAAA=="},{"a":26936,"b":"AAAAS1JjUkoAAADSUt4SEg=="},{"a":26992,"b":"AAAAAAD83Nw="},{"a":27008,"b":"fO7u7u7ufAA4eDg4ODh8AA=="},{"a":27032,"b":"fgw4PA7GfAA="},{"a":27080,"b":"fO7ufg7OfAA="},{"a":27120,"b":"qqqqqqqqqqr//////////wBA1P3//dRAqmrW/f/91mo="},{"a":27192,"b":"P/39/f39fxX0/f39/f30UA8/Hw8PDz8V0NDQ0NDQ9FQ/9VMPP/3/VfT9/fTQQP1V/1UPBwH0fxX99dD0/X30UA=="},{"a":27304,"b":"//VUAw8PDwX9ff311FBAQA=="},{"a":27352,"b":"AAAAQNBAAAAAAEBAUFQQAJqampqampqq3Nzs7OzsZGQ09PTQ0EBAAA=="},{"a":27400,"b":"qKioaNhoqKg="},{"a":27416,"b":"ABUfHx8fHxU="},{"a":27448,"b":"AABQQFAQUAA="},{"a":27464,"b":"AAAA//9VVQAgIBBUZFRUEAAAANDQ9PR0AAAAAP//VVU="},{"a":27512,"b":"VA=="},{"a":27528,"b":"AABQEFBAUAAAAFAQUBBQAKqVn5+fn5+VqKhoaGhoaKg="},{"a":27568,"b":"EBAQEBAQEAA="},{"a":27608,"b":"NDQ0NDQ0NDQAAAAPDz09NA=="},{"a":27632,"b":"MDw8Hx8FBQANDQ0NDQ0NDQAgKKppJBAA"},{"a":27784,"b":"Dz311FBAAABQQAAAAAAAAAAAAKpVAAAA"},{"a":27936,"b":"AAAAAAAAAAMAAAADDz311EBAQH9/VVVA"},{"a":28104,"b":"AwMDDw8///8AAAADAz///wAAAAAAADz/wPC87+/rvv8AAAAAAMC8///++///////AAA8/64qAAA="},{"a":28256,"b":"DD/7+vv7/v4AwIDwsPzr/w=="},{"a":28280,"b":"AAAAwPC/7/uvq76/r+/7+w=="},{"a":28304,"b":"AAAw/PuqIAA="},{"a":28416,"b":"AAAAwPOigAA="},{"a":28568,"b":"AAAAA86KAgA="},{"a":29697,"b":"/////////w=="},{"a":29705,"b":"/////////w=="},{"a":29713,"b":"/////////w=="},{"a":29721,"b":"/////////w=="},{"a":29729,"b":"/////////w=="},{"a":29737,"b":"/////////w=="},{"a":29745,"b":"/////////w=="},{"a":29753,"b":"/////////w=="},{"a":29761,"b":"P////////w=="},{"a":29769,"b":"/8///////w=="},{"a":29777,"b":"Kv8/8/z//w=="},{"a":29785,"b":"qsr///8/zw=="},{"a":29793,"b":"j6rK/////w=="},{"a":29801,"b":"/6qqKsr8/w=="},{"a":29809,"b":"zz+qqqqqyg=="},{"a":29817,"b":"//8/qqqqqg=="},{"a":29825,"b":"/z///6Oqqg=="},{"a":29833,"b":"///P//8/ow=="},{"a":29841,"b":"////z////w=="},{"a":29849,"b":"/////z/8/w=="},{"a":29857,"b":"////////8w=="},{"a":29865,"b":"/////////w=="},{"a":29873,"b":"/////////w=="},{"a":29881,"b":"/////////w=="},{"a":29889,"b":"/////////w=="},{"a":29897,"b":"/////////w=="},{"a":29905,"b":"/////////w=="},{"a":29913,"b":"/////////w=="},{"a":29921,"b":"/////////w=="},{"a":29929,"b":"/////////w=="},{"a":29937,"b":"/////////w=="},{"a":29945,"b":"/////////w=="},{"a":29953,"b":"/////////w=="},{"a":29961,"b":"/////////w=="},{"a":29969,"b":"/////////w=="},{"a":29977,"b":"/////////w=="},{"a":29985,"b":"/////////w=="},{"a":29993,"b":"/////////w=="},{"a":30001,"b":"/////////w=="},{"a":30009,"b":"///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////D8PDw8MPDw//////////////////////C/Pz//////6oqKgrCCsLwqqqqqqqqqqqqqqqqqqqqqg+gqKqqqqqq//8/g6Cgqqr///////8Pgw/8/////////z/D/P////////8/w/D//////////w/w///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wwMADA8MPAz//////////////////////////////////////8PD/8PDw8PyqqgoqKioqCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqCoqqqqqqqq/z8DA4CgoKr//////z8/A/////////////////////8Pw/z/////////DwPA/P////////8PA/D/////////P//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////88PD88MDAAw8/Pw8////////////////////////////////////////////////////w8PDw8PDA8CoqKioqKqoqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgMDgKCgqKiq////Pz8PDwP////////////////////////////////8/////////w8DwPz/////////DwPA8P////////8/A/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////zw///88MDAAw/AAAMPPz///////////////////////////////////////////////////////////////////8DAwAAAwAAAqioqqqoqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqAgICgoKiqqv8/Pw8PAwAA/////////////////////////////////////////////////////8Dw/P///////w8DAMD8////////PwMAwP////////8//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////P///PDwwAADwAADDw8///8////////////////////////////////////////////////////////////////////////////8/PD8/PDwAAICCgICCgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqAICAgKioqKr/Pz8/AwMDAP////////////////////////////////////////////////////////////////D8////////DwMAwPz///////8/AwDA8P///////z8P///////////////////////////////////////////////////////////////////////////////88MAAAPDAAAADDz8/Dw8///////////////////////////////////////////////////////////////////////////////////////////z/8MDAwAAAAAAKCgoKKiqqKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgAAgICAoKCo/z8PDw8DAwD///////////////////////////////////////////////////////////////////////////z/////////AwDA8Pz/////Pw8DAADA/P//////Pw8A///////////////////////////////8/////PDAAAD8wAAAAw8//wAPP/////////////////////////////////////////////////////////////////////////////////////////////////////////z8/PDw8MAAAAAAAgICCiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqoAAACAgICgoD8/Pw8PDwMD////////////////////////////////////////////////////////////////////////////////////////////////AMDw/P////8/DwMAAMDw/P///z8/DwMA8MAA//////8DDz////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////z8/PDAAAAAAAAAAgoqKiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqCoqKiqqqqqAwAAAAAAAID/////Pz8/D/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8="},{"a":32767,"b":"5g=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":53,"colour_cells_changed_during_frame":6}};
+
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined') { for (const id of ['bb-frame']) $(id).textContent = 'This widget runs on the site\'s shared scripts; it works in the built site.'; return; }
+  C64.drawFrame($('bb-frame'), BB_FRAME, 2);
+  C64.load('listing.json').then((L) => {
+    const R = L.ram;
+    const PAL = ['#000000','#ffffff','#813338','#75cec8','#8e3c97','#56ac4d','#2e2c9b','#edf171','#8e5029','#553800','#c46c71','#4a4a4a','#7b7b7b','#a9ff9f','#706deb','#b2b2b2'];
+    function sprite(ctx, n, x, y, s, col, ex, ey) { C64.drawSpriteMC(ctx, R.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63), x, y, s, PAL[col], PAL[0], PAL[1], ex || 1, ey || 1); }
+    // 05 bends and steering: race_start, then the game's bend, steering and road routines, one step a pass
+    { const cv = $('bb-road'), ctx = cv.getContext('2d'), note = $('bb-road-note');
+      const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      const scr = b64(BB_FRAME.ram.find((r) => r.a === 0x4400).b), colr = b64(BB_FRAME.colour);
+      const io = { read(a) { if (a === 0xD000) return BB_FRAME.vic[0]; if (a === 0xD002) return BB_FRAME.vic[2]; throw new Error('read $' + a.toString(16)); },
+                   write(a) { throw new Error('write $' + a.toString(16)); } };
+      let start = null;
+      if (typeof C64Cpu === 'undefined') note.textContent = 'This widget needs the site\'s shared scripts.';
+      else try { const m = R.slice(); m[0x033A] = 0; const c = new C64Cpu.CPU(m, { port: 0x35, io }); c.call(0x2700, {}, { hooks: { 0x2861: () => true }, maxSteps: 2e6 }); start = c.m.slice(); }
+      catch (e) { note.textContent = 'The game\'s set-up did not run here: ' + e.message; }
+      const c1 = R[0xF01E], c2 = R[0xF023], bands = Array.from(R.subarray(0xECC9, 0xECC9 + 13));
+      const img = ctx.createImageData(320, 72), rgb = PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)));
+      function draw() {
+        if (!start) return;
+        const bend = +$('bb-road-bend').value, steer = +$('bb-road-steer').value;
+        const m = start.slice(), cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+        for (let i = 0; i < Math.abs(bend); i++) { cpu.call(bend > 0 ? 0x9288 : 0x92B7, {}); cpu.call(0x3508, {}); cpu.call(0x289C, {}); }
+        let stopped = 0;
+        for (let i = 0; i < Math.abs(steer); i++) { cpu.call(steer > 0 ? 0x3808 : 0x36F4, {}); if (m[0x0335]) stopped++; cpu.call(0x289C, {}); }
+        for (let row = 0; row < 72; row++) {
+          const line = 179 + row, crow = 16 + (row >> 3); let k = 0; while (k < 12 && bands[k + 1] <= line) k++;
+          const kerb = line < bands[0] ? c1 : (k % 2 ? c1 : c2);
+          for (let cx = 0; cx < 40; cx++) {
+            const b = m[0x6000 + crow * 320 + cx * 8 + (row & 7)], sc = scr[crow * 40 + cx], cr = colr[crow * 40 + cx] & 15;
+            for (let px = 0; px < 4; px++) { const v = (b >> (6 - 2 * px)) & 3, col = rgb[[kerb, sc >> 4, sc & 15, cr][v]];
+              for (let d = 0; d < 2; d++) { const o = (row * 320 + cx * 8 + px * 2 + d) * 4; img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255; } }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const off = (r) => { const v = m[0x0490 + r]; return v > 127 ? v - 256 : v; };
+        note.textContent = 'Bend offsets: far row ' + off(0) + ', middle row ' + off(36) + ', bottom row ' + off(71) + ' pairs of pixels. Heading ' + m[0x02B4] + ' (128 straight on).' + (stopped ? ' The near edge reached the buggy, so ' + stopped + ' of the steering steps did nothing.' : '');
+      }
+      $('bb-road-bend').addEventListener('input', draw); $('bb-road-steer').addEventListener('input', draw); draw(); }
+    // 04 the kerbs: green grass, grey road, and kerbs in the band colour of each raster line
+    { const cv = $('bb-bands'), ctx = cv.getContext('2d'); const c1 = R[0xF01E], c2 = R[0xF023], grass = R[0xF019]; let acc = 32, step = 0, pair = [c1, c2];
+      function draw() { const sp = +$('bb-band-speed').value; acc -= sp; while (acc < 0) { acc += 32; step = (step + 1) % 5; if (step === 0) pair.reverse(); }
+        const lines = Array.from(R.subarray(0xECC9 + 13 * step, 0xECC9 + 13 * step + 13));
+        ctx.fillStyle = PAL[grass]; ctx.fillRect(0, 0, 320, 80);
+        for (let y = 0; y < 80; y++) { const line = 0xB2 + y / 1.5; let i = 0; while (i < 12 && lines[i + 1] <= line) i++;
+          const col = line < lines[0] ? pair[0] : (i % 2 ? pair[0] : pair[1]); const f = (y + 1) / 80, half = 20 + 130 * f, k = 4 + 14 * f;
+          ctx.fillStyle = PAL[col]; ctx.fillRect(160 - half - k, y, k, 1); ctx.fillRect(160 + half, y, k, 1);
+          ctx.fillStyle = PAL[12]; ctx.fillRect(160 - half, y, 2 * half, 1); }
+        $('bb-band-note').textContent = 'Set ' + (step + 1) + ' of 5: the stripes start on lines ' + lines.join(', ') + '.';
+        requestAnimationFrame(draw); }
+      draw(); }
+    // 05 objects: each kind's rule as its update routine applies it
+    { const T = [0x10,0x20,0x30,0x40,0x50,0x60,0x70];
+      const kinds = [
+        { name: 'Small tree (type 1, update_left_object)', base: 0x27, col: 6, at: T, back4: true, ex: 1, eyFrom: 0x40 },
+        { name: 'Boulder (type $0A, update_object_grow)', base: 0x47, col: 12, at: T, back4: true, ex: 2, eyFrom: 0x40 },
+        { name: 'Flag (type 2, update_flag)', base: 0x2F, col: 6, at: T, back4: false, ex: 1, eyFrom: 0x60 },
+        { name: 'Brick wall (type $0C, update_obstacle)', base: 0x53, col: 10, at: [0x10,0x28,0x40,0x58,0x70], back4: false, ex: 1, eyFrom: 0x100 },
+        { name: 'Football (type $12, update_ball)', base: 0x66, col: 7, at: [0x20,0x40,0x50], back4: false, ex: 1, eyFrom: 0x100 } ];
+      const sel = $('bb-obj-kind'); kinds.forEach((k, i) => sel.add(new Option(k.name, i)));
+      const cv = $('bb-obj'), ctx = cv.getContext('2d');
+      function draw() { const k = kinds[+sel.value], p = +$('bb-obj-prog').value; let n = k.base;
+        for (const t of k.at) if (p >= t) n++;
+        if (k.back4 && p >= 0x40) n -= 4;
+        const ey = p >= k.eyFrom ? 2 : 1, ex = ey === 2 ? k.ex : 1, y = R[0x913C + p];
+        ctx.fillStyle = PAL[5]; ctx.fillRect(0, 0, 352, 160); ctx.fillStyle = PAL[12];
+        ctx.beginPath(); ctx.moveTo(150, 0); ctx.lineTo(202, 0); ctx.lineTo(352, 160); ctx.lineTo(0, 160); ctx.fill();
+        sprite(ctx, n, 176 - 12 * ex, Math.min(160 - 21 * ey, (y - 0xA4) * 1.6 + 8 - 21 * ey), 1, k.col, ex, ey);
+        $('bb-obj-note').textContent = 'Step ' + p + ' of 118: raster line ' + y + ', shape ' + n + (ey === 2 ? (ex === 2 ? ', stretched both ways' : ', stretched upwards') : '') + '.'; }
+      sel.onchange = draw; $('bb-obj-prog').oninput = draw; draw(); }
+    // 06 clock
+    { const names = ['Offroad', 'North', 'East', 'West', 'South']; let h = '<tr><th>Course</th>' + [1,2,3,4,5].map((l) => '<th>Leg ' + l + '</th>').join('') + '</tr>';
+      names.forEach((n, c) => { h += '<tr><td>' + n + '</td>'; for (let l = 0; l < 5; l++) { const f = R[0xECB0 + R[0x26E7 + c] + l]; h += '<td><span class="bb-bar" style="width:' + (f - 30) * 3 + 'px"></span> ' + f + '</td>'; } h += '</tr>'; });
+      $('bb-clock').innerHTML = h; }
+    // 07 gears: LO, HI, and LO to 90 then HI
+    { const cv = $('bb-gears'), ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 220);
+      function every(hi, s) { if (!hi) return s < 0x50 ? 1 : s < 0x6E ? 2 : s < 0xA6 ? 4 : 0; return s >= 0xDE ? 4 : s >= 0xB4 ? 2 : s < 0x5A ? 4 : 1; }
+      const X = (f) => 30 + f * 0.95, Y = (s) => 200 - s * 0.8;
+      ctx.strokeStyle = '#e3e4e8'; ctx.fillStyle = '#80838a'; ctx.font = '12px Lato, sans-serif';
+      for (let sec = 0; sec <= 12; sec += 2) { ctx.beginPath(); ctx.moveTo(X(sec * 50), 20); ctx.lineTo(X(sec * 50), 200); ctx.stroke(); ctx.fillText(sec + ' s', X(sec * 50) - 6, 214); }
+      for (let kmh = 50; kmh <= 200; kmh += 50) ctx.fillText(kmh, 2, Y(kmh) + 4);
+      [[(s) => 0, '#c25a00', 'LO'], [(s) => 1, '#1f5fa8', 'HI'], [(s) => s >= 90 ? 1 : 0, '#2e8b57', 'LO to 90, then HI']].forEach(([gear, col, lab], k) => { let s = 0, f = 0; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+        while (f < 600) { const e = every(gear(s), s); if (!e || s >= 0xE2) break; f += e; s++; ctx.lineTo(X(f), Y(s)); }
+        ctx.stroke(); ctx.fillStyle = col; ctx.font = '13px Lato, sans-serif'; ctx.fillText(lab + ': ' + s + ' km/h at ' + (f / 50).toFixed(1) + ' s', 440, 150 + 18 * k); }); }
+    // 08 points: the gates' banners are two sprites side by side ($2108-$2133)
+    { const rows = [['500 gate', [0x77, 0x78], 2, '500 (50 tens)'], ['250 gate', [0x7E, 0x7F], 6, '250 (25 tens)'], ['100 gate', [0xC5, 0x78], 7, '100 (10 tens)'], ['TIME gate', [0x0E, 0x0F], 7, 'no points: two more units of TIME at the next checkpoint'], ['A flag', [0x36], 4, '30'], ['Five flags in order', [0x36], 2, '2,000 more'], ['The football, kicked', [0x69], 7, '2,000'], ['Driving', [], 0, '10 each time the kerb stripes swap colour, every fifth step of the ground'], ['A jump, or riding on two wheels', [], 0, 'nothing: no code adds points for them']];
+      let h = '<tr><th></th><th>Thing</th><th>Points</th></tr>'; rows.forEach((r, i) => { h += '<tr><td>' + (r[1].length ? '<canvas id="bb-pt' + i + '" width="96" height="42"></canvas>' : '') + '</td><td>' + r[0] + '</td><td>' + r[3] + '</td></tr>'; });
+      $('bb-points').innerHTML = h; rows.forEach((r, i) => r[1].forEach((n, k) => sprite($('bb-pt' + i).getContext('2d'), n, 48 * k, 0, 2, r[2]))); }
+  });
+})();
+</script>

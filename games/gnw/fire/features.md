@@ -71,6 +71,30 @@ Sources read on 25 November 2026, for the page's history and photographs:
   outputs; the five without one are 0.0.1, 0.2.0, 0.3.0, 0.3.1 and
   3.0.0 (lcd_18 bit 0, lcd_08 bits 2 and 3, lcd_18 bit 3, lcd_03 bit 0).
 
+Sources read on 19 December 2026, for the Overview (index.html):
+
+- Iwata Asks: Game & Watch, parts 1 to 3, on iwataasks.nintendo.com
+  (`.../game-and-watch-ball-reward/0/0/` to `/0/2/`): Izushi on making
+  the game's judgment "a little loose" where players think they caught
+  it; Kano and Izushi on the calculator chip and the 72 segments;
+  Yamamoto and Izushi's start with Fire and its soldered prototype.
+- MAME's `hh_sm510.cpp` (master on GitHub): RC-04 sold in the USA by
+  Mego as Fireman Fireman in its Time-Out series; FR-27 "a complete
+  rewrite", the last Game & Watch on the SM5A; Kosmicheskiy most (1989)
+  on the same ROM (im-09.bin, CRC f4c53ef0) and a Soviet SM5A copy,
+  KB1013VK1-2; copyright hap and Henrik Algestam, thanks to Sean
+  Riddle, Igor, Lee Robson and Milan Galcik.
+- The Video Game History Foundation Library, resource 231: Mego
+  licensed the Game & Watch as Time-Out; a Toss-Up advert of 25 June
+  1980.
+- Nintendo's Japanese "HISTORY" page for Game & Watch: Super Mario
+  Bros.: the Gold series' colour backgrounds and alarm; the Wide
+  Screen's 1.7-times screen and buttons on the right.
+- Nintendo Power 95, April 1997, Game & Watch Gallery feature
+  (archive.org `nintendo-power-issue-095-april-1997`, leaf n85).
+- Smash Bros. DOJO!!, "Flat Zone 2", 11 March 2008.
+- Itizso's RetroFab simulation on itch.io, version 0.9.10.
+
 ## Features
 
 | Feature | Status | Where |

@@ -356,7 +356,7 @@ interrupt handler) as the control in every count.
 ## The pages' ports
 
 Each runs the game's own routine in `kit/cpu/cpu6502.js` on the bytes of
-`listing.json` beside the port taken from `index.html`, and run in the
+`listing.json` beside the port taken from `how-it-works.html`, and run in the
 kit's tests.
 
 - **The sound driver** (`test_sound.js`): the title tune through two
@@ -380,7 +380,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The face is drawn by a port of `animate_face` (`$6AAD`), run beside the game's own routine on the kit's 6502 simulator for 2,048 calls, every frame number eight times with random noise and points; the three shapes matched after every call.
 - In the emulator, on level 0, the antennae changed only on frame 2 of every 8 and the eyes only on frames 2, 8, 10 and 16 of every 128.
 
-### index.html
+### how-it-works.html
 
 - The port was run against the driver in a 6502 simulator on the game's bytes: 38,796 calls of the driver, tune and effects together, gave the same 300,119 register writes in the same order.
 - Drawn by the site's renderer from one frame of level 0 recorded in the emulator: memory as the frame began and every write to the video chip during it.

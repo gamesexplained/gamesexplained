@@ -99,7 +99,7 @@ The question mattered because the wiki says this release carries
 "additional bugfixes" as well as trainers, so anything described from this
 image might not be how the game shipped. Remember answered it themselves,
 in the scroll text of their own intro, still sitting unread at
-`$0E80`–`$123F` and signed "Back Alien/Remember in October 1997":
+`$0E80`–`$123F` and signed "Jack Alien/Remember in October 1997":
 
 > first the game fucked up sometimes, I just changed something in the IRQ
 

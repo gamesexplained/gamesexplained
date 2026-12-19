@@ -181,3 +181,8 @@ from reading the code in the snapshot named in `orientation.md`.
   17 November 2026.
 - The run speed and the status bar's RUN SPEED, JUMPMEN = 05 at the
   start: seen on the status bar.
+- The ending, on the page machine (17 December 2026): the cold start
+  with IOINIT and the character ROM copy skipped (`$8159`, `$81CA`), sent
+  from the title to `ending` (`$9CF9`), ran 772 frames to the next turn
+  at `$9D20`, through `ending_screen` (`$BF00`), the tune (`$BF6A`) and
+  the colours' last 128 frames (`$BF73`).

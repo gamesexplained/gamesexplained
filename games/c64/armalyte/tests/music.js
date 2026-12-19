@@ -1,5 +1,5 @@
 // Checks the How it works page's port of the music driver (between the music-driver markers in
-// index.html) against the driver itself ($C000-$C4B1) run in the kit's 6502 simulator on the bytes
+// how-it-works.html) against the driver itself ($C000-$C4B1) run in the kit's 6502 simulator on the bytes
 // of the engine's committed listing. For each of the four tunes, started as music_init ($C000)
 // starts it and played by music_play ($C059) once a frame, as the game's interrupts call it: every
 // SID write of every frame, in order, the registers after it, and the driver's variables
@@ -13,7 +13,7 @@ const { CPU } = require(path.join(__dirname, '../../../../kit/cpu/cpu6502'));
 const L = require(path.join(__dirname, '../parts/engine/listing.json')).records;
 const N = +process.argv[2] || 30000;
 const src = process.argv[3] ? fs.readFileSync(process.argv[3], 'utf8')
-  : fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('// <music-driver>')[1].split('// </music-driver>')[0];
+  : fs.readFileSync(path.join(__dirname, '../how-it-works.html'), 'utf8').split('// <music-driver>')[1].split('// </music-driver>')[0];
 const createDriver = new Function(src + '\nreturn createDriver;')();
 const image = new Uint8Array(65536);
 for (const r of L) if (r.b) image.set(r.b, r.a);

@@ -1,0 +1,153 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy Boy: music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bb-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.bb-tbl{border-collapse:collapse;font-size:14px;width:100%}
+.bb-tbl th,.bb-tbl td{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:middle}
+.bb-bar{display:inline-block;height:10px;background:var(--accent);border-radius:2px;vertical-align:middle}
+canvas{image-rendering:pixelated;max-width:100%}
+.bb-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bb-shots img{width:100%;image-rendering:pixelated;border-radius:4px}@media(max-width:600px){.bb-shots{grid-template-columns:1fr 1fr}}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Elite Systems</p>
+  <h1>Buggy Boy: music</h1>
+  <p class="sub">Every tune and effect in the game, played by the game's own sound driver on the site's model of the 6502 and the SID.</p>
+</header>
+<main class="wrap">
+
+<section id="music">
+  <p class="fig">01 · The tunes</p>
+  <h2 class="t">Music: ten short tunes, one for each event</h2>
+  <p class="lede">The game has no title music. Its ten tunes are fanfares for things that happen: a flag, a gate, a checkpoint, the start lights, a new high score.</p>
+  <div class="plate"><div id="bb-tunes"></div><p class="cap">The game's own music driver (<code>update_tune</code>, <code>start_tune</code>), run on the site's model of the 6502 over the listing's bytes at <code>$C800</code>-<code>$CFEB</code>, played through its model of the SID. Each button calls <code>play_tune</code> as the game does and then <code>update_tune</code> once a frame. The engine's drone, which shares voices 2 and 3, is left out.</p></div>
+  <p>A tune is three lists of notes, one per voice, at <code>tune_voice_pointers</code>; each note is a pitch, an index into <code>note_frequencies</code>, and a length in frames, and <code>$FF</code> repeats a section. Tunes 3, 6, 7 and 8 play on voice 1 alone (<code>tune_leaves_engine</code>), so the engine keeps running under a flag or a gate. The others take all three voices and silence the engine while they play.</p>
+</section>
+
+<section id="sound">
+  <p class="fig">02 · The effects</p>
+  <h2 class="t">Sound: five effects on voice 1, and an engine that follows the speedometer</h2>
+  <div class="plate"><div id="bb-sfx"></div><p class="cap">The game's effect routines, started by <code>play_effect</code> and run once a frame by <code>update_effect</code>, on the same model. The rise, the fall and the landing never end by themselves: the landing's note is over in six frames but its routine stays current, and in the game the next effect takes over, so here each stops after a second.</p></div>
+  <p>The engine is two sawtooth voices, the second an octave above the first. <code>update_engine_sound</code> sets their pitch every frame from the speed on the speedometer, <code>$0337</code>: its high four bits become the frequency's high byte and its low four bits, times 16, the low byte. In HI gear it halves the speed first, so the engine note drops when the player changes up.</p>
+</section>
+
+</main>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script>
+/* bb-music */
+// createDriver for C64Sid: Buggy Boy's own music and effect driver, run on the kit's 6502 (C64Cpu) over the
+// listing's bytes in BB_DRIVER_RANGES. A tune button calls sound_reset ($C800) and play_tune ($C803) with
+// the tune's number, then update_tune ($C812) once a frame, as the race's top interrupt does; it plays
+// while current_tune ($02CF) is not 0. An effect button calls play_effect ($C806), then update_effect
+// ($C809) once a frame while current_effect ($CB62) is not 0; the rise and the fall (1, 2) never end on
+// their own, and nor does the landing (3), so the page stops them after 50 frames.
+const BB_DRIVER_RANGES = [[0xC800, 0xCFEB]];
+const BB_TUNES = [
+  { name: 'Tune 1: a checkpoint passed', tune: 1 },
+  { name: 'Tune 2: the flags change colour', tune: 2 },
+  { name: 'Tune 3: five flags in order', tune: 3 },
+  { name: 'Tune 4: before the race', tune: 4 },
+  { name: 'Tune 5: a new high score, played until the name is entered', tune: 5, loops: true },
+  { name: 'Tune 6: a flag', tune: 6 },
+  { name: 'Tune 7: a gate', tune: 7 },
+  { name: 'Tune 8: a TIME gate', tune: 8 },
+  { name: 'Tune 9: one step of the bonus count', tune: 9 },
+  { name: 'Tune 10: the start lights', tune: 10 },
+];
+const BB_SFX = [
+  { name: 'Effect 1: the jump', sfx: 1 },
+  { name: 'Effect 2: a falling sweep', sfx: 2 },
+  { name: 'Effect 3: a landing', sfx: 3 },
+  { name: 'Effect 4: a splash', sfx: 4 },
+  { name: 'Effect 5: the football kicked', sfx: 5 },
+];
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) base.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let m, cpu, writes = [], times = [], start = 0, stopped = false, fx = 0, frames = 0;
+  const io = {
+    read(ad) { throw new Error('read $' + ad.toString(16)); },
+    write(ad, val) {
+      if (ad >= 0xD419 && ad < 0xD420) return;   // silence_all clears 29 registers: the last four are the SID's read-only ones
+      if (ad >= 0xD400 && ad < 0xD419) { const r = ad - 0xD400; sid[r] = val; writes.push(r, val); times.push(cpu.cycles - start); return; }
+      throw new Error('write $' + ad.toString(16));
+    },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    get times() { return times; },
+    init(t) {
+      const c = D.list[t];
+      m = base.slice(); cpu = new C64Cpu.CPU(m, { port: 0x35, io });
+      sid.fill(0); writes = []; times = []; stopped = false; fx = c.sfx || 0; frames = 0; start = cpu.cycles;
+      cpu.call(0xC800, {}, { maxSteps: 1000 });                 // sound_reset
+      if (fx) cpu.call(0xC806, { a: fx }, { maxSteps: 1000 });  // play_effect
+      else cpu.call(0xC803, { a: c.tune }, { maxSteps: 1000 }); // play_tune
+    },
+    stop() {
+      writes = []; times = []; start = cpu.cycles;
+      cpu.call(0xCA22, {}, { maxSteps: 1000 });                 // silence_all
+      stopped = true;
+    },
+    play() {
+      writes = []; times = [];
+      if (stopped) return;
+      start = cpu.cycles;
+      cpu.call(fx ? 0xC809 : 0xC812, {}, { maxSteps: 20000 });
+      frames++;
+      if (fx ? (!m[0xCB62] || (fx <= 3 && frames >= 50)) : !m[0x02CF]) this.stop();
+    },
+    playing() { return !stopped; },
+  };
+}
+// end of bb-music
+(function () {
+  const $ = (id) => document.getElementById(id);
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') { $('bb-tunes').textContent = $('bb-sfx').textContent = 'The players need the site\'s shared scripts; they work in the built site.'; return; }
+  C64.load('listing.json').then((L) => {
+    const mem = BB_DRIVER_RANGES.map(([a, b]) => [a, Array.from(L.ram.subarray(a, b + 1))]);
+    C64Sid.mount($('bb-tunes'), { driver: createDriver, data: { mem, list: BB_TUNES }, tunes: BB_TUNES.map((t) => t.name) });
+    C64Sid.mount($('bb-sfx'), { message: 'Choose an effect to start.', driver: createDriver, data: { mem, list: BB_SFX }, tunes: BB_SFX.map((t) => t.name), rows: [] });
+  });
+})();
+</script>

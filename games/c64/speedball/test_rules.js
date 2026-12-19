@@ -7,7 +7,7 @@
 // rounds of ten or more, falling a template a round with at most one wrap from 1 to 10; sbPairs
 // must find pairs 4-12 and 18-21 never seen to touch, nine of them opponents, and pairs 0-3 also
 // acting on the pairs that read their cell, and the same must hold with the other players placed
-// at random; with the four reads of $F290 pointed at $F29D, every pair must act on itself alone. From index.html's sb-tiles block: sbTileCounts must never choose E (7) or M (9), and J
+// at random; with the four reads of $F290 pointed at $F29D, every pair must act on itself alone. From how-it-works.html's sb-tiles block: sbTileCounts must never choose E (7) or M (9), and J
 // (10) only in a two player game. Then the two tests the pages state without a widget run here:
 // tile_choose ($A994) with random_range (hooked) giving each number it can, and
 // tackle_resolve's slide test ($8EBC and $9051) with random_next ($949E, hooked) giving each byte:
@@ -19,7 +19,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 const { sbKnockout, sbLeagueWeeks, sbPairs } = g.run('discoveries.html', 'sb-rules', 'sbKnockout', 'sbLeagueWeeks', 'sbPairs');
-const { sbTileCounts } = g.run('index.html', 'sb-tiles', 'sbTileCounts');
+const { sbTileCounts } = g.run('how-it-works.html', 'sb-tiles', 'sbTileCounts');
 const L = g.listing(), ram = L.ram, at = (n) => L.sym(n);
 let bad = 0, checks = 0;
 const check = (ok, ...w) => { checks++; if (!ok && bad++ < 20) console.log('DIFFERS', ...w); };

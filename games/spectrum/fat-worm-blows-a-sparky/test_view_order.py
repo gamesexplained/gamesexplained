@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold the view's ported drawing order against the game's own code.
 
-index.html draws the view from the board's bytes with a port of the game's
+how-it-works.html draws the view from the board's bytes with a port of the game's
 display-list order: $AAF3 walks the nine cells round the worm in its own order,
 $B008 puts each record after the last one $B045 says it must be drawn after.
 A port is a claim about the game, so this runs both and compares them:
@@ -10,7 +10,7 @@ A port is a claim about the game, so this runs both and compares them:
              board bytes in the committed listing.json, with the nine cells
              round the worm poked into the window table and the worm's position
              inside its cell poked into $7FF5 and $7FF7
-  the page   the block of index.html that holds the ports, run by node
+  the page   the block of how-it-works.html that holds the ports, run by node
 
 Everything it needs is committed: no game image, no snapshot, no emulator. Run
 it as a script; it exits 1 on the first difference it finds.
@@ -49,7 +49,7 @@ POOL = 240          # records in the random pool: every pair of them is compared
 TYPES = [0x01, 0x06, 0x14, 0x20, 0x31, 0x40, 0x42, 0x52, 0x80, 0x90, 0xC0, 0xC3, 0xD8, 0xE0, 0xE2, 0xE3,
          0xE8, 0xF4, 0xF5, 0xF6, 0xF7]
 
-# The page's side, run by kit/scripts/port_check.py after the FW block of index.html.
+# The page's side, run by kit/scripts/port_check.py after the FW block of how-it-works.html.
 PAGE = r"""
 const ram = game.listing().ram;
 const cells = FW.walkBoard(ram);
@@ -286,7 +286,7 @@ def main():
     lists += [[list(rng.choice(real)) for _ in range(rng.randint(1, 6))] + [fire] * rng.randint(1, 3)
               for _ in range(60)]
 
-    page = port_check.ask(HERE, "index.html", "FW", PAGE,
+    page = port_check.ask(HERE, "how-it-works.html", "FW", PAGE,
                           {"views": asks, "pairs": [list(p) for p in pairs], "insert": lists})
 
     bad = 0

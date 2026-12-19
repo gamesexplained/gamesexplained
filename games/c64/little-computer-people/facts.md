@@ -579,7 +579,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - In the emulator three nonsense sentences after "hello" left three more greetings waiting.
 
-### index.html
+### how-it-works.html
 
 - The three moods, captured in the emulator with the mood byte `$035F` set to 0, 1 and 2.
 - In the emulator, with his mood set to sad, "light a fire" scored 4 and was still waiting 25 seconds later, and "please light a fire" scored 8 and started at once.

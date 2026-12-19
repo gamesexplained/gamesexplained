@@ -154,7 +154,13 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The five deaths occur at polls 8–12 in plus4emu, an emulator, and in a replay of the original code on a second C16 model.
 - The final boundary is also verified in plus4emu by setting the preceding value to `$FF`.
 
-### index.html
+### how-it-works.html
 
 - The held-fire excerpt matches the input checks recorded in plus4emu, the emulator used for the reference screenshots.
 - With the grid off, 0 of 64,000 display pixels differ from the frozen plus4emu reference.
+
+### index.html
+
+- The Overview's table of claims against the code rests on the listing: `keyboard_rows`/`keyboard_masks` ($136D/$1372) select RUN/STOP, COMMODORE, colon, L and SPACE, and no entry selects the 1 key (row $7F, mask 1) that the cassette prints; `tick_bonus` calls `player_death` when the bonus goes below zero; `draw_maze` clears `objects_left` and `draw_maze_packet` increments it at $17E5.
+- Plus/4 World's cheats land on these instructions: $1964 `dec lives_character` in `check_extra_life`; $19F8 `dec lives_character` in `player_death`; $1A4B `dec bombs_left` in `try_lay_bomb`; $197B `dec bonus_segments` in `tick_bonus`; $1A3D, the offset byte of `bcs` at $1A3C in `check_contact_cell`, whose zero offset lands on the `rts` at $1A3E; $17E5 `inc objects_left` in `draw_maze_packet`. $AD is LDA absolute, $A5 LDA zero page and $24 BIT zero page.
+- Every score and quotation on the Overview was read off the scanned page: Commodore User 27 leaf n14 (printed page 15), Aktueller Software Markt 5/86 leaf n38 (page 39), Commodore Computing International April 1985 leaf n21 (page 22), and the Cuthbert Chronicle PDFs on the Color Computer Archive (June 1984 pages 2, 5 and 10; Vol. 1 No. 5 page 21). The Dragon 32 title screen and instructions are the Dragon Archive's images.

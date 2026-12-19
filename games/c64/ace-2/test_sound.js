@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The music player's driver (a2-sound, index.html) against the game's own music driver ($E03F) on
+// The music player's driver (a2-sound, how-it-works.html) against the game's own music driver ($E03F) on
 // the listing's bytes in the kit's 6502: the title tune from the restart the game asks for ($40 in
 // $E574, as $1F8E writes it), every write to the SID in 16,000 calls, one call a frame as the
 // title's interrupt makes them, which is past the tune's first repeat (15,680 calls). The game's
@@ -11,7 +11,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('sid', 'cpu6502');
 const { CPU } = C64Cpu;
-const { createDriver, A2_TUNES } = g.run('index.html', 'a2-sound', 'createDriver', 'A2_TUNES');
+const { createDriver, A2_TUNES } = g.run('how-it-works.html', 'a2-sound', 'createDriver', 'A2_TUNES');
 const L = g.listing();
 const CALLS = 16000;
 const Z = { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 };

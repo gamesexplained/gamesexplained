@@ -1,0 +1,106 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy Boy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.bb-tbl{border-collapse:collapse;font-size:14px}.bb-scroll{overflow-x:auto}.bb-tbl td{white-space:nowrap}
+.bb-tbl th,.bb-tbl td{border-bottom:1px solid var(--line-soft);padding:5px 10px;text-align:left}
+</style>
+
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1987 · Elite Systems</p>
+  <h1>Buggy Boy</h1>
+  <p class="sub">The bonus screen adds a little more than it shows, a key the instructions leave out pauses the game, the last two legs of every course are the middle two again, and a unit of TIME is rarely a second.</p>
+</header>
+<main class="wrap">
+
+<section id="bonus">
+  <p class="fig">01 · The bonus screen</p>
+  <h2 class="t">Secret: the bonus screen adds 510 for every 500 it counts off, and 260 for every unit of time</h2>
+  <div class="plate"><table class="bb-tbl"><tr><th>Bonus</th><th>The screen says</th><th>The score gets</th></tr>
+  <tr><td>First leg</td><td>2,000</td><td>2,040</td></tr><tr><td>Second leg</td><td>3,000</td><td>3,060</td></tr><tr><td>Third leg</td><td>4,000</td><td>4,080</td></tr><tr><td>Fourth leg</td><td>7,000</td><td>7,140</td></tr><tr><td>Finish (GOAL)</td><td>10,000</td><td>10,200</td></tr><tr><td>Each unit of time left</td><td>250</td><td>260</td></tr><tr><td>Each TIME gate</td><td>500</td><td>510</td></tr></table>
+  </div>
+  <p><code>show_bonus_screen</code> adds every bonus in steps. For a leg bonus it takes 500 off the figure on the screen with <code>count_down_digits</code> and calls <code>add_bonus_hundreds</code> with 50; for the time left it takes one unit off and calls it with 25. <code>add_bonus_hundreds</code> adds ten to the score one time more than it is asked to: 51 tens for 50, 26 for 25. So each step of a leg bonus is worth 510 and each unit of time 260. A course finished with 20 units of time left and three TIME gates taken on the last leg earns 33,250 for what the screen shows as 32,500.</p>
+</section>
+
+<section id="pause">
+  <p class="fig">02 · The keyboard</p>
+  <h2 class="t">Secret: RUN/STOP pauses the race, and RETURN gives it up</h2>
+  <p>The race reads the keyboard once a frame, in <code>irq_top_of_frame</code>, with every line of the keyboard selected at once. Any key on the line that holds RETURN gives the game up, as the C64-Wiki says. Any key on the line that holds RUN/STOP pauses it: the speed is kept in <code>speed_before_pause</code>, the music stops, and the clock and the road stand still until the key is let go and pressed again, when the race goes on at the speed it had, with 32 frames before the stick counts again. The same line holds the slash, the comma, N, V, X, the left SHIFT key and cursor down, so any of those pauses too.</p>
+  <p>RESTORE, the key that on most C64 games stops the program, does nothing here: the game points the machine's NMI and reset vectors at a bare return (<code>nmi_ignore</code>), so a press is answered and ignored. <a href="controls.html#keyboard">Controls</a> shows every key the race reads.</p>
+</section>
+
+<section id="legs">
+  <p class="fig">03 · Legs four and five</p>
+  <h2 class="t">Secret: the fourth and fifth legs of every course are the second and third again</h2>
+  <p><code>set_course_streams</code> points the game at a leg's list of objects and its list of bends, from two tables of five entries for each course (<code>object_stream_starts</code>, <code>bend_stream_starts</code>). On every course the fourth entry is the second's and the fifth is the third's, so a player who reaches the fourth leg meets every tree, gate and flag of the second leg again, in the same places, and then those of the third. Offroad's five legs all share one list of bends, since it is one circuit, and its first three legs each have their own list of objects; legs 4 and 5 repeat legs 2 and 3, as on every course. The Levels tab lists each leg.</p>
+</section>
+
+<section id="time">
+  <p class="fig">04 · The clock</p>
+  <h2 class="t">Secret: a unit of TIME is not a second: it lasts from 0.72 to 1.12 seconds, depending on the course and leg</h2>
+  <p><code>count_down_clock</code> takes one from TIME after the number of frames <code>clock_rates</code> gives for the course and leg, and a PAL C64 shows 50 frames a second.</p>
+  <div class="bb-scroll"><table class="bb-tbl"><tr><th>Course</th><th>Leg 1</th><th>Leg 2</th><th>Leg 3</th><th>Leg 4</th><th>Leg 5</th></tr>
+  <tr><td>Offroad</td><td>0.96 s</td><td>0.96 s</td><td>0.96 s</td><td>0.96 s</td><td>0.96 s</td></tr>
+  <tr><td>North</td><td>1.04 s</td><td>0.84 s</td><td>0.88 s</td><td>0.88 s</td><td>0.80 s</td></tr>
+  <tr><td>East</td><td>0.96 s</td><td>0.76 s</td><td>0.76 s</td><td>0.72 s</td><td>0.72 s</td></tr>
+  <tr><td>West</td><td>1.12 s</td><td>1.00 s</td><td>0.96 s</td><td>0.96 s</td><td>0.96 s</td></tr>
+  <tr><td>South</td><td>0.96 s</td><td>0.80 s</td><td>0.80 s</td><td>0.84 s</td><td>0.88 s</td></tr></table></div>
+  <p>The first legs of North and West give a little more than a second for each unit, and every later leg but West's second gives less. East's last two legs are the meanest: each unit there lasts 0.72 of a second, 28 % shorter than a second. The C64-Wiki tells players that a TIME gate adds two seconds. It adds two units, spent on the next leg, so the gate is worth from 1.44 to 2.24 real seconds. The <a href="how-it-works.html#clock">How it works tab</a> shows the frames behind each figure.</p>
+</section>
+
+<section id="unused">
+  <p class="fig">05 · Code the game never runs</p>
+  <h2 class="t">Twelve routines in five groups, and a stray file name, that the game never uses</h2>
+  <p>Some code in memory is never reached. Every call and every table of addresses leads elsewhere, and it never ran in play.</p>
+  <ul>
+  <li><code>restore_kernal_irq</code> puts back the C64's own interrupt routine. The game banks out every ROM and never wants it back, so this looks like a leftover from a loader or from development.</li>
+  <li><code>build_row_bend_unused</code> places the road's left edge on each of its 72 rows another way than <code>compute_road_lines</code> does, by repeated subtraction.</li>
+  <li><code>lower_turn_rate_unused</code>, <code>raise_turn_rate_unused</code> and <code>turn_and_slow_unused</code> would nudge the turn rate, how fast the road swings round while the stick is held over, by one step every eighth call, between 1 and 16. With them the steering would have stiffened or loosened as a race went on. The game instead picks the rate from a table each time the stick turns, by speed and by the stick's direction (<code>steer_from_stick</code>).</li>
+  <li>The hill tidies the screen as it falls, with one routine for each text row it can cover: rows 13 to 15 above the road, and the ground's rows from 16 to 20. Routines for rows 10 to 12 and 21 to 24 sit beside them, but the hill never rises or sinks that far, so they never run.</li>
+  </ul>
+  <p>After the course tables, at <code>leftover_9FF0</code>, are the letters N0:BUGGFSPHASE3 in the C64's own character code. "N0:" begins the 1541 drive's command to format a disk, so the bytes look like a disk command or a file name from the making of the game, carried along when the game was saved.</p>
+</section>
+
+<section id="flags">
+  <p class="fig">06 · The flags</p>
+  <h2 class="t">The order of the flags turns round after every set of five</h2>
+  <p>The panel shows five flags in the order they must be taken (<code>flag_order</code>). A flag taken out of order scores its 30 points but does not count. When all five have been taken in order, <code>show_taken_flags</code> adds 2,000 and <code>rotate_flag_order</code> spends the next 160 frames turning the order round one place every sixth frame, so the panel's flags cycle and stop on a new order. During those 160 frames any order counts. For the first 240 frames of a game, and while the flags change colour on the road, any order counts (<code>flag_order_off</code>).</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

@@ -1077,3 +1077,12 @@ The audit found three things worth telling readers, left as leads in `TODO.md`: 
 The container restarted while the facts check of loads 21 to 31 was running; it had written its entries for loads 21 to 26, and a second checker finished loads 27 to 31 from the same brief.
 
 A new sample after the audit (seed 51128, 100 comments, checker claude-opus-5-5) found eight wrong, all among the written comments: 8 %, Wilson 95 % interval 4.1 % to 15.0 %, against 21 % before the audit. Four shared one detail (the map-row remainders said the full-screen draw reads columns 0 to 19, which holds only when the stage starts), and the others were a pointer's Y position called a frame, a one-byte note over sixteen bytes, a trigger record that denied its own callback writes its count, and a shop message load 30 never shows. They were corrected with the 305 notes that said the same things. The sample is over the mark of three for its size; `kit/CHECKING.md` lets a game reach Silver after a full audit on proven models whatever the sample after it finds, and the game was set to Silver.
+
+## 17 December 2026: the ending on the front page
+
+Aaron asked for every game's intended ending to be shown on its pages when it has a picture of its own. The game ends in load 31, after the Meka Dragon, with a castle picture and a rising saucer, so the front page gained a seventh section, "The ending", that plays it with the game's own code on the site's page machine.
+
+Running the resident listing on the page machine stopped in the first title interrupt on a `BRK`: the listing has no opcode byte at `$3BCC`, `$3C05` or `$3C27`, where `parts/resident/symbols.json` holds one-byte `Undefined` blocks. Putting `$A9` (`LDA #`) back at all three let the title run; the defect is in `TODO.md`. The loader call at `$7AFF` is answered from the load's listing, and the game is sent from its first main-loop pass straight to load 31 through `$0732`, as when the hero leaves load 30.
+
+Pushing up or port 2's fire at the door did nothing. The door is the load's stage object, and `sample_input_ports` reads Space (row 7, bit 4 of `$DC01`, the line port 1's fire button shares) into `$75` at `$3C8F`; with the hero at column 6 of row 10, that line opened it. The hero's sword never landed on the dragon in scripted play, so the widget empties the dragon's strength at the contact test `$9665` twice and says so in its caption. It also gives the hero 100 gold coins, which the ending counts into points at 1,000 a coin, about three frames each; a hero with no gold sees no count.
+

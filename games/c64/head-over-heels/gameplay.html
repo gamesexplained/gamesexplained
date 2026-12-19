@@ -170,7 +170,17 @@ button.hoh-b{font-size:13px;padding:4px 10px}
 <section id="score">
   <p class="fig">10 · The end</p>
   <h2 class="t">Freedom, the score, and the rank</h2>
-  <p>A teleport in the castle leads to the victory room on Freedom (<a href="levels.html#teleports">the last teleport pair</a>). There the controls stop, the fanfare plays, and FREEDOM flashes on the screen for about five seconds before the game ends (<a href="source.html#5B8E"><code>do_victory_room</code></a>). The game-over screen then gives the rooms explored, the planets liberated, the score, and a rank (<a href="source.html#61CE"><code>game_over_screen</code></a>).</p>
+  <p>A teleport in the castle leads to the victory room on Freedom (<a href="levels.html#teleports">the last teleport pair</a>). The room is packed with a crowd drawn with Head's own picture, and the crowns of the planets won stand on a dais. There the controls stop, and FREEDOM flashes in the panel while a count runs down from 64, one step for each pass of the main loop (<a href="source.html#5B8E"><code>do_victory_room</code></a>). Six balls wait out of sight. Each time the count reaches zero, one of them is fired across the room and the count starts again from 96 (<a href="source.html#AFC2"><code>switch_obj_to_fire</code></a>). So the game ends only when the count runs out after the sixth ball, 641 passes after the arrival: about 83 seconds on the page's machine below. The fanfare plays each time the count passes 48, seven times in all. The game-over screen then gives the rooms explored, the planets liberated, the score, and a rank (<a href="source.html#61CE"><code>game_over_screen</code></a>).</p>
+  <div class="plate" id="hoh-end">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">
+      <button type="button" class="hoh-b" id="hoh-end-play" disabled>▶ Reach Freedom</button>
+      <button type="button" class="hoh-b" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" class="hoh-b" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
+    </div>
+    <canvas id="hoh-end-cv" width="320" height="200" style="width:100%;max-width:640px;height:auto;display:block;background:#000" aria-label="The victory room on Freedom, played by the game's own code: a crowd of Heads, five crowns on a dais, FREEDOM flashing in the panel, and a ball fired across the room now and then"></canvas>
+    <p id="hoh-end-stat" style="font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin:10px 0 0">Loading the game's bytes</p>
+    <p class="cap">The game's own code, run here on the bytes on the Source tab. The page skips the joystick menu, the main menu and the crowns screen, starts a new game with all five crowns won (<a href="source.html#70C4"><code>world_mask</code></a> <code>$1F</code>), and sends Head into the victory room the way a teleport does: the room id set to the victory room's, and <a href="source.html#9010"><code>next_room</code></a> set to 7, the teleport's exit code. The room, the count, the balls and the game-over screen are the game's. The page stops five seconds into the game-over screen.</p>
+  </div>
   <p>The score is worked out from scratch at the end (<a href="source.html#8F9A"><code>get_score</code></a>): 16 points for each room seen, 500 for the purse and for the hooter, 636 for each crown, and 501 for reaching Freedom, 1,002 if both characters are there. The rank comes from the thousands. A game that sees 200 rooms, takes the purse and the hooter, wins two crowns, and ends with both characters on Freedom scores 3,200 + 1,000 + 1,272 + 1,002 = 6,474, a MASTER SPY. The most the C64 allows is 3,680 + 1,000 + 3,180 + 1,002 = 8,862, with all five crowns, so EMPEROR.</p>
   <div class="ft-scroll"><table class="ft-table">
     <thead><tr><th>Score</th><th>Rank</th></tr></thead>
@@ -188,3 +198,81 @@ button.hoh-b{font-size:13px;padding:4px 10px}
 </main>
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/crt.js"></script>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script>
+/* hoh-end: the victory room on Freedom, run by the game's own code */
+(() => {
+  const box = document.getElementById('hoh-end'), cv = document.getElementById('hoh-end-cv');
+  const play = document.getElementById('hoh-end-play'), stat = document.getElementById('hoh-end-stat');
+  if (!globalThis.C64Machine || !globalThis.C64Screen) { stat.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  let saved = null, v = null, fired = 0, over = -1;
+
+  // a new game from the hand-over, past the joystick menu ($5B20), the main menu ($5B39) and the
+  // crowns screen ($5B4A), with all five crowns won, and Head sent to the victory room $8D30 as a
+  // teleport sends him (next_room 7), saved as the victory room's first pass begins ($5B94)
+  function toFreedom(ram) {
+    const m = new C64Machine.Machine({ ram, pc: 0x5B07, port: { dir: 0x2F, data: 0x36 }, cia: true });
+    m.cpu.sp = 0xF0; m.ioWrite(0xD011, 0x1B);
+    let entered = false, running = false;
+    m.hooks[0x5B20] = (c) => { c.pc = 0x5B23; return false; };
+    m.hooks[0x5B39] = (c) => { c.pc = 0x5B3E; return false; };
+    m.hooks[0x5B4A] = (c) => { c.pc = 0x5B4D; return false; };
+    m.hooks[0x5B52] = () => {
+      if (!entered) { entered = true; m.ram[0x5B26] = 0x30; m.ram[0x5B27] = 0x8D; m.ram[0x9010] = 7; m.ram[0x70C4] = 0x1F; }
+      return false;
+    };
+    m.hooks[0x5B94] = () => { running = true; return false; };
+    for (let f = 0; f < 1000 && !running; f++) m.runFrames(1);
+    if (!running) throw new Error('the victory room did not start');
+    return m.save();
+  }
+  function machine() {
+    const m = C64Machine.Machine.restore(saved);
+    fired = 0; over = -1;
+    m.hooks[0xAFC8] = () => { fired++; return false; };            // switch_obj_to_fire fires a ball
+    m.hooks[0x5B33] = () => { if (over < 0) over = 0; return false; };   // finish_game
+    return m;
+  }
+  function show(m, n) {
+    let t;
+    if (over >= 0) t = 'The count ran out after the sixth ball: the game-over screen, EMPEROR with all five crowns';
+    else t = 'FREEDOM flashes · count ' + m.ram[0xAF6F] + ' · balls fired ' + fired + ' of 6';
+    if (stat.textContent !== t) stat.textContent = t;
+  }
+  function onFrame(m, n) {
+    show(m, n);
+    if (over === 0) over = n;
+    if (over > 0 && n - over >= 250) { play.textContent = '▶ Play it again'; return true; }
+    return false;
+  }
+  play.addEventListener('click', () => {
+    const m = machine();
+    show(m, 0);
+    v.show(m, { onFrame }); play.textContent = '▶ Start again';
+  });
+
+  function load() {
+    C64.load('listing.json').then((L) => {
+      saved = toFreedom(L.ram.slice());
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      if (globalThis.CRT) CRT.attach(cv, { button: box.querySelector('[data-crt]') });
+      const m = machine();
+      m.runFrames(450);
+      v.show(m, { onFrame: () => true });
+      stat.textContent = 'The first ball is fired, and the count starts again from 96';
+      play.disabled = false;
+    }).catch((e) => { stat.textContent = 'The ending did not load: ' + e.message; });
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px' });
+    io.observe(box);
+  } else load();
+})();
+</script>
+

@@ -4,7 +4,7 @@
 // first time it draws the helicopter, on its pad at world X $1293, level; from there rock ($7803)
 // rocks it on its skids to the tilt asked for, as the game does on the ground, and the helicopter's
 // object (heli_object, $8276) draws its body, main rotor and tail rotor on the page being drawn.
-// index.html loads it after reference/demo.js; test_tilt.js holds its pictures to the ones Apple2TS
+// how-it-works.html loads it after reference/demo.js; test_tilt.js holds its pictures to the ones Apple2TS
 // drew of a helicopter landing with a lean (facts.md, "Live tests").
 //
 //   ChopTilt.start(L)                the attract mode run to its first drawing of the helicopter

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's tune player against the game's code. index.html's cm-music block (createDriver)
+// Hold the page's tune player against the game's code. how-it-works.html's cm-music block (createDriver)
 // runs Castle Master's sound driver on the kit's 6502, handed in as sid.js hands it, over the bytes
 // the page gives it. The same calls on the simulator itself over the listing's bytes must write the
 // same values to the same SID registers, in the same order, frame by frame, with the SID's data
@@ -16,7 +16,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'index.html';
+const g = game(__dirname), page = process.argv[2] ? path.resolve(process.argv[2]) : 'how-it-works.html';
 const { createDriver } = g.run(page, 'cm-music', 'createDriver');
 g.lib('sid');
 const L = g.listing();

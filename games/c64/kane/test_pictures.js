@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Hold the page's pictures and riding courses against the game's own code. The kane-gfx block of
-// index.html (KANE) unpacks each of the four pictures as show_picture ($0C1B) does and builds both
+// how-it-works.html (KANE) unpacks each of the four pictures as show_picture ($0C1B) does and builds both
 // riding courses as build_ride_screen ($2D08) does. The test runs those routines on the kit's
 // simulator over the listing's bytes, with the video chip and colour RAM answered by a plain
 // register file, and compares what they leave:
@@ -16,7 +16,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('kane-gfx');
 const { KANE, KANE_PICTURES } = g.run(page, 'kane-gfx', 'KANE', 'KANE_PICTURES');
 const L = g.listing();

@@ -444,9 +444,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Every picture on this page is drawn by that library, from the listing, on the kit's 6502.
 - The demonstration flight is the game's own code run from `start` on the kit's 6502 (`reference/demo.js`), to its 268th frame.
 
-### index.html
+### how-it-works.html
 
-- Apple2TS 3.7.0 as an Apple II Plus, from the original disk (`reference/`).
 - The game's code runs from `start` (`$0800`) on the kit's 6502 over the listing's bytes, and stops at each call of `gfx_show_page` (`$12E3`); the page it is about to show is drawn by the site's Apple II library (`reference/demo.js`).
 - At frames 1, 2, 40, 200, 400 and 800, both pages hold the same 16,384 bytes as in Apple2TS at the same call, run from the loader's hand-over (`test_demo.js`).
 - Each button runs the code that makes that effect in the game, from the listing, on the kit's 6502, and plays the clicks it makes through the site's model of the speaker (`site/lib/apple2-speaker.js`); the drawing shows each note's pitch and, along the foot, every click.
@@ -454,3 +453,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Every picture here is drawn by the game's own routines from the listing, on the kit's 6502 (`reference/tilt.js`).
 - Eighteen frames of helicopters landing with a lean in Apple2TS, facing either way, hold the same bytes as these routines draw from the same state (`test_tilt.js`); there, a helicopter that landed at a tilt of 4 was level two frames later.
 - In Apple2TS the most of each kind seen at each level matched the table (`facts.md`, "Live tests").
+
+### index.html
+
+- Apple2TS 3.7.0 as an Apple II Plus, from the original disk (`reference/`).

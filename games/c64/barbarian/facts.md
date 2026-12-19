@@ -344,7 +344,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The frames are drawn by the game's own routines on the kit's 6502, over side 1's memory as the listing holds it: `clear_compose` (`$88D3`), `compose_frame` (`$88E3`), `draw_fighter` (`$8A10`), `place_overlays` (`$8E83`), `show_strip` (`$8B64`) and `sprite_registers` (`$97AD`), and the screen by the site's C64 library from the memory and the video chip's registers.
 - The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
 
-### index.html
+### how-it-works.html
 
 - `test_music.js` holds each button to the game's code over the listing's whole memory, every write to the sound chip in order, for 60 seconds of each.
 - One frame of side 1's demo, drawn by the page from the memory and the video chip's registers that VICE held for it, with the changes the game made during it.

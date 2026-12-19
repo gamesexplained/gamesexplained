@@ -9,7 +9,7 @@
 //           the page must hold the same 8,192 bytes; the pages are game memory, so this file keeps
 //           only their SHA-256.
 //   skids   at every tilt, facing either way, the helicopter rocked from level on its pad keeps its
-//           lowest dots on screen line 167 or 168, the end of a skid on the ground, as index.html says.
+//           lowest dots on screen line 167 or 168, the end of a skid on the ground, as how-it-works.html says.
 //   node games/apple2/choplifter/test_tilt.js
 'use strict';
 const path = require('path'), crypto = require('crypto');

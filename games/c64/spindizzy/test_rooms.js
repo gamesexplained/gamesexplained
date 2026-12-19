@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The rooms the pages draw (sp-room, sp-world and sp-draw in index.html and levels.html) against the
+// The rooms the pages draw (sp-room, sp-world and sp-draw in how-it-works.html and levels.html) against the
 // game as it ran:
 //   1. the three blocks are the same on every page that carries them;
 //   2. six screenshots in reference/ (room-<row>-<col>-v<view>.png): each room is built by sp-room,
