@@ -264,7 +264,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The stages' loops are timed by delay loops rather than by the screen, so their rates are the averages measured in the emulator; a ride's four frames are counted by its raster interrupt.
 - Two frames of the cassette, recorded in VICE and drawn as the video chip draws them: the stripes, then the picture, after the 1.9 seconds they lasted on the recorded load.
 
-### index.html
+### how-it-works.html
 
 - The page runs the game's own music player, `music_step` at `$9492`, on the kit's 6502 with its code and tables from the listing, once a frame, as the game's raster interrupt calls it.
 - The page runs each effect's own routine from the listing on the kit's 6502 once a frame, as `play_effects` (`$91E7`) and `play_music` (`$9475`) call them, after setting the bytes the game sets when the effect starts.
@@ -272,3 +272,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Drawn by the site's C64 library from one whole frame recorded in the emulator: the memory as the frame began and every write to the video chip, with the line and cycle it happened on.
 - Every one of its 104,448 pixels matches the emulator's own picture of the same frame.
 - Drawn with the page's port of the game's three unpacking routines, from the packed bytes in the listing, at the pace the game's own routine runs on the kit's 6502.
+
+### index.html
+
+- The Overview's comparison with Impossible Mission unpacks the stage shapes from `stage_sprites` (`$D000`) as `unpack_rle` (`$3086`) does, to `$4800`-`$5FFF`, and sets them against Impossible Mission's agent shapes `$80`-`$BF` from that game's listing (`games/c64/impossible-mission`), each also mirrored. Kane's `$3C`-`$3E` equal Impossible Mission's `$9C`-`$9E` (its standing frame) mirrored, in all 63 bytes of each. Kane's walking heads `$20`-`$26` differ from the agent's heads (`$80`, `$84`, `$88`, mirrored) by 12 pixels each, all in the hat; its walking legs `$27`-`$2D` differ from the agent's `$81`, `$85`, ... `$99`, mirrored, by 2, 2, 6, 9, 14, 18 and 6 pixels. The arm shapes `$2E`-`$3B` are 29 or more pixels from any of the agent's.
+- The two comparison pictures (`reference/ov-impossible-stand.png`, `reference/ov-impossible-walk.png`) are drawn from those bytes, Impossible Mission's three sprites at its own offsets (0, +12 for the white one, +21) and Kane's at the same offsets.
+- The duck's cry plays at `sample_rate` `$C8` and the Marshall's at `$80`. The wait at `$93D9` runs until CIA 2's timer A, restarted from `$FF` for each bit, falls below that value, so a duck's bit lasts about 55 timer counts and the Marshall's about 127, plus the same few cycles of code each.
