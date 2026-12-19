@@ -19,8 +19,8 @@ sample: the Source tab says the listing has not had one.
 
 ## For Diamond
 
-- A human pass over every section of the three tabs (`index.html`,
-  `discoveries.html` and `levels.html`), cutting what is dull, expanding
+- A human pass over every section of the four tabs (`index.html`,
+  `how-it-works.html`, `discoveries.html` and `levels.html`), cutting what is dull, expanding
   what is interesting and adding what the agent missed; `copy` in
   `game.json` records what the pass did. Set `steward` to your GitHub
   login when the pass begins; `tier` stays `platinum` until every section has
