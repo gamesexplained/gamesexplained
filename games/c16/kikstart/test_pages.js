@@ -4,7 +4,7 @@
 const path=require('path'),assert=require('assert'),crypto=require('crypto');
 const {game}=require(path.resolve(__dirname,'../../../kit/scripts/port_check.js'));
 const g=game(__dirname);g.lib('c16','cpu6502','ted-sound');const {CPU}=C64Cpu;
-const {KS}=g.run('index.html','kikstart-core','KS');g.sameBlock('kikstart-core');
+const {KS}=g.run('how-it-works.html','kikstart-core','KS');g.sameBlock('kikstart-core');
 const ram=g.listing().ram;
 function fresh(){const m=ram.slice();m.fill(0,2,0x1000);return new CPU(m,{ramSize:0x4000});}
 for(const air of [false,true])for(let value=0;value<256;value++)for(const bits of [0,4,8,12]){
@@ -36,10 +36,10 @@ for(let type=8;type<16;type++){
  assert.equal(KS.shape(ram,'cloud',type,130).cells.length,4);
 }
 assert.equal(KS.shape(ram,'particles',0,0).cells.length,8);assert.equal(KS.shape(ram,'particles',0,24).cells.length,0);
-const {makeFrame}=g.run('index.html','kikstart-frame','makeFrame');
+const {makeFrame}=g.run('how-it-works.html','kikstart-frame','makeFrame');
 const frameHash=crypto.createHash('sha256').update(C16.rgba(makeFrame(ram))).digest('hex');
 assert.equal(frameHash,'e1e30b0b2ea43c1851a0aed20675f7ad352e252b6c9c13f3cf2e82d1c57def4f','64,000 pixels match the held emulator frame');
-const {KS_TUNE}=g.run('index.html','kikstart-music','KS_TUNE'),log=TEDSound.unpack(KS_TUNE);
+const {KS_TUNE}=g.run('how-it-works.html','kikstart-music','KS_TUNE'),log=TEDSound.unpack(KS_TUNE);
 const music=fresh(),writes=[];music.m[0x34]=5;music.m[0x35]=255;
 const io={read:a=>music.m[a],write:(a,v)=>{music.m[a]=v;if(a>=0xff0e&&a<=0xff12)writes.push([a,v]);}};
 const driver=new CPU(music.m,{ramSize:0x4000,ioPages:[255],io});

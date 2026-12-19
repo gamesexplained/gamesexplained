@@ -267,6 +267,18 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The reconstructed frame shows the band boundaries and its pixel comparison with the emulator.
 
-### index.html
+### how-it-works.html
 
 - 0 of 64,000 display pixels differ from the matching emulator image.
+
+### index.html
+
+The Overview's table sets what reviewers and readers wrote beside the code. Each row was checked in `listing.json`:
+
+- Balloons and crosses are object types 0–7 (`object_palette` $1C90 colours them red, green, yellow, blue); `object_contact` $2D48 gives 5 seconds for type 0, (type+1) × multiplier × 10 points for types 1–4, and a crash for 5 and up.
+- `course_spawn_threshold` $1DF0 and `course_spawn_settings` $1E20–$1E4F: course 1 creates nothing, course 2 creates only green, yellow and blue balloons, clouds are created on courses 5, 8, 11 and 13–16 and on no other course, and course 9 creates only red balloons and red crosses.
+- Object slots are cleared at `reset_attract`, `start_particles`, `enter_game_over`, the left edge in `scroll_objects_left`, and in `object_contact`, never between courses, so objects can carry over into the next course.
+- `draw_bike_icons` $2588 lights course_index + 1 flags (at most 16) on the bottom row; `award_extra_bike` $2A4A runs after `build_bonus_panel` $2964 and gives no bike once course_index reaches 16.
+- $28A3 is `dec bikes_left` in `state_crash`; the POKE 10403,234 printed in Computer and Video Games 60 replaces it with NOP, and SYS 8192 enters `start` at $2000.
+- `read_controls` and `state_riding`: key 3 brakes and key 4 accelerates.
+- `course_initial_seconds` gives course 9 the shortest time, 16 seconds.
