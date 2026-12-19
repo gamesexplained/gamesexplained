@@ -483,6 +483,9 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - The menu and the start of level 1, in plus4emu.
+
+### how-it-works.html
+
 - The game's five raster interrupts (`irq_frame`, `irq_skyline`, `irq_field`, `irq_pipe` and `irq_scroller`), run once a frame in their order on the kit's 6502 over the listing, after `start` and `start_game` (`$29D3`) have built the level.
 - Against the game in plus4emu, stopped at `irq_pipe` in each of 419 frames of level 2 with the joystick moved, jumping and firing, Tex, the scroll registers, his legs, the jump, the bullet and the message were the same in every frame, and again through a fall into a break and back.
 - Each effect is the game's own code from the listing on the kit's 6502: `shot_sound` or `hit_sound` once, then `tick_sounds` once a frame, as `irq_scroller` calls it; and for the count, `level_complete`'s loop from `$3916` with a full bar.
