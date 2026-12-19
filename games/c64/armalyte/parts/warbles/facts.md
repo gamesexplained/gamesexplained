@@ -249,7 +249,7 @@ registers.
   while key 4's tune played: 16 to 27 raster lines, and 17, 18 or 19 in
   three quarters of the samples. Sampled at one instant each, the four
   tunes read 23, 21, 16 and 18 lines.
-- The port of the driver in `index.html` was run beside the driver
+- The port of the driver in `how-it-works.html` was run beside the driver
   itself in the kit's 6502 simulator, from the bytes of `listing.json`:
   all sixteen headers for 20,000 frames each and 200 seeded random tunes
   with random instruments, comparing every SID write in order, all 25
