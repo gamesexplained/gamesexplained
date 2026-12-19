@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's widgets against the game's own code, run on the kit's 6502 over the committed
+// Hold how-it-works.html's widgets against the game's own code, run on the kit's 6502 over the committed
 // listings:
 // - por-ecl (porDecode, the script decoder): every command it finds in New Phlan's script (por-data's
 //   POR_ECL00, at $9900) has each of its operands fetched by the adventure module's own get_operand
@@ -27,8 +27,8 @@ const b64 = (s) => Uint8Array.from(Buffer.from(s, 'base64'));
 
 // --- the script decoder
 {
-  const { porDecode, POR_ECL_COUNTS } = g.run('index.html', 'por-ecl', 'porDecode', 'POR_ECL_COUNTS');
-  const { POR_ECL00 } = g.run('index.html', 'por-data', 'POR_ECL00');
+  const { porDecode, POR_ECL_COUNTS } = g.run('how-it-works.html', 'por-ecl', 'porDecode', 'POR_ECL_COUNTS');
+  const { POR_ECL00 } = g.run('how-it-works.html', 'por-data', 'POR_ECL00');
   const D = g.listing('parts/dungeon/listing.json');
   const ecl = b64(POR_ECL00);
   for (let c = 0; c < 62; c++) if (POR_ECL_COUNTS[c] !== D.ram[0x1625 + c]) fail('operand_counts', c, POR_ECL_COUNTS[c], D.ram[0x1625 + c]);
@@ -63,7 +63,7 @@ const b64 = (s) => Uint8Array.from(Buffer.from(s, 'base64'));
 
 // --- to hit
 {
-  const { porHits } = g.run('index.html', 'por-hit', 'porHits');
+  const { porHits } = g.run('how-it-works.html', 'por-hit', 'porHits');
   const C = g.listing('parts/combat/listing.json');
   let cases = 0;
   for (const bonus of [0, 2, 250]) for (let th = -5; th <= 30; th++) for (let ac = -10; ac <= 10; ac++) {
@@ -86,7 +86,7 @@ const b64 = (s) => Uint8Array.from(Buffer.from(s, 'base64'));
 
 // --- the ability roll
 {
-  const { porRoll } = g.run('index.html', 'por-roll', 'porRoll');
+  const { porRoll } = g.run('how-it-works.html', 'por-roll', 'porRoll');
   const R = g.listing('parts/resident/listing.json'), Gn = g.listing('parts/gen/listing.json');
   const mem = R.ram.slice();
   for (let a = 0; a < 0x10000; a++) if (Gn.has[a]) mem[a] = Gn.ram[a];

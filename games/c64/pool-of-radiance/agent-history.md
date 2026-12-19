@@ -385,3 +385,7 @@ and its unused monster files.
 - A temple comment was corrected: `find_entry` searches the 64 entries
   from the last down, so `end_first_kind` meets the last empty entry,
   not the first.
+
+## 19 December 2026: the Overview
+
+The first page became `how-it-works.html`, and a new `index.html` (Overview) gathers the makers, the making, the reviews and the CRPG Addict's replay from the sources listed in `facts.md`, "Overview sources". The reviews' complaints were checked against GEN's tables, the icon editor and AREA before they went into the Overview's table.

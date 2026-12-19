@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the pages' sound players against the game's own sound driver. index.html's por-music block
+// Hold the pages' sound players against the game's own sound driver. how-it-works.html's por-music block
 // (createDriver) runs the driver on the kit's 6502, handed in as sid.js hands it, from the listing's
 // bytes over POR_MUSIC_RANGES (the title part) or POR_SFX_RANGES (the tables part) alone, for every
 // button of the music player (POR_TUNES) and of the effects player (POR_EFFECTS). Here the same
@@ -16,7 +16,7 @@ const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
 g.sameBlock('por-music');
 const { createDriver, POR_TUNES, POR_EFFECTS, POR_MUSIC_RANGES, POR_SFX_RANGES, POR_PERIOD } =
-  g.run('index.html', 'por-music', 'createDriver', 'POR_TUNES', 'POR_EFFECTS', 'POR_MUSIC_RANGES', 'POR_SFX_RANGES', 'POR_PERIOD');
+  g.run('how-it-works.html', 'por-music', 'createDriver', 'POR_TUNES', 'POR_EFFECTS', 'POR_MUSIC_RANGES', 'POR_SFX_RANGES', 'POR_PERIOD');
 const CALLS = Math.ceil(120 * 1022727 / POR_PERIOD);
 let bad = 0, calls = 0, buttons = 0;
 const fail = (...w) => { if (bad++ < 10) console.log('DIFFERS', ...w); };
