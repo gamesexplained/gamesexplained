@@ -84,7 +84,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">Each press runs the game's own instructions at <code>$3887</code>-<code>$389A</code>, taken from the listing, on a model of the C64's processor, the 6502. They work on the two digits of LEVEL on the top line (<code>$0423</code> and <code>$0424</code>). With the level number set to 19, the next level shows 10. Numbers written with a $ are hexadecimal, counting in sixteens; those in dark boxes are addresses in the C64's memory, and each opens the Source code tab there.</p>
   </div>
   <p>The level number exists only as two characters on the top line, digits drawn light on dark, whose character codes run from <code>$B0</code> for 0 to <code>$B9</code> for 9. At the end of a level, <code>level_complete</code> adds 1 to the units digit (<code>$3887</code>). When the units reach <code>$BA</code>, one past 9, it writes <code>$B1</code>, a 1, into the tens digit and <code>$B0</code> into the units. It should have added 1 to the tens. So every time the units pass 9, the tens become 1. 09 becomes 10 correctly, and 19 becomes 10 again.</p>
-  <p>Only the number on the screen is wrong. The maze and the speed come from <code>maze_number</code> and <code>step_delay</code>, which count on correctly, so the 20th level is drawn and played as the 20th while the top line says 10 (<a href="index.html#levels">How it works</a>).</p>
+  <p>Only the number on the screen is wrong. The maze and the speed come from <code>maze_number</code> and <code>step_delay</code>, which count on correctly, so the 20th level is drawn and played as the 20th while the top line says 10 (<a href="how-it-works.html#levels">How it works</a>).</p>
 </section>
 
 <section id="death-sound">
@@ -116,7 +116,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
         <tr><td>C=, Q, RUN/STOP</td><td class="sq-n">bits 5 to 7</td><td>nothing alone; held with a direction, they stop it counting</td></tr>
       </tbody>
     </table></div>
-    <p class="cap">The keyboard's row 7, from the C64's keyboard matrix. Holding 2, 1, CTRL or ← moves the player right, up, left or down, and SPACE starts a game. The widget on <a href="index.html#controls">How it works</a> runs the game's own code on any mix of these lines.</p>
+    <p class="cap">The keyboard's row 7, from the C64's keyboard matrix. Holding 2, 1, CTRL or ← moves the player right, up, left or down, and SPACE starts a game. The player widget on <a href="how-it-works.html#player">How it works</a> runs the game's own code with each of the first five lines held.</p>
   </div>
   <p>The C64 reads its keyboard as a grid of eight rows and eight columns. One chip, CIA 1, one of the C64's two input and output chips, drives a row with one port and reads the columns with its other port, <code>$DC01</code>. Joystick port 1 is wired to that same input port, on bits 0 to 4. The KERNAL, the C64's built-in system code, leaves row 7 of the keyboard selected between its checks of the keys, and Squirm never changes it. So each of row 7's first five keys pulls down the same line as a joystick direction or fire, and <code>move_player</code>, which reads <code>$DC01</code>, cannot tell the two apart. The game also wants each value exact. A key from bits 5 to 7, held with the stick, turns a direction into a value the game does not know, and the player carries straight on.</p>
 </section>
@@ -132,7 +132,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     </div>
     <p class="cap">Both after a game that ended with a score of 300 and the name DCC entered.</p>
   </div>
-  <p>The score is never stored anywhere but the screen (<a href="index.html#hiscores">How it works</a>). When a score reaches first place, <code>enter_name</code> copies its digits into the stored pattern the top status line is drawn from (<code>$0FA4</code>). Then it redraws the status lines from those patterns (<code>draw_status_lines</code>, called at <code>$3258</code>) to show the new HI. The same pattern holds SCORE as 000000, ready for a new game, so the redraw puts that on the screen too. The score the player just made stays on the screen only as the new HI.</p>
+  <p>The score is never stored anywhere but the screen (<a href="how-it-works.html#hiscores">How it works</a>). When a score reaches first place, <code>enter_name</code> copies its digits into the stored pattern the top status line is drawn from (<code>$0FA4</code>). Then it redraws the status lines from those patterns (<code>draw_status_lines</code>, called at <code>$3258</code>) to show the new HI. The same pattern holds SCORE as 000000, ready for a new game, so the redraw puts that on the screen too. The score the player just made stays on the screen only as the new HI.</p>
 </section>
 
 <section id="bonus-tune">

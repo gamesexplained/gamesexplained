@@ -29,7 +29,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const kit = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
 g.sameBlock('sq-sound');
-const page = g.run('index.html', 'sq-sound', 'createDriver', 'SQ_MUSIC', 'SQ_EFFECTS', 'SQ_BONUS', 'SQ_PERIOD');
+const page = g.run('how-it-works.html', 'sq-sound', 'createDriver', 'SQ_MUSIC', 'SQ_EFFECTS', 'SQ_BONUS', 'SQ_PERIOD');
 const createDriver = vm.runInNewContext('(' + page.createDriver + ')', {});
 const P = page.SQ_PERIOD;
 g.lib('sid');

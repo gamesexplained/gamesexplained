@@ -330,6 +330,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The shapes are the character set at `$2800`, from the listing's bytes, and they change because the page runs the game's own interrupt, `irq_handler` (`$3CB3`), on the kit's 6502 once a jiffy, the tick of the C64's clock, 60 times a second.
 
-### index.html
+### how-it-works.html
 
 - The bonus run in the VICE emulator: the blocks are character `$00`, a wall.

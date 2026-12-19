@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The rebuilt play screen (index.html, the sq-frame widget on the sq-machine block) against VICE.
+// The rebuilt play screen (how-it-works.html, the sq-frame widget on the sq-machine block) against VICE.
 // The page runs the game's start-up from the listing on the kit's 6502 up to the first wait of the
 // first pass of play ($3C56), then irq_handler ($3CB3) 95 times. Here the same block does the same,
 // and the screen at $0400, colour RAM and the character set at $2800 must hash to what a frame
@@ -14,7 +14,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('cpu6502'); g.lib('c64');
 g.sameBlock('sq-machine');
-const { sqMachine } = g.run('index.html', 'sq-machine', 'sqMachine');
+const { sqMachine } = g.run('how-it-works.html', 'sq-machine', 'sqMachine');
 const L = g.listing();
 const VICE = {
   screen: 'c0e26cac5030458c', colour: '70e491c6dd0dc052', charset: 'db436fa2534985c6',
