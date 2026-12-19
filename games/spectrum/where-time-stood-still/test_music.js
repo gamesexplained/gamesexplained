@@ -87,20 +87,20 @@ function build() {
   return { tunes, effects };
 }
 
-const PAGE = path.join(__dirname, 'index.html');
+const PAGE = path.join(__dirname, 'how-it-works.html');
 const RE = /(<script type="application\/json" id="wtss-sound">)([\s\S]*?)(<\/script>)/;
 const want = build();
 const html = fs.readFileSync(PAGE, 'utf8');
 const m = html.match(RE);
 if (process.argv.includes('--write')) {
-  if (!m) { console.log('FAIL index.html has no <script type="application/json" id="wtss-sound">'); process.exit(1); }
+  if (!m) { console.log('FAIL how-it-works.html has no <script type="application/json" id="wtss-sound">'); process.exit(1); }
   fs.writeFileSync(PAGE, html.replace(RE, (_, a, b, c) => a + JSON.stringify(want) + c));
-  console.log('wrote', JSON.stringify(want).length, 'bytes into index.html');
+  console.log('wrote', JSON.stringify(want).length, 'bytes into how-it-works.html');
   process.exit(0);
 }
 let fails = 0;
 const check = (ok, what) => { if (!ok) { fails++; console.log('FAIL ' + what); } else console.log('ok   ' + what); };
-check(!!m, 'index.html embeds the recordings');
+check(!!m, 'how-it-works.html embeds the recordings');
 if (m) {
   const got = JSON.parse(m[2]);
   for (const t of want.tunes) {
