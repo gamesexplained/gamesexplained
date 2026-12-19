@@ -330,6 +330,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
+- The signature at `$8034–$805C` reads "dyWhite1983©SandyWhite1983©SandyWhite1983" (byte `$7F` is the Spectrum's ©), and `$8450–$845E` reads "©SandyWhite1983". The four bytes `$8030–$8033` are the end of the routine before the first copy (`LD ($5C76),A`, `EI`, `RET`).
+- None of the twenty place names on Your Spectrum's poster (March 1984) appears in the listed bytes, searched with bit 7 cleared; "Antescher" appears once, in BASIC line 1000.
+- BASIC line 850 sets `r` only after a successful rescue (`PEEK 46237=2`), so a retry keeps the place. Line 100 pokes every non-negative DATA value of lines 110–180 into the eight records, so each ant's delay goes back to 0 on every rescue and retry, which ends a paralysis.
+
+### how-it-works.html
+
 - The page's `toward` matches `$8A91` run on the kit's CPU, checked by `test_widgets.js`.
 - The ant board runs the step rule of `$8A00` and the skip rule of `$8A5D` on a real piece of the city, `(165,157)` to `(196,180)`, at ground level. Its ants ignore height and only count a bite, with no lift; it shows the rule rather than copying play.
 - The follow grid runs the rule of `$8AB6` on a flat 15 by 15 grid.
