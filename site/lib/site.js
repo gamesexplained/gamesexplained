@@ -325,6 +325,48 @@
       if(document.readyState==='complete') start(); else addEventListener('load',start);
     }
   })();
+  // A picture wider than the page, in a box that scrolls sideways (.hscroll: a level's map). A phone or
+  // a Mac shows no scroll bar until the reader scrolls, so the box gets a shade and an arrow button at
+  // each edge with more to see; a click on the arrow moves the picture most of a box width. A page that
+  // makes its boxes after this runs is caught by the observer.
+  (function(){
+    var smooth=still?'auto':'smooth';
+    function arrow(side){
+      var b=document.createElement('button'); b.type='button'; b.className='hs-btn '+side; b.dataset.ownLook='';
+      b.setAttribute('aria-label',side==='l'?'Scroll left':'Scroll right'); b.tabIndex=-1;   /* the box itself takes the arrow keys */
+      b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+(side==='l'?'m15 5-7 7 7 7':'m9 5 7 7-7 7')+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      return b;
+    }
+    function wire(box){
+      if(box.dataset.hs) return; box.dataset.hs='';
+      var wrap=document.createElement('div'); wrap.className='hs-wrap';
+      box.parentNode.insertBefore(wrap,box); wrap.appendChild(box);
+      var parts={};
+      ['l','r'].forEach(function(s){
+        var f=document.createElement('div'); f.className='hs-fade '+s; f.setAttribute('aria-hidden','true');
+        var b=arrow(s); wrap.appendChild(f); wrap.appendChild(b); parts[s]=f;
+        b.addEventListener('click',function(){ box.scrollBy({left:(s==='l'?-1:1)*Math.max(80,box.clientWidth*0.8),behavior:smooth}); });
+      });
+      if(!box.hasAttribute('tabindex')) box.tabIndex=0;
+      var busy=false;
+      function mark(){
+        busy=false;
+        var max=box.scrollWidth-box.clientWidth, x=box.scrollLeft, r=getComputedStyle(box).borderRadius;
+        wrap.classList.toggle('more-l',max>2&&x>2);
+        wrap.classList.toggle('more-r',max>2&&x<max-2);
+        wrap.style.setProperty('--hs-top',box.offsetTop+'px');
+        wrap.style.setProperty('--hs-h',box.offsetHeight+'px');
+        parts.l.style.borderRadius=r; parts.r.style.borderRadius=r;
+      }
+      box.addEventListener('scroll',function(){ if(!busy){ busy=true; requestAnimationFrame(mark); } },{passive:true});
+      if(window.ResizeObserver){ var ro=new ResizeObserver(mark); ro.observe(box); [].forEach.call(box.children,function(c){ ro.observe(c); }); }
+      addEventListener('resize',mark); mark();
+    }
+    function scan(){ [].forEach.call(document.querySelectorAll('.hscroll:not([data-hs])'),wire); }
+    scan();
+    var soon=0;
+    new MutationObserver(function(){ if(!soon) soon=requestAnimationFrame(function(){ soon=0; scan(); }); }).observe(document.body,{childList:true,subtree:true});
+  })();
   var linked=function(){ document.documentElement.classList.add('ge-linked'); };   /* site.css: from here a chip that is no link is light */
   if(document.body.dataset.nolink||document.querySelector('.gametabs[data-nolink]')){ linked(); return; }   /* a game with no listing has no Source page */
   document.querySelectorAll('code').forEach(function(c){
