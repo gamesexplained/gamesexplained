@@ -13,7 +13,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - This is the interpreter's own code, run on the page in the kit's 6502 simulator on the listing's bytes: the numbers go where the interpreter leaves an instruction's operands (`$82-$85`), and the run starts at the handler (`$111D`, `$114F` or `$10E8`) and stops where it stores the result (`$0B55`).
 - Run the same way in the emulator, 17 sums gave the same answers as the page, and a test holds the page to them.
 
-### index.html
+### how-it-works.html
 
 - A test runs each routine on the same bytes in the kit's 6502 simulator beside the port: every dictionary word, 2,000 random words with capitals and punctuation in them, 511 whole lines, and every object's name, with the same result every time.
 - This is that kilobyte from the emulator, set in type.

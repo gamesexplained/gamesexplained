@@ -19,7 +19,7 @@ const { game, differ } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');                                    // C64Cpu, the 6502 the pages run (site/lib/cpu6502.js)
 const { CPU } = C64Cpu;
-const { Zork } = g.run('index.html', 'zork.js', 'Zork');
+const { Zork } = g.run('how-it-works.html', 'zork.js', 'Zork');
 const L = Zork.machine(g.listing('parts/interpreter/listing.json'), g.listing('parts/story/listing.json'));
 
 let bad = 0, cases = 0;
