@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// The music player on index.html runs the game's own sound driver, embedded as data, on the
+// The music player on how-it-works.html runs the game's own sound driver, embedded as data, on the
 // kit's 6502 (the block nes-music). This holds the page to the listing: the embedded driver is
 // the listing's bytes at $F500-$FFF6, every store to the APU inside the driver is among the
 // hooks the page logs writes from, each tune the page lists makes writes to the chip when
@@ -10,8 +10,8 @@ const assert = require('assert');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502'); g.lib('apu');
-const { createDriver, TUNES, tuneLog } = g.run('index.html', 'nes-music', 'createDriver', 'TUNES', 'tuneLog');
-const page = g.read('index.html');
+const { createDriver, TUNES, tuneLog } = g.run('how-it-works.html', 'nes-music', 'createDriver', 'TUNES', 'tuneLog');
+const page = g.read('how-it-works.html');
 const data = JSON.parse(/<script type="application\/json" id="bf-data">([\s\S]*?)<\/script>/.exec(page)[1]);
 const L = g.listing();
 let passed = 0;
