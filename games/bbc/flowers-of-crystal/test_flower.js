@@ -12,7 +12,7 @@ const path = require('path'), crypto = require('crypto'), ROOT = path.resolve(__
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.sameBlock('ports');
-const P = g.run('index.html', 'ports', 'screen7', 'vdu7', 'FLOWER', 'flowerBytes', 'flowerScreen', 'mapRows', 'mapOpen', 'mapUp', 'mapDown');
+const P = g.run('how-it-works.html', 'ports', 'screen7', 'vdu7', 'FLOWER', 'flowerBytes', 'flowerScreen', 'mapRows', 'mapOpen', 'mapUp', 'mapDown');
 
 const LETTERS = { F: '5d4a26c0c4c8223c', L: '0cc5e8bc7bede14c', O: 'fb788f98b27ac60a', W: '6dfdca8da879c858',
   E: '2b2bb30a0de2e28d', R: '850bc66ee9aa1c47', all: 'b9ead485733835e2' };

@@ -59,3 +59,19 @@ listing pieces they read.
 - **Not played.** A flower spell in the bubble's flight sets `Z%` to 1,
   and line 10050 then takes a later vanishing spell for a moving one.
   That is read from the code only (`features.md`, open questions).
+
+## 19 December 2026, the Overview
+
+Aaron asked for an Overview tab. The old `index.html` became
+`how-it-works.html`, which now opens on the Crystal Flower; "The game" moved
+to the new `index.html`, and `game.json`'s `redirects` keep the five old
+section links. The sources were read off archive.org's page scans: Personal
+Computing Today, September 1984 (leaves n51-n53); Home Computing Weekly 103
+(n24); A&B Computing, April 1985 (n15-n16); Acorn User 35 (n164); Amstrad
+User, November 1991 (n10); Risc User, May 1993 (n45); and Sue Underhay's
+chapter in Computers and the Primary Curriculum 3-13 (ERIC copy, n98 and
+n107). archive.org's search-inside service failed on these items; reading the
+leaf numbers out of each item's `_djvu.xml` worked. No interview with Mike
+Matson in his own words was found; Alison Gazzard's Play It Again post cites
+one on a site called pixelatron, which could not be reached. The story book
+scan on mocagh.org is 4Mation's material and is not linked.

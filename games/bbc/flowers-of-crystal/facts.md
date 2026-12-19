@@ -397,6 +397,16 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
+The Overview's table of what was said beside what the code does rests on these:
+
+- Lines 3 and 4 of both adventures are the REMs `(C) 4MAT 1984` and `MIKE MATSON` (`copyright`, &1920 in each).
+- The logo writes `Another adventure from....` (`draw_four`), and the menu's box is headed `4Mat Educational Software` (`title`).
+- Part 1 in play fills &0E00 to TOP, &64EA: 22,250 bytes (`relocate`; "Memory layout" above).
+- Part 1 ends when line 560 counts all seven treasures of `treasures_data` (line 20200, &6DC5) (`centre`, `PROCend`).
+- The story prints each DATA item twice after CHR$141, double height, seven items to a page (`pages`).
+
+### how-it-works.html
+
 - The emulator's picture of the end of the game, with all six parts found.
 - In the jsbeeb emulator, each piece run alone, and all six run together, left exactly the same 1,000 characters on the screen as the page does.
 - The emulator's picture of the map as it opens, with the game's instructions under it.
