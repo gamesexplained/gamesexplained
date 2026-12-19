@@ -303,7 +303,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Both use a JavaScript copy of `bearing_of` at `$383F` and its tables, which gives the game's own answer for 100,196 pairs of distances (`test_bearing.js`).
 - In the emulator, the sonar said 249 degrees for a fragment whose true bearing was 201, and "Fix 3 nearest" said 252 for a beacon at 197.
 
-### index.html
+### how-it-works.html
 
 - At "the landing place" in the jump list, facing north, both pictures match the emulator's screen exactly: 0 pixels of the map's 61,440 differ, and 0 of the ground view's 64,000.
 - The JavaScript copy of the ground routine gives the game's answer at 200,072 points tested (`test_terrain.js`).
