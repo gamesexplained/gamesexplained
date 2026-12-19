@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's sound players against the game's own sound driver. index.html's bb-music block
+// Hold the page's sound players against the game's own sound driver. how-it-works.html's bb-music block
 // (createDriver) runs the driver on the kit's 6502, handed in as sid.js hands it, from side 1's
 // listing over BB_DRIVER_RANGES alone, for every button of the music player (BB_TUNES) and of the
 // effects player (BB_EFFECTS). Here the same driver runs on the kit's simulator over the listing's
@@ -15,7 +15,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('bb-music');
 const { createDriver, BB_TUNES, BB_EFFECTS, BB_DRIVER_RANGES, BB_STEP } =
   g.run(page, 'bb-music', 'createDriver', 'BB_TUNES', 'BB_EFFECTS', 'BB_DRIVER_RANGES', 'BB_STEP');
