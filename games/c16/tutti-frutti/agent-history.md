@@ -42,3 +42,13 @@
 - Looked again at the Plus/4 World hidden apple. This copy's map and fall
   table agree, and the opening shows all six apples. The candidate is the
   apple under the round message; it stays open.
+
+## 19 December 2026 — Overview tab
+
+- Moved the old first page to `how-it-works.html` and wrote an
+  Overview from the cassette inlay, Southern's site and his Retro
+  Gamer 56 interview, the period charts and reviews, Mastertronic's
+  sales rankings and the fan work listed on Plus/4 World and CSDb.
+- Checked each claim in the Overview's table against the listing. The
+  ball never kills the strawberry, contrary to Computer Gamer's review.
+  Redirects keep the old section links working.
