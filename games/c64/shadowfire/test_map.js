@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two map drawings against the game's own. index.html's sf-map block has
+// Hold the page's two map drawings against the game's own. how-it-works.html's sf-map block has
 // sfViewMap, the view screen's window of 5 x 5 tiles as draw_view_map ($6A50) draws it, and sfShip,
 // the whole 32 x 32-tile map drawn the same way. draw_view_map, run on the kit's simulator over the
 // listing's bytes for every one of the 164 locations in turn (memory and the page's 40-byte row
@@ -11,7 +11,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { SF } = g.run(page, 'sf-data', 'SF');
 globalThis.SF = SF;
 globalThis.sfPicture = g.run(page, 'sf-picture', 'sfPicture').sfPicture;

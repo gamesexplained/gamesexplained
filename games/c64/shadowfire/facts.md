@@ -405,7 +405,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The iris is `iris_open` (`$45E2`) and `iris_close` (`$4646`) over the four sprites' bytes at `$0900`-`$09FF`, a circle at a time, each shown after the cycles it takes on the kit's 6502; the game's interrupt and the video chip take some of the real machine's time, so the game's iris is a little slower.
 - Each picture is drawn by the game's `draw_picture` on the kit's 6502 from the listing's bytes, then shown from the bitmap, the screen colours and colour RAM it wrote, as the video chip shows a multicolour bitmap.
 
-### index.html
+### how-it-works.html
 
 - One frame of the status screen with Syylk chosen, recorded in the emulator and drawn here from the bitmap at `$2000`, the colours at `$0C00`, colour RAM and the sprites, by the site's renderer.
 - All 104,448 pixels of the drawing match the emulator's own picture of the frame.
@@ -418,3 +418,20 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### levels.html
 
 - The tile map at `$84CB` drawn whole with the tiles, colours and characters the view screen uses, by the port `test_map.js` checks against `draw_view_map` (`$6A50`) in all 164 windows.
+
+## Overview sources
+
+What `index.html` (the Overview) rests on. Leaf numbers are archive.org's `n` page numbers; each was read on the scan image, not the OCR.
+
+- Zzap!64 issue 1, May 1985 (`zzapp_64_issue_001_600dpi`): review pages 66 and 67 at n73 and n74, a Sizzler; Presentation 93, Graphics 92, Sound 82, Hookability 88, Lastability 93, Originality 94, Value 91. Gary Penn wrote the main text; Bob Wade and Julian Rignall the comments.
+- Zzap!64 issue 2, June 1985 (`zzapp_64_issue_002_600dpi`): "Zzap! Hits" page 85 (n84), Shadowfire at 45.
+- Zzap!64 issue 4, August 1985 (`zzapp_64_issue_004_600dpi`): Oliver Frey's map, its caption naming David Robinson, n52; N Shevill's guide page 54 (n53); the Denton Designs profile pages 70 and 71 (n69, n70), unsigned.
+- Zzap!64 issue 8, December 1985 (`zzapp_64_issue_008_600dpi`): "Shadowfire Tuner", page 76 (n75), unsigned.
+- Sinclair User issue 40, July 1985 (`sinclair-user-magazine-040`): Chris Bourne, "Spirit of Imagine", pages 58 to 60 (n57 to n59).
+- Commodore Force issue 11, Autumn 1993 (`zzap64-magazine-101`): Shadowfire 12th, page 32 (n31); Enigma Force 42nd, page 28 (n27).
+- The manual (`uta_Shadowfire_1985_Beyond_2440`, `Extras/Instructions`): credits leaf 1, story leaf 2, music arrows leaf 3, Syylk leaf 6, the Phantom leaf 8, self-destruct and the Tuner leaf 9, the box's back leaf 10. The page links use `Instructions_text.pdf#page=` leaf + 1.
+- Retro Gamer issue 113, 2013: Martyn Carroll, "Out of the Shadows, Into the Fire", pages 82 to 87, read on the scan images of an upload the page leaves unlinked.
+- Games That Weren't, Frank Gasking, 26 March 2013, "Shadowfire 3 (concept document)".
+- STIL (the High Voltage SID Collection's notes): `Turrican.sid` (Ramiro Vaca) tune 4, author Michael Hendriks, "ShadowFire, Tune #2", the part "that starts at 0:37", the same as `X-Out.sid` tune 8. Six STIL entries name ShadowFire. STIL gives no Turrican level.
+- `ShadowFire.sid` in the collection: init at `$15E0` reads a table at `$15EE` of `01 07`, so its song 1 is the driver's tune 1 and song 2 its tune 7, the title ring. Its header has 2 songs and starts at song 2.
+- The title ring on the driver run frame by frame: tune 4 from frame 0, 5 at 672, 6 at 1176, 2 at 1848 (36.9 s at 50.12 frames a second), 3 at 2520, 8 at 3528; one round is 4,368 frames.
