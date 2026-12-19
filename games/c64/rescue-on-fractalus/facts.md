@@ -181,9 +181,31 @@ from reading the code in the snapshot named in `orientation.md`.
 
 - One player (`sound_player`, `$918C`) runs three voices from byte
   scripts with sixteen commands (`do_script_command`, `$91DD`).
-- Three tunes, each three sounds, one a voice: the title (`$28`-`$2A`,
-  `play_title_tune`, `$B400`), the score screen (`$22`-`$24`) and the
-  flight back into the mother ship (`$25`-`$27`).
+- Four tunes, each three sounds, one a voice:
+  - the loader's jingle (`$2F`-`$31`), whose scripts are in the LOADER
+    file at `$1500`-`$1562`; the loader starts it at `$1304` and waits
+    for bit 7 of `$14B8`, which the jingle's last command sets, 170
+    frames in;
+  - the title (`$28`-`$2A`, `play_title_tune`, `$B400`), which repeats
+    every 1,280 frames from frame 641 and writes message 22 or 23 to
+    `$91` every 160 frames; on the first title screen
+    `show_title_message` (`$BC7A`) shows it, RESCUE ON FRACTALUS! and
+    ©1985 LUCASFILM LTD. by turns;
+  - level complete (`$25`-`$27`), which sets `$D3` on its first frame
+    and clears it on its last, the 154th; `return_to_mother_ship` waits
+    for that at `$BECF`;
+  - the score screen after a game (`$22`-`$24`), which sets `$D4` and
+    clears it 728 frames in; `score_screen` waits for that at `$CA30`
+    and then starts the title tune, so the rest is never heard.
+- Sounds that read bytes the game changes as they play: the engine
+  `$2B`, the launch tunnel `$06` and the boosters `$36` read their pitch
+  at `$18B3`/`$18B4` (from the speed at `$4040`, or `tunnel_speed_up`);
+  the saucer's hum `$08` its pulse width at `$0301`/`$0302`
+  (`saucer_sound_width`), its pitch sweep fixed; the bay's `$17` and
+  `$18` their pitches at `$18BB`-`$18BE` and their length at `$18BF`;
+  the SYSTEMS ON buzz `$1F` lasts while `$33` is not 0, the scraping
+  `$20` while `$FE` is not 0; a footstep `$19` takes its release from
+  `$0952`, the range at landing.
 - Seven sounds share an empty script (`sound_00`, `$9687`): among them
   `$07`: an ordinary gun shot starts sounds `$07` and `$02`, so only `$02`
   is heard.
