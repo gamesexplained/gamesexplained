@@ -343,6 +343,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - The control selection screen, and the start of play beside the wreck, in ZEsarUX 13.0.
+- The table "The manual, the reviews and the code" rests on the listing: the limits and complaints (bank 3 `$D5E3`, `$D69A`); the plank that drops Clive alone (main `$92A6`, bank 3 `$E609`); the arm (bank 3 `$FE17`) and the deadly drop (main `$9199`); the types a shot never harms (bank 3 `$C7B6`) and the hits the big beasts take (`$C208`); Dirk's translation (bank 3 `$FD95`); the bonus at the pass (bank 3 `$E910`, `$FB7C`); the effects for a pteranodon, a rolling rock and a tentacle (bank 3 `$DE52`, `$D6C4`, `$F1FC`); the clock and the night (main `$BEEF`, `$8C47`); and the bugs on discoveries.html. The rate of views is the live test above (558 passes in 3,000 frames standing, 46 in 300 walking), and the game's size is the tape's blocks in `orientation.md` (22,183 + 5 × 16,384 + 9,472 = 113,575 bytes).
 
 ### how-it-works.html
 
