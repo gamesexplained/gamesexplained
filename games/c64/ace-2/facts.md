@@ -263,7 +263,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - `shape_shift` (`$15DB`) run on the kit's 6502 over the picture `shape_build` made, with the fine position in the top bits of `$05` (down) and `$06` (across), as `project_to_view` (`$3948`) leaves them.
 - The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
 
-### index.html
+### how-it-works.html
 
 - The page runs the game's own music driver on the kit's model of the C64's processor, the 6502.
 - Every register write in 16,000 frames matches the driver run in the kit's simulator on the game's memory.
