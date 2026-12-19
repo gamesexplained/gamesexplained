@@ -119,3 +119,12 @@ asked whether the pages covered the hidden blocks, a strong memory of
 playing the game; they did not, though the reader had listed them. How
 it works gained a section with each level's rules, and the Levels tab
 marks all 101 blocks with a button that steps through them.
+
+**The Overview, 19 December 2026.** The first page moved to
+`how-it-works.html`, and a new `index.html` holds the Overview: the game,
+the claims of 1989 and 1990 against the code, the tunes' origins, Trenz,
+the making, the reception and other people's work. The level picker moved
+with "The game"; `site-browser.js` and `test_pages.js` point at the new
+files. tcrf.net refused automated reads (a Cloudflare check), so its
+prototype notes stay unused; the scans and the makers' words carry the
+page. `facts.md`, "Overview sources", lists every leaf.
