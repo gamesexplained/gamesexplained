@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's sound players against the game's own sound calls. index.html's sb-music block
+// Hold the page's sound players against the game's own sound calls. how-it-works.html's sb-music block
 // (createDriver) runs the game's driver on the kit's 6502, handed in as sid.js hands it, from the
 // listing over SB_DRIVER_RANGES alone, for every button of the music player (SB_TUNES) and of the
 // effects player (SB_EFFECTS). Here the same calls run on the listing's whole memory, with the
@@ -17,7 +17,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('sb-music');
 const { createDriver, SB_TUNES, SB_EFFECTS, SB_DRIVER_RANGES, SB_HUM } =
   g.run(page, 'sb-music', 'createDriver', 'SB_TUNES', 'SB_EFFECTS', 'SB_DRIVER_RANGES', 'SB_HUM');

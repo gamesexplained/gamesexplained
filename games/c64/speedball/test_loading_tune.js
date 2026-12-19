@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold what index.html says of the cassette's tune to the cassette: the tune it plays while it loads is the
+// Hold what how-it-works.html says of the cassette's tune to the cassette: the tune it plays while it loads is the
 // Music tab's first, The menu. Mirrorsoft's 1989 tape, the Ultimate Tape Archive's "Speedball.tap" (507,239
 // bytes, SHA-256 a761db0f63e8019ce967688ae3061a918d554785ad278ac2a8baa6d30e7565d3), was loaded in VICE 3.10
 // with vice-mcp 3.14.0 on 12 November 2026:
@@ -24,7 +24,7 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createDriver, SB_TUNES, SB_DRIVER_RANGES, SB_HUM } = g.run('index.html', 'sb-music', 'createDriver', 'SB_TUNES', 'SB_DRIVER_RANGES', 'SB_HUM');
+const { createDriver, SB_TUNES, SB_DRIVER_RANGES, SB_HUM } = g.run('how-it-works.html', 'sb-music', 'createDriver', 'SB_TUNES', 'SB_DRIVER_RANGES', 'SB_HUM');
 const L = g.listing();
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
@@ -42,7 +42,7 @@ for (let i = 0; i < 6089; i++) {
 }
 check('SID registers, 6,089 calls, as VICE recorded the cassette\'s', h.digest('hex'), '9afb945286a7c198b7378c69ff9a6eb555aa262d0c4502f61820f3b6aa466c6c');
 check('still playing', drv.playing(), true);
-const page = g.read('index.html');
+const page = g.read('how-it-works.html');
 check('the page says so', ['The cassette plays the menu tune while it loads', 'keeps it going for two and a half minutes'].filter((s) => !page.includes(s)).join(), '');
 
 console.log(bad ? bad + ' difference(s)' : "speedball loading tune: the cassette's tune is the Music tab's The menu, call for call");

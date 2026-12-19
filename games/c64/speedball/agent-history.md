@@ -117,3 +117,15 @@ Notes corrected on the way:
   `hatch_open`, `hatch_dir`, `hatch_top` and `hatch_bottom`, and
   `features.md` says so. The arrow turns 17 to 49 steps, not 16 to 48.
 
+## 19 December 2026: the Overview
+
+The first page became `how-it-works.html`, and a new `index.html` holds
+the Overview: the game, the claims of the manual and the 1989 reviews set
+against the code, the makers, the reception and other people's work. The
+sources are listed in `facts.md`, "Overview sources". Two things nearly
+went wrong: Zzap!64's contents page lists the Amiga review at "93", its
+page number, and the overall mark is 91 %; and the June review's box of
+tiles is the January Amiga box reused, so the C64 claim is only Gordon
+Houghton's sentence. Cheat listings printed in Commodore User (June 1989)
+and Zzap!64 (issue 55) patch the cassette version at addresses that do
+not fall on instructions in this disk copy, so they stay off the page.
