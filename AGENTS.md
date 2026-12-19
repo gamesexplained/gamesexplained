@@ -164,14 +164,10 @@ agent writes, on this repository or on another project's, such as a bug
 report to a tool's maintainer. The reader is a busy person who did not
 see the work. Write for someone clever who knows nothing about it.
 
-- Use plain words and full sentences, one idea to a sentence. Explain
-  a term the reader may not know in a few words.
 - Keep the exact facts: versions, commands, numbers, addresses.
 - Lay out a bug, even one mentioned in passing, as: what we did (with
   the command), what we expected, what happened, why we think it
-  happened, how we checked, and a possible fix. Give each a sentence or
-  two of its own.
-- Leave out shorthand picked up during the work. Say what it stands for.
+  happened, how we checked, and a possible fix.
 - When a pull request changes a page in a way a reader can see, put
   screenshots of it before and after the change in the description, so
   a reviewer can see the difference and approve it without opening a
@@ -184,14 +180,6 @@ see the work. Write for someone clever who knows nothing about it.
   SHA on `raw.githubusercontent.com` (some tools break links that carry
   the full 40), and remove them in the next commit, so the squash merge
   leaves them out of `main`.
-- Before posting, or handing a draft to the contributor, read it again
-  against this list.
-
-Good: "We expected the two files to give the same machine at 600 million
-ticks. They don't: the original is at PC `E202` and the copy is at PC
-`E9EE`."
-Hard to read: "The copy is stamped 0.9.9, so the quirk is off and the
-copy drifts."
 
 ## Rules that are not negotiable
 
@@ -272,9 +260,9 @@ copy drifts."
   behave, search those for the symptom before spending an hour on it.
 - **Turn analysis into an explanation.** Build the pages from what the
   analysis found (`kit/skills/core/70-minisite`), and have a reader who
-  wrote none of them review the finished site (`kit/skills/core/75-review`). Article text follows
-  `kit/style.md`, written as a separate, final pass; declare who wrote
-  it in `game.json`.
+  wrote none of them review the finished site (`kit/skills/core/75-review`). Article text is
+  written for the reader `kit/style.md` describes, as a separate, final
+  pass; declare who wrote it in `game.json`.
 - **Record what you used.** `game.json` names the tools, the model and the
   kit version. It is honest and it makes the work reproducible. Some
   hosted sessions tell the agent to keep model identifiers out of
@@ -318,7 +306,7 @@ copy drifts."
 | `kit/START.md` | what a contributor is told to point their agent at |
 | `kit/INSTALL.md` | tools per operating system, how to start and check them |
 | `kit/EMULATOR.md` | what an emulator must do, by phase of use, and the test for each |
-| `kit/style.md` | house style for minisite copy |
+| `kit/style.md` | who the minisite is written for, and its tone |
 | `kit/CHECKING.md` | the maintainer's check that lets a run on an unproven model be Silver |
 | `kit/lessons/` | what the kit learned, from which game and whom: one entry to a file |
 | `kit/scripts/` | shared tooling; every script prints usage with `-h` |
