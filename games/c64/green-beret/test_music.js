@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own code. index.html's gb-music block
+// Hold the page's two sound players against the game's own code. how-it-works.html's gb-music block
 // (createDriver) runs Martin Galway's driver on the kit's 6502 over GB_DRIVER_RANGES, for every
 // button of the music player (GB_TUNES) and of the effects player (GB_EFFECTS). The game's own
 // path runs here on the kit's simulator over the whole listing: new_game's instructions that
@@ -19,7 +19,7 @@
 const path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const B = g.run(page, 'gb-music', 'createDriver', 'GB_TUNES', 'GB_EFFECTS', 'GB_DRIVER_RANGES', 'GB_HISCORE');
 const { GB_TUNES, GB_EFFECTS, GB_DRIVER_RANGES, GB_HISCORE } = B;
 const createDriver = vm.runInNewContext('(' + B.createDriver.toString() + ')', {});
