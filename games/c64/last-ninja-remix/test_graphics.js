@@ -28,7 +28,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = globalThis.C64Cpu;
-g.sameBlock('lnr-blow');                   // graphics.html carries index.html's copy, unchanged
+g.sameBlock('lnr-blow');                   // graphics.html carries how-it-works.html's copy, unchanged
 const { lnrTables, lnrAnim } = g.run('graphics.html', 'lnr-blow', 'lnrTables', 'lnrAnim');
 globalThis.lnrAnim = lnrAnim; globalThis.lnrTables = lnrTables;
 const G = g.run('graphics.html', 'lnr-gfx', 'lnrMem', 'lnrFrameCount', 'lnrCompose', 'lnrAreas', 'lnrEnemies', 'lnrSteps', 'lnrStreams',

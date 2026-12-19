@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's widgets against the game's own code, run on the kit's 6502 over the listings.
+// Hold how-it-works.html's widgets against the game's own code, run on the kit's 6502 over the listings.
 // - lnr-title: each level's title card, drawn by its own DrawTitleCard ($4E00) and painted by
 //   C64.renderFrame, against the emulator. The fingerprints below are of the pixels VICE's state
 //   gives with each card on show (the level's title.vsf: memory, colour RAM and the video chip's
@@ -28,7 +28,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.lib('cpu6502');
 g.lib('c64');
 const { lnrTitle } = g.run(page, 'lnr-title', 'lnrTitle');
