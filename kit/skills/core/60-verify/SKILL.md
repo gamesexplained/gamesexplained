@@ -120,10 +120,7 @@ rate") only when the last sample came after a full audit and is within
 the mark. Until then the Source tab says, under its title, that the
 listing has not had a full audit or that its last sample was over the
 mark. So a run publishes without the audit, and the page is honest
-about it. Any order of steps is recorded as it happened: two samples
-with only their own comments corrected between them are two rows, an
-audit of some of the comments says how many of how many, and a second
-model is a row of its own.
+about it.
 
 Start the sample check without asking: one checker is not a fan-out
 (`kit/START.md`), and by this step the run is meant to be unattended.
@@ -148,8 +145,8 @@ When the contributor named a model for checking as the run started
 (`kit/START.md`), every checker runs on it, for samples and audits
 alike, and its id goes in that step's `models`. Start it the way the
 session can: as a subagent on that model, or through the command-line
-tool the contributor named for it, with `checker.md` and the five
-things it asks for. When the session can reach the model neither way,
+tool the contributor named for it (`codex.md` beside this file says
+how), with `checker.md` and the five things it asks for. When the session can reach the model neither way,
 write each checker's brief to `work/handoff/<step>/BRIEF.md`, tell the
 contributor to run it with that model in this clone and have the
 verdicts written beside it, and go on with whatever does not need them.
@@ -201,41 +198,8 @@ anyway, write in `facts.md`, where the error rate would go, the seed and
 the size and that the sample is not checked yet, say so in the pull
 request, and leave `tier` where it was before this step.
 
-What the repository keeps is the result. In `facts.md`, under the
-template's heading `## The listing's error rate`, one paragraph for each
-sample and each audit, in order: for a sample, the seed, the population
-and the sample's size, the checker's model, how many comments were
-wrong, what was wrong with them and what was corrected, and the
-interval; for an audit, how many comments it checked and how many it
-corrected. In `game.json`, `accuracy` is the ledger of every step that
-measured the listing's comments or made them more accurate, in the order
-it happened, each with the model ids that did it (`"unknown"` where
-nobody recorded them): whether the run looked the game up online,
-`{"step": "research", "web": true, "models": [...]}`; the annotation,
-`{"step": "annotate", "models": [...]}`; each sample, `{"step":
-"sample", "size": 60, "wrong": 2, "fixed": 2, "seed": ..., "models":
-[...]}`, where `fixed` is how many of the wrong ones were then
-corrected; each audit, `{"step": "audit", "checked": 640, "of": 640, "fixed": 90,
-"models": [...]}`; a Play tab's port, `{"step": "play", "fixed": 16, "models": [...]}`
-(`70-minisite`, `play.md`); and any other port or widget on a page that
-was checked against the game's code or the game running and showed
-comments wrong, `{"step": "port", "fixed": 15, "models": [...], "note":
-"the stage maps"}`, its note naming what was checked. A sample or audit a maintainer makes for a
-run on an unproven model adds their GitHub login as `"by"`
-(`kit/CHECKING.md`), and so does an audit on proven models on the run of
-a contributor listed in `kit/contributors.json`, and games checked before 12 October 2026 keep that
-older check as a `check` row. Any row may carry a short `note` about
-its own step: each row says what its step did without the others, and
-the table's order says what came before it. `check_docs.py` fails a
-Silver game without a research row, an annotate row and a sample, and a
-sample that found comments wrong without its `fixed`, and the About
-tab's table is made from the list
-(`kit/scripts/accuracy.py`). That section is the one place in `facts.md` where a correction
-is the fact being reported, so `check_docs.py` lets it use the plain
-words ("corrected", "misread", "was wrong") that it fails anywhere else
-in the file; keep the story of how the listing got there in
-`agent-history.md`. The draw, the verdict on each comment and the
-checker's notes are the working record, and stay in `work/reports/`.
+Record each sample and each audit as "What the repository keeps", below,
+says.
 
 ## What a test lets through
 
@@ -298,18 +262,14 @@ tested. Typical tests:
   from the main loop is only as regular as the loop: put a non-stopping
   checkpoint on a routine that certainly runs once a frame (the last
   raster handler) and one on the counter's routine, advance a few hundred
-  frames, and compare the counts. One game's "30 seconds" ran 195 passes
-  in 250 frames and lasted up to 40 seconds. A rate read from the code
-  ("each frame", "for 20 frames") needs the same count, or every branch
-  between the loop's top and the call: one main loop ran its path and
-  animation routines only on alternate passes, by a byte its interrupt
-  flipped, and the listing's comments and the decoder that described
-  every path said "frames" where each was two; another run read a
-  counter as falling every 64 frames from its `AND #$3F` and missed the
-  two branches before it, which made it 65,536. A counter compared with
-  `CMP`/`BCS` against a table value ticks every value + 1 frames, and a
-  measurement that comes out "about" the prediction is a failed test
-  until the gap is explained.
+  frames, and compare the counts. A rate read from the code ("each
+  frame", "for 20 frames") needs the same count, or every branch between
+  the loop's top and the call: a main loop can run some routines only on
+  alternate passes, by a byte its interrupt flips, and a branch before an
+  `AND #$3F` can make a 64-frame count far longer. A counter compared
+  with `CMP`/`BCS` against a table value ticks every value + 1 frames,
+  and a measurement that comes out "about" the prediction is a failed
+  test until the gap is explained.
 - **Prove reachability with inputs, not pokes.** Poking a state and
   watching the routine accept it proves what the *code* does. It does not
   prove a player can get there: the way the loop orders its tests may make
@@ -413,9 +373,36 @@ A check is done to change what the page and `facts.md` say, and that
 change is what a reader and the next agent need. Commit the corrections,
 and a line in `facts.md`'s list of live tests naming what was run and
 what it showed. The scripts and what they print stay in `work/`, with the
-snapshots they read. Code is committed when a page depends on it, such as
-a port behind a Play tab and its tests, or a solver behind a solution,
-each with a README naming the private inputs it needs.
+snapshots they read, and so do a sample's draw, the verdict on each
+comment and the checker's notes, in `work/reports/`. Code is committed
+when a page depends on it, such as a port behind a Play tab and its
+tests, or a solver behind a solution, each with a README naming the
+private inputs it needs.
+
+**The listing's error rate.** In `facts.md`, under the template's heading
+`## The listing's error rate`, write one paragraph for each sample and
+each audit, in order. A sample's gives the seed, the population and the
+sample's size, the checker's model, how many comments were wrong, what
+was wrong with them, what was corrected, and the interval. An audit's
+gives how many comments it checked and how many it corrected. It is the
+one place in `facts.md` where a correction is the fact being reported,
+so `check_docs.py` lets it use the plain words ("corrected", "misread",
+"was wrong") that it fails anywhere else in the file. The story of how
+the listing got there goes in `agent-history.md`.
+
+**The `accuracy` ledger.** In `game.json`, `accuracy` lists every step
+that measured the listing's comments or made them more accurate, in the
+order it happened, each with the model ids that did it. Record each step
+as it happened, whatever the order: two samples with only their own
+comments corrected between them are two rows, an audit of some of the
+comments says how many of how many, and a second model is a row of its
+own. A port that showed comments wrong is a step too: a Play tab's port
+(`70-minisite`, `play.md`) and any other port or widget checked against the game's code
+or the game running. The About tab's table is made from the list, and
+the header of `kit/scripts/accuracy.py` is the manual: every kind of row
+with an example, what each field means, a maintainer's `by` included, and
+which rows Silver needs (`check_docs.py` fails a Silver game without
+them).
 
 Never commit a copy of what the repository already holds (the listing's
 comments or bytes), an inventory of every routine or every input value, a

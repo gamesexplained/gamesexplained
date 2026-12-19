@@ -112,6 +112,10 @@ Room 18's walls spell REST ROOM in letters five rows high, each stroke
 two cells wide: REST on rows 2-6 and ROOM on rows 8-12, the two Rs
 alike, with no bar across their feet. *(live: plus4emu's screen of
 room 18)*
+Room 1's walls spell HA HA in the same way, letters five rows high on
+rows 7-11, inside a box of wall from row 5 to row 13; room 1's
+vitamin (row 7, column 24) lies between the uprights of the second H.
+*(its wall bitmap, from the listing)*
 
 **The player** is two columns of three rows on the screen, but drawn in
 six characters of his own, `$78`-`$7D` (`draw_player`). Each pass
@@ -428,9 +432,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Room 0 at the first pass of a game started with F1, drawn from memory by the site's TED renderer: the screen at `$0C00`, its colours at `$0800` and the character set at `$3800`, all as the game's `start_turn` leaves them, run on the kit's 6502.
 - Against plus4emu's picture of the same moment, 0 of the 64,000 pixels differ; drawn with one set of colours, 38,408 do.
 
-### index.html
+### how-it-works.html
 
-- The title and room 14, in plus4emu.
 - Run that way, it makes the same 2,238 writes as the plus4emu emulator's sound log of the title's first 774 frames, with the same values in the same frames.
 - Each effect as the game makes it, recorded on the kit's model of the C16 (`kit/c16/machine.js`) running the game's code from the listing, in room 0 at the start of a game: the refill as the first turn starts, the fall that follows, a jump from the floor, and the D key. plus4emu's sound log of the same steps has the same writes with the same values, each within a fifth of a frame.
 - The last column is the game's `is_solid` (`$22E6`), run on the kit's 6502 on each character: the ones for which it sets the carry, a one-bit flag in the processor, stop him walking into them.
@@ -438,6 +441,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - That is about the speed of the loop in the rooms timed in plus4emu, 0.39 to 0.42 passes a frame.
 - `new_game` (`$31F5`), `read_input` (`$2543`), `player_pass` and `pause_check`; all tried in plus4emu.
 - The vitamin's four pictures, characters `$D7` to `$DA`, turned by the game's `rotate_vitamin_chars` (`$2844`) on the kit's 6502, once a pass at 20 passes a second, in room 0's vitamin colour.
+
+### index.html
+
+- The title and room 14, in plus4emu.
+- The rooms that the reviewers describe, read from their records in the listing (`room_ptr_lo`, `room_ptr_hi`): room 1's walls spell HA HA, room 14 has six crushers in a row over a cannon, room 18 refills the EGY bar every pass, room 0's vitamin lies at the foot of a shaft that only room 5's ladder reaches, and in rooms 5 and 8 force fields stand in the line of a cannon's shots.
+- Plus/4 World's cheat that prevents the BREAK crash pokes 512-515, which are `$0200`-`$0203`, the bytes after the stack that the KERNAL reads in the freeze (`facts.md`, "The stack").
 
 ### play.html
 

@@ -31,8 +31,8 @@ flashing).
 
 ## For Gold, and so Diamond
 
-A human pass over the copy, section by section, on all five pages
-(`index.html`, `play.html`, `discoveries.html`, `levels.html`,
+A human pass over the copy, section by section, on all six pages
+(`index.html`, `how-it-works.html`, `play.html`, `discoveries.html`, `levels.html`,
 `solution.html`), setting `copy` in `game.json` to what the pass did.
 With the Play tab Platinum, that pass makes the game Diamond.
 

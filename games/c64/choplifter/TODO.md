@@ -15,7 +15,7 @@ except the last.
 | Reference screenshots | Bronze | 6 images in `reference/`, all taken from the emulator in this run |
 | Coverage >= 80 % | Silver | **100 %**, 23,661 of 23,661 tracked bytes |
 | `facts.md` | Silver | done |
-| Every feature confirmed or explicitly open | Silver | done; two rows open, each with the search described, and two marked differs |
+| Every feature confirmed or explicitly open | Silver | done; two rows open, each with the search described, and one marked differs |
 | `symbols.json` exported, `listing.json` built from it | Silver | 1,307 symbols, 573 of them user, 790 comments; listing passes `check_listing.py` |
 
 ## Missing for Gold
@@ -24,7 +24,7 @@ except the last.
 |---|---|
 | 100 % coverage | done |
 | Interactive article | done: eight sections on How it works, each with something to press, and the bugs and quirks on Discoveries |
-| A finding beyond the documentation verified live | done, several. The shot that cannot hit anything (`$AD86` / `$B344`), the tank spawn that lands outside the world (`$9F54`), the free list built four links too long (`$AA11`) |
+| A finding beyond the documentation verified live | done, several. The turned shot that can hit only a tank (`$AD86` / `$B344` / `$B552`), the tank spawn that lands outside the world (`$9F54`), the free list built four links too long (`$AA11`) |
 | **A human has read the copy** | **not done.** `copy` in `game.json` is `agent` and stays that way until a human reads it |
 
 Everything for Gold except the human read is in place, so the tier moves

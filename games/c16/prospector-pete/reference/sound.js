@@ -3,7 +3,7 @@
 // by the code in the listing that starts it in the game, then sound ($3689) once a frame, as irq_play
 // calls it, all on the kit's 6502 (C64Cpu, bare) over the listing's memory, every write to TED's sound
 // registers kept in the log that site/lib/ted-sound.js plays (kit-c16-sound: cycles from the log's
-// start). index.html loads it after ../../lib/cpu6502.js and reference/pete.js; test_pete.js holds the
+// start). how-it-works.html loads it after ../../lib/cpu6502.js and reference/pete.js; test_pete.js holds the
 // logs to what the game wrote in plus4emu (facts.md, "Live tests").
 //
 //   PeteSound.EFFECTS              the seven, in the order sound plays them: { name, ... }

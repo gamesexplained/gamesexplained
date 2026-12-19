@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold How it works' port of the sound driver (createDriver in index.html, the tune and effects
+// Hold How it works' port of the sound driver (createDriver in how-it-works.html, the tune and effects
 // players) against the game's own driver at $7554, run in kit/cpu/cpu6502.js on the bytes of the
 // committed listing.json: every SID write of every call, in order, and the driver's zero-page state
 // after it. The title tune through two passes and more; every effect on both voices, flagged and
@@ -15,7 +15,7 @@ const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 g.lib('c64', 'sid');
 
-const { createDriver } = g.run('index.html', 'createDriver');
+const { createDriver } = g.run('how-it-works.html', 'createDriver');
 
 (async () => {
   const ram = (await C64.load('listing.json')).ram;
@@ -74,7 +74,7 @@ const { createDriver } = g.run('index.html', 'createDriver');
   // the tune player's timing: the page's player with the page's period, run for 500 PAL frames,
   // makes 208 calls, the first the setup and every later one counting $E1 down
   {
-    const E = C64Sid.engine(), m = /getElementById\('gdo-tune'\)[^;]*?period: (\d+)/.exec(g.read('index.html'));
+    const E = C64Sid.engine(), m = /getElementById\('gdo-tune'\)[^;]*?period: (\d+)/.exec(g.read('how-it-works.html'));
     const d = createDriver(Object.assign({ kind: 'tune' }, DATA)), RATE = 48000;
     const p = E.createPlayer(d, RATE, { period: m ? +m[1] : undefined });
     p.command({ cmd: 'start', tune: 0 });

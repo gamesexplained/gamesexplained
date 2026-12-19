@@ -94,81 +94,50 @@ in a chain (`10-orient`, step 3).
 
 ## The sound
 
-Port the game's own music driver and play it through the site's model of
-the SID, `../../lib/sid.js`: it runs the driver once a frame, plays it,
-and shows each voice as a bouncing ball, or on a piano roll, with the
-lines the port supplies about what the driver read. When the game calls its driver from a CIA
-timer instead, pass the timer's period in cycles (the latch plus 1) to
-`mount` as `period`, and port one call to each `play()`: the player keeps
-the game's tempo, where mapping calls to frames in the port makes a
-note's length wander by up to a frame. The script's header gives the
-driver's contract and what the model leaves out.
+The page plays through the site's model of the SID, `site/lib/sid.js`
+(`../../lib/sid.js` on a page). Its header is the manual: the driver's
+contract, `mount` and its options, and what the model leaves out.
 
-The game's own driver, run inside `createDriver` on the kit's 6502,
-counts as a port, its code and tables embedded in the page as data like
-any widget's. Write no 6502 of your own: the page loads the kit's after
-`sid.js`, as `../../lib/cpu6502.js`, and `sid.js` hands it to
-`createDriver` as its second argument, `C64Cpu`, in the AudioWorklet too,
-where the driver reaches nothing outside its own text.
-`new C64Cpu.CPU(memory, { port: 0x35, io })` gives a 6502 whose `io`
-answers the chips at `$D000`-`$DFFF`, and its `call(entry, regs)` runs a
-routine to its return. What the test then checks is what the driver
-adds: its entry points, its registers and its chips. Hand `createDriver`
-the module, `require('<repo>/kit/cpu/cpu6502.js')`, and compare every
-write of every tune, frame by frame, with the same calls made on the
-simulator as the game makes them. Make the test's `createDriver` from its
-source text alone, `vm.runInNewContext('(' + createDriver + ')', {})`, as
-the worklet makes it: one taken from the page's scope passes a driver
-that uses the page's other names, and on the page that driver is silent.
-Say in the caption that the page runs the game's own player.
-Give the player each write's cycle as well, in `times` (the driver's
-contract at the top of `site/lib/sid.js`): `cpu.cycles` at the write less
-its count when the call began. Without it a frame's writes land at one
-instant, and a driver that restarts a note by turning the gate off and,
-some hundred cycles later, on again loses the note, because an envelope
-at full level released and attacked at one instant wraps to 0, on the
-chip as in the model (`kit/lessons/2026-11-15-timed-sid-writes.md`).
-
-A game with no driver, whose routines each write the chip themselves,
-still plays its effects through `mount`, so the reader gets the ball and
-the piano roll as for any game's sound. Record what the port writes for
-each effect, as the port collects its writes (a period of the player's
-each, such as a twelfth of a frame), reduce and encode the recording
-with `kit/c64/sid_record.js`, load it from a script beside the page,
-and play it with that file's `replayDriver`, copied into the page as it
-is there. A test beside the page makes the recording again from the port
-and fails where it differs, so a change to the port cannot leave the
-page playing old sound. Each button is one effect alone, as on a game
-with a driver: of the writes to a voice's frequency and control
-registers, keep only those of the effect's own routines (the port's
-innermost routine on the call stack names the writer), and start every
-voice with its waveform and gate off, because a moment of play mixes the
-sounds of everything happening in it. `C64Sid.host({ live: true })` is
-for a picture that runs as the reader watches, such as a Play tab or an
-ending (`C64Screen`), where the sound keeps time with it: a page of
-effects that streams a port live has no seek bar, no ball and no piano
-roll, and its sound depends on the reader's frame rate.
-
-Writes that match the game's frame by frame can still be silent: the chip
-plays nothing while the low four bits of `$D418` are 0, and many games
-set the volume once, at start-up, outside the driver. Find who writes
-`$D418` (the register census) and run that step, or the call that makes
-it, before each button, as the game ran it before the sound; the test
-fails a frame that gates a voice on at volume 0. Then
-`node kit/c64/sid_check.js _site [<page> ...]` plays every button of the
-built pages through the player's own worklet and fails one that stays
-silent, whose driver stops there, or that plays on after Stop. The player
-calls a driver until its `playing()` says false, so `stop()` runs the
-game's own stop routine and `playing()` reads the state that routine
-sets. A button the game leaves silent says so in its label, "(silent)".
-CI runs it over the whole site. It needs
-Playwright and a Chromium, which `tools.py get-node` and `tools.py
-get-chromium` put in `tools/` (`kit/INSTALL.md`, "Browser checks"), so a
-machine with only Firefox runs it too.
-
-The filter is off unless the page passes `filter: '6581'` (or `'8580'`)
-to `mount`, which also shows a switch to compare it with no filter; pass
-it when the game sets the filter, and say in the caption that the cutoff
-is one chip's. To measure what a reader reports missing, render the
-writes through the model in node (`C64Sid.engine()`) and measure the
-output.
+- **Run the game's own driver on the kit's 6502, or port it.** Write no
+  6502 of your own: load `../../lib/cpu6502.js` after `sid.js`, which
+  hands it to `createDriver` as `C64Cpu`, in the AudioWorklet too. The
+  test hands `createDriver` the same simulator,
+  `require('<repo>/kit/cpu/cpu6502.js')`, and compares every write of
+  every tune, frame by frame, with the game's own calls made on the
+  simulator.
+- **Make the test's `createDriver` from its source text alone**,
+  `vm.runInNewContext('(' + createDriver + ')', {})`, as the worklet
+  makes it: one taken from the page's scope passes a driver that uses the
+  page's other names, and on the page that driver is silent.
+- **Give the player each write's cycle, in `times`.** Without them a
+  frame's writes land at one instant, and a driver that turns a gate off
+  and on again a few hundred cycles later loses the note
+  (`kit/lessons/2026-11-15-timed-sid-writes.md`).
+- **A game that calls its driver from a CIA timer** passes the timer's
+  period in cycles (the latch plus 1) to `mount` as `period`, and the
+  port makes one call to each `play()`, so the player keeps the game's
+  tempo.
+- **A game with no driver**, whose routines each write the chip
+  themselves, still plays its effects through `mount`, from a recording
+  of what the port writes for each effect: `kit/c64/sid_record.js`
+  reduces and encodes it and gives the `replayDriver` the page copies,
+  and a test beside the page makes the recording again from the port, so
+  the page cannot keep playing old sound. Record each effect alone: keep
+  only the writes its own routines make to each voice's frequency and
+  control registers, and start every voice with its waveform and gate
+  off. `C64Sid.host({ live: true })` is for a picture that runs as the
+  reader watches (a Play tab, an ending), not for a page of effects,
+  where it would have no seek bar, no ball and no piano roll.
+- **Find who sets the volume.** The chip plays nothing while the low four
+  bits of `$D418` are 0, and many games set them once, at start-up,
+  outside the driver. Find the writer (the register census) and run that
+  step before each button, as the game ran it before the sound. Then
+  `node kit/c64/sid_check.js _site [<page> ...]` plays every button of
+  the built pages through the player's own worklet and fails one that
+  stays silent, whose driver stops, or that plays on after Stop; CI runs
+  it over the whole site. A button the game leaves silent says so in its
+  label, "(silent)".
+- **Pass `filter: '6581'` (or `'8580'`) to `mount` when the game sets the
+  filter**, and say in the caption that the cutoff is one chip's.
+  `C64Sid.engine()` renders writes through the model in node, to measure
+  what a reader reports missing.

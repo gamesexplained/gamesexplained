@@ -10,7 +10,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { dataReader, dragonsGame } = g.run('index.html', 'ports', 'dataReader', 'dragonsGame');
+const { dataReader, dragonsGame } = g.run('how-it-works.html', 'ports', 'dataReader', 'dragonsGame');
 
 const LIVE = [
   ['BLOC', 'won'], ['BBBB', 'witch'], ['CXBLO', 'won'], ['OOCXLLLXL', 'witch'], ['XBBBLLXCLL', 'witch'],

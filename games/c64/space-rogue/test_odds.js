@@ -8,7 +8,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const { CPU } = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const g = game(__dirname);
 const { shipOdds } = g.run('ships.html', 'sr-odds', 'shipOdds');
-const { huffmanCodes } = g.run('index.html', 'sr-huff', 'huffmanCodes');
+const { huffmanCodes } = g.run('how-it-works.html', 'sr-huff', 'huffmanCodes');
 const E = g.listing('parts/engine/listing.json');
 const maps = JSON.parse(g.read('levels.html').match(/<script type="application\/json" id="sr-maps">([^<]*)<\/script>/)[1]);
 const classTypes = Array.from(E.ram.subarray(0x2D24, 0x2D38));

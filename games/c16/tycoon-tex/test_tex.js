@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Hold reference/tex.js, the engine index.html, graphics.html, discoveries.html and levels.html run, to the game's
+// Hold reference/tex.js, the engine how-it-works.html, graphics.html, discoveries.html and levels.html run, to the game's
 // own code in the committed listing and to what the game did in plus4emu (facts.md, "Live tests").
 // The engine runs the game's routines on the kit's 6502; what it adds is how it calls them and how
 // it draws, and that is what this checks.
-// - The frame: index.html's embedded copy of the memory of level 10 in plus4emu (#tex-frame), drawn
+// - The frame: how-it-works.html's embedded copy of the memory of level 10 in plus4emu (#tex-frame), drawn
 //   band by band with Tex.picture, against plus4emu's screenshot reference/level10-frame.png: every
 //   pixel the same. Drawn with one set of TED's registers instead, 20,797 differ, so the bands are
 //   what makes it right.
@@ -49,7 +49,7 @@ function png(file) {
   return (x, y) => [raw[y * st + 1 + 3 * x], raw[y * st + 2 + 3 * x], raw[y * st + 3 + 3 * x]];
 }
 {
-  const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, 'how-it-works.html'), 'utf8');
   const D = JSON.parse(page.match(/<script type="application\/json" id="tex-frame">([^<]*)<\/script>/)[1]);
   const A = L.ram.slice(), byte = (s, i) => parseInt(s.substr(2 * i, 2), 16);
   for (let i = 0; i < 1000; i++) { A[0x0800 + i] = byte(D.screen, i); A[0x0C00 + i] = byte(D.screen, 1000 + i); }

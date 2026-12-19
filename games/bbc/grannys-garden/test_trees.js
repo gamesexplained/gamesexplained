@@ -9,8 +9,8 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { treeString, vduPrint, magicTree, road } = g.run('index.html', 'ports', 'treeString', 'vduPrint', 'magicTree', 'road');
-const { SCREENS } = g.run('index.html', 'data', 'SCREENS');
+const { treeString, vduPrint, magicTree, road } = g.run('how-it-works.html', 'ports', 'treeString', 'vduPrint', 'magicTree', 'road');
+const { SCREENS } = g.run('how-it-works.html', 'data', 'SCREENS');
 
 let bad = 0;
 const fail = (...what) => { if (bad++ < 20) console.log('TREES', ...what); };

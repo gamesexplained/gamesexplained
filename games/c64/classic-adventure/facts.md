@@ -399,7 +399,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The same moment in VICE, 8 October 2026: after the 10,000th command, LOOK and SCORE print only blank lines.
 
-### index.html
+### how-it-works.html
 
 - The port was run beside the game's own code in a 6502 simulator for 504 sessions and 137,126 typed lines, and printed the same text and left the same variables after every line.
 

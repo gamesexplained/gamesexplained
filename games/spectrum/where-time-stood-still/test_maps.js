@@ -30,7 +30,7 @@ function area(n) {
 const built = {}, machines = {};
 for (const n of AREAS) { const a = area(n); built[n] = a.data; machines[n] = a.M; }
 const RE = /(<script type="application\/json" id="wtss-areas">)([\s\S]*?)(<\/script>)/;
-const PAGES = { 'levels.html': AREAS, 'index.html': [13] };
+const PAGES = { 'levels.html': AREAS, 'how-it-works.html': [13] };
 const want = page => Object.fromEntries(PAGES[page].map(n => [n, built[n]]));
 if (process.argv.includes('--write')) {
   for (const page of Object.keys(PAGES)) {

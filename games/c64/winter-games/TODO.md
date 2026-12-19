@@ -34,9 +34,12 @@ recommended before the page is relied on (`kit/CHECKING.md`).
 - Side 1 has 47 sectors, track 20 sector 0 to track 24 sector 11, that the
   BAM marks used and no file holds, chained like a file. Nothing in this
   run read them.
-- Who wrote the C64 version: Wikipedia names Richard A. Ditton, the
-  C64-Wiki Chris Oberth, whom Wikipedia credits with the Apple II version
-  (`features.md`). The title screen names only Action Graphics.
+- Whether the 47 unlisted sectors on side 1 hold anything of the closing
+  ceremony that file record 2 (`?`) keeps a place for: the record gives
+  Summer Games II's closing ceremony's addresses (`facts.md`, "Overview
+  sources").
+- Who drew the graphics: Wikipedia credits Lonnie D. Ropp and Michael
+  Kosaka, and no other source read for the Overview says what either drew.
 
 ## Article ideas
 

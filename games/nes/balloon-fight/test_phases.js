@@ -12,7 +12,7 @@ const g = game(__dirname);
 const { buildPhase, startSprites } = g.run('levels.html', 'nes-phases', 'buildPhase', 'startSprites');
 const L = g.listing();
 const ROM = new Uint8Array(0x4000); for (let i = 0; i < 0x4000; i++) ROM[i] = L.ram[0xC000 + i];
-const page = g.read('index.html');
+const page = g.read('how-it-works.html');
 const data = JSON.parse(/<script type="application\/json" id="bf-data">([\s\S]*?)<\/script>/.exec(page)[1]);
 const STAR = new Set([0x24, 0xED, 0xEE, 0xEF]);
 let passed = 0;

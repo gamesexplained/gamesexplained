@@ -146,3 +146,18 @@ lab timer at `$B17A` said the cat walks in phase 2, which is Wiz.
 Shapes `$4A`, `$4B`, `$63`, `$64` and `$7F` are in no record, list or
 routine found, and bonus type 10, which shares type 9's record, is never
 asked for by the bonus stage's script.
+
+## 19 December 2026: the Overview
+
+The first page moved to `how-it-works.html`, and a new Overview took
+`index.html`: the game, the code against what the manual, the makers and
+the reviews said, Sensible Software and Martin Galway, the making, the
+reception and other people's work. The old page had no "The game"
+section, so that section was written new from the manual and the
+reference screenshots. Sources are listed in `facts.md`, "Overview
+sources". The archive.org items for these Zzap!64 scans have no
+`_page_numbers.json`; the leaf of a page was found from the `_djvu.xml`
+(one `<OBJECT>` per leaf), and in every issue used here leaf n is page
+n + 1. web.archive.org refused connections, so the archived Martin
+Galway interview that Wikipedia cites was not read, and Retro Gamer 31's
+making-of was not found online.

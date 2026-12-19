@@ -1,5 +1,5 @@
 'use strict';
-// Holds index.html's recorded sounds to the game's own sound routines: each runs again on the kit's
+// Holds how-it-works.html's recorded sounds to the game's own sound routines: each runs again on the kit's
 // SM5A, on the program rebuilt from listing.json (the catch's tone at $02AD, the step's burst at
 // $029F, play_tone at $02B0 with the miss's code 9 and with $B, the beep at $00A6, the alarm's buzz
 // at $028E), and the cycles at which the buzzer's pin R1 changes must be the page's.
@@ -21,7 +21,7 @@ function sound(entry, a) {
   let n = 0; while (m.pc !== phys[0x0038] && n++ < 400000) m.step();
   return edges;
 }
-const rec = JSON.parse(g.read('index.html').match(/const REC = (\{.*\});\n/)[1]).sounds;
+const rec = JSON.parse(g.read('how-it-works.html').match(/const REC = (\{.*\});\n/)[1]).sounds;
 const runs = { catch: [0x02AD, 0], click: [0x029F, 0], miss: [0x02B0, 9], beep: [0x00A6, 0], beepB: [0x02B0, 0xb], alarm: [0x028E, 0] };
 let bad = 0;
 for (const k in runs) {

@@ -57,8 +57,9 @@ already Platinum, that makes the game Diamond.
 - Who wrote the C64 conversion: the C64 instruction booklet credits only
   the Spectrum's programmers, J Wilson, D Martin, B Notarianni and
   R France. A web search on 30 October 2026 found no named programmer for
-  the C64 version (Lemon64 refused the request). The search's summary of
-  Giant Bomb's Martech page gave the C64 music to David Whittaker, where
-  the booklet says "Millers"; the page itself was not read, and the
-  booklet's credit stands until someone checks.
+  the C64 version (Lemon64 refused the request), and Computer Gaming
+  World's review of September 1988 names the same four.
+- Who "Millers" were. The booklet credits them with the music; the High
+  Voltage SID Collection files the same sound code under David Whittaker
+  (facts.md, "Overview sources").
 - What the 17 sound effects and the alarm were for.

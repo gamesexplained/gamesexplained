@@ -110,3 +110,19 @@ turns sprites on; the page turns all eight on, as the arena has them.
 Log rolling's falls place sprites above the lumberjack's place, and the
 chip's y wraps at 256, so the page takes each sprite's place as the
 one nearest the pose's first sprite.
+
+## Follow-up: the Overview (19 December 2026, claude-opus-5-5)
+
+The first page moved to `how-it-works.html` and a new `index.html`
+became the Overview: the game, the reviews against the code, the
+designer, the programmers, how it was made, the reception and other
+people's work. MobyGames and zzap64.co.uk answered 403, AtariAge too,
+and C64-Wiki was skipped, so the K-Byte history rests on the Game
+Developer Research Institute's page and Jimmy Maher's article. The
+find of the night was in the comments under Maher's article: two long
+notes by Matt Householder, from 2026. The Commodore User and Computer
+and Video Games scans of the Internet Archive have poor text layers;
+their reviews were found by searching the second upload of C+VG 63 and
+the leaf numbers in Wikipedia's references. Zzap!64 22's high-score
+table gave Gary Penn's cliff-diving 101, the gull's score.
+

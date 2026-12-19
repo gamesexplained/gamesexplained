@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the pages' sound players against the game's own sound driver. index.html's ant-music
+// Hold the pages' sound players against the game's own sound driver. how-it-works.html's ant-music
 // block (createDriver) runs the driver on the kit's 6502, handed in as sid.js hands it, from the
 // listing's bytes over ANT_DRIVER_RANGES alone, for every button of the music player (ANT_TUNES)
 // and of the effects player (ANT_EFFECTS). Here the same driver runs on the kit's simulator over
@@ -10,12 +10,12 @@
 // music_tick runs between its two stores to $DC0E. Both must write the same values to the same
 // registers in the same order in every step of ANT_STEP cycles, for 60 seconds of each button or
 // until it ends, and end on the same step. Discoveries carries the same block, which sameBlock
-// holds to index.html's. It exits 1 on any difference.
+// holds to how-it-works.html's. It exits 1 on any difference.
 //   node games/c64/the-sacred-armour-of-antiriad/test_music.js [page.html]
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('ant-music');
 const { createDriver, ANT_TUNES, ANT_EFFECTS, ANT_DRIVER_RANGES, ANT_STEP } =
   g.run(page, 'ant-music', 'createDriver', 'ANT_TUNES', 'ANT_EFFECTS', 'ANT_DRIVER_RANGES', 'ANT_STEP');

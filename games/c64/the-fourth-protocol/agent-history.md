@@ -105,3 +105,14 @@ sound went on; `test_music.js` holds Stop to the title's own SPACE.
 one-time pads are not in the program), what `XXXCOPY` checks, and what
 the disk's 43 sectors that no file holds contain beyond the boot's second
 stage and the episode loader.
+
+**Overview (19 December 2026, claude-opus-5-5).** The old first page
+moved to `how-it-works.html`, and a new `index.html` became the Overview:
+the game, the Electronic Pencil Company's name inside it, a table of what
+the hint book, the manual and Zzap!64 said against the code, the makers,
+the making, Zzap!64's Gold Medal review and other people's work. The
+designers' hint book, kept off the pages by the first run, is cited here
+for what the designers said; its PDF stays out of the repository. Its
+coded answers use the top row of pad 1, and the decodings that matter
+(HIS WIFE, WARBURTON, BANISTER, MARAS) agree letter for letter, but the
+page quotes only its plain text.

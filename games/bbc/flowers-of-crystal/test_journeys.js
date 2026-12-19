@@ -10,7 +10,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const P = g.run('index.html', 'ports', 'places', 'way', 'forecast', 'hazards');
+const P = g.run('how-it-works.html', 'ports', 'places', 'way', 'forecast', 'hazards');
 
 // From place p (row, Centre 0 to Mountains 7) to n (column)
 const LIVE = {

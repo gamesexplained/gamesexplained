@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the pages' shape reader (gs-shapes, in graphics.html's viewer and in index.html, whose
+// Hold the pages' shape reader (gs-shapes, in graphics.html's viewer and in how-it-works.html, whose
 // weapons table names the targets by it) to the flight's listing. gsShape reads a
 // shape's record from its first byte; for every shape the listing labels between $1EC9 and $2FF0,
 // the record gsShape reads must end exactly where the listing's next labelled record begins, or
@@ -9,7 +9,7 @@
 //   node games/c64/gunship/test_shapes.js [page.html]   (both pages when none is named)
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
-const g = game(__dirname), pages = process.argv[2] ? [process.argv[2]] : ['graphics.html', 'index.html'];
+const g = game(__dirname), pages = process.argv[2] ? [process.argv[2]] : ['graphics.html', 'how-it-works.html'];
 const L = g.listing('parts/flight/listing.json');
 const starts = L.listing.index.map((e) => e.a).sort((a, b) => a - b);   // the labelled records
 let failed = 0;

@@ -1,5 +1,5 @@
 // Checks the How it works page's port of Walker's Warbles' music driver (between the
-// warbles-driver markers in index.html) against the driver itself ($1000-$1419) run in the kit's
+// warbles-driver markers in how-it-works.html) against the driver itself ($1000-$1419) run in the kit's
 // 6502 simulator on the bytes of the demo's committed listing. For each of the sixteen tune
 // headers, started as the demo's init ($1000) starts it and played by its play ($104D) once a
 // frame, as the raster interrupt calls it: every SID write of every frame, in order, the
@@ -15,7 +15,7 @@ const { CPU } = require(path.join(__dirname, '../../../../kit/cpu/cpu6502'));
 const L = require(path.join(__dirname, '../parts/warbles/listing.json')).records;
 const N = +process.argv[2] || 20000;
 const src = process.argv[3] ? fs.readFileSync(process.argv[3], 'utf8')
-  : fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('// <warbles-driver>')[1].split('// </warbles-driver>')[0];
+  : fs.readFileSync(path.join(__dirname, '../how-it-works.html'), 'utf8').split('// <warbles-driver>')[1].split('// </warbles-driver>')[0];
 const createDriver = new Function(src + '\nreturn createDriver;')();
 const image = new Uint8Array(65536);
 for (const r of L) if (r.b) image.set(r.b, r.a);

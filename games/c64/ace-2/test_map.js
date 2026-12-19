@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The map widget's lookup (a2-map, index.html) against the game's own, map_square_check ($14AF),
+// The map widget's lookup (a2-map, how-it-works.html) against the game's own, map_square_check ($14AF),
 // on the listing's bytes in the kit's 6502: for every position on the map (the top bytes 0-239
 // across and 0-95 down, each with a random middle byte), plane one's record is set there with the
 // last ground ($6A) different from both answers, the routine is called, and what it stores in
@@ -13,7 +13,7 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('cpu6502');
 const { CPU } = C64Cpu;
-const { a2Ground } = g.run('index.html', 'a2-map', 'a2Ground');
+const { a2Ground } = g.run('how-it-works.html', 'a2-map', 'a2Ground');
 const L = g.listing();
 const Z = { a: 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 };
 let bad = 0, n = 0, seed = 2468;

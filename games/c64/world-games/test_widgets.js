@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the sums in index.html's wg-rules block to the game's own routines, run on the kit's
+// Hold the sums in how-it-works.html's wg-rules block to the game's own routines, run on the kit's
 // simulator over each part's listing, for every input the page can give them and more:
 // - wlGood against wl_multiply ($1DCB) and the 1 that $1910 puts in place of 0, for every
 //   window length and factor, 0 to 255 each (weightlifting);
@@ -24,7 +24,7 @@
 //   it the judges vote, two white lamps at least, before down puts the weight down;
 // - wlDrawPlates against wl_draw_plates ($1A14) for 3,000 poses and weights one after another,
 //   every byte of the bitmap after each (weightlifting).
-// And discoveries.html's wg-disc block, with its copy of wg-rules held to index.html's:
+// And discoveries.html's wg-disc block, with its copy of wg-rules held to how-it-works.html's:
 // - slKeeps against sl_keep_result ($F20C) in the final heat, for 20,000 random pairs of times
 //   and every pair of seconds, the first heat's result kept as the game keeps it (slalom);
 // - lrStep against lr_step ($2183), for every speed's high byte, both ways (log rolling).
@@ -33,7 +33,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 g.sameBlock('wg-rules');
 const { wlGood, bullNext, lrPoints, suFinal, wlPlates, wlStrip, wlDivide, wlLift, wlHolds, wlJudges, wlDrawPlates } =
   g.run(page, 'wg-rules', 'wlGood', 'bullNext', 'lrPoints', 'suFinal', 'wlPlates', 'wlStrip', 'wlDivide', 'wlLift', 'wlHolds', 'wlJudges', 'wlDrawPlates');

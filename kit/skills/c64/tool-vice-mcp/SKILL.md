@@ -297,54 +297,34 @@ the batch.
 
 ### Recording what ran
 
-`kit/c64/codemap.py` builds the game's code map from VICE's executed-address
-record: `zap` clears it at the start of a play session, `dump` writes
-`games/c64/<slug>/codemap.json` at the end. The record is VICE's monitor
-memmap, a per-address access map that marks every address the CPU fetched an
-instruction from. Unlike the cpuhistory ring buffer (8,192 entries, ~28 ms)
-it covers a whole session, across stops, `frames()` and snapshot loads (a
-loop run after each was recorded beside the ones before it, v3.13.2 on
-Linux, 10 October 2026), and `zap` and `dump` work on a running or a
-stopped machine. VICE answers its monitor only while the machine runs, and
-a connection it answers after the client has gone wedges the monitor
-("Broken pipe" on every frame in `tools/logs/vice.log`, and no further
-connection answered until the emulator restarts), so reach the monitor
-only through `codemap.py`, which runs a stopped machine for the command
-and stops it again. Record a code map in one session: load the game,
-`zap` once it runs, play it, and `dump` at the end. The memmap's
-ROM and RAM columns follow the address, not the banking, so code run from
-RAM under the KERNAL or BASIC is listed as ROM execution, and `dump` leaves
-it out unless given `--under-rom`; it says how many such instructions it
-saw. For a game that runs code under a ROM, zap only after the game has
-banked the ROM out, or the KERNAL's interrupt handler from its start-up is
-kept as game code. The emulator listens for its monitor on the
-port above the MCP port (6511 by default). `check_listing.py` fails the game
-while `symbols.json` types any ran byte as data. `dump` sizes each
-instruction from the RAM as the session ends, so code the game rewrote after
-running it decodes from the new bytes: where two instructions then overlap
-without ending together, it counts only their opcodes and prints the
-addresses, but a rewritten instruction that overlaps no other still claims
-the bytes after it. When `check_listing.py` names ran bytes that no code
-path reaches, look for a routine that writes over that code before
-suspecting the listing. Do not use `trace exec`
-tracepoints for this: a full-address-space trace floods the monitor faster
-than it can be consumed and wedges the emulator.
+`kit/c64/codemap.py` builds the game's code map from VICE's
+executed-address record, the monitor's memmap, and its header is the
+manual. Record a code map in one session: load the game, `zap` once it
+runs, play it, and `dump` at the end, which writes
+`games/c64/<slug>/codemap.json`. The record covers the whole session,
+across stops, `frames()` and snapshot loads.
 
-A game that loads files during play through the KERNAL's LOAD (with the
-ROM banked in for the load, then out again) puts the KERNAL's own
-instructions into an `--under-rom` map at the same addresses as its RAM
-code there: the memmap cannot tell the two apart. `dump --under-rom`
-leaves out, and lists, the recorded addresses at `$E000`-`$FFFF` that the
-KERNAL's code reaches (decoded from the ROM, from its vectors, its jump
-table and the defaults RESTOR copies to `$0314`) and that no code in RAM
-reaches (decoded from the RAM, from the jumps of what ran elsewhere and the
-RAM's own vectors); it keeps, and names, the addresses both reach. Code the
-game reaches only through a dispatch table is not traced, so a run of its
-code that happens to fall where the KERNAL's runs can be left out: check
-the list against the game's entries and tables before committing the map,
-or record a second map with no load to compare. BASIC's code at
-`$A000`-`$BFFF` is not sorted out this way. One game's map held 307 KERNAL
-addresses beside its music player at `$E000` (`kit/lessons/2026-10-10-qix.md`).
+- **Reach the monitor only through `codemap.py`.** VICE answers its
+  monitor only while the machine runs, and a connection it answers after
+  the client has gone wedges the monitor ("Broken pipe" on every frame in
+  `tools/logs/vice.log`) until the emulator restarts. `codemap.py` runs a
+  stopped machine for the command and stops it again. Do not use
+  `trace exec` tracepoints for this either: a trace of the whole address
+  space floods the monitor faster than it can be read and wedges the
+  emulator.
+- **A game that runs code under a ROM** needs `dump --under-rom`, and its
+  `zap` only after the game has banked the ROM out, or the KERNAL's
+  interrupt handler from its start-up is kept as game code. A game that
+  loads files through the KERNAL's LOAD during play puts the KERNAL's
+  instructions into the same map: check what `--under-rom` leaves out
+  against the game's entries and tables before committing the map, or
+  record a second map with no load to compare
+  (`kit/lessons/2026-10-10-qix.md`). BASIC's code at `$A000`-`$BFFF` is
+  not sorted out this way.
+- **When `check_listing.py` names ran bytes that no code path reaches**,
+  look for a routine that writes over that code before suspecting the
+  listing: `dump` sizes each instruction from memory as the session ends,
+  so code rewritten after it ran decodes from the new bytes.
 
 ## Behaviours that waste time, on any build
 

@@ -299,3 +299,21 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   sparks it draws at random. The view Native resolution draws at every
   frame of 1,500 frames of flight and 1,500 with Fast CPU was the same
   before and after, and `test_play.js` gave the same counts.
+
+## The Overview (19 December 2026)
+
+- `index.html` became the Overview and the old first page moved to
+  `how-it-works.html`, with redirects for its eleven section ids. The
+  tests that read the old page, the Maps tab's link to HIVE! and this
+  folder's `facts.md` now name `how-it-works.html`.
+- The magazine scans were found by grepping each issue's text layer on
+  archive.org, and every figure was then read off the page image. In
+  Zzap!64 58, QuestBusters, Computer Gaming World 66, Commodore User 75
+  and The Games Machine of June 1990, leaf n shows printed page n + 1;
+  in Compute!'s Gazette 82 and RUN 76 it shows page n - 1 (leaf 79 is
+  page 78, leaf 17 is page 16). Zzap!64's pages 35 and 43 carry no
+  printed number and were placed by the issue's rule. TTLG's article
+  on the history of Ultima Underworld (`ttlg.com/articles/uw2.asp`) and
+  an AtariAge thread on editing the C64 version's saved games answered
+  403, so neither was read.
+

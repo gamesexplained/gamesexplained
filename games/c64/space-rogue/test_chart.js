@@ -95,7 +95,7 @@ for (const [name, file] of CASES) {
 // site's renderer, against the window the page draws from the navigation listing's map, at the
 // place and pass the page names (WIN)
 {
-  const index = g.read('index.html');
+  const index = g.read('how-it-works.html');
   const F = JSON.parse(index.match(/<script type="application\/json" id="sr-frames">([^<]*)<\/script>/)[1]).nav;
   const WIN = Function('return ' + index.match(/const WIN = (\{[^}]*\})/)[1])();
   g.lib('c64');

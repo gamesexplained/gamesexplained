@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// The flap widget on index.html (the block nes-flight) is a port of the player's vertical
+// The flap widget on how-it-works.html (the block nes-flight) is a port of the player's vertical
 // flight. This holds it to the game's own routines run on the kit's 6502 over the listing's
 // bytes: actor_animate ($EA18), the flap in actor_controls (from $EC49, after the steering) and
 // actor_physics ($EA58), once a frame as actors_update calls them, for a player with two
@@ -12,8 +12,8 @@ const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_chec
 const g = game(__dirname);
 g.lib('cpu6502');
 const C64Cpu = globalThis.C64Cpu;
-const { flightTables, flightFrame, flightStart } = g.run('index.html', 'nes-flight', 'flightTables', 'flightFrame', 'flightStart');
-const page = g.read('index.html');
+const { flightTables, flightFrame, flightStart } = g.run('how-it-works.html', 'nes-flight', 'flightTables', 'flightFrame', 'flightStart');
+const page = g.read('how-it-works.html');
 const data = JSON.parse(/<script type="application\/json" id="bf-data">([\s\S]*?)<\/script>/.exec(page)[1]);
 const L = g.listing();
 const T = flightTables(data.physics);

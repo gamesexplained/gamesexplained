@@ -559,11 +559,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - In the emulator, picking up a pile of 50 printed "You get 50 crowns." and then "You have 151 crowns."
 - B Integer out of range, 1356:8 In the emulator, from the tape's own start with nothing poked: Thor,
 
+### how-it-works.html
+
+- The five buttons are fights tried in the emulator, with Idun's strength poked and two lines of the program changed so that nobody walked off before the blow: each ended as the port says.
+- `test_parser.py` runs it and the game's own code in SkoolKit's Z80 simulator on 746 words: every word in the dictionary that can be typed, each with an "s", three misspellings of each and 100 random strings.
+
 ### index.html
 
 - The loading screen, from the tape in the emulator (the Graphics tab shows it loading), and Valheim, where the game starts, from Spectrum Computing.
-- The five buttons are fights tried in the emulator, with Idun's strength poked and two lines of the program changed so that nobody walked off before the blow: each ended as the port says.
-- `test_parser.py` runs it and the game's own code in SkoolKit's Z80 simulator on 746 words: every word in the dictionary that can be typed, each with an "s", three misspellings of each and 100 random strings.
+- The Overview's table of claims: each row's code side is a fact above or on another tab (the dictionary rows 1 to 39 and 241 to 254, the 81 places, line 10's `REM`, the interrupt at $FE69, lines 4040 and 4057, your starting goodness of 15, the guard at line 1356, the five `BEEP` sounds), and each quotation was read off the scanned page it links.
 
 ### levels.html
 

@@ -7,7 +7,7 @@ const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const { CPU } = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createDriver } = g.run('index.html', 'sr-sound', 'createDriver');
+const { createDriver } = g.run('how-it-works.html', 'sr-sound', 'createDriver');
 const E = g.listing('parts/engine/listing.json');
 const col = (a) => Array.from(E.ram.subarray(a, a + 14));
 const t = { voice: col(0x11AD), freq: col(0x11BB), slo: col(0x11C9), shi: col(0x11D7), ad: col(0x11E5), sr: col(0x11F3),

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the How it works page's title sequence to the title's own code. index.html's gs-intro block
+// Hold the How it works page's title sequence to the title's own code. how-it-works.html's gs-intro block
 // (GsIntro) is TITLE's main program from title_setup ($8132) to title_end ($84AA) and its raster
 // interrupt (irq, $8940) written again in JavaScript; gs-intro-run (gsIntroRun) runs it on the
 // page's clock. Both sides start from the title's listing with GsIntro.INIT over it, at $8132,
@@ -19,7 +19,7 @@ const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { Machine, FRAME } = require(path.join(ROOT, 'kit/c64/machine.js'));
 const { Lockstep, describe } = require(path.join(ROOT, 'kit/c64/lockstep.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { GsIntro } = g.run(page, 'gs-intro', 'GsIntro');
 globalThis.GsIntro = GsIntro;
 const { gsIntroRun } = g.run(page, 'gs-intro-run', 'gsIntroRun');

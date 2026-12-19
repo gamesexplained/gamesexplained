@@ -13,7 +13,8 @@ pages' ports against the game's code found three more, also corrected
 
 ## For Diamond
 
-- A human pass over `index.html`, `discoveries.html` and `levels.html`,
+- A human pass over `index.html` (the Overview), `how-it-works.html`,
+  `discoveries.html` and `levels.html`,
   section by section: rewrite or cut the agent's copy, expand what is
   interesting, add what it missed. Set `steward` to your GitHub login
   when the pass begins; `tier` stays `platinum` until every section has

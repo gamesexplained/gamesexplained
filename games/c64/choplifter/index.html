@@ -29,358 +29,112 @@ section:last-of-type{border-bottom:none}
 .fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
 h2.t{font-size:var(--h2);margin-bottom:12px}
 .lede{color:var(--ink-soft);margin:0 0 30px}
+p{max-width:70ch}
+.hero .eyebrow{max-width:none}   /* the eyebrow is a <p>; the measure cap would box it left of centre */
 .plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
-
+a{color:var(--link)}
+@media(max-width:560px){:root{--gx:16px;--h1:36px;--pp:16px}}
+blockquote{margin:0 0 1em;padding:2px 0 2px 18px;border-left:3px solid var(--line);color:var(--ink-soft);max-width:70ch}
+main ul{padding-left:1.2em;margin:0 0 1em;max-width:74ch}
+main li{margin:0 0 .6em}
+.ov-shots{display:flex;flex-wrap:wrap;gap:16px}
+.ov-shots figure{margin:0;flex:1 1 300px}
+.ov-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ov-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.ov-shots.one figure{flex:0 1 480px}
+.plate{margin:0 0 22px}
 </style>
-<style>
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-button.k{font-size:12px;padding:7px 12px}
-canvas{image-rendering:pixelated;max-width:100%;display:block;border-radius:6px;background:#000}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border-bottom:1px solid var(--line-soft);padding:6px 10px;text-align:left;vertical-align:top}
-th{font-family:var(--fm);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
-.tablewrap{overflow-x:auto}
-.mono{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft)}
-.note{border-left:2px solid var(--amber);padding-left:14px;color:var(--ink-soft);font-size:15px}
-</style>
-
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">Commodore 64 &middot; 1982 &middot; Br&oslash;derbund Software</p>
   <h1>Choplifter</h1>
-  <p class="sub">A 16 KB cartridge that draws every frame twice over in software
-  and never switches on a sprite. Its bugs and quirks are on <a href="discoveries.html">Discoveries</a>.</p>
+  <p class="sub">Dan Gorlin wrote Choplifter on a borrowed Apple II in 1982. Dane Bigham, hired by Br&oslash;derbund at 18, converted it to the Commodore 64 as his first project, and his version draws every helicopter, tank and hostage without a hardware sprite.</p>
 </header>
 <main class="wrap">
 
-<section id="s1">
-  <p class="fig">01 &middot; One frame, rebuilt from memory</p>
-  <h2 class="t">The picture is drawn one pixel at a time</h2>
-  <p class="lede">The C64 has eight hardware sprites and Choplifter uses none of them. The
-  game never writes <code>$D015</code>, the register that switches them on, and the register
-  reads zero all the way through a game. The helicopter, the tanks, the jets, the people and
-  the buildings are all plotted into a multicolour bitmap by the routine at <code>$8FD3</code>,
-  a byte at a time.</p>
-  <p class="lede">What the screen costs in colour, it gets back in freedom. A multicolour
-  bitmap pixel is two bits wide and can take one of four colours, and three of those four are
-  fixed per character cell. Choplifter sets the play area to the same two values everywhere:
-  the video matrix holds <code>$2E</code> for the sixteen sky rows and <code>$26</code> for the
-  five rows of ground, and colour memory holds 1 in all 840 cells of the play area. Red, light
-  blue and white, on a background the raster interrupt changes on the way down the screen.</p>
-  <div class="plate">
-    <div class="ctl">
-      <button class="k" data-buf="0" aria-pressed="true">Buffer A &middot; $2000</button>
-      <button class="k" data-buf="1" aria-pressed="false">Buffer B &middot; $6000</button>
-      <button class="k" data-mode="normal" aria-pressed="true">Colours</button>
-      <button class="k" data-mode="source" aria-pressed="false">Where each colour comes from</button>
-      <button class="k" data-mode="bands" aria-pressed="false">Raster bands</button>
-      <button class="k" data-mode="stars" aria-pressed="false">The 24 stars</button>
-      <button class="k" data-mode="cells" aria-pressed="false">Character cells</button>
-    </div>
-    <canvas id="frameCv" width="640" height="400"></canvas>
-    <p class="cap" id="frameCap"></p>
-    <img src="reference/first-sortie-airborne.png" alt="The same moment as the C64 draws it"
-         style="width:100%;max-width:640px;margin-top:18px;border-radius:6px;image-rendering:pixelated">
-    <p class="cap">The same moment on a C64, for comparison. The canvas above is
-    built from the snapshot's bitmap, video matrix, colour memory and the character set copy
-    at <code>$5000</code>, with the background switched at display line 173 the way the raster
-    interrupt switches it.</p>
-  </div>
+<section id="game">
+  <p class="fig">01 &middot; The game</p>
+  <h2 class="t">The game counts the hostages saved and lost, and never scores points</h2>
+  <p class="lede">The player flies a rescue helicopter into enemy ground, lands beside hostages who have broken out of their barracks, and carries them home sixteen at a time.</p>
+  <div class="plate"><div class="ov-shots">
+    <figure><img src="reference/title-screen.png" alt="The title screen: BRODERBUND SOFTWARE PRESENTS in a yellow frame at the top, CHOPLIFTER! in the starry sky, the credits DAN GORLIN, DANE BIGHAM and (C) 1982, and the helicopter on its pad beside the post office and its flag" width="384" height="272"><figcaption>The title screen, over the base. The two names on it are the only credits in the game.</figcaption></figure>
+    <figure><img src="reference/landed-beside-an-open-shed.png" alt="Play: the status bar at the top with three counters at 00, the helicopter landed on grey ground beside a blue barracks that has been blown open, and a red tank just below it" width="384" height="272"><figcaption>The helicopter landed beside a barracks that has been blown open, with a tank close by.</figcaption></figure>
+  </div></div>
+  <p>The Commodore 64 manual tells the story in a few lines. The Bungelings hold hostages locked in barracks, 16 to each barracks, and one barracks has already been blown open. The helicopter starts on a landing pad next to the post office, on the player's own side of a barrier, and the barracks stand far off in enemy ground (<a href="levels.html#the-whole-world">Map</a>). The Apple II box told the story at more length, and Jim Salmons retold it in Softline in July 1982. The Bungeling Empire, "a nation of militaristic ideologues", had kidnapped the 64 delegates to the United Nations Conference on Peace and Child Rearing. Under an old treaty, the United States kept a Postal Service building inside the empire, and three helicopters had been smuggled in, disguised as mail-sorting machines.</p>
+  <p>The joystick in control port 1 flies the helicopter. A short press of the fire button shoots, and a longer hold turns the helicopter round (<a href="how-it-works.html#s4">Controls</a>). Shooting a barracks breaks it open. When the helicopter lands close to the hostages, they run to it and climb in, and a helicopter that lands on top of them kills them. It holds 16 at a time, so a full rescue takes at least four trips back to the landing pad, where the hostages climb out. <a href="graphics.html#g2">Graphics</a> shows them walk, wave and climb in.</p>
+  <p>The Bungelings fight back in three ways. Their tanks kill hostages and destroy a helicopter that has landed or flies near the ground. Their jet fighters fire air-to-air missiles, and their drone air mines home in on the helicopter. The player has three helicopters. The status bar keeps three counts: the hostages killed, the hostages aboard, and the hostages safely home. The manual calls these the score and gives the maximum as 64. The game ends when the third helicopter is lost, or when every hostage has been rescued or killed. Its last message is THE END, or MAGNIFICENT! when all 64 are home.</p>
+  <p class="cap">Sources: Br&oslash;derbund, "Choplifter! Commodore 64 Cartridge Instructions", 1982, <a href="https://archive.org/details/Choplifter_1982_Broderbund/page/n0">page 1</a> and <a href="https://archive.org/details/Choplifter_1982_Broderbund/page/n1">page 2</a>; Jim Salmons, "The Choppers of Mercy", <a href="https://archive.org/details/Softline_Magazine_Issue_1.6/page/n20">Softline, July 1982, page 19</a>; the game's screens and code, on the tabs linked above.</p>
 </section>
 
-<section id="s7b">
-  <p class="fig">02 &middot; The sound</p>
-  <h2 class="t">Sound: both engine voices are noise</h2>
-  <p class="lede">Two of the SID's three voices carry the helicopter and both are set to the
-  noise waveform. <code>$9975</code> writes <code>$81</code> to <code>$D404</code>: bit 7
-  selects noise, bit 0 opens the gate, and it stays open. Voice 1 is the rumble, and its
-  frequency low byte is a variable the game walks: <code>$0B5E</code> climbs towards
-  <code>$C0</code> in steps of <code>$10</code> while the machine is off the ground and falls
-  back towards <code>$30</code> when it lands. Voice 2 is the chop, fixed at <code>$041A</code>
-  with a short envelope, re-gated every <code>$94</code> frames, and <code>$94</code> shortens
-  from 17 to 8 as the rumble rises. The blades speed up because the engine does.</p>
-  <div class="plate">
-    <div class="ctl">
-      <button class="k" id="engBtn">Sweep the engine, $30 to $C0</button>
-      <span class="mono" id="engLbl"></span>
-    </div>
-    <canvas id="engCv" width="640" height="150"></canvas>
-    <p class="cap">The line is the SID noise rate the value produces, <code>f = value &times;
-    985248 / 16777216</code> on PAL. The sound is a browser approximation of filtered noise at
-    that rate, not a SID emulation.</p>
-  </div>
+<section id="gorlin">
+  <p class="fig">02 &middot; The people who made it</p>
+  <h2 class="t">Dan Gorlin got a helicopter flying first and added the hostages last</h2>
+  <p>Dan Gorlin had worked for about three years on artificial intelligence research at the Rand Corporation in Los Angeles. While waiting to sell a house, Gorlin spent six months at home with an Apple II borrowed from a grandfather who, in Gorlin's words, "loved the thing but barely knew how to turn it on". In 1982 Gorlin told Softline how the game grew:</p>
+  <blockquote>"After I got the chopper flying around I had to put it somewhere, so I added the moving scenery. Then I added the tanks and planes. The idea of the hostages came last and really rounded out the scenario."</blockquote>
+  <p>The hostages came from a boy who was repairing Gorlin's car and came in to play the game. He was a keen player of the arcade game Defender, and one day he said, "you should have some men to pick up." Gorlin had never played Defender, and walked over to the laundromat to look at its machine: "damned if I could see any men, but took his word for it".</p>
+  <p>Gorlin first meant Choplifter to be a 3-D game, and made it a side-scroller once the limits of the Apple II were clear. Gorlin wrote it in assembly language, drew the graphics on graph paper and typed them in as hexadecimal numbers. It took six months. Seven-digit scores bored Gorlin. "As soon as you provide infinite people," Gorlin said in 1997, "you lose the poignancy when they get killed or squashed or whatever."</p>
+  <p>The game appeared while the Iran hostage crisis was fresh in the news. In 1997 Gorlin said that the tie-in with current events "never really crossed my mind until we published". In 2008 Gorlin allowed that the crisis "must have moved me towards the hostage idea subliminally". Softline's article of July 1982 made the link itself, and ended by asking its readers how they would feel "if you were the pilot and this were Iran two years ago".</p>
+  <p>Br&oslash;derbund, the publisher, changed how the helicopter flew. Gorlin explained it to Softline:</p>
+  <blockquote>"The first Choplifter I showed Broderbund was too realistic, too much a helicopter simulation. De-emphasizing the weight of the calculations that simulated the vertical force control of the rotors made the chopper more flyable to the average player. I hated to see the realism go, but it did improve the game."</blockquote>
+  <p>Gary Carlston, who ran Br&oslash;derbund with his brother Doug, told the same story in 2011: "Originally the helicopters were too hard to fly, so I asked Dan to make it a little less realistic and therefore a little easier. But I knew it was a hit the moment I saw it."</p>
+  <p>Gorlin went on to write Airheart for the Apple II and Typhoon Thompson for the Atari ST and the Amiga. In 1997 Gorlin told James Hague of teaching traditional African music and culture since 1972, and of coming back to games at the 1995 Computer Game Developers' Conference, which led to a post as Director of Software Development at Gravity, Inc. in San Francisco.</p>
+  <p class="cap">Sources: James Hague, <a href="https://dadgum.com/halcyon/BOOK/GORLIN.HTM">"Dan Gorlin"</a>, in Halcyon Days: Interviews with Classic Computer and Video Game Programmers, 1997; Jim Salmons, "The Choppers of Mercy", Softline, July 1982, <a href="https://archive.org/details/Softline_Magazine_Issue_1.6/page/n19">page 18</a>, <a href="https://archive.org/details/Softline_Magazine_Issue_1.6/page/n20">page 19</a> and <a href="https://archive.org/details/Softline_Magazine_Issue_1.6/page/n21">page 20</a>; Craig Grannell, "The Making of Choplifter!", Retro Gamer 51, 2008, <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20051/page/n81">pages 84</a> to <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20051/page/n84">87</a>; "From the Archives: Br&oslash;derbund", <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20089/page/n70">Retro Gamer 89, 2011, page 71</a>.</p>
 </section>
 
-<section id="s2">
-  <p class="fig">03 &middot; The shape table</p>
-  <h2 class="t">Seventy-five bitmaps and no sprites</h2>
-  <p class="lede">Everything the game can draw is in one table. <code>$8009</code> holds 75
-  pointers and <code>$80A1</code> to <code>$8A8A</code> holds the bitmaps. A shape is a width
-  in bits, a height in rows, and then the rows, top first.</p>
-  <p class="lede">The width is in <i>bits</i>, not pixels, and thirty of the seventy-five are
-  an odd number of bits wide. A shape is a run of bits that gets plotted wherever the object's
-  X puts it, so which bit pairs with which is decided at draw time. The same bytes give
-  different colours at an odd and an even offset. <a href="graphics.html">Graphics</a> draws
-  every one of them as the game does, the helicopter at either bit.</p>
+<section id="bigham">
+  <p class="fig">03 &middot; The conversion</p>
+  <h2 class="t">Dane Bigham converted Choplifter as a first job, with no Commodore 64 experience</h2>
+  <p>Gorlin kept the home computer versions close. "With the computer versions, I either did them myself or hired guys to do them at my company, and so I kept tight control over them," Gorlin told Retro Gamer in 2008. The Commodore 64 title screen carries two names, DAN GORLIN at <code>$9B36</code> and DANE BIGHAM at <code>$9B41</code>. In 2011 Dane Bigham told Retro Gamer how the job began:</p>
+  <blockquote>"I was 18 years old when Br&oslash;derbund hired me. My first projects were conversions from Apple II to Commodore 64, and Choplifter was my first project. I absolutely could not believe my good fortune as Choplifter was a big hit and I played it in high school."</blockquote>
+  <p>Gary Carlston had Gorlin conduct Bigham's technical interview. For it, Bigham had concentrated on the Apple II's 6502 processor and made a demo disk with a moving star field. Bigham had never worked on the C64 itself:</p>
+  <blockquote>"The bitmapped graphics were laid out differently, and the sprites were a whole new concept to me."</blockquote>
+  <p>Bigham also converted Lode Runner, and remembered that Choplifter and Lode Runner were both cartridges. After three years at Br&oslash;derbund, Bigham went to work for Gorlin, down the street from the company, on the game that became Typhoon Thompson. At Gorlin's direction the two built a system on Sun workstations for writing the game and loading it onto the target computer.</p>
+  <p>Br&oslash;derbund's first C64 games were news in the summer of 1983. In July the newsletter Computer Entertainer reported that the company was entering the Commodore 64 market "with conversions of four of their most popular titles": Choplifter!, Seafox, Serpentine, and David's Midnight Magic. Commodore's own magazine, Power/Play, listed Choplifter! among Br&oslash;derbund's "Cartridge games for the Commodore 64" in its Fall 1983 issue, at $44.95. The manual is headed "Commodore 64 Cartridge Instructions", and the manual and the title screen both give the year 1982.</p>
+  <p class="cap">Sources: Craig Grannell, "The Making of Choplifter!", <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20051/page/n84">Retro Gamer 51, 2008, page 87</a>; "From the Archives: Br&oslash;derbund", <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20089/page/n71">Retro Gamer 89, 2011, page 72</a>; "Broderbund meets the Commodore", <a href="https://archive.org/details/computer-entertainer-2-4/page/n10">Computer Entertainer, July 1983, page 59</a>; "New products", <a href="https://archive.org/details/commodore-power-play-06/page/n127">Commodore: Power/Play, Fall 1983, page 127</a>; the <a href="https://archive.org/details/Choplifter_1982_Broderbund/page/n0">C64 manual</a>.</p>
 </section>
 
-<section id="s3">
-  <p class="fig">04 &middot; Two screens</p>
-  <h2 class="t">The screen is never cleared, only un-drawn</h2>
-  <p class="lede">There are two complete displays. VIC bank 0 has its bitmap at <code>$2000</code>
-  and its colour matrix at <code>$0400</code>; bank 1 has them at <code>$6000</code> and
-  <code>$4400</code>. One is shown while the other is drawn. <code>flip_draw_buffer</code> flips bit 6 of
-  <code>$0F</code>, which is exclusive-ored into the high byte of every bitmap address, and
-  <code>show_draw_buffer</code> writes the matching bank into <code>$DD00</code>. One set of row tables
-  serves both buffers because <code>$40</code> is the whole difference between them.</p>
-  <p class="lede">Clearing a 8,000-byte bitmap twice a frame is not affordable, so the game
-  never clears one. Every object that is drawn files a rectangle in a list, and next time that
-  buffer comes round the list is replayed to paint those rectangles out. The sizes come from a
-  table of 26 classes at <code>$94AF</code>, the lists live at <code>$0D03</code> and
-  <code>$0DA3</code> with room for forty rectangles each, and <code>$BBE6</code> swaps them.</p>
-  <div class="plate">
-    <div class="tablewrap"><table id="eraseTbl"><tr><th>class</th><th>columns</th><th>rows</th><th>bytes rubbed out</th></tr></table></div>
-    <p class="cap">The table at <code>$94AF</code>, 26 entries. <code>queue_colour_stripe</code> pushes a class and a position onto the list for the buffer being drawn; <code>erase_last_frame</code> swaps the two lists and replays the other one to rub the previous frame out.</p>
-  </div>
+<section id="history-and-code">
+  <p class="fig">04 &middot; Where the history meets the code</p>
+  <h2 class="t">The C64 code keeps the rules that Gorlin and the manual describe, down to the tank-attack shot</h2>
+  <ul>
+    <li><b>The sprites stayed switched off.</b> Sprites were new to Bigham, and the C64 game never uses one. It never writes <code data-nolink>$D015</code>, the video chip's register that switches sprites on. The routine at <code>$8FD3</code> draws the helicopter, the tanks, the jets and the people into a bitmap, a byte at a time, as an Apple II game has to on a machine without sprite hardware (<a href="how-it-works.html#s1">How it works</a>).</li>
+    <li><b>Bigham's version is Gorlin's program, written again.</b> This site's pages on the Apple II original set the two side by side (<a href="../../apple2/choplifter/#c64">Apple II Choplifter</a>). The C64 cartridge keeps the same kinds of object, the same distances at which a landing helicopter crushes a hostage or lets one climb in, and the same random gap between the hostages at the start. It keeps a bug as well. On both machines, a tank that is meant to appear on the helicopter's right is put at the far left end of the world instead (<a href="discoveries.html#tanks">Discoveries</a>; <a href="../../apple2/choplifter/discoveries.html#tanks">Apple II</a>).</li>
+    <li><b>One button does the work of two.</b> The Apple II game needs a joystick with two buttons. Softline described one button that turns the helicopter and another that fires its gun. A C64 joystick has one button, and the C64 manual gives it three jobs: a short press fires, a medium press turns the helicopter to face the player, and a longer press turns it right round. The code tells the presses apart by counting frames of the screen while the button is down. <code>fire_decode</code> fires a shot when the button comes up within 15 frames, about 0.3 seconds, and starts a turn once it has been held for 15. A button let go while the helicopter is passing through the front leaves it facing the player (<code>turn_end</code>). That is the medium press (<a href="how-it-works.html#s4">Controls</a>).</li>
+    <li><b>Only a shot fired towards the player can destroy a tank.</b> Softline called the front-facing position the "tank attack posture", which "makes it possible for the chopper to attack tanks in the foreground", and the C64 manual says the helicopter must face forward to shoot back at the tanks. The C64 code agrees. A shot fired side-on stays at the helicopter's depth, where it can hit a jet, a mine or a barracks, but never a tank. A shot fired with the helicopter turned towards the player drops towards the foreground, where the tanks drive (<code>shot_field3_table</code>). When it bursts on the ground there, <code>$B4AF</code> sends the burst to the tank test at <code>$B552</code> (<a href="discoveries.html#shot">Discoveries</a>).</li>
+    <li><b>The jets wait for the first rescue.</b> Softline reported that only after a helicopter "has returned some hostages to safety do the Bungelings call in air support". On the C64 the limit on jets, in the table at <code>$A3B6</code>, is 0 at the start. The game raises the enemy level by one at <code>$9EBA</code> when a trip delivers hostages to the base, up to level 3, and the jets come in from level 1 (<a href="how-it-works.html#s7">Progression</a>).</li>
+    <li><b>"The End" instead of "Game Over".</b> Gorlin told Softline that "it just seemed right to have the final message be 'The End' instead of 'Game Over.'" The C64 game keeps the words: its table of captions holds THE END at <code>$8B09</code>. A second ending, MAGNIFICENT! at <code>$8B11</code>, is for a player who brings all 64 hostages home.</li>
+    <li><b>Sixteen to a barracks.</b> The manual says that the hostages are locked in barracks, 16 per barracks, and that one barracks has already been blown open. The code starts with three barracks shut and 16 people in each, and the fourth already open, with 8 people still inside and 8 outside (<code>start_sortie_world</code>). That makes the 64 of the manual (<a href="levels.html#counting">Map</a>).</li>
+    <li><b>The Apple's sounds on the SID.</b> George Beekman complained in 1984 that Br&oslash;derbund's conversions waste the C64's sound chip by having it "simply mimic the primitive sounds that an Apple is capable of making". In Choplifter, two of the SID chip's three voices make the helicopter's engine, and both are set to noise (<code>$9975</code>). The third plays the effects, the gunfire among them (<a href="how-it-works.html#s7b">The sound</a>).</li>
+  </ul>
+  <p class="cap">Sources: the manual and the articles in sections 01 to 03 and 05, against the game's code on the Source tab and the tabs linked above.</p>
 </section>
 
-<section id="s4">
-  <p class="fig">05 &middot; Controls</p>
-  <h2 class="t">One button, three meanings, decided by a count</h2>
-  <p class="lede">The manual describes a short press, a medium press and a long press. In the
-  code there is one threshold. The raster interrupt counts frames into <code>$96</code> while
-  the button is held; on release, <code>$9774</code> compares that count with 15. Under 15 a
-  shot leaves the helicopter. At 15 or more the machine starts turning, and it keeps turning
-  while the button stays down, which is what makes a long hold come all the way round.</p>
-  <p class="lede">The direction is decided once, on the frame the count crosses 15, and the
-  stick is only consulted when the helicopter is already near nose-on. At a full left or right
-  facing the stick is ignored and the hold simply flips the machine to face the other way.
-  Holding fire while landed does nothing at all. A shot fired part of the way round can never
-  hit anything (<a href="discoveries.html#shot">Discoveries</a>).</p>
-  <div class="plate">
-    <div class="ctl">
-      <button class="k" id="holdBtn">Hold the fire button</button>
-      <span class="mono" id="holdLbl"></span>
-    </div>
-    <canvas id="holdCv" width="640" height="120"></canvas>
-    <img src="reference/helicopter-head-on.png" alt="The helicopter turned to face the viewer"
-         style="width:100%;max-width:640px;margin-top:18px;border-radius:6px;image-rendering:pixelated">
-    <p class="cap">The raster interrupt counts frames into <code>$96</code> while the button is
-    down. <code>fire_decode</code> reads the release: under 15 it calls <code>fire_shot_request</code> and a shot
-    leaves the helicopter; 15 or more it calls <code>turn_begin</code> and the machine turns.</p>
-  </div>
+<section id="reviews">
+  <p class="fig">05 &middot; How it was received</p>
+  <h2 class="t">Softline greeted the Apple II original as perhaps the first interactive animated movie</h2>
+  <p>Jim Salmons reviewed the Apple II game in Softline in July 1982 and set the tone. Gorlin's game was "what may well be the first Interactive Computer-Assisted Animated Movie", and Salmons wrote that Choplifter "is destined to occupy a place in the software Hall of Fame". Gorlin remembered in 1997 that children lined up to play it at the trade shows, but "the way it took off was something no one could anticipate". In 2011 Retro Gamer wrote that Choplifter became the first game to beat the VisiCalc spreadsheet on the US sales charts.</p>
+  <p>Two years on, the game was in the charts. Billboard's chart of entertainment software for the week ended 7 April 1984 placed Choplifter twelfth, as Ahoy! reported in June 1984 in its list of the chart's Commodore-compatible programs. Flight Simulator II was first.</p>
+  <p>George Beekman's Commodore 64 Home Companion, a guide to the machine published by Datamost in 1984, found that Br&oslash;derbund had moved its best Apple games to the C64 "with virtually every detail the same as in the originals". Beekman counted that a plus for the design and the graphics, and a waste of the C64's sound chip. On Choplifter, Beekman wrote: "Graphics are excellent: the little captives running across the desert almost seem alive." Looking back in 2008, Retro Gamer called it "the workmanlike C64 port".</p>
+  <p class="cap">Sources: Jim Salmons, "The Choppers of Mercy", <a href="https://archive.org/details/Softline_Magazine_Issue_1.6/page/n19">Softline, July 1982, page 18</a>; James Hague, <a href="https://dadgum.com/halcyon/BOOK/GORLIN.HTM">"Dan Gorlin"</a>, Halcyon Days, 1997; "Six of the best", <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20089/page/n71">Retro Gamer 89, 2011, page 72</a>; "On the charts", <a href="https://archive.org/details/ahoy-magazine-06/page/n9">Ahoy!, June 1984, page 10</a>; George Beekman, The Commodore 64 Home Companion, Datamost, 1984, <a href="https://archive.org/details/The_Commodore_64_Home_Companion/page/n167">page 166</a> and <a href="https://archive.org/details/The_Commodore_64_Home_Companion/page/n168">page 167</a>; Craig Grannell, "The Making of Choplifter!", <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20051/page/n81">Retro Gamer 51, 2008, page 84</a>.</p>
 </section>
 
-<section id="s5">
-  <p class="fig">06 &middot; The tank</p>
-  <h2 class="t">Five gun angles and a bearing window</h2>
-  <p class="lede">A tank has three pieces, and each one is filed in the frame's object list on
-  its own, so the hull, the turret and the barrel can be hit separately. The aiming is a table
-  lookup. <code>$A249</code> divides the bearing to the helicopter into five windows, one per
-  gun position, and the tank moves its gun one position per fire-timer expiry towards the window
-  the helicopter is in. It only fires on a tick when the gun is already pointing the right
-  way, which is why a tank that has just been flown over takes several seconds to answer.</p>
-  <p class="lede">The gun has five positions. <code>$A249</code> holds the bearing each one
-  covers and <code>$A244</code> the X offset the barrel is drawn at. The five barrels, and the
-  hull that flips as the tank drives, are on <a href="graphics.html#g4">Graphics</a>.</p>
-</section>
-
-<section id="s6">
-  <p class="fig">07 &middot; The jet</p>
-  <h2 class="t">Four canned manoeuvres, stepped one record a frame</h2>
-  <p class="lede">The jet does not steer. It has five states, four of which are lists of
-  four-byte records read one per frame: a shape number, a step in X, and two vertical
-  deltas. State 0 is not a list at all, it is the cruise, one shape held indefinitely. The
-  reversal that makes the jet look as though it has thought about it is eighteen records that
-  decelerate from +9 through +2 to &minus;12 and flip the facing byte at the end.</p>
-  <p class="lede">Each manoeuvre flies on <a href="graphics.html#g5">Graphics</a>, one record a
-  pass.</p>
-</section>
-
-<section id="s7">
-  <p class="fig">08 &middot; Progression</p>
-  <h2 class="t">What gets harder, and by how much</h2>
-  <div class="plate">
-    <div class="tablewrap"><table id="diffTbl">
-      <tr><th>difficulty <code>$8D</code></th><th>live tanks allowed</th><th>type-9 aircraft allowed</th></tr>
-    </table></div>
-    <p class="cap">Difficulty is not the sortie number. It is <code>$8D</code>, raised at
-    <code>$9EBA</code> the first time the player unloads after a pickup, so it tracks how well the
-    player is doing rather than how long the game has run. At 0 only tanks can appear.</p>
-  </div>
+<section id="others">
+  <p class="fig">06 &middot; Other people's work on it</p>
+  <h2 class="t">Quinn Dunki took the Apple II original apart, and the C64 code shares much of what Dunki found</h2>
+  <p>In the spring of 2024 Quinn Dunki reverse-engineered the Apple II Choplifter, starting from the disk image alone, in "about eight weeks of nights and some weekends". Dunki's commented source, <a href="https://github.com/blondie7575/ChoplifterReverse">ChoplifterReverse</a> on GitHub, builds a copy of the game that matches the original byte for byte, apart from Gorlin's disk loader, and Dunki's write-up, <a href="https://blondihacks.com/reversing-choplifter/">"Reversing Choplifter"</a> on the Blondihacks blog, walks through what is inside. Several of Dunki's findings hold for the C64 game too:</p>
+  <ul>
+    <li><b>Objects with their own routines.</b> Dunki found every game object in "a linked list stored in an array", each updated through a table of routines, and wrote that these "are a form of subclassing in modern terms". Gorlin told James Hague in 1997 of always trying to write object-oriented programs, "even with Choplifter". The C64 game walks a linked list of objects at <code>$B307</code> and calls each one's routine through the table at <code>$B32E</code>.</li>
+    <li><b>Data inside the code.</b> Dunki noted that Choplifter passes "quite a bit of inline data" in the bytes after a call. The C64 game has 58 such calls, whose routines read the two bytes after the call and carry on past them (<code>inline_arg_here</code>).</li>
+    <li><b>Heights count up from the bottom.</b> On the Apple II, "the Y axis is zero at the bottom of the screen". The C64 game counts heights the same way, and entry 0 of its table of screen rows, at <code>$0A00</code>, is the bottom row.</li>
+    <li><b>The shifting moved into tables.</b> Dunki found that the Apple II game shifts every shape into place as it draws it, with no shifted copies stored. The C64 game keeps 4 KB of ready-shifted bytes at <code>$1000</code>, so its drawing routine looks the shifts up.</li>
+    <li><b>An error in setting up the list.</b> Dunki found "an off-by-one error in the ID counter, combined with a mis-write of the list terminator" in the Apple II game. The C64 game sets up its list with an error of its own: <code>$AA11</code> runs four links too far and writes three of them into other records (<a href="discoveries.html#free-list">Discoveries</a>).</li>
+    <li><b>A cheat that stayed on the Apple II.</b> Dunki's best find was a hidden key: "Ctrl-L followed by a number (0-7)" sets the difficulty of the enemies. The C64 game reads the keyboard only to look for RUN/STOP (<code>pause_check</code>), and its enemy level rises only as hostages reach the base. This site's Apple II pages show the cheat at work (<a href="../../apple2/choplifter/discoveries.html#level">Apple II Discoveries</a>).</li>
+  </ul>
+  <p>Two interviews with Gorlin are worth reading in full. James Hague's book <a href="https://dadgum.com/halcyon/BOOK/GORLIN.HTM">Halcyon Days</a> came out on a floppy disk in 1997, and Hague put it on the web for free in 2002. Craig Grannell's "The Making of Choplifter!" in <a href="https://archive.org/details/retro-gamer-raspberry-pi-buenos-aires/Retro%20Gamer%20051/page/n81">Retro Gamer 51</a> adds the arcade version that Sega made under licence, and screenshots of many of the conversions.</p>
+  <p class="cap">Sources: Quinn Dunki, <a href="https://blondihacks.com/reversing-choplifter/">"Reversing Choplifter"</a>, Blondihacks, 13 May 2024, and the <a href="https://github.com/blondie7575/ChoplifterReverse">ChoplifterReverse</a> README; Ken Gagne, <a href="https://a2central.com/2024/09/sabotage-choplifter-lode-runner-disassembly/">A2Central, September 2024</a>; James Hague, <a href="https://dadgum.com/halcyon/">Halcyon Days</a>.</p>
 </section>
 
 </main>
-
-<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
-<script>
-const D={"frameMatrix":"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFVERERERERERERERERERERERERERERERERERERERERERERERERERElU5aCgoKCgoEEwMOWgoKCgoKCgWjAw5aCgoKCgoKBTMDDloKCgoOdZSkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGSy4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4mJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJg==","frameColour":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHAgICAgICAgEBAQICAgICAgICAQEBAgICAgICAgIBAQECAgICAgIHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==","frameBitmap":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGBwAAAP8AAAAAAAAA/w8ff38AAADAgMD/+AAAAAAAAPgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcDAQAAAAAAgP///w8AAwMf/////zD///j8////MP//BgP//PAD/vwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAADGfHxsbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABioAAAAAAceqqgAAAADAo6qqAAAAAMCpqqoAAAAAAMCoqgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGGgAAAAAAAKqqAAAAAAAAqqoAAAAAAACqqgAAAAAAAKqqAAAAAAAAqqoAAAAAAACqqgAAAAAAAKqqAQEBAQEBq6sAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYAAAAAAGqqqgAAAAAAqqqqAAAAAACqqqoAAAAAAKqqqgAAAAAAqqqqAAAAAACqqqoAAAAAAKqqqgAAAAAAqqqqAAAAAACqqqoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","frameMatrixB":"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFVERERERERERERERERERERERERERERERERERERERERERERERERERElU5aCgoKCgoEEwMOWgoKCgoKCgWjAw5aCgoKCgoKBTMDDloKCgoOdZSkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGSy4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4mJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJg==","frameBitmapB":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMaqgAAAAAHHqqqAAAAAAOOqqoAAAAAAKeqqgAAAAAAAKCoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAaqoAAAAAAACqqgAAAAAAAKqqAAAAAAAAqqoAAAAAAACqqgAAAAAAAKqqAAAAAAAAqqoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhpqAAAAAACqqqoAAAAAAKqqqgAAAAAAqqqqAAAAAACqqqoAAAAAAKqqqgAAAAAAqqqqAAAAAACqqqoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","charset":"PGZubmBiPAAYPGZ+ZmZmAHxmZnxmZnwAPGZgYGBmPAB4bGZmZmx4AH5gYHhgYH4AfmBgeGBgYAA8ZmBuZmY8AGZmZn5mZmYAPBgYGBgYPAAeDAwMDGw4AGZseHB4bGYAYGBgYGBgfgBjd39rY2NjAGZ2fn5uZmYAPGZmZmZmPAB8ZmZ8YGBgADxmZmZmPA4AfGZmfHhsZgA8ZmA8BmY8AH4YGBgYGBgAZmZmZmZmPABmZmZmZjwYAGNjY2t/d2MAZmY8GDxmZgBmZmY8GBgYAH4GDBgwYH4APDAwMDAwPAAMEjB8MGL8ADwMDAwMDDwAABg8fhgYGBgAEDB/fzAQAAAAAAAAAAAAGBgYGAAAGABmZmYAAAAAAGZm/2b/ZmYAGD5gPAZ8GABiZgwYMGZGADxmPDhnZj8ABgwYAAAAAAAMGDAwMBgMADAYDAwMGDAAAGY8/zxmAAAAGBh+GBgAAAAAAAAAGBgwAAAAfgAAAAAAAAAAABgYAAADBgwYMGAAPGZudmZmPAAYGDgYGBh+ADxmBgwwYH4APGYGHAZmPAAGDh5mfwYGAH5gfAYGZjwAPGZgfGZmPAB+ZgwYGBgYADxmZjxmZjwAPGZmPgZmPAAAABgAABgAAAAAGAAAGBgwDhgwYDAYDgAAAH4AfgAAAHAYDAYMGHAAPGYGDBgAGAAAAAD//wAAAAgcPn9/HD4AGBgYGBgYGBgAAAD//wAAAAAA//8AAAAAAP//AAAAAAAAAAAA//8AADAwMDAwMDAwDAwMDAwMDAwAAADg8DgYGBgYHA8HAAAAGBg48OAAAADAwMDAwMD//8DgcDgcDgcDAwcOHDhw4MD//8DAwMDAwP//AwMDAwMDADx+fn5+PAAAAAAAAP//ADZ/f38+HAgAYGBgYGBgYGAAAAAHDxwYGMPnfjw8fufDADx+ZmZ+PAAYGGZmGBg8AAYGBgYGBgYGCBw+fz4cCAAYGBj//xgYGMDAMDDAwDAwGBgYGBgYGBgAAAM+djY2AP9/Px8PBwMBAAAAAAAAAADw8PDw8PDw8AAAAAD//////wAAAAAAAAAAAAAAAAAA/8DAwMDAwMDAzMwzM8zMMzMDAwMDAwMDAwAAAADMzDMz//78+PDgwIADAwMDAwMDAxgYGB8fGBgYAAAAAA8PDw8YGBgfHwAAAAAAAPj4GBgYAAAAAAAA//8AAAAfHxgYGBgYGP//AAAAAAAA//8YGBgYGBj4+BgYGMDAwMDAwMDA4ODg4ODg4OAHBwcHBwcHB///AAAAAAAA////AAAAAAAAAAAAAP///wMDAwMDA///AAAAAPDw8PAPDw8PAAAAABgYGPj4AAAA8PDw8AAAAADw8PDwDw8PD8OZkZGfmcP/58OZgZmZmf+DmZmDmZmD/8OZn5+fmcP/h5OZmZmTh/+Bn5+Hn5+B/4Gfn4efn5//w5mfkZmZw/+ZmZmBmZmZ/8Pn5+fn58P/4fPz8/OTx/+Zk4ePh5OZ/5+fn5+fn4H/nIiAlJycnP+ZiYGBkZmZ/8OZmZmZmcP/g5mZg5+fn//DmZmZmcPx/4OZmYOHk5n/w5mfw/mZw/+B5+fn5+fn/5mZmZmZmcP/mZmZmZnD5/+cnJyUgIic/5mZw+fDmZn/mZmZw+fn5/+B+fPnz5+B/8PPz8/Pz8P/8+3Pg8+dA//D8/Pz8/PD///nw4Hn5+fn/+/PgIDP7////////////+fn5+f//+f/mZmZ//////+ZmQCZAJmZ/+fBn8P5g+f/nZnz58+Zuf/DmcPHmJnA//nz5///////8+fPz8/n8//P5/Pz8+fP//+ZwwDDmf///+fngefn/////////+fnz////4H////////////n5////Pnz58+f/8OZkYmZmcP/5+fH5+fngf/Dmfnzz5+B/8OZ+eP5mcP/+fHhmYD5+f+Bn4P5+ZnD/8OZn4OZmcP/gZnz5+fn5//DmZnDmZnD/8OZmcH5mcP////n///n/////+f//+fnz/Hnz5/P5/H///+B/4H///+P5/P58+eP/8OZ+fPn/+f/////AAD////348GAgOPB/+fn5+fn5+fn////AAD//////wAA//////8AAP///////////wAA///Pz8/Pz8/Pz/Pz8/Pz8/Pz////Hw/H5+fn5+Pw+P///+fnxw8f////Pz8/Pz8/AAA/H4/H4/H4/Pz48ePHjx8/AAA/Pz8/Pz8AAPz8/Pz8/P/DgYGBgcP///////8AAP/JgICAweP3/5+fn5+fn5+f////+PDj5+c8GIHDw4EYPP/DgZmZgcP/5+eZmefnw//5+fn5+fn5+ffjwYDB4/f/5+fnAADn5+c/P8/PPz/Pz+fn5+fn5+fn///8wYnJyf8AgMDg8Pj8/v//////////Dw8PDw8PDw//////AAAAAAD//////////////////wA/Pz8/Pz8/PzMzzMwzM8zM/Pz8/Pz8/Pz/////MzPMzAABAwcPHz9//Pz8/Pz8/Pzn5+fg4Ofn5//////w8PDw5+fn4OD///////8HB+fn5////////wAA////4ODn5+fn5+cAAP///////wAA5+fn5+fnBwfn5+c/Pz8/Pz8/Px8fHx8fHx8f+Pj4+Pj4+PgAAP///////wAAAP////////////8AAAD8/Pz8/PwAAP////8PDw8P8PDw8P/////n5+cHB////w8PDw//////Dw8PD/Dw8PA=","stars":[14865,12547,9478,14082,13248,10003,13546,11838,9537,13436,10186,10258,9787,10627,12092,10463,13642,11289,14456,11674,13685,10402,14609,13884],"eraseBox":[[7,23],[6,4],[6,6],[3,3],[2,4],[5,12],[0,0],[4,5],[5,13],[5,17],[6,16],[7,18],[0,0],[2,3],[2,3],[3,3],[2,1],[3,11],[0,0],[22,5],[9,9],[3,12],[2,5],[5,13],[3,2],[3,10]],"maxTanks":[1,2,1,1],"maxJets":[0,1,2,2]};
-const PAL=['#000000','#ffffff','#813329','#75cec8','#8e3c97','#56ac4d','#2e2c9b','#edf171',
-           '#8e5029','#553800','#c46c71','#4a4a4a','#7b7b7b','#a9ff9f','#706deb','#b2b2b2'];
-function u8(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
-const MAT=[u8(D.frameMatrix),u8(D.frameMatrixB)], BMP=[u8(D.frameBitmap),u8(D.frameBitmapB)];
-const COL=u8(D.frameColour), CSET=u8(D.charset);
-function rgb(i){const h=PAL[i&15];return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
-
-/* ---- section 1: the frame, rebuilt ---- */
-/* The display is not one mode. The raster handler at $99F2 puts character
-   rows 0-3 in text mode and rows 4-24 in multicolour bitmap, and from
-   raster $E0 (display line 173) the border and background registers both
-   hold grey, which is the ground. */
-const frame={buf:0,mode:'normal'};
-const TEXTROWS=4, GREYLINE=173, GREY=12;
-function put(im,x,y,c){const o=(y*320+x)*4,q=rgb(c);im.data[o]=q[0];im.data[o+1]=q[1];im.data[o+2]=q[2];im.data[o+3]=255;}
-function drawFrame(){
-  const cv=document.getElementById('frameCv'), g=cv.getContext('2d');
-  const im=g.createImageData(320,200), mat=MAT[frame.buf], bm=BMP[frame.buf];
-  for(let cy=0;cy<25;cy++)for(let cx=0;cx<40;cx++){
-    const m=mat[cy*40+cx], c=COL[cy*40+cx]&15;
-    for(let r=0;r<8;r++){
-      const line=cy*8+r, bg=(line>=GREYLINE)?GREY:0;
-      if(cy<TEXTROWS){                      /* character mode: the status bar */
-        const gl=CSET[(m&0xff)*8+r];
-        for(let p=0;p<8;p++) put(im,cx*8+p,line,(gl&(128>>p))?c:bg);
-      }else{                                /* multicolour bitmap */
-        let cols=[bg,m>>4,m&15,c];
-        if(frame.mode==='source') cols=[9,1,10,14];
-        const b=bm[cy*320+cx*8+r];
-        for(let p=0;p<4;p++){
-          const v=(b>>(6-2*p))&3;
-          put(im,cx*8+p*2,line,cols[v]); put(im,cx*8+p*2+1,line,cols[v]);
-        }
-      }
-    }
-  }
-  const t=document.createElement('canvas');t.width=320;t.height=200;
-  t.getContext('2d').putImageData(im,0,0);
-  cv.width=640;cv.height=400;g.imageSmoothingEnabled=false;g.drawImage(t,0,0,640,400);
-  if(frame.mode==='bands'){
-    const bands=[[0,32,'raster $1E: character mode, black'],
-                 [32,173,'raster $51: multicolour bitmap'],
-                 [173,200,'raster $E0: border and background grey']];
-    g.strokeStyle='rgba(232,163,61,.9)';g.lineWidth=2;g.font='11px monospace';g.fillStyle='rgba(232,163,61,.95)';
-    bands.forEach(([a,b,label])=>{g.beginPath();g.moveTo(0,a*2+1);g.lineTo(640,a*2+1);g.stroke();
-      g.fillText(label,6,a*2+14);});
-  }
-  if(frame.mode==='stars'){
-    g.strokeStyle='rgba(232,163,61,.95)';g.lineWidth=2;
-    D.stars.forEach(a=>{const off=a-0x2000,cy=(off/320)|0,rem=off%320,cx=(rem/8)|0,r=rem%8;
-      g.strokeRect(cx*16-3,(cy*8+r)*2-3,22,8);});
-  }
-  if(frame.mode==='cells'){
-    g.strokeStyle='rgba(143,127,224,.4)';g.lineWidth=1;
-    for(let cx=0;cx<=40;cx++){g.beginPath();g.moveTo(cx*16+.5,0);g.lineTo(cx*16+.5,400);g.stroke();}
-    for(let cy=0;cy<=25;cy++){g.beginPath();g.moveTo(0,cy*16+.5);g.lineTo(640,cy*16+.5);g.stroke();}
-  }
-}
-
-/* ---- section 4: the fire button ---- */
-let holdFrames=0, holdTimer=null;
-function drawHold(){
-  const cv=document.getElementById('holdCv'), g=cv.getContext('2d');
-  cv.width=640;cv.height=120;
-  g.clearRect(0,0,640,120);
-  const W=600, x0=20, span=30;
-  g.strokeStyle='#a9a7a0';g.lineWidth=1;
-  for(let i=0;i<=span;i++){const x=x0+i*(W/span);g.beginPath();g.moveTo(x,30);g.lineTo(x,70);g.stroke();}
-  g.fillStyle='rgba(74,91,214,.25)';
-  g.fillRect(x0,30,Math.min(holdFrames,span)*(W/span),40);
-  const th=x0+15*(W/span);
-  g.strokeStyle='#c25a00';g.lineWidth=2;g.beginPath();g.moveTo(th,22);g.lineTo(th,78);g.stroke();
-  g.font='11px ui-monospace,monospace';g.fillStyle='#c25a00';g.fillText('15',th-6,16);
-  g.fillStyle='#55585f';g.fillText('raster frames held',x0,96);
-  g.fillStyle=holdFrames>=15?'#2a8a4a':'#d04a3a';
-  g.fillText(holdFrames>=15?'release now: the helicopter turns':'release now: a shot is fired',x0+180,96);
-  document.getElementById('holdLbl').textContent='$96 = '+holdFrames;
-}
-
-/* ---- the engine sweep ---- */
-const PAL_CLOCK=985248;
-function sidHz(v){ return v*PAL_CLOCK/16777216; }
-function drawEngine(mark){
-  const cv=document.getElementById('engCv'), g=cv.getContext('2d');
-  cv.width=640;cv.height=150;g.clearRect(0,0,640,150);
-  const lo=0x30, hi=0xC0;
-  g.strokeStyle='#4a5bd6';g.lineWidth=2;g.beginPath();
-  for(let v=lo;v<=hi;v+=0x10){
-    const x=40+((v-lo)/(hi-lo))*560, y=120-(sidHz(0x100+v)-17)*6;
-    v===lo?g.moveTo(x,y):g.lineTo(x,y);
-  }
-  g.stroke();
-  g.font='11px ui-monospace,monospace';
-  for(let v=lo;v<=hi;v+=0x10){
-    const x=40+((v-lo)/(hi-lo))*560, y=120-(sidHz(0x100+v)-17)*6;
-    g.fillStyle=(mark===v)?'#c25a00':'#4a4a4a';g.beginPath();g.arc(x,y,mark===v?5:3,0,7);g.fill();
-    g.fillStyle='#80838a';g.fillText('$'+v.toString(16).toUpperCase(),x-9,138);
-  }
-  g.fillStyle='#55585f';g.fillText('noise rate, Hz',6,20);
-  g.fillText(sidHz(0x1C0).toFixed(1),6,36);
-  g.fillText(sidHz(0x130).toFixed(1),6,122);
-}
-let engCtx=null;
-function sweepEngine(){
-  if(!engCtx) engCtx=new (window.AudioContext||window.webkitAudioContext)();
-  const ctx=engCtx, n=ctx.sampleRate*2, buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
-  const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
-  const flt=ctx.createBiquadFilter(); flt.type='bandpass'; flt.Q.value=1.2;
-  const gain=ctx.createGain(); gain.gain.value=.18;
-  src.connect(flt);flt.connect(gain);gain.connect(ctx.destination);
-  const steps=[];for(let v=0x30;v<=0xC0;v+=0x10)steps.push(v);
-  let i=0;
-  flt.frequency.setValueAtTime(sidHz(0x100+steps[0])*18,ctx.currentTime);
-  src.start();
-  const iv=setInterval(()=>{
-    const v=steps[i];
-    flt.frequency.setTargetAtTime(sidHz(0x100+v)*18,ctx.currentTime,.05);
-    drawEngine(v);
-    document.getElementById('engLbl').textContent='$0B5E = $'+v.toString(16).toUpperCase()+
-      '  -  '+sidHz(0x100+v).toFixed(1)+' Hz';
-    if(++i>=steps.length){clearInterval(iv);setTimeout(()=>{src.stop();},400);}
-  },180);
-}
-
-/* wire up */
-document.querySelectorAll('[data-buf]').forEach(b=>b.onclick=()=>{
-  frame.buf=+b.dataset.buf;
-  document.querySelectorAll('[data-buf]').forEach(o=>o.setAttribute('aria-pressed',o===b));
-  drawFrame();cap();});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  frame.mode=b.dataset.mode;
-  document.querySelectorAll('[data-mode]').forEach(o=>o.setAttribute('aria-pressed',o===b));
-  drawFrame();cap();});
-function cap(){
-  const c=document.getElementById('frameCap');
-  const where=frame.buf?'bank 1: matrix $4400, bitmap $6000':'bank 0: matrix $0400, bitmap $2000';
-  const m={normal:'As the VIC-II shows it.',
-           source:'Where each bit pair takes its colour from: white the video matrix high nibble, red the low nibble, violet colour RAM, brown the background register.',
-           bands:'What the raster interrupt does on the way down the screen.',
-           stars:'The 24 addresses the starfield is stamped into, from the table at $924E.',
-           cells:'Character cells. Colour can only change at these boundaries.'}[frame.mode];
-  c.innerHTML='<b>'+where+'</b>. '+m;
-}
-drawFrame();cap();
-{const t=document.getElementById('eraseTbl');
- D.eraseBox.forEach(([w,h],i)=>{const tr=document.createElement('tr');
-   tr.innerHTML='<td>'+i+'</td><td>'+w+'</td><td>'+h+'</td><td>'+(w*h)+'</td>';
-   t.appendChild(tr);});}
-
-/* section 4 */
-document.getElementById('holdBtn').onmousedown=()=>{holdFrames=0;drawHold();
-  holdTimer=setInterval(()=>{holdFrames=Math.min(holdFrames+1,30);drawHold();},60);};
-['mouseup','mouseleave'].forEach(e=>document.getElementById('holdBtn').addEventListener(e,()=>{
-  clearInterval(holdTimer);}));
-drawHold();
-/* section 7 */
-{const t=document.getElementById('diffTbl');
- for(let i=0;i<4;i++){const tr=document.createElement('tr');
-  tr.innerHTML='<td>'+i+'</td><td>'+D.maxTanks[i]+'</td><td>'+D.maxJets[i]+'</td>';
-  t.appendChild(tr);}}
-
-document.getElementById('engBtn').onclick=sweepEngine;
-drawEngine(null);
-
-</script>

@@ -317,6 +317,27 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 ### index.html
 
+The Overview's sources, each read off the scanned page (archive.org leaf numbers count from 0):
+
+- Commodore Power/Play 13, February/March 1985, John Jermaine, "Probing Questprobe": `commodore-power-play-13`, pages 74 to 77 at leaves n75 to n78, continued on page 120 at n121. Adams's answers on the licence (signed 1 December 1983), Byrne, Budiansky, Calamari and Shooter, the dedication, "between 50 and 70 pictures, varying in size from 100 to 4,000 bytes", the Chief Examiner's likeness, the leap, the heavy gravity, "sixteen gems and one bio gem", "no sounds", and disk speeds "twice as fast as normal".
+- Commodore Power/Play 14, April/May 1985, Tom Benford: `commodore-power-play-14`, pages 18 and 19 at n19 and n20. No score.
+- Run 13, January 1985, page 14, John Jermaine: `run-magazine-13` n15. Grade B ("Very Good").
+- Micro Adventurer 11, September 1984, Noel Williams, Spectrum version: `MicroAdventurer11-Sep84`, pages 8 and 9 at n7 and n8. No score.
+- Zzap!64 17, September 1986, the White Wizard, Americana cassette at £2.99: `zzapp_64_issue_017_600dpi`, pages 73 and 74 at n72 and n73. Atmosphere 58%, Interaction 55%, Lasting Interest 67%, Value for Money 75%, Overall 65%.
+- The Classic Adventurer 5, 2019, Mark James Hardisty, "Great Scott": `the-classic-adventurer`, file `TheClassicAdventurer05`, pages 30 and 31 at n16 and pages 32 and 33 at n17 (each leaf is a spread).
+- Commodore's manual, C6460, https://mocagh.org/ai/hulk-c64-manual.pdf: HELP "may or may not" help; LIGHT among the useful words; the tester; "12-part" series; copyright May 1984.
+
+The code behind the Overview's claims, checked against the database through the Rooms tab's reader (`hulk-db`):
+
+- HELP is action 219 (`$9521`), with no conditions. JUMP has one action, JUMP UP (216, `$951E`). The parser answers LEAP and LIGHT LAMP with "Don't know how to -LEAP- something." and "Don't know how to -LIGHT- something.": neither word is in the lists.
+- Action 37 (`$946B`) crushes a player outside (flag 3, set by GO DOME from a tunnel) who does not carry Rage.
+- Room 19, the Chief Examiner's office, has no exits and is reached only by action 48 (`$9476`), 20 turns in 100 in the warp while flag 23 is clear. LOOK CHIEF (254), LOOK PROGRAM (217), LOOK DESK (76); SAY, OPEN DOOR, GO DOOR, GET PROGRAM and HIT CHIEF print message 90 and go to the fuzzy area.
+- The disk's 70 picture files run from 65 bytes (B01250R) to 4,437 (R01012), counting the two address bytes: 30 R files and 40 B files.
+- The load times on the Overview come from "Timing" above: about 1.75 million cycles to find a file and 1,884 a byte, at 985,248 cycles a second (PAL): about 1.8 seconds and 523 bytes a second, 10.3 seconds for R01012.
+- Petter Sjölund's Spatterlight (terps/scott/containers/scott_c64detect.c, terps/common_sagadraw/c64a8draw.c, read 19 December 2026) lists the US Hulk disks [cbm_1984], [gvp_1986] and [sharedata_1987], reads the program from its XOR-$55 sector chain, and decodes the C64 and Atari 8-bit pictures with one decoder that treats the colour bytes as Atari colours.
+
+### how-it-works.html
+
 - `test_pictures.js` runs the game's own decoder on all 70 picture files on the disk and on 45 rooms drawn whole, and the page's matches it in every byte of the bitmap, the screen's colours, colour RAM and the background.
 - Drawn by the page from one frame of the first room, recorded in the emulator with `kit/c64/frame.py`: the video chip's registers as the frame begins and the eight writes the interrupt makes on the way down, run through the site's model of the chip.
 - All 104,448 pixels match the emulator's picture of the same frame.

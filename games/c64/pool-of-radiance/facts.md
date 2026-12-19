@@ -758,7 +758,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Each figure is laid out by the editor's own lines for a choice (`save_head`, `$B26F`, then `pick_piece` from `$B14C`), run on the kit's 6502 in the page over the bytes of the icons part, starting from the editor's own icon with the size's first weapon and first head.
 - The view is `draw_view` (`$C183`) run on the kit's 6502 in the page over the view part, the map's GEO file at `$0400` and the walls as the map's script loads them (`install_wall_def`, `$1485`), coloured for the square by `set_wall_colour` (`$1157`).
 
-### index.html
+### how-it-works.html
 
 - The play screen at New Phlan's gateway, drawn by this page from the game's own memory: the screen, the character shapes and the video chip's settings, recorded over one frame in the emulator.
 - All 104,448 pixels match the emulator's picture of the same frame.
@@ -776,3 +776,15 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Each press runs SPELLE02's own routine on the kit's 6502 over the listing's bytes: `energy_drain` (`$A7A3`) for a wight's hit, `drain_twice` (`$A9E4`) for a vampire's.
 - Each cure runs the temple's own routine on the kit's 6502 over the listing's bytes, as post-com's HEAL calls it (`heal`, `$209C`), with the party's money, the screen and the store of the character stood in for.
 - The temple at the Temple of Tempus in VICE: nine cures and EXIT.
+
+## Overview sources
+
+The scans behind `index.html` (the Overview), each score and quotation read off the page image (19 December 2026):
+
+- Computer and Video Games issue 84, October 1988, reviewer Wayne, C+VG Hit: archive.org `Computer_Video_Games_Issue_084_1988-10_EMAP_Publishing_GB`, leaves n17, n18 and n20 (printed pages 18, 19 and 21). Sound 7, playability 8, value 9, roleplaying 9, graphics 9.
+- Zzap!64 issue 44, December 1988, adventure pages under Chuck Vomit: `zzapp_64_issue_044_600dpi`, leaf n126 (page 127). Atmosphere 83%, puzzle factor 49%, interaction 60%, lastability 81%, overall 80%.
+- Computer Gaming World issue 54, December 1988, Point (Ken St. Andre) and Counterpoint (Tracie Forman Hines): `Computer_Gaming_World_Issue_54`, leaves n27, n59 and n61 (pages 28, 60 and 62).
+- Retro Gamer issue 212 (2020), Ben Burns, "The Making Of: Pool Of Radiance", pages 46 to 49, read from the unofficial upload `retro-gamer-uk-2020` (file "Retro Gamer UK 212.pdf"), not linked.
+- The rule book's credits page, `Pool_of_Radiance_Rulebook` leaf n15; the Adventurer's Journal's notes on false entries and Jeff Grubb's history, `Pool_of_Radiance_Adventurers_Journal` leaf n1.
+- The C64 credits screen is title `credits_script` (`$1173`) over messages 0 to 28 (`$0D80`-`$0F15`), laid out in two columns: programmers Keith Brors and Brad Myers; artists Tom Wahl, Darla Marasco, Susan Halbleib, Fred Butts, Maurice Molyneaux, Vince Reynolds; developers George MacDonald, Victor Penman, Paul Murray, Russ Brown, Dave Shelley; project manager Chuck Kroegel; testers Joel Billings, Steve Salyer, James Kucera, Robert Daly, John Bruning.
+- GEN's tables against Computer Gaming World's complaints: `ability_adjust` (`$0D60`) is the same for both genders; `ability_maximum` (`$0E08`) gives women of races 1 to 5 a lower strength cap (17, 16, 15, 17, 14 against 18, 18, 18, 18, 17) and a dwarf woman dexterity 18 against 17; `choose_portrait` (`$12B6`) offers all 14 heads and 12 bodies to every character.
