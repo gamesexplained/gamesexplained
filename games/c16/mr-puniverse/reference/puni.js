@@ -4,7 +4,7 @@
 // repeating through the 64 KB ({ ramSize: 0x4000 }) and TED served by the site's model of it,
 // C16.io: its registers read back as written, the joystick in port 2 from what the page holds, and
 // every write to the sound registers into a log. Pictures are drawn with the site's TED screen,
-// C16.renderBands. index.html, discoveries.html and levels.html load it after those two;
+// C16.renderBands. how-it-works.html, graphics.html, discoveries.html and levels.html load it after those two;
 // test_puni.js beside the pages holds it to the listing and to plus4emu's picture and sound.
 //
 //   Puni.fresh(L) -> m          the listing's memory with the bytes the KERNAL leaves below the game

@@ -1,5 +1,5 @@
 'use strict';
-// The sound effects index.html plays, made by the game's own code on the kit's C16
+// The sound effects how-it-works.html plays, made by the game's own code on the kit's C16
 // (kit/c16/machine.js) from the listing, as a game started with F1 makes them in room 0: the EGY
 // bar's refill as a turn starts (start_turn, $328F, to the first pass of main_loop), the fall from
 // where the turn puts him to the floor below (the first seven passes), a jump (fire held for two
@@ -9,7 +9,7 @@
 // after its last. plus4emu's sound log of the same steps (work/scripts/sounds_live.py) has the same
 // writes with the same values, each within a fifth of a frame of the machine's.
 //   make(ram) -> { refill, fall, jump, death }     ram: the listing's 64 KB with KERNAL_RAM added
-//   node sounds.js               prints them packed (TEDSound.pack), for index.html's #puni-sounds
+//   node sounds.js               prints them packed (TEDSound.pack), for how-it-works.html's #puni-sounds
 // test_puni.js makes them again and holds the page's copy to them.
 const path = require('path');
 const REPO = path.resolve(__dirname, '../../../../..');
