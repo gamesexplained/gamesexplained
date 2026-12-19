@@ -10,7 +10,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
-const { answerField } = g.run('index.html', 'ports', 'answerField');
+const { answerField } = g.run('how-it-works.html', 'ports', 'answerField');
 
 const LIVE = [
   ['DEL x DEL y', 'XY', 0, 18, 'Y   '],
