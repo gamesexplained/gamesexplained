@@ -24,7 +24,7 @@ the emulator during this run.
 | Direction of the turn follows the stick | differs | the stick is read only when `$59` is 0 or ±1. At a full facing the hold simply flips the machine to the other side, whatever the stick does (`$9816`) |
 | 64 hostages in total | confirmed | `$0CEE + $0CEF` is compared with `#$40` at `$9683` |
 | Hostages are held in sheds that have to be blown open | live | `$B652` sets `$0CF4,x`; the shed body switches from shape 71 to 72 |
-| Eighteen hostages per barracks | differs | `$BE52` puts 16 in each of sheds 1 to 3 and 8 in shed 4, which starts open |
+| Sixteen hostages per barracks, one barracks already blown open | confirmed | `$BE52` puts 16 in each of sheds 1 to 3 and 8 in shed 4, which starts open with its other 8 outside |
 | At most 16 hostages ride at once | confirmed | `$9D18` refuses to board when `$0CF1` holds 16 |
 | Hostages walk to the helicopter and climb in | live | `$9B7D`; boarding at a signed distance of +8/+9 or −11/−10 |
 | The helicopter can run its own people over | confirmed | a hostage at −9 to +7 with the machine down and still is killed (`$9E14`) |
@@ -50,7 +50,7 @@ the emulator during this run.
 - The ground is the background colour register, not drawn pixels.
 - The NMI vector points at the `rti` that ends the raster interrupt handler.
 - The main loop runs about 21 times a second against a 51 Hz raster.
-- A shot fired anywhere but fully side-on can never hit anything.
+- A shot fired anywhere but fully side-on can hit only a tank, by bursting on the ground in front of the helicopter: the manual's "tank attack" posture.
 - The right-hand tank spawn puts the tank outside the world, where it is
   deleted on its first update.
 - The actor free list is built four links too long.
