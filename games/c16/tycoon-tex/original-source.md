@@ -4,7 +4,7 @@ The source code of Tycoon Tex survives. Anthony Clarke gave his source files to 
 
 ## Extra lives became ten times rarer on the way to the tape
 
-The score routine in the source gives Tex a life each time the score's thousands digit changes, up to nine: `lda scrpos+2 ;* thousands`. The object file on the disk, which the assembler made from that source, does the same. The game on Gremlin's tape reads the digit to the left of it instead, at `$0C57`, in the instruction at `$3261`, and so gives a life every 10,000 points ([How it works](index.html#score)). That byte is the only difference between the disk's program and the tape's. It changed after the last build saved on the disk, by a patch of the one byte or by the line edited and assembled again, and the disk cannot say which. Either way the game was made harder after the program on the disk was finished.
+The score routine in the source gives Tex a life each time the score's thousands digit changes, up to nine: `lda scrpos+2 ;* thousands`. The object file on the disk, which the assembler made from that source, does the same. The game on Gremlin's tape reads the digit to the left of it instead, at `$0C57`, in the instruction at `$3261`, and so gives a life every 10,000 points ([How it works](how-it-works.html#score)). That byte is the only difference between the disk's program and the tape's. It changed after the last build saved on the disk, by a patch of the one byte or by the line edited and assembled again, and the disk cannot say which. Either way the game was made harder after the program on the disk was finished.
 
 The other two bytes are in the graphics. The first character of the skyline has `$09` `$10` at `$1001`-`$1002` on the tape, where the artist's drawing has `$3E` `$3A`. Those two bytes are `$1009`, the link BASIC writes at the start of a program it keeps at `$1001`. On the way to the tape the graphics sat where BASIC keeps its program, and BASIC wrote its link into them.
 
@@ -14,7 +14,7 @@ The game had a cheat, and the lines that made it are still in the source, commen
 
 Each enemy was to have a colour of its own, set for each scene from a table of fifteen bytes: five colours, for the four enemies and the jet's bomb, in each of the three scenes. The lines that read the table are commented out, and the routine gives every enemy the table's first colour instead. The table is still in the game, and Plus/4 World's starting-level cheat writes its patch over it (Cheats, in the reference below).
 
-The picture of a joystick on the menu is, in the source, a "kempston joystick". Beside it, commented out, is a drawing of Commodore's own joystick for the C16 and Plus/4 ([both, drawn as the menu would](index.html#controls)).
+The picture of a joystick on the menu is, in the source, a "kempston joystick". Beside it, commented out, is a drawing of Commodore's own joystick for the C16 and Plus/4 ([both, drawn as the menu would](how-it-works.html#controls)).
 
 The drawings of Tex, the arrow, the jet, its bomb, and the kamikaze plane are on the disk as text as well, and the game's characters differ from them in 107 bytes, most of them in the jet and its bomb.
 

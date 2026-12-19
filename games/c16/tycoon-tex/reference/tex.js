@@ -5,7 +5,7 @@
 // registers read back as written, with the bits that read 1; the joystick and keyboard latch from
 // what the page holds down; every write to the sound registers into a log; and here, the timers and
 // the raster as random numbers. Pictures are drawn with the
-// site's TED screen, C16.renderBands. index.html, discoveries.html and levels.html load it after
+// site's TED screen, C16.renderBands. how-it-works.html, discoveries.html and levels.html load it after
 // those two; test_tex.js beside the pages holds it to the listing and to plus4emu's picture and sound.
 //
 //   Tex.fresh(L, rnd) -> m          a copy of the listing's memory after start ($1800) has run to its
