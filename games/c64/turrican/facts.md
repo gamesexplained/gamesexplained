@@ -344,3 +344,48 @@ named in `orientation.md`.
 - *live* The recorded frames: level 1-1's frame drawn from its memory
   and video-chip writes matches VICE's screenshot in 104,447 of 104,448
   pixels; the loading picture in all 104,448.
+
+## Overview sources
+
+What the Overview (`index.html`) rests on, read on 19 December 2026. Every
+score, name and quotation was read off the page image, not the text layer.
+
+- Zzap!64 issue 61, May 1990, pages 8-9: archive.org
+  `ZZap64Issue0611990May`, leaves n7-n8 (the HQ scan
+  `zzapp_64_issue_061_600dpi` serves a broken image for n7). Gold Medal;
+  presentation 90, graphics 97, sound 90, hookability 94, lastability 98,
+  overall 97. Comments by Robin Hogg (shirt ROBIN), Phil King (shirt PH...,
+  named in the staff list) and Stuart Wynne (SW badge). Page 8's footer
+  misprints the date as MAY 1989.
+- The Games Machine issue 30, May 1990, pages 44-45:
+  `the-games-machine-30-1990-05`, leaves n43-n44. Warren Lapworth; Star
+  Player; C64 94%, Amiga 92%.
+- 64'er: October 1989 Katakis interview, `64er_1989_10`, leaf n24 (page
+  25; 64 of 256 characters per level for weapons and explosions);
+  January 1990 "Hurrican" preview, `64er_1990_01`, leaves n27-n28 (pages
+  28-29; 15 levels of about 130 screens, "100 Diamanten = 1 Up");
+  March 1990 "Verwirrican", `64er_1990_03`, leaf n123 (page 124); July
+  1990 review, `64er_1990_07`, leaf n114 (page 115). The review's bars
+  were read from an 827-pixel scan as idea 6, graphics 8, sound 8,
+  difficulty 9, motivation 9, 64'er-Faktor 9.
+- Zzap!64 issue 65, September 1990, page 61 (`zzapp_64_issue_065_600dpi`,
+  leaf n60): the pause and fire cheat, the hidden blocks tip, the 1-1 route
+  to "four extra lives", Simon Blencowe's maps. Readers' charts: issue 64
+  leaf n5 (C64 games 2nd), issue 65 leaf n5 (C64 games 2nd, C64 music 5th).
+- Manfred Trenz, interviewed by Jazzcat, Domination 14, June 2000, on
+  atlantis-prophecy.org's Recollection (interview 105).
+- The HVSC STIL entry for /MUSICIANS/V/Vaca_Ramiro/Turrican.sid. Its six
+  subtunes, run on the kit's 6502 for 300 frames each, start the same
+  notes as the How it works tunes in this order: 1 loading, 2 title,
+  3 hall of fame, 4 level 3-1, 5 level 3-3, 6 ending.
+- Michael Steil, pagetable.com, 31 July 2017: "Turrican 1 Loader.pdf" is
+  marked "aus Turrican? 94?" in his hand.
+- The game's code behind the table: diamonds `$0D2E` (CMP #$03 on the
+  hundreds digit `$02AB`, then INC `$DBEA`); death `weapons_down` ($5647)
+  and `refill_stock` ($5602, stores 003 three times from `$3F35`); the
+  pause test at `$0CAB` skips `$0CC1`-`$0D4E` (spawn, objects,
+  `weapon_buttons` at `$0CEF`, the diamond count); level 1-1's
+  `bonus_block` calls `hit_by_shot` through `jt_hit_by_shot`. The
+  thirteen maps (`$ADE0` width and `$ADE2` height in blocks of 16
+  characters) hold 1,317,040 characters: 1,317 screens of 1,000, or
+  1,568 views of 40 by 21.
