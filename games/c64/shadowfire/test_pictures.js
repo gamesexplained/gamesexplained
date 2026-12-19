@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's picture decoder against the game's own drawing routine. index.html's sf-picture
+// Hold the page's picture decoder against the game's own drawing routine. how-it-works.html's sf-picture
 // block (sfPicture) unpacks a picture as the page draws it: each cell's eight bitmap bytes, its
 // screen colours and its colour RAM nibble. draw_picture ($42D9), run on the kit's simulator over
 // the listing's bytes, must put the same bytes in the bitmap at $2000, the screen matrix at $0C00
@@ -12,7 +12,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const { CPU } = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { sfPicture } = g.run(page, 'sf-picture', 'sfPicture');
 const L = g.listing(), R = L.ram, w = (a) => R[a] | R[a + 1] << 8;
 const pics = new Map();
