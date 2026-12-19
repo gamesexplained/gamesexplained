@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold the page's two sound players against the game's own music driver. index.html's sf-music
+// Hold the page's two sound players against the game's own music driver. how-it-works.html's sf-music
 // block (createDriver) runs Fred Gray's driver ($1600-$1FC5) on the kit's 6502, handed in as
 // sid.js hands it, for every button of the music player (SF_TUNES) and of the effects player
 // (SF_EFFECTS). The same calls on the kit's simulator over the listing's bytes, with the SID's data
@@ -13,7 +13,7 @@
 const path = require('path'), ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const kit = require(path.join(ROOT, 'kit/cpu/cpu6502.js')), { CPU } = kit;
-const g = game(__dirname), page = process.argv[2] || 'index.html';
+const g = game(__dirname), page = process.argv[2] || 'how-it-works.html';
 const { createDriver, sfRing, SF_TUNES, SF_EFFECTS } = g.run(page, 'sf-music', 'createDriver', 'sfRing', 'SF_TUNES', 'SF_EFFECTS');
 g.lib('sid');
 const L = g.listing();
