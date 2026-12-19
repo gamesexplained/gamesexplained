@@ -209,34 +209,40 @@ in `kit/style.md`.
 - **Progression and difficulty.** The tables, as tables, and what they
    do to play.
 - **The sound.** The player for the stored tunes and effects, tied to
-   the bytes that produce each note. When the game has music, the player
-   is required, with a button for every tune the game stores, unused
-   ones too: a run that names the music driver and leaves the player to
-   `TODO.md` has not built the page. A tune the loader plays while the
-   game loads gets its button here too, played from the bytes
-   `media.json` found on the tape or disk (`12-media`), with its driver
-   and data embedded in the page, since no listing holds them. It plays through the site's model
-   of the machine's sound chip, and what drives the model is the game's
-   own music: its driver ported, or run on the kit's processor, on the
-   page or ahead of time into a recording of what it wrote to the chip,
-   which a test beside the page makes again from the listing. The game's
-   own driver run on the kit's processor counts as a port, its code and
-   tables embedded in the page as data like any widget's. Music the
-   machine's own ROM plays for the game, from a queue the game fills, is
-   recorded at the chip in the emulator. The platform's steps skill names
-   the model and how its pages drive it (`kit/skills/<platform>/steps`,
-   "sound"). Say in the caption what the reader hears: the game's own
-   tune, from its own driver. How it was checked against the game goes
-   in the test's header and `facts.md`. Say beside a sound below about 100 Hz that laptop
-   and phone speakers barely play it: a reader who hears nothing reports
-   it missing. Before believing such a report, render the writes through
-   the model in node and measure the output. In the text, say what is
-   unusual about the game's sound, such as two drivers or a tune timed
-   apart from the frame, and leave out what nearly every game does, such
-   as one driver for all its music: a reader learns nothing from it.
+   the bytes that produce each note ("The sound", below).
 - **Secrets, quirks and bugs.** These have a tab of their own,
    Discoveries (below). A section here whose mechanic leads to one links
    to it.
+
+### The sound
+
+- **Give every tune the game stores a button**, unused ones too. A run
+  that names the music driver and leaves the player to `TODO.md` has not
+  built the page.
+- **A tune the loader plays** while the game loads gets its button here
+  too, played from the bytes `media.json` found on the tape or disk
+  (`12-media`), with its driver and data embedded in the page, since no
+  listing holds them.
+- **The game's own music drives the site's model of the sound chip**: its
+  driver ported, or run on the kit's processor, on the page or ahead of
+  time into a recording of what it wrote to the chip, which a test beside
+  the page makes again from the listing. The driver run on the kit's
+  processor counts as a port, its code and tables embedded in the page as
+  data like any widget's. Music the machine's own ROM plays for the game,
+  from a queue the game fills, is recorded at the chip in the emulator.
+  The platform's steps skill names the model and how its pages drive it
+  (`kit/skills/<platform>/steps`, "sound").
+- **The caption says what the reader hears**: the game's own tune, from
+  its own driver. How it was checked against the game goes in the test's
+  header and `facts.md`.
+- **Say beside a sound below about 100 Hz that laptop and phone speakers
+  barely play it**, since a reader who hears nothing reports it missing.
+  Before believing such a report, render the writes through the model in
+  node and measure the output.
+- **Say what is unusual about the game's sound**, such as two drivers or
+  a tune timed apart from the frame, and leave out what nearly every game
+  does, such as one driver for all its music: a reader learns nothing
+  from it.
 
 ## The order
 
@@ -528,28 +534,18 @@ came for the code.
    opens with something the last one gave the reader; and replace any
    "it" that could mean more than one thing. Do this first, before
    polishing sentences that are about to move.
-2. Read each heading for a list: two or more things joined by commas or
-   "and", with no verb saying what they do, is an inventory of the
-   section ("Five digits, one key and one column: how the bomb is
-   defused"). Rewrite it as the one finding, or as the plain name of
-   the subject, never a tautology ("Every character is a character").
-   Then read each heading alone, as the section list shows it, and
-   wherever it needs the section to make sense ("Secret: the dungeon's
-   hawk can be killed, the palace's only driven off"), put back the
-   words it squeezed out: who acts, on what, with a plain verb
-   (`kit/style.md`, "Section headings").
+2. Read each heading where it stands, then alone, as the section list
+   shows it, and rewrite any that is an inventory of the section or a
+   telegram that needs the section to make sense (`kit/style.md`,
+   "Section headings"). Never write a tautology ("Every character is a
+   character").
 3. Collapse triplets written for rhythm into a plain list or two
    sentences. Three genuine items are fine; three arranged for a
    drumbeat are not.
 4. Read each sentence for compression, which a pattern cannot catch
-   (`kit/style.md`, "Sentences"): a phrase made up for the page; a
-   thing given a person's verb; a noun used as a verb; a subject held
-   apart from its verb; a "that" left out; a term used before the page
-   explains it, since a reader can open any tab first; two names for one
-   thing; a passive that hides who acts; a stack of nouns. Length is not
-   the test: rewrite the sentence a reader would have to read twice,
-   long or short. Keep the code, the addresses and the numbers, which
-   are the evidence.
+   (`kit/style.md`, "Sentences"). Length is not the test: rewrite the
+   sentence a reader would have to read twice, long or short. Keep the
+   code, the addresses and the numbers, which are the evidence.
 5. Read the standfirst, the captions, the table cells and the text the
    widgets write. They are copy too, and follow `kit/style.md` like the
    rest.
@@ -581,12 +577,8 @@ Before/after, from real drafts:
   sent to do. The second is who else is there, ending on that enemy and
   why it looks the way it does.
 
-Set `copy` in `game.json` honestly: `agent-draft` when the agent wrote it
-and no human has read it yet, `agent` once a human has read it and left it
-as it was, `human-edited` when a human changed it, `human` when a human
-wrote it. An unattended run ends at `agent-draft` and at Silver. Gold is
-a human going through it section by section, whether or not that changes
-anything: `agent` records a pass that found nothing to cut or add.
+Set `copy` in `game.json` as `kit/style.md`, "Declare provenance", says.
+An unattended run ends at `agent-draft` and at Silver.
 
 The page is titled with the game's name and nothing else, in both the
 `<title>` and the `<h1>`, with the year and publisher in the
@@ -729,68 +721,36 @@ Omit the tab only if there is genuinely nothing playable to put on it.
 Only Platinum needs the Play tab (`AGENTS.md`, "Definition of done"),
 so it never blocks Silver or Gold.
 
-Every Play tab that draws on a canvas offers the site's CRT screen, on
-by default: load `../../lib/crt.js`, put a "📺 CRT screen" button with
-`data-crt` and `aria-pressed="true"` in the page's bar, and call
-`CRT.attach(canvas, { button })` once the canvas exists. It draws the
-picture again on the GPU each time the page draws, so the page adds
-nothing to its loop; the header of
-`site/lib/crt.js` says what to pass for a picture scaled into the canvas
-from another (`source`), one drawn at twice the size (`pixel`), and a
-view at the screen's own resolution, which goes off when the CRT screen
-goes on (`onChange`). `kit/scripts/test_crt_screen.js` fails a Play page that
-leaves it out, and a CRT button on any page that starts unpressed.
+Every Play tab has the site's own switches and controls, so a reader
+meets them in the same place on every game. Each script's header says
+how to attach it, and a kit test fails a Play page that leaves one out
+or works against it:
 
-Every Play tab whose game makes a sound offers the site's sound switch,
-on by default: load `../../lib/sound.js`, put
-`<button type="button" data-sound aria-pressed="true">🔊 Sound</button>`
-in the page's bar, and call `Sound.attach(button, set)` with the page's
-own `set(on)`, which starts or stops its sound and resolves to whether
-it is on. A browser lets a page start sound only inside a click or a key
-press, so the switch starts it at the viewer's first one and keeps the
-viewer's choice for every Play tab; the page starts no sound of its own,
-neither when its game starts nor in its key handlers.
-`kit/scripts/test_sound_switch.js` fails a Play page that leaves it out.
-The page hands its game's writes to the sound chip's model through the
-site's live queue (`kit/skills/<platform>/steps`, "sound") and keeps no
-queue of its own: the site's holds half a second, since a page's frames
-come unevenly and the audio device can take 100 ms at once, and a
-shorter queue runs dry and overflows by turns, which is heard as the
-music skipping. `kit/scripts/test_live_sound.js` fails a Play page with
-a queue of its own.
-
-Every Play tab that draws on a canvas loads `../../lib/play-controls.js`
-and calls `PlayControls.attach({ screen, canvas, bar })` once the two
-switches above exist, `screen` being the element that holds the canvas
-(the CRT screen puts its canvas in the same parent, so a bare canvas
-gets a `<div>` round it). It moves the sound and CRT switches into a
-row over the picture, adds Full screen after them, and carries the
-screen, the row and the bar into full screen, so every Play tab keeps
-its switches in the same place. It also marks `screen` and the thumb
-joystick with `data-nav-clear`, so the floating Contents button steps
-aside while either is in its corner of a phone's window; a Play tab whose screen is
-not a canvas (an SVG, a text screen) puts that attribute on it itself.
-A game played with a joystick passes
-`pad: true` and an `onPad(bits)` that feeds the bits to the game as its
-keys are fed: a touch screen then gets a thumb joystick under the
-picture and a bigger one in full screen, and the page keeps no pad of
-its own. A game played another way leaves the joystick off, since one
-the game does not read only gets in the way. The page's text says
-nothing about how the joystick or Full screen works, since each shows
-what it does and a paragraph about them is one more for the reader to
-skip. A page holds
-the keys the player presses with `PlayControls.hold`: each stays down
-for a least time of the game's own, a key tapped in the page's list
-until the game has looked at the keys as well, and what is due is let go
-at every refresh of the display by the holder itself, since a key let go
-only after the game's frames or loops stays down through a screen that
-runs none (`games/c64/castle-master`, `games/spectrum/driller`). The header of
-`site/lib/play-controls.js` gives the bits and the other options.
-No key of a Play tab is Right Ctrl, since a MacBook has none.
-`kit/scripts/test_play_controls.js` fails a Play page that does not
-attach it, a page with the joystick that keeps its own pad, a page
-whose text explains the joystick or Full screen, a page that uses
-Right Ctrl, and a page with a button that starts the game again.
+- **The CRT screen**, `site/lib/crt.js`, on by default on a tab that
+  draws on a canvas (`kit/scripts/test_crt_screen.js`).
+- **The sound switch**, `site/lib/sound.js`, on by default on a tab whose
+  game makes a sound (`kit/scripts/test_sound_switch.js`). A browser lets
+  a page start sound only inside a click or a key press, so the page
+  starts no sound of its own, neither when its game starts nor in its key
+  handlers.
+- **The site's live sound queue** (`kit/skills/<platform>/steps`,
+  "sound") takes the game's writes to the sound chip, and the page keeps
+  no queue of its own: the site's holds half a second, and a shorter
+  queue is heard as the music skipping (`kit/scripts/test_live_sound.js`).
+- **The controls**, `site/lib/play-controls.js`, attached on a tab that
+  draws on a canvas once the two switches exist
+  (`kit/scripts/test_play_controls.js`). They put the switches in a row
+  over the picture with Full screen, and give a game played with a
+  joystick (`pad: true`) a thumb joystick on a touch screen, so the page
+  keeps no pad of its own; a game played another way leaves the joystick
+  off, since one the game does not read only gets in the way. Hold the
+  keys the player presses with `PlayControls.hold`, so that each stays
+  down until the game has seen it, even on a screen that runs no frames.
+  A Play tab whose screen is not a canvas (an SVG, a text screen) marks
+  it `data-nav-clear` itself, so the page's Contents button steps aside.
+- **The text says nothing about how the joystick or Full screen works**,
+  since each shows what it does, and no key of a Play tab is Right Ctrl,
+  since a MacBook has none. The controls' test fails both.
 
 A Play tab has no Start again or Reset button, since reloading the page
 starts the game again. It has a Pause button only for a game whose
