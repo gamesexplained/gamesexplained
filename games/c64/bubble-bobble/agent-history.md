@@ -269,3 +269,10 @@ of eight sprites for the actors and software bubbles, actors every two
 frames and bubbles every three, matches `irq_top` and the main loop. An
 umbrella past round 5 showed, live, that skipping a food round ends the
 food rounds for the game (`init_round_state` tests for equality).
+
+Aaron then asked about the arcade's trick of beating the last enemy
+with a score ending in zeros. Hooking every reading instruction showed
+the score read only by printing, adding, the top score and the extra
+lives, and six round clears run twice from the pass before the last
+enemy went, with scores ending in 000 and 370, came out the same but
+for the printed digits. The Gameplay tab's arcade section now says so.

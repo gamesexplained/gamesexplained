@@ -285,6 +285,19 @@ level, so a round reached by skipping past a threshold gets the door.
   without `init_round_state`, so a skip past the next food round ends
   food rounds for the game: an umbrella (`$16`) taken in round 1 went
   to round 8 with `next_food_round` left at 4 (round 5).
+- **The score.** Nothing that decides an item reads it. The only
+  instructions that read `score_p1`/`score_p2` are in `print_score`,
+  `add_score` (and the adder at `$E997`), `check_high_score` and
+  `check_extra_life`: every absolute, indexed and indirect read was
+  hooked through 200,000 frames of play to round 11, and those were all
+  that touched `$0400`-`$0405`. `giant_item` (the leftover bubbles'
+  food) is set only by `init_round_state` and `set_giant`. Rounds 1 to 6,
+  each restored to the pass before its last enemy went and run 400
+  passes with player 1's score set to `$01 $23 $00` and to
+  `$01 $23 $37`, differed only in `$0402`, the printed digits
+  (`$50ED`-`$50EE`, `$54ED`-`$54EE`, `$8BED`-`$8BEE`) and stale stack
+  bytes: the arcade's trick of a score whose tens and hundreds match
+  does nothing.
 - **Random numbers.** `start` seeds `rng_a` from `$D012` and `rng_b`
   from `rng_a` shifted left EOR `$DC04`, then clears zero page from `$02` (`$44AC`-`$44B3`),
   seed included, so the generator starts at 0, 0. With K = 0 it stays
