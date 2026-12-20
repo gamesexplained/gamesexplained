@@ -196,6 +196,65 @@ jobs:
         with:
           path: _site
 
+  # Each browser check a pull request adds or changes, run 10 times with Chromium's processor slowed
+  # 4 times (KIT_BROWSER_SLOWDOWN, kit/scripts/play_browser.js). A check timed by the wall clock
+  # passes on the machine it was written on and on its own pull request, then fails on a slower
+  # runner, on other people's pull requests; slowed, it fails here, on the pull request that adds
+  # it. Four runs at a time, one to each of the runner's processors: slowed, a run leaves its
+  # processor idle most of the time. Beside the other jobs, so a run takes longer only when this is
+  # its longest job.
+  new-browser-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read   # the build reads which issues are closed, for the activity page
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the merge base, and contributors read from git history by the build
+      - name: The browser checks this pull request adds or changes
+        id: checks
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          files=""
+          for f in $(git diff --name-only --diff-filter=AMR "$(git merge-base "origin/$BASE" HEAD)" -- 'games/*-browser.js'); do
+            # a game hidden from the site ("hidden": true in its game.json) has no built page to check
+            if grep -Eq '"hidden"[[:space:]]*:[[:space:]]*true' "$(echo "$f" | cut -d/ -f1-3)/game.json"; then continue; fi
+            files="$files $f"
+          done
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Browser checks to run 10 times, slowed:${files:- none}"
+      - uses: actions/setup-python@v5
+        if: steps.checks.outputs.files != ''
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        if: steps.checks.outputs.files != ''
+        with:
+          node-version: "22"
+      - name: Build the site
+        if: steps.checks.outputs.files != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 kit/scripts/build.py
+      - name: Playwright for the browser checks
+        if: steps.checks.outputs.files != ''
+        run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
+      - name: Each new or changed browser check, 10 times, slowed 4 times
+        if: steps.checks.outputs.files != ''
+        env:
+          FILES: ${{ steps.checks.outputs.files }}
+          KIT_BROWSER_SLOWDOWN: "4"
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules" CHROME="$(command -v google-chrome)"
+          for f in $FILES; do
+            echo "== $f"
+            seq 1 10 | xargs -P 4 -I{} sh -c 'node "$1" _site --chromium "$CHROME" > "$RUNNER_TEMP/run-$2.log" 2>&1 \
+              && echo "run $2 of 10 passed" || { echo "run $2 of 10 FAILED:"; cat "$RUNNER_TEMP/run-$2.log"; exit 255; }' _ "$f" {} || exit 1
+          done
+
   # Deploy to GitHub Pages at https://gamesexplained.com. Runs on main when the
   # repository variable DEPLOY_PAGES is "true" (it is). The CNAME file is
   # written by kit/scripts/build.py.

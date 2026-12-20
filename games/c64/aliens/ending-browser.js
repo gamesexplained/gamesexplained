@@ -5,8 +5,9 @@
 // picture" stepping through them. Each picture is checked on the canvas: the bitmap screens are
 // mostly lit, and the airlock's fight screen has the loader's yellow. Wide and narrow, with no
 // errors.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -15,18 +16,14 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/aliens/gameplay.html`, { waitUntil: 'load' });
       await page.locator('#al-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#al-end-stat').textContent();
       // the page's sections lay themselves out as they near the screen, which can move the canvas
       // off it, and the machine runs only while it is on it
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#al-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}`);
+        if (!(await clock.until(f, ms, page.locator('#al-end-cv')))) assert.fail(`${what}, at width ${width}`);
       };
       // the share of the canvas's pixels that are lit, and that are the C64's yellow ($EDF171)
       const look = () => page.locator('#al-end-cv').evaluate((cv) => {
@@ -38,7 +35,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         }
         return { lit: lit / (d.length / 4), yellow: yellow / (d.length / 4) };
       });
-      await until(async () => !(await page.locator('#al-end-play').isDisabled()), 20000, 'the ending loads');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#al-end-play:not([disabled])').waitFor({ timeout: 20000 })
+        .catch(() => assert.fail(`the ending loads, at width ${width}`));
+      await clock.hold();
       // the still is drawn on a later animation frame, and only while the canvas is on the screen
       await until(async () => (await look()).yellow > 0.02, 4000, 'the fight screen shows the loader\'s yellow');
 

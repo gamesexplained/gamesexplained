@@ -854,7 +854,12 @@ the result its label and explanation promise.
 
 Keep those outcomes in a browser check beside the page (a file whose
 name ends in `-browser.js`, run through `kit/scripts/play_browser.js`,
-whose `watchErrors` gathers the page's errors).
+whose `watchErrors` gathers the page's errors). Check a widget that
+plays out over time on the page's own clock (`pageClock` there), its
+waits counted in the page's time, since a check timed by the wall
+clock passes on the machine it was written on and fails on a slower
+one. CI runs a new or changed check ten times with the processor
+slowed, to show which kind it is.
 A click or a changed button label alone does not establish that a
 demonstration works. Assert the relevant
 visible result: a different rendered state, an object reaching the

@@ -16,6 +16,34 @@
 //     stop()    closes both
 // start exits with a message and status 2 when the site has not been built, Playwright is missing
 // or no browser starts: in CI, that fails the step, so a check that cannot run never passes.
+// Every page the browser opens starts with the CRT screen off (site/lib/crt.js), as if the reader
+// had switched it off: a browser with no graphics card reads the screen's WebGL picture back on the
+// processor every frame, which held North & South's ending to 6 frames a second, where it runs at
+// 50 with the screen off. A check of the screen itself switches it on with its button. With
+// KIT_BROWSER_SLOWDOWN=<n> in the environment, every page runs with Chromium's processor slowed n
+// times, as CI does for a new or changed check (.github/workflows/ci.yml), to show whether it
+// passes only on a fast machine.
+//
+//   const clock = await pageClock(page);   // before page.goto
+//     runs the page's time on Playwright's clock (page.clock): its timers, its animation frames,
+//     Date and performance.now. Time passes as usual until clock.hold(). A widget that plays out
+//     over time (a game's code run frame by frame, an animation) is checked on this clock, in the
+//     page's own time, so that a slow machine shows the same frames as a fast one, only later. A
+//     check that waits on the wall clock instead passes where it was written and fails on a slower
+//     machine: Fist II's ending check polled for a room that is on the screen 114 frames and missed
+//     it on 1 in 5 of CI's slower runners.
+//   await clock.hold()
+//     stops the page's time where it is. Hold it once the widget is ready to start: a page's fetch
+//     takes real time, which a held clock does not wait for.
+//   await clock.run(ms)
+//     lets ms of the page's time pass, every animation frame of it (one each 16 ms), as fast as
+//     this machine runs them
+//   await clock.until(f, ms, keep, step)   // true once f() is; false if ms of the page's time pass first
+//     runs the page's time step ms at a time (default 50) and asks the async f() before each step.
+//     keep, a locator, is scrolled back on the screen first if it has left it, for a widget that
+//     runs only while it is seen. A short state is caught if the page notes it as it happens (a
+//     list of the steps it has shown, a counter), not by looking at the screen at the right
+//     moment. An f() that reads much of the page (all of a machine's memory) takes a longer step.
 //
 //   const errors = watchErrors(page, base);   // or watchErrors(page, base, errors) to add a page
 //     the page's uncaught errors and the errors the console logs for the site's own files, as they
@@ -55,9 +83,61 @@ async function start(argv) {
   let browser;
   try { browser = await pw.chromium.launch(launchOptions(o.chromium)); }
   catch (e) { server.close(); stopWith('no browser: ' + String(e.message).split('\n')[0] + '\n' + NO_BROWSER); }
+  prepare(browser, Number(process.env.KIT_BROWSER_SLOWDOWN) || 1);
   return {
     browser, base: 'http://127.0.0.1:' + server.address().port, site: o.site,
     async stop() { await browser.close(); server.close(); },
+  };
+}
+
+// Every page from browser.newPage, and from a context's newPage, with the CRT screen off unless the
+// reader's choice is already stored, and its processor slowed `slowdown` times
+const CRT_OFF = () => { try { if (localStorage.getItem('gamesexplained.crt') === null) localStorage.setItem('gamesexplained.crt', '0'); } catch (e) { /* no storage */ } };
+function prepare(browser, slowdown) {
+  const done = new WeakSet();
+  // the page's processor slowed, once, and its CRT screen off where its context has not done that
+  const ready = async (page, crt) => {
+    if (!done.has(page)) {
+      done.add(page);
+      if (crt) await page.addInitScript(CRT_OFF);
+      if (slowdown > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slowdown });
+    }
+    return page;
+  };
+  const newPage = browser.newPage.bind(browser), newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await newContext(options);
+    await context.addInitScript(CRT_OFF);
+    const contextPage = context.newPage.bind(context);
+    context.newPage = async () => ready(await contextPage(), false);
+    return context;
+  };
+  // Playwright's browser.newPage makes its page through browser.newContext, which readies it;
+  // this readies one from a Playwright that does not
+  browser.newPage = async (options) => ready(await newPage(options), true);
+}
+
+async function pageClock(page) {
+  await page.clock.install();
+  const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  return {
+    // pauseAt takes a time to come, which the page's running clock can pass before the call
+    // arrives, so a later one is tried
+    async hold() {
+      for (const ahead of [250, 2000]) {
+        try { return await page.clock.pauseAt(await page.evaluate(() => Date.now()) + ahead); }
+        catch (e) { if (ahead === 2000 || !/to the past/.test(e.message)) throw e; }
+      }
+    },
+    async run(ms) { await page.clock.runFor(ms); },
+    async until(f, ms, keep = null, step = 50) {
+      for (let t = 0; ; t += step) {
+        if (keep && !(await keep.evaluate(onScreen))) await keep.scrollIntoViewIfNeeded();
+        if (await f()) return true;
+        if (t >= ms) return false;
+        await page.clock.runFor(step);
+      }
+    },
   };
 }
 
@@ -84,4 +164,5 @@ function watchErrors(page, base, errors = []) {
   return errors;
 }
 
-module.exports = { start, watchErrors, elsewhere };
+// prepare is start()'s, exported for kit/scripts/test_page_clock.js
+module.exports = { start, watchErrors, elsewhere, pageClock, prepare };
