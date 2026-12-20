@@ -4,10 +4,11 @@
 // Every widget runs the game's code through reference/robin-page.js; test_scenes.js checks the
 // same scenes in node. This check is that the pages load the machine, draw, and report what the
 // game did: a soldier's bolt costs 5, the Ent sells the sword, a swing from the bank passes over a
-// soldier, the staff and the sword fell one at the same moment, six flowers refill Robin's energy,
-// the King's soldiers take him to the blue rooms, the Hermit heals him, the map draws 318 screens
-// and the four pictures it never names, and the Graphics tab's figures move. No tab may overflow
-// a phone's width or log an error.
+// soldier, three charmed arrows win and a second press goes back to the room, the staff and the
+// sword fell one at the same moment, six flowers refill Robin's energy, the King's soldiers take
+// him to the blue rooms, the Hermit heals him, the map draws 318 screens and the four pictures it
+// never names, and the Graphics tab's figures move, each tile keeping its size as its notes
+// change. No tab may overflow a phone's width or log an error.
 const assert = require('assert/strict'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
 const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser.js'));
@@ -57,6 +58,16 @@ async function check(browser, base) {
   await page.locator('[data-y="46"]').click();
   await page.locator('#rw-swing-soldier').click();
   await says('rw-swing-say', /passes over/, 'up the bank the blade passes over the soldier', 60000);
+  // the ending: the button wins the game, a second press goes back to the room, a third wins again
+  await show('rw-win-cv');
+  await page.waitForFunction(() => !document.getElementById('rw-win-go').disabled, null, { timeout: 30000 });
+  await page.locator('#rw-win-go').click();
+  await says('rw-win-say', /CONGRATULATIONS/, 'three charmed arrows in the room win', 60000);
+  await page.locator('#rw-win-go').click();
+  await says('rw-win-say', /before Robin has the arrows/, 'a second press goes back to the room');
+  assert.match(await page.locator('#rw-win-go').textContent(), /Carry three/, 'the button offers the arrows again');
+  await page.locator('#rw-win-go').click();
+  await says('rw-win-say', /CONGRATULATIONS/, 'a third press wins again', 60000);
 
   await page.goto(url('discoveries'));
   await show('rw-witch-cv');
@@ -99,6 +110,19 @@ async function check(browser, base) {
     });
     assert(ink > 2, `#${id} draws no figure`);
   }
+  // the tiles keep their size and place as the notes under them change: five seconds take in
+  // the Bishop walking left and Robin's first swing
+  await show('gx-robin');
+  const boxes = new Map();
+  for (let i = 0; i < 50; i++) {
+    const now = await page.evaluate(() => [...document.querySelectorAll('#gx-cast .gx-tile')].map((t) => {
+      const b = t.getBoundingClientRect();
+      return [t.querySelector('span').textContent, [b.left, b.top + scrollY, b.width, b.height].map(Math.round).join(',')];
+    }));
+    for (const [name, box] of now) boxes.set(name, (boxes.get(name) || new Set()).add(box));
+    await page.waitForTimeout(100);
+  }
+  for (const [name, seen] of boxes) assert.equal(seen.size, 1, `the cast's tile "${name}" moves or changes size: ${[...seen].join(' / ')}`);
   await drawn('gx-load-cv');
 
   for (const width of [375, 768]) {
@@ -111,7 +135,7 @@ async function check(browser, base) {
     }
   }
   assert.deepEqual(errors, [], 'browser errors');
-  console.log('OK — five tabs: the bolt, the shop, the bank, the staff and the sword, the Witch, the King, the Hermit, 318 screens of the map, the unused pictures and the moving cast, run by the game\'s own code');
+  console.log('OK — five tabs: the bolt, the shop, the bank, the ending and its replay, the staff and the sword, the Witch, the King, the Hermit, 318 screens of the map, the unused pictures and the moving cast, run by the game\'s own code');
   await ctx.close();
 }
 

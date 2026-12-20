@@ -73,6 +73,10 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 .gx-tile canvas.gx-strip{margin:8px 0 0}
 .gx-tile span{display:block;font-family:var(--fm);font-size:11.5px;color:#d2d0ca;margin:6px 0 0;line-height:1.4;max-width:300px}
 .gx-tile .gx-live{color:#9a9893;margin-top:2px;min-height:1.4em}
+.gx-tile .gx-fit{display:grid}
+.gx-fit > i{grid-area:1/1;font-style:normal}
+.gx-fit > i:last-child{contain:inline-size}
+.gx-fit > .gx-room{visibility:hidden}
 .gx-tile .gx-live b{color:#fff;font-weight:500}
 .gx-tile.gx-wide{width:100%}
 .gx-tile.gx-wide canvas{width:100%;max-width:none}
@@ -201,7 +205,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 
   // ---- tiles ------------------------------------------------------------------------------------
   // A tile: a canvas for the figure, then every picture it can be drawn from, small, the one showing
-  // marked, then its name and a live line.
+  // marked, then its name and a live line. o.room is the longest note the live line shows: it is
+  // kept in the line unseen and sizes the tile, so the tile keeps one size as the notes change and
+  // the tile beside it stays put.
   function tile(host, o) {
     const t = document.createElement('div'), cv = document.createElement('canvas');
     t.className = 'gx-tile';
@@ -216,9 +222,12 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       t.appendChild(sc); T.sctx = sc.getContext('2d');
     }
     const sp = document.createElement('span'), live = document.createElement('span');
-    sp.textContent = o.name; live.className = 'gx-live';
+    const room = document.createElement('i'), say = document.createElement('i');
+    sp.textContent = o.name; live.className = 'gx-live gx-fit';
+    room.className = 'gx-room'; room.textContent = o.room || ''; room.setAttribute('aria-hidden', 'true');
+    live.appendChild(room); live.appendChild(say);
     t.appendChild(sp); t.appendChild(live); host.appendChild(t);
-    T.note = (html) => { if (live.innerHTML !== html) live.innerHTML = html; };
+    T.note = (html) => { if (say.innerHTML !== html) say.innerHTML = html; };
     // k: the strip's picture showing, -1 for none
     T.marks = (k) => {
       if (!T.sctx || k === T.mark) return;
@@ -292,8 +301,8 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       const attack = words(0x83E5, 13), attackLeft = words(0x8401, 13);
       const keyW = walk.map((p) => p), WALKS = [[0, 10, 'walking right'], [10, 20, 'walking left'], [20, 26, 'walking down the screen'], [26, 32, 'walking up the screen'], [32, 34, 'standing']];
       const SWINGS = [[0, 4, 'the bow'], [4, 8, 'the staff'], [8, 13, 'the sword']];
-      const T = tile($('gx-robin'), { name: 'Robin, sprites 0 and 1', w: 120, h: 210, strip: thumbs(ram, walk, 32, 96, 5), th: 42, per: 10 });
-      const A = tile($('gx-robin'), { name: 'Robin swinging', w: 120, h: 210, strip: thumbs(ram, attack, 0, 128, 5), th: 42, per: 7 });
+      const T = tile($('gx-robin'), { name: 'Robin, sprites 0 and 1', w: 120, h: 210, strip: thumbs(ram, walk, 32, 96, 5), th: 42, per: 10, room: 'walking down the screen · picture 6 of 6' });
+      const A = tile($('gx-robin'), { name: 'Robin swinging', w: 120, h: 210, strip: thumbs(ram, attack, 0, 128, 5), th: 42, per: 7, room: 'with the sword · picture 5 of 5, turned round' });
       // stick: 1 up, 2 down, 4 left, 8 right, 16 fire, held low; each phase [frames, stick, weapon]
       const PHASES = [[40, 0x17], [40, 0x1B], [24, 0x1D], [24, 0x1E], [20, 0x1F], [54, 0x0F, 0], [14, 0x1F], [66, 0x0F, 1], [14, 0x1F], [54, 0x0F, 2], [14, 0x1F]];
       const ends = []; PHASES.reduce((a, p) => (ends.push(a + p[0]), a + p[0]), 0);
@@ -327,6 +336,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     // ---- the soldiers, the Bishop and his guard, the Hermit ----
     const soldierPics = [...words(0x69BD, 12), 0xF7B8, 0xF820, 0xF888];
     const markOf = (win, pics, at, n) => pics.findIndex((p) => same(win, at, ram, p, n));
+    const SOLDIER_ROOM = 'walking right · picture 8 of 8';
     const SOLDIER = (i) => i < 0 ? 'a picture turned round' : i < 8 ? 'walking right · picture <b>' + (i + 1) + '</b> of 8' : i < 12 ? 'walking left · picture <b>' + (i - 7) + '</b> of 4' : 'falling · picture <b>' + (i - 11) + '</b> of 3';
     function figure(T, m, colour, pics, at, n, says) {
       const win = pairIn(m, colour);
@@ -336,14 +346,14 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       T.marks(i); T.note(says(i));
     }
     {
-      const T = tile($('gx-soldier'), { name: 'A soldier, a pair of sprites', w: 120, h: 210, strip: thumbs(ram, soldierPics, 24, 104, 15), th: 42, per: 8 });
+      const T = tile($('gx-soldier'), { name: 'A soldier, a pair of sprites', w: 120, h: 210, strip: thumbs(ram, soldierPics, 24, 104, 15), th: 42, per: 8, room: SOLDIER_ROOM });
       run(S, (m) => RW.scene.hurt(m, 'soldier'), (m, k) => { m.ram[0xF7] = 38; return k > 280; },
         (m) => figure(T, m, 15, soldierPics, 24, 104, SOLDIER));
     }
     {
       const bishopPics = words(0x69E5, 4);
-      const B = tile($('gx-bishop'), { name: 'The Bishop', w: 120, h: 210, strip: thumbs(ram, bishopPics, 24, 104, 2), th: 42, per: 4 });
-      const G = tile($('gx-bishop'), { name: 'His guard', w: 120, h: 210, strip: thumbs(ram, soldierPics, 24, 104, 15), th: 42, per: 8 });
+      const B = tile($('gx-bishop'), { name: 'The Bishop', w: 120, h: 210, strip: thumbs(ram, bishopPics, 24, 104, 2), th: 42, per: 4, room: 'walking left: a picture turned round' });
+      const G = tile($('gx-bishop'), { name: 'His guard', w: 120, h: 210, strip: thumbs(ram, soldierPics, 24, 104, 15), th: 42, per: 8, room: SOLDIER_ROOM });
       run(S, (m) => RW.scene.bishop(m), (m, k) => k > 200, (m) => {
         figure(B, m, 2, bishopPics, 24, 104, (i) => i < 0 ? 'walking left: a picture turned round' : 'walking right · picture <b>' + (i + 1) + '</b> of 4');
         figure(G, m, 15, soldierPics, 24, 104, SOLDIER);
@@ -351,7 +361,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     }
     {
       const hermitPics = words(0x69ED, 8);
-      const T = tile($('gx-hermit'), { name: 'The Hermit', w: 120, h: 210, strip: thumbs(ram, hermitPics, 32, 96, 1), th: 42, per: 8 });
+      const T = tile($('gx-hermit'), { name: 'The Hermit', w: 120, h: 210, strip: thumbs(ram, hermitPics, 32, 96, 1), th: 42, per: 8, room: 'walking left: the picture turned round' });
       run(S, (m) => { RW.scene.hermit(m); m.ram[0x1C8E] = 4; }, (m, k) => k > 190,
         (m) => figure(T, m, 1, hermitPics, 32, 96, (i) => i < 0 ? 'walking left: the picture turned round' : 'walking right · picture <b>' + (i + 1) + '</b> of 8'));
     }
@@ -367,7 +377,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       // byte pick it ($BCC8); the patch's matrix bytes are $89 (orange and brown), its colour RAM
       // the path's black
       const frames = [0, 1, 2, 3].map((i) => ram.subarray(RW.word(ram, 0x7555 + 2 * i), RW.word(ram, 0x7555 + 2 * i) + 16));
-      const H = tile(host, { name: 'The hedgehog, 2 cells by 8 lines', w: 128, h: 64, strip: frames.map((f) => (c, x, y) => RW.cells(c, f, 2, 1, [0x89, 0], x, y, 3)), th: 24, tw: 48, per: 4 });
+      const H = tile(host, { name: 'The hedgehog, 2 cells by 8 lines', w: 128, h: 64, strip: frames.map((f) => (c, x, y) => RW.cells(c, f, 2, 1, [0x89, 0], x, y, 3)), th: 24, tw: 48, per: 4, room: 'off the screen' });
       host.appendChild(t);
       const big = (k) => { H.ctx.fillStyle = '#000'; H.ctx.fillRect(0, 0, 128, 64); RW.cells(H.ctx, frames[k], 2, 1, [0x89, 0], 0, 0, 8); };
       big(0);
@@ -397,9 +407,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     {
       const host = $('gx-painted');
       const king = words(0x75BD, 5).map((p) => ram.subarray(p, p + 128));
-      const K = tile(host, { name: 'The King, 4 by 4 cells', w: 192, h: 192, strip: king.map((f) => (c, x, y) => RW.cells(c, f, 4, 4, [0xA4, 7], x, y, 1)), th: 32, tw: 32, per: 5 });
+      const K = tile(host, { name: 'The King, 4 by 4 cells', w: 192, h: 192, strip: king.map((f) => (c, x, y) => RW.cells(c, f, 4, 4, [0xA4, 7], x, y, 1)), th: 32, tw: 32, per: 5, room: 'picture 5 of 5' });
       const witch = ram.subarray(0x7847, 0x7847 + 96);
-      const W = tile(host, { name: 'The Witch, 3 by 4 cells', w: 144, h: 192, strip: [(c, x, y) => RW.cells(c, witch, 3, 4, [0xAE, 7], x, y, 1)], th: 32, tw: 24, per: 1 });
+      const W = tile(host, { name: 'The Witch, 3 by 4 cells', w: 144, h: 192, strip: [(c, x, y) => RW.cells(c, witch, 3, 4, [0xAE, 7], x, y, 1)], th: 32, tw: 24, per: 1, room: 'rising: 32 lines to go' });
       // witch_scene ($C055): line L of the block shows line L - $DC of her picture, $DC counting 32 to 0
       const buf = new Uint8Array(96);
       function rise(dc) {
