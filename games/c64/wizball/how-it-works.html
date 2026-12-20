@@ -159,7 +159,7 @@ input[type=range]{width:100%}
     <div class="row" style="margin:0 0 12px"><button class="btn" id="aLand" aria-pressed="true">Landscape</button><button class="btn" id="aBonus" aria-pressed="false">Bonus stage</button></div>
     <div class="wrapx"><table class="d" id="alienTable"></table></div>
     <p class="note" id="aliensMsg"></p>
-    <p class="cap">Each template's pictures, movement, shots and points, read from the listing. The pictures are the sprite shapes the alien steps through, in its template's colour. The colour spheres take the level's colour, red here as on level 1, and a template with the colour <code>$10</code> flashes, shown here in its first colour, light green. The points are byte 22 of the template times ten. These are the templates as loaded: for every list it builds, the game rewrites the landscape ones in place, setting each type's shot interval from the level's entry in <code>$A12A</code>, the colour spheres' shots by level (<code>$A027</code>), and sometimes turning a faller into a riser (<code>randomise_alien_type</code>). Every kind, moved and animated by the game's own code, is on <a href="graphics.html#cast">Graphics</a>.</p>
+    <p class="cap">Each template's picture, movement, shots and points, read from the listing. Each picture is the alien as the game animates it: the page runs the game's <code>start_alien</code> (<code>create_alien</code> on the bonus stage), <code>animate_alien</code> and <code>show_alien_sprite</code> on a copy of its memory, a frame (a fiftieth of a second) at a time, so each alien changes picture and colour at the game's own speed. The colour spheres take the level's colour, red here as on level 1, and the ones that squash and wobble get a bounce every 64 frames. The points are byte 22 of the template times ten. These are the templates as loaded: for every list it builds, the game rewrites the landscape ones in place, setting each type's shot interval from the level's entry in <code>$A12A</code>, the colour spheres' shots by level (<code>$A027</code>), and sometimes turning a faller into a riser (<code>randomise_alien_type</code>). <a href="graphics.html#cast">Graphics</a> shows every picture each alien steps through.</p>
   </div>
   <p><code>create_alien</code> copies 23 bytes of a template into a slot and then applies its random fields, each a mask, an offset and the byte to change, so two aliens of one kind start in different places. A landscape's aliens come from a list of (column, type) pairs made for it when it opens (<code>make_alien_list</code>): groups of 4, 6 or 12 of one type, spawned as the view uncovers their column. Only the highest level open and the two below it get lists. Clearing a list scores 1,000 points and makes a new one.</p>
   <p>Every landscape alien is worth 50 points, where the manual says 10 to 500. The ninth alien killed since the last pearl leaves a pearl, and every molecule does (<code>$A9AA</code> = 9; colour spheres do not count). The reviews say eighth.</p>
@@ -1315,7 +1315,7 @@ mountMusic(document.getElementById('music'));
       $('aLand').setAttribute('aria-pressed', String(!bonus)); $('aBonus').setAttribute('aria-pressed', String(bonus));
       const base = bonus ? 0x39DC : 0x3ECF, n = bonus ? 20 : 18;
       const MOVE = ['falls under its own gravity', 'rises under its own gravity', 'follows a path', 'accelerates along a path'], FIRE = ['no shots', 'aimed shots', 'turning shots', 'eight-way bursts'];
-      let h = '<tr><th>Type</th><th>Pictures</th><th>Template</th><th>Points</th><th>Moves</th><th>Shoots</th><th>Note</th></tr>';
+      let h = '<tr><th>Type</th><th>Picture</th><th>Template</th><th>Points</th><th>Moves</th><th>Shoots</th><th>Note</th></tr>';
       const pics = [];
       for (let i = 0; i < n; i++) {
         const p = ram[base + 2 * i] | ram[base + 2 * i + 1] << 8, t = ram.subarray(p, p + 24);
@@ -1325,22 +1325,74 @@ mountMusic(document.getElementById('music'));
         h += `<tr><td class="n">${i}</td><td><canvas class="alpic" data-i="${i}"></canvas></td><td><code>${hex(p, 4)}</code></td><td class="n">${t[22] * 10}</td><td>${MOVE[t[8] & 3]}</td><td>${sphere ? 'set by the level' : FIRE[t[14] & 3]}</td><td>${kind}</td></tr>`;
       }
       $('alienTable').innerHTML = h;
-      // the pictures the template animates through: one shape (byte 18), or the list at bytes 19-20 up to $FF;
-      // its colour is byte 16's low bits ($10 flashes, 0 is the level's colour, red on level 1), hires if bit 6
+      // each picture is the alien as the game animates it, a frame at a time (the loop below)
+      shown = [];
       $('alienTable').querySelectorAll('canvas.alpic').forEach(cv => {
-        const t = pics[+cv.dataset.i];
+        const i = +cv.dataset.i, t = pics[i];
         if (!t) { cv.remove(); return; }
-        const list = [];
-        if (t[17] === 0) list.push(t[18]);
-        else for (let a = t[19] | t[20] << 8, k = 0; ram[a] !== 0xFF && k < 32; a++, k++) if (!list.includes(ram[a])) list.push(ram[a]);
-        const s = 2, per = Math.min(4, list.length), col = t[16] & 0x1F;
-        cv.width = per * 26 * s - 2 * s; cv.height = Math.ceil(list.length / per) * 23 * s - 2 * s;
-        cv.style.width = cv.width + 'px'; cv.style.background = '#000';
-        const cx = cv.getContext('2d');
-        list.forEach((b, n) => paintSprite(cx, ram.subarray(0xC000 + 64 * b, 0xC000 + 64 * b + 63), (n % per) * 26 * s, Math.floor(n / per) * 23 * s, s,
-          col === 0x10 ? 13 : col || 2, !(t[16] & 0x40), 0x0B, 0x0D));
-        cv.setAttribute('aria-label', list.length + (list.length > 1 ? ' pictures' : ' picture'));
+        cv.width = (24 + 2 * PADA) * SA; cv.height = (21 + 2 * PADA) * SA; cv.style.width = cv.width + 'px';
+        cv.setAttribute('aria-label', 'Type ' + i + ', animated');
+        if (A) shown.push({ al: newAlien(base, i), cx: cv.getContext('2d'), key: '' });
+        else {   // without the 6502, the template's first picture
+          const b = t[17] === 0 ? t[18] : ram[t[19] | t[20] << 8], col = t[16] & 0x1F;
+          shown.push({ al: { f: b, c: col === 0x10 ? 13 : col || 2, mc: !(t[16] & 0x40) }, cx: cv.getContext('2d'), key: '' });
+        }
       });
+      drawAliens();
+    }
+    // One machine for all the aliens: each alien's 42-byte slot is put in slot 0 for its frame and saved after.
+    const A = window.C64Cpu ? (() => {
+      const m = ram.slice();
+      const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {
+        read(a, c) {                         // the raster line and CIA 2's timer B, the game's random, run with the cycle count
+          const ln = Math.floor(c.cycles / 63) % 312;
+          if (a === 0xDD06) return (0xFF - c.cycles) & 0xFF;
+          if (a === 0xD012) return ln & 0xFF;
+          if (a === 0xD011) return (ln > 255 ? 0x80 : 0) | 0x1B;
+          return 0;
+        }, write() {} } });
+      m[0xB128] = 0;                         // level 1: the spheres are red
+      return { m, call: (a, regs) => cpu.call(a, regs || {}, { maxSteps: 3e5 }) };
+    })() : null;
+    const SA = 2, PADA = 2, SLOT = 0x0200;
+    let shown = [];
+    function newAlien(tbl, i) {              // start_alien ($AA66), or create_alien ($9DA1) for the bonus stage
+      const p = ram[tbl + 2 * i] | ram[tbl + 2 * i + 1] << 8;
+      A.m[0x62] = p & 0xFF; A.m[0x63] = p >> 8; A.m[0x5E] = 0; A.m[0x5F] = 0;
+      A.m.fill(0, SLOT, SLOT + 42);
+      A.call(tbl === 0x3ECF ? 0xAA66 : 0x9DA1, { x: 0 });
+      const al = { t: ram.subarray(p, p + 24), st: A.m.slice(SLOT, SLOT + 42), f: 0, c: 0, mc: true, n: 0 };
+      alienFrame(al);
+      return al;
+    }
+    function alienFrame(al) {
+      A.m.set(al.st, SLOT);
+      if (al.t[17] === 1 && al.n++ % 64 === 0) { A.m[0x0207] = 0xFF; A.call(0xA707, { x: 0 }); }   // a bounce: bounce_off_top
+      A.call(0xA5B1, { x: 0 });              // animate_alien
+      A.m[0x72] = 0xFB; A.m[0x73] = 2; A.m[0x74] = 4; A.m[0x75] = 4; A.m[0xB1B2] = 3;
+      A.call(0xA29C, { x: 0 });              // show_alien_sprite, as sprite 2
+      al.st = A.m.slice(SLOT, SLOT + 42);
+      al.f = A.m[0xB527]; al.c = A.m[0xE7ED]; al.mc = !!(A.m[0xB1B2] & 4);
+    }
+    function drawAliens() {
+      for (const q of shown) {
+        const k = q.al.f + ',' + q.al.c + ',' + q.al.mc;
+        if (k === q.key) continue;
+        q.key = k;
+        q.cx.fillStyle = '#000'; q.cx.fillRect(0, 0, q.cx.canvas.width, q.cx.canvas.height);
+        paintSprite(q.cx, ram.subarray(0xC000 + 64 * q.al.f, 0xC000 + 64 * q.al.f + 63), PADA * SA, PADA * SA, SA, q.al.c, q.al.mc, 0x0B, 0x0D);
+      }
+    }
+    if (A) {
+      let t0 = performance.now();
+      const loop = now => {
+        let n = 0;
+        while (now - t0 >= 20 && n < 3) { t0 += 20; n++; for (const q of shown) alienFrame(q.al); }
+        if (n) drawAliens();
+        if (now - t0 > 200) t0 = now;
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
     }
     $('aLand').onclick = () => aliens(false); $('aBonus').onclick = () => aliens(true);
     aliens(false);
