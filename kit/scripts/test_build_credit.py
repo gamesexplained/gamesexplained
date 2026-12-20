@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Who the build credits: a login read from a noreply address or named by GitHub, never an
-agent's, no request to GitHub from a build that was given no token, and on a game's banner and
-card only the people who changed that game alone."""
+agent's, no request to GitHub from a build that was given no token, the person whose run made a
+minisite first, and on a game's banner and card only them and the people who changed that game
+alone."""
 import contextlib
 import io
 import os
@@ -103,22 +104,32 @@ class Credit(unittest.TestCase):
             self.assertIsNone(build.github_login(email, sha), email)
 
     def authors(self):
-        """A game folder's git log, newest first: (name, address, commit)."""
+        """A game folder's git log, newest first: (name, address, commit). Bob's is the oldest,
+        the run that made the minisite."""
         return [("Ada Lovelace", ADA, "squash"), ("Ada Lovelace", ADA, "squash-2"), ("Ada Lovelace", ADA, "squash-3"),
                 ("ada", "ada@users.noreply.github.com", "c1"), ("ada", "77+ada@users.noreply.github.com", "c2"),
                 ("Claude", "noreply@anthropic.com", "agent"), ("Claude", "claude@example.org", "agent-alias"),
                 ("Bob", "bob@example.org", "stranger")]
 
     def test_credit_is_one_row_a_person_and_none_for_an_agent(self):
-        self.assertEqual(build.credit(self.authors()), [(5, "Ada Lovelace", "ada", 0), (1, "Bob", None, 0)])
+        self.assertEqual(build.credit(self.authors()), [(1, "Bob", None, 0), (5, "Ada Lovelace", "ada", 0)])
         self.assertEqual(sorted(self.asked), ["agent-alias", "squash", "stranger"])
 
-    def test_who_did_most_on_this_game_alone_comes_first(self):
-        # Bob's one pull request on this minisite puts him before Ada's five site-wide changes
-        self.assertEqual(build.credit(self.authors(), own={"stranger"}),
-                         [(1, "Bob", None, 1), (5, "Ada Lovelace", "ada", 0)])
+    def test_the_person_whose_run_made_the_minisite_comes_first(self):
+        # Bob's run made it; Ada's two later pull requests on this minisite alone do not put her first
         self.assertEqual(build.credit(self.authors(), own={"stranger", "c1", "c2"}),
-                         [(5, "Ada Lovelace", "ada", 2), (1, "Bob", None, 1)])
+                         [(1, "Bob", None, 1), (5, "Ada Lovelace", "ada", 2)])
+        # nor would a run that changed another game too
+        self.assertEqual(build.credit(self.authors(), own={"c1", "c2"}),
+                         [(1, "Bob", None, 0), (5, "Ada Lovelace", "ada", 2)])
+
+    def test_after_the_run_who_did_most_on_this_game_alone_comes_next(self):
+        # Cy's one pull request on this minisite puts him before Ada's five site-wide changes
+        cy = [("Cy", "cy@users.noreply.github.com", "cy-1")]
+        self.assertEqual(build.credit(cy + self.authors(), own={"stranger", "cy-1"}),
+                         [(1, "Bob", None, 1), (1, "Cy", "cy", 1), (5, "Ada Lovelace", "ada", 0)])
+        self.assertEqual(build.credit(cy + self.authors(), own={"stranger", "cy-1", "c1", "c2"}),
+                         [(1, "Bob", None, 1), (5, "Ada Lovelace", "ada", 2), (1, "Cy", "cy", 1)])
 
     def test_the_banner_and_card_name_only_who_changed_this_game_alone(self):
         # Ada's five site-wide changes name her on the About tab, never on the banner or the card
@@ -130,6 +141,14 @@ class Credit(unittest.TestCase):
         self.assertIn("contributed by Bob</span>", build.card_html(dict(game, _cons=cons)))
         both = build.credit(self.authors(), own={"stranger", "c1"})
         self.assertEqual(build.named(both), both)
+
+    def test_the_banner_names_the_run_first_when_it_changed_another_game_too(self):
+        # Bob's run also touched another game's folder; Ada polished this one alone after it
+        cons = build.credit(self.authors(), own={"c1"})
+        self.assertEqual(build.named(cons), cons)
+        self.assertIn("contributed by Bob, ", build.banner({"platform": "c64", "slug": "x", "tier": "silver"}, cons))
+        cy = build.credit([("Cy", "cy@users.noreply.github.com", "cy-1")] + self.authors(), own={"cy-1"})
+        self.assertEqual(build.named(cy), [(1, "Bob", None, 0), (1, "Cy", "cy", 1)])   # Ada's site-wide changes still name nobody
 
     def test_with_no_commit_to_this_game_alone_everyone_is_named(self):
         # a clone too shallow to tell, or a game only ever changed alongside others
@@ -160,7 +179,7 @@ class Credit(unittest.TestCase):
     def test_credit_without_a_token_is_unlinked_and_counted_not_warned(self):
         del os.environ["GITHUB_TOKEN"]
         rows = build.credit(a for a in self.authors() if a[2] != "agent-alias")
-        self.assertEqual(rows, [(3, "Ada Lovelace", None, 0), (2, "ada", "ada", 0), (1, "Bob", None, 0)])
+        self.assertEqual(rows, [(1, "Bob", None, 0), (3, "Ada Lovelace", None, 0), (2, "ada", "ada", 0)])
         self.assertEqual((self.asked, self.said.getvalue()), ([], ""))
         self.assertEqual(build._unasked, {"Ada Lovelace", "Bob"})
 
@@ -172,7 +191,7 @@ class Credit(unittest.TestCase):
     def test_a_request_that_fails_is_the_last_and_is_said_once(self):
         self.assertIsNone(build.github_login("eve@example.org", "down"))
         self.assertEqual(build.credit(self.authors()),
-                         [(3, "Ada Lovelace", None, 0), (2, "ada", "ada", 0), (1, "Claude", None, 0), (1, "Bob", None, 0)])
+                         [(1, "Bob", None, 0), (3, "Ada Lovelace", None, 0), (2, "ada", "ada", 0), (1, "Claude", None, 0)])
         self.assertEqual(self.asked, ["down"])
         said = self.said.getvalue()
         self.assertEqual(said.count("GitHub could not be asked"), 1, said)
