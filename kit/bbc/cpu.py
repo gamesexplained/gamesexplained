@@ -29,7 +29,7 @@ import os, sys
 CPU = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cpu")
 if CPU not in sys.path:
     sys.path.append(CPU)
-from m6502 import OPS, LEN, UNDOCUMENTED, FORMAT, decode, operand  # noqa: E402,F401  the 6502, shared
+from m6502 import OPS, LEN, ENDS, UNDOCUMENTED, FORMAT, decode, operand  # noqa: E402,F401  the 6502, shared
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import basic  # noqa: E402
 
