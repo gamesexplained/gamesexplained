@@ -89,3 +89,13 @@ its tunnel, its step control and the figure's two characters enlarged,
 moved there as the second section, with its script. How it works keeps the
 frame rebuilt from memory, which now says the figures are characters too
 and links to that section.
+
+## 20 December 2026: the coal
+
+The Overview said that which goodie was the cassette's coal was unknown.
+air pointed out that it is the dark lumps: the goodies drawn as black
+lumps in the brown earth, `$78` two cells wide (20 points) and `$8C` two
+by two (60 points). The claims row, the list of goodies on the Overview,
+the labels in How it works' goodies, `facts.md`, `features.md` and the
+listing's notes on the goodies' characters now call them coal. The tall black seam, `$80` (15 points), may be a coal
+seam; it stays "seam".
