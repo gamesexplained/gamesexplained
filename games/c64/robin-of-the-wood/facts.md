@@ -3039,10 +3039,31 @@ calls as a game starts (`$8E75`) and `warp_draw` after a warp (`$C1D8`).
 
 ## The listing's error rate
 
-Not measured. This is a Bronze run: no sample of the listing's comments
-was checked by a second model (`60-verify`), so nothing is claimed about
-the comments' accuracy. The listing carries 710 comments, all
-written by this run.
+The contributor's run was made on a model nobody recorded, so the listing
+was checked by a maintainer (`kit/CHECKING.md`), with checkers on
+claude-opus-5-5 that wrote none of it.
+
+- **Sample, seed 61219.** 65 of the listing's 1,032 comments: 60 of the
+  951 written one by one and 5 of the 81 comments one script wrote for
+  the picture blocks. 36 were wrong, 55.4 % (95 % interval 43.3 % to
+  66.8 %). All five picture-block comments listed the wrong pictures and
+  rows as the ones that place their block, because the script had misread
+  the picture lists' layout; the written ones were wrong in callers,
+  counts, colours and what a table holds, and several called the
+  release's start-up code what is the game's own. All 36 were corrected.
+- **Audit.** Checkers read all 1,032 comments in six address ranges and
+  corrected 580 of them, with their labels where a label said less than
+  the code; the 81 picture-block comments were rewritten from the lists
+  themselves, 661 in all. Every claim in this file, `features.md` and
+  `orientation.md` was read against the bytes the same way and corrected
+  in place.
+- **Sample, seed 61220.** 65 comments drawn the same way after the audit:
+  4 were wrong, 6.2 % (95 % interval 2.4 % to 14.8 %): a key counter's
+  readers missing one, a sound byte's writers missing two, the special
+  screen called the warp's destination, and a hedgehog step said to
+  count its phase bits on the step that wraps, which leaves them alone.
+  All 4 were corrected, with two more comments that called the special
+  screen the warp's destination.
 
 ## Live tests
 
