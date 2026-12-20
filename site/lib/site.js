@@ -325,6 +325,76 @@
       if(document.readyState==='complete') start(); else addEventListener('load',start);
     }
   })();
+  // A picture wider than the page, in a box that scrolls sideways: a level's map. A phone or a Mac
+  // shows no scroll bar until the reader scrolls, so the box gets a shade and an arrow button at each
+  // edge with more to see; a click on the arrow moves the picture most of a box width. On a Levels tab
+  // (levels.html) every box that scrolls sideways and holds a picture gets them, unless it holds a table
+  // or carries data-own-scroll (a slider or a drag of its own moves it); on any other page, a box with
+  // the class hscroll. Boxes a page makes later, and boxes a narrow window makes scroll, are found too.
+  (function(){
+    var smooth=still?'auto':'smooth', levels=/\/levels(\.html)?$/.test(location.pathname), main=document.querySelector('main')||document.body;
+    function arrow(side){
+      var b=document.createElement('button'); b.type='button'; b.className='hs-btn '+side; b.dataset.ownLook='';
+      b.setAttribute('aria-label',side==='l'?'Scroll left':'Scroll right'); b.tabIndex=-1;   /* the box itself takes the arrow keys */
+      b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+(side==='l'?'m15 5-7 7 7 7':'m9 5 7 7-7 7')+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      return b;
+    }
+    function sideways(el){ return /auto|scroll/.test(getComputedStyle(el).overflowX); }
+    function wire(box){
+      if(box.hasAttribute('data-hs')) return; box.setAttribute('data-hs','');
+      var wrap=document.createElement('div'), sx=box.scrollLeft, sy=box.scrollTop; wrap.className='hs-wrap';
+      box.parentNode.insertBefore(wrap,box); wrap.appendChild(box);
+      box.scrollLeft=sx; box.scrollTop=sy;   /* a box moved in the page forgets where it was scrolled to */
+      var fades={};
+      ['l','r'].forEach(function(s){
+        var f=document.createElement('div'); f.className='hs-fade '+s; f.setAttribute('aria-hidden','true');
+        var b=arrow(s); wrap.insertBefore(f,box); wrap.insertBefore(b,box); fades[s]=f;   /* the box stays last, for a rule on what follows a plate */
+        b.addEventListener('click',function(){ box.scrollBy({left:(s==='l'?-1:1)*Math.max(80,box.clientWidth*0.8),behavior:smooth}); });
+      });
+      var own=box.hasAttribute('tabindex'), busy=false;
+      function mark(){
+        busy=false;
+        var max=sideways(box)?box.scrollWidth-box.clientWidth:0, x=box.scrollLeft, r=getComputedStyle(box).borderRadius;
+        wrap.classList.toggle('more-l',max>2&&x>2);
+        wrap.classList.toggle('more-r',max>2&&x<max-2);
+        if(!own){ if(max>2) box.tabIndex=0; else box.removeAttribute('tabindex'); }   /* the arrow keys move it */
+        wrap.style.setProperty('--hs-top',box.offsetTop+'px');
+        wrap.style.setProperty('--hs-h',box.offsetHeight+'px');
+        fades.l.style.borderRadius=r; fades.r.style.borderRadius=r;
+      }
+      box.addEventListener('scroll',function(){ if(!busy){ busy=true; requestAnimationFrame(mark); } },{passive:true});
+      if(window.ResizeObserver){
+        var ro=new ResizeObserver(mark), watch=function(){ ro.observe(box); [].forEach.call(box.children,function(c){ ro.observe(c); }); };
+        watch(); new MutationObserver(function(){ watch(); mark(); }).observe(box,{childList:true});   /* a picture drawn afresh */
+      }
+      addEventListener('resize',mark); mark();
+    }
+    function found(pic){   // the nearest box around a picture that scrolls sideways, if it may have arrows
+      for(var p=pic.parentElement;p&&p!==main;p=p.parentElement){
+        if(p.hasAttribute('data-hs')||p.classList.contains('hs-wrap')) return null;
+        if(sideways(p)) return p.closest('[data-own-scroll],table')||p.querySelector('table')?null:p;
+      }
+      return null;
+    }
+    // A box is wired as soon as it is found, before a page glides it to a starting place, since a box
+    // moved in the page forgets a glide it was making; one found while it moves waits until it stops.
+    var seen=new WeakSet(), soon=0, moved=new WeakMap();
+    var again=function(){ if(!soon) soon=setTimeout(function(){ soon=0; scan(); },250); };
+    document.addEventListener('scroll',function(e){ if(e.target!==document) moved.set(e.target,Date.now()); },{capture:true,passive:true});
+    function scan(){
+      [].forEach.call(document.querySelectorAll('.hscroll:not([data-hs])'),wire);
+      if(!levels) return;
+      [].forEach.call(main.querySelectorAll('canvas,img,svg:not(svg svg):not(button svg)'),function(pic){
+        if(seen.has(pic)) return;
+        var b=found(pic); if(!b){ seen.add(pic); return; }
+        if(Date.now()-(moved.get(b)||0)<400){ again(); return; }
+        seen.add(pic); wire(b);
+      });
+    }
+    scan();
+    new MutationObserver(again).observe(document.body,{childList:true,subtree:true});
+    addEventListener('resize',function(){ seen=new WeakSet(); again(); });   /* a box that scrolls only on a narrow screen */
+  })();
   var linked=function(){ document.documentElement.classList.add('ge-linked'); };   /* site.css: from here a chip that is no link is light */
   if(document.body.dataset.nolink||document.querySelector('.gametabs[data-nolink]')){ linked(); return; }   /* a game with no listing has no Source page */
   document.querySelectorAll('code').forEach(function(c){
