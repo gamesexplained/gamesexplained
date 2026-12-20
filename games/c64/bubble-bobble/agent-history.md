@@ -276,3 +276,11 @@ the score read only by printing, adding, the top score and the extra
 lives, and six round clears run twice from the pass before the last
 enemy went, with scores ending in 000 and 370, came out the same but
 for the printed digits. The Gameplay tab's arcade section now says so.
+
+Aaron then asked which secrets of John Harris's 2019 Game Developer
+article on the arcade game the C64 has. Each was checked against the
+code; two were run: a door taken in round 1 led to the secret room and
+then round 3, and an enemy put next to the player with fire pressed up
+to four frames before killed the player, so the kiss of death fails.
+The Gameplay tab's arcade table gained eight rows.
+
