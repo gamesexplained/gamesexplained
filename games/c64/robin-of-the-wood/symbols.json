@@ -9345,12 +9345,6 @@
    "kind": "auto"
   },
   {
-   "address": 48059,
-   "name": "hedgehog_hit_y_test",
-   "type": "Field",
-   "kind": "user"
-  },
-  {
    "address": 48075,
    "name": "b_BBCB",
    "type": "Branch",
@@ -12217,7 +12211,7 @@
   {
    "address": 1,
    "type": "line",
-   "text": "The 6510's port: its low three bits bank the KERNAL, BASIC and the I/O area in and out of the address space. Two places write it - the game's start-up at `$8CBE`, which clears bits 0 and 1 of what it finds (`and #$FC`) and sets bit 0 again, so the `$37` it finds becomes `$35`, and the leftover tape code in the sprite windows at `$09DE`, which nothing in the game runs, which puts `$37` back before it calls the KERNAL's `$FF84`. In play it reads `$15`."
+   "text": "The 6510's port: its low three bits bank the KERNAL, BASIC and the I/O area in and out of the address space. Two places write it - the game's start-up at `$8CBE`, which clears bits 0 and 1 of what it finds (`and #$FC`) and sets bit 0 again, so the `$37` it finds becomes `$35`, and the leftover tape code in the sprite windows at `$09DE`, which nothing in the game runs, which puts `$37` back before it calls the KERNAL's `$FF84`. In play it reads `$35`."
   },
   {
    "address": 2,
@@ -13257,7 +13251,7 @@
   {
    "address": 2040,
    "type": "line",
-   "text": "The eight sprite pointers, $07F8-$07FF: the VIC-II reads one per sprite at the screen's base plus $3F8, so with $DD00 reading $97 at play the bank is $0000-$3FFF and the pointers name $0800-$09FF. The game fills all eight - `new_game` writes $20 to the first two at $9A4D and $9A50 and $9A53 raises the second to $21 for Robin's pair, then point_figure_sprites at $B0C3 writes $22 to $27 one per sprite for the three character pairs - and they read $20-$27 in the play snapshot."
+   "text": "The eight sprite pointers, $07F8-$07FF: the VIC-II reads one per sprite at the screen's base plus $3F8, so with the video chip in bank 0 ($0000-$3FFF) the pointers name $0800-$09FF. The game fills all eight - `new_game` writes $20 to the first two at $9A4D and $9A50 and $9A53 raises the second to $21 for Robin's pair, then point_figure_sprites at $B0C3 writes $22 to $27 one per sprite for the three character pairs - and they read $20-$27 in the play snapshot."
   },
   {
    "address": 2041,
@@ -13277,7 +13271,7 @@
   {
    "address": 2304,
    "type": "line",
-   "text": "The second character slot's sprite data, the pair behind pointers $24 and $25, and while the slot is empty the first half of a leftover tape-save routine that nothing calls. It was built to run at $CB00: its calls to $CBEB, $CBF6 and $CBA2 are $09EB, $09F6 and $09A2 here. It sets device 1 (SETLFS), names the file from $CD04 (SETNAM) and SAVEs $CC49-$CD04 through the KERNAL, then banks the KERNAL out with $01 = $05, stops the CIA interrupts and points the IRQ vector at $FFFE to $CC07; from $0941 it writes memory to tape a byte at a time. Nothing refers to it: the game's entry is $4000 and the release hands over from $08DB, and in the game's image $CBEB and $CBA2 land in the middle of two of the game's own routines. $B16E copies a character's 128 bytes over $0900-$097F when the slot is used, so these bytes stay only until then."
+   "text": "The second character slot's sprite data, the pair behind pointers $24 and $25, and while the slot is empty the first half of a leftover tape-save routine that nothing calls. It was built to run at $CB00: its calls to $CBEB, $CBF6 and $CBA2 are $09EB, $09F6 and $09A2 here. It sets device 1 (SETLFS), names the file from $CD04 (SETNAM) and SAVEs $CC49-$CD04 through the KERNAL, then banks the KERNAL out with $01 = $05, stops the CIA interrupts and points the IRQ vector at $FFFE to $CC07; from $0941 it writes memory to tape a byte at a time. Nothing refers to it: the game's entry is $4000, which the release's unpacker reaches from $017E, and in the game's image $CBEB and $CBA2 land in the middle of two of the game's own routines. $B16E copies a character's 128 bytes over $0900-$097F when the slot is used, so these bytes stay only until then."
   },
   {
    "address": 2369,
@@ -13347,7 +13341,7 @@
   {
    "address": 16387,
    "type": "line",
-   "text": "Returns a pseudo-random byte in A: it adds one to the 16-bit address at $4020/$4021, which is the operand of the `lda` at $401F, and sends it back to $8000 when it reaches $CF00; then it loads the byte at that address and exclusive-ORs it with CIA1's timer A low byte, which the game reads here and never writes. So each call takes the next byte of the game's own code and data between $8000 and $CEFF. Nineteen sites call it, among them Robin's starting place ($9A17), the hermit's and the seller's screens for a game ($93C7, $93F9), the one-in-sixteen chance that a shot is fired ($B77C, $B7D4), the warp's destination ($BE36), and two in blocks not typed as code: the hedgehogs' starting columns ($BC92) and the Witch's random warp ($C1B1)."
+   "text": "Returns a pseudo-random byte in A: it adds one to the 16-bit address at $4020/$4021, which is the operand of the `lda` at $401F, and sends it back to $8000 when it reaches $CF00; then it loads the byte at that address and exclusive-ORs it with CIA1's timer A low byte, which the game reads here and never writes. So each call takes the next byte of the game's own code and data between $8000 and $CEFF. Nineteen sites call it, among them Robin's starting place ($9A17), the hermit's and the seller's screens for a game ($93C7, $93F9), the one-in-sixteen chance that a shot is fired ($B77C, $B7D4), the next special screen ($BE36), the hedgehogs' starting columns ($BC92) and the Witch's random warp ($C1B1)."
   },
   {
    "address": 16416,
@@ -14677,7 +14671,7 @@
   {
    "address": 36170,
    "type": "line",
-   "text": "Arms a game: calls `$4215` and `$424B`, silences and sets up the sound (`$8DD3`), points sprites 2 to 7 at `$22`-`$27` (`$B0C3`), puts the twenty hedgehog records at `$1B44` at x 0 in a random column (`$BC90`), places the characters, chooses the warp destination and arms the witch's screen, clears the soldiers' shots (`$B8EC`), resets the play counters (`$8E22`), clears the covered map and calls `$C2E6` and `$C513`."
+   "text": "Arms a game: calls `$4215` and `$424B`, silences and sets up the sound (`$8DD3`), points sprites 2 to 7 at `$22`-`$27` (`$B0C3`), puts the twenty hedgehog records at `$1B44` at x 0 in a random column (`$BC90`), places the characters, chooses the next special screen and arms the witch's screen, clears the soldiers' shots (`$B8EC`), resets the play counters (`$8E22`), clears the covered map and calls `$C2E6` and `$C513`."
   },
   {
    "address": 36210,
@@ -15277,7 +15271,7 @@
   {
    "address": 41018,
    "type": "line",
-   "text": "Not an entry: the operand of the `lda` at `$A039`, the dissolve's pass counter. `$A011` sets it to 2 and `$A036` takes one off after each random pass, so the first time A is loaded with 1 and the `bne` at `$A03B` goes back to `$A014` for a second pass; the second time it loads 0 and goes on. The tail after it walks the index list at `$9FDF` again and stores zero in `$0800`, `$0820` and `$0850`, with `$4111` pausing two rounds a step. The listing shows `lda #$00` because the snapshot was taken after a dissolve."
+   "text": "Not an entry: the operand of the `lda` at `$A039`, the dissolve's pass counter. `$A011` sets it to 2 and `$A036` takes one off after each random pass, so the first time A is loaded with 1 and the `bne` at `$A03B` goes back to `$A014` for a second pass; the second time it loads 0 and goes on. The tail after it walks the index list at `$9FDF` again and stores zero in `$0800`, `$0820` and `$0850`, with `$4111` pausing two rounds a step. The listing shows `lda #$BB`, the placeholder the image ships with, because no dissolve had run before the snapshot."
   },
   {
    "address": 41054,
@@ -16037,7 +16031,7 @@
   {
    "address": 48059,
    "type": "line",
-   "text": "Not an entry: the middle of hedgehog_hit_test, the `bcc` that returns when Robin's y in `$76` is below `$35`, then the test against `$4B` and the charge: one off the energy at `$F7`, floored at zero, and `$0F` in `$5A` for the sound. The address is also the placeholder `$BBBB` that the image ships in its self-modified operands - the `jmp` at `$9CEF`, the `jsr` at `$A8EE`, the `jmp` at `$C0D6` and several `lda`/`sta $BBBB` - each of which is overwritten from its table before it runs, so nothing jumps here."
+   "text": "The middle of hedgehog_hit_test, the `bcc` that returns when Robin's y in `$76` is below `$35`, then the test against `$4B` and the charge: one off the energy at `$F7`, floored at zero, and `$0F` in `$5A` for the sound. The address is also the placeholder `$BBBB` that the image ships in its self-modified operands - the `jmp` at `$9CEF`, the `jsr` at `$A8EE`, the `jmp` at `$C0D6` and several `lda`/`sta $BBBB` - each of which is overwritten from its table before it runs, so nothing jumps here."
   },
   {
    "address": 48080,

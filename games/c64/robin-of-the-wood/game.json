@@ -98,42 +98,42 @@
       [
         "$080B",
         "$08A0",
-        "not the game's: the release's loading stages. At the file's load the bootstrap at $080B copies a depacker to $00F0; after it the front end's start-up sits at $0820 (SCINIT, a fill of $D800-$DBFF), and the space at the title runs a stub there that copies 233 bytes to $0100 and jumps to it, the copy that puts the game in place. At the hand-over the game's own image holds a BASIC stub and a copier at $080D-$0836 that this release never runs. In play the bytes are zero to $087F and sprite bitmap from $0880, copied from $3746-$379F, and 30 s of play executed nothing here at all. orientation.md, \"The hand-over\""
+        "not the game's: the release's loading stages. In the file this is the cracktro's start-up and the title's stub at $0820, which copies the unpacker to $0100; in the game's own image it is an unused BASIC stub and start-up. In play it is sprite memory, which the pointers at $07F8 name ($0800-$09FF) and the game writes as figures appear. facts.md, \"The loader and the hand-over\""
       ],
       [
         "$D000",
         "$DFFF",
-        "the I/O area, not memory: $01 reads $15 at play, so this is the VIC's registers mirrored every 64 bytes, the SID's every 32, colour RAM and the two CIAs, and $DE00/$DF00 read zero. The one STA $01 in the game's own code ($8CBE) clears HIRAM, sets LORAM and leaves CHAREN alone, so the I/O is never banked out and the RAM under it is never addressed. What the dump held is that register file; the RAM behind it, which only the emulator's own bank shows, holds a copy of $BCCE-$C2B5 at $D639-$DC20 and nothing reads it. facts.md, \"Data tables\" and \"The `$D8xx` cluster is the loaded image twice\""
+        "the I/O area, not memory: $01 reads $35 in play, so this is the chips' registers and colour RAM, and the game never banks them out. The RAM under them holds what the release's unpacker left there ($D639-$DC20 repeats $BCCE-$C2B5, and $DDFB-$DFFF repeats $C4A6-$C6AA), which nothing reads. facts.md, \"The things lying in the wood\" and \"Data tables\""
       ],
       [
         "$0400",
         "$07E7",
-        "the colour matrix the VIC reads over the bitmap ($D018 = $19 puts it at $0400): drawn, not loaded. All 1,000 bytes differ between the hand-over snapshot (work/entry.vsf) and play (work/play-forest.vsf), and the game writes the cells as it paints a screen - $9A0D copies a screen's cells, $AA9F the wipe's, and the block renderer at $8FC7 a picture's. facts.md, \"Graphics\""
+        "the colour matrix the VIC reads over the bitmap ($D018 written as $18 puts it at $0400): drawn, not loaded. All 1,000 bytes differ between the hand-over snapshot (work/entry.vsf) and play (work/play.vsf), and the game writes the cells as it paints a screen. facts.md, \"Graphics\""
       ],
       [
         "$2000",
         "$3F3F",
-        "the bitmap the VIC shows ($D018 = $19, 320 by 200 at $2000): drawn, not loaded. 7,108 of its 8,000 bytes differ between the hand-over snapshot and play, and every screen is painted into it from the picture blocks at $4466. The symbols minted here by operands name cells the drawing code writes and say nothing about the game. facts.md, \"Graphics\""
+        "the bitmap the VIC shows (320 by 200 multicolour at $2000): drawn, not loaded. Most of its 8,000 bytes differ between the hand-over snapshot and play, and every screen is painted into it from the picture blocks at $4466. The symbols minted here by operands name cells the drawing code writes and say nothing about the game. facts.md, \"Graphics\""
       ],
       [
         "$0000",
         "$00FF",
-        "the zero page, the game's own variables: nothing is loaded below $0801, and start_play ($8D4A) calls $4215 at every screen, which stores zero over $0002-$00FF and puts the mode byte $30 back through the patch it made at $4225. What the loader leaves at $00F0-$00FF is gone by the time the game runs, and every byte here is one the game writes as it plays. facts.md, \"The bytes below the game\""
+        "the zero page, the game's own variables: start_play ($8D4A) calls clear_zero_page ($4215) at the start of every game, which stores zero over $0002-$00FF and puts the mode byte $30 back, so every byte here is one the game writes as it plays. facts.md, \"The bytes below the game\" and \"The zero page\""
       ],
       [
         "$0200",
         "$03FF",
-        "two tables the game builds, not data it carries: screen_setup ($8D31) calls $96A9 first, whose $96B0 writes the 256-byte pixel-pair table at $0300 and whose $96E1 writes the bit-reversal table at $0200, and both are read only after they are written - $96FA through $0300, and the mirror build through both. At the hand-over the area holds the KERNAL's vectors and the loader's leftovers, and nothing reads them. facts.md, \"The bytes below the game\""
+        "two tables the game builds at start-up, not data it carries: screen_setup ($8D31), run once, calls build_mirror_tables ($96A9), whose $96B0 writes the 256-byte pixel-pair table at $0300 and whose $96E1 writes the bit-reversal table at $0200, and both are read only after they are written. facts.md, \"The bytes below the game\""
       ],
       [
         "$0A00",
         "$0FFF",
-        "the mirror buffer the game builds at every screen_setup: $96FA, called from $8D43, takes each of the thirteen attack pictures the table at $83E5 names, passes its 128 bytes through the pixel table at $0300 and stores them at the address the table at $8401 gives - $0A00, $0A80 and on to $0F80, and $FDE0 for the thirteenth - and $972F then swaps the first and third byte of every row to turn the picture round. Every byte is written before it is read, and the only reader is $9B90, which patches the copy at $9E19 to these addresses when $981B reads 2, the value the step-left routine at $995A stores. facts.md, \"The bytes below the game\""
+        "the mirrored attack pictures the game builds once at start-up: mirror_attack_pictures ($96FA), called from $8D43 in screen_setup, passes each of the thirteen attack pictures through the pixel-pair table at $0300 and stores it at the address the table at $8401 gives, $0A00 to $0F80 and $FDE0 for the thirteenth. Every byte is written before it is read. facts.md, \"The picture banks the figures come from\""
       ],
       [
         "$1000",
         "$1FFF",
-        "the game's work area, cleared before it is used: screen_setup ($8D31) begins with $4229, which stores zero over all sixteen pages from $1000 to $1FFF, and every table here is built afterwards - the row table at $126C by $92F1, the picture lists at $1294 by $8DA2, the row buffer at $1000-$105F by $9605 and $9670, and the three creature records at $1934, $19B4 and $1A34. Whatever the file carries here is gone before the game reads the area. facts.md, \"The bytes below the game\""
+        "the game's work area, cleared before it is used: screen_setup ($8D31) begins with clear_workspace ($4229), which stores zero over $1000-$1FFF, and every table here is built afterwards (the line table, the picture lists at $1294, the row buffer at $1000-$105F, the figure records). Whatever the file carries here is gone before the game reads the area. facts.md, \"The bytes below the game\""
       ]
     ],
     "extra": [],
