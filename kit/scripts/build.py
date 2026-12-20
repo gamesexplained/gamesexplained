@@ -287,10 +287,11 @@ def name_targets(gdir, game):
 
 
 class NameChips(html.parser.HTMLParser):
-    """Each <code> with no attributes and one word in it, as (where its word starts in the page,
-    the word, its nearest data-part or None, bare, hidden): bare when it is not inside a link
-    or a <pre>, hidden inside a block hidden with the page editor (data-cut). The script's text
-    is not read, so a chip a script writes is left to the link the script gives it."""
+    """Each <code> with one word in it and no attribute but a data-part of its own, as (where its
+    word starts in the page, the word, its nearest data-part or None, bare, hidden): the chip's
+    own data-part is the nearest, as site.js takes it for a $XXXX chip. Bare when it is not
+    inside a link or a <pre>, hidden inside a block hidden with the page editor (data-cut). The
+    script's text is not read, so a chip a script writes is left to the link the script gives it."""
 
     def __init__(self, page):
         super().__init__(convert_charrefs=False)
@@ -309,7 +310,7 @@ class NameChips(html.parser.HTMLParser):
             return
         hidden = "data-cut" in a or bool(self.open and self.open[-1][2])
         self.open.append((tag, a.get("data-part"), hidden))
-        if tag == "code" and not self.code and not attrs:
+        if tag == "code" and not self.code and all(k == "data-part" for k, _ in attrs):
             self.code = {"depth": len(self.open), "start": self.at() + len(self.get_starttag_text()), "word": "",
                          "bare": not any(t in ("a", "pre") for t, _, _ in self.open[:-1]), "hidden": hidden}
 
@@ -342,8 +343,9 @@ class NameChips(html.parser.HTMLParser):
 
 
 def name_links(page, targets, where):
-    """The page with each label written as a plain <code>choose_way</code> linked to its row on
-    the Source page, the address on hover; targets is name_targets(). The link is the build's,
+    """The page with each label written as a plain <code>choose_way</code> (or one that carries
+    only its own data-part) linked to its row on the Source page, the address on hover; targets
+    is name_targets(). The link is the build's,
     marked data-auto so the page editor saves the plain chip back. Stops the build at a chip
     whose word must be a label (LABEL_LIKE) and is no name in the listings (a label, or a name an
     operand uses, which has no row to link to), and at a link by name to a label its
