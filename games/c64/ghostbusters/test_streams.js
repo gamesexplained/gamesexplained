@@ -12,6 +12,9 @@
 // - the crossed streams: 64 frames of streams alone, then both men slimed, the backpacks empty,
 //   message 8 in the panel (YOU CROSSED THE STREAMS, with the game's '!' for '('), and the Slimer
 //   off the top of the screen;
+// - the Discoveries stance: two men facing the same way, side by side, never cross the streams and
+//   hold the Slimer low; in whole busts played through the game's states with the stick, men walked
+//   in facing the same way are pushed to 22 pixels apart without a crossing, and the trap catches;
 // - the frame it draws puts each man's sprite where the page's pointer looks for him.
 //   node games/c64/ghostbusters/test_streams.js
 const path = require('path'), assert = require('assert');
@@ -132,4 +135,93 @@ checks += cases;
   }
 }
 
-console.log(`OK - crossing the streams: ${cases} standing pairs (${crossings} crossed), a walk, the crossed streams, the memory and the frame; ${checks} checks`);
+// Discoveries: both men facing left, side by side (GBStreams.SIDE). The streams never cross, the
+// Slimer is sent straight down and stays low, and a step to the right turns the left man round
+{
+  sb.start(GBStreams.SIDE);
+  let low = 0;
+  for (let i = 0; i < 1500; i++) {
+    sb.pass();
+    assert.strictEqual(sb.mode, 'streams', 'side by side, the streams never cross');
+    if (M[0xA9] >= 0x68) low++;
+  }
+  const t = sb.test();
+  assert(!t.facing && !t.away && !t.walking && t.gap < t.limit, 'the readout: the same way, inside the limit');
+  assert(low > 1350, `the Slimer low in ${low} of 1500 passes`);
+  sb.moveTo(0, 0x78, 0xBE);
+  for (let i = 0; i < 20 && sb.mode === 'streams'; i++) sb.pass();
+  assert.strictEqual(sb.mode, 'freeze', 'the left man turns to face the other, and the streams cross');
+  checks += 3;
+}
+
+// whole busts through the game's own states $19-$1F, the men walked into place with the stick and
+// planted with fire, then the stick pushed to close the gap. Men walked in facing the same way are
+// brought together until 11 apart (22 pixels) and never cross the streams; the trap still catches
+// the Slimer, fired as soon as it is low. Men facing each other cross when the stick closes the gap
+let busts = 0;
+{
+  const H = { 0x19: 0x852B, 0x1A: 0x8562, 0x1B: 0x859B, 0x1C: 0x86A0, 0x1D: 0x8704, 0x1E: 0x875B, 0x1F: 0x8794 };
+  const L = 0xFB, R = 0xF7, U = 0xFE, D = 0xFD, NONE = 0xFF, FIRE = 0xEF;
+  const bust = (p, seed) => {
+    const M = image.slice(), IO = new Uint8Array(0x1000), CHAR = new Uint8Array(0x1000);
+    CHAR.set(bytes(GBStreams.CHARROM), 8);
+    for (let i = 0; i < F.vic.length; i++) IO[i] = F.vic[i];
+    const cpu = new CPU.CPU(M, { port: { dir: 0x2F, data: 0x37 }, io: { read: a => IO[a - 0xD000], write: (a, v) => { IO[a - 0xD000] = v; } }, rom: { char: CHAR } });
+    cpu.pc = 0x6000; cpu.run({ until: 0x619A, maxSteps: 3e6 });
+    for (const r of F.ram) M.set(bytes(r.b), r.a);
+    const STOP = { 0x8D8D: () => true, 0x6FEC: () => true, 0x861E: () => true };
+    cpu.pc = 0x84B5; cpu.run({ until: 0x84D3 });
+    M[0x3E] = 0x99; M[0x3D] = 3; M[0x11] = 0x10; M[0x6D] = 0;
+    M[0xAA] = M[0xBA] = 0x58; M[0xAB] = M[0xBB] = 0xBE; cpu.call(0x9A16, {}, { hooks: STOP });   // the trap down
+    M[0xA8] = M[0xB8] = 0x5C; M[0xA9] = M[0xB9] = 0x50;
+    M[0xC8 + M[0x6E]] |= 0x0C; M[0x7C] = 0xFF;                   // a Slimer in the building
+    M[0x3A] = 0x19; M[0x06] = seed & 255; M[0x09] = seed >> 8;
+    let crossed = false;
+    const frame = stick => {
+      M[0x09] = (M[0x09] + 1) & 255; M[0x33] = stick;
+      cpu.pc = 0x8ED4; cpu.run({ until: 0x8EDE });                // irq_game's random byte
+      cpu.call(H[M[0x3A]], {}, { hooks: STOP });
+      if (cpu.pc === 0x861E) crossed = true;
+    };
+    // man k walks to (x, y), his last step towards `face` (1 left, 0 right), and is planted
+    const place = (k, x, y, face) => {
+      const t = 0xBA + 2 * k, at = () => M[0xAA + 2 * k] === M[t] && M[0xAB + 2 * k] === M[t + 1];
+      const pre = face ? x + 6 : x - 6;
+      for (let i = 0; i < 300 && M[t] !== pre; i++) frame(M[t] < pre ? R : L);
+      for (let i = 0; i < 300 && M[t + 1] !== y; i++) frame(M[t + 1] < y ? D : U);
+      for (let i = 0; i < 300 && !at(); i++) frame(NONE);
+      for (let i = 0; i < 300 && M[t] !== x; i++) frame(M[t] < x ? R : L);
+      for (let i = 0; i < 300 && !at(); i++) frame(NONE);
+      frame(FIRE); frame(NONE);
+    };
+    place(0, p.x1, 0xBE, p.f1); place(1, p.x2, 0xC2, p.f2);
+    assert.strictEqual(M[0x3A], 0x1B, 'both men planted, the streams on');
+    assert.deepStrictEqual([M[0x30], M[0x31]], [0x16 | p.f1, 0x16 | p.f2], 'each faces the way he last walked');
+    for (let i = 0; i < 120 && !crossed; i++) frame(M[0xBC] > M[0xBA] ? L : R);
+    const gap = Math.abs(M[0xBC] - M[0xBA]);
+    let out = crossed ? 'crossed' : 'no catch';
+    for (let i = 0; i < 2000 && out === 'no catch'; i++) {
+      if (M[0x3A] === 0x1E) out = 'caught';
+      else if (M[0x3A] === 0x1D) out = 'missed';
+      else frame(M[0x3A] === 0x1B && M[0xA9] >= 0x6C ? FIRE : NONE);
+      if (crossed) out = 'crossed';
+    }
+    busts++;
+    return { gap, out };
+  };
+  for (const [f1, f2, x1, x2] of [[1, 1, 0x50, 0x70], [0, 0, 0x50, 0x70]]) {
+    const outs = {};
+    for (let seed = 1; seed < 40000; seed += 3999) {
+      const r = bust({ x1, x2, f1, f2 }, seed);
+      assert.strictEqual(r.gap, 11, 'the stick brings men facing the same way to 11 apart');
+      outs[r.out] = (outs[r.out] || 0) + 1;
+    }
+    assert(!outs.crossed && outs.caught > 0, `facing ${f1 ? 'left' : 'right'}: ${JSON.stringify(outs)}`);
+    checks += 11;
+  }
+  const r = bust({ x1: 0x50, x2: 0x7C, f1: 0, f2: 1 }, 1);
+  assert(r.out === 'crossed' && r.gap < 0x2A, 'men facing each other cross when the stick closes the gap');
+  checks++;
+}
+
+console.log(`OK - crossing the streams: ${cases} standing pairs (${crossings} crossed), a walk, the crossed streams, men side by side, ${busts} whole busts, the memory and the frame; ${checks} checks`);

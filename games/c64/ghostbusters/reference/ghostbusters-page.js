@@ -709,6 +709,8 @@ const GBStreams = (function () {
   const CHARROM = 'GDxmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AH5gYHhgYGAAPGZgbmZmPABmZmZ+ZmZmADwYGBgYGDwAHgwMDAxsOABmbHhweGxmAGBgYGBgYH4AY3d/a2NjYwBmdn5+bmZmADxmZmZmZjwAfGZmfGBgYAA8ZmZmZjwOAHxmZnx4bGYAPGZgPAZmPAB+GBgYGBgYAGZmZmZmZjwAZmZmZmY8GABjY2Nrf3djAGZmPBg8ZmYAZmZmPBgYGAB+BgwYMGB+ADwwMDAwMDwADBIwfDBi/AA8DAwMDAw8AAAYPH4YGBgYABAwf38wEAAAAAAAAAAAABgYGBgAABgAZmZmAAAAAABmZv9m/2ZmABg+YDwGfBgAYmYMGDBmRgA8Zjw4Z2Y/AAYMGAAAAAAADBgwMDAYDAAwGAwMDBgwAABmPP88ZgAAABgYfhgYAAAAAAAAABgYMAAAAH4AAAAAAAAAAAAYGAAAAwYMGDBgADxmbnZmZjwAGBg4GBgYfgA8ZgYMMGB+ADxmBhwGZjwABg4eZn8GBgB+YHwGBmY8ADxmYHxmZjwAfmYMGBgYGAA8ZmY8ZmY8ADxmZj4GZjwAAAAYAAAYAAAAABgAABgYMA4YMGAwGA4AAAB+AH4AAABwGAwGDBhwADxmBgwYABgAAAAA//8AAAAIHD5/fxw+ABgYGBgYGBgYAAAA//8AAAAAAP//AAAAAAD//wAAAAAAAAAAAP//AAAwMDAwMDAwMAwMDAwMDAwMAAAA4PA4GBgYGBwPBwAAABgYOPDgAAAAwMDAwMDA///A4HA4HA4HAwMHDhw4cODA///AwMDAwMD//wMDAwMDAwA8fn5+fjwAAAAAAAD//wA2f39/PhwIAGBgYGBgYGBgAAAABw8cGBjD5348PH7nwwA8fmZmfjwAGBhmZhgYPAAGBgYGBgYGBggcPn8+HAgAGBgY//8YGBjAwDAwwMAwMBgYGBgYGBgYAAADPnY2NgD/fz8fDwcDAQAAAAAAAAAA8PDw8PDw8PAAAAAA//////8AAAAAAAAAAAAAAAAAAP/AwMDAwMDAwMzMMzPMzDMzAwMDAwMDAwMAAAAAzMwzM//+/Pjw4MCAAwMDAwMDAwMYGBgfHxgYGAAAAAAPDw8PGBgYHx8AAAAAAAD4+BgYGAAAAAAAAP//AAAAHx8YGBgYGBj//wAAAAAAAP//GBgYGBgY+PgYGBjAwMDAwMDAwODg4ODg4ODgBwcHBwcHBwf//wAAAAAAAP///wAAAAAAAAAAAAD///8DAwMDAwP//wAAAADw8PDwDw8PDwAAAAAYGBj4+AAAAPDw8PAAAAAA8PDw8A8PDw8=';
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const START = { m1: [0x44, 0xBE], m2: [0x74, 0xBE], f1: 0, f2: 1, trap: 0x58, slimer: [0x5C, 0x50] };
+  // Discoveries: both men facing left, side by side, their streams under 6 apart at the Slimer
+  const SIDE = { m1: [0x76, 0xBE], m2: [0x7A, 0xC6], f1: 1, f2: 1 };
 
   function make(image, CPU, frame) {
     const M = image.slice(), IO = new Uint8Array(0x1000), CHAR = new Uint8Array(0x1000);
@@ -818,7 +820,7 @@ const GBStreams = (function () {
     }
     return sb;
   }
-  return { make, CHARROM, START };
+  return { make, CHARROM, START, SIDE };
 })();
 // end of GBStreams
 (function () {
@@ -1052,8 +1054,10 @@ const GBStreams = (function () {
   }
 
   // ---- 08 crossing the streams: GBStreams, drawn by the site's renderer ----
-  function streams(G) {
-    const cv = $('#st'), kv = $('#st-kv'), again = $('#st-again');
+  // id: the canvas ('st' on Gameplay, 'sd' on Discoveries), with id-kv and id-again beside it;
+  // o: where the men start and the way they face (GBStreams.START's fields)
+  function streams(G, id, o) {
+    const cv = $('#' + id), kv = $('#' + id + '-kv'), again = $('#' + id + '-again');
     if (typeof C64Cpu === 'undefined') {
       kv.textContent = 'This widget needs the site’s shared script, ../../lib/cpu6502.js: open the page from the built site.';
       return;
@@ -1063,7 +1067,7 @@ const GBStreams = (function () {
     const ctx = cv.getContext('2d'), img = ctx.createImageData(384, 272);
     const rgb = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
     let man = 0, held = null, seen = true, last = null, owe = 0, said = '';
-    sb.start();
+    sb.start(o);
     function draw() {
       const r = C64.renderFrame({ ...sb.frameNow(), colourMem, keep });
       for (let i = 0; i < r.px.length; i++) { const c = rgb[r.px[i]], o = i * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
@@ -1095,7 +1099,7 @@ const GBStreams = (function () {
     const centre = k => { const b = sb.box(5 + k); return [b.x + 12, b.y + 10]; };
     const go = (k, x, y) => sb.moveTo(k, (x - 21) / 2, y + 5);
     cv.addEventListener('pointerdown', e => {
-      if (sb.mode !== 'streams') sb.start();
+      if (sb.mode !== 'streams') sb.start(o);
       const [x, y] = at(e), d = k => { const [cx, cy] = centre(k); return Math.hypot(cx - x, cy - y); };
       man = held = d(1) < d(0) ? 1 : 0;
       cv.setPointerCapture(e.pointerId);
@@ -1107,12 +1111,12 @@ const GBStreams = (function () {
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('keydown', e => {
       const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
-      if (step) { if (sb.mode !== 'streams') sb.start(); sb.nudge(man, ...step); }
+      if (step) { if (sb.mode !== 'streams') sb.start(o); sb.nudge(man, ...step); }
       else if (e.key === ' ') man ^= 1;
       else return;
       e.preventDefault();
     });
-    again.addEventListener('click', () => { sb.start(); draw(); });
+    again.addEventListener('click', () => { sb.start(o); draw(); });
   }
 
   // one script for every tab: each part runs only where its elements are
@@ -1212,19 +1216,20 @@ const GBStreams = (function () {
   }
   const has = id => !!document.getElementById(id);
   const parts = G => [screens, has('lyr') && (() => singalong(G)), has('ph') && (() => speech(G)),
-    has('ac-name') && account, has('bl-t') && (() => building(G)), has('st') && (() => streams(G)),
+    has('ac-name') && account, has('bl-t') && (() => building(G)), has('st') && (() => streams(G, 'st')),
+    has('sd') && (() => streams(G, 'sd', GBStreams.SIDE)),
     has('gal') && (() => gallery(G)), has('item4') && (() => item4(G))].filter(Boolean);
   function run(G) {
     for (const f of parts(G)) { try { f(); } catch (e) { console.error(e); } }
   }
   const plain = () => { for (const f of [has('ac-name') && account, has('bl-t') && (() => building(null))].filter(Boolean)) { try { f(); } catch (e) { console.error(e); } } };
   if (!globalThis.C64) {
-    ['#scr-map', '#scr-title', '#st'].forEach(id => { if ($(id)) need($(id)); });
+    ['#scr-map', '#scr-title', '#st', '#sd'].forEach(id => { if ($(id)) need($(id)); });
     plain();
     if ($('#sid')) $('#sid').textContent = 'The player needs the site’s shared scripts: open this page from the built site.';
     return;
   }
-  const needsMemory = has('lyr') || has('ph') || has('bl-t') || has('st') || has('gal') || has('item4') || $$('canvas[id^="scr-"]').length;
+  const needsMemory = has('lyr') || has('ph') || has('bl-t') || has('st') || has('sd') || has('gal') || has('item4') || $$('canvas[id^="scr-"]').length;
   if (!needsMemory) { plain(); return; }
   C64.load('listing.json').then(run).catch(e => { console.error(e); plain(); });
 })();
