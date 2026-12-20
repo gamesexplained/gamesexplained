@@ -35,7 +35,13 @@ comment, or its comment repeats another's; or no symbol owns it, because the
 span before it ran out of reach, stopped at its block's end or at a fixed
 edge of the memory map, or there is none. The first two want a comment on
 that symbol, the rest a symbol of your own at the run's address, with its
-own comment.
+own comment. A symbol on a byte inside an instruction (listing.json's last
+build says where each starts) is named as an operand of that instruction:
+another instruction names the byte, most often to write it as the game runs,
+so its comment says what value the operand holds and what writes it (the
+platform's references search, kit/skills/<platform>/steps, finds them).
+Until it has one, its span takes the rest of the routine from the routine's
+own label.
 
 DATA THE LEDGER CANNOT SEE (untyped, and nothing refers to it by address, so it
 is neither explained nor bare) is listed under the figure, as listing.json's last build found
@@ -79,17 +85,34 @@ def load(gdir, live, session=None):
     return blocks, syms, comments, reg
 
 
-def reasons(L, syms):
-    """Why each bare byte is bare, in words that point at the fix: {address: reason}."""
+def operands(gdir):
+    """{address: (instruction's address, mnemonic)} for each byte inside an instruction past its
+    first, from the code records of listing.json's last build; empty when there is no listing."""
+    lp = os.path.join(gdir, "listing.json")
+    if not os.path.isfile(lp):
+        return {}
+    return {r["a"] + i: (r["a"], r.get("m", "instruction")) for r in json.load(open(lp))["records"]
+            if r.get("t") == "code" for i in range(1, len(r.get("b") or ()))}
+
+
+def reasons(L, syms, inside=None):
+    """Why each bare byte is bare, in words that point at the fix: {address: reason}. inside is
+    operands(): a symbol on a byte inside an instruction is named as that instruction's operand."""
     state, owner = L["state"], L["owner"]
     repeats = dict(L["dups"])
+    inside = inside or {}
     labels = {}
     for s in syms:
         labels.setdefault(s["address"], s["name"])
     cut = {end: (name, why, reach) for name, end, why, reach in L["stops"].values() if why != "next"}
 
     def uncommented(name, a):
-        return f"{name}'s comment repeats ${repeats[a]:04X}'s" if a in repeats else f"no comment on {name}"
+        if a in repeats:
+            return f"{name}'s comment repeats ${repeats[a]:04X}'s"
+        if a in inside:
+            at, m = inside[a]
+            return f"no comment on {name}, in the operand of the {m.upper()} at ${at:04X}"
+        return f"no comment on {name}"
 
     out, lead = {}, None
     for a in range(len(state)):
@@ -198,7 +221,7 @@ def main():
     for k in sorted(agg):
         t, e = agg[k]
         print(f"  ${k:X}000-${k:X}FFF  {t:>7} {e:>7} {100*e/t:>5.0f}%")
-    why = reasons(L, syms)
+    why = reasons(L, syms, operands(gdir))
     runs, cur = [], None
     for a in range(lo, hi + 1):
         if state[a] == 1:
