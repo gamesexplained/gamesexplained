@@ -95,6 +95,9 @@ something first, as well as in its own section.
 Read every score, date and quotation off the scanned page, not off the
 archive's text layer, which misreads digits and drops words. Link the
 page of the scan itself, not the front of the issue.
+`python3 kit/scripts/scan_find.py <regex> <archive.org id>...` names
+the page of an Internet Archive scan that holds some words, with its
+link and the address of its image to read.
 
 When the contributor said no to looking the game up online
 (`kit/START.md`), the Overview comes from the manual, the box and the

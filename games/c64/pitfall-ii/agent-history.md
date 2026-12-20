@@ -108,3 +108,8 @@ a click hits Harry there, and the page moves him back to the cross as
 (`draw_score`). Reading `st_hit` for it showed that the float moves
 `harry_x` a step of two screen pixels a frame, which `facts.md` and the
 section's text now say.
+
+The retrospective for the Overview pass added `kit/scripts/scan_find.py`,
+which does what this pass and Wizball's did by hand: it searches a scan's
+`_djvu.xml` and names the leaf holding a review. The two Lemon64 scores
+that the scans did not show are listed in `TODO.md` for a later search.
