@@ -97,5 +97,6 @@ air pointed out that it is the dark lumps: the goodies drawn as black
 lumps in the brown earth, `$78` two cells wide (20 points) and `$8C` two
 by two (60 points). The claims row, the list of goodies on the Overview,
 the labels in How it works' goodies, `facts.md`, `features.md` and the
-listing's notes on the goodies' characters now call them coal. The tall black seam, `$80` (15 points), may be a coal
-seam; it stays "seam".
+listing's notes on the goodies' characters now call them coal. air
+then confirmed that the tall black seam, `$80` (15 points), is coal too,
+and the same places now call it a seam of coal.

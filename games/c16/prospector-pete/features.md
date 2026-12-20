@@ -28,7 +28,7 @@ Sources:
 | Feature | Status | Where |
 |---|---|---|
 | Pete digs a tunnel through the earth wherever he moves (own screens) | live | `move_pete`, `can_enter`; from `play-level1.p4emu`, the joystick held down, right, down, left left a black tunnel behind him |
-| Gold, "anything vaguely mineral", gas and coal are worth points (inlay) | confirmed | `score_item` and the table `points_lo`: 5 to 80 points a goodie by kind, a random 0 to 190 for the question mark (`facts.md`, "Goodies"); the coal is the black lumps, `$78` (20) and `$8C` (60), and GAS is `$82` (15); five sticks' bonus and the kill bonus scored live |
+| Gold, "anything vaguely mineral", gas and coal are worth points (inlay) | confirmed | `score_item` and the table `points_lo`: 5 to 80 points a goodie by kind, a random 0 to 190 for the question mark (`facts.md`, "Goodies"); the coal is the black goodies, `$80` (15), `$78` (20) and `$8C` (60), and GAS is `$82` (15); five sticks' bonus and the kill bonus scored live |
 | A stick of dynamite at the bottom of the mine goes off, and then water floods the mine (inlay) | live | `start_level` lights it, `check_big_charge` starts the flood; on level 1 it went off at frame 255 and the flood began at frame 325 |
 | Touching the water costs a life (inlay) | confirmed | `can_enter` stops Pete at water and `pete_touches` kills him; `check_death` kills him when water reaches his cell. Deaths themselves were tested live with an explosion poked into his cell |
 | Touching a "wandering thing" costs a life (inlay) | live | `creature_touch`; on level 1, left alone at the top of the shaft, Pete was killed by the first creature at frame 613 |
