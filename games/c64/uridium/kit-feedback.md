@@ -38,3 +38,13 @@ The deadlocked load: a line in `tool-vice-mcp`'s note on protected originals, th
 ## Operating system and tools
 
 Linux x86_64 (Ubuntu 24.04 container, no display); VICE vice-mcp v3.13.2 (all 57 `check-emulator` checks passed); regenerator2000 0.9.20; node 22; Chromium from Playwright for the browser check.
+
+## The Overview rebuild (21 December 2026)
+
+- `70-minisite/overview.md`, "Read every score, date and quotation off
+  the scanned page": it worked here because the scans could be read as
+  images. From a cloud session, `https://archive.org/metadata/<id>` lists
+  an item's PDF, the shell can download it, `pdfimages -f N -l N -j`
+  gives the page as the scan, and a link's `page/nN` is PDF page N + 1.
+  A sentence saying so in `overview.md` would save the next run the
+  search. Not changed here, as this branch is a game's.
