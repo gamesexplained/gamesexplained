@@ -867,8 +867,11 @@ visible result: a different rendered state, an object reaching the
 expected place, or the displayed calculation. For sound, check the page's
 actual selected input produces non-silent output as well as exercising
 playback in the browser. A switch needs a scene its effect shows on,
-or nothing changes for the check to see. For a repeating animation, sample over enough time to
-observe distinct states; two samples can land on the same phase.
+or nothing changes for the check to see. To see a picture move, count
+the different pictures it shows over a second (`pictures()` in
+`kit/scripts/play_browser.js`) rather than compare two looks, since a
+figure that goes back the way it came, or an animation that repeats,
+can show the same picture at both.
 Pair the visible check with the rule's expected result, since changing
 pixels alone does not show that it is right.
 

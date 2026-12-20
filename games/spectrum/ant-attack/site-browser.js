@@ -3,7 +3,7 @@ const assert=require('assert');
 const slider=(page,sel,v)=>page.locator(sel).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},String(v));
 const pixels=(page,sel)=>page.locator(sel).evaluate(c=>c.toDataURL());
 // A picture that swaps between two states looks the same after any even number of swaps, so sample it inside the page for a while and count the different pictures seen.
-const looks=(loc,ms=1200)=>loc.evaluate((c,ms)=>new Promise(done=>{const x=c.getContext('2d'),seen=new Set(),t0=performance.now();(function look(){const d=x.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=4)s=(s*31+d[i]+d[i+1]*7+d[i+2]*13)>>>0;seen.add(s);if(performance.now()-t0<ms)setTimeout(look,40);else done(seen.size);})();}),ms);
+const{pictures}=require('../../../kit/scripts/play_browser.js');const looks=(loc,ms=1200)=>pictures(loc,ms);
 async function check(browser,base){const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 const url=base+'/spectrum/ant-attack/';await page.goto(url+'how-it-works.html');
 // The city map.

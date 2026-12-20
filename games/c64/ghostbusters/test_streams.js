@@ -16,8 +16,10 @@
 //   hold the Slimer low; in whole busts played through the game's states with the stick, men walked
 //   in facing the same way are pushed to 22 pixels apart without a crossing, and the trap catches;
 // - the frame it draws puts each man's sprite where the page's pointer looks for him.
+// - the moving picture: every pass draws a different picture from the one before, though an earlier
+//   picture comes back, which is why streams-browser.js counts pictures rather than compare two looks.
 //   node games/c64/ghostbusters/test_streams.js
-const path = require('path'), assert = require('assert');
+const path = require('path'), assert = require('assert'), crypto = require('crypto');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const g = game(__dirname);
 g.lib('cpu6502', 'c64');
@@ -135,6 +137,27 @@ checks += cases;
   }
 }
 
+// the moving picture, as the page draws it, over the Slimer's whole route: up, back down the way it
+// came, then left and right along one line. Every pass draws a different picture from the one
+// before, so the browser check (streams-browser.js) counts the pictures the page shows in a second
+// to see it move. Comparing two looks is not enough: the route goes back on itself, so a picture
+// comes back that was drawn earlier, and two looks can match while the streams and Slimer move.
+{
+  sb.start();
+  const colourMem = bytes(F.colour), keep = {}, first = new Map();
+  let last = null, back = null;
+  for (let i = 0; i < 200; i++) {
+    const key = crypto.createHash('sha1').update(C64.renderFrame({ ...sb.frameNow(), colourMem, keep }).px).digest('hex');
+    assert.notStrictEqual(key, last, `pass ${i} draws the picture of the pass before`);
+    if (first.has(key) && i - first.get(key) >= 50 && !back) back = [first.get(key), i];
+    if (!first.has(key)) first.set(key, i);
+    last = key;
+    sb.pass();
+  }
+  assert(back, 'a picture comes back a second or more after it was first drawn');
+  checks += 201;
+}
+
 // Discoveries: both men facing left, side by side (GBStreams.SIDE). The streams never cross, the
 // Slimer is sent straight down and stays low, and a step to the right turns the left man round
 {
@@ -224,4 +247,4 @@ let busts = 0;
   checks++;
 }
 
-console.log(`OK - crossing the streams: ${cases} standing pairs (${crossings} crossed), a walk, the crossed streams, men side by side, ${busts} whole busts, the memory and the frame; ${checks} checks`);
+console.log(`OK - crossing the streams: ${cases} standing pairs (${crossings} crossed), a walk, the crossed streams, men side by side, ${busts} whole busts, the memory, the frame and the moving picture; ${checks} checks`);
