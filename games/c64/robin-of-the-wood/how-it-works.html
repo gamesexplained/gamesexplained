@@ -448,8 +448,17 @@ function createDriver(D, C64Cpu) {
   // ---- 05 the ending ----------------------------------------------------------------------------
   (() => {
     const box = $('rw-win'), cv = $('rw-win-cv'), say = $('rw-win-say'), go = $('rw-win-go');
-    let S = null, v = null;
+    const carryLabel = go.textContent;
+    let S = null, v = null, ran = false;
+    // the button runs the ending, and a second press puts Robin back in the room before he has the
+    // arrows, so the reader can see the room again and run the ending once more
+    function room() {
+      ran = false; go.textContent = carryLabel;
+      const m = restore(S); RW.goto(m, 7, 9, 0x50, 0x42); v.show(m, { onFrame: (m, n) => n > 1 });
+      say.textContent = 'The room at map row 7, column 9, before Robin has the arrows.';
+    }
     function run() {
+      ran = true; go.textContent = '↺ Back to the room';
       const m = restore(S);
       RW.scene.win(m);
       let won = -1;
@@ -462,9 +471,8 @@ function createDriver(D, C64Cpu) {
     whenSeen(box, () => game().then((g) => {
       S = g.S;
       v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
-      go.disabled = false; go.addEventListener('click', run);
-      const m = restore(S); RW.goto(m, 7, 9, 0x50, 0x42); v.show(m, { onFrame: (m, n) => n > 1 });
-      say.textContent = 'The room at map row 7, column 9, before Robin has the arrows.';
+      go.disabled = false; go.addEventListener('click', () => (ran ? room() : run()));
+      room();
     }).catch(fail(say)));
   })();
 
