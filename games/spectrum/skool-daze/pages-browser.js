@@ -43,7 +43,7 @@ const text = (page, sel) => page.locator(sel).innerText();
       // How it works
       await go('how-it-works.html', () => document.querySelectorAll('#sd-reasons li').length === 16);
       assert.strictEqual(await page.locator('main section').first().getAttribute('id'), 'tape-load', 'the tape load is the first section of How it works');
-      await page.locator('#tl-snd').click();               // sound off: the check needs no audio
+      assert.strictEqual(await page.locator('#tl-snd').getAttribute('aria-pressed'), 'false', 'the tape load\'s sound starts off');
       await page.locator('#tl-go').click();
       await page.waitForTimeout(3000);
       assert(await lit(page, '#tl-cv') > 2000, 'the tape load draws the screen');

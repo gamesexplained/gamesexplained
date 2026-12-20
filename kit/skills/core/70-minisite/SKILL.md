@@ -182,6 +182,12 @@ points below are what a demonstration needs, not a recipe.
   situation, the choice the code makes and why. A formula shows a worked
   result. A sound can sit beside the event or message it
   accompanies. Label the inputs, result, and units in the reader's terms.
+- **Start its sound off.** A demonstration that makes a sound gets the
+  site's sound switch as a widget's (`site/lib/sound.js`), written
+  unpressed: it starts off and only its own button turns it on, because
+  a widget that runs as it scrolls into view would otherwise start its
+  sound unasked. Only the Play tab's switch starts on
+  (`kit/scripts/test_sound_switch.js`).
 - **Choose a useful view of a collection.** Show related moving figures
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does

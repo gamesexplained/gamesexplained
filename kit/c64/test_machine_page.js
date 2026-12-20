@@ -5,7 +5,8 @@
 // raster split, the border red above line 100 and green below it, and moves a sprite on each frame.
 // Then lib/c64-screen.js (site/lib/c64-screen.js) shows the same program in a canvas: frames at the
 // machine's rate and no more than five behind, skip() past a wait, onFrame stopping it, and the
-// SID's writes reaching the sound only while its switch is on.
+// SID's writes reaching the sound only while its switch is on, a demonstration's switch that starts
+// off, and never for a voice the widget mutes.
 // Exits 1 on any failure. node kit/c64/test_machine_page.js
 const fs = require('fs');
 const path = require('path');
@@ -79,7 +80,8 @@ async function screenTests() {
   let rafs = [], draws = 0, image = null, set = null, sent = [], state = 'running';
   page.requestAnimationFrame = cb => { rafs.push(cb); return rafs.length; };
   page.cancelAnimationFrame = () => { rafs = []; };
-  page.Sound = { attach: (b, s) => { set = s; } };
+  let soundOptions = null;
+  page.Sound = { attach: (b, s, o) => { set = s; soundOptions = o; } };
   page.C64Sid.host = async () => ({ push: w => sent.push(...w), ctx: { resume() { state = 'running'; }, suspend() { state = 'suspended'; } } });
   const canvas = { style: {}, getContext: () => ({ createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
     putImageData: img => { image = img; draws++; } }) };
@@ -89,6 +91,7 @@ async function screenTests() {
   const v = page.C64Screen.attach(canvas, { sound: {} });
   ok(canvas.width === 384 && canvas.height === 272, 'the canvas is the visible area, a pixel to a C64 pixel');
   ok(typeof set === 'function', 'the sound switch is attached');
+  ok(soundOptions && soundOptions.widget === true, 'as a demonstration\'s switch, which starts off');
   // the program with the sprite's move swapped for a write to the SID, one a frame
   const ram2 = ram.slice(); ram2.set([0xEE, 0x01, 0xD4], 0x1110);
   v.show(new page.C64Machine.Machine({ ram: ram2, pc: 0x1000 }));
@@ -123,6 +126,18 @@ async function screenTests() {
   ok(n === 1 && v.frames === 2 && rafs.length === 0, 'onFrame returning true stops the run at that frame');
   ok(state === 'suspended', 'and the sound with it');
   ok(await set(false) === false && state === 'suspended', 'the switch turns the sound off');
+
+  // a widget about its effects leaves the tunes' voices out: the program writes voice 1 only
+  sent = [];
+  const quiet = page.C64Screen.attach(canvas, { sound: {}, mute: [0] });
+  quiet.show(new page.C64Machine.Machine({ ram: ram2, pc: 0x1000 }));
+  turn(90000);
+  ok(await set(true) === true, 'a muted widget\'s switch turns its sound on');
+  ok(sent.length === 1 && sent[0].length === 36 && !sent[0].some((x, i) => i % 2 === 0 && x < 7),
+    'which starts from the registers of voices 2 and 3 and the chip\'s own, none of voice 1\'s');
+  turn(90000 + 3000 / RATE + 1);
+  ok(quiet.frames > 0 && sent.length > 1 && sent.slice(1).every(w => w.length === 0), 'and sends none of voice 1\'s writes as the frames run');
+  quiet.stop();
 }
 
 screenTests().catch(e => { ok(false, 'C64Screen threw ' + e.stack); }).then(() => {
