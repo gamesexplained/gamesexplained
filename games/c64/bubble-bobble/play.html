@@ -122,7 +122,7 @@ section table{margin:6px 0 18px}
     <li><b>The screen.</b> The page draws the picture once a frame from memory and the video chip's registers, replaying the registers the interrupts write at the lines they write them.</li>
     <li><b>The sound.</b> The game's writes to the sound chip go to the site's model of the SID, with the filter on the 6581's curve as the reSID emulator measured it from one chip. Real 6581s differ from one another.</li>
     <li><b>The interrupt.</b> On the C64 the actor logic in the raster interrupt can cut the main loop between any two instructions; on the page it runs between the port's routines (section 01).</li>
-    <li><b>The random numbers.</b> The game seeds its generator from the raster line and CIA 1's timer at start-up and stirs it with the timer's low byte at every draw. The page has no CIA timers: those reads give 0, so the sequence is seeded by the raster alone and stirred only by the game's own shifts. Each game still starts from a different seed, taken when fire is pressed.</li>
+    <li><b>The random numbers.</b> The game seeds its generator at start-up, then clears the whole of zero page, seed included, so the generator always starts from zero. At every draw it mixes in the low byte of CIA 1's timer B, which the game never sets. The page keeps that timer stopped at $FFFF, where a C64 leaves it when switched on and after loading from disk with its built-in routine, so each draw depends on how many came before it: how long the title page ran, and what the players did. A loader that left the timer running would make the draws differ.</li>
     <li><b>Start on round.</b> The cracked disk's menu stores the chosen round in the game's own start-up code (the operand at $F044), and so does the page; the game then plays the story and starts there as a new game, which the page runs without drawing.</li>
     <li><b>The keys.</b> The arrows and Space are the joystick in port 2; W, A, D and F the joystick in port 1. Esc is RUN/STOP. The super mode needs the Commodore key held with S, U, P, O and R on the title page, and a PC keyboard has none, so the page offers super mode as a button.</li>
   </ul>
@@ -242,8 +242,10 @@ root.BBUtil = { nz, regs, adc, sbc, adcDec, cmp };
 // What the game leans on: the raster line and the compare interrupt (the page raises the
 // interrupt itself at the compare line), $D011 bit 7 with the line, the joystick on CIA 1's
 // ports (port 2 on $DC00, port 1 on $DC01, active low) with the keyboard matrix on $DC01 by
-// the row $DC00 selects, CIA 1's timer registers read for the random seed (0 here, as on the
-// kit's machine), and the SID's registers as written, with a log the page streams to the SID model.
+// the row $DC00 selects, CIA 1's timer registers, which the random numbers read (stopped at
+// $FFFF, as a C64 leaves them when switched on and after a disk load through the KERNAL: VICE
+// 4.0.0 showed both on 19 December 2026; the game never sets them), and the SID's registers as
+// written, with a log the page streams to the SID model.
 (function (root) {
 'use strict';
 function makeChips() {
@@ -279,6 +281,7 @@ function makeChips() {
       }
       if (r === 2) return c.ddra;
       if (r === 3) return c.ddrb;
+      if (r >= 4 && r <= 7) return 0xFF;   // the timers, stopped at $FFFF
       return 0;
     }
     if (a >= 0xDD00 && a < 0xDE00) {
