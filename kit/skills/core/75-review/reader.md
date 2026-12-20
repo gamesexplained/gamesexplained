@@ -24,8 +24,11 @@ where. Change nothing.
 
 Open the built pages. Read each authored tab from its beginning as
 someone who has never played the game. Use every control from its
-initial state, at a desktop width and at a phone's. Bring a section into
-view before judging its canvas or animation.
+initial state, at a desktop width and on a phone with touch on
+(`node kit/scripts/shoot.js <page url> <prefix> --phone`, or a named
+phone from Playwright's `devices`): a narrow desktop window is not a
+phone, because some controls appear only on a touch screen. Bring a
+section into view before judging its canvas or animation.
 
 For each section, answer from the page itself:
 

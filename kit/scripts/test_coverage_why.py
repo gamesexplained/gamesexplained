@@ -2,7 +2,8 @@
 """coverage.py's work queue says why each run is still bare (#322): no comment on the symbol
 that owns it or the label it starts at, a comment that repeats another's, past its symbol's
 reach, stopped where its block ends or at a fixed edge of the memory map, or no symbol at all.
-A run ends where its reason changes, so each row is one fix."""
+A run ends where its reason changes, so each row is one fix. A symbol on a byte inside an
+instruction, as listing.json's code records say, is named as that instruction's operand (#1244)."""
 import json
 from pathlib import Path
 import subprocess
@@ -28,7 +29,7 @@ def note(addr, text):
 BLOCKS = [code(0x8000, 0x800F), code(0x8100, 0x810F), code(0x8200, 0x820F),
           code(0x8300, 0x87FF),
           {'start': 0x9000, 'end': 0x900F, 'type': 'Byte'}, code(0x9010, 0x901F),
-          code(0x9100, 0x910F), code(0x9200, 0x920F), code(0x9300, 0x931F)]
+          code(0x9100, 0x910F), code(0x9200, 0x920F), code(0x9300, 0x931F), code(0x9400, 0x940F)]
 SYMBOLS = [sym(0x8000, 'plain'),
            sym(0x8100, 'first'), sym(0x8200, 'second'),
            sym(0x8300, 'long'),
@@ -36,17 +37,26 @@ SYMBOLS = [sym(0x8000, 'plain'),
            sym(0x3FF0, 'edge_tbl', 'Field', 'auto'),
            sym(0x9000, 'blk', 'Field', 'auto'),
            sym(0x9100, 'b_9100', 'Branch', 'auto'),
-           sym(0x9300, 'one'), sym(0x9310, 'two')]
+           sym(0x9300, 'one'), sym(0x9310, 'two'),
+           sym(0x9400, 'patcher'), sym(0x9406, 'a_9406', 'AbsoluteAddress', 'auto')]
 COMMENTS = [note(0x8100, 'Same words.'), note(0x8200, 'same  words.'),
             note(0x8300, 'A long routine.'), note(0x8800, 'A table.'),
-            note(0x3FF0, 'A table across $4000.'), note(0x9000, 'A short table.')]
+            note(0x3FF0, 'A table across $4000.'), note(0x9000, 'A short table.'),
+            note(0x9400, 'Writes the count into the LDX below, then runs it.')]
+# STA $9406 at $9400, then LDX #$0C at $9405, whose operand the STA writes
+LISTING = {'records': [{'a': 0x9400, 't': 'code', 'b': [0x8D, 0x06, 0x94], 'm': 'sta', 'oa': 0x9406},
+                       {'a': 0x9403, 't': 'code', 'b': [0xEA], 'm': 'nop'},
+                       {'a': 0x9404, 't': 'code', 'b': [0xEA], 'm': 'nop'},
+                       {'a': 0x9405, 't': 'code', 'b': [0xA2, 0x0C], 'm': 'ldx'}]}
 EXTRA = [['$8800', '$887F', 'a table past its reach'], ['$3FF0', '$400F', 'a table across an edge']]
 
 
-def queue(*extra_args):
+def queue(*extra_args, listing=True):
     """The work queue's rows for the fixture, as {address: (bytes, kind, reason)}."""
     with tempfile.TemporaryDirectory() as d:
         p = Path(d)
+        if listing:
+            (p / 'listing.json').write_text(json.dumps(LISTING))
         (p / 'game.json').write_text(json.dumps({'platform': 'c64', 'slug': 'fixture',
                                                  'coverage': {'extra': EXTRA}}))
         (p / 'symbols.json').write_text(json.dumps({
@@ -92,6 +102,10 @@ class WorkQueueReasons(unittest.TestCase):
     def test_a_row_for_each_symbol(self):
         self.assertEqual(self.rows[0x9300], (16, 'code', 'no comment on one'))
         self.assertEqual(self.rows[0x9310], (16, 'code', 'no comment on two'))
+
+    def test_symbol_inside_an_instruction(self):
+        self.assertEqual(self.rows[0x9406], (10, 'code', 'no comment on a_9406, in the operand of the LDX at $9405'))
+        self.assertEqual(queue(listing=False)[0x9406], (10, 'code', 'no comment on a_9406'))
 
     def test_range_starting_inside_a_run(self):
         self.assertEqual(queue('--range', '$8780', '$87FF'),

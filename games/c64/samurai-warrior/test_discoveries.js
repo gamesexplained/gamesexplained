@@ -139,9 +139,9 @@ const karma = m => bcd(m.ram[0xCB]) * 10000 + bcd(m.ram[0xCA]) * 100 + bcd(m.ram
     const ev = watch(m, () => f);
     m.runUntilPass(() => true);
     m.ram[0xC9] = k; m.ram[0xCA] = 0; m.ram[0xCB] = 0;
-    const c = m.cpu, saved = { pc: c.pc, a: c.a, x: c.x, y: c.y, sp: c.sp, p: c.p };
-    c.call(0x5130, { a: event }, { maxSteps: 100000 });                                 // usagi_event
-    Object.assign(c, saved);
+    const n = ev.length;
+    m.callAtPass(0x5130, { a: event }, { maxSteps: 100000 });                           // usagi_event
+    ev.length = n;                                                                      // the call's own, which the watch saw
     for (; f < 900 && !ev.some(e => e.e === 'over'); f++) { m.joy = 0x1F; if (m.ram[0x2714] < 5 && m.ram[0x2714] > 0) m.ram[0x2714] = 5; m.runFrames(1); }
     return ev;
   };

@@ -186,6 +186,10 @@ points below are what a demonstration needs, not a recipe.
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does
   in the game, and make animation visible without a search for settings.
+  A sprite the game animates plays in place at the game's rate wherever
+  a page shows it, in a table as much as a widget, since a row of its
+  frames side by side leaves the reader to animate it in their head; lay
+  the frames out only where comparing them is the point.
 - **Keep the demonstration faithful.** Verify its rules as "Testing a
   ported mechanic" describes. When it leaves out something that changes
   what a reader would conclude (the walls, the real speed), its caption
@@ -584,9 +588,14 @@ puzzle game's boards, the bonus stages between levels. Draw every one
 of them as a picture from the extracted bytes, with the per-level
 parameter tables beside them, and reuse the How it works page's
 renderers. A scrolling level is drawn whole, or scrolled at the game's
-speed. The How it works page keeps the format, shown on one level, and
-links here for the rest, so the levels are never a run of sections on
-that page.
+speed. A level drawn whole sits in a box that scrolls sideways
+(`overflow-x: auto`), and `site/lib/site.js` puts an arrow at each edge
+of it with more to see, because phones and Macs hide the scroll bar. A
+box the page moves with a slider or a drag of its own carries
+`data-own-scroll` and gets no arrows; a wide picture on another tab gets
+them from the class `hscroll`. The How it works page keeps the format,
+shown on one level, and links here for the rest, so the levels are never
+a run of sections on that page.
 
 Leave the tab out only when every level is the same screen (one arena,
 or one board whose contents a table changes), and say why in
@@ -756,8 +765,9 @@ with the contributor's yes, a headless Chromium in `tools/`
 Check every canvas has drawn the intended scene, the console has no
 errors (including withheld listing reads), and the rebuilt screen
 matches a reference screenshot from `reference/`. Exercise every widget
-from its initial state, including on a narrow screen, and check the
-result its label and explanation promise.
+from its initial state, including on a phone with touch on (`shoot.js
+--phone`), since some controls appear only on a touch screen, and check
+the result its label and explanation promise.
 
 Keep those outcomes in a browser check beside the page (a file whose
 name ends in `-browser.js`, run through `kit/scripts/play_browser.js`,

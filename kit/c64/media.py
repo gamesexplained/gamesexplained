@@ -16,9 +16,10 @@ format of the game's own). Each item is a dict:
   place    where it is: {"file": label, "type": "PRG", "track": t, "sector": s},
            {"track": 17, "sectors": [3, 7]}, {"bank": 3}, {"file": label, "type": "program",
            "pulse": n} (n the first pulse of a tape file's first byte, counted from the tape's
-           start) or {"pulses": [first, last]}
+           start), {"pulses": [first, last]}, or {"file": label, "type": "PRG", "entry": n} (n
+           the entry's place in a .t64's directory, from 0)
   load     the address it says it loads at: a file's first two bytes, a bank's lowest chip's,
-           the one in a tape file's header, $033C for a header (None for sectors, a stretch
+           the one in a tape file's header or a .t64's directory entry, $033C for a header (None for sectors, a stretch
            of tape, and a SEQ, USR or data file)
   data     its bytes as they reach memory: a PRG without its two-byte address
   raw      its bytes on the medium, which the ledger hashes
@@ -39,8 +40,12 @@ or a .p00 (a PRG behind a 26-byte header): the file. A .tap (kit/c64/tap.py): ev
 the KERNAL's own format, a header that carries more than spaces after its name as an item of its
 own, every block in a turbo format of that module's table, and every other stretch of 32 pulses
 or more that is not a tone as an item of no bytes with "problem" saying so: a loader's own fast
-format the table does not hold, to be answered by hand. A .t64 has no reader:
-its image is listed with "unread" and no items.
+format the table does not hold, to be answered by hand. A .t64 (a tape's files, copied into one
+container by an emulator): every directory entry in use, read as VICE reads it. Many .t64 files
+carry a wrong end address ($C3C6 whatever the size), so a file's length is the distance to the
+next file's bytes, and the last file's the rest of the container when its end address runs past
+it. A .t64 holds files and nothing else: what a turbo loader keeps on the tape outside the
+KERNAL's files is not in it, and the original .tap is the medium to answer.
 
   python3 kit/c64/media.py <image>     the items, one a line
 """
@@ -145,6 +150,47 @@ def program_items(path):
                                                "load": blob[0] | blob[1] << 8, "data": blob[2:], "raw": blob}]}
 
 
+T64_MAGIC = (b"C64 tape image file", b"C64S tape file", b"C64S tape image file")   # VICE's tape/t64.c
+
+
+def t64_items(path):
+    """Every directory entry of a .t64 that is in use, as VICE's tape/t64.c reads it: a 64-byte
+    header (the count of entries at $22, of those in use at $24, each 0 read as 1), then an entry
+    of 32 bytes each (its type at +0, 0 free, 1 a file; the load and end address at +2 and +4;
+    where its bytes start in the container at +8; its name at +16, padded with spaces)."""
+    with open(path, "rb") as f:
+        blob = f.read()
+    if not blob.startswith(T64_MAGIC) or len(blob) < 64:
+        sys.exit(f"{path}: not a T64 (expected one of {', '.join(m.decode() for m in T64_MAGIC)} at the start)")
+    word = lambda at: blob[at] | blob[at + 1] << 8
+    slots, used = max(word(0x22), 1), max(word(0x24), 1)
+    entries = []
+    for n in range(min(slots, used)):
+        e = blob[0x40 + 32 * n:0x60 + 32 * n]
+        if len(e) < 32 or e[0] == 0:
+            continue
+        name = petscii(e[16:32].rstrip(b"\x20\xa0"))
+        start = int.from_bytes(e[8:12], "little")
+        entries.append({"n": n, "type": e[0], "load": word(0x40 + 32 * n + 2),
+                        "size": (word(0x40 + 32 * n + 4) - word(0x40 + 32 * n + 2)) & 0xFFFF,
+                        "start": start, "name": name})
+    by_start = sorted(entries, key=lambda e: e["start"])
+    for e, nxt in zip(by_start, by_start[1:] + [None]):
+        room = (nxt["start"] if nxt else len(blob)) - e["start"]
+        e["size"] = room if nxt or e["size"] > room else e["size"]
+    out = []
+    for e in entries:
+        raw = blob[e["start"]:e["start"] + max(e["size"], 0)]
+        item = {"label": e["name"], "place": {"file": e["name"], "type": "PRG", "entry": e["n"]},
+                "load": e["load"], "data": raw, "raw": raw}
+        if e["type"] != 1:
+            item["load"], item["problem"] = None, f"entry type {e['type']}, a memory snapshot rather than a file"
+        elif e["start"] >= len(blob) or e["size"] <= 0:
+            item["problem"] = "its bytes lie outside the container"
+        out.append(item)
+    return out
+
+
 def sectors(path, track, first, last):
     """The bytes of sectors first..last of a track on a .d64 or .g64, as the drive's block
     commands read them: what kit/scripts/media.py's `trace` lists when the game reads or writes
@@ -172,8 +218,9 @@ def items(path):
         return program_items(path)
     if low.endswith(".tap"):
         return {"what": "tape", "items": tap_mod.read(path)}
-    kind = "tape" if low.endswith(".t64") else "image"
-    return {"what": kind, "items": None,
+    if low.endswith(".t64"):
+        return {"what": "tape", "items": t64_items(path)}
+    return {"what": "image", "items": None,
             "unread": f"the kit has no reader for a {os.path.splitext(low)[1] or 'file'} yet"}
 
 

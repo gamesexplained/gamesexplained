@@ -646,8 +646,9 @@ def banner(game, cons):
 
     Gold and Diamond (Gold and Platinum both) name the humans (git authors, linked). Silver is
     agent-generated and asks for a human editor, and credits the contributor (git authors,
-    linked); so is Platinum, whose Play tab says nothing about its copy. Either names only the
-    people who changed this game alone (named), never everyone a site-wide change brought in.
+    linked); so is Platinum, whose Play tab says nothing about its copy. Either names the person
+    whose run made the minisite first, then only the people who changed this game alone (named),
+    never everyone a site-wide change brought in.
     Silver (claimed) is a Silver a human has started editing, and a Platinum with a steward
     is a Platinum one: it names them (the steward in game.json) as editing it to a Gold
     standard, with no prompt, so nobody starts the same work twice.
@@ -1308,7 +1309,7 @@ def person_html(name, login):
 
 def contributors(gdir):
     """(commits, name, github login or None, commits to this game alone) per human author of this
-    game folder, those who did most on this game first (credit)."""
+    game folder, the person whose run made it first and then those who did most on it (credit)."""
     try:
         out = subprocess.run(["git", "log", "--no-merges", "--format=%aN\t%aE\t%H", "HEAD", "--", gdir],
                              cwd=ROOT, capture_output=True, text=True).stdout
@@ -1339,8 +1340,8 @@ def game_folders():
 
 def commits_said(commits, own):
     """A contributor's commits as the About tab counts them, and how many changed this game alone,
-    which is what puts them in the order they are listed (credit). A game with one contributor
-    has no order to explain, and gives own as commits."""
+    which is what orders everyone after the person whose run made the minisite (credit). A game
+    with one contributor has no order to explain, and gives own as commits."""
     n = f"{commits} commit{'s' if commits != 1 else ''}"
     if own == commits:
         return n
@@ -1348,10 +1349,14 @@ def commits_said(commits, own):
 
 
 def named(cons):
-    """The contributors a game's banner and its catalogue card name: those with a commit to this
-    game alone (credit), so a change made to many games at once names nobody. Everyone, when
-    nobody has one, as in a clone too shallow to tell. The About tab lists them all."""
-    return [c for c in cons if c[3]] or cons
+    """The contributors a game's banner and its catalogue card name: the person whose run made
+    the minisite, whom credit puts first, then those with a commit to this game alone, so a change
+    made to many games at once names nobody else. The run's own commit can change another game
+    too, and its author is named all the same. Everyone, when nobody has a commit to this game
+    alone, as in a clone too shallow to tell. The About tab lists them all."""
+    if not any(c[3] for c in cons):
+        return cons
+    return cons[:1] + [c for c in cons[1:] if c[3]]
 
 
 def credited(cons, game):
@@ -1371,11 +1376,13 @@ def credit(authors, own=()):
     """(commits, name, github login or None, commits in own) per person among (name, address,
     commit) authors, listed newest commit first as git log gives them.
 
-    Most commits in own first, then most commits. contributors() gives as own the commits that
-    change this game's folder and no other game's: a pull request on this minisite, squash-merged
-    into one commit. A change made to many games at once (a site-wide fix) counts after them, so
-    the About tab names the person who made a minisite before the people who maintained the site
-    around it, and the banner names only the first (named).
+    The author of the oldest commit comes first: the person whose run made the minisite, named
+    first however much others polished it after. Then most commits in own, then most commits.
+    contributors() gives as own the commits that change this game's folder and no other game's:
+    a pull request on this minisite, squash-merged into one commit. A change made to many games
+    at once (a site-wide fix) counts after them, so the About tab names the people who worked on
+    a minisite before the people who maintained the site around it, and the banner names only
+    the first (named).
 
     Git authors only, through .mailmap. Agents are co-authors in trailers, never authors,
     and one that authored a commit anyway is left out (is_agent). The login comes from the
@@ -1386,12 +1393,13 @@ def credit(authors, own=()):
     name is shown unlinked and the build says so, so a .mailmap line can be added; one it
     was not asked about is shown unlinked too, and main() says how many.
     """
-    counts, mine, newest = {}, {}, {}
-    for name, email, sha in authors:
+    counts, mine, newest, oldest = {}, {}, {}, {}
+    for i, (name, email, sha) in enumerate(authors):
         counts[(name, email)] = counts.get((name, email), 0) + 1
         mine[(name, email)] = mine.get((name, email), 0) + (sha in own)
         newest.setdefault(email, sha)
-    rows = {}
+        oldest[(name, email)] = i   # how far down the log this author's oldest commit is
+    rows, first = {}, {}
     for (name, email), n in sorted(counts.items(), key=lambda kv: -kv[1]):
         sha = newest[email]
         if is_agent(email, sha):
@@ -1402,9 +1410,15 @@ def credit(authors, own=()):
                  "commit's author; add a .mailmap line mapping their address to <login>@users.noreply.github.com")
         elif not login and not _github_off:
             _unasked.add(name)
-        c, shown, _, o = rows.get(login or (name, email), (0, name, login, 0))   # the name of the alias with most commits
-        rows[login or (name, email)] = (c + n, shown, login, o + mine[(name, email)])
-    return sorted(rows.values(), key=lambda r: (-r[3], -r[0]))
+        key = login or (name, email)
+        c, shown, _, o = rows.get(key, (0, name, login, 0))   # the name of the alias with most commits
+        rows[key] = (c + n, shown, login, o + mine[(name, email)])
+        first[key] = max(first.get(key, -1), oldest[(name, email)])
+    ranked = sorted(rows, key=lambda k: (-rows[k][3], -rows[k][0]))
+    if ranked:
+        maker = max(ranked, key=first.get)
+        ranked.insert(0, ranked.pop(ranked.index(maker)))
+    return [rows[k] for k in ranked]
 
 
 def fill(tpl, **kw):

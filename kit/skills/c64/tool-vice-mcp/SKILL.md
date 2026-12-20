@@ -157,7 +157,12 @@ in-game input hook below does the same job.
 - **N frames.** `vice_frame_advance` with `frames` runs that many from a
   stop and stops at the frame boundary, one call for any count. `frames()`
   in `vice.py`. A game paced by a delay loop rather than the frame runs a
-  pass in some other time; step by pass there.
+  pass in some other time; step by pass there. It stops on the same
+  raster line every time, so input changed between two calls always lands
+  on that line, where a player's press falls anywhere in the frame: a
+  game that reads it once a frame can then do something a player rarely
+  sees. Move the press with `to_line(rpc, line)`, which steps the stopped
+  machine on to a line of your choosing, and try more than one.
 - **Every write of one frame.** A stopping checkpoint that fires first
   ends `vice_frame_advance` early (its message says so), and the next call
   runs on to the same frame's end. So a loop of calls, with stopping

@@ -315,10 +315,48 @@ def copies(ram, entry, look, least=32):
     return out
 
 
-def uncounted(game, reg, L, ram, entry=None):
+def as_code(cpu, ram, s, e, least=4, code=None):
+    """(instructions, address, how) when the bytes from s decode into at least `least`
+    instructions in a row, with no byte the decoder refuses and no BRK, that end within s..e in
+    one the machine's cpu.py names in ENDS (a return or a jump, after which the processor never
+    runs on; how is its mnemonic, at address), or that run on to e + 1 where code[e + 1] is set
+    (how is None, address e + 1): None otherwise, and on a machine whose cpu.py has no ENDS.
+    Code the tracer could not follow, entered through an address the game writes as it runs,
+    reads this way (#1248); so did about two in a hundred of the labelled data tables of eight
+    bytes or more on the site in December 2026, some of them code typed as data, so it is a
+    lead to read, not a type."""
+    ends = getattr(cpu, "ENDS", None)
+    a, n = s, 0
+    while ends and a <= e:
+        d = cpu.decode(ram, a)
+        if not d or d[0] == "brk" or a + d[2] - 1 > e:
+            return None
+        n += 1
+        if d[0] in ends:
+            return (n, a, d[0]) if n >= least else None
+        a += d[2]
+    return (n, a, None) if ends and n >= least and a == e + 1 and code and code[a] else None
+
+
+def code_note(cpu, ram, s, e, code):
+    """"; decodes as ..." for uncounted()'s row of s..e when as_code() reads it as code, else ""."""
+    got = as_code(cpu, ram, s, e, code=code)
+    if not got:
+        return ""
+    n, a, how = got
+    return f"; decodes as {n} instructions " + (f"ending in {how.upper()} at ${a:04X}" if how
+                                                 else f"that run on into the code at ${a:04X}")
+
+
+def uncounted(game, reg, L, ram, entry=None, cpu=None, names=None):
     """The data the ledger does not count: [start, end, bytes of data, what], sorted by address
     (none when there is nothing). listing.json keeps it as "uncounted", [start, end, what], so
     coverage.py, check_listing.py and the Source tab can say so after the build (#420).
+
+    A loaded stretch says what comes before it: the label whose span ends there, or, when no
+    span reaches the byte before it, the nearest of `names` (the listing's labels) before it
+    (#1247). Every stretch is untyped, since typed bytes are counted. With the machine's `cpu`,
+    a loaded or copied stretch whose bytes read as a routine says so (as_code, #1248).
 
     $00 and $FF are not counted as data anywhere here: the emulator fills unwritten RAM
     with them, and a stretch of that pattern is not the game's."""
@@ -369,12 +407,17 @@ def uncounted(game, reg, L, ram, entry=None):
                 continue
             ex = next((name for lo, hi, name in reg["exclude"] if lo <= s <= hi), None)
             before = owner.get(s - 1)
+            near = max((x for x in (names or ()) if x < s), default=None)
             where = f"excluded by default as {ex}" if ex else \
-                f"after {before[0]} (${before[1]:04X})" if before else "untracked"
-            found.append([s, e, n, f"{'in the bank' if (game.get('part') or {}).get('bank') is not None else 'loaded with the game'}, {where}"])
+                f"after {before[0]} (${before[1]:04X})" if before else \
+                f"untracked, {s - near} bytes after {names[near]} (${near:04X}), whose span does not reach it" \
+                if near is not None else "untracked, with no label before it"
+            found.append([s, e, n, f"{'in the bank' if (game.get('part') or {}).get('bank') is not None else 'loaded with the game'}, {where}"
+                          + (code_note(cpu, ram, s, e, L["code"]) if cpu else "")])
         # data copied after the hand-over differs there at its own address: look for it at another
         for s, e, src in copies(ram, entry, [free[a] and not loaded[a] for a in range(size)]):
-            found.append([s, e, e - s + 1, f"copied here after the hand-over, which holds it at ${src:04X}-${src + e - s:04X}"])
+            found.append([s, e, e - s + 1, f"copied here after the hand-over, which holds it at ${src:04X}-${src + e - s:04X}"
+                          + (code_note(cpu, ram, s, e, L["code"]) if cpu else "")])
         under = [False] * size
         for p, e, *_ in hidden:
             for a in range(p, e + 1):
@@ -1007,7 +1050,7 @@ def main():
     if shot:
         out["snapshot"] = shot
     # only the snapshot shows what the ledger leaves out, so a rebuild keeps the list as built
-    found = None if rebuild else uncounted(game, reg, L, ram, entry)
+    found = None if rebuild else uncounted(game, reg, L, ram, entry, cpu, labels)
     left = prev.get("uncounted") if rebuild else [[s, e, what] for s, e, n, what in found]
     if left:
         out["uncounted"] = left

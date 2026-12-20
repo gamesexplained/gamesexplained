@@ -58,7 +58,13 @@ that has nothing to say is left out:
   a person; a tool or a test left in; a claim by a maker or a magazine
   that the code confirms or contradicts. Only this site can show these,
   so they go as high as the page allows, and each links to the section
-  of another tab that shows it.
+  of another tab that shows it. A table of what was said beside what
+  the code does keeps only its most striking rows, about six at most: a
+  claim the code contradicts, a promise it never keeps, a surprise
+  behind the words. A claim the code simply bears out, or misses by a
+  small count, stays off, because a long table of them tires the
+  reader. Each cell is a sentence or two, and the heading and the lead
+  say no more than the rows show.
 - **Other people's work on it.** A fan's or a researcher's work on the
   game, such as a disassembly, a map, a remake or a history: who made
   it, when, what it found, and a link that invites the reader to go and
