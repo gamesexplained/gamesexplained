@@ -98,8 +98,9 @@
 //   came inside it), and one the main program set after an interrupt had in the same stretch (a
 //   sprite placed while the interrupt copies its shadows) keeps the main program's value, as RAM
 //   does; strobes, timers and the CIAs' interrupt control are not kept so. A handler that resets the
-//   stack above its frame (a TXS, then a JMP to the game's start) has left there, and what runs on
-//   is the main program's. When the game then stops at another checkpoint than the port named, the
+//   stack (a TXS, then a JMP to the game's start) has left there, and what runs on is the main
+//   program's: a TXS that raises the stack pointer above a handler's frame leaves that one, and one
+//   that lowers it (LDX #$00, TXS) leaves every one under way, as the machine has it. When the game then stops at another checkpoint than the port named, the
 //   lockstep runs the interrupts in the port and lets the port's program run on instead of calling
 //   it a divergence: the port's handler tells its program, which goes where the game went and
 //   names that checkpoint (kit/c64/test_lockstep_nest.js). What replay cannot give
@@ -531,8 +532,9 @@ class Lockstep {
     const irq = g.cpu.irq, run = g.cpu.run;
     g.cpu.irq = function (h, o) { depth++; try { return irq.call(this, h, o); } finally { depth--; } };
     if (g.nest) {
-      const take = g.take;
+      const take = g.take, stackMoved = g.stackMoved;
       g.take = function (v) { take.call(this, v); sps.push(this.cpu.sp); depth++; };
+      g.stackMoved = function (was) { if (this.cpu.sp < was) { sps.length = 0; depth = 0; } return stackMoved.call(this, was); };
     }
     const reads = new Proxy({}, { set(t, k) {
       const a = +k;
@@ -588,7 +590,8 @@ class Lockstep {
     const m = this.m, cpu = m.cpu, ls = this;
     if (this.at >= 0 && cpu.pc !== this.at) throw new Error('Lockstep: the machine has run since the lockstep stopped it');
     const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
-    const s = this.saved = { hooks: {}, onPass: m.onPass, irq: own(cpu, 'irq'), ioRead: own(m, 'ioRead'), ioWrite: own(m, 'ioWrite'), run: own(cpu, 'run'), take: own(m, 'take') };
+    const s = this.saved = { hooks: {}, onPass: m.onPass, irq: own(cpu, 'irq'), ioRead: own(m, 'ioRead'), ioWrite: own(m, 'ioWrite'), run: own(cpu, 'run'), take: own(m, 'take'),
+      leave: own(m, 'leave'), stackMoved: own(m, 'stackMoved') };
     m.onPass = null;
     for (const [a, h] of Object.entries(this.hooks)) { s.hooks[a] = m.hooks[a]; m.hooks[a] = h; }
     for (const a of [...this.cps, ...this.waits]) {
@@ -653,10 +656,12 @@ class Lockstep {
       m.take = function (v) {
         const p = this.cpu.p & ~0x10;
         take.call(this, v);
-        const q = newIrq(this.cpu.pc, this.cpu.cycles - 7), u = this.under;
-        q.p = p;
+        // from the cycle the processor took it, the KERNAL's entry (which take has run too) its own;
         // the stack as the interrupt's own push left it, below what the KERNAL's entry pushes
-        q.sp = u.length ? u[u.length - 1].sp : this.cpu.sp; q.up = ls.irq; ls.irq = q; q.nmi = v === 0xFFFA;
+        const u = this.under, top = u.length ? u[u.length - 1] : null;
+        const q = newIrq(this.cpu.pc, top ? top.at : this.cpu.cycles - 7);
+        q.p = p;
+        q.sp = top ? top.sp : this.cpu.sp; q.up = ls.irq; ls.irq = q; q.nmi = v === 0xFFFA;
       };
     }
     // the main program's reads of irqBytes, as it makes them, and with nest the interrupts' reads,
@@ -697,6 +702,13 @@ class Lockstep {
       if (m.nest && m.leave) {
         const leave = m.leave;
         m.leave = function (n = 22) { if (own.length) ownValues(); if (ls.irq !== null) end(ls.irq, n); return leave.call(this, n); };
+      }
+      // a TXS that lowers the stack pointer in a handler (LDX #$00, TXS, a restart from RESTORE)
+      // leaves every interrupt under way, as the machine's stackMoved has it, and the code goes on
+      // as the main program
+      if (m.nest && m.stackMoved) {
+        const stackMoved = m.stackMoved;
+        m.stackMoved = function (was) { if (this.cpu.sp < was) while (ls.irq !== null) end(ls.irq, 0); return stackMoved.call(this, was); };
       }
       const executed = new Proxy({}, { set(t, k) {
         const a = +k;
@@ -756,6 +768,8 @@ class Lockstep {
     if (s.ioWrite) m.ioWrite = s.ioWrite; else delete m.ioWrite;
     if (s.run) m.cpu.run = s.run; else delete m.cpu.run;
     if (s.take) m.take = s.take; else delete m.take;
+    if (s.leave) m.leave = s.leave; else delete m.leave;
+    if (s.stackMoved) m.stackMoved = s.stackMoved; else delete m.stackMoved;
     m.onPass = s.onPass;
     this.saved = null;
   }

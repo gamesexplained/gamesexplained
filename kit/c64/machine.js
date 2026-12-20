@@ -92,7 +92,11 @@
 //   $FE43 through $0318; and its exits at $EA31, $EA81 and $FEBC pull them back and return
 //   (leave(cycles), 22 by default), unless the game's own hooks stand there. onInterrupt(machine,
 //   vector) runs as each is taken, onReturn(machine, vector, cycles) as each returns, and depth
-//   counts those under way.
+//   counts those under way. A handler that resets the stack and goes on elsewhere never returns:
+//   a TXS that raises the stack pointer above an interrupt's frame ends that interrupt there, and
+//   one that lowers it ends every one under way, since no push moves the pointer down that way
+//   (LDX #$00, TXS, the restart some games make from RESTORE: the next push wraps to $01FF;
+//   stackMoved, checked by kit/c64/test_machine_stack_reset.js).
 // - With legacyInterrupts: true, the kit's model before #525 and #556, kept for a recording made
 //   on its timing: a handler runs whole (cpu6502.js's irq and nmi), and an interrupt that falls due
 //   while one runs is taken after its RTI; a collision it raises meanwhile may be cleared by the
@@ -130,6 +134,15 @@
 //   8580, the chip the kit's emulator starts with (v3.13.2; its SidModel resource).
 // - runCycles(n), runFrames(n), runPasses(n), runUntilPass(f): run with the interrupts. frames
 //   counts raster line 0.
+// - callAtPass(addr, regs, opts): at the main-loop pass the machine stands at (runUntilPass stops
+//   there), or else the next, call the game's routine at addr (cpu.call, with the machine's
+//   hooks), then put the processor's
+//   registers back as the pass left them (pc, a, x, y, sp, p), so the main loop goes on with what
+//   it holds. The call pushes below the game's stack, which it leaves as it was; the interrupts
+//   wait for it to return. regs as cpu.call takes them; opts.maxSteps (default 1,000,000) and
+//   opts.maxFrames, the run to the pass's limit. Returns the registers as the routine returned,
+//   { a, x, y, p, steps }. A test that writes this by hand can leave the registers as the routine
+//   left them, and the main loop then runs on with values it never had.
 // - joy, keys (a Set of key numbers), press(k), release(k), releaseAll(): the input, read whenever
 //   the game scans.
 // - save() and Machine.restore(state): the whole machine as JSON, for tests that start from a
@@ -244,6 +257,7 @@ class Machine {
     if (this.nest) {
       this.cpu.onRti = () => { self.returned(); self.tick(); };   // a source still held interrupts the RTI's next instruction
       this.cpu.onCli = c => { if (c.cut !== 1) c.cut = 2; };   // one waiting comes in after the next one
+      this.cpu.onTxs = (c, sp) => { if (self.under.length) self.stackMoved(sp); };
     }
     this.cpu.pc = opts.pc === undefined ? 0 : opts.pc;
     this.cpu.i = 1;
@@ -566,15 +580,18 @@ class Machine {
     if (this.nest) { this.returned(); this.tick(); }
   }
   // The interrupts the stack has left: returned from (the RTI that pulled their frame), or left by
-  // a handler that reset the stack above its frame and went on elsewhere
-  returned() {
+  // a handler that reset the stack above its frame and went on elsewhere; all of them with all
+  returned(all = false) {
     const c = this.cpu, u = this.under;
-    while (u.length && u[u.length - 1].sp < c.sp) {
+    while (u.length && (all || u[u.length - 1].sp < c.sp)) {
       const q = u.pop();
       this.depth--;
       if (this.onReturn) this.onReturn(this, q.v, c.cycles - q.at);
     }
   }
+  // A TXS while an interrupt is under way, the stack pointer before it at was: one that lowers the
+  // pointer leaves every interrupt under way, and one that raises it above a frame leaves that one
+  stackMoved(was) { this.returned(this.cpu.sp < was); }
   runFrames(n) { return this.runCycles(n * FRAME); }
   // Run until f(machine) is true at a main-loop pass: stops with the program counter at passAt,
   // before the pass (its input already set by any onPass). False at the frame limit.
@@ -589,6 +606,19 @@ class Machine {
     return hit;
   }
   runPasses(n, maxFrames = 100000) { const target = this.passes + n; return this.runUntilPass(m => m.passes >= target, maxFrames); }
+  // The game's routine at addr called at the start of the next pass, the registers then put back
+  // (callAtPass, above)
+  callAtPass(addr, regs = {}, opts = {}) {
+    const at = this.skipOnce && this.cpu.pc === this.passAt;     // stopped at a pass already
+    if (!at && !this.runUntilPass(() => true, opts.maxFrames)) throw new Error('Machine: callAtPass found no pass in ' + (opts.maxFrames || 100000) + ' frames');
+    const c = this.cpu, kept = { pc: c.pc, a: c.a, x: c.x, y: c.y, sp: c.sp, p: c.p };
+    const steps = c.call(addr, Object.assign({ sp: kept.sp }, regs), { hooks: this.hooks, maxSteps: opts.maxSteps });
+    const out = { a: c.a, x: c.x, y: c.y, p: c.p, steps }, end = c.pc;
+    c.pc = kept.pc; c.a = kept.a; c.x = kept.x; c.y = kept.y; c.sp = kept.sp; c.p = kept.p;
+    const hex = v => '$' + v.toString(16).toUpperCase().padStart(4, '0');
+    if (end !== 0xFFFF) throw new Error('Machine: callAtPass: a hook stopped the routine at ' + hex(addr) + ' at ' + hex(end) + ', before it returned');
+    return out;
+  }
   // The frames the video chip shows, for C64.renderFrame (site/lib/c64.js): rec = m.screen(), then
   // each rec.frame() runs the machine on to the end of the next whole frame, from its line 0, and
   // returns it as renderFrame takes it: the registers $D000-$D02E and CIA 2's port A and its
