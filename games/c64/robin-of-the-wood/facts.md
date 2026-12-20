@@ -152,7 +152,8 @@ longer ships (`libFLAC.so.12`, `libportaudio.so.2`) were unpacked into
     `$D401`. It ends with `$01` = `$37`, `JSR $FF84` (IOINIT) and
     `JMP $CA6B`, the second routine in the block it moved (`$086B`).
   - `$0880`-`$08DD` clears 8,000 bytes from `$2000`, turns on bitmap mode
-    (`$D011` bit 5, `$D016` = `$18`, `$D018` = `$1C`), waits for `$AB` to
+    (`$D011` bit 5, `$D016` = `$18`, `$D018` = `$1C`) with the background
+    `$D021` = `$03` and the border `$D020` = `$0C`, waits for `$AB` to
     clear, pauses, and ends with `JSR $FF84` and, at `$08DB`, `JMP $4000`.
   - `$0A00` is `JMP $8C7D`, the game's first instruction.
 - **This release runs none of it.** Its loader lays the same image out
@@ -795,6 +796,19 @@ indexes; no drawing routine knows what a picture shows.
 | The special screen's figure | `$75C7`-`$7846` (5) | 128 bytes | 5 words at `$75BD` (`bitmap_frame_table`) | read at `$BF33`; `bitmap_blit` (`$BE7B`) writes four rows of 32 bytes into the picture |
 | The panel's glyphs | `$F108`-`$F787` (52) | 32 bytes | the 52 words from `$F0A0` (`letter_picture_table`): the letters, then the digits (the words at `$F0D4`, `numeral_table`), then sixteen more (the words at `$F0E8`) | `draw_row` (`$A86C`), `draw_key_name` (`$AE37`) and the key definition screen (`$AC51`, `$ACC4`); the digits also at `$C6CE`, `$AFE6`, `$B026` and `$B075` |
 
+- **The special screen, run whole.** One of the eight map cells at `$BE20`
+  (row, column pairs), picked by `random & 7` in `choose_special_screen`, is
+  the special screen. Walking onto it with the sword drawn, held live on the
+  page machine: `start_attack` refuses to start a swing there, and
+  `draw_special_figure` (`$BE5D`) paints a crowned figure with
+  `bitmap_blit` (matrix byte `$A4`, colour 7) that raises his arm through
+  the five frames at `$75C7`. `special_figure_done` then stops the play tick
+  (`$8CFE` = 0), sends two soldiers in from the screen's edges, and when one
+  reaches Robin's x `character_facing` calls `warp_place`, which wipes the
+  screen and puts him at row 6, column 11, the castle's blue rooms, about
+  160 frames after he stepped on. His weapons, energy and lives are
+  unchanged, and the next special screen is chosen. Zzap!64's review calls
+  the figure the Sheriff of Nottingham; C64-Wiki calls him the King.
 - **Robin's walk pictures and their bank.** The bank at `$799F` holds 35
   words, and `copy_walk_picture` (`$99E8`) picks one as
   `$97EF[$93] + $92` before doubling it, so the kind `$93` picks a run of
@@ -1377,10 +1391,11 @@ What it says, and where each claim stands against the code:
   is. The documentation gives him no guard; the guard is C64-Wiki's
   account, and the pair `place_characters` arms is read in "The second
   character, and the others".
-- **What it does not have.** No king: its only royal is Prince John as
-  Regent, and C64-Wiki's king who moves Robin to a blue castle stays that
-  wiki's claim and stays open here. Nor a father: the silver arrow is the
-  Sheriff's because he holds it, not by inheritance.
+- **What it does not have.** No king by name: its only royal is Prince
+  John as Regent. The figure the code draws on the special screen wears a
+  crown, and C64-Wiki calls him the King ("The special screen, run whole").
+  Nor a father: the silver arrow is the Sheriff's because he holds it, not
+  by inheritance.
 - **The controls it lists**, which the machine agrees with: keys defined by
   pressing 2, "the joystick in port 2", start with 4, left and right to
   move, up and down to run, fire to ready the blow and fire plus a
@@ -2411,6 +2426,12 @@ text is a list of picture numbers.
   typed as data in the listing (`arrow_indicator_row_1` to
   `arrow_indicator_row_4`).
 
+- **The bow's arrow is one painted line.** `arrow_picture_left` (`$9C80`)
+  and `arrow_picture_right` (`$9C88`) are eight bitmap bytes each, all zero
+  but the sixth, `$FF`: one grey line across a cell. The flying object
+  paints that cell into the picture and moves it a cell a frame along the
+  row.
+
 ## The three weapons, and the shop that sells them
 
 - Three attacks, one per stage. `choose_attack` at `$9B23` (its second
@@ -2691,16 +2712,17 @@ in ordinary RAM.
   and `$AA` another across the whole tile, and poking `$D022` or `$D023` at 6
   changes neither. Measured on the play snapshot with the processor parked
   in a `JMP` of its own.
-- **The page's rebuild against the machine.** `test_screen_render.js` runs the
-  game's `draw_picture_block` at `$8FC7` on the kit's 6502 for all 85 block
-  numbers at three cells, unmirrored, and compares the whole picture area and
-  the colour-RAM shadow at `$1664` with the page's port: 255 cases, no
-  difference, and the 82 blocks' headers tile `$4466`-`$682C` exactly. A
-  whole screen too: with the machine stopped on the screen at row 16, column
-  1, the page's `rwScreen` leaves 771 of the 1000 tiles byte for byte what
-  the game's drawing left in `$2000`-`$3F3F`, and every tile that differs
-  falls in one drawn object on rows 1 to 8, columns 15 to 24, or in the
-  panel on rows 18 to 24, which the page does not draw.
+- **The pages run the game, not a copy of it.** `reference/robin-page.js`
+  draws a screen by calling `screen_setup` (`$8D31`) once and `draw_screen`
+  (`$918F`) for the screen asked for, on the kit's 6502 over the listing's
+  bytes, with the three landmarks' screen records (`$20`-`$25`) set to `$FF`
+  so that no hut, Ent or start hollow is drawn: 318 of the 320 screens draw,
+  and the two `$FF` cells below do not. Its scenes boot the whole game from
+  `$4000` in `kit/c64/machine.js` after putting back 86 bytes the game had
+  written into its own code by the time of the play snapshot
+  (`RW.HANDOVER`, read off `work/entry.vsf`): from the listing's bytes alone
+  the start-up builds the hedgehog's row table a row too low. `test_scenes.js`
+  holds every scene to the outcome its page reports.
 - **All four edges lead to a neighbour.** The map is sixteen columns by
   twenty rows, and the two vertical steps move the row `$88` exactly as the
   horizontal ones move the column `$87`: `$9900` decrements the row when
@@ -2718,14 +2740,18 @@ in ordinary RAM.
   the code and the scenery decides whether a player takes it. What this
   means for a walk of the wood is that the map is connected in four
   directions and the paths through it are not.
-- **Open.** Two cells of the map read `$FF`, rows 5 and 6 of column 9,
-  and name picture `$7F`, which has no list: its word would sit at
-  `$1392`, past the 41 at `$1294`, and reads `$0000` in play, so
-  `draw_list` would take its count and pairs from the zero page. Whether a
-  walk reaches those two screens, and what the machine draws there, is
-  open. Nothing here says which picture is the blue castle or the
-  yellow-red castle; the place the ending needs is row 7, column 9,
-  picture 33 ("The three weapons, and the shop that sells them").
+- **The two `$FF` cells could not be drawn.** Two cells of the map read
+  `$FF`, rows 5 and 6 of column 9, and name picture `$7F`, which has no
+  list: its word would sit at `$1392`, past the 41 at `$1294`, and reads
+  `$0000`. Put on either cell, the whole machine runs `draw_list` on the
+  zero page and stops on the undefined opcode `$42` at `$958D`, which locks
+  the processor until a reset. No walk reaches them: every neighbour's
+  scenery closes the side that faces them (Maps, Discoveries "crash-cells").
+- **The winning room's picture is used nine times.** Picture 33 is the
+  picture of nine castle screens, and the only scenery that sets row 7,
+  column 9 apart from the other eight is its extra list's block `$50`, a
+  strip of rubble across the foot of the door at cell `$43`; block `$50` is
+  used on four other screens of the wood too.
 
 ## The wood as a map
 
@@ -2743,7 +2769,7 @@ in ordinary RAM.
   in the picture, and sets the screen's bit in the covered map
   (`mark_area`, `$CDA6`). The two `$FF` cells, rows 5 and 6 of column 9,
   name picture `$7F`, which has no list ("The map, and how a screen is
-  drawn", "Open").
+  drawn", "The two `$FF` cells could not be drawn").
 - **Rows 0 and 1 are drawn into without being cleared.** `draw_screen`
   zeroes bitmap rows 2 to 17 (`$2280`-`$367F`) and, through
   `clear_screen_shadows` (`$4332`), the first eighteen rows of the matrix

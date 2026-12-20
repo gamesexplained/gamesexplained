@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does the page's music player make a sound?
 
-The How it works tab carries the game's own player at $A0F2 as a driver (`index.html`, the
+The How it works tab carries the game's own player at $A0F2 as a driver (`how-it-works.html`, the
 `/* robin-music */` block) and runs it through the kit's SID model, a frame at a time. Two things
 the game does outside the bytes the page carries decide whether any of it is heard:
 
@@ -31,7 +31,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 MUSIC = (0xA083, 0xA62B)          # the bytes the page hands its driver, base $A083
-TUNES = list(range(1, 22))        # the game's own tune numbers
+TUNES = [1, 21]                   # the two loops the page plays: the title (1) and the wood (21)
 
 PROGRAM = r"""
 'use strict';
@@ -50,7 +50,7 @@ for (const r of L.records) if (r.b) for (let i = 0; i < r.b.length; i++) ram[r.a
 
 const text = fs.readFileSync(html, 'utf8');
 const m = text.match(/\/\* robin-music \*\/([\s\S]*?)\/\/ end of robin-music/);
-if (!m) throw new Error('index.html has no /* robin-music */ block');
+if (!m) throw new Error('how-it-works.html has no /* robin-music */ block');
 const createDriver = new Function(m[1] + '\nreturn createDriver;')();
 // The same driver with the bus taken out, which is what a read that answers 0 is: the page as it
 // was when the gate came on with no waveform chosen.
@@ -102,7 +102,7 @@ def main():
         script = os.path.join(tmp, "render.js")
         with open(script, "w") as f:
             f.write(program)
-        run = subprocess.run([exe, script, os.path.join(HERE, "index.html"),
+        run = subprocess.run([exe, script, os.path.join(HERE, "how-it-works.html"),
                               os.path.join(HERE, "listing.json"), ROOT, json.dumps(TUNES)],
                              capture_output=True, text=True, timeout=600)
     if run.returncode != 0:

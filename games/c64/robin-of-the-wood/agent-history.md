@@ -2472,3 +2472,44 @@ lists 38 routines that keep the disassembler's name (`s_4036`, `s_4044`,
 support code; they are in `TODO.md`. And the `$70`/`$71` slip, the six
 unread bytes and the unused `$14`/`$15` pair are all harmless, so none of
 them needs a code change: they are in `facts.md` under "The zero page".
+
+## 19 and 20 December 2026: the maintainer's check and the Silver pass
+
+A maintainer (air) asked for Silver, with ten notes on the pages. The run
+was on claude-opus-5-5, which is proven, and it did the maintainer's check
+the unrecorded model needed.
+
+- **The check.** A sample of 65 (seed 61219) found 36 wrong, so the whole
+  listing was audited: 1,032 comments in six ranges, one checker
+  each, and every claim in `facts.md` and `features.md`, with 661
+  corrected. A second sample (seed 61220) found 4, which were corrected
+  with two more comments that made the same claim.
+- **The original tape.** `kit/c64/tap.py` reads the original `.tap`, so
+  `media.json` lists its eleven blocks: the Arc of Yesod preview that opens
+  side one, the loader, the loading picture in three blocks, and the game.
+  Block 5 holds the code that shows the picture, which is where its cyan
+  background and grey border come from.
+- **The pages run the game.** The old pages carried JavaScript copies of
+  the drawing routines, and their counts were wrong in places (38 pictures
+  and 116 mirrored screens on the map, where the map uses 37 and mirrors
+  114). Every widget now boots the listing's bytes from `$4000` in the
+  kit's machine (`reference/robin-page.js`). Two things had to be learned
+  first: the listing is the game as it stood in play, and the game patches
+  86 bytes of its own code on the way there, so those are put back from
+  `work/entry.vsf` or the start-up builds the hedgehog's table a row too
+  low; and the box tests are 20 pixels times a byte wide, not 16, which a
+  first guess had wrong and the shop scene showed.
+- **Finds.** The crowned figure C64-Wiki calls the King was open in
+  `features.md`; run whole, his screen refuses the sword, two soldiers
+  walk in, and Robin is put in the castle's blue rooms with nothing lost.
+  The two `$FF` map cells stop the processor on `$42` at `$958D` if Robin
+  is put there, and walls keep him out. The Hermit's cure never looks at
+  the weapons the instructions say he forbids. The winning room's picture
+  is used nine times, and a strip of rubble is the only difference.
+  The unarmed swing is a wooden staff, as two reviews of 1986 say; an
+  early draft of the Graphics text called it bare hands until the
+  pictures were looked at closely.
+- **The Overview** is from the cassette inlay, the four magazines of 1985
+  and 1986 read off their scans, Planet Sinclair's 1997 interviews with
+  Odin's staff, and the High Voltage SID Collection, whose credit for the
+  music differs from the staff's own.

@@ -108,7 +108,7 @@
   }
   RW.carry = carry;
   RW.scene = {
-    // Fire held, with bare hands (0), the sword (1) or the bow (2), facing right (1) or left (2).
+    // Fire held, with the staff (0), the sword (1) or the bow (2), facing right (1) or left (2).
     // With a soldier, one walks in from the left edge.
     swing(m, o) {
       const [row, col] = HOME;

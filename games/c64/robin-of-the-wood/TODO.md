@@ -5,18 +5,22 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-**Bronze** on 10 December 2026: the game boots to play, `orientation.md`
-says how to get there from the contributor's own tape image, `features.md`
-lists what the documentation says with a status per row, coverage was
-51.2 % (5,088 of 9,933 tracked bytes, and 52.1 % of 11,467 after the fifth
-pass) and `symbols.json` and `listing.json` are committed for what the run decoded.
+**Silver** on 20 December 2026. The run was made on a model nobody
+recorded, so the listing was sampled on a proven model by a maintainer
+(seed 61219, 36 of 65 wrong), audited in full (1,032 comments checked, 661
+corrected, with every claim in `facts.md` and `features.md`) and sampled
+again (seed 61220, 4 of 65, all corrected); `game.json` `accuracy` has the
+rows. `media.json` answers every block of the original tape. The minisite
+has an Overview, and every widget runs the game's own code
+(`reference/robin-page.js`, held by `test_scenes.js` and
+`pages-browser.js`).
 
-On 18 December 2026 coverage reached 100 % (`For Silver`, below), and the
-tier stays Bronze for three reasons that a later pass has to settle: the
-media list, whose `.t64` the kit has no reader for; the listing sample that
-`60-verify` asks for, which no model has taken; and the model itself, which
-is recorded as `unknown`, so a maintainer has to sample the listing on a
-proven model before the game can be called Silver (`kit/CHECKING.md`).
+**For Gold**, a person has to go through the copy section by section
+(`copy` is `agent-draft`). Platinum would need a playable port, which this
+site does not build for this game.
+
+Coverage reached 100 % on 18 December 2026 (`For Silver`, below); what
+follows is how the Bronze run got there.
 
 The hand-over was found after the Bronze commit and is part of the same
 run: `work/entry.vsf` is the game stopped before its first instruction,
@@ -989,74 +993,20 @@ Everything Bronze has, plus:
 
 ## What the minisite needs next
 
-- **The two colours beside the tile's own.** The page draws every lit pixel in
-  the tile's colour, which is what colour RAM gives the %11 pixels. The %01 and
-  %10 pixels show colours that the block's own data supplies - a tile of `$55`
-  bytes reads one colour, `$AA` another, and `$D022`/`$D023` change neither -
-  and which byte of the block names them has not been followed. The block
-  header's third byte (`$97` in block 0) is the place to start; the colour RAM
-  of a drawn screen differs from the page's in 262 of 1000 tiles, so the answer
-  is visible on any screen. The 18 December 2026 pass settled what the three
-  colours come *from* - the shadow screen matrix gives %01 in its high nibble
-  and %10 in its low one, and the shadow colour RAM gives %11, as the ground
-  band's tables at `$696D`-`$69A9` show cell by cell (`facts.md`, "A cell's two
-  colours come from two bytes") - so what is still open is only where in a
-  block's own data the game keeps those two numbers before they reach the
-  shadow.
-- **The marks the game puts on.** The page's rebuild of the screen at row 16,
-  column 1 leaves 771 of 1000 tiles identical to the machine's and every
-  difference lies in one object on rows 1 to 8, columns 15 to 24, and in the
-  panel on rows 18 to 24. The tables that draw those are not named, so neither
-  the object nor the panel can be drawn. `$918F`'s draw is where to look,
-  after the picture and the row list.
-- **The panel's alphabet** is described but not drawn on the Graphics tab: the
-  32-byte glyphs' layout across the two cells was not settled, and a viewer
-  built on a guess would be wrong. `$C6CE` and `$AE37` are the routines to
-  settle it.
-- **Why a picture is stored a tile at a time.** The bytes are what the game
-  writes and the machine reads, measured byte by byte, but a C64 in bitmap mode
-  fetches a scanline at a time and the registers say bitmap mode (`$D011` =
-  `$3B`, `$D016` = `$D8`, `$D018` = `$19`). Either the display is something
-  else than those registers say when the picture is on, or the mode is switched
-  per band. A frame recorded by `kit/c64/frame.py` would settle it.
-- **Mirrored strips.** Called on its own with `$86` set, `$8FC7` leaves the last
-  byte of the two swapped 8-byte cells at zero; the page draws the flipped
-  picture instead. Why the isolated call differs is open.
-- **The media step.** `media.json` still records the tape as unread by the
-  kit's reader, and the Graphics tab shows the loading screens as screenshots
-  for that reason.
-- **The walker's eighth frame.** The Graphics tab cycles the eight pictures
-  the table at `$69ED` names, but the game does not draw frame 7 from a
-  picture: `$CED6` sends it to `$CF0D`, which copies two 24-byte strips
-  (`$F788`, `$F7A0`) over the six cells instead. Until those strips are
-  placed on a screen the page's eighth frame is the bank's, not the game's.
-- **Where a figure sits on the screen.** The page draws each picture in the
-  two-sprite window the game copies it into, which is the shape the video
-  chip shows for Robin, a creature and a swing. What the walker's window
-  becomes on the screen was not captured: it is drawn into the picture and
-  not by a sprite, so a live frame of a walker mid-row would be the check.
-
-- **The zero page is named.** The pass of 18 December 2026 named all 205
-  addresses between `$01` and `$FF`, so the listing no longer shows
-  `zpa_02` and its like: `facts.md`, "The zero page", has the table of the
-  ones that matter and the four oddities it turned up (the six scratch
-  pointers, `$30` doing two jobs, the `$70`/`$71` slip in the picture
-  decoder, and the six bytes nothing reads). The two title-menu entries
-  that switch the input were named `music_off`/`music_on` and are now
-  `keyboard_mode`/`joystick_mode`, which is the correction the pass made
-  in place.
-- **Thirty-eight routines still carry the disassembler's name.** The
-  listing build says so on every run: `s_4036`, `s_4044` and the rest are
-  the six address adders, the release's own support code at `$4000`-`$419E`
-  and a scattering of entries the disassembler named before the passes
-  read them. Each wants a name that says what it does, and a name change
-  is enough: the comments are already there.
-
+- **The music's author.** The staff's 1997 list and C64-Wiki name Fred
+  Gray; the High Voltage SID Collection credits Andy Walker's Spectrum
+  tunes and files the Commodore arrangement under an unknown musician. The
+  Overview gives both. A word from either man, or the tape's own credits if
+  a release has them, would settle it.
+- **The Spectrum version's Crash score.** The Overview names its Crash
+  Smash from page 10 of the Christmas 1985 issue; the rating box was not
+  read.
+- **Out of the blue rooms.** Zzap!64 and Crash speak of the castle
+  dungeon. Whether Robin can walk out of the blue rooms at row 6, column 11
+  on his own, and by which edge, was not walked.
+- **The panel's alphabet** is described but not drawn on the Graphics tab:
+  `$C6CE` and `$AE37` are the routines that lay its 32-byte glyphs out.
 ## Article ideas
 
-- A map of the forest: 16 by 20 screens is a real map, and no site page
-  has one.
-- A transcript of the loading picture and the cracktro, since neither is
-  anywhere in the finished game.
 - The joystick decode at `$408A` as a worked example: five lines into a
   direction, in 60 bytes of code.
