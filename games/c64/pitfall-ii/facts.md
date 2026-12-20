@@ -88,7 +88,10 @@ through `$0314`.
   `state_hi`); `harry_state` bit 7 marks a state's first frame.
 - A touch from a creature sends Harry to state 24 (`st_hit`): 128 frames
   frozen and flashing, then he floats to the last cross, losing 7 points
-  a frame. He never dies.
+  a frame. Each frame of the float moves `harry_x` one step (two screen
+  pixels) and Harry's line one line, both at once, so the float lasts
+  as many frames as the longer of the two; he flashes, shown only when
+  bit 3 of `frame` is set, until he stands. He never dies.
 - The game ends when the three cells of check_won's test are taken:
   map row 1 column 0 (Quickclaw), row 5 column 3 (Rhonda), row 14
   column 1 (the Raj diamond). Harry then jumps while the opening tune
