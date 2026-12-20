@@ -2,7 +2,8 @@
 // Drives the crossing-the-streams widget on Ghostbusters' Gameplay tab in Chromium: the bust drawn
 // from the game's memory, the streams moving, a man dragged towards the other until he stops inside
 // the limit, the crossed streams, the two men slimed and YOU CROSSED THE STREAMS in the panel, and
-// Start again. Wide and narrow, with no errors.
+// Start again; and on Discoveries, the men side by side facing the same way, until a step to the right
+// turns the left man round and the streams cross. Wide and narrow, with no errors.
 const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
 
@@ -59,6 +60,31 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       assert.deepStrictEqual(errors, [], `console errors at width ${width}`);
       await page.close();
     }
+    // Discoveries: the men side by side, facing the same way; a step right turns the left man round
+    for (const width of [1100, 380]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const errors = [];
+      watchErrors(page, base, errors);
+      await page.goto(`${base}/c64/ghostbusters/discoveries.html`, { waitUntil: 'load' });
+      const cv = page.locator('#sd'), kv = () => page.locator('#sd-kv').textContent();
+      const until = async (f, ms, what) => {
+        for (let t = 0; t < ms; t += 200) {
+          await cv.scrollIntoViewIfNeeded();
+          if (await f()) return;
+          await page.waitForTimeout(200);
+        }
+        assert.fail(`Discoveries: ${what}, at width ${width}`);
+      };
+      await until(async () => /facing the same way: no test/.test(await kv()), 20000, 'the men start side by side, facing the same way');
+      await page.waitForTimeout(1500);
+      assert(/facing the same way: no test/.test(await kv()), `Discoveries: the streams stay uncrossed, at width ${width}`);
+      await cv.focus();
+      await page.keyboard.press('ArrowRight');
+      await until(async () => /the streams cross/.test(await kv()), 5000, 'a step right turns the left man round and the streams cross');
+      assert.deepStrictEqual(errors, [], `Discoveries: console errors at width ${width}`);
+      await page.close();
+    }
+    console.log('OK - Discoveries: the men side by side, and a step that crosses the streams, wide and narrow');
     console.log('OK - Gameplay: crossing the streams, from the men facing each other to the message and Start again, wide and narrow');
   } finally {
     await stop();
