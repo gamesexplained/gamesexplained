@@ -49,6 +49,9 @@ These absorb the server's quirks, on any build; the plain tool calls do not:
   tape(rpc, "work/side2.tap", offset=441050)    change the tape at a prompt, set its position
                                        (in decimal) and press PLAY; the server has no tape tool
   ask(rpc, tool, args)                 the reply as a dict; a refusal raises ViceError
+  to_line(rpc, 100); joy(rpc, 2, FIRE)  input at a raster line of your choosing: frames() stops
+                                       on the same line every time, so input changed between
+                                       two calls of it always lands there
 
 A refused or closed connection raises EmulatorDown, whose one line says to run tools.py status.
 check-emulator reports which of these quirks the build has, after its checks.
@@ -278,6 +281,46 @@ def step_pass(rpc, timeout=5.0):
             return time.time() - t0
         time.sleep(0.005)
     return None
+
+
+def line(rpc):
+    """The raster line the video chip is on: $D012 with bit 7 of $D011, read through the io bank."""
+    io = read_mem(rpc, 0xD011, 2, bank="io")
+    return (io[0] & 0x80) << 1 | io[1]
+
+
+LINES = 312                    # a PAL frame's lines
+LINE_CYCLES = 63               # and each one's cycles
+
+
+def to_line(rpc, target, lines=LINES, limit=40000):
+    """Step a stopped machine on, an instruction at a time in batches, until the video chip is on
+    raster line `target` (0 to lines - 1), and stop there. vice_frame_advance (frames()) stops on
+    the same line each time (311 in a run of 15 December 2026, 0 with the v4.0.0 release on 20
+    December 2026), so a script that changes the joystick or the keys between two frames() calls
+    always does so on that line; a game that looks at the input once a frame then always sees it
+    at the same point of its frame, which a player's press does not. vice_run_until with
+    a cycle count leaves the machine running. Interrupts are taken as they fall due on the way.
+    A batch of steps is short enough that it cannot pass the line: a twelfth of the cycles to it,
+    since an instruction takes up to seven and the video chip can hold the processor for over a
+    third of each line. Returns the instructions stepped; raises
+    ViceError if the machine is running, or after `limit` instructions (a few frames) without
+    reaching the line."""
+    if not 0 <= target < lines:
+        raise ValueError(f"raster line {target} is outside 0 to {lines - 1}")
+    if not paused(rpc):
+        raise ViceError("to_line steps a stopped machine: stop it first (pause, halt_at or frames)")
+    stepped = 0
+    while True:
+        here = line(rpc)
+        if here == target:
+            return stepped
+        if stepped >= limit:
+            raise ViceError(f"to_line: {stepped} instructions stepped and the raster is on line {here}, not {target}")
+        ahead = (target - here) % lines
+        n = max(1, (ahead - 1) * LINE_CYCLES // 12)
+        ask(rpc, "vice_execution_step", {"count": n})
+        stepped += n
 
 
 FRAME_ADVANCE_MAX = 1000       # the most frames vice_frame_advance takes in one request
