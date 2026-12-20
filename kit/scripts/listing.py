@@ -322,8 +322,9 @@ def as_code(cpu, ram, s, e, least=4, code=None):
     runs on; how is its mnemonic, at address), or that run on to e + 1 where code[e + 1] is set
     (how is None, address e + 1): None otherwise, and on a machine whose cpu.py has no ENDS.
     Code the tracer could not follow, entered through an address the game writes as it runs,
-    reads this way (#1248); so does about one typed table in a hundred, so it is a lead to
-    read, not a type."""
+    reads this way (#1248); so did about two in a hundred of the labelled data tables of eight
+    bytes or more on the site in December 2026, some of them code typed as data, so it is a
+    lead to read, not a type."""
     ends = getattr(cpu, "ENDS", None)
     a, n = s, 0
     while ends and a <= e:
