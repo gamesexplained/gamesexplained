@@ -96,6 +96,8 @@
 // cpu.onRti, when set, is called with the CPU after each RTI it runs: a machine that takes its
 // interrupts itself between runs (kit/c16/machine.js) counts their ends with it.
 // cpu.onCli, when set, is called after each CLI, and each PLP that clears I.
+// cpu.onTxs, when set, is called with the CPU and the stack pointer before it after each TXS: a
+// machine whose handler resets the stack (LDX #$FF or #$00, TXS, JMP) ends its interrupts with it.
 // cpu.cut, set above 0 while a run of cycles goes on, ends it after that many more instructions: a
 // machine whose chip was just changed so that an interrupt may come sooner than the run's end (an
 // interrupt flag cleared, a timer started) sets it to 1 to look at its chips again, and after a CLI
@@ -283,6 +285,7 @@
       this.opc = 0;                                    // the address of the instruction running
       this.onRti = null;                               // called after each RTI the processor runs
       this.onCli = null;                               // called after each CLI, and each PLP that clears I
+      this.onTxs = null;                               // called after each TXS, with the stack pointer before it
       this.cut = 0;                                    // a run of cycles ends after this many more instructions
       this.writes = null; this.reads = null; this.executed = null;
       this.ane = opts.ane === undefined ? 0xEF : opts.ane;
@@ -608,7 +611,7 @@
         case 0x8A: this.a = this.nz(this.x); this.pc++; break;
         case 0x98: this.a = this.nz(this.y); this.pc++; break;
         case 0xBA: this.x = this.nz(this.sp); this.pc++; break;
-        case 0x9A: this.sp = this.x; this.pc++; break;
+        case 0x9A: { const sp = this.sp; this.sp = this.x; this.pc++; if (this.onTxs !== null) this.onTxs(this, sp); break; }
         // stack
         case 0x48: this.push(this.a); this.pc++; break;
         case 0x68: this.a = this.nz(this.pull()); this.pc++; break;

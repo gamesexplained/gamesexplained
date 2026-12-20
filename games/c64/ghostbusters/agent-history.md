@@ -91,3 +91,34 @@ $28. Those frames kept the $1B the interrupt leaves, and the split at
 $C1 then moved the rows below. A turn now moves the clock to the start
 of the next line; over 400 frames the write came at line $28 in every
 one.
+
+## 19 December 2026
+
+The Gameplay tab's crossing-the-streams widget drew the two men as grey
+boxes and the streams as straight lines, with sliders for the gap and
+the height difference. It now runs the game's own routines from
+`listing.json` on the kit's 6502 simulator and draws the bust with the
+game's sprites: `animate_both_men`, `st1B_streams_on` with its crossing
+test, and, once the streams cross, the 64-frame freeze,
+`st1D_slimer_escapes` and the ticker. A reader drags either man.
+
+Two things came out of running the code rather than reading it. The test
+is made only for a man on the left in frame `$16` and a man on the right
+in frame `$17`: two men facing the same way, or away from each other,
+never cross the streams however close they stand, and a man in a
+walking frame is never tested. And message 8's `(((` is drawn `!!!`,
+from the glyph the cold start copies over character `$28`, so the
+features list's "YOU CROSSED THE STREAMS..." became "!!!".
+
+## 20 December 2026
+
+Discoveries gained a section on men who face the same way, with the bust
+widget started from that stance. Before writing it, whole busts were
+played through states `$19`-`$1F` with the stick, the men placed and
+planted by the game's own code: men walked in facing the same way were
+pushed to 11 apart with no crossing, and the trap still caught the
+Slimer. The geometry explains the rule: every stream leans by the same
+quarter of its man's height above the Slimer, so two streams facing the
+same way are parallel. Side by side they are under 6 apart at the
+Slimer, which `streams_confine_slimer` reads as "straight down", so the
+Slimer stays at the bottom of its box for the whole bust.

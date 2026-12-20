@@ -71,28 +71,17 @@ step needs something only they have.
    Either answer holds for the whole run; do not ask again at the end.
 
    **One agent does the work, unless they say otherwise.** Do not ask
-   about agents. The run writes everything with one agent: it is the
-   fastest way and uses the fewest tokens, and several agents at once
-   have used up a session's allowance in minutes and left runs waiting
-   hours for the reset. It still starts the checker `60-verify` gives a
-   sample of the listing's comments to, without asking: one agent with a
-   short brief is not a fan-out. The run waits for the checker's verdicts
-   and does nothing else meanwhile, so one agent works at a time: a
+   about agents: several at once have used up a session's allowance in
+   minutes (`AGENTS.md`, "Subagents"). The run still starts the checker
+   `60-verify` gives a sample of the listing's comments to, without
+   asking, because one agent with a short brief is not a fan-out: a
    contributor who asks for one agent at a time, or for no subagents,
    still has the sample checked. Only one who forbids the checker itself
    leaves it unchecked and the game at Bronze. A contributor may say, in
    the message that starts the run, that it may use helpers ("you may
    use two helper agents"); then the annotation is split as
    `kit/skills/core/50-coverage` says ("Splitting the work across
-   subagents"), never across more than four at once. Helpers buy a more
-   accurate listing with tokens. In a controlled test on 18 October 2026
-   (one run of each way), a lead and two helpers took the annotation
-   1.5 times as long as one agent and used 2.4 times its tokens, and left
-   fewer than half as many wrong comments (7 of 90 checked, against 17);
-   four helpers did no better than two and used more tokens
-   (`kit/lessons/2026-10-18-helpers-accuracy.md`). The run takes that one
-   sample and no audit: it recommends an audit at the end, for a later
-   run to do when someone asks (`kit/skills/core/60-verify`).
+   subagents"), never across more than four at once.
 
    **A model for the checker, only if they name one.** Do not ask for it.
    A contributor may say, in the message that starts the run, which model

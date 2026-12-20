@@ -6,7 +6,7 @@
 // waits before taking it (#537). Checked by kit/scripts/test_shoot.js.
 //
 //   node kit/scripts/shoot.js <page url> <output prefix> [--click] [--width 1100] [--height 900]
-//                             [--wait 500] [--cdp <url>]
+//                             [--phone] [--wait 500] [--cdp <url>]
 //
 // - A built page is at _site/<platform>/<slug>/<tab>.html, with no games/ in the path: served by
 //   `python3 -m http.server -d _site 8000`, a game's How it works tab is
@@ -23,7 +23,10 @@
 //   readers' reaction buttons are left alone: a click would be a press sent to the counter.
 // - Opened with ?listing-reads (site/lib/listing-reads.js), the page's ListingReads.report() is
 //   printed last, after the clicks, since a byte only a click reads is read only then.
-// - --width 390 takes the narrow-screen layout.
+// - --phone opens the page as a phone does: Playwright's iPhone 13, a screen 390 pixels wide with
+//   touch on, in place of --width and --height. --width 390 alone is a narrow desktop window with
+//   no touch, and a control a page shows only on a touch screen (a Play tab's key caps,
+//   site/lib/play-controls.js) is missing from it.
 //
 // It needs Playwright's client and a Chromium, found as kit/scripts/chromium.js says: the hosted
 // containers have both, and `tools.py get-node` and `tools.py get-chromium` put them in tools/.
@@ -38,15 +41,16 @@ const { elsewhere } = require('./play_browser.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const STATE = path.join(ROOT, 'tools/shoot');
-const USAGE = 'usage: node kit/scripts/shoot.js <page url> <output prefix> [--click] [--width 1100] [--height 900] [--wait 500] [--cdp <url>]\n'
+const USAGE = 'usage: node kit/scripts/shoot.js <page url> <output prefix> [--click] [--width 1100] [--height 900] [--phone] [--wait 500] [--cdp <url>]\n'
   + '  a built page is http://127.0.0.1:8000/<platform>/<slug>/<tab>.html under python3 -m http.server -d _site 8000 (no games/ in the path)';
 
 function args(argv) {
-  const o = { click: false, width: 1100, height: 900, wait: 500, cdp: null, rest: [] };
+  const o = { click: false, width: 1100, height: 900, phone: false, wait: 500, cdp: null, rest: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') return null;
     if (a === '--click') o.click = true;
+    else if (a === '--phone') o.phone = true;
     else if (['--width', '--height', '--wait'].includes(a)) {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 0) throw new Error(`${a} takes a whole number`);
@@ -58,6 +62,15 @@ function args(argv) {
   if (o.rest.length !== 2) throw new Error('give a page url and an output prefix');
   [o.url, o.prefix] = o.rest;
   return o;
+}
+
+// The browser context: a phone's, touch on, with --phone, else a window of the size asked for
+const PHONE = 'iPhone 13';
+function contextOptions(o, pw) {
+  if (!o.phone) return { viewport: { width: o.width, height: o.height } };
+  const phone = Object.assign({}, pw.devices[PHONE]);
+  delete phone.defaultBrowserType;      // the browser is the kit's Chromium, whatever the phone's own
+  return phone;
 }
 
 // <prefix>-NN-<id or heading>.png
@@ -195,7 +208,7 @@ async function main(argv) {
     return 2;
   }
   try {
-    const context = await browser.newContext({ viewport: { width: o.width, height: o.height } });
+    const context = await browser.newContext(contextOptions(o, pw));
     const { errors } = await shoot(await context.newPage(), o);
     await context.close();
     return errors ? 1 : 0;
@@ -204,6 +217,6 @@ async function main(argv) {
   }
 }
 
-module.exports = { args, file, shoot };
+module.exports = { args, contextOptions, file, shoot };
 
 if (require.main === module) main(process.argv.slice(2)).then(code => process.exit(code), e => { console.error(e); process.exit(2); });

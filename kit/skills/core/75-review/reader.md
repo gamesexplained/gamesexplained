@@ -24,8 +24,11 @@ where. Change nothing.
 
 Open the built pages. Read each authored tab from its beginning as
 someone who has never played the game. Use every control from its
-initial state, at a desktop width and at a phone's. Bring a section into
-view before judging its canvas or animation.
+initial state, at a desktop width and on a phone with touch on
+(`node kit/scripts/shoot.js <page url> <prefix> --phone`, or a named
+phone from Playwright's `devices`): a narrow desktop window is not a
+phone, because some controls appear only on a touch screen. Bring a
+section into view before judging its canvas or animation.
 
 For each section, answer from the page itself:
 
@@ -62,11 +65,12 @@ become; borrow the treatment, not the page's structure.
 | `facts.md` calls a block of shapes, rooms or tunes "retained" or unreferenced. | The content itself, drawn or played from its bytes, beside the search that found nothing uses it. | `games/c64/hammerfist/discoveries.html` |
 | `features.md` traces a region drawn another way, or a switch that can lock the game; Discoveries has neither. | A section for each: what the player sees, then the rule behind it. | `games/c64/fantasy-world-dizzy/discoveries.html` |
 | A finding ends with what a test did or did not establish. | The finding as fact. | `games/c64/count-duckula/discoveries.html` |
-| Two sliders report a decision as numbers. | The figures on a piece of the map, a step, and the decision the code makes. | `games/spectrum/ant-attack/index.html` |
+| A widget about how something moves or behaves shows a slider and numbers, or plain rectangles where the game's figures belong. | The game's own figures, recognisable and alive, often in a new setting where the reader plays with the mechanic: a close-up, the figure lifted out of the game, or a view the game never gives, with any numbers beside it. | `games/c64/stunt-car-racer/opponents.html`, `games/c64/wizball/graphics.html`, `games/spectrum/manic-miner/how-it-works.html` |
+| Two sliders report a decision as numbers. | The figures on a piece of the map, a step, and the decision the code makes. | `games/spectrum/ant-attack/how-it-works.html` |
 | A sound picker lists numbered effects. | Each effect named by what sets it off, beside that event, message or picture. | `games/c64/impossamole/index.html` |
-| A table names the monsters, spells or items in words. | The game's own picture in each row. | `games/spectrum/lords-of-chaos/index.html` |
+| A table names the monsters, spells or items in words. | The game's own picture in each row. | `games/spectrum/lords-of-chaos/how-it-works.html` |
 | Each animation hides behind a selector. | Related figures moving together, each with its part in play. | `games/c64/count-duckula/graphics.html` |
-| A switch changes an internal state and the picture stays the same. | A scene on which the switch's effect shows. | `games/spectrum/ant-attack/index.html` |
+| A switch changes an internal state and the picture stays the same. | A scene on which the switch's effect shows. | `games/spectrum/ant-attack/how-it-works.html` |
 
 ## Report
 

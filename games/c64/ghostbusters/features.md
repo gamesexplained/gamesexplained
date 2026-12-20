@@ -70,7 +70,7 @@ transcription; `work/research.md` has the notes, source by source.
 | Arrival at a building: street scene | live | `reference/building.png` |
 | Busting: first man drops the trap, second walks right, beams on, men move inward, streams must not cross, trap sprung (manual) | live | states `$8279`-`$8896`; with the streams on, the stick only closes the gap between the men |
 | "He slimed me!" on a miss; the man is out of action | live | `st1D_slimer_escapes` `$8704`: a man lost, PK +300, speech phrase 2 (agent 5's run) |
-| Crossed streams: "YOU CROSSED THE STREAMS... FORTUNATELY YOUR BACKPACKS SHORTED OUT IN TIME. GO BACK TO GHQ." | live | text at `$3B80`; backpacks to 0, two men lost (3 to 1 in the simulator), the Slimer escapes |
+| Crossed streams: "YOU CROSSED THE STREAMS!!! FORTUNATELY YOUR BACKPACKS SHORTED OUT IN TIME. GO BACK TO GHQ." | live | text at `$3B80`; backpacks to 0, two men lost (3 to 1 in the simulator), the Slimer escapes |
 | A Slimer caught pays $300 to $1,000 (FAQ), or according to response time (Apple II guide) | live | table `$A1E4` by the haunted building's timer: $1,000 at first, $100 less every 10.2 s, $300 at the end; $300 if the building is no longer marked (`t8-reward.js`) |
 | No empty traps, no men, discharged backpacks: "GO BACK TO GHQ" | live | text at `$3A04`-`$3AAE`; `map_fire_select` `$7E55` refuses with messages 0, 1, 3 (`t9-misc.js`) |
 | GHQ empties traps and revives men (Wikipedia) | live | `$88B6`; 3 men, backpack power 99, traps emptied |
