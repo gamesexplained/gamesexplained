@@ -55,7 +55,11 @@ KERNAL is banked in. A test leaves the taking to it, with `onInterrupt`
 and `onReturn` to watch and a hook at the KERNAL's exit that ends with
 `leave()` where the game needs one: a `tick` or `take` of the test's own
 runs each handler whole, and the collisions a handler latches after its
-`cli` are lost. `kit/c64/lockstep.js` runs a port beside it.
+`cli` are lost. A test that makes the game run one of its routines
+calls `callAtPass(addr, regs)`, which puts the registers back as the
+pass left them: a main loop that keeps a value in a register reads
+another after a bare `cpu.call`, and the test then shows what the game
+never does. `kit/c64/lockstep.js` runs a port beside it.
 
 A page runs the same machine as `lib/c64-machine.js` (`C64Machine`,
 loaded after `lib/cpu6502.js`, `lib/sid.js` and `lib/c64.js`) to show

@@ -165,7 +165,10 @@ class Profiler {
   }
 
   take() {
-    // cycles since the last instruction (an interrupt just taken, a hold) are counted at the next
+    // cycles since the last instruction go with the next (a hold before it), unless that one was an
+    // interrupt's: then they are its way out (the KERNAL's exit, a hook standing in for it), which
+    // the lockstep counts in the stretch the interrupt returned in, and are counted now
+    if (this.wasIrq) { const now = this.clock(this.cpu); this.irq += now - this.last; this.last = now; }
     const self = Object.assign({}, this.self), entries = Object.assign({}, this.entries);
     const total = Object.values(self).reduce((s, v) => s + v, 0) + this.irq + this.left;
     const out = { self, entries, irq: this.irq, left: this.left, total };

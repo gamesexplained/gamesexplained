@@ -14,8 +14,9 @@
 //   the raster's reads after the timer's changed it (irqBytes, in a handler); a byte the
 //   raster's saves and puts back while the timer's changes it between; and a colour the timer's
 //   writes with its top four bits set, which colour RAM does not keep.
-// - A raster's handler that, every eighth time, resets the stack and jumps to a restart in the main
-//   program, never returning: the port's handler tells its program, which follows.
+// - A raster's handler that, every eighth time, resets the stack (to $FF, or to $00) and jumps to a
+//   restart in the main program, never returning: the port's handler tells its program, which
+//   follows.
 // Exits 1 on any failure. node kit/c64/test_lockstep_nest.js
 const { Machine } = require('./machine.js');
 const { Lockstep, describe } = require('./lockstep.js');
@@ -79,7 +80,8 @@ const CODE = {
 // The restart: the raster's handler goes on at $1070 instead of its end, and there, every eighth
 // time, resets the stack and jumps to $1080, which counts the restarts, clears the sum and goes on
 // with the loop. The work the interrupt cut short has all been done in the port, as a restart that
-// clears what it was doing makes good.
+// clears what it was doing makes good. The stack is set to $FF, or with down to $00, where the next
+// push wraps to $01FF (#1156).
 const RESTART = {
   0x112D: [0x4C, 0x70, 0x10],          // jmp $1070
   0x1070: [0xAD, 0x41, 0x20, 0x29, 0x07, 0xD0, 0x06,   // lda $2041 : and #$07 : bne +6
@@ -87,10 +89,11 @@ const RESTART = {
     0x4C, 0x3D, 0x11],                 // jmp done
   0x1080: [0xEE, 0x50, 0x20, 0xA9, 0x00, 0x8D, 0x10, 0x20, 0x58, 0x4C, 0x40, 0x10],   // inc $2050 : lda #0 : sta $2010 : cli : jmp main
 };
-function program(restart) {
+function program(restart, down) {
   const ram = new Uint8Array(65536);
   for (const [a, b] of Object.entries(CODE)) ram.set(b, +a);
   if (restart) for (const [a, b] of Object.entries(RESTART)) ram.set(b, +a);
+  if (down) ram[0x1078] = 0x00;                            // ldx #$00
   return ram;
 }
 
@@ -134,8 +137,8 @@ function port(fault, listed) {
 }
 
 // The game from its start, run on for a few passes; a lockstep beside it from there.
-function machine(nest, restart) {
-  const m = new Machine({ ram: program(restart), pc: 0x1000, passAt: 0x1040, cia: true, legacyInterrupts: !nest });
+function machine(nest, restart, down) {
+  const m = new Machine({ ram: program(restart, down), pc: 0x1000, passAt: 0x1040, cia: true, legacyInterrupts: !nest });
   m.runUntilPass(q => q.passes >= 3);
   return m;
 }
@@ -205,9 +208,9 @@ for (const nest of [true, false]) {
 }
 
 // 7. The restart: the port's handler sets P.taken, its program throws out of the loop at its next
-// checkpoint and names $1080, where the game is waiting.
-{
-  const P = port(), M = P.M, TAKEN = {};
+// checkpoint and names $1080, where the game is waiting. With the stack set to $FF, then to $00.
+for (const down of [false, true]) {
+  const P = port(), M = P.M, TAKEN = {}, sp = down ? ' (the stack set to $00)' : '';
   P.restarts = true;
   const cp = function* (a) { yield { cp: a }; if (P.taken) { P.taken = false; throw TAKEN; } };
   P.main_loop = function* () {
@@ -222,14 +225,15 @@ for (const nest of [true, false]) {
       yield { cp: 0x1080 }; M[0x2050] = (M[0x2050] + 1) & 255; M[0x2010] = 0;
     }
   };
-  const m = machine(true, true);
+  const m = machine(true, true, down);
   const ls = new Lockstep({ machine: m, port: P, program: p => p.main_loop(), checkpoints: [0x1040, 0x1043, 0x1046, 0x1080], irqs: { 0x1100: 'irq' }, ignore: [0x2011, 0x2044] });
   const r = ls.run({ passes: passes() });
-  check('a handler that restarts the main program: ' + r.passes + ' passes identical, ' + m.ram[0x2050] + ' restarts', r.ok && r.passes === passes() && m.ram[0x2050] > 0, true);
+  check('a handler that restarts the main program' + sp + ': ' + r.passes + ' passes identical, ' + m.ram[0x2050] + ' restarts', r.ok && r.passes === passes() && m.ram[0x2050] > 0, true);
   if (!r.ok) console.log(describe(r).split('\n').slice(0, 4).join('\n'));
+  check('and no interrupt is left under way' + sp, m.depth, 0);
   const Q = port(); Q.restarts = true;
-  const r2 = new Lockstep({ machine: machine(true, true), port: Q, program: p => p.main_loop(false), checkpoints: [0x1040, 0x1043, 0x1046, 0x1080], irqs: { 0x1100: 'irq' }, ignore: [0x2011, 0x2044] }).run({ passes: passes() });
-  check('a port that does not follow it is out of step', !r2.ok && !!r2.diverged, true);
+  const r2 = new Lockstep({ machine: machine(true, true, down), port: Q, program: p => p.main_loop(false), checkpoints: [0x1040, 0x1043, 0x1046, 0x1080], irqs: { 0x1100: 'irq' }, ignore: [0x2011, 0x2044] }).run({ passes: passes() });
+  check('a port that does not follow it is out of step' + sp, !r2.ok && !!r2.diverged, true);
 }
 
 // 8. With the video chip compared too, every case below came up, and every pass is identical: the
