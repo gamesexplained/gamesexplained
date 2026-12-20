@@ -5,7 +5,7 @@
 // Start again; and on Discoveries, the men side by side facing the same way, until a step to the right
 // turns the left man round and the streams cross. Wide and narrow, with no errors.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pictures } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -26,21 +26,15 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         }
         assert.fail(`${what}, at width ${width}`);
       };
-      const pixels = () => cv.evaluate(c => Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data));
-      // how many pixels differ between two looks, over the whole picture or over the panel's
-      // message row (screen row 22, lines 212-219 of the 384 x 272 picture)
-      const differ = (a, b, y0 = 0, y1 = 272) => {
-        let n = 0;
-        for (let i = y0 * 384 * 4; i < y1 * 384 * 4; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
-        return n;
-      };
+      const PANEL = [212, 220];   // the panel's message row: screen row 22, lines 212-219 of the 384 x 272 picture
       await until(async () => /facing each other: safe/.test(await kv()), 20000, 'the widget starts with the men facing each other');
-      const a = await pixels();
-      await page.waitForTimeout(300);
-      const b = await pixels();
-      const moved = differ(a, b);
-      assert(moved > 50, `the streams and the Slimer move (${moved} pixels changed), at width ${width}`);
-      assert.strictEqual(differ(a, b, 212, 220), 0, `the panel stands still before the crossing, at width ${width}`);
+      // Every pass draws a different picture (test_streams.js), so the pictures it shows in a second
+      // count the passes it ran: about 50. Two looks would not do: the Slimer goes back along its own
+      // path, so two looks a second apart can show the same picture while everything moves.
+      let shown = 0;
+      for (let i = 0; i < 10 && shown < 10; i++) { await cv.scrollIntoViewIfNeeded(); shown = await pictures(cv, 1000); }
+      assert(shown >= 10, `the streams and the Slimer move (${shown} different pictures in a second, the last of 10 tries), at width ${width}`);
+      assert.strictEqual(await pictures(cv, 500, PANEL), 1, `the panel stands still before the crossing, at width ${width}`);
 
       // man 1 stands with his centre at about (157, 185) of the 384 x 272 picture; drag him right
       await cv.scrollIntoViewIfNeeded();
@@ -51,8 +45,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       await page.mouse.up();
       await until(async () => /the streams cross/.test(await kv()), 5000, 'the streams cross when he stops');
       await until(async () => /slimed/.test(await kv()), 5000, 'both men are slimed');
-      let last = await pixels();
-      await until(async () => { const now = await pixels(), n = differ(last, now, 212, 220); last = now; return n > 20; }, 8000, 'the message scrolls along the panel');
+      await until(async () => await pictures(cv, 500, PANEL) > 1, 8000, 'the message scrolls along the panel');
 
       await page.click('#st-again');
       await until(async () => /facing each other: safe/.test(await kv()), 3000, 'Start again puts the men back');

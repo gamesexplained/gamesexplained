@@ -3,15 +3,15 @@ const assert=require('assert');
 const slider=(page,sel,v)=>page.locator(sel).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},String(v));
 const pixels=(page,sel)=>page.locator(sel).evaluate(c=>c.toDataURL());
 // A picture that swaps between two states looks the same after any even number of swaps, so sample it inside the page for a while and count the different pictures seen.
-const looks=(loc,ms=1200)=>loc.evaluate((c,ms)=>new Promise(done=>{const x=c.getContext('2d'),seen=new Set(),t0=performance.now();(function look(){const d=x.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=4)s=(s*31+d[i]+d[i+1]*7+d[i+2]*13)>>>0;seen.add(s);if(performance.now()-t0<ms)setTimeout(look,40);else done(seen.size);})();}),ms);
+const{pictures}=require('../../../kit/scripts/play_browser.js');const looks=(loc,ms=1200)=>pictures(loc,ms);
 async function check(browser,base){const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 const url=base+'/spectrum/ant-attack/';await page.goto(url+'how-it-works.html');
 // The city map.
 await page.waitForFunction(()=>document.querySelector('#round').options.length===10);assert.equal(await page.locator('#variant option').count(),1);let before=await pixels(page,'#city');await page.click('#rotate');assert.notEqual(await pixels(page,'#city'),before);await page.selectOption('#round','9');assert.equal(await page.locator('#variant option').count(),4);await page.selectOption('#variant','3');await page.check('#plan');await slider(page,'#cut',3);await page.locator('#city').click({position:{x:320,y:220}});assert((await page.locator('#cell-info').textContent()).includes('Column'));
 // Every message button plays and turns into Stop.
 const sounds=page.locator('[data-sound]:not(#tl-snd)');assert.equal(await sounds.count(),17);await sounds.nth(1).click();await page.waitForTimeout(100);assert.equal(await sounds.nth(1).textContent(),'Stop');assert.equal(await sounds.nth(1).getAttribute('aria-pressed'),'true');await sounds.nth(1).click();assert.notEqual(await sounds.nth(1).textContent(),'Stop');
-// The tape load's Sound switch is the tape player's own: it turns its sound off and on, and plays no message.
-await page.click('#tl-snd');assert.equal(await page.locator('#tl-snd').getAttribute('aria-pressed'),'false');await page.click('#tl-snd');assert.equal(await page.locator('#tl-snd').getAttribute('aria-pressed'),'true');assert.equal(await sounds.filter({hasText:'Stop'}).count(),0);
+// The tape load's Sound switch is the tape player's own: it starts off, turns its sound on and off, and plays no message.
+assert.equal(await page.locator('#tl-snd').getAttribute('aria-pressed'),'false');await page.click('#tl-snd');assert.equal(await page.locator('#tl-snd').getAttribute('aria-pressed'),'true');await page.click('#tl-snd');assert.equal(await page.locator('#tl-snd').getAttribute('aria-pressed'),'false');assert.equal(await sounds.filter({hasText:'Stop'}).count(),0);
 // Hunting for the other person: walking moves you and colours SCAN; walking far enough finds them.
 await page.locator('#hunt').scrollIntoViewIfNeeded();before=await pixels(page,'#hunt');await page.click('[data-move="1,0"]');assert.notEqual(await pixels(page,'#hunt'),before);assert(/squares away|Found them/.test(await page.locator('#hunt-info').textContent()));
 await page.click('#hide-again');assert((await page.locator('#hunt-info').textContent()).includes('Somewhere'));

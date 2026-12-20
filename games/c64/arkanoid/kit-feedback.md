@@ -87,3 +87,18 @@ zip (57 of 57 checks); it needed six runtime libraries from the list in
 22.22.0; Python 3.11.15. The container restarted twice during the run and
 both tools had to be started again and the disassembler rebuilt from the
 annotation logs with `r2000.py --replay`, which restored it exactly.
+
+## The Overview pass (21 December 2026)
+
+`kit/skills/core/70-minisite/overview.md` changed what this pass did: its
+order of sources sent it to the scans, and "Read every score ... off the
+scanned page" caught two scores on the old page that the scans did not confirm.
+
+Where the kit fell short: a cloud session's page fetcher returned nothing
+for the review sites (everygamegoing.com) and for archive.org's text
+files, while the shell could download the scans from archive.org
+directly. `pdftotext` then found the right pages, and `pdftoppm` rendered
+them to read. A line in `overview.md` saying that the shell may reach
+archive.org when the fetcher fails, with those two commands, would have
+saved the first half hour. This needs no maintainer's decision, but it
+is left for a kit pull request of its own.

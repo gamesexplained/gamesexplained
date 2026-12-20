@@ -51,6 +51,16 @@
 //     a check runs, and Chromium logs each as "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
 //     or as a CORS refusal, which says nothing about the page, so those are left out (#1021).
 //     Assert it is empty at the end.
+//
+//   const n = await pictures(page.locator('#scene'), 1000);   // or pictures(locator, ms, [y0, y1])
+//     how many different pictures a canvas shows over ms milliseconds, looked at inside the page
+//     every 20 ms; with [y0, y1], only its pixel rows y0 to y1 - 1. 1 means it stood still. To
+//     check that a picture moves, count its pictures rather than compare two looks: a figure that
+//     goes back the way it came, or a picture that swaps between two states, shows a picture it
+//     showed before, so two looks can match while it moves (two looks at Ghostbusters' streams a
+//     second apart differed in 43 pixels, the Slimer coming back down past where it had gone up).
+//     It looks on the page's own timers, so on a page whose clock pageClock holds it never ends:
+//     count pictures on a page that has no pageClock.
 const fs = require('fs'), http = require('http'), path = require('path');
 const { playwright, launchOptions, NO_CLIENT, NO_BROWSER } = require('./chromium.js');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -164,5 +174,22 @@ function watchErrors(page, base, errors = []) {
   return errors;
 }
 
+// The look pictures() runs inside the page, on the canvas: it is sent to the page as its text, so
+// it uses nothing from this file
+function look(c, { ms, rows }) {
+  const x = c.getContext('2d'), y0 = rows ? rows[0] : 0, h = rows ? rows[1] - rows[0] : c.height;
+  const seen = new Set(), t0 = performance.now();
+  return new Promise(done => {
+    (function again() {
+      const d = x.getImageData(0, y0, c.width, h).data;
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s = (s * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) >>> 0;
+      seen.add(s);
+      if (performance.now() - t0 < ms) setTimeout(again, 20); else done(seen.size);
+    })();
+  });
+}
+function pictures(locator, ms = 1000, rows = null) { return locator.evaluate(look, { ms, rows }); }
+
 // prepare is start()'s, exported for kit/scripts/test_page_clock.js
-module.exports = { start, watchErrors, elsewhere, pageClock, prepare };
+module.exports = { start, watchErrors, elsewhere, pictures, pageClock, prepare };

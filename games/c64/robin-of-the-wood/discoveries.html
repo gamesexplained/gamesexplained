@@ -98,7 +98,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       <button type="button" data-flowers="4" disabled>4</button>
       <button type="button" data-flowers="5" disabled>5</button>
       <button type="button" data-flowers="6" disabled>6</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <p class="rw-read" id="rw-witch-say">Loading the game</p>
     <p class="cap">The game's own code, run on the bytes the Source tab shows. Robin carries the flowers, one bag of gold, the sword and 20 points of energy, and walks onto one of the six screens where the Witch can be waiting. From there on everything is the game's: her rising, what she takes, the wipe and where he lands. Where the game picks a screen at random, this page's copy of the game always picks the same one.</p>
@@ -121,7 +121,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     </div>
     <div class="rw-bar">
       <button type="button" id="rw-king-go" disabled>▶ Walk onto his screen with the sword drawn</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <p class="rw-read" id="rw-king-say">Loading the game</p>
     <p class="cap">The game's own code. Robin walks onto the screen with the sword in his hand and the fire button held down the whole time.</p>
@@ -141,7 +141,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     </div>
     <div class="rw-bar">
       <button type="button" id="rw-sword-go" disabled>▶ Send a soldier at each</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <p class="rw-read" id="rw-sword-say">Loading the game</p>
     <p class="cap">The game's own code, run twice side by side: on the left Robin holds the staff, on the right the sword. Both face left on the path with the fire button held, and the same soldier walks in from the left edge. Everything after that is the game's.</p>
@@ -171,7 +171,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <canvas id="rw-bishop-cv" class="rw-canvas" width="320" height="200" aria-label="The Bishop and his guard walking into Robin's sword: the guard falls, the Bishop walks on, run by the game's own code"></canvas>
     <div class="rw-bar">
       <button type="button" id="rw-bishop-go" disabled>▶ Wait for the Bishop with the sword</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <p class="rw-read" id="rw-bishop-say">Loading the game</p>
     <p class="cap">The game's own code. Robin stands with the sword and the fire button held on the screen the pair are about to walk into, and they come to him. The two bags appear in the strip at the bottom of the screen, with the other things he carries.</p>
@@ -187,7 +187,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <canvas id="rw-hermit-cv" class="rw-canvas" width="320" height="200" aria-label="Robin walking up to the Hermit's hut carrying the sword and the bow, and his energy filling, run by the game's own code"></canvas>
     <div class="rw-bar">
       <button type="button" id="rw-hermit-go" disabled>▶ Walk up to the hut with the sword and the bow</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <p class="rw-read" id="rw-hermit-say">Loading the game</p>
     <p class="cap">The game's own code. Robin starts below the hut with the sword, the bow and ten points of energy, the Hermit is brought home to the hut's screen, and the joystick is held up. The row of hearts in the strip at the bottom is Robin's energy.</p>
@@ -242,6 +242,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // the game's tunes play on voices 1 and 2 and its sound effects on voice 3; the widgets play
+  // the effects alone, and the tunes are on How it works' Music section
+  const MUSIC = [0, 1];
   const SAYS = ['rw-witch-say', 'rw-king-say', 'rw-sword-say', 'rw-crash-say', 'rw-bishop-say', 'rw-hermit-say', 'rw-rooms-say'];
   const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
   if (!ready) {
@@ -306,7 +309,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     whenSeen(box, () => game().then((g) => {
       S = g.S;
       RW.cells(pic.getContext('2d'), g.L.ram.subarray(0x7847, 0x7847 + 96), 3, 4, [0xAE, 7], 0, 0, 6);
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       for (const b of buttons) { b.disabled = false; b.addEventListener('click', () => { press(buttons, b); run(+b.dataset.flowers); }); }
       const m = restore(S); RW.scene.witch(m, 5); v.show(m, { onFrame: (m, k) => k > 1 });
       say.textContent = 'Choose how many flowers Robin brings her.';
@@ -349,7 +352,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       paintKing(0);
       let i = 0;
       setInterval(() => { if (!document.hidden) { i = (i + 1) % 8; paintKing(Math.min(i, 4)); } }, 260);
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       go.disabled = false; go.addEventListener('click', run);
       const m = restore(S); RW.scene.king(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
       say.textContent = 'His screen is at map row ' + m.ram[0xFD20] + ', column ' + m.ram[0xFD21] + ' in this game.';
@@ -378,7 +381,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      vs = cvs.map((cv, w) => C64Screen.attach(cv, { crop: [32, 75, 320, 80], sound: w ? box.querySelector('[data-sound]') : null }));
+      vs = cvs.map((cv, w) => C64Screen.attach(cv, { crop: [32, 75, 320, 80], sound: w ? box.querySelector('[data-sound]') : null, mute: MUSIC }));
       go.disabled = false; go.addEventListener('click', () => run(true));
       run(false);
     }).catch(fail(say)));
@@ -450,7 +453,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       go.disabled = false; go.addEventListener('click', run);
       const m = restore(S); RW.scene.bishop(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
       say.textContent = 'Robin waits with the sword drawn.';
@@ -476,7 +479,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       go.disabled = false; go.addEventListener('click', run);
       const m = restore(S); RW.scene.hermit(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
       say.textContent = 'Robin stands below the hut with ten points of energy left.';

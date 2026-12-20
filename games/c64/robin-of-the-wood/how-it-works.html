@@ -113,7 +113,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <div class="rw-bar" style="margin-top:8px">
       <button type="button" id="rw-swing-soldier" disabled>⚔ Send a soldier at him</button>
       <button type="button" id="rw-swing-box" aria-pressed="true" disabled>Mark the painted block</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <div class="rw-stage">
       <canvas id="rw-swing-cv" class="rw-canvas" width="320" height="80" aria-label="Robin swinging, run by the game's own code; a box marks the block of the picture each swing paints"></canvas>
@@ -136,7 +136,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       <button type="button" data-hurt="soldier" disabled>A soldier's bolt</button>
       <button type="button" data-hurt="hog" disabled>A hedgehog</button>
       <button type="button" data-hurt="last" disabled>His last eight points</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <canvas id="rw-hurt-cv" class="rw-canvas" width="320" height="200" aria-label="Robin hurt by a soldier's bolt or a hedgehog, run by the game's own code"></canvas>
     <p class="rw-read" id="rw-hurt-say">Loading the game</p>
@@ -158,7 +158,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       <button type="button" data-buy="sword" disabled>The sword</button>
       <button type="button" data-buy="bow" disabled>The bow</button>
       <button type="button" data-buy="charmed" disabled>A charmed arrow</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <canvas id="rw-shop-cv" class="rw-canvas" width="320" height="200" aria-label="Robin walking up to the Ent with three bags of gold, run by the game's own code"></canvas>
     <p class="rw-read" id="rw-shop-say">Loading the game</p>
@@ -175,7 +175,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <div class="plate" id="rw-win">
     <div class="rw-bar">
       <button type="button" id="rw-win-go" disabled>▶ Carry three charmed arrows into the room</button>
-      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
     </div>
     <canvas id="rw-win-cv" class="rw-canvas" width="320" height="200" aria-label="The winning room and the screen that follows it, run by the game's own code"></canvas>
     <p class="rw-read" id="rw-win-say">Loading the game</p>
@@ -269,6 +269,9 @@ function createDriver(D, C64Cpu) {
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // the game's tunes play on voices 1 and 2 and its sound effects on voice 3; the widgets play
+  // the effects alone, and the tunes are on How it works' Music section
+  const MUSIC = [0, 1];
   const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
   if (!ready) {
     for (const id of ['rw-wood-say', 'rw-swing-say', 'rw-hurt-say', 'rw-shop-say', 'rw-win-say'])
@@ -373,7 +376,7 @@ function createDriver(D, C64Cpu) {
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      v = C64Screen.attach(cv, { crop: CROP, sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: CROP, sound: box.querySelector('[data-sound]'), mute: MUSIC });
       for (const b of weapons) b.addEventListener('click', () => { o.weapon = +b.dataset.weapon; o.soldier = false; press(weapons, b); run(); });
       for (const b of faces) b.addEventListener('click', () => { o.face = +b.dataset.face; o.soldier = false; press(faces, b); run(); });
       for (const b of heights) b.addEventListener('click', () => { o.y = +b.dataset.y; o.soldier = false; press(heights, b); run(); });
@@ -408,7 +411,7 @@ function createDriver(D, C64Cpu) {
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       for (const b of buttons) { b.disabled = false; b.addEventListener('click', () => { press(buttons, b); run(b.dataset.hurt); }); }
       const m = restore(S); RW.scene.hurt(m, 'soldier'); v.show(m, { onFrame: (m, n) => n > 1 });
       say.textContent = 'Choose what comes at him.';
@@ -435,7 +438,7 @@ function createDriver(D, C64Cpu) {
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       for (const b of buttons) { b.disabled = false; b.addEventListener('click', () => { press(buttons, b); run(b.dataset.buy); }); }
       const m = restore(S); RW.scene.shop(m, 'sword'); m.joy = 0x1F; v.show(m, { onFrame: (m, n) => n > 1 });
       say.textContent = 'Choose what Robin has come to buy.';
@@ -467,7 +470,7 @@ function createDriver(D, C64Cpu) {
     }
     whenSeen(box, () => game().then((g) => {
       S = g.S;
-      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]'), mute: MUSIC });
       go.disabled = false; go.addEventListener('click', () => (ran ? room() : run()));
       room();
     }).catch(fail(say)));

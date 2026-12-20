@@ -5,18 +5,10 @@
 //   node games/spectrum/dun-darach/pages-browser.js   (after python3 kit/scripts/build.py)
 const assert = require('assert/strict'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
-const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser.js'));
+const { start, watchErrors, pictures } = require(path.join(ROOT, 'kit/scripts/play_browser.js'));
 
 // How many different pictures a canvas shows over ms milliseconds, sampled inside the page.
-const looks = (loc, ms = 900) => loc.evaluate((c, ms) => new Promise(done => {
-  const x = c.getContext('2d'), seen = new Set(), t0 = performance.now();
-  (function look() {
-    const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0;
-    for (let i = 0; i < d.length; i += 4) s = (s * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) >>> 0;
-    seen.add(s);
-    if (performance.now() - t0 < ms) setTimeout(look, 30); else done(seen.size);
-  })();
-}), ms);
+const looks = (loc, ms = 900) => pictures(loc, ms);
 // Whether a canvas has any pixel of the colour [r, g, b].
 const has = (loc, rgb) => loc.evaluate((c, rgb) => {
   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
