@@ -86,3 +86,25 @@ with the stick, the fire release, the keys and the idle counters, read
 from `read_stick` and the state handlers. Zzap!64's 1987 review says a
 score of zero kills Harry and restarts the mission; the Overview notes
 that the code has no such rule.
+
+**Overview brought up to the new Overview rules (kit 0.0.405).** The
+Overview now runs: the game, a table of what was said beside what the
+code does (four rows), the makers, and the reception with a table of
+marks. Every score and quotation was read off the scanned pages on the
+Internet Archive: Home Computing Weekly 90 (page 22), Commodore User 15
+(page 71) and Zzap!64 26 (page 35). Two figures the earlier page took
+from Lemon64, Computer and Video Games' 9 out of 10 and Your 64's 3 out
+of 5, were not found in the scans searched (C+VG 38 to 42, Your 64 4 to
+10) and are left off; Commodore User's "4 out of 5" was four separate
+marks with no overall, and is corrected. Facts that rested on Wikipedia
+alone (the 2600's chart place and sales, its price, the CES showing) are
+off the page. The old `#release` link redirects to `#people`.
+
+**The score widget shows the float.** Under the newer rule that a widget
+shows the thing it is about, How it works' score section swapped its
+distance slider for the first screen, rebuilt from the recorded frame:
+a click hits Harry there, and the page moves him back to the cross as
+`st_hit` does, with the score counting down in the game's own digits
+(`draw_score`). Reading `st_hit` for it showed that the float moves
+`harry_x` a step of two screen pixels a frame, which `facts.md` and the
+section's text now say.
