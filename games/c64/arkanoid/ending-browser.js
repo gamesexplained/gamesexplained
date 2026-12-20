@@ -15,7 +15,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
-      await page.goto(`${base}/c64/arkanoid/mechanics.html`, { waitUntil: 'load' });
+      await page.goto(`${base}/c64/arkanoid/how-it-works.html`, { waitUntil: 'load' });
       await page.locator('#ak-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#ak-end-stat').textContent();
       // the page's sections lay themselves out as they near the screen, which can move the canvas

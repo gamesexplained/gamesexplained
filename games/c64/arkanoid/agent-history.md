@@ -121,3 +121,9 @@ DIJ DIJ gave the people: Collier's room, Mark K. Jones's first project,
 and Collier's assembler. Galway's interviews gave the drums, which
 `drum_81` bears out: it writes a counter to the volume register with
 delays from a table, and plays no recording.
+
+## The How it works page renamed and six sentences reworded (21 December 2026)
+
+`mechanics.html` is now `how-it-works.html`, the name the kit's template uses. `game.json` sends the old address to the new one, keeping any `#section` on the end, and the old `mechanics.html#quirks` redirect now starts from `how-it-works.html#quirks`. Every link inside the game, `facts.md` and `ending-browser.js` follow the new name.
+
+Six sentences on the Discoveries, Graphics, Levels and Music tabs that `copy_lint.py` flagged for building a claim on "no" or "nothing" now state the same fact directly. None of the facts changed.
