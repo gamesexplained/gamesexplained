@@ -382,7 +382,12 @@ streams on and the men 12 or more apart the stick only closes the gap
 (`$85B9`-`$85D2`, `auto_joystick` `$B3AD`, *live*); men facing each other
 closer than `$2A` − |dy|/4 cross the streams (`$85D4`-`$8615`): a 64-frame
 freeze, backpacks 0, two men lost, message 8, the Slimer escapes (*live*:
-men 3 → 1). Power drops 1 (BCD) every 16 frames with the streams on
+men 3 → 1). The test runs only when the man on the left stands in firing
+frame `$16` (facing right) and the man on the right in `$17` (facing left),
+"left" being the man with the smaller X target: men facing the same way, or
+facing away from each other, are never tested at any distance, and nor is a
+man in a walking frame. Message 8's `(((` is drawn `!!!` (the `$28` glyph
+above). Power drops 1 (BCD) every 16 frames with the streams on
 (*live*: 85 → 28 in 900 frames); at 0 the trap springs. The trap catches
 the Slimer within x −8…+7, y −12…+3 of its light before the light timer
 `$7A` reaches `$9C` (`$86B3`-`$86F7`, `trap_hitbox` `$A9A0`); a miss slimes
@@ -635,6 +640,13 @@ scripts are in `work/verify/` unless another folder is named.
 ## Checks behind the pages
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
+
+### gameplay.html
+
+- The crossing-the-streams widget runs the game's own routines from `listing.json` on the kit's 6502 simulator: the cold start rebuilds the sprites and letters (identical to the bytes of the recorded frame), and each pass calls `animate_both_men` `$9B35`, `st1B_streams_on` `$859B`, then `st1D_slimer_escapes` `$8704` and `frame_ticker_scroll` `$71F6` once the streams cross.
+- `test_streams.js` stands the men at 30,876 places, facing each other, the same way and away (height difference 0-30, gap 0-60): the game's code crosses the streams in 7,089 of them, each exactly where the widget's readout says it will.
+- The same test walks a man into the other, which crosses only once he stops, and follows a crossing to its end: 64 frozen passes, both men at frame `$18`, the backpacks at 0, message 8 in the ticker and the Slimer gone.
+- `streams-browser.js` drags a man into the other on the built page, wide and narrow.
 
 ### discoveries.html
 
