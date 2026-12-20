@@ -1,4 +1,4 @@
-## next · 2026-12-17 · Rescue on Fractalus! (Commodore 64) · air with Claude
+## 0.0.402 · 2026-12-17 · Rescue on Fractalus! (Commodore 64) · air with Claude
 
 - When one routine builds a map and another reads it, check a claim
   about the map in the reader's arithmetic. Rescue on Fractalus digs its
