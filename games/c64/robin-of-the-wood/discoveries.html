@@ -73,7 +73,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <header class="hero">
   <p class="eyebrow">1985 · Odin Computer Graphics</p>
   <h1>Robin of the Wood</h1>
-  <p class="sub">What the code does that the instructions leave out: a witch who sets her price in flowers, a king who has Robin arrested, two screens that would stop the computer dead, a bishop no sword can touch, a hermit who doesn't mind weapons after all, and a trap for anyone who resets the machine.</p>
+  <p class="sub">What the code does that the instructions leave out: a witch who sets her price in flowers, a king who has Robin arrested, a sword no deadlier than a wooden staff, two screens that would stop the computer dead, a bishop no sword can touch, a hermit who doesn't mind weapons after all, and a trap for anyone who resets the machine.</p>
 </header>
 <main class="wrap">
 
@@ -110,7 +110,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section id="king">
   <p class="fig">02 · The King</p>
   <h2 class="t">A crowned figure on one of eight screens points at Robin, and two soldiers take him to the castle</h2>
-  <p class="lede">The instructions never mention him. On one screen of the wood, chosen by chance from eight, a figure in a purple robe and a gold crown is painted beside the path as Robin walks on. He raises his arm and points, Robin is held where he stands, and two soldiers walk in from both sides to take him away.</p>
+  <p class="lede">The instructions never mention him. On one screen of the wood, chosen by chance from eight, a figure in a purple robe and a gold crown is painted beside the path as Robin walks onto the screen. He raises his arm and points, Robin is held where he stands, and two soldiers walk in from both sides to take him away.</p>
   <div class="plate" id="rw-king">
     <div class="rw-witch">
       <canvas id="rw-king-cv" class="rw-canvas" width="320" height="200" aria-label="The crowned figure pointing at Robin and two soldiers closing in, run by the game's own code"></canvas>
@@ -130,8 +130,28 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <p>C64-Wiki calls the figure the King. The instructions' only royal is Prince John, in the last line of the Sheriff's proclamation: "Long live Prince John, Regent of all England".</p>
 </section>
 
+<section id="sword">
+  <p class="fig">03 · The sword</p>
+  <h2 class="t">The sword costs Robin three bags of gold and kills no better than the staff he starts with</h2>
+  <p class="lede">The Ent's first sale is the sword, for three bags of gold. In the code a swing of the sword and a swing of the plain wooden staff Robin carries from the start do the same harm, in the same place, at the same moment.</p>
+  <div class="plate" id="rw-sword">
+    <div class="rw-pair">
+      <div><canvas id="rw-sword-staff" class="rw-canvas" width="320" height="80" aria-label="Robin swinging the staff at a soldier, run by the game's own code"></canvas><p class="rw-read" id="rw-sword-say0">With the staff</p></div>
+      <div><canvas id="rw-sword-sword" class="rw-canvas" width="320" height="80" aria-label="Robin swinging the sword at a soldier, run by the game's own code"></canvas><p class="rw-read" id="rw-sword-say1">With the sword</p></div>
+    </div>
+    <div class="rw-bar">
+      <button type="button" id="rw-sword-go" disabled>▶ Send a soldier at each</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <p class="rw-read" id="rw-sword-say">Loading the game</p>
+    <p class="cap">The game's own code, run twice side by side: on the left Robin holds the staff, on the right the sword. Both face left on the path with the fire button held, and the same soldier walks in from the left edge. Everything after that is the game's.</p>
+  </div>
+  <p>A swing kills by painting a block of ten cells into the scenery beside Robin and marking them, and a soldier who steps on a marked cell falls (<a href="how-it-works.html#robin">How it works</a>). The three attacks are one routine with three endings, the same for their first 49 bytes. The staff's and the sword's endings differ only in which pictures they show and how many, and only the bow's goes on to loose an arrow. The staff's swing has four pictures and the sword's five, and the block each paints is the same size and in the same place.</p>
+  <p>What the sword does buy is the bow. The Ent sells the bow only to a Robin who already has the sword, and the bow's arrow is the one attack that reaches further than Robin's arm. And when Robin meets the Witch with no flowers to give her, she takes the sword, the bow and his arrows and leaves him the staff, so he is never unarmed.</p>
+</section>
+
 <section id="crash-cells">
-  <p class="fig">03 · Two missing screens</p>
+  <p class="fig">04 · Two missing screens</p>
   <h2 class="t">Bug: two screens of the map would stop the computer dead, and walls keep Robin out of both</h2>
   <p class="lede">Each screen of the wood is one byte in the map, naming the picture it is drawn from. Two bytes, at rows 5 and 6 of column 9, name a picture that doesn't exist. If Robin ever stepped onto either screen, the game would try to draw it and the computer would stop.</p>
   <div class="plate" id="rw-crash">
@@ -140,11 +160,11 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="cap">Map columns 8 to 10 and rows 4 to 7, each screen drawn by the game's own drawing routine. The two black screens are the ones whose byte is <code data-nolink>$FF</code>. Directly below them is the room where the game is won.</p>
   </div>
   <p>The byte is <code data-nolink>$FF</code>. Its top bit asks for a mirrored picture, and the rest asks for picture 127, though the game has only 41. The drawing routine doesn't check. It looks up picture 127 past the end of its table of 41, finds the address zero there, and starts reading the bottom of the computer's memory as a list of scenery. A few steps later it jumps into a table of addresses inside the routine that draws blocks, and the first byte there, <code data-nolink>$42</code>, is one of a dozen values the C64's processor cannot run: it stops, and only a reset starts it again. On the original tape, a reset sets off the trap described at the bottom of this page.</p>
-  <p>No player ever saw it, because the scenery round the two screens is a wall on every side. From the screen to their left, to their right, above them and below them, something solid stops Robin before he reaches the edge that would carry him across. Whether the walls were drawn to hide two holes in the map, or the holes are two screens that were never finished, the code can't say.</p>
+  <p>Robin can never walk onto either screen, because the scenery round the two of them is a wall on every side. From the screen to their left, to their right, above them and below them, something solid stops Robin before he reaches the edge that would carry him across.</p>
 </section>
 
 <section id="bishop">
-  <p class="fig">04 · The Bishop</p>
+  <p class="fig">05 · The Bishop</p>
   <h2 class="t">The Bishop walks through Robin's sword, and killing his guard leaves two bags of gold</h2>
   <p class="lede">The instructions' villain is "the evil Bishop of Peterborough", whose stolen tithes are the gold Robin pays the Ent with. In the wood he walks with a guard at his side. Robin can kill the guard. The Bishop himself is never tested against a blade or an arrow, so nothing Robin carries can touch him.</p>
   <div class="plate" id="rw-bishop">
@@ -156,11 +176,11 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="rw-read" id="rw-bishop-say">Loading the game</p>
     <p class="cap">The game's own code. Robin stands with the sword and the fire button held on the screen the pair are about to walk into, and they come to him. The two bags appear in the strip at the bottom of the screen, with the other things he carries.</p>
   </div>
-  <p>The pair are two figures that the game places together on a row of the map and walks side by side: the Bishop in red, in a tall pointed hat, and his guard in a helmet, drawn from the same pictures as the soldiers who shoot at Robin. The game tests the guard against Robin's sword and arrows. It never tests the Bishop. The guard's death is also the only one in the game that brings Robin anything: the first time his body is drawn, two bags of gold join what Robin carries, once for each time the pair is placed. Killing an ordinary soldier brings nothing.</p>
+  <p>The pair are two figures that the game places together on a row of the map and walks side by side: the Bishop in red, in a tall pointed hat, and his guard in a helmet, drawn from the same pictures as the soldiers who shoot at Robin. The game tests the guard against Robin's sword and arrows. It never tests the Bishop. The guard's death is also the only one in the game that brings Robin anything: the first time his body is drawn, two bags of gold join what Robin carries. And the guard comes back. Once he is dead, the next time the Bishop walks off the edge of a screen or reaches the end of his walk, the game puts the pair down again somewhere else in the wood, picked at random, with a new guard worth two more bags. Killing an ordinary soldier brings nothing.</p>
 </section>
 
 <section id="hermit">
-  <p class="fig">05 · The Hermit</p>
+  <p class="fig">06 · The Hermit</p>
   <h2 class="t">The Hermit heals Robin even when he brings his weapons to the door</h2>
   <p class="lede">"There dwells in the greenwood an ancient hermit, who though thou be near death can cure thee of all ills", the instructions say, "but be warned that this saintly man will allow no weapons near his home." The code that heals Robin never looks at what he carries.</p>
   <div class="plate" id="rw-hermit">
@@ -177,7 +197,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 </section>
 
 <section id="win">
-  <p class="fig">06 · The winning room</p>
+  <p class="fig">07 · The winning room</p>
   <h2 class="t">The room where the game is won is one of nine castle rooms drawn from the same picture</h2>
   <p class="lede">The game is won by carrying three charmed arrows into the room at map row 7, column 9. Its picture, a stone wall with a great arched door, is drawn on nine screens of the castle. Only a strip of stones and weeds across the foot of the door tells the one that counts from the other eight.</p>
   <div class="plate" id="rw-rooms">
@@ -185,11 +205,11 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="rw-read" id="rw-rooms-say">Loading the wood</p>
     <p class="cap">Every screen whose map byte names picture 33, each drawn by the game's own drawing routine, with the winning room outlined and the strip at its door marked. The game colours part of the castle blue, and three of these rooms are in that part.</p>
   </div>
-  <p>The strip is an ordinary piece of scenery, used on four other screens of the wood too, drawn from the winning room's own short list of extras. The test itself reads three things and nothing else: three charmed arrows, map row 7 and map column 9. Three arrows in any of the other eight rooms do nothing at all. The instructions send Robin to the Sheriff's archery tournament at Nottingham Castle, but they don't say which door it is behind.</p>
+  <p>The strip is an ordinary piece of scenery, used on four other screens of the wood too. Each screen in the top sixteen rows of the map adds a few pieces of scenery of its own over its picture, and on this screen the strip is one of them. The test itself reads three things and nothing else: three charmed arrows, map row 7 and map column 9. Three arrows in any of the other eight rooms do nothing at all. The instructions send Robin to the Sheriff's archery tournament at Nottingham Castle, but they don't say which door it is behind.</p>
 </section>
 
 <section id="reset-trap">
-  <p class="fig">07 · The reset trap</p>
+  <p class="fig">08 · The reset trap</p>
   <h2 class="t">The original tape wipes part of the game and hangs if the computer is reset</h2>
   <p class="lede">When a C64 is reset, it first looks for a cartridge, by checking for the letters CBM80 at address <code data-address>$8004</code>. The original tape puts those letters there, in the middle of the game, so a reset runs a routine of the game's own instead of starting BASIC.</p>
   <div class="plate">
@@ -222,7 +242,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const SAYS = ['rw-witch-say', 'rw-king-say', 'rw-crash-say', 'rw-bishop-say', 'rw-hermit-say', 'rw-rooms-say'];
+  const SAYS = ['rw-witch-say', 'rw-king-say', 'rw-sword-say', 'rw-crash-say', 'rw-bishop-say', 'rw-hermit-say', 'rw-rooms-say'];
   const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
   if (!ready) {
     for (const id of SAYS) $(id).textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.';
@@ -333,6 +353,34 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       go.disabled = false; go.addEventListener('click', run);
       const m = restore(S); RW.scene.king(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
       say.textContent = 'His screen is at map row ' + m.ram[0xFD20] + ', column ' + m.ram[0xFD21] + ' in this game.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 03 the sword ----------------------------------------------------------------------------
+  // the same swing scene twice, the staff ($A9 = 0) and the sword ($A9 = 1), one soldier each
+  (() => {
+    const box = $('rw-sword'), go = $('rw-sword-go'), say = $('rw-sword-say');
+    const cvs = [$('rw-sword-staff'), $('rw-sword-sword')], says = [$('rw-sword-say0'), $('rw-sword-say1')];
+    const NAMES = ['With the staff', 'With the sword'];
+    let S = null, vs = null;
+    function run(soldier) {
+      for (let w = 0; w < 2; w++) {
+        const m = restore(S);
+        RW.scene.swing(m, { weapon: w, face: 2, soldier });
+        let fell = -1;
+        vs[w].show(m, { onFrame(m, k) {
+          if (soldier && fell < 0 && m.ram[0x1D0E]) fell = k;
+          says[w].innerHTML = NAMES[w] + (soldier ? (fell >= 0 ? ': the soldier falls after <b>' + (fell / 50).toFixed(1) + '</b> seconds' : ': a soldier walks in') : '');
+          return soldier ? (fell >= 0 && k > fell + 200) || k > 600 : k > 240;
+        } });
+      }
+      say.textContent = soldier ? 'Two copies of the game, started together.' : 'Robin swings, and nothing is there to hit.';
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      vs = cvs.map((cv, w) => C64Screen.attach(cv, { crop: [32, 75, 320, 80], sound: w ? box.querySelector('[data-sound]') : null }));
+      go.disabled = false; go.addEventListener('click', () => run(true));
+      run(false);
     }).catch(fail(say)));
   })();
 

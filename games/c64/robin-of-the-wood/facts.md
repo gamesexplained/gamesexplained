@@ -2577,6 +2577,22 @@ text is a list of picture numbers.
   which bit is which: the order makes bit 0 the sword and bit 1 the bow,
   and the code agrees, bit 1 being the weapon that spends `$D7` and whose
   attack ends by launching the flying object.
+- **The staff and the sword kill alike.** `$AA` = 4 (no weapon) and
+  `$AA` = 8 (the sword) run steppers that share their first 49 bytes and
+  the same strike block, ten cells at the same place beside Robin, so the
+  only difference is the pictures shown. *Live* (`test_scenes.js`, check
+  3b): the swing scene run with `$A9` = 0 and with `$A9` = 1, a soldier
+  walking in from the left, fells him on the same frame both times. The
+  unarmed pictures (entries 4 to 7 of the table at `$83E5`) show a brown
+  staff, which Computer Gamer's review (February 1986, page 78) calls a
+  quarterstaff.
+- **A swing reaches a soldier only from the path's height.** The
+  soldiers' death test reads character row 12, and the strike block is
+  placed from Robin's y at `$76`, so a kill needs y from 56 to 95. *Live*:
+  with `RW.goto` putting Robin at y 46 (the bank above the path; y 42 to
+  46 settle at 46), the soldier walks under the blade unhurt and Robin's
+  energy stays 38, since neither the bolt test nor the hedgehog's reaches
+  him there.
 
 ## Data tables
 
@@ -2747,6 +2763,15 @@ in ordinary RAM.
   zero page and stops on the undefined opcode `$42` at `$958D`, which locks
   the processor until a reset. No walk reaches them: every neighbour's
   scenery closes the side that faces them (Maps, Discoveries "crash-cells").
+- **The four pictures the map never names.** Pictures 29, 30, 39 and 40
+  have complete lists, and `draw_screen` draws each when a map byte is
+  made to name it (`levels.html`, "Unused pictures"). 29 and 30 are the
+  castle's brown wall over a riverbank with a red door and blue windows,
+  39 the same wall with a green door in a grey arch; the brown wall the map
+  uses, pictures 25 to 28 on row 11, has no door. Picture 40 is four
+  pairs, blocks `$1C` to `$1F` at cells `$1B`, `$1C`, `$3B` and `$3C`:
+  the seller's four blocks, the ones `draw_mark_shop` draws from its
+  script at `$9386` onto the shop's screen.
 - **The winning room's picture is used nine times.** Picture 33 is the
   picture of nine castle screens, and the only scenery that sets row 7,
   column 9 apart from the other eight is its extra list's block `$50`, a

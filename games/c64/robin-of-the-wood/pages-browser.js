@@ -3,9 +3,11 @@
 //   node games/c64/robin-of-the-wood/pages-browser.js [<site>] [--chromium <path>]
 // Every widget runs the game's code through reference/robin-page.js; test_scenes.js checks the
 // same scenes in node. This check is that the pages load the machine, draw, and report what the
-// game did: a soldier's bolt costs 5, the Ent sells the sword, six flowers refill Robin's energy,
-// the King's soldiers take him to the blue rooms, the Hermit heals him, the map draws 318 screens,
-// and the Graphics tab's figures move. No tab may overflow a phone's width or log an error.
+// game did: a soldier's bolt costs 5, the Ent sells the sword, a swing from the bank passes over a
+// soldier, the staff and the sword fell one at the same moment, six flowers refill Robin's energy,
+// the King's soldiers take him to the blue rooms, the Hermit heals him, the map draws 318 screens
+// and the four pictures it never names, and the Graphics tab's figures move. No tab may overflow
+// a phone's width or log an error.
 const assert = require('assert/strict'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
 const { start, watchErrors } = require(path.join(ROOT, 'kit/scripts/play_browser.js'));
@@ -51,6 +53,10 @@ async function check(browser, base) {
   await page.locator('[data-buy="sword"]').click();
   await says('rw-shop-say', /the sword/, 'the Ent sells the sword');
   await drawn('rw-swing-cv');
+  await show('rw-swing-cv');
+  await page.locator('[data-y="46"]').click();
+  await page.locator('#rw-swing-soldier').click();
+  await says('rw-swing-say', /passes over/, 'up the bank the blade passes over the soldier', 60000);
 
   await page.goto(url('discoveries'));
   await show('rw-witch-cv');
@@ -63,6 +69,13 @@ async function check(browser, base) {
   await show('rw-hermit-cv');
   await page.locator('#rw-hermit-go').click();
   await says('rw-hermit-say', /38/, 'the Hermit heals Robin to 38', 60000);
+  await show('rw-sword-staff');
+  await page.waitForFunction(() => !document.getElementById('rw-sword-go').disabled, null, { timeout: 30000 });
+  await page.locator('#rw-sword-go').click();
+  await says('rw-sword-say0', /falls after/, 'the staff fells the soldier', 60000);
+  await says('rw-sword-say1', /falls after/, 'the sword fells the soldier', 60000);
+  const after = await page.evaluate(() => ['rw-sword-say0', 'rw-sword-say1'].map((id) => document.getElementById(id).textContent.match(/after ([\d.]+)/)[1]));
+  assert.equal(after[0], after[1], 'the staff and the sword fell the soldier at the same moment');
   await drawn('rw-crash-cv');
   await drawn('rw-rooms-cv');
 
@@ -70,12 +83,13 @@ async function check(browser, base) {
   await says('lv-map-say', /318 drawn/, 'the map draws 318 screens', 60000);
   await drawn('lv-map-cv');
   await drawn('lv-one');
+  await says('lv-unused-say', /4 of 4/, 'the four unused pictures are drawn');
 
   await page.goto(url('graphics'));
   await show('gx-cast');
   await page.waitForFunction(() => document.querySelectorAll('#gx-cast canvas').length > 6, null, { timeout: 30000 });
   await page.waitForTimeout(1500);
-  for (const id of ['gx-robin', 'gx-soldier', 'gx-bishop', 'gx-hermit']) {
+  for (const id of ['gx-robin', 'gx-soldier', 'gx-bishop', 'gx-hermit', 'gx-hog']) {
     await show(id);
     const ink = await page.locator('#' + id + ' canvas').first().evaluate((el) => {
       const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
@@ -97,7 +111,7 @@ async function check(browser, base) {
     }
   }
   assert.deepEqual(errors, [], 'browser errors');
-  console.log('OK — five tabs: the bolt, the shop, the Witch, the King, the Hermit, 318 screens of the map and the moving cast, run by the game\'s own code');
+  console.log('OK — five tabs: the bolt, the shop, the bank, the staff and the sword, the Witch, the King, the Hermit, 318 screens of the map, the unused pictures and the moving cast, run by the game\'s own code');
   await ctx.close();
 }
 

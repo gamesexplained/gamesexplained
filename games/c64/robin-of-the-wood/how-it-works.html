@@ -68,7 +68,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <header class="hero">
   <p class="eyebrow">1985 · Odin Computer Graphics</p>
   <h1>Robin of the Wood</h1>
-  <p class="sub">Robin walks a wood of 320 screens, and nearly everything in it is painted into one picture: the scenery, the soldiers' bolts, the hedgehogs, even the blade of his sword. What hurts him and what he can kill is decided by the colours of that picture, and every scene on this page is the game's own code running.</p>
+  <p class="sub">Robin walks a wood of 320 screens, and nearly everything in it is painted into one picture: the scenery, the soldiers' bolts, the hedgehogs, even the blade of his sword. A soldier's bolt and Robin's blade both work by leaving a mark in that picture for the other side's test to find, and every scene on this page is the game's own code running.</p>
 </header>
 <main class="wrap">
 
@@ -79,7 +79,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
   <div class="plate" id="rw-wood">
     <canvas id="rw-wood-cv" class="rw-canvas" width="640" height="256" aria-label="A screen of the wood, drawn by the game's own drawing routine"></canvas>
     <div class="rw-bar">
-      <span class="rw-k">Walk</span>
+      <span class="rw-k">Step through the map</span>
       <button type="button" data-step="up" aria-label="One screen up" disabled>↑</button>
       <button type="button" data-step="down" aria-label="One screen down" disabled>↓</button>
       <button type="button" data-step="left" aria-label="One screen left" disabled>←</button>
@@ -96,7 +96,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section id="robin">
   <p class="fig">02 · Robin</p>
   <h2 class="t">Robin is two sprites, and his sword is painted into the wood beside them</h2>
-  <p class="lede">Robin is two of the video chip's sprites, one above the other, 42 rows tall together. A swing reaches further than his sprites can show. Each step of it also paints a block two cells wide and five rows tall into the scenery beside him, and that block holds the arms and the blade that stick out past the sprites.</p>
+  <p class="lede">Robin is two of the video chip's sprites, one above the other, 42 pixels tall together. A swing reaches further than his sprites can show. Each step of it also paints a block into the scenery beside him, two character cells wide and five tall, and that block holds the arms and the blade that stick out past the sprites.</p>
   <div class="plate" id="rw-swing">
     <div class="rw-bar">
       <span class="rw-k">In his hand</span>
@@ -106,6 +106,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       <span class="rw-k" style="margin-left:8px">Facing</span>
       <button type="button" data-face="1" aria-pressed="true" disabled>Right</button>
       <button type="button" data-face="2" aria-pressed="false" disabled>Left</button>
+      <span class="rw-k" style="margin-left:8px">Standing</span>
+      <button type="button" data-y="66" aria-pressed="true" disabled>On the path</button>
+      <button type="button" data-y="46" aria-pressed="false" disabled>Up the bank</button>
     </div>
     <div class="rw-bar" style="margin-top:8px">
       <button type="button" id="rw-swing-soldier" disabled>⚔ Send a soldier at him</button>
@@ -119,9 +122,9 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="rw-read" id="rw-swing-say">Loading the game</p>
     <p class="cap">The game's own code, started from its title menu and run here on the bytes the Source tab shows. The page puts Robin on a clearing, hands him the weapon and holds the fire button down. Everything after that, the pictures, the painted block and the soldier's walk, is the game's.</p>
   </div>
-  <p>The painted block is also the only way a swing kills. While it is on the screen, the game gives its ten cells colour 5, green, and puts the value <code>$A9</code> in their screen-matrix bytes. On every pass of its play loop the game reads the matrix byte under each soldier on the path, and a soldier standing on <code>$A9</code> falls. Nothing else is checked. The game never asks the video chip whether two sprites touch, so a soldier can walk straight through Robin and neither of them notices.</p>
-  <p>The block is placed by Robin's height: five rows, starting one row below the one he stands on. The soldiers' test reads one row only, row 12, the row of the path. So a swing reaches a soldier only when Robin's y, kept at <code>$76</code>, is between 56 and 95. From higher up the bank, or lower down, the blade can pass right through a soldier's picture and miss him.</p>
-  <p>The bow works another way. After its four pictures an arrow leaves him: one grey line, the eight bytes at <code>arrow_picture_right</code>, painted into a cell of the picture and moved one cell a frame along the row three below his. It kills a soldier when it passes within one cell of him on rows 11 to 15. Each shot spends one of the ten arrows in the quiver, and when they are gone fire swings the sword instead.</p>
+  <p>The painted block is also the only way a swing kills, and the staff Robin starts with kills exactly as the sword does (<a href="discoveries.html#sword">Discoveries</a>). While the block is on the screen, the game gives its ten cells colour 5, green, and puts the value <code data-nolink>$A9</code> in their bytes of the screen matrix, the 1,000 bytes that hold two of the colours of each 8 by 8 cell. On every pass of its play loop the game reads the matrix byte under each soldier on the path, and a soldier standing on <code data-nolink>$A9</code> falls. Nothing else is checked. The game never asks the video chip whether two sprites touch, so a soldier can walk straight through Robin and neither of them notices.</p>
+  <p>Where the block lands depends on how high Robin stands, and the soldiers' test reads one character row only, row 12, the row of the path. So a swing reaches a soldier only when Robin's y, kept at <code>$76</code>, is between 56 and 95. Above the path is a strip of earth bank, and up there, at y 46, the blade passes over a soldier's head and he walks on unhurt. The bank is also out of reach of the soldiers' bolts and of the hedgehog (<a href="#damage">What hurts Robin</a>), so it is safe both ways: nothing can hurt Robin there, and he can hurt nothing.</p>
+  <p>The bow works another way. After its four pictures an arrow leaves him. The arrow is one grey line, the eight bytes at <code>arrow_picture_right</code>, painted into one cell of the picture three character rows below Robin's own, and it moves a cell a frame along that row. A soldier dies when the arrow passes within one cell of him on rows 11 to 15. Each shot spends one of the ten arrows in the quiver, and when they are gone, fire swings the sword instead.</p>
 </section>
 
 <section id="damage">
@@ -139,6 +142,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="rw-read" id="rw-hurt-say">Loading the game</p>
     <p class="cap">The game's own code again. The page puts a soldier, or the row's hedgehog, at the left of Robin's screen and leaves the stick alone. For the last button it also sets his energy to 8 first.</p>
   </div>
+  <p>The strip under the wood shows everything Robin has, and every scene on this page reports through it. The row of hearts is his energy. Below it, from the left, are the charmed arrows he holds, his head with the number of lives he has left, his quiver once he owns the bow, and the flowers and bags of gold he is carrying. The weapons he owns lie at the bottom right, the sword under the bow.</p>
   <p>A bolt is one byte of the picture, a white dash eight pixels long and one pixel tall, moved along the path a cell a frame. While it passes, the cell it is in is coloured 1, white. Every frame the game reads the colour of four cells at Robin's feet, and a cell coloured 1 costs him five points. The soldier himself never comes into it: the colour is the whole test. A soldier on Robin's screen fires on a throw of the dice. Each time the game draws him there is about one chance in sixteen that he looses a bolt, in the direction he is walking, if he has none in flight already.</p>
   <p>Every row of the map has one hedgehog. It only ever walks right, a pixel at a time, from one screen to the next and round the map again. When it comes within about 24 pixels of Robin and he is standing at the path's height, it takes a point on every pass of the play loop, which is many points a second. In the scene above one hedgehog walking under him takes 24 of his 38. It can't be killed, either: it is not one of the soldiers the game tests, and a swing passes over it. Players learned this the hard way. "Hedgehogs are far deadlier than the Sheriff's men", a Lemon64 reader remembered, "Those little spikes will drain your energy and kill you faster than any guard."</p>
   <p>When the energy runs out a life goes. Robin's two sprites are eaten away by random masks, the screen is wiped from the middle outwards, and the same screen is drawn again with him standing where he stood and his energy back at 38. A game starts with three lives, and a pickup in the wood can raise them as high as nine.</p>
@@ -158,7 +162,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     </div>
     <canvas id="rw-shop-cv" class="rw-canvas" width="320" height="200" aria-label="Robin walking up to the Ent with three bags of gold, run by the game's own code"></canvas>
     <p class="rw-read" id="rw-shop-say">Loading the game</p>
-    <p class="cap">The game's own code. The page puts Robin below the Ent with three bags and, for the bow and the arrow, the weapons he would have bought before, then holds the stick up. The bags at the bottom of the screen go and the weapon appears in the panel at the bottom right when the game sells it.</p>
+    <p class="cap">The game's own code. The page puts Robin below the Ent with three bags and, for the bow and the arrow, the weapons he would have bought before, then holds the stick up. When the game sells, the bags go from the strip of things Robin carries, at the bottom of the screen, and the sword or the bow appears at the bottom right; a charmed arrow joins the row of them at the bottom left.</p>
   </div>
   <p>The game checks the shop on every pass of its play loop. Robin has to be on the Ent's screen and up against the tree, with his y below 45 and his x inside a band 40 wide in front of the trunk, and three bags have to be among the eight things he carries. The order is fixed. The sword is sold only to a Robin with no weapon, the bow only to one who has the sword, and the charmed arrows only once he has both, up to three of them. The bow comes with ten arrows.</p>
   <p>The game's instructions say where the gold came from: tithes the Bishop of Peterborough stole from the church, which the Ent gives back to the poor. Bags lie about the wood, and killing the soldier who guards the Bishop drops two more (<a href="discoveries.html#bishop">Discoveries</a>).</p>
@@ -178,6 +182,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="cap">The game's own code. The page gives Robin three charmed arrows and puts him in the room; the rest is the game's. The panel's figures read 00 because he was carried there rather than walking.</p>
   </div>
   <p>The win screen is the game-over panel with its first line changed from GAME OVER to CONGRATULATIONS, followed by the same count of charmed arrows, the share of the wood he walked and an overall score. The room's picture is used for nine screens of the castle, and only this one counts (<a href="discoveries.html#win">Discoveries</a>).</p>
+  <p>The panel's two numbers count exploring and arrows, and nothing else. AREA COVERED is the share of the wood Robin has walked: the game keeps one mark for each pair of neighbouring screens, 160 in all, and shows the share in steps of five. OVERALL is a quarter of that, counted once more for each charmed arrow he holds. Soldiers killed, gold and lives left add nothing. Each field has room for two digits, so the whole wood walked shows 99 rather than 100, and so does a win with three arrows after walking all of it. The panel calls the arrows MAGIC ARROWS, where the instructions call them charmed.</p>
 </section>
 
 <section id="music">
@@ -297,7 +302,7 @@ function createDriver(D, C64Cpu) {
       const pic = s ? s.ram[0x89] : 0xFF;
       if (!s) {
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-        say.innerHTML = 'Map row <b>' + at.row + '</b>, column <b>' + at.col + '</b> · the byte here is <b>$FF</b>, a picture that does not exist. The game\'s drawing runs off into its own code and never comes back.';
+        say.innerHTML = 'Map row <b>' + at.row + '</b>, column <b>' + at.col + '</b> · the byte here is <b>$FF</b>, a picture that does not exist. Robin can never walk onto this screen, because walls keep him out on every side. Made to draw it, the game\'s drawing runs off into its own code and never comes back.';
         build.disabled = true;
         return;
       }
@@ -337,10 +342,10 @@ function createDriver(D, C64Cpu) {
   (() => {
     const box = $('rw-swing'), cv = $('rw-swing-cv'), say = $('rw-swing-say'), mark = $('rw-swing-mark');
     const sendBtn = $('rw-swing-soldier'), markBtn = $('rw-swing-box');
-    const weapons = [...box.querySelectorAll('[data-weapon]')], faces = [...box.querySelectorAll('[data-face]')];
+    const weapons = [...box.querySelectorAll('[data-weapon]')], faces = [...box.querySelectorAll('[data-face]')], heights = [...box.querySelectorAll('[data-y]')];
     const CROP = [32, 75, 320, 80], TOP = 40;      // bitmap lines 40 to 119
     const NAMES = ['his staff', 'the sword', 'the bow'];
-    let S = null, v = null, o = { weapon: 1, face: 1, soldier: false }, showMark = true, fell = -1;
+    let S = null, v = null, o = { weapon: 1, face: 1, soldier: false, y: 66 }, showMark = true, fell = -1;
     function onFrame(m, n) {
       const swinging = m.ram[0xA8] !== 0;
       if (swinging && showMark) {
@@ -355,9 +360,10 @@ function createDriver(D, C64Cpu) {
       if (o.soldier && dead && fell < 0) fell = n;
       let text = 'Robin swings with <b>' + NAMES[o.weapon] + '</b>';
       if (o.weapon === 2) text += ' · arrows left <b>' + m.ram[0xD7] + '</b>' + (m.ram[0xDF] ? ' · an arrow in flight' : '');
-      if (o.soldier) text += dead ? ' · the soldier stood on a painted cell and falls' : ' · a soldier walks in from the left';
+      if (o.soldier) text += dead ? ' · the soldier stood on a painted cell and falls'
+        : n > 200 && o.y < 56 ? ' · the blade passes over the soldier, who walks on' : ' · a soldier walks in from the left';
       say.innerHTML = text;
-      return o.soldier && fell >= 0 && n > fell + 250;
+      return o.soldier && (fell >= 0 ? n > fell + 250 : n > 520);
     }
     function run() {
       fell = -1;
@@ -370,6 +376,7 @@ function createDriver(D, C64Cpu) {
       v = C64Screen.attach(cv, { crop: CROP, sound: box.querySelector('[data-sound]') });
       for (const b of weapons) b.addEventListener('click', () => { o.weapon = +b.dataset.weapon; o.soldier = false; press(weapons, b); run(); });
       for (const b of faces) b.addEventListener('click', () => { o.face = +b.dataset.face; o.soldier = false; press(faces, b); run(); });
+      for (const b of heights) b.addEventListener('click', () => { o.y = +b.dataset.y; o.soldier = false; press(heights, b); run(); });
       sendBtn.addEventListener('click', () => { o.soldier = true; o.face = 2; press(faces, faces[1]); run(); });
       markBtn.addEventListener('click', () => { showMark = !showMark; markBtn.setAttribute('aria-pressed', String(showMark)); });
       for (const b of box.querySelectorAll('button[disabled]')) b.disabled = false;

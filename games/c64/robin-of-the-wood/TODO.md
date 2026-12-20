@@ -1004,6 +1004,14 @@ Everything Bronze has, plus:
 - **Out of the blue rooms.** Zzap!64 and Crash speak of the castle
   dungeon. Whether Robin can walk out of the blue rooms at row 6, column 11
   on his own, and by which edge, was not walked.
+- **Does the wood run short of flowers?** The routines that put a
+  collected thing back elsewhere can write past both tables (`facts.md`,
+  "The things lying in the wood"). A played snapshot still held 22 of its
+  30 flowers and 8 of its 13 extra lives and quivers, and all ten bags of
+  gold. What a player sees as a game goes on, and what the bytes past the
+  tables (the five key codes among them) do once written, has not been
+  played. Checked, it would be a Discoveries section: flowers are the
+  Witch's price.
 - **The panel's alphabet** is described but not drawn on the Graphics tab:
   `$C6CE` and `$AE37` are the routines that lay its 32-byte glyphs out.
 ## Article ideas

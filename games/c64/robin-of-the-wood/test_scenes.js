@@ -51,6 +51,14 @@ let low = 38;
 m = run((m) => RW.scene.hurt(m, 'hog'), 800, (m) => { low = Math.min(low, m.ram[0xF7]); return false; });
 check(low === 14, 'energy after the hedgehog has walked through', low);
 
+// 3b. How it works, "Robin", and Discoveries, "The sword": the staff kills when the sword does,
+//     and from the bank (y 46) the blade passes over the soldier and nothing hurts Robin.
+const fall = (o) => { let at = -1, f = 0; run((m) => RW.scene.swing(m, o), 600, (m) => { f++; if (m.ram[0x1D0E]) { at = f; return true; } return false; }); return at; };
+const staff = fall({ weapon: 0, face: 2, soldier: true }), sword = fall({ weapon: 1, face: 2, soldier: true });
+check(staff > 0 && staff === sword, 'the staff and the sword fell the soldier on the same frame', [staff, sword]);
+m = run((m) => RW.scene.swing(m, { weapon: 1, face: 2, soldier: true, y: 0x2E }), 500);
+check(!m.ram[0x1D0E] && m.ram[0xF7] === 38, 'up the bank nobody is hurt', [m.ram[0x1D0E], m.ram[0xF7], m.ram[0x76]]);
+
 // 4. How it works, "The Ent": three bags buy the sword, then the bow with ten arrows, then a
 //    charmed arrow; the bags are spent.
 m = run((m) => RW.scene.shop(m, 'sword'), 600, (m) => bags(m) === 0);

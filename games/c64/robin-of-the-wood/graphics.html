@@ -96,7 +96,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section id="cast">
   <p class="fig">01 · The cast</p>
   <h2 class="t">Every figure in the wood, moved by the game's own code</h2>
-  <p class="lede">Each figure here is drawn from the bytes the game copies into the video chip's memory as it runs, in this page, a fiftieth of a second at a time. Under each one are all the pictures it can be drawn from, with the one showing marked.</p>
+  <p class="lede">The game itself runs in this page, a frame every fiftieth of a second, and each figure here is drawn from the bytes it copies into the video chip's memory. Under each figure are all the pictures it can be drawn from, with the one showing marked.</p>
   <div class="plate" id="gx-cast">
     <p class="gx-miss" id="gx-wait">Loading the game</p>
 
@@ -126,13 +126,13 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 
     <div class="gx-group">
       <h3>The hedgehog</h3>
-      <p>Not a sprite: four small pictures, two cells wide and eight lines tall, painted into the path by flipping the bits already there and flipped back to rub it out. Moving one pixel at a time inside a cell, the game shifts the picture across a third cell as it goes.</p>
+      <p>Not a sprite: four small pictures, each two character cells wide and eight lines tall, painted into the path by flipping the bits already there, and flipped back again to rub it out. The game draws each picture into a patch one cell wider than the picture. That lets it slide the hedgehog along one pixel at a time, from one cell into the next.</p>
       <div class="gx-tiles" id="gx-hog"></div>
     </div>
 
     <div class="gx-group">
       <h3>The King and the Witch</h3>
-      <p>Both are painted into the same block of the picture, beside the path. The King's five pictures raise his arm to point (<a href="discoveries.html#king">Discoveries</a>). The Witch has one picture, and the game copies it into place a line at a time, each line a little lower than its own place and rising, so she comes up out of the ground (<a href="discoveries.html#witch">Discoveries</a>).</p>
+      <p>Both are painted into the same block of the picture, beside the path. The King's five pictures raise his arm to point (<a href="discoveries.html#king">Discoveries</a>). The Witch has one picture. The game draws it 32 lines low at first, so that none of her shows, and then one line higher each time, so she comes up out of the ground head first until she stands in place (<a href="discoveries.html#witch">Discoveries</a>).</p>
       <div class="gx-tiles" id="gx-painted"></div>
     </div>
   </div>
@@ -141,7 +141,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 <section id="loading">
   <p class="fig">02 · The loading picture</p>
   <h2 class="t">The loading picture, rebuilt from the original tape</h2>
-  <p class="lede">The original tape shows a picture of Robin drawing his bow while the game loads. It comes in three of the tape's blocks: two blocks of colours first, then the shapes, as the first 8,000 bytes of the block that carries the game, so the picture builds up down the screen as the tape plays.</p>
+  <p class="lede">The original tape shows a picture of Robin drawing his bow while the game loads. It comes in three of the tape's blocks. The first two hold its colours. The shapes come last, as the first 8,000 bytes of the block that carries the game, so the picture builds up down the screen as the tape plays.</p>
   <div class="plate" id="gx-load">
     <div class="gx-two">
       <figure>
@@ -363,6 +363,14 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       const sp = document.createElement('span'), live = document.createElement('span');
       sp.textContent = 'The hedgehog crossing the path, character rows 11 to 13 of the picture'; live.className = 'gx-live';
       t.appendChild(cv); t.appendChild(sp); t.appendChild(live); host.appendChild(t);
+      // the four frames big, the one the game is drawing marked: bits 4 and 5 of the record's second
+      // byte pick it ($BCC8); the patch's matrix bytes are $89 (orange and brown), its colour RAM
+      // the path's black
+      const frames = [0, 1, 2, 3].map((i) => ram.subarray(RW.word(ram, 0x7555 + 2 * i), RW.word(ram, 0x7555 + 2 * i) + 16));
+      const H = tile(host, { name: 'The hedgehog, 2 cells by 8 lines', w: 128, h: 64, strip: frames.map((f) => (c, x, y) => RW.cells(c, f, 2, 1, [0x89, 0], x, y, 3)), th: 24, tw: 48, per: 4 });
+      host.appendChild(t);
+      const big = (k) => { H.ctx.fillStyle = '#000'; H.ctx.fillRect(0, 0, 128, 64); RW.cells(H.ctx, frames[k], 2, 1, [0x89, 0], 0, 0, 8); };
+      big(0);
       const v = C64Screen.attach(cv, { crop: [32, 35 + 88, 320, 24] });
       let done = true;
       const scene = () => {
@@ -375,6 +383,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
           m.ram[0xF7] = 38;
           const x = m.ram[0x1B44 + 2 * row], c = m.ram[0x1B45 + 2 * row] & 15;
           live.innerHTML = c === col ? 'x <b>' + x + '</b> of 143' : 'coming';
+          if (c === col) { const k = (m.ram[0x1B45 + 2 * row] >> 4) & 3; if (k !== H.mark) big(k); H.marks(k); H.note('picture <b>' + (k + 1) + '</b> of 4'); } else { H.marks(-1); H.note('off the screen'); }
           done = k > 30 && c !== col && c !== ((col + 15) & 15);
           return done || k > 500;
         } });

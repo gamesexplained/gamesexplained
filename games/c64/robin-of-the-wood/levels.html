@@ -70,6 +70,10 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
 .lv-keys button[aria-pressed="false"]{opacity:.6}
 #lv-one{margin-top:16px;max-width:640px}
 .lv-places td:first-child{white-space:nowrap}
+.lv-unused{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lv-unused figure{margin:0}
+.lv-unused figcaption{font-size:13px;margin-top:6px;color:var(--muted,#5b5e66)}
+@media (max-width:620px){.lv-unused{grid-template-columns:1fr}}
 @media (max-width:760px){.lv-places td:first-child{white-space:normal}}
 </style>
 <!-- tabs -->
@@ -104,7 +108,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     <p class="rw-read" id="lv-one-say"></p>
     <p class="cap">The screens are drawn without the things lying in the wood, which a game scatters by chance, and without the landmarks it places as it starts: the hollow tree where Robin begins, the Hermit's hut and the Ent's face.</p>
   </div>
-  <p>Each screen is one byte of the map, naming one of 41 pictures, with its top bit asking for the picture mirrored. The map uses 37 of the 41, and 114 of its screens are mirror images. The stone buildings in the middle of the map, within rows 3 to 11 and columns 6 to 13, are drawn from pictures 25 to 38, which no other screen uses, and the game colours one part of them blue. Over its picture, each screen in rows 0 to 15 also draws a short list of extra scenery of its own. Rows 16 to 19 have none, so their screens are the pictures alone.</p>
+  <p>Each screen is one byte of the map, naming one of 41 pictures, with its top bit asking for the picture mirrored. The map uses 37 of the 41 (the other four are <a href="#unused">below</a>), and 114 of its screens are mirror images. The stone buildings in the middle of the map, within rows 3 to 11 and columns 6 to 13, are drawn from pictures 25 to 28 and 31 to 38, which no other screen uses, and the game colours one part of them blue. Over its picture, each screen in rows 0 to 15 also draws a short list of extra scenery of its own. Rows 16 to 19 have none, so their screens are the pictures alone.</p>
   <p>Two bytes of the map, at rows 5 and 6 of column 9, name a picture that doesn't exist, and the game could not draw those screens at all (<a href="discoveries.html#crash-cells">Discoveries</a>).</p>
 </section>
 
@@ -127,6 +131,23 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
       </tbody>
     </table>
   </div>
+</section>
+
+<section id="unused">
+  <p class="fig">03 · Unused pictures</p>
+  <h2 class="t">Four pictures in the game are on no screen of the wood, and one of them is the Ent's face on its own</h2>
+  <p class="lede">The game holds 41 screen pictures, each a finished list of blocks ready to draw, and the map names 37 of them. No byte of the map names the other four, so a player never sees them. Here the game's own drawing routine draws each of them, as it would if a screen of the map named it.</p>
+  <div class="plate">
+    <div class="lv-unused" id="lv-unused">
+      <figure><canvas class="rw-canvas" data-picture="29" width="320" height="128" aria-label="Picture 29, drawn by the game's own code"></canvas><figcaption>Picture 29</figcaption></figure>
+      <figure><canvas class="rw-canvas" data-picture="30" width="320" height="128" aria-label="Picture 30, drawn by the game's own code"></canvas><figcaption>Picture 30</figcaption></figure>
+      <figure><canvas class="rw-canvas" data-picture="39" width="320" height="128" aria-label="Picture 39, drawn by the game's own code"></canvas><figcaption>Picture 39</figcaption></figure>
+      <figure><canvas class="rw-canvas" data-picture="40" width="320" height="128" aria-label="Picture 40, drawn by the game's own code"></canvas><figcaption>Picture 40</figcaption></figure>
+    </div>
+    <p class="rw-read" id="lv-unused-say">Waiting for the wood to be drawn</p>
+  </div>
+  <p>Pictures 29 and 30 are lengths of the castle's brown stone wall over a riverbank, with a red door and blue windows set into the stone. Picture 39 is the same brown wall with a green door in a grey stone arch, a barred window on each side of it. The brown wall that the map does use, pictures 25 to 28 along row 11, has no door in it anywhere. Every door the player can walk past is in the grey stone of pictures 31 to 38.</p>
+  <p>Picture 40 is the Ent: the four blocks of his face, alone on a black screen. In play the Ent is not part of any screen's picture. As a game starts, it picks one of four screens for him, and a short script draws the same four blocks onto that screen over its trees (<a href="how-it-works.html#shop">How it works</a>). Nothing in the code says why the four pictures were left out of the map.</p>
 </section>
 
 </main>
@@ -192,6 +213,20 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
     return col >= 0 && col < 16 && row >= 0 && row < 20 ? { row, col } : null;
   }
 
+  // the four pictures no map byte names, drawn on a screen of row 16 (whose screens draw no extra
+  // scenery) by changing its map byte for the one drawing and putting it back
+  function drawUnused() {
+    const at = 0xE9E8 + 16 * 16 + 5, keep = D.base[at];
+    let n = 0;
+    for (const cv of document.querySelectorAll('#lv-unused canvas')) {
+      D.base[at] = +cv.dataset.picture;
+      const s = D.screen(16, 5);
+      if (s) { RW.paint(cv.getContext('2d'), RW.pixels(s, 2, 16), 1); n++; }
+    }
+    D.base[at] = keep;
+    $('lv-unused-say').innerHTML = '<b>' + n + '</b> of 4 pictures drawn by the game\'s own code';
+  }
+
   const io = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
@@ -222,6 +257,7 @@ th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppe
         marks.addEventListener('mousemove', (e) => { const c = cellAt(e); if (!c || !hover || c.row !== hover.row || c.col !== hover.col) { hover = c; drawMarks(); } });
         marks.addEventListener('mouseleave', () => { hover = null; drawMarks(); });
         show(7, 9);
+        drawUnused();
       };
       next();
     }).catch((e) => { console.error(e); say.textContent = 'The wood could not be drawn here: ' + e.message; });

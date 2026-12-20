@@ -2506,10 +2506,30 @@ the unrecorded model needed.
   is put there, and walls keep him out. The Hermit's cure never looks at
   the weapons the instructions say he forbids. The winning room's picture
   is used nine times, and a strip of rubble is the only difference.
-  The unarmed swing is a wooden staff, as two reviews of 1986 say; an
+  The unarmed swing is a wooden staff, the quarterstaff of Computer
+  Gamer's review; an
   early draft of the Graphics text called it bare hands until the
   pictures were looked at closely.
 - **The Overview** is from the cassette inlay, the four magazines of 1985
   and 1986 read off their scans, Planet Sinclair's 1997 interviews with
   Odin's staff, and the High Voltage SID Collection, whose credit for the
   music differs from the staff's own.
+- **The reader review** (`75-review`, claude-opus-5-5, a reader that
+  wrote none of the pages, its report in `work/reports/reader-review.md`)
+  found ten weaknesses, thirteen sentences it had to read twice and four
+  findings in the notes that no page used. Fixed: the swing scene gained
+  the bank, where the blade passes over a soldier (y 46; the swing kills
+  only for y 56 to 95); the staff and the sword kill on the same frame,
+  which became a Discoveries section; the score on the end panel is
+  explained, with the panel's MAGIC ARROWS beside the instructions'
+  "charmed"; the Bishop's guard comes back with two more bags each time;
+  the four pictures no map byte names (29, 30, 39 and 40) are drawn on
+  Maps, and the castle's range of pictures was corrected; the hedgehog's
+  four frames are drawn large on Graphics; the strip under the wood is
+  labelled once on How it works; the Overview no longer says the longplay
+  shows the Hermit; every sentence in the table was rewritten. Left, with
+  the reason: the two missing screens are not marked by a wall on Maps,
+  since the walls are scenery the screens around them already draw (the
+  How it works buttons that step onto them are now named "Step through
+  the map", and the screen's line says walls keep Robin out); the flowers that may run short
+  went to `TODO.md`, because nobody has played a long game to see it.

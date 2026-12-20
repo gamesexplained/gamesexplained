@@ -108,13 +108,13 @@
   }
   RW.carry = carry;
   RW.scene = {
-    // Fire held, with the staff (0), the sword (1) or the bow (2), facing right (1) or left (2).
-    // With a soldier, one walks in from the left edge.
+    // Fire held, with the staff (0), the sword (1) or the bow (2), facing right (1) or left (2),
+    // on the path (y 66, the default) or up the bank (46). With a soldier, one walks in from the left.
     swing(m, o) {
       const [row, col] = HOME;
       clear(m, row, col);
       if (o.soldier) soldier(m, col, 0x18);
-      RW.goto(m, row, col, 0x60, 0x42);
+      RW.goto(m, row, col, 0x60, o.y || 0x42);
       carry(m, { weapon: o.weapon, arrows: o.weapon === 2 ? 10 : 0 });
       m.ram[0x981B] = o.face;
       m.ram[0xF7] = 0x26;
