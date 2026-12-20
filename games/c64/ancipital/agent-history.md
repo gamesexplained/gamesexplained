@@ -53,3 +53,20 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   wave table (the Map shows every type drawn), the map's small labels on a
   phone, `old_packer` run on a set, the manual's map drawn, the item `$8E`
   trace and room 30 played (TODO.md).
+
+## 20 December 2026
+
+- `pages-browser.js` failed at random on "the hundredth room wins the
+  game, at width 1100" (CI on PR 1262; here 1 run in 40 and 1 in 28).
+  It was no slow wait: the win takes about 5.5 s, the check waited 30 s,
+  and in the failing runs the win's picture sat 914 px down a 900 px
+  window, so its scene, which runs only on the screen, never started.
+  A log of the page's scroll and Playwright's own log showed why. The
+  site switched its sections to skipping (`site/lib/site.js`, about 2 s
+  after the fonts load) during the click; for that frame the section on
+  the screen held nothing a click could reach, so Playwright reported
+  `<section id="won" class="cv"> intercepts pointer events` and retried
+  with the button scrolled to the window's foot. Switching that section
+  in a timer 40 to 45 ms into the click did it 6 times in 9. The site now
+  switches a section on the screen only once it has left, and the check
+  holds that.

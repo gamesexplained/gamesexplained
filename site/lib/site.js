@@ -294,15 +294,29 @@
     // scroll bar, a jump to a section and the list above keep their places. Only where a browser can let
     // a section's shadows and tooltips reach past its edge (overflow-clip-margin), and not in the page
     // editor, which measures and moves blocks.
-    var cvT=0, wide=0;
+    // A section on the screen is switched only once it has left the screen, measured again then. Given
+    // the class while on the screen, it holds nothing a click can reach until the browser next draws:
+    // a click in that frame lands on the section itself, and a browser check's click is retried with the
+    // page scrolled another way, which can leave a widget that runs only on the screen off it.
+    var cvT=0, wide=0, cvLater=null;
+    function inner(s){
+      var c=getComputedStyle(s);
+      return Math.max(0,s.getBoundingClientRect().height-['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce(function(n,k){ return n+parseFloat(c[k]); },0));
+    }
+    function onScreen(s){ var r=s.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; }
+    function skip(s,h){ s.style.setProperty('--cv-h',h+'px'); s.classList.add('cv'); }
     function cv(on){
+      if(cvLater){ cvLater.disconnect(); cvLater=null; }
       if(!on){ [].forEach.call(document.querySelectorAll('section.cv'),function(s){ s.classList.remove('cv'); }); return; }
       var ss=outline().filter(function(e){ return e.el.tagName==='SECTION'; }).map(function(e){ return e.el; });
-      var hs=ss.map(function(s){   // all measured before any is skipped
-        var c=getComputedStyle(s);
-        return s.getBoundingClientRect().height-['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce(function(n,k){ return n+parseFloat(c[k]); },0);
-      });
-      ss.forEach(function(s,i){ s.style.setProperty('--cv-h',Math.max(0,hs[i])+'px'); s.classList.add('cv'); });
+      var hs=ss.map(inner), seen=ss.map(onScreen);   // all measured before any is skipped
+      var later=ss.filter(function(s,i){ if(seen[i]) return true; skip(s,hs[i]); return false; });
+      if(later.length){
+        var io=cvLater=new IntersectionObserver(function(es){
+          es.forEach(function(e){ var s=e.target; if(e.isIntersecting||onScreen(s)) return; io.unobserve(s); skip(s,inner(s)); });
+        });
+        later.forEach(function(s){ io.observe(s); });
+      }
       wide=innerWidth;
     }
     function again(){   // whole for a frame, so the browser forgets the heights it kept, then measured afresh
