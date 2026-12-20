@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CPU = os.path.join(os.path.dirname(HERE), "cpu")
 if CPU not in sys.path:
     sys.path.append(CPU)
-from m6502 import OPS, LEN, UNDOCUMENTED, FORMAT, decode  # noqa: E402,F401  the 6502, shared
+from m6502 import OPS, LEN, ENDS, UNDOCUMENTED, FORMAT, decode  # noqa: E402,F401  the 6502, shared
 import m6502  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("c64_cpu_text", os.path.join(os.path.dirname(HERE), "c64", "cpu.py"))

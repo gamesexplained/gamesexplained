@@ -9,6 +9,7 @@ the BBC Micro use it; the enhanced Apple IIe's 65C02 is m65c02.py, this table an
   decode(ram, a)                     -> (mnemonic, mode, nbytes) or None
   operand(a, m, mode, bs, names, regs, chips) -> (text, target)
   OPS, LEN                           the 151 documented opcodes, and each mode's length
+  ENDS                               the mnemonics after which the processor never runs on
 
 `regs` maps an address to a chip register's name (kit/<platform>/registers.py)
 and `chips(target, at)` says whether an instruction at `at` sees a chip
@@ -52,6 +53,7 @@ LEN = {"imp": 1, "acc": 1, "imm": 2, "zp": 2, "zpx": 2, "zpy": 2, "rel": 2,
        "abs": 3, "abx": 3, "aby": 3, "ind": 3, "izx": 2, "izy": 2,
        "zpi": 2, "iax": 3}     # the last two, (zp) and (abs,x), are the 65C02's (m65c02.py)
 assert len(OPS) == 151, len(OPS)
+ENDS = frozenset({"rts", "rti", "jmp"})     # after these the processor never runs on to the next byte
 
 # Explicitly code-typed NMOS instruction verified in a game. Keep it
 # separate from the documented table used by other tooling.

@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CPU = os.path.join(os.path.dirname(HERE), "cpu")
 if CPU not in sys.path:
     sys.path.append(CPU)
-from m65c02 import OPS, LEN, NOPS, FORMAT, decode, operand as _operand  # noqa: E402,F401  the 65C02, shared
+from m65c02 import OPS, LEN, ENDS, NOPS, FORMAT, decode, operand as _operand  # noqa: E402,F401  the 65C02, shared
 sys.path.insert(0, HERE)
 import registers  # noqa: E402
 

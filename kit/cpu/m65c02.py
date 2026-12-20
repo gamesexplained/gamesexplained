@@ -29,7 +29,7 @@ opcode for opcode: `opcodes.py --check apple2`).
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from m6502 import OPS as NMOS, LEN, FORMAT, operand  # noqa: E402,F401  operand is shared
+from m6502 import OPS as NMOS, ENDS as NMOS_ENDS, LEN, FORMAT, operand  # noqa: E402,F401  operand is shared
 
 OPS = dict(NMOS)
 OPS.update({
@@ -44,6 +44,7 @@ OPS.update({
     0x92: ("sta", "zpi"), 0xB2: ("lda", "zpi"), 0xD2: ("cmp", "zpi"), 0xF2: ("sbc", "zpi"),
 })
 assert len(OPS) == 178, len(OPS)
+ENDS = NMOS_ENDS | {"bra"}     # BRA always branches
 
 # The no-ops: one byte in columns 3, 7, B and F; two in column 2 and at $44, $54, $D4 and $F4
 # (which read zero page as they pass); three at $5C, $DC and $FC. Which bytes each reads as it

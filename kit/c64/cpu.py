@@ -27,7 +27,7 @@ import os, sys
 CPU = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cpu")
 if CPU not in sys.path:
     sys.path.append(CPU)
-from m6502 import OPS, LEN, UNDOCUMENTED, FORMAT, decode  # noqa: E402,F401  the 6502, shared
+from m6502 import OPS, LEN, ENDS, UNDOCUMENTED, FORMAT, decode  # noqa: E402,F401  the 6502, shared
 import m6502  # noqa: E402
 import importlib.util  # noqa: E402
 # by path, under a name of its own: kit/spectrum/ and kit/bbc/ each have a basic.py too
