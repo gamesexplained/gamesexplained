@@ -186,6 +186,10 @@ points below are what a demonstration needs, not a recipe.
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does
   in the game, and make animation visible without a search for settings.
+  A sprite the game animates plays in place at the game's rate wherever
+  a page shows it, in a table as much as a widget, since a row of its
+  frames side by side leaves the reader to animate it in their head; lay
+  the frames out only where comparing them is the point.
 - **Keep the demonstration faithful.** Verify its rules as "Testing a
   ported mechanic" describes. When it leaves out something that changes
   what a reader would conclude (the walls, the real speed), its caption
