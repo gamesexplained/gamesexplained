@@ -844,8 +844,9 @@ with the contributor's yes, a headless Chromium in `tools/`
 Check every canvas has drawn the intended scene, the console has no
 errors (including withheld listing reads), and the rebuilt screen
 matches a reference screenshot from `reference/`. Exercise every widget
-from its initial state, including on a narrow screen, and check the
-result its label and explanation promise.
+from its initial state, including on a phone with touch on (`shoot.js
+--phone`), since some controls appear only on a touch screen, and check
+the result its label and explanation promise.
 
 Keep those outcomes in a browser check beside the page (a file whose
 name ends in `-browser.js`, run through `kit/scripts/play_browser.js`,
