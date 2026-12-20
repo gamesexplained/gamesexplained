@@ -102,3 +102,22 @@ every round, because its colour RAM gives white's entry; and that gold's
 face is the second shared colour, light blue. `test_bricks.js` holds the
 table and the silver port to the game's routines. The emulator's MCP
 server refused connections in this session, so nothing was tried live.
+
+## The Overview rewritten from its sources (21 December 2026)
+
+The contributor asked for the Overview to meet `kit/skills/core/70-minisite/overview.md`.
+The earlier page rested on wikis and search summaries, because the review
+sites would not open. This pass read the reviews off the scans on
+archive.org instead: Commodore User 42 (page 17), Zzap!64 24 (pages 38
+and 39), Zzap!64 59 (page 55) and Commodore Force 9 (page 15). The scans
+settled Zzap!64's April 1987 score at 80 %, which the old page had left
+out because two wikis disagreed. Two marks on the old page were not
+confirmed and were dropped: 87 % in Computer and Video Games (issue 102's
+only Arkanoid page is a tip for Arkanoid II), and 66 % in Commodore Force
+7, whose text layer has no Arkanoid and whose first twelve pages, looked
+at, show none (the rest of that issue was not read page by page). The September 1993 mark is too blurred on the scan to
+read, so the page quotes the comment instead. Mark R. Jones's memoir LOAD
+DIJ DIJ gave the people: Collier's room, Mark K. Jones's first project,
+and Collier's assembler. Galway's interviews gave the drums, which
+`drum_81` bears out: it writes a counter to the volume register with
+delays from a table, and plays no recording.
