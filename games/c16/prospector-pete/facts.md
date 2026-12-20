@@ -140,12 +140,12 @@ binary-coded decimal:
 | The four small lumps | `$70`-`$73` | 60, 55, 50, 35 |
 | OIL | `$74` | 15 |
 | A pale lump, two wide | `$76` | 5 |
-| A dark lump, two wide | `$78` | 20 |
+| Coal, a black lump two wide | `$78` | 20 |
 | x2 | `$7A` | none: every goodie and bonus after it in the level counts double |
 | The first seam | `$7C` | 25 |
 | The second seam | `$7E` | 15 |
-| The third seam, and GAS | `$80`, `$82` | 15 |
-| A white vein, white crystals, dark lumps | `$84`, `$88`, `$8C` | 50, 55, 60 |
+| A black seam of coal, and GAS | `$80`, `$82` | 15 |
+| A white vein, white crystals, coal (black lumps) | `$84`, `$88`, `$8C` | 50, 55, 60 |
 | The money bag | `$90` | 70 |
 | The question mark | `$98` | 0 to 190 at random, in tens |
 | Pale crystals | `$9C` | 80 |
@@ -153,6 +153,10 @@ binary-coded decimal:
 
 *(live: the x2 appears on level 8 and not on level 7; the counts to
 collect, 29 on level 7 and 27 on level 8, match the tables plus the x2.)*
+
+The cassette's "Go for Gas and Coal too, for big gains": GAS is `$82`,
+and the coal is the black goodies: the seam `$80` and the lumps `$78`
+and `$8C`. The code names no goodie, so the coal is known by its look.
 
 **The face.** From level 6 (`swap_face`), every 32 to 47 frames one of
 the large goodies still in the earth turns into a grinning face, and the
