@@ -6855,6 +6855,18 @@
    "kind": "auto"
   },
   {
+   "address": 40064,
+   "name": "arrow_picture_left",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 40072,
+   "name": "arrow_picture_right",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
    "address": 40080,
    "name": "aim_object",
    "type": "Subroutine",
@@ -10449,6 +10461,12 @@
    "kind": "user"
   },
   {
+   "address": 51515,
+   "name": "sword_row_1_blank",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
    "address": 51563,
    "name": "sword_row_2",
    "type": "Field",
@@ -10469,6 +10487,12 @@
   {
    "address": 51675,
    "name": "sword_row_3",
+   "type": "Field",
+   "kind": "user"
+  },
+  {
+   "address": 51739,
+   "name": "sword_row_3_blank",
    "type": "Field",
    "kind": "user"
   },
@@ -15179,6 +15203,16 @@
    "text": "Exclusive-ORs the object's eight-byte picture into the bitmap cell at ($AB) and swaps the colour RAM cell at column $AD of the object's row - the row address aim_object patched into $9C6F/$9C70 - with $E3, keeping the old one in $E4."
   },
   {
+   "address": 40064,
+   "type": "line",
+   "text": "The picture of Robin's arrow in flight when it flies left: eight bitmap bytes, one character cell, all zero but the sixth, `$FF`, four `%11` pixel pairs on the cell's sixth line. `aim_object` patches this address (`$9C80`) into the `lda` at `$9C73` when `$E2` is 0, and `blit_object_cell` exclusive-ORs the eight bytes into each cell the arrow crosses, which `$9C6E` colours `$0C`, mid grey: a grey line four multicolour pixels long."
+  },
+  {
+   "address": 40072,
+   "type": "line",
+   "text": "The picture of Robin's arrow when it flies right, which `aim_object` patches into the `lda` at `$9C73` when `$E2` is 1: the same eight bytes as `$9C80`, a single line of four `%11` pixel pairs on the cell's sixth line, so the two directions look the same."
+  },
+  {
    "address": 40080,
    "type": "line",
    "text": "Turns the row index $E1 into a bitmap row through $982D and a colour row through $976D, adds the start column $E0, and stores the column in $AD. $E2 chooses which of the two pictures the object is drawn with."
@@ -16449,6 +16483,11 @@
    "text": "The sword's first row of bitmap, 112 bytes: copied to `$3C50`, the second of the weapon's four rows, when `$A9` bit 0 says the sword is carried."
   },
   {
+   "address": 51515,
+   "type": "line",
+   "text": "Forty-eight zero bytes in the middle of the sword's first row at `$C8FB`: six cells of it that are blank, copied with the rest of the 112 bytes to `$3C50` by `draw_weapon`."
+  },
+  {
    "address": 51563,
    "type": "line",
    "text": "The sword's second row, 112 bytes, copied to `$3D90`, the third of the weapon's four rows."
@@ -16467,6 +16506,11 @@
    "address": 51675,
    "type": "line",
    "text": "The sword's third row, 112 bytes, copied to `$3ED0`, the lowest of the four rows the weapons occupy: the sword fills rows 22 to 24 and the bow rows 21 and 22, the two sharing row 22. The row's last eight bytes, from `$CA43`, double as the start of the colour tables at `weapon_panel_colours`."
+  },
+  {
+   "address": 51739,
+   "type": "line",
+   "text": "Forty zero bytes, the last five cells of the sword's third row: blank, and copied with the rest of the row by `draw_weapon`."
   },
   {
    "address": 51779,
@@ -17026,7 +17070,7 @@
   {
    "address": 61672,
    "type": "line",
-   "text": "Sixteen words, entries 36 to 51 of the letter picture table at `$F0A0`, which runs on here past the digit words at `$F0D4`: `$F588` (36, the blank), `$F688` (37, the copyright sign), then for 38 to 48 the pictures of . , : ; = @ * \u00a3 / + and - (`$F5C8`, `$F5E8`, `$F628`, `$F608`, `$F708`, `$F768`, `$F6A8`, `$F668`, `$F648`, `$F6C8`, `$F6E8`), the names the key table at `$AD7A` gives them; and `$F5A8`, `$F728` and `$F748` (49 to 51), for which no reader was found. redefine_keys reads the first at `$AC51` and `$ACC4` to mark and clear the blank, draw_key_name reads 36 and 38 to 48, and draw_row 36, 37, 38 and 42 for the text rows."
+   "text": "Sixteen words, entries 36 to 51 of the letter picture table at `$F0A0`, which runs on here past the digit words at `$F0D4`: `$F588` (36, the blank), `$F688` (37, the copyright sign), then for 38 to 48 the pictures of . , : ; = @ * £ / + and - (`$F5C8`, `$F5E8`, `$F628`, `$F608`, `$F708`, `$F768`, `$F6A8`, `$F668`, `$F648`, `$F6C8`, `$F6E8`), the names the key table at `$AD7A` gives them; and `$F5A8`, `$F728` and `$F748` (49 to 51), for which no reader was found. redefine_keys reads the first at `$AC51` and `$ACC4` to mark and clear the blank, draw_key_name reads 36 and 38 to 48, and draw_row 36, 37, 38 and 42 for the text rows."
   },
   {
    "address": 61704,
@@ -17221,7 +17265,7 @@
   {
    "address": 62998,
    "type": "line",
-   "text": "314 bytes, `$F616`-`$F74F`, of the letter pictures that the words at `$F0E8` name, two cells wide and two rows tall, 32 bytes each: the end of the semicolon (`$F608`), then the colon (`$F628`), / (`$F648`), \u00a3 (`$F668`), the copyright sign (`$F688`), * (`$F6A8`), + (`$F6C8`), - (`$F6E8`), = (`$F708`), an up arrow (`$F728`, entry 50) and the first eight bytes of a left arrow (`$F748`, entry 51). draw_row draws the copyright sign on the title screen (entry 37) and draw_key_name the others as key names; no reader was found for the two arrows."
+   "text": "314 bytes, `$F616`-`$F74F`, of the letter pictures that the words at `$F0E8` name, two cells wide and two rows tall, 32 bytes each: the end of the semicolon (`$F608`), then the colon (`$F628`), / (`$F648`), £ (`$F668`), the copyright sign (`$F688`), * (`$F6A8`), + (`$F6C8`), - (`$F6E8`), = (`$F708`), an up arrow (`$F728`, entry 50) and the first eight bytes of a left arrow (`$F748`, entry 51). draw_row draws the copyright sign on the title screen (entry 37) and draw_key_name the others as key names; no reader was found for the two arrows."
   },
   {
    "address": 63312,

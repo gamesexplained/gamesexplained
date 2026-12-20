@@ -7,8 +7,10 @@
 :root{
   --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
   --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
-  --link:#1f5fa8; --accent:#1f5fa8;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
   --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
   --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
   --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
   --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
@@ -23,197 +25,438 @@ h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var
 .hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
 .hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
 section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
 .fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
 h2.t{font-size:var(--h2);margin-bottom:12px}
 .lede{color:var(--ink-soft);margin:0 0 30px}
 .plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
-:where(section > .plate) + :is(p,ul,ol,dl,table,figure,div){margin-top:22px}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:22px;--h1:34px}}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
 th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
-.mw-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px;cursor:crosshair}
-.mw-canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.mw-wide{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px}
-.mw-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.mw-k{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
-.mw-read{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);margin-top:12px;line-height:1.7}
-.mw-read b{color:var(--ink)}
-.mw-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
-@media (max-width:760px){:root{--gx:22px;--h1:34px}.mw-grid2{grid-template-columns:1fr}}
-.dw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-.dw-k{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
-.dw-read{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.8;color:var(--ink-soft);margin-top:12px}
-.dw-read b{color:var(--ink)}
-.dw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
-.dw-slider{width:100%}
-@media (max-width:760px){.dw-grid{grid-template-columns:1fr}}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+.rw-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px}
+.rw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.rw-bar .rw-k{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-right:2px}
+.rw-read{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin-top:12px;line-height:1.7}
+.rw-read b{color:var(--ink)}
+.rw-map{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px;cursor:crosshair}
+.rw-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.rw-grid2{grid-template-columns:1fr}}
+.rw-state{font-family:var(--fm);font-size:13px;line-height:1.9;color:var(--ink-soft)}
+.rw-state b{color:var(--ink);font-weight:500}
+.rw-say{min-height:2.6em;color:var(--ink-soft);margin-top:10px}
+.rw-say b{color:var(--ink)}
+.rw-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.rw-pair{grid-template-columns:1fr}}
+.rw-note{font-size:14px;color:var(--ink-mute);margin-top:10px}
+.rw-fig{width:100%;max-width:200px;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
+.rw-stage{position:relative;margin-top:12px}
+.rw-stage .rw-canvas{margin:0}
+.rw-box{position:absolute;border:2px solid #ffd54a;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.rw-canvas + .rw-read,.rw-stage + .rw-read{min-height:1.7em}
+.plate > .rw-canvas{margin-top:12px}
+.rw-witch{display:grid;grid-template-columns:minmax(0,1fr) 172px;gap:16px;align-items:start}
+.rw-witch figure{background:#000;border-radius:6px;padding:14px 14px 10px;text-align:center}
+.rw-witch figure canvas{width:100%;max-width:144px;height:auto;image-rendering:pixelated;display:block;margin:0 auto}
+.rw-witch figcaption{font-size:12px;line-height:1.45;color:#b9b7b0;margin-top:10px;text-align:left}
+@media (max-width:760px){.rw-witch{grid-template-columns:1fr}.rw-witch figure{display:flex;gap:14px;align-items:center}.rw-witch figure canvas{width:96px;margin:0}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1985 · Odin Computer Graphics</p>
   <h1>Robin of the Wood</h1>
-  <p class="sub">The Witch's five prices, the Bishop's two sacks, a key the manual never mentions, and a loop that would hang the machine.</p>
+  <p class="sub">What the code does that the instructions leave out: a witch who sets her price in flowers, a king who has Robin arrested, two screens that would stop the computer dead, a bishop no sword can touch, a hermit who doesn't mind weapons after all, and a trap for anyone who resets the machine.</p>
 </header>
 <main class="wrap">
 
 <section id="witch">
   <p class="fig">01 · The Witch</p>
-  <h2 class="t">Secret: she takes every flower, and the number decides where he wakes</h2>
-  <p class="lede">The instructions warn that there are witches about and that one without enough flowers sends Robin to the castle. The code makes the count a price list with five tiers, and one of them is the castle.</p>
-  <p><code>witch_scene</code> at <code>$C055</code> runs every frame and acts only when the screen draw has armed it. When the count at <code>$DC</code> reaches zero it calls <code>take_flowers</code> at <code>$CC0D</code>, which walks the carried list at <code>$1C84</code> and shifts out every entry that is not kind 4, up to six. Kind 4 is a sack of gold, so the gold stays and every other carried thing goes.</p>
-  <p>The number taken goes into <code>$F0</code> and picks one of the eight words at <code>$C0B3</code>. One or two flowers put Robin on column 11, row 6 of the map every time. Three or four drop him on one of four screens chosen at random, and one of those four, row 9 and column 12, is drawn as masonry inside the castle region. Five send him to the screen the shop stands on. Six send him there with the energy at <code>$F7</code> back to 38. With nothing at all to take, the weapons and the quiver are cleared instead and he lands on one of the same four screens.</p>
-  <div class="plate">
-    <div class="dw-bar" id="dw-witch-bar">
-      <span class="dw-k">Flowers carried</span>
-      <button type="button" data-flowers="0" aria-pressed="false">0</button>
-      <button type="button" data-flowers="1" aria-pressed="false">1</button>
-      <button type="button" data-flowers="2" aria-pressed="false">2</button>
-      <button type="button" data-flowers="3" aria-pressed="false">3</button>
-      <button type="button" data-flowers="4" aria-pressed="false">4</button>
-      <button type="button" data-flowers="5" aria-pressed="false">5</button>
-      <button type="button" data-flowers="6" aria-pressed="true">6</button>
+  <h2 class="t">The Witch takes every flower Robin carries, and how many she gets decides where he wakes up</h2>
+  <p class="lede">"There are witches about at this time of the year", the instructions warn, and it would be well to pay one tribute in the "many kinds of woodland plant which they often seek". They don't say what the tribute buys. The code has a price list: the Witch takes every flower Robin is carrying, up to six, and the number she gets decides where he is sent.</p>
+  <div class="plate" id="rw-witch">
+    <div class="rw-witch">
+      <canvas id="rw-witch-cv" class="rw-canvas" width="320" height="200" aria-label="The Witch rising beside Robin, taking his flowers and sending him away, run by the game's own code"></canvas>
+      <figure>
+        <canvas id="rw-witch-pic" width="144" height="192" aria-label="The Witch's picture, enlarged"></canvas>
+        <figcaption>The Witch, enlarged: three cells across and four down, painted into the screen beside the path</figcaption>
+      </figure>
     </div>
-    <p class="dw-read" id="dw-witch-read"></p>
-    <p class="cap">The tier table at <code>$C0B3</code> read out, and run in the emulator on 15 December 2026 with <code>work/witch_tiers.py</code>: one run a count, the carried list filled with that many flowers and one sack of gold, and where Robin ended read back. The sack stayed in every run, and the energy of 80 the runs started with came back as 38 only at six flowers. The tier is how many flowers the list holds when she is met, so a player who has picked up three meets the castle tier and a player who has picked up one meets the fixed screen.</p>
+    <div class="rw-bar">
+      <span class="rw-k">Flowers he brings</span>
+      <button type="button" data-flowers="0" disabled>None</button>
+      <button type="button" data-flowers="1" disabled>1</button>
+      <button type="button" data-flowers="2" disabled>2</button>
+      <button type="button" data-flowers="3" disabled>3</button>
+      <button type="button" data-flowers="4" disabled>4</button>
+      <button type="button" data-flowers="5" disabled>5</button>
+      <button type="button" data-flowers="6" disabled>6</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <p class="rw-read" id="rw-witch-say">Loading the game</p>
+    <p class="cap">The game's own code, run on the bytes the Source tab shows. Robin carries the flowers, one bag of gold, the sword and 20 points of energy, and walks onto one of the six screens where the Witch can be waiting. From there on everything is the game's: her rising, what she takes, the wipe and where he lands. Where the game picks a screen at random, this page's copy of the game always picks the same one.</p>
   </div>
-  <p>What arms her is the screen draw and nothing else. <code>screen_arm</code> compares the row and column being drawn with <code>$A7</code> and <code>$A6</code>, which <code>arm_witch_screen</code> at <code>$C03B</code> set from one of six records at <code>$C003</code>, and a match sets <code>$DD</code> with <code>$DC</code> at 32. She is re-rolled after every visit, so the screen she waits on changes each time she has been met.</p>
+  <p>She is painted into the picture beside the path, not drawn as a sprite, and rises into place a line at a time. Then she takes the flowers, and never the gold. One or two flowers always send Robin to the same screen, in the castle's blue rooms at map row 6, column 11. Three or four send him to one of four screens chosen at random: three in the forest, one in the castle. Five send him to the Ent. Six send him to the Ent too, with his energy filled back up to 38. Meeting her with no flowers at all is the worst of it: she takes his sword, his bow and his arrows instead, and sends him to one of the four random screens.</p>
+  <p>She waits on one of six screens of the map, chosen by chance when a game starts and chosen again after every visit.</p>
+</section>
+
+<section id="king">
+  <p class="fig">02 · The King</p>
+  <h2 class="t">A crowned figure on one of eight screens points at Robin, and two soldiers take him to the castle</h2>
+  <p class="lede">The instructions never mention him. On one screen of the wood, chosen by chance from eight, a figure in a purple robe and a gold crown is painted beside the path as Robin walks on. He raises his arm and points, Robin is held where he stands, and two soldiers walk in from both sides to take him away.</p>
+  <div class="plate" id="rw-king">
+    <div class="rw-witch">
+      <canvas id="rw-king-cv" class="rw-canvas" width="320" height="200" aria-label="The crowned figure pointing at Robin and two soldiers closing in, run by the game's own code"></canvas>
+      <figure>
+        <canvas id="rw-king-pic" width="192" height="192" aria-label="The crowned figure's five pictures, enlarged, in turn"></canvas>
+        <figcaption>His five pictures, enlarged, in turn: four cells across and four down, painted into the screen</figcaption>
+      </figure>
+    </div>
+    <div class="rw-bar">
+      <button type="button" id="rw-king-go" disabled>▶ Walk onto his screen with the sword drawn</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <p class="rw-read" id="rw-king-say">Loading the game</p>
+    <p class="cap">The game's own code. Robin walks onto the screen with the sword in his hand and the fire button held down the whole time.</p>
+  </div>
+  <p>His screen is one of eight, and the game picks another after every arrest. On it the sword won't swing: the attack checks for that one screen and refuses to start. The figure takes five pictures to raise his arm, and as soon as he points, the game stops moving Robin. The two soldiers who walk Robin's row of the map are moved onto his screen, one from each edge, and the moment either reaches him the screen is wiped. Robin stands in the castle's blue rooms at map row 6, column 11, the same screen one or two flowers buy from the Witch. He loses nothing: no energy, no weapon, no gold.</p>
+  <p>C64-Wiki calls the figure the King. The instructions' only royal is Prince John, in the last line of the Sheriff's proclamation: "Long live Prince John, Regent of all England".</p>
+</section>
+
+<section id="crash-cells">
+  <p class="fig">03 · Two missing screens</p>
+  <h2 class="t">Bug: two screens of the map would stop the computer dead, and walls keep Robin out of both</h2>
+  <p class="lede">Each screen of the wood is one byte in the map, naming the picture it is drawn from. Two bytes, at rows 5 and 6 of column 9, name a picture that doesn't exist. If Robin ever stepped onto either screen, the game would try to draw it and the computer would stop.</p>
+  <div class="plate" id="rw-crash">
+    <canvas id="rw-crash-cv" class="rw-canvas" width="960" height="512" aria-label="The twelve screens around map column 9, rows 4 to 7, drawn by the game's own code, with the two screens it cannot draw left black"></canvas>
+    <p class="rw-read" id="rw-crash-say">Loading the wood</p>
+    <p class="cap">Map columns 8 to 10 and rows 4 to 7, each screen drawn by the game's own drawing routine. The two black screens are the ones whose byte is <code data-nolink>$FF</code>. Directly below them is the room where the game is won.</p>
+  </div>
+  <p>The byte is <code data-nolink>$FF</code>. Its top bit asks for a mirrored picture, and the rest asks for picture 127, though the game has only 41. The drawing routine doesn't check. It looks up picture 127 past the end of its table of 41, finds the address zero there, and starts reading the bottom of the computer's memory as a list of scenery. A few steps later it jumps into a table of addresses inside the routine that draws blocks, and the first byte there, <code data-nolink>$42</code>, is one of a dozen values the C64's processor cannot run: it stops, and only a reset starts it again. On the original tape, a reset sets off the trap described at the bottom of this page.</p>
+  <p>No player ever saw it, because the scenery round the two screens is a wall on every side. From the screen to their left, to their right, above them and below them, something solid stops Robin before he reaches the edge that would carry him across. Whether the walls were drawn to hide two holes in the map, or the holes are two screens that were never finished, the code can't say.</p>
 </section>
 
 <section id="bishop">
-  <p class="fig">02 · The Bishop</p>
-  <h2 class="t">Secret: the two sacks of gold are a flag, and any kill collects them</h2>
-  <p class="lede">The instructions give the Bishop of Peterborough a guard, and killing the guard is said to bring the sacks. The code sets a flag instead, and the first thing Robin kills while the Bishop is about collects them.</p>
-  <p><code>place_characters</code> at <code>$B48D</code> puts the pair on a row, picks one of that row's records for the column and the x, and sets <code>$FC</code> to 1. The kill path reads <code>$FC</code> at <code>$CF7F</code>, clears it and calls <code>$CBF1</code> twice with a 4, which puts two sacks of gold at the front of the carried list. The flag says only that the Bishop is about, so it does not say which corpse brought the gold: the guard is what brings it, because the guard is what the staff can reach.</p>
-  <p>The staff's hit test walks the three character slots at <code>$1BB4</code>, <code>$1BB8</code> and <code>$1BBC</code> and never the walker's own record at <code>$1BCC</code>, while the bow's flying object reads the walker's own x. So the guard, an ordinary creature, is what the staff can kill, and the Bishop himself is what the arrow can reach. <code>$FB</code> reaching 7 moves him somewhere else and arms the flag again.</p>
-  <p>The tool-assisted longplay in <code>game.json</code> shows the same thing from outside the code: the run killed the guard and not the Bishop and was given two sacks. Which of the two pictures is the Bishop is still not named.</p>
-</section>
-
-<section id="ctrl">
-  <p class="fig">03 · The keyboard</p>
-  <h2 class="t">Secret: CTRL ends the game, and the instructions never say so</h2>
-  <p class="lede">Pause is RETURN, which the game's own documentation lists as "Pause/Restart Game". The key beside it ends the run outright.</p>
-  <p><code>pause_key</code> at <code>$8F47</code> drives row 0 of the keyboard matrix and tests column 1, which is RETURN, and clears <code>$B8</code> while the key is held. The interrupt tests <code>$B8</code> at <code>$8CF9</code> and skips its per-frame work, so play and the joystick freeze while the music carries on. The routine then waits for the key to come up, waits for it to go down again and sets <code>$B8</code> back, so one press pauses and the next resumes.</p>
-  <p><code>ctrl_ends_run</code> is called every pass of the play loop. It drives row 7 and tests column 2, which is CTRL, and sets <code>$D3</code> to 1 with <code>$D4</code> at 0, the pair that runs the game-over panel. One press ends the run.</p>
-  <p>Held live from the play snapshot with <code>work/pause_keys.py</code>: RETURN took <code>$B8</code> from 1 to 0, CTRL set <code>$D3</code>, and 3, SPACE and Q left both alone. C64-Wiki's "Enter pauses, CTRL restarts" is what the machine does, and the instructions mention only RETURN.</p>
-</section>
-
-<section id="shop">
-  <p class="fig">04 · The shop</p>
-  <h2 class="t">Secret: the seller's spot comes from a byte of his own picture</h2>
-  <p class="lede">The shop is on one of four screens, and the spot where the buyer must stand is worked out from a byte of the drawing script that puts the seller on the screen.</p>
-  <p><code>$9400</code> and <code>$9408</code> pick the screen from the four pairs at <code>$938F</code> when a game starts, so where the weapons are sold differs from game to game. All four are the same picture, <code>$04</code>. The three counters at <code>$CDF8</code>, <code>$CCA4</code> and <code>$CCF2</code> are called one after another every frame, so standing on the spot buys whatever the next gate allows, without a prompt.</p>
-  <p>Each counter first calls <code>seller_box_test</code>, which returns with the carry set only when <code>$76</code> is under <code>$2D</code> and <code>$75</code> lies inside a band forty pixels wide. That band starts at (<code>$9387</code> and seven) times twenty, and <code>$9387</code> is the second byte of the seller's drawing script: the picture number of his first block. Whether one byte holding both jobs is deliberate is open, so this page does not say the band is the seller's own x.</p>
-  <p>The test was run both ways from the play snapshot with three sacks in the carried list. At x 60 the weapon byte went from <code>$00</code> to <code>$01</code> and the sacks were taken; at x 88 and at x 100 nothing happened and the sacks stayed. The same three purchases were then run in order with five sacks: the sword set bit 0, the bow set bit 1 with ten arrows, and the charmed arrow added one while the ten stayed.</p>
-</section>
-
-<section id="numbers">
-  <p class="fig">05 · The panel's numbers</p>
-  <h2 class="t">Secret: "area covered" counts screens two at a time, and "overall" multiplies by the arrows</h2>
-  <p class="lede">The two figures on the game-over panel are not score. The first is a share of the wood Robin has stood in, and the second is that share weighted by the charmed arrows he holds.</p>
-  <p><code>mark_area</code> at <code>$CDA6</code> records each screen as it is drawn: one bit of the twenty bytes at <code>$1C70</code>, the byte chosen by the map row and the bit by half the map column, so a bit stands for a pair of screens and the 160 bits cover all 320. <code>area_percent</code> at <code>$CDB6</code> counts the bits that are set, divides by eight and multiplies by five, which is why the figure only moves in fives and why 160 bits read 100.</p>
-  <p><code>overall_score</code> at <code>$CDDF</code> takes that percentage four at a time and adds it once for each charmed arrow held plus one. Two arrows and ten per cent therefore read 6, and the figure grows with both.</p>
-  <div class="plate">
-    <div class="dw-grid">
-      <div>
-        <p class="dw-k"><label for="dw-bits">Screens stood in, in bits</label></p>
-        <input class="dw-slider" id="dw-bits" type="range" min="0" max="160" step="8" value="16" aria-label="Bits of the covered map that are set">
-        <p class="dw-k" style="margin-top:14px"><label for="dw-arrows">Charmed arrows held</label></p>
-        <input class="dw-slider" id="dw-arrows" type="range" min="0" max="3" step="1" value="2" aria-label="Charmed arrows held">
-      </div>
-      <div class="dw-read" id="dw-numbers-read"></div>
+  <p class="fig">04 · The Bishop</p>
+  <h2 class="t">The Bishop walks through Robin's sword, and killing his guard pays two bags of gold</h2>
+  <p class="lede">The instructions' villain is "the evil Bishop of Peterborough", whose stolen tithes are the gold Robin pays the Ent with. In the wood he walks with a guard at his side. Robin can kill the guard. The Bishop himself is never tested against a blade or an arrow, so nothing Robin carries can touch him.</p>
+  <div class="plate" id="rw-bishop">
+    <canvas id="rw-bishop-cv" class="rw-canvas" width="320" height="200" aria-label="The Bishop and his guard walking into Robin's sword: the guard falls, the Bishop walks on, run by the game's own code"></canvas>
+    <div class="rw-bar">
+      <button type="button" id="rw-bishop-go" disabled>▶ Wait for the Bishop with the sword</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
     </div>
-    <p class="cap">The game's own arithmetic: <code>$3E</code> is the bits divided by eight and multiplied by five, and <code>$3F</code> is <code>$3E</code> divided by four, added once for each arrow plus one, both divisions dropping the remainder. Held live with 16 bits set and two arrows, the panel drew "area covered 10" and "overall 06".</p>
+    <p class="rw-read" id="rw-bishop-say">Loading the game</p>
+    <p class="cap">The game's own code. Robin stands with the sword and the fire button held on the screen the pair are about to walk into, and they come to him. The two bags appear in the strip at the bottom of the screen, with the other things he carries.</p>
   </div>
+  <p>The pair are two figures that the game places together on a row of the map and walks side by side: the Bishop in red, in a tall pointed hat, and his guard in a helmet, drawn from the same pictures as the soldiers who shoot at Robin. The game tests the guard against Robin's sword and arrows. It never tests the Bishop. The guard's death is also the only one in the game that pays: the first time his body is drawn, two bags of gold join what Robin carries, once for each time the pair is placed. Killing an ordinary soldier pays nothing.</p>
 </section>
 
-<section id="deadloop">
-  <p class="fig">06 · The picture bank</p>
-  <h2 class="t">Secret: a loop that would hang the machine sits between two pictures</h2>
-  <p class="lede">Twenty-eight bytes of the picture bank are not a picture. They are a routine that clears 20 kilobytes and then clears the interrupt flag and jumps back to itself.</p>
-  <p><code>fill_and_hang</code> writes <code>256</code> zeroes through the pointer at <code>($02)</code> eighty times over and never moves the pointer, so the same 256 bytes are written eighty times over. Then it clears the interrupt flag and jumps to its own start, and nothing will ever interrupt it again.</p>
-  <p>The game never calls it, and the three vectors point at other code. It sits between the last of the ten rightward walk pictures, which ends at <code>$7EC4</code>, and the run of pictures that begins at <code>$8009</code>, and the bytes between are the routine and its zero padding. Whether it is a leftover of a screen wipe or a routine the programmers never wired up is not in the image.</p>
-</section>
-
-<section id="cells">
-  <p class="fig">07 · The map</p>
-  <h2 class="t">Two cells of the map name a picture the game does not have</h2>
-  <p class="lede">The map is 320 bytes of picture numbers, and two of them read <code>$FF</code>. Masked as the game masks them, that is picture 127, and the game has 38.</p>
-  <p>The two cells are at row 5 and row 6 of column 9. <code>$9206</code> stores the byte in <code>$89</code> and <code>$929C</code> takes its low seven bits for the picture number and bit 7 for the mirror flag, so both name picture <code>$7F</code> and the picture table at <code>$1294</code> holds 41 words. The word read would be the two bytes at <code>$1392</code>, past the end of the 41-word table and inside the shadow video matrix, so what it names is not a picture list at all.</p>
-  <p>What the game draws on those two screens has not been seen. Poking the map position and letting <code>$918F</code> draw the screen would settle it, and until then the honest answer is that the picture is unknown. The two cells are not on a route the longplay took.</p>
-</section>
-
-<section id="mirror">
-  <p class="fig">08 · The sprite memory</p>
-  <h2 class="t">Robin's left-hand sword frames are copies the game makes of his right-hand ones</h2>
-  <p class="lede">Thirteen pictures hold the swing, and the sprite memory shows one at a time. At every screen the game builds a second set, turned round, so a swing to the left has something to draw.</p>
-  <p>The thirteen pictures sit end to end from <code>$841D</code> to <code>$8C7C</code>, 128 bytes each, named by the word table at <code>$83E5</code>. <code>screen_setup</code> at <code>$8D31</code> sends each of them through <code>$96FA</code>, which reads a byte at a time, passes it through the 256-byte table that <code>$96B0</code> writes at <code>$0300</code>, and stores the result where the second table, at <code>$8401</code>, says: <code>$0A00</code>, <code>$0A80</code> and on to <code>$0F80</code> for the first twelve, and <code>$FDE0</code> for the last. A pass at <code>$972F</code> then swaps the first and third byte of every three-byte row, and that is what turns the picture round.</p>
-  <p>Which set is drawn comes from <code>$981B</code>. The step-left routine at <code>$995A</code> stores 2 there and the step-right routine at <code>$993A</code> stores 1; when <code>$9B90</code> reads 2 it patches the source address of the copy at <code>$9E19</code> from the <code>$83E5</code> entry to the <code>$8401</code> one. The copy puts 128 bytes at <code>$0800</code>, which the two sprite pointers at <code>$07F8</code> and <code>$07F9</code> name as sprites 0 and 1.</p>
-  <p>The left-hand set is built at every screen whether or not a swing happens, and the tape carries none of it: at the hand-over, <code>$0A00</code> still holds a piece of code. The Graphics tab draws the thirteen pictures as the file carries them, which is the right-hand set.</p>
+<section id="hermit">
+  <p class="fig">05 · The Hermit</p>
+  <h2 class="t">The Hermit heals Robin even when he brings his weapons to the door</h2>
+  <p class="lede">"There dwells in the greenwood an ancient hermit, who though thou be near death can cure thee of all ails", the instructions say. "But be warned that this saintly man will allow no weapons near his home." The code that heals Robin never looks at what he carries.</p>
+  <div class="plate" id="rw-hermit">
+    <canvas id="rw-hermit-cv" class="rw-canvas" width="320" height="200" aria-label="Robin walking up to the Hermit's hut carrying the sword and the bow, and his energy filling, run by the game's own code"></canvas>
+    <div class="rw-bar">
+      <button type="button" id="rw-hermit-go" disabled>▶ Walk up to the hut with the sword and the bow</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <p class="rw-read" id="rw-hermit-say">Loading the game</p>
+    <p class="cap">The game's own code. Robin starts below the hut with the sword, the bow and ten points of energy, the Hermit is brought home to the hut's screen, and the joystick is held up. The row of hearts in the strip at the bottom is Robin's energy.</p>
+  </div>
+  <p>The cure asks for three things, every time the game goes round its play loop: Robin is on the hut's screen, the Hermit is on that screen too, and Robin is standing in front of the hut. Each time round it then adds one point of energy, up to the full 38. Nothing in it reads what Robin is holding, so a Robin carrying everything the Ent sells is cured as quickly as one with empty hands.</p>
+  <p>The hut stands on one of three screens, chosen when a game starts, and the Hermit walks back and forth along that row of the map. The cure works only while he is at home.</p>
 </section>
 
 <section id="win">
-  <p class="fig">09 · The win</p>
-  <h2 class="t">Secret: the room that wins is drawn nine times, and only one of its cells counts</h2>
-  <p class="lede">Three charmed arrows on one square of the map end the game in Robin's favour. The same room stands at eight other places in the wood, and standing on any of them does nothing at all.</p>
-  <p><code>win_test</code> at <code>$8F2C</code> is the whole of it, and it asks three questions of three bytes: <code>$D6</code>, the charmed arrows, must read 3; <code>$88</code>, the map row, 7; and <code>$87</code>, the map column, 9. Any other answer returns at once. The play loop calls it at <code>$8EF6</code>, once a pass, so the test belongs to the frame rather than to a door in the drawing: whatever brings Robin onto row 7 column 9, the next pass ends the run, and a life, a sword or a bow plays no part in it.</p>
-  <p>Run live with <code>work/win_condition.py</code>, which pokes the three bytes and watches every store to <code>$D4</code>, the byte that says which ending to run. With none, one or two arrows on the square the game does nothing whatsoever: no message, no barrier, no death, and <code>$D3</code> stays 0, so play simply carries on. A column short, a row short, or three arrows anywhere else in the wood is the same nothing. Nor is the square marked in any way for the player.</p>
-  <p>Picture 33, the tournament room with the arched door, is what the map holds at nine cells: row 3 columns 8 and 12, row 4 column 6, row 7 columns 6 and 9, row 9 column 8, and its mirrored copy at row 4 columns 10 and 11 and row 7 column 7. Only row 7 column 9 wins, so a player who takes the room as the goal can walk through that door eight more times and be told nothing.</p>
-  <p>A win on the last life still wins. The death test, <code>lose_life</code> and the win test run one after another in the same pass, so a run whose energy gives out on the winning square has <code>$D4</code> set to 0 at <code>$9FA7</code> and overwritten with <code>$FF</code> at <code>$8F44</code> before the loop reads it. Either way the run ends on the same panel, with its first row reading "CONGRATULATIONS" instead of "GAME OVER"; the Maps tab draws the wood the nine cells sit in.</p>
+  <p class="fig">06 · The winning room</p>
+  <h2 class="t">The room where the game is won is one of nine castle rooms drawn from the same picture</h2>
+  <p class="lede">The game is won by carrying three charmed arrows into the room at map row 7, column 9. Its picture, a stone wall with a great arched door, is drawn on nine screens of the castle. Only a strip of stones and weeds across the foot of the door tells the one that counts from the other eight.</p>
+  <div class="plate" id="rw-rooms">
+    <canvas id="rw-rooms-cv" class="rw-canvas" width="960" height="384" aria-label="The nine screens of the castle drawn from the same picture, the winning one outlined"></canvas>
+    <p class="rw-read" id="rw-rooms-say">Loading the wood</p>
+    <p class="cap">Every screen whose map byte names picture 33, each drawn by the game's own drawing routine, with the winning room outlined and the strip at its door marked. The game colours part of the castle blue, and three of these rooms are in that part.</p>
+  </div>
+  <p>The strip is an ordinary piece of scenery, used on four other screens of the wood too, drawn from the winning room's own short list of extras. The test itself reads three things and nothing else: three charmed arrows, map row 7 and map column 9. Three arrows in any of the other eight rooms do nothing at all. The instructions send Robin to the Sheriff's archery tournament at Nottingham Castle, but they don't say which door it is behind.</p>
 </section>
 
-<section id="zeropage">
-  <p class="fig">10 · The zero page</p>
-  <h2 class="t">Secret: the game clears its own variables between screens, and saves one byte by patching an instruction</h2>
-  <p class="lede">The zero page holds the game's variables, and the game wipes it at every screen. One byte survives, and it survives because the clear rewrites its own code to put it back.</p>
-  <p><code>$4215</code> runs as each screen is drawn, called from <code>start_play</code> at <code>$8D4A</code>, and it stores zero over <code>$0002</code> to <code>$00FF</code>. Before the loop it reads <code>$30</code> and stores that address over the operand of its own <code>lda #$FF</code> at <code>$4225</code>. The instruction that follows the clear then loads <code>$30</code> instead of <code>$FF</code>, and the routine stores the value back before it returns.</p>
-  <p>That byte is the input mode. <code>read_joystick</code> at <code>$408A</code> tests it and reads control port 2 when it is set, and the keyboard matrix at <code>$412E</code> when it is clear. The same byte picks which of two pairs of strips the game draws above and below the play row, so the panel shows the control the game is listening to. <code>play_video_setup</code> sets it as the video is set up, and two entries of the title menu switch it.</p>
-  <p>The game rebuilds the rest of the area as it goes. Most of it is a scratch pad: six 16-bit addresses for copying memory, each with its own adder at <code>$4036</code>, which a routine loads with whatever it is about to copy and leaves there for the next routine to overwrite. The interrupt copies <code>$02</code> to <code>$0B</code> aside at <code>$8CE5</code> and restores them at <code>$8D14</code>, because its per-frame work uses the same bytes as the drawing code it interrupts. Where the real state lives is the listing's own names: his column and row on the map at <code>$87</code> and <code>$88</code>, his place in the play area at <code>$75</code> and <code>$76</code>, the energy at <code>$F7</code>, and the weapon at <code>$A9</code>.</p>
+<section id="reset-trap">
+  <p class="fig">07 · The reset trap</p>
+  <h2 class="t">The original tape wipes part of the game and hangs if the computer is reset</h2>
+  <p class="lede">When a C64 is reset, it first looks for a cartridge, by checking for the letters CBM80 at address <code data-address>$8004</code>. The original tape puts those letters there, in the middle of the game, so a reset runs a routine of the game's own instead of starting BASIC.</p>
+  <div class="plate">
+    <table>
+      <thead><tr><th>Address</th><th>On the original tape</th><th>In the copy this site reads</th></tr></thead>
+      <tbody>
+        <tr><td><code data-address>$8000</code></td><td><code data-nolink>$7EC5</code>, the address for a reset</td><td>zero</td></tr>
+        <tr><td><code data-address>$8002</code></td><td><code data-nolink>$7EC5</code>, the address for the RESTORE key</td><td>zero</td></tr>
+        <tr><td><code data-address>$8004</code></td><td><code data-nolink>C3 C2 CD 38 30</code>, the letters CBM80</td><td>zero</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">The nine bytes as the original tape loads them, read from the original game at its title menu, beside the same addresses in the cracked release this site's listing comes from.</p>
+  </div>
+  <p>Both addresses name <code>fill_and_hang</code>. It writes zeros over 256 bytes of Robin's walking pictures, eighty times over, and then loops on itself for ever. The C64 has no reset button of its own, but many owners fitted one, to stop a game and look at it in memory or to type in a cheat. On the original tape, pressing it left the game wrecked and the machine stuck. The cracked release has the nine bytes cleared, so a reset there starts BASIC as usual. The routine is still in the game, and nothing else calls it.</p>
 </section>
 
 </main>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script src="reference/robin-page.js"></script>
 <script>
+/* robin-discoveries: every picture and scene on this page comes from the game's own code
+   (reference/robin-page.js) */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-
-  // The Witch's price list, from the eight words at $C0B3 and the runs of 15 December 2026.
-  const TIERS = [
-    { flowers: 0, where: 'one of four screens at random', extra: 'the weapon and the quiver are cleared' },
-    { flowers: 1, where: 'column 11, row 6', extra: '' },
-    { flowers: 2, where: 'column 11, row 6', extra: '' },
-    { flowers: 3, where: 'one of four screens at random, and one of them is a room of the castle', extra: '' },
-    { flowers: 4, where: 'one of four screens at random, and one of them is a room of the castle', extra: '' },
-    { flowers: 5, where: 'the screen the shop stands on', extra: '' },
-    { flowers: 6, where: 'the screen the shop stands on', extra: 'and the energy goes back to 38' }
-  ];
-  let flowers = 6;
-  function witch() {
-    const t = TIERS[flowers];
-    $('dw-witch-read').innerHTML =
-      'With <b>' + flowers + '</b> flower' + (flowers === 1 ? '' : 's') + ' in the list she takes <b>' + flowers + '</b>' +
-      (flowers === 0 ? ' and clears the weapons' : '') + '.<br>Robin wakes on <b>' + t.where + '</b>' +
-      (t.extra ? ', ' + t.extra : '') + '.';
-    for (const b of document.querySelectorAll('[data-flowers]'))
-      b.setAttribute('aria-pressed', String(+b.dataset.flowers === flowers));
+  const SAYS = ['rw-witch-say', 'rw-king-say', 'rw-crash-say', 'rw-bishop-say', 'rw-hermit-say', 'rw-rooms-say'];
+  const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
+  if (!ready) {
+    for (const id of SAYS) $(id).textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.';
+    return;
   }
-  for (const b of document.querySelectorAll('[data-flowers]')) b.onclick = () => { flowers = +b.dataset.flowers; witch(); };
-
-  function numbers() {
-    const bits = +$('dw-bits').value, arrows = +$('dw-arrows').value;
-    const area = Math.floor(bits / 8) * 5;
-    const overall = (arrows + 1) * Math.floor(area / 4);
-    $('dw-numbers-read').innerHTML =
-      'Bits of the covered map set: <b>' + bits + '</b> of 160<br>' +
-      '“area covered” <b>' + area + '</b><br>' +
-      '“overall” <b>' + String(overall).padStart(2, '0') + '</b> with <b>' + arrows + '</b> charmed arrow' + (arrows === 1 ? '' : 's');
+  let loading = null, drawing = null;
+  // the listing, and the game started once from its first instruction to the first pass of its play
+  // loop; every scene restores a copy of that machine
+  function game() {
+    if (!loading) loading = C64.load('listing.json').then((L) => ({ L, S: RW.machine(L).save() }));
+    return loading;
   }
-  $('dw-bits').oninput = numbers;
-  $('dw-arrows').oninput = numbers;
+  // draw_screen on the processor alone, for the pictures of whole screens
+  function screens() {
+    if (!drawing) drawing = C64.load('listing.json').then((L) => RW.draw(L));
+    return drawing;
+  }
+  const restore = (S) => C64Machine.Machine.restore(S);
+  function whenSeen(el, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '400px' });
+    io.observe(el);
+  }
+  const press = (buttons, on) => { for (const b of buttons) b.setAttribute('aria-pressed', String(b === on)); };
+  const fail = (say) => (e) => { console.error(e); say.textContent = 'The game did not start here: ' + e.message; };
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  // the carried list at $1C84: kind 4 is a bag of gold, 1 to 3 the flowers
+  function carried(m) {
+    let gold = 0, flowers = 0;
+    for (let i = 0; i < 8; i++) { const k = m.ram[0x1C84 + i]; if (k === 4) gold++; else if (k) flowers++; }
+    return { gold, flowers };
+  }
+  const CASTLE = { '6,11': 'in the castle\'s blue rooms', '9,12': 'in the castle\'s blue rooms', '9,14': 'at the Ent\'s tree' };
 
-  witch(); numbers();
+  // ---- 01 the Witch ---------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-witch'), cv = $('rw-witch-cv'), say = $('rw-witch-say'), pic = $('rw-witch-pic');
+    const buttons = [...box.querySelectorAll('[data-flowers]')];
+    let S = null, v = null;
+    function run(n) {
+      const m = restore(S);
+      RW.scene.witch(m, n);
+      m.ram[0xF7] = 20; RW.call(m, 0xCC69);
+      let came = -1, moved = -1;
+      v.show(m, { onFrame(m, k) {
+        const c = carried(m), row = m.ram[0x88], col = m.ram[0x87];
+        if (came < 0 && m.ram[0xDD]) came = k;
+        if (moved < 0 && (row !== 7 || col !== 4)) moved = k;
+        let text = 'Flowers <b>' + c.flowers + '</b> · gold <b>' + c.gold + '</b> · energy <b>' + m.ram[0xF7] + '</b> of 38 · ' +
+          (m.ram[0xA9] ? 'the sword in his hand' : 'no weapon') + '<br>';
+        if (moved >= 0) {
+          const where = CASTLE[row + ',' + col];
+          text += 'She took ' + (n ? plural(n, 'flower', 'flowers') : 'his sword, as he had no flowers') +
+            '. Robin wakes at map row <b>' + row + '</b>, column <b>' + col + '</b>' + (where ? ', ' + where : '') + '.';
+        } else if (came >= 0) text += n ? 'The Witch rises beside the path and takes what he carries.' : 'The Witch rises, and he has nothing for her.';
+        else text += 'Robin walks onto her screen.';
+        say.innerHTML = text;
+        return moved >= 0 && k > moved + 160;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      RW.cells(pic.getContext('2d'), g.L.ram.subarray(0x7847, 0x7847 + 96), 3, 4, [0xAE, 7], 0, 0, 6);
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      for (const b of buttons) { b.disabled = false; b.addEventListener('click', () => { press(buttons, b); run(+b.dataset.flowers); }); }
+      const m = restore(S); RW.scene.witch(m, 5); v.show(m, { onFrame: (m, k) => k > 1 });
+      say.textContent = 'Choose how many flowers Robin brings her.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 02 the King ------------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-king'), cv = $('rw-king-cv'), say = $('rw-king-say'), go = $('rw-king-go'), pic = $('rw-king-pic');
+    let S = null, v = null;
+    const frames = [];
+    // his five 128-byte pictures, named by the five words at bitmap_frame_table ($75BD), coloured as
+    // bitmap_blit colours them: $A4 in the screen matrix, 7 in colour RAM
+    function paintKing(i) {
+      const ctx = pic.getContext('2d');
+      ctx.clearRect(0, 0, pic.width, pic.height);
+      RW.cells(ctx, frames[i], 4, 4, [0xA4, 7], 0, 0, 6);
+    }
+    function run() {
+      const m = restore(S);
+      RW.scene.king(m);
+      const row = m.ram[0xFD20], col = m.ram[0xFD21];
+      let held = -1, gone = -1;
+      v.show(m, { onFrame(m, k) {
+        const here = m.ram[0x88] === row && m.ram[0x87] === col;
+        if (here && held < 0 && m.ram[0x8CFE] === 0) held = k;
+        if (!here && gone < 0) gone = k;
+        let text = 'Map row <b>' + m.ram[0x88] + '</b>, column <b>' + m.ram[0x87] + '</b> · energy <b>' + m.ram[0xF7] + '</b> of 38 · ' +
+          (m.ram[0xA9] & 1 ? 'the sword in his hand' : 'no weapon') + '<br>';
+        if (gone >= 0) text += 'Taken to the castle\'s blue rooms, with everything he carried.';
+        else if (held >= 0) text += 'He points. Robin can\'t move, and two soldiers close in from both sides.';
+        else text += 'The fire button is held, and the sword doesn\'t swing.';
+        say.innerHTML = text;
+        return gone >= 0 && k > gone + 120;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      for (let i = 0; i < 5; i++) { const p = RW.word(g.L.ram, 0x75BD + 2 * i); frames.push(g.L.ram.subarray(p, p + 128)); }
+      paintKing(0);
+      let i = 0;
+      setInterval(() => { if (!document.hidden) { i = (i + 1) % 8; paintKing(Math.min(i, 4)); } }, 260);
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      go.disabled = false; go.addEventListener('click', run);
+      const m = restore(S); RW.scene.king(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
+      say.textContent = 'His screen is at map row ' + m.ram[0xFD20] + ', column ' + m.ram[0xFD21] + ' in this game.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- whole screens, drawn by draw_screen --------------------------------------------------
+  // a grid of screens at 320 by 128 (character rows 2 to 17), each from the game's own drawing
+  function grid(ctx, D, cells, across) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    cells.forEach((cell, i) => {
+      const x = (i % across) * 320, y = Math.floor(i / across) * 128;
+      const s = D.screen(cell.row, cell.col);
+      cell.x = x; cell.y = y; cell.ok = !!s;
+      if (s) RW.paint(ctx, RW.pixels(s, 2, 16), 1, x, y);
+    });
+    ctx.strokeStyle = '#15171b'; ctx.lineWidth = 4;
+    for (const c of cells) ctx.strokeRect(c.x, c.y, 320, 128);
+  }
+  function label(ctx, text, x, y, colour) {
+    ctx.font = '500 15px "IBM Plex Mono", ui-monospace, monospace';
+    const w = ctx.measureText(text).width + 12;
+    ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(x, y, w, 22);
+    ctx.fillStyle = colour || '#e9e7e1'; ctx.fillText(text, x + 6, y + 16);
+  }
+
+  // ---- 02 the two screens that are not there ---------------------------------------------------
+  (() => {
+    const box = $('rw-crash'), cv = $('rw-crash-cv'), say = $('rw-crash-say');
+    whenSeen(box, () => screens().then((D) => {
+      const ctx = cv.getContext('2d'), cells = [];
+      for (let row = 4; row <= 7; row++) for (let col = 8; col <= 10; col++) cells.push({ row, col });
+      grid(ctx, D, cells, 3);
+      for (const c of cells) {
+        if (!c.ok) {
+          ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = '#d04a3a'; ctx.lineWidth = 3;
+          ctx.strokeRect(c.x + 6, c.y + 6, 308, 116); ctx.restore();
+          ctx.font = '500 20px "IBM Plex Mono", ui-monospace, monospace'; ctx.fillStyle = '#ff8a7a';
+          ctx.textAlign = 'center'; ctx.fillText('$FF · no picture', c.x + 160, c.y + 70); ctx.textAlign = 'left';
+        }
+        if (c.row === 7 && c.col === 9) {
+          ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 4; ctx.strokeRect(c.x + 2, c.y + 2, 316, 124);
+          label(ctx, 'the winning room', c.x + 8, c.y + 98, '#ffd54a');
+        }
+        label(ctx, 'row ' + c.row + ', col ' + c.col, c.x + 8, c.y + 8);
+      }
+      say.innerHTML = 'Columns <b>8</b> to <b>10</b>, rows <b>4</b> to <b>7</b> of the map. Ten screens drawn, two that cannot be.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 03 the Bishop ----------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-bishop'), cv = $('rw-bishop-cv'), say = $('rw-bishop-say'), go = $('rw-bishop-go');
+    let S = null, v = null;
+    function run() {
+      const m = restore(S);
+      RW.scene.bishop(m);
+      let fell = -1, paid = -1;
+      v.show(m, { onFrame(m, k) {
+        const c = carried(m);
+        if (fell < 0 && m.ram[0xFB]) fell = k;
+        if (paid < 0 && c.gold >= 2) paid = k;
+        let text = 'Gold carried <b>' + c.gold + '</b> bags<br>';
+        if (paid >= 0) text += 'The guard is dead and two bags of gold are Robin\'s. The Bishop walks on through the sword.';
+        else if (fell >= 0) text += 'The guard falls.';
+        else text += 'The Bishop and his guard walk in from the right.';
+        say.innerHTML = text;
+        return (paid >= 0 && k > paid + 110) || k > 700;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      go.disabled = false; go.addEventListener('click', run);
+      const m = restore(S); RW.scene.bishop(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
+      say.textContent = 'Robin waits with the sword drawn.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 04 the Hermit ----------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-hermit'), cv = $('rw-hermit-cv'), say = $('rw-hermit-say'), go = $('rw-hermit-go');
+    let S = null, v = null;
+    function run() {
+      const m = restore(S);
+      RW.scene.hermit(m);
+      let full = -1;
+      v.show(m, { onFrame(m, k) {
+        const e = m.ram[0xF7], home = (m.ram[0x1C8D] & 15) === m.ram[0x87];
+        if (full < 0 && e >= 38) full = k;
+        say.innerHTML = 'Energy <b>' + e + '</b> of 38 · carrying <b>the sword and the bow</b> · the Hermit ' +
+          (home ? 'is at home' : 'has walked on') + '<br>' +
+          (full >= 0 ? 'Cured, weapons and all.' : e > 10 ? 'At the door, Robin\'s energy climbs a point a pass.' : 'Robin walks up to the hut.');
+        return (full >= 0 && k > full + 120) || k > 600;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      go.disabled = false; go.addEventListener('click', run);
+      const m = restore(S); RW.scene.hermit(m); m.joy = 0x1F; v.show(m, { onFrame: (m, k) => k > 1 });
+      say.textContent = 'Robin stands below the hut with ten points of energy left.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 05 nine rooms from one picture ------------------------------------------------------------
+  (() => {
+    const box = $('rw-rooms'), cv = $('rw-rooms-cv'), say = $('rw-rooms-say');
+    whenSeen(box, () => screens().then((D) => {
+      const ctx = cv.getContext('2d'), cells = [];
+      for (let row = 0; row < 20; row++) for (let col = 0; col < 16; col++) {
+        const b = D.base[0xE9E8 + 16 * row + col];
+        if (b !== 0xFF && (b & 0x7F) === 33) cells.push({ row, col, mirrored: !!(b & 0x80) });
+      }
+      cv.height = 128 * Math.ceil(cells.length / 3);
+      grid(ctx, D, cells, 3);
+      for (const c of cells) {
+        const win = c.row === 7 && c.col === 9;
+        if (win) {
+          ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 4; ctx.strokeRect(c.x + 2, c.y + 2, 316, 124);
+          // the room's own extra: block $50 at cell $43, character row 8, block column 3 (cells 15 to 19)
+          ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeRect(c.x + 116, c.y + 45, 48, 14); ctx.restore();
+        }
+        label(ctx, 'row ' + c.row + ', col ' + c.col + (c.mirrored ? ' · mirrored' : '') + (win ? ' · the win' : ''), c.x + 8, c.y + 8, win ? '#ffd54a' : null);
+      }
+      say.innerHTML = '<b>' + cells.length + '</b> screens of the map name picture 33, <b>' + cells.filter((c) => c.mirrored).length + '</b> of them mirrored.';
+    }).catch(fail(say)));
+  })();
 })();
 </script>
