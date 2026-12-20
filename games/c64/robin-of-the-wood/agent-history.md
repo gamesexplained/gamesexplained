@@ -2472,3 +2472,64 @@ lists 38 routines that keep the disassembler's name (`s_4036`, `s_4044`,
 support code; they are in `TODO.md`. And the `$70`/`$71` slip, the six
 unread bytes and the unused `$14`/`$15` pair are all harmless, so none of
 them needs a code change: they are in `facts.md` under "The zero page".
+
+## 19 and 20 December 2026: the maintainer's check and the Silver pass
+
+A maintainer (air) asked for Silver, with ten notes on the pages. The run
+was on claude-opus-5-5, which is proven, and it did the maintainer's check
+the unrecorded model needed.
+
+- **The check.** A sample of 65 (seed 61219) found 36 wrong, so the whole
+  listing was audited: 1,032 comments in six ranges, one checker
+  each, and every claim in `facts.md` and `features.md`, with 661
+  corrected. A second sample (seed 61220) found 4, which were corrected
+  with two more comments that made the same claim.
+- **The original tape.** `kit/c64/tap.py` reads the original `.tap`, so
+  `media.json` lists its eleven blocks: the Arc of Yesod preview that opens
+  side one, the loader, the loading picture in three blocks, and the game.
+  Block 5 holds the code that shows the picture, which is where its cyan
+  background and grey border come from.
+- **The pages run the game.** The old pages carried JavaScript copies of
+  the drawing routines, and their counts were wrong in places (38 pictures
+  and 116 mirrored screens on the map, where the map uses 37 and mirrors
+  114). Every widget now boots the listing's bytes from `$4000` in the
+  kit's machine (`reference/robin-page.js`). Two things had to be learned
+  first: the listing is the game as it stood in play, and the game patches
+  86 bytes of its own code on the way there, so those are put back from
+  `work/entry.vsf` or the start-up builds the hedgehog's table a row too
+  low; and the box tests are 20 pixels times a byte wide, not 16, which a
+  first guess had wrong and the shop scene showed.
+- **Finds.** The crowned figure C64-Wiki calls the King was open in
+  `features.md`; run whole, his screen refuses the sword, two soldiers
+  walk in, and Robin is put in the castle's blue rooms with nothing lost.
+  The two `$FF` map cells stop the processor on `$42` at `$958D` if Robin
+  is put there, and walls keep him out. The Hermit's cure never looks at
+  the weapons the instructions say he forbids. The winning room's picture
+  is used nine times, and a strip of rubble is the only difference.
+  The unarmed swing is a wooden staff, the quarterstaff of Computer
+  Gamer's review; an
+  early draft of the Graphics text called it bare hands until the
+  pictures were looked at closely.
+- **The Overview** is from the cassette inlay, the four magazines of 1985
+  and 1986 read off their scans, Planet Sinclair's 1997 interviews with
+  Odin's staff, and the High Voltage SID Collection, whose credit for the
+  music differs from the staff's own.
+- **The reader review** (`75-review`, claude-opus-5-5, a reader that
+  wrote none of the pages, its report in `work/reports/reader-review.md`)
+  found ten weaknesses, thirteen sentences it had to read twice and four
+  findings in the notes that no page used. Fixed: the swing scene gained
+  the bank, where the blade passes over a soldier (y 46; the swing kills
+  only for y 56 to 95); the staff and the sword kill on the same frame,
+  which became a Discoveries section; the score on the end panel is
+  explained, with the panel's MAGIC ARROWS beside the instructions'
+  "charmed"; the Bishop's guard comes back with two more bags each time;
+  the four pictures no map byte names (29, 30, 39 and 40) are drawn on
+  Maps, and the castle's range of pictures was corrected; the hedgehog's
+  four frames are drawn large on Graphics; the strip under the wood is
+  labelled once on How it works; the Overview no longer says the longplay
+  shows the Hermit; every sentence in the table was rewritten. Left, with
+  the reason: the two missing screens are not marked by a wall on Maps,
+  since the walls are scenery the screens around them already draw (the
+  How it works buttons that step onto them are now named "Step through
+  the map", and the screen's line says walls keep Robin out); the flowers that may run short
+  went to `TODO.md`, because nobody has played a long game to see it.

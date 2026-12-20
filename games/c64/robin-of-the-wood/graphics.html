@@ -7,8 +7,10 @@
 :root{
   --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
   --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
-  --link:#1f5fa8; --accent:#1f5fa8;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
   --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
   --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
   --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
   --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
@@ -23,421 +25,450 @@ h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var
 .hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
 .hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
 section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
 .fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
 h2.t{font-size:var(--h2);margin-bottom:12px}
 .lede{color:var(--ink-soft);margin:0 0 30px}
 .plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
-:where(section > .plate) + :is(p,ul,ol,dl,table,figure,div){margin-top:22px}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
 .cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:22px;--h1:34px}}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
 th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
-.gx-fig{width:100%;max-width:168px;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
-.gx-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
-#gx-hog{max-width:288px;width:100%;min-width:216px}
-@media (max-width:700px){.gx-row{grid-template-columns:1fr}}
-.gx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
-.quote{margin:22px 0;padding:2px 0 2px 18px;border-left:3px solid var(--accent);color:var(--ink)}
-.quote p{margin:0 0 10px;font-size:18px;line-height:1.5}
-.quote .cap{margin:0;font-size:14px;color:var(--ink-mute);line-height:1.55}
-.gx-k{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
-.gx-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;margin-top:18px;max-width:560px}
-.gx-sheet figure{margin:0}
-.gx-sheet canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:4px}
-.gx-sheet figcaption{font-family:var(--fm);font-size:11px;color:var(--ink-mute);margin-top:4px;text-align:center}
-.gx-shot{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
-.gx-shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:760px){:root{--gx:22px;--h1:34px}.gx-shots{grid-template-columns:1fr}}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+.rw-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px}
+.rw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.rw-bar .rw-k{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-right:2px}
+.rw-read{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin-top:12px;line-height:1.7}
+.rw-read b{color:var(--ink)}
+.rw-map{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px;cursor:crosshair}
+.rw-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.rw-grid2{grid-template-columns:1fr}}
+.rw-state{font-family:var(--fm);font-size:13px;line-height:1.9;color:var(--ink-soft)}
+.rw-state b{color:var(--ink);font-weight:500}
+.rw-say{min-height:2.6em;color:var(--ink-soft);margin-top:10px}
+.rw-say b{color:var(--ink)}
+.rw-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.rw-pair{grid-template-columns:1fr}}
+.rw-note{font-size:14px;color:var(--ink-mute);margin-top:10px}
+.rw-fig{width:100%;max-width:200px;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
+.rw-stage{position:relative;margin-top:12px}
+.rw-stage .rw-canvas{margin:0}
+.rw-box{position:absolute;border:2px solid #ffd54a;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.rw-canvas + .rw-read,.rw-stage + .rw-read{min-height:1.7em}
+.plate > .rw-canvas{margin-top:12px}
+.gx-group{margin:0 0 30px}
+.gx-group:last-child{margin-bottom:0}
+.gx-group h3{font-size:17px;font-weight:700;margin:0 0 4px}
+.gx-group p{font-size:15px;color:var(--ink-soft);margin:0 0 12px;line-height:1.55}
+.gx-tiles{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.gx-tile{background:#1b1c20;border-radius:6px;padding:8px 8px 6px;max-width:100%;width:max-content}
+.gx-tile canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border-radius:2px}
+.gx-tile canvas.gx-strip{margin:8px 0 0}
+.gx-tile span{display:block;font-family:var(--fm);font-size:11.5px;color:#d2d0ca;margin:6px 0 0;line-height:1.4;max-width:300px}
+.gx-tile .gx-live{color:#9a9893;margin-top:2px;min-height:1.4em}
+.gx-tile .gx-live b{color:#fff;font-weight:500}
+.gx-tile.gx-wide{width:100%}
+.gx-tile.gx-wide canvas{width:100%;max-width:none}
+.gx-tile.gx-wide span{max-width:none}
+.gx-miss{font-family:var(--fm);font-size:13px;color:var(--ink-mute);margin:0 0 10px}
+.gx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.gx-two img{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px}
+.gx-two figcaption,.gx-menu figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.gx-menu{max-width:520px;margin-top:26px}
+.gx-menu img{width:100%;height:auto;image-rendering:pixelated;border-radius:6px;display:block}
+@media (max-width:760px){.gx-two{grid-template-columns:1fr}}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">1985 · Odin Computer Graphics</p>
   <h1>Robin of the Wood</h1>
-  <p class="sub">Every shape the wood moves with, drawn from the game's own picture banks in the colours its registers hold: the hedgehog, Robin's walk and swing, the Sheriff's men of three slots, the characters that walk a row, and the screens before the game.</p>
+  <p class="sub">Robin, the soldiers, the Bishop, his guard and the Hermit are each a pair of sprites. The hedgehog, the King and the Witch are painted straight into the picture of the wood, a few bytes at a time.</p>
 </header>
 <main class="wrap">
 
 <section id="cast">
-  <p class="fig">01 · Everything that moves</p>
-  <h2 class="t">Two sprites for Robin, two for each character, and the rest in the picture</h2>
-  <p class="lede">The game has eight sprites and uses six of them. Robin takes sprites 0 and 1, and each of the three character slots takes a pair of its own. Everything else that moves is painted into the bitmap: the hedgehog, the characters that walk a row, the soldiers' shots, the corpses and the swing's mark.</p>
-  <div class="plate">
-    <table>
-      <tr><th>What moves</th><th>Drawn with</th><th>Where the bytes are</th></tr>
-      <tr><td>Robin</td><td>sprites 0 and 1, 21 rows apart at one x</td><td>walk pictures <code>$79E5</code>, the attack's <code>$841D</code></td></tr>
-      <tr><td>A soldier (three character slots)</td><td>a pair of sprites, 2/3, 4/5 or 6/7</td><td>twelve 104-byte pictures at <code>$69FD</code></td></tr>
-      <tr><td>The figure that walks with a soldier</td><td>the same pair of sprites</td><td>four 104-byte pictures at <code>$6EDD</code></td></tr>
-      <tr><td>The Hermit, walking his row</td><td>the picture, in the buffer at <code>$1BDC</code></td><td>eight 96-byte pictures at <code>$707D</code></td></tr>
-      <tr><td>The hedgehog</td><td>the bitmap, an exclusive-ORed patch 24 bytes wide</td><td>four 16-byte frames at <code>$755D</code></td></tr>
-      <tr><td>A soldier's shot</td><td>one bitmap byte, exclusive-ORed on and off</td><td>no picture at all</td></tr>
-      <tr><td>A corpse</td><td>two 24-byte strips painted into rows 12 and 13</td><td><code>$F788</code> and <code>$F7A0</code></td></tr>
-      <tr><td>The swing's mark</td><td>an 80-byte frame XORed into the bitmap</td><td>the attack's thirteen scripts at <code>$861D</code></td></tr>
-    </table>
-    <p class="cap">The panel along the bottom is painted into the bitmap too, from its own alphabet of 26 letters and 10 numerals, and it is the one cast this page does not draw: the layout of those 32-byte pictures across the two cells they fill was not settled here, so a viewer would be a guess. A shape is otherwise one fixed-size bank and a word table, and every routine in the game copies the bytes its table names rather than interpreting a picture.</p>
-  </div>
-</section>
+  <p class="fig">01 · The cast</p>
+  <h2 class="t">Every figure in the wood, moved by the game's own code</h2>
+  <p class="lede">The game itself runs in this page, a frame every fiftieth of a second, and each figure here is drawn from the bytes it copies into the video chip's memory. Under each figure are all the pictures it can be drawn from, with the one showing marked.</p>
+  <div class="plate" id="gx-cast">
+    <p class="gx-miss" id="gx-wait">Loading the game</p>
 
-<section id="hedgehog">
-  <p class="fig">02 · The hedgehog</p>
-  <h2 class="t">The smallest thing in the wood, and the one players remember</h2>
-  <p class="lede">Four 16-byte frames, eight rows tall and two cells wide, exclusive-ORed into the picture as it walks a row. It cannot be killed, it takes a point of energy every pass it shares with Robin, and the players who write about the game rank it above the Sheriff's men.</p>
-  <div class="plate">
-    <div class="gx-row">
-      <canvas class="gx-fig" id="gx-hog" width="288" height="96" aria-label="The hedgehog's four frames, the patch shifted a pixel at a time as the game draws it"></canvas>
-      <div>
-        <div class="gx-bar">
-          <span class="gx-k">Sub-cell shift</span>
-          <button type="button" data-shift="0" aria-pressed="true">0</button>
-          <button type="button" data-shift="1" aria-pressed="false">1</button>
-          <button type="button" data-shift="2" aria-pressed="false">2</button>
-          <button type="button" data-shift="3" aria-pressed="false">3</button>
-        </div>
-        <div class="gx-bar">
-          <span class="gx-k">Ground</span>
-          <button type="button" data-ground="1" aria-pressed="true">Hedgehog on</button>
-          <button type="button" data-ground="0" aria-pressed="false">Ground alone</button>
-        </div>
-        <p class="cap"><b>Four frames, one patch.</b> <code>hedgehog_frame_table</code> at <code>$7555</code> names the frames at <code>$755D</code>, <code>$7575</code>, <code>$758D</code> and <code>$75A5</code>, and <code>$A3</code>'s two phase bits pick one. A frame is two cells of eight bytes, and <code>$BCA8</code> builds the 24-byte patch from it: the third cell starts zeroed, and <code>$BD6B</code> shifts the whole patch one pixel right, the low bit of each byte falling into the next, for each of the low two bits of x. The buttons above step that shift. The patch is then XORed into the bitmap at <code>$2F00</code>, character row 12, and the ground band behind it stands for the cells it walks over: on screen the hedgehog is those cells' own colours turned inside out, which is why the wood's undergrowth changes colour under it and changes back when it has gone.</p>
-      </div>
+    <div class="gx-group">
+      <h3>Robin</h3>
+      <p>Two sprites, one above the other, make one figure 24 pixels wide and 42 tall, and every figure that walks the wood is built the same way. Walking, Robin steps to the next picture every fourth frame: ten pictures to walk right, the same ten turned round to walk left, and six each to walk up and down the screen. A swing replaces the whole figure with pictures of its own, one every six frames: four with the wooden staff he carries before he has a weapon, five with the sword and four with the bow.</p>
+      <div class="gx-tiles" id="gx-robin"></div>
     </div>
-  </div>
-  <p>What it costs is one point of the energy at <code>$F7</code> for every pass it shares with Robin, charged at <code>hedgehog_hit_test</code> <code>$BB98</code> when its column is his, its stored x lies within twelve pixels of his <code>$75</code> and his pixel row <code>$76</code> is 53 to 74. The hazard cells of the scenery cost five points each by the same counter and a life at eight, so the hedgehog is the smaller of the two harms in the code and the larger in most players' memory.</p>
-  <p>Two reviews say it better than a table of addresses. Lemon64's reader review of 14 October 2025 puts it plainly:</p>
-  <blockquote class="quote">
-    <p>One discovery that stuck with me as a kid.... hedgehogs are far deadlier than the Sheriff's men! (haha it's true!) Those little spikes will drain your energy and kill you faster than any guard.</p>
-    <p class="cap">CheekyCommodoreGamer, "Robin of the Wood", Lemon64, 14 October 2025, <a href="https://www.lemon64.com/review/robin-of-the-wood/1449">lemon64.com/review/robin-of-the-wood/1449</a>. The same review's summary: "Hedgehogs are more dangerous than the guards".</p>
-  </blockquote>
-  <p>Zzap!64's review took the other view. It praised the game's "characters who are all excellently defined and animated&hellip;" and called the hedgehogs "cute little hedgehogs", which is the shape's own testimony: four frames of a round animal with a spiny back and a snout, drawn eight rows high. The sword is never tested against it, because the hit test at <code>$BA90</code> walks the three character slots and never the hedgehog's record, and the bow's flying object passes it by the same omission.</p>
-</section>
 
-<section id="robin">
-  <p class="fig">03 · Robin</p>
-  <h2 class="t">Ten pictures to walk right, ten to walk left, six each way up and down</h2>
-  <p>A frame is 96 bytes, and <code>$99F3</code> copies it to <code>$0820</code>, 32 bytes into the two-sprite window at <code>$0800</code>. The window is two sprites of 63 bytes and the 64th byte of a sprite is never displayed, so the lower sprite begins at byte 64. The picture is copied whole, in the order the window shows it, and the window is what this page draws.</p>
-  <div class="plate">
-    <div class="gx-row">
-      <canvas class="gx-fig" id="gx-walk" width="144" height="252" aria-label="Robin's walk pictures for the chosen direction cycling"></canvas>
-      <div>
-        <div class="gx-bar">
-          <span class="gx-k">Direction</span>
-          <button type="button" data-dir="0" aria-pressed="true">Right</button>
-          <button type="button" data-dir="1" aria-pressed="false">Left</button>
-          <button type="button" data-dir="2" aria-pressed="false">Down</button>
-          <button type="button" data-dir="3" aria-pressed="false">Up</button>
-        </div>
-        <div class="gx-bar">
-          <span class="gx-k">Pace</span>
-          <button type="button" data-walk-pace="move" aria-pressed="true">As he walks</button>
-          <button type="button" data-walk-pace="slow" aria-pressed="false">One frame a second</button>
-        </div>
-        <p class="cap"><b>The walk.</b> The bank at <code>$799F</code> holds 35 words, and the five bases at <code>$97EF</code> start a run of pictures for each way he faces: entries 0 to 9 the rightward walk at <code>$79E5</code>, 10 to 19 the leftward at <code>$F900</code>, 20 to 25 the six frames down, 26 to 31 the six frames up. The last three entries are two copies of <code>$7DA5</code> and <code>$FCC0</code>, which the direction table at <code>$97DF</code> reaches only for a stick held on two axes or on none. The picture changes with movement, not with the clock: <code>$98D2</code> adds one to a counter <code>$74</code>, shifts it right twice and reads the frame number from a table, so a frame lasts four steps of the walk. This pace is a reading of the walk, not a clock the game keeps.</p>
-      </div>
+    <div class="gx-group">
+      <h3>The soldiers</h3>
+      <p>The soldiers are drawn in light grey, from eight pictures walking right and four walking left. Every time the game goes round its play loop a soldier moves on a picture, which is every two or three frames. A soldier who is killed falls through three more pictures, and his body is then painted into the scenery.</p>
+      <div class="gx-tiles" id="gx-soldier"></div>
     </div>
-  </div>
-  <p>The swing is a different bank. Fire runs an 11-step animation of <code>$AA</code> from 4 to <code>$0E</code>, one step every six interrupts, and each step copies one of thirteen 128-byte pictures to the whole two-sprite window at <code>$0800</code>. The same step XORs one of thirteen 24-byte script frames into the bitmap beside him, which is what leaves and rubs out the mark on the ground.</p>
-  <div class="plate">
-    <div class="gx-row">
-      <canvas class="gx-fig" id="gx-swing" width="144" height="252" aria-label="Robin's attack pictures, one every six frames"></canvas>
-      <div>
-        <p class="cap"><b>The swing, thirteen pictures, one every six frames.</b> A picture is the whole 24 by 42 two-sprite window, and it starts at the window's first byte, which is why this one is not sheared like a walk picture. The game shows eleven of them in one swing, from <code>$AA</code> 4 to <code>$0E</code>, then holds the last for six frames.</p>
-      </div>
-    </div>
-  </div>
-  <p>Both windows are drawn in the colours the game writes into the video chip: <code>$D025</code> is <code>$09</code> and <code>$D026</code> is <code>$0A</code> at <code>$9A7D</code> and <code>$9A82</code>, and Robin's own sprite colour is <code>$05</code> at <code>$9A75</code> and <code>$9A78</code>. A multicolour sprite's pixel pairs mean <code>%01</code> the register <code>$D025</code>, <code>%10</code> the sprite's own colour and <code>%11</code> the register <code>$D026</code>, so his tunic is the green of <code>$05</code>, his hood the brown of <code>$09</code> and his face the light red of <code>$0A</code>.</p>
-</section>
 
-<section id="creatures">
-  <p class="fig">04 · The soldiers, and the Bishop</p>
-  <h2 class="t">Twelve pictures of a soldier, and four more that walk with one</h2>
-  <p>A soldier is not one picture but a pair of sprites 21 rows apart, the same shape Robin has. <code>copy_character_picture</code> at <code>$B44A</code> clears 24 bytes at the front of a 128-byte window and copies one 104-byte picture after them, so the figure starts eight rows down the upper sprite, and <code>$B0EE</code> copies the window into the sprite data when a slot is placed. The 16 pictures run from <code>$69FD</code> to <code>$707C</code> with no gap between them: the word table at <code>$69BD</code> names the first twelve, soldiers with a crossbow held across them, and the one at <code>$69E5</code> the last four.</p>
-  <p>The last four come from the other table, <code>$69E5</code>, and take the same copy and the same window, so they are drawn the way the twelve are. They are a different shape from the soldiers: the window draws them as a bearded figure in a tall pointed hat with a staff at his side, which is what a bishop wears and carries, and the Bishop of Peterborough is the one character the documentation names. The name stays a reading of 24 pixels rather than a label, and the sixteen thumbnails below are there for you to weigh it: the four are the last. <code>$FC</code> is set the moment this pair is placed, and it is the first kill made while they are about that pays the two sacks of gold (<a href="index.html#gold">How it works</a>).</p>
-  <div class="plate">
-    <div class="gx-row">
-      <canvas class="gx-fig" id="gx-creature" width="144" height="252" aria-label="A character's sprite pair, the walking frames cycling"></canvas>
-      <div>
-        <div class="gx-bar">
-          <span class="gx-k">Bank</span>
-          <button type="button" data-kind="0" aria-pressed="true">The twelve (soldiers)</button>
-          <button type="button" data-kind="1" aria-pressed="false">The other four</button>
-        </div>
-        <div class="gx-bar">
-          <span class="gx-k">Slot colour</span>
-          <button type="button" data-slot="0" aria-pressed="true">15</button>
-          <button type="button" data-slot="1" aria-pressed="false">2</button>
-          <button type="button" data-slot="2" aria-pressed="false">1</button>
-        </div>
-        <p class="cap"><b>One slot, the whole 128-byte window.</b> The figure is the 104 bytes after the 24 zeros. A slot's own colour is set when it is placed: <code>$0F</code> for the first kind at <code>$B41B</code>, <code>$02</code> for the second at <code>$B50A</code> and <code>$01</code> for the third at <code>$BA45</code>, written to <code>$D029</code> and <code>$D02A</code>, <code>$D02B</code> and <code>$D02C</code>, <code>$D02D</code> and <code>$D02E</code>. The brown of <code>$D025</code> and the light red of <code>$D026</code> are shared with Robin. Which of the three kinds reads which pictures is not read yet, so the two banks are shown apart from the colours rather than paired up.</p>
-      </div>
+    <div class="gx-group">
+      <h3>The Bishop and his guard</h3>
+      <p>The Bishop has four pictures of his own, drawn in red. His guard is drawn from the soldiers' pictures. Here they walk into Robin's sword: the guard falls, and the Bishop walks on.</p>
+      <div class="gx-tiles" id="gx-bishop"></div>
     </div>
-    <div class="gx-sheet" id="gx-creature-sheet"></div>
-    <p class="cap"><b>All sixteen pictures</b>, each drawn as the window shows it, in the first slot's colour <code>$0F</code> and the wood's shared pair. Their order is the tables' order: the twelve of <code>character_walk_table_b</code> first, the four of <code>character_walk_table_a</code> last.</p>
-  </div>
-</section>
 
-<section id="walkers">
-  <p class="fig">05 · The Hermit</p>
-  <h2 class="t">Eight pictures of the Hermit, walking his row in the wood</h2>
-  <p>The Hermit keeps to a map row. His eight 96-byte pictures sit at <code>$707D</code> to <code>$737C</code>, directly before the character table at <code>$737D</code>, and <code>$B9B0</code> chooses one by the low three bits of the frame byte while the top bit says which way he faces; <code>picture_translate</code> turns the picture round for the other way. The eighth frame is not drawn from a picture at all: <code>$CED6</code> sends a frame number of 7 to <code>$CF0D</code>, which copies two 24-byte strips, <code>$F788</code> and <code>$F7A0</code>, the pair a corpse is drawn from, into the picture and paints the six cells the figure covers with colour <code>$0F</code> at <code>$CF59</code>.</p>
-  <div class="plate">
-    <div class="gx-row">
-      <canvas class="gx-fig" id="gx-walker" width="144" height="252" aria-label="The Hermit's pictures cycling, walking his row"></canvas>
-      <div>
-        <p class="cap"><b>The eight frames, in the game's sprite colours.</b> A figure here is a pair of sprites like Robin's, so its pixels mean <code>%01</code> the shared <code>$D025</code> (brown, <code>$09</code>), <code>%10</code> its own colour and <code>%11</code> <code>$D026</code> (light red, <code>$0A</code>). <code>$B41B</code> gives the first slot the light grey <code>$0F</code>, which is the white of his robe, and <code>$B9B0</code> puts a picture 32 bytes into the buffer at <code>$1BDC</code>, which is what fixes the row each picture starts on.</p>
-        <p class="cap">His frame byte lives at <code>$1C8F</code>: three bits of frame and bit 7 for the direction. A sprite passing over Robin cannot hurt him, because the chip's collision registers are never read; what a figure does to him is in the tests that read his column (<a href="index.html#damage">How it works, 05</a>), and the Hermit's own test at <code>$CE64</code> is the one that gives energy back rather than taking it.</p>
-      </div>
+    <div class="gx-group">
+      <h3>The Hermit</h3>
+      <p>Eight pictures, the only figure drawn in white. Walking left, he is the same eight turned round, which the game does as it copies each picture into place.</p>
+      <div class="gx-tiles" id="gx-hermit"></div>
+    </div>
+
+    <div class="gx-group">
+      <h3>The hedgehog</h3>
+      <p>Not a sprite: four small pictures, each two character cells wide and eight lines tall, painted into the path by flipping the bits already there, and flipped back again to rub it out. The game draws each picture into a patch one cell wider than the picture. That lets it slide the hedgehog along one pixel at a time, from one cell into the next.</p>
+      <div class="gx-tiles" id="gx-hog"></div>
+    </div>
+
+    <div class="gx-group">
+      <h3>The King and the Witch</h3>
+      <p>Both are painted into the same block of the picture, beside the path. The King's five pictures raise his arm to point (<a href="discoveries.html#king">Discoveries</a>). The Witch has one picture. The game draws it 32 lines low at first, so that none of her shows, and then one line higher each time, so she comes up out of the ground head first until she stands in place (<a href="discoveries.html#witch">Discoveries</a>).</p>
+      <div class="gx-tiles" id="gx-painted"></div>
     </div>
   </div>
 </section>
 
 <section id="loading">
-  <p class="fig">06 · The screens before the game</p>
-  <h2 class="t">The title picture, the menu and the release's own trainer</h2>
-  <p>This copy of the game is a tape release that arrives packed, with a short introduction and a trainer menu of its own before the game. The panels are screenshots from the emulator, not drawings from the listing: the release's loading stages sit outside the game's ledger and are excluded from it.</p>
-  <div class="plate">
-    <div class="gx-shots">
-      <figure><img class="gx-shot" src="reference/cracktro.png" alt="The release's introduction: a picture with text"><figcaption class="cap">The introduction the release runs while its front end unpacks.</figcaption></figure>
-      <figure><img class="gx-shot" src="reference/trainer-menu.png" alt="A trainer menu listing three patches and a start option"><figcaption class="cap">The trainer menu. None of its patches was armed for this analysis.</figcaption></figure>
-      <figure><img class="gx-shot" src="reference/title.png" alt="The title picture: a Robin Hood figure drawing a bow in a green wood"><figcaption class="cap">The game's own title picture.</figcaption></figure>
-      <figure><img class="gx-shot" src="reference/menu.png" alt="The main menu: 1 keyboard, 2 redefine keys, 3 joystick, 4 start game"><figcaption class="cap">The menu, drawn in the game's own character set.</figcaption></figure>
+  <p class="fig">02 · The loading picture</p>
+  <h2 class="t">The loading picture, rebuilt from the original tape</h2>
+  <p class="lede">The original tape shows a picture of Robin drawing his bow while the game loads. It comes in three of the tape's blocks. The first two hold its colours. The shapes come last, as the first 8,000 bytes of the block that carries the game, so the picture builds up down the screen as the tape plays.</p>
+  <div class="plate" id="gx-load">
+    <div class="gx-two">
+      <figure>
+        <canvas id="gx-load-cv" class="rw-canvas" width="352" height="232" aria-label="The loading picture drawn from the original tape's blocks: Robin drawing his bow in the forest, the title above him"></canvas>
+        <figcaption>The original tape, drawn from its bytes</figcaption>
+      </figure>
+      <figure>
+        <img src="reference/title.png" width="384" height="272" alt="The same picture in the cracked release, with the crackers' names written over the top left corner">
+        <figcaption>The cracked release this site reads, with its crackers' names added at the top left</figcaption>
+      </figure>
     </div>
-    <p class="cap">The tape's own files could not be read by the kit's media reader (<code>media.json</code> records the gap), so the loading picture is shown as the emulator displayed it rather than rebuilt from the medium's bytes. What the tape carries that the game never loads is still open.</p>
+    <div class="rw-bar">
+      <button type="button" id="gx-load-go" disabled>▶ Watch it load</button>
+    </div>
+    <p class="rw-read" id="gx-load-say">Loading the picture</p>
+    <p class="cap">Each 8 by 8 cell of the picture may use four colours: the cyan background, two from the screen matrix and one from colour RAM. Block 6 of the tape is the colour RAM and block 7 the screen matrix, and neither shows until the shapes arrive. Code in block 5 clears the picture's shapes, switches it on with the cyan background and a grey border, and waits for the tape to finish before it starts the game. Block 8 then fills the picture from the top, eight lines at a time, and goes on with the game itself.</p>
   </div>
+  <figure class="gx-menu">
+    <img src="reference/menu.png" alt="The game's menu: the options for keys or joystick and the start, in the game's own lettering">
+    <figcaption>After loading, the game's own menu, drawn in its own lettering.</figcaption>
+  </figure>
 </section>
 
 </main>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script src="reference/robin-page.js"></script>
 <script>
-/* robin-shapes */
-// What a multicolour sprite's pixel pairs mean on the chip, measured on this emulator: a test
-// sprite whose first row holds 00 01 10 11 four times drew %01 in $D025's colour, %10 in the
-// sprite's own colour and %11 in $D026's (facts.md, "Graphics"). The game writes $D025 = $09 and
-// $D026 = $0A at $9A7D and $9A82, Robin's sprite colour $05 at $9A75 and $9A78, and each character
-// slot its own colour when it is placed: $0F, $02 and $01 from $B41B, $B50A and $BA45.
-const RW_PAIR = { mc0: 9, mc1: 10 };              // $D025 and $D026, shared by every sprite
-const RW_ROBIN = 5;                               // $D027 and $D028
-const RW_SLOT = [15, 2, 1];                       // $D029-$D02E, one pair a slot
-const RW_SPRITE = { size: 42, row: 3 };           // a two-sprite window: 42 rows of three bytes
-
-// One picture of a fixed size, bytesPerRow bytes a row, at (px, py), scale pixels a pixel. colours
-// is {mc0, own, mc1}: the two registers and the figure's own colour. rowAt names the byte a row
-// starts at, for a picture whose rows are not one after another.
-function rwFigure(ctx, data, bytesPerRow, rows, px, py, scale, colours, rowAt) {
-  const PAL = C64.PAL;
-  for (let y = 0; y < rows; y++) for (let b = 0; b < bytesPerRow; b++) {
-    const byte = data[(rowAt ? rowAt(y) : y * bytesPerRow) + b];
-    if (byte === undefined) continue;
-    for (let k = 0; k < 4; k++) {
-      const bits = (byte >> (6 - 2 * k)) & 3;
-      if (bits === 0) continue;
-      ctx.fillStyle = PAL[bits === 1 ? colours.mc0 : bits === 2 ? colours.own : colours.mc1];
-      ctx.fillRect(px + (b * 4 + k) * 2 * scale, py + y * scale, 2 * scale, scale);
-    }
-  }
-}
-
-// The window every moving figure is shown in: two sprites, 21 rows of three bytes each, and the
-// 64th byte of a sprite is not displayed, so window row 21 starts at byte 64 and not at 63. The
-// game copies a picture into this window rather than drawing it on its own: $99F3 puts a walk
-// frame at $0820, $B9B0 puts a walking character's picture 32 bytes into a buffer at $1BDC, $B44A
-// puts a character's 104 bytes after 24 zeros, and $9E17 an attack picture over the whole of $0800.
-function rwWindowFigure(ctx, pic, at, px, py, scale, colours) {
-  const win = new Uint8Array(128);
-  win.set(pic.subarray(0, 128 - at), at);
-  rwFigure(ctx, win, 3, 42, px, py, scale, colours, (r) => (r < 21 ? 3 * r : 64 + 3 * (r - 21)));
-}
-// end of robin-shapes
-</script>
-<script>
+/* robin-graphics: the cast is run by the game's own code (reference/robin-page.js); the loading
+   picture is the original tape's blocks 6, 7 and 8 */
 (function () {
   'use strict';
+  // the original tape's loading picture: 8,000 bytes of bitmap, 1,000 of screen matrix, 1,000 of colour RAM
+  const LOADING = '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AAAAAAsbKQcpBwsF+v///f/v9//AQEBAQECAgAEVFBUSAgEFBAiIjIYBAACioCgAAALAcAMCAQICQlISmNikmJioqLgAAAAAAAAAAAAAAAAAAAAAAwMDDw8PBgeer6uqqqaqqvW39/f19/f3v6vv///6+vv/3///d///39fX99/f9///9/ff19f//f33/93d3X1dXQAAAAAAAAADAAAQFRXV0LAAqoCgooKqqqmBgYGpvYGJQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAVQEBAAAAAABrpZdnVxcFHVbX1tfWVdXW5rb29trZVpr3t+ed3Z+dn7//v/39/f31d/f319ef359fXnp7f39932v+2qqqamu91XXfVt1UUECqqdRAAAAAAEAAAAAAAAAAAAAAAAAAAADw8PDw8PDw8AAAAAAAAAAACQMLBSsZJyd+V3/9/vr/f4CAgEDAwMBAKyAAAAAAAAAAgCIJAQEAAPBAgAAAwMDwAwMDAwEBAQH87HT4pPyctAAAAAAAAAAAAAAAAAAAAAApKmpqa6qqq5VVVX/Xl9e/1/f3/319VZX76v7/v7+6qvu/v//v/r7+//v/7////7/qu+62tZfXfazwq+et/91VDjbmpZaaWqVipalbqpWq/qqefrq++aqq+6urq1Nza3PAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADo6Og4ODg4DppmapWlaVVVlZ1ellZ6mlru/vr6+/v779fX19fX19dWf3d/d393ffef7u+6ur766qZRQUFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDAwMDD/DwwMDAwMDAAAAAAAAAAAArGysbKxsrK797evu/X3+6QMDAQEBAwEAAAAAAAAAAAAAAAAAAAAAAiCAICgEBAAAAAwPDg4ObmejY+Nj4aGhoAAAAAAAAAAAAAAAAAAAAAH9/V19ffT8///72//9fb3+5tbX99fb+/1VdVbW1tZXXvvq7+uvq66v///39//f36f/5aefln51XVVVfVVt5VVn//5f//9n9qn9/1v3bn19vZtrZ3Wrlqqq5qW29rd3Z/cDAwMDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQH6+mraen3V+b33999///vv9/f39/ff39/q6+vr7+lteb+/v7++/v7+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9dVXVZeXV19dV2+69fX912mqqal1dXX1Valqqr+/X1X/r6/rlZ3f7ev9/2n/f12lqqqar1f1a2prvuqqWWmrr/+9lWXafrXuv35fev9tbW15/+vv6uqaW5rZ9fX15VVZaV19/UBAQEBAQEBAAAAAAAAAAAA6Ojo6KiomAaqqqqqqqaVl4KCQkFDQfNwAAAAAAAAAAAAAAAAAAAAAAQEBAAABAQBqVv1f12kqKpd9/dVWaqamAEBCWlqbZkdQENSX59fX1gAAAQHx7qqpJS52cO7v6vulh6qqqpaVn1ldaVqmVdr5VX9reV3dpWaSYqq+7amnr/n6Of3//a/rallZVmu/7/fI4KCAYPn//qiqICChll9XG39ramvXdb9ratvW2nt7fXr6pa+//ndfX6qrq//+dvrua1edb39/aqpaW99+a29f6qaWZq7+vesoqpqqpolpKPzrL+4sPjyw9XU/0/HDP/Aquv+6quo+/CqAkVIAFVmp/PDzCqq6uqr+8P+q+7q7+4ipapZJqQUVlhVVWgKZmim/v/C//oqzi/ev66f7l6dXQEBDT25ue3/477uX7f/+vwEBKam5u7//5fvr+/u/f9V83F5eWl5eXlu/+m+tvvvvwLz+u+7v+/4KpX3Vb3XWemp6nt5u5aVlpqqqqamqVlVmR2aGJ4amWtX3t7W15fW199u+uvvqr/v7/tXdVW/W3b2tbVlVfvVf1vbmVaWWffWtvfZ11rVd/3mdWV2t9v7vVWv7r/5nvmv/be1X9/3v9+6+a9uq/////qtmvrv939+6n/vuuf///5aalmqbalVXbappWqaWdlaruqlpaZaalrruvbv656rrlrrrnqWpmquauuq7f7ruvbu+ZZptppqmq77rpa677up6+dtu+qt+6maZm6Vqq6+Z6p5e6q96qe5e+7/6b62+9r31vv+57mXrr3r5667m6q6j7Lu6ru7q/30N1Vw19NddQkLWFt52dl5/f39/fX96bv7f72qbuqqq////r6///79V3VXd1V111f9ff3VdXV1drvvVVVVVVVXrlVVVVVVVVZVVVVVVVVVVXX91dXV1fX3dddXV1dXVf372XldVVVXdubnpWVVVVVW77/v611XVVeqvq///////nldaruqqqq51/V////r669/VX//v//+rXWr//+///69da/////vn63////e9/vv1f/7///+//9//33///936/v/3/6Wn91/V/vXd/6t//3/9/f//7///q9W//99fVtdX+v//31/ff//r///f//d/v7v/////3/9/lVVVVVV3ff///3/d/f//6v///9////2qVVVVV3///apVVWmqqlZW91VVVVWVlZX9VVVVVVV19alVVZVWVVXV////d/3d//+q///qu/rv/1/9/flp5d29/W5ub39vf39/f396+urq///++qqqqq///e+////2pqVW+/v76qqqpaX//vqpqqpqmf+qqqpqVZaqf/+ur/+v7+v//n5+Xl/+X/qqrq6+vr6+++vr6+vv7+////////////3++vn62Wnlv//7+tv766pr62uqqqu+rqpq//7+qqqqm5qqaqqqqqq6aaqq6aqqmlfdf79/X/7+f///76v6/6/////91f9/f/uu/v6rr6v+/1/9//9d/3+//1fd///3/1X11f3///X/9///////39f///9Xf////3//f9/+Vf1WVVXX///91Vpff/9/f9bl96pVqqqq6rq6Vf9WWlpaWlZV//+llVVVVVX1V15qaammVf3VVWmqllZV99fVlZlpaVX/VVVVmaqaqv+qqqqmqqmq6qpqmZpV1f7u9t7efnbqf35/fmp6fmr/f//3V1X/2vp+q/q66v/q1lWpqllX/1X+v7q6qm9/r9Vff/9////1v+/+/v7n55Xr/6u7/3/v797+/35++vvq6+u76++vr//v7+/v7+6plf///fZWaqmmqaVVpZqaq67+quqrbuprb666qq+6qv//qmq6V1VlqWmpva6+v+vu+upVlZZWalqqlVpWlqaqqqpVqaqqlpWpqlpaqqaqpmqVVVVVVVlZVVX/39/+/qr6r/Xd3VVff//9qqr6qv////9V//9V9/19/2VV+6u6f3//VWr/6q+qr++Vvr6/qq/6/6pqaq+qv2pqWWVV/1X/VVVXV1WqVapVVdf/qqpVqlVV9/faalWpVVVffamaVWpVVXf3pqpVpVVV319palWqVVWqqqr7qu+qqlqqqv+q/6qqmamp+an9qakAAAUlAAkAAAAABQVQCQgFBQUFkFkFBQWFUHAIUFkJlQWVhQgICAiQAAAAADcIAEoAAAAABQUFCVhZvPxQuZgVUFtYWZ+QkLkJlYmYhZVYBQAAAAAAuwDpAMAAAAAAsIwAgPCwGRkZkJAMlQlZCbmYlZWJWAUFlQUIAAAAAABru7u7u7u7u7CwsAEQAQGRCZGQkAm5n5CLlJibmJ+7u4mFu7u7u7sAuYm4u7u7u7vdCLu7z8DAUAkJkZCfkQkZGRCQGYm5u7sICLu7u7u7CImAgLC7u7u7u7C5u3+fwJGQkMEJuRkZGRkZGRm5absAu7u7uQkAuwkICgm5ADcAAABECAjLvAsJBZW/vwAAaQEBAQkJCZEAAAAAAAkFBQkACAkJCQkAAAAICeh4ubmQdQVQ/LwAAJgQGQEBARAQQLABgAAFCQUFgAmJAAlQhQUFCIAIAPyQDFe19V+8AAALuQiAAAAAAABXBQUAAAAABQUJCIAICQVQBQAACAD8wAwFy7/O+7u7uZgIsLCwgImFhYWFu7u7u7mQkLCNCFAFu7u7ALu7/JC7ALu821y7uwgICAiwgIBQCAiFCLu7u7sAiQkACLCAuLu7ALu7u/ycvLi7u/3Nu7kICAgIsHAFWQgICIC7u7u3uwgICAgIgIm7ALu7u7v8wLwAAArP2wA5CAgICAiYkFlZmAgICAAAACkJAAgHBwB5AAAAAAAAnLy9AAAADJwHCAgICAgFBYeVlZiJgAAAAAgICQAICQe3AEC7AAEAAJzLvbgA7duHB4cICAgIhYWVWVmVmAgAQAAICQBwgAcHAAAAAAAABwcMy7gI2A2A2NgICAgIBYWFkAWQmJCAu7u7WJWVkAlZcLm725S7t7i7DMu4uZWdUFkIXQgICAWJdZCFhZiAkLu7u7W1UNkFUFm5u7u7B3m5u4yLsA0NkIAJCFgICAhQgFiAhZUIgAi7u7VQULm7UFBZebu7u5AAebiMCLiNhQgI2JBZCAiwCQmABQUJBQiA2bkFUAUAAFAFCAArAHmXBwgHCHiXCHiA2NgNmIANDXCXXZ0NBYWFCQAABQUFAAAABQUFCXUImIWJCLCbCJgJkJiYiQl9XWfWbVdlZV3VZV0JeQWYBXkJUAUFBQkJkJiQkImJmwWFtZWVlYWFBZUFBZUFCQl1ZVZQCAgIAAAFBQUIAAUFBQVZWFhQgICACIAIWIAFCAWVjm6elpaemI7oCAiAgImJiYkIgLC5uYkICQmJCQgIgAiAgICACAiAgOmRkZGRkZGJiYAIgAiJCIAICIC5iYmJCQmJCYmJiYmYCIAIgAgICImYnJycnJyciQkJDQUOAAUFBQAACwsJCQUFCAcJCQUACAgIAAwIBQkABQAIAAAFBQUFBQAFAAsABQUKAAsABQkJCQUMDA8JCQAFAAgMDwgACAgACwgFAA8IDQkACwALAAsABAALAAAAAAkJAQEBAQAAAAEBAQANDwgAAAAABQ8PCAcICAAAAAAACwsLCwsLCwsJCQELCwsLAAEAAQELDwgBCQAAAAAABQUFAAALCwsLAAAACQsLCwsLDQkAAAsLAQEBAQAPAAABAAAJAQAAAAYGBQUACwsLCwkACQkJCwsLCwsJAAYLCwEAAQEADAAAAAAAAAAAAAAGBgYAAAAFAAsICQgIAAAHAAAACQkGDwAMBQkADAwJCQAJCQkBAQEAAQEGCQAFCQkJCQkICQkJCQkJCQgJAg8MCw8ICAUPCAgACQAJCQkJCQEBBQUACQUJCQUIAAkJCQAJCQUJCQALCwkPBwsLDwgICQgJCQkJCQkICAgIAAAAAAkIBQkJCQUJCAkAAAkACQsLBw8MDwwICAAACQkJCQUFBwAAAAALCwsABQgJCQkJCQsLCwkJCwsLAAgIAg8PCAAJCQkJCQkFCAUFAAUACwsLAAkJCQkJCQALCwAJCQsLCwAACAgLBQgACQkJCQkICAgFBQUFAAsLBwAJCQkJCQkACwALCQsLCwsACAgICQwIAAkJCQkJBQUICAUFBQAAAAAACAkJCQkLAAAACQkAAAsAAAgICA0LCAkJCQkJCQgFCAgFBQUAAAAJCQkJCQgIAAsACwkHCAgLAAAHCAAMCwgJCQkJCQcACAgAAAUFAAAACQkJCQkJCQALAAkJCAgICAAACQAIBQUFBwkJCQkJAAUJBQUFBQALCwAACQUFAAkACwkICAgJCAsAAAAABQgABQgJCQkJBQgFCQkFBQgACwUJCQkACQkAAAsJCAgICAkAAAgICQUFBQUACQkJCQUABQAIBQUFAAsJCQkACwkJAAAACwsACAgJAAkAAAkFBQUFAAkJCQcIBQkICAgFBQAACQkJAAAJCQUJAAAICAgHCAsACAcJBQUABQAFCQkNDQcABQ0NAAUJBQkJCQkAAAgICQUJBQUJBQUIAAkFBQUFBQAFBQYNBQUGDQ0GBg0ABQUJAAkFBQkJCQkFBQUFBQUFBQUJCQkACAgJCQkNCQkACQUFCQkJCQkJCQkJCQkJCQkJCQkJAAkJCQkJCQkJCQkJCQkJCAkJBg4OBg4JCQkJCQkAAAAACQkJAAAACQgIAAgJCQkJCQkJCQkJCQkIDg4ODg4ODg4JCQkJAAkJCQkJAAAAAAgIAAgAAAAAAAkJCQkJCQkMDA8PDw8PDwwMDA==';
   const $ = (id) => document.getElementById(id);
-  if (typeof C64 === 'undefined') {
-    for (const el of document.querySelectorAll('canvas')) el.replaceWith(Object.assign(document.createElement('p'), { className: 'cap', textContent: 'This drawing uses the site\'s shared C64 library; it works in the built site.' }));
+  const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
+  const wait = $('gx-wait');
+  if (!ready) {
+    wait.textContent = 'The figures are drawn by the game\'s own code in the built site.';
+    $('gx-load-say').textContent = wait.textContent;
     return;
   }
-  let L;
-  const word = (a) => L.ram[a] | L.ram[a + 1] << 8;
-  const blank = (ctx, w, h) => { ctx.fillStyle = '#15171b'; ctx.fillRect(0, 0, w, h); };
-  const ROBIN = { mc0: RW_PAIR.mc0, own: RW_ROBIN, mc1: RW_PAIR.mc1 };
+  const PAL = C64.PAL;
+  let loading = null;
+  function game() {
+    if (!loading) loading = C64.load('listing.json').then((L) => ({ L, S: RW.machine(L).save() }));
+    return loading;
+  }
+  const restore = (S) => C64Machine.Machine.restore(S);
+  const same = (a, ai, b, bi, n) => { for (let i = 0; i < n; i++) if (a[ai + i] !== b[bi + i]) return false; return true; };
 
-  // The five runs of the walk bank, from the bases $97EF gives.
-  function walkRuns() {
-    const base = L.sym('figure_picture_bank');
-    const bases = [0, 10, 20, 26, 32];
-    const runs = [];
-    for (let k = 0; k < 5; k++) {
-      const from = bases[k], to = k === 4 ? 35 : bases[k + 1];
-      const frames = [];
-      for (let i = from; i < to; i++) frames.push(word(base + 2 * i));
-      runs.push(frames);
+  // ---- tiles ------------------------------------------------------------------------------------
+  // A tile: a canvas for the figure, then every picture it can be drawn from, small, the one showing
+  // marked, then its name and a live line.
+  function tile(host, o) {
+    const t = document.createElement('div'), cv = document.createElement('canvas');
+    t.className = 'gx-tile';
+    cv.width = o.w; cv.height = o.h; cv.setAttribute('aria-label', o.name);
+    t.appendChild(cv);
+    const T = { ctx: cv.getContext('2d'), key: '', mark: -2, sctx: null, per: 1 }, tw = o.tw || 24;
+    if (o.strip) {
+      const sc = document.createElement('canvas'), n = o.strip.length;
+      T.per = Math.min(n, o.per || 8);
+      sc.width = T.per * (tw + 4) - 4; sc.height = Math.ceil(n / T.per) * (o.th + 6);
+      sc.className = 'gx-strip'; sc.setAttribute('aria-label', 'Every picture, the one showing marked');
+      t.appendChild(sc); T.sctx = sc.getContext('2d');
     }
-    return runs;                                   // [right, left, down, up, spare]
+    const sp = document.createElement('span'), live = document.createElement('span');
+    sp.textContent = o.name; live.className = 'gx-live';
+    t.appendChild(sp); t.appendChild(live); host.appendChild(t);
+    T.note = (html) => { if (live.innerHTML !== html) live.innerHTML = html; };
+    // k: the strip's picture showing, -1 for none
+    T.marks = (k) => {
+      if (!T.sctx || k === T.mark) return;
+      T.mark = k;
+      const c = T.sctx;
+      c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+      o.strip.forEach((draw, i) => {
+        const x0 = (i % T.per) * (tw + 4), y0 = Math.floor(i / T.per) * (o.th + 6);
+        c.fillStyle = '#000'; c.fillRect(x0, y0, tw, o.th);
+        draw(c, x0, y0);
+        c.fillStyle = i === k ? '#6aa0e8' : '#45464c'; c.fillRect(x0, y0 + o.th + 1, tw, 2);
+      });
+    };
+    T.marks(-1);
+    return T;
   }
-
-  function drawWalk() {
-    const runs = walkRuns(), frames = runs[dir];
-    const ctx = C64.canvas($('gx-walk'), 144, 252);
-    blank(ctx, 144, 252);
-    const f = Math.floor(tick / walkPace) % frames.length;
-    // a window at six pixels a pixel is 144 by 252, and $99F3 puts the 96 bytes at $0820
-    rwWindowFigure(ctx, L.ram.subarray(frames[f], frames[f] + 96), 32, 0, 0, 6, ROBIN);
+  // a sprite pair's 128-byte window, big, in the colours the video chip holds
+  function drawPair(T, win, own, m, s) {
+    const key = own + ':' + win.join(',');
+    if (key === T.key) return;
+    T.key = key;
+    T.ctx.fillStyle = '#000'; T.ctx.fillRect(0, 0, T.ctx.canvas.width, T.ctx.canvas.height);
+    if (own >= 0) RW.pair(T.ctx, win, 0, 0, s, own, m.vic[0x25] & 15, m.vic[0x26] & 15);
   }
-
-  // The attack's thirteen 128-byte pictures, one every six frames, over the whole window.
-  function drawSwing() {
-    const ctx = C64.canvas($('gx-swing'), 144, 252);
-    blank(ctx, 144, 252);
-    const t = L.sym('attack_picture_table');
-    const f = Math.floor(tick / swingPace) % 13;
-    rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 128), 0, 0, 0, 6, ROBIN);
-  }
-
-  // The characters' slot bank: 16 pictures of 104 bytes from $69FD, in the order the tables name them.
-  function characterPictures() {
-    const out = [];
-    for (let i = 0; i < 12; i++) out.push(word(0x69BD + 2 * i));   // the twelve at $69BD
-    for (let i = 0; i < 4; i++) out.push(word(0x69E5 + 2 * i));    // the four at $69E5
-    return out;
-  }
-  function slotColours() { return { mc0: RW_PAIR.mc0, own: RW_SLOT[slot], mc1: RW_PAIR.mc1 }; }
-  function drawCharacter() {
-    const ctx = C64.canvas($('gx-creature'), 144, 252);
-    blank(ctx, 144, 252);
-    const pics = characterPictures();
-    if (characterKind === 0) {
-      const at = Math.floor(tick / characterPace) % 12;
-      rwWindowFigure(ctx, L.ram.subarray(pics[at], pics[at] + 104), 24, 0, 0, 6, slotColours());
-    } else {
-      // The four behind $69E5 are drawn by the same copy into a two-sprite window, so the same
-      // renderer shows them as the game does: 24 pixels, eight rows down a 42-row window.
-      const at = Math.floor(tick / characterPace) % 4;
-      rwWindowFigure(ctx, L.ram.subarray(pics[12 + at], pics[12 + at] + 104), 24, 0, 0, 6, slotColours());
-    }
-  }
-  function drawCharacterSheet() {
-    const host = $('gx-creature-sheet');
-    if (host.childElementCount) return;
-    const pics = characterPictures();
-    const sheet = { mc0: RW_PAIR.mc0, own: RW_SLOT[0], mc1: RW_PAIR.mc1 };
-    for (let i = 0; i < 16; i++) {
-      const fig = document.createElement('figure');
-      const cv = document.createElement('canvas');
-      cv.width = 24; cv.height = 42;
-      cv.setAttribute('aria-label', 'Character picture ' + i);
-      const cap = document.createElement('figcaption');
-      cap.textContent = '#' + i;
-      fig.append(cv, cap); host.append(fig);
-      const ctx = C64.canvas(cv, 24, 42);
-      blank(ctx, 24, 42);
-      rwWindowFigure(ctx, L.ram.subarray(pics[i], pics[i] + 104), 24, 0, 0, 1, sheet);
-    }
-  }
-
-  // The Hermit: eight 96-byte pictures at $707D, each placed 32 bytes into the two-sprite window at
-  // $1BDC, so he is drawn in sprite colour: $D025 brown, $D026 light red, and $0F for his own slot.
-  // The hedgehog: four 16-byte frames at $755D, built into a 24-byte patch and shifted by
-  // $BD6B ($A3 and 3), then exclusive-ORed into the bitmap at $2F00 ($BD23). The band behind it
-  // is a stand-in for the cells it walks over: the game's own pixels there are the ground's.
-  function drawHog() {
-    const ctx = C64.canvas($('gx-hog'), 288, 96);
-    ctx.fillStyle = '#15171b'; ctx.fillRect(0, 0, 288, 96);
-    const S = 12;
-    const t = L.sym('hedgehog_frame_table');
-    const f = Math.floor(tick / hogPace) % 4;
-    const src = word(t + 2 * f);
-    const patch = new Uint8Array(24);
-    patch.set(L.ram.subarray(src, src + 16), 0);
-    for (let n = 0; n < hogShift; n++) {
-      for (let r = 0; r < 8; r++) {
-        const v = (patch[r] << 16) | (patch[8 + r] << 8) | patch[16 + r];
-        const s = v >> 2;
-        patch[r] = (s >> 16) & 255; patch[8 + r] = (s >> 8) & 255; patch[16 + r] = s & 255;
-      }
-    }
-    // The band stands for the cells the hedgehog walks over; the frame's own 2-bit values are
-    // drawn on it, which is the shape the game exclusive-ors into the picture.
-    const PAL = C64.PAL;
-    const INK = { 1: PAL[9], 2: PAL[9], 3: PAL[8] };   // the wood's brown, and its lighter shade
-    for (let r = 0; r < 8; r++) for (let x = 0; x < 24; x++) {
-      ctx.fillStyle = PAL[0];                       // the black of the path it walks on
-      ctx.fillRect(x * S, r * S, S, S);
-      if (!hogOn) continue;
-      const cell = x >> 2, k = x & 3;
-      const bits = (patch[cell * 8 + r] >> (6 - 2 * k)) & 3;
-      if (!bits) continue;
-      ctx.fillStyle = INK[bits];
-      ctx.fillRect(x * S, r * S, S, S);
-    }
-  }
-
-  function drawWalker() {
-    const ctx = C64.canvas($('gx-walker'), 144, 252);
-    blank(ctx, 144, 252);
-    const t = L.sym('hermit_picture_table');
-    const f = Math.floor(tick / walkerPace) % 8;
-    // The shared pair $D025 = $09 and $D026 = $0A, and the light grey the first slot is placed
-    // with at $B41B: a white-clad figure with a brown edge and a light red shadow.
-    const shape = { mc0: RW_PAIR.mc0, own: RW_SLOT[0], mc1: RW_PAIR.mc1 };
-    rwWindowFigure(ctx, L.ram.subarray(word(t + 2 * f), word(t + 2 * f) + 96), 32, 0, 0, 6, shape);
-  }
-
-  // A clock in milliseconds, so a pause of the tab does not fast-forward the loops.
-  let tick = 0, last = 0;
-  let walkPace = 160, swingPace = 120, characterPace = 150, walkerPace = 150, hogPace = 150;
-  let hogShift = 0, hogOn = true;
-  let dir = 0, characterKind = 0, slot = 0;
-  function loop(now) {
-    if (!last) last = now;
-    tick += Math.min(now - last, 250);
-    last = now;
-    if (L) {
-      drawWalk(); drawSwing(); drawCharacter(); drawWalker(); drawHog();
-    }
-    requestAnimationFrame(loop);
-  }
-
-  for (const b of document.querySelectorAll('[data-dir]')) b.onclick = () => {
-    for (const o of document.querySelectorAll('[data-dir]')) o.setAttribute('aria-pressed', String(o === b));
-    dir = +b.dataset.dir;
-    drawWalk();
-  };
-  for (const b of document.querySelectorAll('[data-walk-pace]')) b.onclick = () => {
-    for (const o of document.querySelectorAll('[data-walk-pace]')) o.setAttribute('aria-pressed', String(o === b));
-    walkPace = b.dataset.walkPace === 'slow' ? 1000 : 160;
-  };
-  for (const b of document.querySelectorAll('[data-shift]')) b.onclick = () => {
-    for (const o of document.querySelectorAll('[data-shift]')) o.setAttribute('aria-pressed', String(o === b));
-    hogShift = +b.dataset.shift;
-    drawHog();
-  };
-  for (const b of document.querySelectorAll('[data-ground]')) b.onclick = () => {
-    for (const o of document.querySelectorAll('[data-ground]')) o.setAttribute('aria-pressed', String(o === b));
-    hogOn = b.dataset.ground === '1';
-    drawHog();
-  };
-  for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => {
-    for (const o of document.querySelectorAll('[data-kind]')) o.setAttribute('aria-pressed', String(o === b));
-    characterKind = +b.dataset.kind;
-    drawCharacter();
-  };
-  for (const b of document.querySelectorAll('[data-slot]')) b.onclick = () => {
-    for (const o of document.querySelectorAll('[data-slot]')) o.setAttribute('aria-pressed', String(o === b));
-    slot = +b.dataset.slot;
-    drawCharacter();
-  };
-
-  C64.load('listing.json').then((l) => {
-    L = l;
-    drawCharacterSheet();
-    drawWalk(); drawSwing(); drawCharacter(); drawWalker(); drawHog();
-    requestAnimationFrame(loop);
-  }).catch((e) => {
-    console.error(e);
-    $('cast').insertAdjacentHTML('afterbegin',
-      '<p class="note">The listing could not be loaded; these drawings work in the built site.</p>');
+  // thumbnails of 128-byte windows built from pictures placed at a byte of the window
+  const thumbs = (ram, pics, at, n, own) => pics.map((p) => {
+    const w = RW.window(ram, p, at, n);
+    return (c, x, y) => RW.pair(c, w, x, y, 1, own);
   });
+
+  // ---- the machines ---------------------------------------------------------------------------
+  // each group runs a copy of the game, a frame every fiftieth of a second while the cast is on the
+  // screen; script(m, k) steers it and returns true to start the scene again
+  const runs = [];
+  function run(S, setup, script, draw) {
+    const r = { m: null, k: 0 };
+    r.start = () => { r.m = restore(S); setup(r.m); r.k = 0; };
+    r.step = () => { if (script(r.m, r.k++)) r.start(); else r.m.runFrames(1); };
+    r.draw = () => draw(r.m);
+    r.start();
+    runs.push(r);
+    return r;
+  }
+  // the first figure on the screen drawn in a colour, as [window, colour], or null
+  function pairIn(m, colour) {
+    for (let p = 1; p < 4; p++) {
+      if (!(m.vic[0x15] & (1 << (2 * p)))) continue;
+      if ((m.vic[0x27 + 2 * p] & 15) === colour) return m.ram.subarray(0x0800 + 128 * p, 0x0880 + 128 * p);
+    }
+    return null;
+  }
+  let on = false, last = 0, owe = 0;
+  function loop(t) {
+    requestAnimationFrame(loop);
+    if (!on || document.hidden) { last = t; return; }
+    owe = Math.min(owe + (t - (last || t)) / 20, 3); last = t;
+    while (owe >= 1) { owe -= 1; for (const r of runs) r.step(); }
+    for (const r of runs) r.draw();
+  }
+
+  game().then(({ L, S }) => {
+    wait.hidden = true;
+    // the pictures as the machine holds them once the game has started: the turned-round copies of
+    // Robin's swing ($0A00-$0FFF) are built by the game at start-up and are not in the listing
+    const ram = restore(S).ram;
+    const words = (a, n) => Array.from({ length: n }, (_, i) => RW.word(ram, a + 2 * i));
+
+    // ---- Robin ----
+    {
+      const walk = [...words(0x799F, 32), RW.word(ram, 0x799F + 66), RW.word(ram, 0x799F + 68)];
+      const attack = words(0x83E5, 13), attackLeft = words(0x8401, 13);
+      const keyW = walk.map((p) => p), WALKS = [[0, 10, 'walking right'], [10, 20, 'walking left'], [20, 26, 'walking down the screen'], [26, 32, 'walking up the screen'], [32, 34, 'standing']];
+      const SWINGS = [[0, 4, 'the bow'], [4, 8, 'the staff'], [8, 13, 'the sword']];
+      const T = tile($('gx-robin'), { name: 'Robin, sprites 0 and 1', w: 120, h: 210, strip: thumbs(ram, walk, 32, 96, 5), th: 42, per: 10 });
+      const A = tile($('gx-robin'), { name: 'Robin swinging', w: 120, h: 210, strip: thumbs(ram, attack, 0, 128, 5), th: 42, per: 7 });
+      // stick: 1 up, 2 down, 4 left, 8 right, 16 fire, held low; each phase [frames, stick, weapon]
+      const PHASES = [[40, 0x17], [40, 0x1B], [24, 0x1D], [24, 0x1E], [20, 0x1F], [54, 0x0F, 0], [14, 0x1F], [66, 0x0F, 1], [14, 0x1F], [54, 0x0F, 2], [14, 0x1F]];
+      const ends = []; PHASES.reduce((a, p) => (ends.push(a + p[0]), a + p[0]), 0);
+      run(S, (m) => RW.scene.swing(m, { weapon: 0, face: 1 }), (m, k) => {
+        const i = ends.findIndex((e) => k < e);
+        if (i < 0) return true;
+        const p = PHASES[i];
+        if (k === (i ? ends[i - 1] : 0) && p[2] !== undefined) RW.carry(m, { weapon: p[2] === 2 ? 2 : p[2], arrows: p[2] === 2 ? 10 : 0 });
+        m.joy = p[1]; m.ram[0xF7] = 38;
+        return false;
+      }, (m) => {
+        const win = m.ram.subarray(0x0800, 0x0880), swinging = m.ram[0xA8] !== 0;
+        let w = -1, a = -1;
+        for (let i = 0; i < walk.length && w < 0; i++) if (same(win, 32, ram, keyW[i], 96)) w = i;
+        for (let i = 0; i < 13 && a < 0; i++) if (same(win, 0, ram, attack[i], 128) || same(win, 0, ram, attackLeft[i], 128)) a = i;
+        drawPair(swinging ? A : T, win, m.vic[0x27] & 15, m, 5);
+        if (!swinging) {
+          T.marks(w);
+          const g = WALKS.find(([a0, a1]) => w >= a0 && w < a1);
+          T.note(g ? g[2] + ' · picture <b>' + (w - g[0] + 1) + '</b> of ' + (g[1] - g[0]) : 'between pictures');
+          A.note('waiting for the fire button');
+        } else {
+          A.marks(a);
+          const g = SWINGS.find(([a0, a1]) => a >= a0 && a < a1);
+          A.note(g ? 'with ' + g[2] + ' · picture <b>' + (a - g[0] + 1) + '</b> of ' + (g[1] - g[0]) + (m.ram[0x981B] === 2 ? ', turned round' : '') : '');
+          T.note('swinging');
+        }
+      });
+    }
+
+    // ---- the soldiers, the Bishop and his guard, the Hermit ----
+    const soldierPics = [...words(0x69BD, 12), 0xF7B8, 0xF820, 0xF888];
+    const markOf = (win, pics, at, n) => pics.findIndex((p) => same(win, at, ram, p, n));
+    const SOLDIER = (i) => i < 0 ? 'a picture turned round' : i < 8 ? 'walking right · picture <b>' + (i + 1) + '</b> of 8' : i < 12 ? 'walking left · picture <b>' + (i - 7) + '</b> of 4' : 'falling · picture <b>' + (i - 11) + '</b> of 3';
+    function figure(T, m, colour, pics, at, n, says) {
+      const win = pairIn(m, colour);
+      if (!win) { T.marks(-1); T.note(T.key ? 'off the screen' : 'not here yet'); return; }
+      drawPair(T, win, colour, m, 5);
+      const i = markOf(win, pics, at, n);
+      T.marks(i); T.note(says(i));
+    }
+    {
+      const T = tile($('gx-soldier'), { name: 'A soldier, a pair of sprites', w: 120, h: 210, strip: thumbs(ram, soldierPics, 24, 104, 15), th: 42, per: 8 });
+      run(S, (m) => RW.scene.hurt(m, 'soldier'), (m, k) => { m.ram[0xF7] = 38; return k > 280; },
+        (m) => figure(T, m, 15, soldierPics, 24, 104, SOLDIER));
+    }
+    {
+      const bishopPics = words(0x69E5, 4);
+      const B = tile($('gx-bishop'), { name: 'The Bishop', w: 120, h: 210, strip: thumbs(ram, bishopPics, 24, 104, 2), th: 42, per: 4 });
+      const G = tile($('gx-bishop'), { name: 'His guard', w: 120, h: 210, strip: thumbs(ram, soldierPics, 24, 104, 15), th: 42, per: 8 });
+      run(S, (m) => RW.scene.bishop(m), (m, k) => k > 200, (m) => {
+        figure(B, m, 2, bishopPics, 24, 104, (i) => i < 0 ? 'walking left: a picture turned round' : 'walking right · picture <b>' + (i + 1) + '</b> of 4');
+        figure(G, m, 15, soldierPics, 24, 104, SOLDIER);
+      });
+    }
+    {
+      const hermitPics = words(0x69ED, 8);
+      const T = tile($('gx-hermit'), { name: 'The Hermit', w: 120, h: 210, strip: thumbs(ram, hermitPics, 32, 96, 1), th: 42, per: 8 });
+      run(S, (m) => { RW.scene.hermit(m); m.ram[0x1C8E] = 4; }, (m, k) => k > 190,
+        (m) => figure(T, m, 1, hermitPics, 32, 96, (i) => i < 0 ? 'walking left: the picture turned round' : 'walking right · picture <b>' + (i + 1) + '</b> of 8'));
+    }
+
+    // ---- the hedgehog, on the path ----
+    {
+      const host = $('gx-hog'), t = document.createElement('div'), cv = document.createElement('canvas');
+      t.className = 'gx-tile gx-wide'; cv.setAttribute('aria-label', 'The hedgehog walking along the path, painted into the picture by the game\'s own code');
+      const sp = document.createElement('span'), live = document.createElement('span');
+      sp.textContent = 'The hedgehog crossing the path, character rows 11 to 13 of the picture'; live.className = 'gx-live';
+      t.appendChild(cv); t.appendChild(sp); t.appendChild(live); host.appendChild(t);
+      // the four frames big, the one the game is drawing marked: bits 4 and 5 of the record's second
+      // byte pick it ($BCC8); the patch's matrix bytes are $89 (orange and brown), its colour RAM
+      // the path's black
+      const frames = [0, 1, 2, 3].map((i) => ram.subarray(RW.word(ram, 0x7555 + 2 * i), RW.word(ram, 0x7555 + 2 * i) + 16));
+      const H = tile(host, { name: 'The hedgehog, 2 cells by 8 lines', w: 128, h: 64, strip: frames.map((f) => (c, x, y) => RW.cells(c, f, 2, 1, [0x89, 0], x, y, 3)), th: 24, tw: 48, per: 4 });
+      host.appendChild(t);
+      const big = (k) => { H.ctx.fillStyle = '#000'; H.ctx.fillRect(0, 0, 128, 64); RW.cells(H.ctx, frames[k], 2, 1, [0x89, 0], 0, 0, 8); };
+      big(0);
+      const v = C64Screen.attach(cv, { crop: [32, 35 + 88, 320, 24] });
+      let done = true;
+      const scene = () => {
+        done = false;
+        const m = restore(S);
+        RW.scene.hurt(m, 'hog');
+        m.ram[0x76] = 0x20; RW.call(m, 0x9A89);     // Robin up out of the path, so it walks past him
+        const row = m.ram[0x88], col = m.ram[0x87];
+        v.show(m, { onFrame(m, k) {
+          m.ram[0xF7] = 38;
+          const x = m.ram[0x1B44 + 2 * row], c = m.ram[0x1B45 + 2 * row] & 15;
+          live.innerHTML = c === col ? 'x <b>' + x + '</b> of 143' : 'coming';
+          if (c === col) { const k = (m.ram[0x1B45 + 2 * row] >> 4) & 3; if (k !== H.mark) big(k); H.marks(k); H.note('picture <b>' + (k + 1) + '</b> of 4'); } else { H.marks(-1); H.note('off the screen'); }
+          done = k > 30 && c !== col && c !== ((col + 15) & 15);
+          return done || k > 500;
+        } });
+      };
+      // when it has walked off the screen, it walks in again
+      const again = () => { if (done || v.frames > 500) scene(); };
+      setInterval(again, 500);
+    }
+
+    // ---- the King and the Witch, painted from their bytes ----
+    {
+      const host = $('gx-painted');
+      const king = words(0x75BD, 5).map((p) => ram.subarray(p, p + 128));
+      const K = tile(host, { name: 'The King, 4 by 4 cells', w: 192, h: 192, strip: king.map((f) => (c, x, y) => RW.cells(c, f, 4, 4, [0xA4, 7], x, y, 1)), th: 32, tw: 32, per: 5 });
+      const witch = ram.subarray(0x7847, 0x7847 + 96);
+      const W = tile(host, { name: 'The Witch, 3 by 4 cells', w: 144, h: 192, strip: [(c, x, y) => RW.cells(c, witch, 3, 4, [0xAE, 7], x, y, 1)], th: 32, tw: 24, per: 1 });
+      // witch_scene ($C055): line L of the block shows line L - $DC of her picture, $DC counting 32 to 0
+      const buf = new Uint8Array(96);
+      function rise(dc) {
+        buf.fill(0);
+        for (let L = dc; L < 32; L++) for (let c = 0; c < 3; c++) {
+          const s = L - dc;
+          buf[((L >> 3) * 3 + c) * 8 + (L & 7)] = witch[((s >> 3) * 3 + c) * 8 + (s & 7)];
+        }
+        return buf;
+      }
+      let n = 0;
+      setInterval(() => {
+        if (!on || document.hidden) return;
+        n = (n + 1) % 60;
+        const kf = Math.min(4, Math.max(0, n - 20) >> 1);   // he stands, then raises his arm a picture a pass
+        K.ctx.fillStyle = '#000'; K.ctx.fillRect(0, 0, 192, 192); RW.cells(K.ctx, king[kf], 4, 4, [0xA4, 7], 0, 0, 6);
+        K.marks(kf); K.note('picture <b>' + (kf + 1) + '</b> of 5');
+        const dc = Math.max(0, 32 - Math.max(0, n - 6));
+        W.ctx.fillStyle = '#000'; W.ctx.fillRect(0, 0, 144, 192); RW.cells(W.ctx, rise(dc), 3, 4, [0xAE, 7], 0, 0, 6);
+        W.marks(dc ? -1 : 0); W.note(dc ? 'rising: <b>' + dc + '</b> lines to go' : 'in place');
+      }, 40);
+    }
+
+    const io = new IntersectionObserver((es) => { on = es.some((e) => e.isIntersecting); }, { rootMargin: '200px' });
+    io.observe($('gx-cast'));
+    requestAnimationFrame(loop);
+  }).catch((e) => { console.error(e); wait.textContent = 'The game did not start here: ' + e.message; });
+
+  // ---- the loading picture ------------------------------------------------------------------------
+  (() => {
+    const cv = $('gx-load-cv'), say = $('gx-load-say'), go = $('gx-load-go'), ctx = cv.getContext('2d');
+    // the original tape's turbo blocks 8 (its first 8,000 bytes: the bitmap), 7 (the screen matrix)
+    // and 6 (colour RAM, low nibbles); turbo block 5's code at $0880-$08DD turns the picture on with the
+    // background $03 (cyan) and the border $0C (grey) after clearing the bitmap
+    const bin = atob(LOADING), B = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) B[i] = bin.charCodeAt(i);
+    const bitmap = B.subarray(0, 8000), matrix = B.subarray(8000, 9000), colour = B.subarray(9000, 10000);
+    const BG = 3, BORDER = 12, E = 16;
+    const img = ctx.createImageData(320 + 2 * E, 200 + 2 * E), d = img.data, W = 320 + 2 * E;
+    const rgb = PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)));
+    function put(x, y, c) { const o = (y * W + x) * 4, p = rgb[c]; d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = 255; }
+    for (let y = 0; y < 200 + 2 * E; y++) for (let x = 0; x < W; x++) put(x, y, BORDER);
+    // the first `bytes` bytes of the bitmap loaded, the rest still zero
+    function paint(bytes) {
+      for (let cell = 0; cell < 1000; cell++) {
+        const cx = E + (cell % 40) * 8, cy = E + Math.floor(cell / 40) * 8, m = matrix[cell];
+        const cs = [BG, m >> 4, m & 15, colour[cell] & 15];
+        for (let l = 0; l < 8; l++) {
+          const b = cell * 8 + l < bytes ? bitmap[cell * 8 + l] : 0;
+          for (let p = 0; p < 4; p++) { const c = cs[(b >> (6 - 2 * p)) & 3]; put(cx + 2 * p, cy + l, c); put(cx + 2 * p + 1, cy + l, c); }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    paint(8000);
+    say.innerHTML = 'Blocks <b>6</b>, <b>7</b> and <b>8</b> of the original tape: 10,000 bytes.';
+    let timer = 0;
+    go.disabled = false;
+    go.addEventListener('click', () => {
+      clearInterval(timer);
+      let bytes = 0;
+      paint(0);
+      timer = setInterval(() => {
+        bytes = Math.min(8000, bytes + 64);
+        paint(bytes);
+        say.innerHTML = 'Bitmap bytes loaded <b>' + bytes.toLocaleString('en-GB') + '</b> of 8,000';
+        if (bytes >= 8000) { clearInterval(timer); say.innerHTML = 'The whole picture, while the rest of the game goes on loading behind it.'; }
+      }, 30);
+    });
+  })();
 })();
 </script>

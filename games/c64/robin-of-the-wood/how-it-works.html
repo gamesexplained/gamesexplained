@@ -1,0 +1,484 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin of the Wood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}:root{--gx:22px;--h1:34px}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+.rw-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px}
+.rw-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.rw-bar .rw-k{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-right:2px}
+.rw-read{font-family:var(--fm);font-size:13px;color:var(--ink-soft);margin-top:12px;line-height:1.7}
+.rw-read b{color:var(--ink)}
+.rw-map{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border-radius:6px;cursor:crosshair}
+.rw-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.rw-grid2{grid-template-columns:1fr}}
+.rw-state{font-family:var(--fm);font-size:13px;line-height:1.9;color:var(--ink-soft)}
+.rw-state b{color:var(--ink);font-weight:500}
+.rw-say{min-height:2.6em;color:var(--ink-soft);margin-top:10px}
+.rw-say b{color:var(--ink)}
+.rw-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.rw-pair{grid-template-columns:1fr}}
+.rw-note{font-size:14px;color:var(--ink-mute);margin-top:10px}
+.rw-fig{width:100%;max-width:200px;height:auto;display:block;image-rendering:pixelated;background:#15171b;border-radius:6px}
+.rw-stage{position:relative;margin-top:12px}
+.rw-stage .rw-canvas{margin:0}
+.rw-box{position:absolute;border:2px solid #ffd54a;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.rw-canvas + .rw-read,.rw-stage + .rw-read{min-height:1.7em}
+.plate > .rw-canvas{margin-top:12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1985 · Odin Computer Graphics</p>
+  <h1>Robin of the Wood</h1>
+  <p class="sub">Robin walks a wood of 320 screens, and nearly everything in it is painted into one picture: the scenery, the soldiers' bolts, the hedgehogs, even the blade of his sword. A soldier's bolt and Robin's blade both work by leaving a mark in that picture for the other side's test to find, and every scene on this page is the game's own code running.</p>
+</header>
+<main class="wrap">
+
+<section id="wood">
+  <p class="fig">01 · The wood</p>
+  <h2 class="t">The wood is 320 screens, sixteen across and twenty down</h2>
+  <p class="lede">Walk off the edge of the screen and the next one is drawn in its place. The game keeps one byte for each screen of the wood, in a table at <code>$E9E8</code>, and that byte names the picture the screen is drawn from.</p>
+  <div class="plate" id="rw-wood">
+    <canvas id="rw-wood-cv" class="rw-canvas" width="640" height="256" aria-label="A screen of the wood, drawn by the game's own drawing routine"></canvas>
+    <div class="rw-bar">
+      <span class="rw-k">Step through the map</span>
+      <button type="button" data-step="up" aria-label="One screen up" disabled>↑</button>
+      <button type="button" data-step="down" aria-label="One screen down" disabled>↓</button>
+      <button type="button" data-step="left" aria-label="One screen left" disabled>←</button>
+      <button type="button" data-step="right" aria-label="One screen right" disabled>→</button>
+      <button type="button" id="rw-wood-build" disabled>▶ Draw it block by block</button>
+    </div>
+    <p class="rw-read" id="rw-wood-say">Loading the wood</p>
+    <p class="cap">Each screen is drawn by the game's own drawing routine, <code>draw_screen</code>, run here on the bytes the Source tab shows. Robin's home tree, the Ent's shop and the hut are left out: each game puts them on screens it picks when it starts. The whole map is on the <a href="levels.html">Maps</a> tab.</p>
+  </div>
+  <p>A picture is a list. Each entry names a block of scenery and the place it goes. A block is five character cells wide and one to four rows tall, and the game has 85 of them, from bushes and tree trunks to castle walls and doors. A screen draws its picture's list first. On the top sixteen rows of the map it then draws a second, shorter list that belongs to that one screen, which is how two screens built from the same picture still look different.</p>
+  <p>The top bit of a screen's byte turns its picture round, left for right. The map names only 37 different pictures, and 114 of its 320 screens are mirror images. Two of its bytes name a picture that doesn't exist, and the game can't draw those two screens at all (<a href="discoveries.html#crash-cells">Discoveries</a>).</p>
+</section>
+
+<section id="robin">
+  <p class="fig">02 · Robin</p>
+  <h2 class="t">Robin is two sprites, and his sword is painted into the wood beside them</h2>
+  <p class="lede">Robin is two of the video chip's sprites, one above the other, 42 pixels tall together. A swing reaches further than his sprites can show. Each step of it also paints a block into the scenery beside him, two character cells wide and five tall, and that block holds the arms and the blade that stick out past the sprites.</p>
+  <div class="plate" id="rw-swing">
+    <div class="rw-bar">
+      <span class="rw-k">In his hand</span>
+      <button type="button" data-weapon="0" aria-pressed="false" disabled>His staff</button>
+      <button type="button" data-weapon="1" aria-pressed="true" disabled>The sword</button>
+      <button type="button" data-weapon="2" aria-pressed="false" disabled>The bow</button>
+      <span class="rw-k" style="margin-left:8px">Facing</span>
+      <button type="button" data-face="1" aria-pressed="true" disabled>Right</button>
+      <button type="button" data-face="2" aria-pressed="false" disabled>Left</button>
+      <span class="rw-k" style="margin-left:8px">Standing</span>
+      <button type="button" data-y="66" aria-pressed="true" disabled>On the path</button>
+      <button type="button" data-y="46" aria-pressed="false" disabled>Up the bank</button>
+    </div>
+    <div class="rw-bar" style="margin-top:8px">
+      <button type="button" id="rw-swing-soldier" disabled>⚔ Send a soldier at him</button>
+      <button type="button" id="rw-swing-box" aria-pressed="true" disabled>Mark the painted block</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <div class="rw-stage">
+      <canvas id="rw-swing-cv" class="rw-canvas" width="320" height="80" aria-label="Robin swinging, run by the game's own code; a box marks the block of the picture each swing paints"></canvas>
+      <div class="rw-box" id="rw-swing-mark" hidden></div>
+    </div>
+    <p class="rw-read" id="rw-swing-say">Loading the game</p>
+    <p class="cap">The game's own code, started from its title menu and run here on the bytes the Source tab shows. The page puts Robin on a clearing, hands him the weapon and holds the fire button down. Everything after that, the pictures, the painted block and the soldier's walk, is the game's.</p>
+  </div>
+  <p>The painted block is also the only way a swing kills, and the staff Robin starts with kills exactly as the sword does (<a href="discoveries.html#sword">Discoveries</a>). While the block is on the screen, the game gives its ten cells colour 5, green, and puts the value <code data-nolink>$A9</code> in their bytes of the screen matrix, the 1,000 bytes that hold two of the colours of each 8 by 8 cell. On every pass of its play loop the game reads the matrix byte under each soldier on the path, and a soldier standing on <code data-nolink>$A9</code> falls. Nothing else is checked. The game never asks the video chip whether two sprites touch, so a soldier can walk straight through Robin and neither of them notices.</p>
+  <p>Where the block lands depends on how high Robin stands, and the soldiers' test reads one character row only, row 12, the row of the path. So a swing reaches a soldier only when Robin's y, kept at <code>$76</code>, is between 56 and 95. Above the path is a strip of earth bank, and up there, at y 46, the blade passes over a soldier's head and he walks on unhurt. The bank is also out of reach of the soldiers' bolts and of the hedgehog (<a href="#damage">What hurts Robin</a>), so it is safe both ways: nothing can hurt Robin there, and he can hurt nothing.</p>
+  <p>The bow works another way. After its four pictures an arrow leaves him. The arrow is one grey line, the eight bytes at <code>arrow_picture_right</code>, painted into one cell of the picture three character rows below Robin's own, and it moves a cell a frame along that row. A soldier dies when the arrow passes within one cell of him on rows 11 to 15. Each shot spends one of the ten arrows in the quiver, and when they are gone, fire swings the sword instead.</p>
+</section>
+
+<section id="damage">
+  <p class="fig">03 · What hurts Robin</p>
+  <h2 class="t">Robin has 38 points of energy, and only two things take them away</h2>
+  <p class="lede">The bar of hearts under the wood is his energy, a heart for every two points. A soldier's bolt costs five points. A hedgehog costs one point every time the game moves it while it is under his feet.</p>
+  <div class="plate" id="rw-hurt">
+    <div class="rw-bar">
+      <button type="button" data-hurt="soldier" disabled>A soldier's bolt</button>
+      <button type="button" data-hurt="hog" disabled>A hedgehog</button>
+      <button type="button" data-hurt="last" disabled>His last eight points</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <canvas id="rw-hurt-cv" class="rw-canvas" width="320" height="200" aria-label="Robin hurt by a soldier's bolt or a hedgehog, run by the game's own code"></canvas>
+    <p class="rw-read" id="rw-hurt-say">Loading the game</p>
+    <p class="cap">The game's own code again. The page puts a soldier, or the row's hedgehog, at the left of Robin's screen and leaves the stick alone. For the last button it also sets his energy to 8 first.</p>
+  </div>
+  <p>The strip under the wood shows everything Robin has, and every scene on this page reports through it. The row of hearts is his energy. Below it, from the left, are the charmed arrows he holds, his head with the number of lives he has left, his quiver once he owns the bow, and the flowers and bags of gold he is carrying. The weapons he owns lie at the bottom right, the sword under the bow.</p>
+  <p>A bolt is one byte of the picture, a white dash eight pixels long and one pixel tall, moved along the path a cell a frame. While it passes, the cell it is in is coloured 1, white. Every frame the game reads the colour of four cells at Robin's feet, and a cell coloured 1 costs him five points. The soldier himself never comes into it: the colour is the whole test. A soldier on Robin's screen fires on a throw of the dice. Each time the game draws him there is about one chance in sixteen that he looses a bolt, in the direction he is walking, if he has none in flight already.</p>
+  <p>Every row of the map has one hedgehog. It only ever walks right, a pixel at a time, from one screen to the next and round the map again. When it comes within about 24 pixels of Robin and he is standing at the path's height, it takes a point on every pass of the play loop, which is many points a second. In the scene above one hedgehog walking under him takes 24 of his 38. It can't be killed, either: it is not one of the soldiers the game tests, and a swing passes over it. Players learned this the hard way. "Hedgehogs are far deadlier than the Sheriff's men", a Lemon64 reader remembered, "Those little spikes will drain your energy and kill you faster than any guard."</p>
+  <p>When the energy runs out a life goes. Robin's two sprites are eaten away by random masks, the screen is wiped from the middle outwards, and the same screen is drawn again with him standing where he stood and his energy back at 38. A game starts with three lives, and a pickup in the wood can raise them as high as nine.</p>
+</section>
+
+<section id="shop">
+  <p class="fig">04 · The Ent</p>
+  <h2 class="t">Three bags of gold buy the sword, then the bow, then the charmed arrows</h2>
+  <p class="lede">The shop is an old tree with a face, the Forest Ent, on one of four screens the game picks when it starts. Walk up to him carrying three bags of gold and he takes them and hands over the next weapon. Nothing is asked and no menu opens.</p>
+  <div class="plate" id="rw-shop">
+    <div class="rw-bar">
+      <span class="rw-k">Robin brings three bags for</span>
+      <button type="button" data-buy="sword" disabled>The sword</button>
+      <button type="button" data-buy="bow" disabled>The bow</button>
+      <button type="button" data-buy="charmed" disabled>A charmed arrow</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <canvas id="rw-shop-cv" class="rw-canvas" width="320" height="200" aria-label="Robin walking up to the Ent with three bags of gold, run by the game's own code"></canvas>
+    <p class="rw-read" id="rw-shop-say">Loading the game</p>
+    <p class="cap">The game's own code. The page puts Robin below the Ent with three bags and, for the bow and the arrow, the weapons he would have bought before, then holds the stick up. When the game sells, the bags go from the strip of things Robin carries, at the bottom of the screen, and the sword or the bow appears at the bottom right; a charmed arrow joins the row of them at the bottom left.</p>
+  </div>
+  <p>The game checks the shop on every pass of its play loop. Robin has to be on the Ent's screen and up against the tree, with his y below 45 and his x inside a band 40 wide in front of the trunk, and three bags have to be among the eight things he carries. The order is fixed. The sword is sold only to a Robin with no weapon, the bow only to one who has the sword, and the charmed arrows only once he has both, up to three of them. The bow comes with ten arrows.</p>
+  <p>The game's instructions say where the gold came from: tithes the Bishop of Peterborough stole from the church, which the Ent gives back to the poor. Bags lie about the wood, and killing the soldier who guards the Bishop drops two more (<a href="discoveries.html#bishop">Discoveries</a>).</p>
+</section>
+
+<section id="ending">
+  <p class="fig">05 · The ending</p>
+  <h2 class="t">Three charmed arrows in one room of the castle win the game</h2>
+  <p class="lede">The game is won the moment Robin stands on the screen at map row 7, column 9 holding three charmed arrows. No weapon, life or score is asked for. The game's instructions say what the room is: the archery tournament at Nottingham Castle, where the prize is the Sheriff's silver arrow and the charmed arrows keep Robin from being recognised.</p>
+  <div class="plate" id="rw-win">
+    <div class="rw-bar">
+      <button type="button" id="rw-win-go" disabled>▶ Carry three charmed arrows into the room</button>
+      <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
+    </div>
+    <canvas id="rw-win-cv" class="rw-canvas" width="320" height="200" aria-label="The winning room and the screen that follows it, run by the game's own code"></canvas>
+    <p class="rw-read" id="rw-win-say">Loading the game</p>
+    <p class="cap">The game's own code. The page gives Robin three charmed arrows and puts him in the room; the rest is the game's. The panel's figures read 00 because he was carried there rather than walking.</p>
+  </div>
+  <p>The win screen is the game-over panel with its first line changed from GAME OVER to CONGRATULATIONS, followed by the same count of charmed arrows, the share of the wood he walked and an overall score. The room's picture is used for nine screens of the castle, and only this one counts (<a href="discoveries.html#win">Discoveries</a>).</p>
+  <p>The panel's two numbers count exploring and arrows, and nothing else. AREA COVERED is the share of the wood Robin has walked: the game keeps one mark for each pair of neighbouring screens, 160 in all, and shows the share in steps of five. OVERALL is a quarter of that, counted once more for each charmed arrow he holds. Soldiers killed, gold and lives left add nothing. Each field has room for two digits, so the whole wood walked shows 99 rather than 100, and so does a win with three arrows after walking all of it. The panel calls the arrows MAGIC ARROWS, where the instructions call them charmed.</p>
+</section>
+
+<section id="music">
+  <p class="fig">06 · Music</p>
+  <h2 class="t">Music: two loops of tunes, one for the title and one for the wood</h2>
+  <p class="lede">The game's music player runs once a frame and plays two of the sound chip's three voices; the third is kept for sound effects. Each tune names the one to follow it, so the music never stops by itself.</p>
+  <div class="plate">
+    <div id="rw-music"></div>
+    <p class="cap"><b>The game's own player.</b> The player at <code>$A0F2</code> runs here on the tune records and note tables from the Source tab, and its writes to the sound chip go through a model of the SID. These are the game's tunes, not a recording.</p>
+  </div>
+  <p>The title menu starts tune 1, and tunes 1 to 10 then follow each other round and round. Starting a game sets tune 21, which hands on to tune 12, and tunes 12 to 20 then loop for as long as the game lasts. A tune is one or two lines of notes, a byte to a step. Steps last six frames at the title and eight in the wood, so the wood's music is the slower of the two. One of the 21 tunes, number 11, is twelve steps that name no note at all. No tune hands on to it and nothing in the game starts it, so it is never heard.</p>
+</section>
+
+</main>
+
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
+<script src="../../lib/c64-machine.js"></script>
+<script src="../../lib/c64-screen.js"></script>
+<script src="reference/robin-page.js"></script>
+<script>
+/* robin-music */
+// The game's music player at $A0F2, run as the game runs it: one call a frame on the interrupt. The
+// tune's number goes in $46 and the player's own zero page; the driver patches its note-table
+// operands and writes the two voices of the SID. A tune's last record byte names the next tune, so
+// the player never stops by itself; Stop is the page's.
+function createDriver(D, C64Cpu) {
+  const base = new Uint8Array(0x10000);
+  base.set(D.mem, D.base);
+  const sid = new Uint8Array(25);
+  let mem, cpu, writes = [], bus = 0;
+  const io = {
+    // The chip answers no register in $D400-$D418, so a read of one hands back the data bus: the
+    // last value written. The player leans on it. $A13D loads the waveform byte, stores it in the
+    // voice's control register and then does INC on the same register to switch the gate on, and
+    // that INC reads the register before it writes — without the bus the gate comes on with no
+    // waveform chosen ($01 instead of $11), which is silence.
+    read(ad) { return ad >= 0xD400 && ad <= 0xD418 ? bus : 0; },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad <= 0xD418) { sid[ad - 0xD400] = val; bus = val; writes.push(ad - 0xD400, val); }
+    },
+  };
+  return {
+    sid,
+    get writes() { return writes; },
+    init(t) {
+      mem = base.slice();
+      cpu = new C64Cpu.CPU(mem, { port: 0x15, io });
+      sid.fill(0); writes = [];
+      // The game's own sound set-up at $8DD4 sits outside the bytes this page carries, and it is
+      // what makes the chip audible: it zeroes $D400-$D41C, then writes voice 1's attack/decay,
+      // $D418 = $1F (volume 15 and the low-pass filter), voice 2's attack/decay, voice 2's low
+      // frequency and voice 1's pulse width. Without $D418 the driver runs and the chip is silent.
+      for (const [reg, val] of [[0x05, 0x09], [0x18, 0x1f], [0x0c, 0x0b], [0x09, 0x64], [0x02, 0xff]]) io.write(0xd400 + reg, val);
+      writes = [];                    // the set-up is not a frame of the driver's work
+      // The rest of $8DFC-$8E21: the player's own zero page, which the driver reads for its voices'
+      // control bytes ($4F = $40 and $50 = $10, which every tune's record then sets to $40, pulse), its counters
+      // ($4A = $80, $4E = $20, $51 = 1) and the flags it clears on the way in.
+      mem[0x4a] = 0x80; mem[0x4e] = 0x20; mem[0x4f] = 0x40; mem[0x50] = 0x10; mem[0x51] = 0x01;
+      for (const z of [0x48, 0x49, 0x4b, 0x4c, 0x4d, 0x52]) mem[z] = 0;
+      // title_menu sets these three at $A8B8-$A8C2 as it draws the menu: $47 = 1 lets the voices
+      // step, $53 = $FF is the flag that stops the driver clearing $47 again, and $46 is the tune
+      // (1 there; choosing START GAME puts 21 in it at $A8FC). The player sets $46 to $80 once it has
+      // read the tune's record, which is what keeps it running.
+      mem[0x47] = 0x01; mem[0x53] = 0xff;
+      mem[0x46] = D.tunes[t] & 0xFF;
+    },
+    stop() { cpu = null; },
+    play() {
+      if (!cpu) return;
+      writes = [];
+      cpu.call(0xA0F2, {}, { maxSteps: 30000 });
+    },
+    playing() { return !!cpu; },
+  };
+}
+// end of robin-music
+</script>
+<script>
+/* robin-scenes: every widget on this page runs the game's own code (reference/robin-page.js) */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const ready = globalThis.C64 && globalThis.C64Machine && globalThis.C64Screen && globalThis.RW;
+  if (!ready) {
+    for (const id of ['rw-wood-say', 'rw-swing-say', 'rw-hurt-say', 'rw-shop-say', 'rw-win-say'])
+      $(id).textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.';
+    return;
+  }
+  // the listing, and the game started once from its first instruction to the first pass of its play
+  // loop; every scene restores a copy of that machine
+  let loading = null;
+  function game() {
+    if (!loading) loading = C64.load('listing.json').then((L) => ({ L, S: RW.machine(L).save() }));
+    return loading;
+  }
+  const restore = (S) => C64Machine.Machine.restore(S);
+  function whenSeen(el, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '400px' });
+    io.observe(el);
+  }
+  const press = (buttons, on) => { for (const b of buttons) b.setAttribute('aria-pressed', String(b === on)); };
+  const fail = (say) => (e) => { console.error(e); say.textContent = 'The game did not start here: ' + e.message; };
+
+  // ---- 01 the wood ------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-wood'), cv = $('rw-wood-cv'), say = $('rw-wood-say'), build = $('rw-wood-build');
+    let D = null, at = { row: 16, col: 1 }, timer = 0;
+    const ctx = cv.getContext('2d');
+    function show() {
+      clearInterval(timer); timer = 0; build.textContent = '▶ Draw it block by block';
+      const s = D.screen(at.row, at.col);
+      const pic = s ? s.ram[0x89] : 0xFF;
+      if (!s) {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+        say.innerHTML = 'Map row <b>' + at.row + '</b>, column <b>' + at.col + '</b> · the byte here is <b>$FF</b>, a picture that does not exist. Robin can never walk onto this screen, because walls keep him out on every side. Made to draw it, the game\'s drawing runs off into its own code and never comes back.';
+        build.disabled = true;
+        return;
+      }
+      RW.paint(ctx, RW.pixels(s, 2, 16), 2);
+      say.innerHTML = 'Map row <b>' + at.row + '</b>, column <b>' + at.col + '</b> · picture <b>' + (pic & 0x7F) + '</b>' + (pic & 0x80 ? ', mirrored' : '');
+      build.disabled = false;
+    }
+    function steps() {
+      if (timer) { show(); return; }
+      const st = D.steps(at.row, at.col);
+      if (!st) return;
+      let i = 0;
+      build.textContent = '■ Stop';
+      const tick = () => {
+        RW.paint(ctx, st[i], 2);
+        say.innerHTML = 'Map row <b>' + at.row + '</b>, column <b>' + at.col + '</b> · block <b>' + Math.min(i + 1, st.length - 1) + '</b> of ' + (st.length - 1);
+        if (++i >= st.length) { clearInterval(timer); timer = 0; build.textContent = '▶ Draw it block by block'; }
+      };
+      tick(); timer = setInterval(tick, 160);
+    }
+    whenSeen(box, () => game().then(({ L }) => {
+      D = RW.draw(L);
+      for (const b of box.querySelectorAll('[data-step]')) {
+        b.disabled = false;
+        b.addEventListener('click', () => {
+          const d = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[b.dataset.step];
+          at = { row: (at.row + d[0] + 20) % 20, col: (at.col + d[1] + 16) % 16 };
+          show();
+        });
+      }
+      build.addEventListener('click', steps);
+      show();
+    }).catch(fail(say)));
+  })();
+
+  // ---- 02 the swing -------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-swing'), cv = $('rw-swing-cv'), say = $('rw-swing-say'), mark = $('rw-swing-mark');
+    const sendBtn = $('rw-swing-soldier'), markBtn = $('rw-swing-box');
+    const weapons = [...box.querySelectorAll('[data-weapon]')], faces = [...box.querySelectorAll('[data-face]')], heights = [...box.querySelectorAll('[data-y]')];
+    const CROP = [32, 75, 320, 80], TOP = 40;      // bitmap lines 40 to 119
+    const NAMES = ['his staff', 'the sword', 'the bow'];
+    let S = null, v = null, o = { weapon: 1, face: 1, soldier: false, y: 66 }, showMark = true, fell = -1;
+    function onFrame(m, n) {
+      const swinging = m.ram[0xA8] !== 0;
+      if (swinging && showMark) {
+        const b = RW.scene.block(m);
+        mark.style.left = (b.col * 8 / 320 * 100) + '%';
+        mark.style.width = (b.cols * 8 / 320 * 100) + '%';
+        mark.style.top = ((b.row * 8 - TOP) / 80 * 100) + '%';
+        mark.style.height = (b.rows * 8 / 80 * 100) + '%';
+        mark.hidden = false;
+      } else mark.hidden = true;
+      const dead = m.ram[0x1D0E];
+      if (o.soldier && dead && fell < 0) fell = n;
+      let text = 'Robin swings with <b>' + NAMES[o.weapon] + '</b>';
+      if (o.weapon === 2) text += ' · arrows left <b>' + m.ram[0xD7] + '</b>' + (m.ram[0xDF] ? ' · an arrow in flight' : '');
+      if (o.soldier) text += dead ? ' · the soldier stood on a painted cell and falls'
+        : n > 200 && o.y < 56 ? ' · the blade passes over the soldier, who walks on' : ' · a soldier walks in from the left';
+      say.innerHTML = text;
+      return o.soldier && (fell >= 0 ? n > fell + 250 : n > 520);
+    }
+    function run() {
+      fell = -1;
+      const m = restore(S);
+      RW.scene.swing(m, o);
+      v.show(m, { onFrame });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      v = C64Screen.attach(cv, { crop: CROP, sound: box.querySelector('[data-sound]') });
+      for (const b of weapons) b.addEventListener('click', () => { o.weapon = +b.dataset.weapon; o.soldier = false; press(weapons, b); run(); });
+      for (const b of faces) b.addEventListener('click', () => { o.face = +b.dataset.face; o.soldier = false; press(faces, b); run(); });
+      for (const b of heights) b.addEventListener('click', () => { o.y = +b.dataset.y; o.soldier = false; press(heights, b); run(); });
+      sendBtn.addEventListener('click', () => { o.soldier = true; o.face = 2; press(faces, faces[1]); run(); });
+      markBtn.addEventListener('click', () => { showMark = !showMark; markBtn.setAttribute('aria-pressed', String(showMark)); });
+      for (const b of box.querySelectorAll('button[disabled]')) b.disabled = false;
+      run();
+    }).catch(fail(say)));
+  })();
+
+  // ---- 03 what hurts him ------------------------------------------------------------------
+  (() => {
+    const box = $('rw-hurt'), cv = $('rw-hurt-cv'), say = $('rw-hurt-say');
+    const buttons = [...box.querySelectorAll('[data-hurt]')];
+    let S = null, v = null;
+    function run(what) {
+      const m = restore(S);
+      RW.scene.hurt(m, what === 'soldier' ? 'soldier' : 'hog');
+      if (what === 'last') { m.ram[0xF7] = 8; RW.call(m, 0xCC69); }
+      const lives = m.ram[0x5D], start = m.ram[0xF7];
+      let lost = -1, back = -1;
+      v.show(m, { onFrame(m, n) {
+        const e = m.ram[0xF7], l = m.ram[0x5D];
+        if (l < lives && lost < 0) lost = n;
+        if (lost >= 0 && back < 0 && m.ram[0xB8] === 1 && n > lost + 10) back = n;
+        say.innerHTML = 'Energy <b>' + e + '</b> of 38 · lives <b>' + l + '</b>' +
+          (lost >= 0 ? (back >= 0 ? ' · the same screen again, with Robin where he stood and his energy back' : ' · a life is lost: Robin dissolves and the screen is wiped') :
+            e < start ? ' · ' + (start - e) + ' points gone' : '');
+        if (back >= 0) return n > back + 6;
+        return n > (what === 'soldier' ? 750 : 420) && lost < 0;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      for (const b of buttons) { b.disabled = false; b.addEventListener('click', () => { press(buttons, b); run(b.dataset.hurt); }); }
+      const m = restore(S); RW.scene.hurt(m, 'soldier'); v.show(m, { onFrame: (m, n) => n > 1 });
+      say.textContent = 'Choose what comes at him.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 04 the Ent -----------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-shop'), cv = $('rw-shop-cv'), say = $('rw-shop-say');
+    const buttons = [...box.querySelectorAll('[data-buy]')];
+    const WHAT = { sword: 'the sword', bow: 'the bow and ten arrows', charmed: 'a charmed arrow' };
+    let S = null, v = null;
+    function run(item) {
+      const m = restore(S);
+      RW.scene.shop(m, item);
+      const before = m.ram[0xA9] * 16 + m.ram[0xD6];
+      let sold = -1;
+      v.show(m, { onFrame(m, n) {
+        if (sold < 0 && m.ram[0xA9] * 16 + m.ram[0xD6] !== before) { sold = n; m.joy = 0x1F; }
+        say.innerHTML = sold < 0 ? 'Robin walks up to the Ent with three bags of gold' :
+          'The Ent takes the three bags and hands over <b>' + WHAT[item] + '</b>';
+        return (sold >= 0 && n > sold + 100) || n > 600;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      for (const b of buttons) { b.disabled = false; b.addEventListener('click', () => { press(buttons, b); run(b.dataset.buy); }); }
+      const m = restore(S); RW.scene.shop(m, 'sword'); m.joy = 0x1F; v.show(m, { onFrame: (m, n) => n > 1 });
+      say.textContent = 'Choose what Robin has come to buy.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 05 the ending ----------------------------------------------------------------------------
+  (() => {
+    const box = $('rw-win'), cv = $('rw-win-cv'), say = $('rw-win-say'), go = $('rw-win-go');
+    let S = null, v = null;
+    function run() {
+      const m = restore(S);
+      RW.scene.win(m);
+      let won = -1;
+      v.show(m, { onFrame(m, n) {
+        if (won < 0 && m.ram[0xD3] === 1 && m.ram[0xD4] === 0xFF) won = n;
+        say.innerHTML = won < 0 ? 'The room at map row 7, column 9' : 'Three charmed arrows in the room: <b>CONGRATULATIONS</b>';
+        return won >= 0 && n > won + 300;
+      } });
+    }
+    whenSeen(box, () => game().then((g) => {
+      S = g.S;
+      v = C64Screen.attach(cv, { crop: [32, 35, 320, 200], sound: box.querySelector('[data-sound]') });
+      go.disabled = false; go.addEventListener('click', run);
+      const m = restore(S); RW.goto(m, 7, 9, 0x50, 0x42); v.show(m, { onFrame: (m, n) => n > 1 });
+      say.textContent = 'The room at map row 7, column 9, before Robin has the arrows.';
+    }).catch(fail(say)));
+  })();
+
+  // ---- 06 music -------------------------------------------------------------------------------
+  (() => {
+    const el = $('rw-music');
+    if (typeof C64Sid === 'undefined' || typeof C64Cpu === 'undefined') {
+      el.innerHTML = '<p class="note">The tune player needs the site\'s shared sound scripts; it works in the built site.</p>';
+      return;
+    }
+    whenSeen(el, () => game().then(({ L }) => {
+      C64Sid.mount(el, {
+        driver: createDriver,
+        data: { mem: Array.from(L.ram.subarray(0xA083, 0xA62C)), base: 0xA083, tunes: [1, 21] },
+        tunes: ['The title menu: tune 1, then 2 to 10 and round again', 'A game: tune 21, then 12 to 20 and round again'],
+      });
+    }).catch((e) => { console.error(e); el.textContent = 'The tunes did not load: ' + e.message; }));
+  })();
+})();
+</script>
