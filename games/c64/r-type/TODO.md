@@ -16,3 +16,16 @@ Tier: Gold (Silver, then curated page by page with Euan on 10 November 2026). Wh
 
 - A new section awaits the steward's pass: the disk's loading picture on the Graphics tab
   (the last section).
+
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Graphics #sprites: assemble each boss from its pieces (boss record `$7AC0`), animate the ship's tilt, the Force's four levels and some enemies, with names; show the three bands of five sprites reused down one screen.
+- Gameplay #weapons and #bosses: put each pickup's sprite, each weapon's characters and each boss's picture in its table row; add the red wave's damage (5).
+- Discoveries #leftovers: draw the leftover stage 7 blocks and animated characters from stage 8's bytes.
+- Music #effects: label the six effects with no caller "Unused" and add that to facts.md; explain "and from update_objects".
+- Discoveries #ending-tunes and Music #ending-tunes: headings disagree ("two that never play" against "one of its three"); pick one.
+- Gameplay #ship: "five speeds" against "up to five steps" (six counting the start); check `collect`.
+- Levels #stage-3: stage 3 alone turns on extended colour mode for the panel line (`irq_panel` `$0DE6`).
+- Gameplay #force: the C64-Wiki gives three levels and three or five shots; the code has four levels firing one, two or four (features.md, differs).
+- features.md gives the second credit at `$3CFD`, facts.md and the page `$3CFE`.
+- Site: on a phone the floating Contents pill covers part of the Overview's ending canvas.
