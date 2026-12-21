@@ -69,3 +69,7 @@ rebuilt the listings. A container restart lost one chunk's checker, which was
 run again. Then a checker tested `facts.md` (11 of 88 claims corrected), the
 pages were corrected where they repeated those claims, and a second sample
 (seed 5813) measured the result.
+
+## Reader review, 21 December 2026
+
+The kit's reader review (`75-review`) was run for the first time, on claude-opus-5-5, by an agent that wrote none of the pages, after the Overview was split into Overview and How it works. It found 16 weaknesses and 6 findings from the notes that no page carried, and passed 10 sections. Fixed: How it works' subtitle (the cheat does not shrug off hits), the "two more keys" claim (one key), the mask game's capture rule, two sentences that ended on what the code does not say, the Overview's sentence about loading screens, the Discoveries subtitle, level 3's exception to the cheat, two references on Levels to a check that is no longer on the page, and a new Discoveries section on the three continues. Left in `TODO.md`: the Graphics tab, the cheat's space-bar path, and the widget work.
