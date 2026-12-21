@@ -12807,7 +12807,7 @@
   {
    "address": 2251,
    "type": "line",
-   "text": "While non-zero, track_stage_section shows the health of object $08CC in the gauge instead of running update_view_scroll. The low six bits are counted down by slot_blink_timer (on two calls in three, as $0290 cycles), which the main loop calls only while they are non-zero; the top two bits are kept. Its $80 store, for a borrow from 0, is therefore not reached. round_start clears it. Nothing in the listing sets it to a non-zero start value."
+   "text": "While non-zero, track_stage_section shows the health of object $08CC in the gauge instead of running update_view_scroll. The low six bits are counted down by slot_blink_timer (on two calls in three, as $0290 cycles), which the main loop calls only while they are non-zero; the top two bits are kept. Its $80 store, for a borrow from 0, is therefore not reached. round_start clears it. Only stage 2 sets it to a non-zero start: its boss sequence, stage2_timed_step_sequence, stores $9F at $BEA9 (Stage 2 part); the code of the other four stages never writes it."
   },
   {
    "address": 2252,
@@ -13222,7 +13222,7 @@
   {
    "address": 3006,
    "type": "line",
-   "text": "obj_flags handler 2, the item that gives Toki a timed effect: queues sound $08 (queue_sound), sets player_effect ($08B1) and player_effect_flash ($08B2) to $FF and player_effect_timer ($08CE) to $E0, so player_effect_tick ends it after 224 ticks, one every second pass of the main loop. Unless $08E7 is non-zero it then clears the first 32 bytes of sprite shape $1E ($C780-$C79F). Ends at j_A43A like the other handlers."
+   "text": "obj_flags handler 2, the item that gives Toki a timed effect: queues sound $08 (queue_sound), sets player_effect ($08B1) and player_effect_flash ($08B2) to $FF and player_effect_timer ($08CE) to $E0, so player_effect_tick ends it after 224 ticks, one every second pass of the main loop. Unless $08E7 is non-zero it then clears $C780-$C79F, characters $F0-$F3 of the character set at $C000. Ends at j_A43A like the other handlers."
   },
   {
    "address": 3042,
@@ -13517,12 +13517,12 @@
   {
    "address": 16384,
    "type": "line",
-   "text": "Entry reached by jump from round_start ($8078) after store_score_digits when the lives have run out; round_start's comment calls the target the title. Sets the CPU port to $37 (cartridge ROM visible at $8000) and jumps to $8C68. The code at $4007 (also with the port restored to $35) counts $089C down: if it stays non-negative it jumps to $802B inside game_start, otherwise to game_start at $8000. Whether $8C68 returns to $4007 is not traced here."
+   "text": "Entry reached by jump from round_start ($8078) after store_score_digits when the lives have run out; round_start's comment calls the target the title. Sets the CPU port to $37 (cartridge ROM visible at $8000) and jumps to $8C68, bank 0's GAME OVER screen: it clears the sprite blocks, draws GAME OVER ($8B33) and, while continues remain in $089C, CONTINUE into sprites with the text routine at $8C07. The code at $4007 (also with the port restored to $35) counts $089C down: if it stays non-negative it jumps to $802B inside game_start, otherwise to game_start at $8000. Whether $8C68 returns to $4007 is not traced here."
   },
   {
    "address": 16406,
    "type": "line",
-   "text": "Start of the between-stage screen. Clears the page at $FE00, runs the routine at $8C07 with $01 set to $37 (ROM visible; probably unpacks data from $8B27 into $FE00, inferred), then looks at $0294: negative goes to the loop at $4095, positive skips to $407C. When it is zero: if the stage number $08E7 is 5 or more, it switches off the CIA2 timer A interrupt and the screen ($D011), calls $BD5D and restarts the game at game_start. Otherwise it sets $D018 to $31, calls $8E9A and polls read_joystick_ports while bit 4 reads 0, that is until fire is released (at once if it is not held), blanks the screen, bumps $0294, then increments $089D and continues into stage_begin. The $0294 branch and $089D meaning are not established here."
+   "text": "Start of the between-stage screen. Clears the page at $FE00, runs bank 0's text routine at $8C07 with $01 set to $37, which draws STAGE CLEAR ($8B27) into the sprite shapes at $FE00, then looks at $0294: negative goes to the loop at $4095, positive skips to $407C. When it is zero: if the stage number $08E7 is 5 or more, it switches off the CIA2 timer A interrupt and the screen ($D011), calls $BD5D and restarts the game at game_start. Otherwise it sets $D018 to $31, calls bank 0's stage card at $8E9A and polls read_joystick_ports while bit 4 reads 0, that is until fire is released (at once if it is not held), blanks the screen, bumps $0294, then increments $089D and continues into stage_begin. The $0294 branch and $089D meaning are not established here."
   },
   {
    "address": 16514,
@@ -15712,7 +15712,7 @@
   {
    "address": 35847,
    "type": "line",
-   "text": "Address inside the instruction at $8C05 (sta $0902 in player_land): the label sits on an operand byte. Its one reference is jsr $8C07 at $4033 in stage_intro_start, made with $01 = $37, so it runs the cartridge's code at $8C07 (in whichever bank $DE00 last selected), not these RAM bytes. What that cartridge routine does is not read here."
+   "text": "Address inside the instruction at $8C05 (sta $0902 in player_land): the label sits on an operand byte. Its one reference is jsr $8C07 at $4033 in stage_intro_start, made with $01 = $37 and bank 0 selected (every copy routine leaves $DE00 at $80), so it runs bank 0's routine at $8C07, not these RAM bytes. That routine draws the text at ($E3/$E4) into sprite shapes from ($E1/$E2): letter codes 0-25 are A to Z, $27 is a space, and a byte with bit 7 set ends the text; each letter is 8 bytes of the font at $954A in bank 0, three letters to a sprite row (read from the cartridge data in the play snapshot)."
   },
   {
    "address": 35851,
@@ -15837,7 +15837,7 @@
   {
    "address": 36506,
    "type": "line",
-   "text": "Address inside the instruction at $8E98 (jmp $8F73 in player_mode2_step): the label sits on an operand byte. Its one reference is jsr $8E9A at $4066 in j_403A, made with $01 = $37, so it runs the cartridge's code at $8E9A (in whichever bank $DE00 last selected), not these RAM bytes. What that cartridge routine does is not read here."
+   "text": "Address inside the instruction at $8E98 (jmp $8F73 in player_mode2_step): the label sits on an operand byte. Its one reference is jsr $8E9A at $4066 in j_403A, made with $01 = $37 and bank 0 selected, so it runs bank 0's routine at $8E9A, not these RAM bytes: the stage card. It blanks the screen ($D011 = 0), clears $E000-$E3FF, copies bank 0's font from $954A to $C000, places the sprites from the positions at $0420/$0427 in colours from bank 0's $8BAC, and picks the mark at $0426 ($EA or $E2) by music_mode ($DF) (read from the cartridge data in the play snapshot)."
   },
   {
    "address": 36507,
@@ -16717,7 +16717,7 @@
   {
    "address": 47357,
    "type": "line",
-   "text": "High bytes of the five weapon record addresses ($B9 each), so the records are at $B9C9, $B9E3, $B902, $B9FD and $B92B."
+   "text": "High bytes of the five weapon record addresses ($B9 four times, then $BA), so the records are at $B9C9, $B9E3, $B902, $B9FD and $BA2B."
   },
   {
    "address": 48353,
@@ -16867,7 +16867,7 @@
   {
    "address": 65024,
    "type": "line",
-   "text": "A 256-byte page, sprite shapes $F8-$FB of VIC bank 3: the between-stage screen routine at $4016 clears it, then runs $8C07 with the ROM visible and $E1/$E2 = $FE00, $E3/$E4 = $8B27 (STAGE CLEAR in bank 0), probably drawing that text into it (inferred). All zero in the saved state; only that clear loop names it by address."
+   "text": "A 256-byte page, sprite shapes $F8-$FB of VIC bank 3: the between-stage screen routine at $4016 clears it, then runs bank 0's text routine at $8C07 with $E1/$E2 = $FE00 and $E3/$E4 = $8B27, which draws STAGE CLEAR into it. All zero in the saved state; only that clear loop names it by address."
   },
   {
    "address": 65280,
