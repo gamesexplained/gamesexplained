@@ -82,7 +82,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
     <tr><td><code>$20</code>-<code>$9F</code> (128 frames)</td><td>S or C: bits 0-1 of the counter XOR the ball's X give S once in four, C three times in four</td></tr>
     <tr><td><code>$00</code>-<code>$09</code> (10 frames)</td><td>the first that applies: B if bit 1 of the lives is set, L if <code>$0241</code> is <code>$12</code> or more, D if the round has four or more silver and gold bricks, E if the ball is in the upper half of the screen, else S or C as above</td></tr>
   </table>
-  <p>Then <code>$B209</code>-<code>$B219</code> apply two rules. A capsule of the same type as the last one is bumped up by one, so a second C in a row arrives as an E, and a second S as a C. And the extra life, P, is never chosen directly: the only way to get one is a B when the last capsule was also a B. A capsule falls at all only when no other is falling and exactly one ball is in play (<code>$B1E5</code>-<code>$B204</code>).</p>
+  <p>Then <code>$B209</code>-<code>$B219</code> apply two rules. A capsule of the same type as the last one is bumped up by one, so a second C in a row arrives as an E, and a second S as a C. And the extra life, P, is never chosen directly: the only way to get one is a B when the last capsule was also a B. A capsule falls only while the screen is clear of other capsules and exactly one ball is in play (<code>$B1E5</code>-<code>$B204</code>).</p>
   <p>The lives test reads the count as stored, in binary-coded decimal, so with 2, 3, 6 or 7 lives the rare window gives the Break capsule, and with 1, 4, 5, 8 or 9 it never does. The laser only becomes possible once <code>$0241</code>, the counter's high byte, reaches <code>$12</code>: 18 × 256 frames, a little over 90 seconds.</p>
   <table>
     <tr><th>Type</th><th>Letter</th><th>Effect</th><th>Code</th></tr>
@@ -132,7 +132,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <section>
   <p class="fig">07 · Enemy gates</p>
   <h2 class="t">Secret: the enemies' second gate is never used</h2>
-  <p>The code that brings an enemy in has a path for a second gate in the top wall, but it takes that path only when <code>$0246</code> is set (<code>$9F9E</code>), and nothing in the game writes <code>$0246</code>. Every enemy comes in through the one gate at X <code>$47</code>.</p>
+  <p>The code that brings an enemy in has a path for a second gate in the top wall, but it takes that path only when <code>$0246</code> is set (<code>$9F9E</code>), and the game never writes <code>$0246</code>. Every enemy comes in through the one gate at X <code>$47</code>.</p>
 </section>
 
 <section id="ending">
@@ -140,7 +140,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
   <h2 class="t">Bug: look at the last picture for five seconds and the story's last page flashes past</h2>
   <p>After Doh, the title picture comes back and waits for fire. Then the story's last page is printed: six lines about Doh's fort and the real voyage of Arkanoid. The game means it to stay for 250 ticks, about five seconds (<code>$96A2</code>). It rarely does, and a player who admires the picture for a while sees the page for a frame or two before GAME OVER.</p>
   <p>The game keeps its ticks in one byte, <code>frame_ticks</code>. The interrupt adds one each frame, and <code>wait_tick</code> takes one off, or waits until there is one. Before every other timed wait the game sets the byte to 0 (<code>$9704</code>, <code>$9BC8</code>, <code>$B9A4</code>, <code>$B9B2</code>, <code>$F06C</code>). Before the last page it doesn't, and the loop that waits for fire (<code>title_wait_loop</code>) never takes a tick off. So every frame the picture was up counts towards the page's 250: the page goes about five seconds after the picture appeared, however soon fire was pressed. Waiting longer brings it back, because the byte wraps round to 0 after 256 frames: fire pressed six seconds in leaves the page up for about four seconds.</p>
-  <p>The <a href="mechanics.html#ending">ending on How it works</a> plays this in the game's own code, and says how long the page will stay if fire is pressed now.</p>
+  <p>The <a href="how-it-works.html#ending">ending on How it works</a> plays this in the game's own code, and says how long the page will stay if fire is pressed now.</p>
 </section>
 
 </main>

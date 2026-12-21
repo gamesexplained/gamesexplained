@@ -17,7 +17,7 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
       const errors = [];
       watchErrors(page, base, errors);
       const clock = await pageClock(page);
-      await page.goto(`${base}/c64/arkanoid/mechanics.html`, { waitUntil: 'load' });
+      await page.goto(`${base}/c64/arkanoid/how-it-works.html`, { waitUntil: 'load' });
       await page.locator('#ak-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#ak-end-stat').textContent();
       // the page's sections lay themselves out as they near the screen, which can move the canvas

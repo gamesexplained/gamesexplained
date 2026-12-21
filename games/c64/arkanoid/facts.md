@@ -396,7 +396,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Screenshot from the emulator.
 
-### mechanics.html
+### how-it-works.html
 
 - One frame of round 1, rebuilt from memory One frame of play recorded in the emulator: the video chip's registers, every change made to them during the frame, and the memory they read, drawn line by line.
 - It matches the emulator's own picture of the same frame with 0 pixels different.
