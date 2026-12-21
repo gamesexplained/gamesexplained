@@ -12,10 +12,6 @@
   <h1 style="margin-top:0">About this page</h1>
   <h2 id="copy">The copy studied</h2>
   <p>The copy is Electronic Arts' own two-sided disk. Side 1's directory lists a single two-block program, <code>EA</code>, which starts the game's own loader; everything else is read by track and sector. The game is nine programs that replace each other in memory, and each was studied from a snapshot of it running, the events in practice mode; how each state was reached is below. The screenshots on these pages were captured in an emulator from this copy.</p>
-  <h2>Footprint</h2>
-  <p class="mute">Every byte of the C64's 64 KB, one pixel each, 512 to a row. Lit pixels are what this game is: its code, graphics, level data, sound, text, tables, and variables, exactly where they sit in memory. Dim areas are screen and working memory; dark is unused.</p>
-  <div id="memmap"></div>
-  {{footprint}}
   <h2>Status</h2>
   <div class="tablewrap"><table>
     <tr><th>Tier</th><td>{{tier}}</td></tr>
@@ -32,6 +28,7 @@
   {{contributors}}
   <h2>Other places to love this game</h2>
   {{links}}
+  {{open_questions}}
   <h2 id="sources">Sources</h2>
   <ol>
     <li id="src-1">The Skate or Die! manual for the Commodore 64/128 and the Apple IIGS, transcribed at <a href="https://www.abandonwaredos.com/docawd.php?idg=1509&amp;sf=skate_or_die_manual.txt&amp;sg=Skate+or+Die&amp;st=manual">Abandonware DOS</a>, read 4 October 2026: the events, the High Jump rules, and the keys.</li>
@@ -42,10 +39,6 @@
     <li id="src-6"><a href="https://www.mobygames.com/game/48/skate-or-die/credits/c64/">Skate or Die! Commodore 64 credits</a>, MobyGames, read 31 October 2026: Michael Kosaka (software graphics), Stephen Landrum and David Bunch (software programming). These role attributions supplement the names displayed on the title screen.</li>
     <li id="src-7">How the music players were checked. Title: against the kit's simulated C64 over 3,000 frames from the same memory, with <code>music_play</code> called from a raster interrupt as the title calls it. The voices' register writes are the same, in order. The volume writes are the same values in the same order for the first 6,787, and 202,632 on the page against 202,659 in the simulator over the whole run; after the first recording the music stops in mid-frame they drift by a sample or so, because the page plays each frame's <code>music_play</code> at the frame's start, where the machine lets the timer's interrupts fall inside it. High Jump: the page runs <code>init_sound_driver</code> (<code>$22B7</code>), <code>queue_sound_id</code> (<code>$22F5</code>), and <code>update_sid_voices</code> (<code>$232C</code>) once a frame over <code>$2000</code>-<code>$3CFF</code>, starting from the random bytes the disk brings (<code>$35AB</code>-<code>$35AD</code> = <code>$8F $D0 $FF</code>); all 16,917 SID writes over five minutes matched the game running in the kit's 6502 simulator from the High Jump snapshot. The other events, each from the moment it asks for its music, over three minutes: 28,627 writes for the Freestyle ramp (sound 1, random bytes <code>$E13B</code> = <code>$99 $C1 $03</code>), 7,297 for the Downhill Race (sound 4, <code>$7638</code> = <code>$38 $F4 $01</code>), 7,805 for the Downhill Jam (sound <code>$15</code>, <code>$AB3E</code> = <code>$0B $11 $4C</code>), and 10,382 for the Pool Joust (sound 1, <code>$3493</code> = <code>$00 $FF $00</code>), every one the same. The simulator drops some of the Jam's frames, so that comparison covers the writes the game made. The race's listing is missing one byte the driver runs, the <code>RTS</code> at <code>$3329</code>, so the page puts it back.</li>
   </ol>
-  <h2>What the game does, and where we found it</h2>
-  {{features}}
   <p class="mute">{{data_links}} Write-ups, facts, and symbol maps are CC BY-SA 4.0. The game itself is not hosted here.</p>
 </div>
 <script src="{{lib}}/site.js"></script>
-<script src="{{lib}}/memmap.js"></script>
-<script>C64Map.render(document.getElementById('memmap'), 'memmap.json');</script>

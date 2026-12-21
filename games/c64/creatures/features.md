@@ -113,6 +113,5 @@ Found in the code, not in the manual.
 
 ## Open questions
 
-- None about documented behaviour. The C64-Wiki's poke for unlimited lives
-  in the main game hangs the game (see the table); whether it was written
-  for another release of the game is not known.
+- The C64-Wiki's poke for unlimited lives in the main game hangs the game
+  (see the table): was it written for another release of the game?

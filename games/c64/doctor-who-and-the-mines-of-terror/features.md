@@ -96,4 +96,16 @@ Sources:
 
 ## Open questions
 
-See `facts.md`, Open questions.
+- `$E8` = 8 (the rising level) prints GAME OVER as the cause of death
+  while lives remain (`$90F3`).
+- `$90CC` stores `$64`, not a BCD value, into the score's low byte on the
+  first restart point.
+- Controller state 6 is an `RTS` that ends the whole controller loop for
+  that pass (`$CE77`).
+- The self-modified dispatches at `$C2BF` and `$CDF7` accept only the
+  states they were written for; another value lands mid-instruction.
+- The `$16A0` value computed from `$4E` at `$BB05` is overwritten at
+  `$BB15`.
+- `$881D` does not clear the drawn flag of object `$4F`.
+- `$8652` reads the overlay glyphs from `$0000`-`$07FF`, not `$4000`: is
+  that where they are?

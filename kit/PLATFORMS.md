@@ -18,7 +18,7 @@ and it is the worked example for the next one.
 | `kit/<platform>/registers.py` | the I/O registers by name, `NAMES`, for the operands of the Source tab; without it an operand that sees the chips shows its address | `kit/c64/registers.py` |
 | `kit/<platform>/check_emulator.py` | `kit/EMULATOR.md`'s tests as a script with its own test program, one name per check; the launcher runs it as `check-emulator` | `kit/c64/check_emulator.py` |
 | `kit/skills/<platform>/tool-<emulator>/workarounds.md` | what to do instead, one section per check that fails on some build | `tool-vice-mcp/workarounds.md` |
-| `site/lib/<platform>.js` | what the page needs that is specific to the machine; a kit script a page runs as it is, such as the machine's processor, is served beside it from `kit/<platform>/` or `kit/cpu/` (`KIT_LIB` in `kit/scripts/build.py`) rather than copied | `c64.js`, and the memory map in `memmap.js`; `kit/cpu/cpu6502.js` as `lib/cpu6502.js` |
+| `site/lib/<platform>.js` | what the page needs that is specific to the machine; a kit script a page runs as it is, such as the machine's processor, is served beside it from `kit/<platform>/` or `kit/cpu/` (`KIT_LIB` in `kit/scripts/build.py`) rather than copied | `c64.js`; `kit/cpu/cpu6502.js` as `lib/cpu6502.js` |
 | `site/icons/platforms/<platform>.svg` | the machine's logo, or its maker's, in the corner of its games' cards on the home page: one colour (`currentColor`) on a 24-unit square, legible at 18 pixels, with a comment above the `<svg>` saying where it comes from; `kit/scripts/test_build_platform_icons.py` fails on a kit without one | `c64.svg`, the Commodore logo |
 | `site/status.json` | the machine's entry under `systems` (its library size, with the source and the date it was read), and its cell in every row of `hosts`: what was measured on each kind of computer, and when | the `c64` entries |
 | `site/credits.json` | an entry for each tool the kit installs, with who made it and a link, for the About page's thanks and the platform's row on the status page; the build fails on a kit that has none | `VICE`, `vice-mcp`, `regenerator2000` |
@@ -83,9 +83,8 @@ own text: the C64's PETSCII and screen codes, the BBC Micro's ASCII. What
 the core skills say about the processor's idioms is in
 `kit/skills/cpu/<processor>/`. The Spectrum's `cpu.py`
 re-exports `z80.py`, which moves to `kit/cpu/` when a second Z80 machine
-arrives, and adds `basic.py`, the machine's BASIC as the ROM keeps it. Two pieces are still the C64's: `site/lib/memmap.js`
-is one drawing for every machine but the pages in `kit/template/` still
-name their colour tokens after the C64.
+arrives, and adds `basic.py`, the machine's BASIC as the ROM keeps it. One piece is still the C64's: the pages in
+`kit/template/` name their colour tokens after the C64.
 
 A virtual machine that games on several machines share lives beside it,
 in `kit/zmachine/`: Infocom's Z-machine, whose story file is the same on
