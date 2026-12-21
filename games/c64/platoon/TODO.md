@@ -21,8 +21,6 @@ Discoveries.
 - Two new sections await the steward's pass: the cassette's loading picture, drawn as it
   fills in, on a new Graphics tab (section 01), and the cassette's tune, the jungle and
   village title tune, at the foot of the Music tab (section 02).
-- The Graphics tab holds only the loading picture. It should also draw every shape the
-  game's moving things are drawn with.
 
 From the reader review of 21 December 2026 (left for a later pass):
 
@@ -31,6 +29,5 @@ From the reader review of 21 December 2026 (left for a later pass):
 - Discoveries: the digitised samples (load4 heartbeat that speeds up with each wound, `$F04D`/`$F051`; load3 scream at `$F200` and its 160 unplayed values).
 - Discoveries: NTSC v1.1 teleport keys 0, 9, 8, 7 (`$0832`) and the P/G pause (`$1E55`).
 - Discoveries #leftover: draw the ICON sprite `$A7` from its bytes at `$69C0`; draw the hidden game's screen from its bytes so all 24 invaders show.
-- Graphics: the moving figures (soldier, villagers, Viet Cong, tunnel attackers, crosshair, Barnes), animated; needed for Silver.
 - Maps #tunnels: draw with the game's characters and mark flares, compass, medical kits and the exit. Maps #jungle caption: the "two block rows below the huts" sentence; the empty black band on a phone. Maps #maze on a phone: room cropped at the right.
 - features.md: the cheat row is garbled and still says the effect is open.
