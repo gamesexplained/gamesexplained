@@ -265,3 +265,46 @@ the three routines that set the star count were folded into How it works so
 nothing was lost. How it works, Controls, Discoveries, Levels, Graphics and
 Music were read and left as they stood. `copy` is `human-edited`, `steward`
 `chunkypixel`. The curation made no changes to the kit.
+
+## The Overview rebuilt to the Overview rules (21 December 2026)
+
+chunkypixel asked for the Overview to follow `kit/skills/core/70-minisite/overview.md`.
+The page gained four sections: where the history meets the code, the
+makers, how it was made, and other people's work. Its sentences now
+link into the other tabs.
+
+The sources were read off the scans, downloaded from archive.org from
+the shell (the item's `metadata` lists the PDF; `pdfimages` gives the
+page images; `page/nN` in a link is PDF page N + 1): ZZAP! 64 issue 11's
+review (pages 100-101, a Sizzler, the three reviewers' initials) and
+Gary Liddon's interview (pages 55-57); Mike Bevan's "The Making Of:
+Uridium" in Retro Gamer 106 (pages 34-39); Popular Computing Weekly's
+charts page of 20 March 1986; and Computer and Video Games issue 66's
+Golden Joysticks report. Braybrook's "Looking Back" articles came from
+his blog's feed.
+
+What changed on the way:
+
+- The Roll of Honour in C&VG 66 lists Uridium as runner-up for Game of
+  the Year as well as winner of Arcade Game of the Year; the earlier
+  history entry left the first out because the report's text did not
+  name it.
+- ZZAP! 64 made the review a Sizzler, which the page now says.
+- Nintendo World Report (21 February 2008) gives no Virtual Console
+  release date, only that Uridium was planned, so the page says that.
+  The C64 release date, the "Commodore 64 and 128" and the Spectrum
+  release date rested on Wikipedia or a database and were cut. The
+  Spectrum reviews stay, with the page saying they rest on Spectrum
+  Computing alone.
+- The Last Starfighter, Uridium 2's publisher and year, and Dominic
+  Robinson now rest on Retro Gamer 106 instead of Wikipedia and a Crash
+  advertisement.
+
+The six rows of the history-and-code table were checked against the
+listing's bytes. The manoeuvre tables reach all twelve sequences, and
+every drawn Manta frame is in one, against Braybrook's memory that some
+went unused. `new_wave` picks a filler wave at random with no count of
+time in the air, against ZZAP! 64's "progressively meaner". `fire_control`
+fires on the release as well as the press, as Braybrook's "Uridifire"
+says and Controls already showed. Turner's "anti-Rignall" routines were
+not identified, and the page says so.
