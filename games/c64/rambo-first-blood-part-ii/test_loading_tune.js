@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hold index.html's loading tune player (the blocks rb-loader-tune and rb-loader-data) to the
+// Hold how-it-works.html's loading tune player (the blocks rb-loader-tune and rb-loader-data) to the
 // cassette, and the Morse the page reads from it to the tune's own text and table.
 // The page runs the tune's own code on the kit's 6502 over the bytes in rb-loader-data: the RAM at
 // $2000-$31EE as VICE 3.10 (vice-mcp 3.14.0) held it on 12 November 2026 when the Ocean cassette,
@@ -33,14 +33,14 @@ const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const C64Cpu = require(path.join(ROOT, 'kit/cpu/cpu6502.js'));
 const g = game(__dirname);
-const { createLoaderTune, rbMorse } = g.run('index.html', 'rb-loader-tune', 'createLoaderTune', 'rbMorse');
+const { createLoaderTune, rbMorse } = g.run('how-it-works.html', 'rb-loader-tune', 'createLoaderTune', 'rbMorse');
 const sha = (b) => crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');
 let bad = 0;
 const check = (what, got, want) => { if (got !== want) { bad++; console.log('DIFFERS', what, got, 'want', want); } };
 
-const page = g.read('index.html');
+const page = g.read('how-it-works.html');
 const m = /<script type="application\/json" id="rb-loader-data">([^<]*)<\/script>/.exec(page);
-if (!m) { console.log('index.html has no rb-loader-data block'); process.exit(1); }
+if (!m) { console.log('how-it-works.html has no rb-loader-data block'); process.exit(1); }
 const D = JSON.parse(m[1]);
 check('blocks', D.blocks.map(([a, s]) => a + ':' + Buffer.from(s, 'base64').length).join(), '8192:4591');
 check('bytes $2000-$31EE', sha(Buffer.from(D.blocks[0][1], 'base64')), '908e56199f40fcf1ecf1ab3cb5597993919ab6a088c91305892b974e4c1e262d');

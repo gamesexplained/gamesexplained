@@ -204,7 +204,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - The cassette's own bytes, recorded in VICE once the picture was in, and drawn as the video chip draws them.
 
-### index.html
+### index.html and how-it-works.html
 
 - The first instructions page and the start of play, from the emulator.
 - The game's own driver (`$8100`-`$AFB3`, from the listing) runs on this page on the kit's 6502, once a frame, through a model of the SID with a 6581's filter.
