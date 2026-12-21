@@ -9,8 +9,8 @@ time, operating system and tool versions.
 
 - `60-verify`: "If the first sample is bad, audit the whole listing before the page is published": the first sample found 12 of 60 wrong, so a full audit ran before the page, and a second sample measured 2 of 60.
 - `70-minisite`: "Sweep the whole input space, not a few plausible values": the scoring port was run against the game over 600,000 random events from scores near 0, below zero and near 9,999, which exercised the clumsy cap at 9,999 that the game's own play would rarely reach.
-- `70-minisite`: "If the renderer lacks something the game does, extend it in `site/lib/c64.js` and in `frame.py test`": the game is NTSC-only, so NTSC went into the renderer and the frame test instead of the page.
-- `60-verify`: "Start that one checker without asking, on a run that keeps to one agent": the contributor asked for one agent; the two checkers ran anyway, one at a time.
+- `c64/steps`: "If the renderer lacks something the game does, extend it in `site/lib/c64.js` and in `frame.py test`": the game is NTSC-only, so NTSC went into the renderer and the frame test instead of the page.
+- `60-verify`: "Start the sample check without asking": the contributor asked for one agent; the two checkers ran anyway, one at a time.
 
 ## What was changed in the kit
 
