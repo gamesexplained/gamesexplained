@@ -87,6 +87,7 @@ details.dl-more summary{cursor:pointer;font-family:var(--fm);font-size:12.5px;co
         <button type="button" class="step" data-step="1" aria-label="Next level">&#8250;</button>
       </div></div>
       <div class="dl-seg" role="group" aria-label="Zoom" id="dl-zoom"><button type="button" data-zoom="1">1×</button><button type="button" data-zoom="2" class="on">2×</button></div>
+      <div class="dl-seg" role="group" aria-label="Draw objects as" id="dl-look"><button type="button" data-look="marks" class="on">Markers</button><button type="button" data-look="sprites">Sprites</button></div>
       <button type="button" class="dl-btn" id="dl-first">Go to the first screen</button>
     </div>
     <div class="dl-toggles" id="dl-toggles" role="group" aria-label="Objects to show"></div>
@@ -104,6 +105,7 @@ details.dl-more summary{cursor:pointer;font-family:var(--fm);font-size:12.5px;co
       <div><h3>What ends the level</h3><div id="dl-ends"></div><h3 style="margin-top:14px">Not drawn</h3><div id="dl-open"></div></div>
     </div>
     <p class="cap" id="dl-cap"></p>
+    <p class="cap">On levels 2, 4 and 6, <b>Sprites</b> draws each object as the first frame the game gives it, from the level's own frame tables and colours, with its top left corner at the object's place; an enemy's legs are an object of their own, drawn under it. Objects whose first frame is set in the code take the frame, colour and mode that one call of their behaviour gives them, run on the kit's 6502 from the level's listing. Level 4's timed blasts set no frame on their first call, so they are drawn with the frame of their second.</p>
     <details class="dl-more" id="dl-objects-box"><summary>Every object of this level</summary><div class="dl-scroll"><table class="dl-table" id="dl-objects"></table></div></details>
   </div>
 </section>
@@ -113,7 +115,7 @@ details.dl-more summary{cursor:pointer;font-family:var(--fm);font-size:12.5px;co
   <p class="lede">Every byte the page draws from is in the listing of the level's own part. A test holds the page's copy against that listing.</p>
   <div class="plate">
     <div class="dl-scroll"><table class="dl-table" id="dl-where"></table></div>
-    <p class="cap">The tile tables, the maps, and the object lists are held byte for byte against the listings. The listings of levels 2 and 3 hold only part of their character shapes and colours, so for those the drawings rest on the first-screen check above.</p>
+    <p class="cap">The tile tables, the maps, and the object lists are held byte for byte against the listings. The listings of levels 2 and 3 hold only part of their character shapes and colours, so those two drawings could be checked only against the emulator's picture of the first screen.</p>
   </div>
 </section>
 </main>
@@ -291,6 +293,7 @@ const DM = (function () {
            CLASSES, classOf, drawn, markOf, marks1, chopperAt, chopperFrames, wallTimes, obstacleFlight, obstacleTimes };
 })();
 if (typeof module !== 'undefined') module.exports = DM;
+/* level-sprites */ const DM_SPRITES = {"2":{"mc":[1,8],"objects":{"0":[5,0],"1":[12,0],"2":[16,0],"3":[8,0],"4":[5,0],"5":[12,0],"6":[117,11],"7":[5,0],"8":[12,0],"9":[16,0],"10":[8,0],"11":[5,0],"12":[12,0],"13":[117,11],"14":[106,0],"15":[108,0],"16":[96,0],"17":[2,0],"18":[8,0],"19":[106,0],"20":[108,0],"21":[20,0],"22":[12,0],"23":[117,11],"24":[111,11],"25":[111,11],"26":[20,0],"27":[12,0],"28":[104,0],"29":[103,11],"30":[5,0],"31":[12,0],"32":[98,2],"33":[5,0],"34":[12,0],"35":[96,0],"36":[111,11],"37":[5,0],"38":[12,0],"39":[20,0],"40":[12,0],"41":[20,0],"42":[12,0],"43":[5,0],"44":[12,0],"45":[111,11],"46":[111,11],"47":[5,0],"48":[12,0],"49":[106,0],"50":[108,0],"51":[5,0],"52":[12,0],"53":[5,0],"54":[12,0],"56":[106,0],"57":[108,0],"58":[111,11],"59":[5,0],"60":[12,0],"62":[20,0],"63":[12,0],"64":[5,0],"65":[12,0],"66":[98,2],"67":[104,0],"68":[103,11],"69":[104,0],"70":[103,11],"71":[5,0],"72":[12,0],"74":[111,11],"75":[5,0],"76":[12,0],"78":[20,0],"79":[12,0],"80":[5,0],"81":[12,0]},"shapes":{"5":"AKoAAKqAAPqAALuAAN+AAP+AAP6AAKuAAr+gCr64CqreCqr2Dqr/Bqq7+qqvb6qm56qp7qqtqKqvAPXqAKqA","12":"AqqAAquAAquAAquAAquAAquACquACuugCurgCurgC4roC4q4C4K6C4KuC4CqC4AqDsAKK4AKmoAmqoAqAAAA","16":"AAAAADwACN8AAv8ACqoAANoAAN0AAL8AAu8ACtqALp6gKp6gK56gKpqgKlagOvqwHnrwP3q+Pqr5Lt67C1ei","8":"AqqAAuqAAuqAAuqAAuqAAuqAAuqgCuugC6ugC6ugK6LgLqLgroLguoLgqgLgqALgoAOwoALomAKmqAKqAAAA","117":"AAAAAAAAAAAAAvgAC/4AC/4AD/+AD/+AD/+AD/+AD/+AC/4AC/4AAvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","106":"AAAAAAAAAAAAAAAAAAAAAAAAAIAAgGqoavVWde//6q/+qqqqgKqogIgAgAgAgAgAICAAKCAACoAAAAAAAAAA","108":"AAAAAAAAAAAAAACIACIiAIqoAi7qiqu+Kvvfrd1Xq1VVLt93KvveCq7oAKqiACiMAAIwAACIAAAAAAAAAAAA","96":"AAgAACwAACYAALYAAJegAteYAtdgClXgLVVgC1XwLVXgC1VgC1XgC3eAArYAAKYAACwAAAgAAAgAAAAAAAAA","2":"AAAAAKoAAqoAAq8AAu4AAvcAAv8AAr8AAuoACv6ALragt6qgn6qg/6qw7qqQ+qqvmqr5aqrbeqq7+qoqq18A","20":"AAAAADwAAPcgAP+AAKqgAKcAAHcAAP4AAPuAAqegCra4CraoCrboCqaoCpWoDq+sD620vq38b6q87re4itXg","111":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIIIMMMM","104":"CgAoKr+qJ//eKoiqCgwoAAwAAd7QA35wA//wA//wA/fwA/3wAP/AAL+AAm7gAq6gAmbgAqqgAJuAAKqAACoA","103":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALgAAt4AAlYAA1cAAlYAAt4AALgAAAAAAAAAAAAAAAAAAAAAAAAA","98":"AAAAAAAAAAAAAAAAAMwAA7sAAmYAAZoAAqoAA6sAA6sAAOwAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},"4":{"mc":[1,8],"objects":{"0":[5,0],"1":[12,0],"3":[16,0],"4":[8,0],"5":[111,11],"6":[105,0],"7":[103,11],"8":[105,0],"9":[103,11],"10":[5,0],"11":[12,0],"12":[5,0],"13":[12,0],"15":[103,0],"16":[103,0],"17":[103,0],"18":[103,0],"19":[111,11],"20":[106,9],"21":[124,2],"22":[124,9],"23":[124,9],"24":[123,9],"25":[123,9],"26":[118,9],"27":[5,0],"28":[12,0],"29":[20,0],"30":[12,0],"31":[16,0],"32":[8,0],"33":[2,0],"34":[8,0],"35":[117,7],"36":[117,7],"37":[111,11],"38":[111,11],"39":[105,0],"40":[103,11],"41":[16,0],"42":[8,0],"43":[20,0],"44":[12,0],"45":[111,11],"46":[111,11],"47":[5,0],"48":[12,0],"50":[5,0],"51":[12,0],"53":[16,0],"54":[8,0],"55":[111,11],"56":[5,0],"57":[12,0],"58":[5,0],"59":[12,0],"61":[1,5,1],"62":[1,5,1],"63":[1,5,1],"64":[1,5,1],"65":[112,6],"66":[96,1,1],"67":[108,3],"68":[108,3],"69":[108,3],"70":[99,2],"71":[5,0],"72":[12,0]},"shapes":{"5":"AAAAAKgAAqoAAPqAALuAANuAALqAAKoAACuAAr+gC774D+/cD3/+C377K36v+uun2/3u+/+r7v/tqO+vAP/q","12":"AqqAAquAAquAAquAAquAAquACquACuugCurgCurgC4roC4q4C4K6C4KuC4CqC4AqDsAKK4AKmoAmqoAqAAAA","16":"AAAAAKoAAKoAAKcAAO8AAPoAAN8AAJ4AAL8ACu+AL3rgN35wv3/wu33gvV3o77uv+e/n3e/v/q77ut6qK38A","8":"AqqAAuqAAuqAAuqAAuqAAuqAAuqgCuugC6ugC6ugK6LgLqLgroLguoLgqgLgqALgoAOwoALomAKmqAKqAAAA","111":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIIIMMMM","105":"AAAAAAAAwL4DQt+Bw3/DVVVVV/V/vqq61f9X9XfV/W71/1v9f9X/+q/qV/1fiqqiw/qDwv6DgLoCAAAAAAAA","103":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALgAAt4AAlYAA1cAAlYAAt4AALgAAAAAAAAAAAAAAAAAAAAAAAAA","106":"AAAAAAAAAAAAAAAAAAAAAAAAMAwK3Vdfmqal3VdVOq6lq/r/IAgKADwPADwHADwPAA8cAA/8AAPwAAAAAAAA","124":"AAAAAAAAAAqgAALoAACsAAK6ACreArvXK/1VrXVVCvtXACreAAK6AADsAACoAAKgAAKAAAAAAAAAAAAAAAAA","123":"AAAAAAAAAAAAAAAAAAAAAAK4AKr+ArvXq/9VL3VVAvvXACr+AAK4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","118":"AAAAAAAAAAAAAAAAAAAALoAAv6oA1+6AVf/qVV341++Av6gALoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","20":"AAAAAKoAAKoAANoAAPsAAK8AAPcAALYAAP4AAvugC634Db3cD/3+C33uK3V++u772/tv+/t377q/qreuAP3o","2":"AAAAACoAAKqAAq8AAu4AAucAAq4AAKoAAugACv6AL77gN/vwv/3w773g+r3o2uuvu3/n6v/ve/+7+vsqq/8A","117":"AAAAAAAAAAAAACoAAKqAAqqgApqgClaoClaoCpqoCqqoCqqoCqqoCqqoCqqoAqqgAqqgAKqAACoAAAAAAAAA","1":"D//wA//AAf+AAP8AADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","112":"CuAAKrgAKrtAKroAKruAKrrgKrrgKXrgKXrgKXrgKXrgKXlQKrlQKrlQKrlQKrlQKrrgKrrgKrrgKrrgKrrg","96":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAPgAAZ/AAA/4AA/gAAeAAAGAAAEAAAIAAEcQAP/4AE+QAAcAAAIAA","108":"AAAAAAAAAAAAAAAAAAAAAKoAAqqAAqqACqqgClWgCmmgClWgCmqgCmqgCqqgAqqAAqqAAKoAAAAAAAAAAAAA","99":"AAAAAAAAAAAAAAAAD8/AP//wPv7wO7q8+aa8+668+qq8+qq8+qq8OqqwPqrwPqrwDqrAD6vAA6sAA+8AAPwA"}},"6":{"mc":[1,8],"objects":{"0":[5,9],"1":[12,9],"2":[5,9],"3":[12,9],"4":[5,9],"5":[12,9],"7":[5,9],"8":[12,9],"10":[5,9],"11":[12,9],"13":[5,9],"14":[12,9],"15":[5,9],"16":[12,9],"17":[5,9],"18":[12,9],"20":[5,9],"21":[12,9],"22":[5,9],"23":[12,9],"24":[5,9],"25":[12,9],"27":[5,9],"28":[12,9],"29":[5,9],"30":[12,9],"31":[5,9],"32":[12,9],"33":[5,9],"34":[12,9],"35":[5,9],"36":[12,9],"37":[5,9],"38":[12,9],"39":[5,9],"40":[12,9],"41":[5,9],"42":[12,9],"43":[2,9],"44":[8,9],"45":[1,5,1],"46":[1,5,1],"47":[111,11],"48":[1,5,1],"49":[1,5,1],"50":[111,11],"51":[1,5,1],"52":[203,11],"53":[205,11],"54":[20,9],"55":[12,9],"57":[103,1,1],"58":[106,11],"59":[106,11],"60":[106,11],"61":[106,11],"62":[106,11],"63":[106,11],"64":[111,11],"65":[108,3],"66":[108,3],"67":[108,3],"68":[108,3],"69":[99,2]},"shapes":{"5":"AJUAAFVAAVVAAPVAAL7AAN+AAP+AAC0AAr+gCv64Dv7cDv7+Cvr7Kqq3+qqn2qvv+qqL7qrtqqqvAKqKAKqA","12":"AqqAAquAAquAAquAAquAAquACquACuugCurgCurgC4roC4q4C4K6C4KuC4CqC4AqDsAKK4AKmoAmqoAqAAAA","2":"AAAAAFYAAVUAAVVAAV8AA74AAvcAAv8AAHgACv6ALr+gN7+wv7+w76+g3qqo2qqv++qn4qqve6q7+qqqoqoA","8":"AqqAAuqAAuqAAuqAAuqAAuqAAuqgCuugC6ugC6ugK6LgLqLgroLguoLgqgLgqALgoAOwoALomAKmqAKqAAAA","1":"D//wA//AAf+AAP8AADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","111":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIIIMMMM","203":"ADgsAJgmAJguAKgmAKgmAv4mC++mC5vmAl/2Ale2AleUAl7cAp9YAr94Au/gAufgAv+gAv+AAPqAAO+AAK/A","205":"AL/AAL/AALfgALfgALqgAKtgALlgAL1gAJ1gAJVgAJ1gAJ1gABVwABVwADdYACbYACaeACY+ACYuAC4OALgI","20":"AAAAAKqAACugAD6gAC7gADfgADfgAD+AAA9gAK2oAqaoAqaqAqaqAq6qyqqqVVVaWlVazaVuD6a2Dqq+AqqI","103":"AAAAAAAAAAAAAAAAAAAAAAAAAAB4AAT8AB+Gf/8D4B4Df/4DNN8DAA+GAAH8AAB4AAAAAAAAAAAAAAAAAAAA","106":"ACIAACoAAKqAAKqAAqqgAqqgCqqoCqqoCqqoCuroAq6gAr+gAJ2AADsAACIAACIAAAAAAAAAAAAAAAAAAAAA","108":"AAAAAAAAAAAAAAAAAAAAAKoAAqqAAqqACqqgClWgCmmgClWgCmqgCmqgCqqgAqqAAqqAAKoAAAAAAAAAAAAA","99":"AAAAAAAAAAAAAAAAD8/AP//wPv7wO7q8+aa8+668+qq8+qq8+qq8OqqwPqrwPqrwDqrAD6vAA6sAA+8AAPwA"}}}; // end of level-sprites
 // end of levels-core
 </script>
 <script>
@@ -304,10 +307,10 @@ if (typeof module !== 'undefined') module.exports = DM;
   // An address in a part's listing, linked the way site.js links a bare one (it runs before this draws).
   const A = (n, a) => `<a href="source-${part(n)}.html#${a.toString(16).toUpperCase().padStart(4, '0')}"><code>${hex(a)}</code></a>`;
   const sel = [$('dl-sel')];
-  let cur = 0, zoom = 2; const show = { enemy: true, energy: true, score: true, other: true };
+  let cur = 0, zoom = 2, look = 'marks'; const show = { enemy: true, energy: true, score: true, other: true };
   const COPY = {
     1: {
-      how: `The map is 174 tiles across and 8 down (${A(1, 0x6E5D)}), drawn through the tile table (${A(1, 0x6BB3)}, ${A(1, 0x6C51)}) with the character shapes at ${A(1, 0xC000)}. The dashed box is the part of the first screen that the check below compares.`,
+      how: `The map is 174 tiles across and 8 down (${A(1, 0x6E5D)}), drawn through the tile table (${A(1, 0x6BB3)}, ${A(1, 0x6C51)}) with the character shapes at ${A(1, 0xC000)}. The dashed box is the part of the map on the first screen the player sees.`,
       ends: `<p>The scroll stops at the end of the map, and an exit marker (sprite 7) comes down at the edge of the screen. Touching the marker sets the end-of-play flag (${A(1, 0x4586)}). While an enemy is in play, the scroll is held still (${A(1, 0x354A)}).</p>`,
       open: `<p>Enemies and objects are not placed on the map. The game starts each one when the screen has scrolled a set distance (${A(1, 0x312E)} for enemies, ${A(1, 0x3207)} for objects), so each marker stands at the screen's left edge for that distance, with a dotted line down the map. An arrow shows the side an enemy enters from. The sprites are not drawn. The top character row of the first screen lies above the map's first row and is left out of the check.</p>`
     },
@@ -348,6 +351,7 @@ if (typeof module !== 'undefined') module.exports = DM;
   L.forEach((l, i) => sel.forEach(s => s.add(new Option('Level ' + l.n + (l.kind === 'tiles' ? ' · ' + l.cols * 16 + ' by ' + l.rows * 16 + ' pixels' : ' · the chase'), i))));
   sel.forEach(s => { s.onchange = () => setLevel(+s.value); });
   document.querySelectorAll('.pick [data-step]').forEach(b => { b.onclick = () => setLevel(cur + +b.dataset.step); });
+  document.querySelectorAll('#dl-look button').forEach(b => { b.onclick = () => { look = b.dataset.look; document.querySelectorAll('#dl-look button').forEach(x => x.classList.toggle('on', x === b)); drawOverlay(); }; });
   document.querySelectorAll('#dl-zoom button').forEach(b => { b.onclick = () => { zoom = +b.dataset.zoom; document.querySelectorAll('#dl-zoom button').forEach(x => x.classList.toggle('on', x === b)); render(); }; });
   function swatch(cls) {
     const c = DM.CLASSES[cls], s = 16, m = 8;
@@ -388,7 +392,7 @@ if (typeof module !== 'undefined') module.exports = DM;
     if (!l.objects) return [];
     return l.objects.filter(DM.drawn).map(o => {
       const p = DM.markOf(l, o), cls = DM.classOf(o.t);
-      return { cls, x: p.x, y: p.y, n: o.t, text: 'object ' + o.i + ': type ' + o.t + ', ' + (l.typeNames[o.t] || 'unnamed') + '; world (' + o.x + ', ' + o.y + '), map pixel (' + p.x + ', ' + p.y + '), energy ' + o.e };
+      return { cls, obj: o.i, x: p.x, y: p.y, n: o.t, text: 'object ' + o.i + ': type ' + o.t + ', ' + (l.typeNames[o.t] || 'unnamed') + '; world (' + o.x + ', ' + o.y + '), map pixel (' + p.x + ', ' + p.y + '), energy ' + o.e };
     });
   }
   function drawOverlay() {
@@ -401,7 +405,26 @@ if (typeof module !== 'undefined') module.exports = DM;
     if (l.n === 1) { // the trigger lines of level 1
       marks.forEach(m => { if (!show[m.cls]) return; g.strokeStyle = '#fff'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(m.x * zoom, 0); g.lineTo(m.x * zoom, cv.height); g.stroke(); g.setLineDash([]); });
     }
-    marks.forEach(m => { if (show[m.cls]) marker(g, m, 1.6); });
+    const SP = look === 'sprites' && typeof DM_SPRITES !== 'undefined' && DM_SPRITES[l.n];
+    if (SP) { // each object's first sprite frame, its top left corner at the object's place
+      const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
+      l.objects.forEach((o, k) => {
+        const f = SP.objects[o.i]; if (!f) return;
+        const owner = o.t === 7 ? l.objects[k - 1] : o; if (!show[DM.classOf(owner.t)]) return;
+        const b = Uint8Array.from(atob(SP.shapes[f[0]]), c => c.charCodeAt(0)), p = DM.markOf(l, o);
+        if (f[2]) { // a single-colour sprite: each set bit one pixel in its colour
+          g.fillStyle = PAL[f[1]];
+          for (let r = 0; r < 21; r++) for (let c = 0; c < 24; c++) if ((b[r * 3 + (c >> 3)] >> (7 - (c & 7))) & 1) g.fillRect((p.x + c) * zoom, (p.y + r) * zoom, zoom, zoom);
+          return;
+        }
+        for (let r = 0; r < 21; r++) for (let c = 0; c < 12; c++) {
+          const v = (b[r * 3 + (c >> 2)] >> (6 - 2 * (c & 3))) & 3; if (!v) continue;
+          g.fillStyle = PAL[v === 1 ? SP.mc[0] : v === 2 ? f[1] : SP.mc[1]];
+          g.fillRect((p.x + 2 * c) * zoom, (p.y + r) * zoom, 2 * zoom, zoom);
+        }
+      });
+    }
+    marks.forEach(m => { if (show[m.cls] && !(SP && m.obj !== undefined && SP.objects[m.obj])) marker(g, m, 1.6); });
     if (l.n === 1) { // the side an enemy comes from
       marks.forEach(m => { if (m.cls !== 'enemy' || !show.enemy) return; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.font = 'bold 14px sans-serif'; g.textAlign = m.side ? 'left' : 'right'; g.textBaseline = 'middle'; const t = m.side ? '▶' : '◀'; const dx = m.side ? 16 : -16; g.strokeText(t, m.x * zoom + dx, m.y * zoom); g.fillText(t, m.x * zoom + dx, m.y * zoom); });
     }
@@ -527,7 +550,7 @@ if (typeof module !== 'undefined') module.exports = DM;
   function render() {
     const l = L[cur], tile = l.kind === 'tiles';
     $('dl-tilebox').classList.toggle('dl-hide', !tile); $('dl-chasebox').classList.toggle('dl-hide', tile);
-    $('dl-first').classList.toggle('dl-hide', !tile); $('dl-zoom').classList.toggle('dl-hide', !tile);
+    $('dl-first').classList.toggle('dl-hide', !tile); $('dl-zoom').classList.toggle('dl-hide', !tile); $('dl-look').classList.toggle('dl-hide', !(tile && typeof DM_SPRITES !== 'undefined' && DM_SPRITES[L[cur].n]));
     $('dl-toggles').classList.toggle('dl-hide', !tile || (!l.objects && l.n !== 1));
     marks = marksOf(cur);
     if (tile) { drawMap(); drawOverlay(); $('dl-info').textContent = marks.length ? 'Click or tap a marker to read what it is.' : ''; goFirst(); }
