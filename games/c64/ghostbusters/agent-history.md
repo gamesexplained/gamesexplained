@@ -122,3 +122,20 @@ quarter of its man's height above the Slimer, so two streams facing the
 same way are parallel. Side by side they are under 6 apart at the
 Slimer, which `streams_confine_slimer` reads as "straight down", so the
 Slimer stays at the bottom of its box for the whole bust.
+
+The crossing-the-streams browser check failed once in CI, on a pull
+request that did not touch Ghostbusters: "the streams and the Slimer
+move (43 pixels changed), at width 380". It took two looks at the
+picture and wanted more than 50 pixels changed between them. The wait
+between the looks was 300 ms, but copying the whole picture out of the
+page took longer than that, so the looks were about a second apart. The
+widget was running: the cause was the Slimer's route. It rises for 32
+passes, comes back down the way it came, then swings left and right
+along one line, so the picture comes back to ones it showed before.
+Recording every picture the page drew found draws 1 and 55, 1.18
+seconds apart, 43 pixels apart, the number CI saw, and about 1 pair in
+80 of the pairs a quarter of a second to two seconds apart differing
+in 50 pixels or fewer, many in none. Every pass draws a different
+picture from the one before, though, so the check now counts the
+pictures the page shows in a second, with `pictures()` in
+`kit/scripts/play_browser.js`, and `test_streams.js` holds both facts.

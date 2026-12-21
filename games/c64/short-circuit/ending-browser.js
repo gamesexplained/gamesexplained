@@ -4,8 +4,9 @@
 // sight to its end, then shows the ending: the van, the decoy, the helicopter and THE END. The
 // van's brown is checked on the canvas. The whole ending wide; the still and its start narrow. No
 // errors at either width.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -14,17 +15,13 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/short-circuit/index.html`, { waitUntil: 'load' });
       await page.locator('#sc-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#sc-end-stat').textContent();
       // the machine runs only while the canvas is on screen
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#sc-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}: "${await stat()}"`);
+        if (!(await clock.until(f, ms, page.locator('#sc-end-cv')))) assert.fail(`${what}, at width ${width}: "${await stat()}"`);
       };
       // the share of the canvas's pixels in the C64's brown ($553800), the van
       const brown = () => page.locator('#sc-end-cv').evaluate((cv) => {
@@ -33,7 +30,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         for (let i = 0; i < d.length; i += 4) if ((d[i] << 16 | d[i + 1] << 8 | d[i + 2]) === 0x553800) n++;
         return n / (d.length / 4);
       });
-      await until(async () => !(await page.locator('#sc-end-play').isDisabled()), 30000, 'the ending loads');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#sc-end-play:not([disabled])').waitFor({ timeout: 30000 })
+        .catch(() => assert.fail(`the ending loads, at width ${width}`));
+      await clock.hold();
       assert.strictEqual(await stat(), 'The helicopter fires at the decoy');
       await until(async () => (await brown()) > 0.003, 4000, 'the still shows the van');
 

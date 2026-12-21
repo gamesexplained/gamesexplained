@@ -30,6 +30,11 @@ Gold needs a human to curate the copy, section by section.
 - A straight fall in a band with a floor moves sideways only once every
   128 frames, where the manual promises drift (`features.md`, differs).
 
+- Lemon64 lists a 9/10 from Computer and Video Games and a 3/5 from
+  Your 64. Neither was found in the scans searched on 21 December 2026
+  (C+VG issues 38 to 42, Your 64 issues 4 to 10), so neither is on the
+  Overview. A scan of the right issue would put them back.
+
 ## Questions for a person
 
 - Is tune 3, the balloon's, "Sobre las olas", as on the 2600?

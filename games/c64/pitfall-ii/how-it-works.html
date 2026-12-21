@@ -110,11 +110,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">A trip back to the cross costs 7 points a frame</h2>
   <p class="lede">A creature's touch does not end anything. It costs points, and how many depends on how far Harry is from his last checkpoint.</p>
   <div class="plate">
-    <div class="pf-bar"><label>Harry is hit <input type="range" id="pf-dist" min="0" max="900" value="196"> <span id="pf-dist-v"></span> pixels from the cross, counting the longer of the distances across and up or down</label></div>
-    <div id="pf-cost" class="pf-out"></div>
-    <p class="cap">The cost of a touch, worked out as <code>st_hit</code> at <code>$9198</code> does it: Harry floats a pixel a frame both across and up or down, so the float lasts as many frames as the longer of the two distances, and each frame costs 7.</p>
+    <canvas id="pf-float" class="pf-cv" style="cursor:crosshair;touch-action:manipulation" aria-label="The first screen of the cavern. Tap or click anywhere to have Harry hit there and watch him float back to the cross."></canvas>
+    <div id="pf-cost" class="pf-out" aria-live="polite"></div>
+    <p class="cap">Tap or click the screen to have a creature hit Harry there. The page moves him as <code>st_hit</code> at <code>$9198</code> does: 128 frames still and flashing, then every frame one step of two pixels across (<code>harry_x</code>) and one line up or down at once, until he stands at x $31 in the cross's band, with <code>lose_7</code> taking 7 points each frame. The score starts at 4,000, as in a new game, and the box shows it in the game's own digits as <code>draw_score</code> draws them; at 0 the digits and the box go blank. The screen is the frame rebuilt at the top of the page, with Harry's own sprite taken out.</p>
   </div>
-  <p>When a creature touches Harry, <code>check_hits</code> puts him in state 24. The music stops and he stands flashing for 128 frames, which cost nothing. Then tune 2 plays and he floats back, a pixel a frame across and up or down at once, through as many screen changes as it takes, to the cross's screen at x 49 and its band. Every frame of the float <code>lose_7</code> takes 7 from the score. On arrival he stands, and play goes on.</p>
+  <p>When a creature touches Harry, <code>check_hits</code> puts him in state 24. The music stops and he stands flashing for 128 frames, which cost nothing. Then tune 2 plays and he floats back, a step of two pixels across and a line up or down each frame, both at once, through as many screen changes as it takes, to the cross's screen at x 49 and its band. Every frame of the float <code>lose_7</code> takes 7 from the score. On arrival he stands, and play goes on.</p>
   <p>The points come back from treasure: 5,000 for each of the 28 gold bars, 10,000 each for Rhonda and Quickclaw, 20,000 for the Raj diamond and 15,000 for the rat (<code>item_points</code>). Falling onto a floor costs 100 (<code>lose_100</code>). Both losses stop at zero, and no instruction compares the score with anything, so a player at zero goes on playing.</p>
 </section>
 
@@ -220,14 +220,8 @@ const PF_STATES = [
     frame(b.dataset.v);
   };
   frame('all');
-  // the score
-  const cost = () => {
-    const d = +$('pf-dist').value; $('pf-dist-v').textContent = d;
-    $('pf-cost').textContent = '128 frames still, then ' + d + ' frames floating (' + (d / 50).toFixed(1) + ' s on PAL): ' + (7 * d).toLocaleString('en') + ' points.';
-  };
-  $('pf-dist').oninput = cost; cost();
   if (typeof C64Cpu === 'undefined') {
-    for (const id of ['pf-band-info', 'pf-cast', 'pf-state-info']) $(id).textContent = 'This widget runs on the site\'s shared scripts; it works in the built site.';
+    for (const id of ['pf-band-info', 'pf-cast', 'pf-state-info', 'pf-cost']) $(id).textContent = 'This widget runs on the site\'s shared scripts; it works in the built site.';
     return;
   }
   C64.load('listing.json').then((L) => {
@@ -258,6 +252,58 @@ const PF_STATES = [
     // shapes
     const shape = (n) => m.subarray(0x4000 + n * 64, 0x4000 + n * 64 + 63);
     const sprite = (ctx, n, x, y, s, col) => C64.drawSpriteMC(ctx, shape(n), x, y, s, P[col], P[8], P[9]);
+    // the score: Harry hit, then carried back to the cross, as st_hit ($9198) does it
+    {
+      // the recorded frame with Harry's sprite (4) off and the score digits ($6000, $6040, rows 0-12)
+      // blank; a second copy with the score box (sprite 2) off too, as draw_score leaves it at 0
+      const blank = (b) => { const a = Uint8Array.from(atob(b), (c) => c.charCodeAt(0)); a.fill(0, 0, 39); return btoa(String.fromCharCode(...a)); };
+      const ram = PF_FRAME.ram.map((x) => (x.a === 0x6000 || x.a === 0x6040 ? { a: x.a, b: blank(x.b) } : x));
+      const bgOf = (off) => { const F = Object.assign({}, PF_FRAME, { vic: PF_FRAME.vic.slice(), ram }); F.vic[21] &= ~off; const c = document.createElement('canvas'); return [c, C64.drawFrame(c, F, 2)]; };
+      const [bg, R] = bgOf(0x10), [bg0] = bgOf(0x14);
+      // the digits as draw_score ($9C9A) draws them: six BCD digits, the high three in sprite 1 at x 48 and
+      // the low three in sprite 0 at x 96, both at line 62 and twice as wide, each digit a column of 13
+      // bytes from digits ($BF7E); zeros before the first other digit are left blank
+      const V = PF_FRAME.vic, digits = (ctx, n) => {
+        const d = String(n).padStart(6, '0'), lead = d.search(/[1-9]/), spr = [new Uint8Array(63), new Uint8Array(63)];
+        for (let k = 0; k < 6; k++) {
+          if (lead < 0 || k < lead) continue;
+          const g = r.subarray(0xBF7E + 13 * +d[k], 0xBF7E + 13 * +d[k] + 13), sp = spr[k < 3 ? 1 : 0];
+          for (let y = 0; y < 13; y++) sp[y * 3 + k % 3] = g[y];
+        }
+        for (const [i, x] of [[1, V[2]], [0, V[0]]]) C64.drawSpriteMC(ctx, spr[i], (x + 8) * 2, (62 - 16) * 2, 2, P[V[39 + i] & 15], P[V[37] & 15], P[V[38] & 15], 2);
+      };
+      const cv = $('pf-float'), ctx = C64.canvas(cv, R.w * 2, R.h * 2);
+      const HOME_X = 0x31, HOME_Y = 127;                // start_values: x $31, line $7F, the cross's band
+      let hx = 140, hy = 223, f = 0, still = 128, moved = 0, score = 4000, face = 0x42, done = false;
+      const say = () => {
+        $('pf-cost').textContent = done
+          ? 'Back at the cross after ' + moved + ' frames of floating (' + (moved / 50).toFixed(1) + ' s on PAL): ' + (7 * moved).toLocaleString('en') + ' points lost. Score ' + score.toLocaleString('en') + '.'
+          : still > 0 ? 'Hit: still and flashing, ' + still + ' frames to go. These cost nothing.'
+          : 'Floating back: ' + moved + ' frames, ' + (7 * moved).toLocaleString('en') + ' points so far. Score ' + score.toLocaleString('en') + '.';
+      };
+      const hit = (x, y) => { hx = x; hy = y; still = 128; moved = 0; score = 4000; face = 0x42; done = false; };
+      cv.onclick = (e) => {
+        const b = cv.getBoundingClientRect(), px = (e.clientX - b.left) * R.w / b.width, py = (e.clientY - b.top) * R.h / b.height;
+        hit(Math.max(0x12, Math.min(0x9A, Math.round((px - 8 - 12) / 2))), Math.max(60, Math.min(223, Math.round(py + 16 - 10))));
+      };
+      const step = () => {
+        f = (f + 1) & 255;
+        if (still > 0) still--;
+        else if (!done) {
+          if (hx !== HOME_X) { face = hx > HOME_X ? 0x43 : 0x42; hx += hx > HOME_X ? -1 : 1; }
+          if (hy !== HOME_Y) hy += hy > HOME_Y ? -1 : 1;
+          moved++; score = Math.max(0, score - 7);
+          if (hx === HOME_X && hy === HOME_Y) done = true;
+        }
+        ctx.drawImage(score ? bg : bg0, 0, 0);
+        digits(ctx, score);
+        if (done || (f & 8)) sprite(ctx, face, (hx * 2 + 8) * 2, (hy - 16) * 2, 2, 5);
+        say();
+      };
+      let last = 0, acc = 0;
+      const loop = (t) => { acc += Math.min(200, t - (last || t)); last = t; while (acc >= 20) { step(); acc -= 20; } requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
     // Harry's states
     let sel = 0, tick = 0;
     PF_STATES.forEach((st, i) => {

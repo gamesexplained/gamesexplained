@@ -122,8 +122,8 @@ jobs:
           path: ${{ runner.temp }}/kit-test-times.json
           key: kit-test-times-${{ matrix.share }}of${{ strategy.job-total }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-  # The other checks, the site, and the checks of the built site in a browser, beside the tests.
-  check-and-build:
+  # The other checks and the site, beside the tests. Its site is the one deploy publishes.
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -172,29 +172,155 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 kit/scripts/build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  # The built site in a browser, on four computers at once, beside the tests and the other checks.
+  # Each computer builds the site and takes every fourth page with a music player and every fourth
+  # browser check, in the order they are listed, so the shares together are every one, each once.
+  # On its own computer a check runs alone, as it was written to run: two checks at once on one
+  # computer would each run slower than they were written for. A share goes on past a failing
+  # check, so one run names every failing check. Another entry in `share` is another computer, as
+  # in `tests`.
+  browser-checks:
+    name: browser checks (${{ matrix.share }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read   # the build reads which issues are closed, for the activity page
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4]
+    env:
+      SHARE: ${{ matrix.share }}
+      SHARES: ${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # contributors are read from git history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the site
+        id: site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 kit/scripts/build.py
       # The kit installs no browser driver, so CI installs playwright-core for the checks below and
       # uses the runner's Chrome.
       - name: Playwright for the browser checks
+        id: playwright
         run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
       # Every button of every SID music player on the built site, played through the player's own
       # AudioWorklet: a page whose driver's writes match the game's can still be silent in the
       # browser (the volume the game sets at start-up left out, a name the worklet has not got).
-      - name: Every music button sounds
-        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node kit/c64/sid_check.js _site --chromium "$(command -v google-chrome)"
+      - name: Every music button sounds, this computer's share
+        run: |
+          pages=$(node -e 'const { pagesWithSid } = require("./kit/c64/sid_check.js");
+            const [share, shares] = process.argv.slice(1).map(Number);
+            console.log(pagesWithSid("_site").filter((p, i) => i % shares === share - 1).join(" "));' "$SHARE" "$SHARES")
+          # sid_check.js given no page plays every page, so a share with none stops here
+          if [ -z "$pages" ]; then echo "No page with a music player in this share."; exit 0; fi
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node kit/c64/sid_check.js _site $pages --chromium "$(command -v google-chrome)"
       # Every game's browser check: a file in a game's folder whose name ends in -browser.js, which
       # presses real keys on the built page and watches what it draws (kit/scripts/play_browser.js).
       # A new one needs no edit here.
-      - name: Every game's browser check
+      - name: Every game's browser check, this computer's share
+        # after a failing music button too, so the run names both
+        if: ${{ !cancelled() && steps.site.outcome == 'success' && steps.playwright.outcome == 'success' }}
         run: |
+          i=0; failed=""
           for f in $(git ls-files 'games/*-browser.js'); do
+            i=$((i + 1))
+            [ $(( (i - 1) % SHARES + 1 )) = "$SHARE" ] || continue
             # a game hidden from the site ("hidden": true in its game.json) has no built page to check
             if grep -Eq '"hidden"[[:space:]]*:[[:space:]]*true' "$(echo "$f" | cut -d/ -f1-3)/game.json"; then echo "== $f (hidden, skipped)"; continue; fi
             echo "== $f"
-            NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$f" _site --chromium "$(command -v google-chrome)" || exit 1
+            NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$f" _site --chromium "$(command -v google-chrome)" || failed="$failed $f"
           done
-      - uses: actions/upload-pages-artifact@v3
+          if [ -n "$failed" ]; then
+            echo "Failing browser checks in this share:"; for f in $failed; do echo "  $f"; done
+            exit 1
+          fi
+
+  # The check a pull request must pass to merge (the main-branch-rules ruleset names it): the
+  # other checks, the site, and every share of the browser checks. It waits for all of them.
+  check-and-build:
+    needs: [build, browser-checks]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: The checks, the site and every share of the browser checks passed
+        env:
+          BUILD: ${{ needs.build.result }}
+          BROWSER: ${{ needs.browser-checks.result }}
+        run: |
+          echo "The checks and the site: $BUILD. The browser checks: $BROWSER."
+          [ "$BUILD" = success ] && [ "$BROWSER" = success ]
+
+  # Each browser check a pull request adds or changes, run 10 times with Chromium's processor slowed
+  # 4 times (KIT_BROWSER_SLOWDOWN, kit/scripts/play_browser.js). A check timed by the wall clock
+  # passes on the machine it was written on and on its own pull request, then fails on a slower
+  # runner, on other people's pull requests; slowed, it fails here, on the pull request that adds
+  # it. Four runs at a time, one to each of the runner's processors: slowed, a run leaves its
+  # processor idle most of the time. Beside the other jobs, so a run takes longer only when this is
+  # its longest job.
+  new-browser-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read   # the build reads which issues are closed, for the activity page
+    steps:
+      - uses: actions/checkout@v4
         with:
-          path: _site
+          fetch-depth: 0   # the merge base, and contributors read from git history by the build
+      - name: The browser checks this pull request adds or changes
+        id: checks
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          files=""
+          for f in $(git diff --name-only --diff-filter=AMR "$(git merge-base "origin/$BASE" HEAD)" -- 'games/*-browser.js'); do
+            # a game hidden from the site ("hidden": true in its game.json) has no built page to check
+            if grep -Eq '"hidden"[[:space:]]*:[[:space:]]*true' "$(echo "$f" | cut -d/ -f1-3)/game.json"; then continue; fi
+            files="$files $f"
+          done
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Browser checks to run 10 times, slowed:${files:- none}"
+      - uses: actions/setup-python@v5
+        if: steps.checks.outputs.files != ''
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        if: steps.checks.outputs.files != ''
+        with:
+          node-version: "22"
+      - name: Build the site
+        if: steps.checks.outputs.files != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 kit/scripts/build.py
+      - name: Playwright for the browser checks
+        if: steps.checks.outputs.files != ''
+        run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
+      - name: Each new or changed browser check, 10 times, slowed 4 times
+        if: steps.checks.outputs.files != ''
+        env:
+          FILES: ${{ steps.checks.outputs.files }}
+          KIT_BROWSER_SLOWDOWN: "4"
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules" CHROME="$(command -v google-chrome)"
+          for f in $FILES; do
+            echo "== $f"
+            seq 1 10 | xargs -P 4 -I{} sh -c 'node "$1" _site --chromium "$CHROME" > "$RUNNER_TEMP/run-$2.log" 2>&1 \
+              && echo "run $2 of 10 passed" || { echo "run $2 of 10 FAILED:"; cat "$RUNNER_TEMP/run-$2.log"; exit 255; }' _ "$f" {} || exit 1
+          done
 
   # Deploy to GitHub Pages at https://gamesexplained.com. Runs on main when the
   # repository variable DEPLOY_PAGES is "true" (it is). The CNAME file is

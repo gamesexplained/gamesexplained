@@ -182,6 +182,12 @@ points below are what a demonstration needs, not a recipe.
   situation, the choice the code makes and why. A formula shows a worked
   result. A sound can sit beside the event or message it
   accompanies. Label the inputs, result, and units in the reader's terms.
+- **Start its sound off.** A demonstration that makes a sound gets the
+  site's sound switch as a widget's (`site/lib/sound.js`), written
+  unpressed: it starts off and only its own button turns it on, because
+  a widget that runs as it scrolls into view would otherwise start its
+  sound unasked. Only the Play tab's switch starts on
+  (`kit/scripts/test_sound_switch.js`).
 - **Choose a useful view of a collection.** Show related moving figures
   together when comparison is the point. Use a picker for a large set
   that needs exploration. Explain what a pose, picture, or sound does
@@ -854,15 +860,23 @@ the result its label and explanation promise.
 
 Keep those outcomes in a browser check beside the page (a file whose
 name ends in `-browser.js`, run through `kit/scripts/play_browser.js`,
-whose `watchErrors` gathers the page's errors).
+whose `watchErrors` gathers the page's errors). Check a widget that
+plays out over time on the page's own clock (`pageClock` there), its
+waits counted in the page's time, since a check timed by the wall
+clock passes on the machine it was written on and fails on a slower
+one. CI runs a new or changed check ten times with the processor
+slowed, to show which kind it is.
 A click or a changed button label alone does not establish that a
 demonstration works. Assert the relevant
 visible result: a different rendered state, an object reaching the
 expected place, or the displayed calculation. For sound, check the page's
 actual selected input produces non-silent output as well as exercising
 playback in the browser. A switch needs a scene its effect shows on,
-or nothing changes for the check to see. For a repeating animation, sample over enough time to
-observe distinct states; two samples can land on the same phase.
+or nothing changes for the check to see. To see a picture move, count
+the different pictures it shows over a second (`pictures()` in
+`kit/scripts/play_browser.js`) rather than compare two looks, since a
+figure that goes back the way it came, or an animation that repeats,
+can show the same picture at both.
 Pair the visible check with the rule's expected result, since changing
 pixels alone does not show that it is right.
 

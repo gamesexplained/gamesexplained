@@ -5,8 +5,9 @@
 // GAME OVER. The line under the canvas says how long the last page will stay, which the game counts
 // from when the picture appeared; fire pressed at once leaves it up for seconds. Each screen is
 // checked on the canvas. Wide and narrow, with no errors.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -15,18 +16,14 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/arkanoid/how-it-works.html`, { waitUntil: 'load' });
       await page.locator('#ak-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#ak-end-stat').textContent();
       // the page's sections lay themselves out as they near the screen, which can move the canvas
       // off it, and the machine runs only while it is on it
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#ak-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}`);
+        if (!(await clock.until(f, ms, page.locator('#ak-end-cv')))) assert.fail(`${what}, at width ${width}`);
       };
       // the share of the canvas's pixels that are lit
       const lit = () => page.locator('#ak-end-cv').evaluate((cv) => {
@@ -35,7 +32,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) n++;
         return n / (d.length / 4);
       });
-      await until(async () => !(await page.locator('#ak-end-play').isDisabled()), 20000, 'the ending loads');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#ak-end-play:not([disabled])').waitFor({ timeout: 20000 })
+        .catch(() => assert.fail(`the ending loads, at width ${width}`));
+      await clock.hold();
       assert(/Doh/.test(await stat()), `the still shows Doh, at width ${width}`);
       // the still is drawn on a later animation frame, and only while the canvas is on the screen
       await until(async () => (await lit()) > 0.1, 4000, 'Doh is drawn on the canvas');
