@@ -61,7 +61,9 @@ sentence is about memory rather than what the bytes are: a range, where
 something sits, a byte to patch, a chip register, an address in another
 game. Where the label at an address names less than the sentence means
 (the first of a run of records), give the address and say how the rest
-follow. `check_listing.py` refuses an address in a sentence about the
+follow. A name never takes its own address after it, `choose_way
+($1CAD)` or `choose_way at $1CAD`, however short the name: its link
+shows the address already. `check_listing.py` refuses an address in a sentence about the
 code where the listing has a name for it, and `names.py --write` puts
 the names in; an address it flags that the sentence needs is written
 `<code data-address>$1CAD</code>`, which still opens the Source tab.

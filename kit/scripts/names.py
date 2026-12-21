@@ -11,7 +11,8 @@ A chip stays an address when the sentence is about memory: a range, a layout, "a
 a list of addresses, arithmetic, a chip register, a value, a figure caption that starts with
 one. A label changes only if it reads as a name (two or more words, snake_case or camelCase,
 no disassembler name), sits at the chip's address on the Source page the chip opens, and the
-name alone opens that same row. "name ($A)" loses the address. A chip that should stay an
+name alone opens that same row. A name the page already writes loses its own address after it,
+"name ($A)", "(name, $A)" or "name at $A", whatever the name: its link shows the address. A chip that should stay an
 address where these rules would change it is written <code data-address>$1CAD</code>: it still
 opens the Source tab, and nothing here touches it.
 """
@@ -138,11 +139,18 @@ def resolve_addr(chips, pages, part, a):
 
 def pair_edit(page, start, end, word):
     """The edit that drops an address chip (or link) at page[start:end] beside its own name: right after
-    <code>word</code> as "word ($A)" or "(word, $A)", or alone in brackets later in a sentence that
-    already names word. None when it is no such pair."""
+    <code>word</code> as "word ($A)", "(word, $A)" or "word at $A", or alone in brackets later in a
+    sentence that already names word. None when it is no such pair."""
     pre_raw, post_raw = page[max(0, start - 300):start], page[end:end + 40]
     name = r'<code>' + re.escape(word) + r'</code>(?:</a>)?'
-    m = re.search(name + r'(\s*\(\s*|,\s*)$', pre_raw)
+    m = re.search(name + r'(\s*\(\s*|,\s*|(?:,\s*|\s+)at\s+)$', pre_raw)
+    if m and m.group(1).strip().endswith('at'):
+        # "word at $A": the name's link shows the address, unless $A starts a range or a sum
+        if re.match(r'\s*(?:[-–/+=×*]|\.\.|to\s+<code>|plus\b|minus\b|onwards?\b|upwards?\b)', post_raw):
+            return None
+        if m.group(1).startswith(',') and re.match(r'\s*,', post_raw):   # "word, at $A, for each" -> "word for each"
+            return (start - len(m.group(1)), end + re.match(r'\s*,', post_raw).end(), '')
+        return (start - len(m.group(1)), end, '')
     if m:
         if m.group(1).strip().startswith('(') and re.match(r'\s*\)', post_raw):
             return (start - len(m.group(1)), end + re.match(r'\s*\)', post_raw).end(), '')
@@ -192,6 +200,11 @@ def name_ok(chips, part, word, page, a):
     return len(where) == 1 and None not in where and has[0] == (page, a)
 
 
+def linkable(word):
+    """A label the build links when a page writes it in a chip of its own (build.NameChips)."""
+    return bool(re.fullmatch(r'[A-Za-z_]\w{2,}', word))
+
+
 CAMEL = re.compile(r'(?:[a-z][a-z0-9]*|[A-Z][a-z0-9]+)(?:[A-Z][a-z0-9]+)+')
 def good(word):
     if CAMEL.fullmatch(word) and not re.search(r'[0-9a-f]{3,}$|[0-9]{2,}', word):
@@ -230,7 +243,7 @@ def convert(gdir, write=False):
             if not r:
                 continue
             pg, word = r
-            if not good(word) or not name_ok(chips, c['part'], word, pg, a):
+            if not linkable(word) or not name_ok(chips, c['part'], word, pg, a):
                 continue
             pre_raw = page[max(0, c['start'] - 300):c['start']]
             pre = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', pre_raw))
@@ -246,8 +259,8 @@ def convert(gdir, write=False):
             if m2 and not BEFORE.search(pre):   # "is at $BF00 (line_buffer)" stays: the sentence is about the place
                 edits.append((c['start'], c['end'] + m2.end(), f'<code>{word}</code>', 'pair', word, pre[-60:]))
                 continue
-            if m2:
-                continue
+            if m2 or not good(word):
+                continue   # a pair loses its address whatever the name; a chip alone becomes only a good name
             if re.search(r'_(?:lo|hi)(?:_|$)', word):
                 continue   # one of a pair of byte tables names less than "a table of N" means
             if about_addresses(page, c['start'], c['end']):
@@ -295,7 +308,7 @@ def convert(gdir, write=False):
                 names = [n for n, x in lab.items() if x == a]
                 if names:
                     word = names[0]; break
-            if not word or not good(word):
+            if not word or not linkable(word):
                 continue
             first = next((lab[word] for lab in pages.get(pg, []) if word in lab), None)
             if first != a:
@@ -309,12 +322,14 @@ def convert(gdir, write=False):
                     edits.append(pe + ('pair', word, pre[-60:]))
                     continue
                 # the name alone would not link to this part: make the name chip the link
-                nm = re.search(r'<code>' + re.escape(word) + r'</code>(\s*\(\s*|,\s*)$', pre_raw)
+                nm = re.search(r'<code>' + re.escape(word) + r'</code>(\s*\(\s*|,\s*|(?:,\s*|\s+)at\s+)$', pre_raw)
                 if nm and pe[0] == m.start() - len(nm.group(1)):
                     t = f'${a:04X}' if a < 0x10000 else f'${a:05X}'
                     s0 = m.start() - len(nm.group(0))
                     edits.append((s0, pe[1], f'<a href="{pg}#{word}" title="{t}"><code>{word}</code></a>' + pe[2], 'pair', word, pre[-60:]))
                 continue
+            if not good(word):
+                continue   # a pair loses its address whatever the name; a link alone becomes only a good name
             if re.search(r'(?i)\b(?:and|or)\s*$', pre) and re.search(r'<code(?: data-address)?>\$[0-9A-Fa-f]{4,5}</code>', pre_raw[-160:]):
                 continue   # "at $77C3 going down and $77D9 going up": one of a pair of addresses
             if re.search(r'_(?:lo|hi)(?:_|$)', word) or about_addresses(page, m.start(), m.end()):
