@@ -10,7 +10,7 @@ time, operating system and tool versions.
 - `70-minisite`: "Sweep the whole input space, not a few plausible values": the poison test runs health_tick from all 65,536 health values, and writing it showed that poison below 100 health wraps to `$FF50`, the page's best bug.
 - `60-verify`: "If the first sample is bad, audit the whole listing before the page is published": with 8 of 60 wrong I audited every cited caller and every "nothing reads" claim, which found a table called unused that poison reads.
 - `60-verify`: "search the listing for every comment that says the same, and correct them together": treasure_end's wrong "starts the tune" led to tune_init's wrong "sets tune_on", which the sample had not drawn.
-- `70-minisite`: "The game's own driver run on a 6502 core inside `createDriver` counts as a port": the page runs both music players and the level builder from the game's bytes rather than ports written by hand.
+- `70-minisite`: "The driver run on the kit's processor counts as a port": the page runs both music players and the level builder from the game's bytes rather than ports written by hand.
 - `c64/tool-vice-mcp`: "Hold an input until the thing that should react has reacted": the route script presses SPACE again until it sees the loader running, after a single press was lost.
 
 ## What was changed in the kit
