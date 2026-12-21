@@ -88,7 +88,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate sb-dark"><div id="sb-sfx"></div>
   <p class="cap" style="color:#a9a9a9">Each effect made by the game's own driver as above, from the call that starts it to its last sound. The thirteen bytes of each are at <code data-part="bank-04">$CF60</code>: an instrument, a pitch and a length.</p></div>
   <table class="sb-tbl" id="sb-sfx-table"><thead><tr><th></th><th>Effect</th><th>What sets it off</th></tr></thead><tbody></tbody></table>
-  <p>The driver takes an effect only while no tune is playing, so a game with the music chosen has no effects at all. Effect <code>$0B</code> is asked for when Hiro lets fire go, and the same routine asks for <code>$0A</code> over it a few instructions later (<code>strike</code>, <code>$90EC</code>). The driver reads the request once a fiftieth of a second, so a strike sounds <code>$0B</code> only when the interrupt falls between the two. The title's strokes ask for <code>$0B</code> alone.</p>
+  <p>The driver takes an effect only while no tune is playing, so a game with the music chosen has no effects at all. Effect <code>$0B</code> is asked for when Hiro lets fire go, and the same routine asks for <code>$0A</code> over it a few instructions later (<code>strike</code>). The driver reads the request once a fiftieth of a second, so a strike sounds <code>$0B</code> only when the interrupt falls between the two. The title's strokes ask for <code>$0B</code> alone.</p>
 </section>
 <section>
   <p class="fig">04 · The combat meter</p>
@@ -105,7 +105,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap">The meter as the game's interrupt moves it (<code>frame_timers</code>), a fiftieth of a second at a time. A game starts with rate 1 and least 0. The bands are the blows: below 9 a punch, below 25 a high kick, and from 25 to the top, 32, a low sweep.</p></div>
   <p>Each fiftieth of a second that fire is held, the meter (<code>$6645</code>) goes up by the rate (<code>$6644</code>), to at most 32. When fire is let go, the meter's value picks the move (<code>$6650</code>) and is kept as the throw's strength for a weapon (<code>$69E3</code>). Then the meter drops back to the least (<code>$6647</code>), not to 0.</p>
   <p>With bare hands the move is also the blow's power: <code>hit_one</code> takes 1 off a creature's energy for a punch, 2 for a high kick and 3 for a low sweep, and the sweep strikes lower. So once the punch is gone, every blow Hiro has left is a stronger one.</p>
-  <p>The power-up shield raises the least by 2, up to 16, and the speed-up shield raises the rate by 1, up to 3 (<code>reward</code>, <code>$98B6</code>). Fire held for even one fiftieth adds the rate to the least, so once the least and the rate together reach 9, Hiro can no longer punch: four power-up shields at rate 1 do it, or three with the rate at 3. Striking either shield, with a blow or a thrown weapon, instead of walking into it, turns it into a reset shield (<code>hit_one</code>), which puts the least back to 0 or the rate back to 1. That, or losing a life, brings the punch back.</p>
+  <p>The power-up shield raises the least by 2, up to 16, and the speed-up shield raises the rate by 1, up to 3 (<code>reward</code>). Fire held for even one fiftieth adds the rate to the least, so once the least and the rate together reach 9, Hiro can no longer punch: four power-up shields at rate 1 do it, or three with the rate at 3. Striking either shield, with a blow or a thrown weapon, instead of walking into it, turns it into a reset shield (<code>hit_one</code>), which puts the least back to 0 or the rate back to 1. That, or losing a life, brings the punch back.</p>
 </section>
 <section>
   <p class="fig">05 · One frame, rebuilt</p>
@@ -133,7 +133,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section>
   <p class="fig">07 · Things to find</p>
   <h2 class="t">A reward's type says what Hiro gets, from points to a shield</h2>
-  <p class="lede">Rewards reach Hiro in two ways: 97 of them wait inside blocks he has to break, and 185 float in when he lights the part of a room they are listed in. A reward's type says what he gets when he picks it up (<code>reward</code>, <code>$98B6</code>).</p>
+  <p class="lede">Rewards reach Hiro in two ways: 97 of them wait inside blocks he has to break, and 185 float in when he lights the part of a room they are listed in. A reward's type says what he gets when he picks it up (<code>reward</code>).</p>
   <table class="sb-tbl" id="sb-rewards"><thead><tr><th>Types</th><th>As drawn</th><th>What Hiro gets</th></tr></thead><tbody>
     <tr><td class="n">1 to 5</td><td class="sb-tpics" data-types="1,2,3,4,5"></td><td>50, 100, 200, 400 or 700 points.</td></tr>
     <tr><td class="n">6</td><td class="sb-tpics" data-types="6"></td><td>7,000 points. No room holds one. The booklet lists a flask worth 700.</td></tr>
