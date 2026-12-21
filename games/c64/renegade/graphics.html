@@ -87,16 +87,16 @@ sup.fn + sup.fn::before{content:","}
     <canvas id="stage" class="rg-stage" width="480" height="300" role="img" aria-label="The chosen fighter, drawn from the game's sprites"></canvas>
     <p class="cap" id="info"></p>
   </div>
-  <p class="cap">The moves are named from the routines that start them; a number alone means no routine names its use. The animation steps one frame every two screen frames, the pace of the game's <a href="source.html#A40D"><code>main_loop</code></a>; in play each move's own routine decides when to step.</p>
+  <p class="cap">The moves are named from the routines that start them; a number alone means that none of the routines name its use. The animation steps one frame every two screen frames, the pace of the game's <a href="source.html#A40D"><code>main_loop</code></a>; in play each move's own routine decides when to step.</p>
 </section>
 
 <section id="pieces">
   <p class="fig">02 · Pieces</p>
   <h2 class="t">A fighter is two or three sprites</h2>
-  <p>A hardware sprite is 24 pixels wide and 21 lines tall, far too small for a fighter, so each frame of a move is a record of eight bytes that names up to three shapes (<a href="source.html#400E"><code>frame_rec_000</code></a> is the first of 243). The first two are stacked one above the other; a third, for an arm or a leg reaching out, goes beside them. Here are the pieces of the frame on show above.</p>
+  <p>A hardware sprite is 24 pixels wide and 21 lines tall, far too small for a fighter, so each frame of a move is a record of eight bytes that names up to three shapes (<a href="source.html#400E"><code>frame_rec_000</code></a> is the first of 243). The first two are stacked one above the other; a third, for an arm or a leg reaching out, goes beside them. The table lists the pieces of the frame on show above.</p>
   <div class="plate"><div class="rg-pieces" id="piecesRoot"></div></div>
   <p>With eight sprites and four fighters, the game has two sprites a fighter. When a frame needs three shapes, the interrupt at <a href="source.html#A1D2"><code>irq_multiplex</code></a> waits until the screen has drawn the top shape, then moves the same sprite down 21 lines and points it at the second. <a href="source.html#9CD6"><code>depth_sort_sprites</code></a> hands the sprites out by depth, so the fighter nearest the front gets the sprites the chip draws on top.</p>
-  <p>Nothing is stored facing left. When a fighter turns round, <a href="source.html#9A13"><code>copy_frame_shapes_mirrored</code></a> copies its shapes back to front through a 256-byte table at <a href="source.html#E300"><code>$E300</code></a> that reverses the order of the pixel pairs in a byte. The shapes are copied into one of two buffers at <code data-part="">$E000</code> and <code data-part="">$E400</code> while the screen shows the other, and the two swap every time the picture is built.</p>
+  <p>The game does not store any frame facing left. When a fighter turns round, <a href="source.html#9A13"><code>copy_frame_shapes_mirrored</code></a> copies its shapes back to front through a 256-byte table at <a href="source.html#E300"><code>$E300</code></a> that reverses the order of the pixel pairs in a byte. The shapes are copied into one of two buffers at <code data-part="">$E000</code> and <code data-part="">$E400</code> while the screen shows the other, and the two swap every time the picture is built.</p>
 </section>
 
 <section id="sets">
