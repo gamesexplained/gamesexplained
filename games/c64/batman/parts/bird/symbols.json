@@ -2421,7 +2421,7 @@
   },
   {
    "address": 3094,
-   "name": "item_shape",
+   "name": "belt_items",
    "type": "Field",
    "kind": "user"
   },
@@ -11122,7 +11122,7 @@
   {
    "address": 1796,
    "type": "line",
-   "text": "The current room's record number, kept by room_record."
+   "text": "The record number room_record last looked up: usually the current room's, or another room's when the code asks for one."
   },
   {
    "address": 1797,
@@ -11412,12 +11412,12 @@
   {
    "address": 3016,
    "type": "line",
-   "text": "Places four of the belt's item sprites (sprites 2-5) and moves item_slot_count on by four: x from $46AF (doubled, the carry into $D010), the pointer $4BFA+ from item_shape + $32, the colour from $81C8 and y from $46BB plus $81FA, both by shape. Run by the three utility-screen bands, so twelve slots show."
+   "text": "Places four of the belt's item sprites (sprites 2-5) and moves item_slot_count on by four: x from $46AF (doubled, the carry into $D010), the pointer $4BFA+ from belt_items + $32, the colour from $81C8 and y from $46BB plus $81FA, both by shape. Run by the three utility-screen bands, so twelve slots show."
   },
   {
    "address": 3094,
    "type": "line",
-   "text": "The shape in each of the twelve belt slots; $18 is empty."
+   "text": "The item in each of the twelve belt slots, by its number (the index into item_names, item_colours and item_frame_colours, and plus $32 its sprite frame); $18 is empty."
   },
   {
    "address": 3105,
@@ -11667,12 +11667,12 @@
   {
    "address": 3833,
    "type": "line",
-   "text": "Moves Batman's batarang by batarang_dx; when x goes negative or past the window's width ($2E) it stops (batarang_dx 0, sprite y $5C 0). Otherwise falls into place_batarang_sprite."
+   "text": "Moves Batman's batarang by batarang_dx; it stops (batarang_dx 0, sprite y $5C 0) when x goes negative or when x + dx + 8 reaches the window's width ($2E), so eight short of the right edge. Otherwise falls into place_batarang_sprite."
   },
   {
    "address": 3854,
    "type": "line",
-   "text": "Puts the batarang at batarang_x (A - 8) and batarang_y plus the window's origin ($2C, $2D) into sprite_x_3 ($54) and sprite_y_3 ($5C), and spins it by setting its pointer ($CBFB) to $3A-$41 from bits 1-3 of frame_count."
+   "text": "Puts the batarang at batarang_x (A - 8, plus one from the carry the subtraction leaves set) and batarang_y plus the window's origin ($2C, $2D) into sprite_x_3 ($54) and sprite_y_3 ($5C), and spins it by setting its pointer ($CBFB) to $3A-$41 from bits 1-3 of frame_count."
   },
   {
    "address": 3891,
@@ -11692,7 +11692,7 @@
   {
    "address": 3894,
    "type": "line",
-   "text": "Moves the room object Batman has just picked up (its index in the room's object list at $43 is in held_object) into the first empty belt slot (item_shape $18) and sets bit 7 of the object's room byte in object_places ($3D12 + 4 * shape) to mark it carried. With no empty slot it sets held_object to $FF and puts the object back in the room ($243A)."
+   "text": "Moves the room object Batman has just picked up (its index in the room's object list at $43 is in held_object) into the first empty belt slot (belt_items $18) and sets bit 7 of the object's room byte in object_places ($3D12 + 4 * shape) to mark it carried. With no empty slot it sets held_object to $FF and puts the object back in the room ($243A)."
   },
   {
    "address": 3937,
@@ -12097,7 +12097,7 @@
   {
    "address": 6085,
    "type": "line",
-   "text": "Empties the selected slot (item_shape $18), clears selected_shape and redraws the slot."
+   "text": "Empties the selected slot (belt_items $18), clears selected_shape and redraws the slot."
   },
   {
    "address": 6099,
@@ -12547,12 +12547,12 @@
   {
    "address": 7926,
    "type": "line",
-   "text": "Bit 6 of byte 6 of the room's record; non-zero while a way out of the room is locked (read by use_passage_key and the room-change code)."
+   "text": "Bit 6 of byte 6 of the room's record; non-zero while the way up out of the room is locked (read by use_passage_key at $15B8, the climbing code at $2686 and the enemy entry-point setup at $3217)."
   },
   {
    "address": 7927,
    "type": "line",
-   "text": "Bit 6 of byte 5 of the room's record; non-zero while a way out of the room is locked (read by use_passage_key and the room-change code)."
+   "text": "Bit 6 of byte 5 of the room's record; non-zero while the floor gap, the way down, is locked (read by use_passage_key at $1621, move_down at $272B and the enemy entry-point setup at $322E, which closes the gap's entry)."
   },
   {
    "address": 7928,
@@ -12692,7 +12692,7 @@
   {
    "address": 8576,
    "type": "line",
-   "text": "Copies a 64-byte sprite from sprite X (at $C000 + X x 64) to sprite Y, mirrored, each row's three bytes swapped end for end and each byte flipped through the table at $0200 (with the undocumented LAX). Nothing calls it; the routines at $3023 and $3CBD do the same job in play."
+   "text": "Copies a sprite's 63 bytes from sprite X (at $C000 + X x 64) to sprite Y, mirrored, each row's three bytes swapped end for end and each byte flipped through the table at $0200 (with the undocumented LAX). Nothing calls it; in play the same flip is done inline, by the LDA flip_table,X at $3023 in set_batman_frame and the one at $3CBD in the enemies' mirroring."
   },
   {
    "address": 8645,
@@ -12792,7 +12792,7 @@
   {
    "address": 9331,
    "type": "line",
-   "text": "Draws a marker for each object in the room list (draw_object_icon), moving it two rows up while it would cover another (unstack_object)."
+   "text": "Draws a marker for each object in the room list (draw_object_icon); where another object in the list has the same column and row, unstack_object moves that other object two rows up, and repeats until none overlap. The object being drawn keeps its place."
   },
   {
    "address": 9358,
@@ -12812,7 +12812,7 @@
   {
    "address": 9406,
    "type": "line",
-   "text": "Sets held_object to the room object level with Batman (its column within one of his column + 1, its row within three above his row + 5), or $FF when there is none. Run every frame."
+   "text": "Sets held_object to the room object level with Batman (its column equal to his column + 1 or one less, its row within three above his row + 5), or leaves $FC there when there is none (the loop's index after stepping 12, 8, 4, 0). Run every frame."
   },
   {
    "address": 9457,
@@ -14677,7 +14677,7 @@
   {
    "address": 33861,
    "type": "line",
-   "text": "Floor 0's room records (the Batcave and the rooms round it), nine bytes each plus any caption, each ended by two $FF bytes; record 0's caption is the buffer set_caption fills."
+   "text": "Floor 0's room records (the Batcave and the rooms round it): eight bytes each, then any caption's text, then two $FF bytes; the panel code tests the byte after the eight and skips the caption when its bit 7 is set. Record 0's caption is the buffer set_caption fills."
   },
   {
    "address": 33869,
@@ -15107,7 +15107,7 @@
   {
    "address": 62406,
    "type": "line",
-   "text": "Section 7's voice 3 steps (51)."
+   "text": "Voice 3's steps for section 7 (its first 48) and for section 16, which plays all 51."
   },
   {
    "address": 62457,
