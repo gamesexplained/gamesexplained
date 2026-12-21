@@ -126,7 +126,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - One frame recorded in VICE with every write to the video chip, and drawn here by replaying them line by line; the drawing matched VICE's own picture in all 104,448 pixels.
 - The shapes and colours were taken from each event started on the kit's model of the machine, from a snapshot of part two with the scroll column set to a column of that event.
 
-### index.html
+### index.html and how-it-works.html
 
 - All 104,448 pixels match the emulator's picture of the same frame, for both parts (`test_frame.js` holds the drawing to the pictures in `reference/`).
 - The five tunes are played by a three-voice script interpreter, and the Music tab plays them by running that driver, taken from the listing, on a 6502 simulator.
