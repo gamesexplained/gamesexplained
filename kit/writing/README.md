@@ -45,8 +45,10 @@ coverage and verification IDs and the separate listing checks.
 
 For the copy step, add `--phase draft` or `--phase edit`. Read the
 printed files only. The shared brief always applies. An explicit Astra
-or Claude Opus ID adds its own suggestions. All other writers get the
-shared brief alone. The checker reads the most recent writing record,
+or Claude Opus ID adds its own file. For an Opus writer, `opus.md` is
+binding: it holds the house style and the copy steps every run followed
+before writers had notes of their own. All other writers get the shared
+brief alone. The checker reads the most recent writing record,
 even when a reviewer has since joined. A game with no writing record
 gets the Opus checks, which every older game was written under. Its
 suggestions never determine the tier.

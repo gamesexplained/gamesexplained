@@ -531,14 +531,21 @@ test the port against the game itself before it goes on the page.
 
 ## Copy
 
-Write the copy **last**, from the outline and working demonstrations.
-Record the **current writer** before drafting. Use the ID and evidence
-flags for this invocation (`kit/writing/README.md`). Read `kit/style.md`
-and only the additional file the command names.
+Write the copy **last**, from the outline and the working
+demonstrations. Record the writer before the draft and the editor
+before the edit, even when one model does both, with the ID and
+evidence flags for this run (`kit/writing/README.md`):
 
 ```sh
-python3 kit/scripts/record_model.py "$game" 70-minisite --phase draft --session "$writer"
+python3 kit/scripts/record_model.py games/<platform>/<slug> 70-minisite --phase draft --session <writer's model id>
+python3 kit/scripts/record_model.py games/<platform>/<slug> 70-minisite --phase edit --session <editor's model id>
 ```
+
+Each command names what to read: `kit/style.md` always, and a file of
+the model's own notes when it has one. When it names
+`kit/writing/opus.md`, that file's "Copy steps" are the draft, the lint
+and the edit, and the two paragraphs below do not apply. Pass
+`--profile` only for a trial a maintainer asked for.
 
 **Draft.** Give the reader a scene they can understand and a reason to
 care about the result. Let the demonstration answer a real question.
@@ -546,25 +553,16 @@ Follow its consequence in play until the reader's next question has an
 answer. Check every claim added to the outline. Save the draft locally
 so you can compare the edit with it.
 
-**Edit.** Record the editor even when the same model does both jobs.
-Use the editor's own evidence and the printed guidance. Repeat on a
-handoff. Use an explicit trial override only when requested.
-
-```sh
-python3 kit/scripts/record_model.py "$game" 70-minisite --phase edit --session "$editor"
-python3 kit/scripts/copy_lint.py "$game"
-```
-
+**Edit.** Run `python3 kit/scripts/copy_lint.py games/<platform>/<slug>`.
 Every writer reads the rendered pages through once, including headings,
 captions, controls and the messages the widgets generate. Use the
 checker as a list of places to reread. Keep a line when it works.
 The shared edit applies even when the checker has no suggestions.
-Leave the generated Source tab alone.
-
-Compare the edit with the draft. Restore any lost conditions or
-explanations. Check each new detail against its source, the code or a
-live observation. Check quotations and attributions against the linked
-original. Rebuild the pages for the independent reader in `75-review`.
+Leave the generated Source tab alone. Compare the edit with the draft.
+Restore any lost conditions or explanations. Check each new detail
+against its source, the code or a live observation. Check quotations
+and attributions against the linked original. Rebuild the pages for
+the independent reader in `75-review`.
 
 Set `copy` in `game.json` as `kit/style.md`, "Declare provenance", says.
 An unattended run ends at `agent-draft` and at Silver.

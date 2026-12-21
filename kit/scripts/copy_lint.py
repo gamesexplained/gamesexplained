@@ -2,8 +2,10 @@
 """Suggest passages to reread using the latest recorded writer's profile.
 
 Every profile includes a read of the rendered page. The Astra profile highlights sentences opening with
-a routine name. The Opus profile keeps the original wording checks, and a game with no writing record
-in game.json gets them too, since every game made before writers were recorded was written under them:
+a routine name. The Opus profile keeps the original wording checks, whose rules are in
+kit/writing/opus.md: an Opus writer fixes each line it prints or keeps it for a reason it can say. A game
+with no writing record in game.json gets them too, since every game made before writers were recorded
+was written under them:
 
   dash           a dash joining two clauses (an em-dash, or a hyphen or en-dash with spaces round it)
   announcer      a sentence that announces the next one ("Here's the odd part", "It turns out")
@@ -16,6 +18,11 @@ in game.json gets them too, since every game made before writers were recorded w
   pay            "pay", "paid" or "payout" for points, a bonus, a life or time ("a star pays 500", "the box
                  pays out twice"), unless the sentence names money or a cost (gold, credits, a price, a
                  shop, action points), where "pay" is the right word
+
+A heading is checked whole. Whether a heading is an inventory or a telegram (kit/writing/opus.md,
+"Section headings"), and whether a sentence is compressed (kit/writing/opus.md, "Sentences"), needs a
+reader, and the edit pass reads for both. Length is not checked: on the pages it was tried on, a
+long sentence was as often clear as not, and the hard ones were as often short.
 
 It reads the text a reader sees in the page's HTML: not scripts, styles or code blocks, not the
 game's own words (<blockquote>, <q>, any element marked data-copy-lint="off", text in quotation

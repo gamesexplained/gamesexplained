@@ -42,11 +42,13 @@ For each section, answer from the page itself:
 
 Before opening the notes, say what you would tell a friend about this
 game. Which detail stuck with you? Where did you start skimming, and
-what did you still want to know? Quote any passage you needed to read
-twice and explain where you lost the thread. Give a concrete prediction
-you can make from an explanation and try it where the page allows.
-Judge what you could follow and remember. Use examples from the page
-and leave scores out.
+what did you still want to know? Quote each sentence you had to read
+twice to follow, and say what stopped you: a phrase you had to decode,
+a term not yet explained, "no X" or "nothing" where a thing should be,
+or a subject far from its verb. Give a concrete prediction you can make
+from an explanation and try it where the page allows. Judge what you
+could follow and remember. Use examples from the page and leave scores
+out.
 
 ## Compare the notes with the pages
 

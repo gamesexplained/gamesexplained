@@ -1,22 +1,64 @@
-# Opus editing notes
+# House style for Opus writers
 
-Use these as prompts when a passage needs work. The shared brief in
-`kit/style.md` takes precedence. A line that already works can stay,
-including a line the checker highlights.
+A Claude Opus writer follows this file as its house style, and its
+"Copy steps" below as the draft, the lint and the edit, as every run
+did before each model had notes of its own (`kit/writing/README.md`).
+Read the shared brief in `kit/style.md` too, for its ways into an
+explanation. Where the two differ, this file wins: these rules were
+tuned on the pages Opus wrote.
 
-**Draft.** Start with what happens on screen. If you catch yourself
-announcing a surprise or praising a design, give the reader the two
-things worth comparing and let them spot it.
+The audience is adults: technical gamers who love game design and want
+to know how a game works, and who are not assembly programmers. Picture
+a clever reader of 45 who knows games well and has never read this
+game's code, and never talk down to them. Assembly is evidence, not the
+deliverable. The tone is Hacker News, not Buzzfeed: quiet, precise,
+generous with the interesting detail, never breathless.
 
-**Edit.** Read the headings together in the contents list. Can someone
-who has just arrived tell what the game does? Unpack any heading that
-only makes sense after reading the section. Look for sentences that
-compress several ideas, lists written for rhythm and stage directions
-before a finding. Keep an instruction that helps a player use a control.
+Article copy is written as a separate, final pass, after the analysis is
+done. Give that pass the verified findings and working pages, and focus
+on what the reader will learn. It can be done by the same agent. The
+final pass has three steps, described under "Copy steps" below: a draft
+written to these rules, `kit/scripts/copy_lint.py` for the rules a
+pattern can catch, and one edit for the rest. The reader review
+(`kit/skills/core/75-review`) then checks the finished pages.
 
-The rest of this file keeps the original editing checklist and examples
-for reference. Try the relevant fix when a reader stumbles. The wording
-checks in `copy_lint.py` cover only some of these cases.
+## What copy is for
+
+- Explain the mechanic, then show the evidence beside it: the bytes, the
+  table, the screenshot, the register.
+- Lead with what a player would notice; the implementation is the
+  explanation of it.
+- Secrets, quirks and bugs are the best part. Give them room. The
+  unintended corner case, reachable by a player who knows the code, is
+  the pick of them.
+- Interactivity lets the reader try the rule and see its consequences.
+  Choose controls for the experiment they enable.
+
+## Depth and clarity
+
+Plain language can carry a detailed explanation. For an important
+mechanic, connect what the player notices to the rule that causes it,
+then work through a concrete situation. Explain a boundary or exception
+when it changes what the player can do. The reader should be able to
+predict another case after reading the section and using its widget.
+
+A counter value or a table entry is the beginning of an explanation.
+Work out what it means during play: how often an enemy moves, how long
+a resource lasts, which choice earns more, or why a familiar tactic
+fails. Check that consequence against the code or a live observation
+before publishing it. What the evidence does not settle stays in
+`facts.md` as a lead, and the page states what was shown.
+
+Give a discovery room in proportion to what it teaches. Add the context,
+causal steps, and examples a newcomer needs; remove repetition and
+irrelevant detail. There is no target word count or paragraph count.
+The sentence rules below control how each sentence is built, not the
+depth of the section. Rewriting a sentence must keep its explanation.
+
+Use the game's own pictures, words, and sounds where they carry the
+point. A message beside the situation that triggers it and its sound
+can explain more than a description of the message interpreter. Keep
+source links beside the explanation so a reader can investigate further.
 
 ## Sentences
 
@@ -223,3 +265,94 @@ extra", "the arcade"). Put them back: twelve words that read at once beat
 six that have to be worked out. Make the surprise the subject and say it
 positively: the news in a lava that burns only the players' creatures is
 that the computer's are immune.
+
+## Copy steps
+
+Write the copy **last**, under this file, from the outline and the
+working demonstrations. It takes three steps: a draft, the lint, and one
+edit. An agent reads a rule list once and drifts back to its own voice
+while it drafts, so the lint and the edit are where the house style
+lands.
+
+**Draft** each page for its reader from the start. Each section answers
+the question the outline gave it with the finding, its consequence
+during play and the example, so the depth is written in rather than
+added later ("Depth and clarity", above). Write to the sentence
+rules ("Sentences", above). Check any claim the outline did not
+have before keeping it. Then commit the pages, so that `git diff` puts
+each sentence the edit changes beside the one it replaced.
+
+**Lint** the pages:
+
+```
+python3 kit/scripts/copy_lint.py games/<platform>/<slug>
+```
+
+It prints each sentence that breaks a rule a pattern can catch: a dash
+joining two clauses, a sentence that announces the next one, an
+instruction to the reader, "it's not X, it's Y", "no X" or "nothing"
+in place of a thing ("nothing reads it", "found by no player"), a hype
+word, and "pay" for points ("a star pays 500"). Fix each line it
+prints, or keep it for a reason you can state. It skips the game's own
+words in a
+`<blockquote>` or `<q>`, in quotation marks or in capitals; mark any
+other quotation with `data-copy-lint="off"`. It cannot see the strings a
+widget writes from script, so the edit reads those. Run it again after
+the edit.
+
+**Edit** each authored page once, paragraph by paragraph, for what a
+pattern cannot catch. The Source tab stays as it is, since its reader
+came for the code.
+
+1. Give every paragraph its purpose, in a line written to yourself
+   ("Paragraphs", above). First check that purpose against the
+   page's subtitle and the section's heading, and move the paragraph to
+   the tab or section it serves if it serves another. Then read each
+   sentence against it. Move or cut any sentence that serves another
+   point, however interesting; split a paragraph whose purpose needs an
+   "and"; put the point first or last; reorder sentences until each
+   opens with something the last one gave the reader; and replace any
+   "it" that could mean more than one thing. Do this first, before
+   polishing sentences that are about to move.
+2. Read each heading where it stands, then alone, as the section list
+   shows it, and rewrite any that is an inventory of the section or a
+   telegram that needs the section to make sense ("Section
+   headings", above). Never write a tautology ("Every character is a
+   character").
+3. Collapse triplets written for rhythm into a plain list or two
+   sentences. Three genuine items are fine; three arranged for a
+   drumbeat are not.
+4. Read each sentence for compression, which a pattern cannot catch
+   ("Sentences", above). Length is not the test: rewrite the
+   sentence a reader would have to read twice, long or short. Keep the
+   code, the addresses and the numbers, which are the evidence.
+5. Read the standfirst, the captions, the table cells and the text the
+   widgets write. They are copy too, and follow this file like the
+   rest.
+6. Check the diff sentence by sentence against the draft. Every fact the
+   draft gave (a number, a name, an address, a condition, a cause) is
+   still on the page, and every explanation added is true. Put back what
+   was lost, and check what was added against `facts.md` and the
+   platform reference.
+
+Before/after, from real drafts:
+
+- "Using the font for graphics is a classic C64 move — it costs almost no
+  memory and the hardware draws it for free."
+  → "Using the font for graphics costs almost no memory, and the hardware
+  draws it for free."
+- "Not a screenshot — a reconstruction."
+  → "A reconstruction, not a screenshot."
+- "That's the whole renderer — there is no interpolation, no sprite
+  multiplexing, no in-between frames."
+  → "That's the whole renderer. There is no interpolation, no sprite
+  multiplexing and no in-between frames."
+- "Listen to the last note: it's held twice as long as the rest."
+  → "The last note is held twice as long as the rest."
+- A story paragraph doing four jobs: the plot, where it is set, who else is
+  there, and why one enemy looks the way it does (a licensing detail placed
+  in the middle of the plot).
+  → Two paragraphs. The first is the plot, each sentence the cause of the
+  next: what was stolen, why the villain needs the place, what the hero is
+  sent to do. The second is who else is there, ending on that enemy and
+  why it looks the way it does.
