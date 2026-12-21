@@ -9,7 +9,7 @@ time, operating system and tool versions.
 
 - `60-verify`: "For each wrong comment, whether the sample is bad or not, say what it believed, search the listing for every comment that says the same, and correct them together": the sample's eight findings led to two more comments with the same beliefs, inner_before's "nothing reads them" and crash_sound's "the same time each way".
 - `steps`: "Drive that run with a player that can score": random play reached neither the hundreds nor most of the crashes; the look-ahead player reached 5,000 points and, with the pose held wrong at chosen places, every crash on each side.
-- `70-minisite`: "a Play tab whose screen is not a canvas (an SVG, a text screen) puts that attribute on it itself": Ball's screen is an SVG, so the Play page marks it `data-nav-clear`.
+- `70-minisite`: "A Play tab whose screen is not a canvas (an SVG, a text screen) marks it `data-nav-clear` itself": Ball's screen is an SVG, so the Play page marks it `data-nav-clear`.
 - `75-review`: "Read `facts.md` and `features.md` for every such finding, and check each against the leads list and the pages": the brief gave the reader the run's twelve leads to check against the pages.
 
 ## What was changed in the kit
