@@ -85,7 +85,9 @@ move through the front end and the name wheel.
 - Energy `$0CC3` starts at `$30`; damage accumulates in `$0B` and drains
   one unit a frame (`energy_tick`). A walking enemy touching Rambo adds
   4, an enemy bullet 7, the gunship's shot 5; in the helicopter the fuel
-  timer adds one unit every `$3064` frames.
+  timer adds one unit each time it runs out, reloaded from `heli_fuel_rate`
+  (`$3064`): 18 on the first flight, 200 once the gunship pursues, so the
+  bar drains about eleven times more slowly with the gunship behind.
 - Rambo carries weapons 0-2 at the start (`$19ED` = 7); items add bits.
 - Enemies come from seven entry zones (`$11EF`-`$120B`), limited by a
   spawn budget `$119B` that explosions, thrown weapons and a 1-in-200

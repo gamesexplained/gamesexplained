@@ -44,7 +44,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
 <header class="hero">
   <p class="eyebrow">1985 · Ocean Software</p>
   <h1>Rambo: First Blood Part II</h1>
-  <p class="sub">A copy protection loads the game's second stage over the top of memory, until its last byte switches off the KERNAL under its own feet. What it loads is a scrolling jungle of 119 rows and a helicopter flight that burns your energy as fuel.</p>
+  <p class="sub">A scrolling jungle drawn from the game's bytes, Martin Galway's music, a budget that limits the soldiers, and a helicopter flight that burns your energy as fuel.</p>
 </header>
 <main class="wrap">
 <section id="map">
@@ -65,7 +65,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
 </section>
 <section id="loading-tune">
   <p class="fig">03 · The loading tune</p>
-  <h2 class="t">Music: the loading tune spells out its makers in Morse</h2>
+  <h2 class="t">The loading tune spells out its makers in Morse</h2>
   <p class="lede">While the cassette loads, it plays a tune of its own by Martin Galway, which the game itself never plays. For its first half minute voice 1 is Morse code, tapping out the names of the five people who made the game. Listen closely and every I comes out as an E.</p>
   <div class="plate">
     <div id="rb-load"></div>
@@ -84,7 +84,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p class="lede">Soldiers walk in from seven entry zones, but only while a budget lasts, and your own noise raises it.</p>
   <table class="tbl"><tr><th>What adds to the spawn budget (<code>spawn_budget</code>)</th><th>How much</th><th>Where</th></tr>
   <tr><td>Each frame, by chance</td><td>1, one time in 200</td><td><code>enemies_update</code> <code>$0F42</code></td></tr>
-  <tr><td>An explosion (grenade, rocket, thrown weapon)</td><td>5</td><td><code>explosion_start</code> <code>$18EC</code></td></tr>
+  <tr><td>An explosion (a grenade, an explosive arrow or a rocket)</td><td>5</td><td><code>explosion_start</code> <code>$18EC</code></td></tr>
   <tr><td>Firing weapon 4</td><td>5</td><td><code>fire_check</code> <code>$19F7</code></td></tr>
   <tr><td>An enemy firing a bullet</td><td>1</td><td><code>bullet_fire</code> <code>$2586</code></td></tr></table>
   <p>Each new soldier uses up one unit (<code>enemy_spawn</code>), so a quiet knife keeps the jungle emptier than a rocket launcher, which is how the instructions' advice not to engage the enemy turns into code. Once Rambo has picked up an item that is not a weapon (counted at <code>$0AFF</code>), the budget stops limiting the soldiers.</p>
@@ -98,13 +98,13 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <tr><td>A walking soldier touches Rambo</td><td>4</td><td><code>enemy_touch</code> <code>$0BE6</code></td></tr>
   <tr><td>An enemy bullet</td><td>7</td><td><code>bullet_touch</code> <code>$0C33</code></td></tr>
   <tr><td>The gunship's shot</td><td>5</td><td><code>gunship_shot_hit</code> <code>$319D</code></td></tr>
-  <tr><td>Flying, as fuel</td><td>1 every few frames</td><td><code>gunship_fire_timer</code> <code>$304E</code></td></tr></table>
+  <tr><td>Flying, as fuel</td><td>1 every 18 ticks of the fuel timer, or every 200 once the gunship pursues</td><td><code>gunship_fire_timer</code> <code>$304E</code></td></tr></table>
   <p>The energy starts at 48 units (<code>$0CC3</code>). A hit adds to a damage counter (<code>$0B</code>), and <code>energy_tick</code> takes one unit a frame off the energy and clears one pixel of the bar, so the bar runs down smoothly after a hit. The helicopter has no fuel gauge of its own: its fuel is the same bar.</p>
 </section>
 <section id="heli">
   <p class="fig">06 · The helicopter</p>
   <h2 class="t">A second engine for the flight</h2>
-  <p>The flight runs its own main loop at <code>$3009</code>, with the jungle engine's routines reached through a jump table at <code>$0337</code>. The helicopter has 12 frames of heading, which it turns through toward the stick (<code>steer_heading</code>), and scrolls two pixels a step. The gunship steers toward it with its own speed and a fraction for each axis (<code>gunship_steer_y</code>), takes five rocket hits to bring down, and only follows you on the second flight, after the hut has been opened (<code>gunship_pursues</code>). The <a href="graphics.html">Graphics</a> tab draws all twelve frames of each, with their rotors turning.</p>
+  <p>The flight runs its own main loop at <code>$3009</code>, with the jungle engine's routines reached through a jump table at <code>$0337</code>. The helicopter has four headings with three frames each, flying straight or turning to either side, and it turns through them toward the stick (<code>steer_heading</code>), and scrolls two pixels a step. The gunship steers toward it with its own speed and a fraction for each axis (<code>gunship_steer_y</code>), takes five rocket hits to bring down, and only follows you on the second flight, after the hut has been opened (<code>gunship_pursues</code>). The <a href="graphics.html">Graphics</a> tab draws all twelve frames of each, with their rotors turning.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
