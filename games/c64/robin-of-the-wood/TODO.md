@@ -5,8 +5,9 @@ Current tier and what is missing for the next one. Coverage gaps from
 
 ## Tier
 
-**Silver** on 20 December 2026. The run was made on a model nobody
-recorded, so the listing was sampled on a proven model by a maintainer
+**Silver** on 20 December 2026. The run was made on DeepSeek v4.1 Flash
+(`deepseek/deepseek-v4.1-flash`, hosted by Mistral), which is not a proven
+model, so the listing was sampled on a proven model by a maintainer
 (seed 61219, 36 of 65 wrong), audited in full (1,032 comments checked, 661
 corrected, with every claim in `facts.md` and `features.md`) and sampled
 again (seed 61220, 4 of 65, all corrected); `game.json` `accuracy` has the
