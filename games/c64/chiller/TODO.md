@@ -65,8 +65,9 @@ Next: Review Painted scenery against the original collision surfaces before exte
   had written to, saved with the program (copies of one pattern with
   scattered bit flips; `facts.md`). Not provable from the image alone.
 - Which screen `$4B00`-`$4DFF` (a 40-column colour map matching none of
-  the ten) and the unused tile set at `$4E00`-`$50FD` belonged to.
-- Why `$4A90`-`$4AEA`, a 90-step path that drifts upward, was left unused.
+  the ten) and the unused tile set at `$4E00`-`$50FD` belonged to, and why
+  the spare route `$4A90`-`$4AEA` was left unused. All three are drawn on
+  Discoveries, "Leftovers".
 - Whether `(ANTISOFT)` is the cracking group ASI (Antisoft Inc.) named on
   CSDb: the CSDb release and group pages need reading
   (<https://csdb.dk/release/?id=91658>).
@@ -102,18 +103,7 @@ Next: Review Painted scenery against the original collision surfaces before exte
 - A new section awaits the steward's pass: the cassette's loading picture, with the
   loader's border stripes, on the Graphics tab (section 03).
 
-From the reader review of 21 December 2026 (left for a later pass):
-
-- Maps #map enemy routes: the default caption (forest, slot 0) says placement "was not checked live"; settle it (clamp at `$C930`) and draw routes over the screen's map.
-- Play: Space is "fire" in #game and "jumps" in #differences; check the key map (Space maps to joystick fire) and give one answer on Play and Controls.
-- Gameplay #energy: define a pass (about 15 a frame, so roughly 750 a second, fewer with more enemies) and give times beside counts; say what one jump costs.
-- Discoveries #odd speed-up: state what follows from the lives rule as fact, keep the doubt in #unsure; record the edge refund and `$CF76` counts in facts.md.
-- Overview #release: say who objected and what happened, instead of pointing at the sources; Music points back to it.
-- Music #music: "both tunes are tuned for NTSC" rests on one measured tune; fill the empty Handler cell ($82, $91, $AC).
-- Discoveries #unused: rewrite the shot paragraph as four short steps, with the forced run animated.
-- Graphics #enemies: name each animation (ghost, zombies, bats...).
-- Unused content: draw the tile set at `$4E00`-`$50FD`, run the path at `$4A90`, lay out the colour map at `$4B00`.
-- Maps legend: the boy's cross swatch is yellow, the text says blue.
-- Controls #jump: "stand on a crumbling ledge too long" against facts.md "every 8th step on one"; check whether standing wears it.
-- Discoveries #completion: picture the three low crosses.
-- Missing from pages: the untimed main loop slowing with enemies; tile rules (side-only floors, `$62`-`$65` sinking); the cinema card's stray "N." at `$41B5`.
+The reader review of 21 December 2026 is settled: every point it raised
+was fixed on the pages, with the evidence in `facts.md` (pass rate and
+jump cost, ledge wear, the LEVEL counter, enemy starts in the border, the
+spare route, the shot's direction table, the re-release's tuning).

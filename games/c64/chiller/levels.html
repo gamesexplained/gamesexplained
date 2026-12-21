@@ -66,6 +66,7 @@ button.b{font-size:13px;padding:6px 11px}
     <button class="b" type="button" data-ov="pick" aria-pressed="true">Pick-ups</button>
     <button class="b" type="button" data-ov="cross" aria-pressed="true">Crosses</button>
     <button class="b" type="button" data-ov="enemy" aria-pressed="true">Enemy starts</button>
+    <button class="b" type="button" data-ov="route" aria-pressed="true">Enemy routes</button>
   </div>
   <div class="plate"><canvas class="scr" id="lv-scr"></canvas>
   <p class="cap" id="lv-kv"></p>
@@ -73,9 +74,10 @@ button.b{font-size:13px;padding:6px 11px}
     <span><i class="sw" style="background:#e9e7e1"></i>solid</span>
     <span><i class="sw" style="background:#ff8a00"></i>crumbling ledge</span>
     <span><i class="sw" style="background:#2a8a4a"></i>mushroom / toadstool / bonus</span>
-    <span><i class="sw" style="background:#ffe14d"></i>blue cross (the boy)</span>
-    <span><i class="sw" style="background:#ff4040"></i>red cross (the girl)</span>
+    <span><i class="sw" style="background:none;border:2px solid #ffe14d"></i>solid yellow box: a blue cross (the boy's)</span>
+    <span><i class="sw" style="background:none;border:2px dashed #ff4040"></i>dashed red box: a red cross (the girl's)</span>
     <span><i class="sw" style="background:#7b7bff"></i>enemy start</span>
+    <span><i class="sw" style="background:none;border-top:3px solid #fff"></i>numbered line: an enemy's route, one lap of its script</span>
   </div>
   </div>
 <h3 id="paths" style="margin-top:28px">Enemy routes on this screen</h3>
@@ -169,7 +171,7 @@ button.b{font-size:13px;padding:6px 11px}
   // ---- 01: the ten screens, with crosses, pick-ups and enemy starts ----
   function screensPage(G) {
     const cv = $('#lv-scr'), pick = $('#lv-pick'); if (!need(cv)) return;
-    const ov = { solid: true, ledge: true, pick: true, cross: true, enemy: true };
+    const ov = { solid: true, ledge: true, pick: true, cross: true, enemy: true, route: true };
     // levels.html?screen=N opens on screen N, as the Gameplay tab's pins link it
     let cur = Math.max(0, Math.min(9, parseInt(new URLSearchParams(location.search).get('screen'), 10) || 0));
     NAMES.forEach((nm, i) => pick.insertAdjacentHTML('beforeend',
@@ -199,7 +201,8 @@ button.b{font-size:13px;padding:6px 11px}
       if (ov.cross) for (const c of crosses) {
         const i = c.a - 0x400, row = (i / 40 | 0) - 2, col = i % 40;
         const x = col * 8 * s, y = row * 8 * s;
-        ctx.strokeStyle = c.red ? '#ff4040' : '#ffe14d'; ctx.lineWidth = 2; ctx.strokeRect(x - 3, y - 3, 8 * s + 6, 8 * s + 6);
+        ctx.strokeStyle = c.red ? '#ff4040' : '#ffe14d'; ctx.lineWidth = 2; ctx.setLineDash(c.red ? [4, 3] : []);
+        ctx.strokeRect(x - 3, y - 3, 8 * s + 6, 8 * s + 6); ctx.setLineDash([]);
       }
       if (ov.enemy) {
         const rec = G.ram[0x7290 + 2 * cur] | G.ram[0x7291 + 2 * cur] << 8;
@@ -211,6 +214,35 @@ button.b{font-size:13px;padding:6px 11px}
           ctx.fillStyle = '#7b7bff'; ctx.globalAlpha = .8;
           ctx.beginPath(); ctx.arc((col + 0.5) * 8 * s, (row - 2 + 0.5) * 8 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
+        }
+      }
+      if (ov.route) {
+        // one lap of each slot's script from its start, 8 pixels a direction byte (path_step), in
+        // sprite coordinates: x 24 is column 0, y 66 is the map's top row; the line runs through the
+        // sprite's middle. Off the moves move_sprite allows (x 8-$14F, y $32-$E3) the lap stops.
+        const rec = G.ram[0x7290 + 2 * cur] | G.ram[0x7291 + 2 * cur] << 8;
+        for (let slot = 0; slot < 5; slot++) {
+          let ex = G.ram[rec + 0x45 + slot * 5] | (G.ram[rec + 0x47 + slot * 5] ? 0x100 : 0), ey = G.ram[rec + 0x46 + slot * 5];
+          const base = G.ram[rec + 0x3B + slot] | G.ram[rec + 0x40 + slot] << 8, pts = [[ex, ey]];
+          for (let i = 0; i < 64; i++) {
+            const d = G.ram[base + i]; if (d === 0xFF) break; if (d > 3) continue;   // a stray byte moves nothing
+            const [dx, dy] = [[0, -1], [0, 1], [-1, 0], [1, 0]][d];
+            for (let k = 0; k < 8; k++) {
+              if ((dy < 0 && ey <= 0x32) || (dy > 0 && ey >= 0xE3) || (dx < 0 && ex <= 8) || (dx > 0 && ex >= 0x14F)) break;
+              ex += dx; ey += dy;
+            }
+            pts.push([ex, ey]);
+          }
+          const P = ([px, py]) => [(px - 24 + 12) * s, (py - 66 + 10) * s];
+          for (const [w, c] of [[5, '#000'], [2, '#fff']]) {
+            ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath();
+            pts.forEach((p, i) => { const [qx, qy] = P(p); i ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy); });
+            ctx.stroke();
+          }
+          const [qx, qy] = P(pts[0]);
+          ctx.font = 'bold 14px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff';
+          const lx = Math.max(4, Math.min(W - 14, qx + 6)), ly = Math.max(14, Math.min(H - 4, qy - 6));
+          ctx.strokeText(String(slot), lx, ly); ctx.fillText(String(slot), lx, ly);
         }
       }
       const need5 = G.ram[R + 0x72];
@@ -296,7 +328,7 @@ button.b{font-size:13px;padding:6px 11px}
       $('#pt-kv').innerHTML = `script <b>${hex(base)}</b>: ${bytes.map((b, i) => (i === pos % bytes.length ? '<b>' : '') +
         (b === 0xFF ? 'END' : b <= 3 ? DIRS[b][0].toUpperCase() : hex(b, 2)) + (i === pos % bytes.length ? '</b>' : '')).join(' ')}` +
         `<br>spawn (<b>$${x.toString(16)}</b>, <b>$${y.toString(16)}</b>) &middot; next direction: <b>${dName}</b>` +
-        (offRange ? ' &middot; Y is outside move_sprite\'s $32-$E3, so whether this slot is ever placed on this screen was not checked live' : '');
+        (offRange ? ' &middot; it starts in the border, outside the visible Y $32-$E3, and walks into view along its route (seen on the game\'s own code)' : '');
     }
     function step() {
       const { bytes } = scriptFor(screen, slot);

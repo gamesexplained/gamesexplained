@@ -89,8 +89,10 @@ and data, Bugs):
   below.
 - **No ending.** After the last level the game loads the forest again,
   score kept.
-- **The enemies speed up.** When every slot's lives are spent, the LEVEL
-  counter goes up and `speed_up` `$5681` halves their delays.
+- **The enemies speed up, in code only.** When every slot's lives are
+  spent, the LEVEL counter goes up and `speed_up` `$5681` halves their
+  delays; slot 1's lives always come back at an edge, so play never gets
+  there (`facts.md`, "The LEVEL counter never goes up").
 - **The border is the player indicator on every screen**, not only on the
   way back, and flickers while poison drains the bar.
 - **Enemies that could be killed.** Hit and kill code with a points
