@@ -8,11 +8,9 @@ Open:
 
 - Twelve short runs, 26 bytes in all, are missing from the listing (gap records at `$5140`, `$5240`, `$5340`, `$54CE`, `$6328`, `$6430`, `$6530`, `$6630`, `$6928`, `$6C28`, `$6D68`, `$6DE8`). A build of the listing from the contributor's snapshot would fill them; on the First Star disks they are all 0 except the five at `$54CE`, which are `$FF`.
 - Header bytes 0, 22 and 23 have no reader.
-- The black band of sprites under the status line in play: what it hides was not checked.
-- Verify live the items marked "traced": the creatures' handlers, the magic wall bugs, the amoeba, RESTORE, two-player play.
+- Verify live, on a running game: RESTORE and two-player play. The creatures' handlers, the magic wall's stopped pass and the amoeba's rules were run on the kit's 6502 over the listing's bytes (`facts.md`, "Checks behind the pages"), not seen on a C64. The sprite band's job under the status line is traced from the code.
 
 Ideas:
 
 - A Play tab: the cave rules are a small set of handlers, and the Maps tab already builds every cave.
 - Compare with the Atari original's cave data, which the sources say the C64 game converts, and with the First Star disks, which are a different build of the same game.
-- The sound effects the Music tab leaves out: the amoeba's hum, the walk and dig notes, the magic wall's notes and the time-bonus blips.
