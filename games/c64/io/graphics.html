@@ -64,7 +64,7 @@ sup.fn + sup.fn::before{content:","}
 .io-note{font-size:14px;color:var(--ink-mute)}
 .io-sheet{display:flex;flex-wrap:wrap;gap:6px}
 .io-sheet figure{margin:0;background:#000;border-radius:4px;padding:3px;text-align:center}
-.io-sheet figcaption{font:500 11px/1.3 var(--fm);color:#fff}
+.io-sheet figcaption{font:500 11px/1.3 var(--fm);color:#fff;max-width:72px}
 .io-sheet canvas{image-rendering:pixelated;display:block;width:72px;height:63px}
 </style>
 <!-- tabs -->
@@ -78,24 +78,24 @@ sup.fn + sup.fn::before{content:","}
 <section id="memory">
   <p class="fig">01 · Where the pictures live</p>
   <h2 class="t">One bank, swapped per level</h2>
-  <p>The video chip looks at the top 16 KB of memory, <code>$C000</code> to <code>$FFFF</code>, for the playfield: two screens at <code>$C000</code> and <code>$C400</code>, shown in turn while the other is drawn; the flipped character set for the ceiling at <code>$C800</code>; the level's own 4 KB at <code>$D000</code>, in the RAM under the I/O chips; and 128 sprite shapes at <code>$E000</code> to <code>$FFFF</code>, shared by every level.</p>
+  <p>The video chip looks at the top 16 KB of memory, <code>$C000</code> to <code>$FFFF</code>, for the playfield: two screens at <code>$C000</code> and <code>$C400</code>, shown in turn while the other is drawn; the mirrored character set for the ceiling at <code>$C800</code>; the level's own 4 KB at <code>$D000</code>, in the RAM under the I/O chips; and 128 sprite shapes at <code>$E000</code> to <code>$FFFF</code>, shared by every level.</p>
   <p>The level's 4 KB holds two character sets. The first, at <code>$D000</code>, draws the tunnel; the second, at <code>$D800</code>, draws the guardian, and the video chip switches to it when the map turns the mirroring off. Sprite pointers <code>$58</code> to <code>$7F</code> address the same bytes, so a level's own sprites live in characters its sets do not use. Levels 2, 3 and 4 keep their 4 KB at <code>$0A00</code>, <code>$1A00</code> and <code>$2A00</code>, and <a href="source.html#A164" title="$A164"><code>swap_pages</code></a> trades it, byte for byte, with what is at <code>$D000</code> when a level starts, so swapping twice puts everything back. Nothing is loaded from the disk once the game is running.</p>
 </section>
 
 <section id="shared">
   <p class="fig">02 · Shared sprites</p>
   <h2 class="t">Sprites <code>$80</code> to <code>$FF</code></h2>
-  <p>These 128 shapes serve every level: the title's logo (<code>$80</code> to <code>$90</code>), enemies and their shots, the explosion, the pods, the satellites' spin (<code>$F0</code> to <code>$F7</code>) and your ship's pictures (<code>$F8</code> to <code>$FE</code>), which tilt it as it falls from the carrier and as it climbs or dives. Each is 24 by 21 pixels in multicolour mode, so its pixels are twice as wide as they are tall.</p>
+  <p>These 128 shapes serve every level: the title's logo (<code>$80</code> to <code>$90</code>), enemies and their shots, the explosion, the <a href="gameplay.html#pods">pods</a>, the <a href="gameplay.html#satellites">satellites</a>' spin (<code>$F0</code> to <code>$F7</code>) and your ship's pictures (<code>$F8</code> to <code>$FE</code>), which tilt it as it falls from the <a href="gameplay.html#carrier">carrier</a> and as it climbs or dives. Each is 24 by 21 pixels in multicolour mode, so its pixels are twice as wide as they are tall.</p>
   <div class="plate"><div class="io-sheet" id="sheet-shared"></div></div>
-  <p class="cap">Drawn with the sprites' two shared colours as they are in play, dark grey and white, and light grey for each sprite's own colour, which every object sets for itself. Each label is the shape's pointer number.</p>
+  <p class="cap">Drawn with the sprites' two shared colours as they are in play, dark grey and white, and light grey for each sprite's own colour, which every object sets for itself. Each label is the shape's pointer number and what the game draws with it; a number alone is a shape no routine traced here sets.</p>
 </section>
 
 <section id="levels">
   <p class="fig">03 · Each level's own</p>
   <h2 class="t">Sprites in the character memory</h2>
-  <p>Each level uses a few pointers below <code>$80</code>, read from its own 4 KB: the carrier's six parts on level 1 (<code>$58</code> to <code>$5D</code>), the guardians' moving parts, and the skull's spit. A pointer means a different picture on each level, so the same number is drawn here four times.</p>
+  <p>Each level uses a few pointers below <code>$80</code>, read from its own 4 KB: the <a href="gameplay.html#carrier">carrier</a>'s six parts on level 1 (<code>$58</code> to <code>$5D</code>), the <a href="gameplay.html#guardians">guardians</a>' moving parts, and the skull's spit. A pointer means a different picture on each level, so the same number is drawn here four times.</p>
   <div class="plate" id="sheet-levels"></div>
-  <p class="cap">Pointers <code>$58</code> to <code>$5F</code> and <code>$7B</code> to <code>$7D</code> for each level, in the same colours as above. The others in <code>$60</code> to <code>$7F</code> are the guardian's characters.</p>
+  <p class="cap">Pointers <code>$58</code> to <code>$5F</code> and <code>$7B</code> to <code>$7D</code> for each level, in the same colours as above. The others in <code>$60</code> to <code>$7F</code> are the guardian's characters. No sprite uses <code>$5E</code> or <code>$5F</code>: their bytes are the tunnel set's characters <code>$F0</code> to <code>$FF</code>, among them the star and the shots, which is why they look like stripes.</p>
 </section>
 
 <section id="bullets">
@@ -117,6 +117,8 @@ sup.fn + sup.fn::before{content:","}
 // the video chip's bank 3: $C000 + 64p. For levels 2-4 a pointer below $80 reads the level's own
 // 4 KB, which swap_pages puts at $D000 in play: $0A00, $1A00 or $2A00 + 64p - $1000. Multicolour:
 // pixel pairs 00 clear, 01 $D025, 10 the sprite's own colour, 11 $D026.
+// What uses each shared shape, from the routines that set the pointers.
+const IO_NAMES = {0x80: 'IO logo', 0x81: 'IO logo', 0x82: 'IO logo', 0x83: 'IO logo', 0x84: 'IO logo', 0x85: 'IO logo', 0x86: 'IO logo', 0x87: 'IO logo', 0x88: 'IO logo', 0x89: 'IO logo', 0x8A: 'IO logo', 0x8B: 'IO logo', 0x8C: 'KINETIC DESIGN', 0x8D: 'KINETIC DESIGN', 0x8E: 'KINETIC DESIGN', 0x8F: 'KINETIC DESIGN', 0x90: 'KINETIC DESIGN', 0x9B: 'trio craft', 0x9C: 'trio craft', 0x9D: 'trio craft', 0x9E: 'trio craft', 0x9F: 'trio craft', 0xA0: 'trio craft', 0xA1: 'trio craft', 0xA2: 'trio craft', 0xA3: 'trio craft', 0xA4: 'trio craft', 0xA5: 'trio craft', 0xA6: 'trio craft', 0xA7: 'flare bomb', 0xA8: 'flare', 0xA9: 'flare', 0xAA: 'flare', 0xAB: 'flare launcher', 0xAC: 'flare launcher', 0xAD: 'flare launcher', 0xAE: 'hatchling', 0xAF: 'hatchling', 0xB0: 'mortar', 0xB1: 'mortar', 0xB2: 'mortar', 0xB3: 'skull’s falling shot', 0xB4: 'skull’s falling shot', 0xB5: 'skull’s falling shot', 0xB6: 'skull’s falling shot', 0xB7: 'skull’s falling shot', 0xB8: 'skull’s falling shot', 0xB9: 'enemy shot', 0xBA: 'gun turret', 0xBB: 'gun turret', 0xBC: 'gun turret', 0xBD: 'gun turret', 0xBE: 'gun turret', 0xBF: 'gun turret', 0xC0: 'gun turret', 0xC1: 'gun turret', 0xC2: 'gun turret', 0xC3: 'gun turret', 0xC4: 'hatchling', 0xC5: 'egg cluster', 0xC6: 'egg cluster', 0xC7: 'egg cluster', 0xC8: 'swooper', 0xC9: 'swooper', 0xCA: 'swooper', 0xCB: 'swooper', 0xCC: 'flyer', 0xCD: 'flyer', 0xCE: 'flyer', 0xCF: 'flyer', 0xD0: 'flyer', 0xD1: 'flyer', 0xD2: 'caterpillar', 0xD3: 'caterpillar head', 0xD4: 'enemy shot', 0xD6: 'swinger', 0xD7: 'swinger', 0xD8: 'swinger', 0xD9: 'missile', 0xDA: 'gate turret', 0xDB: 'gate turret', 0xDC: 'gate', 0xDD: 'gate', 0xDE: 'gate beam', 0xDF: 'walker', 0xE0: 'walker', 0xE1: 'walker', 0xE2: 'walker', 0xE3: 'explosion', 0xE4: 'explosion', 0xE5: 'explosion', 0xE6: 'explosion', 0xE7: 'explosion', 0xE8: 'explosion', 0xE9: 'explosion', 0xEA: 'rising mine', 0xED: 'power-up', 0xEE: 'bonus', 0xEF: 'smart bomb', 0xF0: 'satellite', 0xF1: 'satellite', 0xF2: 'satellite', 0xF3: 'satellite', 0xF4: 'satellite', 0xF5: 'satellite', 0xF6: 'satellite', 0xF7: 'satellite', 0xF8: 'your ship', 0xF9: 'your ship', 0xFA: 'your ship', 0xFB: 'your ship', 0xFC: 'your ship', 0xFD: 'your ship', 0xFE: 'your ship'};
 const IO_LEVEL_BASE = [0xD000, 0x0A00, 0x1A00, 0x2A00];
 function ioSpriteBytes(ram, p, level) {
   const at = p >= 0x80 || level === 0 ? 0xC000 + p * 64 : IO_LEVEL_BASE[level] + p * 64 - 0x1000;
@@ -142,7 +144,7 @@ function ioSpriteBytes(ram, p, level) {
   }
   C64.load('listing.json').then(L => {
     const ram = L.ram, hex = n => '$' + n.toString(16).toUpperCase().padStart(2, '0');
-    for (let p = 0x80; p < 0x100; p++) $('sheet-shared').appendChild(fig(ioSpriteBytes(ram, p, 0), hex(p)));
+    for (let p = 0x80; p < 0x100; p++) $('sheet-shared').appendChild(fig(ioSpriteBytes(ram, p, 0), IO_NAMES[p] ? hex(p) + ' ' + IO_NAMES[p] : hex(p)));
     for (let lv = 0; lv < 4; lv++) {
       const h = document.createElement('h3'); h.textContent = `Level ${lv + 1}`; h.style.margin = lv ? '18px 0 8px' : '0 0 8px';
       const s = document.createElement('div'); s.className = 'io-sheet';

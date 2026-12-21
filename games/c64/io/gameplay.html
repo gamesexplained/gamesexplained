@@ -64,7 +64,7 @@ sup.fn + sup.fn::before{content:","}
 .io-note{font-size:14px;color:var(--ink-mute)}
 .io-sheet{display:flex;flex-wrap:wrap;gap:6px}
 .io-sheet figure{margin:0;background:#000;border-radius:4px;padding:3px;text-align:center}
-.io-sheet figcaption{font:500 11px/1.3 var(--fm);color:#fff}
+.io-sheet figcaption{font:500 11px/1.3 var(--fm);color:#fff;max-width:72px}
 .io-sheet canvas{image-rendering:pixelated;display:block;width:72px;height:63px}
 </style>
 <!-- tabs -->
@@ -78,13 +78,13 @@ sup.fn + sup.fn::before{content:","}
 <section id="title">
   <p class="fig">01 · The title</p>
   <h2 class="t">A demonstration with no enemies</h2>
-  <p>The title screen puts the IO logo and the KINETIC DESIGN line up in sprites and plays <a href="music.html">tune 1</a> while a level scrolls past behind them (<a href="source.html#6098" title="$6098"><code>attract_loop</code></a>). Each pass shows the next level in the order 3, 1, 2, 3 and so on, and the scenery is all there is: the routine that starts enemy waves acts only in play (<a href="source.html#700A" title="$700A"><code>map_event</code></a>), so the demonstration flies an empty tunnel. Push the joystick left for one player or right for two, and press fire to start.</p>
+  <p>The title screen puts the IO logo and the KINETIC DESIGN line up in sprites and plays <a href="music.html">the title tune</a> while a level scrolls past behind them (<a href="source.html#6098" title="$6098"><code>attract_loop</code></a>). Each pass shows the next level in the order 3, 1, 2, 3 and so on, and the scenery is all there is: the routine that starts enemy waves acts only in play (<a href="source.html#700A" title="$700A"><code>map_event</code></a>), so the demonstration flies an empty tunnel. Push the joystick left for one player or right for two, and press fire to start.</p>
 </section>
 
 <section id="carrier">
   <p class="fig">02 · The launch</p>
   <h2 class="t">Dropped by the carrier</h2>
-  <p>A game starts with a carrier ship, six sprites wide, swooping in from the top of the screen with your ship under it (<a href="source.html#6249" title="$6249"><code>ship_launch</code></a>). On frame 101 of its 134 the carrier lets go, the ship tilts and falls away (<a href="source.html#63B2" title="$63B2"><code>carrier_drop</code></a>), and the carrier climbs back out of sight. Only the first level's start gets the carrier. After a lost ship, and on each later level, the ship flies in alone from the left edge (<a href="source.html#6320" title="$6320"><code>ship_fly_in</code></a>).</p>
+  <p>A game starts with a carrier ship, six sprites wide, crossing the top of the screen from left to right with your ship under it, dipping down and climbing back as it goes (<a href="source.html#6249" title="$6249"><code>ship_launch</code></a>). On frame 101 of its 134 the carrier lets go, the ship tilts and falls away (<a href="source.html#63B2" title="$63B2"><code>carrier_drop</code></a>), and the carrier climbs back out of sight. Only the first level's start gets the carrier. After a lost ship, and on each later level, the ship flies in alone from the left edge (<a href="source.html#6320" title="$6320"><code>ship_fly_in</code></a>).</p>
   <figure class="overview-shot"><img src="reference/carrier-launch.png" width="384" height="272" alt="The carrier, a long grey ship made of six sprites, at the top of the screen; the player's blue ship falling away beneath it; the level 1 floor at the bottom"><figcaption>The carrier at the start of level 1, the ship just released below it.</figcaption></figure>
 </section>
 
@@ -92,7 +92,7 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">03 · The tunnel</p>
   <h2 class="t">One floor, drawn twice</h2>
   <p>Each level is a map 160 columns long. A column holds four tiles stacked from the top of the screen to the bottom, each tile five characters by five, so the playfield is 20 rows high (<a href="levels.html">Maps</a>). The screen scrolls a pixel a frame, and every eighth frame a new column of characters is drawn at the right edge of a hidden screen, which is then shown (<a href="source.html#6AAA" title="$6AAA"><code>scroll_map</code></a>).</p>
-  <p>The ceiling is the floor upside down. The top two tiles of each column are drawn with their rows in reverse order, and an interrupt part way down the screen switches the video chip to a second copy of the character set in which every character is flipped (<a href="source.html#A242" title="$A242"><code>flip_charset</code></a>). The maps store the ceiling's tiles the right way up, and many of the same tiles serve both. At the guardian the map turns the flipping off (event <code>$FF</code>), and the whole screen switches to the level's second character set, which holds the guardian.</p>
+  <p>The ceiling is the floor mirrored. The top two tiles of each column are drawn with their rows in reverse order, and an interrupt part way down the screen switches the video chip to a second copy of the character set in which every character is mirrored top to bottom (<a href="source.html#A242" title="$A242"><code>flip_charset</code></a>). The maps store the ceiling's tiles the right way up, and many of the same tiles serve both. At the guardian the map turns the mirroring off (event <code>$FF</code>), and the whole screen switches to the level's second character set, which holds the guardian.</p>
 </section>
 
 <section id="weapons">
@@ -113,7 +113,7 @@ sup.fn + sup.fn::before{content:","}
   <h2 class="t">Smart bomb or power-up</h2>
   <p>Pods arrive with the scenery at fixed places in every level (<a href="source.html#72BE" title="$72BE"><code>wave_pod</code></a>). A pod starts as a smart bomb, and every four hits switch it between smart bomb and power-up, with its own picture for each (<a href="source.html#7CE5" title="$7CE5"><code>pod</code></a>). Fly into it to collect it.</p>
   <ul>
-    <li><b>Smart bomb.</b> The screen flashes black, red, orange, yellow and white (<a href="source.html#7002" title="$7002"><code>flash_colours</code></a>), and for 20 frames every enemy's hit test reports a hit (<a href="discoveries.html#smart-bomb">Discoveries</a>), so whatever can be shot takes a hit on every one of those frames, and the enemies' shots explode.</li>
+    <li><b>Smart bomb.</b> The screen flashes black, red, orange, yellow and white (<a href="source.html#7002" title="$7002"><code>flash_colours</code></a>), and for 20 frames every enemy's hit test reports a hit (<a href="discoveries.html#smart-bomb">Discoveries</a>), so whatever can be shot takes a hit on every one of those frames, and the enemies' shots explode. The skull guardian's death sets off the same flash (<a href="#guardians">level 2</a>).</li>
     <li><b>Power-up.</b> The first two raise the weapon, the next two add a satellite each, and after that each scores a 2,000 bonus.</li>
   </ul>
   <p>All of it is lost with the ship: you come back with the basic weapon and no satellites.</p>
@@ -123,38 +123,38 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">06 · Enemies</p>
   <h2 class="t">Who flies at you</h2>
   <p>A map column can carry an event, and an event starts a wave: a routine that places one or more objects in the 21 free sprite slots (<a href="source.html#703B" title="$703B"><code>wave_table</code></a>). Each object then runs the routine for its type every frame (<a href="source.html#7A52" title="$7A52"><code>behaviours</code></a>). A kill scores 330, and some enemies end with a bonus instead.</p>
-  <table class="io-table"><thead><tr><th>Enemy</th><th>Levels</th><th>Hits</th><th>What it does</th></tr></thead><tbody>
-    <tr><td><a href="source.html#7AAB" title="$7AAB">Braking flyer</a></td><td>1</td><td>1</td><td>Flies in from the right, slows to a stop and then bobs in place.</td></tr>
-    <tr><td><a href="source.html#7D7C" title="$7D7C">Gun turret</a></td><td>1</td><td>1</td><td>Fixed to the floor or ceiling, turns its gun towards you and fires an aimed shot every 75 frames.</td></tr>
-    <tr><td><a href="source.html#7E2B" title="$7E2B">Swooper</a></td><td>1, 2, 4</td><td>1</td><td>Flies left in an up-and-down wave, sometimes firing in one of eight directions.</td></tr>
-    <tr><td><a href="source.html#83D0" title="$83D0">Swinger</a></td><td>all</td><td>1</td><td>Starts at a corner of the screen and crosses it diagonally, firing at a fixed point on its own side rather than at you.</td></tr>
-    <tr><td><a href="source.html#84D8" title="$84D8">Rising mine</a></td><td>1</td><td>1</td><td>Waits on the floor until you pass over it, then shoots straight up.</td></tr>
-    <tr><td><a href="source.html#8293" title="$8293">Walker</a></td><td>1</td><td>1</td><td>Runs along the floor or the ceiling, turns at walls and fires into the tunnel.</td></tr>
-    <tr><td><a href="#caterpillar">Caterpillar</a></td><td>all</td><td>2-6</td><td>Fifteen segments on a fixed path; only one of them can be hurt.</td></tr>
-    <tr><td><a href="source.html#8544" title="$8544">Gate</a></td><td>1, 3</td><td>20</td><td>Two emitters with a beam between them that is on for 10 frames in every 50. Shooting either emitter breaks the whole gate. Level 3's gate has a turret in the beam that tracks your height and fires missiles.</td></tr>
-    <tr><td><a href="source.html#869A" title="$869A">Fireball launcher</a></td><td>2</td><td>-</td><td>Invisible: throws a fireball every 49 frames.</td></tr>
-    <tr><td><a href="source.html#89DF" title="$89DF">Egg pod</a></td><td>2</td><td>8</td><td>Sixteen pods appear one by one; each hatches into a flapping creature when shot out, for a 1,000 bonus.</td></tr>
-    <tr><td><a href="source.html#8E7D" title="$8E7D">Flock craft</a></td><td>2, 3, 4</td><td>1</td><td>Five or six at a time along an arc, firing now and then, more often on levels 3 and 4.</td></tr>
-    <tr><td><a href="source.html#8865" title="$8865">Mortar</a></td><td>2</td><td>7</td><td>Lobs shells towards your side of the screen.</td></tr>
-    <tr><td><a href="source.html#8EF2" title="$8EF2">Flare launcher</a></td><td>3</td><td>3</td><td>Fires flares up and to the left that burst at the ceiling and drop a bomb.</td></tr>
-    <tr><td><a href="source.html#9812" title="$9812">Trio craft</a></td><td>3, 4</td><td>1</td><td>Three at a time; each climbs, dives or loops back to the right.</td></tr>
-    <tr><td><a href="source.html#992D" title="$992D">Spring dart</a></td><td>4</td><td>1</td><td>Lies on the floor or the ceiling and springs across the tunnel when you come within its cone.</td></tr>
+  <table class="io-table"><thead><tr><th>Look</th><th>Enemy</th><th>Levels</th><th>Hits</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><span class="io-spr" data-p="CC" data-l="0" role="img" aria-label="The braking flyer, sprite $CC"></span></td><td><a href="source.html#7AAB" title="$7AAB">Braking flyer</a></td><td>1</td><td>1</td><td>Flies in from the right, slows to a stop and then bobs in place.</td></tr>
+    <tr><td><span class="io-spr" data-p="BC" data-l="0" role="img" aria-label="The gun turret, sprite $BC"></span></td><td><a href="source.html#7D7C" title="$7D7C">Gun turret</a></td><td>1</td><td>1</td><td>Fixed to the floor or ceiling, turns its gun towards you and fires an aimed shot every 75 frames.</td></tr>
+    <tr><td><span class="io-spr" data-p="C8" data-l="0" role="img" aria-label="The swooper, sprite $C8"></span></td><td><a href="source.html#7E2B" title="$7E2B">Swooper</a></td><td>1, 2, 4</td><td>1</td><td>Flies left in an up-and-down wave, sometimes firing in one of eight directions.</td></tr>
+    <tr><td><span class="io-spr" data-p="D6" data-l="0" role="img" aria-label="The swinger, sprite $D6"></span></td><td><a href="source.html#83D0" title="$83D0">Swinger</a></td><td>all</td><td>1</td><td>Starts at a corner of the screen and crosses it diagonally, firing at a fixed point on its own side rather than at you.</td></tr>
+    <tr><td><span class="io-spr" data-p="EA" data-l="0" role="img" aria-label="The rising mine, sprite $EA"></span></td><td><a href="source.html#84D8" title="$84D8">Rising mine</a></td><td>1</td><td>1</td><td>Waits on the floor until you pass over it, then shoots straight up.</td></tr>
+    <tr><td><span class="io-spr" data-p="E1" data-l="0" role="img" aria-label="The walker, sprite $E1"></span></td><td><a href="source.html#8293" title="$8293">Walker</a></td><td>1</td><td>1</td><td>Runs along the floor or the ceiling, turns at walls and fires into the tunnel.</td></tr>
+    <tr><td><span class="io-spr" data-p="D3" data-l="0" role="img" aria-label="The caterpillar, sprite $D3"></span></td><td><a href="#caterpillar">Caterpillar</a></td><td>all</td><td>2-6</td><td>Fifteen segments on a fixed path; only the head can be hurt until it dies, then the rest come loose and can be shot.</td></tr>
+    <tr><td><span class="io-spr" data-p="DC" data-l="0" role="img" aria-label="The gate, sprite $DC"></span></td><td><a href="source.html#8544" title="$8544">Gate</a></td><td>1, 3</td><td>20</td><td>Two emitters with a beam between them that is on for 10 frames in every 50. Shooting either emitter breaks the whole gate. Level 3's gate has a turret in the beam that tracks your height and fires missiles.</td></tr>
+    <tr><td><span class="io-spr" data-p="58" data-l="1" role="img" aria-label="The fireball it throws, sprite $58"></span></td><td><a href="source.html#869A" title="$869A">Fireball launcher</a></td><td>2</td><td>Cannot be shot</td><td>Invisible: throws a fireball every 49 frames. A smart bomb destroys it.</td></tr>
+    <tr><td><span class="io-spr" data-p="C7" data-l="0" role="img" aria-label="The egg cluster, sprite $C7"></span></td><td><a href="source.html#89DF" title="$89DF">Egg cluster</a></td><td>2</td><td>8</td><td>Sixteen eggs appear one by one, unrelated to the power-up pods; each hatches into a flapping creature when shot out, for a 1,000 bonus.</td></tr>
+    <tr><td><span class="io-spr" data-p="CC" data-l="0" role="img" aria-label="The flock craft, sprite $CC"></span></td><td><a href="source.html#8E7D" title="$8E7D">Flock craft</a></td><td>2, 3, 4</td><td>1</td><td>Five or six at a time along an arc, firing now and then, more often on levels 3 and 4.</td></tr>
+    <tr><td><span class="io-spr" data-p="B2" data-l="0" role="img" aria-label="The mortar, sprite $B2"></span></td><td><a href="source.html#8865" title="$8865">Mortar</a></td><td>2</td><td>7</td><td>Lobs shells towards your side of the screen.</td></tr>
+    <tr><td><span class="io-spr" data-p="AB" data-l="0" role="img" aria-label="The flare launcher, sprite $AB"></span></td><td><a href="source.html#8EF2" title="$8EF2">Flare launcher</a></td><td>3</td><td>3</td><td>Fires flares up and to the left that burst at the ceiling and drop a bomb.</td></tr>
+    <tr><td><span class="io-spr" data-p="A6" data-l="0" role="img" aria-label="The trio craft, sprite $A6"></span></td><td><a href="source.html#9812" title="$9812">Trio craft</a></td><td>3, 4</td><td>1</td><td>Three at a time; each climbs, dives or loops back to the right.</td></tr>
+    <tr><td><span class="io-spr" data-p="5D" data-l="3" role="img" aria-label="The spring dart, sprite $5D"></span></td><td><a href="source.html#992D" title="$992D">Spring dart</a></td><td>4</td><td>1</td><td>Lies on the floor or the ceiling and springs across the tunnel when you come within its cone.</td></tr>
   </tbody></table>
-  <p class="cap">The levels are those whose maps call the enemy's events. Hits are how many it takes.</p>
+  <p class="cap">Each enemy is drawn from its sprite in the game's memory (the fireball launcher is invisible, so its fireball is shown). The levels are those whose maps call the enemy's events. Hits are how many it takes.</p>
 
   <h3 id="caterpillar">The caterpillar</h3>
-  <p>Every level has a caterpillar of fifteen segments that follow one another along a path of moves stored for that level (<a href="source.html#70FA" title="$70FA"><code>wave_caterpillar</code></a>). Only the first segment can be hurt, taking 6 hits on level 1, 4 on level 2 and 2 on levels 3 and 4, for a 3,000 bonus. Then the other fourteen come loose and carry on along the path, each worth 1,000 for two hits (<a href="source.html#7C91" title="$7C91"><code>loose_segment</code></a>).</p>
+  <p>Every level has a caterpillar of fifteen segments that follow one another along a path of moves stored for that level (<a href="source.html#70FA" title="$70FA"><code>wave_caterpillar</code></a>). Level 1's caterpillar enters from the right and the others from the left, each in its own colour (<a href="source.html#71A2" title="$71A2"><code>caterpillar_x_hi</code></a>). Only the head can be hurt, taking 6 hits on level 1, 4 on level 2, and 2 on levels 3 and 4, for a 3,000 bonus. Then the other fourteen come loose and carry on along the path, each worth 1,000 for two hits (<a href="source.html#7C91" title="$7C91"><code>loose_segment</code></a>).</p>
 </section>
 
 <section id="guardians">
   <p class="fig">07 · Guardians</p>
   <h2 class="t">Four guardians</h2>
-  <p>A level scrolls for 152 columns. Over the last sixteen the music <a href="discoveries.html#fade">fades out</a>, and then the guardian slides in with the scenery. Each is drawn mostly in the level's second character set, with sprites for its moving parts, so a hit on its body is found as one of your shots on one of its screen cells. When it dies the level ends after a run of explosions.</p>
+  <p>A level scrolls for 152 columns. Over the last sixteen the music <a href="discoveries.html#fade">fades out</a>, and then the guardian slides in with the scenery. Each is drawn mostly in the level's second character set, with sprites for its moving parts, so the game finds a hit by looking for one of your shot characters on the guardian's own screen cells, as it does for every enemy (<a href="discoveries.html#bullets">Discoveries</a>). When it dies the level ends after a run of explosions.</p>
   <div class="io-two">
     <figure class="overview-shot"><img src="reference/guardian-level1.png" width="384" height="272" alt="Level 1's guardian: a large grey and cream mechanical ship with gun ports above, below and at its nose"><figcaption><b>Level 1.</b> Three gun parts, each with its own hits, fire shots and missiles; with the first two gone a shot comes every 20 frames from the middle. The body takes 20 hits, for 1,000 (<a href="source.html#8063" title="$8063"><code>guardian_1</code></a>).</figcaption></figure>
-    <figure class="overview-shot"><img src="reference/guardian-level2.png" width="384" height="272" alt="Level 2's guardian: a huge green skull with an open jaw and a long neck, over plants on the floor"><figcaption><b>Level 2.</b> The skull opens and shuts its jaw every 25 frames and spits from its mouth, and fires a missile every 76 frames. Twenty hits, for 3,000 (<a href="source.html#876A" title="$876A"><code>guardian_2</code></a>).</figcaption></figure>
-    <figure class="overview-shot"><img src="reference/guardian-level3.png" width="384" height="272" alt="Level 3's guardian: a red fleshy mass with a long arm reaching left and two eyes"><figcaption><b>Level 3.</b> Two eyes take turns to open. Every fifth hit on the open eye shuts it, and four of those kill it, for 2,000; a hit on the shut eye makes it spit back. Then the body takes 15 hits, for 5,000 (<a href="source.html#8B32" title="$8B32"><code>guardian_3_eye</code></a>).</figcaption></figure>
-    <figure class="overview-shot"><img src="reference/guardian-level4.png" width="384" height="272" alt="Level 4's guardian: a blue and white organic machine with a ring of sixteen pieces circling a core with an eye"><figcaption><b>Level 4.</b> Sixteen pieces circle the core and can be shot only on the near half of the ring, 7 hits and 1,000 each. The core names one piece at a time to fire. Its eye takes 10 hits, and the core 20, for 7,000 (<a href="source.html#8D99" title="$8D99"><code>guardian_4</code></a>).</figcaption></figure>
+    <figure class="overview-shot"><img src="reference/guardian-level2.png" width="384" height="272" alt="Level 2's guardian: a huge green skull with an open jaw and a long neck, over plants on the floor"><figcaption><b>Level 2.</b> The skull opens and shuts its jaw every 25 frames and spits from its mouth, and fires a missile every 76 frames. Twenty hits, for 3,000, and its death sets off a smart bomb's flash, which clears the screen of everything else (<a href="source.html#876A" title="$876A"><code>guardian_2</code></a>).</figcaption></figure>
+    <figure class="overview-shot"><img src="reference/guardian-level3.png" width="384" height="272" alt="Level 3's guardian: a red fleshy mass with a long arm reaching left and two eyes"><figcaption><b>Level 3.</b> Two eyes take turns to open. Every fifth hit on the open eye shuts that eye and opens the other, and an eye dies after four of these, so each eye takes twenty hits, for 2,000. A hit on the shut eye makes it spit a spark back. Meanwhile the guardian fires two missiles at a time, waiting 45 and 20 frames in turn (<a href="source.html#95D7" title="$95D7"><code>guardian_3_frame</code></a>). Then the body takes 15 hits, for 5,000 (<a href="source.html#8B32" title="$8B32"><code>guardian_3_eye</code></a>).</figcaption></figure>
+    <figure class="overview-shot"><img src="reference/guardian-level4.png" width="384" height="272" alt="Level 4's guardian: a blue and white organic machine with a ring of sixteen pieces circling a core with an eye"><figcaption><b>Level 4.</b> Sixteen pieces circle the core and can be shot only on the near half of the ring, 7 hits and 1,000 each. The core picks one ring piece at a time, which fires an aimed shot, and waits less between picks the fewer pieces are left: 80 frames with many, 20 with none (<a href="source.html#8E1E" title="$8E1E"><code>guardian_4_delays</code></a>). Its eye takes 10 hits, and once it is shot out the core fires its own aimed shot every 40 frames. The core takes 20 hits, for 7,000 (<a href="source.html#8D99" title="$8D99"><code>guardian_4</code></a>).</figcaption></figure>
   </div>
 </section>
 
@@ -162,7 +162,7 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">08 · Losing a ship</p>
   <h2 class="t">Four restart points</h2>
   <p>A lost ship sends you back to the last restart point you passed: each level has four, 38 columns apart (<a href="source.html#6245" title="$6245"><code>restart_points</code></a>). The screen is drawn again from that column and the ship flies in. Q gives up: it destroys the ship and takes your remaining ships away (<a href="controls.html">Controls</a>).</p>
-  <p>With two players, a lost ship passes the turn to the other player, if that player still has ships, and each player comes back at their own level and restart point (<a href="source.html#615B" title="$615B"><code>play_game</code></a>). Player 1's panel is blue and player 2's red, and so is each player's ship, light blue or light red, so the panel is not the only clue to whose turn it is: the PLAYER 1 and PLAYER 2 boxes keep separate scores.</p>
+  <p>With two players, a lost ship passes the turn to the other player, if that player still has ships, and each player comes back at their own level and restart point (<a href="source.html#615B" title="$615B"><code>play_game</code></a>). The game shows whose turn it is only by colour: the panel and the ship are blue for player 1 and red for player 2 (<a href="source.html#63D5" title="$63D5"><code>panel_colour_1</code></a>). Without the colours, the score box that changes, PLAYER 1 or PLAYER 2, is the only clue.</p>
 </section>
 
 <section id="score">
@@ -171,4 +171,27 @@ sup.fn + sup.fn::before{content:","}
   <p>Kills are counted in units of 330 points and bonuses in units of 1,000, added to the score once a frame (<a href="source.html#6F33" title="$6F33"><code>add_score</code></a>). You start with three ships. An extra one comes at 20,000 points and then every 50,000, up to ten extra ships in a game, and you can hold at most nine. The high score starts at 10,000 and is kept until the machine is switched off.</p>
 </section>
 </main>
+<script src="../../lib/c64.js"></script>
+<script>
+/* io-enemy-sprites: the same drawing as the Graphics tab's viewer */
+(function () {
+  if (typeof C64 === 'undefined') return;
+  const BASE = [0xD000, 0x0A00, 0x1A00, 0x2A00];
+  const cols = [null, '#505050', '#9f9f9f', '#ffffff'];
+  C64.load('listing.json').then(L => {
+    for (const el of document.querySelectorAll('.io-spr')) {
+      const p = parseInt(el.dataset.p, 16), lv = +el.dataset.l;
+      const at = p >= 0x80 || lv === 0 ? 0xC000 + p * 64 : BASE[lv] + p * 64 - 0x1000;
+      const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+      c.style.width = '48px'; c.style.height = '42px'; c.style.imageRendering = 'pixelated'; c.style.background = '#000';
+      const g = c.getContext('2d');
+      for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+        const v = L.ram[at + y * 3 + (x >> 2)] >> (6 - 2 * (x & 3)) & 3;
+        if (v) { g.fillStyle = cols[v]; g.fillRect(x * 2, y, 2, 1); }
+      }
+      el.appendChild(c);
+    }
+  });
+})();
+</script>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

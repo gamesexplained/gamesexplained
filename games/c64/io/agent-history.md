@@ -29,3 +29,11 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   15). All fixed with their neighbours.
 - `site/lib/memmap.js` was removed upstream (#1302) after The Last V8's
   about-layout, which this one was copied from; its block was removed.
+- Reader review (Opus 5.5, independent): 35 findings and 5 leads. Fixed
+  the About tab's coverage and stale slot, a colour-only passage, a wrong
+  smart-bomb rule, missing guardian rules (skull's smart bomb, level 3's
+  volleys, level 4's firing rate), the carrier's path, unlinked names and
+  test talk on the pages; enemies now drawn in the Gameplay table and
+  shared shapes named on Graphics. Left: map event marks, animation,
+  drawings of unused events and the shot glyph (TODO.md); three site-wide
+  points for a maintainer. Settlement in `work/reports/`.

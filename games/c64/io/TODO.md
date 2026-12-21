@@ -13,6 +13,16 @@ fixed).
 - Other C64 reviews C64-Wiki lists (64'er, ASM) were not read; read them
   and add any score that two sources give.
 
+- From the reader review: marks for each event on the Maps strips; the
+  shapes on Graphics animated by object; the six unused events drawn on
+  Discoveries; the shot and star characters drawn on Graphics.
+
+## For a maintainer
+
+- The music player's ball and piano-roll views tell voices apart by
+  colour; the floating Contents button covers text on phones; Source and
+  About word the sample's error rate differently (all site-wide).
+
 ## For Platinum
 
 - A Play tab: a port of the scroll, waves, guardians and bullets.
