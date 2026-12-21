@@ -2533,3 +2533,21 @@ the unrecorded model needed.
   How it works buttons that step onto them are now named "Step through
   the map", and the screen's line says walls keep Robin out); the flowers that may run short
   went to `TODO.md`, because nobody has played a long game to see it.
+
+## 21 December 2026: the run's model
+
+The session that made the run named no model, so `game.json` had
+`unknown` until the contributor answered a maintainer's question on the
+pull request (#1166, 21 December 2026): the run was made with DeepSeek
+v4.1 Flash hosted by Mistral, in the Mistral Vibe harness that the
+commits' co-author trailers name, as a test of how an open-weight model
+does with the kit. `game.json` now records it as
+`deepseek/deepseek-v4.1-flash`, the id `games/c64/chiller` already uses
+for the same model, with the host in `model`. The model is not proven,
+so nothing changes for the tier: the maintainer's check of 19 and 20
+December is what made the game Silver. In the same answer the contributor
+named what the model got wrong, and the entries above bear each one out:
+the King was still open in `features.md` at 100 % coverage until the
+maintainer's pass ran him, the run's pages drew every lit pixel of a map tile
+in one colour, and one of its kit asks (#1237) was closed because
+`kit/c64/INSTALL.md` already said it.
