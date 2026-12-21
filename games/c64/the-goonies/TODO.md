@@ -36,3 +36,15 @@ Gold: Euan's pass over every tab on 8 November 2026 (copy
   code would show what else changed.
 - A frame rebuilt from memory: the scene pictures come from disk and are
   not in the listing, so it would need the packed pictures as data.
+
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Kind 7 (Maps #map, Controls #joystick, Gameplay #jump): the pages call it a bar to hang from (up holds on, gravity stops, left or right jumps off); facts.md and the code at `$0E31` say only that it stops sideways movement at a ceiling. Trace it, record it in facts.md, and make the three pages match. Left as written because the Gold copy may rest on play.
+- Gameplay #jump: "eighteen instructions that start a death" is in no note; record the search in facts.md, then give "no fall kills a Goonie" its own paragraph or a Discoveries entry, with the jump arc drawn.
+- Gameplay #scenes: scene 5's two bones work in opposite ways (`s5_bones` `$E0B7`); name scene 3's vent that does not count and say an open vent's jet kills (`s3_vents` `$8E53`).
+- Source comment at `$0000` (`cpu_port_ddr`) gives the start-up check a purpose that facts.md calls unknown; correct the comment or settle the question.
+- Discoveries #small: say what each unused routine would have done, name the code that `$CF08`-`$CF78` copies, and show `unused_7F63` (166 bytes).
+- Controls #keys: draw the turned stick and a Goonie walking the way the game reads it.
+- Graphics #shapes: name each shape's owner in its caption (bird, Mama Fratelli...).
+- F5: record in facts.md that `handle_keys` has no case for it.
+- Music #effects: "plays on voice 3" with every voice free; say which voice `start_sound` tries first.

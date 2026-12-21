@@ -174,7 +174,8 @@ the scene starts (`load_scene_graphics`, `$6F7A`).
 
 The score is six decimal digits (`$12A7`, units at `$12AC`), shown as they
 are (`format_scores`, `$8572`). `add_score` (`$852C`) does nothing in the
-attract mode. Every award in the game:
+attract mode. It drops the carry out of the top digit (`$8538`-`$854E`), so the
+score wraps round to 0 after 999,999. Every award in the game:
 
 | Points | For | Where |
 |---|---|---|
