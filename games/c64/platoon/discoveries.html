@@ -57,7 +57,73 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section><p class="fig">04 · Leftover</p><h2 class="t">An ICON among the sprites</h2>
 <p>Sprite shape <code>$A7</code>, stored at <code>$69C0</code> in the first section, is a filled block with the word ICON cut into it: an editor's placeholder that shipped with the game.</p>
+<div class="plate"><canvas id="pl-d-icon" width="10" height="10" role="img" aria-label="Sprite shape $A7: a white block with the word ICON cut out of it"></canvas><p class="cap">The 63 bytes at <code>$69C0</code> in the first section's listing, drawn as a one-colour sprite, three times its size.</p></div>
+</section>
+
+<section id="unseen-attacks" data-part="load3"><p class="fig">05 · Leftover</p><h2 class="t">Five tunnel attacks that never happen</h2>
+<p>Each attack in the tunnels is a script that steps through numbered pictures, each one thirteen sprites placed by <a href="source-load3.html#show_attacker" title="$C301"><code>show_attacker</code></a> (<a href="graphics.html#figures">Graphics</a>). The tables hold 29 pictures, but the four scripts, the attack from the water, its death, the attack down a passage, and a death at a distance, only name 23 of them. Pictures 14 to 17 and 20 are complete, with positions, colours, frames, and hit boxes, but the four scripts skip them.</p>
+<div class="plate"><canvas id="pl-d-unseen" width="10" height="10" style="width:100%;height:auto" role="img" aria-label="The five unused tunnel pictures: a Viet Cong soldier standing to the left and to the right of the passage in two poses, and a small blue square"></canvas><p class="cap">Pictures 14, 15, 16, 17 and 20, drawn from the tables at <code>$C498</code>-<code>$C694</code> the way <code>show_attacker</code> sets the sprites. 14 to 17 are the soldier of pictures 10 and 11 moved to the left and right sides of the passage.</p></div>
+</section>
+
+<section id="last-box" data-part="load3"><p class="fig">06 · Bug</p><h2 class="t">The last box in a room is never searched</h2>
+<p>Each of the ten tunnel rooms has eight boxes to aim at and search (<a href="levels.html#tunnels">Maps</a>). The loop that tests them (<a href="source-load3.html#next_object_box" title="$0D57"><code>next_object_box</code></a>) stops when its count reaches the next room's start, less one: 15, 23, 31 and so on, where it should stop at 16, 24 and 32. Room 0 ends at 8 and comes out right; every other room loses its eighth box. In most rooms that box is empty, but rooms 4 and 6 have a stool there, and its message, LOOKS LIKE A STOOL TO ME, can only be read in rooms 1 and 7.</p>
+</section>
+
+<section id="choose-your-man" data-part="load1"><p class="fig">07 · Feature</p><h2 class="t">The function keys call up the platoon</h2>
+<p>The CHOOSE YOUR MAN panel opens when a man falls, but also whenever F1, F3, F5 or F7 is held during play (<a href="source-load1.html#check_soldier_keys" title="$080A"><code>check_soldier_keys</code></a>). Both go through the same routine (<a href="source-load1.html#man_down" title="$BFB8"><code>man_down</code></a>): it saves the man's wounds, grenades and magazines in his row of the table, marks his wounds in his slot, and lets the player pick any man who is still alive. That is how the manual's switch between platoon members works, and a function key held during play opens the panel with nobody lost.</p>
+</section>
+
+<section id="samples" data-part="load4"><p class="fig">08 · Sound</p><h2 class="t">A heartbeat that races and a scream that starts late</h2>
+<p>Two of the game's sounds are recordings, four bits a value, played through the sound chip's volume register by the NMI. In the last jungle the heartbeat (<a href="source-load4.html#heartbeat" title="$F000"><code>heartbeat</code></a>) is played faster for every wound: its timer is 240 cycles a value with no wounds, then 229, 218 and 208 (<code>$F04D</code>), so with three wounds it beats about 15 per cent faster and higher.</p>
+<p>The tunnels' scream of a death (<a href="source-load3.html#start_sample" title="$F09D"><code>start_sample</code></a>) always starts at <code>$F200</code>. The 160 bytes before it, <code>$F160</code> to <code>$F1FF</code>, are never played.</p>
+</section>
+
+<section id="pause" data-part="load1"><p class="fig">09 · Quirk</p><h2 class="t">P to pause, G to go</h2>
+<p>P stops the game and G starts it again (<a href="source-load1.html#check_p_and_g_keys" title="$1E55"><code>check_p_and_g_keys</code></a>). While the game is paused the main loop skips everything but the test for those two keys, and still copies the sprites, so the screen stands still with every figure in place.</p>
+</section>
+
+<section id="ntsc-keys"><p class="fig">10 · Version</p><h2 class="t">Keys that move the soldier, in the NTSC release only</h2>
+<p>The NTSC version 1.1 has a test that the PAL release does not: keys 0, 9, 8 and 7 move the soldier to fixed places in the jungle (<code>$0832</code> in that build). It was seen working in that build; in the PAL build, the one the Source tab lists, the same address holds the end of the function-key test.</p>
 </section>
 
 </main>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  const C = globalThis.C64, $ = (id) => document.getElementById(id);
+  if (!C) return;
+  const P = C.PAL;
+  Promise.all(['load1', 'load3'].map((p) => C.load('parts/' + p + '/listing.json'))).then(([A, T]) => {
+    const ic = C.canvas($('pl-d-icon'), 24 * 3 + 8, 21 * 3 + 8);
+    ic.fillStyle = P[6]; ic.fillRect(0, 0, 24 * 3 + 8, 21 * 3 + 8);
+    C.drawSprite(ic, A.ram.subarray(0x69C0, 0x69FF), 4, 4, 3, P[1]);
+    // the attack pictures as show_attacker ($C301) sets them: 13 sprites in three bands
+    const m = T.ram, w = (a) => m[a] | m[a + 1] << 8, S = 3, X0 = 16, Y0 = 30, W = 136, H = 84, ks = [14, 15, 16, 17, 20], cols = 3;
+    const g = C.canvas($('pl-d-unseen'), cols * (W * S + 8), 2 * (H * S + 26));
+    g.font = '20px IBM Plex Mono, monospace';
+    ks.forEach((k, n) => {
+      const ox = (n % cols) * (W * S + 8), oy = Math.floor(n / cols) * (H * S + 26) + 18;
+      g.fillStyle = '#55585f'; g.fillText('picture ' + k, ox, oy - 6);
+      g.fillStyle = P[0]; g.fillRect(ox, oy, W * S, H * S);
+      const pos = w(0xC61F + 2 * k), col = w(0xC659 + 2 * k), fr = w(0xC693 + 2 * k);
+      const mc = [m[0xC498 + 2 * k], m[0xC499 + 2 * k], 0xDC], xe = [m[0xC4D4 + 2 * k], m[0xC4D5 + 2 * k], m[0xC588 + 2 * k]];
+      const m0 = P[m[0xC5E5 + 2 * k] & 15], m1 = P[m[0xC5E6 + 2 * k] & 15], list = [];
+      for (let i = 0; i < 13; i++) {
+        const [band, s] = i < 7 ? [0, i + 1] : i < 10 ? [1, i - 5] : [2, i - 5];
+        if (m[pos + 2 * i + 1]) list.push([s, band, i]);
+      }
+      list.sort((a, b) => b[0] - a[0]);     // sprite 1 in front
+      g.save(); g.beginPath(); g.rect(ox, oy, W * S, H * S); g.clip();
+      for (const [s, band, i] of list) {
+        const x = ox + (m[pos + 2 * i] - 24 - X0) * S, y = oy + (m[pos + 2 * i + 1] - 50 - Y0) * S, f = m[fr + i];
+        const data = m.subarray(0x4000 + 64 * f, 0x4000 + 64 * f + 63), c = P[m[col + i] & 15], ex = (xe[band] >> s & 1) ? 2 : 1;
+        if (mc[band] >> s & 1) C.drawSpriteMC(g, data, x, y, S, c, m0, m1, ex, 1);
+        else C.drawSprite(g, data, x, y, S, c, ex, 1);
+      }
+      g.restore();
+    });
+  });
+})();
+</script>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
