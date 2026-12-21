@@ -172,8 +172,8 @@ coming back (`$7300`-`$7500`). A screen ends when its crosses are all
 taken: `crosses_left` `$7F00` counts `$5A15` down from the record's
 `+$72` (5 going out, 10 coming back, *live*), then `next_screen` `$7680`
 shows the next card and builds the next screen. After level byte `$12`
-it passes `$FE`, which ends the game in a win. There is no car: the last
-screen is the forest.
+it passes `$FE`, and `next_screen` starts the forest again with the score
+kept: there is no win screen. No car is drawn; only the title card names it.
 
 **The way back reuses the screens as they were left.** Going out,
 `next_screen` copies the finished screen (rows 1-24) into a store before

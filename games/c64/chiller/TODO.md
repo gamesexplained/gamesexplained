@@ -101,3 +101,19 @@ Next: Review Painted scenery against the original collision surfaces before exte
 
 - A new section awaits the steward's pass: the cassette's loading picture, with the
   loader's border stripes, on the Graphics tab (section 03).
+
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Maps #map enemy routes: the default caption (forest, slot 0) says placement "was not checked live"; settle it (clamp at `$C930`) and draw routes over the screen's map.
+- Play: Space is "fire" in #game and "jumps" in #differences; check the key map (Space maps to joystick fire) and give one answer on Play and Controls.
+- Gameplay #energy: define a pass (about 15 a frame, so roughly 750 a second, fewer with more enemies) and give times beside counts; say what one jump costs.
+- Discoveries #odd speed-up: state what follows from the lives rule as fact, keep the doubt in #unsure; record the edge refund and `$CF76` counts in facts.md.
+- Overview #release: say who objected and what happened, instead of pointing at the sources; Music points back to it.
+- Music #music: "both tunes are tuned for NTSC" rests on one measured tune; fill the empty Handler cell ($82, $91, $AC).
+- Discoveries #unused: rewrite the shot paragraph as four short steps, with the forced run animated.
+- Graphics #enemies: name each animation (ghost, zombies, bats...).
+- Unused content: draw the tile set at `$4E00`-`$50FD`, run the path at `$4A90`, lay out the colour map at `$4B00`.
+- Maps legend: the boy's cross swatch is yellow, the text says blue.
+- Controls #jump: "stand on a crumbling ledge too long" against facts.md "every 8th step on one"; check whether standing wears it.
+- Discoveries #completion: picture the three low crosses.
+- Missing from pages: the untimed main loop slowing with enemies; tile rules (side-only floors, `$62`-`$65` sinking); the cinema card's stray "N." at `$41B5`.
