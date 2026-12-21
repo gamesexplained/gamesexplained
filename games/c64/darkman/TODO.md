@@ -25,8 +25,6 @@ $5552, which sets the cheat flag when only bit 7 of $DC01 reads low.
 
 From the reader review of 21 December 2026 (left for a later pass):
 
-- Graphics tab (built 21 December 2026): Darkman and level 1's enemies animate from their tables; levels 2 to 6 show their shapes as stills. Animate levels 2 to 6's own figures from their frame tables, draw the loading picture from the disk's bytes (no `media.json` yet), and check level 5's multicolour flags per sprite.
-- Discoveries `cheat`: check which screen follows the space bar with the cheat on (the evidence table says play went back to the title loop at `$0EEF`; the prose says the level ends), then make the heading and prose agree (needs the emulator). The evidence table is now in `facts.md`.
-- How it works `mask-game`: draw the mask screen (five places, the target, the cursor).
-- How it works `objects`: follow one stretch of level 2 object by object, and show the behaviours with the enemies' own sprites.
-- Levels `maps`: draw each object with its own first sprite frame instead of letters and triangles.
+- Graphics tab: the enemies' attacks on levels 2, 4 and 6 (their three frames are set in code) are not animated, nor the hazards whose frames are set in code.
+
+- Levels `maps`: the Sprites switch draws only the objects whose first frame comes from a table; the types that set theirs in code (shots, flashes, the lobbed and falling objects, level 4's path followers and blasts) still show markers.

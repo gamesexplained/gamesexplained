@@ -186,7 +186,8 @@ Sample, seed 5813, after the audit: 60 of the 3,698 comments, drawn at random ac
 
 - Typed live, on the title pages: After each of the twelve keys the list index at `$1383` went 1, 2, 3 up to 11, and then back to 0 while `skip_flag` went from 0 to 1.
 - Space in play, flag clear: The key code `$20` was read and nothing happened.
-- Space in play, flag set: Play ended and the game went back to the title loop at `$0EEF`.
+- Space in play, flag set: Play ended. Run from the level 1 play snapshot on the kit's machine (`kit/c64/machine.js`) with `$0A11` set to 1 and the space bar held for five frames, the play loop left for `end_of_level`, the laboratory text was typed (`type_lab_text`), the mask game ran (`shift_cells_left`, `timer_draw`) until its timer ran out, `end_of_level` went on to the scanning report, and the resident code then waited at `$05C8` to load the next level. The same run without the space bar, or with the space bar and `$0A11` at 0, stayed in play.
+- The picture `reference/mask-game.png` (How it works, mask game) is frame 400 of that run, counted from the release of the space bar, drawn by `C64.renderFrame`. Fire was pressed for three frames in every forty during the first 200 frames, to pass the laboratory text. The run sets CIA 2's port A to video bank 3 first, as level 1's set-up does at `$0A84`, because the machine does not read the snapshot's CIAs.
 - Game over with the flag set: Traced in the loop at `$179E`; not tried with energy at zero.
 
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
@@ -209,6 +210,12 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - This drawing leaves out the dot, and puts it 24 pixels to the right of its own write to the border colour.
 - The other 101,981 match, including every pixel of the black strip and of the panel outside its energy bar.
 - Inside it the game changes `$D018` from the character set at `$C000` to the bitmap at `$E000`, and interrupt 4 adds bitmap mode near the start of line 206 and removes extended colour mode near its end, as the simulator counts the cycles, so that the first line of the panel is 207.
+
+### graphics.html
+
+- Levels 2, 4 and 6: in each level's play snapshot, every slot in state 7 (the legs) has the same X (`$79,X`) as the slot of the object before it and a screen height (`$A3,X`) 21 more: level 2 slots 1 and 2 (64 and 43), level 4 slots 0 and 1 (209 and 188) and slots 3 and 4 (129 and 108). The page draws the legs that way.
+- Level 5: `irq_top` sets all eight sprites multicolour every frame (`$D01C` = `$FF`, `$1EEF`) with `$D025` = 0 and `$D026` = 8 (`$1EDB`-`$1EE0`); `time_bar_sprites` clears the bits of sprites 0 to 2 only for the time bar, below line `$AA`. The chopper's three sprites stand at X, X + `$18` and X + `$10`, the third `$15` lines lower (`$14BD`-`$1503`), in colour 1 (`$1510`).
+- Level 5, checked on the kit's machine: from the level 5 play snapshot (a continue screen), fire, the briefing and fire again led to play, where the chopper, the rope and Darkman under it look as the page draws them.
 
 ### levels.html
 
