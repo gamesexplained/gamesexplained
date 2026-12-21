@@ -75,6 +75,9 @@ sup.fn + sup.fn::before{content:","}
 .overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
 
 .bj-spr{width:72px;height:63px;image-rendering:pixelated;background:#2e2c9b;border-radius:4px;vertical-align:middle;border:2px dashed var(--ink-mute)}
+.bj-panel{margin:16px 0}
+.bj-panel canvas{width:256px;height:96px;image-rendering:pixelated;background:#000;border-radius:4px;display:block}
+.bj-panel figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px}
 .bj-strip{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .bj-strip figure{margin:0;text-align:center;font-size:12px;color:var(--ink-mute)}
 .bj-tab{border-collapse:collapse;font-size:15px}
@@ -127,12 +130,15 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">04 · Unused</p>
   <h2 class="t">SIDE 2</h2>
   <p>The text of the panel on the right lies at <a href="source.html#14F8"><code>panel_score_text</code></a> onwards, in rows of eight characters. Between the SCORE row and the ROUND row are eight bytes that spell "SIDE 2" (<a href="source.html#1500"><code>unused_side_text</code></a>), which the routine drawing the panel never reads. The game has no second side to point to: the disk holds one game, in three files, on one side.</p>
+  <figure class="bj-panel"><canvas id="bjSide" role="img" aria-label="The panel's SCORE row, the unused SIDE 2 row and the ROUND row, drawn in the panel's letters"></canvas>
+    <figcaption>The three rows as they lie in memory, drawn in the panel's letters from round 1's character set, in the panel's white: SCORE (drawn), SIDE 2 (never drawn) and ROUND (drawn).</figcaption></figure>
 </section>
 
 <section id="unused-tune">
   <p class="fig">05 · Unused</p>
   <h2 class="t">A tune the game never plays</h2>
-  <p>Of the six tunes, the fourth, at <code>$8F25</code>, has its own order lists, patterns and a wrapper like the others', <a href="source.html#091D"><code>start_unused_tune</code></a>. The game never calls the wrapper. The <a href="music.html">Music</a> tab plays it.</p>
+  <p>Of the six tunes, the fourth, at <code>$8F25</code>, has its own order lists, patterns and a wrapper like the others', <a href="source.html#091D"><code>start_unused_tune</code></a>. The game never calls the wrapper. The player below runs it with the game's own music code, as the <a href="music.html">Music</a> tab does.</p>
+  <div class="plate"><div id="sidRoot"></div></div>
 </section>
 
 <section id="unused-sprites">
@@ -165,7 +171,64 @@ sup.fn + sup.fn::before{content:","}
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
 <script>
+function createDriver(M, C64Cpu) {
+  // Bomb Jack's own music code, run on the kit's 6502 (C64Cpu, which sid.js passes in) over the game's
+  // memory (M.ram, from the listing). init(n) calls tune n's starter (BOMBJACK_STARTS) and then
+  // keep_tune_pointers ($0E7B), as the game's wrappers at $08F1-$094A do, with the BASIC ROM out (port $35).
+  // play() runs play_music ($7448) twice, as game_irq_top (raster line $32) and game_irq_bottom (line $FC)
+  // do each frame; the second call's writes are timed 202 lines of 63 cycles after the first's.
+  // The music code reads no chip register. Every tune's order lists start again at their end, so a tune never ends.
+  const STARTS = [0x8400, 0x8C4F, 0x8D59, 0x8F25, 0x8FF5, 0x9119], SECOND = 202 * 63;
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], on = false, fresh = false, t0 = 0, off = 0;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
+    read: () => 0,
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - t0 + off); } },
+  } });
+  return {
+    init(n) { mem.set(M.ram); sid.fill(0); writes = []; times = []; t0 = cpu.cycles; off = 0;
+              cpu.call(STARTS[n], {}, { maxSteps: 1e6 }); cpu.call(0x0E7B, {}, { maxSteps: 1e6 }); on = true; fresh = true; },
+    stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
+    play() { if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
+             t0 = cpu.cycles; off = 0; cpu.call(0x7448, {}, { maxSteps: 1e6 });
+             t0 = cpu.cycles; off = SECOND; cpu.call(0x7448, {}, { maxSteps: 1e6 }); },
+    sid, get writes() { return writes; }, get times() { return times; }, playing: () => on,
+    voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
+    mem,
+  };
+}
+const BOMBJACK_TUNES = ['In-game: Magnetic Fields Part II', 'Power', 'Round clear', 'Never played', 'Game over: the Badinerie', 'Title'];
+// end of createDriver
+
+(function () {
+  // The unused tune alone: the Music tab's driver, with every button but the fourth hidden.
+  const root = document.getElementById('sidRoot');
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') {
+    root.textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return;
+  }
+  C64.load('listing.json').then(L => {
+    C64Sid.mount(root, { driver: createDriver, data: { ram: L.ram }, tunes: BOMBJACK_TUNES, rows: [{ k: 'Gate', f: v => v.gate }] });
+    root.querySelectorAll('[data-tune]').forEach(b => { if (b.dataset.tune !== '3') b.hidden = true; });
+  });
+})();
+(function () {
+  // The panel's rows at panel_score_text ($14F8): SCORE, the unused SIDE 2 and ROUND, eight letter codes each, drawn hires
+  // in white (colour_panel) from round 1's character set (background 0, its address at $33B5).
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => {
+    const m = L.ram, cs = m[0x33B5] | m[0x33B6] << 8, P = C64.PAL;
+    const ctx = C64.canvas(document.getElementById('bjSide'), 64, 24);
+    for (let row = 0; row < 3; row++) for (let k = 0; k < 8; k++) {
+      const code = m[0x14F8 + row * 8 + k];
+      for (let r = 0; r < 8; r++) for (let x = 0; x < 8; x++) {
+        ctx.fillStyle = P[m[cs + code * 8 + r] & (0x80 >> x) ? 1 : 0]; ctx.fillRect(k * 8 + x, row * 8 + r, 1, 1);
+      }
+    }
+  });
+})();
 (function () {
   // The frames no instruction loads and no frame table holds, drawn in white with the shared colours black and red.
   const UNUSED = [[0x69, '"200"'], [0x9E, '"200 x2"'], [0xA3, '"200 x3"'], [0xBD, '"2000"'], [0x92, 'robot, front'], [0x93, 'robot, front'],
