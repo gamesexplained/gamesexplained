@@ -71,7 +71,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">02 · Bug: the magic wall's clock</p>
   <h2 class="t">Pausing lets the magic wall run out</h2>
 
-  <p>A magic wall works for as many seconds as byte 1 of the cave's header says, then stops for good. The wall counts those seconds itself, and stops counting while the game is paused, but only while the pause flag holds 1 (<code>magic_wall_timer</code>). The flag holds 1 for a moment: on its first flash of the status line, the pause screen raises it to 2 (<code>$80D7</code>), and the wall's count runs on. The cave's clock and the sound stop for any value of the flag. So a pause holds the time limit and not the wall, and a player who pauses with the wall humming can come back to a dead one.</p>
+  <p>Pausing stops the cave's clock but not the magic wall's. A magic wall works for as many seconds as byte 1 of the cave's header says, then stops for good, and the wall counts those seconds itself (<code>magic_wall_timer</code>). That count stops only while the pause flag holds its first value, 1. The pause screen changes the flag to 2 the first time it flashes the status line (<code>$80D7</code>), so after that moment the wall's count runs on. The cave's clock and the sound stop for either value. A player who pauses with the wall humming can come back to a dead one.</p>
 </section>
 <section id="wall-dead">
   <p class="fig">03 · Bug: the magic wall cuts a turn short</p>
@@ -118,7 +118,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">08 · Secret: the tune is in the pictures</p>
   <h2 class="t">Tune bytes double as characters</h2>
 
-  <p>The title tune, 256 bytes of note numbers, starts at <code>$5FE8</code>. So does the tile character set. The start-up copies 1,024 bytes from there to <code>$3000</code> (<code>init_graphics</code>), and the music routine reads the same bytes at their original address (<code>music_step</code>). The first thirty-two tile characters are therefore the tune. Whether the sharing was designed or a happy accident is not known.</p>
+  <p>The title tune, 256 bytes of note numbers, starts at <code>$5FE8</code>. So does the tile character set. The start-up copies 1,024 bytes from there to <code>$3000</code> (<code>init_graphics</code>), and the music routine reads the same bytes at their original address (<code>music_step</code>). The first thirty-two tile characters are therefore the tune: they are the first two rows of the tile set drawn on <a href="graphics.html#charsets">Graphics</a>, and the <a href="music.html#tune">Music</a> tab plays the same bytes.</p>
 </section>
 <section id="handled">
   <p class="fig">09 · Trick: every moving thing has a twin</p>
@@ -126,8 +126,15 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
 
   <p>The game keeps a “handled” twin of each moving object to stop a thing that has just moved from moving again in the same pass. The scan visits the cells from the top row down, so a boulder that fell into a lower cell would otherwise be stepped again as the scan reached it. The twin has no routine, and a table turns it back as the scan passes (<code>$81AD</code>, <code>$5EE8</code>).</p>
 </section>
+<section id="cave-b-countdown">
+  <p class="fig">10 · Secret: cave B waits longer</p>
+  <h2 class="t">Cave B's opening countdown lasts one second more</h2>
+
+  <p>Before Rockford can move, every cave runs an opening countdown of 4 game seconds, or 6 when two players share one joystick. Cave B alone adds one more second to it (<code>$8305</code>-<code>$831F</code>).</p>
+</section>
+
 <section id="open">
-  <p class="fig">10 · Open questions</p>
+  <p class="fig">11 · Open questions</p>
   <h2 class="t">What could not be explained</h2>
 
   <ul>

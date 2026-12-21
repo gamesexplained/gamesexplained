@@ -16,3 +16,14 @@ Ideas:
 - A Play tab: the cave rules are a small set of handlers, and the Maps tab already builds every cave.
 - Compare with the Atari original's cave data, which the sources say the C64 game converts, and with the First Star disks, which are a different build of the same game.
 - The sound effects the Music tab leaves out: the amoeba's hum, the walk and dig notes, the magic wall's notes and the time-bonus blips.
+
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Discoveries `#wall-dead`: show on a small piece of cave which rows a skipped pass leaves behind, and how long a pass lasts.
+- Discoveries `#tune-bytes`: draw the 32 characters here from their bytes; mark those two rows on Graphics `#charsets`.
+- Discoveries `#handled`: a worked case with a picture of the scan (a boulder `$10` becomes `$11`, and the remap at `$5EE8` turns it back one row up and one column left).
+- Graphics `#creatures` and `#rockford`: animate the figures side by side, each labelled with its part in play, instead of one at a time behind a selector.
+- Gameplay `#creatures`: show a firefly and a butterfly stepping round a piece of cave with the wall-following choice at each step.
+- Gameplay `#levels`: give the delay amounts a unit (passes of the loop at `$806A`) and the speed ratio between level 1 and level 5.
+- Discoveries `#logo`: the drawn logo reads "OFTWARE INC." because of the bytes the listing lacks (see Open).
+- The black band of sprites under the status line belongs on Graphics or Discoveries once it is checked.
