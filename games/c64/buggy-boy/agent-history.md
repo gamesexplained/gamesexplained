@@ -98,3 +98,15 @@ session's comments if the project is lost.
 - The contributor saw that Graphics drew the crash pairs side by side. In
   a live crash the game stacks them, the second sprite 16 or 21 lines
   above the first (`crash_sequence`); the drawing now places them so.
+- 21 December 2026: the contributor asked for the Overview to be checked
+  against the Overview guidance of that day. The reviews had been taken
+  from text copies; Zzap!64 issue 32, The Games Machine issue 2 and
+  Commodore User issue 51 were read off archive.org's scans instead, which
+  added the reviewers and two claims to test (a stage of 75 seconds, a
+  buggy that steers itself through a bend). The arcade section had rested
+  on Wikipedia; it now cites Akagi's list and Computer and Video Games,
+  and Buggy Boy Junior, for which Wikipedia gives no source, came off.
+  Zzap!64 issue 59's page could not be found in the scan's page order, so
+  the re-release sentence came off too. "Where the history meets the
+  code" became a table of six claims, and a section credits three ports
+  and reconstructions made by others in 2026.

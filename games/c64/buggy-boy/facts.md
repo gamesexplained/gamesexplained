@@ -53,6 +53,9 @@ RTI (`$0932`), so RESTORE does nothing. Video bank `$4000` throughout.
   lasts 0.72 to 1.12 seconds, under a second on every leg but North's and
   West's first (52 and 56 frames) and West's second (50). Offroad's is
   48 frames.
+- A leg gives 70 units of TIME for the first, 60 for the second and 50
+  for each after (`$B3E0`, read by `add_leg_time`, `$B37F`), plus two
+  units for each TIME gate taken.
 - The engine steps the speed every 1, 2 or 4 frames by gear and speed
   (`speed_and_gears`, `$B4A2`).
 
@@ -171,7 +174,8 @@ sawtooth whose pitch follows the shown speed (halved in HI), voice 3 an
 octave up (`$CB69`). Tunes take voice 1 alone (3, 6, 7, 8) or all
 three: 2 a flag change, 3 a set of five flags, 4 the start screen, 5 a new
 high score, 6 a flag, 7 a gate, 8 a time gate, 9 each step of the bonus
-count, 10 the start lights. `$C80C` starts the engine's voices, not a tune. Effects 1 to 5: the jump's rise, a fall, a thud, a splash, the
+count, 10 the start lights. None of the 13 calls to `play_tune` (`$C803`) is in the title
+screen's code; tune 4 comes from `start_screen_flash` (`$F42C`), before a race. `$C80C` starts the engine's voices, not a tune. Effects 1 to 5: the jump's rise, a fall, a thud, a splash, the
 kick.
 
 ## The listing's error rate
