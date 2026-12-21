@@ -29,7 +29,8 @@
     <input id="bl-t" type="range" min="0" max="15600" value="0">
     <div class="kv" id="bl-kv"></div>
     <canvas id="bl-bar" width="900" height="70" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>
-    <p class="cap">One haunting, as <code>frame_building_timers</code> ages it and <code>map_building_under_logo</code> colours it. The state byte's high nibble is a timer that counts every 256 frames; when it wraps, <code>bldg_next_stage</code> moves the building on. A building reaches stage 1 at 3,839 frames, stage 3 at 7,679, red at 11,519, and escapes at 15,359. The fee is <code>slimer_reward</code> by the timer.</p>
+    <canvas id="bl-scr" width="264" height="192" class="scr" style="max-width:264px;margin-top:10px;image-rendering:pixelated" role="img" aria-label="One block of the city map, the building in the dashed box coloured as the slider's time gives it"></canvas>
+    <p class="cap">One haunting, as <code>frame_building_timers</code> ages it and <code>map_building_under_logo</code> colours it. The state byte's high nibble is a timer that counts every 256 frames; when it wraps, <code>bldg_next_stage</code> moves the building on. A building reaches stage 1 at 3,839 frames, stage 3 at 7,679, red at 11,519, and escapes at 15,359. The fee is <code>slimer_reward</code> by the timer. Below it, one block of the game's own map, with the boxed building recoloured as <code>frame_colour_buildings</code> writes it: green, purple, white, or red (red alternates with green every 16 frames in the game).</p>
   </div>
   <p>A building starts at stage 0 when the game picks it (<code>frame_spawn_haunts</code>), and the map never shows it. After 76.6 seconds it reaches stage 1, and 76.6 seconds later stage 3. Stage 2 is <a href="gameplay.html#marshmallow">the Marshmallow Man's stage</a>. At stage 3 the Slimer is already inside: the bust tests the two stage bits, and a building at stage 3 passes, though it still shows green. 76.6 seconds after that the building turns red and flashes, and 76.6 seconds later again the Slimer escapes and adds 300 to the city's PK energy.</p>
   <p>The fee falls $100 every two timer ticks, from $1,000 when the building has just turned red to $300. A trapped Slimer in a building that has already been cleared pays $300. The timer restarts when a building turns red, so a Slimer caught at hidden stage 3 is paid by the time since stage 3 began.</p>
@@ -45,11 +46,17 @@
     <tr><th>PK energy</th><th>The meter rises by 1 every</th><th>The map's sprites move 2 pixels every</th><th>What else happens</th></tr>
     <tr><td>0-999</td><td>64 frames</td><td>64th frame</td><td></td></tr>
     <tr><td>1,000-1,999</td><td>32 frames</td><td>32nd frame</td><td></td></tr>
-    <tr><td>2,000-4,999</td><td>16 frames</td><td>16th, 8th, 4th</td><td></td></tr>
+    <tr><td>2,000-2,999</td><td>16 frames</td><td>16th frame</td><td></td></tr>
+    <tr><td>3,000-3,999</td><td>16 frames</td><td>8th frame</td><td></td></tr>
+    <tr><td>4,000-4,999</td><td>16 frames</td><td>4th frame</td><td></td></tr>
     <tr><td>5,000-9,499</td><td>16 frames</td><td>other frame</td><td>each thousand crossed picks a Marshmallow Man building; each of the Keymaster and Gatekeeper heads for Zuul when it next passes its own crossing</td></tr>
     <tr><td>9,500-9,999</td><td>16 frames</td><td>other frame</td><td>both head for Zuul at once</td></tr>
   </table>
   <p>The meter's rate comes from <code>$73F3</code> and the masks at <code>$9DBA</code>, and the moves from <code>$7BF8</code>-<code>$7C2C</code>. Every Roamer that reaches Zuul adds 100, and every escaped Slimer 300.</p>
+  <div class="plate">
+    <canvas id="kg" width="252" height="100" style="image-rendering:pixelated;max-width:100%;border-radius:4px;display:block" role="img" aria-label="The Keymaster's sprite beside the Gatekeeper's, as the map draws them"></canvas>
+    <p class="cap">The Keymaster (left, shape 7) and the Gatekeeper (right, shape 6), unpacked from the game's sprite data and drawn on the map's grey at four times the C64's pixels.</p>
+  </div>
   <p>The Keymaster and the Gatekeeper are map sprites 2 and 3. They wander the street grid, choosing each turn from the random byte (<code>map_gatekeepers_wander</code>). When both stand on Zuul, <code>map_zuul_meeting</code> compares the balance with the balance at the start. In eight test runs from 5,000 they met at 8,495, 9,511, 9,519, 9,524, 9,718, 9,724, 9,725, and 9,999. The meter stops at 9,999, but nothing happens there.</p>
   <p>The comparison lets an equal balance through, so a player who earns and spends nothing still goes on to Zuul, <a href="discoveries.html#bugs">one of the game's bugs</a>. <a href="gameplay.html#zuul">What happens at Zuul</a> is on the Gameplay tab.</p>
 </section>
