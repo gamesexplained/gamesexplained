@@ -36,3 +36,8 @@ Annotating 21 KB of code by one agent took most of the run; the single kit chang
 ## Operating system and tools
 
 Linux x86_64, Ubuntu 24.04.5 cloud container, four cores, no display. vice-mcp v3.13.2 release (`v3.13.2-linux-x86_64-gui.zip`): 57 of 57 checks, as the table in `kit/c64/INSTALL.md` already records; the runtime libraries were installed with apt as that file lists. regenerator2000 0.9.20 compiled from crates.io with the container's Rust. Page checked in Chromium 1194 (Playwright 1.56.1, preinstalled). The emulator was switched to NTSC for the whole run, and the drive's processor enabled in `tools/vice-home/config/vice/vicerc`.
+
+## The Overview rebuild (21 December 2026)
+
+- `scan_find.py`'s leaf rule held for most scans (leaf nN is printed page N+1), but not for RUN 72, where leaf n67 is printed page 66. Reading the page number off the image, as the skill says, caught it. No kit change.
+- An old page that took a score from a database because the scan's text had lost it (Info's stars) is worth a second look: the stars were plainly on the page image. No kit change; `overview.md` already says to read scores off the image.

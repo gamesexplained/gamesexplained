@@ -33,8 +33,9 @@ a sample checked by a second agent). Copy is `agent-draft`.
   are shuffled): a name for each would help the music section.
 
 ## Ideas for the page
-- Players' ratings for the Overview's reception (Lemon64 refused automated
-  requests on 20 November 2026), and any British review: none was found.
+- Any British review of the C64 version: the Overview pass of 21 December 2026
+  searched only American magazines of 1989 (Compute!, Compute!'s Gazette, Commodore
+  Magazine, RUN, Info, Computer Gaming World and VG&CE).
 
 - The Qix viewer (How it works, section 02) runs both Qix on two-Qix levels, but has no
   drawing: a split, which ends the level, and the claim it scores could

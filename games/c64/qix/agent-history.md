@@ -156,3 +156,9 @@ another, which was checked by watching sfx_load. The Qix's hum switches
 between effects 3 and 4 with the length of the turn timer, so a change
 of hum means a long straight run.
 
+
+## 21 December 2026: the Overview rebuilt to the Overview rules
+
+The Overview was rebuilt to `kit/skills/core/70-minisite/overview.md`. The old page had three sections and a list of sources, leaned on Wikipedia for the arcade history, and gave Info's score from Lemon64 because the text layer had lost it. `scan_find.py` searched Compute!, Compute!'s Gazette, Commodore Magazine, RUN, Info, Computer Gaming World and VG&CE for 1989 and found four reviews the old page lacked: Compute! 113 (Neil Randall), Compute!'s Gazette 78 (Joe Poggiali), RUN 72 (Bob Guerra) and VG&CE December 1989 (Michael Holda). Every score, price and quotation was read off the page images: Info's three stars are on the scan.
+
+Four remarks in those reviews led into the code, and they became the table where history meets the code: the reload after every game (Randall), the split bonus said to double and then triple (Poggiali; the code doubles each time and only the low byte), five high scores saved to disk (Poggiali; the C64 program keeps one in memory and never saves), and the Stanford spiral (Sipe; every bounce adds the level's pull towards the marker). VG&CE names Alien Technology Group as the converter, and the Game Developer Research Institute's record of Threshold Research, the Pfeiffers' company, dissolved in 1983, explains MobyGames' other credit. Removed: the Japanese earnings and Keith Egging's words to Electronic Games, which only Wikipedia gave, Lemon64's score, and the over-long quotations from Info and Computer Gaming World.
