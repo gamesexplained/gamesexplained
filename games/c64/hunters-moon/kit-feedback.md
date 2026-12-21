@@ -45,3 +45,14 @@ Ubuntu 24.04.5 LTS on x86_64, in a cloud session. VICE vice-mcp v4.0.0
 (`v4.0.0-linux-x86_64-gui.zip`, 57 of 57 checks), its runtime libraries
 in `tools/vice-libs`; regenerator2000 0.9.20 built with cargo into
 `tools/cargo`. Node and Python as the container gave them.
+
+## The Overview rebuild (21 December 2026)
+
+- **`scan_find.py` needs a second copy of an issue when the first's text layer is
+  garbled.** Zzap!64 34's review page was not found in `zzap64-magazine-034`,
+  whose text layer reads the page as noise, and was found at once in
+  `zzapp_64_issue_034_600dpi`. Searching every copy of an issue the archive
+  holds, not only the first, would save the step. No kit files were changed.
+- **A full-page Playwright screenshot of a tall built page dropped the lower
+  sections**, leaving them blank though the DOM showed them visible. Setting the
+  viewport to the page's height and taking an ordinary screenshot drew them.
