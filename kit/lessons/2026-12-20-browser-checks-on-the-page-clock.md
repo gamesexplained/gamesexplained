@@ -1,4 +1,4 @@
-## next · 2026-12-20 · Fist II: The Legend Continues and Ancipital (Commodore 64), Sabre Wulf (ZX Spectrum) · air with Claude
+## 0.0.408 · 2026-12-20 · Fist II: The Legend Continues and Ancipital (Commodore 64), Sabre Wulf (ZX Spectrum) · air with Claude
 
 - **A browser check timed by the wall clock passes where it is written
   and fails on a slower machine.** In December 2026, 21 CI runs
