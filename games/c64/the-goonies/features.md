@@ -49,7 +49,7 @@ be true of this build too.
 | Scene 6: dissolving red platforms, levers that open doors | confirmed | `s6_pads` `$F16E` and `s6_platforms` `$F413` (the pads choose which platforms are solid), `s6_door` `$F32B` |
 | Scene 7: the flipper drains the pond and pulls the octopus down; the box under the flipper | confirmed | `s7_flipper` `$96EE`, `s7_octopus` `$962A`, `s7_crate_rect` `$97D6`, `crate_type13` `$9823` |
 | Scene 8: porthole levers, ropes, the lift; Mama Fratelli leaves her post for the coins | confirmed | `s8_portholes` `$A0B6`, `s8_lift` `$A049`, `s8_chest` `$9F0B`, `mama_type14` `$9E62` |
-| Scene 8: the tasks are fixed to one Goonie each | open | no routine tests which Goonie does what: the levers, the lift and the chest accept either. In scene 8 the second Goonie is a different, taller figure (shapes 49-56, `s8_start` `$9D63`); whether the fixed roles come from that, through the scene's rectangles, has not been checked |
+| Scene 8: the tasks are fixed to one Goonie each | traced (in part) | `s8_lift` (`$A04B`) tests only the second Goonie (slot 1, because slot 0's base shape `$8B` is 0 in scene 8, `s8_start` `$9D61`), so only the second, taller Goonie raises the lift; `mama_type14` (`$9E8F`, `$9EDE`) tests only the first, so Mama Fratelli chases and kills only the first Goonie. The levers (`s8_portholes`) and the chest (`s8_chest`) accept either |
 | Music: a conversion of "The Goonies 'R' Good Enough" | open | the four tunes are in memory (`$C02E`); which is the song has not been established by ear or by note |
 
 ## Beyond the documentation
@@ -77,7 +77,6 @@ be true of this build too.
 
 ## Open questions
 
-- The tasks the wiki assigns to a particular Goonie in scene 8 (above).
 - Which tune is the film's song.
 - Why the start-up check at `$0800` compares `$CF79` with `$CF99`: in an
   untouched load they differ, and nothing else reads either.
