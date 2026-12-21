@@ -35,6 +35,7 @@ for (const list of [RB_TUNES, RB_EFFECTS]) list.forEach((c, t) => {
   const cmd = (a, x) => cpu.call(0x8100, { a, x: x || 0 }, { maxSteps: 200000 });
   const drv = createDriver({ mem, list }, kit);
   cmd(25, 15); cmd(1); cmd(26, c.mask === undefined ? 7 : c.mask); cmd(c.cmd);
+  if (c.voices) c.voices.forEach((ad, v) => { m[0x20 + 2 * v] = ad & 255; m[0x21 + 2 * v] = ad >> 8; });   // the page's unreached tunes
   drv.init(t);
   if (frame.w.join() !== drv.writes.join()) fail(c.name, 'start', frame.w.join(), '|', drv.writes.join());
   let done = -1, gate = false, quiet = 0;

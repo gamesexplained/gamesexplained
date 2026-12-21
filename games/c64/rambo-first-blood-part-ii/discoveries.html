@@ -52,6 +52,7 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
   <p>The disk is Ocean's original, mastered on 4 December 1985 and "PROTECTED BY XROM SYSTEM . TEQUILA SUNRISE BELGIUM", as a sector of the directory track says in plain text. The boot file loads at <code>$0101</code>, over the stack, so the KERNAL's own return from the load lands in it. It resets the drive and sends it the command <code>&amp;</code>, which runs the 31-byte file of that name as drive code.</p>
   <p>That drive code runs the BAM, the sector the drive keeps in its buffer at <code>$0700</code>, as a program, and the BAM decrypts itself and hooks the drive's job loop: from then on every track and sector the C64 asks for is renumbered, so the directory and the files the C64 sees are not the ones on the disk.</p>
   <p>The second load reads a hidden directory and a two-sector file that loads from <code>$FE0B</code>, runs past <code>$FFFF</code> and ends at <code>$0001</code>. Its last byte goes to the processor port and banks the KERNAL out while the KERNAL's own load loop is running. The processor carries on in the RAM beneath, where the boot file had already written a <code>BRK</code> at <code>$F51E</code>, and the <code>BRK</code> goes through the vector the stream itself left at <code>$FFFE</code>, into the next stage. After two more stages of decryption a fast loader reads the game from 409 sectors the directory does not list.</p>
+  <p>The loader also watches for a cartridge. Every 256 bytes it loads, it flashes the border and checks that <code>$8000</code>-<code>$8004</code> holds whatever it writes there. RAM does; a cartridge's ROM mapped at <code>$8000</code> does not, and then the loader jumps to the KERNAL's reset and the machine starts again.</p>
 </section>
 <section id="rotor">
   <p class="fig">02 · A quirk</p>
@@ -66,23 +67,30 @@ button{font-size:13px;padding:4px 10px;margin:0 6px 6px 0}
 <section id="leftovers">
   <p class="fig">04 · Leftovers</p>
   <h2 class="t">Code and data the game never reaches</h2>
+  <p class="lede">Eight pieces of the program are never run or read: two routines that would freeze the stick, a tune with no caller, a second copy of two tunes, a spare copy of a drawing routine, a clock setter, a RESTORE handler, three markers between modules, and a stencil alphabet. Nine sprite shapes are never shown either (<a href="graphics.html#the-panel">Graphics</a>).</p>
   <table class="tbl"><tr><th>What</th><th>Where</th></tr>
-  <tr><td>Lock and unlock the stick. <code>read_stick</code> tests the lock, but only these two routines write it, and the game never calls them, so the lock is never set.</td><td><code>$07A4</code>, <code>$07AA</code></td></tr>
-  <tr><td>Tune 28, which the game never asks for.</td><td><code>cmd_tune_chain2</code> <code>$84B8</code></td></tr>
-  <tr><td>About 2.3 KB in the driver's sequence format that is not reached by any tune pointer.</td><td><code>orphan_sequences</code></td></tr>
+  <tr><td>Lock and unlock the stick. <code>read_stick</code> tests the lock, but only these two routines write it, and the game never calls them, so the lock is never set. Set, it would freeze Rambo: <code>read_stick</code> would report no direction and no fire button, and the jungle would stop scrolling.</td><td><code>$07A4</code>, <code>$07AA</code></td></tr>
+  <tr><td>Tune 28, which the game never asks for. <a href="how-it-works.html#sound">How it works</a> plays it.</td><td><code>cmd_tune_chain2</code> <code>$84B8</code></td></tr>
+  <tr><td>About 2.3 KB in the driver's sequence format that is not reached by any tune pointer. It begins with six jumps, three for each of two tunes. Started from them, the first plays exactly what the play tune (12) plays, write for write, for the 12,000 frames compared; the second matches the new high score tune (5) for 5,955 frames, about two minutes, then its third voice goes its own way. Both play on <a href="how-it-works.html#sound">How it works</a>.</td><td><code>orphan_sequences</code></td></tr>
   <tr><td>A second copy of the screen-row drawer, assembled for other working bytes.</td><td><code>unused_row_drawer</code></td></tr>
   <tr><td>Code that would set CIA 2's time-of-day clock.</td><td><code>tod_clock_set</code></td></tr>
   <tr><td>Code that would send RESTORE back to BASIC. The game points the NMI at an <code>RTI</code> instead (<code>$FFF9</code>), so RESTORE does nothing.</td><td><code>nmi_to_basic</code></td></tr>
   <tr><td>The bytes <code>$C5 $CE $C4</code>, "END" in shifted PETSCII, between modules.</td><td><code>$801C</code>, <code>$2833</code>, <code>$CF06</code></td></tr>
-  <tr><td>Character-shaped bytes outside the video bank.</td><td><code>unused_glyphs</code></td></tr></table>
+  <tr><td>Character-shaped bytes outside the video bank: 156 characters that look like the halves of a large stencil alphabet and its digits, drawn below.</td><td><code>unused_glyphs</code></td></tr></table>
+  <figure class="plate" style="margin:16px 0"><img src="reference/unused-glyphs.png" width="524" height="124" style="max-width:100%;height:auto;image-rendering:pixelated;display:block" alt="156 unused characters in white on black, the halves of tall stencil letters A to Z and the digits" loading="lazy"><figcaption class="cap">The characters at <code>unused_glyphs</code> and <code>unused_glyphs_2</code>, eight bytes each, drawn in the order they are stored, 26 to a row, twice their size.</figcaption></figure>
+</section>
+<section id="knife-item">
+  <p class="fig">05 · Items</p>
+  <h2 class="t">The item that lets the soldiers loose needs the knife</h2>
+  <p>Of the four items in the jungle, three add a weapon and the last starts the helicopter. Item 2 (shape <code>$D7</code>) gives no weapon: it counts at <code>$0AFF</code>, and once it is taken the spawn budget no longer limits the soldiers (<a href="how-it-works.html#enemies">How it works</a>). <code>item_pickup_check</code> only takes it while the knife is the selected weapon; with any other weapon selected, Rambo walks over it and it stays. Taking the helicopter also adds weapon 5, the rocket launcher, the one weapon the flight can fire.</p>
 </section>
 <section id="north">
-  <p class="fig">05 · Difficulty</p>
+  <p class="fig">06 · Difficulty</p>
   <h2 class="t">The jungle gets more dangerous the further north you go</h2>
-  <p>Each frame <code>bullet_fire</code> picks a soldier and fires with a chance of one in (255 − row/4)/4, where the row is how far north the screen is. At the south end that is one chance in 63; near the top of the map it is about one in 4.</p>
+  <p>Each frame <code>bullet_fire</code> picks one of the five soldier slots and, if a soldier there is walking, fires with a chance of one in (255 − row/4)/4, rounded down, where the row is the map row at the top of the screen, counted in character rows from the south end (<code>$FE</code>/<code>$FF</code>). At the south end that is one chance in 63. Halfway up, at row 476, it is (255 − 119)/4, one in 34. Near the top of the map, around row 930, it is about one in 5.</p>
 </section>
 <section id="morse">
-  <p class="fig">06 · A bug</p>
+  <p class="fig">07 · A bug</p>
   <h2 class="t">The Morse code turns every I into an E</h2>
   <p>The cassette's loading tune opens with Morse code, tapping out the names of the five people who made the game (<a href="how-it-works.html#loading-tune">How it works</a>). It comes out as BELL BARNA, DAVED COLLEER, MARTEN GALWAY, TONY POMFRET and STEVE WAHED. Told about it, Martin Galway, who wrote the tune and the code that sends the Morse, said in the High Voltage SID Collection's notes on the tune: "And I spelt the text right! So - if you're right - the problem must have been the software."</p>
   <p>The text is spelled right. The tune keeps it in memory as <span style="overflow-wrap:anywhere">BILLBARNADAVIDCOLLIERMARTINGALWAYTONYPOMFRETSTEVEWAHID</span> (<code>$319E</code>). The fault is one byte in the table that turns each letter into dots and dashes (<code>$31D5</code>, a byte a letter). A letter's byte holds its dots and dashes in the top bits, 1 for a dash, and how many there are, less one, in the bottom two. I is two dots, which is <code>$01</code>. The table has <code>$10</code>, the same two digits the wrong way round, and that reads as a single dot: an E. The other 25 letters are right.</p>

@@ -89,6 +89,10 @@ move through the front end and the name wheel.
   (`$3064`): 18 on the first flight, 200 once the gunship pursues, so the
   bar drains about eleven times more slowly with the gunship behind.
 - Rambo carries weapons 0-2 at the start (`$19ED` = 7); items add bits.
+- `item_kind` (`$0BC3`) is `$10`, `$08`, `$FF`, `$20` against `weapon_bits` 01 02 04 08 10 20: item 0 gives weapon 4 (the machine gun), item 1 weapon 3 (grenades), item 2 (shape `$D7`) no weapon but sets `$0AFF`, the unlimited spawn flag, and item 3 the helicopter stage and weapon 5 (the rocket launcher).
+- `item_pickup_check` (`$0A73`) returns at once unless the selected weapon `zpa_0E` is 0, so items are picked up only with the knife selected.
+- The seven entry zones are positions on the screen, not the map (`spawn_x_base`, `spawn_y_base`, `spawn_type`): the left and right edges at any height, the top edge anywhere across, and the four corners. The 49 holes soldiers climb out of are map characters `$93`.
+- `heli_landing_check` (`$356E`) accepts characters `$1B`-`$1D` under the helicopter. Once `zpa_E6` is set by the first landing, a landing counts only when the map row's high byte (`$FF`) is 3 or more; it adds the stage's points and calls `jt_lose_life` with 4.
 - Enemies come from seven entry zones (`$11EF`-`$120B`), limited by a
   spawn budget `$119B` that explosions, thrown weapons and a 1-in-200
   chance a frame raise; once `$0AFF` is set they spawn without limit.
@@ -148,7 +152,9 @@ move through the front end and the name wheel.
 The tune table `$91E3` holds twelve tunes (three sequence pointers
 each); the effect sequence tables are at `$9241`-`$929A`. `$B6FB`-`$BFFE`
 holds data in the driver's sequence format that no pointer found here
-reaches.
+reaches. Its two sets of three voice pointers at `$B700` and `$B709`, played with command 28, give a copy of tune 12 (every write the same over 12,000 frames) and a copy of tune 5 (the same for 5,955 frames, then voice 3 differs); `test_music.js` checks both buttons.
+
+The jungle character set holds 156 characters at `$3A00`-`$3EDF` that no map tile uses: letters and digits in a stencil style (drawn on Discoveries from `reference/unused-glyphs.png`).
 
 ## Sound
 
@@ -157,6 +163,8 @@ Martin Galway's driver: three copies of one voice routine (`$870C`,
 `$C0`-`$DC` (return, call, jump, repeat, instrument loads, transpose,
 native code), arpeggios and four-segment slides, pulse sweeps, and a
 master volume sweep.
+
+The cassette's loading tune sets voice 1 to `$224B` when its Morse starts (`$3174`); its music sequences call `$2E2B` and `$2E31` through command `$D4` (at `$2CEA` and `$2CF1`), which set voice 1 to `$1B38` at call 819 and `$19B1` at call 1331 (`test_loading_tune.js`).
 
 ## Register census
 
