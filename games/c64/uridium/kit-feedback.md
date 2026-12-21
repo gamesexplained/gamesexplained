@@ -7,10 +7,13 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-- `60-verify`: "audit the whole listing before the page is published": the checker found 8 of 60 sampled comments wrong, so I read all 661 against each other and the bytes before building the page, and 13 more wrong comments came out, among them a collision rule the page was about to state wrongly.
 - `60-verify`: "Start the sample check without asking": the contributor had asked for one agent, and I started the checker anyway, which is what found the first eight.
 - `70-minisite`: "A widget that runs a mechanic is a claim too": the sound driver and the map builder were ported and compared with the game's own code in the simulator (99,762 driver calls, 16 maps), and the comparison is committed as `test_ports.py`.
 - `tool-vice-mcp`: "When a loader hangs, look at the drive": I read the drive's program counter and RAM, found both processors waiting on each other, and from there the protection's drive code.
+
+## Skill text since removed that changed what I did
+
+- `60-verify`, as it read when this run was made (line 75 at commit 718cf11e, added by #152 and removed by #334 on 13 October 2026), said a bad first sample called for an audit of the whole listing before the page was published. The checker found 8 of 60 sampled comments wrong, so I read all 661 against each other and the bytes before building the page, and 13 more wrong comments came out, among them a collision rule the page was about to state wrongly.
 
 ## What was changed in the kit
 
