@@ -2,7 +2,8 @@
 """Suggest passages to reread using the latest recorded writer's profile.
 
 Every profile includes a read of the rendered page. The Astra profile highlights sentences opening with
-a routine name. The Opus profile keeps the original wording checks:
+a routine name. The Opus profile keeps the original wording checks, and a game with no writing record
+in game.json gets them too, since every game made before writers were recorded was written under them:
 
   dash           a dash joining two clauses (an em-dash, or a hyphen or en-dash with spaces round it)
   announcer      a sentence that announces the next one ("Here's the odd part", "It turns out")

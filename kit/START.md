@@ -42,8 +42,9 @@ step needs something only they have.
    disk, **which run they want**, of the two below, **whether you may
    look the game up online**, and **whether you may open the pull request
    yourself when the run is done**, which covers filing the run's asks
-   for the maintainers as issues too. We never download game binaries;
-   they supply their own.
+   for the maintainers as issues too. When step 2 found no exact model
+   id, ask for the one shown for this run as a seventh question. We
+   never download game binaries; they supply their own.
 
    - **Silver** (recommended) aims to explain 100 % of the program and
      builds a minisite meant to stand on its own. Recent runs took one to

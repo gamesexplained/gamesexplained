@@ -22,9 +22,10 @@ own evidence. These are examples to choose from, never a running order.
 [Robin of the Wood](https://gamesexplained.com/c64/robin-of-the-wood/discoveries.html#sword),
 the sword costs three bags of gold. Watch the same soldier fall to the
 staff you started with and to the sword you saved up for. Both do the
-job just as well. Why spend the gold? Because the shopkeeper won’t sell
-you the bow until you’ve bought the sword. The price gives the comparison
-a point, and the comparison makes you curious about the next purchase.
+job just as well, so a player wonders what the gold was for. What the
+sword does buy is the bow, because the shopkeeper won’t sell you the bow
+until you have the sword. The price gives the comparison a point, and
+the comparison makes you curious about the next purchase.
 
 **Change one thing and follow both outcomes.**
 [Mercenary](https://gamesexplained.com/c64/mercenary/how-it-works.html#blind)

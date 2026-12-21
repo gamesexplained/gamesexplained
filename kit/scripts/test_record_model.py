@@ -36,6 +36,15 @@ class ModelReports(unittest.TestCase):
                 with self.subTest(name=name):
                     self.assertEqual(recorder.profile_for(name), profile)
 
+    def test_family_names_are_not_recorded(self):
+        for family in ("gpt-6", "openai/gpt-6.3", "claude", "claude-opus", "claude-sonnet[1m]"):
+            with self.subTest(family=family), self.assertRaises(ValueError):
+                recorder.record({}, "50-coverage", {"session": family})
+        game = {}
+        recorder.record(game, "50-coverage", {"session": "gpt-6", "confirmed": "gpt-6.3-astra"})
+        recorder.record(game, "60-verify", {"session": "unknown"})
+        self.assertEqual(game["step_models"], {"50-coverage": ["gpt-6.3-astra"], "60-verify": ["unknown"]})
+
     def test_conflicts_rejected(self):
         for a, b in [("gpt-6", "gpt-60-astra"), ("gpt-6-sol", "gpt-6-astra"),
                      ("gpt-6.1", "gpt-6.3-astra"), ("claude-opus-5-5", "claude-opus-5-6")]:
@@ -49,12 +58,12 @@ class ModelReports(unittest.TestCase):
             recorder.record(game, step, {"session": "unknown"})
         before = models.awaits_check(game, set())
         self.assertTrue(before)
-        row = recorder.record(game, "70-minisite", {"session": "gpt-6"}, "draft", "astra")
+        row = recorder.record(game, "70-minisite", {"session": "gpt-6.1-sol"}, "draft", "astra")
         self.assertTrue(row["override"])
-        self.assertEqual(row["model"], "gpt-6")
-        self.assertEqual(game["step_models"]["70-minisite"], ["gpt-6"])
+        self.assertEqual(row["model"], "gpt-6.1-sol")
+        self.assertEqual(game["step_models"]["70-minisite"], ["gpt-6.1-sol"])
         self.assertEqual(models.awaits_check(game, set()), before)
-        self.assertEqual(game["model"], "unknown, gpt-6")
+        self.assertEqual(game["model"], "unknown, gpt-6.1-sol")
         with self.assertRaises(ValueError):
             recorder.record(game, "50-coverage", {"session": "unknown"}, profile="opus")
 
@@ -81,8 +90,8 @@ class Workflow(unittest.TestCase):
         return self.capture(copy_lint.main, *args)
 
     def test_handoff_only_latest_writer_steers_lint(self):
-        self.assertIn("shared", self.lint())
-        self.log("50-coverage", "--session", "gpt-6")
+        self.assertIn("Copy profile: opus", self.lint())
+        self.log("50-coverage", "--session", "gpt-6", "--confirmed", "gpt-6.1-sol")
         draft = ("70-minisite", "--phase", "draft", "--session", "gpt-6",
                  "--harness", "openai/gpt-6-astra")
         self.assertIn("kit/writing/astra.md", self.log(*draft))
@@ -96,7 +105,7 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("routine-first", self.lint())
         game = json.loads(self.path.read_text())
         self.assertEqual(game["title"], "Café")
-        self.assertEqual(game["step_models"]["50-coverage"], ["legacy", "gpt-6"])
+        self.assertEqual(game["step_models"]["50-coverage"], ["legacy", "gpt-6.1-sol"])
         self.assertEqual(game["step_models"]["70-minisite"], ["openai/gpt-6-astra", "claude-opus-5-5[1m]"])
         self.assertEqual(len(game["model_records"]), 4)
         self.assertEqual(game["model_records"][1]["reported"]["session"], "gpt-6")
@@ -113,7 +122,7 @@ class Workflow(unittest.TestCase):
 
     def test_bad_input_leaves_file_alone(self):
         before = self.path.read_bytes()
-        for args in [(), ("--session", "gpt-6", "--harness", "claude-opus-5-5"),
+        for args in [(), ("--session", "gpt-6"), ("--session", "gpt-6", "--harness", "claude-opus-5-5"),
                      ("--session", "two IDs"), ("--profile", "opus", "--session", "unknown")]:
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 self.log("60-verify", *args)

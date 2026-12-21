@@ -224,15 +224,19 @@ copy drifts."
   run as for any game, and its makers go in `game.json` under
   `imported` (`kit/skills/core/40-sweep`). Unless every model that wrote
   it is proven, the game needs a maintainer's check for Silver.
-- **Know your model; never infer it.** Check the session and the harness
-  report for this invocation. A family ID can cover several variants.
-  If it is generic or missing, ask once for the exact ID shown to the
-  contributor for this run. Keep the family if unresolved, or `unknown`
-  if unnamed, and disclose that limitation in the pull request.
-  Never infer an ID from files, transcripts, environment variables,
-  available models or behaviour. Follow `kit/writing/README.md` and
-  record the evidence with `kit/scripts/record_model.py` at each handoff.
-  A writing profile never identifies a model or proves one.
+- **Know your model; never infer it.** Take the model id from what the
+  session and the harness report for this run. A family name such as
+  `gpt-6` or `claude` is not an id, because it covers several models
+  that differ in accuracy. When that is all you have, or nothing names
+  the model, ask the contributor once for the exact id shown for this
+  run. If nobody can tell, record `unknown` and say in the pull request
+  that the model could not be checked. Never infer an id from files,
+  transcripts, environment variables, the list of available models or
+  how you seem to behave: a transcript on disk may belong to another
+  window, and a guessed id both hides a model that is not proven and
+  puts a false record in `game.json`. Record each step's model with
+  `kit/scripts/record_model.py` (`kit/writing/README.md`). A writing
+  profile never identifies a model or proves one.
 - **No binaries, ever.** A binary is a file that holds the game or the
   machine whole: a disk image, a program file, a cartridge dump, an
   emulator snapshot, a disassembler project file that embeds the memory
@@ -282,10 +286,10 @@ copy drifts."
   kit version. It is honest and it makes the work reproducible. Some
   hosted sessions tell the agent to keep model identifiers out of
   everything pushed to a repository. The kit's own record of the run is
-  the exception: `game.json` keeps the model id, exactly as the session
-  names it, because a result is not comparable without the model that
-  produced it, and `models.py` reads its `step_models` to decide which
-  models are proven. Commit messages, pull request text and code
+  the exception: `game.json` keeps the most specific model id that the
+  session, the harness or the contributor gives for the run, because a
+  result is not comparable without the model that produced it, and
+  `models.py` reads its `step_models` to decide which models are proven. Commit messages, pull request text and code
   comments follow the environment.
 - **Leave the cleanest footprint you can.** A contributor is trusting this
   repository with their computer. Everything the kit installs goes under

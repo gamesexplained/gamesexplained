@@ -22,7 +22,8 @@ maintainers declare a model in kit/models.json when its samples earn it.
 Any model may run the kit (AGENTS.md, "Model"); a game that is not trusted
 cannot be Silver.
 
-Ids are recorded exactly as the session names them, and compared without
+Ids are recorded as the most specific id the session, the harness or the
+contributor gives for the run (kit/scripts/record_model.py), and compared without
 a context-window suffix: claude-opus-5-5[1m] is the same model as
 claude-opus-5-5, run with a larger context, so either proves the other.
 

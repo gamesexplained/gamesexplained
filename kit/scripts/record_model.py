@@ -15,6 +15,8 @@ KIT = Path(__file__).resolve().parents[1]
 WRITING = "70-minisite"
 PROFILES = ("shared", "opus", "astra")
 STEPS = sorted(p.name for p in (KIT / "skills/core").glob("*/") if (p / "SKILL.md").exists())
+# A family name covers several models that differ in accuracy, so it is never recorded as an id.
+FAMILY = re.compile(r"gpt-\d+(?:\.\d+)?|claude(?:-opus|-sonnet|-fable|-haiku)?")
 
 
 def profile_for(model):
@@ -59,6 +61,10 @@ def record(game, step, sources, phase=None, profile=None):
     if step == WRITING and not phase:
         raise ValueError("Choose --phase draft or --phase edit for 70-minisite")
     model = resolve(sources)
+    if FAMILY.fullmatch(models.base(model).lower().rsplit("/", 1)[-1]):
+        raise ValueError(f"{model} names a family of models, not one model. Ask the contributor for "
+                         "the exact id shown for this run and pass it with --confirmed, or record "
+                         "--session unknown if nobody can tell.")
     row = dict(step=step, model=model, reported=sources)
     if step == WRITING:
         row.update(phase=phase, profile=profile or profile_for(model),
@@ -84,14 +90,18 @@ def record(game, step, sources, phase=None, profile=None):
 
 
 def last_profile(folder):
-    """Review and verification can follow the copy pass without changing its advice."""
+    """The profile of the latest writing record, so a reviewer joining later leaves the advice alone.
+
+    A game with no writing record gets the Opus checks: every game made before writers were
+    recorded was written and edited under them, and a later pass over it should still see them.
+    """
     path = folder / "game.json"
     if path.exists():
         for row in reversed(json.loads(path.read_text(encoding="utf-8")).get("model_records", [])):
             if row.get("step") == WRITING:
                 profile = row.get("profile")
                 return profile if profile in PROFILES else "shared"
-    return "shared"
+    return "opus"
 
 
 def main(argv=None):
@@ -122,9 +132,8 @@ def main(argv=None):
     except (ValueError, OSError) as error:
         parser.error(str(error))
     print(f"{args.step}: {row['model']}")
-    name = models.base(row["model"]).lower().rsplit("/", 1)[-1]
-    if re.fullmatch(r"unknown|gpt-\d+(?:\.\d+)?|claude(?:-opus|-sonnet|-fable)?", name):
-        print("Incomplete model ID. Disclose this in the pull request. Keep the reported ID unless confirmed.")
+    if models.base(row["model"]) == "unknown":
+        print("The model is unknown. Say in the pull request that it could not be checked.")
     if args.step == WRITING:
         profile = row["profile"]
         print(f"{args.phase} profile: {profile}. Read kit/style.md")

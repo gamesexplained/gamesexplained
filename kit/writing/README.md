@@ -9,9 +9,10 @@ a config file and another agent's session do not establish what ran.
 If the session gives only a family and the harness has no more detail,
 ask once with the opening questions whether the contributor can confirm
 the exact ID shown for this run. Accept an explicit answer for this
-invocation. Keep the family ID if that is all anyone knows. When the
-model is unnamed, follow the fallback in `AGENTS.md` and use `unknown`
-if needed. Never manufacture an API ID from a marketing name.
+invocation. A family name such as `gpt-6` or `claude` is not an ID:
+`record_model.py` refuses it, because it covers models that differ in
+accuracy. If nobody can name the exact model, record `unknown`, as
+`AGENTS.md` says. Never manufacture an API ID from a marketing name.
 
 ## Record each handoff
 
@@ -21,7 +22,7 @@ these commands can record an orientation, depending on the evidence.
 
 ```sh
 python3 kit/scripts/record_model.py "$game" 10-orient --session gpt-6 --harness openai/gpt-6.3-astra
-python3 kit/scripts/record_model.py "$game" 10-orient --session gpt-6 --confirmed gpt-6-astra
+python3 kit/scripts/record_model.py "$game" 10-orient --session gpt-6 --confirmed gpt-6.3-astra
 ```
 
 Use the printed ID for `models.py is-proven` and the corresponding
@@ -46,8 +47,9 @@ For the copy step, add `--phase draft` or `--phase edit`. Read the
 printed files only. The shared brief always applies. An explicit Astra
 or Claude Opus ID adds its own suggestions. All other writers get the
 shared brief alone. The checker reads the most recent writing record,
-even when a reviewer has since joined. Without a record it uses the
-shared brief. Its suggestions never determine the tier.
+even when a reviewer has since joined. A game with no writing record
+gets the Opus checks, which every older game was written under. Its
+suggestions never determine the tier.
 
 ```sh
 python3 kit/scripts/record_model.py "$game" 70-minisite --phase draft --session "$writer"
