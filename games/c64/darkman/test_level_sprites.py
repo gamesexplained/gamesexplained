@@ -24,7 +24,8 @@ for n, d in S.items():
         if base64.b64decode(b64) != bytes(mem[a:a + 63]):
             print('level', n, 'shape', p, 'differs from the listing'); bad += 1
     ids = {o['i'] for o in levels[int(n)]['objects']}
-    for o, (p, col) in d['objects'].items():
+    for o, v in d['objects'].items():
+        p, col = v[0], v[1]
         if int(o) not in ids or str(p) not in d['shapes'] or not 0 <= col < 16:
             print('level', n, 'object', o, 'is not drawable'); bad += 1
 print('level sprites:', 'ok' if not bad else '%d problems' % bad)

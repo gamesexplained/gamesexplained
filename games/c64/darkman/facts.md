@@ -115,6 +115,8 @@ pickup, and in level 6 a map switch, among others.
 Level 6's `area_trigger` ($1F6A) runs once, when the player passes a map
 position, and writes 3 into the high Y byte of objects 41 to 44.
 
+The attack behaviours (`behave_attack_left` and `behave_attack_right`, levels 2, 4 and 6) count 25 frames down from $19, which the walk sets when it starts the attack. At 24 they show the wind-up frame, at 18 they step 2 pixels forward, at 14 they show the blow and step 6 more, and at 4 they show the walking frame and step back. Frames and steps are immediate operands that each routine writes at its start for the enemy's kind ($05, $07, $05 and 2, 6, 8 pixels for the first kind walking left on level 2). Run on the kit's 6502 from the listings, one call a frame (`test_code_frames.js` holds the Maps tab's first frames the same way), the attack frames, the shot's dashes ($74 left, 5 pixels a frame) and every hazard figure on the Graphics tab came out as the page draws them. Level 4's timed blasts set no pointer on their first call; the Maps tab draws them with their second call's frame.
+
 ## Continues
 
 Level 1's title sets the credits $0A12 to 3. In levels 2 to 6, when the

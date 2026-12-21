@@ -22,9 +22,3 @@ Missing for Platinum: the Play tab.
 Article ideas: the mask game as a mini-game; the disk prompts and the
 level-by-level load; the four-band play screen; level 6's uncalled routine at
 $5552, which sets the cheat flag when only bit 7 of $DC01 reads low.
-
-From the reader review of 21 December 2026 (left for a later pass):
-
-- Graphics tab: the enemies' attacks on levels 2, 4 and 6 (their three frames are set in code) are not animated, nor the hazards whose frames are set in code.
-
-- Levels `maps`: the Sprites switch draws only the objects whose first frame comes from a table; the types that set theirs in code (shots, flashes, the lobbed and falling objects, level 4's path followers and blasts) still show markers.
