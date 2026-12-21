@@ -39,3 +39,8 @@ A note in the VICE tool skill that a snapshot load or an MCP stop ends the memma
 ## Operating system and tools
 
 Linux 6.18 x86_64 in a cloud container without a display (Ubuntu 24.04 base); VICE v3.13.2 (vice-mcp, the Linux GUI release under `xvfb-run`), regenerator2000 0.9.20, Python 3.13, Node 22.22.0, Chromium 141.0.7390.37 from the container's Playwright install for the page checks.
+
+## The Overview rebuild (21 December 2026)
+
+- `70-minisite/overview.md`: "Read every score, date and quotation off the scanned page": the text layer gave Computer Entertainer's stars as `« * *!3/2/`, and only the scan showed 3½ and 3½. The chart Commodore User printed in September 1985 also turned out, on the scan, to be its chart for all machines.
+- `kit/scripts/scan_find.py` found every page here except Ahoy!'s. The `Ahoy_Magazine_*` copies have no text layer, and in the `ahoy-magazine-NN` copies the text layer puts two spaces between words ("Spy  Vs.  Spy"), which the pattern `spy ?vs\.? ?spy` did not allow; `pdftotext` on their PDFs found both reviews. Matching any run of spaces where a pattern has one, or a line in `overview.md` saying to allow for it, would have saved the searches. The kit is not changed here.
