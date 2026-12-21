@@ -97,6 +97,19 @@ Run on the kit's 6502 over the listing's memory (no emulator):
 - Jason's stuck pass, traced: a step right to x 32; `$ADE0` moves him back 4 to x 28 and, his turn
   (`actor_turn`, `$0965`) being 0, keeps it and sets the step to 1, -1 (`$AE08`, `$AE32`); the
   retried place leaves him at y 77. Turn and step never change.
+- Jason in room 38, traced on seed 4 (21 December 2026, `test_camp.js`): from count 5,814 to the end
+  of the round Jason (friend 6) stands at x 148, y 39 in room 38, the player's room, and friend 7, his
+  victim, panics at x 160, y 39 with strength 39, which never falls. The swing (`jason_swing`
+  `$BC6B`) draws three frames on sprite 5, offsets from `weapon_offsets` (`$BB0E`) facing right:
+  -8, -8 first, which `$BD16` adds as 248 and whose carry sets the ninth X bit (sprite 5 at x 452);
+  then +13, -4 (x 217, y 85); then +13, 0 (x 217, y 89). The hit byte (`$08C6`) is read from `$D01E`
+  at `$9D84` at the start of each pass, so each call of `jason_blow_lands` (only while the swing
+  kind is below 4) sees the blow where it was a pass earlier: off screen, then the middle frame. The
+  middle frame touches Jason's sprite and misses friend 7's (sprite image 163, head from row 3) by two
+  pixels; the last frame touches friend 7 (`$08C6` = `%00101100` a pass later) but the swing is then
+  in its hold stage and does not test. Over seeds 1 to 60, 25 blows in the player's room did land on
+  a victim to Jason's right; the ones looked at (seeds 13 and 30) landed with the middle frame on a
+  friend in sprite image 109, head from row 1, so the miss depends on the victim's picture.
 - Frame by frame, the game's loop given 13,300 cycles a frame counts at 4.53 frames a count
   (`test_camp.js`), against the 4.48 measured in play.
 - The jumpscare, frame by frame from room 13 into room 14 with friend 2 dead there: the scream at
@@ -118,7 +131,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### gameplay.html
 
 - Times assume the 4.48 frames between counts measured in the emulator during play, and no blows on friends.
-- The jumpscare and the camp from above run the game's own loop on the kit's 6502 with the interrupt left out: no music and no joystick reading. The jumpscare holds the stick right, as the interrupt's `read_stick` would, and forces the roll to 40 or more; `show_gore`'s roll picks the head or the skulls as the page chooses, each half the time. The sound chip's noise comes from a seeded generator. Sprites touching (`$D01E`) is worked out from the sprites placed in the player's room; the room's picture never touches (`$D01F` reads 0). CHROUT and PLOT are stood in for by the page, as much as the game uses.
+- The jumpscare and the camp from above run the game's own loop on the kit's 6502 with the interrupt left out: no joystick reading, and no music from the loop itself. The jumpscare plays the theme beside it through the Music tab's player (`createDriver`, tune 0, started with the walk), stops it when the scream starts, and starts it again from the same frame when the scream ends: `play_scream` runs with the interrupts off, and `music_swap` (`$C81B`) writes volume 15 (`$D418`) on every step of the music, so the theme comes back at full volume after the scream's last write of volume 0. The jumpscare holds the stick right, as the interrupt's `read_stick` would, and forces the roll to 40 or more; `show_gore`'s roll picks the head or the skulls as the page chooses, each half the time. The sound chip's noise comes from a seeded generator. Sprites touching (`$D01E`) is worked out from the sprites placed in the player's room; the room's picture never touches (`$D01F` reads 0). CHROUT and PLOT are stood in for by the page, as much as the game uses.
 - The camp's times: 4.48 frames a count, and 2 seconds for each scream.
 
 ### graphics.html
