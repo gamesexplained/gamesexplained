@@ -1,0 +1,176 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batman: The Caped Crusader — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.bm-two{grid-template-columns:1fr}}
+.bm-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.bm-table{border-collapse:collapse;font-size:14px;width:100%}
+.bm-table td,.bm-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.bm-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.bm-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.bm-sheet figure{margin:0;background:#4a4a4a;border-radius:4px;padding:3px;text-align:center}
+.bm-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.bm-sheet canvas{image-rendering:pixelated;display:block}
+.bm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bm-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.bm-floor{display:grid;gap:6px;margin:10px 0 26px}
+.bm-floor figure{margin:0;background:#1b1b1f;border-radius:4px;padding:3px;min-height:20px}
+.bm-floor figure.none{background:transparent}
+.bm-floor canvas{image-rendering:pixelated;display:block;width:100%;height:auto}
+.bm-floor figcaption{font:500 10px/1.3 var(--fm);color:#fff;padding:2px 1px 0}
+.bm-floor figcaption b{color:#ffe27a}
+.bm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Ocean</p>
+  <h1>Gameplay</h1>
+  <p class="sub">How the panels, the Batbelt, the objects, the enemies and the energy work, from the code of both adventures.</p>
+</header>
+<main class="wrap">
+
+<section id="panels">
+  <p class="fig">01 · The view</p>
+  <h2 class="t">Rooms drawn as comic panels</h2>
+  <p>Each room is a framed panel drawn over the one before. When Batman walks out of a room, the screen behind is dimmed to blue and black and the next room's panel is drawn on top, at the place and size its record gives, so the last few rooms stay visible behind it like the frames of a comic page (<a href="source-bird.html#1F56" title="$1F56"><code>draw_room_panel</code></a>). The game keeps the last four rooms in a ring (<a href="source-bird.html#007B" title="$007B"><code>view_rooms</code></a>) and redraws them in order, oldest first, whenever the view has to be rebuilt.</p>
+  <figure class="overview-shot"><img src="reference/bird-panel-overlay.png" width="384" height="272" alt="A small panel of the Batcave's computer room drawn over the larger panel of the room before, which shows dimmed in blue around it"><figcaption>A new panel over the dimmed one before it, in <i>A Bird in the Hand</i>'s Batcave.</figcaption></figure>
+  <p>A room is built from blocks of 4 by 4 characters, from the floor's own set of characters and colours (<a href="source-bird.html#1D12" title="$1D12"><code>draw_block</code></a>). The <a href="levels.html">Maps</a> tab draws every room this way. Some rooms carry a caption in the top left corner of their panel, such as INSERT THE DISK... in the Batcave at the start.</p>
+</section>
+
+<section id="moving">
+  <p class="fig">02 · Moving</p>
+  <h2 class="t">Through the sides, up, and down</h2>
+  <p>Walking off the side of a panel leads to the next room along the floor's row, where its record says there is a way out (<a href="source-bird.html#2D86" title="$2D86"><code>move_left</code></a>). Pushing up near a room's way up goes to the room a row before (<a href="source-bird.html#2678" title="$2678"><code>move_up</code></a>), and pushing down over the gap in the floor drops to the room a row after (<a href="source-bird.html#26FF" title="$26FF"><code>move_down</code></a>). Ropes are climbed with the stick held diagonally. A few ways up and down lead to another floor, and some are locked until the right object is used; the <a href="controls.html">Controls</a> tab has every move.</p>
+</section>
+
+<section id="utility">
+  <p class="fig">03 · The Batbelt</p>
+  <h2 class="t">The utility screen</h2>
+  <p>Pulling down with fire held opens the utility screen. The belt holds twelve objects, each shown as a sprite in its slot, and a bat-shaped cursor picks them and the five icons: back to the game, sound, restart, drop and use (<a href="source-bird.html#12F4" title="$12F4"><code>icon_routines</code></a>). Four energy bars and the percentage done are shown above the belt.</p>
+  <figure class="overview-shot"><img src="reference/bird-utility-screen.png" width="384" height="272" alt="The utility screen: two columns of six belt slots, the percentage 0% in a box at the top, the bat cursor and three icons in the middle, the four energy bars below and two more icons at the bottom"><figcaption>The utility screen at the start of <i>A Bird in the Hand</i>: an empty belt and 0%.</figcaption></figure>
+  <p>Objects in a room are drawn as small markers on the floor of its panel, and walking over one picks it up into the first free slot. Using an object first checks that it is allowed here: each has a place in <a href="source-bird.html#145D" title="$145D"><code>item_places</code></a>, either anywhere or one floor and room (<a href="source-bird.html#140E" title="$140E"><code>item_allowed_here</code></a>). Then its own routine runs, and if that reports success the object's points are added to the percentage, once (<a href="source-bird.html#13C8" title="$13C8"><code>icon_use</code></a>). A dropped object stays where Batman left it, on that floor and in that room.</p>
+</section>
+
+<section id="items">
+  <p class="fig">04 · Objects</p>
+  <h2 class="t">What every object does</h2>
+  <p>Each adventure has 24 objects, the last six of them food. The tables give each one's points, where it can be used and what its routine does. The names are the game's own.</p>
+  <h3 style="margin:18px 0 8px">A Bird in the Hand</h3>
+  <div class="plate" style="overflow-x:auto"><table class="bm-table">
+    <tr><th>Object</th><th>Points</th><th>Where</th><th>What it does</th></tr>
+    <tr><td>SET OF TOOLS</td><td>1</td><td>the Batcave, room <code>$0A</code></td><td>Mends the Batcomputer: COMPUTER OPERATIONAL! (<a href="source-bird.html#1510" title="$1510"><code>use_computer_part</code></a>)</td></tr>
+    <tr><td>CONTROL DISK</td><td>1</td><td>the Batcave, room <code>$0A</code></td><td>Once the computer is mended, shows the clue THE =GAMES= PEOPLE PLAY; before, BATCOMPUTER OUT OF ORDER! (<a href="source-bird.html#14F6" title="$14F6"><code>use_computer_disk</code></a>)</td></tr>
+    <tr><td>GAMES DISK</td><td>10</td><td>floor 2, room <code>$27</code></td><td>Ends the adventure: COMPUTER STOPPED (<a href="source-bird.html#1520" title="$1520"><code>use_last_item</code></a>)</td></tr>
+    <tr><td>DART</td><td>18</td><td>floor 3, room 5</td><td>Changes a block of the room and puts the PASS CARD in play on floor 3 (<a href="source-bird.html#170A" title="$170A"><code>use_shape_2</code></a>)</td></tr>
+    <tr><td>PASS CARD</td><td>9</td><td>anywhere</td><td>Opens the door of room <code>$13</code> on floor 1 (<a href="source-bird.html#1596" title="$1596"><code>use_door_room_19</code></a>)</td></tr>
+    <tr><td>LOCKPICK</td><td>7</td><td>anywhere</td><td>Opens the door of room <code>$0C</code> on floor 1 (<a href="source-bird.html#1586" title="$1586"><code>use_door_room_12</code></a>)</td></tr>
+    <tr><td>DOOR KEY</td><td>8</td><td>anywhere</td><td>Unlocks a locked way up or down in the room (<a href="source-bird.html#15A6" title="$15A6"><code>use_passage_key</code></a>)</td></tr>
+    <tr><td>LIFT KEY</td><td>6</td><td>floor 3, room 9</td><td>Throws a switch, standing at its place, which changes which room the view shows next (<a href="source-bird.html#16AC" title="$16AC"><code>use_switch</code></a>)</td></tr>
+    <tr><td>ROPE</td><td>12</td><td>floor 3, room <code>$1D</code></td><td>Hangs a rope in the room (<a href="source-bird.html#1718" title="$1718"><code>use_shape_1</code></a>)</td></tr>
+    <tr><td>FLASH LIGHT</td><td>9</td><td>anywhere</td><td>Lights the <a href="#dark">dark rooms</a> (<a href="source-bird.html#14CD" title="$14CD"><code>use_flag_2</code></a>)</td></tr>
+    <tr><td>VIDEO TAPE</td><td>1</td><td>anywhere, working on floor 2</td><td>Turns on a room's computer lights (<a href="source-bird.html#14BA" title="$14BA"><code>use_lights</code></a>)</td></tr>
+    <tr><td>BATARANG</td><td>4</td><td>anywhere</td><td>From now on a punch throws the batarang (<a href="source-bird.html#14E5" title="$14E5"><code>use_flag_1</code></a>)</td></tr>
+    <tr><td>MAGNET</td><td>9</td><td>anywhere</td><td>Sets a flag no code was found to test (<a href="source-bird.html#14AA" title="$14AA"><code>use_flag_4</code></a>)</td></tr>
+    <tr><td>FALSE NOSE</td><td>2</td><td>anywhere</td><td>Enemies leave Batman alone for about 40 seconds (<a href="source-bird.html#1727" title="$1727"><code>use_shield</code></a>)</td></tr>
+    <tr><td>TRAINIES</td><td>2</td><td>anywhere</td><td>Batman walks faster for about 40 seconds (<a href="source-bird.html#169D" title="$169D"><code>use_speed</code></a>)</td></tr>
+    <tr><td>TRUMPET</td><td>1, never given</td><td>anywhere</td><td>Plays tune <code>$0F</code> and fails (<a href="source-bird.html#157F" title="$157F"><code>use_tune</code></a>)</td></tr>
+    <tr><td>DAGGER, HAND-GRENADE</td><td>0</td><td>anywhere</td><td>Two wipes, then eight points off the energy (<a href="source-bird.html#148F" title="$148F"><code>use_poison</code></a>)</td></tr>
+    <tr><td>A FRIED EGG, CUP CAKE, BANANA, TOAST, SWEET, LEMONADE</td><td>0</td><td>anywhere</td><td>Up to 40 points of <a href="#energy">energy</a> back (<a href="source-bird.html#1732" title="$1732"><code>use_energy</code></a>)</td></tr>
+  </table></div>
+  <h3 style="margin:18px 0 8px">A Fete Worse than Death</h3>
+  <div class="plate" style="overflow-x:auto"><table class="bm-table">
+    <tr><th>Object</th><th>Points</th><th>Where</th><th>What it does</th></tr>
+    <tr><td>MONEY</td><td>3</td><td>anywhere, working in room <code>$33</code> of floor 2</td><td>Plays the fruit machine; three matching reels put the JOKER CARD in play (<a href="source-fete.html#1588" title="$1588"><code>use_money</code></a>)</td></tr>
+    <tr><td>JOKER CARD</td><td>8</td><td>anywhere</td><td>Unlocks the way between rooms <code>$15</code> and <code>$0D</code> on floor 2 (<a href="source-fete.html#16F3" title="$16F3"><code>use_joker_card</code></a>)</td></tr>
+    <tr><td>WIRE CUTTERS</td><td>10</td><td>anywhere</td><td>Cut one of the ten wires on floor 3; after the last, the floor 1 wanderer comes for Batman (<a href="source-fete.html#1849" title="$1849"><code>use_wire_cutters</code></a>)</td></tr>
+    <tr><td>ROPE</td><td>12</td><td>anywhere</td><td>Ends the adventure: YOU HAVE RESCUED ROBIN (<a href="source-fete.html#1879" title="$1879"><code>use_rope</code></a>)</td></tr>
+    <tr><td>GAS MASK</td><td>15</td><td>anywhere</td><td>Stops the gas on floor 3 taking energy (<a href="source-fete.html#1594" title="$1594"><code>use_gas_mask</code></a>)</td></tr>
+    <tr><td>HAMMER+NAILS</td><td>6</td><td>anywhere</td><td>Nails down the loose plank on floor 2 (<a href="source-fete.html#06DE" title="$06DE"><code>move_plank</code></a>)</td></tr>
+    <tr><td>SHADES</td><td>5</td><td>floor 2</td><td rowspan="3">Lights the <a href="#dark">dark rooms</a> of the floor it is used on (<a href="source-fete.html#15AF" title="$15AF"><code>use_light</code></a>)</td></tr>
+    <tr><td>LIGHT BULB</td><td>9</td><td>the Batcave, room <code>$10</code></td></tr>
+    <tr><td>FLASH LIGHT</td><td>7</td><td>anywhere</td></tr>
+    <tr><td>FALSE TEETH</td><td>4</td><td>anywhere</td><td>Put in Batman's teeth: no food works without them (<a href="source-fete.html#16E3" title="$16E3"><code>use_false_teeth</code></a>)</td></tr>
+    <tr><td>BATARANG</td><td>6</td><td>anywhere</td><td>From now on a punch throws the batarang</td></tr>
+    <tr><td>CAMERA</td><td>4</td><td>anywhere</td><td>SMILE!, with a flash of eight sprites (<a href="source-fete.html#16AA" title="$16AA"><code>use_camera</code></a>)</td></tr>
+    <tr><td>EARS</td><td>4</td><td>anywhere</td><td>Overhear HELP ME! and HEAD FOR THE COAST! (<a href="source-fete.html#163F" title="$163F"><code>use_ears</code></a>)</td></tr>
+    <tr><td>HARMONICA</td><td>7, never given</td><td>anywhere</td><td>Plays tune <code>$0F</code> and fails (<a href="source-fete.html#16EC" title="$16EC"><code>use_harmonica</code></a>)</td></tr>
+    <tr><td>CLOGS</td><td>0</td><td>anywhere</td><td>Batman walks faster for about 34 seconds (<a href="source-fete.html#183A" title="$183A"><code>use_clogs</code></a>)</td></tr>
+    <tr><td>TOILET ROLL</td><td>0</td><td>anywhere</td><td>Always works, and does nothing else</td></tr>
+    <tr><td>ELEPHANT, DAGGER</td><td>0</td><td>anywhere</td><td>Eight points off the energy (<a href="source-fete.html#17A3" title="$17A3"><code>use_hurt_item</code></a>)</td></tr>
+    <tr><td>CHICKEN, COCONUT, CARROTS, PINT OF MILK, FISH, COLA</td><td>0</td><td>anywhere</td><td>Energy back, once the FALSE TEETH are in (<a href="source-fete.html#18DE" title="$18DE"><code>use_food</code></a>)</td></tr>
+  </table></div>
+  <p class="cap">Times are in counts of eight frames, at 50 frames a second.</p>
+</section>
+
+<section id="percent">
+  <p class="fig">05 · Percentage</p>
+  <h2 class="t">One hundred per cent, almost</h2>
+  <p>The percentage on the utility screen rises only when an object works for the first time, by that object's points from <a href="source-bird.html#1475" title="$1475"><code>item_points</code></a>. In each adventure the points add up to exactly 100. But the TRUMPET and the HARMONICA always report failure, so their points are never added: the most <i>A Bird in the Hand</i> can show is 99 per cent and <i>A Fete Worse than Death</i> 93. The <a href="discoveries.html#hundred">Discoveries</a> tab has the detail.</p>
+</section>
+
+<section id="dark">
+  <p class="fig">06 · Dark rooms</p>
+  <h2 class="t">Dark rooms</h2>
+  <p>A room whose record has bit 5 set in its first byte is drawn dark until a light is used: its blocks in one dark character, its missiles not drawn, and only four sprites shown (<a href="source-bird.html#1D77" title="$1D77"><code>room_dark</code></a>). In <i>A Bird in the Hand</i> the FLASH LIGHT lights every dark room. In <i>A Fete Worse than Death</i> each floor has its own light: SHADES, the LIGHT BULB or the FLASH LIGHT lights the floor it is used on, and dropping the SHADES darkens floor 2 again, as dropping the FLASH LIGHT darkens floor 3 (<a href="source-fete.html#15D7" title="$15D7"><code>light_bits</code></a>).</p>
+</section>
+
+<section id="energy">
+  <p class="fig">07 · Energy</p>
+  <h2 class="t">Four bars of energy</h2>
+  <p>Batman's energy is four bars on the utility screen (<a href="source-bird.html#003B" title="$003B"><code>energy_bars</code></a>). Once every 256 frames, about five seconds, a point goes from a bar chosen at random (<a href="source-bird.html#7D86" title="$7D86"><code>drain_energy</code></a>), and an enemy that knocks Batman down takes four more (<a href="source-bird.html#343F" title="$343F"><code>knock_down_batman</code></a>). On floor 3 of <i>A Fete Worse than Death</i> a gas drains a point every eighth frame until the GAS MASK is used. A warning sound plays when a bar runs low, and when all four are empty the game prints GAME OVER, plays tune <code>$0A</code> and waits for fire before starting the same adventure again (<a href="source-bird.html#0677" title="$0677"><code>check_energy_out</code></a>). Food gives energy back, and so does beating an enemy: as it runs off, every bar that is not full gains a point (<a href="source-bird.html#3310" title="$3310"><code>enemy_run_off</code></a>).</p>
+</section>
+
+<section id="enemies">
+  <p class="fig">08 · Enemies</p>
+  <h2 class="t">Who comes through the doors</h2>
+  <p>Every sixteenth frame, a room may send in an enemy through one of its entry points, of a type picked at random from the four its floor allows (<a href="source-bird.html#30E1" title="$30E1"><code>spawn_enemy</code></a>, <a href="source-bird.html#323D" title="$323D"><code>spawn_types</code></a>). No more than four enemies are in a room at once, and none ever comes into the Batcave. Each floor also has one wanderer that keeps to its own room. The <a href="graphics.html#enemies">Graphics</a> tab shows all nine types of each adventure.</p>
+  <p>Each type takes a number of hits: seven for type 1, four for types 2 to 4, two for the rest (<a href="source-bird.html#3D06" title="$3D06"><code>enemy_hits_start</code></a>). A punch or a low kick pushes an enemy back; a high kick throws it up in the air, and one thrown or pushed off the floor falls out of the panel. A beaten enemy walks back out through the door it came in by. In <i>A Fete Worse than Death</i> the ROPE is not in the game at the start: the wanderer of floor 1 only appears in room <code>$29</code> once the ten wires of floor 3 are cut, and beating it leaves the ROPE where it falls (<a href="source-fete.html#34A2" title="$34A2"><code>enemy_beaten</code></a>).</p>
+</section>
+
+<section id="endings">
+  <p class="fig">09 · The endings</p>
+  <h2 class="t">How each adventure ends</h2>
+  <p><i>A Bird in the Hand</i> ends when the GAMES DISK is used in room <code>$27</code> of floor 2: sixteen wipes in changing colours, then COMPUTER STOPPED. <i>A Fete Worse than Death</i> ends when the ROPE is used: YOU HAVE RESCUED ROBIN. Either way the game waits for fire and starts the same adventure again from the Batcave.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

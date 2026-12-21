@@ -121,7 +121,7 @@ class Carry(unittest.TestCase):
         user = lambda a, n, t='Subroutine': {'address': a, 'name': n, 'type': t, 'kind': 'user'}
         game(cls.src, [user(L['start'], 'level_start'), user(L['draw'], 'draw_bar'),
                        user(L['move'], 'flip_save'), user(L['table'], 'bar_colours', 'UserDefined'),
-                       user(L['save'], 'save_flag', 'UserDefined'), user(0xF0, 'bar_x', 'ZeroPageAbsoluteAddress')],
+                       user(L['save'], 'save_flag', 'UserDefined'), user(L['loop'], 'b_%04X' % L['loop']), user(0xF0, 'bar_x', 'ZeroPageAbsoluteAddress')],
              [{'address': L['start'], 'type': 'line',
                'text': 'Starts the level: clears bar_x ($F0), draws the bar (draw_bar, $%04X), flips save_flag '
                        'and draws again, then copies the four bar_colours to the screen at $0400.' % L['draw']},
@@ -180,6 +180,12 @@ class Carry(unittest.TestCase):
         # the variable's own label and comment go to the copy's address
         names = {s['name']: s['address'] for s in self.R['symbols']}
         self.assertEqual(names['bar_x'], 0xE0)
+
+    def test_a_name_that_spells_its_address_spells_the_copys(self):
+        names = {s['name']: s['address'] for s in self.R['symbols']}
+        at = self.twin(self.L['loop'])
+        self.assertEqual(names.get('b_%04X' % at), at, sorted(names))
+        self.assertNotIn('b_%04X' % self.L['loop'], names)
 
     def test_addresses_rewritten_and_comments_flagged(self):
         c = self.comment(self.L['start'])
