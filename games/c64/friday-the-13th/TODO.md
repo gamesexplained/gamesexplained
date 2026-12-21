@@ -21,3 +21,9 @@ Tier: gold.
 - The jumpscare plays without the music that plays between rooms; the theme under the walk, then the scream, would be closer to the game.
 - Gold pass: the Gameplay tab's jumpscare and camp sections and the Discoveries entry on the stuck Jason are new agent copy, added 15 November 2026 at Aaron's request.
 - In one round of 40 on the camp from above, Jason also stood still for the rest of the round in room 38, at x 148, y 39, with his victim in the same room; why is not known.
+
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Gameplay `camp` on a phone: the four maps shrink to about 330 pixels in all; stack them at full width on narrow screens, and keep the Pause button and speed menu clear of the floating Contents button.
+- Discoveries or Overview: a short note on the cartridge conversion (facts.md, "The cartridge conversion"), if it is worth a reader's time.
+- Features marked "differs" for the title music (the introduction plays only the scream): name the source that says it has music before a page sets the two side by side.
