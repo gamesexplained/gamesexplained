@@ -152,3 +152,13 @@ addresses are Training's:
   through the type-3 exits of rooms 62 and 63 live. The game has fifteen
   type-3 exits, several on the route. The Warlord fight and the final leg from room 72 are
   still not played.
+
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Training: put the findings of `parts/training` on the pages (Gameplay `#tournament` now gives its two-player rules); a section of its own would suit Discoveries or Gameplay.
+- Solution `#blocked` and the Solution subtitle: "only six scrolls (1, 2, 3, 4, 6 and 8)" is not backed by `facts.md` or `solver/` (which finds one order of all eight). Run the search over combinations and record it, or cut the claim back.
+- Discoveries `#leftovers`: settle whether the character set at `$E000` is unused (facts.md says set 2 uses `$E000`), and draw the 29 head sprites and spare images from their bytes.
+- Discoveries `#combo-bug`: say what the hero's slot does with combination 5, or end on the store; explain or drop `$3179`.
+- Maps: rooms 37, 66 and 67 have no exits in or out; a Discoveries section drawing them, recorded in facts.md.
+- Maps on a phone: the map opens as a thin strip; open it zoomed to the start room.
+- Music `#effects`: five rows say "the search found no call with this number"; state them as "the game never plays it".

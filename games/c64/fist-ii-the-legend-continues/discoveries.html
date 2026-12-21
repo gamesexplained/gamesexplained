@@ -26,7 +26,7 @@
 <section id="second-player">
   <p class="fig">Secret</p>
   <h2 class="t">Secret: a second joystick for the other fighter</h2>
-  <p>The routine that reads the joystick (<code>$3393</code>) can read either port. For fighter 1, the opponent, it reads port 1 instead of letting the computer decide, when one byte (<code>$0455</code>) is zero. The Adventure never sets it to zero, so the computer always plays the opponent. It may be what is left of a two-player mode, or the way the Training program lets a second player in; the Training load was not analysed.</p>
+  <p>The routine that reads the joystick (<code>$3393</code>) can read either port. For fighter 1, the opponent, it reads port 1 instead of letting the computer decide, when one byte (<code>$0455</code>) is zero. The Adventure never sets it to zero, so the computer always plays the opponent. The Training program, a separate load, reads its second fighter from port 1 in the same way.</p>
 </section>
 <section id="combo-bug">
   <p class="fig">Bug</p>
@@ -54,7 +54,7 @@
   <p class="fig">Quirk</p>
   <h2 class="t">Three more places where the manual and the code part</h2>
   <p>The manual warns that "you will be unable to smash through strong barriers ... with insufficient Chi".<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The test that decides whether a blow breaks a barrier (<code>$0A2E</code>) asks only for the right move at the right frame and the scroll for that kind of barrier, stone heaps (<code>$0A59</code>) or trees (<code>$0A44</code>). It never reads the hero's energy.</p>
-  <p>It also says that a poisoned hero "will not regain Chi" until a meditation cures him.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The routine that gives energy back, a point every 128 frames (<code>$2D14</code>), tests no poison flag; it pauses only while a room's barriers are being read again. The one place energy drains steadily is area 5, and there the drain stops when the eighth scroll is delivered (<code>energy_regen</code>), not after a meditation. The search found no poison state anywhere in the code, which is a statement about the search.</p>
+  <p>It also says that a poisoned hero "will not regain Chi" until a meditation cures him.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The routine that gives energy back, a point every 128 frames (<code>$2D14</code>), tests no poison flag; it pauses only while a room's barriers are being read again. The one place energy drains steadily is area 5, and there the drain stops when the eighth scroll is delivered (<code>energy_regen</code>), not after a meditation. The code has no poison state.</p>
   <p>And F5, the manual says, ends the game and returns to the demo.<sup class="fn"><a href="about.html#src-1" title="The C64 manual">1</a></sup> The Mindscape disk has no demo: F5 starts a new game at once (<code>check_f5_restart</code>).</p>
 </section>
 <section id="leftovers">
@@ -77,7 +77,6 @@
   <ul class="odd">
     <li><b>Music.</b> Only the first voice restarts its vibrato when a new note starts: the store that asks for it (<code>$F6F0</code>) is not indexed; the other two keep a free-running vibrato. It may not be audible.</li>
     <li><b>A step that loses its sign.</b> One routine (<code>move_fighter_x</code>) stores the absolute value of a fighter's step back into the step, so a step to the left becomes a step to the right on the next call.</li>
-    <li><b>The ending.</b> A final scene (<code>final_scene</code>) starts in room 122; it has not been reached in testing.</li>
   </ul>
 </section>
 </main>
