@@ -2,13 +2,65 @@
   "title": "A Fete Worse than Death",
   "order": 2,
   "video": {
-    "screen": "",
-    "charset": ""
+    "screen": "$C800",
+    "charset": "$C000"
   },
   "coverage": {
-    "exclude": [],
+    "exclude": [
+      [
+        "$0400",
+        "$061F",
+        "the loader's screen and work space below BAT2's load address $0620; the game never reads it"
+      ],
+      [
+        "$3F14",
+        "$3FFF",
+        "uninitialised RAM saved with the file: the noisy $00/$FF power-up values of the machine it was saved on; no code reads or writes it"
+      ],
+      [
+        "$4800",
+        "$4BFF",
+        "the bank-1 screen (utility screen and energy bars), drawn at run time; the file holds uninitialised RAM there"
+      ],
+      [
+        "$7BA4",
+        "$7BFF",
+        "uninitialised RAM saved with the file, after the 50 room_records entries load_floor fills; no code reads it"
+      ],
+      [
+        "$BFF8",
+        "$BFFF",
+        "uninitialised RAM saved with the file, after floor 3's room index; no code reads it"
+      ],
+      [
+        "$D080",
+        "$DFFF",
+        "uninitialised RAM saved with the file: the noisy $00/$FF power-up values of the machine it was saved on; no code reads or writes it (RAM under the I/O area)"
+      ],
+      [
+        "$FFD8",
+        "$FFFE",
+        "uninitialised RAM saved with the file: the noisy $00/$FF power-up values of the machine it was saved on; no code reads or writes it; init_interrupts writes the NMI and IRQ vectors at $FFFA and $FFFE at run time"
+      ],
+      [
+        "$C800",
+        "$CBFF",
+        "the play screen (bank 3), drawn at run time; the file holds leftover screen contents there"
+      ]
+    ],
     "extra": [],
-    "include": []
+    "include": [
+      [
+        "$D000",
+        "$D07F",
+        "the last two batarang frames, in the RAM under the I/O area, which the video chip reads"
+      ],
+      [
+        "$E000",
+        "$F17F",
+        "Batman's frames, in the RAM under the KERNAL ROM, which set_batman_frame reads with the ROM banked out"
+      ]
+    ]
   },
   "io": []
 }

@@ -1713,7 +1713,7 @@
   },
   {
    "address": 121,
-   "name": "room_slope",
+   "name": "up_x",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -2643,7 +2643,7 @@
   },
   {
    "address": 3352,
-   "name": "a_0D18",
+   "name": "screen_page",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -11052,7 +11052,7 @@
   {
    "address": 121,
    "type": "line",
-   "text": "Byte 6 of the room's record, bits 1-5 doubled with bit 7 kept as the sign."
+   "text": "The x of the room's way up: byte 6 of its record, bits 1-5 doubled, with bit 7 kept as the sign (negative for none)."
   },
   {
    "address": 122,
@@ -11287,7 +11287,7 @@
   {
    "address": 2576,
    "type": "line",
-   "text": "Reads the joystick in port 2 ($DC00, inverted so a press is 1) into controls ($03), then selects five keyboard columns (key_columns $46F7) and for each whose row bit (key_rows $46FC) reads pressed ORs that key's joystick bit (key_bits $45A1) in."
+   "text": "Reads the joystick in port 2 ($DC00, inverted so a press is 1) into controls ($03), then for each of five keys writes its port A value (key_rows $46F7) to $DC00 and tests its port B bit (key_cols $46FC) in $DC01, ORing in that key's joystick bit (key_bits $45A1) when it reads pressed."
   },
   {
    "address": 2592,
@@ -11332,7 +11332,7 @@
   {
    "address": 2760,
    "type": "line",
-   "text": "NMI handler: restarts CIA 2's timer A from $FFFF, copies the eight sprite positions from sprite_xy ($61-$70) and their x high bits ($71) to the video chip, and jumps to the sound driver (play_sound)."
+   "text": "NMI handler: restarts CIA 2's timer A from $FFFF, copies the eight sprite positions from nmi_sprite_x ($61-$70) and their x high bits ($71) to the video chip, and jumps to the sound driver (play_sound)."
   },
   {
    "address": 2761,
@@ -11672,7 +11672,7 @@
   {
    "address": 3854,
    "type": "line",
-   "text": "Puts the batarang at batarang_x (A - 8) and batarang_y plus the window's origin ($2C, $2D) into sprite_xy ($54 x, $5C y), and spins it by setting its pointer ($CBFB) to $3A-$41 from bits 1-3 of frame_count."
+   "text": "Puts the batarang at batarang_x (A - 8) and batarang_y plus the window's origin ($2C, $2D) into sprite_x_3 ($54) and sprite_y_3 ($5C), and spins it by setting its pointer ($CBFB) to $3A-$41 from bits 1-3 of frame_count."
   },
   {
    "address": 3891,
@@ -11997,7 +11997,7 @@
   {
    "address": 5804,
    "type": "line",
-   "text": "Item routine for shape 4: works only with Batman's x/8 equal to 2. Toggles switch_state, redraws two screen characters (put_room_char) from switch_tiles, adds the room switch_rooms[state] to the view list ($7B), sets item_places for shape 1 to that room, and clears the four enemies."
+   "text": "Item routine for shape 4: works only with Batman's x/8 equal to 2. Toggles switch_state, redraws two screen characters from switch_tiles_a and switch_tiles_b, adds the room switch_rooms[state] to the view list ($7B), sets item_places for shape 1 to that room, and clears the four enemies."
   },
   {
    "address": 5889,
@@ -12242,7 +12242,7 @@
   {
    "address": 6503,
    "type": "line",
-   "text": "For each bar below 8, colours its 2-by-2 label cells from bar_colours ($465A): the bar's own colours, or the warning colours at offset $2C when frame_count bit 4 is set."
+   "text": "For each bar below 8, colours its 2-by-2 label cells from cell_colours ($465A): the bar's own colours, or the warning colours at offset $2C when frame_count bit 4 is set."
   },
   {
    "address": 6574,
@@ -12362,7 +12362,7 @@
   {
    "address": 7007,
    "type": "line",
-   "text": "Draws 2-by-2 icon A at column X, row Y: characters $50 + 4 * A onwards with colours from icon_colours ($460A)."
+   "text": "Draws 2-by-2 icon A at column X, row Y: characters $50 + 4 * A onwards with colours from icon_colour_base ($460A)."
   },
   {
    "address": 7040,
@@ -12532,7 +12532,7 @@
   {
    "address": 7608,
    "type": "line",
-   "text": "Reads room A's record. Loads the floor (load_floor), points read_record_byte at the record (room_record) and the room-change code at $2504/$250C at it too, then reads: byte 0 to room_flags and room_dark (bit 5) and to room_shift; byte 1, the panel's place, high nibble + 1 to view_col and low nibble + 1 to view_row, with their sprite coordinates panel_sx (x 4 + 12) and panel_sy (x 8 + $36); bytes 2 and 3, the address of the room's block map, kept on the stack; byte 4 to room_exits; byte 5 to room_gap, bit 6 to lock_down; byte 6 bit 0 to floor_skip, bit 6 to lock_up, the rest to room_slope; byte 7 to room_byte7; byte 8 into the LDA at $2065 ($FF for none, otherwise passed to $230E). Then keeps the address of the byte after the record at $2332, switches to the block map, and reads its first byte: width in blocks (high nibble) to room_width, panel_cols (x 4) and panel_w (x 16), height (low nibble) to room_height, panel_rows (x 4) and panel_h (x 32), and the right and bottom edges into the CMPs at $1FE0 and $1FEB. Last, finds the floor Batman stands on: the first row of blocks (after floor_skip of them) whose first, last or middle block has bit 7 set, setting floor_y to that row x 32 - 10. A map with no such row hangs in a loop flashing the border ($1ED1)."
+   "text": "Reads room A's record. Loads the floor (load_floor), points read_record_byte at the record (room_record) and the room-change code at $2504/$250C at it too, then reads: byte 0 to room_flags and room_dark (bit 5) and to room_shift; byte 1, the panel's place, high nibble + 1 to view_col and low nibble + 1 to view_row, with their sprite coordinates panel_sx (x 4 + 12) and panel_sy (x 8 + $36); bytes 2 and 3, the address of the room's block map, kept on the stack; byte 4 to room_exits; byte 5 to room_gap, bit 6 to lock_down; byte 6 bit 0 to floor_skip, bit 6 to lock_up, bits 1-5 doubled, with bit 7 as the sign, to up_x (the way up's x); byte 7 to room_byte7; byte 8 into the LDA at $2065 ($FF for none, otherwise passed to $230E). Then keeps the address of the byte after the record at $2332, switches to the block map, and reads its first byte: width in blocks (high nibble) to room_width, panel_cols (x 4) and panel_w (x 16), height (low nibble) to room_height, panel_rows (x 4) and panel_h (x 32), and the right and bottom edges into the CMPs at $1FE0 and $1FEB. Last, finds the floor Batman stands on: the first row of blocks (after floor_skip of them) whose first, last or middle block has bit 7 set, setting floor_y to that row x 32 - 10. A map with no such row hangs in a loop flashing the border ($1ED1)."
   },
   {
    "address": 7889,
@@ -12572,7 +12572,7 @@
   {
    "address": 8022,
    "type": "line",
-   "text": "Reads room A (read_room) and draws its panel over the view. Notes the floor's light block (light_cells into the CMP at $1FC3) and clears light_row, then dims the whole screen: every cell keeps its character, cells with character $FF go black and every other cell not already black goes blue (6), so older panels sit dimmed behind the new one. Puts back missile cells, when item 2 may be used here (item_allowed_here) puts block shape_2_count at position 5 of room 5's map (set_room_block), then draws the room's blocks row by row (draw_block), noting the cell of the light block in light_col and light_row. Then the frame (draw_panel_border), clears the missiles, draws the room's objects ($243A) and, when the room is lit, the floor gap and walls: room_gap's six characters (gap_chars) under the panel; a wall at the right edge unless room_exits bit 0, and at the left edge unless bit 1, in the floor's wall characters (wall_chars); the record's byte 8 passed to $230E when it is not $FF; and in rooms $1D and 5 of floor 3 the character $E5 from e5_pattern, with a column of it at x shape_1_state when that is set. Last it sets up the sprite splits and Batman (panel_sprite_splits)."
+   "text": "Reads room A (read_room) and draws its panel over the view. Notes the floor's light block (light_cells into the CMP at $1FC3) and clears light_row, then dims the whole screen: every cell keeps its character, cells with character $FF go black and every other cell not already black goes blue (6), so older panels sit dimmed behind the new one. Puts back missile cells, when item 2 may be used here (item_allowed_here) puts block shape_2_count at position 5 of room 5's map (set_room_block), then draws the room's blocks row by row (draw_block), noting the cell of the light block in light_col and light_row. Then the frame (draw_panel_border), clears the missiles, draws the room's objects ($243A) and, when the room is lit, the floor gap and walls: room_gap's six characters (gap_edge_chars) under the panel; a wall at the right edge unless room_exits bit 0, and at the left edge unless bit 1, in the floor's wall characters (wall_chars); the record's byte 8 passed to $230E when it is not $FF; and in rooms $1D and 5 of floor 3 the character $E5 from e5_pattern, with a column of it at x shape_1_state when that is set. Last it sets up the sprite splits and Batman (panel_sprite_splits)."
   },
   {
    "address": 8132,
@@ -12942,7 +12942,7 @@
   {
    "address": 9848,
    "type": "line",
-   "text": "Stick up. Batman must be facing away (turn angle 0), or he turns first (turn_to). Unlocked and on the floor, within ten pixels of the way up (up_x), he goes through it: with room_exits bit 5 to the room above (room number - 8, skipping empty numbers) or, with bit 7 to another floor (follow_link), arriving at its way up or its floor gap as the link says; with bit 3 alone to the room room_shift away, arriving beside its way up facing the front. The new room is entered as a new panel."
+   "text": "Stick up. Batman must be facing away (turn angle 0), or he turns first (turn_to). Unlocked and on the floor, within ten pixels of the way up (up_x + 7), he goes through it: with room_exits bit 5 to the room above (room number - 8, skipping empty numbers) or, with bit 7 to another floor (follow_link), arriving at its way up or its floor gap as the link says; with bit 3 alone to the room room_shift away, arriving beside its way up facing the front. The new room is entered as a new panel."
   },
   {
    "address": 9983,
