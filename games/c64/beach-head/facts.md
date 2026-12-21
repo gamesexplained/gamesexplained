@@ -130,3 +130,7 @@ once a pass. An audit of every comment is recommended.
   fire ended the demo and gave the player the beach.
 - Each stage's screen, reached by setting PC to its entry from the map's
   main loop: `reference/*.png`.
+- The splash's shapes last about 2, 4, 8, 16 frames ($67-$6A; the 32 set for $6B is
+  replaced by 14 at once), then 14, 12, 10, 8, 6, 4, 2 ($6B-$71) (grow_shell_splash,
+  fade_shell_splash, shorten_splash_step).
+
