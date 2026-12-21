@@ -1,0 +1,110 @@
+'use strict';
+// node games/spectrum/atic-atac/atic-browser.js _site [--chromium /usr/bin/chromium]
+const {start,watchErrors}=require('../../../kit/scripts/play_browser');
+const assert=require('node:assert/strict');
+async function check(server,touch){
+  const page=await server.browser.newPage({viewport:touch?{width:390,height:844}:{width:1320,height:940},hasTouch:touch});
+  const errors=watchErrors(page,server.base);
+  await page.route('https://**/*',route=>route.abort());
+  await page.addInitScript(()=>{
+    localStorage.setItem('gamesexplained.crt','0');
+    const play=AudioBufferSourceNode.prototype.start;
+    window.peaks=[];
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const data=this.buffer.getChannelData(0);
+      window.peaks.push(data.reduce((m,x)=>Math.max(m,Math.abs(x)),0));
+      return play.apply(this,args);
+    };
+  });
+  async function open(file){
+    console.log(touch?'phone':'desktop',file);
+    await page.goto(server.base+'/spectrum/atic-atac/'+file+'.html');
+    if(file!=='index')await page.waitForSelector('#aa-error[hidden]',{state:'attached'});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' overflows');
+  }
+  const text=id=>page.locator('#'+id).innerText();
+  const click=s=>touch?page.tap(s):page.click(s);
+  const range=(id,n)=>page.locator('#'+id).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'));},n);
+  const pic=id=>page.locator('#'+id).evaluate(el=>el.toDataURL());
+  const compare=id=>page.locator('#'+id).evaluate(async el=>{
+    const img=el.closest('section').querySelector('img');await img.decode();
+    const other=document.createElement('canvas');other.width=256;other.height=192;
+    const ctx=other.getContext('2d');ctx.drawImage(img,0,0,256,192);
+    const sample=cv=>cv.getContext('2d').getImageData(0,0,256,192).data;
+    const a=sample(el),b=sample(other);return a.reduce((n,v,i)=>n+Number(!!v!==!!b[i]),0);
+  });
+  await open('index');
+  await open('how-it-works');
+  assert.equal(await compare('rebuild-cv'),0,'menu ink and paper');
+  const before=await pic('slots');
+  for(const i of [1,2,3])await click('#pieces button:nth-child('+i+')');
+  assert.match(await text('lock'),/another order/);await click('#again');
+  for(const i of [3,2,1])await click('#pieces button:nth-child('+i+')');
+  assert.match(await text('lock'),/escape/);assert.notEqual(await pic('slots'),before);
+  await click('#empty');assert.match(await text('lock'),/2 of 3/);
+  await range('energy',240);const full=await pic('chicken');
+  await click('#tick');assert.match(await text('remaining'),/29 rows/);assert.notEqual(await pic('chicken'),full);
+  await click('#ouch');assert.match(await text('remaining'),/207/);
+  await click('#eat');assert.equal(await pic('chicken'),full);
+  await range('coast',0);const atRest=await pic('race');
+  await range('coast',32);assert.match(await text('distances'),/Knight 5 px · Wizard 0 px · Serf 16 px/);assert.notEqual(await pic('race'),atRest);
+  for(let i=1;i<=6;i++){
+    await click('#sounds button:nth-child('+i+')');
+    if(i===1)assert.match(await text('tone'),/64 waves · 2006 Hz/);
+    if(i===2)assert.match(await text('tone'),/128 waves · 3834 Hz/);
+  }
+  assert(await page.evaluate(()=>peaks.length===18&&peaks.every(x=>x>0.1)));
+  await open('discoveries');assert.notEqual(await pic('normal'),await pic('minus'));
+  await click('#first');assert.match(await text('score'),/= 1%/);
+  await range('seen',146);assert.match(await text('score'),/= 97%/);
+  await click('#all');assert.match(await text('score'),/= 99%/);
+  await open('levels');const first=await pic('scene');
+  assert.equal(await page.locator('#routes button').count(),4);
+  await click('#routes button:last-child');assert.match(await text('features'),/escaped/);assert.notEqual(await pic('scene'),first);
+  await click('#home');assert.equal(await pic('scene'),first);
+  await click('#guard');assert.equal(await page.inputValue('#room'),'23');
+  await page.selectOption('#layout',{index:1});await click('#guard');
+  assert.equal(await page.inputValue('#room'),'19');
+  for(const [i,dest] of [[1,19],[2,22],[3,83]]){
+    await click('#secrets button:nth-child('+i+')');
+    assert((await text('routes')).includes('→ '+dest));
+  }
+  await click('#fragments button:last-child');
+  assert.equal(await page.inputValue('#room'),'43');assert.match(await text('inside'),/Bow/);
+  await page.selectOption('#room','149');assert.equal(await page.locator('#routes button').count(),0);
+  const shaft=await pic('drop');await range('step',8);assert.notEqual(await pic('drop'),shaft);
+  await open('graphics');assert.equal(await compare('title-cv'),0,'title ink and paper');
+  const phases=new Set();
+  for(let i=0;i<8;i++){phases.add(await pic('large'));await page.waitForTimeout(104);}
+  assert(phases.size>1);
+  await click('#animate');
+  await page.selectOption('#shape','56');assert.match(await text('details'),/16 × 12 pixels at .B9FB/);
+  await page.selectOption('#shape','0');assert.match(await text('details'),/16 × 18 pixels at .AE0C/);
+  await page.selectOption('#shape','160');assert.match(await text('description'),/Mushroom/);
+  await page.selectOption('#group','1');assert.equal(await page.locator('#board button').count(),16);
+  const original=await pic('door');await page.selectOption('#orientation','2');assert.notEqual(await pic('door'),original);
+  await page.selectOption('#fixture','18');assert.match(await text('measure'),/30 × 48/);
+  await open('play');
+  if(await page.isVisible('[data-crt]')){
+    await click('[data-crt]');await click('[data-crt]');
+  }
+  await click('[data-sound]');
+  const menu=await pic('game-canvas');
+  await click('[data-key="5"]');await page.waitForTimeout(200);
+  await click('[data-key="0"]');
+  await page.waitForFunction(()=>document.getElementById('state').textContent.includes('appearing'));
+  await page.waitForFunction(()=>document.getElementById('state').textContent==='');
+  assert.notEqual(await pic('game-canvas'),menu);
+  await click('#screen');await page.keyboard.down('ArrowLeft');await page.waitForTimeout(275);await page.keyboard.up('ArrowLeft');
+  await page.keyboard.press('t');await page.keyboard.press('Space');
+  await page.waitForFunction(()=>document.getElementById('state').textContent.includes('Paused'));
+  await page.waitForTimeout(200);await click('[data-key="SPACE"]');
+  await page.waitForFunction(()=>document.getElementById('state').textContent==='');
+  assert.deepEqual(errors,[]);
+  await page.close();console.log(touch?'phone passed':'desktop passed');
+}
+(async()=>{
+  const server=await start(process.argv.slice(2));
+  try{for(const mode of [false,true])await check(server,mode);}
+  finally{await server.stop();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
