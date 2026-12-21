@@ -21,7 +21,7 @@
 <section id="samples">
   <p class="fig">Secret</p>
   <h2 class="t">Secret: the sound effects hide behind the font</h2>
-  <p>The status-band font takes the first 272 bytes of its block of memory (<code data-address>$E800</code>). The 1,200 bytes after it, from <code>$E910</code>, look like spare room, but they are the game's sound effects: every sample's start and end (<code>$FFCB</code>) is an offset from <code>$C8D0</code> that lands there (<code>load_sample</code>). The samples are read with an indirect address the player builds at run time (<code>$3D9A</code>), which is why a search for readers of those bytes finds none. Nine sample numbers share four stretches of these bytes, each played at its own rate and loudness; the tenth reads past the end of its table and plays bytes elsewhere. <a href="music.html#effects">All ten can be heard on the Music tab</a>.</p>
+  <p>The status-band font takes the first 272 bytes of its block of memory (<code data-address>$E800</code>). The 1,200 bytes after it, from <code>$E910</code>, look like spare room, but they are the game's sound effects: every sample's start and end (<code>sample_offsets</code>) is an offset from <code>$C8D0</code> that lands there (<code>load_sample</code>). The samples are read with an indirect address the player builds at run time (<code>$3D9A</code>), which is why a search for readers of those bytes finds none. Nine sample numbers share four stretches of these bytes, each played at its own rate and loudness; the tenth reads past the end of its table and plays bytes elsewhere. <a href="music.html#effects">All ten can be heard on the Music tab</a>.</p>
 </section>
 <section id="second-player">
   <p class="fig">Secret</p>
@@ -31,7 +31,8 @@
 <section id="combo-bug">
   <p class="fig">Bug</p>
   <h2 class="t">Bug: one attack combination writes into the hero's slot</h2>
-  <p>The opponent attacks with scripted combinations. Combination 8 ends by setting up combination 5, and stores it with <code>STA $B4</code> (<code>$31F2</code>). Eleven other stores of this kind in the opponent code are <code>STA $B4,X</code>, into the slot of the fighter running the combination; one more (<code>$3179</code>) is unindexed too. Without the <code>,X</code>, the combination is always written into fighter 0's slot, the hero's. What the hero does with it has not been tested.</p>
+  <p>The opponent attacks with scripted combinations. Combination 8 ends by setting up combination 5, and stores it with <code>STA $B4</code> (<code>$31F2</code>). Eleven other stores of this kind in the opponent code are <code>STA $B4,X</code>, into the slot of the fighter running the combination; another unindexed store (<code>$3179</code>) is not the same slip: it clears the slots of both fighters, <code>$B4</code> and <code>$B5</code>, when the computer fighter's style is set (<code>init_ai_style</code>). Without the <code>,X</code>, the combination is always written into fighter 0's slot, the hero's.</p>
+  <p>The stray 5 does no harm. The only routine that reads the slot is the computer's move picker (<code>opponent_ai</code>, <code>$2E25</code>), and it runs only for a fighter whose flag at <code>$0454</code> is set (<code>choose_move</code>, <code>$335A</code>). The hero's flag is 0 and the opponent's 1, and the Adventure leaves both as they load, so the hero always reads the joystick and the move picker skips his slot. The opponent still fights combination 5, because combination 8 jumps straight into it.</p>
 </section>
 <section id="respawn">
   <p class="fig">Secret</p>
@@ -62,14 +63,43 @@
   <h2 class="t">Graphics and code the game never uses</h2>
   <table class="t">
     <tr><th>What</th><th>Why it seems unused</th></tr>
-    <tr><td>29 uncompressed head sprites, side-on (<code>$B746</code>)</td><td>the search found no instruction or pointer table reaching them</td></tr>
-    <tr><td>A full character set of 193 glyphs (<code>$E000</code>)</td><td>the start-up points the video chip at it for a moment, and the game reads it nowhere else</td></tr>
     <tr><td>Four of the ten sound samples, numbers 5, 6, 7, and 9 (<code>sample_params</code>); <a href="music.html#effects">hear them on the Music tab</a></td><td>every call to the sample player (<code>play_sample</code>) asks for 1, 2, 3, 4, 8, or 10</td></tr>
     <tr><td>An older start-up routine (<code>old_setup_entry</code>)</td><td>the game never calls it, and it calls an address where there is no routine</td></tr>
     <tr><td>27 blank sprite images (<code>sprite_frame_spare_blank</code>)</td><td>none of the entries in the frame tables points at them</td></tr>
     <tr><td>The Adventure loader (<code>$C000</code>)</td><td>its work is done before the game starts</td></tr>
+    <tr><td>The disk's file <code>TSETUP</code>, a routine at <code>$1000</code> that shows a picture held at <code>$6000</code></td><td>the loader <code>LOADALL</code> still has the code to load a file <code>TITLE</code>, then <code>TSETUP</code>, and call it, but the menu program <code>LL</code> writes a jump over all of it (<code>JMP $C06E</code> at <code>$C011</code>, from <code>$9985</code>), and the disk has no <code>TITLE</code></td></tr>
+    <tr><td>The disk's file <code>DUMMY</code>, 256 bytes</td><td>the loaders load only other files; its bytes are a copy of Training's <code>TNK12A</code> at <code>$1000</code>-<code>$10FF</code></td></tr>
   </table>
   <p>"No reader found" is a statement about the search: code reached through a pointer computed at run time can still use these bytes.</p>
+</section>
+<section id="lost-rooms">
+  <p class="fig">Leftovers</p>
+  <h2 class="t">Three rooms with no way in</h2>
+  <p class="lede">The world has 123 rooms, and three of them, 37, 66 and 67, are cut off: their exit lists are empty, and every other room's exits lead elsewhere (<code>screen_exit_lists</code>). The game holds their scenery all the same, and this page draws them the way the Maps tab draws every room.</p>
+  <div class="plate">
+    <div id="lost" class="lost"></div>
+    <p class="cap">Each room from the game's scenery tables, character set and colours, as <a href="levels.html">Maps</a> draws the other 120. The encounter records name other rooms only (<code>obj_list</code>).</p>
+  </div>
+  <p>Room 37 is in area 3, the caves, and has a scenery list of its own (rooms below 60 each have one). Rooms 66 and 67 are in area 5, the poison rooms, where rooms 60 and up take their scenery from their area (<code>item_list_area_base</code>), so they would look like rooms 64 and 65 beside them. Whether they were cut from the world or never joined to it is not known.</p>
+</section>
+<section id="training">
+  <p class="fig">Training</p>
+  <h2 class="t">The other program on the disk keeps its own secrets</h2>
+  <p class="lede">The disk's Training program is a game of its own, analysed as its own part (<a href="source.html">Source</a>). Its two-player rules are on <a href="gameplay.html#tournament">Gameplay</a>. These are the rest of what its code gives away; addresses are Training's.</p>
+  <ul class="odd">
+    <li><b>The Way of the Exploding Fist's scoring is still inside.</b> Code that adds half and whole points and draws the yin-yang point symbols is left in and never called (<code>$1FEF</code>-<code>$2097</code>, <code>$23A4</code>). Training still colours those cells and clears them before every bout, and the status font keeps the symbols (characters <code>$21</code>-<code>$28</code>).</li>
+    <li><b>The sounds hide under the floor.</b> The four samples are stored in the bottom rows of the bitmap (<code>$F580</code>-<code>$FFDC</code>), and the floor there is drawn in one colour for all four pixel values, so the bytes never show.</li>
+    <li><b>A fifth sound the game never plays.</b> 512 bytes in the samples' form sit between samples 2 and 3 (<code>$FCD3</code>-<code>$FED2</code>), outside every table entry, so the rate it was meant to play at is lost too.</li>
+    <li><b>Tune 4 is never played.</b> Training has four tunes; 1 plays in the demonstration, 2 in a one-player game and 3 in a two-player game, and the tune byte is set to 1, 2, or 3 only.</li>
+    <li><b>Spare pictures.</b> 26 of the 256 packed body images are left out of every pose, 34 sprite images under the I/O area stay hidden, and move-script steps for poses <code>$40</code>-<code>$4C</code> survive, though Training has only poses <code>$00</code>-<code>$3B</code> (<code>$7C16</code>).</li>
+    <li><b>Two small bugs.</b> In the demonstration both computer fighters play with the habits of whichever level was set last, because <code>ai_set_level</code> stores most of them without <code>,X</code> (<code>$27F2</code>). Plan 8 hands its next plan to fighter 0, whichever fighter runs it (<code>$289D</code>).</li>
+    <li><b>The top levels never fly.</b> Computer fighters of level 7 and up walk forwards where their distance table offers a flying kick, and levels 0 and 1 never sweep from it. Past 10TH DAN the game goes on for ever against levels 7 to 10 (<code>$2780</code>, <code>$278A</code>, <code>$1EFE</code>).</li>
+    <li><b>The river was already on screen.</b> When Training starts, the band at the bottom already holds the river picture, byte for byte as the game would unpack it, left in memory from the developers' machine. Every mode starts at the first location, so it is unpacked over at once.</li>
+  </ul>
+  <div class="plate">
+  <div id="spare" class="spare"><p class="cap">The pictures need the site's shared script.</p></div>
+  <p class="cap">Training's spare pictures, drawn from its listing in the colours it gives a fighter in red (black, red, and light red on grey). The first row is the 26 packed body images left out of every pose, each unpacked the game's way (<code>$8000</code> + <code>sprite_frame_hi</code> and <code>sprite_frame_lo</code>, <code>$CB00</code> and <code>$7F00</code>), numbered as the pose tables would name them; image 0 is the number the tables use for no image at all. The second row is the 34 sprite images under the I/O area that stay hidden in play, labelled by address.</p>
+  </div>
 </section>
 <section id="open">
   <p class="fig">Open questions</p>
@@ -80,3 +110,45 @@
   </ul>
 </section>
 </main>
+<style>.lost{display:flex;flex-direction:column;gap:10px}.lost figure{margin:0}.lost canvas{display:block;max-width:100%;image-rendering:pixelated}.lost figcaption{font-family:var(--fm);font-size:13px}.spare h3{font-size:15px;margin:10px 0 6px}.spare .row{display:flex;flex-wrap:wrap;gap:8px}.spare figure{margin:0;text-align:center}.spare canvas{display:block;image-rendering:pixelated}.spare figcaption{font-family:var(--fm);font-size:12px}</style>
+<script src="../../lib/c64.js"></script>
+<script src="reference/fist-page.js"></script>
+<script src="reference/fist-map.js"></script>
+<script>
+(async function () {                       // rooms 37, 66 and 67, drawn by the Maps tab's own room drawer
+  let G; try { G = await FIST.load(); } catch (e) { FIST.fail(e); return; }
+  const Wd = FISTMAP.world(G.ram), box = document.getElementById('lost');
+  for (const r of [37, 66, 67]) {
+    const src = FISTMAP.strip(Wd, G.ram, r), f = document.createElement('figure'), cv = document.createElement('canvas');
+    cv.width = src.width * 2; cv.height = src.height; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(src, 0, 0, cv.width, cv.height);
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Room ' + r + ', which no exit reaches');
+    f.append(cv); f.insertAdjacentHTML('beforeend', '<figcaption>Room ' + r + ' (area ' + Wd.area(r) + ')</figcaption>'); box.append(f);
+  }
+})();
+</script>
+<script>
+(async function () {                       // Training's spare sprite images, from parts/training/listing.json
+  const box = document.getElementById('spare'); if (!box || !window.C64) return;
+  let T; try { T = await C64.load('parts/training/listing.json'); } catch (e) { box.innerHTML = '<p class="cap">' + e.message + '</p>'; return; }
+  const M = T.ram, cols = [0, 0, 2, 10], S = 3;
+  const used = new Set(); for (let k = 0; k < 9; k++) for (let p = 0; p < 60; p++) used.add(M[0xE300 + 60 * k + p]);
+  function unpack(i) {                     // $00 n writes n zero bytes; a frame is 63 bytes
+    let a = 0x8000 + M[0xCB00 + i] * 256 + M[0x7F00 + i]; const out = new Uint8Array(63); let o = 0;
+    while (o < 63) { const b = M[a++]; if (b) out[o++] = b; else { let n = M[a++]; while (n-- && o < 63) out[o++] = 0; } }
+    return out;
+  }
+  function tile(row, f, label) {
+    const fig = document.createElement('figure'), cv = document.createElement('canvas');
+    const ctx = C64.canvas(cv, 24 * S, 21 * S); ctx.fillStyle = C64.PAL[12]; ctx.fillRect(0, 0, 24 * S, 21 * S);
+    for (let y = 0; y < 21; y++) for (let b = 0; b < 3; b++) { const g = f[y * 3 + b];
+      for (let x = 0; x < 4; x++) { const v = (g >> (6 - 2 * x)) & 3; if (!v) continue; ctx.fillStyle = C64.PAL[cols[v]]; ctx.fillRect((b * 8 + x * 2) * S, y * S, 2 * S, S); } }
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Spare sprite image ' + label);
+    fig.append(cv); fig.insertAdjacentHTML('beforeend', '<figcaption>' + label + '</figcaption>'); row.append(fig);
+  }
+  box.innerHTML = '<h3>Body images no pose uses</h3><div class="row" id="spare-a"></div><h3>Sprite images under the I/O area no pose shows</h3><div class="row" id="spare-b"></div>';
+  const ra = document.getElementById('spare-a'), rb = document.getElementById('spare-b');
+  for (let i = 0; i < 256; i++) if (!used.has(i)) tile(ra, unpack(i), String(i));
+  const io = []; for (let a = 0xD000; a < 0xD480; a += 64) io.push(a); io.push(0xD700); for (let a = 0xDC40; a < 0xE000; a += 64) io.push(a);
+  for (const a of io) tile(rb, M.subarray(a, a + 63), '$' + a.toString(16).toUpperCase());
+})();
+</script>

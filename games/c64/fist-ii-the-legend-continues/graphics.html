@@ -36,6 +36,19 @@
   <p>Every fighter in the game shares one body. The nine parts of each pose, three rows of three sprites, are the same images for the hero and for every opponent. What tells them apart is a tenth sprite, the head, and two colours. Each fighter has a set (<code>$269D</code>) that picks the colour of the body sprites (<code>$26C3</code>), the colour of the head (<code>$26B4</code>) and where its six head images are stored (<code>$26B9</code>, <code>$26BE</code>). The hero is set 0, with a white headband. An opponent takes its set from bits 4 and 5 of its encounter record (<code>$2716</code>): sets 1 and 2 have twelve encounters each, sets 3 and 4 eight (<code>obj_list</code>).</p>
   <p>The head moves with the pose. For each pose a byte says which of the six head images to show, whether to mirror it or turn it upside down (<code>pose_flags</code>), and two more give its offset from the top left of the body (<code>$B4A1</code>, <code>$B4EA</code>). A fighter facing the other way has the offset measured from the other side (<code>$4648</code>).</p>
 </section>
+<section id="moves">
+  <p class="fig">The moves</p>
+  <h2 class="t">44 scripts move one body through its poses</h2>
+  <p class="lede">Every move in the game is a short script that holds one pose after another for a number of frames and shifts the fighter across or up as it goes. Pick any of the 44 and play it, or step through it one entry at a time.</p>
+  <div class="plate">
+    <div class="row"><select class="b" id="mv-pick" aria-label="Choose a move script"></select> <button class="b" type="button" id="mv-play">Play</button> <button class="b" type="button" id="mv-step">Next step</button> <button class="b" type="button" id="mv-face" aria-pressed="false">Face the other way</button></div>
+    <canvas id="mv-cv" role="img" aria-label="The hero in the move picked" style="display:block;max-width:100%;image-rendering:pixelated"></canvas>
+    <p class="kv" id="mv-say" aria-live="polite"></p>
+    <table class="t" id="mv-steps"></table>
+    <p class="cap">The scripts are read from <code>anim_script_ptrs</code> (<code>$AF46</code>), four bytes a step: frames to hold (with bit 7 set, the shift applies on every frame instead of the first alone), the pose, the shift across and the change in height, each in units of two pixels (<code>$1AF0</code>-<code>$1B65</code>). The hero is drawn in set 0's colours, the way the Cast section above builds a pose. Names are the joystick moves from <a href="gameplay.html#controls">Gameplay</a>; the other scripts are numbered only.</p>
+  </div>
+  <p>Script 0 is empty, and the last pointer only marks where script 44 ends, so 44 of the 46 entries are moves (<code>start_move_script</code> takes a script's length from the next pointer). The eighteen the joystick reaches are listed on Gameplay.</p>
+</section>
 <section id="scenery">
   <p class="fig">Scenery</p>
   <h2 class="t">Rooms built from shapes, objects and lists</h2>
@@ -120,5 +133,46 @@ const FRAME = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","v
   SETS.forEach(([nm], k) => { const b = document.createElement('button'); b.className = 'b'; b.type = 'button'; b.textContent = nm; b.onclick = () => showSet(k); apick.appendChild(b); });
   showSet(1);
   document.getElementById('castface').onclick = e => { cface = !cface; e.target.setAttribute('aria-pressed', cface); picks.forEach((cv, i) => fighter(cv, 0, i, cface, 1)); drawCast(); };
+})();
+</script>
+<script>
+(async function () {                             // the move scripts ($AF46), as the Gameplay pads play them
+  let G; try { G = await FIST.load(); } catch (e) { FIST.fail(e); return; }
+  const M = G.ram, sgn = v => v > 127 ? v - 256 : v;
+  const NAMES = { 1: 'high punch', 2: 'jab', 3: 'sweep', 4: 'low kick', 5: 'mid kick', 6: 'high kick', 7: 'flying kick', 8: 'back kick', 9: 'rear sweep', 10: 'roundhouse, turn',
+    13: 'walk forward', 14: 'walk back', 15: 'duck, climb down', 16: 'jump, climb up', 17: 'reverse somersault', 18: 'forward somersault' };
+  const ptr = m => M[0xAF46 + 2 * m] | M[0xAF47 + 2 * m] << 8;
+  function script(m) {
+    const a = ptr(m), n = ptr(m + 1) - a, out = [];
+    for (let i = 0; i < n; i += 4) out.push({ t: M[a + i] & 0x7F, every: !!(M[a + i] & 0x80), pose: M[a + i + 1], dx: sgn(M[a + i + 2]), dy: sgn(M[a + i + 3]) });
+    return out;
+  }
+  const pick = document.getElementById('mv-pick'), cv = document.getElementById('mv-cv'), say = document.getElementById('mv-say'), tab = document.getElementById('mv-steps');
+  for (let m = 1; m <= 44; m++) { const o = document.createElement('option'); o.value = m; o.textContent = 'Script ' + m + (NAMES[m] ? ': ' + NAMES[m] : ''); pick.append(o); }
+  const W = 320, H = 200, S = 2, ctx = C64.canvas(cv, W * S, H * S);
+  let face = false, timer = null, cur = null;
+  function layout(m) {                           // every frame of the script: pose and offset, and the step it belongs to
+    const steps = script(m), fr = []; let x = 0, y = 0;
+    steps.forEach((st, k) => { for (let f = 0; f < Math.max(1, st.t); f++) { if (f === 0 || st.every) { x += 2 * st.dx; y += 2 * st.dy; } fr.push([st.pose, x, y, k]); } });
+    const xs = fr.map(f => f[1]), ys = fr.map(f => f[2]);
+    return { steps, fr, x0: Math.round((W - 72 - (Math.max(...xs) - Math.min(...xs))) / 2) - Math.min(...xs), y0: Math.max(4 - Math.min(...ys), Math.min(H - 66, H - 66 - Math.max(...ys))) };
+  }
+  function show(i) {
+    const [pose, x, y, k] = cur.fr[i], st = cur.steps[k];
+    ctx.fillStyle = C64.PAL[8]; ctx.fillRect(0, 0, cv.width, cv.height);
+    FIST.figure(ctx, M, pose, 0, face, face ? W - 72 - (cur.x0 + x) : cur.x0 + x, cur.y0 + y, S);
+    say.innerHTML = 'step <b>' + (k + 1) + '</b> of ' + cur.steps.length + ' · pose <b>' + pose + '</b> for ' + st.t + ' frame' + (st.t === 1 ? '' : 's') + ' · across ' + (2 * st.dx) + ', up ' + (-2 * st.dy) + (st.every ? ', every frame' : '');
+    tab.querySelectorAll('tr').forEach((r, j) => r.style.fontWeight = j === k + 1 ? '700' : '');
+  }
+  function load() {
+    clearInterval(timer); cur = layout(+pick.value); cur.i = 0;
+    tab.innerHTML = '<tr><th>Step</th><th>Frames</th><th>Pose</th><th>Across</th><th>Up</th></tr>' + cur.steps.map((st, k) =>
+      '<tr><td>' + (k + 1) + '</td><td>' + st.t + (st.every ? ' (shift every frame)' : '') + '</td><td>' + st.pose + '</td><td>' + 2 * st.dx + '</td><td>' + -2 * st.dy + '</td></tr>').join('');
+    show(0);
+  }
+  document.getElementById('mv-play').onclick = () => { clearInterval(timer); cur.i = 0; timer = setInterval(() => { show(cur.i); if (++cur.i >= cur.fr.length) { clearInterval(timer); cur.i = 0; } }, 20); };
+  document.getElementById('mv-step').onclick = () => { clearInterval(timer); const k = cur.fr[cur.i][3]; let j = cur.fr.findIndex(f => f[3] === k + 1); if (j < 0) j = 0; cur.i = j; show(j); };
+  document.getElementById('mv-face').onclick = e => { face = !face; e.target.setAttribute('aria-pressed', face); show(cur.i || 0); };
+  pick.onchange = load; pick.value = 7; load();
 })();
 </script>
