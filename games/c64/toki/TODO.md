@@ -56,3 +56,14 @@ For Silver:
 - A Solution tab was not written: it needs a run of the game for each stage, and the cartridge image was not available in the session.
 - Maps: redrawn from the cartridge (the five stage blocks unpacked with the kit's simulator). Each row's first column follows from the row address table; the section records' view limits decide where rows start and end, and two placements (stages 2 and 3) were chosen by the picture. Still open: stage 4 row 11 column 67 holds block 63 but the table has 61; stage 3's right edge at column 104 rests on the view limits alone. Playing each stage to its edges would settle them.
 
+From the reader review of 21 December 2026 (left for a later pass):
+
+- Controls #aim: the widget offers all eight directions; give it an "in the air" state, grey out the downward ones (never reached, `$AFAB`-`$AFBF`), and draw Toki and the shot path instead of plain buttons.
+- Music #player: label effects by what sets them off (Jump, Hit, Fire...); check whether `$0C` is the item pickup sound (`obj_flags_handler_lo` `$A868`) against "the code never names $08 and $0C".
+- Discoveries: the unused downward aim paths, cartridge entry 11 (the cruncher stub), command `$8C` pointing into note data, commands that never run, note table entry 0.
+- Discoveries #sfx-bug: tie the bug to an effect a player hears, with as-written and as-intended buttons. #dead: name what each scroll entry leads to; play the unreached sound data.
+- Levels #checked and #format: move the method to facts.md; keep the format paragraph and one line on the hatched areas; draw the start window; fix "dark grey" against "two greys".
+- Graphics: figures grouped and animated in their sprite colours instead of memory sheets.
+- Gameplay #weapons: pictures of each weapon, sounds named, the countdown in seconds. #lives: tell the rule as play and name the item that adds a life.
+- Discoveries #music, #open: state facts instead of the search; keep the unused STAGE boss gauge.
+- Check before any page uses it: the stage clock (25 passes a second, `timer_frames` `$0898`) against `main_loop` "once a frame".
