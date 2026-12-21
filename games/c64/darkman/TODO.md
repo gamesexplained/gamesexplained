@@ -8,9 +8,6 @@ comments and every claim in `facts.md` on Opus 5.5, then a second sample
 
 Missing for Platinum: the Play tab.
 
-- The Graphics tab (`graphics.html`), which the Silver definition asks for in
-  AGENTS.md: every sprite shape the moving things are drawn with.
-
 - Unreached sprite shapes in level 2 ($01, $70, $73, $74) are level-specific;
   trace them from level 1's code.
 - Name Darkman's move states ($2768, $2F67) and which strike is a punch and
@@ -28,7 +25,7 @@ $5552, which sets the cheat flag when only bit 7 of $DC01 reads low.
 
 From the reader review of 21 December 2026 (left for a later pass):
 
-- Graphics tab: missing, and AGENTS.md makes it part of Silver for a game with moving things, so tier `gold` does not hold until it is built (Darkman's and the enemies' frames from each level's bytes).
+- Graphics tab (built 21 December 2026): Darkman and level 1's enemies animate from their tables; levels 2 to 6 show their shapes as stills. Animate levels 2 to 6's own figures from their frame tables, draw the loading picture from the disk's bytes (no `media.json` yet), and check level 5's multicolour flags per sprite.
 - Discoveries `cheat`: check which screen follows the space bar with the cheat on (the evidence table says play went back to the title loop at `$0EEF`; the prose says the level ends), then make the heading and prose agree. Move the evidence table to `facts.md`.
 - How it works `mask-game`: open with what the player sees, give the 0-2 rating into `$0A10`, and draw the mask screen (five places, the target, the cursor).
 - How it works `objects`: follow one stretch of level 2 object by object, show the behaviours with the enemies' own sprites, and say what level 6's trigger does in play.
