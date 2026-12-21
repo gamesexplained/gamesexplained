@@ -1,0 +1,1048 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Maps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.aa-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.aa-pair>*{min-width:0}
+.aa-pic{display:block;width:100%;height:auto;background:black;image-rendering:pixelated;border-radius:4px}
+.aa-rail,.aa-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.aa-line{justify-content:center}
+.aa-focus{display:block;font-size:1.3em;line-height:1.3;font-weight:900;margin:12px 0}
+.aa-field{background:#080911;color:#fff;border-radius:6px;padding:20px;text-align:center}
+.aa-field canvas,.aa-line canvas,.aa-rail canvas{image-rendering:pixelated;max-width:100%;height:auto}
+.aa-field canvas{display:block;margin:auto;width:100%}
+.aa-field small{display:block;color:#ffe000;font-family:var(--fm);margin:12px auto 0}
+.aa-note{display:block;border-left:4px solid var(--amber);padding:.4em 1em;background:var(--surface-2);margin-top:1em}
+.aa-rail input[type=range]{width:100%}
+.aa-stage{margin:auto;width:min(100%,640px);background:#000}
+.aa-stage:focus{outline:3px solid var(--link);outline-offset:3px}
+.aa-keylist{padding-left:1.15em}
+.aa-keylist li{margin:.55em 0}
+.aa-keylist kbd{font:500 .92em var(--fm);padding:3px 7px;border:1px solid #bbb;border-radius:4px}
+.aa-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px}
+.aa-board[data-own-look] button{background:black;color:#ddd;font:12px var(--fm);padding:5px 0;border:2px solid transparent}
+.aa-board[data-own-look] button[aria-pressed=true]{border-color:#ffdb00;color:#ffdb00}
+.aa-board canvas{display:block;width:100%;image-rendering:pixelated;margin:auto}
+.aa-keys canvas{width:56px;background:black;display:block;padding:4px}
+.aa-keys button{padding:6px}
+.aa-fail{color:var(--coral)}
+.aa-narrow{max-width:620px;margin:auto}
+.aa-range{max-width:100%}
+@media(max-width:720px){:root{--gx:16px;--pp:14px;--sy:28px;--h1:34px;--h2:23px}.aa-pair{grid-template-columns:1fr;gap:16px}.hero{padding-top:28px}.aa-rail{gap:7px}.aa-field{padding:12px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+<p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+<h1>{{title}} · Maps</h1>
+<p class="sub">Follow each doorway, find the three kinds of secret passage and try the eight arrangements of the golden key.</p>
+</header>
+<main class="wrap">
+<p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
+<section id="rooms">
+<p class="fig">01 · The castle</p>
+<h2 class="t">Where does that door go?</h2>
+
+<div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous room">←</button><select aria-label="room" id="room"></select><button class="step" aria-label="Next room">→</button></div></div><div class="aa-pair">
+<div><canvas id="scene" class="aa-pic" width="256" height="192" aria-label="Selected room on first entry" role="img"></canvas><p class="cap">The first view of each room, before the knight takes shape or roaming monsters arrive. The buttons follow the connections even when a passage needs another character or a key.</p></div>
+<div><h3 id="features"></h3><div class="aa-rail" id="routes"></div>
+<button id="home">Back to entrance</button><p id="inside" class="aa-note"></p></div></div>
+<div class="aa-line"><label for="layout">Key arrangement</label><select id="layout"></select></div><div class="aa-line" id="fragments"></div>
+<p class="cap">The fragment buttons go straight to their hiding places. Changing the arrangement starts a new castle with a different clock value. The scroll shows the starting state each time. Here the first eight clock values also choose door states from the Sinclair 48K ROM in ZEsarUX 13.0, using comparisons from $1000 to $2011.</p></div>
+<p>Pick the round end first. <code>scatter_fragments</code> looks up three room numbers together. In <code>fragment_rooms</code> the third number alternates between rooms 124 and 43. The first two pieces each have eight possible homes. <a href="how-it-works.html#pack">Their order in your pack</a> matters as much as where they are.</p>
+<div class="plate"><h3>A key with a bodyguard</h3><p>The red key and the mummy always start together. <code>place_keys</code> writes the chosen number into both records. Try arrangement 1, then arrangement 2. The pair moves from room 23 to room 19. Taking the key can turn a patrol into a pursuit. See <code>guard_key</code>.</p>
+<div class="aa-rail"><button id="guard"></button></div><p class="cap">The green and cyan keys can also move. The yellow one always starts in room 102. These eight examples keep the high clock byte at zero, so the cyan key stays put.</p></div>
+<h3>Try a secret passage</h3><p>The castle hides sixteen shortcuts in its furnishings. Six belong to the knight, five to the wizard and five to the serf. A <code>knight_passage</code> lets the knight cross from 13 to 19, a <code>wizard_passage</code> takes the wizard from 10 to 22 and a <code>serf_passage</code> takes the serf from 69 to 83. With the wrong character you can walk right up to the same spot and go nowhere.</p><div class="aa-rail" id="secrets"></div>
+</section>
+<section id="count">
+<p class="fig">02 · Counting the rooms</p>
+<h2 class="t">One empty list and a very long fall</h2>
+
+<div class="plate"><div class="aa-pair"><div><canvas id="drop" class="aa-pic" width="256" height="192" aria-label="Concentric squares of the falling display" role="img"></canvas></div><div><p class="fig">Trapdoor · 128 steps</p><h3 id="depth"></h3><div class="aa-rail"><input type="range" id="step" aria-label="Step of fall" min="1" max="128" value="34"></div><p>Drag to fall. The four cells in the centre flash white every eighth step. <code>rotate_colours</code> spreads the pulse out through eleven nested squares.</p></div></div></div>
+<p><code>room_index</code> has 150 entries. Starting at room 0 and following every possible connection for one character, allowing for unlocked doors, reaches 149 of them. That includes the escape room, 142. Room 149 has an empty list and no way in. The moving squares have their own drawing, number 150, but no room number in the index.</p>
+<p>A single doorway has two faces, eight bytes apart in <code>scenery_pairs</code>. Each gives the room, position and direction of arrival for somebody coming from the other side. <code>cross_threshold</code> gives you fifteen ticks of motion to get clear. For a timed door the clock is shared with the other doors. The game waits to close it while you are beyond the room boundary.</p>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* port/castle.js */
+// The page reads artwork and tables from the listing. All drawing happens
+// in a private Spectrum screen, so overlapping objects combine by XOR.
+class Castle {
+  constructor(source) {
+    this.m = new Uint8Array(65536);
+    for (const [a, b] of Castle.data) this.m.set(source.subarray(a, b), a);
+    this.stage = 'cover';
+    this.ticks = 0;
+    this.keys = new Set();
+    this.refresh = 1983;
+    this.audio = () => {};
+  }
+  static data = [[0x4000,0x5b00],[0x600d,0x7c19],[0x7cea,0x7d8a],
+    [0x83ca,0x83ea],[0x8b6a,0x8b8a],[0x8c59,0x8c63],[0x925c,0x9260],
+    [0x9481,0x9489],[0x94dd,0x94f5],[0x967f,0x96af],[0x9710,0x9731],
+    [0x97a9,0x986a],[0x9883,0x988b],[0x98c4,0x98c8],[0x990c,0x9924],
+    [0xa331,0xa379],[0xa4a0,0xa4b0],[0xa4be,0xd505]];
+  word(p) { return this.m[p] | this.m[p+1]<<8; }
+  put(p,n) { this.m[p]=n; this.m[p+1]=n>>8; }
+  get room() { return this.m[0xea91]; }
+  get pass() { return this.word(0x5e12); }
+  get clock() { return this.m[0x5c78]; }
+  get ink() { return this.m[0x5e1a]; }
+  pixel(x,y) { return 0x4000 | (y&192)<<5 | (y&7)<<8 | (y&56)<<2 | (x&255)>>3; }
+  cell(x,y) { return 0x5800+((y&248)<<2)+((x&255)>>3); }
+  clear() {
+    for (let p=0x4000;p<0x5800;p+=32) this.m.fill(0,p,p+24);
+  }
+  rect(x,y,w,h,ink) {
+    for(let i=0,p=this.cell(x,y);i<h;i++,p+=32) this.m.fill(ink,p,p+w);
+  }
+  glyph(x,y,code,base=0xbe4c) {
+    const m=this.m;
+    for(let j=0;j<8;j++) m[this.pixel(x,y+j)]=m[base+code*8+j];
+  }
+  text(x,y,addr,ink=this.m[addr++]) {
+    let code;
+    do {
+      code=this.m[addr++];
+      this.glyph(x,y,code&127);
+      this.m[this.cell(x,y)]=ink;
+      x+=8;
+    } while(code<128 && addr<65536);
+    return addr;
+  }
+  digits(x,y,p,count) {
+    for(let i=0;i<count;i++){
+      const v=this.m[p+i];
+      this.glyph(x+16*i,y,v>>4,0xbfcc);
+      this.glyph(x+16*i+8,y,v&15,0xbfcc);
+    }
+  }
+  time(x=200,y=64) {
+    this.glyph(x,y,this.m[0x5e3d]&15,0xbfcc);
+    this.digits(x+8,y,0x5e3e,1);
+    this.digits(x+32,y,0x5e3f,1);
+  }
+  panel() {
+    for(let i=0;i<192;i++) this.glyph(192+8*(i%8),i&248,this.m[0xb32a+i],0xb03a);
+    this.digits(200,80,0x5e2a,3);
+  }
+  panelColours() {
+    const ink=this.ink, paper=(~ink)&7, c=paper<2?68:paper;
+    this.rect(192,0,8,24,c);
+    this.rect(200,144,3,3,ink);
+    this.rect(208,168,1,1,ink);
+    this.rect(208,176,2,2,ink);
+    this.rect(208,152,1,1,c);
+    for(const [y,h,col] of [[125,3,71],[95,4,70],[72,1,69],[80,1,71],[56,1,67],[64,1,71]])
+      this.rect(200,y,6,h,col);
+  }
+  line(x,y,u,v) {
+    const dx=Math.abs(u-x),dy=Math.abs(v-y),steep=dy>dx;
+    const n=Math.max(dx,dy), sign=Math.sign(steep?u-x:v-y);
+    const step=sign*Math.min(255,Math.floor(Math.min(dx,dy)*256/(n||1)));
+    const plot=(a,b)=>{this.m[this.pixel(a,b)]|=128>>(a&7);};
+    let frac=step&255;
+    for(let i=0;i<=n;i++,frac+=step){
+      const d=frac>>8;
+      plot(steep?x+d:x+i*Math.sign(u-x),steep?y+i*Math.sign(v-y):y+d);
+    }
+    plot(u,v);
+  }
+  outline(id) {
+    const m=this.m, style=0xa854+id*2, layout=0xa982+m[style+1]*6;
+    m[0x5e1a]=m[style];
+    m[0x5e1d]=m[layout]; m[0x5e1e]=m[layout+1];
+    this.rect(0,0,24,24,this.ink);
+    const points=this.word(layout+2);
+    let p=this.word(layout+4);
+    while(p && p<65536 && m[p]!==255) {
+      const a=points+2*m[p++];
+      while(p<65536 && m[p]!==255) {
+        const b=points+2*m[p++];
+        this.line(m[a],m[a+1],m[b],m[b+1]);
+      }
+      p++;
+    }
+  }
+  sides(room=this.room,live=true) {
+    const out=[],m=this.m;
+    for(let p=this.word(0x757d+room*2);p<65536 && this.word(p);p+=2) {
+      let a=this.word(p)+(live?0x8a83:0);
+      if(m[a+1]!==room) a+=8;
+      out.push(a);
+    }
+    return out;
+  }
+  // Both the attribute tiles and their bitmaps use the same eight
+  // reflections. A rotated bitmap trades rows for individual bit columns.
+  picture(id,x,y,flags,colours=false,cut=0,rows=Infinity) {
+    const m=this.m, p=this.word((colours?0xa64e:0xa600)+2*(id-1));
+    const stride=m[p], w=stride*(colours?1:8), h=Math.min(rows,m[p+1]-cut);
+    const turn=flags&64;
+    const across=turn?h:w, high=turn?w:h;
+    for(let j=0;j<high;j++) for(let i=0;i<across;i++) {
+      const sx=turn?(flags&32?j:w-1-j):(flags&32?w-1-i:i);
+      const sy=turn?(flags&128?h-1-i:i):(flags&128?h-1-j:j);
+      const a=p+2+(cut+sy)*stride;
+      if(colours) {
+        const c=m[a+sx];
+        if(c) m[this.cell(x,y)-32*j+i]=c===255?this.ink:c;
+      } else {
+        const bit=m[a+(sx>>3)]&(128>>(sx&7)), q=this.pixel((x&248)+i,y-j);
+        const mask=128>>(i&7);
+        if(!(flags&3)) m[q]&=~mask;
+        if(bit) {if(flags&2)m[q]^=mask;else m[q]|=mask;}
+      }
+    }
+  }
+  fitting(p,colour) {
+    const m=this.m;
+    this.picture(m[p],m[p+3],m[p+4]-(colour?1:0),m[p+5],colour);
+  }
+  shape(type) { return this.word(0xa4be+2*(type-1)); }
+  sprite(type,x,y,rows=Infinity,skip=0) {
+    if(!type)return;
+    const m=this.m,a=this.shape(type),n=Math.min(rows,m[a]-skip);
+    for(let j=0;j<n;j++) {
+      const p=a+1+2*(j+skip),q=this.pixel(x,y-j);
+      const bits=(m[p]<<16|m[p+1]<<8) >>> (x&7);
+      m[q]^=bits>>16; m[q+1]^=bits>>8;
+      if(x&7)m[q+2]^=bits;
+    }
+  }
+  xor(p) { this.lastColumn=this.m[p+3]>>3; this.sprite(this.m[p],this.m[p+3],this.m[p+4]); }
+  tint(p,height=16,ox=this.m[p+3],oy=this.m[p+4],ink=this.m[p+5],width=0) {
+    const x=this.m[p+3],y=this.m[p+4],w=width||(x&7?3:2),h=(((height+4)>>3)&31)+1;
+    const col=this.cell(x,y),bg=this.ink;
+    const dx=Math.sign(x-ox),dy=Math.sign(y-oy);
+    for(let j=0;j<h;j++){
+      const a=col-32*j;
+      this.m.fill(ink,a,a+w);
+      if(dx)this.m[a+(dx>0?-1:w)]=bg;
+    }
+    if(dy){
+      const a=col+(dy>0?-32*h:32);
+      if(a>=0x5800)this.m.fill(bg,a-(dx>0),a+w+(dx<0));
+    }
+  }
+  pose(p) {return [this.m[p],this.m[p+3],this.m[p+4]];}
+  repaint(p,old) {
+    this.sprite(...old); this.xor(p);
+    this.tint(p,this.m[this.shape(this.m[p])],old[1],old[2]);
+  }
+  icon(id,x,y,attr,clear=true) {
+    if(clear) for(let i=0;i<20;i++){
+      const q=this.pixel(x,y-i);this.m[q]=this.m[q+1]=0;
+    }
+    this.xorIcon(id,x,y,attr);
+  }
+  xorIcon(id,x,y,attr) {
+    const p=0xa17d;
+    this.m[p]=id; this.m[p+3]=x; this.m[p+4]=y; this.m[p+5]=attr;
+    this.xor(p);
+    this.tint(p,this.m[this.shape(id)]);
+  }
+  inventory() {
+    for(let i=0;i<3;i++){
+      const p=0x5e30+4*i;
+      this.icon(this.word(p)?this.m[p+2]:49,200+16*i,44,this.m[p+3]);
+    }
+  }
+  lives() {
+    for(let i=0;i<3;i++){
+      const x=200+16*i;
+      for(let j=0;j<20;j++){
+        const q=this.pixel(x,141-j);
+        this.m[q]=this.m[q+1]=0;
+      }
+      if(i<this.m[0x5e21])this.sprite(1+((this.m[0x5e00]&24)<<1),x,141);
+    }
+  }
+  chicken() {
+    const m=this.m,now=m[0x5e28]>>3,was=m[0x5e29]>>3;
+    if(now===was)return;
+    const gain=now>was, y=gain?119:119-now;
+    this.picture(gain?19:20,200,y,0,false,gain?0:now,gain?now:30-now);
+    const q=this.pixel(200,y-(gain?now:0));
+    m.fill(0,q,q+6);
+    m[0x5e29]=m[0x5e28];
+  }
+  menu(reset=false) {
+    const m=this.m;
+    this.stage='menu';
+    if(reset)m.fill(0,0x5e00,0x5e10);
+    m.fill(0,0x4000,0x5b00);
+    for(let p=0xa331;p<0xa379;p+=8)this.icon(m[p],m[p+3],m[p+4],m[p+5],false);
+    this.captions();
+  }
+  captions() {
+    const m=this.m, choice=m[0x5e00];
+    let addr=0x7cf8;
+    for(let i=0;i<7;i++){
+      const active=i===(choice>>1&3)||i===3+(choice>>3&3);
+      m[0x7cea+i]=(m[0x7cea+i]&127)|(active?128:0);
+      addr=this.text(88,m[0x7cf1+i],addr,m[0x7cea+i]);
+    }
+    this.text(0,184,0x7d51); this.text(32,0,0x7d72);
+  }
+}
+if(typeof module!=='undefined') module.exports=Castle;
+</script>
+<script>
+/* port/game.js */
+// ZEsarUX 13.0's Sinclair Spectrum 48K ROM, 48.rom (SHA-256
+// d55daa439b673b0e3f5897f99ac37ecb45f974d1862b4dadb85dec34af99cb42).
+// One predicate per byte at $1000..$2011, packed low bit first.
+// Only the comparison with $70 determines which doors can move.
+const doorMask = "7d4fcf278913d2f1e3eb59d88d373745ce5669cc3b6cec84cddd5bffb33c4ff41efffdca4475c79588c5f5f8a8559a8e4375cf993b9e1a29f53afb7ff1bfd4eb6d61dffbf7beaeefe1fffdfbfff6bfd41fa2db4d3bb96d9a3fad9f98313d4be644cc77f23fc9a4cba9ddee79f377f77b8e11f535b77f57952cffe4b5aeefaff9fef7e9edd7ede6ddedbfffafc9dffebffbbdfff79ab7ffdbfef36fd6ff57efec63d7dcae69ffa7fc7fb7e7dbef5e7b92f69d9d9fa342adb5e6ffcf1325fff133f8b3fff44fef4f4413999cf9c03f36a9039f15dd7b4efffbffd7e30ccb7ebc4ffc3bdf0f5dff9fcdfeb89b055959f6fcff4f899d6413dd792e19baf77ecfe4771be78e7392fcdeb833b8c9f997844f8ca0c3733e093b877e14b44d544e773f3bf991d3c4043b47efc4cef3bb7b848f5028ff31f1ded96cb8e3fffa8f87ec26f8ebcd9304dfce739c11000070fdfdffffebf6f7dbbe6df7eff7fb6fdbdfff77ffefbe5ba2ff68daac02ffd75eff2788973ae7efbfbfc3b007bdbfefb774aec1347f80500ffab4a499851ed3913944b8d09148129155b2ad80271708b39b91bc9166e4249b8fffce999347feefc7e9a665278feeef46629f1f4dff8fc27fc6decfe3d27e27234fa972723fb2aa7b3e3e118c2fc2397d4f56fef49f97ab1c86eb30fff763df030f2352e63912453e13e7c43989e37e97734794347edb24ded18983493f23";
+// Bit patterns used for door clicks at $0000..$002F.
+const clicks = [243,175,17,255,255,195,203,17,42,93,92,34,95,92,24,67,195,242,21,255,255,255,255,255,42,93,92,126,205,125,0,208,205,116,0,24,247,255,255,255,195,91,51,255,255,255,255,255];
+const signed = n => n<<24>>24;
+const bcd = n => ((Math.floor(n/10)%10)<<4) | n%10;
+const decimal = n => (n>>4)*10+(n&15);
+const hero=0xea90, shot=0xea98, effect=0xeaa0, pack=0x5e30;
+class Atic extends Castle {
+  random() {
+    // On the Spectrum this is the refresh register. Tests supply the
+    // values sampled at the corresponding reads in the original.
+    if(this.readR)return this.readR();
+    this.refresh=(Math.imul(this.refresh,1664525)+1013904223)>>>0;
+    return this.refresh>>>25;
+  }
+  scatter() {
+    const m=this.m, n=(this.clock+this.pass)&7;
+    for(let i=0;i<3;i++)m[0x6026+8*i]=m[0x94dd+3*n+i];
+    m[0x603e]=m[0x990c+(this.clock&7)];
+    m[0x6046]=m[0x640e]=m[0x9914+n];
+    m[0x604e]=m[0x991c+((m[0x5c79]+m[0x5e13])&7)];
+    m.copyWithin(hero,0x600d,0x757d);
+    let k=(this.clock&15)*256+m[0x5e12];
+    for(let p=0xeee0;p<65536;p+=16,k++){
+      const pair=m[p];
+      if(pair!==m[p+8] || (pair!==1 && pair!==2))continue;
+      if(parseInt(doorMask.slice((k>>3)*2,(k>>3)*2+2),16)&(1<<(k&7))){
+        m[p]=m[p+8]=pair===1?34:32;
+        m[p+5]|=8; m[p+13]|=8;
+      }
+    }
+  }
+  start() {
+    const m=this.m;
+    this.stage='play';
+    m.fill(0,0x5e10,0x6000);
+    m[0x5e21]=3; this.put(0x5e55,0xeb58);
+    m.fill(0,0x4000,0x5b00);
+    this.panel();this.lives();
+    this.scatter();
+    this.life();this.enter();
+  }
+  life() {
+    const m=this.m;
+    m[0x9488]=8+((m[0x5e00]&24)<<1);
+    m[0x9482]=this.room;
+    m.copyWithin(hero,0x9481,0x9489);
+    m[0x5e3c]=104;
+    if(m[0x5e21]!==3)this.xor(hero);
+    m[0x5e28]=240;
+    this.chicken(); this.lives();
+  }
+  enter() {
+    const m=this.m;
+    m[0x5e40+(this.room>>3)]|=1<<(this.room&7);
+    this.clear();m[0x5e14]=0;
+    this.outline(this.room);this.panelColours();this.inventory();
+    this.queue(101,10);
+  }
+  initialPaint() {
+    for(let p=hero;p<0xeee0;p+=p<0xee60?8:16)
+      if(this.m[p]&&this.m[p+1]===this.room)this.xor(p);
+  }
+  progress() {
+    let count=0;
+    for(let a=0x5e40;a<0x5e53;a++){
+      let byte=this.m[a];
+      while(byte){count++;byte&=byte-1;}
+    }
+    return 1+2*Math.floor(count/3);
+  }
+  finish(won) {
+    if(won){
+      this.xor(hero);this.text(64,32,0x9710);this.text(64,48,0x9720);
+    } else {
+      this.clear();this.text(64,48,0x8c59);
+    }
+    this.m[0x5e54]=bcd(this.progress());
+    for(let i=0;i<3;i++) this.text(64,64+16*i,0x967f+16*i);
+    this.time(128,64);
+    this.digits(128,80,0x5e2a,3);this.digits(128,96,0x5e54,1);
+    this.stage=won?'escaped':'over';this.wait=487;
+  }
+  points(n) {
+    for(let a=0x5e2c;a>=0x5e2a;a--){
+      n+=decimal(this.m[a]);this.m[a]=bcd(n%100);n=Math.floor(n/100);
+    }
+    this.digits(200,80,0x5e2a,3);
+  }
+  second() {
+    const m=this.m;
+    if(this.clock<50)return;
+    m[0x5c78]-=50;
+    for(let p=0x5e3f;p>=0x5e3d;p--){
+      m[p]=bcd((decimal(m[p])+1)%(p===0x5e3d?10:60));
+      if(m[p])break;
+    }
+    this.time();
+  }
+  near(p,q=hero) {
+    const m=this.m;
+    return Math.abs(signed(m[p+3]-m[q+3]))<12 && Math.abs(signed(m[p+4]-m[q+4]))<12;
+  }
+  get active(){return this.m[hero]>=1&&this.m[hero]<=48;}
+  carrying(id,attr) {
+    for(let a=pack+2;a<pack+12;a+=4)if(this.m[a]===id&&this.m[a+1]===attr)return true;
+    return false;
+  }
+  completeKey() {
+    return [0x8c,0x8d,0x8e].every((piece,i)=>this.m[pack+2+i*4]===piece);
+  }
+  exchange(p=0) {
+    const m=this.m, last=this.word(pack+8);
+    if(last){
+      m.set([m[pack+10],this.room,128,m[hero+3],m[hero+4],m[pack+11]],last);
+      this.audio(32,128);this.xor(last);
+    }
+    m.copyWithin(pack+4,pack,pack+8);
+    if(p){
+      this.put(pack,p);m[pack+2]=m[p];m[pack+3]=m[p+5];
+      this.xor(p);m[p+5]=this.ink;this.tint(p,this.m[this.shape(m[p])]);
+      m[p]=0;this.audio(64,64);
+    }else m.fill(0,pack,pack+4);
+    this.inventory();
+  }
+  portable(p) {
+    const m=this.m;
+    if(!m[0x5e20])m[0x5e1f]&=253;
+    else if(!(m[0x5e1f]&3)&&this.active&&this.near(p)){
+      m[0x5e1f]|=3;this.exchange(p);return;
+    }
+    this.tint(p);
+  }
+  drop() {
+    const m=this.m;
+    if(!this.active)return;
+    if(!m[0x5e20])m[0x5e1f]&=253;
+    else if(!(m[0x5e1f]&3)){m[0x5e1f]|=2;this.exchange();}
+    m[0x5e1f]&=254;
+  }
+  restock() {
+    const m=this.m;
+    if(this.pass&511)return;
+    const p=this.word(0x5e55)+8;
+    this.put(0x5e55,p>=0xedd8?0xeb58:p);
+    if(p<0xedd8 && m[p+1]!==this.room && !m[p])m[p]=80+(this.clock&7);
+  }
+  food(p) {
+    const m=this.m;
+    if(!this.near(p))return this.tint(p);
+    this.xor(p);m[p]=0;this.queue(160,16);
+    m[0x5e28]=Math.min(240,m[0x5e28]+64);this.chicken();
+  }
+  mushroom(p) {
+    const m=this.m;
+    if(this.near(p)){
+      if(!--m[0x5e28]){
+        this.xor(p);m[p]=0;this.lose();return;
+      }
+      this.chicken();this.queue(100,16);
+    }
+    if((this.pass&3)===3)m[p+6]++;
+    m[p+5]=m[0x98c4+(m[p+6]&3)]; this.tint(p);
+  }
+  // Two records eight bytes apart share a doorway. Their passage
+  // rectangles use signed high nibbles and unsigned low nibbles.
+  blocked(x,y) {
+    const m=this.m;
+    let block=Math.abs(signed(x-88))>=m[0x5e1d]||Math.abs(signed(y-104))>=m[0x5e1e];
+    for(const p of this.sides()){
+      const f=m[p+5];
+      if((f&12)===8)continue;
+      const dx=m[p+6],dy=m[p+7];
+      const left=m[p+3]+(signed(dx)>>4)*4, bottom=m[p+4]+(signed(dy)>>4)*4;
+      if(((x-left)&255)<=4*(dx&15)&&((bottom-y)&255)<=4*(dy&15))block=!!(f&4);
+    }
+    return block;
+  }
+  opening(p,w=17,h=17) {
+    const m=this.m;
+    if((m[hero+2]&15)||!this.active)return false;
+    if(m[p+5]&64)w>>=1;else h>>=1;
+    return ((m[hero+3]-m[p+3])&255)<w&&((m[p+4]-m[hero+4])&255)<h;
+  }
+  cross(p) {
+    const m=this.m, q=p^8, offset=m[q+2],d=m[q+5]>>6;
+    m[hero+1]=m[q+1];m[hero+3]=m[q+3]+2*(offset&15);m[hero+4]=m[q+4]-2*(offset>>4);
+    this.put(hero+6,this.word(0x9883+2*d));m[hero+2]|=15;this.enter();
+  }
+  barrier(p,closed) {
+    for(const q of [p,p^8])this.m[q+5]=(this.m[q+5]&247)|(closed?8:0);
+  }
+  toggle(p,pair) {
+    const m=this.m,flags=m[p+5];
+    m[p+5]|=3;this.fitting(p,false);m[p]^=1;
+    if(pair)m[p^8]=m[p];
+    this.fitting(p,false);m[p+5]=flags;
+    if(pair)this.barrier(p,!(m[p]&1));
+    this.noise();
+  }
+  door(p) {
+    const m=this.m,t=m[p];
+    let allowed=t>=1&&t<=3, size=t===3?32:17,height=size;
+    if(t===36){
+      allowed=this.completeKey();this.barrier(p,!allowed);size=32;height=48;
+    } else if(t>=8&&t<=15){
+      allowed=this.carrying(129,m[0x925c+(t&3)]);this.barrier(p,!allowed);
+    } else if([16,23,26].includes(t)){
+      allowed=this.active&&((m[hero]-1)>>4)===[16,23,26].indexOf(t);
+      this.barrier(p,!allowed);
+    } else if(t>=32&&t<=35){
+      allowed=!!(t&1);
+      if(!(this.pass&1)){
+        if(m[0x5e2e])m[0x5e2e]--;
+        else if(!allowed||!m[0x5e2d]){
+          m[0x5e2e]=94;this.toggle(p,true);allowed=false;
+        }
+      }
+    } else if(t===24||t===25){
+      if(!(t===24?m[0x5e12]:m[0x5e05]))this.toggle(p,false);
+      else if(t===25&&this.opening(p,24,24)){
+        this.clear();this.outline(150);this.falling=p;this.wait=128;return true;
+      }
+    }
+    if(allowed&&this.opening(p,size,height)){
+      if(t>=8&&t<=15)m[p]=m[p^8]=t<12?2:1;
+      this.cross(p);return true;
+    }
+    this.fitting(p,true);
+    if(!m[0x5e14])this.fitting(p,false);
+    return false;
+  }
+  fall() {
+    const m=this.m;
+    this.audio(255-this.wait,1);
+    const colour=this.clock%8?0:71;
+    for(const p of [0x596b,0x596c,0x598b,0x598c])m[p]=colour;
+    let a=0x5ae0;
+    for(let n=23;n>=3;n-=2){
+      const v=m[a-31];
+      for(const step of [1,-32,-1,32])for(let i=0;i<n;i++){m[a]=v;a+=step;}
+      a-=31;
+    }
+    if(!--this.wait){this.cross(this.falling);this.falling=0;}
+  }
+}
+</script>
+<script>
+/* port/actors.js */
+// Movement uses signed sixteenths of a pixel. Positions in the object
+// records are whole pixels. The fractional part never accumulates.
+class Actors extends Atic {
+  move(input) {
+    const m=this.m,p=hero;
+    m[0xee59]=this.room;
+    if(m[p+2]&15)m[p+2]--;
+    m[p+2]|=48;
+    const transit=m[p+2]&15, role=(m[p]-1)>>4;
+    const steps=[];
+    for(let axis=0;axis<2;axis++){
+      const a=p+6+axis;
+      let v=signed(m[a]);
+      if(!transit){
+        const drag=[3,32,1][role], thrust=32;
+        const dir=axis?(input&8?-1:input&4?1:0):(input&1?1:input&2?-1:0);
+        v=Math.sign(v)*Math.max(0,Math.abs(v)-drag)+dir*thrust;
+        v=Math.min(32,Math.max(-32,v));m[a]=v;
+      }
+      steps.push(transit?Math.sign(v)*(Math.abs(v)>=16?2:0):Math.trunc(v/16));
+    }
+    const x=m[p+3],y=m[p+4];
+    m[0x5e2d]=Number(Math.abs(signed(x-88))>m[0x5e1d])+Number(Math.abs(signed(y-104))>m[0x5e1e]);
+    if(!this.blocked(x+steps[0],y)){m[p+2]&=239;m[p+3]+=steps[0];}
+    if(!this.blocked(x,y+steps[1])){m[p+2]&=223;m[p+4]+=steps[1];}
+  }
+  walk(input) {
+    const m=this.m,old=this.pose(hero),role=(m[hero]-1)>>4;
+    this.move(input);
+    const vx=signed(m[hero+6]),vy=signed(m[hero+7]);
+    if((vx||vy)&&!(this.clock&3)){
+      const facing=Math.abs(vx)>=Math.abs(vy)?(vx<0?0:4):(vy<0?8:12);
+      m[hero]=1+role*16+facing+(m[hero]&3);
+      if(++m[0x5e2f]&1)this.audio(m[0x5e2f]&2?64:96,4);
+    }
+    if((input&16)&&!m[shot]&&!m[0x5e2d])this.fire(role,vx,vy);
+    this.spawn();
+    if(!(this.pass&15)){
+      if(m[0x5e28]===1){m.set(old.slice(1),hero+3);m[hero]=old[0];this.lose();return;}
+      m[0x5e28]--;this.chicken();
+    }
+    this.repaint(hero,old);
+  }
+  arrow(){
+    const x=signed(this.m[shot+6]),y=signed(this.m[shot+7]);
+    return 56+((y?(y<0?4:0)+Math.sign(x):x<0?6:2)&7);
+  }
+  fire(role,x,y) {
+    const m=this.m;
+    if(!(x||y))[x,y]=[[-1,0],[1,0],[0,-1],[0,1]][((m[hero]-1)&12)>>2];
+    m[shot+6]=Math.sign(x)*4; m[shot+7]=Math.sign(y)*4;
+    m[shot]=[64,52,this.arrow()][role];m[shot+2]=0;m[shot+15]=48;
+    m[shot+1]=this.room;m[shot+3]=m[hero+3];m[shot+4]=m[hero+4];
+    for(let n=[12,8,16][role];n>0;n--){
+      const a=((n<<2)^7)&255;
+      this.audio([n>>1|(n&1)<<7,(~n<<1|(~n&255)>>7)&255,(a<<2|a>>6)&255][role],1);
+    }
+    this.xor(shot);
+  }
+  projectile(){
+    const m=this.m,t=m[shot];
+    if(!t)return;
+    const old=this.pose(shot);
+    if(t>=64){m[shot]=64+((~this.clock>>1)&7);m[shot+5]=66;}
+    else if(t>=56){m[shot]=this.arrow();m[shot+5]=70;}
+    else{m[shot]=52+((t+1)&3);m[shot+5]=69+2*(this.clock&1);}
+    if(m[shot+1]!==this.room){
+      if(!--m[shot+15])m[shot]=0;
+      return;
+    }
+    if(!--m[shot+15]||(m[shot+2]&1))return this.remove(shot,old);
+    for(let i=0;i<2;i++){
+      const next=(m[shot+3+i]+m[shot+6+i])&255;
+      if(Math.abs(signed(next-[88,104][i]))>=m[0x5e1d+i]){
+        m[shot+6+i]=-m[shot+6+i];this.audio(231,4);
+      }else m[shot+3+i]=next;
+    }
+    this.repaint(shot,old);
+  }
+  remove(p,old){
+    const m=this.m;
+    this.sprite(...old);
+    for(let n=(((m[0x5e25]+1)<<4)|15)&127;n>0;n-=2)this.audio(n^32,1);
+    m[p+5]=this.ink;this.tint(p,m[this.shape(old[0])],old[1],old[2],this.ink,(this.lastColumn&7)?3:2);m[p]=0;
+  }
+  lose(){
+    const m=this.m;
+    if(!m[0x5e21]){this.finish(false);return;}
+    m[0x5e21]--;
+    m[hero+7]=m[hero];m[hero+6]=m[this.shape(m[hero])];m[hero]=103;
+  }
+  materialise(){
+    const m=this.m,p=hero,incoming=m[p]===102;
+    if(incoming&&m[0x5e3c]){
+      const n=--m[0x5e3c];
+      if(n && !(n&15))this.audio(128,96);
+      for(let a=0x5959;a<0x595f;a++)m[a]=(m[a]&127)|(n?128:0);
+      return;
+    }
+    const shape=m[p+7];
+    if(incoming ? !(this.clock&3) : (this.clock&3)){
+      m[p+6]+=incoming?1:-1;
+      if(incoming&&m[p+6]===m[this.shape(shape)]){
+        m[p]=shape;m[p+2]=m[p+6]=m[p+7]=0;return;
+      }
+      if(!incoming&&m[p+6]===255){
+        for(let grave=0xeae8;grave<0xeb08;grave+=8)if(!m[grave]){
+          m[p+5]=69;m.copyWithin(grave,p,p+8);m[grave]=143;this.xor(grave);break;
+        }
+        this.life();return;
+      }
+      const n=m[p+6];
+      m[p+2]=m[p+4];this.sprite(shape,m[p+3],m[p+4]-n,1,n);
+    }
+    const n=m[p+6];
+    this.tint(p,n,m[p+3],m[p+4],64+((this.clock>>2&7)||1));
+    this.audio(64|(~n<<1&62)|((~n&255)>>7),16);
+  }
+  queue(t,n){this.m[effect]=t;this.m[effect+1]=n;}
+  sound(){
+    const m=this.m,t=m[effect];
+    if(!t)return;
+    m[effect+1]--;
+    const n=m[effect+1];
+    if(t===160){
+      if(n>=128)m[effect]=0;
+      else this.audio(m[0xa4a0+n],8);
+    }else if(!n)m[effect]=0;
+    else this.audio(t===100?n^67:((~(n<<3|n>>5)^64)&255),n);
+  }
+  noise(){
+    for(const value of clicks)for(let i=1;i<=8;i++)this.audio(1,1,value>>((4+i)&7)&1);
+  }
+  fast(input){
+    if(this.active)this.walk(input);
+    else if(this.m[hero]===102||this.m[hero]===103)this.materialise();
+    if(this.stage!=='play')return;
+    this.projectile();this.sound();this.second();
+    this.m[0x5e03]=this.clock;
+  }
+  velocity(p){
+    for(let i=9;i>=8;i--){
+      let r=this.random();
+      if(i===8)r>>=1;
+      this.m[p+i]=r&1?(r&4)-2:(r&2)-1;
+    }
+  }
+  spawn(){
+    const m=this.m;
+    if(this.room!==m[0x5e26]){m[0x5e26]=this.room;m[0x5e27]=32;return;}
+    if(m[0x5e27]?--m[0x5e27]:this.random()&15)return;
+    for(let p=0xee60;p<0xee90;p+=16)if(!m[p]){
+      m.copyWithin(p,0x8b6a,0x8b7a);m[p+1]=this.room;m[p+2]=m[0x8b7a+(this.clock&15)];
+      for(let i=0;i<2;i++){
+        const d=this.random()%(m[0x5e1d+i]-8);
+        m[p+3+i]=96+(this.random()&2?d:-d);
+      }
+      this.velocity(p);this.xor(p);return;
+    }
+  }
+  harm(n){
+    const m=this.m;
+    if(m[0x5e28]<n){this.lose();return true;}
+    m[0x5e28]-=n;this.chicken();return false;
+  }
+  contact(p){
+    if(!this.active||this.m[p+1]!==this.room||!this.near(p))return false;
+    this.m[hero+2]=1;this.queue(100,16);return true;
+  }
+  hit(p){
+    const m=this.m;
+    if(!m[shot]||m[p+1]!==m[shot+1]||!this.near(p,shot))return false;
+    m[shot+2]=1;return true;
+  }
+  burst(p){
+    const m=this.m;
+    this.sprite(...this.pose(p));this.tint(p,m[this.shape(m[p])],m[p+3],m[p+4],this.ink,(this.lastColumn&7)?3:2);
+    m[p]=108;m[p+14]=16;this.points(155);this.xor(p);this.tint(p,m[this.shape(108)]);
+  }
+  drift(p,old,dx=this.m[0x5e1d],dy=this.m[0x5e1e]){
+    const m=this.m;
+    for(let i=0;i<2;i++){
+      const q=p+3+i, next=m[q]+m[p+8+i]&255, delta=next-(i?104:88);
+      if(Math.abs(delta)<(i?dy:dx))m[q]=next;
+      else {
+        if(delta>=0)m[p+6]&=~(1<<i);else m[p+6]|=1<<i;
+        m[p+8+i]=delta>=0?-2:2;
+      }
+    }
+    if(m[p+1]!==this.room)return;
+    if(!this.active&&(m[p]&252)!==156&&(m[p]&240)!==112)return this.burst(p);
+    this.repaint(p,old);
+  }
+  monster(p) {
+    const m=this.m, t=m[p], old=this.pose(p);
+    if(!t)return;
+    if(t>=112&&t<128||t>=156)return this.resident(p,old);
+    if(m[p+1]!==this.room){if(!--m[p+15])m[p]=0;return;}
+    if(t>=108&&t<112){
+      if(!--m[p+14])return this.remove(p,old);
+      m[p]=108+(m[p+14]&3);this.repaint(p,old);return;
+    }
+    m[0x5e25]++;
+    if(t>=88&&t<92){
+      if(!--m[p+14])m[p]=m[p+2];
+      else {
+        m[p]=88+(m[p+14]&3);m[p+15]=128;
+        if(!this.active)return this.burst(p);
+      }
+      this.repaint(p,old);return;
+    }
+    const weaponFirst=[76,77,92,93,98,99].includes(t);
+    if(weaponFirst&&this.hit(p))return this.burst(p);
+    if(this.contact(p)){
+      const lethal=m[0x5e28]<=32;
+      m[0x5e28]=Math.max(0,m[0x5e28]-32);this.chicken();
+      if(lethal)this.lose();
+      if(this.stage==='play')this.burst(p);
+      return;
+    }
+    if(!weaponFirst&&this.hit(p))return this.burst(p);
+    if(t<144||t>=156)m[p+15]=0;
+    if(t===106||t===107){
+      m[p+9]=(m[p+9]+1)&15;if(!m[p+9])m[p+8]=this.random()&7;
+      m[p+5]=67;
+      for(const i of [1,0]){
+        const dir=m[p+8],step=m[0x83ca+m[p+9]*2+(i^(dir>>2&1))];
+        const v=m[p+3+i]+(dir&(1<<i)?step:-step),d=v-(i?104:88);
+        if(Math.abs(d)<m[0x5e1d+i])m[p+3+i]=v;
+        else if(d<0)m[p+8]|=1<<i;else m[p+8]&=~(1<<i);
+      }
+      m[p]=(t&254)+(m[p+9]>>2&1);
+      if(!this.active)return this.burst(p);
+      this.repaint(p,old);return;
+    }
+    if(weaponFirst){
+      m[p+5]=70;
+      if(!(m[p+7]&(t===98||t===99?7:15)))m[p+6]=this.random()&3;
+      if(!(m[p+7]&1))for(let i=0;i<2;i++){
+        const v=signed(m[p+8+i])+(m[p+6]&(1<<i)?1:-1);
+        m[p+8+i]=Math.max(-2,Math.min(2,v));
+      }
+      m[p]^=++m[p+7]&1;
+    } else if(t===78||t===79){
+      m[p+5]=69;m[p+7]++;if(!m[p+7])this.velocity(p);
+      m[p]=(t&254)+(m[p+7]>>2&1);
+    } else if(t===94||t===95||t===104||t===105){
+      m[p]=(t&254)+(m[p+10]>>1&1);
+      let hop=signed(++m[p+10]);
+      if(hop===7){this.velocity(p);m[p+10]=-7;hop=signed(m[p+8]);}
+      const y=m[p+4]+(hop>>1),delta=y-104;
+      if(Math.abs(delta)>=m[0x5e1e]){
+        m[p+9]=delta<0?2:-2;
+        if(delta<0){m[p+6]|=2;if(m[p+10]&128)m[p+10]=0;}
+        else{m[p+6]&=253;m[p+10]=-7;}
+      }
+      m[p+4]=y;
+    } else if(t===96||t===97){
+      if(!--m[p+13]){m[p+13]=17;this.velocity(p);}
+      m[p]=(t&254)+(m[p+13]>>1&1);
+    } else {
+      if(!--m[p+13]){
+        this.velocity(p);m[p+9]=signed(m[p+9])>>1;
+        if(t>=148)m[p+8]=(this.clock&4)-2;
+        m[p+13]=t>=148?32:16;
+      }
+      m[p]=(t&252)+(m[p+8]&128?0:2)+(m[p+13]>>1&1);
+      m[p+5]=t>=148?66:67;
+    }
+    this.drift(p,old);
+  }
+  seek(p,x,y,away=false){
+    const m=this.m,sign=away?-1:1;
+    m[p+8]=Math.sign(x-m[p+3])*sign;
+    m[p+9]=Math.sign(y-m[p+4])*sign;
+    return !m[p+8]&&!m[p+9];
+  }
+  resident(p,old){
+    const m=this.m,t=m[p]&252;
+    const contact=this.contact(p);
+    if(contact&&t===116&&this.carrying(139,69)){
+      this.points(1000);this.burst(p);return;
+    }
+    if(contact&&this.harm(t===156?16:8))return;
+    const pursue=(away=false)=>this.seek(p,m[hero+3],m[hero+4],away);
+    let bound=52;
+    if(t===112){
+      bound=56;
+      const target=0xeae0,key=0xeac8;
+      let change=false;
+      if(m[target]&&m[target+1]===m[p+1]){
+        if(this.seek(p,m[target+3],m[target+4])){
+          if(m[target+1]===this.room)this.xor(target);
+          m[target+1]=107;change=true;
+        }
+      }else if(m[p+6]&128||!m[key]||m[key+1]!==m[p+1]){
+        m[p+6]|=128;pursue();
+      }else change=this.seek(p,m[p+11],m[p+12]);
+      if(change){
+        const flag=m[p+6]&64;
+        m[p+11]=flag?140:104;m[p+12]=flag?104:56;m[p+6]^=64;
+      }
+    }else if(t===156){
+      let dx=8,dy=0; m[p+8]=m[p+9]=0;
+      let q=0xeb18;
+      while(q<0xeb58&&(!m[q]||m[q+1]!==m[p+1]))q+=8;
+      if(q<0xeb58){
+        if(this.seek(p,m[q+3],m[q+4])){
+          if(this.room===m[q+1])this.xor(q);
+          m[q]=0;dx=m[p+3];dy=m[p+4];
+        }else{dx=dy=60;m[p]=t+((this.pass>>2)&3);}
+      }
+      if(!this.active){this.seek(p,88,58);dx=88;dy=58;}
+      return this.drift(p,old,dx,dy);
+    }else if(t===124&&this.carrying(138,70))pursue(true);
+    else if(t===124&&this.room!==m[p+1]){
+      m[p+11]=m[p+12]=104;this.seek(p,138,70);
+      if(!this.clock){
+        const room=this.random()&127;
+        if(m[0xa855+room*2]<3&&room!==this.room)m[p+1]=room;
+      }
+    }else pursue();
+    m[p]=t+((this.pass>>2)&3);
+    if(!this.active){
+      bound=52;pursue(true);
+      if(!(m[p+8]&m[p+9]))m[p+8]=m[p+9]=1;
+    }
+    this.drift(p,old,bound,bound);
+  }
+  object(p) {
+    const m=this.m,t=m[p];
+    if(!t)return;
+    if(p>=0xee60)return this.monster(p);
+    if(t===49)this.drop();
+    else if(t>=80&&t<88)this.food(p);
+    else if(t===161)this.mushroom(p);
+    else if(t===143)this.tint(p);
+    else if(t>=128&&t<=142)this.portable(p);
+  }
+  runPass(poll){
+    const m=this.m;
+    m[0x5e25]=0;
+    if(m[0x5e14]&1){
+      for(let p=0xeaa8;p<0xeee0;p+=p<0xee60?8:16){
+        if(poll)poll(p);
+        if(this.stage!=='play')return;
+        if(p>=0xee60||m[p+1]===this.room)this.object(p);
+        if(this.stage!=='play')return;
+      }
+    }
+    for(const p of this.sides())if(this.door(p))return;
+    this.put(0x5e12,this.pass+1);
+    if(!(m[0x5e14]&1))this.initialPaint();
+    m[0x5e14]|=1;
+    const next=this.word(0x5e05)+this.word(0x5c78);
+    this.put(0x5e05,(next&0xff00)|((next+this.pass)&255));
+    m[0x5e20]=this.keys.has('z')?2:0;
+    this.restock();
+    if(this.room===142)this.finish(true);
+  }
+  get direction(){
+    const keys=this.keys;
+    return ['w','q','e','r','t'].reduce((n,k,i)=>n|(keys.has(k)?1<<i:0),0);
+  }
+  frame(){
+    const m=this.m,k=this.keys;
+    this.ticks++;
+    if(this.stage==='cover'){
+      if(k.size)this.menu(true);
+      return;
+    }
+    if(this.stage==='menu'){
+      for(let i=0;i<3;i++){
+        if(k.has(String(i+1)))m[0x5e00]=(m[0x5e00]&249)|i<<1;
+        if(k.has(String(i+4)))m[0x5e00]=(m[0x5e00]&231)|i<<3;
+      }
+      this.captions();
+      if(k.has('0')){this.put(0x5c78,this.ticks&65535);this.start();}
+      return;
+    }
+    if(this.stage!=='play'){if(!--this.wait)this.menu();return;}
+    if(k.has(' ')){
+      if(!this.pauseKey)this.paused=!this.paused;
+      this.pauseKey=true;
+    }else this.pauseKey=false;
+    if(this.paused||this.pauseKey)return;
+    this.put(0x5c78,this.word(0x5c78)+1);
+    if(this.falling){this.fall();return;}
+    if(!m[0x5e14]){this.runPass();this.debt=0;return;}
+    this.fast(this.direction);
+    if(this.stage!=='play')return;
+    this.debt+=69888;
+    if(this.debt>=0){
+      this.runPass();
+      this.debt-=m[hero]===102?131000:145000+8500*m[0x5e25];
+    }
+  }
+}
+</script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id);
+  if(typeof Spectrum==='undefined')return;
+  const {ram}=await Spectrum.load();
+  $('aa-error').hidden=true;
+  const screenAt=(id,c,phase=0)=>Spectrum.paintScreen($(id),c.m,{s:1,border:0,borderColour:0,phase});
+  function pick(id,items,fn,start=0){
+    const v=$(id);
+    items.forEach((t,i)=>v.add(new Option(t,i)));
+    function go(i){v.selectedIndex=(i+items.length)%items.length;fn(v.selectedIndex);}
+    v.previousElementSibling.onclick=()=>go(v.selectedIndex-1);
+    v.nextElementSibling.onclick=()=>go(v.selectedIndex+1);
+    v.onchange=()=>go(v.selectedIndex);
+    go(start);
+    return go;
+  }
+  function crop(canvas,c,x,y,w,h){
+    const tmp=document.createElement('canvas');
+    Spectrum.paintScreen(tmp,c.m,{s:1,border:0,borderColour:0});
+    canvas.width=w;canvas.height=h;
+    canvas.getContext('2d').drawImage(tmp,-x,-y);
+  }
+  function tile(canvas,c,type,ink=71){
+    const scratch=new Castle(ram);
+    scratch.m.fill(0,0x4000,0x5800);scratch.m.fill(ink,0x5800,0x5b00);
+    scratch.sprite(type,0,19);crop(canvas,scratch,0,0,16,20);
+  }
+
+  const c=new Actors(ram),labels=['Knight','Wizard','Serf'];
+  const names=['Teeth','Middle','Bow'];
+  for(let i=0;i<8;i++)$('layout').add(new Option(String(i+1),i));
+  let go;
+  function draw(i){
+    const seed=Number($('layout').value);
+    const a=new Actors(ram);a.m[0x5c78]=seed;a.start();
+    a.m[hero+1]=i;a.enter();a.runPass();screenAt('scene',a);
+    const m=a.m,routes=$('routes');routes.replaceChildren();
+    const jumps=[];
+    function jump(dest,label){const b=document.createElement('button');b.textContent=label+' → '+dest;b.onclick=()=>go(dest);return b;}
+    for(const p of a.sides()){
+      const t=m[p],side=m[p+3]<32?'Left':m[p+3]>136?'Right':m[p+4]<64?'Top':m[p+4]>142?'Bottom':'Inside';
+      const who=[16,23,26].indexOf(t);
+      const kind=t===36?'ACG':t===3?'Stairs':t>=8&&t<=15?['Red','Green','Cyan','Yellow'][t&3]:who>=0?labels[who]:t===24||t===25?'Trapdoor':t>=32&&t<=35?'Timed':t===1||t===2?'Door':'';
+      if(kind&&i!==142)jumps.push(jump(m[(p^8)+1],side+' · '+kind));
+    }
+    routes.append(...jumps);
+    $('features').textContent=i===142?'You escaped':i===149?'No entrances':jumps.length+' way'+(jumps.length===1?'':'s')+' out';
+    $('fragments').replaceChildren(...names.map((name,j)=>jump(m[0xeaa9+j*8],name)));
+    $('guard').textContent='Red key and mummy → '+m[0xeac9];
+    $('guard').onclick=()=>go(m[0xeac9]);
+    $('secrets').replaceChildren(...[13,10,69].map((room,j)=>jump(room,labels[j])));
+    const here=[];
+    for(let p=0xeaa8;p<0xeee0;p+=p<0xee60?8:16){
+      const t=m[p];if(!t||m[p+1]!==i||t===49)continue;
+      here.push(t===129?({66:'Red',68:'Green',69:'Cyan',70:'Yellow'}[m[p+5]])+' key':t>=140&&t<=142?names[t-140]:t===161?'Mushroom':t>=80&&t<88?'Food':p>=0xee60?'Resident':'Loose object');
+    }
+    $('inside').textContent=i===149?'The final room list is empty.':i===142?'The only rooms credited here are the entrance and exit.':here.length?here.join(' · '):'No loose items or permanent residents.';
+  }
+  go=pick('room',Array.from({length:150},(_,i)=>'Room '+i+({0:' · Entrance',142:' · Escape',149:' · Empty'}[i]||'')),draw);
+  $('home').onclick=()=>go(0);$('layout').onchange=()=>go($('room').selectedIndex);
+  function drop(){
+    const n=Number($('step').value);c.start();c.clear();c.outline(150);c.wait=129;
+    for(let t=1;t<=n;t++){c.m[0x5c78]=t;c.fall();}
+    screenAt('drop',c);$('depth').textContent='Step '+n+' of 128';
+  }
+  $('step').oninput=drop;drop();
+
+})().catch(e=>{const msg=document.getElementById('aa-error');msg.hidden=false;msg.textContent='Unable to load the game data. '+e.message;console.error(e);});
+</script>

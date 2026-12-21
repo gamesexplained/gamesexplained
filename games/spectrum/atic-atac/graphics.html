@@ -1,0 +1,432 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+
+.aa-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.aa-pair>*{min-width:0}
+.aa-pic{display:block;width:100%;height:auto;background:black;image-rendering:pixelated;border-radius:4px}
+.aa-rail,.aa-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.aa-line{justify-content:center}
+.aa-focus{display:block;font-size:1.3em;line-height:1.3;font-weight:900;margin:12px 0}
+.aa-field{background:#080911;color:#fff;border-radius:6px;padding:20px;text-align:center}
+.aa-field canvas,.aa-line canvas,.aa-rail canvas{image-rendering:pixelated;max-width:100%;height:auto}
+.aa-field canvas{display:block;margin:auto;width:100%}
+.aa-field small{display:block;color:#ffe000;font-family:var(--fm);margin:12px auto 0}
+.aa-note{display:block;border-left:4px solid var(--amber);padding:.4em 1em;background:var(--surface-2);margin-top:1em}
+.aa-rail input[type=range]{width:100%}
+.aa-stage{margin:auto;width:min(100%,640px);background:#000}
+.aa-stage:focus{outline:3px solid var(--link);outline-offset:3px}
+.aa-keylist{padding-left:1.15em}
+.aa-keylist li{margin:.55em 0}
+.aa-keylist kbd{font:500 .92em var(--fm);padding:3px 7px;border:1px solid #bbb;border-radius:4px}
+.aa-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px}
+.aa-board[data-own-look] button{background:black;color:#ddd;font:12px var(--fm);padding:5px 0;border:2px solid transparent}
+.aa-board[data-own-look] button[aria-pressed=true]{border-color:#ffdb00;color:#ffdb00}
+.aa-board canvas{display:block;width:100%;image-rendering:pixelated;margin:auto}
+.aa-keys canvas{width:56px;background:black;display:block;padding:4px}
+.aa-keys button{padding:6px}
+.aa-fail{color:var(--coral)}
+.aa-narrow{max-width:620px;margin:auto}
+.aa-range{max-width:100%}
+@media(max-width:720px){:root{--gx:16px;--pp:14px;--sy:28px;--h1:34px;--h2:23px}.aa-pair{grid-template-columns:1fr;gap:16px}.hero{padding-top:28px}.aa-rail{gap:7px}.aa-field{padding:12px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+<p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
+<h1>{{title}} · Graphics</h1>
+<p class="sub">A knight looks left, an axe spins and a ghost fades into view. Each picture starts with a single number telling the Spectrum how tall to draw it.</p>
+</header>
+<main class="wrap">
+<p class="aa-fail" id="aa-error" role="status">Open this page on the built site to load the Spectrum pictures and controls.</p>
+<section id="frames">
+<p class="fig">01 · The moving pictures</p>
+<h2 class="t">From a handful of pixels to a walk</h2>
+
+<div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous picture">←</button><select aria-label="picture" id="shape"></select><button class="step" aria-label="Next picture">→</button></div></div><div class="aa-pair">
+<div class="aa-field"><canvas style="max-width:144px" id="large" aria-label="Selected sprite enlarged"></canvas><small id="frame"></small></div>
+<div><h3 id="description"></h3><p id="details"></p><label><input id="animate" type="checkbox" checked> Cycle related frames</label><p class="cap">White ink makes the outlines easier to compare. The game supplies the colour separately. The arrows point in eight directions. Cycling them here shows the angles a shot can take.</p></div></div>
+<div class="aa-rail"><label for="group">Show</label><select id="group"></select></div><div class="aa-board" data-own-look id="board"></div>
+<p class="cap">Choose any of the 161 entries in <code>sprite_pointers</code>. Five intentionally point to an empty picture. Some numbers trigger sounds or tell the game to build a character a row at a time.</p></div>
+<p><code>draw_sprite</code> reads two bytes for every row, starting at the feet. That gives a width of sixteen pixels. A figure between character columns needs three bytes of screen memory across. Wherever a picture has a set bit, the game reverses the pixel underneath. Drawing exactly the same picture twice restores the floor. The colour has to be repaired separately, a whole eight-pixel cell at a time.</p>
+</section>
+<section id="turn">
+<p class="fig">02 · Furnishings</p>
+<h2 class="t">A doorway on any wall</h2>
+
+<div class="plate"><div class="aa-line"><div class="pick"><button class="step" aria-label="Previous fitting">←</button><select aria-label="fitting" id="fixture"></select><button class="step" aria-label="Next fitting">→</button></div></div><div class="aa-pair"><div class="aa-field"><canvas id="door" aria-label="Scenery with its colours"></canvas></div><div>
+<label for="orientation">How to read the picture</label><div class="aa-rail"><select id="orientation"></select></div>
+<output id="measure"></output><p class="cap">The background stands for the room ink. Some drawings have no colour map or no picture at all. The two chicken layers also use this directory.</p></div></div></div>
+<p><code>fitting_pictures</code> gives the black and white patterns and <code>fitting_colours</code> gives the colour squares. Three bits of a furnishing’s flags select one of eight ways through each array. To put a picture on a side wall the painter reads down columns of bits. The colour painter must turn the cells the same way.</p>
+</section>
+<section id="spare">
+<p class="fig">03 · The edges of a picture</p>
+<h2 class="t">An unused frame and an extra arrow tip</h2>
+
+<div class="plate"><div class="aa-field"><canvas id="spares" aria-label="Spare frame, normal and extended arrows, overlapping food picture"></canvas><small>SPARE · ARROW · EXTRA ROW · FOOD</small></div>
+<p class="cap">Left to right, a 15-row picture between spell frames, arrow 57 as printed, the same arrow extended by a row and food picture 84. Yellow marks the extra row and the part of 84 that overlaps the next picture.</p></div>
+<p>The table passes straight over <code>spare_spell</code>. With the arrow the height byte says twelve, so the painter stops just short of the two bytes at <code>arrow_tip</code>. Picture 84 has the opposite problem. A height of eighteen makes it read four bytes into picture 85, including the height of that next picture.</p>
+</section>
+<section id="cover">
+<p class="fig">04 · The loading screen</p>
+<h2 class="t">The castle before the first room</h2>
+
+<div class="plate"><div class="aa-pair"><img class="aa-pic" src="reference/title.png" alt="The illustration at the BASIC pause"><canvas id="title-cv" class="aa-pic" width="256" height="192" aria-label="Loading screen reconstructed from the listing" role="img"></canvas></div><p class="cap">The snapshot at the pause and the same picture decoded here from screen memory. Each half of the pair shows all 256 by 192 pixels.</p></div>
+<p>The picture already fills the display when BASIC calls <code>start_game</code>. Its 6,144 bytes of dots are followed by 768 colour choices in <code>loading_colours</code>, one for each eight by eight square. The menu wipes both layers. The <a href="how-it-works.html#rebuild">next screen</a> comes from much smaller drawings.</p>
+</section>
+</main>
+<script src="../../lib/spectrum.js"></script>
+<script>
+/* port/castle.js */
+// The page reads artwork and tables from the listing. All drawing happens
+// in a private Spectrum screen, so overlapping objects combine by XOR.
+class Castle {
+  constructor(source) {
+    this.m = new Uint8Array(65536);
+    for (const [a, b] of Castle.data) this.m.set(source.subarray(a, b), a);
+    this.stage = 'cover';
+    this.ticks = 0;
+    this.keys = new Set();
+    this.refresh = 1983;
+    this.audio = () => {};
+  }
+  static data = [[0x4000,0x5b00],[0x600d,0x7c19],[0x7cea,0x7d8a],
+    [0x83ca,0x83ea],[0x8b6a,0x8b8a],[0x8c59,0x8c63],[0x925c,0x9260],
+    [0x9481,0x9489],[0x94dd,0x94f5],[0x967f,0x96af],[0x9710,0x9731],
+    [0x97a9,0x986a],[0x9883,0x988b],[0x98c4,0x98c8],[0x990c,0x9924],
+    [0xa331,0xa379],[0xa4a0,0xa4b0],[0xa4be,0xd505]];
+  word(p) { return this.m[p] | this.m[p+1]<<8; }
+  put(p,n) { this.m[p]=n; this.m[p+1]=n>>8; }
+  get room() { return this.m[0xea91]; }
+  get pass() { return this.word(0x5e12); }
+  get clock() { return this.m[0x5c78]; }
+  get ink() { return this.m[0x5e1a]; }
+  pixel(x,y) { return 0x4000 | (y&192)<<5 | (y&7)<<8 | (y&56)<<2 | (x&255)>>3; }
+  cell(x,y) { return 0x5800+((y&248)<<2)+((x&255)>>3); }
+  clear() {
+    for (let p=0x4000;p<0x5800;p+=32) this.m.fill(0,p,p+24);
+  }
+  rect(x,y,w,h,ink) {
+    for(let i=0,p=this.cell(x,y);i<h;i++,p+=32) this.m.fill(ink,p,p+w);
+  }
+  glyph(x,y,code,base=0xbe4c) {
+    const m=this.m;
+    for(let j=0;j<8;j++) m[this.pixel(x,y+j)]=m[base+code*8+j];
+  }
+  text(x,y,addr,ink=this.m[addr++]) {
+    let code;
+    do {
+      code=this.m[addr++];
+      this.glyph(x,y,code&127);
+      this.m[this.cell(x,y)]=ink;
+      x+=8;
+    } while(code<128 && addr<65536);
+    return addr;
+  }
+  digits(x,y,p,count) {
+    for(let i=0;i<count;i++){
+      const v=this.m[p+i];
+      this.glyph(x+16*i,y,v>>4,0xbfcc);
+      this.glyph(x+16*i+8,y,v&15,0xbfcc);
+    }
+  }
+  time(x=200,y=64) {
+    this.glyph(x,y,this.m[0x5e3d]&15,0xbfcc);
+    this.digits(x+8,y,0x5e3e,1);
+    this.digits(x+32,y,0x5e3f,1);
+  }
+  panel() {
+    for(let i=0;i<192;i++) this.glyph(192+8*(i%8),i&248,this.m[0xb32a+i],0xb03a);
+    this.digits(200,80,0x5e2a,3);
+  }
+  panelColours() {
+    const ink=this.ink, paper=(~ink)&7, c=paper<2?68:paper;
+    this.rect(192,0,8,24,c);
+    this.rect(200,144,3,3,ink);
+    this.rect(208,168,1,1,ink);
+    this.rect(208,176,2,2,ink);
+    this.rect(208,152,1,1,c);
+    for(const [y,h,col] of [[125,3,71],[95,4,70],[72,1,69],[80,1,71],[56,1,67],[64,1,71]])
+      this.rect(200,y,6,h,col);
+  }
+  line(x,y,u,v) {
+    const dx=Math.abs(u-x),dy=Math.abs(v-y),steep=dy>dx;
+    const n=Math.max(dx,dy), sign=Math.sign(steep?u-x:v-y);
+    const step=sign*Math.min(255,Math.floor(Math.min(dx,dy)*256/(n||1)));
+    const plot=(a,b)=>{this.m[this.pixel(a,b)]|=128>>(a&7);};
+    let frac=step&255;
+    for(let i=0;i<=n;i++,frac+=step){
+      const d=frac>>8;
+      plot(steep?x+d:x+i*Math.sign(u-x),steep?y+i*Math.sign(v-y):y+d);
+    }
+    plot(u,v);
+  }
+  outline(id) {
+    const m=this.m, style=0xa854+id*2, layout=0xa982+m[style+1]*6;
+    m[0x5e1a]=m[style];
+    m[0x5e1d]=m[layout]; m[0x5e1e]=m[layout+1];
+    this.rect(0,0,24,24,this.ink);
+    const points=this.word(layout+2);
+    let p=this.word(layout+4);
+    while(p && p<65536 && m[p]!==255) {
+      const a=points+2*m[p++];
+      while(p<65536 && m[p]!==255) {
+        const b=points+2*m[p++];
+        this.line(m[a],m[a+1],m[b],m[b+1]);
+      }
+      p++;
+    }
+  }
+  sides(room=this.room,live=true) {
+    const out=[],m=this.m;
+    for(let p=this.word(0x757d+room*2);p<65536 && this.word(p);p+=2) {
+      let a=this.word(p)+(live?0x8a83:0);
+      if(m[a+1]!==room) a+=8;
+      out.push(a);
+    }
+    return out;
+  }
+  // Both the attribute tiles and their bitmaps use the same eight
+  // reflections. A rotated bitmap trades rows for individual bit columns.
+  picture(id,x,y,flags,colours=false,cut=0,rows=Infinity) {
+    const m=this.m, p=this.word((colours?0xa64e:0xa600)+2*(id-1));
+    const stride=m[p], w=stride*(colours?1:8), h=Math.min(rows,m[p+1]-cut);
+    const turn=flags&64;
+    const across=turn?h:w, high=turn?w:h;
+    for(let j=0;j<high;j++) for(let i=0;i<across;i++) {
+      const sx=turn?(flags&32?j:w-1-j):(flags&32?w-1-i:i);
+      const sy=turn?(flags&128?h-1-i:i):(flags&128?h-1-j:j);
+      const a=p+2+(cut+sy)*stride;
+      if(colours) {
+        const c=m[a+sx];
+        if(c) m[this.cell(x,y)-32*j+i]=c===255?this.ink:c;
+      } else {
+        const bit=m[a+(sx>>3)]&(128>>(sx&7)), q=this.pixel((x&248)+i,y-j);
+        const mask=128>>(i&7);
+        if(!(flags&3)) m[q]&=~mask;
+        if(bit) {if(flags&2)m[q]^=mask;else m[q]|=mask;}
+      }
+    }
+  }
+  fitting(p,colour) {
+    const m=this.m;
+    this.picture(m[p],m[p+3],m[p+4]-(colour?1:0),m[p+5],colour);
+  }
+  shape(type) { return this.word(0xa4be+2*(type-1)); }
+  sprite(type,x,y,rows=Infinity,skip=0) {
+    if(!type)return;
+    const m=this.m,a=this.shape(type),n=Math.min(rows,m[a]-skip);
+    for(let j=0;j<n;j++) {
+      const p=a+1+2*(j+skip),q=this.pixel(x,y-j);
+      const bits=(m[p]<<16|m[p+1]<<8) >>> (x&7);
+      m[q]^=bits>>16; m[q+1]^=bits>>8;
+      if(x&7)m[q+2]^=bits;
+    }
+  }
+  xor(p) { this.lastColumn=this.m[p+3]>>3; this.sprite(this.m[p],this.m[p+3],this.m[p+4]); }
+  tint(p,height=16,ox=this.m[p+3],oy=this.m[p+4],ink=this.m[p+5],width=0) {
+    const x=this.m[p+3],y=this.m[p+4],w=width||(x&7?3:2),h=(((height+4)>>3)&31)+1;
+    const col=this.cell(x,y),bg=this.ink;
+    const dx=Math.sign(x-ox),dy=Math.sign(y-oy);
+    for(let j=0;j<h;j++){
+      const a=col-32*j;
+      this.m.fill(ink,a,a+w);
+      if(dx)this.m[a+(dx>0?-1:w)]=bg;
+    }
+    if(dy){
+      const a=col+(dy>0?-32*h:32);
+      if(a>=0x5800)this.m.fill(bg,a-(dx>0),a+w+(dx<0));
+    }
+  }
+  pose(p) {return [this.m[p],this.m[p+3],this.m[p+4]];}
+  repaint(p,old) {
+    this.sprite(...old); this.xor(p);
+    this.tint(p,this.m[this.shape(this.m[p])],old[1],old[2]);
+  }
+  icon(id,x,y,attr,clear=true) {
+    if(clear) for(let i=0;i<20;i++){
+      const q=this.pixel(x,y-i);this.m[q]=this.m[q+1]=0;
+    }
+    this.xorIcon(id,x,y,attr);
+  }
+  xorIcon(id,x,y,attr) {
+    const p=0xa17d;
+    this.m[p]=id; this.m[p+3]=x; this.m[p+4]=y; this.m[p+5]=attr;
+    this.xor(p);
+    this.tint(p,this.m[this.shape(id)]);
+  }
+  inventory() {
+    for(let i=0;i<3;i++){
+      const p=0x5e30+4*i;
+      this.icon(this.word(p)?this.m[p+2]:49,200+16*i,44,this.m[p+3]);
+    }
+  }
+  lives() {
+    for(let i=0;i<3;i++){
+      const x=200+16*i;
+      for(let j=0;j<20;j++){
+        const q=this.pixel(x,141-j);
+        this.m[q]=this.m[q+1]=0;
+      }
+      if(i<this.m[0x5e21])this.sprite(1+((this.m[0x5e00]&24)<<1),x,141);
+    }
+  }
+  chicken() {
+    const m=this.m,now=m[0x5e28]>>3,was=m[0x5e29]>>3;
+    if(now===was)return;
+    const gain=now>was, y=gain?119:119-now;
+    this.picture(gain?19:20,200,y,0,false,gain?0:now,gain?now:30-now);
+    const q=this.pixel(200,y-(gain?now:0));
+    m.fill(0,q,q+6);
+    m[0x5e29]=m[0x5e28];
+  }
+  menu(reset=false) {
+    const m=this.m;
+    this.stage='menu';
+    if(reset)m.fill(0,0x5e00,0x5e10);
+    m.fill(0,0x4000,0x5b00);
+    for(let p=0xa331;p<0xa379;p+=8)this.icon(m[p],m[p+3],m[p+4],m[p+5],false);
+    this.captions();
+  }
+  captions() {
+    const m=this.m, choice=m[0x5e00];
+    let addr=0x7cf8;
+    for(let i=0;i<7;i++){
+      const active=i===(choice>>1&3)||i===3+(choice>>3&3);
+      m[0x7cea+i]=(m[0x7cea+i]&127)|(active?128:0);
+      addr=this.text(88,m[0x7cf1+i],addr,m[0x7cea+i]);
+    }
+    this.text(0,184,0x7d51); this.text(32,0,0x7d72);
+  }
+}
+if(typeof module!=='undefined') module.exports=Castle;
+</script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id);
+  if(typeof Spectrum==='undefined')return;
+  const {ram}=await Spectrum.load();
+  $('aa-error').hidden=true;
+  const screenAt=(id,c,phase=0)=>Spectrum.paintScreen($(id),c.m,{s:1,border:0,borderColour:0,phase});
+  function pick(id,items,fn,start=0){
+    const v=$(id);
+    items.forEach((t,i)=>v.add(new Option(t,i)));
+    function go(i){v.selectedIndex=(i+items.length)%items.length;fn(v.selectedIndex);}
+    v.previousElementSibling.onclick=()=>go(v.selectedIndex-1);
+    v.nextElementSibling.onclick=()=>go(v.selectedIndex+1);
+    v.onchange=()=>go(v.selectedIndex);
+    go(start);
+    return go;
+  }
+  function crop(canvas,c,x,y,w,h){
+    const tmp=document.createElement('canvas');
+    Spectrum.paintScreen(tmp,c.m,{s:1,border:0,borderColour:0});
+    canvas.width=w;canvas.height=h;
+    canvas.getContext('2d').drawImage(tmp,-x,-y);
+  }
+  function tile(canvas,c,type,ink=71){
+    const scratch=new Castle(ram);
+    scratch.m.fill(0,0x4000,0x5800);scratch.m.fill(ink,0x5800,0x5b00);
+    scratch.sprite(type,0,19);crop(canvas,scratch,0,0,16,20);
+  }
+
+  const c=new Castle(ram);screenAt('title-cv',c);
+  const groups=[];
+  function group(a,b,name,size=1){groups.push({a,b,name,size});}
+  ['Knight','Wizard','Serf'].forEach((v,i)=>group(i*16+1,i*16+16,v,4));
+  group(49,49,'Empty slot');group(50,51,'Cursor keys');group(52,55,'Spell',4);group(56,63,'Arrow',8);group(64,71,'Axe',8);
+  group(72,75,'Controller halves');group(76,77,'Pumpkin',2);group(78,79,'Slime',2);group(80,87,'Food');
+  group(88,91,'Forming monster',4);group(92,93,'Skull',2);group(94,95,'Spikes',2);group(96,97,'Flying creature',2);group(98,99,'Ghost',2);
+  group(100,103,'Sound and arrival records');group(104,105,'Ghost',2);group(106,107,'Bat',2);group(108,111,'Burst',4);
+  group(112,115,'Mummy',4);group(116,119,'Guard',4);group(120,123,'Resident',4);group(124,127,'Vampire',4);
+  group(128,139,'Loose objects');group(140,142,'Golden key');group(143,143,'Grave');group(144,147,'Witch',2);group(148,151,'Hooded figure',2);group(152,155,'Creeping creature',2);group(156,159,'Collector',4);group(160,160,'Meal sound');group(161,161,'Mushroom');
+  const groupOf=id=>groups.find(g=>id>=g.a&&id<=g.b);
+  let current=1,phase=0;
+  function show(){
+    const g=groupOf(current),n=g.size,base=current-(current-g.a)%n;
+    const id=$('animate').checked?base+(current-base+phase)%n:current;
+    tile($('large'),c,id);$('frame').textContent='PICTURE '+id;
+  }
+  function choose(index){
+    current=index+1;phase=0;
+    const g=groupOf(current),p=c.shape(current),h=c.m[p];
+    $('description').textContent=g.name+' · '+current;
+    $('details').textContent=(h?'16 × '+h+' pixels':'Empty picture')+' at $'+p.toString(16).toUpperCase()+'. '+(g.size>1?g.size+' pictures in this group.':'A single drawing.');
+    for(const b of $('board').children)b.setAttribute('aria-pressed',String(Number(b.value)===current));
+    $('animate').disabled=g.size===1;show();
+  }
+  const go=pick('shape',Array.from({length:161},(_,i)=>(i+1)+' · '+groupOf(i+1).name),choose);
+  $('group').add(new Option('All 161 pictures',0));
+  groups.forEach((g,i)=>$('group').add(new Option(g.name+' · '+g.a+(g.a===g.b?'':'–'+g.b),i+1)));
+  function board(){
+    const g=groups[$('group').selectedIndex-1]||{a:1,b:161};
+    $('board').replaceChildren();
+    for(let i=g.a;i<=g.b;i++){
+      const b=document.createElement('button'),cv=document.createElement('canvas');
+      b.value=i;b.title=groupOf(i).name+' '+i;tile(cv,c,i);b.append(cv,String(i));b.onclick=()=>go(i-1);$('board').append(b);
+    }
+    go(g.a-1);
+  }
+  $('group').onchange=board;board();$('animate').onchange=show;
+  setInterval(()=>{if($('animate').checked&&!$('animate').disabled){phase++;show();}},190);
+  ['Original','Mirror left to right','Turn left','Transpose','Mirror top to bottom','Half turn','Reverse transpose','Turn right'].forEach((n,i)=>$('orientation').add(new Option(n,i)));
+  function turn(i){
+    const a=new Castle(ram),f=$('orientation').selectedIndex*32,p=c.word(0xa600+2*i);
+    const w=c.m[p]*8,h=c.m[p+1],dx=f&64?h:w,dy=f&64?w:h;
+    a.m.fill(0,0x4000,0x5800);a.m.fill(69,0x5800,0x5b00);a.m[0x5e1a]=69;
+    a.picture(i+1,32,127,f);a.picture(i+1,32,126,f,true);
+    crop($('door'),a,24,120-dy,Math.max(32,dx+16),Math.max(32,dy+16));
+    $('measure').textContent=dx?dx+' × '+dy+' pixels':'Empty drawing';
+  }
+  pick('fixture',Array.from({length:39},(_,i)=>'Picture '+(i+1)),turn);
+  $('orientation').onchange=()=>turn($('fixture').selectedIndex);
+  {
+  // Keep the altered heights and pointers local to this comparison.
+  const c=new Castle(ram);
+  c.m.fill(0,0x4000,0x5800);c.m.fill(71,0x5800,0x5b00);
+  c.put(0xa4be,0xbb9e);c.sprite(1,8,23);c.sprite(57,40,23);
+  c.m[c.shape(57)]=13;c.sprite(57,72,23);c.sprite(84,104,23);
+  crop($('spares'),c,0,0,128,32);
+  const ctx=$('spares').getContext('2d');
+  for(const [x,y,h] of [[72,11,1],[104,6,2]]){
+    const data=ctx.getImageData(x,y,16,h);
+    for(let i=2;i<data.data.length;i+=4)data.data[i]=0;
+    ctx.putImageData(data,x,y);
+  }
+  }
+
+})().catch(e=>{const msg=document.getElementById('aa-error');msg.hidden=false;msg.textContent='Unable to load the game data. '+e.message;console.error(e);});
+</script>
