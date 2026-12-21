@@ -5,7 +5,12 @@ description: The annotation loop. Measure comprehension with the shared coverage
 
 # Measure comprehension, not disassembly
 
-Record your model id in `game.json` under `step_models`, as `"50-coverage": ["<your model id>"]`, exactly as your session names it, and add any model that takes the step over from you: `models.py` reads it to decide whether this game needs a maintainer's check (`kit/CHECKING.md`).
+Record each model that does this step with
+`python3 kit/scripts/record_model.py games/<platform>/<slug> 50-coverage --session <id>`
+and the evidence flags in `kit/writing/README.md`. Include each helper
+and handoff. Use the printed IDs in the corresponding accuracy rows.
+`models.py` checks the step records to decide whether a maintainer
+needs to check the listing (`kit/CHECKING.md`).
 
 Disassembly coverage flatters you. Bytes can be decoded, labelled, even
 commented nearby, and still understood by nobody. The shared metric

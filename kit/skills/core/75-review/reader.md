@@ -40,10 +40,13 @@ For each section, answer from the page itself:
 | What can I try, and what does the result mean? | Understandable controls, an informative starting state, and visible feedback tied to the rule. A section that teaches its point with a picture or prose needs no controls. |
 | Does the page state what happens? | The finding told as fact. What was not settled, and how anything was tested, stays in `facts.md`. |
 
-Answer with a sentence or example from the page, not a score. Quote
-each sentence you had to read twice to follow, and say what stopped
-you: a phrase you had to decode, a term not yet explained, "no X" or
-"nothing" where a thing should be, or a subject far from its verb.
+Before opening the notes, say what you would tell a friend about this
+game. Which detail stuck with you? Where did you start skimming, and
+what did you still want to know? Quote any passage you needed to read
+twice and explain where you lost the thread. Give a concrete prediction
+you can make from an explanation and try it where the page allows.
+Judge what you could follow and remember. Use examples from the page
+and leave scores out.
 
 ## Compare the notes with the pages
 

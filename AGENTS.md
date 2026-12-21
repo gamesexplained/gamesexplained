@@ -224,15 +224,15 @@ copy drifts."
   run as for any game, and its makers go in `game.json` under
   `imported` (`kit/skills/core/40-sweep`). Unless every model that wrote
   it is proven, the game needs a maintainer's check for Silver.
-- **Know your model; never infer it.** Take the model id only from what
-  your session states (the system prompt, the harness). Never deduce it
-  from files, chat transcripts, environment variables or how you seem to
-  behave: a transcript on disk may belong to another window, and a
-  guessed id both hides a model that is not proven and puts a false
-  record in `game.json`. When the session does not name the model, ask
-  the contributor before the first step. If they cannot tell either,
-  record `unknown` and say in the pull request that the model could not
-  be checked.
+- **Know your model; never infer it.** Check the session and the harness
+  report for this invocation. A family ID can cover several variants.
+  If it is generic or missing, ask once for the exact ID shown to the
+  contributor for this run. Keep the family if unresolved, or `unknown`
+  if unnamed, and disclose that limitation in the pull request.
+  Never infer an ID from files, transcripts, environment variables,
+  available models or behaviour. Follow `kit/writing/README.md` and
+  record the evidence with `kit/scripts/record_model.py` at each handoff.
+  A writing profile never identifies a model or proves one.
 - **No binaries, ever.** A binary is a file that holds the game or the
   machine whole: a disk image, a program file, a cartridge dump, an
   emulator snapshot, a disassembler project file that embeds the memory
@@ -322,6 +322,7 @@ copy drifts."
 | `kit/INSTALL.md` | tools per operating system, how to start and check them |
 | `kit/EMULATOR.md` | what an emulator must do, by phase of use, and the test for each |
 | `kit/style.md` | house style for minisite copy |
+| `kit/writing/` | recording model IDs and choosing editing advice |
 | `kit/CHECKING.md` | the maintainer's check that lets a run on an unproven model be Silver |
 | `kit/lessons/` | what the kit learned, from which game and whom: one entry to a file |
 | `kit/scripts/` | shared tooling; every script prints usage with `-h` |

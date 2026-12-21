@@ -32,7 +32,11 @@ step needs something only they have.
    cloud session on a fork, ask the contributor to press "Sync fork" on
    the fork's GitHub page, then `git pull origin main`.
 2. **Read `AGENTS.md` completely.** It is the rulebook and the workflow.
-   Everything below assumes you have.
+   Everything below assumes you have. Check the current model report
+   now (`kit/writing/README.md`). If only a family or no ID is available,
+   include the request for the exact ID in the opening questions.
+   Record it once the game folder exists. A request to try a writing
+   profile affects only the writing advice.
 3. **Ask the contributor six things** if they have not already told you:
    which game, which platform it is for, where their copy of it is on
    disk, **which run they want**, of the two below, **whether you may

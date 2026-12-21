@@ -5,7 +5,12 @@ description: Turn traced claims into verified facts. Test cheaply testable claim
 
 # Verify before publishing
 
-Record your model id in `game.json` under `step_models`, as `"60-verify": ["<your model id>"]`, the same way as for `50-coverage`.
+Record each model that does this step with
+`python3 kit/scripts/record_model.py games/<platform>/<slug> 60-verify --session <id>`
+and the evidence flags in `kit/writing/README.md`. Include each helper
+and handoff. Use the printed IDs in the corresponding accuracy rows.
+`models.py` checks the step records to decide whether a maintainer
+needs to check the listing (`kit/CHECKING.md`).
 
 Most serious errors come from trusting an absence, or from a claim that
 sounded right and was never tested.

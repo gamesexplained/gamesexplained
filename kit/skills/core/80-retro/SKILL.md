@@ -174,10 +174,11 @@ unnoticed.
    the maintainer's check in `kit/CHECKING.md`), tools and versions,
    with `tools.host` naming the operating system and the processor (the
    status page counts the games made on each kind of computer from it), model (every model the run used,
-   and the subagents' model if different), `step_models` (the models that
-   ran `50-coverage` and `60-verify`, which `models.py` reads),
-   `accuracy` (every step behind the listing's comments: `60-verify`), copy
-   provenance, kit version, coverage figure. `credits` is for the game's
+   including helpers), `step_models` and `model_records` (preserve the
+   evidence and handoffs from `record_model.py`, including the writer,
+   editor and reader for a full minisite). Check each model ID against
+   its corresponding entry in `accuracy` for the listing (`60-verify`).
+   Complete the copy provenance, kit version and coverage figure. `credits` is for the game's
    original makers, each as `by` and `role`; never put yourself or your
    model there. The site's contributor list comes from git, humans only.
 8. **Update `TODO.md`** with what is missing for the next tier. If the

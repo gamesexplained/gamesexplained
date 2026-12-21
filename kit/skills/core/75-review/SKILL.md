@@ -16,8 +16,9 @@ One reader is not a fan-out: start it without asking and run it alone,
 as `60-verify` runs its checker, which keeps to a contributor's "one
 agent at a time". Run it on the model the contributor named for
 checking (`kit/START.md`), started the way `60-verify` starts a checker,
-or else on the strongest model the session has. Its model goes in
-`game.json`'s `step_models` under `75-review`.
+or else on the strongest model the session has. Record the reader’s own report with
+`record_model.py` under `75-review` (`kit/writing/README.md`). Keep the
+writer’s identity, profile and checker output out of the brief.
 
 Then settle what it reports. Fix each weakness that holds, check any
 claim a repair adds against the code or a live run, and repeat the

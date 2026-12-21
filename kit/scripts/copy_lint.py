@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""List the sentences on a game's authored pages that break a house-style rule a pattern can catch.
+"""Suggest passages to reread using the latest recorded writer's profile.
 
-The copy step (kit/skills/core/70-minisite, "Copy") runs this between the draft and the edit, and
-fixes each line it prints or keeps it for a reason it can say. The rules are in kit/style.md:
+Every profile includes a read of the rendered page. The Astra profile highlights sentences opening with
+a routine name. The Opus profile keeps the original wording checks:
 
   dash           a dash joining two clauses (an em-dash, or a hyphen or en-dash with spaces round it)
   announcer      a sentence that announces the next one ("Here's the odd part", "It turns out")
@@ -16,11 +16,6 @@ fixes each line it prints or keeps it for a reason it can say. The rules are in 
                  pays out twice"), unless the sentence names money or a cost (gold, credits, a price, a
                  shop, action points), where "pay" is the right word
 
-A heading is checked whole. Whether a heading is an inventory or a telegram (kit/style.md,
-"Section headings"), and whether a sentence is compressed (kit/style.md, "Sentences"), needs a
-reader, and the edit pass reads for both. Length is not checked: on the pages it was tried on, a
-long sentence was as often clear as not, and the hard ones were as often short.
-
 It reads the text a reader sees in the page's HTML: not scripts, styles or code blocks, not the
 game's own words (<blockquote>, <q>, any element marked data-copy-lint="off", text in quotation
 marks, capitals-only lines, and a line that ends with a space before its "?" or "!", as many
@@ -28,13 +23,15 @@ games print them), and not the strings a widget writes from script, which the ed
 reads by eye. It prints file:line, the rule and the sentence, and a count for each rule. It exits 0
 whatever it finds, so a run can keep a line it has a reason for; --strict exits 1 on any finding.
 
-  python3 kit/scripts/copy_lint.py games/<platform>/<slug> [--page index.html ...] [--strict]
+  python3 kit/scripts/copy_lint.py games/<platform>/<slug> [--profile NAME] [--page index.html ...] [--strict]
 """
 import argparse
 import html.parser
 import re
 import sys
 from pathlib import Path
+
+from record_model import PROFILES, last_profile
 
 SKIP = {"script", "style", "pre", "svg", "math", "blockquote", "q", "template", "noscript", "head", "title"}
 INLINE_CODE = {"code", "kbd", "samp", "var"}
@@ -114,7 +111,7 @@ ABBREV = re.compile(r"\b(?:e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St|No|approx|fig|vol
 class Text(html.parser.HTMLParser):
     """Collect each block of visible text with the line it starts on and whether it is a heading."""
 
-    def __init__(self):
+    def __init__(self, profile):
         super().__init__(convert_charrefs=True)
         self.blocks = []
         self.parts = []
@@ -123,6 +120,8 @@ class Text(html.parser.HTMLParser):
         self.skip_depth = 0
         self.heading = 0
         self.code = 0
+        self.profile = profile
+        self.identifier = []
 
     def flush(self):
         text = re.sub(r"\s+", " ", "".join(self.parts)).strip()
@@ -145,6 +144,7 @@ class Text(html.parser.HTMLParser):
             self.heading += 1
         if tag in INLINE_CODE:
             if self.code == 0:
+                self.identifier = []
                 self.add("[code]")
             self.code += 1
 
@@ -157,6 +157,11 @@ class Text(html.parser.HTMLParser):
             return
         if tag in INLINE_CODE and self.code:
             self.code -= 1
+            # Preserve routine names only for the profile that reads them.
+            if not self.code and tag == "code" and self.profile == "astra" and self.parts:
+                value = "".join(self.identifier).strip()
+                if re.fullmatch(r"[a-z][a-z0-9]*_[a-z0-9_]+", value):
+                    self.parts[-1] = f"[code:{value}]"
         if tag in BLOCK:
             self.flush()
         if tag in HEADINGS and self.heading:
@@ -168,7 +173,10 @@ class Text(html.parser.HTMLParser):
         self.parts.append(data)
 
     def handle_data(self, data):
-        if self.skip_tag or self.code:
+        if self.skip_tag:
+            return
+        if self.code:
+            self.identifier.append(data)
             return
         if data.strip() or self.parts:
             self.add(data)
@@ -219,15 +227,21 @@ def check_sentence(s):
     return found
 
 
-def lint_text(page_html):
+def lint_text(page_html, profile):
     """[(line, rule, sentence)] for one page's HTML."""
-    p = Text()
+    if profile == "shared":
+        return []
+    p = Text(profile)
     p.feed(page_html)
     p.close()
     p.flush()
     out = []
     for line, text, heading in p.blocks:
         for s in ([text] if heading else sentences(text)):
+            if profile == "astra":
+                if not heading and own_words(s).startswith("[code:"):
+                    out.append((line, "routine-first", s))
+                continue
             for rule in check_sentence(s):
                 out.append((line, rule, s))
     return out
@@ -247,14 +261,20 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("game", help="the game's folder, games/<platform>/<slug>")
     ap.add_argument("--page", action="append", help="lint only this page (repeatable), e.g. index.html")
+    ap.add_argument("--profile", choices=PROFILES, help="try a profile without changing game.json")
     ap.add_argument("--strict", action="store_true", help="exit 1 when anything is found")
     a = ap.parse_args(argv)
     folder = Path(a.game)
     if not folder.is_dir():
         ap.error(f"{folder} is not a folder")
+    profile = a.profile or last_profile(folder)
+    print(f"Copy profile: {profile}")
+    if profile == "shared":
+        print("No automatic wording checks. Read the rendered pages against kit/style.md.")
+        return 0
     counts = {}
     for f in pages(folder, a.page):
-        for line, rule, s in lint_text(f.read_text(encoding="utf-8")):
+        for line, rule, s in lint_text(f.read_text(encoding="utf-8"), profile):
             key = rule.split(" ")[0]
             counts[key] = counts.get(key, 0) + 1
             shown = s if len(s) <= 160 else s[:157] + "..."

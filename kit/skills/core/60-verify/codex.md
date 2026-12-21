@@ -27,7 +27,8 @@ as long as the container, and a new container signs in again.
      -c model_reasoning_effort=<level> --json -o <reply file> - < <brief>
    ```
 
-   `-m` forces the model, and that id goes in the step's `models`;
+   `-m` requests the model. Confirm what actually ran for the step's
+   `models` (`kit/writing/README.md`), including any fallback.
    `codex debug models` lists the ids and efforts the account has. Set
    the effort too, since the default model's default can be low. An
    unknown level fails with the list the server accepts.

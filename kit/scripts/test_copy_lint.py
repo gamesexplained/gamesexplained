@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""copy_lint.py finds the sentences on a game's pages that break a house-style rule a pattern can
+"""copy_lint.py finds the sentences on a game's pages that trigger an Opus suggestion a pattern can
 catch, in the text a reader sees: each rule fires on its own example and stays quiet on the
 nearest fair sentence; the game's own words, quotations, code and scripts are left alone; a
 heading is checked whole; length is not a rule; and the script exits 0 on findings unless it is
@@ -16,7 +16,7 @@ import copy_lint  # noqa: E402
 
 
 def rules(html):
-    return [rule.split(" ")[0] for _, rule, _ in copy_lint.lint_text(html)]
+    return [rule.split(" ")[0] for _, rule, _ in copy_lint.lint_text(html, "opus")]
 
 
 class Rules(unittest.TestCase):
@@ -135,7 +135,7 @@ class Skipped(unittest.TestCase):
         self.assertEqual(rules("<p>Are you clever ?</p>"), [])
 
     def test_inline_code_is_a_placeholder(self):
-        _, _, s = copy_lint.lint_text("<p>Set <code>$D020 - 1</code> — then wait.</p>")[0]
+        _, _, s = copy_lint.lint_text("<p>Set <code>$D020 - 1</code> — then wait.</p>", "opus")[0]
         self.assertEqual(s, "Set [code] — then wait.")
 
     def test_headings_are_checked_whole(self):
@@ -155,7 +155,7 @@ class Exit(unittest.TestCase):
             (Path(tmp) / "index.html").write_text(text)
             out = io.StringIO()
             with redirect_stdout(out):
-                code = copy_lint.main([tmp, *flags])
+                code = copy_lint.main([tmp, "--profile", "opus", *flags])
             return code, out.getvalue()
 
     def test_findings_exit_zero_unless_strict(self):

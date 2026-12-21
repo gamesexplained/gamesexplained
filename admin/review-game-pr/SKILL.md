@@ -35,11 +35,14 @@ say so in one line and stop.
    AGENTS.md's "Definition of done". Bronze is below 100 % coverage. Silver
    needs 100 % (`python3 kit/scripts/coverage.py games/<p>/<slug>`),
    `facts.md`, and coverage and verify on proven models (`python3
-   kit/scripts/models.py is-proven <id>` for each in `step_models`) or a
+   kit/scripts/models.py is-proven <id>` for each ID in the
+   `50-coverage` and `60-verify` entries of `step_models`) or a
    recorded `verification`.
 2. **The model used.** Say which model the run recorded (`model` and
-   `step_models` in `game.json`), and call out any that is not on the
-   approved list (`python3 kit/scripts/models.py`).
+   `step_models` in `game.json`). Where present, compare these with
+   the reports in `model_records`. Flag unresolved IDs and mismatches.
+   Only the listing checks determine whether a model needs a maintainer
+   check. A writing profile says nothing about verification.
 3. **The size fits the game.** Compare the lines and bytes by area with
    the game's size and complexity, and with games on `main`.
    `symbols.json` is usually most of a new game's lines; a large share

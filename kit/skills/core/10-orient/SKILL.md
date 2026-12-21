@@ -5,7 +5,11 @@ description: First step for any game. Boot it in the emulator, get past the load
 
 # Orient: boot, get past the loader, capture the game
 
-Check your model first: `python3 kit/scripts/models.py is-proven <your model id>`, the model id as your system prompt names it. If nothing in the session names the model, ask the contributor; never infer it (`AGENTS.md`, "Know your model; never infer it"). If it is not proven, tell the contributor before going further, as the script says (`AGENTS.md`, "Model").
+Record the session and any more specific report for this invocation
+with `python3 kit/scripts/record_model.py games/<platform>/<slug> 10-orient --session <id>`
+(`kit/writing/README.md`). Run `python3 kit/scripts/models.py is-proven <id>`
+on the ID it prints. If unproven, tell the contributor before going
+further as the script says (`AGENTS.md`, "Model").
 
 The goal is the game engine: mechanics, graphics, sound, input, level
 data. The loader, decompressor, trainer menu or copy-protection in front
