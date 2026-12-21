@@ -73,7 +73,9 @@ history and the issues GitHub has closed as completed; site/lib/activity.js draw
 about.html (from site/about-site.html: who runs the site and the
 principles it follows; static) and accuracy.html (from site/accuracy.html: how a
 listing's comments are checked, which every About tab's table of those steps
-links to; static). And what lets a phone
+links to; static). Every page with the bar at its top (all but the home page)
+gets a search button at the bar's end, and search.json lists every game for it
+to search (add_search; site.js opens it, from the button or the / key). And what lets a phone
 install the site as an app: manifest.webmanifest, icons/ (kit/scripts/icons.py
 draws them) and sw.js at the root, with lines in every page's head that point
 at them.
@@ -2206,18 +2208,74 @@ def add_reactions(out_root):
     return n
 
 
+# --- Search: a button at the end of the bar at the top of every page, and what it searches ------
+# The home page has no bar: its catalogue's own search is the one there. site.js opens a box over
+# the page from the button, or from / pressed anywhere outside a field and a game's screen, and
+# fetches search.json the first time it opens.
+SEARCH_BUTTON = ('<button type="button" class="sitesearch" aria-label="Search games" aria-keyshortcuts="/" title="Search games (/)">'
+                 '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
+                 '<kbd aria-hidden="true">/</kbd></button>')
+_BAR_END = re.compile(r'(<nav class="gametabs"[^>]*>.*?)(</div></nav>)', re.S)
+
+
+def with_search(page):
+    """The page with the search button closing its bar; a page with no bar, or with the button
+    already, as it was."""
+    if 'class="sitesearch"' in page:
+        return page
+    return _BAR_END.sub(lambda m: m.group(1) + SEARCH_BUTTON + m.group(2), page, count=1)
+
+
+def search_index(games):
+    """What search.json holds: each game, best first as the catalogue lists them, as t its title,
+    u its folder from the site's top, i its title screen ("" for none), m the line under the title
+    (machine, year, publisher) and q the words a search finds it by (search_words)."""
+    return [{"t": g.get("title", g["slug"]), "u": f'{g["platform"]}/{g["slug"]}/', "i": title_image(g),
+             "m": " · ".join(str(x) for x in (PLATFORM_NAMES.get(g["platform"], g["platform"]), g.get("year"),
+                                               g.get("publisher")) if x),
+             "q": search_words(g)} for g in by_tier(games)]
+
+
+def add_search(out_root, games):
+    """Write search.json and put the search button in the bar of every built page that has one;
+    the number of pages that got it."""
+    with open(os.path.join(out_root, "search.json"), "w", encoding="utf-8") as f:
+        json.dump(search_index(games), f, ensure_ascii=False, separators=(",", ":"))
+    n = 0
+    for d, _, files in os.walk(out_root):
+        for name in files:
+            if name.endswith(".html"):
+                p = os.path.join(d, name)
+                with open(p, encoding="utf-8") as f:
+                    page = f.read()
+                out = with_search(page)
+                if out != page:
+                    with open(p, "w", encoding="utf-8") as f:
+                        f.write(out)
+                    n += 1
+    return n
+
+
 PROGRAM = ("code", "graphics", "levels", "sound", "text", "tables", "variables")
 
 
-def shot_html(g, cls="shot", root=""):
+def title_image(g):
+    """The game's title screen as a path from the site's top (c64/wizball/reference/title.png), or ""
+    when game.json names none or names a file the game folder does not have."""
     plat, slug = g["platform"], g["slug"]
     ti = g.get("title_image") or ""
     # title_image stays inside the game folder: no absolute paths, no parent climbs
     safe = bool(ti) and not os.path.isabs(ti) and os.path.normpath(ti) == ti \
         and ".." not in ti.split(os.sep)
     tip = os.path.join(ROOT, "games", plat, slug, ti) if safe else ""
-    if tip and os.path.isfile(tip):
-        return (f'<img class="{cls}" src="{root}{plat}/{slug}/{html.escape(ti, quote=True)}" '
+    return f"{plat}/{slug}/{ti}" if tip and os.path.isfile(tip) else ""
+
+
+def shot_html(g, cls="shot", root=""):
+    plat, slug = g["platform"], g["slug"]
+    ti = g.get("title_image") or ""
+    if title_image(g):
+        return (f'<img class="{cls}" src="{root}{html.escape(title_image(g), quote=True)}" '
                 f'alt="{html.escape(g.get("title", slug))} title screen" loading="lazy">')
     what = f"title_image {ti!r} is not a file in the game folder" if ti else "has no title_image"
     warn(f"{plat}/{slug} {what} "
@@ -2323,18 +2381,27 @@ def tile_html(g, root, line, foot, data="", badge=True):
             f'<a class="g" href="{root}{plat}/{slug}/">{html.escape(g.get("title", slug))}</a>{line}{foot}</span></div>')
 
 
+def search_words(g):
+    """What a search finds a game by, lower case: its title, publisher, developer, machine, year,
+    the line that sells it and the people who contributed it. The catalogue's search and the
+    search in the bar (search.json) read the same words."""
+    plat = g["platform"]
+    words = " ".join(str(x) for x in (g.get("title", g["slug"]), g.get("publisher"), g.get("developer"),
+                                     PLATFORM_NAMES.get(plat, plat), g.get("year"), hook(g),
+                                     *(login or name for _, name, login, _ in named(g["_cons"]))) if x)
+    return html.unescape(words).lower()
+
+
 def card_html(g, root="", badge=True):
     """Every game, in the catalogue: its card (tile_html), naming the people who contributed it,
     as its banner does (named), and the year and publisher. The data- attributes are what the
     catalogue's search, filters and sorts read (site.js)."""
     plat, slug = g["platform"], g["slug"]
     cons = named(g["_cons"])
-    words = " ".join(str(x) for x in (g.get("title", slug), g.get("publisher"), g.get("developer"),
-                                       PLATFORM_NAMES.get(plat, plat), g.get("year"), hook(g),
-                                       *(login or name for _, name, login, _ in cons)) if x)
+    words = search_words(g)
     data = (f' data-platform="{html.escape(plat)}" data-platform-name="{html.escape(PLATFORM_NAMES.get(plat, plat))}"'
             f' data-tier="{tier_group(g)}" data-year="{g.get("year") or ""}" data-added="{html.escape(g.get("created") or "")}"'
-            f' data-title="{html.escape(g.get("title", slug))}" data-q="{html.escape(words.lower())}"')
+            f' data-title="{html.escape(g.get("title", slug))}" data-q="{html.escape(words)}"')
     who = names([person_html(name, login) for _, name, login, _ in cons])
     made = " · ".join(str(x) for x in (g.get("year"), g.get("publisher")) if x)
     return tile_html(g, root, f"contributed by {who}" if who else "", f'<span class="m">{html.escape(made)}</span>', data, badge)
@@ -3091,6 +3158,7 @@ def main():
     open(os.path.join(out_root, ".nojekyll"), "w").write("")
     open(os.path.join(out_root, "CNAME"), "w").write(json.load(open(os.path.join(SITE, "config.json")))["domain"] + "\n")
     reacted = add_reactions(out_root)   # before version_lib, which gives lib/reactions.js its hash
+    add_search(out_root, games)
     version_lib(out_root)
     add_pwa(out_root)
     tagged = add_analytics(out_root)
