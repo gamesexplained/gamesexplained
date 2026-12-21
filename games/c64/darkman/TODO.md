@@ -26,10 +26,8 @@ $5552, which sets the cheat flag when only bit 7 of $DC01 reads low.
 From the reader review of 21 December 2026 (left for a later pass):
 
 - Graphics tab (built 21 December 2026): Darkman and level 1's enemies animate from their tables; levels 2 to 6 show their shapes as stills. Animate levels 2 to 6's own figures from their frame tables, draw the loading picture from the disk's bytes (no `media.json` yet), and check level 5's multicolour flags per sprite.
-- Discoveries `cheat`: check which screen follows the space bar with the cheat on (the evidence table says play went back to the title loop at `$0EEF`; the prose says the level ends), then make the heading and prose agree. Move the evidence table to `facts.md`.
+- Discoveries `cheat`: check which screen follows the space bar with the cheat on (the evidence table says play went back to the title loop at `$0EEF`; the prose says the level ends), then make the heading and prose agree (needs the emulator). The evidence table is now in `facts.md`.
 - How it works `mask-game`: open with what the player sees, give the 0-2 rating into `$0A10`, and draw the mask screen (five places, the target, the cursor).
 - How it works `objects`: follow one stretch of level 2 object by object, show the behaviours with the enemies' own sprites, and say what level 6's trigger does in play.
 - How it works `chase`: name what collides, say what a hit does before and after the time bar empties, and link to Levels, level 5.
 - Levels `maps`: draw each object with its own first sprite frame instead of letters and triangles.
-- Discoveries `effects-bug`: say what a player hears when the stray zero lands (effect 4 clears voice 1's control register).
-- Discoveries: the routine at `$1FD5` that starts with `RTS`, and level 6's uncalled routine at `$5552` that sets the cheat flag (verify first).

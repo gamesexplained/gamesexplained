@@ -182,6 +182,13 @@ Sample, seed 5813, after the audit: 60 of the 3,698 comments, drawn at random ac
 
 ## Checks behind the pages
 
+### The BABY AXE MAN cheat (level 1), checked live
+
+- Typed live, on the title pages: After each of the twelve keys the list index at `$1383` went 1, 2, 3 up to 11, and then back to 0 while `skip_flag` went from 0 to 1.
+- Space in play, flag clear: The key code `$20` was read and nothing happened.
+- Space in play, flag set: Play ended and the game went back to the title loop at `$0EEF`.
+- Game over with the flag set: Traced in the loop at `$179E`; not tried with energy at zero.
+
 How the pages' widgets, pictures and sounds were checked against the game, and which emulator showed what the pages describe. The pages themselves say only what the reader is looking at.
 
 ### discoveries.html
