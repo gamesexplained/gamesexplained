@@ -2,7 +2,7 @@
  "schema": 1,
  "platform": "c64",
  "game": "io",
- "build": "",
+ "build": "G64 disk image of a freezer backup of the PAL release, IO (Firebird 1988): a two-block autostart file AS, the fast loader GM1 at $0334, a packed loading picture on tracks 12-16, and the frozen game on tracks 19-29 (EORed with $D5), resumed by the stub at $09D0 (SYS 2512), which jumps to the game at $6000",
  "source": "regenerator2000 live",
  "regions": {
   "exclude": [
@@ -1877,7 +1877,7 @@
   },
   {
    "address": 6400,
-   "name": "unused_page_1900",
+   "name": "level2_graphics_last",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1919,7 +1919,7 @@
   },
   {
    "address": 10496,
-   "name": "unused_page_2900",
+   "name": "level3_graphics_last",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -1949,7 +1949,7 @@
   },
   {
    "address": 14592,
-   "name": "unused_page_3900",
+   "name": "level4_graphics_last",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -3106,6 +3106,12 @@
    "kind": "auto"
   },
   {
+   "address": 27189,
+   "name": "guardian_handlers",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
    "address": 27205,
    "name": "screen_band_lo",
    "type": "Field",
@@ -3671,13 +3677,13 @@
   },
   {
    "address": 28339,
-   "name": "ship_frames_up",
+   "name": "ship_frames_level",
    "type": "Field",
    "kind": "user"
   },
   {
    "address": 28343,
-   "name": "ship_frames_down",
+   "name": "ship_frames_climb",
    "type": "Field",
    "kind": "user"
   },
@@ -12516,7 +12522,7 @@
   {
    "address": 2560,
    "type": "line",
-   "text": "Level 2's graphics, 15 pages that swap_pages exchanges with $D000-$DEFF when level 2 starts; this first kilobyte is characters $00-$7F of its character set."
+   "text": "Level 2's graphics, 16 pages that swap_pages exchanges with $D000-$DFFF when level 2 starts; this first kilobyte is characters $00-$7F of its character set."
   },
   {
    "address": 3584,
@@ -12541,7 +12547,7 @@
   {
    "address": 5632,
    "type": "line",
-   "text": "Level 2's sprites $70-$7B (the copy of $DC00-$DEFF); sprites $7C-$7F at $DF00 are never swapped, so every level shares them."
+   "text": "Level 2's sprites $70-$7F (the copy of $DC00-$DFFF)."
   },
   {
    "address": 5792,
@@ -12556,12 +12562,12 @@
   {
    "address": 6400,
    "type": "line",
-   "text": "A page after level 2's graphics that swap_pages leaves alone and nothing else reads."
+   "text": "Level 2's last page, sprites $7C-$7F (the copy of $DF00-$DFFF)."
   },
   {
    "address": 6656,
    "type": "line",
-   "text": "Level 3's graphics, 15 pages that swap_pages exchanges with $D000-$DEFF when level 3 starts; this first kilobyte is characters $00-$7F of its character set."
+   "text": "Level 3's graphics, 16 pages that swap_pages exchanges with $D000-$DFFF when level 3 starts; this first kilobyte is characters $00-$7F of its character set."
   },
   {
    "address": 7680,
@@ -12586,17 +12592,17 @@
   {
    "address": 9728,
    "type": "line",
-   "text": "Level 3's sprites $70-$7B (the copy of $DC00-$DEFF); sprites $7C-$7F at $DF00 are never swapped, so every level shares them."
+   "text": "Level 3's sprites $70-$7F (the copy of $DC00-$DFFF)."
   },
   {
    "address": 10496,
    "type": "line",
-   "text": "A page after level 3's graphics that swap_pages leaves alone and nothing else reads."
+   "text": "Level 3's last page, sprites $7C-$7F (the copy of $DF00-$DFFF)."
   },
   {
    "address": 10752,
    "type": "line",
-   "text": "Level 4's graphics, 15 pages that swap_pages exchanges with $D000-$DEFF when level 4 starts; this first kilobyte is characters $00-$7F of its character set."
+   "text": "Level 4's graphics, 16 pages that swap_pages exchanges with $D000-$DFFF when level 4 starts; this first kilobyte is characters $00-$7F of its character set."
   },
   {
    "address": 11776,
@@ -12611,12 +12617,12 @@
   {
    "address": 13824,
    "type": "line",
-   "text": "Level 4's sprites $70-$7B (the copy of $DC00-$DEFF); sprites $7C-$7F at $DF00 are never swapped, so every level shares them."
+   "text": "Level 4's sprites $70-$7F (the copy of $DC00-$DFFF)."
   },
   {
    "address": 14592,
    "type": "line",
-   "text": "A page after level 4's graphics that swap_pages leaves alone and nothing else reads."
+   "text": "Level 4's last page, sprites $7C-$7F (the copy of $DF00-$DFFF)."
   },
   {
    "address": 14848,
@@ -12716,7 +12722,7 @@
   {
    "address": 24576,
    "type": "line",
-   "text": "The game's own first instruction, reached from the start stub at $09D0 (SYS 2512) after the freezer backup resumes. Waits for the bottom of the screen, masks both CIA interrupts, points the IRQ, NMI and reset vectors at the RTI at $6503, banks the BASIC and KERNAL ROMs out ($01 = $35), blanks the screen, turns on all eight sprites in multicolour, clears the score digits (clear_scores), puts the HIGH score panel's digits in place from high_score_seed, sets one player ($045F = 0), ship speed 2, and marks player 2 as not playing ($0452 = $FF). Then loops for ever: the title and demonstration (attract_loop), then a game (play_game)."
+   "text": "The game's own first instruction, reached from the start stub at $09D0 (SYS 2512) after the freezer backup resumes. Waits for the bottom of the screen, masks both CIA interrupts, points the IRQ, NMI and reset vectors at the RTI at $6503, banks the BASIC and KERNAL ROMs out ($01 = $35), blanks the screen, turns on all eight sprites in multicolour, clears the score digits (clear_scores), puts the HIGH score panel's digits in place from high_score_start, sets one player ($045E = 0), ship speed 2, and marks player 2 as not playing ($0452 = $FF). Then loops for ever: the title and demonstration (attract_loop), then a game (play_game)."
   },
   {
    "address": 24728,
@@ -13006,7 +13012,7 @@
   {
    "address": 26601,
    "type": "line",
-   "text": "Operand of the LDA above: which satellite fires this time when the ship has two."
+   "text": "Operand of the LDA above: which satellite's shot is placed first when the ship has two (1 or 2, swapped every shot); the other's follows at $67FD, so both fire every time."
   },
   {
    "address": 26622,
@@ -13036,7 +13042,7 @@
   {
    "address": 26676,
    "type": "line",
-   "text": "Puts a new shot into the first free slot of the nine (bullet_row and bullet_col), clears its hit flag in bullet_hits and plays the shot effect. An RTS when no slot is free."
+   "text": "Puts a new shot into the highest free slot at or below the limit patched into $6836 from bullet_limits (rows $046E, columns $0465), clears its hit flag at $043F and plays the shot effect. With no slot free it writes an RTS over its own first byte, so later shots that frame are skipped."
   },
   {
    "address": 26678,
@@ -13152,6 +13158,11 @@
    "address": 27174,
    "type": "line",
    "text": "High bytes of frame_handlers and guardian_handlers."
+  },
+  {
+   "address": 27189,
+   "type": "line",
+   "text": "The eight jobs once the guardian is reached, read from here when run_level adds 16 to the index: update_panel on frames 0 and 4, guardian_frame on the other six."
   },
   {
    "address": 27205,
@@ -13326,12 +13337,12 @@
   {
    "address": 28339,
    "type": "line",
-   "text": "The ship's pictures as it climbs, by speed."
+   "text": "The ship's pictures when level or diving (tilt counter $042A positive), by the tilt counter divided by 4: $FB level, then $FA, $F9 and $F8 as it tips."
   },
   {
    "address": 28343,
    "type": "line",
-   "text": "The ship's pictures as it dives, by speed."
+   "text": "The ship's pictures as it climbs ($042A negative, from joystick up), by its low four bits divided by 4: $FB, then $FC, $FD and $FE."
   },
   {
    "address": 28347,
@@ -14231,7 +14242,7 @@
   {
    "address": 32663,
    "type": "line",
-   "text": "Types $08, $0F, $11 and $19, the enemies' shots: moves the object $04BC steps a frame along the line aim_at_ship set, by Bresenham's method: each step adds the short side to $0504, and when that passes the long side steps both ways ($051C, $0534), otherwise along the long side only ($054C, $0564). Freed when it leaves the playfield (X from $168, Y outside $22-$BC). Touching the ship hits it; during a smart bomb's flash ($6962) it explodes."
+   "text": "Types $08, $0F, $11 and $19, the enemies' shots: moves the object $04BC + 1 steps a frame (one step is always taken) along the line aim_at_ship set, by Bresenham's method: each step adds the short side to $0504, and when that passes the long side steps both ways ($051C, $0534), otherwise along the long side only ($054C, $0564). Freed when it leaves the playfield (X from $168, Y outside $22-$BC). Touching the ship hits it; during a smart bomb's flash ($6962) it explodes."
   },
   {
    "address": 32726,
@@ -14331,7 +14342,7 @@
   {
    "address": 33379,
    "type": "line",
-   "text": "Type $10, a guardian's missile: waits the frames in $04A4, then takes its height from $04BC and flies left 8 pixels a frame until it leaves the screen. Bullets do not stop it; touching the ship hits it."
+   "text": "Type $10, a missile, launched by the guardians and by the gate's turret (gate_turret, $8672): waits the frames in $04A4, then takes its height from $04BC and flies left 8 pixels a frame until it leaves the screen. Bullets do not stop it; touching the ship hits it."
   },
   {
    "address": 33427,
@@ -14566,7 +14577,7 @@
   {
    "address": 35502,
    "type": "line",
-   "text": "Type $1F, the body of the guardian at the end of level 3. Slides in one pixel a frame while the screen scrolls, soaking up bullets, and soaks them up as long as either eye lives ($0460 above 1). Then each hit sounds effect $17 and flashes it for 6 frames, and the fifteenth ($04D4) scores a 5,000 bonus and explodes it. All the while, every 37 frames ($04BC) it fires a type $11 shot (4 steps a frame) from guardian gun 3, aimed at the ship."
+   "text": "Type $1F, the body of the guardian at the end of level 3. Slides in one pixel a frame while the screen scrolls, soaking up bullets, and soaks them up as long as either eye lives ($0460 above 1). Then each hit sounds effect $17 and flashes it for 6 frames, and the fifteenth ($04D4) scores a 5,000 bonus and explodes it. All the while, every 37 frames ($04BC) it fires a type $11 shot (5 steps a frame, $04BC = 4) from guardian gun 3, aimed at the ship."
   },
   {
    "address": 35577,
@@ -15116,7 +15127,7 @@
   {
    "address": 38231,
    "type": "line",
-   "text": "Low byte of the table of jaw tiles the LDA reads, $95D1 (shut) or $95D4 (open)."
+   "text": "Low byte of the table of jaw tiles the LDA reads, $95D1 (open) or $95D4 (shut)."
   },
   {
    "address": 38232,
@@ -15151,7 +15162,7 @@
   {
    "address": 38350,
    "type": "line",
-   "text": "High bytes of the jaw's three places, followed by the jaw's tiles: $63, $64, $65 shut and $60, $61, $39 open."
+   "text": "High bytes of the jaw's three places, followed by the jaw's tiles: $63, $64, $65 open (drawn when $0461 is 0, when skull_spit fires from the mouth) and $60, $61, $39 shut."
   },
   {
    "address": 38359,
@@ -15731,7 +15742,7 @@
   {
    "address": 41294,
    "type": "line",
-   "text": "Puts the right level's graphics into the character set under I/O ($D000-$DEFF). Each of levels 2-4 keeps its 15 pages at $0A00, $1A00 or $2A00 (level_graphics_pages); swapping exchanges them with what is at $D000, so swapping the same level twice puts things back. It first swaps back the level that is in ($A14F), then swaps in the level in $0423, with the RAM under I/O switched in ($01 = $34)."
+   "text": "Puts the right level's graphics into the RAM under I/O ($D000-$DFFF). Each of levels 2-4 keeps its 16 pages at $0A00, $1A00 or $2A00 (level_graphics_pages); swapping exchanges them with what is at $D000, so swapping the same level twice puts things back. It first swaps back the level that is in ($A14F), then swaps in the level in $0423, with the RAM under I/O switched in ($01 = $34)."
   },
   {
    "address": 41295,
@@ -15741,7 +15752,7 @@
   {
    "address": 41316,
    "type": "line",
-   "text": "Exchanges the 15 pages from $D000 with the 15 from page A-1's entry of level_graphics_pages."
+   "text": "Exchanges the 16 pages from $D000 with the 16 from page A-1's entry of level_graphics_pages: the counter at $A19F starts at 15 and is tested before it counts down."
   },
   {
    "address": 41348,
@@ -15801,7 +15812,7 @@
   {
    "address": 41561,
    "type": "line",
-   "text": "Operand of the LDA above: how many characters flip_charset flips, set from level_flip_counts by level_position."
+   "text": "Operand of the LDA above: one less than how many characters flip_charset flips (it tests before it counts down), set from level_flip_counts by level_position."
   },
   {
    "address": 41570,
@@ -15866,7 +15877,7 @@
   {
    "address": 41873,
    "type": "line",
-   "text": "How many characters flip_charset turns upside down on each level: $F6 on all four."
+   "text": "The flip count for each level, $F6 on all four, so flip_charset turns characters $00-$F6 upside down."
   },
   {
    "address": 41877,
@@ -15961,7 +15972,7 @@
   {
    "address": 42133,
    "type": "line",
-   "text": "Priority of each sound effect 0-24 against one already playing: 0 for most, 6 for effects 4 and $10, 5 for $12, 7 for $16, $0F for $15 (a gate's beam) and $1E for $0E (the smart bomb)."
+   "text": "Priority of each sound effect 0-23 against one already playing: 0 for most, 6 for effects 4 and $10, 5 for $12, 7 for $16, $0F for $15 (a gate's beam) and $1E for $0E (the smart bomb)."
   },
   {
    "address": 42157,
@@ -16151,7 +16162,7 @@
   {
    "address": 43326,
    "type": "line",
-   "text": "Music voice 1: 1 when a new note starts: the gate is turned off for a frame first."
+   "text": "Music voice 1: 1 when a new note starts: the update writes the waveform with the gate clear and at once with it set, so the envelope starts again."
   },
   {
    "address": 43327,
@@ -16326,7 +16337,7 @@
   {
    "address": 43361,
    "type": "line",
-   "text": "Music voice 2: 1 when a new note starts: the gate is turned off for a frame first."
+   "text": "Music voice 2: 1 when a new note starts: the update writes the waveform with the gate clear and at once with it set, so the envelope starts again."
   },
   {
    "address": 43362,
@@ -16501,7 +16512,7 @@
   {
    "address": 43396,
    "type": "line",
-   "text": "Music voice 3: 1 when a new note starts: the gate is turned off for a frame first."
+   "text": "Music voice 3: 1 when a new note starts: the update writes the waveform with the gate clear and at once with it set, so the envelope starts again."
   },
   {
    "address": 43397,
@@ -17276,22 +17287,22 @@
   {
    "address": 46267,
    "type": "line",
-   "text": "Tune 0 voice 2: a bar of 16 drum notes."
+   "text": "Tune 0 voice 2: a bar of 16 bass notes alternating $11 and $1D, two of them (after command $8E) played with the drum sound."
   },
   {
    "address": 46286,
    "type": "line",
-   "text": "Tune 0 voice 2: a second bar of 16 drum notes."
+   "text": "Tune 0 voice 2: the same bass bar two semitones lower, $0F and $1B, again with two drum notes."
   },
   {
    "address": 46305,
    "type": "line",
-   "text": "Tune 0 voice 2: a third bar of 16 drum notes."
+   "text": "Tune 0 voice 2: the bass bar on $0C and $18, again with two drum notes."
   },
   {
    "address": 46324,
    "type": "line",
-   "text": "Tune 0 voice 2: a fourth bar of 16 drum notes, ending with the vibrato off."
+   "text": "Tune 0 voice 2: a fourth bar, a new envelope ($D0) and then bass notes from $0C to $1B with two drum notes (after command $8E), ending with the vibrato off."
   },
   {
    "address": 46348,
@@ -17486,7 +17497,7 @@
   {
    "address": 56320,
    "type": "line",
-   "text": "Level 1's sprites $70-$7B, then sprites $7C-$7F that every level shares."
+   "text": "Level 1's sprites $70-$7F; each other level swaps in its own."
   },
   {
    "address": 57257,
@@ -17496,7 +17507,7 @@
   {
    "address": 57321,
    "type": "line",
-   "text": "The last 23 bytes of shared sprite $7F."
+   "text": "The last 23 bytes of level 1's sprite $7F."
   },
   {
    "address": 57344,
