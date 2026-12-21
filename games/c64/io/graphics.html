@@ -1,0 +1,155 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IO — graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.io-two{grid-template-columns:1fr}}
+.io-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.io-table{border-collapse:collapse;font-size:14px;width:100%}
+.io-table td,.io-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.io-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.io-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.io-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.io-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.io-sheet canvas{image-rendering:pixelated;display:block}
+.io-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.io-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.io-two label{display:block;margin:0 0 12px}
+.io-scroll{overflow-x:auto;padding:12px}
+.io-strip{position:relative;width:6400px;height:186px}
+.io-strip img{display:block;image-rendering:pixelated;background:#000}
+.io-marks{position:relative;height:24px}
+.io-mark{position:absolute;top:2px;font:500 12px/1.2 var(--fm);border-left:2px solid var(--ink);padding-left:4px;white-space:nowrap}
+.io-table{border-collapse:collapse;font-size:14px;width:100%;margin:0 0 12px}
+.io-table td,.io-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.io-note{font-size:14px;color:var(--ink-mute)}
+.io-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.io-sheet figure{margin:0;background:#000;border-radius:4px;padding:3px;text-align:center}
+.io-sheet figcaption{font:500 11px/1.3 var(--fm);color:#fff}
+.io-sheet canvas{image-rendering:pixelated;display:block;width:72px;height:63px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Firebird</p>
+  <h1>IO: graphics</h1>
+  <p class="sub">Every sprite shape in the game, drawn from its own bytes, and where each level keeps its pictures.</p>
+</header>
+<main class="wrap">
+
+<section id="memory">
+  <p class="fig">01 · Where the pictures live</p>
+  <h2 class="t">One bank, swapped per level</h2>
+  <p>The video chip looks at the top 16 KB of memory, <code>$C000</code> to <code>$FFFF</code>, for the playfield: two screens at <code>$C000</code> and <code>$C400</code>, shown in turn while the other is drawn; the flipped character set for the ceiling at <code>$C800</code>; the level's own 4 KB at <code>$D000</code>, in the RAM under the I/O chips; and 128 sprite shapes at <code>$E000</code> to <code>$FFFF</code>, shared by every level.</p>
+  <p>The level's 4 KB holds two character sets. The first, at <code>$D000</code>, draws the tunnel; the second, at <code>$D800</code>, draws the guardian, and the video chip switches to it when the map turns the mirroring off. Sprite pointers <code>$58</code> to <code>$7F</code> address the same bytes, so a level's own sprites live in characters its sets do not use. Levels 2, 3 and 4 keep their 4 KB at <code>$0A00</code>, <code>$1A00</code> and <code>$2A00</code>, and <a href="source.html#A164" title="$A164"><code>swap_pages</code></a> trades it, byte for byte, with what is at <code>$D000</code> when a level starts, so swapping twice puts everything back. Nothing is loaded from the disk once the game is running.</p>
+</section>
+
+<section id="shared">
+  <p class="fig">02 · Shared sprites</p>
+  <h2 class="t">Sprites <code>$80</code> to <code>$FF</code></h2>
+  <p>These 128 shapes serve every level: the title's logo (<code>$80</code> to <code>$90</code>), enemies and their shots, the explosion, the pods, the satellites' spin (<code>$F0</code> to <code>$F7</code>) and your ship's pictures (<code>$F8</code> to <code>$FE</code>), which tilt it as it falls from the carrier and as it climbs or dives. Each is 24 by 21 pixels in multicolour mode, so its pixels are twice as wide as they are tall.</p>
+  <div class="plate"><div class="io-sheet" id="sheet-shared"></div></div>
+  <p class="cap">Drawn with the sprites' two shared colours as they are in play, dark grey and white, and light grey for each sprite's own colour, which every object sets for itself. Each label is the shape's pointer number.</p>
+</section>
+
+<section id="levels">
+  <p class="fig">03 · Each level's own</p>
+  <h2 class="t">Sprites in the character memory</h2>
+  <p>Each level uses a few pointers below <code>$80</code>, read from its own 4 KB: the carrier's six parts on level 1 (<code>$58</code> to <code>$5D</code>), the guardians' moving parts, and the skull's spit. A pointer means a different picture on each level, so the same number is drawn here four times.</p>
+  <div class="plate" id="sheet-levels"></div>
+  <p class="cap">Pointers <code>$58</code> to <code>$5F</code> and <code>$7B</code> to <code>$7D</code> for each level, in the same colours as above. The others in <code>$60</code> to <code>$7F</code> are the guardian's characters.</p>
+</section>
+
+<section id="bullets">
+  <p class="fig">04 · Your shots</p>
+  <h2 class="t">Shots drawn as characters</h2>
+  <p>Your shots are not sprites. Each is a character, one of <code>$F7</code> to <code>$FF</code>, written into the screen and moved one character to the right every frame (<a href="source.html#6860" title="$6860"><code>run_bullets</code></a>), and all nine have the same small diamond (<a href="source.html#A321" title="$A321"><code>bullet_glyph</code></a>), copied into all three character sets with the star (character <code>$F6</code>, a single dot) by <a href="source.html#A242" title="$A242"><code>flip_charset</code></a>. The <a href="discoveries.html#bullets">Discoveries</a> tab says why each shot has a character of its own.</p>
+</section>
+
+<section id="loading">
+  <p class="fig">05 · The loading picture</p>
+  <h2 class="t">Shown while the game loads</h2>
+  <figure class="overview-shot"><img src="reference/loading.png" width="384" height="272" alt="The loading picture: the IO logo, a pilot's face in a curved metal helmet, a small ship, an alien flower and the Firebird logo"><figcaption>The loading picture as the emulator showed it while the copy studied was loading. It lies on the disk packed (<a href="about.html#copy">About</a>), and the running game has loaded over it, so it is shown here as a screenshot.</figcaption></figure>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+/* io-sprites */
+// Draws sprite shapes from the game's memory (the listing's RAM). Pointer p reads 64 bytes from
+// the video chip's bank 3: $C000 + 64p. For levels 2-4 a pointer below $80 reads the level's own
+// 4 KB, which swap_pages puts at $D000 in play: $0A00, $1A00 or $2A00 + 64p - $1000. Multicolour:
+// pixel pairs 00 clear, 01 $D025, 10 the sprite's own colour, 11 $D026.
+const IO_LEVEL_BASE = [0xD000, 0x0A00, 0x1A00, 0x2A00];
+function ioSpriteBytes(ram, p, level) {
+  const at = p >= 0x80 || level === 0 ? 0xC000 + p * 64 : IO_LEVEL_BASE[level] + p * 64 - 0x1000;
+  return ram.slice(at, at + 63);
+}
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('sheet-shared').textContent = 'This viewer needs the site\'s shared scripts: open the page from the built site.'; return; }
+  const PAL = ['#000000', '#ffffff', '#883932', '#67b6bd', '#8b3f96', '#55a049', '#40318d', '#bfce72', '#8b5429', '#574200', '#b86962', '#505050', '#787878', '#94e089', '#7869c4', '#9f9f9f'];
+  const cols = [null, PAL[11], PAL[15], PAL[1]];
+  function draw(bytes) {
+    const c = document.createElement('canvas'); c.width = 24; c.height = 21;
+    const g = c.getContext('2d');
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const b = bytes[y * 3 + (x >> 2)], v = b >> (6 - 2 * (x & 3)) & 3;
+      if (v) { g.fillStyle = cols[v]; g.fillRect(x * 2, y, 2, 1); }
+    }
+    return c;
+  }
+  function fig(bytes, label) {
+    const f = document.createElement('figure'); f.appendChild(draw(bytes));
+    const cap = document.createElement('figcaption'); cap.textContent = label; f.appendChild(cap); return f;
+  }
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, hex = n => '$' + n.toString(16).toUpperCase().padStart(2, '0');
+    for (let p = 0x80; p < 0x100; p++) $('sheet-shared').appendChild(fig(ioSpriteBytes(ram, p, 0), hex(p)));
+    for (let lv = 0; lv < 4; lv++) {
+      const h = document.createElement('h3'); h.textContent = `Level ${lv + 1}`; h.style.margin = lv ? '18px 0 8px' : '0 0 8px';
+      const s = document.createElement('div'); s.className = 'io-sheet';
+      for (const p of [0x58, 0x59, 0x5A, 0x5B, 0x5C, 0x5D, 0x5E, 0x5F, 0x7B, 0x7C, 0x7D]) s.appendChild(fig(ioSpriteBytes(ram, p, lv), hex(p)));
+      $('sheet-levels').append(h, s);
+    }
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
