@@ -8,10 +8,13 @@ time, operating system and tool versions.
 ## Skill text that changed what I did
 
 - `70-minisite`: "Sweep the whole input space, not a few plausible values": the poison test runs health_tick from all 65,536 health values, and writing it showed that poison below 100 health wraps to `$FF50`, the page's best bug.
-- `60-verify`: "If the first sample is bad, audit the whole listing before the page is published": with 8 of 60 wrong I audited every cited caller and every "nothing reads" claim, which found a table called unused that poison reads.
 - `60-verify`: "search the listing for every comment that says the same, and correct them together": treasure_end's wrong "starts the tune" led to tune_init's wrong "sets tune_on", which the sample had not drawn.
 - `70-minisite`: "The driver run on the kit's processor counts as a port": the page runs both music players and the level builder from the game's bytes rather than ports written by hand.
 - `c64/tool-vice-mcp`: "Hold an input until the thing that should react has reacted": the route script presses SPACE again until it sees the loader running, after a single press was lost.
+
+## Skill text since removed that changed what I did
+
+- `60-verify`, as it read when this run was made (lines 76-77 at commit 1511af5f, the Silver merge #335 on 12 October 2026; added by #152 and removed by #334 on 13 October 2026), said a bad first sample called for an audit of the whole listing before the page was published. With 8 of 60 wrong I audited every cited caller and every "nothing reads" claim, which found a table called unused that poison reads.
 
 ## What was changed in the kit
 
