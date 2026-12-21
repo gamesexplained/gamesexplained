@@ -22,7 +22,7 @@ adding two parts never write the same file.
                  "ranges"; for a bank, "bank", "seen_by", "window" and,
                  for a bank of the machine's RAM, "memory" (below); and
                  what the scripts read for one image:
-                 "video", "coverage", "io", "regions"
+                 "video", "coverage", "io"
   symbols.json, listing.json, facts.md, and a gitignored work/ with the
   part's snapshots (work/entry.<ext> is the hand-over, as for any game):
   these come with the work on the part. A part nobody has opened is its
@@ -83,13 +83,13 @@ import glob, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-LEDGER_KEYS = ("video", "coverage", "io", "regions")   # one image's ledger settings: a part's are in part.json
+LEDGER_KEYS = ("video", "coverage", "io")   # one image's ledger settings: a part's are in part.json
 KINDS = {"load": ("over", "ranges"), "bank": ("bank", "seen_by", "window", "memory"),
          "virtual": ("machine", "size")}   # the fields each kind may have
 OPTIONAL = {"memory"}                       # the fields a part of that kind may leave out
 MEMORY = ("ram", "rom")                     # a bank's "memory": the machine's RAM, or a cartridge's ROM
 EMPTY = {"video": {"screen": "", "charset": ""}, "coverage": {"exclude": [], "extra": [], "include": []},
-         "io": [], "regions": []}
+         "io": []}
 
 
 def hexint(s):

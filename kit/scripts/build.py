@@ -10,20 +10,17 @@ For every games/<platform>/<slug>/game.json:
   graphics.html copied through if authored         (Graphics, or the one word game.json's "graphics_tab" names)
   source.html  from site/source.html + listing.json   (Source code)
                + original-source.md, for a game whose authors' source survives
-  about.html   from site/about.html + game.json + features.md + git log
+  about.html   from site/about.html + game.json + git log, and features.md's open questions
   listing.json, symbols.json, reference/           copied
 Every tab but Source draws from the same listing.json: C64.load, BBC.load and
 Spectrum.load fetch it whole, one download the browser caches for all of a
 game's tabs.
-A game with no listing at all, at tier none, builds with no Source tab, no
-footprint on About and no size in the catalogue; at any other
-tier the build stops and says how to make the listing.
+A game with no listing at all, at tier none, builds with no Source tab; at any
+other tier the build stops and says how to make the listing.
 A game of several parts (kit/scripts/parts.py) gets a Source page for each part
 that has a listing, source-<id>.html, with source.html the first of them; the
 parts above each listing, and a control beside it, step from one to the next.
-parts/<id>/ carries each part's listing and symbols. About draws one footprint,
-as for any game: the part the others are loaded over, with what they load
-marked as varying with the part.
+parts/<id>/ carries each part's listing and symbols.
 A game with "hidden": true in game.json is left off the site: the kill switch,
 one line in a pull request. The build writes no page of it, no page lists it,
 the activity page leaves out the changes made to it alone, and a link to it
@@ -32,8 +29,7 @@ and tests still read it; delete the line and it is back.
 A game whose maintainers withhold its annotated listing sets "publish_source":
 false in game.json. Its Source tab is one page with the line on the comments
 and a sentence saying the annotations are not published; no tab links an
-address into it, About's footprint opens nothing, and the site serves no
-listing.json and no symbols.json. A page of such a game names the pieces of
+address into it, and the site serves no listing.json and no symbols.json. A page of such a game names the pieces of
 the listing it reads in a tag the build fills in: <script
 type="application/json" data-listing="URL">, URL the listing as the page would
 fetch it (listing.json, parts/<id>/listing.json), holding a list of labels,
@@ -117,31 +113,6 @@ SITE = os.path.join(ROOT, "site")
 PLATFORM_NAMES = {"c64": "Commodore 64", "spectrum": "ZX Spectrum", "bbc": "BBC Micro", "apple2": "Apple II",
                   "c16": "Commodore 16 and Plus/4", "nes": "NES",
                   "gnw": "Game & Watch"}
-# The footprint widget and the extra script it needs, per platform: a page loads only
-# its own, so a C64 page does not fetch spectrum.js and a third platform adds a row.
-PLATFORM_MAPS = {"c64": "C64Map", "spectrum": "SpectrumMap", "bbc": "BBCMap", "apple2": "Apple2Map", "c16": "C16Map",
-                 "nes": "NESMap", "gnw": "GNWMap"}
-PLATFORM_MAP_LIBS = {"c64": [], "spectrum": ["spectrum.js"], "bbc": ["bbc.js"], "apple2": ["apple2.js"], "c16": ["c16.js"],
-                     "nes": ["nes.js"], "gnw": ["gnw.js"]}
-# The addresses the footprint draws, [start, end): all 64 KB, except on a machine whose ROM
-# sits at a fixed place no game can write to. The 48K Spectrum's ROM is $0000-$3FFF
-# (kit/skills/spectrum/zx-spectrum-reference, "Memory map (48K)"), so its map is the 48 KB of RAM.
-# The BBC Micro's MOS and I/O fill $C000-$FFFF; below them, its 32 KB of RAM and the 16 KB
-# sideways bank paged in at $8000, which may be RAM holding the game (kit/skills/bbc/bbc-reference).
-# The Apple II's map is all 64 KB: its ROM at $D000-$FFFF has the language card's RAM beneath it,
-# which a game can load (kit/skills/apple2/apple2-reference, "Memory map").
-# The Commodore 16's 16 KB is $0000-$3FFF, where kit/c16/snapshot.py puts it. A game that uses the
-# Plus/4's other 48 KB sets ram_kb: 64 in game.json (memory_span below).
-# A Game & Watch's map is its ROM, $0000-$073F in the order the chip runs it (kit/gnw/snapshot.py),
-# drawn to $07FF so that the columns of 128 bytes come out whole.
-PLATFORM_MAP_SPAN = {"spectrum": (0x4000, 0x10000), "bbc": (0x0000, 0xC000), "c16": (0x0000, 0x4000),
-                     "gnw": (0x0000, 0x0800)}
-# How the footprint blurb names what it draws, so the C64 pages keep their copy.
-PLATFORM_MEM = {"c64": "the C64's 64 KB", "spectrum": "the Spectrum's 48 KB of RAM",
-                "bbc": "the BBC Micro's 32 KB of RAM and the 16 KB bank paged in above it",
-                "apple2": "the Apple II's main 64 KB", "c16": "the Commodore 16's 16 KB of RAM",
-                "nes": "the NES's 64 KB address space: 2 KB of RAM, the chips' registers and the cartridge",
-                "gnw": "the chip's 1,856 bytes of ROM, in the order it runs them"}
 TABS = [("index.html", "How it works"), ("how-it-works.html", "How it works"), ("play.html", "Play"),
         ("discoveries.html", "Discoveries"),
         ("levels.html", "Levels"), ("graphics.html", "Graphics"), ("source.html", "Source code"),
@@ -436,133 +407,6 @@ def markdown(text, drop_h1=True, addr=True, shift=0, parts=None, urls=False):
         para.append(ln.strip()); i += 1
     flush()
     return "\n".join(out)
-
-
-# --- footprint: every byte of the 64 KB space in one category -----------------
-# "other" is a game of several parts' alone: the bytes that belong to another part of it,
-# which the one map of the game shows as varying with the part loaded.
-CATS = ["code", "graphics", "levels", "sound", "text", "tables", "variables", "runtime", "rom", "other", "unused"]
-NAME_HINTS = [  # symbol-name fallbacks for small things nobody declares as a region
-    (("str_", "text_", "msg_", "string"), "text"),
-    (("tune_", "music_", "sfx_", "sound_", "note_", "melody"), "sound"),
-    (("logo", "sprite", "shape", "glyph", "charset", "font"), "graphics"),
-    (("maze", "level", "terrain", "world_map", "room_"), "levels"),
-]
-
-
-def hexint(v):
-    return int(v[1:], 16) if isinstance(v, str) and v.startswith("$") else int(v)
-
-
-def memory_span(game, size=0x10000):
-    """The physical RAM shown by the footprint, including a 64 KB Plus/4."""
-    from symbols_export import platform_of
-    if size != 0x10000:
-        return 0, size
-    if platform_of(game) == "c16" and game.get("ram_kb") == 64:
-        return 0, 0x10000
-    return PLATFORM_MAP_SPAN.get(platform_of(game), (0, 0x10000))
-
-
-def map_column(size):
-    """How many bytes the footprint draws in each column, top to bottom: 128 while that leaves the
-    map at least three times as wide as it is tall, else the largest power of two that does. The map
-    spans the page, so the C64's 64 KB is a banner of 512 by 128 and the Commodore 16's 16 KB,
-    in columns of 128, would be a square as tall as the page is wide; in columns of 64 it is 256
-    by 64, the C64's shape."""
-    column = 128
-    while column > 1 and size // column < 3 * column:
-        column //= 2
-    return column
-
-
-def memmap_doc(runs, totals, symbols, span):
-    """memmap.json, which site/lib/memmap.js draws: base, size and column only where they differ
-    from its defaults (all 64 KB, in columns of 128 bytes)."""
-    doc = {"runs": runs, "totals": totals, "symbols": symbols}
-    if span != (0, 0x10000):
-        doc.update(base=span[0], size=span[1] - span[0])
-    column = map_column(span[1] - span[0])
-    if column != 128:
-        doc["column"] = column
-    return doc
-
-
-def memory_name(game):
-    from symbols_export import platform_of
-    if platform_of(game) == "c16" and game.get("ram_kb") == 64:
-        return "the Plus/4's 64 KB of RAM"
-    return PLATFORM_MEM.get(platform_of(game), "the machine's 64 KB")
-
-
-def footprint(gdir, game):
-    """Classify every byte the platform's map draws (PLATFORM_MAP_SPAN, else all 65536).
-    Returns (runs, totals, symbols, span)."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from symbols_export import regions as cov_regions, PLATFORM_DEFAULTS, platform_of
-    L = json.load(open(os.path.join(gdir, "listing.json")))   # build_game says what to do when there is none
-    size = L.get("size", 0x10000)      # a story's own, past 64 KB
-    cat = ["unused"] * size
-    why = [""] * size
-    # listing records: what the bytes are
-    for r in L["records"]:
-        if not r.get("b"):
-            continue
-        k = "code" if r["t"] == "code" else ("text" if r["t"] == "text" else "tables")
-        for i in range(len(r["b"])):
-            cat[r["a"] + i] = k
-    # index spans: variables and strings; and a routine or a table held as text (the Spectrum's
-    # BASIC program, and its arrays), which the records alone call text
-    for e in L["index"]:
-        k = {"variable": "variables", "string": "text", "routine": "code", "table": "tables"}.get(e["k"])
-        hint = None
-        n = e["n"].lower()
-        for keys, kk in NAME_HINTS:
-            if any(x in n for x in keys) and not n.startswith("bitmap_row"):
-                hint = kk
-        k = hint or k
-        if k:
-            for a in range(e["a"], min(e["a"] + e["len"], size)):
-                if cat[a] not in ("unused", "code"):
-                    cat[a] = k; why[a] = e["n"]
-    # coverage regions from game.json: runtime and ROM
-    for lo, hi, name in cov_regions(game)["exclude"]:
-        k = "rom" if re.search(r"\bROMs?\b", name, re.I) else "runtime"   # the word, not "from"
-        for a in range(lo, hi + 1):
-            cat[a] = k; why[a] = name
-    # video charset: graphics. Its size is the machine's (symbols_export.PLATFORM_DEFAULTS):
-    # the C64's font is 2 KB, the Spectrum's ROM font 768 bytes.
-    v = game.get("video") or {}
-    if v.get("charset"):
-        a0 = hexint(v["charset"])
-        cs = PLATFORM_DEFAULTS.get(platform_of(game), {}).get("charset_size", 0x800)
-        for a in range(a0, a0 + cs):
-            if cat[a] != "unused":
-                cat[a] = "graphics"; why[a] = "character set"
-    # declared regions win
-    for lo, hi, k, name in game.get("regions", []):
-        for a in range(hexint(lo), hexint(hi) + 1):
-            if cat[a] != "unused":
-                cat[a] = k; why[a] = name
-    # but not over what another part of the game owns (kit/scripts/parts.py)
-    for lo, hi, name in cov_regions(game).get("elsewhere", []):
-        for a in range(lo, hi + 1):
-            cat[a] = "other"; why[a] = name
-    lo, hi = memory_span(game, size)
-    if lo:   # the ROM is off this map, so RAM that a game.json names after the ROM is working memory
-        cat[lo:hi] = ["runtime" if k == "rom" else k for k in cat[lo:hi]]
-    runs, totals = [], {k: 0 for k in CATS}
-    a = lo
-    while a < hi:
-        b = a
-        while b < hi and cat[b] == cat[a] and why[b] == why[a]:
-            b += 1
-        totals[cat[a]] += b - a
-        if cat[a] != "unused":
-            runs.append([a, b - a, cat[a], why[a]])
-        a = b
-    symbols = [[e["a"], e["n"]] for e in L["index"] if e["k"] != "branch"]
-    return runs, totals, symbols, (lo, hi)
 
 
 # --- pieces -----------------------------------------------------------------
@@ -1578,7 +1422,7 @@ def drop_platform(page, plat):
     return re.sub(r'(<p class="eyebrow"[^>]*>)\s*' + name + r'\s*(?:·|&middot;)\s*', r"\1", page)
 
 
-# --- a game of several parts (kit/scripts/parts.py): a Source page and a footprint for each
+# --- a game of several parts (kit/scripts/parts.py): a Source page for each
 PILLS = 8   # more parts than this are a list to choose from, not a row to read
 
 
@@ -1742,51 +1586,19 @@ def part_sources(gdir, game, P, out, nav, ban, common, present):
                 shutil.copy(os.path.join(p["dir"], f), dst)
 
 
-def game_footprint(P, out, hidden=False):
-    """The one map of a game of several parts, for the About tab and the catalogue: the part
-    the others are loaded over (the first that lies over none), with the addresses the other
-    parts own as one band, "varies with the part loaded". Which part holds what is the Source
-    tab's to show, part by part; here a reader wants the shape of the game, once.
-    Returns the game's totals (its program summed over the parts, for the catalogue's size),
-    and the About tab's line saying what the map is of."""
-    shown = [p for p in P if listed(p)]
-    root = next((p for p in shown if not p["over"]), shown[0])
-    runs, t, symbols, span = footprint(root["dir"], load_game(root["dir"]))
-    doc = memmap_doc(runs, t, symbols, span)
-    doc["source"] = False if hidden else part_page(root)
-    json.dump(doc, open(os.path.join(out, "memmap.json"), "w"), separators=(",", ":"))
-    totals = dict(t)
-    for p in shown:
-        if p is not root:
-            other = footprint(p["dir"], load_game(p["dir"]))[1]
-            for k in PROGRAM:
-                totals[k] += other[k]
-    cart = bank_parts(P)
-    over = [p for p in above(P, root) if p not in cart]
-    apart = [p for p in P if p is not root and p not in over and p not in cart]
-    name = html.escape(root["title"])
-    # What the map is of, and no more: a part that names none beneath it may replace all of memory
-    # or may only not have been split from what stays, and the folders do not say which.
-    if over:
-        said = (f"{made_of(P)}. The map is of {name}, which stays in memory; the band marked as "
-                + (f"varying holds {html.escape(over[0]['title'])}, loaded over it, while it is there. "
-                   if len(over) == 1 else
-                   f"varying holds whichever of the {len(over)} parts loaded over it is there. "))
-        if apart:
-            said += f"The other {len(apart) if len(apart) > 1 else 'part'}{' are' if len(apart) > 1 else ' is'} not on this map. "
-    else:
-        said = (f"{made_of(P)}. The map is of {name}. " if cart else
-                f"{made_of(P)}, and the map is of one of them: {name}. ")
-    rom = [p for p in cart if not ram_bank(p)]
-    ram = [p for p in cart if ram_bank(p)]
-    if rom:     # the map is the RAM; a cartridge's bank switched in hides some of it, and is not drawn
-        said += (f"The cartridge's banks, switched in at {span_text(rom)} one at a time, are not on this map, "
-                 "though the RAM beneath them is. ")
-    if ram:     # a RAM bank is the RAM there while it is switched in: the map shows one of them
-        said += f"The memory banks, switched in at {span_text(ram)} one at a time, are not on this map. "
-    if not hidden:
-        said += f'The <a href="{part_page(root)}">Source tab</a> has the listing of each part that has one.'
-    return totals, f'<p class="mute" style="margin-top:12px">{said}</p>', span
+# features.md's own heading for what a run could not settle, to the next heading of its level
+OPEN_QUESTIONS = re.compile(r"^##[ \t]+Open questions[ \t]*$(.*?)(?=^#{1,2}[ \t]|\Z)", re.M | re.S | re.I)
+
+
+def open_questions(gdir, addr=True, parts=None):
+    """The About tab's Open questions: the section of that name in features.md, for a reader who
+    may know the answer and improve the page. Nothing when the file has none, or when it opens by
+    saying there are none ("None.", "None that the code leaves open. ...")."""
+    m = OPEN_QUESTIONS.search(read(os.path.join(gdir, "features.md")))
+    body = m.group(1).strip() if m else ""
+    if not body or re.match(r"(?:[-*]\s+)?none\b", body, re.I):
+        return ""
+    return "<h2>Open questions</h2>\n" + markdown(body, addr=addr, parts=parts, urls=True)
 
 
 def link_list(game):
@@ -1829,7 +1641,7 @@ def build_game(gdir, out_root):
     lib = LIB
     check_tabs(gdir, game)
     P = parts(gdir)
-    # nothing analysed: a game at tier none builds with no Source tab and no footprint
+    # nothing analysed: a game at tier none builds with no Source tab
     bare = no_listing(gdir, P)
     tier = game.get("tier") or "none"
     if bare and tier != "none":
@@ -1861,12 +1673,9 @@ def build_game(gdir, out_root):
     cons = game["_cons"] = credited(contributors(gdir), game)
     nav = tabbar(game, present, lib)
     ban = banner(game, cons)
-    platform_scripts = "".join(f'<script src="{lib}/{f}"></script>' for f in PLATFORM_MAP_LIBS.get(plat, []))
     common = dict(title=html.escape(game.get("title", slug)), lib=lib, build=html.escape(game.get("build") or ""),
                   platform=plat, platform_name=PLATFORM_NAMES.get(plat, plat), year=game.get("year") or "",
-                  publisher=html.escape(game.get("publisher") or ""),
-                  platform_map=PLATFORM_MAPS.get(plat, "C64Map"), platform_scripts=platform_scripts,
-                  platform_mem=memory_name(game))
+                  publisher=html.escape(game.get("publisher") or ""))
     for f in authored(gdir, game):
         empty = empty_sections(read(os.path.join(gdir, f)))
         if empty:
@@ -1905,17 +1714,6 @@ def build_game(gdir, out_root):
     links = link_list(game)
     link_html = "<ul>" + "".join(f'<li><a href="{html.escape(u)}">{html.escape(t)}</a></li>' for t, u in links) + "</ul>" if links else "<p class='mute'>None listed yet. Know a write-up, port or forum thread about this game? Add it to game.json.</p>"
     tools = game.get("tools") or {}
-    if bare:   # no byte described, so no map: the catalogue leaves out its strip and size too
-        totals, foot, span = None, "", (0, 0x10000)
-    elif P:
-        totals, foot, span = game_footprint(P, out, hidden)
-    else:
-        runs, totals, symbols, span = footprint(gdir, game)
-        memmap = memmap_doc(runs, totals, symbols, span)
-        if hidden:   # nothing to open: memmap.js leaves the map unclickable
-            memmap["source"] = False
-        json.dump(memmap, open(os.path.join(out, "memmap.json"), "w"), separators=(",", ":"))
-        foot = ""
     about_template = os.path.join(gdir, "about-layout.html")
     if not os.path.isfile(about_template):
         about_template = os.path.join(SITE, "about.html")
@@ -1932,18 +1730,15 @@ def build_game(gdir, out_root):
     # the whole game link none (site.js leaves the addresses inside data-part="" alone)
     whole = (lambda h: f'<div data-part="">{h}</div>') if P else (lambda h: h)
     tpl = read(about_template)
-    if bare:   # no map: the template's Footprint section goes, from its marker to the one that closes it
-        tpl = re.sub(r"<!-- footprint\b.*?<!-- /footprint -->\s*", "", tpl, flags=re.S)
     data = "" if bare else WITHHELD if hidden else data_links(P)
-    about = fill(tpl, **common, footprint=foot, data_links=data, map_row=(span[1] - span[0]) // map_column(span[1] - span[0]),
+    asked = open_questions(gdir, addr=not (P or bare or hidden), parts={} if hidden else part_pages(P))
+    about = fill(tpl, **common, data_links=data,
                  tier=html.escape(tier_name(game.get("tier", "none"), game.get("steward"))), coverage=cov, listing_row=listing_row(game) + media_row(gdir),
                  accuracy=accuracy_section(game, gdir),
                  copy=html.escape(str(game.get("copy", ""))), tools=html.escape(", ".join(f"{k}: {v}" for k, v in tools.items())),
                  model=html.escape(str(game.get("model", ""))), kit_version=html.escape(str(game.get("kit_version", ""))),
                  contributors=con_html, site_contributors=site_contributors, game_credits=game_credits,
-                 links=link_html,
-                 features=whole(markdown(read(os.path.join(gdir, "features.md")), addr=not (P or bare or hidden), shift=1,
-                                         parts={} if hidden else part_pages(P), urls=True))).replace("<!-- tabs -->", nav)
+                 links=link_html, open_questions=whole(asked) if asked else "").replace("<!-- tabs -->", nav)
     about = under_title(drop_platform(about, plat), ban)
     about = at_end(about, next_tab(game, present, "about.html") + edit_footer(game, "about.html"))
     open(os.path.join(out, "about.html"), "w").write(pagenav(about))
