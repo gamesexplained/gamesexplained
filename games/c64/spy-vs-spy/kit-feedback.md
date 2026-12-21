@@ -7,10 +7,13 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-- `60-verify`: "If the first sample is bad, audit the whole listing before the page is published": the first sample found 12 of 60 wrong, so a full audit ran before the page, and a second sample measured 2 of 60.
 - `70-minisite`: "Sweep the whole input space, not a few plausible values": the scoring port was run against the game over 600,000 random events from scores near 0, below zero and near 9,999, which exercised the clumsy cap at 9,999 that the game's own play would rarely reach.
-- `70-minisite`: "If the renderer lacks something the game does, extend it in `site/lib/c64.js` and in `frame.py test`": the game is NTSC-only, so NTSC went into the renderer and the frame test instead of the page.
-- `60-verify`: "Start that one checker without asking, on a run that keeps to one agent": the contributor asked for one agent; the two checkers ran anyway, one at a time.
+- `c64/steps`: "If the renderer lacks something the game does, extend it in `site/lib/c64.js` and in `frame.py test`": the game is NTSC-only, so NTSC went into the renderer and the frame test instead of the page.
+- `60-verify`: "Start the sample check without asking": the contributor asked for one agent; the two checkers ran anyway, one at a time.
+
+## Skill text since removed that changed what I did
+
+- `60-verify`, as it read when this run was made (line 74 at commit 4fa5c82a, the Silver merge #266 on 10 October 2026; added by #152 and removed by #334 on 13 October 2026), said a bad first sample called for an audit of the whole listing before the page was published. The first sample found 12 of 60 wrong, so a full audit ran before the page, and a second sample measured 2 of 60.
 
 ## What was changed in the kit
 
@@ -39,3 +42,8 @@ A note in the VICE tool skill that a snapshot load or an MCP stop ends the memma
 ## Operating system and tools
 
 Linux 6.18 x86_64 in a cloud container without a display (Ubuntu 24.04 base); VICE v3.13.2 (vice-mcp, the Linux GUI release under `xvfb-run`), regenerator2000 0.9.20, Python 3.13, Node 22.22.0, Chromium 141.0.7390.37 from the container's Playwright install for the page checks.
+
+## The Overview rebuild (21 December 2026)
+
+- `70-minisite/overview.md`: "Read every score, date and quotation off the scanned page": the text layer gave Computer Entertainer's stars as `« * *!3/2/`, and only the scan showed 3½ and 3½. The chart Commodore User printed in September 1985 also turned out, on the scan, to be its chart for all machines.
+- `kit/scripts/scan_find.py` found every page here except Ahoy!'s. The `Ahoy_Magazine_*` copies have no text layer, and in the `ahoy-magazine-NN` copies the text layer puts two spaces between words ("Spy  Vs.  Spy"), which the pattern `spy ?vs\.? ?spy` did not allow; `pdftotext` on their PDFs found both reviews. Matching any run of spaces where a pattern has one, or a line in `overview.md` saying to allow for it, would have saved the searches. The kit is not changed here.
