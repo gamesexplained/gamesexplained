@@ -80,3 +80,32 @@ differs in its colours: 27 sets of the two shared colours and the colour RAM
 value, ten of the eleven level types (type 1 is never used), 11 flashing
 cities and 19 darkcell levels. The characters plate now has a level picker and
 a button for each colour set, and the gates plate marks the level's type.
+
+## 21 December 2026: the Overview rebuilt to the Overview rules
+
+The Overview (`index.html`) was rebuilt to `kit/skills/core/70-minisite/overview.md`.
+The old page rested on Wikipedia, C64-Wiki, MobyGames and Lemon64; every score,
+date and quotation now comes from a magazine scan on the Internet Archive,
+read off the page image and linked to that page: Zzap!64's preview of November
+1987 (pages 143 and 145, a profile of Walker), its review in issue 34 (page 69),
+Walker's own "Walker's Way" in issue 36 (page 50), Commodore User 53's review
+(page 49) and Walker's player's guide in the same issue (page 100), Power Play's
+review (page 28), ACE 13's 100 top games (page 52) and Zzap!64 73's budget review.
+`scan_find.py` found each page; the text layer of Zzap!64 34's first scan was too
+garbled to match, and the 600 dpi copy of the issue was used instead.
+
+Corrections: Power Play's verdict was 6 out of 10, not 60 %; ACE first rated the
+game 863 in issue 6, and issue 13 listed it in its 100 top games. The Wikipedia
+facts with no primary source behind them (Thalamus's founding year, Fasoulas's
+other two titles) left the page, and the credits for Robin Levy, Dan Phillips and
+Paul Cooper now say they rest on MobyGames.
+
+A new section sets five claims beside the code: the preview's 127 levels (there
+are 128, and the last record ends in the processor's vectors), its parallax
+starfields (four characters redrawn every frame), the review's three starcells a
+level (one to four; 62 levels hold four, counted from byte +7 of each record),
+Walker's keys 2, 3 and 4 (they work, and joystick port 1 presses them too), and
+his Atari ST (the 64's text screen still holds an assembler's report for $0500).
+Walker's guide on the bonus round was checked against `bonus_timer` and the code
+at `$3894`: a round survived to the end of its time counts as won and gives the
+craft.
