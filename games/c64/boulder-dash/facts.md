@@ -46,7 +46,7 @@ Joystick port 1 (`$DC01`) in play and at the title; port 2 (`$DC00`) for player 
 
 ## Graphics
 
-Multicolour characters. Colours: black, header bytes 19 and 20 (`$D022`, `$D023`) and header byte 21 for the cave's colour (`load_cave_data`, `$8226`). A tile is four characters, code, +1, +$10, +$11 (`$7018`). Object-to-tile table at `$5F28`. The animated tiles (diamond, firefly, butterfly, amoeba) take eight phases of 16 bytes per row from the tables at `$5406`, `$5506`, `$5606`, `$5706` and their `+$80` partners (`build_animation_frames`, `$7C61`), written to `$3100`-`$33AF`. Caves A to P rebuild only the creatures their mask byte at `$8740` names; the bonus caves rebuild all three (mask 7, `$8325`). Rockford's tile, characters `$4C`, `$4D`, `$5C` and `$5D`, is rebuilt from six 128-byte tables at `$63E8` (`build_rockford_frame`, `$7BC2`): blinking for the upper half and foot-tapping for the lower when he stands still, two sets for walking left and two for walking right. In play, sprites 0 to 6, black and doubled in width, form a band across the screen at y `$3A`, just below the status line (`$8D9A`-`$8DC8`, `$8A88`).
+Multicolour characters. Colours: black, header bytes 19 and 20 (`$D022`, `$D023`) and header byte 21 for the cave's colour (`load_cave_data`, `$8226`). A tile is four characters, code, +1, +$10, +$11 (`$7018`). Object-to-tile table at `$5F28`. The animated tiles (diamond, firefly, butterfly, amoeba) take eight phases of 16 bytes per row from the tables at `$5406`, `$5506`, `$5606`, `$5706` and their `+$80` partners (`build_animation_frames`, `$7C61`), written to `$3100`-`$33AF`. Caves A to P rebuild only the creatures their mask byte at `$8740` names; the bonus caves rebuild all three (mask 7, `$8325`). Rockford's tile, characters `$4C`, `$4D`, `$5C` and `$5D`, is rebuilt from six 128-byte tables at `$63E8` (`build_rockford_frame`, `$7BC2`): blinking for the upper half and foot-tapping for the lower when he stands still, two sets for walking left and two for walking right. In play, sprites 0 to 6, black and doubled in width, form a band across the screen at y `$3A`, just below the status line (`$8D9A`-`$8DC8`, `$8A88`). Their shape is pointer `$DE`, `$3780`: `$8D8B` fills `$3770`-`$3797` with `$FF` and `$3798`-`$37BF` with 0, so eight solid rows. X positions `$17` to `$137` in steps of `$30` (MSB `$60`), so the band runs from x 23 to 359; `$D01B` is 0 (`$8A90`), so the sprites are in front of the characters. The play screen's second interrupt, at raster line `$3B` (`vic_split_play`), switches to multicolour characters with the fine scroll from `scroll_y_table` (`$17`, `$15`, `$13`, `$11`), inside the band's lines, so the band covers the switch and the one to seven lines the fine scroll leaves above the first cave row. Traced from the code, not seen on a running game.
 
 ## Mechanics
 
@@ -74,6 +74,11 @@ Cave offsets `$5806`; cave order `$81FE` (two bytes a cave: the next cave and th
 
 Three SID voices. The title tune plays two voices together through 128 pairs of note numbers from `$5FE8`, the first of each pair for voice 2 and the second for voice 1, indexing the note table at `$86CA` (`music_step`, `$8754`); one pair lasts eight frames. Most effects use register tables at `$7522`, `$71E7`, `$713D` and `$7418`, played by `sound_update` (`$7D09`); the explosion, the low-time beep and a few short ticks write the SID directly. Once the low-time beep has sounded, the step and dig notes are silent until the next cave's opening (`$7459`, `$7DD7`).
 
+- Amoeba: while `zpa_94` (in play) and `zpa_43` (the amoeba found room on the last pass, `end_of_pass`) are set, `sound_update` gives voice 3 a random pitch high byte from `$08` to `$1F` every frame, attack/decay `$30`, triangle (`$7D3C`-`$7D5F`).
+- Steps and digging: `try_enter_cell` puts `$35` (space) or `$A5` (dirt) in `a_9808` (`$755F`, `$756B`); `sound_update` plays it on voice 2 as noise `$81`, sustain/release `$C0`, attack/decay `$30` (`$7DE5`), then waits `a_980A` frames. `a_980A` is 8 when a game starts (`$8EAA`) and halves with each note to 2.
+- Magic wall: while `zpa_8D` is 1, `magic_wall_animation` (`$7E77`) runs `magic_wall_tick`, which on odd values of `zpa_C2` plays voice 3 at high byte `$86` + 8 × (random 0 to 3), attack/decay 0, sustain/release `$A0`, triangle. `sound_update` leaves voice 3 alone while the wall is on (`$7D61`).
+- Time bonus: `time_bonus_tally` (`$8BF0`) takes a second off the time, adds `zpa_5E` + 1 to the score and runs `tally_blip` (`$8B5F`) until the time is 0. Each blip lowers `zpa_03` (from `$D0`) by one and plays fifteen notes on voice 3 at high byte `zpa_03` − 2x for x from 15 down to 1, each held by a `$C0`-pass delay loop. With 45 seconds left the count takes about 36 frames of the tally's own cycles, frame interrupt not counted (`bd-sfx.js` effect 9).
+
 ## Leftovers
 
 `$8F3D`-`$8FFF` hold the tail of an assembler's symbol table: 12-byte entries of a six-character name, `$A8 $00`, the label's value and two flag bytes. Sixteen survive, for `$8A63` to `$8B18`: KEY1 `$8A66`, :SK3A `$8A74`, :SK4 `$8A84`, :EXIT `$8A90`, KEY `$8A9B` (`joystick_overrides_keys`), :SK1 `$8AB8`, SETUP0 `$8AB9` (`set_up_cave`), GMINIT `$8ADD` (`new_game`) with :LOOP1, :LOOP3 and :LOOP5, and NXTPLY `$8B05` (`lose_life`) with :LOOP1, :SK1 and :LOOP2. A last entry, :SK2, is cut off at `$8FFF` with the value bytes `$1F $FF`.
@@ -95,6 +100,16 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### graphics.html
 
 - The cassette's own bytes, recorded in VICE with the picture up and drawn as the video chip draws them, with the border as the loader painted it in that one frame.
+
+### music.html
+
+- The effects player runs each effect's own code on the kit's 6502 over the listing's bytes (`reference/bd-sfx.js`); `test_sfx.js` checks the voice, gate and pitches of all ten against the table.
+
+### gameplay.html and discoveries.html
+
+- The firefly, butterfly, magic-wall, handled-cell and level-speed figures are `update_pass` (`$8171`) run on the kit's 6502 over small caves set up by hand, from the listing's bytes, with no interrupts (`reference/bd-scenes.js`); `test_scenes.js` runs them again. Level speed on a cave of dirt, cycles a pass: delay 12, 68,923; 6, 58,087; 3, 52,669; 1, 49,057; 0, 47,293. The delay loop runs once after each of the 21 rows.
+- The amoeba rules above were run the same way, with `random_byte` given random values and the growth mask `zpa_9A` at `$0F`: one amoeba in a closed room of 40 empty cells filled it and turned to 40 diamonds after about 80 passes; one in an open cave of space turned to about 210 boulders after about 75 passes; one with no room stayed as it was for 200 passes.
+- Discoveries `#logo`: the seven bytes the listing lacks inside the logo fall in pixel rows that are blank on both sides of them, so no letter is missing; the big S of STAR is also the first letter of SOFTWARE.
 
 ### levels.html
 

@@ -34,6 +34,14 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
+.bd-pair{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.bd-pair figure{margin:0}
+.bd-half figure{flex:1 1 280px}
+.bd-half canvas.bd-fc{width:100%}
+.bd-pair figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+.bd-steps{flex:1 1 220px;min-width:220px}
+.bd-steps p{margin:0 0 10px}
+canvas.bd-fc{image-rendering:pixelated;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#000;display:block}
 </style>
 <style>
 .bd-fig{margin:18px 0}.bd-fig img{max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
@@ -64,7 +72,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p>The first title screen after the game loads has First Star Software's logo along its bottom, drawn in bitmap mode under the big BOULDER DASH letters. While the logo is up, the menu does not read the fire button at all (<code>$8918</code>). F1 swaps the logo for the credits and PRESS BUTTON TO PLAY (<code>$88CA</code>), and only then does the button start a game. A player who waits gets the demonstration instead, and the title that follows it has no logo (<code>$8F22</code>). The logo comes back only when the program starts again: after RESTORE, or after F1 during a cave.</p>
   <div class="plate">
     <canvas id="bd-logo" class="bd-cv" width="320" height="48" role="img" aria-label="The First Star Software logo: a white star, FIRST STAR in blue, stripes, and SOFTWARE INC. (C)1984"></canvas>
-    <p class="cap">The logo as the game stores it: 1,408 bytes at <code>$68E8</code>-<code>$6E67</code>, which the start-up copies into the last six character rows of a bitmap (<code>$8D46</code>), in blue, light blue and white.</p>
+    <p class="cap">The logo as the game stores it: 1,408 bytes at <code>$68E8</code>-<code>$6E67</code>, which the start-up copies into the last six character rows of a bitmap (<code>$8D46</code>), in blue, light blue and white. The big S of STAR doubles as the first letter of SOFTWARE, which is why the small lettering starts at O. The seven bytes missing from the listing, drawn here as 0, fall in pixel rows that are blank on both sides of them, above FIRST, above the small lettering and between the stripes, so every letter is whole.</p>
   </div>
 </section>
 <section id="wall-pause">
@@ -78,6 +86,12 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <h2 class="t">A boulder on the magic wall stops the cave for a step</h2>
 
   <p>The game moves the cave one cell at a time, row by row from the top, and each object's routine hands back to the sweep when it is done. A boulder that falls onto a magic wall is the exception. Its routine ends by jumping into the routine for <a href="music.html#effects">the diamond sound</a> (<code>$7775</code>), and that routine's return leaves the whole sweep instead of the boulder's turn (<code>$71E6</code>). Everything after that cell, the rest of its row and every row below, sits out the step: boulders below hang in the air and creatures stand still. It happens for every boulder that lands on the wall, alive or dead.</p>
+
+  <div class="plate">
+    <div class="bd-pair bd-half"><figure><canvas id="bd-wall-a" class="bd-fc" role="img" aria-label="A piece of cave before the pass: two boulders falling above a magic wall, a boulder in the air and a firefly below it"></canvas><figcaption>Before the pass</figcaption></figure>
+    <figure><canvas id="bd-wall-b" class="bd-fc" role="img" aria-label="The same piece after the pass: the boulder that hit the wall came out below as a diamond, and every cell after it, hatched, is unchanged"></canvas><figcaption>After it: hatched cells sat the pass out</figcaption></figure></div>
+    <p class="cap" id="bd-wall-cap"></p>
+  </div>
 </section>
 <section id="wall-dead-trap">
   <p class="fig">04 · Bug: a dead magic wall</p>
@@ -119,12 +133,23 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <h2 class="t">Tune bytes double as characters</h2>
 
   <p>The title tune, 256 bytes of note numbers, starts at <code>$5FE8</code>. So does the tile character set. The start-up copies 1,024 bytes from there to <code>$3000</code> (<code>init_graphics</code>), and the music routine reads the same bytes at their original address (<code>music_step</code>). The first thirty-two tile characters are therefore the tune: they are the first two rows of the tile set drawn on <a href="graphics.html#charsets">Graphics</a>, and the <a href="music.html#tune">Music</a> tab plays the same bytes.</p>
+
+  <div class="plate">
+    <canvas id="bd-tune-chars" class="bd-fc" role="img" aria-label="The 256 bytes of the title tune drawn as 32 characters of the tile set, two rows of 16"></canvas>
+    <p class="cap">The 256 bytes from <code>$5FE8</code> drawn as the 32 tile characters they become at <code>$3000</code>, in rows of 16 and cave A's colours.</p>
+  </div>
 </section>
 <section id="handled">
   <p class="fig">09 · Trick: every moving thing has a twin</p>
   <h2 class="t">A “handled” copy stops a boulder falling twice</h2>
 
   <p>The game keeps a “handled” twin of each moving object to stop a thing that has just moved from moving again in the same pass. The scan visits the cells from the top row down, so a boulder that fell into a lower cell would otherwise be stepped again as the scan reached it. The twin has no routine, and a table turns it back as the scan passes (<code>$81AD</code>, <code>$5EE8</code>).</p>
+
+  <div class="plate">
+    <div class="bd-pair"><figure><canvas id="bd-hand" class="bd-fc" role="img" aria-label="A boulder falling one cell, step by step, with each cell's object code"></canvas></figure>
+    <div class="bd-steps"><p id="bd-hand-text" aria-live="polite"></p><p><button type="button" id="bd-hand-prev">Back</button> <button type="button" id="bd-hand-next">Next step</button> <span class="cap" id="bd-hand-n"></span></p></div></div>
+    <p class="cap">One boulder in a small room, through two passes of <code>update_pass</code> run on the kit's 6502 from the listing. Each cell shows its object code. The solid outline is the cell the scan is at; the dashed one is the cell the remap at <code>end_of_object</code> fixes, one row up and one column left.</p>
+  </div>
 </section>
 <section id="cave-b-countdown">
   <p class="fig">10 · Secret: cave B waits longer</p>
@@ -166,4 +191,65 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   }
 })();
 </script>
-
+<script src="reference/bd-cave.js"></script>
+<script src="reference/bd-scenes.js"></script>
+<script>
+(() => {
+  const D = BD_SCENES;
+  let s = 2, px = 32;                            // a cell is 16 C64 pixels, drawn s times as large
+  function size(cv, w, h) { cv.width = w * px; cv.height = h * px; return cv.getContext('2d'); }
+  function hatch(ctx, x, y) {                    // diagonal black and white stripes over a cell
+    ctx.save(); ctx.beginPath(); ctx.rect(x * px, y * px, px, px); ctx.clip();
+    for (let k = -px; k < px; k += 12) {
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x * px + k, y * px + px); ctx.lineTo(x * px + k + px, y * px); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x * px + k, y * px + px); ctx.lineTo(x * px + k + px, y * px); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function box(ctx, x, y, dash) {                // yellow over black, solid or dashed
+    ctx.save(); if (dash) ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.strokeRect(x * px + 2, y * px + 2, px - 4, px - 4);
+    ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 2; ctx.strokeRect(x * px + 2, y * px + 2, px - 4, px - 4);
+    ctx.restore();
+  }
+  const f = n => n.toLocaleString('en-GB');
+  // the magic wall: before and after the pass that a boulder cut short
+  { const W = D.wall, a = size(document.getElementById('bd-wall-a'), W.w, W.h), b = size(document.getElementById('bd-wall-b'), W.w, W.h);
+    BDCave.draw(a, W.before, W.w, W.h, s); BDCave.draw(b, W.after, W.w, W.h, s);
+    W.skipped.forEach(i => hatch(b, i % W.w, Math.floor(i / W.w)));
+    box(a, W.stop[1], W.stop[0], false);
+    document.getElementById('bd-wall-cap').innerHTML = 'One pass of <code>update_pass</code> run on the kit\'s 6502 from the listing, with level 1\'s delay. The outlined boulder falls onto the wall, comes out two cells lower as a diamond, and the pass ends at its cell, after ' + f(W.cut_cycles) + ' processor cycles instead of the ' + f(W.full_cycles) + ' a whole pass of this cave takes. Every hatched cell waits for the next pass: the boulder in the air stays in the air and the firefly stands still. A whole pass at level 1 lasts about three and a half frames of a European machine (19,656 cycles a frame), about a fifteenth of a second, before the interrupts take their share.';
+  }
+  // the title tune's bytes as the 32 tile characters they also are
+  { const cv = document.getElementById('bd-tune-chars'), q = 4; cv.width = 16 * 9 * q; cv.height = 2 * 9 * q;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#444'; ctx.fillRect(0, 0, cv.width, cv.height);
+    for (let c = 0; c < 32; c++) BDCave.char(ctx, c, (c % 16) * 9 * q, Math.floor(c / 16) * 9 * q, q);
+  }
+  // the handled twin, step by step
+  s = 3; px = 48;
+  { const H = D.handled, cv = document.getElementById('bd-hand'), ctx = size(cv, H.w, H.h);
+    const TEXT = [
+      'Before the pass: a boulder ($10) with empty space ($00) under it, in a room of steel wall ($07).',
+      'The scan reaches the boulder. Its routine sees space below, so it writes a falling boulder that has already moved ($13) into the cell below and space into its own.',
+      'The scan reaches the cell below. Code $13 has no routine, so the boulder does not fall a second time in this pass.',
+      'One row and one column later, the remap table at $5EE8 turns $13 into $12, a falling boulder, ready for the next pass.',
+      'Next pass: the falling boulder\'s routine moves it down again as $13.',
+      'Once the scan has passed it, the remap turns it back into $12.'];
+    let k = 0;
+    function show() {
+      const F = H.frames[k];
+      BDCave.draw(ctx, F.map, H.w, H.h, s);
+      ctx.font = 'bold 12px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      F.map.forEach((v, i) => { const x = (i % H.w) * px + px / 2, y = Math.floor(i / H.w) * px + px - 14, t = '$' + v.toString(16).toUpperCase().padStart(2, '0');
+        ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(x - 15, y - 1, 30, 14); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y + 6); });
+      if (F.cur) box(ctx, F.cur[1], F.cur[0], false);
+      if (F.remap) box(ctx, F.remap[1], F.remap[0], true);
+      document.getElementById('bd-hand-text').textContent = TEXT[k];
+      document.getElementById('bd-hand-n').textContent = 'Step ' + (k + 1) + ' of ' + H.frames.length + ', pass ' + F.pass;
+    }
+    document.getElementById('bd-hand-prev').onclick = () => { k = (k + H.frames.length - 1) % H.frames.length; show(); };
+    document.getElementById('bd-hand-next').onclick = () => { k = (k + 1) % H.frames.length; show(); };
+    show();
+  }
+})();
+</script>

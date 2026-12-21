@@ -34,6 +34,10 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
+.bd-pair{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.bd-pair figure{margin:0}
+.bd-pair figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px;max-width:320px;min-height:3em}
+canvas.bd-fc{image-rendering:pixelated;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#000;display:block}
 </style>
 <style>
 .bd-fig{margin:18px 0}.bd-fig img{max-width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
@@ -78,6 +82,15 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <h2 class="t">Fireflies and butterflies</h2>
 
   <p>A <a href="graphics.html#creatures">firefly</a> follows the wall on its left. It turns into the empty cell on its left side if there is one, else goes straight on, else turns right in place (<code>firefly_handler</code>). A <a href="graphics.html#creatures">butterfly</a> follows the wall on its right, the same rule mirrored (<code>butterfly_handler</code>). Both explode when Rockford or the <a href="#amoeba">amoeba</a> is next to them, and they explode when a boulder or diamond falls on them. A firefly leaves empty space, and a butterfly leaves a three by three patch of diamonds, which is the usual way to collect a lot at once (<code>explosion_next_table</code>).</p>
+
+  <div class="plate">
+    <div class="bd-pair">
+      <figure><canvas id="bd-ff" class="bd-fc" role="img" aria-label="A firefly following the wall on its left round a small room"></canvas><figcaption><b>Firefly</b>: <span id="bd-ff-t"></span></figcaption></figure>
+      <figure><canvas id="bd-bf" class="bd-fc" role="img" aria-label="A butterfly following the wall on its right round the same room"></canvas><figcaption><b>Butterfly</b>: <span id="bd-bf-t"></span></figcaption></figure>
+    </div>
+    <p><button type="button" id="bd-cr-play">Stop</button> <button type="button" id="bd-cr-step">Next pass</button> <span class="cap" id="bd-cr-n"></span></p>
+    <p class="cap">The same room, one pass of <code>update_pass</code> at a time, run on the kit's 6502 from the listing and shown four passes a second. The arrow is the way the creature moved; the dots are where it was on the passes before.</p>
+  </div>
 </section>
 <section id="amoeba">
   <p class="fig">04 · The amoeba</p>
@@ -95,8 +108,59 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">06 · Levels</p>
   <h2 class="t">Five speeds and five sets of numbers</h2>
 
-  <p>The five levels of a cave use the same walls. They change the cave's random fill, the number of diamonds needed, and the seconds allowed (<a href="levels.html">see the Maps tab</a>). On the easier levels the game also runs more slowly: a short delay is added after every row of the cave on each pass, by amounts of 12, 6, 3, 1 and 0 for levels 1 to 5 (<code>$8065</code>, <code>$806A</code>).</p>
+  <p>The five levels of a cave use the same walls. They change the cave's random fill, the number of diamonds needed, and the seconds allowed (<a href="levels.html">see the Maps tab</a>). On the easier levels the game also runs more slowly: a short delay is added after every row of the cave on each pass, by amounts of 12, 6, 3, 1 and 0 for levels 1 to 5 (<code>$8065</code>, <code>$806A</code>). Each unit is one turn of a 16-step loop, 86 processor cycles, so level 1 adds about 21,700 cycles to every pass over the cave's 21 rows. Run on the kit's 6502, a pass over a cave of plain dirt takes <span id='bd-lv1'></span> cycles at level 1 and <span id='bd-lv5'></span> at level 5, so level 5 runs about <span id='bd-ratio'></span> times as fast, before the interrupts take their share. A cave full of boulders and creatures takes longer over each pass, and the delay then makes less of a difference.</p>
 </section>
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="reference/bd-cave.js"></script>
+<script src="reference/bd-scenes.js"></script>
+<script>
+(() => {
+  const D = BD_SCENES, px = 32;
+  const T = D.timing, l1 = T[0].cycles, l5 = T[4].cycles;
+  document.getElementById('bd-lv1').textContent = l1.toLocaleString('en-GB');
+  document.getElementById('bd-lv5').textContent = l5.toLocaleString('en-GB');
+  document.getElementById('bd-ratio').textContent = (l1 / l5).toFixed(1);
+  const isC = v => (v >= 8 && v <= 15) || (v >= 0x30 && v <= 0x37);
+  function track(sc) { return sc.frames.map(m => { const i = m.findIndex(isC); return [i % sc.w, Math.floor(i / sc.w)]; }); }
+  function setup(id, sc, inPlace) {
+    const cv = document.getElementById(id); cv.width = sc.w * px; cv.height = sc.h * px;
+    return { ctx: cv.getContext('2d'), sc, pos: track(sc), text: document.getElementById(id + '-t'), inPlace };
+  }
+  const C = [setup('bd-ff', D.firefly, 'turns right in place: no open cell on its left or ahead'),
+             setup('bd-bf', D.butterfly, 'turns left in place: no open cell on its right or ahead')];
+  function arrow(ctx, x, y, dx, dy) {
+    const cx = x * px + px / 2, cy = y * px + px / 2;           // a small arrowhead on the edge it moved through
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(dy, dx));
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-22, -7); ctx.lineTo(-22, 7); ctx.closePath();
+    ctx.fillStyle = '#ffeb3b'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ctx.restore();
+  }
+  function lastMove(P, k) { for (let j = k; j > 0; j--) { const dx = P[j][0] - P[j - 1][0], dy = P[j][1] - P[j - 1][1]; if (dx || dy) return [dx, dy]; } return null; }
+  let k = 0;
+  function show() {
+    C.forEach(c => {
+      const P = c.pos, n = c.sc.frames.length, q = k % n;
+      BDCave.draw(c.ctx, c.sc.frames[q], c.sc.w, c.sc.h, 2);
+      for (let j = Math.max(0, q - 5); j < q; j++) { const [x, y] = P[j]; c.ctx.beginPath(); c.ctx.arc(x * px + px / 2, y * px + px / 2, 4, 0, 7); c.ctx.fillStyle = '#fff'; c.ctx.strokeStyle = '#000'; c.ctx.lineWidth = 2; c.ctx.stroke(); c.ctx.fill(); }
+      const v = q ? [P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]] : [0, 0], prev = q ? lastMove(P, q - 1) : null;
+      const m = (v[0] || v[1]) ? v : lastMove(P, q);
+      if (m) arrow(c.ctx, P[q][0], P[q][1], m[0], m[1]);
+      let t;
+      if (!q) t = 'where it starts.';
+      else if (!v[0] && !v[1]) t = c.inPlace + '.';
+      else if (!prev || (prev[0] === v[0] && prev[1] === v[1])) t = 'goes straight on.';
+      else if (v[0] === prev[1] && v[1] === -prev[0]) t = 'turns left into the open cell.';
+      else t = 'turns right into the open cell.';
+      c.text.textContent = t;
+    });
+    document.getElementById('bd-cr-n').textContent = 'Pass ' + (k % C[0].sc.frames.length);
+  }
+  let timer = null; const play = document.getElementById('bd-cr-play');
+  function tick() { k++; show(); }
+  function start() { timer = setInterval(tick, 250); play.textContent = 'Stop'; }
+  play.onclick = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } else start(); };
+  document.getElementById('bd-cr-step').onclick = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } tick(); };
+  show(); start();
+})();
+</script>

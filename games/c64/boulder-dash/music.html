@@ -81,16 +81,20 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
   <p class="fig">03 · Sound: the effects</p>
   <h2 class="t">Short bursts on three voices</h2>
 
-  <p>Most effects are set by tables of SID register values and played by one routine every frame (<code>sound_update</code>). The explosion, the low-time beep and a few short ticks write the sound chip directly.</p>
+  <p>Most effects are set by tables of SID register values and played by one routine every frame (<code>sound_update</code>). The explosion, the low-time beep, the amoeba's hum, the magic wall, the time bonus and a few short ticks write the sound chip directly.</p>
   <div class="bd-wrap"><table class="bd-t"><tr><th>Effect</th><th>Voice</th><th>Settings</th></tr>
   <tr><td>Diamond picked up</td><td>1</td><td>Pitch <b>$1478</b>, waveform <code>$11</code> (<code>sid_diamond_regs</code>)</td></tr>
   <tr><td>Diamond falling or landing, boulder into the magic wall</td><td>1</td><td>A random pitch, waveform <code>$11</code> (<code>diamond_sound</code>)</td></tr>
   <tr><td>Boulder thud</td><td>1</td><td>Noise, pitch <b>$0932</b> (<code>sid_thud_regs</code>)</td></tr>
   <tr><td>Explosion</td><td>2</td><td>Noise, pitch <b>$1432</b> (<code>sid_explosion_regs</code>)</td></tr>
   <tr><td>Quota reached, cave start</td><td>3</td><td>Noise, pitch <b>$2F32</b>, for 33 frames (<code>$7418</code>, <code>$7D13</code>)</td></tr>
-  <tr><td>Low time</td><td>2</td><td>A beep as the time runs low, rising as the seconds fall; once it has sounded, the step and dig notes stay silent until the next cave starts (<code>low_time_check</code>, <code>$7459</code>, <code>$7DD7</code>)</td></tr></table></div>
+  <tr><td>Low time</td><td>2</td><td>A beep as the time runs low, rising as the seconds fall; once it has sounded, the step and dig notes stay silent until the next cave starts (<code>low_time_check</code>, <code>$7459</code>, <code>$7DD7</code>)</td></tr>
+  <tr><td>Amoeba growing</td><td>3</td><td>A hum: a new random pitch every frame, high byte <code>$08</code> to <code>$1F</code>, while the amoeba still has room to grow (<code>sound_update</code>, <code>$7D3C</code>)</td></tr>
+  <tr><td>Rockford steps into space or digs dirt</td><td>2</td><td>Noise, pitch high byte <b>$35</b> for a step and <b>$A5</b> for dirt, at most one note every other frame (<code>try_enter_cell</code>, <code>$7DE5</code>)</td></tr>
+  <tr><td>Magic wall running</td><td>3</td><td>A random note on every other frame, high byte <code>$86</code>, <code>$8E</code>, <code>$96</code> or <code>$9E</code> (<code>magic_wall_tick</code>)</td></tr>
+  <tr><td>Time bonus at the end of a cave</td><td>3</td><td>Fifteen rising notes for each second left, timed by a delay loop rather than by frames, each run starting one step lower than the last (<code>time_bonus_tally</code>, <code>tally_blip</code>)</td></tr></table></div>
   <div class="plate" style="margin-top:20px"><div id="bd-sfx"></div>
-    <p class="cap">Each button runs the game's own effect code on the listing's bytes, then its sound routine once a frame (<code>sound_update</code>), as play does. The falling diamond's random pitch comes from the page, not the C64's timers.</p></div>
+    <p class="cap">Each button runs the game's own effect code on the listing's bytes, then its sound routine once a frame (<code>sound_update</code>), as play does. The random pitches (the falling diamond, the amoeba and the magic wall) come from the page, not the C64's timers. The time bonus runs without the game's frame interrupt, so it counts a little faster than in play.</p></div>
 </section>
 
 </main>
@@ -109,7 +113,7 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{text-decoration:none}
     message: 'Choose an effect to start.',
     driver: BDSFX.createDriver,
     data: { blocks: [[0, btoa(s)]] },
-    tunes: ['A diamond picked up', 'A diamond falling', 'A boulder thud', 'An explosion', 'The quota reached', 'Low time: 3, 2, 1'],
+    tunes: ['A diamond picked up', 'A diamond falling', 'A boulder thud', 'An explosion', 'The quota reached', 'Low time: 3, 2, 1', 'The amoeba growing', 'Steps, then digging', 'The magic wall', 'The time bonus, 45 seconds'],
   });
 })();
 </script>
