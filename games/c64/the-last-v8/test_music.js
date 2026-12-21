@@ -46,7 +46,7 @@ function check(name, d, n, start, ended, frames, mustEnd, voices) {
   console.log(`${name}: agrees with the game for ${f + (f < frames ? 1 : 0)} frames, voices ${heard.join('')}`);
 }
 music.V8_TUNES.forEach(([tune, , mended], n) => check(`Tune ${tune}${mended ? ' repaired' : ''}`, createDriver({ ram, tunes: music.V8_TUNES }, kit), n,
-  G => { if (mended) for (let i = 20; i < 27; i++) G.m[0x88B0 + i] = G.m[0x8908 + i]; G.run(0x8010, { a: tune }); }, m => tune !== 0 && m[0x8529] === 0x80, tune ? 3000 : 6000, tune !== 0, '111'));
+  G => { if (mended) for (let i = 20; i < 27; i++) G.m[0x88B0 + i] = G.m[0x8908 + i]; G.w.push(24, 15); G.run(0x8010, { a: tune }); }, m => tune !== 0 && m[0x8529] === 0x80, tune ? 3000 : 6000, tune !== 0, '111'));
 effects.V8_EFFECTS.forEach(([fx], n) => check(`Effect ${fx}`, createEffectDriver({ ram, effects: effects.V8_EFFECTS }, kit), n,
   G => { G.run(0x8013); G.run(0x7EAB); G.run(0x7EAB); G.run(0x8016); G.run(0x801F, { a: fx }); }, m => m[0x8537] === 0xFF, 3000, true, '110'));
 for (const word of [1, 2]) {
