@@ -5,8 +5,9 @@
 // ball fired. The room's yellow is checked on the canvas. Wide: the count runs down from 64 and the
 // first ball is fired about 8 seconds in, starting it again. Narrow: the still and the start. No
 // errors at either width.
+// The run is watched on the page's own clock (pageClock), so a slow machine sees the same frames.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -15,17 +16,13 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       watchErrors(page, base, errors);
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/head-over-heels/gameplay.html`, { waitUntil: 'load' });
       await page.locator('#hoh-end').scrollIntoViewIfNeeded();
       const stat = () => page.locator('#hoh-end-stat').textContent();
       // the machine runs only while the canvas is on screen
       const until = async (f, ms, what) => {
-        for (let t = 0; t < ms; t += 200) {
-          await page.locator('#hoh-end-cv').scrollIntoViewIfNeeded();
-          if (await f()) return;
-          await page.waitForTimeout(200);
-        }
-        assert.fail(`${what}, at width ${width}: "${await stat()}"`);
+        if (!(await clock.until(f, ms, page.locator('#hoh-end-cv')))) assert.fail(`${what}, at width ${width}: "${await stat()}"`);
       };
       // the share of the canvas's pixels in the C64's yellow ($EDF171), the room
       const yellow = () => page.locator('#hoh-end-cv').evaluate((cv) => {
@@ -35,7 +32,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         return n / (d.length / 4);
       });
       const count = async () => { const m = /count (\d+)/.exec(await stat()); return m ? +m[1] : -1; };
-      await until(async () => !(await page.locator('#hoh-end-play').isDisabled()), 30000, 'the ending loads');
+      // the page's files load in real time, before its clock is held
+      await page.locator('#hoh-end-play:not([disabled])').waitFor({ timeout: 30000 })
+        .catch(() => assert.fail(`the ending loads, at width ${width}`));
+      await clock.hold();
       assert.strictEqual(await stat(), 'The first ball is fired, and the count starts again from 96');
       await until(async () => (await yellow()) > 0.1, 4000, 'the still shows the yellow room');
 
