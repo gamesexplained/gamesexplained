@@ -115,13 +115,16 @@ KERNAL banked in. The video chip sees bank 0: screen `$0400`,
 multicolour bitmap `$2000`. The engine (`$0800-$3FF2`: the loader, the
 interrupt, the text printer, the panel) stays in memory through every
 level; each level file replaces everything from `$3FF3` up, beneath the
-I/O area included. The level's start is `JMP` at `$3FF3`, which the
-engine reaches with `JMP $3FF3` at `$17B2`.
+I/O area included. The level's start is the `JMP` at `$3FF3`. The engine's `JMP $0D00` at
+`$17B2` goes, the first time, to `$0D00`, which rewrites that jump to
+`JMP $3FF3` and runs the start-up through `$1400`; every later level is
+entered straight through `$3FF3`.
 
 ## The loader, in a paragraph
 
-The engine's loader (`$1000`) opens a two-character file name
-(`$11E3`-`$11E4`, the level digit and `A` or `B`) through the KERNAL,
+The engine's loader (`$1000`) opens a three-character file name
+(`$11E3`-`$11E5`, the level digit, `A` or `B`, and `*`, so `1A*` for the
+first title card) through the KERNAL,
 reads the five-byte header with the KERNAL's serial byte input
 (`$EE13`), and unpacks the rest as it reads, writing backwards from the
 end address: literal runs straight from the disk and matches copied from
