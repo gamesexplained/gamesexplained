@@ -11,8 +11,11 @@ corrected; minisite built and reader-reviewed).
 - A human pass over each tab (Gold).
 - Watch the part 2 hopper's state 7, whose branch lands on its own operand,
   in play, and say what it does.
-- Find whether anything reads the MAGNET's flag (part 1 `item_flags` bit 2)
-  through an index the references search cannot follow.
+- Put each object's sprite beside its row in Gameplay's object tables.
+- Let a reader open a room on the Maps tab at full size, with its exits,
+  its locked ways and the places each object is used marked.
+- Show part 1's two unused enemy routines (`enemy_unused_a`,
+  `enemy_unused_b`) moving the frames they would have drawn.
 - A sound-effect player on the Music tab (effects 1-`$19`, `sfx_voice1`-3).
 - Walkthroughs of both adventures on the Maps tab, played and checked live.
 - The cassette release and the North American disk (remixed music,

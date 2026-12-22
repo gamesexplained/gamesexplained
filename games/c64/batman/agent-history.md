@@ -37,3 +37,10 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   `$10`).
 - Found while writing the pages: the TRUMPET and HARMONICA always fail, so
   their points are never given (99 and 93 per cent at most).
+- Reader review on claude-opus-5-5 (a fresh agent that wrote none of the
+  pages): 12 weaknesses and 5 leads. Its "white boxes" on the Maps tab
+  were part 2's real floor 2 glare: `dark_chars` holds `$CD` in white for
+  that floor, which the SHADES clear; three listing comments that said
+  "all 0" were corrected. Fixed the rest except four larger additions,
+  listed in TODO.md (sprites in object rows, open-a-room on Maps,
+  animated unused enemies, the hopper's state 7 in play).

@@ -111,7 +111,17 @@ loaded again (`media.json`, `orientation.md`).
   HAMMER+NAILS stops the loose plank on floor 2 (`move_plank` `$06DE`);
   the GAS MASK stops floor 3's gas (`gas_drain`); SHADES, the LIGHT BULB
   and the FLASH LIGHT between them light the dark rooms of floors 0, 2 and
-  3 (`use_light` `$15AF`, `light_bits` `$15D7`); the
+  3 (`use_light` `$15AF`, `light_bits` `$15D7`). An unlit room is drawn
+  with its floor's dark character in its dark colour (`dark_chars` `$1F29`,
+  `dark_colours` `$1F2D`): 0 on black for floors 0, 1 and 3, but `$CD`, a
+  solid block, in white on floor 2, so floor 2's unlit rooms are a white
+  glare that the SHADES clear (*confirmed* on the kit's 6502 by drawing
+  every room with its floor unlit, held by `test_rooms.js`). Part 1's
+  tables are all 0. Wandering enemies start in part 1 on floor 1 (type 2,
+  room `$16`) and floor 2 (type 1, room `$32`), in part 2 on floor 3 only
+  (type 4, room `$24`) (`wanderer_start_rooms`/`_types`, part 2
+  `start_wanderer_rooms`/`_types`); `move_wanderer` moves one between
+  rooms. The
   WIRE CUTTERS cut ten wires on floor 3 (`wire_rooms` `$46CA`,
   `use_wire_cutters` `$1849`), after which the type-1 wandering enemy
   appears in room `$29` of floor 1, and beating it drops the ROPE
@@ -145,10 +155,10 @@ loaded again (`media.json`, `orientation.md`).
   which passes on the tune asked for (`tune_request`, part 2 `$1A92`) as
   `music_request` (`$F180`).
 - The game asks for tune `$12` at the start (`$0628`; sections `$12`, then
-  `$13-$26` round for ever), `$13` on leaving the utility screen (`$1388`;
+  `$13-$26` round for ever, a loop of 194.6 s after an opening of about 5 s), `$13` on leaving the utility screen (`$1388`;
   sections `$13-$26`), `$0A` at GAME OVER (`$06AC`; sections `$0A-$0D`
-  round), `$0F` for the TRUMPET or HARMONICA (193 frames) and `$01`
-  (silence). Tunes 2 and 3 (sections 3-9 round, tune 2 six semitones
+  round, a loop of 41 s), `$0F` for the TRUMPET or HARMONICA (193 frames) and `$01`
+  (silence). Tunes 2 and 3 (sections 3-9 round, a loop of 28.8 s; tune 2 six semitones
   lower) and `$10` (sections `$10`, `$11`, 257 frames) are never asked for
   (*confirmed* on the kit's 6502 from the listing, every section followed
   for 20,000 frames).

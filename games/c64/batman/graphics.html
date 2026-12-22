@@ -39,6 +39,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .bm-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .bm-table{border-collapse:collapse;font-size:14px;width:100%}
 .bm-table td,.bm-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+@media (max-width:640px){.bm-table.stack thead,.bm-table.stack tr:first-child{display:none}.bm-table.stack td:nth-child(2)::before{content:'Points: '}.bm-table.stack td:nth-child(3)::before{content:'Where: '}.bm-table.stack tr{display:block;border-bottom:1px solid var(--line-soft);padding:4px 0}.bm-table.stack td{display:block;border:0;padding:2px 8px}.bm-table.stack td:first-child{font-weight:600}}
 .bm-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
 .bm-sheet{display:flex;flex-wrap:wrap;gap:6px}
 .bm-sheet figure{margin:0;background:#4a4a4a;border-radius:4px;padding:3px;text-align:center}
@@ -93,7 +94,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="enemies">
   <p class="fig">03 · Enemies</p>
   <h2 class="t">Nine kinds of enemy</h2>
-  <p>Each adventure has its own nine enemy types, in its own colours from <a href="source-bird.html#3CFC" title="$3CFC"><code>enemy_colours</code></a>. The frames are grouped by type, as <a href="source-bird.html#3CF1" title="$3CF1"><code>enemy_first_frame</code></a> divides them. A tall enemy's legs take the colour the game reads for a lower half, the byte at <code>enemy_colours</code> + <code>$FF</code>. <i>A Fete Worse than Death</i> adds four frames for a figure that stands in one room of floor 1 (<a href="source-fete.html#3207" title="$3207"><code>room_figure_or_enemies</code></a>), red over green.</p>
+  <p>Each adventure has its own nine enemy types, in its own colours from <a href="source-bird.html#3CFC" title="$3CFC"><code>enemy_colours</code></a>. The frames are grouped by type, as <a href="source-bird.html#3CF1" title="$3CF1"><code>enemy_first_frame</code></a> divides them, with the floors where each comes in (<a href="source-bird.html#323D" title="$323D"><code>spawn_types</code></a>) or roams as a floor's wanderer, and the hits it takes (<a href="source-bird.html#3D06" title="$3D06"><code>enemy_hits_start</code></a>). A tall enemy's legs take the colour the game reads for a lower half, the byte at <code>enemy_colours</code> + <code>$FF</code>. <i>A Fete Worse than Death</i> adds four frames for a figure that stands in one room of floor 1 (<a href="source-fete.html#3207" title="$3207"><code>room_figure_or_enemies</code></a>), red over green.</p>
   <div id="gx-enemies"></div>
 </section>
 
@@ -136,13 +137,21 @@ sup.fn + sup.fn::before{content:","}
       const ex = sym('extra_frames'), exEnd = sym('room_records');
       for (let n = 0; ex + n * 64 + 63 <= exEnd; n++) fig($('gx-extra'), C64.hex(n, 2), [sp(ex + n * 64)], 6, 0, 15, `Batman's third sprite, frame ${n}`);
       const ef = sym('enemy_frames'), first = sym('enemy_first_frame'), cols = sym('enemy_colours');
+      const spawn = sym('spawn_types'), hits = sym('enemy_hits_start'), wtypes = L.byName.has('wanderer_start_types') ? sym('wanderer_start_types') : sym('start_wanderer_types');
       const last = 0x95;
       for (let t = 1; t <= 9; t++) {
         const a = r[first + t - 1], b = t < 9 ? r[first + t] : last, big = t <= 4;
         const h = document.createElement('h3'); h.style.margin = '14px 0 6px';
         h.textContent = `Type ${t}: ${big ? (b - a) / 2 + ' poses of two sprites' : (b - a) + ' frames'}`;
+        const fl = [1, 2, 3].filter(f => [0, 1, 2, 3].some(k => r[spawn + 4 * f + k] === t));
+        const wf = [0, 1, 2, 3].filter(f => r[wtypes + f] === t);
+        const extra = part === 'fete' && t === 1 ? ['the wanderer that comes to floor 1 once the wires are cut'] : [];
+        const where = (fl.length ? ['comes in on floor' + (fl.length > 1 ? 's ' : ' ') + fl.join(', ').replace(/, (\d)$/, ' and $1')] : [])
+          .concat(wf.map(f => `wanders floor ${f}`)).concat(extra);
+        const p = document.createElement('p'); p.className = 'bm-note'; p.style.margin = '0 0 6px';
+        p.textContent = (where.length ? where.join('; ') : 'used by no floor and no wanderer in this adventure') + `; takes ${r[hits + t]} hit${r[hits + t] > 1 ? 's' : ''}.`;
         const pl = document.createElement('div'); pl.className = 'plate'; const sh = document.createElement('div'); sh.className = 'bm-sheet'; pl.appendChild(sh);
-        $('gx-enemies').append(h, pl);
+        $('gx-enemies').append(h, p, pl);
         for (let n = a; n < b; n += big ? 2 : 1)
           fig(sh, C64.hex(n, 2), big ? [sp(ef + n * 64), sp(ef + n * 64 + 64)] : [sp(ef + n * 64)], big ? [r[cols + t] & 15, r[cols + 0xFF] & 15] : r[cols + t] & 15, 0, 15, `Enemy type ${t}, frame ${n}`);
       }
