@@ -195,7 +195,28 @@ hazard shapes in the VIC bank are exchanged with the second set at
 Icon 0 shows the credits (`$107C`). The owned weapons also change the
 enemies' fire: the shield brings bombs, and the double laser and
 slow-down change the aiming (`enemy_fire_setup` `$9100`). All weapons
-are lost when the ship dies (`ship_death_weapons` `$397E`). *Live*: with
+are lost when the ship dies (`ship_death_weapons` `$397E`).
+
+Each weapon also wears off. `anim_frames_update` `$0901` (run by
+`icons_update` in play; skipped while `$1112` blanks the icon row between
+stages) counts, on every second frame, a fine counter per icon
+(`$0F30`-`$0F36`, from `$FF`) and a coarse one (`$0F37`-`$0F3D`, loaded
+from `$0F3E`: `$30`, `$20`, `$0E`, `$10`, `$18`, `$08`, `$10`); when both
+run out the level at `$0F00`-`$0F06` drops by one (`$0965`-`$0971`) and,
+if a level is left, the coarse counter is reloaded. *Traced in the kit's
+6502 simulator* (the game's bytes from `listing.json`, `icons_update` run
+once a frame with all seven owned, speed at 3 and fire rate at 2): slow-down
+lost after 4,096 frames, extra weapon 7,168, double laser and shield 8,192,
+orbiter 12,288; fire rate one level per 16,384 frames, speed one level per
+24,576. At 50 frames a second, 82 seconds to 8 minutes 12 seconds.
+
+Credits never outlive a shop. While the shop group is up, `$12FA` holds
+`$1288`; once it has gone, the first frame with credits and no payment
+under way (`$368D`-`$36B7`) copies the credits to `$12FB` and starts
+`shop_spend_step`, which takes them off one at a time and adds them to the
+score's tens digit, 100 points each as shown. *Traced in the kit's 6502
+simulator*: 5 credits after a shop with nothing bought fell to 0 and added 5
+to `$11D5`. *Live*: with
 all seven poked on, one press fired the laser, the three-way burst, both
 beams and the orbiter (`reference/weapons-poked.png`).
 
@@ -394,8 +415,6 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### index.html
 
 - Stage 1 in an emulator: the score panel at the top, the first formation, and the seven weapon icons with the credit count along the bottom.
-- Rebuilt with the site's C64 renderer from a frame recorded in VICE: memory as the frame began and every write to the video chip and the sprite pointers, with the raster line it happened on.
-- Compared with VICE's own picture of the same frame, 0 pixels differ.
 
 ### levels.html
 
@@ -408,6 +427,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - Checked against the game's code in the kit's 6502 simulator in 40 cases.
 - A port of `shop_try_buy` (`$2261`), checked against the game's code in the kit's 6502 simulator over all 280 combinations of icon, credits and shop state.
 - Icon 4 bought with 7 credits, and icon 5 touched with 2, were also tried live in VICE.
+- The weapons' lifetimes and the credits paid out after a shop: the game's code run in the kit's 6502 simulator (Weapons, above).
 
 ### controls.html
 
@@ -417,6 +437,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 
 - Every shape is drawn from the listing's bytes, and the animation lists from `$1300`-`$13FF` as the listing holds them.
 - The enemy shapes recorded from the video chip in the wave recordings (`reference/enemies.json`) were compared with the listing: all 90 are the same bytes except shapes 0, 1, 2 and 7, which the game rewrites in play; those four are drawn as recorded.
+- The play screen: rebuilt with the site's C64 renderer from a frame recorded in VICE: memory as the frame began and every write to the video chip and the sprite pointers, with the raster line it happened on.
+- Compared with VICE's own picture of the same frame, 0 pixels differ.
 
 ### music.html
 

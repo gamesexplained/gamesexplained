@@ -202,3 +202,11 @@ section became `controls.html`; `game.json` keeps both old addresses in
 lists at `$1300` and draws every other sprite shape as a still,
 including both hazard stores. The game is one cracked file with no
 loading picture, so the tab has none.
+
+## The Overview rebuilt from the sources themselves (22 December 2026)
+
+The October Overview rested on search summaries, because the network policy then refused every page. This session could read archive.org's scans, so the Overview was rebuilt to `kit/skills/core/70-minisite/overview.md`: the reviews in Commodore User 42, Zzap!64 24 and Computer and Video Games 66 and the Delta Patrol piece in Computer Gaming World 45 were read off the page images; Fasoulas's own account came from his 1987 Microhobby interview (issue 141, p. 4), Hubbard's from a 1998 e-mail interview, and his later career from Pelit. The Lemon64 user rating went, as a claim about the present.
+
+Checking the magazines' claims against the code turned up something the first run had missed. Commodore User and Zzap!64 both said the weapons wear off, and the pages said only that they are lost when the ship dies. The table at `$0EFF` (the weapon levels `$0F00`-`$0F06`, indexed 1-7) is counted down by `anim_frames_update`; run in the kit's 6502 simulator from the listing's bytes, every weapon dropped a level after 4,096 to 24,576 frames. Commodore User's claim that flying past the shop loses the credits was traced the same way: after every shop the credits are paid out as points (`$368D`-`$36B7`, `shop_spend_step`). Both are now in `facts.md`, `features.md` and a new Gameplay section, `#wear`. Whether the icon flashes before a weapon wears off, as Commodore User said, was not settled: a run of `icons_update` alone showed no change in the icon's frame before the drop.
+
+The Overview's two code sections moved out, as the rule asks: the rebuilt frame and its raster bands to Graphics `#screen`, and the Discoveries summary into the lead of the new "What was said" table; `game.json` redirects both old ids.

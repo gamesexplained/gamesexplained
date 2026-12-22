@@ -57,7 +57,15 @@
 <section id="screen">
   <p class="fig">05 · The screen</p>
   <h2 class="t">How the screen is put together</h2>
-  <p>The play area is text in the VIC-II's extended background colour mode, with an inverted set of 64 glyphs (<a href="gameplay.html#charset">An inverted character set</a>). Over it, eight sprites are reused several times a frame: for the top row of rocks, for the enemies, for the bottom row of rocks, for the icon row along the bottom and for the score panel. The <a href="index.html">Overview</a> rebuilds one frame from memory and marks each band.</p>
+  <p class="lede">The picture below is drawn by this page from the game's memory and the video chip's registers, recorded over one frame of stage 2.</p>
+  <div class="plate">
+    <canvas id="frameCv"></canvas>
+    <div class="row"><button id="bandsBtn">Show the raster bands</button><span class="lab" id="frameMsg"></span></div>
+    <ul class="bands" id="bandList" hidden></ul>
+    <p class="cap"><b>Rebuilt with the site's C64 renderer</b> from one frame of the game: memory as the frame began and every write to the video chip and the sprite pointers, with the raster line it happened on. The writes listed under the button are the frame's own.</p>
+  </div>
+  <p>The play area is text in the VIC-II's extended background colour mode, with an inverted set of 64 glyphs (<a href="gameplay.html#charset">An inverted character set</a>). The stars, the enemies' fire and all of the player's weapons are characters on the screen at <code>$4400</code>, in the character set at <code>$4800</code>.</p>
+  <p>The C64 has eight sprites, and this screen shows far more than eight things that move: two rows of rocks, the enemies, the score panel at the top and eight icons along the bottom. The game reuses the same eight sprites five times a frame. A chain of raster interrupts (<code>irq_handler</code>, with the next handler's address kept at <code>$1000</code>) wakes up at chosen lines down the screen and moves the sprites, with new shapes and colours, to the next strip before the beam gets there. The main program does almost nothing: <code>main_loop</code> waits for line 228 and runs the sound.</p>
 </section>
 
 </main>

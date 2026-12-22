@@ -50,3 +50,5 @@ A human curates the page section by section (`kit/START.md`, the
 - A Play tab: the demo at `$9F40` replays recorded input and would be the
   test for a port.
 - The trainer patch in `cheats.md`, tried live.
+
+- Does a weapon's icon flash before the weapon wears off, as Commodore User 42 said? Run the whole play frame, not `icons_update` alone, and watch the icon row (`gameplay.html#wear`).
