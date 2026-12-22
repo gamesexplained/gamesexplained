@@ -31,7 +31,7 @@ Sources:
 | An energy bar; death when it runs out | confirmed | `energy_tick` `$0C89`, energy `$0CC3` from `$30`; damage per hit in facts.md |
 | Free scrolling in every direction over a jungle map | live | `scroll_jungle` `$1C67`; map of 119 by 16 tiles at `$E770` |
 | The POW camp, Banks and the hut opened with the knife | traced | `hut_door_check` `$08D9`: weapon 0 on the hut-door character `$E0`, after the first flight, frees ten POWs (`$0846`). Banks on a cross was not found as a separate object; open |
-| A helicopter; once aboard its fuel runs down fast | confirmed | the fuel is the energy bar: `gunship_fire_timer` `$304E` adds a unit of damage every `$3064` frames |
+| A helicopter; once aboard its fuel runs down fast | confirmed | the fuel is the energy bar: `heli_fuel_tick` `$304E` adds a unit of damage every 19 frames on the first flight and every 201 on the second, when the gunship pursues (`heli_fuel_rate` `$3064` holds 18 and 200, counted down to 0 once a frame) |
 | Inside the helicopter only the rocket launcher fires | traced | `heli_fire_rocket` `$3140` fires only with weapon 5 |
 | An enemy gunship harasses the flight north | confirmed | `gunship_update` `$3066`; pursues on the second flight (`$3825`); five hits bring it down |
 | Three stages, points for each, the game starts again after the mission | traced | the mission ends on landing from map row `$300` northward with message 4, then `game_start` again (`heli_landing_check` `$356E`) |
