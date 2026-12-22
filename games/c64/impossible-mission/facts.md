@@ -485,6 +485,45 @@ Three checks, all verified:
 | Fire in the lift, hand to the bottom left key, fire | the phone menu |
 | Fire from the title state, stop on `say_line` | no voice line at the start of a game |
 
+## The Play port
+
+`reference/mission-port.js` holds every routine of the listing as a
+JavaScript function on the game's own memory map.
+`reference/mission-play.js` gives it a clock, the chips and the speech
+on the page. `test_play.js` holds both to the game's own code.
+
+- *Checked:* the port and the game's code, run on the kit's C64 model
+  from the same state and with the same input, agree on RAM, colour RAM,
+  the VIC-II's registers and every SID write at every pass (`wait_tick`,
+  `$7F6B`, and the waits inside the longer routines). 17 sessions,
+  25,180 passes, 50,446 frames, all 32 rooms, 33 deaths, 28 searches,
+  and both ends of a game. A further 27 sessions with other random
+  numbers, 59,520 passes, agreed too.
+- The lockstep hands the port two things that depend on the exact cycle:
+  the raster line that `random` reads (`$82F0`, four cycles after the
+  checkpoint) and the sprite collisions the interrupt finds.
+- The page has no cycles, so each routine moves its clock on by the
+  average the routine cost in those sessions (`COST`, written by
+  `test_play.js --cost`). *Checked:* over ten stretches of play, the longest
+  300 passes, the page keeps within 1 % of the C64's count in nine and
+  runs 7 % ahead in the other (98 passes against 92).
+- **A death on the tick a search begins can hang the game.**
+  `search_object` (`$97FB`) draws its box through `$10`/`$11`, then calls
+  the agent's update. A death there changes `$10`/`$11`, and the box's
+  colours go to `$C5xx` and, through the colour pointer, `$DCxx`, which is
+  CIA 1. A value that lands in its interrupt register can start an
+  interrupt that is never acknowledged. Seen on the kit's C64 model, not
+  yet in VICE. The page's port drops those writes.
+- **Holding up in an empty spot holds off a kill.** While the agent
+  stands (frame `$0E`) with up held, `room_loop` runs `search_check`
+  (`$726F`) in place of `agent_update`, so on ordinary floor nothing
+  calls `agent_death`. *Checked* in the port with `$43` set to 1, as the
+  interrupt's hit check sets it: at three places on ordinary floor he
+  lived for the 100 frames up was held, and died when it was released. On
+  the lifting platform by the door he died at once, because the platform
+  code calls `agent_death` itself.
+- The start-up speaks lines 2 and 3 after the map is made; the loader's `$DD03` = `$60` (`rts`) and its interrupt vector must be in place before `$3855` runs.
+
 ## Open questions
 
 - The meaning of the agent's frame `$0F` (tested against lifting
@@ -508,3 +547,8 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The port matches the game's own routine, run in a 6502 simulator, on all 36 pieces of the game in the snapshot this page was made from.
 - The pocket computer, captured in an emulator.
 - A security terminal, captured in an emulator.
+
+### play.html
+
+- `test_play.js` and `play-browser.js`, and "The Play port" above.
+- The 288 bytes of character ROM are those `$396B` and `$3980` copy.

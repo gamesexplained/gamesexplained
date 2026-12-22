@@ -63,3 +63,32 @@ filed the asks after the run:
 The one change to the kit that would have saved the most minutes: have
 `listing.py` find moved data itself. Searching for the moved graphics by
 hand, after coverage already read 100 %, was the costliest detour.
+
+## The Play tab (23 December 2026)
+
+### Where the kit cost time
+
+- The kit's C64 model does not execute code in a CIA's registers. The
+  game calls `jsr $DD03`, where it has stored `$60`, in its delay loop.
+  `test_play.js` hooks the address.
+- `lockstep.js` compares at checkpoints, so a raster line that the game
+  reads a few cycles after one, and sprite collisions, had to be handed
+  from the game to the port. `test_play.js` does both by itself.
+
+### Maintainer asks
+
+Not filed: the session had no GitHub login of its own.
+
+- `kit/c64`: let a program run from the CIA's data direction registers, as
+  this protection check does.
+- `kit/c64/lockstep.js`: offer the raster position at a named instruction
+  and the frame's collisions to the port, so each game need not hook them.
+
+### What took longest
+
+Making the scripted player reach everything: the code rooms trapped it,
+and its random numbers repeated until they were taken from better bits.
+
+## Skill text that changed what I did
+
+- `70-minisite`: "What the port finds in the listing": the count of comments the port corrected was kept from the start, and is none.
