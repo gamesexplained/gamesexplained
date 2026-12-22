@@ -228,3 +228,25 @@ full audit; one, then a second sample, is recommended.
   went on with LIVES 00 in the panel; with `$108E` = 0 it went to
   `game_over` instead.
 - Fire on port 1 starts the game; port 2 does not (`orientation.md`).
+
+## Sprites put together (checked by running the code, 22 December 2026)
+
+- The player's helicopter (`draw_player`): sprite 0 the rotor, hi-res and
+  expanded both ways, at (X - 8, Y - 9); sprites 1 and 2 the body and
+  tail, multicolour, at (X, Y) and (X, Y + 21); sprite 3 offset by the
+  throttle. The animation list (`$B885`) gives sprite 0's frame and sprite
+  1's frame each frame, the rotor alternating with the blank frame `$FE`.
+- The explosion: four frames and four colours a step (`$B8CC`, `$B8F0`),
+  a step every four frames, sprite 3 expanded.
+- The intro letters: 5-byte steps at `$98D8`, four sprites expanded, red,
+  at X `$2C`, `$6C`, `$AC`, `$EC`.
+- A new enemy whose type names colour 0 takes one of 2, 7, 8, 11
+  (`$9258`) by the low bits of `$263B`, the random number before the
+  latest (`random` copies it there).
+- No enemy slot ever has an edge limit of 0, so `move_enemies` never
+  changes the background colour.
+- Level 2: Bond's shots have height 5 (`$1C79`); oil-drum characters
+  `$B8`-`$BD` have height 3, walls 6 or 8, open ground 0. A shot that
+  stops on a drum steps it `$B8` → `$BA` → `$BC` → `$BE`, the last setting
+  off the explosion, sound 3 and 50 points.
+- Level 5: every tanker's speed is set to 1 (`$902C`) and never changed.
