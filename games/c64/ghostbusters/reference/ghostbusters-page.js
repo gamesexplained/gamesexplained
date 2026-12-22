@@ -709,8 +709,9 @@ const GBStreams = (function () {
   const CHARROM = 'GDxmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AH5gYHhgYGAAPGZgbmZmPABmZmZ+ZmZmADwYGBgYGDwAHgwMDAxsOABmbHhweGxmAGBgYGBgYH4AY3d/a2NjYwBmdn5+bmZmADxmZmZmZjwAfGZmfGBgYAA8ZmZmZjwOAHxmZnx4bGYAPGZgPAZmPAB+GBgYGBgYAGZmZmZmZjwAZmZmZmY8GABjY2Nrf3djAGZmPBg8ZmYAZmZmPBgYGAB+BgwYMGB+ADwwMDAwMDwADBIwfDBi/AA8DAwMDAw8AAAYPH4YGBgYABAwf38wEAAAAAAAAAAAABgYGBgAABgAZmZmAAAAAABmZv9m/2ZmABg+YDwGfBgAYmYMGDBmRgA8Zjw4Z2Y/AAYMGAAAAAAADBgwMDAYDAAwGAwMDBgwAABmPP88ZgAAABgYfhgYAAAAAAAAABgYMAAAAH4AAAAAAAAAAAAYGAAAAwYMGDBgADxmbnZmZjwAGBg4GBgYfgA8ZgYMMGB+ADxmBhwGZjwABg4eZn8GBgB+YHwGBmY8ADxmYHxmZjwAfmYMGBgYGAA8ZmY8ZmY8ADxmZj4GZjwAAAAYAAAYAAAAABgAABgYMA4YMGAwGA4AAAB+AH4AAABwGAwGDBhwADxmBgwYABgAAAAA//8AAAAIHD5/fxw+ABgYGBgYGBgYAAAA//8AAAAAAP//AAAAAAD//wAAAAAAAAAAAP//AAAwMDAwMDAwMAwMDAwMDAwMAAAA4PA4GBgYGBwPBwAAABgYOPDgAAAAwMDAwMDA///A4HA4HA4HAwMHDhw4cODA///AwMDAwMD//wMDAwMDAwA8fn5+fjwAAAAAAAD//wA2f39/PhwIAGBgYGBgYGBgAAAABw8cGBjD5348PH7nwwA8fmZmfjwAGBhmZhgYPAAGBgYGBgYGBggcPn8+HAgAGBgY//8YGBjAwDAwwMAwMBgYGBgYGBgYAAADPnY2NgD/fz8fDwcDAQAAAAAAAAAA8PDw8PDw8PAAAAAA//////8AAAAAAAAAAAAAAAAAAP/AwMDAwMDAwMzMMzPMzDMzAwMDAwMDAwMAAAAAzMwzM//+/Pjw4MCAAwMDAwMDAwMYGBgfHxgYGAAAAAAPDw8PGBgYHx8AAAAAAAD4+BgYGAAAAAAAAP//AAAAHx8YGBgYGBj//wAAAAAAAP//GBgYGBgY+PgYGBjAwMDAwMDAwODg4ODg4ODgBwcHBwcHBwf//wAAAAAAAP///wAAAAAAAAAAAAD///8DAwMDAwP//wAAAADw8PDwDw8PDwAAAAAYGBj4+AAAAPDw8PAAAAAA8PDw8A8PDw8=';
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const START = { m1: [0x44, 0xBE], m2: [0x74, 0xBE], f1: 0, f2: 1, trap: 0x58, slimer: [0x5C, 0x50] };
-  // Discoveries: both men facing left, side by side, their streams under 6 apart at the Slimer
-  const SIDE = { m1: [0x76, 0xBE], m2: [0x7A, 0xC6], f1: 1, f2: 1 };
+  // Discoveries: both men facing left, side by side, 6 apart (12 pixels): close enough that the
+  // Slimer is sent down (at 8, 10 and 11 apart it is not), far enough apart that both figures show
+  const SIDE = { m1: [0x76, 0xBE], m2: [0x7C, 0xC6], f1: 1, f2: 1 };
 
   function make(image, CPU, frame) {
     const M = image.slice(), IO = new Uint8Array(0x1000), CHAR = new Uint8Array(0x1000);
@@ -888,6 +889,14 @@ const GBStreams = (function () {
       ],
       onFrame: (f, tune) => { if (tune === 0) show(f); },
     });
+    // the sound effects on voice 3 (reference/gb-sfx.js, held to sfx_start and sfx_tick by test_sfx.js)
+    const fx = $('#sfx');
+    if (fx && typeof createSfxDriver === 'function') S.mount(fx, {
+      driver: createSfxDriver,
+      data: { base: 0x3D5C, mem: Array.from(G.ram.subarray(0x3D5C, 0x3EBA)), freqHi: G.ram[0xEA83], loops: G.ram[0xEA7F] },
+      tunes: ['0: the vacuum catches a Roamer', '1: never started', '2: the forklift moves', '3: the trap opens', '4: never started'],
+      rows: [{ k: 'Wait', f: v => v.wait == null ? null : String(v.wait) }, { k: 'Script at', f: v => v.step || null }],
+    });
   }
 
   // ---- 02 speech ----
@@ -1018,7 +1027,7 @@ const GBStreams = (function () {
     }
     function show() {
       const f = +t.value, st = stateAt(f);
-      if (st.gone) { kv.innerHTML = `<b>${f.toLocaleString('en')} frames</b> (${(f / 50.125).toFixed(0)} s): the Slimer has escaped; +300 PK energy, the building is free again`; draw(f); return; }
+      if (st.gone) { kv.innerHTML = `<b>${f.toLocaleString('en')} frames</b> (${(f / 50.125).toFixed(0)} s): the Slimer has escaped; +300 PK energy, the building is free again`; draw(f); picture(0); return; }
       let s = st.s; const stage = (s >> 2) & 3, timer = s >> 4;
       // what the map shows: haunted ($xF) keeps red; near the logo the stage colour if owned
       let col = (s & 3) === 3 ? 3 : 0, note = '';
@@ -1032,15 +1041,42 @@ const GBStreams = (function () {
       const slimer = ((s >> 2) & 3) === 3;
       const fee = slimer ? R[s >> 4] : 3;
       const names = ['0: nothing shows', '1: a Slimer on its way', '2: (the Marshmallow Man’s)', '3: a Slimer inside'];
+      const pays = `$${(((fee >> 4) * 10 + (fee & 15)) * 100).toLocaleString('en')}`;
       kv.innerHTML = `<b>${f.toLocaleString('en')} frames</b> (${(f / 50.125).toFixed(0)} s) · state <b>${hex(s, 2)}</b> · stage ${names[(s >> 2) & 3]}${(s & 3) === 3 ? ', red and flashing' : ''} · shown as ` +
-        `<span class="sw" style="background:${C64COL[colours[col]]}"></span>${['green', 'purple', 'white', 'red'][col]} · a catch now pays <b>$${(((fee >> 4) * 10 + (fee & 15)) * 100).toLocaleString('en')}</b>${slimer ? '' : ' (no Slimer: the men leave; a trap sprung elsewhere pays this)'}.${note}`;
-      draw(f);
+        `<span class="sw" style="background:${C64COL[colours[col]]}"></span>${['green', 'purple', 'white', 'red'][col]}` +
+        (slimer ? `<br>A bust now catches the Slimer and pays <b>${pays}</b>.${note}`
+                : `<br>A bust here finds no Slimer: the men give up and leave.<br>A Slimer trapped in a building already cleared pays the lowest fee, <b>${pays}</b>.`);
+      draw(f); picture(col);
+    }
+    // one block of the recorded map, building 5's colour cells set as frame_colour_buildings ($7106)
+    // writes them: from bldg_colour_addr ($3EBA/$3ECE) + $7C, five cells a row, four rows up
+    const pic = $('#bl-scr'), picCtx = pic && pic.getContext('2d');
+    const MAPF = FRAMES.map, mapColour = Uint8Array.from(atob(MAPF.colour), c => c.charCodeAt(0));
+    const B = 5, base = G ? ((G.ram[0x3EBA + B] | (G.ram[0x3ECE + B] | 0xD8) << 8) - 0xD800) : 173;
+    const cells = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) cells.push(base + 0x7C - 40 * r - c);
+    const STATE_COL = G ? Array.from(G.ram.subarray(0x3EE2, 0x3EE6)) : [0x0D, 0x0C, 0x09, 0x0A];
+    const rgb = C64.PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+    function picture(col) {
+      if (!picCtx) return;
+      const colourMem = mapColour.slice();
+      for (const a of cells) colourMem[a] = STATE_COL[col];
+      const r = C64.renderFrame({ ...MAPF, colourMem, keep: {} });
+      const row0 = Math.floor(Math.min(...cells) / 40) - 2, col0 = (Math.min(...cells) % 40) - 3, rows = 8, cols = 11, S = 3;
+      const img = picCtx.createImageData(cols * 8 * S, rows * 8 * S);
+      for (let y = 0; y < rows * 8 * S; y++) for (let x = 0; x < cols * 8 * S; x++) {
+        const px = r.px[(35 + row0 * 8 + (y / S | 0)) * r.w + 32 + col0 * 8 + (x / S | 0)], c = rgb[px], o = (y * cols * 8 * S + x) * 4;
+        img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      }
+      pic.width = cols * 8 * S; pic.height = rows * 8 * S;
+      picCtx.putImageData(img, 0, 0);
+      picCtx.strokeStyle = '#fff'; picCtx.setLineDash([6, 4]); picCtx.lineWidth = 2;
+      picCtx.strokeRect(3 * 8 * S - 2, 2 * 8 * S - 2, 5 * 8 * S + 4, 4 * 8 * S + 4); picCtx.setLineDash([]);
     }
     function draw(f) {
       const W = cv.width, H = cv.height, max = +t.max;
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
       const seg = [[0, 3839, '#56ac4d', 'stage 0'], [3839, 7679, '#8e3c97', 'stage 1'], [7679, 11519, '#7b7b7b', 'stage 3 (hidden)'], [11519, 15359, '#813338', 'red'], [15359, max, '#e0ded8', 'escaped']];
-      for (const [a, b, c, l] of seg) { ctx.fillStyle = c; ctx.fillRect(a / max * W, 18, (b - a) / max * W - 2, 26); ctx.fillStyle = '#2f3136'; ctx.font = '13px IBM Plex Mono, monospace'; ctx.fillText(l, a / max * W + 4, 62); }
+      for (const [a, b, c, l] of seg) { ctx.fillStyle = c; ctx.fillRect(a / max * W, 18, (b - a) / max * W - 2, 26); ctx.fillStyle = '#2f3136'; ctx.font = '13px IBM Plex Mono, monospace'; ctx.fillText(l, Math.min(a / max * W + 4, W - ctx.measureText(l).width - 2), 62); }
       ctx.fillStyle = '#d04a3a'; ctx.fillRect(f / max * W - 1, 8, 3, 44);
     }
     $('#bl-own').addEventListener('click', e => {
@@ -1207,6 +1243,21 @@ const GBStreams = (function () {
     }
     animate();
   }
+  // ---- Map: the Keymaster (shape 7) and the Gatekeeper (shape 6), as the map draws them ----
+  function keyGate(G) {
+    const cv = $('#kg'), ctx = cv.getContext('2d'), bank = spriteBank(G), colour = SHAPE_COLOUR(G), S = 4;
+    ctx.fillStyle = C64COL[12]; ctx.fillRect(0, 0, cv.width, cv.height);
+    [7, 6].forEach((k, i) => drawShape(ctx, bank, k, { s: S, mc: false, col: colour(k), m1: 0, m2: 0, x: 12 + i * (24 * S + 24), y: 8 }));
+  }
+  // ---- Gameplay: each shop item's sprite in its row, as item4 draws them ----
+  function shopItems(G) {
+    const bank = spriteBank(G), colour = SHAPE_COLOUR(G), S = 3;
+    for (const cv of document.querySelectorAll('canvas.item-spr')) {
+      const ctx = cv.getContext('2d'), k = +cv.dataset.shape;
+      ctx.fillStyle = C64COL[8]; ctx.fillRect(0, 0, cv.width, cv.height);
+      drawShape(ctx, bank, k, { s: S, mc: true, col: colour(k), m1: 1, m2: 0, x: 2, y: 3 });
+    }
+  }
   // ---- Discoveries: item 4 beside the trap, the other $600 item ----
   function item4(G) {
     const cv = $('#item4'), ctx = cv.getContext('2d'), bank = spriteBank(G), colour = SHAPE_COLOUR(G), S = 4;
@@ -1218,7 +1269,7 @@ const GBStreams = (function () {
   const parts = G => [screens, has('lyr') && (() => singalong(G)), has('ph') && (() => speech(G)),
     has('ac-name') && account, has('bl-t') && (() => building(G)), has('st') && (() => streams(G, 'st')),
     has('sd') && (() => streams(G, 'sd', GBStreams.SIDE)),
-    has('gal') && (() => gallery(G)), has('item4') && (() => item4(G))].filter(Boolean);
+    has('gal') && (() => gallery(G)), has('item4') && (() => item4(G)), document.querySelector('canvas.item-spr') && (() => shopItems(G)), has('kg') && (() => keyGate(G))].filter(Boolean);
   function run(G) {
     for (const f of parts(G)) { try { f(); } catch (e) { console.error(e); } }
   }
@@ -1229,7 +1280,7 @@ const GBStreams = (function () {
     if ($('#sid')) $('#sid').textContent = 'The player needs the site’s shared scripts: open this page from the built site.';
     return;
   }
-  const needsMemory = has('lyr') || has('ph') || has('bl-t') || has('st') || has('sd') || has('gal') || has('item4') || $$('canvas[id^="scr-"]').length;
+  const needsMemory = has('lyr') || has('ph') || has('bl-t') || has('st') || has('sd') || has('gal') || has('item4') || has('kg') || !!document.querySelector('canvas.item-spr') || $$('canvas[id^="scr-"]').length;
   if (!needsMemory) { plain(); return; }
   C64.load('listing.json').then(run).catch(e => { console.error(e); plain(); });
 })();

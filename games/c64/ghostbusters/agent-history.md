@@ -139,3 +139,7 @@ in 50 pixels or fewer, many in none. Every pass draws a different
 picture from the one before, though, so the check now counts the
 pictures the page shows in a second, with `pictures()` in
 `kit/scripts/play_browser.js`, and `test_streams.js` holds both facts.
+
+## Reader review, 21 December 2026
+
+A reader that wrote none of the pages (kit step 75-review, Opus 5.5) reported 12 points. Fixed: the laser confinement system keeps the traps empty instead of emptying one (facts.md, "The busting"); Zuul's opening sentence; the account section now says every game that reaches Zuul gets a number (an equal balance passes the `CMP`); the Overview caption's subject. The map widget, an effects player, the streams start position, the Play timing rows and the guides rows are in TODO.md.
