@@ -105,3 +105,22 @@ gained a picture of the whole fighter that Play animates, moved each
 tick by the step's X and Y as `$3837` moves it, both in units of two
 pixels; every animation was played in Chromium to check it stays inside
 the picture.
+
+## The Overview rebuilt from the sources themselves (22 December 2026)
+
+The October run could read only search summaries, so the Overview's
+credits and part of its reception rested on them. This pass, under
+`kit/skills/core/70-minisite/overview.md`, read the pages themselves:
+every score, price and quotation was read off the scanned page and each
+link now opens that page; *Commodore User* 22 and *Computer and Video
+Games* 46, both new, were found with `scan_find.py`. Barnett's own
+account came from the tsumea interview and *Edge*'s retrospective
+(reprinted from EUG 67), which the October run did not have. A new
+section sets six claims beside the code: the 600 sprite images, scoring
+by quality of the blow, pixel-perfect collision, the leg sweep, the bull
+and the digitised shouts. Each section ends with its sources, and the
+prose links into the other tabs. The *GamesMaster* 1996 placing and the
+September and October 1985 chart dates, which only Wikipedia gave, were
+left out; the early copies without the bull stay, said to rest on
+Wikipedia, because the Discoveries tab points to the Overview for them.
+`kit-feedback.md` was left as it was.
