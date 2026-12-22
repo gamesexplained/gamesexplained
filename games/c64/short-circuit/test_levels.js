@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Holds the Maps / levels page to the game. The page draws part one's strip from stripChar (the tile map at
 // $4000, $4100, $4200 and the tiles at $5000) and part two's event table; this test
-//   1. finds the first frame's screen (SC_FRAME1's memory from index.html, the 12 rows of 40 characters at
+//   1. finds the first frame's screen (SC_FRAME1's memory from how-it-works.html, the 12 rows of 40 characters at
 //      $C050) inside the strip, character for character: the strip's left edge is at some character offset;
 //   2. counts the event table's columns as the page's text says (the quiet columns and 15 starters);
 //   3. checks the page's object badges: 21 objects, each at the column the listing's table holds.
@@ -16,7 +16,7 @@ const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
 const g = game(__dirname);
 const page = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, 'levels.html');
 const { stripChar } = g.run(page, 'mapchars', 'stripChar');
-const { SC_FRAME1, SC_FRAME2 } = g.run(path.join(__dirname, 'index.html'), 'frames', 'SC_FRAME1', 'SC_FRAME2');
+const { SC_FRAME1, SC_FRAME2 } = g.run(path.join(__dirname, 'how-it-works.html'), 'frames', 'SC_FRAME1', 'SC_FRAME2');
 const { p2Char, P2_SET, P2_COLOURS } = g.run(page, 'map2chars', 'p2Char', 'P2_SET', 'P2_COLOURS');
 const ram = g.listing().ram, html = fs.readFileSync(page, 'utf8');
 let bad = 0;
