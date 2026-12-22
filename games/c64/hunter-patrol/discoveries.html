@@ -8,7 +8,7 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">A second tune the game never plays, a stick that dives when pushed up, a target that always darkens in the middle, and what the cracker added.</p>
+  <p class="sub">A second tune the game never plays, a stick that dives when pushed up, a target that always darkens in the middle, 28 blank shapes, and what the cracker added.</p>
 </header>
 <main class="wrap">
 <section id="flak-runs">
@@ -46,6 +46,7 @@
   <h2 class="t">Bug: a hit on any part of the target darkens the middle</h2>
   <p>A target is three sprites, and a hit should flash the part that was hit. <a href="source.html#2c00"><code>place_target</code></a> writes black into the colour of sprite 5, the middle part (<a href="source.html#ground_spr5_colour" title="$80BC"><code>ground_spr5_colour</code></a>), whichever part took the hit, and every sixteenth pass puts each part's colour back. Shooting the left or right end of a target therefore flashes the middle.</p>
   <p>The colour it puts back comes from byte 14 of each part's record, and <a href="source.html#2b00"><code>start_run</code></a> sets that byte to 1, white, for every level. Just before it, the code reads a byte from <code>$8000</code> plus the level (<a href="source.html#2bcf"><code>$2BCF</code></a>) and then throws it away by loading 1 over it, so every target is white.</p>
+  <div class="plate"><div style="overflow-x:auto"><canvas id="hp-hit" style="display:block;max-width:100%;height:auto;image-rendering:pixelated;border-radius:4px"></canvas></div><p class="cap">The first level's target at its nearest size, drawn from its bytes at <a href="source.html#3000"><code>$3000</code></a>: as it flies in, and after a shot strikes its left end, until the colours are put back. The left end, which took the hit, stays white; the middle part turns black.</p></div>
 </section>
 <section id="silent">
   <p class="fig">08 · Quirk</p>
@@ -62,6 +63,18 @@
   <h2 class="t">Secret: the cracker's trainer skips a level with the C= key</h2>
   <p>The menu after the loading picture offers trainers. Saying yes patches the game's call to the joystick routine so that it goes to the cracker's <a href="source.html#0d03"><code>$0D03</code></a> instead. Every eighth pass that routine looks at the keyboard row the KERNAL leaves selected, and when the C= key is down it sets the target hits to 64 and jumps to the end of the strafing runs (<a href="source.html#2aa7"><code>$2AA7</code></a>). The game then shows "WELL DONE - TARGET DESTROYED", gives the extra life, and moves to the next level.</p>
 </section>
+<section id="unused-shapes">
+  <p class="fig">12 · Unused</p>
+  <h2 class="t">Unused: 28 shapes that are solid blocks</h2>
+  <p>Two runs of the sprite shapes, <code>$B2</code> to <code>$BF</code> just after the shot's ten sizes and <code>$D2</code> to <code>$DF</code> just after the ground explosions, hold nothing but filled blocks. No routine stores a picture number in either run. The closest any comes is the ground explosion: a hit object shows <code>$C0</code> plus twice its size, so an object hit at its nearest size, <code>$66</code>, would show <code>$D2</code>. In a live test 1,500 frames of hit objects showed only <code>$C6</code> to <code>$D1</code>, so whether play can reach it is open.</p>
+  <div class="plate"><div style="overflow-x:auto"><canvas id="hp-unused-shapes" style="display:block;max-width:100%;height:auto;image-rendering:pixelated;border-radius:4px"></canvas></div><p class="cap">The 28 shapes, drawn from the listing's bytes at <a href="source.html#6c80"><code>$6C80</code></a> and <a href="source.html#7480"><code>$7480</code></a> in white on black, each labelled with its picture number.</p></div>
+</section>
+<section id="documents">
+  <p class="fig">13 · Differs</p>
+  <h2 class="t">Differs: later levels are no faster</h2>
+  <p>The documents on the disk end their story with "this time the game gets faster and the flak meaner". The code uses the level for five things besides moving on to the next, and speed is none of them. The level picks the hits each kind of defence needs (<a href="source.html#0f60"><code>set_hits_needed</code></a>: 5, 10, 20, 20), the width of the distance bar (<a href="source.html#0f40"><code>bar_fill_bits</code></a>), the target's set of shapes (<a href="source.html#2b00"><code>start_run</code></a>), the target colour that is thrown away (<a href="#target-colour">above</a>), and the number shown on the status line and the title screen. The flak starts, rises, and bursts the same way on every level (<a href="source.html#2680"><code>spawn_flak</code></a>, <a href="source.html#2700"><code>move_flak</code></a>).</p>
+  <p>Later levels do last longer, because the kinds need more hits. The <a href="gameplay.html#target">strafing runs</a> are left out of the story on the documents' last page, and the game gives one run more than the planes in reserve.</p>
+</section>
 <section id="cracker">
   <p class="fig">11 · Secret</p>
   <h2 class="t">Secret: the disk opens with the cracker's notes, not the game</h2>
@@ -71,3 +84,34 @@
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(M => {
+    const ram = M.ram, P = C64.PAL, g = r => ram[0x8090 + r - 0xD000] & 15, S = 2;
+    const shape = (base, p) => ram.subarray(base + p * 64, base + p * 64 + 63);
+    // the target, untouched and with sprite 5 (the middle part) black, as place_target ($2C00) leaves it
+    { const cv = document.getElementById('hp-hit'), W = 3 * 24 * S + 24, ctx = C64.canvas(cv, 2 * W + 8, 21 * S + 40);
+      cv.style.width = Math.min(2 * W + 8, 900) + 'px';
+      ctx.fillStyle = P[g(0xD021)]; ctx.fillRect(0, 0, cv.width, cv.height);
+      ['Flying in', 'Hit on the left end'].forEach((t, i) => {
+        ctx.fillStyle = P[0]; ctx.font = '11px "IBM Plex Mono", monospace'; ctx.fillText(t, 8 + i * W, 12);
+        for (let n = 0; n < 3; n++) C64.drawSpriteMC(ctx, shape(0x3000, 27 + n), 8 + i * W + n * 24 * S, 18, S, P[i && n === 1 ? 0 : 1], P[g(0xD025)], P[g(0xD026)]);
+        if (i) ctx.fillText('▲ hit here', 8 + W, 21 * S + 34);
+      });
+    }
+    // the shapes no routine shows
+    { const cv = document.getElementById('hp-unused-shapes'), CW = 24 * S + 10, CH = 21 * S + 18, ctx = C64.canvas(cv, 14 * CW + 4, 2 * CH + 4);
+      cv.style.width = Math.min(14 * CW + 4, 900) + 'px';
+      ctx.fillStyle = P[0]; ctx.fillRect(0, 0, cv.width, cv.height);
+      [0xB2, 0xD2].forEach((first, row) => { for (let k = 0; k < 14; k++) {
+        const x = 2 + k * CW, y = 2 + row * CH;
+        ctx.fillStyle = P[1]; ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillText(C64.hex(first + k, 2), x, y + 10);
+        C64.drawSprite(ctx, shape(0x4000, first + k), x, y + 14, S, P[1]);
+      } });
+    }
+  });
+})();
+</script>
