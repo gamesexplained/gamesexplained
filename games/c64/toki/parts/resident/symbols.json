@@ -68,7 +68,7 @@
   {
    "start": 2976,
    "end": 3041,
-   "type": "Undefined"
+   "type": "Code"
   },
   {
    "start": 3042,
@@ -282,6 +282,11 @@
   },
   {
    "start": 42937,
+   "end": 43111,
+   "type": "Code"
+  },
+  {
+   "start": 43112,
    "end": 43149,
    "type": "Undefined"
   },
@@ -2473,9 +2478,9 @@
   },
   {
    "address": 2253,
-   "name": "a_08CD",
+   "name": "weapon_timer",
    "type": "AbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 2254,
@@ -2980,6 +2985,18 @@
    "name": "b_0B9D",
    "type": "Branch",
    "kind": "auto"
+  },
+  {
+   "address": 2976,
+   "name": "script_cmd_wait",
+   "type": "Subroutine",
+   "kind": "user"
+  },
+  {
+   "address": 3006,
+   "name": "item_timed_effect",
+   "type": "Subroutine",
+   "kind": "user"
   },
   {
    "address": 3042,
@@ -9852,6 +9869,36 @@
    "kind": "auto"
   },
   {
+   "address": 42937,
+   "name": "item_collect",
+   "type": "Subroutine",
+   "kind": "user"
+  },
+  {
+   "address": 42995,
+   "name": "item_open_gate",
+   "type": "Subroutine",
+   "kind": "user"
+  },
+  {
+   "address": 43050,
+   "name": "item_handler_8",
+   "type": "Subroutine",
+   "kind": "user"
+  },
+  {
+   "address": 43068,
+   "name": "item_pick_weapon",
+   "type": "Subroutine",
+   "kind": "user"
+  },
+  {
+   "address": 43098,
+   "name": "item_extra_life",
+   "type": "Subroutine",
+   "kind": "user"
+  },
+  {
    "address": 43112,
    "name": "obj_flags_handler_lo",
    "type": "Field",
@@ -12575,7 +12622,7 @@
   {
    "address": 2208,
    "type": "line",
-   "text": "Count of items collected towards an extra life. Cleared by new_game_defaults. The item handler at $A7B9 (obj_flags handler 0, not traced) adds one with each item, alongside the digit tiles $089E/$089F; at 20 it adds a life to lives_tile ($089D) and resets the count to 0 and both digits to $C1."
+   "text": "Count of items collected towards an extra life. Cleared by new_game_defaults. item_collect ($A7B9, obj_flags handler 0) adds one with each item, alongside the digit tiles $089E/$089F; at 20 it adds a life to lives_tile ($089D) and resets the count to 0 and both digits to $C1."
   },
   {
    "address": 2209,
@@ -12630,7 +12677,7 @@
   {
    "address": 2225,
    "type": "line",
-   "text": "Non-zero while a timed player effect runs (see player_effect_tick). The item handler at $0BBE (obj_flags handler 2, not traced) sets it to $FF and its timer $08CE to $E0; player_effect_tick clears it when $08CE runs out, and init_round_state clears it."
+   "text": "Non-zero while a timed player effect runs (see player_effect_tick). item_timed_effect ($0BBE, obj_flags handler 2) sets it to $FF and its timer $08CE to $E0; player_effect_tick clears it when $08CE runs out, and init_round_state clears it. While it is set, touching an enemy branches at $A5A7 to $A616, the path that runs the enemy's hit reaction (object_run_type_handler), instead of $A731."
   },
   {
    "address": 2226,
@@ -12760,7 +12807,7 @@
   {
    "address": 2251,
    "type": "line",
-   "text": "While non-zero, track_stage_section shows the health of object $08CC in the gauge instead of running update_view_scroll. The low six bits are counted down by slot_blink_timer (on two calls in three, as $0290 cycles), which the main loop calls only while they are non-zero; the top two bits are kept. Its $80 store, for a borrow from 0, is therefore not reached. round_start clears it. Nothing in the listing sets it to a non-zero start value."
+   "text": "While non-zero, track_stage_section shows the health of object $08CC in the gauge instead of running update_view_scroll. The low six bits are counted down by slot_blink_timer (on two calls in three, as $0290 cycles), which the main loop calls only while they are non-zero; the top two bits are kept. Its $80 store, for a borrow from 0, is therefore not reached. round_start clears it. Only stage 2 sets it to a non-zero start: its boss sequence, stage2_timed_step_sequence, stores $9F at $BEA9 (Stage 2 part); the code of the other four stages never writes it."
   },
   {
    "address": 2252,
@@ -12770,12 +12817,12 @@
   {
    "address": 2253,
    "type": "line",
-   "text": "Countdown of the weapon power-up: update_char_block_slots decrements it on every second frame while the weapon level $08E0 is non-zero, and ends the power-up at 0 (level cleared, default weapon record restored)."
+   "text": "Countdown of a picked-up weapon: item_pick_weapon starts it at 0, and update_char_block_slots decrements it on every second pass while weapon_level ($08E0) is non-zero, so it wraps to $FF first and runs for 256 counts. At 0 the weapon ends (level cleared, weapon_ptr back to the default record)."
   },
   {
    "address": 2254,
    "type": "line",
-   "text": "Ticks left in the player effect: player_effect_tick decrements it on every second frame and ends the effect when it reaches zero. Item handler 2 at $0BBE (see obj_flags_handler_lo) starts it at $E0 when it sets player_effect."
+   "text": "Ticks left in the player effect: player_effect_tick decrements it on every second frame and ends the effect when it reaches zero. item_timed_effect ($0BBE) starts it at $E0 when it sets player_effect."
   },
   {
    "address": 2255,
@@ -12840,7 +12887,7 @@
   {
    "address": 2272,
    "type": "line",
-   "text": "Level of the weapon power-up: 0 for the default. Below 3 a fire makes one shot (level 1 takes 2 hit points off an object instead of 1); 3 or more makes two shots and plays sound $20. update_char_block_slots clears it when $08CD runs out. Nothing in the listing raises it."
+   "text": "Number of the weapon Toki holds, 0 to 4; 0 is the default spit. item_pick_weapon ($A83C) sets it from the item's obj_motion_alt. player_fire reads it: below 3 a fire makes one shot and queues sound $1C, except weapon 2, which queues none; 3 or more makes two shots and plays sound $20 (j_B088). Weapon 1 takes 2 hit points off an object instead of 1. update_char_block_slots clears it when weapon_timer ($08CD) runs out."
   },
   {
    "address": 2273,
@@ -13168,6 +13215,16 @@
    "text": "Queue sound effect number A: unless $DF is non-zero, and while fewer than three effects are waiting, store it at $91 + $90 and add one to $90. Y is preserved (via $8F). sound_frame plays the queue."
   },
   {
+   "address": 2976,
+   "type": "line",
+   "text": "Script command 5, a wait: Y points at the command byte. The byte after it is a number of steps; the first time round it is loaded into obj_script_repeat ($37F0,x) with bit 7 set to mark it loaded, and each step takes one off and returns with Y back on the command, so the object stays on this command. When the count runs out it clears obj_script_repeat and moves Y past the operand. Its address is entry 5 of script_cmd_lo/hi; nothing calls it directly."
+  },
+  {
+   "address": 3006,
+   "type": "line",
+   "text": "obj_flags handler 2, the item that gives Toki a timed effect: queues sound $08 (queue_sound), sets player_effect ($08B1) and player_effect_flash ($08B2) to $FF and player_effect_timer ($08CE) to $E0, so player_effect_tick ends it after 224 ticks, one every second pass of the main loop. Unless $08E7 is non-zero it then clears $C780-$C79F, characters $F0-$F3 of the character set at $C000. Ends at j_A43A like the other handlers."
+  },
+  {
    "address": 3042,
    "type": "line",
    "text": "Once a frame, from irq_panel: unless $DF is set, play each sound effect queued in $91 onward ($90 counts them) through $6633, then run the sound driver at $6787."
@@ -13460,12 +13517,12 @@
   {
    "address": 16384,
    "type": "line",
-   "text": "Entry reached by jump from round_start ($8078) after store_score_digits when the lives have run out; round_start's comment calls the target the title. Sets the CPU port to $37 (cartridge ROM visible at $8000) and jumps to $8C68. The code at $4007 (also with the port restored to $35) counts $089C down: if it stays non-negative it jumps to $802B inside game_start, otherwise to game_start at $8000. Whether $8C68 returns to $4007 is not traced here."
+   "text": "Entry reached by jump from round_start ($8078) after store_score_digits when the lives have run out; round_start's comment calls the target the title. Sets the CPU port to $37 (cartridge ROM visible at $8000) and jumps to $8C68, bank 0's GAME OVER screen: it clears the sprite blocks, draws GAME OVER ($8B33) and, while continues remain in $089C, CONTINUE into sprites with the text routine at $8C07. The code at $4007 (also with the port restored to $35) counts $089C down: if it stays non-negative it jumps to $802B inside game_start, otherwise to game_start at $8000. Whether $8C68 returns to $4007 is not traced here."
   },
   {
    "address": 16406,
    "type": "line",
-   "text": "Start of the between-stage screen. Clears the page at $FE00, runs the routine at $8C07 with $01 set to $37 (ROM visible; probably unpacks data from $8B27 into $FE00, inferred), then looks at $0294: negative goes to the loop at $4095, positive skips to $407C. When it is zero: if the stage number $08E7 is 5 or more, it switches off the CIA2 timer A interrupt and the screen ($D011), calls $BD5D and restarts the game at game_start. Otherwise it sets $D018 to $31, calls $8E9A and polls read_joystick_ports while bit 4 reads 0, that is until fire is released (at once if it is not held), blanks the screen, bumps $0294, then increments $089D and continues into stage_begin. The $0294 branch and $089D meaning are not established here."
+   "text": "Start of the between-stage screen. Clears the page at $FE00, runs bank 0's text routine at $8C07 with $01 set to $37, which draws STAGE CLEAR ($8B27) into the sprite shapes at $FE00, then looks at $0294: negative goes to the loop at $4095, positive skips to $407C. When it is zero: if the stage number $08E7 is 5 or more, it switches off the CIA2 timer A interrupt and the screen ($D011), calls $BD5D and restarts the game at game_start. Otherwise it sets $D018 to $31, calls bank 0's stage card at $8E9A and polls read_joystick_ports while bit 4 reads 0, that is until fire is released (at once if it is not held), blanks the screen, bumps $0294, then increments $089D and continues into stage_begin. The $0294 branch and $089D meaning are not established here."
   },
   {
    "address": 16514,
@@ -15655,7 +15712,7 @@
   {
    "address": 35847,
    "type": "line",
-   "text": "Address inside the instruction at $8C05 (sta $0902 in player_land): the label sits on an operand byte. Its one reference is jsr $8C07 at $4033 in stage_intro_start, made with $01 = $37, so it runs the cartridge's code at $8C07 (in whichever bank $DE00 last selected), not these RAM bytes. What that cartridge routine does is not read here."
+   "text": "Address inside the instruction at $8C05 (sta $0902 in player_land): the label sits on an operand byte. Its one reference is jsr $8C07 at $4033 in stage_intro_start, made with $01 = $37 and bank 0 selected (every copy routine leaves $DE00 at $80), so it runs bank 0's routine at $8C07, not these RAM bytes. That routine draws the text at ($E3/$E4) into sprite shapes from ($E1/$E2): letter codes 0-25 are A to Z, $27 is a space, and a byte with bit 7 set ends the text; each letter is 8 bytes of the font at $954A in bank 0, three letters to a sprite row (read from the cartridge data in the play snapshot)."
   },
   {
    "address": 35851,
@@ -15780,7 +15837,7 @@
   {
    "address": 36506,
    "type": "line",
-   "text": "Address inside the instruction at $8E98 (jmp $8F73 in player_mode2_step): the label sits on an operand byte. Its one reference is jsr $8E9A at $4066 in j_403A, made with $01 = $37, so it runs the cartridge's code at $8E9A (in whichever bank $DE00 last selected), not these RAM bytes. What that cartridge routine does is not read here."
+   "text": "Address inside the instruction at $8E98 (jmp $8F73 in player_mode2_step): the label sits on an operand byte. Its one reference is jsr $8E9A at $4066 in j_403A, made with $01 = $37 and bank 0 selected, so it runs bank 0's routine at $8E9A, not these RAM bytes: the stage card. It blanks the screen ($D011 = 0), clears $E000-$E3FF, copies bank 0's font from $954A to $C000, places the sprites from the positions at $0420/$0427 in colours from bank 0's $8BAC, and picks the mark at $0426 ($EA or $E2) by music_mode ($DF) (read from the cartridge data in the play snapshot)."
   },
   {
    "address": 36507,
@@ -16158,9 +16215,34 @@
    "text": "Per frame: draw the objects and test them against the player. Box 1 ($4C-$53: left, right, top, bottom): player_x + $031A, that + $031B, player_y + $031C, that + $031D. Box 2 ($54-$5B): player_third_x + $031E and + $031F, player_third_y + $0320 and + $0321. For obj_first to obj_end, then temp_first to temp_end ($F0 = $FF): unless obj_state bit 7 or obj_kind bit 6 is set, each on-screen part of the current frame ($3B1A/$3B77, count in byte 4) adds a sprite entry at $0808-$0880 (at most $16 in all), filed in sprite_y_buckets at Y/2 or the next free place; $7F goes after the highest. If $A54A's check passes, player_hit is 0 and obj_phase is not negative, phase 0-1 objects meet box 2 first (a miss tries box 1 unless the object is wholly above box 2), others box 1; contact goes by phase and group to $A7A1, $A5B2, $A616, $A741 or $A74E. Objects with obj_state bit 7 clear and obj_kind bit 5 set then meet the six shots: a hit clears the shot and kills a pool object or takes hit points ($A6F0)."
   },
   {
+   "address": 42937,
+   "type": "line",
+   "text": "obj_flags handler 0, collecting an item: gives the item's score award (obj_health,x through add_score_points), queues sound $0C (queue_sound), and counts the item in a_08A0 and in the two digit tiles a_089E/a_089F beside the lives ($089F runs $C1 to $CA and then carries into $089E). At 20 items it adds a life to lives_tile ($089D) and sets the count and both digits back to 0. Ends at j_A43A."
+  },
+  {
+   "address": 42995,
+   "type": "line",
+   "text": "obj_flags handler 7, opening the gate: sets object 12's obj_motion ($32DA) to 7, clears the two map blocks in columns $28 and $29 of map row $13 (found through map_row_lo_ptr and map_row_hi_ptr), sets bits 3 and 4 of object 12's obj_state ($359E), and writes $40 $01 $F0 $01 into $1D08-$1D0B, in the first stage's movement scripts. Ends at j_A43A."
+  },
+  {
+   "address": 43050,
+   "type": "line",
+   "text": "obj_flags handler 8: sets object 47's obj_motion ($32FD) to $18 and writes $60 $01 into $1AD0-$1AD1, which in the first stage lie in anim_hi_table. Ends at j_A43A."
+  },
+  {
+   "address": 43068,
+   "type": "line",
+   "text": "obj_flags handler 1, picking up a weapon: queues sound $08 (queue_sound), takes the weapon's number 0-4 from the item's obj_motion_alt ($3322,x) into weapon_level ($08E0), points weapon_ptr ($28/$29) at that weapon's record through weapon_record_lo/hi ($B8F8/$B8FD), and stores 0 in weapon_timer ($08CD). update_char_block_slots counts that down on every second pass, so the first count wraps it to $FF and the weapon lasts 256 counts (512 passes). Ends at j_A43A."
+  },
+  {
+   "address": 43098,
+   "type": "line",
+   "text": "obj_flags handler 3, the item that adds a life on its own: queues sound $08 (queue_sound), adds one to lives_tile ($089D) and redraws the lives with draw_status_lives. Ends at j_A43A."
+  },
+  {
    "address": 43112,
    "type": "line",
-   "text": "Low bytes of nine handler addresses, indexed by the low four bits of obj_flags ($364C) at $A7A1: 0 $A7B9 collect item (sound $0C, counts up $089F), 1 $A83C pick up a weapon, 2 $0BBE, 3 $A85A, 4 to 6 none ($0000), 7 $A7F3 open the gate (see script_word_a), 8 $A82A. $A7A1 first stores $A0 in obj_state and jumps through the pair (high bytes in obj_flags_handler_hi)."
+   "text": "Low bytes of nine handler addresses, indexed by the low four bits of obj_flags ($364C) at $A7A1: 0 item_collect ($A7B9), 1 item_pick_weapon ($A83C), 2 item_timed_effect ($0BBE), 3 item_extra_life ($A85A), 4 to 6 none ($0000), 7 item_open_gate ($A7F3), 8 item_handler_8 ($A82A). $A7A1 first stores $A0 in obj_state and jumps through the pair (high bytes in obj_flags_handler_hi)."
   },
   {
    "address": 43121,
@@ -16415,7 +16497,7 @@
   {
    "address": 44111,
    "type": "line",
-   "text": "Per-frame routine over six slots (X=5 down to 0) whose flag byte $06DD,x has bit 7 set. First, if $08E0 is nonzero and frame_count $08F6 is even, counts $08CD down; at zero this clears $08E0 and copies $B8F8 to $28 and $B8FD to $29 (purpose of $28/$29 unknown). Then masks $40 and $42 to multiples of 8 into $E1 and $E2 (the view position, as used for the on-screen test below)."
+   "text": "Per-frame routine over six slots (X=5 down to 0) whose flag byte $06DD,x has bit 7 set. First, if weapon_level ($08E0) is non-zero and frame_count $08F6 is even, counts weapon_timer ($08CD) down; at zero this clears weapon_level and points weapon_ptr ($28/$29) back at the default weapon record through weapon_record_lo/hi ($B8F8/$B8FD). Then masks $40 and $42 to multiples of 8 into $E1 and $E2 (the view position, as used for the on-screen test below)."
   },
   {
    "address": 44164,
@@ -16635,7 +16717,7 @@
   {
    "address": 47357,
    "type": "line",
-   "text": "High bytes of the five weapon record addresses ($B9 each), so the records are at $B9C9, $B9E3, $B902, $B9FD and $B92B."
+   "text": "High bytes of the five weapon record addresses ($B9 four times, then $BA), so the records are at $B9C9, $B9E3, $B902, $B9FD and $BA2B."
   },
   {
    "address": 48353,
@@ -16785,7 +16867,7 @@
   {
    "address": 65024,
    "type": "line",
-   "text": "A 256-byte page, sprite shapes $F8-$FB of VIC bank 3: the between-stage screen routine at $4016 clears it, then runs $8C07 with the ROM visible and $E1/$E2 = $FE00, $E3/$E4 = $8B27 (STAGE CLEAR in bank 0), probably drawing that text into it (inferred). All zero in the saved state; only that clear loop names it by address."
+   "text": "A 256-byte page, sprite shapes $F8-$FB of VIC bank 3: the between-stage screen routine at $4016 clears it, then runs bank 0's text routine at $8C07 with $E1/$E2 = $FE00 and $E3/$E4 = $8B27, which draws STAGE CLEAR into it. All zero in the saved state; only that clear loop names it by address."
   },
   {
    "address": 65280,
