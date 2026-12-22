@@ -1,29 +1,128 @@
 # Citadel — verified technical facts
 
-Current truth for this game. The workflow lives in `kit/skills/`; how this
-understanding developed lives in `agent-history.md`. Every fact names
-the routine or table it comes from. Unless marked *live*, a fact comes
-from reading the code in the snapshot named in `orientation.md`.
+Current truth for this game. Every fact names the routine or table it
+comes from. Unless marked *live* or *simulator*, a fact comes from
+reading the code in `work/entry.vsf` (`orientation.md`).
 
 ## Build
+
+One load, entered at `$1000`. No version or build string was found in
+the game; the disk's unpacker is signed "2075 TRILOGIC V3.2".
 
 ## Memory layout
 
 | Thing | Where |
 |---|---|
+| Variables, sorting page, small tables | `$0000`-`$0FFF` |
+| Sound effects | `$0400`-`$05FF`, driver `$0642`-`$08C7` |
+| Engine | `$1000`-`$3AD2` |
+| Row and column tables | `$3C00`-`$3FFF` |
+| Sprites, 192 | `$4000`-`$6FFF` |
+| Two screens | `$7000`, `$7400`; the panel is rows 0 and 1 |
+| Character set | `$7800`-`$7FFF` |
+| The level's map, 128 columns of 64 | `$8000`-`$9FFF`, built by `build_level` |
+| Drawing, multiplexer, title | `$A000`-`$B459` |
+| Drones' page text, city characters, lids | `$B4DE`-`$BFFF` |
+| Music driver and tunes | `$C000`-`$CE2E` |
+| Title picture | `$D000`-`$DFFF`, under the I/O chips |
+| Blocks, tiles, headers, maps, traps | `$E000`-`$FB7C` |
+
+Three alphabets: the title's (`$81` = A, `$A0` = 0, `$80` = space, `$9B`
+full stop, `$9E` dash), the intro screen's (`$61` = A, `$22` = space) and
+the panel's (`$00` = 0).
 
 ## Timing
 
+- PAL, one raster interrupt chain a frame. `frame_phase` counts four
+  frames; `run_guards`, `fire_or_launch`, `animate_beams` and the stick's
+  reading run once in four frames (*live*: 100 times in 400 frames).
+- The Monitor crosses a cell of 32 pixels in 16 frames, 2 pixels a frame.
+- A round of four frames redraws the hidden screen by quarters, then
+  `scroll_and_move` swaps the screens.
+- The split under the panel uses two timer interrupts. `time_the_split`
+  picks the delay from 64 entries, by fine scroll and sprites near the
+  edge.
+
 ## Controls
+
+Port 2. A direction moves; fire with a direction shoots and does not
+move; two presses with the stick centred, within 16 frames, start the
+probe. SPACE fixes the captured robot, RUN/STOP pauses, Q quits while
+paused. On the title: F1 normal traps, F3 random traps, F5 drones, F7
+start, SPACE next page, RETURN ends a name.
 
 ## Graphics
 
+- Multicolour characters. A map cell is 4 by 4 characters, a block 4 by 4
+  cells, a level 8 by 4 blocks: 32 bytes a level, 16 levels.
+- Sixteen objects on sprites 2 to 7, sorted by `sort_sprites` on the
+  processor's stack. Sprite 0 is the Monitor, 1 the lid or the probe.
+- The Monitor's shots are characters `$FC`-`$FF` written into the screen.
+- `draw_dome_icon` writes into the Monitor's own sprite pictures.
+
 ## Mechanics
+
+- Energy is 0 to 16. A touch costs 4 (`check_rammed`); below 4 the
+  Monitor is destroyed. Four Monitors in all (*simulator*).
+- `fire_or_launch`: at most four guards and two enemy shots. A guard or
+  gun fires only within three cells each way, only along its lines, and
+  only while the Monitor moves or the stick is pushed, except on levels
+  12 and 13 (*live*: no shots in 1,200 frames standing still on four
+  levels, 12 on level 13).
+- Guards come to within three cells, Watchers to within one, Assassins
+  all the way. `choose_step` treats characters from `$80` as walls, so
+  the forcefields, `$7C`-`$7F`, are open to guards (*simulator*: on five
+  levels an Assassin with a lit forcefield before it walked in and was
+  destroyed, and the score did not change).
+- Forcefields are lit on alternate rounds (`animate_beams`), and on
+  levels 6 and 7 they also rest for 20 rounds in 40.
+- On levels 14 and 15 `check_traps` opens a hatch or gun only for 50
+  frames after the Monitor is within one cell of a shut pod or switch
+  (*live*).
+- A hatch holds 6 guards, the Watcher's 12. When it is empty, from the
+  second city on or with random traps, it sends a Destroyer if the
+  clock's seconds end in 7. The time-of-day clock runs because the disk's
+  unpackers write into its registers; the game never writes them (*live*:
+  13 Destroyers in 491 tries with the clock running, 0 in 966 with it
+  stopped). The clock is set for 60 Hz, so on a PAL machine its second
+  lasts 1.2 seconds.
+- With random traps `load_traps` starts at the clock's tenths of a second
+  in two tables of sixteen. The tenths run 0 to 9, so a level has ten
+  arrangements.
+- Weapons (*simulator*): basic, a shot every 8 frames; rapid, 144 shots,
+  every 4; two-way, 176, every 4 or 5, one in four backwards; three-way,
+  240, every 4, a fan; burst, 240, four on four frames and then a gap
+  until they land.
+- A finished city scores 1,000 and the eighth 10,000 in all; an opened
+  trap 100.
 
 ## Data tables
 
+`type_energy_cost`, `capture_armour`, `type_points_low` and
+`type_points_high`, `type_speed`, `type_hits`, `type_alert_distance`,
+`type_launches`, `shot_directions`: one entry for each type. Level
+headers at `$EC00`, doorways at `$ED00`-`$EFFF`, traps at `$F400`-`$FB7C`.
+
 ## Sound
+
+- Music: four tunes, 73 pattern slots (2 empty), 16 instruments, one call
+  a frame. The loader plays a fifth tune with an earlier copy of the
+  driver at `$B000`.
+- Effects: 32 of 16 bytes, three voices. Each city replaces effects 30
+  and 31 with its own hum from `city_hums`.
+- Voice 3's oscillator (`$D41B`) roughens effects whose twist asks for it.
 
 ## The listing's error rate
 
 ## Live tests
+
+- Counts over 400 frames of the rounds' routines.
+- Guards' fire with the Monitor still and moving, on four levels.
+- The eighth city's traps, still for 800 frames and then walking.
+- Destroyers with the clock running and stopped.
+- Every write to the clock's registers from a cold boot.
+- The probe on a switch, a Diagun, an Aggressor, a Stunner and a Blocker:
+  costs 0, 2, 4, 3 and 4, and the panel's figure for armour 7, 13, 11 and
+  15 reads 3, 6, 5 and 7.
+- The exit of the eighth city: the message, 10,000 points, the first city
+  again in its other colours.
