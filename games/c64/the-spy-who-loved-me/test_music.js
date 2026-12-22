@@ -8,6 +8,7 @@ const path = require('path'), vm = require('vm');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
 const kit = require(path.resolve(__dirname, '../../../kit/cpu/cpu6502.js')), { CPU } = kit;
 const g = game(__dirname);
+g.sameBlock('createDriver');
 const got = g.run('music.html', 'createDriver', 'createDriver', 'SPY_TUNES');
 const createDriver = vm.runInNewContext('(' + got.createDriver + ')', {});
 const ram = g.listing('parts/main/listing.json').ram;

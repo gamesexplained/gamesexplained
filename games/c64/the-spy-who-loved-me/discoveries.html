@@ -97,8 +97,14 @@ sup.fn + sup.fn::before{content:","}
   <p>Running over a person follows the same rule the other way. <a href="source.html#2F85"><code>hit_person</code></a> takes 500 off the score, stopping at zero rather than letting it go negative, plays a sound, and floats up a sign reading -50. <i>Commodore Format</i>'s review said a bystander costs 50 points, the figure on the sign.<sup class="fn"><a href="about.html#src-cf4">6</a></sup></p>
 </section>
 
+<section id="penalty-life">
+  <p class="fig">03 · A test that looks both ways</p>
+  <h2 class="t">Losing points can give a life</h2>
+  <p>The extra life every 100,000 points is not a threshold. Each time <a href="source.html#2981"><code>draw_hud</code></a> redraws the panel it compares the score's hundred-thousands digit with the one it saw last, and any change gives a life. So the 500 points that <a href="source.html#2F85"><code>hit_person</code></a> takes off for running someone over give a life when they take the score below a multiple of 100,000: 100,200 drops to 99,700 and the lives go up by one. Driving back past 100,000 gives another. A player sitting just above a boundary can trade one bystander and a few hundred points for two lives, over and over. Running the two routines on the kit's 6502 shows it, and <code>test_penalty_life.js</code> holds it.</p>
+</section>
+
 <section id="armour-price">
-  <p class="fig">03 · Arithmetic</p>
+  <p class="fig">04 · Arithmetic</p>
   <h2 class="t">Armour that costs less the more it is damaged</h2>
   <p class="lede">The armour replacement has no fixed price: the shop works it out from the damage. A car a point below three-quarters armour pays 1 token, and a car a point above pays 8.</p>
   <p>The armour is a byte from 255, full, down to 0 (<a href="gameplay.html#armour">armour</a>). <a href="source-overlay.html#447C"><code>show_item</code></a> takes the damage, 255 minus the armour, divides it by 8 to get 0 to 31, clears the bit worth 8 with the mask <code>$17</code>, and adds 1. With 191 armour left: the damage is 64, divided by 8 that is 8, the mask clears it to 0, and the price is 1. With 192 left: 63, then 7, which the mask keeps, and the price is 8. The prices are counted in decimal digits, two to a byte, so a byte above 9 in either half would not be a price at all; the mask keeps both halves in range by clearing the bit worth 8. That bit is also the one that is set for a damage of 64 to 127 or 192 to 255, so the price climbs from 1 to 8 tokens over the first quarter of the damage, falls back to 1 and climbs to 8 again over the second, then jumps to 11 and climbs to 18 twice over the second half.</p>
@@ -111,33 +117,106 @@ sup.fn + sup.fn::before{content:","}
       <tr><td>63 to 0</td><td>11 to 18 again</td></tr>
     </tbody>
   </table></div>
+  <div class="plate"><svg id="spyArmourChart" viewBox="0 0 640 250" width="100%" role="img" aria-label="The armour's price in tokens for every armour value from 255 down to 0: it climbs from 1 to 8 twice, then from 11 to 18 twice"></svg>
+  <p class="cap">The price for each armour value from full (255, left) to none (0, right), worked out as <a href="source-overlay.html#447C"><code>show_item</code></a> does it: the damage, 255 minus the armour, divided by 8, masked with <code>$17</code>, plus 1, its two halves read as decimal digits.</p></div>
 </section>
 
 <section id="sea-weapons">
-  <p class="fig">04 · Bought early, given late</p>
+  <p class="fig">05 · Bought early, given late</p>
   <h2 class="t">Weapons that wait for the sea bed</h2>
   <p>The miniature lasers, the side rear bolts, and the torpedoes go into stores of their own when they are bought (<a href="source-overlay.html#4000"><code>shop_items</code></a>), not into the weapons the fire button uses. Only when the sea bed starts does <a href="source.html#1A6A"><code>section_3</code></a> move them across. On the coast road, where the truck is, they do nothing, and a car that never buys the sub capability has paid for them in vain (<a href="gameplay.html#shop">the shop</a>). Losing a life throws them away: <a href="source.html#3979"><code>after_death</code></a> empties all three stores before the stage starts again, and on the sea bed itself the restart takes the ones in use too (<a href="source.html#1ADF"><code>reset_car</code></a>), with no truck there to buy more. A death on the coast road also takes the sub capability, so the 75 tokens have to be found again (<a href="gameplay.html#lives">lives</a>).</p>
 </section>
 
 <section id="silent-tunes">
-  <p class="fig">05 · Unheard sounds</p>
-  <h2 class="t">Two effects nothing plays</h2>
-  <p>The music player holds sixteen tunes, six bytes each in <a href="source.html#F43F"><code>tune_table</code></a>, and every sound in the game is one of them, started by <a href="source.html#F087"><code>play_tune</code></a>. No call starts tune 6 or tune 7, so neither is heard in the game. You can play both on the <a href="music.html">Music</a> tab.</p>
+  <p class="fig">06 · Unheard sounds</p>
+  <h2 class="t">Two effects the game never plays</h2>
+  <p>The music player holds sixteen tunes, six bytes each in <a href="source.html#F43F"><code>tune_table</code></a>, and every sound in the game is one of them, started by <a href="source.html#F087"><code>play_tune</code></a>. The game never starts tune 6 or tune 7, so neither is heard in play. You can play both here, or with the others on the <a href="music.html">Music</a> tab.</p>
+  <div class="plate"><div id="spyUnheard"></div></div>
   <p>The player also has a branch that leaves the third voice alone for tunes from 40 up, which a check at <a href="source.html#EA82"><code>$EA82</code></a> tests; with sixteen tunes, that never happens. The theme and the effects never sound together: while the theme is on, a call for an effect only starts the theme again once it has ended, and pressing C= swaps the theme for the effects, playing tune 8 to say so (<a href="source.html#3724"><code>read_keyboard</code></a>, <a href="music.html#switch">the music switch</a>).</p>
 </section>
 
 <section id="instruments">
-  <p class="fig">06 · Saving bytes</p>
+  <p class="fig">07 · Saving bytes</p>
   <h2 class="t">Instruments that share a byte</h2>
   <p>Each of the player's instruments is ten bytes of settings, but they are stored nine bytes apart (<a href="source.html#ECC4"><code>set_instrument</code></a>). The last byte of one instrument is the first byte of the next, so every instrument but the last shares a byte with its neighbour: an instrument's tenth byte, which the player copies to <code>$E9DA</code>, is also the next instrument's first, its pulse sweep. One value has to serve both.</p>
 </section>
 
 <section id="restore">
-  <p class="fig">07 · A closed door</p>
+  <p class="fig">08 · A closed door</p>
   <h2 class="t">RESTORE does nothing</h2>
   <p>On a C64 the RESTORE key goes straight to the processor's non-maskable interrupt, which a game cannot switch off. The game points that interrupt at a single <code>RTI</code>, return from interrupt (<a href="source.html#119E"><code>nmi_ignore</code></a>), so pressing the key changes nothing.</p>
 </section>
 
 </main>
+
+<script src="../../lib/c64.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* createDriver */
+function createDriver(M, C64Cpu) {
+  // The Spy Who Loved Me's own sound code, run on the kit's 6502 (C64Cpu, which sid.js passes in)
+  // over the game's memory (M.ram, from the main part's listing). init(n) sets the sound switch $F4
+  // so that any tune can start (the game's own state after C= is pressed), then calls play_tune
+  // ($F087) with A = n. play() calls music_play ($E9E1), as the panel interrupt does once a frame;
+  // a tune plays while $E962 is non-zero. The player reads three SID registers back (the DEC at
+  // $F0A8 and the gate release at $EBC3): a read returns the last value written to that register.
+  // Each write keeps the cycle of the call it came on (times), counted from the call's start.
+  const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
+  let writes = [], times = [], on = false, fresh = false, t0 = 0;
+  const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
+    read: a => (a >= 0xD400 && a <= 0xD418) ? sid[a - 0xD400] : 0,
+    write: (a, v) => { if (a >= 0xD400 && a <= 0xD418) { sid[a - 0xD400] = v; writes.push(a - 0xD400, v); times.push(cpu.cycles - t0); } },
+  } });
+  return {
+    init(n) { mem.set(M.ram); sid.fill(0); writes = []; times = []; mem[0xF4] = 1;
+              t0 = cpu.cycles; cpu.call(0xF087, { a: n }, { maxSteps: 1e6 }); on = !!mem[0xE962]; fresh = true; },
+    stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
+    play() { if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
+             t0 = cpu.cycles; cpu.call(0xE9E1, {}, { maxSteps: 1e6 }); if (!mem[0xE962]) on = false; },
+    sid, get writes() { return writes; }, get times() { return times; }, playing: () => on,
+    voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
+    mem,
+  };
+}
+const SPY_TUNES = ['0: the James Bond theme', '1: a missile', '2: a shot', '3: a shunt', '4: an explosion', '5: a spark',
+  '6: never played', '7: never played', '8: a pickup', '9: a Q token', '10: knocked aside', '11: the laser',
+  '12: a person hit', '13: a bump or a ramp', '14: a spin', '15: rough ground'];
+// end of createDriver
+
+(function () {
+  const root = document.getElementById('spyUnheard');
+  if (!root) return;
+  if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') { root.textContent = 'This player needs the site\'s shared scripts: open the page from the built site.'; return; }
+  // the same driver as the Music tab, with its buttons cut to the two tunes no call starts
+  const ONLY = [6, 7];
+  C64.load('parts/main/listing.json').then(L => {
+    C64Sid.mount(root, { driver: (M, C) => { const d = createDriver(M, C), init = d.init; d.init = n => init(ONLY[n]); return d; },
+      data: { ram: L.ram }, tunes: ONLY.map(n => 'Tune ' + SPY_TUNES[n]), rows: [{ k: 'Gate', f: v => v.gate }] });
+  });
+})();
+</script>
+<script>
+/* spy-armour-price */
+// show_item ($44BC-$44CA in the overlay): price = ((255 - armour) >> 3 & $17) + 1, a BCD byte.
+function spyArmourPrice(armour) { const v = (((255 - armour) & 255) >> 3 & 0x17) + 1; return (v >> 4) * 10 + (v & 15); }
+// end of spyArmourPrice
+(function () {
+  const svg = document.getElementById('spyArmourChart');
+  if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', X0 = 50, Y0 = 210, W = 560, H = 180;
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; svg.appendChild(e); return e; };
+  const x = a => X0 + (255 - a) / 255 * W, y = p => Y0 - p / 20 * H;
+  for (const p of [0, 5, 10, 15, 20]) { el('line', { x1: X0, x2: X0 + W, y1: y(p), y2: y(p), stroke: '#d8d6d0' }); el('text', { x: X0 - 8, y: y(p) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#55585e' }, p); }
+  for (const a of [255, 192, 128, 64, 0]) el('text', { x: x(a), y: Y0 + 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#55585e' }, a);
+  el('text', { x: X0 + W / 2, y: Y0 + 36, 'text-anchor': 'middle', 'font-size': 12, fill: '#55585e' }, 'armour left');
+  el('text', { x: 14, y: Y0 - H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: '#55585e', transform: `rotate(-90 14 ${Y0 - H / 2})` }, 'price in tokens');
+  let d = '';
+  for (let a = 255; a >= 0; a--) d += (a === 255 ? 'M' : 'L') + x(a).toFixed(1) + ' ' + y(spyArmourPrice(a)).toFixed(1) + ' L' + x(a - 1 < 0 ? 0 : a - 1).toFixed(1) + ' ' + y(spyArmourPrice(a)).toFixed(1) + ' ';
+  el('path', { d, fill: 'none', stroke: '#1f5fa8', 'stroke-width': 2 });
+})();
+</script>
+
+
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
