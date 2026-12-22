@@ -52,7 +52,5 @@ Addresses are part 1's (`parts/bird`) unless the row names part 2
 
 ## Open questions
 
-- What the MAGNET's flag (part 1, `item_flags` bit 2) does: no instruction
-  found tests it by name.
 - The part 2 hopper's state 7 branches into its own operand; what that does
   in play was not watched.
