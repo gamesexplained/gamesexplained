@@ -64,11 +64,11 @@ sup.fn + sup.fn::before{content:","}
 <section id="characters">
   <p class="fig">01 · The five characters</p>
   <h2 class="t">One body for all five, and a pose of their own</h2>
-  <p class="lede">Each character is two sprites at the same place: a black outline in front and a multicolour fill behind it, in white with blue and red. They walk in eight directions with seven frames each, and only the last frame differs from one character to the next.</p>
+  <p class="lede">Each character is two sprites at the same place: a black outline in front and a multicolour fill behind it, in white with blue and red. They walk in eight directions on four frames, with three more poses for each direction, and only the last pose differs from one character to the next.</p>
   <div class="plate">
     <div class="ft-tabs" id="gxChar" role="group" aria-label="Character"></div>
-    <div style="overflow-x:auto"><canvas id="gxPlayer" aria-label="The chosen character's 56 frames"></canvas></div>
-    <p class="cap">Rows are the eight facings, from up round clockwise to up and to the left. Columns 0 to 3 are the walking steps, 4 firing a gun, 5 a blow with a weapon in hand, and 6 the special power. The shapes are the file <code>PLYR</code>, which <a href="source-street.html#1F44"><code>leave_street</code></a> loads before the house and spreads through the video chip's bank: shapes 0 to 47 to <code>$C000</code>, shapes 96 to 143 under the I/O chips, and the character's own 16 to shapes 144 to 159.</p>
+    <div style="overflow-x:auto"><canvas id="gxPlayer" aria-label="The chosen character walking in each of the eight facings, beside the gun, blow, and special power poses"></canvas></div>
+    <p class="cap">Rows are the eight facings, from up round clockwise to up and to the left. The first column walks: the frame steps once a pass of the main loop while the stick is held, through frames 0, 1, 2, 3, 2, and 1. The other three are single poses: firing a gun, a blow with a weapon in hand, and the special power. The main loop has no fixed rate, since a pass lasts as long as its work, so the page steps 25 passes a second. The shapes are the file <code>PLYR</code>, which <a href="source-street.html#1F44"><code>leave_street</code></a> loads before the house and spreads through the video chip's bank: shapes 0 to 47 to <code>$C000</code>, shapes 96 to 143 under the I/O chips, and the character's own 16 to shapes 144 to 159.</p>
   </div>
   <p><a href="source-house.html#1C8D"><code>player_sprite</code></a> picks the frame from the walking step at <code>$734A</code>: steps 0 to 5 cycle through frames 0, 1, 2, 3, 2, 1, step 6 is the gun (<a href="source-house.html#4AAB"><code>fire_gun</code></a>), step 7 a blow (<a href="source-house.html#4B7B"><code>strike</code></a>), and step 8 the special power (<a href="source-house.html#4C0B"><code>special_power</code></a>). Frames 0 to 5 are the same shapes for everyone. Frame 6, the special power, comes from each character's own block of <code>PLYR</code>, which the table at <a href="source-street.html#1F80"><code>$1F80</code></a> names: Kincaid's, Kristen's, Taryn's, and one block that Will and Nancy share, so Will's lightning and Nancy's freezing of time are drawn with the same pose.</p>
 </section>
@@ -79,7 +79,7 @@ sup.fn + sup.fn::before{content:","}
   <p class="lede">The monsters are single sprites, each kind with its own first shape, frame count, and colour. Freddy, like the player, is an outline in front of a multicolour fill.</p>
   <div class="plate">
     <canvas id="gxMon" aria-label="Each monster kind walking in each of its facings"></canvas>
-    <p class="cap">Each row is a kind, walking in each of the facings it has: down, up, right, and left. The shapes are in the file <code>MON</code>, kept from <a href="source-resident.html#E800"><code>$E800</code></a> for the whole game. A monster's shape is the kind's first shape (<a href="source-house.html#746D"><code>kind_shape</code></a>), plus its facing, plus the frame times the kind's step (<a href="source-house.html#1D4E"><code>monster_frame</code></a>); for Freddy the sum is doubled, since each of his frames is two sprites. The game names the slime, the skeleton, and Freddy in a chest's messages, and the roaches and wheelchairs in its level hints ("THE PICK WORKS BEST ON ROACHES", "THE AXE WORKS BEST ON WHEELCHAIRS"); the winged kind is named nowhere.</p>
+    <p class="cap">Each row is a kind, walking in each of the facings it has: down, up, right, and left, at its own speed. A monster steps its frame each time it moves, and <a href="source-house.html#2590"><code>move_monsters</code></a> moves it when its fraction byte borrows, so a kind with a higher speed figure moves and walks more slowly; the page runs that rule at 25 passes a second. The shapes are in the file <code>MON</code>, kept from <a href="source-resident.html#E800"><code>$E800</code></a> for the whole game. A monster's shape is the kind's first shape (<a href="source-house.html#746D"><code>kind_shape</code></a>), plus its facing, plus the frame times the kind's step (<a href="source-house.html#1D4E"><code>monster_frame</code></a>); for Freddy the sum is doubled, since each of his frames is two sprites. The game names the slime, the skeleton, and Freddy in a chest's messages, and the roaches and wheelchairs in its level hints ("THE PICK WORKS BEST ON ROACHES", "THE AXE WORKS BEST ON WHEELCHAIRS"); the winged kind is named nowhere.</p>
   </div>
   <table class="ft-table" id="gxKinds"><thead><tr><th>Kind</th><th>Looks like</th><th>Hit points</th><th>Damage</th><th>Chance to hit, of 256</th><th>Speed (higher is slower)</th><th>Weak to (damage)</th><th>Shoots (damage)</th></tr></thead><tbody></tbody></table>
   <p>The figures come from the kind tables from <a href="source-house.html#7422"><code>kind_hit_chance</code></a> to <a href="source-house.html#7489"><code>kind_shot</code></a>. The chance to hit is out of 256, rolled each time a monster reaches the player (<a href="source-house.html#44B1"><code>monster_attack</code></a>). Speed is what <a href="source-house.html#2590"><code>move_monsters</code></a> adds back to a monster's fraction byte each time 23 borrows from it, so a higher number is a slower monster. A weapon a kind is weak to does a fixed amount of its own to it (<a href="source-house.html#4523"><code>damage_monster</code></a>). For the skeleton that changes nothing: the BASEBALL BAT does 19 to every monster, and 19 to a skeleton (<a href="discoveries.html#bat">Discoveries</a>). A monster that shoots fires the shot kind in <a href="source-house.html#7489"><code>kind_shot</code></a>, whose damage is in <a href="source-house.html#45F6"><code>shot_damage</code></a>. Freddy's hit points are ten times the level plus one wherever he appears, and 1,000 in the final fight.</p>
@@ -91,13 +91,29 @@ sup.fn + sup.fn::before{content:","}
   <h2 class="t">Three ways to die</h2>
   <div class="plate">
     <canvas id="gxDeath" aria-label="The three death animations"></canvas>
-    <p class="cap">The three animations are drawn from the 30 shapes of the file <code>DEATH</code>. <a href="source-house.html#583C"><code>enter_setup</code></a> loads it to <code>$9080</code>, and <a href="source-house.html#47D3"><code>death_animation</code></a> plays it when the soul runs out: killed by Freddy (3 frames), by a monster (4 frames), or by a floor (5 frames). Each frame is held for seven waits.</p>
+    <p class="cap">The three animations are drawn from the 30 shapes of the file <code>DEATH</code>. <a href="source-house.html#583C"><code>enter_setup</code></a> loads it to <code>$9080</code>, and <a href="source-house.html#47D3"><code>death_animation</code></a> plays it when the soul runs out: killed by Freddy (3 frames), by a monster (4 frames), or by a floor (5 frames). Each frame is held for seven of <a href="source-house.html#62EC"><code>short_delay</code></a>'s waits, each about 16,800 cycles of counting loops, so the page shows a frame for an eighth of a second.</p>
   </div>
   <p>Which animation plays comes from <code>$7A3F</code>, set by what did the damage: 0 when Freddy hits (<a href="source-house.html#44B1"><code>monster_attack</code></a>), 1 for any other monster, and 2 for a floor (<a href="source-house.html#38F3"><code>hurt_floor</code></a>). Freddy's animation is two sprite pairs side by side: the player's figure splits down the middle and the halves fall apart. A monster's is a figure that stays where it is while its head, a pair of its own, flies up and away along the places at <a href="source-house.html#48CF"><code>death_x</code></a> and <a href="source-house.html#48D3"><code>death_y</code></a>. The floor's puts the same pair on both sprite pairs. On level 10, <a href="source-house.html#5814"><code>enter_level</code></a> loads <code>DEAT1</code> over the second half of the file, from <code>$9380</code>, and a death by Freddy there plays the floor's animation instead of his own.</p>
+</section>
+
+<section id="items">
+  <p class="fig">04 · Items and floors</p>
+  <h2 class="t">Items and floors are cells of the map</h2>
+  <p class="lede">An item lying on a level and a floor that moves are both map cells, drawn as 3 by 3 characters from the level's art like any wall. Picking an item up writes plain floor into its cell.</p>
+  <div class="plate">
+    <canvas id="gxItems" aria-label="The 25 items, each with its name"></canvas>
+    <p class="cap">The 25 items, cell codes <code>$33</code> to <code>$4B</code>, as level 1's art <code>ART1.ICN</code> draws them, each named from the game's own message list at <a href="source-house.html#39DF"><code>messages</code></a>, where an item's name is message <i>code</i> less <code>$30</code>. The other art files draw the same items, a few in other colours. "F." stands for FREDDY'S.</p>
+  </div>
+  <div class="plate">
+    <canvas id="gxFloors" aria-label="The animated floor cells, each with its cell code, the first level it is on, its group, and whether it works on the frame shown"></canvas>
+    <p class="cap">The animated floor cells, <code>$4E</code> to <code>$65</code>, each in the art of the first level whose map holds it (L1 is level 1), with its effect group (g). A filled square marks a frame on which the floor works, an empty square one on which it is harmless. <a href="source-house.html#37BD"><code>animate_cells</code></a> takes 23 from each cell type's timer every pass and, when the timer borrows, moves to the type's next frame in <a href="source-house.html#74B8"><code>anim_frames</code></a> and adds that frame's delay from <a href="source-house.html#7578"><code>anim_delays</code></a>. <a href="source-house.html#1A45"><code>draw_big_icon</code></a> draws the frame's picture in place of the cell's own. Groups 0, 1, and 3 are drawn with characters the house rewrites on each of their frames, nine glyphs of the panel's character set <code>ALTCH.CHA</code> and nine colours from a frame list (<a href="source-house.html#38C8"><code>copy_anim_glyphs</code></a>); the art keeps only stand-in letters in those characters. The lists come with each level's art, and the only copy on the Source tab is level 2's, at <a href="source-house.html#1290"><code>frame_lists_b</code></a>, so the page draws every level's cells with those. The page steps 25 passes a second.</p>
+  </div>
+  <p>A floor hurts only on the frames its mask in <a href="source-house.html#7638"><code>anim_masks</code></a> picks, one bit for each frame, and only on every other count of its group's timer (<a href="source-house.html#376D"><code>floor_effect</code></a>). So a cell such as <code>$57</code> is safe on three of its seven frames and hurts on the other four, and a player who times the crossing takes no damage. The damage for each group is on the <a href="gameplay.html#floors">Gameplay</a> tab.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="reference/nm-levels.js"></script>
 <script>
 const GX_DEATH = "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";
 const GX_PLYR = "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";
@@ -105,6 +121,8 @@ const GX_PLYR = "AAAAAPwAAf7AAf8gA/+gHf4QITIQQIRgRHmAlgMAjx+AhuPgTAHwYhHgJmjAGdD
   const $ = id => document.getElementById(id);
   if (typeof C64 === 'undefined') { $('gxPlayer').replaceWith('This widget needs the site\'s shared scripts: open the page from the built site.'); return; }
   const P = C64.PAL, S = 3;
+  // The main loop has no fixed rate: a pass takes as long as its work. The page steps 25 passes a second.
+  const PASS_MS = 40;
   const b = atob(GX_PLYR), plyr = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) plyr[i] = b.charCodeAt(i);
   // PLYR as the game spreads it: shapes 0-47 from its first 3 KB ($C000), 96-143 from the next 3 KB
   // (under the I/O at $D800), and 144-159 from the character's own KB (the table at $1F80, less $8000).
@@ -112,19 +130,27 @@ const GX_PLYR = "AAAAAPwAAf7AAf8gA/+gHf4QITIQQIRgRHmAlgMAjx+AhuPgTAHwYhHgJmjAGdD
   const pshape = (c, n) => { const o = n < 48 ? n * 64 : n < 96 ? -1 : n < 144 ? 0xC00 + (n - 96) * 64 : OWN[c] + (n - 144) * 64; return plyr.subarray(o, o + 63); };
   const FACE = [1, 5, 2, 6, 0, 7, 3, 4];                       // facing_frames ($1D46)
   const shapeOf = (frame, facing) => { let a = (frame * 8 + FACE[facing]) * 2; if (a >= 0x30) a += 0x30; return a; };
-  const cp = $('gxPlayer'), W = 7 * 30 * S, H = 8 * 24 * S; cp.width = W; cp.height = H; cp.style.width = '100%'; cp.style.maxWidth = W + 'px'; cp.style.imageRendering = 'pixelated';
+  const WALK = [0, 1, 2, 3, 2, 1];                              // walk_step 0-5 -> frame (player_sprite)
+  const HEAD = 10 * S, CW = 30 * S, CH = 24 * S;
+  const cp = $('gxPlayer'), W = 4 * CW, H = HEAD + 8 * CH; cp.width = W; cp.height = H; cp.style.width = '100%'; cp.style.maxWidth = W + 'px'; cp.style.imageRendering = 'pixelated';
   const xp = cp.getContext('2d');
-  function drawChar(c) {
-    xp.fillStyle = P[12]; xp.fillRect(0, 0, W, H);
-    for (let f = 0; f < 7; f++) for (let d = 0; d < 8; d++) {
-      const s = shapeOf(f, d), x = f * 30 * S + 3 * S, y = d * 24 * S + 1 * S;
-      C64.drawSpriteMC(xp, pshape(c, s + 1), x, y, S, P[1], P[6], P[2]);
-      C64.drawSprite(xp, pshape(c, s), x, y, S, P[0]);
+  let who = 0, pass = 0;
+  function drawChar() {
+    xp.fillStyle = '#fff'; xp.fillRect(0, 0, W, HEAD);
+    xp.fillStyle = '#1b1d21'; xp.font = `600 ${5 * S}px IBM Plex Mono, monospace`; xp.textBaseline = 'middle';
+    ['walking', 'gun', 'blow', 'power'].forEach((t, i) => xp.fillText(t, i * CW + 3 * S, HEAD / 2));
+    xp.fillStyle = P[12]; xp.fillRect(0, HEAD, W, H - HEAD);
+    for (let d = 0; d < 8; d++) for (let col = 0; col < 4; col++) {
+      const f = col === 0 ? WALK[pass % 6] : col + 3, s = shapeOf(f, d), x = col * CW + 3 * S, y = HEAD + d * CH + 1 * S;
+      C64.drawSpriteMC(xp, pshape(who, s + 1), x, y, S, P[1], P[6], P[2]);
+      C64.drawSprite(xp, pshape(who, s), x, y, S, P[0]);
     }
-    [...$('gxChar').children].forEach((bt, j) => bt.setAttribute('aria-pressed', String(j === c)));
   }
-  NAMES.forEach((n, i) => { const bt = document.createElement('button'); bt.textContent = n; bt.onclick = () => drawChar(i); $('gxChar').appendChild(bt); });
-  drawChar(0);
+  NAMES.forEach((n, i) => { const bt = document.createElement('button'); bt.textContent = n; bt.onclick = () => { who = i; [...$('gxChar').children].forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); drawChar(); }; $('gxChar').appendChild(bt); });
+  $('gxChar').children[0].setAttribute('aria-pressed', 'true');
+  drawChar();
+  let others = () => {};
+  setInterval(() => { pass++; drawChar(); others(); }, PASS_MS);
 
   Promise.all([C64.load('parts/resident/listing.json'), C64.load('parts/house/listing.json')]).then(([R, Hs]) => {
     const mon = n => R.ram.subarray(0xE800 + (n - 0xA0) * 64, 0xE800 + (n - 0xA0) * 64 + 63);
@@ -138,14 +164,23 @@ const GX_PLYR = "AAAAAPwAAf7AAf8gA/+gHf4QITIQQIRgRHmAlgMAjx+AhuPgTAHwYhHgJmjAGdD
         .forEach(t => { tr.insertCell().textContent = t; });
     }
     // Monsters: kind k, facing d, frame f -> first + f * step + d, doubled for Freddy (monster_frame).
+    // A monster steps its frame each time it moves: move_monsters takes 23 from its fraction byte each
+    // pass and, on a borrow, adds the kind's speed back until the byte carries, then moves it.
     const cm = $('gxMon'), FW = 28 * S, FH = 24 * S, cols = 4 * 6;
     cm.width = cols * FW / 2; cm.height = 6 * FH; cm.style.width = '100%'; cm.style.imageRendering = 'pixelated';
     const xm = cm.getContext('2d');
-    let tick = 0;
+    const frac = [0, 0, 0, 0, 0, 0], frame = [0, 0, 0, 0, 0, 0];
+    function stepMon() {
+      for (let k = 0; k < 6; k++) {
+        let f = frac[k] - 23; if (f >= 0) { frac[k] = f; continue; }
+        f &= 255; do { f += h[0x743E + k]; } while (f < 256); frac[k] = f & 255;
+        frame[k] = (frame[k] + 1) % h[0x7466 + k];
+      }
+    }
     function drawMon() {
       xm.fillStyle = P[11]; xm.fillRect(0, 0, cm.width, cm.height);
       for (let k = 0; k < 6; k++) {
-        const first = h[0x746D + k], step = h[0x745F + k], n = h[0x7466 + k], f = tick % n, col = h[0x7474 + k];
+        const first = h[0x746D + k], step = h[0x745F + k], f = frame[k], col = h[0x7474 + k];
         const faces = (k === 0 || k === 2) ? 1 : 4;
         for (let d = 0; d < faces; d++) {
           let s = f * step + d; if (k === 5) s *= 2; s += first;
@@ -159,27 +194,94 @@ const GX_PLYR = "AAAAAPwAAf7AAf8gA/+gHf4QITIQQIRgRHmAlgMAjx+AhuPgTAHwYhHgJmjAGdD
       }
     }
     // Death: shapes from $9080; sprites 4 (outline, colour 0) over 5 (fill, multicolour 2), 6 (0) over 7 (1, or 2 for the floor).
+    // Each frame is held for seven of short_delay's waits, about 16,800 cycles each: about an eighth of a second.
     const db = atob(GX_DEATH), death = new Uint8Array(db.length); for (let i = 0; i < db.length; i++) death[i] = db.charCodeAt(i);
     const dshape = n => death.subarray(n * 64, n * 64 + 63);   // the file DEATH, as loaded at $9080
     const cd = $('gxDeath'), DW = 60 * S; cd.width = 3 * DW; cd.height = 76 * S; cd.style.width = '100%'; cd.style.maxWidth = cd.width + 'px'; cd.style.imageRendering = 'pixelated';
     const xd = cd.getContext('2d'), DX = [120, 124, 128, 130], DY = [113, 108, 100, 92];
     const pair = (a, x, y, fill) => { C64.drawSpriteMC(xd, dshape(a + 1), x, y, S, P[fill], P[6], P[2]); C64.drawSprite(xd, dshape(a), x, y, S, P[0]); };
+    let dt = 0;
     function drawDeath() {
       xd.fillStyle = P[11]; xd.fillRect(0, 0, cd.width, cd.height);
       // Freddy: frame Y, shapes 4Y (at x $6C) and 4Y+2 (at $85), both at y $7D
-      let y = tick % 3; const ox = 4 * S, oy = 44 * S;
+      let y = dt % 3; const ox = 4 * S, oy = 44 * S;
       pair(4 * y + 2, ox + (0x85 - 0x6C) * S, oy, 1); pair(4 * y, ox, oy, 2);
       // a monster: 2Y+14 at the table's place, 12 at $78,$7D
-      y = tick % 4; const mx = DW + 4 * S, base = 0x78;
+      y = dt % 4; const mx = DW + 4 * S, base = 0x78;
       pair(2 * y + 14, mx + (DX[y] - base) * S, oy + (DY[y] - 0x7D) * S, 1); pair(12, mx, oy, 2);
       // the floor: frames 0,1,2,3,2 -> 22 + 2 * min
-      y = tick % 5; const fy = y < 4 ? y : 2, fx = 2 * DW + 4 * S;
+      y = dt % 5; const fy = y < 4 ? y : 2, fx = 2 * DW + 4 * S;
       pair(22 + 2 * fy, fx, oy, 2); pair(22 + 2 * fy, fx, oy, 2);
       xd.font = `${5 * S}px IBM Plex Mono, monospace`; xd.fillStyle = '#fff';
       ['by Freddy', 'by a monster', 'by a floor'].forEach((t, i) => xd.fillText(t, i * DW + 4 * S, 73 * S));
     }
-    const go = () => { drawMon(); drawDeath(); tick++; };
-    go(); setInterval(go, 280);
+
+    // Items and floors, drawn from the level art (NM_LEVELS, the Maps tab's data) as draw_big_icon ($1A45) draws a cell.
+    if (typeof NM_LEVELS === 'undefined') return;
+    const dec = s => { const x = atob(s), u = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); return u; };
+    const arts = {}; for (const k in NM_LEVELS.arts) arts[k] = dec(NM_LEVELS.arts[k]);
+    const RGB = P.map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+    // one 3 by 3 cell picture: icon t of art a (characters from set cs), colours [d021, d022, d023]
+    function cell(ctx, a, cs, t, cols, X, Y, Z) {
+      const img = ctx.createImageData(24, 24), px = img.data;
+      const put = (x, y, c) => { const o = (y * 24 + x) * 4, p = RGB[c & 15]; px[o] = p[0]; px[o + 1] = p[1]; px[o + 2] = p[2]; px[o + 3] = 255; };
+      const ic = 0x800 + t * 18;
+      for (let k = 0; k < 9; k++) {
+        const ch = a[ic + k], col = a[ic + 9 + k], ox = (k % 3) * 8, oy = Math.floor(k / 3) * 8;
+        for (let r = 0; r < 8; r++) {
+          const bits = cs[ch * 8 + r];
+          if (col & 8) for (let p = 0; p < 4; p++) { const v = (bits >> (6 - 2 * p)) & 3, c = v === 0 ? cols[0] : v === 1 ? cols[1] : v === 2 ? cols[2] : col & 7; put(ox + 2 * p, oy + r, c); put(ox + 2 * p + 1, oy + r, c); }
+          else for (let p = 0; p < 8; p++) put(ox + p, oy + r, (bits >> (7 - p)) & 1 ? col & 7 : cols[0]);
+        }
+      }
+      const tmp = document.createElement('canvas'); tmp.width = 24; tmp.height = 24; tmp.getContext('2d').putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, X, Y, 24 * Z, 24 * Z);
+    }
+    const L1 = NM_LEVELS.levels[0], colsOf = L => [11, L.d022, 0];
+    // the item names: message (code - $30) of the list at $39DF, each ended by a zero
+    const msgs = []; for (let a = 0x39DF, s = ''; msgs.length < 32; a++) { if (h[a] === 0) { msgs.push(s); s = ''; } else s += String.fromCharCode(h[a]); }
+    const ci = $('gxItems'), IZ = 3, IW = 24 * IZ + 12, IC = 5, IH = 24 * IZ + 26;
+    ci.width = IC * IW; ci.height = Math.ceil(25 / IC) * IH; ci.style.width = '100%'; ci.style.maxWidth = ci.width + 'px'; ci.style.imageRendering = 'pixelated';
+    const xi = ci.getContext('2d'); xi.fillStyle = P[11]; xi.fillRect(0, 0, ci.width, ci.height);
+    for (let n = 0; n < 25; n++) {
+      const t = 0x33 + n, X = (n % IC) * IW + 6, Y = Math.floor(n / IC) * IH + 4;
+      cell(xi, arts[L1.art], arts[L1.art], t, colsOf(L1), X, Y, IZ);
+      xi.fillStyle = '#fff'; xi.font = '600 11px IBM Plex Mono, monospace'; xi.textBaseline = 'top'; xi.textAlign = 'center';
+      xi.fillText(msgs[t - 0x30].replace("FREDDY'S ", 'F. '), X + 12 * IZ, Y + 24 * IZ + 4);
+    }
+    // Floors: the 24 animated types $4E-$65. animate_cells ($37BD) takes 23 from each type's timer a pass and,
+    // on a borrow, moves it to the next frame of $74B8 and adds that frame's delay ($7578); draw_big_icon draws
+    // the frame's picture. Groups 0, 1 and 3 also rewrite characters (copy_anim_glyphs, $38C8, nmAnimArt).
+    const types = []; for (let i = 0; i < 24; i++) { const g = h[0x7A8E + i]; if (g & 0x80) types.push(i); }
+    const firstLevel = t => NM_LEVELS.levels.find(L => dec(L.map).includes(t));
+    const uses = {}; for (const i of types) { const L = firstLevel(0x4E + i); if (L) uses[i] = L; }
+    const shown = types.filter(i => uses[i]);
+    const timer = new Array(24).fill(0), fnow = new Array(24).fill(0);
+    const GNAME = ['hurts 5', 'holds you', 'hurts 10', 'hurts 2', 'pit, 20', 'hurts 10', 'pit, 20'];
+    const cf = $('gxFloors'), FZ = 3, FC = 6, FWD = 24 * FZ + 40, FHT = 24 * FZ + 40;
+    cf.width = FC * FWD; cf.height = Math.ceil(shown.length / FC) * FHT; cf.style.width = '100%'; cf.style.maxWidth = cf.width + 'px'; cf.style.imageRendering = 'pixelated';
+    const xf = cf.getContext('2d');
+    function stepFloors() {
+      for (const i of types) {
+        let v = timer[i] - 23; if (v >= 0) { timer[i] = v; continue; }
+        fnow[i]++; if (h[0x74B8 + i * 8 + fnow[i]] & 0x80 || fnow[i] > 7) fnow[i] = 0;
+        timer[i] = (v + 256 + h[0x7578 + i * 8 + fnow[i]]) & 255;
+      }
+    }
+    function drawFloors() {
+      xf.fillStyle = '#fff'; xf.fillRect(0, 0, cf.width, cf.height);
+      shown.forEach((i, n) => {
+        const L = uses[i], a = arts[L.art], X = (n % FC) * FWD + 12, Y = Math.floor(n / FC) * FHT + 4;
+        const t = h[0x74B8 + i * 8 + fnow[i]], g = h[0x7A8E + i] & 0x7F, hurt = (h[0x7638 + i] >> (7 - fnow[i])) & 1;
+        const pa = nmAnimArt(a, { a: fnow[0], b: fnow[5], c: fnow[12], d: fnow[14] });
+        cell(xf, pa, pa, t, colsOf(L), X, Y, FZ);
+        xf.fillStyle = '#1b1d21'; xf.font = '600 11px IBM Plex Mono, monospace'; xf.textBaseline = 'top'; xf.textAlign = 'left';
+        xf.fillText('$' + (0x4E + i).toString(16).toUpperCase() + ' · L' + L.n + ' · g' + g, X, Y + 24 * FZ + 3);
+        xf.fillText(hurt ? (g === 1 ? '■ holds you' : '■ ' + GNAME[g]) : '□ harmless', X, Y + 24 * FZ + 17);
+      });
+    }
+    others = () => { stepMon(); drawMon(); stepFloors(); drawFloors(); if (pass % 3 === 0) { dt++; drawDeath(); } };
+    drawMon(); drawDeath(); drawFloors();
   });
 })();
 </script>
