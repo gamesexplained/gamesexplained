@@ -58,3 +58,6 @@ Found in the code, not in the manual.
 
 - Whether the drive reads the sector of `$01` bytes on track 1 during the
   boot was not traced (`media.json`).
+- Which of stage 3's creatures *Zzap!64* meant by those that "eat away
+  the pipe work", and whether its fatal "stray pipes" are the blocks the
+  hatches drop (`enemy_hatch`), is not settled.
