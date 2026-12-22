@@ -66,16 +66,20 @@ start, SPACE next page, RETURN ends a name.
   Monitor is destroyed. Four Monitors in all (*simulator*).
 - `fire_or_launch`: at most four guards and two enemy shots. A guard or
   gun fires only within three cells each way, only along its lines, and
-  only while the Monitor moves or the stick is pushed, except on levels
-  12 and 13 (*live*: no shots in 1,200 frames standing still on four
-  levels, 12 on level 13).
+  only while the Monitor moves or the stick is pushed, and not while the
+  probe is out. Levels 12 and 13 leave out the last two conditions
+  (*simulator*, 3,000 frames on each of 13 levels: 0 shots standing still
+  and 0 with the probe out on the 11 outside the seventh city, 0 to 107
+  moving; on level 13, 29, 29, and 76).
 - Guards come to within three cells, Watchers to within one, Assassins
   all the way. `choose_step` treats characters from `$80` as walls, so
   the forcefields, `$7C`-`$7F`, are open to guards (*simulator*: on five
   levels an Assassin with a lit forcefield before it walked in and was
   destroyed, and the score did not change).
 - Forcefields are lit on alternate rounds (`animate_beams`), and on
-  levels 6 and 7 they also rest for 20 rounds in 40.
+  levels 6 and 7 they also rest for 20 rounds in 40. Those two levels hold
+  no switch at all; all sixteen of their doorways name trap 0, which is
+  a floor gun on one side and an energy pod on the other.
 - On levels 14 and 15 `check_traps` opens a hatch or gun only for 50
   frames after the Monitor is within one cell of a shut pod or switch
   (*live*).
@@ -114,10 +118,19 @@ headers at `$EC00`, doorways at `$ED00`-`$EFFF`, traps at `$F400`-`$FB7C`.
 
 ## The listing's error rate
 
+A sample of 60 of the listing's 1,083 comments (seed 2212), checked by a
+separate agent on `claude-opus-5-6`, found 7 wrong, 11.7 % (95 % interval
+5.8 % to 22.2 %), which is over the kit's mark of 2 in 60. Each was wrong
+in a detail: a sprite named that is not moved, table indexes, a second
+value held by a variable, what a zero sign byte means, a colour that
+changes, and a column that is 8 pixels in. All 7 were corrected. An audit
+is recommended.
+
 ## Live tests
 
 - Counts over 400 frames of the rounds' routines.
-- Guards' fire with the Monitor still and moving, on four levels.
+- Guards' fire with the Monitor still, moving, and with the probe out,
+  on 13 levels in the simulator and four in the emulator.
 - The eighth city's traps, still for 800 frames and then walking.
 - Destroyers with the clock running and stopped.
 - Every write to the clock's registers from a cold boot.

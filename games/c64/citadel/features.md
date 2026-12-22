@@ -24,7 +24,7 @@ Sources, all read 22 December 2026:
 | The Monitor moves in four directions | live | `choose_direction`, `scroll_and_move` |
 | Fire with a direction shoots eight ways | live | `run_weapon` |
 | Traps open as the Monitor comes near | live | `check_traps`, `open_next_trap` |
-| Six types of mobile guard (Zzap!) | differs | the game has eight, all named on its title pages |
+| Eight types of mobile guard | live | types `$20`-`$27`; all named on the title pages |
 | Four types of floor gun | live | types `$18`-`$1B` |
 | Capture probe: two presses, hold | live | `run_weapon`, `start_probe`, `run_probe`, `use_probe` |
 | A captured robot sits in one of eight places | live | `move_guard`, `fire_direction` |
@@ -43,10 +43,11 @@ Sources, all read 22 December 2026:
 
 ## Beyond the documentation
 
-- Guards and guns hold their fire while the Monitor stands still, but not
-  in the seventh city.
+- Guards and guns hold their fire while the Monitor stands still or the
+  probe is out, but not in the seventh city.
 - Guards walk into lit forcefields and are destroyed, for no points.
-- The fourth city's forcefields rest and return on a timer.
+- The fourth city has no switches; its forcefields rest and return on a
+  timer.
 - The eighth city's hatches wait for the Monitor to reach a pod or switch.
 - An empty hatch can send a Destroyer, by the clock's seconds.
 - The Monitor's dome is a display: a spiral, letters and energy costs.
