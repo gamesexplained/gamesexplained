@@ -23,7 +23,7 @@ authored, the secrets, quirks and bugs), **Levels** or **Maps**
 (`levels.html`, authored, for every game with more than one level, map,
 room, stage or screen; "Maps or levels", below, names it), **Graphics**
 (`graphics.html`, authored, for every game with things that move;
-"Graphics", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, `features.md` and git).
+"Graphics", below), **Source code** (`source.html`, generated from `listing.json`), **About** (generated from `game.json`, the open questions in `features.md`, and git).
 `kit/scripts/build.py` assembles them; you write the authored ones.
 `facts.md`, `cheats.md` and `orientation.md` stay in the repository and
 no tab shows them, so what a reader should see from them goes on an
@@ -61,7 +61,9 @@ sentence is about memory rather than what the bytes are: a range, where
 something sits, a byte to patch, a chip register, an address in another
 game. Where the label at an address names less than the sentence means
 (the first of a run of records), give the address and say how the rest
-follow. `check_listing.py` refuses an address in a sentence about the
+follow. A name never takes its own address after it, `choose_way
+($1CAD)` or `choose_way at $1CAD`, however short the name: its link
+shows the address already. `check_listing.py` refuses an address in a sentence about the
 code where the listing has a name for it, and `names.py --write` puts
 the names in; an address it flags that the sentence needs is written
 `<code data-address>$1CAD</code>`, which still opens the Source tab.
@@ -451,9 +453,7 @@ its music or its maps can put that first instead.
   Write a link by the part's own page, `source-<id>.html#1234`, never
   `source.html#1234`: the first part changes when a part is added before
   it. A part that lies over another is shown laid over it, its own rows
-  marked. The About tab keeps one map of memory, as for any game:
-  the part the others are loaded over, with what they load marked as
-  varying with the part. An About layout of the game's own writes
+  marked. An About layout of the game's own writes
   `{{data_links}}` where the symbol maps and listings are named.
 - **Stepping through things of one kind**, the rooms of a levels page as
   much as the parts of a game, uses one control: the one before, a list

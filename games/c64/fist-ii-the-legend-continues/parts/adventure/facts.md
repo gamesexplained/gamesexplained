@@ -309,11 +309,7 @@ delivered. With that crossing modelled, the search (`solver/solve.py`,
 reading the committed listing) finds all eight scrolls in the order 1, 8,
 2, 4, 3, 6, 7, 5 and reaches room 122 through rooms 34, 97-99, 76 and
 60-63. The crossing and scrolls 3, 7 and 5 have not been driven in the
-emulator. Which scrolls the ending needs: `solver/subsets.py` runs the same
-model over every order of delivering scrolls (21 December 2026). Every
-set that reaches room 122 holds scrolls 1, 2, 3, 4, 6, and 8, and that
-set alone reaches it; scrolls 5 and 7 are never needed. The game itself
-never counts the scrolls (`$218C`). The last two volcano rooms and the ending have been played on
+emulator. The last two volcano rooms and the ending have been played on
 the page machine (`lib/c64-machine.js`) from a game started in room 62
 with every non-scroll encounter in `obj_list` marked done: the type-3
 exits at column 69 are holes (`scan_room_exits` sends type 3 to `$06E3`
@@ -344,18 +340,7 @@ lighting the dark rooms (a zone's colours), 8 surviving the poison rooms
 
 ## Open questions
 
-- Two AI combinations: `$31F2` stores into `$B4` without `,X`, so
-  combination 8 sets up combination 5 in the hero's slot, which only
-  `opponent_ai` reads, and only for a fighter with `$0454`,X set: never the
-  hero (`$0454` = 0, `$0455` = 1, written nowhere).
-- `$4A39` makes a negative step positive in place.
-- Only voice 1 restarts its vibrato on a new note (`$F6F0`).
-- 1,200 bytes at `$E910` have no reader found. The images at `$B746`-`$BEC5`
-  are the fighters' heads, six for each graphics set, read through the
-  pointer from `$26B9`/`$26BE` (`$26A9`, `$26AE`); the character set at `$E000`
-  is scenery set 2's, chosen by `$0E40` = `$08` into `$D018` (`$3BFD`).
-- An older build's start-up at `$C280`-`$C3BA` is never reached.
-- How the port-1 second fighter would be switched on.
+See the game's `features.md`, Open questions, which the About tab shows.
 
 ## Live tests
 

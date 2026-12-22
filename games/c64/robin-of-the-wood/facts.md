@@ -3090,8 +3090,9 @@ calls as a game starts (`$8E75`) and `warp_draw` after a warp (`$C1D8`).
 
 ## The listing's error rate
 
-The contributor's run was made on a model nobody recorded, so the listing
-was checked by a maintainer (`kit/CHECKING.md`), with checkers on
+The contributor's run was made on DeepSeek v4.1 Flash
+(`deepseek/deepseek-v4.1-flash`, hosted by Mistral), which is not a
+proven model, so the listing was checked by a maintainer (`kit/CHECKING.md`), with checkers on
 claude-opus-5-5 that wrote none of it.
 
 - **Sample, seed 61219.** 65 of the listing's 1,032 comments: 60 of the
