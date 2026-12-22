@@ -135,6 +135,11 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">07 · Secret</p>
   <h2 class="t">Secret: debugging aids left in</h2>
   <p>Kayaking keeps two debugging aids that the game never calls. One draws the kayak's position along the river into the clock (<a href="source-kayaking.html#7A0C"><code>debug_position</code></a>), the other colours each quarter of the hull that touches the bank (<a href="source-kayaking.html#77B6"><code>debug_bumps</code></a>). The swimming events still record the highest raster line their column drawing has reached at <code>$BFFF</code>, a timing check left in.</p>
+  <div class="plate">
+    <p class="ft-controls" style="grid-template-columns:auto 1fr;align-items:center"><label for="kayakPos">The kayak's position</label><input type="range" id="kayakPos" min="0" max="4095" value="291"></p>
+    <canvas id="kayakClock" width="24" height="9" role="img" aria-label="The clock sprite with the kayak's position drawn into it" style="background:#4a4a4a;image-rendering:pixelated;width:216px;padding:6px"></canvas>
+    <p class="cap"><span id="kayakPosV"></span> <a href="source-kayaking.html#7A0C"><code>debug_position</code></a>, run on the kit's 6502 over Kayaking's own code: it draws the high byte of the position as one digit and the low byte as two, so the clock shows the position in hexadecimal, A to F drawn from the same font.</p>
+  </div>
 </section>
 
 <section id="cycling-creep">
@@ -158,23 +163,30 @@ sup.fn + sup.fn::before{content:","}
 <section id="sudden-death">
   <p class="fig">11 · Secret</p>
   <h2 class="t">Secret: sudden death, then both lose</h2>
-  <p>A fencing bout level on hits when time runs out goes to sudden death (<a href="source-fencing.html#2C88"><code>to_sudden_death</code></a>): both fencers are set one hit short of the win, with a minute on the clock. If that runs out too, the board says BOTH FENCERS ASSESSED A LOSS. A second rule applies only in practice: the droid's skill is drawn again at random after every hit (<a href="source-fencing.html#26C2"><code>add_hit</code></a>), whatever level was chosen.</p>
+  <p>A fencing bout level on hits when time runs out goes to sudden death (<a href="source-fencing.html#2C88"><code>to_sudden_death</code></a>): both fencers are set one hit short of the win, with a minute on the clock. If that runs out too, the board says BOTH FENCERS ASSESSED A LOSS (<a href="source-fencing.html#2D29"><code>both_lose</code></a>). Each fencer is given a loss and is written down as having hit the other five times, so neither gets the win and both are scored as losers who made five hits. A second rule applies only in practice: the droid's skill is drawn again at random after every hit (<a href="source-fencing.html#26C2"><code>add_hit</code></a>), whatever level was chosen.</p>
+</section>
+
+<section id="fencing-score">
+  <p class="fig">12 · Bug</p>
+  <h2 class="t">Bug: one hit beats four in the fencing standings</h2>
+  <p>When the bouts are over, <a href="source-fencing.html#2937"><code>scores</code></a> gives each fencer a score and <a href="source-fencing.html#2A12"><code>standings_sort</code></a> lists them from the highest. The board never shows the numbers. With two joysticks a fencer earns 100 for each win, less 100 for every two losses down to zero, and 10 for each hit made on the others. The hits a fencer took should come off next. Instead the routine reads the record's ninth byte, the hits the droid scored on that fencer. With two joysticks there is no droid, so the byte still holds the character 0. That character is 30 as a number, so every score loses 30. Below 30 the subtraction wraps round. A loser who made one hit scores 80 and one who made two scores 90, while three hits score 0, four score 10, and the five of a double loss score 20.</p>
+  <p>So a fencer beaten 5 to 1 is placed above one beaten 5 to 4. Against the droid, on one joystick, the hits are added as characters too: every lost bout starts from 300 and adds 10 a hit, a win scores 450 whatever the droid made, and a double loss, at 350, places a fencer above every lost bout.</p>
 </section>
 
 <section id="high-jump-quirks">
-  <p class="fig">12 · Secret</p>
+  <p class="fig">13 · Secret</p>
   <h2 class="t">Secret: three rules of the high jump</h2>
   <p>A run past the take-off zone is a fault, but it sends the jumper back to the start of the same attempt and is not counted as a failure. A failure is carried over a passed height, so a jumper who failed once and then passed starts the next height on their second attempt. And from 2.45 m the game stops offering a pass: the stick goes straight to the run. The players jump from the last to the first, attempt by attempt, and Javelin's players throw in the same order.</p>
 </section>
 
 <section id="rowing-keys">
-  <p class="fig">13 · Secret</p>
+  <p class="fig">14 · Secret</p>
   <h2 class="t">Secret: two keys that do nothing</h2>
   <p>During a race Rowing reads F5 and F3, which set and clear a flag at <code>$A017</code> that the game never reads. Cycling reads the same two keys.</p>
 </section>
 
 <section id="pal-sprites">
-  <p class="fig">14 · Secret</p>
+  <p class="fig">15 · Secret</p>
   <h2 class="t">Secret: the ceremony checks for a European machine</h2>
   <p>The closing ceremony, like Rowing, reads the KERNAL's flag for a PAL machine, <code>$02A6</code>, so that a sprite moving off the left of the screen comes back in on the right without a jump. A PAL line has 504 sprite positions, not 512, and a sprite that wrapped by the American count would land 8 pixels out of place. Rowing makes the same check for its sprites at the left edge.</p>
 </section>
@@ -205,4 +217,27 @@ sup.fn + sup.fn::before{content:","}
   });
 })();
 </script>
+<script src="../../lib/cpu6502.js"></script>
+<script>
+/* sg2-debug-position */
+// Runs Kayaking's debug_position ($7A0C) with the kayak's position in kayak_y ($3E, $3F) and draws the
+// clock sprite ($5E40) it writes, drawn in white.
+(function () {
+  const cv = document.getElementById('kayakClock'), inp = document.getElementById('kayakPos');
+  if (!cv || typeof C64 === 'undefined' || typeof C64Cpu === 'undefined') return;
+  C64.load('parts/kayaking/listing.json').then(L => {
+    const ctx = cv.getContext('2d');
+    function draw() {
+      const v = +inp.value, m = new Uint8Array(L.ram);
+      m[0x3E] = v & 255; m[0x3F] = v >> 8; m.fill(0, 0x5E40, 0x5E7F);
+      new C64Cpu.CPU(m, { port: 0x35, io: { read: () => 0, write: () => {} } }).call(0x7A0C, {}, { maxSteps: 100000 });
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      C64.drawSprite(ctx, m.subarray(0x5E40, 0x5E7F), 0, 0, 1, C64.PAL[1]);
+      document.getElementById('kayakPosV').textContent = 'Position ' + v + ' ($' + v.toString(16).toUpperCase().padStart(3, '0') + '):';
+    }
+    inp.addEventListener('input', draw); draw();
+  });
+})();
+</script>
+
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
