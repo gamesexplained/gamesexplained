@@ -106,7 +106,7 @@ sup.fn + sup.fn::before{content:","}
   <h2 class="t">Four splashes for four distances</h2>
   <p class="lede">A ball that lands in the water turns into a splash: four frames, blocks <code>$9A</code> to <code>$9D</code>, one a tick of a frame timer (<a href="source.html#3CAB" title="$3CAB"><code>animate_splash</code></a>). <a href="source.html#3CDB" title="$3CDB"><code>draw_splash_shape</code></a> writes them just before, choosing one of four sizes by how far away the ball is: the nearer the ball, the bigger the splash.</p>
   <div class="plate"><canvas id="wCv" class="gg-px" aria-label="The four splash sizes, each as four frames"></canvas>
-  <p class="cap">Each size is a list of bytes and where they go in the four blocks (<a href="source.html#3D49" title="$3D49"><code>splash_offsets_1</code></a> and <a href="source.html#3D71" title="$3D71"><code>splash_bytes_1</code></a>, and so on), written by its own routine (<a href="source.html#3D09" title="$3D09"><code>splash_size_1</code></a> to <a href="source.html#3D39" title="$3D39"><code>_4</code></a>). Rows: size 1, the nearest, to size 4.</p></div>
+  <p class="cap">Each size is a list of bytes and where they go in the four blocks (<a href="source.html#3D49" title="$3D49"><code>splash_offsets_1</code></a> and <a href="source.html#3D71" title="$3D71"><code>splash_bytes_1</code></a>, and so on), written by its own routine (<a href="source.html#3D09" title="$3D09"><code>splash_size_1</code></a> to <a href="source.html#3D39" title="$3D39"><code>_4</code></a>). Rows: size 1, the nearest, to size 4. The last column plays each size in place, a block every 12 frames as frame timer 6 runs out (<code>$3CA0</code> starts it with 12), then a pause before it plays again.</p></div>
 </section>
 
 <section id="fonts">
@@ -187,11 +187,15 @@ sup.fn + sup.fn::before{content:","}
       bcx.fillStyle = P[c]; for (let r = 0; r < 8; r++) for (let px = 0; px < 8; px++) if (d[r * 3] & (0x80 >> px)) bcx.fillRect(x + px * bz, y + r * bz, bz, bz);
       bcx.fillStyle = '#2f3136'; bcx.font = '600 14px IBM Plex Mono, monospace'; bcx.fillText(hx(b), x, y + 8 * bz + 18); bcx.fillText(t, x, y + 8 * bz + 36); });
     // The splash: each size writes its bytes at offsets from $6680 (blocks $9A-$9D).
-    const ws = 3, wcx = C64.canvas($('wCv'), 4 * (24 * ws + 10) + 60, 4 * (21 * ws + 10));
+    const ws = 3, wcx = C64.canvas($('wCv'), 5 * (24 * ws + 10) + 80, 4 * (21 * ws + 10));
     for (let z = 1; z <= 4; z++) { const r = A('splash_size_' + z), n = m[r + 1] + 1, off = A('splash_offsets_' + z), by = A('splash_bytes_' + z), sp = new Uint8Array(256);
       for (let i = 0; i < n; i++) sp[m[off + i]] = m[by + i];
       const y = (z - 1) * (21 * ws + 10); wcx.fillStyle = '#2f3136'; wcx.font = '600 12px IBM Plex Mono, monospace'; wcx.fillText('size ' + z, 0, y + 30);
-      for (let q = 0; q < 4; q++) { const x = 60 + q * (24 * ws + 10); wcx.fillStyle = P[6]; wcx.fillRect(x, y, 24 * ws, 21 * ws); C64.drawSprite(wcx, sp.subarray(q * 64, q * 64 + 63), x, y, ws, P[1]); } }
+      for (let q = 0; q < 4; q++) { const x = 60 + q * (24 * ws + 10); wcx.fillStyle = P[6]; wcx.fillRect(x, y, 24 * ws, 21 * ws); C64.drawSprite(wcx, sp.subarray(q * 64, q * 64 + 63), x, y, ws, P[1]); }
+      // in place: one block each 12 frames (frame timer 6, started with 12 by $3CA0), then hidden; here a pause of 24 frames before it plays again
+      const lx = 60 + 4 * (24 * ws + 10) + 20; let wk = 0;
+      const live = () => { const q = Math.floor(wk / 12); wcx.fillStyle = P[6]; wcx.fillRect(lx, y, 24 * ws, 21 * ws); if (q < 4) C64.drawSprite(wcx, sp.subarray(q * 64, q * 64 + 63), lx, y, ws, P[1]); };
+      live(); loops.push(() => { wk = (wk + 1) % 72; if (wk % 12 === 0) live(); }); }
     // Fonts.
     const FONT = { 1: [A('font1'), 64], 2: [A('font2'), 160], 3: [A('font3'), 201] };
     function font() { const [fa, n] = FONT[$('fSel').value], z = 3, cw = 8 * z + 6, rows = Math.ceil(n / 16), fc = C64.canvas($('fCv'), 40 + 16 * cw, rows * cw);
