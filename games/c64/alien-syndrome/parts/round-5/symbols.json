@@ -3321,13 +3321,13 @@
   },
   {
    "address": 5435,
-   "name": "port_2_operand",
+   "name": "player_1_port",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 5442,
-   "name": "port_1_operand",
+   "name": "player_2_port",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -5019,13 +5019,13 @@
   },
   {
    "address": 10610,
-   "name": "score_screen_offsets",
+   "name": "score_digit_offsets",
    "type": "Field",
    "kind": "user"
   },
   {
    "address": 10613,
-   "name": "score_digit_offsets",
+   "name": "score_screen_offsets",
    "type": "Field",
    "kind": "user"
   },
@@ -12162,7 +12162,7 @@
   {
    "address": 33,
    "type": "line",
-   "text": "Where replace_tile writes on one screen."
+   "text": "Where replace_tile writes on one screen; follow_players also uses it as a work byte."
   },
   {
    "address": 34,
@@ -12502,7 +12502,7 @@
   {
    "address": 109,
    "type": "line",
-   "text": "Per player: comrades rescued in this round, which sets the points for the next."
+   "text": "Per player: comrades rescued since the player last lost a life (lose_life clears it), which sets the points for the next."
   },
   {
    "address": 111,
@@ -13097,7 +13097,7 @@
   {
    "address": 1889,
    "type": "line",
-   "text": "Notes which of the sound voices 2 and 3 are free; makes the screen's pulsing tiles change (swapping eight-byte character shapes from the list at $2B6A), more often in round 3; and once a second counts the clock down. At 0 the time is up."
+   "text": "Notes which of the sound voices 2 and 3 are free; clears the wall and alien flags of the exit's characters once no comrades are left, and of the moving tiles' characters while door_phase is 6; makes the screen's pulsing tiles change (swapping eight-byte character shapes from the list at $2B6A), more often in round 3; and once a second counts the clock down. At 0 the time is up."
   },
   {
    "address": 2001,
@@ -13147,7 +13147,7 @@
   {
    "address": 2331,
    "type": "line",
-   "text": "At line $28: writes all eight sprites' positions and frames (players, shots and bonus) to the VIC from the tables in zero page, black colours, and sets the interrupt for the first alien that needs the multiplexed sprite 5."
+   "text": "At line $28: writes seven sprites' positions and frames (the players, their shots, the alien bullet and the bonus) to the VIC from the tables in zero page, blanks the multiplexed sprite 5, sets black colours, and sets the interrupt for the first alien that needs sprite 5."
   },
   {
    "address": 2586,
@@ -13497,7 +13497,7 @@
   {
    "address": 5435,
    "type": "line",
-   "text": "The low byte of the LDA $DC00 operand in read_keys: player two's port, set by read_hand_over."
+   "text": "The low byte of the first LDA $DC00 operand in read_keys, set by read_hand_over: the port player one's joystick is read from."
   },
   {
    "address": 5442,
@@ -13887,7 +13887,7 @@
   {
    "address": 10152,
    "type": "line",
-   "text": "Seventy-two low bytes of CIA 2 timer B values for set_split_timing, eight to a fine-scroll step, chosen by how many sprites sit near the top of the play area."
+   "text": "Seventy-two low bytes of CIA 2 timer B values for set_split_timing: for each count of sprites near the top of the play area (0 to 8), eight values, one for each fine-scroll position."
   },
   {
    "address": 10224,
@@ -13987,12 +13987,12 @@
   {
    "address": 10610,
    "type": "line",
-   "text": "Where each player's score goes in the status bar."
+   "text": "Where each player's score digits are in the hand-over area ($FF48 up)."
   },
   {
    "address": 10613,
    "type": "line",
-   "text": "Where each player's score digits are in the hand-over area at $FF48."
+   "text": "Where each player's score goes in the status bar."
   },
   {
    "address": 10616,
@@ -14622,7 +14622,7 @@
   {
    "address": 15360,
    "type": "line",
-   "text": "The status bar's screen: three rows of 40 characters at $3C00 in VIC bank 0, shown below the play area."
+   "text": "The status bar's screen: three rows of 40 characters at $3C00 in VIC bank 0, shown above the play area."
   },
   {
    "address": 15379,
@@ -14642,7 +14642,7 @@
   {
    "address": 15404,
    "type": "line",
-   "text": "The lives markers."
+   "text": "The cell before player one's lives markers ($3C2D-$3C2F): the base of draw_lives's indexed stores."
   },
   {
    "address": 15405,
@@ -14982,7 +14982,7 @@
   {
    "address": 45217,
    "type": "line",
-   "text": "Bytes after colour_copier's RTS, left from the packed file I that the copier was written over; not read."
+   "text": "Bytes after colour_copier's RTS, left from the packed file $67 that the copier was written over; not read."
   },
   {
    "address": 45312,
@@ -19657,7 +19657,7 @@
   {
    "address": 47080,
    "type": "line",
-   "text": "The rest of file I as loaded at $9C00-$C07F, still packed; unpacked at the start and not read again."
+   "text": "The rest of file $67 as loaded at $9C00-$C1C2, still packed; unpacked at the start and not read again."
   },
   {
    "address": 48104,
@@ -19672,7 +19672,7 @@
   {
    "address": 49152,
    "type": "line",
-   "text": "The last 125 bytes of the leftover packed file, to $C07C."
+   "text": "The last 451 bytes of the leftover packed file, to $C1C2; after them, RAM as it was at power-on."
   },
   {
    "address": 57344,
@@ -19727,7 +19727,7 @@
   {
    "address": 57989,
    "type": "line",
-   "text": "The byte before tile_x_lo."
+   "text": "The last entry of screen_row_hi (screen row 24); tile_x_lo's loop also uses its address as a base."
   },
   {
    "address": 57990,

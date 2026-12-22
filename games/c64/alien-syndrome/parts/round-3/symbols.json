@@ -3321,13 +3321,13 @@
   },
   {
    "address": 5429,
-   "name": "port_2_operand",
+   "name": "player_1_port",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 5436,
-   "name": "port_1_operand",
+   "name": "player_2_port",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -4929,13 +4929,13 @@
   },
   {
    "address": 10455,
-   "name": "score_screen_offsets",
+   "name": "score_digit_offsets",
    "type": "Field",
    "kind": "user"
   },
   {
    "address": 10458,
-   "name": "score_digit_offsets",
+   "name": "score_screen_offsets",
    "type": "Field",
    "kind": "user"
   },
@@ -11964,7 +11964,7 @@
   {
    "address": 33,
    "type": "line",
-   "text": "Where replace_tile writes on one screen."
+   "text": "Where replace_tile writes on one screen; follow_players also uses it as a work byte."
   },
   {
    "address": 34,
@@ -12304,7 +12304,7 @@
   {
    "address": 109,
    "type": "line",
-   "text": "Per player: comrades rescued in this round, which sets the points for the next."
+   "text": "Per player: comrades rescued since the player last lost a life (lose_life clears it), which sets the points for the next."
   },
   {
    "address": 111,
@@ -12959,7 +12959,7 @@
   {
    "address": 2325,
    "type": "line",
-   "text": "At line $28: writes all eight sprites' positions and frames (players, shots and bonus) to the VIC from the tables in zero page, black colours, and sets the interrupt for the first alien that needs the multiplexed sprite 5."
+   "text": "At line $28: writes seven sprites' positions and frames (the players, their shots, the alien bullet and the bonus) to the VIC from the tables in zero page, blanks the multiplexed sprite 5, sets black colours, and sets the interrupt for the first alien that needs sprite 5."
   },
   {
    "address": 2580,
@@ -13314,7 +13314,7 @@
   {
    "address": 5429,
    "type": "line",
-   "text": "The low byte of the LDA $DC00 operand in read_keys: player two's port, set by read_hand_over."
+   "text": "The low byte of the first LDA $DC00 operand in read_keys, set by read_hand_over: the port player one's joystick is read from."
   },
   {
    "address": 5436,
@@ -13684,7 +13684,7 @@
   {
    "address": 9997,
    "type": "line",
-   "text": "Seventy-two low bytes of CIA 2 timer B values for set_split_timing, eight to a fine-scroll step, chosen by how many sprites sit near the top of the play area."
+   "text": "Seventy-two low bytes of CIA 2 timer B values for set_split_timing: for each count of sprites near the top of the play area (0 to 8), eight values, one for each fine-scroll position."
   },
   {
    "address": 10069,
@@ -13784,12 +13784,12 @@
   {
    "address": 10455,
    "type": "line",
-   "text": "Where each player's score goes in the status bar."
+   "text": "Where each player's score digits are in the hand-over area ($FF48 up)."
   },
   {
    "address": 10458,
    "type": "line",
-   "text": "Where each player's score digits are in the hand-over area at $FF48."
+   "text": "Where each player's score goes in the status bar."
   },
   {
    "address": 10461,
@@ -14334,7 +14334,7 @@
   {
    "address": 15360,
    "type": "line",
-   "text": "The status bar's screen: three rows of 40 characters at $3C00 in VIC bank 0, shown below the play area."
+   "text": "The status bar's screen: three rows of 40 characters at $3C00 in VIC bank 0, shown above the play area."
   },
   {
    "address": 15379,
@@ -14354,7 +14354,7 @@
   {
    "address": 15404,
    "type": "line",
-   "text": "The lives markers."
+   "text": "The cell before player one's lives markers ($3C2D-$3C2F): the base of draw_lives's indexed stores."
   },
   {
    "address": 15405,
@@ -14689,7 +14689,7 @@
   {
    "address": 45217,
    "type": "line",
-   "text": "Bytes after colour_copier's RTS, left from the packed file I that the copier was written over; not read."
+   "text": "Bytes after colour_copier's RTS, left from the packed file U that the copier was written over; not read."
   },
   {
    "address": 45312,
@@ -19364,7 +19364,7 @@
   {
    "address": 47080,
    "type": "line",
-   "text": "The rest of file I as loaded at $9C00-$C07F, still packed; unpacked at the start and not read again."
+   "text": "The rest of file U as loaded at $9C00-$C017, still packed; unpacked at the start and not read again."
   },
   {
    "address": 48104,
@@ -19379,7 +19379,7 @@
   {
    "address": 49152,
    "type": "line",
-   "text": "The last 125 bytes of the leftover packed file, to $C07C."
+   "text": "The last 24 bytes of the leftover packed file, to $C017; after them, RAM as it was at power-on."
   },
   {
    "address": 57344,
@@ -19434,7 +19434,7 @@
   {
    "address": 57989,
    "type": "line",
-   "text": "The byte before tile_x_lo."
+   "text": "The last entry of screen_row_hi (screen row 24); tile_x_lo's loop also uses its address as a base."
   },
   {
    "address": 57990,
