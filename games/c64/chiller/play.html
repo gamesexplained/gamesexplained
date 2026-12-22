@@ -126,8 +126,6 @@ th{font-weight:700;color:var(--ink-soft)}
 .pl-panel[hidden]{display:none}
 .pl-panel h3{margin:0 0 6px;font-size:17px}
 .pl-under{margin-top:12px;border-top:none;padding-top:0}
-.pl-mem{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line);cursor:crosshair;background:#000}
-.pl-mem-tip{font-family:var(--fm);font-size:12px;color:var(--ink-soft);min-height:1.6em;margin-top:6px}
 .pl-voices{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-family:var(--fm);font-size:13px;color:var(--ink-soft);max-width:620px}
 .pl-voices .bar{position:relative;height:22px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);overflow:hidden}
 .pl-voices .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,var(--ink-soft) 6px 8px)}
@@ -156,12 +154,6 @@ section table{margin:6px 0 18px}
       <div id="pl-layers" hidden role="group" aria-label="The video chip's layers as a stack of ten panes, each labelled"><div class="stage"></div><div class="ctl"><label>Spread <input type="range" min="8" max="100" value="40" data-l="gap"></label><label>Zoom <input type="range" min="-900" max="300" value="-420" data-l="zoom"></label><button type="button" data-l="reset">Reset the view</button></div><p class="key">Drag to turn the stack. Back to front: <b>BG</b> the border and background colour, <b>CH</b> the characters (the scenery and the score), then a pane for each sprite, <b>S0</b> to <b>S7</b>. S0 is the one you steer; S2 to S6 are the enemies, each on its path script. A sprite the game puts behind the scenery slides back behind CH; a dashed pane is a sprite switched off.</p></div>
       <div class="pl-race" id="pl-race" hidden><span id="pl-race-msg"></span> <button type="button" id="pl-race-go">👻 Race your ghost</button> <button type="button" id="pl-race-no" aria-label="No thanks">✕</button></div>
       <div class="pl-over" id="pl-over"><span id="pl-over-msg">Loading the game's bytes…</span></div>
-    </div>
-    <div class="pl-panel pl-under" id="pl-memory" hidden>
-      <h3>The memory as the game uses it</h3>
-      <canvas class="pl-mem" id="pl-mem" width="512" height="128" role="img" aria-label="The game's 64 KB, one dot per byte: a column is 128 bytes, $0000 at the left and $FFFF at the right"></canvas>
-      <p class="pl-mem-tip" id="pl-mem-tip">Hover for the address; click to open it in the source.</p>
-      <p class="cap">One dot per byte, 128 to a column, from <code>$0000</code> at the left to <code>$FFFF</code> at the right, laid out and coloured as the Source tab's map. A byte the game wrote in the last frames <b>flashes white</b> and fades; the routines the game ran in the last frame are <b>striped</b> (those the lab below lists). The port reads its memory directly, so only writes can be seen, not reads.</p>
     </div>
     <div class="pl-panel pl-under" id="pl-voices" hidden>
       <h3>The sound chip's three voices</h3>
@@ -209,7 +201,6 @@ section table{margin:6px 0 18px}
       <span>Show</span>
       <button type="button" data-show="ghost" aria-pressed="false" title="Your best run of this screen so far, replayed as a see-through boy beside you">👻 Ghost</button>
       <button type="button" data-show="paths" aria-pressed="false" title="A trail of dots ahead of each enemy: where its path script takes it next">Enemy paths</button>
-      <button type="button" data-show="memory" aria-pressed="false" title="The game's 64 KB, one dot per byte, lit where the code writes">Memory</button>
       <button type="button" data-show="voices" aria-pressed="false" title="The sound chip's three voices: the note each plays and how loud">Sound voices</button>
     </div>
     <p class="pl-show-note" id="pl-show-note" aria-live="polite"></p>
@@ -3636,7 +3627,7 @@ const fx = (function () {
 
 // --- what the page can show over the game. Each reads the port's memory and chips and changes
 // nothing, except the tune, which puts the re-release's music into memory as a byte edit would.
-const SHOW = { ghost: false, paths: false, memory: false, voices: false };
+const SHOW = { ghost: false, paths: false, voices: false };
 const showNote = $('pl-show-note');
 const recAt = M => M[0x11] | (M[0x12] << 8);          // the screen's settings record ($7000 on)
 const LEVEL_OF = new Map([0x7000, 0x7080, 0x7100, 0x7180, 0x7200, 0x7300, 0x7380, 0x7400, 0x7480, 0x7500].map((a, i) => [a, i]));
@@ -3762,49 +3753,6 @@ const paths = (function () {
   return { paint, trace };
 })();
 
-// The memory: a dot per byte, in the Source tab's colours, written bytes flashing white
-const memory = (function () {
-  const cvm = $('pl-mem'), mctx = cvm.getContext('2d'), mimg = mctx.createImageData(512, 128), tip = $('pl-mem-tip');
-  const KIND = { code: [232, 163, 61], graphics: [111, 199, 212], levels: [143, 209, 122], sound: [217, 127, 110], text: [237, 241, 113],
-    tables: [143, 127, 224], variables: [196, 108, 113], runtime: [58, 61, 106], rom: [42, 44, 74], other: [46, 102, 114], unused: [18, 20, 44] };
-  const kind = new Uint8Array(0x10000), kinds = Object.keys(KIND), label = [], span = new Map();
-  const heat = new Float32Array(0x10000), age = new Uint32Array(0x10000).fill(0xFFFFFFFF);
-  let prev = null, routineSpans = [];
-  const at = a => (((a & 127) << 9) | (a >> 7)) * 4;   // byte a's dot: column a >> 7, row a & 127
-  // a routine's bytes: from its label to the next one, at most 128
-  fetch('memmap.json').then(r => r.json()).then(m => {
-    for (const [a, n, k] of m.runs) kind.fill(kinds.indexOf(k) < 0 ? kinds.length - 1 : kinds.indexOf(k), a, a + n);
-    for (const [a, n] of m.symbols || []) label.push([a, n]);
-    label.forEach(([a, n], i) => span.set(n, [a, Math.min(128, (label[i + 1] ? label[i + 1][0] : 0x10000) - a)]));
-  }, () => {});
-  function frame() {
-    if (!rt) return;
-    const M = rt.M;
-    if (!prev) prev = M.slice();
-    for (let a = 0; a < 0x10000; a++) if (M[a] !== prev[a]) { heat[a] = 1; age[a] = played; prev[a] = M[a]; }
-    routineSpans = [];
-    for (const n of rt.seen) { const sp = span.get(n) || (names.has(n) ? [names.get(n), 1] : null); if (sp) routineSpans.push(sp); }
-    const d = mimg.data;
-    for (let a = 0; a < 0x10000; a++) {
-      const k = KIND[kinds[kind[a]]], h = heat[a], o = at(a);
-      d[o] = k[0] * 0.55 + (255 - k[0] * 0.55) * h; d[o + 1] = k[1] * 0.55 + (255 - k[1] * 0.55) * h; d[o + 2] = k[2] * 0.55 + (255 - k[2] * 0.55) * h; d[o + 3] = 255;
-      if (h) heat[a] = h < 0.03 ? 0 : h * 0.86;
-    }
-    for (const [a0, n] of routineSpans)                   // the routines that ran: striped
-      for (let a = a0; a < a0 + n && a < 0x10000; a++) if (((a & 127) + (a >> 7)) % 3 === 0) { const o = at(a); d[o] = d[o + 1] = d[o + 2] = 255; }
-      else { const o = at(a); d[o] *= 0.5; d[o + 1] *= 0.5; d[o + 2] *= 0.5; }
-    mctx.putImageData(mimg, 0, 0);
-  }
-  const addrOf = e => { const b = cvm.getBoundingClientRect(); const x = Math.floor((e.clientX - b.left) / b.width * 512), y = Math.floor((e.clientY - b.top) / b.height * 128); return (Math.max(0, Math.min(511, x)) << 7) | Math.max(0, Math.min(127, y)); };
-  cvm.addEventListener('mousemove', e => {
-    const a = addrOf(e); let sym = null;
-    for (const s of label) { if (s[0] <= a) sym = s; else break; }
-    const ago = age[a] === 0xFFFFFFFF ? 'not written since you opened this' : 'last written ' + secs(Math.max(0, played - age[a])) + ' ago';
-    tip.textContent = '$' + hex(a, 4) + ' · ' + kinds[kind[a]] + (sym ? ' · ' + sym[1] + (sym[0] !== a ? ' + ' + (a - sym[0]) : '') : '') + ' · ' + (rt ? 'holds $' + hex(rt.M[a], 2) + ', ' : '') + ago;
-  });
-  cvm.addEventListener('click', e => { window.open('source.html#' + hex(addrOf(e), 4), '_blank'); });
-  return { frame, reset() { prev = null; heat.fill(0); age.fill(0xFFFFFFFF); } };
-})();
 
 // The voices: the SID's registers as the game wrote them, each voice's envelope worked out
 // from its attack, decay, sustain and release (the chip's own times, in ms) and its gate bit
@@ -3874,7 +3822,6 @@ $('pl-show').addEventListener('click', e => {
   const b = e.target.closest('button[data-show]'); if (!b) return;
   const k = b.dataset.show; SHOW[k] = !SHOW[k];
   b.setAttribute('aria-pressed', String(SHOW[k]));
-  if (k === 'memory') $('pl-memory').hidden = !SHOW.memory;
   if (k === 'voices') $('pl-voices').hidden = !SHOW.voices;
   if (k === 'ghost') showNote.textContent = SHOW.ghost ? ghost.note() : '';
   if (rt && (paused || !running)) draw();
@@ -3883,7 +3830,6 @@ $('pl-show').addEventListener('click', e => {
 // each frame of play, and each frame drawn
 function everyFrame() { if (!rt.busy && !replaying) ghost.step(); }
 function overlays(n) {
-  if (SHOW.memory) memory.frame();
   if (SHOW.voices) voices.frame(n * FRAME_MS);
   if (SHOW.ghost && played % 25 === 0) showNote.textContent = ghost.note();
 }
@@ -3942,7 +3888,7 @@ function boot(n) {
   if (tune === 2) setTune(rt, 2);
   level = n || 0;
   log = { n: level, cheats0: Object.assign({}, cheats), tune0: tune, ev: [] };
-  memory.reset(); played = 0; maxPlayed = 0; edits = []; keys = [];
+  played = 0; maxPlayed = 0; edits = []; keys = [];
   rt.tracing = true;
   if (n) { rt.jump(n); overMsg.textContent = 'Going to ' + LEVELS[n].toLowerCase() + '…'; over.hidden = false; }
   sound.attach(); input();
@@ -4114,7 +4060,7 @@ function seek(T) {
   const t0 = performance.now();
   replaying = true;
   try { rt = replayTo(T); } finally { replaying = false; }
-  played = T; paused = true; ghost.trim(T); memory.reset();
+  played = T; paused = true; ghost.trim(T);
 
   sound.attach(); draw(); lab();
   say('Moved to ' + secs(T) + ' (' + Math.round(performance.now() - t0) + ' ms to replay)');

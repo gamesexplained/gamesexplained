@@ -1,5 +1,4 @@
-// The Commodore 16 and Plus/4 on a page: TED's screen drawn from memory, and C16Map (the same
-// footprint widget as C64Map, with the TED machines' legend words). No dependencies. Exposes C16
+// The Commodore 16 and Plus/4 on a page: TED's screen drawn from memory. No dependencies. Exposes C16
 // (window.C16 on a page; globalThis.C16 in node, where kit/c16/frame.py tests it).
 //
 //   C16.render(mem, ted, opts) -> {w: 320, h: 200, px}   px: a TED colour byte for each pixel
@@ -592,11 +591,3 @@ globalThis.C16 = (function () {
 
   return { PALETTE, rgb, css, render, renderBands, rgba, draw, load, hex, timing, READ_ONES, latch, io, scnkey };
 })();
-
-// The TED machines' names for the footprint categories; the drawing is makeMemMap in memmap.js.
-if (globalThis.makeMemMap) {
-  globalThis.C16Map = globalThis.makeMemMap({
-    code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text', tables: 'tables',
-    variables: 'variables', runtime: 'screen, stack and the KERNAL’s and BASIC’s work area',
-    rom: 'ROM and I/O', unused: 'unused' });
-}

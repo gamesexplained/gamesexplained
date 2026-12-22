@@ -1,6 +1,5 @@
 // The Apple II on a page: its graphics drawn from memory, as the kit draws them
-// (kit/apple2/screen.py, which kit/apple2/test_frame.py holds this file to, pixel for pixel), and
-// Apple2Map (the same footprint widget as C64Map, with the Apple II's legend words).
+// (kit/apple2/screen.py, which kit/apple2/test_frame.py holds this file to, pixel for pixel).
 //
 //   Apple2.render(main, aux, sw, mode) -> {width: 560, height: 384, data}   RGBA, 4 bytes a pixel
 //   Apple2.draw(canvas, main, aux, sw, mode)                                  the same, onto a canvas
@@ -180,11 +179,3 @@ globalThis.Apple2 = (function () {
   });
   return { W, H, COLOURS, textBase, hiresBase, modeOf, render, draw, text, load, hex, monitor };
 })();
-
-// The Apple II's names for the footprint categories; the drawing is makeMemMap in memmap.js.
-if (globalThis.makeMemMap) {
-  globalThis.Apple2Map = globalThis.makeMemMap({
-    code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text', tables: 'tables',
-    variables: 'variables', runtime: 'screen, stack and working memory',
-    rom: 'I/O, the cards’ ROM, and the Monitor’s ROM or the language card', unused: 'unused' });
-}

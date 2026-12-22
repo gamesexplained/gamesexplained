@@ -160,12 +160,162 @@
         finder.querySelectorAll('[data-view]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); draw();
       });
     });
+    // / opens the search in the bar on a page that has one (a platform's page); the home page has none
+    var barSearch=document.querySelector('.gametabs .sitesearch');
     document.addEventListener('keydown',function(e){
       var t=e.target.tagName;
-      if(e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT'){ e.preventDefault(); q.focus(); }
+      if(!barSearch&&e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT'){ e.preventDefault(); q.focus(); }
       if(e.key==='Escape'&&e.target===q){ q.value=''; st.q=''; draw(); }
     });
+    // ?q=words: the search in the bar sent the reader here to see every game its words find
+    var asked=(new URLSearchParams(location.search).get('q')||'').trim();
+    if(asked){ q.value=asked; st.q=asked.toLowerCase(); }
     draw();
+    if(asked) (document.querySelector('.cathead')||finder).scrollIntoView();
+  })();
+  // The search in the bar at the top of every page but the home page (build.py, add_search): its button,
+  // or / pressed anywhere outside a field and a game's screen, opens a box over the page that finds games
+  // by the words the catalogue's search reads, from search.json, fetched the first time the box opens.
+  // Arrows move through what it found, Enter opens one, Escape or a click outside closes the box.
+  (function(){
+    var btn=document.querySelector('.gametabs .sitesearch'), home=document.querySelector('.gametabs .crumb a');
+    if(!btn||!home) return;
+    var top=home.href, LIMIT=8;   // the crumb's first link is the site's top, from any page
+    var box, q, list, foot, games, loading, at=-1, shown=[];
+    var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    function make(){
+      box=document.createElement('div'); box.className='sitesearch-box'; box.hidden=true; box.setAttribute('data-own-look','');
+      box.innerHTML='<div class="ssb-panel" role="dialog" aria-modal="true" aria-label="Search games">'
+        +'<div class="ssb-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
+        +'<input type="search" placeholder="Search games, machines, publishers, people" aria-label="Search games" autocomplete="off" spellcheck="false"'
+        +' role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="ssb-list"><kbd>esc</kbd></div>'
+        +'<ul class="ssb-list" id="ssb-list" role="listbox" aria-label="Games found"></ul><p class="ssb-foot" aria-live="polite"></p></div>';
+      document.body.appendChild(box);
+      q=box.querySelector('input'); list=box.querySelector('ul'); foot=box.querySelector('.ssb-foot');
+      q.addEventListener('input',draw);
+      q.addEventListener('keydown',function(e){
+        if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(shown.length) mark((at+(e.key==='ArrowDown'?1:shown.length-1+(at<0?1:0)))%shown.length); }
+        else if(e.key==='Enter'){ e.preventDefault(); var a=list.querySelectorAll('a')[at<0?0:at]; if(a) location.href=a.href; }
+      });
+      // the keys typed here are the box's alone: a Play tab's game, listening on the window, would take
+      // its own keys from them (and stop them reaching the field)
+      ['keydown','keyup','keypress'].forEach(function(t){ box.addEventListener(t,function(e){ e.stopPropagation(); }); });
+      box.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); close(true); } });
+      box.addEventListener('mousedown',function(e){ if(e.target===box){ e.preventDefault(); close(true); } });
+      box.addEventListener('focusout',function(e){ var to=e.relatedTarget; if(to&&to!==btn&&!box.contains(to)) close(); });
+      list.addEventListener('mousemove',function(e){ var li=e.target.closest('li'); if(li) mark(+li.dataset.n); });
+    }
+    function load(){
+      if(games||loading) return;
+      loading=fetch(new URL('search.json',top)).then(function(r){ if(!r.ok) throw r.status; return r.json(); })
+        .then(function(d){ games=d; q.placeholder='Search '+d.length+' games, machines, publishers, people'; draw(); },
+              function(){ loading=null; foot.textContent='The list of games did not load. Check the connection and try again.'; });
+    }
+    function find(s){
+      var w=s.split(/\s+/), first=w[0];
+      var hits=games.filter(function(g){ for(var i=0;i<w.length;i++) if(g.q.indexOf(w[i])<0) return false; return true; });
+      // the title first: one that starts with the words, then one with a word that does, then the rest;
+      // in each, the catalogue's order, best first
+      var rank=function(g){ var t=g.t.toLowerCase().replace(/^the /,''); return t.indexOf(s)===0?0:(' '+t).indexOf(' '+first)>=0?1:t.indexOf(first)>=0?2:3; };
+      return hits.map(function(g,i){ return [rank(g),i,g]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; }).map(function(x){ return x[2]; });
+    }
+    function draw(){
+      var s=q.value.trim().toLowerCase();
+      at=-1; shown=[]; list.innerHTML='';
+      if(!games){ foot.textContent=loading?'Loading the games\u2026':''; return; }
+      if(!s){ foot.textContent='Type a game, a machine, a year, a publisher or a person.'; return; }
+      var hits=find(s); shown=hits.slice(0,LIMIT);
+      list.innerHTML=shown.map(function(g,n){
+        return '<li role="option" id="ssb-o'+n+'" data-n="'+n+'" aria-selected="false"><a href="'+esc(new URL(g.u,top).href)+'" tabindex="-1">'
+          +(g.i?'<img src="'+esc(new URL(g.i,top).href)+'" alt="" loading="lazy">':'<span class="ssb-noshot"></span>')
+          +'<span class="ssb-t">'+esc(g.t)+'</span><span class="ssb-m">'+esc(g.m)+'</span></a></li>';
+      }).join('');
+      if(!hits.length) foot.innerHTML='No game matches <b>'+esc(q.value.trim())+'</b>.';
+      else if(hits.length>LIMIT) foot.innerHTML='<a href="'+esc(top+'?q='+encodeURIComponent(q.value.trim()))+'">See all '+hits.length+' games found</a>';
+      else foot.textContent=hits.length===1?'One game found.':hits.length+' games found.';
+      if(shown.length) mark(0);
+    }
+    function mark(n){
+      at=n;
+      [].forEach.call(list.children,function(li,i){ li.setAttribute('aria-selected',String(i===n)); });
+      var li=list.children[n];
+      if(li){ q.setAttribute('aria-activedescendant',li.id); li.scrollIntoView({block:'nearest'}); }
+      else q.removeAttribute('aria-activedescendant');
+    }
+    function open(){
+      if(!box) make();
+      box.hidden=false; btn.setAttribute('aria-expanded','true');
+      q.focus(); q.select(); load(); draw();
+    }
+    function close(back){   // back: focus goes back to the button, as after Escape
+      if(!box||box.hidden) return;
+      box.hidden=true; btn.setAttribute('aria-expanded','false');
+      if(back) btn.focus({preventScroll:true});
+    }
+    // Where the button goes, so that the bar keeps its height: in the bar's right margin, beside the first
+    // row, where the margin is wide enough (beside the page column). On a phone, the first of: the right
+    // end of the bar's first line; the end of its last row; the right end of any other line; over the end
+    // of a row of tabs that scrolls sideways, which then scrolls clear of it; just after the crumb. Only
+    // where none has room does the bar grow a row for it. A game's page may set its own margins, so the
+    // bar is measured, not assumed
+    var inner=btn.parentNode, bar=btn.closest('.gametabs'), strip=inner.querySelector('.tab-list'), queued=0;
+    function lines(){
+      var out=[];
+      var walk=document.createTreeWalker(inner,NodeFilter.SHOW_TEXT), t, r=document.createRange();
+      while((t=walk.nextNode())){
+        if(btn.contains(t)) continue;
+        r.selectNodeContents(t);
+        [].forEach.call(r.getClientRects(),function(x){
+          if(!x.width||!x.height) return;
+          var l=out.filter(function(l){ return Math.abs(l.top-x.top)<8; })[0];
+          if(l){ l.right=Math.max(l.right,x.right); l.bottom=Math.max(l.bottom,x.bottom); }
+          else out.push({top:x.top,bottom:x.bottom,right:x.right});
+        });
+      }
+      return out.sort(function(a,b){ return a.top-b.top; });
+    }
+    function flow(cls,h){   // in the row, if the bar stays h tall
+      btn.classList.add(cls); inner.classList.toggle('ss-mid',cls==='ss-mid');
+      if(bar.offsetHeight<=h) return true;
+      btn.classList.remove(cls); inner.classList.remove('ss-mid'); return false;
+    }
+    function place(){
+      queued=0; btn.classList.remove('ss-gutter','ss-on','ss-row','ss-mid','ss-strip'); inner.classList.remove('ss-mid'); btn.style.top=btn.style.right='';
+      if(strip) strip.style.paddingRight='';
+      var pad=parseFloat(getComputedStyle(inner).paddingRight), w=btn.offsetWidth, h=bar.offsetHeight;
+      var box0=inner.getBoundingClientRect(), right=box0.right-pad, ls=lines();
+      if(!ls.length) ls=[{top:box0.top+12,bottom:box0.top+32,right:box0.left}];
+      function at(l,r,cls){ btn.style.top=Math.round((l.top+l.bottom-btn.offsetHeight)/2-box0.top)+'px'; btn.style.right=Math.round(r)+'px'; btn.classList.add(cls); }
+      if(pad>=w+12) return at(ls[0],(pad-w)/2,'ss-gutter');
+      var over=Math.max(0,Math.min(parseFloat(getComputedStyle(btn).getPropertyValue('--ss-over'))||0,pad-6));
+      var room=function(l){ return right-l.right>=w-over+8; };
+      if(room(ls[0])) return at(ls[0],pad-over,'ss-on');
+      if(flow('ss-row',h)) return;
+      for(var i=1;i<ls.length;i++) if(room(ls[i])) return at(ls[i],pad-over,'ss-on');
+      if(strip&&strip.scrollWidth>strip.clientWidth){
+        var sr=strip.getBoundingClientRect(), sl=ls.filter(function(l){ return l.top>=sr.top-2&&l.top<sr.bottom; })[0];
+        if(sl){ at(sl,pad-over,'ss-strip'); strip.style.paddingRight=btn.offsetWidth+'px'; return; }
+      }
+      if(flow('ss-mid',h)) return;
+      btn.classList.add('ss-row');
+    }
+    var later=function(){ if(!queued) queued=requestAnimationFrame(place); };
+    place();
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(later);
+    window.addEventListener('resize',later);
+    if(window.ResizeObserver){ var ro=new ResizeObserver(later); [].forEach.call(inner.children,function(el){ if(el!==btn) ro.observe(el); }); }
+    btn.setAttribute('aria-expanded','false');
+    btn.addEventListener('click',function(){ box&&!box.hidden?close(true):open(); });
+    window.addEventListener('pageshow',function(e){ if(e.persisted) close(); });   // Back to a page the box was open on
+    btn.addEventListener('pointerenter',function(){ if(!box) make(); load(); },{once:true});   // the list is there before the click
+    // on window, after the page's own listeners: a game's screen that took the key (its default
+    // prevented) keeps it, and so does anything focused but a link or a button
+    window.addEventListener('keydown',function(e){
+      if(e.key!=='/'||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||(box&&!box.hidden)) return;
+      var t=e.target;
+      if(t&&t!==document.body&&t!==document.documentElement&&!/^(A|BUTTON|SUMMARY)$/.test(t.tagName)) return;
+      e.preventDefault(); open();
+    });
   })();
   // About page: a # beside each section heading, shown on hover, links straight to that section
   document.querySelectorAll('.about h2[id]').forEach(function(h){

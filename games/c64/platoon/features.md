@@ -31,6 +31,7 @@ Sources:
 | Two huts hold booby traps | traced | message WATCH OUT FOR THE VIET CONG BOOBY TRAP at `$C7FD` |
 | Shooting unarmed villagers lowers morale | traced | message YOU SHOULD NOT KILL INNOCENT VILLAGERS for a figure of kind 5 (load1 `$1F06`); a morale change of its own was not found in the hit code `$2D4B` |
 | Tunnels: find the flares and the compass for later sections | traced | load3: room objects `$19D1`; the exit needs both (`$0C89`) and leads to the dugout |
+| F1, F3, F5 and F7 open the CHOOSE YOUR MAN panel during play | traced | `check_soldier_keys` `$080A` calls `man_down` `$BFB8` for each one held, the same routine a lost man goes through; this explains the panel that opened with no man lost (`discoveries.html`) |
 | The platoon is five men, effectively five lives | live | the CHOOSE YOUR MAN panel lists 001 to 005, each with an ammunition and a grenade row (`reference/choose-your-man.png`) |
 | Morale falls with each hit | traced | `$BD56`: three points, four below 43; MORALE bar and HITS in the status panel (`reference/play-jungle.png`) |
 | Status panel: ammunition, morale, score, hits, the current man | live | `reference/play-jungle.png` |
@@ -46,7 +47,7 @@ Sources:
 
 | Feature | Status | Where |
 |---|---|---|
-| Holding Z, A, C, H and 1 together makes the collision test of the soldier against a list of other figures return at once; N undoes it | live (the byte), open (the effect) | `$07B5` writes `$60` over `$2BC8`, `$EA` back with N. Live on 7 October 2026: `$2BC8` went from `$EA` to `$60` with the five keys held. What the skipped check leads to (`$2CB7`) is not read yet, so `$2BC8` is the only test of being caught or shot by the enemy, so neither can kill him; traps and the bridge still can (`discoveries.html`) |
+| Holding Z, A, C, H and 1 together stops enemies and their bullets from killing the soldier; N undoes it | live (the byte), traced (the effect) | `$07B5` writes `$60` (`rts`) over `$2BC8`, `$EA` back with N; live on 7 October 2026, `$2BC8` went from `$EA` to `$60` with the five keys held. `$2BC8` is the only test of an enemy or an enemy bullet reaching the soldier, the only way into his fall (`soldier_hit`), so neither can kill him; traps and the bridge still can (`discoveries.html`) |
 | P sets a flag, G clears it | traced | `$1E55` writes 1 or 0 to `$0C85`; while set the main loop skips the play routines: a pause |
 | RUN/STOP leaves play | traced | `$0893` jumps to `$A709` with RUN/STOP held: the game-over path |
 | The opening line THE FIRST CASUALTY OF WAR IS INNOCENCE | traced | the film's tagline, in the messages at `$A9F4` with ENTERING THE COMBAT ZONE |
@@ -56,4 +57,3 @@ Sources:
 
 ## Open questions
 
-- What opens the CHOOSE YOUR MAN panel when no man is lost: twice it opened by itself about eight seconds into the jungle. `$BFB8` opens it on a lost man.

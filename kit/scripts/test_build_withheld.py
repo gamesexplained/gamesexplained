@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A game whose annotated listing is withheld, game.json's "publish_source": false. Its Source
 tab keeps the line on the comments and says the annotations are not published, with none of the
-listing, the facts or a part's page; no tab links an address into it, the About tab's map opens
-nothing, and the site serves no listing.json and no symbols.json. A page that names pieces of a
+listing, the facts or a part's page; no tab links an address into it, and the site serves no
+listing.json and no symbols.json. A page that names pieces of a
 listing in a data-listing tag gets those records with only their addresses, types, labels and
 bytes."""
 from pathlib import Path
@@ -81,7 +81,6 @@ class Withheld(unittest.TestCase):
             about = (out / "about.html").read_text()
             self.assertIn(build.WITHHELD, about)
             self.assertNotIn("listing.json", about)
-            self.assertIs(json.loads((out / "memmap.json").read_text())["source"], False)
             self.assertFalse(list(out.rglob("listing.json")))
             self.assertFalse(list(out.rglob("symbols.json")))
             page = (out / "index.html").read_text()

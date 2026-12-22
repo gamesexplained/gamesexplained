@@ -61,8 +61,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .cv-code pre .c{color:#c9b98a}
 .cv-code pre .gap{color:#9aa0aa;font-style:italic}
 .cv-code pre a{color:#9cc4f0}
-.cv-maps{display:grid;grid-template-columns:1fr;gap:22px}
-.cv-maps .lab{font-size:15px;font-weight:700;margin:0 0 6px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -144,12 +142,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="memory" data-part="engine">
   <p class="fig">03 · Memory</p>
   <h2 class="t">The Spectrum loads each level into the same 13,262 bytes, and the Commodore 64 loads three files for each stage</h2>
-  <div class="plate"><div class="cv-maps">
-    <div><p class="lab">Spectrum, 48K of memory, with the engine in place</p><div id="cv-map-zx"></div></div>
-    <div><p class="lab">Commodore 64, 64K of memory, with the resident code in place</p><div id="cv-map-c64"></div></div>
-  </div></div>
-  <p class="cap">Each map runs from the lowest address on the left to the highest on the right, a column for every 128 bytes. The parts marked "varies with the part loaded" hold a level of the Spectrum game or a stage of the Commodore 64 game. On the Spectrum's map the level's 13,262 bytes show as two kinds: 6,912 bytes in the middle hold the technical specification picture until the first level loads over it, and the other 6,316 vary with the level. Point at a map for the address, and click to open the listing there.</p>
-  <p>The Spectrum's engine stays in memory from the start of the game: the code of play, the ship, the Force, the shots, the explosions, the font and the sound. Each level is one file on side 2 of the tape, loaded by <code>load_level</code> over the same 13,262 bytes from <code>$C4AE</code> to <code>$F87B</code>. A level file holds the level's sprites, tiles, map, attack table, alien types and paths, and the level's own routines. Level 1 is the longest, at 13,228 bytes.</p>
+  <p>The Spectrum's engine stays in memory from the start of the game: the code of play, the ship, the Force, the shots, the explosions, the font and the sound. Each level is one file on side 2 of the tape, loaded by <code>load_level</code> over the same 13,262 bytes from <code>$C4AE</code> to <code>$F87B</code>. Until the first level loads, 6,912 bytes in the middle of that space hold the technical specification picture. A level file holds the level's sprites, tiles, map, attack table, alien types and paths, and the level's own routines. Level 1 is the longest, at 13,228 bytes.</p>
   <p>The Commodore 64's resident code runs from <code data-nolink>$0800</code> to <code data-nolink>$62FF</code>. Each stage then loads three files. The first, at <code data-nolink>$6370</code>, holds a copy of the music driver, the stage's music, its boss, its enemy types and its attack script. The second, at <code data-nolink>$86AC</code>, holds the stage's characters, their colours, the blocks the map is built from and the stage's own routine for each frame. The third, at <code data-nolink>$E000</code>, holds the shapes of the stage's sprites. Every stage carries its own copy of the music driver, 2,512 bytes long. After stage 8 a ninth file holds the ending.</p>
   <p>Both games keep the code that every level shares in memory and bring the rest with each level. The Commodore 64's resident part holds 20,212 bytes of code, the crackers' loader among them, and the Spectrum's engine holds 11,292.</p>
 </section>
@@ -344,7 +337,6 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="cap">Sources: Bob Pape, <a href="http://www.bizzley.com/">It's Behind You</a>, the chapter "Aftermath", pages 124 and 125; the Commodore 64 listings linked above.</p>
 </section>
 </main>
-<script src="../../lib/memmap.js"></script>
 <script src="../../lib/spectrum.js"></script>
 <script>
 /* rt-tiles */
@@ -413,7 +405,7 @@ const RT = {
 
 </script>
 <script>
-/* c64 page: the scroll race, the chart and the two memory maps */
+/* c64 page: the scroll race and the chart */
 (function () {
   // Frames between one step of the Spectrum's scroll and the next, one character a step in base 36,
   // from the start of level 1's play to the stop for the boss: one flight without a death
@@ -502,13 +494,5 @@ const RT = {
   });
   svg.addEventListener('mouseleave', () => { tip.style.opacity = 0; dot.setAttribute('opacity', 0); });
   draw();
-
-  // The two memory maps, each linked to its own listing
-  if (globalThis.makeMemMap) {
-    const zx = globalThis.SpectrumMap || globalThis.makeMemMap({ code: 'code', graphics: 'graphics', levels: 'level data', sound: 'sound', text: 'text',
-      tables: 'tables', variables: 'variables', runtime: 'screen, attributes and working memory', rom: "ROM (the machine's routines)", unused: 'unused' });
-    zx.render($('cv-map-zx'), 'memmap.json', { source: 'source-engine.html' });
-    if (window.C64Map) C64Map.render($('cv-map-c64'), '../../c64/r-type/memmap.json', { source: '../../c64/r-type/source-game.html' });
-  }
 })();
 </script>

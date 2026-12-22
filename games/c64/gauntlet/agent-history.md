@@ -144,3 +144,7 @@ too, and the magic tests lose to joystick 1's fire and right. This
 container had no disk image or emulator, so these are traced and held
 by `test_keys.js`, not tried live (`TODO.md`). Section 01 of How it
 works also had a stray second `</section>`, removed.
+
+## 21 December 2026: the Overview rebuilt to the Overview rules
+
+The old Overview rested on Wikipedia and C64-Wiki, gave no reviewer's name and linked no scan. It was rebuilt from scans on the Internet Archive, every figure read off the page image: Commodore User's October 1986 visit to the programmers, four reviews (Commodore User, Computer & Video Games, Zzap!64, Your Commodore), Commodore User's chart, the Golden Joysticks in Computer & Video Games, Mindscape's manual and advertisement, and Ed Logg's 2012 interview with Game Informer. The 1986 visit gave the history table its best rows: 163 levels and more promised against 128 files, 212 ghosts against a 192-entry table, fifty sound effects and speech against eighteen effects and none. The manual gave the armour and idle-timer rows. Facts that only a wiki gave were dropped (`facts.md`, "index.html (Overview)"). How it works says the Valkyrie's armour is half the damage, which Mindscape's manual does not say; that is left in `TODO.md` rather than changed here.
