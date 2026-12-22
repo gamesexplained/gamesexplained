@@ -78,6 +78,7 @@ sup.fn + sup.fn::before{content:","}
 .hoh-map{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .hoh-key{display:inline-block;min-width:1.6em;text-align:center;font:500 12px/1.6 var(--fm);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin:0 2px 0 0;background:var(--surface)}
 button.hoh-b{font-size:13px;padding:4px 10px}
+.hoh-ico{width:32px;height:32px;image-rendering:pixelated;display:inline-block;vertical-align:middle;margin:0 8px 0 0;border-radius:3px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -122,15 +123,15 @@ button.hoh-b{font-size:13px;padding:4px 10px}
   <div class="ft-scroll"><table class="ft-table">
     <thead><tr><th>Pickup</th><th>How many</th><th>Who can use it</th><th>What it gives</th></tr></thead>
     <tbody>
-      <tr><td>The purse</td><td>1</td><td>Heels</td><td><a href="#carrying">Carrying</a></td></tr>
-      <tr><td>The hooter</td><td>1</td><td>Head</td><td><a href="#hooter">Firing</a>, with a tray of doughnuts</td></tr>
-      <tr><td>A tray of doughnuts</td><td>6</td><td>Head only</td><td>6 doughnuts</td></tr>
-      <tr><td>Speed bunny</td><td>4</td><td>Head; wasted on Heels</td><td>99 fast steps' worth, one used every second fast step</td></tr>
-      <tr><td>Spring bunny</td><td>3</td><td>Heels; wasted on Head</td><td>10 higher jumps</td></tr>
-      <tr><td>Shield bunny</td><td>6</td><td>Whoever touches it, both when joined</td><td>A shield counter of 99, one used every third turn of the game</td></tr>
-      <tr><td>Lives bunny</td><td>10</td><td>Whoever touches it, both when joined</td><td>2 lives</td></tr>
-      <tr><td>Reincarnation fish</td><td>11</td><td>Either</td><td>A <a href="#fish">restart point</a></td></tr>
-      <tr><td>Crown</td><td>5</td><td>Either</td><td>A <a href="#crowns">planet liberated</a></td></tr>
+      <tr><td><span class="hoh-pick" data-code="39"></span>The purse</td><td>1</td><td>Heels</td><td><a href="#carrying">Carrying</a></td></tr>
+      <tr><td><span class="hoh-pick" data-code="40"></span>The hooter</td><td>1</td><td>Head</td><td><a href="#hooter">Firing</a>, with a tray of doughnuts</td></tr>
+      <tr><td><span class="hoh-pick" data-code="41"></span>A tray of doughnuts</td><td>6</td><td>Head only</td><td>6 doughnuts</td></tr>
+      <tr><td><span class="hoh-pick" data-code="42"></span>Speed bunny</td><td>4</td><td>Head; wasted on Heels</td><td>99 fast steps' worth, one used every second fast step</td></tr>
+      <tr><td><span class="hoh-pick" data-code="42"></span>Spring bunny</td><td>3</td><td>Heels; wasted on Head</td><td>10 higher jumps</td></tr>
+      <tr><td><span class="hoh-pick" data-code="42"></span>Shield bunny</td><td>6</td><td>Whoever touches it, both when joined</td><td>A shield counter of 99, one used every third turn of the game</td></tr>
+      <tr><td><span class="hoh-pick" data-code="42"></span>Lives bunny</td><td>10</td><td>Whoever touches it, both when joined</td><td>2 lives</td></tr>
+      <tr><td><span class="hoh-pick" data-code="45"></span>Reincarnation fish</td><td>11</td><td>Either</td><td>A <a href="#fish">restart point</a></td></tr>
+      <tr><td><span class="hoh-pick" data-code="47"></span>Crown</td><td>5</td><td>Either</td><td>A <a href="#crowns">planet liberated</a></td></tr>
     </tbody>
   </table></div>
   <p class="cap">The handlers are <a href="source.html#72E4"><code>pick_up_item</code></a>, <a href="source.html#72FF"><code>boost_donuts</code></a>, <a href="source.html#7310"><code>boost_speed</code></a>, <a href="source.html#731B"><code>boost_spring</code></a>, <a href="source.html#7330"><code>boost_invuln</code></a>, <a href="source.html#7336"><code>boost_lives</code></a>, <a href="source.html#739A"><code>save_continue</code></a>, and <a href="source.html#737E"><code>get_crown</code></a>. A bunny touched while the room is changing gives 3 instead (<a href="source.html#7586"><code>get_count_addr</code></a>).</p>
@@ -276,3 +277,18 @@ button.hoh-b{font-size:13px;padding:4px 10px}
 })();
 </script>
 
+<script>
+function hohSpriteCanvas(ram, code) {
+  // A 24-by-24 sprite picture (codes $18-$4C at $2E30, 144 bytes each: image then mask), drawn small: ink, paper, and grey where the mask lets the room show.
+  const a = 0x2E30 + 144 * (code - 0x18), cv = document.createElement('canvas'), x = C64.canvas(cv, 24, 24);
+  for (let r = 0; r < 24; r++) for (let b = 0; b < 3; b++) { const im = ram[a + r * 3 + b], mk = ram[a + 72 + r * 3 + b];
+    for (let k = 0; k < 8; k++) { const bit = 0x80 >> k; x.fillStyle = (mk & bit) ? '#cfccc4' : (im & bit) ? '#2f3136' : '#ffffff'; x.fillRect(b * 8 + k, r, 1, 1); } }
+  cv.className = 'hoh-ico'; cv.setAttribute('role', 'img'); return cv;
+}
+// end of hohSpriteCanvas
+(function () {
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => document.querySelectorAll('.hoh-pick').forEach(sp => {
+    const cv = hohSpriteCanvas(L.ram, +sp.dataset.code); cv.setAttribute('aria-label', 'Sprite ' + (+sp.dataset.code).toString(16).toUpperCase()); sp.append(cv); }));
+})();
+</script>
