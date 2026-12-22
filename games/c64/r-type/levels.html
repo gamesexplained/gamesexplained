@@ -15,7 +15,7 @@
   <p class="fig">How a stage is stored</p>
   <h2 class="t">Scenery built from blocks as the screen scrolls</h2>
   <p class="lede">Each stage loads as three files. The second holds its character set, a colour for each character, and blocks of characters with a list that places them along the stage (<code>build_map</code>). The screen scrolls one pixel every second frame, so a new column of characters comes into view every 16 frames (<code>scroll_side</code>).</p>
-  <p>The pictures below are drawn the same way, from each stage’s own bytes, in multicolour with the stage’s background colours. Enemies and bosses are sprites and are not in them; the <a href="graphics.html">Graphics</a> tab has those. Scroll each one sideways to see all of it. A ship lost past a stage’s restart point starts again there, and the dashed line labelled Restart marks where the screen’s left edge is when it does (<code>restart_point</code>, with the columns in <code>restart_columns</code>). A ship lost before it starts the stage again.</p>
+  <p>The pictures below are drawn the same way, from each stage’s own bytes, in multicolour with the stage’s background colours. Enemies and bosses are sprites and are not in them; the <a href="graphics.html">Graphics</a> tab has those. Scroll each one sideways to see all of it. A ship lost past a stage’s restart point starts again there, and the dashed line labelled Restart marks where the screen’s left edge is when it does (<code>restart_point</code>, with the columns in <code>restart_columns</code>). A ship lost before reaching that point starts the stage from the beginning.</p>
 </section>
 <section id="stage-1" data-part="level-1">
   <p class="fig">Stage 1</p>
@@ -33,6 +33,7 @@
   <p class="fig">Stage 3</p>
   <h2 class="t">The huge battleship</h2>
   <p class="lede">Stage 3 has no strip of scenery. The battleship is one map 130 bytes wide (<code>battleship_map</code>), and the screen is a window that the game moves along it and up and down (<code>scroll_battleship</code>, in the game part). The stage ends once the ship has passed and its last wave is gone.</p>
+  <p>Stage 3 is also the only stage that changes the screen mode above the panel. On this stage alone, the raster interrupt at line <code>$CA</code> (<code>irq_panel</code>) turns on extended colour while multicolour is still on, a combination the video chip draws as black, and the interrupt at line <code>$D6</code> (<code>irq_panel_sprites</code>) turns it off again. The lines between the battleship and the panel are black here, whatever the window’s vertical scroll leaves in them.</p>
   <div class="strip short" role="region" aria-label="Stage 3 map, scrolls sideways" tabindex="0"><img src="reference/maps/stage-3.png" width="632" height="184" alt="The battleship of stage 3, the whole hull and its gun turrets" loading="lazy"></div>
 </section>
 <section id="stage-4" data-part="level-4">
@@ -62,7 +63,7 @@
 <section id="stage-8" data-part="level-8">
   <p class="fig">Stage 8</p>
   <h2 class="t">The heart of the Bydo empire</h2>
-  <p class="lede">The last stage ends at its boss, a core behind a hatch that opens and shuts (<code>boss8_routine</code>). There is no restart point: a ship lost anywhere starts the stage again. Its files still hold large pieces of stage 7 (<a href="discoveries.html#leftovers">Discoveries</a>).</p>
+  <p class="lede">The last stage ends at its boss, a core behind a hatch that opens and shuts (<code>boss8_routine</code>). While the hatch is shut the game moves the core's weak row to row 100, out of reach of every shot, so the core can be hurt only while the hatch is open. Between openings it throws a three-by-three block along rows 8 to 10 (<code>boss8_throw</code>). There is no restart point: a ship lost anywhere starts the stage again. Its files still hold large pieces of stage 7 (<a href="discoveries.html#leftovers">Discoveries</a>).</p>
   <div class="strip" role="region" aria-label="Stage 8 map, scrolls sideways" tabindex="0"><img src="reference/maps/stage-8.png" width="2048" height="152" alt="The whole of stage 8: organic growths along the top and bottom, with open space between" loading="lazy"></div>
 </section>
 </main>
