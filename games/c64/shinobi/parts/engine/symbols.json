@@ -149,6 +149,16 @@
   },
   {
    "start": 2134,
+   "end": 2780,
+   "type": "Byte"
+  },
+  {
+   "start": 2781,
+   "end": 2792,
+   "type": "Code"
+  },
+  {
+   "start": 2793,
    "end": 2797,
    "type": "Byte"
   },
@@ -1414,9 +1424,9 @@
   },
   {
    "address": 38,
-   "name": "zpa_26",
+   "name": "pairs_off",
    "type": "ZeroPageAbsoluteAddress",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 39,
@@ -1426,7 +1436,7 @@
   },
   {
    "address": 40,
-   "name": "round_live",
+   "name": "irq_on",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
   },
@@ -2076,6 +2086,30 @@
    "address": 2780,
    "name": "joy_prev",
    "type": "AbsoluteAddress",
+   "kind": "user"
+  },
+  {
+   "address": 2781,
+   "name": "jmp_read_input",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 2784,
+   "name": "jmp_draw_hostages",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 2787,
+   "name": "jmp_move_enemy_y",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 2790,
+   "name": "jmp_play_effect",
+   "type": "UserDefined",
    "kind": "user"
   },
   {
@@ -12698,7 +12732,7 @@
   {
    "address": 38,
    "type": "line",
-   "text": "Cleared at the start of each round."
+   "text": "While not 0, the raster interrupt draws neither enemy pair, leaving the sprites to whoever set it: the bonus stage, the magic and the missions' bosses. Cleared at the start of each round."
   },
   {
    "address": 39,
@@ -12708,7 +12742,7 @@
   {
    "address": 40,
    "type": "line",
-   "text": "Set to 1 when a round starts."
+   "text": "The raster interrupt's switch: irq_handler does nothing while it is 0. Set to 1 when a round starts; the magic and the missions' boss routines clear it so they can place the sprites themselves."
   },
   {
    "address": 41,
@@ -13241,6 +13275,26 @@
    "text": "The controls of the frame before; the menus at $9919 compare them to catch a new press. The four JMPs after it ($0ADD) are a table nothing calls."
   },
   {
+   "address": 2781,
+   "type": "line",
+   "text": "A jump table the mission files call into, so their code need not know where the engine's routines lie: JMP read_input."
+  },
+  {
+   "address": 2784,
+   "type": "line",
+   "text": "JMP draw_hostages, for the missions."
+  },
+  {
+   "address": 2787,
+   "type": "line",
+   "text": "JMP move_enemy_y, for the missions."
+  },
+  {
+   "address": 2790,
+   "type": "line",
+   "text": "JMP play_effect, for the missions: A is the sound effect."
+  },
+  {
    "address": 2793,
    "type": "line",
    "text": "Written by the stage setup; nothing reads it."
@@ -13269,6 +13323,11 @@
    "address": 2886,
    "type": "line",
    "text": "Fills map_row_lo/hi and map2_row_lo/hi for 32 rows, map_width bytes apart, then computes scroll_max_x and scroll_max_y."
+  },
+  {
+   "address": 3004,
+   "type": "line",
+   "text": "The RTS that ends build_map_rows, which the missions also name as their magic or round-start routine when they have none."
   },
   {
    "address": 3005,
@@ -13638,7 +13697,7 @@
   {
    "address": 3752,
    "type": "line",
-   "text": "Rewrites colour RAM from the map for a scroll up or down: for each of 21 rows, looks up each block's character in the char-to-colour table at $CF00 and writes it, four cells per block, so the colours follow the characters as the screen moves."
+   "text": "Rewrites colour RAM from the map for a scroll up or down: for each of 21 rows, looks up each block's colour in the mission's block colour table at $CF00 and writes it to the block's four cells, so the colours follow the blocks as the screen moves."
   },
   {
    "address": 4402,
@@ -14683,12 +14742,12 @@
   {
    "address": 11025,
    "type": "line",
-   "text": "The operand of the LDA # at $2B10, written at $2A5C: the value zero page $26 gets back after the magic."
+   "text": "The operand of the LDA # at $2B10, written at $2A5C: the value pairs_off gets back after the magic."
   },
   {
    "address": 11029,
    "type": "line",
-   "text": "The operand of the LDA # at $2B14, written at $2A61: round_live as it was before the magic paused the round."
+   "text": "The operand of the LDA # at $2B14, written at $2A61: irq_on as it was before the magic switched the raster interrupt off."
   },
   {
    "address": 11033,
