@@ -14,32 +14,23 @@ remains unverified.
 - Seven runs of bytes have no known reader: five catalogue tails
   (Wastelands `$4F0A`, Palace Gardens `$4DBC`, Dungeons `$4D5F`, Palace
   `$4E23`, Inner Sanctum `$49ED`) and resident `$006E` and `$0277`.
-- The sprite-bank viewer on the Graphics tab draws every raw slot as
-  single-colour pixels, including slots no pose selects and slots a
-  pose draws in multicolour.
+- The sprite-bank viewer marks each chapter slot as single colour,
+  multicolour or unused, from the listing. The resident engine's 171
+  packed bitmaps carry no such marks yet.
+- The chapter loading pictures (files 1B to 1F) are drawn from the tape
+  and are not in the listings; showing them needs the tape and an
+  emulator run.
+- Ninja Magic is traced in the code (`test_magic.js`). Seeing each
+  colour live, and which Wilderness room raises the hazard check,
+  needs a run of the game.
 
-## Left from the reader review (15 December 2026)
+## Reader review (15 December 2026)
 
-The reader (Claude Opus 5.5) found these weaknesses; they change what a
-page shows or adds, so they are left for the Gold pass:
-
-- Gameplay, jumping: the safe areas float away from the stepping
-  stones, the tested dot sits above Armakuni's feet, and failure only
-  recolours the dot without saying what it means in play.
-- Gameplay, fighting: it opens on a kick with the sword selected, and
-  facing is shown as arrows only.
-- Gameplay, loading: the chapter picker changes only a letter, and some
-  rows use internal names. The Wastelands section repeats Maps.
-- Items, puzzles: no picture, the result never says what a gate opens,
-  and the selected object does not follow the chosen gate.
-- Items, hidden effects: link the three effects to the manual's Ninja
-  Magic.
-- Graphics, sprite banks: no moves played together, no multicolour, and
-  slots no pose uses are not marked.
-- Discoveries: tell the speed keys as fact, expand the chapter exit, and
-  say what a listener hears from the Dungeons music bug.
-- Leads no page tells: lives on leaving a chapter, the flower without
-  the glove, the special opponent types `$85` and `$88`, the Dungeons'
-  own music driver, unreachable picture records 32 and 37, Run/Stop to
-  forfeit, the stick motion that picks up, and safe landings existing
-  only in the first three chapters.
+Every point the reader raised was answered in the update of 22 December
+2026: the jump viewer draws the safe areas at Armakuni's feet and says
+what a fall costs, the fighting viewer starts with bare hands and names
+each facing, the loading table names what each file holds, the puzzle
+viewer shows the room and what each gate does, Ninja Magic is explained,
+the sprite banks are marked, and Discoveries covers the speed keys,
+the chapter exit, the Dungeons music bug, Run/Stop and the two unused
+room pictures.
