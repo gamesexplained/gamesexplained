@@ -49,6 +49,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .cit-two{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .cit-two>*{flex:1 1 300px;min-width:0}
 .cit-shots+p{margin-top:22px}
+.cit-arm{display:inline-block;height:10px;width:calc(var(--n)*7px);background:var(--cyan);border-radius:2px;margin-right:8px}
+.cit-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){.cit-wide canvas{max-width:none;width:680px}.cit-tab{font-size:14px}.cit-tab th,.cit-tab td{padding:5px 4px}.cit-arm{width:calc(var(--n)*2.4px);margin-right:4px}}
 .cit-pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px}
 .cit-pad button{height:46px;padding:0}
 section .plate+p{margin-top:22px}
@@ -63,42 +66,45 @@ section .plate+p{margin-top:22px}
 
 <section id="aim">
   <p class="fig">01 · Who can shoot you</p>
-  <h2 class="t">A guard only fires along its own lines, and only while you move</h2>
-  <p class="lede">Every guard and gun has a short range and a fixed set of directions. Between those lines you are safe.</p>
+  <h2 class="t">Outside one city, a guard only fires along its own lines and only while you move</h2>
+  <p class="lede">You fly the Monitor, the round craft. Every guard and floor gun has a short range and a fixed set of directions, and between those lines you are safe.</p>
   <div class="plate">
-    <div class="cit-bar"><label for="cit-who" class="cit-lab">The guard</label><select id="cit-who"></select><button type="button" id="cit-move" aria-pressed="true">You are moving</button><button type="button" id="cit-haz" aria-pressed="false">In the Hazard city</button></div>
-    <canvas id="cit-aim" class="cit-cv" width="576" height="576" tabindex="0" aria-label="A guard in the middle of the floor and the Monitor, which you can drag" style="touch-action:none;cursor:grab"></canvas>
+    <div class="cit-bar"><label for="cit-who" class="cit-lab">The guard</label><select id="cit-who"></select><span class="cit-lab">You are</span><button type="button" data-do="move" aria-pressed="true">Moving</button><button type="button" data-do="still" aria-pressed="false">Standing still</button><button type="button" data-do="probe" aria-pressed="false">Using the probe</button><button type="button" id="cit-haz" aria-pressed="false">In the Hazard city</button></div>
+    <canvas id="cit-aim" class="cit-cv" width="576" height="576" tabindex="0" aria-label="A guard in the middle of the floor and the Monitor, which you can drag" style="cursor:grab"></canvas>
     <p class="cit-out" id="cit-aimsay" aria-live="polite"></p>
-    <p class="cap">Drag the Monitor, or use the arrow keys. The red cells are the ones the guard can hit, from the rules in <code>fire_or_launch</code> and <code>aim_shot</code>.</p>
+    <p class="cap">Drag the Monitor, press a square, or use the arrow keys. A square turns red when the guard would fire at you there. When none is red, you are safe everywhere. The rules are in <code>fire_or_launch</code> and <code>aim_shot</code>.</p>
   </div>
-  <p>A guard has to pass three tests before it fires. You must be within three cells of it, both across and up or down. You must be exactly on one of its lines. And you must be moving, or at least pushing the stick, unless you are in the Hazard city.</p>
+  <p>Citadel's floors are made of squares, called cells here, and the screen shows about ten by six of them. A guard fires when three things are true. You are within three cells of it, both across and up or down. You are exactly on one of its lines. And you are moving, or at least pushing the stick. While your capture probe is out, the guards hold their fire even though you are pushing the stick. In Hazard, the seventh city, the last test is left out, and <a href="discoveries.html#still">standing still does not help</a>.</p>
   <p>The guard does not check for walls. It fires at you through one, and the shot ends there. The game also allows only two enemy shots at a time, so in a crowd the first two guards to fire keep the others quiet.</p>
+  <p>The Steppergun and the Dropper fire a homing shot, but it only turns once. It flies straight for 40 frames, which is most of its life. Then it picks whichever way you are farther off, sideways or up and down, and drifts that way at half its speed until it burns out. If you step out of its line early, it goes past you.</p>
   <p>Most guards come to within three cells and stop there, because that is as far as they can shoot. The Watcher comes closer and never fires. The Assassin never stops, because ramming is its only attack. Any touch, by a robot or a shot, costs you 4 of your 16 units of energy.</p>
 </section>
 
 <section id="weapons">
   <p class="fig">02 · Your weapons</p>
   <h2 class="t">Five weapons that differ in rhythm, spread, and range</h2>
-  <p class="lede">All five shots do the same kind of work. What changes is how often they come and where they go.</p>
+  <p class="lede">The basic gun never runs out. Four weapon pods replace it with something better, until their shots are used up.</p>
   <div class="plate">
     <div class="cit-bar" id="cit-guns"></div>
-    <div class="cit-two"><div style="flex:3 1 400px"><canvas id="cit-gun" class="cit-cv" width="624" height="368" aria-label="The Monitor firing"></canvas></div>
+    <div class="cit-two"><div style="flex:3 1 400px"><canvas id="cit-gun" class="cit-cv" width="624" height="368" aria-label="The Monitor firing at a guard"></canvas></div>
     <div style="flex:1 1 170px"><div class="cit-pad" id="cit-dirs" role="group" aria-label="Direction of fire"></div><p class="cit-out" id="cit-gunsay" aria-live="polite"></p></div></div>
-    <p class="cap">The Monitor stands still with fire held down, as it does in the game when you shoot. The shots move at half the game's speed here.</p>
+    <p class="cap">The Monitor stands still with fire held down, as it does in the game when you shoot. The Destroyer in its way takes four points of damage. The shots move at half the game's speed here.</p>
   </div>
   <p>Only four of your shots can fly at once. The burst weapon shows what that means: it fires on four frames in a row, and then it cannot fire again until those shots have gone. It also has the longest range, 23 characters.</p>
   <p>The two-way weapon is not even-handed. It sends three shots forward for every one backward. The three-way weapon spreads its shots over a fan: ahead, diagonally to one side, ahead again, and diagonally to the other.</p>
-  <p>The two-way, three-way, and burst weapons count double. Each hit takes two points from a guard, and most guards only have two (<code>type_hits</code>). The Destroyer has four.</p>
+  <p>The two-way, three-way, and burst weapons count double. Each hit takes two points from a guard, and most guards only have two, so one hit is enough (<code>type_hits</code>). The Watcher and the Dropper have one point, and the Destroyer has four.</p>
 </section>
 
 <section id="capture">
   <p class="fig">03 · Captured robots</p>
   <h2 class="t">The cheapest shield is the Watcher, and the strongest is the Dropper</h2>
-  <p class="lede">The capture probe takes over a guard or a gun. The robot then flies beside you and breaks whatever it touches.</p>
-  <div class="plate cit-scroll"><table class="cit-tab" id="cit-robots"><thead><tr><th></th><th>Robot</th><th>Energy to capture</th><th>Armour</th><th>Armour for each unit</th><th>Score if destroyed</th></tr></thead><tbody></tbody></table></div>
+  <p class="lede">The capture probe takes over a guard for a price in energy, from the 16 units you have. The guard then flies beside you and breaks whatever it touches.</p>
+  <div class="plate cit-scroll"><table class="cit-tab" id="cit-robots"><thead><tr><th></th><th>Guard</th><th>Costs</th><th>Armour</th><th>Armour a unit</th><th>Score</th></tr></thead><tbody></tbody></table>
+  <p class="cap">The best value for your energy comes first. "Score" is what you get for destroying the guard instead.</p></div>
   <p>A captured robot loses one point of armour for each thing it hits, and the thing it hits is destroyed and scores. The robot stands on the side of the Monitor that you last fired towards. SPACE locks it there, so you can shoot one way and keep your shield on the other.</p>
   <p>The figure at the right of the score panel is half the robot's armour, rounded down. A robot that shows 0 can still have one hit left.</p>
-  <p>A captured floor gun cannot move, and it stops firing. For 2 to 4 units of energy, that turns a gun off without a fight.</p>
+  <p>You can hold one robot at a time. When you capture another, the first goes free, right beside you.</p>
+  <p>The probe works on floor guns too, but a gun stays where it is and only stops firing. That costs 2 units for a Diagun, 3 for a Turret Gun or a Dome Gun, and 4 for a Steppergun. It also counts as your one robot, so it is a bad trade for a good shield.</p>
 </section>
 
 <section id="build">
@@ -121,13 +127,13 @@ section .plate+p{margin-top:22px}
   <p class="lede">To share six sprites among sixteen objects, the game has to know their order from top to bottom, fifty times a second. It finds that order without comparing any two of them.</p>
   <div class="plate">
     <div class="cit-bar"><button type="button" id="cit-sstep">Step</button><button type="button" id="cit-srun" aria-pressed="false">Run</button><button type="button" id="cit-smix">New positions</button><button type="button" id="cit-srow">All in one row</button></div>
-    <canvas id="cit-sort" class="cit-cv" width="960" height="440" aria-label="Sixteen objects at different heights on the left, the stack page as a column of slots in the middle, and the sorted order on the right"></canvas>
+    <div class="cit-wide" tabindex="0" aria-label="The sort; it scrolls sideways on a narrow screen"><canvas id="cit-sort" class="cit-cv" width="960" height="440" aria-label="Sixteen objects at different heights on the left, the stack page as a column of slots in the middle, and the sorted order on the right"></canvas></div>
     <p class="cit-out" id="cit-ssay" aria-live="polite"></p>
     <p class="cap">Left: the objects at their heights. Middle: the stack page, one slot for every two lines of the screen. Right: the order that comes out.</p>
   </div>
-  <p>The stack is a 256-byte page where the processor keeps its return addresses. Reading a byte from it with <code data-nolink>PLA</code> also moves on to the next byte, in one instruction. <code>sort_sprites</code> uses that as a fast way to search.</p>
-  <p>The game treats the lower half of the page as a column of slots, one for every two lines of the screen. For each object it points the stack at the slot for the object's height and pulls bytes until it finds an empty slot. Then it pushes the object's number there. When all sixteen are in, it pulls the whole column once from the top. The numbers come out in order.</p>
-  <p>Two robots at the same height want the same slot, so the second goes into the next one. An unused object keeps a height of its own from a table (<code>parked_heights</code>), so that the empty ones do not all queue for one slot. Press "All in one row" to see what a queue costs.</p>
+  <p>Think of a column of pigeonholes, one for every two lines of the screen. Each robot drops its number into the hole at its own height. If the hole is taken, it tries the next one down. When all sixteen are in, the game empties the column from top to bottom, and the numbers come out in order.</p>
+  <p>The trick is where the column is. The processor has a stack, a page of memory where it keeps the places to return to, and one short instruction reads a byte from it and steps on to the next. <code>sort_sprites</code> borrows that page for the column, so that stepping from hole to hole costs nothing extra.</p>
+  <p>Robots spread over the screen need about 17 looks, hardly more than one each. When all sixteen crowd into one row, the last has to try sixteen holes, and the total is 136: press "All in one row" to see it. The game keeps its unused objects out of that queue by giving each a height of its own (<code>parked_heights</code>).</p>
 </section>
 
 <section id="traps">
@@ -135,7 +141,7 @@ section .plate+p{margin-top:22px}
   <h2 class="t">A hatch has six guards, and then something worse</h2>
   <p class="lede">You can empty a hatch. In the first city, with normal traps, that is the end of it.</p>
   <p>A lid opens when you come within two cells, or within one for a pod or a switch, and it scores 100. A hatch then sends out guards one at a time until it has used up its supply: six, or twelve if it holds Watchers (<code>hatch_guard_counts</code>). At most four guards can be about at once, and a hatch waits while two of them are already on its own row.</p>
-  <p>From the second city on, an empty hatch does not stay quiet. Now and then an alarm sounds and it sends out a Destroyer, which takes four hits, fires in eight directions, and has the fastest shots in the game. <a href="discoveries.html#clock">What decides the moment is an accident</a>.</p>
+  <p>From the second city on, an empty hatch does not stay quiet. Now and then an alarm sounds and it sends out a Destroyer, which takes four hits, fires in eight directions, and shares the fastest shot in the game with the Turret Gun. <a href="discoveries.html#clock">What decides the moment is an accident</a>.</p>
 </section>
 
 </main>
@@ -158,6 +164,13 @@ const CIT = (function () {
     for (let i = 0; i <= m[0x2e0 + L]; i++) out.push({ i, type: m[t + i] & 0x1f, x: m[x + i], y: m[y + i] });
     return out;
   }
+  // load_traps with random traps on: every hatch and gun is dealt from one list and every pod from
+  // another, starting at the clock's tenths of a second. Switches stay.
+  function deal(m, L, tenths) {
+    const t = traps(m, L); let x = tenths;
+    for (let i = t.length - 1; i >= 0; i--) { if (!t[i].type || t[i].type === 7) continue; if (--x < 0) x = 15; t[i].type = m[(t[i].type >= 16 ? 0x8c8 : 0x8d8) + x] & 31; }
+    return t;
+  }
   // The level's sixteen places for forcefields and lifts.
   function doors(m, L) {
     const out = [];
@@ -170,7 +183,7 @@ const CIT = (function () {
   }
   // build_level: 32 blocks of 16 tiles of 16 characters into a map of 128 columns of 64 rows,
   // then the traps' surrounds, the doorways and lifts, and the shafts. dark: a set of switch traps turned off.
-  function buildMap(m, L, dark, blocks) {
+  function buildMap(m, L, dark, blocks, list) {
     const g = new Uint8Array(0x2000), h = header(m, L), style = h[0];
     const put = (x, y, chars, at) => { for (let i = 0; i < 16; i++) g[x * 64 + y + (m[0xc3c + i] & 63) + (m[0xc3c + i] >> 6) * 64 & 0x1fff] = chars[at + i]; };
     for (let b = 0; b < 32; b++) {
@@ -178,7 +191,7 @@ const CIT = (function () {
       for (let t = 0; t < 16; t++) put((b >> 2) * 16 + m[0xc4c + t], (b & 3) * 16 + m[0xc5c + t], m, 0xe200 + style * 256 + m[0xe000 + bl * 16 + t] * 16);
     }
     if (blocks) return g;
-    for (const t of traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
+    for (const t of list || traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
     const ds = doors(m, L), D = 0xea00 + style * 64;
     for (let k = ds.length - 1; k >= 0; k--) {
       const d = ds[k];
@@ -239,7 +252,7 @@ const CIT = (function () {
   // What a trap shows once open: a hatch its guard, a switch or pod itself.
   const shown = (t) => t >= 0x10 && t < 0x18 ? t + 0x10 : t;
   const nameOf = (t) => t >= 4 && t < 8 ? 'Switch' : TYPES[shown(t)] || '';
-  return { NAMES, TYPES, header, word, traps, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
+  return { NAMES, TYPES, header, word, traps, deal, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
 })();
 // end of cit-draw
 /* cit-rules */
@@ -250,17 +263,23 @@ const CIT = (function () {
 const RULES = (function () {
   // Whether a gun or guard of this type fires: dx and dy are the cells from it to the Monitor.
   // Returns the shot's type and speeds (x to the right, y down), or why it does not fire.
-  function shoot(m, type, dx, dy, moving, hazard) {
-    const ax = Math.abs(dx), ay = Math.abs(dy);
+  function shoot(m, type, dx, dy, moving, hazard, probe) {
+    const ax = Math.abs(dx), ay = Math.abs(dy), shot = m[0xb70 + type - 16];
+    if (!shot) return { why: 'unarmed' };
+    if (probe && !hazard) return { why: 'probe' };
     if (!moving && !hazard) return { why: 'still' };
     if (ax > 3 || ay > 3) return { why: 'far' };
-    const shot = m[0xb70 + type - 16];
-    if (!shot) return { why: 'unarmed' };
     const lines = m[0xb88 + shot - 0x28], v = m[0xad0 + shot], sx = dx > 0 ? v : -v, sy = dy > 0 ? v : -v;
     if (lines & 1 && !ay) return { shot, sx, sy: 0 };
     if (lines & 1 && !ax) return { shot, sx: 0, sy };
     if (lines & 2 && ax === ay) return { shot, sx, sy };
     return { why: 'line' };
+  }
+  // A homing shot's new course, from its place to the Monitor's in pixels: one pixel a frame along
+  // the longer distance (aim_homer halves both first).
+  function home(dx, dy) {
+    const ax = Math.abs(dx) >> 1, ay = Math.abs(dy) >> 1;
+    return { sx: ax > ay ? Math.sign(dx) : 0, sy: ay > ax ? Math.sign(dy) : 0 };
   }
   // The sort: every byte the stack pointer looks at, in order. y holds sixteen heights.
   function sort(y) {
@@ -322,7 +341,7 @@ const RULES = (function () {
     };
     return W;
   }
-  return { shoot, sort, gun, walker };
+  return { shoot, home, sort, gun, walker };
 })();
 // end of cit-rules
 </script>
@@ -342,31 +361,37 @@ const RULES = (function () {
     { // 01: who can shoot you
       const cv = $('cit-aim'), x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const N = 9, S = 64, back = paint(floor(N, N), N * 4, N * 4), sel = $('cit-who');
       [0x23, 0x26, 0x20, 0x24, 0x27, 0x25, 0x22, 0x21, 0x18, 0x1a, 0x19, 0x1b].forEach((t) => sel.add(new Option(CIT.TYPES[t], t)));
-      let type = 0x23, me = { x: 6, y: 2 }, moving = true, hazard = false, actor = CIT.actor(m, type), shot = null, wait = 6, beat = 0, drag = false;
-      const rule = (cx, cy) => RULES.shoot(m, type, cx - 4, cy - 4, moving, hazard);
+      let type = 0x23, me = { x: 6, y: 2 }, act = 'move', hazard = false, actor = CIT.actor(m, type), shot = null, wait = 6, beat = 0, drag = false;
+      const rule = (cx, cy) => RULES.shoot(m, type, cx - 4, cy - 4, act !== 'still', hazard, act === 'probe'), isGun = () => type < 0x20;
       function say() {
         const r = me.x === 4 && me.y === 4 ? null : rule(me.x, me.y), n = CIT.TYPES[type];
-        $('cit-aimsay').textContent = !r ? '' : r.shot === 0x2d ? `The ${n} fires a homing shot. It leaves along this line and then turns to follow you.` : r.shot ? `You are on one of the ${n}'s lines, so it fires.` : { still: `You are standing still, so the ${n} holds its fire.`, far: `You are more than three cells away. The ${n} cannot reach you, but it can come closer.`, unarmed: `The ${n} does not have a gun.${type === 0x21 ? ' It rams you instead.' : ' It follows you.'}`, line: `You are in range but between its lines, so the ${n} cannot fire.` }[r.why];
+        $('cit-aimsay').textContent = !r ? '' : r.shot === 0x2d ? `The ${n} fires a homing shot. Move away to see it make its one turn.` : r.shot ? `You are on one of the ${n}'s lines, so it fires.` : { still: `You are standing still, so the ${n} holds its fire.`, probe: `Your probe is out, so the ${n} holds its fire.`, far: `You are more than three cells away. ${isGun() ? `The ${n} is fixed to the floor, so you are safe from it here.` : `The ${n} cannot reach you, but it can come closer.`}`, unarmed: `The ${n} does not have a gun.${type === 0x21 ? ' It rams you instead.' : ' It follows you.'}`, line: `You are in range but between its lines, so the ${n} cannot fire.` }[r.why];
       }
       function draw() {
         x.drawImage(back, 0, 0, 576, 576);
         for (let cx = 0; cx < N; cx++) for (let cy = 0; cy < N; cy++) if ((cx !== 4 || cy !== 4) && rule(cx, cy).shot) { x.fillStyle = 'rgba(208,58,42,.45)'; x.fillRect(cx * S, cy * S, S, S); }
         const px = (c) => c * S + 8; CIT.sprite(x, m, actor.pic, px(4), px(4) + 4, 14, 2);
-        CIT.sprite(x, m, m[0xd3c + (moving ? 8 : 16) + (beat >> 2 & 3)], px(me.x), px(me.y) + 4, 8, 2);
+        CIT.sprite(x, m, m[0xd3c + (act === 'move' ? 8 : 16) + (beat >> 2 & 3)], px(me.x), px(me.y) + 4, 8, 2);
+        if (act === 'probe') CIT.sprite(x, m, 0x9d, px(4), px(4) + 4, beat & 4 ? 1 : 0, 2, true);
         if (shot) CIT.sprite(x, m, shot.a.pic, shot.x, shot.y, 7, 2);
       }
       watch('cit-aim', 40, () => {
         beat++; actor.tick();
-        if (shot) { shot.a.tick(); shot.x += shot.r.sx * 4; shot.y += shot.r.sy * 4; const near = Math.abs(shot.x - me.x * S - 8) < 24 && Math.abs(shot.y - me.y * S - 12) < 24; if (near || shot.x < -40 || shot.y < -40 || shot.x > 600 || shot.y > 600) { shot = null; wait = 14; } }
-        else if (--wait < 0) { const r = me.x === 4 && me.y === 4 ? {} : rule(me.x, me.y); if (r.shot) shot = { r, x: 4 * S + 8, y: 4 * S + 12, a: CIT.actor(m, r.shot) }; else wait = 4; }
+        if (shot) { shot.a.tick(); shot.x += shot.r.sx * 4; shot.y += shot.r.sy * 4; shot.age++;
+          // two frames a beat: a homing shot takes its new course after 40 frames, and every shot is gone after 64
+          if (shot.r.shot === 0x2d && shot.age === 20) Object.assign(shot.r, RULES.home((me.x * S + 8 - shot.x) / 2, (me.y * S + 12 - shot.y) / 2)); const near = Math.abs(shot.x - me.x * S - 8) < 24 && Math.abs(shot.y - me.y * S - 12) < 24; if (near || shot.age >= 32 || shot.x < -40 || shot.y < -40 || shot.x > 600 || shot.y > 600) { shot = null; wait = 14; } }
+        else if (--wait < 0) { const r = me.x === 4 && me.y === 4 ? {} : rule(me.x, me.y); if (r.shot) shot = { r, age: 0, x: 4 * S + 8, y: 4 * S + 12, a: CIT.actor(m, r.shot) }; else wait = 4; }
         draw();
       });
       const go = (cx, cy) => { cx = Math.max(0, Math.min(8, cx)); cy = Math.max(0, Math.min(8, cy)); if (cx === 4 && cy === 4) return; me = { x: cx, y: cy }; say(); draw(); };
       const at = (e) => { const r = cv.getBoundingClientRect(); go(Math.floor((e.clientX - r.left) / r.width * 9), Math.floor((e.clientY - r.top) / r.height * 9)); };
-      cv.addEventListener('pointerdown', (e) => { drag = true; cv.setPointerCapture(e.pointerId); at(e); }); cv.addEventListener('pointermove', (e) => { if (drag) at(e); }); cv.addEventListener('pointerup', () => { drag = false; });
+      const onMe = (p) => { const r = cv.getBoundingClientRect(); return Math.abs((p.clientX - r.left) / r.width * 9 - me.x - .5) < 1 && Math.abs((p.clientY - r.top) / r.height * 9 - me.y - .5) < 1; };
+      // On a touch screen a finger that starts on the Monitor drags it; any other scrolls the page, and a tap moves the Monitor.
+      cv.addEventListener('touchstart', (e) => { if (onMe(e.touches[0])) e.preventDefault(); }, { passive: false }); cv.addEventListener('click', at);
+      cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !onMe(e)) return; drag = true; cv.setPointerCapture(e.pointerId); at(e); }); cv.addEventListener('pointermove', (e) => { if (drag) at(e); }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { drag = false; });
       cv.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); let nx = me.x + d[0], ny = me.y + d[1]; if (nx === 4 && ny === 4) { nx += d[0]; ny += d[1]; } go(nx, ny); });
       sel.onchange = () => { type = +sel.value; actor = CIT.actor(m, type); shot = null; say(); draw(); };
-      $('cit-move').onclick = (e) => { moving = !moving; press(e.currentTarget, moving); e.currentTarget.textContent = moving ? 'You are moving' : 'You stand still'; shot = null; say(); draw(); };
+      const acts = [...document.querySelectorAll('#aim [data-do]')]; acts.forEach((b) => { b.onclick = () => { act = b.dataset.do; acts.forEach((q) => press(q, q === b)); shot = null; say(); draw(); }; });
       $('cit-haz').onclick = (e) => { hazard = !hazard; press(e.currentTarget, hazard); say(); draw(); };
       say(); draw();
     }
@@ -374,23 +399,36 @@ const RULES = (function () {
     { // 02: the weapons, on an open floor
       const cv = $('cit-gun'), x = cv.getContext('2d'); x.imageSmoothingEnabled = false; const back = paint(floor(10, 6), 39, 23), NAMES = ['Basic', 'Rapid', 'Two-way', 'Three-way', 'Burst'];
       const SAY = ['It never runs out, and it fires a shot every 8 frames.', '144 shots, one every 4 frames.', '176 shots. Every fourth one goes backwards.', '240 shots over a fan of three directions.', '240 shots, four at a time, with the longest range.'];
-      let w = 3, stick = 7, gun; const restart = () => { gun = RULES.gun(m, w, stick, { col: 16, row: 9 }); $('cit-gunsay').textContent = SAY[w]; };
+      let w = 3, stick = 7, gun; const restart = () => { gun = RULES.gun(m, w, stick, { col: 16, row: 9 }); foe = { hp: m[0xaa0 + 0x27], boom: -1, hits: 0 }; $('cit-gunsay').textContent = SAY[w]; };
+      // The target: a Destroyer two cells away on the line of fire. check_background takes a point for a hit, two from weapon 2 on.
+      const D = { 10: [-1, -1], 14: [0, -1], 6: [1, -1], 11: [-1, 0], 7: [1, 0], 9: [-1, 1], 13: [0, 1], 5: [1, 1] }, spin = CIT.actor(m, 0x27); let foe;
+      spin.pic = m[0xbc0 + 0x27];
+      const foeAt = () => [264 + D[stick][0] * 128, 136 + D[stick][1] * 128];
+      function hit() {
+        spin.tick(); if (foe.boom >= 0) { if (++foe.boom > 60) foe = { hp: m[0xaa0 + 0x27], boom: -1, hits: 0 }; return; }
+        const [fx, fy] = foeAt();
+        for (const s of gun.shots) if (s.on && !s.fresh && s.col * 16 + 8 > fx && s.col * 16 < fx + 48 && (s.row - 2) * 16 + 8 > fy && (s.row - 2) * 16 < fy + 42) {
+          s.life = 0; if (s.met) continue; s.met = true; foe.hits++; foe.hp -= w >= 2 ? 2 : 1;
+          if (foe.hp <= 0) { foe.boom = 0; $('cit-gunsay').textContent = SAY[w] + ` The Destroyer took ${foe.hits} hits.`; return; }
+        }
+      }
       NAMES.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; press(b, i === w); b.onclick = () => { w = i; [...$('cit-guns').children].forEach((q, j) => press(q, j === i)); restart(); }; $('cit-guns').append(b); });
       [['↖', 10], ['↑', 14], ['↗', 6], ['←', 11], ['', 0], ['→', 7], ['↙', 9], ['↓', 13], ['↘', 5]].forEach(([s, v]) => { if (!v) { $('cit-dirs').append(document.createElement('span')); return; } const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.dataset.v = v; b.setAttribute('aria-label', 'Fire ' + ({ 10: 'up and left', 14: 'up', 6: 'up and right', 11: 'left', 7: 'right', 9: 'down and left', 13: 'down', 5: 'down and right' }[v])); press(b, v === stick); b.onclick = () => { stick = v; [...$('cit-dirs').querySelectorAll('button')].forEach((q) => press(q, +q.dataset.v === v)); restart(); }; $('cit-dirs').append(b); });
       function draw() {
         x.drawImage(back, 0, 0, 624, 368);
         for (const s of gun.shots) if (s.on) { const g = 0x7f00 + m[0x24ca + s.weapon], col = [CIT.colours(m, 0)[0], CIT.colours(m, 0)[1], CIT.colours(m, 0)[2], m[0x24c0 + s.weapon] & 7]; for (let r = 0; r < 8; r++) for (let k = 0; k < 4; k++) { const v = m[g + r] >> 6 - 2 * k & 3; if (v) { x.fillStyle = C64.PAL[v === 3 ? col[3] : col[v]]; x.fillRect((s.col * 8 + k * 2) * 2, ((s.row - 2) * 8 + r) * 2, 4, 2); } } }
+        const [fx, fy] = foeAt(); if (foe.boom < 0) CIT.sprite(x, m, spin.pic, fx, fy, 5, 2); else if (foe.boom < 24) CIT.sprite(x, m, 0x59 + (foe.boom >> 1), fx, fy, m[0xc20 + (foe.boom >> 1)], 2);
         CIT.sprite(x, m, 1, 264, 136, 8, 2);   // the origin is where set_shot_origin puts it for a craft here
       }
-      restart(); draw(); watch('cit-gun', 40, () => { gun.step(true); if (gun.weapon !== w) restart(); draw(); });
+      restart(); draw(); watch('cit-gun', 40, () => { gun.step(true); if (gun.weapon !== w) restart(); hit(); draw(); });
     }
 
     { // 03: the robots
       const body = $('cit-robots').tBodies[0], bcd = (v) => v.toString(16).replace(/^0+(?=.)/, ''), acts = [];
-      [0x22, 0x18, 0x21, 0x1a, 0x23, 0x26, 0x24, 0x19, 0x20, 0x27, 0x1b, 0x25].sort((a, b) => m[0x2801 + b - 24] / m[0xb28 + b] - m[0x2801 + a - 24] / m[0xb28 + a]).forEach((t) => {
+      [0x22, 0x21, 0x23, 0x26, 0x24, 0x20, 0x27, 0x25].sort((a, b) => m[0x2801 + b - 24] / m[0xb28 + b] - m[0x2801 + a - 24] / m[0xb28 + a]).forEach((t) => {
         const cost = m[0xb28 + t], arm = m[0x2801 + t - 24], tr = body.insertRow(), pic = document.createElement('canvas'); pic.width = 48; pic.height = 42; tr.insertCell().append(pic); acts.push([CIT.actor(m, t), pic.getContext('2d')]);
         tr.insertCell().textContent = CIT.TYPES[t]; tr.insertCell().textContent = cost;
-        const a = tr.insertCell(); a.innerHTML = `<span style="display:inline-block;height:10px;width:${arm * 7}px;background:var(--cyan);border-radius:2px;margin-right:8px"></span>${arm}`;
+        const a = tr.insertCell(); a.style.whiteSpace = 'nowrap'; a.innerHTML = `<span class="cit-arm" style="--n:${arm}"></span>${arm}`;
         tr.insertCell().textContent = (arm / cost).toFixed(1).replace(/\.0$/, ''); tr.insertCell().textContent = bcd(m[0xed2 + t - 24] * 256 + m[0xeba + t - 24]);
       });
       const f = () => acts.forEach(([a, c]) => { a.tick(); c.clearRect(0, 0, 48, 42); CIT.sprite(c, m, a.pic, 0, 0, 14, 2); }); f(); watch('cit-robots', 40, f);
@@ -421,11 +459,11 @@ const RULES = (function () {
         run.steps.slice(0, at).forEach((s) => { if (s.op === 'put') page[s.s] = s.i; else if (s.op === 'look') looks++; else out.push(s.i); cur = s; });
         x.font = '14px IBM Plex Mono, monospace'; x.textAlign = 'center';
         for (let i = 0; i < 16; i++) { const X = 18 + i * 30; CIT.sprite(x, m, m[0xbc0 + pics[i]], X, H(ys[i]), col(i), 1); x.fillStyle = '#e9e7e1'; x.fillText(i, X + 12, H(ys[i]) + 36); }
-        for (let s = 0x1a; s < 0x7e; s++) { const y = H(s * 2) ; x.fillStyle = page[s] >= 0 ? C64.PAL[col(page[s])] : '#4a4d55'; x.fillRect(560, y, 90, 3.2); if (page[s] >= 0) { x.fillStyle = '#e9e7e1'; x.fillText(page[s], 670, y + 6); } }
+        for (let s = 0x1a; s < 0x7e; s++) { const y = H(s * 2) ; x.fillStyle = page[s] >= 0 ? C64.PAL[col(page[s])] : '#4a4d55'; x.fillRect(560, y, 90, 3.2); if (page[s] >= 0) { x.fillStyle = '#e9e7e1'; x.fillText(page[s], 670 + (s & 1 ? 0 : 24), y + 6); } }
         if (cur && cur.op !== 'take') { x.strokeStyle = '#edf171'; x.lineWidth = 2; x.beginPath(); x.moveTo(18 + cur.i * 30 + 26, H(ys[cur.i]) + 10); x.lineTo(556, H(cur.s * 2) + 2); x.stroke(); }
         if (cur && cur.op === 'take') { x.strokeStyle = '#edf171'; x.lineWidth = 2; x.strokeRect(556, H(cur.s * 2) - 3, 98, 9); }
         out.forEach((i, k) => { const X = 730 + (k % 4) * 54, Y = 20 + (k >> 2) * 100; CIT.sprite(x, m, m[0xbc0 + pics[i]], X, Y, col(i), 2); x.fillStyle = '#e9e7e1'; x.fillText(i, X + 24, Y + 62); });
-        $('cit-ssay').textContent = !cur ? 'Press Step to place the first object, or Run to watch them all.' : cur.op === 'look' ? `Object ${cur.i} looks at a slot for its height. ${cur.full ? 'Another object is already there, so it moves on.' : 'The slot is empty.'}` : cur.op === 'put' ? `Object ${cur.i} goes into the slot. ${looks} slots looked at so far.` : out.length < 16 ? `Reading the column from the top: object ${cur.i} is number ${out.length}.` : `Sorted, after ${looks} looks for sixteen objects.`;
+        $('cit-ssay').textContent = !cur ? 'Press Step to place the first object, or Run to watch them all.' : cur.op === 'look' ? `Object ${cur.i} looks at a slot for its height. ${cur.full ? 'Another object is already there, so it moves on.' : 'The slot is empty.'}` : cur.op === 'put' ? `Object ${cur.i} goes into the slot. ${looks} slots looked at so far.` : out.length < 16 ? `Reading the column from the top: object ${cur.i} is number ${out.length}.` : `Sorted, after ${looks} looks for sixteen objects.${looks > 60 ? ' Spread over the screen, they need about 17.' : ''}`;
       }
       const step = () => { if (at < run.steps.length) { at++; draw(); } else { going = false; press($('cit-srun'), false); } };
       $('cit-sstep').onclick = () => { if (at >= run.steps.length) at = 0; step(); }; $('cit-srun').onclick = (e) => { going = !going; if (going && at >= run.steps.length) at = 0; press(e.currentTarget, going); }; $('cit-smix').onclick = () => deal(false); $('cit-srow').onclick = () => deal(true);

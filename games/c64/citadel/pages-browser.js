@@ -8,8 +8,8 @@ const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_bro
 const PAGES = {
   'index.html': ['.cit-shots img'], 'controls.html': ['.cit-tab tr'],
   'how-it-works.html': ['canvas#cit-aim', 'canvas#cit-gun', '#cit-robots tbody tr', 'canvas#cit-build', 'canvas#cit-sort'],
-  'discoveries.html': ['canvas#cit-beam'], 'levels.html': ['canvas#cit-map', '#cit-table tbody tr'],
-  'graphics.html': ['canvas#cit-cast', 'canvas#cit-dome', 'canvas#cit-load'], 'music.html': ['#cit-tunes button', '#cit-hums button', '#cit-sfx button'],
+  'discoveries.html': ['canvas#cit-beam', 'canvas#cit-spare'], 'levels.html': ['canvas#cit-map', '#cit-table tbody tr'],
+  'graphics.html': ['canvas#cit-cast', 'canvas#cit-dome', 'canvas#cit-load', '#cit-roles tbody tr', 'canvas#cit-share'], 'music.html': ['#cit-tunes button', '#cit-hums button', '#cit-sfx button'],
 };
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -26,7 +26,7 @@ const PAGES = {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${file} is wider than the window at ${width}`);
       if (file === 'how-it-works.html') {
         assert.match(await text('#cit-aimsay'), /so it fires/);
-        await page.click('#cit-move'); assert.match(await text('#cit-aimsay'), /holds its fire/);
+        await page.click('[data-do=probe]'); assert.match(await text('#cit-aimsay'), /probe is out/); await page.click('[data-do=still]'); assert.match(await text('#cit-aimsay'), /standing still/);
         await page.click('#cit-haz'); assert.match(await text('#cit-aimsay'), /so it fires/);
         await page.selectOption('#cit-who', '33'); assert.match(await text('#cit-aimsay'), /does not have a gun/);
         const before = await text('#cit-bytes'), pic = await picture('#cit-build'); await page.click('#cit-bnext'); assert.notStrictEqual(await text('#cit-bytes'), before); assert.notStrictEqual(await picture('#cit-build'), pic);
@@ -37,6 +37,7 @@ const PAGES = {
       if (file === 'levels.html') {
         const at = await page.evaluate(async () => { const G = await C64.load('listing.json'), t = CIT.traps(G.ram, 0).find((q) => q.type === 7), r = document.getElementById('cit-map').getBoundingClientRect(); return { x: (t.x * 8 + 16) * r.width / 1024, y: (t.y * 8 + 16) * r.height / 512 }; });
         await page.locator('#cit-map').click({ position: at }); assert.match(await text('#cit-info'), /Switch: it works .* now off/); await page.locator('#cit-map').click({ position: at }); assert.match(await text('#cit-info'), /now on/);
+        await page.selectOption('#cit-deal', '3'); assert.match(await text('#cit-info'), /hatches and .* floor guns/);
         await page.click('#cit-next'); assert.strictEqual(await page.locator('#cit-level').inputValue(), '1');
       }
       if (file === 'discoveries.html') {

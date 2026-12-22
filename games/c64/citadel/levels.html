@@ -49,6 +49,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .cit-two{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .cit-two>*{flex:1 1 300px;min-width:0}
 .cit-shots+p{margin-top:22px}
+.cit-arm{display:inline-block;height:10px;width:calc(var(--n)*7px);background:var(--cyan);border-radius:2px;margin-right:8px}
+.cit-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){.cit-wide canvas{max-width:none;width:680px}.cit-tab{font-size:14px}.cit-tab th,.cit-tab td{padding:5px 4px}.cit-arm{width:calc(var(--n)*2.4px);margin-right:4px}}
 .cit-pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px}
 .cit-pad button{height:46px;padding:0}
 section .plate+p{margin-top:22px}
@@ -67,24 +70,37 @@ section .plate+p{margin-top:22px}
   <p class="lede">A city has two sides joined by lifts. Each side is a map of 32 by 16 cells, and the screen shows about ten by six of them.</p>
   <div class="plate">
     <div class="cit-bar pick"><button type="button" class="step" id="cit-prev" aria-label="The side before">◀</button><select id="cit-level" aria-label="City and side"></select><button type="button" class="step" id="cit-next" aria-label="The next side">▶</button>
-      <button type="button" id="cit-lids" aria-pressed="true">Traps open</button><button type="button" id="cit-deep" aria-pressed="false">Deeper level colours</button></div>
+      <button type="button" id="cit-lids" aria-pressed="true">Traps open</button><button type="button" id="cit-deep" aria-pressed="false">Deeper level colours</button>
+      <label class="cit-lab" for="cit-deal">Traps</label><select id="cit-deal"></select></div>
     <div class="cit-scroll" tabindex="0" aria-label="The map; it scrolls sideways"><canvas id="cit-map" width="1024" height="512" style="display:block;image-rendering:pixelated;cursor:pointer"></canvas></div>
     <p class="cit-out" id="cit-info" aria-live="polite">Press a trap to see what it is.</p>
-    <p class="cap">The map as <code>build_level</code> draws it, with each trap's contents on top. A hatch shows the guard that it sends out. Press a switch and its forcefields go out. <b>S</b> marks the start, <b>L</b> a lift, and <b>X</b> the exit to the next city.</p>
+    <p class="cap">The map as <code>build_level</code> draws it, with each trap's contents on top. A hatch shows the guard that it sends out, and its frame is different from a gun's. Press a switch and its forcefields go out. <b>S</b> marks the start, <b>L</b> a lift, and <b>X</b> the exit to the next city.</p>
   </div>
-  <p>A trap's place never changes. What it holds can: with random traps, chosen with F3 on the title screen, the game swaps every hatch, gun, and pod for another of its group. Switches stay as they are, because without them the maze could not be finished. After the eighth city the traps are random whether you asked for it or not.</p>
+  <p>A trap's place never changes. What it holds can: with random traps, chosen with F3 on the title screen, the game deals them again from two lists. One list holds the hatches and the guns, so a gun can turn into a hatch. The other holds the pods. Switches stay as they are, because without them the maze could not be finished. There are <a href="discoveries.html#random">only ten deals</a> for each side, and the "Traps" list above the map shows them all. After the eighth city the traps are random whether you asked for it or not.</p>
 </section>
 
 <section id="rules">
   <p class="fig">02 · City by city</p>
   <h2 class="t">Three cities change the rules</h2>
-  <p class="lede">Most cities differ in their maps, their colours, and the guards they hold. The Chamber, Hazard, and Gothic cities also behave differently.</p>
-  <div class="plate cit-scroll"><table class="cit-tab" id="cit-table"><thead><tr><th>City</th><th>First side</th><th>Traps</th><th>Hatches</th><th>Guns</th><th>Pods</th><th>Its own rule</th></tr></thead><tbody></tbody></table></div>
-  <p>The Chamber city's forcefields go out and come back by themselves: 80 frames on, then 80 frames off, which is 1.6 seconds each. The city does not have a single switch, so you can only cross by watching them. In the Hazard city the guards fire at you even while you stand still (<a href="discoveries.html#still">see Discoveries</a>). In the Gothic city the hatches ignore you until you go for a pod or a switch (<a href="discoveries.html#gothic">see Discoveries</a>).</p>
+  <p class="lede">Most cities differ in their maps, their colours, and the guards they hold. The Chamber, Hazard, and Gothic cities also behave differently, and the Void city does without floor guns.</p>
+  <div class="plate cit-scroll"><table class="cit-tab" id="cit-table"><thead><tr><th>City</th><th>First side</th><th>Hatches</th><th>Guns</th><th>Pods</th><th>Switches</th><th>All traps</th></tr></thead><tbody></tbody></table></div>
+  <p>The Chamber city's forcefields go out and come back by themselves: 80 frames on, then 80 frames off, which is 1.6 seconds each. The city does not have a single switch, so you can only cross by watching them. The map above shows them at their real pace. In the Hazard city the guards fire at you even while you stand still (<a href="discoveries.html#still">see Discoveries</a>). In the Gothic city the hatches and guns ignore you until you go for a pod or a switch (<a href="discoveries.html#gothic">see Discoveries</a>).</p>
+</section>
+
+<section id="carry">
+  <p class="fig">03 · Lifts and shafts</p>
+  <h2 class="t">Keep your shield beside you when you take a lift</h2>
+  <p class="lede">A lift takes you to the other side of the city, and an exit shaft to the next one. What comes along depends on which it is.</p>
+  <div class="plate cit-scroll"><table class="cit-tab"><thead><tr><th></th><th>Captured guard</th><th>Weapon</th><th>Energy</th></tr></thead><tbody>
+    <tr><td>Lift</td><td>Comes along if it is within one cell of you</td><td>Kept</td><td>As it was</td></tr>
+    <tr><td>Exit shaft</td><td>Left behind</td><td>Kept</td><td>Full</td></tr>
+    <tr><td>A new Monitor</td><td>Lost</td><td>Back to the basic gun</td><td>Full</td></tr>
+  </tbody></table></div>
+  <p>A captured guard follows you, but it can fall behind at a corner. <code>change_level</code> measures how far off it is at the moment you leave. A captured floor gun cannot move, so it always stays.</p>
 </section>
 
 <section id="deeper">
-  <p class="fig">03 · After the eighth city</p>
+  <p class="fig">04 · After the eighth city</p>
   <h2 class="t">The ending sends you back to the first city</h2>
   <p class="lede">The exit of the Gothic city leads to a message, 10,000 points, and the Alien city again.</p>
   <div class="cit-shots"><figure><img src="reference/mission-complete.png" width="384" height="272" alt="Mission complete. The deeper level complexes have been activated."><figcaption>The message after the eighth city, with a tune that plays nowhere else.</figcaption></figure>
@@ -112,6 +128,13 @@ const CIT = (function () {
     for (let i = 0; i <= m[0x2e0 + L]; i++) out.push({ i, type: m[t + i] & 0x1f, x: m[x + i], y: m[y + i] });
     return out;
   }
+  // load_traps with random traps on: every hatch and gun is dealt from one list and every pod from
+  // another, starting at the clock's tenths of a second. Switches stay.
+  function deal(m, L, tenths) {
+    const t = traps(m, L); let x = tenths;
+    for (let i = t.length - 1; i >= 0; i--) { if (!t[i].type || t[i].type === 7) continue; if (--x < 0) x = 15; t[i].type = m[(t[i].type >= 16 ? 0x8c8 : 0x8d8) + x] & 31; }
+    return t;
+  }
   // The level's sixteen places for forcefields and lifts.
   function doors(m, L) {
     const out = [];
@@ -124,7 +147,7 @@ const CIT = (function () {
   }
   // build_level: 32 blocks of 16 tiles of 16 characters into a map of 128 columns of 64 rows,
   // then the traps' surrounds, the doorways and lifts, and the shafts. dark: a set of switch traps turned off.
-  function buildMap(m, L, dark, blocks) {
+  function buildMap(m, L, dark, blocks, list) {
     const g = new Uint8Array(0x2000), h = header(m, L), style = h[0];
     const put = (x, y, chars, at) => { for (let i = 0; i < 16; i++) g[x * 64 + y + (m[0xc3c + i] & 63) + (m[0xc3c + i] >> 6) * 64 & 0x1fff] = chars[at + i]; };
     for (let b = 0; b < 32; b++) {
@@ -132,7 +155,7 @@ const CIT = (function () {
       for (let t = 0; t < 16; t++) put((b >> 2) * 16 + m[0xc4c + t], (b & 3) * 16 + m[0xc5c + t], m, 0xe200 + style * 256 + m[0xe000 + bl * 16 + t] * 16);
     }
     if (blocks) return g;
-    for (const t of traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
+    for (const t of list || traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
     const ds = doors(m, L), D = 0xea00 + style * 64;
     for (let k = ds.length - 1; k >= 0; k--) {
       const d = ds[k];
@@ -193,7 +216,7 @@ const CIT = (function () {
   // What a trap shows once open: a hatch its guard, a switch or pod itself.
   const shown = (t) => t >= 0x10 && t < 0x18 ? t + 0x10 : t;
   const nameOf = (t) => t >= 4 && t < 8 ? 'Switch' : TYPES[shown(t)] || '';
-  return { NAMES, TYPES, header, word, traps, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
+  return { NAMES, TYPES, header, word, traps, deal, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
 })();
 // end of cit-draw
 </script>
@@ -205,11 +228,13 @@ const CIT = (function () {
   C64.load('listing.json').then((G) => {
     const m = G.ram, cv = $('cit-map'), ctx = cv.getContext('2d'), sel = $('cit-level');
     CIT.NAMES.forEach((n, c) => ['first side', 'second side'].forEach((s, k) => sel.add(new Option(`${c + 1}. ${n}, ${s}`, c * 2 + k))));
-    let L = 0, open = true, deep = false, dark = new Set(), pick = -1, back, actors, traps, doors, vis = false, last = 0;
+    let L = 0, open = true, deep = false, dark = new Set(), pick = -1, dealt = -1, beams = 0, pair, back, actors, traps, doors, vis = false, last = 0;
     const cost = (t) => m[0xb28 + t], bcd = (v) => v.toString(16).replace(/^0+(?=.)/, ''), pts = (t) => bcd(m[0xed2 + t - 0x18] * 256 + m[0xeba + t - 0x18]);
     function build() {
-      traps = CIT.traps(m, L); doors = CIT.doors(m, L);
-      back = CIT.drawMap(ctx, CIT.buildMap(m, L, dark), CIT.charset(m, L), CIT.colours(m, L, deep), 0, 0, 128, 64);
+      traps = dealt < 0 ? CIT.traps(m, L) : CIT.deal(m, L, dealt); doors = CIT.doors(m, L);
+      // the Chamber city's forcefields go off and on by themselves, 80 frames each
+      const all = new Set(doors.map((d) => d.sw)), paint = (off) => CIT.drawMap(ctx, CIT.buildMap(m, L, off, null, traps), CIT.charset(m, L), CIT.colours(m, L, deep), 0, 0, 128, 64);
+      pair = L >> 1 === 3 ? [paint(dark), paint(all)] : [paint(dark)]; back = pair[0];
       actors = traps.map((t) => CIT.actor(m, t.type === 7 ? (dark.has(t.i) ? 6 : 5) : CIT.shown(t.type)));
       actors.forEach((a, i) => { if (traps[i].type === 7) { a.pic = m[0xbc0 + a.type]; } });
     }
@@ -248,22 +273,24 @@ const CIT = (function () {
       $('cit-info').textContent = about(t); draw();
     });
     sel.onchange = () => show(+sel.value); $('cit-prev').onclick = () => show(L - 1); $('cit-next').onclick = () => show(L + 1);
+    const ds = $('cit-deal'); ds.add(new Option('Normal', -1)); for (let i = 0; i < 10; i++) ds.add(new Option('Random deal ' + (i + 1) + ' of 10', i)); ds.onchange = () => { dealt = +ds.value; dark = new Set(); pick = -1; build(); draw(); const g = traps.filter((t) => t.type >= 24).length, h = traps.filter((t) => t.type >= 16).length - g; $('cit-info').textContent = `${h} hatches and ${g} floor guns on this side.`; };
     $('cit-lids').onclick = (e) => { open = !open; e.currentTarget.setAttribute('aria-pressed', open); draw(); };
     $('cit-deep').onclick = (e) => { deep = !deep; e.currentTarget.setAttribute('aria-pressed', deep); build(); draw(); };
     // The table: a picture of each city and counts from its trap lists.
-    const RULE = { 3: 'It has no switches: its forcefields go out and come back by themselves', 6: 'Guards fire even while you stand still', 7: 'Hatches wait until you reach a pod or switch' };
+    const RULE = { 3: 'Its forcefields go out and come back by themselves', 5: 'It has no floor guns', 6: 'Guards fire even while you stand still', 7: 'Traps wait until you reach for a pod or switch' };
     CIT.NAMES.forEach((n, c) => {
       const both = [...CIT.traps(m, c * 2), ...CIT.traps(m, c * 2 + 1)], count = (a, b) => both.filter((t) => t.type >= a && t.type < b).length;
-      const tr = document.createElement('tr'), h = CIT.header(m, c * 2), pic = document.createElement('canvas'); pic.width = 160; pic.height = 96; pic.className = 'cit-cv'; pic.style.width = '160px';
+      const tr = document.createElement('tr'), h = CIT.header(m, c * 2), pic = document.createElement('canvas'); pic.width = 160; pic.height = 96; pic.className = 'cit-cv'; pic.style.cssText = 'width:120px;min-width:80px;margin-top:4px';
       const x0 = Math.max(0, Math.min(108, h[8] - 8)), y0 = Math.max(0, Math.min(52, h[9] - 4));
       pic.getContext('2d').putImageData(CIT.drawMap(pic.getContext('2d'), CIT.buildMap(m, c * 2), CIT.charset(m, c * 2), CIT.colours(m, c * 2), x0, y0, 20, 12), 0, 0);
-      const cells = [`${c + 1}. ${n}`, pic, both.length, count(16, 24), count(24, 28), count(10, 16), RULE[c] || ''];
+      const name = document.createElement('div'); name.innerHTML = `<b>${c + 1}. ${n}</b>`; if (RULE[c]) { const r = document.createElement('div'); r.textContent = RULE[c]; r.style.cssText = 'font-size:13px;color:var(--ink-soft);line-height:1.4'; name.append(r); }
+      const cells = [name, pic, count(16, 24), count(24, 28), count(10, 16), count(7, 8), both.length];
       cells.forEach((v) => { const td = document.createElement('td'); if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); });
       $('cit-table').tBodies[0].append(tr);
     });
     new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(cv);
     // Objects are animated on every second frame of the game's fifty.
-    (function tick(t) { requestAnimationFrame(tick); if (!vis || !open || t - last < 40) return; last = t; actors.forEach((a) => a.tick()); draw(); })(0);
+    (function tick(t) { requestAnimationFrame(tick); if (!vis || t - last < 40) return; last = t; if (pair[1]) { beams = beams + 2 * Math.min(4, Math.round((t - (tick.was || t)) / 40)) % 160; back = pair[beams % 160 < 80 ? 0 : 1]; } tick.was = t; if (!open && !pair[1]) return; actors.forEach((a) => a.tick()); draw(); })(0);
     show(0);
   }).catch((e) => { console.error(e); });
 })();

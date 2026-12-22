@@ -49,6 +49,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .cit-two{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .cit-two>*{flex:1 1 300px;min-width:0}
 .cit-shots+p{margin-top:22px}
+.cit-arm{display:inline-block;height:10px;width:calc(var(--n)*7px);background:var(--cyan);border-radius:2px;margin-right:8px}
+.cit-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){.cit-wide canvas{max-width:none;width:680px}.cit-tab{font-size:14px}.cit-tab th,.cit-tab td{padding:5px 4px}.cit-arm{width:calc(var(--n)*2.4px);margin-right:4px}}
 .cit-pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px}
 .cit-pad button{height:46px;padding:0}
 section .plate+p{margin-top:22px}
@@ -57,17 +60,17 @@ section .plate+p{margin-top:22px}
 <header class="hero">
   <p class="eyebrow">1989 · Electric Dreams</p>
   <h1>Citadel</h1>
-  <p class="sub">Standing still is the best armour in the game, and one of its nastiest surprises is thrown by a clock that the game never started.</p>
+  <p class="sub">Standing still is the best armour in the game, and one of its nastiest surprises runs on a clock that the game never started.</p>
 </header>
 <main class="wrap">
 
 <section id="still">
   <p class="fig">01 · Secret</p>
-  <h2 class="t">Secret: the guards do not shoot at you while you stand still, until the seventh city</h2>
+  <h2 class="t">Secret: the guards do not shoot at you while you stand still, except in the seventh city</h2>
   <p class="lede">Let go of the stick, and every guard and gun on the screen stops firing.</p>
-  <p>The check is in <code>fire_or_launch</code>. Before a guard or gun fires, the game looks at two things: whether the Monitor is travelling, and whether the stick is being pushed. When neither is true, the game skips the shot. A Monitor left standing for a minute was never fired at, in any of the eleven places tested outside the Hazard city. Moving back and forth for a minute in the same places, it drew up to 107 shots.</p>
-  <p>The capture probe is just as safe. While it is out, the guards hold their fire too, even though you are pushing the stick to steer it. So you can take your time to pick out a robot in a crowded room. Assassins still come for you, because they do not shoot.</p>
-  <p>Then you reach the Hazard city, the seventh. The routine has an exception for its two levels, and there the guards fire whether you move or not. The trick that carried you through six cities stops working without a word. You can switch both rules on and off <a href="how-it-works.html#aim">in the demonstration on How it works</a>.</p>
+  <p>The check is in <code>fire_or_launch</code>. Before a guard or gun fires, the game looks at two things: whether the Monitor is travelling, and whether the stick is being pushed. When neither is true, the game skips the shot. You can park in front of a gun for as long as you like.</p>
+  <p>The capture probe is just as safe. While it is out, the guards hold their fire too, even though you are pushing the stick to steer it. So you can take your time to pick out a robot in a crowded room. Assassins still come for you, because they ram and do not shoot.</p>
+  <p>Hazard, the seventh city, is the exception. The routine leaves out both checks on its two levels, and there the guards fire whether you move or not. Then the old rule comes back, for the eighth city and for the whole second round. You can try all of this <a href="how-it-works.html#aim">in the demonstration on How it works</a>.</p>
 </section>
 
 <section id="beam">
@@ -82,32 +85,52 @@ section .plate+p{margin-top:22px}
   </div>
   <p>When a guard chooses its next cell, <code>choose_step</code> asks whether the character there is <code data-nolink>$80</code> or higher, which is where the walls begin. A forcefield is made of characters <code data-nolink>$7C</code> to <code data-nolink>$7F</code>, just below that. So the guard takes the cell to be open floor. When the same routine moves your captured robot, it uses a lower limit, <code data-nolink>$7C</code>, for as long as the forcefields are lit.</p>
   <p>You do not score anything for a guard that dies this way (<code>check_background</code>). But a forcefield between you and a hatch is worth leaving on.</p>
+  <p>You can also set the trap yourself. A switch works both ways: use the probe on it a second time, and its forcefields come back. Open the way, draw the guards after you, and close it in their faces.</p>
 </section>
 
 <section id="clock">
   <p class="fig">03 · Secret</p>
   <h2 class="t">Secret: the Destroyers run on a clock that only the loader started</h2>
   <p class="lede">An empty hatch sends out a Destroyer when the seconds of the computer's clock end in 7. The game reads that clock, but it never sets it going.</p>
-  <p>The C64 has a time-of-day clock in one of its interface chips. When the computer is switched on, the clock stands still until a program writes to it. Nowhere in Citadel is there an instruction that does. The game only ever reads it, in two places: <code>fire_or_launch</code>, for the Destroyers, and <code>load_traps</code>, for random traps.</p>
-  <p>On this disk, the clock is running all the same. As the loader unpacks the game, it writes through the whole of memory, including the addresses where the chips sit. Some of those bytes land in the clock, and that starts it. With the clock running, a hatch that kept asking got its Destroyer 13 times in 491 tries. With the clock stopped by hand, the same hatch asked 966 times and never got one.</p>
-  <p>The clock also deals the random traps. The game looks up its tenths of a second, 0 to 9, to choose a starting place in a list of contents. So "random" means one of ten arrangements for each side of a city. A copy of the game that left the clock stopped would deal the same one every time.</p>
+  <p>The C64 has a time-of-day clock in one of its interface chips. When the computer is switched on, the clock stands still until a program writes to it. Citadel only ever reads it, in two places: <code>fire_or_launch</code>, for the Destroyers, and <code>load_traps</code>, for random traps.</p>
+  <p>On this disk, the clock is running all the same. As the loader unpacks the game, it writes through the whole of memory, including the addresses where the chips sit. Some of those bytes land in the clock, and that starts it. A copy of the game that left the clock stopped would never send a Destroyer out of an empty hatch.</p>
   <p>The clock has a last oddity. The unpacker leaves it set for American mains electricity, so on a European C64 it runs slow. The second that brings the Destroyers comes round every 12 seconds and lasts 1.2.</p>
 </section>
 
-<section id="gothic">
+<section id="random">
   <p class="fig">04 · Secret</p>
-  <h2 class="t">Secret: in the last city, picking up a pod opens every hatch in sight</h2>
+  <h2 class="t">Secret: "random traps" has only ten deals, and it swaps guns for hatches</h2>
+  <p class="lede">Press F3 on the title screen, and the game changes what waits under the lids. It has less to choose from than it seems.</p>
+  <p>The game does not roll a number for each trap. It reads the tenths of a second from the same clock, 0 to 9, and takes that as a starting place in a list of sixteen contents. From there it walks down the list, a trap at a time (<code>load_traps</code>). The same tenth always deals the same city, so each side has ten arrangements.</p>
+  <p>Guns and hatches come from one list, so either can become the other. That changes the Void city the most. In the normal game it is the only one without a single floor gun, and a random deal puts 7 to 11 on each side. Pods have a list of their own, and half of it is energy.</p>
+  <p><a href="levels.html#maps">The map on the Cities tab</a> can show all ten deals of every city.</p>
+</section>
+
+<section id="gothic">
+  <p class="fig">05 · Secret</p>
+  <h2 class="t">Secret: in the last city, reaching for a pod wakes every trap in sight</h2>
   <p class="lede">For seven cities, a trap opens because you came near it. The Gothic city waits for you to want something.</p>
-  <p>A hatch there does not react when you pass. The game checks for one thing only: whether you are within one cell of a pod or switch whose lid is still shut. When you are, <code>check_traps</code> opens a window of 50 frames, one second. During that second, every shut trap on the screen may open, however far away it is.</p>
-  <p>In a test walk, the Monitor passed several hatches without waking any. Then it reached an energy pod, and over the next two and a half seconds the pod, four hatches, a Dome Gun, and a weapon pod opened one after another.</p>
+  <p>A hatch or a gun there does not react when you pass. The game checks for one thing only: whether you are within one cell of a pod or switch whose lid is still shut. When you are, <code>check_traps</code> opens a window of 50 frames, one second. Every shut trap on the screen that it looks at in that second joins a queue, however far away it is.</p>
+  <p>The lids then slide open one after another, because the game can only animate one at a time. A single energy pod can bring out four hatches and two more traps, over two or three seconds. So clear a way out before you reach for it.</p>
+  <p>The Chamber city has a rule of its own as well: its forcefields <a href="levels.html#rules">go out and come back on a timer</a>.</p>
+</section>
+
+<section id="homing">
+  <p class="fig">06 · Secret</p>
+  <h2 class="t">Secret: the homing shot turns only once</h2>
+  <p class="lede">The Steppergun and the Dropper fire a shot that follows you. It is much worse at it than it looks.</p>
+  <p>The shot leaves in a straight line, like any other. After 40 frames the game aims it again (<code>aim_homer</code>). It picks the direction in which you are farther away, sideways or up and down, and sends the shot that way at one pixel a frame, half the speed it had. The shot burns out 24 frames later, before a second turn can come.</p>
+  <p>If you are exactly as far off sideways as up or down, neither direction wins. The shot stops in the air and waits there until it burns out. Choose the Steppergun <a href="how-it-works.html#aim">in the demonstration</a> and dodge a few.</p>
 </section>
 
 <section id="cut">
-  <p class="fig">05 · Secret</p>
+  <p class="fig">07 · Secret</p>
   <h2 class="t">Secret: the game still holds the rules for a pod that is in none of its cities</h2>
   <p class="lede">Every trap has a type number. Type 4 has an animation, a rule for the capture probe, and no place in the game.</p>
-  <p>The probe can lock on to a type 4 pod, and it would act like a switch (<code>use_probe</code>). The tables give the pod seven pictures of its own, <code data-nolink>$1E</code> to <code data-nolink>$24</code>. All seven are blank. None of the sixteen levels has a type 4 trap, the random traps never deal one, and the title screen's list of drones leaves it out. What it was meant to be is an open question.</p>
-  <p>Another leftover sits at the very start of the sprites: a picture of the Monitor that the game never uses. It is on <a href="graphics.html#cast">the Graphics tab</a>, beside the nine that it does use.</p>
+  <p>The probe can lock on to a type 4 pod, and it would act like a switch (<code>use_probe</code>). The tables give the pod seven pictures of its own, <code data-nolink>$1E</code> to <code data-nolink>$24</code>. All seven are blank. None of the sixteen levels has a type 4 trap, the random traps never deal one, and the title screen's list of drones leaves it out.</p>
+  <p>Another leftover sits at the very start of the sprites, where the first picture of the hero belongs: a Monitor that never appears.</p>
+  <div class="plate"><canvas id="cit-spare" class="cit-cv" width="640" height="250" aria-label="Two pictures of the Monitor side by side: the unused one with a striped dome, and the one in the game"></canvas>
+    <p class="cap">The unused picture has stripes on its dome, where the one in the game has a plain centre that <a href="graphics.html#dome">can show symbols</a>.</p></div>
 </section>
 
 </main>
@@ -130,6 +153,13 @@ const CIT = (function () {
     for (let i = 0; i <= m[0x2e0 + L]; i++) out.push({ i, type: m[t + i] & 0x1f, x: m[x + i], y: m[y + i] });
     return out;
   }
+  // load_traps with random traps on: every hatch and gun is dealt from one list and every pod from
+  // another, starting at the clock's tenths of a second. Switches stay.
+  function deal(m, L, tenths) {
+    const t = traps(m, L); let x = tenths;
+    for (let i = t.length - 1; i >= 0; i--) { if (!t[i].type || t[i].type === 7) continue; if (--x < 0) x = 15; t[i].type = m[(t[i].type >= 16 ? 0x8c8 : 0x8d8) + x] & 31; }
+    return t;
+  }
   // The level's sixteen places for forcefields and lifts.
   function doors(m, L) {
     const out = [];
@@ -142,7 +172,7 @@ const CIT = (function () {
   }
   // build_level: 32 blocks of 16 tiles of 16 characters into a map of 128 columns of 64 rows,
   // then the traps' surrounds, the doorways and lifts, and the shafts. dark: a set of switch traps turned off.
-  function buildMap(m, L, dark, blocks) {
+  function buildMap(m, L, dark, blocks, list) {
     const g = new Uint8Array(0x2000), h = header(m, L), style = h[0];
     const put = (x, y, chars, at) => { for (let i = 0; i < 16; i++) g[x * 64 + y + (m[0xc3c + i] & 63) + (m[0xc3c + i] >> 6) * 64 & 0x1fff] = chars[at + i]; };
     for (let b = 0; b < 32; b++) {
@@ -150,7 +180,7 @@ const CIT = (function () {
       for (let t = 0; t < 16; t++) put((b >> 2) * 16 + m[0xc4c + t], (b & 3) * 16 + m[0xc5c + t], m, 0xe200 + style * 256 + m[0xe000 + bl * 16 + t] * 16);
     }
     if (blocks) return g;
-    for (const t of traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
+    for (const t of list || traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
     const ds = doors(m, L), D = 0xea00 + style * 64;
     for (let k = ds.length - 1; k >= 0; k--) {
       const d = ds[k];
@@ -211,7 +241,7 @@ const CIT = (function () {
   // What a trap shows once open: a hatch its guard, a switch or pod itself.
   const shown = (t) => t >= 0x10 && t < 0x18 ? t + 0x10 : t;
   const nameOf = (t) => t >= 4 && t < 8 ? 'Switch' : TYPES[shown(t)] || '';
-  return { NAMES, TYPES, header, word, traps, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
+  return { NAMES, TYPES, header, word, traps, deal, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
 })();
 // end of cit-draw
 /* cit-rules */
@@ -222,17 +252,23 @@ const CIT = (function () {
 const RULES = (function () {
   // Whether a gun or guard of this type fires: dx and dy are the cells from it to the Monitor.
   // Returns the shot's type and speeds (x to the right, y down), or why it does not fire.
-  function shoot(m, type, dx, dy, moving, hazard) {
-    const ax = Math.abs(dx), ay = Math.abs(dy);
+  function shoot(m, type, dx, dy, moving, hazard, probe) {
+    const ax = Math.abs(dx), ay = Math.abs(dy), shot = m[0xb70 + type - 16];
+    if (!shot) return { why: 'unarmed' };
+    if (probe && !hazard) return { why: 'probe' };
     if (!moving && !hazard) return { why: 'still' };
     if (ax > 3 || ay > 3) return { why: 'far' };
-    const shot = m[0xb70 + type - 16];
-    if (!shot) return { why: 'unarmed' };
     const lines = m[0xb88 + shot - 0x28], v = m[0xad0 + shot], sx = dx > 0 ? v : -v, sy = dy > 0 ? v : -v;
     if (lines & 1 && !ay) return { shot, sx, sy: 0 };
     if (lines & 1 && !ax) return { shot, sx: 0, sy };
     if (lines & 2 && ax === ay) return { shot, sx, sy };
     return { why: 'line' };
+  }
+  // A homing shot's new course, from its place to the Monitor's in pixels: one pixel a frame along
+  // the longer distance (aim_homer halves both first).
+  function home(dx, dy) {
+    const ax = Math.abs(dx) >> 1, ay = Math.abs(dy) >> 1;
+    return { sx: ax > ay ? Math.sign(dx) : 0, sy: ay > ax ? Math.sign(dy) : 0 };
   }
   // The sort: every byte the stack pointer looks at, in order. y holds sixteen heights.
   function sort(y) {
@@ -294,7 +330,7 @@ const RULES = (function () {
     };
     return W;
   }
-  return { shoot, sort, gun, walker };
+  return { shoot, home, sort, gun, walker };
 })();
 // end of cit-rules
 </script>
@@ -312,6 +348,7 @@ const RULES = (function () {
     const D = 0xea00 + H[0] * 64; cell(BEAM, 0, D); cell(BEAM, 2, D + 16);
     const pics = [0, 1].map((on) => { const c = document.createElement('canvas'); c.width = 320; c.height = 96; if (on) cell(BEAM, 1, 0xe7a); else for (let i = 0; i < 16; i++) map[(BEAM * 4 + (i >> 2)) * 64 + 4 + (i & 3)] = 0x23; const k = c.getContext('2d'); k.putImageData(CIT.drawMap(k, map, CIT.charset(m, 0), CIT.colours(m, 0), 0, 0, 40, 12), 0, 0); return c; });
     const say = () => { $('cit-beamsay').textContent = w.dead ? 'The guard walked into the forcefield and is gone. You score nothing.' : w.there ? (type === 0x21 ? 'The Assassin reaches the Monitor and rams it.' : 'The guard stops three cells away, where it can start to shoot.') : lit ? 'The guard sets out for the Monitor as if the way were clear.' : 'With the forcefield off, the way is clear.'; };
+    { const c = $('cit-spare').getContext('2d'); c.imageSmoothingEnabled = false; c.fillStyle = '#55585f'; c.fillRect(0, 0, 640, 250); CIT.sprite(c, m, m.subarray(0x4000, 0x403f), 64, 12, 8, 9); CIT.sprite(c, m, 1, 360, 12, 8, 9); c.fillStyle = '#fff'; c.font = '16px Lato, sans-serif'; c.textAlign = 'center'; c.fillText('Never used', 172, 232); c.fillText('In the game', 468, 232); }
     const send = () => { w = RULES.walker(m, type, CELLS - 1, BEAM - 1, lit); actor = CIT.actor(m, type); actor.pic = m[0xbc0 + type]; boom = 0; rest = 0; say(); };
     function draw() {
       x.drawImage(pics[lit && (flick >> 1) % 2 === 0 || lit && w.dead ? 1 : lit ? 1 : 0], 0, 0, 960, 288);

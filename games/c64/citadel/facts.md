@@ -71,6 +71,10 @@ start, SPACE next page, RETURN ends a name.
   (*simulator*, 3,000 frames on each of 13 levels: 0 shots standing still
   and 0 with the probe out on the 11 outside the seventh city, 0 to 107
   moving; on level 13, 29, 29, and 76).
+- The homing shot (`steer_homers`, `aim_homer`) flies straight at speed 2
+  for 40 frames, is aimed once, at speed 1 along the longer distance only,
+  and ends after 64 frames; with equal distances it stands still
+  (*simulator*: shots followed frame by frame with the Monitor moved).
 - Guards come to within three cells, Watchers to within one, Assassins
   all the way. `choose_step` treats characters from `$80` as walls, so
   the forcefields, `$7C`-`$7F`, are open to guards (*simulator*: on five
@@ -92,7 +96,16 @@ start, SPACE next page, RETURN ends a name.
   lasts 1.2 seconds.
 - With random traps `load_traps` starts at the clock's tenths of a second
   in two tables of sixteen. The tenths run 0 to 9, so a level has ten
-  arrangements.
+  arrangements, all different on all sixteen levels. Hatches and floor guns
+  are dealt from one list, `random_hatches`; pods from `random_pods`, half
+  of it energy. The Void city has no floor gun in the normal game and 7 to
+  11 a side when dealt.
+- What leaves a level with the Monitor (*simulator*): a captured guard
+  within one cell, by lift only; the weapon, by lift or shaft; energy is
+  full after a shaft. A captured floor gun always stays. A new Monitor has
+  the basic weapon and full energy.
+- Capturing a second robot frees the first (`use_probe`). The probe turns
+  a switch's forcefields off and on again.
 - Weapons (*simulator*): basic, a shot every 8 frames; rapid, 144 shots,
   every 4; two-way, 176, every 4 or 5, one in four backwards; three-way,
   240, every 4, a fan; burst, 240, four on four frames and then a gap
@@ -125,6 +138,15 @@ in a detail: a sprite named that is not moved, table indexes, a second
 value held by a variable, what a zero sign byte means, a colour that
 changes, and a column that is 8 pixels in. All 7 were corrected. An audit
 is recommended.
+
+## Tests beside the pages
+
+`test_pages.js` holds the pages' ports to the game's own routines: maps
+(131,072 characters), who fires (11,616 cases), the homing turn (2,176),
+random deals (6,390 traps), switches, the sort (2,000), weapons (16,000
+frames), walks into forcefields (1,252 frames) and the dome (900).
+`test_music.js` compares 45,382 frames of sound. `pages-browser.js` works
+the controls in Chromium.
 
 ## Live tests
 

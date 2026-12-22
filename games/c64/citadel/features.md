@@ -53,6 +53,10 @@ Sources, all read 22 December 2026:
 - The Monitor's dome is a display: a spiral, letters and energy costs.
 - One pod type (4) has rules and blank pictures, and no city uses it.
 
+- The homing shot turns once, along one axis, and slows to half speed.
+- Random traps have ten deals a side, and swap guns and hatches.
+- A captured guard comes through a lift only from one cell away.
+
 ## Open questions
 
 - What was the cut pod, type 4, meant to be? It works like a switch in

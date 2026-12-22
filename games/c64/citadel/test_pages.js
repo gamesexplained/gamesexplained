@@ -2,7 +2,7 @@
 'use strict';
 // Holds the pages' ports against the game's own code, run in the kit's simulator on listing.json:
 // the maps against build_level, the animation against animate_all, the rule for firing against
-// fire_or_launch, the sort against sort_sprites, the weapons against run_weapon, the walk into a
+// fire_or_launch, the homing shot's turn against aim_homer, random traps against load_traps, the sort against sort_sprites, the weapons against run_weapon, the walk into a
 // forcefield against the whole game, and the dome's symbols against draw_dome_icon.
 const path = require('path');
 const { game } = require(path.resolve(__dirname, '../../../kit/scripts/port_check.js'));
@@ -33,16 +33,38 @@ const clear = (m) => { for (let i = 0; i < 16; i++) { m[0x970 + i] = 0; m[0xa20 
 
 { // Who fires: fire_or_launch with one gun or guard and the Monitor in every cell around it.
   let n = 0, wrong = 0; const src = g.listing().ram, c = fresh(), m = c.m;
-  for (const type of [0x18, 0x19, 0x1a, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27]) for (const level of [0, 12]) for (const moving of [0, 1])
+  for (const type of [0x18, 0x19, 0x1a, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27]) for (const level of [0, 12]) for (const probe of [0, 1]) for (const moving of [0, 1])
     for (let dx = -5; dx <= 5; dx++) for (let dy = -5; dy <= 5; dy++) {
-      clear(m); m[0x22] = level; m[0x17b3] = moving ? 7 : 15; m[0x13] = 0x1f; m[0x970 + 5] = type; m[0x965] = 0xff; m[0xa05] = 10; m[0xa15] = 10; m[0x17b9] = 10 + dx; m[0x17ba] = 10 + dy; m[0x2d29] = 6; m[0x6f] = 0;
+      clear(m); m[0x22] = level; m[0x17b3] = moving ? 7 : 15; m[0x13] = 0x1f; m[0x970 + 5] = type; m[0x965] = 0xff; m[0xa05] = 10; m[0xa15] = 10; m[0x17b9] = 10 + dx; m[0x17ba] = 10 + dy; m[0x2d29] = 6; m[0x6f] = 0; m[0x27f1] = probe ? 0xff : 0;
       c.call(0x2b74);
-      const mine = RULES.shoot(src, type, dx, dy, moving, level === 12), at = m[0x2a25], got = at && m[0xccc + at] !== 0xff && m[0xcfc + at] >= 0x28;
+      const mine = RULES.shoot(src, type, dx, dy, moving, level === 12, probe), at = m[0x2a25], got = at && m[0xccc + at] !== 0xff && m[0xcfc + at] >= 0x28;
       const sp = (v) => v > 127 ? v - 128 : -v;
       const same = got ? mine.shot === m[0xcfc + at] && mine.sx === sp(m[0xcdc + at]) + 0 && mine.sy === sp(m[0xcec + at]) + 0 : !mine.shot;
       if (!same) { if (wrong++ < 4) console.log(type.toString(16), level, moving, dx, dy, mine, got, m[0xcfc + at], m[0xcdc + at], m[0xcec + at]); } n++;
     }
   ok('who fires', n, wrong);
+}
+{ // The homing shot's turn: aim_homer from every even distance, across the screen and down it.
+  let n = 0, wrong = 0; const c = fresh(), m = c.m, sg = (v) => v > 127 ? v - 128 : -v;
+  for (let x = 24; x < 344; x += 5) for (let y = 60; y < 230; y += 5) {
+    m[0x17b4] = 160; m[0x17b6] = 0; m[0x17b5] = 140; m[0x945] = x & 255; m[0x955] = x > 255 ? 1 : 0; m[0xf5] = y;
+    c.call(0x2deb, { y: 5 }); const h = RULES.home((160 >> 1 << 1) - (x >> 1 << 1), 140 - y);
+    if (h.sx !== sg(m[0x9d5]) + 0 || h.sy !== sg(m[0x9e5]) + 0) { if (wrong++ < 4) console.log('homing', x, y, h, m[0x9d5], m[0x9e5]); } n++;
+  }
+  ok('homing', n, wrong);
+}
+{ // Random traps: load_traps for every level and every tenth of the clock.
+  let n = 0, wrong = 0; const src = g.listing().ram;
+  for (let L = 0; L < 16; L++) for (let t = 0; t < 10; t++) {
+    const c = new CPU(src, { port: 0x35, io: { read: (a) => a === 0xdc08 ? t : 0, write() {} } }), m = c.m; m[0x6a] = 0xff; m[0x6b] = 0; m[0x6c] = 0x60; c.call(0x3660, { x: L });
+    CIT.deal(src, L, t).forEach((q, i) => { n++; if ((m[0x6000 + i] & 31) !== q.type) { if (wrong++ < 4) console.log('deal', L, t, i, m[0x6000 + i], q.type); } });
+  }
+  ok('random deals', n, wrong);
+}
+{ // The probe works a switch both ways: use_probe on one that is on, then again.
+  const c = fresh(), m = c.m; clear(m); const want = [6, 7, 6]; let wrong = 0; m[0x20ec] = 16; m[0x6b] = 0; m[0x6c] = 0x60; m[0x970 + 5] = 7; m[0x965] = 0;
+  for (const w of want) { m[0x27f7] = 5; c.call(0x2543); if (m[0x975] !== w) wrong++; }
+  ok('switches', 3, wrong);
 }
 { // The sort, on random heights and on ones that crowd the same line.
   let wrong = 0, seed = 7; const rnd = (n) => (seed = seed * 1103515245 + 12345 & 0x7fffffff) % n, c = fresh(), m = c.m;

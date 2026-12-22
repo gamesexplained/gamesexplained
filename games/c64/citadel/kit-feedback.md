@@ -1,41 +1,45 @@
 # Citadel — kit feedback
 
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
-
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "Sweep the whole input space, not a few plausible values.": the port of the map builder was compared with the game's own on all sixteen levels, which showed two tables named the wrong way round in the listing (`gun_tile` and `hatch_tile`) and one block number with a stray high bit that the game masks off.
+- `50-coverage`: "A game can live under its I/O.": the title picture at `$D000`-`$DFFF` went back into the count and the listing, where the platform default leaves it out as chip registers.
+- `70-minisite`: "A tune the loader plays": the loader's driver at `$B000` was read and its tune added to the Music tab.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+Nothing.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+**A clock the game reads and never sets.** The C64's time-of-day clock
+stands still from power-on until something writes its tenths register, and
+the KERNAL never does. Citadel reads the clock to send out Destroyers and
+to pick its random traps, and no code in the game writes it, so from the
+listing alone the rule looks dead. In play it works, because the disk's
+unpacker clears memory through the I/O chips and so starts the clock. It
+was caught by counting Destroyers with the clock running (13 in 491 tries)
+and stopped (0 in 966), and by a checkpoint on stores to `$DC08`-`$DC0B`
+from a cold boot. `kit/skills/c64/c64-reference`, "The time-of-day clock
+counts in decimal digits", could add: the clock is stopped until `$DC08` is
+written, so when a game reads it and never writes it, watch those registers
+through the load before calling the rule dead or alive, and say that
+another release may differ.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+The steps were not timed. The change that would probably have saved the
+most is the sentence about the stopped clock, under "Candidates": it took
+a count of Destroyers, a second count with the clock stopped, and a boot
+under a checkpoint to settle a rule that one line explains.
+
+## Host and tools
+
+Ubuntu 24.04.5 on x86_64, in a cloud container with no display. The
+v4.0.0 Linux GUI release of vice-mcp passed 57 of 57 emulator checks. Its
+missing system libraries were unpacked into `tools/vice-libs`, so nothing
+was installed outside `tools/`. regenerator2000 was 0.9.20.

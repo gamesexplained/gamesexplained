@@ -49,6 +49,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .cit-two{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .cit-two>*{flex:1 1 300px;min-width:0}
 .cit-shots+p{margin-top:22px}
+.cit-arm{display:inline-block;height:10px;width:calc(var(--n)*7px);background:var(--cyan);border-radius:2px;margin-right:8px}
+.cit-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){.cit-wide canvas{max-width:none;width:680px}.cit-tab{font-size:14px}.cit-tab th,.cit-tab td{padding:5px 4px}.cit-arm{width:calc(var(--n)*2.4px);margin-right:4px}}
 .cit-pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px}
 .cit-pad button{height:46px;padding:0}
 section .plate+p{margin-top:22px}
@@ -66,10 +69,12 @@ section .plate+p{margin-top:22px}
   <h2 class="t">Everything that moves, moving as it does in the game</h2>
   <p class="lede">Each guard first rises out of its hatch and then turns for as long as it lives.</p>
   <div class="plate">
-    <canvas id="cit-cast" class="cit-cv" width="960" height="620" aria-label="The Monitor, the guards, the guns, the pods, the shots, the lids and an explosion, animated"></canvas>
+    <div class="cit-wide" tabindex="0" aria-label="The cast; it scrolls sideways on a narrow screen"><canvas id="cit-cast" class="cit-cv" width="960" height="620" aria-label="The Monitor, the guards, the guns, the pods, the shots, the lids and an explosion, animated"></canvas></div>
     <p class="cap">All the game's animated shapes, from the sprites at <code>$4000</code>, at the game's own pace. A guard that is still rising cannot be shot, and the ones here start again every few seconds to show it.</p>
   </div>
   <p>The robots look round and solid because of their shading, not their outline. The C64 gives a multicolour sprite three colours, and two of them are the same for every sprite on the screen. Citadel makes those two black and white, so every robot keeps one colour of its own for the tones between. The game hands out that third colour by the robot's place in memory (<code>object_colours</code>), so two Blockers side by side usually differ.</p>
+  <div class="plate cit-scroll"><table class="cit-tab" id="cit-roles"><thead><tr><th></th><th>Robot</th><th>How it moves</th><th>What it fires</th><th></th></tr></thead><tbody></tbody></table>
+  <p class="cap">Shot speeds are in pixels a frame. The Monitor itself moves at 2.</p></div>
 </section>
 
 <section id="dome">
@@ -85,18 +90,22 @@ section .plate+p{margin-top:22px}
 <section id="loading">
   <p class="fig">03 · The loading picture</p>
   <h2 class="t">The picture the disk shows while the game loads</h2>
-  <p class="lede">A gun tower and one of the city's robots, signed "RJL" in the corner.</p>
+  <p class="lede">A gun tower and one of the city's robots, signed "RJL" in the corner. The game's credits thank Robin Levy for additional graphics.</p>
   <div class="plate"><canvas id="cit-load" class="cit-cv" width="960" height="600" aria-label="The loading picture: a gun tower, a floating robot, and the name Citadel, by Martin Walker"></canvas><p class="cap">Drawn from the picture's own bitmap and colours, as the disk's loading screen leaves them in memory. The <a href="music.html#music">loading tune</a> plays behind it.</p></div>
-  <p>The game thanks Robin Levy for additional graphics on its credits page.</p>
 </section>
 
 <section id="screen">
   <p class="fig">04 · The screen</p>
-  <h2 class="t">Eighteen robots and shots on a machine with eight sprites</h2>
-  <p class="lede">The C64's video chip can show eight sprites. Citadel keeps the first two for the Monitor and its probe, and shares the other six among sixteen objects.</p>
-  <p>The game sorts the sixteen objects by height on every frame (<a href="how-it-works.html#sort">the sort is worth a look</a>). It then uses each of the six sprites again further down the picture, once the beam has drawn it (<code>multiplex_next</code>). Walker's diary for 3 November 1988 says that his interrupt routines could handle up to 18 sprites, and the finished game does exactly that: sixteen, the Monitor, and the probe (<a href="https://www.zzap64.co.uk/walkersway6.html">Zzap!64, issue 46</a>).</p>
-  <p>Your own shots are not sprites at all. Each is one character written into the screen, and the game puts back the character that it covered when the shot moves on. The four shots use four characters of their own, <code data-nolink>$FC</code> to <code data-nolink>$FF</code>. When a guard finds one of those under it, the character itself says which shot hit.</p>
-  <p>The score panel stays still while the city scrolls underneath. A timer interrupt switches the scroll and the colours at the edge between the two (<code>hide_split_line</code>). For the few lines that take the change, it sets a combination of display modes that the video chip does not support. The chip draws that as black, and the seam is hidden.</p>
+  <h2 class="t">Six sprites draw sixteen robots</h2>
+  <p class="lede">The C64's video chip can show eight sprites. Citadel keeps two for the Monitor and its probe, and shares the other six among everything else that moves.</p>
+  <div class="plate">
+    <div class="cit-bar"><button type="button" id="cit-mix">New positions</button></div>
+    <div class="cit-wide" tabindex="0" aria-label="The scene; it scrolls sideways on a narrow screen"><canvas id="cit-share" class="cit-cv" width="960" height="420" aria-label="Sixteen robots at different heights, each in the colour of the sprite that draws it"></canvas></div>
+    <p class="cap">Sixteen robots drifting up and down. The colour and the number say which of the six sprites draws each one: the highest gets sprite 1, the next sprite 2, and the seventh gets sprite 1 again.</p>
+  </div>
+  <p>The picture on a television is drawn from the top down. Once a robot has been drawn, its sprite is free, and the game moves it further down the screen to draw another (<code>multiplex_next</code>). For that it has to know the robots' order from top to bottom, and <a href="how-it-works.html#sort">the way it sorts them</a> is worth a look. Walker's diary for 3 November 1988 says that his routines could handle up to 18 sprites, and the finished game does exactly that: sixteen, the Monitor, and the probe (<a href="https://www.zzap64.co.uk/walkersway6.html">Zzap!64, issue 46</a>).</p>
+  <p>Your own shots are not sprites at all. Each is a small character written into the floor, and the game puts the floor back when the shot moves on. You can have four shots in the air, and each has a character of its own. So a guard that finds a shot under it can tell which of the four has hit it.</p>
+  <p>The score panel stays still while the city scrolls underneath. For the few lines between the two, the game asks the video chip for two display modes that cannot be combined (<code>hide_split_line</code>). The chip answers by drawing black, and that hides the seam.</p>
 </section>
 
 </main>
@@ -119,6 +128,13 @@ const CIT = (function () {
     for (let i = 0; i <= m[0x2e0 + L]; i++) out.push({ i, type: m[t + i] & 0x1f, x: m[x + i], y: m[y + i] });
     return out;
   }
+  // load_traps with random traps on: every hatch and gun is dealt from one list and every pod from
+  // another, starting at the clock's tenths of a second. Switches stay.
+  function deal(m, L, tenths) {
+    const t = traps(m, L); let x = tenths;
+    for (let i = t.length - 1; i >= 0; i--) { if (!t[i].type || t[i].type === 7) continue; if (--x < 0) x = 15; t[i].type = m[(t[i].type >= 16 ? 0x8c8 : 0x8d8) + x] & 31; }
+    return t;
+  }
   // The level's sixteen places for forcefields and lifts.
   function doors(m, L) {
     const out = [];
@@ -131,7 +147,7 @@ const CIT = (function () {
   }
   // build_level: 32 blocks of 16 tiles of 16 characters into a map of 128 columns of 64 rows,
   // then the traps' surrounds, the doorways and lifts, and the shafts. dark: a set of switch traps turned off.
-  function buildMap(m, L, dark, blocks) {
+  function buildMap(m, L, dark, blocks, list) {
     const g = new Uint8Array(0x2000), h = header(m, L), style = h[0];
     const put = (x, y, chars, at) => { for (let i = 0; i < 16; i++) g[x * 64 + y + (m[0xc3c + i] & 63) + (m[0xc3c + i] >> 6) * 64 & 0x1fff] = chars[at + i]; };
     for (let b = 0; b < 32; b++) {
@@ -139,7 +155,7 @@ const CIT = (function () {
       for (let t = 0; t < 16; t++) put((b >> 2) * 16 + m[0xc4c + t], (b & 3) * 16 + m[0xc5c + t], m, 0xe200 + style * 256 + m[0xe000 + bl * 16 + t] * 16);
     }
     if (blocks) return g;
-    for (const t of traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
+    for (const t of list || traps(m, L)) put(t.x, t.y, m, t.type < 0x10 ? 0xd1c : t.type < 0x18 ? 0xd2c : 0xd0c);
     const ds = doors(m, L), D = 0xea00 + style * 64;
     for (let k = ds.length - 1; k >= 0; k--) {
       const d = ds[k];
@@ -200,7 +216,7 @@ const CIT = (function () {
   // What a trap shows once open: a hatch its guard, a switch or pod itself.
   const shown = (t) => t >= 0x10 && t < 0x18 ? t + 0x10 : t;
   const nameOf = (t) => t >= 4 && t < 8 ? 'Switch' : TYPES[shown(t)] || '';
-  return { NAMES, TYPES, header, word, traps, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
+  return { NAMES, TYPES, header, word, traps, deal, doors, buildMap, charset, colours, drawMap, sprite, actor, shown, nameOf };
 })();
 // end of cit-draw
 /* cit-loadpic */
@@ -243,8 +259,8 @@ function domeIcon(m, state, cost, call) {
     const rows = [
       ['Guards', [W(0x20, 'Blocker', 8), W(0x21, 'Assassin', 14), W(0x22, 'Watcher', 4), W(0x23, 'Diagonoid', 14), W(0x24, 'Aggressor', 8), W(0x25, 'Dropper', 4), W(0x26, 'Stunner', 10), W(0x27, 'Destroyer', 5)]],
       ['Guns and pods', [W(0x18, 'Diagun', 5), W(0x19, 'Turret Gun', 14), W(0x1a, 'Dome Gun', 8), W(0x1b, 'Steppergun', 4), W(0x0a, 'Energy', 12), W(0x05, 'Switch', 12), W(0x0c, 'Rapid', 12), W(0x0d, 'Two-way', 12)]],
-      ['', [W(0x0e, 'Three-way', 12), W(0x0f, 'Burst', 12), W(0x08, 'Pod, used', 12), W('lid0', 'Lid 1', 12), W('lid1', 'Lid 2', 12), W('lid2', 'Lid 3', 12), W(2, 'Explosion', 8), W('ship', 'The Monitor', 8)]],
-      ['Shots', [W(0x28, 'Diagonal', 7), W(0x29, 'Fast', 10), W(0x2a, "Blocker's", 3), W(0x2c, 'Straight', 13), W(0x2d, 'Homing', 10), W('probe', 'The probe', 1), W('arrive', 'Arriving', 8), W('spare', 'Unused', 8)]]];
+      ['', [W(0x0e, 'Three-way', 12), W(0x0f, 'Burst', 12), W(0x08, 'Pod, used', 12), W('lid0', 'Lid design 1', 12), W('lid1', 'Lid design 2', 12), W('lid2', 'Lid design 3', 12), W(2, 'Explosion', 8), W('ship', 'The Monitor', 8)]],
+      ['Shots', [W(0x28, 'Diagonal shot', 7), W(0x29, 'Fast shot', 10), W(0x2a, 'Blocker shot', 3), W(0x2c, 'Straight shot', 13), W(0x2d, 'Homing shot', 10), W('probe', 'The probe', 1), W('arrive', 'Arriving', 8), W('spare', 'Unused', 8)]]];
     const turn = [...m.subarray(0xd3c, 0xd4c)], lidPic = (k, i) => m.subarray(m[0x36b7 + k] + 256 * m[0x36ba + k] + i * 64, m[0x36b7 + k] + 256 * m[0x36ba + k] + i * 64 + 63);
     const cast = rows.flatMap(([, list], r) => list.map((w, i) => ({ ...w, X: i * 120 + 24, Y: r * 155 + 16, a: typeof w.t === 'number' ? CIT.actor(m, w.t) : null, age: i * 9 })));
     let beat = 0;
@@ -262,6 +278,26 @@ function domeIcon(m, state, cost, call) {
       beat++;
     }
     watch('cit-cast'); drawCast();
+    // The roles, from type_speed, type_launches and shot_directions.
+    const acts = [], LINES = ['', 'along rows and columns', 'along diagonals', 'in all eight directions'];
+    const cell = (tr, type, col) => { const c = document.createElement('canvas'); c.width = 48; c.height = 42; tr.insertCell().append(c); if (type) { const a = CIT.actor(m, type); a.pic = m[0xbc0 + type]; acts.push([a, c.getContext('2d'), col]); } };
+    [0x22, 0x21, 0x24, 0x20, 0x26, 0x23, 0x25, 0x27, 0x18, 0x1a, 0x19, 0x1b].forEach((t) => {
+      const tr = $('cit-roles').tBodies[0].insertRow(), shot = m[0xb70 + t - 16], v = m[0xad0 + t], full = m[0xb88 + shot - 0x28];
+      cell(tr, t, 14); tr.insertCell().textContent = CIT.TYPES[t];
+      tr.insertCell().textContent = t < 0x20 ? 'Fixed to the floor' : (v === 2 ? 'Fast, as quick as you' : 'Slow, half your speed') + (t === 0x21 ? ', and rams you' : '');
+      tr.insertCell().textContent = !shot ? 'Nothing' : (shot === 0x2d ? 'A homing shot, ' : 'A shot ') + LINES[full] + `, speed ${m[0xad0 + shot]}`;
+      cell(tr, shot, 10);
+    });
+    const drawRoles = () => acts.forEach(([a, c, col]) => { a.tick(); c.clearRect(0, 0, 48, 42); CIT.sprite(c, m, a.pic, 0, 0, col, 2); });
+    watch('cit-roles'); drawRoles();
+    // Sharing six sprites: the k-th robot from the top goes to sprite k modulo 6, as multiplex_next deals them.
+    const sc = $('cit-share'), q = sc.getContext('2d'), SIX = [7, 5, 14, 10, 13, 4]; let gang;
+    const mix = () => { const lane = Array.from({ length: 16 }, (_, i) => i).sort(() => Math.random() - .5); gang = lane.map((l, i) => { const a = CIT.actor(m, 0x20 + i % 8); a.pic = m[0xbc0 + a.type]; return { x: 14 + i * 59, at: 20 + l * 21, w: Math.random() * 6.3, v: .03 + Math.random() * .03, y: 0, a }; }); };
+    function drawShare() {
+      q.fillStyle = '#2b2d33'; q.fillRect(0, 0, 960, 420); gang.forEach((o) => { o.a.tick(); o.w += o.v; o.y = o.at + 18 * Math.sin(o.w); });
+      [...gang].sort((a, b) => a.y - b.y).forEach((o, k) => { const n = k % 6; CIT.sprite(q, m, o.a.pic, o.x, o.y | 0, SIX[n], 2); q.fillStyle = C64.PAL[SIX[n]]; q.font = 'bold 15px IBM Plex Mono, monospace'; q.textAlign = 'center'; q.fillText(n + 1, o.x + 24, (o.y | 0) + 58); });
+    }
+    mix(); $('cit-mix').onclick = () => { mix(); drawShare(); }; watch('cit-share'); drawShare();
     // The dome.
     const STATES = [['Standing still', 0, 0, 'The dome is plain.'], ['Moving', 4, 0, 'A spiral turns on the dome for as long as the Monitor moves.'], ['Probe out', 3, 0, 'The probe is out, and has not found anything.'], ['Probe on an energy pod', 5, 0, 'E for energy. Using the pod is free.'], ['Probe on a switch', 6, 0, 'S for switch. Using it is free.'],
       ['Probe on a Watcher', 7, 0x22, 'C for capture, and the cost: 1 unit.'], ['Probe on a Diagun', 7, 0x18, 'C for capture, and the cost: 2 units.'], ['Probe on an Aggressor', 7, 0x24, 'C for capture, and the cost: 4 units.'], ['Probe on a three-way pod', 8, 0x0e, 'F for firepower, and the cost: 3 units.']];
@@ -275,7 +311,7 @@ function domeIcon(m, state, cost, call) {
     }
     watch('cit-dome'); drawDome();
     let lastA = 0, lastB = 0;
-    (function tick(t) { requestAnimationFrame(tick); if (seen['cit-cast'] && t - lastA >= 40) { lastA = t; drawCast(); } if (seen['cit-dome'] && t - lastB >= 80) { lastB = t; call++; drawDome(); } })(0);
+    (function tick(t) { requestAnimationFrame(tick); if (seen['cit-cast'] && t - lastA >= 40) { lastA = t; drawCast(); } if (t - (tick.r || 0) >= 40) { tick.r = t; if (seen['cit-roles']) drawRoles(); if (seen['cit-share']) drawShare(); } if (seen['cit-dome'] && t - lastB >= 80) { lastB = t; call++; drawDome(); } })(0);
   }).catch((e) => { console.error(e); });
 })();
 </script>
