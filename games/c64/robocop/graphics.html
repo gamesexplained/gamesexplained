@@ -73,6 +73,10 @@ sup.fn + sup.fn::before{content:","}
 .overview-shot{margin:22px 0}
 .overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
 .overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.rc-third-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.rc-third-row figure{margin:0;width:110px;text-align:center}
+.rc-third-row canvas{background:#d5d3cc;image-rendering:pixelated;width:84px;height:156px}
+.rc-third-row figcaption{font-family:var(--fm);font-size:11px;color:var(--ink-soft);line-height:1.3;margin-top:4px}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -253,9 +257,18 @@ function build(lv){
   if(t.addr){const a=document.createElement('a');a.href='source-'+lv+'.html#'+t.addr.slice(1);a.innerHTML='<code>'+t.addr+'</code>';c.append(a);}
   fg.append(t.cv,c);grid.append(fg);}
  frame();}
+// The third figure on screen, drawn as place_figure_c ($8875) draws it with sprites 6 and 7: an
+// enemy's first walking frame in level one, split into its parts and then put together, and once
+// more as it is when sprite 6 cannot be moved down because its second place would be at line $DE
+// or lower (no_sprite_reuse).
+function third(){const box=document.getElementById('rc-third');if(!box)return;
+ const m=data['level-1'].ram,cfg=LV['level-1'],col=m[cfg.cols+0],a=m[cfg.walk[0]],b=m[cfg.walk[1]],c=m[cfg.walk[2]];
+ box.querySelectorAll('canvas').forEach(cv=>{const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+  const k=cv.dataset.part;fig(ctx,m,cfg.mc,col,2,4,k==='top'||k==='all'||k==='cut'?a:null,k==='low'||k==='all'?b:null,k==='body'||k==='all'||k==='cut'?c:null);
+  if(k==='low'){ctx.strokeStyle='#80838a';ctx.setLineDash([4,3]);ctx.strokeRect(2*S+.5,4*S+.5,24*S-1,21*S-1);}});}
 function frame(){for(const t of tiles){t.ctx.clearRect(0,0,W*S,H*S);t.draw(t.ctx,tick);}}
 Promise.all(Object.keys(LV).map(lv=>C64.load('parts/'+lv+'/listing.json').then(L=>{const ram=L.ram.slice();mirror(ram,LV[lv].mirror);data[lv]={ram};}))).then(()=>{
- build(cur);
+ build(cur);third();
  document.querySelectorAll('.cast-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cast-tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));cur=b.dataset.lv;build(cur);});
  document.getElementById('cast-pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
  let last=0;(function run(ts){if(!paused&&ts-last>=1000/FPS){last=ts;tick++;frame();}requestAnimationFrame(run);})(0);
@@ -323,6 +336,16 @@ Promise.all(Object.keys(LV).map(lv=>C64.load('parts/'+lv+'/listing.json').then(L
       <text x="271" y="86" text-anchor="middle" font-size="16" fill="#2f3136">=</text>
     </svg>
     <p class="cap"><b>A figure.</b> Sprite 2 (dashed) is stretched to double height and holds the body in four colours. Sprites 0 and 1 (solid and thick borders) are 21 lines each, one above the other, and draw a black outline over it, in front because a lower-numbered sprite is drawn in front.</p>
+  </div>
+  <div class="plate" id="rc-third">
+    <div class="rc-third-row">
+      <figure><canvas data-part="top" width="84" height="156"></canvas><figcaption>sprite 6, at the figure's top</figcaption></figure>
+      <figure><canvas data-part="low" width="84" height="156"></canvas><figcaption>sprite 6 again, 21 lines lower</figcaption></figure>
+      <figure><canvas data-part="body" width="84" height="156"></canvas><figcaption>sprite 7, the body</figcaption></figure>
+      <figure><canvas data-part="all" width="84" height="156"></canvas><figcaption>together</figcaption></figure>
+      <figure><canvas data-part="cut" width="84" height="156"></canvas><figcaption>low on the screen: one outline</figcaption></figure>
+    </div>
+    <p class="cap"><b>The third figure.</b> An enemy's first walking frame in level one, drawn with the two sprites the game has left. Sprite 6 draws the top half of the outline; an interrupt waits until the screen has drawn it, then moves sprite 6 21 lines down and gives it the lower half (the dashed box is where the top one was). Sprite 7 holds the body. When the lower place would be at line <code>$DE</code> or below, the game does not move sprite 6, and the figure goes without the lower half of its outline (<span data-part="level-1"><code>place_figure_c</code></span>, <span data-part="level-1"><code>reuse_sprite6</code></span>).</p>
   </div>
   <p>A C64 sprite is 24 pixels wide and 21 lines high, in one colour, or 12 double-wide pixels in three colours. Neither is enough for a tall figure with an outline, so each figure here is three sprites (<span data-part="level-1"><code>place_figure_a</code></span>). Sprite 2 is a multicolour sprite stretched to double height: the body in the figure's own colour, orange, and blue. Over it sprites 0 and 1 draw a black outline at full width, sprite 1 starting 21 lines below sprite 0. The eight sprites make two figures of three sprites and a third of two, or, when four figures are on screen, the game sorts them by height and draws them with two sprites each.</p>
   <p>The sprite shapes take <code>$5000</code> to <code>$7FFF</code>, which the VIC-II sees as shapes <code>$40</code> to <code>$FF</code> of bank 1. RoboCop's arm and gun are drawn into two shapes at the end, <code>$FE</code> and <code>$FF</code>, as he aims. Each level saves memory by building its left-facing arm and gun shapes when it starts, reversing the right-facing ones pixel pair by pixel pair: 174 rows in levels one and two (<span data-part="level-1"><code>$A912</code></span>, <span data-part="level-2"><code>$AC49</code></span>) and 86 in level three (<span data-part="level-3"><code data-address>$A36E</code></span>).</p>

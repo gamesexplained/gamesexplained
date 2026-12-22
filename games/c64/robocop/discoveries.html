@@ -73,6 +73,12 @@ sup.fn + sup.fn::before{content:","}
 .overview-shot{margin:22px 0}
 .overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
 .overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+.rc-fire-ctl{display:flex;gap:10px;align-items:center;font-family:var(--fm);font-size:13px;margin:0 0 10px}
+.rc-fire-ctl input{flex:1;max-width:320px}
+.rc-fire-panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rc-fire-panels figure{margin:0}
+.rc-fire-panels figcaption{font-family:var(--fm);font-size:12px;color:var(--ink-soft);margin-top:4px}
+@media (max-width:640px){.rc-fire-panels{grid-template-columns:1fr}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -93,12 +99,18 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">02 · The high scores</p>
   <h2 class="t">ALIENATION, ANGST, MISERY</h2>
   <p>The high-score table the game ships with (<span data-part="resident"><code>high_scores</code></span>) has eight entries, all of 4,000 points, named ALIENATION, ANGST, MISERY, FRUSTRATION, TORMENT, DESPAIR, a row of dots, and HAVE A NICE DAY.</p>
+  <div class="plate" style="max-width:520px"><img class="ft-px" src="reference/play-title.png" width="384" height="247" alt="The high-score page: eight rows from 1ST to 8TH, each 004000, named ALIENATION, ANGST, MISERY, FRUSTRATION, TORMENT, DESPAIR, a row of dots and HAVE A NICE DAY"><p class="cap">The table as the title's second page draws it (<span data-part="level-1"><code>draw_high_scores</code></span>), each row stepped one place to the right of the last, under bands of colour that move every eight frames (<span data-part="level-1"><code>colour_stripes</code></span>).</p></div>
 </section>
 
 <section id="fire-bug">
   <p class="fig">03 · A bug</p>
   <h2 class="t">One enemy low on the screen, and everyone fires</h2>
   <p>In level three each enemy decides whether to fire by looking at its own height on the screen. The routine at <span data-part="level-3"><code>$9522</code></span> means to test the enemy's own Y position, <code>$2F,x</code>, but the instruction tests <code>$2F</code>, the Y of the first enemy slot only. So whenever the first enemy is low enough, every enemy that has reloaded fires, wherever it stands; and while the first enemy is high, none of them does. Level two's copy of the routine tests <code>$2F,x</code>, as meant (<span data-part="level-2"><code>$9BBF</code></span>).</p>
+  <div class="plate rc-fire">
+    <label class="rc-fire-ctl">First enemy's Y <input type="range" id="rcFireY" min="32" max="176" value="64" aria-describedby="rcFireCap"> <output id="rcFireOut">$40</output></label>
+    <div class="rc-fire-panels" id="rcFire" aria-live="polite"></div>
+    <p class="cap" id="rcFireCap">Three enemies, each reloaded, armed and inside the play area across. Drag the slider to move the first enemy (the dark box) up and down; the other two stay where they are, one high and one low. Each panel asks the same question, which of them fires now, with its level's test: level three's reads only the first enemy's Y, level two's reads each enemy's own. Y counts down the screen, and an enemy at Y <code>$58</code> or more, below the dashed line, may fire. The decisions are the game's: <code>test_fire_bug.js</code> runs both levels' routines on the kit's 6502 for every Y and checks that they agree with this page.</p>
+  </div>
 </section>
 
 <section id="disk-b">
@@ -117,6 +129,8 @@ sup.fn + sup.fn::before{content:","}
   <p class="fig">05 · Left behind</p>
   <h2 class="t">Stair code with no stairs</h2>
   <p>Level three carries level two's code for climbing stairs, including the test for a stair character next to RoboCop's feet, but no instruction in level three reaches it (<span data-part="level-3"><code>stairs_right_unused</code></span>). Stage eight has no stairs.</p>
+  <div class="plate"><img class="ft-px" src="reference/map-stage5.png" width="1280" height="320" alt="Stage five, the drug factory: floors joined by flights of stairs"><p class="cap"><b>Stage five</b>, level two: the floors are joined by flights of stairs, which level two's stair code climbs.</p></div>
+  <div class="plate"><img class="ft-px" src="reference/map-stage8.png" width="1472" height="256" alt="Stage eight, the steel mill, with no stairs"><p class="cap"><b>Stage eight</b>, level three, the one walking stage of the file that carries the stair code. Its map has no flight of stairs.</p></div>
   <p>Other code and data were left in the files without being used:</p>
   <ul>
     <li>A tune that the game never plays, and its instruments, at <span data-part="resident"><code>$BBCC</code></span>.</li>
@@ -142,3 +156,56 @@ sup.fn + sup.fn::before{content:","}
 </main>
 
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script>
+/* rc-fire-bug */
+// The enemy-fire test of each level, as its routine makes it (level three $9522, level two $9BBB):
+// RoboCop alive ($42 = 0), a Y of $58 or more, X from $0A to $9F, armed ($61,x below $80) and the
+// reload $5B,x running out on this call. Level three reads the Y of the first enemy slot, $2F;
+// level two reads the enemy's own, $2F,x. m is the zero page as an array.
+function rcEnemyFires(level, m, x) {
+  if (m[0x42]) return false;
+  if (m[level === 3 ? 0x2F : 0x2F + x] < 0x58) return false;
+  const across = m[0x33 + x];
+  if (across < 0x0A || across >= 0xA0) return false;
+  if (m[0x61 + x] >= 0x80) return false;
+  return m[0x5B + x] === 1;
+}
+// end of rcEnemyFires
+(function () {
+  const box = document.getElementById('rcFire'), slider = document.getElementById('rcFireY'), out = document.getElementById('rcFireOut');
+  if (!box) return;
+  const XS = [0x30, 0x58, 0x80], FIXED = [null, 0x40, 0x90], NS = 'http://www.w3.org/2000/svg';
+  const hex = v => '$' + v.toString(16).toUpperCase().padStart(2, '0');
+  function panel(level, ys) {
+    const m = new Uint8Array(256);
+    ys.forEach((y, x) => { m[0x2F + x] = y; m[0x33 + x] = XS[x]; m[0x61 + x] = 0; m[0x5B + x] = 1; });
+    const fig = document.createElement('figure'), svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 200 200'); svg.setAttribute('width', '100%'); svg.setAttribute('role', 'img');
+    const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; svg.appendChild(e); return e; };
+    el('rect', { x: 0, y: 0, width: 200, height: 200, fill: '#f1efea', stroke: '#d5d3cc' });
+    el('rect', { x: 0, y: 0x58, width: 200, height: 200 - 0x58, fill: '#e3e0d8' });
+    el('line', { x1: 0, y1: 0x58, x2: 200, y2: 0x58, stroke: '#2f3136', 'stroke-dasharray': '5 4' });
+    el('text', { x: 196, y: 0x58 + 12, 'text-anchor': 'end', 'font-size': 10, 'font-family': 'IBM Plex Mono, monospace', fill: '#55585f' }, 'Y $58');
+    const said = [];
+    ys.forEach((y, x) => {
+      const fires = rcEnemyFires(level, m, x), cx = 36 + 64 * x;
+      el('rect', { x: cx - 9, y: y - 22, width: 18, height: 22, fill: x ? '#ffffff' : '#2f3136', stroke: '#2f3136', 'stroke-width': 1.5 });
+      el('text', { x: cx, y: y - 7, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: x ? '#2f3136' : '#ffffff' }, String(x + 1));
+      el('text', { x: cx, y: Math.min(y + 13, 196), 'text-anchor': 'middle', 'font-size': 10, 'font-family': 'IBM Plex Mono, monospace', 'font-weight': fires ? 700 : 400, fill: '#2f3136' }, fires ? '✶ FIRES' : '– holds');
+      said.push(`enemy ${x + 1} at Y ${hex(y)} ${fires ? 'fires' : 'holds'}`);
+    });
+    svg.setAttribute('aria-label', `Level ${level === 3 ? 'three' : 'two'}: ` + said.join(', '));
+    fig.appendChild(svg);
+    const cap = document.createElement('figcaption');
+    cap.textContent = level === 3 ? 'Level three, as the game runs it: tests $2F' : 'Level two\'s test, as meant: tests $2F,x';
+    fig.appendChild(cap);
+    return fig;
+  }
+  function draw() {
+    const y = +slider.value, ys = [y, FIXED[1], FIXED[2]];
+    out.textContent = hex(y);
+    box.replaceChildren(panel(3, ys), panel(2, ys));
+  }
+  slider.addEventListener('input', draw); draw();
+})();
+</script>
