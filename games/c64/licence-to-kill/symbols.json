@@ -16535,7 +16535,7 @@
   {
    "address": 6182,
    "type": "line",
-   "text": "Draws the player as four sprites around the position $0373/$0374, called by irq_play in the take-off and landing states ($0396 = 1 or 2) and on level 1 at the colour split. When dying ($034A = 7) the sprites form the expanded explosion picture from the tables at $B8CC and $B8F0; otherwise the helicopter body (sprite 0 expanded, sprites 1 and 2 above it, sprite 3 the rotor or shadow whose height follows the throttle, $18D9, and whose frame comes from $9971). It returns at once if $0393 is clear, which never happens."
+   "text": "Draws the player as four sprites around the position $0373/$0374, called by irq_play in the take-off and landing states ($0396 = 1 or 2) and on level 1 at the colour split. When dying ($034A = 7) the sprites form the explosion picture from the tables at $B8CC (frames) and $B8F0 (colours), sprite 3 expanded; otherwise the rotor in sprite 0, hi-res and expanded to double size, the body and tail in sprites 1 and 2 (multicolour, the tail 21 lines below the body), and sprite 3 offset from them by the throttle ($18D9), its frame from $9971. It returns at once if $0393 is clear, which never happens."
   },
   {
    "address": 6277,
@@ -16570,12 +16570,12 @@
   {
    "address": 6380,
    "type": "line",
-   "text": "Self-modified: the immediate value of the LDA at $18EB holds sprite 3's frame, from the animation list."
+   "text": "Self-modified: the immediate value of the LDA at $18EB holds sprite 0's frame, the rotor, from the animation list."
   },
   {
    "address": 6388,
    "type": "line",
-   "text": "Self-modified: the immediate value of the LDA at $18F3 holds sprite 3's colour, from the animation list."
+   "text": "Self-modified: the immediate value of the LDA at $18F3 holds sprite 1's frame, the body, from the animation list; sprite 2, the tail, shows the frame after it."
   },
   {
    "address": 6430,
@@ -16895,7 +16895,7 @@
   {
    "address": 8422,
    "type": "line",
-   "text": "Once a frame. In the dying state ($034A = 7) steps the explosion every four frames ($1885 up by 4) and after nine steps sets state 9 (game over or restart). When the damage count $039E has gone negative, a life is lost: $039E back to 6, the lives $108E down by one, sound $C8D0, scrolling and both speeds stopped, state 7. Otherwise every $039F frames takes the next pair of bytes from the animation list at ($A5): the frame for sprite 3 ($18EC) and its colour ($18F4); at the list's end, starts the next animation (set_player_anim)."
+   "text": "Once a frame. In the dying state ($034A = 7) steps the explosion every four frames ($1885 up by 4) and after nine steps sets state 9 (game over or restart). When the damage count $039E has gone negative, a life is lost: $039E back to 6, the lives $108E down by one, sound $C8D0, scrolling and both speeds stopped, state 7. Otherwise every $039F frames takes the next pair of bytes from the animation list at ($A5): the frame for sprite 0, the rotor ($18EC), and for sprite 1, the body ($18F4); at the list's end, starts the next animation (set_player_anim)."
   },
   {
    "address": 8474,
@@ -17160,7 +17160,7 @@
   {
    "address": 9787,
    "type": "line",
-   "text": "Self-modified: the immediate value of the LDA at $263A holds always 0: random clears it and nothing else writes it, so the comparisons that read it at $388D and $838C always pass."
+   "text": "Self-modified: the immediate value of the LDA at $263A holds the random number before the latest, copied here by random; spawn_enemy takes its low two bits for a new enemy's colour, and $388D and $838C compare it with $26 and $40."
   },
   {
    "address": 9800,
@@ -17170,7 +17170,7 @@
   {
    "address": 9844,
    "type": "line",
-   "text": "Moves the enemy slots each frame (not while paused): X speed $9493 and Y speed $949B (bit 7 = minus), plus the scroll step $1758 so they move with the ground; the X high bit is kept in $0355 (masks at $97B4). A leader leaving the screen frees its whole group (size $94B3; on level 4 it also clears its entry at $9248). Followers are then placed at their offsets ($94DB, $94E3) from the leader. A slot whose edge limit $94EB is 0 increments the background colour, which looks like a leftover test."
+   "text": "Moves the enemy slots each frame (not while paused): X speed $9493 and Y speed $949B (bit 7 = minus), plus the scroll step $1758 so they move with the ground; the X high bit is kept in $0355 (masks at $97B4). A leader leaving the screen frees its whole group (size $94B3; on level 4 it also clears its entry at $9248). Followers are then placed at their offsets ($94DB, $94E3) from the leader. A slot whose edge limit $94EB is 0 would increment the background colour, which looks like a leftover test; it never happens, since the type tables hold only $D8, $DE and $FE and the only other write is $FF ($34CE)."
   },
   {
    "address": 9888,
@@ -17695,7 +17695,7 @@
   {
    "address": 13305,
    "type": "line",
-   "text": "The random-number generator: a 32-bit shift register in $CB-$CE, shifted eight times with feedback ($76B553 is XORed in when the top bit is set); the top byte is the result, in $33FA. Also clears $263B."
+   "text": "The random-number generator: a 32-bit shift register in $CB-$CE, shifted eight times with feedback ($76B553 is XORed in when the top bit is set); the top byte is the result, in $33FA. First it copies the previous result from $33FA into $263B, so $263B always holds the number before the latest."
   },
   {
    "address": 13306,
@@ -19085,7 +19085,7 @@
   {
    "address": 37464,
    "type": "line",
-   "text": "Four colours for a new enemy, picked by the operand at $263B, which is always 0, so only the first (2) is ever taken."
+   "text": "Four colours for a new enemy whose type names colour 0 (red, yellow, orange, dark grey), picked by the low two bits of the operand at $263B, the random number before the last one (random stores it there)."
   },
   {
    "address": 37468,
@@ -19710,7 +19710,7 @@
   {
    "address": 39281,
    "type": "line",
-   "text": "The rotor's frames by throttle."
+   "text": "Sprite 3's frames by the throttle, read by draw_player."
   },
   {
    "address": 39289,
@@ -20085,7 +20085,7 @@
   {
    "address": 47344,
    "type": "line",
-   "text": "The explosion's sprite offsets, step by step."
+   "text": "The explosion's sprite colours, step by step: four a step, the first for sprite 3."
   },
   {
    "address": 47380,
@@ -21285,7 +21285,7 @@
   {
    "address": 62300,
    "type": "line",
-   "text": "Tankers: the front half's speed (only the first tanker's is used, for every front half)."
+   "text": "Tankers: the front half's speed. move_vehicles uses only the first tanker's for every front half, which makes no difference: level5_start sets all five to 1 ($902C) and nothing changes them."
   },
   {
    "address": 62305,
