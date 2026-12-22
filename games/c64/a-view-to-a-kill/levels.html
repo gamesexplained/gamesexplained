@@ -8,7 +8,7 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">City Hall’s clock and energy do nothing, Paris’s police follow the route you drove, and the mine checks a different combination from the one fans quote. Here are the five programs in the order they load: the intro, the three missions, and the ending.</p>
+  <p class="sub">City Hall’s clock and energy do nothing, Paris’s police follow the route you drove, and the mine checks a different combination from the one fans quote. The five programs load in this order: the intro, the three missions, and the ending.</p>
 </header>
 <main class="wrap">
 <section id="intro" data-part="intro">
@@ -56,6 +56,62 @@
   <p>Speed is a delay between steps, from 1, the fastest, to 63 (<a class="lbl" href="source-paris.html#0340" title="$0340"><code>move_delay</code></a>). Pulling back past the slowest speed puts the car in reverse. Holding the stick to one side turns to the next of eight headings and stops there. Fire shoots, and fire in reverse at speed is a handbrake turn of four steps (<code>$5B9B</code>). Hitting a wall or an unshot police car bounces the car back, slows it and adds one to the damage, and a crash that takes the damage to 40 loses the chase (<a class="lbl" href="source-paris.html#51A2" title="$51A2"><code>car_crash</code></a>). Roadblocks add to the same count but end the chase only at 47 (<a class="lbl" href="source-paris.html#49A0" title="$49A0"><code>add_damage</code></a>).</p>
   <h3 id="paris-police">Secret: the police follow the route you drove</h3>
   <p>Fourteen police cars share three sprites. A police car on a junction takes its heading from the junction's map cell (<code>$4C9D</code>). When the player's car leaves a junction, the game writes the way it went into that cell (<a class="lbl" href="source-paris.html#4E80" title="$4E80"><code>car_cell_update_case3</code></a>). So the police turn wherever the player turned, and trail behind along the same streets.</p>
+<figure class="plate" id="police-trail">
+  <canvas id="pt-canvas" width="816" height="528" style="width:100%;height:auto;image-rendering:pixelated" aria-label="A part of the Paris map with your car, the junction arrows, and a police car"></canvas>
+  <p id="pt-controls"><button class="b" data-d="0">Up</button> <button class="b" data-d="1">Right</button> <button class="b" data-d="2">Down</button> <button class="b" data-d="3">Left</button> <button class="b" id="pt-reset">Start again</button></p>
+  <p id="pt-status" class="cap" aria-live="polite">Drive with the buttons or the arrow keys, a block at a time.</p>
+  <figcaption class="cap">A part of the town around the start, 51 by 33 cells. The circle marked Y is your car and the square marked P a police car, which sets off from your start after your third move. Every junction holds an arrow; a box round an arrow means your car rewrote it. The arrows written are the game's own, from <a class="lbl" href="source-paris.html#4EC8" title="$4EC8"><code>junction_marks</code></a>, and the police turn as <a class="lbl" href="source-paris.html#4C00" title="$4C00"><code>police_ai</code></a> does, by the arrow's heading. Here the police move one block for each of yours; in the game they move a pixel every four to seven frames, and fourteen of them wait for the pursuit counter.</figcaption>
+</figure>
+<script type="application/json" id="pt-data">{"bx0":8,"by0":13,"start":[16,18],"marks":[24,18,20,22],"cells":[[24,3,2,31,1,24,5,29,9,9,6,20,30,22,30,22,2],[31,4,2,24,22,5,9,20,9,6,1,20,4,24,4,24,30],[24,28,18,24,5,9,9,29,6,20,3,29,3,31,1,31,2],[31,3,24,5,9,9,9,20,4,20,4,18,28,24,1,24,22],[24,22,5,9,9,9,6,29,3,20,1,4,2,1,2,3,29],[4,5,9,9,9,6,1,18,18,20,30,22,30,22,22,1,20],[5,9,9,9,6,2,3,1,4,29,1,1,1,1,24,22,22],[22,30,22,30,22,4,2,2,2,20,1,40,49,1,31,2,1],[9,9,6,2,24,22,3,18,28,20,1,67,58,1,24,18,20],[9,6,20,1,1,31,1,31,27,29,1,1,1,1,31,2,20],[6,4,20,2,2,31,4,24,2,18,28,18,28,18,24,3,29]]}</script>
+<script>
+(function(){
+  var D=JSON.parse(document.getElementById('pt-data').textContent);
+  var cv=document.getElementById('pt-canvas'), g=cv.getContext('2d'), st=document.getElementById('pt-status');
+  var W=D.cells[0].length, H=D.cells.length, CELL=16, BLK=48;
+  var DX=[0,1,0,-1], DY=[-1,0,1,0], NAME=['up','right','down','left'];
+  var img=new Image(); img.src='reference/paris-map.png';
+  var cells, car, pol, moves, changed;
+  function isMark(v){ return v>=0x12 && v<0x1A; }
+  function isRoad(v){ return v===0 || isMark(v) || (v>=0x1C && v<=0x1F); }
+  function at(x,y){ return (x<0||y<0||x>=W||y>=H) ? -1 : cells[y][x]; }
+  function reset(){ cells=D.cells.map(function(r){return r.slice();}); car={x:D.start[0]-D.bx0,y:D.start[1]-D.by0};
+    pol=null; moves=0; changed={}; draw(); st.textContent='Drive with the buttons or the arrow keys, a block at a time.'; }
+  function arrow(cx,cy,d){ // a white arrow with a dark outline, pointing d
+    g.save(); g.translate(cx,cy); g.rotate(d*Math.PI/2); g.beginPath();
+    g.moveTo(0,-14); g.lineTo(10,0); g.lineTo(4,0); g.lineTo(4,12); g.lineTo(-4,12); g.lineTo(-4,0); g.lineTo(-10,0); g.closePath();
+    g.fillStyle='#fff'; g.strokeStyle='#111'; g.lineWidth=2; g.fill(); g.stroke(); g.restore(); }
+  function label(cx,cy,t,square){ g.beginPath(); if(square) g.rect(cx-14,cy-14,28,28); else g.arc(cx,cy,15,0,7);
+    g.fillStyle=square?'#111':'#fff'; g.strokeStyle='#111'; g.lineWidth=3; g.fill(); g.stroke();
+    g.fillStyle=square?'#fff':'#111'; g.font='bold 18px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,cx,cy+1); }
+  function draw(){
+    g.fillStyle='#686868'; g.fillRect(0,0,cv.width,cv.height);
+    if(img.complete && img.naturalWidth) g.drawImage(img,(3*D.bx0)*CELL,(3*D.by0-1)*CELL,W*BLK,H*BLK,0,0,W*BLK,H*BLK);
+    for(var y=0;y<H;y++) for(var x=0;x<W;x++){ var v=cells[y][x]; if(!isMark(v)) continue;
+      var cx=x*BLK+24, cy=y*BLK+24;
+      if(changed[x+','+y]){ g.fillStyle='#686868'; g.fillRect(cx-8,cy-8,16,16); g.strokeStyle='#111'; g.lineWidth=3; g.strokeRect(cx-20,cy-20,40,40); g.strokeStyle='#fff'; g.lineWidth=1; g.strokeRect(cx-22,cy-22,44,44); arrow(cx,cy,(v&7)/2); } }
+    if(pol) label(pol.x*BLK+24,pol.y*BLK+24,'P',true);
+    label(car.x*BLK+24,car.y*BLK+24,'Y',false);
+  }
+  function step(d){
+    var nx=car.x+DX[d], ny=car.y+DY[d];
+    if(!isRoad(at(nx,ny))){ st.textContent='No road '+NAME[d]+' from here.'; return; }
+    var left=cells[car.y][car.x], msg;
+    if(isMark(left)){ cells[car.y][car.x]=D.marks[d]; changed[car.x+','+car.y]=1; msg='You left a junction going '+NAME[d]+', and its arrow now points '+NAME[d]+'.'; }
+    else msg='You drove '+NAME[d]+' along a street.';
+    car.x=nx; car.y=ny; moves++;
+    if(pol){ var v=cells[pol.y][pol.x]; if(isMark(v)) pol.h=(v&7)/2;
+      var px=pol.x+DX[pol.h], py=pol.y+DY[pol.h];
+      if(at(px,py)>=0){ pol.x=px; pol.y=py; msg+=' The police car went '+NAME[pol.h]+'.'; } }
+    else if(moves===3){ pol={x:D.start[0]-D.bx0,y:D.start[1]-D.by0,h:0}; msg+=' A police car sets off from your start.'; }
+    st.textContent=msg; draw();
+  }
+  document.querySelectorAll('#pt-controls [data-d]').forEach(function(b){ b.addEventListener('click',function(){ step(+b.getAttribute('data-d')); }); });
+  document.getElementById('pt-reset').addEventListener('click',reset);
+  cv.tabIndex=0; cv.addEventListener('keydown',function(e){ var k={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key]; if(k!==undefined){ e.preventDefault(); step(k); } });
+  img.onload=draw; reset();
+  window.AVTAK_POLICE={data:D,step:step,reset:reset,state:function(){return {car:car,pol:pol,cells:cells};}};
+})();
+</script>
   <p>Every other cell the player leaves adds one to a pursuit counter (<a class="lbl" href="source-paris.html#4EA0" title="$4EA0"><code>car_cell_update_case4</code></a>). At 20 a roadblock appears at one of 32 places and the counter drops back to 18 (<a class="lbl" href="source-paris.html#4900" title="$4900"><code>place_roadblock</code></a>), so after the first there is a new roadblock every couple of cells. Driving into one clears it and costs one point of damage (<a class="lbl" href="source-paris.html#4940" title="$4940"><code>roadblock_check</code></a>).</p>
   <h3>The end</h3>
   <p>A catch types out a telex whose code for City Hall is written into the program as text, CCPHJ (<a class="lbl" href="source-paris.html#8140" title="$8140"><code>telex_line_7</code></a>). Losing goes back to the instruction page with a spoken comment. There is no score.</p>
@@ -77,7 +133,7 @@
   <h3>Bond in two sprites, and two energy figures</h3>
   <p>Bond is drawn with two sprites: the upper half in multicolour and his legs in high resolution, picked for the way he faces and the step of his walk (<a class="lbl" href="source-city-hall.html#6860" title="$6860"><code>set_bond_sprites</code></a>). Four more sprites under the clock make two small figures, Bond's and, while she is in his room, Stacey's. Each is an outline filled from the feet up, one row for each point of energy (<a class="lbl" href="source-city-hall.html#8900" title="$8900"><code>energy_tick</code></a>).</p>
   <h3>The clock and the energy are for show</h3>
-  <p>The fire spreads once every 14 × 256 frames, about 72 seconds, and a room catches when its temperature reaches 15 (<a class="lbl" href="source-city-hall.html#94F0" title="$94F0"><code>fire_spread</code></a>). Bond and Stacey start with 42 points of energy and lose one about every 20 seconds; a drink sets Bond's to 128, more than his figure has rows, and one given to Stacey fills hers again (<a class="lbl" href="source-city-hall.html#83DD" title="$83DD"><code>use_drink</code></a>, <code>$84A7</code>). The figures show the energy, and nothing else reads it, so an empty figure ends nothing. The clock counts up from 10:00:00 (<a class="lbl" href="source-city-hall.html#6E40" title="$6E40"><code>tick_clock</code></a>), and the game never reads it either. Only the fire can end the game, as the next part says.</p>
+  <p>The fire spreads once every 14 × 256 frames, about 72 seconds, and a room catches when its temperature reaches 15 (<a class="lbl" href="source-city-hall.html#94F0" title="$94F0"><code>fire_spread</code></a>). Bond and Stacey start with 42 points of energy and lose one about every 20 seconds; a drink sets Bond's to 128, more than his figure has rows, and one given to Stacey fills hers again (<a class="lbl" href="source-city-hall.html#83DD" title="$83DD"><code>use_drink</code></a>, <code>$84A7</code>). Run on the kit's 6502 with Bond's energy at 128, <a class="lbl" href="source-city-hall.html#8915" title="$8915"><code>draw_bond_figure</code></a> fills all 42 rows of his figure and carries on past them: the extra rows wrap round into Stacey's two shapes, filled with Bond's outline, and the same pass then draws her figure again or clears it. So a drink shows only as a full figure, which starts to empty about 29 minutes later, when the energy falls to 40. The figures are the only code that reads the energy, so an empty figure ends the game for neither of them. The clock counts up from 10:00:00 (<a class="lbl" href="source-city-hall.html#6E40" title="$6E40"><code>tick_clock</code></a>), and the game never reads it either. Only the fire can end the game, as the next part says.</p>
   <h3>Bug: a burning room ends the section through the middle of an instruction</h3>
   <p>The main loop checks whether Bond's room is burning (<code>$7069</code>). If it is, a branch lands in the middle of another instruction, at <a class="lbl" href="source-city-hall.html#7090" title="$7090"><code>fire_or_win_quirk</code></a>, and the processor runs three bytes as instructions they were never meant to be, one of them undocumented, before reaching the end test's check of the code. With CCPHJ typed at the start, that shows the mission-complete screen and the next code; without it, a new game starts.<sup class="fn"><a href="about.html#src-4" title="Bond’s room set on fire in VICE">4</a></sup></p>
   <h3>The end</h3>

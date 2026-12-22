@@ -411,7 +411,7 @@ def catalogue():
         "Sprite shape $20, white, on sprites 0 and 1 before the gun barrel.",
         lambda m: sprites(m, 0x0800, 1, 1, cols=1))
     add("intro", "intro-unused-21", "Unused shape $21", 0x0840, 0x087F,
-        "Sprite shape $21; no code points a sprite at it.",
+        "Sprite shape $21; the code never points a sprite at it.",
         lambda m: sprites(m, 0x0840, 1, 1, cols=1))
     add("intro", "intro-bond-walk", "Bond walking in", 0x0880, 0x0E7F,
         "Eight frames, each three black sprites stacked: head, body, legs (shapes $22-$39), on the white barrel.",
@@ -426,7 +426,7 @@ def catalogue():
         "Three white frames (shapes $46-$48) cycled on sprites 0 and 1 over the logo.",
         lambda m: sprites(m, 0x1180, 3, 1, cols=3))
     add("intro", "intro-unused-shapes", "Unused sprite shapes", 0x1240, 0x17FF,
-        "Shapes $49-$5F, multicolour fragments no code points at; drawn in the logo's colours.",
+        "Shapes $49-$5F, multicolour fragments the code never points at; drawn in the logo's colours.",
         lambda m: sprites(m, 0x1240, 23, 2, True, 0, 1, cols=8), 2)
     add("intro", "intro-credits-font", "Credits font", 0x1800, 0x1BFF,
         "128 characters laid out like the ROM's lower-case set, glyph 0 a copyright sign; white on black.",
@@ -448,19 +448,19 @@ def catalogue():
         "Shapes $90-$97, one per drift direction, black.",
         lambda m: sheet([sprite(m, 0x2400 + i * 64, 0) for i in range(8)], 8, back=11))
     add("paris", "paris-unused-98", "Unused shapes $98-$9F", 0x2600, 0x27FF,
-        "Scattered dots and striped fill; no pointer uses them.",
+        "Scattered dots and striped fill; the code never points at them.",
         lambda m: sprites(m, 0x2600, 8, 1), 2)
     add("paris", "paris-wheel", "Steering wheel", 0x2800, 0x28FF,
         "Shapes $A0-$A3: the wheel's left and right halves, straight and turned, white, in the cockpit.",
         lambda m: sheet([sheet([sprite(m, 0x2800, 1), sprite(m, 0x2840, 1)], 2, gap=0),
                          sheet([sprite(m, 0x2880, 1), sprite(m, 0x28C0, 1)], 2, gap=0)], 2, back=15))
     add("paris", "paris-wheel-copies", "Unused wheel copies", 0x2900, 0x29FF,
-        "Shapes $A4-$A7, near copies of the wheel that nothing selects.",
+        "Shapes $A4-$A7, near copies of the wheel that the code never selects.",
         lambda m: sprites(m, 0x2900, 4, 1, cols=4))
     add("paris", "paris-unused-a8", "Unused shapes $A8-$AB", 0x2A00, 0x2AFF,
         "Striped fill.", lambda m: sprites(m, 0x2A00, 4, 1, cols=4), 2)
     add("paris", "paris-bullet", "Bullet and shot police car", 0x2B00, 0x2BFF,
-        "Shape $AC the bullet (black); $AD and $AE the shot car's blink frames, multicolour in red and yellow; $AF a frame nothing selects.",
+        "Shape $AC the bullet (black); $AD and $AE the shot car's blink frames, multicolour in red and yellow; $AF a frame the code never selects.",
         lambda m: sheet([sprite(m, 0x2B00, 0)] + [sprite(m, 0x2B00 + i * 64, 10, True, 2, 7) for i in (1, 2, 3)], 4, back=11))
     add("paris", "paris-unused-b0", "Unused shapes $B0-$BF", 0x2C00, 0x2FFF,
         "Striped fill like uninitialised memory.", lambda m: sprites(m, 0x2C00, 16, 1), 2)
@@ -492,7 +492,7 @@ def catalogue():
         "Shapes $C0 and $C1, in the same colours.",
         lambda m: sheet([stack(m, [(0x3000, 0, 0, True, 10, 1), (0x3040, 0, 21, False, 0, 0)])], 1, back=12))
     add("city-hall", "ch-unused-c2", "Unused sprite shapes", 0x3080, 0x33FF,
-        "Shapes $C2-$CF: seven pairs of an upper and a lower half of Bond, the leftovers of an earlier set; no code points a sprite at them.",
+        "Shapes $C2-$CF: seven pairs of an upper and a lower half of Bond, the leftovers of an earlier set; the code never points a sprite at them.",
         lambda m: sheet([stack(m, [(0x3080 + i * 128, 1, 0, True, 10, 1), (0x30C0 + i * 128, 1, 21, False, 0, 0)])
                          for i in range(7)], 7, back=12))
     add("city-hall", "ch-font", "Screen characters", 0x3800, 0x3A7F,
@@ -522,7 +522,7 @@ def catalogue():
         t = FTYPE.get(id_)
         if t is None:
             add("city-hall", id_, name, a, a + w * h * 8 - 1,
-                "%d x %d characters in the furniture bitmaps, which no furniture type points at, so no room gives it a colour; drawn hi-res in black on white." % (w, h),
+                "%d x %d characters in the furniture bitmaps, which the furniture types never point at, so it has no room colour; drawn hi-res in black on white." % (w, h),
                 lambda m, a=a, w=w, h=h: block(m, a, w, h, fg=0, bg=1), 3)
             continue
         add("city-hall", id_, name, a, a + w * h * 8 - 1, furn_note(CH, t, w, h),
@@ -555,10 +555,10 @@ def catalogue():
         "The code holder's icon at the start of a game (multicolour frame), copied to $4860; each code number found is ORed into it.",
         lambda m: ch_icons(m, [(0x1210, 8, True)]), 3)
     add("city-hall", "ch-energy-figures", "Energy figures", 0x8999, 0x8B98,
-        "Bond filled ($899E) and in outline ($8A19), Stacey filled ($8A99) and in outline ($8B19), two sprites each, white. As energy changes the game copies the outline into shapes $D0-$D3 ($3400-$34FF), which sprites 4-7 show, and fills it from the feet up, one row for each point of energy (Bond's at $1B5B, Stacey's at $1B5C). Energy starts at 42, a full figure, and drains by one every 1024 frames ($9640, $8900), about 20 seconds, so the figure slowly empties from the head down. A drink sets Bond's energy to 128 ($83DD), far more than the 42 rows the figure has; giving one to Stacey sets hers to 42 ($84A7). Stacey's figure shows only while she is in Bond's room, and is cleared when she is not ($898E). Nothing happens when a figure is empty: no code but this one reads the energy. Last in each set: the figure at half energy.",
+        "Bond filled ($899E) and in outline ($8A19), Stacey filled ($8A99) and in outline ($8B19), two sprites each, white. As energy changes the game copies the outline into shapes $D0-$D3 ($3400-$34FF), which sprites 4-7 show, and fills it from the feet up, one row for each point of energy (Bond's at $1B5B, Stacey's at $1B5C). Energy starts at 42, a full figure, and drains by one every 1024 frames ($9640, $8900), about 20 seconds, so the figure slowly empties from the head down. A drink sets Bond's energy to 128 ($83DD), far more than the 42 rows the figure has; giving one to Stacey sets hers to 42 ($84A7). Stacey's figure shows only while she is in Bond's room, and is cleared when she is not ($898E). An empty figure ends the game for neither of them: this is the only code that reads the energy. Last in each set: the figure at half energy.",
         energy_figures, 3)
     add("city-hall", "ch-screen", "Room screen", 0x8D20, 0x94EF,
-        "1000 screen codes ($8D20-$9107) and 1000 colours ($9108-$94EF); the game copies rows 0-18. The room view at the top left is a canvas of characters $50-$BF, empty here until a room is drawn, and the building below it lights the window of Bond's room and blinks the burning ones ($6A20). On the right, from the top: the item window and the word window that fire opens; the clock; the black box where the energy figures stand; and the thermometer, showing the heat of the room Bond is in ($69E0). The clock is a time of day, not a countdown: it starts at 10 00 00 ($86DA), counts up a second every 60 frames ($6E40) and goes back to 00 00 00 after 23 59 59, and nothing reads it. Nine NOPs sit where the code would act at midnight ($6EA1).",
+        "1000 screen codes ($8D20-$9107) and 1000 colours ($9108-$94EF); the game copies rows 0-18. The room view at the top left is a canvas of characters $50-$BF, empty here until a room is drawn, and the building below it lights the window of Bond's room and blinks the burning ones ($6A20). On the right, from the top: the item window and the word window that fire opens; the clock; the black box where the energy figures stand; and the thermometer, showing the heat of the room Bond is in ($69E0). The clock is a time of day that counts up: it starts at 10 00 00 ($86DA), counts up a second every 60 frames ($6E40) and goes back to 00 00 00 after 23 59 59, and the game never reads it. Nine NOPs sit where the code would act at midnight ($6EA1).",
         lambda m: text_screen(m, 0x8D20, 0x9108, 19, 0x3800, 6, mc=True, c1=3, c2=2), 2)
     # ---- the mine
     add("mine", "mine-mayday", "May Day walking", 0x4400, 0x47FF,
@@ -665,7 +665,7 @@ SCREENS = {
         (33.0, 72.0, "Building", "The window of Bond's room is lit, and the windows of burning rooms blink ($6A20)."),
         (61.0, 20.0, "Item window", "Fire opens it: three of Bond's items at a time, scrolling, and the arrow marks the one picked ($7A00)."),
         (61.0, 31.0, "Word window", "Then the words: RETURN, DROP, SEARCH, USE, FOLLOW, STAY, GIVE and ABORT ($8000). RETURN closes it with nothing done."),
-        (71.0, 57.0, "Clock", "A time of day, starting at 10 00 00 and counting up a second every 60 frames ($6E40). Nothing reads it."),
+        (71.0, 57.0, "Clock", "A time of day, starting at 10 00 00 and counting up a second every 60 frames ($6E40). The game never reads it."),
         (79.0, 66.0, "Energy", "Bond's figure, and Stacey's beside it while she is in his room. Each empties from the head down, a row about every 20 seconds ($8900), and nothing happens when it is empty."),
         (86.5, 55.0, "Thermometer", "How hot Bond's room is ($69E0). A room catches fire at 15 ($954E): the one gauge here worth watching."),
     ]),

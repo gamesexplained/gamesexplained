@@ -161,3 +161,27 @@ cleared at start), the mine's play buffer and counters.
 | pause flag set to a digit / `$1C20` = 1 | mine (cassette) | clock stops / clock counts up |
 | the instruction page | Paris | no music |
 | main-loop passes against frames | mine | 494 passes in 503 frames |
+
+## Bond's figure after a drink
+
+- With `bond_energy` (`$1B5B`) at 128, `draw_bond_figure` (`$8915`, city-hall) run on the kit's
+  6502 fills all 42 rows (energy 41 already fills them all: a value of n fills n + 1 rows), then
+  its index wraps below zero and the extra rows write Bond's outline over `$3480`-`$34FF`,
+  Stacey's shapes, and the full figure over his own again. The same pass then redraws Stacey's
+  figure (she is in Bond's room) or clears her shapes (she is not), so the screen shows Bond full
+  and Stacey unchanged. At a point about every 20 seconds, the figure first loses a row 88
+  points later, about 29 minutes.
+
+## The police follow the player's arrows
+
+- `car_cell_update_case3` (`$4E80`, paris) writes `junction_marks` (`$4EC8`: $18 up, $12 right,
+  $14 down, $16 left) into a junction cell ($12-$19) when the car moves one block (3 cells,
+  `block_step_lo`/`_hi` $4EC0/$4EC4) out of it. `police_ai` (`$4C00`) reads the cell under each
+  car ((Y / 8) x 126 + X / 8 + $9372: one row down and four columns left of the sprite's place)
+  and takes a junction marker's low three bits as its heading.
+- `test_police.js` runs `police_ai` on the kit's 6502 over a map whose junctions hold the arrows
+  of a drive (right, down five blocks, right, from the start block 16,18): the car passes
+  through every block of the drive in order. It turns as it enters a junction's centre cell, so
+  it runs four pixels off the middle of the road.
+- The live heading tables at `$69A0`-`$69BF` are filled from `$68A0` by `init_game`; the listing
+  holds zeros there, so a run from the listing copies them first.
