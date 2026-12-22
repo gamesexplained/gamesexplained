@@ -85,7 +85,8 @@ December 2026, with the scripts in `work/tools/` (not committed).
   setting. Time, Game A or Game B ends it; the seconds start from 0.
 - Button 2 past :59 carries into the hour (add_minute).
 - A button read is taken once: mode bit 1 stays set until it goes up
-  (test_held), and the buttons are not read during a tone.
+  (test_held), and the buttons are not read during a tone. While a button
+  stays down after a press, the bars do not run (a_wait, b_wait; *live*).
 - After a game, buttons 1-4 raise that flag (over_button); Time brings
   the clock back at once (time_to_clock).
 
@@ -141,12 +142,24 @@ December 2026, with the scripts in `work/tools/` (not committed).
 - A miss: tone_flag_3 from 12 and tone_up from 13 in turn until two
   seconds' flags have come (miss_tone).
 - 100 points: tone_flag_4 from 12, tone_flag_3 from 12, tone_6 from 11
-  and tone_up from 13, over and over for three bars (fanfare_tones).
+  and tone_up from 13, over and over until time_bars, set to 3 after the drawing, has run out
+  on the 1 Hz flag: two to three seconds, with the bars on the screen left
+  as they were (fanfare_tones, fanfare_bar).
 
 ## The listing's error rate
 
+- A sample of 60 of the 219 comments (seed 20261221), checked on
+  claude-fable-5-2, found 7 wrong in a detail and none wrong outright:
+  11.7 % (95 % interval 5.8 % to 22.2 %). All 7 are corrected, with the
+  comments that said the same. An audit is recommended.
+
 ## Live tests
 
+- `test_play.js` holds the Play tab's port to the chip in lockstep: all
+  65 cells, the cycles since power on and the lit segments at every
+  checkpoint, through eight sessions, and 52 named states reached.
+  `test_sound.js` holds the six sounds the pages play to the chip, edge
+  for edge; `test_speed.js` the bar times How it works shows.
 - Every instruction runs in `work/tools/phases.js` but $0339 (add_flag's
   fall-through for an index above 3, which DTA's two bits cannot give)
   and each page's step $3F.

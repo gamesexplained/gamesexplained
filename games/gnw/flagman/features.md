@@ -80,8 +80,8 @@ Found in the code, not in the manual.
   one of the first 40 again, in a fixed shuffled order (get_flag,
   over_60; *live*).
 - **100 points.** At 100 the best becomes 99, the score 00, the flagman
-  raises both feet to a fanfare of three tones while three bars run out,
-  and the game goes on with the misses kept (score_100; *live* in both
+  raises both feet to a fanfare of four tones, played over and over for
+  two to three seconds, and the game goes on with the misses kept (score_100; *live* in both
   games). Game A starts a new sequence over the old one.
 - **Game A never speeds up.** Each press gets 5.2 s of bars, at every
   length (a_bar_start).
@@ -90,9 +90,9 @@ Found in the code, not in the manual.
   b_wait).
 - **Two buttons at once are a miss** (a_key, key_index_34: the bits make
   no index; b_key: no box matches).
-- **Holding a button stops Game B.** After a right press, Game B waits
-  for the button to go up before the next number, with no time limit
-  (b_wait).
+- **Holding a button stops the bars.** After a press is taken, both games
+  wait for the button to go up with no time limit, and the bars do not
+  run (a_wait, b_wait; *live*: Game A held 12 s, no miss).
 - **Buttons after a game.** In the minutes after a game, buttons 1-4 make
   the flagman raise that flag (woke_no_key, over_button).
 - **The clock's flagman** waves flags 1, 2, 4 and 3 in turn, one a

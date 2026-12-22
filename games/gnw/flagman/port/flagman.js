@@ -338,8 +338,6 @@ function FlagmanPort(io) {
       }
     },
   };
-  // a call whose RTNS skips the instruction after it: returns the address to go on from
-  const call = (site, f, ...a) => { run(site); return f(...a) ? 1 : 0; };
 
   // ---- page $00: waking, and the minutes after a game
   function wake_up() {
@@ -862,7 +860,9 @@ function FlagmanPort(io) {
   g.CHECKPOINTS = [...CHECKPOINTS.values()];
   // single routines for the pages' widgets, run on a copy made for them (io.buzz hears the tones)
   g.sub = { get_flag: H.get_flag, tone_flag_1: H.tone_flag_1, tone_flag_2: H.tone_flag_2, tone_flag_3: () => H.tone_flag_3(), tone_flag_4: () => H.tone_flag_4(),
-    miss_tone_once() { A = 12; H.tone_flag_3(A); A = 13; H.tone_up(A); }, draw_pose: H.draw_pose, draw_screen: H.draw_screen };
+    miss_tone_once() { A = 12; H.tone_flag_3(A); A = 13; H.tone_up(A); },
+    fanfare_once() { A = 12; H.tone_flag_4(A); A = 12; H.tone_flag_3(A); A = 11; H.tone_6(A); A = 13; H.tone_up(A); },
+    draw_pose: H.draw_pose, draw_screen: H.draw_screen };
   let next = null;
   g.save = () => ({ A, C, BM, BL, R, T, div, gamma, halt, out1, bp, mx, M: Array.from(M), W: Array.from(W), Wp: Array.from(Wp), next: next ? NAME.get(next) : null });
   g.load = st => { ({ A, C, BM, BL, R, T, div, gamma, halt, out1, bp, mx } = st); M.set(st.M); W.set(st.W); Wp.set(st.Wp); next = st.next ? FN[st.next] : null; };
