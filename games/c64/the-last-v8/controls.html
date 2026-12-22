@@ -1,0 +1,178 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last V8 — controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.v8-two{grid-template-columns:1fr}}
+.v8-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.v8-table{border-collapse:collapse;font-size:14px;width:100%}
+.v8-table td,.v8-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.v8-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.v8-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.v8-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.v8-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.v8-sheet canvas{image-rendering:pixelated;display:block}
+.v8-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.v8-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.v8-two label{display:block;margin:0 0 12px}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1985 · Mastertronic</p>
+  <h1>The Last V8: controls</h1>
+  <p class="sub">A joystick in port 2, and nothing else. The stick never steers the car: it adds speed in a direction, and the car turns to face where it is going.</p>
+</header>
+<main class="wrap">
+
+<section id="stick">
+  <p class="fig">01 · The stick</p>
+  <h2 class="t">Four speeds, not a steering wheel</h2>
+  <p>The car has four speeds of its own: right, left, down and up (<a href="source.html#0350" title="$0350"><code>speed_right</code></a> to <a href="source.html#0353" title="$0353"><code>speed_up</code></a>), each in eighths of a pixel a frame. Every fifth frame the game reads the stick (<a href="source.html#11F8" title="$11F8"><code>read_controls</code></a>). Pushed right, it takes one off the left speed if the car is moving left; otherwise it adds one to the right speed (<a href="source.html#1287" title="$1287"><code>push_right</code></a>). The other three directions work the same way. So one push both brakes and accelerates, and only one of each pair is ever above zero.</p>
+  <p>Nothing slows the car down by itself. Let go of the stick and the car rolls on at the speed it had, which is why <i>Zzap!64</i> compared the handling to Paradroid's droids and found it close to uncontrollable. A diagonal push adds to both axes at once, and the two speeds are scrolled separately (<a href="source.html#12B9" title="$12B9"><code>scroll_horizontal</code></a>, <a href="source.html#136B" title="$136B"><code>scroll_vertical</code></a>), so the car moves faster on a diagonal than along a road straight across the screen.</p>
+  <table class="v8-table">
+    <thead><tr><th>Input</th><th>What the game does</th></tr></thead>
+    <tbody>
+      <tr><td>Stick, any direction</td><td>one-eighth of a pixel a frame more in that direction, or less in the opposite one, ten times a second</td></tr>
+      <tr><td>Fire</td><td>starts a game from the wait after a game over, and ends the demonstration; not read while you drive</td></tr>
+      <tr><td>The reset button</td><td>starts the game again (<a href="discoveries.html#reset">Discoveries</a>)</td></tr>
+    </tbody>
+  </table>
+  <p>The speed is the larger of the two axes' totals (<a href="source.html#1D2A" title="$1D2A"><code>max_speed</code></a>). The speed dial's needle follows it up to 31, about four pixels a frame, and then stops, although the speeds go on climbing to 255; on a diagonal the dial shows only the faster direction, so it reads low; the rev needle climbs and falls back four times over the same range, as if through the gears (<a href="graphics.html#needles">Graphics</a>).</p>
+</section>
+
+<section id="heading">
+  <p class="fig">02 · Which way the car faces</p>
+  <h2 class="t">32 headings from two speeds</h2>
+  <p>The car's picture is chosen from its speeds, not from the stick. On one frame <a href="source.html#13E2" title="$13E2"><code>update_heading</code></a> picks the quarter of the compass from which of the four speeds are above zero (<a href="source.html#1496" title="$1496"><code>heading_quadrant</code></a>) and divides one total speed by the other in sixteen steps of long division (<a href="source.html#1400" title="$1400"><code>divide_speeds</code></a>); on the next it counts how many of eight thresholds the ratio is below (<a href="source.html#156B" title="$156B"><code>tangent_table</code></a>). The thresholds are the tangents of 84.4, 73.1, 61.9 and so on down to 5.6 degrees, the midpoints between headings 11.25 degrees apart, so the count is the heading within the quarter. A car standing still keeps the heading it had.</p>
+  <div class="plate">
+    <div class="v8-two">
+      <div>
+        <label>Right or left speed: <output id="hx-out">20</output><br><input id="hx" type="range" min="-48" max="48" value="20" style="width:100%"></label>
+        <label>Down or up speed: <output id="hy-out">-12</output><br><input id="hy" type="range" min="-48" max="48" value="-12" style="width:100%"></label>
+        <p id="hd-text" class="v8-note"></p>
+      </div>
+      <canvas id="hd-car" class="v8-px" width="160" height="160"></canvas>
+      <canvas id="hd-compass" width="240" height="240" aria-label="The speed as an arrow among the 32 heading wedges"></canvas>
+    </div>
+    <p class="cap">Set the two speeds, positive for right and down, negative for left and up: the page works out the heading as the game does, with the game's thresholds, and draws the car's three sprites for it. On the compass the arrow is the speed's true direction and the outlined wedge is the heading the game chose; near a wedge's edge the game's integer thresholds can pick the wedge beside the arrow. Heading 0 points up, 8 right, 16 down and 24 left.</p>
+  </div>
+</section>
+</main>
+<script src="../../lib/c64.js"></script>
+<script>
+/* v8-heading */
+// The car's heading from its four speeds, as heading_quadrant ($1496), heading_divide ($14D6),
+// divide_speeds ($1400) and heading_angle ($1538) work it out. right, left, down and up are the
+// game's speed_right..speed_up ($0350-$0353); old is the heading kept when all four are 0.
+// ram is the game's memory, for quadrant_base ($14D2) and tangent_table ($156B).
+function v8Heading(ram, right, left, down, up, old) {
+  if (!right && !left && !down && !up) return old;
+  const q = (right ? 1 : 0) | (up ? 2 : 0);
+  let heading = ram[0x14D2 + q];
+  let num = (down + up) & 0xFF, den = (right + left) & 0xFF;
+  if (q === 1 || q === 2) [num, den] = [den, num];
+  // sixteen steps of long division of num * 256 by den, with the game's signed compare (BMI)
+  let dividend = num << 8, rem = 0, quot = 0;
+  for (let step = 0; step < 16; step++) {
+    rem = ((rem << 1) | ((dividend >> 15) & 1)) & 0xFF;
+    dividend = (dividend << 1) & 0xFFFF;
+    if (((rem - den) & 0x80) === 0) { rem = (rem - den) & 0xFF; quot |= 0x8000 >> step; }
+  }
+  // count the thresholds the ratio is below, as compare_ratio ($14F6) compares them
+  for (let i = 0; ; i += 2) {
+    const thr = ram[0x156B + i] | ram[0x156C + i] << 8;
+    if (!below(quot, thr)) break;
+    heading++;
+  }
+  return heading & 0xFF;
+  function below(r, t) {
+    // compare_ratio returns with N set when the ratio is below the threshold; each early RTS
+    // returns the N flag of the load or subtraction before it
+    const rh = r >> 8, th = t >> 8, rl = r & 0xFF, tl = t & 0xFF, neg = v => (v & 0x80) !== 0;
+    let d;
+    if (!neg(rh)) { if (neg(th)) return true; d = (rh - th) & 0xFF; if (d) return neg(d); }
+    else { if (!neg(th)) return false; d = (rh - th) & 0xFF; if (d) return neg(d); }
+    if (!neg(rl)) { if (neg(tl)) return true; return neg((rl - tl) & 0xFF); }
+    if (!neg(tl)) return false;
+    return neg((rl - tl) & 0xFF);
+  }
+}
+// end of v8-heading
+(function () {
+  const $ = id => document.getElementById(id);
+  if (typeof C64 === 'undefined') { $('hd-text').textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.'; return; }
+  C64.load('listing.json').then(L => {
+    const ram = L.ram, cols = [C64.PAL[1], C64.PAL[14], C64.PAL[2]];
+    let last = 0;
+    function draw() {
+      const x = +$('hx').value, y = +$('hy').value;
+      $('hx-out').textContent = x; $('hy-out').textContent = y;
+      const h = v8Heading(ram, x > 0 ? x : 0, x < 0 ? -x : 0, y > 0 ? y : 0, y < 0 ? -y : 0, last);
+      last = h;
+      const ctx = C64.canvas($('hd-car'), 160, 160);
+      ctx.fillStyle = C64.PAL[11]; ctx.fillRect(0, 0, 160, 160);
+      const p = ram[0x1607 + h];
+      for (let k = 2; k >= 0; k--) C64.drawSprite(ctx, ram.subarray((p + k) * 64, (p + k) * 64 + 63), 32, 38, 4, cols[k]);
+      // the compass: 32 wedges, one per heading, centred on h x 11.25 degrees clockwise from up; the
+      // speed drawn as an arrow (right and down positive); the wedge the game chose hatched and outlined
+      const g = $('hd-compass').getContext('2d'), R = 110, cx = 120, cy = 120, rad = d => (d - 90) * Math.PI / 180;
+      g.clearRect(0, 0, 240, 240); g.fillStyle = C64.PAL[11]; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+      const a0 = rad(h * 11.25 - 5.625), a1 = rad(h * 11.25 + 5.625);
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath(); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1;
+      for (let k = 0; k < 32; k++) { const a = rad(k * 11.25 + 5.625); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.stroke(); }
+      g.fillStyle = '#fff'; g.font = '10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const k of [0, 8, 16, 24]) { const a = rad(k * 11.25); g.fillText(String(k), cx + (R - 10) * Math.cos(a), cy + (R - 10) * Math.sin(a)); }
+      if (x || y) {
+        const len = Math.hypot(x, y), ex = cx + x / len * (R - 22), ey = cy + y / len * (R - 22);
+        g.strokeStyle = '#000'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+        g.strokeStyle = '#ffd94a'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+        g.fillStyle = '#ffd94a'; g.beginPath(); g.arc(ex, ey, 4, 0, 7); g.fill();
+      }
+      $('hd-text').textContent = `Heading ${h} of 32, ${(h * 11.25).toFixed(2)} degrees clockwise from up: sprite pointers $${p.toString(16).toUpperCase()} to $${(p + 2).toString(16).toUpperCase()}.`;
+    }
+    $('hx').oninput = draw; $('hy').oninput = draw; draw();
+  });
+})();
+</script>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
