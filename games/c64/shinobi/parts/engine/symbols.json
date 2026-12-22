@@ -2036,13 +2036,13 @@
   },
   {
    "address": 2767,
-   "name": "star1_behind",
+   "name": "star1_floor",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
   {
    "address": 2768,
-   "name": "star2_behind",
+   "name": "star2_floor",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -4010,7 +4010,7 @@
   },
   {
    "address": 7490,
-   "name": "sprite_flag_copy",
+   "name": "copy_frame",
    "type": "Field",
    "kind": "user"
   },
@@ -4292,7 +4292,7 @@
   },
   {
    "address": 8116,
-   "name": "pair_gap",
+   "name": "blade_rise",
    "type": "Field",
    "kind": "user"
   },
@@ -5132,7 +5132,7 @@
   },
   {
    "address": 10341,
-   "name": "split_jobs",
+   "name": "panel_split_delay",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -5312,7 +5312,7 @@
   },
   {
    "address": 10803,
-   "name": "magic_count",
+   "name": "magic_end",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -9494,7 +9494,7 @@
   },
   {
    "address": 39958,
-   "name": "type_c52",
+   "name": "type_weak",
    "type": "Field",
    "kind": "user"
   },
@@ -12967,7 +12967,7 @@
   {
    "address": 250,
    "type": "line",
-   "text": "High byte of ptr_f9."
+   "text": "High byte of ptr_f9 in the drawing routines; also used on its own as a count: the six block rows spawn_from_map walks up ($8C8F, $8D59), the end of the boss row in draw_hostages ($AA5C), and in mission 2 the gun's colour."
   },
   {
    "address": 251,
@@ -13232,7 +13232,7 @@
   {
    "address": 2767,
    "type": "line",
-   "text": "When 1, the first star is drawn behind the background (it is on the far floor)."
+   "text": "Where the first star flies: the player's floor_mask when it was thrown (1 low floor, 2 high, 3 both). 1 leaves the star in front of the background; anything else puts it behind (the far floor). shot_hits_wall also ANDs it with the property map to find the walls it can hit."
   },
   {
    "address": 2768,
@@ -14377,7 +14377,7 @@
   {
    "address": 8116,
    "type": "line",
-   "text": "For each of the four object slots, how many lines the second sprite of a tall pair sits above the first: 2."
+   "text": "For each of the four object slots, how many lines above the slot's y its second sprite (a bullet or blade, at its own x) is drawn: 2. The bullet test in touch_enemy's neighbour at $BBBD subtracts it too."
   },
   {
    "address": 8120,
@@ -14622,7 +14622,7 @@
   {
    "address": 10341,
    "type": "line",
-   "text": "The operand of the LDX # at $2864, the delay the panel NMI waits before its split; written by new_game (9), the title (9 and 7), count_low_sprites and $9319. From here the NMI sets the play area's $D011, waits panel_delay for the fine scroll, switches to the panel (ECM, $D018 $44), sets frame_flag, restarts the timer, counts the frame, and sets the player's sprite pointers."
+   "text": "The operand of the LDX # at $2864: how long the panel NMI waits before its split, a delay loop; written by new_game (9), the title (9 and 7), count_low_sprites and $9319. From here the NMI sets the play area's $D011, waits panel_delay for the fine scroll, switches to the panel (ECM, $D018 $44), sets frame_flag, restarts the timer, counts the frame, and, unless panel_sprites_off is set, sets the player's sprite pointers."
   },
   {
    "address": 10446,
@@ -14692,12 +14692,12 @@
   {
    "address": 10613,
    "type": "line",
-   "text": "Places and moves magic_count of the magic sprites from magic_first: bounces them off the screen's edges (lines $3C and $B7, columns $22 and $36 beyond 255)."
+   "text": "Places and moves magic_end of the magic sprites from blk_col: bounces them off the screen's edges (lines $3C and $B7, columns $22 and $36 beyond 255)."
   },
   {
    "address": 10803,
    "type": "line",
-   "text": "How many of the magic sprites magic_move draws this frame."
+   "text": "One past the last magic sprite magic_move draws this frame: frames alternate between sprites 0 to 7 (blk_col 0, this 8) and 8 to 11 (blk_col 8, this 12)."
   },
   {
    "address": 10804,
@@ -15132,7 +15132,7 @@
   {
    "address": 15446,
    "type": "line",
-   "text": "The operand of the LDX # at $3C55, written at $3C41: demo_mode keeps X here between calls."
+   "text": "The operand of the LDX # at $3C55, written at $3C41: read_input's demo playback keeps X here while it uses X for demo_pos, and puts it back before it returns."
   },
   {
    "address": 15470,
@@ -15437,12 +15437,12 @@
   {
    "address": 35781,
    "type": "line",
-   "text": "For each slot, the low byte of the map row its object was spawned from."
+   "text": "For each slot, the low byte of the place its object was spawned from: the cell at the left of the spawner's scan (spawn_scan_col) in that row of the second map; restore_spawn adds spawn_col to reach the byte itself."
   },
   {
    "address": 35802,
    "type": "line",
-   "text": "For each slot, the high byte of that map row; 0 once the byte has been put back."
+   "text": "For each slot, the high byte of that address; 0 once the byte has been put back, and when the slots are cleared ($18BF)."
   },
   {
    "address": 35823,
@@ -15542,7 +15542,7 @@
   {
    "address": 36525,
    "type": "line",
-   "text": "At the start of a round, clears the spawn bits from the whole second map and writes back the spawn bytes in the player's spawn list ($0200 for player one, $0280 for two), counting the hostages among them (types 1, 5, 9, 13 and 14) into hostages_left. The map address of each entry is written into the STA operand at $8F05."
+   "text": "At the start of a round, clears the spawn bits from the second map (all but its last row: the count runs map_height less 1) and writes back the spawn bytes in the player's spawn list ($0200 for player one, $0280 for two), up to the first entry whose mark byte is 0, counting the hostages among them (types 1, 5, 9, 13 and 14) into hostages_left. The map address of each entry is written into the STA operand at $8F05."
   },
   {
    "address": 36612,
@@ -15952,7 +15952,7 @@
   {
    "address": 39958,
    "type": "line",
-   "text": "For each type, its start value of $0C52."
+   "text": "For each type, its starting vulnerability (obj_weak, $0C52): bit 0 a plain star can hit it, bit 1 a gun star can."
   },
   {
    "address": 39973,
@@ -15967,7 +15967,7 @@
   {
    "address": 40014,
    "type": "line",
-   "text": "Start routine of type 8: sets the high byte of its second x entry to $F0 and its pair_gap to 2, and plays sound 8 twice."
+   "text": "Start routine of type 8: sets the high byte of its second x entry to $F0 and its blade_rise to 2, and plays sound 8 twice."
   },
   {
    "address": 40035,
@@ -16047,7 +16047,7 @@
   {
    "address": 40226,
    "type": "line",
-   "text": "Runs each live enemy slot (y and type not 0) for the frame: puts back the spawn byte of one that has left the screen ($0C4E = 1), unless it is a hostage; a knocked-back object ($0C49 counting down) moves with knocked_move; any other runs its type's move routine (type_move), which returns to the loop at $9D70. Stops early once the next frame has begun."
+   "text": "Runs each live enemy slot (y and type not 0) for the frame: puts back the spawn byte of one just hit (obj_hit = 1), unless it is a hostage group or lone hostage, so the enemy can be spawned again when its place comes back into view; a knocked-back object ($0C49 counting down) moves with knocked_move; any other runs its type's move routine (type_move), which returns to the loop at $9D70. Stops early once the next frame has begun."
   },
   {
    "address": 40321,
@@ -16267,7 +16267,7 @@
   {
    "address": 44001,
    "type": "line",
-   "text": "Move routine of type 11, a fighter who takes two hits ($0C45 counts them; the first sends him leaping, $0C39 = $0F); on a boss stage his frames are $18 further on. He falls with move_enemy_y. Leaping ($0C39 counting up) he jumps at the sixteenth frame (upward speed $F5.C8) and moves 3 pixels a frame in the air unless a wall stops him, until the count reaches $40 on the ground. Otherwise he walks toward the player, 2 pixels a frame (1 when more than 100 halved pixels away, with frames from $3B/$3D instead of $35/$37), turning and leaping at a wall. Within 4 halved pixels of the player he leaps, but the frame he means to show ($39 or $3A) is written into $0C35, his direction, instead of $0C11. The second hit shows frame $3F or $40 for 8 frames, then he goes and scores 1."
+   "text": "Move routine of type 11, a fighter who takes two hits ($0C45 counts them; the first sends him leaping, $0C39 = $0F); on a boss stage his frames are $18 further on. He falls with move_enemy_y. Leaping ($0C39 counting up) he jumps when the count reaches $10 (upward speed $F5.C8): at once after a hit or a wall, which set $0F, and 15 frames after a close-range leap, which sets 1. In the air he moves 3 pixels a frame unless a wall stops him, until the count reaches $40 on the ground. Otherwise he walks toward the player, 2 pixels a frame (1 when more than 100 halved pixels away, with frames from $3B/$3D instead of $35/$37), turning and leaping at a wall. Within 4 halved pixels of the player he leaps, but the frame he means to show ($39 or $3A) is written into $0C35, his direction, instead of $0C11. The second hit shows frame $3F or $40 for 7 frames, then he goes and scores 1."
   },
   {
    "address": 44440,
@@ -16317,7 +16317,7 @@
   {
    "address": 44592,
    "type": "line",
-   "text": "Draws the bonus stage's rooftop: the mission's 10 by 6 block map at $CD00 (build_map_rows, draw_whole_screen) with its colours, the screen's last four rows filled with character $FF on black, no sprites, the play screen at $4800 ($D018 $20), and pause_off set."
+   "text": "Draws the bonus stage's rooftop: the mission's 10 by 6 block map at $CD00 (build_map_rows, draw_whole_screen) with its colours; makes character $FF solid ($47F8-$47FF) and fills screen rows 20 to 23 of both screens with it on black; sets panel_sprites_off so the NMI leaves the player's sprite pointers alone; shows the play screen at $4800 ($D018 $20) and sets pause_off."
   },
   {
    "address": 44740,
@@ -16337,7 +16337,7 @@
   {
    "address": 44767,
    "type": "line",
-   "text": "Set to 1 when there is a second player to play the bonus; not read."
+   "text": "Set to players_plus_one less 1 (1 or 2) when the bonus starts, then to the two players' lives ORed together (bonus_turn_p1, bonus_turn_p2); nothing reads it."
   },
   {
    "address": 44768,
@@ -16632,7 +16632,7 @@
   {
    "address": 46720,
    "type": "line",
-   "text": "One step of the bonus stage's wipe: on each row a column moves in from each edge; closing fills it with character $FF in red, opening copies the cell back from the panel screen in orange. When it has crossed the screen: opening starts the next player's turn (state 8), closing goes to state 6 and shows message 10."
+   "text": "One step of the bonus stage's wipe: on each row two columns are drawn, mirrored about the centre, and as the step moves on they spread outward from columns 19 and 20 to the edges, in a V across the rows; closing fills them with character $FF in red, opening copies the cells back from the other play screen ($4C00) in orange. When it has crossed the screen: opening starts the next player's turn (state 8), closing goes to state 6 and shows message 10."
   },
   {
    "address": 46864,
