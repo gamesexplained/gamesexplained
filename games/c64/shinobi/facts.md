@@ -67,6 +67,12 @@ snapshots (`orientation.md`).
 
 - Five lives as five set bits (`$0818` = `$1F`), shifted right on each
   death (play_round `$1AB6`).
+- A stage won with no star hitting an enemy pays SPECIAL BONUS, 20,000
+  points (skip_bonus `$1903` stays 0; stage_won).
+- Two players: only one mission file is in memory, so a player who
+  finishes a mission first sees PLAYER 1 WAIT FOR NEW MISSION and the turn
+  passes until the other has finished it (next_turn `$1A25`; not seen
+  live).
 - A round lasts 3:00 (tick_timer `$261A`); at 0 it is time over.
 - Ninja magic, once a round (cast_magic `$2A35`): every enemy on screen
   is marked hit, and the stage's own magic routine runs (`$FCFC`).
@@ -82,7 +88,8 @@ snapshots (`orientation.md`).
 
 - Between missions 1-2, 2-3, 3-4 and 4-5 (bonus_stage `$AEEB`), 20, 30,
   40 and 50 ninjas (bonus_counts `$AEE2`). A ninja that reaches the
-  player ends the turn (ninja_strike `$B3B3`).
+  player ends the turn (ninja_strike `$B3B3`); stopping them all shows
+  PERFECT and adds a life (bonus_play `$B0BF`).
 
 ## Bosses (mission files)
 
@@ -115,7 +122,7 @@ snapshots (`orientation.md`).
 ## Accuracy
 
 - Sample seed 2212: 17 of 60 comments wrong, 16 of them in a detail
-  (28 %, 95 % interval 18 % to 41 %); all 17 corrected, and the related
+  (28 %, 95 % interval 18 % to 41 %); all 17 fixed, and the related
   comments the checker pointed to. A full audit is recommended.
 
 ## Bugs and leftovers
@@ -126,8 +133,9 @@ snapshots (`orientation.md`).
   `$0C35` instead of the frame `$0C11`.
 - knocked_move `$9D85` subtracts 0 when pushing left, so a knock to the
   left does not move the enemy.
-- Captions for a practice mode (LEFT, KNEEL, RIGHT, FIRE, JUMP, BIG JUMP,
-  MAGIC) and messages PRACTICE OR DEMO, KEEP MISSION 1 Y OR N, PERFECT
-  and FEEL THE SUSS are never shown; bonus state 3 is never set.
+- Captions TIME OVER, GAME OVER and, for a practice mode, LEFT, KNEEL,
+  RIGHT, FIRE, JUMP, BIG JUMP,
+  MAGIC, and the messages KEEP MISSION 1 Y OR N, LOADING MISSION 1 and
+  FEEL THE SUSS are never shown; bonus state 3 is never set.
 - unused_split_test `$92F6` and unused_screen_test `$93F3` are never
   called.

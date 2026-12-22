@@ -1,0 +1,153 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shinobi — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.sh-two{grid-template-columns:1fr}}
+.sh-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sh-table{border-collapse:collapse;font-size:14px;width:100%}
+.sh-table td,.sh-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.sh-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.sh-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.sh-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.sh-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.sh-sheet canvas{image-rendering:pixelated;display:block}
+.sh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.sh-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.sh-scroll{overflow-x:auto;background:#000;border-radius:6px}
+.sh-scroll img{display:block;image-rendering:pixelated;max-width:none}
+.sh-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:0 0 12px}
+.sh-shots figure{margin:0}
+.sh-shots img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.sh-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+.sh-sheet canvas{width:auto;height:auto}
+.sh-key{display:inline-block;min-width:1.6em;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font:500 13px/1.6 var(--fm);text-align:center;background:var(--surface-2)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1989 · Virgin Games</p>
+  <h1>Shinobi: how it plays</h1>
+  <p class="sub">Five missions, nineteen stages, and a three-minute clock on every one of them. This page follows a mission from its first street to its boss and the bonus stage after it.</p>
+</header>
+<main class="wrap">
+
+<section id="missions">
+  <p class="fig">01 · Missions</p>
+  <h2 class="t">Five missions, loaded one at a time</h2>
+  <p>The program on the disk holds everything the missions share: the hero, the enemies, the scrolling, and the panel. Each mission is a file of its own, <code>MISSION1</code> to <code>MISSION5</code>, which <a href="source-engine.html#3E97" title="$3E97"><code>load_mission</code></a> reads over the last one when you reach it. A mission file brings its stages' maps and graphics, the shapes of its own enemies, and the code of its boss. Mission 1 has two stages before its boss, and missions 2 to 5 have three.</p>
+  <table class="sh-table">
+    <tr><th>Mission</th><th>Stages</th><th>Hostages, stage by stage</th><th>Boss</th></tr>
+    <tr><td>1</td><td>2 + boss</td><td>4, 3</td><td><a href="#boss-1">a giant who throws fireballs</a></td></tr>
+    <tr><td>2</td><td>3 + boss</td><td>5, 5, 3</td><td><a href="#boss-2">a helicopter</a></td></tr>
+    <tr><td>3</td><td>3 + boss</td><td>5, 6, 3</td><td><a href="#boss-3">a wall of statues</a></td></tr>
+    <tr><td>4</td><td>3 + boss</td><td>4, 3, 4</td><td><a href="#boss-4">a leaping ninja</a></td></tr>
+    <tr><td>5</td><td>3 + boss</td><td>4, 4, 7</td><td><a href="#boss-5">a ninja with a trail of shadows</a></td></tr>
+  </table>
+  <p>The <a href="levels.html">Maps</a> tab draws every stage whole, with each hostage and exit marked.</p>
+</section>
+
+<section id="hostages">
+  <p class="fig">02 · Hostages</p>
+  <h2 class="t">Nobody leaves until everyone is saved</h2>
+  <p>The panel's SAVE row shows one small figure for each hostage still on the stage (<a href="source-engine.html#AA15" title="$AA15"><code>draw_hostages</code></a>). Most hostages stand beside a guard who paces near them and swings at you when you come close; some guards throw a blade that flies a short way and vanishes. Kill the guard, walk up to the hostage, and he is rescued with a short <a href="music.html#effects">jingle</a> (<a href="source-engine.html#A16A" title="$A16A"><code>hostage_check</code></a>). A hostage whose guard is dead waits on his own until you reach him (<a href="source-engine.html#A89B" title="$A89B"><code>move_lone_hostage</code></a>), and a few start the stage that way. The stage's exit does nothing until the count reaches zero (<a href="source-engine.html#13E3" title="$13E3"><code>main_loop</code></a> checks <a href="source-engine.html#AA14" title="$AA14"><code>hostages_left</code></a> before it lets you out), so a hostage you missed sends you back along the street.</p>
+  <p>One hostage on every stage carries a gift: the gun. With it your stars fly faster, five pixels a frame instead of four, and can hurt the enemies that a plain star only clangs off (<a href="source-engine.html#0AD3" title="$0AD3"><code>gun_power</code></a>, <a href="source-engine.html#B862" title="$B862"><code>hit_enemies</code></a>). The <a href="levels.html">maps</a> mark that hostage with a G.</p>
+</section>
+
+<section id="floors">
+  <p class="fig">03 · Two floors</p>
+  <h2 class="t">A low floor, a high floor, and the big jump</h2>
+  <p>Every street has two levels: the pavement and a balcony, a ledge or a walkway above it. Up on the stick makes an ordinary jump (<a href="source-engine.html#3AF3" title="$3AF3"><code>jump_on_up</code></a>). The big jump takes you from one floor to the other: going up, the game looks up your column of the map for the nearest floor above and lifts you to it at four pixels a frame (<a href="source-engine.html#8DFC" title="$8DFC"><code>big_jump</code></a>, <a href="source-engine.html#3997" title="$3997"><code>find_upper_floor</code></a>). Enemies on the other floor cannot touch you, and you cannot hit them: every test of a hit or a touch first asks whether both are on the same floor (<a href="source-engine.html#B862" title="$B862"><code>hit_enemies</code></a>, <a href="source-engine.html#BAF0" title="$BAF0"><code>enemy_contact</code></a>).</p>
+</section>
+
+<section id="attacks">
+  <p class="fig">04 · Fighting</p>
+  <h2 class="t">Stars, a sword, and a deadly touch</h2>
+  <p>Fire throws a star, two at most in the air at once (<a href="source-engine.html#2413" title="$2413"><code>throw_shot</code></a>). The same press also makes a sword stroke a little in front of you, so an enemy close enough is cut down whether or not the star would reach him. Touching an enemy is dangerous in two ways (<a href="source-engine.html#BAF0" title="$BAF0"><code>enemy_contact</code></a>): brush his feet and you die; meet him higher up and you are only knocked back, bouncing a few times before you can move again.</p>
+  <p id="enemies">The enemies come in eight kinds, each with its own routine (<a href="source-engine.html#9CD3" title="$9CD3"><code>type_move_lo</code></a>); the <a href="graphics.html#objects">Graphics</a> tab draws them:</p>
+  <table class="sh-table">
+    <tr><th>Enemy</th><th>What it does</th><th>Routine</th></tr>
+    <tr><td>Guard with a hostage</td><td>Paces near the hostage and strikes when you come close; some throw a blade.</td><td><a href="source-engine.html#9DE4" title="$9DE4"><code>move_hostage_group</code></a></td></tr>
+    <tr><td>Walker</td><td>Walks, turns to face you every 80 frames, and strikes when you are close.</td><td><a href="source-engine.html#A380" title="$A380"><code>move_walker</code></a></td></tr>
+    <tr><td>Ninja</td><td>Like the walker, but sent in from the edge of the screen every three seconds to keep you busy (<a href="source-engine.html#9513" title="$9513"><code>drop_in_enemy</code></a>). Mission 1 sends walkers instead, and none come on a boss stage or on mission 2's third stage.</td><td><a href="source-engine.html#A763" title="$A763"><code>move_ninja</code></a></td></tr>
+    <tr><td>Gunman</td><td>Walks, turns to face you on your floor, and fires; rests after every fourth shot.</td><td><a href="source-engine.html#A581" title="$A581"><code>move_gunman</code></a></td></tr>
+    <tr><td>Leaping ninja</td><td>Crouches, then leaps straight at you, again and again. Without the gun, the first hit only knocks him into another leap.</td><td><a href="source-engine.html#A235" title="$A235"><code>move_leaper</code></a></td></tr>
+    <tr><td>Star thrower</td><td>Stands still and throws a star every 50 frames.</td><td><a href="source-engine.html#A935" title="$A935"><code>move_thrower</code></a></td></tr>
+    <tr id="fighter"><td>Fighter</td><td>Walks at you and leaps; takes two hits.</td><td><a href="source-engine.html#ABE1" title="$ABE1"><code>move_fighter</code></a></td></tr>
+    <tr id="hopper"><td>Hopper</td><td>Waits, then hops toward you when you come near. Only in mission 2's flooded third stage.</td><td><a href="source-engine.html#AAED" title="$AAED"><code>move_hopper</code></a></td></tr>
+  </table>
+  <p>The <a href="graphics.html#objects">Graphics</a> tab shows every frame of each of them.</p>
+</section>
+
+<section id="magic">
+  <p class="fig">05 · Ninja magic</p>
+  <h2 class="t">Once a round, everything dies</h2>
+  <p>SPACE calls down ninja magic, once in each round (<a href="source-engine.html#2A35" title="$2A35"><code>cast_magic</code></a>, <a href="source-engine.html#265F" title="$265F"><code>magic_ready</code></a>). The hero strikes a pose, six white flashes fly out from him, twelve more bounce round the screen while the background flickers, and then every enemy on the screen is marked as hit. On a boss stage the mission's own magic routine runs as well: the bosses of missions 1, 2, and 4 lose two points of power, the <a href="gameplay.html#boss-3">statues of mission 3</a> take a hit at random for eighty frames, and mission 5's boss, struck like any enemy, loses one. Magic you never used is worth 5,000 points when the stage is cleared (<a href="source-engine.html#1C1D" title="$1C1D"><code>stage_won</code></a>).</p>
+</section>
+
+<section id="time">
+  <p class="fig">06 · Time and lives</p>
+  <h2 class="t">Three minutes and five lives</h2>
+  <p>Each round starts the clock at 3:00 (<a href="source-engine.html#1AB6" title="$1AB6"><code>play_round</code></a>), and it loses a second every fifty frames (<a href="source-engine.html#261A" title="$261A"><code>tick_timer</code></a>). Under thirty seconds the digits flash; at zero it is TIME OVER and a life is lost. You start with five lives, kept as five set bits (<a href="source-engine.html#0818" title="$0818"><code>lives_p1</code></a>), and the panel shows the spare ones. A lost life restarts the stage from its beginning, but the hostages you rescued stay rescued: the game records which spawn marks are still on the map (<a href="source-engine.html#8F2A" title="$8F2A"><code>save_spawns</code></a>) and puts back only those.</p>
+  <p>Clearing a stage pays twice (<a href="source-engine.html#1C1D" title="$1C1D"><code>stage_won</code></a>). A stage won with the sword alone, without a single star hitting an enemy, earns a SPECIAL BONUS of 20,000 points (<a href="source-engine.html#1903" title="$1903"><code>skip_bonus</code></a>). Then the time left is counted off at 100 points a second, faster while fire is held (<a href="source-engine.html#8A23" title="$8A23"><code>time_bonus</code></a>). Two players take turns, each on their own stage. Only one mission file is in memory at a time, so a player who finishes a mission first is held back: the game shows PLAYER 1 WAIT FOR NEW MISSION and passes the turn on until the other has finished it too (<a href="source-engine.html#1A25" title="$1A25"><code>next_turn</code></a>).</p>
+</section>
+
+<section id="bosses">
+  <p class="fig">07 · Bosses</p>
+  <h2 class="t">A different fight at the end of every mission</h2>
+  <p>A mission's last stage is a single screen, and its code comes with the mission file. The panel swaps the SAVE row for BOSS POW and a bar that shrinks as the boss is hit (<a href="source-engine.html#AA15" title="$AA15"><code>draw_hostages</code></a>); most bosses take five hits. Each boss is a fight of its own:</p>
+  <div class="sh-shots">
+    <figure id="boss-1"><img src="reference/boss-1.png" width="384" height="272" alt="Mission 1's boss: a huge grey figure drawn in characters on a yellow brick wall, the ninja below him, red fireballs in the air"><figcaption><b>Mission 1.</b> A giant drawn in characters throws a fireball every 100 frames, and the fireballs curve and bounce (<a href="source-mission-1.html#EF60" title="$EF60"><code>move_fireball</code></a>). Only stars that reach his chest count (<a href="source-mission-1.html#F20E" title="$F20E"><code>stars_hit_boss</code></a>).</figcaption></figure>
+    <figure id="boss-2"><img src="reference/boss-2.png" width="384" height="272" alt="Mission 2's boss: the nose of a blue and grey helicopter at the top of a blue sky, the ninja on a grey deck, a man in yellow dropping from it"><figcaption><b>Mission 2.</b> A helicopter, drawn in characters and moved by scrolling the whole screen, drops fighters and lowers a man to the deck. Only the cells of its nose hurt it (<a href="source-mission-2.html#FB56" title="$FB56"><code>stars_hit_heli</code></a>).</figcaption></figure>
+    <figure id="boss-3"><img src="reference/boss-3.png" width="384" height="272" alt="Mission 3's boss: rows of yellow statues filling the right of a grey room, a shimmering yellow column at the left, the ninja between them"><figcaption><b>Mission 3.</b> A wall of twenty statues closes in from the right (<a href="source-mission-3.html#F850" title="$F850"><code>advance_wall</code></a>); each takes eight hits, and the ones above drop into the gaps. Behind them waits a figure that throws.</figcaption></figure>
+    <figure id="boss-4"><img src="reference/boss-4.png" width="384" height="272" alt="Mission 4's boss: a ninja in red facing the grey hero in a brown hall with pillars"><figcaption><b>Mission 4.</b> A ninja in red walks at you and leaps when you jump near him. Only a star at his head, forty lines or more above his feet, does any harm (<a href="source-mission-4.html#F8D4" title="$F8D4"><code>stars_hit_boss4</code></a>).</figcaption></figure>
+    <figure id="boss-5"><img src="reference/boss-5.png" width="384" height="272" alt="Mission 5's boss: several blue ninja figures across an orange courtyard with green bushes, the boss and his afterimages"><figcaption><b>Mission 5.</b> A ninja who leaves a trail of shadows when he leaps and splits into two when he flashes about (<a href="source-mission-5.html#FBB1" title="$FBB1"><code>boss5_trail</code></a>, <a href="source-mission-5.html#FC1B" title="$FC1B"><code>boss5_flash</code></a>). Beat him and the <a href="discoveries.html#ending">ending</a> plays.</figcaption></figure>
+  </div>
+</section>
+
+<section id="bonus">
+  <p class="fig">08 · Bonus stage</p>
+  <h2 class="t">Ninjas leaping across the rooftops</h2>
+  <p>After missions 1 to 4 comes the bonus stage, the one <i>Zzap!64</i> thought most like the arcade.<sup class="fn"><a href="about.html#src-1" title="Zzap!64 54, review">1</a></sup> You see the hero's arm at the foot of the screen, and ninjas run along the far rooftop, rise, and leap toward you (<a href="source-engine.html#AEEB" title="$AEEB"><code>bonus_stage</code></a>). Move left and right and throw stars up the screen; a star that comes within reach of a ninja kills him (<a href="source-engine.html#B5F4" title="$B5F4"><code>check_star_hits</code></a>). If one ninja gets through, a giant ninja drops past the view and the turn is over. The number sent grows with each mission: 20, 30, 40, and 50 (<a href="source-engine.html#AEE2" title="$AEE2"><code>bonus_counts</code></a>). Stop every one of them and the game shows PERFECT and adds a life (<a href="source-engine.html#B0BF" title="$B0BF"><code>bonus_play</code></a>).</p>
+  <figure class="overview-shot"><img src="reference/bonus-stage.png" width="384" height="272" alt="The bonus stage: an orange rooftop seen from below, blue ninjas leaping across it, a white star in flight and the hero's hand at the bottom"><figcaption>The bonus stage, as the title screen plays it by itself (<a href="source-engine.html#9274" title="$9274"><code>bonus_autoplay</code></a>).</figcaption></figure>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

@@ -39,11 +39,15 @@ Sources:
 - A recorded demo plays from the title (demo_inputs `$3C6E`); a mode that
   records a new demo is in the code but never set (demo_mode `$9011` = 2).
 - The title plays the bonus stage by itself (bonus_autoplay `$9274`).
-- Eleven panel captions, of which only GO TO NEXT STAGE, TIME OVER and
-  GAME OVER are shown; the rest name controls for a practice mode that
-  is not in the game (caption_text `$BA12`).
-- Unused messages: KEEP MISSION 1 Y OR N, PRACTICE OR DEMO, PERFECT,
-  FEEL THE SUSS (message_text `$9722`).
+- Eleven panel captions, of which only GO TO NEXT STAGE and PAUSE are
+  shown; the rest (TIME OVER and GAME OVER among them, which come as
+  messages instead) name controls for a practice mode that is not in
+  the game (caption_text `$BA12`).
+- Unused messages: KEEP MISSION 1 Y OR N, LOADING MISSION 1 and FEEL
+  THE SUSS (message_text `$9722`); PRACTICE OR DEMO is asked for when the
+  bonus stage's closing wipe ends (`$B70C`).
+- Destroying every ninja of a bonus stage shows PERFECT and adds a life
+  (bonus_play `$B0BF`).
 - Mission 5's second stage has six flickering lights drawn in colour RAM
   (mission_5_lights `$B792`); mission 2's third stage draws moving water
   (mission_2_water `$8FAF`).

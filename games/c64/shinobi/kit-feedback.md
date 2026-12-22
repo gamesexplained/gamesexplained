@@ -7,35 +7,30 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `kit/skills/core/15-parts`: "a folder, snapshot and route for each part": the engine and each mission file got a part of its own, each snapshot taken in play of that mission, so the mission listings hold real mission bytes.
+- `kit/skills/core/75-review`: "Fix each weakness that holds, check any claim a repair adds against the code or a live run": the pause claim and the PRACTICE OR DEMO claim were re-read in the code before the pages changed.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+A mission part's listing holds only the mission file's bytes, so a page
+widget that loads one listing and reads engine tables from it gets zeros
+and draws empty boxes without an error. It was caught by looking at the
+Graphics tab's screenshot; the widget now lays the mission listing over the
+engine's. A skill line in `70-minisite` would say that a part's listing is
+not the whole machine.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A sprite viewer helper that loads several part listings and lays them over
+one another would have saved the hand-written overlay in the Graphics tab.
+
+Run on Linux x86_64 (Claude cloud container), VICE (vice-mcp build),
+regenerator2000 0.9.20, Python 3.13, Node with the kit's Playwright.
