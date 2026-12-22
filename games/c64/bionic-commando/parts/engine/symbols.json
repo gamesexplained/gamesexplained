@@ -16150,12 +16150,12 @@
   {
    "address": 5529,
    "type": "line",
-   "text": "Each stage's first shared multicolour, copied to $0AAA by start_stage_setup."
+   "text": "Each stage's first shared multicolour ($D022 in the play area), copied to $0AAA by set_stage_pointers."
   },
   {
    "address": 5534,
    "type": "line",
-   "text": "Each stage's second shared multicolour, copied to $0AAB by start_stage_setup."
+   "text": "Each stage's second shared multicolour ($D023 in the play area), copied to $0AAB by set_stage_pointers."
   },
   {
    "address": 5539,
@@ -16330,12 +16330,12 @@
   {
    "address": 7130,
    "type": "line",
-   "text": "Walks the player left or right one pixel per frame when he is standing (no arm, no climb), testing the two characters at his feet through the map pointer $27: an $A0 or $F0 character ahead is a slope or a wall, a $10 character is a drop (he falls, through player_fall_start), and bit 5 of a character's attribute is deadly. Picks the walking frame from the frame counter."
+   "text": "Walks the player left or right one pixel per frame when he is standing (no arm, no climb), testing the two characters at his feet through the map pointer $27: a character whose attribute is $A0 knocks him back without harm in stage 1 (player_fall_start at $1C68) and is passed to player_knockback elsewhere; one whose attribute is $10 is deadly (the entry at $1C6B, ending in a lost life); and a character with bit 5 set ahead of him pushes him back without harm ($1C68). Picks the walking frame from the frame counter."
   },
   {
    "address": 7272,
    "type": "line",
-   "text": "Starts the fall that loses a life: knock-back counter $53=7, step counter $54=8 and the stick's direction in $55."
+   "text": "Starts a knock-back from the scenery: knock-back counter $53=7, step counter $54=8 and the stick's direction in $55. With $53 one short of $54, the knock-back ends with $54 at 1 and no life is lost: the commando is only pushed back. The BIT at $1C6A hides LDA #$08 at $1C6B, the entry for a deadly character ($10 attribute, from player_walk), which sets both to 8 so the knock-back ends in a lost life."
   },
   {
    "address": 7348,
@@ -16450,7 +16450,7 @@
   {
    "address": 8282,
    "type": "line",
-   "text": "Points the stage-name text ($0AAA/$0AAB) at the stage's name, copies the stage's nine pointers ($69-$7A) from $0DA7 (offset from $0DA2), and copies the stage's enemy start lists back from their master copies (four lists, up to the first byte with bit 7 set), clearing bit 7 of every entry of the fifth so that each enemy can appear again."
+   "text": "Copies the stage's two shared multicolours from stage_colour_a and stage_colour_b to $0AAA/$0AAB, where nmi_split loads them into $D022/$D023 for the play area each frame; copies the stage's nine pointers ($69-$7A) from stage_list_pointers (ending at the offset in stage_list_index), and copies the stage's enemy start lists back from their master copies (four lists, up to the first byte with bit 7 set), clearing bit 7 of every entry of the fifth so that each enemy can appear again."
   },
   {
    "address": 8361,
@@ -17440,7 +17440,7 @@
   {
    "address": 14585,
    "type": "line",
-   "text": "The handler of enemy type $22, started by stage1_frame when the player stands on characters $0B, $12 or $33: a bullet hit earns 100 points and takes it off; touching the player knocks him back. Its frame flickers every second frame. It flies straight at the player for 40 steps, then aims again, and it is taken off over characters $0B, $12 or $33."
+   "text": "The handler of enemy type $22, a bee, started by stage1_frame when the claw touches a nest (map blocks $0B, $12 or $33): a bullet hit earns 100 points and takes it off; touching the player knocks him back. Its frame flickers every second frame. It flies straight at the player for 40 steps, then aims again, and it is taken off over blocks $0B, $12 or $33."
   },
   {
    "address": 14712,
@@ -17855,7 +17855,7 @@
   {
    "address": 18956,
    "type": "line",
-   "text": "The handler of the pick-ups (types $0A, $0E, $12, $16, $1A and $1E, entering at $4A0C, $4A0F, $4A12, $4A15, $4A1D and $4A21): weapons 0 to 3 set $52, type $1A sets the panel item flag $57B4, and type $1E gives 5,000 points. A pick-up falls until it lands on solid ground; the bionic arm can catch it and pull it in on the claw; touching the player collects it."
+   "text": "The handler of the pick-ups (types $0A, $0E, $12, $16, $1A and $1E, entering at $4A0C, $4A0F, $4A12, $4A15, $4A1D and $4A21): weapons 0 to 3 set $52, type $1A turns on the fast arm ($57B4, also shown on the panel), and type $1E gives 5,000 points. A pick-up falls until it lands on solid ground; the bionic arm can catch it and pull it in on the claw; touching the player collects it."
   },
   {
    "address": 18959,
@@ -17875,7 +17875,7 @@
   {
    "address": 18973,
    "type": "line",
-   "text": "Type $1A: keeps the weapon and sets the panel item flag $57B4 to $FF."
+   "text": "Type $1A, the fast arm: keeps the weapon and sets $57B4 to $FF, so the arm goes out two characters a frame and the panel shows the item."
   },
   {
    "address": 18977,
@@ -18278,9 +18278,14 @@
    "text": "The low byte of the operand of the ORA at $579A in arm_extend_up, $0E as loaded; written by the STA at $1AB0 (player_fire_test)."
   },
   {
+   "address": 22451,
+   "type": "line",
+   "text": "The fast-arm switch: $57B4 is $00 until the type $1A pick-up is collected, then $FF, and the BEQ falls through to a second arm_step_if_out, so the arm goes out twice as fast. Losing a life or starting a stage sets it back to $00."
+  },
+  {
    "address": 22452,
    "type": "line",
-   "text": "The operand of the LDA at $57B3 in arm_extend_up, $00 as loaded; written by the STA at $13D5 (start_main_cycle), the STA at $1D78 (lose_life), the STX at $1FA9 (start_stage_setup), the STA at $4A9F (pickup_common)."
+   "text": "The operand of the LDA at $57B3, the fast-arm flag: $00 as loaded, $FF after the type $1A pick-up (STA at $4A9F, pickup_common); cleared by the STA at $13D5 (start_main_cycle), the STA at $1D78 (lose_life) and the STX at $1FA9 (start_stage_setup). draw_panel_weapon reads it at $560C to show the item."
   },
   {
    "address": 22470,
@@ -18728,6 +18733,11 @@
    "text": "Draws the four BCD bytes at ($02) as eight digits on the panel at $C051+X, blanking leading zeros (all but the last digit)."
   },
   {
+   "address": 24954,
+   "type": "line",
+   "text": "The extra life: the score's byte $619A holds the hundred-thousands and ten-thousands digits in BCD, so a threshold of $02 means 20,000. The threshold rises by two in binary, $04, $06, $08 and then $0A, which no BCD byte can equal, so the game gives extra lives at 20,000, 40,000, 60,000 and 80,000 and never again."
+  },
+  {
    "address": 24958,
    "type": "line",
    "text": "The operand of the CMP at $617D in draw_bcd_number, $02 as loaded; written by the STA at $1403 (new_game), the INC at $6181 (draw_bcd_number), the INC at $6184 (draw_bcd_number), the STA at $6501 (ending)."
@@ -18835,7 +18845,7 @@
   {
    "address": 25237,
    "type": "line",
-   "text": "Stage 1's every-frame routine (from stage_frame_handlers): draws the climbing column ($366F); when the player stands on character $0B, $12 or $33 and fewer than three enemies of type $22 are about, starts one beside him; unless a type $24 enemy is out, each of the four hatches whose enemy has gone reopens one time in 128 (character $1D); and when the map pointer reaches $A543, the exit, ends the stage (stage_exit)."
+   "text": "Stage 1's every-frame routine (from stage_frame_handlers): draws the climbing column ($366F); while the claw is out, not pulling and not hooked, and the map block under it (arm_map_char) is $0B, $12 or $33, a wasps' nest, it pulls the arm back and, with fewer than three enemies of type $22 about, starts one at the claw; unless a type $24 enemy is out, each of the four hatches whose enemy has gone reopens one time in 128 (character $1D); and when the map pointer reaches $A543, the exit, ends the stage (stage_exit)."
   },
   {
    "address": 25409,

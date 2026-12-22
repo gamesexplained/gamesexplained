@@ -24,3 +24,23 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - The ledger needed every zero-page variable named and every automatic
   symbol inside a data block commented or replaced with a label of the
   block's own, since an automatic symbol reaches only 64 bytes.
+
+## 22 December 2026 (Opus 5.5)
+
+- The pages were written story-first (Overview, Gameplay, Controls, Maps,
+  Graphics, Music, Discoveries), and checking their claims against the
+  code found three things the listing had missed: the parachute pick-up
+  `$1A` is the fast arm (its flag `$57B4` is the operand of an `LDA` that
+  switches on a second `arm_step_if_out`); extra lives stop after 80,000
+  because the threshold at `$617E` rises in binary past what a BCD byte
+  can hold; and the engine's tune 6 points at stage 1's music rather than
+  holding a copy.
+- The reader review (claude-opus-5-5, one agent that wrote none of the
+  pages) made 22 findings, all settled in
+  `work/reports/reader-review-settled.md`. The one that changed the
+  explanation: `player_fall_start` has a second entry hidden in a `BIT`
+  operand, so a wall knocks the commando back seven steps and costs no
+  life, while enemies and deadly ground cost one. The comments on
+  `stage1_frame` and `enemy_swarmer` said the player stands on the nest;
+  the code tests the claw. Stage 3's file holds a left-over copy of the
+  left 45 blocks of its map's rows 21 to 39.

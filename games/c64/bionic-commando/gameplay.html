@@ -1,0 +1,163 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bionic Commando — gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.bc-two{grid-template-columns:1fr}}
+.bc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.bc-table{border-collapse:collapse;font-size:14px;width:100%}
+.bc-table td,.bc-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.bc-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.bc-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.bc-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.bc-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.bc-sheet canvas{image-rendering:pixelated;display:block}
+.bc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bc-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.hscroll{overflow-x:auto;max-width:100%}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Go!</p>
+  <h1>Gameplay</h1>
+  <p class="sub">How the arm, the guns, the pick-ups, the clock and the score work, as the code has them.</p>
+</header>
+<main class="wrap">
+
+<section id="screen">
+  <p class="fig">01 · The screen</p>
+  <h2 class="t">The panel and the play area</h2>
+  <p>The top five rows of the screen are the panel. It shows PLAYER 1 and the score, the HIGH SCORE, which starts at 10,000, the TIME left on the stage clock, the weapon held, and a head for every life left. <a href="source-engine.html#6104" title="$6104"><code>update_score_display</code></a> redraws the score, the high score and the clock in one go, and <a href="source-engine.html#14B7" title="$14B7"><code>draw_lives</code></a> redraws the heads. Below the panel the play area scrolls in all eight directions over the stage's <a href="levels.html#how">map</a>.</p>
+  <figure class="overview-shot"><img src="reference/level1-get-ready.png" width="384" height="272" alt="Stage 1 at the start: GET READY over the forest, the commando at the top of the trees, three heads on the panel and TIME 200"><figcaption>The start of stage 1, with the clock at 200 and three lives.</figcaption></figure>
+</section>
+
+<section id="arm">
+  <p class="fig">02 · The bionic arm</p>
+  <h2 class="t">A grappling arm instead of a jump</h2>
+  <p>Fire with the stick pushed up, up-left or up-right throws the arm that way, and fire while crouching with left or right throws it sideways (the <a href="controls.html">controls</a>). <a href="source-engine.html#1A3E" title="$1A3E"><code>player_fire_test</code></a> starts the throw, and <a href="source-engine.html#5898" title="$5898"><code>arm_step</code></a> moves the claw one character further each frame, up to 14. Each new character the claw reaches is looked up in the stage's table of character attributes: a character with bit 5 set is a wall and stops the arm, and one with bit 6 set is something the claw can hold. Anything else lets the arm carry on until it reaches its full length and comes back.</p>
+  <p>The arm is not a sprite. <a href="source-engine.html#5771" title="$5771"><code>draw_arm_chars</code></a> builds it from background characters, copying the scenery under each place into characters <code>$F2</code> to <code>$FF</code> and drawing the arm into the copies. The claw at its tip is a sprite.</p>
+  <p id="swing">Once the claw holds, the commando hangs from the arm, and the stick decides what happens next: up pulls him up to the ledge, and left or right swings him from it. <a href="source-engine.html#1DB7" title="$1DB7"><code>start_swing</code></a> works out a pendulum from the arm's length, and <a href="source-engine.html#59C6" title="$59C6"><code>arm_hooked</code></a> steps him through its seven angles. Pushing down lets go, and <a href="source-engine.html#5CD2" title="$5CD2"><code>swing_flight</code></a> carries him on, rising two pixels a frame for a while and then falling, still moving the way he swung. <i>Zzap!64</i> singled out this inertia: let go at the right moment and he lands on the far side of a gap.<sup class="fn"><a href="about.html#src-1" title="Zzap!64 39, review">1</a></sup></p>
+  <p>The arm is a weapon too. A claw that touches an enemy earns 10 points and knocks it back (<a href="source-engine.html#4CF3" title="$4CF3"><code>arm_and_body_contacts</code></a>), and a commando in the middle of a swing knocks away anything he hits. In the forest the claw can also disturb a wasps' nest: <a href="source-engine.html#6295" title="$6295"><code>stage1_frame</code></a> watches for the claw on one of the nest's blocks and lets out up to three bees (<a href="source-engine.html#38F9" title="$38F9"><code>enemy_swarmer</code></a>) that home in on him.</p>
+</section>
+
+<section id="weapons">
+  <p class="fig">03 · Weapons</p>
+  <h2 class="t">Four guns</h2>
+  <p>Fire on its own shoots the way the commando faces, low when he crouches. <a href="source-engine.html#1AFD" title="$1AFD"><code>player_shoot</code></a> sends each shot four pixels a frame and gives it the look, the range and the number in the air that <a href="source-engine.html#0984" title="$0984"><code>weapon_tables</code></a> holds for the weapon he carries. A life always starts with the first weapon.</p>
+  <div class="plate"><div class="tablewrap"><table class="bc-table">
+    <tr><th>Weapon</th><th>Shot</th><th>Lasts</th><th>At once</th><th>What it does</th></tr>
+    <tr><td>0, the rifle he starts with</td><td>white</td><td>14 frames, about 56 pixels</td><td>2</td><td>takes one hit point from what it hits and ends</td></tr>
+    <tr><td>1</td><td>purple</td><td>14 frames</td><td>3</td><td>the same, with a third shot in the air</td></tr>
+    <tr><td>2</td><td>yellow, a wider frame</td><td>100 frames, the width of the screen</td><td>1</td><td>goes on through what it hits</td></tr>
+    <tr><td>3</td><td>red</td><td>14 frames</td><td>1</td><td>destroys anything in one shot, except the hopping robots and two kinds of gunner, which lose one hit point as usual</td></tr>
+  </table></div>
+  <p class="cap">From <a href="source-engine.html#0984" title="$0984"><code>weapon_tables</code></a> and the bullet code in <a href="source-engine.html#4BBB" title="$4BBB"><code>player_bullet_hit</code></a>. The game gives the weapons no names; the colours are the shots' own, and the <a href="graphics.html#shared">Graphics</a> tab draws each shot. Weapon 3 works by setting a hit enemy's hit points to 1 just before the hit takes one away.</p></div>
+  <p>Shots also break parts of the scenery. Every stage has a list of breakable spots that <a href="source-engine.html#4BBB" title="$4BBB"><code>player_bullet_hit</code></a> checks: six in the forest that take five hits, six doors in the fortress, three in the pipes stage, ten barriers in the control tower that open with one hit, and one in the missile base, the missile itself, which takes six (<a href="source-engine.html#09B4" title="$09B4"><code>stage_spot_settings</code></a>). Each spot broken is worth 50 points.</p>
+</section>
+
+<section id="pickups">
+  <p class="fig">04 · Pick-ups</p>
+  <h2 class="t">What comes down on a parachute</h2>
+  <p>Crates drift down on parachutes, a pixel a frame. Shoot one, or catch it with the claw, and it earns 100 points and turns into the pick-up it held (<a href="source-engine.html#49D1" title="$49D1"><code>enemy_crate</code></a>). A pick-up falls until it lands. Walking into it collects it, and the claw can catch it and pull it in (<a href="source-engine.html#4A0C" title="$4A0C"><code>pickup_weapon_0</code></a>).</p>
+  <div class="plate"><div class="tablewrap"><table class="bc-table">
+    <tr><th>Pick-up</th><th>Effect</th></tr>
+    <tr><td>Weapons 0 to 3</td><td>the weapon changes, shown on the panel</td></tr>
+    <tr><td>The fast arm</td><td>the arm goes out twice as fast until the commando loses a life or the stage ends, and the panel shows an icon</td></tr>
+    <tr><td>Bonus</td><td>5,000 points</td></tr>
+  </table></div>
+  <p class="cap">Six crate types, <code>$0C</code> to <code>$20</code>, hold the six pick-ups, <code>$0A</code> to <code>$1E</code>. The fast arm is <a href="source-engine.html#57B3" title="$57B3">a switch in the arm's code</a>: with the pick-up held, <a href="source-engine.html#58A7" title="$58A7"><code>arm_step_if_out</code></a> runs a second time every frame.</p></div>
+</section>
+
+<section id="enemies">
+  <p class="fig">05 · Enemies</p>
+  <h2 class="t">Enemies come back when you return</h2>
+  <p>Every enemy has a handler, chosen through <a href="source-engine.html#2CC2" title="$2CC2"><code>enemy_handlers</code></a> by its type, and a row in <a href="source-engine.html#0CD0" title="$0CD0"><code>enemy_type_tables</code></a> for its colour, its first frame, its hit points and the way it starts. The stage's map has a list of where enemies start, and <a href="source-engine.html#461A" title="$461A"><code>spawn_from_lists</code></a> brings each one in as the view scrolls near it, and remembers where it was when it scrolls away, so a soldier left behind is still there on the way back. On top of that <a href="source-engine.html#2D4E" title="$2D4E"><code>random_spawn</code></a> adds a stage's own kind now and then, while fewer than three of them are about.</p>
+  <p>Soldiers patrol every stage and are worth 100 points a shot (<a href="source-engine.html#2EBF" title="$2EBF"><code>enemy_soldier</code></a>). The forest adds birds (<a href="source-engine.html#3794" title="$3794"><code>enemy_flier</code></a>), the bees from the nests, and soldiers who climb out of four hatches in the ground (<a href="source-engine.html#39A1" title="$39A1"><code>enemy_dropper</code></a>). The fortress has walkers that fall from ledges and turn when they line up with him, and they score nothing when shot (<a href="source-engine.html#3B21" title="$3B21"><code>enemy_walker</code></a>). The pipes stage has crawlers on the ledges, some of which work hatches that drop blocks (<a href="source-stage-3.html#A5EE" title="$A5EE"><code>enemy_hatch</code></a>). The control tower and the missile base have four-sprite walkers that hop or fire upward when he is right above or below them (<a href="source-engine.html#42FF" title="$42FF"><code>enemy_walker4</code></a>), guns that fire straight up (<a href="source-engine.html#4511" title="$4511"><code>enemy_gun_44</code></a>), and a lift (<a href="source-engine.html#4222" title="$4222"><code>enemy_lift</code></a>). The biggest enemies are built from four sprites, one of which launches hopping robots and is worth 500 points (<a href="source-engine.html#3C16" title="$3C16"><code>enemy_four_part</code></a>).</p>
+  <p>The <a href="graphics.html">Graphics</a> tab draws every enemy's frames, and the <a href="graphics.html#multiplexer">multiplexer</a> section shows how the game puts up to 24 sprites on screen with the VIC chip's eight.</p>
+</section>
+
+<section id="lives">
+  <p class="fig">06 · Lives</p>
+  <h2 class="t">A touch from an enemy costs a life</h2>
+  <p>A game starts with three lives (<a href="source-engine.html#13F5" title="$13F5"><code>new_game</code></a>). An enemy, an enemy's bullet or a deadly piece of ground knocks the commando back eight steps, and at the end of the eighth he has lost a life (<a href="source-engine.html#377B" title="$377B"><code>knock_player</code></a>, <a href="source-engine.html#1CB4" title="$1CB4"><code>player_knockback</code></a>). Falling off the bottom of the screen loses one too. Walking into a wall knocks him back as well, but only seven steps, one short of the count that takes the life, so a wall <a href="discoveries.html#walls">only pushes him away</a>. <a href="source-engine.html#1D5E" title="$1D5E"><code>lose_life</code></a> takes the life, and the stage starts again, with the clock back at 200, the rifle, the normal arm, and the enemies back where they started. Every stage restarts where it began, except the pipes stage, which restarts at the bottom of its map instead of the middle, where the commando first arrives (<a href="source-stage-3.html#A505" title="$A505"><code>start_rows</code></a>). With no lives left the game shows GAME OVER and plays its own tune (<a href="source-engine.html#2AC6" title="$2AC6"><code>show_game_over</code></a>).</p>
+  <p id="extra">Extra lives come at 20,000, 40,000, 60,000 and 80,000 points, and then no more: the <a href="discoveries.html#extra-lives">Discoveries</a> tab explains why.</p>
+</section>
+
+<section id="time">
+  <p class="fig">07 · The clock</p>
+  <h2 class="t">Two hundred seconds a stage</h2>
+  <p>Each stage, and each life within it, gets 200 seconds. <a href="source-engine.html#56A9" title="$56A9"><code>tick_clock</code></a> takes one off every 50 frames, which is a second on a PAL machine. At zero <a href="source-engine.html#2107" title="$2107"><code>time_up</code></a> takes a life, shows TIME OVER, and starts the stage again.</p>
+</section>
+
+<section id="score">
+  <p class="fig">08 · Score</p>
+  <h2 class="t">Points</h2>
+  <div class="plate"><div class="tablewrap"><table class="bc-table">
+    <tr><th>For</th><th>Points</th></tr>
+    <tr><td>An enemy hit by the claw</td><td>10</td></tr>
+    <tr><td>A breakable spot broken</td><td>50</td></tr>
+    <tr><td>Most enemies shot, and a crate opened</td><td>100</td></tr>
+    <tr><td>The four-part enemy destroyed</td><td>500</td></tr>
+    <tr><td>The bonus pick-up</td><td>5,000</td></tr>
+    <tr><td>Clearing stages 1 to 4</td><td>5,000, plus 100 for every second left on the clock</td></tr>
+    <tr><td>Finishing stage 5</td><td>1,000,000</td></tr>
+  </table></div>
+  <p class="cap">The score is eight digits in four bytes of BCD, added by <a href="source-engine.html#61A5" title="$61A5"><code>add_points</code></a>. The stage bonus is counted up on screen by <a href="source-engine.html#2B4A" title="$2B4A"><code>stage_end_bonus</code></a>, 100 points a step.</p></div>
+</section>
+
+<section id="stages">
+  <p class="fig">09 · Ending a stage</p>
+  <h2 class="t">What each stage asks for</h2>
+  <p>The first two stages end when the commando reaches the exit, a place on the map that <a href="source-engine.html#6295" title="$6295"><code>stage1_frame</code></a> and <a href="source-engine.html#6415" title="$6415"><code>stage2_frame</code></a> watch for. The pipes stage ends when its two target soldiers are down (<a href="source-stage-3.html#A380" title="$A380"><code>stage3_frame</code></a>), and the control tower when its three guns are destroyed (<a href="source-engine.html#6458" title="$6458"><code>stage4_frame</code></a>). The missile base needs both: its four guns destroyed and six hits on the missile (<a href="source-engine.html#64AE" title="$64AE"><code>stage5_frame</code></a>). The <a href="levels.html">Maps</a> tab marks each start and exit on the maps.</p>
+  <p>Then the commando walks off to the right, the bonus is counted up, and <a href="source-engine.html#17C7" title="$17C7"><code>stage_end_walk_done</code></a> moves on to the next stage. Before stage 3 and again before stage 4 it loads that stage's files from disk.</p>
+</section>
+
+<section id="ending">
+  <p class="fig">10 · The end</p>
+  <h2 class="t">A million points</h2>
+  <p>After the missile base, <a href="source-engine.html#64FB" title="$64FB"><code>ending</code></a> adds 10,000 points a hundred times, four frames apart, so the score climbs by a million in front of the player. Then it clears the screen, prints the message of congratulations that calls the player a SUPER COMMANDO, and plays the ending tune until fire is pressed.</p>
+  <figure class="overview-shot"><img src="reference/ending.png" width="384" height="272" alt="The missile base, frozen at the end, with the panel's score at 990000 as the million points are added"><figcaption>The million points being added at the end of stage 5.</figcaption></figure>
+  <p>A score that makes the top five is entered on the high-score table: the player picks up to six letters from a grid with the joystick, against a 30-second clock (<a href="source-engine.html#27B8" title="$27B8"><code>check_high_score</code></a>).</p>
+  <figure class="overview-shot"><img src="reference/high-score-entry.png" width="384" height="272" alt="WELL DONE SOLDIER. YOUR IN THE TOP 5. above a grid of letters A to Z with a full stop, an arrow and END, PLEASE ENTER YOUR NAME, and TIME 21"><figcaption>The name entry, with the game's own spelling.</figcaption></figure>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

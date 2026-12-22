@@ -1,0 +1,107 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bionic Commando — controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.plate{margin:0 0 22px}
+@media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.bc-two{grid-template-columns:1fr}}
+.bc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.bc-table{border-collapse:collapse;font-size:14px;width:100%}
+.bc-table td,.bc-table th{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:left;vertical-align:top}
+.bc-px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.bc-sheet{display:flex;flex-wrap:wrap;gap:6px}
+.bc-sheet figure{margin:0;background:#222;border-radius:4px;padding:3px;text-align:center}
+.bc-sheet figcaption{font:500 10px/1.3 var(--fm);color:#fff}
+.bc-sheet canvas{image-rendering:pixelated;display:block}
+.bc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bc-note{font-size:14px;color:var(--ink-mute)}
+sup.fn{font-size:.7em;line-height:0}
+sup.fn a{text-decoration:none}
+sup.fn + sup.fn::before{content:","}
+.overview-shot{margin:22px 0}
+.overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
+.overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
+
+.hscroll{overflow-x:auto;max-width:100%}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">Commodore 64 · 1988 · Go!</p>
+  <h1>Controls</h1>
+  <p class="sub">A joystick in port 2, and two keys.</p>
+</header>
+<main class="wrap">
+
+<section id="stick">
+  <p class="fig">01 · The joystick</p>
+  <h2 class="t">On the ground</h2>
+  <p><a href="source-engine.html#181F" title="$181F"><code>player_control</code></a> reads the joystick in port 2 once a frame and decides what the commando does from the stick, the fire button and the state of the <a href="gameplay.html#arm">bionic arm</a>.</p>
+  <div class="plate"><div class="tablewrap"><table class="bc-table">
+    <tr><th>Input</th><th>What the commando does</th></tr>
+    <tr><td>Left or right</td><td>walks, a pixel a frame</td></tr>
+    <tr><td>Down</td><td>crouches</td></tr>
+    <tr><td>Fire</td><td>shoots the way he faces, low when he crouches</td></tr>
+    <tr><td>Fire with up</td><td>throws the arm straight up</td></tr>
+    <tr><td>Fire with up-left or up-right</td><td>throws the arm diagonally</td></tr>
+    <tr><td>Fire with down-left or down-right</td><td>crouches and throws the arm sideways</td></tr>
+  </table></div>
+  <p class="cap">Fire is latched (<a href="source-engine.html#1A3E" title="$1A3E"><code>player_fire_test</code></a>): holding the button down fires one shot, and the next needs a new press.</p></div>
+</section>
+
+<section id="hanging">
+  <p class="fig">02 · On the arm</p>
+  <h2 class="t">Hanging from the claw</h2>
+  <div class="plate"><div class="tablewrap"><table class="bc-table">
+    <tr><th>Stick</th><th>What happens</th></tr>
+    <tr><td>Up</td><td>pulls up to the ledge the claw holds</td></tr>
+    <tr><td>Left or right</td><td>swings</td></tr>
+    <tr><td>Down</td><td>lets go, and he flies on the way he was swinging</td></tr>
+  </table></div>
+  <p class="cap">The <a href="gameplay.html#swing">Gameplay</a> tab explains the swing.</p></div>
+</section>
+
+<section id="keys">
+  <p class="fig">03 · The keyboard</p>
+  <h2 class="t">Pause and quit</h2>
+  <p><a href="source-engine.html#2562" title="$2562"><code>check_pause_keys</code></a> reads one row of the keyboard on three frames in every four. The Commodore key pauses the game: the border turns red, the music goes quiet, and GAME PAUSED flashes in the panel until the key is pressed and released again. Q ends the game at once.</p>
+  <figure class="overview-shot"><img src="reference/game-paused.png" width="384" height="272" alt="The forest with a red border and GAME PAUSED in the panel"><figcaption>The game paused, with its red border.</figcaption></figure>
+</section>
+
+<section id="title">
+  <p class="fig">04 · Between games</p>
+  <h2 class="t">The title and the high scores</h2>
+  <p>Fire starts a game from the title pages. On the high-score table the stick moves a cursor over the letters, ten to a row, and fire picks the letter under it; the arrow deletes the last letter and END finishes the name, which can have up to six letters (<a href="source-engine.html#2838" title="$2838"><code>name_entry_step</code></a>). The entry ends by itself when its 30-second clock runs out.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>

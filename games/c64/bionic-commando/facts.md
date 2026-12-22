@@ -12,7 +12,7 @@ Each part's own facts are in `parts/<id>/facts.md`.
   block buffer, attributes, charsets, maps, 256 blocks at `$B000` and
   sprite frames `$B0`-`$FE` at `$EC00`.
 - Coverage is the sum over the three parts, each byte counted once:
-  103,859 bytes, all described.
+  103,861 bytes, all described.
 
 ## The listing's error rate
 

@@ -72,12 +72,19 @@ fact comes from reading the code in `work/entry.vsf` (hand-over at
   stage end 5,000 plus 100 a second left (`stage_end_bonus`), and the
   ending adds 1,000,000 (`ending`, 100 steps of 10,000).
 - **Lives.** `lives` (`$59`) falls in `lose_life`. A hit starts a
-  knock-back (`player_knockback`, counters `$53` and `$54`): when `$54`
-  reaches zero before `$53` the life is lost.
+  knock-back (`player_knockback`, counters `$53` and `$54`), and the life
+  is lost when `$54` reaches zero. An enemy or its bullet sets both to 8
+  (`knock_player`), and so does a character with attribute `$10` underfoot
+  (`$1C6B`), so those cost a life. A wall (attribute bit 5) sets `$53` to 7
+  (`player_fall_start` at `$1C68`), so the knock-back ends with `$54` at 1
+  and only pushes the commando back.
+- **Restarts.** `start_stage_setup` runs the stage's own setup after every
+  lost life. Stage 3's setup starts at map row `$46` the first time and at
+  row `$8C`, the bottom, after that (`start_rows`).
 - **Stage exits.** Stage 1: the map pointer reaching `$A543`; stage 2:
   `$972C` (`stage2_frame`); stage 4: the three guns destroyed
   (`stage4_frame`); stage 5: the missile's map block reaching `$D0`
-  (`stage5_frame`).
+  after six hits, and then its four guns destroyed (`stage5_frame`).
 
 ## Sound
 

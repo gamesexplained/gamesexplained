@@ -28,9 +28,9 @@ Sources:
 | While hanging: swing left/right, let go (down), climb (up) | traced | `arm_hooked` (the swing through seven angles), `swing_release`, `swing_end` |
 | Rifle fires in the facing direction; fire while crouching | traced | `player_shoot`, `move_bullets` |
 | Arm can collect pick-ups and stun enemies (C64-Wiki) | traced | `arm_and_body_contacts`; a swinging commando knocks enemies away (`$1298`) |
-| Weapons and equipment dropped by parachute, shot down and collected (Zzap!) | traced | crates of types `$0C`-`$20` (`enemy_crate`) become pick-ups of four weapons (`pickup_weapon_0`, `weapon_tables`) |
+| Weapons and equipment dropped by parachute, shot down and collected (Zzap!), including "a device to speed up arm movement" | traced | crates of types `$0C`-`$20` (`enemy_crate`) become pick-ups of four weapons (`pickup_weapon_0`, `weapon_tables`), the fast arm (`pickup_item`: `$57B4` switches on a second `arm_step_if_out` at `$57B3`) and 5,000 points |
 | A timer per stage (TIME on the panel); lives shown as heads on the panel | traced | `clock` (`$22`, 200 seconds, `tick_clock`), `time_up`; `lives` (`$59`), `draw_lives` |
-| Wasps' nests: hitting one sets a swarm on the player (C64-Wiki) | traced | type `$22` (`enemy_swarmer`), started from characters `$0B`, `$12` and `$33` of stage 1 |
+| Wasps' nests: hitting one sets a swarm on the player (C64-Wiki) | traced | type `$22` (`enemy_swarmer`), started by `stage1_frame` when the claw touches a nest, map blocks `$0B`, `$12` and `$33` of stage 1 |
 | Stage 3: creatures eat the pipework; stray pipes kill (Zzap!) | open | stage 3's code has crawlers (types `$2E`, `$38`) that walk ledges and work hatches which drop blocks (`enemy_crawler_2e`, `enemy_hatch`); which of them the review calls pipe-eaters is not settled |
 | Stage 4: barriers to open, bomb-dropping helicopters, hopping robots (Zzap!) | traced | stage 4 ends when its three guns (types `$42`, `$44`) are destroyed (`stage4_frame`); the four-part enemy `$34` launches hoppers `$36` |
 | Stage 5: stop the missile before launch (Zzap!, stage name "STOP THE MISSILE") | traced | `stage5_frame` ends the stage when the missile's map block at `$995E` reaches `$D0` |
