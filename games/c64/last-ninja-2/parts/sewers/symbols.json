@@ -15,7 +15,7 @@
    [
     62075,
     62202,
-    "Zeros as loaded: the buffer the wall compiler fills with the walls of the area the player is in, as six-byte records for the movement tests"
+    "The buffer the wall compiler fills with the walls of the area the player is in, as six-byte records for the movement tests"
    ],
    [
     0,
@@ -722,9 +722,9 @@
  "symbols": [
   {
    "address": 16371,
-   "name": "j_3FF3",
+   "name": "LevelEntry",
    "type": "Jump",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 16384,
@@ -4034,9 +4034,9 @@
   },
   {
    "address": 32623,
-   "name": "r_7F6F",
+   "name": "PresentationNoOpHook",
    "type": "Return",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 32624,
@@ -4046,7 +4046,7 @@
   },
   {
    "address": 32628,
-   "name": "PlayNextLoadHook",
+   "name": "UnusedEntryHook",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -13473,6 +13473,16 @@
  ],
  "comments": [
   {
+   "address": 16371,
+   "type": "line",
+   "text": "The level's entry, the first three bytes of its load: JMP EngineEntry ($7812). The engine jumps here at $17B2 once both of the level's files are in."
+  },
+  {
+   "address": 16374,
+   "type": "line",
+   "text": "JMP $7F74 (UnusedEntryHook), then ten zero bytes to $3FFF: they come with the load, and nothing in the level or the engine runs or reads them here. Central Park has JMP $0E00 in this place, the engine's start-up for a new game, which StartLevelLoad calls ($1405) only on the first load."
+  },
+  {
    "address": 16384,
    "type": "line",
    "text": "The music's state and request: 0 silent, $AB while a tune plays, any other value asks music_voice to start that tune (this level's driver has one, tune 1). The engine writes it at $1F59 and $1F60; the driver sets it to 0 when a fade reaches silence."
@@ -14980,7 +14990,7 @@
   {
    "address": 30547,
    "type": "line",
-   "text": "Prepare The Sewers's scene, object and display state before play: clears $0230, resets the level status (InitializeLevelStatus), sets $02A8=$FF, picks the starting spawn (SelectStartSpawnRecord), sets $C0=$FF, resets the transient state (ResetPerSceneTransientState), sets the screen up through the engine ($140B), copies the colour image into colour RAM (CopyScreenNibblesToColorRam) and leaves through the engine's interrupt set-up at $1533. It builds no collision data: CompileCollision does that later for each area."
+   "text": "Prepare The Sewers' scene, object and display state before play: clears $0230, resets the level status (InitializeLevelStatus), sets $02A8=$FF, picks the starting spawn (SelectStartSpawnRecord), sets $C0=$FF, resets the transient state (ResetPerSceneTransientState), sets the screen up through the engine ($140B), copies the colour image into colour RAM (CopyScreenNibblesToColorRam) and leaves through the engine's interrupt set-up at $1533. It builds no collision data: CompileCollision does that later for each area."
   },
   {
    "address": 30579,
@@ -15065,7 +15075,7 @@
   {
    "address": 30802,
    "type": "line",
-   "text": "Set up the current area and enter the main loop, for The Sewers. This runs once each time an area is entered or redrawn, not once a frame: it is reached by falling through from the start-up wait at $7A82, from MainTick when the redraw latch $02A9 is set ($7902) and after a lost life ($7969), and it falls into MainTick ($78AC), the per-tick loop.\nInputs: Current area $A2, the player's position and the actor/object state.\nOutputs: Sets $0230=$7F; rebuilds the area's enemy meter when $012D,X holds $80-$FE and loads $022A from the area's enemy energy at $3F90; clears the play window and draws the area's scene ($7F75); clears the actor slots, resets runtime state, compiles the collision records, spawns the enemy, draws inactive objects and composes the actors; on the first visit to an area below $12 sets its $011B byte and adds a score bonus ($1CCB with A=$15); redraws the HUD digits, applies the area's entrance rules ($7E46), stamps $026D from $E2, sets $0230=$FF and falls into MainTick.\nClobbers: A, X, Y, processor flags, $0230, gameplay zero page, actor/object/projectile arrays, renderer/collision scratch, and display work state.\nHardware: Through its helpers, writes $D021 and the VIC-II-visible bitmap, screen and colour memory."
+   "text": "Set up the current area and enter the main loop, for The Sewers. This runs once each time an area is entered or redrawn, not once a frame: it is reached by falling through from the start-up wait (WaitForFireToStart, $7840), from MainTick when the redraw latch $02A9 is set ($7902) and after a lost life ($7969), and it falls into MainTick ($78AC), the per-tick loop.\nInputs: Current area $A2, the player's position and the actor/object state.\nOutputs: Sets $0230=$7F; rebuilds the area's enemy meter when $012D,X holds $80-$FE and loads $022A from the area's enemy energy at $3F90; clears the play window and draws the area's scene ($7F75); clears the actor slots, resets runtime state, compiles the collision records, spawns the enemy, draws inactive objects and composes the actors; on the first visit to an area below $12 sets its $011B byte and adds a score bonus ($1CCB with A=$15); redraws the HUD digits, applies the area's entrance rules ($7E46), stamps $026D from $E2, sets $0230=$FF and falls into MainTick.\nClobbers: A, X, Y, processor flags, $0230, gameplay zero page, actor/object/projectile arrays, renderer/collision scratch, and display work state.\nHardware: Through its helpers, writes $D021 and the VIC-II-visible bitmap, screen and colour memory."
   },
   {
    "address": 30833,
@@ -15245,7 +15255,7 @@
   {
    "address": 32372,
    "type": "line",
-   "text": "Apply The Sewers's remaining room-specific entrance initialization after the optional room-$0D test, which copies a collision coordinate ($F27B to $F27D) instead when $03E9 is set.\nInputs: Y is the current room index. $03EB selects the conditional variants for rooms $10/$11; the AI-script installer at $92ED (InstallAiScriptMarkedActive), color registers, and entrance state are initialized.\nOutputs: Room $0A installs $76=1/$62=$B7/$63=$CD/$5E=$5A=0, writes $D025=6, $D026=$0B, and $6A/$6B=3. Room $0E installs $76=1/$62=3/$63=$CE/$5E=$5A=0, writes $D025=$0A, $D026=9, and $F8=1. Room $10 with $03EB=0 installs $76=1/$62=$1E/$63=$CE/$5E=$5A=0 and writes $D025=$0A/$D026=8. Room $11 with $03EB!=0 installs $76=1/$62=$25/$63=$CE/$5E=$5A=0, writes $D025=8/$D026=$0A, and $F8=8. Room $0F installs $76=1/$62=$3C/$63=$CE/$5E=$5A=0. Other cases return unchanged by this tail.\nClobbers: A, X, processor flags, $5A/$5E/$62/$63/$76, $6A/$6B, $F8, and the listed VIC color registers on their exact room paths; Y is preserved, and the no-match path changes only comparison flags.\nHardware: Writes VIC-II sprite multicolor registers $D025/$D026 on rooms $0A, $0E, and the enabled $10/$11 variants; no CIA or SID access is performed by this dispatch tail."
+   "text": "Apply The Sewers' remaining room-specific entrance initialization after the optional room-$0D test, which copies a collision coordinate ($F27B to $F27D) instead when $03E9 is set.\nInputs: Y is the current room index. $03EB selects the conditional variants for rooms $10/$11; the AI-script installer at $92ED (InstallAiScriptMarkedActive), color registers, and entrance state are initialized.\nOutputs: Room $0A installs $76=1/$62=$B7/$63=$CD/$5E=$5A=0, writes $D025=6, $D026=$0B, and $6A/$6B=3. Room $0E installs $76=1/$62=3/$63=$CE/$5E=$5A=0, writes $D025=$0A, $D026=9, and $F8=1. Room $10 with $03EB=0 installs $76=1/$62=$1E/$63=$CE/$5E=$5A=0 and writes $D025=$0A/$D026=8. Room $11 with $03EB!=0 installs $76=1/$62=$25/$63=$CE/$5E=$5A=0, writes $D025=8/$D026=$0A, and $F8=8. Room $0F installs $76=1/$62=$3C/$63=$CE/$5E=$5A=0. Other cases return unchanged by this tail.\nClobbers: A, X, processor flags, $5A/$5E/$62/$63/$76, $6A/$6B, $F8, and the listed VIC color registers on their exact room paths; Y is preserved, and the no-match path changes only comparison flags.\nHardware: Writes VIC-II sprite multicolor registers $D025/$D026 on rooms $0A, $0E, and the enabled $10/$11 variants; no CIA or SID access is performed by this dispatch tail."
   },
   {
    "address": 32433,
@@ -15280,7 +15290,7 @@
   {
    "address": 32493,
    "type": "line",
-   "text": "Provide The Sewers's reserved per-tick runtime hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing gameplay state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
+   "text": "Provide The Sewers' reserved per-tick runtime hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing gameplay state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
   },
   {
    "address": 32530,
@@ -15300,7 +15310,7 @@
   {
    "address": 32623,
    "type": "line",
-   "text": "Provide The Sewers's reserved presentation-initialization hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing presentation state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
+   "text": "Provide The Sewers' reserved presentation-initialization hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing presentation state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
   },
   {
    "address": 32624,
@@ -15310,7 +15320,7 @@
   {
    "address": 32628,
    "type": "line",
-   "text": "RTS: where The Sewers' title load points PlayNextLoadVector at $3FF6. The one call through that vector, from StartLevelLoad (engine $1405), comes once as the game starts, before any level is loaded, and goes through the engine's own JMP $0E00 there, so this RTS is never reached."
+   "text": "RTS: the target of the JMP at $3FF6 that comes with this level's load. Only StartLevelLoad calls $3FF6 ($1405), on the first load of a game, when Central Park is in memory with its JMP $0E00 there, so this RTS is never reached."
   },
   {
    "address": 32629,
@@ -16035,7 +16045,7 @@
   {
    "address": 36989,
    "type": "line",
-   "text": "Events 15, 18, 19, 20, 21 and 23: load X with $FC and go on into EventPatrolGuard, which never reads X. Central Park's events of these numbers load X the same way and go on into its nudge ($A96C), which moves the player 4 left and 1 down when bit 0 of $81 is set and the player's action is not $0C; none of the animations in The Sewers' data carries them."
+   "text": "Events 15, 18, 19, 20, 21 and 23: load X with $FC and go on into EventPatrolGuard, which never reads X. None of the animations in The Sewers' data carries these events."
   },
   {
    "address": 36993,

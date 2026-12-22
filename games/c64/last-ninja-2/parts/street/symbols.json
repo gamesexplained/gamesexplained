@@ -14,8 +14,8 @@
    ],
    [
     64123,
-    65919,
-    "Zeros as loaded: the buffer the wall compiler fills with the walls of the area the player is in, as six-byte records for the movement tests"
+    64258,
+    "The buffer the wall compiler fills with the walls of the area the player is in, as six-byte records for the movement tests"
    ],
    [
     0,
@@ -1577,9 +1577,9 @@
   },
   {
    "address": 18511,
-   "name": "j_484F",
+   "name": "music_drum",
    "type": "Jump",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 18560,
@@ -4649,9 +4649,9 @@
   },
   {
    "address": 37489,
-   "name": "r_9271",
+   "name": "PresentationNoOpHook",
    "type": "Return",
-   "kind": "auto"
+   "kind": "user"
   },
   {
    "address": 37490,
@@ -4661,7 +4661,7 @@
   },
   {
    "address": 37494,
-   "name": "PlayNextLoadHook",
+   "name": "UnusedEntryHook",
    "type": "Subroutine",
    "kind": "user"
   },
@@ -13586,7 +13586,12 @@
   {
    "address": 16371,
    "type": "line",
-   "text": "The level's entry, the first three bytes of its load: JMP EngineEntry. The engine jumps here at $17B2 once both loads are in. The JMP $0E00 and the zeros after it, $3FF6-$3FFF, come with the load and nothing in the level or the engine reads or runs them."
+   "text": "The level's entry, the first three bytes of its load: JMP EngineEntry ($8A3A). The engine jumps here at $17B2 once both of the level's files are in."
+  },
+  {
+   "address": 16374,
+   "type": "line",
+   "text": "JMP $9276 (UnusedEntryHook), then ten zero bytes to $3FFF: they come with the load, and nothing in the level or the engine runs or reads them here. Central Park has JMP $0E00 in this place, the engine's start-up for a new game, which StartLevelLoad calls ($1405) only on the first load."
   },
   {
    "address": 16384,
@@ -15536,12 +15541,12 @@
   {
    "address": 34344,
    "type": "line",
-   "text": "Dispatch the current encoded scene record for the City Streets playable phase, restoring a parent record at nested terminators and returning at the outer terminator.\nInputs: $02/$03 point at the current record; $1A/$1B hold the composite origin; $38 is nesting depth; nested parent frames are on the stack.\nOutputs: Decodes nonterminal records; $FF at depth zero returns, while nested $FF restores the parent frame, advances $02/$03, and continues dispatch.\nClobbers: A, X, Y, processor flags, $02-$05, $1A/$1B, $25/$26, $38, renderer scratch, and restored stack bytes.\nHardware: No direct register write here; descendant rendering changes VIC-II-visible bitmap, screen-code, and color memory."
+   "text": "Dispatch the current encoded scene record for the The Street playable phase, restoring a parent record at nested terminators and returning at the outer terminator.\nInputs: $02/$03 point at the current record; $1A/$1B hold the composite origin; $38 is nesting depth; nested parent frames are on the stack.\nOutputs: Decodes nonterminal records; $FF at depth zero returns, while nested $FF restores the parent frame, advances $02/$03, and continues dispatch.\nClobbers: A, X, Y, processor flags, $02-$05, $1A/$1B, $25/$26, $38, renderer scratch, and restored stack bytes.\nHardware: No direct register write here; descendant rendering changes VIC-II-visible bitmap, screen-code, and color memory."
   },
   {
    "address": 34371,
    "type": "line",
-   "text": "Advance over the current City Streets playable-phase scene record and resume the scene-record dispatch loop.\nInputs: $02/$03 point at a valid encoded record with length/control bits in bytes +1 and +2.\nOutputs: Adds the record's encoded length to $02/$03 and tail-jumps back to scene dispatch.\nClobbers: A, Y, N, V, Z, C, and $02/$03; X is preserved.\nHardware: No direct hardware-register writes; when subsequent records render, the resumed renderer updates VIC-II-visible display memory."
+   "text": "Advance over the current The Street playable-phase scene record and resume the scene-record dispatch loop.\nInputs: $02/$03 point at a valid encoded record with length/control bits in bytes +1 and +2.\nOutputs: Adds the record's encoded length to $02/$03 and tail-jumps back to scene dispatch.\nClobbers: A, Y, N, V, Z, C, and $02/$03; X is preserved.\nHardware: No direct hardware-register writes; when subsequent records render, the resumed renderer updates VIC-II-visible display memory."
   },
   {
    "address": 34377,
@@ -15556,12 +15561,12 @@
   {
    "address": 34523,
    "type": "line",
-   "text": "Draw the picture (scene leaf) that $04/$05 point at, for the City Streets playable phase: every leaf of a scene tree falls into it from $86CF-$86D9, and DrawUiImageRecord calls it at $ADDF to draw a status-panel picture. Inputs: $04/$05 point at the picture (first byte width and height nibbles, then its bitmap, screen and colour bytes); $25/$26 hold its column and row and $E8 bit 7 mirrors it; $E7/$DC are the clipping width and height; $02/$03 point at the record that placed it, whose byte 2 bits 5-6 give the number of colour-swap bytes that follow byte 2. Outputs: Draws the visible cells into the bitmap, screen RAM, colour RAM and the colour copy at $0800, with the colour swaps applied; a picture wholly outside the window is skipped. Then it jumps to AdvanceSceneRecordAndContinue ($8643), which steps $02/$03 past the placing record and resumes the scene-record dispatch loop. Clobbers: A, X, Y, processor flags, $02-$09, coordinate/renderer scratch, and display work memory. Hardware: No direct hardware-register write; it stores the bitmap, screen-code and colour bytes itself, and calls the resident compositor at $1411 for cells whose colours must be merged."
+   "text": "Draw the picture (scene leaf) that $04/$05 point at, for the The Street playable phase: every leaf of a scene tree falls into it from $86CF-$86D9, and DrawUiImageRecord calls it at $ADDF to draw a status-panel picture. Inputs: $04/$05 point at the picture (first byte width and height nibbles, then its bitmap, screen and colour bytes); $25/$26 hold its column and row and $E8 bit 7 mirrors it; $E7/$DC are the clipping width and height; $02/$03 point at the record that placed it, whose byte 2 bits 5-6 give the number of colour-swap bytes that follow byte 2. Outputs: Draws the visible cells into the bitmap, screen RAM, colour RAM and the colour copy at $0800, with the colour swaps applied; a picture wholly outside the window is skipped. Then it jumps to AdvanceSceneRecordAndContinue ($8643), which steps $02/$03 past the placing record and resumes the scene-record dispatch loop. Clobbers: A, X, Y, processor flags, $02-$09, coordinate/renderer scratch, and display work memory. Hardware: No direct hardware-register write; it stores the bitmap, screen-code and colour bytes itself, and calls the resident compositor at $1411 for cells whose colours must be merged."
   },
   {
    "address": 35193,
    "type": "line",
-   "text": "Prepare City Streets's scene, object and display state before play: clears $0230, resets the level status (InitializeLevelStatus), sets $02A8=$FF, picks the starting spawn (SelectStartSpawnRecord), sets $C0=$FF, resets the transient state (ResetPerSceneTransientState), sets the screen up through the engine ($140B), copies the colour image into colour RAM (CopyScreenNibblesToColorRam) and leaves through the engine's interrupt set-up at $1533. It builds no collision data: CompileCollision does that later for each area."
+   "text": "Prepare The Street's scene, object and display state before play: clears $0230, resets the level status (InitializeLevelStatus), sets $02A8=$FF, picks the starting spawn (SelectStartSpawnRecord), sets $C0=$FF, resets the transient state (ResetPerSceneTransientState), sets the screen up through the engine ($140B), copies the colour image into colour RAM (CopyScreenNibblesToColorRam) and leaves through the engine's interrupt set-up at $1533. It builds no collision data: CompileCollision does that later for each area."
   },
   {
    "address": 35225,
@@ -15646,7 +15651,7 @@
   {
    "address": 35450,
    "type": "line",
-   "text": "Set up the current area and enter the main loop, for City Streets. This runs once each time an area is entered or redrawn, not once a frame: it is reached by falling through from the start-up wait (WaitForFireToStart, $8A68), from MainTick when the redraw latch $02A9 is set ($8B2D), after a lost life ($8B94) and after a declined level exit ($8CA0), and it falls into MainTick ($8AD7), the per-tick loop. Inputs: Current area $A2, the player's position and the actor/object state. Outputs: Sets $0230=$7F; rebuilds the area's enemy meter when $012D,X holds $80-$FE and loads $022A from the area's enemy energy at $3F90; clears the play window and draws the area's scene ($9277); clears the actor slots, resets runtime state, compiles the collision records, spawns the enemy, draws inactive objects and composes the actors; on the first visit to an area below $12 sets its $011B byte and adds a score bonus ($1CCB with A=$15); redraws the HUD digits, applies the area's entrance rules ($912C), stamps $026D from $E2, sets $0230=$FF and falls into MainTick. Clobbers: A, X, Y, processor flags, $0230, gameplay zero page, actor/object/projectile arrays, renderer/collision scratch, and display work state. Hardware: Through its helpers, writes $D021 and the VIC-II-visible bitmap, screen and colour memory."
+   "text": "Set up the current area and enter the main loop, for The Street. This runs once each time an area is entered or redrawn, not once a frame: it is reached by falling through from the start-up wait (WaitForFireToStart, $8A68), from MainTick when the redraw latch $02A9 is set ($8B2D), after a lost life ($8B94) and after a declined level exit ($8CA0), and it falls into MainTick ($8AD7), the per-tick loop. Inputs: Current area $A2, the player's position and the actor/object state. Outputs: Sets $0230=$7F; rebuilds the area's enemy meter when $012D,X holds $80-$FE and loads $022A from the area's enemy energy at $3F90; clears the play window and draws the area's scene ($9277); clears the actor slots, resets runtime state, compiles the collision records, spawns the enemy, draws inactive objects and composes the actors; on the first visit to an area below $12 sets its $011B byte and adds a score bonus ($1CCB with A=$15); redraws the HUD digits, applies the area's entrance rules ($912C), stamps $026D from $E2, sets $0230=$FF and falls into MainTick. Clobbers: A, X, Y, processor flags, $0230, gameplay zero page, actor/object/projectile arrays, renderer/collision scratch, and display work state. Hardware: Through its helpers, writes $D021 and the VIC-II-visible bitmap, screen and colour memory."
   },
   {
    "address": 35481,
@@ -15676,7 +15681,7 @@
   {
    "address": 35632,
    "type": "line",
-   "text": "Resolve the player's death in City Streets, present the result, and select restart or GAME OVER flow. MainTick comes here when $B4 is set ($8B23); the level exit ($02AF) goes to ResolveLevelCompletion ($8BD4), which MainTick jumps to directly Inputs: death latch $B4, lives $03F2, spare-life flag $03E0 (item 8) and selected object $0279 Outputs: sets $0230=$7F and clears $B4, $B3 and $B6; clears the inactive-object display; LoseLife takes one from the lives; with lives left shows 'N LIVES LEFT' or '1 LIFE REMAINING' (counting the spare life), restores health, reloads the selected spawn and restarts at $8A7A; with none left spends the spare life if it is held, otherwise renders GAME OVER and restarts the level through RestartAfterGameOver ($8A5D) Clobbers: A, X, Y, flags and renderer, delay, object and spawn scratch Hardware: sets $D021=0 through LoseLife ($8F4F); other display changes occur through called resident/level helpers"
+   "text": "Resolve the player's death in The Street, present the result, and select restart or GAME OVER flow. MainTick comes here when $B4 is set ($8B23); the level exit ($02AF) goes to ResolveLevelCompletion ($8BD4), which MainTick jumps to directly Inputs: death latch $B4, lives $03F2, spare-life flag $03E0 (item 8) and selected object $0279 Outputs: sets $0230=$7F and clears $B4, $B3 and $B6; clears the inactive-object display; LoseLife takes one from the lives; with lives left shows 'N LIVES LEFT' or '1 LIFE REMAINING' (counting the spare life), restores health, reloads the selected spawn and restarts at $8A7A; with none left spends the spare life if it is held, otherwise renders GAME OVER and restarts the level through RestartAfterGameOver ($8A5D) Clobbers: A, X, Y, flags and renderer, delay, object and spawn scratch Hardware: sets $D021=0 through LoseLife ($8F4F); other display changes occur through called resident/level helpers"
   },
   {
    "address": 35677,
@@ -15786,7 +15791,7 @@
   {
    "address": 36339,
    "type": "line",
-   "text": "Install record 0, the level's starting place, as the selected spawn: it loads X with 0 and falls into InstallSceneStateRecordX, whatever the current room. In City Streets record 0 is area 1 at X $58, Y $5A, heading 3. Its one caller is InitSceneBuffers ($868A). Inputs: none. Outputs: $0278=0, and the area, player position, heading, command and redraw latches from record 0. Clobbers: A, X, flags, and the installed area/player state."
+   "text": "Install record 0, the level's starting place, as the selected spawn: it loads X with 0 and falls into InstallSceneStateRecordX, whatever the current room. In The Street record 0 is area 1 at X $58, Y $5A, heading 3. Its one caller is InitSceneBuffers ($868A). Inputs: none. Outputs: $0278=0, and the area, player position, heading, command and redraw latches from record 0. Clobbers: A, X, flags, and the installed area/player state."
   },
   {
    "address": 36341,
@@ -15796,7 +15801,7 @@
   {
    "address": 36355,
    "type": "line",
-   "text": "Load the selected City Streets spawn record into active area, player-position, facing, and transition state\nInputs: $0278 = selected record index; parallel City Streets area, X, Y, and packed facing/state tables\nOutputs: $A2 = area; $54/$028E = X; $55/$74/$028F = Y; $68/$69 = heading; $65 = $10 or $11 facing-image selector; $81 = packed byte shifted right four; $02A9/$02B8 = $FF; A = $FF; X = selected index\nClobbers: A, X, and processor flags; Y is preserved"
+   "text": "Load the selected The Street spawn record into active area, player-position, facing, and transition state\nInputs: $0278 = selected record index; parallel The Street area, X, Y, and packed facing/state tables\nOutputs: $A2 = area; $54/$028E = X; $55/$74/$028F = Y; $68/$69 = heading; $65 = $10 or $11 facing-image selector; $81 = packed byte shifted right four; $02A9/$02B8 = $FF; A = $FF; X = selected index\nClobbers: A, X, and processor flags; Y is preserved"
   },
   {
    "address": 36419,
@@ -15881,12 +15886,12 @@
   {
    "address": 37231,
    "type": "line",
-   "text": "Apply City Streets's remaining room-specific entrance initialization after the optional room-$0D test, which copies a collision coordinate ($FA7B to $FA7D) instead when $03E9 is set.\nInputs: Y is the current room index. $03EB selects the conditional variants for rooms $10/$11; the AI-script installer at $A6D3 (InstallAiScriptMarkedActive), color registers, and entrance state are initialized.\nOutputs: Room $0A installs $76=1/$62=$B7/$63=$CD/$5E=$5A=0, writes $D025=6, $D026=$0B, and $6A/$6B=3. Room $0E installs $76=1/$62=3/$63=$CE/$5E=$5A=0, writes $D025=$0A, $D026=9, and $F8=1. Room $10 with $03EB=0 installs $76=1/$62=$1E/$63=$CE/$5E=$5A=0 and writes $D025=$0A/$D026=8. Room $11 with $03EB!=0 installs $76=1/$62=$25/$63=$CE/$5E=$5A=0, writes $D025=8/$D026=$0A, and $F8=8. Room $0F installs $76=1/$62=$3C/$63=$CE/$5E=$5A=0. Other cases return unchanged by this tail.\nClobbers: A, X, processor flags, $5A/$5E/$62/$63/$76, $6A/$6B, $F8, and the listed VIC color registers on their exact room paths; Y is preserved, and the no-match path changes only comparison flags.\nHardware: Writes VIC-II sprite multicolor registers $D025/$D026 on rooms $0A, $0E, and the enabled $10/$11 variants; no CIA or SID access is performed by this dispatch tail."
+   "text": "Apply The Street's remaining room-specific entrance initialization after the optional room-$0D test, which copies a collision coordinate ($FA7B to $FA7D) instead when $03E9 is set.\nInputs: Y is the current room index. $03EB selects the conditional variants for rooms $10/$11; the AI-script installer at $A6D3 (InstallAiScriptMarkedActive), color registers, and entrance state are initialized.\nOutputs: Room $0A installs $76=1/$62=$B7/$63=$CD/$5E=$5A=0, writes $D025=6, $D026=$0B, and $6A/$6B=3. Room $0E installs $76=1/$62=3/$63=$CE/$5E=$5A=0, writes $D025=$0A, $D026=9, and $F8=1. Room $10 with $03EB=0 installs $76=1/$62=$1E/$63=$CE/$5E=$5A=0 and writes $D025=$0A/$D026=8. Room $11 with $03EB!=0 installs $76=1/$62=$25/$63=$CE/$5E=$5A=0, writes $D025=8/$D026=$0A, and $F8=8. Room $0F installs $76=1/$62=$3C/$63=$CE/$5E=$5A=0. Other cases return unchanged by this tail.\nClobbers: A, X, processor flags, $5A/$5E/$62/$63/$76, $6A/$6B, $F8, and the listed VIC color registers on their exact room paths; Y is preserved, and the no-match path changes only comparison flags.\nHardware: Writes VIC-II sprite multicolor registers $D025/$D026 on rooms $0A, $0E, and the enabled $10/$11 variants; no CIA or SID access is performed by this dispatch tail."
   },
   {
    "address": 37305,
    "type": "line",
-   "text": "The Street's entrance-animation list, three bytes an entry as in Central Park's at $972F (the exit the player arrived by, the animation kind, how many animation steps it lasts), ending with $FF. This level's has no entries: only the $FF."
+   "text": "The Street's entrance-animation list, three bytes an entry as in Central Park's at $94E7 (the exit the player arrived by, the animation kind, how many animation steps it lasts), ending with $FF. This level's has no entries: only the $FF."
   },
   {
    "address": 37306,
@@ -15911,7 +15916,7 @@
   {
    "address": 37359,
    "type": "line",
-   "text": "Provide City Streets's reserved per-tick runtime hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing gameplay state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
+   "text": "Provide The Street's reserved per-tick runtime hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing gameplay state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
   },
   {
    "address": 37396,
@@ -15931,7 +15936,7 @@
   {
    "address": 37489,
    "type": "line",
-   "text": "Provide City Streets's reserved presentation-initialization hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing presentation state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
+   "text": "Provide The Street's reserved presentation-initialization hook. Inputs: A normal JSR return address on the stack. Outputs: Returns immediately without changing presentation state. Clobbers: Registers and flags are preserved; RTS consumes the normal return address."
   },
   {
    "address": 37490,
@@ -15941,7 +15946,7 @@
   {
    "address": 37494,
    "type": "line",
-   "text": "RTS: where The Street's title load points PlayNextLoadVector at $3FF6. The one call through that vector, from StartLevelLoad (engine $1405), comes once as the game starts, before any level is loaded, and goes through the engine's own JMP $0E00 there, so this RTS is never reached."
+   "text": "RTS: the target of the JMP at $3FF6 that comes with this level's load. Only StartLevelLoad calls $3FF6 ($1405), on the first load of a game, when Central Park is in memory with its JMP $0E00 there, so this RTS is never reached."
   },
   {
    "address": 37495,
@@ -16481,7 +16486,7 @@
   {
    "address": 40963,
    "type": "line",
-   "text": "Translate action code A into the City Streets playable phase's player animation pointer and install that animation.\nInputs: A is the action code selected by the control logic (InterpretControls and InterpretNormalizedControls); $69 is player facing; phase animation lookup tables are valid.\nOutputs: Stores A in $60, derives the facing-adjusted animation index, loads its pointer, initializes $60/$61/$5C/$58/$96/$5D, and returns.\nClobbers: A, X, Y, processor flags, $58, $5C/$5D, $60/$61, $6D, and $96.\nHardware: No direct hardware-register writes."
+   "text": "Translate action code A into the The Street playable phase's player animation pointer and install that animation.\nInputs: A is the action code selected by the control logic (InterpretControls and InterpretNormalizedControls); $69 is player facing; phase animation lookup tables are valid.\nOutputs: Stores A in $60, derives the facing-adjusted animation index, loads its pointer, initializes $60/$61/$5C/$58/$96/$5D, and returns.\nClobbers: A, X, Y, processor flags, $58, $5C/$5D, $60/$61, $6D, and $96.\nHardware: No direct hardware-register writes."
   },
   {
    "address": 40994,
@@ -16551,7 +16556,7 @@
   {
    "address": 41479,
    "type": "line",
-   "text": "Run the City Streets playable phase's animation interpreter for the scheduled enemy slot.\nInputs: X is the enemy animation-state offset selected by the scheduler (normally 2); $61,X is its stream pointer high byte; timing and animation state are current.\nOutputs: Honors animation delay, decodes one bytecode step when due, updates the enemy animation/movement/event state, composes the resulting actor frame when requested, and returns.\nClobbers: A, X, Y, processor flags, $02/$03, animation timing/pointer/state bytes for slot X, actor-frame/sprite scratch, and event state selected by the bytecode.\nHardware: No direct hardware-register writes; bytecode paths requesting composition alter sprite work buffers and change CPU-port banking transiently before restoring it."
+   "text": "Run the The Street playable phase's animation interpreter for the scheduled enemy slot.\nInputs: X is the enemy animation-state offset selected by the scheduler (normally 2); $61,X is its stream pointer high byte; timing and animation state are current.\nOutputs: Honors animation delay, decodes one bytecode step when due, updates the enemy animation/movement/event state, composes the resulting actor frame when requested, and returns.\nClobbers: A, X, Y, processor flags, $02/$03, animation timing/pointer/state bytes for slot X, actor-frame/sprite scratch, and event state selected by the bytecode.\nHardware: No direct hardware-register writes; bytecode paths requesting composition alter sprite work buffers and change CPU-port banking transiently before restoring it."
   },
   {
    "address": 41670,
@@ -16731,7 +16736,7 @@
   {
    "address": 42245,
    "type": "line",
-   "text": "Resolve the City Streets playable phase's combat overlap for attacking actor slot X, selecting the player or opponent damage and reaction path.\nInputs: X selects the attacker, actor slot 0 or the opponent slot 2; Y is the object mode for ObjectEngine; actor positions and combat state are current.\nOutputs: When X is 0, runs ObjectEngine ($B3FB) with Y as the object mode and sets X=0 again; then runs the overlap test itself at $A038 (TestActorCombatOverlap) and, on a hit, applies the matching hit/reaction/damage logic and updates actor/combat state. It returns no meaningful result.\nClobbers: A, X, Y, processor flags, combat/reaction scratch, object-engine state, and the affected actor's health/action state.\nHardware: No direct hardware-register writes."
+   "text": "Resolve the The Street playable phase's combat overlap for attacking actor slot X, selecting the player or opponent damage and reaction path.\nInputs: X selects the attacker, actor slot 0 or the opponent slot 2; Y is the object mode for ObjectEngine; actor positions and combat state are current.\nOutputs: When X is 0, runs ObjectEngine ($B3FB) with Y as the object mode and sets X=0 again; then runs the overlap test itself at $A038 (TestActorCombatOverlap) and, on a hit, applies the matching hit/reaction/damage logic and updates actor/combat state. It returns no meaningful result.\nClobbers: A, X, Y, processor flags, combat/reaction scratch, object-engine state, and the affected actor's health/action state.\nHardware: No direct hardware-register writes."
   },
   {
    "address": 42254,
@@ -16781,7 +16786,7 @@
   {
    "address": 42715,
    "type": "line",
-   "text": "Finish installing a City Streets AI script when its low pointer byte was stored separately. Inputs: A is the script-pointer high byte and $62 already contains its low byte. Outputs: $63 receives A, $5E and $5A are cleared, and A returns zero; $62 is unchanged. Clobbers: A, N, Z, $63, $5E, and $5A; X, Y, C, V, and $62 are preserved."
+   "text": "Finish installing a The Street AI script when its low pointer byte was stored separately. Inputs: A is the script-pointer high byte and $62 already contains its low byte. Outputs: $63 receives A, $5E and $5A are cleared, and A returns zero; $62 is unchanged. Clobbers: A, N, Z, $63, $5E, and $5A; X, Y, C, V, and $62 are preserved."
   },
   {
    "address": 42724,
@@ -16891,7 +16896,7 @@
   {
    "address": 43502,
    "type": "line",
-   "text": "Choose and install a random close-range opponent action for the City Streets playable phase.\nInputs: Opponent/player proximity tests have reached the close-range branch; the enemy's profile $72 (zero allows two variants, nonzero four), its heading $6B, animation state, and PRNG are current.\nOutputs: Selects a bounded random variant, installs its animation/heading parameters through the phase helpers, sets $CF=7, increments $02BD, and returns.\nClobbers: A, X, Y (left 0), processor flags, PRNG state $F9-$FB, helper scratch, action/animation state, $CF, and $02BD.\nHardware: No hardware registers are written; each PRNG call reads CIA 1 Timer A low at $DC04 and reads high at $DC05 only on reseeding."
+   "text": "Choose and install a random close-range opponent action for the The Street playable phase.\nInputs: Opponent/player proximity tests have reached the close-range branch; the enemy's profile $72 (zero allows two variants, nonzero four), its heading $6B, animation state, and PRNG are current.\nOutputs: Selects a bounded random variant, installs its animation/heading parameters through the phase helpers, sets $CF=7, increments $02BD, and returns.\nClobbers: A, X, Y (left 0), processor flags, PRNG state $F9-$FB, helper scratch, action/animation state, $CF, and $02BD.\nHardware: No hardware registers are written; each PRNG call reads CIA 1 Timer A low at $DC04 and reads high at $DC05 only on reseeding."
   },
   {
    "address": 43538,
@@ -17301,7 +17306,7 @@
   {
    "address": 47406,
    "type": "line",
-   "text": "Render the City Streets playable phase's projectile slot selected by Y into the last sprite of its group (slot 3 or 7), the common body of UpdateAuxSpriteSlot0 and UpdateAuxSpriteSlot1.\nInputs: Y is 0 for slot 0 or 1 for slot 1; $0280,Y and its position/type arrays are current; the caller's rate gate has passed.\nOutputs: Returns if the slot is empty; otherwise lowers $01 to switch the I/O area out, draws the projectile into sprite slot Y*4+3 through ConfigureCompositeSpriteSlot (which puts $01 back), and tail-enters MaskActorSpritesBehindScenery ($8FA2) with the projectile's Y in A to hide it behind the area's foreground pictures.\nClobbers: A, X, Y, processor flags, $01 transiently, $C5-$C7, sprite work buffers, and the masking routine's scratch.\nHardware: Decrements CPU-port $01 at $B3D4 and restores it in the composition helper before the tail transfer; updates sprite work buffers but does not directly write VIC-II registers."
+   "text": "Render the The Street playable phase's projectile slot selected by Y into the last sprite of its group (slot 3 or 7), the common body of UpdateAuxSpriteSlot0 and UpdateAuxSpriteSlot1.\nInputs: Y is 0 for slot 0 or 1 for slot 1; $0280,Y and its position/type arrays are current; the caller's rate gate has passed.\nOutputs: Returns if the slot is empty; otherwise lowers $01 to switch the I/O area out, draws the projectile into sprite slot Y*4+3 through ConfigureCompositeSpriteSlot (which puts $01 back), and tail-enters MaskActorSpritesBehindScenery ($8FA2) with the projectile's Y in A to hide it behind the area's foreground pictures.\nClobbers: A, X, Y, processor flags, $01 transiently, $C5-$C7, sprite work buffers, and the masking routine's scratch.\nHardware: Decrements CPU-port $01 at $B3D4 and restores it in the composition helper before the tail transfer; updates sprite work buffers but does not directly write VIC-II registers."
   },
   {
    "address": 47439,
