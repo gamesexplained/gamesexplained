@@ -17,12 +17,14 @@ None.
 
 ## Candidates
 
-None.
+- **A player that presses during a tone makes the game look harder than it is.** Flagman reads no button while a flag's tone or a delay runs, so a scripted player that pressed on a timer lost presses at random, fell a press behind the game and took misses; the first long run seemed to show the game stalling at 20 and failing at 30, 60 and 100. It was caught when a hook on the game's compare showed the expected flag one position ahead of the pressed one. The steps skill's references row would say: press only when the program is back in the loop that reads the buttons, and let go once the game has taken the press. No other game's notes show it yet.
 
 ## Maintainer asks
 
-None.
+- **Have `check_listing.py` name the words in a game's comments that look like labels and match none.** The sample of 60 found two comments naming routines that do not exist (`key_to_index`, `read_keys`), and a search afterwards found six more stale names in this listing (`digit_1`, `pick_flag`, `best_a` and others). Each reads as right and sends a reader looking for nothing. Across the repository the same pattern matches 6,164 words in 368 listings, most of them fine (names from BASIC, another program's labels), so a check that fails is not possible; a warning for the game a branch changes, listing the words, would have caught all eight here before the sample.
 
 ## What cost the most time
 
 A player that presses only when the program is back in its input loop, written first instead of after two runs that missed at random.
+
+macOS 27.0.1 on Apple silicon, Python 3.9.6, Node 24.18.0; the kit's SM5A, MAME 0.289 for the ROM set's checksums.

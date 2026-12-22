@@ -1128,7 +1128,7 @@ const io = {
   beta: () => state.pad ? 0 : 1,
   buzz: (level, T) => { if (buzzer) buzzer.edge(level, T); },
 };
-const game = FlagmanPort(io), it = game.run();
+const game = FlagmanPort(io);
 const ai = FlagmanAuto();
 const screen = flagmanScreen(document.getElementById('screen'), { label: "Flagman's screen, as the port lights it" });
 let target = 0, lastNow = null, shownLit = '';
@@ -1139,7 +1139,9 @@ function frame(now) {
     const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
     if (!paused) {
       target += dt * HZ;
-      while (game.T < target) { it.next(); if (auto) autoKeys = ai.step(game); }
+      // a block of the program at a time (runFor), so that a show of flags, which has no button to wait
+      // for, is drawn as it goes and not only at its end
+      while (game.T < target) { game.runFor(Math.min(160, target - game.T)); if (auto) autoKeys = ai.step(game); }
     }
     const lit = game.lit(), key = lit.join(); if (key !== shownLit) { screen.show(lit); shownLit = key; }
     document.getElementById('status').textContent = auto ? 'the computer is playing' : '';

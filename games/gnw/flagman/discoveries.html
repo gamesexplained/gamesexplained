@@ -64,10 +64,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 @media (max-width:600px){.pp-read{display:block;overflow-x:auto}}
 
 .pp-repeat{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px;font-family:var(--fm);font-size:13px;text-align:center}
-.pp-repeat div{border:1px solid var(--line);border-radius:4px;padding:4px 0;cursor:pointer}
-.pp-repeat div b{display:block;font-size:17px}
-.pp-repeat div small{color:var(--ink-mute)}
-.pp-repeat div.on{background:var(--hl);border-color:var(--coral)}
+.pp-repeat button{padding:4px 0;font-size:13px}
+.pp-repeat button b{display:block;font-size:17px}
+.pp-repeat button small{display:block}
+.pp-repeat button.on{background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
 .pp-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;font-family:var(--fm);font-size:14px}
 .pp-row span{display:inline-block;width:22px;text-align:center;border-radius:3px}
 .pp-row span.on{background:var(--hl);outline:1px solid var(--coral)}
@@ -87,24 +87,23 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Secret: from the 61st flag on, nothing new</h2>
   <div class="plate">
     <div class="pp-two pp-frame"><div id="rep-screen"></div><div><div class="pp-repeat" id="rep"></div></div></div>
-    <p class="cap" id="rep-cap">Positions 60 to 99 of a real game's row of flags. Each shows its flag, and under it the earlier position it repeats. Press one to see both.</p>
+    <p class="cap" id="rep-cap">Positions 60 to 99 of a real game's row of flags. Each tile shows its position, its flag, and after = the earlier position whose flag it repeats. Press a tile to see that flag on the screen.</p>
   </div>
   <p>The program keeps the row of flags in 30 memory cells, two flags to a cell, so it has room for 60 (<a href="how-it-works.html#sequence">How it works, section 01</a>). What happens after that? <code>add_flag</code> looks at the tens digit of the new position, and from 6 up it writes nothing at all. <code>get_flag</code> goes back to the cells of positions 0 to 39 and reads them through a shuffled table of columns: 4, 1, 7, 9, 2, 6, 3, 8, 0, 5.</p>
-  <p>So from the 61st flag on, the flagman adds no new flag. Each "new" flag is one you have already pressed, and the rows from 61 to 100 flags all end with the first 40 flags again, in that fixed order. Each of the first 40 comes back once: positions 60 to 79 repeat positions 0 to 19, and positions 80 to 99 repeat 20 to 39, each ten in a shuffled order.</p>
-  <p>Nobody playing would notice. To reach it you have to press back a row of 61 flags without three mistakes, and the round before takes about 40 seconds just to show.</p>
+  <p>So from the 61st flag on, the flagman adds no new flag. Each "new" flag repeats one from earlier in the row, picked in that fixed shuffled order. Each of the first 40 comes back once: positions 60 to 79 repeat positions 0 to 19, and positions 80 to 99 repeat 20 to 39, each ten in a shuffled order.</p>
+  <p>Nobody playing would notice. To get there you have to copy a row of 60 flags without your third mistake, and the round before takes about 40 seconds just to show.</p>
 </section>
 
 <section id="d02">
   <p class="fig">02 · 100 points</p>
-  <h2 class="t">Secret: the score stops at 99, and 100 plays a fanfare</h2>
+  <h2 class="t">Secret: at 100 the score goes back to 00, with a fanfare</h2>
   <div class="plate">
     <div class="pp-two pp-frame"><img class="photo" src="reference/score-100.png" width="966" height="624" alt="Flagman's screen at 100 points: both feet up with flags 3 and 4, the digits reading 3:00">
-      <div><p class="pp-mono">At 100: both feet up, the score back to 00.</p><div class="pp-bar"><button type="button" id="fanfare">▶ Hear the fanfare</button></div></div></div>
-    <p class="cap">The fanfare is four notes, played by this site's port of <code>fanfare_tones</code>. On the unit it plays over and over for two to three seconds.</p>
+      <div><p class="pp-mono">At 100: both feet up. The digits read 3:00: three misses left, and the score back to 00.</p><div class="pp-bar"><button type="button" id="fanfare">▶ Hear the fanfare</button></div></div></div>
+    <p class="cap">The fanfare is four notes, played over and over for two and a half seconds here, as the unit plays them until the clock has counted two or three seconds; the notes come from this site's port of <code>fanfare_tones</code>.</p>
   </div>
   <p>The score is two decimal digits. When it would go from 99 to 100, <code>score_up</code> wraps it to 00 instead and tells the program, which jumps to <code>score_100</code>. That routine sets the best score for the game to 99, puts the score back to 00, and raises both of the flagman's feet with a fanfare. Then the game goes on, with the misses you had left.</p>
-  <p>In Game A that means a new row of flags: the next round has one flag again, and every round writes its new flag over the old row. In Game B it is the 100th right press, which takes about a minute and a quarter at full speed.</p>
-  <p>It also sets a bit in the cell <code>state_1c</code> that nothing in the program ever reads.</p>
+  <p>In Game A that means a new row of flags: the next round has one flag again, and every round writes its new flag over the old row. In Game B it is the 100th right press, about a minute and a quarter of play for a player who never misses.</p>
 </section>
 
 <section id="d03">
@@ -114,7 +113,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="pp-notes" id="b-notes"></div>
     <p class="cap" id="b-cap">Each pair: the note Game B plays when it lights the box, and the note it plays when you press the right button.</p>
   </div>
-  <p>When Game B lights a box, it plays that flag's note, from the flag's number 0 to 3. When you press the right button, the flagman raises the flag and plays a note again, but this time the program hands <code>play_tone</code> the button's bit instead of its number: 1, 2, 4 or 8. <code>play_tone</code> counts down from what it is given, so 1 counts as flag 2, 2 as flag 3, and 4 and 8 as flag 4.</p>
+  <p>When Game B lights a box, it plays that flag's note. Inside the program the flags are numbered 0 to 3, and <code>play_tone</code> counts down from that number to pick the note: 0 gives flag 1's note, 1 flag 2's, and so on. When you press the right button, the flagman raises the flag and plays a note again, but this time the program hands <code>play_tone</code> the button's own signal instead, which is 1, 2, 4 or 8 for buttons 1 to 4. Counted down the same way, 1 gives flag 2's note, 2 gives flag 3's, and 4 and 8 both give flag 4's, the last one.</p>
   <p>So pressing 1 sounds flag 2's note, pressing 2 sounds flag 3's, and 3 and 4 both sound flag 4's. Game A gives <code>play_tone</code> the flag's number both times, and gets it right.</p>
 </section>
 
@@ -122,13 +121,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">04 · Holding a button</p>
   <h2 class="t">Secret: hold the button and the bars stop</h2>
   <p>A press counts once: after it, the program waits for the button to go up before it takes another. That wait has no time limit, and the bars do not run in it. So after a right press, keep the button down and the game stands still, with the clock still running, until you let go.</p>
-  <p>It works in both games. In Game A you can stop after every flag to think about the next one; in Game B you can rest before each new number.</p>
+  <p>It works in both games. In Game A you can stop after every flag to think about the next one; in Game B you can rest before each new number. You can try it on the <a href="play.html">Play tab</a>.</p>
 </section>
 
 <section id="d05">
   <p class="fig">05 · After a game</p>
   <h2 class="t">Secret: the flagman still answers the buttons</h2>
-  <p>When a game ends, the screen keeps the last picture for five or six minutes before the clock comes back. In that time the chip sleeps, but the buttons 1 to 4 still wake it, and the flagman raises the flag of the button you press until you let go. In the clock the same buttons do nothing.</p>
+  <p>When a game ends, the screen keeps the last picture for five or six minutes before the clock comes back. In that time the chip sleeps, but the buttons 1 to 4 still wake it, and the flagman raises the flag of the button you press. It stays up after you let go, until you press another. The redrawn screen also shows the five time bars standing for the minutes left before the clock comes back, one going out each minute. In the clock the same buttons do nothing.</p>
 </section>
 
 <section id="d06">
@@ -137,15 +136,16 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate"><div id="test-screen"></div>
     <p class="cap">Every segment lit, as <code>lcd_test</code> draws it while the pad is held at power on.</p></div>
   <p>The board has a test pad that MAME calls "Infinite Lives". When a miss comes, <code>miss</code> checks it first: with the pad held, the flagman raises all four flags and the alarm plays, but no miss is taken off. A game with the pad held never ends.</p>
-  <p>The program also checks the pad once at power on. Held then, it lights every segment of the screen and waits until the pad is let go: a test for the factory. Then it starts as usual, so the pad has to be let go before a game can start. On the <a href="play.html">Play tab</a> you can hold it with a tick box.</p>
+  <p>MAME's notes say the pad "only works after power-on". In fact the program reads it at every miss, so it works whenever it is held at that moment. Held at power on, it does something else. The program checks it once then too. Held then, it lights every segment of the screen and waits until the pad is let go: a test for the factory. Then it starts as usual, so the pad has to be let go before a game can start. On the <a href="play.html">Play tab</a> you can hold it with a tick box.</p>
 </section>
 
 <section id="d07">
   <p class="fig">07 · Left behind</p>
-  <h2 class="t">A bit nobody reads, and a test that cannot fail</h2>
-  <p><b>A bit set at 100.</b> <code>score_100</code> sets bit 1 of <code>state_1c</code>. No instruction in the program reads it. Perhaps it was meant to mark a player who reached 100.</p>
+  <h2 class="t">A bit nobody reads, a test that cannot fail, and empty pages</h2>
+  <p><b>A bit set at 100.</b> <code>score_100</code> sets bit 1 of <code>state_1c</code>. No instruction in the program reads it.</p>
   <p><b>A test that cannot fail.</b> When <code>add_flag_odd</code> puts a new flag in a cell, it checks whether the flag is 0, 1, 2 or 3, one at a time. If it were none of them, the program would go on to <code>add_flag_even</code>. The flag comes from two bits of the divider, so it is always one of the four, and that last jump never happens.</p>
-  <p><b>31 segments with nothing drawn.</b> The chip can light 72 segments; Flagman's screen has 41. Two of the chip's nine latches have nothing on the screen at all, although <code>draw_screen</code> still fills them.</p>
+  <p><b>31 segments with nothing drawn.</b> The chip can light 72 segments; Flagman's screen has 41. The chip drives them in nine groups of eight, called latches, and two of the nine have nothing on the screen at all, although <code>draw_screen</code> still fills them.</p>
+  <p><b>Five empty pages.</b> The chip's program memory is 29 pages of 64 bytes. The program ends on page $17; pages $18 to $1C hold nothing but the do-nothing SKIP instruction.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -1183,7 +1183,7 @@ function playEdges(run) {
   const scr = flagmanScreen(document.getElementById('rep-screen'), { label: 'The flagman showing the chosen flag' });
   const box = document.getElementById('rep');
   for (let p = 60; p < 100; p++) {
-    const d = document.createElement('div'); d.innerHTML = '<small>' + p + '</small><b>' + (ai.flagAt(M, p) + 1) + '</b><small>=' + repeats(p) + '</small>';
+    const d = document.createElement('button'); d.type = 'button'; d.innerHTML = '<small>' + p + '</small><b>' + (ai.flagAt(M, p) + 1) + '</b><small>=' + repeats(p) + '</small>';
     d.onclick = () => pick(p); box.appendChild(d);
   }
   function pick(p) {
@@ -1194,7 +1194,7 @@ function playEdges(run) {
   pick(60);
 })();
 // ---- 02: the fanfare, from the port
-document.getElementById('fanfare').onclick = () => playEdges(P => P.sub.fanfare_once());
+document.getElementById('fanfare').onclick = () => playEdges(P => { const t0 = P.T; while (P.T - t0 < 2.5 * HZ) P.sub.fanfare_once(); });
 // ---- 03: Game B's notes, shown and pressed
 (function () {
   const holder = document.getElementById('b-notes');

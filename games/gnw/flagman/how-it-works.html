@@ -93,7 +93,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="pp-bar"><label class="pp-mono" for="pos">position</label><input id="pos" type="range" min="0" max="99" value="7"><span id="pos-out" class="pp-mono"></span></div>
     <div class="pp-bar"><button type="button" id="seq-show">▶ Show the row up to here</button></div>
     <p class="cap" id="seq-cap"></p>
-    <p class="cap">The cells as a real game left them after 60 rounds, played by the computer player on this site's port of the program. Each cell holds two flags: the top one for a position whose tens digit is even, the bottom one for an odd tens digit. <code>get_flag</code> finds a position's place: the row from its tens digit, the column from its units.</p>
+    <p class="cap">The cells as a real game left them after 60 rounds, played by the computer player on this site's port of the program. Each cell holds two flags: the top one for a position whose tens digit is even, the bottom one for an odd tens digit. <code>get_flag</code> finds a position's place: positions 0 to 19 are in row 1, 20 to 39 in row 2 and 40 to 59 in row 3, and the column is the position's last digit.</p>
   </div>
   <p>Position 7 is in row 1, column 7, in the cell's top two bits. Position 17 shares that cell, in its bottom two bits. Positions 20 to 39 use row 2 the same way, and 40 to 59 row 3.</p>
   <p>From position 60 there is no row 4. Instead <code>get_flag</code> goes back to rows 1 and 2 and takes the column from a shuffled table, so position 60 is the flag at position 4, position 61 the flag at 1, and so on (<a href="discoveries.html#d01">Discoveries, section 01</a>).</p>
@@ -102,7 +102,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <section id="new-flag">
   <p class="fig">02 · A new flag each round</p>
   <h2 class="t">The new flag comes from the clock's counter</h2>
-  <p>At the start of every round, <code>new_round</code> reads the chip's divider, the counter that ticks 32,768 times a second to keep the clock. It keeps the two lowest bits of what it reads, a number from 0 to 3, which is as good as random: it depends on the exact moment the round starts. That is the new flag.</p>
+  <p>At the start of every round, <code>new_round</code> reads the chip's divider, the counter that ticks 32,768 times a second to keep the clock. It keeps the two lowest bits of what it reads, a number from 0 to 3, which is as good as random: it depends on the exact moment the round starts. That is the new flag. Game B picks each of its numbers the same way.</p>
   <p><code>add_flag</code> writes it at the position the score names. After three rounds the score is 3, so the new flag goes in position 3, the fourth flag of the row. Then the flagman shows the row from position 0, one flag at a time, and waits for you to press it back.</p>
   <p>A miss does not add a flag. The program sets a mark, and after a short pause it shows the same row again from the start.</p>
 </section>
@@ -118,7 +118,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap" id="speed-cap"></p>
     <p class="cap">Times measured on the kit's model of the chip, for each tens digit of the score, and run here at that speed. In Game B, <code>b_bar_start</code> picks the number of steps a bar takes from the score's tens digit: 16 at 0 to 9, 14 at 10 to 19, then 7, 6, 5 and 4, and 3 from 60 on. At 0 to 9 each bar also waits a little before its first step.</p>
   </div>
-  <p>So the difficulty of the two games grows in different ways. Game A only ever gets longer: by the 30th round you have to remember 31 flags, but each press still gets five seconds. Game B only ever gets faster: from 60 points the five bars last a fifth of a second together.</p>
+  <p>So the difficulty of the two games grows in different ways. Game A only ever gets longer: by the 30th round you have to remember 30 flags, but each press still gets five seconds. Game B only ever gets faster: from 60 points the five bars last a fifth of a second together.</p>
   <p>The bars start when the number's note has finished, so in Game B there is a little more time than the bars show.</p>
 </section>
 
@@ -144,9 +144,11 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="fig">06 · A miss and the end</p>
   <h2 class="t">A miss waits for the clock</h2>
   <div class="plate"><img class="photo" src="reference/miss.png" width="966" height="624" alt="Flagman's screen after a miss: all four flags up, the digits reading 2:04">
-    <p class="cap">A miss: all four flags go up. The first digit now shows 2, the misses left.</p></div>
+    <p class="cap">A miss: all four flags go up. The digit before the colon now shows 2, the misses left.</p></div>
+  <div class="plate"><div class="pp-bar"><button type="button" id="alarm">▶ Hear the miss's alarm</button></div><p class="cap">Played once by this site's port of <code>miss_tone</code>; the unit repeats it until the pause ends.</p></div>
   <p>A wrong flag, two buttons at once, or the bars running out are all misses. The flagman raises all four flags and a two-note alarm plays over and over. It stops when the clock has counted two more seconds, so a miss lasts between one and two seconds, depending on where the second was when it happened.</p>
   <p>After the third miss, the score is set against the best for that game, and the higher of the two becomes the new best. Then the chip goes to sleep with the last picture on the screen. Five or six minutes later it puts the clock back by itself, or at once if you press Time.</p>
+  <p>To see a game's best score, hold Game A or Game B down: the best shows until you let go, and then the game starts.</p>
 </section>
 
 <section id="clock">
@@ -154,7 +156,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">A clock with a waving flagman</h2>
   <div class="plate"><div id="clock-screen"></div>
     <p class="cap">The clock as <code>clock_second</code> draws it: each second the flagman puts up the next flag, in the order 1, 2, 4, 3.</p></div>
-  <p>When you put the batteries in, or press the ACL button on the back, the clock starts at 12:00 and waits for you to set it: button 1 adds an hour and button 2 a minute, again every quarter second while held. The minute button uses the clock's own code for adding a minute, so pressing it at :59 moves the hour on too. The seconds start from 0 when you leave the setting.</p>
+  <p>When you put the batteries in, or press the ACL button on the back, the clock starts at 12:00 and waits for you to set it: button 1 adds an hour and button 2 a minute, and held down, either one goes on adding, four times a second. The minute button uses the clock's own code for adding a minute, so pressing it at :59 moves the hour on too. The seconds start from 0 when you leave the setting.</p>
   <p>Starting a game from the clock turns the screen off for about a quarter of a second first. The clock keeps time all through a game: every loop of the game checks the chip's one-second flag.</p>
 </section>
 </main>
@@ -1193,7 +1195,7 @@ const HZ = 16384;
     const q = place(p), id = 'g' + q.row + q.col + (q.hi ? 'h' : 'l');
     document.getElementById(id).classList.add('cur');
     const f = flagAt(p);
-    scr.show(flagmanPose([f]).concat([FLAG_BOXES[f]]));
+    scr.show(flagmanPose([f]));
     document.getElementById('pos-out').textContent = p + ': flag ' + f;
     let cap = 'Position ' + p + ' is in row ' + q.row + ', column ' + q.col + ', the ' + (q.hi ? 'top' : 'bottom') + ' two bits: flag ' + f + '.';
     if (p >= 60) { const same = [...Array(40).keys()].find(x => { const z = place(x); return z.row === q.row && z.col === q.col && z.hi === q.hi; }); cap += ' That is the place of position ' + same + ': past 60 the flags are old ones.'; }
@@ -1265,6 +1267,14 @@ const HZ = 16384;
     document.getElementById('note-cap').textContent = 'Flag ' + f + ': ' + Math.round(1 / period) + ' cycles a second for ' + ((end - t0) / HZ).toFixed(2) + ' s, ' + edges.length + ' switches of the buzzer pin.';
   }
   for (const b of document.querySelectorAll('[data-note]')) b.onclick = () => play(+b.dataset.note);
+  document.getElementById('alarm').onclick = () => {
+    const edges = []; const P = FlagmanPort({ buzz: (level, T) => edges.push([level, T]) });
+    const t0 = P.T; P.sub.miss_tone_once(); if (!edges.length) return;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const rate = ctx.sampleRate, n = Math.ceil((P.T - t0) / HZ * rate) + 1, buf = ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
+    let level = 0, k = 0; for (let i = 0; i < n; i++) { const T = t0 + i / rate * HZ; while (k < edges.length && edges[k][1] <= T) level = edges[k++][0]; d[i] = level ? 0.15 : -0.15; }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+  };
 })();
 // ---- 07: the clock, run by the port: Time pressed after power on, then the clock as it draws itself
 (function () {
