@@ -7,35 +7,23 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `40-sweep`: "When a documented disassembly or source of another version exists": the game is the program System 3 re-released in 1990 as Last Ninja Remix, already audited in this repository, so its names and comments were mapped onto all fifteen parts before any code was read, and the method is declared in `game.json` "accuracy".
+- `60-verify`: "For each wrong comment, whether the sample is bad or not, say what it believed, search the listing for every comment that says the same, and correct them together": the 22 wrong comments came from five carried beliefs, and fixing each everywhere regenerated 1,405 comments and renamed 3,386 labels across the fifteen parts.
+- `50-coverage`: "A carried comment reads as right and can still describe the first copy only": the reset routine's list of stores and the music drivers' pattern commands were read again against each level's own bytes, and differed in four levels.
+- `60-verify`: "Comments a program wrote, a decoder describing every record of a format from templates": the sample's template stratum found the scene pointers described without their relocation, four of five wrong.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+None. The one silent failure, labels whose hexadecimal suffix names the other version's address, is the one Batman's run met in `games/c64/batman` and fixed in `kit/scripts/carry.py`; this run carried with its own scripts, not `carry.py`, so the ask below covers it.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- **Make check_listing.py warn on a label whose hex suffix names another address.** Carrying names from one version or part to another keeps labels such as `b_9157` or `ScanAndNormalizeInputLocal92b2` at addresses they no longer name. Here 3,200 such labels came from carrying The Last Ninja Remix's names onto Last Ninja 2, and only the 60-verify sample found them; Batman's run met the same with 120. A warning in `kit/scripts/check_listing.py` for any label ending in four hex digits that differ from its own address would catch every one before the sample.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+Fitting another game's page scripts to this one's addresses (the Remix's Maps and Graphics tabs moved by a different offset in each level); a note in `kit/skills/core/70-minisite` on reusing a sibling game's widgets, looking every address up by label rather than shifting it, would have saved the most.

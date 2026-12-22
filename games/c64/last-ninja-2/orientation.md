@@ -30,7 +30,7 @@ MANSION`, `7B.FINAL BATTLE`; the `A` files' names are padded with `$C0`).
 The engine has a stretch of code that would turn on cheats, switched off:
 at `$1784` and `$1796` a `LDA #$00` / `BEQ` pair jumps over two patches
 (one writes `LDA` over an instruction in the level, picked by a table at
-`$17BB`/`$17C2`; the other copies `LDA #$01 : STA $02AF : NOP` from
+`$17BB`/`$17C2`; the other copies `LDA #$01 : STA $02AF` (five bytes) from
 `$17B5` into the level, picked by `$17C9`/`$17CF`). The game's own code
 never takes those branches.
 
