@@ -71,6 +71,10 @@ Found in the code, not in the manual.
 - **Each flag has its own note**, falling from flag 1 to flag 4: about
   2,640, 2,270, 1,940 and 1,740 Hz (play_tone; *live* from the buzzer's
   edges).
+- **Game B's press is one note off.** After a right press the flagman's
+  tone is chosen from the button's bit instead of its number, so box 1
+  sounds flag 2's note, box 2 flag 3's, and boxes 3 and 4 flag 4's
+  (play_tone).
 - **Past 60 flags, nothing new.** The sequence has room for 60 flags.
   From the 61st flag on, add_flag writes nothing, and each "new" flag is
   one of the first 40 again, in a fixed shuffled order (get_flag,

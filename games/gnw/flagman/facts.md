@@ -47,7 +47,7 @@ December 2026, with the scripts in `work/tools/` (not committed).
 | Game B's best | $0B, $0C |
 | Game A's sequence, two flags a cell | $10-$19, $20-$29, $30-$39 |
 | last button / random index | $1A (key) |
-| mode: Game B, button held, pause, game over | $1B bits 0-3 |
+| mode: Game B, button held, a press's tone or a pause to come, the game ending | $1B bits 0-3 |
 | a miss to replay; set at 100, never read; Time taken | $1C bits 0, 1, 2 |
 | the count: Game A's position, Game B's score | $2A, $2B |
 | flags up | $3A |
@@ -77,8 +77,8 @@ December 2026, with the scripts in `work/tools/` (not committed).
 ## Controls
 
 - In the clock, Time does nothing; Game A or Game B starts a game. Held,
-  the game's best score shows; the game starts when it is let go
-  (show_best, hold_wait).
+  the game's best score shows; the game starts when Time, Game A and
+  Game B are all up (show_best, hold_wait).
 - Power on (and ACL) starts the time's setting at 12:00: button 1 adds
   an hour, 2 a minute, each repeating every quarter second while held
   (set_key: DTA reaches 4 after IDIV). The clock does not run while
@@ -137,6 +137,7 @@ December 2026, with the scripts in `work/tools/` (not committed).
   2 2,270 Hz for 0.12 s (tone_flag_2), flag 3 1,940 Hz for 0.11 s
   (tone_flag_3), flag 4 1,740 Hz for 0.11 s (tone_flag_4). *Live*, from
   the buzzer's edges on `kit/gnw/sm5a.js`.
+- After a right press in Game B the tone is chosen by the button's bit, not its index (play_tone): box 1 sounds flag 2's note, box 2 flag 3's, boxes 3 and 4 flag 4's (*live*, the sample's checker).
 - A miss: tone_flag_3 from 12 and tone_up from 13 in turn until two
   seconds' flags have come (miss_tone).
 - 100 points: tone_flag_4 from 12, tone_flag_3 from 12, tone_6 from 11

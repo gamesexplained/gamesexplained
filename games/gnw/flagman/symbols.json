@@ -1769,7 +1769,7 @@
   {
    "address": 357,
    "type": "line",
-   "text": "game_over: no misses left. compare_best sets the score against Game A's best (game_over_a, $0268) or Game B's: a score at least the best is the new best. Then mode bit 3 (the game is over) and the miss's picture and tone (miss_flags)."
+   "text": "game_over: no misses left. compare_best sets the score against Game A's best (game_over_a, $0268) or Game B's: a score at least the best is the new best. Then set_over sets mode bit 3 (the game ending) and the miss's picture and tone follow (miss_flags)."
   },
   {
    "address": 367,
@@ -1779,7 +1779,7 @@
   {
    "address": 378,
    "type": "line",
-   "text": "set_over: mode bit 3 (the game is over), then miss_flags on page $08."
+   "text": "set_over: mode bit 3 (the game ending), then miss_flags on page $08."
   },
   {
    "address": 384,
@@ -1839,7 +1839,7 @@
   {
    "address": 448,
    "type": "line",
-   "text": "key_index_34: the button's bit to its index, for 4 (index 2) and 8 (index 3); key_to_index ($0229) does 1 and 2."
+   "text": "key_index_34: the button's bit to its index, for 4 (index 2) and 8 (index 3); a_key ($0229) turns 1 and 2 into 0 and 1 itself ($0230-$023B)."
   },
   {
    "address": 456,
@@ -1874,7 +1874,7 @@
   {
    "address": 477,
    "type": "line",
-   "text": "count_to_score: count_tens and count_units into score_tens and score_units. Game A then has mode bit 2 set and waits for the button to go up (a_wait_up), Game B shows the pressed flag (show_draw)."
+   "text": "count_to_score: count_tens and count_units into score_tens and score_units. Game A then sets mode bit 2 and waits for the button to go up (a_round_done); Game B shows the pressed flag with its tone (show_draw)."
   },
   {
    "address": 492,
@@ -1899,12 +1899,12 @@
   {
    "address": 521,
    "type": "line",
-   "text": "miss_tone: the miss's tone, tone_flag_3 from 12 and tone_up from 13, again and again; TG on each pass. Each 1 Hz flag (tick, $0211: the clock keeps time) takes a bar. When both are gone, between one and two seconds as the second falls, miss_end."
+   "text": "miss_tone: the miss's tone, tone_flag_3 from 12 and tone_up from 13, again and again; TG ($020E) on each pass. Each 1 Hz flag calls add_second ($0211: the clock keeps time) and takes a bar. When both are gone, between one and two seconds as the second falls, miss_end."
   },
   {
    "address": 534,
    "type": "line",
-   "text": "miss_end: mode bit 1 cleared. With mode bit 3 (the game is over) on to over_sleep; otherwise after_miss."
+   "text": "miss_end: mode bit 1 cleared. With mode bit 3 (the game ending) it is cleared and on to over_sleep; otherwise after_miss."
   },
   {
    "address": 543,
@@ -1979,7 +1979,7 @@
   {
    "address": 640,
    "type": "line",
-   "text": "play_tone: A a flag's index 0-3 (or Game B's box bit, whose 1 and 2 count the same and whose 4 and 8 count as 3): flag 1's tone (tone_flag_1, $04C0), flag 2's (tone_flag_2, $04D6), flag 3's (tone_flag_3) or flag 4's (tone_flag_4). Each flag has a note of its own, falling from flag 1 to flag 4: about 2,640, 2,270, 1,940 and 1,740 Hz."
+   "text": "play_tone: A a flag's index 0-3: flag 1's tone (tone_flag_1, $04C0), flag 2's (tone_flag_2, $04D6), flag 3's (tone_flag_3) or flag 4's (tone_flag_4), taken by counting A down with ADX 15. Each flag has a note of its own, falling from flag 1 to flag 4: about 2,640, 2,270, 1,940 and 1,740 Hz. After a right press in Game B, A is the button's bit instead (key, 1, 2, 4 or 8), which counts as 1, 2, 3 and 3: so the press's tone is one flag off, box 1 sounding flag 2's note, box 2 flag 3's, and boxes 3 and 4 flag 4's."
   },
   {
    "address": 655,
@@ -1994,7 +1994,7 @@
   {
    "address": 674,
    "type": "line",
-   "text": "show_done: the count back to 0. Five bars (none if mode bit 2 is set: the pause after a round or a miss), the flags down, drawn. Then a_wait, or with mode bit 2, the pause (pause_then, $055D)."
+   "text": "show_done: the count back to 0. Five bars (none if mode bit 2 is set, as it is after a round or a miss), the flags down, drawn. Then a_wait, or with mode bit 2, the pause (pause_then, $055D)."
   },
   {
    "address": 677,
@@ -2089,7 +2089,7 @@
   {
    "address": 832,
    "type": "line",
-   "text": "show_best: entered with A the best's tens and B on its units: the best score into score_tens and score_units, drawn, while Game A or Game B is held (hold_wait)."
+   "text": "show_best: the callers (start_game, start_b) have put the best's tens into score_tens already and left B on the best's units: show_best copies the units into score_units (A, the old score_tens, is loaded again at once), draws, and waits in hold_wait while Time, Game A or Game B is held."
   },
   {
    "address": 840,
@@ -2099,7 +2099,7 @@
   {
    "address": 850,
    "type": "line",
-   "text": "hold_wait: the game's button still held: tick and look again. The game starts when it is let go (debounce first): so holding Game A or Game B shows that game's best score."
+   "text": "hold_wait: Time, Game A or Game B still held (read_game_keys reads the whole row): tick and look again. The game starts when all three are up (debounce first): so holding Game A or Game B shows that game's best score, and so does Time held after it."
   },
   {
    "address": 860,
@@ -2159,7 +2159,7 @@
   {
    "address": 971,
    "type": "line",
-   "text": "clear_all: every cell cleared, a row at a time from its column 12 down (clear_row): nothing in the chip's memory is kept, the best scores included. On to set_start ($05C0) on page $17."
+   "text": "clear_all: every cell cleared, a row at a time from column 12 down (clear_row), row 3 from column 11: nothing in the chip's memory is kept, the best scores included. On to set_start ($05C0) on page $17."
   },
   {
    "address": 988,
@@ -2304,17 +2304,17 @@
   {
    "address": 1111,
    "type": "line",
-   "text": "read_game_keys: ATR 7 selects R4 (Time, Game B, Game A); entered at read_buttons ($0458) ATR 11 selects R3 (the buttons 1-4). KTA: with nothing down it returns with a skip. A button down is waited on through the debounce loop (13 columns, 7 to 16), read again, and if it is still down, its bit goes into key and A, and the return is plain. Each read leaves its row selected for the KTA a loop does later."
+   "text": "read_game_keys: ATR 7 selects R4 (Time, Game B, Game A); entered at read_buttons ($0458) ATR 11 selects R3 (the buttons 1-4). KTA: with nothing down it returns with a skip. A button down is waited on through the debounce loop (12 columns, each counting from 7 to 16), read again, and if it is still down, its bit goes into key and A, and the return is plain. Each read leaves its row selected for the KTA a loop does later."
   },
   {
    "address": 1112,
    "type": "line",
-   "text": "read_buttons: ATR 11 (LAX 11; the LAX 7 before it is skipped in a run) selects R3, the buttons 1-4."
+   "text": "read_buttons: entered here, LAX 11 loads A (the LAX 7 before it is not run), and ATR 11 selects R3, the buttons 1-4. Entered at read_game_keys ($0457), LAX 7 loads A and this LAX 11 is skipped as the second of a run."
   },
   {
    "address": 1119,
    "type": "line",
-   "text": "debounce_keys: a wait of 13 columns, each counting from 7 to 16, then KTA again: a button let go in that time counts as none (a return with a skip)."
+   "text": "debounce_keys: a wait of 12 columns (BL 11 down to 0), each counting from 7 to 16, then KTA again: a button let go in that time counts as none (a return with a skip)."
   },
   {
    "address": 1129,
@@ -2369,7 +2369,7 @@
   {
    "address": 1197,
    "type": "line",
-   "text": "clear_row: a call (TRS $14) with B on a row's last column: 0 into each cell from there down to column 0."
+   "text": "clear_row: a call (TRS $14) with B on the column to start from: 0 into each cell from there down to column 0. clear_all starts four rows at column 12 and row 3 at column 11 (LB $F, $3B), so $3C is never cleared; nothing uses it."
   },
   {
    "address": 1201,
@@ -2619,12 +2619,12 @@
   {
    "address": 4122,
    "type": "line",
-   "text": "key ($1A): the last button read_keys found, as its K bit (1, 2, 4 or 8), and so in a game the flag pressed. It also holds the new flag's index between pick_flag and add_flag, picked from DTA or from the button, and Game B's number."
+   "text": "key ($1A): the last button read_buttons or read_game_keys found, as its K bit (1, 2, 4 or 8), and so in a game the flag pressed. It also holds the new flag's index between pick_flag and add_flag, picked from DTA or from the button, and Game B's number."
   },
   {
    "address": 4123,
    "type": "line",
-   "text": "mode ($1B): bit 0 Game B (clear in Game A), bit 1 a button is still held (read_keys waits for it to go up before it takes another), bit 2 a pause: no time bars while it is set, bit 3 the game is over."
+   "text": "mode ($1B): bit 0 Game B (clear in Game A); bit 1 a button is still held (set when a press is taken; the loops test it through test_held and clear it once the button is up); bit 2 set by a right press in Game A (a_right: after_tone then goes back to a_next) and by the end of a round or a miss (a_round_done, after_miss: a_input_start then shows no bars and the pause follows); bit 3 the game ending, set by set_over and cleared by miss_end before over_sleep."
   },
   {
    "address": 4124,
