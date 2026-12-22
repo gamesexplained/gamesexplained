@@ -45,5 +45,5 @@ Sources:
 
 ## Open questions
 
-- What speech word 1, said at the city's gate, says: no source quotes it,
-  and the samples were not played back for this write-up.
+- What speech word 1, said at the city's gate, says: no source quotes it.
+  It can be heard on the Music tab.
