@@ -37,6 +37,17 @@ A person's pass over the page, section by section (`AGENTS.md`,
   (`spic`, `spic f gauntlet`) are not in play memory, and the run made
   no `media.json` (`kit/skills/core/12-media`) to draw them from.
 
+- How it works says the manual gives the Valkyrie armour of "half the
+  damage of the others"; Mindscape's manual, which the Overview cites,
+  says her shield takes off 30 %. Find which manual the sentence came from
+  (U.S. Gold's European one was not read for the Overview) and correct it.
+- The Overview has no review from an American magazine: Compute!'s Gazette
+  (October 1987 to March 1988) and Ahoy! (issues 46-49) carried only
+  Mindscape's advertisements and news. Info, Commodore Magazine and RUN
+  were not searched.
+- The Deeper Dungeons' level files, and whether the unused "INSERT SIDE 2"
+  prompt has anything to do with them, were not looked at.
+
 ## Article ideas
 
 - A replay of a level's opening seconds: the generators filling the maze.

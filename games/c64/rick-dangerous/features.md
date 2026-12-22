@@ -58,7 +58,10 @@ Found in the code, not in the manual.
 | Joystick port 1 right and down act as the 2 and ← keys | live | the keyboard row 7 shares `$DC01` with port 1; port 1 down ends the game |
 | Collisions are worked out in software | traced | the code never reads `$D01E` or `$D01F` |
 
-## Open questions and answers
+## Open questions
+
+- Which trap in the first room is the boulder of the manual's drawing.
+
+## Answered
 
 - Points never earn a life: `$2D34` is written only at `$08C2` (the start), `$0A80` (the cheat) and `$0AE9` (a death), by `opcodes.py --refs`.
-- Which trap in the first room is the boulder of the manual's drawing.

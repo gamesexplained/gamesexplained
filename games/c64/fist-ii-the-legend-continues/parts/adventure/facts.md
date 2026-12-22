@@ -340,14 +340,7 @@ lighting the dark rooms (a zone's colours), 8 surviving the poison rooms
 
 ## Open questions
 
-- Two AI combinations: `$31F2` stores into `$B4` without `,X`, so
-  combination 8 sets up combination 5 in the hero's slot.
-- `$4A39` makes a negative step positive in place.
-- Only voice 1 restarts its vibrato on a new note (`$F6F0`).
-- 29 uncompressed head sprites at `$B746`-`$BEBF`, a character set at
-  `$E000`-`$E607` and 1,200 bytes at `$E910` have no reader found.
-- An older build's start-up at `$C280`-`$C3BA` is never reached.
-- How the port-1 second fighter would be switched on.
+See the game's `features.md`, Open questions, which the About tab shows.
 
 ## Live tests
 

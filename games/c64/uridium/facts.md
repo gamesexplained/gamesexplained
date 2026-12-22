@@ -124,7 +124,12 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   every sprite a shape every three frames, 66 frames in play. The blank
   shapes `$13`, `$1E`, `$1F`, `$3B`-`$3F`, `$6E`, `$6F`, `$9E` and `$9F`
   are never shown (the Graphics tab's recorder, on all fifteen
-  Dreadnoughts, in `test_ports.py`).
+  Dreadnoughts, in `test_ports.py`). Each of the Manta's 46 drawn frames,
+  `$40`-`$6D`, is in at least one of the twelve manoeuvres at
+  `manoeuvre_sequences` `$31E2`, and the four start tables `$3266`,
+  `$327C`, `$3292` and `$32A4` point at all twelve (read from the bytes).
+- Only enemy bullets (`bullet_move`) and homing mines (`mine_move`) test
+  the Manta's box (`hits_manta` `$1FF0`); fighters never do.
 - The Dreadnought scrolls by whole characters (`draw_map` copies 17 rows
   of 39 characters every frame) and by pixel through `$D016` (`$2C`).
   The stars stay still because `draw_stars` rewrites the star characters'

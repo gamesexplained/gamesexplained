@@ -88,10 +88,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       </select>
     </div>
     <div class="ex-read" id="ex-walk-read">Loading the listing…</div>
-    <p class="cap">The map is a JavaScript copy of the game's own map routine (<code>draw_map</code> at <code>$2B25</code>) and its ground routine (<code>terrain_at</code> at <code>$32D6</code>). The ground view is the game's own routine (<code>draw_ground_view</code> at <code>$1258</code>), run on the bytes in the listing.</p>
+    <p class="cap">The map is a JavaScript copy of the game's own map routine (<code>draw_map</code>) and its ground routine (<code>terrain_at</code>). The ground view is the game's own routine (<code>draw_ground_view</code>), run on the bytes in the listing.</p>
   </div>
   <p>A step is 16 units along the compass bearing, and the planet is 65,536 units across in each direction, so it wraps round: walk far enough east and you come back from the west. The map from above shows one cell for every 16 units at the lower height and one for every 32 at the higher. On the ground, the game draws the 24 cells round you. It draws the 16 cells two steps away first, then the 8 next to you on top of them, each at its compass direction on a 64-column horizon of which 40 columns are on the screen.</p>
-  <p>The game refuses a step when the top of a near tree trunk fills the middle of the view. It tests one character cell, row 3 and column 19 of the screen, for the colour of black on yellow (<code>step_forward</code> at <code>$162D</code>), and the step button here does the same.</p>
+  <p>The game refuses a step when the top of a near tree trunk fills the middle of the view. It tests one character cell, row 3 and column 19 of the screen, for the colour of black on yellow (<code>step_forward</code>), and the step button here does the same.</p>
 </section>
 
 <section id="terrain">
@@ -106,7 +106,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <div class="ex-read" id="ex-cell-read">Click a cell on the map above to see its four sums.</div>
   </div>
   <p>The method is Graham Relf's, from his earlier orienteering game The Forest. It starts from a single line of 256 heights, the profile. To find the ground at a point east <i>x</i> and north <i>y</i>, the game multiplies <i>x</i> and <i>y</i> by two small numbers, adds the products, and keeps the lowest 8 bits of the result: a number from 0 to 255 that says where to look along the profile. Doing this along five different directions and adding the five heights gives one <i>layer</i>. One direction alone would make parallel stripes. Five at different angles add up to blotches, as the layer pictures below the profile show.</p>
-  <p>The game works out four layers like this, each with its own five pairs of numbers. All forty numbers are the table <code>terrain_layers</code> at <code>$341B</code>, and the routine is <code>terrain_at</code> at <code>$32D6</code>. The layers decide the ground in order:</p>
+  <p>The game works out four layers like this, each with its own five pairs of numbers. All forty numbers are the table <code>terrain_layers</code>, and the routine is <code>terrain_at</code>. The layers decide the ground in order:</p>
   <table class="ex-tab">
     <tr><th>Test</th><th>Ground</th><th>On the map</th><th>Cells</th></tr>
     <tr><td>Layer 1 is 204 or less</td><td>water</td><td>pale blue, with ripples</td><td class="n">14.3 %</td></tr>
@@ -117,7 +117,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>neither</td><td>kind 0</td><td>jungle</td><td class="n">37.9 %</td></tr>
   </table>
   <p class="cap">Shares from 400,000 cells drawn at random across the planet.</p>
-  <p>The first layer's sum is also the ground's height, and two bits of the last layer's sum pick one of four map tiles for the cell (<code>map_tiles</code> at <code>$27F4</code>). A landing is safe on kinds 4, 6 and 8, about 30 % of the planet. Coming down on jungle or water is a crash, which costs 500 energy and sends you to a doorway's "Name the spot you wish to go to" (<code>crash</code> at <code>$2C03</code>).</p>
+  <p>The first layer's sum is also the ground's height, and two bits of the last layer's sum pick one of four map tiles for the cell (<code>map_tiles</code>). A landing is safe on kinds 4, 6 and 8, about 30 % of the planet. Coming down on jungle or water is a crash, which costs 500 energy and sends you to a doorway's "Name the spot you wish to go to" (<code>crash</code>).</p>
 </section>
 
 <section id="scenery">
@@ -126,10 +126,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p class="lede">The ground's kind picks a list of pictures. Each picture drawn picks the list for the next one.</p>
   <div class="plate">
     <div class="ex-gallery" id="ex-gallery"></div>
-    <p class="cap">The 43 pictures of the ground view, each drawn by the game's own routine (<code>draw_image</code> at <code>$2F99</code>) from its record in <code>object_records</code> at <code>$363F</code>. Any of them can also be drawn mirrored. Objects 20, 41 and 42 are never drawn in play: <a href="discoveries.html#unused">Discoveries</a> has them.</p>
+    <p class="cap">The 43 pictures of the ground view, each drawn by the game's own routine (<code>draw_image</code>) from its record in <code>object_records</code>. Any of them can also be drawn mirrored. Objects 20, 41 and 42 are never drawn in play: <a href="discoveries.html#unused">Discoveries</a> has them.</p>
   </div>
-  <p>For each of the 24 cells round you, the game picks a list of objects by the cell's kind of ground, two bits of its last layer's sum, and whether the cell is near or far (<code>scenery_list_for</code> at <code>$3443</code>). Its random numbers choose one object from the list, and the game draws it at the cell's place on the horizon. Every object's record names the list the next object comes from, so each object decides which objects can join it in the cell. After three objects the chain takes the first entry of each list, and an entry of 0 ends it.</p>
-  <p>Before drawing a cell, the game sets those random numbers from the cell's height (<code>draw_scenery_at</code> at <code>$10FF</code>), so a cell grows the same jungle every time it is drawn. Walk away and come back, and every tree is where it was.</p>
+  <p>For each of the 24 cells round you, the game picks a list of objects by the cell's kind of ground, two bits of its last layer's sum, and whether the cell is near or far (<code>scenery_list_for</code>). Its random numbers choose one object from the list, and the game draws it at the cell's place on the horizon. Every object's record names the list the next object comes from, so each object decides which objects can join it in the cell. After three objects the chain takes the first entry of each list, and an entry of 0 ends it.</p>
+  <p>Before drawing a cell, the game sets those random numbers from the cell's height (<code>draw_scenery_at</code>), so a cell grows the same jungle every time it is drawn. Walk away and come back, and every tree is where it was.</p>
   <p>A picture is a run of character cells. Each cell is a Spectrum colour byte and eight bytes of pixels, followed by a byte that says how far to move to the next cell. A colour byte of <code>$80</code> or more draws the cell's pixels over whatever is already there, behind a mask, so that trunks stand in front of the trees further back. The masks are tables at <code>$4400</code> and <code>$4500</code>. A colour byte of <code>$28</code> leaves the colour that is already there, which lets a tree's black outline sit on the blue sky.</p>
 </section>
 
@@ -139,9 +139,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <div class="plate">
     <div class="ex-attr" id="ex-attr"></div>
     <div class="ex-read" id="ex-attr-read">Click a swatch.</div>
-    <p class="cap">Each swatch is one Spectrum colour byte: the left half as a Spectrum shows it, the right half as the Commodore 64 draws it, through the table <code>attr_colours</code> at <code>$2F09</code>. Rows are the background colour, normal and then bright; columns are the foreground colour. The swatch with a frame is <code>$72</code>.</p>
+    <p class="cap">Each swatch is one Spectrum colour byte: the left half as a Spectrum shows it, the right half as the Commodore 64 draws it, through the table <code>attr_colours</code>. Rows are the background colour, normal and then bright; columns are the foreground colour. The swatch with a frame is <code>$72</code>.</p>
   </div>
-  <p>The ZX Spectrum colours its screen in blocks of 8 by 8 pixels, each with one byte: three bits for the foreground colour ("ink"), three for the background ("paper"), one for brightness and one for flashing. The Commodore 64's hires bitmap also colours blocks of 8 by 8 pixels, with one byte holding two of its 16 colours. So the conversion keeps every Spectrum picture as it was and changes each colour byte as it draws (<code>attr_to_colour</code> at <code>$2EFE</code>), through a table of 128 entries. The C64 has no flashing, so the flash bit is dropped, and the game uses it instead to mean "draw this cell behind a mask".</p>
+  <p>The ZX Spectrum colours its screen in blocks of 8 by 8 pixels, each with one byte: three bits for the foreground colour ("ink"), three for the background ("paper"), one for brightness and one for flashing. The Commodore 64's hires bitmap also colours blocks of 8 by 8 pixels, with one byte holding two of its 16 colours. So the conversion keeps every Spectrum picture as it was and changes each colour byte as it draws (<code>attr_to_colour</code>), through a table of 128 entries. The C64 has no flashing, so the flash bit is dropped, and the game uses it instead to mean "draw this cell behind a mask".</p>
   <p>The Spectrum's eight colours become the C64's black, blue, red, purple, green, cyan, yellow and white. Bright black, blue, red, magenta, green, cyan, yellow and white become black, light blue, light red, brown, light green, grey, orange and light grey. One entry breaks the pattern: <code>$72</code>, bright red on yellow, becomes light red on red. That is the doorway's colour, and the game finds a doorway by looking for it.</p>
 </section>
 
@@ -164,8 +164,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <tr><td>Run out</td><td class="n">set to 2,000</td><td><code>energy_gone</code> <code>$231A</code></td></tr>
   </table>
   <p>Flying over the map, the sonar, the beacons and the doorways cost nothing, though the game works out a charge or a refill for every doorway trip and then drops it (<a href="discoveries.html#refill">Discoveries</a>). Running out of energy is not the end: the game says "Energy gone", gives you 2,000, and asks where you want to go, as a doorway does. There is no game over.</p>
-  <p>The <b>sonar</b> ("Echo nearest") finds the nearest fragment, measuring distance as the distance east plus the distance north. Under 1,280 units, an echo comes back after a delay of a quarter of the distance, and the window gives its bearing. Further away, it still gives the bearing, with "Out of range" (<code>echo_nearest</code> at <code>$19A8</code>). For anything south-west of you, the bearing is wrong (<a href="discoveries.html#bearings">Discoveries</a>). The <b>beacons</b> are dropped where you stand, and "Fix 3 nearest" lists the three nearest with their distances and bearings, so you can find your way between them (<code>fix_beacons</code> at <code>$1BFD</code>). A <b>drone</b> carries the fragment you are standing on to any beacon less than 16,384 units away: the fragment's position becomes the beacon's (<code>send_to_beacon</code> at <code>$1A53</code>).</p>
-  <p>The <b>bugs</b> come one at a time. Each new view on the ground has a chance of (score + 1) in 256 of bringing one, where the score is the number of fragments you have seen, so they come more often as you do well (<code>maybe_new_bug</code> at <code>$1436</code>). A bug locks you into the weapons mode until you shoot it, and each shot costs 500.</p>
+  <p>The <b>sonar</b> ("Echo nearest") finds the nearest fragment, measuring distance as the distance east plus the distance north. Under 1,280 units, an echo comes back after a delay of a quarter of the distance, and the window gives its bearing. Further away, it still gives the bearing, with "Out of range" (<code>echo_nearest</code>). For anything south-west of you, the bearing is wrong (<a href="discoveries.html#bearings">Discoveries</a>). The <b>beacons</b> are dropped where you stand, and "Fix 3 nearest" lists the three nearest with their distances and bearings, so you can find your way between them (<code>fix_beacons</code>). A <b>drone</b> carries the fragment you are standing on to any beacon less than 16,384 units away: the fragment's position becomes the beacon's (<code>send_to_beacon</code>).</p>
+  <p>The <b>bugs</b> come one at a time. Each new view on the ground has a chance of (score + 1) in 256 of bringing one, where the score is the number of fragments you have seen, so they come more often as you do well (<code>maybe_new_bug</code>). A bug locks you into the weapons mode until you shoot it, and each shot costs 500.</p>
 </section>
 
 <section id="doorways">
@@ -181,9 +181,9 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
       <button type="button" id="ex-go">go there</button>
     </div>
     <div class="ex-read" id="ex-name-read"></div>
-    <p class="cap">A JavaScript copy of the game's sums (<code>name_destination</code> at <code>$0E23</code>). HOME arrives at 48,356 east and 48,609 north. "Go there" moves the walk above to the place.</p>
+    <p class="cap">A JavaScript copy of the game's sums (<code>name_destination</code>). HOME arrives at 48,356 east and 48,609 north. "Go there" moves the walk above to the place.</p>
   </div>
-  <p>A doorway is a cell whose last layer adds up to a number whose lowest byte is 12, about one cell in 260. Two in three are in jungle, and the rest on open ground. When a doorway is within two cells, the game draws its striped patch in front of you, at the middle of the bottom of the view (<code>scenery_doorway</code> at <code>$1183</code>). On your next step it checks the middle of the view for the doorway's colour, and if it is there, it asks "Enter doorway" (<code>after_step</code> at <code>$16B6</code>).</p>
+  <p>A doorway is a cell whose last layer adds up to a number whose lowest byte is 12, about one cell in 260. Two in three are in jungle, and the rest on open ground. When a doorway is within two cells, the game draws its striped patch in front of you, at the middle of the bottom of the view (<code>scenery_doorway</code>). On your next step it checks the middle of the view for the doorway's colour, and if it is there, it asks "Enter doorway" (<code>after_step</code>).</p>
   <p>Press E and the screen fills with stripes and asks you to name a place. The game turns the name into a position with two sums. The east position starts at 0, and for each letter it adds the letter's code and then turns the 16-bit number five places to the left, the bits that fall off the top coming back in at the bottom. The north position does the same over the name read backwards, from the end of the name to its second letter. The sums are the same in every game, so a name always leads to the same place, and a well-chosen name puts you one step from a fragment (<a href="discoveries.html#fragments">Discoveries</a>).</p>
 </section>
 
@@ -194,7 +194,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <figure><img src="reference/win.png" alt="The jungle with a window reading WOW, YOU DID IT!"><figcaption>The last screen of the game.</figcaption></figure>
     <figure><img src="reference/sonar-echo.png" alt="The sonar's window: 178 degrees, Out of range"><figcaption>The sonar's answer for a fragment 1,344 units away.</figcaption></figure>
   </div>
-  <p>After every step, the game checks whether all nine fragments lie on the cell you are standing in (<code>check_win</code> at <code>$0DBA</code>). Fragments start far apart, so the way to bring them together is to drop a beacon, send every fragment to it with the drones, and then walk to the beacon. When the last check passes, a window says "WOW, YOU DID IT!" and the program stops: its last instruction is a jump to itself (<code>game_won_halt</code>).</p>
+  <p>After every step, the game checks whether all nine fragments lie on the cell you are standing in (<code>check_win</code>). Fragments start far apart, so the way to bring them together is to drop a beacon, send every fragment to it with the drones, and then walk to the beacon. When the last check passes, a window says "WOW, YOU DID IT!" and the program stops: its last instruction is a jump to itself (<code>game_won_halt</code>).</p>
   <p>The score in the menu is the number of different fragments you have seen. It counts each one once, and the "Found:" line in the objects menu shows their numbers.</p>
 </section>
 
