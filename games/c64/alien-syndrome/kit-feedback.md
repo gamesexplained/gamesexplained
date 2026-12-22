@@ -7,35 +7,37 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `kit/skills/core/60-verify`: "Correct every comment the sample found wrong, and every other comment that says the same thing": each of the 17 corrections was carried to the same comment in the other parts, 144 in all, and the round-specific ones (the packed file's name and end) were worked out part by part from the snapshot.
+- `kit/skills/core/75-review`: "Fix each weakness that holds, check any claim a repair adds against the code or a live run": the reader's claims about the clock, the map reset and the score digits were each read in the code before the pages changed, and all three held.
+- `kit/skills/core/70-minisite`: "a Graphics tab drawing every shape its moving things are drawn with": the sprite banks were drawn for every part, which turned up the boss names spelled in sprite letters.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+Comments carried from one part to the next with `kit/scripts/carry.py`
+kept facts that are true only of the first part: rounds 2 to 7 all said
+their packed file was "file I" ending at `$C07C`, round 1's. Nothing
+failed; a checker found it in the sample. A line in `50-coverage` would
+say that a carried comment naming a file, an end address or a count is
+read again in its new part.
+
+A wrong digit name in a score routine ("tens" for the digit the status bar
+shows as hundreds) put every points figure in the notes out by ten until
+the reader compared the stored top score with the screen. A line in
+`60-verify` would say to check one score figure against what the screen
+prints.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+None.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A map renderer shared by the kit for tile-based C64 maps (tile table,
+map, charset and colour per tile) would have saved writing one per game.
+
+Run on Linux x86_64 (Claude cloud container), VICE (vice-mcp build),
+regenerator2000 0.9.20, Python 3.13, Node 22 with the kit's Playwright.

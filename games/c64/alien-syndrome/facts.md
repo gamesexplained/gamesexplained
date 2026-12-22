@@ -70,8 +70,20 @@ from reading the code in the snapshot named in `orientation.md`.
 - Weapons: 0 gun, 1 fireball, 2 laser, 3 flamethrower, 4 bomb (`weapon`,
   `weapon_routine_table_lo`); the weapon is kept from round to round
   (`saved_weapon`, $FF64).
-- Losing a life undoes the map changes made since the round began
-  (`restore_round_start`, up to 63 changes at `$B200`).
+- When the clock runs out, each player loses a life and the round starts
+  again from its first byte, with the map changes made since the round
+  began undone (`time_up_sequence`, `restart_after_death`,
+  `restore_round_start`, up to 63 changes at `$B200`). An ordinary death
+  leaves the map as it is (`lose_life`). A boss whose clock runs out
+  restarts with the clock from `clock_start` (boss 1 `first_start_flag`).
+- Scores are five stored digits printed with two zeros after them, so the
+  last stored digit is the hundreds (`add_score`, the top score
+  0,1,0,0,0 shown as 100000). A comrade pays 100 to 900, then 1,000 to
+  6,000 and 8,000 (`comrade_tens`); a bonus box 100, 500, 1,000, 3,000,
+  5,000 or 10,000 (`bonus_handler`); the round-complete screen 200 for
+  each comrade (`count_comrades`). Against a boss the fireball and the
+  bomb do 2 a hit, the rest 1 (`weapon_damage`).
+- Only one alien bullet flies at a time (`alien_fire`, `bullet_state`).
 - Aliens appear at map tiles the table at `$3000` marks, near the camera,
   up to eight at once (`spawn_alien`, `alien_flags`).
 - Bosses: boss 1 has a first form (its eyes) and a second form with

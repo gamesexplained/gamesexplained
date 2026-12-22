@@ -6,3 +6,4 @@ labelled as candidates.
 
 | Effect | Poke | Status |
 |---|---|---|
+| Infinite time: the clock never counts down | `$07FE` (`count_clock`) = `$60` (RTS) in round 1 | candidate |

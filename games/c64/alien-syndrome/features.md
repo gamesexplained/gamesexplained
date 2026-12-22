@@ -23,7 +23,7 @@ Sources:
 | Pick Ricky or Mary | live | title `character_select`, `draw_select_page`; colours in `player1_colour` |
 | Rescue every comrade, then the exit opens | confirmed | round `comrade_handlers`, `comrades_left` ($6C), `exit_handler`, `closed_exit_handler`; live in round 1 |
 | 16 comrades in round 1 | confirmed | `setup_round` sets `comrades_left` to 16 in every one of rounds 1 to 6 |
-| A clock that ends the game at 0 | confirmed | `count_clock`, `time_up`, `time_up_sequence`; the start set by `clock_start` and the loop count |
+| A clock; at 0 each player loses a life and the round starts again | confirmed | `count_clock`, `time_up`, `time_up_sequence`; the start set by `clock_start` and the loop count |
 | Five weapons: gun, fireball, laser, flamethrower, bomb | confirmed | `weapon_handler`, `fire_weapons`, `weapon_gun` to `weapon_bomb` |
 | Question-mark boxes give bonus points | confirmed | `bonus_handler`, `bonus_tens`, `bonus_hundreds` |
 | A small map of the station shown from wall switches | open | the maps draw MAP panels on the walls (round 2, live), but no routine was found that shows a map: the ground handlers are the floor, holes, walls, the comrades, the exit and its sign, the weapons and the bonus box, and nothing reads the joystick or the panels for a map |
@@ -39,9 +39,13 @@ Found in the code, not in the manual.
 
 - The musician's two messages and "RED DID THE MUSIC" inside the music
   data ($890D, $8DB1, $9AF7), which TCRF lists.
-- Losing a life puts back the map as it was when the round began: the
-  comrades the player rescued since, and the boxes taken, come back
-  (`map_change_lo`, `restore_round_start`).
+- Running out of time costs each player a life and starts the round
+  again, the map put back as it was when the round began: the comrades
+  and the boxes taken come back (`restart_after_death`,
+  `restore_round_start`).
+- Each boss spells a name in sprite letters as it arrives (ASOPHY,
+  HUGGER, TACAPY, MINNOW, YOCOTIE, MINENOR; `arrival_frames`), and
+  round 7's map has the word Stoat written in tiles beside its room.
 - The aliens shoot more often and come faster on the second and third
   times through: shots 100, 75, then 0 frames apart, new aliens 110, 32,
   then 1 frame apart (`fire_delay_table`, `spawn_delay_table`).
