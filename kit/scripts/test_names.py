@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """names.py on two made-up games: one load, and one of two parts, the case the first sweep missed
-because an address chip opens source.html and a name opens the part's own page. Exits non-zero
-on a failure."""
+because an address chip opens source.html and a name opens the part's own page; and a name of one
+word, whose own address after it goes too. Exits non-zero on a failure."""
 import json, os, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,11 @@ PAGE = """<!doctype html><html><body><main>
 <p>The sentence is about the address here (<code data-address>$1000</code>).</p>
 <p>A routine with no name of its own runs first (<code>$3000</code>).</p>
 <p>The sound starts in its own routine (<code>$0800</code>).</p>
+<p>The taxi (<code>taxi</code>, <code>$4000</code>) runs anywhere.</p>
+<p>The game calls <code>draw_room</code>, at <code>$1000</code>, for each room.</p>
+<p>A cab stops one time in four (<code>taxi</code> at <code>$4000</code>).</p>
+<p>The cab's code starts here (<code>$4000</code>).</p>
+<p>The code of <code>taxi</code> at <code>$4000</code>-<code>$40FF</code> is short.</p>
 </main></body></html>
 """
 WANT = """<!doctype html><html><body><main>
@@ -25,10 +30,16 @@ WANT = """<!doctype html><html><body><main>
 <p>The sentence is about the address here (<code data-address>$1000</code>).</p>
 <p>A routine with no name of its own runs first (<code>$3000</code>).</p>
 <p>The sound starts in its own routine (<code>start_sound</code>).</p>
+<p>The taxi (<code>taxi</code>) runs anywhere.</p>
+<p>The game calls <code>draw_room</code> for each room.</p>
+<p>A cab stops one time in four (<code>taxi</code>).</p>
+<p>The cab's code starts here (<code>$4000</code>).</p>
+<p>The code of <code>taxi</code> at <code>$4000</code>-<code>$40FF</code> is short.</p>
 </main></body></html>
 """
 RECORDS = [{"a": 0x0800, "t": "code", "l": "start_sound"}, {"a": 0x1000, "t": "code", "l": "draw_room"},
-           {"a": 0x2000, "t": "code", "l": "drawTile"}, {"a": 0x3000, "t": "code", "l": "s_3000"}]
+           {"a": 0x2000, "t": "code", "l": "drawTile"}, {"a": 0x3000, "t": "code", "l": "s_3000"},
+           {"a": 0x4000, "t": "code", "l": "taxi"}]
 
 
 def game(root, slug, parts):
@@ -54,7 +65,8 @@ def main():
         for slug, parts in (("one", False), ("several", True)):
             g = game(root, slug, parts)
             got = names.problems(g)
-            want = 3 if not parts else 2   # in a game of parts start_sound is in a part no plain chip opens
+            # a one-word name alone stays an address, but loses one written after it
+            want = 6 if not parts else 5   # in a game of parts start_sound is in a part no plain chip opens
             if len(got) != want:
                 fails.append(f"{slug}: {len(got)} chips to change, expected {want}: {got}")
             names.convert(g, write=True)
@@ -70,7 +82,7 @@ def main():
         print("FAIL", f)
     if fails:
         sys.exit(1)
-    print("OK - names.py names routines, keeps addresses about memory, and works in a game of parts")
+    print("OK - names.py names routines, drops a name's own address after it, keeps addresses about memory, and works in a game of parts")
 
 
 if __name__ == "__main__":

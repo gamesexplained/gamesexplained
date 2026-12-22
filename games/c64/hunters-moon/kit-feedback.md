@@ -10,7 +10,7 @@ time, operating system and tool versions.
 - `70-minisite`: "A shape the game paints into the screen itself is drawn by the game's own routine on the kit's processor": the Levels tab first drew only the workers' starting cells; this sent me to run the game's `workers` and `cells_place` on C64Cpu, which builds every level's city as the ship finds it.
 - `70-minisite`: "A shape the game animates plays at the game's rate": the Graphics tab's ship layer, explosion, starcell and gates were stills on a sheet; they now play at the rates their counters give (every fourth or sixth frame).
 - `60-verify`: "The emulator is a second opinion, not an oracle": the start-level trick was described as read at power-on until a live test showed it read as the title returns; the comments and facts were fixed.
-- `70-minisite`: "The game's own driver run on the kit's processor counts as a port": the sound buttons run both of the game's drivers on C64Cpu, with `test_sound.js` checking every write.
+- `70-minisite`: "The driver run on the kit's processor counts as a port": the sound buttons run both of the game's drivers on C64Cpu, with `test_sound.js` checking every write.
 
 ## What was changed in the kit
 
@@ -45,3 +45,14 @@ Ubuntu 24.04.5 LTS on x86_64, in a cloud session. VICE vice-mcp v4.0.0
 (`v4.0.0-linux-x86_64-gui.zip`, 57 of 57 checks), its runtime libraries
 in `tools/vice-libs`; regenerator2000 0.9.20 built with cargo into
 `tools/cargo`. Node and Python as the container gave them.
+
+## The Overview rebuild (21 December 2026)
+
+- **`scan_find.py` needs a second copy of an issue when the first's text layer is
+  garbled.** Zzap!64 34's review page was not found in `zzap64-magazine-034`,
+  whose text layer reads the page as noise, and was found at once in
+  `zzapp_64_issue_034_600dpi`. Searching every copy of an issue the archive
+  holds, not only the first, would save the step. No kit files were changed.
+- **A full-page Playwright screenshot of a tall built page dropped the lower
+  sections**, leaving them blank though the DOM showed them visible. Setting the
+  viewport to the page's height and taking an ordinary screenshot drew them.

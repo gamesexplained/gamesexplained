@@ -32,7 +32,10 @@ and write down what it does with nobody touching it: a timer, a turn
 taken for you, other characters acting. Every later test types or moves
 at once, so nothing else shows it. Keep questions those observations
 raise in `features.md` for the code to answer. They give `70-minisite` the reader's questions to explain;
-update them as the analysis resolves them.
+update them as the analysis resolves them. What is still unanswered at the end goes under
+`## Open questions`, which the About tab shows readers so that one who knows the answer can
+improve the page: write each as a question such a reader could take up, and put "None." there
+when nothing is left.
 
 The web half of this rests on the contributor's answer at the start
 (`kit/START.md`). With a yes, the platform skill says where to look

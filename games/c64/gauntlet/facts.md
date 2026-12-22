@@ -570,6 +570,25 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - The heroes' shapes are the PLYRS.SPR and GAUNT CHR bytes the How it works page embeds; the monsters, tiles, fonts and the shapes `$A0`-`$BF` come from the listing.
 - The rebuilt frame: drawn by the site's renderer from the frame `kit/c64/frame.py` recorded: all 104,448 pixels match the emulator's own picture of the same frame.
 
+### index.html (Overview)
+
+Rebuilt on 21 December 2026 from scans read page by page on the Internet Archive; every score, price and date on the page was read off the page image, not the text layer. Leaf nN of a scan is usually printed page N+1; Computer & Video Games 66 is the exception (leaves n107-n108 are pages 100-101), and the Gauntlet review in Computer & Video Games 63 and the two advertisements carry no legible page number, so the page gives none.
+
+- Commodore User 37, October 1986, "Run the Gauntlet!" by Mike Pattenden, pages 26-31 (leaves n25-n30, n27 an advertisement): Bob Armour, Kevin Bulmer, Tony Porter (the Amstrad programmer) and Bill Allen; 212 ghosts and "at least two hundred on screen"; Allen's "at least fifty of the sound effects and any speech"; the arcade game's 163 levels done and "swine" levels added; eight or nine levels a load on cassette; release in late November.
+- Commodore User 40, January 1987, pages 18-19, Eugene Lacey: 9 overall, Screen Star, £9.99 cassette, £14.99 disk, "several hundred scrolling levels".
+- Computer & Video Games 63, January 1987, the pages marked Reviews 10 and 11 (leaves n35-n36), reviewer "Tim": Amstrad version tested; graphics 9, value 9, sound 8, playability 10; C+VG Hit; Game of the Month in the contents.
+- Zzap!64 22, February 1987, pages 20-22: reviewers JR, R.E. and GP, named in the staff list (leaf n2) as Julian Rignall, Richard Eddy and Gary Penn (editor); 512 levels in the standfirst and in Lastability; overall 93 %, Sizzler; cassette levels in a set order.
+- Your Commodore, March 1987, page 28, Marie Curry: Game of the Month; originality 6, graphics 7, playability 10, value 10; £9.95 tape, £14.95 disk; treasure-room limit "usually 10 seconds" (left off the page; the game gives 20 to 30 game seconds).
+- Commodore User 41, February 1987, page 77: Gallup charts, Gauntlet 2 among C64 games behind Paperboy, 1 in the general chart.
+- Computer & Video Games 66, April 1987, pages 100-101: Golden Joysticks, Game of the Year; Arcade Game of the Year runner-up to Uridium.
+- Computer & Video Games 83, September 1988 (leaf n50): U.S. Gold's advertisement for History in the Making, "over 300,000 sold". The page gives it as U.S. Gold's claim.
+- Compute!'s Gazette 53, November 1987 (leaf n6): Mindscape's advertisement, $34.95 by post for the C64/128.
+- Zzap!64 26, June 1987, page 78: the high-score table lists Gauntlet: The Deeper Dungeons (US Gold).
+- Mindscape's manual: armour 20 %, 30 %, none, 10 % (leaf n3); the walls disappear after 30 idle seconds and turn into exits 30 later (leaf n6).
+- Game Informer, "Director's Cut: Ed Logg Interview", Matt Helgeson, 10 August 2012: Dandy, brought into Atari by Robin Ziegler.
+- Left off as resting on a wiki alone: the arcade game's release month, its speech chip, Mindscape's release month, other publishers named by C64-Wiki, the 200,000 copies, and the Deeper Dungeons' reception.
+- The history table's code side: the 128 files and level_pick (Levels, above), the 192-entry monster table (Memory layout), the eighteen effects (Sound), the unread armour values (Players), and idle_timer (The idle timer).
+
 ### levels.html
 
 - The page puts the file at `$0A00`, as level_start (`$99CF`) loads it, and runs level_build (`$C625`), grid_draw (`$CBC2`) and monsters_draw_all (`$C00E`) on the kit's 6502 simulator over the game's bytes from the listing, then draws the 64 by 64 character map at `$3000` with the colour map at `$2000` and the first maze font, `$4800`, as maze_style (`$8CC5`) has just set it for this level.

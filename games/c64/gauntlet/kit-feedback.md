@@ -8,10 +8,13 @@ time, operating system and tool versions.
 ## Skill text that changed what I did
 
 - `70-minisite`: "Sweep the whole input space, not a few plausible values": the poison test runs health_tick from all 65,536 health values, and writing it showed that poison below 100 health wraps to `$FF50`, the page's best bug.
-- `60-verify`: "If the first sample is bad, audit the whole listing before the page is published": with 8 of 60 wrong I audited every cited caller and every "nothing reads" claim, which found a table called unused that poison reads.
 - `60-verify`: "search the listing for every comment that says the same, and correct them together": treasure_end's wrong "starts the tune" led to tune_init's wrong "sets tune_on", which the sample had not drawn.
-- `70-minisite`: "The game's own driver run on a 6502 core inside `createDriver` counts as a port": the page runs both music players and the level builder from the game's bytes rather than ports written by hand.
+- `70-minisite`: "The driver run on the kit's processor counts as a port": the page runs both music players and the level builder from the game's bytes rather than ports written by hand.
 - `c64/tool-vice-mcp`: "Hold an input until the thing that should react has reacted": the route script presses SPACE again until it sees the loader running, after a single press was lost.
+
+## Skill text since removed that changed what I did
+
+- `60-verify`, as it read when this run was made (lines 76-77 at commit 1511af5f, the Silver merge #335 on 12 October 2026; added by #152 and removed by #334 on 13 October 2026), said a bad first sample called for an audit of the whole listing before the page was published. With 8 of 60 wrong I audited every cited caller and every "nothing reads" claim, which found a table called unused that poison reads.
 
 ## What was changed in the kit
 
@@ -36,3 +39,8 @@ A note in `60-verify` that the independent checker should write each verdict to 
 - The first checker agent stopped at the contributor's session limit before writing anything; the second, told to append each verdict to `checker.md` as it settled it, finished. This shows itself, so it is noted here, not in a skill.
 - Inline string arguments after `JSR $B008` were re-decoded as code each time a trace was seeded from a call site; keeping the 21 argument words in their own annotation file and re-applying it after every seeding was the fix (`50-coverage`, "Inline parameters").
 - Host: Linux x86_64, Ubuntu 24.04.5, a cloud container; VICE release v3.13.2 (`v3.13.2-linux-x86_64-gui.zip`), regenerator2000 0.9.20, node 22.
+
+## The Overview rebuild (21 December 2026)
+
+- `scan_find.py` found every page used, including a Commodore User preview whose words only the text layer held well enough to search. Leaf-to-page offsets varied: leaf+1 in most scans, leaf-7 in Computer & Video Games 66, and no printed number at all on two advertisements and one review. The skill's "usually" was right; reading the number off the image was needed every time.
+- No kit change.
