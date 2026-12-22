@@ -15,8 +15,6 @@ Tier: Silver (coverage 100 %, every step on claude-opus-5-5, a proven model).
 ## For Gold
 
 - A human pass over each tab, section by section (`kit/START.md`).
-- Link The Spy Who Loved Me and Licence To Kill from the Overview once
-  their pages are merged: on 17 November 2026 neither was on main, so the Overview names them in text.
 
 ## Open
 
@@ -28,12 +26,8 @@ Tier: Silver (coverage 100 %, every step on claude-opus-5-5, a proven model).
 
 ## Ideas
 
-- From the reader review: animate the companion and the figures beside
-  Bond; a worked example of one byte through the Huffman tree; the game's
-  pictures in the Q branch and weapon tables.
-- Q branch's screenshot shows the digit 5, while `q_countdown` writes 4
-  to 1: find what draws the 5.
+- From the reader review: a worked example of one byte through the
+  Huffman tree.
 
 - A Play tab: the scroll, the crosshair and the figures are a small
   enough core to port.
-- Draw the figures' five kinds animated, with their tables.
