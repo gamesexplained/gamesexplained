@@ -16,8 +16,6 @@ Current tier and what is missing for the next one. Coverage gaps from
     and the loop-back orders on the strips; add jump buttons.
   - Gameplay: draw the speed bands of `set_speed` (`$341F`) on a
     screenshot.
-  - Discoveries: play buttons for tunes 6 and 7; a chart of the armour
-    price against the DAM bar.
   - A section on how the screen is built (the blanked strip, the panel's
     charset in its own screen, the multiplexer's 38-line rule, the
     dissolve, the ripples).
@@ -25,9 +23,5 @@ Current tier and what is missing for the next one. Coverage gaps from
   - An off-centre ramp sets `$40` (`hit_ramp`, `$3289`, `$329C`): the
     car shows frame `$6E` or `$11` and scores from the second half of
     `speed_score`, maybe two-wheel driving as in the film.
-  - `draw_hud` gives a life when the hundred-thousands digit changes
-    either way (`$2985`), so the 500 penalty may give a life when it
-    crosses a boundary downwards.
 - The Commodore Format 6 cassette cheat patches the loader; which patch
   gives which effect is not settled.
-- Link Licence To Kill from the Overview once its pages are on main.
