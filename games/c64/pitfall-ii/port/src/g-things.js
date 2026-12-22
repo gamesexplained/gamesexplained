@@ -79,6 +79,7 @@ G.things = function (P) {
     for (let x = 4; x >= 0; x--) {
       let y = zp(THINGS, x) & 0x0F;
       let frameDone = false;
+      P.count('cr' + y);
       if (y === 4) {
         // the rat
         if (!(M[0x77] & 2)) {

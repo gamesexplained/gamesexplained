@@ -416,6 +416,8 @@ G.harry = function (P) {
     const at = M[0xA2] | M[0xA3] << 8;
     const h = HANDLERS[at];
     if (!h) throw new Error('harry_update: no handler at $' + at.toString(16) + ' (state ' + x + ')');
+    // the page's pacing prices each state's handler apart (scripts/fit-cost.js)
+    P.count('st' + x);
     h();
   };
 };

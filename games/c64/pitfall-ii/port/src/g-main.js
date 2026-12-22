@@ -12,9 +12,11 @@ G.main = function (P) {
   const sid = (r, v) => io.sidWrite(r, v & 255);
   const PHASE = 0x51, FINE = 0x1E, VIEW = 0x1D, COL = 0x4E, NEXT = 0x4D, MODE = 0x02, PAUSE = 0x4B;
 
-  // the main loop's checkpoints: its start, the calls after its raster wait, around the wait for
-  // the interrupt's bands and in a new game's start, and main_body's write of Harry's sprite
-  P.CHECKPOINTS.push(0x8478, 0x8606, 0x860C, 0x860F, 0x85BD, 0x85C0, 0x8663);
+  // the checkpoints: the main loop's start, before and after its raster wait, around the wait for
+  // the interrupt's bands and in a new game's start, and main_body's write of Harry's sprite; and
+  // in the start, each part of cold_start, so that every loop that polls has a stretch of its own
+  P.CHECKPOINTS.push(0x8478, 0x85FF, 0x8606, 0x860C, 0x860F, 0x85BD, 0x85C0, 0x8663,
+    0x8046, 0x805E, 0x80CE, 0x8170, 0x83E9, 0x843B);
 
   // ---- the screen: rows drawn from the map's templates, and blocks copied between the buffers
 
@@ -55,7 +57,7 @@ G.main = function (P) {
     M[0x54] = M[(tp + half - 1) & 0xFFFF];
     const src = M[0x54] | M[0x55] << 8, dst = M[0x56] | M[0x57] << 8;
     for (let y = 0x27; y >= 0; y--) P.wr(dst + y, M[(src + y) & 0xFFFF]);
-    P.count('row');
+    
     if (M[0x54] & 1) {
       M[0x28] = x;
       M[0x58] = 7;
@@ -388,6 +390,7 @@ G.main = function (P) {
     vicW(0x11, 0x3F & 7);
     io.cia2Write(0, 0x02);
     for (let x = 0xFE; x >= 1; x--) M[0x01 + x] = 0;
+    yield { cp: 0x8046 };
     // PAL or NTSC: past line 255, back to 0, and then lines past 280 seen before 0 again
     while (vic(0x11) & 0x80) yield;
     while (!(vic(0x11) & 0x80)) yield;
@@ -396,7 +399,7 @@ G.main = function (P) {
       if (vic(0x12) >= 0x18) { M[0x0C] = (M[0x0C] + 1) & 255; break; }
       yield;
     }
-    yield { cycles: 0, at: 0x805E };
+    yield { cp: 0x805E };
     P.silence();
     vicW(0x16, 0x18);
     // colour RAM: 8 in $D7FF-$DBE7, from a pointer at $D7FF (so the first byte reaches the SID's
@@ -412,12 +415,11 @@ G.main = function (P) {
     M[0x0D] = 0; M[0x0E] = 0x70;
     for (let i = 0; i < 0x800; i++) M[0x7000 + i] = M[0xB3C1 + i];
     M[0x0E] = 0x78; M[0x0F] = 0xC1; M[0x10] = 0xBB;
-    P.count('cold');
-    yield { cycles: 0, at: 0x80CE };
+    yield { cp: 0x80CE };
     P.unpack_sprites();
-    yield { cycles: 0, at: 0x8170 };
+    yield { cp: 0x8170 };
     P.build_rows();
-    yield { cycles: 0, at: 0x83E9 };
+    yield { cp: 0x83E9 };
     yield* P.setup_sprites_and_irq();
   };
   // unpack_sprites ($80CE): the packed shapes into the video bank, each followed by its mirror
@@ -495,7 +497,7 @@ G.main = function (P) {
     vicW(0x26, 9); vicW(0x25, 8); vicW(0x1C, 0xFC);
     vicW(0x2B, 5); vicW(0x2C, 6); vicW(0x06, 0xAC); vicW(0x2A, 0);
     P.init_vars(0x0F);
-    yield { cycles: 0, at: 0x843B };
+    yield { cp: 0x843B };
     sid(0x05, 0x28); sid(0x0C, 0x28); sid(0x13, 0x28);
     sid(0x06, 0x88); sid(0x0D, 0x88); sid(0x14, 0x88);
     sid(0x18, 0x0F);
@@ -538,6 +540,7 @@ G.main = function (P) {
     P.roll_credits();
     if (yield* P.read_stick()) { yield* P.main_body(); return; }
     // frame_tail ($85FF): the wait for line $50, the score, the music, the bands, the hits
+    yield { cp: 0x85FF };
     while (0x50 >= vic(0x12)) yield;
     yield { cp: 0x8606 };
     P.draw_score();

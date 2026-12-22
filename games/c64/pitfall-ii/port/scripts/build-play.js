@@ -1,0 +1,21 @@
+'use strict';
+// Writes games/c64/pitfall-ii/play.html: port/play.template.html with, at <!-- port -->, the port's
+// sources (each file of port/src as a script of its own, core.js first), the page's machine
+// (page/runtime.js), the pacing the fit wrote (cost.json) and the game's data as the page carries
+// it (scripts/pack-data.js: the cartridge image, the code left out); and at <!-- differences --> the
+// section on what differs from a C64 (page/differences.html).
+//   node build-play.js
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, '../play.html');
+const script = (name, text) => '<script>\n/* port/' + name + ' */\n' + text.replace(/<\/script/gi, '<\\/script') + '</script>';
+let html = fs.readFileSync(path.join(ROOT, 'play.template.html'), 'utf8');
+const parts = [];
+const src = ['core.js'].concat(fs.readdirSync(path.join(ROOT, 'src')).filter(f => f.endsWith('.js') && f !== 'core.js').sort());
+for (const f of src) parts.push(script('src/' + f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')));
+parts.push(script('page/runtime.js', fs.readFileSync(path.join(ROOT, 'page', 'runtime.js'), 'utf8')));
+parts.push('<script>\nwindow.PF_COST = ' + fs.readFileSync(path.join(ROOT, 'cost.json'), 'utf8').trim() + ';\n</script>');
+parts.push('<script type="application/json" id="pf-data">' + JSON.stringify(require('./pack-data.js').pack().data) + '</script>');
+html = html.replace('<!-- port -->', () => parts.join('\n'));
+html = html.replace('<!-- differences -->', () => fs.readFileSync(path.join(ROOT, 'page', 'differences.html'), 'utf8').trim());
+fs.writeFileSync(OUT, html);
+console.log('wrote play.html, ' + Math.round(html.length / 1024) + ' KB');

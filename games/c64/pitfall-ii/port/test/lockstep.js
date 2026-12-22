@@ -13,10 +13,12 @@
 //              game (check_won), and the end played out
 //   restart    F1 pressed again in the middle of a game
 //   ladders, river, shaft, rat   the explorer sent to the cells with ladders (most aims spent
-//              climbing), the river and the ponds, the balloons' shaft (bats there turn into
-//              balloons), and the rat's screen from the left
-//   states     now and then a standing Harry put into a state play seldom reaches (a balloon, a
-//              drop after a running jump, a ladder's head, a step onto a ladder), on both sides
+//              climbing), the river and the ponds (swimming right, to the bank), the balloons'
+//              shaft (bats there turn into balloons), and the rat's screen from the left (walking
+//              right more often)
+//   states     now and then a standing Harry put into a state play seldom reaches (a balloon, at
+//              times right of x $80, a drop after a running jump, a ladder's head, a step onto a
+//              ladder), on both sides
 //   node lockstep.js [passes] [session filter] [seed]
 const path = require('path');
 const lib = require('./lib.js');
@@ -36,7 +38,7 @@ function explorer(seed, o = {}) {
       let k = rnd(w[0] + w[1] + w[2]);
       aim = k < w[0] ? 0 : k < w[0] + w[1] ? 1 : 2;
       left = aim === 1 ? 150 + rnd(400) : 20 + rnd(200);
-      dir = [LEFT, RIGHT, UP, DOWN, 0, LEFT, RIGHT, LEFT | UP, RIGHT | UP, LEFT | DOWN, RIGHT | DOWN][rnd(11)];
+      dir = o.right && rnd(2) ? RIGHT : [LEFT, RIGHT, UP, DOWN, 0, LEFT, RIGHT, LEFT | UP, RIGHT | UP, LEFT | DOWN, RIGHT | DOWN][rnd(11)];
       vert = rnd(2) ? UP : DOWN;
     }
     if (aim === 1) {
@@ -47,6 +49,8 @@ function explorer(seed, o = {}) {
       if (!rnd(40)) vert = vert === UP ? DOWN : UP;
       return vert;
     }
+    // in the water, swimming right and up to the bank
+    if (o.swim && ((M[0xA1] & 0x7F) === 8 || (M[0xA1] & 0x7F) === 9) && rnd(4)) return RIGHT | (rnd(3) ? UP : 0);
     let j = dir;
     if (!rnd(aim === 2 ? 4 : (o.fireEvery || 30))) j |= FIRE;
     return j;
@@ -62,15 +66,16 @@ const SESSIONS = {
   states: { travel: 2500, states: 250 },
   restart: { travel: 1200, restart: 700 },
   ladders: { travel: 700, aims: [1, 4, 1], places: [[1, 0], [2, 7], [5, 3], [6, 5], [9, 1], [10, 0], [13, 6], [14, 5], [17, 3], [20, 0], [22, 5], [25, 7], [26, 7], [0, 5]] },
-  river: { travel: 700, aims: [3, 1, 2], places: [[2, 2], [2, 3], [3, 4], [3, 5], [4, 4], [28, 0], [28, 3], [28, 6]] },
+  river: { travel: 700, aims: [3, 1, 2], swim: true, places: [[2, 2], [2, 3], [3, 4], [3, 5], [4, 4], [28, 0], [28, 3], [28, 6]] },
   shaft: { travel: 900, aims: [2, 1, 3], places: [[6, 4], [9, 4], [12, 4], [15, 4], [18, 4], [21, 4], [24, 4], [26, 4]] },
-  rat: { travel: 500, aims: [3, 0, 1], places: [[1, 0], [1, 0], [1, 1], [0, 0]] },
+  rat: { travel: 500, aims: [3, 0, 1], right: true, places: [[1, 0], [1, 0], [1, 1], [0, 0]] },
 };
 // the map cells (row, column) by what a session looks for, as map_flags and map_things have them:
 // ladders (flag bit 6), water (bit 5), the shaft (bit 4), the rat (creature 4)
 
+// o.PF: the port to hold (default the one in port/src; test_play.js passes the page's own)
 function run(o) {
-  const PF = lib.PF;
+  const PF = o.PF || lib.PF;
   const S = SESSIONS[o.session];
   if (!S) throw new Error('no session ' + o.session);
   const m = lib.boot();
@@ -103,6 +108,7 @@ function run(o) {
       if (S.states && g > 0 && g % S.states === 0 && (M[0xA1] & 0x7E) === 0 && !M[0x99] && !M[0x51]) {
         const st = [16, 17, 18, 19, 10, 11, 12, 13, 28, 29, 18, 19][rnd(12)];
         if (st >= 10 && st <= 13 || st >= 28) poke(0x19, 0x56);
+        if (st === 18 || st === 19) poke(0x19, rnd(2) ? 0x80 + rnd(0x18) : M[0x19]);
         poke(0xA1, 0x80 | st);
       }
       // the input, given here where both sides read the same (keys and stick are read once a pass)
