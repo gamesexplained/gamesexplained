@@ -63,48 +63,70 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <h2 class="t">Lost on the far side of a black hole, a pilot collects starcells to get home</h2>
   <div class="plate"><div class="hm-shots">
     <figure><img src="reference/title.png" alt="The title screen: Hunter's Moon by Martin Walker, Thalamus 1987, framed by moving dots" width="384" height="272"><figcaption>The title screen.</figcaption></figure>
-    <figure><img src="reference/starmap.png" alt="The starmap of the Cubic system: a diamond of nodes, with the counts of unknown and cleared nodes and the prompt SELECT CRAFT DESTINATION" width="384" height="272"><figcaption>The starmap, where the player picks the next level of a star system.</figcaption></figure>
+    <figure><img src="reference/play-level1.png" alt="The ship, Hunter, in the middle of the screen, ringed by the purple worker cells of level 1, with the score panel above and the level panel below" width="384" height="272"><figcaption>The ship at the start of level 1, ringed by the workers that build its city.</figcaption></figure>
   </div></div>
-  <p>A black hole has pulled the player's ship, Hunter, into a strange galaxy of crystal cities. Worker cells build and repair the cities brick by brick, and starcells sit at their hearts. The player flies the ship through the bricks and shoots a way in. A level is won when the ship has flown into every starcell, and to get home the player must take the starcells of every city.</p>
-  <p>The game has 128 levels in 16 star systems, and the player picks the next level from each system's starmap. A starcell that flashes can earn a loopspace co-ordinate if the ship takes it in time. Four co-ordinates open a bonus round, and they are also the settings of a Spirograph-like pattern that the game draws between levels. One or two players take turns, with six craft each at the start. <a href="mechanics.html">How it works</a> explains the levels, the steering and the pattern in detail.</p>
+  <p>A black hole has thrown the player's ship, Hunter, into a strange galaxy of crystal cities. <a href="mechanics.html#cities">Worker cells build and repair the cities</a> brick by brick, and starcells sit inside them. The player <a href="mechanics.html#steer">steers the ship</a> through the bricks and shoots a way in. A level is won when the ship has flown into every starcell. Flying into a brick, a worker or a spore costs a craft. Each player starts with six, and when the last is lost the game ends.</p>
+  <p>The game has <a href="levels.html#levels">128 levels</a> in <a href="mechanics.html#systems">16 star systems</a>, and the player picks the next level from each system's <a href="controls.html#starmap">starmap</a>. A starcell that flashes earns a <a href="mechanics.html#loopspace">loopspace co-ordinate</a> if the ship reaches it in time. Four co-ordinates finish the system early and open a <a href="mechanics.html#bonus">bonus round</a>. The same four numbers set the Spirograph pattern that the game draws between levels, and that the player can draw in <a href="controls.html#offduty">Off-Duty mode</a>. One or two players take turns.</p>
+</section>
+
+<section id="history-and-code">
+  <p class="fig">02 · Where the history meets the code</p>
+  <h2 class="t">The preview promised 127 levels, and the 128th shares its last bytes with the processor</h2>
+  <p>Zzap!64 previewed the game a few months before it came out, and Walker wrote about it in the magazine afterwards. Some of what they said reads differently beside the code.</p>
+  <div class="plate"><table class="hm-tab">
+    <tr><th>What was said</th><th>What the code does</th></tr>
+    <tr><td>Zzap!64's preview, November 1987: 127 levels over more than 1,000 screens.</td><td>There are 128. Their records fill memory from <code>$E000</code> to the very end, so the last one ends where the processor keeps its interrupt vectors, and the game writes its own vectors over that record's last six bytes. The level's third worker turns by one of them. <a href="discoveries.html#vectors">Discoveries</a> shows the record.</td></tr>
+    <tr><td>The preview: the screen scrolls in every direction, over parallax starfields.</td><td>The stars are four characters whose pixels the game redraws every frame (<code>$243D</code>), shifted against the fine scroll, so they hold still on the screen while the cities slide past. <a href="mechanics.html#frame">How it works</a> takes the frame apart.</td></tr>
+    <tr><td>Zzap!64's review, February 1988: each level holds up to three starcells.</td><td>A level holds one to four (<code>lvl_starcells</code>), and 62 of the 128 levels hold four. The <a href="levels.html#levels">Levels</a> tab draws every one.</td></tr>
+    <tr><td>Walker in Zzap!64, April 1988: hold 2, 3 or 4 as fire is pressed to start in one of the first four systems.</td><td>The keys work as he said: the cold start reads them (<code>$19BA</code>). But joystick port 1 is wired to the same lines. Up and fire on that port starts the game at level 10, and right and fire at level 5. <a href="discoveries.html#level10">Discoveries</a> explains why.</td></tr>
+    <tr><td>Walker in the preview: he wrote on an Atari 1040ST and sent the code to the 64.</td><td>The 64's own text screen, never shown by the game, still holds an assembler's report: pass 2 complete, start address $0500, end address $05C2. That is the ending's shimmer routine (<code>end_shimmer_main</code>), assembled into the screen memory that the report was printed on. <a href="discoveries.html#devscreen">Discoveries</a> shows the screen.</td></tr>
+  </table><p class="cap"><b>What the makers and the magazines said, beside the code.</b></p></div>
+  <p>Two more things from the making are still in the game. Matt Gray's music driver carries the composer's own test player, which the game never calls (<a href="discoveries.html#testplayer">Discoveries</a>). And the code that takes a life after an explosion tests a switch that would end the game at the first lost ship, and the game never sets it (<a href="discoveries.html#onelife">Discoveries</a>).</p>
+  <p class="cap">Sources: Zzap!64 31, November 1987, "A Walker's guide to the moon", <a href="https://archive.org/details/zzap031-nov87/page/n142/mode/2up">page 143</a> and <a href="https://archive.org/details/zzap031-nov87/page/n144/mode/2up">page 145</a>; Zzap!64 34, February 1988, review, <a href="https://archive.org/details/zzapp_64_issue_034_600dpi/page/n68/mode/2up">page 69</a>; Martin Walker, "Walker's Way", Zzap!64 36, April 1988, <a href="https://archive.org/details/zzap036-apr88/page/n49/mode/2up">page 50</a>.</p>
+</section>
+
+<section id="makers">
+  <p class="fig">03 · The people who made it</p>
+  <h2 class="t">Martin Walker went to Thalamus after Delta impressed him</h2>
+  <p>Thalamus was the software label of Newsfield, which published Zzap!64. Its first three games were by the Finnish programmer Stavros Fasoulas, who was doing his national service by the time this one came out. Walker followed him.</p>
+  <p>Walker had trained Atari UK's visitors on its business machines until he was made redundant in the reshuffle under Atari's new owner, Jack Tramiel. His first published work was a character set editor for the Atari 400, Magic Window, in 1982. As a freelancer he wrote Rupert and the Toymaker's Party for Quicksilva, then Back to the Future, which he had 14 weeks to conceive and write, then Chameleon for Electric Dreams. He approached Thalamus after seeing Delta, which impressed him with its attention to detail. Thalamus, he told Zzap!64, waits until "both the programmer and the game are ready".</p>
+  <p>Walker designed, programmed and drew the game, and made its <a href="music.html#sound">sound effects</a>. His next 64 game was Citadel, and Zzap!64 printed his diary of it as a column, Walker's Way, from April 1988. He also wrote the music for Thalamus's Armalyte. In 2018 he said the game had paid him its advance and nothing more: he "never saw another penny in royalties from it". He moved to composing for games because he envied musicians, who earned a fee for each commission, and after 1996 he wrote about music technology for Sound On Sound.</p>
+  <p>Matt Gray wrote the <a href="music.html#music">three tunes</a> and signed his driver inside the game. He had written music on the 64 at night while working as an office clerk, and his demos on Compunet got him his first job in games. In the 1990s he co-founded the songwriting team Xenomania and co-wrote Cher's Believe. The other credits, Robin Levy for the loading screen and the <a href="graphics.html#end">ending</a>, Dan Phillips for the loader and Paul Cooper as producer, rest on MobyGames alone.</p>
+  <p class="cap">Sources: Commodore User 53, February 1988, review by Gary Penn, <a href="https://archive.org/details/commodore-user-magazine-53/page/n48/mode/2up">page 49</a>; Zzap!64 31, <a href="https://archive.org/details/zzap031-nov87/page/n142/mode/2up">page 143</a>; Zzap!64 36, <a href="https://archive.org/details/zzap036-apr88/page/n49/mode/2up">page 50</a>; "The first Martin Walker interview in over 25 years", <a href="https://commodoreformatarchive.com/the-martin-walker-interview/">Commodore Format Archive</a>, 2018; "In The Chair: Matt Gray", Retro Gamer, June 2018, <a href="https://www.pressreader.com/uk/retro-gamer/20180614/285061279832461">PressReader</a>; MobyGames, <a href="https://www.mobygames.com/game/23329/hunters-moon/">Hunter's Moon</a> (a database).</p>
+</section>
+
+<section id="making">
+  <p class="fig">04 · How it was made</p>
+  <h2 class="t">Walker lit the ship from the right because he is left-handed</h2>
+  <p>When Zzap!64 previewed the game in November 1987, Walker had been writing the game for six months, and for the last two of them seven days a week, sometimes 12 hours a day. He had just bought an Atari 1040ST, which he worked on before sending the code to the 64. In 2018 he put the whole job, from the first idea to the 128 levels, at nine or ten months.</p>
+  <p>His diary in Zzap!64 looks back on it. The Hunter is <a href="graphics.html#ship">four hi-res sprites laid over each other</a>, and he lit it from the top right, where most games light from the top left. Right-handed artists put the light where their arm casts no shadow, he explained, and he is left-handed. He gave the game <a href="controls.html#joystick">three engines</a> because every player likes a different control. His own best was star system 14. He also told readers that anyone who reaches the eleventh system, Ludo, sees <a href="discoveries.html#ending">the ending</a> when the last craft is lost, which is what the code does.</p>
+  <p>For Commodore User he wrote a player's guide. In it he said he nearly always lost a craft on level 6, that the bonus round is picked at random from eight, and that a player still alive after 30 seconds of it gets the extra craft and shield anyway. The code agrees: the eight rounds sit at <code>$5080</code>, and <code>bonus_timer</code> ends the round after about 1,530 frames, some 30 seconds, and a round that ends that way counts as won (<code>$3894</code>). The <a href="levels.html#bonus">Levels</a> tab draws the eight rounds.</p>
+  <p class="cap">Sources: Zzap!64 31, <a href="https://archive.org/details/zzap031-nov87/page/n142/mode/2up">page 143</a>; Zzap!64 36, <a href="https://archive.org/details/zzap036-apr88/page/n49/mode/2up">page 50</a>; Martin Walker, player's guide, Commodore User 53, <a href="https://archive.org/details/CommodoreUserIssue531988Feb/page/n99/mode/2up">page 100</a>; <a href="https://commodoreformatarchive.com/the-martin-walker-interview/">Commodore Format Archive</a>, 2018.</p>
 </section>
 
 <section id="release">
-  <p class="fig">02 · The release</p>
-  <h2 class="t">Thalamus's fourth game, after Stavros Fasoulas left for national service</h2>
-  <p>Thalamus began in 1986 as the software label of Newsfield, the publisher of the magazines Zzap!64 and Crash. The Finnish programmer Stavros Fasoulas wrote its first three games, Sanxion, Delta and Quedex. When Fasoulas went home to Finland for his national service, Thalamus turned to Martin Walker. He had already written Rupert and the Toymaker's Party, Chameleon and Back to the Future for the Commodore 64.</p>
-  <p>Walker designed, programmed and drew the game, and he made its sound effects. Matt Gray wrote the music, Robin Levy drew the loading screen and the final sequence, Dan Phillips wrote the loader, and Paul Cooper produced the game for Thalamus. In a later interview Walker said that the game took him nine or ten months, from the first idea to the 128 levels. Thalamus published it in 1987 on cassette and on disk. Kixx later sold it again at a budget price.</p>
-  <p>For the game's 30th anniversary, Thalamus Digital Publishing made Hunter's Moon Remastered, funded on Kickstarter and released in 2018. Walker designed new levels for it, Gray wrote new music, and the cartridge edition also holds the original 1987 game.</p>
+  <p class="fig">05 · The release</p>
+  <h2 class="t">Due in October 1987, reviewed in February 1988, sold again on cartridge in 2019</h2>
+  <p>The preview expected the game in late October 1987, and the title screen is dated 1987. The reviews appeared in magazines dated February 1988. Zzap!64 priced it at £9.95 on cassette and £14.95 on disk, Commodore User at £9.99 and £12.99. Commodore User noted that the disk also holds the cassette's loading sequence and four pictures, and the disk's menu offers them beside the game.</p>
+  <p>Kixx sold it again at £3.99, reviewed in Zzap!64 in May 1991. Thalamus Digital Publishing funded Hunter's Moon Remastered on Kickstarter in 2017 and put it on sale on cartridge through Protovision in February 2019. Walker made new levels for it, Gray new music and Robin Levy new graphics, and it includes the original game.</p>
+  <p class="cap">Sources: Zzap!64 31, <a href="https://archive.org/details/zzap031-nov87/page/n142/mode/2up">page 143</a>; Zzap!64 34, <a href="https://archive.org/details/zzapp_64_issue_034_600dpi/page/n68/mode/2up">page 69</a>; Commodore User 53, <a href="https://archive.org/details/commodore-user-magazine-53/page/n48/mode/2up">page 49</a>; Zzap!64 73, May 1991, <a href="https://archive.org/details/zzap073-may91/page/n33/mode/2up">Budget</a>; Protovision, <a href="https://www.protovision.games/wordpress/tag/thalamus/">"Thalamus' Hunter's Moon Remastered now available"</a>, 22 February 2019; Thalamus Digital, <a href="https://thalamusdigital.itch.io/hunters-moon-remastered">Hunter's Moon Remastered</a>.</p>
 </section>
 
 <section id="reception">
-  <p class="fig">03 · The reception</p>
-  <h2 class="t">A Sizzler from Zzap!64, and a place in ACE's top 100</h2>
+  <p class="fig">06 · How it was received</p>
+  <h2 class="t">A Sizzler from Zzap!64, and steering that Power Play could not get on with</h2>
   <div class="plate"><table class="hm-tab">
-    <tr><th>Source</th><th>Release</th><th>Verdict</th></tr>
-    <tr><td>Zzap!64, issue 34, February 1988</td><td>Thalamus, full price</td><td>92 %, a Sizzler</td></tr>
-    <tr><td>Power Play, April 1988</td><td>Thalamus</td><td>60 %</td></tr>
-    <tr><td>ACE, issue 13, October 1988</td><td>Thalamus</td><td>in its top 100 games of 1987 and 1988</td></tr>
-    <tr><td>Zzap!64, issue 73, May 1991</td><td>Kixx, budget</td><td>76 %</td></tr>
-  </table><p class="cap"><b>Verdicts in magazines.</b> From the sources listed below.</p></div>
-  <p>Zzap!64's reviewers, Julian Rignall and Steve Jarratt, gave the game 92 % and the magazine's Sizzler award. Rignall praised the use of colour, the effects and the sprites, and the patterns between the levels and in Off-Duty mode. The review's summary called it "an unusual puzzle/shoot'em up, which may not appeal to everyone". In Commodore User, Gary Penn judged Walker's game as impressive as the three Thalamus games before it. Zzap!64 was owned by Newsfield, the same company as Thalamus, and later ran Walker's diary of his next game, Citadel, as a column called Walker's Way.</p>
-  <p>The good reviews did not make Walker much money. He said later that he was paid an advance on royalties and never received any royalties beyond it, and that this was one reason he moved into music and audio work.</p>
-</section>
-
-<section id="sources">
-  <p class="fig">04 · Sources</p>
-  <h2 class="t">Where these facts come from</h2>
-  <ul>
-    <li>Wikipedia, "Hunter's Moon (video game)", <a href="https://en.wikipedia.org/wiki/Hunter%27s_Moon_(video_game)">en.wikipedia.org</a>, read 4 December 2026: the Zzap!64 score and award, and the Walker's Way column.</li>
-    <li>Wikipedia, "Thalamus Ltd", <a href="https://en.wikipedia.org/wiki/Thalamus_Ltd">en.wikipedia.org</a>, read 4 December 2026: the label's start at Newsfield, Fasoulas's three games and his national service, and Walker's earlier games.</li>
-    <li>C64-Wiki, "Hunter's Moon", <a href="https://www.c64-wiki.com/wiki/Hunter%27s_Moon">www.c64-wiki.com</a>, read 4 December 2026: the story, the media, the two-player mode, and the Power Play score.</li>
-    <li>MobyGames, "Hunter's Moon", <a href="https://www.mobygames.com/game/23329/hunters-moon/">www.mobygames.com</a>, read 4 December 2026: the credits and the ACE top 100.</li>
-    <li>Lemon64, "Hunter's Moon", <a href="https://www.lemon64.com/game/hunters-moon">www.lemon64.com</a>, read 4 December 2026: the Zzap!64 reviewers, issues and scores, and the Kixx release.</li>
-    <li>Ziggurat, "This month in... ZZap!64 '88", <a href="https://ziggurat.co.nz/news/2015/2/22/this-month-in-zzap64-88/">ziggurat.co.nz</a>, read 4 December 2026: the review's summary.</li>
-    <li>Everygamegoing, Zzap!64 issue 73's review and Commodore User issue 53's review, <a href="https://everygamegoing.com/larticle/Hunters-Moon-000/29864">everygamegoing.com</a> and <a href="https://everygamegoing.com/larticle/hunters-moon-thalamus/53818">everygamegoing.com</a>, read 4 December 2026: Rignall's praise, and Gary Penn's verdict.</li>
-    <li>Commodore Format Archive, "The Martin Walker interview", <a href="https://commodoreformatarchive.com/the-martin-walker-interview/">commodoreformatarchive.com</a>, read 4 December 2026: the time the game took, the royalties, and the remaster.</li>
-    <li>Protovision, "Thalamus' Hunter's Moon Remastered now available", <a href="https://www.protovision.games/wordpress/tag/thalamus/">www.protovision.games</a>, 22 February 2019, and Thalamus Digital's page, <a href="https://thalamusdigital.itch.io/hunters-moon-remastered">thalamusdigital.itch.io</a>: the remaster.</li>
-  </ul>
+    <tr><th>Magazine</th><th>Reviewer</th><th>Verdict</th></tr>
+    <tr><td>Zzap!64 34, February 1988, <a href="https://archive.org/details/zzapp_64_issue_034_600dpi/page/n68/mode/2up">page 69</a></td><td>Julian Rignall, Steve Jarratt (J.R and S.J on the page)</td><td>92 %, a Sizzler; graphics 96 %, sound 87 %</td></tr>
+    <tr><td>Commodore User 53, February 1988, <a href="https://archive.org/details/commodore-user-magazine-53/page/n48/mode/2up">page 49</a></td><td>Gary Penn</td><td>8 out of 10</td></tr>
+    <tr><td>ACE 6, March 1988</td><td></td><td>863 out of 1,000</td></tr>
+    <tr><td>Power Play (Happy-Computer special 4), April 1988, <a href="https://archive.org/details/powerplay_1988-04/page/n27/mode/2up">page 28</a></td><td>Boris</td><td>6 out of 10; graphics 5.5, sound 7</td></tr>
+    <tr><td>ACE 13, October 1988, <a href="https://archive.org/details/Ace_Magazine_Issue_13/page/n51/mode/2up">page 52</a></td><td></td><td>in its 100 top games of 1987 and 1988, with a vintage value of 815</td></tr>
+    <tr><td>Zzap!64 73, May 1991, <a href="https://archive.org/details/zzap073-may91/page/n33/mode/2up">Budget</a></td><td></td><td>76 %, for the Kixx release</td></tr>
+  </table><p class="cap"><b>Verdicts in magazines.</b> ACE 6's rating is as ACE 13 gives it.</p></div>
+  <p>Rignall praised the colour, the effects and the patterns between levels and in Off-Duty mode, and Jarratt found that later levels turn into mazes and puzzles. The scores box summed it up as "an unusual puzzle/shoot 'em up, which may not appeal to everyone". Gary Penn judged Walker's game as impressive as Fasoulas's three, likened its cities to Jeff Minter's Psychedelia, and found Walker's effects first class but the music a disappointment. In Power Play, Boris thought the music and effects were the best of it, and the ship hard to steer.</p>
+  <p>Later verdicts cooled. ACE in October 1988 thought it a little repetitive in hindsight, and Zzap!64 in 1991 still liked the way the cities make each level a puzzle but found little gameplay under the visuals.</p>
+  <p class="cap">Sources: the scans linked in the table.</p>
 </section>
 
 </main>

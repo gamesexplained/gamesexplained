@@ -7,10 +7,13 @@ time, operating system and tool versions.
 
 ## Skill text that changed what I did
 
-- `60-verify`: "audit the whole listing before the page is published": the checker found 8 of 60 sampled comments wrong, so I read all 661 against each other and the bytes before building the page, and 13 more wrong comments came out, among them a collision rule the page was about to state wrongly.
-- `60-verify`: "Start that one checker without asking": the contributor had asked for one agent, and I started the checker anyway, which is what found the first eight.
+- `60-verify`: "Start the sample check without asking": the contributor had asked for one agent, and I started the checker anyway, which is what found the first eight.
 - `70-minisite`: "A widget that runs a mechanic is a claim too": the sound driver and the map builder were ported and compared with the game's own code in the simulator (99,762 driver calls, 16 maps), and the comparison is committed as `test_ports.py`.
 - `tool-vice-mcp`: "When a loader hangs, look at the drive": I read the drive's program counter and RAM, found both processors waiting on each other, and from there the protection's drive code.
+
+## Skill text since removed that changed what I did
+
+- `60-verify`, as it read when this run was made (line 75 at commit 718cf11e, added by #152 and removed by #334 on 13 October 2026), said a bad first sample called for an audit of the whole listing before the page was published. The checker found 8 of 60 sampled comments wrong, so I read all 661 against each other and the bytes before building the page, and 13 more wrong comments came out, among them a collision rule the page was about to state wrongly.
 
 ## What was changed in the kit
 
@@ -38,3 +41,13 @@ The deadlocked load: a line in `tool-vice-mcp`'s note on protected originals, th
 ## Operating system and tools
 
 Linux x86_64 (Ubuntu 24.04 container, no display); VICE vice-mcp v3.13.2 (all 57 `check-emulator` checks passed); regenerator2000 0.9.20; node 22; Chromium from Playwright for the browser check.
+
+## The Overview rebuild (21 December 2026)
+
+- `70-minisite/overview.md`, "Read every score, date and quotation off
+  the scanned page": it worked here because the scans could be read as
+  images. From a cloud session, `https://archive.org/metadata/<id>` lists
+  an item's PDF, the shell can download it, `pdfimages -f N -l N -j`
+  gives the page as the scan, and a link's `page/nN` is PDF page N + 1.
+  A sentence saying so in `overview.md` would save the next run the
+  search. Not changed here, as this branch is a game's.

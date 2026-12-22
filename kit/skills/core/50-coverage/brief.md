@@ -151,8 +151,6 @@ GAME/work/reports/agent<n>.md as well, before you send it.
 5. **The brief's guesses**: each one you met, and whether your range
    confirmed it, refuted it or left it open, with the evidence.
 6. Open questions and oddities, with addresses.
-7. Proposed `regions` entries for game.json (`[start, end, kind,
-   description]`) for anything larger than a few bytes.
-8. Symbols outside your range whose meaning you worked out: the address,
+7. Symbols outside your range whose meaning you worked out: the address,
    a proposed name, the meaning and the evidence, so that the owner can
    use it.

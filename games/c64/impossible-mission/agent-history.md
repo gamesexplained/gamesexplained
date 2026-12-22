@@ -215,3 +215,21 @@ the lip-synced "No! No! NO!", moved to the end of How it works as
 section 06, and its tab was removed. The page's memory excerpts and the
 speech player came with it; the links from Sound and Discoveries now
 point at `mechanics.html#elvin`.
+
+## The Overview rebuilt from the sources themselves (22 December 2026)
+
+The Overview was checked against the rules in
+`kit/skills/core/70-minisite/overview.md`. Every magazine score and quote
+was read again off the scanned page, and each link now opens that page
+rather than the front of the issue. The development story had rested on
+search summaries; this session could read the Mayhem64 interview and
+Retro Gamer's 2021 feature, which bore out the ten months, WarGames, the
+graph paper and the voice. Caswell's quoted words on the title came from
+Wikipedia's quotation of Retro Gamer 122 and could not be read there, so
+the page now paraphrases the Mayhem64 account. The Epyx company history,
+the 1988 date for the Ricochet release and Retro Gamer's 2004 vote rested
+only on search summaries and were removed. A new section sets Caswell's
+and Zzap!64's words beside the code: the robots' random scripts, the fixed
+rooms behind the shuffled map, the end scream as voice line 4, and the
+code rooms' scale beside Simon. Each section now ends with its sources,
+and the prose links into the other tabs.

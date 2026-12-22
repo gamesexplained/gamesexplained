@@ -186,3 +186,31 @@ the rug there back to room 3, which settles the floors. The two pairs of
 swapped labels were renamed in `symbols.json` and the listing rebuilt with
 `listing.py --recomment`, which changes names and comments only; the
 listing's bytes are those of the October snapshot.
+
+## 21 December 2026: the Overview rebuilt to the Overview rules
+
+The Overview (`index.html`) was rebuilt to `kit/skills/core/70-minisite/overview.md`.
+The old page took the release history, most of the reviews and the
+sales of the Nintendo version from Wikipedia. The new one is read off
+scans on the Internet Archive: Computer Entertainer, November 1984
+(page 119); Commodore User, issues 15 and 24; Electronic Games, January
+1985 (pages 60-64, Game of the Month, with a profile of Mike Riedel in
+his own words); Ahoy!, issues 15 and 28; Antic, May 1985; Crash,
+issue 19. The makers' words come from that profile, from Richard
+Spitalny's piece in GamesBeat (1 August 2012) and from Vintage is the
+New Old (19 January 2017).
+
+Three things the old page had that the scans changed or could not
+support: Commodore User's number 13 in September 1985 is in its chart
+for all machines, not the Commodore 64 chart; the review in Video, the
+Your Sinclair list and the Nintendo sales rest on Wikipedia alone and
+were dropped (First Star's own history page, the source of the sales,
+could not be fetched); the composer credit rests on the High Voltage SID
+Collection and C64-Wiki, and the page now says so.
+
+The new History and code section sets six claims against the code
+(`level_rooms`, `start_up`, `furniture_contents`, `iq_swing_rate`,
+`record_switch`, `shake_screen`), all from facts already in `facts.md`.
+The archive's leaf numbers run one behind the printed page in
+Electronic Games, Ahoy!, Commodore User and Crash, and two behind in
+Antic; each link was checked against the page number on the scan.
