@@ -35,3 +35,21 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   Three Elite games carry the words, and Elite sold Kokotoni Wilf in 1984.
   The two sectors without a file then turned out to be the start program and
   directory of a Ghosts 'n Goblins disk.
+
+## 24 December 2026: reader review
+
+- The reader was a fresh agent on claude-opus-5-6. It found seven statements
+  that were false or too general, among them the points with the wide gun,
+  the waves with one script and the lap on which the POWs go. All were
+  checked in the code and rewritten.
+- It also found a lead that was missing: wingmen remove enemies that have been
+  counted. The first live tests showed nothing, because the wingmen had crashed
+  before the next wave. With the wingmen spared, seven of 31 were gone. It is a
+  Discoveries section now.
+- Added on its advice: the replay button on the Stages tab, the key and the
+  chance of a shot under the lap slider, the seven unused planes, a bomber in
+  the wide-gun scene. Captions no longer say left and right, since a phone
+  stacks the pictures.
+- Left as it was: the rule for shared sprites on the Graphics tab has no
+  picture of its own, because the new wingmen section and the Stages viewer
+  show it at work.

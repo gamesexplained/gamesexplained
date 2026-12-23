@@ -92,6 +92,15 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
   (`lose_life`). Picking up the wingmen puts it aside, and `next_stage`
   gives it back (`wide_gun_kept`).
 - Two stages have no pickup, 11 and 1: no wave of theirs has a count.
+- While a wingman flies, `load_wave` counts each wave in `wave_size` and then
+  `free_wingman_sprites` empties its slots 3, 4 and 8, so those enemies count
+  against the percentage and cannot be shot (*live*, the kit's machine with
+  the wingmen spared: on stage 22, 31 counted and 24 present; on stage 18, 30
+  and 23).
+- With the wide gun a hit takes two hit points and scores once, so the giant
+  gives 6,600 in all instead of 8,200, a big bomber 2,800 and not 3,600, a
+  medium one 1,600 and not 2,200.
+- No script turns towards the player before the fifth wave of stage 17.
 - Wingmen take over the sprites of small planes 3 and 4 and of the second
   medium bomber, which vanish (`free_wingman_sprites`).
 - An extra life whenever the 100,000s digit changes, up to six on the

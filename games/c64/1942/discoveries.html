@@ -81,13 +81,21 @@ a{color:var(--link)}
   <p class="fig">03 · A bug</p>
   <h2 class="t">Bug: the big bomber's gunner disarms other planes</h2>
   <p class="lede">Each small plane may have one shot in the air. When a big bomber fires, the game marks the wrong plane as having fired. That plane's place in the formation can then stay silent for the rest of the stage.</p>
-  <div class="plate"><div class="n42-two"><div><canvas id="n42-bug1" width="304" height="160" style="width:100%"></canvas><p class="n42-out" id="n42-b1"></p></div><div><canvas id="n42-bug2" width="304" height="160" style="width:100%"></canvas><p class="n42-out" id="n42-b2"></p></div></div><div class="n42-row" style="margin-top:12px"><button id="n42-again">Fly it again</button></div><p class="cap">The last formation of LAST 21 STAGE. Left: as the game plays it, after two big bombers have come through. The planes in red have been disarmed. Right: the same wave without the bug.</p></div>
-  <p>The big bomber shoots in a random direction. To pick one, the game takes a random number from 0 to 3 and puts it in the register where it keeps the number of the plane that is firing. A few instructions later it notes "this plane has a shot in the air", and by then the number is wrong (<code>enemy_fires</code>). Small plane 0, 1, 2, or 3 gets the note.</p>
-  <p>When the bomber's shot ends, the game clears the note for the bomber, not for the small plane. The mark stays until a plane in that place is shot down or the stage starts again. In a test of this stage with nothing shot down, only three of the last seven planes fired. With the number kept, all seven did.</p>
+  <div class="plate"><div class="n42-two"><div><canvas id="n42-bug1" width="304" height="160" style="width:100%"></canvas><p class="n42-out" id="n42-b1"></p></div><div><canvas id="n42-bug2" width="304" height="160" style="width:100%"></canvas><p class="n42-out" id="n42-b2"></p></div></div><div class="n42-row" style="margin-top:12px"><button id="n42-again">Fly it again</button></div><p class="cap">The last formation of LAST 21 STAGE. First: as the game plays it, after two big bombers have come through. The planes in red have been disarmed. Second: the same wave without the bug.</p></div>
+  <p>The big bomber shoots in a random direction. To pick one, the game takes a random number from 0 to 3 and puts it in the register where it keeps the number of the plane that is firing. A few instructions later it marks that plane as having a shot in the air, and by then the number is wrong (<code>enemy_fires</code>). Small plane 0, 1, 2, or 3 gets the mark.</p>
+  <p>When the bomber's shot ends, the game clears the bomber's own mark. The small plane's mark stays until a plane in that place is shot down or the stage starts again. When nothing is shot down on this stage, only three of its last seven planes fire. Without the mistake, all seven do.</p>
   <p>Big bombers fly in 17 of the 24 stages, and in 13 of those small planes come after them. Let the bomber shoot and leave the small planes alone, and those later waves are quieter.</p>
 </section>
+<section id="wingmen">
+  <p class="fig">04 · Another bug</p>
+  <h2 class="t">Bug: with wingmen, you cannot shoot down 100 per cent</h2>
+  <p class="lede">The wingmen need the sprites of three enemies. The game removes those enemies from each new wave, but it has already counted them for your bonus.</p>
+  <div class="plate"><div class="n42-row" id="n42-wst"></div><canvas id="n42-wing" width="304" height="100" style="width:100%"></canvas><p class="n42-out" id="n42-wsay"></p><p class="cap">Every enemy of the stage, one wave to a row. The ones in red are gone when both wingmen live from the first POW to the end.</p></div>
+  <p>Each wave is counted while it loads. The next thing the game does is to take away small planes 3 and 4 and the second medium bomber, whose sprites the wingmen now have (<code>free_wingman_sprites</code>). Nobody can shoot down a plane that is not there, and the count is not put right.</p>
+  <p>On LAST 22 STAGE, 7 of 31 enemies disappear this way. The best result is then 77 per cent, and the bonus loses 2,300 points. The wingmen come with a POW on every fourth stage, and on each of them the missing planes cost between 1,900 and 2,600.</p>
+</section>
 <section id="initials">
-  <p class="fig">04 · Initials</p>
+  <p class="fig">05 · Initials</p>
   <h2 class="t">Secret: two sets of initials unlock a pause and a stage select</h2>
   <p class="lede">The score table compares your three initials with two hidden entries. A match changes nothing on the screen.</p>
   <div class="plate"><div class="n42-row"><canvas id="n42-grid" width="288" height="104" style="width:100%;max-width:576px;cursor:pointer" tabindex="0" aria-label="The name entry's letters"></canvas></div><p class="n42-out" id="n42-name"></p><div class="n42-row"><button id="n42-esl">Enter ESL</button><button id="n42-ty">Enter T♀Y</button><button id="n42-clr">Clear</button></div><p class="cap">Press three letters. The answer comes from the two entries in the game's memory, <code>pause_initials</code> and <code>stage_select_initials</code>.</p></div>
@@ -95,7 +103,7 @@ a{color:var(--link)}
   <p>To use either, you first need a score that enters the table, more than 2,000 points on a fresh start. Both stay unlocked until the computer is switched off or reset.</p>
 </section>
 <section id="reset">
-  <p class="fig">05 · The reset</p>
+  <p class="fig">06 · The reset</p>
   <h2 class="t">Secret: the game pretends to be a cartridge</h2>
   <p class="lede">A reset button gets you out of most C64 games. In 1942 it starts the game again, and the piece of memory that does it carries a signature and a date.</p>
   <div class="plate"><canvas id="n42-reset" width="304" height="64" style="width:100%"></canvas><p class="cap">The bytes from <code>$8004</code> to <code>$801E</code>, read as letters.</p></div>
@@ -103,19 +111,20 @@ a{color:var(--link)}
   <p>S.M.G. also holds the top score in the table when the game loads. The programmer is Stephen Green, and the three letters are most likely his initials.</p>
 </section>
 <section id="credits">
-  <p class="fig">06 · The credits</p>
+  <p class="fig">07 · The credits</p>
   <h2 class="t">Secret: the credits are stored in disguise</h2>
   <p class="lede">A search of the program for the author's name finds nothing. The text on the title screen has been shifted by ten letters.</p>
   <div class="plate"><div class="n42-row"><label for="n42-shift">Subtract</label><input type="range" id="n42-shift" min="0" max="10" value="0" style="flex:1"><b id="n42-sn">0</b></div><canvas id="n42-cred" width="304" height="40" style="width:100%"></canvas><p class="cap">The 37 characters of <code>hidden_credits</code> in the game's own letters.</p></div>
   <p>The game takes 10 off every character when the title comes up (<code>show_title</code>). The disguise made it harder to find the name in memory and replace it with another.</p>
 </section>
 <section id="ninja">
-  <p class="fig">07 · Left out</p>
+  <p class="fig">08 · Left out</p>
   <h2 class="t">Secret: nineteen ninjas and a logo load with the game</h2>
   <p class="lede">Hooded figures with blades run and wade through water, in a game that has only planes. They are gone from memory before the title appears.</p>
   <div class="plate"><canvas id="n42-ninja" width="304" height="150" style="width:100%"></canvas><p class="cap">Above: one of the ninjas, enlarged, and the logo of Elite (<code>elite_logo_sprites</code>). Below: all nineteen sprites.</p></div>
   <p>The ninjas lie where 1942 keeps the sprites for its messages, and the game clears that place before it writes the first one (<code>text_sprites</code>). Neither Commando nor Ghosts 'n Goblins has them. The site Games That Weren't suspects that they were made for Trojan, a conversion by Elite that never came out for the C64.</p>
-  <p>The logo stays in memory, but no part of the game shows it. The same is true of seven pictures of small planes, and of <a href="music.html#unused">three sound effects</a>, which can be heard on the Music tab.</p>
+  <div class="plate"><canvas id="n42-spare" width="304" height="40" style="width:100%"></canvas><p class="cap">Seven pictures of small planes that no script uses.</p></div>
+  <p>The logo stays in memory, but no part of the game shows it. The same is true of the seven small planes, and of <a href="music.html#unused">three sound effects</a>, which can be heard on the Music tab.</p>
   <p class="cap">Source: <a href="https://www.gamesthatwerent.com/gtw64/trojan/">Trojan, Games That Weren't</a>.</p>
 </section>
 </main>
@@ -313,6 +322,11 @@ N42.ready.then(({ M }) => {
     const tick = () => { t++; if (Q.every(W => W.over()) || t > 900) { if (t > 1100 || Q.every(W => W.over()) && ++tick.w > 100) { tick.w = 0; fresh(); } return; } Q.forEach(W => { W.tickFrame(); W.shots.forEach(s => { if (s.on) W.shotBy.add(s.owner); }); }); };
     tick.w = 0; fresh(); draw(); N42.run(A[0], () => { tick(); draw(); }); $('n42-again').onclick = () => { fresh(); draw(); };
     window.n42Bug = () => { fresh(); for (let i = 0; i < 900; i++) Q.forEach(W => { W.tickFrame(); W.shots.forEach(s => { if (s.on) W.shotBy.add(s.owner); }); }); return Q.map(W => W.shotBy.size); }; }
+  // the planes the wingmen push out: those of slots 3, 4 and 8 in every wave after the first POW
+  { const [c, g] = ctx('n42-wing'), box = $('n42-wst'), res = {}; const show = st => { const L = N42.waves(st); c.height = L.length * 20; g.imageSmoothingEnabled = false; g.fillStyle = sea; g.fillRect(0, 0, 304, c.height); let on = 0, tot = 0, lost = 0;
+      L.forEach((a, k) => { const E = n42Wave(M, a).enemies.filter(e => e.def); E.forEach((e, i) => { const out = on && [3, 4, 8].includes(e.slot); tot++; if (out) lost++; g.save(); g.translate(8 + i * 36, k * 20 + 1); const z = e.slot < 7 ? .85 : e.slot < 11 ? .42 : .21; g.scale(z, z); g.globalAlpha = out ? .75 : 1; N42.plane(g, e.slot, e.slot < 10 ? W0(e) : 0, 0, 0, out ? 2 : e.colour, 1); g.restore(); if (out) { g.strokeStyle = '#ffe14a'; g.beginPath(); g.moveTo(8 + i * 36, k * 20 + 18); g.lineTo(28 + i * 36, k * 20 + 1); g.stroke(); } }); if (M[a + 2] && M[a + 2] < 128) on = 1; });
+      const pc = Math.floor((tot - lost) * 100 / tot); $('n42-wsay').textContent = 'LAST ' + st + ' STAGE: ' + lost + ' of ' + tot + ' enemies disappear. The best possible result is ' + pc + ' per cent.'; return pc; };
+    const W0 = e => M[e.anim + e.pic]; for (let s = 22; s > 0; s -= 4) { const b = document.createElement('button'); b.textContent = 'LAST ' + s; b.onclick = () => { show(s); box.querySelectorAll('button').forEach(q => { q.setAttribute('aria-pressed', q === b); q.style.fontWeight = q === b ? 900 : 400; }); }; box.append(b); } box.firstChild.onclick(); window.n42Wing = show; }
   // the initials
   { const [c, g] = ctx('n42-grid'), G = String.fromCharCode(...M.slice(0x11eb, 0x1233)); let n = '';
     const E = String.fromCharCode(...M.slice(0x1127, 0x112a)), T = String.fromCharCode(...M.slice(0x10f4, 0x10f7));
@@ -331,5 +345,6 @@ N42.ready.then(({ M }) => {
   { const [c, g] = ctx('n42-ninja'), F = [0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6]; let t = 0;
     const draw = () => { g.fillStyle = C64.PAL[11]; g.fillRect(0, 0, 304, 150); g.save(); g.scale(3, 3); N42.put(g, F[(t / 8 | 0) % 6], 14, 6, 15); g.restore(); g.save(); g.scale(1.75, 1.75); for (let i = 0; i < 6; i++) N42.put(g, 0xd7 + i, 82 + i % 3 * 24, 8 + (i / 3 | 0) * 21, 15); g.restore();
       for (let i = 0; i < 19; i++) N42.put(g, 0xed + i, (i > 9 ? 27 : 12) + i % 10 * 28.5 | 0, i > 9 ? 122 : 98, 15); }; draw(); N42.run(c, () => { t++; draw(); }); }
+  { const [c, g] = ctx('n42-spare'); g.fillStyle = sea; g.fillRect(0, 0, 304, 40); [0x7a, 0x7b, 0x7c, 0x8c, 0x8d, 0x8e, 0x8f].forEach((p, i) => N42.put(g, p, 20 + i * 40, 9, 15)); }
 });
 </script>

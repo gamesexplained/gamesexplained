@@ -6,7 +6,7 @@ Written in the retrospective (`kit/skills/core/80-retro`).
 
 - `70-minisite`: "test the port against the game itself before it goes on the page": the comparison of the wave port with the game's code failed on one register, and that difference was the big bomber's bug, the best find of the run.
 - `12-media`: "or leftovers of writing the disk": the two sectors without a file were read byte by byte instead of being waved off, and held the start program and directory of a Ghosts 'n Goblins disk.
-- `60-verify`: "agents that wrote": the checker found nine wrong details in 85 comments that I had read more than once.
+- `60-verify`: "Draw about 60 comments at random from the whole": the checker found nine wrong details in 85 comments that I had read more than once.
 
 ## What was changed in the kit
 

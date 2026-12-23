@@ -21,6 +21,7 @@ const { start } = require('../../../kit/scripts/play_browser.js');
     assert.deepStrictEqual(await page.evaluate(() => n42Bug()), [3, 7]);
     // stages with a big bomber, and those where small planes come after one
     assert.deepStrictEqual(await page.evaluate(() => { let big = 0, then = 0; for (let s = 24; s; s--) { const W = N42.waves(s).map(a => N42.M[a] << 8 | N42.M[a + 1]), b = W.findIndex(m => m & 32); if (b < 0) continue; big++; if (W.slice(b + 1).some(m => m >> 9)) then++; } return [big, then]; }), [17, 13]);
+    assert.deepStrictEqual(await page.evaluate(() => [22, 18, 14, 10, 6, 2].map(n42Wing)), [77, 76, 74, 81, 75, 76]);
     await page.locator('#n42-esl').click();
     assert((await page.locator('#n42-name').innerText()).includes('pause key is unlocked'));
     await page.locator('#n42-ty').click();

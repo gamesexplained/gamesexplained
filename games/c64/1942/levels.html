@@ -62,15 +62,15 @@ a{color:var(--link)}
 <section id="fly">
   <p class="fig">01 · Fly a stage</p>
   <h2 class="t">Every formation of all 24 stages</h2>
-  <p class="lede">The stages count down from LAST 24 STAGE to LAST 1 STAGE. Each sends five or six waves, always in the same order and always along the same paths.</p>
+  <p class="lede">The stages count down from LAST 24 STAGE to LAST 1 STAGE. Each sends five or six waves, always in the same order.</p>
   <div class="plate">
-    <div class="n42-row"><div class="pick"><button class="step" id="n42-prev" aria-label="Previous stage">‹</button><select id="n42-stage" aria-label="Stage"></select><button class="step" id="n42-next" aria-label="Next stage">›</button></div><button id="n42-wave">Next wave</button><button id="n42-pause">Pause</button></div>
+    <div class="n42-row"><div class="pick"><button class="step" id="n42-prev" aria-label="Previous stage">‹</button><select id="n42-stage" aria-label="Stage"></select><button class="step" id="n42-next" aria-label="Next stage">›</button></div><button id="n42-wave">Next wave</button><button id="n42-same">Same wave again</button><button id="n42-pause">Pause</button></div>
     <canvas id="n42-fly" width="304" height="160" style="width:100%;touch-action:none;cursor:crosshair" tabindex="0" aria-label="A stage in flight"></canvas>
     <p class="n42-out" id="n42-say"></p>
     <p class="cap">Drag your plane or move it with the arrow keys, and press an enemy to hit it. The enemies and their shots move by the game's rules. Your plane cannot be hit here, and it does not shoot by itself.</p>
   </div>
-  <p>Some planes fly a fixed path. Others turn towards you, so where you stand decides where they go. The step of a plane's script says which it does (<code>track_player</code>). Hold your plane still at the left edge and fly the same wave again from the right edge to see the difference.</p>
-  <p>Press planes until a wave leaves its POW. The game asks for a set number of small planes, between three and five, and all but one of those formations have seven. You can therefore let two or more go and still get the POW.</p>
+  <p>Some planes fly a fixed path. Others turn towards you, so where you stand decides where they go. The step of a plane's script says which it does (<code>track_player</code>). The first plane to do so comes in the fifth wave of LAST 17 STAGE. Hold your plane at the left edge there, then press "Same wave again" and wait at the right edge.</p>
+  <p>Press planes until a wave leaves its POW. The game asks for a set number of small planes, between three and five, and all but one of those formations have seven. In those you can let two or more go and still get the POW. The exception is the second wave of LAST 23 STAGE, which has five planes and asks for all of them.</p>
 </section>
 <section id="maps">
   <p class="fig">02 · The landscapes</p>
@@ -334,6 +334,7 @@ N42.ready.then(({ M }) => {
   cv.onkeydown = ev => { if (/^Arrow/.test(ev.key)) { keys[ev.key] = 1; ev.preventDefault(); } }; cv.onkeyup = ev => { keys[ev.key] = 0; }; cv.onblur = () => { keys = {}; };
   sel.onchange = () => begin(sel.value); $('n42-prev').onclick = () => begin(stage === 24 ? 1 : stage + 1); $('n42-next').onclick = () => begin(stage === 1 ? 24 : stage - 1);
   $('n42-wave').onclick = () => { if (sent >= list.length) begin(stage === 1 ? 24 : stage - 1); else { scroll = marks()[sent].row * 8; send(); } draw(); };
+  $('n42-same').onclick = () => { if (!sent) return; sent--; scroll = marks()[sent].row * 8; send(); draw(); };
   $('n42-pause').onclick = ev => { paused = !paused; ev.target.textContent = paused ? 'Go on' : 'Pause'; };
   window.n42Fly = { state: () => ({ stage, sent, scroll, W, P, pow, boom }), frame, hit };
   begin(24); draw(); N42.run(cv, k => { frame(); draw(); });
