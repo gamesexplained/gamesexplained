@@ -49,8 +49,10 @@
 //   clear. Reading the hours holds all four until the tenths are read; writing the hours stops the
 //   clock and writing the tenths starts it; with control register B's bit 7 set the writes set the
 //   alarm. Each clock starts at 0:00:00.0, running. Checked by kit/c64/test_machine_tod.js.
-//   Not modelled: counting CNT or timer A's underflows with timer B, the alarm's interrupt, the
-//   serial port as input, the one-cycle delays of the real chip; without tod, the time-of-day
+//   Timer B counts timer A's underflows instead of the cycles when control register B's bits 5-6
+//   are %10 (kit/skills/c64/c64-reference, "Timer B can count timer A": a sample player's delays).
+//   Checked by kit/c64/test_machine_chain.js.
+//   Not modelled: counting CNT, the alarm's interrupt, the serial port as input, the one-cycle delays of the real chip; without tod, the time-of-day
 //   registers read 0. Without cia the CIA timers and
 //   CIA 2 read 0. Underflows that raise no interrupt are worked out when the chip is next read.
 // - With dma: true, the cycles the video chip takes from the processor (kit/skills/c64/c64-reference,
@@ -194,6 +196,8 @@ const LINE = 63, LINES = 312, FRAME = LINE * LINES;
 // the time-of-day clocks' mains input: 50 pulses a second, on a PAL machine's 985,248 cycles
 const TOD_PULSE = 985248 / 50;
 const bcdUp = v => ((v & 0x0F) === 9 ? (v & 0xF0) + 0x10 : v + 1);
+// Does a CIA's timer B count timer A's underflows (control register B's bits 5-6, %10)?
+const chained = c => (c.cr[1] & 0x60) === 0x40;
 function todTenth(t) {
   if (t[0] < 9) { t[0]++; return; }
   t[0] = 0;
@@ -395,11 +399,13 @@ class Machine {
           while (d.div >= per) { d.div -= per; todTenth(d.t); }
         }
       }
+      let ua = 0;                                               // timer A's underflows, which timer B may count
       for (let t = 0; t < 2; t++) {
         if (!(c.cr[t] & 1)) continue;
-        let left = dt;
+        let left = t === 1 && chained(c) ? ua : dt;
         while (left > 0) {
           if (c.cnt[t] >= left) { c.cnt[t] -= left; break; }
+          if (t === 0) ua++;
           left -= c.cnt[t] + 1; c.cnt[t] = c.lat[t]; c.icr |= 1 << t;
           if (n === 1 && (c.mask & (1 << t))) this.nmiDue = true;
           if (t === 0 && c.sp && (c.cr[0] & 0x40) && --c.sp === 0) {   // a byte shifted out
@@ -418,7 +424,13 @@ class Machine {
   ciaNext() {
     let best = Infinity;
     if (this.cia) for (const c of this.cia) {
-      for (let t = 0; t < 2; t++) if ((c.cr[t] & 1) && (c.mask & (1 << t))) best = Math.min(best, c.cnt[t] + 1);
+      for (let t = 0; t < 2; t++) {
+        if (!(c.cr[t] & 1) || !(c.mask & (1 << t))) continue;
+        if (t === 0 || !chained(c)) { best = Math.min(best, c.cnt[t] + 1); continue; }
+        // timer B on timer A's underflows: the next of A's, then the rest at A's latch; one of a
+        // one-shot A is all there is
+        if (c.cr[0] & 1 && (c.cnt[1] === 0 || !(c.cr[0] & 8))) best = Math.min(best, c.cnt[0] + 1 + c.cnt[1] * (c.lat[0] + 1));
+      }
       if ((c.cr[0] & 0x41) === 0x41 && c.sp && (c.mask & 8)) best = Math.min(best, c.cnt[0] + 1 + (c.sp - 1) * (c.lat[0] + 1));
     }
     return best;

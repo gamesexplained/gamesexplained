@@ -124,3 +124,33 @@ September and October 1985 chart dates, which only Wikipedia gave, were
 left out; the early copies without the bull stay, said to rest on
 Wikipedia, because the Discoveries tab points to the Overview for them.
 `kit-feedback.md` was left as it was.
+
+## The Play tab (23 December 2026)
+
+The contributor asked for a Play tab and uploaded their disk image. The
+port was written from the listing in one pass, 203 functions, before
+anything was run beside the game, and the first lockstep that got past the
+set-up matched for 146 passes: the first difference was the X register the
+speech routine saves at `$3E`.
+
+**Starting from the listing.** The committed listing is a play snapshot,
+and the game started on it at `$1AED` ran off into the KERNAL. Its set-up
+copies the speech periods from `$C700`, which in play is a sprite buffer.
+They were put back from `$0200`, and the disk's `m.prerun` has the same 512
+bytes.
+
+**The speech's timer ran nine times too fast** on the kit's C64, whose timer B
+counted cycles where the game has it count timer A. The kit's machine now
+does that (`kit/c64/test_machine_chain.js`).
+
+**Raster waits.** The first harness told the lockstep which line each wait
+ends on. `$21CA` waits for line 254 to pass, and the music's interrupt at
+255 keeps it until about line 273, so that failed. The waits became plain
+checkpoints at the instruction each loop lets the game on to, with the
+line kept for the page's clock.
+
+**The page's handlers count their own cycles**, read off the code, because
+the multiplexer's writes have to land on the right line. The first
+comparison of pictures showed the pointers written in the wrong order
+against the vector, two instructions apart, which no comparison of memory
+could show.
