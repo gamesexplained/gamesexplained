@@ -258,7 +258,27 @@ on, levels alternate the settings of 10 and 11 (level_params).
   6 the extra life, 7 and 8 a slow and a fast fill, 9 a death, 10 and 11
   the Fuse.
 - Voice 3 is set to noise at the start (sprite_colours_init) and read at
-  `$D41B` by the random generator (random_range).
+  `$D41B` by shuffle_tunes and by the random generator (random_range).
+- **The random generator ignores the noise it reads.** random_range adds up
+  CIA 2's timer A, the noise, CIA 1's timer A and the raster line, then
+  `LDA #$A5` and `SEC` (`$A5A6`) throw the sum and its carry away. What
+  counts is its own state (`$1571`, `$1572`) with CIA 1's timer A read twice
+  more and the raster line once. *Run* on the kit's 6502, 3,000 random
+  states each: changing CIA 2's timer or the noise never changed the number
+  or the state; changing CIA 1's timer always did, and the raster line did
+  in 2,991.
+
+## The disk's files
+
+- The loader's format, read off the image: a file's first two bytes are the
+  address it jumps to; then segments, each an address, a count of the
+  stream bytes that follow, and those bytes, where `$D7 $01` is the byte
+  `$D7` and `$D7 n v` is `n` times `v`. An address of `$0202` ends the file.
+- `ALIEN` decoded so gives 45,389 bytes, all of them the listing's but 24,
+  which the title had already written (`port/test/lib.js`, RUNTIME, lists
+  them). *Run* on the kit's machine, 9,004 frames with three games and
+  their reloads: a start from the disk's file and one from the listing with
+  those 24 put back hold the same memory at each of 18 checks.
 
 ## Live tests
 

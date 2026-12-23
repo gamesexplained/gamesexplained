@@ -162,3 +162,18 @@ of hum means a long straight run.
 The Overview was rebuilt to `kit/skills/core/70-minisite/overview.md`. The old page had three sections and a list of sources, leaned on Wikipedia for the arcade history, and gave Info's score from Lemon64 because the text layer had lost it. `scan_find.py` searched Compute!, Compute!'s Gazette, Commodore Magazine, RUN, Info, Computer Gaming World and VG&CE for 1989 and found four reviews the old page lacked: Compute! 113 (Neil Randall), Compute!'s Gazette 78 (Joe Poggiali), RUN 72 (Bob Guerra) and VG&CE December 1989 (Michael Holda). Every score, price and quotation was read off the page images: Info's three stars are on the scan.
 
 Four remarks in those reviews led into the code, and they became the table where history meets the code: the reload after every game (Randall), the split bonus said to double and then triple (Poggiali; the code doubles each time and only the low byte), five high scores saved to disk (Poggiali; the C64 program keeps one in memory and never saves), and the Stanford spiral (Sipe; every bounce adds the level's pull towards the marker). VG&CE names Alien Technology Group as the converter, and the Game Developer Research Institute's record of Threshold Research, the Pfeiffers' company, dissolved in 1983, explains MobyGames' other credit. Removed: the Japanese earnings and Keith Egging's words to Electronic Games, which only Wikipedia gave, Lemon64's score, and the over-long quotations from Info and Computer Gaming World.
+
+## 23 December 2026: ground work for the Play tab
+
+The contributor asked for a Play tab and supplied the disk again. No emulator
+was used. The crack's stream format, which the first run had given up on
+decoding, came out by trying both readings of a segment's count: it counts the
+stream's bytes, not the bytes they unpack to, and that gave SCENE the 37
+segments logged live. A first comparison with the listing differed in 1,431
+bytes, all from one mistake: `$D7 $01` is the byte `$D7` on its own, not a run
+with a value after it. Decoded right, 24 bytes differ, all variables.
+
+`port/test/lib.js` starts the game on the kit's machine from the listing. Reading
+random_range for it showed that its comment was wrong: the noise and CIA 2's timer
+are read and thrown away. The comment and `facts.md` are corrected; it is the
+first wrong comment the port has found, for the `play` row's count.
