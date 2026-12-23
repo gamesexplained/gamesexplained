@@ -95,10 +95,10 @@ function rng(seed) {
 //   one, two, practice   that choice of the menu, and the stick at random with boxes drawn
 //   pause     as one, with RUN/STOP now and then
 //   still     as one, but the stick let go for long in the middle of a line: the Fuse
-//   cut       the demonstration, cut short by fire
+//   cut       the demonstration, cut short by fire, then the menu left alone past the end of its tune
 function player(kind, seed) {
   const r = rng(seed * 7919 + 13), WAY = [14, 13, 11, 7];
-  let hold = 0, tap = 0, n = 0, way = 15, fire = 0, box = null;
+  let hold = 0, tap = 0, n = 0, way = 15, fire = 0, box = null, shown = false, idled = false, wait = 0;
   return v => {
     const M = v.M;
     n++;
@@ -107,10 +107,15 @@ function player(kind, seed) {
     if (tap > 0) { if (--tap === 0) { v.joy = v.joy1 = 0x1F; v.keys.clear(); hold = 0; } return; }
     if (title || demo) {
       v.joy = v.joy1 = 0x1F;
-      if (kind === 'cut' && !demo && r(3)) return;
+      if (kind === 'cut' && !shown) {               // the title and the demonstration, some of it, before fire
+        if (!demo) return;
+        shown = true; wait = 200 + r(1500);
+      }
+      if (wait > 0) { wait--; return; }
+      if (kind === 'cut' && M[0x8256] === 0x0A && !idled) { if (M[0x1881]) return; idled = true; wait = 300; return; }   // the menu, until its tune has ended
       if (n % 40) return;
-      if (demo && r(kind === 'cut' ? 20 : 3)) return;
-      const want = kind === 'two' ? 1 : kind === 'practice' ? 2 : 0;
+      if (demo && r(3)) return;
+      const want = kind === 'two' || kind === 'cut' && idled ? 1 : kind === 'practice' ? 2 : 0;
       if (M[0x8256] === 0x0A && M[0x8259] !== want) v.joy = r(2) ? 0x1D : 0x1E; else v.joy = 0x0F;
       tap = 5;
       return;

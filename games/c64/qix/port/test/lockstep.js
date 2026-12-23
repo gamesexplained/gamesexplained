@@ -20,6 +20,10 @@ const FORCED = {
   levels(poke, M) { safe(poke, M); if (M[0xB8] > 1) poke(0xB8, 1); },
   // the same, with the stick left alone at the end of a level: the hints on levels 2 and 4
   hints(...a) { FORCED.levels(...a); },
+  levels2(...a) { FORCED.levels(...a); },
+  drill(...a) { FORCED.levels(...a); },
+  // the score just short of the next life at every claim
+  lives(poke, M, r) { poke(0x026E, 1 + r(2)); if (r(200) === 0) poke(0xB8, r(2) ? 8 : 70); for (const [a, t] of [[0x1560, 0x1F90], [0x1563, 0x1F93]]) { const n = (M[t] | M[t + 1] << 8 | M[t + 2] << 16) - 1; poke(a, n); poke(a + 1, n >> 8); poke(a + 2, n >> 16); } },
   // far levels: two Qix, the Spritz in both pairs, the quick bar
   far(poke, M, r, n) { safe(poke, M); if (n % 300 === 299) poke(0xB7, 5 + r(12)); if (M[0xB8] > 6) poke(0xB8, 6); },
   // the bar run out many times over: more Sparx, and the pair that takes to the line
@@ -54,7 +58,7 @@ const FORCED = {
 };
 // the same, once a frame: the crash screen's 11 minutes made short
 const FRAMES = { crash(poke, M) { if (M[0x1881] > 1 && M[0x1881] <= 0x80 && M[0xC000] && M[0xC000] < 0x20) poke(0x1881, 1); } };
-const KIND = { levels: 'one', far: 'one', sparx: 'still', scores: 'one', scores2: 'two', split: 'one', chase: 'one', meet: 'one', crash: 'one', hints: 'patient' };
+const KIND = { levels: 'one', levels2: 'two', drill: 'practice', lives: 'one', far: 'one', sparx: 'still', scores: 'one', scores2: 'two', split: 'one', chase: 'one', meet: 'one', crash: 'one', hints: 'patient' };
 
 function run(o) {
   const F = o.port || loadPort();                  // port: the one a page carries (../../test_play.js)
