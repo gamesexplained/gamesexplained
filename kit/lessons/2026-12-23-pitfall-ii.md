@@ -1,4 +1,4 @@
-## next · 2026-12-23 · Pitfall II: Lost Caverns (Commodore 64) · chunkypixel with Claude
+## 0.0.412 · 2026-12-23 · Pitfall II: Lost Caverns (Commodore 64) · chunkypixel with Claude
 
 - **A routine called inside a loop can change the loop's index.** The
   game's loop over its five bands of creatures calls the routine that
