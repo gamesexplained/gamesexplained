@@ -67,6 +67,8 @@ Found in the code, not in the manual.
 - No collision register is read: every collision is worked out from the
   map's characters and from boxes.
 - The extra-life count stops at 99 lives.
+- A score can go into the hall of fame above a higher one that shares
+  its leading digits (`enter_hiscore`, `facts.md`).
 
 ## Open questions
 

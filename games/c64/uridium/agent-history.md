@@ -266,6 +266,23 @@ nothing was lost. How it works, Controls, Discoveries, Levels, Graphics and
 Music were read and left as they stood. `copy` is `human-edited`, `steward`
 `chunkypixel`. The curation made no changes to the kit.
 
+## The hall of fame's bug (23 December 2026)
+
+Porting `enter_hiscore` for a Play tab showed the comparison at `$181B`
+testing the digits where the position was meant. Poked scores showed the
+effect in VICE, which made it a lead and not a discovery, so a player was
+written for the kit's C64 that tries ten ways of moving the stick a
+second or two ahead and keeps the best. Random play reached about 4,300
+points and the table needs 5,000; the look-ahead passed that in 40
+seconds of play. The second game has to end inside the first one's
+hundred, and the shots still in flight as the Manta was lost kept adding
+to the score, so the player lost its spare lives first and climbed on
+the last one, going back a few seconds after each crash. The recording
+is one unbroken run of stick positions, replayed from the start.
+
+The equal scores came out of running every score against the loaded
+table: only 10,000 and 11,000 went wrong there.
+
 ## The Overview rebuilt to the Overview rules (21 December 2026)
 
 chunkypixel asked for the Overview to follow `kit/skills/core/70-minisite/overview.md`.

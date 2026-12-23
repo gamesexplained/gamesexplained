@@ -41,3 +41,11 @@ ported or decoded (see Ideas).
 
 - A new section awaits the steward's pass: the cassette's loading screen, its colours
   cycling and its bar filling at the tape's pace, on the Graphics tab (section 05).
+
+## The hall of fame's bug
+
+- A new section awaits the steward's pass: Discoveries, section 07, the
+  hall of fame that can put a lower score above a higher one, with a
+  table to enter scores in.
+- Other releases (the cassette, the compilations) were not checked for
+  the same byte at `$181B`.
