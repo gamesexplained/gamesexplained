@@ -16,7 +16,7 @@ root.BuggyGroups.road = function (P) {
 
   let ptr = 0;                                     // $FB/$FC, which the game keeps in zero page
   const point = a => { ptr = a & 0xFFFF; P.setWord(N.ptr_lo, ptr); };
-  const put = (y, v) => { M[ptr + y & 0xFFFF] = v; };
+  const put = (y, v) => { P.drawn++; M[ptr + y & 0xFFFF] = v; };
   const puts = (v, ...ys) => { for (const y of ys) put(y, v); };
   // the byte the line's X falls in, and in temp_4E which pattern: by the pixel pair, from the row's set
   const find = row => {
@@ -28,7 +28,7 @@ root.BuggyGroups.road = function (P) {
   const before = (by, v, ys, write = true) => {
     const a = ptr - by & 0xFFFF;
     P.setWord(N.temp_4E, a);
-    if (write) for (const y of ys) M[a + y & 0xFFFF] = v;
+    if (write) for (const y of ys) { P.drawn++; M[a + y & 0xFFFF] = v; }
   };
   const neg = v => v >= 0x80;
   const bridged = row => row >= I.bridges_near_row && row < I.bridges_far_row;
@@ -302,7 +302,7 @@ root.BuggyGroups.road = function (P) {
         const a = P.word(N.ramp_row_addresses + 2 * row);
         P.setWord(N.temp_4E, a);
         keep(AT_RIGHT, row, a);
-        if (!bridged(row) && x >= 0xA0) for (const y of [0, 8, 0x10, 0x18]) M[a + y] = 0xFF;
+        if (!bridged(row) && x >= 0xA0) for (const y of [0, 8, 0x10, 0x18]) { P.drawn++; M[a + y] = 0xFF; }
       }
       return P.next_road_row(row);
     }

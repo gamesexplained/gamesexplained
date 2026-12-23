@@ -53,6 +53,8 @@ function makePort(M, io) {
   P.rd = a => (a >= 0xD000 && a < 0xE000 ? IO.read(a) : M[a]);
   P.wr = (a, v) => { if (a >= 0xD000 && a < 0xE000) IO.write(a, v & 255); else M[a] = v & 255; };
   P.col = (a, v) => IO.colourWrite(a - 0xD800, v & 15);
+  // the bytes the main program has drawn through a pointer, which the page's clock charges for
+  P.drawn = 0;
   // a 16-bit number kept in two bytes, low first
   P.word = a => M[a] | M[(a + 1) & 0xFFFF] << 8;
   P.setWord = (a, v) => { M[a] = v & 255; M[(a + 1) & 0xFFFF] = (v >> 8) & 255; };

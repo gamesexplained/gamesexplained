@@ -30,6 +30,12 @@ const DRAWING = [[0x4D, 0x5E], [0xFB, 0xFC], [0x02A8, 0x02F0], [0x0400, 0x071F],
 const drawing = b => b.chip === 'colour' || (!b.chip && DRAWING.some(([lo, hi]) => b.address >= lo && b.address <= hi));
 const SESSIONS = { title: { how: { still: true } }, tour: { how: { tour: true, wild: 3, name: true } }, wild: { how: { tour: true, wild: 60, name: true }, force: lights },
   pause: { how: { course: 2, wild: 20, pause: true, quit: true, backward: true, name: true }, force: lights } };
+// a race that ends soon, with a score for the table and a name; and one on its last leg, to the goal
+SESSIONS.short = { how: { course: 2, name: true }, force: (poke, M, r, n) => { lights(poke, M); if (n === 40) { poke(0x44DE, 0x39); poke(N.leg_number, 3); poke(N.time_flag_column, 4); poke(N.time_left, 1); } } };
+SESSIONS.goal = { how: { course: 0, name: true }, force: (poke, M, r, n) => {
+  plenty(poke, M); whole(poke, M);
+  if (n === 5) { poke(N.leg_index, 8); poke(0x44DB, 0x35); poke(N.leg_number, 4); poke(N.object_stream_lo, M[0x9F94]); poke(N.object_stream_hi, M[0x9F95]); poke(N.distance_lo, 0); poke(N.distance_hi, 0); }
+} };
 ['offroad', 'north', 'east', 'west', 'south'].forEach((name, course) => {
   SESSIONS[name] = { how: { course, wild: 6, name: true }, force: plenty };
   SESSIONS[name + '-clean'] = { how: { course, wild: 2, name: true }, force: (p, M) => { plenty(p, M); whole(p, M); } };

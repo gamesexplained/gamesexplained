@@ -12,7 +12,7 @@ root.BuggyGroups.structures = function (P) {
   const colour = i => P.io.colourRead(i), paint = (i, v) => P.io.colourWrite(i, v & 15);
   const twice = (a, less) => 2 * M[a] - less & 255;
   // (pointer),y with y a byte
-  const at = (p, y, v) => P.wr(M[p] + 256 * M[p + 1] + (y & 255) & 0xFFFF, v);
+  const at = (p, y, v) => { P.drawn++; P.wr(M[p] + 256 * M[p + 1] + (y & 255) & 0xFFFF, v); };
   const see = (p, y) => P.rd(M[p] + 256 * M[p + 1] + (y & 255) & 0xFFFF);
   const CELL = N.temp_4E, CHAR = N.ramp_ptr_lo;    // the two pointers: a row's colours, its characters
   const cells = row => { M[CELL + 1] = M[N.stage_row_hi + row]; M[CELL] = M[N.stage_row_lo + row]; };
@@ -247,6 +247,7 @@ root.BuggyGroups.structures = function (P) {
     for (let n = 0; from !== to; n++) {
       if (n > 8192) throw new Error('a fill that never ends at $' + to.toString(16));
       M[from + y & 0xFFFF] = v; from = from + by & 0xFFFF;
+      P.drawn += 2;                                // a longer loop than the others', by twice
     }
     P.setWord(N.ptr_lo, from);
     return from;

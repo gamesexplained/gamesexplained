@@ -61,3 +61,25 @@ with itself. Watching each object type that has no sprite once in the
 emulator, and naming it from what it draws, would have caught all of
 them at once.
 
+
+## The Play tab (24 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite/play.md`: lockstep before any page: every fault in the port was found beside the game's own code, and none by looking at the page.
+- `75-review`: a reader checking the page against the port's source caught a speed worked out as an eighth where the game reads a table.
+
+### What was changed in the kit
+
+- `kit/lessons/2026-12-24-buggy-boy-play.md`. No script or skill.
+
+### Candidates
+
+- `kit/c64/lockstep.js` has no way to say that an interrupt never
+  returns. This game's harness does it with a hook that calls the
+  machine's `onTxs` and a comparison that forgives the drawing's bytes
+  once (`port/test/lib.js`, `port/test/lockstep.js`). Only this game shows
+  it here.
+
+Ubuntu 24.04 in a cloud container, x86_64, two cores, node and the
+container's Chromium. VICE was not used.

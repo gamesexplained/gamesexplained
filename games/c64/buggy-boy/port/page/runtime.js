@@ -6,7 +6,7 @@
 //     data     the machine at the game's first instruction ($0800), in the form kit/c64/machine.js
 //              saves one; scripts/pack-data.js makes it from the listing, the game's code left out
 //     cost     the pacing, measured on the game (scripts/time-routines.js, cost.json): { call:
-//              { routine: cycles }, seg: { 'from>to': cycles } }
+//              { routine: cycles }, seg: { 'from>to': cycles }, drawn: cycles a byte drawn }
 //   rt.runFrame()      one frame of time: the program runs until the clock reaches the frame's end;
 //                      returns the frame that ends there, for C64.renderFrame
 //   rt.shown           that frame's number: the clock can be ahead of it
@@ -17,10 +17,11 @@
 //
 // The clock. A PAL machine: 312 lines of 63 cycles. The main program's work moves it on by what the
 // same work cost the game: each stretch between two checkpoints its own cycles (seg), and each
-// routine the port calls the cycles of that routine (call). In a race a stretch is a row of the road
-// or less, so the road is drawn down the bitmap while the beam passes, as on the machine. A wait
-// moves the clock to its line, or through the turns of its loop. The video chip takes its cycles on
-// top, as the beam passes the lines it takes them on (kit/c64/machine.js's rule, dma).
+// routine the port calls the cycles of that routine (call), with the bytes it draws counted
+// (P.drawn). In a race a stretch is a row of the road or less, so the road is drawn down the bitmap
+// while the beam passes, as on the machine. A wait moves the clock to its line, or through the turns
+// of its loop. The video chip takes its cycles on top, as the beam passes the lines it takes them on
+// (kit/c64/machine.js's rule, dma).
 //
 // The interrupts are the raster's, through the vector the game keeps at $FFFE. A handler's time
 // passes as it runs: it counts its own cycles (P.tick), and the routines it calls cost theirs. The
@@ -201,8 +202,8 @@ function create(o) {
 
   // ---- the program, and what its work costs
   const P = FP.makePort(M, io);
-  const model = o.cost || { call: {}, seg: {} };
-  let owed = 0;
+  const model = o.cost || { call: {}, seg: {}, drawn: 0 };
+  let owed = 0, drawn = 0;
   for (const name of Object.keys(model.call)) {
     const f = P[name], c = model.call[name];
     if (typeof f !== 'function' || f.constructor.name === 'GeneratorFunction') continue;
@@ -215,8 +216,8 @@ function create(o) {
   // the routines called and the work counted since the clock last moved. In a handler, before the
   // routine runs; in the main program, once they come to a line's time
   function callsCost() {
-    const c = owed;
-    owed = 0;
+    const c = owed + (P.drawn - drawn) * model.drawn;
+    owed = 0; drawn = P.drawn;
     return c;
   }
   function payCalls() { const c = callsCost(); if (c >= 1) advance(Math.round(c)); else owed += c; }
@@ -230,6 +231,7 @@ function create(o) {
   // ---- the interrupts
   const irqDue = () => (latch & enable & 1) !== 0;
   function handler(run) {
+    owed += (P.drawn - drawn) * model.drawn; drawn = P.drawn;
     const was = irqsOn, owes = owed;               // the main program's debt waits outside
     irqsOn = false; owed = 0; depth++;
     try { run(); payCalls(); } finally { depth--; irqsOn = was; owed = owes; }

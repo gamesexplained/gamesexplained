@@ -230,6 +230,7 @@ root.BuggyNames = Object.freeze({
   start_bush: 0x1820,
   start_boulder: 0x183D,
   start_type_0B: 0x1853,
+  start_tree_green: 0x1860,
   start_brick_wall: 0x186D,
   start_post: 0x188C,
   start_stones: 0x1896,

@@ -74,17 +74,17 @@ section table{margin:6px 0 18px}
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
     </div>
     <ul class="pl-keys" id="pl-keys">
-      <li><kbd>Space</kbd> or <kbd>X</kbd> is fire. It leaves the title, starts the race on the course chosen, and changes gear in it.</li>
+      <li><kbd>Space</kbd> or <kbd>X</kbd> is fire. It leaves the title, starts the race on the course chosen, and changes gear in the race.</li>
       <li><kbd>↑</kbd> <kbd>↓</kbd> choose the course. In the race they raise and lower the speed the buggy keeps to.</li>
       <li><kbd>←</kbd> <kbd>→</kbd> steer, harder the longer they are held.</li>
-      <li>Pull away in <b>LO</b> and change to <b>HI</b> near 160: LO climbs fast but holds at 165, HI goes up to 226.</li>
+      <li>Pull away in <b>LO</b> and change to <b>HI</b> near 90. LO climbs fast at first and stops at 165; HI goes up to 226.</li>
       <li>Drive between a gate's posts for its points, and through a <b>TIME</b> gate for two units more on the next leg.</li>
       <li>Take the five flags in the order at the top of the panel for 2,000 points.</li>
-      <li><kbd data-key="KeyP">P</kbd> is the C64's <kbd>RUN/STOP</kbd>, which pauses the race and goes on.</li>
+      <li><kbd data-key="KeyP">P</kbd> is the C64's <kbd>RUN/STOP</kbd>, which pauses the race. Press it again to go on.</li>
       <li><kbd data-key="Enter">Enter</kbd> is <kbd>RETURN</kbd>, which gives the race up.</li>
-      <li>After a high score, <kbd>←</kbd> <kbd>→</kbd> change the letter and fire takes it.</li>
+      <li>After a high score, <kbd>←</kbd> <kbd>→</kbd> change the letter and fire takes it. Taking the arrow goes back a letter.</li>
     </ul>
-    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at a PAL C64's 50 frames a second. The road itself is redrawn about seven times a second, as on the machine. <a href="levels.html">Levels</a> lists what is on each course.</p>
+    <p class="cap" id="pl-cap">The screen runs at 50 frames a second, as on a European C64, and the road is redrawn about seven times a second. <a href="levels.html">Levels</a> lists what is on each course.</p>
   </div>
 </section>
 <section id="differences">
@@ -164,34 +164,36 @@ function tick(now) {
   let n = 0, F = null;
   try {
     acc += Math.min(250, now - (last || now)); last = now;
-    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; sticks.release(); held.release(); }
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; sticks.release(); engine.release(); held.release(); }
     if (n === 10) acc = 0;
   } catch (e) { stop('The port stopped: ' + e.message + '. Reloading the page starts it again.'); console.error(e); return; }
   if (n) draw(F);
 }
 
 // --- input: the stick in port 2, and the C64's keys. What the game has not seen yet is held until it
-// has, and no longer: a race reads both in every frame, but the course menu looks at up and down once
+// has, and no longer: a race reads the keys and left and right in every frame, and fire, up and down
+// when the engine steps, once in four frames or more often; but the course menu looks at up and down once
 // in 32 frames, the title at fire once its scores have scrolled, and the name's letters go round
 // while the stick is held
 const STICK = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16, KeyX: 16 };
 const KEYS = { KeyP: ['STOP'], Enter: ['RETURN'], NumpadEnter: ['RETURN'] };
 const racing = () => rt !== null && rt.M[0xFFFF] !== 0x0C;
-const least = () => {
-  if (!rt || racing()) return 2;
+const least = steer => {
+  if (!rt || racing()) return steer ? 2 : 5;
   const M = rt.M;
   if (M[0x4411] === 0x1C && M[0x45F1] === 0x1C) return 33;         // the menu's frame
   return M[0x4406] === M[N.table_91D6 + 1] && M[0x4407] === M[N.table_91D6 + 2] ? 7 : 45;   // the score table's heading
 };
 const clock = () => (rt ? rt.frame : null);
-const sticks = PlayControls.hold({ clock, least, change: input });
+const sticks = PlayControls.hold({ clock, least: () => least(true), change: input });    // left and right
+const engine = PlayControls.hold({ clock, least: () => least(false), change: input });   // up, down and fire
 const held = PlayControls.hold({ clock, least: () => 3, change: input });
-const hold = v => (typeof v === 'number' ? sticks : held);
+const hold = v => (typeof v !== 'number' ? held : v & 12 ? sticks : engine);
 function input() {
   if (!rt) return;
   let bits = 0;
   const names = new Set();
-  for (const v of sticks.values()) bits |= v;
+  for (const h of [sticks, engine]) for (const v of h.values()) bits |= v;
   for (const v of held.values()) for (const k of v) names.add(k);
   rt.input.joy = 0x1F & ~bits;
   rt.input.keys = names;
@@ -199,7 +201,7 @@ function input() {
 const meaning = code => (STICK[code] !== undefined ? STICK[code] : KEYS[code]);
 let active = false;
 screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
-screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); sticks.clear(); held.clear(); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); sticks.clear(); engine.clear(); held.clear(); });
 document.addEventListener('keydown', e => {
   if (!active || !running || e.metaKey || e.ctrlKey || e.altKey) return;
   const v = meaning(e.code);
@@ -207,13 +209,13 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   if (!e.repeat) hold(v).down(e.code, v);
 });
-document.addEventListener('keyup', e => { for (const h of [sticks, held]) if (h.has(e.code)) { e.preventDefault(); h.up(e.code); } });
+document.addEventListener('keyup', e => { for (const h of [sticks, engine, held]) if (h.has(e.code)) { e.preventDefault(); h.up(e.code); } });
 // the row of switches over the screen, full screen and the touch joystick (site/lib/play-controls.js)
 PlayControls.attach({
   screen, canvas: cv, bar: $('pl-bar'), pad: true, keys: $('pl-keys'),
   onPad(bits) {
     if (!running) { if ((bits & 16) && data) start(); return; }
-    for (const b of [1, 2, 4, 8, 16]) if (bits & b) sticks.down('pad-' + b, b); else if (sticks.has('pad-' + b)) sticks.up('pad-' + b);
+    for (const b of [1, 2, 4, 8, 16]) if (bits & b) hold(b).down('pad-' + b, b); else if (hold(b).has('pad-' + b)) hold(b).up('pad-' + b);
   },
 });
 

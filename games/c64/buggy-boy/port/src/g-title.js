@@ -339,7 +339,7 @@ root.BuggyGroups.title = function (P) {
     M[N.bonus_add_count] = a;
     do {
       let x = 3;
-      while (P.inc(0x466E + x) === 0x3A) M[0x466E + x--] = ZERO;
+      while (P.inc(0x466E + x) === 0x3A) { M[0x466E + x] = ZERO; x = x - 1 & 255; }   // from 99,990 the carry goes to $476D
     } while (!(P.dec(N.bonus_add_count) & 0x80));
   };
   P.show_time_left = () => {
