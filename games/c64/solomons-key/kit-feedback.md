@@ -92,3 +92,23 @@ saying "disassemble only verified routine starts; read data with
 read_region alone" would have prevented it. Related: VICE load
 watchpoints catch CPU reads only, never VIC DMA fetches, so sprite and
 bitmap data never fire them — worth a line in the c64 tool notes too.
+
+## Session 11 addendum (2026-12-22) — lesson candidate for the final retrospective
+
+Not yet promoted to `kit/lessons/` (this pull request already carries its
+lesson file; the final retrospective should add it as its own entry):
+
+- **Consult the platform reference's worked examples before recalling a
+  register map, and prefer the emulator's internal state over a bus
+  readback.** The VIC-II sprite position registers are interleaved X,Y
+  pairs ($D000+2i = sprite i X, $D001+2i = sprite i Y); a recalled
+  "grouped" map made a correct band copier look like a bug for hours.
+  The c64-reference settles it in one line (a write to $D208 lands in
+  $D008, sprite 4's X), and `vice_vicii_get_state` reports the internal
+  sprite positions directly. A store watchpoint on the register range
+  also settles who writes what in one run.
+- **Template-match sprites with the emulator's measured palette and the
+  verified multicolour mapping** (%01→$D025, %10→sprite colour,
+  %11→$D026 for sprites), not a recalled palette or mapping; two earlier
+  match attempts failed for exactly these tooling reasons while the
+  sprites were rendering perfectly on screen.

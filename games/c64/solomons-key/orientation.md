@@ -60,7 +60,8 @@ so no workarounds apply.
 5. Press **FIRE** (joystick port 2). Round 1 draws over the next few
    seconds — the room's blocks appear progressively — and settles into
    steady-state play: the player, keys, fairies and a red demon in the
-   brick room, the status panel counting `BMS` down. Snapshot
+   brick room, the status panel counting `BNS` down (the label reads
+   BNS in the template bytes at $17F0). Snapshot
    `work/play-round1.vsf` here, at a moment looked at on screen.
 
 Snapshots (VICE `.vsf`, saved without ROMs, in `work/`):
