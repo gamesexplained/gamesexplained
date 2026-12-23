@@ -60,7 +60,7 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 <header class="hero">
   <p class="eyebrow">1984 · First Star Software</p>
   <h1>Spy vs Spy</h1>
-  <p class="sub">What the code does that the game never tells the player: a trapulator that hands out one trap fewer than the options screen promises, a manual that describes a different game in six places, an American timing check that stops every PAL machine at the starting line, and the programmer's own names for the computer player's fighting code, left on the disk.</p>
+  <p class="sub">What the code does that the game never tells the player: a trapulator that hands out one trap fewer than the options screen promises, a trapped door that hands back half of what it takes, a manual that describes a different game in five places, an American timing check that stops every PAL machine at the starting line, and the programmer's own names for the computer player's fighting code, left on the disk.</p>
 </header>
 <main class="wrap">
 <section>
@@ -72,7 +72,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <p class="cap"><b>Shown</b> is twice the room count, as the options screen draws it (<code>options_loop</code>, <code>$A0DD</code>). <b>Allowed</b> is what the trapulator hands out (<code>$9949</code>). On level 1, with the trap count at 10 the trapulator hands over a bomb; with 11 it refuses.</p>
   </div>
   <p>The two numbers come from different variables. The options screen doubles the level's room count. The trapulator doubles <code>$0225</code>, which holds the room count less one, and refuses a trap once the spy's count is past that, so the count can reach twice the rooms less one. Time bombs are not counted, but once the limit is passed the trapulator refuses them too.</p>
-  <p>Each trap has one remedy, carried from the furniture: the fire bucket for the bomb, the wire cutters for the spring, the umbrella for the bucket of water over a door, the scissors for the gun on a string. Bombs and springs go into furniture; the bucket and the gun go on a closed door. A spy who walks into a trap without its remedy loses 80 points and 20 seconds and lies stunned for a while; with the remedy, the trap is used up and the spy gains 40 points for 10 seconds. The <a href="graphics.html">Graphics</a> tab plays each trap going off, step by step, at the game's pace.</p>
+  <p>Each trap has one remedy, carried from the furniture: the fire bucket for the bomb, the wire cutters for the spring, the umbrella for the bucket of water over a door, the scissors for the gun on a string. Bombs and springs go into furniture; the bucket and the gun go on a closed door. A spy who opens trapped furniture without the remedy loses 80 points and 20 seconds and lies stunned for a while; with the remedy, the trap is used up and the spy gains 40 points for 10 seconds. The <a href="graphics.html#the-traps">Graphics</a> tab plays the traps going off, step by step, at the game's pace.</p>
+  <p>A trapped door is cheaper, by a slip in the code. The routine that springs the trap takes the 80 points and 20 seconds and then runs on into the lines for a trap that was disarmed (<code>$7208</code>), which give 40 points back and take 10 seconds more. A spy caught by the bucket or the gun is down 40 points and 30 seconds in all.</p>
 </section>
 
 <section>
@@ -83,11 +84,10 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
     <thead><tr><th>The manual says</th><th>The code does</th><th>Where</th></tr></thead>
     <tbody>
       <tr><td>The embassy is randomly generated</td><td>Each level has one fixed map; furniture, items, colours, door places and the exit are random</td><td><code>build_embassy</code> <code>$7EF8</code></td></tr>
-      <tr><td>About 7 blows of the club kill</td><td>Ten hits knock a spy out</td><td><code>spy_walk</code> <code>$6B3D</code></td></tr>
+      <tr><td>About 7 blows of the club kill</td><td>Ten hits knock a spy out, and one hit wears off after every 25 of its turns without a new one</td><td><code>spy_walk</code> <code>$6B3D</code></td></tr>
       <tr><td>12 traps on level 1</td><td>11 (<a href="#traps">above</a>)</td><td><code>$9949</code></td></tr>
       <tr><td>Bread crumbs show the way back up to 9 rooms</td><td>Ten places are kept, on levels 1-4 only</td><td><code>trail_step</code> <code>$8A93</code></td></tr>
       <tr><td>The time bomb goes off after 15 seconds</td><td>After 200 of its owner's turns, about 12 seconds on an American machine, which the spy's clock counts as 7; and only on a spy who is in its room at that moment. In an empty room it comes to nothing</td><td><code>trapulator</code> <code>$998F</code>, <code>spy_out_of_time_or_hit</code> <code>$687A</code></td></tr>
-      <tr><td>Space or fire starts the game</td><td>Only fire starts it; space is not read</td><td><code>options_loop</code> <code>$A00B</code></td></tr>
     </tbody>
   </table></div>
 </section>
