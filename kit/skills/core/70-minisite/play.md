@@ -113,7 +113,11 @@ routine's own cycles, by the listing's labels, and its header says how.
   reason there.
 - **Leave a polling loop's cycles out of the costs.** The page's clock
   runs its turns itself, a line at a time, so a cost that holds the wait
-  pays it twice and the page runs late.
+  pays it twice and the page runs late. Put a checkpoint just before each
+  loop that polls and just after it, so that the stretch holding the loop
+  holds nothing else: a fit that leaves out every stretch that polls
+  otherwise leaves out the work beside the loop too, and where every pass
+  polls, the pass's own error it prints is measured on almost none.
 - **Measure per state where the game's state decides a pass's cost** (a
   state byte the main loop dispatches on). Hook the machine where each
   pass begins and ends, leave out the interrupt handler's own cycles,
