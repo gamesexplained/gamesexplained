@@ -44,6 +44,11 @@ left as they stood. `copy` is `human-edited`, `steward` is `chunkypixel`.
 
 Its copy awaits the steward's pass.
 
+Two rows of the Controls tab disagree with the code and were left to the
+steward: fire held with up or down rolls the Manta on edge, and it is
+slowing below speed 2 that half-loops it to face the other way
+(`manta_vertical`, `manta_limits`).
+
 ## Loading picture and tune
 
 - A new section awaits the steward's pass: the cassette's loading screen, its colours

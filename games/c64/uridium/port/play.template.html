@@ -76,17 +76,19 @@ section table{margin:6px 0 18px}
       <button type="button" data-act="abandon" title="The game's RUN/STOP, then CLR/HOME: back to the title">Give up</button>
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
     </div>
-    <ul class="pl-keys">
+    <ul class="pl-keys" id="pl-keys">
       <li><kbd>←</kbd> <kbd>→</kbd> change the Manta's speed; slow right down and it loops over to face the other way.</li>
       <li><kbd>↑</kbd> <kbd>↓</kbd> move it over the Dreadnought.</li>
-      <li><kbd>Space</kbd> or <kbd>X</kbd> is fire: two shots as you press it and two as you let go. It starts a game too.</li>
+      <li><kbd>Space</kbd> or <kbd>X</kbd> is fire: two shots as you press it and two as you let go. Fire also starts a game.</li>
       <li>Hold fire a moment, then <kbd>↑</kbd> or <kbd>↓</kbd>, and the Manta rolls on edge, thin enough for the gaps between walls.</li>
-      <li>When <b>Land now!</b> flashes, fly right, level and slowly, along the long runway at the right-hand end.</li>
+      <li>When <b>Land now!</b> flashes, fly right and level along the runway at the right-hand end until the Manta lands.</li>
       <li>In the fuel rod chamber fire takes the bonus while it is lit; fire on <b>Quit</b> before the countdown at the top reaches zero.</li>
+      <li>After a high score, the arrows change the letter and fire takes it.</li>
       <li><b>Player 2</b>, with a stick each: <kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>, and <kbd>H</kbd> for fire. The two take turns, a life at a time.</li>
-      <li>On the title screens: <kbd>F1</kbd> one player, <kbd>F2</kbd> two on one stick, <kbd>F3</kbd> two with one each, <kbd>F7</kbd> colour, <kbd>F8</kbd> black and white, and the music down with <kbd>-</kbd>, up with <kbd>+</kbd>.</li>
+      <li>On the title screens: <kbd data-key="F1">F1</kbd> one player, <kbd data-key="F2">F2</kbd> two on one stick, <kbd data-key="F3">F3</kbd> two with one each, <kbd data-key="F7">F7</kbd> colour, <kbd data-key="F8">F8</kbd> black and white, and the music down with <kbd data-key="Minus">-</kbd>, up with <kbd data-key="Equal">+</kbd>.</li>
+      <li><kbd data-key="KeyP">P</kbd> is the C64's <kbd>RUN/STOP</kbd>, which pauses the game and goes on.</li>
     </ul>
-    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at a PAL C64's 50 frames a second. <kbd>P</kbd> is the C64's <kbd>RUN/STOP</kbd>, which pauses and goes on. <a href="controls.html">Controls</a> shows each of the Manta's moves.</p>
+    <p class="cap" id="pl-cap">The game's own screen, drawn from the port's memory each frame as the video chip would draw it, at a PAL C64's 50 frames a second. <a href="graphics.html">Graphics</a> shows the Manta's rolls and loops.</p>
   </div>
 </section>
 <section id="differences">
@@ -165,26 +167,30 @@ function tick(now) {
   let n = 0, F = null;
   try {
     acc += Math.min(250, now - (last || now)); last = now;
-    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; held.release(); leave(); ports(); }
+    while (acc >= FRAME_MS && n < 10) { F = rt.runFrame(); sound.frame(); acc -= FRAME_MS; n++; sticks.release(); held.release(); leave(); ports(); }
     if (n === 10) acc = 0;
   } catch (e) { stop('The port stopped: ' + e.message + '. Reloading the page starts it again.'); console.error(e); return; }
   if (n) { draw(F); panel(); }
 }
 
-// --- input: the sticks in ports 2 and 1, and the C64's keys. A key the game has not seen yet is
-// held until it has: the title reads its controls once in a frame or so, its keys no oftener, and
-// the pause once in eight
+// --- input: the sticks in ports 2 and 1, and the C64's keys. What the game has not seen yet is held
+// until it has, and no longer: play reads the sticks in every frame, and seven frames of fire are a
+// roll, but it looks for RUN/STOP only once in eight frames or less
 const STICK = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Space: 16, KeyX: 16, KeyI: 32, KeyK: 64, KeyJ: 128, KeyL: 256, KeyH: 512 };
 const KEYS = { F1: ['F1'], F2: ['F1', 'LSHIFT'], F3: ['F3'], F7: ['F7'], F8: ['F7', 'LSHIFT'], Minus: ['F5', 'LSHIFT'], Equal: ['F5'],
-  NumpadSubtract: ['F5', 'LSHIFT'], NumpadAdd: ['F5'], KeyP: ['STOP'], Escape: ['STOP'] };
+  NumpadSubtract: ['F5', 'LSHIFT'], NumpadAdd: ['F5'], KeyP: ['STOP'] };
 const PLAY = 2, PAUSED = 3;                        // the game's own modes ($5A)
 const mode = () => (rt ? rt.M[N.game_mode] : 0);
-const held = PlayControls.hold({ clock: () => (rt ? rt.frame : null), least: () => (mode() === PLAY ? 9 : mode() === PAUSED ? 6 : 3), change: input });
+const clock = () => (rt ? rt.frame : null);
+const sticks = PlayControls.hold({ clock, least: () => (mode() === PLAY ? 2 : 3), change: input });
+const held = PlayControls.hold({ clock, least: () => (mode() === PLAY ? 9 : mode() === PAUSED ? 6 : 3), change: input });
+const hold = v => (typeof v === 'number' ? sticks : held);
 function input() {
   if (!rt) return;
   let bits = 0;
   const names = new Set();
-  for (const v of held.values()) if (typeof v === 'number') bits |= v; else for (const k of v) names.add(k);
+  for (const v of sticks.values()) bits |= v;
+  for (const v of held.values()) for (const k of v) names.add(k);
   // with a stick each the game reads player 1's from port 1: the arrows go there
   const each = mode() >= PLAY && rt.M[N.players] === 0, arrows = 0x1F & ~bits, letters = 0x1F & ~(bits >> 5);
   rt.input.joy = each ? letters : arrows; rt.input.joy1 = each ? arrows : letters;
@@ -195,23 +201,28 @@ const ports = () => { const m = mode() >= PLAY; if (m !== was) { was = m; input(
 const meaning = code => (STICK[code] !== undefined ? STICK[code] : KEYS[code]);
 let active = false;
 screen.addEventListener('focus', () => { active = true; screen.classList.add('pl-focus'); });
-screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); held.clear(); });
+screen.addEventListener('blur', () => { active = false; screen.classList.remove('pl-focus'); sticks.clear(); held.clear(); });
 document.addEventListener('keydown', e => {
   if (!active || !running || e.metaKey || e.ctrlKey || e.altKey) return;
   const v = meaning(e.code);
   if (v === undefined) return;
   e.preventDefault();
-  if (!e.repeat) held.down(e.code, v);
+  if (!e.repeat) hold(v).down(e.code, v);
 });
-document.addEventListener('keyup', e => { if (held.has(e.code)) { e.preventDefault(); held.up(e.code); } });
+document.addEventListener('keyup', e => { for (const h of [sticks, held]) if (h.has(e.code)) { e.preventDefault(); h.up(e.code); } });
 // the row of switches over the screen, full screen and the touch joystick (site/lib/play-controls.js)
 PlayControls.attach({
-  screen, canvas: cv, bar: $('pl-bar'), pad: true,
+  screen, canvas: cv, bar: $('pl-bar'), pad: true, keys: $('pl-keys'),
   onPad(bits) {
     if (!running) { if ((bits & 16) && data) start(); return; }
-    for (const b of [1, 2, 4, 8, 16]) if (bits & b) held.down('pad-' + b, b); else if (held.has('pad-' + b)) held.up('pad-' + b);
+    // the thumb joystick is the stick of whoever's turn it is
+    const side = mode() >= PLAY && rt.M[N.players] === 0 && rt.M[N.player] === 2 ? 5 : 0;
+    for (const b of [1, 2, 4, 8, 16]) if (bits & b) sticks.down('pad-' + b, b << side); else if (sticks.has('pad-' + b)) sticks.up('pad-' + b);
   },
 });
+
+// the keys in the list are there to tap
+PlayControls.keys($('pl-keys'), { down: k => { if (running) held.tap('tap-' + k, KEYS[k]); }, up: k => held.up('tap-' + k) });
 
 // --- controls
 let sayTimer = 0;
@@ -254,7 +265,7 @@ $('pl-bar').addEventListener('click', e => {
 screen.addEventListener('click', () => { if (!running && data) start(); });
 try {
   data = JSON.parse($('uridium-data').textContent);
-  overMsg.textContent = 'Uridium from its first instruction: the title, then fire (Space) starts a game.';
+  overMsg.textContent = 'The title comes up first. Fire (Space, or the Fire button) starts a game.';
   const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Start';
   bt.onclick = ev => { ev.stopPropagation(); bt.remove(); start(); };
   over.appendChild(bt);

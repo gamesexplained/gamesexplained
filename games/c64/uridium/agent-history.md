@@ -341,3 +341,14 @@ changes at a checkpoint.
 **VICE** v4.0.0's Linux build needs shared libraries the container had not
 got. They were unpacked from Ubuntu's packages into `tools/`, with nothing
 installed.
+
+**The reader review** (`75-review`, on `claude-opus-5-6`, the Play tab
+alone, since the other tabs are curated) found thirteen things. Fixed:
+every key was held nine frames in play, which swallowed quick taps of fire
+and turned a tap with the stick pushed into a roll, so the sticks are now
+held two frames and only the C64's keys longer (`play-browser.js` taps six
+times in 42 frames); the thumb joystick flew only player 1; Escape paused
+the game on the way out of full screen; the keys had no touch control; and
+sentences on the landing, the start, the random numbers and what differs
+from a C64 were put right. Left for the steward: two rows of
+`controls.html` (`TODO.md`).

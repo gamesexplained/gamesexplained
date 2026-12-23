@@ -1,7 +1,8 @@
 'use strict';
 // Drives the Play tab in Chromium with real keys: the title comes up and its music plays, the
 // Players button and F1 change the game's setting, a tap of Space starts a game, the Manta leaves
-// its transporter, the arrows fly it, Space fires, P and Pause pause the game and go on, and Give up
+// its transporter, the arrows fly it, Space fires,
+// as often as it is tapped, P and Pause pause the game and go on, and Give up
 // goes back to the title. Wide, and on a phone (the title and its button). Watched in the game's
 // frames, not in seconds, so a slow machine passes too. No errors.
 const assert = require('assert');
@@ -46,6 +47,28 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         assert.notStrictEqual(await picture(), a, 'the Dreadnought scrolls');
         await page.keyboard.press('Space');
         await until(async () => await page.evaluate(() => { const M = UridiumPlay.rt.M; for (let x = 0; x < 6; x++) if (M[UridiumNames.shot_step + x]) return true; return false; }), 'Space fires');
+        // quick taps of fire all reach the game, and with the stick held down none of them rolls the Manta
+        await page.evaluate(() => {
+          const { rt } = UridiumPlay, N = UridiumNames, run = rt.runFrame;
+          const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+          const seen = window.seen = { turns: 0, rolled: false, n: 0 };
+          let was = rt.M[N.fire];
+          rt.runFrame = () => {                                // a tap every seven frames, three of them down
+            if (seen.n === 0) key('keydown', 'ArrowDown');
+            if (seen.n < 42 && seen.n % 7 === 0) key('keydown', 'Space');
+            if (seen.n < 42 && seen.n % 7 === 3) key('keyup', 'Space');
+            if (++seen.n === 60) key('keyup', 'ArrowDown');
+            const F = run();
+            rt.M[N.manta_lost] = 0;
+            if (rt.M[N.fire] !== was) { was = rt.M[N.fire]; seen.turns++; }
+            if ((rt.M[N.manta_state] & 3) !== 1) seen.rolled = true;
+            return F;
+          };
+        });
+        await until(async () => await page.evaluate(() => window.seen.n) > 60, 'the taps are made');
+        const seen = await page.evaluate(() => window.seen);
+        assert.strictEqual(seen.turns, 12, 'six taps of fire are six');
+        assert.strictEqual(seen.rolled, false, 'and roll nothing');
         await page.keyboard.press('KeyP');
         await until(async () => await byte('game_mode') === 3, 'P pauses');
         await until(async () => await page.locator('[data-act="pause"]').getAttribute('aria-pressed') === 'true', 'and Pause shows it');
