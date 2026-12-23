@@ -308,3 +308,56 @@ time in the air, against ZZAP! 64's "progressively meaner". `fire_control`
 fires on the release as well as the press, as Braybrook's "Uridifire"
 says and Controls already showed. Turner's "anti-Rignall" routines were
 not identified, and the page says so.
+
+## The Play tab (23 December 2026)
+
+chunkypixel asked for a Play tab, uploaded the disk image again, and asked
+for the Dreadnought picker to wait (`TODO.md`). The port was written from
+the listing before anything was run beside the game, and the first
+lockstep got as far as the first pass of play.
+
+**What the lockstep found in the port.** The map column's two bytes read in
+the wrong order (`$30`/`$31` run high byte first); `++` and `--` on a byte,
+whose value in JavaScript is 256 or -1 where the byte wraps, so the
+chamber's countdown never moved; and a byte kept in a variable before it
+wrapped, which put a generator port's flash a page away. The last two came
+to light only once memory was compared at every checkpoint. Compared at
+the start of each pass of play, as at first, the chamber ran a step wrong
+and the game and the port parted 600 frames later.
+
+**A difference that was the game's.** After a session of deaths the two
+halls of fame differed. The port compared scores properly and the game
+does not (`$181B`, `facts.md`). It was then shown in VICE.
+
+**An old measurement put right.** The notes said play dropped one frame in
+twenty, from 382 passes in 400 frames of `play-level1.vsf`. That snapshot
+stands in the launch, before the play loop starts, so the count took in the
+launch's last frames. Counted from the first pass, there is one a frame.
+
+**Input in the lockstep** first changed on the frame, and a pass that ran
+over the frame's end read the stick on either side of the change. It now
+changes at a checkpoint.
+
+**VICE** v4.0.0's Linux build needs shared libraries the container had not
+got. They were unpacked from Ubuntu's packages into `tools/`, with nothing
+installed.
+
+**The reader review** (`75-review`, on `claude-opus-5-6`, the Play tab
+alone, since the other tabs are curated) found thirteen things. Fixed:
+every key was held nine frames in play, which swallowed quick taps of fire
+and turned a tap with the stick pushed into a roll, so the sticks are now
+held two frames and only the C64's keys longer (`play-browser.js` taps six
+times in 42 frames); the thumb joystick flew only player 1; Escape paused
+the game on the way out of full screen; the keys had no touch control; and
+sentences on the landing, the start, the random numbers and what differs
+from a C64 were put right. Left for the steward: two rows of
+`controls.html` (`TODO.md`).
+
+On 23 December 2026 CI failed `play-browser.js` once in ten slowed runs, with
+11 changes of fire counted for six taps. The first tap had run into the shot
+before it, which the page still held down. Repeated runs also failed at the
+pause, before and after that was put right: the Manta, left to fly on by
+itself, was blowing up when P was pressed, and `manta_explodes` does not look
+for RUN/STOP. Both were faults of the check, not of the page. It now makes the
+taps and the pause in the Manta's first frames of flight, counted in the
+game's frames, and passed 20 slowed runs of 20, five at a time.

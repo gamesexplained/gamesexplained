@@ -51,3 +51,35 @@ Linux x86_64 (Ubuntu 24.04 container, no display); VICE vice-mcp v3.13.2 (all 57
   gives the page as the scan, and a link's `page/nN` is PDF page N + 1.
   A sentence saying so in `overview.md` would save the next run the
   search. Not changed here, as this branch is a game's.
+
+## The Play tab (23 December 2026)
+
+### Skill text that changed what I did
+
+- `70-minisite`: "The Play tab is always a port": the game's own code ran from the listing in the kit's C64 within minutes, and stayed in the tests.
+- `70-minisite`: "The page's chips and memory": the page draws from memory as the beam met it, and the frames were compared with the machine's pixel by pixel, which put the map's copy on the right lines.
+
+### What was changed in the kit
+
+- `kit/lessons/2026-12-23-uridium-play.md`. No script or skill.
+
+### Candidates
+
+- `70-minisite/play.md`, "Then the whole loop in lockstep", has memory
+  compared at the start of every pass. A game with long scenes outside its
+  main loop (here a bonus game, a launch, a landing and a take-off) goes
+  unwatched there, and the next pass writes over what differed. Calling
+  the lockstep's `compare()` from `timing` checks every checkpoint. Only
+  this game shows it here.
+
+### What cost time
+
+- `tools.py get-vice` stops at missing shared libraries and says to
+  install them system-wide. `apt-get download` with its lists and cache
+  pointed into `tools/`, `dpkg -x` there and `LD_LIBRARY_PATH` did it with
+  no change to the system: libglew2.2, libieee1284-3t64,
+  libmicrohttpd12t64, libpcap0.8t64, libportaudio2, libibverbs1,
+  libnl-3-200 and libnl-route-3-200 on Ubuntu 24.04.
+
+Ubuntu 24.04 in a cloud container, x86_64, two cores, node 22.24.0,
+vice-mcp v4.0.0 and the container's Chromium.
