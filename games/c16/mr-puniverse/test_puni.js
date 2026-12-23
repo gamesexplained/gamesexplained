@@ -19,6 +19,8 @@
 //   lead off the map (discoveries.html, "offmap"); Puni.solid: is_solid's groups.
 // - What discoveries.html runs: the WIMPO path's 220 dots, the refill that stops short of cell 33,
 //   and the notes the tune reads past its tables.
+// - The title's background (discoveries.html, "colours"): of the three bytes the loader leaves the
+//   title shows only the first, every room sets the same three, and the page's swatches are those.
 // - The freeze (discoveries.html, "freeze"): main_loop calls player_pass, player_pass reaches
 //   leave_room by jumping, and leave_room jumps on to room_start, so the way back stays on the
 //   stack; nothing in the game sets S (no TXS), and nothing between leave_room and its jump pulls.
@@ -164,6 +166,26 @@ const base = Puni.fresh(L), first = Puni.start(base.slice());
   const v2 = [...L.ram.subarray(0x1A27, 0x1A27 + 128)];
   if (![84, 85, 87].every(n => v2.includes(n)) || v2.some(n => n > 27 && n < 128 && ![84, 85, 87].includes(n))) fail('the tune\'s notes past the table');
   console.log(`discoveries: dot paths 233 and 220, the refill back to ${held}, notes 84, 85 and 87`);
+}
+// The title's background: the loader's first byte is all of the three the title shows, every room
+// sets $00, $31 and $32, and the page's swatches are these bytes
+{
+  const at = Puni.T.roomColours, tape = [...base.subarray(at, at + 3)];
+  const R = Array.from({ length: 25 }, (_, r) => Puni.record(L.ram, r).bg);
+  if (R.some(bg => bg.join() !== [0x00, 0x31, 0x32].join())) fail('the colours: a room sets others than $00, $31, $32');
+  const m = base.slice(), c = Puni.cpuFor(m), n = C16.rgb(tape[0]).join();
+  m[0x2111] = 0x60;
+  for (let i = 0; i < 233; i++) { m[0x4D] = 1; c.call(0x1C46, {}, { maxSteps: 1e5 }); }
+  const title = Puni.picture(m), other = m.slice(), black = m.slice();
+  other[at + 1] ^= 0x7F; other[at + 2] ^= 0x7F; black.set(R[0], at);
+  if (Puni.picture(other).px.some((v, i) => v !== title.px[i])) fail('the colours: the title shows the second or third');
+  const after = Puni.picture(black).px;
+  if (title.px.some((v, i) => v === tape[0] ? after[i] !== 0 : after[i] !== v)) fail('the colours: more than the background changes after a game');
+  const page = fs.readFileSync(path.join(__dirname, 'discoveries.html'), 'utf8');
+  const shown = [...page.matchAll(/data-ted="([0-9A-F]{2})"><\/i><code>\$([0-9A-F]{2})<\/code>/g)].map(x => [x[1], x[2]]);
+  const want = [...tape, ...R[0]].map(v => v.toString(16).toUpperCase().padStart(2, '0'));
+  if (shown.length !== 6 || shown.some(([a, b], i) => a !== want[i] || b !== want[i])) fail('the colours: the page\'s swatches are', shown.join(' '), 'not', want.join(' '));
+  console.log(`the title's background: ${want.slice(0, 3).join(' ')} from the tape, ${want.slice(3).join(' ')} for every room; only the first shows (${n})`);
 }
 // The freeze: what leaves $32BE on the stack at each exit
 {
