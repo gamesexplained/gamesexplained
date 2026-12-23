@@ -77,7 +77,7 @@ function run(o) {
   const P = F.makePort(new Uint8Array(65536), io, o.disk || lib.FILE);
   const used = new Set();
   for (const k of Object.keys(P)) if (typeof P[k] === 'function' && /_/.test(k)) {
-    const f = P[k]; P[k] = function (...a) { used.add(k); return f.apply(this, a); };
+    const f = P[k]; P[k] = function (...a) { used.add(k); if (o.count) o.count(k); return f.apply(this, a); };
     if (F.GEN.has(k)) Object.setPrototypeOf(P[k], Object.getPrototypeOf(f));
   }
   const irqs = {};
@@ -131,4 +131,4 @@ if (require.main === module) {
   console.log(ok === n ? 'ok: ' + n + ' sessions in step' : 'FAIL: ' + (n - ok) + ' of ' + n + ' sessions');
   process.exitCode = ok === n ? 0 : 1;
 }
-module.exports = { run, FORCED };
+module.exports = { run, FORCED, KIND };

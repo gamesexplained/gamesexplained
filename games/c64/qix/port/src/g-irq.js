@@ -5,11 +5,14 @@
 'use strict';
 root.QixGroups.irq = function (P) {
   const M = P.M, io = P.io, t = P.tick;
-  const ENTER = 28, LEAVE = 26;                     // the registers saved and put back
+  // The two handlers of the menu's bar count their own cycles, since what they write has to land on its
+  // line; the others cost the page what they cost the game (../cost.json)
+  const ENTER = 40, LEAVE = 26;
+  P.TIMED = new Set(['irq_menu_band_top', 'irq_menu_band_bottom']);
   P.IRQS = { 0x8392: 'irq_play', 0xC4CC: 'irq_demo', 0x820A: 'irq_title_top', 0x825A: 'irq_menu_band_top', 0x82A2: 'irq_menu_band_bottom', 0x1688: 'irq_music' };
   const vector = a => { M[0xFFFE] = a & 255; M[0xFFFF] = a >> 8; };
   const arm = line => { io.vicWrite(0x11, io.vicRead(0x11) & 0x7F); io.vicWrite(0x12, line); io.vicWrite(0x19, 1); };
-  const tail = () => { io.vicWrite(0x30, 0); io.ciaRead(0x0D); t(LEAVE); };
+  const tail = () => { io.vicWrite(0x30, 0); io.ciaRead(0x0D); };
   const stick = () => (io.ciaRead(0) ^ io.ciaRead(1)) & 0x1F;
 
   P.irq_play_install = () => {
@@ -31,7 +34,6 @@ root.QixGroups.irq = function (P) {
   // ---- in play. A pause holds the whole game inside the interrupt: irq_play then returns the
   // generator that waits it out and does the rest
   P.irq_play = () => {
-    t(ENTER);
     if (P.read_runstop()) return P.pause_wait();
     P.irq_play_work();
   };
@@ -42,7 +44,6 @@ root.QixGroups.irq = function (P) {
     io.vicWrite(0x15, io.vicRead(0x15));
     arm(0xFC);
     io.ciaRead(0x0D);
-    t(LEAVE);
   };
   P.read_runstop = () => {                          // true while RUN/STOP is down
     io.ciaWrite(2, 0xFF); io.ciaWrite(3, 0); io.ciaWrite(0, 0x7F); io.ciaWrite(1, 0x7F);
@@ -70,7 +71,6 @@ root.QixGroups.irq = function (P) {
   };
 
   P.irq_demo = () => {
-    t(ENTER);
     P.sfx_update();
     M[0x1B96] = stick();
     if (P.irq(0x8813)) M[0x8813] = P.irq(0x8813) - 1;
@@ -78,10 +78,8 @@ root.QixGroups.irq = function (P) {
     io.vicWrite(0x15, io.vicRead(0x15));
     arm(0xFC);
     io.ciaRead(0x0D);
-    t(LEAVE);
   };
   P.irq_title_top = () => {
-    t(ENTER);
     M[0x1881] = P.music_frame();
     M[0x1B96] = stick();
     vector(0x825A);
@@ -89,22 +87,22 @@ root.QixGroups.irq = function (P) {
     tail();
   };
   P.irq_menu_band_top = () => {
-    t(ENTER + 12);
+    t(ENTER);
     vector(0x82A2);
     nextLine();
     io.vicWrite(0x21, M[0x8256]);
     io.vicWrite(0x12, M[0x8258]); io.vicWrite(0x11, io.vicRead(0x11) & 0x7F); io.vicWrite(0x19, 1);
-    tail();
+    tail(); t(LEAVE);
   };
   P.irq_menu_band_bottom = () => {
-    t(ENTER + 12);
+    t(ENTER);
     vector(0x820A);
     nextLine();
     io.vicWrite(0x21, M[0x8255]);
     io.vicWrite(0x12, 0xFB); io.vicWrite(0x11, io.vicRead(0x11) & 0x7F); io.vicWrite(0x19, 1);
-    tail();
+    tail(); t(LEAVE);
   };
   const nextLine = () => { const n = io.vicRead(0x12); while (io.vicRead(0x12) === n) t(7); };
-  P.irq_music = () => { t(ENTER); M[0x1881] = P.music_frame(); arm(0xFB); tail(); };
+  P.irq_music = () => { M[0x1881] = P.music_frame(); arm(0xFB); tail(); };
 };
 })(typeof window !== 'undefined' ? window : globalThis);

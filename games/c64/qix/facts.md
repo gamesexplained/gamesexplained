@@ -57,8 +57,10 @@ program.
 ## Timing
 
 - The play interrupt (irq_play) runs once a frame at raster line 252.
-  The main loop (level_loop) waits for its frame_tick; *live*: 23 passes
-  in 100 frames during play, about one pass in four frames.
+  The main loop (level_loop) sets frame_tick to 1 and waits until the
+  interrupt has counted it below 0, so a pass takes two frames at least.
+  *Run* on the kit's machine, with PAL's frame and with NTSC's: 50 passes in
+  100 frames of steady play, 30 a second on NTSC and 25 on PAL.
 - The music runs from the interrupt (music_frame). On NTSC it skips one
   frame in six, so the tunes step 50 times a second on both systems: the
   start-up patches two bytes of the player (`$410D`, which become `$E10D`)
@@ -79,8 +81,8 @@ program.
   about 58.
 - RUN/STOP pauses (pause_check, from the interrupt): sound off, wait for
   RUN/STOP to be let go, then for any stick movement. *Live*: the main loop
-  made 0 passes in 150 frames after RUN/STOP, and resumed (23 passes in
-  100 frames) after the stick moved.
+  made 0 passes in 150 frames after RUN/STOP, and resumed after the stick
+  moved.
 - RESTORE does nothing: the NMI vector points at an `RTI` (nmi_rti).
 - The menu: up and down move the bar, fire chooses (menu_start).
 

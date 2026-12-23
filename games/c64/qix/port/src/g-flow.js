@@ -37,6 +37,7 @@ root.QixGroups.flow = function (P) {
   // ---- a game
   P.game_start = function* () { yield* P.new_game(); return 'next_round'; };
   P.next_round = function* () { P.sei(); yield* P.round_setup(); return 'round_start'; };
+  P.startLevel = 1;                                 // the page's level picker sets another
   P.new_game = function* () {
     P.sei();
     yield* P.wait_bottom_sprites_off();
@@ -45,7 +46,7 @@ root.QixGroups.flow = function (P) {
     P.copy_bitmap_down(); yield REST;
     P.clear_player_state();
     P.irq_play_install();
-    M[0x026E] = M[0x1567]; M[0xB7] = 1;
+    M[0x026E] = M[0x1567]; M[0xB7] = P.startLevel;
     for (let a = 0x155C; a <= 0x1565; a++) M[a] = 0;
     M[0x8DB6] = 0; M[0x02B3] = M[0x02B2] = 0x80;
     yield* P.round_setup();
@@ -342,7 +343,7 @@ root.QixGroups.flow = function (P) {
     yield* P.load_taito();
     return 'next_level';
   };
-  P.LEVEL_WAIT = 26000;                             // $163F's count of turns, in lines of the screen
+  P.LEVEL_WAIT = 26250;                             // $163F's count of turns, in lines of the screen
   P.next_level = function* () {
     P.sei();
     P.irq_play_install();
