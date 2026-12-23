@@ -267,9 +267,16 @@ layout; `orientation.md` lists the moves, each compared byte for byte.
   Its test for the last byte is `CMP #$16` at `$181B`, on the byte just
   compared, where `CPY #$16` was meant. So two equal bytes of `$16` or
   more end the comparison as a win for the new score, whatever the digits
-  after them (*live*: 12,310 went in above 12,390). Scores of 159,999 and
-  less need the same thousands and hundreds, from 16 up; from 160,000 the
-  same first two digits are enough.
+  after them (*live*: 12,310 went in above 12,390, and 160,000 above
+  169,990). Below 160,000 the two must share every digit but the last
+  two, with the thousands and hundreds reading 16 or more; from 160,000
+  to 999,999 the first two digits are enough. A higher score never goes
+  below a lower one.
+- **An equal score can go below.** With every byte under `$16`, as in the
+  loaded entries 11,000 and 10,000, that test never ends the comparison.
+  It runs on into the next entry's row (`$0D`, `$0F`) against
+  `wave_index`, and the new score goes below its equal (*live*: 11,000
+  came third). `CPY` (`$C0`) at `$181B` corrects both (*live*).
 
 ## Sound
 

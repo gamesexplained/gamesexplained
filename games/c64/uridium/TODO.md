@@ -33,9 +33,6 @@ left as they stood. `copy` is `human-edited`, `steward` is `chunkypixel`.
   game as playing there would: `level`, `next_level`, `wave_index` and,
   for a round past the fifteenth, `difficulty`, set in the player's saved
   state before `next_turn` loads it.
-- A Discoveries entry for the hall of fame's comparison, which lets a
-  lower score in above a higher one (`facts.md`, "Data tables"), with two
-  scores to try.
 - A stepper for a fighter's path (`fighter_paths`, `$C648`), drawn over
   the map.
 - The giant message as a scroller at the game's speed.
