@@ -54,8 +54,8 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
 ## Controls
 
 - Joystick in port 2 (`irq_panel_and_play` reads `$DC00`). The plane moves
-  three pixels a frame, between lines 138 and 217, so it never leaves
-  the lower half. One volley for each press of fire, at least nine
+  three pixels a frame, between lines 135 and 219, so it never leaves
+  the lower part of the screen. One volley for each press of fire, at least nine
   frames apart (`shot_wait`).
 - SPACE rolls (row 7, bit 4 of the keyboard). RESTORE goes back to the
   title through `nmi_restore` (*live*).
@@ -94,6 +94,13 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
   whose pickup takes five can still give it on the third lap.
 - The giant is in stages 17, 9 and 1.
 
+- When the big bomber fires, `enemy_fires` uses Y for a random number and
+  then stores the has-a-shot mark at that number, 0 to 3, instead of slot 10.
+  The shot clears slot 10's mark when it ends, so small planes 0 to 3 stay
+  marked and cannot fire until shot down or until the stage restarts
+  (*live*: on stage 21, with nothing shot down, the last formation of seven
+  fired from three slots; with Y corrected, from all seven).
+
 ## Data tables
 
 - Landscape record, 8 bytes, stored last first: map address less one,
@@ -119,6 +126,21 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
   more, that no code performs.
 
 ## The listing's error rate
+
+Sample of 23 December 2026, seed 19420: 60 of the 1,138 written comments and
+25 of the 505 generated ones, checked by claude-opus-5-6, which wrote none of
+them. 9 of the 85 had a wrong detail and none was wrong about its subject:
+a flag that stays set longer than stated, a variable with a second use, a
+general statement false for two enemies, a timer's first value, the timing of
+a colour change, a limit off by two lines, a row number, a reason, and a value
+said to be unread that one routine copies. All nine were corrected, with two
+more comments that made the same mistake about the plane's limits.
+
+## Ports
+
+- `test_waves.js` holds the wave viewer's movement and fire to the game's
+  own code over all 37 waves, 66,600 frames, every field of every enemy
+  and shot.
 
 ## Live tests
 

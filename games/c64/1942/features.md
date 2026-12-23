@@ -45,5 +45,5 @@ No scan of the C64 instructions was found.
 ## Open questions
 
 - Who are GJF and AEB, second and third in the high-score table, and why do the initials ESL unlock the pause?
-- What do the six unused sprites `$D7` to `$DC` show?
+- Which game are the soldiers from that the disk loads into the sprites at `$7B40`?
 - Which assembler wrote the chain of records at `$2F0D`?
