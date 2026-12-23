@@ -37,7 +37,14 @@ from reading the code in the snapshot named in `orientation.md`.
 | Leftovers of Ghosts 'n Goblins | `$D000`-`$DFFF`, `$FC02`-`$FFF9` |
 
 The leftovers were compared byte for byte with the listings of those two
-games in this repository, at the same addresses.
+games in this repository, at the same addresses. The files `.5`, `.4` and
+`.3` are whole ranges of memory, `$0850`-`$3FFF`, `$4000`-`$CFFF` and
+`$D000` up, so whatever lay between the game's parts was saved too. An
+earlier Ghosts 'n Goblins disk had files `.4` and `.5` of the same sizes
+(track 12, sector 13).
+
+`text_sprites` holds 19 sprites of a ninja (pointers `$ED` to `$FF`) when
+the game starts; `clear_text_sprites` wipes them before the title.
 
 `$01` is `$35` in play (*live*: port reads `$35`). The video chip uses the
 second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
@@ -81,6 +88,10 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
   shot. What it does is `stages_left` modulo 4: 0 wide gun, 3 every enemy
   on the screen explodes, 2 wingmen, 1 rolls back to three (*live*, all
   four, `take_pickup` called at stages 24, 23, 22 and 21).
+- The wide gun stays from stage to stage until a life is lost
+  (`lose_life`). Picking up the wingmen puts it aside, and `next_stage`
+  gives it back (`wide_gun_kept`).
+- Two stages have no pickup, 11 and 1: no wave of theirs has a count.
 - Wingmen take over the sprites of small planes 3 and 4 and of the second
   medium bomber, which vanish (`free_wingman_sprites`).
 - An extra life whenever the 100,000s digit changes, up to six on the
@@ -91,7 +102,9 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
   each roll left (`show_stage_bonus`).
 - After every fourth stage `fire_bonus` goes up by one; every lap adds
   one to the planes a pickup takes (`pickup_extra`), so a wave of seven
-  whose pickup takes five can still give it on the third lap.
+  whose pickup takes five can still give it on the third lap. No wave has
+  more than seven small planes and none asks for fewer than three, so from
+  the sixth lap on no pickup can appear (from the tables; not played).
 - The giant is in stages 17, 9 and 1.
 
 - When the big bomber fires, `enemy_fires` uses Y for a random number and
@@ -99,7 +112,7 @@ second bank, `$4000`-`$7FFF`; `$DD00` is written once, by `start_up`.
   The shot clears slot 10's mark when it ends, so small planes 0 to 3 stay
   marked and cannot fire until shot down or until the stage restarts
   (*live*: on stage 21, with nothing shot down, the last formation of seven
-  fired from three slots; with Y corrected, from all seven).
+  fired from three slots; with Y kept, from all seven).
 
 ## Data tables
 
@@ -134,13 +147,19 @@ a flag that stays set longer than stated, a variable with a second use, a
 general statement false for two enemies, a timer's first value, the timing of
 a colour change, a limit off by two lines, a row number, a reason, and a value
 said to be unread that one routine copies. All nine were corrected, with two
-more comments that made the same mistake about the plane's limits.
+more comments that made the same mistake about the plane's limits. The share
+of all comments wrong before those corrections is between 5.7 and 18.9 per
+cent (95 % interval), so the listing is worth an audit.
 
 ## Ports
 
 - `test_waves.js` holds the wave viewer's movement and fire to the game's
   own code over all 37 waves, 66,600 frames, every field of every enemy
   and shot.
+- `test_music.js` holds the music player to the game's own driver: 20,269
+  frames of the three tunes and twelve effects, every write to the sound chip.
+- One frame of LAST 20 STAGE drawn by the page's code from the snapshot was
+  compared with the emulator's picture: none of 104,448 pixels differs.
 
 ## Live tests
 

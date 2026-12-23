@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}}</title>
+<title>1942</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -35,35 +35,287 @@ h2.t{font-size:var(--h2);margin-bottom:12px}
 .cap b{color:var(--ink);font-weight:700}
 code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
+canvas{image-rendering:pixelated;max-width:100%;display:block}
+.n42-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.n42-out{font-size:15px;color:var(--ink-soft);margin:12px 0 0;min-height:1.6em}
+.n42-wide{overflow-x:auto}
+.n42-wide canvas{max-width:none}
+.n42-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.n42-tbl th,.n42-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.n42-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.n42-scroll{overflow-x:auto}
+.n42-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.n42-cast figure{margin:0;font-size:14px;color:var(--ink-soft)}
+.n42-cast canvas{width:100%;border-radius:6px;margin-bottom:6px}
+.n42-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.n42-two img,.n42-shot{width:100%;image-rendering:pixelated;border-radius:6px;display:block}
+@media (max-width:700px){.n42-two{grid-template-columns:1fr}}
+a{color:var(--link)}
 </style>
-<!--
-  Template for the How it works page: the code explained, with something
-  to press in every section. The Overview, index.html, has already told
-  the reader what the game is. Keep it self-contained: inline CSS and JS,
-  fonts are the only external resource, opens from disk. The section below
-  shows the parts a section is made of, not which section comes first: the
-  kinds of section are listed in kit/skills/core/70-minisite, in no order,
-  and this page's order is its own. The best thing to press or hear goes
-  as high as the explanation lets it, and every section should have
-  something the reader can press. Copy follows kit/style.md and is written
-  last.
--->
 <!-- tabs -->
 <header class="hero">
-  <p class="eyebrow">{{year}} · {{publisher}}</p>
-  <h1>{{title}}</h1>
-  <p class="sub">The standfirst, which the agent writes: the most interesting thing inside this game, in a sentence or two.</p>
+  <p class="eyebrow">1986 · Elite</p>
+  <h1>1942</h1>
+  <p class="sub">The number of the stage decides what a POW gives you, and the game never says so. Formations, points, and the slow loss of the POWs follow rules as simple.</p>
 </header>
 <main class="wrap">
-<section>
-  <p class="fig">01 · What this section explains</p>
-  <h2 class="t">The finding, spelled out</h2>
-  <p class="lede">What a player would notice, in a sentence or two.</p>
-  <div class="plate"><canvas id="cv" width="320" height="200"></canvas><p class="cap">Caption: what the reader is looking at, and where the bytes came from.</p></div>
-  <p>The explanation, with the bytes, the table or the register beside each claim.</p>
+<section id="pow">
+  <p class="fig">01 · The POW</p>
+  <h2 class="t">The stage decides what the POW gives you</h2>
+  <p class="lede">Every POW looks the same. Its effect depends only on the stage number, in a cycle of four.</p>
+  <div class="plate"><div class="n42-row" id="n42-pick" data-own-look></div><canvas id="n42-pow" width="304" height="120" style="width:100%"></canvas><p class="n42-out" id="n42-powsay"></p></div>
+  <p>The game keeps the two lowest bits of the stage number and takes one of four branches (<code>take_pickup</code>). LAST 24 STAGE gives the wide gun, 23 clears the screen, 22 brings the wingmen, and 21 fills your rolls back up to three. Then the cycle starts again with 20. LAST 11 STAGE and LAST 1 STAGE have no POW, because none of their waves drops one.</p>
+  <p>The wide gun stays with you from stage to stage until you lose a life. The wingmen leave at the end of their stage. You cannot have both: when the wingmen arrive, the game puts the gun aside, and you get it back at the start of the next stage (<code>wide_gun_kept</code>).</p>
+</section>
+<section id="formation">
+  <p class="fig">02 · Formations</p>
+  <h2 class="t">A formation is one path flown seven times</h2>
+  <p class="lede">Planes in a formation follow each other because they all run the same script. Each starts a little later or at another place.</p>
+  <div class="plate"><div class="n42-row"><div class="pick"><button class="step" id="n42-fp" aria-label="Previous formation">‹</button><select id="n42-form" aria-label="Formation"></select><button class="step" id="n42-fn" aria-label="Next formation">›</button></div></div><canvas id="n42-path" width="336" height="200" style="width:100%"></canvas><p class="n42-out" id="n42-steps"></p><p class="cap">The lines show where each plane will go while your plane stays where it is. The dashed box is the part of the sky you can see.</p></div>
+  <p>A script is a list of steps. One step says how many frames it lasts, how fast the plane moves across and down, which pictures it shows, and whether it may shoot (<code>next_script_step</code>). Two switches make a plane turn towards you, one for each direction. The flight of 37 different waves takes only 34 scripts, because many waves share them.</p>
+  <p>Zzap!64's reviewer complained that the planes "come in patterns". They do. Chance decides only when each plane shoots, and in which direction a big bomber does. The <a href="levels.html#fly">Stages tab</a> flies all of them.</p>
+</section>
+<section id="harder">
+  <p class="fig">03 · Difficulty</p>
+  <h2 class="t">After the first lap, the POWs run out</h2>
+  <p class="lede">The game has no ending. After LAST 1 STAGE it begins again at LAST 24 STAGE, with the same waves, and two numbers have grown.</p>
+  <div class="plate"><div class="n42-row"><label for="n42-lap">Lap</label><input type="range" id="n42-lap" min="1" max="7" value="1" style="flex:1"><b id="n42-lapn">1</b></div><canvas id="n42-lapcv" width="304" height="70" style="width:100%"></canvas><p class="n42-out" id="n42-lapsay"></p></div>
+  <p>On every lap, a POW takes one more plane than on the lap before (<code>pickup_extra</code>). No formation has more than seven small planes, so formations stop dropping POWs one after another. From the sixth lap on, no stage has a POW at all.</p>
+  <p>The second number is the enemies' readiness to shoot. After every fourth stage it goes up by one, and it is added to the chance that each plane's script gives it (<code>fire_bonus</code>). Those chances are small, so one more is a real difference.</p>
+</section>
+<section id="score">
+  <p class="fig">04 · Points</p>
+  <h2 class="t">Shoot down everything, and the stage adds 10,000 points</h2>
+  <p class="lede">The bonus at the end of a stage counts the share of enemies you shot down, at 100 points for each per cent. Every roll you did not use adds 1,000.</p>
+  <div class="plate"><div class="n42-scroll"><table class="n42-tbl"><thead><tr><th>Target</th><th>Each hit</th><th>Shot down</th></tr></thead><tbody id="n42-pts"></tbody></table></div></div>
+  <p>Sixteen hits and the wreck make the giant worth 8,200 points in all. You get an extra plane every 100,000 points, until the panel shows six. The score has seven digits, and after 9,999,999 it starts again from zero.</p>
+  <p>A death costs less when it comes late. Once the third wave of a stage has arrived, you start again at the second wave and not on the carrier (<code>lose_life</code>). Your rolls come back to three each time.</p>
+</section>
+<section id="carrier">
+  <p class="fig">05 · The flight</p>
+  <h2 class="t">The game flies the plane at both ends of a stage</h2>
+  <p class="lede">The plane takes off, makes a loop, and settles above the deck while GET READY TO PLAY is on the screen. At the other end it lines itself up with the next carrier.</p>
+  <div class="plate"><div class="n42-two"><img src="reference/get-ready.png" alt="GET READY TO PLAY over the carrier"><img src="reference/bonus.png" alt="The bonus screen over the carrier"></div><p class="cap">Left: the start of LAST 20 STAGE. Right: the bonus at the end of a stage in which nothing was shot down.</p></div>
+  <p>From the moment the closing carrier comes into the picture, you have no control and the enemies cannot hurt you (<code>stage_ending</code>). Any wingmen fall back out of the picture. The letters are sprites too, six side by side and doubled in width. The game draws the text into them and shows the same six sprites in three rows, one below the other (<code>draw_text_block</code>).</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
 <script>
-// Inline everything. Data extracted from the snapshot goes here as arrays.
+/* n42-lib */
+// Shared by this game's pages: pictures drawn from the listing's bytes, in the colours the game sets.
+const N42 = (() => {
+  const RGB = C64.PAL.map(c => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; });
+  let M = null; const cache = new Map();
+  const w = a => M[a] | M[a + 1] << 8;
+  const ready = C64.load('listing.json').then(L => { M = N.M = L.ram; return N; });
+  function mk(W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+  // a multicolour sprite: %01 the first shared colour, %10 its own, %11 the second shared colour
+  function spr(p, col, s1, s2) {
+    s1 = s1 === undefined ? 1 : s1; s2 = s2 || 0;
+    const k = p + ',' + col + ',' + s1 + ',' + s2; if (cache.has(k)) return cache.get(k);
+    const base = p >= 1000 ? p : 0x4000 + p * 64, c = mk(24, 21), g = c.getContext('2d'), im = g.createImageData(24, 21);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const v = M[base + y * 3 + (x >> 2)] >> 6 - 2 * (x & 3) & 3; if (!v) continue;
+      const q = RGB[v === 1 ? s1 : v === 2 ? col : s2];
+      for (const d of [0, 1]) { const o = (y * 24 + x * 2 + d) * 4; im.data[o] = q[0]; im.data[o + 1] = q[1]; im.data[o + 2] = q[2]; im.data[o + 3] = 255; }
+    }
+    g.putImageData(im, 0, 0); cache.set(k, c); return c;
+  }
+  const put = (g, p, x, y, col, o) => { o = o || {}; g.drawImage(spr(p, col, o.s1, o.s2), x, y, 24 * (o.wx || 1), 21 * (o.wy || 1)); };
+  // a character: multicolour with [background, $D022, $D023, 0], or one colour on nothing
+  function glyph(g, set, code, x, y, cols, mc) {
+    for (let r = 0; r < 8; r++) { const b = M[set + code * 8 + r];
+      if (mc) for (let i = 0; i < 4; i++) { const v = b >> 6 - 2 * i & 3; if (cols[v] === null) continue; g.fillStyle = C64.PAL[cols[v]]; g.fillRect(x + 2 * i, y + r, 2, 1); }
+      else { g.fillStyle = C64.PAL[cols]; for (let i = 0; i < 8; i++) if (b >> 7 - i & 1) g.fillRect(x + i, y + r, 1, 1); } }
+  }
+  const text = (g, s, x, y, col) => { [...s].forEach((ch, i) => { const c = ch.charCodeAt(0); glyph(g, 0x4000, c & 63, x + 8 * i, y, col); }); };
+  // the landscape records of a stage, from the carrier that opens it to the one that ends it
+  function records(stage) {
+    const out = []; let a = w(0xb230 + 2 * stage);
+    for (;;) { const r = [...M.slice(a, a + 8)]; out.push({ a, map: (r[0] | r[1] << 8) + 1, last: r[2], times: r[3], cols: [r[6] & 15, r[4] & 15, r[5] & 15, 0], land: r[7] & 1, wave: r[7] >> 6 & 1, end: r[7] >> 5 & 1 }); if (out.length > 1 && r[7] & 32) return out; a -= 8; }
+  }
+  // the whole landscape as a canvas, and the row at which each record begins, counted from the bottom
+  function landscape(stage) {
+    const R = records(stage), rows = [], marks = [];
+    R.forEach(r => { marks.push({ r, row: rows.length }); for (let t = 0; t < r.times; t++) for (let y = r.last; y >= 0; y--) rows.push([r.map + y * 38, r]); });
+    const c = mk(304, rows.length * 8), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = new Uint32Array(im.data.buffer);
+    const P = RGB.map(q => (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0);
+    rows.forEach(([m, r], i) => { const top = (rows.length - 1 - i) * 8, set = r.land ? 0x5000 : 0x3000;
+      for (let x = 0; x < 38; x++) { const code = M[m + x]; for (let y = 0; y < 8; y++) { const b = M[set + code * 8 + y], o = (top + y) * 304 + x * 8; for (let k = 0; k < 4; k++) D[o + 2 * k] = D[o + 2 * k + 1] = P[r.cols[b >> 6 - 2 * k & 3]]; } } });
+    g.putImageData(im, 0, 0);
+    return { canvas: c, rows: rows.length, marks };
+  }
+  const waves = stage => { const n = records(stage).filter(r => r.wave).length, a = w(0xba60 + 2 * stage); return Array.from({ length: n }, (_, i) => w(a + 2 * i)); };
+  // one enemy, in as many sprites as its size takes; phase is the propellers'
+  function plane(g, e, pic, x, y, col, phase) {
+    if (e < 7) put(g, pic, x, y, col);
+    else if (e < 10) { if (!phase) pic = pic === 0x85 ? 0x0c : pic === 0x83 ? 0x0e : pic; put(g, pic, x, y, col, { wy: 2 }); put(g, pic + 1, x + 24, y, col, { wy: 2 }); }
+    else if (e === 10) { const q = phase ? 0x9b : 0x8a; put(g, q, x, y, col); put(g, q + 1, x + 24, y, col); put(g, 0x9d, x + 12, y + 21, col); }
+    else { const s = { s1: 13 }, a = phase ? 0xa0 : 0x0a, q = (p, dx, dy, o) => put(g, p, x + dx, y + dy, col, Object.assign({}, s, o));
+      q(0xa4, 60, 63, { wx: 2 }); q(0xa3, 72, 21, { wy: 2 }); q(0xa2, 120, 21, { wx: 2 }); q(a + 1, 96, 21); q(a, 48, 21); q(0x9f, 0, 21, { wx: 2 }); q(0x9e, 72, 0); }
+  }
+  // run fn(frame) at the game's 50 frames a second while the element is on the screen
+  function run(el, fn) {
+    let on = false, last = 0, due = 0;
+    const tick = t => { if (!on) return; due += Math.min(100, t - last); last = t; let n = 0; while (due >= 20 && n++ < 5) { due -= 20; fn(n); } if (due > 100) due = 0; requestAnimationFrame(tick); };
+    new IntersectionObserver(q => { const v = q[q.length - 1].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; }).observe(el);
+  }
+  const hasPow = s => waves(s).some(a => M[a + 2] && M[a + 2] < 128);
+  const N = { M, ready, hasPow, w, mk, spr, put, glyph, text, records, landscape, waves, plane, run, AREA: s => String.fromCharCode(...M.slice(0x12c3 + 18 * (s - 1 >> 2), 0x12c3 + 18 * (s - 1 >> 2) + 18)).trim(),
+    POW: ['the wide gun', 'three rolls again', 'two wingmen', 'every enemy explodes'] };
+  return N;
+})();
+/* end n42-lib */
+</script>
+<script>
+/* n42-waves */
+// The enemies' side of a wave, ported from the game: load_wave, next_script_step, move_enemies with
+// track_player and enemy_fires, and the enemy shots of move_enemy_shots. M is the game's memory from
+// the listing. Speeds are pixels a frame, shots move in half characters, as in the game.
+// test_waves.js runs it beside the game's own code, every field of every enemy and shot, frame by frame.
+function n42Wave(M, addr, opt) {
+  const w = a => M[a] | M[a + 1] << 8, S = opt || {};
+  const W = { enemies: [], shots: Array.from({ length: 8 }, () => ({ on: 0 })), frame: 0, toPickup: (M[addr + 2] - 1 + (S.lap || 1)) & 255,
+    player: { x: 167, y: 177 }, bonus: S.bonus || 0, seed: S.seed || 0, rnd: S.rnd || (() => Math.random() * 256 | 0), half: 0 };
+  const mask = M[addr] << 8 | M[addr + 1];
+  let p = addr + 3;
+  for (let i = 0; i < 12; i++) {
+    const e = { slot: i, on: 0, has: 0 };
+    W.enemies.push(e);
+    if (!(mask & 0x8000 >> i)) continue;
+    const d = w(p); p += 2;
+    Object.assign(e, { on: 1, def: d, script: w(d), pics: w(d + 2), colour: M[d + 4], pace: M[d + 5], fires: M[d + 6],
+      delay: M[d + 7], y: M[d + 8], x: w(d + 9), step: 0, frames: 0 });
+    step(e);
+  }
+  function step(e) {
+    const s = w(e.script + 2 * e.step), a = w(e.pics + 2 * e.step);
+    if (!s) { e.on = 0; e.fires = 0; return; }
+    [e.frames, e.dx, e.dy, e.ax, e.ay, e.flags, e.chance] = M.slice(s, s + 7);
+    e.axr = e.ax; e.ayr = e.ay; e.anim = a; e.timer = e.pace; e.pic = 0;
+  }
+  // rnd_seed times 5 plus $81, with the carry of the first addition going into the second
+  function rand() {
+    const s = W.seed; let v = (s << 2 & 255) + 0x81, c = v >> 8; v = (v & 255) + s + c; W.seed = v & 255; W.c = v >> 8;
+    return W.seed ^ W.rnd();
+  }
+  // the sign bit and a six-bit size; bit 6 stands still
+  const add = (v, d) => d & 0x40 ? v : d & 0x80 ? v - (d & 0x3f) : v + d;
+  // X has a ninth bit, which a carry sets and a borrow clears
+  const addX = (x, d) => { if (d & 0x40) return x; const v = d & 0x80 ? (x & 255) - (d & 0x3f) : (x & 255) + d; return v & 255 | (v > 255 ? 256 : v < 0 ? 0 : x & 256); };
+  function track(e) {
+    const P = W.player;
+    e.dx &= 0xbf;
+    if (e.flags & 0x80) {
+      const n = e.dx & 0x3f;
+      if (e.x < P.x) e.dx = e.x + n < P.x ? e.dx & 0x7f : e.dx | 0x40;
+      else e.dx = e.x - n >= P.x ? e.dx | 0x80 : e.dx | 0x40;
+    }
+    e.dy &= 0xbf;
+    if (e.flags & 0x40) {
+      const n = e.dy & 0x3f;
+      if (e.y < P.y) e.dy = e.y + n < P.y ? e.dy & 0x7f : e.dy | 0x40;
+      else e.dy = (e.y - n & 255) >= P.y ? e.dy | 0x80 : e.dy | 0x40;
+    }
+  }
+  function fire(e) {
+    if (!e.fires || !(e.flags & 0x20)) return;
+    let n = 7; while (n >= 0 && W.shots[n].on) n--;
+    if (n < 0) return;
+    const limit = e.chance + W.bonus & 255;
+    if (rand() >= limit) return;
+    let col = ((e.x - 24 & 0xffff) >> 3 & 255) + 1, row = (e.y - 50 & 255) >> 3; row++;
+    if (e.has) { if (e.slot < 10) return; }
+    let dirs = e.flags & 0x1e, marked = e.slot;
+    if (e.slot < 7) { if (row < 5 || row >= 23) return; col++; }
+    else if (e.slot < 10) { row += 3; col += 2; }
+    else if (e.slot === 10) {              // the game's bug: the random number is left where the slot number was
+      row += 3; col += 3; marked = rand() & 3; e.flags = e.flags & 0xe1 | M[0x0dbe + marked]; dirs = e.flags & 0x1e;
+    }
+    else { row += 4; const r = rand() & 15; col += r + 2; }
+    W.enemies[marked].has = 1;
+    W.shots[n] = { on: 1, col: col & 255, row: row & 255, right: 0, low: 0, dir: dirs, owner: e.slot };
+  }
+  function moveShot(s) {
+    const left = () => { if (!s.right) { s.col = s.col - 1 & 255; s.right = 1; } else s.right = 0; };
+    const right = () => { if (s.right) { s.col = s.col + 1 & 255; s.right = 0; } else s.right = 1; };
+    const down = () => { if (s.low) s.row++; s.low = W.fine & 1 ? 0 : 1; };
+    if (s.dir & 2) {
+      const pc = (W.player.x - 20 & 0xffff) >> 3 & 255;
+      if (pc < s.col) left(); else if (pc > s.col) right();
+      if (!W.half) W.half = 1; else { W.half = 0; down(); }
+    } else { if (s.dir & 16) left(); if (s.dir & 8) down(); if (s.dir & 4) right(); }
+    if (s.row >= 25 || s.col === 0 || s.col === 40) { s.on = 0; W.enemies[s.owner].has = 0; }
+  }
+  // a small plane whose sprite a larger one is using is not drawn, and its delay stands still
+  W.hidden = e => { const on = i => W.enemies[i].on, i = e.slot;
+    return i < 7 && !!(on(11) || i < 3 && on(10) || (i === 1 || i === 2) && on(7) || (i === 3 || i === 4) && on(8) || i > 4 && on(9)); };
+  W.fine = 3;
+  W.moveEnemies = function () {
+    for (const e of W.enemies) {
+      if (!e.on) continue;
+      if (e.delay && !W.hidden(e)) e.delay--;
+      if (e.delay) continue;
+      if (!e.frames) { e.step++; step(e); continue; }
+      e.frames--;
+      e.y = add(e.y, e.dy) & 255; e.x = addX(e.x, e.dx);
+      if (!e.timer) { e.timer = e.pace; e.pic++; if (!M[e.anim + e.pic]) e.pic = 0; }
+      e.timer--;
+      if (e.ax) e.ax--; else { e.ax = e.axr; e.dx = e.dx + 1 & 255; }
+      if (e.ay) e.ay--; else { e.ay = e.ayr; e.dy = e.dy + 1 & 255; }
+      track(e); fire(e);
+    }
+  };
+  W.moveShots = function () { for (let n = 7; n >= 0; n--) if (W.shots[n].on) moveShot(W.shots[n]); };
+  // one frame: the landscape's fine scroll, the shots (main loop), then the enemies (interrupt)
+  W.tickFrame = function () { W.fine = W.fine === 10 ? 3 : W.fine + 1; W.frame++; W.moveShots(); W.moveEnemies(); };
+  W.over = () => W.enemies.every(e => !e.on) && W.shots.every(s => !s.on);
+  W.picture = e => M[e.anim + e.pic];
+  return W;
+}
+/* end n42-waves */
+</script>
+<script>
+N42.ready.then(({ M }) => {
+  const $ = i => document.getElementById(i), sea = C64.PAL[6], ctx = (id) => { const c = $(id), g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  // the POW
+  { const [c, g] = ctx('n42-pow'), box = $('n42-pick'); let st = 24, t = 0;
+    const T = { 0: 'three shots side by side from your own plane, and two hits at a time on large planes.', 3: 'every enemy on the screen explodes, large ones too.', 2: 'two planes fly beside you. Each fires with you and can be shot down.', 1: 'your rolls are back to three.' };
+    const btn = []; for (let s = 24; s; s--) { const b = document.createElement('button'); b.textContent = s; b.style.cssText = 'padding:4px 0;width:38px;font-size:13px'; b.onclick = () => { st = s; t = 0; pick(); }; box.append(b); btn.push(b); }
+    const pick = () => { btn.forEach((b, i) => { const on = 24 - i === st; b.setAttribute('aria-pressed', on); b.style.fontWeight = on ? 900 : 400; b.style.outline = on ? '2px solid #c25a00' : ''; }); $('n42-powsay').textContent = N42.hasPow(st) ? 'LAST ' + st + ' STAGE: ' + T[st & 3] : 'LAST ' + st + ' STAGE has no POW. If it had one: ' + T[st & 3]; };
+    const enemies = [[40, 14], [90, 30], [150, 12], [205, 28], [250, 16]];
+    const draw = () => { const f = t % 170, k = st & 3, got = f > 50; g.fillStyle = sea; g.fillRect(0, 0, 304, 120); const y = 88, x = 140, py = Math.min(y, 10 + f * 1.6);
+      if (!got) [8, 9, 10].forEach((q, i) => N42.glyph(g, 0x3000, q, 140 + i * 8, py, [6, 12, 15, 0], true));
+      enemies.forEach(([ex, ey], i) => { if (k === 3 && got) { const n = f - 51; if (n < 18) N42.put(g, M[0x0ee1 + n], ex, ey, M[0x0ef3 + n]); } else N42.put(g, 0x75, ex, ey, 15); });
+      N42.put(g, 0x63, x, y, 15);
+      if (k === 2 && got) { const wy = Math.min(y, 20 + (f - 51) * 3), tn = M[0x10ea + (f / 5 | 0) % 8], p = wy < y ? tn : 0x87; N42.put(g, p, x - 26, wy, 15); N42.put(g, p, x + 24, wy, 15); }
+      const v = (f - 51) % 34, sy = y - 4 - v * 3; g.fillStyle = '#000'; if (got && v >= 0 && sy > 0 && k !== 3) { const xs = k === 0 ? [148, 154, 160] : k === 2 && f > 75 ? [126, 148, 154, 176] : [148, 154]; xs.forEach(q => g.fillRect(q, sy, 2, 8)); }
+      N42.text(g, 'ROLLS', 246, 104, 4); const n = k === 1 && got ? 3 : 1; for (let i = 0; i < n; i++) N42.glyph(g, 0x4000, 0x1c, 254 + i * 8, 112, 10); };
+    pick(); draw(); N42.run(c, () => { t++; draw(); }); }
+  // formations: one of each script used by the small planes, taken from the waves
+  { const [c, g] = ctx('n42-path'), sel = $('n42-form'), F = [], seen = new Set();
+    for (let s = 24; s; s--) N42.waves(s).forEach((a, i) => { if (seen.has(a)) return; seen.add(a); const m = M[a] << 8 | M[a + 1]; if (m >> 9) F.push([a, 'LAST ' + s + ' STAGE, wave ' + (i + 1)]); });
+    F.forEach((f, i) => sel.add(new Option(f[1], i))); let W, path, t; const P = { x: 167, y: 177 };
+    const X = x => (x - 20) * .92 + 6, Y = y => (y - 24) * .92 + 2;
+    const load = () => { const a = F[sel.value][0], q = n42Wave(M, a, { rnd: () => 255 }); q.player = P; path = q.enemies.map(() => []); for (let f = 0; f < 1500 && !q.over(); f++) { q.tickFrame(); q.enemies.forEach((e, i) => { if (e.on && !e.delay) path[i].push([e.x, e.y]); }); }
+      W = n42Wave(M, a); W.player = P; t = 0; const sc = new Set(W.enemies.filter(e => e.def).map(e => e.script)), n = W.enemies.filter(e => e.def).length, steps = [...sc].map(z => { let k = 0; while (N42.w(z + 2 * k)) k++; return k; });
+      $('n42-steps').textContent = n + ' planes, ' + sc.size + ' script' + (sc.size > 1 ? 's' : '') + ' of ' + steps.join(', ') + ' step' + (steps.length > 1 || steps[0] > 1 ? 's' : '') + '.'; };
+    const draw = () => { g.fillStyle = sea; g.fillRect(0, 0, 336, 200); g.setLineDash([4, 3]); g.strokeStyle = 'rgba(233,231,225,.6)'; g.strokeRect(X(31), Y(86), 304 * .92, 160 * .92); g.setLineDash([]);
+      path.forEach((p, i) => { if (!p.length) return; g.strokeStyle = 'rgba(255,225,74,.35)'; g.beginPath(); let l = null; p.forEach(([x, y]) => { const u = X(x + 12), v = Y(y + 10); if (l && Math.abs(l[0] - u) < 40 && Math.abs(l[1] - v) < 40) g.lineTo(u, v); else g.moveTo(u, v); l = [u, v]; }); g.stroke(); });
+      W.enemies.forEach(e => { if (e.on && !e.delay && !W.hidden(e)) { g.save(); g.translate(X(e.x), Y(e.y)); g.scale(.92, .92); N42.plane(g, e.slot, W.picture(e), 0, 0, e.colour, t >> 2 & 1); g.restore(); } }); g.save(); g.translate(X(P.x), Y(P.y)); g.scale(.92, .92); N42.put(g, 0x63, 0, 0, 15); g.restore(); };
+    const step = d => { sel.value = (+sel.value + d + F.length) % F.length; load(); draw(); }; $('n42-fp').onclick = () => step(-1); $('n42-fn').onclick = () => step(1); sel.onchange = () => { load(); draw(); };
+    sel.value = 1; load(); draw(); N42.run(c, () => { t++; W.tickFrame(); if (W.enemies.every(e => !e.on) || t > 1500) load(); draw(); }); }
+  // laps
+  { const [c, g] = ctx('n42-lapcv'), r = $('n42-lap'), W = []; for (let s = 24; s; s--) W.push(N42.waves(s).filter(a => { const n = M[a + 2]; return n && n < 128; }).map(a => { let n = 0; const m = M[a] << 8 | M[a + 1]; for (let i = 0; i < 7; i++) if (m & 0x8000 >> i) n++; return [M[a + 2], n]; }));
+    const show = () => { const l = +r.value; $('n42-lapn').textContent = l; g.fillStyle = sea; g.fillRect(0, 0, 304, 70); let left = 0, tot = 0; W.forEach((v, i) => { v.forEach(([need, n], k) => { const ok = need + l - 1 <= n; tot++; if (ok) left++; const x = 8 + i * 12, y = 50 - k * 12; g.fillStyle = ok ? '#ffe14a' : 'rgba(233,231,225,.18)'; g.fillRect(x, y, 10, 10); }); });
+      N42.text(g, '24', 6, 61, 1); N42.text(g, '1', 284, 61, 1);
+      $('n42-lapsay').textContent = left + ' of ' + tot + ' formations can still leave a POW' + (left ? '. A formation that asked for five planes now asks for ' + (4 + l) + '.' : ', on any stage.'); };
+    r.oninput = show; show(); window.n42Laps = l => { r.value = l; show(); return $('n42-lapsay').textContent; }; }
+  // points
+  [['Small plane', 0, 0x75, 15, 'One hit', '50'], ['The last plane a POW asks for', 0, 0x75, 2, 'One hit', '50 and 200 more'], ['Medium bomber', 7, 0x85, 15, '100, twelve times', '1,000'], ['Big bomber', 10, 0, 5, '100, sixteen times', '2,000'], ['The giant', 11, 0, 5, '200, sixteen times', '5,000'], ['The POW', -1, 0, 0, '', '100']].forEach(([n, s, p, col, a, b]) => {
+    const tr = $('n42-pts').insertRow(), td = tr.insertCell(), k = N42.mk(76, 42), g = k.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = sea; g.fillRect(0, 0, 76, 42);
+    if (s < 0) [8, 9, 10].forEach((q, i) => N42.glyph(g, 0x3000, q, 26 + i * 8, 17, [6, 12, 15, 0], true)); else { const z = s === 11 ? .42 : s ? .9 : 1; g.translate(s === 11 ? 3 : s ? 16 : 26, s === 11 ? 3 : s === 0 ? 11 : 3); g.scale(z, z); N42.plane(g, s, p, 0, 0, col, 1); }
+    k.style.cssText = 'display:inline-block;vertical-align:middle;margin-right:12px;border-radius:4px'; td.append(k, n); tr.insertCell().textContent = a; tr.insertCell().textContent = b; });
+});
 </script>

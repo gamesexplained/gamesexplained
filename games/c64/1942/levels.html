@@ -1,3 +1,163 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1942</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+canvas{image-rendering:pixelated;max-width:100%;display:block}
+.n42-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.n42-out{font-size:15px;color:var(--ink-soft);margin:12px 0 0;min-height:1.6em}
+.n42-wide{overflow-x:auto}
+.n42-wide canvas{max-width:none}
+.n42-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.n42-tbl th,.n42-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.n42-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.n42-scroll{overflow-x:auto}
+.n42-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.n42-cast figure{margin:0;font-size:14px;color:var(--ink-soft)}
+.n42-cast canvas{width:100%;border-radius:6px;margin-bottom:6px}
+.n42-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.n42-two img,.n42-shot{width:100%;image-rendering:pixelated;border-radius:6px;display:block}
+@media (max-width:700px){.n42-two{grid-template-columns:1fr}}
+a{color:var(--link)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Elite</p>
+  <h1>1942</h1>
+  <p class="sub">Twelve landscapes serve twenty-four stages, and each stage sends its own formations over them. Here every stage can be flown from carrier to carrier.</p>
+</header>
+<main class="wrap">
+<section id="fly">
+  <p class="fig">01 · Fly a stage</p>
+  <h2 class="t">Every formation of all 24 stages</h2>
+  <p class="lede">The stages count down from LAST 24 STAGE to LAST 1 STAGE. Each sends five or six waves, always in the same order and always along the same paths.</p>
+  <div class="plate">
+    <div class="n42-row"><div class="pick"><button class="step" id="n42-prev" aria-label="Previous stage">‹</button><select id="n42-stage" aria-label="Stage"></select><button class="step" id="n42-next" aria-label="Next stage">›</button></div><button id="n42-wave">Next wave</button><button id="n42-pause">Pause</button></div>
+    <canvas id="n42-fly" width="304" height="160" style="width:100%;touch-action:none;cursor:crosshair" tabindex="0" aria-label="A stage in flight"></canvas>
+    <p class="n42-out" id="n42-say"></p>
+    <p class="cap">Drag your plane or move it with the arrow keys, and press an enemy to hit it. The enemies and their shots move by the game's rules. Your plane cannot be hit here, and it does not shoot by itself.</p>
+  </div>
+  <p>Some planes fly a fixed path. Others turn towards you, so where you stand decides where they go. The step of a plane's script says which it does (<code>track_player</code>). Hold your plane still at the left edge and fly the same wave again from the right edge to see the difference.</p>
+  <p>Press planes until a wave leaves its POW. The game asks for a set number of small planes, between three and five, and all but one of those formations have seven. You can therefore let two or more go and still get the POW.</p>
+</section>
+<section id="maps">
+  <p class="fig">02 · The landscapes</p>
+  <h2 class="t">Two stages share each landscape</h2>
+  <p class="lede">You fly up the picture, from the carrier at the bottom to the carrier at the top. Stages 24 and 23 use the same landscape, then 22 and 21, and so on down to 2 and 1.</p>
+  <div class="plate"><div class="n42-wide"><canvas id="n42-maps" width="100" height="100"></canvas></div>
+  <p class="cap">All twelve landscapes at half size. A yellow line marks the row that sends a wave when it reaches the bottom of the screen.</p></div>
+  <p>The game stores thirteen pieces of landscape and builds all twelve maps from them. A list says which piece comes next, in which three colours, and how many times it repeats. One row of open sea, 38 characters long, fills most of the game. Brown islands and green islands are the same pieces in other colours.</p>
+  <p>Eight stages have a jungle to cross: 20 to 17, and a shorter one from 6 to 3. The signal for the next wave belongs to the same list (<code>read_landscape_record</code>), so a formation arrives over the same spot every time.</p>
+</section>
+<section id="table">
+  <p class="fig">03 · Stage by stage</p>
+  <h2 class="t">What each stage sends, and what its POW does</h2>
+  <p class="lede">The number under a formation is how many of its small planes must go down before the POW appears.</p>
+  <div class="plate"><div class="n42-scroll"><table class="n42-tbl"><thead><tr><th>Stage</th><th>Area</th><th>Waves</th><th>POW</th></tr></thead><tbody id="n42-rows"></tbody></table></div></div>
+  <p>The giant with seven sprites flies in three stages: 17, 9, and 1. Every stage from 20 to 17 has one wave with no planes in it, a pause while you cross the jungle.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* n42-lib */
+// Shared by this game's pages: pictures drawn from the listing's bytes, in the colours the game sets.
+const N42 = (() => {
+  const RGB = C64.PAL.map(c => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; });
+  let M = null; const cache = new Map();
+  const w = a => M[a] | M[a + 1] << 8;
+  const ready = C64.load('listing.json').then(L => { M = N.M = L.ram; return N; });
+  function mk(W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+  // a multicolour sprite: %01 the first shared colour, %10 its own, %11 the second shared colour
+  function spr(p, col, s1, s2) {
+    s1 = s1 === undefined ? 1 : s1; s2 = s2 || 0;
+    const k = p + ',' + col + ',' + s1 + ',' + s2; if (cache.has(k)) return cache.get(k);
+    const base = p >= 1000 ? p : 0x4000 + p * 64, c = mk(24, 21), g = c.getContext('2d'), im = g.createImageData(24, 21);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const v = M[base + y * 3 + (x >> 2)] >> 6 - 2 * (x & 3) & 3; if (!v) continue;
+      const q = RGB[v === 1 ? s1 : v === 2 ? col : s2];
+      for (const d of [0, 1]) { const o = (y * 24 + x * 2 + d) * 4; im.data[o] = q[0]; im.data[o + 1] = q[1]; im.data[o + 2] = q[2]; im.data[o + 3] = 255; }
+    }
+    g.putImageData(im, 0, 0); cache.set(k, c); return c;
+  }
+  const put = (g, p, x, y, col, o) => { o = o || {}; g.drawImage(spr(p, col, o.s1, o.s2), x, y, 24 * (o.wx || 1), 21 * (o.wy || 1)); };
+  // a character: multicolour with [background, $D022, $D023, 0], or one colour on nothing
+  function glyph(g, set, code, x, y, cols, mc) {
+    for (let r = 0; r < 8; r++) { const b = M[set + code * 8 + r];
+      if (mc) for (let i = 0; i < 4; i++) { const v = b >> 6 - 2 * i & 3; if (cols[v] === null) continue; g.fillStyle = C64.PAL[cols[v]]; g.fillRect(x + 2 * i, y + r, 2, 1); }
+      else { g.fillStyle = C64.PAL[cols]; for (let i = 0; i < 8; i++) if (b >> 7 - i & 1) g.fillRect(x + i, y + r, 1, 1); } }
+  }
+  const text = (g, s, x, y, col) => { [...s].forEach((ch, i) => { const c = ch.charCodeAt(0); glyph(g, 0x4000, c & 63, x + 8 * i, y, col); }); };
+  // the landscape records of a stage, from the carrier that opens it to the one that ends it
+  function records(stage) {
+    const out = []; let a = w(0xb230 + 2 * stage);
+    for (;;) { const r = [...M.slice(a, a + 8)]; out.push({ a, map: (r[0] | r[1] << 8) + 1, last: r[2], times: r[3], cols: [r[6] & 15, r[4] & 15, r[5] & 15, 0], land: r[7] & 1, wave: r[7] >> 6 & 1, end: r[7] >> 5 & 1 }); if (out.length > 1 && r[7] & 32) return out; a -= 8; }
+  }
+  // the whole landscape as a canvas, and the row at which each record begins, counted from the bottom
+  function landscape(stage) {
+    const R = records(stage), rows = [], marks = [];
+    R.forEach(r => { marks.push({ r, row: rows.length }); for (let t = 0; t < r.times; t++) for (let y = r.last; y >= 0; y--) rows.push([r.map + y * 38, r]); });
+    const c = mk(304, rows.length * 8), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = new Uint32Array(im.data.buffer);
+    const P = RGB.map(q => (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0);
+    rows.forEach(([m, r], i) => { const top = (rows.length - 1 - i) * 8, set = r.land ? 0x5000 : 0x3000;
+      for (let x = 0; x < 38; x++) { const code = M[m + x]; for (let y = 0; y < 8; y++) { const b = M[set + code * 8 + y], o = (top + y) * 304 + x * 8; for (let k = 0; k < 4; k++) D[o + 2 * k] = D[o + 2 * k + 1] = P[r.cols[b >> 6 - 2 * k & 3]]; } } });
+    g.putImageData(im, 0, 0);
+    return { canvas: c, rows: rows.length, marks };
+  }
+  const waves = stage => { const n = records(stage).filter(r => r.wave).length, a = w(0xba60 + 2 * stage); return Array.from({ length: n }, (_, i) => w(a + 2 * i)); };
+  // one enemy, in as many sprites as its size takes; phase is the propellers'
+  function plane(g, e, pic, x, y, col, phase) {
+    if (e < 7) put(g, pic, x, y, col);
+    else if (e < 10) { if (!phase) pic = pic === 0x85 ? 0x0c : pic === 0x83 ? 0x0e : pic; put(g, pic, x, y, col, { wy: 2 }); put(g, pic + 1, x + 24, y, col, { wy: 2 }); }
+    else if (e === 10) { const q = phase ? 0x9b : 0x8a; put(g, q, x, y, col); put(g, q + 1, x + 24, y, col); put(g, 0x9d, x + 12, y + 21, col); }
+    else { const s = { s1: 13 }, a = phase ? 0xa0 : 0x0a, q = (p, dx, dy, o) => put(g, p, x + dx, y + dy, col, Object.assign({}, s, o));
+      q(0xa4, 60, 63, { wx: 2 }); q(0xa3, 72, 21, { wy: 2 }); q(0xa2, 120, 21, { wx: 2 }); q(a + 1, 96, 21); q(a, 48, 21); q(0x9f, 0, 21, { wx: 2 }); q(0x9e, 72, 0); }
+  }
+  // run fn(frame) at the game's 50 frames a second while the element is on the screen
+  function run(el, fn) {
+    let on = false, last = 0, due = 0;
+    const tick = t => { if (!on) return; due += Math.min(100, t - last); last = t; let n = 0; while (due >= 20 && n++ < 5) { due -= 20; fn(n); } if (due > 100) due = 0; requestAnimationFrame(tick); };
+    new IntersectionObserver(q => { const v = q[q.length - 1].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; }).observe(el);
+  }
+  const hasPow = s => waves(s).some(a => M[a + 2] && M[a + 2] < 128);
+  const N = { M, ready, hasPow, w, mk, spr, put, glyph, text, records, landscape, waves, plane, run, AREA: s => String.fromCharCode(...M.slice(0x12c3 + 18 * (s - 1 >> 2), 0x12c3 + 18 * (s - 1 >> 2) + 18)).trim(),
+    POW: ['the wide gun', 'three rolls again', 'two wingmen', 'every enemy explodes'] };
+  return N;
+})();
+/* end n42-lib */
+</script>
 <script>
 /* n42-waves */
 // The enemies' side of a wave, ported from the game: load_wave, next_script_step, move_enemies with
@@ -105,4 +265,99 @@ function n42Wave(M, addr, opt) {
   return W;
 }
 /* end n42-waves */
+</script>
+<script>
+N42.ready.then(({ M }) => {
+  const $ = i => document.getElementById(i), cv = $('n42-fly'), g = cv.getContext('2d'), sel = $('n42-stage');
+  g.imageSmoothingEnabled = false;
+  for (let s = 24; s; s--) sel.add(new Option('LAST ' + s + ' STAGE, ' + N42.AREA(s), s));
+  let L, W, stage, scroll, sent, list, phase = 1, pt = 4, paused = false, boom = [], pow = null, keys = {}, msg = '';
+  const P = { x: 167, y: 177, bank: 0 };
+  const KIND = i => i < 7 ? 'small plane' : i < 10 ? 'medium bomber' : i === 10 ? 'big bomber' : 'giant';
+  function begin(s) { stage = +s; sel.value = s; L = N42.landscape(stage); list = N42.waves(stage); scroll = 0; sent = 0; W = null; boom = []; pow = null; msg = 'Leaving the carrier.'; jump(); }
+  const marks = () => L.marks.filter(m => m.r.wave);
+  function jump() { if (sent < list.length) scroll = Math.max(scroll, marks()[sent].row * 8 - 40); }
+  function send() {
+    W = n42Wave(M, list[sent], { rnd: () => Math.random() * 256 | 0 }); W.player = P; pow = null; boom = [];
+    W.enemies.forEach(e => { e.hp = e.slot < 7 ? 1 : e.slot < 10 ? 12 : 16; e.red = 0; e.ft = 0; e.full = e.hp; });
+    sent++; tell();
+  }
+  function tell() {
+    const c = {}; W.enemies.forEach(e => { if (e.def) c[KIND(e.slot)] = (c[KIND(e.slot)] || 0) + 1; });
+    const n = Object.entries(c).map(([k, v]) => v + ' ' + k + (v > 1 ? 's' : '')).join(' and ') || 'no planes at all';
+    const q = M[list[sent - 1] + 2];
+    msg = 'Wave ' + sent + ' of ' + list.length + ': ' + n + '. ' + (q && q < 128 ? (W.toPickup && W.toPickup < 100 ? W.toPickup + ' more small plane' + (W.toPickup > 1 ? 's' : '') + ' for the POW.' : 'The POW is out: ' + N42.POW[stage & 3] + '.') : 'No POW in this wave.');
+  }
+  const size = e => e.slot < 7 ? [24, 21] : e.slot < 10 ? [48, 42] : e.slot === 10 ? [48, 42] : [168, 84];
+  const X = x => x - 31, Y = y => y - 86;
+  function hit(px, py) {
+    if (!W) return false;
+    for (const e of W.enemies) {
+      if (!e.on || e.delay || e.dead || W.hidden(e)) continue; const [w, h] = size(e), x = X(e.x), y = Y(e.y);
+      if (px < x - 3 || px > x + w + 3 || py < y - 3 || py > y + h + 3) continue;
+      e.hp--; e.ft = e.hp * 2; if (e.hp > 0) return true;
+      e.on = 0; boom.push({ e: e.slot, x: e.x, y: e.y, n: 0 });
+      if (e.slot < 7) { W.toPickup = W.toPickup - 1 & 255; if (!W.toPickup) pow = { col: ((e.x - 24) >> 3) + 1, y: e.y }; tell(); }
+      return true;
+    }
+    return false;
+  }
+  function draw() {
+    const top = L.canvas.height - scroll - 160; g.fillStyle = '#000'; g.fillRect(0, 0, 304, 160); g.drawImage(L.canvas, 0, top, 304, 160, 0, 0, 304, 160);
+    if (pow) [8, 9, 10].forEach((c, i) => N42.glyph(g, 0x3000, c, (pow.col + i - 1) * 8, Y(pow.y), [6, 12, 15, 0], true));
+    if (W) {
+      for (const s of W.shots) if (s.on) { g.fillStyle = '#000'; g.fillRect((s.col - 1) * 8 + (s.right ? 4 : 0), Y(45 + W.fine + 8 * s.row) + (s.low ? 4 : 0), 4, 4); }
+      for (const e of [...W.enemies].reverse()) if (e.on && !e.delay && !W.hidden(e)) N42.plane(g, e.slot, W.picture(e), X(e.x), Y(e.y), e.slot > 6 && e.red ? 2 : e.colour, phase);
+      for (const b of boom) {
+        if (b.e < 7) N42.put(g, M[0x0ee1 + b.n], X(b.x), Y(b.y), M[0x0ef3 + b.n]);
+        else { const p = M[0x0f05 + b.n], c = M[0x0f29 + b.n]; for (const dx of b.e === 11 ? [0, 60, 120] : [0]) { N42.put(g, p, X(b.x) + dx, Y(b.y) + (dx ? 20 : 0), c, { wy: 2 }); N42.put(g, p + 1, X(b.x) + dx + 24, Y(b.y) + (dx ? 20 : 0), c, { wy: 2 }); } }
+      }
+    }
+    N42.put(g, M[0x0cc3 + P.bank], X(P.x), Y(P.y), 15);
+    if ($('n42-say').textContent !== msg) $('n42-say').textContent = msg;
+  }
+  function frame() {
+    if (paused) return;
+    P.bank = 0; if (keys.ArrowRight) { P.x = Math.min(301, P.x + 3); P.bank = 1; } if (keys.ArrowLeft) { P.x = Math.max(43, P.x - 3); P.bank = 2; } if (keys.ArrowUp) P.y = Math.max(135, P.y - 3); if (keys.ArrowDown) P.y = Math.min(219, P.y + 3);
+    if (scroll < L.canvas.height - 160) scroll++; else { begin(stage === 1 ? 24 : stage - 1); return; }
+    if (sent < list.length && scroll >= marks()[sent].row * 8) send();
+    if (!--pt) { pt = 4; phase ^= 1; }
+    if (pow && ++pow.y > 250) pow = null;
+    if (W) { W.tickFrame(); boom = boom.filter(b => ++b.n < (b.e < 7 ? 18 : 36));
+      W.enemies.forEach(e => { if (e.slot > 6 && e.hp < e.full && --e.ft < 1) { e.ft = e.hp; e.red ^= 1; } }); }
+  }
+  const at = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * 304 / r.width, (ev.clientY - r.top) * 160 / r.height]; };
+  let drag = false;
+  const go = ([x, y]) => { P.x = Math.max(43, Math.min(301, Math.round(x + 31 - 12))); P.y = Math.max(135, Math.min(219, Math.round(y + 86 - 10))); };
+  cv.onpointerdown = ev => { const p = at(ev); if (!hit(...p)) { drag = true; cv.setPointerCapture(ev.pointerId); go(p); } draw(); };
+  cv.onpointermove = ev => { if (drag) go(at(ev)); }; cv.onpointerup = cv.onpointercancel = () => { drag = false; };
+  cv.onkeydown = ev => { if (/^Arrow/.test(ev.key)) { keys[ev.key] = 1; ev.preventDefault(); } }; cv.onkeyup = ev => { keys[ev.key] = 0; }; cv.onblur = () => { keys = {}; };
+  sel.onchange = () => begin(sel.value); $('n42-prev').onclick = () => begin(stage === 24 ? 1 : stage + 1); $('n42-next').onclick = () => begin(stage === 1 ? 24 : stage - 1);
+  $('n42-wave').onclick = () => { if (sent >= list.length) begin(stage === 1 ? 24 : stage - 1); else { scroll = marks()[sent].row * 8; send(); } draw(); };
+  $('n42-pause').onclick = ev => { paused = !paused; ev.target.textContent = paused ? 'Go on' : 'Pause'; };
+  window.n42Fly = { state: () => ({ stage, sent, scroll, W, P, pow, boom }), frame, hit };
+  begin(24); draw(); N42.run(cv, k => { frame(); draw(); });
+
+  // the twelve landscapes
+  const maps = []; for (let s = 24; s; s -= 2) maps.push([s, N42.landscape(s)]);
+  const H = Math.max(...maps.map(m => m[1].canvas.height)) / 2, mc = $('n42-maps'); mc.width = maps.length * 166; mc.height = H + 20; const q = mc.getContext('2d');
+  q.fillStyle = '#23262d'; q.fillRect(0, 0, mc.width, mc.height); q.font = '12px "IBM Plex Mono",monospace';
+  maps.forEach(([s, m], i) => { const x = i * 166 + 4, h = m.canvas.height / 2, y = H - h; q.imageSmoothingEnabled = true; q.drawImage(m.canvas, x, y, 152, h); q.fillStyle = '#e9e7e1'; q.fillText('stages ' + s + ', ' + (s - 1), x, H + 14);
+    m.marks.filter(k => k.r.wave).forEach((k, n) => { const yy = Math.round(H - k.row * 4) - 1; q.fillStyle = '#ffe14a'; q.fillRect(x, yy, 152, 1); q.fillText(n + 1, x + 3, yy - 3); }); });
+  mc.parentNode.style.cursor = 'default';
+
+  // the table
+  const body = $('n42-rows');
+  for (let s = 24; s; s--) {
+    const tr = body.insertRow(), wv = N42.waves(s); tr.insertCell().textContent = s; tr.insertCell().textContent = N42.AREA(s);
+    const c = N42.mk(wv.length * 98, 44); c.style.width = wv.length * 98 + 'px'; c.style.maxWidth = 'none'; const k = c.getContext('2d'); k.imageSmoothingEnabled = false; c.setAttribute('role', 'img'); c.setAttribute('aria-label', wv.length + ' waves');
+    k.fillStyle = C64.PAL[6]; k.fillRect(0, 0, c.width, 44); k.font = '10px "IBM Plex Mono",monospace';
+    wv.forEach((a, i) => { const x0 = i * 98; if (i) { k.fillStyle = '#e9e7e1'; k.fillRect(x0 - 1, 0, 2, 44); } const u = n42Wave(M, a, { rnd: () => 0 }), es = u.enemies.filter(e => e.def); let x = x0 + 3;
+      k.save(); k.beginPath(); k.rect(x0 + 2, 0, 94, 44); k.clip(); const small = es.filter(e => e.slot < 7), big = es.filter(e => e.slot > 6);
+      small.forEach((e, n) => { k.save(); k.translate(x0 + 3 + n * 13, 2); k.scale(.6, .6); N42.plane(k, e.slot, u.picture(e), 0, 0, e.colour, 1); k.restore(); });
+      big.forEach((e, n) => { const z = e.slot === 11 ? .45 : .5; k.save(); k.translate(x0 + (e.slot === 11 ? 10 : 4 + n * 28), small.length ? 17 : 6); k.scale(z, z); N42.plane(k, e.slot, u.picture(e), 0, 0, e.colour, 1); k.restore(); });
+      k.fillStyle = '#ffe14a'; const n = M[a + 2]; if (n && n < 128) k.fillText('POW ' + n, x0 + 52, 40); k.restore(); });
+    tr.insertCell().append(c); tr.insertCell().textContent = N42.hasPow(s) ? N42.POW[s & 3] : 'none';
+  }
+});
 </script>

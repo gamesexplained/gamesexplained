@@ -1,41 +1,36 @@
 # 1942 — kit feedback
 
-Written in the retrospective (`kit/skills/core/80-retro`). Which skill text
-changed what the run did, what the skills and kit got wrong or left out,
-what was changed, what needs a maintainer's decision, what cost the most
-time, operating system and tool versions.
+Written in the retrospective (`kit/skills/core/80-retro`).
 
 ## Skill text that changed what I did
 
-<up to five lines, the one that mattered most first, each written as
-- `<skill folder>`: "<words copied exactly from the passage>": what you did, or did not do, because of it
-or the one line "None." (80-retro, step 1). check_docs.py fails while this placeholder is here,
-once game.json has a tier (80-retro, step 7) and on any pull request.>
+- `70-minisite`: "test the port against the game itself before it goes on the page": the comparison of the wave port with the game's code failed on one register, and that difference was the big bomber's bug, the best find of the run.
+- `12-media`: "or leftovers of writing the disk": the two sectors without a file were read byte by byte instead of being waved off, and held the start program and directory of a Ghosts 'n Goblins disk.
+- `60-verify`: "agents that wrote": the checker found nine wrong details in 85 comments that I had read more than once.
 
 ## What was changed in the kit
 
-<one line per change: the file and what it now says. For a change that
-carries a lesson, name its file in `kit/lessons/` and stop there: the
-lesson is told once, in that file. Any other change (a script, a path,
-the site) says why here. Text added to a core skill also names the other
-game folder where it would have mattered, as games/<platform>/<slug>
-(80-retro, step 3).>
+None. The failures this run met either showed themselves or could not be named in a second game.
 
 ## Candidates
 
-<a silent failure no other game could be named for (80-retro, step 3),
-one paragraph each: what went wrong unnoticed, how it was caught, and
-what the skill would say. The next run that meets it makes the edit.
-"None." if there were none.>
+- **Name a picture only from a large drawing of it.** The 19 sprites at
+  `$7B40` were named "soldiers with rifles" from a contact sheet a few
+  hundred pixels wide. The name went into the listing, the notes and a page
+  draft. Drawn at four times the size they are plainly ninjas with blades, and
+  that word led to a web page that discusses them. A skill could say: before a
+  sprite's name goes into a comment, draw it large enough to see its hands.
+- **Write a page's rules from the code, not from the notes.** A page draft said
+  the wide gun ends with the stage. The notes said only that wingmen put it
+  aside, and the rest was filled in. Listing every write to `wide_gun` took a
+  minute and showed it lasts until a life is lost.
 
 ## Maintainer asks
 
-<one bullet per ask. Filed: "- #123: the ask in one line". Not filed (no
-yes, or no way to reach the repository): "- **The ask, in one line.** The
-problem, what it cost, what to change and where", which the repository
-files when the pull request merges. Prose around the bullets is free;
-check_docs.py checks the bullets.>
+- **Check whether the Ghosts 'n Goblins and Bomb Jack disks carry Elite's own loader.** The Ghosts 'n Goblins page (`games/c64/ghosts-n-goblins/game.json`, `facts.md`) calls its image a cracked release because its loader holds the words `AAAACK WILFA #0`. The disk of 1942 has `CK WILFA #0` and `KOKOTONI` in its start program, a leftover Ghosts 'n Goblins start program on the same disk has both too, and the Bomb Jack image has `BOMBJACK WILFA #0` and `KOKOTONI`. Elite published Kokotoni Wilf in 1984, so the words look like Elite's own mark and not a cracker's greeting. This run changed neither game. The text in the Ghosts 'n Goblins folder may need correcting.
 
 ## What cost the most time
 
-<one sentence: the single change to the kit that would have saved the most time>
+A way to run `test_kit.py --changed` on a new game folder in a few minutes would have saved the most: on this two-core container it had not finished after ten.
+
+Host: Linux x86_64 cloud container (Ubuntu 24.04.5); VICE x64sc with vice-mcp v4.0.0, which needed eight Ubuntu libraries unpacked into `tools/vice-libs`, as the install notes say; regenerator2000 0.9.20; Node with Playwright's Chromium.

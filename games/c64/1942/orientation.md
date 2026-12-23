@@ -9,10 +9,11 @@ else must be able to follow this exactly.
 (PAL release, Elite, 1986). Disk name `KJHKJH`, id `02`; 683 sectors, none
 with a bad checksum. The directory holds six programs: `1942`, `.1`, `.2`,
 `.3`, `.5` and `.4`. Two sectors in use, (12,3) and (12,13), belong to no
-file. The header of the first file holds the text `WILFA` and `KOKOTONI`;
-who put it there is unknown. No trainer or menu appears. Whether the image
-is the publisher's own disk or a copy of the tape version has not been
-established.
+file: they hold the start program and part of the directory of an earlier
+Ghosts 'n Goblins disk (`media.json`). The first file holds the text
+`WILFA #0` and `KOKOTONI`, as the start programs of Elite's Bomb Jack and
+Ghosts 'n Goblins do; Kokotoni Wilf is an Elite game of 1984, so the words
+point to Elite's own loader. No trainer or menu appears.
 
 Emulator: release v4.0.0, v4.0.0-linux-x86_64-gui.zip. `check-emulator`
 on 23 December 2026: 57 passed, none failed.

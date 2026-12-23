@@ -40,10 +40,11 @@ No scan of the C64 instructions was found.
 - Two sets of initials unlock a pause and a stage select.
 - A reset restarts the game; RESTORE returns to the title.
 - The pickup's effect follows the stage's number, not the pickup.
-- Sprites of Ghosts 'n Goblins and data of Commando came along on the disk.
+- Sprites of Ghosts 'n Goblins, data of Commando and 19 sprites of a ninja came along on the disk.
+- The disk was used for Ghosts 'n Goblins before: two sectors keep its start program and part of its directory.
 
 ## Open questions
 
 - Who are GJF and AEB, second and third in the high-score table, and why do the initials ESL unlock the pause?
-- Which game are the soldiers from that the disk loads into the sprites at `$7B40`?
+- Were the 19 ninja sprites at `$7B40` made for Trojan, the Elite conversion that never came out for the C64? Games That Weren't (https://www.gamesthatwerent.com/gtw64/trojan/, read 23 December 2026) suspects it. They are in neither Commando nor Ghosts 'n Goblins.
 - Which assembler wrote the chain of records at `$2F0D`?
