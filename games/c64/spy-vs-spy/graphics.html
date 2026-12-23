@@ -94,21 +94,21 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section>
   <p class="fig">03 · Frozen and knocked out</p>
-  <h2 class="t">A spy flinches while it is frozen and rises as an angel when it is knocked out</h2>
-  <p class="lede">When a trap goes off, the other spy freezes for 40 of its turns, and so does the winner of a fight. A spy caught by a trap or the guard, or beaten in a fight, rises out of the room as an angel.</p>
+  <h2 class="t">A spy stops to laugh at the other, who rises as an angel</h2>
+  <p class="lede">When a trap goes off, the spy it did not catch stands for 40 of its turns with an arm thrown out, laughing, and so does the winner of a fight. A spy caught by a trap or the guard, or beaten in a fight, rises out of the room as an angel.</p>
   <div class="plate">
     <div class="svg-grid" id="svg-hurt"></div>
-    <p class="cap">The frozen spy from <code>spy_walk</code>: its flinch frame (<code>flinch_frame</code>) plus bit 1 of the count of turns left (<code>$021F</code>), so the frame changes every second turn. The angel from <code>spy_sinking</code>: the frame (<code>sink_frame</code>) plus 1 on every other turn, and a line higher every second turn, until it is more than 14 lines above the room's floor line. Then its monitor is turned off, and the spy lies stunned for 144 of its turns.</p>
+    <p class="cap">The laughing spy from <code>spy_walk</code>: its first frame (<code>flinch_frame</code>) plus bit 1 of the count of turns left (<code>$021F</code>), so the frame changes every second turn. The angel from <code>spy_sinking</code>: the frame (<code>sink_frame</code>) plus 1 on every other turn, and a line higher every second turn, until it is more than 14 lines above the room's floor line. Then its monitor is turned off, and the spy lies stunned for 144 of its turns.</p>
   </div>
 </section>
 
 <section>
   <p class="fig">04 · The traps</p>
-  <h2 class="t">A trap that goes off is eight shapes drawn over the spy</h2>
-  <p class="lede">The spy stops where it stands and becomes part of the room's picture. Then the trap's shapes are drawn over it, a step at a time, and the spy rises as an angel.</p>
+  <h2 class="t">Three of the traps are eight shapes drawn over the spy</h2>
+  <p class="lede">The spy stops where it stands and becomes part of the room's picture. Then the trap's shapes are drawn over it, a step at a time, and the spy rises as an angel. The time bomb goes off as the bomb does. The spring draws nothing: it throws the spy, in the frames <a href="#the-club">above</a>.</p>
   <div class="plate">
     <div class="svg-grid" id="svg-traps"></div>
-    <p class="cap">From <code>spy_action_start</code> and <code>spy_action_step</code> (<code>$69C2</code>, <code>$6A4E</code>): the spy is copied into the room behind it (<code>bake_spy</code>), and after a wait of 13 turns each of eight steps draws an object shape (<code>action_frames</code>) in its own box, over the room as it stood (<code>draw_shape</code>), three turns a step. What a step's box leaves out stays on the screen. The bomb also shakes the screen. The gun on its string jumps, at offsets for each step (<code>$09A3</code>, <code>$09AB</code>). The water bucket ends in a nine-step sequence of four turns a step (<code>seq9_frames</code>): the skeleton, with the room flashing white (<code>seq9_flash</code>).</p>
+    <p class="cap">From <code>spy_action_start</code> and <code>spy_action_step</code> (<code>$69C2</code>, <code>$6A4E</code>): the spy is copied into the room behind it (<code>bake_spy</code>), and after a wait of 13 turns each of eight steps draws an object shape (<code>action_frames</code>) in its own box, over the room as it stood (<code>draw_shape</code>), three turns a step. Each step clears only the rectangle its own shape fills, so what lies outside it stays on the screen. The bomb also shakes the screen. The gun on its string jumps, at offsets for each step (<code>$09A3</code>, <code>$09AB</code>). The water bucket ends in a nine-step sequence of four turns a step (<code>seq9_frames</code>): the skeleton, with the room flashing white (<code>seq9_flash</code>).</p>
   </div>
 </section>
 
@@ -134,8 +134,8 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 
 <section>
   <p class="fig">07 · Never shown</p>
-  <h2 class="t">Two frames are never drawn</h2>
-  <p class="lede">The code never picks frames 63 and 64, one for each spy. Frame 0, a copy of the white spy standing towards you, is drawn once, on the first turn of a game, before the white spy has a frame of its own.</p>
+  <h2 class="t">Two frames, an explosion and a time bomb are never drawn</h2>
+  <p class="lede">The code never picks frames 63 and 64, one for each spy. The table of trap animations has an explosion of its own, action type 5, that no trap sets off: it is the bomb's with two steps changed. The time bomb has a sprite to be carried by, but the trapulator sets it burning where the spy stands and never puts it in a hand. Frame 0, a copy of the white spy standing towards you, is drawn once, on the first turn of a game, before the white spy has a frame of its own.</p>
   <div class="svg-grid" id="svg-unused"></div>
 </section>
 
@@ -350,10 +350,10 @@ const SV_TURN_MS = 56;
     const kn = card($('svg-club'), 'Knocked down', 'by the club: frames ' + hit.join(', ') + '; thrown by the spring or the guard, towards you or away: ' + thrown.join(', '), (hit.length + thrown.length) * 20 * X, H1);
     fill(kn, BG, 0, 0, (hit.length + thrown.length) * 20 * X, H1);
     [...hit, ...thrown].forEach((f, k) => frame(kn, f, k * 20 * X - 3 * X, OY));
-    // 03 · the flinch, while frozen by the other spy's trap: bit 1 of a count down a pass
+    // 03 · the laugh, while the other spy is caught by a trap or beaten: bit 1 of a count down a pass
     for (let spy = 0; spy < 2; spy++) {
       const f0 = R[0xB562 + spy];
-      anim($('svg-hurt'), SPY[spy] + ' spy, frozen', 'frames ' + f0 + ' and ' + (f0 + 1), W1, H1, [f0, f0 + 1], () => T.flinch, (ctx, f) => frame(ctx, f, OX, OY));
+      anim($('svg-hurt'), SPY[spy] + ' spy, laughing', 'frames ' + f0 + ' and ' + (f0 + 1), W1, H1, [f0, f0 + 1], () => T.flinch, (ctx, f) => frame(ctx, f, OX, OY));
     }
     // the angel, as spy_sinking moves it after a trap
     for (let spy = 0; spy < 2; spy++) {
@@ -364,7 +364,7 @@ const SV_TURN_MS = 56;
     // 04 · the traps: the spy's standing frame is copied into the room behind (bake_spy, $7ABA) and
     // each step's shape is drawn over that copy, in its own box; what the box leaves out stays
     const stand = R[0xB552 + 1];
-    const TRAPS = [[0, 'The bomb'], [5, 'The time bomb'], [2, 'The water bucket'], [4, 'The gun on its string']];
+    const TRAPS = [[0, 'The bomb'], [2, 'The water bucket'], [4, 'The gun on its string'], [5, 'The unused explosion']];
     for (const [type, name] of TRAPS) {
       const steps = svAction(R, type), seq = type === 2 ? svSeq9(R, 0) : [];
       const items = [{ k: 'wait', n: T.wait }, ...steps.map((s, i) => ({ k: 'step', i, n: T.step }))];
@@ -373,7 +373,7 @@ const SV_TURN_MS = 56;
       items.push({ k: 'gone', n: 12 });
       const hold = (i) => items[i].n;
       const w = 30 * X, h = 54 * Y, oy = 40 * Y, ox = 4 * X;
-      anim($('svg-traps'), name, 'shapes ' + steps.map((s) => s.s).join(', ') + (seq.length ? '; then frames ' + seq.map((q) => q.f).join(', ') : ''), w, h, items, hold, (ctx, it, idx) => {
+      anim($(type === 5 ? 'svg-unused' : 'svg-traps'), name, 'shapes ' + steps.map((s) => s.s).join(', ') + (seq.length ? '; then frames ' + seq.map((q) => q.f).join(', ') : ''), w, h, items, hold, (ctx, it, idx) => {
         if (it.k === 'gone') return;
         if (it.k === 'angel') { frame(ctx, it.f, ox, oy - it.up * Y); return; }
         if (it.k === 'seq') { if (it.flash) fill(ctx, PAL[1], 0, 0, w, h); frame(ctx, it.q.f, ox, oy); return; }
@@ -392,7 +392,7 @@ const SV_TURN_MS = 56;
     const sprite = (ctx, d, x, y, c) => C64.drawSpriteMC(ctx, d, x, y, S, PAL[c], PAL[1], PAL[0], 1);
     for (let c = 0; c < 14; c++) {
       const rec = R[0x14D8 + c] | R[0x14E6 + c] << 8, colour = R[rec + 2];
-      const ctx = card($('svg-held'), NAMES[c], 'sprite ' + (c + 5) + ', colour ' + colour, 24 * S + 8, 21 * S + 8);
+      const ctx = card($(c === 9 ? 'svg-unused' : 'svg-held'), NAMES[c], 'sprite ' + (c + 5) + ', colour ' + colour, 24 * S + 8, 21 * S + 8);
       fill(ctx, BG, 0, 0, 24 * S + 8, 21 * S + 8); sprite(ctx, svSprite(R, c + 5), 4, 4, colour);
     }
     const TRAPC = [...R.subarray(0x149A, 0x149E)];

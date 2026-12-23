@@ -32,7 +32,9 @@ was built:
   `$D024` (`computer_player` `$9A67` and on), a colour register that
   multicolour bitmap mode does not show, and random numbers into two bitmap
   bytes of the white spy's monitor frame, `$4020` (`$A549`) and `$4030`
-  (`$9CB1`).
+  (`$9CB1`). They are written when the computer turns at random, at a
+  place it cannot get past: in five one-player games of 5,000 to 20,000
+  frames on the kit's model neither byte changed.
 
 ## Memory layout
 
@@ -283,6 +285,10 @@ record was cleared.
 | 6 | look at the map | −70 | −15 s |
 | 7 | take a club hit | | −3 s |
 
+A sprung door trap is scored twice: `look_ahead` scores it as a trap
+(`$71F6`, cause 4) and runs on into the code for a disarmed one
+(`$7208`-`$721F`, cause 3), so the spy is down 40 points and 30 seconds,
+against 80 and 20 for furniture (`search_furniture` `$7310`).
 The points match the manual. *Live*: choosing the map took 70 off the
 white spy's score (BCD `$80` → `$10`) and queued 15 seconds. The score is
 four BCD digits (`$02BB`/`$02BD`), held at 9999 and shown as 0 below zero.
@@ -317,7 +323,13 @@ records directly: it knows where every item and trap is. The IQ setting
 decides how far ahead it checks its route for traps (`cpu_check_route`
 `$9D01`, IQ − 1 waypoints, skipped three times in four below IQ 3), how
 often it thinks of fleeing a fight (`cpu_flee` `$A30F`) and how fast it
-swings (`iq_swing_rate` `$1B1E`). The attract demo does not use it: both
+swings (`iq_swing_rate` `$1B1E`). One new plan in eight, while the
+briefcase holds fewer than four items, is to look at the map
+(`cpu_new_plan` `$A746`): it opens the trapulator, presses the sixth
+button, waits 40 turns and closes it, at the usual 70 points and 15
+seconds, and nothing reads the map. *Live*, on the kit's NTSC model: 18 of
+145 plans in six one-player games of 20,000 frames, each followed by the
+map. The attract demo does not use the computer player: both
 demo spies replay recorded moves (`$C000`-`$CFF4`).
 
 ### The attract demo
@@ -431,6 +443,55 @@ comment against the code by an agent that wrote none of them
   for 60 of 160 steps where it is 61. Both were rewritten, with the same
   error in the `$0925` record and a wrong note size in `play_music`
   `$954E` (three bytes, not two) found alongside.
+
+## The Play tab's port
+
+`play.html` is the game written again in JavaScript on the game's own
+memory (`port/src`), with none of the game's code on the page. It is an
+NTSC game on an NTSC machine: the kit's C64 has an `ntsc` option for it
+(`kit/c64/machine.js`).
+
+- **In step with the game.** `port/test/lockstep.js` runs it beside the
+  game's code on the kit's C64 from the first instruction (`$6600`). At
+  every checkpoint, the top of each pass and both ends of every busy wait,
+  all of RAM is the same but the stack page, the processor port and 22
+  scratch bytes, with colour RAM and the registers written to the video
+  chip and the SID. The sessions: the options and the whole demonstration
+  to its airport and round again; games for one and for two on all eight
+  levels, at every IQ; F5, RUN/STOP and S; a game left alone until it goes
+  back to the options; and forced ones, with traps and remedies in hand,
+  trapped rooms, ladders and holes, the guard, escapes by either spy, from
+  a room of his own and from a shared one, the last minutes, scores and
+  penalties at their ends, the trap limit, time bombs and long fights.
+- **The scratch bytes** hold a pointer or a register while a routine runs.
+  `port/test/scratch.js` watches the game and finds none of them read
+  before it is written again, but by the sum of zero page behind the
+  random seed (`$8DE4`), whose bytes the test gives the port.
+- **Rare branches** are held one routine at a time on 1,500 random states
+  each (`port/test/routines.js`), 21 routines.
+- **What neither reaches:** 111 of the listing's 8,245 instructions. Most
+  are code nothing runs on this disk: the recording switch's (`$67B0`),
+  two routines nothing calls (`$98AF`, `$A73A`), the RESTORE and reset
+  vectors, the hang on a PAL machine (`$8E60`), and action types 3 and 5,
+  which no trap gives. The two uncalled routines and the reset are not
+  ported.
+- **The start.** The listing's memory is a moment of play. The tests and
+  the page turn the shapes the game had mirrored back the way the disk has
+  them, and clear what the start-up builds.
+- **The pace.** Each routine costs its cycles on the game
+  (`port/scripts/time-routines.js`). Over the demonstration's first 1,064
+  frames the page makes 623 passes and the C64 626.
+  Over a whole demonstration and a game for two of 16,000 frames the two
+  are never more than 2 in 100 apart after the first minute.
+- **The picture.** Of 306 of the demonstration's frames, 145 have a page
+  frame within eight of them the same in every pixel, and 303 one within
+  200 of the 94,848: a clock's digit, or a spy's step, a frame apart.
+- **A width read from the processor port.** The computer's spy can plan a
+  trip to an item somebody is carrying (seen in a forced session, with the
+  item handed over by poke). Its place, `$80` plus the spy, is then taken
+  for a piece of furniture, whose type can come out as 0; that type's
+  record is at `$0000`, so the furniture's width is the byte at `$0001`,
+  the processor port, `$35`.
 
 ## Open questions
 

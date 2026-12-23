@@ -68,6 +68,13 @@
 //   while it ran are added when it returns, from the registers as it left them.
 //   Checked against the emulator by kit/c64/test_machine_dma.js (kit/c64/fixtures/vic-dma.json).
 //   Without dma the processor has every cycle, and a pass runs faster here than on the machine.
+// - With ntsc: true, an NTSC machine: a raster of 263 lines of 65 cycles (the 6567R8), for a game
+//   that counts on it, such as one that hangs on PAL. The machine's own LINE, LINES and FRAME say
+//   which it is (the module's are PAL's); the sprites' fetches (dma) come at the end of the longer
+//   line, two cycles later in it, as the site's renderFrame draws them (held to VICE there), and
+//   the time-of-day clocks count 60 mains pulses a second of a 1,022,727 Hz clock. The lockstep
+//   takes the frame from the machine it is given. Not with collide, whose beam is PAL's. Checked
+//   by kit/c64/test_machine_ntsc.js.
 // - With collide: true, the sprite collisions: $D01E and $D01F as the video chip sets them while
 //   the beam draws (site/lib/collide.js, checked against VICE by kit/c64/test_machine_collide.js),
 //   each read clearing its register. The beam is worked out to the processor's cycle at each read
@@ -193,6 +200,7 @@ const KEY = {
   '1': 0x38, LEFT: 0x39, CTRL: 0x3A, '2': 0x3B, SPACE: 0x3C, CBM: 0x3D, Q: 0x3E, STOP: 0x3F,
 };
 const LINE = 63, LINES = 312, FRAME = LINE * LINES;
+const NTSC_LINE = 65, NTSC_LINES = 263;       // the 6567R8 (site/lib/c64.js, renderFrame)
 // the time-of-day clocks' mains input: 50 pulses a second, on a PAL machine's 985,248 cycles
 const TOD_PULSE = 985248 / 50;
 const bcdUp = v => ((v & 0x0F) === 9 ? (v & 0xF0) + 0x10 : v + 1);
@@ -213,6 +221,10 @@ class Machine {
   constructor(opts = {}) {
     if (!opts.ram) throw new Error('Machine: no ram (loadListing gives it from a listing.json)');
     this.ram = opts.ram;
+    this.ntsc = !!opts.ntsc;
+    // the frame this machine runs: raster lines, cycles to a line, and the two multiplied
+    this.LINE = this.ntsc ? NTSC_LINE : LINE; this.LINES = this.ntsc ? NTSC_LINES : LINES; this.FRAME = this.LINE * this.LINES;
+    this.todPulse = this.ntsc ? 1022727 / 60 : TOD_PULSE;
     this.passAt = opts.passAt === undefined ? null : opts.passAt;
     this.vic = new Uint8Array(0x40);
     this.sidw = new Uint8Array(0x20);
@@ -237,6 +249,7 @@ class Machine {
     this.charRom = opts.rom && opts.rom.char ? opts.rom.char : null;
     this.collideRomReads = 0;
     this.collide = opts.collide ? globalThis.C64Collide.create(this.vic, a => this.vmem(a), i => this.colour[i]) : null;
+    if (this.collide && this.ntsc) throw new Error('Machine: collide models the PAL chip only: leave it out with ntsc');
     if (opts.vic) {
       const r = opts.vic.regs;
       this.vic.set(r);
@@ -294,7 +307,7 @@ class Machine {
   setSid(regs) {
     for (let r = 0; r < 0x19 && r < regs.length; r++) { this.sidw[r] = regs[r]; this.sidOsc.write(r, regs[r], this.now); }
   }
-  get line() { return Math.floor(this.cpu.cycles / LINE) % LINES; }
+  get line() { return Math.floor(this.cpu.cycles / this.LINE) % this.LINES; }
   get now() { return this.cpu.cycles; }      // the chips' clock
   // The byte the video chip reads at a (14 bits) in the bank CIA 2's port A picks.
   vmem(a) {
@@ -391,8 +404,8 @@ class Machine {
       if (c.tod) {
         const d = c.tod;
         d.acc += dt;
-        const pulses = Math.floor(d.acc / TOD_PULSE);
-        d.acc -= pulses * TOD_PULSE;
+        const pulses = Math.floor(d.acc / this.todPulse);
+        d.acc -= pulses * this.todPulse;
         if (d.run && pulses) {
           d.div += pulses;
           const per = c.cr[0] & 0x80 ? 5 : 6;
@@ -464,10 +477,10 @@ class Machine {
   }
   // The video chip's next look at its registers or next hold on the processor, as a cycle.
   dmaNext() {
-    const d = this.dma;
+    const d = this.dma, LINE = this.LINE;
     if (d.at < 0) {                                 // the first look: the display taken as on since line 48 if on now
       const c = this.cpu.cycles, o = c % LINE;
-      d.at = c - o + (o <= 11 ? 11 : o <= 54 ? 54 : LINE + 11);
+      d.at = c - o + (o <= 11 ? 11 : o <= LINE - 9 ? LINE - 9 : LINE + 11);
       d.bad = (this.vic[0x11] & 0x10) !== 0;
     }
     return d.holds.length ? Math.min(d.at, d.holds[0][0]) : d.at;
@@ -475,7 +488,7 @@ class Machine {
   // Moves the processor's clock on past every hold that has begun by now, and looks at the
   // registers wherever the clock has passed a line's cycle 12 or 55, in the order they came.
   dmaCatchUp() {
-    const d = this.dma, cpu = this.cpu;
+    const d = this.dma, cpu = this.cpu, LINE = this.LINE, LINES = this.LINES;
     for (;;) {
       const next = this.dmaNext();
       if (next > cpu.cycles) return;
@@ -489,14 +502,14 @@ class Machine {
         if (ln === 0) d.bad = false;
         if (ln === 48 && (this.vic[0x11] & 0x10)) d.bad = true;
         if (d.bad && ln >= 48 && ln <= 247 && (ln & 7) === (this.vic[0x11] & 7)) d.holds.push([ls + 11, ls + 53]);
-        d.at = ls + 54;
-      } else {                                      // cycle 55: the sprites, 3 cycles before each fetch
+        d.at = ls + LINE - 9;
+      } else {                                      // cycle 55 (57 on NTSC): the sprites, 3 cycles before each fetch
         let hold = null;
         for (let n = 0; n < 8; n++) {
           if (!d.rows[n] && (this.vic[0x15] >> n & 1) && this.vic[1 + 2 * n] === (ln & 255)) d.rows[n] = this.vic[0x17] >> n & 1 ? 42 : 21;
           if (!d.rows[n]) continue;
           d.rows[n]--;
-          const first = ls + 54 + 2 * n, last = first + 4;
+          const first = ls + LINE - 9 + 2 * n, last = first + 4;
           if (hold && first <= hold[1]) hold[1] = last;
           else { if (hold) d.holds.push(hold); hold = [first, last]; }
         }
@@ -507,7 +520,7 @@ class Machine {
   }
   // Run for n cycles, the raster interrupts included. False when onPass stopped the run.
   runCycles(n) {
-    const cpu = this.cpu, end = cpu.cycles + n;
+    const cpu = this.cpu, end = cpu.cycles + n, LINE = this.LINE;
     if (this.nest) this.tick();         // one held as the run begins (a restored machine, I cleared from outside) comes first
     while (cpu.cycles < end) {
       if (this.dma && this.dmaNext() <= cpu.cycles) { this.tick(); continue; }   // an interrupt ran past a hold
@@ -527,6 +540,7 @@ class Machine {
   // not acknowledged) is interrupted again at once, as the processor does straight after the RTI,
   // so the main program runs no instruction in between (the CPU's onRti comes back here).
   tick() {
+    const LINE = this.LINE, LINES = this.LINES;
     if (this.dma) this.dmaCatchUp();
     if (this.collide) this.latch |= this.collide.irq(this.cpu.cycles - 1);
     const ln = Math.floor(this.cpu.cycles / LINE);
@@ -604,7 +618,7 @@ class Machine {
   // A TXS while an interrupt is under way, the stack pointer before it at was: one that lowers the
   // pointer leaves every interrupt under way, and one that raises it above a frame leaves that one
   stackMoved(was) { this.returned(this.cpu.sp < was); }
-  runFrames(n) { return this.runCycles(n * FRAME); }
+  runFrames(n) { return this.runCycles(n * this.FRAME); }
   // Run until f(machine) is true at a main-loop pass: stops with the program counter at passAt,
   // before the pass (its input already set by any onPass). False at the frame limit.
   runUntilPass(f, maxFrames = 100000) {
@@ -613,7 +627,7 @@ class Machine {
     const prev = this.onPass;
     this.onPass = m => { if (prev) prev(m); if (f(m)) { hit = true; return true; } return false; };
     const end = this.frames + maxFrames;
-    while (!hit && this.frames < end) this.runCycles(FRAME);
+    while (!hit && this.frames < end) this.runCycles(this.FRAME);
     this.onPass = prev;
     return hit;
   }
@@ -641,7 +655,8 @@ class Machine {
   // there. rec.keep is the drawing's state, carried from frame to frame.
   screen() {
     if (node && !globalThis.C64) require(path.join(__dirname, '..', '..', 'site', 'lib', 'c64.js'));
-    const self = this, keep = {}, vm = globalThis.C64.videoMemory(this.ram, this.colour, { keep, frames: 2 });
+    const { LINE, LINES, FRAME } = this;
+    const self = this, keep = {}, vm = globalThis.C64.videoMemory(this.ram, this.colour, { keep, frames: 2, lines: LINES, cycles: LINE });
     let cur = null;
     const write = this.ioWrite;
     this.ioWrite = function (a, v) {
@@ -686,14 +701,14 @@ class Machine {
       cmp: this.cmp, latch: this.latch, enable: this.enable, lastLine: this.lastLine, frames: this.frames, passes: this.passes,
       pra: this.pra, ddra: this.ddra, ddrb: this.ddrb, prb: this.prb, skipOnce: this.skipOnce, joy: this.joy, keys: Array.from(this.keys), passAt: this.passAt,
       joy1: this.joy1, cia: this.cia ? JSON.parse(JSON.stringify(this.cia)) : null, pra2: this.pra2, ddra2: this.ddra2, lastCycles: this.lastCycles, nmiDue: !!this.nmiDue,
-      dma: this.dma ? JSON.parse(JSON.stringify(this.dma)) : null, collide: this.collide ? this.collide.save() : null, legacyInterrupts: !this.nest,
+      dma: this.dma ? JSON.parse(JSON.stringify(this.dma)) : null, collide: this.collide ? this.collide.save() : null, legacyInterrupts: !this.nest, ntsc: this.ntsc,
       under: this.under.map(q => Object.assign({}, q)) };
   }
   // opts.dma turns the video chip's fetches on or off for the restored machine (default: as saved).
   static restore(s, opts = {}) {
     const dma = opts.dma !== undefined ? !!opts.dma : !!s.dma;
     const m = new Machine({ ram: fromB64(s.ram), passAt: opts.passAt !== undefined ? opts.passAt : s.passAt,
-      cia: !!s.cia, tod: !!(s.cia && s.cia[0].tod), rom: opts.rom, sid: s.sid, dma, collide: !!s.collide, legacyInterrupts: !!s.legacyInterrupts });
+      cia: !!s.cia, tod: !!(s.cia && s.cia[0].tod), rom: opts.rom, sid: s.sid, dma, collide: !!s.collide, legacyInterrupts: !!s.legacyInterrupts, ntsc: !!s.ntsc });
     if (dma && s.dma) m.dma = JSON.parse(JSON.stringify(s.dma));
     const c = m.cpu;
     Object.assign(c, { a: s.cpu.a, x: s.cpu.x, y: s.cpu.y, sp: s.cpu.sp, pc: s.cpu.pc, cycles: s.cpu.cycles });
