@@ -1,4 +1,4 @@
-## next · 2026-12-23 · Uridium (Commodore 64), Play · chunkypixel with Claude
+## 0.0.413 · 2026-12-23 · Uridium (Commodore 64), Play · chunkypixel with Claude
 
 - **Compare a port's memory at every checkpoint, and not only at the main
   loop.** Uridium's bonus chamber runs for hundreds of frames between two

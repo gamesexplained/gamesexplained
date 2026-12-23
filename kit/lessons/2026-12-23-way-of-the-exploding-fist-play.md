@@ -1,4 +1,4 @@
-## next · 2026-12-23 · Way of the Exploding Fist (Commodore 64), Play · chunkypixel with Claude
+## 0.0.413 · 2026-12-23 · Way of the Exploding Fist (Commodore 64), Play · chunkypixel with Claude
 
 - **Start a game from its listing only after comparing the listing with
   what the loader leaves.** A listing built from a snapshot of play holds
