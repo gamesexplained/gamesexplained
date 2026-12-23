@@ -358,6 +358,44 @@ KERNAL is out and the game owns the vectors: NMI `$2FF2`, RESET `$1990`
 - Never reached: `$3754`, `$379A`, the speech entries for samples 4-7
   (`$3170`-`$3185`), the routine at `$12ED` and `JMP $1AED` at `$115A`.
 
+## The Play tab's port
+
+`play.html` is the game written again in JavaScript, 203 functions on the
+game's own memory (`port/src`), with none of the game's code on the page.
+
+- **In step with the game.** `port/test/lockstep.js` runs it beside the
+  game's code on the kit's C64 from `$1AED`: at every pass of the exchange
+  loop (`$1AA3`) all of RAM but the stack page, colour RAM and the
+  registers written to the video chip and the SID are the same. Fourteen
+  kinds of session: the demonstration, one and two players on sticks and
+  on the keyboard, a winner through the ranks, a loser, the bull felled
+  and not, bouts out of time and level, fighters at every height, names
+  typed, ranks past 10th dan, the computer at every level.
+- **What the sessions reach:** 5,186 of the listing's 5,367 instructions.
+  The rest are code nothing calls (`$12ED`, `$1990`, `$251E`, `$3170`,
+  `$3754`, `$379A`), the trap on CIA 2's timer A (`$2CB3`), and rare cases
+  held one routine at a time on 3,000 random states each
+  (`port/test/routines.js`): a score going round past 999999, every place
+  in the high-score table, a voice that stops.
+- **The start** needs the speech periods back at `$C700`-`$C8FF`, where the
+  disk's `m.prerun` loads them (512 of 512 bytes equal to `$0200`-`$03FF` in
+  the listing): the listing's memory is a moment of play, in which the
+  sprite buffers have overwritten them, and started without them the game
+  copies the buffers over its speech table.
+- **The pace.** Each routine costs its cycles on the game
+  (`port/scripts/time-routines.js`). In the demonstration's first 6,000
+  frames the page made 5,433 passes and the C64 5,442.
+- **The picture.** Of 305 frames of the demonstration on which both held
+  the same poses, 296 were the same in every pixel below the panel, and
+  the other nine differed on two lines at most, where a sprite is moved a
+  few cycles apart.
+- **The shouts.** Over 900 frames the volume was switched 10,124 times on
+  the C64, 599.0 cycles apart on average, and 10,128 times on the page,
+  599.2 apart.
+- **The filter** of songs 2, 3 and 4 follows voice 3's envelope (`$D41C`,
+  source 3 of instruments 24, 18 and 21); no instrument uses the
+  oscillator, source 4.
+
 ## The listing's error rate
 
 - **Sample 1** (31 October 2026): seed 20261031, drawn from the 884
