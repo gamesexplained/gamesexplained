@@ -8,15 +8,22 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, '../play.html');
 const script = (name, text) => '<script>\n/* port/' + name + ' */\n' + text.replace(/<\/script/gi, '<\\/script') + '</script>';
-let html = fs.readFileSync(path.join(ROOT, 'play.template.html'), 'utf8');
-const parts = [];
-const FIRST = ['core.js', 'vars.js'];
-const src = FIRST.concat(fs.readdirSync(path.join(ROOT, 'src')).filter(f => f.endsWith('.js') && !FIRST.includes(f)).sort());
-for (const f of src) parts.push(script('src/' + f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')));
-parts.push(script('page/runtime.js', fs.readFileSync(path.join(ROOT, 'page', 'runtime.js'), 'utf8')));
-parts.push('<script>\nwindow.DELTA_COST = ' + fs.readFileSync(path.join(ROOT, 'cost.json'), 'utf8').trim() + ';\n</script>');
-parts.push('<script type="application/json" id="delta-data">' + JSON.stringify(require('./pack-data.js').pack().state) + '</script>');
-html = html.replace('<!-- port -->', () => parts.join('\n'));   // a function, so that $' in the code stays as it is
-html = html.replace('<!-- differences -->', () => fs.readFileSync(path.join(ROOT, 'page', 'differences.html'), 'utf8').trim());
-fs.writeFileSync(OUT, html);
-console.log('wrote play.html, ' + Math.round(html.length / 1024) + ' KB');
+function make() {
+  let html = fs.readFileSync(path.join(ROOT, 'play.template.html'), 'utf8');
+  const parts = [];
+  const FIRST = ['core.js', 'vars.js'];
+  const src = FIRST.concat(fs.readdirSync(path.join(ROOT, 'src')).filter(f => f.endsWith('.js') && !FIRST.includes(f)).sort());
+  for (const f of src) parts.push(script('src/' + f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')));
+  parts.push(script('page/runtime.js', fs.readFileSync(path.join(ROOT, 'page', 'runtime.js'), 'utf8')));
+  parts.push('<script>\nwindow.DELTA_COST = ' + fs.readFileSync(path.join(ROOT, 'cost.json'), 'utf8').trim() + ';\n</script>');
+  parts.push('<script type="application/json" id="delta-data">' + JSON.stringify(require('./pack-data.js').pack().state) + '</script>');
+  html = html.replace('<!-- port -->', () => parts.join('\n'));   // a function, so that $' in the code stays as it is
+  html = html.replace('<!-- differences -->', () => fs.readFileSync(path.join(ROOT, 'page', 'differences.html'), 'utf8').trim());
+  return html;
+}
+if (require.main === module) {
+  const html = make();
+  fs.writeFileSync(OUT, html);
+  console.log('wrote play.html, ' + Math.round(html.length / 1024) + ' KB');
+}
+module.exports = { make };

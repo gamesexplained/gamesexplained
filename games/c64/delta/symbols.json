@@ -20925,7 +20925,7 @@
   {
    "address": 3984,
    "type": "line",
-   "text": "The bomb's stored row step; the demo also reads it as the first 'joystick port' (see demo_joystick_patch)."
+   "text": "Whether the bomb being fired homes in (1) or not (0); the demo also reads it as the base of its 'joystick ports' (see demo_joystick_patch)."
   },
   {
    "address": 3985,
@@ -20945,7 +20945,7 @@
   {
    "address": 4004,
    "type": "line",
-   "text": "Per-bomb stored row step and 'alive' flag for the homing (bombs 1-2 at $0FA5-$0FA6)."
+   "text": "Per-bomb flag, 1 when the bomb homes in on the ship (bombs 1-2 at $0FA5-$0FA6)."
   },
   {
    "address": 4007,
@@ -24125,17 +24125,17 @@
   {
    "address": 6464,
    "type": "line",
-   "text": "Band: Y positions of sprites 1-4 from $1138 plus $12C5, next band $18CB at line $86."
+   "text": "Band: X positions of sprites 0-3 ($D000-$D006) from $1138 plus $12C5, which centres line 2 of the banner; next band $18CB at line $86."
   },
   {
    "address": 6496,
    "type": "line",
-   "text": "Band: Y positions of sprites 5-8 from $113C plus $12C6, next band $18EB at line $93."
+   "text": "Band: X positions of sprites 4-7 ($D008-$D00E) from $113C plus $12C6, which centres line 3 of the banner; next band $18EB at line $93."
   },
   {
    "address": 6528,
    "type": "line",
-   "text": "Band: Y positions of sprites 5-8 from $113C plus $12C7, next band and line from $12C3/$12C2, and runs $9480 unless $1148 is set."
+   "text": "Band: X positions of sprites 4-7 ($D008-$D00E) from $113C plus $12C7, which centres line 4 of the banner; next band and line from $12C3/$12C2, and runs $9480 unless $1148 is set."
   },
   {
    "address": 6571,
@@ -24775,7 +24775,7 @@
   {
    "address": 13495,
    "type": "line",
-   "text": "An opcode byte in ship_fire, written from $12D5 by ship_speed_set; as the game leaves $12D5 alone it stays as loaded."
+   "text": "The immediate of an LDA in ship_fire, stored in the fire latch $1108; written from $12D5, inverted, by ship_speed_set. $12D5 is 1 and the game leaves it alone, so this stays 0, the latch is never set and the ship goes on firing while fire is held."
   },
   {
    "address": 13570,
@@ -25895,7 +25895,7 @@
   {
    "address": 37384,
    "type": "line",
-   "text": "Each frame one enemy slot (cycling 1-7 through $12DA) may fire: it must be alive, past its entry ($12B9 clear), allowed to fire (bit 6 of its speed byte $12E9), not exploding, and to the right of the ship's area (X under $48 with the high bit, or above $18); its own counter $12E1 + slot must reach the stage's rate $12DB. Then works out its cell, toggles $0F7A and, by $0F4D: bit 7 or the 'no aimed fire' state fires bullets ($945E), bit 6 a bomb ($938B), otherwise an aimed row shot: the step from the enemy towards the ship ($8D, $8E) is reduced by repeated halving to a direction ($12DD, $12F4) and a free shot slot is used (six, or two bombs), as long as the total in flight ($0F73: 5 per shot, 10 per bomb, 1 per bullet) stays under the budget $0F74. Queues the firing sound ($9EE0)."
+   "text": "Each frame one enemy slot (cycling 1-7 through $12DA) may fire: it must be alive, past its entry ($12B9 clear), allowed to fire (bit 6 of its speed byte $12E9), not exploding, and to the right of the ship's area (X under $48 with the high bit, or above $18); its own counter $12E1 + slot must reach the stage's rate $12DB. Then works out its cell, toggles $0F7A and picks the fire from $0F4D: bit 7, or the random bit $0F79, a shot along the row; bit 6 a bomb that homes in ($938B); otherwise a bomb sent towards the ship, both distances ($8D, $8E) halved together until the larger is small. Six shots and two bombs at most, as long as the total in flight ($0F73: 5 per shot, 10 per bomb, 1 per bullet) stays under the budget $0F74. Two slips: when the ship is further off in rows than in columns, the LDA $12DD after the last halving puts the columns' distance in both, so the bomb never sets off steeper than 45 degrees; and the test for an enemy that fires bullets ($1201,Y) comes after sprite_to_screen_ptr has left the X high bit in Y, so it looks at slot 1, or slot 2 for an enemy at the right. Queues the firing sound ($9EE0)."
   },
   {
    "address": 37458,
@@ -25920,7 +25920,7 @@
   {
    "address": 37771,
    "type": "line",
-   "text": "Fires a bomb (2x2 characters, two at most, $0F71): same budget test (10 each); sets its column from the enemy, its column step from $0F93/$0F9C by the direction, its row step from the stored $0F90, and its screen pointer ($F4/$F6)."
+   "text": "Fires a bomb (2x2 characters, two at most, $0F71): same budget test (10 each). Sets its column from the enemy, its column step from $0F7E/$0F87 by $12DD and its row step from $0F93/$0F9C by $12F4, away from or towards the ship; A = 1 here makes it home in ($0F90, kept in $0FA4 + n for bombs_home_step), A = 0 at $938D lets it fly straight."
   },
   {
    "address": 37865,

@@ -47,7 +47,7 @@ function player(kind, seed) {
     }
     if (M[V.PAUSED]) {
       if (r(12)) { v.joy = v.joy1 = 0x1F; v.keys.clear(); return; }
-      if (r(30) === 0) return press('T');
+      if (r(5) === 0) return press('T');
       if (kind === 'keys') return press('RETURN');
       v.joy = 0x0F; tap = 3;
       return;

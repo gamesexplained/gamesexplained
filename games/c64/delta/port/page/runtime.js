@@ -118,9 +118,9 @@ function create(o) {
   // chip's holds on the way are added. Returns the own cycles left.
   function spend(own, limit) {
     for (;;) {
+      if (own <= 0 || t >= limit) return own;
       const e = dmaNext();
       if (e <= t) { dmaEvent(); continue; }
-      if (own <= 0 || t >= limit) return own;
       // an instruction under way, seven cycles at most, ends before the processor stands still
       const s = Math.min(own, own <= 7 ? own : e - t, limit - t);
       t += s; own -= s;

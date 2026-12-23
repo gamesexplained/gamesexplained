@@ -20,6 +20,12 @@ function shipOn(x, poke, M) {
   if (!M[V.ALIVE + x] || M[V.Y + x] < 0x36 || y > 0xDE) return;
   poke(V.X, M[V.X + x]); poke(V.XHI, M[V.XHI + x]); poke(V.Y, y); poke(V.MOVE_UP, 0); poke(V.MOVE_DOWN, 0);
 }
+// a place in the stage's list just before a group that sends its enemies one after another
+function singleGroup(M, r) {
+  const list = M[0x808A] << 8, at = [];
+  for (let i = 2; i < 250; i++) if (M[0xAB04 + 8 * M[list + i]] & 0x38) at.push(i - 2);
+  return at[r(at.length)];
+}
 const FORCED = {
   // every weapon owned, lives that never run out, and a stage cleared every few hundred frames: all
   // 32 stages, the ending, and the second and third time round
@@ -74,6 +80,16 @@ const FORCED = {
     if (n % 7 === 0 && M[V.CAN_AIM + 1]) for (let x = 1; x < 8; x++) poke(V.MAY_FIRE + x, 0x40);
     if (n % 3 === 0 && M[V.WAVE_NOW] !== 0x6E) for (let x = 1; x < 8; x++) if (M[V.ALIVE + x] && !M[V.EXPLODING + x]) { if (M[V.HITS_LEFT + x] !== 0xFF) poke(V.HITS_LEFT + x, 1); poke(V.SHOT + x, 1); }
   },
+  // stage 32 cleared, the stages gone round again, a group that costs a credit, and the game given up
+  // from the pause
+  ending(n, poke, M, r) {
+    if (!alive(M)) return;
+    poke(V.LIVES, 5);
+    if (n < 700) { poke(V.STAGE, M[V.STAGE] === 0 ? 0x15 : 31); poke(V.CLEARED, 1); return; }
+    if (n % 40 === 0) { poke(V.ESCAPED, 0); poke(V.EARNS, 0); poke(V.COSTS, 1); if (!M[V.PAYING]) poke(V.CREDITS, 3); poke(V.WHOLE_WAVE, 0); poke(V.GONE, 7); poke(V.WAVE_WAIT, 0); }
+    if (n % 400 === 399) poke(V.PAUSED, 1);
+    if (n > 1500 && n % 700 < 5) { for (let i = 1; i < 6; i++) poke(V.SCORE + i, 0); poke(V.LIVES, 1); poke(V.SHIP_HIT, 1); }   // the last life, and no score for the table
+  },
   // enemies that aim, wherever they are met
   aimed(n, poke, M, r) {
     if (!alive(M)) return;
@@ -107,11 +123,7 @@ const FORCED = {
   odd(n, poke, M, r) {
     if (!alive(M)) return;
     poke(V.LIVES, 5);
-    if (n % 250 === 0) {                                       // half the time a group that sends its enemies one after another
-      const list = M[0x808A] << 8, singles = [];
-      for (let i = 2; i < 250; i++) if (M[0xAB04 + 8 * M[list + i]] & 0x38) singles.push(i - 2);
-      poke(V.WAVE, r(2) && singles.length ? singles[r(singles.length)] : r(100));
-    }
+    if (n % 150 === 0) poke(V.WAVE, r(2) ? singleGroup(M, r) : r(100));
     if (n % 120 === 0) poke(V.SPAWNER, 0);
     if (n % 9 === 0) { const x = 1 + r(7); if (M[V.ALIVE + x] && !M[V.EXPLODING + x] && M[V.HITS_LEFT + x] !== 0xFF) { poke(V.HITS_LEFT + x, 1); poke(V.SHOT + x, 1); poke(V.CHANGES + x, r(2)); } }
     if (n % 33 === 0) poke(V.POINTS + 1 + r(7), [100, 60, 5, 25][r(4)]);
@@ -125,6 +137,7 @@ const FORCED = {
     if (!alive(M)) return;
     poke(V.LIVES, 5);
     if (n % 200 === 0 && M[V.GONE]) { poke(V.SPAWNER, 2); poke(V.TO_COME, 0); poke(V.SPAWNED, r(4)); }
+    if (n % 300 === 0) poke(V.WAVE, singleGroup(M, r));
     if (n % 60 === 0) poke(0x90AE, 1 + r(8));
     if (n % 70 === 0) poke(V.SHIELD_LEFT, 1 + r(3));
     if (n % 31 === 0) { poke(0x0F70, r(7)); if (r(2)) poke(0x0F79, 1); }
@@ -152,7 +165,7 @@ const FORCED = {
   // scores that pass each extra life
   rich(n, poke, M, r) { if (alive(M)) { if (n % 1000 === 0) { poke(0x43F0, 9); poke(V.SCORE + 2, 9); } if (n % 90 === 0) poke(V.PENDING + 2 + r(5), r(100)); if (n % 500 === 0) poke(V.LIVES, 9); } },
 };
-const KIND = { armed: 'one', stages: 'one', shop: 'one', sharp: 'music', boss: 'one', late: 'keys', names: 'one', pairs: 'two', rows: 'one', rich: 'one', last: 'one', aimed: 'one', bullets: 'one', icons: 'music', odd: 'one', singles: 'music', bought: 'keys', turns: 'two' };
+const KIND = { armed: 'one', stages: 'one', shop: 'one', sharp: 'music', boss: 'one', late: 'keys', names: 'one', pairs: 'two', rows: 'one', rich: 'one', last: 'one', ending: 'one', aimed: 'one', bullets: 'one', icons: 'music', odd: 'one', singles: 'music', bought: 'keys', turns: 'two' };
 const KINDS = ['idle', 'poke', 'one', 'two', 'keys', 'music', ...Object.keys(FORCED)];
 
 function run(o) {
@@ -192,4 +205,4 @@ if (require.main === module) {
   console.log(ok + '/' + n + ' sessions in step');
   process.exitCode = ok === n ? 0 : 1;
 }
-module.exports = { run, KINDS };
+module.exports = { run, KINDS, FORCED, KIND };

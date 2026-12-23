@@ -260,7 +260,7 @@ P.enemy_fire_aim = x => {
   if (dy >= dx) {
     for (dy >>= 1; dy >= M[0x92EF]; dy >>= 1) dx >>= 1;
     const c = dx & 1; dx >>= 1;
-    dy = dx;                                                   // LDA $12DD: the way down is lost, and the bomb sets off at 45 degrees
+    dy = dx;                                                   // LDA $12DD: the way down is lost, and the bomb goes no steeper than 45 degrees
     if (!dx && !c) dx = 0xFF;
   } else {
     for (dx >>= 1; dx >= M[0x9310]; dx >>= 1) dy >>= 1;
