@@ -369,6 +369,18 @@ but for the last two:
   the take-off stepped one frame at a time to the start of level 2,
   recording the map position, speed, height, attitude and `$89`/`$8A`
   each frame (`t_takeoff.py`, 15 October 2026).
+- The hall of fame, in the emulator (vice-mcp v4.0.0, 23 December 2026):
+  games ended by poking the score and the last life, the initials entered
+  with fire. 12,390 then 12,310; 169,990 then 160,000; and 11,000 on the
+  loaded table. The first and last again with `$C0` at `$181B`, which put
+  12,310 second and 11,000 second.
+- The hall of fame by play alone, on the kit's C64 (`kit/c64/machine.js`),
+  from the game's first instruction with nothing poked and only the
+  joystick moved, by a player that looks a second or two ahead: a game of
+  6,370, then one of 6,340, which went in above it (14,620 frames,
+  4.9 minutes). The same stick movements with `$C0` at `$181B` put 6,340
+  below. In another pair 5,930 passed 5,995 in eighth place, which left
+  the table.
 - Wave starts and star counts: the play snapshot stepped until three
   waves had launched, reading each fighter's sprite X on its first frame;
   `$8D` read in play, on the giant message page and in the demo
@@ -433,6 +445,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### discoveries.html
 
 - What the code does that a player would not see: each one read in the listing and then watched in the emulator.
+- The hall of fame: `test_hall_of_fame.js` holds the page's port of `enter_hiscore` to the game's own on 120,004 scores entered, half of them with `CPY` at `$181B`, and holds the rules the page states about which scores go wrong. The page draws the table with the game's characters and strings, for a game that ends before the first wave of a Dreadnought.
 - Recorded frame by frame in the emulator on Zinc, from a landing to the start of level 2: the Manta's map position fell 7 a frame and the vaporising column `$89` one a frame, from frame 127.
 - In the emulator, from the play snapshot, the first three waves of Zinc each put all five fighters at X 418 or 420, on one frame.
 - In the emulator, on Zinc with the chance of a mine raised (the firing chance `$69` held at `$FC`, so that mines came often), the wait after the first wave's fighters had gone lasted from frame 116 to frame 755: at each of the ten checks in between, `$6C` still counted one to five mines.

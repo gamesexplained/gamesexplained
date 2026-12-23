@@ -60,6 +60,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .ur-stars #ur-sview{flex:1 1 320px;max-width:640px}
 .ur-bglyphs{margin:10px 0 0}
 .ur-mini{background:#000;border-radius:3px;width:48px;height:42px}
+.ur-hof-b{font-weight:700;color:var(--coral)}
+.ur-hof-d{color:var(--ink-mute)}
+#ur-hof-t td{font-family:var(--fm);font-size:13px}
+#ur-hof-t td:not(:last-child){white-space:nowrap}
+#ur-hof-t td:last-child{min-width:15em}
+#ur-hof{margin-top:12px}
+#ur-hof-in{font-size:16px;width:7.5em;padding:4px 6px}
 .ur-h3{font-size:19px;margin:22px 0 8px}
 </style>
 <!-- tabs -->
@@ -115,5 +122,174 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
   <p>All the Dreadnoughts and the title message are built from one store of 148 pieces (<code>$E100</code>). None of the levels' lists and none of the letters of the giant message names pieces 18 or 27, so they are never laid. The letters the default message does not spell are not wasted in the same way: a new high score writes its initials into the message.</p>
   <p class="cap">Every map built by the page's port of the game's builder, which matches the game byte for byte, with every piece placement recorded. The piece sheet is on the How it works tab, <a href="how-it-works.html#dreadnought">The Dreadnought</a>.</p>
 </section>
+<section id="hall-of-fame">
+  <p class="fig">07 · The hall of fame</p>
+  <h2 class="t">Bug: the hall of fame can put a lower score above a higher one</h2>
+  <p>Finish a game on 12,390 and the next one on 12,310. The hall of fame puts 12,310 first and 12,390 second, and the best score in the status line drops by 80 points. If the higher score was eighth, it drops off the table and the lower one takes its place.</p>
+  <p>The game keeps a score as eight digits, two to a byte, so 12,390 is stored as <code data-nolink>00 01 23 90</code>. When a game ends, <code>enter_hiscore</code> takes the new score up the table from the bottom and compares it with each entry, one pair of digits at a time from the left. The first pair that differs decides which score is higher. After a pair that is the same, the game has to check whether that was the last one.</p>
+  <p>That check is wrong. An entry is 22 bytes long, <code data-nolink>$16</code> in hexadecimal, and the score is at its end, so the check should ask whether the <em>position</em> has reached <code data-nolink>$16</code>. It asks whether the <em>pair of digits</em> has. If two scores share a pair that reads 16 or more, the game stops there, takes them as equal, and puts the new score on top without looking at the digits that follow.</p>
+  <div class="plate">
+    <div class="ur-ctl"><button type="button" data-hof="12390,12310">12,390 then 12,310</button>
+      <button type="button" data-hof="169990,160000">169,990 then 160,000</button>
+      <button type="button" data-hof="11000">11,000, an equal score</button></div>
+    <div class="ur-ctl"><label>Your score <input id="ur-hof-in" type="number" min="0" max="9999995" step="5" value="12350" inputmode="numeric"></label>
+      <button type="button" id="ur-hof-go">Game over</button>
+      <button type="button" id="ur-hof-fix" aria-pressed="false">Correct the bug</button>
+      <button type="button" id="ur-hof-reset">Reset the table</button></div>
+    <canvas id="ur-hof" class="ur-cv ur-wide" width="320" height="160" role="img" aria-label="The hall of fame, drawn in the game's own characters"></canvas>
+    <p class="ur-out" id="ur-hof-out" aria-live="polite"></p>
+    <table class="ur-tbl" id="ur-hof-t"><thead><tr><th>Entry</th><th>Its digits</th><th>New score</th><th>What the game decides</th></tr></thead><tbody></tbody></table>
+    <p class="cap">The new score, with the initials YOU, climbs the table until an entry stops it. The rows under the picture list the comparisons in the order the game makes them. A pair in bold is the last one the game looked at.</p>
+  </div>
+  <p>How far apart the two scores can be depends on which pair they share:</p>
+  <table class="ur-tbl"><thead><tr><th>Scores</th><th>What they must share</th><th>Example</th><th>Most points lost</th></tr></thead><tbody>
+    <tr><td>Below 160,000</td><td>Every digit but the last two, with the thousands and hundreds reading 16 or more</td><td>12,310 goes above 12,390</td><td>95</td></tr>
+    <tr><td>160,000 to 999,999</td><td>The first two digits</td><td>160,000 goes above 169,990</td><td>9,995</td></tr>
+  </tbody></table>
+  <p>The opposite mistake never happens: a new score that beats an entry always goes above it. The bug only shows when a player just misses a score that is already in the table, which is easy to overlook in a table that mostly looks right.</p>
+  <h3 class="ur-h3">An equal score can go below</h3>
+  <p>The same mistake works the other way for a few equal scores. The game means a new score to go above an equal one, and for most scores it does. But 11,000 and 10,000, both in the table from the start, are made only of pairs below 16, so the check never stops the comparison. It runs past the end of the score and compares the next entry's row on the screen with <code>wave_index</code>, which counts the waves of fighters on the current Dreadnought. The row is 13 for 11,000 and 15 for 10,000. The early Dreadnoughts have only eight to ten waves, so the count is lower than the row and the new score goes below.</p>
+  <p>One instruction corrects both: <code data-nolink>CPY</code>, which tests the position, in place of <code data-nolink>CMP</code>, which tests the digits. On a C64 with the game in memory that is <code data-nolink>POKE 6171,192</code>.</p>
+</section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" aria-label="GitHub" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://discord.gg/3V9GWyRDWV" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;border:1px solid #e0ded8;border-radius:7px;background:#ffffff;color:#80838a;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* ur-hof-port */
+// enter_hiscore ($17F8) on the game's memory M, for a score at $20-$23 and the letters given as
+// screen codes: it finds the place, moves the entries below it down and writes the new one. fixed
+// tests the position (CPY #$16) where the game tests the digits (CMP #$16). Returns the place
+// (9: not in the table) and, for each entry met, the pairs of digits compared and the outcome.
+function urEnterHiscore(M, letters, fixed) {
+  let e = 0x368A, to = 0xA400, place = 9;
+  const looks = [];
+  while (place > 1) {
+    const pairs = [];
+    let beaten;
+    for (let y = 0x12; ; y++) {
+      const theirs = M[e + y], mine = M[0x0E + y];
+      pairs.push([theirs, mine]);
+      if (theirs !== mine) { beaten = theirs < mine; break; }
+      if ((fixed ? y + 1 : theirs) >= 0x16) { beaten = true; break; }
+    }
+    looks.push({ entry: place - 1, pairs, beaten });
+    if (!beaten) break;
+    for (let y = 5; y < 22; y++) M[to + y] = M[e + y];
+    place--; to = e; e -= 22;
+  }
+  if (place === 9) return { place, looks };
+  for (let i = 0; i < 3; i++) M[to + 14 + i] = letters[i];
+  let lead = 0x30, at = to + 5;
+  for (let i = 0; i < 4; i++) {
+    const b = M[0x20 + i];
+    M[to + 18 + i] = b;
+    for (const d of [b >> 4, b & 15]) { if (d) lead = 0; M[at++] = d || lead; }
+  }
+  if (place === 1) for (let i = 0; i < 13; i++) M[0x352A + i] = M[0x35F5 + i];
+  return { place, looks };
+}
+// end of ur-hof-port
+(() => {
+  const $ = id => document.getElementById(id), W = 320, H = 160, FIRST = 5;   // the picture's top is screen row 5
+  // the colour of each screen row from the first entry's down: two rows to an entry
+  const ROWS = [1, 7, 7, 8, 8, 2, 2, 4, 4, 14, 14, 3, 3, 5, 5, 13];
+  const YOU = [0x52, 0x48, 0x4E];
+  const el = $('ur-hof'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let M, start, fixed = false, run = 0;
+  const fmt = n => n.toLocaleString('en-GB');
+  const hex = b => b.toString(16).toUpperCase().padStart(2, '0');
+  const setScore = n => { const s = String(n).padStart(8, '0'); for (let i = 0; i < 4; i++) M[0x20 + i] = parseInt(s.substr(2 * i, 2), 16); };
+  const scoreAt = a => +[0, 1, 2, 3].map(i => hex(M[a + i])).join('');
+
+  function draw(mem, mark) {
+    const ctx = C64.canvas(el, W, H);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    // a string record, as print_string lays it out: each character two rows tall, capitals two wide
+    const put = (at, row, colour) => {
+      let col = mem[at + 1];
+      const cell = (c, x, r) => C64.drawGlyph(ctx, mem.subarray(0x7000, 0x7800), c, 8 * x, 8 * (r - FIRST), 1, C64.PAL[colour(r)], null);
+      for (let y = at + 2; !(mem[y] & 0x80); y++) {
+        const c = mem[y], wide = c >= 0x3A && c < 0x5A;
+        for (let k = 0; k <= (wide ? 1 : 0); k++) { cell(c + 0x20 * k, col, row); cell(c + 0x20 * k | 0x80, col++, row + 1); }
+      }
+    };
+    put(0x3510, 5, () => 15); put(0x3526, 7, () => 1);
+    for (let i = 0; i < 8; i++) {
+      const at = 0x35F0 + 22 * i;
+      if (i === mark) { ctx.fillStyle = '#3a3a3a'; ctx.fillRect(80, 8 * (2 * i + 4), 160, 16); }
+      put(at, 9 + 2 * i, r => ROWS[r - 9]);
+    }
+  }
+  function row(l, theirs) {
+    const tr = document.createElement('tr'), n = l.pairs.length, past = n > 4;
+    const td = html => { const c = document.createElement('td'); c.innerHTML = html; tr.append(c); };
+    const pairs = (bytes, k) => [0, 1, 2, 3].map(i => {
+      const t = hex(bytes[i]);
+      return i === n - 1 && !past ? `<b class="ur-hof-b">${t}</b>` : i >= n ? `<span class="ur-hof-d">${t}</span>` : t;
+    }).join(' ');
+    const last = l.pairs[Math.min(n, 4) - 1], same = last[0] === last[1];
+    td(l.entry + '. ' + fmt(+theirs.map(hex).join('')));
+    td(pairs(theirs)); td(pairs([0, 1, 2, 3].map(i => M[0x20 + i])));
+    td(past ? 'All four pairs are the same, but the check does not stop. The game compares the bytes that follow, and the new score ' + (l.beaten ? 'goes above' : 'stays below')
+      : !same ? hex(last[1]) + ' is ' + (l.beaten ? 'higher than ' : 'lower than ') + hex(last[0]) + ': ' + (l.beaten ? 'goes above' : 'stays below')
+        : n === 4 ? 'All four pairs are the same: goes above'
+          : hex(last[0]) + ' is the same in both, and 16 or more: goes above' + (+theirs.map(hex).join('') > scoreAt(0x20) ? ', <b class="ur-hof-b">though it is lower</b>' : ''));
+    return tr;
+  }
+  // one game's end: the new score climbs the table, an entry at a time
+  async function gameOver(n, mine, quick) {
+    setScore(n);
+    const old = M.slice(), hi = scoreAt(0x35F0 + 18), res = urEnterHiscore(M, YOU, fixed), body = $('ur-hof-t').tBodies[0];
+    const rows = res.looks.map(l => row(l, [0, 1, 2, 3].map(i => old[0x35F0 + 22 * (l.entry - 1) + 18 + i])));
+    body.replaceChildren();
+    $('ur-hof-out').textContent = fmt(n) + ' is climbing the table.';
+    if (!quick && !still) for (let k = 0; k < res.looks.length; k++) {
+      body.append(rows[k]);
+      // the table as it stands while the game looks at this entry: the new score just under it
+      const now = old.slice(), at = res.looks[k].entry;
+      if (at < 8) {
+        for (let i = 7; i > at; i--) for (let y = 5; y < 22; y++) now[0x35F0 + 22 * i + y] = old[0x35F0 + 22 * (i - 1) + y];
+        const from = 0x35F0 + 22 * (res.place - 1), into = 0x35F0 + 22 * at;
+        for (let y = 5; y < 22; y++) now[into + y] = M[from + y];
+      }
+      draw(now, at < 8 ? at : -1);
+      await new Promise(r => setTimeout(r, 330));
+      if (mine !== run) return false;
+    }
+    body.replaceChildren(...rows);
+    draw(M, res.place < 9 ? res.place - 1 : -1);
+    const above = [];
+    for (let i = res.place; i < 8; i++) if (scoreAt(0x35F0 + 22 * i + 18) > n) above.push(fmt(scoreAt(0x35F0 + 22 * i + 18)));
+    const now = scoreAt(0x35F0 + 18), equal = res.place < 9 && res.place > 1 && scoreAt(0x35F0 + 22 * (res.place - 2) + 18) === n;
+    $('ur-hof-out').textContent = res.place === 9 ? fmt(n) + ' is not in the table.'
+      : fmt(n) + ' goes in at number ' + res.place + (above.length ? ', above ' + above.join(' and ') + '.' : equal ? ', below the equal score.' : '.')
+        + (now < hi ? ' The best score falls from ' + fmt(hi) + ' to ' + fmt(now) + '.' : '');
+    return true;
+  }
+  async function play(scores, quick) {
+    const mine = ++run;
+    for (const n of scores) {
+      if (!await gameOver(n, mine, quick)) return;
+      if (n !== scores[scores.length - 1] && !quick && !still) await new Promise(r => setTimeout(r, 700));
+      if (mine !== run) return;
+    }
+  }
+  const reset = () => { run++; M = start.slice(); $('ur-hof-t').tBodies[0].replaceChildren(); $('ur-hof-out').textContent = 'The table as the game loads.'; draw(M, -1); };
+  let last = [12390, 12310];
+  C64.load('listing.json').then(L => {
+    start = L.ram; start[0x24] = start[0x25] = 0;      // the first wave of a Dreadnought, no lives left
+    reset(); play(last, true);
+    for (const b of document.querySelectorAll('[data-hof]')) b.addEventListener('click', () => { reset(); play(last = b.dataset.hof.split(',').map(Number)); });
+    $('ur-hof-go').addEventListener('click', () => {
+      const n = Math.min(9999995, Math.max(0, Math.round((+$('ur-hof-in').value || 0) / 5) * 5));
+      $('ur-hof-in').value = n; last = null; play([n]);
+    });
+    $('ur-hof-in').addEventListener('keydown', e => { if (e.key === 'Enter') $('ur-hof-go').click(); });
+    $('ur-hof-reset').addEventListener('click', () => { last = null; reset(); });
+    $('ur-hof-fix').addEventListener('click', () => {
+      fixed = !fixed; $('ur-hof-fix').setAttribute('aria-pressed', fixed);
+      if (last) { reset(); play(last); }
+    });
+  });
+})();
+</script>
