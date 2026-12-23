@@ -545,6 +545,7 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 ### mechanics.html
 
 - The port matches the game's own routine, run in a 6502 simulator, on all 36 pieces of the game in the snapshot this page was made from.
+- The puzzle solver (`reference/puzzle-solver.js`) is checked by `test_puzzle.js` on pieces that `$B0F3`, `$B180` and `$9C47` deal and draw in a 6502 simulator, and its page half by `puzzle-browser.js` in Chromium. The practice game is the game's own for the same random numbers. Over 40 games (1,440 pieces), a piece's empty squares and its three fullest squares leave one way it can have been cut for 95 % of pieces, six squares for 99.7 %, and a whole piece for all of them. From three squares a piece it finds all 360 puzzles; 11 false sets are each marked as unsure. One dot copied wrong in three squares: 95 % of pieces are still identified, and 1 in 1,440 is taken for another.
 - The pocket computer, captured in an emulator.
 - A security terminal, captured in an emulator.
 
