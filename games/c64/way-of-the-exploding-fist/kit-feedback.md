@@ -89,8 +89,8 @@ it, so the brief's raster lines are right the first time.
 - `kit/c64/machine.js`: timer B counts timer A's underflows when its
   control register says so. The C64 reference had the rule from this
   game's own October run, and the machine's notes said it was not
-  modelled, so a speech player ran nine times too fast there with no
-  error. `kit/c64/test_machine_chain.js` holds it.
+  modelled, so a speech player's timer ran nine times too fast there with
+  no error. `kit/c64/test_machine_chain.js` holds it.
 - `kit/lessons/2026-12-23-way-of-the-exploding-fist-play.md`.
 
 ### What cost time

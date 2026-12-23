@@ -139,7 +139,7 @@ copies the speech periods from `$C700`, which in play is a sprite buffer.
 They were put back from `$0200`, and the disk's `m.prerun` has the same 512
 bytes.
 
-**The speech ran nine times too fast** on the kit's C64, whose timer B
+**The speech's timer ran nine times too fast** on the kit's C64, whose timer B
 counted cycles where the game has it count timer A. The kit's machine now
 does that (`kit/c64/test_machine_chain.js`).
 
