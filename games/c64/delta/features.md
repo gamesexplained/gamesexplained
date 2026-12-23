@@ -103,5 +103,6 @@ Found in the code, not in the sources read.
 
 ## Open questions
 
-- Which enemies carry the "take a credit away" flag (bit 6 of the
-  record's byte 3) in practice; none was seen.
+- None. (Waves that take a credit away when no enemy escapes come in
+  stages 4, 9, 10, 13, 16, 18, 21, 23, 24, 26 and 28: `facts.md`, The
+  shop.)

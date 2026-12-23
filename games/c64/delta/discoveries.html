@@ -8,36 +8,56 @@
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">The cracked copy these pages describe, a cheat left in the code, a store one page off, randomness read from instructions, leftovers in memory, and the questions still open.</p>
+  <p class="sub">A crash that starts in the shop, enemies that aim at the wrong place, waves that cost you money, a cheat left in the code, a store one page off, randomness read from instructions, leftovers in memory, and the questions still open.</p>
 </header>
 <main class="wrap">
-<section id="copy">
-  <p class="fig">01 · The copy studied</p>
-  <h2 class="t">A cracked single file, with the loader gone</h2>
-  <p>These pages describe one program file, a crack by the Reflex Cracking Squad. Its own depacker and intro run first, then two unpacking layers, and the game starts at <code>$1770</code> (<a href="about.html">About</a> has the steps). The crack replaced the original loader, so Mix-E-Load is not in it, and nothing in it says <i>Delta Patrol</i>.</p>
-  <p>The game itself fills the whole of the C64's memory, from the sound effects at <code>$0400</code> to the vectors at <code>$FFFA</code>, including the RAM under the I/O chips. Every byte is described on the <a href="source.html">Source code</a> tab.</p>
+<section id="shop-crash">
+  <p class="fig">01 · A crash in the shop</p>
+  <h2 class="t">Bug: a game over in the shop can crash the next game</h2>
+  <p>Fly into an icon that you cannot afford and the ship is lost. If that was the last life and you still hold four credits or more, the next game can crash the C64.</p>
+  <ol>
+    <li>The shop's icons stay in memory during the game over, and the game still checks whether the ship touches one (<code>ship_touch_icons</code>). The game-over sequence moves the sprites about, the ship touches an icon that the credits can pay for, and the game buys it.</li>
+    <li>The game takes the price away one credit every four frames, and stops when the count is exactly 0. About a second later the title screen sets the credits to 0 itself, in the middle of the payment.</li>
+    <li>The payment does not know that. It takes one more credit away, and in a single byte 0 less 1 is 255. The count now runs down from there.</li>
+    <li>Press fire within a few seconds and the new game stops the payment but keeps the credits. In our test it began with 239.</li>
+    <li>In the first shop the game lights one icon for each credit you hold (<code>icons_update</code>). There are seven icons. With 239 credits it writes far past them and changes the byte at <code>$01</code>, which tells the processor whether it sees memory or the built-in ROMs. The game's own code disappears from under it, and the machine stops.</li>
+  </ol>
+  <p>We ran the game's own code on a simulated C64 with one life and four, five or six credits left, put the ship on the shield's icon, which costs seven, and pressed only fire from then on. It crashed one frame into the next shop each time. With three credits or fewer the payment ends in time, and after eight seconds on the title the count has run down to 0 and the next game is safe.</p>
+</section>
+
+<section id="aim">
+  <p class="fig">02 · Two slips in the aim</p>
+  <h2 class="t">Bug: enemies misjudge a ship that is far above or below them</h2>
+  <p>To send a bomb towards the ship, an enemy measures how many columns and how many rows away the ship is, and halves both until the larger is small enough to use as a speed (<code>enemy_fire_aim</code>). When the ship is further away in rows, one instruction loads the number of columns where the number of rows should be. The bomb then climbs or falls no faster than it moves across, so it never sets off steeper than 45 degrees, however steep the way to the ship is.</p>
+  <p>The second slip is a few instructions earlier. A few enemies can fire bullets as well, and the game looks up a flag to see whether the enemy that is about to fire is one of them. The routine it called just before has changed the register that held the enemy's number, so the game reads the flag of the first enemy in the group instead, or of the second when the enemy is at the right edge of the screen.</p>
 </section>
 
 <section id="trainer">
-  <p class="fig">02 · Left in the code</p>
+  <p class="fig">03 · Left in the code</p>
   <h2 class="t">Secret: a trainer the game never calls</h2>
   <p>At <code>$BA00</code> sits a routine that the game never reaches. It was written to run in place of the jump to the ship's movement: holding F3 sets the lives back to 3, and F5 toggles two patches, one making the enemies' fire harmless (<code>$2BC9</code>) and one switching off the collision with the shop's icons (<code>$2BDA</code>). It ends by jumping to the ship's movement, so hooking it in would be a single changed address. It is probably the developer's own cheat for testing, left in the finished game.</p>
 </section>
 
+<section id="credit-loss">
+  <p class="fig">04 · Waves that cost</p>
+  <h2 class="t">Secret: shooting some waves down costs you a credit</h2>
+  <p>Most waves pay a credit when you shoot every enemy in them. A few do the opposite. Their record in <code>wave_records</code> has a mark that takes a credit away when no enemy escapes, with a sound of its own (<code>credit_lose</code>). They come in stages 4, 9, 10, 13, 16, 18, 21, 23, 24, 26 and 28, so in those stages a player who is saving up for the shop does better to let one enemy through.</p>
+</section>
+
 <section id="timer">
-  <p class="fig">03 · A store one page off</p>
+  <p class="fig">05 · A store one page off</p>
   <h2 class="t">Bug: the code meant to clear the wave timer writes to the wrong address</h2>
   <p>The wave routine at <code>$9024</code> keeps a wave timer at <code>$129E</code>. At <code>$9057</code> it clears a timer with <code>STY $029E</code>, one page below, an address that the game reads or writes nowhere else. The neighbouring code uses <code>$129E</code> throughout, so the store was almost certainly meant for it: the timer is not cleared there. The next instruction writes <code>$129F</code>, which the game never reads either.</p>
 </section>
 
 <section id="random">
-  <p class="fig">04 · Randomness</p>
+  <p class="fig">06 · Randomness</p>
   <h2 class="t">Secret: the random numbers are the game's own code</h2>
   <p>Delta has no random number generator. When it needs a random choice for the enemies' fire or the boss's aim, <code>enemy_ai_step</code> walks through the bytes at <code>$3000</code>, using each one to find the next. Those bytes are the game's own code: the routines that move the enemies' bullets and shots. Any change to that code would change how the enemies fire.</p>
 </section>
 
 <section id="leftovers">
-  <p class="fig">05 · Leftovers</p>
+  <p class="fig">07 · Leftovers</p>
   <h2 class="t">Secret: 1986 and a disk command in memory</h2>
   <ul>
     <li>The title texts stored in the game say "(c)MCMLXXXVI" and "(c)1986 THALAMUS" (<code>title_texts</code>). The title screen the player sees is a picture saying MCMLXXXVII and 1987.</li>
@@ -46,13 +66,19 @@
   </ul>
 </section>
 
+<section id="copy">
+  <p class="fig">08 · The copy studied</p>
+  <h2 class="t">A cracked single file, with the loader gone</h2>
+  <p>These pages were written from one program file, a crack by the Reflex Cracking Squad. Its own depacker and intro run first, then two unpacking layers, and the game starts at <code>$1770</code> (<a href="about.html">About</a> has the steps). The crack replaced the original loader, so Mix-E-Load is not in it, and nothing in it says <i>Delta Patrol</i>.</p>
+  <p>The game itself is untouched. We unpacked the game from an image of Thalamus's own disk and compared the two: every byte of code is the same. The disk's menu offers Delta beside three other programs, <i>Nostalga Trip</i>, <i>Xmas 'Roids</i> and <i>Delta Demo</i>.</p>
+  <p>The game itself fills the whole of the C64's memory, from the sound effects at <code>$0400</code> to the vectors at <code>$FFFA</code>, including the RAM under the I/O chips. Every byte is described on the <a href="source.html">Source code</a> tab.</p>
+</section>
+
 <section id="open">
-  <p class="fig">06 · Open questions</p>
+  <p class="fig">09 · Open questions</p>
   <h2 class="t">What we have not settled</h2>
   <ul>
-    <li><b>Mix-E-Load.</b> The loading-music remixer belonged to the original tape loader, which this crack does not contain. An original tape or disk image would show it.</li>
     <li><b><i>Delta Patrol</i>.</b> Whether the American release differs from this one in code is not known: the copy studied says nothing about it.</li>
-    <li><b>Taking credits away.</b> A wave record can be marked to take a credit away when the wave ends (bit 6 of its byte 3, <code>$80B5</code>). Which waves carry the mark, if any reach play, was not checked.</li>
   </ul>
 </section>
 
