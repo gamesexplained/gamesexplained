@@ -18,6 +18,8 @@ const safe = (poke, M) => { if (M[0x026E] < 3) poke(0x026E, 3); };
 const FORCED = {
   // one per cent wins a level: every level, one after another, with the Qix parted or caught in
   levels(poke, M) { safe(poke, M); if (M[0xB8] > 1) poke(0xB8, 1); },
+  // the same, with the stick left alone at the end of a level: the hints on levels 2 and 4
+  hints(...a) { FORCED.levels(...a); },
   // far levels: two Qix, the Spritz in both pairs, the quick bar
   far(poke, M, r, n) { safe(poke, M); if (n % 300 === 299) poke(0xB7, 5 + r(12)); if (M[0xB8] > 6) poke(0xB8, 6); },
   // the bar run out many times over: more Sparx, and the pair that takes to the line
@@ -28,8 +30,31 @@ const FORCED = {
     if (since > 60 && r(30) === 0) { poke(0x026E, 0); poke(0x1E, 0x80); }
   },
   scores2(...a) { FORCED.scores(...a); },
+  // two Qix, the second put inside the box the marker is drawing: the claim parts them
+  split(poke, M, r, n) {
+    safe(poke, M); poke(0xBB, 0x80);
+    const x0 = M[0x29], y0 = M[0x2A], x1 = M[0x31], y1 = M[0x32];
+    if (!(M[0x2B] & 0x80) || Math.abs(x1 - x0) < 8 || Math.abs(y1 - y0) < 8) return;
+    const x = x0 + x1 >> 1, y = y0 + y1 >> 1;
+    for (const a of [0x028B, 0x028C, 0x020C, 0x020E]) poke(a, x);
+    for (const a of [0x028D, 0x028E, 0x020D, 0x020F]) poke(a, y);
+  },
+  // the Sparx of the second pair brought to the foot of the line, to chase the marker up it
+  chase(poke, M, r, n) {
+    safe(poke, M); poke(0x159B, 0x80);
+    if (M[0x2B] & 0x80 && r(12) === 0) { const p = r(2) ? 0x94 : 0x92; poke(0x91D6, 0); poke(p, M[0x29]); poke(p + 1, M[0x2A]); }
+  },
+  // the walkers of a pair on one pixel, going one way
+  meet(poke, M, r, n) {
+    safe(poke, M); poke(0xBE, 0); poke(0x91D5, 0); poke(0x91D7, 0);
+    if (r(20) === 0) for (const [p, q, d] of [[0x98, 0x96, 0x85], [0x94, 0x92, 0x83], [0x90, 0x8E, 0x81]]) { poke(p, M[q]); poke(p + 1, M[q + 1]); poke(d, M[d + 1]); }
+  },
+  // a walker facing no way, for the crash screen and the start after it
+  crash(poke, M, r, n, since) { if (since === 40) poke(0x83 + r(2), 0); },
 };
-const KIND = { levels: 'one', far: 'one', sparx: 'still', scores: 'one', scores2: 'two' };
+// the same, once a frame: the crash screen's 11 minutes made short
+const FRAMES = { crash(poke, M) { if (M[0x1881] > 1 && M[0x1881] <= 0x80 && M[0xC000] && M[0xC000] < 0x20) poke(0x1881, 1); } };
+const KIND = { levels: 'one', far: 'one', sparx: 'still', scores: 'one', scores2: 'two', split: 'one', chase: 'one', meet: 'one', crash: 'one', hints: 'patient' };
 
 function run(o) {
   const F = o.port || loadPort();                  // port: the one a page carries (../../test_play.js)
@@ -43,7 +68,8 @@ function run(o) {
     };
   }
   let now = null;                                  // what the handler being run read of the keys, if it paused
-  const io = { beam: () => lib.beam(P.M, seed), levelWaited: () => log.waited, runstop: () => (now.keys.length ? now.keys.shift() : false), pausedStick: () => (now.stick.length ? now.stick.shift() : 1) };
+  const CRASHED = {};                              // the crash screen's end, where the port leaves the game
+  const io = { crashed: () => { throw CRASHED; }, beam: () => lib.beam(P.M, seed), levelWaited: () => log.waited, runstop: () => (now.keys.length ? now.keys.shift() : false), pausedStick: () => (now.stick.length ? now.stick.shift() : 1) };
   const P = F.makePort(new Uint8Array(65536), io, o.disk || lib.FILE);
   const used = new Set();
   for (const k of Object.keys(P)) if (typeof P[k] === 'function' && /_/.test(k)) {
@@ -67,13 +93,14 @@ function run(o) {
     } });
   Object.assign(P.io, io);
   P.M[0] = m.cpu.pdir; P.M[1] = m.cpu.pdata;
-  const res = ls.run({ passes: 1e9, stopOnDiff: true,
-    onFrame: (f, mm) => { play(v); if (mm.frames >= o.frames) ls.stopped = true; if (o.onFrame) o.onFrame(f, mm, ls); },
+  let res;
+  try { res = ls.run({ passes: 1e9, stopOnDiff: true,
+    onFrame: (f, mm) => { play(v); if (FRAMES[o.kind]) FRAMES[o.kind]((a, x) => { mm.ram[a] = x & 255; P.M[a] = x & 255; }, mm.ram); if (mm.frames >= o.frames) ls.stopped = true; if (o.onFrame) o.onFrame(f, mm, ls); },
     onPass: (n, mm) => {
       if (mm.frames - last > 20) start = n;        // the main loop has been away
       last = mm.frames;
       if (FORCED[o.kind]) FORCED[o.kind]((a, x) => { mm.ram[a] = x & 255; P.M[a] = x & 255; }, mm.ram, r, n, n - start);
-    } });
+    } }); } catch (e) { if (e !== CRASHED) throw e; res = { ok: !off, passes: m.passes, crashed: true }; }
   if (off) res.ok = false;
   return { res, m, P, used, F, checked, off, log };
 }
@@ -88,7 +115,7 @@ if (require.main === module) {
     let out;
     try { out = run({ kind, seed, frames, seen: process.env.SEEN ? seen : null }); } catch (e) { console.log(kind + ' ' + seed + ': ' + (e.stack || e.message).split('\n').slice(0, 9).join('\n  ')); continue; }
     all = out; for (const u of out.used) used.add(u);
-    console.log(kind + ' ' + seed + ': ' + describe(out.res).split('\n').join('\n  ') + '; ' + out.m.frames + ' frames, ' + out.checked + ' comparisons, level ' + out.m.ram[0xB7] + ', loads ' + out.log.loads.join(' '));
+    console.log(kind + ' ' + seed + ': ' + (out.res.crashed ? 'identical to the end of the crash screen' : describe(out.res)).split('\n').join('\n  ') + '; ' + out.m.frames + ' frames, ' + out.checked + ' comparisons, level ' + out.m.ram[0xB7] + ', loads ' + out.log.loads.join(' '));
     if (out.off) console.log('  differs at $' + out.off.at.toString(16) + ' from $' + (out.off.from || 0).toString(16) + ', frame ' + out.off.frame + ': ' + out.off.bytes.slice(0, 12).map(b => (b.chip || '') + '$' + b.address.toString(16) + ' game ' + b.game.toString(16) + ' port ' + b.port.toString(16)).join(', '));
     if (out.res.ok) ok++;
   }

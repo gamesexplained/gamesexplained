@@ -37,7 +37,7 @@ root.QixGroups.irq = function (P) {
   };
   P.irq_play_work = () => {
     P.sfx_update();
-    if (P.irq(0x8813)) M[0x8813]--;
+    if (P.irq(0x8813)) M[0x8813] = P.irq(0x8813) - 1;
     if (!(M[0x15C8] & 0x80)) { P.read_stick(); P.sprite_anim(); M[0xB2]--; M[0x5D]--; }
     io.vicWrite(0x15, io.vicRead(0x15));
     arm(0xFC);
@@ -73,7 +73,7 @@ root.QixGroups.irq = function (P) {
     t(ENTER);
     P.sfx_update();
     M[0x1B96] = stick();
-    if (P.irq(0x8813)) M[0x8813]--;
+    if (P.irq(0x8813)) M[0x8813] = P.irq(0x8813) - 1;
     if (!(M[0x15C8] & 0x80)) { P.sprite_anim(); M[0xB2]--; M[0x5D]--; }
     io.vicWrite(0x15, io.vicRead(0x15));
     arm(0xFC);

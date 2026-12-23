@@ -98,6 +98,7 @@ root.QixGroups.title = function (P) {
     yield { cp: 0x8055 };
     P.music_start(tune);
     P.store(0x1881, 0xFF);
+    yield { cp: 0x805D };
     P.cli();
     for (;;) {
       do yield; while (!(M[0x1B96] & 0x10) && M[0x1881]);
@@ -146,6 +147,7 @@ root.QixGroups.title = function (P) {
     if (yield* P.wait_frames_or_input()) return;
     P.music_start(P.next_tune());
     P.store(0x1881, 0xFF);
+    yield { cp: 0x8137 };
   };
   P.menu_fire = function* () {
     const n = M[0x8259];

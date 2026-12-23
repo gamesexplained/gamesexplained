@@ -70,7 +70,7 @@ function hooks(seed, log) {
     0xA5B9: c => { const v = c.a - beam(c.m, seed) - (1 - c.c); c.c = v >= 0 ? 1 : 0; c.a = v & 255; c.pc = 0xA5BC; },
     0x16D7: c => { c.a = beam(c.m, seed); c.pc = 0x16DA; },
     0x16DD: c => { c.pc = 0x16E3; },
-    0x163B: c => { if (!c.lookahead) log.waited = false; },
+    0x1630: c => { if (!c.lookahead) log.waited = false; },
     0x1651: c => { if (!c.lookahead && c.y === 1) log.waited = true; },
     0x8392: c => { if (!c.lookahead) open.push({ keys: [], stick: [] }); },
     0x81E3: c => { c.pausing = (c.pausing || 0) + 1; },
@@ -116,6 +116,7 @@ function player(kind, seed) {
       return;
     }
     if (kind === 'pause' && r(400) === 0) { v.joy = v.joy1 = 0x1F; v.keys.add(KEY.STOP); tap = 3 + r(60); return; }
+    if (kind === 'patient' && M[0xFFFF] === 0x16) { v.joy = v.joy1 = 0x1F; return; }
     // a box: in from the edge, along, and back out until there is edge again
     const px = (x, y) => { const p = (M[0x123B + y] | M[0x1303 + y] << 8) + (M[0x13CB + x] | M[0x146B + x] << 8) | 0xE000; return x < 160 && y < 200 ? M[p] >> 6 - 2 * (x & 3) & 3 : 3; };
     const x = M[0x31], y = M[0x32], STEP = [[0, -1], [0, 1], [-1, 0], [1, 0]];

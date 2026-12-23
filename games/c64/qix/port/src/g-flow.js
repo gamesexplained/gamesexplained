@@ -320,13 +320,16 @@ root.QixGroups.flow = function (P) {
     P.cli();
     P.music_halt();
     P.music_start(M[0x1880]);
-    M[0x1881] = 0xFF;
+    P.store(0x1881, 0xFF);
+    yield { cp: 0x163B };
     // the tune, until fire or its end; some seconds in, the hint for the levels to come
     const fire = () => (io.ciaRead(0) ^ io.ciaRead(1)) & 0x10;
     const done = () => fire() || !M[0x1881];
     let left = P.LEVEL_WAIT;
-    while (!done() && !(io.levelWaited ? io.levelWaited() : --left <= 0)) yield;
-    if (!done()) {
+    const waited = () => (io.levelWaited ? io.levelWaited() : --left <= 0);
+    let hint = false;
+    while (!(hint = waited()) && !done()) yield;
+    if (hint) {
       yield { cp: 0x1654 };
       yield* P.level_messages();
       while (!done()) yield;
@@ -401,7 +404,11 @@ root.QixGroups.flow = function (P) {
     io.vicWrite(0x11, 0x3B); io.vicWrite(0x16, 0xD8); io.vicWrite(0x18, 0x18);
     // the border runs through its colours a line at a time, 256 times over, then 128 of that
     for (M[0x1881] = 0x80; M[0x1881]; M[0x1881]--) for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { yield { cp: 0x19CD, line: x }; io.vicWrite(0x20, x); }
-    return 'game_boot';
+    // The game goes to $8013 from here, for code at $C7ED that its first game has wiped, and falls
+    // over. The port reads its file again first, as after any game
+    if (io.crashed) io.crashed();
+    P.load('ALIEN');
+    return 'game_entry';
   };
 };
 })(typeof window !== 'undefined' ? window : globalThis);
