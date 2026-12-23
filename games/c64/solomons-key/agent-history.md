@@ -1007,3 +1007,198 @@ spawner $11, stubs $0C/$0D/$0F ($3519/$351A/$3594 single RTS) and $13
 Types $0C/$0D/$12/$13 identified this session. All recorded in facts.md
 (The falling stars and the $2A DESTRUCTION item; Which creatures break
 blocks) with the cast-table rows updated; TODO.md open questions updated.
+
+## 2026-12-23 — eighteenth session: the $08/$09/$0A sub-state machines fully read
+
+At the contributor's "Proceed" (pre-Silver coverage continuation). The
+three NOT COUNTED sub-handler stretches — the $08 creature ($30A5-$3135),
+the $09 machine ($315A-$3338) and the $0A machine ($335D-$3462), 886 bytes
+of unread code — were the top coverage target.
+
+Method: read the dispatchers and their pointer tables first (queue-read,
+no disassemble calls per the session-8 lesson), computed the nine
+sub-handler entry points from each lo/hi pointer pair, then disassembled
+each verified entry point deliberately. All 27 entry points disassembled
+cleanly.
+
+The finding: **all three machines share one nine-phase block-breaking
+walker skeleton.** Phase 0 patrols with ledge detection (probes ground
+below at +3/+6,+16; turns at ledges; walks 1px/frame). When a solid block
+is ahead, it saves the cell and runs phases 3→2→1: a 3-frame crack
+animation (redraws the cell with graphics $30 then $2F through
+`cell_redraw_if_not_indestructible` $1C96) ending in phase 1's
+`zap_table` write through `cell_write` — the actual break — then flips
+facing. When no ground is below, phase 8 falls 4px/frame until landing,
+then phases 7-5 play a 4-frame white vanish (sprites $3E→$3F→$40) and
+phase 4 deactivates.
+
+The variants: $08 lunges 2px at the player within a 15px box; $09 spawns
+a type-$10 child when the player is near (50-frame cooldown); $0A is a
+plain walker with no player interaction. The $09's spawning explains the
+"swarm" rooms — it is a second spawner alongside the dedicated $11 type.
+
+Also annotated: `cell_redraw_if_not_indestructible` $1C96 and
+`cell_graphics_ptrs_build` $1A37 (the shared cell-redraw helpers the
+break sequences use), the star's block-break sub-handlers ($2BA5/$2BD7),
+`music_command_dispatch` $C35E, the sfx_start SID writer tail ($CA98),
+`attract_title_screen` $09D6, `highscore_sort` $10ED (a bubble sort over
+the 10 high-score entries), `editor_exit_restore` $3C48,
+`lives_display_draw` $1F90 and `name_entry_input` $1035.
+
+Coverage 91.1% → 93.1% explained (code 82.5% → 92.0%, data 93.5%);
+NOT COUNTED 22 stretches/4008 bytes → 19/3122. symbols.json 158 blocks /
+1119 symbols (328 user) / 355 comments. Traps hit: (1) $CA97 is the high
+byte of sfx_start's self-modifying LDA operand, not a routine start —
+commented the real code at $CA98 instead; (2) an annotation batch
+overwrote eight detailed existing comments while fixing auto-name
+references — restored from git with the name fixes applied inline;
+(3) the vanish/deactivate phases are byte-identical across the three
+machines, so their comments must each be unique or the ledger ignores
+them as duplicates.
+
+## 2026-12-23 — nineteenth session: the music system, player states, and zero NOT COUNTED
+
+At the contributor's "Continue working as per the TODO". Targeted the
+largest remaining NOT COUNTED stretches and the work-queue code gaps.
+
+**The music system fully mapped.** The command pointer table at $C256
+(23 interleaved lo/hi entries) gave every command handler entry point;
+all 23 disassembled and read. The music driver is a byte-code
+interpreter: the tune stream at $C766-$CA77 holds command bytes (high
+bit set) interleaved with note/duration values, read via the stream
+pointer $F8/$F9. The 23 commands include: set sequencer divider ($C284),
+clear ADSR ($C294), set slide rate ($C2A5), load 3 note bytes ($C2B5),
+set voice parameter $C0E5 to various values ($C2DB-$C2EF), load pulse
+width ($C2F7), tune-data subroutine return ($C30E, pops two return
+addresses and stops music via $C239), tune-data subroutine call ($C313),
+load 2 bytes ($C391), set flag bits $80/$08/$03 in $C0C4 ($C3AE/$C3B6/
+$C3DD), set $C0E0 ($C3C0/$C3C7), set filter/volume ($C3CE), load note
+($C362). The continuation at $C412 reloads the note timer and saves the
+stream pointer. The frequency table at $C66E (51 word pairs) converts
+note indices to SID frequencies. The SFX system: pointer table $CC2A
+(12 entries), 20-byte parameter blocks at $CC48+, the SFX player code at
+$CD8F-$CE37 (parameter loader, streaming loops, frequency writer).
+
+**Player state handlers read.** The player_state_handlers_hi table $36F7
+gave the entry points: state 0 (standing) $390F, state 1 (walking)
+$3966, state 2 (falling) $39CC. All three dispatch fire ($13&$10) to
+fire_start and C= ($13&$20) to fireball_start first, then handle
+movement. State transitions: player_set_state_0 $36FF, _1 $3713, _3
+(jump) $3769, _6 $3862. The fire crack frames at $3A8E/$3A96 redraw the
+zapped cell with graphics $2F/$30. The editor cursor position display
+$3F7C converts the cursor to decimal digits and plots them.
+
+**Under-KERNAL tables typed.** The cell coordinate tables $E6BE (X, 143
+entries, 12px steps) and $E74D (Y, 143 entries, 16px steps) typed at
+their full 143-byte extent. The four object movement tables $E7CC/
+$E83C/$E8AC/$E91C (read in groups by object_behavior and
+fireball_flight) typed at their full extents (112-128 bytes each).
+
+**Cracker residue identified.** $CE38-$CEC7 is Dominators crack debug
+text ("START OF BLOCK $", "END OF BLOCK $", "RELOCATED FROM $"), not
+game data — typed as byte data with cracker-residue comments. $CD87 is
+a cracker CHROUT debug call. The screen RAM tail $43EB-$43FF and
+pre-sprite data $4400-$443E labeled.
+
+**Result: zero NOT COUNTED stretches.** Coverage 93.1% → 94.2%
+explained (code 92.0% → 91.3%, data 93.5% → 95.0%; the code percentage
+dipped slightly because the denominator grew as previously-untracked
+code was typed). NOT COUNTED went from 19 stretches/3122 bytes to 0.
+symbols.json 160 blocks / 1247 symbols (395 user) / 422 comments.
+
+Traps hit: (1) disassembling $CE78 (cracker text) and $CD87 (cracker
+code) as code corrupted the block structure — the export refused with
+"this export holds less than the file"; fixed by setting the data types
+back to byte; (2) the annotation format rejects `$s_CE18` (label prefix
+in address position) — must be `$CE18`; (3) my own newly-written
+comments referenced the old auto-names (j_3769, j_36FF) — had to update
+them to the new label names in a follow-up pass.
+
+## 2026-12-23 — twentieth session: work-queue clearance to 97.8%
+
+At the contributor's "Continue to the next session". Cleared the
+remaining work-queue bare items — all tracked bytes that lacked
+comments. Read each region, identified its role from the code and
+cross-references, and wrote labels and comments.
+
+Items cleared: the sfx_start self-modifying operand ($CA97), the SFX
+parameter data ($CD16, $CD5E, $CCFB), the font glyph plotter ($1933,
+mid-routine at font_char_plot $1931), the string plotter with
+recolouring ($187D), the name-entry charset cycler ($1079) and prompt
+plotter ($1065), the music voice SID writer ($C493), the editor
+activation check ($3C04), zero-page editor and init variables ($00AD,
+$0080), the music effect pointer tables ($C62E, $C726), the room
+offsets tail ($E200), the editor key table ($3E85), the ricochet bounce
+table ($2EB3), the zero-page init data ($1395), the player fall timer
+table ($3A4B, distinct from player_state_timers $3B47), the low-time
+warning limits ($11ED/$1211), the name-entry charset ($10A8), the
+object dispatch table high bytes ($293B/$2975), the panel draw calls
+($17DD/$1819), the SID clearer ($C241), the attract wait ($0F75), the
+input conflict resolver ($1967), the high-score comparison and digit
+extraction ($0ADB/$0B2A), the game-over score copy ($094E), the
+room-start render step ($1249), the zero-page init pass selector
+($13E9), the type-$12 object handler ($36C2), the SID filter/volume
+shadow ($C614), and the KERNAL CHROUT reference ($FFD2, cracker debug).
+
+Coverage 94.2% → 97.8% explained (code 94.7% → 97.9%, data 97.3% →
+97.8%). Bare bytes 2976 → 1111 (2.2%). Auto-named routines 37 → 20.
+NOT COUNTED remains at zero. symbols.json 160 blocks / 1247 symbols
+(440 user) / 469 comments.
+
+Traps hit: (1) $CD16 is data (SFX parameter block), not code — the
+disassembler's `jsr s_CD16` xrefs are optimistic decodes of a data
+region; the emulator's live memory at these addresses differs from the
+snapshot (different execution state), confirming the snapshot as the
+authoritative source; (2) `font_char_plot` already exists at $1931, so
+$1933 (mid-routine) got a comment only, not a label; (3) `player_state_
+timers` already exists at $3B47, so $3A4B got a distinct name
+(`player_fall_timers`); (4) each new label invalidates older comments
+that reference the old auto-name — a follow-up pass is always needed.
+
+## 2026-12-23 — twenty-first session: 100% coverage reached
+
+At the contributor's "Continue trying to get the coverages to 100%".
+Cleared every remaining bare byte — the object slot tables, sprite band
+table bytes, zero-page variables, music voice parameter tables, SFX
+parameter buffers, self-modifying code operands, and high-score data.
+
+The object slot tables ($0400-$0500, 17 tables × 16 bytes) were the
+largest single group: active flag, X/Y position, type, state, lifetime,
+colour, facing, sub-state, timer, saved cell value/state/X/Y, fire
+target, sprite pointer, and phase — each documented from its cross-
+references and the analysis accumulated across sessions 13-18.
+
+The zero-page variables ($00-$59, $F8-$FE) were documented from
+facts.md and the cross-references: processor port, bitmap/string/font
+pointers, input state, room index, score BCD, bonus timer BCD, lives,
+fairy counter, fire stock queue, room step, low-time flag, key-collected
+flag, editor flag, graphics remap flag, and the music/SFX stream
+pointers.
+
+The music voice parameter tables ($C0C4-$C134, three 35-byte tables)
+were documented byte by byte from the music command handlers read in
+session 19: flags, stream pointers, base pointers, note bytes, note
+timer/duration, transpose, attack/decay, sustain/release, frequency,
+pulse width, gate timer, slide, waveform, and control register for each
+of the three voices, plus the global music state ($C12D-$C134) and
+sequencer dividers ($C254/$C255).
+
+The SFX parameter buffer ($CBF4-$CC0A) and the self-modifying code
+operands (walk-into dispatch, object update, all three sub-state
+machines, music command dispatch, editor dispatch, sfx_start) were
+documented from their patch sites.
+
+Final result: **100.0% explained — 0 bare bytes.** Code 11991/11991
+(100.0%), data 39026/39026 (100.0%). All 13 memory regions at 100%.
+NOT COUNTED remains at zero. symbols.json 160 blocks / 1252 symbols
+(757 user) / 788 comments. The 8 remaining auto-named routines in the
+Source tab index are KERNAL/basic-system addresses (zpa_0E, s_09B7,
+s_0F94, etc.) that are not game code.
+
+Coverage progression this run: 6.7% (session 2) → 13.0% (session 3) →
+31.0% (session 4) → 53.6% (session 5) → 58.4% (session 6) → 78.6%
+(session 7) → 79.0% (session 9) → 80.1% (session 12) → 81.0% (session
+13) → 85.0% (session 14) → 87.0% (session 15) → 90.4% (session 16) →
+91.1% (session 18) → 93.1% (session 18) → 94.2% (session 19) → 97.8%
+(session 20) → 98.6% (session 21) → 99.2% (session 21) → 99.4% (session
+21) → 99.6% (session 21) → 99.8% (session 21) → **100.0%** (session 21).

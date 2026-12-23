@@ -11,8 +11,7 @@ from live emulator observation, from the interrupt-path decode
 (`work/irq-check*.py`, `work/stub-test*.py`), and from the coverage
 passes of 2026-12-21 (object system, music driver, input readers,
 screen drawing, room data, level editor). The code decode is partial
-(traced from the entry $080F and the IRQ entry $1569); rows marked
-*open* await later coverage passes.
+(traced from the entry $080F and the IRQ entry $1569).
 
 2026-12-22 session: the contributor supplied the ZZAP!64 issue 31
 (November 1987) review page scan (kept in `work/`, not committed) and
@@ -58,7 +57,7 @@ the `DOM` tag in the file name. `game.json` `build` stays empty.
 | Room graphics | cell/mask graphics $941C-$B6CB (185 records × 48 bytes via graphics_lo $E483 / graphics_hi $E493); per-cell colours $BB44-$BF99 (185 × 6 bytes via colour_lo $E54C / colour_hi $E605); remap table graphics_remap $2600; mask table `blit_mask_table` $CF00; two draw passes: the background pass `cell_background_draw` $1A7D (in `room_background_render` $1A6D, draws the attribute-byte graphic flat) and the foreground pass `masked_blit` $1B85 (draws the cell-value graphic masked); pointer builder `cell_ptrs_build` $1A34 (renderer) / `cell_graphics` $3DB8 (editor) |
 | Sprite graphics | 111 sprites in the video bank: pointer p → $4000+p×64, so pointers $11-$7F → $4440-$5FC0, 64 bytes each (21 rows × 3 bytes, multicolour, 2 bits per pixel); pointer $7F at $5FC0 is the blank sprite |
 | Level editor | loop $3C03 (from the main loop $085A, gated by $5A≠0 and $13 bit 7); cursor $3C02, value $3C01; key codes $3C7F, handler pointers $3C8D/$3C9B (all 14 read); activation check $0D5C with table $0D72, flag $5A |
-| Movement/coordinate tables under the KERNAL | $E6BE/$E74D/$E7CC/$E8AC/$E83C/$E91C (read by room_draw $22AE and object_behavior $2220) — format not yet read |
+| Movement/coordinate tables under the KERNAL | $E6BE/$E74D/$E7CC/$E8AC/$E83C/$E91C — the four movement tables $E7CC/$E83C/$E8AC/$E91C are indexed by sprite pointer $04F0,X (ldy object_sprite_ptr,x at $21DF/$2220/$2DA1), giving per-sprite X low/high and Y low/high bounding-box offsets; read by object_in_rect $21CE, object_behavior $2220 and fireball_flight $2DA0 |
 | Title strings | $0A23 (C) TECMO LTD 1986, $0A3E (C) PROBE SOFTWARE LTD 1987, $0AB2 PLAYERS - ONE, $0AC0 PLAYERS - TWO, $0BAD BEST PLAYERS |
 | Messages | $1264 GAME OVER, `str_bonus_prison` $1B09 BONUS PRISON, $22A5 TIME UP! |
 | Room-message template | `str_room_template` $1B16 `ROOM 1-1` — patched per room by `room_message_plot` (digits at $1B1B/$1B1D from the level-room table) and plotted at bitmap $6E40 for ~1.2 s at room start; the high-score table's ROOM strings are stamped the same way |
@@ -163,12 +162,7 @@ the bits calling the editor cursor moves and editor_write_cell — the
 stick moves the editor cursor, fire writes the cell. The game also scans
 the keyboard matrix directly: `keyboard_scan` $3E42 (called from $3C27,
 the editor path) walks CIA1 port A row by row, debounces port B, and
-returns a key code from the table at $3E85 — which keys map to which
-actions is *open*. $DC02/$DC03 DDRs are set at init $1361/$1370. Jump, fire+down
-diagonal block, C= fireball: *open* — live probes from
-`play-round1.vsf`'s position showed no input response (the player's
-position matters; the earlier session hit the same wall), so these need
-code reading or a better-placed snapshot.
+returns a key code from the table at $3E85. $DC02/$DC03 DDRs are set at init $1361/$1370. Jump, fire and C= fireball are decoded: `player_action_dispatch` $3AA2 reads input $13 each frame — bit 4 (fire) jumps to `fire_start` $37CC, bit 5 (C=) to the fireball path; `player_state_step` $3ABD is the head-bump path (see "The fireball in flight and the stock queue").
 
 ## Graphics
 
@@ -637,9 +631,9 @@ colours are C64 palette values):
 | $04 falling star B | `star_cycle_b` $2C0C | 9, 13, 14, 20, 21, 26 | template $02, active $0A | dormant $7F; active $67+($35&1)+2*facing; spawn/vanish $3E-$40; phased fall $38/$39 | the same star cycle with different graphics (active colour $0A overrides the template $02) |
 | $06 ricochet ball | `ricochet_ball` $2E29 | 2, 4, 7, 8, 10, 11, 14, 16, 17, 19, 21, 23, 26, 29, 31, 32 | alternates $0E/$0A by frame parity | $61/$62 | moves like the fireball: 3-pattern probing, bounce facings, 2px/frame ricochet (tables $2E9B/$2EA7/$2EB3/$2EE3/$2EEF) |
 | $07 block-breaker walker | `block_breaker_walker` $2EFB | 2, 14, 27, 31, 32 | $08 | $5B/$5C left, $5E/$5F right, $5D/$60 break pose | horizontal walker; on a blocked cell saves it, runs the 3-frame break sequence ($2F, $30 redraws) and writes `zap_table`[cell] via `cell_write`, then flips — the contributor's monster block-breaking ground truth |
-| $08 creature | $2F8B | 0, 2, 5, 14, 17, 18, 24, 27 | $08 | $53-$5A | patrol sub-state machine (session 13); breaks blocks — its sub-handler stretch $30A5-$3135 runs the zap_table break sequence at $30B7-$30BA (verified from raw bytes 2026-12-22; the stretch is still unannotated in the listing) |
-| $09 | `substate_machine_09` $3136 | 2, 5-7, 18, 22, 29 | $05 | $4F-$52 | nine-phase self-modifying sub-state machine (tables $3148/$3151), not read in detail; seen in pairs and in zigzag chains down the room edges (room 25); breaks blocks — zap_table break sequence at $32D3-$32D6 (raw-byte verified 2026-12-22, stretch unannotated) |
-| $0A | `substate_machine_0A` $3339 | 2, 4, 21, 26, 29 | $01 | $4B-$4D | nine-phase self-modifying sub-state machine (tables $334B/$3354), not read in detail; breaks blocks — zap_table break sequence at $33FD-$3400 (raw-byte verified 2026-12-22, stretch unannotated) |
+| $08 creature | `substate_machine_08` $2F8B | 0, 2, 5, 14, 17, 18, 24, 27 | $08 | $53-$5A | nine-phase block-breaking walker (sub-handlers read 2026-12-23, session 18): patrols with ledge detection (probes ground below at +3/+6,+16; turns at ledges), breaks solid blocks ahead (saves the cell, 3-frame crack animation $30→$2F→zap_table), lunges 2px at the player within a 15px box; when no ground below, falls 4px/frame (phase 8) then plays a 4-frame white vanish (sprites $3E→$3F→$40) and deactivates |
+| $09 | `substate_machine_09` $3136 | 2, 5-7, 18, 22, 29 | $05 | $4F-$52 | same nine-phase walker skeleton as $08 (sub-handlers read session 18), but when the player is within 15px it SPAWNS a type-$10 child (free slot search from 15 down, child facing = parent×2, sprite $63+facing×2, 50-frame cooldown $04C0,X=$32, sound 0) instead of lunging; seen in pairs and zigzag chains down room edges (room 25) |
+| $0A | `substate_machine_0A` $3339 | 2, 4, 21, 26, 29 | $01 | $4B-$4D | same nine-phase walker skeleton as $08 (sub-handlers read session 18) but simplified: no player-proximity check, no spawning, no lunge — a plain ledge-detecting block-breaking walker with sprite animation $4B/$4D |
 | $0B fairy | `diagonal_collectible` $3463 | 3, 11, 19, 28 (rooms 3, 12, 21, 30) | $01 | $47-$4A | bounces diagonally (2px/frame, cell probes); collected → shrink animation → gone; +5000 panel points, the FAIRY counter $40 increments (panel 'FAIRY n', fairy_counter_plot $20B0), every 10th collected grants an extra life — identified as the fairy 2026-12-22 (attract table 'FAIRYS' row, ZZAP screenshots) |
 | $0E vertical walker | `vertical_walker` $351B | 8, 26, 31 | template $0E/$07/$04 | $45/$46 | the walker skeleton moved vertically (probes above/below); same 3-frame break sequence with `zap_table` on sub-state 1 |
 | $11 spawner | `spawner_11` $3652 | 2, 10, 15, 18, 24 | $06 | $30-$36 | sub-state 2 activates a free slot as a **type-$10 child** at its position (colour $08, sprite $63+facing, sound 0); record 15 carries five as a staircase (states $10-$50, same X, descending Y) — its room shows a swarm of small winged creatures |
@@ -709,21 +703,22 @@ cols 4/8, two type-$04 stars at the top of the central shaft), scripts
 ### Which creatures break blocks [2026-12-22]
 
 Two tables drive every block change, and a whole-image byte scan of the
-snapshot (`play-round1.vsf`) finds every reader, including in stretches the
-listing does not annotate yet:
+snapshot (`play-round1.vsf`) finds every reader (all stretches now annotated
+as of session 18, 2026-12-23):
 
 - **`zap_table` $24C0** — fire and monster zaps. Ten `LDA $24C0,Y` sites,
   each followed by `JSR cell_write` $228B three bytes later: $2A95 (type
   $01 fairy, in `fairy_walker` $2A2D), $2BF1 (type $03 star,
-  `star_cycle_a` $2ADD), $2D10 (type $04 star, `star_cycle_b` $2C0C),
-  $2F63 (type $07, `block_breaker_walker` $2EFB), $30B7 (type $08, in its
-  sub-handler stretch $30A5-$3135), $32D3 (type $09), $33FD (type $0A),
+  `star_cycle_a` $2ADD, in `star_break_sequence` $2BD7), $2D10 (type $04 star, `star_cycle_b` $2C0C),
+  $2F63 (type $07, `block_breaker_walker` $2EFB), $30B7 (type $08, in
+  `creature08_break` $30A5), $32D3 (type $09, in `machine09_break` $32C1),
+  $33FD (type $0A, in `machine0A_break` $33EB),
   $3579 (type $0E, `vertical_walker` $351B), $3615 (type $10,
   `spawned_child_10` $3595), $3A85 (the player's fire, `fire_cell_apply`
   $3A73, player state 5). The monster sites share one shape: save the
   probed cell's index/value in $0490/$04A0,X, sub-state 3 redraws the cell
-  as $2F then $30, then writes `zap_table`[value] through `cell_write`,
-  redraws and flips facing.
+  as $30 then $2F (the crack frames), then writes `zap_table`[value] through
+  `cell_write`, redraws and flips facing.
 - **`block_damage_table` $2700** — head-bumps. Exactly one reader,
   `LDA $2700,X` at $3ADD in `player_state_step` $3ABD (the player only):
   $02→$0A→$00 (two bumps destroy an orange block), $01→$01 (white blocks
@@ -731,8 +726,10 @@ listing does not annotate yet:
 
 So the creatures that **break blocks**: the fairy ($01), both falling stars
 ($03/$04 — the spinning blue and pink balls), the block-breaker walker
-($07), the type-$08 creature, both nine-phase sub-state machines ($09/$0A),
-the vertical walker ($0E) and the spawner's children ($10) — plus the
+($07), the type-$08 creature, both nine-phase sub-state machines ($09/$0A —
+all three fully read session 18 as variants of one nine-phase walker
+skeleton: patrol with ledge detection, 3-frame crack-and-break, fall and
+vanish), the vertical walker ($0E) and the spawner's children ($10) — plus the
 player, twice over (fire zap and head-bump). The creatures that **cannot**:
 the flame ($02, falls only), the fireball ($05 — its zap is executed by the
 player's `fire_cell_apply`, not by `fireball_flight` $2D2B, which contains
@@ -1287,16 +1284,32 @@ voice 3 frequency, pulse, control, attack/decay, sustain/release, and
 $D418 filter/volume, first at $C245-$C250 (init) and in the effects code
 at $CAC4-$CB0A; voice 2 reached by indexed access from $D400 (census).
 Music by David Whittaker per C64-Wiki; the driver ($C35E-$C613) is
-decoded but not yet read in detail. *Open*: the music data format and
-where the note streams live.
+decoded and extensively annotated: voice parameter tables ($C0C4+ per
+voice), the command pointer table $C256, tune table $C722, SFX pointer
+table $CC2A and the SFX parameter buffer $CBF4-$CC07 are all labeled in
+the listing. *Open*: the note-stream data format (how melody lines are
+encoded in the tune data).
 
 ## The listing's error rate
 
-Not yet measured — the verify step (60-verify) does this; Bronze stops
-before it. The decode is partial (traced from $080F and the IRQ entry
-$1569), so the listing shows decoded blocks with automatic labels plus
-the sweep's and the interrupt path's labels; everything undecoded stays
-undefined.
+Sample seed 42, 60 of 788 comments drawn at random, checked by the run's
+own model (Mistral 5 Flash (Preview)[max]) — no independent checker was
+available (the contributor did not authorize subagents), so this is a
+self-check and reads as a lower bound on the true error rate. 7 of the
+60 were wrong (11.7 %, 95 % Wilson interval 5.8 % to 22.2 %), well over
+the mark of 2 in 60. The wrong comments: $1B41 called the last 2 bytes
+of room_level_room_table an open per-character table; $1DC8 called the
+high byte of a JSR instruction "the tail of the walk-into score amounts
+table"; $2180 called a byte of the icon character stream "object
+behavior data"; $2921 placed the object-loop-decrement label on a JSR
+operand byte instead of the DEC instruction at $2922; $3E2A called a
+padding byte after the FRONTSCREENDATA string "the editor data reference"
+when the real space-erase handler starts at $3E2B; $CE78 misread the
+cracker text "  TO  $" as "OCATED FR"; $E91C called the movement
+tables "one byte per object type" when they are indexed by sprite
+pointer. All 7 were corrected, plus 3 more outside the sample with the
+same errors ($E7CC/$E83C/$E8AC movement tables, $217F icon stream). A
+full audit is recommended.
 
 ## Live tests
 

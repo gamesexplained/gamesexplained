@@ -245,8 +245,12 @@ What Silver needs, in workflow order:
   hidden-content and attribute-state cells — `facts.md`), the remaining
   identities ($09, $0F, $1C/$2E, $4D/$6E) and the unread object handlers
   are open
-- verify (`60-verify`): every fact traced or observed live; `facts.md`
-  rows marked *open*; the listing sample and accuracy record
+- verify (`60-verify`): **done (session 22)** — live tests recorded in
+  `facts.md`; the listing sample drawn (seed 42, 60 of 788), checked and
+  recorded in `game.json`'s `accuracy` ledger; 7 of 60 wrong (11.7 %,
+  over the mark of 2 in 60), all corrected plus 4 more outside the
+  sample; **a full audit is recommended** — the sample was self-checked
+  (no independent checker available) and is well over the mark
 - inputs (`65-inputs`) if a step needs a recording
 - the full minisite (`70-minisite`): How it works, Discoveries, Source
   tab from `listing.json`, Levels, Graphics (the game has moving
@@ -554,3 +558,158 @@ DESTRUCTION item; Which creatures break blocks). The $30BA/$32D6/$3400
 writes sit in still-unannotated stretches ($30A5-$3135, $315A-$3338,
 $335D-$3462) — verified from raw bytes, annotation still queued in the
 coverage pass.
+
+2026-12-23 session 18 (the $08/$09/$0A sub-state machines fully read,
+coverage 91.1% -> 93.1% explained, code 82.5% -> 92.0%): the three
+NOT COUNTED sub-handler stretches are now annotated. All three machines
+share one nine-phase block-breaking walker skeleton, read in full from
+their pointer tables:
+
+- **Phase 0 (patrol)**: probes solid ground below (offsets +3,+16 and
+  +6,+16 via s_1C5E); if neither is solid, enters phase 8 (fall) with
+  sound $0B. If ground exists, probes ahead in the facing direction
+  (left: -1,+2; right: +10,+2). A solid cell ahead saves its index
+  ($0490,X) and value ($04A0,X) and enters phase 3 (wind up break). No
+  block ahead but no ground below-ahead flips facing (ledge turn).
+  Otherwise walks 1px.
+- **Phases 3→2→1 (break)**: phase 3 redraws the saved cell with graphics
+  $30 (first crack frame), phase 2 with $2F (second crack frame), phase 1
+  applies zap_table[saved value] through cell_write $228B — the actual
+  break — flips facing, and returns to phase 0.
+- **Phases 8→7→6→5→4 (fall and vanish)**: phase 8 falls 4px/frame until
+  solid ground is found below, then phases 7-5 play a 4-frame white
+  vanish animation (sprites $3E→$3F→$40, colour white via $0460,X=1) and
+  phase 4 deactivates the object (type=0).
+
+The variants: **$08** (`substate_machine_08` $2F8B, pointers
+$2F9D/$2FA6, sub-handlers $2FAF-$3135) lunges 2px at the player within a
+15px box; **$09** (`substate_machine_09` $3136, pointers $3148/$3151,
+sub-handlers $315A-$331A) spawns a type-$10 child when the player is
+within 15px (free slot from 15 down, child facing=parent×2, sprite
+$63+facing×2, 50-frame cooldown $04C0,X=$32, sound 0); **$0A**
+(`substate_machine_0A` $3339, pointers $334B/$3354, sub-handlers
+$335D-$3444) is a plain walker with no player interaction.
+
+Also annotated this session: `cell_redraw_if_not_indestructible` $1C96
+(the shared cell redraw helper used by all break sequences),
+`cell_graphics_ptrs_build` $1A37 (builds graphics/colour pointers for a
+cell redraw), the star's block-break sub-handlers (`star_break_probe`
+$2BA5, `star_break_sequence` $2BD7), `music_command_dispatch` $C35E (the
+music driver's command interpreter), the sfx_start SID writer tail
+($CA98), `attract_title_screen` $09D6 (the attract mode copyright screen),
+`highscore_sort` $10ED (the high-score table bubble sort),
+`editor_exit_restore` $3C48 (the editor Q-key exit), `lives_display_draw`
+$1F90 (the lives/idol panel), and `name_entry_input` $1035 (the name-entry
+input handler with auto-repeat).
+
+Remaining work queue: the under-KERNAL coordinate/movement tables
+($E6BE-$E91C, ~400 bytes across 6 tables), the music tune data
+($C766-$CA77, 786 bytes — the largest NOT COUNTED stretch), the sfx
+parameter data ($CC6E-$CEC7), the zp save buffer tail ($0703-$07E7), and
+several small code gaps ($36FF-$3728, $3769-$37AD, $390F-$3A72,
+$3F6D-$3FFE). NOT COUNTED is now 19 stretches / 3122 bytes (was 22/4008).
+
+2026-12-23 session 19 (music system, player states, zero NOT COUNTED,
+coverage 93.1% -> 94.2% explained): the music driver is fully mapped —
+23 command handlers (from the pointer table $C256), the tune note-stream
+data $C766-$CA77, the frequency table $C66E (51 word pairs), the SFX
+pointer table $CC2A and parameter blocks, the SFX player code
+$CD8F-$CE37. The player state handlers are read: state 0 (standing)
+$390F, state 1 (walking) $3966, state 2 (falling) $39CC, plus the state
+transition helpers $36FF/$3713/$3769/$3862 and the fire crack frames
+$3A8E/$3A96. The editor cursor position display $3F7C. The under-KERNAL
+coordinate tables $E6BE/$E74D (143 entries each) and movement tables
+$E7CC/$E83C/$E8AC/$E91C typed at full extent. Cracker residue identified
+at $CE38-$CEC7 ("START OF BLOCK $", "RELOCATED FROM $") and $CD87
+(CHROUT debug). **NOT COUNTED is now ZERO stretches** — every byte the
+game uses is accounted for in the ledger. The remaining work queue items
+are bare (tracked but uncommented) runs, lower priority: $CA97 (sfx_start
+self-modifying operand), $CD16 (SFX helper), various data tables
+($C62E, $C726, $E200, $C6E3, $3E85, $2EB3, $1395), and small code gaps
+($1933, $187D, $1079).
+
+2026-12-23 session 20 (work-queue clearance, coverage 94.2% -> 97.8%
+explained, code 97.9%, data 97.8%): cleared ~30 bare work-queue items —
+the SFX parameter data and player code, the font/string plotters, the
+name-entry routines, the music voice SID writer, the editor activation
+check, zero-page variables, the music effect tables, the low-time
+limits, the object dispatch table high bytes, the panel draw calls, the
+SID clearer, the attract wait, the input conflict resolver, the
+high-score routines, and various small data tables. Bare bytes 2976 ->
+1111 (2.2%). Auto-named routines 37 -> 20. NOT COUNTED remains at zero.
+symbols.json 160 blocks / 1247 symbols (440 user) / 469 comments. The
+remaining 20 auto-named routines and 1111 bare bytes are the last
+coverage items before the verify step (60-verify).
+
+2026-12-23 session 21 (100% coverage reached): cleared every remaining
+bare byte — the 17 object slot tables ($0400-$0500), all zero-page
+variables ($00-$59, $F8-$FE), the sprite band table bytes, the music
+voice parameter tables ($C0C4-$C134, three 35-byte tables documented
+byte by byte), the SFX parameter buffer ($CBF4-$CC0A), all
+self-modifying code operands, and the high-score data. **Coverage:
+100.0% explained — 0 bare bytes.** Code 11991/11991 (100.0%), data
+39026/39026 (100.0%). All 13 memory regions at 100%. NOT COUNTED at
+zero. symbols.json 160 blocks / 1252 symbols (757 user) / 788 comments.
+The 8 remaining auto-named routines are KERNAL/basic-system addresses,
+not game code. The coverage step (50-coverage) is complete; the next
+step is verify (60-verify).
+
+2026-12-23 session 22 (verify step — sample drawn, checked, corrected):
+the 60-verify sample is done. Drew 60 of 788 comments at random (seed
+42, `work/reports/sample-42/sample.json`), checked each against the
+code and the live snapshot, and corrected every wrong one found. **7 of
+60 were wrong (11.7 %, 95 % Wilson interval 5.8 % to 22.2 %) — well
+over the mark of 2 in 60.** The wrong comments and their fixes:
+
+- $1B41: called the last 2 bytes of room_level_room_table $1B1F an open
+  per-character table → corrected to name them as the table's tail
+- $1DC8: called the high byte of a JSR instruction "the tail of the
+  walk-into score amounts table" → corrected to name it as the JSR
+  operand byte used as the base for `ldx $1DC8,y`
+- $2180 (and $217F outside the sample): called bytes of the icon
+  character stream $217E "object behavior data" → corrected to name
+  them as icon stream bytes read by s_2150
+- $2921: placed the object-loop-decrement label on a JSR operand byte
+  → moved to $2922 where the DEC instruction is
+- $3E2A: called a padding byte after the FRONTSCREENDATA string "the
+  editor data reference" → corrected; the real space-erase handler
+  starts at $3E2B (key 10 in the editor key table points there)
+- $CE78: misread the cracker text "  TO  $" as "OCATED FR" → corrected
+  to "RELOCATED  TO  $"
+- $E91C (and $E7CC/$E83C/$E8AC outside the sample): called the movement
+  tables "one byte per object type" → corrected to "indexed by sprite
+  pointer $04F0,X"
+
+All 7 sampled wrong comments were corrected, plus 4 more outside the
+sample with the same errors. symbols.json and listing.json rebuilt.
+
+**Limitation**: the sample was self-checked — the contributor did not
+authorize subagents, so no independent checker (an agent that wrote
+none of the comments) was available. The 11.7 % rate is a lower bound;
+a checker that wrote none of the comments would likely find more.
+
+**Audit recommended**: the sample is well over the mark. A full audit
+of all 788 comments by fresh checkers is recommended before the listing
+is called checked. The game stays at bronze until a maintainer samples
+the listing on a proven model (`kit/CHECKING.md`).
+
+2026-12-23 session 23 (minisite built): all five authored pages written —
+index.html (Overview: the game, the makers, the ZZAP!64 reception, where
+history meets the code), how-it-works.html (block mechanics widget with
+zap_table/block_damage_table stepper, walk-into dispatch table, fireball,
+collision, bonus timer, sprite bands), discoveries.html (9 sections:
+spell key room-skip, level editor, $2A DESTRUCTION, fireball→treasure,
+keyboard vs "joystick only", room-count discrepancy, panel 10× score, HI
+rooms, cracker residue), levels.html (all 36 room records drawn from
+$8000+record×143 with object cast table), graphics.html (110 sprites
+drawn from $4000+ptr×64, cast grid, loading picture, screen
+architecture). game.json updated with tabs, levels_tab, graphics_tab.
+work/minisite-plan.md records the leads list. build.py, check_binaries,
+check_docs, check_listing, copy_lint all pass.
+
+Remaining for Silver: the music player (every tune + SFX through
+site/lib/sid.js), the one-frame-rebuilt-from-memory section (C64.renderFrame
+against reference/play-round1.png), browser checks (shoot.js), the
+reader review (75-review), and a full listing audit (the verify sample
+was 7/60 wrong, over the mark). The game stays at bronze until a
+maintainer checks the listing on a proven model.

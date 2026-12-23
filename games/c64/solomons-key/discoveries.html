@@ -1,0 +1,108 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:var(--fm);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:500}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:16px 18px;border-radius:0 6px 6px 0;color:var(--ink-soft)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">{{year}} · {{publisher}}</p>
+  <h1>{{title}}</h1>
+  <p class="sub">Secrets, quirks and bugs. Things a player who finished the game would not know, each verified against the code.</p>
+</header>
+<main class="wrap">
+
+<section id="spell-key">
+  <p class="fig">01 · Secret</p>
+  <h2 class="t">Secret: The spell key skips a room</h2>
+  <p>Walking into cell <code>$31</code>, the spell key (a different graphic from the normal key <code>$03</code>), sets <code>$4A=2</code> before running the normal key collection. <code>$4A</code> is the room step the main loop adds to the room number <code>$1C</code> at a door, normally 1. With <code>$4A=2</code>, the door after this key skips one room. <code>$4A</code> is reset to 1 at the next room start, so the skip applies to exactly one transition. Its only writer in the whole image is <code>walkinto_spell_key</code> <code>$1EEA</code>.</p>
+  <p class="cap">Evidence: <code>walkinto_spell_key</code> <code>$1EEA</code> sets <code>$4A=2</code> then tail-jumps into <code>walkinto_key</code> <code>$1EB0</code>. The main loop at <code>$0885</code> reads <code>$4A</code> and adds it to <code>$1C</code>. Verified in the code 2026-12-22.</p>
+</section>
+
+<section id="editor">
+  <p class="fig">02 · Secret</p>
+  <h2 class="t">Secret: The built-in level editor</h2>
+  <p>The game carries a full room editor. Entering <strong>ASSISTANCE</strong> as the high-score name sets flag <code>$5A=1</code> (check at <code>$0D5C</code>), and holding RUN/STOP sets bit 7 of the input state <code>$13</code>. The editor loop runs when both hold. All 14 keys are read: F1-F4 move the cursor, N/P change the value, * writes the cell, F/B change room, C clears the activation flag, space erases, Q exits, 1/2 set attribute bits <code>$40</code>/<code>$80</code>. The joystick moves the cursor and fire writes.</p>
+  <p class="cap">Evidence: editor loop <code>$3C03</code>, key handler table <code>$3C8D</code>/<code>$3C9B</code> (14 entries), activation check <code>$0D5C</code> with table <code>$0D72</code>. <a href="how-it-works.html#blocks">How it works explains the attribute bits</a> the editor's 1/2 keys set.</p>
+</section>
+
+<section id="destruction">
+  <p class="fig">03 · Secret</p>
+  <h2 class="t">Secret: The $2A DESTRUCTION item phases every star</h2>
+  <p>Walking into cell <code>$2A</code> sets phase 1 on every active type-<code>$03</code>/<code>$04</code> falling star. Each star falls as a white sparkle (sprites <code>$38</code>/<code>$39</code>, colour 1, net 1px/frame) and leaves a pickup block where it lands. The value comes from <code>landing_block_values</code> <code>$2A0D</code> by frame-counter window (<code>$16</code>/2000 pts and <code>$26</code>/fire item observed; 20000 pts = <code>$19</code> is possible). The star then resets to its saved spawn position. Demonstrated live in room 16 with frame-stepped captures.</p>
+  <p class="cap">Evidence: <code>walkinto_destruction</code> <code>$1E8E</code>; live verification 2026-12-22 session 17 (<code>work/s17-destruction.py</code>, screenshots in <code>work/</code>).</p>
+</section>
+
+<section id="fireball-treasure">
+  <p class="fig">04 · Secret</p>
+  <h2 class="t">Secret: Fireballs turn monsters into treasure</h2>
+  <p>ZZAP!64 described the fireball as "turning every guard into an item of treasure." The code confirms it: a fireball touching a monster sets its phase to 1, sending it into <code>falling_mode</code> <code>$298F</code>. The monster falls, lands, and leaves a block behind via <code>block_left_on_landing</code> <code>$29E3</code>. The value cycles through 16 values by frame-counter window. The block it leaves is a collectable item.</p>
+  <p class="cap">Evidence: <code>fireball_flight</code> <code>$2D2B</code>, <code>falling_mode</code> <code>$298F</code>, <code>block_left_on_landing</code> <code>$29E3</code>. <a href="how-it-works.html#fireball">How it works has the full chain</a>.</p>
+</section>
+
+<section id="keyboard">
+  <p class="fig">05 · Quirk</p>
+  <h2 class="t">Quirk: ZZAP says "joystick only". The code reads the keyboard too.</h2>
+  <p>ZZAP!64's review header says "joystick only". The code merges keyboard matrix bits into the same input state byte <code>$13</code> as the joystick: SPACE is fire (bit 4), C= is the fireball (bit 5), A and Z plus two row-5 keys give direction bits. The merge runs through <code>keyboard_merge</code> <code>$199F</code> and the tables <code>$19B7</code>/<code>$19BF</code>/<code>$19C7</code>. Whether the game is fully keyboard-playable is not yet verified end-to-end.</p>
+  <p class="cap">Evidence: <code>play_input_read</code> <code>$1982</code>, <code>keyboard_merge</code> <code>$199F</code>. ZZAP!64 issue 31 (November 1987), page 14.</p>
+</section>
+
+<section id="roomcount">
+  <p class="fig">06 · Quirk</p>
+  <h2 class="t">Quirk: Three sources disagree on the room count</h2>
+  <p>C64-Wiki says 33 levels. ZZAP!64 says "Solomon's mine comprises 20 screens" (and its Lastability box: "Twenty screens"). The code holds 36 room records named 1..30, HI×4, TP, HS, with the main loop wrapping room progression at 34. How these map to each other is not yet resolved.</p>
+  <p class="cap">Evidence: <code>room_to_record</code> <code>$208C</code> (36 entries), <code>room_level_room_table</code> <code>$1B1F</code> (36 entries). <a href="levels.html">Levels draws all 36 records</a>.</p>
+</section>
+
+<section id="score-times-ten">
+  <p class="fig">07 · Quirk</p>
+  <h2 class="t">Quirk: The panel shows 10× the stored score</h2>
+  <p><code>score_add_bcd</code> <code>$1F39</code> adds three BCD bytes to the score at <code>$36-$38</code>. The panel plotter <code>j_210D</code> <code>$210D</code> appends a trailing '0' to the score bytes, so the panel displays 10× the stored value. A treasure stored as 10 displays as 100. The walk-into score table matches the game's own attract-cycle bonus-items table row for row under this rule. The attract table shows panel values; the code stores bytes.</p>
+  <p class="cap">Evidence: <code>score_add_bcd</code> <code>$1F39</code>, <code>score_amounts</code> <code>$1F57</code>, <code>j_210D</code> <code>$210D</code>, <code>walkinto_score_amounts</code> <code>$1DDA</code>. Live-verified 2026-12-22 (<code>work/s16-paneltest.py</code>).</p>
+</section>
+
+<section id="hirooms">
+  <p class="fig">08 · Secret</p>
+  <h2 class="t">Secret: The HI rooms are the bonus prisons</h2>
+  <p>C64-Wiki's solution section describes hidden extra rooms in levels 5, 14, 22 and 30, reached by casting a spell on the key at room 3-3 first. These are the bonus prison rooms. <code>zap_table</code> <code>$24C0</code> maps <code>$03↔$31</code>: zapping a key toggles between the normal and spell key graphics. This is the "spell on the key".. Four HI rooms exist at indices 5, 15, 24, 33 (records 27, 29, 30, 33), each after the room named 5/14/22/30. The wiki warns the HI rooms crash the game.</p>
+  <p class="cap">Evidence: <code>zap_table</code> <code>$24C0</code> (<code>$03→$31</code>, <code>$31→$03</code>), <code>room_to_record</code> <code>$208C</code>. Solved (contributor).</p>
+</section>
+
+
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script>
+// Inline everything. Data extracted from the snapshot goes here as arrays.
+</script>

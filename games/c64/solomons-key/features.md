@@ -73,7 +73,7 @@ $80+v an invisible walk-through cell, $C0+v a solid cracked-looking block
 (`facts.md`, Attribute bits are visual states); the stick moves the
 cursor and fire writes. Activation fully solved: entering ASSISTANCE as the high-score name sets $5A=1 (check $0D5C), and holding RUN/STOP sets $13 bit 7 (keyboard_merge $199F, matrix row 7 col 7 per the c64-reference) — the editor loop runs when both hold, matching the wiki's RUN/STOP note; not yet exercised live end-to-end (needs a game over first) |
 | 33 levels on the C64 | open | three sources disagree: C64-Wiki says 33, ZZAP says "Solomon's mine comprises 20 screens" (and its Lastability box: "Twenty screens"), and the code holds 36 records named 1..30, HI×4, TP, HS with the main loop wrapping room progression at 34 (`facts.md`, Room data) — how these map is open |
-| Hidden extra rooms in levels 5, 14, 22, 30 (cast a spell on the key at room 3-3 first) | traced (lead) | wiki solution section; code lead 2026-12-22: `zap_table` $24C0 maps $03↔$31 — zapping a key toggles between two key graphics, the likely "spell on the key" (`facts.md`) |
+| Hidden extra rooms in levels 5, 14, 22, 30 (cast a spell on the key at room 3-3 first) | solved (contributor) | the HI rooms are the bonus prison rooms; `zap_table` $24C0 maps $03↔$31 — zapping a key toggles between two key graphics, the "spell on the key" (`facts.md`) |
 | Music by David Whittaker; sound effects and background music | traced | driver identified in the code: IRQ-driven tick $C135 → sequencer $C154 → voice steps, tune init $C000 from $119C, tune table $C720, SFX starter $CA78 from $11A8 (`facts.md`, Sound); the note data format is still open |
 | Cheats: POKE 2213,234 and POKE 2214,234 (lives); restart with SYS 2063 | open | C64-Wiki, marked "not tested" there. SYS 2063 = $080F is exactly the game's init entry the depacker jumps to (`orientation.md`) — a useful cross-check; the POKEs not tested |
 | Keyboard controls (cursor keys walk/jump, per the wiki's control list) | traced (reader) / open (mapping) | the play-mode reader `play_input_read` $1982 (from the main loop $0857) merges joystick port 2 and keyboard matrix bits into the input state $13 via `keyboard_merge` $199F and the tables $19B7/$19BF/$19C7 (`facts.md`, Controls); which keys map to which actions is not yet read |
@@ -170,8 +170,9 @@ cursor and fire writes. Activation fully solved: entering ASSISTANCE as the high
   (live-verified 2026-12-22); the name-entry code is only partly read.
 - What the TP and HS room records (34/35, outside the progression wrap
   at 34) contain — the attract screens live in the room system.
-- The "HI" rooms (after levels 5, 14, 22, 30): the wiki warns they
-  crash the game — whether this crack patched that is open.
+- The "HI" rooms (after levels 5, 14, 22, 30) are the bonus prison
+  rooms — solved. The wiki warns they crash the game; whether the
+  release patched that is not verified.
 - The room-count discrepancy: wiki 33 levels, ZZAP 20 screens, code 36
   records with progression wrapping at 34.
 - ZZAP's header says "joystick only", yet the code merges keyboard
