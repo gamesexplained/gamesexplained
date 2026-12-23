@@ -31,6 +31,6 @@ None. The failures this run met either showed themselves or could not be named i
 
 ## What cost the most time
 
-A way to run `test_kit.py --changed` on a new game folder in a few minutes would have saved the most: on this two-core container it had not finished after ten.
+A way to run `test_kit.py --changed` on a new game folder in two or three minutes would have saved the most: on this two-core container it took about ten minutes.
 
 Host: Linux x86_64 cloud container (Ubuntu 24.04.5); VICE x64sc with vice-mcp v4.0.0, which needed eight Ubuntu libraries unpacked into `tools/vice-libs`, as the install notes say; regenerator2000 0.9.20; Node with Playwright's Chromium.
