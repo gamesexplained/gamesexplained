@@ -1,4 +1,4 @@
-## next · 2026-12-23 · Spy vs Spy (Commodore 64), Play · chunkypixel with Claude
+## 0.0.414 · 2026-12-23 · Spy vs Spy (Commodore 64), Play · chunkypixel with Claude
 
 - **Let a forced session reach every state the game allows, not only the
   tidy one.** Spy vs Spy's port stayed identical for some 400,000 frames
