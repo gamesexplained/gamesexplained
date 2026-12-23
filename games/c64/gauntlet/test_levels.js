@@ -17,7 +17,7 @@ const html = g.read(page);
 const lm = html.match(/const LEVELS = (\[.*?\]);/);
 if (!lm) { console.error('no LEVELS data'); process.exit(1); }
 const files = JSON.parse(lm[1]).map((s) => Uint8Array.from(Buffer.from(s, 'base64')));
-const L = g.listing();
+const L = g.listing('parts/game/listing.json');
 const RANGES = [[0x0C00, 0x1000], [0x2000, 0x4000], [0x4808, 0x4868], [0x5008, 0x5068], [0x5808, 0x5868], [0xF600, 0xF800]];
 let bad = 0, monsters = 0;
 const fail = (...w) => { if (bad++ < 10) console.log('DIFFERS', ...w); };

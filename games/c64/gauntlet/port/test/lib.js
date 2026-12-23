@@ -18,13 +18,25 @@ const LEVELS = page('levels.html', 'LEVELS'), HEROES = page('graphics.html', 'HE
 // and changed operands as the files have them (loaded.js), and the heroes' shapes where their files
 // load. The game copies those of the two heroes chosen and writes over the rest.
 function memory(heroes = [0, 1]) {
-  const ram = loadListing(path.join(GAME, 'listing.json'));
+  const ram = loadListing(path.join(GAME, 'parts/game/listing.json'));
   for (const run of require('./loaded.js').trim().split(/\s+/)) { const [a, b] = run.split(':'); ram.set(Buffer.from(b, 'hex'), parseInt(a, 16)); }
   ram.fill(0, 0, 0x0A00); ram.fill(0, 0x0A00, 0x1000); ram.fill(0, 0x1800, 0x4800); ram.fill(0, 0x7000, 0x8000);
   HEROES.forEach((h, i) => { ram.set(h.subarray(0, 0x600), 0x2000 + 0x800 * i); ram.set(h.subarray(0x600), 0x7000 + 0x200 * i); });
   ram[N.heroes_loaded] = 0;
   ram[N.selected_heroes] = heroes[0]; ram[N.selected_heroes + 1] = heroes[1];
   return ram;
+}
+
+// The title program's memory as its loader starts it ($2800), and its files by their place in its
+// list of names: the pictures and sprites, the tune, the font, and none for the game itself, whose
+// place in memory stays empty
+function frontMemory() {
+  const ram = loadListing(path.join(GAME, 'parts/front/listing.json')), F = require('./front-files.js');
+  for (const run of F.loaded.trim().split(/\s+/)) { const [a, b] = run.split(':'); ram.set(Buffer.from(b, 'hex'), parseInt(a, 16)); }
+  const file = (a, n) => ram.slice(a, a + n), b64 = s => Uint8Array.from(Buffer.from(s, 'base64'));
+  const files = [b64(F[0]), b64(F[1]), b64(F[2]), b64(F[3]), file(0x1000, 0x1FC), null, new Uint8Array(0), file(0x7000, 0x1000)];
+  ram.fill(0, 0, 0x2000); ram.fill(0, 0x3B00, 0x10000);
+  return { ram, files };
 }
 
 // The KERNAL's routines the game calls for its disk, as hooks: SETLFS, SETNAM, CLOSE and PLOT do
@@ -93,4 +105,4 @@ function player(kind, seed) {
   };
 }
 const view = m => ({ M: m.ram, keys: m.keys, get joy() { return m.joy; }, set joy(x) { m.joy = x; }, get joy1() { return m.joy1; }, set joy1(x) { m.joy1 = x; } });
-module.exports = { player, view, GAME, REPO, START, PASS, KEY, FRAME, LINE, LINES, Machine, N, LEVELS, HEROES, HOOKS, memory, boot, rng, series };
+module.exports = { player, view, GAME, REPO, START, PASS, KEY, FRAME, LINE, LINES, Machine, N, LEVELS, HEROES, HOOKS, memory, frontMemory, boot, rng, series };

@@ -21,7 +21,7 @@ const WORK = ['scratch', 'scratch_2', 'scratch_3', 'tile_x', 'tile_y', 'probe_x'
   'tiles_x', 'tiles_y', 'probe_cell_x', 'probe_cell_y', 'fire_dist', 'sfx_step_a', 'sfx_step_b', 'arg_9E8F', 'power_name_hi', 'arg_B164', 'hero_name_arg_hi',
   'arg_B7C4', 'poison_name_hi', 'power_reset_target', 'power_reset_target_hi', 'pickup_target', 'pickup_target_hi', 'turn_target', 'turn_target_hi',
   'hidden_glyph_src', 'style_src_lo', 'style_src_hi', 'hero_name_ptr', 'hero_name_ptr_hi', 'music_cmd_lo', 'music_cmd_hi'];
-const at = new Map(require('../../listing.json').index.map(i => [i.n, i.a]));
+const at = new Map(require('../../parts/game/listing.json').index.map(i => [i.n, i.a]));
 const IGNORE = [[0x2A, 0x2B], [0x04, 0x05], [0x80, 0x85], [0x8C, 0x99], [0xB0, 0xBF], [0xF7, 0xFA], [0x8A79, 0x8AF6], [0x8B4D, 0x8BCA], [0x8C03, 0x8C7B],
   ...WORK.map(n => { if (!at.has(n)) throw new Error('no ' + n); return at.get(n); })];
 
