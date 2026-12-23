@@ -1,0 +1,217 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1942</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+canvas{image-rendering:pixelated;max-width:100%;display:block}
+.n42-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.n42-out{font-size:15px;color:var(--ink-soft);margin:12px 0 0;min-height:1.6em}
+.n42-wide{overflow-x:auto}
+.n42-wide canvas{max-width:none}
+.n42-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.n42-tbl th,.n42-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.n42-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.n42-scroll{overflow-x:auto}
+.n42-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.n42-cast figure{margin:0;font-size:14px;color:var(--ink-soft)}
+.n42-cast canvas{width:100%;border-radius:6px;margin-bottom:6px}
+.n42-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.n42-two img,.n42-shot{width:100%;image-rendering:pixelated;border-radius:6px;display:block}
+@media (max-width:700px){.n42-two{grid-template-columns:1fr}}
+a{color:var(--link)}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1986 · Elite</p>
+  <h1>1942</h1>
+  <p class="sub">Up to eight planes share the sky, because the C64 has eight sprites. The largest enemy takes seven of them, and everything smaller has to make way.</p>
+</header>
+<main class="wrap">
+<section id="cast">
+  <p class="fig">01 · The cast</p>
+  <h2 class="t">Every plane, at the game's own pace</h2>
+  <p class="lede">A sprite is a small picture the video chip can put anywhere on the screen. Each is 24 pixels wide and 21 high. A small plane is one sprite, a medium bomber two, the big bomber three, and the giant seven.</p>
+  <div class="plate"><div class="n42-cast" id="n42-cast"></div><p class="cap">Each picture plays the way the game plays it. The colours are those of the enemy that uses it.</p></div>
+  <p>The game has eight sprites in all and gives one to you. Seven are left for the enemies, and each size of plane has its own fixed sprites. A small plane whose sprite is taken by a bomber stays out of the picture, and its turn to appear waits until the bomber has gone (<code>draw_enemies</code>). Wingmen take the sprites of two small planes and one bomber (<code>free_wingman_sprites</code>), so your POW can make enemies vanish.</p>
+</section>
+<section id="flash">
+  <p class="fig">02 · Damage</p>
+  <h2 class="t">A bomber flashes faster as it weakens</h2>
+  <p class="lede">A medium bomber takes twelve hits. After the first one it starts to flash red, and the time between changes is as many frames as it has hits left.</p>
+  <div class="plate"><canvas id="n42-flash" width="304" height="70" style="width:100%"></canvas><div class="n42-row" style="margin-top:14px"><button id="n42-hit">Hit all three</button><button id="n42-new">New planes</button></div><p class="n42-out" id="n42-hp"></p></div>
+  <p>With eleven hits left the plane changes colour between four and five times a second. With one hit left the plane changes colour on every frame. The big bomber and the giant take sixteen hits and follow the same rule (<code>medium_hit_points</code>, <code>big_hit_points</code>, <code>giant_hit_points</code>). The <a href="how-it-works.html#pow">wide gun</a> counts as two hits.</p>
+</section>
+<section id="shots">
+  <p class="fig">03 · Shots</p>
+  <h2 class="t">Bullets are drawn like letters, again on every move</h2>
+  <p class="lede">With every sprite in use for planes, the shots have to come from somewhere else. The game builds them from characters. A character is a picture of 8 by 8 pixels, made for letters, and the sea and the islands are built from them too.</p>
+  <div class="plate"><canvas id="n42-shot" width="304" height="160" style="width:100%"></canvas><p class="cap">Left: a shot crossing an island. Right: the character that holds it, enlarged, remade for each cell it enters.</p></div>
+  <p>A character fills a whole 8 by 8 cell, so a plain bullet character would punch a square hole in the landscape. To avoid that, the game copies the picture of the character behind the shot, draws the bullet over the copy, and puts the copy on the screen (<code>move_player_shots</code>). When the shot moves on, the old character goes back.</p>
+  <p>Sixteen characters are kept free for this: eight for your shots and eight for the enemies'. That sets the limit of eight enemy shots in the air. It also makes hits cheap to find. The game looks at the characters under a plane, and any number from 0 to 7 is an enemy bullet (<code>check_bullets_and_pickup</code>).</p>
+</section>
+<section id="frame">
+  <p class="fig">04 · One frame</p>
+  <h2 class="t">The program steps in four times during each picture</h2>
+  <p class="lede">The panel at the top and the landscape below use different characters, colours, and scrolling. The game changes the video chip's settings while the picture is being drawn.</p>
+  <div class="plate"><canvas id="n42-frame" width="384" height="272" style="width:100%"></canvas><p class="n42-out" id="n42-line"></p><p class="cap">One frame of LAST 20 STAGE, drawn from the game's memory. Point at the picture or tap it to see which part of the program is in charge there.</p></div>
+  <table class="n42-tbl"><thead><tr><th>Line</th><th>Routine</th><th>What it does</th></tr></thead><tbody>
+  <tr><td>74</td><td><code>irq_play_top</code></td><td>Moves the scroll on by a pixel and switches to the landscape's characters.</td></tr>
+  <tr><td>85</td><td><code>irq_play_colours</code></td><td>Sets the landscape's three colours and brings in the enemies' sprites.</td></tr>
+  <tr><td>90</td><td><code>irq_play_wave</code></td><td>Loads the next wave, if the landscape has asked for one.</td></tr>
+  <tr><td>230</td><td><code>irq_panel_and_play</code></td><td>Reads the joystick, plays the sound, moves every plane, and prepares the panel for the next frame.</td></tr></tbody></table>
+</section>
+<section id="loading">
+  <p class="fig">05 · Loading picture</p>
+  <h2 class="t">The picture you see while the disk loads</h2>
+  <p class="lede">The first thing on the disk is a picture for the wait. Its copyright line gives Capcom's name in full, Japan Capsule Computers (UK) Ltd, and 1984, the year of the arcade game.</p>
+  <div class="plate"><canvas id="n42-load" width="320" height="200" style="width:100%"></canvas><p class="cap">Drawn from the two files that hold it. The letters RCG stand at the lower left, above the brown line.</p></div>
+  <p>RCG is the artist's signature. Rory Green drew graphics for Elite's <a href="../commando/index.html">Commando</a> and <a href="../bomb-jack/index.html">Bomb Jack</a>, and the initials would fit him, though the game itself does not name the artist.</p>
+</section>
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* n42-lib */
+// Shared by this game's pages: pictures drawn from the listing's bytes, in the colours the game sets.
+const N42 = (() => {
+  const RGB = C64.PAL.map(c => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; });
+  let M = null; const cache = new Map();
+  const w = a => M[a] | M[a + 1] << 8;
+  const ready = C64.load('listing.json').then(L => { M = N.M = L.ram; return N; });
+  function mk(W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+  // a multicolour sprite: %01 the first shared colour, %10 its own, %11 the second shared colour
+  function spr(p, col, s1, s2) {
+    s1 = s1 === undefined ? 1 : s1; s2 = s2 || 0;
+    const k = p + ',' + col + ',' + s1 + ',' + s2; if (cache.has(k)) return cache.get(k);
+    const base = p >= 1000 ? p : 0x4000 + p * 64, c = mk(24, 21), g = c.getContext('2d'), im = g.createImageData(24, 21);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 12; x++) {
+      const v = M[base + y * 3 + (x >> 2)] >> 6 - 2 * (x & 3) & 3; if (!v) continue;
+      const q = RGB[v === 1 ? s1 : v === 2 ? col : s2];
+      for (const d of [0, 1]) { const o = (y * 24 + x * 2 + d) * 4; im.data[o] = q[0]; im.data[o + 1] = q[1]; im.data[o + 2] = q[2]; im.data[o + 3] = 255; }
+    }
+    g.putImageData(im, 0, 0); cache.set(k, c); return c;
+  }
+  const put = (g, p, x, y, col, o) => { o = o || {}; g.drawImage(spr(p, col, o.s1, o.s2), x, y, 24 * (o.wx || 1), 21 * (o.wy || 1)); };
+  // a character: multicolour with [background, $D022, $D023, 0], or one colour on nothing
+  function glyph(g, set, code, x, y, cols, mc) {
+    for (let r = 0; r < 8; r++) { const b = M[set + code * 8 + r];
+      if (mc) for (let i = 0; i < 4; i++) { const v = b >> 6 - 2 * i & 3; if (cols[v] === null) continue; g.fillStyle = C64.PAL[cols[v]]; g.fillRect(x + 2 * i, y + r, 2, 1); }
+      else { g.fillStyle = C64.PAL[cols]; for (let i = 0; i < 8; i++) if (b >> 7 - i & 1) g.fillRect(x + i, y + r, 1, 1); } }
+  }
+  const text = (g, s, x, y, col) => { [...s].forEach((ch, i) => { const c = ch.charCodeAt(0); glyph(g, 0x4000, c & 63, x + 8 * i, y, col); }); };
+  // the landscape records of a stage, from the carrier that opens it to the one that ends it
+  function records(stage) {
+    const out = []; let a = w(0xb230 + 2 * stage);
+    for (;;) { const r = [...M.slice(a, a + 8)]; out.push({ a, map: (r[0] | r[1] << 8) + 1, last: r[2], times: r[3], cols: [r[6] & 15, r[4] & 15, r[5] & 15, 0], land: r[7] & 1, wave: r[7] >> 6 & 1, end: r[7] >> 5 & 1 }); if (out.length > 1 && r[7] & 32) return out; a -= 8; }
+  }
+  // the whole landscape as a canvas, and the row at which each record begins, counted from the bottom
+  function landscape(stage) {
+    const R = records(stage), rows = [], marks = [];
+    R.forEach(r => { marks.push({ r, row: rows.length }); for (let t = 0; t < r.times; t++) for (let y = r.last; y >= 0; y--) rows.push([r.map + y * 38, r]); });
+    const c = mk(304, rows.length * 8), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = new Uint32Array(im.data.buffer);
+    const P = RGB.map(q => (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0);
+    rows.forEach(([m, r], i) => { const top = (rows.length - 1 - i) * 8, set = r.land ? 0x5000 : 0x3000;
+      for (let x = 0; x < 38; x++) { const code = M[m + x]; for (let y = 0; y < 8; y++) { const b = M[set + code * 8 + y], o = (top + y) * 304 + x * 8; for (let k = 0; k < 4; k++) D[o + 2 * k] = D[o + 2 * k + 1] = P[r.cols[b >> 6 - 2 * k & 3]]; } } });
+    g.putImageData(im, 0, 0);
+    return { canvas: c, rows: rows.length, marks };
+  }
+  const waves = stage => { const n = records(stage).filter(r => r.wave).length, a = w(0xba60 + 2 * stage); return Array.from({ length: n }, (_, i) => w(a + 2 * i)); };
+  // one enemy, in as many sprites as its size takes; phase is the propellers'
+  function plane(g, e, pic, x, y, col, phase) {
+    if (e < 7) put(g, pic, x, y, col);
+    else if (e < 10) { if (!phase) pic = pic === 0x85 ? 0x0c : pic === 0x83 ? 0x0e : pic; put(g, pic, x, y, col, { wy: 2 }); put(g, pic + 1, x + 24, y, col, { wy: 2 }); }
+    else if (e === 10) { const q = phase ? 0x9b : 0x8a; put(g, q, x, y, col); put(g, q + 1, x + 24, y, col); put(g, 0x9d, x + 12, y + 21, col); }
+    else { const s = { s1: 13 }, a = phase ? 0xa0 : 0x0a, q = (p, dx, dy, o) => put(g, p, x + dx, y + dy, col, Object.assign({}, s, o));
+      q(0xa4, 60, 63, { wx: 2 }); q(0xa3, 72, 21, { wy: 2 }); q(0xa2, 120, 21, { wx: 2 }); q(a + 1, 96, 21); q(a, 48, 21); q(0x9f, 0, 21, { wx: 2 }); q(0x9e, 72, 0); }
+  }
+  // run fn(frame) at the game's 50 frames a second while the element is on the screen
+  function run(el, fn) {
+    let on = false, last = 0, due = 0;
+    const tick = t => { if (!on) return; due += Math.min(100, t - last); last = t; let n = 0; while (due >= 20 && n++ < 5) { due -= 20; fn(n); } if (due > 100) due = 0; requestAnimationFrame(tick); };
+    new IntersectionObserver(q => { const v = q[q.length - 1].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; }).observe(el);
+  }
+  const hasPow = s => waves(s).some(a => M[a + 2] && M[a + 2] < 128);
+  const N = { M, ready, hasPow, w, mk, spr, put, glyph, text, records, landscape, waves, plane, run, AREA: s => String.fromCharCode(...M.slice(0x12c3 + 18 * (s - 1 >> 2), 0x12c3 + 18 * (s - 1 >> 2) + 18)).trim(),
+    POW: ['the wide gun', 'three rolls again', 'two wingmen', 'every enemy explodes'] };
+  return N;
+})();
+/* end n42-lib */
+</script>
+<script>
+N42.ready.then(({ M }) => {
+  const $ = i => document.getElementById(i), w = N42.w, sea = C64.PAL[6];
+  const seq = (a, pace) => { const f = []; while (M[a + f.length]) f.push(M[a + f.length]); return { f, pace }; };
+  // name, size as a slot number, frames, frames a picture, colour
+  const range = (a, n) => [...M.slice(a, a + n)];
+  const cast = [
+    ['Your plane', 0, [0x63], 1, 15], ['Your plane, banking', 0, [0x61, 0x63, 0x62, 0x63], 25, 15], ['Your roll', 0, [...range(0x0ccb, 8), 0x63, 0x63], 8, 15], ['A wingman arriving', 0, [...range(0x10ea, 8), 0x87, 0x87, 0x87], 5, 15],
+    ['Small plane, looping', 0, seq(0xba92, 4).f.concat(0x7e), 8, 15], ['Small plane, circling', 0, [0x7e, 0x7f, 0x6d, 0x80, 0x81, 0x82, 0x75, 0x7d], 12, 2], ['Small plane, rolling over', 0, [0x6d, 0x90, 0x91, 0x92, 0x93], 8, 5],
+    ['Medium bomber', 7, [0x85], 1, 15], ['Medium bomber, turning', 7, [0xae, 0x94, 0xb0, 0x96, 0xb2, 0x98, 0xb4, 0xa5, 0xb6, 0xa8], 12, 5], ['Big bomber', 10, [0x9b], 1, 5], ['The giant', 11, [0x9e], 1, 5],
+    ['Small explosion', -1, range(0x0ee1, 18), 1, M.slice(0x0ef3, 0x0ef3 + 18)], ['Large explosion', -2, range(0x0f05, 36), 1, M.slice(0x0f29, 0x0f29 + 36)], ['Your plane exploding', -1, range(0x0d63, 30), 1, M.slice(0x0d81, 0x0d81 + 30)]];
+  cast.forEach(([name, size, f, pace, col]) => {
+    const fig = document.createElement('figure'), c = N42.mk(size === 11 ? 190 : 96, size === 11 ? 116 : 58), g = c.getContext('2d'); g.imageSmoothingEnabled = false; c.setAttribute('role', 'img'); c.setAttribute('aria-label', name);
+    fig.append(c, name); $('n42-cast').append(fig); let t = 0;
+    const draw = () => { const i = (t / pace | 0) % (f.length + (size < 0 ? 12 : 0)), ph = t >> 2 & 1; g.fillStyle = sea; g.fillRect(0, 0, c.width, c.height); if (i >= f.length) return;
+      const k = typeof col === 'number' ? col : col[i];
+      if (size === 11) N42.plane(g, 11, 0, 11, 16, k, ph); else if (size === 10) N42.plane(g, 10, 0, 24, 8, k, ph); else if (size === 7) N42.plane(g, 7, f[i], 24, 8, k, ph);
+      else if (size === -2) { N42.put(g, f[i], 24, 8, k, { wy: 2 }); N42.put(g, f[i] + 1, 48, 8, k, { wy: 2 }); } else { g.save(); g.scale(2, 2); N42.put(g, f[i], 12, 4, k); g.restore(); } };
+    draw(); N42.run(c, () => { t++; draw(); });
+  });
+  // the flash
+  { const c = $('n42-flash'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; let P, t = 0;
+    const fresh = () => { P = [[7, 12, 40, 14], [10, 16, 130, 14], [7, 12, 216, 14]].map(([s, hp, x, y], i) => ({ s, hp, full: hp, x, y, red: 0, ft: 0, pic: i ? 0x83 : 0x85, boom: -1 })); say(); };
+    const say = () => { $('n42-hp').textContent = 'Hits left: ' + P.map(p => p.hp).join(', ') + '. ' + (P.some(p => p.hp > 0 && p.hp < p.full) ? 'Frames between changes: ' + P.map(p => p.hp > 0 ? p.hp : 'gone').join(', ') + '.' : P.every(p => p.hp > 0) ? 'No plane is damaged.' : ''); };
+    const draw = () => { g.fillStyle = sea; g.fillRect(0, 0, 304, 70); P.forEach(p => { if (p.hp > 0) N42.plane(g, p.s, p.pic, p.x, p.y, p.red ? 2 : p.s === 10 ? 5 : 15, t >> 2 & 1); else if (p.boom < 36) { const q = M[0x0f05 + p.boom], k = M[0x0f29 + p.boom]; N42.put(g, q, p.x, p.y, k, { wy: 2 }); N42.put(g, q + 1, p.x + 24, p.y, k, { wy: 2 }); } }); };
+    $('n42-hit').onclick = () => { P.forEach(p => { if (p.hp > 0) { p.hp--; p.ft = p.hp * 2; if (!p.hp) p.boom = 0; } }); say(); draw(); }; $('n42-new').onclick = () => { fresh(); draw(); };
+    fresh(); for (let i = 0; i < 6; i++) $('n42-hit').onclick(); draw();
+    N42.run(c, () => { t++; P.forEach(p => { if (p.hp > 0) { if (p.hp < p.full && --p.ft < 1) { p.ft = p.hp; p.red ^= 1; } } else if (p.boom < 36) p.boom++; }); draw(); }); }
+  // a shot as a character
+  { const c = $('n42-shot'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const L = N42.landscape(24), top = L.canvas.height - (L.marks[2].row + 19) * 8, cols = L.marks[2].r.cols, R = L.marks[2].r; let t = 0;
+    const cx = 5, draw = () => { const row = 19 - (t >> 4) % 20; g.fillStyle = '#23262d'; g.fillRect(0, 0, 304, 160); g.drawImage(L.canvas, 0, top, 152, 160, 0, 0, 152, 160);
+      const my = 17 - (row - 1), code = my >= 0 && row >= 2 && row < 19 ? M[R.map + (row - 2) * 38 + cx] : M[0x9721 + cx], set = row >= 2 && row < 19 ? 0x5000 : 0x3000, pal = [6, cols[1], cols[2], 0];
+      g.fillStyle = '#ffe14a'; g.fillRect(cx * 8 - 1, row * 8 - 1, 10, 10); g.drawImage(L.canvas, cx * 8, top + row * 8, 8, 8, cx * 8, row * 8, 8, 8); g.fillStyle = '#000'; g.fillRect(cx * 8 + 2, row * 8, 2, 8);
+      const x0 = 184, y0 = 32, im = g.getImageData(cx * 8 * 1, row * 8, 8, 8).data; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const o = (y * 8 + x) * 4; g.fillStyle = `rgb(${im[o]},${im[o + 1]},${im[o + 2]})`; g.fillRect(x0 + x * 12, y0 + y * 12, 12, 12); }
+      g.strokeStyle = '#ffe14a'; g.strokeRect(x0 - .5, y0 - .5, 97, 97); };
+    draw(); N42.run(c, () => { t++; draw(); }); }
+  // the frame
+  { const F = {"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"","vic":[0,0,62,145,86,145,152,214,176,214,65,10,0,12,167,177,32,27,0,0,0,255,216,30,17,116,241,0,255,0,0,255,240,240,252,255,243,241,240,245,255,255,255,255,242,242,255],"cia2":[150,63],"cpu":[47,53],"writes":[[74,21,53282,240,0],[74,25,53283,240,0],[76,30,53265,2,2],[77,17,53272,21,21],[77,41,53270,208,208],[77,47,65534,93,93],[85,60,53282,245,5],[86,4,53281,254,14],[86,11,53283,253,13],[86,27,18425,12,12],[86,35,18426,13,13],[86,43,18427,12,12],[86,51,18428,13,13],[87,20,65534,184,184],[91,9,65534,220,220],[266,23,53271,0,0],[278,14,53271,24,24],[279,11,53255,213,213],[279,16,53257,213,213],[282,34,53271,30,30],[283,30,53251,144,144],[283,35,53253,144,144],[305,22,53265,155,27],[305,28,53281,240,0],[305,38,53282,252,12],[305,44,53283,255,15],[305,54,53270,216,216],[305,60,53272,17,17],[306,26,18428,255,255],[306,36,18427,255,255],[306,46,18426,255,255],[306,56,18425,255,255],[307,25,65534,15,15]],"colour":"CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkAAAcHBwcHAAAJAAMDAwMDAAkABAQEBAQACQAHBwcHBwcHBwcHAAkJCQEBAQEBAQEACQAABQUFBQUJAAACAgIAAAkAAAABAQEBAQEBAAkJCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA==","ram":[{"a":16408,"b":"PGbAwMDCZjw="},{"a":16424,"b":"/sbA+MDAxv4="},{"a":16440,"b":"PGbAzsbGZjzGxsb+xsbGxn4YGBgYGBh+"},{"a":16480,"b":"wMDAwMDGxv4="},{"a":16504,"b":"fObGxsbGznw="},{"a":16528,"b":"/MbG/NjMxsZ8xsB8BgbGfA=="},{"a":16552,"b":"xsY="},{"a":16560,"b":"xsbGxsbGbDg="},{"a":16600,"b":"ABj/fhgYGDwAfmdnfnxuZw=="},{"a":16640,"b":"AAAAAAAAAAAAGBg="},{"a":16744,"b":"AAAAAH4AAAA="},{"a":16768,"b":"AGzGxsbGxmw="},{"a":16800,"b":"AAwcLEz+DB4="},{"a":16896,"b":"FWpvbGxsbGxVqv8AAAAAAFSp+Tk5OTk5bGxsbGxsbGwALGtra1sUAFWq/zwsLCwsbGwvHxsHBgEAAAAAwPDwUAAAAAADDw8FOTn49OTQkEA5OTk5OTk5OQ=="},{"a":17056,"b":"up4="},{"a":17064,"b":"qqo="},{"a":17072,"b":"P+o="},{"a":17080,"b":"6wA="},{"a":17088,"b":"FwA="},{"a":17096,"b":"a6U="},{"a":17152,"b":"AAAAAAAAAAADAAADAAANP//56qqmlVVlCqqlAAOmAAAJAAANAAACAAACAAACAAACAAAKAAApAACpAAABAAAA"},{"a":17216,"b":"AAAAAAAA1QAAwAAA8AAAv//8vqqruVVWuqqgusAAvAAA8AAAwAAAwAAAwAAAwAAA4AAA6AAA+gAAwAAAAAAA"},{"a":17408,"b":"QEFBQUFBQUFBQUVBQUFBQUFBRUFBQUFBQUFFQUFBQUFBQUFBQUFBQkMgIBMDDxIFICBEIAwJFgUTIEQgEg8MDBMgRCAICQcILRMDDxIFIEpGRzAwMDAwMDAgRCAgGxsbICBEICAcHBwgIEQgICAwMDQwMDAwIEhJICEhISEhFhUgICAgICAgICAgICAg0iEhISEhISFUVVYgICBXWFkhICAhIW0hISG6ICAgICAgICAgICAgINIhISEhIW4hISEh09PTISEhISAgISEhISEhIVRVViAgICAgICAgIHEhISEhbSEhISEhISEhIW0hISEgIJWWl5iZFyEhISHT09PT09PT09MhISEhISEhIW0hISEhISEhISEhICBMTExMTEzv8PEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISAgTExMTExMTExM9SEhISEhISEhbiEhIW0hISEhISEhISEhISEhbiEgIExMTExMTExMTMzNziEhISEhISEhISEhISEhISEhISEhISEhISEhICBMTExMTExMTExMTExzc3Nz7/DxISEhISFuISEhISFtISEhISEhtCAgTExMTExMTExMTExMTExMTExMTMzNziEhISEhISEhISFuISEhtEwgIExMTExMTExMTExMTExMTExMTExMTExzc3Nz7/DxISEhISEhtExMICBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTMzNzs/Q0UxMTCAgTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEwgIExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMICBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTCAgTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEwgIExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMICBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTCAgTExMTExMTExMTExMTExMTExMTExMB0xMTExMTExMTExMTExMTEwgIExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMICBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTCAgTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEwg"},{"a":18424,"b":"/////////2M="},{"a":20536,"b":"9fX1/VddVV0="},{"a":20648,"b":"wADAAADAAMBXXVdVXVdVV1VVVVVVVVWq"},{"a":20736,"b":"AAAAAAAAAABVVVVVVVVVVQ=="},{"a":21088,"b":"dVV13VddVV0="},{"a":21152,"b":"zHDcV1dVVVUAAMAAzHRXVQAAAAAAwEx3AAAAAAADMd0AAAMAMx3VVTMNN9XVVVVV"},{"a":21352,"b":"VVVVZVVVVVVVVVZaVVVVVQ=="},{"a":21384,"b":"DQMNBTUN1XU="},{"a":21400,"b":"qlV13VddVV0="},{"a":21672,"b":"VVWq3VddVV1VVVWqV11VXVVVVVWqXVVdVVVVVVWqVV1VVVVVVVWqXQ=="},{"a":21920,"b":"VlZWWVtZZZ0="},{"a":21968,"b":"cMBwUFxwV10="},{"a":22112,"b":"lWV53lddVV1VVVVVlWlWXVVVVVVVVZVqVVVVVVVVVqlVVVVVVmmVXVZZZZ1XXVVd1VXVVVXVVdXcV1VVVVVVVQ=="},{"a":22392,"b":"qVZ13VddVV1VlWneV11VXVVVVVWVZVle"},{"a":22440,"b":"lWWVZZVllWU="},{"a":22720,"b":"AAAABEEQAwzAPd986Z5rWZ5lqZ5q6Z5rPd98AxzAAwDAAQBABgGABwHAAgCAAQBAAf9ADdVwCerwAAAAAAAA"},{"a":32704,"b":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":170,"colour_cells_changed_during_frame":0}}, c = $('n42-frame'); C64.drawFrame(c, F, 1); const keep = document.createElement('canvas'); keep.width = c.width; keep.height = c.height; keep.getContext('2d').drawImage(c, 0, 0);
+    const B = [[0, 73, 'The panel. Its settings were made at the bottom of the frame before.'], [74, 84, 'irq_play_top: the scroll and the landscape\'s characters. The lines here are black while the switch happens.'], [85, 89, 'irq_play_colours: three colours and seven sprites for the play area.'], [90, 229, 'The play area. The main loop runs now, moving shots and checking for hits.'], [230, 311, 'irq_panel_and_play: joystick, sound, and every plane\'s next move, just below the picture\'s busiest part.']];
+    const say = l => { const b = B.find(q => l <= q[1]); $('n42-line').textContent = 'Line ' + l + '. ' + b[2]; };
+    say(150); c.onpointermove = c.onpointerdown = ev => { const r = c.getBoundingClientRect(), y = Math.max(0, Math.min(271, (ev.clientY - r.top) * 272 / r.height | 0)), g = c.getContext('2d'); g.drawImage(keep, 0, 0); g.fillStyle = 'rgba(255,225,74,.8)'; g.fillRect(0, y, c.width, 1); say(y + 16); }; }
+  // the loading picture: 1,000 bytes of screen colours, 8,000 of bitmap, 1,000 colour cells in 500 bytes
+  { const D = Uint8Array.from(atob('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AwMAAAAAAABnmebd5tnm2arq6nq6erp52err6urq66Z7e/vq+/u6u+/7+/7/////qur6/r+/7/tXd39/f/+/7///////////V5apqqqqqqokyLJdp6qqqSAIC8gCwjCsMAAAAAAAQEAMDAwDAwAAAAAAAAAAwMAwAAAAAAAAAAAAAAAAAAADDg8PDw8DPuqqwMDAwP+qqqoAAAAAAPCsqwAAAAADAw8/Aw8////////wDgwzzMMM84gigAKIIsAMQhmmGYAAAACbZ5hAAwMDAwMDB6enp6en///////////////////1Wv/////1Wqqq///1WqqqoID1WqqqoAAAAP/88AAAAAAAgAAAAAAAAAMAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAMDAMAAAAAAgIgIEhIEhAAAICAgCAgoObZ5tnm2eY5unm5ebptnm2mlqampqqvu6q7u6pWVVVVr/r66qqqamn3vburr5trmr/vf3/f3/b5//vuu+677////////v777/v777//////rKuqqqqqqqoAAMCwrKuqqwAAAAADA8z8MDAM/M8zMAwAAAADDjr6Pjrq/+qqqaaaqabfamqqqquqqqrq6rr//6uqur++r/67////P/+87Lv////wAAAAAM/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMDAwMDp6elqqqqqqD1WqqqqqAAAP///MAAAAAAqIAAAAAAAAMAAAAAAAIrvwAAAAM+6qqrAAM+6qqrvuo+6qqqvempqbBcXFxwcHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAgIAAAAAIEQXBcUxMQwDNv8/OTZNTlOe/f53n2eZZn29fbufb5/v//qllVqllVWqamqqqmpaqmaZppmmqaap6a+3rbedt6//v7/v7/v7/r+///////////////////9VVVVVV15eeF54eODzjAwzDDwzyworL68PDzr6Oi7Pzw8//v766//Oaqqqqqv+u+6vr///u+667v/+//vvv///rvvu+/77/v/vu++/87PM7AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAMAAAAAAAM+6wAAAAM+6++tAAM///766qo+319fV1VVVf++q6tWWmqr67////////+qqqqqqqqqq6Wnl5ywcMAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAoAgCAIAAAATR0AcBFQFAWaZ5v8/enoe23u7//7ed1+WqZWWq73//1paa6t23ff/qqqqqqvdd91nr7fff99///7//////d///7+/7+/3+/5VV1def3V11+CAgwww8fHcy8grI4+/P/+//z8/z8/z8vPy+/zz4LjuAoAgiyKLLju77rvvv++//7//////////v7+/7+/v+/j///z+/P7M7owsjDCwMMDAAAAAAAAAAAMAAAAAAAM+6gAAAAM++rrqAAM+6qqqqq4+6qqqq77qq//7//quvr791aWppZVWWqr////6qqqqqldXV1f3/vqr/vrq6qqvuuqqqqu+6q+x1a/8rLDAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjgMDAwA/AACrqqqq//87Oqrq6ur6+nre///////////////////////+//v/+//+qqqqqqq6/s5VVVVXX19bWt3d9dX39f/v6+zs//////////8/P87PzvP+++677rvuu+677rvuu++777/vv//////////////+/////vvvv/7zw8z+//+7/ossjDP/7rvvAAM/zrr66qr+6qqqqqqq6v//+/r/v++///uv//////+v////////+/7//vv6+6v7/v/+67////////6qqqu+6v7+q676qqu8rrrqq7zAAQGvsMJFRVUVVTAwt7exta2s0NDQwMDw4PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzAAAAAAAAAM8AAAAAAAAAzwAAAAAAAAD/AAAAAAAAAPwAAAAAAAAA/wAAAAAAAA0qDQMDAwAAXatXV1VV1dWqZapV1dXV9ar/qqqqqqqqqv//qqqqqqvO///Dv9XZav6tlhWmqen6Kv6666///r7//////3577vvuu+677rvuu+677rvvv++/77///////////////vvv//7777v///7//vvu++677vvuu+677rvvu+6/9erqqqr+p1///////3/+/v/7+/rrv//////vv////vvv/////7rqqqqqq77qurq7rvqu7uuvu+6u76zwAKqrrPAAAAAAwAAAAAAAKAACAgKiAgoKCv//////////r6+rraujo6vw8Ozt7Mz8vAAAAADAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAz4AAAAAAP+rrgAAAAD/qqqqAAAAAP+qqqoAAAD/qqqrvwAAAP+v//3VAAD/76+vr6o1N/6q+vr+VnX/qqqqqquuV/66uunrp67+nnp56aWVlWqqqqmlp7//l11dddVVVfX///+vr7677vvuu+677rvuu+6777vvv/+////////9/f////77/vvv+++//7/+//6uu+677rvuu+677rvuu+67vu6++rv+6ur///7rv////6u+6qqqqqqr+rq6urrv+u6qqquu+q7u6q+67q7u66ywru7r7LDAAACssMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgCAgACAgwMz8///z8///////////+rqqur66upq+j4Lq6urq7iwMAAAAAAAAAAAAAAAAAAAAAAAAAADz//AAMODj/////qqqqq+////7q66uqqqvr//////////////v76+urq6v+/v6+vr7/+////////v75VVVZqqqqqq1urr6++vvvurrq66aeunvqeeunppZWWVqurr7+/1dX1////////rqr6//fXV1dfX/vuu+677vvvu++777////////////7++v/33967vvvvu++//rv+++6uu+677rvuu7vuu+677rv/u++777vv/v7qqqqqq/6q7qqqq77qru7qrvqu7uqu6quu7uqq77LcV67vsMCgIIgiwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAACAAAAAiPz/P/////z+qqqqqqqqqqqurqrqqqqug/+//z8zO/vgAAABAQ0x/8wADDzz88PDA///////////7/vv++/77/rvvu+677rvu/////7/vu+//6vr+/////6/9p6qqqur6Wmqq6v77+++mpqrv/////3/Vf/3399/e/urrp66eeup66amllppaaqWXl1dXV1dW+vr+/vrqqqqqqqqqqqqqqq+rqqqqqqq/+///f19X///////++vrqq+urr667vvvuu++/77/+u/7777/vv/77/v/+u+677rvu/+677rvuu/2+7r76uv/1VWaqaqVf////pmlX//////9+6qqqqqqqqldXVVVVVVVViCLI4shyeF7AwPA8z7PMMwAAAAAAAMAwAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAIiICAgIAAAA/Pz+/v////6qqqqqqq6urU1dXV1dfX1z6/7s//+vr409Pc3zMMDDAwAAAAAAAAAD///////8/P/v+//7//v/+u+677rvuu+6777/vv/+//v////////vu+v3///////+66tr1/////6qqqZd/////17///fX11VfWVlldXXXVVaqqapqap6++VllpZZWVVVf9////v7//v6rq6vr6+v7+f39/f/////7//vr66qurrquuu7777rvvu++/77f////77/vv//////vu////////d//////++ur//7+/v29vb6qqqqqqqqqqqqqqqqqqqquqqqqqqqu++qqqqqqqqqqqqqqqqqqqqqpcXldXV1VVVYgiiCKP4sjizDzPs8wzzDMAAADA8DDMMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIqKqpoqKiEPqqqqqKCrlyWPv7f31/f3fO/9/PCwwAAAwAAAAAAAAAAAAAAAAAAAAP/vv+/7Pz8+//7////+//677rvuu+77/rvuu+677rvuu+677rvuu+6/77vuu+677//////////+//7++urrq66pppmZaqqqq6qqq69//vr6aaWVVVdXXXarr7755ZfWte+7blvel1Z1/f//u+666ur6+qqrra+//3fd/3///uqqf////urq6ur/+qqqqqqqqrvuu+qrqqVR//766qmUVar///7qqqv//62tTVdrqqqpVVZqZVXV1dW/+qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqlVVVVVXXlxyyOLL44giiCLMM8irzCOMM8wzzDPMM8wzwMDwPM8zzDMAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOw4PDg8DAwP//7/+v+6/7vv+v+6/77/+u+677rvuu+677rvuu+677rvvv++/8776/vr6666uuup93ddXVlhXf1pqqqmlpf//lVddX33////llVab/z777uV5XX/77rvu5ZZf/rvuu+6rr/vuu+677/qqqurq+vo6///////////f39qb//////qqv/////7qq//////qqqr////6qqqqqv/+qqqqqqqq6qqqqqqqqqp1dXVdXV1XV1VVVVVVVVd/VVVVVVd///5VVVd+yyuv/1d+6Cr488jiyK66Muyvi+KsO8wzzDPMM+qrjDPMM8wwzDPPPPDAAAD8wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPvu++4/Pjs+u+677rvvv+777rv+++6/77vuu++877zwu+v+6+8/P/+qr7///////v///////rvu////7rvuu+/77rvuu+6//rvuu+677/uru+677r/qqqq77rv+q6qrq7vvvOzwwAAADs4+Mw8PAwOqqqVVVVVV1fqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu+qqqqqqu/+92qqqu//+133Vd/////7rvu/////7///f388/fd5Z1NkairrK/8+8gz/Dr888wzzDPMs8wzzzzwAMwz/MAAAAAAwAAAAAAAAAAAAAAAAwwMDgAAAADAM7OzAAAAAPAcDOwAAAAAPMPL6wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////rvuD/7////vu+677vvuu+6777vvu+y7++uv88/P/M/66u7//vs/7rv+uvvuv+6ru+uru/7r6rqqqqv+rrq66urq/676urrqq/wArq6urr/AAACqqqv8AAAAALzAAAAAAAAAAAAAAAAAAAAAAAA/IwACCNU1D6qqCwIqVVVV/6qqqrtVVf+qq6q6qlV/f/+/66qI+7+rqqpVWQC677quq1VWGbvuu+677vt+u++777vvu+/++vLq4qmmkSyzrDPMM888zDPMP/DAAADMMMAAAAAAAAAAAAADDww8AAAAP8EDD3sAAAD/Ffeu/w4MDAzMzMwMs7CwsLMzM7P88ADwLKwsLOvLy8vK8/P7AAAA/Kvvs/wAAAAAAAMDDwAAAA/wwAMtAAAA/4r+1/8AAADAsPBwwAAAAAAAAAAAu+677rvuu/+77rvuu+6///vu/vq6+vr+rK+vs7Owv77rqrurq////+rqqq//////rq///vrr7DCv86ywwACgiMAAAAAAACiAAAAAAAAAPMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwAAAAAAAAD/Dw8zPDgAAPzAIIgCAgAAz/D4yAACAADAMAgIAAAAAA+jgAKAAAAAX14TBIECAAC/773t/DAAAPji+AAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICArGxoaGhrs8PB/QfqvPwAAAP8q+13/Dw8PD8/Pzw9zMzMz87Ozs8zczMz87Ozs+/Pz8//39/cAAAAAAAAAAAwMDwsLCwsLOzx8X9D+688AAAD/in7X/wAAAMCw8HDAAAAAAAAAAAAPAAD/AKqqVf8PAP8AqqpV//8D/wNXVaqqqqqqqqrq6r+rqqqqqqut/PPM/8DVVaqAAACqAP//VVBEAFUA//+qQBQAVQD//6rMPAD/AKqqVQAAAP8AqqpVAAAA/wCqqlUAAAD/AKqqVQAAAP8AqqpVAAAA/wCqqlUAAAD/AKqqVQAAAP8AqqpVAAAA/wCqqlUAAAD/AKqqVQAAAP8AqqpVAAAA/wCqqlUAAAD/AKqqVQAAAP8AqqpVAAAA/wCqqlUAAAD/AKqqVQAAAP8AqqpVAAAA8AyopFA5OTk6Dg4DAHBwXFdX3b8qAAAA//Z91aoNDQ0Pz8+NA3NzMzMz83PAXFxMzMz8XPDX19b1PT8PAwAAwD9q/nf/CwsLC8LCwABcXFfV1fevCgAAAP/9X/WqAAAAwHOxkkAAAACqAP//VQAAqgD//1UAAACqAP//VQAAAKoA//9VACoqqgD//1UAUEBVAKqq/wAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAACqAP//VQAAAKoA//9VAAAAqgD//1UAAABVAP//qgAAAFUA//+qAAAAVQD//6oAAABVAP//qgAAAFUA//+qAAAAVQD//6oAAABVAP//qgAAAFUA//+qAAAAVQD//6oAwAUABVVQAFVQBREREAAAAQAAEWZhFRABERUAEVEBEVEQZmAPABAQDwAVEAERFQERUQEREQBmAAES/xEAYREREREQEAFVAVERERERH/IAEfkAAAAREQAREREAEAARERIBzBERIhEREQEREREREREQARERERERERDHABAA+5AAAAAAAA//ABEAAAAAd3dvMzALn/8AwzALDwALAAAHd3d3d//zMAD///8G8AAAAAAAACd3d3IA//8zAM////8AAAAAAAALJ3IGAAD//z8ADP///wAAAAAACwsAAAZgAGsL8wAP///wAABgAAAAAAZhAAAAawsLAAD/8AAAAAAAAAZmZgAA/wBrd3d3AMAA+QAAAAAGZmAAAPH/G2AAAAAAAAAAAAAGYGAAAAAAEfwRAABmEWYAAAAAAGAAAAAACwAf/7sAAABmYAAAAAAAAAzAAGYLEB//uwAAAAAA8AAAAAAM///wBmsA//+xAAAAAP8AAAAAAPEf//AGZmAf9VEAAAAAAAAAD////xAAAGZmAAAACwAAAAAAAAAA//AAAAZmZmZmDxELAAAAAAAAAB//8GAAZmZmZmZmZmEAAAAABgsLDxEREA9rAWZmZvZmYAAAAJmWZmZmZmZmZmZpZmZmZmZpmZmJmZmZmZmZmZmZmZmZmZmZmZk='), q => q.charCodeAt(0)), g = $('n42-load').getContext('2d');
+    for (let i = 0; i < 1000; i++) { const s = D[i], k = D[9000 + (i >> 1)] >> (i & 1 ? 0 : 4) & 15, cs = [14, s >> 4, s & 15, k]; for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { g.fillStyle = C64.PAL[cs[D[1000 + i * 8 + y] >> 6 - 2 * x & 3]]; g.fillRect(i % 40 * 8 + x * 2, (i / 40 | 0) * 8 + y, 2, 1); } } }
+});
+</script>
