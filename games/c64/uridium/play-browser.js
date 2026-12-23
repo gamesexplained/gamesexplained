@@ -1,9 +1,8 @@
 'use strict';
 // Drives the Play tab in Chromium with real keys: the title comes up and its music plays, the
 // Players button and F1 change the game's setting, a tap of Space starts a game, the Manta leaves
-// its transporter, the arrows fly it, Space fires,
-// as often as it is tapped, P and Pause pause the game and go on, and Give up
-// goes back to the title. Wide, and on a phone (the title and its button). Watched in the game's
+// its transporter, Space fires as often as it is tapped, P pauses the game and Pause goes on, the
+// up arrow flies the Manta and the Dreadnought scrolls, and Give up goes back to the title. Wide, and on a phone (the title and its button). Watched in the game's
 // frames, not in seconds, so a slow machine passes too. No errors.
 const assert = require('assert');
 const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
@@ -37,44 +36,51 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         await page.keyboard.press('F1');
         await until(async () => await byte('players') === 1, 'F1 goes back to one');
 
-        await page.keyboard.press('Space');                    // a tap, down and up at once
-        await until(async () => await byte('game_mode') === 2, 'a tap of Space starts a game');
-        await until(async () => await byte('manta_state') === 1 && await byte('speed') !== 0, 'the Manta flies out of its transporter');
-        await page.keyboard.down('ArrowUp');
-        await until(async () => await byte('manta_y') === 0x62, 'the up arrow takes it to the top');
-        await page.keyboard.up('ArrowUp');
-        const a = await picture(); await frames(20);
-        assert.notStrictEqual(await picture(), a, 'the Dreadnought scrolls');
-        await page.keyboard.press('Space');
-        await until(async () => await page.evaluate(() => { const M = UridiumPlay.rt.M; for (let x = 0; x < 6; x++) if (M[UridiumNames.shot_step + x]) return true; return false; }), 'Space fires');
-        // quick taps of fire all reach the game, and with the stick held down none of them rolls the Manta
+        // As the Manta comes out of its transporter: six quick taps of fire all reach the game and
+        // fire, with the stick held down none of them rolls the Manta, and then a tap of P pauses.
+        // All of it is timed in the game's frames, from the first in which the Manta flies: left
+        // to itself the Manta soon hits something, and while it blows up the game reads neither
+        // the stick nor RUN/STOP, so keys pressed by this machine's clock can come too late.
         await page.evaluate(() => {
           const { rt } = UridiumPlay, N = UridiumNames, run = rt.runFrame;
           const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
-          const seen = window.seen = { turns: 0, rolled: false, n: 0 };
-          let was = rt.M[N.fire];
-          rt.runFrame = () => {                                // a tap every seven frames, three of them down
-            if (seen.n === 0) key('keydown', 'ArrowDown');
-            if (seen.n < 42 && seen.n % 7 === 0) key('keydown', 'Space');
+          const seen = window.seen = { turns: 0, rolled: false, shot: false, done: false, n: 0 };
+          let was = 0, look = 0;
+          while (rt.M[N.rotating_lo + look] + 256 * rt.M[N.rotating_hi + look] !== N.pause_check) if (++look > 7) throw new Error('no look for RUN/STOP');
+          rt.runFrame = () => {
+            // fire let go too, or the first tap would run into the one that started the game
+            if (seen.n === 0 && !(rt.M[N.game_mode] === 2 && rt.M[N.manta_state] === 1 && rt.M[N.speed] !== 0 && rt.M[N.fire] !== 0)) return run();
+            if (seen.n === 0) { was = rt.M[N.fire]; key('keydown', 'ArrowDown'); }
+            if (seen.n < 42 && seen.n % 7 === 0) key('keydown', 'Space');   // a tap every seven frames, three of them down
             if (seen.n < 42 && seen.n % 7 === 3) key('keyup', 'Space');
-            if (++seen.n === 60) key('keyup', 'ArrowDown');
+            if (seen.n === 60) key('keyup', 'ArrowDown');
+            // the game looks for RUN/STOP in one frame of eight: P goes down just after a look, the longest wait
+            if (seen.n > 60 && (rt.M[N.frame] & 7) === look) { key('keydown', 'KeyP'); key('keyup', 'KeyP'); rt.runFrame = run; seen.done = true; }
+            seen.n++;
             const F = run();
-            rt.M[N.manta_lost] = 0;
             if (rt.M[N.fire] !== was) { was = rt.M[N.fire]; seen.turns++; }
             if ((rt.M[N.manta_state] & 3) !== 1) seen.rolled = true;
+            for (let x = 0; x < 6; x++) if (rt.M[N.shot_step + x]) seen.shot = true;
             return F;
           };
         });
-        await until(async () => await page.evaluate(() => window.seen.n) > 60, 'the taps are made');
+        await page.keyboard.press('Space');                    // a tap, down and up at once
+        await until(async () => await byte('game_mode') >= 2, 'a tap of Space starts a game');
+        await until(async () => await page.evaluate(() => window.seen.done) === true, 'the Manta flies out of its transporter and the taps are made');
         const seen = await page.evaluate(() => window.seen);
+        assert.strictEqual(seen.shot, true, 'Space fires');
         assert.strictEqual(seen.turns, 12, 'six taps of fire are six');
         assert.strictEqual(seen.rolled, false, 'and roll nothing');
-        await page.keyboard.press('KeyP');
         await until(async () => await byte('game_mode') === 3, 'P pauses');
         await until(async () => await page.locator('[data-act="pause"]').getAttribute('aria-pressed') === 'true', 'and Pause shows it');
         await frames(40);
         await page.locator('[data-act="pause"]').click();
         await until(async () => await byte('game_mode') === 2, 'Pause goes on');
+        await page.keyboard.down('ArrowUp');
+        await until(async () => await byte('manta_y') === 0x62, 'the up arrow takes it to the top');
+        await page.keyboard.up('ArrowUp');
+        const a = await picture(); await frames(20);
+        assert.notStrictEqual(await picture(), a, 'the Dreadnought scrolls');
         await page.locator('[data-act="abandon"]').click();
         await until(async () => await byte('game_mode') === 0, 'Give up goes back to the title');
         await until(async () => await byte('sound_mode') === 1, 'and its music');

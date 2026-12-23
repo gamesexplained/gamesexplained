@@ -352,3 +352,12 @@ the game on the way out of full screen; the keys had no touch control; and
 sentences on the landing, the start, the random numbers and what differs
 from a C64 were put right. Left for the steward: two rows of
 `controls.html` (`TODO.md`).
+
+On 23 December 2026 CI failed `play-browser.js` once in ten slowed runs, with
+11 changes of fire counted for six taps. The first tap had run into the shot
+before it, which the page still held down. Repeated runs also failed at the
+pause, before and after that was put right: the Manta, left to fly on by
+itself, was blowing up when P was pressed, and `manta_explodes` does not look
+for RUN/STOP. Both were faults of the check, not of the page. It now makes the
+taps and the pause in the Manta's first frames of flight, counted in the
+game's frames, and passed 20 slowed runs of 20, five at a time.
