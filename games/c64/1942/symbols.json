@@ -83,16 +83,6 @@
   },
   {
    "start": 2,
-   "end": 4,
-   "type": "Undefined"
-  },
-  {
-   "start": 5,
-   "end": 7,
-   "type": "Code"
-  },
-  {
-   "start": 8,
    "end": 2127,
    "type": "Undefined"
   },
@@ -143,46 +133,26 @@
   },
   {
    "start": 5186,
-   "end": 7010,
-   "type": "Code"
-  },
-  {
-   "start": 7011,
-   "end": 7015,
-   "type": "Byte"
-  },
-  {
-   "start": 7016,
    "end": 12028,
    "type": "Code"
   },
   {
    "start": 12029,
+   "end": 32798,
+   "type": "Byte"
+  },
+  {
+   "start": 32799,
+   "end": 32814,
+   "type": "Code"
+  },
+  {
+   "start": 32815,
    "end": 32815,
    "type": "Byte"
   },
   {
    "start": 32816,
-   "end": 33408,
-   "type": "Code"
-  },
-  {
-   "start": 33409,
-   "end": 33409,
-   "type": "Byte"
-  },
-  {
-   "start": 33410,
-   "end": 35415,
-   "type": "Code"
-  },
-  {
-   "start": 35416,
-   "end": 35416,
-   "type": "Byte"
-  },
-  {
-   "start": 35417,
    "end": 36167,
    "type": "Code"
   },
@@ -1973,16 +1943,6 @@
   },
   {
    "start": 59211,
-   "end": 59752,
-   "type": "Code"
-  },
-  {
-   "start": 59753,
-   "end": 59757,
-   "type": "Byte"
-  },
-  {
-   "start": 59758,
    "end": 59848,
    "type": "Code"
   },
@@ -2824,12 +2784,6 @@
    "name": "right_wingman_state",
    "type": "ZeroPageAbsoluteAddress",
    "kind": "user"
-  },
-  {
-   "address": 179,
-   "name": "zpp_B3",
-   "type": "ZeroPagePointer",
-   "kind": "auto"
   },
   {
    "address": 180,
@@ -5659,7 +5613,7 @@
   },
   {
    "address": 7011,
-   "name": "unused_after_jump",
+   "name": "skipped_delay_check",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -7843,7 +7797,19 @@
   },
   {
    "address": 32768,
-   "name": "unused_before_overlays",
+   "name": "reset_header",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 32799,
+   "name": "restart_on_reset",
+   "type": "UserDefined",
+   "kind": "user"
+  },
+  {
+   "address": 32815,
+   "name": "spare_byte_3",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -8089,7 +8055,7 @@
   },
   {
    "address": 33409,
-   "name": "spare_byte_1",
+   "name": "spare_instruction_1",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -8695,7 +8661,7 @@
   },
   {
    "address": 35416,
-   "name": "spare_byte_2",
+   "name": "spare_instruction_2",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -12883,7 +12849,7 @@
   },
   {
    "address": 59753,
-   "name": "unused_before_driver",
+   "name": "spare_instruction_3",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -13432,6 +13398,24 @@
    "name": "ghosts_leftover",
    "type": "UserDefined",
    "kind": "user"
+  },
+  {
+   "address": 64789,
+   "name": "KERNAL_RESTORj",
+   "type": "Predefined",
+   "kind": "system"
+  },
+  {
+   "address": 64931,
+   "name": "KERNAL_IOINITj",
+   "type": "Predefined",
+   "kind": "system"
+  },
+  {
+   "address": 65371,
+   "name": "KERNAL_CINTj",
+   "type": "Predefined",
+   "kind": "system"
   },
   {
    "address": 65530,
@@ -14284,7 +14268,7 @@
   {
    "address": 2560,
    "type": "line",
-   "text": "80 bytes of program that nothing calls. Bytes $0A0E to $0A2B are the same, at the same address, as part of Elite's Commando: a leftover of the programmer's previous game."
+   "text": "80 bytes of program that nothing calls. Bytes $0A0E to $0A2B are the same, at the same address, as part of Elite's Commando, a game by another programmer, Chris Butler."
   },
   {
    "address": 2640,
@@ -15804,7 +15788,7 @@
   {
    "address": 7011,
    "type": "line",
-   "text": "Five bytes between a jump and the next routine, which nothing reaches."
+   "text": "A test nothing reaches: it would leave the big bomber alone while its delay runs, as the checks of the other enemies do, but the branch before it lands five bytes too far, just behind it. A big bomber still waiting to appear could be shot; all the waves of the game give it a delay of 0, so it never shows."
   },
   {
    "address": 7016,
@@ -16359,7 +16343,17 @@
   {
    "address": 32768,
    "type": "line",
-   "text": "48 bytes at the front of the message screens' code that nothing reads."
+   "text": "A cartridge's autostart header in RAM: two vectors to restart_on_reset, the letters CBM80 the KERNAL looks for after a reset, and a signature, -> S.M.G. JUNE/JULY 86. It makes a reset start the game again, where a player would otherwise get back to BASIC."
+  },
+  {
+   "address": 32799,
+   "type": "line",
+   "text": "Runs when the machine is reset with the game in memory: sets the chips and the KERNAL's variables up as a power-on does, then starts the game at game_entry."
+  },
+  {
+   "address": 32815,
+   "type": "line",
+   "text": "A stray zero after the restart routine."
   },
   {
    "address": 32816,
@@ -16434,7 +16428,7 @@
   {
    "address": 33409,
    "type": "line",
-   "text": "A stray byte between two routines."
+   "text": "A stray CLC between two routines."
   },
   {
    "address": 33410,
@@ -16589,7 +16583,7 @@
   {
    "address": 35416,
    "type": "line",
-   "text": "A stray byte between two routines, before enter_high_score."
+   "text": "A stray RTS before enter_high_score."
   },
   {
    "address": 35417,
@@ -21184,7 +21178,7 @@
   {
    "address": 59753,
    "type": "line",
-   "text": "Five bytes before run_sound that nothing reaches."
+   "text": "The end of an older routine, an ADC, a store and an RTS, that nothing reaches."
   },
   {
    "address": 59758,

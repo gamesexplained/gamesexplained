@@ -9,16 +9,41 @@ was tried), **confirmed** (in the code, consistent with the emulator),
 
 Sources:
 
-- <site or document>, <address>, read <date>
+- C64-Wiki, "1942", https://www.c64-wiki.com/wiki/1942, read 23 December 2026
+- ZZAP! 64 Christmas Special 1986 (issue 21), page 193, scan read 23 December 2026
+- Commodore User 38, November 1986, pages 40-41, scan read 23 December 2026
+- The instructions of the ZX Spectrum version, https://sunsite.icm.edu.pl/packages/sinclair/docs/instructions/games-text/1942.txt, read 23 December 2026
+- The Cutting Room Floor, "1942 (Commodore 64)", https://www.tcrf.net/1942_(Commodore_64), read 23 December 2026
+
+No scan of the C64 instructions was found.
 
 ## Features
 
 | Feature | Status | Where |
 |---|---|---|
-| | open | |
+| Joystick in port 2 | live | `irq_panel_and_play` |
+| SPACE loops the plane, three loops a life, safe while looping | live | `irq_panel_and_play`, `rolling` |
+| The plane reaches about the middle of the screen | confirmed | `steer_up` |
+| Each stage starts and ends on a carrier | live | `take_off_frame`, `fly_to_carrier` |
+| 24 levels, then the first again | live | `stages_left` |
+| Five or six formations a stage | live | `stage_waves` |
+| Planes missed come back round | confirmed | the scripts of the looping waves |
+| Large bombers take several hits, more in later levels | differs | hit points are the same in every stage (`reset_hit_points`) |
+| Shooting a whole formation leaves a POW | differs | a set number of the wave's planes is enough (`planes_to_pickup`) |
+| POW: more fire power, two wingmen | live | `take_pickup` |
+| POW on the third phase brings the escort | live | LAST 22 STAGE |
+| Losing a life goes back to the beginning of the level | differs | to its second wave once the third has come (`lose_life`) |
+| High-score table | live | `enter_high_score` |
 
 ## Beyond the documentation
 
-Found in the code, not in the manual.
+- Two sets of initials unlock a pause and a stage select.
+- A reset restarts the game; RESTORE returns to the title.
+- The pickup's effect follows the stage's number, not the pickup.
+- Sprites of Ghosts 'n Goblins and data of Commando came along on the disk.
 
 ## Open questions
+
+- Who are GJF and AEB, second and third in the high-score table, and why do the initials ESL unlock the pause?
+- What do the six unused sprites `$D7` to `$DC` show?
+- Which assembler wrote the chain of records at `$2F0D`?
