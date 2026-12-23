@@ -38,10 +38,14 @@ const FORCED = {
     if (since === 3) { for (let i = 1; i < 4; i++) poke(N.score + i, r(10) << 4 | r(10)); if (r(2)) poke(N.score + 1, r(3)); }
     if (since > 40 && r(20) === 0) { poke(N.manta_lost, r(2) ? 0x80 : 1); poke(N.lives, 1); }
   },
+  // the same, with nobody there to enter a name
+  absent(...a) { FORCED.scores(...a); },
+  // two players, the second out first
+  second(poke, M, r, n, since) { if (since > 40 && r(20) === 0) { poke(N.manta_lost, 0x80); if (M[N.player] === 2) poke(N.lives, 1); } },
   // a score about to carry, all the way at times, and lives by the dozen
   carry(poke, M, r, n) {
     safe(poke, M);
-    if (n % 50 === 0) { poke(N.score_3, r(100) < 50 ? 0x95 : 0x80); poke(N.score_2, 0x99); if (r(6) === 0) { poke(N.score_1, 0x99); poke(N.score, 0x99); } }
+    if (n % 50 === 0) { poke(N.score_3, r(100) < 50 ? 0x95 : 0x80); poke(N.score_2, 0x99); if (r(6) === 0) { poke(N.score + 1, 0x99); poke(N.score, 0x99); } }
     if (n % 90 === 0) poke(N.lives, [0x09, 0x19, 0x99, 0x98, 0x03][r(5)]);
   },
   // the Manta anywhere and at any speed, moved only while it flies level (edge-on at the ends of
@@ -52,7 +56,7 @@ const FORCED = {
     if (n % 45 === 0 && (M[N.manta_state] & 0x83) === 1 && M[N.map_pos_hi] > 0 && M[N.map_pos_hi] < 14) poke(N.speed, M[N.manta_state] & 4 ? 1 + r(8) : -1 - r(8));
   },
 };
-const KIND = { land: 'one', late: 'slow', round: 'one', scores: 'one', carry: 'one', whole: 'one', levels: 'one', hot: 'one', flight: 'one' };
+const KIND = { land: 'one', late: 'slow', round: 'one', tour: 'idle', scores: 'one', absent: 'patient', second: 'two', carry: 'one', whole: 'one', levels: 'one', hot: 'one', flight: 'one' };
 
 function run(o) {
   const F = o.port || loadPort();                  // port: the one a page carries (../../test_play.js)
@@ -78,6 +82,8 @@ function run(o) {
       if (o.timing) o.timing(st, P);
       const d = ls.compare();
       checked++;
+      // a demonstration whose time runs out before it crashes
+      if (o.kind === 'tour' && m.ram[N.game_mode] === 1 && st.to === 0x221A && m.ram[N.counter] > 1) for (const M of [m.ram, P.M]) M[N.counter] = 1;
       // the frames begun since: the sticks and keys change here, where both sides stand at one place
       for (; due > 0; due--) play(v);
       if (d && !off) { off = Object.assign({ at: st.to, frame: m.frames }, d); ls.stopped = true; }
@@ -101,7 +107,7 @@ function run(o) {
 
 if (require.main === module) {
   const frames = +(process.argv[2] || 8000), want = process.argv[3] || 'all', seeds = +(process.argv[4] || 1);
-  const kinds = want === 'all' ? ['idle', 'keys', 'one', 'two', 'sticks', 'pause', ...Object.keys(FORCED)] : want.split(',');
+  const kinds = want === 'all' ? ['idle', 'tour', 'message', 'keys', 'one', 'two', 'sticks', 'pause', ...Object.keys(FORCED)] : want.split(',');
   const seen = new Uint8Array(65536), used = new Set();
   let ok = 0, n = 0, all = null;
   for (const kind of kinds) for (let seed = 1; seed <= seeds; seed++) {

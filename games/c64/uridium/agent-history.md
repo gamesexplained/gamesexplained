@@ -308,3 +308,36 @@ time in the air, against ZZAP! 64's "progressively meaner". `fire_control`
 fires on the release as well as the press, as Braybrook's "Uridifire"
 says and Controls already showed. Turner's "anti-Rignall" routines were
 not identified, and the page says so.
+
+## The Play tab (23 December 2026)
+
+chunkypixel asked for a Play tab, uploaded the disk image again, and asked
+for the Dreadnought picker to wait (`TODO.md`). The port was written from
+the listing before anything was run beside the game, and the first
+lockstep got as far as the first pass of play.
+
+**What the lockstep found in the port.** The map column's two bytes read in
+the wrong order (`$30`/`$31` run high byte first); `++` and `--` on a byte,
+whose value in JavaScript is 256 or -1 where the byte wraps, so the
+chamber's countdown never moved; and a byte kept in a variable before it
+wrapped, which put a generator port's flash a page away. The last two came
+to light only once memory was compared at every checkpoint. Compared at
+the start of each pass of play, as at first, the chamber ran a step wrong
+and the game and the port parted 600 frames later.
+
+**A difference that was the game's.** After a session of deaths the two
+halls of fame differed. The port compared scores properly and the game
+does not (`$181B`, `facts.md`). It was then shown in VICE.
+
+**An old measurement put right.** The notes said play dropped one frame in
+twenty, from 382 passes in 400 frames of `play-level1.vsf`. That snapshot
+stands in the launch, before the play loop starts, so the count took in the
+launch's last frames. Counted from the first pass, there is one a frame.
+
+**Input in the lockstep** first changed on the frame, and a pass that ran
+over the frame's end read the stick on either side of the change. It now
+changes at a checkpoint.
+
+**VICE** v4.0.0's Linux build needs shared libraries the container had not
+got. They were unpacked from Ubuntu's packages into `tools/`, with nothing
+installed.

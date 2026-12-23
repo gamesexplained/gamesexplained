@@ -74,7 +74,7 @@ function create(o) {
     if (lastLine < ln) {
       while (lastLine < ln) { lastLine++; if (lastLine % LINES === cmp) latch |= 1; }
       // the changes to what the video chip reads: the map is copied as the beam goes down it
-      if (ln > looked || t >= (frameIdx + 1) * FRAME) { vm.at(t, cur.writes, bank()); looked = ln; }
+      if (ln - looked >= 4 || t >= (frameIdx + 1) * FRAME) { vm.at(t, cur.writes, bank()); looked = ln; }
     }
     while (t >= (frameIdx + 1) * FRAME) {
       done.push(cur); if (done.length > AHEAD) done.shift();
