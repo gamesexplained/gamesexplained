@@ -16,12 +16,16 @@ Usage:
                                    that named text in it; named text no longer found
   skill_usage.py --game <dir>...   check those games' lines: the format, the skill and
                                    the words; exit 1 on a problem
+  skill_usage.py --game <dir>... --since <commit>
+                                   the same, but a passage the line already named at that
+                                   commit may have left its skill: skills are edited, and
+                                   an old game's record of what it read stays as it was
   skill_usage.py --stopgaps [<n>]  passages marked <!-- until #n -->, all or issue n's:
                                    words standing in for a fix, deleted when it lands
   skill_usage.py --test            self-test on a made-up kit, writing nothing here
 No dependencies.
 """
-import bisect, glob, os, re, shutil, sys, tempfile
+import bisect, glob, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HEADING = "## Skill text that changed what I did"
@@ -39,8 +43,12 @@ FORMAT = 'write it as  - `<skill>`: "<words copied from the skill>": what it cha
 def parse(path):
     """The game's named skill text: {present, placeholder, none, items: [(line, skill,
     words, effect)], problems: [(line, message)]}. Format only; check() finds the words."""
+    return parse_text(open(path, encoding="utf-8").read())
+
+
+def parse_text(text):
     r = {"present": False, "placeholder": False, "none": False, "items": [], "problems": []}
-    lines = open(path, encoding="utf-8").read().splitlines()
+    lines = text.splitlines()
     start = next((i for i, ln in enumerate(lines) if ln.strip().lower() == HEADING.lower()), None)
     if start is None:
         return r
@@ -163,8 +171,19 @@ def resolve(idx, raw, words):
     return None
 
 
-def check(gdir, idx, root):
-    """Every problem with a game's named skill text: format, skill and words."""
+def named_at(commit, gdir, root):
+    """{(skill, words)} the game's file named at a commit; empty if it had no such file."""
+    rel = os.path.relpath(os.path.join(gdir, "kit-feedback.md"), root).replace(os.sep, "/")
+    git = lambda *a: subprocess.run(["git", "-C", root, *a], capture_output=True, text=True, encoding="utf-8")
+    if git("rev-parse", "--verify", "--quiet", commit + "^{commit}").returncode:
+        sys.exit(f"--since: no commit {commit!r} here")
+    old = git("show", f"{commit}:{rel}")
+    return {(raw, words) for _, raw, words, _ in parse_text(old.stdout)["items"]} if old.returncode == 0 else set()
+
+
+def check(gdir, idx, root, before=frozenset()):
+    """Every problem with a game's named skill text: format, skill and words. The passages in
+    before, (skill, words) each, were named earlier and need not be in their skill still."""
     kf = os.path.join(gdir, "kit-feedback.md")
     rel = os.path.relpath(kf, root)
     if not os.path.isfile(kf):
@@ -174,6 +193,8 @@ def check(gdir, idx, root):
         return [f"{rel}: no section '{HEADING}' (80-retro, step 1)"]
     out = [f"{rel}:{n}  {msg}" for n, msg in r["problems"]]
     for n, raw, words, _ in r["items"]:
+        if (raw, words) in before:
+            continue
         if not skill_of(raw, idx):
             out.append(f"{rel}:{n}  no skill folder named {raw!r} under kit/skills/: use the folder's name")
         elif not resolve(idx, raw, words):
@@ -313,6 +334,23 @@ def selftest():
         probs = check(os.path.join(root, "games", "c64", "a"), idx, root)
         ok("check finds the one passage whose words are not in its skill",
            len(probs) == 1 and "not in demo-ref" in probs[0], probs)
+        sh = lambda *c: subprocess.run(["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                                        "-c", "commit.gpgsign=false", *c], check=True, capture_output=True)
+        sh("init", "-q")
+        sh("add", "-A")
+        sh("commit", "-qm", "before")
+        ga = os.path.join(root, "games", "c64", "a")
+        text = open(os.path.join(ga, "kit-feedback.md"), encoding="utf-8").read()
+        put("games/c64/a/kit-feedback.md", text.replace("## Next", "## Next\n\nA later note."))
+        ok("a passage named before the commit may have left its skill",
+           check(ga, idx, root, named_at("HEAD", ga, root)) == [])
+        put("games/c64/a/kit-feedback.md", text.replace(HEADING + "\n\n", HEADING + "\n\n"
+            '- `10-demo`: "new words that are not there": a line added since.\n'))
+        probs = check(ga, idx, root, named_at("HEAD", ga, root))
+        ok("one named since is still checked", len(probs) == 1 and "new words" in probs[0], probs)
+        put("games/c64/a/kit-feedback.md", text)
+        ok("a game with no file at the commit has every passage checked",
+           named_at("HEAD", os.path.join(root, "games", "c64", "new"), root) == set())
         lines = []
         hits, gone = tally(root, out=lines.append)
         ok("the count credits each section with its games, each game once",
@@ -342,16 +380,23 @@ def main():
     elif a[0] == "--test":
         sys.exit(0 if selftest() else 1)
     elif a[0] == "--game":
-        if len(a) < 2:
+        dirs, since = a[1:], None
+        if "--since" in dirs:
+            i = dirs.index("--since")
+            if i + 1 == len(dirs):
+                sys.exit("--since needs a commit")
+            since = dirs[i + 1]
+            del dirs[i:i + 2]
+        if not dirs:
             sys.exit("--game needs one or more game folders")
         idx, probs = on_disk(ROOT), []
-        for gdir in a[1:]:
-            probs += check(os.path.abspath(gdir), idx, ROOT)
+        for gdir in map(os.path.abspath, dirs):
+            probs += check(gdir, idx, ROOT, named_at(since, gdir, ROOT) if since else frozenset())
         for p in probs:
             print(f"  x  {p}")
         if probs:
             sys.exit(f"\n{len(probs)} problem(s) with the named skill text. kit/skills/core/80-retro, step 1.")
-        print("OK - every passage named is found in its skill")
+        print("OK - every passage named " + (f"since {since[:12]} " if since else "") + "is found in its skill")
     elif a[0] == "--stopgaps":
         stopgaps(int(a[1].lstrip("#")) if len(a) > 1 else None)
     else:
