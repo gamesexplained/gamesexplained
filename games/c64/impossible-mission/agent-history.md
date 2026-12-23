@@ -233,3 +233,19 @@ and Zzap!64's words beside the code: the robots' random scripts, the fixed
 rooms behind the shuffled map, the end scream as voice line 4, and the
 code rooms' scale beside Simon. Each section now ends with its sources,
 and the prose links into the other tabs.
+
+## The Play tab (23 December 2026)
+
+The contributor asked for a Play tab holding the whole game. The routines
+were ported in the listing's order (start-up and lift, agent and robots,
+searching and terminals, pocket computer and ending) and each part was
+run in lockstep as it was finished. The scripted player in `test_play.js`
+moves furniture, passwords and pieces about in memory so that a short
+session reaches rooms, solved puzzles and endings that take hours of play.
+The lockstep stopped the port on six kinds of mistake, among them a map
+loop that skipped its first row, an inverted colour on the electrocuted
+agent, and an address compared as a word where the game compares bytes.
+Every one was the port's; no comment in the listing was found wrong.
+
+Two things about the game came out of it: the hang when the agent dies as
+a search begins, and the answer to the open question about holding up.
