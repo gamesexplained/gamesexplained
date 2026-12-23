@@ -26,7 +26,7 @@ function memory() {
 }
 // The game's three loads (../../facts.md, "Build"): ALIEN after a game, the whole program again,
 // whose loader jumps to $8000; SCENE after the demonstration, the title's bitmap; TAITO between
-// levels, 134 bytes at $6200 that nothing runs or reads, left out.
+// levels, 257 bytes at $6200 that nothing runs or reads, left out.
 // The high score ($5DF0-$5DF2) and the power-on gaps are not in ALIEN and stay as they are.
 const ALIEN = [[0x0800, 0x115F], [0x1180, 0x1FE7], [0x4000, 0x5D50], [0x6000, 0xB6A7], [0xB800, 0xBC38], [0xBD00, 0xC852], [0xCA00, 0xDFFF]];
 // The game's hooks: the loads, and the numbers it makes from chance. random_range takes one from the

@@ -374,7 +374,7 @@ root.QixGroups.flow = function (P) {
   };
   P.load_taito = function* () { P.load_prepare(); M[0x15CF] = 2; P.load('TAITO'); };
   const ALIEN = [[0x0800, 0x1160], [0x1180, 0x1FE8], [0x4000, 0x5D51], [0x6000, 0xB6A8], [0xB800, 0xBC39], [0xBD00, 0xC853], [0xCA00, 0xE000]];
-  // A file's bytes put where the loader puts them. TAITO's 134 go to $6200, where nothing reads them
+  // A file's bytes put where the loader puts them. TAITO's 257 go to $6200, where nothing reads them
   P.load = name => {
     if (io.loading) io.loading(name);
     if (name === 'ALIEN') for (const [a, b] of ALIEN) M.set(P.disk.subarray(a, b), a);

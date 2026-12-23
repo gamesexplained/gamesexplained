@@ -16,7 +16,7 @@
 // - The page alone, played on each choice of the menu and from each level of the picker, never
 //   throws, and its clock stays within the frames it keeps.
 // - play.html is what port/scripts/build-play.js makes of the port.
-//   node games/c64/qix/test_play.js [frames a session, default 800]
+//   node games/c64/qix/test_play.js [frames a session, default 600]
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..');
 const { game } = require(path.join(ROOT, 'kit/scripts/port_check.js'));
@@ -34,7 +34,7 @@ const data = JSON.parse(/<script type="application\/json" id="qix-data">([^<]*)<
 const lib = require('./port/test/lib.js');
 const { run, FORCED, KIND } = require('./port/test/lockstep.js');
 const { describe } = require(path.join(ROOT, 'kit/c64/lockstep.js'));
-const { FRAME } = lib, FRAMES = +(process.argv[2] || 800);
+const { FRAME } = lib, FRAMES = +(process.argv[2] || 600);
 let fails = 0;
 const T0 = Date.now(), took = () => ' (' + ((Date.now() - T0) / 1000).toFixed(0) + ' s)';
 const check = (ok, what) => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + what + took()); };

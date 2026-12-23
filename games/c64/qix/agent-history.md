@@ -177,3 +177,37 @@ with a value after it. Decoded right, 24 bytes differ, all variables.
 random_range for it showed that its comment was wrong: the noise and CIA 2's timer
 are read and thrown away. The comment and `facts.md` are corrected; it is the
 first wrong comment the port has found, for the `play` row's count.
+
+## 23 December 2026: the Play tab
+
+The whole game was ported to JavaScript, a routine at a time (`port/src`), and
+run in lockstep with the game's own code from `$8000`. The page paces it by the
+cycles each routine costs the game (`port/scripts/time-routines.js`).
+
+What took time:
+
+- The noise the tests hand both sides was too regular at first, and
+  shuffle_tunes looped for minutes looking for a tune it had not used.
+- The tune at the end of a level writes `$1881` from its interrupt while the
+  main program writes it too. Three more checkpoints and one function for the
+  write (`P.store`) settled which came last.
+- The page ran 44 frames ahead on the way from the title to a game. The title's
+  interrupt comes on raster line 251, the line the sound's fade waits for, and
+  on the C64 the interrupt sometimes takes the line away from the loop, which
+  then waits a whole frame. The page now loses two frames in seven there.
+- Two demonstrations could not be compared for long, because each side shuffled
+  its tunes by its own chance. With the same numbers on both, the pictures
+  matched but for the step a sprite's flicker is on.
+- Taking the edge away from under a line, to reach chased_down, sent the game
+  itself into an endless search. That routine is checked alone instead
+  (`port/test/routines.js`, finish_line).
+
+The pace corrected `facts.md`, which had 23 passes in 100 frames from the
+emulator: the game's loop makes 50 on the kit's machine, with PAL's frame and
+with NTSC's. How the 23 was counted is not known.
+
+The disk's stream format, read for the ground work, also opened the three files
+nobody had looked into. They are the original's loading screens.
+
+Nobody but the agent that wrote them has read the Play tab's copy and the new
+Discoveries section.

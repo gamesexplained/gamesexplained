@@ -23,7 +23,7 @@ crack's hook turns into its fast loader:
 |---|---|---|---|
 | `ALIEN` | after every game (reload_alien) | `$0800`-`$DFFF` | the whole game again: play has overwritten the title, the menu and the music |
 | `SCENE` | after the attract demonstration (attract_demo) | `$6000`-`$7F3F` (*live*: 37 segments) | the title picture's bitmap, which play overwrites |
-| `TAITO` | between levels (load_taito) | `$6200`, 134 bytes (*live*) | an older-looking copy of next_level's code; nothing runs it (no execution at `$6000`-`$7FFF` in the code map) |
+| `TAITO` | between levels (load_taito) | `$6200`-`$6300`, 257 bytes from 134 packed | an older-looking copy of next_level's code; nothing runs it (no execution at `$6000`-`$7FFF` in the code map) |
 
 Three tries, then "DRIVE ERROR / CHECK THE DISK / AND PRESS FIRE"
 (msg_drive_error).
@@ -282,6 +282,19 @@ on, levels alternate the settings of 10 and 11 (level_params).
   their reloads: a start from the disk's file and one from the listing with
   those 24 put back hold the same memory at each of 18 checks.
 
+- The six files' chains take up every used sector but the directory, the stub
+  and `QIX/NEC`; `media.json` answers each.
+- **The original's loading screens are on the disk.** `-` unpacks to a
+  program at `$5000` and two multicolour pictures, each 8,000 bytes of
+  bitmap, 1,000 of screen and 1,000 of colour: at `$6000` an arcade, FUN TIME
+  ARCADE, with cabinets marked OPERATION WOLF, GLADIATOR and MAT MANIA, and at
+  `$9000` the same arcade behind Taito's sign. The program shows them, clears
+  the high score (`$5DF0`-`$5DF2`) and loads the next file. `TITLE1` and
+  `TITLE2` each unpack to 10,273 bytes at `$7F00`: a small program that shows
+  the picture at `$8000`, CONVERTED BY and then ALIEN TECHNOLOGY GROUP. Drawn
+  from the disk's bytes; none of the four programs' code was run here. None
+  writes to the SID, so there is no loading tune.
+
 ## Live tests
 
 - PAL against NTSC with the crack's loader: stalls on PAL, loads on NTSC.
@@ -356,3 +369,33 @@ How the pages' widgets, pictures and sounds were checked against the game, and w
 - In the emulator, a peninsula of claimed edge was added to the field; in 500 steps the Qix fell back five times, and each time it landed on its line from exactly eight steps earlier.
 - The second Qix's slip at `$982F`: a replay of the 400-step two-Qix recording drifts from the game at step 288 with the line read correctly, and matches all 400 steps with the slip.
 - The unused effect 2: `test_music.js` (above).
+
+## The port (Play tab)
+
+- `port/src` holds a routine of the port for each of the game's, but for the
+  code nothing calls and the pieces the port folds into their callers. It is
+  *run* in lockstep with the game's own code on the kit's C64 (PAL) from
+  `$8000`: at every checkpoint all of RAM but the processor port and the
+  stack, colour RAM and the registers written to the video chip and the SID
+  are the same. The sessions cover the title, the menu, two rounds of the
+  demonstration, one player, two, practice, pauses, every level to 15, the
+  hints, the split, the Sparx that chase, extra lives, the high score and
+  the crash screen (`port/test/lockstep.js`).
+- `port/test/routines.js` *runs* 63 routines alone against the game's, 1,500
+  random cases each, and all eleven tunes and twelve effects frame by frame.
+- Of 9,329 instructions in the game, the sessions and cases leave 122 not
+  run: code nothing calls, the traps for a disk error and a crash, branches
+  that cannot be taken, and the instructions the tests stand in for.
+- The page's pace: 50 passes in 100 frames of play on the page and on the
+  C64. With the same numbers for chance on both, the title and the
+  demonstration stay within 8 frames of the C64 over 7,300, and a game
+  within 5 passes of 735; the pictures differ only at the sprites, whose
+  flicker can be on another step (`test_play.js`).
+- **After the crash screen the game jams.** *Run* on the kit's machine: a
+  Sparx given no direction brings up `fatal_error`; the border runs for
+  32,768 frames; `$8013` then calls title_screen_setup at `$C7ED`, which
+  menu_fire zeroed when the first game was chosen (its fill of the plane at
+  `$C000`), and the processor meets a jam opcode (at
+  `$D00B`, among the I/O chips). The port loads its data again there.
+- RUN/STOP's pause fades the sound for 80 frames before it looks at the
+  stick, so a push in the first second and a half does not end it.
