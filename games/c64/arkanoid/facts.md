@@ -328,8 +328,17 @@ hand-over image. Indexed accesses with a base outside a chip
 ## Open questions and corner cases
 
 - **Ball against an enemy, moving left** (`$9E9B`-`$9EAB`): the test uses
-  `SBC #$18` where an add is needed, so it cannot hit; only the vertical
-  test catches such a ball. Traced, not tried live.
+  `SBC #$18` where an add is needed, so from ball X `$25` on it never
+  passes, and only the vertical test catches such a ball. At X `$24`,
+  against the left wall, the subtraction borrows past 0 and it passes for
+  every enemy to the right within 12 in Y. *Sim*: `ball_enemy_h` called
+  for every ball X `$24`-`$E7` and enemy X `$20`-`$DF`; and in a game run
+  on the kit's C64, an enemy held at X `$AA` at the ball's height was
+  destroyed with the ball at X `$24` (24 December 2026).
+- **The way out of the attract mode**: `break_exit` leads from there to
+  `round_cleared` and a real round, but `$9527` puts the Vaus back under
+  the ball every frame, so its right half never reaches X `$E0` and it
+  never leaves (*sim*, `port/test/lockstep.js`, `escape`).
 - **Neos mouse on port 1** (`$FE86`): `TAX` replaces the port index with
   the X movement, so the later `$DC00,X` accesses reach a CIA 1 register
   chosen by the movement. Not tried: VICE's Neos mouse was not used.
@@ -350,6 +359,36 @@ hand-over image. Indexed accesses with a base outside a chip
   page machine (`kit/c64/machine.js`, 17 December 2026) as 229, 149, 49, 9
   and 2 frames for fire after 20, 100, 200, 240 and 250 frames, and 245 and
   105 frames for 260 and 400.
+
+## The port
+
+The Play tab runs a port of the whole game (`port/src`), written routine
+by routine from the listing and compared with the game's own code on the
+kit's C64 (`kit/c64/machine.js`, with the CIAs' timers and the cycles the
+video chip takes), started from `listing.json` at `$9400`.
+
+- In lockstep (`port/test/lockstep.js`): at every checkpoint, one a frame
+  or more, all of RAM but the stack and the processor port, colour RAM and
+  the registers written to the video chip and the SID are the same. 28
+  sessions of 14,000 frames and 5 of 9,000 (24 December 2026): the title
+  and its drums, the menu, every control, one player and two, every
+  capsule, rounds 1-33, the attract mode, Doh and the ending.
+- 6,825 instructions of the listing ran in those sessions. What did not:
+  code nothing reaches (`$2615`, `$A8B4`, `$A958`, the serial port's NMI at
+  `$F90B`, the wipe at `$A523`), the second gate (`$9FA3`), paths of the
+  sound driver the tunes and effects never take, and the way back to play
+  when the first of two players has beaten Doh (`$96C2`). The wipe is not
+  ported; the rest is, but for the first four.
+- Two bytes are given and not compared. `bounce_reangle` (`$AF87`) reads the
+  raster line, which depends on the cycle: both sides get the same number.
+  The mouse's nibble `$FEDF` is read from a timer once the movement has
+  replaced the port index, and nothing uses it.
+- The page (`port/page/runtime.js`) charges each routine the cycles it
+  costs the game (`port/cost.json`, `port/scripts/time-routines.js`) and
+  counts the interrupts' and the drums' as they go. Beside the C64 for
+  3,000 frames with the same stick, 2,988 pictures were the same in every
+  pixel; an attract game of 8,500 frames scored the same throughout.
+- `test_play.js` holds the published page in CI.
 
 ## Live tests
 

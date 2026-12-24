@@ -59,7 +59,7 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1987 · Imagine</p>
   <h1>Arkanoid: discoveries</h1>
-  <p class="sub">What the code shows and a player never sees: how the capsules are chosen, a protection check the game scrambles before it can run, a collision bug, how extra lives are awarded, and an older build of the game left in the file.</p>
+  <p class="sub">What the code shows and a player never sees: how the capsules are chosen, a protection check the game scrambles before it can run, a ball that destroys enemies from across the screen, how extra lives are awarded, and an older build of the game left in the file.</p>
 </header>
 <main class="wrap">
 
@@ -107,8 +107,9 @@ th{font-size:12px;font-family:var(--fm);text-transform:uppercase;letter-spacing:
 
 <section>
   <p class="fig">03 · Enemies</p>
-  <h2 class="t">Bug: a ball moving left cannot hit an enemy from the side</h2>
-  <p>The ball-against-enemy test has a horizontal check for each direction. The one for a ball moving left subtracts 24 where it should add (<code>$9E9B</code>-<code>$9EAB</code>), so it never matches; only the vertical test catches such a ball. This was read in the code and not tried in play.</p>
+  <h2 class="t">Bug: a ball at the left wall destroys an enemy across the screen</h2>
+  <p>The ball-against-enemy test has a horizontal check for each direction. The one for a ball moving left subtracts 24 where it should add (<code>$9E9B</code>-<code>$9EAB</code>), so in the open it never matches, and only the vertical test catches such a ball.</p>
+  <p>Against the left wall the same slip does the opposite. At X <code>$24</code>, as far left as a ball goes, the subtraction runs past zero and comes out as 255, and every enemy to the right is nearer than that. Any enemy level with the ball, to within 12 pixels, is destroyed however far away it is, and the ball turns back as if it had struck it. In a game run on the site's model of the C64, an enemy 134 pixels away went this way.</p>
 </section>
 
 <section>
