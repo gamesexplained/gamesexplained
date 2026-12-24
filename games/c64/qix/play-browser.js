@@ -14,6 +14,10 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const context = await browser.newContext(phone ? { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 1000 } });
       const page = await context.newPage(), errors = watchErrors(page, base), at = phone ? ' on a phone' : '';
       await page.goto(`${base}/c64/qix/play.html`, { waitUntil: 'load' });
+      const picture = () => page.locator('#pl-cv').evaluate(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 3 + d[i + 1] * 5 + d[i + 2]) | 0; return h; });
+      // the empty screen, looked at before Start: on a slow machine the title is up before a look after it,
+      // and that picture stands still until the tune ends, 80 seconds on
+      const a = await picture();
       await page.locator('#pl-over button').click();
       const byte = a => page.evaluate(n => QixPlay.rt.M[n], a);
       const vector = async () => await byte(0xFFFF) << 8 | await byte(0xFFFE);
@@ -22,8 +26,6 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
         assert.fail(what + at);
       };
       const frames = n => page.evaluate(() => QixPlay.rt.shown).then(from => until(async () => await page.evaluate(() => QixPlay.rt.shown) >= from + n, n + ' frames pass'));
-      const picture = () => page.locator('#pl-cv').evaluate(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 3 + d[i + 1] * 5 + d[i + 2]) | 0; return h; });
-      const a = await picture();
       await until(async () => await byte(0x1881) === 0xFF || await byte(0x1881) === 1, 'the tune starts');
       await until(async () => await picture() !== a, 'the title comes up');
 
