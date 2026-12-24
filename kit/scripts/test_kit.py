@@ -20,8 +20,8 @@ caught. New tests belong in a `test_*.py` file rather than a new flag, so
 that this list does not grow.
 
 Usage:
-  test_kit.py [--require-tools] [--list] [--until PATH] [--changed [REF]] [--shard K/N]
-              [--times FILE] [substring ...]
+  test_kit.py [--require-tools] [--list] [--until PATH] [--changed [REF]] [--and-kit]
+              [--shard K/N] [--times FILE] [substring ...]
   test_kit.py -h                    this
 
   --require-tools   export KIT_REQUIRE_TOOLS=1 to every test (CI), so a
@@ -31,8 +31,8 @@ Usage:
   --until PATH      run in discovery order and stop after this one (debugging)
   substring ...     run only the tests whose path contains one of these
   --changed [REF]   run only the tests this branch can affect, and say how many it
-                    left out: the check before a commit, since CI runs every test on
-                    the pull request (#833). The branch's files are those changed since
+                    left out: the check before a commit, since CI runs every kit
+                    test on the pull request, and every test on main (#833). The branch's files are those changed since
                     it left REF (default: the main it was cut from, as check_docs.py
                     finds it), with work not yet committed. A test runs when it is one
                     of them, when it is in a game's folder the branch changes, or when
@@ -41,6 +41,8 @@ Usage:
                     names, imports, a page's scripts. A change to this script runs them
                     all. A test that reaches a changed file by a name it builds as it
                     runs is left out here and runs in CI
+  --and-kit         with --changed, run every test under kit/ too: what CI runs on a pull
+                    request that changes only games (ci_scope.py)
   --shard K/N       run share K of N of the tests, so N computers can split one run
                     between them, as CI does. A test's share comes from its name alone
                     (the name's SHA-256, modulo N): the N shares together are every
@@ -409,6 +411,7 @@ def main(argv):
         if i + 1 < len(argv) and not argv[i + 1].startswith("-") and not git("rev-parse", "--verify", "--quiet", argv[i + 1] + "^{commit}").returncode:
             ref = argv.pop(i + 1)
         argv.remove("--changed")
+    and_kit = "--and-kit" in argv
     wanted = [a for a in argv if not a.startswith("-")]
 
     tests = discovered() + [(a[0] if len(a) == 1 else a[0] + " " + " ".join(a[1:]),
@@ -426,6 +429,9 @@ def main(argv):
             keep = affected(files, [t[0] for t in tests])
             print(f"  --changed: {len(files)} file(s) changed since the branch left {ref}; {len(keep)} of {len(tests)} "
                   f"test(s) can be affected by them, and the other {len(tests) - len(keep)} are left to CI")
+            if and_kit:
+                keep |= {t[0] for t in tests if not t[0].startswith("games" + os.sep)}
+                print(f"  --and-kit: with every test of the kit, {len(keep)} test(s)")
             tests = [t for t in tests if t[0] in keep]
             if not tests and not wanted:
                 print("\n0 test(s): nothing this branch changes is named by a test")

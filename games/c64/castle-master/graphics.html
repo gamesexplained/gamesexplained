@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}}: discoveries</title>
+<title>{{title}}: graphics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -63,17 +63,80 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 @media (max-width:760px){.cm-two{grid-template-columns:1fr}.cm-stats{grid-template-columns:1fr 1fr 1fr}}
 @media (max-width:650px){:root{--gx:18px;--h1:36px;--sy:32px;--pp:14px}}
 </style>
-<style>.cm-l-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}</style>
+<style>.cm-l-cv{width:100%;max-width:768px;image-rendering:pixelated;display:block;background:#000;border-radius:6px}
+.cm-3d{display:block;width:100%;aspect-ratio:2/1;background:#000;border-radius:6px;cursor:crosshair;touch-action:pan-y;outline-offset:2px}
+.cm-3d.cm-drag{cursor:grabbing}
+.cm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-family:var(--fm);font-size:12.5px}
+.cm-bar button{padding:5px 11px}
+.cm-seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cm-bar button[aria-pressed="true"]:not([data-sound]){background:var(--btn-on-bg);color:var(--btn-on-ink);border-color:var(--btn-on-line)}
+.cm-hits{display:flex;gap:3px;margin:12px 0 0}
+.cm-hits i{flex:1;height:10px;border-radius:2px;background:var(--line-soft)}
+.cm-hits i.cm-in{background:#a8434a}
+.cm-say{min-height:3.2em;margin:10px 0 0;font-size:15px}
+.cm-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.cm-cast[data-own-look] button{display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 9px;overflow:hidden;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--fb);font-size:14px;line-height:1.4;cursor:pointer}
+.cm-cast[data-own-look] button b,.cm-cast[data-own-look] button span{width:100%}
+.cm-cast[data-own-look] button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cm-cast canvas{display:block;width:100%;aspect-ratio:3/2;margin:0 0 8px}
+.cm-cast b,.cm-cast span{display:block;padding:0 10px}
+.cm-cast span{color:var(--ink-soft);font-size:13px}
+@media (max-width:760px){.cm-cast{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">{{platform}} · {{year}} · {{publisher}}</p>
   <h1>{{title}}</h1>
-  <p class="sub">The picture the disk shows while it loads, from the disk's own bytes.</p>
+  <p class="sub">The dragon that guards the captive twin, the 20 other spirits of the castle in the rooms they haunt, and the picture that the disk shows while the game loads.</p>
 </header>
 <main class="wrap">
 
+<section id="dragon">
+  <p class="fig">01 · The dragon</p>
+  <h2 class="t">The dragon takes 21 rocks, and only its face counts</h2>
+  <p class="lede">The dragon sits in the Dragon's Lair, in front of the door that leads towards the captive twin. Throw rocks at it here: click where a rock should go, and drag to look around.</p>
+  <div class="plate" id="cm-dragon">
+    <canvas class="cm-3d" width="960" height="480" tabindex="0" role="img" aria-label="The Dragon's Lair: a horned red dragon's head with slanted eyes, two fangs and an open black mouth, on a tall scaly neck between two low red walls"></canvas>
+    <div class="cm-hits" aria-hidden="true"></div>
+    <p class="cm-say" aria-live="polite"></p>
+    <div class="cm-bar">
+      <span class="cm-seg" role="group" aria-label="Spirits already destroyed"><button type="button" data-n="19" aria-pressed="false">19 spirits destroyed</button><button type="button" data-n="20" aria-pressed="true">20 spirits destroyed</button></span>
+      <button type="button" data-throw>Throw at its face</button>
+      <button type="button" data-back>Start again</button>
+      <button type="button" data-px aria-pressed="true">C64 pixels</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+    </div>
+    <p class="cap">The lair is drawn from the game's own shapes in its own colours. The dragon never moves in the game, and here only the view does. <b>C64 pixels</b> switches between the game's own patterns of dots and sharp shapes in solid shades.</p>
+  </div>
+  <p>The dragon is built from 13 shapes, and the script that counts hits belongs to just one of them, the upper half of the head. The eyes, the horns, the fangs, the mouth, and the neck are separate shapes without a script, so a rock that lands on one of them does nothing.</p>
+  <p>Hits on the face count only after the player has destroyed the 20 other spirits. The 21st hit after that removes the whole dragon, which counts as the last spirit and scores 75,000. Each hit that counts plays the same sound as the thunder outside.</p>
+  <p>The dragon has to go because its body fills the gap between two low walls, and the door behind it is the only way to the middle of the Magister's room. The other door in the lair, to the right of the dragon, opens into a strip of the same room that a wall cuts off from the twin.</p>
+</section>
+
+<section id="spirits">
+  <p class="fig">02 · The spirits</p>
+  <h2 class="t">The other 20 spirits are bats, rats, ghosts, and a speck in the sky</h2>
+  <p class="lede">The castle has only four shapes for its other spirits, and it uses three of them again and again. Pick a shape, then step through the rooms where it waits. One rock destroys any of them.</p>
+  <div class="plate" id="cm-spirits">
+    <div class="cm-cast" data-own-look></div>
+    <div class="pick"><a class="step" data-prev role="button" tabindex="0" aria-label="Previous spirit">‹</a><select aria-label="Spirit"></select><a class="step" data-next role="button" tabindex="0" aria-label="Next spirit">›</a></div>
+    <canvas class="cm-3d" width="960" height="480" tabindex="0" role="img" aria-label="The chosen spirit in its room"></canvas>
+    <p class="cm-say" aria-live="polite"></p>
+    <div class="cm-bar">
+      <button type="button" data-throw>Throw a rock</button>
+      <button type="button" data-back>Bring them all back</button>
+      <button type="button" data-px aria-pressed="false">C64 pixels</button>
+      <button type="button" data-sound aria-pressed="false">🔊 Sound</button>
+    </div>
+    <p class="cap">Click a spirit to throw a rock at it, and drag to look around. The spirits never move in the game: here the view circles them. In the game, the picture also flashes yellow, orange, and red about six times a second while a spirit is in the room. Here the colours stay still.</p>
+  </div>
+  <p>The bat, the rat, and the ghost are each stored once, at one fixed place, and every room that has one shows the same copy. That is why the ghost always stands in the same spot, whichever room it haunts. Its colour comes from the room: each room has one colour of its own beside black, grey, and white, so the ghost is brown in the Great Hall, blue in the caverns, and green in the Ballroom.</p>
+  <p>The Spirits' Abode is the only room that shows all three together. The speck is the odd one out: a flat triangle high above the Courtyard, which stays hidden until the player throws a rock at one particular panel there.</p>
+  <p>While a spirit is in a room, the player loses strength there (<a href="discoveries.html#cm-drain">how the drain works</a>). Destroying all 20 is also the only way to make the dragon vulnerable.</p>
+</section>
+
 <section id="loading">
-  <p class="fig">01 · The loading picture</p>
+  <p class="fig">03 · The loading picture</p>
   <h2 class="t">The castle comes up before the game does</h2>
   <p class="lede">Domark's 1990 disk keeps the screen blank while it reads its picture, then puts it up whole, 31 seconds after the disk starts: Castle Master in yellow script over the castle seen from its gate, blue walls and red-roofed towers climbing towards a sky full of stars. It stays up, in silence, for two and a third minutes while the game loads.</p>
   <div class="plate">
@@ -86,11 +149,501 @@ a{color:var(--link)} a:hover{color:var(--link-hover)}
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
+<script src="../../lib/cpu6502.js"></script>
+<script src="../../lib/sid.js"></script>
+<script src="../../lib/sound.js"></script>
 <script type="application/json" id="cm-loading-data">{"schema":1,"standard":"PAL","lines":312,"cycles":63,"about":"Domark's 1990 disk 60 seconds after it starts, the C64 Preservation Project's castle_master[domark_1990](!).g64: kit/c64/frame.py capture, then trim, in VICE 3.10 (vice-mcp 3.14.0) on 12 November 2026","vic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,59,0,0,0,0,216,0,29,113,240,0,0,0,0,0,240,240,241,242,243,244,240,241,242,243,244,245,246,247,252],"cia2":[36,63],"cpu":[47,55],"writes":[],"colour":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAggCCAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAggIAgICAgIIAgICAgICAgICAgIICAIICAICAgIICAgIAgICAgICAggCCAgIAggICAgCAgICAgIIAgICCAgCCAIICAIICAIIAggICAgICAICAgIIAggICAIIAggCCAgIAgICAggCAgICAgICCAICAgIICAgICAICAgkICAgICAICCAgICAgICAgIAgICAgICAggIAggICAgICAgIAgICAgICAggCAgICAggCCAgIAgICAgICAgICAgICAgIICAICAggIAggCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgILCwsCAgICAgICAgICAgICAgICAgICAgICAgsCAgILAgICAgICAgsLCwILCwICAgICAgICAgICAgICAgICAgICAgsLCwsLCwsLCwsCAgICCwsCCwsCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIPCAcADwQPBA8FDwMOAAsECwIPAAcFDA==","ram":[{"a":50176,"b":"yXZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ4eHZ2dnZ2dnh2eHh4dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2eHZ2dnZ2dnZ2dnZ2dnh4eIZ2dnZ2dnaGdnZ2dnh2dnh2eHZ2dnZ2dnh2dnZ2dnZ2dnZ2hnZ4dnZ2eHZ2dnZ4eHh2eHZ2dnh2dnZ2dnZ2dnZ4eIZ2dnZ2dnh2dnZ2dnZ2dnZ2eHh4eHh4eHZ2eHZ2dnZ2dnZ2eHZ2hnh4eHZ4eHh4dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ7dnZ2dnZ2dnZ2dnZ2dnt7e3t2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ7e3t2e3t7dnZ7dnZ7e3t2dnZ7dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2tna2e3t2e3t7e7a2e3Z2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dg=="},{"a":57344,"b":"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qqqqqoigiKCIoIiAAAAAIAAAAAAAggAAAAAAAAAAAAAAAAAAAAACAAIAAgAAqiqqKqoqqgCAoKCgqKqoAAAAAAAIAAAAIAACAAgIiAAAACgAAACCAAAAAACAqIAIAAgooKACgICAKgoKIqgACCggCAICiKKgAAIKCAgAAgoqqioqIIgKoKAgIiKKAKAAIAIigIAiiIiICIgoIICAoCiAiCAACKAAAoiAAoiqIAAAAAKIgAgAAAAAAAAAAAAAAAAAAAAAAAqKCiAiIAICKIIIgggKIgCqgiiAqACKIAAgqAIooKAoAIAgAiCiIKKggIAIAKMgIAAgCgCAgAAKIgAACgAiIIAAAgiKAAAIIKIACAAoigioAIooAAACIACgKIqCKgKAoAqIKCAIAAIAqiIgiCAAKCKqqqoqqqqqqqqqqqqqqKioiIIIIggiiqiIIogiiKoooogiiCKIqqKKiCKIIoiiiiiIIogiiCKIqioqigqKCooiqqqqqqqqqqqAIoKCoKiooCIggCAqgqqoKoCqqoioKKIoIKIqKoiAAAggKKCCAAoqAqIKAgiAgIggKqCooAIogIiIqIKoCCIggggCICACqAoIqCIIgCIgiCCgiAoCIICCggAqCCoqqoIoCAKgKCoIIAIiqogqiKgAKKIgoqqgoIAAAAAAAAAAAAAAAAACAAAACAAAAAAAAgAAggCCACAAAAKqqoAAigggqiCKKiiKCCIqqiogogrIgiIiCgioiIoIAiCCAAgoAAAMKIigAADIgAAAAAAAACAAIKAKCAAAAAAACAAAAAgCAACAqIrAAAIKgCioAAoMAoCKKgoiAqIKCqqqqqqqqqqqqKiioqKioqIqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqKqiqqoqqqqgiKCooigqKiqqqqqqqqqqoiioqKiqqiqoAAKIgCAAgKqqqgAACCAAAoAAAAoggAAgKCgiCAICiKCAKCiIqAoACgIAgAiAIIACoKgCgIAAwAIoqAIIAACACIqoIAAAAwAAAACAIAAAACCCAoAAAAAACgAIAgAAAAAiCAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAMDAAAAAAAAAwAAwCAMAMAAAMDACgAAAAMDAAAMACAAAAAAAiIAAwAAMAAAIDAAAAAAAAAAgAAAACAAAAIAAIAAAAAAAAAAgAAAACACAAAAAIIAAAAoAAAIAoAAoKCiqqKqqqqqqqqqqqqqqKioqKiooqKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqIqqqqqqqqqqoqKioqKiqKqKiqqqqqqqoAgAAAAAKigAgqggAAIiAgoqKCigIqAiAAoAAgAICAAAAIAIAAAADAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAADAwAAAAAAM8AAADAAAAAAAMAAAAAAAAAAAwAAAAAAAAADAAAAAwAAAMAAAwAAAwAAwMwAAAw/AMAAAAwAPwAAwA8AAAwMAAAPAAwAAAAAAAwwAAAAAAAAAAAAAADAAAMADAAAAMAAAAAAAAACAAAAMAADAAAAADAAAAAAAAvAw8PP/8/qvr////8/Pyqqqqqqqj4/ioqKiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqioqKqqKioqKqqqqqqqqqqoCKgKCgoKCoAAIIAAAAAAAgigAIAAAAAAAAAAAAAA8wAAAAAAAAwDAAAAAAAAAAMAAAAAAAADAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAADzAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAwAAAAAAAMADAAAAAADAwMAAAwDAAMAAAAAAAzAwAwMwAAwDAwAAAAMAADMAAAADAAAADwwwAAAAAwMAMMwAADADMADAwAwDAAAAAADwAAAAPAACDv4Cg6iqqioKgqLzM4CCCgoKCvzwMgKiooKKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqOjo6OiqKi8/////6qqqqqqqqqqqKioqKqqqqoADMAAAAAAAADwzAAAAAAAAAADwMAAA8AAPMAAAAADAAwAAAAwAAAAAAAAMzAAAAAwADADMwMwDAMAAAAAAAADAAAAA/MwPAAAAADMwDAMwwMAAwAA8APAMAAAAAAAAAAzAAAAAAAAAwAAAAAAAAAAAAwAMA8AAAAAAAAAAAAADzAMAMMDAMAPAwAAAwwAADAAAAADAzAAwAMAAAAMAwAAAAAAAAAwAADA8AAAMAAAADAAAAAwAAAMzAAAAAwAMACACAAMADACACjAwAAAAwwDAvgAAPgCDw+qqCgoiMD4+ioqKioKgqi6ioqKigoqKiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqjqKioqKioqP/wAiqqKioqKioqKiqKioqqqqqqqqqvo4CAgLCgoP//AAwAAzwDAMMAAAAAAAAAAAAMwMAAAAAAAADAAAAAADAAAAAAAAAAAMzAMAAAAAAAAAAwAAwAAAAAMAMAAAMAwAAwAwADAwDAADAAAAAMAAAwDAAAAAwAAwAADwDAMAAAAAAAAwAMAAMAAAADDAzDDPAAM8MwwwzAAAMDDDAAwPAAMDDAwDDwAMDwDMAAzDDM8MAMDMAwwAAAMAAAzAAMAwwDAADAMzADAAADDDMAAwPAAAwAA/APAAAMDMAMAwAAAAAKwwADDz8/Mww8//////zw8gIACKqq//////8/DIAqKiqqqqqqqqqqqqqqqqqrqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqooqqqqqqqqqqqqqqqqqqqqv6qqqqqqqqr/qqqqKgoKiqqKiqKyPv7//6OjoKCgoKDg//////8/KioAwMDw/KigoAAAAADAAAAAAAAAAAAAAAAAwAAAAwAMAwAAADAAAAwAAAAMAADAMAAAADDAAAAw/AAAzADAMwAMAwAAAAMMAMAAAAADAAAAAAAAAAAAAMwAAAzPAAAAAMDDAwMMAAAAwAwDA8ADwDMAAMMAwMA8MADwwMMwMAMwz8ADMMz/AzwPMAAwzAwAzA/MAAwDwAAADwAAzMMAAwMMwzwzDA/MDz/AzDz8PD88MzD/DwD8Awwz8APDws7CMjo///8viKKqqv////8/A4ii6uDi4vr6OgqgoiKCoqKiiqqqqqqqqquqr6+/v///Dyqq6vr6/v7/r6qqooCAgCKIKCgAgqqCAACqqooKAgKCqL+///8AioqK/////wCoqKirr4+Pv7+88v//////wAgiwPD8//8PgCIqKioqKuoKOqCgoKisqKyjDAADAz/zPw8DAMADMAAADAADAADwDDwAAMwMAAw/DAwMPADwAPw8AAAwMAADDPwAPAADAwwAAAAMAAwAAMMDAAAAAAAwAMAAAAAAAAwAAAAAAAMAAwAAAAAAMAMAAPMzAMAMAD8wP8zwwwAA/z8M/M8zMP/D/DAzMMDD/M8/M/zM8D/zz/MA8/wwMwA/MADzMzAz/AMAM/wzPzAMzzM/AAA//PMDA/DzMDD8zPzDMP8K+srqKioqqqqqqqqqqqqqiKKIooiiqKKKCooKigoqKIqKigoqKiorqqqqqqq8/PwqKqoqqiqqqqqqqqqqqqKqCAgICAgICAgAAAAAAAAAAKIgICAgICAgioqKioqAqqqqq6uoqACqqsgCCCIKAoqCiKqqqqqqqqqIoqiqqKqoqqoqqiqKCooKoKCvjICAo68ADz8zDP/yKjDMMDPAwAC8AA8PwwzAw8APPzzDw8/MMw/8DA8/D8zDAMzzzAP8PzAAMwAzA/PDDAMAwAMA8Mw8MzDDD/wADz8wAMM8MAz/zwPDADA8A/8MwDM8z8/P//8z/8//w/z8///888/P//D//z8PPwP//P///ww/PzPPzzM/zD/PP/M/D8w8/A///D8PMD8PwP8PM88DMPMPDw/wMAPwAPzM8APwAPPOwPwyzqqqqqqqqqqqqqqqqqqqqKiIooioiC6+/igggKqrq6+gKy+////ACKL//////wOIIqqqqurg+vr6oqqiqiKCqqoICAgICAgICAAAAAAAAAAAICAgICAgICCqqqqqqqqqqqqqqqqqqqqqioKCoqKioqKqqqqqqqqqqqqqqqqqqqqqigu/L4+vg6O8/P/////+6ioi6urq6ioqD4OwrLOgo68D/zA/D/M8PPPz//w///z8P8D//D/D/P/PwzAMDA/8/w/w8P8P8MA/z8MPD8MzDz8PPDM/A8M/zw8PPMDPP/PDPw8zAAPwwDP///////////P/////////A//////////M/z//w////z///8///////8/8///////z//z//////zz8/8///z//MP///M////8/8M/8P/////76+vrq6urqqqqqqqqqqKqio4+PPzAKKv7/////D4MAoqKiouLiysqqqqqqqqqqqoiiiKKoqqiqvg6OI4IKigqqqqqoqKioqAgICAgICAgIAAAAAAAAAAAgICAgICAgIKqqqioqKioqqqqqqqqqqqqgoqCoqKioqKqqqqqqqqqqqqqqqqoqqiqIoIiiiKKooqqqqiosLy8/qqqLv/8//8+////////////z/P///P+78z/8///////P/P8//88//z/zD///8///A/8M/8P////DM/P//////8//z//z////8////P/////8//wP/////////z///8/z/////z/////////////z///P///////P//////////////////L66v////qqiqqq/z///6+rqoL/////////v//////+/v7+qqqqqqqqqqqoqKCooKKCoiqqqqqqqqqqqKiqqKqqqqo6OooKiiqKKqqqqqqqqqqqqKqoqqiqqKoKCiooKCggIqioqIiIiIiICAgICAgICAgAAAAAAAAAACAgICAgICAgKioqKioqKiqqqqurr6+/v6jo6Pr+/v//qqoqKioiCiqqqqoAqqqqqqiiqAKoo6ujPz///////MDz/P////8AiAoKqgrK8voMq6uiqqqqqqr//////7+/v/Pz//z8//////z////zzv7/////+6sqiP///////8+///////////z////////////////////7///////////P/P/////////////////+//////76oqr/+vqqqqqoqv8/PDAPPzPA//8ADPz8/DLzw88/D4+Dg6+Li4qqqqqq+vr6+ioqKiqqqqqqqqqoqoKKCgoKqiqqqqqqqqqqqqqqqqqqqqiqqIoqKioqKiqqqqqqqqqqqqqoqqiqqKqoqiIqKioqIiIiiKioqKiIiIgICAgICAgICAAAAAAAAAAAICAgICAgICAqKisrLCgoKP//8AKIIiqK//8/AIgiqKoqKurqOioqKqqqqqqqqqqqr6yysIKIoqAiiCqKKqqqqiKIqqqqqqqqI4EhiKGIoYj//////////39fR0VFRVFR/D//z7+uqqjK4uqKqqqqAvw88/Pz/8/Pr6uqqqqqqqr///y/rKqqqv////Ly6ooK6uqqqqqqqqr/////9aAAAP///dVVBQCA+qqqKqqCCgL//Pz///8ACPD/z/8/PDM/wsICwsDAwPCCggoqqIAAAKODoAMDAw8M8zDw8PzA/DwqqqqqiqoCAKiqqKqgiKIKKiqqqqqqqqqqqqqqqqqqqqqoqqioqKigKqoqqqqqqqqqqqqqqqqqqqiqqKioqKioIiKiqqqqqqgIKCgoqKioqAgICAgICAgIAAAAAAAAAAAgICAgICAgICgoKCgoKCgoKoqqKqoqqiqoqqiqqqqqqioqKioqKooKqqqqqqqqqqqioKKgqKioqKqqqqqqqqqqqqqqqqqqqqqjqKqoqqiqqP//P/8/8AgA8/PzwPIAAAjwAAAogAAAAD8MgAIAAAAAzwAAKAAAAAD//w8AAAAAAP//zwOAAAAAz///AAoAAAD/8/AAAAAAAAgAAAAAAAAAIAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAMwAAAAAAAADAAAAAAAAAAAAAAAAAAAAADDwAAAAAAAAMIAgAAAAAAIAAAgAAAAAAAgIAAAAIAACKAAoIAAAAAKqqqioKIgAAqqKqoqKiIiKqqqqqqqqqqqqqqqqqqqqqqKioqKioqKigoKKioqqqqqioqKioqKioCAgICAgICAgAAAAAAAAAACAgICAgICAgKCgoKCgoKCiqKqoqqiqqKqqqqqqqqqqqigqKioqKioqqqqqqqqqqqqioqKioqKioqqqqqqqqqqqqqqqqqqqiiqiqoogigACAAAAoAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAACiAgAAAAAAAKqqCqqqAgIAqqqqqqqqqiqoqKCioqKiqqqqqqqqqqqqqKioqKioqKoICAgICAgIqgAAAAAAAACqICAgICAgIKooKCgoKCgoqqoqqiqqKqqqqqqqqqqqqqqKioqKoqKiqqqqqqqqqKAAqKiogKoKAACqiIioAAAIACCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},{"a":65535,"b":"/w=="}],"capture":{"phase_cycles_uncertain":0,"frame_cycles":19654,"frame_ended_on_line":0,"picture_lines_low":0,"writes_account_for_end_state":true,"ram_bytes_changed_during_frame":16,"colour_cells_changed_during_frame":0}}</script>
 <script>
 (() => {
   const cv = document.getElementById('cm-l-cv');
   if (typeof C64 === 'undefined') { cv.insertAdjacentText('afterend', 'The picture is drawn by the site\'s shared scripts, which the built site serves.'); return; }
   C64.drawFrame(cv, JSON.parse(document.getElementById('cm-loading-data').textContent), 1);
+})();
+</script>
+<script>
+/* cm-creatures */
+// The castle's spirits and its dragon, drawn as the game draws them from its database ($9D00 on).
+// castleCreatures(ram) takes the game's memory and gives
+// - list: the 21 spirits, one for each sensor in the database, as { area, sensor, kind, shot }, the
+//   area's id, the sensor's, the shape's name in KINDS and the ids of the objects a rock can hit;
+// - records(area, up): the object records the game draws in that area, each a copy of its bytes: the
+//   area's own that are not hidden, the shared ones its list shows ($7C5A), and those with an id in
+//   up (the spirit's own objects) whatever their flags say;
+// - faces(records, eye, view): what the game's queue routines and its painter leave to draw from
+//   there: [{ id, faces: [{ col, pts }] }], the farthest object first, each face's corners on the
+//   game's view of 120 by 120 pixels, y up. eye is a place in the world's units (64 to one of a
+//   record's), view a matrix from castleTurn;
+// - patterns, the 16 fills of four bytes at $9D06, and colours(area), the VIC colours of the view's
+//   four bit pairs there: black, medium grey, the area's own (byte 6 of its header) and white
+//   (SELECT_AREA, $76D0).
+// castleTurn(yaw, pitch) is the matrix of a view turned by those angles in radians, yaw clockwise
+// from +Z and pitch down, scaled as the game scales it (x by 40/64, y by 64/64, z by 32/64) but not rounded.
+const CASTLE_KINDS = {
+  bat: { ids: [142, 143, 144], sensor: 127 }, rat: { ids: [145, 165, 166], sensor: 126 }, ghost: { ids: [170, 172, 173], sensor: 125 },
+  roof: { ids: [49] }, dragon: { ids: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 23, 6] } };
+function castleTurn(yaw, pitch) {
+  const s = Math.sin(yaw), c = Math.cos(yaw), t = Math.sin(pitch), d = Math.cos(pitch);
+  const m = [[c, 0, -s], [s * t, d, c * t], [s * d, -t, c * d]];
+  return m.map((r, i) => r.map((v) => v * [0.625, 1, 0.5][i]));
+}
+function castleCreatures(ram) {
+  const DB = 0x9D00, w = (a) => ram[a] | ram[a + 1] << 8, areas = new Map();
+  for (let i = 0; i < ram[DB]; i++) {
+    const h = DB + w(0x9D4F + 2 * i), objects = [];
+    for (let k = 0, p = h + 8; k < ram[h + 1]; k++, p += ram[p + 8]) objects.push(Array.from(ram.slice(p, p + ram[p + 8])));
+    areas.set(ram[h + 2], { colour: ram[h + 6], fill: ram[h], objects });
+  }
+  const list = [];
+  for (const [area, a] of areas) for (const o of a.objects) if ((o[0] & 15) === 2) {
+    const kind = Object.keys(CASTLE_KINDS).find((k) => CASTLE_KINDS[k].sensor === o[7]) || (area === 21 ? 'dragon' : 'roof');
+    // the dragon's script is on object 9 alone; a rock at any part of the others counts
+    list.push({ area, sensor: o[7], kind, shot: kind === 'dragon' ? [9] : CASTLE_KINDS[kind].ids });
+  }
+  function records(area, up) {
+    const a = areas.get(area), shows = new Set();
+    for (const o of a.objects) if (!(o[0] & 15) && o[7] === 255) o.forEach((v, k) => { if (k && k !== 7 && k !== 8 && v) shows.add(v); });
+    const own = a.objects.filter((o) => (o[0] & 15) && (up.includes(o[7]) || !(o[0] & 0x40)));
+    return own.concat(areas.get(255).objects.filter((o) => (o[0] & 15) && (shows.has(o[7]) || (area !== 21 && area !== 2 && up.includes(o[7])))));
+  }
+
+  // the face lists the queue routines read at $12CC: a count, then each face's colour, its number
+  // of corners and the corners
+  const topology = (at) => {
+    const faces = [];
+    for (let n = ram[0x12CC + at], y = at + 1; n > 0; n--) { const k = ram[0x12CD + y]; faces.push(Array.from(ram.slice(0x12CE + y, 0x12CE + y + k))); y += 2 + k; }
+    return faces;
+  };
+  const BOX = topology(0), POINT = topology(0x25), LINE_U = topology(0x40), LINE_V = topology(0x5D), FULL = topology(0x7A);
+  // the corners of a pyramid (QUEUE_PYRAMID_OBJECT, $2F21), in the order its face lists number them:
+  // the axis it points along and whether its base is at the far end of it; the base's four corners,
+  // each 0 or 1 for near or far on the other two axes; and the other end's four, each two of the
+  // record's bytes 12-15 (a to d), measured from the box's near corner
+  const PYRAMID = {
+    4: [0, 0, '01 00 10 11', 'ad cb ab cd'], 6: [1, 0, '00 01 11 10', 'ab cd ad cb'], 7: [1, 1, '10 11 01 00', 'cb ad cd ab'],
+    8: [2, 0, '01 00 10 11', 'ad cb ab cd'], 9: [2, 1, '00 01 11 10', 'ab cd ad cb'] };
+  PYRAMID[5] = PYRAMID[9];
+  function pyramid(type, lo, hi, off) {
+    const [ax, far, base, top] = PYRAMID[type], [u, v] = [0, 1, 2].filter((k) => k !== ax);
+    const at = (end, cu, cv) => { const p = []; p[ax] = end; p[u] = cu; p[v] = cv; return p; };
+    return base.split(' ').map((q) => at((far ? hi : lo)[ax], (+q[0] ? hi : lo)[u], (+q[1] ? hi : lo)[v]))
+      .concat(top.split(' ').map((q) => at((far ? lo : hi)[ax], lo[u] + off['abcd'.indexOf(q[0])], lo[v] + off['abcd'.indexOf(q[1])])));
+  }
+  // one object from the eye: its corners relative to it, in the world's axes, and its faces
+  function shape(o, eye) {
+    const type = o[0] & 15, nib = (i) => (i & 1 ? o[9 + (i >> 1)] >> 4 : o[9 + (i >> 1)] & 15);
+    const lo = [0, 1, 2].map((k) => o[1 + k] * 64 - eye[k]), hi = lo.map((v, k) => v + o[4 + k] * 64);
+    const b = [lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]], at = (q) => q.map((f, k) => (f ? hi : lo)[k]);
+    if (type === 1) {
+      const c = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]].map(at);
+      // a side shows from beyond it only
+      const seen = (i) => (i & 1 ? b[i] < 0 : b[i] > 0);
+      return { b, c, faces: BOX.map((v, i) => ({ v, col: seen(i) ? nib(i) : 0 })) };
+    }
+    if (type === 3) {
+      const ax = !o[4] ? 0 : o[5] ? 2 : 1;
+      const c = !o[4] ? [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]] : [[0, 0, 0], [1, 0, 0], [1, 1, 1], [0, 1, 1]];
+      return { b, c: c.map(at), faces: [{ v: [0, 1, 2, 3], col: lo[ax] > 0 ? o[9] & 15 : o[9] >> 4 }] };
+    }
+    if (type < 10) {
+      const n = o[12] === o[14] ? (o[13] === o[15] ? 5 : 6) : o[13] === o[15] ? 6 : 8;
+      const topo = n === 5 ? POINT : n === 8 ? FULL : o[12] === o[14] ? LINE_V : LINE_U;
+      return { b, c: pyramid(type, lo, hi, o.slice(12, 16).map((v) => v * 64)).slice(0, n), wind: 1, faces: topo.map((v, i) => ({ v, col: nib(i) })) };
+    }
+    const c = [];
+    for (let i = 0; i < type - 8; i++) c.push([0, 1, 2].map((k) => o[10 + 3 * i + k] * 64 - eye[k]));
+    return { b, c, wind: type > 10 ? 2 : 0, faces: [{ v: c.map((_, i) => i), col: o[9] }] };
+  }
+  // PAINTER_SORT_VISIBLE_ENTRIES: two objects on their boxes, two bits an axis they part on
+  const KEEP = [0x20, 0x08, 0x02, 0x28, 0x0A, 0x22, 0x2A];
+  function keeps(A, B) {
+    let bits = 0;
+    for (let k = 0; k < 6; k += 2) {
+      bits = (bits << 2) & 255;
+      const a0 = A[k], a1 = A[k + 1], b0 = B[k], b1 = B[k + 1];
+      if (a0 - b1 < 0 && b0 - a1 < 0) continue;
+      if ((a1 < 0) !== (a0 < 0)) { bits |= 1; continue; }
+      if ((b0 < 0) !== (b1 < 0)) { bits |= 2; continue; }
+      if ((b0 < 0) !== (a0 < 0)) continue;
+      const d = b0 - a0;
+      bits |= (d ? d < 0 : b1 - a1 < 0) === (b1 < 0) ? 1 : 2;
+    }
+    return KEEP.includes(bits);
+  }
+  const PLANES = [(p) => p[2], (p) => p[2] - p[1], (p) => p[2] - p[0], (p) => p[1] + p[2], (p) => p[0] + p[2]];
+  function clip(poly) {
+    for (const f of PLANES) {
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+        if (fa >= 0) out.push(a);
+        if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push(a.map((v, k) => v + (b[k] - v) * t)); }
+      }
+      poly = out;
+    }
+    return poly;
+  }
+  function faces(recs, eye, V) {
+    const out = [];
+    for (const o of recs) {
+      if (!(o[0] & 15) || (o[0] & 15) === 2) continue;
+      const s = shape(o, eye), cam = s.c.map((p) => V.map((r) => r[0] * p[0] + r[1] * p[1] + r[2] * p[2]));
+      if (PLANES.some((f) => cam.every((p) => f(p) < 0))) continue;
+      const fs = [];
+      for (const f of s.faces) {
+        let col = f.col;
+        if (s.wind) {
+          // which side of the face the eye is on, by its first three corners
+          const [a, b, c] = f.v.map((i) => cam[i]);
+          const away = a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]) <= 0;
+          if (s.wind === 1 && away) continue;
+          if (s.wind === 2) col = away ? col >> 4 : col & 15;
+        } else if (s.faces.length === 1) col &= 15;
+        if (!col) continue;
+        const poly = clip(f.v.map((i) => cam[i]));
+        if (poly.length < 2) continue;
+        fs.push({ col, pts: poly.map((p) => (p[2] > 0 ? [60 * p[0] / p[2] + 60, 60 * p[1] / p[2] + 60] : [60, 60])) });
+      }
+      if (fs.length) out.push({ id: o[7], b: s.b, faces: fs });
+    }
+    for (let pass = out.length - 1, swapped = true; pass > 0 && swapped; pass--) {
+      swapped = false;
+      for (let i = 0; i + 1 < out.length; i++) if (!keeps(out[i].b, out[i + 1].b)) { [out[i], out[i + 1]] = [out[i + 1], out[i]]; swapped = true; }
+    }
+    return out;
+  }
+  return { list, records, faces, areas, patterns: Array.from(ram.slice(0x9D06, 0x9D46)), colours: (area) => [0, 12, areas.get(area).colour & 15, 1] };
+}
+// end of cm-creatures
+</script>
+<script>
+/* cm-music */
+// createDriver for C64Sid: runs Castle Master's own sound driver (its code and state $C800-$CFFF
+// and its tables $065A-$1046, from the listing) on the kit's 6502 (C64Cpu, from
+// ../../lib/cpu6502.js, which sid.js passes to createDriver). init(t) is
+// SID_PLAYER_INITIALIZE ($CF1B) with A = t, as the game starts a tune or an effect; play() is
+// SID_PLAYER_TICK ($C885), which the raster interrupt calls once a frame; stop() is the clear
+// the game makes when it turns the sound off (SID_CLEAR_REGISTERS, $CFE4, with SID_STATE $C806
+// set to 0). init(17) is the sensors' alarm as the raster interrupt plays it ($73A1-$73B0): tune 16
+// started again before every tick, so each play() calls $CF1B with A = 16 and then $C885. A read
+// of a voice's control register gets the bus, as on the chip: the last value written to any
+// register. A read-modify-write writes its operand twice, old value then new.
+// D.mem is the driver's bytes, [address, bytes] pairs; D.map, optional, is the tune each of the
+// player's buttons starts, for a page that offers only some of them.
+function createDriver(D, C64Cpu) {
+  const m = new Uint8Array(0x10000);
+  for (const [ad, bytes] of D.mem) m.set(bytes, ad);
+  const sid = new Uint8Array(25);
+  let writes = [], fresh = false, bus = 0, env3 = 0, osc3 = 0, alarm = false;
+  const cpu = new C64Cpu.CPU(m, { port: 0x35, io: {             // the chips at $D000-$DFFF
+    read(ad) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; return r === 0x1B ? osc3 : r === 0x1C ? env3 : r === 0x19 || r === 0x1A ? 0xFF : bus; }
+      return m[ad];
+    },
+    write(ad, val) {
+      if (ad >= 0xD400 && ad < 0xD800) { const r = ad & 0x1F; if (r < 25) sid[r] = val; writes.push(r, val); bus = val; return; }
+      m[ad] = val;
+    },
+  } });
+  // a call starts with A as acc gives it (0 otherwise), X and Y 0 and every flag clear
+  const call = (entry, acc) => cpu.call(entry, { a: acc || 0, x: 0, y: 0, n: 0, v: 0, d: 0, z: 0, c: 0 }, { maxSteps: 200000 });
+  // the phrase directory: 53 pointers, low bytes at $0D07 and high bytes at $0D3C
+  const phraseAt = (p) => { for (let i = 0; i < 53; i++) if ((m[0x0D07 + i] | m[0x0D3C + i] << 8) === p) return i; return -1; };
+  return {
+    sid,
+    get writes() { return writes; },
+    readback(e3, o3, b) { env3 = e3; osc3 = o3; bus = b; },
+    // init's writes stay in the list and the first play() adds its own, so the player applies both
+    init(t) { if (D.map) t = D.map[t]; alarm = t === 17; writes = []; fresh = true; call(0xCF1B, alarm ? 16 : t); },
+    play() { if (!fresh) { writes = []; if (alarm) call(0xCF1B, 16); } fresh = false; call(0xC885); },
+    stop() { alarm = false; writes = []; fresh = true; m[0xC806] = 0; call(0xCFE4); },
+    playing() { return m[0xC806] !== 0; },
+    voice(i) {
+      const p = m[0xF7 + 2 * i] | m[0xF8 + 2 * i] << 8;
+      return { phrase: phraseAt(p), step: m[0xC810 + i], order: m[0xC80A + i] };
+    },
+  };
+}
+// end of cm-music
+</script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id), DR = $('cm-dragon'), SP = $('cm-spirits');
+  const missing = (box, why) => { box.querySelector('.cm-say').innerHTML = `<span class="cm-err">${why}</span>`; };
+  if (!window.C64) { missing(DR, 'The dragon needs the site’s shared scripts, which the built site serves.'); missing(SP, 'The spirits need the site’s shared scripts, which the built site serves.'); return; }
+  const REST = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // how each shape is looked at: the point the view turns about, how far off, how high above it the
+  // eye is (all in the records' units), and how far the view swings by itself
+  const LOOK = {
+    dragon: { at: [63, 33, 64], far: 50, up: 3, swing: 0.5 }, ghost: { at: [64, 29, 72], far: 28, up: 2, swing: 0.75 },
+    bat: { at: [48, 31, 56], far: 21, up: 1, swing: 0.7 }, rat: { at: [96, 3, 58], far: 11, up: 3.5, swing: 1.1 }, roof: { at: [90.5, 63, 92], far: 13, up: 8, swing: 1.4 } };
+  const NAME = { bat: 'Bat', rat: 'Rat', ghost: 'Ghost', roof: 'Speck' };
+
+  C64.load('listing.json').then((g) => {
+    const C = castleCreatures(g.ram), PAL = C64.PAL;
+    const text = (at) => String.fromCharCode(...g.ram.slice(at + 1, at + 16)).trim().toLowerCase().replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    const roomName = (id) => { for (let i = 0; i < g.ram[0x9D00]; i++) { const h = 0x9D00 + (g.ram[0x9D4F + 2 * i] | g.ram[0x9D50 + 2 * i] << 8); if (g.ram[h + 2] === id) return text(0x1500 + 16 * g.ram[h + 7]); } return ''; };
+
+    // ---- colour: each of the game's patterns as the shade the eye mixes from its dots
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)), lin = (v) => Math.pow(v / 255, 2.2), back = (v) => Math.round(255 * Math.pow(v, 1 / 2.2));
+    const shades = new Map();
+    function shade(col, cols) {
+      const key = col + '/' + cols;
+      if (!shades.has(key)) {
+        const sum = [0, 0, 0];
+        for (let i = 0; i < 4; i++) for (let k = 0; k < 8; k += 2) rgb(PAL[cols[(C.patterns[4 * ((col - 1) & 15) + i] >> k) & 3]]).forEach((v, j) => { sum[j] += lin(v) / 16; });
+        shades.set(key, `rgb(${sum.map(back)})`);
+      }
+      return shades.get(key);
+    }
+
+    // ---- a scene on a canvas: sharp, or in the game's own 120 by 120 double-width pixels
+    const small = document.createElement('canvas'); small.width = small.height = 120;
+    const sg = small.getContext('2d'), img = sg.createImageData(120, 120), dots = new Uint8Array(14400);
+    function paint(cv, scene, cols, fill, horizon, pixels, bg) {
+      const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+      const floor = fill ? Math.max(0, Math.min(120, horizon)) : 0;
+      if (!pixels) {
+        c.fillStyle = bg || (fill ? shade(fill & 15, cols) : PAL[cols[0]]); c.fillRect(0, 0, W, H);
+        if (floor) { c.fillStyle = shade(fill >> 4, cols); c.fillRect(0, H * (1 - floor / 120), W, H); }
+        c.lineWidth = 1; c.lineJoin = 'round';
+        for (const o of scene) for (const f of o.faces) {
+          c.fillStyle = c.strokeStyle = shade(f.col, cols);
+          c.beginPath(); f.pts.forEach((p, i) => (i ? c.lineTo(p[0] * W / 120, H - p[1] * H / 120) : c.moveTo(p[0] * W / 120, H - p[1] * H / 120)));
+          if (f.pts.length > 2) { c.closePath(); c.fill(); c.lineWidth = 1; } else c.lineWidth = W / 320;
+          c.stroke();
+        }
+        return;
+      }
+      const put = (col, r, x) => { dots[(119 - r) * 120 + x] = (C.patterns[4 * ((col - 1) & 15) + 3 - (r & 3)] >> (((119 - x) & 3) << 1)) & 3; };
+      dots.fill(0);
+      if (fill) for (let r = 0; r < 120; r++) for (let x = 0; x < 120; x++) put(r < floor ? fill >> 4 : fill & 15, r, x);
+      for (const o of scene) for (const f of o.faces) {
+        const P = f.pts, n = P.length;
+        if (n === 2) {
+          const [a, b] = P, m = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))), on = (v) => Math.min(119, Math.max(0, Math.floor(v)));
+          for (let i = 0; i <= m; i++) put(f.col, on(a[1] + (b[1] - a[1]) * i / m), on(a[0] + (b[0] - a[0]) * i / m));
+          continue;
+        }
+        const y0 = Math.min(...P.map((p) => p[1])), y1 = Math.max(...P.map((p) => p[1]));
+        for (let r = Math.max(0, Math.floor(y0)); r <= Math.min(119, Math.floor(y1)); r++) {
+          const y = Math.min(Math.max(r + 0.5, y0), y1); let l = Infinity, h = -Infinity;
+          for (let i = 0; i < n; i++) {
+            const a = P[i], b = P[(i + 1) % n];
+            if ((a[1] - y) * (b[1] - y) > 0) continue;
+            for (const x of a[1] === b[1] ? [a[0], b[0]] : [a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])]) { l = Math.min(l, x); h = Math.max(h, x); }
+          }
+          const x0 = Math.max(0, Math.floor(l)), x1 = Math.max(x0, Math.min(119, Math.ceil(h) - 1));
+          if (l <= h) for (let x = x0; x <= x1 && x < 120; x++) put(f.col, r, x);
+        }
+      }
+      const look = cols.map((k) => rgb(PAL[k]));
+      for (let i = 0; i < 14400; i++) { const v = look[dots[i]]; img.data[4 * i] = v[0]; img.data[4 * i + 1] = v[1]; img.data[4 * i + 2] = v[2]; img.data[4 * i + 3] = 255; }
+      sg.putImageData(img, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, W, H);
+    }
+    // the frontmost object at a point of the view (0-120 each way, y up), or null
+    function pick(scene, x, y) {
+      for (let i = scene.length - 1; i >= 0; i--) for (let k = scene[i].faces.length - 1; k >= 0; k--) {
+        const P = scene[i].faces[k].pts; let inside = false;
+        for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > y) !== (P[b][1] > y) && x < (P[b][0] - P[a][0]) * (y - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) inside = !inside;
+        if (inside) return scene[i].id;
+      }
+      return null;
+    }
+
+    // ---- the rock: the game's four sprites ($C0C0 on), three ticks of its 60 Hz clock each, halving
+    // the way from the bottom of the view to the sight each time
+    const ROCK = [0, 1, 2, 3].map((n) => {
+      const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = 24; cv.height = 21;
+      for (let r = 0; r < 21; r++) for (let x = 0; x < 12; x++) {
+        const v = (g.ram[0xC0C0 + 64 * n + 3 * r + (x >> 2)] >> (6 - 2 * (x & 3))) & 3;
+        if (v) { c.fillStyle = PAL[[0, 11, 0, 12][v]]; c.fillRect(2 * x, r, 2, 1); }
+      }
+      return cv;
+    });
+
+    // ---- sound: the game's own driver; tunes 6 a rock thrown, 9 the thunder, 2 a spirit destroyed
+    let host = null;
+    const mem = [[0x065A, Array.from(g.bytes(0x065A, 0x1047 - 0x065A))], [0xC800, Array.from(g.bytes(0xC800, 0x800))]];
+    const voice = (box) => {
+      const sw = Sound.attach(box.querySelector('[data-sound]'), async (on) => {
+        if (!on) { if (host) (await host).send({ cmd: 'stop' }); return false; }
+        if (!window.C64Sid || !window.C64Cpu) return false;
+        if (!host) { host = C64Sid.host({ driver: createDriver, data: { mem } }); host.catch(() => { host = null; }); }
+        await host; return true;
+      }, { widget: true });
+      return (tune) => { if (sw.on && host) host.then((h) => h.send({ cmd: 'start', tune })).catch(() => {}); };
+    };
+
+    // ---- a view of a room, turning about what is in it
+    function viewer(box, hooks) {
+      const cv = box.querySelector('.cm-3d'), say = box.querySelector('.cm-say'), play = voice(box), v = { box, say, play, scene: [], pixels: box === DR };
+      let recs = [], solid = [], area = 0, look = LOOK.dragon, yaw = 0, mid = 0, tilt = 0, t = 0, held = REST, seen = false, last = 0, far = 0, rock = null, dirty = true;
+      v.room = (a, kind, up, gone) => {
+        const ids = up.flatMap((k) => CASTLE_KINDS[k].ids);
+        area = a; recs = C.records(a, ids).filter((o) => !gone.has(o[7]));
+        // what the eye must stay in front of: the room's walls and furniture
+        solid = recs.filter((o) => !ids.includes(o[7]) && (o[0] & 15) < 10 && (o[0] & 15) !== 2).map((o) => [0, 1, 2].map((k) => [o[1 + k], o[1 + k] + o[4 + k]]));
+        look = LOOK[kind]; far = 0; dirty = true;
+      };
+      v.face = () => {
+        // start from in front, or as near to it as the furniture leaves a clear view
+        yaw = tilt = t = 0; held = REST; mid = 0;
+        for (const y of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]) if (boom(y, look.up) >= look.far) { mid = y; break; }
+        dirty = true;
+      };
+      // how far back the eye can go from the point it looks at before it meets something solid
+      function boom(y, up) {
+        const d = [-Math.sin(y) * look.far, up, -Math.cos(y) * look.far]; let best = 1;
+        for (const s of solid) {
+          let a = 0, b = 1;
+          for (let k = 0; k < 3 && a <= b; k++) {
+            const lo = s[k][0] - 0.6 - look.at[k], hi = s[k][1] + 0.6 - look.at[k];
+            if (Math.abs(d[k]) < 1e-6) { if (lo > 0 || hi < 0) a = 2; continue; }
+            const p = lo / d[k], q = hi / d[k]; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q));
+          }
+          if (a <= b && a > 0) best = Math.min(best, a);
+        }
+        return best * look.far;
+      }
+      function draw(dt) {
+        if (!held) t += dt;
+        const y = mid + yaw + look.swing * Math.sin(t * 0.55), up = Math.max(-look.far * 0.4, Math.min(look.far, look.up + tilt));
+        const room = Math.max(3, boom(y, up)); far = far && room > far ? Math.min(room, far + dt * look.far) : room;
+        const k = far / look.far, eye = [look.at[0] - Math.sin(y) * far, look.at[1] + up * k, look.at[2] - Math.cos(y) * far];
+        const pitch = Math.atan2(up, look.far);
+        v.scene = C.faces(recs, eye.map((q) => q * 64), castleTurn(y, pitch));
+        // the horizon, as the game sets it: row 64, and 11 rows for each of its 5 degree steps
+        paint(cv, v.scene, C.colours(area), C.areas.get(area).fill, 64 + 11 * pitch * 36 / Math.PI, v.pixels);
+        if (rock) {
+          const n = Math.floor(rock.t * 20), part = [0, 0.5, 0.75, 0.875][n], c = cv.getContext('2d'), s = cv.width / 240;
+          if (n > 3) { const r = rock; rock = null; hooks.hit(pick(v.scene, r.x, r.y), v); }
+          else {
+            const x = 60 + (rock.x - 60) * part, h = rock.y * part;
+            c.imageSmoothingEnabled = false; c.drawImage(ROCK[n], (2 * x - 12) * s, (120 - h - 11) * s, 24 * s, 21 * s);
+            rock.t += dt;
+          }
+        }
+      }
+      v.throwAt = (x, y) => { if (rock) return; rock = { x, y, t: 0 }; play(6); dirty = true; };
+      // the middle of a face of one of these objects that a rock can reach
+      v.aim = (ids) => {
+        for (const o of v.scene.slice().reverse()) if (ids.includes(o.id)) for (const f of o.faces) {
+          const m = [0, 1].map((k) => f.pts.reduce((s, p) => s + p[k], 0) / f.pts.length);
+          for (const [dx, dy] of [[0, 0], [0, 5], [5, 0], [-5, 0], [0, -5]]) if (ids.includes(pick(v.scene, m[0] + dx, m[1] + dy))) return v.throwAt(m[0] + dx, m[1] + dy);
+        }
+        v.throwAt(60, 60);
+      };
+      v.redraw = () => { dirty = true; };
+      const loop = (now) => {
+        if (!seen) return;
+        const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+        if (!held || rock || dirty) { dirty = false; draw(dt); }
+        requestAnimationFrame(loop);
+      };
+      new IntersectionObserver((e) => { const was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(cv);
+      let grab = null;
+      cv.addEventListener('pointerdown', (e) => { grab = { x: e.clientX, y: e.clientY, yaw, tilt, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* a pointer already gone */ } });
+      cv.addEventListener('pointermove', (e) => {
+        if (!grab) return;
+        const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+        if (!grab.moved && Math.hypot(dx, dy) < 6) return;
+        if (!grab.moved) { grab.moved = true; hold(); grab.yaw = yaw; cv.classList.add('cm-drag'); }
+        const w = cv.clientWidth; yaw = grab.yaw + dx / w * 4; tilt = grab.tilt + dy / w * 2 * look.far; dirty = true;
+      });
+      const hold = () => { if (!held) { yaw += look.swing * Math.sin(t * 0.55); t = 0; held = true; } };
+      const end = (e, up) => {
+        if (up && grab && !grab.moved) { const r = cv.getBoundingClientRect(); v.throwAt((e.clientX - r.left) / r.width * 120, 120 - (e.clientY - r.top) / r.height * 120); }
+        grab = null; cv.classList.remove('cm-drag');
+      };
+      cv.addEventListener('pointerup', (e) => end(e, true)); cv.addEventListener('pointercancel', (e) => end(e, false));
+      cv.addEventListener('keydown', (e) => {
+        const d = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
+        if (d) { hold(); yaw += d[0]; tilt += d[1] * look.far; dirty = true; e.preventDefault(); }
+        else if (e.key === ' ' || e.key === 'Enter') { hooks.fire(v); e.preventDefault(); }
+      });
+      const px = box.querySelector('[data-px]');
+      px.addEventListener('click', () => { v.pixels = !v.pixels; px.setAttribute('aria-pressed', v.pixels); dirty = true; });
+      box.querySelector('[data-throw]').addEventListener('click', () => hooks.fire(v));
+      return v;
+    }
+
+    // ---- 01 the dragon: object 9's script
+    {
+      const PART = { 10: 'a fang', 11: 'a fang', 12: 'a horn', 13: 'a horn', 14: 'the jaw', 15: 'the jaw', 16: 'the jaw', 17: 'an eye', 18: 'an eye', 20: 'the neck', 23: 'the mouth', 6: 'the back' };
+      const bar = DR.querySelector('.cm-hits'); bar.innerHTML = '<i></i>'.repeat(21);
+      let spirits = 20, hits = 0, dead = false;
+      const v = viewer(DR, {
+        fire: (v) => v.aim([9]),
+        hit(id, v) {
+          if (dead) { v.say.textContent = id === 1 ? 'The rock hits the door. In the game, walking into it leads to the Magister’s room.' : 'The dragon is gone. The door behind it leads to the Magister’s room.'; return; }
+          if (id === 9 && spirits < 20) v.say.innerHTML = 'The rock hits the <b>face</b>, but the hit does not count: a spirit is still free somewhere in the castle.';
+          else if (id === 9) {
+            hits++; v.play(hits > 20 ? 2 : 9);
+            if (hits > 20) { dead = true; room(); v.say.innerHTML = 'Hit 21: the dragon <b>disappears</b>, for 75,000 points. The door that it was guarding is behind it.'; }
+            else v.say.innerHTML = `The rock hits the <b>face</b>: ${hits} of 21.`;
+          } else if (PART[id]) v.say.innerHTML = `The rock hits <b>${PART[id]}</b>, and the hit does not count.`;
+          else v.say.textContent = 'The rock misses the dragon.';
+          show();
+        },
+      });
+      const show = () => { [...bar.children].forEach((e, i) => e.classList.toggle('cm-in', i < hits)); };
+      const room = () => v.room(21, 'dragon', ['dragon'], new Set(dead ? CASTLE_KINDS.dragon.ids : []));
+      const start = () => { hits = 0; dead = false; room(); show(); v.say.textContent = spirits < 20 ? 'One spirit is still free. Throw a rock at the dragon.' : 'Every other spirit is destroyed. Throw a rock at the dragon.'; v.redraw(); };
+      DR.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => { spirits = +b.dataset.n; DR.querySelectorAll('[data-n]').forEach((q) => q.setAttribute('aria-pressed', q === b)); start(); }));
+      DR.querySelector('[data-back]').addEventListener('click', start);
+      start(); v.face();
+    }
+
+    // ---- 02 the others: a card for each shape, and the room each one is in
+    {
+      const all = ['bat', 'rat', 'ghost', 'roof'].flatMap((k) => C.list.filter((s) => s.kind === k).sort((a, b) => a.area - b.area));
+      const sel = SP.querySelector('select'), cast = SP.querySelector('.cm-cast'), gone = new Set();
+      let cur = -1;
+      const label = (s, i) => `${gone.has(i) ? '✓ ' : ''}${NAME[s.kind]} · ${roomName(s.area)}${all.filter((q) => q.kind === s.kind && roomName(q.area) === roomName(s.area)).length > 1 ? ' ' + (1 + all.filter((q) => q.kind === s.kind && roomName(q.area) === roomName(s.area)).indexOf(s)) : ''}`;
+      const options = () => { sel.innerHTML = all.map((s, i) => `<option value="${i}">${label(s, i)}</option>`).join(''); sel.value = cur; };
+      const tally = () => `${gone.size} of 20 destroyed.`;
+      const here = () => all.filter((s) => s.area === all[cur].area);
+      const v = viewer(SP, {
+        fire: (v) => { const s = all[cur]; if (gone.has(cur)) next(); else v.aim(s.shot); },
+        hit(id, v) {
+          const s = here().find((q) => q.shot.includes(id) && !gone.has(all.indexOf(q)));
+          if (!s) { v.say.textContent = `The rock misses. ${tally()}`; return; }
+          gone.add(all.indexOf(s)); v.play(2); room(); options(); cards();
+          v.say.innerHTML = `The ${NAME[s.kind].toLowerCase()} <b>disappears</b>, for 75,000 points. ${tally()}${gone.size === 20 ? ' <a href="#dragon">The dragon</a> can now be hurt.' : ''}`;
+        },
+      });
+      const room = () => { const s = all[cur]; v.room(s.area, s.kind, [...new Set(here().filter((q) => !gone.has(all.indexOf(q))).map((q) => q.kind))], new Set()); };
+      const go = (i) => { cur = (i + all.length) % all.length; sel.value = cur; room(); v.face(); cards(); v.say.innerHTML = gone.has(cur) ? `This one is destroyed. ${tally()}` : tally(); };
+      // the next spirit still free, or just the next when none is
+      const next = () => { for (let k = 1; k <= all.length; k++) if (!gone.has((cur + k) % all.length)) return go(cur + k); go(cur + 1); };
+      const ABOUT = { bat: 'hangs in the air', rat: 'on the floor, tail and all', ghost: 'a flat sheet with eyes', roof: 'over the Courtyard' };
+      // the cards' own pictures turn on the spot, over the game's grey
+      const minis = Object.keys(NAME).map((kind) => {
+        const s = all.find((q) => q.kind === kind), b = document.createElement('button'), n = all.filter((q) => q.kind === kind).length;
+        b.type = 'button'; b.innerHTML = `<canvas width="360" height="240"></canvas><b>${NAME[kind]}</b><span>${ABOUT[kind]}</span><span data-left></span>`;
+        cast.append(b);
+        b.addEventListener('click', () => { const free = all.findIndex((q, i) => q.kind === kind && !gone.has(i)); go(free < 0 ? all.indexOf(s) : free); });
+        const ids = CASTLE_KINDS[kind].ids, recs = C.records(s.area, ids).filter((o) => ids.includes(o[7]));
+        return { kind, b, n, cv: b.querySelector('canvas'), recs, cols: C.colours(s.area), size: { bat: 15, rat: 10, ghost: 30, roof: 5 }[kind] };
+      });
+      const cards = () => { for (const m of minis) { const left = m.n - all.filter((q, i) => q.kind === m.kind && gone.has(i)).length; m.b.querySelector('[data-left]').textContent = left ? `${left} left` : 'all destroyed'; m.b.setAttribute('aria-pressed', all[cur].kind === m.kind); } };
+      const turn = (now) => {
+        for (const m of minis) {
+          const L = LOOK[m.kind].at, y = REST ? 0.5 : now / 1400, p = m.kind === 'roof' ? 0.6 : m.kind === 'rat' ? 0.45 : 0.12, d = m.size * Math.cos(p);
+          const at = m.kind === 'rat' ? [96, 3, 59.5] : m.kind === 'bat' ? [48, 30, 56] : L;
+          paint(m.cv, C.faces(m.recs, [at[0] - Math.sin(y) * d, at[1] + m.size * Math.sin(p), at[2] - Math.cos(y) * d].map((q) => q * 64), castleTurn(y, p)), m.cols, 0, 0, false, PAL[m.kind === 'roof' ? 0 : 12]);
+        }
+      };
+      let on = false; const spin = (now) => { if (!on) return; turn(now); if (!REST) requestAnimationFrame(spin); };
+      new IntersectionObserver((e) => { const was = on; on = e[e.length - 1].isIntersecting; if (on && !was) requestAnimationFrame(spin); }).observe(cast);
+      sel.addEventListener('change', () => go(+sel.value));
+      for (const [q, d] of [['[data-prev]', -1], ['[data-next]', 1]]) {
+        const a = SP.querySelector(q); a.addEventListener('click', () => go(cur + d));
+        a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { go(cur + d); e.preventDefault(); } });
+      }
+      SP.querySelector('[data-back]').addEventListener('click', () => { gone.clear(); options(); go(cur); });
+      cur = all.findIndex((s) => s.kind === 'ghost' && s.area === 6); options(); go(cur);
+    }
+  }).catch((e) => { for (const b of [DR, SP]) missing(b, 'The listing could not be read: ' + String(e.message).replace(/</g, '&lt;')); });
 })();
 </script>

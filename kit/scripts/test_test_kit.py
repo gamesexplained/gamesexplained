@@ -210,6 +210,17 @@ class Changed(unittest.TestCase):
     def test_a_file_no_test_names_runs_nothing(self):
         self.assertEqual(self.picked("README.md"), [])
 
+    def test_and_kit_adds_the_kit_s_tests_and_no_game_s(self):
+        """On this checkout, compared with itself, so --changed alone picks nothing."""
+        p = subprocess.run([sys.executable, RUNNER, "--list", "--changed", "HEAD", "--and-kit"], cwd=ROOT,
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        if "running every test" in p.stdout:
+            self.skipTest("test_kit.py has changes not committed, so every test is picked")
+        for kit in ("kit/cpu/test_cpu6502.js", "kit/scripts/test_tools.py", "kit/scripts/edit.py --test"):
+            self.assertIn(kit, p.stdout)
+        self.assertNotIn("games/c64/castle-master/test_play.js", p.stdout)
+
     def test_the_option_lists_and_says_what_it_left_out(self):
         """On this checkout, whatever it holds: the line that says what was compared and how
         many tests are left to CI, or that every test runs."""
