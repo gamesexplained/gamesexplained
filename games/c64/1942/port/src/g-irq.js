@@ -101,8 +101,8 @@ root.Play1942Groups.irq = function (P) {
   P.run_frame_work = () => {
     if (!r(N.paused)) { P.run_sound(); P.fly_to_carrier(); }
     P.animate_player();
-    // a paused frame waits as long as the enemies would have taken
-    if (r(N.paused)) t(2 + 125 * (2 + 5 * 129)); else { P.draw_enemies(); P.move_wingmen(); }
+    // a paused frame waits a little instead: 125 turns of a loop whose inner one ends at once
+    if (r(N.paused)) t(2 + 125 * 11); else { P.draw_enemies(); P.move_wingmen(); }
   };
 
   // --- a message: three rows of text sprites over the landscape. Its time runs out here

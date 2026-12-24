@@ -14,6 +14,11 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const context = await browser.newContext(phone ? { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 1000 } });
       const page = await context.newPage(), errors = watchErrors(page, base), at = phone ? ' on a phone' : '';
       await page.goto(`${base}/c64/1942/play.html`, { waitUntil: 'load' });
+      // a stage picked before Start is pressed starts the game there
+      await page.locator('[data-act="stage"]').selectOption('9');
+      await page.waitForFunction(() => window.Play1942.rt && Play1942.rt.M[Play1942Names.stages_left] === 9 || !document.getElementById('pl-over').hidden && Play1942.rt, null, { timeout: 90000 });
+      assert.strictEqual(await page.locator('#pl-over').isHidden(), true, 'a stage picked first starts the game');
+      await page.reload({ waitUntil: 'load' });
       await page.locator('#pl-over button').click();
       // a byte of the game's memory, by the listing's name or by its address
       const byte = name => page.evaluate(n => Play1942.rt.M[typeof n === 'number' ? n : Play1942Names[n]], name);

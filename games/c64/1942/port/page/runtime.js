@@ -251,7 +251,7 @@ function create(o) {
   // flag goes round once more, which takes until the next line. Both are paid up to the end of the
   // frame, and the rest in the next, before the program goes on, so it reads the controls as they are
   // then. go: where RESTORE or the stage picker takes it instead
-  let it = null, debt = 0, turn = false, go = null, target = null;
+  let it = null, debt = 0, turn = false, go = null, target = null, begun = false;
   function pay(limit) {
     if (debt > 0) { debt = advance(debt, false, limit); if (debt > 0) return false; }
     if (!turn) return true;
@@ -263,12 +263,12 @@ function create(o) {
   }
   function step(limit) {
     let r;
-    if (go !== null) {
+    if (go !== null && begun) {
       // the non-maskable interrupt's handler leaves for good, with the interrupts off
       const to = go; go = null; debt = 0; turn = false; owed = 0; irqsOn = false;
       if (to !== 'title') M[STAGE_SOURCE] = M[STAGE] = to;
       r = it.throw(P.jump(to === 'title' ? 'title' : 'game'));
-    } else { if (!pay(limit)) return; r = it.next(); }
+    } else { if (!pay(limit)) return; r = it.next(); begun = true; }
     if (r.done) throw new Error('the program ended');
     payCalls();
     if (r.value === undefined) turn = true; else debt = r.value.own || 0;

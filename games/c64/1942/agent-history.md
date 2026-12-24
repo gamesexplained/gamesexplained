@@ -71,6 +71,13 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - `aim_volley` was read at first as finding a quarter of a character, as its
   comment said. The shifts leave one bit, so it is a half; that comment and six
   more were corrected.
+- A fresh agent on claude-opus-5-6 read the Play tab. It found two bugs the
+  lockstep cannot see, since it takes no notice of time or of the page: the
+  game's own pause blanked the picture, because the port gave its delay loop
+  80,900 cycles where the game's takes some 1,400 (the inner loop ends at
+  once), and a stage picked before Start stopped the port. Both are fixed and
+  tested. It also corrected the page on the name entry's signs (ED and RV) and
+  on what a reset keeps. All eight of its points were taken.
 - On the page the plane first stood three pixels off the C64's after a few
   seconds. The landscape's copy ran the clock past the end of the picture and
   the stick was read early (`kit/lessons/2026-12-24-1942-play.md`).

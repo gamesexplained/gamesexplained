@@ -75,18 +75,18 @@ section table{margin:6px 0 18px}
     <div class="pl-bar" id="pl-bar">
       <button type="button" data-sound aria-pressed="true">🔊 Sound</button>
       <button type="button" data-crt aria-pressed="true" title="Draw the picture as a CRT monitor did: lit lines with a soft glow, on a slightly curved screen">📺 CRT screen</button>
-      <label class="pl-pick">Start at <select data-act="stage" title="Starts a new game there at once, as the game's own hidden stage select would"></select></label>
+      <label class="pl-pick">Start at <select data-act="stage" title="Starts a new game at that stage at once. The game's own hidden stage select sets the stage for the next game"></select></label>
       <button type="button" data-act="pause" aria-pressed="false" title="Holds the game: its own pause is locked until you enter ESL as your initials">Pause</button>
       <span class="pl-status" id="pl-status" aria-live="polite"></span>
     </div>
     <ul class="pl-keys" id="pl-keys">
       <li class="pl-keys-tap">Tap a key in this list to press it in the game.</li>
-      <li class="pl-keys-pad"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> fly the plane, and <kbd>Space</kbd> or <kbd>X</kbd> fires: one volley for each press. Fire also starts a game</li>
+      <li class="pl-keys-pad"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> fly the plane, and <kbd>Space</kbd> or <kbd>X</kbd> fires: one volley for each press, at least nine frames apart. Fire also starts a game</li>
       <li><kbd data-key="SPACE">SPACE</kbd> (the Z key) rolls: three to a life, and nothing can hit you until you are level again</li>
       <li><kbd data-key="RESTORE">RESTORE</kbd> (Page Up) gives the game up and goes back to the title</li>
-      <li><kbd data-key="CBM">Commodore</kbd> (the C key) is the game's own pause, once you have entered <b>ESL</b> as your initials</li>
+      <li><kbd data-key="CBM">Commodore</kbd> (the C key) is the game's own pause in play, once you have entered <b>ESL</b> as your initials</li>
       <li><kbd data-key="LEFT">←</kbd> at the top left (the \ key), held on the high-score screen, picks the first stage, once you have entered <b>T♀Y</b></li>
-      <li>In the name entry the arrows move the cursor and fire takes a letter; <b>$</b> ends it</li>
+      <li>In the name entry the arrows move the cursor and fire takes a letter. The last sign, <b>ED</b>, ends it, and <b>RV</b> beside it rubs a letter out</li>
     </ul>
   </div>
   <p class="cap">Shoot down enough of a formation and it leaves a <b>POW</b>. What that gives depends on the stage: the wide gun, two wingmen, your rolls back, or every plane on the screen shot down. <a href="levels.html">Stages</a> shows which stage has which, and every wave.</p>
@@ -97,13 +97,13 @@ section table{margin:6px 0 18px}
   <p class="lede">The game plays as it does on a PAL C64, at the C64's pace. These are the places where the page cannot be the machine, and what it does instead.</p>
 <table>
   <tr><th>On a C64</th><th>On this page</th></tr>
-  <tr><td>The disk takes about two minutes to load, with a picture to look at.</td><td>There is no loading. The page starts at <code>$0A50</code>, with the memory as the loader leaves it. The loading picture is on <a href="graphics.html">Graphics</a>.</td></tr>
+  <tr><td>The disk takes about two minutes to load, with a picture to look at.</td><td>There is no loading. The page starts at <code>$0A50</code>, with the game's data as the loader leaves it. The loading picture is on <a href="graphics.html">Graphics</a>.</td></tr>
   <tr><td>Each instruction takes its cycles, and the video chip takes some of the processor's where it fetches characters and sprites.</td><td>The port runs no instructions. Each routine costs the cycles it costs the game on average, and the video chip takes its cycles as the beam passes.</td></tr>
   <tr><td>The landscape moves down by a row every eighth frame. Copying it takes the game about a frame and a half, while the interrupts scroll the picture and move the enemies.</td><td>The page does the same, but an interrupt comes between two routines and never in the middle of one. Now and then a shot moves, or a hit counts, a frame earlier or later than on a C64.</td></tr>
   <tr><td>An enemy's decision to fire depends on a timer that has run since the machine was switched on.</td><td>The timer starts at a random count each time the page starts the game, so the enemies fire differently in every game. They come and fly the same way.</td></tr>
-  <tr><td>The high scores, the pause and the stage select last until the machine is switched off.</td><td>They last until the page is reloaded.</td></tr>
+  <tr><td>The high scores last until the machine is switched off. The pause and the stage select last until it is switched off or reset.</td><td>All three last until the page is reloaded.</td></tr>
   <tr><td>The game has a pause, locked until you enter ESL as your initials.</td><td>That works here too. The <b>Pause</b> button is the page's own: it stops the clock.</td></tr>
-  <tr><td>A reset starts the game again from memory.</td><td>Reloading the page does that.</td></tr>
+  <tr><td>A reset starts the game again from memory and keeps the high scores.</td><td>There is no reset. Reloading the page starts the game again, with the first high scores.</td></tr>
 </table>
 </section>
 </main>
@@ -1584,8 +1584,8 @@ root.Play1942Groups.irq = function (P) {
   P.run_frame_work = () => {
     if (!r(N.paused)) { P.run_sound(); P.fly_to_carrier(); }
     P.animate_player();
-    // a paused frame waits as long as the enemies would have taken
-    if (r(N.paused)) t(2 + 125 * (2 + 5 * 129)); else { P.draw_enemies(); P.move_wingmen(); }
+    // a paused frame waits a little instead: 125 turns of a loop whose inner one ends at once
+    if (r(N.paused)) t(2 + 125 * 11); else { P.draw_enemies(); P.move_wingmen(); }
   };
 
   // --- a message: three rows of text sprites over the landscape. Its time runs out here
@@ -3171,7 +3171,7 @@ function create(o) {
   // flag goes round once more, which takes until the next line. Both are paid up to the end of the
   // frame, and the rest in the next, before the program goes on, so it reads the controls as they are
   // then. go: where RESTORE or the stage picker takes it instead
-  let it = null, debt = 0, turn = false, go = null, target = null;
+  let it = null, debt = 0, turn = false, go = null, target = null, begun = false;
   function pay(limit) {
     if (debt > 0) { debt = advance(debt, false, limit); if (debt > 0) return false; }
     if (!turn) return true;
@@ -3183,12 +3183,12 @@ function create(o) {
   }
   function step(limit) {
     let r;
-    if (go !== null) {
+    if (go !== null && begun) {
       // the non-maskable interrupt's handler leaves for good, with the interrupts off
       const to = go; go = null; debt = 0; turn = false; owed = 0; irqsOn = false;
       if (to !== 'title') M[STAGE_SOURCE] = M[STAGE] = to;
       r = it.throw(P.jump(to === 'title' ? 'title' : 'game'));
-    } else { if (!pay(limit)) return; r = it.next(); }
+    } else { if (!pay(limit)) return; r = it.next(); begun = true; }
     if (r.done) throw new Error('the program ended');
     payCalls();
     if (r.value === undefined) turn = true; else debt = r.value.own || 0;

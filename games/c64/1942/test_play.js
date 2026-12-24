@@ -14,6 +14,7 @@
 //   few frames of the C64's over 2,500, and in play, given the same stick from the same moment, the
 //   passes stay within a few and most pictures are the same in every pixel.
 // - The page alone, played for 5,000 frames with RESTORE and the stage picker, never throws.
+// - A stage picked before the page's first frame begins there, and the game's own pause keeps its picture.
 // - play.html is what port/scripts/build-play.js makes of the port, and port/src/names.js what
 //   symbols.json gives.
 //   node games/c64/1942/test_play.js [frames a session, default 900]
@@ -128,6 +129,21 @@ const stick = f => (f < 60 ? 0x1F : f < 90 ? 0x0F : f < 400 ? 0x1F : [15, 14, 11
     }
   } catch (e) { err = e; }
   check(!err && ahead < 14 && notes > 100 && seen.size > 4, 'the page alone for ' + f + ' frames: ' + (err ? err.stack : 'nothing thrown, the clock at most ' + ahead.toFixed(1) + ' frames ahead') + ', ' + notes + ' sounds started, ' + seen.size + ' stages');
+}
+{
+  // the stage picked before the first frame, and then the game's own pause, unlocked: its picture stays
+  const rt = Play1942Page.create({ data, cost, seed: 5 }), black = F => C64.renderFrame(F).px.every(c => c === 0);
+  let err = null, f = 0, dark = 0, moved = 0, was = 0;
+  try {
+    rt.startAt(17);
+    for (; f < 900 && !(rt.M[0xFFFF] >> 4 === 2 && rt.M[N.controls_on]); f++) rt.runFrame();
+    for (let i = 0; i < 30; i++) rt.runFrame();
+    rt.M[N.pause_unlocked] = 1; rt.input.keys = new Set(['CBM']);
+    for (let i = 0; i < 5; i++) rt.runFrame();
+    rt.input.keys = new Set(); was = rt.M[N.map_row];
+    for (let i = 0; i < 100; i++) { if (black(rt.runFrame())) dark++; if (rt.M[N.map_row] !== was) moved++; }
+  } catch (e) { err = e; }
+  check(!err && rt.M[N.stages_left] === 17 && rt.M[N.paused] === 1 && !dark && !moved, 'a stage picked before the start begins at ' + rt.M[N.stages_left] + ', and the game\'s own pause holds the picture: ' + (err ? 'threw ' + (err.message || err.go) : dark + ' black frames, ' + moved + ' that moved'));
 }
 console.log(fails ? 'FAIL: ' + fails : 'ok');
 process.exitCode = fails ? 1 : 0;
