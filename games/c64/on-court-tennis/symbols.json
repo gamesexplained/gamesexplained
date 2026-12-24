@@ -2228,7 +2228,7 @@
   },
   {
    "address": 8813,
-   "name": "draw_lower_court",
+   "name": "scroll_and_split",
    "type": "Branch",
    "kind": "user"
   },
@@ -8648,7 +8648,7 @@
   },
   {
    "address": 45062,
-   "name": "jump_get_effect",
+   "name": "jump_stop_effect",
    "type": "UserDefined",
    "kind": "user"
   },
@@ -9524,7 +9524,7 @@
   },
   {
    "address": 46520,
-   "name": "get_effect",
+   "name": "stop_effect",
    "type": "Jump",
    "kind": "user"
   },
@@ -9758,7 +9758,7 @@
   },
   {
    "address": 47037,
-   "name": "effect_thud",
+   "name": "effect_crowd",
    "type": "AbsoluteAddress",
    "kind": "user"
   },
@@ -10283,7 +10283,7 @@
   {
    "address": 2106,
    "type": "line",
-   "text": "Fraction of the ball's speed, worn down each frame."
+   "text": "Fraction of the ball's speed. It is worn down only once the ball rolls."
   },
   {
    "address": 2107,
@@ -10308,7 +10308,7 @@
   {
    "address": 2112,
    "type": "line",
-   "text": "Taken off the ball's speed every frame, 15 in 256."
+   "text": "Taken off the ball's speed every frame while it rolls: 15 in 256."
   },
   {
    "address": 2114,
@@ -10448,12 +10448,12 @@
   {
    "address": 2143,
    "type": "line",
-   "text": "The ball is on its way to the far player."
+   "text": "The far player may start a stroke: the ball is on its way to him."
   },
   {
    "address": 2144,
    "type": "line",
-   "text": "The ball is on its way to the near player."
+   "text": "The near player may start a stroke: the ball is on its way to him, or he has tossed it up to serve."
   },
   {
    "address": 2146,
@@ -10583,7 +10583,7 @@
   {
    "address": 2175,
    "type": "line",
-   "text": "The striker's distance from the net or the baseline in steps of four lines."
+   "text": "The striker's distance from the net in steps of four lines."
   },
   {
    "address": 2176,
@@ -10603,7 +10603,7 @@
   {
    "address": 2180,
    "type": "line",
-   "text": "The kind of shot: 0 topspin or lob, 2 flat, 5 drop shot, 6 slice."
+   "text": "The kind of shot: 0 topspin or lob, 2 flat, 5 drop shot, 6 slice. It is set after the limits are worked out, so apply_shot_penalty reads the last stroke's."
   },
   {
    "address": 2181,
@@ -10613,12 +10613,12 @@
   {
    "address": 2182,
    "type": "line",
-   "text": "A draw below both this and middle_limit goes long."
+   "text": "A draw below this goes long."
   },
   {
    "address": 2183,
    "type": "line",
-   "text": "Divides the two good results."
+   "text": "Meant to divide the two good results: 127. Tested after long_limit, which is lower, so it never decides."
   },
   {
    "address": 2184,
@@ -10658,7 +10658,7 @@
   {
    "address": 2191,
    "type": "line",
-   "text": "What draw_result drew: 0 net, 1 and 2 good, 3 long."
+   "text": "What draw_result drew: 0 net, 1 good, 3 long; 2, the deeper good ball, never comes."
   },
   {
    "address": 2192,
@@ -10743,7 +10743,7 @@
   {
    "address": 2210,
    "type": "line",
-   "text": "Work byte of the computer's choices."
+   "text": "Work byte of the computer's choices and of steady_smash."
   },
   {
    "address": 2211,
@@ -10853,7 +10853,7 @@
   {
    "address": 2232,
    "type": "line",
-   "text": "Both players have met at the net after the match; nothing moves."
+   "text": "Set when the near player has reached the net after the match; from then on neither player is given a direction."
   },
   {
    "address": 2233,
@@ -10888,7 +10888,7 @@
   {
    "address": 4401,
    "type": "line",
-   "text": "Court map, player 1's line of the scoreboard: his games in the first set, then every second cell a later set."
+   "text": "Court map, player 1's line of the scoreboard: his games in the first set, then every second cell a later set. The disk holds a match in progress here, Bjorn, played by the computer, with 6 games and 2; start_game's title screen writes over it."
   },
   {
    "address": 4403,
@@ -10938,7 +10938,7 @@
   {
    "address": 4471,
    "type": "line",
-   "text": "Court map, player 2's line of the scoreboard, set out like player 1's."
+   "text": "Court map, player 2's line of the scoreboard, set out like player 1's. On the disk it holds Ivan with no games in either set."
   },
   {
    "address": 4473,
@@ -11003,7 +11003,7 @@
   {
    "address": 6546,
    "type": "line",
-   "text": "Starting climb of the near player's ground strokes. For each of 14 distances from the net, two speed classes of four signed words, one for each result of draw_result: too low, good, good, too long."
+   "text": "Starting climb of the near player's ground strokes. For each of 14 distances from the net, two speed classes of four signed words, one for each result of draw_result: into the net, good, good and deep, too long. The third is never picked."
   },
   {
    "address": 6547,
@@ -11033,7 +11033,7 @@
   {
    "address": 6882,
    "type": "line",
-   "text": "Starting climb of the near player's drop shots: 14 distances, four results."
+   "text": "Starting climb of the near player's drop shots: 14 distances, four results. From the eighth distance back the good results' climbs are too low to clear the net and only result 0 goes over."
   },
   {
    "address": 6883,
@@ -11218,7 +11218,7 @@
   {
    "address": 8727,
    "type": "line",
-   "text": "Every interrupt comes here. raster_phase says which of the frame's bands is due: 0 draw_lower_court, 1 start_court_band, 2 show_near_top, 3 show_near_legs, anything else run_frame at the foot of the picture."
+   "text": "Every interrupt comes here. raster_phase says which of the frame's bands is due: 0 scroll_and_split, 1 start_court_band, 2 show_near_top, 3 show_near_legs, anything else run_frame at the foot of the picture."
   },
   {
    "address": 8755,
@@ -11228,7 +11228,7 @@
   {
    "address": 8813,
    "type": "line",
-   "text": "Raster phase 0, near the top of the court: sets the next split below the far player, checks the loader's clock mark, and, unless the game is paused, scrolls the court to follow the near player."
+   "text": "Raster phase 0. Sets the next split, below the far player or, while the court top is above line 79, at court_top_line; checks the loader's clock mark; and, unless the game is paused or the near player is in a stroke, scrolls the court to follow him."
   },
   {
    "address": 8870,
@@ -11288,7 +11288,7 @@
   {
    "address": 10438,
    "type": "line",
-   "text": "The match, once the menus are done: moves the ball every frame, the far player through update_far_player, and the near player on every second frame, either reading for a swing (start_near_swing) or running him (move_near_player), then chooses both players' directions."
+   "text": "The match, once the menus are done: moves the ball every frame, the far player through update_far_player, and the near player on every second frame, either looking for the start of a swing (choose_near_swing) or running him (move_near_player), then chooses both players' directions."
   },
   {
    "address": 10483,
@@ -11498,12 +11498,12 @@
   {
    "address": 15095,
    "type": "line",
-   "text": "Should a computer play a ball it could reach? A drop shot, or a stroke that drew one of the two good results, always. One that drew the net or the long result is left alone with a chance that grows with computer_skill: 5, 28, 50, 73 and 95 per cent. Returns Y non-zero to swing."
+   "text": "Should a computer play a ball it could reach? A drop shot, or a stroke that drew a good result, always. One that drew the net or the long result is left alone with a chance that grows with computer_skill: 5, 28, 50, 73 and 95 per cent. Returns Y non-zero to swing."
   },
   {
    "address": 15113,
    "type": "line",
-   "text": "The roll in judge_ball, also used for a ball outside the sidelines."
+   "text": "The roll in judge_ball, also used by the far player for a ball outside the sidelines."
   },
   {
    "address": 15157,
@@ -11518,7 +11518,7 @@
   {
    "address": 15415,
    "type": "line",
-   "text": "The ball reached the ground. The first bounce of a rally decides in or out through check_serve or ball_in_court and names the player who wins the point if nothing more happens; the bounce then changes ball_speed by the spin of the stroke and by the surface."
+   "text": "The ball reached the ground. On the first bounce of a rally ball the result drawn as it was struck decides: net or long loses the point wherever it lands, and any other ball, or a drop shot, is tested against the sidelines by ball_in_court; a serve is tested by check_serve. The bounce then changes ball_speed by the spin of the stroke and by the surface."
   },
   {
    "address": 15544,
@@ -11793,7 +11793,7 @@
   {
    "address": 19456,
    "type": "line",
-   "text": "Four sprites (shapes $30 to $33) that copy_far_player fills every frame with the far player's picture: head and body in the lower rows of the upper pair, legs in the upper rows of the lower pair."
+   "text": "Four sprites (shapes $30 to $33) that copy_far_player fills with the far player's picture, except in a frame where the court window is being copied or the game is paused: head and body in the lower rows of the upper pair, legs in the upper rows of the lower pair."
   },
   {
    "address": 19471,
@@ -12168,7 +12168,7 @@
   {
    "address": 41590,
    "type": "line",
-   "text": "Draws a number from the SID's noise and returns 0, 1, 2 or 3 by the three limits. For a stroke 0 is the net, 1 and 2 are good balls and 3 goes long. Kept in shot_result, where the players' running and the computer's judgement read it."
+   "text": "Draws a number from the SID's noise and compares it with net_limit, long_limit and middle_limit in that order, returning 0, 1, 2 or 3 at the first it reaches. For a stroke 0 is the net, 1 and 2 are good balls and 3 goes long. long_limit is below middle_limit after every reset_limits, so a number that gets past the second test always fails the third and 2 is never returned. Kept in shot_result."
   },
   {
    "address": 41617,
@@ -12183,12 +12183,12 @@
   {
    "address": 41649,
    "type": "line",
-   "text": "Narrows the net and long limits by the character's entry in stroke_accuracy (X the character, Y = 1 for a backhand) and widens them by shot_penalty for the kind of shot."
+   "text": "Narrows the net and long limits by the character's entry in stroke_accuracy (X the character, Y = 1 for a backhand) and widens them by shot_penalty. shot_type still holds the stroke before, since read_player1_shot and read_player2_shot run later, so the penalty of a drop shot falls on the reply to it."
   },
   {
    "address": 41670,
    "type": "line",
-   "text": "The near player's ground stroke: limits from skill, shot and fatigue, the kind of shot from the stick, then a rise, speed and starting height from the tables for his distance from the net."
+   "text": "The near player's ground stroke: limits from skill, the kind of the last stroke and fatigue, the kind of this shot from the stick, then a rise, speed and starting height from the tables for his distance from the net."
   },
   {
    "address": 41778,
@@ -12218,7 +12218,7 @@
   {
    "address": 41907,
    "type": "line",
-   "text": "Loads shot_penalty for shot_type and goes on into lower_accuracy."
+   "text": "Loads shot_penalty for the kind of shot in shot_type, the last stroke's, and goes on into lower_accuracy."
   },
   {
    "address": 41916,
@@ -12228,12 +12228,12 @@
   {
    "address": 41937,
    "type": "line",
-   "text": "How far each character narrows the chance of a bad stroke: John 40, Bjorn 50, Jimmy 61, Ivan 55 on the forehand, then 61, 55, 40 and 50 on the backhand. Of 256, a stroke has 64 less this figure to go into the net and as many to go long."
+   "text": "How far each character narrows the chance of a bad stroke: John 40, Bjorn 50, Jimmy 61, Ivan 55 on the forehand, then 61, 55, 40 and 50 on the backhand. Before shot_penalty and fatigue, 65 less this figure of 256 random numbers give the net result and 63 less it the long one."
   },
   {
    "address": 41945,
    "type": "line",
-   "text": "Added risk by shot_type: 0 for topspin and slice, 7 for a flat shot, 30 for a drop shot."
+   "text": "Added risk by shot_type: 0 for topspin, lob and slice, 7 after a flat shot, 30 after a drop shot. It weighs on the stroke that follows."
   },
   {
    "address": 41952,
@@ -12288,7 +12288,7 @@
   {
    "address": 42270,
    "type": "line",
-   "text": "The near player's smash: direction from aim_smash or the computer, limits from smash_accuracy less fatigue, one of four falls from near_smash_rise, height 58, speed 16."
+   "text": "The near player's smash: direction from aim_smash or the computer, limits from smash_accuracy less fatigue, one of four starting rises from near_smash_rise, height 58, speed 16."
   },
   {
    "address": 42338,
@@ -12351,6 +12351,11 @@
    "text": "The far player's smash, from height 42 with a fall from far_smash_rise."
   },
   {
+   "address": 42812,
+   "type": "line",
+   "text": "The end of a far smash: the ball leaves from height 42 at speed 16."
+  },
+  {
    "address": 42820,
    "type": "line",
    "text": "Starting rise of a far smash for the four results: -264, -80, -80 and 104."
@@ -12393,7 +12398,7 @@
   {
    "address": 43200,
    "type": "line",
-   "text": "80 values of ball_angle: for each of five skills, four across the court, four draws each. Low skill keeps to $50 to $70 and $D0 to $E0, near the middle; the top skill reaches $00 and $80, the widest angles."
+   "text": "80 values of ball_angle: for each of five skills, four across the court, four draws each, of which draw_result never picks the third. The lowest skill's angles are $40 to $70 and $C0 to $E0; the top skill reaches $00 and $80, the widest."
   },
   {
    "address": 43280,
@@ -12523,7 +12528,7 @@
   {
    "address": 45062,
    "type": "line",
-   "text": "Entry to get_effect. The game does not call it."
+   "text": "Entry to stop_effect. The game does not call it."
   },
   {
    "address": 45065,
@@ -12593,7 +12598,7 @@
   {
    "address": 45086,
    "type": "line",
-   "text": "Non-zero leaves play_music silencing the chip and nothing else."
+   "text": "Non-zero makes play_music silence the chip and stop. The player only ever clears it."
   },
   {
    "address": 45087,
@@ -12628,7 +12633,7 @@
   {
    "address": 45166,
    "type": "line",
-   "text": "Copies the chosen tune's three voice pointers and its table pointer from tune_table into the operands of the four readers below."
+   "text": "Copies the chosen tune's three voice pointers from tune_table into the operands of the three readers below."
   },
   {
    "address": 45206,
@@ -12648,7 +12653,7 @@
   {
    "address": 45294,
    "type": "line",
-   "text": "Marks the music stopped and writes 0 to all registers of the three voices."
+   "text": "Clears music_playing, music_stopped and all_voices_done and writes 0 to all registers of the three voices."
   },
   {
    "address": 45298,
@@ -12708,7 +12713,7 @@
   {
    "address": 45405,
    "type": "line",
-   "text": "Called every frame. When the tempo counter runs out it steps the three voices' note and gate timers, turns gates off for the gap between notes and fetches notes that are due; at a tune's end it restarts it when repeat_tune is set."
+   "text": "Called every frame. When the tempo counter runs out it steps the three voices' note timers, turns a gate off once its note has sounded, and fetches the next note once the gap has passed; at a tune's end it restarts it when repeat_tune is set."
   },
   {
    "address": 45623,
@@ -12768,7 +12773,7 @@
   {
    "address": 45941,
    "type": "line",
-   "text": "Turns a length number into the note's time and its gate-off point: full, half, or an eighth short, by the voice's envelope style."
+   "text": "Turns a length number into the ticks a note sounds and the gap after it, which together make its length: half and half, an eighth, or one tick of gap, by the voice's envelope style."
   },
   {
    "address": 46008,
@@ -12843,47 +12848,47 @@
   {
    "address": 46211,
    "type": "line",
-   "text": "Voice 1's gate timer."
+   "text": "Voice 1's gap: minus the ticks of silence before the next note, the value its note timer runs down to."
   },
   {
    "address": 46212,
    "type": "line",
-   "text": "Voice 2's gate timer."
+   "text": "Voice 2's gap, kept like voice 1's."
   },
   {
    "address": 46213,
    "type": "line",
-   "text": "Voice 3's gate timer."
+   "text": "Voice 3's gap, kept like voice 1's."
   },
   {
    "address": 46214,
    "type": "line",
-   "text": "Voice 1's next note length."
+   "text": "Ticks voice 1's next note sounds."
   },
   {
    "address": 46215,
    "type": "line",
-   "text": "Voice 2's next note length."
+   "text": "Ticks voice 2's next note sounds."
   },
   {
    "address": 46216,
    "type": "line",
-   "text": "Voice 3's next note length."
+   "text": "Ticks voice 3's next note sounds."
   },
   {
    "address": 46217,
    "type": "line",
-   "text": "Voice 1's next gate time."
+   "text": "The gap after voice 1's next note, as a negative number."
   },
   {
    "address": 46218,
    "type": "line",
-   "text": "Voice 2's next gate time."
+   "text": "The gap after voice 2's next note, as a negative number."
   },
   {
    "address": 46219,
    "type": "line",
-   "text": "Voice 3's next gate time."
+   "text": "The gap after voice 3's next note, as a negative number."
   },
   {
    "address": 46220,
@@ -12913,7 +12918,7 @@
   {
    "address": 46229,
    "type": "line",
-   "text": "Each voice's envelope choice, 0 to 2, set by set_voice_style."
+   "text": "Each voice's envelope choice, 0 to 2, set by set_voice_style. length_and_gate uses it to choose the silence before the next note."
   },
   {
    "address": 46232,
@@ -13043,7 +13048,7 @@
   {
    "address": 46520,
    "type": "line",
-   "text": "Returns the effect playing on voice X and whether it is idle. No caller."
+   "text": "Ends the effect on voice X at once, by a jump into end_effect1 or end_effect2. No caller."
   },
   {
    "address": 46529,
@@ -13178,22 +13183,22 @@
   {
    "address": 46982,
    "type": "line",
-   "text": "Effect 1, racket on ball: a frame of noise, then a short falling tone."
+   "text": "Effect 1, racket on ball: three frames of noise, low, then high, then falling."
   },
   {
    "address": 46999,
    "type": "line",
-   "text": "Effect 2, played with a fault, a ball out or a ball in the net: a low buzz on the pulse wave."
+   "text": "Effect 2, played with a fault, a ball out or a ball in the net: one frame of noise and one of a high pulse note, a beep."
   },
   {
    "address": 47016,
    "type": "line",
-   "text": "Effect 3, the ball bouncing."
+   "text": "Effect 3, the ball bouncing: single frames of noise, a pulse note and low noise."
   },
   {
    "address": 47037,
    "type": "line",
-   "text": "Effect 4, a dead ball's bounce and the ball against the wall."
+   "text": "Effect 4, the crowd: 136 frames of high noise that swells and then dies away over eight seconds. Played when a ball is dead: at the bounce after a good one, or off the wall behind the far player."
   },
   {
    "address": 47051,

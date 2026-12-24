@@ -76,17 +76,39 @@ before one. `monitor_leftovers` holds typed ranges and `N1:TENNIS,64`.
 ## Mechanics
 
 - **A stroke** (`near_ground_stroke`, `far_stroke`): `reset_limits` starts
-  at 191, 63 and 127. `apply_stroke_skill` moves the outer two apart by
-  `stroke_accuracy` and together by `shot_penalty`; `lower_accuracy` moves
-  them together by the fatigue. `draw_result` then gives 0 (net) in
-  64 - accuracy + penalty + fatigue cases of 256, 3 (long) in one fewer
-  or the same, and otherwise one of two good results. The result picks one of
-  four starting climbs from the table for the distance and the speed.
+  `net_limit`, `long_limit` and `middle_limit` at 191, 63 and 127.
+  `apply_stroke_skill` moves the first two apart by `stroke_accuracy` and
+  together by `shot_penalty`; `lower_accuracy` moves them together by the
+  fatigue. `draw_result` then returns 0 (net) for 65 - accuracy + penalty +
+  fatigue of 256 random numbers, 3 (long) for two fewer, and otherwise 1
+  (good). Each result has a starting climb of its own in the table for the
+  distance and the speed.
+- **Result 2 never comes.** `draw_result` tests `long_limit` (63 or less)
+  before `middle_limit` (127), so a number that fails the first also fails
+  the second. All 256 numbers were tried for each character, side, shot and
+  three fatigues. The climb stored for result 2 would land a ground stroke 4
+  to 7 lines inside the far baseline from every distance; result 1 lands 9
+  to 34 lines inside it, shorter the farther back it is struck. The net is
+  56 lines from that baseline. Lobs have the same climb for both.
+- **The penalty of a shot falls on the next stroke.** `apply_shot_penalty`
+  reads `shot_type` before `read_player1_shot` or `read_player2_shot` sets
+  it for this stroke, so it holds the other player's last shot: 30 after a
+  drop shot, 7 after a flat one. The same order is in `far_stroke`.
+- **In or out** (`bounce_ball`): a rally ball that drew net or long loses the
+  point at its first bounce wherever that is. Any other is tested against
+  the sidelines only; there is no test of the baseline. The tables land
+  every long result past it.
+- **Drop shots** skip the net-or-long test at the bounce and are judged by
+  the net itself and the sidelines. From the eighth of the 14 distances
+  back, the good climbs do not clear the net and result 0 does, so there
+  the chance of a good drop shot is the chance of a bad stroke: it rises
+  with fatigue and falls with accuracy.
 - **The angle** of a person's ground stroke is set by when he swings:
   `aim_ground_stroke` indexes `forehand_angles` or `backhand_angles` by
   half the lines the ball has passed inside his reach.
-- **Flight** (`move_ball`): speed falls by 15/256 a frame, the climb by
-  8/256. Sideways and lengthways steps come from `sideways_speeds` and
+- **Flight** (`move_ball`): the climb falls by 8/256 a frame. The speed
+  holds while the ball is in the air and falls by 15/256 a frame once it
+  rolls. Sideways and lengthways steps come from `sideways_speeds` and
   `lengthways_speeds`.
 - **Bounce** (`change_speed_on_bounce`): speed + 2 - shot type + 1 (grass),
   + 0 (hard), - 1 (clay). Shot type is 0 topspin or lob, 2 flat, 6 slice. On
@@ -100,6 +122,16 @@ before one. `monitor_leftovers` holds typed ranges and `N1:TENNIS,64`.
 - **`adjust_skill` in a one-player match**: player 2 ahead by two games or
   more sets the computer's fatigue to 0; ahead by one raises the skill
   only; level takes an eighth off its fatigue.
+- **A serve's moment** (`strike_serve`): with the ball met at heights 42 to
+  52 a slow serve is netted, at 53 to 61 it is good, at 62 to 64 it is
+  past the service line; a fast serve is netted at 42 to 54, good at 55
+  to 58 and long at 59 to 64. Worked out with the port of the ball for
+  every angle on hard court; at the widest angles some of those miss the
+  sideline.
+- **The computer's lob** (`choose_computer_shot`): `lob_odds` is read by the
+  zone of the other player, `drop_shot_odds` by the hitter's own. In 4,000
+  choices each, a computer at skill 4 lobbed 34 % with both players back
+  and 2 % with the other at the net.
 - **Serving**: `strike_serve` sets the ball's climb by the height at contact.
   The computer's height comes from `serve_risk`. *Model*: about 130 points
   at each fixed skill gave these faults:
@@ -119,6 +151,17 @@ before one. `monitor_leftovers` holds typed ranges and `N1:TENNIS,64`.
   break the next point ended the set.
 - Both players change ends after every game, and in a tie break whenever
   the points add up to an odd number, so the server is always near.
+
+- **Putting result 2 back.** With `$A282` = `$87` and `$A288` = `$86` the two
+  tests change places. *Model*: in six minutes of the computer playing
+  itself, result 2 then stood for 4,225 frames beside 12,162 for result 1,
+  and never without the change.
+- **`check_loader_mark`** freezes the game unless `$DC0A` holds `$48`.
+  *Model*: with `$47` or 0 there the machine stays at `$26E8` before the
+  title; with `$48` the menu comes up.
+- **A toss without a swing** repeats: the ball goes back to the hand after
+  92 frames and is thrown again 45 frames later (*model*, two-player match,
+  sticks untouched).
 
 ## Data tables
 
@@ -141,9 +184,10 @@ are the digits (0 is also the letter O), 18 is the space.
 
 - `play_music` plays two tunes of three voices, a tick every 3 frames. Tune
   0 is the title and victory tune, tune 1 the jingle after a game.
-- `run_effects` plays five effects on voices 1 and 2. `strike_ball` picks a
-  free voice; `play_effect` has a branch that is never taken (`$322E`), so
-  its effects go to voice 2 whether or not that voice is busy (checked in
+- `run_effects` plays five effects on voices 1 and 2: swing, hit, beep,
+  bounce and crowd. `strike_ball` picks a
+  free voice; `play_effect` has a branch that is never taken (`BEQ` at
+  `$322E` after `LDX #1`, where `BNE` would lead to the call), so its effects go to voice 2 whether or not that voice is busy (checked in
   the simulator with voice 2 idle and busy).
 
 ## Registers
@@ -161,8 +205,19 @@ are the digits (0 is also the letter O), 18 is the space.
 
 ## The listing's error rate
 
+A sample of 60 of the 677 comments, drawn with seed 84064, was checked by
+`claude-opus-5-6` in a session that had written none of them. 15 were wrong
+in a detail (25 %, 95 % interval 16 % to 37 %): four in the music player's
+gaps, notes and envelopes, three in when a flag is set, and the rest in a
+count, a range or a distance. All 15 were corrected, with the 11 other
+comments that said the same. The port of the strokes and the ball for the
+pages (`test_ball.js`) then corrected 16 more, on what the draw can return,
+whose shot the penalty weighs on, and how a ball is called out.
+
 ## Live tests
 
+- `test_ball.js` holds the port of the strokes, the serve, the bounce and
+  `move_ball` to the game's code on 3,000 balls and 560,089 frames.
 - The menus, the serve, both ground strokes, a lob and both smashes were
   seen in VICE v4.0.0, NTSC (`reference/`).
 - 13,810 of the 14,653 bytes of code ran in twelve minutes of matches at

@@ -1,0 +1,352 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-Court Tennis (C64): controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#23262d; --paper:#e9e7e1; --surface:#ffffff; --surface-2:#f1efea; --line:#d5d3cc; --line-soft:#e0ded8;
+  --ink:#2f3136; --ink-soft:#55585f; --ink-mute:#80838a;
+  --link:#1f5fa8; --link-hover:#154480; --accent:#1f5fa8;
+  --amber:#c25a00; --cyan:#1f5fa8; --coral:#d04a3a; --green:#2a8a4a; --violet:#4a5bd6; --hl:#fff0c2;
+  --chip:#2f3136; --chip-ink:#ffffff;
+  --c64blue:#40318d; --c64grey:#686868;
+  --fd:'Lato',system-ui,sans-serif; --fb:'Lato',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --col:1080px; --gx:68px; --fs:17px; --lh:1.6; --hw:900; --h1:46px; --h2:26px; --sy:48px; --pp:26px; --r:10px;
+  --plate-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:var(--fs);line-height:var(--lh);max-width:var(--col);margin:0 auto;min-height:100vh;padding:0 0 4rem}
+h1,h2,h3{font-weight:var(--hw);letter-spacing:-.01em;text-wrap:balance;color:var(--ink);margin:0}
+.wrap{padding:0 var(--gx)}
+.hero{padding:48px var(--gx) 8px;text-align:left}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+.hero h1{font-size:var(--h1);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.hero .sub{margin:0 0 .6em;color:var(--ink-soft)}
+section{padding:var(--sy) 0 24px}
+section:last-of-type{border-bottom:none}
+.fig{font-family:var(--fm);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin:0 0 10px}
+h2.t{font-size:var(--h2);margin-bottom:12px}
+.lede{color:var(--ink-soft);margin:0 0 30px}
+.plate{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pp);box-shadow:var(--plate-shadow)}
+:where(section > .plate,section > :has(> .plate:last-child)) + :is(p,ul,ol,dl,table,figure,details,pre,blockquote,div,form){margin-top:22px}
+.cap{font-size:14px;color:var(--ink-mute);margin-top:14px;line-height:1.55}
+.cap b{color:var(--ink);font-weight:700}
+code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:2px 6px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.oct-cv{width:100%;height:auto;image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+.oct-bar{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 14px;align-items:center;font-size:14px;color:var(--ink-soft)}
+.oct-bar label{display:inline-flex;align-items:center;gap:6px}
+.oct-bar input[type=range]{width:130px}
+.oct-under{margin:14px 0 0}
+.oct-out{font-size:15px;min-height:3.2em;margin:14px 0 0}
+.oct-tab{border-collapse:collapse;font-size:15px;width:100%}
+.oct-tab th,.oct-tab td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:middle}
+.oct-tab th{font-size:13px;color:var(--ink-mute);font-weight:700}
+.oct-wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.oct-meter{display:inline-block;height:10px;background:var(--cyan);border-radius:2px;margin-right:6px;vertical-align:middle}
+.oct-odds{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:13px;color:#fff;font-weight:700;margin:14px 0 0}
+.oct-odds span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.oct-net{background:#a33c2c}.oct-good{background:#2a8a4a}.oct-long{background:#a8761a}
+.oct-shots{display:flex;flex-wrap:wrap;gap:16px}
+.oct-shots figure{margin:0;flex:1 1 280px}
+.oct-shots img{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:4px}
+.oct-shots figcaption{font-size:14px;color:var(--ink-mute);margin-top:6px}
+section .plate+p,.oct-shots+p{margin-top:22px}
+.oct-pre{font-family:var(--fm);font-size:13px;background:var(--surface-2);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0 0 1em;color:var(--ink)}
+@media(max-width:640px){.oct-wide canvas{max-width:none;width:680px}.oct-tab{font-size:14px}.oct-tab th,.oct-tab td{padding:5px 4px}}
+</style>
+<!-- tabs -->
+<header class="hero">
+  <p class="eyebrow">1984 · Gamestar</p>
+  <h1>Controls</h1>
+  <p class="sub">Five shots, two serves, and three pages of menus.</p>
+</header>
+<main class="wrap">
+<section id="strokes">
+  <p class="fig">01 · The strokes</p>
+  <h2 class="t">Four directions and the fire button make five shots</h2>
+  <p class="lede">The stick never moves your player. In a one-player match it goes in port 1, and with two players the first uses port 2 and the second port 1.</p>
+  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Stick</th><th>In a rally</th><th>What the bounce does to its speed</th></tr></thead><tbody>
+    <tr><td>Right</td><td>Topspin</td><td>2 faster</td></tr>
+    <tr><td>Up</td><td>Flat</td><td>The same</td></tr>
+    <tr><td>Left</td><td>Slice</td><td>4 slower, or 1 slower when it comes towards you</td></tr>
+    <tr><td>Down</td><td>Lob</td><td>2 faster</td></tr>
+    <tr><td>Fire, with the stick in the middle</td><td>Drop shot</td><td>Almost stops the ball</td></tr>
+  </tbody></table></div><p class="cap">Speeds run from 0 to 16, and most strokes leave the racket at 10 or 12. The surface then adds 1, on grass, or takes 1 off, on clay.</p></div>
+  <p>A direction beats the fire button. The game looks at up, down, left, right, and fire in that order and takes the first it finds (<code>read_player2_shot</code>), so a drop shot needs the stick in the middle. When a lob is coming down to you, fire alone does not swing at all, because a smash needs a direction.</p>
+  <p>Your player starts his swing when you move the stick, and the racket meets the ball a quarter of a second later. <a href="how-it-works.html#aim">The moment of that meeting aims the shot</a>.</p>
+</section>
+
+<section id="serve">
+  <p class="fig">02 · The serve</p>
+  <h2 class="t">A hard serve has less than half the room for error</h2>
+  <p class="lede">The ball goes up by itself. Left and right serve to the corners, up and down serve to the middle, and holding fire makes the serve faster.</p>
+  <div class="plate">
+    <div class="oct-bar"><label>Serve <select id="oct-fast"><option value="0">Normal</option><option value="1">With fire held</option></select></label><button type="button" id="oct-serve">Toss the ball</button><button type="button" id="oct-swing">Swing</button></div>
+    <canvas class="oct-cv" id="oct-toss" width="280" height="150"></canvas>
+    <p class="oct-out" id="oct-tosssay">Toss the ball, then swing.</p>
+    <p class="cap">The coloured scale shows what becomes of a ball that is met at each height: red goes into the net, green is good, and yellow is long. The toss and the swing run at the game's own speed.</p>
+  </div>
+  <p>The height of the ball at the moment of contact sets how steeply the serve leaves the racket (<code>slow_serve_rise</code>, <code>fast_serve_rise</code>). A normal serve is good at nine of the 23 heights that the racket can reach, and a hard one at four of them. Too low puts the ball in the net and too high sends it past the service line.</p>
+  <p>Swing a little early, because the racket takes about a sixth of a second to come round. The ball passes the good heights twice in the second and a half that it is in the air, once on the way up and once on the way down. If you do nothing, your player catches the ball and tosses it again, for as long as you like.</p>
+</section>
+
+<section id="smash">
+  <p class="fig">03 · The smash</p>
+  <h2 class="t">Fire widens a smash</h2>
+  <p>A high ball turns your next stroke into a smash without being asked. Left and right aim it to that side, and fire held with the direction sends it wider still. Up or down sends it straight on. That makes the five directions that <a href="index.html#received">Zzap!64</a> counted (<code>aim_smash</code>).</p>
+  <div class="oct-shots"><figure><img src="reference/smash.png" alt="The near player leaps to smash a high ball at the net" width="384" height="247"><figcaption>A smash at the net.</figcaption></figure><figure><img src="reference/lob.png" alt="A ball high above the far player" width="384" height="247"><figcaption>The shadow is under a ball in the air, and shows how far away it is.</figcaption></figure></div>
+</section>
+
+<section id="menus">
+  <p class="fig">04 · The keys</p>
+  <h2 class="t">The function keys set up a match, pause it, and restart it</h2>
+  <div class="plate"><div class="oct-wide"><table class="oct-tab"><thead><tr><th>Page</th><th>F3</th><th>F5</th><th>F7</th></tr></thead><tbody>
+    <tr><td>First</td><td>Grass, hard court, clay</td><td>One player, two player, demo mode</td><td>Next page</td></tr>
+    <tr><td>Second</td><td>Player 1's character</td><td>Player 2's character</td><td>Next page</td></tr>
+    <tr><td>Third</td><td>Two sets out of three, three out of five, one set</td><td></td><td>Start the match</td></tr>
+  </tbody></table></div></div>
+  <p>During a match, F1 and F7 together stop the game and start it again, and F3 and F5 together go back to the title. In a one-player match you are player 2, in yellow, and the menu calls player 1 COMPUTER.</p>
+</section>
+
+</main>
+<footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+/* oct-kit */
+// Drawing from the listing's memory: the court map as the game colours it, both players, their
+// rackets and the ball. All places are on the whole court, 560 by 224 pixels: a sprite's x less 30
+// plus 120, its line less 54 with the scroll taken out, as the court stands when play begins.
+const OK = { M: null };
+(function () {
+  const RGB = C64.PAL.map((h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16))), cache = new Map();
+  OK.ready = C64.load('listing.json').then((L) => { OK.M = L.ram; return OK; });
+  OK.mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  OK.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  OK.sprite = (at, rows, col) => {
+    const k = at + '/' + rows + '/' + col; if (cache.has(k)) return cache.get(k);
+    const M = OK.M, c = OK.mk(24, rows), g = c.getContext('2d'), im = g.createImageData(24, rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < 12; x++) {
+      const v = M[at + y * 3 + (x >> 2)] >> 6 - 2 * (x & 3) & 3; if (!v) continue;
+      const q = RGB[v === 1 ? 9 : v === 2 ? col : 10];
+      for (const d of [0, 1]) { const o = (y * 24 + x * 2 + d) * 4; im.data.set([q[0], q[1], q[2], 255], o); }
+    }
+    g.putImageData(im, 0, 0); cache.set(k, c); return c;
+  };
+  // four sprites, as sprites 2 to 5 stand; 2 and 3 in the shirt colour, 4 and 5 in white
+  OK.near = (g, p, x, y, col) => { for (let i = 0; i < 4; i++) g.drawImage(OK.sprite(0x4000 + (p + i) * 64, 21, i > 1 ? 1 : col), x + (i & 1) * 24, y + (i >> 1) * 21); };
+  OK.far = (g, a, x, y, col) => { for (let i = 0; i < 4; i++) g.drawImage(OK.sprite(a + i * 48, 16, i > 1 ? 1 : col), x + (i & 1) * 24, y + (i > 1 ? 21 : 5)); };
+  OK.racket = (g, p, x, y) => g.drawImage(OK.sprite(0x4000 + p * 64, 21, 0), x, y);
+  OK.size = (h) => h < 2 ? 0 : h < 10 ? 1 : h < 35 ? 2 : h < 45 ? 3 : h < 60 ? 4 : h < 70 ? 5 : h < 80 ? 6 : h < 90 ? 7 : 8;
+  OK.ball = (g, x, y, h) => {
+    const M = OK.M, n = OK.size(h);
+    g.fillStyle = C64.PAL[11]; for (let r = 0; r < 5; r++) for (let i = 0; i < 8; i++) if (M[0x1E58 + n * 5 + r] >> 7 - i & 1) g.fillRect(x + i, y + r + 1, 1, 1);
+    g.fillStyle = C64.PAL[7]; for (let r = 0; r < 7; r++) for (let i = 0; i < 8; i++) if (M[0x1E12 + n * 7 + r] >> 7 - i & 1) g.fillRect(x + i, y - h + r, 1, 1);
+  };
+  // the scoreboard is wiped, as the game wipes it; asSaved leaves the score that the disk holds
+  OK.court = (asSaved) => {
+    const M = OK.M.slice(), at = 0x1000, c = OK.mk(560, 216), g = c.getContext('2d'), im = g.createImageData(560, 216);
+    if (!asSaved) { for (let i = 25; i < 34; i += 2) M[at + 280 + i] = M[at + 350 + i] = 0; M[at + 280 + 34] = 18; }
+    for (let r = 0; r < 27; r++) for (let q = 0; q < 70; q++) {
+      const code = M[at + r * 70 + q], col = r < 7 ? M[0x17A8 + r * 70 + q] : 8, wall = r < 6;
+      for (let y = 0; y < 8; y++) { const b = M[0x4000 + code * 8 + y];
+        for (let x = 0; x < 8; x++) {
+          let v; if (col & 8) { const p = b >> 6 - (x & 6) & 3; v = [wall ? 0 : 5, 1, wall ? 12 : 7, col & 7][p]; } else v = b >> 7 - x & 1 ? col : wall ? 0 : 5;
+          const o = ((r * 8 + y) * 560 + q * 8 + x) * 4; im.data.set([RGB[v][0], RGB[v][1], RGB[v][2], 255], o); } }
+    }
+    g.putImageData(im, 0, 0); return c;
+  };
+  // the ball's own place on the court, for a ball whose court has been scrolled up S lines
+  OK.at = (B, S) => ({ x: B.x / 128 + 90 + (B.sx - 64) * 2, y: (B.y >> 8) + S - 54, h: (B.h & 0x8000 ? 0 : B.h >> 8) });
+  // the near player's strokes, from near_forehand_frames and the others: body, racket, the racket's
+  // place from his, and how many of his steps (two frames each) the picture stays
+  OK.swing = {
+    forehand: [[0xCC, 0xB2, -12, 10, 2], [0xC8, 0x51, -20, -9, 4], [0xCC, 0xB2, -12, 10, 2], [0xD0, 0xC7, 38, 19, 3], [0xD4, 0x52, 46, -10, 3], [0xD8, 0x51, -2, -15, 6]],
+    backhand: [[0xB7, 0xC7, 24, 19, 2], [0xB3, 0x52, 24, -3, 4], [0xB7, 0xC7, 24, 19, 2], [0xBB, 0xB2, -12, 11, 3], [0xBF, 0xB0, -20, -4, 3], [0xC3, 0x52, 25, -15, 6]],
+    serve: [[0x96, 0xAE, -8, 21, 3], [0x9A, 0xAF, -16, 0, 4], [0x9E, 0xB0, -2, -14, 4], [0xA2, 0xB1, 26, -15, 3], [0xA6, 0xAE, 28, 12, 3], [0xAA, 0xB2, -8, 4, 7]],
+  };
+  // runs fn(dt in frames) sixty times a second while the canvas is on the screen
+  OK.loop = (cv, fn) => {
+    let on = false, last = 0;
+    new IntersectionObserver((e) => { on = e[0].isIntersecting; last = 0; if (on) requestAnimationFrame(go); }).observe(cv);
+    function go(t) { if (!on) return; const d = last ? Math.min(6, (t - last) * 60 / 1000) : 1; last = t; fn(d); requestAnimationFrame(go); }
+  };
+  // a court wider than the screen starts at its middle
+  addEventListener('load', () => document.querySelectorAll('.oct-wide').forEach((b) => { if (b.querySelector('canvas')) b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; }));
+  OK.fail = (ids, e) => { console.error(e); ids.forEach((i) => { const n = document.getElementById(i); if (n) n.textContent = 'This needs the site\'s shared scripts and listing.json, which did not load.'; }); };
+})();
+// end of oct-kit
+</script>
+<script>
+/* oct-ball */
+// The game's strokes and the flight of its ball, routine by routine, on the tables in the
+// listing's memory M. A ball B holds the game's variables: x, y, h, speed and rise in 256ths
+// (ball_x, ball_y, ball_height, ball_speed, ball_rise with their fractions), grav, angle, dir
+// (128 coming down the screen), bounce (bounce_state), winner (point_winner), faults, result
+// (shot_result), shot (shot_type), surface, side (serve_state), and where the court stands: net,
+// top (court_top_line), service, centre (centre_line_x), sx (court_scroll_x).
+const OCT = (function () {
+  const w = (M, a) => M[a] | M[a + 1] << 8, s16 = (v) => v << 16 >> 16;
+  // reset_limits, apply_stroke_skill, apply_shot_penalty, lower_accuracy: [net, long, middle].
+  // before is the kind of the last stroke, the other player's: shot_type still holds it here
+  function limits(M, who, backhand, before, tired) {
+    const up = M[0xA3D1 + who + (backhand ? 4 : 0)], down = M[0xA3D9 + before] + tired;
+    return [191 + up - down & 255, 63 - up + down & 255, 127];
+  }
+  // draw_result; with mended set, the middle limit is tried before the long one
+  function draw(L, r, mended) {
+    if (r >= L[0]) return 0;
+    if (mended) return r >= L[2] ? 1 : r >= L[1] ? 2 : 3;
+    return r >= L[1] ? 1 : r >= L[2] ? 2 : 3;
+  }
+  function chances(L, mended) { const n = [0, 0, 0, 0]; for (let r = 0; r < 256; r++) n[draw(L, r, mended)]++; return n; }
+  // near_ground_stroke and near_lob_or_drop, from a line y on the screen, with the result given
+  function strike(M, B, o) {
+    const d = o.y - 0x96 & 0xFC, k = d >> 2, c = o.result * 2;
+    if (o.lob) { B.rise = s16(w(M, 0x1A72 + d * 2 + c)); B.speed = M[0xA4CB + k] << 8; B.h = 22 << 8; }
+    else if (o.shot === 5) { B.rise = s16(w(M, 0x1AE2 + d * 2 + c)); B.speed = 8 << 8; B.h = M[0xA400 + k] << 8; }
+    else {
+      const sp = M[0xA3F8 + o.who * 2 + (o.backhand ? 0 : 1)];
+      B.speed = sp << 8; B.rise = s16(w(M, 0x1992 + d * 4 + (sp === 10 ? 0 : 8) + c)); B.h = M[0xA400 + k] << 8;
+    }
+    B.y = o.y + 42 << 8; B.dir ^= 128; B.shot = o.shot; B.result = o.result; B.bounce = 0;
+    return B;
+  }
+  // aim_ground_stroke: the angle for the sixteen moments of the swing, 0 the earliest
+  const aim = (M, backhand, moment) => M[(backhand ? 0xA291 : 0xA2A1) + moment];
+  // strike_serve, for a ball met at a height of 42 to 64
+  function serve(M, B, o) {
+    const i = (o.height - 42) * 2;
+    B.h = o.height << 8; B.angle = o.angle; B.rise = s16(w(M, (o.fast ? 0xA1D3 : 0xA201) + i));
+    B.speed = B.speed & 255 | (o.fast ? 15 : 10) << 8; B.grav = 8; B.dir = 8; B.result = 1; B.bounce = 0; B.shot = 0;
+    return B;
+  }
+  // ball_in_court: true for a ball outside the singles lines
+  function wide(B) {
+    const x = B.x >> 8, t = (B.net + 0x5D - (B.y >> 8) & 255) >> 2, L = 0x7E - B.sx - 0x3E + t & 255;
+    if (!(L & 128) && L >= x) return true;
+    if (B.sx >= 0x14 && (0x7E - B.sx + 0x7C - t & 255) < x) return true;
+    B.faults = 2; return false;
+  }
+  // check_serve: true for a fault
+  function fault(B) {
+    B.faults = B.faults + 1 & 255;
+    const x = B.x >> 8, c = B.centre >> 1, right = B.side === 1 ? c >= x : c < x;
+    if (right && (B.y >> 8) >= B.service && !wide(B)) return false;
+    B.winner = B.faults === 1 ? 255 : B.faults; B.bounce = 255; return true;
+  }
+  function rebound(B, carry) {
+    B.dir ^= 128;
+    const y = B.y >> 8; B.y = (B.dir & 128 ? y + 2 + carry : y - 3 + carry) << 8 & 0xFF00 | B.y & 255;
+    B.speed = 0x120; B.bounce = 255; return true;
+  }
+  function bounce(B, rnd) {
+    B.h = 0;
+    if (B.bounce) B.bounce = 255;
+    else {
+      const down = B.dir & 128; let bad, again = false;
+      if (B.faults === 2) bad = B.shot !== 5 && (B.result === 0 || B.result === 3) || wide(B);
+      else { bad = fault(B); again = bad && B.faults === 1; }
+      if (!bad) { B.winner = down ? 1 : 0; B.bounce = B.bounce + 1 & 255; }
+      else if (!again) { B.winner = B.faults !== 2 || !B.served ? (down ? 0 : 1) : 1; B.bounce = B.bounce - 1 & 255; }
+      let sp = (B.speed >> 8) + 2 - B.shot + (down && B.shot === 6 ? 3 : 0) & 255, lo = B.speed & 255;
+      if (B.shot === 5) { sp = 2; lo = 255; }
+      sp = sp + 1 - B.surface & 255; if (sp >= 16) sp = 16;
+      B.speed = sp << 8 | lo;
+      if (B.surface !== 1 && rnd() < 50) {
+        const a = B.angle, less = a === 0x70 || a === 0xF0 || a !== 0 && a !== 0x80 && rnd() >= 128;
+        B.angle = a + (less ? -16 : 16) & 255;
+      }
+    }
+    B.rise = s16(-B.rise);
+    if (B.rise >= 0 && B.rise < 16) { B.rise = 0; B.grav = 0; return false; }
+    let r = B.rise & 0xFFFF;
+    if (B.surface === 2 && !(B.bounce & 128)) r = r + 0x58 & 0xFFFF;
+    B.rise = r >> 1; return true;
+  }
+  // move_ball, one frame. False once the ball has come to rest.
+  function step(M, B, rnd) {
+    const sp = B.speed >> 8;
+    if (!sp) { if (!(B.h >> 8) && !B.rise && !(B.speed & 255)) return false; }
+    else {
+      const i = (sp - 1 | B.angle) << 1 & 255, vx = w(M, 0x1CF2 + i), vy = w(M, 0x1DF2 + (i & 30));
+      B.x = B.x + (B.angle & 128 ? -vx : vx) & 0xFFFF; B.y = B.y + (B.dir & 128 ? vy : -vy) & 0xFFFF;
+    }
+    let up = true;
+    if (B.h & 0x8000) up = bounce(B, rnd); else if (!B.h) up = false;
+    if (!up) {
+      const lo = (B.speed & 255) - 15, hi = B.speed >> 8;
+      if (!hi || !(hi - (lo < 0 ? 1 : 0))) return false;
+      B.speed = hi - (lo < 0 ? 1 : 0) << 8 | lo & 255;
+    }
+    B.rise = s16(B.rise - B.grav); B.h = B.h + B.rise & 0xFFFF;
+    const y = B.y >> 8, t = y - B.net, low = (B.h >> 8) < 22;
+    if (!(B.dir & 128)) {
+      if (y <= B.top) { B.y = B.top << 8 | B.y & 255; if (!B.bounce) B.winner = 1; return rebound(B, 1); }
+      if (t < 0 || t >= 3 || !low) return true;
+      if (B.shot === 5) B.y = B.y + 0x200 & 0xFFFF;
+      if (B.faults === 1 || B.faults === 2) { B.winner = 1; B.faults = 2; } else B.faults++;
+      return rebound(B, B.shot >= 5 ? 1 : 0);
+    }
+    if (y <= 25) { B.gone = true; return false; }
+    if (t < 0 || t >= 3 || !low) return true;
+    B.winner = 0; B.faults = 2; return rebound(B, 0);
+  }
+  return { limits, draw, chances, strike, aim, serve, step, wide };
+})();
+// end of oct-ball
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  if (typeof C64 === 'undefined') { $('oct-tosssay').textContent = 'This needs the site\'s shared scripts, which did not load.'; return; }
+  OK.ready.then(go).catch((e) => OK.fail(['oct-tosssay'], e));
+  function go() {
+    const cv = $('oct-toss'), g = C64.canvas(cv, 280, 150), bg = OK.court(), M = OK.M;
+    // where every serve stands: near_y 202, the court scrolled up 28 lines
+    const fresh = (height, fast) => ({ x: 109 << 8, y: 240 << 8, h: 0, speed: 0, rise: 0, grav: 8, angle: 0xB0, dir: 8, bounce: 0, winner: 255, faults: 0, surface: 1, side: 1, net: 147, top: 74, service: 110, centre: 173, sx: 70, served: true });
+    const fate = (height, fast) => { const B = OCT.serve(M, fresh(), { height, fast, angle: 0xB0 }); for (let f = 0; f < 500; f++) { const d = B.dir; if (!OCT.step(M, B, () => 200)) break; if ((B.dir ^ d) & 128) return 'net'; if (B.bounce) return B.bounce === 1 ? 'good' : 'long'; } return 'long'; };
+    const scale = [0, 1].map((f) => { const o = {}; for (let h = 42; h <= 64; h++) o[h] = fate(h, f); return o; });
+    const COL = { net: '#ff8a70', good: '#7ee08a', long: '#ffd24a' };
+    // near_serve_frames: up at speed 2 against a gravity of 11, from a height of 34 on the second step
+    let s = null, acc = 0;
+    const toss = () => { s = { t: 0, h: 34 << 8, rise: 0, step: 0, left: 3, swing: false, ball: null, done: 0 }; $('oct-tosssay').textContent = 'Swing when you are ready.'; };
+    const swing = () => { if (s && s.step === 1 && s.up && !s.swing) { s.swing = true; s.left = 0; } else if (!s) toss(); };
+    $('oct-serve').onclick = toss; $('oct-swing').onclick = swing;
+    cv.style.cursor = 'pointer'; cv.onclick = swing;
+    function tick() {
+      s.t++;
+      if (s.up && !s.ball) { s.rise -= 11; s.h += s.rise; if (++s.air > 92 && !s.swing) { toss(); s.left = 20; $('oct-tosssay').textContent = 'He catches the ball and tosses it again.'; return; } if (s.h <= 0) { s.h = 0; s.done = s.done || 1; } }
+      if (s.ball) { const on = OCT.step(M, s.ball, () => 200); if (!on || s.t > s.hitAt + 200) s.done = s.done || 1; }
+      if (s.done && ++s.done > 60) { s = null; return; }
+      if (s.t % 2) return;
+      if (s.step === 1 && !s.swing) { if (!s.up) { s.up = true; s.air = 0; s.rise = 0x200; } return; }
+      if (s.left > 0) { s.left--; return; }
+      s.step++; if (s.step > 5) { s.step = 5; return; } s.left = OK.swing.serve[s.step][4] - 1;
+      if (s.step === 3) {
+        const h = s.h >> 8, fast = +$('oct-fast').value;
+        if (h < 42 || h > 64) { $('oct-tosssay').textContent = `The racket passes the ball at height ${h}, and ${h < 42 ? 'it is already too low' : 'it is still too high'} to reach.`; return; }
+        s.ball = OCT.serve(M, fresh(), { height: h, fast, angle: 0xB0 }); s.hitAt = s.t;
+        $('oct-tosssay').textContent = { net: `Met at height ${h}: too low. It goes into the net.`, good: `Met at height ${h}: a good serve.`, long: `Met at height ${h}: too high. It is long.` }[scale[fast][h]];
+      }
+    }
+    // near_y 202 and x 178 on the whole court
+    const X = 178 + 90 + 12, Y = 202 + 28 - 54, OX = 180, OY = 66;
+    OK.loop(cv, (d) => {
+      acc += d; while (acc >= 1) { acc--; if (s) tick(); }
+      g.drawImage(bg, OX, OY, 280, 150, 0, 0, 280, 150);
+      const q = OK.swing.serve[s ? s.step : 0], bend = s && s.step ? 2 : 0;
+      g.save(); g.translate(-OX, -OY);
+      if (s && s.ball) { const a = OK.at(s.ball, 28); OK.ball(g, a.x, a.y, a.h); }
+      OK.near(g, q[0], X, Y + bend, 7); OK.racket(g, q[1], X + q[2], Y + q[3]);
+      if (!s || !s.ball) OK.ball(g, 109 * 2 + 90 + 12, 240 + 28 - 54, s ? s.h >> 8 : 34);
+      g.restore();
+      const o = scale[+$('oct-fast').value]; for (let h = 42; h <= 64; h++) { g.fillStyle = COL[o[h]]; g.fillRect(14, 148 - h * 2, 14, 2); }
+      const h = s ? Math.min(74, Math.max(0, s.h >> 8)) : 34; g.fillStyle = '#fff'; g.fillRect(30, 148 - h * 2, 10, 2);
+    });
+  }
+})();
+</script>
