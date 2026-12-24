@@ -127,8 +127,9 @@ from `game_over`'s wait. A reset jumps back into the game (`cart_header`,
   8,494 (200 frames, 4 seconds, later each loop). With pattern 10's
   bytes 20-26 written over `$88C4-$88CA` all three wrap on the same frames
   (`test_music.js`).
-- Speech: `say_word` plays word 2 at the start of a game and word 1 at the
-  city's gate with the screen blanked and interrupts off. `speech_play`
+- Speech: `say_word` plays word 2 ("V8, return to base, immediately") at
+  the start of a game and word 1 ("Caution, avoid radioactive zones", as
+  Aaron Bell heard it) at the city's gate, with the screen blanked and interrupts off. `speech_play`
   writes one bit at a time to voice 1's control register (`$49` or `$41`)
   about every 91 cycles (some 10,800 bits a second, measured on the
   kit's 6502 with the timer modelled), paced by CIA 2's timer A, with each

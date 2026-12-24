@@ -25,7 +25,7 @@ Sources:
 | A fuel gauge that empties as you drive | live | `fuel_bar` `$1CF0` |
 | A shield worn down by radiation in the city | confirmed | `radiation` `$1EFF`, `shield_down` `$1F33`, characters `$13`-`$15` in `ground_level2` |
 | A turbo gauge | differs | `turbo_bar` `$1C79` only shows the car's speed rising or falling; nothing gives a boost |
-| Speech: "V8, return to base, immediately" | live | `say_word` `$8CDE`, `speech_play` `$C000` |
+| Speech: "V8, return to base, immediately" as a game starts, "Caution, avoid radioactive zones" at the city's gate | live | `say_word` `$8CDE`, `speech_play` `$C000` |
 | Rob Hubbard's music | live | driver `$8022`, `tune_table` `$8797` |
 | Crash into anything off the road | live | `crash` `$183E`, `explode_car` `$1B1F` |
 | The distance to the base shown on the dashboard | live | `draw_units` `$1D97`, `draw_tenths` `$1DE3`, `city_distance` `$1E80` |
@@ -45,5 +45,4 @@ Sources:
 
 ## Open questions
 
-- What speech word 1, said at the city's gate, says: no source quotes it.
-  It can be heard on the Music tab.
+None.
