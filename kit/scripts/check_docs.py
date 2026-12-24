@@ -270,14 +270,22 @@ CUTOFF = re.compile(r"\b(?:before|after|since|until)\s+$", re.I)
 LESSON_PATH = re.compile(r"kit/lessons/[\w.-]+")
 
 
+def skill_files(root, area="*"):
+    """Every skill file of an area, and the core skills' text kept in the default style guide."""
+    from skill_edits import STYLE_PARTS
+    parts = [os.path.join(root, *p.split("/")) for p in STYLE_PARTS]
+    return sorted(glob.glob(os.path.join(root, "kit", "skills", area, "*", "*.md"))) + [
+        p for p in parts if os.path.isfile(p)]
+
+
 def skill_dated_records(base=None, root=ROOT):
     """A core skill's lines that this branch adds carry no date. A dated test kept beside the
     rule it produced is read by every run long after its record went in kit/lessons/: 50-coverage
     kept the helpers' scores of 18 October 2026, 60-verify the checkers' of 11 October. Platform
     skills date what a tool did, as AGENTS.md asks, so they are not read here."""
-    added = added_lines(os.path.join("kit", "skills", "core"), base, root)
+    added = added_lines("kit", base, root)
     bad = 0
-    for sk in sorted(glob.glob(os.path.join(root, "kit", "skills", "core", "*", "*.md"))):
+    for sk in skill_files(root, "core"):
         lines = (added or {}).get(os.path.normpath(sk))
         if not lines:
             continue
@@ -332,9 +340,9 @@ def skill_game_names(titles, base=None, root=ROOT):
     Every line was checked once, so a new game's folder failed whatever sentence already named
     it: the Spectrum reference's floating-bus note cited the FAQ's example, Arkanoid, and lost
     it when the C64 game arrived (#224). With nothing to compare, nothing fails."""
-    added = added_lines(os.path.join("kit", "skills"), base, root)
+    added = added_lines("kit", base, root)
     bad = 0
-    for sk in sorted(glob.glob(os.path.join(root, "kit", "skills", "*", "*", "*.md"))):
+    for sk in skill_files(root):
         lines = (added or {}).get(os.path.normpath(sk))
         if lines:
             bad += scan(sk, titles, "a specific game named in a reusable skill", only=lines,
@@ -347,7 +355,7 @@ def skill_game_paths(root=ROOT):
     of the game, only where to look, so it may stand where the game's name may not; checking
     every line, not only a branch's, fails it on the branch that moves or removes the folder."""
     bad = 0
-    for sk in sorted(glob.glob(os.path.join(root, "kit", "skills", "*", "*", "*.md"))):
+    for sk in skill_files(root):
         with open(sk, encoding="utf-8", errors="replace") as fh:
             for n, line in enumerate(fh, 1):
                 for m in GAME_PATH.finditer(line):

@@ -455,6 +455,11 @@ class SkillDatedRecords(unittest.TestCase):
                        + added)
             self.assertEqual(self.found(), 1, added)
 
+    def test_the_skill_text_in_the_default_style_guide_is_read(self):
+        self.write("kit/style/opus-5.5/copy.md", "# Copy\nA test on 2026-10-18 left 17 of 90 wrong.\n")
+        self.write("kit/style/opus-5.5/style.md", "# Style\nA study of 2026-10-18.\n")
+        self.assertEqual(self.found(), 1)
+
     def test_a_cutoff_a_lesson_and_a_platform_skill_pass(self):
         self.write(self.CORE, "# Verify\nGames checked before 12 October 2026 keep a check row.\n"
                    "The test is in `kit/lessons/2026-10-18-helpers-accuracy.md`.\n")
