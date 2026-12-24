@@ -69,14 +69,14 @@ two-player store follow.
 | Stick, facing right | Move | Pose | Points | Manual's points | Lands on an opponent |
 |---|---|---|---|---|---|
 | fire + up | flying kick | 9 | 2000 | 2000 | yes |
-| fire + up-right | rising kick | 5 | 1500 | 1500 | yes |
+| fire + up-right | rising kick | 5 | 1500 | 1500 | passes over |
 | fire + right | roundhouse kick | 4 | 500 | 500 | yes |
 | fire + down-right | ankle kick | 6 | 1500 | 1000 | never |
 | fire + down | leg sweep | 2 | 500 | 500 | yes |
 | fire + down-left | ground kick | 8 | 1000 | 1000 | never |
 | fire + left | high kick | 1 | 1000 | 1000 | never |
 | fire + up-left | lunge punch | 10 | 1000 | 1000 | never |
-| down-left | leaping punch | 7 | 1000 | 1500 | yes |
+| down-left | leaping punch | 7 | 1000 | 1500 | passes over |
 | down-right | face punch | 3 | 500 | 500 | yes |
 
 The other directions without fire: up jumps, up with a side jumps that
@@ -117,7 +117,26 @@ way, down ducks, left and right walk.
   set to 1 each lands: high kick at 12 to 21 steps, lunge punch 11 to 21,
   ground kick 7 to 23, ankle kick 7 to 24 (a step is two pixels). Working
   attacks for comparison: roundhouse 10 to 19, leg sweep 3 to 20.
-- Two of the six that work, the roundhouse and the rising kick, read past
+- **Two more pass over the opponent.** The rising kick and the leaping punch
+  are tested once, near the top of the jump, when Oolong stands 17 or 18
+  lines up. Their striking points are then at lines 187 and 191, and the
+  highest point of any opponent on the ground is at 196, which reaches four
+  lines up. The flying kick, tested at the same height, strikes at 198.
+  *Machine*, with the stick alone: 0 blows in 2,744 rising kicks and 2,956
+  leaping punches thrown from inside 34 steps at the ten opponents, against
+  265 in 2,748 flying kicks. *Live*: against Fan, standing, at ten
+  distances from 6 to 33 steps, neither lands and the flying kick lands at
+  three. Only an opponent off the ground could be met, which leaves Blues in
+  the middle of a leap: 622 leaps with each attack gave no blow. So four of
+  the ten attacks ever do damage in practice: the flying kick, the
+  roundhouse, the leg sweep and the face punch.
+- **The guard is looked up for the wrong fighter.** `land_player_blow`
+  decides whether a blow at an opponent's first point is stopped by reading
+  `opponent_attacks` with the number of Oolong's pose, where the table is by
+  the opponent's. So the face punch is always stopped by Club's shield, the
+  leg sweep never is, whatever Club is doing. The effect on play is small,
+  about one blow in sixty lands that should have been stopped.
+- Two of the six whose flag is set, the roundhouse and the rising kick, read past
   the end of the table, at `$1B41` and `$1B42`, into bytes left in memory
   when the program was assembled (`$FF` and `$FD`). The flying kick and the
   leg sweep read the bytes just after the last pose, which hold 1. All
@@ -130,14 +149,22 @@ way, down ducks, left and right walk.
   two steps from the top for the three flying moves. The striking point is
   compared with four points of the other body, within four steps across
   and 4 or 8 lines up and down. Against the point the opponent strikes
-  with, the two clash: points and a white star, no energy.
+  with, the two clash: points and a white star, no energy (but see the guard,
+  above).
 - **Opponents.** Each walks in until within its own `reach`, attacks,
   waits, keeps away for a while and comes again. The attacks come from
   fixed lists, `attack_order` for nine of them and `blues_attack_order`,
   and an attack that landed is used again next time. The Chain always
   takes its first. The heights of thrown stars, fans and chains come from
-  one fixed list of sixteen that the three share. Only Buchu's dive is
-  random: about one chance in 32 on each pass, at one of three heights.
+  one fixed list of sixteen that the three share. Star throws only after a
+  blow has landed, hers or Oolong's: that is what sets `star_wait` running. Only the moment of
+  Buchu's dive is random: about one chance in 32 on each pass.
+- **Buchu always dives at the same height.** `dive_heights` has three, 196,
+  176 and 204, and `start_dive` asks `random_below` for one of them. The
+  generator moves on by a single bit a call. The dive begins only when the
+  number before was below 8, so the next is below 16, and 16 times 3 is less
+  than 256: the choice is always 0, line 196, where he walks. *Machine*: 2,128
+  dives of 2,128. *Live*: 16 of 16.
 - **The difficulty never rises.** `next_opponent` counts the rounds won in
   `rounds_won` and nothing else reads it, so after Blues the same ten come
   back the same. `unused_skill_ramp` works out a number from 0 to 7 from
@@ -191,7 +218,18 @@ way, down ducks, left and right walk.
   the fighting history, a win, the name entry, the end of the game and the
   title.
 - The tape has one more, played by its loader from `$A000` with a driver
-  of its own.
+  of its own. The loader sets the chip's volume; the driver never does.
+
+## How the pages are checked
+
+The widgets run the game's own code, from the listing's bytes, on the
+kit's model of the machine, so they need `cia:true`: the game chooses the
+screen's memory bank through `$DD00`. A picture from a bout against Buchu
+and one from a bout against Club were compared with the emulator's: 104,448
+of 104,448 pixels the same in each. Beside the pages, `test_blow.js` holds the hit test of
+the attack picture to the game's routine, `test_music.js` the players to
+the chip's registers as the emulator recorded them, `test_perfect.js` the
+table of lives, and `test_widgets.js` what each picture says it shows.
 
 ## The listing's error rate
 
@@ -214,5 +252,7 @@ audit.
 | PERFECT on stage 2 from 10,000 and from 0, stage 4 from 10,000 | +0, +1 and +1 lives |
 | Score 19,900, 99,900 and 119,900, then a blow | +1, +0 and +1 lives |
 | The four dead attacks with their bytes set to 1 | each lands |
+| Rising kick and leaping punch at Fan, standing, at ten distances | 0 blows; roundhouse and flying kick 3 each |
+| The height of sixteen of Buchu's dives | 196 each time |
 | The original tape with a disk drive on | crashes from the title |
 | The original tape without a drive, then `$DC02` changed in a bout | plays; the picture turns pink and black and freezes |

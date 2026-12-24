@@ -28,3 +28,10 @@ agent's benefit. This is the only file that narrates; `facts.md` and
   the drive switched off in the settings it plays.
 - C64-Wiki's POKEs did not fit the disk's code. They are for the tape,
   whose code lies three bytes further on there.
+- Porting the hit test for the pages turned up more than the listing had.
+  The first version of the port disagreed with the game over clashes: the
+  game reads the guard with the wrong fighter's number, which the comment
+  had missed. Counting blows by attack then showed that the rising kick and
+  the leaping punch had never landed in any test, a zero that had been in
+  the first table of results and was not read. A search for a way to land
+  them on Buchu in flight showed that he always flies at one height.

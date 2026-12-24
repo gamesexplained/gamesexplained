@@ -22,7 +22,7 @@ Sources:
 |---|---|---|
 | Ten opponents: Buchu, Star, Nuncha, Pole, Chain, Club, Fan, Sword, Tonfun, Blues | live | `opponent_records`, `names_text` |
 | After the tenth the tournament starts again | confirmed | `next_opponent`; the second round is the same as the first |
-| "10 different attack moves" | differs | `test_player_attack`: four of them never land on an opponent |
+| "10 different attack moves" | differs | `test_player_attack`: four of them never land on an opponent, and two more pass over his head |
 | The points for each move | differs | `pose_points`: the leaping punch scores 1000, not 1500, and the ankle kick would score 1500, not 1000; the other eight agree |
 | Each blow takes an eighth of the energy (Zzap!64) | live | `finish_opponent_hit`, `finish_player_hit` |
 | Bonus life at 20,000 points | differs | `award_bonus_life`: at every 20,000 but the hundred thousands, up to eight in reserve |
@@ -38,7 +38,8 @@ Sources:
 
 Found in the code, not in the manual.
 
-- Buchu flies across the screen at random; the others follow fixed lists.
+- Buchu flies across the screen at random moments, always at the same height;
+  the others follow fixed lists.
 - An attack that lands is repeated by the opponent.
 - The four attacks that miss opponents do knock stars and fans away.
 - A blow that meets the opponent's own scores points and takes no energy.
