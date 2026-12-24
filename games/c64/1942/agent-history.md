@@ -53,3 +53,31 @@ agent's benefit. This is the only file that narrates; `facts.md` and
 - Left as it was: the rule for shared sprites on the Graphics tab has no
   picture of its own, because the new wingmen section and the Stages viewer
   show it at work.
+
+## 24 December 2026: the Play tab
+
+- No snapshot or disk image was needed: the listing was made from the
+  hand-over, so the kit's C64 starts the game from `listing.json`.
+- The port was written in one go from the listing and then run beside the
+  game. The title matched after one slip in the sound driver, and play at the
+  first attempt. The mistakes the lockstep found after that: `letters_changed`
+  starts at `$D6`, the cursor's picture still in the register, and not at 0;
+  the cursor's glide reads the chip's registers more often than it looks; and
+  a letter can change while the text it is in is being drawn.
+- Three times the test was wrong and the port right. A forced roll that never
+  ended walked `roll_frame` past its table. A forced wave count sent the game to
+  a restart record that had never been written. The name entry was not given
+  the stick, because it reaches no checkpoint while it waits.
+- `aim_volley` was read at first as finding a quarter of a character, as its
+  comment said. The shifts leave one bit, so it is a half; that comment and six
+  more were corrected.
+- A fresh agent on claude-opus-5-6 read the Play tab. It found two bugs the
+  lockstep cannot see, since it takes no notice of time or of the page: the
+  game's own pause blanked the picture, because the port gave its delay loop
+  80,900 cycles where the game's takes some 1,400 (the inner loop ends at
+  once), and a stage picked before Start stopped the port. Both are fixed and
+  tested. It also corrected the page on the name entry's signs (ED and RV) and
+  on what a reset keeps. All eight of its points were taken.
+- On the page the plane first stood three pixels off the C64's after a few
+  seconds. The landscape's copy ran the clock past the end of the picture and
+  the stick was read early (`kit/lessons/2026-12-24-1942-play.md`).
