@@ -3,9 +3,11 @@
 // control there, a tap of Space starts the game, the Vaus follows the mouse and the arrow keys, a
 // click launches the ball, Pause stops the clock and starts it, and the list of rounds goes to round
 // 7 and to Doh. Wide, and on a phone (the title, the menu by its keys in the list, a finger on the
-// picture). Watched in the game's frames, not in seconds, so a slow machine passes too. No errors.
+// picture). No errors. The page runs on its own clock (pageClock), which moves only when the check
+// lets it: by this machine's clock a slow one holds a key for many more frames than were asked for,
+// and the ball, which launches itself, is lost before the Vaus has been moved.
 const assert = require('assert');
-const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
+const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 
 (async () => {
   const { browser, base, stop } = await start(process.argv.slice(2));
@@ -13,15 +15,16 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
     for (const phone of [false, true]) {
       const context = await browser.newContext(phone ? { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 1000 } });
       const page = await context.newPage(), errors = watchErrors(page, base), at = phone ? ' on a phone' : '';
+      const clock = await pageClock(page);
       await page.goto(`${base}/c64/arkanoid/play.html`, { waitUntil: 'load' });
+      await page.locator('#pl-over button').waitFor();
+      await clock.hold();
       await page.locator('#pl-over button').click();
       const byte = name => page.evaluate(n => ArkanoidPlay.rt.M[ArkanoidNames[n]], name);
       const stage = () => page.evaluate(() => ArkanoidPlay.rt.stage);
       const shown = () => page.evaluate(() => ArkanoidPlay.rt.shown);
-      const until = async (f, what) => {
-        for (let i = 0; i < 900; i++) { if (await f()) return; await page.waitForTimeout(100); }
-        assert.fail(what + at);
-      };
+      // up to 90 seconds of the page's time, looked at every frame or so
+      const until = async (f, what) => { if (!(await clock.until(f, 90000, null, 20))) assert.fail(what + at); };
       const frames = async n => { const from = await shown(); await until(async () => await shown() >= from + n, n + ' frames pass'); };
       const picture = () => page.locator('#pl-cv').evaluate(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 3 + d[i + 1] * 5 + d[i + 2]) | 0; return h; });
       // the picture on the page: its box, and the x of a place in it
@@ -64,7 +67,7 @@ const { start, watchErrors } = require('../../../kit/scripts/play_browser.js');
       const pause = page.locator('[data-act="pause"]');
       await pause.click();
       const still = await shown();
-      await page.waitForTimeout(500);
+      await clock.run(500);
       assert.strictEqual(await shown(), still, 'Pause stops the clock');
       await pause.click();
       await frames(10);

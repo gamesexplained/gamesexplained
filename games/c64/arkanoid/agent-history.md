@@ -149,3 +149,11 @@ entry was rewritten). In Chromium the menu, round 10 and Doh's round were
 looked at by eye, wide and on a phone; the rest is held by `play-browser.js` and
 `test_play.js`. Written by one agent; no separate reader reviewed the new
 page.
+
+CI then failed `play-browser.js` in two of its first four slowed runs, at the
+right arrow and at the moving ball. The check pressed keys by the test
+machine's clock, so on a slowed machine the ball, which launches itself, was
+lost before the Vaus had been moved, and a Vaus that is blowing up answers no
+control. The fault was the check's, not the page's. It now runs the page on
+its own clock (`pageClock`), as the kit advises for anything that plays out
+over time.
