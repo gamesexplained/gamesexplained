@@ -55,6 +55,9 @@ sup.fn + sup.fn::before{content:","}
 kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--surface-2);color:var(--ink);white-space:nowrap}
 .nm-compass{max-width:520px;table-layout:fixed}
 .nm-compass td{text-align:center;padding:10px 6px;border:1px solid var(--line-soft)}
+.gg-pic{margin:16px 0}
+.gg-pic canvas{max-width:100%;image-rendering:pixelated;background:#000;border-radius:4px;display:block}
+.gg-pic figcaption{font-size:14px;color:var(--ink-mute,#80838a);margin-top:8px}
 </style>
 
 <!-- tabs -->
@@ -66,11 +69,13 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
 <main class="wrap" data-part="">
 
 <section id="continue">
-  <p class="fig">01 · A continue screen nobody sees</p>
+  <p class="fig">01 · A continue screen the game never shows</p>
   <h2 class="t">PRESS FIRE TO CONTINUE</h2>
-  <p class="lede">The game holds a GAME OVER screen with a continue offer, and nothing ever shows it.</p>
-  <p><a href="source.html#0E34" title="$0E34"><code>show_game_over</code></a> prints GAME OVER and PRESS FIRE TO CONTINUE (<a href="source.html#0E78" title="$0E78"><code>game_over_text</code></a>) in the title screen's colours, puts a 9 on the screen, and sets the clock to nine seconds for a countdown. That is as far as it goes: no routine counts the nine down or reads fire for it, and no instruction in the game calls it. When the last life goes, <a href="source.html#0936" title="$0936"><code>lose_life</code></a> sends the score to the <a href="controls.html#name">high score table</a> and the game back to the title. The arcade game let players continue; on the C64, losing the last life is the end.</p>
-  <p>A second routine is left over too. <a href="source.html#0FF8" title="$0FF8"><code>scroll_knight_to_column</code></a> would run whole frames until the knight reached a set place on the screen, the kind of thing an ending or a cut scene does, and nothing calls it either.</p>
+  <p class="lede">The game holds a GAME OVER screen with a continue offer, and never shows it.</p>
+  <p><a href="source.html#0E34" title="$0E34"><code>show_game_over</code></a> prints GAME OVER and PRESS FIRE TO CONTINUE (<a href="source.html#0E78" title="$0E78"><code>game_over_text</code></a>) in the title screen's colours, puts a 9 on the screen, and sets the clock to nine seconds for a countdown. That is as far as it goes: the game never counts the nine down or reads fire for it, and never calls the routine. When the last life goes, <a href="source.html#0936" title="$0936"><code>lose_life</code></a> sends the score to the <a href="controls.html#name">high score table</a> and the game back to the title. The arcade game let players continue; on the C64, losing the last life is the end.</p>
+  <p>A second routine is left over too. <a href="source.html#0FF8" title="$0FF8"><code>scroll_knight_to_column</code></a> would run whole frames until the knight reached a set place on the screen, the kind of thing an ending or a cut scene does, and the game never calls it either.</p>
+  <figure class="gg-pic"><canvas id="ggContinue" role="img" aria-label="The continue screen's text as show_game_over would place it: GAME OVER, PRESS FIRE TO CONTINUE and a 9 below"></canvas>
+    <figcaption>The screen's text where <code>show_game_over</code> would put it (rows 4, 8 and 12 of the screen at <code>$F400</code>), in the game's own letters, drawn here in white on black: the colours it would get were not traced.</figcaption></figure>
 </section>
 
 <section id="extra-life">
@@ -101,6 +106,8 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
   <p class="fig">06 · The missing letter</p>
   <h2 class="t">A font with no O</h2>
   <p>The panel's font (<a href="source.html#F2C0" title="$F2C0"><code>panel_font</code></a>) has the digits, a full stop, the letters A to N and P to Z, and no O. Every O in the game is the digit 0: in GH0STS'N G0BLINS on the screens, in WELL D0NE Y0U HAVE SAVED THE PRINCESS, and on the letter grid of the <a href="controls.html#name">name entry</a>, where picking O types a zero.</p>
+  <figure class="gg-pic"><canvas id="ggFont" role="img" aria-label="The panel font's 40 characters in order, from the digits to Z, with no O"></canvas>
+    <figcaption>All 40 characters of the panel font from <code>$58</code>, in order. Between N and P there is nothing: the letter after N is P.</figcaption></figure>
 </section>
 
 <section id="tuning">
@@ -112,7 +119,7 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
 <section id="effects">
   <p class="fig">08 · Silent sound effects</p>
   <h2 class="t">Seven sounds never played</h2>
-  <p>The sound driver carries twelve effects (<a href="source.html#CC20" title="$CC20"><code>effect_table</code></a>). The game asks for five: a pickup, the armour, the demon, a kill and the knight's death. The other seven, one of them the same as the pickup, are finished sounds that no code asks for. All eleven distinct ones can be played on the <a href="music.html#effects">Music</a> tab.</p>
+  <p>The sound driver carries twelve effects (<a href="source.html#CC20" title="$CC20"><code>effect_table</code></a>). The game asks for five: a pickup, the armour, the demon, a kill and the knight's death. The other seven, one of them the same as the pickup, are finished sounds that the game never asks for. All eleven distinct ones can be played on the <a href="music.html#effects">Music</a> tab.</p>
 </section>
 
 <section id="poke">
@@ -137,6 +144,8 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
   <p class="fig">12 · A flicker in the characters</p>
   <h2 class="t">Two characters that swap</h2>
   <p>Every 16 frames the panel's raster interrupt (<a href="source.html#3243" title="$3243"><code>irq_panel</code></a>) swaps the pictures of two characters of the play area's set (<a href="source.html#FFE0" title="$FFE0"><code>chars_fc</code></a>). The map uses them for a red strip along the floor of the third level, so the strip flickers without a single byte of the map changing.</p>
+  <figure class="gg-pic"><canvas id="ggStrip" role="img" aria-label="A row of characters $FC and $FD in the third level's colours, swapping their pictures every 16 frames"></canvas>
+    <figcaption>Characters <code>$FC</code> and <code>$FD</code> side by side in the third level's colours, swapping pictures every 16 frames as <code>irq_panel</code> swaps them.</figcaption></figure>
 </section>
 
 <section id="c128">
@@ -147,3 +156,33 @@ kbd{font:500 12px/1 var(--fm);border:1px solid var(--line);border-bottom-width:2
 
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  if (typeof C64 === 'undefined') return;
+  C64.load('listing.json').then(L => {
+    const r = L.ram, P = C64.PAL, S = 3, font = r.subarray(0xF000, 0xF400);
+    // The continue screen: game_over_text at row 4 column 15, game_over_text_2 at row 8 column 9, the 9 ($58 + 9) at row 12 column 19.
+    const text = a => { const t = []; while (r[a] !== 0xFF) t.push(r[a++]); return t; };
+    const cc = document.getElementById('ggContinue'); cc.width = 40 * 8 * 2; cc.height = 17 * 8 * 2;
+    const c1 = cc.getContext('2d'); c1.fillStyle = P[0]; c1.fillRect(0, 0, cc.width, cc.height);
+    [[text(0x0E78), 4, 15], [text(0x0E82), 8, 9], [[0x58 + 9], 12, 19]].forEach(([t, row, col]) =>
+      t.forEach((ch, i) => C64.drawGlyph(c1, font, ch, (col + i) * 16, row * 16, 2, P[1])));
+    // The panel font: 40 characters from $58.
+    const cf = document.getElementById('ggFont'); cf.width = 40 * 9 * S; cf.height = 9 * S;
+    const c2 = cf.getContext('2d'); c2.fillStyle = P[0]; c2.fillRect(0, 0, cf.width, cf.height);
+    for (let i = 0; i < 40; i++) C64.drawGlyph(c2, font, 0x58 + i, i * 9 * S, 0, S, P[1]);
+    // The bridge strip: $FC and $FD from the play area's set ($F800), multicolour in level index 2's colours (as the Graphics tab
+    // draws that set), colour RAM red; irq_panel swaps the two characters' bytes every 16 frames.
+    const cs = r.slice(0xF800, 0x10000), cs2 = document.getElementById('ggStrip'), lv = 2, n = 12, Z = 4;
+    cs2.width = n * 8 * Z; cs2.height = 8 * Z;
+    const c3 = cs2.getContext('2d'), cols = [P[0], P[r[0x296C + lv] & 15], P[r[0x2970 + lv] & 15], P[2]];
+    let swapped = false;
+    function strip() {
+      c3.fillStyle = P[0]; c3.fillRect(0, 0, cs2.width, cs2.height);
+      for (let i = 0; i < n; i++) C64.drawGlyphMC(c3, cs, ((i & 1) ^ swapped) ? 0xFD : 0xFC, i * 8 * Z, 0, Z, cols);
+    }
+    strip(); setInterval(() => { swapped = !swapped; strip(); }, 320);
+  });
+})();
+</script>
