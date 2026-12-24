@@ -162,3 +162,52 @@ of hum means a long straight run.
 The Overview was rebuilt to `kit/skills/core/70-minisite/overview.md`. The old page had three sections and a list of sources, leaned on Wikipedia for the arcade history, and gave Info's score from Lemon64 because the text layer had lost it. `scan_find.py` searched Compute!, Compute!'s Gazette, Commodore Magazine, RUN, Info, Computer Gaming World and VG&CE for 1989 and found four reviews the old page lacked: Compute! 113 (Neil Randall), Compute!'s Gazette 78 (Joe Poggiali), RUN 72 (Bob Guerra) and VG&CE December 1989 (Michael Holda). Every score, price and quotation was read off the page images: Info's three stars are on the scan.
 
 Four remarks in those reviews led into the code, and they became the table where history meets the code: the reload after every game (Randall), the split bonus said to double and then triple (Poggiali; the code doubles each time and only the low byte), five high scores saved to disk (Poggiali; the C64 program keeps one in memory and never saves), and the Stanford spiral (Sipe; every bounce adds the level's pull towards the marker). VG&CE names Alien Technology Group as the converter, and the Game Developer Research Institute's record of Threshold Research, the Pfeiffers' company, dissolved in 1983, explains MobyGames' other credit. Removed: the Japanese earnings and Keith Egging's words to Electronic Games, which only Wikipedia gave, Lemon64's score, and the over-long quotations from Info and Computer Gaming World.
+
+## 23 December 2026: ground work for the Play tab
+
+The contributor asked for a Play tab and supplied the disk again. No emulator
+was used. The crack's stream format, which the first run had given up on
+decoding, came out by trying both readings of a segment's count: it counts the
+stream's bytes, not the bytes they unpack to, and that gave SCENE the 37
+segments logged live. A first comparison with the listing differed in 1,431
+bytes, all from one mistake: `$D7 $01` is the byte `$D7` on its own, not a run
+with a value after it. Decoded right, 24 bytes differ, all variables.
+
+`port/test/lib.js` starts the game on the kit's machine from the listing. Reading
+random_range for it showed that its comment was wrong: the noise and CIA 2's timer
+are read and thrown away. The comment and `facts.md` are corrected; it is the
+first wrong comment the port has found, for the `play` row's count.
+
+## 23 December 2026: the Play tab
+
+The whole game was ported to JavaScript, a routine at a time (`port/src`), and
+run in lockstep with the game's own code from `$8000`. The page paces it by the
+cycles each routine costs the game (`port/scripts/time-routines.js`).
+
+What took time:
+
+- The noise the tests hand both sides was too regular at first, and
+  shuffle_tunes looped for minutes looking for a tune it had not used.
+- The tune at the end of a level writes `$1881` from its interrupt while the
+  main program writes it too. Three more checkpoints and one function for the
+  write (`P.store`) settled which came last.
+- The page ran 44 frames ahead on the way from the title to a game. The title's
+  interrupt comes on raster line 251, the line the sound's fade waits for, and
+  on the C64 the interrupt sometimes takes the line away from the loop, which
+  then waits a whole frame. The page now loses two frames in seven there.
+- Two demonstrations could not be compared for long, because each side shuffled
+  its tunes by its own chance. With the same numbers on both, the pictures
+  matched but for the step a sprite's flicker is on.
+- Taking the edge away from under a line, to reach chased_down, sent the game
+  itself into an endless search. That routine is checked alone instead
+  (`port/test/routines.js`, finish_line).
+
+The pace corrected `facts.md`, which had 23 passes in 100 frames from the
+emulator: the game's loop makes 50 on the kit's machine, with PAL's frame and
+with NTSC's. How the 23 was counted is not known.
+
+The disk's stream format, read for the ground work, also opened the three files
+nobody had looked into. They are the original's loading screens.
+
+Nobody but the agent that wrote them has read the Play tab's copy and the new
+Discoveries section.
