@@ -26,7 +26,7 @@ Sources, all read 24 December 2026:
 |---|---|---|
 | Four storeys joined by ladders, no gaps in the lowest | live | `build_level` |
 | Collect eggs, three at a time, and warp them out | live | `tile_action`, `score_warp` |
-| The power flower lifts the limit | live | `egg_limit`; the guide's six is the most the ledges offered its author, the code allows 127 |
+| The power flower lifts the limit | live | `egg_limit`; the guide's six is the most the ledges offered its author, the code sets a limit that its decimal count never equals (after 79 the count becomes `$80`, the mark for carried wood) |
 | Wood and fire keep Dino Mom away | live | `run_mom_timer`, `move_foot` |
 | Two fires are needed on level 9 | live | `run_mom_timer` |
 | A fire is safe at 9 and at 1 | live | `check_fire` |

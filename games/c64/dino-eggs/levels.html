@@ -55,8 +55,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .dino-cast figure{margin:0;background:#000;border-radius:6px;padding:12px 8px 8px;text-align:center}
 .dino-cast canvas{image-rendering:pixelated;height:72px;max-width:100%;object-fit:contain}
 .dino-cast figcaption{color:#c9c9c9;font-size:13px;line-height:1.35;margin-top:8px}
-section .plate+p{margin-top:22px}
-@media(max-width:640px){.dino-tab{font-size:14px}.dino-tab th,.dino-tab td{padding:5px 4px}}
+section .plate+p,section .dino-scroll+p{margin-top:22px}
+.dino-key{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 0}
+.dino-key figure{margin:0;text-align:center}
+.dino-key canvas{image-rendering:pixelated;width:96px;height:64px;background:#000;border-radius:4px;display:block}
+.dino-key figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+#dino-diff td{white-space:nowrap}
+@media(max-width:640px){.dino-tab{font-size:14px}.dino-tab th,.dino-tab td{padding:5px 4px}#dino-diff .dino-meter{display:none}#dino-diff th{font-size:11px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -73,7 +78,8 @@ section .plate+p{margin-top:22px}
     <div class="dino-bar"><div class="pick"><button type="button" class="step" id="dino-prev" aria-label="The level before">‹</button><select id="dino-lev" aria-label="Skill level"></select><button type="button" class="step" id="dino-next" aria-label="The level after">›</button></div><button type="button" id="dino-roll">Roll again</button></div>
     <canvas id="dino-map" class="dino-cv dino-full" width="320" height="184"></canvas>
     <p class="dino-out" id="dino-mapsay" aria-live="polite"></p>
-    <div class="dino-bar"><label>Build it step by step <input type="range" id="dino-stage" min="0" max="5" value="5"></label></div>
+    <div class="dino-key" id="dino-key"></div>
+    <div class="dino-bar" style="margin-top:14px"><label>Build it step by step <input type="range" id="dino-stage" min="0" max="5" value="5"></label></div>
     <p class="cap" id="dino-stagesay"></p>
   </div>
   <p>The builder starts with the bottom floor, which is always complete, and lays the three above it with gaps. Then it looks for a column in each floor where a ladder fits: a ledge above, a ledge below, and nothing in between. After fifteen misses it throws the whole cliff away and begins again (<code>place_ladders</code>). Every floor of a finished cliff can therefore be reached.</p>
@@ -95,7 +101,7 @@ section .plate+p{margin-top:22px}
   <h2 class="t">Four horizons make ten skies, and the spiders climb out of each one</h2>
   <p class="lede">Three landscapes take turns in new colors, and level 9 has a night sky of its own.</p>
   <div class="plate"><div id="dino-skies"></div><p class="cap">The horizon of each level, before the game turns it.</p></div>
-  <p>The game turns the horizon by a random distance at the start of each level, like a picture on a drum, so that the mountains are never in the same place twice (<code>draw_scenery</code>). The mound on it is the spiders' nest. The game moves the point where they climb out by the same distance (<code>nest_x</code>).</p>
+  <p>The game turns the horizon by a random distance at the start of each level, like a picture on a drum, so that the mountains usually stand somewhere new (<code>draw_scenery</code>). The mound on it is the spiders' nest. The game moves the point where they climb out by the same distance (<code>nest_x</code>).</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -112,7 +118,7 @@ const DINO = (function () {
   'use strict';
   const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
   const RGB = PAL.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
-  const STAGES = [['the ledges', 0x33b2], ['a ladder in each storey', 0x3407], ['the power flower', 0x3426], ['the wood', 0x345d], ['the boulders', 0x348a], ['the nests', 0]];
+  const STAGES = [['the ledges', 0x33b2], ['a ladder in each floor', 0x3407], ['the power flower', 0x3426], ['the wood', 0x345d], ['the boulders', 0x348a], ['the nests', 0]];
   function make(ram, C64Cpu, seed) {
     const m = ram.slice(), colour = new Uint8Array(0x400), vic = new Uint8Array(0x40);
     let rnd = (seed | 0) || 1, cpu;
@@ -186,7 +192,7 @@ const DINO = (function () {
         if (!o.flower && m[0x8d] && !m[0x0f]) o.flower = 'under a boulder'; return o;
       },
       put(at, v) { m[at] = v; return g; },
-      // an empty map to stage a scene on: rows of ledge kinds, one string for each storey, '.' for a gap
+      // an empty map to stage a scene on: rows of ledge kinds, one string for each floor, '.' for a gap
       stage(rows) { m.fill(0, 0x500, 0x580); rows.forEach((s, r) => { for (let c = 0; c < 14; c++) m[0x510 + r * 32 + c] = s[c] === '.' ? 0 : 1 + (c * 7 + r * 3) % 3; }); for (let i = 0; i < 128; i++) m[0x580 + i] = 4; m[0x8d] = 0; m[0x27] = 9; m[0x20a] = m[0x20b] = m[0x20c] = 0x7f; m[0x204] = 0xf0; return g; },
       place(tile) { m[0x16] = tile; m[0x15] = m[0x7109 + (tile & 15)]; m[0x17] = m[0x1b] = [31, 71, 111, 151][tile >> 5]; return g; },
     };
@@ -242,8 +248,13 @@ const DUI = {
     sel.onchange = roll; $('dino-roll').onclick = roll; $('dino-stage').oninput = show;
     $('dino-prev').onclick = () => { sel.value = (+sel.value + 9) % 10; roll(); }; $('dino-next').onclick = () => { sel.value = (+sel.value + 1) % 10; roll(); };
     show();
-    const bar = (v, of) => '<span class="dino-meter" style="width:' + Math.round(v / of * 70) + 'px"></span>';
-    $('dino-diff').innerHTML = '<tr><th>Level</th><th>Spider chance</th><th>Crawler chance</th><th>Boulders</th><th>Nests</th><th>Wood</th><th>Dino Mom\'s first visit</th></tr>' + [...Array(10).keys()].map((i) => { const s = r[0x5670 + i], c = r[0x67ab + i], pc = (v) => Math.round(v / 2.56) + ' %';
+    { // the objects as the game draws them, each on a ledge of its own
+      const g = DINO.make(r, C64Cpu, 5).level(0).stage(['##############', '##############', '##############', '##############']), src = document.createElement('canvas'), T = [['wood', 0x21], ['nest with three eggs', 0x0d], ['boulder', 0x11], ['power flower', 0x81]];
+      T.forEach(([, v], i) => { g.m[0x532 + i * 3] = v; }); g.still().draw(src, { sprites: false });
+      T.forEach(([name], i) => { const f = document.createElement('figure'), c = document.createElement('canvas'), t = document.createElement('figcaption'); c.width = 48; c.height = 32; c.getContext('2d').drawImage(src, (2 + i * 3) * 24 - 12, 82, 48, 32, 0, 0, 48, 32); t.textContent = name; f.append(c, t); $('dino-key').append(f); });
+    }
+    const bar = (v, of) => '<span class="dino-meter" style="width:' + Math.round(v / of * 40) + 'px"></span>';
+    $('dino-diff').innerHTML = '<tr><th>Level</th><th>Spider chance</th><th>Crawler chance</th><th>Boulders</th><th>Nests</th><th>Wood</th><th>Dino Mom comes after</th></tr>' + [...Array(10).keys()].map((i) => { const s = r[0x5670 + i], c = r[0x67ab + i], pc = (v) => Math.round(v / 2.56) + ' %';
       return '<tr><td>' + i + '</td><td>' + bar(s, 256) + pc(s) + '</td><td>' + bar(c, 256) + pc(c) + '</td><td>' + r[0x365d + i] + '–' + (r[0x365d + i] + 3) + '</td><td>' + (r[0x3667 + i] + 1) + '–' + (r[0x3667 + i] + 2) + '</td><td>' + (i === 9 ? '5–6' : '3–4') + '</td><td>' + Math.round(r[0x368f + i] * 4 / 19.6) + ' s</td></tr>'; }).join('');
     const box = $('dino-skies');
     for (let i = 0; i < 10; i++) {

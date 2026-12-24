@@ -7,9 +7,9 @@ const assert = require('assert');
 const { start, watchErrors, pageClock } = require('../../../kit/scripts/play_browser.js');
 const PAGES = {
   'index.html': ['.dino-shots img'], 'controls.html': ['.dino-tab tr'],
-  'how-it-works.html': ['canvas#dino-mom', 'canvas#dino-clock', 'canvas#dino-cage', 'canvas#dino-follow', 'canvas#dino-rock', 'canvas#dino-spider'],
-  'discoveries.html': ['canvas#dino-leg', '#dino-src', 'canvas#dino-rocks', 'canvas#dino-ram'],
-  'levels.html': ['canvas#dino-map', '#dino-diff tr', '#dino-skies canvas'],
+  'how-it-works.html': ['canvas#dino-mom', 'canvas#dino-footcv', 'canvas#dino-clock', 'canvas#dino-cage', 'canvas#dino-follow', 'canvas#dino-rock', 'canvas#dino-spider'],
+  'discoveries.html': ['canvas#dino-leg', '#dino-src', 'canvas#dino-leave', 'canvas#dino-rocks', 'canvas#dino-ram'],
+  'levels.html': ['canvas#dino-map', '#dino-key canvas', '#dino-diff tr', '#dino-skies canvas'],
   'graphics.html': ['#dino-cast canvas', 'canvas#dino-flame', 'canvas#dino-slab', 'img.dino-cv'],
   'music.html': ['#dino-tunes button', '#dino-sfx button'],
 };
@@ -31,6 +31,7 @@ const PAGES = {
         assert.ok(await until('#dino-momsay', /1 fire burns\. Dino Mom's timer stands still/, 5000, '#dino-mom'), 'a fire does not stop the timer');
         await page.selectOption('#dino-mlev', '9'); await page.click('#dino-light');
         assert.ok(await until('#dino-momsay', /One fire does not stop her on level 9/, 5000, '#dino-mom'), 'level 9 is stopped by one fire');
+        await page.locator('#dino-footcv').scrollIntoViewIfNeeded(); await page.locator('#dino-footx').fill('0'); await page.click('#dino-stamp'); assert.ok(await until('#dino-footsay', /Missed\. None of the 29/, 9000, '#dino-footcv'), 'the foot misses at the edge');
         await page.locator('#dino-clock').scrollIntoViewIfNeeded(); await page.click('#dino-bite');
         assert.ok(await until('#dino-clocksay', /One bite\. The clock loses 1 % every 4 turns/, 5000, '#dino-clock'), 'the first bite');
         assert.ok(await clock.until(async () => { await page.click('#dino-bite'); return /every 2 turns/.test(await text('#dino-clocksay')); }, 9000, page.locator('#dino-clock')), 'the second bite');
@@ -46,7 +47,8 @@ const PAGES = {
       }
       if (file === 'discoveries.html') {
         const was = await text('#dino-legsay'); assert.match(was, /This is \$0[CDE]/); await page.locator('#dino-leg').focus(); for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp'); assert.notStrictEqual(await text('#dino-legsay'), was);
-        assert.match(await text('#dino-src'), /DROPPED LDA BABIX,X/); await page.locator('#dino-pts').fill('200'); assert.match(await text('#dino-ptsay'), /4TH LIFE/);
+        assert.match(await text('#dino-src'), /DROPPED LDA BABIX,X/); await page.click('#dino-pts-up'); await page.click('#dino-pts-dn'); await page.click('#dino-pts-dn'); await page.click('#dino-pts-end'); assert.match(await text('#dino-ptsay'), /192 points\. The game is over, although/); await page.click('#dino-pts-up'); await page.click('#dino-pts-end'); assert.match(await text('#dino-ptsay'), /4TH LIFE/);
+        await page.locator('#dino-leave').scrollIntoViewIfNeeded(); await page.locator('#dino-left').fill('0'); await page.click('#dino-go'); assert.ok(await until('#dino-leavesay', /10 points of bonus/, 9000, '#dino-leave'), 'the bonus for a bare cliff');
         const pic = () => page.locator('#dino-rocks').evaluate((c) => c.toDataURL()), p0 = await pic(); await page.locator('#dino-ptr').fill('3000'); assert.notStrictEqual(await pic(), p0);
       }
       if (file === 'levels.html') { const pic = () => page.locator('#dino-map').evaluate((c) => c.toDataURL()), p0 = await pic(); await page.click('#dino-roll'); assert.notStrictEqual(await pic(), p0); await page.click('#dino-next'); assert.match(await text('#dino-mapsay'), /^Level 1:/); await page.locator('#dino-stage').fill('0'); assert.match(await text('#dino-mapsay'), /0 boulders, 0 eggs/); }

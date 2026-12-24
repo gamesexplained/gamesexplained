@@ -23,6 +23,26 @@ const baby = (s, kind, x, tile) => { const m = s.m; m[0x54] = kind; m[0x48] = (x
   assert.strictEqual(!!s.m[0x71], d >= lo && d <= hi, `kind ${kind} from ${d} pixels`);
 } });
 
+// a jump from too far away: Tim lands on a four-legged hatchling, or falls short of it
+for (const d of [11, 16, 21, 22, 24]) { const s = scene(0, [FULL, FULL, FULL, FULL], 0x65); quiet(s.m); baby(s, 0, s.m[0x15] + d, 0x65); s.m[0x18] = 8; s.m[0x1a] = 0x7f; let at = 0;
+  for (let i = 1; i < 21; i++) { s.m[0x5b] = 60; s.m[0x20] = 1; s.m[0x204] = 255; s.m[0x91] = s.m[0x92] = s.m[0x93] = s.m[0x2e] = s.m[0x2f] = s.m[0x30] = 0; s.pass(); if (!at && s.m[0x2a]) at = i; }
+  assert.strictEqual(at > 9, d < 22, `landing from ${d}: ${at}`); }
+
+// Dino Mom's foot: the places that hit Tim, by the rule the page counts them with
+for (const x of [0, 1, 20, 80, 150, 156, 157, 159]) { let n = 0; for (let c = 0; c < 29; c++) {
+  const s = scene(0, [FULL, FULL, FULL, FULL], 0x65), m = s.m; m[9] = c; m[0x0c] = m[0x0d] = 1; m[0x0a] = 0; let hit = false;
+  for (let i = 0; i < 60 && m[0x0d] && !hit; i++) { quiet(m); m[0x15] = x; s.pass(); hit = !!m[0x13]; if (m[0x0c] > 127) break; }
+  assert.strictEqual(hit, Math.max(0, 4 * c - 3) < x && x <= 4 * c + 44, `foot ${c}, Tim ${x}`); n += hit; }
+  assert.strictEqual(n, { 0: 0, 1: 1, 20: 6, 80: 12, 150: 2, 156: 1, 157: 0, 159: 0 }[x], `foot places at ${x}`); }
+
+// leaving: the boulders fall, each egg they hid costs a point, and only a bare cliff earns the bonus
+for (let i = 0; i < 40; i++) for (const n of [0, 3]) { const s = scene(0, [FULL, FULL, FULL, FULL], 0x65, 60 + i), m = s.m; m[0x27] = 4; for (let k = 0; k < n; k++) m[0x512 + k * 3] = 0x11; m.fill(0, 0xd0, 0xd4); m[0x12] = 0x4c; m[0xb0] = 0;
+  for (let t = 0; t < 90 && !s.over; t++) { quiet(m); s.pass(); } let eggs = 0; for (let k = 16; k < 128; k++) if (k & 16 && !(m[0x500 + k] & 0xf0)) eggs += m[0x500 + k] >> 2 & 3;
+  assert.ok(s.over); assert.strictEqual(((m[0xd2] >> 4) * 10 + (m[0xd2] & 15)) * (m[0xd1] ? -1 : 1), eggs ? -eggs : 10, 'leaving'); }
+
+// wood carried into the warp is lost
+{ const s = scene(0, [FULL, FULL, FULL, FULL], 0x65), m = s.m; m[0x1d] = 0x80; m[0x27] = 3; m[0x28] = 0x65; s.cpu.sp = 0xf0; s.cpu.call(0x7000, { x: 0x65 }); assert.strictEqual(m[0x27], 2); }
+
 // the health clock: turns from the bites to zero
 for (const [lev, want] of [[0, [393, 197, 99]], [5, [393, 197, 99]], [6, [197, 99, 99]], [9, [197, 99, 99]]]) want.forEach((turns, b) => {
   const s = scene(lev, [FULL, FULL, FULL, FULL], 0x65); quiet(s.m); s.pass(); s.cpu.sp = 0xf0; let t = 0;

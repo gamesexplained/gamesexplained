@@ -102,7 +102,14 @@ drops off it. Fire with down does what the tile offers (`tile_action`).
   for the power flower. Wood comes only when fewer than two pieces are
   left and one of the three fire slots is free.
 - Leaving: at `leave_timer` `$38` all boulders drop, at `$31` loose hatchlings
-  die, at `$20` each egg left costs a point. Nothing left earns the bonus.
+  die, at `$20` each egg left costs a point, those the boulders hid included.
+  Nothing left earns the bonus.
+- The foot's column is drawn from 29 without regard to Tim. It hits him when
+  4c - 3 < x <= 4c + 44 for column c, so 12 columns reach him in mid-screen
+  and none at x = 0 or 157 to 159 (`move_foot`; the game's code run on every
+  column).
+- Pressing down and fire in the warp with wood in hand destroys the wood
+  (`press_at_warp`; the game's code run).
 
 ## Scoring
 
@@ -155,7 +162,10 @@ which levels a flower table's bytes belong to, what the tunnel's size counts,
 where Tim's height is measured, which messages overlap, a sound's waveform and
 length, a label (`flip_voice_1`), and conditions left out of `choose_warp`,
 `boulder_lands`, `start_flash`, `copy_tim` and `scenery_level_9`. The order of two
-tunes in `tune_notes` was corrected at the same time.
+tunes in `tune_notes` was corrected at the same time. A second reading of the
+level builder and the crawlers' drawing by the author of the comments
+corrected 13 more, among them what `lay_upper_row`, `complete_row_ends` and
+`draw_crawler` do.
 
 ## Live tests
 

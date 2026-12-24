@@ -55,8 +55,13 @@ code{font-family:var(--fm);font-size:.82em;background:var(--chip);color:var(--ch
 .dino-cast figure{margin:0;background:#000;border-radius:6px;padding:12px 8px 8px;text-align:center}
 .dino-cast canvas{image-rendering:pixelated;height:72px;max-width:100%;object-fit:contain}
 .dino-cast figcaption{color:#c9c9c9;font-size:13px;line-height:1.35;margin-top:8px}
-section .plate+p{margin-top:22px}
-@media(max-width:640px){.dino-tab{font-size:14px}.dino-tab th,.dino-tab td{padding:5px 4px}}
+section .plate+p,section .dino-scroll+p{margin-top:22px}
+.dino-key{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 0}
+.dino-key figure{margin:0;text-align:center}
+.dino-key canvas{image-rendering:pixelated;width:96px;height:64px;background:#000;border-radius:4px;display:block}
+.dino-key figcaption{font-size:13px;color:var(--ink-mute);margin-top:6px}
+#dino-diff td{white-space:nowrap}
+@media(max-width:640px){.dino-tab{font-size:14px}.dino-tab th,.dino-tab td{padding:5px 4px}#dino-diff .dino-meter{display:none}#dino-diff th{font-size:11px}}
 </style>
 <!-- tabs -->
 <header class="hero">
@@ -74,7 +79,7 @@ section .plate+p{margin-top:22px}
     <p class="dino-out" id="dino-legsay" aria-live="polite"></p>
     <p class="cap">Point at the leg to see which instruction makes that part of the skin. The toes and the ankle are real drawings.</p>
   </div>
-  <p>The leg is twelve characters wide, and each row of it takes 96 bytes. For the rows above the ankle, <code>draw_foot</code> takes them from the pages of memory at <code data-address>$0C00</code>, <code data-address>$0D00</code>, and <code data-address>$0E00</code> in turn. That is the part of the program that moves and draws the hatchlings. Three rows of skin that repeat look like noise on the screen, and they cost no memory at all.</p>
+  <p>The leg is twelve characters wide, and each row of it takes 96 bytes. For the rows above the ankle, <code>draw_foot</code> takes them from the pages of memory at <code data-address>$0C00</code>, <code data-address>$0D00</code>, and <code data-address>$0E00</code> in turn. That is the part of the program that moves and draws the hatchlings. The same three rows repeat all the way up. They look like noise, and they take no extra memory.</p>
   <p>Only the outline is added. The game sets the outermost pixels on each side to white, which gives the leg its edges. Her color is drawn at random for each attack.</p>
 </section>
 
@@ -92,15 +97,29 @@ section .plate+p{margin-top:22px}
   <h2 class="t">Secret: a fourth life depends on having 200 points at the moment you lose the third</h2>
   <p class="lede">Most games give an extra life when the score passes a mark. This one never looks at the score until the third life is over.</p>
   <div class="plate">
-    <div class="dino-bar"><label>Score as the third life ends <input type="range" id="dino-pts" min="150" max="250" value="199"></label></div>
+    <div class="dino-bar"><button type="button" id="dino-pts-up">Take three hatchlings to the warp, +26</button><button type="button" id="dino-pts-dn">Lose a hatchling, −10</button><button type="button" id="dino-pts-end">Tim dies</button></div>
     <p class="dino-out" id="dino-ptsay" aria-live="polite"></p>
+    <p class="cap">The last life, with 186 points to begin with. Pass 200, fall back below it, and see what the end brings.</p>
   </div>
   <p>When a life ends, <code>end_life</code> adds one to the number of lives used. If the number is now three, it reads the hundreds of the score. With 200 points or more the game goes on, and a sign announces the 4TH life. With 199 it is over. A score that passed 200 and then fell below it again, through poisoned eggs or lost hatchlings, is too low.</p>
   <p>The points can therefore be earned very late. A player on the last life with 180 points does best to finish one trip of three hatchlings, worth 26, before anything else.</p>
 </section>
 
+<section id="leaving">
+  <p class="fig">04 · Leaving a level</p>
+  <h2 class="t">Secret: every boulder falls as Tim leaves, and the eggs it hid are counted against him</h2>
+  <p class="lede">A cliff with no egg in sight can still cost points. The game pushes the remaining boulders itself before it looks for eggs left behind.</p>
+  <div class="plate">
+    <div class="dino-bar"><label>Boulders left on the cliff <input type="range" id="dino-left" min="0" max="8" value="6"></label><button type="button" id="dino-go">Leave the cliff</button></div>
+    <canvas id="dino-leave" class="dino-cv dino-full" width="320" height="184"></canvas>
+    <p class="dino-out" id="dino-leavesay" aria-live="polite"></p>
+  </div>
+  <p>Tim's departure runs on a countdown, <code>leave_timer</code>. A second after he has stepped into the warp the boulders fall, and each may uncover up to three eggs, as it would have if he had pushed it. A second later the game takes a point for each egg on the ledges. The bonus of 10 points, or 50 on level 9, comes only if nothing was found.</p>
+  <p>On average a boulder hides one and a half eggs, so leaving six of them costs about nine points and almost always the bonus. A clean level needs every boulder pushed first.</p>
+</section>
+
 <section id="colours">
-  <p class="fig">04 · Boulders</p>
+  <p class="fig">05 · Boulders</p>
   <h2 class="t">Secret: the boulders take their colors from a random place in the program</h2>
   <p class="lede">Each level seems to have its own set of boulder colors. The game does not store any such sets.</p>
   <div class="plate">
@@ -112,7 +131,7 @@ section .plate+p{margin-top:22px}
 </section>
 
 <section id="memory">
-  <p class="fig">05 · The author's memory</p>
+  <p class="fig">06 · The author's memory</p>
   <h2 class="t">Secret: the game contains leftover memory from the computer it was saved on</h2>
   <p class="lede">One byte in eleven of the file is left over from the machine on which the game was put together.</p>
   <div class="plate"><canvas id="dino-ram" class="dino-cv dino-full" width="1024" height="224"></canvas><p class="cap">The 1,756 bytes of <code>author_memory_3</code>, one dot for each bit, 256 bytes to a row of blocks. Each block is one byte wide and shows its eight bits from top to bottom.</p></div>
@@ -120,10 +139,16 @@ section .plate+p{margin-top:22px}
 </section>
 
 <section id="keys">
-  <p class="fig">06 · Two keys</p>
+  <p class="fig">07 · Two keys</p>
   <h2 class="t">Secret: the game reads F5 and F7 every turn and never uses them</h2>
   <p>The keyboard routine, <code>read_keyboard</code>, looks at eight keys. Six of them do something: four directions, fire, and the pause. F5 and F7 are read into <code>input_bits</code> with the rest, and the program never tests their two bits. What they were for is unknown.</p>
   <p>A key that players are unlikely to try does work. <a href="controls.html">RESTORE</a> starts a new game at any moment, without asking.</p>
+</section>
+<section id="disk">
+  <p class="fig">08 · The disk</p>
+  <h2 class="t">Secret: the game starts only if one part of its disk cannot be read</h2>
+  <p>The first thing the program does is ask the disk drive for sector 18 of track 18 (<code>start_program</code>). On the original disk that sector was written with a wrong checksum, the sum by which a drive tells whether it has read correctly. The drive answers with error 23, and that error is what the game wants to see. Any other answer restarts the computer.</p>
+  <p>It is a test for copies. A copying program that writes the sector afresh gives it a checksum that is right, and the game takes a disk without the fault for a copy.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -140,7 +165,7 @@ const DINO = (function () {
   'use strict';
   const PAL = ['#000000', '#ffffff', '#813338', '#75cec8', '#8e3c97', '#56ac4d', '#2e2c9b', '#edf171', '#8e5029', '#553800', '#c46c71', '#4a4a4a', '#7b7b7b', '#a9ff9f', '#706deb', '#b2b2b2'];
   const RGB = PAL.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
-  const STAGES = [['the ledges', 0x33b2], ['a ladder in each storey', 0x3407], ['the power flower', 0x3426], ['the wood', 0x345d], ['the boulders', 0x348a], ['the nests', 0]];
+  const STAGES = [['the ledges', 0x33b2], ['a ladder in each floor', 0x3407], ['the power flower', 0x3426], ['the wood', 0x345d], ['the boulders', 0x348a], ['the nests', 0]];
   function make(ram, C64Cpu, seed) {
     const m = ram.slice(), colour = new Uint8Array(0x400), vic = new Uint8Array(0x40);
     let rnd = (seed | 0) || 1, cpu;
@@ -214,7 +239,7 @@ const DINO = (function () {
         if (!o.flower && m[0x8d] && !m[0x0f]) o.flower = 'under a boulder'; return o;
       },
       put(at, v) { m[at] = v; return g; },
-      // an empty map to stage a scene on: rows of ledge kinds, one string for each storey, '.' for a gap
+      // an empty map to stage a scene on: rows of ledge kinds, one string for each floor, '.' for a gap
       stage(rows) { m.fill(0, 0x500, 0x580); rows.forEach((s, r) => { for (let c = 0; c < 14; c++) m[0x510 + r * 32 + c] = s[c] === '.' ? 0 : 1 + (c * 7 + r * 3) % 3; }); for (let i = 0; i < 128; i++) m[0x580 + i] = 4; m[0x8d] = 0; m[0x27] = 9; m[0x20a] = m[0x20b] = m[0x20c] = 0x7f; m[0x204] = 0xf0; return g; },
       place(tile) { m[0x16] = tile; m[0x15] = m[0x7109 + (tile & 15)]; m[0x17] = m[0x1b] = [31, 71, 111, 151][tile >> 5]; return g; },
     };
@@ -293,11 +318,29 @@ const DUI = {
       const show = () => { const p = +$('dino-ptr').value; g.m[0x46] = p & 255; g.m[0x47] = p >> 8; g.still(); g.draw(cv, { sprites: false });
         const t = [...Array(128).keys()].find((i) => i & 16 && g.m[0x500 + i] & 0x10 && !(g.m[0x500 + i] & 0x60)) - 16, a = p + t + 16; $('dino-ptrsay').textContent = 'The colors are read from $' + p.toString(16).toUpperCase().padStart(4, '0') + ' on. The first boulder from the top left takes its color from the byte at $' + a.toString(16).toUpperCase().padStart(4, '0') + ', which is $' + g.m[a].toString(16).toUpperCase().padStart(2, '0') + '.'; };
       $('dino-ptr').oninput = show; $('dino-ptr-roll').onclick = () => { $('dino-ptr').value = 0x800 + (Math.random() * 2048 | 0); show(); }; show(); }
+    // leaving the cliff: the game's own countdown, over boulders on bare ledges
+    { const F = '##############', PLACES = [0x12, 0x18, 0x32, 0x35, 0x38, 0x54, 0x58, 0x15]; let g, on = false;
+      const score = () => { const v = g.m[0xd3], w = g.m[0xd2]; return ((v >> 4) * 1000 + (v & 15) * 100 + (w >> 4) * 10 + (w & 15)) * (g.m[0xd1] ? -1 : 1); };
+      const eggs = () => { let n = 0; for (let i = 16; i < 128; i++) if (i & 16 && !(g.m[0x500 + i] & 0xf0)) n += g.m[0x500 + i] >> 2 & 3; return n; };
+      const start = () => { const n = +$('dino-left').value; g = DINO.make(L.ram, C64Cpu, (Math.random() * 1e9 | 0) + 1).level(0).stage([F, F, F, F]).place(0x65); g.pass(2); g.m[0x27] = 4; for (let i = 0; i < n; i++) g.m[0x500 + PLACES[i]] = 0x11; g.m.fill(0, 0xd0, 0xd4); on = false; $('dino-leavesay').textContent = 'There is no egg in sight, and ' + (n === 1 ? 'one boulder hangs' : n ? n + ' boulders hang' : 'no boulder hangs') + ' on the cliff.'; };
+      $('dino-left').oninput = start; $('dino-go').onclick = () => { start(); g.m[0x12] = 0x4c; g.m[0xb0] = 0; on = true; };
+      start();
+      DUI.loop($('dino-leave'), () => {
+        const m = g.m; if (g.over) return; m[0x204] = 255; m[0x4e] = m[0x50] = m[0x52] = m[0x2e] = m[0x2f] = m[0x30] = m[0x91] = m[0x92] = m[0x93] = 0; g.pass(); if (!g.over) g.draw($('dino-leave')); if (!on) return;
+        const t = m[0x12], n = eggs(); $('dino-leavesay').textContent = t > 0x38 ? 'Tim leaves.' : t >= 0x20 && !g.over ? 'The boulders fall. ' + (n ? n + (n === 1 ? ' egg has' : ' eggs have') + ' come to light.' : 'No egg has come to light.') : g.over && !n ? 'Nothing was left: ' + score() + ' points of bonus.' : n ? n + (n === 1 ? ' egg' : ' eggs') + ' left behind: ' + String(score()).replace('-', '−') + ' points, and no bonus.' : 'The game finds nothing left.';
+      });
+    }
     // the memory pattern
     { const cv = $('dino-ram'), c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 224); c.fillStyle = '#7dff8a';
       for (let a = 0x4921; a < 0x4ffd; a++) { const o = a - 0x4900, r = o >> 8, x = o & 255; for (let i = 0; i < 8; i++) if (L.ram[a] >> (7 - i) & 1) c.fillRect(x * 4, r * 32 + i * 4, 3, 3); } }
   });
-  const pts = () => { const v = +$('dino-pts').value; $('dino-ptsay').textContent = v + ' points: ' + (v >= 200 ? 'the sign says 4TH LIFE, and the game goes on.' : 'the game is over, ' + (200 - v) + (200 - v === 1 ? ' point' : ' points') + ' short of a fourth life.'); };
-  $('dino-pts').oninput = pts; pts();
+  let score = 186, best = 186, dead = false;
+  const pts = (d) => {
+    if (dead) { score = best = 186; dead = false; } score += d; best = Math.max(best, score);
+    $('dino-ptsay').textContent = score + ' points. ' + (score >= 200 ? 'This is enough for a fourth life, if Tim dies now.' : best >= 200 ? 'The score has been over 200, and the game took no notice.' : 'This is too few for a fourth life.');
+  };
+  $('dino-pts-up').onclick = () => pts(26); $('dino-pts-dn').onclick = () => pts(-10);
+  $('dino-pts-end').onclick = () => { if (dead) pts(0); dead = true; $('dino-ptsay').textContent = 'Tim dies with ' + score + ' points. ' + (score >= 200 ? 'The sign says 4TH LIFE, and the game goes on.' : 'The game is over' + (best >= 200 ? ', although the score had reached ' + best + '.' : '.')); };
+  pts(0);
 })();
 </script>
