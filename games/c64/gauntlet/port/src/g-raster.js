@@ -10,7 +10,7 @@ P.IRQS = { 0x8268: 'irq_entry' };
 P.irq_entry = () => {
   P.inIrq = true;
   try {
-    P.tick(28);
+    P.tick(35);
     if ((IO.vicRead(0x19) & 0x81) === 0x81) P[M[0x0315] === 0x86 ? 'raster_masks' : 'raster_frame']();
     P.tick(18);
   } finally { P.inIrq = false; }
@@ -19,12 +19,12 @@ P.irq_entry = () => {
 P.raster_masks = () => {
   if ((IO.vicRead(0x19) & 0x81) !== 0x81) return;
   let x = M[N.mask_band];
-  P.tick(24);
+  P.tick(28);
   IO.vicWrite(0x12, M[N.mask_lines + x]);
   P.tick(12);
   IO.vicWrite(0x01, M[N.mask_y + x]);
   IO.vicWrite(0x03, M[N.mask_y + x]);
-  P.tick(20);
+  P.tick(27);
   M[N.mask_band] = ++x;
   if (x === 4) { M[N.mask_band] = 0; M[0x0314] = 0x79; M[0x0315] = 0x85; }
   IO.vicWrite(0x19, 0x81);
@@ -67,6 +67,7 @@ P.raster_frame = () => {
   P.players_screen_pos();
   P.players_sprites();
   P.sprites_place();
+  P.tick(130);
   IO.vicWrite(0x23, 1);
   IO.vicWrite(0x21, 0);
   if (M[N.tune_wanted]) P.tune_tick();

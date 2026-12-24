@@ -36,7 +36,10 @@ function frontMemory() {
   const file = (a, n) => ram.slice(a, a + n), b64 = s => Uint8Array.from(Buffer.from(s, 'base64'));
   const files = [b64(F[0]), b64(F[1]), b64(F[2]), b64(F[3]), file(0x1000, 0x1FC), null, new Uint8Array(0), file(0x7000, 0x1000)];
   ram.fill(0, 0, 0x2000); ram.fill(0, 0x3B00, 0x10000);
-  return { ram, files };
+  // the video chip as the loader leaves it, read in VICE at $2800: the display off
+  const regs = new Uint8Array(0x40);
+  for (const [r, v] of [[0x11, 0x0B], [0x12, 0x37], [0x16, 0x08], [0x18, 0x14]]) regs[r] = v;
+  return { ram, files, vic: { regs, irq: 0 } };
 }
 
 // The KERNAL's routines the game calls for its disk, as hooks: SETLFS, SETNAM, CLOSE and PLOT do
@@ -75,6 +78,19 @@ function boot(o = {}) {
   if (!o.bare) Object.assign(m.hooks, HOOKS);
   return m;
 }
+// The game started on the machine as the title program left it (front.js's, stopped at its jump to
+// $8000): its chips and its heroes, with the game's memory as the disk's loading leaves it
+function after(front, o = {}) {
+  const s = front.save();
+  s.ram = Buffer.from(memory([front.ram[N.selected_heroes], front.ram[N.selected_heroes + 1]])).toString('base64');
+  const m = Machine.restore(s, { passAt: PASS });
+  m.cpu.pc = START; m.passAt = PASS; m.passes = 0;
+  m.random = o.random || 0; m.drawn = 0;
+  m.joy = m.joy1 = 0x1F; m.keys.clear();
+  for (const a of Object.keys(m.hooks)) delete m.hooks[a];
+  Object.assign(m.hooks, HOOKS);
+  return m;
+}
 function rng(seed) {
   let s = (seed >>> 0) || 1;
   return n => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return Math.floor(s / 4294967296 * n); };
@@ -105,4 +121,4 @@ function player(kind, seed) {
   };
 }
 const view = m => ({ M: m.ram, keys: m.keys, get joy() { return m.joy; }, set joy(x) { m.joy = x; }, get joy1() { return m.joy1; }, set joy1(x) { m.joy1 = x; } });
-module.exports = { player, view, GAME, REPO, START, PASS, KEY, FRAME, LINE, LINES, Machine, N, LEVELS, HEROES, HOOKS, memory, frontMemory, boot, rng, series };
+module.exports = { player, view, GAME, REPO, START, PASS, KEY, FRAME, LINE, LINES, Machine, N, LEVELS, HEROES, HOOKS, memory, frontMemory, boot, after, rng, series };

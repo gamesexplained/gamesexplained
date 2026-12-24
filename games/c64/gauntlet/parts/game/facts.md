@@ -223,8 +223,8 @@ player two at every stage after a blow.
   player for armour (damage_taken), copied from the hero's table at the
   start and from a lower table by the armour potion (power_apply), but
   nothing reads them: monster blows take 5, 8 or 10 health by the
-  monster's level (monster_damage), ghosts 10, 20 or 30 (ghost_damage),
-  fireballs 10, rocks 3, Death 4 a touch (monster_attack), for every
+  monster's level (monster_damage), a ghost's touch an amount that goes by
+  the way it comes (below), fireballs 10, rocks 3, Death 4 a touch (monster_attack), for every
   hero alike. *Live*: a level-three grunt attacked a standing player 187
   times, monster_damage was read 93 times (on alternate attacks, as
   monster_hits does) and damage_taken not once; health fell by 961, 93
@@ -234,6 +234,17 @@ player two at every stage after a blow.
   reads. *Live*: stopped at the blow (`$C541`), X was 0, player one, so
   the read is `$ACCA`. The potion's other half, power against generators
   (fight_power), does work.
+- A ghost's touch ignores its level. ghost_touch (`$C584`) works the level
+  out into scratch_2 (`$825C`), then reads ghost_damage (`$C3FB`, six bytes)
+  at player OR scratch (`$825B`), where monster_aim left the way to the
+  player as stick bits. By the way the ghost goes, player one and two lose:
+  up 5 and 0, down 4 and 4, left 2 and 2, right 1 and 1, up and left 10 and
+  2, up and right 0 and 1, down and left 8 and 8, down and right 30 and 30
+  (`test_slips.js`, on the game's code; seen so in five games on the kit's
+  C64, some 115 touches by ghosts of every level).
+- Poison is always taken by player one: poison_eaten prints its message
+  with print_centred before it calls poison, and the printing leaves X, the
+  player, at 0 (`test_slips.js`: player two eats it, player one pays).
 - Poison (`$31`, poison_eaten) takes one special power at random from a
   player who has any, and nothing else. A player with none loses a potion
   if it carries one (potion_drop) and 100 health, but poison_health
@@ -274,6 +285,10 @@ player two at every stage after a blow.
   every monster on screen by the player's magic (blast_monster), kills
   Death outright, and hits every generator on screen (magic_generator); a
   shot potion sets off a weaker blast (potion_shot, blast_owner 1).
+- Destroying a generator can set off that blast too: score_generator, called
+  first, leaves a score byte in A, and potion_shot takes it for the tile.
+  `$16`, `$18` and `$19` read as potions, which is the score passing 1,600,
+  1,800 or 1,900, and the same 10,000 on (`test_slips.js`).
 
 ### Monsters
 
@@ -284,7 +299,9 @@ player two at every stage after a blow.
   hit and a level-three in three. *Live*: a level-one grunt died from one
   blow.
 - Generators release monsters every eighth pass, up to 192 in the table
-  (generators_run, monster_spawn).
+  (generators_run, monster_spawn). One released just after a shot at a
+  generator is drawn with the wrong characters until it moves
+  (monster_tile_ptr sets only the low bytes of the graphics' addresses).
 - Monsters go for the nearer player (monster_target), by the distance
   on each axis taken the short way round the 128-unit map (wrap_delta)
   and added; a lobber nearer than `$18` (12 cells) turns away
@@ -295,7 +312,7 @@ player two at every stage after a blow.
   player, each with a stored distance (`$BF87`/`$BF88`) that subtracts
   the folded axis (a monster at (32, 4): 0 and 4 where 40 and 36 were
   meant). Ghosts hit once and vanish, and do
-  not attack from a diagonal (monster_attack). Demons fire on a straight
+  not attack from exactly four cells off on both axes (ghost_diagonal). Demons fire on a straight
   line or a diagonal once in four moves; lobbers throw a rock on an arc
   (rock_path, rock_fly). Sorcerers turn invisible and cannot be shot then
   (bit 3 of `$0640`, shot_hits_monster). Death drains 4 health a touch for
@@ -456,6 +473,14 @@ at `$99AC`.
 
 Never written: `$D01B` (sprite priority), `$D017`'s other bits, `$D024`.
 
+## At the maze's seams
+
+monster_colour and monster_colour_wrapped compare cell_pos_x twice and never
+cell_pos_y, and make the second row's address with the character map's high
+byte (`$30`). Where a monster stands across the right edge and that row begins
+a new page, two colour bytes go into the character map (seen in the lockstep of
+the port, `port/test/lockstep.js wraps`).
+
 ## Questions still open
 
 - Whether a Death ever inherits a drain count of 0: monster_remove and
@@ -464,10 +489,6 @@ Never written: `$D01B` (sprite priority), `$D017`'s other bits, `$D024`.
   next touch (death_drain, `$BC91`-`$BC9A`). Deaths sit at the front of
   the table, so the last monster is a Death only when no other kind is
   left; traced, not seen live.
-- Whether the monster colour routines' missing bottom-edge test
-  (monster_colour, monster_colour_wrapped compare cell_pos_x twice) shows
-  as a wrong colour at a vertically wrapping maze's bottom edge: not
-  tried.
 - What the clouds `$B0`-`$B5` and the bars `$B6`-`$B7` are for: no traced
   code names those shapes.
 - How the Wizard's and Elf's shots look, and whether the heroes differ in

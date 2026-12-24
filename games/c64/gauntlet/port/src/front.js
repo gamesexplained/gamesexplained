@@ -40,17 +40,28 @@ P.title_irq = () => {
   try {
     if ((IO.vicRead(0x19) & 0x81) !== 0x81) return;
     IO.vicWrite(0x19, 0x81);
+    P.tick(92);
     P.music_play();
     IO.vicWrite(0x12, 2);
     M[N.irq_line] = 2;
   } finally { P.inIrq = false; }
 };
 
-P.main = function* () {
-  yield* P.title_start();
-  yield* P.title_bars();
-  yield* P.title_done();
-  yield* P.credits_wait();
+// again: straight to the hero selection, which the disk never goes back to, for the page's button
+P.main = function* (again = false) {
+  if (again) {                                     // the screen and the font as the pages leave them
+    IO.vicWrite(0x15, 0); IO.vicWrite(0x10, 0);
+    IO.vicWrite(0x11, 0x0B); IO.vicWrite(0x16, 0x08);
+    IO.vicWrite(0x20, 0); IO.vicWrite(0x21, 0);
+    M[1] = 0x36;
+    P.disk_load(7);
+    gloveHome();
+  } else {
+    yield* P.title_start();
+    yield* P.title_bars();
+    yield* P.title_done();
+    yield* P.credits_wait();
+  }
   yield* P.select_start();
   yield* P.players_loop();
   yield* P.choose_one();
@@ -79,11 +90,11 @@ const placePicture = () => {
   P.copy_down(0x6327, 0x63E7, 1000);
 };
 P.copy_up = (from, to, n) => {
-  P.tick(41 * n);
+  P.tick(40.2 * n | 0);
   for (let i = 0; i < n; i++) if (to + i >= 0xD800) IO.colourWrite(to + i - 0xD800, M[from + i]); else M[to + i] = M[from + i];
 };
 P.copy_down = (from, to, n) => {
-  P.tick(41 * n);
+  P.tick(42.2 * n | 0);
   for (let i = 0; i < n; i++) M[to - i] = M[from - i];
 };
 P.title_start = function* () {
@@ -119,7 +130,7 @@ P.title_bars = function* () {
     for (let i = 0; i < 15; i++) {
       yield cp(0x315A);
       while (IO.vicRead(0x12) < M[N.bars_next]) yield;
-      P.tick(6);
+      P.tick(16);
       for (const r of BAR_SPRITES) { IO.vicWrite(r, M[C + i]); P.tick(4); }
       M[N.bars_next] += 3;
     }
@@ -135,13 +146,16 @@ P.title_bars = function* () {
     if (fire1() || !P.R(N.music_on)) return;       // the button, looked at every third frame, or the tune's end
   }
 };
+const gloveHome = () => {
+  M[N.players_pointed] = 0xFF;
+  M[N.glove_x] = M[N.glove_sprites] >> 1;
+  M[N.glove_y] = M[N.glove_sprites + 1];
+};
 P.title_done = function* () {
   while (fire1()) yield;
   yield cp(0x31CB);
   P.display_off();
-  M[N.players_pointed] = 0xFF;
-  M[N.glove_x] = M[N.glove_sprites] >> 1;
-  M[N.glove_y] = M[N.glove_sprites + 1];
+  gloveHome();
   IO.vicWrite(0x15, 0); IO.vicWrite(0x10, 0);
   IO.vicWrite(0x11, IO.vicRead(0x11) & 0x1F);
   IO.vicWrite(0x16, IO.vicRead(0x16) & 0xEF);
@@ -152,11 +166,11 @@ P.title_done = function* () {
 };
 P.text_page = page => {
   for (let i = 0; i < 0x400; i++) IO.colourWrite(i, 0);
-  P.tick(5000);
+  P.tick(8200);
   for (let row = 0; row < 25; row++) {
     const from = page + 41 * row;
     for (let i = 39; i >= 0; i--) { IO.colourWrite(40 * row + i, M[from + 40]); M[N.text_screen + 40 * row + i] = M[from + i] - 0x20; }
-    P.tick(1230);
+    P.tick(1240);
   }
 };
 P.credits_wait = function* () {

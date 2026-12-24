@@ -52,19 +52,19 @@ function player(want, seed) {
 
 function run(o) {
   loadPort();
-  const F = o.port || globalThis.GauntletFront, { ram, files } = lib.frontMemory();
-  const m = new lib.Machine({ ram, pc: F.START, passAt: 0x3837, dma: true, cia: true, random: 1 + o.seed * 91 });
+  const F = o.port || globalThis.GauntletFront, { ram, files, vic } = lib.frontMemory();
+  const m = new lib.Machine({ ram, vic, pc: F.START, passAt: 0x3837, dma: true, cia: true, random: 1 + o.seed * 91 });
   m.cpu.pdata = 0x36;
   Object.assign(m.hooks, hooks(files));
   let drawn = 0;
   const P = F.makePort(new Uint8Array(65536), { timer: () => lib.series(m.random, drawn++) });
   P.disk = files;
   const v = lib.view(m), play = player(o.want, o.seed);
-  if (o.seen) {
-    const go = m.cpu.run;
+  if (o.seen || o.watch) {
+    const go = m.cpu.run, on = o.watch ? o.watch(m) : a => { o.seen[a] = 1; };
     m.cpu.run = function (q) {
       const other = q && q.executed;
-      return go.call(this, Object.assign({}, q, { executed: new Proxy({}, { set(t, k, x) { o.seen[+k] = 1; if (other) other[k] = x; return true; } }) }));
+      return go.call(this, Object.assign({}, q, { executed: new Proxy({}, { set(t, k, x) { on(+k); if (other) other[k] = x; return true; } }) }));
     };
   }
   const used = new Set(), at = new Map(require('../../parts/front/listing.json').index.map(i => [i.n, i.a]));
@@ -94,6 +94,16 @@ function run(o) {
   if (off) res.ok = false;
   return { res, off, m, P, used, checked, at };
 }
+// What player() is told of the screen: whether the glove shows, and which question it answers, from
+// the message window's last text ($387C on would say no more than the texts' order does)
+function look(v, m) {
+  const M = m.M || m.ram;
+  v.glove = (m.vic[0x15] & 0x0F) === 0x0F && m.vic[0x1C] === 0x0F && (m.vic[0x11] & 0x20) !== 0;
+  // the buffer's upper line holds the question: ONE OR TWO, PLAYER ONE or PLAYER TWO
+  const upper = [...M.subarray(0x84D0, 0x84D0 + 160)].join(), key = v.asks = v.asks || [];
+  if (v.glove && !key.includes(upper)) { if (key.length === 3) key.length = 0; key.push(upper); }
+  v.step = Math.max(0, key.indexOf(upper));
+}
 const wants = seed => ({ wait: [2, 40, 150][seed % 3], key: seed % 2, players: 1 + (seed >> 1 & 1), one: seed & 3, two: ((seed & 3) + 1 + (seed >> 2) % 3) & 3, roam: seed % 4 === 3 ? 500 : 0 });
 
 if (require.main === module) {
@@ -115,4 +125,4 @@ if (require.main === module) {
   console.log(ok + '/' + seeds + ' sessions in step');
   process.exitCode = ok === seeds ? 0 : 1;
 }
-module.exports = { run, wants, player, IGNORE };
+module.exports = { run, wants, player, look, hooks, IGNORE };

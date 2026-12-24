@@ -16486,7 +16486,7 @@
   {
    "address": 44055,
    "type": "line",
-   "text": "Adds 10 (decimal) to the score of the player whose shot or blow slot X is (2 or 3; nothing for X below 2), carrying through the score bytes, and raises $B65F to redraw the panel."
+   "text": "Adds 10 (decimal) to the score of the player whose shot or blow slot X is (2 or 3; nothing for X below 2), carrying through the score bytes, and raises $B65F to redraw the panel. A comes back as the last score byte written, and the shot at a generator goes on to potion_shot with it."
   },
   {
    "address": 44094,
@@ -16581,7 +16581,7 @@
   {
    "address": 44336,
    "type": "line",
-   "text": "A shot destroyed tile A: for tile $16 or $18-$1E it sets $BACD, which sets off a potion's effect ($BACE), and plays sound 5."
+   "text": "A shot destroyed tile A: for tile $16 or $18-$1E it sets $BACD, which sets off a potion's effect ($BACE), and plays sound 5. After a generator A is a score byte instead (score_generator): $16, $18 or $19, as the score passes 1,600, 1,800 or 1,900, sets off a potion's blast."
   },
   {
    "address": 44367,
@@ -16961,7 +16961,7 @@
   {
    "address": 45616,
    "type": "line",
-   "text": "Adds a monster to the table (unless it holds 192): its position from the generator's tile and the direction, its kind byte (monster_kinds for the generator's tile, ORed with the direction as its facing) in $0580, its flags cleared; then marks it in the maps ($BDDE) and draws it ($CAD3, $CB42)."
+   "text": "Adds a monster to the table (unless it holds 192): its position from the generator's tile and the direction, its kind byte (monster_kinds for the generator's tile, ORed with the direction as its facing) in $0580, its flags cleared; then marks it in the maps ($BDDE) and draws it ($CAD3, $CB42). monster_tile_ptr sets only the low bytes of the graphics' addresses, and the high ones stay as the last drawing left them: after a shot at a generator (tile_draw) that is another page, and the monster shows wrong characters until it moves."
   },
   {
    "address": 45690,
@@ -17031,7 +17031,7 @@
   {
    "address": 45935,
    "type": "line",
-   "text": "Runs the two door-opening processes (door_state $B4E7 and $B4E9, here as X 0 and 2), one step each per pass. A key starts both from the same door (door_unlock), spreading in different directions."
+   "text": "Runs the two door-opening processes (door_state $B4E7 and $B4E9, here as X 0 and 2), two steps each a pass: the first is called twice, and the second once before the code runs on into door_step with X still 0. A key starts both from the same door (door_unlock), spreading in different directions."
   },
   {
    "address": 45948,
@@ -17301,7 +17301,7 @@
   {
    "address": 47013,
    "type": "line",
-   "text": "The poison: clears the screen, prints the hero's name, \"HAS JUST EATEN SOME\" and \"POISONED FOOD!\", applies the poison (poison), plays sound $10, waits and puts the maze back."
+   "text": "The poison: clears the screen, prints the hero's name, \"HAS JUST EATEN SOME\" and \"POISONED FOOD!\", applies the poison (poison, with X = 0 left by the printing, so player one takes it whoever ate it), plays sound $10, waits and puts the maze back."
   },
   {
    "address": 47044,
@@ -17861,7 +17861,7 @@
   {
    "address": 50171,
    "type": "line",
-   "text": "The health a ghost's touch takes by its level: 10, 20, 30."
+   "text": "The health a ghost's touch takes by its level, two bytes each: 10, 20, 30. ghost_touch reads it with the wrong index, 5 and up, so of these only the last byte is ever used, and the bytes after it are."
   },
   {
    "address": 50177,
@@ -17931,7 +17931,7 @@
   {
    "address": 50564,
    "type": "line",
-   "text": "A ghost's touch on player X: the health its level takes (ghost_damage, in decimal), $C40C,x being raised when it runs out."
+   "text": "A ghost's touch on player X: health off in decimal, $C40C,x being raised when it runs out. The amount is meant to go by the ghost's level, which is worked out into scratch_2, but the index is the player ORed into scratch, where monster_aim left the way to the player as stick bits ($05-$0E): so the touch costs what the byte that far on from ghost_damage holds, 0 to 30."
   },
   {
    "address": 50616,
@@ -18186,7 +18186,7 @@
   {
    "address": 51950,
    "type": "line",
-   "text": "Writes the monster's four colours from ($FD) into the colour map at ($F7): straight (colour_plot) unless its position is at the right edge, where the cells wrap. Both of its edge tests compare cell_pos_x; the bottom edge (cell_pos_y) is never tested."
+   "text": "Writes the monster's four colours from ($FD) into the colour map at ($F7): straight (colour_plot) unless its position is at the right edge, where the cells wrap. Both of its edge tests compare cell_pos_x; the bottom edge (cell_pos_y) is never tested. The second row's address takes ORA #$30, the character map's high byte, where the colour map's is $20: when that row begins a new page its two colours go into the character map."
   },
   {
    "address": 52034,
@@ -18196,7 +18196,7 @@
   {
    "address": 52061,
    "type": "line",
-   "text": "Colours the monster's four cells with one colour: from ($FD),3 cell by cell through map_wrap_x at the right edge, or ($FD),0 straight. Like monster_colour_wrapped, it tests cell_pos_x twice and never cell_pos_y."
+   "text": "Colours the monster's four cells with one colour: from ($FD),3 cell by cell through map_wrap_x at the right edge, or ($FD),0 straight. Like monster_colour_wrapped, it tests cell_pos_x twice and never cell_pos_y, and makes the second row's address with the character map's high byte."
   },
   {
    "address": 52145,

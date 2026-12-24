@@ -100,7 +100,7 @@ const KIND = Object.fromEntries(Object.keys(FORCED).map(k => [k, k === 'idle' ? 
 
 function run(o) {
   const F = o.port || loadPort();                  // port: the one a page carries (../../test_play.js)
-  const m = lib.boot({ random: 1 + (o.seed || 1) * 77, heroes: o.heroes || [(o.seed || 1) & 3, (o.seed || 1) >> 2 & 3] });
+  const m = o.after ? lib.after(o.after, { random: 1 + (o.seed || 1) * 77 }) : lib.boot({ random: 1 + (o.seed || 1) * 77, heroes: o.heroes || [(o.seed || 1) & 3, (o.seed || 1) >> 2 & 3] });
   if (o.seen || o.watch) {                         // each instruction the game runs
     const go = m.cpu.run, on = o.watch ? o.watch(m) : a => { o.seen[a] = 1; };
     m.cpu.run = function (q) {
