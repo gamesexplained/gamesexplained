@@ -113,6 +113,15 @@ sup.fn + sup.fn::before{content:","}
     <p class="cap">The monster show's player, copied from <code>$8000</code> to <a href="source-monsters.html#EFF8"><code>tune_start</code></a> when the show starts: <a href="source-monsters.html#EFF8"><code>tune_start</code></a> once, then <a href="source-monsters.html#F009"><code>tune_play</code></a> once a frame, as <a href="source-monsters.html#E000"><code>set_bg_and_play</code></a> calls it.</p></div>
   <p>The show's player is a third one, with its own format. A flag in zero page at <code>$F8</code> drives it: <code>$40</code> starts the tune, <code>$C0</code> silences the voices, and <code>$80</code> leaves them silent. The tune plays once, for about five minutes and 48 seconds, and then the show goes on without music.</p>
 </section>
+
+<section id="effects">
+  <p class="fig">04 · Sound effects</p>
+  <h2 class="t">Twenty-six sound effects on two voices</h2>
+  <p class="lede">The game's sound effects have a player of their own, separate from the music. It drives voices 2 and 3, the voices a level tune leaves free.</p>
+  <div class="plate"><div id="sfxRoot"></div>
+    <p class="cap">The player runs the game's own <a href="source-resident.html#9397"><code>sfx_start</code></a> with the effect's number, then <a href="source-resident.html#918E"><code>sfx_play</code></a> once a frame, as the bottom interrupt does. An effect with a part that never ends is stopped after five seconds.</p></div>
+  <p>Each effect is two parts, one for each voice, picked from the tables at <a href="source-resident.html#97C6"><code>$97C6</code></a> and <a href="source-resident.html#97E0"><code>$97E0</code></a>. A part counts its frames and stops its voice when the count reaches its length, unless the length is <code>$FF</code>; effect 4 has such a part and runs until another effect replaces it. Most effects are requested through <a href="source-resident.html#1660"><code>sound_request</code></a>, and <a href="source-resident.html#1412"><code>sound_if_on</code></a> starts them only when effects are switched on. The code names three of them plainly: 5 is <a href="source-resident.html#1B58"><code>item_pickup</code></a>, 6 is a life lost (<a href="source-resident.html#1CA5"><code>player_dies</code></a>), and 12 is firing with an empty weapon (<a href="source-resident.html#1844"><code>$1844</code></a> in <a href="source-resident.html#17F4"><code>player_fire</code></a>). Which event starts each of the others is unknown.</p>
+</section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
 <script src="../../lib/c64.js"></script>
@@ -132,6 +141,11 @@ function createDriver(M, C64Cpu) {
   //          ($AB46) a frame. State $AAD6 is 2 once stopped.
   //  'show'  the monster show's player: tune_start ($EFF8), then tune_play ($F009) a frame;
   //          the flag $F8 has bit 7 set once the tune has ended or been silenced.
+  //  'sfx'   the resident sound-effect player: sfx_start ($9397) with X = the effect, then
+  //          sfx_play ($918E) once a frame, as the bottom interrupt calls it. Each of the two
+  //          channels sets its done flag ($9175/$9176) when its part's length runs out; a part
+  //          with length $FF never ends, so a run stops after five seconds. The volume starts at 15,
+  //          where the game's own players leave it.
   const mem = new Uint8Array(0x10000), sid = new Uint8Array(25);
   let writes = [], times = [], on = false, fresh = false, t0 = 0;
   const cpu = new C64Cpu.CPU(mem, { port: 0x35, io: {
@@ -139,8 +153,9 @@ function createDriver(M, C64Cpu) {
     write: (a, v) => { if (a >= 0xD400 && a <= 0xD7FF) { const r = a & 0x1F; if (r < 25) { sid[r] = v; writes.push(r, v); times.push(cpu.cycles - t0); } } },
   } });
   const K = M.kind;
-  const PLAY = K === 'game' ? 0x7B98 : K === 'mix' ? 0xAB46 : 0xF009;
-  const live = () => K === 'game' ? mem[0x7B99] !== 2 : K === 'mix' ? mem[0xAAD6] !== 2 : !(mem[0xF8] & 0x80);
+  const PLAY = K === 'game' ? 0x7B98 : K === 'mix' ? 0xAB46 : K === 'sfx' ? 0x918E : 0xF009;
+  let frames = 0;
+  const live = () => K === 'game' ? mem[0x7B99] !== 2 : K === 'mix' ? mem[0xAAD6] !== 2 : K === 'sfx' ? !(mem[0x9175] && mem[0x9176]) && frames < 250 : !(mem[0xF8] & 0x80);
   const call = (a, r) => { t0 = cpu.cycles; cpu.call(a, r || {}, { maxSteps: 1e6 }); };
   return {
     init(n) {
@@ -154,12 +169,15 @@ function createDriver(M, C64Cpu) {
         mem[0xAA74] = n % 8; mem[0xAA75] = (n >> 3) % 5; mem[0xAA76] = (n / 40 | 0) % 8; mem[0xAA77] = n / 320 | 0;
         mem[0xAB55] = mem[0xAB56] = mem[0xAB57] = 1;
         call(0xAB24);
+      } else if (K === 'sfx') {
+        frames = 0; sid[24] = 15; writes.push(24, 15); times.push(0);
+        call(0x9397, { x: n });
       } else call(0xEFF8);
       on = live(); fresh = true;
     },
     stop() { on = false; writes = []; times = []; for (const r of [4, 11, 18]) { sid[r] &= 0xFE; writes.push(r, sid[r]); times.push(0); } },
     play() { if (!fresh) { writes = []; times = []; } fresh = false; if (!on) return;
-             call(PLAY); if (!live()) on = false; },
+             frames++; call(PLAY); if (!live()) on = false; },
     sid, get writes() { return writes; }, get times() { return times; }, playing: () => on,
     voice(x) { return { gate: sid[x * 7 + 4] & 1 ? 'on' : 'off' }; },
     mem,
@@ -184,7 +202,7 @@ const HK_MIX = (b, l, d, f) => b + 8 * l + 40 * d + 320 * f;
 (function () {
   const $ = id => document.getElementById(id);
   if (typeof C64 === 'undefined' || typeof C64Cpu === 'undefined' || typeof C64Sid === 'undefined') {
-    for (const id of ['gameRoot', 'mixRoot', 'showRoot']) $(id).textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.';
+    for (const id of ['gameRoot', 'mixRoot', 'showRoot', 'sfxRoot']) $(id).textContent = 'This widget needs the site\'s shared scripts: open the page from the built site.';
     return;
   }
   const rows = [{ k: 'Gate', f: v => v.gate }];
@@ -193,6 +211,10 @@ const HK_MIX = (b, l, d, f) => b + 8 * l + 40 * d + 320 * f;
   });
   C64.load('parts/monsters/listing.json').then(S => {
     C64Sid.mount($('showRoot'), { driver: createDriver, data: { kind: 'show', ram: S.ram }, tunes: ['The monster show'], rows });
+  });
+  C64.load('parts/resident/listing.json').then(R => {
+    const names = []; for (let n = 0; n < 26; n++) names.push(n + ({ 5: ': Item picked up', 6: ': Life lost', 12: ': Empty weapon' }[n] || ''));
+    C64Sid.mount($('sfxRoot'), { driver: createDriver, data: { kind: 'sfx', ram: R.ram }, tunes: names, rows });
   });
   const opts = (id, n, v) => { const s = $(id); for (let i = 0; i < n; i++) s.add(new Option(String(i), String(i), false, i === v)); return s; };
   const sel = [opts('mixBass', 8, 6), opts('mixLead', 5, 3), opts('mixDrum', 8, 1), opts('mixFx', 8, 6)];

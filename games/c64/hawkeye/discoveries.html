@@ -52,12 +52,15 @@ sup.fn + sup.fn::before{content:","}
 .overview-shot img{width:100%;max-width:768px;height:auto;aspect-ratio:384/272;image-rendering:pixelated;display:block}
 .overview-shot figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px;max-width:768px}
 @media (max-width:760px){:root{--gx:16px;--h1:36px;--pp:14px}.ft-two{grid-template-columns:1fr}}
+.hk-bats{margin:16px 0}
+.hk-bats canvas{max-width:100%;image-rendering:pixelated;border-radius:4px;display:block}
+.hk-bats figcaption{font-size:14px;color:var(--ink-mute);margin-top:8px}
 </style>
 <!-- tabs -->
 <header class="hero">
   <p class="eyebrow">Commodore 64 · 1988 · Thalamus</p>
   <h1>Discoveries</h1>
-  <p class="sub">A cheat in Dutch, a secret level with a clock that gives up, a cigar, the programmer's signatures, and a few slips in the side programs that nobody would see.</p>
+  <p class="sub">A cheat in Dutch, a secret level with a clock that gives up, a cigar, the programmer's signatures, and a few slips in the side programs that a player would never see.</p>
 </header>
 <main class="wrap" data-part="resident">
 
@@ -86,7 +89,7 @@ sup.fn + sup.fn::before{content:","}
 <section id="signatures">
   <p class="fig">04 · Signatures</p>
   <h2 class="t">The programmer's name, twice</h2>
-  <p>Mario van Zeist left his name where only someone reading the bytes would find it. The boot file on side 1 holds the text "MVZ1988" at <a href="source-menu.html#03F1"><code>boot_signature</code></a>, and the ending's file starts with "MARIO VAN ZEIST" at <a href="source-ending.html#9900"><code>end_signature</code></a>. No code reads either. The fast loader's drive program carries a name of its own, "BWB-LOAD", the Boys Without Brains' loader (<a href="source-menu.html#04A7"><code>drive_code</code></a>).</p>
+  <p>Mario van Zeist left his name where only someone reading the bytes would find it. The boot file on side 1 holds the text "MVZ1988" at <a href="source-menu.html#03F1"><code>boot_signature</code></a>, and the ending's file starts with "MARIO VAN ZEIST" at <a href="source-ending.html#9900"><code>end_signature</code></a>. The game never reads either. The fast loader's drive program carries a name of its own, "BWB-LOAD", the Boys Without Brains' loader (<a href="source-menu.html#04A7"><code>drive_code</code></a>).</p>
 </section>
 
 <section id="menu">
@@ -108,11 +111,13 @@ sup.fn + sup.fn::before{content:","}
   <h2 class="t">A bat that never shows its first shape</h2>
   <figure class="overview-shot"><img src="reference/monster-show.png" alt="The monster show: a great grey rock arch with hanging shapes against a blue sky, over a green ground" width="384" height="272"><figcaption>The monster show's stage.</figcaption></figure>
   <p>The third program parades eight of the game's creatures by name, WINGS, STRANGLERS, THE BATS, THE CRUSHER, STALKER, LEAP AND ROLL, STAMPEDE, and CLAWS, then shows THE END and starts again. It reads no keys at all. THE BATS have six shapes, but <a href="source-monsters.html#1469"><code>bat_shape</code></a> adds the carry left by a compare when its step wraps, so the first shape, <code>$D5</code>, is never shown (<a href="graphics.html#show">Graphics</a>). The <a href="music.html#show">show's tune</a> plays once, for nearly six minutes, and then the show goes on in silence.</p>
+  <figure class="hk-bats"><canvas id="hkBats" role="img" aria-label="THE BATS's six shapes, $D5 to $DA; the first, $D5, has a dashed frame and is never shown"></canvas>
+    <figcaption>THE BATS's six shapes, <code>$D5</code> to <code>$DA</code>, from <a href="source-monsters.html#7540"><code>$7540</code></a>. The first, in the dashed frame, is the one the show never reaches.</figcaption></figure>
 </section>
 
 <section id="loading">
   <p class="fig">08 · The loading picture</p>
-  <h2 class="t">Sprites in the border, and digits nobody sees</h2>
+  <h2 class="t">Sprites in the border, and digits the game never shows</h2>
   <p>The <a href="music.html#mixer">music mixer</a>'s digits sit under the picture, in the bottom border, where a C64 normally shows nothing. The interrupt <a href="source-loading.html#C8D5"><code>irq_border_music</code></a> switches to 24-row mode just before the border would begin, which keeps it open, and the digits are sprites placed there. The program also writes the four digits a second time, as text, to a screen at <code>$0400</code> that is never shown (<a href="source-loading.html#AC1F"><code>$AC1F</code></a>).</p>
   <p>When the load is done, the program leaves through a known flaw of the 6502 processor. Its last instruction jumps to the address stored in the two bytes at <code>$01FF</code> and <code>$0200</code>. The processor fetches the second byte from the start of the same page, <code>$0100</code>, instead of from <code>$0200</code>. That byte is zero, so the jump lands at <code>$0010</code> instead (<a href="source-loading.html#C8C9"><code>$C8C9</code></a>). A short stub there makes the jump again the long way round, by writing a <code>jmp</code> instruction at <code data-nolink>$01FE</code> and running it, so the game still starts where it was meant to.</p>
 </section>
@@ -124,3 +129,19 @@ sup.fn + sup.fn::before{content:","}
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
+<script src="../../lib/c64.js"></script>
+<script>
+(function () {
+  // THE BATS's six shapes from the monster show's listing ($7540, pointers $D5-$DA), drawn as the Graphics tab draws them:
+  // white for the act's own colour, black and light grey shared. The first gets a dashed frame: bat_shape never shows it.
+  if (typeof C64 === 'undefined') return;
+  C64.load('parts/monsters/listing.json').then(M => {
+    const P = C64.PAL, S = 3, W = 24 * S + 12, cv = document.getElementById('hkBats'), x = C64.canvas(cv, 6 * W, 21 * S + 12);
+    x.fillStyle = '#2e2c9b'; x.fillRect(0, 0, 6 * W, 21 * S + 12);
+    for (let k = 0; k < 6; k++) {
+      C64.drawSpriteMC(x, M.ram.slice(0x7540 + 64 * k, 0x7540 + 64 * k + 64), k * W + 6, 6, S, P[1], P[0], P[15]);
+      if (k === 0) { x.strokeStyle = '#ffffff'; x.setLineDash([6, 4]); x.lineWidth = 2; x.strokeRect(2, 2, W - 4, 21 * S + 8); }
+    }
+  });
+})();
+</script>
