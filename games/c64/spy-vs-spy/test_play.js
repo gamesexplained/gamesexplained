@@ -2,6 +2,9 @@
 // The Play tab as it is published, on a clean checkout: the page's own blocks (the port, the page's
 // machine and its pacing) run in node, beside the game's own code on the kit's NTSC C64
 // (port/test/lib.js), started from listing.json at the game's first instruction ($6600).
+// - The memory both sides start from is the disk's: the program, its shapes and the demonstration's
+//   moves have the checksums of the disk's files in media.json. Lockstep can't see a wrong start,
+//   which both sides share.
 // - The page's port in lockstep with the game (port/test/lockstep.js): the options and the
 //   demonstration, games for one and two at random, F5, RUN/STOP and S, hands full of traps and
 //   remedies, rooms full of traps, ladders and holes, the guard, the trap limit, escapes to the airport, the last minutes with scores and penalties
@@ -44,6 +47,14 @@ let fails = 0;
 const T0 = Date.now(), took = () => ' (' + ((Date.now() - T0) / 1000).toFixed(0) + ' s)';
 const check = (ok, what) => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + what + took()); };
 
+// ---- the start: the disk's own files, by their checksums (each of a file's load address and its bytes)
+{
+  const ram = lib.memory(), items = JSON.parse(fs.readFileSync(path.join(__dirname, 'media.json'), 'utf8')).items;
+  for (const [file, at] of [['S4', 0x6600], ['S5', 0xC000], ['S6', 0x0900]]) {
+    const it = items.find(i => i.label === file), sum = require('crypto').createHash('sha256').update(Uint8Array.of(at & 255, at >> 8)).update(ram.subarray(at, at + it.bytes)).digest('hex');
+    check(sum === it.sha256, 'the memory the tests and the page start from is the disk\'s file ' + file + ', byte for byte');
+  }
+}
 // ---- built from the port
 {
   const built = fs.readFileSync(path.join(__dirname, 'port/src/names.js'), 'utf8') === require('./port/scripts/names.js').make();

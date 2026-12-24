@@ -475,16 +475,21 @@ NTSC game on an NTSC machine: the kit's C64 has an `ntsc` option for it
   vectors, the hang on a PAL machine (`$8E60`), and action types 3 and 5,
   which no trap gives. The two uncalled routines and the reset are not
   ported.
-- **The start.** The listing's memory is a moment of play. The tests and
-  the page turn the shapes the game had mirrored back the way the disk has
-  them, and clear what the start-up builds.
+- **The start.** The listing's memory is a moment of play. Ten shapes had
+  been mirrored by then (13-16 and 47-52: the black spy's side view and
+  most of his club's), found by comparing it with the disk's file `S4`;
+  the table that records it, `$EA00`, is not in the listing. The tests and
+  the page turn those ten back, restore 55 bytes play writes over, and
+  clear what the start-up builds. `$6600`-`$BFFF`, `$C000`-`$CFFF` and
+  `$0900`-`$2DFF` are then the disk's files `S4`, `S5` and `S6`, byte for
+  byte, which `test_play.js` holds by their checksums in `media.json`.
 - **The pace.** Each routine costs its cycles on the game
-  (`port/scripts/time-routines.js`). Over the demonstration's first 1,064
-  frames the page makes 623 passes and the C64 626.
+  (`port/scripts/time-routines.js`). Over the demonstration's first 1,063
+  frames the page makes 623 passes and the C64 625.
   Over a whole demonstration and a game for two of 16,000 frames the two
   are never more than 2 in 100 apart after the first minute.
 - **The picture.** Of 306 of the demonstration's frames, 145 have a page
-  frame within eight of them the same in every pixel, and 303 one within
+  frame within eight of them the same in every pixel, and 302 one within
   200 of the 94,848: a clock's digit, or a spy's step, a frame apart.
 - **A width read from the processor port.** The computer's spy can plan a
   trip to an item somebody is carrying (seen in a forced session, with the
