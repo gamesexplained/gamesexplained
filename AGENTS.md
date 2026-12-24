@@ -76,7 +76,9 @@ in order:
 
    The last runs the kit tests the branch can affect: the game's own,
    and those that load a file it changes. It says how many it left
-   out, and CI runs every test on the pull request.
+   out. On a pull request that changes only games and notes, CI runs
+   those games' tests and every kit test; on any other, and on `main`,
+   it runs every test (`kit/scripts/ci_scope.py`).
 
    Commit as the contributor, under the GitHub noreply address checked
    at the start (`kit/START.md`); the agent appears only in the commit
@@ -137,8 +139,9 @@ the site, so it gets the same review a game does, not less.
   missing cannot pass for a green run.
 - **A browser check** is a file in a game's folder whose name ends in
   `-browser.js`: it drives the built page in Chromium through
-  `kit/scripts/play_browser.js`, and CI runs every one after building the
-  site.
+  `kit/scripts/play_browser.js`, and CI runs it after building the
+  site: the changed games' checks on a pull request that changes only
+  games, every one otherwise.
 
 ## Titling a pull request
 

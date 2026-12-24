@@ -139,7 +139,7 @@ contract, `mount` and its options, and what the model leaves out.
   `node kit/c64/sid_check.js _site [<page> ...]` plays every button of
   the built pages through the player's own worklet and fails one that
   stays silent, whose driver stops, or that plays on after Stop; CI runs
-  it over the whole site. A button the game leaves silent says so in its
+  it over the pages a pull request can affect. A button the game leaves silent says so in its
   label, "(silent)".
 - **Pass `filter: '6581'` (or `'8580'`) to `mount` when the game sets the
   filter**, and say in the caption that the cutoff is one chip's.
