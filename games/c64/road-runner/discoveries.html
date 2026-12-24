@@ -44,6 +44,7 @@ canvas{image-rendering:pixelated;max-width:100%;display:block}
 .rr-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .rr-tbl canvas{max-width:none}
 .rr-wide{min-width:580px}
+@media (max-width:600px){.rr-stack thead{display:none}.rr-stack,.rr-stack tbody,.rr-stack tr,.rr-stack td{display:block}.rr-stack tr{padding:12px 0;border-bottom:1px solid var(--line-soft)}.rr-stack td{border:0;padding:4px 0}.rr-stack td[data-th]::before{content:attr(data-th) ': ';font-weight:700;color:var(--ink-mute)}}
 .rr-scroll{overflow-x:auto}
 .rr-scroll canvas{max-width:none}
 .rr-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
@@ -67,8 +68,8 @@ a{color:var(--link)}
   <p class="lede">Play the game once and lose. Start again, run left to the brown rock arch at the very start of level 1, and run up through it.</p>
   <div class="plate"><canvas id="rr-arch" class="rr-full" width="320" height="152" role="img" aria-label="The Road Runner runs left and then up under the first arch of level 1"></canvas><p class="cap">The way in. The arch is the first rock you see. The Road Runner needs a little over a second to reach it.</p></div>
   <div class="plate" style="margin-top:22px"><img class="rr-shot" src="reference/short-cut.png" alt="SHORT CUT TO LEVEL 08, BONUS LIFE AWARDED"><p class="cap">What you get after a game that ended on level 8.</p></div>
-  <p>When a game ends, the game keeps the number of the level (<code>shortcut_level</code>). From then on it watches four columns of the first level's map, and only their upper edge (<code>check_shortcut</code>). The arch gives you a life as well as the way through.</p>
-  <p>The number stays in memory until you switch the machine off or finish the game. A new game that ends on level 1 leaves it alone. One that ends on an earlier level than your best replaces it.</p>
+  <p>When a game ends, the game keeps the number of the level (<code>shortcut_level</code>). From then on it checks on level 1 whether you are inside the arch (<code>check_shortcut</code>). The arch gives you a life as well as the way through.</p>
+  <p>The number stays in memory until you switch the machine off or finish the game. A new game that ends on level 1 leaves it alone. If your next game ends on level 3, the arch leads to level 3, even when it led to level 8 before.</p>
 </section>
 <section id="folks">
   <p class="fig">02 · The ending</p>
@@ -89,41 +90,58 @@ a{color:var(--link)}
   <p class="fig">04 · Gravity</p>
   <h2 class="t">Secret: Wile E. was meant to fall off the cliff</h2>
   <p class="lede">In the cartoons he falls into the canyon again and again. The fall is in the game too, with its own pictures and a whistle, and he never takes it.</p>
-  <div class="plate"><canvas id="rr-fall" class="rr-full" width="160" height="90" role="img" aria-label="Wile E. Coyote falls behind the edge of the road"></canvas><p class="cap">The unused fall (<code>wile_falling</code>). In the program he then comes back from the right, and the fall counts as destroying him.</p></div>
-  <p>The code that would start the fall comes right after a jump instruction that always skips it (<code>wile_falls_unused</code>). It looks like a feature that was turned off with one line. On the canyon levels Wile E. steers away from the edge instead (<code>guard_mesa_edge</code>).</p>
+  <div class="plate"><canvas id="rr-fall" class="rr-full" width="224" height="128" role="img" aria-label="Wile E. Coyote falls off the edge of the high ground on level 4"></canvas><p class="cap">The unused fall (<code>wile_falling</code>), drawn where it would have happened, on the canyon of level 4. In the program he then comes back from the right, and the fall counts as destroying him.</p></div>
+  <p>The code that would start the fall comes right after a jump instruction that always skips it (<code>wile_falls_unused</code>). It looks like a feature that was turned off with one line. On the canyon levels Wile E. steers away from the edge instead (<code>guard_mesa_edge</code>). The unused code even thinks of the Road Runner: if Wile E. was carrying him off when he fell, both would go down.</p>
   <p>The instructions printed for a later compilation still promise a bonus when he falls (<a href="https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0011483/ArcadeForceFour(MULTI-LANG).pdf">Arcade Force Four, instructions</a>). In this version you cannot earn it.</p>
 </section>
 <section id="bumper">
   <p class="fig">05 · Burnt, then orange</p>
   <h2 class="t">Bug: a car gives the burnt Road Runner his feathers back</h2>
   <p class="lede">Step on a mine and the Road Runner turns black. If a car hits him in that state, he turns orange on the bumper, with blue legs, and the little window at the top fills with rubbish for a moment.</p>
-  <div class="plate"><div class="rr-two"><div><img src="reference/bumper-1.png" alt="The burnt Road Runner in front of a car on level 13"><p class="cap">The car reaches him.</p></div><div><img src="reference/bumper-2.png" alt="An instant later: he is orange on the bumper and the window holds a broken picture"><p class="cap">A fiftieth of a second later. The window at the top holds a broken picture.</p></div></div></div>
-  <p>The game has drawings of a black Road Runner on a bumper. To choose them it remembers that he was burnt (<code>hit_by_vehicle</code>), but it writes that down in the wrong place: the byte that says which picture the window shows (<code>window_runner_pose</code>).</p>
-  <p>The window's routine writes that byte once a frame. So the window shows picture number 1, which is not a picture at all, and the note that he was burnt is gone before the next frame. It needs mines and cars on the same road, so it can happen on levels 5, 9, and 13.</p>
+  <div class="plate"><div class="rr-two"><div><img src="reference/bumper-1.png" alt="The burnt Road Runner in front of a car on level 13"><p class="cap">The car reaches him.</p></div><div><img src="reference/bumper-2.png" alt="An instant later: he is orange on the bumper and the window holds a broken picture"><p class="cap">A fiftieth of a second later. The window at the top holds a broken picture.</p></div></div>
+  <div class="rr-two" style="margin-top:18px"><canvas id="rr-black" class="rr-full" width="96" height="48" role="img" aria-label="The black Road Runner on a bumper"></canvas><canvas id="rr-orange" class="rr-full" width="96" height="48" role="img" aria-label="The orange Road Runner on a bumper"></canvas></div><p class="cap">First: the drawing that was meant for this. Second: the one you get.</p></div>
+  <p>The black Road Runner on a bumper is one of the game's drawings. To choose it it remembers that he was burnt (<code>hit_by_vehicle</code>), but it writes that down in the wrong place: the byte that says which picture the window shows (<code>window_runner_pose</code>).</p>
+  <p>The window's routine writes that byte once a frame. So the window shows picture number 1, which is not a picture at all, and the note that he was burnt is gone before the next frame. Only levels with mines and cars on the same road can show this: 5, 9, and 13.</p>
 </section>
 <section id="lost-mine">
   <p class="fig">06 · One mine short</p>
   <h2 class="t">Bug: level 10 has a mine that the game forgets to lay</h2>
   <p class="lede">The designers put 59 mines on level 10. You meet 58. The missing one belongs right in front of the pot of invisible paint, so that a player who runs for the paint would step on it.</p>
-  <div class="plate"><canvas id="rr-lost" class="rr-full" width="320" height="64" role="img" aria-label="The road around the paint on level 10, with the mine switched in and out"></canvas><div class="rr-row"><button data-lost="0" aria-pressed="true">As the game lays it</button><button data-lost="1" aria-pressed="false">As the level says</button></div><p class="cap">The road around the pot of paint on level 10. The Road Runner comes from the right.</p></div>
+  <div class="plate"><canvas id="rr-lost" class="rr-full" width="320" height="64" role="img" aria-label="The road around the paint on level 10, with the mine switched in and out"></canvas><div class="rr-row" style="margin-top:14px"><button data-lost="0" aria-pressed="true">As the game lays it</button><button data-lost="1" aria-pressed="false">As the level says</button></div><p class="cap">The road around the pot of paint on level 10. The Road Runner comes from the right. Had the mine been laid, it would have covered the right half of the pot.</p></div>
   <p>Before each life the game walks along the level's list of objects, one column after another, and draws each object into the road (<code>place_objects</code>). A mine and a pot of paint are both two characters wide, so for either of them the game steps one character to the right to draw the second half. After a mine it steps back. After paint it forgets to.</p>
-  <p>From there on it is one column ahead, so it never looks at the column next to the paint, and the mine stays in the list. Had it been laid, it would have covered the right half of the pot. The game has two pots of paint. On level 9 that column is empty, and the slip does no harm.</p>
+  <p>From there on it is one column ahead, so it never looks at the column next to the paint, and the mine stays in the list. The game has two pots of paint. On level 9 that column is empty, and the slip does no harm.</p>
+</section>
+<section id="no-jump">
+  <p class="fig">07 · Fire without a jump</p>
+  <h2 class="t">Bug: running straight up or down, the Road Runner cannot jump</h2>
+  <p class="lede">Hold the stick up or down, press fire, and nothing happens. A mine above or below you cannot be hopped on the way.</p>
+  <div class="plate"><div class="rr-scroll"><table class="rr-tbl"><thead><tr><th>Stick when you press fire</th><th>Length of the jump</th></tr></thead><tbody><tr><td>Left, right, or let go</td><td>35 passes, a third of a second</td></tr><tr><td>Left with up or down, right with up or down</td><td>35 passes</td></tr><tr><td>Straight up, straight down</td><td>One pass, which you cannot see</td></tr><tr><td>Any that jumps, while you are invisible</td><td>70 passes</td></tr></tbody></table></div></div>
+  <p>The button does start a jump (<code>start_jump</code>). In the same pass, the routine that draws the Road Runner looks for the picture to show. It has a leap to the left, a leap to the right, and a hop on the spot. For up and down there is no picture, and it ends the jump there and then (<code>runner_runs</code>).</p>
+  <p>The long jump has a similar cause. That routine also counts the jump down. While the Road Runner is invisible it is skipped on every other pass, to make him flicker, so the jump lasts twice as long.</p>
+</section>
+<section id="maze-life">
+  <p class="fig">08 · Losing a life in the maze</p>
+  <h2 class="t">Secret: on the maze levels, a lost life can give Wile E. a pogo stick</h2>
+  <p class="lede">On most levels a lost life puts you back up to ten columns, and that is all. On levels 2, 6, 10, and 14 it matters where you lose it.</p>
+  <div class="plate"><div class="rr-scroll"><table class="rr-tbl"><thead><tr><th>Where Wile E. gets you</th><th>What the next life starts with</th></tr></thead><tbody><tr><td>In the first 87 columns, about two screens</td><td>The level begins again, with the rocket back on the road</td></tr><tr><td>Then, up to 135 columns from the start</td><td>Ten columns back, Wile E. on foot</td></tr><tr><td>From there to 263 columns from the start</td><td>Ten columns back, Wile E. on a pogo stick</td></tr><tr><td>Further on</td><td>Ten columns back, Wile E. on foot</td></tr></tbody></table></div></div>
+  <p>He gets the pogo stick even if his own broke long ago, or if he never picked one up. The routine for a lost life has these rules for this one landscape (<code>lose_life</code>).</p>
+  <p>The likely reason is the ground. This is where the road winds between rocks, and a Wile E. on foot gets stuck behind them. The code does not say so, but on a pogo stick he hops over everything.</p>
 </section>
 <section id="eaten">
-  <p class="fig">07 · Written over</p>
+  <p class="fig">09 · Written over</p>
   <h2 class="t">Secret: the game writes over one of its own drawings as it loads</h2>
   <p class="lede">Wile E. shrugs in two pictures. A third was drawn, and it is on the disk. By the time the game starts, it is noise.</p>
   <div class="plate"><canvas id="rr-ate" class="rr-full" width="200" height="60" role="img" aria-label="Three pictures of Wile E. shrugging and the third one as it is in memory"></canvas><p class="cap">Left: the shrug with all three pictures. Right: the third picture as it stands in memory during the game.</p></div>
   <p>The last small program of the loading chain is put into memory at the exact place of that picture, and covers 54 of its 63 bytes. The game never draws the picture (<code>spr_overwritten_shrug</code>), so the damage does not show.</p>
 </section>
 <section id="demo">
-  <p class="fig">08 · Left switched off</p>
+  <p class="fig">10 · Left switched off</p>
   <h2 class="t">Secret: the title is ready for a demo that never starts</h2>
   <p class="lede">Many arcade games play by themselves while they wait for a player. This one has the rules for it. In demo mode the stick is ignored, the score stands still, and the fire button goes back to the title (<code>demo_mode</code>).</p>
   <p>The title pages switch the mode on after about half a minute without a button, and then they simply turn back to the first page. The step that would start a level from there is missing. Every start with the fire button switches the mode off again.</p>
 </section>
 <section id="cannon">
-  <p class="fig">09 · Never on the road</p>
+  <p class="fig">11 · Never on the road</p>
   <h2 class="t">Secret: the cannon that points the other way</h2>
   <p class="lede">Every cannon in the game stands on the left and fires to the right, at a Road Runner who is coming towards it. A second cannon, facing left, is finished down to the smoke behind its cannonball.</p>
   <div class="plate"><canvas id="rr-cannon" class="rr-full" width="320" height="56" role="img" aria-label="Two cannons on the road, one firing right and one firing left"></canvas><p class="cap">Left: the cannon of levels 3, 7, 11, and 15. Right: the one that is never used.</p></div>
@@ -189,8 +207,13 @@ RR.ready.then(() => {
   { const g = ctx('rr-idea'), bg = road(160, 56); RR.run($('rr-idea'), f => { const t = f % 400; g.drawImage(bg, 0, 0);
       if (t < 120) RR.pair(g, 0x79, 0x82, 9, 9, 100, 26); else if (t < 190) RR.pair(g, 0x7c, 0x82, 9, 9, 100, 26); else if (t < 270) RR.pair(g, 0x7d, 0x82, 9, 9, 100, 26);
       else { const a = RR.step3(f), x = 100 - (t - 270) * 1.5; RR.pair(g, M[0x8131 + a], M[0x812e + a], 9, 9, x, 26); } }); }
-  { const g = ctx('rr-fall'), bg = RR.land1(440, 20, 11, 12); RR.run($('rr-fall'), f => { const t = f % 160; g.drawImage(bg, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, 160, 80); g.clip();
-      if (t < 50) RR.pair(g, 0x79, 0x82, 9, 9, 68, 28); else RR.pair(g, 0x83, 0x84, 9, 9, 68, 28 + (t - 50) * 2); g.restore(); }); }
+  // map columns 36 to 63 and rows 8 to 23 of the canyons
+  { const d = Uint8Array.from(atob('PhgZGiAwMUFhcHFyc3R+iJGSlZucnZ6go6aoqqytsLGys7q7vL7Cw8TJys7Q19vc3eDo7/Hy8/T19vf4+fr8/+vn//f/v///+////9///9///7////7/AAAAAAAAAAD//////////6qqqqqqqqqq//////8PAAD66pqaqWrV/ZmamqZmaqqqpZaamlpppapVlVVVZWWlqVVVVmZmZVpVpqaWmpqaqapWlaZWpaWpqQAAAgoqKqqqqqqqqmqqpqkAAAIKKiqqqgBQpKWZmaVl//DAwMAAAAD//z8/DwAAAP8/DwMDAwAA//zw8PDAwMABAAAqKgkAACSQQAICAAAAahoWBSkqqqqqqqqqqqmpqamppqaammpqqqqqqpqWaWmqqqqqqqqqalqWpamqqqqqqqqqalqWpampqaamqqppaaWllpZaWmpqVlZaWmpqqqrq6urq+vr6+v7+/v7/////ampqWpqaVVWpqamlZVVVVX9/f3//////V1dXV19fX1+pqaamll7//6mppaWVldf/qmpalqapqqpqmqWapqmqqX+fl5dff///AACAgICgoKqAgICgoKjo6gAAAQEBBQUVWhUFAQAAAAD//f///9vn/1WppVWlqWmppaWpqVmlqaWampqWpqaWlqmpqaWmlpaaWtrW9f326uqqqqpqVZWlpqqqqqpWaaqqpqallVqqqqqqqqppVqWqqqqVVaWpZVWqpZVXX1+XlaWlqqqpqqWVVRowMDAwGBowGjAwMDAwMBr09fowMBgwMDAYGjAwMBgwMDAwMDAwGDAwMBgwYcnK1xkaMDAwMDAwGjAwMDAaMDAaMDAwMBoaGhkw6DAwMBkaMBowMBoaGRkYGhoYGhoZGRgZGhoYGhkaGBkaGhgaGhggnEEYGZsgICAgICAgICAgICAgICAgnRgZniAgICAgGRogICAgICAgICAgICAgICAgICAaGCAgICAgiBgYICAgICAgICAgICAgICAgICAgGRkgICAgIKAaGpUgICAgICAgICAgICAgICAgIBoa2yAgICCS6BqjICAgICAgICAgICAgICAgIJLoGqMgICAgphoZ3CAgICAgICAgICAgICAgICCmGhncICAgIOAYGLuVICAgICAgICAgICAgICAg4BgYu5UgICDdGRq8cdsgICAgICAgICAgICAgIN0ZGrxx23JzxBkaGbuzcXJzdHBxcnPQqMJyMe/EGRoZu7O+wsMYGBi88ayyMTExMfG6cbOwcDExwxgYGLzx/HLDGhnoGXExka2x9fb3+HB+qtD5+hoZGegZcfPEGhgaGRr00M72+PIxMTGts7L29cIaGBoZGvQ='), c => c.charCodeAt(0)), n = d[0], set = new Uint8Array(2048), map = new Uint8Array(16 * 512), g = ctx('rr-fall');
+    for (let i = 0; i < n; i++) set.set(d.subarray(1 + n + 8 * i, 9 + n + 8 * i), d[1 + i] * 8); for (let r = 0; r < 16; r++) map.set(d.subarray(1 + 9 * n + 28 * r, 29 + 9 * n + 28 * r), r * 512);
+    const bg = RR.land(map, set, 0, 28, 0, 16, [0x7a - 64, 0x8a - 64]);
+    RR.run($('rr-fall'), f => { const t = f % 160; g.drawImage(bg, 0, 0); if (t < 50) RR.pair(g, 0x79, 0x82, 9, 9, 100, 74); else RR.pair(g, 0x83, 0x84, 9, 9, 100, 74 + (t - 50) * 2); }); }
+  { const b = ctx('rr-black'), o = ctx('rr-orange'), v = (g, f) => { g.fillStyle = C64.PAL[12]; g.fillRect(0, 0, 96, 48); const a = f >> 1 & 1; RR.put(g, M[0x819e + 6 * a], 14, 38, 22); RR.put(g, M[0x819f + 6 * a], 14, 59, 22); };
+    RR.run($('rr-black'), f => { v(b, f); RR.pair(b, 0xd5 + (RR.step3(f) >> 1), 0xd7, 9, 9, 18, 24); v(o, f); RR.pair(o, 0xd2 + (RR.step3(f) >> 1), 0xd4, 8, 6, 18, 24); }); }
   { const g = ctx('rr-ate'), old = RR.sprite([0,0,160,0,130,64,2,98,0,0,34,0,0,34,0,0,42,0,4,25,17,4,187,145,4,93,68,4,93,68,36,21,6,40,8,10,8,166,136,11,149,184,11,149,184,10,149,168,8,166,136,8,38,8,0,38,0,0,38,0,0,42,0], 9), order = [0x7e, 0x7f, 0, 0x7f];
     RR.run($('rr-ate'), f => { g.fillStyle = C64.PAL[12]; g.fillRect(0, 0, 200, 60); const p = order[(f >> 3) % 4]; if (p) RR.put(g, p, 9, 45, 8); else g.drawImage(old, 45, 8); RR.put(g, 0x82, 9, 45, 29); RR.put(g, 0x80, 9, 130, 18); }); }
   { const g = ctx('rr-cannon'), bg = road(320, 56); RR.run($('rr-cannon'), f => { g.drawImage(bg, 0, 0); const t = f % 75 * 2, a = RR.step3(f) & 1; RR.put(g, 0xf7, 11, 10, 20); RR.put(g, 0xf2 + a, 1, 22 + t, 15); RR.put(g, 0xf6, 11, 286, 20); RR.put(g, 0xf4 + a, 1, 274 - t, 15); }); }

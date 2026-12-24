@@ -44,6 +44,7 @@ canvas{image-rendering:pixelated;max-width:100%;display:block}
 .rr-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .rr-tbl canvas{max-width:none}
 .rr-wide{min-width:580px}
+@media (max-width:600px){.rr-stack thead{display:none}.rr-stack,.rr-stack tbody,.rr-stack tr,.rr-stack td{display:block}.rr-stack tr{padding:12px 0;border-bottom:1px solid var(--line-soft)}.rr-stack td{border:0;padding:4px 0}.rr-stack td[data-th]::before{content:attr(data-th) ': ';font-weight:700;color:var(--ink-mute)}}
 .rr-scroll{overflow-x:auto}
 .rr-scroll canvas{max-width:none}
 .rr-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
@@ -83,14 +84,14 @@ a{color:var(--link)}
   <p class="lede">The first round of four levels has seed and machines only. Lemonade and mines come with the second round. Paint appears twice in the whole game, on levels 9 and 10. The iron pellets wait until level 13.</p>
   <div class="plate"><div class="rr-scroll"><table class="rr-tbl rr-wide"><thead><tr><th>Level</th><th>Seed</th><th>Mines</th><th>Lemonade</th><th>Paint</th><th>Pellets</th><th>Machines and traps</th></tr></thead><tbody id="rr-nums"></tbody></table></div></div>
   <p>More seed does not make a level easier. The five dishes are the same on every level, so a road with 111 heaps, as on level 15, gives you 111 chances to miss one. The clean-level bonus of 10,000 points needs every one of them.</p>
-  <p>Level 13 is the most heavily mined, with 107. The number of mines goes down after it and the number of heaps goes up. After level 16 <a href="discoveries.html#folks">the game says goodbye</a> and goes back to the title.</p>
+  <p>Level 13 is the most heavily mined, with 107. Level 15 has the most seed, 111 heaps. After level 16 <a href="discoveries.html#folks">the game says goodbye</a> and goes back to the title.</p>
 </section>
 <section id="format">
   <p class="fig">04 · How a level is stored</p>
   <h2 class="t">One byte for each column says what lies there</h2>
   <p class="lede">A landscape is a map of 24 rows of 512 characters. A level adds two tracks to it, each with one byte for each column.</p>
   <p>In the object track, three bits say what the thing is and five say which row it lies in (<code>object_track</code>). Before a life begins, the game walks along the track and writes the things into the map (<code>place_objects</code>), and <a href="discoveries.html#lost-mine">it loses one mine doing so</a>. One column can therefore hold only one object.</p>
-  <p>The machine track works in the other direction (<code>machine_track</code>). Every frame, the game looks at the 45 columns in front of the picture's left edge and at what stands in them (<code>scan_machine_track</code>). It takes the first thing it finds, so there is never more than one machine to take at a time.</p>
+  <p>The machine track works in the other direction (<code>machine_track</code>). Every frame, the game looks along the picture from its left edge, 45 columns, and takes the first thing it finds (<code>scan_machine_track</code>), so there is never more than one machine to take at a time.</p>
 </section>
 </main>
 <footer style="margin:16px 0 0;padding:22px var(--gx) 0;border-top:1px solid #e0ded8;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;color:#80838a"><a href="https://github.com/gamesexplained/gamesexplained" style="color:#1f5fa8;text-decoration:none">GitHub</a> · <a href="https://discord.gg/3V9GWyRDWV" style="color:#1f5fa8;text-decoration:none">Discord</a><br>© Games Explained contributors. Write-ups, facts and symbol maps are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:#1f5fa8;text-decoration:none">CC BY-SA 4.0</a>; code under <a href="https://opensource.org/licenses/MIT" style="color:#1f5fa8;text-decoration:none">MIT</a></footer>
@@ -161,7 +162,7 @@ RR.ready.then(async () => {
     const k = l & 3, map = maps[k].slice();
     rrObjects(T[l]).forEach(([c, t, r]) => { const a = r * 512 + c; if (t === 1) map[a] = 0; else if (t === 2) { map[a] = 0x2e; map[a + 1] = 0x2f; } else if (t === 3) { map[a] = 0x2d; map[a + 512] = 0x2c; } else if (t === 4) { map[a] = 0x1e; map[a + 1] = 0x1f; } else map[a] = 0x2b; });
     g.drawImage(RR.land(map, sets[k], 0, 512, 0, 24, SPLIT[k]), 0, 0);
-    rrMachines(T[l]).forEach(([c, t, h]) => { const x = c * 8, y = h - 59;
+    rrMachines(T[l]).forEach(([c, t, h]) => { const x = c * 8 - 24, y = h - 59;
       if (t === 1) RR.put(g, 0xf7, 11, x, y); else if (t === 2) RR.put(g, 0xdb, 2, x, y); else if (t === 3) RR.put(g, 0xef, 1, x, y + 10); else if (t === 4) RR.put(g, 0x8f, 14, x, y); else if (t === 8) RR.put(g, 0xfb, 9, x, 0x87 - 59 - 14); else { RR.put(g, 0xe3 + c % 3 * 2, 14, x, y); RR.put(g, 0xe4 + c % 3 * 2, 14, x + 21, y); } });
     const q = count(l); $('rr-info').textContent = `Level ${l + 1}, ${NAMES[k].toLowerCase()}: ${q.o[1]} heaps of seed, ${q.o[2] || 'no'} mines, ${words(q.m)}.`;
     sel.value = l; $('rr-prev').disabled = !l; $('rr-next').disabled = l === 15;

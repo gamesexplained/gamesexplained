@@ -44,6 +44,7 @@ canvas{image-rendering:pixelated;max-width:100%;display:block}
 .rr-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .rr-tbl canvas{max-width:none}
 .rr-wide{min-width:580px}
+@media (max-width:600px){.rr-stack thead{display:none}.rr-stack,.rr-stack tbody,.rr-stack tr,.rr-stack td{display:block}.rr-stack tr{padding:12px 0;border-bottom:1px solid var(--line-soft)}.rr-stack td{border:0;padding:4px 0}.rr-stack td[data-th]::before{content:attr(data-th) ': ';font-weight:700;color:var(--ink-mute)}}
 .rr-scroll{overflow-x:auto}
 .rr-scroll canvas{max-width:none}
 .rr-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
@@ -58,23 +59,25 @@ a{color:var(--link)}
 <header class="hero">
   <p class="eyebrow">1988 · Mindscape</p>
   <h1>Road Runner</h1>
-  <p class="sub">Wile E. Coyote never plans his route. A hundred times a second the game updates the chase, and he may change his speed by a single pixel only about seven times in each of those seconds. That is why you can dodge him.</p>
+  <p class="sub">Wile E. Coyote never plans his route. A hundred times a second the game updates the chase, and he may change his speed by a single pixel only about six times in each of those seconds. That is why you can dodge him.</p>
 </header>
 <main class="wrap">
 <section id="chase">
   <p class="fig">01 · The chase</p>
   <h2 class="t">He turns like a truck, so change direction late</h2>
-  <p class="lede">On foot, Wile E. adds his speed to his position on every fourth pass of the main loop. The game makes about 100 passes a second. After every 15 or so, he changes each of his two speeds by one towards the place where you are at that moment.</p>
-  <div class="plate"><div class="rr-row"><button id="rr-foot" aria-pressed="true">On foot</button><button id="rr-skate" aria-pressed="false">On his skateboard</button></div><canvas id="rr-road" class="rr-full" width="304" height="128" tabindex="0" role="img" aria-label="The Road Runner and Wile E. Coyote on the road. Drag the Road Runner or use the arrow keys."></canvas><p class="rr-out" id="rr-say"></p><p class="cap">Drag the Road Runner along the road, or click the road and use the arrow keys. Wile E. follows the game's own rule. The road does not scroll here, and the Road Runner can move in the game only from the left third of the screen to its middle.</p></div>
-  <p>His top speed is 3 pixels at a time sideways and 2 up or down (<code>chase_runner</code>). To turn round from full speed he needs six changes, close to a second, and he goes on running the wrong way for half of it. Skidding past you is part of the rule, and the game has drawings of him pulling up for it.</p>
-  <p>The skateboard changes one number. He then moves on every second pass instead of every fourth, so he covers twice the ground between two changes of mind. He is faster and turns in a wider curve.</p>
-  <p>He has caught you when he is within 6 pixels sideways and 10 lines up or down (<code>check_catch</code>). On most of his machines he reaches 11 pixels sideways, but only 4 lines up or down.</p>
+  <p class="lede">On foot, Wile E. adds his speed to his position on every fourth pass of the main loop. The game makes about 100 passes a second. After every 16, he changes each of his two speeds by one towards the place where you are at that moment.</p>
+  <div class="plate"><div class="rr-row"><button id="rr-foot" aria-pressed="true">On foot</button><button id="rr-skate" aria-pressed="false">On his skateboard</button></div><canvas id="rr-road" class="rr-full" width="304" height="128" tabindex="0" role="img" aria-label="The Road Runner and Wile E. Coyote on the road. Drag the Road Runner or use the arrow keys."></canvas><p class="rr-out" id="rr-say"></p><p class="cap">Drag the Road Runner along the road, or click the road and use the arrow keys. Wile E. follows the game's own rule. The road does not scroll here. In the game it does, and the Road Runner keeps to the part from about a quarter to nearly three quarters of the way across.</p></div>
+  <p>His top speed is 3 pixels at a time sideways and 2 up or down (<code>chase_runner</code>). That makes 75 pixels a second against your 100. On open road he cannot catch you on foot, so he needs you to stop, turn back, or run into something. To turn round from full speed he needs six changes, close to a second, and he goes on running the wrong way for half of it. Skidding past you is part of the rule, and the game has drawings of him pulling up for it.</p>
+  <p>The skateboard changes one number. He then moves on every second pass instead of every fourth: 150 pixels a second, and twice the ground between two changes of mind. He is faster than you and turns in a wider curve.</p>
+  <p>He gets it because you outran him. The game counts the steps that the road scrolls while he hangs at the edge of the picture (<code>pinned_steps</code>). After 20 of them, less than half a second in all, the skateboard is under his feet.</p>
+  <p>He has caught you when he is within 6 pixels sideways and 10 lines up or down (<code>check_catch</code>). On the skateboard, the rocket, and the pogo stick he reaches 11 pixels sideways, but only 4 lines up or down.</p>
 </section>
 <section id="taunt">
   <p class="fig">02 · Playing chicken</p>
-  <h2 class="t">Standing next to him for just over half a second is worth 2,000 points</h2>
-  <p class="lede">The Road Runner scores for his nerve. Stay within 24 pixels and 19 lines of a Wile E. who is on foot, for 60 passes in a row, and he sticks out his tongue.</p>
-  <p>The countdown (<code>check_taunt</code>) starts again as soon as the two part. It leaves little room: he catches you at 6 pixels, so you have to keep moving at his pace with him on your tail. The demonstration above counts the taunt too.</p>
+  <h2 class="t">Staying next to him is worth 2,000 points every second and a half</h2>
+  <p class="lede">The Road Runner scores for his nerve. Stand still or run left within 24 pixels and 19 lines of a Wile E. who is on foot. After 60 passes, just over half a second, he sticks out his tongue.</p>
+  <p>The count (<code>taunt_counter</code>) starts again when the two part. It also starts again with every step up, down, or right, so you cannot earn it by dancing around him. It leaves little room: he catches you at 6 pixels.</p>
+  <p>The game does not clear the count when it gives the points. As long as he stays that close, the next 2,000 follow as soon as the tongue is back in. The demonstration above shows the count.</p>
   <p>Nothing else you can do on the road is worth so much. Only what happens to Wile E. when one of his machines fails can bring more, and <a href="#machines">that sum is left to chance</a>.</p>
 </section>
 <section id="hunger">
@@ -82,33 +85,56 @@ a{color:var(--link)}
   <h2 class="t">The window at the top is a hunger clock</h2>
   <p class="lede">The little Road Runner in the window has five dishes of seed. When the last one is empty, the big one faints on the road.</p>
   <div class="plate"><div class="rr-row"><button id="rr-eat">Eat a heap</button><button id="rr-miss">Leave a heap behind</button></div><canvas id="rr-window" class="rr-full" width="220" height="60"></canvas><p class="rr-out" id="rr-hun"></p><p class="cap">The window as the game draws it, with its hunger clock running. A dish empties for each heap left behind and for each ten seconds without a meal.</p></div>
-  <p>Dishes empty for two reasons. A heap that leaves the right edge of the picture takes one with it (<code>check_passed_objects</code>). So does going without food for 1,024 passes, about ten seconds (<code>main_loop</code>). Eating sets the ten seconds back to the start, but it never fills a dish again. Only a new life or a new level does.</p>
+  <p>Dishes empty for two reasons. One is a heap you left behind (<code>check_passed_objects</code>). The game is fair about it: the road can be run back by up to 20 columns, and a heap off the screen counts as missed only when you can no longer go back for it. So does going without food for 1,024 passes, about ten seconds (<code>main_loop</code>). Eating sets the ten seconds back to the start, but it never fills a dish again. Only a new life or a new level does.</p>
   <p>Eating without missing raises the price of seed. The first heap is worth 100 points, the next 200, and so on up to 900. One missed heap takes you back to 100 (<code>score_seed</code>).</p>
 </section>
 <section id="machines">
   <p class="fig">04 · Wile E.'s machines</p>
   <h2 class="t">Three of his machines break down after a fixed distance</h2>
-  <p class="lede">Three of his machines wait on the road, and he walks over to take them. While he rides one, the game counts how many columns of road have gone by (<code>ride_columns</code>). At a number of its own, each machine fails.</p>
-  <div class="plate"><div class="rr-scroll"><table class="rr-tbl rr-wide"><thead><tr><th></th><th>Machine</th><th>What he does with it</th><th>How it ends</th></tr></thead><tbody id="rr-mach"></tbody></table></div></div>
+  <p class="lede">Three of his machines wait on the road, and he walks over to take them. While he rides one, the game counts how many columns of road have gone by (<code>ride_columns</code>). At a number of its own, each machine fails. As long as one stands on the picture he walks to it and leaves you alone: he cannot catch you on the way.</p>
+  <div class="plate"><div><table class="rr-tbl rr-stack"><thead><tr><th></th><th>Machine</th><th>What he does with it</th><th>How it ends</th></tr></thead><tbody id="rr-mach"></tbody></table></div></div>
   <p>The end of a rocket, a pogo stick, or a helicopter gives you between 1,000 and 8,000 points, drawn at random. A column is one character, so the rocket's 55 are less than one and a half screens. You win by keeping the road moving.</p>
-  <p>The skateboard is the exception. He gets it from nowhere, when he has been stuck at the edge of the picture for too long (<code>pinned_steps</code>), and it is timed by the clock. He loses it on the high ground of the canyon levels.</p>
-  <p>Catching you does not cost him his machine. When you start again he still has it, and the road has moved back by up to ten columns (<code>lose_life</code>).</p>
+  <p>The skateboard is the exception. He gets it <a href="#chase">when you outrun him</a>, and it is timed by the clock. He loses it on the high ground of the canyon levels.</p>
+  <p>Catching you does not cost him a rocket, a pogo stick, or a helicopter. When you start again he still has it, and the road has moved back by up to ten columns (<code>lose_life</code>). He loses only the skateboard. <a href="discoveries.html#maze-life">The maze levels have a rule of their own</a>.</p>
+</section>
+<section id="rocket">
+  <p class="fig">05 · The rocket</p>
+  <h2 class="t">The rocket comes one lane below you, unless you sit still</h2>
+  <p class="lede">Before the rocket comes back, the game divides your height on the road by 24 to see which lane you are in. Then it sends the rocket down the next lane towards you, the one below (<code>choose_rocket_lane</code>).</p>
+  <div class="plate"><canvas id="rr-rocket" class="rr-full" width="304" height="128" tabindex="0" role="img" aria-label="The road with its lanes, the Road Runner, and Wile E. Coyote on the rocket. Drag the Road Runner up or down or use the arrow keys."></canvas><p class="rr-out" id="rr-rsay"></p><p class="cap">Drag the Road Runner up or down, or click the road and use the arrow keys. The marks at the left are the lanes the game counts.</p></div>
+  <p>He has to pass within 4 lines of you to catch you, so a rocket in the lane below goes by. The game also counts how often it finds you where you were the last time. The third time running, the rocket comes at your exact height. Change lanes now and then and it never aims at you.</p>
+  <p>The lowest lane is the place to avoid. There is no lane below it, so the rocket comes down that one, close to where you are.</p>
+  <p>It was meant to be less predictable. There is code for the lane above as well, and a byte that chooses between the two (<code>rocket_lane_way</code>). The byte is never set to the value for the lane above.</p>
+</section>
+<section id="helicopter">
+  <p class="fig">06 · The helicopter</p>
+  <h2 class="t">From the air, Wile E. cannot catch a running bird</h2>
+  <p class="lede">In the helicopter he flies faster than anything else on the road, up to 7 pixels at a time. He can sit right on top of the Road Runner, and nothing happens.</p>
+  <p>The routine for the helicopter asks first what the Road Runner is doing (<code>wile_in_helicopter</code>). Only if he is burnt, has fainted, or is having a drink does it go on to test for a catch. The bombs are there to bring that about. He throws them in both directions, and a new one as soon as the last is done.</p>
+  <p>So keep clear of the bombs, and leave the lemonade on levels 8, 12, and 16 until he has crashed.</p>
 </section>
 <section id="traps">
-  <p class="fig">05 · Traps for both</p>
+  <p class="fig">07 · Traps for both</p>
   <h2 class="t">What hurts you hurts him too</h2>
   <p class="lede">Most things on the road act on both characters. The game runs one set of tests for the Road Runner (<code>touch_objects</code>) and another for Wile E. (<code>wile_touches_objects</code>).</p>
-  <div class="plate"><div class="rr-scroll"><table class="rr-tbl rr-wide"><thead><tr><th></th><th>On the road</th><th>The Road Runner</th><th>Wile E. Coyote</th></tr></thead><tbody id="rr-things"></tbody></table></div></div>
-  <p>A jump lasts 35 passes, a third of a second. While it lasts, everything lying on the road is ignored, and so is your stick (<code>start_jump</code>, <code>read_stick</code>). The jump also protects you from a cannonball, but not from a vehicle or from Wile E. himself.</p>
-  <p>Wile E. has a jump of his own, for cannonballs. He uses it only when he is not running to the right, and when he is moving slowly it is a toss of a coin (<code>wile_meets_ball</code>).</p>
+  <div class="plate"><div><table class="rr-tbl rr-stack"><thead><tr><th></th><th>On the road</th><th>The Road Runner</th><th>Wile E. Coyote</th></tr></thead><tbody id="rr-things"></tbody></table></div></div>
+  <p>A jump lasts 35 passes, a third of a second. While it lasts, everything lying on the road is ignored, and so is your stick (<code>start_jump</code>, <code>read_stick</code>). It also takes you over a cannonball. It does not help against vehicles, boulders, bombs, or Wile E. himself. <a href="discoveries.html#no-jump">In two directions there is no jump at all</a>.</p>
+  <p>Wile E. has a jump of his own, for cannonballs. Running to the right, he is always hit. Otherwise it is a toss of a coin whether he hops (<code>wile_meets_ball</code>).</p>
+</section>
+<section id="rescue">
+  <p class="fig">08 · Saved by a car</p>
+  <h2 class="t">A car that flattens Wile E. brings you back to life</h2>
+  <p class="lede">Burnt by a mine or dazed by a boulder, the Road Runner cannot move, and Wile E. walks up to take him. If a vehicle or a boulder runs him over on the way, the Road Runner is well again and can run on.</p>
+  <p>The routine that flattens Wile E. gives you the points and then puts the Road Runner's state back to normal (<code>flatten_wile</code>). It leaves him alone only when he has fainted, is drinking, is already on a bumper, or is invisible. So a mine does not have to cost a life on a busy road.</p>
 </section>
 <section id="score">
-  <p class="fig">06 · Points</p>
+  <p class="fig">09 · Points</p>
   <h2 class="t">The big bonuses reward a clean level</h2>
   <p class="lede">At the end of a level the game adds up four things. Two of them are all or nothing: 10,000 points if you missed no seed, and 10,000 if no glass of lemonade was missed.</p>
   <div class="plate"><img class="rr-shot" src="reference/summary.png" alt="END OF LEVEL 05 with four lines of bonuses"><p class="cap">The summary with sample figures in it: three heaps missed, five times for Wile E., four mines, and one glass missed.</p></div>
   <p>Each time Wile E. is blown up by a mine, hit by a cannonball, or run over counts for 500 (<code>wile_destroyed</code>). So does each mine you jump. His own crashes with a rocket or a helicopter do not count here, because they gave their points already.</p>
-  <p>The glass is a race. If Wile E. drinks one, the game counts it as one that you missed (<code>wile_drinking</code>), although it gives you 1,000 points when he starts.</p>
+  <p>The lemonade is a race. You get 1,000 points when Wile E. starts to drink a glass, but the glass then counts as missed (<code>wile_drinking</code>), and the 10,000 are gone.</p>
+  <p>Staying alive is worth something too. The game adds 10 points for every 64 passes of the main loop, about 150 every ten seconds. It stops adding while the Road Runner is burnt, dazed, starving, invisible, or caught.</p>
   <p>Extra lives come at 30,000, 60,000, and 90,000 points, and again at the same steps in every further 100,000 (<code>add_score</code>). The game shows and keeps the number of lives in two digits, and it stops adding at 98.</p>
 </section>
 </main>
@@ -187,14 +213,28 @@ const rrTaunt = s => {
   if (s.state || (s.wx >> 8) !== (s.rx >> 8) || rrGap(s.rx, s.wx) >= 25 || rrGap(s.ry, s.wy) >= 20) { s.near = 0; return false; }
   return ++s.near >= 60;
 };
+// one pass of runner_runs and runner_taunts as far as the taunt goes. A stick held up (1), down (2) or right (8) but
+// not left (4) sets the count back and pulls the tongue in. s.tongue is the passes it stays out, 151 with the last
+const rrNerve = (s, stick) => {
+  const back = !(stick & 4) && (stick & 11) > 0; let won = false;
+  if (s.tongue) s.tongue = back ? 0 : s.tongue - 1; else if (rrTaunt(s)) { won = true; s.tongue = back ? 1 : 151; }
+  if (back) s.near = 0;
+  return won;
+};
+// the height at which the rocket comes back, from choose_rocket_lane: s.last is the lane it found before
+const rrRocket = (s, y) => {
+  let lane = Math.floor((y - 0x80 & 255) / 24);
+  if (lane !== s.last) { s.last = lane; s.reps = 0; } else if (++s.reps >= 3) { s.reps = 0; return y; }
+  return [0xa2, 0xa2, 0xba, 0xd2, 0xe4, 0xe4][lane + 1];
+};
 // end of rr-chase
 RR.ready.then(() => {
   const $ = id => document.getElementById(id);
   // the chase, on a stretch of the first landscape's road
   { const cv = $('rr-road'), g = cv.getContext('2d'), road = RR.land1(300, 38, 8, 16), X0 = 24, Y0 = 0x7a;
-    let s, held = 0, note = '', wait = 0; const key = {}, reset = st => { s = { state: st, rx: 120, ry: 0xaa, wx: 300, wy: 0xc0, vx: 0, vy: 0, pass: 0, count: 0, near: 0 }; note = ''; wait = 0; held = 0; };
-    let gx = 120, gy = 0xaa, face = 0, tongue = 0;
-    const pick = st => { reset(st); gx = s.rx; gy = s.ry; $('rr-foot').setAttribute('aria-pressed', st === 0); $('rr-skate').setAttribute('aria-pressed', st === 1); };
+    let s, held = 0, note = '', wait = 0; const key = {}, reset = st => { s = { state: st, rx: 120, ry: 0xaa, wx: 300, wy: 0xc0, vx: 0, vy: 0, pass: 0, count: 0, near: 0, tongue: 0 }; note = ''; wait = 0; held = 0; };
+    let gx = 120, gy = 0xaa, face = 0, tongue = 0, won = 0;
+    const pick = st => { reset(st); won = 0; tongue = 0; gx = s.rx; gy = s.ry; $('rr-foot').setAttribute('aria-pressed', st === 0); $('rr-skate').setAttribute('aria-pressed', st === 1); };
     $('rr-foot').onclick = () => pick(0); $('rr-skate').onclick = () => pick(1); pick(0);
     const at = e => { const r = cv.getBoundingClientRect(); gx = (e.clientX - r.left) * cv.width / r.width + X0 - 12; gy = (e.clientY - r.top) * cv.height / r.height + Y0 - 6; };
     cv.style.touchAction = 'none'; let drag = false;
@@ -208,7 +248,7 @@ RR.ready.then(() => {
         if (drag) { dx = Math.sign(Math.round(gx) - s.rx); dy = Math.sign(Math.round(gy) - s.ry); } else { dx = (key.ArrowRight || 0) - (key.ArrowLeft || 0); dy = (key.ArrowDown || 0) - (key.ArrowUp || 0); }
         s.rx = Math.max(26, Math.min(300, s.rx + dx)); s.ry = Math.max(0x8c, Math.min(0xe0, s.ry + dy)); face = dx || dy ? dx || 9 : 0;
         rrStep(s);
-        if (tongue) tongue--; else if (rrTaunt(s)) { tongue = 150; s.near = 0; note = 'The taunt: 2,000 points.'; }
+        if (rrNerve(s, (dx < 0 ? 4 : 0) | (dx > 0 ? 8 : 0) | (dy < 0 ? 1 : 0) | (dy > 0 ? 2 : 0))) { won += 2000; note = `The taunt: ${won.toLocaleString('en')} points.`; } tongue = s.tongue;
         if (rrCatch(s)) { wait = 75; note = 'Caught.'; }
       }
       draw(f);
@@ -219,9 +259,23 @@ RR.ready.then(() => {
       const wi = () => { if (s.state) RR.pair(g, near ? (right ? 0x5d : 0x4e) + (a & 1) : right ? M[0x8144 + (a & 1)] : M[0x8142 + (a & 1)], (right ? 0xe1 : 0xdf) + (a & 1), 9, 9, wx, wy); else RR.pair(g, near ? (right ? 0x56 : 0x47) + (a & 1) : M[(right ? 0x8137 : 0x8131) + a], M[(right ? 0x8134 : 0x812e) + a], 9, 9, wx, wy); };
       if (wy > y) { rr(); wi(); } else { wi(); rr(); }
       const word = (v, n, p) => v ? Math.abs(v) + ' ' + (v < 0 ? n : p) : '0';
-      const ln = `His speed: ${word(s.vx, 'left', 'right')}, ${word(s.vy, 'up', 'down')}. ${note}`; if ($('rr-say').textContent !== ln) $('rr-say').textContent = ln;
+      const ln = `His speed: ${word(s.vx, 'left', 'right')}, ${word(s.vy, 'up', 'down')}. Taunt: ${Math.min(60, s.near)} of 60. ${note}`; if ($('rr-say').textContent !== ln) $('rr-say').textContent = ln;
     };
     window.rrChaseState = () => s; RR.run(cv, frame); draw(0); }
+  // the rocket: out of the picture for 100 passes, then across it at 2 pixels a pass
+  { const cv = $('rr-rocket'), g = cv.getContext('2d'), road = RR.land1(300, 38, 8, 16), X0 = 24, Y0 = 0x7a, key = {}; let ry = 0xa8, gy = ry, drag = false, x = 0x16e, way = -1, wait = 10, y = 0xba, say = '', hit = 0; const s = { last: 255, reps: 0 };
+    const at = e => { const r = cv.getBoundingClientRect(); gy = (e.clientY - r.top) * cv.height / r.height + Y0 - 6; };
+    cv.style.touchAction = 'none'; cv.onpointerdown = e => { drag = true; cv.setPointerCapture(e.pointerId); at(e); }; cv.onpointermove = e => { if (drag) at(e); }; cv.onpointerup = cv.onpointercancel = () => { drag = false; };
+    cv.onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { key[e.key] = 1; e.preventDefault(); } }; cv.onkeyup = e => { delete key[e.key]; }; cv.onblur = () => { for (const k in key) delete key[k]; };
+    const draw = f => { g.drawImage(road, 0, 0); g.fillStyle = C64.PAL[1]; for (let l = 0; l < 5; l++) { const top = 0x80 + 24 * l - Y0 + 14; g.fillRect(0, top, 6, 1); if (Math.floor((ry - 0x80) / 24) === l) g.fillRect(0, top, 3, Math.min(24, 128 - top)); }
+      const a = RR.step3(f), M = RR.M, b = f & 1, rk = () => { if (wait) return; RR.put(g, (way < 0 ? 0xdb : 0xdd) + b, 2, x - X0, y - Y0); RR.pair(g, way < 0 ? M[0x8140 + b] : 0x5d + b, way < 0 ? 0x40 : 0x50, 9, 9, x - X0, y - Y0); }, bird = () => hit ? RR.pair(g, M[0x81ce + a], 0xb2, 14, 8, 96, ry - Y0) : RR.pair(g, 0xa6 + (a & 1), M[0x812b + a], 14, 8, 96, ry - Y0);
+      if (y > ry) { bird(); rk(); } else { rk(); bird(); } if ($('rr-rsay').textContent !== say) $('rr-rsay').textContent = say; };
+    const frame = f => { for (let i = 0; i < 2; i++) {
+        if (hit) { if (!--hit) { s.last = 255; s.reps = 0; x = 0x16e; way = -1; wait = 100; } continue; }
+        const d = drag ? Math.sign(Math.round(gy) - ry) : (key.ArrowDown || 0) - (key.ArrowUp || 0); ry = Math.max(0x8c, Math.min(0xe0, ry + d));
+        if (wait) { if (--wait === 10 || !say) { y = rrRocket(s, ry); say = y === ry && !s.reps ? 'The same lane again: this time he comes at your height.' : `You are in lane ${s.last + 1}. He takes the lane below.${s.reps ? ` Times you were still there: ${s.reps}.` : ''}`; if (s.last >= 4) say = 'You are in the lowest lane, and so is he.'; } continue; }
+        x += 2 * way; if (Math.abs(x - 120) < 12 && Math.abs(y - ry) < 5) { hit = 150; say = 'Caught.'; } else if (x < 4 || x > 0x16e) { way = -way; wait = 100; } } draw(f); };
+    window.rrRocketSay = () => say; RR.run(cv, frame); draw(0); }
   // the hunger window: raster_window's walk to the next full dish and its poses
   { const cv = $('rr-window'), g = cv.getContext('2d'); let left, clock, x, pose, streak, full, msg;
     const reset = () => { left = 4; clock = 0; x = 0xcf; pose = 0x90; streak = 0; full = [1, 1, 1, 1, 1]; msg = 'Five full dishes.'; }; reset();
@@ -240,21 +294,21 @@ RR.ready.then(() => {
     }); }
   // tables with the things themselves in them
   const anim = [], pic = (w, h, fn) => { const c = RR.mk(w, h); c.style.width = w * 2 + 'px'; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; anim.push(f => { g.fillStyle = C64.PAL[12]; g.fillRect(0, 0, w, h); fn(g, f); }); return c; };
-  const row = (tb, c, cells) => { const tr = document.createElement('tr'), td = document.createElement('td'); td.append(c); tr.append(td); cells.forEach(t => { const d = document.createElement('td'); d.innerHTML = t; tr.append(d); }); tb.append(tr); };
+  const row = (tb, c, cells) => { const tr = document.createElement('tr'), td = document.createElement('td'); td.append(c); tr.append(td); cells.forEach((t, i) => { const d = document.createElement('td'); d.innerHTML = t; if (i) d.dataset.th = tb.parentNode.tHead.rows[0].cells[i + 1].textContent; tr.append(d); }); tb.append(tr); };
   const A = RR.M, m = $('rr-mach');
   row(m, pic(34, 44, (g, f) => RR.pair(g, A[0x8142 + (f >> 3 & 1)], 0xdf + (f >> 3 & 1), 9, 9, 5, 22)), ['Skateboard', 'The ordinary chase at twice the pace.', 'After about 13 seconds.']);
-  row(m, pic(62, 44, (g, f) => { RR.put(g, 0xdb + (f >> 3 & 1), 2, 30, 22); RR.pair(g, A[0x8140 + (f >> 3 & 1)], 0x40, 9, 9, 30, 22); }), ['Rocket', 'Crosses the picture and comes back on a road near yours, after a second outside it.', 'It explodes after 55 columns.']);
-  row(m, pic(34, 66, (g, f) => { const t = f % 25 / 25, y = 40 - 22 * Math.sin(Math.PI * t); RR.put(g, t < .12 || t > .88 ? 0xf1 : 0xf0, 1, 5, y); RR.pair(g, 0x4d, 0x45, 9, 9, 5, y - 11); }), ['Pogo stick', 'Hops of half a second, some to where you are and some to a place drawn at random.', 'It breaks after 125 columns.']);
-  row(m, pic(40, 64, (g, f) => { RR.put(g, 0x8c + RR.step3(f), 14, 9, 14); RR.pair(g, 0x6b, 0x74, 9, 9, 5, 34); }), ['Helicopter', 'Follows you in the air and throws a bomb each time he comes in from the right.', 'It crashes after 220 columns.']);
+  row(m, pic(62, 44, (g, f) => { RR.put(g, 0xdb + (f >> 3 & 1), 2, 30, 22); RR.pair(g, A[0x8140 + (f >> 3 & 1)], 0x40, 9, 9, 30, 22); }), ['Rocket', 'Crosses the picture, waits a second outside it, and comes back <a href="#rocket">one lane below yours</a>.', 'It explodes after 55 columns.']);
+  row(m, pic(34, 66, (g, f) => { const t = f % 25 / 25, y = 40 - 22 * Math.sin(Math.PI * t); RR.put(g, t < .12 || t > .88 ? 0xf1 : 0xf0, 1, 5, y); RR.pair(g, 0x4d, 0x45, 9, 9, 5, y - 11); }), ['Pogo stick', 'Hops of half a second. Nearly four in five go to a place drawn at random, the others to where you are.', 'It breaks after 125 columns.']);
+  row(m, pic(40, 64, (g, f) => { RR.put(g, 0x8c + RR.step3(f), 14, 9, 14); RR.pair(g, 0x6b, 0x74, 9, 9, 5, 34); }), ['Helicopter', 'Follows you in the air and throws bombs, but <a href="#helicopter">he cannot catch you while you can run</a>.', 'It crashes after 220 columns.']);
   const glyphs = (cells) => pic(20, 20, g => cells.forEach(([ch, x, y]) => { for (let r = 0; r < 8; r++) { const b = A[0x4800 + ch * 8 + r]; for (let i = 0; i < 4; i++) { const v = b >> 6 - 2 * i & 3; if (v) { g.fillStyle = C64.PAL[[0, 9, 8, 7][v]]; g.fillRect(x + 2 * i, y + r, 2, 1); } } } }));
   const t = $('rr-things');
   row(t, glyphs([[0, 6, 6]]), ['Birdseed', 'Eats it.', 'Runs past.']);
-  row(t, glyphs([[0x2e, 2, 6], [0x2f, 10, 6]]), ['Mine', 'Burnt, and stuck until he is caught. Jump it for 500 points.', 'Burnt for a moment: 200 to 900 points for you, and 500 more at the end.']);
+  row(t, glyphs([[0x2e, 2, 6], [0x2f, 10, 6]]), ['Mine', 'Burnt, and stuck until he is caught or <a href="#rescue">rescued</a>. Jump it for 500 points.', 'Burnt for a moment: 200 to 900 points for you, and 500 more at the end.']);
   row(t, glyphs([[0x2d, 6, 2], [0x2c, 6, 10]]), ['Lemonade', 'Has to stop and drink, for between one and three seconds: 1,000 points.', 'Stops to drink as well: also 1,000 points for you.']);
-  row(t, glyphs([[0x1e, 2, 6], [0x1f, 10, 6]]), ['Invisible paint', 'Flickers for 16 seconds. Wile E. loses sight of him and looks around.', 'Cannot be seen at all, and the chase goes on.']);
-  row(t, glyphs([[0x2b, 6, 6]]), ['Iron pellets', 'Half the time, Wile E. takes out a magnet that pulls him back.', 'Runs past.']);
+  row(t, glyphs([[0x1e, 2, 6], [0x1f, 10, 6]]), ['Invisible paint', 'Flickers for 16 seconds. Wile E. loses sight of him, and cannonballs go through him.', 'Cannot be seen at all, and the chase goes on.']);
+  row(t, glyphs([[0x2b, 6, 6]]), ['Iron pellets', 'Half the time, Wile E. takes out a magnet that pulls him back. It is gone when the next machine or trap comes in sight.', 'Runs past.']);
   row(t, pic(52, 30, (g, f) => { const a = f >> 2 & 1; RR.put(g, A[0x819e + a * 6], 14, 2, 5); RR.put(g, A[0x819f + a * 6], 14, 23, 5); }), ['Vehicle', 'Carried off on the bumper: a life lost.', 'Flattened for two seconds: 200 to 900 points for you.']);
-  row(t, pic(30, 26, (g, f) => RR.put(g, 0xfb + RR.step3(f >> 1), 9, 3, 3)), ['Boulder', 'Dazed, and stuck until he is caught.', 'Flattened, as by a vehicle.']);
+  row(t, pic(30, 26, (g, f) => RR.put(g, 0xfb + RR.step3(f >> 1), 9, 3, 3)), ['Boulder', 'Dazed, and stuck until he is caught or <a href="#rescue">rescued</a>.', 'Flattened, as by a vehicle.']);
   RR.run(m, f => anim.slice(0, 4).forEach(q => q(f))); RR.run(t, f => anim.slice(4).forEach(q => q(f))); anim.forEach(q => q(0));
 });
 </script>

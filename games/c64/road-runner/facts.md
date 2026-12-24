@@ -94,13 +94,36 @@ the window at the top (`raster_window`), then as the characters
 - Extra life when a sum ends at the ten-thousands digit and leaves 3, 6 or
   9 there (`add_score`): 30,000, 60,000, 90,000, 130,000 and so on.
 - Hunger: five dishes (`dishes_left`). One empties for each heap that
-  goes past (`check_passed_objects`), and after 1,024 passes without
+  is 20 columns beyond the picture's right edge, or as many as the road can
+  still go back (`check_passed_objects`), and after 1,024 passes without
   eating. Below 0 the Road Runner starves (`runner_starves`).
 - Summary: 10,000 for no heap missed, 500 for each time Wile was
   destroyed, 500 for each mine hopped, 10,000 for no glass missed
   (`end_of_level`, *live*).
 - A lost life moves the road back up to 10 columns and gives Wile his
-  machine again (`lose_life`).
+  rocket, pogo stick or helicopter again, not the skateboard (`lose_life`).
+  On the maze landscape a life lost right of column 383 starts the level
+  again, and one lost at columns 208 to 335 gives him a pogo stick (*live*
+  at columns 400, 360 and 300, with the column poked).
+- The taunt: 60 passes in reach, standing or running left. Up, down and
+  right set the count to 0 (`runner_runs`); giving the points does not, so
+  2,000 more follow every 152 passes (*live*, 76 frames apart).
+- Fire does not jump while the stick is straight up or down: `runner_runs`
+  ends the jump on its first pass (*live*, stick only). While he is
+  invisible the count runs at half speed and a jump lasts 70 passes.
+- The rocket comes back in the lane below the Road Runner's, a lane being 24
+  lines from Y `$80`. The third time running that the lane is the same as
+  the time before, it takes his exact height (`choose_rocket_lane`).
+  `rocket_lane_way` is `$FF` from the file and only ever set to 1, so the
+  lane above is never taken.
+- From the helicopter Wile catches only a Road Runner who is burnt, starved
+  or drinking (`wile_in_helicopter`, *live*). On foot, with a rocket, pogo
+  stick or helicopter on the picture, he catches nobody (`wile_on_foot`).
+- A vehicle or boulder that flattens Wile sets a burnt or dazed Road Runner
+  back to normal (`flatten_wile`).
+- Speeds: the Road Runner a pixel a pass; Wile up to 3 pixels every fourth
+  pass on foot, every second on the skateboard, which he gets after 20
+  scroll steps at the edge of the picture (`pinned_steps`).
 - The shortcut: `check_shortcut` looks for map columns 463 to 466 above Y
   `$82` on level 1 when `shortcut_level` is not 0. `game_over` stores the
   level reached; `finish_game` clears it. *Live* with the stick alone
@@ -198,15 +221,18 @@ wrong about its subject: the order of two pictures in a turn, legs taken for
 the end of a spring, a spring he was said to bounce on, a bit that also marks
 a boulder still waiting, two high bytes named after their own labels, and a
 glass said to be lifted. All seven were corrected, with the other comments
-that made the same mistakes. The share of all comments wrong before those
-corrections is between 5.8 and 22.2 per cent (95 % interval), so the listing
+that made the same mistakes. The review of the pages then found seven more: on the heaps left behind, the
+road's way back, the cannonball, the lost life, the helicopter, and two on the
+rocket's lane. They are corrected too. The share of all comments wrong before
+those corrections is between 5.8 and 22.2 per cent (95 % interval), so the listing
 is worth an audit.
 
 ## Ports
 
 - `test_chase.js` holds the chase on How it works to the game's own code:
-  60,000 steps of the chase, 60,000 positions for the catch, and 60,000 for
-  the taunt.
+  60,000 steps of the chase, 60,000 positions for the catch and for the
+  taunt, 80,000 passes of the taunt with a moving stick, and 20,000 returns
+  of the rocket.
 - `test_music.js` holds the music player to the game's own driver: 39,759
   frames of the tunes and effects, every write to the sound chip.
 - `test_levels.js` holds the objects on Levels to `place_objects`, run on the

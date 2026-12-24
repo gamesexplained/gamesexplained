@@ -44,6 +44,7 @@ canvas{image-rendering:pixelated;max-width:100%;display:block}
 .rr-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .rr-tbl canvas{max-width:none}
 .rr-wide{min-width:580px}
+@media (max-width:600px){.rr-stack thead{display:none}.rr-stack,.rr-stack tbody,.rr-stack tr,.rr-stack td{display:block}.rr-stack tr{padding:12px 0;border-bottom:1px solid var(--line-soft)}.rr-stack td{border:0;padding:4px 0}.rr-stack td[data-th]::before{content:attr(data-th) ': ';font-weight:700;color:var(--ink-mute)}}
 .rr-scroll{overflow-x:auto}
 .rr-scroll canvas{max-width:none}
 .rr-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
@@ -66,8 +67,8 @@ a{color:var(--link)}
   <h2 class="t">The stick runs, the button jumps</h2>
   <p class="lede">The game reads the joystick once in each pass of its main loop (<code>read_stick</code>), about 100 times a second.</p>
   <div class="plate"><div class="rr-scroll"><table class="rr-tbl"><thead><tr><th>You do</th><th>The Road Runner</th></tr></thead><tbody>
-  <tr><td>Hold a direction, diagonals too</td><td>Runs that way, a pixel in each pass. At the left third of the picture he stops and the road moves instead.</td></tr>
-  <tr><td>Press fire</td><td>Jumps, for a third of a second. Holding the button does not jump again.</td></tr>
+  <tr><td>Hold a direction, diagonals too</td><td>Runs that way, a pixel in each pass. About a quarter of the way from the left edge he stops and the road moves instead.</td></tr>
+  <tr><td>Press fire</td><td>Jumps, for a third of a second. Holding the button does not jump again. <a href="discoveries.html#no-jump">Straight up or down it does nothing</a>.</td></tr>
   <tr><td>Press fire on the first title page</td><td>Turns to the credits.</td></tr>
   <tr><td>Press fire on the credits</td><td>Starts the game.</td></tr></tbody></table></div></div>
   <p>The stick is not read while he jumps, but the road keeps scrolling the way it was going. A jump at a run therefore carries you over a gap, and a jump from a standstill goes straight up.</p>
@@ -76,7 +77,7 @@ a{color:var(--link)}
   <p class="fig">02 · The limits of the road</p>
   <h2 class="t">You can go back, but only 20 columns</h2>
   <p class="lede">The Road Runner runs from right to left, the opposite of most games. The road follows him back to the right as well, for half a screen.</p>
-  <p>The game remembers how far you have come back from your furthest point (<code>backtrack_columns</code>). When that count reaches 20 columns, the road stops and you can only use the room that is on the screen. Going back can still be worth it: a heap of seed that you passed is lost for good only when it leaves the picture on the right.</p>
+  <p>The game keeps a count of the columns you may still go back (<code>backtrack_columns</code>). It grows to 20 as you run forward and shrinks as you run back. At 0 the road stops, and you can only use the room that is on the screen. Going back can be worth it: a heap of seed that left the picture <a href="how-it-works.html#hunger">does not count as missed</a> as long as you can still get back to it.</p>
   <p>Some ground is slow. On the canyon levels, the rubble along the edges lets the Road Runner move on fewer than a quarter of the passes (<code>move_runner</code>). A jump takes him across it at full speed.</p>
 </section>
 </main>

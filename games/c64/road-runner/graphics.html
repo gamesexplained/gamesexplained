@@ -44,6 +44,7 @@ canvas{image-rendering:pixelated;max-width:100%;display:block}
 .rr-tbl th{font-size:13px;color:var(--ink-mute);font-weight:700}
 .rr-tbl canvas{max-width:none}
 .rr-wide{min-width:580px}
+@media (max-width:600px){.rr-stack thead{display:none}.rr-stack,.rr-stack tbody,.rr-stack tr,.rr-stack td{display:block}.rr-stack tr{padding:12px 0;border-bottom:1px solid var(--line-soft)}.rr-stack td{border:0;padding:4px 0}.rr-stack td[data-th]::before{content:attr(data-th) ': ';font-weight:700;color:var(--ink-mute)}}
 .rr-scroll{overflow-x:auto}
 .rr-scroll canvas{max-width:none}
 .rr-cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
@@ -58,7 +59,7 @@ a{color:var(--link)}
 <header class="hero">
   <p class="eyebrow">1988 · Mindscape</p>
   <h1>Road Runner</h1>
-  <p class="sub">Every figure is two sprites, a body and a pair of legs, so the artist could mix them. Fifteen drawings never made it onto the road.</p>
+  <p class="sub">The Road Runner and Wile E. are two sprites each, a body and a pair of legs, so the artist could mix them. Fifteen drawings never made it onto the road.</p>
 </header>
 <main class="wrap">
 <section id="cast">
@@ -73,7 +74,7 @@ a{color:var(--link)}
   <h2 class="t">The window and the characters are the same eight sprites</h2>
   <p class="lede">The C64 can show eight sprites. The game needs eight for the little window at the top and up to eight more for the road, so it uses each of them twice in every picture.</p>
   <div class="plate"><div class="rr-row"><button data-rr="1" aria-pressed="false">Upper set</button><button data-rr="2" aria-pressed="false">Lower set</button><button data-rr="3" aria-pressed="true">Both</button></div><canvas id="rr-sets" class="rr-full" width="320" height="200" role="img" aria-label="The start of level 1 with the window and the characters"></canvas><p class="rr-out" id="rr-setsay"></p></div>
-  <p>The picture is drawn from top to bottom. When the beam has passed the window, an interrupt gives all eight sprites new places, pictures, and colours (<code>raster_sprites</code>). The window needs a lot for its size: two for the blue box, five for the dishes, and one for the little Road Runner.</p>
+  <p>The picture is drawn from top to bottom. When the beam has passed the window, an interrupt gives all eight sprites new places, pictures, and colours (<code>raster_sprites</code>). The little window takes all eight: two for the blue box, five for the dishes, and one for the little Road Runner.</p>
   <p>The trick has a price. A character cannot be drawn in the band where the window stands, because the sprites are busy there. The road begins below it, so a player does not notice.</p>
 </section>
 <section id="unused">
@@ -81,12 +82,13 @@ a{color:var(--link)}
   <h2 class="t">Secret: fifteen drawings that the game never shows</h2>
   <p class="lede">They sit among the others in memory, and there is no place in the program that asks for them.</p>
   <div class="plate"><div class="rr-cast" id="rr-unused"></div><p class="cap">Loose pieces are shown as they are stored.</p></div>
-  <p>The Road Runner had more steps once, with legs you can make out instead of the blur. Wile E. could wave. The match and the pot belong to a gag that is not in the game. Two more scenes have pictures <em>and</em> a program, and <a href="discoveries.html#idea">still do not appear</a>.</p>
+  <p>The Road Runner had more steps once, with legs you can make out instead of the blur. Wile E. could wave. What looks like a match and a pot on a string are not used anywhere. Two more scenes have pictures <em>and</em> a program, and <a href="discoveries.html#idea">still do not appear</a>.</p>
 </section>
 <section id="screen">
   <p class="fig">04 · The road</p>
   <h2 class="t">Three background colours, one below the other</h2>
   <p class="lede">The landscape is made of characters with four colours. Yellow and two browns are the same everywhere. The fourth, the background, changes on the way down: sky, green ground, and grey road.</p>
+  <div class="plate"><div class="rr-row"><button id="rr-splits" aria-pressed="true">Three background colours</button><button id="rr-nosplits" aria-pressed="false">One</button></div><canvas id="rr-bands" class="rr-full" width="320" height="192" role="img" aria-label="The start of level 1 with and without the two changes of the background colour"></canvas><p class="cap">The start of level 1. The marks at the edges are the two lines where the colour changes. With one colour, all that is left is what the characters draw.</p></div>
   <p>Two interrupts make the change (<code>raster_ground</code>, <code>raster_road</code>), and each landscape has its own two lines for it (<code>landscape_splits</code>). The road's grey is therefore not drawn. It is what you see where nothing else is.</p>
   <p>The game keeps two copies of the screen. While one is shown, the other is moved along by one character, in portions, over four steps of the smooth scroll (<code>copy_rows_right</code>). To save time the copying loop is written out forty times instead of being repeated.</p>
 </section>
@@ -167,6 +169,7 @@ RR.ready.then(async () => {
   const un = (n, ps, c) => fig('rr-unused', 24 * ps.length, 24, n, g => ps.forEach((p, i) => RR.put(g, p, c, 24 * i, 2)));
   [0xba, 0xbb, 0xbc, 0xbd].forEach((p, i) => un('Road Runner body, ' + (i + 1), [p], 14)); [0xc4, 0xc5, 0xc6, 0xc7].forEach((p, i) => un('Legs you can count, ' + (i + 1), [p], 14)); un('Head down', [0xc0], 14); un('Its legs', [0xc1], 14); un('Wile E. waves', [0x88], 9); un('A pot on a string', [0x46], 9); un('A match, perhaps', [0xfa], 9); un('A fourth boulder', [0xfe], 9); un('A third magnet', [0xff], 2);
   for (const b of ['rr-bird', 'rr-wile', 'rr-things', 'rr-unused']) RR.run($(b), f => all.forEach(q => { if (q[0] === b) q[1](f); })); all.forEach(q => q[1](0));
+  { const g = $('rr-bands').getContext('2d'), show = on => { g.drawImage(RR.land(M.subarray(0x0a00, 0x3a00), M.subarray(0x4800, 0x5000), 455, 40, 0, 24, on ? [0x7a, 0x8a] : [999, 999]), 0, 0); if (on) { g.fillStyle = C64.PAL[1]; for (const l of [0x7a, 0x8a]) { g.fillRect(0, l - 59, 6, 1); g.fillRect(314, l - 59, 6, 1); } } $('rr-splits').setAttribute('aria-pressed', on); $('rr-nosplits').setAttribute('aria-pressed', !on); }; $('rr-splits').onclick = () => show(true); $('rr-nosplits').onclick = () => show(false); show(true); }
   // the start of level 1, from the map and the two sets of sprites
   { const g = $('rr-sets').getContext('2d'), bg = RR.land1(471, 40, 0, 24), X = 24, Y = 51; let set = 3;
     const SAY = { 1: 'Set for line 77 and down: the box, five dishes, and the little Road Runner.', 2: 'Set again on line 103: four sprites here, two for each character. The other four wait for machines and traps.', 3: 'Both sets, as the player sees them.' };

@@ -38,6 +38,19 @@ snapshot taken before RUNLOADER.
 - The test of the levels failed in one cell of level 10. The first thought was
   a mistake in the page. It was the game: a mine that is never laid, now a
   section on Discoveries.
+- The reader who reviewed the pages ran the game's routines instead of
+  trusting the notes, and found twelve wrong statements and several better
+  rules than the ones on the page. Most had one cause: a routine was read at
+  its main path, and the test of the port called that routine alone, so a
+  caller that resets the count, or skips the catch, went unseen. All were
+  settled, the largest by trying them in VICE: ten new or rewritten sections,
+  a demonstration of the rocket, and stacked tables on a phone. Left out: a
+  piece of what looks like a railway on the trails, since nothing says what it
+  was for. The rescue and the helicopter have no demonstration, because the
+  rule is one sentence each. The reader ran on the model `game.json` names.
+- Writing the rocket's port showed that the byte that should alternate its
+  lanes is never cleared. The comments had said "by turns" because the code
+  for both ways is there.
 - The music test passed while the players were silent. The driver starts a note
   with `INC` on the SID's control register, which reads a write-only register.
   The page and the test both answered 0 to that read, so both lost the

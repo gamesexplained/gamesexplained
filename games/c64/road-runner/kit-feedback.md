@@ -5,6 +5,7 @@ Written in the retrospective (`kit/skills/core/80-retro`).
 ## Skill text that changed what I did
 
 - `70-minisite`: "test the port against the game itself before it goes on the page": the test of the levels differed from the game in one cell, which was a mine the game forgets to lay, now a section on Discoveries.
+- `75-review`: "An author reads past the gaps in their own pages": the reader ran the game's own routines and found twelve wrong statements on pages whose tests all passed.
 - `60-verify`: "Draw about 60 comments at random from the whole": the checker found seven wrong details in comments that I had read more than once.
 
 ## What was changed in the kit
@@ -19,6 +20,14 @@ Written in the retrospective (`kit/skills/core/80-retro`).
   same line that answered 0 to every read. `sid_check.js` caught it. A skill
   could say: list each hardware read the ported code makes, and say where the
   test's answer to it comes from.
+- **Test a rule through its caller.** The taunt's port matched `check_taunt` on
+  60,000 cases and was wrong on the page: the routine that calls it clears the
+  count when the stick points up, down or right. A skill could say: run the
+  comparison from the routine the main loop calls, with the input changing,
+  and not only on the routine that holds the rule.
+- **"By turns" needs both writes.** A comment said that a flag alternates
+  because the code has a branch for each value. Listing the writes to the flag
+  shows that one value is never written.
 - **Follow a loose sector's link with the loader's transformation.** The
   directory gave eight files of 252 bytes and dozens of sectors in no file.
   They were one thing: the loader undoes an EOR with `$FF` on the links too.
