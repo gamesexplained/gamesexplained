@@ -10,6 +10,7 @@
 
 - `kit/cpu/m6502.py`: `$B3`, `LAX (zero page),Y`, is decoded. The routine that mirrors the fighters is made of it, and the listing lost its place there.
 - `kit/scripts/test_listing_undocumented.py`: a case for it.
+- The listings of `games/c64/batman`, `games/c64/robocop` and `games/c64/short-circuit`, rebuilt: each uses `$B3`, and showed it as stray bytes. In `games/c64/into-the-eagles-nest` and `games/c64/jumpman-junior` the first bytes of zero page were typed as code, and are typed as data now, because the new instruction would have shown in them. A change to the decoder needs `check_listing.py` over every game, which `test_kit.py --changed` does not run.
 - `kit/lessons/2026-12-24-yie-ar-kung-fu.md`: what this game taught.
 
 ## Candidates
